@@ -148,19 +148,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(cells.Count==0)return No("Ziehe eine Zaunlinie.");
         if(arc.Ink is {} ink&&!TraceFits(ink,cells.Count))return No(TraceFull);  // ↳ Die Mittellinie zählt je Zaunsegment genau einmal.
         if(F.Next<1||(long)F.Next+cells.Count>=1_000_000_000)return No("Keine weiteren Objekt-IDs verfügbar.");
-        var occupied=S.Sites.SelectMany(site=>site.Cells().Select(cell=>(cell,site))).ToLookup(pair=>pair.cell,pair=>pair.site);  // ↳ Die tatsächlichen Umrisse nur bei gemeinsamen Zellen vergleichen.
-        var doors=S.Sites.Where(s=>s.Entrance).ToArray();  // ↳ Der Zugang kann auch vor dem belegten Gebäudegrundriss liegen.
-        var planned=new List<Site>(cells.Count);  // ↳ Auch die Kosten einer Kurve werden erst nach allen Konfliktprüfungen fällig.
-        foreach(var cell in cells){
-            var site=new Site(F.Next+planned.Count,"fence",cell,dir,0){Fence=arc,BuiltDay=ConstructionDay};  // ↳ Behält für jedes Teilstück die gemeinsamen Enden und die exakte Linie.
-            if(!cell.Inside||site.Cells().Any(p=>Land(p)?.Owner!=0))return No("Der ganze Zaun muss auf deinem Hof liegen.");
-            if(!Level(site)||site.Cells().Any(p=>!Level(site with{At=p,Fence=null})))return No("Für den Zaun zuerst die Fläche einebnen.");
-            foreach(var door in doors)if(site.BlocksEntrance(door))return No($"Zugang freihalten   ·   {door.Spec.Name}");  // ↳ Schützt auch den Abschnitt zwischen Gebäude und Wegpunkt.
-            foreach(var part in site.Cells())foreach(var other in occupied[part])
-                if(site.Intersects(other))return No($"Im Weg steht ein Objekt   ·   {other.Spec.Name}");  // ↳ Bestehende Zäune lassen sich nicht überbauen.
-            planned.Add(site);
-        }
-        added=planned.ToArray();price=trace.Price;  // ↳ Kein Aufpreis, wenn der Strich eine weitere Zellgrenze schneidet.
+        added=cells.Select((cell,i)=>new Site(F.Next+i,"fence",cell,dir,0){Fence=arc,BuiltDay=ConstructionDay}).ToArray();  // ↳ Streben behalten die Reihenfolge ihrer ersten Berührung beim Zeichnen.
+        var valid=FenceGround(added,S.Sites);if(!valid.Ok)return valid;  // ↳ Neubau und Umzug verwenden dieselben Schutzabstände.
+        price=trace.Price;  // ↳ Keine weiteren Kosten beim Überschreiten einer Metergrenze.
         if(!Euro.Valid(F.Log.Cost+price))return No("Der heutige Buchungsrahmen ist ausgeschöpft.");
         var all=S.Sites.Concat(added).ToArray();checkedMap=MapFor(all);  // ↳ Prüft auch eine geschlossene Einzäunung im Ganzen.
         if(!Accessible(checkedMap,all))return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");
@@ -168,6 +158,50 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Money<price)return No($"{size}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");
         return Yes($"{size} neu   ·   {Euro.Show(price)}");
     }  // ↳ Ende der Zaunprüfung
+
+    Result FenceGround(IEnumerable<Site> pieces,IEnumerable<Site> rest){  // ↳ Sperren am wirklichen Fußabdruck prüfen, auch bei über mehrere Felder verteilten Streben.
+        var occupied=rest.SelectMany(site=>site.Cells().Select(cell=>(cell,site))).ToLookup(pair=>pair.cell,pair=>pair.site);  // ↳ Am neuen Ort stehen nur die unbeteiligten Objekte im Weg.
+        var doors=rest.Where(s=>s.Entrance).ToArray();  // ↳ Zugänge können außerhalb belegter Felder liegen.
+        foreach(var site in pieces){  // ↳ Jeder übrig gebliebene Abschnitt muss zulässig sein.
+            if(!site.At.Inside||site.Cells().Any(p=>Land(p)?.Owner!=0))return No("Der ganze Zaun muss auf deinem Hof liegen.");  // ↳ Schützt fremde Flächen und den Kartenrand.
+            if(!Level(site)||site.Cells().Any(p=>!Level(site with{At=p,Fence=null})))return No("Für den Zaun zuerst die Fläche einebnen.");  // ↳ Auch feine Überstände brauchen ebenen Grund.
+            foreach(var door in doors)if(site.BlocksEntrance(door))return No($"Zugang freihalten   ·   {door.Spec.Name}");  // ↳ Der Weg von der Tür zur freien Zelle zählt mit.
+            foreach(var part in site.Cells())foreach(var other in occupied[part])  // ↳ Beschränke die Feinkollision auf gemeinsame Felder.
+                if(site.Intersects(other))return No($"Im Weg steht ein Objekt   ·   {other.Spec.Name}");  // ↳ Benenne das erste konkrete Hindernis.
+        }  // ↳ Ende der Bodenprüfung.
+        return Yes("Freier Standort");  // ↳ Zusammenhängende Wege werden anschließend für die gesamte Karte geprüft.
+    }  // ↳ Ende von FenceGround.
+
+    public Result CheckFenceShift(Site selected,Cell cm,out Site[] target)=>PlanFenceShift(selected,cm,out target,out _);  // ↳ Die Vorschau liefert auch bei örtlichen Konflikten die tatsächlich bewegten Stücke.
+    Result PlanFenceShift(Site selected,Cell cm,out Site[] target,out WayMap? map){  // ↳ Ein neuer Zielpunkt bewegt alle verbliebenen Teile derselben Freihandlinie.
+        target=[];map=null;  // ↳ Ohne bestätigte Strecke keine Anwendung zulassen.
+        if(selected.Fence is not {} line||selected.Owner!=0||!ReferenceEquals(By(selected.Id),selected))return No("Wähle die freie Zaunlinie erneut.");  // ↳ Veraltete Vorschau und fremde Objekte abweisen.
+        if(cm==default)return No("Wähle einen neuen Platz für den markierten Abschnitt.");  // ↳ Eine unveränderte Linie behält die Rücknahme.
+        const int limit=Cell.Side*100;  // ↳ Der mögliche Weg wird von der Kartengröße begrenzt.
+        if(cm.X is <=-limit or >=limit||cm.Z is <=-limit or >=limit)return No("Wähle einen Platz auf deinem Hof.");  // ↳ Überlauf beim Addieren ausschließen.
+        var old=line.FenceDelta??default;var delta=old.Offset(cm.X,cm.Z);  // ↳ Pro Linie nur den Gesamtabstand zur ersten Lage speichern.
+        var moved=line with{FenceDelta=delta==default?null:delta};  // ↳ Bei Rückkehr entsteht wieder exakt die alte Spur.
+        var layout=FenceTrace.For(moved);if(layout.Cells.Count==0)return No("Wähle einen Platz auf deinem Hof.");  // ↳ Keine leere Ziellinie zulassen.
+        var before=FenceTrace.Anchor(default,old);  // ↳ Ganze Meter des vorherigen Ankers erst entfernen, dann die endgültige Lage runden.
+        target=S.Sites.Where(s=>s.Fence==line).Select(s=>s with{Fence=moved,At=FenceTrace.Anchor(s.At.Offset(-before.X,-before.Z),delta)}).ToArray();  // ↳ Bestehende IDs, Zustände und Lücken bleiben erhalten.
+        if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Keine laufende Bewegung unterbrechen.
+        foreach(var s in target)if(StaffSiteBlock(s.Id) is {} reason)return No(reason);  // ↳ Auch gebundene Teilstücke schützen.
+        var rest=S.Sites.Where(s=>s.Fence!=line).ToArray();  // ↳ Teilweises Überdecken der Ausgangslage ist erlaubt.
+        if(rest.Any(s=>s.Fence==moved))return No("Hier liegt bereits eine andere Zaunlinie.");  // ↳ Getrennte Käufe auch bei komplementären Lücken getrennt halten.
+        var ground=FenceGround(target,rest);if(!ground.Ok)return ground;  // ↳ Vor der aufwendigeren Wegeprobe hindernisfreie Lage verlangen.
+        var all=rest.Concat(target).ToArray();map=MapFor(all);  // ↳ Die Ausgangslage blockiert die neue Wegekarte nicht mehr.
+        if(!Accessible(map,all))return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");  // ↳ Auch Umwege und bereits begonnene Schritte prüfen.
+        return Yes($"Zaun versetzen   ·   {target.Length} Teile   ·   kostenlos");  // ↳ Das Versetzen ist weder Kauf noch Verkauf.
+    }  // ↳ Ende von PlanFenceShift.
+
+    public Result MoveFence(Site selected,Cell cm,IReadOnlyList<Site> shown){  // ↳ Erst die bestätigte vollständige Vorschau anwenden.
+        var valid=PlanFenceShift(selected,cm,out var target,out var map);if(!valid.Ok)return valid;  // ↳ Wege, Gelände und laufende Aufträge nochmals prüfen.
+        if(!target.SequenceEqual(shown))return No("Die Zaunlinie hat sich geändert. Prüfe sie erneut.");  // ↳ Zwischenzeitlich abgebautes Stück niemals wiederherstellen.
+        var entries=target.ToDictionary(s=>s.Id);  // ↳ Die Identität jeder Strebe bleibt unabhängig von der Zahl berührter Felder.
+        for(int i=0;i<S.Sites.Count;i++)if(entries.TryGetValue(S.Sites[i].Id,out var b))S.Sites[i]=b;  // ↳ Bestehende Plätze ersetzen, weder Kennungen noch Buchungen erzeugen.
+        lastLine=null;Rebuild(map);  // ↳ Nur der unveränderte Neubau lässt sich erstatten.
+        return Yes("Zaun versetzt   ·   kostenlos");  // ↳ Nur die Lage hat sich geändert.
+    }  // ↳ Ende von MoveFence.
 
     bool JoinedStroke(List<Cell> stroke,bool byOutline)  // ↳ Prüft bei Zaun und freiem Belag den Zusammenhang der Kontur, beim Rasterweg den der Schritte.
     {  // ↳ Beginn von JoinedStroke
@@ -192,8 +226,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(site.Arc!=null)return "Entferne das Wegstück und zeichne den Verlauf neu.";  // ↳ Ein Abschnitt gehört zum gezeichneten Weg.
         if(site.Fence==null)return null;  // ↳ Ein Rasterzaun behält seine Form bei einem Ortswechsel.
         if(lastLine is {} receipt&&receipt.Added.Contains(site)&&CanUndoLine)  // ↳ Die Rücknahme muss genau diesen Zaun betreffen und noch verfügbar sein.
-            return "Einzeln ginge die Zaunform verloren. Unter Bauen → Holzzaun den ganzen Bau zurücknehmen und neu zeichnen.";  // ↳ Bei unverändertem Auftrag wird die ganze Linie erstattet.
-        return "Einzeln ginge die Zaunform verloren. Baue das Stück ab und zeichne es kostenpflichtig neu.";  // ↳ Nach dem Laden gibt es keine Rückerstattung.
+            return "Die Zaunform bleibt beim Versetzen der ganzen Linie erhalten. Unter Bauen → Holzzaun kannst du den Bau zurücknehmen.";  // ↳ Bei unverändertem Auftrag wird die ganze Linie erstattet.
+        return "Wähle „Zaunlinie versetzen“, um die Zaunform zu erhalten. Einzelne Stücke kannst du abbauen und kostenpflichtig neu zeichnen.";  // ↳ Nach dem Laden gibt es keine Rückerstattung.
     }  // ↳ Bei einer freien Strebe hängen Pfosten und anteiliger Preis vom ganzen Linienzug ab.
 
     public bool CanUndoLine  // ↳ Definiert die Eigenschaft CanUndoLine vom Typ bool

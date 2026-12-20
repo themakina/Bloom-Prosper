@@ -351,7 +351,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var soil=V.FloraAt(sampleCell);  // ↳ Initialisiert soil mit V.FloraAt(sampleCell)
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);  // ↳ Initialisiert sky mit SunPosition.At(F.Season,F.Date,F.Options…
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);  // ↳ Initialisiert shade mit V.Climate.Shaded(sampleCell,sky,site?…
-        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.SeedHeadAt(sampleCell)?"Pusteblume":V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
         bool canRead=climateLayer==5&&bed!=null&&bedNotice==""&&bedWorld==null;  // ↳ Laufende Modellentscheidungen behalten ihre Bedienelemente.
         DisplayedLayers=null;  // ↳ Beim Feldwechsel keine alten Werte anzeigen.
         if(canRead)SwitchButton(1035,168,190,41,"Bodenbilanz",()=>showSoil=!showSoil,showSoil,size:17,control:"Bodenbilanz",advice:"Wasserwege, Nachtbilanz und gepufferter pH dieses Beets.");  // ↳ In der Feuchtekarte denselben Platz wie der Windvergleich nutzen.
@@ -459,6 +459,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
                 why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
             }  // ↳ Ende von Measure
+            if(site is {Kind:"kitchen",Owner:0} kitchen){LeafMeal(kitchen);return;}  // ↳ Der Küchenzugang liegt in der Standortansicht des tatsächlich gewählten Gebäudes.
+            if(V.DandelionAt(sampleCell)&&V.Nature.Spread>=2)why=V.SeedHeadAt(sampleCell)?  // ↳ Reife und Tracht auch bei satter Figur erklären.
+                "Pusteblume · Bei Trockenheit fliegen Samen. Mähen oder Pflücken verhindert den Flug.":  // ↳ Der nächste Vergleich in der Karte zeigt die Folgen.
+                (V.F.Season==0?"Frühe Bienennahrung. ":"")+"Die Rosette bremst den Rasen. Reife Samen können Unkraut ins Beet tragen.";  // ↳ Die frühe Tracht ist auf den Frühling begrenzt.
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
             if(site==null&&V.MeadowAllowed(sampleCell))DandelionButton(sampleCell);  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
@@ -472,8 +476,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
             if(App.Act(V.Order("dandelion",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
         },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert die Wirkung oder den konkreten Sperrgrund.
-        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
-    }  // ↳ Ende von DandelionButton.
+        if(V.FreshLeaves){  // ↳ Eine vorhandene Portion lässt sich vom Pflückort aus wiederfinden.
+            var target=V.LeafKitchen;  // ↳ Die Karte erlaubt auch die Wahl einer anderen Küche.
+            Button(920,670,213,43,"Zur Küche",()=>OpenNature(target!.At),blocked:target==null?"Keine eigene Küche.":null,size:16);  // ↳ Nur hinzeigen, noch keine Arbeit.
+            Hint("1 Portion Blätter · verdirbt am Tagesende.",1145,677,306,Green,16,20);  // ↳ Keine zweite Sammlung auf Vorrat.
+        }else if(V.DandelionAt(where)){  // ↳ Der bisherige unmittelbare Verzehr bleibt eine unabhängige Wahl.
+            var pick=V.CanTend("wildleaves",where);  // ↳ Auch ohne Hunger ist Sammeln für die Küche erlaubt.
+            Button(920,670,213,43,"Für Küche pflücken",()=>{if(App.Act(V.Order("wildleaves",where)))App.Open("");},  // ↳ Bestätigt nur die Ernte, keinen Küchenweg.
+                blocked:pick.Ok?null:pick.Message,size:16,advice:pick.Message);  // ↳ Sperre vor Auftragserteilung zeigen.
+            Hint(pick.Ok?"Blätter nur heute haltbar. Sofort essen oder mitnehmen.":pick.Message,1145,677,306,pick.Ok?Green:Rust,15,19);  // ↳ Beide Entscheidungen sind endgültig für diese Rosette.
+        }else Hint(check.Message,923,677,533,Rust,16,20);  // ↳ Auf einer leeren Fläche den Grund nennen.
+    }  // ↳ Ende der Wiesenaktionen.
+    void LeafMeal(Site kitchen){  // ↳ Frische Tagesportion an der ausgewählten eigenen Küche.
+        var ready=V.CanTend("wildmeal",kitchen.At);  // ↳ Eigene Tür, Zugang, Hunger und Portion gültig?
+        T(V.FreshLeaves?"1 Portion Löwenzahnblätter · verdirbt am Tagesende":"Keine frischen Löwenzahnblätter",671,623,766,19,Green,false,true);  // ↳ Die Menge entspricht der einzigen verfügbaren Portion.
+        Hint(ready.Ok?"Die Figur geht zur Küchentür, richtet die Blätter als Wildsalat an und isst sie. Das senkt den Hunger um bis zu 5 Punkte.":ready.Message,671,668,749,ready.Ok?Ink:Rust,18,25);  // ↳ Den Verbrauch erst bei Abschluss ankündigen.
+        Button(669,781,371,43,"Wildsalat zubereiten",()=>{if(App.Act(V.Order("wildmeal",kitchen.At)))App.Open("");},  // ↳ Nur der tatsächlich bestätigte Küchenweg führt zum Essen.
+            blocked:ready.Ok?null:ready.Message,primary:true,size:17);  // ↳ Keine zweite Mahlzeit aus derselben Portion.
+        Button(1051,781,408,43,"Regeln und Auswirkungen",()=>climateTab=2);  // ↳ Die Spielregeln bleiben am gleichen Ort erreichbar.
+    }  // ↳ Ende der Küchenansicht.
 
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton

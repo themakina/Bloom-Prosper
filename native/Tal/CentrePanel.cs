@@ -54,6 +54,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ShowBay
     internal void MarketObject(Cell c,bool inspect=false){  // ↳ Definiert die Aktion MarketObject
         BeginVisit();  // ↳ Ruft BeginVisit auf
+        receivingView=false;  // ↳ Ein direkt angeklicktes Regal öffnet wieder die reguläre Objektseite.
         var h=V.Hall;var q=h.Local(c);  // ↳ Initialisiert h mit V.Hall
         if(App.Panel!="hall"){App.Open("hall");hallTab=0;}  // ↳ Führt den Zweig aus, wenn App.Panel!="hall"
         if(h.Bay(c) is {} bay)ShowBay(bay.Product);  // ↳ Ruft ShowBay mit bay.Product auf, falls h.Bay(c) is {} bay
@@ -69,8 +70,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(!Walking)WalkShop(c);  // ↳ Sonst gilt die Bedingung !Walking
         else App.Tell("Noch unterwegs. Bei Bedarf den Weg im Arbeitsplan stoppen.");  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von MarketObject
+    bool receivingView;  // ↳ Nur ein bewusster Wechsel vom Lieferplan führt in die Lageransicht.
+    void OpenReceiving(){  // ↳ Richtet die Ansicht auf den rückwärtigen Gang, ohne eine Fahrt zu starten.
+        App.Open("hall");receivingView=true;View.Centre.Mark(V.Hall,null,"");  // ↳ Die Einkaufsliste bleibt als unbestätigter Entwurf im Katalog.
+        View.ShelfView(V.Hall.World(46,8));View.Distance=6.1f;View.Pitch=.91f;View.Yaw+=Mathf.Pi;  // ↳ Gegenüber der Trennwand bleiben Annahme und Lager gleichzeitig im Bild.
+    }  // ↳ Ende des Kamerawechsels.
+    void ReceivingPanel(){  // ↳ Die Anzeige unterscheidet die tatsächlichen Liefervorgänge von der Einräumbewegung.
+        Side("Fachmarkt   /   "+S.Village,"Wareneingang",577);  // ↳ Ein schmaler Streifen lässt die Lagerarbeit sichtbar.
+        var key=CentreView.ReceivingSupplier(V);  // ↳ Anzeige und Person beziehen sich auf denselben Lieferanten.
+        T("Heute geliefert",Left,237,Span,18,Green,false,true);  // ↳ Nur die eingelaufenen Wagen zählen.
+        int y=269;  // ↳ Bis zu sieben echte Lieferanten passen untereinander.
+        foreach(var source in V.Deliveries){  // ↳ Keine Prognose und keine Bestellungen für morgen einblenden.
+            bool active=source.Key==key;  // ↳ Auch ohne Farberkennung steht ein Pfeil vor dem aktuellen Namen.
+            T((active?"→ ":"")+source.Name,Left,y,Span,17,active?Green:Ink,false,active);y+=26;  // ↳ Namen und aktive Zuordnung bleiben erhalten.
+        }  // ↳ Ende der Lieferliste.
+        if(y==269)T("Bisher keine Lieferung",Left,y,Span,17,Ink);  // ↳ Nach einem Tageswechsel kann die Liste leer werden.
+        Hint(key==null?"Einräumen an Liefertagen von 7 bis 10.30 Uhr.":"Der Pfeil zeigt, welche Lieferung gerade eingeräumt wird.",Left,460,Span,Green,16,20);  // ↳ Erklärt auch die Zeit außerhalb der Schicht.
+        Hint("Die Ware zählt schon bei der Ankunft. Vorbestellungen liegen gesondert an der Ausgabe.",Left,522,Span,Ink,16,20);  // ↳ Keine zusätzliche Wartezeit für den Hof.
+        Button(Left,616,Span,44,"Zurück zum Lieferplan",()=>{  // ↳ Die Rückkehr öffnet keine zweite Bestellung.
+            App.Open("shop");shopping=true;SelectStorePane(StorePane.Supply);RefreshCart();  // ↳ Rechnet nach verstrichener Zeit die Vorschau zum neuen Tagespreis.
+        },size:17,control:"Zurück zum Lieferplan");  // ↳ Ein stabiler Zugriff für die Bedienprobe.
+    }  // ↳ Ende der Lageransicht.
     void HallPanel(){  // ↳ Definiert die Aktion HallPanel
         BeginVisit();  // ↳ Ruft BeginVisit auf
+        if(receivingView){ReceivingPanel();return;}  // ↳ Keine verdeckten Schaltflächen der übrigen Hallenwege.
         if(cartTarget!=0&&V.By(cartTarget)?.Kind!="yard"){cartTarget=0;tourPhase=false;}  // ↳ Führt den Zweig aus, wenn cartTarget!=0&&V.By(cartTarget)?.Kind!…
         var cart=V.Cart;  // ↳ Initialisiert cart mit V.Cart
         bool atHall=V.Hall.Indoors(V.Player.At);  // ↳ Initialisiert atHall mit V.Hall.Indoors(V.Player.At)

@@ -67,6 +67,70 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void DandelionDrift(){  // ↳ Gleiche Wiesen mit und ohne Löwenzahn vor dem ersten flächigen Blühen.
+        var v=Valley.Create(263);Cell plant=new(3,1);  // ↳ Echter Ausgangsstandort auf freier Wiese.
+        v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung auf Mittel.
+        var ground=v.Diary.Nature!.Land=new();  // ↳ Gleichmäßiges junges Gras und wenige Blüten.
+        var wind=Wind.At(v.S.Seed,v.F.Day,v.F.Weather,14);  // ↳ Die lokale Richtung statt einer festen Weltachse.
+        var (x,z)=v.Climate.Step(plant.Index,wind);var next=plant.Offset(x,z);  // ↳ Genau ein Schritt aus dem Bestand.
+        Array.Fill(ground.Grass,(byte)110);Array.Clear(ground.Flowers);ground.Flowers[plant.Index]=ground.Flowers[next.Index]=49;  // ↳ Unter der regulären Trachtgrenze von 60.
+        v.Diary.Nature.Bees=[new(plant,0,4,0)];  // ↳ Eine Sammlerin unmittelbar bei der Blüte.
+        var plain=Reload(v);plain.Diary.Nature!.Land!.Flowers[plant.Index]=46;  // ↳ Die Vergleichswiese unterschreitet nur hier die Löwenzahngrenze.
+        Check(v.BeeFlights().Single().Flower==plant&&plain.BeeFlights().Count==0,"Frühtracht fehlt oder ohne Blüte");  // ↳ Die reale Flugwahl prüfen.
+        v.LandscapeNight();plain.LandscapeNight();  // ↳ Am selben Abend wächst das Gras unter der Rosette langsamer.
+        Check(v.SeedHeadAt(plant)&&v.BeeFlights().Count==0&&v.FloraAt(plant).Height+2==plain.FloraAt(plant).Height,"Pusteblume und Rasenkonkurrenz");  // ↳ Samenstände liefern keinen eigenen Nektar.
+        v=Reload(v);Check(v.SeedHeadAt(plant),"Pusteblume nach Laden");  // ↳ Tatsächlicher Stand, unabhängig vom angezeigten Modell.
+        var wet=Reload(v);wet.F.Weather="rain";wet.LandscapeNight();  // ↳ Regen verzögert den Flug.
+        Check(wet.SeedHeadAt(plant),"Samenflug im Regen");  // ↳ Reife Köpfe bleiben stehen.
+        var cut=Reload(v);Work(cut,cut.MowBrush([plant],margin:false));  // ↳ Vor dem nächsten trockenen Abend mähen.
+        Check(!v.DandelionAt(next)&&v.MeadowAllowed(next),"Freies Ziel fehlt "+next);  // ↳ Noch keine zweite Pflanze.
+        v.LandscapeNight();cut.LandscapeNight();  // ↳ Kein zweiter Flug aus gerade angewehten Rosetten.
+        Check(v.DandelionAt(next)&&!v.SeedHeadAt(next)&&!cut.DandelionAt(next)&&Reload(v).DandelionAt(next),"Windziel und Mahd "+next);  // ↳ Mähen verhindert Nachkommen.
+        var damaged=Reload(v);damaged.Diary.Nature!.Land!.Dandelions![next.Index]=3;  // ↳ Eine erfundene dritte Reifestufe ist kein gültiger Spielstand.
+        try{ValleyStore.Encode(damaged);throw new InvalidOperationException("Falsche Reifestufe akzeptiert");}catch(InvalidDataException){}  // ↳ Beim Sichern abweisen.
+        var field=Seed();field.F.Options.Weeds=true;field.F.Tiles.Single().Soil.Moisture=90;  // ↳ Gepflegtes Freilandbeet mit ausreichend Wasser.
+        field.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Dieselbe Ausbreitungsstufe.
+        var soil=field.Diary.Nature!.Land=new();soil.Dandelions=new byte[Cell.Count];  // ↳ Eine reife Pflanze am windzugewandten Beetrand.
+        var bed=field.By(field.F.Tiles.Single().Id)!;  // ↳ Der richtige Beetrand folgt der tatsächlichen lokalen Luft.
+        Cell source=(from a in Enumerable.Range(-1,4) from b in Enumerable.Range(-1,4) let c=new Cell(a,b)  // ↳ Nur die Nachbarzellen prüfen.
+            where field.MeadowAllowed(c) let step=field.Climate.Step(c.Index,wind) where bed.Has(c.Offset(step.X,step.Z)) select c).First();  // ↳ Keine Quelle auf der Zugangszelle.
+        var clean=Reload(field);soil.Dandelions[source.Index]=2;  // ↳ Einziger Unterschied ist der reife Samenstand.
+        var off=Reload(field);off.F.Options.Weeds=false;  // ↳ Deaktivierte Konkurrenz bleibt deaktiviert.
+        foreach(var f in new[]{field,clean,off})Accept(f.Finish());  // ↳ Mit normalem Wachstumsabschluss und Ereignisbilanz.
+        Check(field.F.Tiles.Single().Weed&&!clean.F.Tiles.Single().Weed&&!off.F.Tiles.Single().Weed&&field.F.Rng==clean.F.Rng,"Samen im Beet oder zusätzlicher Zufallszug");  // ↳ Kein doppelt verbrauchter Hofzufall.
+        field=Reload(field);Work(field,field.Order("weed",bed.At));  // ↳ Nach Laden wie gewohnt jäten.
+        Check(!field.F.Tiles.Single().Weed,"Konkurrenz bleibt trotz Jäten");  // ↳ Eine Handlung genügt.
+        Console.WriteLine("OK SAMENFLUG · frühe Biene, Rasen, Pusteblume, Regen, Wind, Mahd, Unkrautregel, Jäten und Laden");  // ↳ Gezielter Nachweis der Wechselwirkungen.
+    }  // ↳ Ende der Ausbreitungsprobe.
+    static void KitchenGreens(){  // ↳ Pflücken und spätere Zubereitung sind zwei getrennt bestätigte Handlungen.
+        var v=Valley.Create(263);Cell plant=new(3,1),at=new(4,3);  // ↳ Erreichbarer Löwenzahn neben dem späteren Küchenstandort.
+        Check(!v.Order("wildleaves",plant).Ok&&!v.FreshLeaves,"Sammeln ohne Küche");  // ↳ Ohne Küche bleibt die Pflanze stehen.
+        v.F.Money=500;Accept(v.Build("kitchen",at));var kitchen=v.At(at)!;  // ↳ Regulärer Kauf und eigene Küche.
+        decimal cash=v.F.Money;int stock=v.Stock;  // ↳ Weder Handelsbestand noch Lohn oder Preis gehören zur Portion.
+        Check(!v.Order("wildmeal",at).Ok&&v.S.Body.Hunger==0,"Mahlzeit ohne Blätter");  // ↳ Auch vor dem Pflücken keine Gratismahlzeit.
+        Accept(v.Order("wildleaves",plant));v.Cancel();  // ↳ Abbruch vor Ankunft.
+        Check(!v.FreshLeaves&&v.DandelionAt(plant),"Blätter vor dem Pflücken");  // ↳ Keine vorzeitige Buchung.
+        Accept(v.Order("wildleaves",plant));v=Reload(v);Work(v,Result.Yes(""));  // ↳ Noch satt aufbrechen, später essen.
+        v=Reload(v);v.S.Body=v.S.Body with{Hunger=12};  // ↳ Nach der Rückkehr echter Bedarf.
+        var source=v.Diary.Nature!.Greens;  // ↳ Der Beleg nennt genau den Erntetag und die eigene Wiese.
+        Check(source==new WildLeaves(plant,1)&&!v.Order("dandelion",plant).Ok&&!v.Order("wildmeal",v.Home.At).Ok,"Doppelnutzung oder falscher Herd");  // ↳ Das Wohnhaus ersetzt keine Küche.
+        var other=(from z in Enumerable.Range(-12,24) from x in Enumerable.Range(-12,24) let c=new Cell(x,z) where v.DandelionAt(c) select c).First();  // ↳ Andere tatsächlich vorhandene Pflanze.
+        Check(!v.Order("wildleaves",other).Ok&&v.DandelionAt(other),"Zweites Bündel trotz gefüllter Tasche");  // ↳ Kein Überschreiben oder stiller Verlust.
+        var corrupt=Reload(v);corrupt.Diary.Nature!.Greens=source! with{Day=2};  // ↳ Keine verlängerte Haltbarkeit durch eine falsche Datierung.
+        try{ValleyStore.Encode(corrupt);throw new InvalidOperationException("Falscher Pflücktag gespeichert");}catch(InvalidDataException){}  // ↳ Auf der Speichergrenze ablehnen.
+        var stale=Reload(v);Accept(stale.Finish());  // ↳ Vor der Zubereitung ist das Bündel am Abend noch vorhanden.
+        Check(!Reload(stale).FreshLeaves&&!stale.Order("wildmeal",at).Ok,"Verbrauch am Folgetag");  // ↳ Nach Tageswechsel verdirbt es.
+        var late=Reload(v);late.F.Minutes=1439.99;Accept(late.Order("wildmeal",at));late.Advance(.2);  // ↳ Eine nicht beendete Zubereitung darf den Verfall nicht umgehen.
+        Check(late.F.Day==2&&!late.FreshLeaves&&late.Player.Jobs.Count==0&&Reload(late).S.Body.Hunger>=12,"Auftrag nach Mitternacht");  // ↳ Kein Hungerabzug nach dem Verfall.
+        Accept(v.Order("wildmeal",at));v.Cancel();Check(v.FreshLeaves,"Abbruch verbraucht Blätter");  // ↳ Bis zur Zubereitung ist das Bündel verfügbar.
+        Accept(v.Order("wildmeal",at));Check(!v.Order("wildmeal",at).Ok,"Doppelauftrag in der Küche");  // ↳ Ein Küchenweg reicht.
+        for(int i=0;i<2000&&v.Player.Work==0&&v.Busy;i++)v.Advance(.05);  // ↳ Unmittelbar an der Küchentür speichern.
+        v=Reload(v);Check(v.Player.At==kitchen.Door&&v.Player.Work>0&&v.FreshLeaves,"Küche vor Arbeitsbeginn");  // ↳ Der Weg allein verbraucht die Portion nicht.
+        var body=v.S.Body;double start=v.F.Minutes;Work(v,Result.Yes(""));v=Reload(v);  // ↳ Den begonnenen Arbeitsgang abschließen.
+        Check(Math.Abs(v.S.Body.Hunger-(body.After(v.F.Minutes-start,false).Hunger-5))<1e-8&&!v.FreshLeaves&&  // ↳ Genau eine Portion mit dem Nährwert des frischen Wildsalats.
+            !v.Order("wildmeal",at).Ok&&v.F.Money==cash&&v.Stock==stock,"Wildsalat nach Laden, Kasse oder Lager");  // ↳ Kein Doppelessen und kein Warenzugang.
+        Console.WriteLine("OK KÜCHENBLÄTTER · 1 Portion, zwei Wege, Abbruch, Lager, Geld, Hunger, Verderb auch auf dem Küchenweg und Laden");  // ↳ Getrennter Nachweis für die Küche.
+    }  // ↳ Ende der Küchenprobe.
     static void WildSalad(){  // ↳ Zwei Läufe auf derselben Wiese unterscheiden Pflücken und Mähen.
         var v=Valley.Create(263);Cell plant=new(3,1),outside=new(24,22);  // ↳ Der erste Ort trägt im Ausgangshof eine Rosette, der zweite gehört nicht zum Hof.
         Check(v.DandelionAt(plant)&&Reload(v).DandelionAt(plant),"Fester Löwenzahnstandort fehlt");  // ↳ Die Auswahl hängt weder vom Zeiger noch vom Ladezeitpunkt ab.
@@ -102,6 +166,8 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     internal static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
+        KitchenGreens();  // ↳ Eigene Tagesportion, Küchenweg und Verderb.
+        DandelionDrift();  // ↳ Samenflug, Frühtracht und Konkurrenz nach dem Laden.
         WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
         WindReadings();  // ↳ Ruft WindReadings auf
         FoldedCanopyReadings();  // ↳ Ein- und Ausklappen verändert den Lichtweg sofort, die Messung der eigenen Böe bleibt vergleichbar.

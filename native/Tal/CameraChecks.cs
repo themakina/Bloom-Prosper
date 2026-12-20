@@ -5,6 +5,50 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     // Last client probe. Only the in-memory test world is replaced. No slot is saved.
+    IEnumerable<int> LensChecks(){  // ↳ Die wirklichen Shaderwerte nach Rad, Touchpad und Dachausweichbewegung prüfen.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Im isolierten Hof vom Hausdach aus starten.
+        const float step=1f/60;var w=World;  // ↳ Die Eingabefolge mit fester Bildzeit nachvollziehen.
+        var settings=new VisualSettings();settings.Preset(1);  // ↳ Das gespeicherte Profil unangetastet lassen.
+        settings.Select((int)VisualSettings.Key.Scale,2);settings.Select((int)VisualSettings.Key.Motion,1);  // ↳ Nativer Tiefenpfad und weicher Schwenk.
+        settings.Select((int)VisualSettings.Key.Focus,1);w.ApplyVisuals(settings);  // ↳ Die Schärfentiefe bewusst aktivieren.
+        var pass=(ShaderMaterial)w.Eye.GetNode<MeshInstance3D>("Szenenlicht").MaterialOverride;  // ↳ Werte aus dem tatsächlich gebundenen Material lesen.
+        float FocusValue()=>pass.GetShaderParameter("focal_distance").AsSingle();  // ↳ Tiefe der scharfen Ebene in Metern.
+        Vector2 Smear()=>pass.GetShaderParameter("motion").AsVector2();  // ↳ Verschiebung der beiden Bewegungsproben.
+        var home=WorldView.Locate(V.Home);var point=home+Vector3.Forward*3.9f;  // ↳ Der niedrige freie Orbit würde hier durch das Dach laufen.
+        void Pose(float pitch,float angle){  // ↳ Eine freie Kamera ohne Figurenverfolgung ausrichten.
+            w.Focus(point,4);w.Pitch=pitch;w.Yaw=angle;w.Camera(V,step,true);w.Display(V,step,false);  // ↳ Dach und Gelände vor der Messung berücksichtigen.
+        }  // ↳ Ende der Ausrichtung.
+        Pose(.19f,0);float lifted=w.Eye.Position.DistanceTo(w.Look);  // ↳ In der freien Ansicht ist der Blickpunkt am Boden.
+        Must(lifted>4.9f,"Ausweichweg über dem Dach fehlt");  // ↳ Eine echte Abweichung vom nominellen Abstand verlangen.
+        var before=ValleyStore.Encode(V);KeyPress(Key.F10);yield return 0;  // ↳ Fotos über die wirkliche Taste aktivieren.
+        Must(Photo&&!Ui.Visible&&Mathf.Abs(FocusValue()-lifted)<.001f,$"Dachfokus {FocusValue():F3} statt {lifted:F3} m");  // ↳ Der Blickpunkt selbst darf nicht in die Unschärfe geraten.
+        Shot("dachfokus");  // ↳ Bei aktivierter Bildprobe das Motiv mit angehobenem Auge ausgeben.
+        var cursor=GetViewport().GetVisibleRect().Size*.5f;  // ↳ Zoomanker in der Bildmitte.
+        void Send(InputEvent input){  // ↳ Wie im regulären Eingabetest nur während dieser Übergabe Spielereignisse zulassen.
+            QaInput=true;try{_Input(input);}finally{QaInput=false;input.Dispose();}  // ↳ Auch bei einer Ausnahme die Eingabesicherung herstellen.
+        }  // ↳ Ende der Eingabe.
+        Send(new InputEventMouseButton{Position=cursor,ButtonIndex=MouseButton.WheelDown,Factor=4,Pressed=true});  // ↳ In einem schnellen Impuls aus dem Nahbereich fahren.
+        Must(w.Distance>5,"Radfahrt aus dem Dach");  // ↳ Der echte Eingabepfad muss die Entfernung verändern.
+        int frames=0;  // ↳ Nur wirklich geprüfte Zwischenlagen zählen.
+        void Travel(int hz){  // ↳ Schnelle Annäherung und Entfernung mit verschiedenen Zeitschritten.
+            for(int i=0;i<hz/3;i++){  // ↳ Ein Drittel einer Sekunde pro Bewegung verfolgen.
+                float dt=1f/hz;w.Camera(V,dt);w.Display(V,dt,false);  // ↳ Den aktiven Filter pro Lage mit der Kamera aktualisieren.
+                Must(Mathf.Abs(FocusValue()-w.Eye.Position.DistanceTo(w.Look))<.001f&&Smear()==Vector2.Zero,"Schärfe bei "+hz+" Hz");  // ↳ Keine Schwenkspur in einer Fotoaufnahme.
+                frames++;  // ↳ Jeder Wert hat die Abstandsprüfung bestanden.
+            }  // ↳ Ende der Zwischenlagen.
+        }  // ↳ Ende des Zoomabschnitts.
+        Travel(30);float outer=w.Distance;  // ↳ Die zweite Eingabe muss die Richtung wechseln.
+        Send(new InputEventMagnifyGesture{Position=cursor,Factor=2});Must(w.Distance<outer,"Touchpad zurück");Travel(144);  // ↳ Die Gegenfahrt per Zweifingergeste prüfen.
+        KeyPress(Key.F10);yield return 0;Must(!Photo&&Ui.Visible&&FocusValue()==-1,"Fotoeffekt bleibt nach Rückkehr aktiv");  // ↳ Die scharfe Spielansicht und die Oberfläche wiederherstellen.
+        Pose(1.1f,0);Pose(1.1f,.03f);Must(Smear()!=Vector2.Zero&&Smear().Length()<.0031f,"Behutsamer Schwenk");  // ↳ Normale Bewegung bleibt sichtbar und begrenzt.
+        w.Eye.RotateObjectLocal(Vector3.Up,Mathf.Pi-.02f);w.Display(V,step,false);  // ↳ Kurz vor der Gegenrichtung ist die zweidimensionale Projektion wieder sehr klein.
+        Must(Smear()==Vector2.Zero,"Kameraschnitt zeichnet nach");  // ↳ Auch ein Richtungswechsel um eine halbe Drehung ist ein Schnitt.
+        settings.Select((int)VisualSettings.Key.Focus,0);w.ApplyVisuals(settings);  // ↳ Die Fotooption direkt am Profil ausschalten.
+        Pose(.19f,0);KeyPress(Key.F10);yield return 0;Must(FocusValue()==-1&&Smear()==Vector2.Zero,"Foto ohne Unschärfe");  // ↳ Das abgeschaltete Objektiv bleibt ausgeschaltet.
+        Shot("objektiv-neutral");KeyPress(Key.F10);w.ApplyVisuals(Graphics);yield return 0;  // ↳ Die ursprüngliche Grafikeinstellung wiederherstellen.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Kameraprüfung ohne Hofänderung");  // ↳ Die Eingabefolge darf keine Arbeit auslösen.
+        GD.Print($"OK OBJEKTIV · Dachabstand {lifted:F3} m statt 4 m, {frames} Zoomlagen, Rad, Touchpad, F10, Schwenk und Schnitt");  // ↳ Die Anzahl geprüfter Zwischenlagen und die echte Dachhöhe angeben.
+    }  // ↳ Ende der Objektivprüfung.
     internal void CameraChecks()  // ↳ Definiert die Aktion CameraChecks
     {  // ↳ Beginn von CameraChecks
         if(!Testing)throw new InvalidOperationException("Kameraprobe nur im isolierten Test.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing

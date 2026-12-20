@@ -87,6 +87,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         }  // ↳ Erst danach stehen alle Türen für die Prüfung bereit.
         foreach(var mast in s.Sites.Where(x=>x.Kind=="parasol"))  // ↳ Erst nach der Prüfung aller Maße und Winkel die überstehenden Dächer abgleichen.
             Require(!s.Sites.Any(x=>x.Id!=mast.Id&&mast.ParasolHits(x)),"Freier Platz für das Schirmdach");  // ↳ Dachkollisionen können auch über voneinander getrennten Bodenzellen auftreten.
+        Require(FenceTrace.ConsistentMoves(s.Sites),"Einheitliche Lage der freien Zaunlinie");  // ↳ Ein Umzug betrifft alle verbliebenen Stücke desselben Auftrags.
         foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
             Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
@@ -171,6 +172,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");  // ↳ Prüft „Haushaltsbuch“
         Require(Valley.ValidSettlement(s),"Wohnviertel, Baugrenze oder Tagesfolge");  // ↳ Prüft die Entwicklung erst nach den zugehörigen Haushaltszahlungen.
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“
+        Require(Valley.ValidTakeovers(s),"Hofübergabe");  // ↳ Prüft Tage, Namen und Übergabebilanz jeder bestätigten Hofübergabe.
         Require(RuleBook.Valid(s),"Betriebsregeln oder ihr Verlauf");  // ↳ Prüft „Betriebsregeln oder ihr Verlauf“
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");  // ↳ Prüft „Betriebsrechnung“
         Require(s.Books==null||s.Books.Assets.All(a=>a.Site==0||sites.GetValueOrDefault(a.Site)?.Kind is not ("chair" or "parasol" or "bistro" or "planter")),  // ↳ Schirm und Stühle sind bereits im Kaufpreis der Terrasse enthalten.
@@ -291,6 +293,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
             Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");  // ↳ Prüft „Beetkontur“
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");  // ↳ Prüft „Mähbereich“
+            Require(a.Jobs.All(j=>j.WaterCap==null||i==0&&j.Tool=="water"&&RuleBook.ValidCap(j.WaterCap.Value)&&j.PourLeft<=j.WaterCap.Value),"Hoflimit der Gießarbeit");  // ↳ Nur für den Gießauftrag der Hofleitung sind bestätigte Grenzen zulässig.
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidPour(j.DoseLitres,v.F.Find(j.Id))),"Wassermenge");  // ↳ Prüft „Wassermenge“
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");  // ↳ Prüft „Gießziel“
             Require(a.Jobs.All(j=>(j.Line==0||i==0&&j.Tool=="sow"&&j.Line>0)&&(j.Mate==0||i==0&&j.Tool=="cross"&&j.Mate>0)),"Zuchtauftrag");  // ↳ Prüft „Zuchtauftrag“

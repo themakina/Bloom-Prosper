@@ -772,6 +772,9 @@ EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden 
 
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
 
+LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
+PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
+EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 LOG.update(Giessbereichkern="Hofwege-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Giessbereichkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Giessbereichkern="Teilmenge für direkt markierte Ziele mit Rücklage, Hofwechsel, Doppelstart und Laden")  # ↳ Beschreibt die belegte Wirkung.

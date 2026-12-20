@@ -92,6 +92,29 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
         }  // ↳ Ende von Signs
         for(;n<prices.Count;n++)prices[n].Visible=false;  // ↳ Wiederholt den Schritt, solange n<prices.Count
     }  // ↳ Ende von Signs
+    Person? clerk;  // ↳ Ein wiederverwendetes Modell bleibt hinter der Trennwand außerhalb der Kundenwege.
+    internal Person? ReceivingClerk=>clerk is {Visible:true}?clerk:null;  // ↳ Erlaubt die Prüfung der tatsächlichen Stellung im Lager.
+    internal static string? ReceivingSupplier(Valley v){  // ↳ Nur am Morgen eingetroffene Lieferanten erscheinen beim Einräumen.
+        if(v.S.Retail?.Docked is not {Count:>0} keys||v.F.Minutes is <420 or >=630)return null;  // ↳ Das Einräumen dauert als Spielannahme von sieben bis halb elf.
+        return keys[(int)((v.F.Minutes-420)/14)%keys.Count];  // ↳ Die Kisten der heutigen Lieferanten kommen reihum an die Reihe.
+    }  // ↳ Ende der Lieferantenauswahl.
+    void ShowReceiving(Valley v,Vector3 eye){  // ↳ Zeigt das Einräumen der bereits gebuchten Lieferung ohne zusätzlichen Warenumsatz.
+        if(!fixtures.Visible||eye.DistanceSquaredTo(new(46,1,8))>28*28||ReceivingSupplier(v)==null){  // ↳ Kein Personenaufbau in der Ferne oder bei leerem Wareneingang.
+            if(clerk!=null)clerk.Visible=false;return;  // ↳ Bei Schichtende verschwindet nur die Darstellung.
+        }  // ↳ Ende der Sichtprüfung.
+        if(clerk==null){  // ↳ Erst am ersten sichtbaren Liefertag das Modell anlegen.
+            clerk=new Person{Name="Wareneingang"};fixtures.AddChild(clerk);clerk.Build(false,23);  // ↳ Die Drehung des Marktes gilt automatisch auch für das Personal.
+            clerk.PrepareParcel();  // ↳ Den Hinweg mit Paket vom leeren Rückweg unterscheiden.
+        }  // ↳ Ende des einmaligen Aufbaus.
+        float t=(float)((v.F.Minutes-420)%14);  // ↳ Dieselbe Spielminute ergibt nach Laden und während einer Pause dieselbe Position.
+        float step=Math.Clamp(t-2,0,4)-Math.Clamp(t-10,0,4);  // ↳ Vier Minuten hin, Umgreifen am Lagerfach und vier Minuten zurück.
+        float yaw=t switch{<1=>-Mathf.Pi*.5f,<2=>Mathf.Pi*(t-1.5f),<6=>Mathf.Pi*.5f,<7=>Mathf.Pi*.5f*(7-t),  // ↳ Vom Annahmetisch zum Lagerregal drehen.
+            <9=>0,<10=>-Mathf.Pi*.5f*(t-9),_=>-Mathf.Pi*.5f};  // ↳ Nach dem Abstellen ohne Korb zur Annahme gehen.
+        clerk.Visible=true;clerk.Position=new(44.7f+.78f*step,.014f,8.01f);clerk.Rotation=new(0,yaw,0);  // ↳ Der rückwärtige Gang liegt zwischen der Trennwand und den Lagerböden.
+        string action=t switch{<1=>"load",<2=>"holding",<6=>"carry",<7=>"holding",<9=>"deliver",<10=>"idle",_=>"walk"};  // ↳ Nutzt die vorhandenen Körperhaltungen für Übergabe und Gang.
+        float metres=.78f*(Math.Clamp(t-2,0,4)+Math.Clamp(t-10,0,4));  // ↳ Füße gehen nur auf den zwei geraden Strecken.
+        clerk.Pose((float)v.F.Minutes,metres,action,t<1?t:Math.Clamp((t-7)*.5f,0,1));  // ↳ Handbewegung und Korb folgen der erreichten Station.
+    }  // ↳ Ende der Einräumbewegung.
     void ShowReplenishment(Valley v,string key,Vector3 price){  // ↳ Die Stückzahl stammt aus demselben Lieferplan wie im Katalog.
         var plan=v.PlanShelf(key,1);  // ↳ Liest die nächste erwartete Teilmenge ohne Bestellung oder Reservierung.
         if(!plan.InSeason||!plan.NextInSeason||plan.Delivery.Units==0)return;  // ↳ Körbe und nicht gelistete Ware versprechen keinen Nachschub.

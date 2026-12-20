@@ -174,7 +174,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         S.Calendar=S.Calendar/S.Options.Length*length+Math.Min(S.Date-1,length-1);  // ↳ Setzt S.Calendar auf S.Calendar/S.Options.Length*length+Math…
         S.Options.Length=length;  // ↳ Setzt S.Options.Length auf length
     }  // ↳ Ende von SetLength
-    void Grow()  // ↳ Definiert die Aktion Grow
+    void Grow(IReadOnlySet<int>? meadowSeeds)  // ↳ Samenflug und gewöhnliches Unkraut nutzen dieselbe Wachstumsprüfung.
     {  // ↳ Beginn von Grow
         int thirsty=0,weeds=0,low=0;  // ↳ Legt thirsty, weeds, low vom Typ int an
         foreach(var t in S.Tiles.Where(o=>o.Bed)){  // ↳ Verarbeitet jedes t aus S.Tiles.Where(o=>o.Bed)
@@ -202,7 +202,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             }  // ↳ Ende von Bedingung S.Options.Nutrients
             t.Age++;S.Log.Grown++;  // ↳ Erhöht t.Age um eins
             if(S.Options.Weeds&&t.Weed)t.Care++;  // ↳ Erhöht t.Care um eins, falls S.Options.Weeds&&t.Weed
-            if(!t.Ready&&S.Options.Weeds&&!t.Weed&&Rand()<WeedChance(t)){t.Weed=true;weeds++;}  // ↳ Führt den Zweig aus, wenn !t.Ready&&S.Options.Weeds&&!t.Weed&&Rand…
+            if(!t.Ready&&S.Options.Weeds&&!t.Weed&&(Rand()<WeedChance(t)||meadowSeeds?.Contains(t.Id)==true)){t.Weed=true;weeds++;}  // ↳ Auch bei Samenflug nur eine Zufallsziehung und ein gezählter Befall.
         }  // ↳ Ende von Schleife über S.Tiles.Where(o=>o.Bed)
         if(thirsty>0)S.Log.Events.Add($"{thirsty} trockene Beete haben eine Wachstumspause eingelegt.");  // ↳ Ergänzt $"{thirsty} trockene Beete haben… in S.Log.Events, falls thirsty>0
         if(low>0)S.Log.Events.Add($"Nährstoffmangel auf {low} Beeten. Kompost oder eine Anbaupause hilft.");  // ↳ Ergänzt $"Nährstoffmangel auf {low}… in S.Log.Events, falls low>0
@@ -212,9 +212,10 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
 
     // In a spatial farm each stove runs its own first unfinished batch.
     // The legacy client has one implicit stove and a pair of starter hens.
-    public Report Finish(bool starterHens,IReadOnlySet<int>? activeBatches)  // ↳ Definiert Finish mit Rückgabetyp Report
+    public Report Finish(bool starterHens,IReadOnlySet<int>? activeBatches)=>Finish(starterHens,activeBatches,null);  // ↳ Den bisherigen Aufruf auch für getrennt gebaute Anwendungen behalten.
+    public Report Finish(bool starterHens,IReadOnlySet<int>? activeBatches,IReadOnlySet<int>? meadowSeeds)  // ↳ Ohne Samenflug bleibt die bestehende Unkrautregel unverändert.
     {  // ↳ Beginn von Finish
-        Grow();  // ↳ Ruft Grow auf
+        Grow(meadowSeeds);  // ↳ Aus der Wiese eingetragene Samen sind nur an diesem Abend wirksam.
         var l=S.Log;  // ↳ Initialisiert l mit S.Log
         if(starterHens)AdvanceStarterHens(l);  // ↳ Ruft AdvanceStarterHens mit l auf, falls starterHens
         var cooking=S.Kitchen.Where(b=>b.Left>0);  // ↳ Initialisiert cooking mit die Auswahl nach (b=>b.Left>0)

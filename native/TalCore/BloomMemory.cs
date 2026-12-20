@@ -11,6 +11,11 @@ public sealed record Exchange(long Id,int Actor,int Seller,int Site,string Item,
     public decimal Total=>Unit*Count;  // ↳ Total liefert Unit*Count
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? PriorUnit {get;init;}  // ↳ Nur zugesagte Gegenangebote haben einen geprüften Vergleichspreis.
     [JsonIgnore] public decimal? PaidDifference=>Outcome==ConversationEnd.Delivered?(Unit-PriorUnit)*Count:null;  // ↳ Ohne echte Übergabe gibt es keinen Vergleich mit bezahltem Geld.
+    internal bool MatchesTalk(MemoryWords search){  // ↳ Nur abgeschlossene Gespräche aus dem eigenen Haushalt berücksichtigen.
+        var facts=Outcome switch{ConversationEnd.Delivered=>ReceiptFact.Paid|ReceiptFact.Full,ConversationEnd.Declined=>ReceiptFact.Declined,_=>ReceiptFact.Cancelled};  // ↳ Absage und Rückgabe getrennt behalten.
+        if(PaidDifference is decimal diff)facts|=diff>0?ReceiptFact.More:diff<0?ReceiptFact.Less:ReceiptFact.Same;  // ↳ Der gespeicherte Vorpreis ist zwingend erforderlich.
+        return search.Match(Item,Day,facts);  // ↳ Keine Schlussfolgerung allein aus einem Preiswunsch.
+    }  // ↳ Die gespeicherten Beträge bleiben unverändert.
     public bool Matches(int seller,TaskOrder job)=>job.Tool=="sell"&&job.Direct&&job.Buyer==Actor&&Seller==seller&&  // ↳ Matches liefert job.Tool=="sell"&&job.Direct&&job.Buyer=…
         Site==job.Id&&Item==job.K&&Count==job.Units&&Grade==job.Q&&Unit==job.UnitPrice;  // ↳ Verknüpft die Teilausdrücke mit ==
     internal bool Valid(int day,long max)=>Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is 0 or 1&&Actor is >=2 and <=5&&  // ↳ Valid liefert Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is…
@@ -74,28 +79,98 @@ public sealed class ActorMemory  // ↳ Definiert die Klasse ActorMemory
             (Sales==delivered.Length?Paid==delivered.Sum(e=>e.Total):Paid>delivered.Sum(e=>e.Total));  // ↳ Vervollständigt den Rückgabewert von Valid
     }  // ↳ Ende von Valid
 }  // ↳ Ende von ActorMemory
-internal static class MemoryWords  // ↳ Gemeinsame lokale Suche über bekannte Waren und nachgewiesene Ergebnisse.
-{  // ↳ Suchtexte gelangen weder ins Modell noch in den Hof.
-    internal static DiscoverySearch.Query Prepare(string text){  // ↳ Häufige Fragen auf ihre sachlichen Suchbegriffe zurückführen.
-        var words=(" "+DiscoverySearch.Normalize(text)+" ").Replace(" unbezahlt "," ohnezahlung ").Replace(" zu wenig "," fehlmenge ").Replace(" nicht bezahlt "," ohnezahlung ")  // ↳ Verneinungen vor dem Zerlegen beachten.
-            .Replace(" nicht abgeholt "," ausfall ").Replace(" nicht geliefert "," ausfall ").Replace(" strafe bezahlt "," strafe ");  // ↳ Eine bezahlte Strafe ist keine Einnahme.
-        return DiscoverySearch.Prepare(string.Join(" ",words.Split(' ',StringSplitOptions.RemoveEmptyEntries).Where(w=>w is not  // ↳ Nur bekannte Fragewörter und Bindewörter auslassen.
-            ("ich" or "mir" or "meine" or "mein" or "wir" or "uns" or "der" or "die" or "das" or "ein" or "eine" or "den" or "dem" or "ist" or "im" or "bei" or "an" or "fur" or "mit" or "und" or  // ↳ Keine fremden Partnernamen einfügen.
-            "wann" or "wie" or "viel" or "wieviel" or "welche" or "welchen" or "welcher" or "wofur" or "was" or "zeig" or "zeige" or "bitte" or "letzte" or "zuletzt" or  // ↳ Gängige Einleitungen von Fragen.
-            "gab" or "es" or "wurde" or "wurden" or "war" or "waren" or "hat" or "habe" or "haben" or "musste" or "bekommen" or "angebot" or "angebote" or "lieferung" or "lieferungen"))));  // ↳ Unbekannte Schlüsselworte bleiben wirksam.
-    }  // ↳ Die Trefferprüfung nutzt dieselben Schreibvarianten wie die Ortsuche.
-}  // ↳ Keine freie Textdeutung durch einen externen Dienst.
+[Flags] internal enum ReceiptFact  // ↳ Tatsachen des gespeicherten Einzelbelegs, ohne neuen Speicherstand.
+{  // ↳ Jedes Merkmal gilt unabhängig von der Bezeichnung in der Oberfläche.
+    None=0,Paid=1,Full=2,Short=4,Partial=8,Missing=16,Blocked=32,Fee=64,Bonus=128,  // ↳ Abholung und Zahlungsbestandteile getrennt betrachten.
+    Declined=256,Cancelled=512,More=1024,Less=2048,Same=4096  // ↳ Nur bei belegten Gesprächsausgängen und vorigem Gebot.
+}  // ↳ Die Suchmerkmale werden nicht an das Modell weitergegeben.
+internal sealed class MemoryWords  // ↳ Eine kurze Suchfrage mit verlangten und ausgeschlossenen Eigenschaften.
+{  // ↳ Die einzige Datenquelle sind die Belege des ausgewählten Gegenübers.
+    ReceiptFact need,exclude;  // ↳ Auch eine Verneinung soll alle anderen Bedingungen erhalten.
+    string? item,except;int day;  // ↳ Nur bekannte Warennamen und höchstens ein konkreter Spieltag.
+    static readonly Dictionary<string,string> goods=IndexGoods();  // ↳ Sichtbare Waren einmalig aus dem geladenen Katalog beziehen.
+    static Dictionary<string,string> IndexGoods(){  // ↳ Keine Teilwortsuche von Tomate in Tomatensoße.
+        Dictionary<string,string> names=new(StringComparer.Ordinal);  // ↳ Einheitliche Schreibweisen der Hofchronik verwenden.
+        foreach(var pair in Valley.Content.Goods){  // ↳ Für weitere Hofwaren gilt mindestens die Katalogbezeichnung.
+            var key=DiscoverySearch.Normalize(pair.Value.Name);names[key]=pair.Key;  // ↳ Umlaute und Umschreibungen auf dieselbe Ware beziehen.
+            foreach(string ending in new[]{"n","en","e","se","sen","er","ern"})names.TryAdd(key+ending,pair.Key);  // ↳ Auch gebeugte Warennamen berücksichtigen.
+        }  // ↳ Die Kurzformen betreffen nur ihre eigentliche Ware.
+        return names;  // ↳ Jede Suchfrage prüft nur noch die eingegebenen Begriffe.
+    }  // ↳ Ende des kleinen Wortverzeichnisses.
+    static ReceiptFact Meaning(string word)=>word switch{  // ↳ Bekannte Formulierungen erhalten dieselbe überprüfbare Bedeutung.
+        "bezahlt" or "bezahlte" or "bezahlten" or "verkauft" or "verkauf" or "verkaufte" or "verkauften" or "ubergeben" or "erlos" or "einnahmen" or "einnahme" or "zahlung" or "geld"=>ReceiptFact.Paid,  // ↳ Ausschließlich tatsächlicher Warenumsatz.
+        "vollstandig" or "gelieferte" or "gelieferten" or "vollstandige" or "vollstandigen" or "erfullt" or "komplett" or "geliefert" or "voll"=>ReceiptFact.Full,  // ↳ Eine vollständige Übergabe kann auch einen Bonus haben.
+        "fehlmenge" or "fehlmengen" or "fehlte" or "fehlten" or "fehlend" or "fehlende" or "unvollstandig" or "knapp"=>ReceiptFact.Short,  // ↳ Teilabholung und Ausfall, ohne Buchungsgrenze.
+        "teilweise" or "teilabholung" or "teilabholungen" or "teilmenge" or "teillieferung" or "anteilig"=>ReceiptFact.Partial,  // ↳ Ein Teil der ursprünglich vereinbarten Menge wurde bezahlt.
+        "ausfall" or "ausgefallen" or "ausgeblieben" or "leer"=>ReceiptFact.Missing,  // ↳ Kein Stück abgeholt.
+        "gesperrt" or "buchungsgrenze" or "buchungslimit" or "blockiert"=>ReceiptFact.Blocked,  // ↳ Auch bei voller Kasse kann eine Buchung gesperrt sein.
+        "strafe" or "strafen" or "vertragsstrafe" or "vertragsstrafen" or "strafzahlung" or "kosten"=>ReceiptFact.Fee,  // ↳ Nur eine tatsächlich abgezogene Strafe.
+        "bonus" or "bonuszahlung" or "pramie" or "abschlussbonus" or "zuschlag"=>ReceiptFact.Bonus,  // ↳ Die tatsächliche Zahlung zählt.
+        "abgelehnt" or "abgelehnte" or "abgelehnten" or "absage" or "absagen" or "abgesagt" or "ausgeschlagen"=>ReceiptFact.Declined,  // ↳ Absagen vor einem Auftrag.
+        "abgebrochen" or "abgebrochene" or "abbruch" or "storniert" or "unterbrochen"=>ReceiptFact.Cancelled,  // ↳ Bereits zugesagte und abgebrochene Wege.
+        "mehr"=>ReceiptFact.More,"weniger"=>ReceiptFact.Less,"gleich"=>ReceiptFact.Same,  // ↳ Gegenüber dem unmittelbar vorigen Stückgebot.
+        _=>ReceiptFact.None};  // ↳ Ein unbekannter Ausdruck darf keinen Treffer vortäuschen.
+    internal static MemoryWords? Prepare(string text,int today,string? buyer=null){  // ↳ Die Frage bleibt in dieser Ansicht und wird nie im Hof abgelegt.
+        if(text.Length>64)return null;  // ↳ Dieselbe Obergrenze wie im Eingabefeld.
+        string none=buyer==null?" ohne zahlung ":" ausfall ";  // ↳ Abgesagtes Gespräch oder ausgefallene Vertragslieferung getrennt bewerten.
+        string normalized=(" "+DiscoverySearch.Normalize(text)+" ").Replace(" zu wenig "," fehlmenge ").Replace(" nur zum teil "," teilweise ")  // ↳ Eindeutige Wortgruppen vor der Einzelprüfung erkennen.
+            .Replace(" nicht vollstandig "," fehlmenge ").Replace(" nicht komplett "," fehlmenge ").Replace(" nicht abgeholt ",none).Replace(" nicht geliefert ",none)  // ↳ Fehlende Stücke von vollständigem Ausfall unterscheiden.
+            .Replace(" keine abholung ",none).Replace(" keine lieferung ",none).Replace(" kein verkauf "," ohne zahlung ")  // ↳ Überschaubare Ausdrücke ohne Verwechslung mit einer vollen Lieferung.
+            .Replace(" nicht bezahlt "," ohne zahlung ").Replace(" unbezahlt "," ohne zahlung ").Replace(" keine zahlung "," ohne zahlung ")  // ↳ Eine fehlende Zahlung sagt noch nichts über den Grund aus.
+            .Replace(" eine strafe bezahlt "," strafe ").Replace(" eine vertragsstrafe bezahlt "," vertragsstrafe ")  // ↳ Strafzahlungen nicht mit Verkaufserlösen verwechseln.
+            .Replace(" teilweise geliefert "," teilweise ").Replace(" fehlmenge geliefert "," fehlmenge ").Replace(" mehr als vorher "," mehr ").Replace(" weniger als vorher "," weniger ");  // ↳ Unvollständige Lieferungen erfüllen kein Vollmengenkriterium.
+        var words=normalized.Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Die Reihenfolge bestimmt, worauf sich ein Ausschluss bezieht.
+        MemoryWords query=new();bool negative=false;  // ↳ Keine gespeicherten Nutzereingaben oder Anfragen an andere Betriebe.
+        const ReceiptFact businesses=ReceiptFact.Short|ReceiptFact.Partial|ReceiptFact.Missing|ReceiptFact.Blocked|ReceiptFact.Fee|ReceiptFact.Bonus;  // ↳ Ausschließlich die vereinbarten Vertragsmerkmale.
+        const ReceiptFact personal=ReceiptFact.Declined|ReceiptFact.Cancelled|ReceiptFact.More|ReceiptFact.Less|ReceiptFact.Same;  // ↳ Haushaltsgespräche haben keine Vertragsstrafen.
+        for(int i=0;i<words.Length;i++){  // ↳ Jedes bedeutungstragende Wort muss zur Frage passen.
+            string w=words[i];  // ↳ Die Vorschau reagiert auch auf einzelne Suchwörter.
+            if(w is "ohne" or "nicht" or "kein" or "keine" or "keinen" or "keiner" or "nie"){  // ↳ Die Verneinung gilt für das nächste Merkmal.
+                if(negative)return null;negative=true;continue;  // ↳ Doppelte Verneinungen nicht raten.
+            }  // ↳ Nach dem Ausschluss den nächsten Begriff prüfen.
+            if(w is "heute" or "gestern" or "tag"){  // ↳ Den gespeicherten Tag des Ergebnisses verwenden.
+                if(query.day!=0||negative)return null;  // ↳ Mehrdeutige Zeitangaben nicht auslegen.
+                if(w=="tag"){if(++i==words.Length||!int.TryParse(words[i],out query.day))return null;}  // ↳ Keine Kalenderannahme aus einer Zahl allein.
+                else query.day=today-(w=="gestern"?1:0);  // ↳ Spieltage statt der Rechnerzeit.
+                if(query.day<1||query.day>today)return null;continue;  // ↳ Kein fiktiver Tag vor dem ersten Spieltag.
+            }  // ↳ Eine Suche nach dem Datum betrifft jeweils den letzten belegten Termin.
+            if(w is "ich" or "mir" or "meine" or "mein" or "wir" or "uns" or "der" or "die" or "das" or "ein" or "eine" or "den" or "dem" or "ist" or "im" or "bei" or "an" or "am" or "fur" or "mit" or "und" or  // ↳ Nur bekannte Bindewörter überspringen.
+                "wann" or "wie" or "viel" or "wieviel" or "welche" or "welchen" or "welcher" or "wofur" or "was" or "zeig" or "zeige" or "bitte" or "letzte" or "zuletzt" or "von" or "als" or "vorher" or "damals" or  // ↳ Frageformulierungen.
+                "gab" or "es" or "wurde" or "wurden" or "war" or "waren" or "hat" or "habe" or "haben" or "musste" or "bekommen" or "erhalten" or "angebot" or "angebote" or "lieferung" or "lieferungen" or "ware")continue;  // ↳ Alle übrigen Ausdrücke brauchen eine bekannte Bedeutung.
+            if(w is "muhle" or "gasthaus" or "gastronomie" or "cafe" or "wochenmarkt"){  // ↳ Der genannte Betrieb muss der Auswahl entsprechen.
+                string owner=w switch{"muhle"=>"mill","gasthaus" or "gastronomie"=>"inn","cafe"=>"cafe",_=>"market"};  // ↳ Keine fremde Erinnerung durchsuchen.
+                if(negative||buyer!=owner)return null;continue;  // ↳ Die Suche wechselt den Empfänger niemals selbst.
+            }  // ↳ Ein Betriebsname allein ist keine Warenfrage.
+            if(goods.TryGetValue(w,out var key)){  // ↳ Ein vollständiger Warenbegriff ist keine beliebige Zeichenfolge.
+                if(negative){if(query.except!=null)return null;query.except=key;}  // ↳ Eine bestimmte Ware ausnehmen.
+                else{if(query.item!=null)return null;query.item=key;}  // ↳ Genau eine Ware auswählen.
+            }else{  // ↳ Eigenschaften am gespeicherten Ausgang statt am Anzeigetext prüfen.
+                var fact=w=="abgeholt"?ReceiptFact.Paid:Meaning(w);  // ↳ Auch eine bezahlte Teilmenge wurde abgeholt.
+                if(fact==ReceiptFact.None||(fact&(buyer==null?businesses:personal))!=0)return null;  // ↳ Keine Vermutungen über unbekannte oder sachfremde Begriffe.
+                if(negative)query.exclude|=fact;else query.need|=fact;  // ↳ Alle geforderten und ausgeschlossenen Merkmale kombinieren.
+            }  // ↳ Nach dem aktuellen Merkmal beginnt eine neue Bedingung.
+            negative=false;  // ↳ Nur einmal negieren.
+        }  // ↳ Ausschließlich inhaltliche Fragen auswerten.
+        if(negative||(query.need&query.exclude)!=0||query.day==0&&query.need==0&&query.exclude==0&&query.item==null&&query.except==null)return null;  // ↳ Widersprüche und bloße Fragewörter ergeben keine Belege.
+        return query;  // ↳ Die Merkmale werden nur für diesen Aufruf benötigt.
+    }  // ↳ Ende der begrenzten lokalen Frageauswertung.
+    internal bool Match(string k,int stamp,ReceiptFact facts){  // ↳ Mit derselben Prüfung über beide getrennten Quellen suchen.
+        const ReceiptFact change=ReceiptFact.More|ReceiptFact.Less|ReceiptFact.Same;  // ↳ Ohne Vorpreis kann auch eine Verneinung nichts belegen.
+        if(((need|exclude)&change)!=0&&(facts&change)==0)return false;  // ↳ Kein fingierter Vergleich aus alten Belegen.
+        return (day==0||stamp==day)&&(item==null||k==item)&&except!=k&&(facts&need)==need&&(facts&exclude)==0;  // ↳ Alle Kriterien müssen gleichzeitig zutreffen.
+    }  // ↳ Ältere und neuere Treffer verwenden dieselben Regeln.
+}  // ↳ Keine Modellanfrage und kein zusätzliches Speicherformat.
 public sealed record ContractMemory(string Buyer,string K,int Signed,int Day,int Grade,int Units,decimal Paid,decimal Fee,decimal Bonus,bool Blocked,int Times=1){  // ↳ Merkt pro Betrieb, Ware und Ausgang nur den letzten Termin und die bisherige Häufigkeit.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Quantity {get;init;}  // ↳ Kleinere Vertragsmengen bei der Speicherung unterscheiden.
     [JsonIgnore] public int Required=>Quantity??Valley.DealMaximum(Valley.Content.Buyers[Buyer]);  // ↳ Der unterschriebene Bedarf entscheidet über die vollständige Abholung.
     [JsonIgnore] public string Result=>Blocked?"Buchungsgrenze":Units==0?"Ausfall":Units<Required?"Teilabholung":Bonus>0?"Mit Bonus":"Vollständig";  // ↳ Eine gesperrte Buchung ist keine Fehlmenge.
-    internal int Match(DiscoverySearch.Query search){  // ↳ Verknüpft Fragen mit der tatsächlichen Bedeutung der Belege.
-        string topic=Blocked?"gesperrt Buchungslimit":Units==0?"fehlende Ware Fehlmenge Ausfall ausgefallen ausgeblieben ohnezahlung":  // ↳ Eine nicht ausgelieferte Bestellung liefert keine Einnahme.
-            Units<Required?"fehlende Ware Fehlmenge teilweise bezahlt": "erfüllt geliefert bezahlt";  // ↳ Eine Teilzahlung zählt nicht als vollständiger Termin.
-        string item=DiscoverySearch.Normalize(Valley.Content.Goods[K].Name);  // ↳ Umlaute mit denselben Regeln wie in der Chronik behandeln.
-        string words=topic+" "+Result+(Fee>0?" Vertragsstrafe Kosten":"")+(Paid>0?" Erlös Einnahmen":"");  // ↳ Nur tatsächlich bezahlte Beträge über Kosten oder Erlös finden.
-        return DiscoverySearch.Rank(item,item+" "+DiscoverySearch.Normalize(words),search);  // ↳ Wortgruppen und Schreibvarianten ausschließlich vor Ort suchen.
-    }  // ↳ Kein Freitext verlässt die Ansicht.
+    internal bool MatchesContract(MemoryWords search){  // ↳ Die gespeicherte Sollmenge ist maßgeblich, auch bei verkleinerten Vereinbarungen.
+        var facts=Blocked?ReceiptFact.Blocked:Units==0?ReceiptFact.Short|ReceiptFact.Missing:Units<Required?ReceiptFact.Short|ReceiptFact.Partial:ReceiptFact.Full;  // ↳ Auszahlungslimit und Warenmangel unterscheiden.
+        if(Paid>0)facts|=ReceiptFact.Paid;  // ↳ Eine Teilabholung liefert tatsächlich Geld.
+        if(Fee>0)facts|=ReceiptFact.Fee;  // ↳ Eine nicht abgezogene Strafe zählt nicht.
+        if(Bonus>0)facts|=ReceiptFact.Bonus;  // ↳ Der Bonus hebt die Vollmenge nicht auf.
+        return search.Match(K,Day,facts);  // ↳ Keine Suche in fremden Käuferdaten.
+    }  // ↳ Alle Merkmale lassen sich aus dem einzelnen gespeicherten Beleg rekonstruieren.
     internal static bool Valid(List<ContractMemory> notes,int today){  // ↳ Auch nach vielen Jahren bleibt die Größe an die Warenliste gebunden.
         if(notes.Count>5*Valley.Content.Buyers.Values.Sum(b=>b.Wants.Length))return false;  // ↳ Höchstens fünf verschiedene Ergebnisse je Ware und Betrieb.
         HashSet<(string,string,string)> found=[];long count=0;int last=today;  // ↳ An einem Tag ist nur eine Abholung möglich.
@@ -185,8 +260,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Policy("memory").CanRead||!DealIntact)return [];  // ↳ Bei fehlender Lesefreigabe und unsicherem Altbeleg keine Auskunft geben.
         var notes=(S.Intelligence?.Contracts??EarlierPickups()).Where(n=>n.Buyer==buyer);  // ↳ Fremde Einträge vor der Suche entfernen.
         if(string.IsNullOrWhiteSpace(search))return notes.ToArray();  // ↳ Ohne Suchwort die zeitliche Reihenfolge beibehalten.
-        var query=MemoryWords.Prepare(search);if(query.Length==0)return [];  // ↳ Fragen ohne erkennbaren Gegenstand ergeben keine Treffer.
-        return notes.Select(n=>(Entry:n,Rank:n.Match(query))).Where(x=>x.Rank>=0).OrderBy(x=>x.Rank).ThenByDescending(x=>x.Entry.Day).Select(x=>x.Entry).ToArray();  // ↳ Exakte Ware vor verwandten Begriffen und Schreibfehlern anzeigen.
+        var query=MemoryWords.Prepare(search,F.Day,buyer);  // ↳ Die Frage darf die Wahl des Betriebs nicht ändern.
+        return query==null?[]:notes.Where(n=>n.MatchesContract(query)).ToArray();  // ↳ Die jüngsten sachlich passenden Belege zuerst anzeigen.
     }  // ↳ Die Ansicht erhält eine eigene unveränderliche Auswahl.
     public Result ForgetContracts(string buyer){  // ↳ Das Vergessen bezieht sich nur auf den ausgewählten Betrieb.
         if(RecallContracts(buyer).Count==0)return No("Keine Erinnerung für diesen Betrieb.");  // ↳ Ausgeschaltete Bereiche oder unbekannte Betriebe schützen.
@@ -197,15 +272,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<Exchange> RecallTalks(int actor,string search=""){  // ↳ Nur selbst einsehbare Belege des gewählten Haushalts lesen.
         if(Experience(actor) is not {} memory)return [];  // ↳ Das Leserecht gilt auch für alte Gesprächsbelege.
         if(string.IsNullOrWhiteSpace(search))return memory.Recent.ToArray();  // ↳ Ohne Suche den vertrauten Verlauf zeigen.
-        var query=MemoryWords.Prepare(search);if(query.Length==0)return [];  // ↳ Nur nach erkennbaren Begriffen suchen.
-        return memory.Receipts().Where(e=>{  // ↳ Die jüngsten Treffer zuerst einschließlich verdrängter Ausgänge.
-            string words=e.Outcome switch{  // ↳ Eine Absage liefert weder Ware noch Erlös.
-                ConversationEnd.Delivered=>"bezahlt verkauft geliefert übergeben Erlös Einnahmen Zahlung",  // ↳ Nur tatsächliche Übergaben.
-                ConversationEnd.Declined=>"abgelehnt abgelehnte abgelehnten Absage abgesagt ohnezahlung",  // ↳ Vom Spieler ausgeschlagenes Gebot.
-                _=>"abgebrochen Abbruch unterbrochen ohnezahlung"};  // ↳ Ein begonnener Weg ohne Bezahlung.
-            string item=DiscoverySearch.Normalize(Content.Goods[e.Item].Name);  // ↳ Den sichtbaren Warennamen verwenden.
-            return DiscoverySearch.Rank(item,item+" "+DiscoverySearch.Normalize(words),query)>=0;  // ↳ Alle relevanten Begriffe müssen passen.
-        }).ToArray();  // ↳ Die Rückgabe enthält keine veränderbare Hofliste.
+        var query=MemoryWords.Prepare(search,F.Day);  // ↳ Keine Vertragsmerkmale im Haushalt ergänzen.
+        return query==null?[]:memory.Receipts().Where(e=>e.MatchesTalk(query)).ToArray();  // ↳ Keine Kaufdaten anderer Personen durchsuchen.
     }  // ↳ Ältere Belege fließen nicht in das Verhandlungsmodell ein.
     public ActorMemory? Experience(int actor)=>Policy("memory").CanRead?S.Intelligence?.Actors.GetValueOrDefault(actor):null;  // ↳ Experience liefert je nach Policy("memory").CanRead entweder S.Intelligence?… oder null
     public Result ForgetTalks(int actor){  // ↳ Definiert ForgetTalks mit Rückgabetyp Result

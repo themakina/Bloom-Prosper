@@ -77,6 +77,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PlacementMarkers();  // ↳ Ruft PlacementMarkers auf
         PlanMarks();  // ↳ Ruft PlanMarks auf
         PersonMarkers();  // ↳ Ruft PersonMarkers auf
+        if(FenceDraft!=null)FenceMarks();  // ↳ Die Zaunvorschau liegt in der Welt hinter der Bedienfläche.
         if(App.PointSeedsActive)PointSeedMarks();  // ↳ Zeichnet die auswählbaren Nummern über den Feldbeschriftungen.
     }  // ↳ Ende von Marks
 
@@ -679,10 +680,74 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,y,Span,41,"Kennzeichen",()=>{if(Current())OpenMark(site.Id,part);},size:17,advice:"Name und Zeichen für dieses Stück ändern.");  // ↳ Die Kennzeichnung betrifft genau dieses Teil.
         LinkButton(Left,y+51,Span,41,"Zur Terrasse",()=>{if(Current())App.Inspect(site.Id,outside);},size:17);  // ↳ Von beiden frei stehenden Möbelarten führt der Rückweg zum ursprünglichen Tisch.
     }  // ↳ Ende der Einzelkarte.
+    internal Site? FenceDraft {get;private set;}  // ↳ Die angeklickte Strebe bleibt während des gesamten Entwurfs der Bezugspunkt.
+    Site[] fenceSource=[],fenceTarget=[];  // ↳ Die Welt zeigt nur die verbliebenen Teile und den zugehörigen Versatz.
+    Cell fenceStep;Cell? fenceDrag;  // ↳ Beim Ziehen bleibt der zuletzt geprüfte Zielpunkt bis zum Loslassen erhalten.
+    Result fenceCheck;int fenceRevision;bool fenceBusy;  // ↳ Wegeprüfung nach Änderungen oder nach Ende einer laufenden Arbeit erneuern.
+    void StartFence(Site b){  // ↳ Einstieg ausschließlich vom eigenen Inspektor aus.
+        if(!ReferenceEquals(b,App.Target)||b.Fence==null)return;  // ↳ Alte Schaltflächen binden keine andere Linie.
+        App.RemovePrompt=false;ClearCursor();FenceDraft=b;UpdateFence(default);  // ↳ Eine noch offene Abbaufrage verfällt beim Wechsel.
+    }  // ↳ Ende von StartFence.
+    void UpdateFence(Cell step){  // ↳ Nur beim Setzen des Zielpunkts eine neue Wegekarte berechnen.
+        if(FenceDraft is not {} b||!ReferenceEquals(b,App.Target))return;  // ↳ Keine Eingaben aus bereits geschlossenen Fenstern übernehmen.
+        fenceSource=S.Sites.Where(s=>s.Fence==b.Fence).ToArray();  // ↳ Frühere Lücken bleiben auch auf der Zeichnung leer.
+        fenceStep=step;fenceDrag=null;fenceRevision=V.Revision;fenceBusy=V.Busy;  // ↳ Die Vorschau ist an den Zustand dieses Hofs gebunden.
+        fenceCheck=V.CheckFenceShift(b,step,out fenceTarget);QueueRedraw();  // ↳ Zeige den ersten konkreten Sperrgrund direkt am Entwurf.
+    }  // ↳ Ende von UpdateFence.
+    internal bool CloseFence(){  // ↳ Abbrechen, Esc, Laden und Kartenwechsel verwerfen nur die Vorschau.
+        if(FenceDraft==null)return false;  // ↳ Andere Bedienwege unverändert lassen.
+        FenceDraft=null;fenceSource=fenceTarget=[];fenceDrag=null;DismissEdit();ClearCursor();return true;  // ↳ Keine gespeicherten Referenzen auf die vorige Welt.
+    }  // ↳ Ende von CloseFence.
+    static System.Numerics.Vector2 FenceGrip(Site selected){  // ↳ Als Griff dient die Mitte einer tatsächlich vorhandenen Strebe.
+        var piece=FenceTrace.For(selected.Fence!)[selected.At];var rail=piece.Spans[piece.Spans.Count/2];  // ↳ Auch eine gebogene Strecke behält einen Punkt auf dem Holz.
+        return (rail.A+rail.B)*.5f;  // ↳ Der Mittelpunkt folgt dem Verlauf statt der Meterzelle.
+    }  // ↳ Ende von FenceGrip.
+    internal void AimFence(Vector2 screen,bool release){  // ↳ Klicken oder ziehen bestimmt nur das Ziel der Vorschau.
+        fenceDrag=null;  // ↳ Außerhalb der Welt bleibt der zuletzt geprüfte Zielpunkt bestehen.
+        if(FenceDraft is not {} b||Covered(screen)||View.Ground(screen) is not {} hit)return;  // ↳ Kein Ziel hinter einem Bedienelement übernehmen.
+        var grip=FenceGrip(b);var step=new Cell(Mathf.RoundToInt((hit.X-grip.X)*100),Mathf.RoundToInt((hit.Z-grip.Y)*100));  // ↳ Zentimeter relativ zum bisherigen Griff.
+        if(release)UpdateFence(step);else fenceDrag=step;  // ↳ Während der Bewegung zeichnen, erst beim Loslassen auf Begehbarkeit prüfen.
+    }  // ↳ Ende von AimFence.
+    void FenceMarks(){  // ↳ Vorschau im Kartenraum mit unveränderter Position jedes gemeinsamen Pfostens.
+        if(FenceDraft is not {} b||!ReferenceEquals(b,App.Target))return;  // ↳ Die Ansicht gehört genau einem Objekt.
+        var delta=fenceDrag??fenceStep;var colour=fenceDrag!=null||delta==default?Ochre:fenceCheck.Ok?Mint:Coral;  // ↳ Eine noch ungeprüfte Position erhält keine Freigabefarbe.
+        Vector2? Screen(System.Numerics.Vector2 p){  // ↳ Die Zielkontur am Boden anheben und ins Bild projizieren.
+            var point=View.OnGround(new(p.X+delta.X/100f,.14f,p.Y+delta.Z/100f));  // ↳ Gleiche Zentimeter wie in der Prüfung.
+            return View.Eye.IsPositionBehind(point)?null:View.Eye.UnprojectPosition(point);  // ↳ Linien hinter der Kamera auslassen.
+        }  // ↳ Ende der Projektion.
+        var trace=FenceTrace.For(b.Fence!);  // ↳ Auch bei vielen Abschnitten nur eine Zuordnung je Bild.
+        foreach(var part in fenceSource){  // ↳ Die Vorlage kann abgebautes Holz enthalten, die Auswahl umfasst ausschließlich den Bestand.
+            foreach(var rail in trace[part.At].Spans)if(Screen(rail.A) is {} a&&Screen(rail.B) is {} end)DrawLine(a,end,colour,4,true);  // ↳ Jedes vorhandene Holzstück einzeln zeichnen.
+            foreach(var post in trace[part.At].Posts)if(Screen(post) is {} at)DrawCircle(at,4,Milk);  // ↳ Pfosten an der wirklichen Stelle hervorheben.
+        }  // ↳ Ende der sichtbaren Streben.
+        if(Screen(FenceGrip(b)) is {} centre){DrawCircle(centre,8,Pine);DrawCircle(centre,5,colour);}  // ↳ Zeigt den auf die Maus bezogenen Griff.
+    }  // ↳ Ende der Vorschau.
+    void FencePanel(Site selected){  // ↳ Die Zahlung bleibt unverändert, eine Übernahme erfordert eine gültige neue Lage.
+        if(fenceRevision!=V.Revision||fenceBusy!=V.Busy)UpdateFence(fenceStep);  // ↳ Die laufende Simulation kann die Freigabe ändern.
+        Side("Vorschau · Holzzaun","Zaunlinie versetzen",543);  // ↳ Die Vorschau ersetzt vorübergehend den Inspektor.
+        Hint("Klicke auf den Boden oder ziehe den markierten Griff ans Ziel. Lücken bleiben frei.",Left,236,Span,Ink,16,22);  // ↳ Auch eine reine Korrektur über die Zahlen ist möglich.
+        RangeField("fence.x","Ost",Left,315,Span,fenceStep.X,-7199,7199,x=>UpdateFence(fenceStep with{X=x}),"cm",hint:"Negative Werte verschieben den Zaun nach Westen.");  // ↳ Exakte Eingabe auf der ersten Achse.
+        RangeField("fence.z","Süd",Left,366,Span,fenceStep.Z,-7199,7199,z=>UpdateFence(fenceStep with{Z=z}),"cm",hint:"Negative Werte verschieben den Zaun nach Norden.");  // ↳ Exakte Eingabe auf der zweiten Achse.
+        T($"Wert bleibt {Euro.Show(fenceSource.Sum(s=>s.Price))} · Kosten 0 €",Left,440,Span,17,Ink);  // ↳ Nur die vorhandenen Preisanteile zeigen.
+        Hint(fenceCheck.Message,Left,473,Span,fenceCheck.Ok?Green:Rust,16,22);  // ↳ Das Hindernis bleibt auch ohne Maus sichtbar.
+        Button(Left,551,Span,37,"Ausgangslage zeigen",()=>UpdateFence(default),size:16);  // ↳ Auf die bisherige Position zurückkehren.
+        Button(Left,602,130,40,"Abbrechen",()=>CloseFence(),size:16,control:"Zaunumzug abbrechen");  // ↳ Ohne Buchung oder Bewegung zum Inspektor.
+        var step=fenceStep;var shown=fenceTarget;  // ↳ Bestätigung an die zuletzt gezeichnete Auswahl binden.
+        Button(Left+138,602,209,40,"Zaun hierher",()=>{  // ↳ Erst dieser Klick verändert den Hof.
+            if(!ReferenceEquals(FenceDraft,selected)||!ReferenceEquals(shown,fenceTarget))return;  // ↳ Kein Doppelklick und keine veraltete Vorschau.
+            var result=V.MoveFence(selected,step,shown);  // ↳ Zum Abschluss auch Personen und Wege erneut prüfen.
+            if(result.Ok){App.Act(result);App.Inspect(selected.Id,false);}else{UpdateFence(step);App.Tell(result.Message);}  // ↳ Bei Sperre den Entwurf zur Korrektur beibehalten.
+        },primary:true,blocked:fenceCheck.Ok?null:fenceCheck.Message,size:17);  // ↳ Identischer Sperrgrund am Knopf und im Text.
+    }  // ↳ Ende des Versetzens.
+
     void Info(){  // ↳ Definiert die Aktion Info
         shownWind=null;windHint="";  // ↳ Nie die Empfehlung der vorigen Schirmkarte in eine andere Ansicht mitnehmen.
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
+        if(FenceDraft is {} fenceOwner){  // ↳ Ein Wechsel der Karte verwirft die unbestätigte Bewegung.
+            if(ReferenceEquals(fenceOwner,b)){FencePanel(fenceOwner);return;}  // ↳ Nur die ursprünglich gegriffene Strebe steuert diese Linie.
+            CloseFence();  // ↳ Kein Entwurf darf zu einem anderen Objekt wechseln.
+        }  // ↳ Ende der Kartenprüfung.
         if(MarkPanel(b))return;  // ↳ Auch eine eigene Baustelle hat einen Namen unabhängig vom Baufortschritt.
         if(b.Kind=="yard"){ConstructionPanel(b);return;}  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
         if(ChairDraft is {} move){  // ↳ Die Lagewahl teilt sich den Inspektor mit der Farbwahl.
@@ -848,12 +913,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);  // ↳ Bietet „Figur und Spielstände“ als Aktion an
             Button(Left,459,Span,43,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");  // ↳ Bietet „Marktlager“ als Aktion an
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Bietet „Komposter am Haus“ als Aktion an
-            Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Probiere eine Holzlasur an einer Hausseite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
+            Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
             T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.
             Hint("Klicke auf einen Stuhl oder den Schirm. „Frei stellen“ bringt das Stück in den Garten, „Zum Tisch“ zurück. Unter „Gestalten“ änderst du die Farben.",Left,398,Span,Fade,16,23);  // ↳ Die Terrasse erklärt den gemeinsamen Weg für ihre drei Stücke.
         }  // ↳ Ende der Hinweise auf die Möbel.
+        else if(b is {Fence:not null,Owner:0}){  // ↳ Nur freie Zaunlinien haben mehrere zusammengehörige Teilstücke.
+            Button(Left,334,Span,42,"Zaunlinie versetzen",()=>StartFence(b),true);  // ↳ Bewahrt die ursprüngliche Form mit sämtlichen Lücken.
+            Hint("Verschiebe alle verbliebenen Streben gemeinsam. Abbauen entfernt nur dieses Stück.",Left,404,Span,Fade,16,22);  // ↳ Einzelabbau und gemeinsamer Umzug sind getrennte Entscheidungen.
+        }  // ↳ Ende der Zaunwahl.
         else if(b.Kind=="lamp"){  // ↳ Sonst gilt die Bedingung b.Kind=="lamp"
             var control=Valley.ControlFor(b)!;  // ↳ Initialisiert control mit Valley.ControlFor(b)!
             Deed(b,"switch",Left,342,Span,42,true,control:"Leuchtenschalter");  // ↳ Ruft Deed auf

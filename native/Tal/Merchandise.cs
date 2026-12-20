@@ -172,6 +172,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var c=Point(i+1,2);var d=Point(i,2);  // ↳ Initialisiert c mit Point(i+1,2)
                 return a.Lerp(d,y).Lerp(b.Lerp(c,y),angle-i)+(a+b)*new Vector3(.024f,0,.024f)+Z*.0018f;  // ↳ Liefert a.Lerp(d,y).Lerp(b.Lerp(c,y),angle-i)+(a+b…
             }  // ↳ Ende von Mark
+            if(!soil){  // ↳ Weizen erkennt man an der Ähre, Kompost am Keimling.
+                for(int n=0;n<4;n++)foreach(int side in new[]{-1,1}){  // ↳ Gegenständige Ährchen entlang des Halms.
+                    float y=.33f+.11f*n;  // ↳ Verteilt die Körner auf dem gewölbten Etikett.
+                    Panel(Coat.Linen,baseTint,Z,Mark(0,y),Mark(.26f*side,y+.15f),Mark(.22f*side,y+.04f));  // ↳ Jede Spitze folgt der Sackoberfläche.
+                }  // ↳ Ende der Ährenhälften.
+                Panel(Coat.Linen,baseTint,Z,Mark(-.025f,.25f),Mark(.025f,.25f),Mark(.025f,.79f),Mark(-.025f,.79f));return;  // ↳ Schmaler Mittelhalm.
+            }  // ↳ Ende des Futteretiketts.
             for(int i=-1;i<=1;i+=2){  // ↳ Wiederholt den Schritt, solange i<=1
                 Panel(Coat.Linen,baseTint,Z,Mark(0,.42f),Mark(i*.44f,.689f),Mark(i*.173f,.473f),Mark(0,.37f));  // ↳ Ruft Panel auf
                 for(int j=0;j<2;j++){  // ↳ Wiederholt den Schritt, solange j<2
@@ -211,6 +218,81 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 Box(-.013f*j,.229f+.012f*j,.005f,.115f-.026f*j,.0043f,.002f,paper,Coat.Linen);  // ↳ Die Linien laufen zur Aufhängung hin schmaler zu.
         }  // ↳ Ende von Packet
 
+        void ToolCard(string key){  // ↳ Eine gemeinsame Hängekarte trägt das echte Werkzeugprofil statt einer allgemeinen Schaufel.
+            Box(0,.162f,0,.208f,.32f,.025f,graphite,Coat.Iron);  // ↳ Die Karte bleibt innerhalb des Regalfachs.
+            Box(0,.303f,.014f,.207f,.035f,.005f,saffron,Coat.Linen);  // ↳ Kopfleiste in der Farbe der Werkzeugabteilung.
+            Box(0,.304f,.018f,.042f,.009f,.005f,graphite,Coat.Iron);  // ↳ Dunkler Aufhängeschlitz direkt unter dem oberen Kartenrand.
+            Vector3 P(float x,float y,float z=.04f)=>new(x*.001f,y*.001f,z);  // ↳ Die kleinen Werkzeugkonturen sind in Millimetern auf der Vorderseite angelegt.
+            void Bar(float x,float y,float u,float v,float width,Color colour)=>  // ↳ Verbinder zwischen zwei Griff- oder Schneidenpunkten.
+                Beam(P(x,y),P(u,v),width*.001f,.017f,colour,Coat.Iron);  // ↳ Gibt den flachen Profilen auch beim Drehen sichtbare Tiefe.
+            void Pin(float x,float y,float radius,Color colour)=>Turn(P(x,y,.05f),P(x,y,.061f),radius*.001f,radius*.001f,colour);  // ↳ Bolzen und Nieten bleiben vor dem jeweiligen Profil sichtbar.
+            void Grip(int height){  // ↳ Holzstiel mit farbiger Manschette und durchgehendem Rundgriff.
+                Turn(P(0,16),P(0,height),.012f,.009f,oak,Coat.Timber);  // ↳ Der schlanke Schaft verjüngt sich zum Kopf.
+                Turn(P(0,13),P(0,81),.018f,.015f,saffron);  // ↳ Ein breiteres Endstück unterscheidet die Griffseite.
+                Turn(P(0,81),P(0,90),.015f,.015f,iron);  // ↳ Ein Metallring verbindet Griffschale und Schaft.
+            }  // ↳ Ende des universellen Handgriffs.
+            switch(key){  // ↳ Jedes erhältliche Handwerkzeug hat sein eigenes Profil, der Spaten bereits ein eigenes Modell.
+                case "werk.schnur":  // ↳ Spule mit zwei Flanschen, Wicklungen und einem freien Ende.
+                    Turn(P(0,145,.02f),P(0,145,.104f),.073f,.073f,oak,Coat.Linen,18);  // ↳ Sichtbarer zylindrischer Spulenkörper.
+                    foreach(float z in new[]{.024f,.105f})Turn(P(0,145,z),P(0,145,z+.008f),.085f,.085f,saffron,Coat.Linen,20);  // ↳ Zwei Randteller halten die Wicklung zusammen.
+                    for(int j=0;j<5;j++)Turn(P(0,145,.113f+j*.001f),P(0,145,.114f+j*.001f),.067f-j*.01f,.067f-j*.01f,j%2==0?oak:paper,Coat.Linen,20);  // ↳ Konzentrische Wickellagen.
+                    Turn(P(0,145,.118f),P(0,145,.12f),.016f,.016f,graphite);  // ↳ Das innere Loch bleibt erkennbar.
+                    Beam(P(60,98,.118f),P(83,28,.118f),.006f,.006f,paper,Coat.Linen);return;  // ↳ Das freie Schnurende liegt vor dem unteren Flansch.
+                case "werk.pflueck":  // ↳ Obstpflücker mit Stofftasche und gezahnter Öffnung.
+                    Grip(189);Turn(P(0,119,.061f),P(0,211,.061f),.038f,.059f,paper,Coat.Linen,14);  // ↳ Sammeltasche vor dem Griff.
+                    Turn(P(0,208,.061f),P(0,220,.061f),.064f,.064f,saffron);  // ↳ Stabiler Sammelring.
+                    for(int i=-2;i<=2;i++)Bar(i*22,218,i*25,261-Math.Abs(i)*4,7,saffron);return;  // ↳ Fünf Finger lösen den Apfel vom Ast.
+                case "werk.pendel":  // ↳ Offene pendelnde Hacke.
+                    Grip(181);Bar(-59,175,59,175,13,silver);  // ↳ Querjoch mit Lagerung an beiden Enden.
+                    foreach(int i in new[]{-1,1}){Bar(i*55,175,i*76,247,10,aluminium);Pin(i*55,175,8,brass);}  // ↳ Gelenke und Seitenstreben.
+                    Bar(-80,249,80,249,20,silver);Bar(-79,259,79,259,4,paper);return;  // ↳ Gerade geschärfte Arbeitskante.
+                case "werk.schippe":  // ↳ Breites Blatt für loses Material.
+                case "werk.pflanz":  // ↳ Schlanke zugespitzte Pflanzschaufel.
+                    bool broad=key=="werk.schippe";int w=broad?71:43;  // ↳ Der Umriss bleibt auch in der Regalansicht unterschiedlich.
+                    Grip(163);Bar(-w,175,w,175,35,silver);  // ↳ Breite Schulter am Ansatz.
+                    Panel(Coat.Iron,silver,Z,P(-w,175),P(w,175),P(broad?w:12,258),P(broad?-w:-12,258));  // ↳ Blattbreite zum vorderen Ende hin.
+                    if(!broad)Panel(Coat.Iron,aluminium,Z,P(-12,258),P(12,258),P(0,277));  // ↳ Spitze zum Einstechen in den Boden.
+                    foreach(int i in new[]{-1,1})Bar(i*w,160,i*(broad?w:12),258,6,iron);  // ↳ Gefalzte Seitenränder.
+                    Bar(0,155,0,225,7,aluminium);return;  // ↳ Prägesicke zur Verstärkung.
+                case "werk.ernte":  // ↳ Gekreuzte Griffe und gebogene, kurze Schneiden.
+                    foreach(int i in new[]{-1,1}){  // ↳ Beide Scherenhälften laufen auf demselben Gelenk.
+                        Bar(i*54,23,0,154,19,aluminium);Bar(i*54,23,i*18,110,27,saffron);  // ↳ Gepolsterte Griffe auf Metallträgern.
+                        Bar(0,154,i*25,229,15,silver);Bar(i*25,229,i*18,268,9,silver);  // ↳ Spitz zulaufende Scherenhälften.
+                    }  // ↳ Ende der beiden Scherenhälften.
+                    Pin(0,154,16,brass);return;  // ↳ Sichtbare Lagerschraube.
+                case "werk.ratsche":  // ↳ Birnenförmiger Ratschenkopf mit Vierkant.
+                    Grip(208);Turn(P(0,221),P(0,221,.076f),.047f,.043f,aluminium,Coat.Iron,14);  // ↳ Dicker Kopf über dem schlanken Schaft.
+                    Box(0,.221f,.089f,.033f,.033f,.034f,iron,Coat.Iron);return;  // ↳ Der Mitnehmer steht über der Stirnfläche.
+                case "werk.brause":  // ↳ Trichterförmiger Gießaufsatz mit Lochplatte.
+                    Turn(P(0,150,.013f),P(0,150,.092f),.028f,.092f,fir);  // ↳ Anschluss und sich weitende Tülle.
+                    Turn(P(0,150,.092f),P(0,150,.1f),.09f,.09f,brass,Coat.Iron,20);  // ↳ Messingfarbene Brauseplatte.
+                    for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++)if(i*i+j*j<=10)  // ↳ Löcher liegen nur innerhalb des runden Kopfes.
+                        Turn(P(i*23,150+j*23,.1f),P(i*23,150+j*23,.102f),.005f,.005f,graphite,Coat.Iron,6);return;  // ↳ Kontrastreiche Wasseraustritte.
+                case "werk.baumsaege":  // ↳ Leicht geneigte Säge mit Einzelzähnen.
+                    Bar(-58,25,-15,109,32,saffron);Bar(-15,109,68,263,31,silver);  // ↳ Griff und langes Sägeblatt.
+                    for(int i=0;i<9;i++)Bar(-29+9*i,119+17*i,-42+9*i,119+17*i,8,aluminium);return;  // ↳ Freie Zahnreihe.
+                case "werk.gabel":  // ↳ Vierkantige Zinken mit freiem Zwischenraum.
+                    Grip(154);Bar(-66,156,66,156,19,silver);  // ↳ Der Schaft endet an der Zinkenschulter.
+                    for(int i=-3;i<=3;i+=2)Turn(P(i*21,156),P(i*21,271),.009f,.003f,silver);return;  // ↳ Vier zum Ende verjüngte Spitzen.
+                case "werk.sichel":  // ↳ Nach innen gekrümmter Halbmond.
+                    Bar(-66,21,-66,141,23,oak);Bar(-66,21,-66,86,28,saffron);  // ↳ Der Versatz hält die Sichelmitte frei.
+                    Vector3 arc=P(-66,141);  // ↳ Start am oberen Ende des Griffs.
+                    for(int i=1;i<=14;i++){  // ↳ Kurze Segmente bilden den Bogen auch aus schräger Ansicht.
+                        float angle=Mathf.Pi-i*.18f;var end=P(75*Cos(angle),141+110*Sin(angle));  // ↳ Gleichmäßige Winkelabstände mit elliptischem Radius.
+                        Beam(arc,end,.026f-i*.0014f,.013f,silver,Coat.Iron);arc=end;  // ↳ Die Schneide verjüngt sich zur Spitze.
+                    }return;  // ↳ Ende des Sichelbogens.
+                case "werk.pinsel":  // ↳ Bestäubungspinsel mit feinen Borsten.
+                    Grip(192);Turn(P(0,172),P(0,209),.014f,.027f,aluminium);  // ↳ Konische Zwinge.
+                    for(int i=-3;i<=3;i++)Bar(i*7,206,i*13,268-i*i,7,i%2==0?paper:brass);return;  // ↳ Gespreizte Naturborsten.
+                case "werk.hippe":  // ↳ Gebogene Messerklinge mit genieteten Griffschalen.
+                    Bar(-27,24,-7,142,35,oak);Pin(-23,51,6,brass);Pin(-10,124,6,brass);  // ↳ Nieten markieren den kurzen Holzgriff.
+                    Bar(-7,141,16,231,34,silver);Bar(16,231,42,253,25,silver);Bar(42,253,73,239,11,silver);return;  // ↳ Nach innen gebogene Spitze.
+                case "werk.pinzette":  // ↳ Zwei lange, aufeinander zulaufende Federarme.
+                    foreach(int i in new[]{-1,1}){Bar(0,24,i*23,149,10,silver);Bar(i*23,149,i*10,269,8,silver);}  // ↳ Zwei schmale Greifspitzen.
+                    Pin(0,25,9,brass);return;  // ↳ Gemeinsames Ende.
+                default:Box(0,.15f,.049f,.037f,.247f,.045f,oak);return;  // ↳ Neue Werkzeuge erhalten zunächst eine neutrale Halterung.
+            }  // ↳ Ende der Werkzeugauswahl.
+        }  // ↳ Ende der Werkzeugkarte.
         void Jar(string name)  // ↳ Definiert die Aktion Jar
         {  // ↳ Beginn von Jar
             bool juice=name=="pack.saft";  // ↳ Initialisiert juice mit name=="pack.saft"
@@ -223,7 +305,11 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Turn(Y*(h*.95f),Y*h,neck,neck,pale,Coat.Glass,12);  // ↳ Ruft Turn auf
             Turn(Y*h,Y*(h+.019f),neck+.004f,neck+.004f,juice?fir:brass,Coat.Iron,12);  // ↳ Ruft Turn auf
             Turn(Y*(h*.26f),Y*(h*.58f),r+.001f,r+.001f,paper,Coat.Linen,12);  // ↳ Ruft Turn auf
-            Box(0,h*.46f,r+.001f,r*.84f,h*.066f,.004f,fir,Coat.Linen);  // ↳ Ruft Box auf
+            int bands=name=="pack.klein"?1:juice?3:2;  // ↳ Ein, zwei oder drei erhabene Ringe unterscheiden die Gefäßformen ohne Farberkennung.
+            for(int i=0;i<bands;i++){  // ↳ Gleichmäßiger Abstand auf dem Papieretikett.
+                float y=h*(.41f+(i-(bands-1)*.5f)*.09f);  // ↳ Zentriert den Ringblock auf jeder Glasgröße.
+                Turn(Y*y,Y*(y+h*.045f),r+.002f,r+.002f,juice?fir:brass,Coat.Linen,12,false);  // ↳ Die Kennung bleibt beim Drehen rundum sichtbar.
+            }  // ↳ Ende der Glasmarkierung.
         }  // ↳ Ende von Jar
 
         bool Technical(string key)  // ↳ Definiert Technical mit Rückgabetyp bool

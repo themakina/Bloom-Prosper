@@ -182,6 +182,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
         Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.
+        Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
         Ui.CloseMark();  // ↳ Gleich nummerierte Objekte in einem anderen Hof übernehmen keinen Entwurf.
         if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
         Meter.Clear();  // ↳ Leert Meter
@@ -223,6 +224,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von ConfirmPerson
     internal void Open(string which){  // ↳ Definiert die Aktion Open
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
+        Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
         Ui.CloseMark();  // ↳ Auch beim direkten Wechsel zwischen zwei Inspektoren den Entwurf verwerfen.
         Ui.CloseStain();  // ↳ Auch bei direktem Wechsel zu einem anderen Inspektor verwirft der Hof die Vorschau.
         GardenPreview=false;BackupPreview=null;  // ↳ Setzt GardenPreview auf false
@@ -664,6 +666,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;  // ↳ Beendet den Aufruf, falls e is InputEventMouseButton…
         if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}  // ↳ Führt den Zweig aus, wenn e is InputEventKey {Pressed:true…
         if(e is InputEventMouseMotion move){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseMotion move
+            if(pressWorld&&Ui.FenceDraft!=null){Ui.AimFence(move.Position,false);return;}  // ↳ Während des Ziehens keine andere Arbeit auslösen.
             Hover=BuildingHover(move.Position);Sample(Hover,Ui.Covered(move.Position));  // ↳ Setzt Hover auf BuildingHover(move.Position);Sampl…
         }  // ↳ Ende von Bedingung e is InputEventMouseMotion move
         if(e is InputEventMouseButton m)HandlePointer(m);  // ↳ Ruft HandlePointer mit m auf, falls e is InputEventMouseButton m
@@ -682,7 +685,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.CloseDensity()||Ui.BackFromFlowers()||Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
             if(PointSeedsActive&&PointSupplyOpen){PointSupplyOpen=false;return;}  // ↳ Erst aus der Saatübersicht zum unveränderten Entwurf zurückkehren.
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
-        if(Ui.CloseMark())return;  // ↳ Nach Ende der Namenseingabe führt Escape erst zum selben Objekt zurück.
+            if(Ui.CloseFence()||Ui.CloseMark())return;  // ↳ Esc verwirft zuerst den Entwurf im Inspektor.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
@@ -732,6 +735,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
 
     void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
+            if(Ui.FenceDraft!=null&&pressWorld){pressWorld=false;Drag=null;Ui.AimFence(m.Position,true);return;}  // ↳ Beim Loslassen nur das Ziel prüfen.
             if(Ui.PlanningSeed){pressWorld=false;Drag=null;return;}  // ↳ Auch ein vor dem Öffnen begonnener Weltgriff darf nicht zur Saat werden.
             if(Ui.PickingCare&&pressWorld){  // ↳ Der Entwurf bleibt von den Direktwerkzeugen getrennt.
                 pressWorld=false;Drag=null;  // ↳ Keine zweite Flächenaktion auslösen.
@@ -786,6 +790,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             pressWorld=!m.DoubleClick&&!Ui.Covered(m.Position);Drag=null;return;  // ↳ Ein Doppelklick darf den ersten Punkt nicht wieder abwählen.
         }  // ↳ Ende der Kartenprüfung.
         if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")return;  // ↳ Beendet den Aufruf, falls Ui.Covered(m.Position)||Panel is…
+        if(m.ButtonIndex==MouseButton.Left&&Ui.FenceDraft!=null){  // ↳ Auch ein Doppelklick verändert keine Auswahl während des Entwurfs.
+            pressWorld=!orbit&&!pan&&!padDrag&&!Ui.WindowDragging;Drag=null;  // ↳ Kamerabewegung und Fenstergriffe gehen vor.
+            if(pressWorld)Ui.AimFence(m.Position,false);  // ↳ Ein einfacher Klick und ein Zug nutzen denselben Griff.
+            GetViewport().SetInputAsHandled();return;  // ↳ Kein automatischer Gehauftrag hinter der Vorschau.
+        }  // ↳ Ende der Zielwahl.
         if(m.ButtonIndex==MouseButton.Left&&Ui.ChairDraft!=null){  // ↳ Nach Fenstern, Eingabefeldern und Kameragesten hat die Stuhlvorschau Vorrang vor der Weltwahl.
             pressWorld=false;Drag=null;  // ↳ Auch beim Loslassen oder Doppelklick weder inspizieren noch einen Auftrag beginnen.
             if(!orbit&&!pan&&!padDrag&&!Ui.WindowDragging)Ui.PlaceChairAt(m.Position);  // ↳ Eine laufende Kamerafahrt oder ein Fenstergriff ist keine Stellabsicht.

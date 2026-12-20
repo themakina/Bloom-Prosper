@@ -228,7 +228,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var farm=V;var all=V.RecallContracts(buyer);  // ↳ Ein alter Knopf darf nicht auf einen neuen Hof zugreifen.
         SearchField("memory.search",158,423,385,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Ware, Fehlmenge oder Bonus");  // ↳ Die Suche bleibt im lokalen Fenster.
         Hint("Je Ware und Ausgang siehst du den letzten Termin und wie oft er vorkam. Beträge gelten nur für diesen Termin.",158,503,382,Ink,17,24);  // ↳ Keine Summe über verschiedene Abholungen vortäuschen.
-        Hint("Suche etwa nach „Strafe“ oder „bezahlt“. Vergessen löscht alle Erinnerungen des Betriebs. Verträge und Belege bleiben bestehen.",158,617,382,Fade,16,22);  // ↳ Der Filter begrenzt keine Löschung.
+        Hint("Suche etwa „bezahlt ohne Strafe“ oder „Tag 4“. Vergessen löscht alle Erinnerungen des Betriebs. Verträge und Belege bleiben.",158,617,382,Fade,16,22);  // ↳ Auch einen gezielten Ausschluss und ein Datum veranschaulichen.
         if(all.Count>0)RiskButton(158,742,381,51,forgetPrompt?"Betrieb endgültig vergessen":"Betrieb vergessen",()=>{  // ↳ Vor der Löschung einen zweiten Klick verlangen.
             if(V!=farm||memoryBuyer!=buyer||!mindOpen||mindTab!=2||!all.SequenceEqual(V.RecallContracts(buyer))){forgetPrompt=false;return;}  // ↳ Änderungen der Abholungen oder der Freigabe erfordern eine neue Wahl.
             if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Den ersten Klick niemals als Bestätigung werten.
@@ -269,7 +269,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(asking?"Der Haushalt überlegt …":amendsText!=""&&amendsActor==relative?amendsText:  // ↳ Ruft Hint auf
             bond is {Promise:true}?"Der Haushalt wartet auf eine verlässliche Lieferung. Die nächste Übergabe zählt doppelt.":  // ↳ Ergänzt die Argumente von Hint
             bond is {Strained:true}?"Nach Abbrüchen oder Absagen kannst du um eine Aussprache bitten. Der Haushalt entscheidet selbst.":  // ↳ Ergänzt die Argumente von Hint
-            "Die Suche findet auch den letzten älteren Beleg je Ware und Ergebnis.",158,624,382,Fade,16,22);  // ↳ Den Unterschied zur kurzen Liste erklären.
+            "Suche etwa „Äpfel ohne Zahlung“. Je Ware und Ergebnis bleibt der letzte Beleg auffindbar.",158,624,382,Fade,16,22);  // ↳ Den Unterschied zum kurzen Verlauf erklären.
         if(asking)Button(158,690,381,44,"Nicht länger warten",SettleAmends,advice:"Der Haushalt antwortet sofort nach den festen Regeln.");  // ↳ Bietet „Nicht länger warten“ als Aktion an, falls asking
         else if(bond is {Strained:true} or {Promise:true}){  // ↳ Sonst gilt die Bedingung bond is {Strained:true} or {Promise:true}
             var social=V.Policy("relations");  // ↳ Initialisiert social mit V.Policy("relations")

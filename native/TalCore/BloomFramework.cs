@@ -134,6 +134,8 @@ public sealed class BloomTicket  // ↳ Definiert die Klasse BloomTicket
 {  // ↳ Beginn von BloomTicket
     internal readonly BloomHub Owner;  // ↳ Legt Owner vom Typ BloomHub an
     internal readonly string Seal;  // ↳ Legt Seal vom Typ string an
+    internal ComparedBids? Comparison;  // ↳ Nur das laufende Gespräch darf genau einen Preisvergleich öffnen.
+    internal bool MarketAnswered;  // ↳ Eine bereits angezeigte Verhandlungswahl darf keine zweite Antwort ersetzen.
     internal bool DailyReview;  // ↳ Nur die tatsächlich ausgegebene Tagesrückfrage darf einen Kernentscheid abschließen
     public decimal? PriorUnit {get;internal set;}  // ↳ Nur ein geprüfter Rundenwechsel kennt das unmittelbar vorige Stückgebot.
     internal bool Consumed;  // ↳ Legt Consumed vom Typ bool an
@@ -205,6 +207,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         return new(this,Stamp(spec,view),ask,view,code,spec);  // ↳ Liefert eine neue Instanz mit (this,Stamp(spec,view),ask,view,code,spec)
     }  // ↳ Ende von Prepare
     public Result Validate(BloomTicket ticket,string decision,bool confirm){  // ↳ Definiert Validate mit Rückgabetyp Result
+        if(confirm&&ticket.Comparison!=null)return Result.No("Erst einen Haushalt wählen oder den Vergleich schließen.");  // ↳ Keine alte Zusage beim Mitbieten.
         if(ticket.Owner!=this||ticket.Consumed||!valid.Contains(ticket.Code))  // ↳ Liefert Result.No("Vorgang beendet oder fremder…, falls ticket.Owner!=this||ticket…
             return Result.No("Vorgang beendet oder fremder Hof. Bitte neu anfragen.");  // ↳ Liefert Result.No("Vorgang beendet oder fremder…
         if(ticket.State.Block!=""||!BloomDirectory.Key(decision)||ticket.State.Options.FirstOrDefault(x=>x.Id==decision) is not {} choice)  // ↳ Liefert Result.No("Das gehört nicht zum geprüften…, falls ticket.State.Block!=""||!BloomDirectory…

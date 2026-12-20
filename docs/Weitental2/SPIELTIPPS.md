@@ -400,9 +400,16 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 >
 > Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
 >
-> **Löwenzahn finden und pflücken**
+
+### Löwenzahn finden und pflücken
+
+> **In Entwicklung · Standortkarte**
 >
 > Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
+>
+> **Für später sammeln** · Mit einer eigenen Küche kannst du auch satt **Für Küche pflücken** wählen. Du trägst höchstens eine Portion bei dir. Gehe noch am selben Tag auf **Vegetation → Standort**. Wähle auf deiner Wiese **Zur Küche** oder klicke direkt deine Küche an. Wenn deine Figur hungrig ist, bestätige **Wildsalat zubereiten**. Sie geht zur Küchentür und isst dort die Blätter. Das senkt den Hunger um bis zu fünf Punkte. Du brauchst kein Glas und bezahlst nichts. Beim Tageswechsel verwelken die Blätter, auch wenn die Figur noch unterwegs ist.
+>
+> **Pusteblumen** · Stelle unter **Vegetation → Spielregeln → Ausbreitung** mindestens **Mittel** ein. Im Frühling finden Wildbienen schon an den gelben Köpfen Nahrung, bevor die Wiese voll blüht. Unter der Rosette wächst Gras langsamer nach. Aus der Blüte wird ein weißer Samenstand. Bei trockenem Wetter trägt der Wind die Samen auf ein Nachbarfeld. So kann dort neuer Löwenzahn blühen. In einem wachsenden Freilandbeet kann Unkraut auflaufen, wenn du diese Regel eingeschaltet hast. Dann hilft Jäten.
 >
 > Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
 
@@ -624,6 +631,8 @@ So kommst du gut durch Guss und Hagel:
 
 ## Obstwiese und Einkochküche
 
+> **In Entwicklung · Wildsalat** · Du kannst [Löwenzahn über die Standortkarte sammeln und in der Küche essen](#löwenzahn-finden-und-pflücken). Deine Portion hält nur bis zum Tageswechsel.
+
 ### Wie plane ich die Obstwiese?
 
 **Deine erste Obstwiese** · Öffne **Handel → Hofatlas → Sorten**. Wähle Discovery und plane auf freiem Boden. Die 19,95 € werden erst beim Pflanzen fällig. Halte den Baum feucht. Verkaufe im Sommer die ersten Früchte frisch oder verdiene zuerst mit Gemüse genug für einen zweiten Baum. Pflanze für die Bestäubung einen James Grieve in vier bis acht Metern Abstand. Der Pollenspender braucht mindestens sechs Wachstumstage. Nach der Ernte kannst du einen Rückschnitt beauftragen. Bis zum neuen Austrieb braucht der Baum sechs Tage. [Obstsorten und Erntemengen](BOTANIK.md#die-obstwiese)
@@ -693,6 +702,10 @@ Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **V
 
 - **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Wähle bei Wegen Breite und Belag. Prüfe den Gesamtpreis vor **Strecke bauen**. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
 
+**In Entwicklung · Einen freien Zaun versetzen.** Klicke auf eine Strebe und wähle **Zaunlinie versetzen**. Ziehe den markierten Griff oder klicke auf den neuen Platz. Unter **Ost** und **Süd** kannst du den Versatz zentimetergenau ändern. Negative Werte verschieben die Linie nach Westen oder Norden. Prüfe den Verlauf und die Wege zu deinen Türen. **Zaun hierher** bewegt alle verbliebenen Teile kostenlos. Mit **Esc** verwirfst du die Vorschau.
+
+Wenn du einen Durchgang brauchst, wähle das mittlere Stück und **Abbauen → Bestätigen**. Die Lücke bleibt beim Versetzen und nach dem Laden erhalten. Beim Abbau gibt es kein Geld zurück. Für einen neuen Zaun zahlst du 2 € je angefangenem Meter.
+
 ### Welcher Weg passt zu meinem Hof?
 
 Öffne **Bauen → Kiesweg** und zeichne die Strecke ein. Wähle den Belag vor **Strecke bauen**. Bereits vorhandene Wegstücke bleiben erhalten. Du zahlst nur für die neue Fläche.
@@ -754,6 +767,10 @@ Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei *
 **Am Gartentisch** · Wähle mit der rechten Maustaste deine Terrasse und dann **Strauß aufstellen**. Du kannst weiterhin am Tisch sitzen. Jeder Stiel verwelkt an seinem eigenen Tag. Mit **Strauß zurückholen** bringt deine Figur die Blumen wieder zum Haus. Bleiben weniger als drei Stiele, stehen sie dort wieder einzeln zur Verfügung. Hole die Blumen vor dem Umbau der Terrasse zurück.
 
 **Am Hofstand** · Öffne für den vollständigen Strauß im Haus erneut **Handel → Floristik**. Überprüfe das Gebot, den Weg und die Dauer. Geld gibt es bei Übergabe. Wenn du unterwegs abbrichst, trägt deine Figur die Blumen wieder zum Haus. Über **Strauß lösen** kannst du die Stiele einzeln verwenden. Das Erntedatum bleibt gleich.
+
+**In Entwicklung · Fensterrahmen und Wand gestalten** · Klicke dein Landhaus an und wähle **Gestalten**. Wähle zum Beispiel **Eingang → Putz → Salbei**. Ein Wechsel zwischen Holz und Putz kostet zusätzlich 4 € je m². Die Vorschau nennt diesen Anteil vor dem Auftrag. Das spätere Streichen desselben Belags kostet nur Farbe und Arbeit.
+
+Für die Fenster an der Eingangsseite wählst du **Rahmen → Fjord**. Nur die beiden Fensterrahmen bekommen den neuen Lack. Die Tür, die Läden und die Wand bleiben unverändert. **Pipette** und **Zuletzt** unterscheiden Holz, Putz und Metall. Mit **Original** holst du den Grundton des gewählten Materials zurück. **Abbrechen** verwirft den Entwurf kostenlos.
 
 **Eine Wand lasieren** · Wähle am eigenen Landhaus **Gestalten** und eine Hausseite. Unter **Frei mischen** stellst du Rot, Grün und Blau mit den Reglern oder als Zahl zwischen 0 und 255 ein. Die beiden Farbmuster mit Kennung zeigen die bisherige und die vorgeschlagene Farbe. Unter **Farbfelder** findest du weiterhin die sechs festen Töne.
 
@@ -952,6 +969,8 @@ Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, ve
 
 Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab.
 
+**Wo sehe ich die Lieferung?** Hat der Fachmarkt heute Ware erhalten, öffne **Fachmarkt → Lieferplan → Wareneingang**. Zwischen 7 und 10.30 Uhr siehst du das Einräumen im Lagergang. Der Pfeil zeigt den Lieferanten, dessen Ware gerade an der Reihe ist. Du kannst gleich einkaufen, denn die Regalmengen zählen schon ab Ankunft. Vorbestellte Ware holst du weiter an der Ausgabe ab.
+
 **Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jeden Abend prüft der Händler, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Würden Pflanzen erst in der Verkaufspause eintreffen, plant der Händler die erste Ladung zur Wiederöffnung. Unter **Regal & Nachschub** siehst du den Bestellabend und die erwartete Ankunft. Deine bezahlte Ware kannst du auch während der Pause abholen. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
 
 Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein.
@@ -1009,6 +1028,8 @@ Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte
 > Wenn die letzte freie Ware verkauft ist, entfällt die Überschusswarnung. Der offene Teil deiner künftigen Ernte braucht weiterhin einen Käufer. Achte auch auf einen Güteverlust durch Frost und vergleiche die einzelnen Abende unter **Für Abholung**.
 >
 > Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
+>
+> Unter **Absatz prüfen → Nachbarhöfe** vergleichst du die Lieferpläne der drei Betriebe mit deiner ersten Ernte. Liefert ein Betrieb dieselbe Kultur, solange deine Ware im Haus frisch bleibt, kann das Angebot am Regionalmarkt steigen. Prüfe den tatsächlichen Preis am Verkaufstag. Die Nachbarhöfe planen selbst, wenn du unter **Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst.
 
 **Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
@@ -1124,6 +1145,7 @@ Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere
 - **Eigene Stufen je Person** · Wähle oben statt **Ganzer Hof** eine Person. Ihre Stufen gelten nur für sie und ersetzen dort die Stufe des Hofs, etwa **Tiere** auf **Sofort** für die Person mit Tierpflege. **Wie Hof** nimmt eine eigene Stufe zurück.
 - **In Entwicklung · Zonen** · Speichere deine Beete mit **Z** als Zone. Öffne **Personal → Vorrang → Zonen** und wähle eine Stufe. Mit **Frei** gibst du der Zone den Vorrang **Freie Kapazität**. Mit **Wie Hof** nimmst du die eigene Stufe zurück. Liegt ein Beet in mehreren Zonen, zählt die höchste gesetzte Stufe. Eine persönliche Wahl für diese Tätigkeit geht vor. Unter **Aufgaben** siehst du, welche Zone die Stufe für das Team bestimmt.
 - **In Entwicklung · Fristen** · Wähle unter **Personal → Vorrang → Fristen** für eine freie Aufgabe 30 Minuten, eine, zwei oder vier Stunden ab jetzt. In der letzten Stunde gilt mindestens **Sehr hoch**, ab 15 Minuten vor dem Ziel **Sofort**. Bei gleicher Stufe gehen einzeln vorgezogene Arbeiten vor, dann zählt die früheste Frist. Bereits begonnene Arbeit läuft weiter. Die Uhrzeit ist ein Wunsch. Erledigst du die Aufgabe selbst, entfällt die Frist. Mit **Entfernen** nimmst du den Wunsch zurück. Bis zu 24 Fristen sind für heute möglich.
+- **In Entwicklung · Abendvorrang** · Schalte unter **Personal → Vorrang → Fristen** den Abendvorrang ein. Das Team zieht trockene Beete auf **Hoch** vor, wenn die Regenstation sie heute nicht vollständig versorgen kann. Bei einer Trockenperiode gilt im Freien **Sehr hoch**. Passende Ernte für eine heute fällige Lieferung erhält ebenfalls **Sehr hoch**, wenn freie Ware, Rückladung und geplante Ernte noch nicht reichen. Eine zu kleine Ernte erhält diesen Vorrang nur bei vereinbarter Teilabholung. Die Einstellung gilt für normale Aufgaben. Sie reserviert keine Ware und erteilt keinen Auftrag. Persönliche Vorgaben, Zonen und abweichende Hofstufen bleiben erhalten.
 - **Eine Aufgabe vorziehen** · Unter **Aufgaben** setzt **Sofort** eine einzelne offene Arbeit vor alle anderen. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Ist sie erledigt, endet die Vorziehung von selbst. Ein zweiter Klick nimmt sie zurück.
 - **Begonnene Arbeit** · Wer schon arbeitet, macht erst fertig, auch wenn du eine höhere Stufe wählst. So pendelt niemand zwischen Aufgaben.
 - **Nichts bleibt liegen** · Arbeit auf **Niedrig** oder **Freie Kapazität** steigt alle drei Stunden, in denen jemand im Dienst ist, eine Stufe, höchstens bis **Normal**. Die Aufgabenliste zeigt dann zum Beispiel „wartet seit 3 h“.
@@ -1181,7 +1203,7 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 > **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
 
-**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
+**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare die Anzahl der Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
 **Machbarkeit** · Die Vorschau berücksichtigt freie Hausware und erwartete Ernten in der gewählten Güte oder besser. **Realistisch** bedeutet, dass der Saldo bis zu jedem Termin ausreicht. Gieße rechtzeitig und bringe die Ernte vor dem Abholabend ins Haus. Bei der Abholung zählt zuerst die niedrigste passende Güte und darin die Charge, die am nächsten abläuft.
 
@@ -1215,11 +1237,15 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 **In Entwicklung · Was hat die nächste Runde gebracht?** Nach einem Gegenangebot zeigt **Preis erklären** den Unterschied zum vorigen Gebot für die gesamte Menge. Bei zwei Äpfeln zu vorher je 2 € und nun je 1,50 € beträgt er −1 €. Wenn du zusagst und die Ware übergibst, erhältst du einmalig 3 €. Der Unterschied erklärt den Betrag und wird nicht noch einmal abgezogen. Im Rückblick unter **Gespräche** erscheint der Vergleich erst nach der Zahlung.
 
+**In Entwicklung · Zwei Haushalte mitbieten lassen** · Wähle in der ersten oder zweiten Gesprächsrunde **Andere Gebote → Mitbieten lassen** bei einem erreichbaren Haushalt. Gib einen gemeinsamen Stückpreis ein und wähle **Beide fragen**. Beide Haushalte antworten nach den klassischen Regeln mit ihrem eigenen Gebot. Vergleiche Gesamtbetrag und Weg. **Gespräch wählen** bringt dich zum gewählten Angebot. Mit **Preis erklären** kannst du es nachrechnen. Erst wenn du die Lieferung freigibst, wird Ware reserviert. Die Zahlung erfolgt bei der Übergabe. Über **Vergleich schließen** kannst du ohne Zusage oder Absage zurückgehen.
+
 **In Entwicklung · Haushalte vergleichen** · Öffne beim Verhandeln **Andere Gebote**. Für dieselbe Menge und Güte siehst du erreichbare Erstgebote mit Betrag und Weg. Es gilt dein zuletzt übermittelter Preiswunsch. Ein noch ungesendeter Betrag bleibt bei **Zum Gespräch** im Eingabefeld. **Gespräch wechseln** verwirft diesen Entwurf und beginnt mit dem gewählten Haushalt in Runde eins. Der Wechsel zählt weder als Absage noch als Zusage.
 
 **In Entwicklung · Einen Preis ausprobieren** · Wähle unter **Esc → Bloom Intelligence → Bereiche → Bloom Market** den Modus **Empfehlung** und erlaube Vorschläge. Über **Zum Handel → Kundengebote → Verhandeln** siehst du einen geprüften Stückpreis. Ohne Modell erhältst du die höchste zulässige Variante. Mit **Preis einsetzen** füllst du das Feld. Erst **Gegenangebot** fragt den Haushalt erneut. Hier reservierst du weder Geld noch Ware. Zum Zusagen wechsle den Modus und frage erneut an.
 
 Unter **Hofgrenzen** kannst du Kasse vor der Zusage, freien Rest derselben Güte, Mindestpreis und Abweichung vom klassischen Stückgebot dieser Runde festlegen. Bei 0 % gilt genau dieses Gebot, bei 100 % entfällt die Prüfung der Abweichung. Ein Betrag von 0 € lässt die jeweilige Grenze offen. Wähle **Grenzen speichern**.
+
+Unter **Verhandeln erlauben** kannst du einzelne Haushalte ausschließen. Wähle **Grenzen speichern**. Für diese Käufer gibt es am Hofstand kein Verhandlungsgespräch und keine Modellfrage. Du kannst ihr direktes Gebot weiterhin selbst annehmen. **Ohne Grenzen** setzt zunächst nur den Entwurf zurück. **Abbrechen** lässt die bisherige Wahl bestehen.
 
 Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlungen. Die erste Woche reicht von Tag 1 bis Tag 7. Gespräche zu vergessen setzt die Beträge nicht zurück. Bereits zugesagte Lieferungen bleiben bestehen.
 
@@ -1231,11 +1257,13 @@ Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlung
 
 **In Entwicklung · Bei welchem Betrieb fehlte Ware?** Wähle unter **Esc → Bloom Intelligence → Gespräche** einen Eintrag mit **Betrieb**. Suche zum Beispiel bei der Mühle nach „Radieschen Fehlmenge“ oder „Wann gab es zu wenig Radieschen?“. So findest du auch eine bezahlte Teilabholung. Die Zahl neben dem Ergebnis zeigt, wie oft dieser Fall bei dieser Ware vorkam. Menge, Mindestgüte, Erlös, Strafe und Bonus gehören jeweils zum letzten solchen Termin. Hast du nur zwei Kürbisse vereinbart, zählt die Abholung beider Stücke als vollständig. Bestellen Gasthaus und Mühle dieselbe Ware, wähle den jeweiligen Betrieb für dessen Beträge und Termine.
 
+**In Entwicklung · Welche Zahlung passt?** Suche im gewählten Betrieb nach „bezahlt mit Strafe“, um trotz einer Teilzahlung die fällige Vertragsstrafe zu sehen. „Vollständig ohne Bonus“ grenzt die Suche auf volle Lieferungen ohne Abschlussbonus ein. Für einen bestimmten Termin ergänze etwa „Tag 4“. Bei einem Haushalt kannst du nach „Äpfel nicht abgelehnt“ oder „Äpfel ohne Erlös“ suchen. Die Suche prüft jeweils die gespeicherten Belege. Unbekannte Suchwörter oder widersprüchliche Angaben können zu einer leeren Liste führen. Kürze in diesem Fall die Frage.
+
 Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
 
 ### Abholtermine im Liefervertrag
 
-**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** die Zahl der Termine wählen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
 
 > **In Entwicklung** · Unter **Erste Abholung** bestimmst du den ersten Abend schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
 
@@ -1247,7 +1275,13 @@ Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mi
 
 **In Entwicklung · Welche Stückzahl passt zu meinem Vorrat?** Wähle neben dem ersten Abholtag die Menge je Termin. Hast du fünf haltbare Radieschen und zwei Termine, kannst du zweimal zwei sicher abgeben. Bei zweimal drei fehlt am zweiten Abend eines. Mit **Teilmenge zulassen** bezahlt der Betrieb dann die beiden übrigen Radieschen. Die vereinbarte Strafe fällt trotzdem an.
 
+**Wie vereinbare ich mehr als vier Abende?** Im Entwicklungsstand darf die letzte Abholung bis zu 112 Tage in der Zukunft liegen. Für die längste tägliche Folge wählst du die erste Abholung morgen, den Abstand **täglich** und die Anzahl **112 ×**. Möchtest du lieber seltener liefern, verkleinere zuerst die Anzahl. Die Seitenwahl oben zeigt je vier Abende und markiert die erste Lücke. Der Gesamtplan zählt über alle Seiten weiter.
+
 **Wie teile ich die Ernte auf?** Im Entwicklungsstand kannst du für Kürbisse zwischen Gasthaus und Mühle wählen. Schließe den ersten Vertrag und öffne unten **+ Neuer Vertrag**. Am Hof gibt es je Abend eine Übergabe. Wähle für den zweiten Betrieb andere Abende. Unter **Je Abend** siehst du, was nach den früheren Abholungen übrig bleibt. Gefährdet deine neue Zusage eine bestehende Lieferung, nennt die Schaltfläche den ersten betroffenen Tag und die zusätzliche Fehlmenge. Ändere die Menge oder den Termin, wenn du dieses Risiko vermeiden möchtest.
+
+**Festpreis oder Tagespreis?** Im Entwicklungsstand kannst du vor dem Abschluss zwischen beiden wählen. Beim Festpreis bleibt der heutige Stückpreis sicher. Beim Tagespreis zählt der Markt am jeweiligen Abend. Steigt der Kurs, bekommst du mehr. Sinkt er, bekommst du weniger. Aufschlag, Strafe und Bonus bleiben unverändert. Öffne im laufenden Vertrag rechts **Heute · Vorschau** und wähle einen früheren Abend, um Menge und tatsächliche Zahlung zu prüfen. Auch der letzte Abend steht im Tagesbericht.
+
+**Wie verlängere ich den Vertrag?** Über **Folgevertrag prüfen** öffnest du im Entwicklungsstand ein neues Angebot für dieselbe Ware beim bisherigen Abnehmer. Kontrolliere den heutigen Preis und die vorgeschlagenen Abende. Der neue Vertrag gilt erst mit deiner Zusage. Der bisherige läuft unverändert weiter.
 
 **Wann endet eine Kündigung?** Wähle im Entwicklungsstand bei mindestens zwei offenen Abenden **Vertrag kündigen**. Vergleiche den alten mit dem neuen letzten Abend. **Behalten** bricht ab. Nach **Kündigung bestätigen** bleibt die nächste Abholung mit der vereinbarten Fehlmengenregel fällig. Danach entfallen die restlichen Lieferungen und der Bonus. Es gibt keine Gebühr und keine Vorauszahlung, die du erstatten müsstest.
 
@@ -1261,9 +1295,11 @@ Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bi
 
 **Reicht die Haltbarkeit?** Aktiviere unter **Hofbuch → Übersicht → Regeln** die Regel **Vertrag**. Sie warnt zur vollen Stunde, wenn zu wenig freie Ware in passender Güte bis zum nächsten Abholabend hält. Sechs Tomaten im Haus helfen dir wenig, wenn alle vorher verderben. Öffne im Hofbuch die **Übersicht**. Wähle bei **Lieferungen** zuerst **Zeigen**, dann **Je Abend**. Prüfe die erwartete Ernte getrennt.
 
-**Was verdiene ich?** Je Abholung kannst du bis zum Doppelten der Höchstmenge einer Kaufanfrage dieses Betriebs vereinbaren. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
+**Was verdiene ich?** Je Abholung kannst du bis zum Doppelten der Höchstmenge einer Kaufanfrage dieses Betriebs vereinbaren. Beim Festpreis ergibt sich der Stückpreis aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
 
-Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
+Mit der Voreinstellung bekommst du nach vollständiger Erfüllung am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei voller und bei anteiliger Abholung kostet dich mit dieser Vorgabe jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
+
+**Wie begrenze ich das Risiko?** Im Entwicklungsstand wählst du vor der Zusage rechts unten eine von fünf Stufen. Eine niedrigere Strafe bringt einen kleineren Bonus. Bei zwei Abholungen zu je 121,20 € bedeutet **Strafe 10 % · Bonus 4 %** höchstens 12,12 € je Fehltermin oder 9,70 € Bonus für beide vollen Lieferungen. Selbst beim Tagespreis bleiben diese beiden Beträge fest.
 
 Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
@@ -1292,6 +1328,8 @@ Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweili
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
 
 **Betriebsaufgabe als freiwillige Regel** · Unter **J → Hofkasse → Kreditregeln** steht neben **Insolvenz mit Sanierung** der Schalter **Betriebsaufgabe**. Er ist anfangs aus und lässt sich nur zusammen mit der Sanierung wählen. Mit ihm endet ein Hof, der seine Schuld nicht mehr bedienen kann: Frühestens vier Wochen nach Beginn der Sanierung genügt eine ganze Woche ohne Sanierungsrate. Jeder Abend mit mehr als 8,00 € in der Kasse zahlt eine Rate und verschiebt das Ende um eine Woche. Der **Ratenplan** nennt den Abend, an dem der Hof sonst endet. Danach steht die Zeit still, und es bleiben **Laden** oder **Neues Spiel**. Ohne den Schalter bleibt der Hof immer erhalten.
+
+> **In Entwicklung auf main · Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1323,6 +1361,8 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 **Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
 
 **Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
+
+**In Entwicklung · Verkauf über Mitternacht** · Beginnt Mira den Verkauf abends und liefert morgens, bleibt ihr Lohn bei der bezahlten Schicht. Der Erlös erscheint erst bei der Übergabe. Vergleiche unter **Hofbuch → Betrieb → Produkte** die Zeiträume **Heute** und **7 Tage**. Bei zwei verkauften Stücken am Abend und einem am Morgen teilen sich die 18 € der Schicht in 12 € und 6 € auf. Eine neue Schicht bezahlt nur neue Verkäufe.
 
 **In Entwicklung · Arbeitslohn im Bestand** · Öffne **Hofbuch → Betrieb → Produkte** und wähle **Warum?** bei einer Ernte aus dem Team. Unter **Bestand heute** steht, wie viel Arbeitslohn die vorhandene Ware bereits enthält. Bei einem gemeinsamen Heimweg zählt jede getragene Charge gleich. Ein Restcent fällt nur einmal an. Wechselst du von **Heute** zu **7 Tage**, ändern sich die erfassten Verkäufe. Die Kosten der noch vorhandenen Ware bleiben gleich.
 
@@ -1356,7 +1396,7 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
-**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. **In Entwicklung auf main** steht dort auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
 **Wie werden Haushalte zu Stammkunden?** · Jeder Tag, an dem ein Haushalt bei dir kauft, zählt einen Punkt. Ein Tag mit Premiumware zählt doppelt. Ab 5 Punkten kennt dich der Haushalt, ab 14 ist er Stammkunde, ab 32 treuer Stammkunde. Je Stufe bietet er am Hofstand 2 Prozentpunkte mehr und zahlt an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht der Anteil neben dem Gebot, zum Beispiel „Stammkunde +4 %“.
 
@@ -1410,6 +1450,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **In Entwicklung · Welche Regel kommt zuerst?** Öffne **Hofbuch → Übersicht → Regeln → Vorrang**. Wähle links einen Auslöser und rechts eine der sechs Stufen. Die Zahl neben der Regel zeigt ihren Platz bei der nächsten Prüfung. Bei gleicher Stufe kommt die ältere Regel zuerst. Selbst **Sofort** wartet auf die volle Stunde. Eine Wasserlieferung kann den Brunnen schon so weit füllen, dass die nächste Regel keine weitere Lieferung vorschlägt. Die Wahl ändert weder dein Kostenlimit noch offene Vorschläge.
 
+**In Entwicklung · Wasser einteilen** Wähle unter **Regeln → Vorrang** deine Feuchteregel. Unter **Hofverbrauch heute** stellst du ein, bis zu welchem Tagesverbrauch des ganzen Hofs die Regel Gießarbeit vorschlägt oder selbst vergibt. Hast du schon 1 l verbraucht, bleiben bei 10 l Grenze noch 9 l. Braucht ein Beet 10 l, prüft die Regel das nächste. Die Wasserrücklage der Morgenrunde bleibt geschützt. Eine kleinere Gabe kannst du von Hand wählen, auch über die Grenze hinaus. **Frei** entfernt die Grenze. Eine Änderung verwirft offene Vorschläge dieser Regel. Erteilte Aufträge behalten ihre Grenze.
+
 Bei **Feuchte**, **Ernte**, **Brunnen**, **Ausfall** und [Frost](#bei-nachtfrost-vlies-auflegen) wählst du zwischen **Melden**, **Vorschlagen** und **Selbst**. Ein Vorschlag wie „Beet 4 gießen“ wartet unter **Vorschläge**, bis du **Ausführen** tippst oder ihn mit **×** verwirfst. **Selbst** gibt die Arbeit gleich in Auftrag und lässt Wasser nur bis zum **Kostenlimit** je Tag liefern. In der Liste wechselst du die Arbeitsweise jederzeit.
 
 **Ausfall** meldet sich, wenn jemand mit Vertrag heute oder morgen fehlt und noch niemand einspringt. Die Regel verwendet dieselbe Aushilfe, die auch das Fenster **Personal** vorschlägt. Bei **Vorschlagen** bestätigst du die Vertretung zuerst, bei **Selbst** bucht der Hof direkt. Den Lohn zahlst du zu Schichtbeginn.
@@ -1425,6 +1467,8 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 **Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund.
 
 **In Entwicklung · Welchen Pflegeweg nehme ich?** · Öffne **Tagesplanung → Pflegewege vergleichen** und wechsle mit **Wählen** zum nahen oder dringenden Beet, wenn diese Wege von der Runde abweichen. Erst **Pflegeweg starten** gibt den Auftrag frei. Läuft gerade eine Lieferung oder ist das Team unterwegs, siehst du bei jeder Alternative, wie viele Felder auch auf diesen Wegen liegen. **Mehrfach** bedeutet, dass schon mindestens zwei andere Personen über dasselbe Feld gehen. Gezählt wird bis zu ihrem jeweils nächsten Ziel. Die Wege können sich zu unterschiedlichen Zeiten kreuzen. Deshalb bleibt die Gehzeit unverändert.
+
+**Wer pflegt die Beete in den nächsten drei Tagen?** Öffne in der Tagesplanung **Pflegewege vergleichen → Pflegedienste**. Du siehst die Schichten und Ausfälle deines Teams. Unter **Zuständigkeit** kannst du für jede Person selbstständige Arbeit, Gießen und Jäten einschalten. Die Wahl gilt auch nach den drei Tagen, bis du sie änderst. Der Gießstopp und die Wasserrücklage der Morgenrunde gelten auch im Dienst. Fürs Jäten zählt die persönliche Freigabe. Das Team prüft vor jeder Aufgabe Bedarf, Vorrang und freie Werkzeuge. Versuchsbeete pflegst du selbst. Der Kalender reserviert keine Kanne und bucht keinen Lohn.
 
 **Was passiert heute Nacht mit den Beeten?** · **Beetprognose prüfen** zeigt, welche Beete bis morgen früh unter ihrem Wasserbedarf bleiben. Solche Beete wachsen in der Nacht nicht. Zieht Regen auf, kannst du Wasser sparen oder reife Beete vorher ernten. Auch Nichtstun nennt seinen Preis, etwa **3 Beete wachsen heute Nacht nicht**.
 
@@ -1582,6 +1626,8 @@ Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstal
 **Bessere Sicht** · Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.
 
 Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
+
+**In Entwicklung** · Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
 
 ## Weitere Spielhilfen
 

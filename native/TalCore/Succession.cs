@@ -13,7 +13,9 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
     public byte[] Wood=new byte[Cell.Count],Litter=new byte[Cell.Count],  // ↳ Legt Wood, Litter, Humus, Compaction, Tracks, Moss vom Typ byte[] an
         Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count],Moss=new byte[Cell.Count];  // ↳ Ergänzt das Feld Wood
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? OrchardWood,LeafWood;  // ↳ Abgefallene Zweige getrennt von lebendem Aufwuchs und verwehbarem Laub führen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Dandelions;  // ↳ 0 Grundwiese, 1 angeflogene Blüte, 2 Pusteblume.
     [JsonIgnore] internal bool Valid=>new[]{Grass,Flowers,Wood,Litter,Humus,Compaction,Tracks,Moss}.All(a=>a is {Length:Cell.Count})&&  // ↳ Die acht ursprünglichen Raster bleiben verpflichtend.
+        (Dandelions==null||Dandelions.Length==Cell.Count&&Dandelions.All(stage=>stage<=2))&&  // ↳ Keine erfundenen Reifestufen oder Teilkarten.
         OrchardWood is null or {Length:Cell.Count}&&LeafWood is null or {Length:Cell.Count};  // ↳ Auch optionale Lager müssen die ganze Karte abdecken.
     internal void DropBranch(int i,bool orchard){  // ↳ Der bisherige Wintereintrag stammt je Feld aus genau einer Quelle.
         var stock=orchard?(OrchardWood??=new byte[Cell.Count]):(LeafWood??=new byte[Cell.Count]);  // ↳ Die erste Beobachtung eröffnet nur den betroffenen Speicher.
@@ -102,6 +104,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var m=LandMemory();  // ↳ Initialisiert m mit LandMemory()
             int i=p.Index;  // ↳ Initialisiert i mit p.Index
             m.Litter[i]=ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood[i]/3);  // ↳ Setzt m.Litter[i] auf ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood…
+            if(m.Dandelions!=null)m.Dandelions[i]=0;  // ↳ Die Mahd entfernt auch angeflogene Rosetten und reife Samen.
             m.Grass[i]=23;m.Flowers[i]=9;m.Wood[i]=0;count++;  // ↳ Setzt m.Grass[i] auf 23
         }  // ↳ Ende von Schleife über CuttingArea(c)
         if(count==0)return Result.No("Hier ist die Wiese bereits kurz.");  // ↳ Liefert Result.No("Hier ist die Wiese bereits kurz…, falls count==0
@@ -109,10 +112,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Result.Yes($"{count} m² gemäht · Schnittgut bleibt als Mulch liegen.");  // ↳ Liefert Result.Yes($"{count} m² gemäht ·…
     }  // ↳ Ende von CutSelection
 
-    internal void LandscapeNight()  // ↳ Definiert die Aktion LandscapeNight
+    internal HashSet<int>? LandscapeNight()  // ↳ Liefert einmalig die vom Samenflug erreichten Freilandbeete.
     {  // ↳ Beginn von LandscapeNight
         var rules=Nature;  // ↳ Initialisiert rules mit Nature
-        if(rules.Fallow==0&&rules.Spread==0&&Diary.Nature?.Land==null)return;  // ↳ Beendet den Aufruf, falls rules.Fallow==0&&rules.Spread==0&&Diary…
+        if(rules.Fallow==0&&rules.Spread==0&&Diary.Nature?.Land==null)return null;  // ↳ Beendet den Aufruf, falls rules.Fallow==0&&rules.Spread==0&&Diary…
         var m=LandMemory();  // ↳ Initialisiert m mit LandMemory()
         // Restrict succession to the private parcel. Existing accesses, all
         // buildings, occupied cells and protected land have priority.
@@ -145,6 +148,32 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var air=rules.Spread>0?Climate:null;  // ↳ Initialisiert air mit je nach rules.Spread>0 entweder Climate oder null
         (int X,int Z) Heading(Cell p)=>air==null||!p.Inside?(dx,dz):air.Step(p.Index,flow);  // ↳ Definiert die lokale Funktion Heading
         if(air!=null&&F.Weather!="snow"&&SnowCover<=0)LeafDrift(flow,rules.Spread,F.Weather=="rain");  // ↳ Ruft LeafDrift auf, falls air!=null&&F.Weather!="snow"&&SnowCover<…
+        bool spreadHeads=rules.Spread>=2&&!cold&&SnowCover<=0;  // ↳ Die einfache Wiese behält ihre feste Verteilung.
+        byte[]? tomorrow=spreadHeads?new byte[Cell.Count]:null;  // ↳ Neue Blüten dürfen im selben Schritt keine Samen aussenden.
+        HashSet<int>? invaded=null;  // ↳ Pro Beet höchstens ein Eintrag in die gewöhnliche Unkrautprüfung.
+        void Scatter(Cell c,int i){  // ↳ Ein Samenstand wartet auf trockenes Wetter und folgt dann der lokalen Strömung.
+            if(m.Dandelions?[i]!=2||rain){tomorrow![i]=2;return;}  // ↳ Eine Nacht bis zur Pusteblume, bei Regen bleibt sie stehen.
+            var (x,z)=Heading(c);var target=c.Offset(x,z);  // ↳ Erste Zelle in Windrichtung wie bei der übrigen Wiese.
+            if(target==c||!target.Inside||Land(target)?.Owner!=0)return;  // ↳ Kein Eintrag jenseits der Hofgrenze.
+            int j=target.Index;  // ↳ Grundstück und Zelle wurden vor dem Zugriff geprüft.
+            if((mask[j]&occupied)!=0){  // ↳ Nur ein bodennahes bepflanztes Freilandbeet ist ein Konkurrent.
+                if(F.Options.Weeds&&At(target) is {Kind:"bed",Owner:0,Raised:false} bed&&F.Find(bed.Id) is {Crop.Length:>0,Ready:false})  // ↳ Die normale Wachstumsprüfung entscheidet später über das Auflaufen.
+                    (invaded??=[]).Add(bed.Id);  // ↳ Mehrere Quellen erhöhen weder Zahl noch Schaden eines einzelnen Beets.
+                return;  // ↳ Gebäude werden nicht übersprungen.
+            }  // ↳ Ende der Beetgrenze.
+            if((mask[j]&(gate|verge))!=0||prevFlowers[j]<=46||prevWood[j]>=10||m.Grass[j]<=72)return;  // ↳ Keine Rosette im Weg, im frisch gemähten Rasen oder unter Gebüsch.
+            if(Wind.Noise(S.Seed,target.X,target.Z,120)<1f/32||m.Dandelions?[j]>0)return;  // ↳ Eine schon vorhandene Pflanze behält ihren eigenen Zyklus.
+            tomorrow![j]=1;  // ↳ Die angeflogene Generation blüht frühestens am nächsten Tag.
+        }  // ↳ Ende des Samenflugs.
+        if(spreadHeads){  // ↳ Vor jeder Vegetationsänderung alle Quellen und Ziele am selben Abend prüfen.
+            foreach(var plot in S.Land.Where(p=>p.Owner==0)){  // ↳ Nur eigenes Land kann Samen liefern.
+                int west=plot.Key.X*24-12,top=plot.Key.Z*24-12;  // ↳ Entspricht dem Grundstück des Wachstumsdurchgangs.
+                for(int z=top;z<top+24;z++)for(int x=west;x<west+24;x++){  // ↳ Die Reihenfolge spielt für den Zielzustand keine Rolle.
+                    Cell cell=new(x,z);  // ↳ Weltkoordinaten wie in der Standortkarte.
+                    if(DandelionAt(cell))Scatter(cell,cell.Index);  // ↳ Ernte, Mahd und Überbauung werden vor dem Flug berücksichtigt.
+                }  // ↳ Ende der Flächensuche.
+            }  // ↳ Ende der eigenen Grundstücke.
+        }  // ↳ Ende der Verbreitung.
         int dryRate=F.Season==1&&F.Weather=="sun"?2:F.Season==0?6:4;  // ↳ Initialisiert dryRate mit je nach F.Season==1&&F.Weather=… entweder 2 oder F.Season==0?6:4
         foreach(var plot in S.Land){  // ↳ Verarbeitet jedes plot aus S.Land
             if(plot.Owner!=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls plot.Owner!=0
@@ -203,6 +232,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     int growth=rate+(pond?2:0)+m.Humus[i]/70;  // ↳ Initialisiert growth mit rate+(pond?2:0)+m.Humus[i]/70
                     growth=Max(1,growth*(255-m.Compaction[i])/255);  // ↳ Setzt growth auf Max(1,growth*(255-m.Compaction[i])/255)
                     if(cover>=168||path)growth=rules.Fallow*growth/3;  // ↳ Setzt growth auf rules.Fallow*growth/3, falls cover>=168||path
+                    if(spreadHeads&&(tomorrow![i]==2||m.Dandelions?[i]==2))growth=Max(0,growth-rules.Spread);  // ↳ Die Rosette nimmt nur dem neuen Gras Platz, sie kürzt keinen Altbestand.
                     cover=Min(max,cover+growth);  // ↳ Setzt cover auf Min(max,cover+growth)
                 }  // ↳ Ende von Bedingung load<70&&cover<max&&!cold
                 if(path)cover=Min(cover,110);  // ↳ Setzt cover auf Min(cover,110), falls path
@@ -219,7 +249,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(load>=60||path)m.Wood[i]=ByteRange(m.Wood[i]-12);  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]-12), falls load>=60||path
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über S.Land
+        if(spreadHeads)m.Dandelions=tomorrow;  // ↳ Gemeinsam für alle Grundstücke wechseln, auch beim Flug über eine Parzellengrenze.
         if(F.Date==F.Options.Length)EnvironmentBook().Seasons++;  // ↳ Erhöht EnvironmentBook().Seasons um eins, falls F.Date==F.Options.Length
         GroundRevision++;CoverRevision++;climate=null;  // ↳ Erhöht GroundRevision um eins
+        return invaded;  // ↳ Keine dauerhafte Vormerkung nach der Wachstumsnacht.
     }  // ↳ Ende von LandscapeNight
 }  // ↳ Ende von Valley

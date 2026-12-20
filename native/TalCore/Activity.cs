@@ -26,6 +26,7 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}  // ↳ Definiert die Eigenschaft WaterTarget vom Typ int?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterCap {get;init;}  // ↳ Nur Gießaufträge mit einer bei der Regel bestätigten Grenze behalten sie bis zur vollständigen Gabe.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}  // ↳ Definiert die Eigenschaft DoseLitres vom Typ decimal?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
     // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
@@ -139,7 +140,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "aisle"=>0,  // ↳ Ohne vorgegebene Dauer. Der Besuch endet erst am Ausgang.
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
-        "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
+        "wildmeal"=>2,  // ↳ Frische Blätter werden in einem eigenen Arbeitsgang verarbeitet.
+        "dandelion" or "wildleaves"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
@@ -153,6 +155,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
+        "wildleaves"=>"Für die Küche pflücken","wildmeal"=>"Wildsalat zubereiten",  // ↳ Die zwei Wege zur Küchenportion getrennt darstellen.
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
@@ -219,9 +222,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(tool,obj,jobs) is {} claim
         TaskOrder job;  // ↳ Legt job vom Typ TaskOrder an
         switch(tool){  // ↳ Wählt den Fall für tool
+            case "wildmeal":case "wildleaves":  // ↳ Vor dem Einreihen beide Ziele wie beim direkten Pflücken prüfen.
             case "dandelion":  // ↳ Das Ziel ist die Pflanze selbst und kein Gebäudezugang.
                 var salad=CanTend(tool,at);if(!salad.Ok)return salad;  // ↳ Prüft Weg, Hunger, Besitz, Bewuchs und laufende Arbeit.
-                jobs.Add(new(tool,at));  // ↳ Ein Einzelauftrag ohne Artikel, Menge oder Kosten genügt.
+                if(jobs.Count!=0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Auch eine vorläufige Auftragsliste muss leer sein.
+                jobs.Add(tool=="wildmeal"?new(tool,obj!.Door,obj.Id):new(tool,at));  // ↳ Zum Herd über die Tür, auf der Wiese direkt zur Blüte.
                 return Yes(Label(tool)+" vorgemerkt");  // ↳ Die Blätter bleiben bis zur tatsächlichen Ankunft stehen.
             case "mow":case "prune":case "nurse":case "uproot":  // ↳ Behandelt den Wert "mow"
                 if(jobs.Count!=0)return No("Für die Pflanzenpflege zuerst den laufenden Auftrag abschließen.");  // ↳ Ruft No auf, falls jobs.Count!=0
@@ -620,6 +625,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="cross")return Pollinate(b,j.Mate);  // ↳ Liefert Pollinate(b,j.Mate), falls j.Tool=="cross"
         if(j.Tool=="water"){  // ↳ Führt den Zweig aus, wenn j.Tool=="water"
             decimal demand=WaterRequired(j);  // ↳ Initialisiert demand mit WaterRequired(j)
+            if(j.WaterCap is int cap&&!FitsWaterCap(cap,demand))return No("Gießauftrag gestoppt. Hoflimit oder Wasserrücklage reicht nicht mehr für die vollständige Gabe.");  // ↳ Den noch offenen Bedarf vor jeder Kanne prüfen, keine verkürzte Gabe erfinden.
             // Round moisture once for the complete dose, not once per can.
             decimal goal=j.PourLeft>0?j.PourGoal:Irrigation.After(b,demand);  // ↳ Initialisiert goal mit je nach j.PourLeft>0 entweder j.PourGoal oder Irrigation.After…
             decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,j.PourLeft,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);  // ↳ Initialisiert litres mit je nach j.PourLeft>0 entweder S.Water.ContinueP… oder S.Water.Give(b,j…
@@ -853,11 +859,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
         VegetationNight();  // ↳ Ruft VegetationNight auf.
         SettleBees();  // ↳ Schließt nach der Bestäubung die Nistplatzsuche vor dem neuen Bewuchs ab.
-        LandscapeNight();  // ↳ Ruft LandscapeNight auf
+        if(Diary.Nature is {Greens:not null} nature){  // ↳ Ein angebrochener Küchenweg verlängert die Haltbarkeit nicht.
+            nature.Greens=null;  // ↳ Keine Übernahme ins nächste Datum.
+            F.Log.Events.Add("Die Portion Löwenzahnblätter ist am Tagesende verwelkt.");  // ↳ Den Verlust einmal im Tagesbericht vermerken.
+        }  // ↳ Ende des Frischefensters.
+        var seeds=LandscapeNight();  // ↳ Eingetragene Wildsamen nur für diese Wachstumsnacht weiterreichen.
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
-        var report=Game.Finish(false,ActiveBatches());  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
+        var report=Game.Finish(false,ActiveBatches(),seeds);  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
         if(Diary.Bank is {} stock)foreach(var line in stock.Lines)line.Storage+=(28/F.Options.Length)*(long)line.Seeds;  // ↳ Nur gelagerte Portionen altern, exakt ein Jahr nach vier Spieljahreszeiten.
         SettleNight(report.Day);  // ↳ Wertet den abgerechneten Tag für das Wohnviertel aus, bevor ältere Haushaltsbelege verfallen.
         if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.

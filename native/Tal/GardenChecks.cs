@@ -525,6 +525,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         CheckPlants(false,false);  // ↳ Beim Neuaufbau darf keine der beiden Pflanzen wieder erscheinen.
         Must(!V.Order("dandelion",pick).Ok&&!V.Order("dandelion",cut).Ok&&!V.Busy,"Keine Nutzung nach Pflücken oder Mahd und Laden");  // ↳ Schließt eine erneute Wirkung nach dem Laden aus.
         GD.Print("OK LÖWENZAHN · Vegetationskarte, Hungerwirkung, Doppelsperre, Mahd, vier Dichten und Laden");  // ↳ Meldet die vollständig geprüfte Bedienfolge.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Blüte bei gleicher Weltzahl.
+        Cell source=new(3,1);  // ↳ Freier natürlicher Standort.
+        Ui.OpenNature(source);yield return 0;Hit("Natur Spielregeln");yield return 0;  // ↳ Ausbreitung nur über das reguläre Fenster einschalten.
+        Hit("Ausbreitung Mittel");yield return 0;Open("");  // ↳ Den Samenstand bis zum nächsten Tag stehen lassen.
+        Must(V.Nature.Spread==2&&V.Finish().Ok,"Erster Abend mit Samenflug");  // ↳ Die sichtbare Reife folgt dem Tagesabschluss.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Vor dem Flug zwischenspeichern.
+        var terrain=World.GetChildren().OfType<Landscape>().Single();terrain.Sync(V);  // ↳ Wirklich angezeigte Samenstände prüfen.
+        Must(V.SeedHeadAt(source)&&terrain.ShowsHead(source),"Pusteblume fehlt nach Laden");  // ↳ Die Blütengeometrie muss gewechselt haben.
+        Ui.OpenNature(source);yield return 0;Ui.AuditPremium();Open("");  // ↳ Reife Pflanze im Standortfenster.
+        Must(V.MowBrush([source],margin:false).Ok,"Pusteblume mähen");Drain();yield return 0;  // ↳ Reife Köpfe vor dem Flug entfernen.
+        terrain.Sync(V);Must(!terrain.ShowsDandelion(source)&&!V.DandelionAt(source),"Samenstand nach Mahd");  // ↳ Keine zurückgebliebene Instanz.
+        GD.Print("OK PUSTEBLUME · Ausbreitung Mittel, sichtbarer Samenstand nach Laden, Standort und Mahd");  // ↳ Eigenständiger Bediennachweis.
+        var fresh=Valley.Create(263);fresh.F.Money=500;  // ↳ Ein eigener Hof mit erreichbarer Küche.
+        Must(fresh.Build("kitchen",new(4,3)).Ok,"Salatküche");LoadWorld(fresh);yield return 0;  // ↳ Den regulären Küchenstandort in die Karte übernehmen.
+        Ui.OpenNature(source);yield return 0;Ui.AuditPremium();  // ↳ Auch satt gezielt für später pflücken.
+        Must(!Ui.HasAction("Löwenzahn pflücken"),"Sofort essen trotz Sättigung");  // ↳ Der Sofortweg behält seine Hungergrenze.
+        Hit("Für Küche pflücken");Drain();yield return 0;  // ↳ Einmal sammeln.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Portion muss die Unterbrechung überstehen.
+        V.S.Body=V.S.Body with{Hunger=12};Ui.OpenNature(source);yield return 0;Ui.AuditPremium();  // ↳ Zur gepflückten Wiese zurückkehren.
+        Hit("Zur Küche");yield return 0;Ui.AuditPremium();  // ↳ Nur das Gebäude auswählen.
+        Must(V.FreshLeaves&&!V.Busy,"Blätter vor Bestätigung");  // ↳ Ohne Auftrag bleibt die Tagesportion erhalten.
+        Hit("Wildsalat zubereiten");Drain();yield return 0;  // ↳ Echter Weg bis zur Küchentür.
+        Must(!V.FreshLeaves&&V.Player.At==V.LeafKitchen!.Door&&V.S.Body.Hunger<12,"Portion in der Küche");  // ↳ Das Essen hat am richtigen Ort stattgefunden.
+        Ui.OpenNature(V.LeafKitchen!.At);yield return 0;  // ↳ Direkte Küchenwahl auf der Karte nach dem Verzehr.
+        Must(!Ui.HasAction("Wildsalat zubereiten")&&Ui.BlockReason("Wildsalat zubereiten")!="","Zweite Küchenportion angeboten");  // ↳ Nur die Sperre bleibt sichtbar.
+        Open("");yield return 0;  // ↳ Das nächste Szenario ohne geöffnetes Fenster beginnen.
+        GD.Print("OK WILDKÜCHE · satt pflücken, laden, zur Küche wechseln, gesondert bestätigen und einmal essen");  // ↳ Bedienweg der Küchenblätter.
     }  // ↳ Ende von DandelionChecks
 
     IEnumerable<int> ModelSetupChecks(){  // ↳ Prüft die Bestätigungsseite unabhängig von Windows und ohne Netzabruf.

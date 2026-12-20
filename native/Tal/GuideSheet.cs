@@ -22,6 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…
         return App.Panel switch{  // ↳ Liefert den passenden Fall für App.Panel
+            "hall" when receivingView=>"supplies",  // ↳ Das Einräumen gehört zum Lieferplan, unabhängig vom zuletzt besuchten Kassenreiter.
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},  // ↳ Für "hall" gilt den passenden Fall für hallTab
             "seeds" when planningSeed=>"seed_plan",  // ↳ Für "seeds" gilt "seed_plan"
             "shop" when materialSite>0=>"construction",  // ↳ Für "shop" gilt "construction"
@@ -169,6 +170,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return ("work","Arbeit und Wege prüfen");  // ↳ Liefert ("work","Arbeit und Wege prüfen")
     }  // ↳ Ende von Advice
     string ShortContext(string key){  // ↳ Definiert ShortContext mit Rückgabetyp string
+        if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
             string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"

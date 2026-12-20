@@ -157,7 +157,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         GoldenLight=sky.Golden(peak,overcast,v.SnowCover);  // ↳ Setzt GoldenLight auf sky.Golden(peak,overcast,v.SnowCover)
         lens.Golden(GoldenLight);  // ↳ Ruft lens.Golden mit GoldenLight auf
         lens.Sunbreaks(Mirrors,Eye,d);  // ↳ Ruft lens.Sunbreaks auf
-        lens.Frame(Eye,radius,Photograph,dt);  // ↳ Ruft lens.Frame auf
+        lens.Frame(Eye,lensRange,Photograph,dt);  // ↳ Aufnahme und Weltmaterialien verwenden dieselbe Schärfeebene.
         return day;  // ↳ Liefert day
     }  // ↳ Ende von Illuminate
 }  // ↳ Ende von WorldView
