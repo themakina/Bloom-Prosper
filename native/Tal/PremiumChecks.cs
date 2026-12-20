@@ -103,6 +103,53 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEFALLSKARTE · Ursprung nach Laden, Pilz und Blattläuse, Pflege nur am gewählten Beet");  // ↳ Den vollständigen Bedienweg melden.
     }  // ↳ Ende der Befallskontrolle.
 
+    IEnumerable<int> CrownPairChecks(){  // ↳ Zwei Messorte entlang derselben Böe quer durch die Hecke vergleichen.
+        phase="Windschutz der Hecke";  // ↳ Den Prüffall beim Abbruch benennen.
+        var yard=Valley.Create(329);yard.SetNature(HabitatSettings.Active);  // ↳ Am dritten Tag kommt der Wind um 14 Uhr fast genau aus Westen.
+        LoadWorld(yard);yield return 0;  // ↳ Die Aussaat auf dem eigenen Hof vorbereiten.
+        Cell bed=new(-1,-1),centre=new(0,0),line=new(-2,0),pin=new(-3,0);  // ↳ Die drei Vergleichsmeter liegen auf einer West-Ost-Linie.
+        Must(V.Order("hoe",bed).Ok,"Beet hinter der Hecke");Drain();  // ↳ Ein übliches Beet mit dem Mittelpunkt im Hof anlegen.
+        Must(V.Order("sow",bed,"radish").Ok,"Radieschen hinter der Hecke");Drain();  // ↳ Echte Pflanzen mit eigener Standfestigkeit.
+        for(int i=0;i<2;i++){V.F.Forecast="rain";Must(V.Finish().Ok,"Regen vor der Messung");}  // ↳ Die Kultur im selben Boden heranwachsen lassen.
+        V.F.Minutes=840;  // ↳ Kartenwind und maßgebliche Tageslast zur selben Stunde messen.
+        var bare=ValleyStore.Encode(V);  // ↳ Ohne Gehölz dienen dieselben Felder zur Kontrolle.
+        var wood=(V.Diary.Nature!.Land??=new()).Wood;  // ↳ Den einzigen Unterschied für die zweite Variante vorbereiten.
+        for(int z=-1;z<=1;z++)wood[FieldIndex(line.Offset(0,z))]=Vegetation.Stem;  // ↳ Drei echte Heckenmeter statt eines künstlichen Schutzfaktors.
+        var hedge=ValleyStore.Encode(V);  // ↳ Die Standortwerte nach dem Laden aus der Vegetation neu ableiten.
+        WindLoad open=default,lee=default;float first=0,last=0;  // ↳ Ausgang und Wirkung auch über einen zweiten Ladevorgang verfolgen.
+        foreach(var snapshot in new[]{bare,hedge,hedge}){  // ↳ Bei identischen Eingaben muss auch das Ergebnis identisch bleiben.
+            bool wooded=snapshot==hedge;  // ↳ Der erste Durchlauf hat am selben Ort keine schützende Hecke.
+            LoadWorld(ValleyStore.Decode(snapshot));yield return 0;yield return 0;  // ↳ Das Strömungsfeld für die geladene Szene erneuern.
+            Must(V.WildHedge(line)==wooded&&V.Airflow.X>.99f&&V.F.Minutes==840,"Windrichtung oder Heckenlage");  // ↳ Nur dieselbe Böe beiderseits des Gehölzes vergleichen.
+            var tile=V.F.Tiles.Single();var day=V.WindLoadOn(tile);  // ↳ Die Tagesabrechnung unabhängig vom Fenster auslesen.
+            Must(Valley.CentreOf(V.By(tile.Id)!)==centre,"Beetmitte des Vergleichs");  // ↳ Vergleich über dem Referenzpunkt der Tageslast.
+            var stable=ValleyStore.Encode(V);  // ↳ Die Karte darf keinerlei Änderungen am Hof vornehmen.
+            Ui.OpenNature(pin);yield return 0;Hit("Klima Wind");yield return 0;  // ↳ Ungeschützten Ort vor der Hecke wählen.
+            var before=Ui.SelectedWind;Hit("Windvergleich");yield return 0;  // ↳ Erste Lage als Vergleichspunkt markieren.
+            Hit("Fläche 5 / 9   ·   zum eigenen Hof");yield return 0;Ui.AuditPremium();  // ↳ Der Kartenknopf wählt den Hofmittelpunkt im angesäten Beet.
+            var reference=day with{Air=V.Climate.WindAt(pin,V.Airflow,height:day.Crown)};  // ↳ Dieselbe Standfestigkeit im ungeschützten Wind als Gegenwert.
+            Must(Ui.ComparedWind==before&&Ui.SelectedWind==V.Climate.WindAt(centre,V.Airflow,tile.Id),"Bodenwind beider Orte");  // ↳ Die erste Vergleichszeile muss erhalten bleiben.
+            Must(Ui.ComparedCrown==reference&&Ui.CropWind==day&&Ui.CropDay==day&&day.Air!=Ui.SelectedWind,"Böe am Boden oder an der Krone");  // ↳ Die Krone hat ihre eigene Höhe und verwendet die ursprüngliche Tageslast.
+            var field=World.AirCargo;var bytes=field.CurrentBytes;  // ↳ Das tatsächlich übertragene Strömungsfeld an beiden Stellen prüfen.
+            float Gust(Cell c)=>bytes[4*FieldIndex(c)+2]*4/255f;  // ↳ Böenkanal in Einheiten der jeweiligen Talwindstärke.
+            foreach(var p in new[]{centre,pin})Must(MathF.Abs(Gust(p)-V.Climate.WindAt(p,field.CargoFlow).Gust)<.01f,"Böe im Windfeld");  // ↳ Nur die dokumentierte Rundung auf ein Byte zulassen.
+            if(!wooded){open=day;first=Gust(centre);}  // ↳ Den unveränderten Standort vor der Anlage festhalten.
+            else{  // ↳ Im Windschatten müssen die Böen schwächer werden.
+                Must(day.Air.Gust<open.Air.Gust&&day.Air.Gust<reference.Air.Gust&&Ui.SelectedWind.Speed<before.Speed&&Gust(centre)<first,"Schutz der Hecke fehlt");  // ↳ Bewegung, Bodenschutz und Tageslast reagieren gemeinsam.
+                if(last>0)Must(day==lee&&Gust(centre)==last,"Veränderter Windschutz nach Laden");  // ↳ Das Laden darf keinen eigenen Wind erzeugen.
+                lee=day;last=Gust(centre);  // ↳ Vergleichsgrößen für die zweite Messung.
+            }  // ↳ Der Zielort bleibt während der Gegenprobe unverändert.
+            Hit("Windvergleich");yield return 0;  // ↳ Zur einzelnen Messung zurückkehren.
+            Must(Ui.ComparedCrown==null&&Ui.ComparedWind==null&&Ui.CropWind==day&&stable.SequenceEqual(ValleyStore.Encode(V)),"Vergleich lösen oder ungewollte Änderung");  // ↳ Kein zusätzlicher Schaden, Aufwand oder Auftrag.
+        }  // ↳ Stand mit und ohne Hecke geprüft.
+        V.F.Minutes=900;yield return 0;  // ↳ Eine andere Stunde verschiebt die Kartenböen, die Tageswirkung bleibt bei 14 Uhr.
+        Ui.OpenNature(pin);yield return 0;Hit("Windvergleich");yield return 0;  // ↳ Das Feld erneut bei verändertem Wind merken.
+        Hit("Fläche 5 / 9   ·   zum eigenen Hof");yield return 0;  // ↳ Zum selben Beet zurückkehren.
+        Must(Ui.CropDay==lee&&Ui.CropWind==V.WindLoadOn(V.F.Tiles.Single(),V.Airflow)&&Ui.CropWind!=lee&&  // ↳ Die aktuelle Belastung muss unabhängig von der Tagesabrechnung sein.
+            Ui.ComparedCrown?.Air==V.Climate.WindAt(pin,V.Airflow,height:lee.Crown),"Stundenwechsel beim Kronenvergleich");  // ↳ Der gemerkte Ort muss ebenfalls den neuen Wind führen.
+        GD.Print($"OK KRONENBÖE · Gleiche Radieschen um 14 Uhr in {lee.Crown:0.00} m, ohne Hecke {open.Air.Gust:0.00} m/s, mit Hecke {lee.Air.Gust:0.00} m/s, Bodenvergleich, Strömungsfeld und Laden");  // ↳ Messwerte mit echter Kultur belegen.
+    }  // ↳ Ende des Standortvergleichs.
+
     IEnumerable<int> PremiumChecks(){  // ↳ Definiert PremiumChecks mit Rückgabetyp IEnumerable<int>
         foreach(int frame in AisleChecks())yield return frame;  // ↳ Die eigenständige Gangwahl am Gewächshaus kontrollieren.
         phase="Hofansicht";  // ↳ Setzt phase auf "Hofansicht"
@@ -288,6 +335,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
         foreach(int frame in LossChecks())yield return frame;  // ↳ Schutzwahl neben dem unveränderten Regelfall prüfen.
         foreach(int frame in PestChecks())yield return frame;  // ↳ Die Befallsanzeige getrennt vom Bodenklima bedienen.
+        foreach(int frame in CrownPairChecks())yield return frame;  // ↳ Schutz auf beiden Seiten derselben Hecke abgleichen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Hit("Beete");yield return 0;Hit("Meterpinsel");yield return 0;  // ↳ Wählt für den einzelnen Bodenmeter ausdrücklich das Raster.
         Use(new(0,0),new(0,0));yield return 0;  // ↳ Markiert den freien Meter für die anschließende Meldungsprobe.
