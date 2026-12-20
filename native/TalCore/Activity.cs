@@ -417,9 +417,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool SameCargo(Agent seller)=>Cargo(seller) is {} saved&&seller.Dispatch is {} ids&&saved.SequenceEqual(ids);  // ↳ Vergleiche Inhalte statt Listenreferenzen.
     bool CargoIntact(Agent seller)=>Cargo(seller)==null?seller.Dispatch==null:SameCargo(seller);  // ↳ Eine leere Hand und eine fehlende Ladung unterscheiden.
     int PromisedUnits(Agent seller,int lot){  // ↳ Bei der Angebotsprüfung weder Listen kopieren noch Suchfunktionen anlegen.
-        if(Cargo(seller) is not {} ids)return 0;  // ↳ Ohne Ladung gibt es keine Sperre.
-        int n=0;foreach(int id in ids)if(id==lot)n++;  // ↳ Höchstens eine Schubkarre je Person durchsuchen.
-        return n;  // ↳ Nur die bestätigten Stücke gelten als unterwegs.
+        int n=0;  // ↳ Zählt die Belegung auch in einem noch nicht bestätigten oder widersprüchlichen Stand.
+        if(Cargo(seller) is {} ids){  // ↳ Eine bestehende Zusage bindet weiterhin die ursprünglichen Stücke.
+            foreach(int id in ids)if(id==lot)n++;  // ↳ Eine nachträglich vertauschte Liste kann diese Sperre nicht lösen.
+        }else if(seller.Dispatch is {} pending){  // ↳ Ohne Zusage bleiben eingetragene Stücke für die unabhängige Bestandsprüfung sichtbar.
+            foreach(int id in pending)if(id==lot)n++;  // ↳ Eine Überbelegung muss als negativer Freibestand erkennbar sein.
+        }  // ↳ Die beiden Darstellungen werden nie zusammengezählt.
+        return n;  // ↳ Ohne einzelne Zuordnung ist die Charge für diese Person frei.
     }  // ↳ Ende der Reservierungszählung.
     internal bool SaleIntact=>confirmedSale==CurrentSale()&&CargoIntact(Player)&&CargoIntact(Helper);  // ↳ Speichern verlangt auch unveränderte Rückfahrten.
     void EndSale(Agent seller,TaskOrder job,bool delivered){  // ↳ Beendet die einmalige Preisbindung bei Übergabe, Rückgabe und Abbruch.
