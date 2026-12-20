@@ -173,6 +173,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ProfileField(box);return box;  // ↳ Ruft Ui.ProfileField mit box auf
     }  // ↳ Ende von InputBox
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
+        if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
         Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
         Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.

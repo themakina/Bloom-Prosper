@@ -496,7 +496,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         void Read(Valley farm){  // ↳ Auch wiederholtes Lesen darf keine zusätzliche Anerkennung auslösen.
             var before=ValleyStore.Encode(farm);var meal=farm.InnMenu().Single();  // ↳ Der dauerhafte Beleg ist vom Verlauf der letzten Fahrten getrennt.
             var row=farm.ChronicleLines("Talperle").Single(r=>r.Kind=="Gasthaus");  // ↳ Der historische Name muss suchbar bleiben.
-            Check(meal.Line==line&&meal.Dish==dish&&row.Day==8&&row.Title==dish&&row.Text.Contains("Tag 7 und 8")&&row.Text.Contains("Frühjahrsschau")&&row.Points==0,"Genau eine Suppe für beide Übergaben und die Schau");  // ↳ Kein zweiter Eintrag und keine Rangpunkte.
+            Check(meal.Line==line&&row.InnLine==line&&meal.Dish==dish&&row.Day==8&&row.Title==dish&&row.Text.Contains("Tag 7 und 8")&&row.Text.Contains("Frühjahrsschau")&&row.Points==0,"Genau eine Suppe für beide Übergaben und die Schau");  // ↳ Kein zweiter Eintrag und keine Rangpunkte.
             Check(before.SequenceEqual(ValleyStore.Encode(farm)),"Lesen ohne Buchung");  // ↳ Kein Geld, kein Warenabgang und keine erneute Meldung.
         }  // ↳ Ende der wiederholbaren Kartenprüfung.
         Read(v);Yes(v.NameLine(line,"Talgold"));v=Reload(v);Read(v);  // ↳ Eine Umbenennung schreibt die Speisekarte nicht um.

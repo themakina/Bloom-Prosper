@@ -2,6 +2,98 @@
 
 [Architektur](Spielwelt.md) · [Spieltests und Prüfgrenzen](../Weitental2/TESTING.md) · [Prüfablauf](../../TESTING.md)
 
+## Direkte Gartenhilfen mit lokalem Dienst
+
+**Gemma 4 E2B auf der Linux-CPU.** Am 20.12.2026 mit [Spielcode 83e78cadb3a9](https://github.com/themakina/Bloom-Prosper/commit/83e78cadb3a96a169a980c9488bdb76c63d4f96739d5e12d2fe447bdbb832624) erreichten bei warmem Dienst **34 von 60** Anfragen die Frist von 1,4 Sekunden. Bei 3 Sekunden waren es **60 von 60**. Alle gültigen Vorschläge bestätigten hier die Wahl der Spielregel. Bei den übrigen 26 Anfragen griff die Zeitgrenze. Insbesondere die Morgenrunde fiel mit der kurzen Frist 14-mal auf die Kernwahl zurück. Die Zahlen beschreiben diese Aufgaben auf diesem Rechner. Die Fristen und die Freigaben im Spiel bleiben unverändert.
+
+### Messung wiederholen
+
+Debian 13.7 x86-64, Kernel 6.18.64, AMD EPYC 9V45 mit fünf sichtbaren logischen Prozessoren, Kontingent für vier CPU-Kerne und 16 GiB Arbeitsspeicher. Godot 4.8 mit .NET ohne Bildausgabe, keine GPU-Schichten. Der Dienst verwendet llama.cpp Build 13368 (`7b923e60a`) und Gemma 4 E2B IT als UD-Q4_K_XL. Der SHA-256-Wert der lokalen GGUF-Datei ist `b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32`. Die Variable `MODELL` bezeichnet diese lokale Datei.
+
+```bash
+export DOTNET_PROCESSOR_COUNT=3 OMP_NUM_THREADS=4
+llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-e2b-it --model "$MODELL" --threads 4 --threads-batch 4 --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-ui --offline --cors-origins localhost --jinja --reasoning off --cache-ram 0
+```
+
+Nach der Bereitschaftsmeldung des Dienstes in einer zweiten Shell im Projektstamm mit gebautem Spiel und gesetztem `GODOT` jeweils die betreffende Zeile aufrufen. Jede Zeile startet einen neuen Spielprozess mit eigener Testablage.
+
+```bash
+export DOTNET_PROCESSOR_COUNT=3 OMP_NUM_THREADS=4
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell --tal-gartenlang
+```
+
+Zunächst jede Frist einmal mit einem frisch gestarteten Dienst messen. Nach dem dritten Dienststart einen Durchlauf mit 1,4 Sekunden zum Einlaufen auslassen. Dann 20 Paare bei fortlaufendem Dienst messen. In ungeraden Paaren mit der kurzen Frist beginnen, in geraden Paaren mit der langen. Jeweils eine Sekunde Abstand nach dem Spielende lassen. 42 ausgewertete Spielstarts ergeben 126 Anfragen. Der zusätzliche Einlauf zählt in keiner Tabelle.
+
+Je Lauf drei Hilfen in fester Reihenfolge. Im ersten Lauf nach dem Dienststart beginnt nur der Pflanzenrat als erste der drei Anfragen. Das belegt keinen kalten Modell- oder Dateicache.
+
+Die Quote zählt gültige, vor der Frist abgeholte lokale Antworten je Versand, einschließlich abgebrochener Anfragen im Nenner. Versand bezeichnet den Aufruf des Dienstanbieters im Spiel. Gleich und anders beziehen sich auf die Kernwahl. Die Probe löst keine Buchung aus.
+
+Zeiten in ms als n / Median / p95. Wartezeit ab Einreihung, Dienstzeit ab Versand, Abholung ab Aufruf der Hilfe. Je Spalte zählen nur vorhandene Zeitwerte der versandten Anfragen. Die Dienstzeit schließt die lokale HTTP-Anfrage ein. Nach einem Abbruch fehlt teilweise das Dienstende. Der Zeitpunkt der Abholung enthält dann auch die Zeit bis zur nächsten Prüfung im Spiel. Der Median mittelt bei geradem n die mittleren Werte. Ab 20 Werten gilt für p95 der aufgerundete Rang 0,95 × n.
+
+### Erster Lauf je Frist nach Dienststart
+
+| Frist in ms | Hilfe | Versuche | Versand | Gültig | Quote | Gleich | Anders | Zeitlimit | Dienstfehler | Ungültig | Veraltet | Abbruch |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1400 | `botany.bed` | 1 | 1 | 0 | 0,0 % | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| 1400 | `creative.seat` | 1 | 1 | 0 | 0,0 % | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| 1400 | `priority.morning` | 1 | 1 | 0 | 0,0 % | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| 3000 | `botany.bed` | 1 | 1 | 1 | 100,0 % | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3000 | `creative.seat` | 1 | 1 | 1 | 100,0 % | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3000 | `priority.morning` | 1 | 1 | 1 | 100,0 % | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Frist in ms | Hilfe | Wartezeit | Dienstzeit | Abholung |
+|---:|---|---:|---:|---:|
+| 1400 | `botany.bed` | 1 / 2,473 / – | 0 / – / – | 1 / 1412 / – |
+| 1400 | `creative.seat` | 1 / 0,143 / – | 0 / – / – | 1 / 1416 / – |
+| 1400 | `priority.morning` | 1 / 0,109 / – | 0 / – / – | 1 / 1416 / – |
+| 3000 | `botany.bed` | 1 / 2,434 / – | 1 / 1683,241 / – | 1 / 1708 / – |
+| 3000 | `creative.seat` | 1 / 0,202 / – | 1 / 1489,468 / – | 1 / 1504 / – |
+| 3000 | `priority.morning` | 1 / 0,086 / – | 1 / 1225,396 / – | 1 / 1240 / – |
+
+Alle Versuche wurden versandt. Es gab keine Sperre, keinen Zwischenspeichertreffer und kein Warteende vor Versand.
+
+### Fortlaufende Messung am warmen Dienst
+
+| Frist in ms | Hilfe | Versuche | Versand | Gültig | Quote | Gleich | Anders | Zeitlimit | Dienstfehler | Ungültig | Veraltet | Abbruch |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1400 | `botany.bed` | 20 | 20 | 13 | 65,0 % | 13 | 0 | 7 | 0 | 0 | 0 | 0 |
+| 1400 | `creative.seat` | 20 | 20 | 15 | 75,0 % | 15 | 0 | 5 | 0 | 0 | 0 | 0 |
+| 1400 | `priority.morning` | 20 | 20 | 6 | 30,0 % | 6 | 0 | 14 | 0 | 0 | 0 | 0 |
+| 3000 | `botany.bed` | 20 | 20 | 20 | 100,0 % | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3000 | `creative.seat` | 20 | 20 | 20 | 100,0 % | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3000 | `priority.morning` | 20 | 20 | 20 | 100,0 % | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Frist in ms | Hilfe | Wartezeit | Dienstzeit | Abholung |
+|---:|---|---:|---:|---:|
+| 1400 | `botany.bed` | 20 / 2,549 / 2,969 | 15 / 1239,849 / – | 20 / 1328 / 1412 |
+| 1400 | `creative.seat` | 20 / 0,119 / 0,252 | 16 / 1209,056 / – | 20 / 1282 / 1412 |
+| 1400 | `priority.morning` | 20 / 0,101 / 2,704 | 9 / 1361,368 / – | 20 / 1404 / 1412 |
+| 3000 | `botany.bed` | 20 / 2,591 / 3,044 | 20 / 1350,504 / 1669,175 | 20 / 1376 / 1680 |
+| 3000 | `creative.seat` | 20 / 0,123 / 1,915 | 20 / 1258,929 / 1477,927 | 20 / 1286 / 1512 |
+| 3000 | `priority.morning` | 20 / 0,097 / 1,421 | 20 / 1476,89 / 1580,537 | 20 / 1494 / 1596 |
+
+Alle Versuche wurden versandt. Es gab keine Sperre, keinen Zwischenspeichertreffer und kein Warteende vor Versand.
+
+### Gerätefenster und andere Aufgaben
+
+Einen eigenen Dienst mit den gleichen Serverparametern starten. Der zweite Lauf verwendet den bereits laufenden Dienst. Die drei Gartenhilfen aus dem Fristvergleich werden hierbei getrennt betrachtet.
+
+```bash
+export DOTNET_PROCESSOR_COUNT=3
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-geraeteprobe
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --real-model gemma-4-e2b-it 8091 1
+```
+
+| Probe | Ergebnis |
+|---|---|
+| Gerätefenster | Alle sechs Anfragen rechtzeitig, längste Antwort nach 1.356 ms. Der kurze Test sagt die Zuverlässigkeit der Morgenrunde im längeren Vergleich nur eingeschränkt voraus. |
+| Laufendes Spiel | 8 von 8 Anfragen aus den Spielfenstern vom Modell beantwortet, 8 gleiche Entscheidungen wie im Kern, kein Rückfall. Nach dem Laden stimmen die bestätigte Tour für 46,66 €, Kasse und Lager überein. |
+| Kern mit echtem Dienst | 14 Szenarien je zweimal, 28 gültige Antworten, keine Fristüberschreitung, 8 abweichende Entscheidungen. Alle 16 geprüften Präferenzen sind nach den Fallregeln plausibel. |
+| Schutz und Tageslauf | Bei abgeschaltetem Dienst, Ressourcenmangel, unerreichbarem Port, Zeitlimit oder Abbruch bleibt der Hof bytegleich. Separat über einen Tag 3 Rückfragen, 2 Bestätigungen, 1 Änderung und kein Rückfall. |
+
+**Offen bleiben** der Nutzen im mehrjährigen Vergleich, Prüfungen mit natürlichem Spieltempo und sichtbarer Grafik, die Bildzeit und die Geräteprüfung mit Windows und GPU. Die Prüfung der CPU-Fristen liefert keine Aussage über eine bestimmte Laptop-Grafikkarte.
+
 ## Namen mit lokalem Modell prüfen
 
 [Spielcode 3d16e57e](https://github.com/themakina/Bloom-Prosper/commit/3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3) · Debian 13, AMD EPYC 9V45, CPU, Gemma 4 E2B IT (UD-Q4_K_XL), Kontext 4096, eine Anfrage gleichzeitig. Im Kern entstehen bei Welt-Seed 3 je ein Orts- und Rufname im ersten Versuch. Die beiden Aufrufe von `SuggestName` mit einer Frist von 35 Sekunden dauern 4.506 und 2.156 ms. Beide Vorschläge bestehen die Spielprüfung und bleiben nach Übernahme mit `AcceptName` und dem Laden erhalten. Zwei Aufrufe, keine Fristüberschreitung und kein Ersatzname. Die Lastwerte für die Freigabe sind vorgegeben.
@@ -16,6 +108,30 @@ Im Godot-Client 4.8 ohne Bildausgabe mit demselben Dienst und `--tal-check --tal
 2. Nach erfolgreicher Einrichtung die automatisch gespeicherte CPU-Verbindung prüfen. Kein Spielbereich darf dadurch zusätzliche Rechte erhalten. Gerätefreigabe aus, nur als Entwurf, gespeichert und wieder entzogen prüfen. Beim Bereich **Bloom Botany** nacheinander **Klassisch**, **Analyse** mit **Nur lesen** und **Analyse** mit **Vorschläge** wählen. Nur die letzte Kombination darf bei gespeicherter Gerätefreigabe und passendem Dienst den Pflanzenrat öffnen. Alle Zugänge am Beet prüfen, auch über die Feuchteanzeige und den Standort.
 3. Die [Modellliste](../../native/Tal/BedService.cs) mit `BedService.CheckReplies()` ohne Server prüfen. Für die Verbindungsprobe ausschließlich `GET http://127.0.0.1:<Port>/v1/models` ohne Proxy, Umleitung, Cookies oder Hofdaten zulassen. Fehlender Dienst, Abbruch, Fristüberschreitung von zwei Sekunden, Fehlerstatus, mehr als 64 KiB Antwortinhalt und abweichende Kennung müssen den Zugang sperren. Nur eine exakt passende Kennung in `data[].id` zählt. Nach einem Profilwechsel darf eine alte Antwort das Fenster nicht öffnen.
 4. Ohne Modell Feuchte, Standort, Verlauf, Pflege und Teilgabe prüfen. Bei aktivem Dienst am trockenen Beet die Menge ändern, abbrechen und anschließend genau eine Gabe bestätigen. Die Modellliste belegt nur die gemeldete Kennung. Den tatsächlichen Versand einer Frage und eine rechtzeitige gültige Antwort unabhängig davon prüfen.
+
+### Profilübernahme und Ausfall ohne Modellgewichte prüfen
+
+Aus dem Projektstamm mit gebautem Spiel, PowerShell und der in der [Prüfanleitung](../../TESTING.md) gesetzten Variable `GODOT`. Jeder Godot-Lauf erhält einen eigenen Prüfstand.
+
+```sh
+pwsh -NoProfile -File native/TalTests/Startprofil-Test.ps1
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --geraeteprobe
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-mind
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-bench --tal-regen
+```
+
+| Nachweis | Aussage der Probe |
+| --- | --- |
+| [`OK MODELLPAKET`](../../native/TalTests/Startprofil-Test.ps1) | Ein Ersatz für curl prüft den Internethinweis vor dem Abruf, Unterbrechung und Fortsetzung. Die Prüfung unterscheidet eine fehlerhafte Teildatei von einer bereits vorhandenen abweichenden Datei. |
+| [`OK MODELLHINWEISE`](../../native/Tal/GardenChecks.cs) | Das Gerätefenster zeigt vor der Bestätigung Internetbedarf und CPU-Profil. Die [Startprüfung](../../native/Tal/ModelSetup.cs) prüft die Plattformbedingung mit vorgegebenen Werten und akzeptiert für Dateihinweise nur die bekannten Paketnamen. |
+| [`OK PROFILÜBERNAHME`](../../native/Tal/MindChecks.cs) | Nur ein passender, noch erwarteter Starterfolg darf das Geräteprofil übernehmen. Auch das erneute Speichern von „Aus“ und der Wechsel von Hof 263 zu Hof 264 verwerfen den offenen Übernahmewunsch. Die gespeicherte Gerätewahl gilt weiter. Fachrechte bleiben unverändert. |
+| [`OK KLEINSTES MODELL`](../../native/TalTests/DeviceBenchmarkTests.cs) | Für Gemma 4 E2B liefert die Prüfuhr bei 3.000 und 3.001 ms den Rat, die Last zu senken oder klassisch zu spielen. Bei 1.400 und 2.999 ms zeigt sie einen möglichen Vorteil der längeren Frist. Eine ungültige Auswahl begründet keine Friständerung. Das Spiel stellt nichts automatisch um. |
+| [`OK PROFILHILFE`](../../native/Tal/MindDeskChecks.cs) | Beim Wechsel zwischen Qwen4 und Gemma 4 E2B zeigt [F1](../../native/Tal/GuideSheet.cs) in beiden Richtungen den ungespeicherten Entwurf an. Bis zum Speichern bleibt das bisherige Profil aktiv. Für gespeichertes E2B nennt F1 vor und nach sechs gültigen Antworten mit je 3.001 ms auf der Prüfuhr das kleinste Paket. Die Hilfe löst keine weitere Anfrage aus. |
+| [`OK RATAUSFALL`](../../native/Tal/GardenChecks.cs) | Bei einer offenen Frage fällt die vorgezogene Folgeprüfung aus. Der Rat schließt, die verspätete Antwort bleibt wirkungslos. Am selben Standort gelingt die erneute Prüfung. Nach weiterem Ausfall lässt sich das trockene Beet von Hand genau einmal gießen. Ein zweiter Auftrag bleibt gesperrt. |
+
+**Grenzen der Aussage.** Der [CPU-Starter](../../native/TalTests/Start-Modell.ps1) prüft bei bekanntem Gesamtspeicher für Gemma 4 12B die Schwelle von 12 GiB und für Qwen4 die Schwelle von 44 GiB. 16 beziehungsweise 48 GB sind Empfehlungen. Für E2B gibt es keine feste Untergrenze im Starter. Daraus folgen weder eine garantierte Speicherreserve noch eine Antwortzeit. Die Prüfuhr misst keine Inferenz.
+
+**Wiederaufnahme.** Bei unterbrochener Übertragung die Teildatei behalten und den Abruf erneut bestätigen. Bei falscher Prüfsumme die bezeichnete Datei in `%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle` vor dem nächsten bestätigten Download umbenennen. Den echten Abruf, Abbruch, Offline-Neustart und die Prozessverwaltung im entpackten Windows-x64-Paket gesondert prüfen. Ein echter Modelllauf braucht einen eigenen Nachweis.
 
 ## Platzbedarf der Modelldateien
 

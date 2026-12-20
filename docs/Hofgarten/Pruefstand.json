@@ -1518,12 +1518,20 @@
       "supplement": [
         "Dorfkarte-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "857858559452d8595f01213bc28d9a9b3f39b8fd23453fd0b100c9ff8c40b688",
+      "results": "dd8e7ca87a25e02dbb113b72069acdffcb4e1b882f5cd8d66d9e77e053225d20",
+      "supplement": [
+        "Spielgefuehl-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "857858559452d8595f01213bc28d9a9b3f39b8fd23453fd0b100c9ff8c40b688",
-  "results": "dd8e7ca87a25e02dbb113b72069acdffcb4e1b882f5cd8d66d9e77e053225d20",
+  "code": "83e78cadb3a96a169a980c9488bdb76c63d4f96739d5e12d2fe447bdbb832624",
+  "results": "aecbec7a302b3a2f200edfaf49c84c229153e32f616768dd3ea90c57e85c23cd",
   "supplement": [
-    "Spielgefuehl-Linux.txt"
+    "Rueckhalt-Linux.txt"
   ]
 }

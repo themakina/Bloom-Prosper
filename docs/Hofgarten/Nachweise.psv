@@ -854,3 +854,12 @@ pflegevergleich|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Spielgefuehlkern|
 pflegevergleich3d|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Spielgefuehlspiel|OK PFLEGEVERGLEICH 3D ·|CareComparisonChecks
 bewuchsvergleich|TalCore/Succession.cs|TalTests/HabitatTests.cs|Bewuchsvergleichkern|OK BEWUCHSVERGLEICH ·|ReplayYears
 versuchsschutz|TalCore/Trials.cs|TalTests/WorkforceTests.cs|Spielgefuehlkern|OK VERSUCHSSCHUTZ ·|StudyReservations
+ortstafel|Tal/SettlementPanel.cs|Tal/HallChecks.cs|Rueckhaltspiel|OK ORTSTAFEL ·|TownBoardChecks
+ortsherkunft|TalCore/Settlement.cs|TalTests/VillageTests.cs|Rueckhaltkern|OK ORTSHERKUNFT ·|QuarterOriginChecks
+profiluebernahme|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Rueckhaltspiel|OK PROFILÜBERNAHME ·|SetupConsentChecks
+ratausfall|Tal/PlantCounsel.cs|Tal/GardenChecks.cs|Rueckhaltspiel|OK RATAUSFALL ·|CounselFailureChecks
+modellhinweise|Tal/ModelSetup.cs|Tal/GardenChecks.cs|Rueckhaltspiel|OK MODELLHINWEISE ·|ModelSetupChecks
+kleinstesmodell|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Rueckhaltkern|OK KLEINSTES MODELL ·|Run
+viertelbesuch|Tal/StoreWindow.cs|Tal/HallChecks.cs|Rueckhaltspiel|OK VIERTELBESUCH ·|QuarterSceneChecks
+profilhilfe|Tal/GuideSheet.cs|Tal/MindDeskChecks.cs|Rueckhaltspiel|OK PROFILHILFE ·|MindDeskChecks
+chronikgericht3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Rueckhaltspiel|OK CHRONIKGERICHT 3D ·|ShowChecks

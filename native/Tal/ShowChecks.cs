@@ -329,6 +329,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.InnDish=="Erbsensuppe aus deiner Sorte Talperle"&&reminder.Count==1,"Karte im folgenden Frühjahr");  // ↳ Eine Wiederholung des Schautags ist nicht erforderlich.
         Hit("Karte Zuchtbuch");yield return 0;Must(Ui.SeedBankView.Line==pea.Id,"Karte führt zur richtigen Linie");  // ↳ Der Name auf der Karte verweist auf die ursprüngliche Hofsorte.
         GD.Print("OK SPEISEKARTE 3D · vom Gasthaus zur Suppe, Brief und zurück, Frühlingsgruß und Zuchtbuch der Hofsorte");  // ↳ Die Oberfläche setzt den dauerhaften Erfolg in einen erreichbaren Spielweg um.
+        Open("");while(V.F.Day<35)Night();  // ↳ Prüft den dauerhaften Weg unabhängig von der einmaligen Meldung.
+        Must(V.NameLine(pea.Id,"Talgold").Ok,"Erste Sorte nach dem Abschluss umbenannt");  // ↳ Der historische Name wird wieder frei.
+        var secondBank=V.Diary.Bank!;  // ↳ Verwendet die seit dem Laden gültige Saatgutbank.
+        var secondPea=new Strain{Id=secondBank.Next+1,Crop="pea",Genes=Genome.With(genes,Genome.TraitLoci,0),Dam=secondBank.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};  // ↳ Eine zweite Testlinie bekommt den früheren Namen der ersten.
+        secondBank.Next+=2;secondBank.Lines.Add(secondPea);secondBank.Bred++;secondBank.Stable++;  // ↳ Beide Hofsorten besitzen verschiedene Kennungen.
+        Must(V.NameLine(secondPea.Id,"Talperle").Ok&&V.EnterShow("frucht",Put("pea",1,line:secondPea.Id)).Ok,"Zweite gleichnamige Schauernte");  // ↳ Erst die echte Schau erzeugt den zweiten Brief.
+        foreach(string crop in new[]{"carrot","lettuce","lavender","berry"})Must(V.EnterShow(ShowBook.ClassOf(crop)!.Key,Put(crop,1)).Ok,"Weitere Schauklasse "+crop);  // ↳ Die ältere Suppe liegt sicher hinter der ersten Seite.
+        Must(V.AnswerInn(V.PreviewInn(secondPea.Id)!,true).Ok,"Zweiter Brief angenommen");  // ↳ Beide Gerichte entstehen auf dem gewöhnlichen Lieferweg.
+        for(int visit=0;visit<2;visit++){  // ↳ Je eine bezahlte Fahrt an zwei Tagen.
+            if(visit==1)Night();Put("pea",1,line:secondPea.Id);  // ↳ Nutzt nur Ware der zweiten Linie.
+            Must(V.Send(V.PlanFreight(V.InnRoute(secondPea.Id)!)).Ok,"Zweite Linie zum Gasthaus");Drain();  // ↳ Wartet auf die tatsächliche Buchung.
+        }  // ↳ Ende der beiden Lieferungen.
+        for(int i=0;i<81;i++)V.AddNotice($"Weitere Hofmeldung {i}",BulletinKind.Farm,read:true);  // ↳ Verdrängt den Gruß aus der begrenzten Liste mit unterscheidbaren Testmeldungen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Der Rückweg muss ohne vorherige Fensterdaten funktionieren.
+        Must(Notes("Speisekarte · ").Length==0&&V.InnMenu().Count()==2&&V.InnMenu().Select(m=>m.Dish).Distinct().Count()==1,"Zwei identische Titel ohne Gruß");  // ↳ Der Name allein würde zum falschen Gericht führen.
+        var menuBefore=ValleyStore.Encode(V);string firstDish="Chronik Gericht "+pea.Id;  // ↳ Der reine Seitenwechsel darf keine Buchungen auslösen.
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Hit("Chronik");yield return 0;  // ↳ Nutzt den normalen Zugang statt eines Aufrufs über die Meldung.
+        var menuRows=V.ChronicleLines().ToList();int oldPage=menuRows.FindIndex(row=>row.InnLine==pea.Id)/7;  // ↳ Ermittelt die richtige Seite unabhängig von der Zahl der Auszeichnungen.
+        Must(oldPage>0&&!Ui.HasAction(firstDish),"Erstes Gericht liegt weiter hinten");  // ↳ Eine Rückkehr auf Seite eins wäre ein Fehler.
+        for(int i=0;i<oldPage;i++){Hit($"{menuRows.Count} Einträge weiter");yield return 0;}  // ↳ Blättert bis zur tatsächlichen Zeile.
+        Ui.AuditPremium();Hit(firstDish);yield return 0;  // ↳ Wählt die ältere Suppe trotz desselben Titels.
+        Must(Ui.VisibleMealLine==pea.Id&&Ui.HasAction("Karte Chronik"),"Ältere Linie auf der Speisekarte");Ui.AuditPremium();  // ↳ Die Kennung entscheidet.
+        Hit("Speisekarte zurück");yield return 0;Must(Ui.VisibleMealLine==secondPea.Id,"Neueres gleichnamiges Gericht");  // ↳ Die Rückkehr gehört weiterhin der ersten Wahl.
+        Hit("Karte Chronik");yield return 0;Must(Ui.ChronicleView.Tab==1&&Ui.HasAction(firstDish),"Rückkehr auf die ursprüngliche Seite");  // ↳ Die gewählte Zeile ist wieder sichtbar.
+        Choose("chronicle.year",1);yield return 0;  // ↳ Trennt das erste vom zweiten Hofjahr.
+        var menuField=Ui.Widget<LineEdit>("chronicle.find");menuField.Text="Talperle";menuField.EmitSignal(LineEdit.SignalName.TextChanged,menuField.Text);yield return 0;  // ↳ Sucht nach dem historischen Namen.
+        Hit(firstDish);yield return 0;Hit("Karte Brief");yield return 0;Hit("Karte Chronik");yield return 0;  // ↳ Auch der Umweg über den Brief erhält die Auswahl.
+        Must(Ui.ChronicleView is {Tab:1,Year:1}&&Ui.Widget<LineEdit>("chronicle.find").Text=="Talperle"&&Ui.HasAction(firstDish)&&!Ui.HasAction("Chronik Gericht "+secondPea.Id),"Jahr und Suche erhalten");  // ↳ Kein Sprung zur anderen Sorte.
+        Must(menuBefore.SequenceEqual(ValleyStore.Encode(V)),"Chronik und Speisekarte sind buchungsfrei");  // ↳ Ebenfalls keine weitere Einladung oder Meldung.
+        GD.Print("OK CHRONIKGERICHT 3D · Zwei gleichnamige Gerichte, ältere Zeile nach Laden ohne Gruß, Rückweg mit Seite, Jahr und Suche");  // ↳ Belegt den Weg aus der Hofchronik.
         Open("");Store=primary;Slot=slot;  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ShowChecks
 }  // ↳ Ende von Main

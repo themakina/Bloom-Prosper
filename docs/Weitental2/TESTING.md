@@ -1,5 +1,25 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Ortsentwicklung, Speisekarte und lokale Beratung
+
+[Spielcode 83e78cadb3a9](https://github.com/themakina/Bloom-Prosper/commit/83e78cadb3a96a169a980c9488bdb76c63d4f96739d5e12d2fe447bdbb832624) · [Prüfstand aecbec7a302b](https://github.com/themakina/Bloom-Prosper/commit/aecbec7a302b3a2f200edfaf49c84c229153e32f616768dd3ea90c57e85c23cd) · [Linux-Protokoll](Tests31/Rueckhalt-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rueckhalt-Linux.txt 'Geräteprofil, Pflanzenrat und Herkunft des Ortes unter Linux. Windows-Installation und persönliche Abnahme offen.' --regen --tal-regen --mind --tal-mind --geraeteprobe --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln
+```
+
+| Weg | Geprüftes Ergebnis |
+|---|---|
+| [Ortsentwicklung](../../native/Tal/SettlementPanel.cs) → Karte → Fachmarkt | Bei 120 % Schrift bleiben ein langer Ortsname und die Größenklasse getrennt lesbar. Neun Häuser ab Start sind vom neunten Haus an Tag zehn unterscheidbar. Nach Laden und Rückkehr stimmen Ort und Bewohner. |
+| [Fachmarkt](../../native/Tal/HallChecks.cs) → Regal und Nachschub | Ein Rundgang ist schon vor der ersten Einkaufsliste sichtbar. Freie Radieschen, Preis, vier Haushaltskassen und Umsatz bleiben unverändert. Erst die Einkaufswege der vier Haushalte können zu einem Kauf führen. |
+| [Chronik](../../native/Tal/ChronicleWindow.cs) → Gericht → Speisekarte → Zurück zur Chronik | Bei zwei gleichnamigen Gerichten öffnet die historische Zeile das richtige über die Liniennummer. Der alte Gruß fehlt nach 81 Meldungen. Auch nach dem Laden und Blättern auf der Karte bleiben beim Zurückgehen Jahr, Suche und Seite erhalten. |
+| [Gerätefenster](../../native/Tal/DeviceWindow.cs) → Leistung und Test → F1 | Ein ungesicherter Entwurf ersetzt das gespeicherte Modell nicht. Bei sechs verspäteten Testantworten für das kleinste Paket empfiehlt die Hilfe, die Last zu verringern. Das erneute Speichern eines ausgeschalteten Profils oder ein Hofwechsel verhindert die spätere automatische Übernahme einer früher gestarteten Einrichtung. |
+| [Pflanzenrat](../../native/Tal/PlantCounsel.cs) bei Dienstausfall | Der Ausfall beendet die offene Frage einmal. Derselbe Standort bleibt ausgewählt. Eine verspätete Antwort führt keinen Befehl aus. Die manuelle Pflege bleibt möglich. |
+
+Der getrennte [Vergleich mit Gemma 4 E2B](../Entwicklung/KI-Pruefungen.md#direkte-gartenhilfen-mit-lokalem-dienst) prüft 126 Anfragen in drei Gartenhilfen und dokumentiert die weiteren Prüfungen von Gerätefenster, Spielfenstern und Kern mit einem echten lokalen Dienst.
+
+Die [Prüfungen der Einrichtung](../Entwicklung/KI-Pruefungen.md#profilübernahme-und-ausfall-ohne-modellgewichte-prüfen) verwenden eine Prüfuhr, vorgegebene Antworten und einen simulierten Download. Die Erstinstallation und der zweite Start ohne Internet im entpackten Windows-Paket bleiben offen.
+
 ## Beete ablesen und den nächsten Dienst planen
 
 [Spielcode 857858559452](https://github.com/themakina/Bloom-Prosper/commit/857858559452d8595f01213bc28d9a9b3f39b8fd23453fd0b100c9ff8c40b688) · [Prüfstand dd8e7ca87a25](https://github.com/themakina/Bloom-Prosper/commit/dd8e7ca87a25e02dbb113b72069acdffcb4e1b882f5cd8d66d9e77e053225d20) · [Linux-Protokoll](Tests31/Spielgefuehl-Linux.txt)

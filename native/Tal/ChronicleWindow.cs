@@ -7,10 +7,18 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int chronicleTab,honourChoice,honourPage,chroniclePage,chronicleYear,yearPage,chronicleShown,showChoice,sealPage;  // ↳ Legt chronicleTab, honourChoice, honourPage, chroniclePage, chronicleYear, yearPage, chronicleShown, showChoice, sealPage vom Typ int an
+    int menuOrigin;  // ↳ Die Rückkehr gilt der ursprünglich gewählten Zeile, auch nach Blättern auf der Karte.
+    internal int VisibleMealLine=>menuOpen?innLine:0;  // ↳ Macht die angezeigte Liniennummer für den Bedienvergleich prüfbar.
+    void OpenMealRow(int line){  // ↳ Öffnet die Speisekarte innerhalb des bereits geöffneten Hofbuchs.
+        if(V.InnLetter(line)?.FinishedName==null)return;  // ↳ Zeigt bei einem ungültigen Verweis kein fremdes Gericht.
+        chronicleTab=ShowTab;showLot=0;SelectInn(line);  // ↳ Behält Suchbegriff, Jahresfilter und Seite der Chronik bei.
+        menuOrigin=line;menuOpen=true;  // ↳ Eine andere Kartenseite ändert diesen Rückweg nicht.
+    }  // ↳ Ende der Auswahl aus der Chronik.
     bool menuOpen;  // ↳ Die gewählte Seite lebt nur im Fenster.
     internal string InnDish {get;private set;}="";  // ↳ Der angezeigte Name steht auch der echten Bedienprobe zur Verfügung.
     void OpenInnMenu(int line){  // ↳ Gasthaus, Erinnerung und abgeschlossener Brief führen zum selben Gericht.
-        ReturnToInn(line);menuOpen=true;  // ↳ Nutzt das bestehende Hofbuch mit der dazugehörigen Schauklasse.
+        if(menuOrigin!=0)SelectInn(line);else ReturnToInn(line);  // ↳ Ein Umweg über den Brief erhält den Rückweg zur ursprünglichen Chronikzeile.
+        menuOpen=true;  // ↳ Ohne vorherige Zeilenwahl gelten die bisherigen Einstiege der Karte.
     }  // ↳ Ende des Einstiegs in die Karte.
     void MenuBoard(){  // ↳ Zeigt jede dauerhaft aufgenommene Sorte auf ihrer eigenen Seite.
         var meals=V.InnMenu().ToArray();int page=Array.FindIndex(meals,m=>m.Line==innLine);  // ↳ Neue Gerichte verdrängen ältere nicht.
@@ -32,7 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool declineInn;  // ↳ Eine Ablehnung benötigt einen zweiten bewussten Klick.
     internal string InnHint {get;private set;}="";  // ↳ Der sichtbare Fristtext dient zugleich der Bedienprobe.
     void SelectInn(int line){  // ↳ Die Auswahl verändert weder die Saatwahl noch das angeheftete Hofziel.
-        menuOpen=false;InnDish="";  // ↳ Beim Verlassen kein Gericht des letzten Hofs behalten.
+        menuOpen=false;InnDish="";if(line==0)menuOrigin=0;  // ↳ Beim Schließen oder Wechseln der Ansicht wird der alte Verweis verworfen.
         innLine=line;declineInn=false;InnHint="";  // ↳ Ein abgebrochener Ablehnungsversuch gilt nicht für den nächsten Posten.
     }  // ↳ Ende des Ansichtswechsels.
     void ReturnToInn(int line){  // ↳ Öffnet aus dem Zuchtbuch wieder genau diese Sorte.
@@ -97,10 +105,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {p.CropUnits} Stück");  // ↳ Übergibt p.Crop==""?"Die Jahresseite steht in der…
         return (entry.Body,$"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}");  // ↳ Liefert (entry.Body,$"{fame.Title} · Ansehen {fame…
     }  // ↳ Ende von HonourCard
-    void ChronicleSection(int tab){  // ↳ Definiert die Aktion ChronicleSection
+    const int ChronicleRows=7;  // ↳ Anzeige, Seitenwechsel und Rückkehr haben dieselbe Seitengröße.
+    void ChronicleSection(int tab){  // ↳ Öffnet einen Bereich der Hofchronik.
+        int origin=tab==1?menuOrigin:0;  // ↳ Bewahrt das Ziel nur bei direkter Rückkehr zur Chronik.
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
-        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;  // ↳ Setzt chronicleTab auf tab
+        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;  // ↳ Neue Abschnitte beginnen auf der ersten Seite.
+        if(origin>0){  // ↳ Nur der Rückweg von einer angewählten Gasthauszeile benötigt die erneute Suche.
+            var rows=V.ChronicleLines(chronicleQuery,chronicleYear);  // ↳ Der aktuelle Filter bestimmt die heute gültige Reihenfolge.
+            for(int i=0;i<rows.Count;i++)if(rows[i].InnLine==origin){chroniclePage=i/ChronicleRows;break;}  // ↳ Ohne Treffer bleibt die erste gültige Seite sichtbar.
+        }  // ↳ Ende der Rückkehr.
     }  // ↳ Ende von ChronicleSection
     void ChronicleWindow(){  // ↳ Definiert die Aktion ChronicleWindow
         var fame=V.Standing();  // ↳ Initialisiert fame mit V.Standing()
@@ -136,7 +150,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(goal.Track.Aim(goal.Value,next.Need),178,621,302,15,Sub);  // ↳ Ruft T auf
             Meter(178,641,302,goal.Progress,Mint,true);  // ↳ Ruft Meter auf
         }else T("Alle Auszeichnungen eingetragen",178,593,302,18,Milk,false,true);  // ↳ Ende von Bedingung tracks.Where(t=>t.Next!=null)…
-        if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Das Gasthaus bleibt auch zwischen Schautagen und nach einem Neustart erreichbar.
+        if(menuOrigin>0)Button(178,663,300,42,"Zurück zur Chronik",()=>ChronicleSection(1),dark:true,size:16,control:"Karte Chronik");  // ↳ Führt auch nach Blättern oder dem Aufruf des Briefs zur ausgewählten Zeile.
+        else if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Der übliche Zugang zu allen Briefen bleibt erhalten.
             var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
             Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
         }else Hint("Ansehen bringt kein Geld und stellt keine Aufgaben.",178,678,300,Sub,15,20);  // ↳ Ohne Briefe bleibt der übliche Hinweis erhalten.
@@ -214,8 +229,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Choice("chronicle.year",956,204,200,years,chronicleYear,n=>{chronicleYear=n;chroniclePage=0;},"Einträge eines Hofjahres zeigen.");  // ↳ Ruft Choice auf
         var lines=V.ChronicleLines(chronicleQuery,chronicleYear);  // ↳ Initialisiert lines mit V.ChronicleLines(chronicleQuery…
         chronicleShown=lines.Count;  // ↳ Setzt chronicleShown auf lines.Count
-        chroniclePage=Math.Min(chroniclePage,Math.Max(0,(lines.Count-1)/7));  // ↳ Setzt chroniclePage auf den kleineren Wert aus (chroniclePage,Math.Max(0,(lines.Count-1…
-        PageBar(lines.Count==1?"1 Eintrag":$"{lines.Count} Einträge",1176,206,264,lines.Count,chroniclePage,7,n=>chroniclePage=n);  // ↳ Ruft PageBar auf
+        chroniclePage=Math.Min(chroniclePage,Math.Max(0,(lines.Count-1)/ChronicleRows));  // ↳ Setzt chroniclePage auf den kleineren Wert aus (chroniclePage,Math.Max(0,(lines.Count-1…
+        PageBar(lines.Count==1?"1 Eintrag":$"{lines.Count} Einträge",1176,206,264,lines.Count,chroniclePage,ChronicleRows,n=>chroniclePage=n);  // ↳ Ruft PageBar auf
         if(lines.Count==0){  // ↳ Führt den Zweig aus, wenn lines.Count==0
             T("Keine passenden Einträge",546,316,800,27,Ink,false,true);  // ↳ Zeichnet den Text „Keine passenden Einträge“
             Hint("Die Suche reicht über alle Jahre. Probiere „Jahresseite“, „Rekord“, den Titel einer Auszeichnung oder eine Kultur wie „Radieschen“.",546,372,760,Fade,19,27);  // ↳ Ruft Hint auf
@@ -223,7 +238,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung lines.Count==0
         int y=262;  // ↳ Initialisiert y mit 262
-        foreach(var line in lines.Skip(chroniclePage*7).Take(7)){  // ↳ Verarbeitet jedes line aus lines.Skip(chroniclePage*7).Take(7)
+        foreach(var line in lines.Skip(chroniclePage*ChronicleRows).Take(ChronicleRows)){  // ↳ Beschränkt die Darstellung auf die gewählte Seite.
+            if(line.InnLine>0){  // ↳ Die ganze Zeile führt zu diesem Gericht, unabhängig vom Wortlaut des Titels.
+                var ink=RowCard(new(546,y,894,62),"Chronik Gericht "+line.InnLine,()=>OpenMealRow(line.InnLine),tip:line.Title,radius:12);  // ↳ Nutzt dieselbe Bedienfläche für Maus und Tastatur.
+                T($"Tag {line.Day}",568,y+21,96,17,ink,false,true);  // ↳ Nennt den Tag der zweiten Übergabe.
+                T($"Jahr {line.Year}",568,y+44,96,14,ink);  // ↳ Zeigt das zugehörige Hofjahr.
+                Icon("peasoup",690,y+31,34);  // ↳ Verbindet Chronik und Karte durch das Gericht.
+                T(line.Title,718,y+21,509,17,ink,false,true);  // ↳ Der vollständige Titel bleibt auch als Hinweis verfügbar.
+                T(line.Text,718,y+44,702,14,ink);  // ↳ Behält die Schau und beide Lieferdaten bei.
+                T("Speisekarte ›",1236,y+21,184,15,ink,false,true,true);  // ↳ Kennzeichnet die aufrufbare Zeile.
+                y+=70;continue;  // ↳ Alle gewöhnlichen Einträge behalten ihre vorhandene Darstellung.
+            }  // ↳ Ende der anklickbaren Gasthauszeile.
             Box(546,y,894,62,Leaf,12);  // ↳ Ruft Box auf
             T($"Tag {line.Day}",568,y+21,96,17,Ink,false,true);  // ↳ Ruft T auf
             T($"Jahr {line.Year}",568,y+44,96,14,Fade);  // ↳ Ruft T auf

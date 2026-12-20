@@ -101,7 +101,8 @@ public partial class Hud
     }
     void SettlementPanel(){  // ↳ Aktuelle Werte kommen aus der Tagesbilanz des Spielkerns.
         var s=V.Settlement();  // ↳ Ein gemeinsamer Stand für beide Reiter.
-        Side($"{S.Village}   /   {s.Name}","Ortsentwicklung",594);  // ↳ Die Wohnplatzzahl bezieht sich allein auf die Erweiterung.
+        Side("Ortsentwicklung",S.Village,594);  // ↳ Für den Ortsnamen steht die ganze Titelzeile bereit, die Größenklasse bleibt bei der Hauszahl.
+        if(App.Testing)TownBoard=(S.Village,"","","");  // ↳ Verwirft beim Reiterwechsel die Herkunftszeile und den vorherigen Bewohner der Bedienprobe.
         bool names=NamesAllowed;  // ↳ Ohne lokale Freigabe bleiben die beiden bisherigen Tasten unverändert.
         if(!names&&nameTarget!=NoNameTarget)LeaveNames();  // ↳ Entzug gilt auch vor der nächsten Abfrage des Fensters.
         TabButton(Left,219,names?115:169,36,"Wachstum",()=>{LeaveNames();visitQuarter=false;},!visitQuarter&&nameTarget==NoNameTarget,size:names?15:18,control:"Ortswachstum");  // ↳ Wechselt zurück zu Nachfrage und Baugrenze.
@@ -110,9 +111,12 @@ public partial class Hud
         if(nameTarget!=NoNameTarget){TownNamePanel();return;}  // ↳ Zeigt die Namenswahl nur im freigegebenen Reiter.
         if(visitQuarter){NeighbourPanel();return;}  // ↳ Die Platzplanung bleibt beim Wechsel erhalten.
         Box(Left,266,Span,100,Pine,12);  // ↳ Die heutige Nachfrage und ihre Ursachen gegenüberstellen.
-        T($"Marktviertel   ·   {s.Homes} Häuser   ·   {s.Residents} Personen",Left+10,286,Span-20,16,Milk);  // ↳ Die vier bestehenden Handelshaushalte bleiben im Ortskern.
-        T($"Nachfrage   {s.Demand} / 100     ·     Serie   {s.Streak} / 3 Tage",Left+10,316,Span-20,16,Ice);  // ↳ Nur abgeschlossene Tage sind Teil der Serie.
-        T($"Anziehung   {s.Attraction}     ·     Hofkäufe   {Euro.Show(s.Trade)}",Left+10,345,Span-20,16,Ice);  // ↳ Käufe aus den Dorfhaushalten.
+        string sizeLine=$"{s.Name} · {s.Homes} Häuser · {s.Residents} Personen";  // ↳ Der Ortsname kann die Größenklasse nicht mehr aus dem kurzen Kopf verdrängen.
+        T(sizeLine,Left+10,281,Span-20,15,Milk);  // ↳ Zeigt den aktuellen Stand oberhalb der Herkunft.
+        T(s.Origin,Left+10,304,Span-20,15,Ice);  // ↳ Trennt die Starthäuser vom Zuzug und nennt bei späterem Wachstum den ersten Tag mit neun Häusern.
+        if(App.Testing)TownBoard=(S.Village,sizeLine,s.Origin,"");  // ↳ Erfasst genau die beiden gerade gezeichneten Zeilen für die Kartenprobe.
+        T($"Nachfrage   {s.Demand} / 100     ·     Serie   {s.Streak} / 3 Tage",Left+10,327,Span-20,15,Ice);  // ↳ Nur abgeschlossene Tage gehören zur angefangenen Serie.
+        T($"Anziehung   {s.Attraction}     ·     Hofkäufe   {Euro.Show(s.Trade)}",Left+10,350,Span-20,15,Ice);  // ↳ Zeigt die heutigen Käufe der vier Dorfhaushalte getrennt vom Zuzug.
         Hint(s.Reason,Left,390,Span,s.Demand>=50?Green:Ink,16,20);  // ↳ Benennt auch eine ausgeschöpfte Baugrenze.
         Hint("Drei Tage ab 50 Punkten bringen ein Haus. Kulturen, Obstbäume, Teich, Terrasse und Hofkäufe erhöhen die Nachfrage.",Left,454,Span,Ink,15,19);  // ↳ Den Zusammenhang mit der Hofgestaltung erklären.
         RangeField("town.limit","Wohnplätze",Left,509,Span,plannedHomes,0,16,n=>plannedHomes=n,  // ↳ Auch eine vollständige Sperre lässt bestehende Häuser stehen.
@@ -129,7 +133,9 @@ public partial class Hud
         var homes=V.QuarterHomes();  // ↳ Keine unbewohnten Plätze in der Auswahlliste.
         shownNeighbour=Math.Clamp(shownNeighbour,0,homes.Count-1);var home=homes[shownNeighbour];  // ↳ Begrenzt die Auswahl auf den aktuellen Ort.
         var person=V.QuarterWalks().FirstOrDefault(w=>w.Home==home.Index);  // ↳ Derselbe Tagesweg wie in der Welt.
-        T($"{home.Name}   ·   {shownNeighbour+1} von {homes.Count}",Left,292,Span,20,Green);  // ↳ Benennt einen Bewohner des Marktviertels.
+        string personLine=$"{home.Name} · {shownNeighbour+1} von {homes.Count}";  // ↳ Teilt die verfügbare Breite mit der Position in der Bewohnerliste.
+        T(personLine,Left,292,Span,20,Green);  // ↳ Nennt die gerade ausgewählte Person auch nach einem Namenswechsel.
+        if(App.Testing)TownBoard=(S.Village,"","",personLine);  // ↳ Trennt die Besuchsansicht in der Probe von der Wachstumsanzeige.
         T(home.Address.Street,Left,329,Span,18,Ink);  // ↳ Jede Bauparzelle besitzt eine eigene Adresse.
         T(home.Address.Name,Left,362,Span,17,Ink);  // ↳ Hausform aus dem Ortsplan.
         Hint(person.Name==null?"Zu Hause":person.Purpose,Left,401,Span,Green,17,21);  // ↳ Keine erfundenen Tätigkeiten oder Käufe.
@@ -143,6 +149,7 @@ public partial class Hud
         },blocked:person.Name==null?"Die Person ist zu Hause.":null,size:16);  // ↳ Nach Ende des Ausflugs zur Hausansicht führen.
         Hint("Diese Nachbarn bummeln im Fachmarkt. Waren kaufen dort die vier Haushalte aus dem Ortskern.",Left,566,Span,Ink,16,21);  // ↳ Besuch und tatsächlichen Verkauf unterscheiden.
         Button(Left,645,169,39,"Überblick",SeeQuarter,size:16);  // ↳ Zur gesamten Siedlung zurückkehren.
-        Button(Left+177,645,170,39,"Zum Fachmarkt",()=>View.ShelfView(V.Hall.Entrance),size:16);  // ↳ Nur die Kamera bewegen.
+        Button(Left+177,645,170,39,"Fachmarkt zeigen",()=>View.ShelfView(V.Hall.Entrance),size:16,control:"Zum Fachmarkt",  // ↳ Dieselbe Kamerafunktion wie auf der Karte behält ihre bisherige Bedienkennung.
+            advice:"Nur die Kamera springt zum Eingang. Deine Figur bleibt stehen.");  // ↳ Der Blickwechsel startet weder Weg noch Einkauf.
     }  // ↳ Ende des Rundgangs.
 }

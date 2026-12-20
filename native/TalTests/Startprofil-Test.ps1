@@ -79,6 +79,7 @@ function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwend
         [IO.File]::WriteAllText($part, 'abc')  # ↳ Verwendet drei bekannte Testbytes unabhängig vom Betriebssystem.
         Set-Variable -Name LASTEXITCODE -Value 0 -Scope 1  # ↳ Meldet dem Aufrufer eine technisch erfolgreiche Übertragung.
     }  # ↳ Ende des simulierten Downloads.
+    $Sitzung=[guid]::NewGuid().ToString('N')  # ↳ Der isolierte Funktionsaufruf erhält dieselbe Kennungsform wie ein Spielstart.
     $name = 'Probe.zip'  # ↳ Hält Testdaten von echten Archiven getrennt.
     $file = Join-Path $Ordner $name  # ↳ Legt den endgültigen Testpfad fest.
     $part = $file + '.part'  # ↳ Hält den Prüfort vor der Freigabe fest.
@@ -94,6 +95,7 @@ function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwend
         $interrupted=$false; $lines.Clear(); $failure=$null  # ↳ Zweiter Anlauf mit falscher Prüfsumme
         try { Get-VerifiedFile $name 'https://test.invalid/' ('0' * 64) 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure=$_.Exception.Message }  # ↳ Eine abweichende Datei bis zur Prüfung übertragen
         Must ($failure -like 'Pruefsumme falsch.*' -and [IO.File]::Exists($part) -and ![IO.File]::Exists($file)) 'Beschädigter Download freigegeben'  # ↳ Der Start bleibt gesperrt
+        Must ($lines.Contains("BP-DATEI $name.part")) 'Kennung der fehlerhaften Teildatei fehlt'  # ↳ Nur der feste Dateiname darf an die Anzeige gelangen.
         $lines.Clear()  # ↳ Die vollständige Teildatei ist für die richtige Prüfsumme bereits gültig
         $verified=Get-VerifiedFile $name 'https://test.invalid/' $sha 6>&1  # ↳ Ohne weitere Verbindung zur fertigen Datei umbenennen
         Must ($verified -is [string] -and $verified -eq $file -and [IO.File]::Exists($file) -and ![IO.File]::Exists($part) -and $attempts.Count -eq 2) 'Gültige Teildatei erneut geladen oder nicht übernommen'  # ↳ Kein neuer Internetbedarf
@@ -116,7 +118,9 @@ function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwend
         } finally { [IO.Directory]::Delete($bin) }  # ↳ Nur den eigenen leeren Testordner löschen
         [IO.File]::WriteAllText($file, 'abcd')  # ↳ Verändert die bereits freigegebene Datei für die Gegenprobe.
         $failure = $null  # ↳ Trennt den neuen Fehler von der ersten Ablehnung.
-        try { $null = Get-VerifiedFile $name 'https://test.invalid/' $sha } catch { $failure = $_.Exception.Message }  # ↳ Prüft erneut, bevor ein Server starten könnte.
+        $lines.Clear()  # ↳ Frühere Hinweise dürfen eine falsche Erfolgsmeldung nicht verdecken.
+        try { Get-VerifiedFile $name 'https://test.invalid/' $sha 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure = $_.Exception.Message }  # ↳ Erfasse auch die Kennung der bereits vorhandenen Datei.
+        Must ($lines.Contains("BP-DATEI $name") -and !$lines.Contains("BP-DATEI $name.part")) 'Kennung der fertigen Datei fehlt'  # ↳ Die fertige Datei darf nicht als fortsetzbar gelten.
         Must ($failure -eq "Abweichende Datei, kein Start: $name") 'Veränderte Datei beim Offline-Start akzeptiert'  # ↳ Verlangt die Ablehnung bei geänderten lokalen Bytes.
     } finally {  # ↳ Entfernt nur die eigenen Testdateien.
         [IO.File]::Delete($part)  # ↳ Beseitigt eine mögliche Teildatei.
