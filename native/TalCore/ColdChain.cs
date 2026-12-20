@@ -338,6 +338,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(f.Actor is <0 or >1||f.Source==f.Target||Depot(f.Source)==null||f.Lines.Count is <1 or >24||  // ↳ Liefert false, falls f.Actor is <0 or >1||f.Source==f…
             f.Returning&&!f.Loaded||f.Lines.Any(x=>x.N is <1 or >24)||f.Units>TransportLimit(f.Actor==1)||  // ↳ Verknüpft die Teilausdrücke mit &&
             f.Actor==1&&Shift&&S.Trips==0||S.People.Take(2).Any(a=>a.Dispatch!=null))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+        if(!MatchesSeedLines(f.Lines))return false;  // ↳ Prüft die Sortenbindung direkt im geladenen Ladeschein, auch während der Rückfahrt.
         foreach(var part in f.Lines.GroupBy(x=>x.Lot))  // ↳ Verarbeitet jedes part aus f.Lines.GroupBy(x=>x.Lot)
             if(FindLot(part.Key) is not {} l||l.Store!=f.Source||l.HeldSince>0||Carried(l.Id)||part.Sum(x=>x.N)>l.N)return false;  // ↳ Liefert false, falls FindLot(part.Key) is not {} l||l.Store!…
         var actor=S.People[f.Actor];  // ↳ Initialisiert actor mit S.People[f.Actor]

@@ -431,12 +431,44 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var tavern=V.S.Sites.Single(b=>b.Kind=="inn");Inspect(tavern.Id,true);yield return 0;  // ↳ Die Speisekarte wird direkt am vorhandenen Gasthaus aufgerufen.
         Must(Ui.HasAction("Speisekarte")&&!Ui.HasAction("Gasthausbrief vor Ort"),"Speisekarte am Gasthaus");Ui.AuditPremium();Hit("Speisekarte");yield return 0;  // ↳ Öffnet die echte Kartenansicht.
         Must(Ui.InnDish=="Erbsensuppe aus deiner Sorte Talperle","Sortenname am zweiten Liefertag");Ui.AuditPremium();Shot("speisekarte");  // ↳ Belegt die sichtbare Suppe mit der gelieferten Linie.
+        Must(!Ui.HasAction("Sortenwunsch")&&!V.InnLetters.Single().RepeatOpen(V.F),"Im Abschlussjahr noch kein Folgewunsch");  // ↳ Verlangt zuerst den Jahreswechsel.
         Hit("Karte Brief");yield return 0;Hit("Brief Speisekarte");yield return 0;Hit("Karte Gasthaus");yield return 0;  // ↳ Die Rückkehr bleibt zwischen Haus, Brief und Gericht erhalten.
         Open("");while(V.F.Day<29)Night();yield return 0;  // ↳ Die Einladung ist längst abgelaufen, die Speisekarte bleibt.
         var reminder=Notes("Speisekarte · ").Single();Ui.OpenChronicle(reminder);yield return 0;  // ↳ Der einmalige Gruß führt unmittelbar zum richtigen Gericht.
         Must(Ui.InnDish=="Erbsensuppe aus deiner Sorte Talperle"&&reminder.Count==1,"Karte im folgenden Frühjahr");  // ↳ Eine Wiederholung des Schautags ist nicht erforderlich.
         Hit("Karte Zuchtbuch");yield return 0;Must(Ui.SeedBankView.Line==pea.Id,"Karte führt zur richtigen Linie");  // ↳ Der Name auf der Karte verweist auf die ursprüngliche Hofsorte.
         GD.Print("OK SPEISEKARTE 3D · vom Gasthaus zur Suppe, Brief und zurück, Frühlingsgruß und Zuchtbuch der Hofsorte");  // ↳ Die Oberfläche setzt den dauerhaften Erfolg in einen erreichbaren Spielweg um.
+        Open("");var wishBase=ValleyStore.Encode(V);int wishFont=Desk.Text;  // ↳ Die weiteren Schauproben behalten ihre unveränderte Ausgangslage.
+        try{  // ↳ Prüft nur den freiwilligen Folgeweg mit vergrößerter Schrift.
+            Desk.Text=120;Inspect(tavern.Id,true);yield return 0;Hit("Speisekarte");yield return 0;  // ↳ Öffnet das Gericht auch unabhängig von der Jahresmeldung.
+            Must(Ui.InnWish=="Sortenwunsch bis Tag 42"&&V.InnLetters.Single().RepeatOpen(V.F)&&Ui.HasAction("Sortenwunsch"),"Frühjahr und Sommer des zweiten Jahres");Ui.AuditPremium();  // ↳ Zwei Jahreszeiten mit jeweils sieben Tagen stehen zur Verfügung.
+            Hit("Sortenwunsch");yield return 0;Ui.AuditPremium();  // ↳ Öffnet die Auswahl ohne Zusage.
+            Must(Ui.InnBatch==0&&!Ui.HasAction("Gasthausfahrt")&&V.RepeatRoutes(pea.Id).Count==0,"Keine Fahrt ohne freie Erbsen der Sorte");  // ↳ Das alte Gericht ersetzt keine Ware.
+            Hit("Wunsch Speisekarte");yield return 0;  // ↳ Der Rückweg muss dasselbe Gericht zeigen.
+            Must(Ui.VisibleMealLine==pea.Id&&V.Deal==null&&V.Trip==null&&V.InnLetters.Single().RepeatDay==0,"Keine Verpflichtung nach einem Blick auf den Wunsch");  // ↳ Trennt die freiwillige Lieferung vom Hausvertrag.
+            Open("");Must(V.SignDeal(V.DealQuote("pea")).Ok,"Unabhängigen Erbsenvertrag vereinbaren");Night();  // ↳ Die erste Abholung fällt auf Tag 32.
+            int earlyLot=Put("pea",1,age:1,line:pea.Id),freshLot=Put("pea",1,line:pea.Id);  // ↳ Nur der jüngere Posten hält bis zum Vertragsabend.
+            var wishAsk=new Shipment(0,Valley.Village,1,Lot:freshLot,Mask:innMask);  // ↳ Genau eine frische Erbse für das tatsächliche Gasthaus.
+            var wishPlan=V.PlanFreight(wishAsk);string wishRisk=V.FreightDealNote(wishPlan);  // ↳ Bestimmt Preis und Deckungsverlust vor der Fahrt aus dem Kern.
+            Must(wishPlan.CanStart&&wishPlan.Value>0&&wishRisk.Contains("Tag 32"),"Bezahlbare Folgelieferung mit Vertragsrisiko");  // ↳ Schließt einen wirkungslosen Vergleich aus.
+            Inspect(tavern.Id,true);yield return 0;Hit("Speisekarte");yield return 0;Hit("Sortenwunsch");yield return 0;  // ↳ Öffnet den Wunsch mit beiden verfügbaren Posten neu.
+            var wishBefore=ValleyStore.Encode(V);  // ↳ Prüft die gesamte Auswahl bis zur endgültigen Freigabe auf Nebenwirkungen.
+            Must(Ui.InnBatches.Count==2&&Ui.InnBatch==earlyLot&&Ui.InnContract=="","Zuerst die früher ablaufende Ernte");Ui.AuditPremium();  // ↳ Die ältere Charge gefährdet die Abholung nicht.
+            Hit("Gasthaus nächste Charge");yield return 0;Ui.AuditPremium();  // ↳ Wechselt ausdrücklich zur vertragsrelevanten Ernte.
+            Must(Ui.InnBatch==freshLot&&Ui.InnContract==wishRisk,"Deckung des Hausvertrags vor der Wahl sichtbar");  // ↳ Verlangt den exakten Hinweis der echten Dorfrunde.
+            Hit("Gasthaus vorige Charge");yield return 0;Must(Ui.InnBatch==earlyLot&&Ui.InnContract=="","Warnung gehört zur gewählten Charge");  // ↳ Beim Zurückblättern bleibt kein fremder Hinweis stehen.
+            Hit("Gasthaus nächste Charge");yield return 0;Hit("Gasthausfahrt");yield return 0;  // ↳ Übernimmt die Auswahl zunächst nur auf den Ladeschein.
+            Must(Panel=="freight"&&Ui.TourMatches(wishAsk,1)&&V.Trip==null&&wishBefore.SequenceEqual(ValleyStore.Encode(V)),"Ladeschein ohne automatische Fahrt");  // ↳ Bis zur Bestätigung ist noch nichts reserviert.
+            decimal wishMoney=V.F.Money,wishWallet=V.S.People[innBuyer].Wallet;  // ↳ Bilanziert beide Seiten der Übergabe unabhängig.
+            Hit("Dorfrunde starten");yield return 0;Drain();  // ↳ Erst jetzt darf die echte Fahrt beginnen.
+            Must(V.FindLot(freshLot)==null&&V.FindLot(earlyLot)!=null&&V.F.Money==wishMoney+wishPlan.Value&&V.S.People[innBuyer].Wallet==wishWallet-wishPlan.Value,"Nur die gewählte Erbse einmal bezahlt");  // ↳ Weder die andere Charge noch ein fiktiver Bonus zählen.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das erledigte Anliegen muss ohne erneute Meldung bestehen bleiben.
+            Inspect(tavern.Id,true);yield return 0;Hit("Speisekarte");yield return 0;Ui.AuditPremium();  // ↳ Erneut vom Gebäude aus lesen.
+            Must(V.InnLetters.Single() is {FirstDay:7,SecondDay:8,RepeatDay:30}&&Ui.InnWish=="Sortenwunsch erfüllt an Tag 30"&&  // ↳ Die beiden ursprünglichen Liefertage bleiben erhalten.
+                !Ui.HasAction("Sortenwunsch")&&V.RepeatRoutes(pea.Id).Count==0,"Trotz Restware kein zweiter Sortenwunsch nach Laden");  // ↳ Die abgeschlossene Lieferung erscheint nur noch als Hinweis.
+        }finally{Desk.Text=wishFont;}  // ↳ Die nachfolgenden Ansichten erhalten ihre bisherige Schriftgröße.
+        LoadWorld(ValleyStore.Decode(wishBase));yield return 0;  // ↳ Der ursprüngliche Hof setzt seine zweite Dorfschau ohne den Probevertrag fort.
+        GD.Print("OK SORTENWUNSCH 3D · Folgejahr, Frist, fehlende Ware, Chargenwechsel, Vertragswarnung, Ladeschein und eine bezahlte Erbse nach Laden bei 120 % Schrift");  // ↳ Belegt den freiwilligen Weg über die Speisekarte.
         Open("");while(V.F.Day<35)Night();  // ↳ Prüft den dauerhaften Weg unabhängig von der einmaligen Meldung.
         Must(V.NameLine(pea.Id,"Talgold").Ok,"Erste Sorte nach dem Abschluss umbenannt");  // ↳ Der historische Name wird wieder frei.
         var secondBank=V.Diary.Bank!;  // ↳ Verwendet die seit dem Laden gültige Saatgutbank.

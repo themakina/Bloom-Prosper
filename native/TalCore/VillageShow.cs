@@ -10,10 +10,18 @@ public sealed record InnInvitation(int Line,int ShowDay,int Origin,int Accepted=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int FirstDay {get;init;}  // ↳ Ein bisher nicht belieferter Brief bleibt beim Speichern bytegleich.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SecondDay {get;init;}  // ↳ Ein zweiter Spieltag schließt die Lieferung ab.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? FinishedName {get;init;}  // ↳ Der Sortenname am zweiten Übergabetag bleibt auch nach einer Umbenennung erhalten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int RepeatDay {get;init;}  // ↳ Ohne bezahlte Folgeernte bleibt der bisherige Brief unverändert.
     [JsonIgnore] public string Dish=>$"Erbsensuppe aus deiner Sorte {FinishedName}";  // ↳ Die Speisekarte zeigt den historischen Namen statt eines neuen Warenpostens.
     [JsonIgnore] public int Days=>SecondDay>0?2:FirstDay>0?1:0;  // ↳ Keine eigene veränderliche Zählung neben den beiden Belegtagen.
     [JsonIgnore] public bool Pending=>Accepted==0&&Declined==0;  // ↳ Ohne Entscheidung läuft noch keine Frist.
     public bool Active(int day)=>Accepted>0&&day>=Accepted&&day<=Until;  // ↳ Der letzte Saisontag zählt vollständig mit.
+    public long RepeatUntil(Farm farm)=>SecondDay>0&&FinishedName!=null&&farm.Options.Length is 7 or 14 or 28  // ↳ Nur ein abgeschlossenes Gericht erhält eine eigene Frist im Hofkalender.
+        ?(4L*Chronicle.YearOf(farm,SecondDay)+2)*farm.Options.Length:0;  // ↳ Nach dem Abschlussjahr folgen zwei weitere Jahreszeiten bis zum letzten Sommertag.
+    bool InRepeatSeason(Farm farm,int day){  // ↳ Vorschau und Speicherprüfung verwenden dieselbe Frist im Folgejahr.
+        long end=RepeatUntil(farm);  // ↳ Ausgangspunkt ist der zweite Liefertag, unabhängig von der heutigen Saat und späteren Umbenennungen.
+        return end>0&&day>end-2L*farm.Options.Length&&day<=end;  // ↳ Das ganze Frühjahr und der ganze Sommer des unmittelbar folgenden Jahres zählen.
+    }  // ↳ Spätere Jahreswechsel eröffnen keine weitere Bestellung.
+    public bool RepeatOpen(Farm farm)=>RepeatDay==0&&InRepeatSeason(farm,farm.Day);  // ↳ Die erste passende Übergabe schließt die Nachfrage, auch bei verborgenem Gruß.
     internal static int End(int day,int length){  // ↳ Die erste vollständige geeignete Jahreszeit beginnt frühestens am Tag der Annahme.
         if(day<1||length is not (7 or 14 or 28))return 0;  // ↳ Rechnet nur mit unterstützten Kalendern.
         long block=((long)day+length-2)/length;  // ↳ Am ersten Tag darf die laufende Saison zählen, danach erst die nächste.
@@ -37,6 +45,7 @@ public sealed record InnInvitation(int Line,int ShowDay,int Origin,int Accepted=
             if(item.FirstDay!=0&&(!item.Active(item.FirstDay)||item.FirstDay>farm.Day))return false;  // ↳ Ein Beitrag setzt einen aktiven Brief und einen erreichten Spieltag voraus.
             if(item.SecondDay!=0&&(item.FirstDay==0||item.SecondDay<=item.FirstDay||!item.Active(item.SecondDay)||item.SecondDay>farm.Day))return false;  // ↳ Eine weitere Fahrt am selben Tag zählt nicht.
             if((item.SecondDay!=0)!=(item.FinishedName!=null))return false;  // ↳ Nur der zweite bestätigte Liefertag erzeugt den dauerhaften Karteneintrag und verlangt dessen Namen.
+            if(item.RepeatDay!=0&&(item.RepeatDay>farm.Day||!item.InRepeatSeason(farm,item.RepeatDay)))return false;  // ↳ Eine gespeicherte Folgeernte braucht ein Gericht und einen bereits erreichten Tag im Folgefenster.
             if(item.FinishedName is {} name&&(name.Length<2||Valley.CleanName(name)!=name))return false;  // ↳ Der Name bei Abschluss bleibt auch nach einer späteren Umbenennung der Sorte gültig.
             last=item.ShowDay;  // ↳ Lässt ältere Schauen ohne Einladung unverändert.
         }  // ↳ Ende der Einträge.
@@ -157,6 +166,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Shipment? InnRoute(int line)=>InnRoutes(line).FirstOrDefault();  // ↳ Für den bisherigen Vorschlag bleibt die älteste passende Charge vorn.
     public IReadOnlyList<Shipment> InnRoutes(int line){  // ↳ Der Brief zeigt die möglichen Startlager ohne eine Reservierung.
         if(InnLetter(line) is not {Days:<2} letter||!letter.Active(F.Day)||letter.FirstDay==F.Day)return [];  // ↳ Keine unnötige zweite Fahrt am selben Tag nahelegen.
+        return InnPeaRoutes(line);  // ↳ Für den ersten Brief gilt weiterhin die vereinbarte Frist für zwei getrennte Tage.
+    }  // ↳ Ende der Auswahl für den ursprünglichen Brief.
+    public IReadOnlyList<Shipment> RepeatRoutes(int line)=>InnLetter(line)?.RepeatOpen(F)==true?InnPeaRoutes(line):[];  // ↳ Nur das passende Gericht kann im Folgejahr eine weitere Erbse anfragen.
+    IReadOnlyList<Shipment> InnPeaRoutes(int line){  // ↳ Beide Anlässe verwenden dieselben freien Chargen und die normale Nachfrage des Gasthauses.
         int buyer=Buyers.Single(a=>AddressOf(a.Id).Kind=="inn").Id;  // ↳ Die Adresse verknüpft die Figur mit dem Betrieb unabhängig von beiden Namen.
         return S.Lots.Where(l=>l.K=="pea"&&l.Line==line&&(FreeForSale(l)>0||FreeCooled(l)>0))  // ↳ Es zählt nur die benannte Ernte, auch aus der Kühlzelle.
             .OrderBy(l=>l.Until).ThenBy(l=>l.Id)  // ↳ Die kürzeste Haltbarkeit hat Vorrang, bei Gleichstand die kleinere Nummer.
@@ -168,6 +181,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int index=records.FindIndex(x=>x.Line==line);  // ↳ Aussehen, Güte und Sortenname ersetzen die Liniennummer nicht.
             if(index<0)continue;  // ↳ Ohne passenden Brief bleibt die Dorfrunde ein gewöhnlicher Verkauf.
             var entry=records[index];  // ↳ Ein bereits bestätigter Tag wird niemals verschoben.
+            if(entry.RepeatOpen(F)){  // ↳ Die Dorfrunde hat die passende Erbse bereits am Gasthaus abgerechnet.
+                records[index]=entry with{RepeatDay=F.Day};  // ↳ Nur den ersten Folgetag festhalten, ohne die Suppe oder ihre beiden Liefertage zu verändern.
+                Revision++;continue;  // ↳ Die Auswahl sofort schließen, ohne erneut zu zahlen oder einen weiteren Brief auszulösen.
+            }  // ↳ Weitere Verkäufe derselben Sorte bleiben gewöhnliche Lieferungen.
             if(!entry.Active(F.Day)||entry.FirstDay>=F.Day||entry.SecondDay!=0)continue;  // ↳ Nur ein weiterer echter Tag innerhalb der Frist ist möglich.
             records[index]=entry.FirstDay==0?entry with{FirstDay=F.Day}:entry with{SecondDay=F.Day,FinishedName=Line(line)!.Name};  // ↳ Hält den Namen genau einmal beim zweiten bestätigten Tag fest.
             Revision++;  // ↳ Der Brief zeigt den neuen Stand direkt nach der Übergabe an.
