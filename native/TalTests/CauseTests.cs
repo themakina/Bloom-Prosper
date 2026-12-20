@@ -71,5 +71,6 @@ static class CauseTests  // ↳ Definiert die Klasse CauseTests
         Check(losing>0&&labels.Contains("Trockenstress")&&labels.Count>=3,$"Zu wenig Ursachen erprobt: {string.Join(", ",labels)}");  // ↳ Prüft losing>0&&labels.Contains…
         Check(lines.Contains("Ursachen mit Verlust"),$"Übersicht ohne Verweis auf die Ursachen: {string.Join(", ",lines)}");  // ↳ Prüft lines.Contains("Ursachen mit…
         Console.WriteLine($"OK URSACHEN · {beds} Beete auf 3 Höfen · {samples} Proben über 8 Tage · Güte und erwartete Ernte gleich der Rechnung des Kerns · {losing} mit Verlust · Einflüsse: {string.Join(", ",labels)} · Übersicht nennt die erwarteten Stück und führt zu {string.Join(", ",lines)}");  // ↳ Gibt $"OK URSACHEN · {beds} Beete auf… aus
+        QuestionTests.Run();  // ↳ Die Warum-Fragen zum Betrieb (BP-091.08) stehen auf derselben Seite Ursachen und laufen mit.
     }  // ↳ Ende von Run
 }  // ↳ Ende von CauseTests
