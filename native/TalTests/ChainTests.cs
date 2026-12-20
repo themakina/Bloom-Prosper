@@ -32,10 +32,57 @@ public static class ChainTests  // ↳ Definiert die Klasse ChainTests
 
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
+        WeatherSequence();  // ↳ Vor den erzwungenen Trockenphasen die wirkliche Wetterfolge prüfen.
         Untouched();  // ↳ Ruft Untouched auf
         Links();  // ↳ Ruft Links auf
         Years(2,[263,9331,1],false);  // ↳ Ruft Years auf
     }  // ↳ Ende von Run
+
+    static void WeatherSequence(){  // ↳ Gleiche Welt und gleicher Kalendertag sollen trotz unterschiedlicher Pflege dasselbe Wetter bringen.
+        static void Night(Valley v){  // ↳ Die schon ausgegebene Vorhersage gehört unabhängig von der Regel zum Spielstand.
+            string promised=v.F.Forecast;int day=v.F.Day;  // ↳ Den nächsten Morgen vor der eigentlichen Wetterziehung festhalten.
+            Check(v.Finish().Ok&&v.F.Day==day+1&&v.F.Weather==promised,$"Tag {day} · Vorhersage nicht eingetreten");  // ↳ Nur die Prognose für übermorgen darf neu entstehen.
+        }  // ↳ Abschluss über den normalen Spielbefehl.
+        static void Stored(Valley v,bool expected){  // ↳ Bei der bisherigen Regel muss das zusätzliche Feld fehlen.
+            var state=System.Text.Json.JsonSerializer.SerializeToElement(v.S,Data.Json);  // ↳ Dieselben Schreiboptionen wie beim Speichern des Tals verwenden.
+            bool present=state.TryGetProperty("seedWeather",out var flag);  // ↳ Ein fehlendes Feld von einem ausdrücklich geschriebenen falschen Wert unterscheiden.
+            Check(v.S.SeedWeather==expected&&present==expected&&(!present||flag.GetBoolean()),"Wetterwahl im Spielstand");  // ↳ Nur der neue Modus hinterlässt eine Kennung.
+        }  // ↳ Ende der Formatprobe.
+        var archived=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Ein wirklicher Hof aus 0.2.0.15 kennt die Wahl noch nicht.
+        Stored(archived,false);  // ↳ Eine neuere Spielversion darf einen älteren Hof nicht umstellen.
+        for(int n=0;archived.Busy||archived.Player.Next!=null||archived.Helper.Next!=null;n++){  // ↳ Vor dem ersten Tageswechsel laufende Arbeiten abschließen.
+            Check(n<600,"Alter Hof erreicht keine Arbeitspause");archived.Advance(.25/Valley.ClockRate);  // ↳ Die Laufzeit in Spielminuten begrenzen.
+        }  // ↳ Keine laufenden Arbeiten für die Probe abbrechen.
+        Night(archived);Stored(Reload(archived),false);  // ↳ Auch nach einem weiteren Abend und erneutem Laden gilt die alte Wahl.
+        var classic=Valley.Create(263);var off=Valley.NewFarm(263,false);var on=Valley.NewFarm(263,true);  // ↳ Drei leere Höfe ohne Unterschiede in den Spieleraktionen.
+        Stored(classic,false);Stored(off,false);Stored(on,true);  // ↳ Alter Einstieg, abgewählte und ausdrücklich gewählte Wetterregel.
+        off=Reload(off);on=Reload(on);  // ↳ Den aktiven Wetterweg beim Wiederherstellen prüfen.
+        int market=Valley.Content.Goods.Count(g=>!Valley.Content.Recipe(g.Key)&&!g.Value.WeeklyDemand);  // ↳ Am leeren Hof gehen der alten Wetterziehung nur die variablen Nachfrageziehungen voraus.
+        for(int day=1;day<=7;day++){  // ↳ Mehrere Frühlingstage unterscheiden die alte Folge von einem bloßen Gleichstand zweier Höfe.
+            uint draw=classic.F.Rng;  // ↳ Die frühere Regel direkt aus dem vorigen Zufallsstand nachrechnen.
+            for(int i=0;i<=market;i++)draw=unchecked(draw*1664525u+1013904223u);  // ↳ Eine weitere Ziehung nach der Nachfrage entscheidet über das Wetter.
+            double w=draw/4294967296d;string expected=w<.26?"rain":w<.48?"cloud":w<.55?"mist":"sun";  // ↳ In diesem Zeitraum fällt noch kein Schnee.
+            Night(classic);Night(off);Night(on);  // ↳ Auf keinem der drei Höfe wird gepflanzt oder gehandelt.
+            Check(classic.F.Forecast==expected&&off.F.Forecast==expected&&classic.F.Rng==off.F.Rng,"Klassische Wetterziehung und abgewählte Weltregel");  // ↳ Kein stiller Wechsel beim Erzeugen oder Laden.
+            Check(on.F.Rng==off.F.Rng,"Die Wetterwahl verschiebt die übrigen Zufallsziehungen");  // ↳ Auch der erste Abschluss verbraucht gleich viele Ziehungen.
+        }  // ↳ Ende der Gegenprobe für den alten Ablauf.
+        var wet=Valley.NewFarm(263);var dry=Valley.NewFarm(263);var other=Valley.NewFarm(9331);  // ↳ Zweimal dieselbe Weltzahl und eine unabhängige Vergleichswelt.
+        Stored(wet,true);Stored(dry,true);  // ↳ Neue Höfe verwenden die Regel ohne zusätzlichen Schalter.
+        var c=Beds(wet,1).Single();Check(Beds(dry,1).Single()==c,"Vergleichsbeet an gleicher Stelle");  // ↳ Die beiden Beete regulär anlegen.
+        foreach(var v in new[]{wet,dry})Work(v,v.Order("sow",c,"carrot"));  // ↳ Dasselbe Saatgut aus dem Startvorrat verwenden.
+        Work(wet,wet.Order("water",c));  // ↳ Nur hier wächst die Möhre in der ersten Nacht und löst die Unkrautziehung aus.
+        Check(wet.F.Rng==dry.F.Rng&&wet.Game.Wet(Bed(wet,c))&&!dry.Game.Wet(Bed(dry,c)),"Nur das erste Beet erhält Wasser");  // ↳ Vor der Nacht ist der gemeinsame Zufallsstand noch gleich.
+        int days=4*wet.F.Options.Length,different=0;var seasons=new HashSet<int>();  // ↳ Ein vollständiges Spieljahr bei der eingestellten Saisonlänge vergleichen.
+        for(int i=0;i<days;i++){  // ↳ Keine künstlichen Wetterwerte vorgeben.
+            if(i==1||i>0&&i%wet.F.Options.Length==0)wet=Reload(wet);  // ↳ Nur den gegossenen Hof nach der ersten Nacht und beim Saisonwechsel laden.
+            Night(wet);Night(dry);Night(other);  // ↳ Der ungegossene Hof läuft als ununterbrochene Gegenprobe.
+            if(i==0)Check(wet.F.Rng!=dry.F.Rng&&Bed(wet,c).Age>Bed(dry,c).Age&&wet.F.Forecast=="rain","Gießen trennt die Zufallsstände, Tag drei bringt Regen");  // ↳ Eine tatsächlich verschiedene Zufallsfolge nachweisen.
+            Check((wet.F.Calendar,wet.F.Weather,wet.F.Forecast)==(dry.F.Calendar,dry.F.Weather,dry.F.Forecast),$"Wetterabweichung an Tag {wet.F.Day}");  // ↳ Die Pflege darf weder Wetter noch kommenden Morgen verschieben.
+            seasons.Add(wet.F.Season);if(wet.F.Weather!=other.F.Weather)different++;  // ↳ Unterschiede anhand eingetretener Wetterlagen zählen.
+        }  // ↳ Ende des Jahresvergleichs.
+        Check(seasons.Count==4&&different>0,"Vier Jahreszeiten und eine abweichende Vergleichswelt");  // ↳ Eine für sämtliche Welten identische Folge wäre ebenfalls fehlerhaft.
+        Console.WriteLine($"OK WETTERFOLGE · Welt 263 trotz unterschiedlicher Bewässerung und Laden {days} Tage gleich · vier Jahreszeiten · Welt 9331 an {different} Tagen anders · alte Regel, Abwahl und Vorhersage erhalten");  // ↳ Tatsächliche Prüfdauer und Unterschiede protokollieren.
+    }  // ↳ Ende des Vergleichs der Wetterregeln.
 
     // Lesen, Vorschau und Beschreibung dürfen weder ein Hauptbuch anlegen noch den Spielstand ändern.
     static void Untouched()  // ↳ Definiert die Aktion Untouched

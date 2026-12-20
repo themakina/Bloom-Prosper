@@ -925,3 +925,5 @@ ersttermin|TalCore/Deals.cs|TalTests/DealTests.cs|Abholstartkern|OK ERSTTERMIN �
 vertragsfrist|TalCore/Deals.cs|TalTests/DealTests.cs|Abholkasse|OK VERTRAGSFRIST ·|ShiftedCash
 terminbindung|TalCore/Deals.cs|TalTests/PriceGuard.cs|Abholbindung|OK TERMINBINDUNG ·|FirstPickup
 ersttermin3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholwahl|OK ERSTTERMIN 3D ·|DealFirstChecks
+wetterfolge|Core/Cultivation.cs|TalTests/ChainTests.cs|Weltwetterkern|OK WETTERFOLGE ·|WeatherSequence
+wetterwahl|Tal/Windows.cs|Tal/StartChecks.cs|Weltwetterspiel|OK WETTERWAHL 3D ·|SeedWeatherChecks

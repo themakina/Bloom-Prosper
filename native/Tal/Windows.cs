@@ -375,6 +375,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Ledger
     SeedInput seedPreview;  // ↳ Unveränderten Text bei der Anzeige nicht pro Bild neu berechnen
     internal string WorldSeedPreview=>seedPreview.Preview;  // ↳ Dieselbe Zahlenzeile für Vorschau und Bedienprobe
+    internal string FarmWeatherText=>App.MustChoose?"":S.SeedWeather?"Wetter nach Welt-Seed":"Wetter nach Spielverlauf";  // ↳ Ohne aktiven Hof keine Regel der vorläufigen Welt ausgeben.
     void Profiles(){  // ↳ Definiert die Aktion Profiles
         App.Field.Position=CentreOffset+new Vector2(628,350);  // ↳ Setzt App.Field.Position auf CentreOffset+new Vector2(628,350)
         App.Seed.Position=CentreOffset+new Vector2(628,451);  // ↳ Setzt App.Seed.Position auf CentreOffset+new Vector2(628,451)
@@ -387,7 +388,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T("Welt-Seed · Zahl oder Text",628,431,341,17,Fade);  // ↳ Beide Eingabearten am Feld erklären
                 if(seedPreview.Text!=App.Seed.Text)seedPreview=SeedInput.Read(App.Seed.Text);  // ↳ Änderungen einschließlich Zufallswahl sofort übernehmen
                 T(WorldSeedPreview,516,520,562,17,seedPreview.Error==null?Green:Rust,true);  // ↳ Die Zahl zum Nachspielen oder den Sperrgrund vor dem Anlegen zeigen
-                Button(627,535,345,40,"Neu würfeln",()=>App.Seed.Text=Main.RandomSeed().ToString(System.Globalization.CultureInfo.InvariantCulture));  // ↳ Nur das Eingabefeld ändern, keinen Hof anlegen
+                Button(508,535,208,40,"Neu würfeln",()=>App.Seed.Text=Main.RandomSeed().ToString(System.Globalization.CultureInfo.InvariantCulture));  // ↳ Nur die Weltzahl ändern und die Wetterwahl beibehalten.
+                Toggle("seed.weather",728,537,356,"Wetter nach Welt-Seed",App.SeedWeather,value=>App.SeedWeather=value,  // ↳ Die Wetterfolge lässt sich nur bei der Gründung wählen.
+                    "Ein hält das Tageswetter bei gleichem Welt-Seed und Kalender vergleichbar. Aus lässt auch die Hofarbeit die Wetterfolge beeinflussen.");  // ↳ Die tatsächliche Bodenfeuchte hängt weiterhin von der Pflege ab.
             }  // ↳ Ende von Bedingung App.Creating
             Hint(App.Creating?"Du startest mit 32,00 €, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen.":"Der Name und das Erscheinungsbild ändern sich auch im aktuellen Spiel.",516,593,562,Fade,18,25);  // ↳ Ruft Hint auf
             CancelButton(508,667,243,52,"Zurück",()=>App.Open("profiles"));  // ↳ Ruft CancelButton auf
@@ -470,7 +473,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Zählschleife
-        T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,557,560,18,Fade);  // ↳ Ruft T auf
+        if(!App.MustChoose){  // ↳ Die Angaben gelten für den geöffneten Hof, nicht für die anderen Speicherplätze.
+            T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,548,580,18,Fade);  // ↳ Lässt unter der Weltzahl Platz für die gespeicherte Wetterregel.
+            T(FarmWeatherText,508,579,580,17,Fade);  // ↳ Zeigt auch bei älteren Höfen den Einfluss des Spielverlaufs.
+        }  // ↳ Ende der Angaben zum aktiven Hof.
         Button(505,600,283,50,"Figur anpassen",()=>App.Personal(false,App.Slot),  // ↳ Bietet „Figur anpassen“ als Aktion an
             blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.");  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
         Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),  // ↳ Bietet „Jetzt speichern“ als Aktion an

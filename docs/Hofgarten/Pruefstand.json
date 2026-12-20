@@ -1630,12 +1630,20 @@
       "supplement": [
         "Pumpenhilfe-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3e1d396410640463ff94994487e35e283d762bbd94e38aac43522ac1c9653b2b",
+      "results": "18d432541fc58ed0640243400c60814dbdb74c480c9a5575b29005bc11739128",
+      "supplement": [
+        "Abholbeginn-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3e1d396410640463ff94994487e35e283d762bbd94e38aac43522ac1c9653b2b",
-  "results": "18d432541fc58ed0640243400c60814dbdb74c480c9a5575b29005bc11739128",
+  "code": "889065fd090f073e2c69c82012d949d37b0aa045696cac53867eac8833219285",
+  "results": "a8db00aceace1c37ba4e261d1ab8149c25d4ab17b503a8032065e238145f13d3",
   "supplement": [
-    "Abholbeginn-Linux.txt"
+    "Weltwetter-Linux.txt"
   ]
 }
