@@ -11,6 +11,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] teamParts=["Schicht","Zuständigkeit","Lohn und Entwicklung"];  // ↳ Initialisiert teamParts mit ["Schicht","Zuständigkeit","Lohn und…
     static readonly float[] partX=[1000,1111,1257],partW=[105,140,188];  // ↳ Legt partX, partW vom Typ float[] an
     string staffKey="",hireKey="",courseField="care",rosterFor="",rankFor="";  // ↳ Legt staffKey, hireKey, courseField, rosterFor, rankFor vom Typ string an
+    int timeRankPage;  // ↳ Beim Einstellen mehrerer Aufgaben die Seite im Fenster erhalten.
     int zoneRankPage;  // ↳ Den gewählten Abschnitt bei mehreren gespeicherten Zonen merken.
     bool dismissing;  // ↳ Legt dismissing vom Typ bool an
     // Read by the client probe.
@@ -48,7 +49,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     WeakReference<Valley>? staffFarm;  // ↳ Die Auswahl des letzten Hofs darf nicht auf die neue Bewerberliste übergehen.
     internal void OpenStaff(int tab=-1,string person=""){  // ↳ Definiert die Aktion OpenStaff
         if(staffFarm==null||!staffFarm.TryGetTarget(out var lastFarm)||lastFarm!=V){  // ↳ Erkennt auch einen neu geladenen Hof mit demselben Startwert.
-            rankFor="";zoneRankPage=0;  // ↳ Beim Wechsel des Hofes in der Gesamtansicht beginnen.
+            rankFor="";zoneRankPage=timeRankPage=0;  // ↳ Beim Wechsel des Hofes in der Gesamtansicht beginnen.
             staffFarm=new(V);hireKey=staffKey="";applicantPage=0;  // ↳ Öffnet die erste passende Bewerbung und respektiert danach ein ausdrücklich gewähltes Teammitglied.
         }  // ↳ Innerhalb desselben Hofs bleibt die aktuelle Person gewählt.
         App.Open("staff");  // ↳ Ruft App.Open mit "staff" auf
@@ -484,6 +485,29 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "Die Grundstufe. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, dann zählt der Abstand.",  // ↳ Ergänzt das Feld rankAdvice
         "Nach der übrigen Arbeit. Wartet sie drei Stunden im Dienst, steigt sie auf Normal.",  // ↳ Ergänzt das Feld rankAdvice
         "Nur wenn sonst nichts ansteht. Wartet die Arbeit, steigt sie alle drei Stunden im Dienst eine Stufe, höchstens bis Normal."];  // ↳ Ergänzt das Feld rankAdvice
+    void TaskDeadlines(IReadOnlyList<StaffTask> open){  // ↳ Die Ziele in fester Reihenfolge halten, während der Spieler die Fristen anpasst.
+        const int rows=6;  // ↳ Sechs Aufgaben mit eigener Uhrzeit passen oberhalb der Legende.
+        var tasks=open.Where(t=>t.Due!=null||t.Tool!="sow"&&t.Wanted&&t.Holder=="").OrderBy(t=>t.Site).ThenBy(t=>t.Tool,StringComparer.Ordinal).ToList();  // ↳ Keine geschützten oder rein manuell vergebenen Arbeiten anbieten.
+        timeRankPage=Math.Clamp(timeRankPage,0,Math.Max(0,(tasks.Count-1)/rows));  // ↳ Nach Abschluss einer Aufgabe die letzte Seite begrenzen.
+        T("AUFGABE",546,211,246,14,Fade);T("HEUTE BIS",806,211,124,14,Fade);T("FRIST AB JETZT",944,211,484,14,Fade);  // ↳ Zeitpunkte von Zeitspannen klar unterscheiden.
+        if(tasks.Count==0)T("Zurzeit ist keine Arbeit für eine Frist offen.",546,298,880,18,Ink);  // ↳ Keine Taste ohne gültigen Auftrag anzeigen.
+        int i=0;  // ↳ Die belegten Zeilen der aktuellen Seite zählen.
+        foreach(var t in tasks.Skip(timeRankPage*rows).Take(rows)){  // ↳ Nur sichtbare Tasten anlegen.
+            int y=228+54*i;Box(530,y,915,50,i++%2==0?StaffRow:StaffRowAlt,11);  // ↳ Die gleichen Zeilenhöhen wie im Aufgabenfenster verwenden.
+            T(t.Title,546,y+16,246,16,Ink);T(t.Holder!=""?t.Holder:Valley.RankNames[t.Rank],546,y+36,246,14,Fade);  // ↳ Eine laufende Arbeit bleibt ihrer Person zugeordnet.
+            T(t.Due is int due?Valley.Clock(due)+" Uhr":"–",806,y+25,124,16,t.Due<=F.Minutes?Rust:Ink);  // ↳ Eine überschrittene Uhrzeit bleibt bis zum Ende des Tages sichtbar.
+            void Set(int col,int minutes,string label){  // ↳ Die angezeigte Zeit beim Klick erneut am laufenden Hof prüfen.
+                string? reason=minutes==0?t.Due==null?"Keine Frist gesetzt.":null:t.Holder!=""?"Diese Arbeit ist schon vergeben.":  // ↳ Laufende Arbeit darf nur ihren Wunsch verlieren.
+                    !t.Wanted?t.Kept:!V.Crew.Any()?"Stelle zuerst Personal ein.":(int)F.Minutes+minutes>=1440?"Diese Frist endet erst morgen.":null;  // ↳ Nur heutige Uhrzeiten anbieten.
+                ChoiceButton(940+101*col,y+6,95,38,label,()=>App.Act(V.SetTaskDeadline(t.Tool,t.Site,minutes),true),selected:minutes>0&&t.Due==(int)F.Minutes+minutes,  // ↳ Beim zweiten Klick dieselbe feste Auftragskennung verwenden.
+                    blocked:reason,size:15,control:$"Frist {t.Tool} {t.Site} {minutes}",advice:minutes==0?"Wunschzeit entfernen.":$"Möglichst bis {Valley.Clock((int)F.Minutes+minutes)} Uhr erledigen.");  // ↳ Die Uhrzeit auch als Bedienhinweis ausgeben.
+            }  // ↳ Ende der Zeitwahl.
+            Set(0,30,"30 Min");Set(1,60,"1 Std");Set(2,120,"2 Std");Set(3,240,"4 Std");Set(4,0,"Entfernen");  // ↳ Eine Stunde genügt für die erste Anhebung.
+        }  // ↳ Ende der Fristliste.
+        Hint("In der letzten Stunde gilt mindestens Sehr hoch, ab 15 Minuten vor der Frist Sofort. Bei Gleichstand gehen einzeln vorgezogene Aufgaben vor, dann die früheste Frist. Begonnene Arbeit läuft weiter. "+  // ↳ Die tatsächliche Reihenfolge bei Konflikten nennen.
+            "Die Uhrzeit ist ein Wunsch. Ein freies Team und benötigte Geräte bleiben nötig. Bis zu 24 Fristen gelten längstens für heute.",546,578,880,Fade,16,22);  // ↳ Es gibt keine automatische Zahlung oder Verlängerung.
+        if(tasks.Count>rows)StaffPager(tasks.Count,rows,timeRankPage,page=>timeRankPage=page);  // ↳ Auch sehr große Höfe können jede freie Aufgabe einzeln auswählen.
+    }  // ↳ Ende der Wunschzeiten.
     void ZonePriorities(){  // ↳ Alle vorhandenen Zonen in derselben Reihenfolge wie beim Markieren anzeigen.
         const int rows=4;var zones=V.S.Zones;  // ↳ Vier ausreichend hohe Reihen mit je sieben Wahlmöglichkeiten.
         zoneRankPage=Math.Clamp(zoneRankPage,0,Math.Max(0,(zones.Count-1)/rows));  // ↳ Nach einem Abbau auf der letzten gültigen Seite bleiben.
@@ -507,8 +531,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void StaffRanks(List<Worker> crew,IReadOnlyList<StaffTask> open){  // ↳ Definiert die Aktion StaffRanks
         // The levels of the farm for everyone, or the own levels of one person.
         var who=crew.Find(w=>w.Key==rankFor);  // ↳ Initialisiert who mit crew.Find(w=>w.Key==rankFor)
-        bool zones=rankFor=="zones";if(who==null&&!zones)rankFor="";  // ↳ Die Zonenseite bleibt ohne eingestellte Person erreichbar.
-        ChoiceButton(546,152,150,36,"Ganzer Hof",()=>rankFor="",who==null&&!zones,size:15,control:"Vorrang Hof",  // ↳ Ruft ChoiceButton auf
+        bool zones=rankFor=="zones",times=rankFor=="times";if(who==null&&!zones&&!times)rankFor="";  // ↳ Die Zonenseite bleibt ohne eingestellte Person erreichbar.
+        ChoiceButton(546,152,150,36,"Ganzer Hof",()=>rankFor="",who==null&&!zones&&!times,size:15,control:"Vorrang Hof",  // ↳ Ruft ChoiceButton auf
             advice:"Stufen für das ganze Personal. Eine Person kann für einzelne Bereiche eigene Stufen haben.");  // ↳ Übergibt "Stufen für das ganze Personal. Eine…
         for(int c=0;c<crew.Count;c++){  // ↳ Wiederholt den Schritt, solange c<crew.Count
             var w=crew[c];string key=w.Key;  // ↳ Initialisiert w mit crew[c]
@@ -517,6 +541,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Zählschleife
         ChoiceButton(1186,152,150,36,"Zonen",()=>rankFor="zones",zones,size:15,control:"Vorrang Zonen",  // ↳ Unter den gleichen Vorgaben die gespeicherten Beetgruppen öffnen.
             advice:"Lege die Reihenfolge für Arbeiten in deinen gespeicherten Zonen fest.");  // ↳ Gilt nur für die automatische Vergabe.
+        ChoiceButton(1346,152,99,36,"Fristen",()=>rankFor="times",times,size:15,control:"Vorrang Fristen",  // ↳ Wunschzeiten ändern nur die automatische Reihenfolge.
+            advice:"Wähle die gewünschte Uhrzeit für freie Aufgaben der heutigen Schicht.");  // ↳ Die Möglichkeit steht am selben Ort wie die übrigen Prioritäten.
+        if(times){TaskDeadlines(open);return;}  // ↳ Die Fristen erhalten eine eigene übersichtliche Liste.
         if(zones){ZonePriorities();return;}  // ↳ Für die Zonen steht die ganze rechte Spalte bereit.
         T("ARBEITSBEREICH",546,210,150,14,Fade);  // ↳ Zeichnet den Text „ARBEITSBEREICH“
         T(who==null?"STUFE FÜR ALLE   ·   DAS PERSONAL NIMMT DIE HÖCHSTE ZUERST":$"EIGENE STUFE VON {FirstName(who).ToUpperInvariant()}   ·   „WIE HOF“ NUTZT ZONE UND HOF",706,210,720,14,Fade);  // ↳ Ruft T auf

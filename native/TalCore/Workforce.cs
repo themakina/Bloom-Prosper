@@ -110,6 +110,7 @@ public sealed class StaffBook  // ↳ Definiert die Klasse StaffBook
     // Levels of the work areas (missing = Normal), single tasks taken first, minutes that low work has waited.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;  // ↳ Legt Ranks vom Typ Dictionary<string,int>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Pins;  // ↳ Legt Pins vom Typ Dictionary<string,int>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Deadlines;  // ↳ Freiwillige Wunschzeiten für heute, als absolute Spielminute je Ziel.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Waits;  // ↳ Legt Waits vom Typ Dictionary<string,int>? an
 }  // ↳ Ende von StaffBook
 

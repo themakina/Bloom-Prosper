@@ -174,6 +174,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Runs before the day closes. Nobody works across the night.
     void StaffNight(){  // ↳ Definiert die Aktion StaffNight
         if(S.Staff is not {} book)return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book
+        book.Deadlines=null;  // ↳ Die Tagesfristen dürfen nicht auf neu anfallende Aufgaben des Folgetags übergehen.
         int day=F.Day,next=day+1;  // ↳ Legt day, next vom Typ int an
         bool wet=F.Weather is "rain" or "snow";  // ↳ Initialisiert wet mit F.Weather is "rain" or "snow"
         foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew

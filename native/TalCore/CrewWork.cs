@@ -8,6 +8,7 @@ public sealed record StaffTask(string Tool,int Site,string Title,int Units,strin
     public string Kept {get;init;}="";  // ↳ Definiert die Eigenschaft Kept vom Typ string
     public bool Wanted=>Kept=="";  // ↳ Wanted liefert Kept==""
     // Level 1 (Sofort) to 6 (Freie Kapazität) and why it differs from Normal: pinned, waiting or the level of its area.
+    public int? Due {get;init;}  // ↳ Die Aufgabenansicht und die automatische Vergabe teilen sich dieselbe Uhrzeit.
     internal int ZoneLevel {get;init;}  // ↳ Auch eine bereits angehobene Zonenaufgabe behält ihre Ausgangsstufe für die Wartezeit.
     public int Rank {get;init;}=Valley.NormalRank;  // ↳ Definiert die Eigenschaft Rank vom Typ int
     public string Why {get;init;}="";  // ↳ Definiert die Eigenschaft Why vom Typ string
@@ -155,18 +156,42 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // so that nothing is left lying for good.
     static int Lifted(int rank,int waited)=>rank>NormalRank&&waited>=RankRise?Math.Max(NormalRank,rank-waited/RankRise):rank;  // ↳ Lifted liefert je nach rank>NormalRank&&waited>… entweder Math.Max… oder rank
     // The level of a task now and why.
+    int? TaskDue(string tool,int site)=>S.Staff?.Deadlines?.TryGetValue(TaskKey(tool,site),out int due)==true?due:null;  // ↳ Ohne persönliche Tagesfrist entfällt der Vergleich.
+    int DueRank(int? due)=>due switch{int d when d<=F.Minutes+15=>1,int d when d<=F.Minutes+60=>2,_=>6};  // ↳ In der letzten Stunde steigt die Aufgabe mindestens auf Sehr hoch, zuletzt auf Sofort.
+    public Result SetTaskDeadline(string tool,int site,int after){  // ↳ Für eine freie Teamarbeit eine Wunschzeit ab jetzt setzen oder entfernen.
+        if(S.Staff is not {} book||!Crew.Any())return No("Stelle zuerst eine Person ein.");  // ↳ Für die eigene Arbeit bleibt der Arbeitsplan zuständig.
+        var task=OpenStaffTasks().FirstOrDefault(t=>t.Tool==tool&&t.Site==site);  // ↳ Bei der Wahl den tatsächlichen Stand des Hofs prüfen.
+        if(task==null||!StaffOrder.Contains(tool))return No("Diese Aufgabe ist nicht mehr offen.");  // ↳ Keine Frist für manuell reserviertes Saatgut anlegen.
+        string key=TaskKey(tool,site);  // ↳ An die Tätigkeit und das konkrete Ziel binden.
+        if(after==0){  // ↳ Auch bei inzwischen begonnener Arbeit darf der Wunsch entfallen.
+            if(book.Deadlines?.Remove(key)!=true)return No("Für diese Arbeit gilt keine Frist.");  // ↳ Einen zweiten Klick abfangen.
+            if(book.Deadlines.Count==0)book.Deadlines=null;Revision++;  // ↳ Ohne Wunschzeit bleibt das frühere Speicherformat erhalten.
+            return Yes("Frist entfernt. Bereits vergebene Arbeit bleibt erhalten.");  // ↳ Keine fremden Aufträge abbrechen.
+        }  // ↳ Ende der Rücknahme.
+        if(task.Holder!=""||!task.Wanted)return No("Nur freie Aufgaben für die automatische Vergabe erhalten eine Frist.");  // ↳ Die Wahl darf keine geschützte Ernte oder laufende Arbeit übernehmen.
+        if(after is not (30 or 60 or 120 or 240))return No("Wähle 30 Minuten oder eine, zwei oder vier Stunden.");  // ↳ Nur die angebotenen Fristen übernehmen.
+        int due=(int)F.Minutes+after;if(due>=1440)return No("Diese Frist reicht über den heutigen Tag hinaus.");  // ↳ Keinen Übertrag über Mitternacht versprechen.
+        if(task.Due==due)return No("Diese Frist ist schon gesetzt.");  // ↳ Eine erneute Bestätigung bewirkt keine Änderung.
+        if(task.Due==null&&book.Deadlines?.Count>=PinLimit)return No($"Bis zu {PinLimit} Arbeiten können eine Frist haben.");  // ↳ Die Zahl der offenen Wünsche begrenzen.
+        (book.Deadlines??=[])[key]=due;Revision++;  // ↳ Die Vergabe wertet den Wunsch beim nächsten freien Platz aus.
+        return Yes($"{task.Title} · möglichst bis {Clock(due)} Uhr. Begonnene Arbeit läuft weiter.");  // ↳ Eine Wunschzeit ist keine garantierte Fertigstellung.
+    }  // ↳ Ende der Fristwahl.
+    void TaskFinished(TaskOrder job){  // ↳ Sobald eine Tätigkeit gelungen ist, gilt eine spätere Wiederholung als neue Arbeit.
+        if(S.Staff?.Deadlines is {} dates&&dates.Remove(TaskKey(job.Tool,job.Id))&&dates.Count==0)S.Staff.Deadlines=null;  // ↳ Erledigte Arbeit darf keine zweite Frist hinterlassen.
+    }  // ↳ Ende der Fristfreigabe.
     public (int Rank,string Why) TaskRank(string tool,int site)=>TaskRank(tool,site,ZoneRanks()?.GetValueOrDefault(site)??default);  // ↳ Für Einzelabfrage und Aufgabenliste dieselbe Regel verwenden.
     (int Rank,string Why) TaskRank(string tool,int site,(int Rank,int Index) zone){  // ↳ Eine Vorziehung gilt vor einer Zonenvorgabe.
         if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");  // ↳ Liefert (pin,"vorgezogen"), falls PinOf(tool,site) is >0 and var pin
         string area=AreaOf(tool);  // ↳ Initialisiert area mit AreaOf(tool)
         int rank=zone.Rank>0?zone.Rank:AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Die Wartezeit hebt auch eine niedrige Zonenstufe an.
+        if(TaskDue(tool,site) is int due&&DueRank(due)<=lifted&&DueRank(due)<=2)return (DueRank(due),$"bis {Clock(due)}");  // ↳ Eine Frist kann die bestehende Stufe nur erhöhen.
         if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");  // ↳ Liefert (lifted,$"wartet seit {waited/60} h"), falls lifted<rank
         if(zone.Rank>0)return (rank,$"Zone {zone.Index}");  // ↳ Den ausschlaggebenden Bereich in der Aufgabenliste benennen.
         return (rank,rank==NormalRank?"":AreaName(area));  // ↳ Liefert (rank,rank==NormalRank?"":AreaName(area))
     }  // ↳ Ende von TaskRank
     // The level of a task for one person: pinned work first for everyone, else the person's own level, lifted by waiting too.
     public int RankFor(Worker w,StaffTask t)=>t.Why!="vorgezogen"&&OwnRank(w,AreaOf(t.Tool)) is >0 and var own?  // ↳ Nur eine ausdrückliche persönliche Wahl überstimmt die Zone.
-        Lifted(own,Waited(t.Tool,t.Site)):t.Rank;  // ↳ Aufträge in anderen Bereichen behalten ihre wirksame Stufe.
+        Math.Min(DueRank(t.Due),Lifted(own,Waited(t.Tool,t.Site))):t.Rank;  // ↳ Eine dringende Frist gilt auch bei einer abweichenden persönlichen Wahl.
     // Low work waits and rises when the farm or anyone of the staff keeps its area below Normal.
     bool LowArea(StaffTask task){  // ↳ Warten nur bei einer tatsächlich hinteren Stufe aufbauen.
         string area=AreaOf(task.Tool);  // ↳ Eine andere persönliche Wahl darf die Wartezeit nicht abschalten.
@@ -192,8 +217,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(w.Ranks.Count==0)w.Ranks=null;  // ↳ Setzt w.Ranks auf null, falls w.Ranks.Count==0
         }else (w.Ranks??=[])[area]=rank;  // ↳ Ende von Bedingung rank==0
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder wie der Hof, Stufe {RankNames[AreaRank(area)]}.":  // ↳ Ruft Yes auf
-            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Für alle anderen gilt weiter die Stufe des Hofs.");  // ↳ Ergänzt die Argumente von Yes
+        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder nach Zone und Hof.":  // ↳ Ruft Yes auf
+            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Alle anderen behalten ihre Stufen.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von SetPersonRank
     // One open task taken first, or back to the level of its area.
     public Result PinTask(string tool,int site,bool on){  // ↳ Definiert PinTask mit Rückgabetyp Result
@@ -217,9 +242,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von PinTask
     // Every five minutes: waiting work below Normal ages while staff are on duty. A pin ends when its task is no longer open.
     void AgeTasks(){  // ↳ Definiert die Aktion AgeTasks
-        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null)&&!S.Zones.Any(z=>z.Rank>NormalRank))return;  // ↳ Auch eine allein niedrige Zonenstufe kann aufsteigen.
+        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Deadlines==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null)&&!S.Zones.Any(z=>z.Rank>NormalRank))return;  // ↳ Auch eine allein niedrige Zonenstufe kann aufsteigen.
         bool duty=Crew.Any(w=>w.OnDuty&&F.Minutes<w.Until);  // ↳ Initialisiert duty mit ob es einen Treffer in Crew gibt
         var open=OpenStaffTasks();  // ↳ Initialisiert open mit OpenStaffTasks()
+        if(book.Deadlines is {} dates){  // ↳ Nicht mehr anfallende Arbeiten verlieren die heutige Frist.
+            foreach(string key in dates.Keys.Where(k=>!open.Any(t=>t.Due!=null&&TaskKey(t.Tool,t.Site)==k)).ToList())dates.Remove(key);  // ↳ Nur Ziele mit gesetzter Frist vergleichen.
+            if(dates.Count==0)book.Deadlines=null;  // ↳ Keine leere Liste in den Spielstand schreiben.
+        }  // ↳ Ende der Fristbereinigung.
         if(book.Pins is {} pins){  // ↳ Führt den Zweig aus, wenn book.Pins is {} pins
             foreach(var key in pins.Keys.Where(k=>!open.Any(t=>TaskKey(t.Tool,t.Site)==k)).ToList())pins.Remove(key);  // ↳ Verarbeitet jedes key aus pins.Keys.Where(k=>!open.Any(t=>TaskKey(t…
             if(pins.Count==0)book.Pins=null;  // ↳ Setzt book.Pins auf null, falls pins.Count==0
@@ -253,13 +282,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;  // ↳ Initialisiert units mit je nach tool=="hen_collect" entweder StaffEggs(Coop… oder CropJob(tool…
                 var zone=zones?.GetValueOrDefault(site.Id)??default;  // ↳ Ohne überschreibende Zone bleibt der Hof zuständig.
                 var (rank,why)=TaskRank(tool,site.Id,zone);  // ↳ Aufgabenanzeige und Vergabe arbeiten mit derselben Stufe.
-                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why,ZoneLevel=zone.Rank});  // ↳ Die Ausgangsstufe für die Wartezeit mitführen.
+                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why,ZoneLevel=zone.Rank,Due=TaskDue(tool,site.Id)});  // ↳ Die Ausgangsstufe für die Wartezeit mitführen.
             }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Owner=…
         // Planned sowings, the owner's own and those already handed over. Only the owner places them.
         foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.SeedPoints==null&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ In der Personalliste stehen nur übertragbare Aussaaten.
             list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));  // ↳ Ergänzt new("sow",j.Id,StaffJobTitle(j)… in list
         // The most urgent first. The sort is stable, so the order of before holds within a level.
-        return zones==null&&S.Staff is (null or {Ranks:null,Pins:null,Waits:null})?list:list.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Why=="vorgezogen").ToList();  // ↳ Vorgezogene Einzelziele stehen selbst bei einer gleich dringenden Zone zuerst.
+        return zones==null&&S.Staff is (null or {Ranks:null,Pins:null,Deadlines:null,Waits:null})?list:list.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ToList();  // ↳ Vorgezogene Einzelziele stehen selbst bei einer gleich dringenden Zone zuerst.
     }  // ↳ Ende von OpenStaffTasks
 
     // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
@@ -518,7 +547,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // water and care, then the nearest place.
         foreach(var task in OpenStaffTasks().Where(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&  // ↳ Verarbeitet jedes task aus OpenStaffTasks().Where(t=>t.Holder==""&&t…
                 (w.Load==null||LoadJob(t.Tool))&&Duty(w,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where
-            .OrderBy(t=>RankFor(w,t)).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Einzeln vorgezogene Aufgaben bleiben auch vor einer ganzen Sofort-Zone.
+            .OrderBy(t=>RankFor(w,t)).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Einzeln vorgezogene Aufgaben bleiben auch vor einer ganzen Sofort-Zone.
             .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
             var job=StaffJob(task.Tool,By(task.Site)!);  // ↳ Initialisiert job mit StaffJob(task.Tool,By(task.Site)!)
             if(!QuoteStaff(w,job,atMinute).Ok)continue;  // ↳ Der verbleibende Zeitrahmen muss auch zum tatsächlichen Beginn reichen.
@@ -692,6 +721,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 w.Load??=[];  // ↳ Setzt w.Load nur dann auf [], wenn der Wert fehlt
                 for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);  // ↳ Wiederholt den Schritt, solange i<S.Lots.Count
             }  // ↳ Ende von Bedingung LoadJob(j.Tool)&&S.Lots…
+            TaskFinished(j);  // ↳ Eine bereits erfüllte Vorgabe sofort aufheben.
             S.Staff!.Tasks++;  // ↳ Erhöht S.Staff!.Tasks um eins
             ReviewChanges();  // ↳ Ehrungen am abgeschlossenen Auftrag belegen, auch wenn derselbe Zeitschritt noch eine Ernte enthält.
             Train(w,Demand(j.Tool).Field);  // ↳ Ruft Train auf
@@ -783,6 +813,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(book.Ranks is {} ranks&&ranks.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6))return false;  // ↳ Liefert false, falls book.Ranks is {} ranks&&ranks.Any(r…
         if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Crew.Any(w=>w?.Ranks is {} own&&own…
         if(book.Crew.Any(w=>w!=null&&(w.Urged<0||w.Urged>F.Day)))return false;  // ↳ Verwirft ungültige Hinweistage beim Laden und Speichern.
+        if(book.Deadlines is {} dates&&(dates.Count is 0 or >PinLimit||dates.Any(p=>p.Value>=1440||!ValidWait(p.Key,p.Value))))return false;  // ↳ Nur bekannte Arbeitsarten, vergebene Kennungen und Zeiten vor Mitternacht zulassen.
         if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Pins is {} pinned&&(pinned…
         if(book.Waits is {} waiting&&(waiting.Count>Cell.Count*StaffOrder.Length||waiting.Any(p=>!ValidWait(p.Key,p.Value))))return false;  // ↳ Je Bauobjekt und Aufgabenart höchstens ein Eintrag, wie in OpenStaffTasks.
         HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];  // ↳ Initialisiert keys mit []

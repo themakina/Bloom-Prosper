@@ -759,7 +759,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
         if(freight)RememberFreight();  // ↳ Nach dem Handgriff gilt nur noch der wirkliche Rest, auch bei verweigerter Übergabe.
-        if(result.Ok)ReviewHonours();  // ↳ Ruft ReviewHonours auf, falls result.Ok
+        if(result.Ok){TaskFinished(j);ReviewHonours();}  // ↳ Auch eine von Hand erledigte Aufgabe erfüllt den heutigen Wunsch.
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
