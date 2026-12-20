@@ -267,6 +267,7 @@ docs/Weitental2/Tests31/Dezimalumrechnung-Linux.txt	Referenz	Prüfprotokoll und 
 docs/Weitental2/Tests31/Dorfkarte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dorfschau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Ehrungen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Einrichtung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Einstieg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Ernteplan-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Erntereife-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -288,6 +289,7 @@ docs/Weitental2/Tests31/Freigabe-1.4b-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Freigabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Frosthinweis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Frostregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Gartenbetrieb-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gartenbluete-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gartenbluete-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gartenfrist-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -301,6 +303,7 @@ docs/Weitental2/Tests31/Gartenwind-Linux.txt	Referenz	Prüfprotokoll und Messdat
 docs/Weitental2/Tests31/Gasthauswahl-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Geraeteprofil-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Geschmacksnachfrage-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Gestaltung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gewitterwarnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Grafik-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/GrasUndModell-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -334,6 +337,7 @@ docs/Weitental2/Tests31/Hofplatten-Linux.txt	Referenz	Prüfprotokoll und Messdat
 docs/Weitental2/Tests31/Hofpreise-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hofschutz-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hofuebergabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofwege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hofziele-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Inspektor-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -482,7 +486,7 @@ native/Core/Measures.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quellte
 native/Core/Models.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-113	Quelltext	–
 native/Core/Planting.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-031	Quelltext	–
 native/Core/Profiles.cs	Quelle	Gemeinsame Spielregeln	Altkern	BP-112	Quelltext	–
-native/Core/SoilLayers.cs	Quelle	Gemeinsame Spielregeln	–	–	Quelltext	–
+native/Core/SoilLayers.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-040 BP-043 BP-103 BP-032	Quelltext	–
 native/Core/Trading.cs	Quelle	Gemeinsame Spielregeln	Altkern	BP-065 BP-050 BP-066	Quelltext	–
 native/Core/Work.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-024	Quelltext	–
 native/Core/catalog.json	Quelle	Gemeinsame Spielregeln	Kern	BP-113	JSON	–
@@ -1618,6 +1622,7 @@ native/TalCore/WeatherStation.cs	Quelle	Hofsimulation	Kern	BP-103 BP-005 BP-069 
 native/TalCore/Wegweiser.psv	Quelle	Hofsimulation	Kern	BP-136 BP-138	UTF-8	–
 native/TalCore/WetSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
 native/TalCore/WildBees.cs	Quelle	Hofsimulation	Kern	BP-046	Quelltext	–
+native/TalCore/WildGrove.cs	Quelle	Hofsimulation	Kern	BP-032 BP-034 BP-046	Quelltext	–
 native/TalCore/Workforce.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/Workshop.cs	Quelle	Hofsimulation	Kern	BP-070	Quelltext	–
 native/TalCore/WorldActions.cs	Quelle	Hofsimulation	Kern	BP-134 BP-024 BP-021 BP-014	Quelltext	–

@@ -1710,12 +1710,40 @@
       "supplement": [
         "Hofuebergabe-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da",
+      "results": "d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e",
+      "supplement": [
+        "Warumfragen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da",
-  "results": "d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e",
+  "code": "81a9261fb0b60b829b4a4ae21f2c2337a2f0debbfd31289fbb6d4a0ead4cbc0a",
+  "results": "af6b0d6e6560db6da83717134b60af82a5f056762a703c67ff2307eaa4864b6c",
   "supplement": [
-    "Warumfragen-Linux.txt"
-  ]
+    "Einrichtung-Linux.txt",
+    "Hofwege-Linux.txt",
+    "Gartenbetrieb-Linux.txt",
+    "Gestaltung-Linux.txt"
+  ],
+  "parallel": {
+    "Hofwege-Linux.txt": {
+      "platform": "Linux",
+      "code": "3755a6a1d4523cc36da0125f6f49e100b75bd8ab2a7bf29f65f4d7c572af368c",
+      "results": "adb27a16bc8743f3bbf9a7e58759d7f6b0822e4d6e1b33ad83f86e0c5e4cc73f"
+    },
+    "Gartenbetrieb-Linux.txt": {
+      "platform": "Linux",
+      "code": "815cca69232fbdff461108b5a6070f7394274e3a91eaced2274059dc746916a9",
+      "results": "e380c5eeb99f64b36f7439b86a0b3cb685ff6d099e35430cfbafc84b0e635b07"
+    },
+    "Gestaltung-Linux.txt": {
+      "platform": "Linux",
+      "code": "eccffda9ce4263ff70408a0e443ed9d6edf95fc0ecec4d16ad464e6e8c738bd0",
+      "results": "0aff6a89fc678016fce229275df38558ca1f2bbf82f61726117b2288fd8f9516"
+    }
+  }
 }

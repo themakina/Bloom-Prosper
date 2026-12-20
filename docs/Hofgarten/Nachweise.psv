@@ -1096,3 +1096,40 @@ abholjahr|TalCore/Deals.cs|TalTests/DealTests.cs|Abholjahrkern|OK ABHOLJAHR ·|F
 abholjahr3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholjahrspiel|OK ABHOLJAHR 3D ·|LongSeriesChecks
 abholanteil|TalCore/Deals.cs|TalTests/DealTests.cs|Abholanteilkern|OK ABHOLANTEIL ·|RiskShares
 abholanteil3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholanteilspiel|OK ABHOLANTEIL 3D ·|StakeChecks
+mobellager|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Moebellagerkern|OK MÖBELLAGER ·|FurnitureStorage
+mobellager3d|Tal/Planner.cs|Tal/ChairChecks.cs|Moebellagerspiel|OK MÖBELLAGER 3D ·|FurnitureStorageChecks
+schlussbilanz|TalCore/Financing.cs|TalTests/FinanceTests.cs|Schlussbilanzkern|OK SCHLUSSBILANZ ·|Closure
+schlussbilanz3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Schlussbilanzspiel|OK SCHLUSSBILANZ 3D ·|EnterpriseChecks
+grenzroute|TalCore/GardenRun.cs|TalTests/RuleTests.cs|Grenzroutekern|OK GRENZROUTE ·|WaterLimit
+grenzroute3d|Tal/GardenPanelRoute.cs|Tal/RulesChecks.cs|Grenzroutenspiel|OK GRENZROUTE 3D ·|RulesChecks
+filterstrom|TalCore/WaterWorks.cs|TalTests/CoolingTrials.cs|Filterstromkern|OK FILTERSTROM ·|FilterNight
+filterstrom3d|Tal/WaterBook.cs|Tal/QualityChecks.cs|Filterstromspiel|OK FILTERSTROM 3D ·|FilterSupplyChecks
+tourfreigabeki|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|TourfreigabeKI|OK KI-TOURFREIGABE ·|TourGuard
+tourrechte|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Tourrechte|OK TOURRECHTE ·|TourPermissionChecks
+preisreaktion|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Preisreaktion|OK PREISREAKTION ·|FarmBids
+preiskarten|Tal/ValleyPulse.cs|Tal/MindChecks.cs|Preiskarten|OK PREISKARTEN ·|FarmOfferChecks
+auftragsgrenzen|TalCore/BloomFramework.cs|TalTests/WorldDecisionTests.cs|Auftragsgrenzen|OK AUFTRAGSGRENZEN ·|ModuleGuards
+wahlrechte|Tal/IntelligenceWindow.cs|Tal/MindDeskChecks.cs|Wahlrechte|OK WAHLRECHTE ·|MindDeskChecks
+standgeschmack|TalCore/BuyerChoice.cs|TalTests/BreedingTests.cs|Standgeschmack|OK STANDGESCHMACK ·|StandTaste
+standgeschmackspiel|Tal/StandBids.cs|Tal/BreedingChecks.cs|Standgeschmackspiel|OK STANDGESCHMACK 3D ·|TasteAtStand
+rangauslese|Tal/ChronicleWindow.cs|Tal/BreedingChecks.cs|Rangauslese|OK RANGAUSLESE ·|BreedingChecks
+sortenpreis|TalCore/HouseholdBook.cs|TalTests/ShowTests.cs|Sortenpreis|OK SORTENPREIS ·|InnLotChoice
+sortenpreisspiel|Tal/BudgetBook.cs|Tal/ShowChecks.cs|Sortenpreisspiel|OK SORTENPREIS 3D ·|ShowChecks
+fingergriff|Tal/HandContact.cs|Tal/WorkChecks.cs|Fingergriff|OK FINGERGRIFF ·|GloveChecks
+hangschritt|Tal/WorkView.cs|Tal/WorkChecks.cs|Hangschritt|OK HANGSCHRITT ·|GradeChecks
+kleiderwahl|Tal/Windows.cs|Tal/WorkChecks.cs|Kleiderwahl|OK KLEIDERWAHL ·|DressChecks
+kragenprobe|Tal/Person.cs|Tal/WorkChecks.cs|Kragenprobe|OK KRAGENPROBE ·|DressChecks
+kleidertransport|Tal/WorldView.cs|Tal/HarvestChecks.cs|Kleidertransport|OK KLEIDERTRANSPORT ·|HarvestChecks
+wiesensamen94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Wiesensamenkern|OK WIESENSAMEN ·|MeadowRoutes
+samenkarte94|Tal/NatureRules.cs|Tal/GroundMoistureChecks.cs|Samenkartespiel|OK SAMENKARTE ·|GroundMoistureChecks
+grabegabel94|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Grabegabelkern|OK GRABEGABEL ·|Loosening
+bodenarbeit94|Tal/NatureRules.cs|Tal/GroundMoistureChecks.cs|Bodenarbeitspiel|OK BODENARBEIT ·|GroundMoistureChecks
+wildholz94|TalCore/WildGrove.cs|TalTests/HabitatTests.cs|Wildholzkern|OK WILDHOLZ ·|WildStands
+wildwuchs94|Tal/WildGrowth.cs|Tal/GroundMoistureChecks.cs|Wildwuchsspiel|OK WILDWUCHS ·|GroundMoistureChecks
+abholbudget|TalCore/CashForecast.cs|TalTests/DealTests.cs|Abholbudgetkern|OK ABHOLBUDGET ·|PickupBudgetChecks
+abholbudget3d|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Abholbudgetspiel|OK ABHOLBUDGET 3D ·|PickupBudgetChecks
+abholvorrang3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Abholvorrangspiel|OK ABHOLVORRANG 3D ·|ReservedSaleChecks
+vertragsgebot|Tal/TalkWindow.cs|Tal/MindChecks.cs|Vertragsgebotspiel|OK VERTRAGSGEBOT ·|ContractBidChecks
+chargenvorrang3d|Tal/LotWindow.cs|Tal/KitchenPlanChecks.cs|Chargenvorrangspiel|OK CHARGENVORRANG 3D ·|LotUseChecks
+abholvorrangpersonal|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Abholvorrangpersonalkern|OK ABHOLVORRANG PERSONAL ·|EveningOrder
+abholarbeit3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Abholarbeitspiel|OK ABHOLARBEIT 3D ·|PickupWorkChecks
