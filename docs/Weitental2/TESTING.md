@@ -1,5 +1,19 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Erster Abholabend
+
+[Spielcode 3e1d39641064](https://github.com/themakina/Bloom-Prosper/commit/3e1d396410640463ff94994487e35e283d762bbd94e38aac43522ac1c9653b2b) · [Prüfstand 18d432541fc5](https://github.com/themakina/Bloom-Prosper/commit/18d432541fc58ed0640243400c60814dbdb74c480c9a5575b29005bc11739128) · [Vollständiger Lauf unter Linux](Tests31/Abholbeginn-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Abholbeginn-Linux.txt 'Erster Abholabend, Zahlungen, Preisbindung und Vertragsregeln unter Linux. Persönliche Abnahme offen.' --enterprise --preisschutz --preiswege --regeln --tal-betrieb --tal-kauf --tal-rueckwege --logik-personal --weltvergleich
+```
+
+**Dorfhandel.** In J unter Liefervertrag acht Radieschen mit Haltbarkeit bis Tag 6 prüfen. Bei 120 % Schrift den ersten Termin zwischen Tag 6 und 7 wechseln. Für Tag 6 reicht der Bestand, für Tag 7 fehlt die gesamte Menge. Eine Zusage aus der alten Ansicht bleibt unwirksam. Nach dem Abschluss für Tag 6 und Laden folgt die zweite Abholung an Tag 8.
+
+**Fristen.** Zu den 22 Folgen mit drei Tagen Vorlauf kommen 88 mit vier bis sieben Tagen hinzu. Bei wöchentlichem Abstand und einer Zusage an Tag 1 mit sieben Tagen Vorlauf sind die Abende 8, 15, 22 und 29 fällig. Die vollständige Marmeladenlieferung erhält erst am letzten Abend den Bonus. Ein weiterer Tageswechsel löst keine Zahlung aus.
+
+**Hof 263.** Nach 24 € Kredit bleiben 56 € in der Kasse. Den Vertrag für zwei Abende an Tag 7 und 8 ohne Radieschen abschließen. Die Regel warnt ab Tag 5 einmal täglich. Am Abend 7 gehen 30,30 € ab. Vor der ersten Rate von 12,24 € verbleiben an Tag 8 nur 25,70 € für die zweite Strafe. Die Rate bleibt offen. Die Prüfung umfasst das Laden zwischen den Tagen. Die persönliche Kontrolle am Zielgerät steht aus.
+
 ## Regenstation am Solarspeicher
 
 [Spielcode 0d01a3a64319](https://github.com/themakina/Bloom-Prosper/commit/0d01a3a64319466f7b295928a06fac547a4caa7e3260caa1b790691e76e12100) · [Prüfstand 1523910fcb82](https://github.com/themakina/Bloom-Prosper/commit/1523910fcb821cea94ad0dfa62007d182a6b83f381db0e7695fb2a3a192c5e40) · [Vollständiger Lauf unter Linux](Tests31/Solarpumpe-Linux.txt)

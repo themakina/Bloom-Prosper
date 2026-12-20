@@ -921,3 +921,7 @@ anfragefrist|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Marktfrist|OK ANFRAGEF
 pumpenreserve|TalCore/Irrigation.cs|TalTests/CoolingTrials.cs|Pumpenstrom|OK PUMPENRESERVE ·|PumpReserve
 pumpenschutz|TalCore/SnapshotRules.cs|TalTests/WaterBookTests.cs|Pumpenschutz|OK PUMPENSCHUTZ ·|PumpSafeguards
 solarpumpe|Tal/Operations.cs|Tal/FreightChecks.cs|Pumpenspiel|OK SOLARPUMPE 3D ·|SolarPumpChecks
+ersttermin|TalCore/Deals.cs|TalTests/DealTests.cs|Abholstartkern|OK ERSTTERMIN ·|FirstDates
+vertragsfrist|TalCore/Deals.cs|TalTests/DealTests.cs|Abholkasse|OK VERTRAGSFRIST ·|ShiftedCash
+terminbindung|TalCore/Deals.cs|TalTests/PriceGuard.cs|Abholbindung|OK TERMINBINDUNG ·|FirstPickup
+ersttermin3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholwahl|OK ERSTTERMIN 3D ·|DealFirstChecks

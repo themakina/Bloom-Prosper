@@ -1014,7 +1014,7 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 > **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
 
-**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Wähle den ersten Abend, eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
 
 **Machbarkeit** · Die Vorschau berücksichtigt freie Hausware und erwartete Ernten in der gewählten Güte oder besser. **Realistisch** bedeutet, dass der Saldo bis zu jedem Termin ausreicht. Gieße rechtzeitig und bringe die Ernte vor dem Abholabend ins Haus. Bei der Abholung zählt zuerst die niedrigste passende Güte und darin die Charge, die am nächsten abläuft.
 
@@ -1050,13 +1050,13 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 ### Abholtermine im Liefervertrag
 
-**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl.
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Unter **Erste Abholung** wählst du einen Abend in drei bis sieben Tagen. Die Vorgabe sind drei Tage Vorlauf und vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl.
 
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
 Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Alle drei halten bis zum letzten Abend. Mit B schaffst du alle Lieferungen. Mit A fehlt dir am dritten Abend Ware, mit Premium schon am zweiten. Vergleiche **Gesamtplan** und **Je Abend**. Die Vorschau reserviert keine Ware. Erst **Vertrag schließen** bindet deine Wahl.
 
-Die erste Abholung ist drei Tage nach deiner Zusage. Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb abends an Tag 13, 15 und 17. Fehlende Ware an Tag 15 verschiebt den letzten Termin nicht. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
+Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mit der Vorgabe abends an Tag 13, 15 und 17. Wählst du vor der Zusage Tag 15 als ersten Abend, kommt er an Tag 15, 17 und 19. Prüfe die Vorschau erneut. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben. Eine Fehlmenge verschiebt keinen Termin. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
 
 **Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
 

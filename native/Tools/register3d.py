@@ -493,6 +493,22 @@ LOG.update(Pumpenspiel="Solarpumpe-Linux")  # ↳ Ordnet die Probe dem vollstän
 PROBE_TYPES.update(Pumpenspiel="Spiel")  # ↳ Prüft den Weg vom Stationsentwurf in die Kühltechnik und zurück.
 EVIDENCE.update(Pumpenspiel="Zwei Reiter bei großer Schrift, freie Restladung, Stufenvergleich, Übernahme, Laden, Versetzen und fünf Liter auf acht Meter")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Abholstartkern="Abholbeginn-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Abholbeginn zu.
+PROBE_TYPES.update(Abholstartkern="Kern")  # ↳ Prüft die fünf Vorlaufzeiten.
+EVIDENCE.update(Abholstartkern="Vier zusätzliche Vorläufe mit je 22 Folgen, Verderb, Teilmenge und wöchentlicher Abschluss mit Bonus")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Abholkasse="Abholbeginn-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Abholbeginn zu.
+PROBE_TYPES.update(Abholkasse="Kern")  # ↳ Prüft die erste wirksame Strafe und den offenen Kredit.
+EVIDENCE.update(Abholkasse="Eine Warnung je Tag ab Tag fünf, Ausfall am siebten und achten Abend vor der Kreditrate")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Abholbindung="Abholbeginn-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Abholbeginn zu.
+PROBE_TYPES.update(Abholbindung="Kern")  # ↳ Vergleicht Preisbeleg, Vertragsbeginn und Teilzahlungen.
+EVIDENCE.update(Abholbindung="Vorlauf, alte Zusage, Gefahr in der Übersicht und geänderter Teilbeleg beim Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Abholwahl="Abholbeginn-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Abholbeginn zu.
+PROBE_TYPES.update(Abholwahl="Spiel")  # ↳ Prüft das Einstellen der ersten Abholung im Dorfhandel.
+EVIDENCE.update(Abholwahl="Radieschen an Tag sechs oder sieben, erneute Freigabe und nächster Termin nach Laden bei 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.
