@@ -1702,12 +1702,20 @@
       "supplement": [
         "Arbeitstoene-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7",
+      "results": "ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c",
+      "supplement": [
+        "Hofuebergabe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7",
-  "results": "ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c",
+  "code": "d9c0e32ab417104bb16a3d733a677ee4a5fb401599ad25065ab88641a06f6029",
+  "results": "904fb072a08cab5fa24225253707eeccd35c8a5e6ab470b2a2bcf8ad3ff1df2a",
   "supplement": [
-    "Hofuebergabe-Linux.txt"
+    "Kohlpause-Linux.txt"
   ]
 }
