@@ -5,8 +5,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 internal partial class CentreView  // ↳ Definiert die Klasse CentreView
 {  // ↳ Beginn von CentreView
     readonly MeshInstance3D[] wheels=new MeshInstance3D[4];  // ↳ Initialisiert wheels mit new MeshInstance3D[4]
-    Vector3 axle;  // ↳ Legt axle vom Typ Vector3 an
-    float angle;  // ↳ Legt angle vom Typ float an
+    Transform3D? lastFrame;  // ↳ Die vorherige Rahmenlage erfasst auch Kurven auf der Stelle.
+    readonly float[] spin=new float[4],swivel=new float[4];  // ↳ Jede Rolle hat eine eigene Spur und eine eigene Laufrichtung.
     CartSize? cartType;  // ↳ Legt cartType vom Typ CartSize? an
     readonly List<Label3D> prices=[];  // ↳ Initialisiert prices mit []
     readonly List<(Vector3 Pos,SupplyItem Item)> racks=[];  // ↳ Initialisiert racks mit []
@@ -33,14 +33,25 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
     }  // ↳ Ende von PositionAxles
     void Roll(CartSize type)  // ↳ Definiert die Aktion Roll
     {  // ↳ Beginn von Roll
-        var point=frame.GlobalPosition;  // ↳ Initialisiert point mit frame.GlobalPosition
-        var travel=point-axle;  // ↳ Initialisiert travel mit point-axle
-        if(type==cartType&&type!=CartSize.Handkorb&&travel.LengthSquared()<.57f){  // ↳ Führt den Zweig aus, wenn type==cartType&&type!=CartSize…
-            angle=Mathf.PosMod(angle+travel.Dot(frame.GlobalBasis.Z)/.078f,Mathf.Tau);  // ↳ Setzt angle auf Mathf.PosMod(angle+travel.Dot(frame…
-            foreach(var wheel in wheels)wheel.Rotation=new(angle,0,0);  // ↳ Verarbeitet jedes wheel aus wheels
-        }  // ↳ Ende von Bedingung type==cartType&&type!=CartSize…
-        axle=point;  // ↳ Setzt axle auf point
-    }  // ↳ Ende von Roll
+        if(type==CartSize.Handkorb)return;  // ↳ Beim Tragen gibt es keine Rollen.
+        var pose=frame.GlobalTransform;  // ↳ Die Lage enthält bereits die Drehung des Markts.
+        if(lastFrame==pose)return;  // ↳ Im Stillstand bleiben die Rollen in ihrer Stellung.
+        var before=lastFrame;lastFrame=pose;  // ↳ Auch nach einem Standortwechsel beginnt hier der nächste Wegabschnitt.
+        if(before is not {} old||old.Origin.DistanceSquaredTo(pose.Origin)>=.57f)return;  // ↳ Ein Sprung an die Warteschlange ist keine Fahrt.
+        for(int i=0;i<wheels.Length;i++){  // ↳ Kurveninnenseite und Außenseite legen verschiedene Strecken zurück.
+            var pin=wheels[i].Position;  // ↳ Der Aufhängepunkt gehört zum gerade ausgeliehenen Wagentyp.
+            var step=pose.Basis.Transposed()*((pose*pin)-(old*pin));  // ↳ Bestimmt den Weg der Aufhängung im aktuellen Wagenkoordinatensystem.
+            step.Y=0;  // ↳ Höhenwechsel am Eingang erzeugen keine Fahrstrecke.
+            float metres=step.Length();  // ↳ Der Nachlauf hängt vom zurückgelegten Weg statt von der Bildrate ab.
+            if(metres<.00001f)continue;  // ↳ Am Drehpunkt selbst bleibt die Rolle ruhig.
+            float yaw=Mathf.Atan2(step.X,step.Z);  // ↳ Die Laufrichtung folgt der lokalen Spur.
+            float turn=Mathf.Wrap(yaw-swivel[i],-Mathf.Pi*.5f,Mathf.Pi*.5f);  // ↳ Rückwärts rollt das Rad zurück, ohne um eine halbe Umdrehung zu springen.
+            swivel[i]=Mathf.Wrap(swivel[i]+turn*(1-Mathf.Exp(-metres/.078f)),-Mathf.Pi,Mathf.Pi);  // ↳ Nach etwa einem Radradius hat die Rolle den Großteil der Richtungsänderung vollzogen.
+            var fork=new Basis(Vector3.Up,swivel[i]);  // ↳ Der Schwenkwinkel liegt um die Senkrechte des Wagens.
+            spin[i]=Mathf.PosMod(spin[i]+step.Dot(fork.Z)/.078f,Mathf.Tau);  // ↳ Nur der abgerollte Weg in Laufrichtung dreht das Rad.
+            wheels[i].Basis=fork*new Basis(Vector3.Right,spin[i]);  // ↳ Die Radachse dreht sich mit der Gabel.
+        }  // ↳ Hier sind alle vier Rollen aus derselben Rahmenbewegung ausgerichtet.
+    }  // ↳ Die Rollen sind rein sichtbar und verändern keine gespeicherte Route.
 
     // Keep only nearby labels live, and recompute prices using the active day's
     // shop quote. The same set of nodes survives reordering and empty shelves.

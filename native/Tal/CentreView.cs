@@ -186,7 +186,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
     }  // ↳ Ende von Pick
 
     // One representative model per pack in small loads. Larger stocks are bounded batches.
-    void Stack(Node3D owner,IEnumerable<BasketLine> lines,Vector3 start,int columns,int rows,int limit,float scale,ref string cache){  // ↳ Definiert die Aktion Stack
+    void Stack(Node3D owner,IEnumerable<BasketLine> lines,Vector3 start,int columns,int rows,int limit,float scale,ref string cache,float layerHeight=0){  // ↳ Nur im Wagen begrenzt die Höhe der einzelnen Lage den Stapel.
         var key=columns+"_"+rows+"_"+scale.ToString(System.Globalization.CultureInfo.InvariantCulture)+"_"+string.Join(',',lines.Select(l=>l.Key+":"+l.Units));  // ↳ Initialisiert key mit columns+"_"+rows+"_"+scale.ToString(System…
         if(key==cache)return;  // ↳ Beendet den Aufruf, falls key==cache
         cache=key;  // ↳ Setzt cache auf key
@@ -202,6 +202,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
                 var bounds=models[line.Key].GetAabb();  // ↳ Initialisiert bounds mit models[line.Key].GetAabb()
                 var shape=bounds.Size;  // ↳ Initialisiert shape mit bounds.Size
                 float fit=scale*Mathf.Min(1,Mathf.Min(.232f/Mathf.Max(.001f,shape.X),.31f/Mathf.Max(.001f,shape.Z)));  // ↳ Initialisiert fit mit scale*Mathf.Min(1,Mathf.Min(.232f/Mathf…
+                if(layerHeight>0)fit=Math.Min(fit,layerHeight/Math.Max(.001f,shape.Y));  // ↳ Auch hochkant stehende Waren bleiben unter dem Griff des Wagens.
                 pos.Y+=stackHeights[slot]-bounds.Position.Y*fit;  // ↳ Ergänzt pos.Y um stackHeights[slot]-bounds…
                 pos.X-=bounds.GetCenter().X*fit;  // ↳ Zieht bounds.GetCenter().X*fit von pos.X ab
                 pos.Z-=bounds.GetCenter().Z*fit;  // ↳ Zieht bounds.GetCenter().Z*fit von pos.Z ab
@@ -220,17 +221,25 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
             if(count>shown)reserve.Add(new(key,count-shown));  // ↳ Ergänzt new(key,count-shown) in reserve, falls count>shown
         }  // ↳ Ende von Sync
         Stack(warehouse,reserve,new(45.44f,.155f,8.85f),14,5,210,1,ref reserveKey);  // ↳ Ruft Stack auf
+        InTrolley=v.Cart?.Lines.Sum(l=>l.Units)??0;  // ↳ Auch die letzte Position der Mischladung muss sichtbar sein.
+        if(v.Cart==null)cartType=null;  // ↳ Bei erneuter Ausleihe beginnt die Rollbewegung am tatsächlichen Startort.
         trolley.Visible=v.Cart!=null;  // ↳ Setzt trolley.Visible auf v.Cart!=null
         if(v.Cart is {} cart){  // ↳ Führt den Zweig aus, wenn v.Cart is {} cart
             if(cart.Size!=cartType){  // ↳ Führt den Zweig aus, wenn cart.Size!=cartType
                 cartType=cart.Size;  // ↳ Setzt cartType auf cart.Size
+                lastFrame=null;Array.Clear(spin);Array.Clear(swivel);  // ↳ Ein anderer Wagen übernimmt keine Drehung vom Vorgänger.
+                foreach(var wheel in wheels)wheel.Basis=Basis.Identity;  // ↳ Richtet auch am Stand die neuen Rollen gerade aus.
                 PositionAxles(wheels,cart.Size);  // ↳ Ruft PositionAxles auf
             }  // ↳ Ende von Bedingung cart.Size!=cartType
             frame.Mesh=frames[cart.Size];  // ↳ Setzt frame.Mesh auf frames[cart.Size]
             bool hand=cart.Size==CartSize.Handkorb;  // ↳ Initialisiert hand mit cart.Size==CartSize.Handkorb
-            Stack(trolley,cart.Lines,hand?new(-.1f,.0485f,-.066f):new(-.146f,.2285f,-.194f),3,hand?2:3,18,hand?.43f:.63f,ref loadKey);  // ↳ Ruft Stack auf
+            int columns=Math.Max(3,(int)Math.Ceiling(Math.Cbrt(InTrolley)));  // ↳ Bei großer Ladung wächst das Stellraster in allen drei Richtungen.
+            int ranks=hand?columns-1:columns;  // ↳ Der Handkorb ist kürzer als der Wagen.
+            int layers=Math.Max(1,(InTrolley+columns*ranks-1)/(columns*ranks));  // ↳ Die letzte angefangene Lage braucht ihren eigenen Platz.
+            float scale=(hand?.43f:.60f)*3/columns;  // ↳ Jede Reihe bleibt innerhalb der Korbstreben.
+            var start=new Vector3(-.116f*(columns-1)*scale,hand?.0485f:.2285f,-.155f*(ranks-1)*scale);  // ↳ Zentriert das Warenraster auch beim Wechsel zur nächsten Größe.
+            Stack(trolley,cart.Lines,start,columns,ranks,InTrolley,scale,ref loadKey,(hand?.28f:.49f)/layers);  // ↳ Alle Packungen nutzen ihre Artikelmodelle und stapeln sich vom Boden aufwärts.
         }  // ↳ Ende von Bedingung v.Cart is {} cart
-        InTrolley=v.Cart?.Lines.Sum(l=>l.Units)??0;  // ↳ Setzt InTrolley auf v.Cart?.Lines.Sum(l… oder ersatzweise 0
         var order=v.PendingPurchase;  // ↳ Initialisiert order mit v.PendingPurchase
         int offset=order==null?0:order.Delivered+order.OnBoard;  // ↳ Initialisiert offset mit je nach order==null entweder 0 oder order.Delivered…
         Packages=order is {InHall:true}?order.Total()-offset:0;  // ↳ Setzt Packages auf je nach order is {InHall:true} entweder order.Total(… oder 0
