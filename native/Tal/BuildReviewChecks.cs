@@ -3,6 +3,41 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu.
 
 public partial class Main  // ↳ Erweitert die laufende Spielprobe um den Vergleich der Bauweisen.
 {  // ↳ Beginn der Bauprobe.
+    IEnumerable<int> ExpenseChecks(){  // ↳ Eine heute bezahlbare Stückliste kann die morgige Schicht gefährden.
+        LoadWorld(Valley.Create(884));yield return 0;  // ↳ Unabhängig vom fertiggestellten Hofstand prüfen.
+        var whole=V.ReviewBuild(new Site(0,"stand",new(0,3),0,0));  // ↳ Den Preis aus dem aktuellen Angebot übernehmen.
+        V.F.Money=whole.Cost+Valley.ShiftCost-.01m;  // ↳ Nach dem Gesamtkauf fehlt morgen genau ein Cent.
+        Must(V.PlanMira(1<<Valley.Weekday(V.F.Day+1)).Ok,"Verkaufshilfe für morgen");  // ↳ Eine echte Verpflichtung im Wochenplan eintragen.
+        var before=ValleyStore.Encode(V);  // ↳ Die gesamte Welt gegen unerwünschte Buchungen absichern.
+        Hit("Bauen");yield return 0;Hit("Hofstand");yield return 0;  // ↳ Beim realen Bauangebot beginnen.
+        SpeedMode(2);Hit("Bauvergleich");yield return 0;Hit("Zukauf prüfen");yield return 0;  // ↳ Die ganze Materialliste einschließlich Folgekosten ansehen.
+        Ui.AuditSheet();Must(Frozen&&Ui.AfterPurchase?.Short is {Low:-.01m} gap&&gap.Day==V.F.Day+1&&V.Forecast().Short==null,"Erster Engpass durch den Kauf");  // ↳ Der Hof ohne Ausgabe bleibt zahlungsfähig.
+        Hit("Kleineren Zukauf prüfen");yield return 0;Hit("Zukauf prüfen");yield return 0;  // ↳ Über den direkten Rückweg einen Bauschritt wählen.
+        Must(Ui.AfterPurchase is {Short:null} plan&&plan.Wages==Valley.ShiftCost&&plan.Cash==V.F.Money-Ui.ReviewPage!.Cost,"Kleinere Bestellung mit gedeckter Schicht");  // ↳ Den Lohn einmal ansetzen.
+        Hit("Zurück zur Ausgabe");yield return 0;KeyPress(Key.Escape);yield return 0;  // ↳ Ohne Wahl eines Bauplatzes zum Entwurf zurückkehren.
+        Must(!Paused&&Speed==2&&Panel=="build"&&Ui.AfterPurchase==null,"Geschwindigkeit nach Vergleich");  // ↳ Die vorübergehende Lesepause ganz auflösen.
+        SpeedMode(0);KeyPress(Key.F1);yield return 0;  // ↳ Diesmal beginnt die Hilfe in einer echten Pause.
+        if(Ui.HasAction("Folgen prüfen")){Hit("Folgen prüfen");yield return 0;}  // ↳ F1 kann bereits eine fokussierte Aktion erklären.
+        Hit("Ausgabe prüfen");yield return 0;Ui.AuditSheet();  // ↳ Den Sofortauftrag getrennt vom Materialbedarf prüfen.
+        Must(Ui.AfterPurchase?.Cash==V.AfterExpense(whole.Plan.Turnkey)?.Cash&&V.AfterExpense(V.F.Money+.01m)==null,"Direktpreis und ungedeckte Zahlung");  // ↳ Einen heute unmöglichen Kauf nicht hochrechnen.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Den Wegweiser schließen.
+        Must(Paused&&Speed==2&&Panel=="build"&&before.SequenceEqual(ValleyStore.Encode(V)),"Pause, Schicht und Kasse unverändert");  // ↳ Weder planen noch buchen.
+        SpeedMode(1);Open("");yield return 0;  // ↳ Den nächsten Prüfweg unabhängig starten.
+        LoadWorld(Valley.Create(884));yield return 0;  // ↳ Jetzt einen sperrenden Personaltermin ohne Bauauftrag prüfen.
+        int tomorrow=V.F.Day+1;  // ↳ Der erste Dienst liegt im Prüfzeitraum.
+        Must(V.Engage("tomke",Contract.Aushilfe).Ok&&V.BookShift("tomke",tomorrow,480,120).Ok,"Einzelne Schicht buchen");  // ↳ Der Lohn fällt beim tatsächlichen Arbeitsbeginn an.
+        var booked=ValleyStore.Encode(V);  // ↳ Auch eine abgelehnte zweite Buchung darf nichts eintragen.
+        Must(!V.BookShift("tomke",tomorrow,600,120).Ok,"Belegte Person kann keine zweite Schicht bekommen");  // ↳ Die tatsächliche Freigabe erneut prüfen.
+        Ui.Explain("crew");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Eigener Betrag");yield return 0;  // ↳ Freie Ausgaben auch beim Personal prüfen.
+        TypeAmount("help.expense","24,181");yield return 0;Must(!Ui.HasAction("Eigene Woche prüfen"),"Nur ganze Cent");  // ↳ Ungültige Eingabe sperrt die Rechnung.
+        TypeAmount("help.expense","24,19");yield return 0;Ui.AuditSheet();Hit("Eigene Woche prüfen");yield return 0;  // ↳ Die Schicht kostet 7,82 Euro.
+        Must(Ui.AfterPurchase is {Wages:7.82m,Short:{Low:-.01m}}&&booked.SequenceEqual(ValleyStore.Encode(V)),"Keine Doppelbelegung, ein Cent fehlt");  // ↳ Nur die gebuchte Schicht zählt.
+        Hit("Zurück zur Ausgabe");yield return 0;TypeAmount("help.expense","24.18");yield return 0;Hit("Eigene Woche prüfen");yield return 0;  // ↳ Die Korrektur mit Punkt zum exakten Grenzbetrag prüfen.
+        Must(Ui.AfterPurchase is {Short:null,Low:0}&&booked.SequenceEqual(ValleyStore.Encode(V)),"Genau bis zum Schichtlohn gedeckt");  // ↳ Die Vorschau ändert den Dienstplan nicht.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Die offene Hilfe aus der Prüfung entfernen.
+        GD.Print("OK AUSGABENWAHL · Belegte Schicht, Einzelabrechnung, Centgrenze, ungültige Eingabe und Korrektur ohne Buchung");  // ↳ Die persönliche Eingabe getrennt belegen.
+        GD.Print("OK KAUFWOCHE · Gesamtbedarf, ein Cent vor der Schicht, kleinerer Schritt, F1 mit Sofortpreis, Tempo und Pause ohne Buchung");  // ↳ Den erprobten Umfang festhalten.
+    }  // ↳ Ende des Kostenvergleichs.
     IEnumerable<int> BuildReviewChecks(){  // ↳ Spielt die Bauplanung bis zum betriebsbereiten Stand durch.
         LoadWorld(Valley.Create(884));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
         var kinds=Spec.Buildable.Where(Valley.HasAssembly).ToArray();  // ↳ Ermittelt alle Bauarten mit Materialliste direkt aus dem Baumenü.
@@ -65,6 +100,7 @@ public partial class Main  // ↳ Erweitert die laufende Spielprobe um den Vergl
         Must(V.Assemble(yard.Id).Ok,"Verbleibende Teile montieren");  // ↳ Prüft „Verbleibende Teile montieren“.
         Drain();  // ↳ Schließt den restlichen Bau in der Spielwelt ab.
         Must(V.By(yard.Id)?.Kind=="stand"&&V.F.Money==paid,"Nutzbarer Hofstand ohne zweite Abbuchung");  // ↳ Prüft „Nutzbarer Hofstand ohne zweite Abbuchung“.
+        foreach(int frame in ExpenseChecks())yield return frame;  // ↳ Beide Zugänge zur Wochenrechnung prüfen.
         GD.Print("OK BAUVERGLEICH · sechs Bauarten, neun Lagermodule, Grundriss, Geldlücke, Einkauf, Lieferung, Montagezeit, Laden und fertiger Hofstand");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
     }  // ↳ Ende des Durchlaufs bis zur letzten Montage.
 }  // ↳ Ende der Bauprobe.

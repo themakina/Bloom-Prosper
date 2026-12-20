@@ -84,9 +84,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return (principal,charge);  // ↳ Liefert (principal,charge)
     }  // ↳ Ende von Recover
 
-    Dictionary<int,NightQuote>[] CoolingOutlook(int days){  // ↳ Beim gleichen Wetter und Bedarf kann die Ladung den Netzbezug von Tag zu Tag verändern.
+    Dictionary<int,NightQuote>[] CoolingOutlook(int days,decimal spend,out bool interrupted){  // ↳ Heutige Anschaffung vor der Kühlabrechnung ansetzen.
         var plans=new Dictionary<int,NightQuote>[days];  // ↳ Ablauf und Kasse lesen dieselbe unverbindliche Vorschau.
-        plans[0]=CoolingPlan().ToDictionary(q=>q.Site);  // ↳ Am ersten Abend gilt die echte Ausgangsladung.
+        var current=CoolingPlan();  // ↳ Zum Vergleich die tatsächlich verfügbare Kühlung vor dem Kauf lesen.
+        plans[0]=(spend==0?current:ProjectCooling(0,0,0,budget:new(F.Money-spend,F.Log.Cost+spend))).ToDictionary(q=>q.Site);  // ↳ Den neuen Kassenstand und den Tagesrahmen gemeinsam prüfen.
+        interrupted=spend>0&&current.Any(q=>q.Enabled&&!plans[0][q.Site].Enabled);  // ↳ Ein zusätzlicher Ausfall darf nicht als bloße Ersparnis erscheinen.
         for(int i=1;i<days;i++){  // ↳ Die Vortagsladung ist frühestens am nächsten Tag verfügbar.
             var last=plans[i-1];  // ↳ Kein Zugriff auf einen veränderten Spielstand.
             bool changed=last.Values.Any(q=>q.Recharge>0||q.Enabled&&q.Discharge>0||q.Pump>0);  // ↳ Nach einem Pumpenlauf nur die Restladung fortschreiben, keine weiteren Gaben unterstellen.
@@ -107,7 +109,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende des Verlaufs mit begrenzten Mitteln.
         return first;  // ↳ Null steht für keinen zusätzlichen Ausfall.
     }  // ↳ Ende der Prüfung der finanzierbaren Kühlung.
-    public MoneyForecast Forecast(int days=ForecastDays){  // ↳ Definiert Forecast mit Rückgabetyp MoneyForecast
+    public MoneyForecast Forecast(int days=ForecastDays)=>CashPlan(days,0);  // ↳ Das Hofbuch bleibt beim aktuellen Kassenstand.
+    public MoneyForecast? AfterExpense(decimal spend)=>Euro.Valid(spend)&&spend<=F.Money&&Euro.Valid(F.Log.Cost+spend)?CashPlan(ForecastDays,spend):null;  // ↳ Bei einem heute unmöglichen Kauf keinen Verlauf vortäuschen.
+    MoneyForecast CashPlan(int days,decimal spend){  // ↳ Die Rechnung verwendet vorhandene Verpflichtungen und keine hypothetischen neuen Erträge.
         if(days is <1 or >28)throw new ArgumentOutOfRangeException(nameof(days));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls days is <1 or >28
         var book=Books;  // ↳ Initialisiert book mit Books
         int today=F.Day,last=today+days-1;  // ↳ Legt today, last vom Typ int an
@@ -115,7 +119,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool recovery=loan is {Crisis:not 0};  // ↳ Initialisiert recovery mit loan is {Crisis:not 0}
         var dues=loan==null||recovery?[]:loan.Schedule(today).Select(d=>d with{Day=Math.Max(d.Day,today)}).Where(d=>d.Day<=last).ToArray();  // ↳ Initialisiert dues mit je nach loan==null||recovery entweder [] oder loan.Schedule…
         decimal lowCarry=loan?.Carry??0,lowDebt=loan?.Principal??0,highCarry=lowCarry,highDebt=lowDebt;  // ↳ Legt lowCarry, lowDebt, highCarry, highDebt vom Typ decimal an
-        var cooling=CoolingOutlook(days);  // ↳ Kosten und Verlängerung der Haltbarkeit folgen demselben Tagesverlauf.
+        var cooling=CoolingOutlook(days,spend,out bool interrupted);  // ↳ Dieselbe Kühlplanung speist beide Kassenverläufe.
         Dictionary<string,int> valued=new(StringComparer.Ordinal);  // ↳ Initialisiert valued mit eine neue Instanz mit (StringComparer.Ordinal)
         decimal worth=0;int stored=0;  // ↳ Initialisiert worth mit 0
         foreach(var g in S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Key.K,StringComparer.Ordinal).ThenBy(g=>g.Key.Q)){  // ↳ Verarbeitet jedes g aus S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g…
@@ -129,7 +133,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // The policy charges every insured bed for each night it still grows, as CoverNight does.
         var insured=F.Tiles.Select(t=>(Bed:t,Premium:CoverPremium(t))).Where(x=>x.Premium>0).Select(x=>(Until:RipeDay(x.Bed),x.Premium)).ToArray();  // ↳ Initialisiert insured mit ein Array aus F.Tiles.Select(t=>(Bed:t…
         var list=new List<ForecastDay>(days);  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<ForecastDay>
-        decimal low=F.Money,high=F.Money+worth,missed=0,afterSale=0;  // ↳ Legt low, high vom Typ decimal an
+        decimal low=F.Money-spend,high=low+worth,missed=0,afterSale=0;  // ↳ Den Einmalpreis vor dem ersten Abend in beiden Varianten genau einmal abziehen.
         for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
             decimal night=cooling[day-today].Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Den Netzanteil genau dieses Tages abziehen.
             decimal wages=Crew.Sum(w=>WageDue(w,day))+MiraDue(day);  // ↳ Initialisiert wages mit Crew.Sum(w=>WageDue(w,day))+MiraDue(day)
@@ -165,7 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über S.Lots
         for(int i=0;i<days;i++)if(expiring[i]>0)list[i]=list[i] with{Expiring=expiring[i]};  // ↳ Verluste auch dann zeigen, wenn das Netz nach Verbrauch der Reserve zu teuer ist.
-        return new(today,F.Money,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale,CoolingShortDay=coolingShort};  // ↳ Kassenplan und realistischer Verderb bleiben getrennt nachlesbar.
+        return new(today,F.Money-spend,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale,CoolingShortDay=interrupted?today:coolingShort};  // ↳ Den ersten gefährdeten Kühltag mit dem verfügbaren Betrag ausgeben.
     }  // ↳ Ende von Forecast
 
     static string Pieces(int n)=>$"{n} Stück";  // ↳ Pieces liefert $"{n} Stück"

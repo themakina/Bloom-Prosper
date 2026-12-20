@@ -856,6 +856,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 3. Lies die Spalte **Kaufen**. Teile vor Ort, bezahlte Lieferungen unter **Zulauf** und Vorräte am Hof musst du nicht noch einmal bezahlen. Der Preisvorteil vergleicht den Auftrag mit dem gesamten Materialwert. Der Zukauf zeigt, wie viel du jetzt noch ausgeben müsstest.
 4. Über **Zurück zum Grundriss** oder **Esc** behältst du Lage und Drehung. **Eigenbau** steckt nur die Fläche ab. An der Baustelle öffnet **Bauvergleich → Material prüfen** die Bestellung mit dem gewählten Umfang. Prüfe bei mehreren Baustellen gemeinsam, für welche davon deine Vorräte reichen.
 
+**In Entwicklung · Reicht das Geld auch morgen?** Öffne im Bauvergleich **Zukauf für sieben Tage prüfen**. Die beiden Spalten zeigen für jeden Abend den Kassenstand ohne weitere Einnahmen. Wenn morgen der Lohn für deine Verkaufshilfe fehlt, wähle **Nur nächsten Schritt prüfen**. Vergleiche den kleineren Einkauf noch einmal, bevor du an der Kasse zahlst.
+
+**F1 → Kosten und Folgen** übernimmt den Preis eines konkreten Angebots, etwa für den Sofortbau. Wähle **Sieben Tage prüfen**. Für eine eigene Summe öffne **Eigener Betrag**. Denke an bereits eingeplante Löhne, Kreditraten, Kühlstrom und Versicherungen. Diese rechnet der Hof schon mit. Die Vorschau berücksichtigt das heutige Risiko einer Vertragsstrafe. Künftige Umsätze und neue laufende Kosten der Anschaffung bleiben offen. **Esc** schließt die Hilfe und erhält deinen Entwurf.
+
 **Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen.
 
 ## Gelände verändern

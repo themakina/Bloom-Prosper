@@ -46,7 +46,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ContextTopic
     internal void ResetGuide(){  // ↳ Definiert die Aktion ResetGuide
         guideTopic=guideNote="";  // ↳ Setzt guideTopic auf guideNote=""
-        ReviewPage=null;reviewSite=null;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
+        ReviewPage=null;reviewSite=null;AfterPurchase=beforePurchase=null;ownExpense=0;offerPrice=null;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
         ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;  // ↳ Ruft ClearReadings auf
     }  // ↳ Ende von ResetGuide
     internal void Explain(string key="",int tab=0,string note=""){  // ↳ Definiert die Aktion Explain
@@ -67,6 +67,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(Explaining&&key!=guideTopic&&guideTrail.Count<24)guideTrail.Push(guideTopic);  // ↳ Legt guideTopic auf guideTrail, falls Explaining&&key!=guideTopic&&guideTrail…
         guideTab=tab;guideTopic=key;ClearCursor();  // ↳ Setzt guideTab auf tab
         if(tab==6){  // ↳ Führt den Zweig aus, wenn tab==6
+            offerPrice=key==ContextTopic()?Investment():null;  // ↳ Den Preis nur beim zugehörigen Hilfethema für die Wochenansicht anbieten.
             decision=CurrentCosts(key);outcome=Projection(key);  // ↳ Setzt decision auf CurrentCosts(key)
             remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:article.Block,key);  // ↳ Setzt remedy auf NextFor(guideTrail.Count==0&&guideNote!…
             if(remedy==key)remedy=Explanation.All[key].First;  // ↳ Setzt remedy auf Explanation.All[key].First, falls remedy==key
@@ -99,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung e is InputEventKey{Pressed:true…
             return false;  // ↳ Liefert false
         }  // ↳ Ende von Bedingung !Explaining
-        if(guideTab is 2 or 4){  // ↳ Führt den Zweig aus, wenn guideTab is 2 or 4
+        if(guideTab is 2 or 4 or 9){  // ↳ Suche und Betragseingabe dürfen ihre Tastatureingabe selbst verarbeiten.
             // Let the focused Godot editor handle text. The main world has already yielded
             // input to this sheet, including pointer events over its clear/search buttons.
             if(e is InputEventMouse mouse&&FieldAt(mouse.Position))return true;  // ↳ Liefert true, falls e is InputEventMouse mouse&&FieldAt…
@@ -109,6 +110,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(e is InputEventKey k&&k.Pressed&&!k.Echo){  // ↳ Führt den Zweig aus, wenn e is InputEventKey k&&k.Pressed&&!k.Echo
             if(k.Keycode is Key.Escape or Key.F1)CloseGuide();  // ↳ Ruft CloseGuide auf, falls k.Keycode is Key.Escape or Key.F1
             else if(k.CtrlPressed&&k.Keycode==Key.K){DismissEdit();guideTab=4;}  // ↳ Sonst gilt die Bedingung k.CtrlPressed&&k.Keycode==Key.K
+            else if(k.Keycode==Key.Backspace&&guideTab==8)guideTab=costReturn;  // ↳ Aus der Woche zum gewählten Umfang zurückkehren.
             else if(k.Keycode==Key.Backspace&&!Editing){if(guideTab!=0)guideTab=0;else if(guideTrail.Count>0)guideTopic=guideTrail.Pop();else CloseGuide();}  // ↳ Sonst gilt die Bedingung k.Keycode==Key.Backspace&&!Editing
             else KeyboardAction(k);  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Bedingung e is InputEventKey k&&k…
@@ -274,6 +276,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==4)Knowledge(h);  // ↳ Ruft Knowledge mit h auf, falls guideTab==4
         if(guideTab==5)AdviceBoard(h);  // ↳ Ruft AdviceBoard mit h auf, falls guideTab==5
         if(guideTab==6)DecisionCard(articles[guideTopic]);  // ↳ Ruft DecisionCard mit articles[guideTopic] auf, falls guideTab==6
+        if(guideTab==9)ExpenseEntry();  // ↳ Eigenen Betrag bei Bedarf eingeben.
+        if(guideTab==8)ExpenseWindow();  // ↳ Die gemeinsame Rechnung für F1 und Bauvergleich öffnen.
         if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
