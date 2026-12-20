@@ -556,7 +556,10 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){}  // ↳ Nur die fachlich richtige Ablehnung gilt.
             Good(v.Finish());v=Reload(v);Check(v.Stock==2&&v.Deal!.Buyer=="inn"&&v.F.Money==cash+other.Price+other.Bonus,"Andere Vereinbarung voll erfüllt");  // ↳ Der Einzelbonus der Mühle bleibt unberührt.
             Good(v.Finish());v=Reload(v);Check(v.Deal==null&&v.Stock==0&&v.F.Money==cash+other.Price+other.Bonus+q.Price&&Booked(v,"Vertragsbonus",true)==0,"Verbindliche letzte Lieferung ohne Restbonus");  // ↳ Selbst nach zwei vollen Zahlungen gibt es keinen Bonus für die aufgegebene Folge.
-            decimal final=v.F.Money;Until(ref v,9);Check(v.F.Money==final,"Keine Reststrafe für entfallene Termine");  // ↳ Beide entfallenen Abende bleiben ohne Buchung.
+            var last=v.RecallContracts("inn").Single(m=>m.Day==4);  // ↳ Auch mit mehreren Vertragspartnern nur die letzte tatsächlich fällige Lieferung merken.
+            Check(last.Units==2&&last.Paid==q.Price&&last.Bonus==0&&v.RecallContracts("mill").Single().Bonus==other.Bonus,"Kündigung erhält den Beleg des anderen Käufers");  // ↳ Keine Verwechslung der beiden Bonusregeln.
+            decimal final=v.F.Money;Until(ref v,9);Check(v.F.Money==final,"Keine Reststrafe für entfallene Termine");
+            Check(!v.RecallContracts("inn").Any(m=>m.Day>4),"Kein Eintrag für entfallene Abholungen");  // ↳ Spätere Abende ändern weder Beleg noch Bilanz.  // ↳ Beide entfallenen Abende bleiben ohne Buchung.
         }  // ↳ Ende der Vergleiche mit und ohne bisherige Strafe.
         Good(farm.CancelDeal(farm.QuoteDealExit(farm.Deal!)!));Good(farm.Finish());  // ↳ Zusätzlich ohne Vorrat am letzten verbindlichen Abend prüfen.
         Check(farm.Deal!.Buyer=="mill"&&Booked(farm,"Vertragsstrafe",false)==q.Penalty,"Letzter Fehlabend trotz Kündigung");  // ↳ Eine Kündigung ersetzt keine fällige Zahlung.
