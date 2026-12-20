@@ -262,7 +262,7 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
             foreach(var p in Blooms)  // ↳ Verarbeitet jeden gespeicherten Plan.
                 if(p==null||p.Crop==null||!Valley.BreedCrop(p.Crop)||!Valley.Content.Goods.TryGetValue(p.Crop,out var g)||  // ↳ Nur züchtbare Arten haben einen Blühplan.
                     p.Mother<1||p.Mother>=f.Next||p.Bed<1||p.Bed>=f.Next||p.Mother==p.Bed||!beds.Add(p.Bed)||  // ↳ Mutter und Elternbestand stehen auf zwei verschiedenen Beeten.
-                    p.Made<1||p.Made>f.Day||p.Started<1||p.Started>p.Made||p.Sow<p.Made||p.Bloom<p.Sow||  // ↳ Geplant wird am oder nach dem Aussaattag der Mutter, gesät frühestens am Planungstag.
+                    p.Made<1||p.Made>f.Day||p.Started<1||p.Started>p.Made||p.Sow<p.Made||p.Checked==0&&p.Bloom<p.Sow||  // ↳ Geplant wird am oder nach dem Aussaattag der Mutter, gesät frühestens am Planungstag. Nach der Korrektur ist Sow die tatsächliche Aussaat, ein verspäteter Elternbestand liegt dann hinter dem alten Blühtag.
                     p.Bloom>Math.Max(p.Made,p.Checked)+g.Days+1||p.Checked!=0&&(p.Checked<p.Made||p.Checked>f.Day)||  // ↳ Der angekündigte Blühtag liegt höchstens eine Wachstumsrunde nach Planung oder Korrektur.
                     p.Line<0||p.Line>0&&(!known.TryGetValue(p.Line,out var parent)||parent.Founder||parent.Crop!=p.Crop))return false;  // ↳ Geplant wird Handelssaat oder eine eigene Linie derselben Art.
         }  // ↳ Ende der Planprüfung.

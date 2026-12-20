@@ -242,6 +242,24 @@ static class PollinationTests  // ↳ Prüft Kürbissaat je Frucht und Blühplä
         Rejected(v,x=>x.Diary.Trials!.Runs[0].A.Line=x.Diary.Bank!.Next,"Kürbisvergleich mit unbekannter Linie");  // ↳ Eine Linie außerhalb des Zuchtbuchs bleibt verboten.
         return "Vergleich mit eigener Kürbislinie gespeichert";  // ↳ Teil der Erfolgszeile.
     }  // ↳ Ende von Trial
+    // Ein verspätet gesäter Elternbestand ohne gemeinsame Blüte: Die Korrektur nach dem Aufgang muss sich speichern lassen.
+    static string Late(){  // ↳ Liefert die Kennzahlen für die Erfolgszeile.
+        var v=Valley.Create(9331);v.F.Money=900;  // ↳ Genug Geld für Handelssaat und Beete.
+        Cell m=new(0,0),q=new(3,0);Hoe(v,m);Hoe(v,q);  // ↳ Mutterbeet und Beet für den Elternbestand.
+        var normal=Inject(v,"bean",Genes(2,4,2,2),2);  // ↳ Normale Vaterlinie.
+        var mother=Sow(v,m,"bean");int parent=Bed(v,q).Id;  // ↳ Mutter mit Handelssaat.
+        Ok(v.PlanBloom(mother.Id,parent,normal.Id));  // ↳ Plan mit Aussaat heute.
+        int bloom=v.BloomPlans()[0].Plan.Bloom;  // ↳ Angekündigter gemeinsamer Blühtag.
+        while(v.F.Day<=bloom)Night(v,t=>t.Id==mother.Id);  // ↳ Die Mutter bleibt trocken, der Blühtag verstreicht ohne Aussaat.
+        int late=v.F.Day;Sow(v,q,"bean",normal.Id);  // ↳ Der Elternbestand kommt erst nach dem angekündigten Blühtag in die Erde.
+        Night(v,t=>t.Id==mother.Id);  // ↳ Der Elternbestand geht auf, die Mutter bleibt zurück.
+        var fix=v.CorrectBloom(parent);Check(fix.Ok&&fix.Message.Contains("keine gemeinsame Blüte"),"Spät gesät ohne Überschneidung · "+fix.Message);  // ↳ Die Korrektur gelingt und nennt die Lücke ehrlich.
+        v=Reload(v);  // ↳ Bis 1.5.0.0 scheiterte hier das Speichern, weil die Aussaat hinter dem angekündigten Blühtag lag.
+        var plan=v.BloomPlans()[0].Plan;  // ↳ Der korrigierte Plan.
+        Check(plan.Sow==late&&plan.Bloom==bloom&&plan.Checked==v.F.Day,"Korrektur hält die tatsächliche Aussaat fest");  // ↳ Tatsächliche Aussaat, alter Blühtag, Tag der Korrektur.
+        Rejected(v,x=>x.Diary.Bank!.Blooms![0].Checked=0,"Unkorrigierter Plan mit Aussaat nach der Blüte");  // ↳ Vor einer Korrektur bleibt diese Reihenfolge verboten.
+        return $"verspätete Aussaat an Tag {late} nach angekündigter Blüte an Tag {bloom} korrigiert und gespeichert";  // ↳ Teil der Erfolgszeile.
+    }  // ↳ Ende von Late
     static void Planned(Valley v,int[] ids,int line){  // ↳ Beschädigte Blühpläne werden abgewiesen.
         BloomPlan First(Valley x)=>x.Diary.Bank!.Blooms![0];  // ↳ Der erste gespeicherte Plan.
         Rejected(v,x=>First(x).Bed=First(x).Mother,"Mutter als Elternbestand");  // ↳ Zwei verschiedene Beete.
@@ -261,6 +279,7 @@ static class PollinationTests  // ↳ Prüft Kürbissaat je Frucht und Blühplä
         int afterFruits=rejected;  // ↳ Beschädigte Stände des ersten Teils.
         Console.WriteLine($"OK KÜRBISSAAT · {fruits}, Bestäubung vor der Blüte, Artgrenze, Spender ohne offene Blüte, Platz je Pflanze, Nachreife, Frischernte verwirft, Aussaat aus Frucht 2, Beetkosten in der Saat und Betriebsrechnung stimmt, {afterFruits} beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt");  // ↳ Erfolgszeile für BP-038.20.
         string timing=Timing();  // ↳ Abgestimmte Blütezeiten.
+        timing+=", "+Late();  // ↳ Eine verspätete Aussaat ohne gemeinsame Blüte lässt sich nach der Korrektur speichern.
         Console.WriteLine($"OK BLÜHPLAN · {timing}, Sperrgründe für gleiche Linie, fremde Art, belegtes Beet und verpasste Aussaat, {rejected-afterFruits} beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt");  // ↳ Erfolgszeile für BP-038.22.
     }  // ↳ Ende von Run
 }  // ↳ Ende von PollinationTests
