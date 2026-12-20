@@ -13,6 +13,26 @@ public partial class WorldView{  // ↳ Prüft das aktive Modell im Szenenbaum u
         return false;  // ↳ Ein Mast ohne Dach erfüllt die Abnahme nicht.
     }  // ↳ Ende der Standortprüfung.
 }  // ↳ Ende der zusätzlichen Sichtprüfung.
+public static partial class Architecture  // ↳ Die Prüfung liest die tatsächlich für die Terrassenstauden erzeugten Flächen vor dem Hochladen.
+{  // ↳ Der Geometrievergleich arbeitet nur mit dem Beet, getrennt von Stühlen und Schirm.
+    internal static (int Petals,float Tip,int Near,int Middle,int Far,float MiddleArea,float FarArea) BorderLevels(int season)=>new Builder().BorderAreas(season);  // ↳ Jede Jahreszeit beginnt mit demselben Startwert.
+    sealed partial class Builder  // ↳ Die bestehenden Indexlisten des Beets direkt messen.
+    {  // ↳ Für die Prüfung werden weder zusätzliche Materialien noch ein weiterer Zeichendurchgang benötigt.
+        public (int,float,int,int,int,float,float) BorderAreas(int season){  // ↳ Form, Dreiecke und belegte Fläche ergeben getrennte Prüfkriterien.
+            TerraceFlowers(season);var batch=surfaces[Coat.Herb];  // ↳ Ohne Pfosten und Holzleisten, aber einschließlich aller Blätter.
+            float Area(List<int> indices){  // ↳ Summe der räumlichen Dreiecksflächen, keine Schätzung der sichtbaren Bildpunkte.
+                float sum=0;var p=batch.position;  // ↳ Alle drei Stufen verwenden genau denselben Punktvorrat.
+                for(int i=0;i<indices.Count;i+=3){  // ↳ Die Zugriffe erkennen auch fehlerhafte Verweise außerhalb des Modells.
+                    var a=p[indices[i]];var b=p[indices[i+1]];var c=p[indices[i+2]];  // ↳ Originalpunkte statt angenäherter Blattausdehnung einsetzen.
+                    sum+=(b-a).Cross(c-a).Length()*.5f;  // ↳ Das halbe Kreuzprodukt liefert den Flächeninhalt.
+                }  // ↳ Ende der Summierung einer Stufe.
+                return sum;  // ↳ Beide vereinfachten Stufen sind unabhängig von der Kamera messbar.
+            }  // ↳ Ende der Flächenrechnung.
+            return(batch.uv.Count(v=>v.Y>=2)/15,batch.position.Max(p=>p.Y),batch.indices.Count/3,batch.far.Count/3,batch.silhouette.Count/3,  // ↳ Jedes Kronblatt besteht aus fünf Reihen mit je drei Punkten.
+                Area(batch.far),Area(batch.silhouette));  // ↳ Die mittlere Darstellung muss mehr von den breiten Blättern erhalten als die weiteste.
+        }  // ↳ Ende der Geometrieprobe.
+    }  // ↳ Ende des Prüfzugriffs auf den Modellbau.
+}  // ↳ Ende der Auswertung der Stauden.
 public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedrehten Tisch.
     void CheckChairMesh(Mesh original,Mesh painted,int number,bool seat){  // ↳ Vergleicht jede Fläche mit dem sichtbaren Ursprungsmodell.
         Must(original!=painted&&original.GetSurfaceCount()==painted.GetSurfaceCount(),"Eigene Stuhlgestaltung ohne zusätzliche Materialgruppen");  // ↳ Gemeinsame Vorlagen dürfen sich nicht ändern.
@@ -874,6 +894,28 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         }  // ↳ Alle vier unabhängigen Wege sind vollständig durchlaufen.
         GD.Print("OK TISCHTEILE 3D · Tisch und drei Kübel, Weltklick, Vorschau, Preis, Abbruch, freie 23°, erneute Auswahl nach Laden und Rückkehr");  // ↳ Protokollmeldung nach der letzten Bestätigung.
     }  // ↳ Eigene Testwelt für freie Tischteile.
+    IEnumerable<int> BorderChecks(Site terrace){  // ↳ Die echte Terrasse aus der geladenen Spielwelt bietet denselben Blickpunkt bei jeder Kameradistanz.
+        var before=ValleyStore.Encode(V);var original=World.ChairMesh(terrace.Id);  // ↳ Keine Neubuchung oder Neuberechnung eines anderen Standorts beim Zoomen zulassen.
+        var summer=Architecture.BorderLevels(1);  // ↳ Die Vergleichszahlen im Prüfbericht kommen vom tatsächlich aufgebauten Sommerbeet.
+        for(int season=0;season<4;season++){  // ↳ Saisonale Blüte und Winterstand getrennt prüfen.
+            var row=season==1?summer:Architecture.BorderLevels(season);  // ↳ Der Winter besitzt statt Kronblättern ausschließlich trockene Saatstände und Laub.
+            Must(row.Petals==(season<2?280:season==2?140:0)&&row.Tip is >.5f and <1.25f,"Jahreszeit im Terrassenbeet "+season);  // ↳ Volle Blüte, halbe Blüte und ruhendes Beet.
+            Must(row.Near>=3*row.Middle&&row.Middle==2*row.Far&&row.Far>0&&row.MiddleArea>row.FarArea*1.1f,"Breite der Zwischenstufe "+season);  // ↳ Die größere Kontur kostet höchstens ein Drittel der Dreiecke des Nahmodells.
+        }  // ↳ Ende der vier Saisonprüfungen.
+        Must(summer.Tip>.98f&&Architecture.BorderLevels(3).Tip<.85f,"Hohe Sommerähren und niedrige Winterblätter");  // ↳ Ein bloßer Farbwechsel reicht als Wuchsform nicht aus.
+        var bed=WorldView.Locate(terrace)+new Vector3(-1.644f,0,0).Rotated(Vector3.Up,-Mathf.DegToRad(terrace.Degrees));  // ↳ Die feste Rabatte liegt am äußeren Rand der Terrassengruppe.
+        KeyPress(Key.F10);yield return 0;Must(Photo&&!Ui.Visible,"Freier Blick auf die Pflanzen");  // ↳ Die Willkommenskarte darf weder Blütenspitzen noch Baumkronen verdecken.
+        foreach(var (name,distance) in new[]{("stauden-nah",3.6f),("stauden-mitte",13f),("stauden-weit",32f),("waldrand-nah",19f),("waldrand-weit",51f),("stauden-zurueck",3.6f)}){  // ↳ Erst hinauszoomen, dann den Talrand und erneut dieselben Blüten betrachten.
+            bool edge=name.StartsWith("waldrand",StringComparison.Ordinal);var centre=edge?new Vector3(-31,0,0):bed;  // ↳ Die westliche Baumkulisse bleibt vom Rand der begehbaren Welt aus erreichbar.
+            World.Focus(centre,distance);World.Pitch=edge?.21f:.76f;World.Yaw=edge?Mathf.Pi*.5f:-Mathf.Pi*.5f;  // ↳ Freie Spieleransicht ohne versetzte Modelle oder Kamera außerhalb der Spielregeln.
+            World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Das Bild nach der Kamerabewegung abwarten.
+            Must(World.ChairMesh(terrace.Id)==original&&GetViewport().GetVisibleRect().HasPoint(World.Eye.UnprojectPosition(centre)),"Ziel und Modell beim Zoom "+name);  // ↳ Ein Blickwechsel darf weder das Beet ersetzen noch den Blickpunkt verlieren.
+            Shot(name);  // ↳ Nur im ausdrücklich gewählten Bildlauf die angeforderten Ansichten für die Sichtprüfung sichern.
+        }  // ↳ Ende der freien Kamerafahrt.
+        KeyPress(Key.F10);yield return 0;Must(!Photo&&Ui.Visible,"Rückweg zur Sitzgruppe");  // ↳ Nach der Sichtprüfung sind wieder alle Bedienelemente verfügbar.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Kamerafahrt ohne Hofänderung");  // ↳ Das Beet bleibt reine Zierpflanzung ohne eigene Waren oder Kosten.
+        GD.Print($"OK STAUDENSTUFEN · Sommer {summer.Near} / {summer.Middle} / {summer.Far} Dreiecke, vier Jahreszeiten, Terrasse und Talrand, Rückkehr ohne Buchung");  // ↳ Getrennter Marker für Modellprüfung und Kamerafahrt.
+    }  // ↳ Ende des Tests der Terrassenstauden.
     IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
         phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
         try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
@@ -882,6 +924,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(v)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Lädt einen bisherigen Hof ohne Stuhlfarben.
             Site Seat()=>V.By(id)!;var cash=V.F.Money;var original=World.ChairMesh(id);var issues=Ui.FaceIssues.ToHashSet();int targets=0;  // ↳ Sichert Kasse, Geometrie und bestehende Hinweise.
             var nodes=World.RefreshModels(V);Must(World.ChairMesh(id+3)==original,"Gemeinsames Ausgangsmodell");  // ↳ Macht fehlerhafte Farbänderungen am dritten und vierten Stuhl sichtbar.
+            foreach(var frame in BorderChecks(V.By(id+3)!))yield return frame;  // ↳ Die zweite geladene Terrasse bleibt während des Blickwechsels unverändert stehen.
             foreach(int piece in new[]{1,2,0}){  // ↳ Wählt beide Stühle und den Schirm ohne vorherige Teilvorgabe in der Spielwelt.
                 Open("");World.Focus(WorldView.Locate(Seat()),9);World.Yaw=-Mathf.DegToRad(Seat().Degrees);World.Pitch=.75f;  // ↳ Hält die gedrehte Sitzgruppe mittig im freien Bild.
                 World.Camera(V,0,true);yield return 0;yield return 0;var point=World.PiecePoint(Seat(),piece);  // ↳ Projiziert den tatsächlichen Sitz oder Mast in der fertigen Ansicht.

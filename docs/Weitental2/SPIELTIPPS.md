@@ -790,6 +790,8 @@ Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m
 
 Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. In **Windows 1.4.0.0** haben die Möbel feste Plätze am Tisch. Mit **Versetzen** ziehen Sitzgruppe, Sonnenschirm und Stauden gemeinsam um.
 
+**Die Stauden am Terrassenrand** · Schwenke die Kamera zum langen Holzkasten an der Terrasse. Mit **F10** blendest du die Bedienung aus und kannst in Ruhe näher heranzoomen. Zwischen breiten Blütenkörben stehen höhere, helle Ähren. Im Herbst treten die trockenen Samenstände hervor. Dieses Zierbeet braucht keine Pflege und liefert keine Ernte. Mit **F10** kehrst du ins Spiel zurück.
+
 In **Windows 1.4.0.0** klickst du mit der rechten Maustaste auf die Terrasse und wählst **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
 ### Wie baue ich einen Weg ohne Raster?
