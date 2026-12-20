@@ -16,6 +16,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // Projects are recalculated from staged, delivered, ordered and home stock. Personal
     // shopping lists remain independent. Both describe targets including packs in the cart.
+    decimal LineDifference(string key,int after,decimal booked)=>(after==0?0:ShelfPrice(key,after))-booked;  // ↳ Jede Mengenstufe gilt für die ganze Position, auch beim Zurückstellen der letzten Packung.
+    public (decimal Total,decimal? Add,decimal? Back) RackChanges(string key,int units){  // ↳ Vergleicht die beiden Mengenänderungen mit dem aktuellen Warenkorb ohne eine Buchung.
+        var quote=TillQuote();  // ↳ Alle anderen Positionen einschließlich ihrer eigenen Tagesangebote bleiben im Endbetrag enthalten.
+        var row=quote.Lines.FirstOrDefault(l=>l.Key==key);int held=row?.Units??0;decimal booked=row?.Price??0;  // ↳ Bereits eingepackte Ware wird nicht zum Einzelpreis angesetzt.
+        decimal? Change(bool back)=>ShelfBlock(key,units,back)==""?LineDifference(key,held+(back?-units:units),booked):null;  // ↳ Nur eine am Regal erlaubte Handlung hat eine bezifferte Änderung.
+        return (quote.Cost,Change(false),Change(true));  // ↳ Die Kasse prüft Limit, Vorrat und Geld erst beim Bezahlen verbindlich.
+    }  // ↳ Ende des Vergleichs mit der heutigen Wagenposition.
     public IReadOnlyList<BasketLine> ShoppingTarget(int yard,bool nextOnly=false){  // ↳ Definiert ShoppingTarget mit Rückgabetyp IReadOnlyList<BasketLine>
         if(yard==0)return S.Retail?.List.AsReadOnly()??(IReadOnlyList<BasketLine>)[];  // ↳ Liefert S.Retail?.List… oder ersatzweise (IReadOnlyList<Baske…, falls yard==0
         if(By(yard) is not {Kind:"yard"} b)return [];  // ↳ Liefert [], falls By(yard) is not {Kind:"yard"} b
@@ -64,7 +71,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             // Price the entire line again at each tier, including the packs already held.
             decimal increment=0;  // ↳ Behält nur den Aufpreis der aktuellen Auswahl, keine Preise über diese Vorschau hinaus.
             while(count>0){  // ↳ Prüft die vollständige Menge einschließlich bereits eingepackter Ware.
-                increment=ShelfPrice(key,held+count)-booked;  // ↳ Der Mengenrabatt kann sich durch eine weitere Packung ändern.
+                increment=LineDifference(key,held+count,booked);  // ↳ Die Einkaufsroute verwendet dieselbe Centdifferenz wie die manuelle Entnahme.
                 if(increment<=remaining)break;  // ↳ Genau dieser Betrag wird anschließend vom verfügbaren Budget abgezogen.
                 count--;  // ↳ Prüft die nächstkleinere Menge.
             }  // ↳ Ende der Budgetprüfung.

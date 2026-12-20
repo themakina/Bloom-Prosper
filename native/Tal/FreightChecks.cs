@@ -74,6 +74,85 @@ public partial class Main  // ↳ Definiert die Klasse Main
         controls+=Ui.AuditPremium();Open("");  // ↳ Prüft auch die gefüllte Ansicht.
         GD.Print("OK STANDKOSTEN 3D · Salat, Mausklick, Mengenwechsel, ungültiger Preis, eine Absage, 0,01 € Erlös nach Laden, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Kennzeichnet die vollständige Spielprobe.
     }  // ↳ Der nächste Fall beginnt mit einem neuen Hof.
+    IEnumerable<int> StandTrialChecks(){  // ↳ Spielt den Radieschenhof aus der Kostenprobe über die tatsächlichen Preisfelder.
+        var farm=Valley.Create(263);const string k="radish";  // ↳ Beginnt mit dem normalen Startkapital ohne geschenkte Ware.
+        void Do(Bloom.Result result){  // ↳ Prüft jeden Weg und wartet auch die letzte Teilhandlung ab.
+            Must(result.Ok,result.Message);  // ↳ Verlangt eine erfolgreiche Freigabe.
+            for(int i=0;i<40000&&farm.Busy;i++)farm.Advance(.05/Valley.ClockRate);  // ↳ Geht in Schritten von einer zwanzigstel Spielminute vor.
+            Must(!farm.Busy,"Radieschenhof wartet auf Arbeit");  // ↳ Verhindert Folgeschritte bei blockiertem Auftrag.
+        }  // ↳ Ende der Auftragsprüfung.
+        void Grow(int count,int buy){  // ↳ Finanziert den Stand aus der ersten Ernte und bietet die zweite an.
+            Do(farm.Checkout(farm.QuoteBasket([new(k,buy)])));Do(farm.CollectGoods());  // ↳ Kauft die fehlenden Saatportionen im Markt.
+            var beds=farm.F.Tiles.Take(count).ToArray();  // ↳ Verwendet dieselben Beete in derselben Reihenfolge wie die Kernprobe.
+            for(int day=0;day<=7&&!beds.All(b=>b.Ready);day++){  // ↳ Endet bei Erntereife oder nach spätestens sieben Nächten.
+                if(day>0)Do(farm.Finish());  // ↳ Lässt nach der Aussaat den nächsten Morgen beginnen.
+                foreach(var bed in beds.Where(b=>!b.Ready)){  // ↳ Pflegt nur die noch wachsenden Pflanzen.
+                    var at=farm.By(bed.Id)!.At;  // ↳ Wählt den tatsächlichen Beetort.
+                    if(bed.Weed)Do(farm.Order("weed",at));  // ↳ Entfernt vorhandene Beikräuter.
+                    if(day==0)Do(farm.Order("sow",at,k));  // ↳ Sät genau einmal.
+                    if(!farm.Game.Wet(bed))Do(farm.Order("water",at));  // ↳ Gießt nach Bedarf.
+                }  // ↳ Ende der Pflege.
+            }  // ↳ Ende der Wachstumszeit.
+            foreach(var bed in beds)Do(farm.Order("harvest",farm.By(bed.Id)!.At));  // ↳ Bringt die eigene Ernte ins Haus.
+        }  // ↳ Ende des Anbaus.
+        Do(farm.Area("hoe",new(-8,0),new(2,0)));Grow(6,2);  // ↳ Legt sechs Beete an und verbraucht auch die Startsaat.
+        Do(farm.Ship(farm.Offer(farm.Market.Id,k,1,6)!));  // ↳ Bezahlt den Stand aus einem echten Marktverkauf.
+        Do(farm.Build("stand",new(0,5)));Grow(3,3);  // ↳ Erzeugt drei Radieschen mit je vier Euro Kosten.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die Preisansicht mit großer Schrift.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Öffnet den geladenen Hof ohne eingetragene Wunschpreise.
+        Must(V.F.Day==5&&V.F.Money==9.64m&&V.Stock==3,"Tag fünf nach zwei Ernten");  // ↳ Sichert die Ausgangslage der Preisgrenze.
+        void Price(string text){  // ↳ Benutzt das Preisfeld der Kundengebote.
+            var field=Ui.Widget<LineEdit>("bids.price");  // ↳ Holt nach jedem Reiterwechsel das aktive Eingabefeld.
+            field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);  // ↳ Löst denselben Preiswechsel wie eine Eingabe aus.
+        }  // ↳ Ende der Preiseingabe.
+        Open("shop");yield return 0;Hit("Charge radish 1");yield return 0;yield return 0;  // ↳ Wählt die selbst produzierte Güte.
+        Ui.Widget<HSlider>("quantity").Value=1;yield return 0;yield return 0;  // ↳ Beschränkt die Anfrage auf ein Stück.
+        Hit("Kundengebote");yield return 0;Hit("Kosten und Absatz");yield return 0;yield return 0;  // ↳ Öffnet zunächst den Rückblick.
+        Must(!Ui.TestingPrices&&Ui.StandAccount is {Cost:4m,Sales.Count:0},"Rückblick mit eigenen Stückkosten");  // ↳ Verwechselt die Marktfahrt nicht mit Hofstandabsatz.
+        var before=ValleyStore.Encode(V);int controls=Ui.AuditPremium();  // ↳ Merkt auch die Gesprächs- und Marktgeschichte.
+        Hit("Preise testen");yield return 0;yield return 0;  // ↳ Wechselt in die unverbindliche Vorschau.
+        Price("3,555");yield return 0;yield return 0;  // ↳ Verlangt einen Preis mit zu vielen Nachkommastellen.
+        Must(Ui.TestingPrices&&!Ui.HasAction("Preis merken")&&Ui.BlockReason("Preis merken").Contains("Stückpreis")&&  // ↳ Erklärt die gesperrte Auswahl.
+            Ui.CurrentTrial is {Unit:0,Buyers:0,Revenue:null,Rest:null},"Ungültiger Stückpreis ohne Ergebnis");  // ↳ Zeigt weder alte Erlöse noch eine vermeintliche Marge.
+        Price("15,34");yield return 0;yield return 0;Hit("Preis merken");yield return 0;yield return 0;  // ↳ Merkt den höchsten erzielbaren Preis.
+        Must(Ui.SavedTrial is {Unit:15.34m,Buyers:>0,Revenue:15.34m,Rest:11.34m,Block:null},"Erlös abzüglich vier Euro Herstellkosten");  // ↳ Prüft den Rest vor Verkaufslohn.
+        Price("15,35");yield return 0;yield return 0;  // ↳ Überschreitet die Gebotsgrenze um einen Cent.
+        Must(Ui.CurrentTrial is {Unit:15.35m,Buyers:0,Revenue:null,Rest:null}&&Ui.CurrentTrial.Block?.Contains("Preis senken")==true&&  // ↳ Erfordert eine Abhilfe statt eines rechnerischen Gewinns.
+            Ui.SavedTrial.Revenue==15.34m&&!Ui.HasAction("Zusage 3"),"Kein Käufer für 15,35 Euro");  // ↳ Trennt die beiden Preise und verbietet die direkte Zusage in der Vorschau.
+        controls+=Ui.AuditPremium();Hit("Rückblick");yield return 0;yield return 0;  // ↳ Prüft beide Spalten und kehrt zum Beleg zurück.
+        Must(!Ui.TestingPrices&&Ui.StandAccount is {Sales.Count:0,Declined.Count:0},"Preisprobe ohne Absage");  // ↳ Schreibt keinen Gesprächsausgang.
+        Hit("Preise testen");yield return 0;yield return 0;  // ↳ Holt den Vergleich für dieselbe Menge wieder hervor.
+        Must(Ui.SavedTrial.Unit==15.34m&&Ui.CurrentTrial.Unit==15.35m,"Reiterwechsel bewahrt beide Preise");  // ↳ Bewahrt die Vergleichsgrundlage.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Ändert die Menge über den Regler.
+        Must(Ui.SavedTrial.Unit==0&&Ui.StandAccount is {Units:2,Cost:8m},"Andere Menge verwirft den gemerkten Preis");  // ↳ Verhindert die Nutzung des alten Vergleichs.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;  // ↳ Kehrt zu einem Stück zurück.
+        Price("15,34");yield return 0;yield return 0;Hit("Preis merken");yield return 0;yield return 0;  // ↳ Wählt den Preis erneut ausdrücklich.
+        Price("0,01");yield return 0;yield return 0;  // ↳ Zeigt den Verkauf unter Herstellkosten.
+        Must(Ui.CurrentTrial is {Revenue:.01m,Rest:-3.99m}&&Ui.SavedTrial.Rest==11.34m,"Verlust und positiver Rest getrennt");  // ↳ Verwechselt einen Verlust nicht mit einem fehlenden Käufer.
+        controls+=Ui.AuditPremium();Hit("Preis übernehmen");yield return 0;yield return 0;  // ↳ Überträgt nur den Wunschpreis in die Eingabe.
+        Must(Bloom.Euro.TryUnit(Ui.Widget<LineEdit>("bids.price").Text,out var unit)&&unit==15.34m&&  // ↳ Prüft den tatsächlichen Feldinhalt.
+            !V.Selling&&before.SequenceEqual(ValleyStore.Encode(V)),"Übernahme ohne Reservierung oder Buchung");  // ↳ Vergleicht den vollständigen Speicherstand.
+        Hit("Alle Gebote");yield return 0;yield return 0;  // ↳ Öffnet erst jetzt die zusagbaren Einzelgebote.
+        Must(Ui.SavedTrial.Unit==0&&Ui.HasAction("Zusage 3"),"Zurück zu den Einzelgeboten ohne alten Vergleich");  // ↳ Prüft den Käufer am übernommenen Preis.
+        Hit("Zusage 3");yield return 0;  // ↳ Bestätigt die einzelne Lieferung an Haushalt drei.
+        Must(V.Selling&&V.F.Money==9.64m&&V.AvailableStock(k,1)==2,"Nur reserviert, noch nicht bezahlt");  // ↳ Trennt Versand und Übergabe.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Beendet die Lieferung nach dem Laden.
+        Must(!V.Selling&&V.Stock==2&&V.F.Money==24.98m&&V.S.People[3].Wallet==184.66m&&V.Pantry(3)==1&&  // ↳ Prüft beide Kassen und die tatsächlich übergebene Ware.
+            V.StandCosts(k,1,1)!.Sales.Single() is {Buyer:3,Units:1,Value:15.34m,Cost:4m},"Ein Verkauf zum übernommenen Preis");  // ↳ Verlangt genau einen passenden Beleg.
+        Open("shop");yield return 0;Hit("Charge radish 1");yield return 0;yield return 0;  // ↳ Verwendet den verbleibenden Bestand.
+        Hit("Kundengebote");yield return 0;Hit("Kosten und Absatz");yield return 0;yield return 0;  // ↳ Öffnet die aktualisierte Auswertung.
+        Hit("Preise testen");yield return 0;yield return 0;Price("0,01");yield return 0;yield return 0;  // ↳ Beginnt einen neuen Vergleich.
+        Hit("Preis merken");yield return 0;yield return 0;Must(Ui.SavedTrial.Unit==.01m,"Preis vor Hofwechsel");  // ↳ Erfordert eine tatsächlich gemerkte Auswahl.
+        Price("0,02");yield return 0;yield return 0;  // ↳ Für beide verschiedenen Preise dieselbe verfügbare Person voraussetzen.
+        Must(Ui.SavedTrial.Buyers>0&&Ui.CurrentTrial.Buyers>0&&V.Order("walk",V.Well.Door).Ok,"Stand vor dem Gang zum Brunnen");  // ↳ Die Bedienung während des offenen Vergleichs belegen.
+        yield return 0;yield return 0;  // ↳ Das Fenster muss auf die geänderte Verfügbarkeit reagieren.
+        Must(Ui.SavedTrial is {Unit:.01m,Buyers:0,Rest:null}&&Ui.CurrentTrial is {Unit:.02m,Buyers:0,Rest:null},"Beide Preise ohne freie Zustellung gesperrt");  // ↳ Die frühere Zustellbarkeit nicht weiter anzeigen.
+        V.Cancel();yield return 0;yield return 0;  // ↳ Ohne abgeschlossenen Weg ist der Stand wieder erreichbar.
+        Must(Ui.SavedTrial.Buyers>0&&Ui.CurrentTrial.Buyers>0&&V.F.Money==24.98m,"Nach Freigabe neu geprüft, kein weiterer Verkauf");  // ↳ Die Eingabe bleibt unverbindlich.
+        Desk.Text=previous;LoadWorld(Valley.Create(264));yield return 0;  // ↳ Wechselt direkt aus dem offenen Vergleich auf einen anderen Hof.
+        Must(Ui.SavedTrial.Unit==0&&Ui.CurrentTrial.Unit==0&&!Ui.TestingPrices,"Kein Preis aus dem vorigen Hof");  // ↳ Verhindert die Mitnahme der alten Auswahl.
+        GD.Print("OK HOFSTANDVERGLEICH 3D · 120 % Schrift, 15,35 € ohne Käufer, 15,34 € einmal bezahlt, 4,00 € Kosten, Mengen- und Hofwechsel, ",controls," Bedienflächen");  // ↳ Meldet die geprüften Preisgrenzen und Zustandswechsel.
+    }  // ↳ Ende der Preisvergleichsprobe.
     IEnumerable<int> MarketPriceChecks(){  // ↳ Bedient den Dorfmarkt in der Handelskarte.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Marktlieferung.
         foreach(int q in new[]{0,2}){  // ↳ Hält zwei klar unterscheidbare Güten derselben Ware vor.
@@ -239,6 +318,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in ChargeReturnChecks())yield return frame;  // ↳ Prüft den Rückweg vor den weiteren Lieferproben.
         foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
+        foreach(int frame in StandTrialChecks())yield return frame;  // ↳ Prüft den unverbindlichen Vergleich vor dem echten Verkauf.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

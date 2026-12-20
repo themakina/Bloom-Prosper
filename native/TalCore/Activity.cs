@@ -316,7 +316,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!staff&&outbound!=null&&VaseJob(outbound.Tool)){StopVase();return;}
         if(!staff&&S.Bouquet?.Phase==BouquetPhase.Binding)S.Bouquet=null;  // ↳ Ein abgebrochener Entwurf gibt alle drei Stiele frei.
         ReturnBouquet(a);
-        a.Dispatch=null;  // ↳ Setzt a.Dispatch auf null
+        a.Dispatch=null;BindCargo(a);  // ↳ Ein Abbruch vor der Abholung gibt die Ware sofort frei.
         if(!staff&&S.Payload!=null){  // ↳ Führt den Zweig aus, wenn !staff&&S.Payload!=null
             Player.Jobs.Add(ReturnToStore());  // ↳ Ergänzt ReturnToStore() in Player.Jobs
             Say("Weitere Arbeiten gestoppt. Deine Ernte wird noch eingelagert.");  // ↳ Ruft Say auf
@@ -405,9 +405,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var sale=Player.Jobs.Find(j=>j.Tool=="sell")??Helper.Jobs.Find(j=>j.Tool=="sell");  // ↳ Erfasst die Zusage auch vor dem Beladen.
         return sale is {Buyer:>=2 and <=5}?(sale,S.People[sale.Buyer].Jobs.FirstOrDefault()):default;  // ↳ Eine Dorfrunde hat eigene Belege und keine Verkaufsaufgabe.
     }  // ↳ Ende der Belegsuche.
-    internal bool SaleIntact=>confirmedSale==CurrentSale();  // ↳ Erkennt auch Änderungen, die Verkäufer und Haushalt gemeinsam betreffen.
+    int[]? playerCargo,helperCargo;  // ↳ Jede Person kann noch mit einer früheren Lieferung heimkehren.
+    int[]? Cargo(Agent seller)=>seller==Player?playerCargo:helperCargo;  // ↳ Nur Spieler und Aushilfe tragen diese Ladungen.
+    void BindCargo(Agent seller){  // ↳ Nur bei Versand, Laden, Freigabe oder echtem Verderb neu binden.
+        var copy=seller.Dispatch is {Count:>0 and <=BarrowLimit} ids?ids.ToArray():null;  // ↳ Auch mehrere Stücke derselben Charge bleiben erhalten.
+        if(seller==Player)playerCargo=copy;else helperCargo=copy;  // ↳ Eine andere laufende Fahrt bleibt unangetastet.
+    }  // ↳ Ende der Übernahme.
+    internal void RememberSale(){  // ↳ Beim Laden und nach der alten Zuteilung beide vorhandenen Listen übernehmen.
+        confirmedSale=CurrentSale();BindCargo(Player);BindCargo(Helper);  // ↳ Ein Heimweg braucht keine offene Verkaufszusage.
+    }  // ↳ Ende der Wiederaufnahme.
+    bool SameCargo(Agent seller)=>Cargo(seller) is {} saved&&seller.Dispatch is {} ids&&saved.SequenceEqual(ids);  // ↳ Vergleiche Inhalte statt Listenreferenzen.
+    bool CargoIntact(Agent seller)=>Cargo(seller)==null?seller.Dispatch==null:SameCargo(seller);  // ↳ Eine leere Hand und eine fehlende Ladung unterscheiden.
+    int PromisedUnits(Agent seller,int lot){  // ↳ Bei der Angebotsprüfung weder Listen kopieren noch Suchfunktionen anlegen.
+        int n=0;  // ↳ Zählt die Belegung auch in einem noch nicht bestätigten oder widersprüchlichen Stand.
+        if(Cargo(seller) is {} ids){  // ↳ Eine bestehende Zusage bindet weiterhin die ursprünglichen Stücke.
+            foreach(int id in ids)if(id==lot)n++;  // ↳ Eine nachträglich vertauschte Liste kann diese Sperre nicht lösen.
+        }else if(seller.Dispatch is {} pending){  // ↳ Ohne Zusage bleiben eingetragene Stücke für die unabhängige Bestandsprüfung sichtbar.
+            foreach(int id in pending)if(id==lot)n++;  // ↳ Eine Überbelegung muss als negativer Freibestand erkennbar sein.
+        }  // ↳ Die beiden Darstellungen werden nie zusammengezählt.
+        return n;  // ↳ Ohne einzelne Zuordnung ist die Charge für diese Person frei.
+    }  // ↳ Ende der Reservierungszählung.
+    internal bool SaleIntact=>confirmedSale==CurrentSale()&&CargoIntact(Player)&&CargoIntact(Helper);  // ↳ Speichern verlangt auch unveränderte Rückfahrten.
     void EndSale(Agent seller,TaskOrder job,bool delivered){  // ↳ Beendet die einmalige Preisbindung bei Übergabe, Rückgabe und Abbruch.
         var original=confirmedSale.Sale??job;  // ↳ Ein abgewiesener Ersatzpreis gehört nicht zum vereinbarten Gespräch.
+        if(delivered)BindCargo(seller);  // ↳ Nach erfolgreicher Übergabe ist die Ladung leer.
+        else if(Cargo(seller) is {} saved&&!SameCargo(seller))seller.Dispatch=[..saved];  // ↳ Die ursprünglichen Stücke bleiben bis zum Haus reserviert.
         confirmedSale=default;  // ↳ Die Zusage gilt nur für die abgeschlossene Fahrt.
         ResolveTalk(seller,original,delivered);  // ↳ Ordnet auch den Abbruch wieder dem ursprünglich angenommenen Gebot zu.
     }  // ↳ Ende der Verkaufsbindung.
@@ -418,14 +440,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var buyer=S.People[t.Buyer];  // ↳ Initialisiert buyer mit S.People[t.Buyer]
         ArrangeHandover(buyer,new("meet",Counter(shop),shop.Id){Request=t.Request,RegionalPrice=t.Request==0,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});  // ↳ Ruft ArrangeHandover auf
         seller.Jobs.AddRange(DeliveryJobs(t));  // ↳ Ruft seller.Jobs.AddRange mit DeliveryJobs(t) auf
-        confirmedSale=CurrentSale();  // ↳ Bindet beide Seiten beim Versand vor dem ersten Wegschritt.
+        confirmedSale=CurrentSale();BindCargo(seller);  // ↳ Nur die neu versandte Ladung binden, einen fremden Heimweg nicht neu einlesen.
         if(t.Staff)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls t.Staff
         Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von Ship
     Result Close(Agent seller,TaskOrder job){  // ↳ Definiert Close mit Rückgabetyp Result
         var buyer=S.People[job.Buyer];  // ↳ Initialisiert buyer mit S.People[job.Buyer]
         var meeting=buyer.Jobs.FirstOrDefault();  // ↳ Initialisiert meeting mit den ersten Treffer oder den Standardwert aus buyer.Jobs
-        if(confirmedSale!=(job,meeting)){  // ↳ Verweigert jede nachträgliche Änderung vor der Warenübergabe und beiden Buchungen.
+        if(confirmedSale!=(job,meeting)||!SameCargo(seller)){  // ↳ Vor jeglicher Zahlung auch die ursprünglich bestätigte Ladung verlangen.
             buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;  // ↳ Entlässt den Haushalt, die bestehende Rückgabe bringt die Ware heim.
             return No("Die Verkaufszusage hat sich geändert. Die Ware geht zurück zum Haus.");  // ↳ Erklärt den ausbleibenden Erlös.
         }  // ↳ Der ursprüngliche Auftrag kann regulär abgerechnet werden.
@@ -498,7 +520,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung j.Tool=="deliver"
         if(j.Tool=="return"){  // ↳ Führt den Zweig aus, wenn j.Tool=="return"
             ReturnBouquet(actor);
-            actor.Dispatch=null;  // ↳ Setzt actor.Dispatch auf null
+            actor.Dispatch=null;BindCargo(actor);  // ↳ Erst am Haus die Rückladung wieder verfügbar machen.
             return Yes($"{j.Units} Stück zurück am Haus.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung j.Tool=="return"
         if(j.Tool=="load")return Yes($"{j.Units} × {Valley.Content.Goods[j.K].Name} abgeholt.");  // ↳ Ruft Yes auf, falls j.Tool=="load"
@@ -705,6 +727,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool is "sell" or "handout"&&S.People[j.Buyer] is var b&&(b.Next!=null||b.Jobs.Count==0||b.At!=b.Jobs[0].Goal))return;  // ↳ Beendet den Aufruf, falls j.Tool is "sell" or "handout"&&S.People…
         a.Work+=dt*Rate(a,j);  // ↳ Ergänzt a.Work um dt*Rate(a,j)
         if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
+        if(j.Tool=="load"&&!SameCargo(a)){  // ↳ Vor der Verladung muss eine veränderte Auswahl am Haus bleiben.
+            Halt(a==Helper,false);Say("Ladung geändert. Der Verkauf wurde ohne Zahlung gestoppt.",true);return;  // ↳ Käufer und reservierte Ware gemeinsam freigeben.
+        }  // ↳ Ende der Ladungsprüfung.
         bool freight=Shipping(j.Tool);  // ↳ Der Vergleich läuft erst beim fertigen Handgriff und nicht je Bild oder Wegstück.
         if(freight&&!CheckFreightStep())return;  // ↳ Vor Abholung, Entladung, Heimkehr und jeder Übergabe prüfen.
         int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count

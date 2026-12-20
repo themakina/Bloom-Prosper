@@ -45,11 +45,29 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(severe.Frost&&severe.Units==Math.Max(1,mild.Units-1)&&severe.Grade==cold.Grade,"Mengenwirkung der Froststufe drei");  // ↳ Der Entwurf muss sofort auf die aktuelle Regel reagieren.
         var loaded=ReadOutlet(Reload(v));Check(loaded.Frost&&loaded.Grade==cold.Grade,"Frostgefahr bleibt nach Laden sichtbar");  // ↳ Es werden keine Vorschauzahlen im Hof gespeichert.
     }  // ↳ Ende der Gegenprobe für den Wetterwechsel.
+    static void OutletRemainder(Valley empty,int small){  // ↳ Vergleicht dieselben zwei geplanten Erbsen unter beiden Vertragsbedingungen.
+        foreach(bool partial in new[]{false,true}){  // ↳ Wechselt ausschließlich die Freigabe für die Teilmenge.
+            var farm=Reload(empty);Good(farm.RememberSowing(small,"pea",0));  // ↳ Merkt vier Quadratmeter ohne eine zweite Aussaat vor.
+            Good(farm.SignDeal(farm.DealQuote("pea",new(3,1),partial)));  // ↳ Der erste Termin liegt vor der Reife, zwei weitere liegen in der Frischezeit.
+            var plan=ReadOutlet(farm);var rows=plan.Pickups;  // ↳ Prüft die Bytefolge vor und nach der Berechnung.
+            Check(plan is {Units:2,Stock:0,Growing:0,Required:18,Pickups.Count:3}&&plan.Earliest==farm.F.Day+4&&  // ↳ Isoliert den Plan von Lagerware und anderen Beeten.
+                rows.All(r=>r.Required==6&&r.Partial==partial)&&rows[0] is {PlanReady:0,Planned:0,Missing:6},"Erste Abholung vor der Reife");  // ↳ Vor der Ernte tragen die zwei Stück nichts bei.
+            var ripe=rows[1];var next=rows[2];  // ↳ Vergleicht das erste passende Angebot und die verbleibende Ware.
+            Check(ripe.Day==plan.Earliest&&ripe is {Stock:0,Growing:0,PlanReady:2,Missing:4}&&ripe.Planned==(partial?2:0),  // ↳ Zwei passende Stücke zählen auch bei verweigerter Teilabholung zur Deckung.
+                $"Planmenge am Reifetag · erwartet 2, angezeigt {ripe.PlanReady}, zur Abholung {ripe.Planned}, fehlen {ripe.Missing}");  // ↳ Macht fehlende Stücke bei unverändertem Bedarf sichtbar.
+            Check(next.Day==ripe.Day+1&&next.Day<=plan.Until&&next.PlanReady==(partial?0:2)&&next.Planned==0&&  // ↳ Nur nicht abgeholte Stücke bleiben für den Folgeabend erhalten.
+                next.Missing==(partial?6:4)&&plan.Allocated==(partial?2:0)&&plan.Unsecured==(partial?0:2),"Restmenge einmalig zugeordnet");  // ↳ Die Summe zählt die beiden Stücke höchstens einmal.
+            var loaded=ReadOutlet(Reload(farm));  // ↳ Rekonstruiert die Vorschau aus der gespeicherten Vereinbarung.
+            Check(rows.SequenceEqual(loaded.Pickups)&&(loaded with{Pickups=rows})==plan,"Gleiche Abholvorschau nach Laden");  // ↳ Prüft alle Einzelwerte und Gesamtsummen.
+        }  // ↳ Ende der beiden Freigaben.
+        Console.WriteLine("OK ABHOLPLAN · sechs nötig, zwei passend, null oder zwei zur Abholung, vier fehlen, Rest am Folgeabend und nach Laden");  // ↳ Meldet nur die Vorschau, keine tatsächliche Buchung.
+    }  // ↳ Ende der Gegenprobe für Teilmengen.
     static void SeedOutlets(){  // ↳ Verbindet eine reale Teilfläche und eine echte Unterschrift ohne zusätzliche Absatzregel.
         const string k="pea";var v=Valley.Create(263);v.F.Money=520;v.F.Seeds[k]+=8;  // ↳ Genug Saat auch für die Gegenprobe mit engem Abstand.
         OutletWork(v,v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true));  // ↳ Legt ein zusammenhängendes Beet an.
         OutletWork(v,v.SplitBed(v.F.Tiles.Single().Id,false,3));  // ↳ Zwölf Quadratmeter links und vier rechts.
         int site=v.At(new(0,0))!.Id;var right=v.At(new(3,0))!;  // ↳ Der rechte Teil trägt bereits eine andere, echte Aussaat derselben Kultur.
+        OutletRemainder(v,right.Id);  // ↳ Prüft die kleine Fläche in Kopien vor dem bisherigen Anbau der beiden Seiten.
         OutletWork(v,v.Order("sow",right.At,k));Good(v.RememberSowing(site,k,0));  // ↳ Die linke Seite bleibt ein unverbindlicher Entwurf.
         var terms=v.DealQuote(k,new(2,1));var open=ReadOutlet(v);  // ↳ Eine Anfrage ohne Unterschrift ist keine gesicherte Nachfrage.
         Check(terms.Units==6&&open is {Units:6,Grade:1,Allocated:0,Unsecured:6,Pickups.Count:0}&&open.Earliest==v.F.Day+4&&open.Until==v.F.Day+6,"Erbsenmenge und Frische ohne Vertrag");  // ↳ Zwei Erntedurchgänge sind keine gleichzeitige Ernte.

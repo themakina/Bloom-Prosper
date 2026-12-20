@@ -866,3 +866,10 @@ chronikgericht3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Rueckhaltspiel|OK CHRO
 weltvergleich|TalTests/LogisticsMatrix.cs|TalTests/LogisticsMatrix.cs|Weltvergleichkern|OK WELTVERGLEICH ·|WorldYears
 rampenfahrt|Tal/CentrePanel.cs|Tal/HallChecks.cs|Weltvergleichspiel|OK RAMPENFAHRT ·|MixedDockChecks
 lebensmittelreserve|TalCore/TillQueue.cs|TalTests/HallTests.cs|Weltvergleichkern|OK LEBENSMITTELRESERVE ·|VillageFoodReserve
+standcharge|TalCore/Activity.cs|TalTests/PriceTests.cs|Hofpreisekern|OK STANDCHARGE ·|StandDispatch
+hofstandvergleich3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Hofpreisespiel|OK HOFSTANDVERGLEICH 3D ·|StandTrialChecks
+abholplan|TalCore/Deals.cs|TalTests/DealTests.cs|Abholplankern|OK ABHOLPLAN ·|OutletRemainder
+abholplan3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Abholplanspiel|OK ABHOLPLAN 3D ·|SeedPickupChecks
+rueckcharge|TalCore/Midnight.cs|TalTests/PriceTests.cs|Hofpreisekern|OK RÜCKCHARGE ·|StandDispatch
+zweitfracht|TalCore/Activity.cs|TalTests/PriceTests.cs|Hofpreisekern|OK ZWEITFRACHT ·|ParallelDispatch
+regaldifferenz|Tal/CentrePanel.cs|Tal/ShopChecks.cs|Hofpreisespiel|OK REGALDIFFERENZ ·|RackDifferenceChecks

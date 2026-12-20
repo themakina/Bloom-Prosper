@@ -31,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        CloseStandReview();  // ↳ Schließen und Hofwechsel verwerfen den Preisversuch samt Reiter.
         densityView=false;densitySite=0;  // ↳ Beim Menüwechsel bleiben nur die ausdrücklich gemerkten Saatvorgaben erhalten.
         seedOrigin=null;refocusSeed=false;  // ↳ Nur der direkte Saatrückweg übernimmt die Ansicht über den Menüwechsel hinweg.
         seedOutlet=OutletPage.Closed;  // ↳ Bei Fensterwechsel und Laden keine Absatzseite eines früheren Beets übernehmen.
@@ -333,6 +334,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von MeasureField
 
     void HideUnused(){  // ↳ Definiert die Aktion HideUnused
+        if(showingAccount&&!live.Contains("bids.price"))CloseStandReview();  // ↳ Auch vollständig entfallener Bestand beendet die Ansicht ohne Rückkehrknopf.
         invalidMeasures.RemoveWhere(id=>!live.Contains(id));  // ↳ Ruft invalidMeasures.RemoveWhere mit id=>!live.Contains(id) auf
         foreach(var (id,control) in fields)if(control.Visible&&!live.Contains(id)){  // ↳ Setzt HideUnused fort
             if(control is LineEdit l&&l.HasFocus()||control is SpinBox b&&b.GetLineEdit().HasFocus())DismissEdit();  // ↳ Ruft DismissEdit auf, falls control is LineEdit l&&l.HasFocus(…

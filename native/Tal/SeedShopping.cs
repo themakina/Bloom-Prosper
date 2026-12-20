@@ -104,10 +104,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Tag {pick.Day}   ·   {pickupIndex+1}/{p.Pickups.Count}",Left+56,324,Span-112,17,Green,true,true);  // ↳ Tag und Position in der Folge der Abende.
             Button(Left+Span-52,304,52,40,"›",()=>pickupIndex++,enabled:pickupIndex+1<p.Pickups.Count,control:"Spätere Abholung");  // ↳ Nur noch vereinbarte Termine anbieten.
             T($"{pick.Required} Stück ab Güte {Valley.Content.Quality[pick.Grade]}",Left,378,Span,17,Ink);  // ↳ Menge und Mindestgüte laut Vertrag.
-            T($"Im Haus {pick.Stock}   ·   aus Beeten {pick.Growing}",Left,418,Span,16,Ink);  // ↳ Verfügbare Mengen vor Entnahme an diesem Abend.
-            T($"Aus diesem Plan   ·   {pick.Planned}",Left,458,Span,18,Green,false,true);  // ↳ Nur die rechnerische Deckung aus der neuen Ernte.
-            T($"Danach fehlen   ·   {pick.Missing}",Left,500,Span,17,pick.Missing>0?Rust:Ink);  // ↳ Bei einer Lücke nicht von vollständiger Erfüllung ausgehen.
-            Hint("Nur passende Güte und frische Ware zählen. Das Budget im Dorf sichert keinen späteren Verkauf.",Left,549,Span,Fade,16,23);  // ↳ Abholung und freie Nachfrage sind verschiedene Absatzwege.
+            T($"Im Haus {pick.Stock}   ·   aus Beeten {pick.Growing}",Left,409,Span,16,Ink);  // ↳ Trennt Lager und bereits angebaute Ware vom Saatplan.
+            T($"Aus dem Plan passend   ·   {pick.PlanReady}",Left,440,Span,16,Ink);  // ↳ Zeigt auch passende Stücke, die für eine volle Übergabe nicht reichen.
+            T($"Davon zur Abholung   ·   {pick.Planned}",Left,472,Span,17,Green,false,true);  // ↳ Nennt nur den voraussichtlich abgeholten Anteil aus dem Plan.
+            T($"Zur Vollmenge fehlen   ·   {pick.Missing}",Left,504,Span,16,pick.Missing>0?Rust:Ink);  // ↳ Vergleicht die geforderte Menge mit allen passenden Quellen vor der Abholung.
+            T(pick.Partial?"Teilabholung vereinbart":"Nur vollständige Abholung",Left,536,Span,16,Ink,false,true);  // ↳ Erklärt, warum ein Rest am Folgeabend wieder verfügbar sein kann.
+            Hint("Nur frische Ware ab Mindestgüte zählt. Das Dorfbudget sichert keinen späteren Verkauf.",Left,565,Span,Fade,15,20);  // ↳ Unterscheidet die feste Abnahme von ungesicherter Nachfrage im Dorf.
         }  // ↳ Ende der Quellansichten.
         Button(Left,655,Span,44,seedOutlet==OutletPage.Overview?"Zum Saatplan":"Zur Absatzübersicht",BackFromOutlet,true);  // ↳ Kein möglicher Direktkauf und keine Aussaat auf der Vorschauseite.
     }  // ↳ Ende der Absatzvorschau.

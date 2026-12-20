@@ -10,7 +10,9 @@ public sealed record SeedDraft(int Site,BedSlice? Slice,string Crop,int Density)
         (Slice==null||Slice.Valid&&Slice.Parent<=Site);  // ↳ Jede weitere Teilfläche erhält eine höhere Kennung als ihr Stammbeet.
 }  // ↳ Ende des Aussaatentwurfs.
 public sealed record SeedReview(SeedDemand? Demand,int Preordered,string Block);  // ↳ Trennt fehlende Fläche, offene Vorbestellungen und die tatsächliche Freigabe.
-public readonly record struct OutletPickup(int Day,int Grade,int Required,int Stock,int Growing,int Planned,int Missing,bool Partial);  // ↳ Trennt je Abend das Soll, den verfügbaren Bestand und den angenommenen Beitrag der neuen Saat.
+public readonly record struct OutletPickup(int Day,int Grade,int Required,int Stock,int Growing,int Planned,int Missing,bool Partial){  // ↳ Beschreibt die Verteilung eines Abends im Saatplan ohne Speicherzustand.
+    public int PlanReady {get;init;}  // ↳ Passende Planware vor der Abholung. Planned enthält nur die davon voraussichtlich abgeholten Stücke.
+}  // ↳ Ende der Terminangaben im Saatplan.
 public sealed record SeedOutlet(int Units,int Grade,int Earliest,int Until,int Storage,int Stock,int Growing,int Required,  // ↳ Beschreibt die erste Ernte bei heutiger Aussaat und die heute freien Lagerplätze.
     int Allocated,int Unsecured,bool Frost,string Reason,IReadOnlyList<OutletPickup> Pickups);  // ↳ Nur eine Auskunft, keine Reservierung, Käuferzusage oder neue Speicherdaten.
 

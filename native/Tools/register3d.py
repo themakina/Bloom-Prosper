@@ -408,6 +408,14 @@ LOG.update(Bewuchsvergleichkern="Spielgefuehl-Linux")  # ↳ Der Saisonvergleich
 PROBE_TYPES.update(Bewuchsvergleichkern="Kern")  # ↳ Die Höfe laufen ohne Spieloberfläche.
 EVIDENCE.update(Bewuchsvergleichkern="Bewuchs und bytegleiche Spielstände an den Saisonwechseln")  # ↳ Die Prüfung vergleicht den durchlaufenden Hof mit der neu geladenen Kopie.
 
+LOG.update(Abholplankern="Hofpreise-Linux", Abholplanspiel="Hofpreise-Linux")  # ↳ Beide Abholproben stammen aus dem Hofpreislauf.
+PROBE_TYPES.update(Abholplankern="Kern", Abholplanspiel="Spiel")  # ↳ Vertragsrechnung und Bedienweg getrennt prüfen.
+EVIDENCE.update(Abholplankern="Abholmenge und Rest am Folgeabend nach Laden", Abholplanspiel="Drei Abholabende im Saatplan bei 120 % Schrift")  # ↳ Die Vorschau liefert keine Ware aus.
+
+LOG.update(Hofpreisekern="Hofpreise-Linux", Hofpreisespiel="Hofpreise-Linux")  # ↳ Beide Nachweise stammen aus derselben Prüffassung.
+PROBE_TYPES.update(Hofpreisekern="Kern", Hofpreisespiel="Spiel")  # ↳ Chargenbindung und Bedienweg getrennt belegen.
+EVIDENCE.update(Hofpreisekern="Reservierte Charge, Heimweg und Gegenbuchung", Hofpreisespiel="Preisvergleich am Hofstand und Wagenbeträge am Regal nach Laden")  # ↳ Die Preisprobe trifft keine automatische Anbieterentscheidung.
+
 LOG.update(Weltvergleichkern="Weltvergleich-Linux", Weltvergleichspiel="Weltvergleich-Linux")  # ↳ Der Weltvergleich läuft getrennt vom Bewuchsvergleich.
 PROBE_TYPES.update(Weltvergleichkern="Kern", Weltvergleichspiel="Spiel")  # ↳ Geprüft ist ein Teilversuch im Labor.
 EVIDENCE.update(Weltvergleichkern="100 Jahre mit Testware, vier Haushalten, Fachmarkt und Nachbarlieferungen sowie getrennte Kassenprobe zur Lebensmittelreserve", Weltvergleichspiel="Einzelfahrt an der Rampe und Restabholung nach Laden")  # ↳ Eine vollständige Betriebsbilanz der Nachbarn bleibt offen.

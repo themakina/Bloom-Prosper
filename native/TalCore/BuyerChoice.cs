@@ -106,6 +106,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Bids
     // One quote for the whole comparison. There is no cache in the
     // simulation: Ship obtains a new quote for the actual selected customer.
+    public bool SellerAvailable(bool staff)=>CanSell(staff?Helper:Player,staff);  // ↳ Eine Vormerkung kann die Übergabe bereits vor dem nächsten Zeitschritt blockieren.
     public StandSheet CompareStand(int id,string key,int q,int units,bool staff,decimal ask){  // ↳ Definiert CompareStand mit Rückgabetyp StandSheet
         var bids=Bids(id,key,q,units,ask);  // ↳ Initialisiert bids mit Bids(id,key,q,units,ask)
         var deals=new Dictionary<int,Trade>();  // ↳ Initialisiert deals mit ein neues Objekt vom Typ Dictionary<int,Trade>

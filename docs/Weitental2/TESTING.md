@@ -1,5 +1,28 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Hofpreise und Abholtermine
+
+[Spielcode 429bab32ef2b](https://github.com/themakina/Bloom-Prosper/commit/429bab32ef2b4f0255911d92e485507b89fb79aeac8c0634827ed15903d4195e) · [Prüfstand 284e5d12ba04](https://github.com/themakina/Bloom-Prosper/commit/284e5d12ba04a0b54c9a3065aa6a6a5b9d76a9c30e00567760c8d9c1faaa7dc5) · [Linux-Protokoll](Tests31/Hofpreise-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofpreise-Linux.txt 'Preisvergleich und gebundene Verkaufsware vor und nach dem Laden unter Linux. Strategien und Modellpreise bleiben offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --logik-personal --enterprise
+```
+
+**Fachmarkt → Regal.** Vier Erbsenportionen im Einkaufswagen kosten zusammen 42,00 €. Bei fünf Portionen gilt der Mengenrabatt auf die ganze Position. Der [Warenkorb](../../native/TalCore/ShoppingRoute.cs) steigt um 7,88 € auf 49,88 €. Beim Zurückstellen der fünften Packung muss er um denselben Betrag sinken. Vor und nach dem Laden mit dem [Kassenbeleg](../../native/Tal/ShopChecks.cs) vergleichen. Am Angebotstag mit zusätzlichem Kompost beide gerundeten Positionen prüfen. Das Guthaben ändert sich erst an der Kasse.
+
+**Am eigenen Hofstand.** [Preise testen](../../native/Tal/StandBids.cs) öffnen, 15,35 € merken und 15,34 € eingeben. Bei 120 % Schrift muss der erste Preis ohne Käufer bleiben und der zweite ein Gebot zulassen. 15,34 € für ein Stück abzüglich 4,00 € Herstellkosten ergeben 11,34 €. Die Vorschau, das Übernehmen ins Eingabefeld und ein ungültiger Preis mit drei Nachkommastellen lösen keine Zahlung aus. Die Menge wechseln, den Hof wechseln und eine zuständige Person losschicken. Nur für den noch gültigen Zustand darf ein Gebot übrig bleiben. Unter „Alle Gebote“ den Verkauf bestätigen. Auch nach dem Laden sind genau ein Zahlungseingang und die zugehörige Belastung des Käufers nötig.
+
+**Ladung und Heimweg.** Zwei gleichartige Ernten mit 4,00 € und 0,00 € Herstellkosten gegeneinander austauschen. Den Eingriff im laufenden Spiel vor der Abholung, nach dem Laden unterwegs und nach dem Abbruch wiederholen. Bei geänderter Ladung darf der Hof die ursprüngliche Ware nicht nochmals verkaufen oder den veränderten Stand sichern. Verdirbt ein Teil der Rückladung über Nacht, muss genau der übrige Teil gebunden bleiben, bis er wieder im Lager liegt. Für einen zweiten Verkauf übernimmt die jeweils andere Person den neuen Auftrag. Beide Rollen mit Mira und der Spielfigur belegen vor und nach Mitternacht zwei getrennte Ladungen und je einen tatsächlichen Verkauf. Die Probe betrifft die laufende Zuordnung und lässt das Speicherformat unverändert.
+
+**Saatplan → Absatz prüfen → Abholung.** Auf 4 m² Erbsen mit zwei erwarteten Stück planen. Drei Abende mit je sechs Stück verlangen. Am ersten Abend ist noch keine Erbse reif. Für den zweiten und dritten gelten die folgenden Ergebnisse. Die Vorschau verändert den Hof nicht.
+
+| Vertrag | Am zweiten Abend passend / abgeholt / fehlend | Am dritten Abend passend / abgeholt / fehlend |
+|---|---:|---:|
+| Nur vollständige Abholung | 2 / 0 / 4 | 2 / 0 / 4 |
+| Teilabholung erlaubt | 2 / 2 / 4 | 0 / 0 / 6 |
+
+Die Lücke zur geforderten Menge beschreibt den Plan. Die [Abrechnung](../../native/TalCore/Deals.cs) folgt dem geschlossenen Vertrag. Vorschau, Rückweg und erneutes Laden sind getrennt geprüft.
+
 ## Dorfhandel und Teilabholung
 
 [Spielcode 8cc2db58031d](https://github.com/themakina/Bloom-Prosper/commit/8cc2db58031d25fd423131ae677b724467fbbff58df48e1a4b9170447480b130) · [Prüfstand f803888f618c](https://github.com/themakina/Bloom-Prosper/commit/f803888f618cc29bc1ab2b970c7cf54de6d22d1278a6a7416efa8cf06ed732bd) · [Linux-Protokoll](Tests31/Weltvergleich-Linux.txt)

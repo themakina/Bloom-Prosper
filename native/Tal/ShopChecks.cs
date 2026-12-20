@@ -95,11 +95,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Desk.Text=previous;yield return 0;  // ↳ Für den anschließenden Einkauf die ursprüngliche Schriftgröße wiederherstellen.
         GD.Print($"OK SAATABSATZ 3D · Erbsen, drei Quellen, Rückweg per Taste und Schaltfläche, Hof unverändert · {controls} Bedienflächen");  // ↳ Nur den abgeschlossenen Bedienweg belegen.
     }  // ↳ Ende der Absatzprüfung im Spiel.
+    IEnumerable<int> SeedPickupChecks(byte[] empty){  // ↳ Öffnet beide Vertragsvarianten am selben leeren Teilbeet mit großer Schrift.
+        int controls=0;  // ↳ Zählt die geprüften Trefferflächen aller sechs Terminansichten.
+        foreach(bool partial in new[]{false,true}){  // ↳ Verwendet zweimal dieselbe Ausgangskopie.
+            var farm=ValleyStore.Decode(empty);  // ↳ Beginnt vor der Aussaat auf der rechten Teilfläche.
+            Must(farm.RememberSowing(farm.At(new(3,0))!.Id,"pea",0).Ok&&farm.SignDeal(farm.DealQuote("pea",new(3,1),partial)).Ok,"Vier Quadratmeter und drei Abende");  // ↳ Erzeugt einen echten Saatplan und die gewünschte Vertragswahl.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Nutzt die nach dem Laden gültigen Termine und Mengen.
+            SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;yield return 0;  // ↳ Ruft das gewählte Beet über den normalen Bedienweg auf.
+            var before=ValleyStore.Encode(V);  // ↳ Schließt Zeitfortschritt, Reservierung und Buchung während der Vorschau aus.
+            Hit("Absatz prüfen");yield return 0;Hit("Absatz Abholung");yield return 0;yield return 0;  // ↳ Öffnet den ersten Termin vor der Reife.
+            void Row(int offset,int ready,int take,int missing){  // ↳ Prüft ausschließlich die aktuell gezeichnete Zeile.
+                var shown=Ui.DisplayedOutlet??throw new InvalidOperationException("Abholung fehlt");  // ↳ Verlangt einen vorhandenen Abend.
+                var row=shown.Evening;  // ↳ Vergleicht Menge, Abholregel und Bedarf getrennt.
+                Must(shown.Plan.Units==2&&row.Day==V.F.Day+offset&&row.Partial==partial&&row is {Stock:0,Growing:0,Required:6}&&  // ↳ Prüft Tag, Vertragsart und fehlende Alternativware.
+                    row.PlanReady==ready&&row.Planned==take&&row.Missing==missing,$"Saatplan Tag {row.Day} · passend {row.PlanReady}, Abholung {row.Planned}, fehlen {row.Missing}");  // ↳ Erkennt eine verschwundene oder doppelt verplante Teilmenge.
+                controls+=Ui.AuditPremium();  // ↳ Prüft Bildschirmgrenzen und Überschneidungen der Bedienflächen.
+            }  // ↳ Ende der Prüfung einer Ansicht.
+            Row(3,0,0,6);  // ↳ Die Saat ist am ersten Termin noch nicht reif.
+            Hit("Spätere Abholung");yield return 0;yield return 0;Row(4,2,partial?2:0,4);  // ↳ Zwei Stück passen, aber nur ein Vertrag erlaubt die Übergabe.
+            Hit("Spätere Abholung");yield return 0;yield return 0;Row(5,partial?0:2,0,partial?6:4);  // ↳ Nach der Teilübergabe ist die Ernte verbraucht.
+            Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;yield return 0;  // ↳ Kehrt zum gleichen gemerkten Plan zurück.
+            Must(Ui.PlanningSeed&&before.SequenceEqual(ValleyStore.Encode(V)),"Beide Vertragswege ohne Wirkung auf den Hof");  // ↳ Bestätigt die unverbindliche Ansicht.
+        }  // ↳ Ende der beiden Spielerwege.
+        GD.Print($"OK ABHOLPLAN 3D · drei Termine, Voll- und Teilabholung, zwei passende Erbsen, unveränderter Hof · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet den geprüften Weg durch die Terminansicht.
+    }  // ↳ Ende des Abholvergleichs.
     IEnumerable<int> SeedEveningChecks(){  // ↳ Verfolgt die beiden Abholabende eines unterschriebenen Erbsenvertrags im geladenen Hof.
         phase="Saatplan und Abholabende";int previous=Desk.Text;Desk.Text=120;  // ↳ Nutzt große Schrift auf beiden Seiten.
         LoadWorld(Valley.Create(263));V.F.Money=520;V.F.Seeds["pea"]+=8;yield return 0;  // ↳ Wiederholt die Ausgangslage der Vertragsprobe im Kern.
         Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true).Ok,"Erbsenbeet anlegen");Drain();  // ↳ Baut ein zusammenhängendes Beet im Spiel.
         int site=V.At(new(0,0))!.Id;Must(V.SplitBed(site,false,3).Ok,"Beet in zwölf und vier Quadratmeter teilen");Drain();  // ↳ Links bleibt die größere Planfläche frei.
+        var empty=ValleyStore.Encode(V);  // ↳ Hält die beiden leeren Flächen für die gesonderte Teilmengenprobe fest.
         var right=V.At(new(3,0))!.At;Must(V.Order("sow",right,"pea").Ok,"Rechte Teilfläche ansäen");Drain();  // ↳ Zwei Stück stammen aus der bestehenden Kultur.
         Must(V.RememberSowing(site,"pea",0).Ok&&V.SignDeal(V.DealQuote("pea",new(2,1))).Ok,"Saat merken und zwei Abende vereinbaren");  // ↳ Sechs weitere Stück stammen nur aus dem Entwurf.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Bedienprobe beginnt erst nach dem Laden.
@@ -130,6 +155,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.DisplayedOutlet is {} restored&&restored.Evening.Day==day+4&&restored.Evening.Planned==4&&restored.Plan.Unsecured==2,"Abbruch gibt die bisherige Ernte frei");  // ↳ Die aktuelle Seite wird erneut aus dem Hof berechnet.
         var after=ValleyStore.Encode(V);Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;yield return 0;  // ↳ Kehrt zum ursprünglichen Entwurf zurück.
         Must(Ui.PlanningSeed&&V.Diary.Sowing?.Site==site&&Crop=="pea"&&Density==0&&after.SequenceEqual(ValleyStore.Encode(V)),"Zurück zum unveränderten Saatplan");  // ↳ Kein Kauf und keine Aussaat durch das Schließen.
+        foreach(var frame in SeedPickupChecks(empty))yield return frame;  // ↳ Behält die große Schrift auch für den Vergleich der Vertragsvarianten.
         Desk.Text=previous;GD.Print($"OK ABHOLABENDE 3D · sechs Erbsen, vier zur Abholung, zwei offen · beide Termine nach Laden, Rückweg, Rodung und Abbruch · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Gibt den Nachweis erst nach dem vollständigen Rückweg aus.
     }  // ↳ Ende der Prüfung über die sichtbaren Abholseiten.
     IEnumerable<int> SeedReturnChecks(){  // ↳ Prüft die Rückkehr über die tatsächlichen Schaltflächen nach einem Einkauf.
@@ -389,7 +415,54 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print($"OK SAATRÜCKWEG · {GetWindow().Size} · 120 % Schrift · Maus und Tastatur · Teilfläche, Dichte, Saatseite, Suche, Artikelseite, Kamera und Fokus · {controls} Bedienflächen ohne Buchung");  // ↳ Protokolliert ausschließlich die wirklich verwendete Fenstergröße.
         }finally{Desk.Text=previous;}  // ↳ Beeinflusst die nachfolgenden Verkaufsproben nicht.
     }  // ↳ Ende der Gegenprobe zum unbezahlten Saatentwurf.
+    IEnumerable<int> RackDifferenceChecks(){  // ↳ Vergleicht beide Regalhandlungen mit der tatsächlichen Kasse, auch am Angebotstag.
+        int previous=Desk.Text;Desk.Text=120;phase="Preisvergleich am Regal";  // ↳ Nutzt dieselbe schmale Seitenleiste bei vergrößerter Schrift.
+        try{  // ↳ Der nächste Prüfhof soll seine bisherigen Einstellungen behalten.
+            foreach(bool reduced in new[]{false,true}){  // ↳ Zuerst ohne Angebot, danach mit zusätzlichem Tagesnachlass auf die Mengenstaffel.
+                var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=500;int percent=0;  // ↳ Dieselbe Ausgangslage wie an der Kasse des Saatguthauses.
+                if(reduced){  // ↳ Der Kalender bestimmt die Aktion ohne Eingriff in die Preise.
+                    var offer=Enumerable.Range(1,40).Select(farm.OfferOfWindow).First(o=>o?.Supplier.Key=="saat")!;  // ↳ Greift nur auf einen tatsächlich stattfindenden Angebotstag zu.
+                    while(farm.F.Day<offer.From)Must(farm.Finish().Ok,"Bis zum Angebot des Saatguthauses spielen");  // ↳ Die Lieferungen des Markts laufen regulär weiter.
+                    percent=offer.Percent;  // ↳ Die unabhängige Erwartung rundet erst den Staffelpreis und danach die Angebotsstufe.
+                }  // ↳ Ende der Kalendervorbereitung.
+                LoadWorld(farm);Open("");yield return 0;  // ↳ Setzt den vorherigen Wagen und die Marktauswahl vollständig zurück.
+                Hit("Markthalle");Drain();yield return 0;Hit("Wagen Einkaufswagen");yield return 0;  // ↳ Ein echter Wagen erlaubt neben der Saat einen weiteren Artikel.
+                decimal cash=V.F.Money,extra=0;  // ↳ Vor der Bestätigung darf auch ein mehrteiliger Wagen keine Zahlung auslösen.
+                if(reduced){  // ↳ Mit Kompost zeigt die Summe wirklich den gesamten Wagen statt nur die Saatposition.
+                    Ui.MarketObject(V.Hall.Bay("compost").Shelf,true);yield return 0;Hit("Einpacken");Drain();yield return 0;  // ↳ Legt eine zweite Warengruppe in den Wagen.
+                    extra=V.TillQuote().Cost;Must(extra>0&&V.Off("compost")==0,"Kompost ohne Saatrabatt");  // ↳ Nimmt diesen unberührten Betrag in beide Endpreise auf.
+                }  // ↳ Ende der zweiten Warenposition.
+                decimal FourOrFive(decimal line)=>extra+Bloom.Euro.Round(line*(100-percent)/100);  // ↳ Wendet die Tagesstufe auf den bereits gerundeten Positionspreis an.
+                decimal four=FourOrFive(42m),five=FourOrFive(49.88m),change=five-four;  // ↳ Fünfmal 10,50 Euro abzüglich fünf Prozent ergibt 49,875 Euro vor Rundung.
+                Must(V.Off("pea")==percent&&V.SetCartLimit(five).Ok,"Wagenlimit auf den exakten Fünferpreis setzen");  // ↳ Gerade die letzte Packung muss noch in das Budget passen.
+                Ui.MarketObject(V.Hall.Bay("pea").Shelf,true);yield return 0;  // ↳ Am selben Regal werden später beide Richtungen geprüft.
+                Ui.Widget<SpinBox>("hall.count.number").Value=4;yield return 0;yield return 0;  // ↳ Die erste Auswahl liegt noch unter der Mengenstaffel.
+                Hit("Einpacken");Drain();yield return 0;  // ↳ Die Figur entnimmt vier Portionen und bezahlt noch nichts.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Ui.MarketObject(V.Hall.Bay("pea").Shelf,true);yield return 0;yield return 0;  // ↳ Ein erneuter Besuch zeigt als Auswahl wieder ein Stück.
+                Must(V.InCart("pea")==4&&V.TillQuote().Cost==four&&V.Cart?.Limit==five,"Vier Portionen und Wagenlimit nach Laden");  // ↳ Die Mengenstaffel gilt für die ganze Position.
+                var pristine=ValleyStore.Encode(V);int controls=Ui.AuditPremium();yield return 0;  // ↳ Der Vergleich selbst bleibt ohne Wirkung.
+                void Price(string action,decimal delta,decimal total){  // ↳ Die Erklärung des echten Knopfes muss dieselben Zahlen wie die Regalzeile ausgeben.
+                    string wanted=Bloom.Euro.Show(delta,true)+" → "+Bloom.Euro.Show(total);  // ↳ Bezieht die Richtung auf den unveränderten Wagen vor dem Klick.
+                    Must(Ui.HasAction(action)&&Ui.TipFor(action).Contains(wanted),$"Regal {action} · erwartet {wanted} · angezeigt {Ui.TipFor(action)}");  // ↳ Die alte Ansicht nennt hier nur die Reservierung.
+                }  // ↳ Ende des Abgleichs mit der sichtbaren Bedienhilfe.
+                Price("Einpacken",change,five);Must(pristine.SequenceEqual(ValleyStore.Encode(V)),"Vergleichen ohne Eingriff");  // ↳ Ohne Aktion steigt der Betrag nur um 7,88 Euro.
+                Hit("Einpacken");Drain();yield return 0;yield return 0;  // ↳ Erreicht genau die erste Mengenschwelle.
+                Must(V.TillQuote() is {Block:""} atLimit&&atLimit.Cost==five&&V.InCart("pea")==5,"Fünf Portionen zum angezeigten Endbetrag");  // ↳ Das Limit ist bis zum letzten Cent nutzbar.
+                Price("Rückgabe",-change,four);controls+=Ui.AuditPremium();  // ↳ Zurückstellen nimmt den Mengenrabatt auch für die übrigen vier Stück zurück.
+                Hit("Rückgabe");Drain();yield return 0;yield return 0;  // ↳ Tatsächlich eine Portion am selben Regal zurückstellen.
+                Must(V.TillQuote().Cost==four&&V.InCart("pea")==4&&V.F.Money==cash,"Rückweg auf vier ohne Zahlung");  // ↳ Die Differenz muss auch rückwärts stimmen.
+                Price("Einpacken",change,five);Hit("Einpacken");Drain();yield return 0;  // ↳ Die kontrollierte Menge für die wirkliche Zahlung wiederherstellen.
+                Hit("Gang 2");yield return 0;Hit("Kassenweg");Drain();yield return 0;  // ↳ Erst am Ende darf eine Zahlung erfolgen.
+                Must(V.F.Money==cash&&V.TillQuote().Cost==five&&V.PendingPurchase==null,"Vorschau bis zur Kasse unverbindlich");  // ↳ Weder Regal noch Kassenweg buchen Geld.
+                Hit("An der Kasse bezahlen");yield return 0;  // ↳ Der echte Kassenbeleg entscheidet über den Endbetrag.
+                Must(V.S.Retail!.LastSlip is {} bill&&bill.Lines.Sum(l=>l.Price)==five&&bill.Lines.Single(l=>l.Key=="pea").Price==five-extra&&  // ↳ Summiert unabhängig alle bezahlten Zeilen einschließlich des Komposts.
+                    V.F.Money==cash-five&&V.PendingPurchase!=null&&controls>0,"Ein Beleg und eine Zahlung zum Wagenpreis");  // ↳ Verhindert einen abweichenden Betrag bei der Übergabe an die Ausgabe.
+            }  // ↳ Beide Kalenderlagen sind vollständig durchgespielt.
+            GD.Print("OK REGALDIFFERENZ · 120 % Schrift, vier und fünf Erbsenportionen, 7,88 € hin und zurück, Tagesangebot mit Kompost, Laden, Wagenlimit und Kassenbeleg");  // ↳ Der Marker gilt erst nach beiden Zahlungen.
+        }finally{Desk.Text=previous;}  // ↳ Stellt die vorgefundene Schriftgröße wieder her.
+    }  // ↳ Ende der Regalprobe.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in RackDifferenceChecks())yield return frame;  // ↳ Prüft den Preis vor der Entnahme im gezielten Einkaufslauf und im vollständigen Spieltest.
         foreach(int frame in SeedBasketBackChecks())yield return frame;  // ↳ Prüft den Rückweg vor den bestehenden Warenkorb- und Abholungsproben.
         foreach(int frame in StoreTabChecks())yield return frame;  // ↳ Prüft die Navigation vor den fachlichen Einkaufswegen.
         foreach(var frame in FlowerChecks())yield return frame;
