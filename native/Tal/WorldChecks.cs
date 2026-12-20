@@ -770,12 +770,13 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
             "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],  // ↳ Für "apple" gilt ["roots","pick"]
             "coop"=>["hen_collect","hen_feed","hen_water","hen_care"],"kitchen"=>["jar"],_=>[]};  // ↳ Für "coop" gilt ["hen_collect","hen_feed","hen_water"…
         var kinds=new List<string>();  // ↳ Initialisiert kinds mit ein neues Objekt vom Typ List<string>
-        int deeds=0,barred=0,watered=0,counselled=0;  // ↳ Legt deeds, barred, watered, counselled vom Typ int an
+        int deeds=0,barred=0,watered=0,sitePrimary=0;  // ↳ Zählt die freien Handgriffe und die Standortansichten getrennt.
         (int site,string control)? ready=null;  // ↳ Initialisiert ready mit null
         var free=new List<(int site,string key)>();  // ↳ Initialisiert free mit ein neues Objekt vom Typ List<(int site,string key)>
         foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){  // ↳ Verarbeitet jedes b aus V.S.Sites.Where(s=>s.Owner==0&&Offered(s)…
             Inspect(b.Id,false);yield return 0;  // ↳ Ruft Inspect auf
             Must(Panel=="info"&&Target?.Id==b.Id,"Inspektor für "+b.Kind);  // ↳ Prüft Panel=="info"&&Target?.Id==b.Id
+            if(b.Grows)Must(Ui.DeedReady("Pflanzenrat")==null&&Ui.HasAction("Standort"),"Freie Standortprüfung ohne Beratung am "+b.Kind);  // ↳ Kontrolliert auch ernte- und jätebereite Pflanzen.
             var entries=V.ActionsAt(b.Id,Crop,Density);  // ↳ Initialisiert entries mit V.ActionsAt(b.Id,Crop,Density)
             foreach(var key in Offered(b)){  // ↳ Verarbeitet jedes key aus Offered(b)
                 var act=entries.Single(a=>a.Key==key);  // ↳ Initialisiert act mit den eindeutigen Treffer aus entries
@@ -791,11 +792,15 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
                 }  // ↳ Ende von Alternativzweig
             }  // ↳ Ende von Schleife über Offered(b)
             // One main action per card: the highlighted step of the menu, or the window when nothing is due.
+            if(b.Grows&&Offered(b) is not ["water"]&&V.F.Find(b.Id) is {} planted&&V.S.Water.Need(planted)>0){  // ↳ Ein trockenes Beet kann zugleich Jäten oder Ernten benötigen.
+                var manualWater=entries.Single(a=>a.Key=="water");  // ↳ Verwendet dieselbe Vorschau wie das Objektmenü.
+                Must(Ui.DeedReady("Beet gießen")==manualWater.Ready&&Ui.RoleOf("Beet gießen")==FaceRole.Primary,"Gießen neben Jäten oder Ernte ohne Beratung");  // ↳ Die Wassergabe bleibt mit demselben Sperrgrund oder als Handgriff erreichbar.
+            }  // ↳ Ende der kombinierten Pflegeprobe
             if(Offered(b) is ["water"]){  // ↳ Führt den Zweig aus, wenn Offered(b) is ["water"]
-                var main=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Pflanzenrat").Select(f=>f.Id).ToList();  // ↳ Initialisiert main mit eine Liste aus Ui.Faces.Where(f=>f.Role==FaceRole…
-                string want=entries.Single(a=>a.Key=="water").Primary?"Beet gießen":"Pflanzenrat";  // ↳ Initialisiert want mit je nach entries.Single(a=>a.Key=… entweder "Beet gießen" oder "Pflanzenrat"
-                Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");  // ↳ Prüft main.Count==1&&main[0]==want
-                if(want=="Beet gießen")watered++;else counselled++;  // ↳ Erhöht watered um eins, falls want=="Beet gießen"
+                var main=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Standort").Select(f=>f.Id).ToList();  // ↳ Ohne Modell konkurrieren nur die fachlich verfügbaren Handgriffe um die Hervorhebung.
+                string want=entries.Single(a=>a.Key=="water").Primary?"Beet gießen":"Standort";  // ↳ Ein feuchtes Beet führt zur Messung, ein trockenes zur Wassergabe.
+                Must(Ui.DeedReady("Pflanzenrat")==null&&main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want} ohne Modell");  // ↳ Verlangt genau einen Hauptknopf und keinerlei Beratung.
+                if(want=="Beet gießen")watered++;else sitePrimary++;  // ↳ Unterscheidet beide belegten Bedienwege.
             }  // ↳ Ende von Bedingung Offered(b) is ["water"]
             if(b.Kind is "coop" or "kitchen"){  // ↳ Führt den Zweig aus, wenn b.Kind is "coop" or "kitchen"
                 string opener=b.Kind=="coop"?"Stall öffnen":"Küche öffnen";  // ↳ Initialisiert opener mit je nach b.Kind=="coop" entweder "Stall öffnen" oder "Küche öffnen"
@@ -829,13 +834,13 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         string care=morning.FirstOrDefault(a=>a.Primary&&Offered(coop).Contains(a.Key))?.Label??"";  // ↳ Initialisiert care mit morning.FirstOrDefau… oder ersatzweise ""
         var mains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&(f.Id=="Stall öffnen"||morning.Any(a=>a.Label==f.Id))).Select(f=>f.Id).ToList();  // ↳ Initialisiert mains mit eine Liste aus Ui.Faces.Where(f=>f.Role==FaceRole…
         Must(care!=""&&mains.Count==1&&mains[0]==care,$"Hühnerstall am Morgen · Haupthandlung {string.Join(" / ",mains)} statt {care}");  // ↳ Prüft care!=""&&mains.Count==1&&mains…
-        // Nach dem Austrocknen führt der Gießknopf. Die Beratung bleibt erreichbar.
+        // Nach dem Austrocknen führt der Gießknopf. Der Standort bleibt ohne Beratung erreichbar.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         var thirsty=V.S.Sites.FirstOrDefault(s=>s.Owner==0&&Offered(s) is ["water"]&&V.ActionsAt(s.Id,Crop,Density).Any(a=>a.Key=="water"&&a.Primary));  // ↳ Initialisiert thirsty mit den ersten Treffer oder den Standardwert aus V.S.Sites
         Must(thirsty!=null,"Trockenes Beet am Morgen");  // ↳ Prüft „Trockenes Beet am Morgen“
         Inspect(thirsty!.Id,false);yield return 0;  // ↳ Ruft Inspect auf
-        var dryMains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Pflanzenrat").Select(f=>f.Id).ToList();  // ↳ Initialisiert dryMains mit eine Liste aus Ui.Faces.Where(f=>f.Role==FaceRole…
-        Must(dryMains.Count==1&&dryMains[0]=="Beet gießen"&&Ui.DeedReady("Pflanzenrat")==true,$"Trockenes Beet · Haupthandlung {string.Join(" / ",dryMains)} statt Beet gießen");  // ↳ Prüft dryMains.Count==1&&dryMains[0]=…
+        var dryMains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Standort").Select(f=>f.Id).ToList();  // ↳ Erfasst beide weiter frei verfügbaren Bedienwege.
+        Must(dryMains.Count==1&&dryMains[0]=="Beet gießen"&&Ui.HasAction("Standort")&&Ui.DeedReady("Pflanzenrat")==null,$"Trockenes Beet · Haupthandlung {string.Join(" / ",dryMains)} statt Beet gießen");  // ↳ Ohne Modell bleibt die tatsächliche Wassergabe vorrangig.
         int poured=V.Player.Jobs.Count;  // ↳ Initialisiert poured mit V.Player.Jobs.Count
         Hit("Beet gießen");yield return 0;  // ↳ Löst „Beet gießen“ im Test aus
         Must(V.Player.Jobs.Count==poured+1&&V.Player.Jobs[^1] is {Tool:"water"} pour&&pour.Id==thirsty.Id,"Gießauftrag aus dem Inspektor · "+V.Message);  // ↳ Prüft V.Player.Jobs.Count==poured+1&&V…
@@ -843,7 +848,7 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         Paused=false;  // ↳ Setzt Paused auf false
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",  // ↳ Gibt $"OK INSPEKTOR · {deeds}… aus
-            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · am feuchten Beet führt der Pflanzenrat ({counselled}), am trockenen Gießen ({watered}) · ",  // ↳ Übergibt $"{barred} gesperrt mit demselben Grund,…
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · am feuchten Beet führt der Standort ({sitePrimary}), am trockenen Gießen ({watered}) · ",  // ↳ Gibt die tatsächlich geprüften Hauptaktionen wieder.
             $"{ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",  // ↳ Übergibt $"{ready.Value.control} aus dem Inspektor…
             $"am Morgen ist {care} die Haupthandlung am Hühnerstall, sonst das Fenster");  // ↳ Übergibt $"am Morgen ist {care} die Haupthandlung…
     }  // ↳ Ende von WorldChecks

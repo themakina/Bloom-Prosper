@@ -46,6 +46,42 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
         }
     }
 
+    static void RhythmChecks(){  // ↳ Tagesprofile in derselben neuen Welt vergleichen, ohne feste Ankunftsminute.
+        var v=Valley.NewFarm(263);  // ↳ Derselbe Haushalt und dieselbe Straße für alle drei Wetterlagen.
+        var visits=new List<int>();var pauses=new List<int>();var pace=new List<float>();  // ↳ Nur tatsächlich beobachtete Wege und Wartezeiten zählen.
+        foreach(string weather in new[]{"sun","rain","snow"}){  // ↳ Gegenprobe mit derselben Welt und geändertem Tageswetter.
+            v.F.Weather=weather;v.F.Minutes=420;var saved=ValleyStore.Encode(v);  // ↳ Vollständiger Vergleich einschließlich Kasse, Waren und Handel.
+            var copy=Reload(v);var prior=new QuarterWalker?[v.QuarterSize];  // ↳ Die geladene Welt besitzt noch keinen vorberechneten Weg.
+            bool resumed=false;var starts=new List<int>();  // ↳ Zeitpunkte für die tatsächlich sichtbaren Aufbrüche des ersten Hauses.
+            int rounds=0,standing=0;float fastest=0;bool homeward=false;  // ↳ Jede Wetterlage getrennt auswerten.
+            for(int tick=0;tick<2880;tick++){  // ↳ Ein ganzer Tag in halben Spielminuten einschließlich der Nacht.
+                v.F.Minutes=copy.F.Minutes=tick*.5;  // ↳ Nur die Anzeigezeit ändern, keine fiktiven Geschäfte auslösen.
+                var people=v.QuarterWalks();  // ↳ Einen unveränderten Moment mehrfach abfragen.
+                if(!resumed&&v.F.Minutes>=420&&people.Any(w=>w.Walking)){copy=Reload(v);resumed=true;}  // ↳ Mitten im Gehen speichern und von genau dort weiter beobachten.
+                Check(people.SequenceEqual(copy.QuarterWalks())&&ReferenceEquals(people,v.QuarterWalks()),"Abweichender Tagesweg nach Laden oder in Pause");  // ↳ Position, Blick und Tätigkeit müssen übereinstimmen.
+                int seen=0;  // ↳ Bis zu sechzehn Haushalte lassen sich ohne zusätzliche Listen abgleichen.
+                foreach(var walker in people){  // ↳ Vollständige Hin- und Rückwege statt einzelner Stichzeiten prüfen.
+                    int bit=1<<walker.Home;Check((seen&bit)==0,"Haushalt doppelt unterwegs");seen|=bit;  // ↳ Kein gleichzeitiger Zweitausflug.
+                    if(prior[walker.Home] is {} last){  // ↳ Nur aufeinanderfolgende Schritte derselben Person vergleichen.
+                        float speed=(walker.At-last.At).Length()*2;  // ↳ Strecke je Spielminute.
+                        Check(speed<2.5f,"Sprung im Tagesweg");  // ↳ Auch der schnellste Regentag bleibt unter dieser Grenze.
+                        if(walker.Home==0&&walker.Purpose=="Zum Fachmarkt"&&!v.Hall.Indoors(new((int)Math.Floor(walker.At.X),(int)Math.Floor(walker.At.Y))))fastest=Math.Max(fastest,speed);  // ↳ Denselben Bewohner auf der offenen Straße messen.
+                    }else{rounds++;if(walker.Home==0)starts.Add(tick);}  // ↳ Erster sichtbarer Schritt nach Verlassen der eigenen Haustür.
+                    if(!walker.Walking)standing++;  // ↳ Reale Verweildauer am Regal in Halbschritten.
+                    homeward|=walker.Purpose=="Auf dem Heimweg";prior[walker.Home]=walker;  // ↳ Die Rückkehr darf auch bei Niederschlag nicht entfallen.
+                }  // ↳ Ende der sichtbaren Personen.
+                for(int i=0;i<prior.Length;i++)if((seen&(1<<i))==0)prior[i]=null;  // ↳ Zu Hause endet der aktuelle Rundgang.
+            }  // ↳ Ende der Tagesprobe.
+            v.F.Minutes=420;  // ↳ Vor dem Speichervergleich die ursprüngliche Uhrzeit wiederherstellen.
+            if(weather=="sun")Check(starts.Count==3&&starts[1]-starts[0]!=starts[2]-starts[1],"Starre Abstände zwischen den Ausflügen");  // ↳ Unterschiedliche Aufbrüche ohne Bindung an eine bestimmte Minute.
+            Check(resumed&&homeward&&prior.All(p=>p==null)&&ValleyStore.Encode(v).SequenceEqual(saved),"Heimweg, Nachtruhe oder unveränderter Hof");  // ↳ Reine Darstellung ohne neue Käufe.
+            visits.Add(rounds);pauses.Add(standing);pace.Add(fastest);  // ↳ Wetterlagen in derselben Reihenfolge sammeln.
+        }  // ↳ Ende der Wettergegenproben.
+        Check(visits[0]>visits[1]&&visits[1]>=visits[2]&&pauses[0]>pauses[1]&&pauses[1]>pauses[2],"Anzahl oder Verweildauer ohne Wetterwirkung");  // ↳ Kürzere Bummel und ganze entfallene Ausflüge.
+        Check(pace[1]>pace[0]&&pace[0]>pace[2]&&pace[2]>0,"Wetter verändert das Gehtempo nicht passend");  // ↳ Bei Regen schneller zum Markt, bei Schnee langsamer.
+        Console.WriteLine($"OK TAGESRHYTHMUS · Sonne, Regen, Schnee · {string.Join("/",visits)} Rundgänge · {string.Join("/",pauses.Select(n=>n*.5))} Personenminuten am Regal · Tempo, Heimkehr, Pause und Laden ohne Buchung");  // ↳ Messwerte direkt aus den Bewegungsdaten.
+    }  // ↳ Ende der Tagesprofile.
+
     static void QuarterChecks(){  // ↳ Verfolgt einen echten Hof vom Baustopp bis zum ersten zusätzlichen Haushalt.
         var v=Valley.Create(263);var initial=v.Settlement();var homes=v.QuarterHomes().ToArray();  // ↳ Die ersten Adressen müssen über den Zuzug hinaus gleich bleiben.
         Check(initial.Homes is 3 or 6 or 9&&initial.Residents==initial.Homes&&initial.StartHomes==initial.Homes,"Anfangsbelegung");  // ↳ Die bestehenden Handelshaushalte werden nicht dupliziert.
@@ -99,8 +135,48 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
         Console.WriteLine("OK ORTSWACHSTUM · Hofkauf, Baustopp, drei Tagesabschlüsse mit Laden, eine neue Adresse, durchgehende Haustürwege und Marktbummel");  // ↳ Belegt nur die abgeschlossenen Prüfschritte.
     }
 
+    static void LocalNameChecks(){  // ↳ Prüft Übernahme und Ablehnung unabhängig vom Vorhandensein eines lokalen Modells.
+        var v=Valley.NewFarm(263);  // ↳ Startet mit der normalen Belegung desselben Orts.
+        string founding=v.S.Village;  // ↳ Hält die ursprüngliche Bezeichnung für den Vergleich der Chronik fest.
+        var home=v.QuarterHomes()[0];  // ↳ Der erste Wohnplatz hat einen festen Namen, Standort und eine Hausnummer.
+        var path=v.QuarterRoute(0).ToArray();  // ↳ Zeichnet die tatsächliche Verbindung von der Haustür zum Markt auf.
+        v.F.Minutes=360;  // ↳ Die Person am ersten Wohnplatz erreicht um sechs Uhr den Markt.
+        var walk=v.QuarterWalks().Single(w=>w.Home==0);  // ↳ Füllt vor der Namenswahl auch den laufenden Spaziergang.
+        var original=ValleyStore.Encode(v);  // ↳ Erfasst alle Buchungen und den unveränderten Spielstand.
+        Check(v.S.LocalNames==null&&Reload(v).S.Village==founding,"Unbenannter Hof ohne zusätzliche Angaben");  // ↳ Die bisherige Form bleibt lesbar.
+        Check(Valley.ValidLocalName("Änne")&&Valley.ValidLocalName("Großau")&&Valley.ValidLocalName("Öl"),"Umlaute und Eszett");  // ↳ Erlaubt kurze Namen mit deutschen Buchstaben.
+        foreach(string bad in new[]{"","A","anna","ANNA","Jette ","Neu Dorf","A2","A·b","A\nB","Abcdefghijklmnopq",home.Name,v.S.People[2].Name,founding})  // ↳ Prüft Schreibweise, Länge und bereits belegte Namen.
+            Check(!v.CanName(0,bad)&&!v.AcceptName(0,home.Name,bad),"Unzulässiger Namensvorschlag");  // ↳ Die Bestätigung darf das Prüfergebnis nicht umgehen.
+        Check(!v.AcceptName(-2,founding,"Birkenhain")&&!v.AcceptName(v.QuarterSize,home.Name,"Jette")&&  // ↳ Verhindert Angaben außerhalb der tatsächlichen Belegung.
+            !v.AcceptName(0,"Veraltet","Jette")&&v.CanName(-1,"Birkenhain")&&v.CanName(0,"Jette")&&  // ↳ Ein neuer Vorschlag verändert den angezeigten Namen noch nicht.
+            ValleyStore.Encode(v).SequenceEqual(original),"Vorschläge und veraltete Auswahl ohne Wirkung");  // ↳ Prüft auch Guthaben, Uhrzeit und Statistik auf unveränderten Zustand.
+        Check(v.AcceptName(0,home.Name,"Jette")&&!v.AcceptName(0,home.Name,"Jutta")&&!v.CanName(1,"Jette"),"Einmalige Wahl am richtigen Wohnplatz");  // ↳ Die vorherige Auswahl ist nun veraltet.
+        Check(v.QuarterHomes()[0]==(home with{Name="Jette"})&&v.QuarterWalks().Single(w=>w.Home==0)==(walk with{Name="Jette"})&&  // ↳ Der Rufname erscheint noch in derselben Spielminute auch unterwegs.
+            v.QuarterRoute(0).SequenceEqual(path),"Umbenennung ohne Ortswechsel");  // ↳ Prüft die tatsächliche Verbindung zur unveränderten Anschrift.
+        Check(v.AcceptName(-1,founding,"Birkenhain")&&!v.CanName(1,"Birkenhain")&&v.AcceptName(-1,"Birkenhain","Birkenau"),"Zwei bestätigte Ortsnamen");  // ↳ Eine zweite Auswahl darf den ursprünglichen Namen nicht verdrängen.
+        var copy=Reload(v);  // ↳ Liest den vollständigen Spielstand mit beiden Namen.
+        Check(copy.S.Village=="Birkenau"&&copy.FoundingVillage==founding&&copy.QuarterHomes()[0].Name=="Jette"&&  // ↳ Vergleicht aktuellen Ort, Gründung und Bewohner.
+            copy.QuarterWalks().Single(w=>w.Home==0).Name=="Jette"&&copy.S.LocalNames?.Count==2,"Namen nach erneutem Laden");  // ↳ Die zweite Ortswahl erzeugt keinen weiteren Eintrag.
+        v.S.LocalNames=null;v.S.Village=founding;  // ↳ Nimmt nur in der Prüfkopie die beiden Namensangaben zurück.
+        Check(ValleyStore.Encode(v).SequenceEqual(original),"Namen verändern keine Buchung, Arbeit oder Statistik");  // ↳ Vergleicht den gesamten übrigen Speicherstand bytegenau.
+        void Reject(Action<State> change){  // ↳ Testet jede fehlerhafte Zuordnung in einer eigenen Kopie.
+            var bad=Reload(copy);change(bad.S);  // ↳ Ändert genau den zu prüfenden Teil des geladenen Zustands.
+            try{ValleyStore.Encode(bad);}catch(InvalidDataException){return;}  // ↳ Nur die reguläre Speicherprüfung darf die Probe bestehen lassen.
+            throw new InvalidOperationException("Ungültige Namensdaten gespeichert.");  // ↳ Ein angenommener Widerspruch ist ein Fehler.
+        }  // ↳ Ende der Gegenprobe
+        Reject(s=>s.LocalNames=null);  // ↳ Ein neuer Ortsname erfordert einen Beleg.
+        Reject(s=>s.Village="Fremdort");  // ↳ Prüft eine abweichende Anzeige.
+        Reject(s=>s.LocalNames!.Add(s.LocalNames![0]));  // ↳ Prüft einen doppelt gespeicherten Wohnplatz.
+        Reject(s=>s.LocalNames![0]=s.LocalNames![0] with{Index=copy.QuarterSize});  // ↳ Einen zukünftigen Wohnplatz gibt es noch nicht.
+        Reject(s=>s.LocalNames![0]=s.LocalNames![0] with{Original="Falsch"});  // ↳ Prüft die Bindung an den Weltstart.
+        Reject(s=>s.LocalNames![0]=s.LocalNames![0] with{Name="Birkenau"});  // ↳ Erkennt die doppelte Vergabe des Ortsnamens.
+        Reject(s=>s.LocalNames![0]=s.LocalNames![0] with{Name="Zwei Worte"});  // ↳ Prüft die Schreibweise auch an gespeicherten Daten.
+        Console.WriteLine("OK ORTSNAMEN · Ort und Rufname nach Bestätigung, laufender Weg, Gründung und Buchungen nach Laden erhalten");  // ↳ Nennt ausschließlich die geprüften Folgen der manuellen Namenswahl.
+    }  // ↳ Ende der Namensprobe
     public static void Run(){  // ↳ Definiert die Aktion Run
         VisitFrames();
+        LocalNameChecks();  // ↳ Prüft die Namenswahl auch im vollständigen Ortslauf.
+        RhythmChecks();  // ↳ Wetter und Tagesverlauf unabhängig vom Ortswachstum prüfen.
         QuarterChecks();  // ↳ Prüft die neue Siedlung getrennt von den vier Handelshaushalten.  // ↳ Sichert die Besuchszeiten auch in der vollständigen Ortsprobe.
         byte[] previous=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Markt0209.bloomtal"));  // ↳ Initialisiert previous mit File.ReadAllBytes(Path.Combine(AppContext…
         var old=ValleyStore.Decode(previous);  // ↳ Initialisiert old mit ValleyStore.Decode(previous)

@@ -296,7 +296,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             return mesh;  // ↳ Liefert mesh
         }  // ↳ Ende von Bake
 
-        float Height(float x,float z)=>Stations==null?Topsoil(x,z,variant):GardenHeight(x,z,variant);  // ↳ Height liefert je nach Stations==null entweder Topsoil(x,z… oder GardenHeight(x,z…
+        float Height(float x,float z)=>Bank!=null?Bank.Height(new(x,z),variant,out _,out _):  // ↳ Setzt auch Beikraut und einzelne Wurzeln auf die Böschung.
+            Stations==null?Topsoil(x,z,variant):GardenHeight(x,z,variant);  // ↳ Bewahrt die bisherige Höhe aller anderen Beete.
         V SoilPoint(float x,float z)=>new(x,Height(x,z),z);  // ↳ SoilPoint liefert eine neue Instanz mit (x,Height(x,z),z)
         // The same seed displaces a plant and its hollow. Keep row spacing
         // plausible even on the widest/most densely planted beds.

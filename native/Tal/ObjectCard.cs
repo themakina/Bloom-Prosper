@@ -136,11 +136,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(bedTitle.text,61,21,241,20,Milk,false,true);  // ↳ Ruft T auf
             Sign("drop",70,51,21,V.Game.Wet(bed)?Ice:Warning);  // ↳ Ruft Sign auf
             T(wetLine.text,86,51,122,18,Milk,false,true);  // ↳ Ruft T auf
-            bool counsel=place.Owner==0&&V.CanPlanMorning;  // ↳ Initialisiert counsel mit place.Owner==0&&V.CanPlanMorning
+            bool counsel=place.Owner==0&&V.CanPlanMorning&&CanAskPlant;  // ↳ Initialisiert counsel mit place.Owner==0&&V.CanPlanMorning
             readingSite=place;readingCounsel=counsel;  // ↳ Setzt readingSite auf place
             openReading??=()=>{  // ↳ Setzt openReading nur dann auf ()=>{ if(readingSite is not {}…, wenn der Wert fehlt
                 if(readingSite is not {} site||V.By(site.Id) is not {Grows:true} current)return;  // ↳ Beendet den Aufruf, falls readingSite is not {} site||V.By(site.Id…
-                if(readingCounsel&&V.CanPlanMorning&&current.Owner==0)OpenCounsel(current);  // ↳ Ruft OpenCounsel mit current auf, falls readingCounsel&&V.CanPlanMorning&&curren…
+                if(readingCounsel&&V.CanPlanMorning&&current.Owner==0&&CanAskPlant)OpenCounsel(current);  // ↳ Ruft OpenCounsel mit current auf, falls readingCounsel&&V.CanPlanMorning&&curren…
                 else App.Inspect(current.Id,true);  // ↳ Führt den Alternativzweig aus
             };  // ↳ Ende von anonyme Funktion
             ReadingLink("Feuchte am Beet",counsel?"Prüfen":"Details",  // ↳ Ruft ReadingLink auf

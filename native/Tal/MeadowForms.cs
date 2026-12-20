@@ -37,7 +37,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
     }  // ↳ Ende von EdgeLayer
     bool OpenCell(int x,int z){  // ↳ Definiert OpenCell mit Rückgabetyp bool
         int i=Index(x,z);  // ↳ Initialisiert i mit Index(x,z)
-        return (nextMask[i]|nextMask[i+1]|nextMask[i+2])==0;  // ↳ Liefert (nextMask[i]|nextMask[i+1]|nextMask[i+2])=…
+        return GrassSpace(nextMask,i);  // ↳ Entlang gemalter Beete entsteht kein treppenförmiger Meter-Saum.
     }  // ↳ Ende von OpenCell
     bool EdgesChanged(){  // ↳ Definiert EdgesChanged mit Rückgabetyp bool
         for(int i=0;i<mask.Length;i+=4)  // ↳ Wiederholt den Schritt, solange i<mask.Length
@@ -45,7 +45,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         return false;  // ↳ Liefert false
     }  // ↳ Ende von EdgesChanged
     void ScatterFlowers(int x,int z){  // ↳ Bestimmt je Wiesenmeter eine dauerhafte Wurzelposition unabhängig von angrenzenden Bauten.
-        if(density<1||!flowersHere[Index(x,z)])return;  // ↳ Hält gemähte Zellen und die kleinste Detailstufe frei von großen Blüten.
+        if(density<1||!flowersHere[Index(x,z)]||nextMask[Index(x,z)+2]!=0)return;  // ↳ Auf angeschnittenen Wiesenmetern keine zusätzlichen Blüten setzen.
         float share=density switch{1=>.036f,2=>.056f,_=>.078f};  // ↳ Höhere Dichten ergänzen Gruppen ohne bestehende Wurzeln zu verschieben.
         uint seed=borderSeed+467;  // ↳ Verwendet eine eigene Folge für Blüten statt der Nachbarschaft des Grasrands.
         float pick=Hash(x,z,seed);  // ↳ Gibt jeder Position eine feste Rangfolge für alle Darstellungsstufen.

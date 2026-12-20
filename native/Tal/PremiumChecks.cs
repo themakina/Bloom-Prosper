@@ -114,7 +114,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Gießvergleich");yield return 0;Must(Overlay=="water","Alle Beete");  // ↳ Löst „Gießvergleich“ im Test aus
         Hit("Gießvergleich");yield return 0;Must(Overlay=="","Einzelnes Beet");  // ↳ Löst „Gießvergleich“ im Test aus
         Hit("Feuchte am Beet");yield return 0;  // ↳ Löst „Feuchte am Beet“ im Test aus
-        Must(Panel=="nature"&&V.S.Water.Can==water,"Pflanzenrat ohne Verbrauch");  // ↳ Prüft „Pflanzenrat ohne Verbrauch“
+        Must(Panel=="info"&&Target is {Grows:true}&&Ui.HasAction("Standort")&&Ui.DeedReady("Pflanzenrat")==null&&V.S.Water.Can==water,"Feuchte führt ohne Modell zum Beet");  // ↳ Der Messwert öffnet die fachliche Ansicht ohne Beratungsaktion.
+        int observedBed=Selected;  // ↳ Verfolgt das konkrete Beet über beide Ansichten.
+        regions+=Ui.AuditPremium();  // ↳ Prüft die Anordnung der verbleibenden Handgriffe.
+        Hit("Standort");yield return 0;  // ↳ Die Standortmessung bleibt unabhängig vom Modell verfügbar.
+        Must(Panel=="nature"&&Ui.MeasuredSite==observedBed&&Ui.DeedReady("Pflanzenrat")==null&&Ui.HasAction("Natur Pflanzenverlauf"),"Standort ohne Beratung");  // ↳ Der Standort enthält auch keinen gesperrten Ratknopf.
+        regions+=Ui.AuditPremium();  // ↳ Prüft die freie Standortansicht ohne Modell.
+        Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Wechselt tatsächlich zum Verlauf desselben Beets.
+        Must(Ui.MeasuredSite==observedBed&&(Ui.ModeOf("Natur Pflanzenverlauf")&FaceMode.Selected)!=0&&Ui.DeedReady("Lokalen Rat fragen")==null&&V.S.Water.Can==water,"Pflanzenverlauf ohne Beratung und Wasserverbrauch");  // ↳ Die Bedienung bleibt bis zur Pflege passiv.
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         KeyPress(Key.F6);yield return 0;Must(Ui.HasCursor,"Tastaturfokus");  // ↳ Ruft KeyPress mit Key.F6 auf
@@ -213,6 +220,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(!Ui.HasAction("Meldung später")&&News.Any(n=>n.Path=="sow"&&!n.Read),"Verlauf ohne Wiederholung");  // ↳ Prüft „Verlauf ohne Wiederholung“
         Desk=desk;  // ↳ Setzt Desk auf desk
-        GD.Print($"OK HOFANSICHT · {GetWindow().Size} · Fläche {GetViewport().GetVisibleRect().Size} · {regions} Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden");  // ↳ Gibt $"OK HOFANSICHT · {GetWindow()… aus
+        GD.Print($"OK HOFANSICHT · {GetWindow().Size} · Fläche {GetViewport().GetVisibleRect().Size} · {regions} Ziele · Beet und Pflanzenverlauf ohne Modell, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden");  // ↳ Berichtet den tatsächlich durchlaufenen freien Bedienweg.
     }  // ↳ Ende von PremiumChecks
 }  // ↳ Ende von Main

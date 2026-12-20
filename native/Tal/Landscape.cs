@@ -169,6 +169,10 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         uniform bool petals;
         uniform bool understorey=false;
         uniform float reach = 48.;
+        // Die Maske bezieht sich auf die tatsächliche, auch im Wind bewegte Halmposition.
+        uniform sampler2D bed_cut : filter_nearest, repeat_disable;
+        uniform vec4 cut_rect = vec4(0.);
+        varying vec2 cut_uv;
         varying float dewdrop;
         varying vec3 shade;
         void vertex() {
@@ -252,8 +256,12 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
                 dewdrop=smoothstep(.06,.206,height)*smoothstep(.51,.96,growth);
                 if(understorey)shade*=vec3(.817,.879,.924);
             }
+            cut_uv=((MODEL_MATRIX*vec4(VERTEX,1.)).xz-cut_rect.xy)*cut_rect.zw;
         }
         void fragment() {
+            // Der Rest einer angeschnittenen Wiese bleibt bis an die Kontur durchgehend bewachsen.
+            if(cut_rect.z>0. && all(greaterThanEqual(cut_uv,vec2(0.))) && all(lessThan(cut_uv,vec2(1.)))
+                && textureLod(bed_cut,cut_uv,0.).r>.5)discard;
             vec3 up=VIEW_MATRIX[1].xyz;
             vec3 face=dot(NORMAL,up)<0.?-NORMAL:NORMAL;
             NORMAL=normalize(face+up*.48);
@@ -750,8 +758,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
     // maximum wind bend, to keep blades and flowers clear of beds and paths.
     readonly record struct Clump(int A,int B,int C,int D,Transform3D Pose)  // ↳ Definiert den Datensatz Clump
     {  // ↳ Beginn von Clump
-        static bool Free(byte[] pixels,int i)=>pixels[i]==0&&pixels[i+1]==0&&pixels[i+2]==0;  // ↳ Free liefert pixels[i]==0&&pixels[i+1]==0&&pixels[i+2]=…
-        public bool Visible(byte[] cells)=>Free(cells,A)&&Free(cells,B)&&Free(cells,C)&&Free(cells,D);  // ↳ Visible liefert Free(cells,A)&&Free(cells,B)&&Free(cells,C…
+        static bool Free(byte[] cells,int i,bool flowers)=>GrassSpace(cells,i)&&(!flowers||cells[i+2]==0);  // ↳ Blüten behalten ihre bisherige Wurzelprüfung, Gras wird innerhalb des Meters zugeschnitten.
+        public bool Visible(byte[] cells,bool flowers)=>Free(cells,A,flowers)&&Free(cells,B,flowers)&&Free(cells,C,flowers)&&Free(cells,D,flowers);  // ↳ Prüft die vier vom Büschel berührten Ecken.
     }  // ↳ Ende von Clump
     sealed class Sector  // ↳ Definiert die Klasse Sector
     {  // ↳ Beginn von Sector
@@ -772,7 +780,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             int count=0;  // ↳ Initialisiert count mit 0
             Floor=float.MaxValue;Ceiling=float.MinValue;  // ↳ Setzt Floor auf float.MaxValue
             foreach(var plant in Plants)  // ↳ Verarbeitet jedes plant aus Plants
-                if(plant.Visible(cells) && (Rate==100 ||  // ↳ Führt den Zweig aus, wenn plant.Visible(cells) && (Rate==100 ||…
+                if(plant.Visible(cells,Petals) && (Rate==100 ||  // ↳ Die Grasnarbe bleibt in angeschnittenen Wiesenmetern erhalten.
                     (int)(MathF.Abs(plant.Pose.Origin.X*239.7f+plant.Pose.Origin.Z*151.3f)*100)%100<Rate)){  // ↳ Verknüpft die Teilausdrücke mit <
                     var pose=plant.Pose;  // ↳ Initialisiert pose mit plant.Pose
                     if(Flowers!=null){  // ↳ Prüft die Wurzel unabhängig von der darüber geneigten Blüte.
@@ -968,6 +976,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             foreach(var mat in climates)mat.SetShaderParameter("climate",colours);  // ↳ Verarbeitet jedes mat aus climates
             climate=colours;  // ↳ Setzt climate auf colours
         }  // ↳ Ende von Bedingung climate!=colours
+        RefreshGrassCut(valley);  // ↳ Auch ein geänderter Umriss in denselben Metern muss die Grasmaske ersetzen.
         Array.Clear(nextMask);  // ↳ Leert Array
         foreach(var site in valley.S.Sites){  // ↳ Verarbeitet jedes site aus valley.S.Sites
             int channel=site.Kind=="path"?0:site.Grows?2:1;  // ↳ Initialisiert channel mit je nach site.Kind=="path" entweder 0 oder site.Grows?2:1
@@ -1000,7 +1009,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             if(terrainChanged||bloomChanged&&sector.Petals){sector.Update(nextMask,shown);continue;}  // ↳ Ein Schnitt allein verändert keine Grasgeometrie.
             if(unchanged)continue;  // ↳ Spart den Vergleich aller Gräser bei reinem Blütenwechsel.
             foreach(var plant in sector.Plants){  // ↳ Verarbeitet jedes plant aus sector.Plants
-                if(plant.Visible(mask)==plant.Visible(nextMask))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls plant.Visible(mask)==plant.Visible…
+                if(plant.Visible(mask,sector.Petals)==plant.Visible(nextMask,sector.Petals))continue;  // ↳ Nur die tatsächlich veränderten Instanzlisten neu aufbauen.
                 sector.Update(nextMask,shown);  // ↳ Ruft sector.Update auf
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             }  // ↳ Ende von Schleife über sector.Plants
@@ -1059,6 +1068,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         sectors.Clear();  // ↳ Leert sectors
         climates.Clear();meadowFinishes.Clear();density=-1;  // ↳ Leert climates
         climate=default;  // ↳ Setzt climate auf default
+        cuts.Clear();  // ↳ Beim Weltwechsel erhalten alle neuen Wiesenmaterialien ihre eigene Maske.
         Array.Clear(mask);  // ↳ Leert Array
         var wind=Finish(Wind,fibres);  // ↳ Initialisiert wind mit Finish(Wind,fibres)
         var leafWind=Finish(Wind,fibres);  // ↳ Initialisiert leafWind mit Finish(Wind,fibres)

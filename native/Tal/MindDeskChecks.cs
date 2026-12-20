@@ -130,6 +130,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.UseProbe(pending,new MachineLoad(.1,4096,512,.1));  // ↳ Der Prüfdienst benötigt kein externes Modell.
         var name=Ui.Widget<LineEdit>("model.name");  // ↳ Verfolgt das tatsächliche Eingabefeld beim Wechsel.
         Must(name.Visible&&!Ui.HasAction("Benchmark starten"),"Verbindung zuerst");  // ↳ Keine unbemerkte Testfreigabe auf der Verbindungsseite.
+        foreach(var frame in ModelSetupChecks())yield return frame;  // ↳ Nur in der Geräteansicht ohne Netzabruf prüfen.
         int controls=Ui.AuditPremium();  // ↳ Prüft Fenstergrenzen und Überlagerungen der Verbindung.
         Hit("Leistung und Test");yield return 0;  // ↳ Öffnet ausschließlich die Leistungseinstellungen.
         Must(!name.Visible&&Ui.GardenFieldFits&&Ui.HasAction("Benchmark starten")&&!pending.Started,"Leistungsseite ohne automatischen Versand");  // ↳ Inaktive Felder verdecken keine Bedienelemente.
@@ -419,9 +420,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK KOMPOSTWAHL · Beetwechsel, Sperrgrund, eine Portion und bestätigte Düngung am gewählten Beet");  // ↳ Kennzeichnet den Bediennachweis
         LoadWorld(Example());World.MorningView(V);  // ↳ Stellt ein Beet mit gültigen Alternativen bereit
         Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse für Abbruchprobe");yield return 0;  // ↳ Erlaubt nur eine Empfehlung
-        Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den direkten Pflanzenrat
         var answer=new ScriptedMind(_=>"water");  // ↳ Die feste Testantwort kennt weder Spielstand noch private Eingaben
         Ui.UseProbe(answer,new MachineLoad(0,0));  // ↳ Die erste Anfrage scheitert noch vor der Warteschlange
+        yield return 0;  // ↳ Gerätefreigabe vor dem Betreten des Rats anzeigen.
+        Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den direkten Pflanzenrat
         int before=Ui.GardenFinished;  // ↳ Die drei folgenden Anfragen dürfen zusammen nur einen Aufruf auslösen
         Hit("Lokalen Rat fragen");yield return 0;  // ↳ Fragt im echten Pflanzenfenster ohne Speicherreserve
         Must(Ui.GardenResult is {Kind:ReplyKind.Budget,Route:"Arbeitsspeicher"} blocked&&blocked.Times==default&&answer.Calls==0,"Lastsperre ohne Dienstzeiten");  // ↳ Ohne Übergabe darf keine Nullmessung entstehen

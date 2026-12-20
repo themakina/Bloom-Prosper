@@ -109,6 +109,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int VillageEdition;  // ↳ Legt VillageEdition vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? MarketShift;  // ↳ Alte Ortspläne enthalten keinen Versatz, neue speichern auch die Mittellage ausdrücklich.
     public string Name="Mila",Village="";  // ↳ Legt Name, Village vom Typ string an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<LocalName>? LocalNames;  // ↳ Speichert ausschließlich übernommene Namen, ältere Höfe behalten das bisherige Format.
     public bool Male,Lights=true;  // ↳ Legt Male, Lights vom Typ bool an
     public Farm Farm=new();  // ↳ Initialisiert Farm mit eine neue Instanz mit ()
     public Irrigation Water=new();  // ↳ Initialisiert Water mit eine neue Instanz mit ()

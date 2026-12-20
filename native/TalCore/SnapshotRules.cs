@@ -26,7 +26,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             extra=original.VillageInfill(s.Fishery.LaterLake);  // ↳ Setzt extra auf original.VillageInfill(s.Fishery.LaterLake…
             Require(extra!=null&&s.Sites.Contains(extra),"Dorfsee im Bestand");  // ↳ Prüft „Dorfsee im Bestand“
         }  // ↳ Ende von Bedingung s.Fishery.LaterLake!=0
-        Require(s.Village == original.S.Village && Valley.ValidRequests(f,original.F.World.Seed), "Region");  // ↳ Prüft „Region“
+        Require(Valley.ValidRequests(f,original.F.World.Seed), "Region");  // ↳ Prüft die ursprüngliche Handelsregion unabhängig von der aktuellen Bezeichnung.
         Require(s.Shifts >= 0 && s.Shifts <= f.Day && s.Trips is >= 0 and <= 4 &&  // ↳ Prüft „Schicht“
                 (s.Shifts == f.Day || s.Trips == 0) && s.Spoiled >= 0, "Schicht");  // ↳ Ergänzt die Argumente von Require
         s.Water.Validate();  // ↳ Ruft s.Water.Validate auf
@@ -96,6 +96,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         ValidateFarm(f, s, sites);  // ↳ Ruft ValidateFarm auf
 
         var valley = new Valley(s, applyWeather: loading);  // ↳ Initialisiert valley mit ein neues Objekt vom Typ Valley
+        Require(valley.ValidLocalNames(original.S.Village),"Ortsname oder Bewohner des Wohnviertels");  // ↳ Prüft die Namen nach den Wachstumsbelegen gegen die bereits rekonstruierte Gründung.
         Require(valley.ValidEarth(original.F.Next), "Gelände oder laufende Erdarbeiten");  // ↳ Prüft „Gelände oder laufende Erdarbeiten“
         if(s.Terrain!=null)foreach(var site in s.Sites.Where(b=>b.Fence!=null))  // ↳ Die Höhenkarte selbst wurde bereits auf gültige Ausmaße geprüft.
             foreach(var c in site.Cells())Require(s.Terrain.Flat(site with{At=c,Fence=null}),"Zaun auf unebenem Gelände");  // ↳ Auch überstehende Pfosten müssen eben stehen.

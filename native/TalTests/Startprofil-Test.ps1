@@ -7,7 +7,7 @@ $errors = $null  # ↳ Setzt $errors auf $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($script, [ref]$null, [ref]$errors)  # ↳ Setzt $ast auf [Management.Automation.Language.Pa…
 if ($errors) { throw "Startskript nicht lesbar: $($errors[0].Message)" }  # ↳ Prüft die Bedingung ($errors) { throw "Startskript nicht lesbar:…
 # Für die Einzelproben laden wir nur die Funktionen aus dem Starter.
-foreach ($name in 'Select-Profil', 'Get-Arbeitsspeicher', 'Get-VerifiedFile') {  # ↳ Lädt Profilwahl, Speichererkennung und die eigentliche Dateiprüfung.
+foreach ($name in 'Select-Profil', 'Get-Arbeitsspeicher', 'Get-VerifiedFile', 'New-ServerFolder') {  # ↳ Nur die vier isoliert prüfbaren Funktionen laden
     $definition = $ast.Find({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true)  # ↳ Setzt $definition auf $ast.Find({ param($node) $node…
     if (!$definition) { throw "Funktion $name fehlt im Startskript" }  # ↳ Prüft die Bedingung (!$definition) { throw "Funktion $name fehlt im…
     . ([scriptblock]::Create($definition.Extent.Text))  # ↳ Führt die Aufrufkette mit . fort.
@@ -66,8 +66,16 @@ Must ($lines.Count -ge 1 -and $lines[0] -eq 'Profil Klein' -and $failure -like '
 Must (!(Test-Path -LiteralPath $folder)) 'Ordner ohne -Herunterladen angelegt'  # ↳ Ergänzt Pick um Must (!(Test-Path -LiteralPath…
 function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwendung mit lokalen Testdaten ohne Modell oder Netz.
     function curl.exe {  # ↳ Ersetzt den externen Downloader nur innerhalb dieser Probe.
-        $index = [array]::IndexOf($args, '--output')  # ↳ Ermittelt die vom Starter angeforderte Zieldatei.
-        Must ($index -ge 0 -and $args[$index+1] -eq $part) 'Download muss zunächst in die Teildatei gehen'  # ↳ Schützt das endgültige Archiv vor ungeprüften Inhalten.
+        $index = [array]::IndexOf($args, '--output')  # ↳ Das simulierte Abrufziel aus den echten Argumenten lesen
+        Must ($index -ge 0 -and $args[$index+1] -eq $part) 'Download muss zunächst in die Teildatei gehen'  # ↳ Keine ungeprüfte Zieldatei anlegen
+        Must ($args[0] -eq '--disable' -and $args -contains '--continue-at' -and @($args | Where-Object { $_ -eq '=https' }).Count -eq 2) 'Abruf nur per HTTPS mit Fortsetzung'  # ↳ Erstaufruf und Weiterleitung absichern
+        Must ($lines.Count -gt 0 -and $lines[0] -like 'Internet erforderlich: Probe.zip*test.invalid*') 'Internethinweis fehlt vor dem Abruf'  # ↳ Der Hinweis muss vor dem ersten Byte ankommen
+        $attempts.Add($Name)  # ↳ Tatsächliche Aufrufe der Attrappe zählen
+        if ($interrupted) {  # ↳ Einen abgebrochenen Download ohne Netzwerk simulieren
+            [IO.File]::WriteAllText($part, 'ab')  # ↳ Zwei Bytes stehen für die spätere Fortsetzung bereit
+            Set-Variable -Name LASTEXITCODE -Value 28 -Scope 1  # ↳ Zeitüberschreitung wie beim Übertragungsprogramm melden
+            return  # ↳ Kein drittes Byte schreiben
+        }  # ↳ Ende der Unterbrechung
         [IO.File]::WriteAllText($part, 'abc')  # ↳ Verwendet drei bekannte Testbytes unabhängig vom Betriebssystem.
         Set-Variable -Name LASTEXITCODE -Value 0 -Scope 1  # ↳ Meldet dem Aufrufer eine technisch erfolgreiche Übertragung.
     }  # ↳ Ende des simulierten Downloads.
@@ -79,12 +87,33 @@ function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwend
     [IO.Directory]::CreateDirectory($Ordner) | Out-Null  # ↳ Verwendet den zuvor als unbenutzt geprüften Testordner.
     try {  # ↳ Räumt den Testordner auch bei abgewiesenen Dateien auf.
         $failure = $null  # ↳ Erwartet eine konkrete Ablehnung der falschen Prüfsumme.
-        try { $null = Get-VerifiedFile $name 'https://test.invalid/' ('0' * 64) } catch { $failure = $_.Exception.Message }  # ↳ Kontrolliert den Fehlerfall vor dem Umbenennen.
-        Must ($failure -like 'Pruefsumme falsch.*' -and [IO.File]::Exists($part) -and ![IO.File]::Exists($file)) 'Beschädigter Download freigegeben'  # ↳ Verlangt, dass die ungeprüfte Datei unveröffentlicht bleibt.
-        $verified = Get-VerifiedFile $name 'https://test.invalid/' $sha  # ↳ Prüft den Erfolgsfall mit passender Prüfsumme.
-        Must ($verified -eq $file -and [IO.File]::Exists($file) -and ![IO.File]::Exists($part)) 'Gültige Datei nicht übernommen'  # ↳ Verlangt genau die freigegebene Datei.
-        $Herunterladen = $false  # ↳ Prüft den folgenden Start ausschließlich aus dem vorhandenen Bestand.
-        Must ((Get-VerifiedFile $name 'https://test.invalid/' $sha) -eq $file) 'Offline-Prüfung gescheitert'  # ↳ Akzeptiert die unveränderte lokale Datei.
+        $lines=[Collections.Generic.List[string]]::new(); $attempts=[Collections.Generic.List[string]]::new()  # ↳ Ausgaben und Abrufe getrennt erfassen
+        $interrupted=$true  # ↳ Erster Anlauf mit bewusstem Abbruch
+        try { Get-VerifiedFile $name 'https://test.invalid/' $sha 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure=$_.Exception.Message }  # ↳ Die Attrappe liefert einen Verbindungsfehler
+        Must ($failure -like 'Download fehlgeschlagen*' -and [IO.File]::ReadAllText($part) -eq 'ab' -and ![IO.File]::Exists($file)) 'Unterbrochener Abruf wurde nicht bewahrt'  # ↳ Die Daten dürfen nicht als fertig gelten
+        $interrupted=$false; $lines.Clear(); $failure=$null  # ↳ Zweiter Anlauf mit falscher Prüfsumme
+        try { Get-VerifiedFile $name 'https://test.invalid/' ('0' * 64) 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure=$_.Exception.Message }  # ↳ Eine abweichende Datei bis zur Prüfung übertragen
+        Must ($failure -like 'Pruefsumme falsch.*' -and [IO.File]::Exists($part) -and ![IO.File]::Exists($file)) 'Beschädigter Download freigegeben'  # ↳ Der Start bleibt gesperrt
+        $lines.Clear()  # ↳ Die vollständige Teildatei ist für die richtige Prüfsumme bereits gültig
+        $verified=Get-VerifiedFile $name 'https://test.invalid/' $sha 6>&1  # ↳ Ohne weitere Verbindung zur fertigen Datei umbenennen
+        Must ($verified -is [string] -and $verified -eq $file -and [IO.File]::Exists($file) -and ![IO.File]::Exists($part) -and $attempts.Count -eq 2) 'Gültige Teildatei erneut geladen oder nicht übernommen'  # ↳ Kein neuer Internetbedarf
+        [IO.File]::Move($file,$part); [IO.File]::WriteAllText($part,'ab')  # ↳ Echte Fortsetzung mit einem unvollständigen Rest nachbilden
+        Get-VerifiedFile $name 'https://test.invalid/' $sha 6>&1 | ForEach-Object { $lines.Add("$_") }  # ↳ Der dritte Abruf liefert die vollständige Probe
+        Must ($lines[-1] -eq $file -and $attempts.Count -eq 3 -and ![IO.File]::Exists($part)) 'Fortsetzung scheitert'  # ↳ Ziel erst nach erfolgreicher Prüfung
+        $lines.Clear()  # ↳ Eine bereits vorhandene Datei darf keine weitere Netzankündigung erzeugen
+        $verified=Get-VerifiedFile $name 'https://test.invalid/' $sha 6>&1  # ↳ Auch mit erlaubtem Abruf die vorhandene lokale Datei bevorzugen
+        Must ($verified -is [string] -and $verified -eq $file -and $attempts.Count -eq 3) 'Gültige lokale Datei erneut angefordert'  # ↳ Keine weitere Übertragung
+        $Herunterladen = $false  # ↳ Abschließend wie beim gewöhnlichen Offline-Start prüfen
+        Must ((Get-VerifiedFile $name 'https://test.invalid/' $sha) -eq $file) 'Offline-Prüfung gescheitert'  # ↳ Eine vorhandene Datei reicht
+        $id=[guid]::NewGuid().ToString('N'); $bin=New-ServerFolder $Ordner $id  # ↳ Nur einen leeren Testordner ohne Server anlegen
+        try {  # ↳ Kollision und Pfadmissbrauch abweisen
+            Must ($bin -eq (Join-Path $Ordner ('cpu-'+$id))) 'Sitzungsname weicht ab'  # ↳ Erwartete Zuordnung zum Spiel
+            foreach ($bad in $id,'../anders') {  # ↳ Bereits verwendete Kennung und fremdes Verzeichnis
+                $rejected=$false  # ↳ Die Anlage muss mit einem Fehler abbrechen
+                try { $null=New-ServerFolder $Ordner $bad } catch { $rejected=$true }  # ↳ Ohne Schreibzugriff auf bestehende Ziele
+                Must ($rejected -and [IO.Directory]::Exists($bin)) 'Ungültige oder belegte Sitzung angenommen'  # ↳ Bestehendes Ziel bleibt erhalten
+            }  # ↳ Ende der Gegenproben
+        } finally { [IO.Directory]::Delete($bin) }  # ↳ Nur den eigenen leeren Testordner löschen
         [IO.File]::WriteAllText($file, 'abcd')  # ↳ Verändert die bereits freigegebene Datei für die Gegenprobe.
         $failure = $null  # ↳ Trennt den neuen Fehler von der ersten Ablehnung.
         try { $null = Get-VerifiedFile $name 'https://test.invalid/' $sha } catch { $failure = $_.Exception.Message }  # ↳ Prüft erneut, bevor ein Server starten könnte.
@@ -95,7 +124,8 @@ function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwend
         [IO.Directory]::Delete($Ordner)  # ↳ Entfernt ausschließlich den leeren Testordner.
     }  # ↳ Ende der Bereinigung.
 }  # ↳ Ende der Archivprüfung.
-Test-Archiv $folder  # ↳ Prüft die echte Dateiprüfung mit einem vorgegebenen Download.
+Test-Archiv $folder  # ↳ Ausgaben und Übertragung ausschließlich mit Attrappe testen
+Write-Output 'OK MODELLPAKET · Internethinweis vor Abruf, Unterbrechung, Fortsetzung, fertige Teildatei ohne Netz, Sitzung getrennt'  # ↳ Zusätzlicher eigener Prüfnachweis
 Write-Output 'OK MODELLARCHIV · Fehlerhafte Übertragung und veränderte lokale Datei abgewiesen, gültige Datei auch offline angenommen'  # ↳ Meldet den Umfang der netzlosen Probe.
 $gb = [math]::Round($ram / 1GB)  # ↳ Setzt $gb auf [math]::Round($ram / 1GB)
 Write-Output "OK STARTPROFIL · Auto wählt Klein unter 12 GiB, Gemma4 bei 16 und 32 GB und bei unbekanntem Speicher, Qwen4 ab 48 GB · Qwen4 auf 16 GB und Gemma4 auf 8 GB halten im CPU-Betrieb vor jedem Download an und starten nur mit -Trotzdem, im Hybrid- und GPU-Betrieb mit Hinweis · Klein auf jedem Rechner · dieser Rechner $gb GB, Auto wählt $expected, ohne -Herunterladen kein Ordner und kein Download"  # ↳ Ergänzt Pick um Write-Output "OK STARTPROFIL · Auto…

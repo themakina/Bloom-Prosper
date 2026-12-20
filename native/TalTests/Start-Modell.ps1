@@ -5,7 +5,8 @@ param(  # ↳ Legt Eingabeparameter für den Aufruf fest.
     [ValidateSet('CPU','Hybrid','GPU')][string]$Betrieb = 'CPU',  # ↳ Beschreibt den Parameter Betrieb = 'CPU'
     [ValidateRange(1024,65535)][int]$Port = 8080,  # ↳ Beschreibt den Parameter Port = 8080
     [ValidateRange(1,150)][int]$Schichten = 10,  # ↳ Beschreibt den Parameter Schichten = 10
-    [string]$Server, [string]$Ordner, [switch]$Herunterladen, [switch]$Pruefen, [switch]$Trotzdem  # ↳ Beschreibt den Parameter Trotzdem
+    [string]$Server, [string]$Ordner, [switch]$Herunterladen, [switch]$Pruefen, [switch]$Trotzdem,  # ↳ Bestehende Aufrufe ohne Spielprozess weiterhin erlauben
+    [ValidatePattern('^[0-9a-f]{32}\z')][string]$Sitzung  # ↳ Optionaler Ordnername des Spiels ohne freie Pfadbestandteile
 )  # ↳ Ende von Block oder Ausdruck
 Set-StrictMode -Version Latest  # ↳ Ergänzt den aktuellen Ausdruck um Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'  # ↳ Setzt $ErrorActionPreference auf 'Stop'
@@ -50,10 +51,13 @@ function Get-VerifiedFile([string]$Name,[string]$Address,[string]$Sha) {  # ↳ 
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) {  # ↳ Prüft die Bedingung (!(Test-Path -LiteralPath $path -PathType Leaf))
         if (!$Herunterladen) { throw "Datei fehlt: $Name. Download nur mit -Herunterladen." }  # ↳ Prüft die Bedingung (!$Herunterladen) { throw "Datei fehlt: $Name.…
         $temp=$path+'.part'  # ↳ Setzt $temp auf $path+'.part'
-        Write-Host "Lade $Name. Bei Unterbrechung denselben Befehl wiederholen."  # ↳ Gibt "Lade $Name. Bei Unterbrechung denselben Befehl… aus.
-        & curl.exe --fail --location --proto '=https' --proto-redir '=https' --retry 3 --continue-at - --output $temp $Address  # ↳ Ergänzt Get-VerifiedFile um & curl.exe --fail --location…
-        if ($LASTEXITCODE -ne 0) { throw "Download fehlgeschlagen: $Name" }  # ↳ Prüft die Bedingung ($LASTEXITCODE -ne 0) { throw "Download…
-        if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) { throw "Pruefsumme falsch. Teildatei pruefen: $temp" }  # ↳ Prüft die Bedingung ((Get-FileHash -LiteralPath $temp -Algorithm…
+        if (!(Test-Path -LiteralPath $temp -PathType Leaf) -or (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) {  # ↳ Auch einen Abbruch nach dem letzten Byte ohne erneuten Abruf auffangen
+            Write-Host "Internet erforderlich: $Name wird von $(([uri]$Address).Host) geladen. Danach ist die Nutzung offline moeglich."  # ↳ Ziel und Internetbedarf unmittelbar vor jedem echten Abruf nennen
+            Write-Host "Lade $Name. Bei Unterbrechung denselben Befehl wiederholen."  # ↳ Die vorhandene Teildatei beim erneuten Start fortsetzen
+            & curl.exe --disable --fail --location --proto '=https' --proto-redir '=https' --connect-timeout 20 --speed-limit 1024 --speed-time 90 --retry 3 --continue-at - --output $temp $Address  # ↳ Nur HTTPS ohne fremde curl-Vorgaben, Verbindungsfehler und Stillstand begrenzen
+            if ($LASTEXITCODE -ne 0) { throw "Download fehlgeschlagen: $Name. Internetverbindung pruefen und erneut starten. Die Teildatei bleibt erhalten." }  # ↳ Einen unterbrochenen Abruf nie zum Start freigeben
+            if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) { throw "Pruefsumme falsch. Kein Start. Vor einem neuen Download bitte $Name.part im Modellordner umbenennen." }  # ↳ Beschädigte Daten nicht verwenden oder ungefragt löschen
+        }  # ↳ Nur die vollständig geprüfte Datei darf den endgültigen Namen erhalten
         [IO.File]::Move($temp,$path)  # ↳ Beschreibt den Parameter path)
     } elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $Sha) {  # ↳ Wechselt zum Alternativzweig.
         throw "Abweichende Datei, kein Start: $Name"  # ↳ Bricht mit "Abweichende Datei, kein Start: $Name" ab.
@@ -88,16 +92,24 @@ if ($Profil -eq 'Qwen4') {  # ↳ Prüft die Bedingung ($Profil -eq 'Qwen4')
 if ($Server) { $Server=(Resolve-Path -LiteralPath $Server).Path }  # ↳ Prüft die Bedingung ($Server) { $Server=(Resolve-Path -LiteralPath…
 Write-Host "OK SHA256 $Profil"  # ↳ Gibt "OK SHA256 $Profil" aus.
 if ($Pruefen) { return }  # ↳ Prüft die Bedingung ($Pruefen) { return }
-$bin=$null  # ↳ Setzt $bin auf $null
-if (!$Server) {  # ↳ Prüft die Bedingung (!$Server)
-    $bin=Join-Path $Ordner ('cpu-'+[guid]::NewGuid().ToString('N'))  # ↳ Setzt $bin auf Join-Path $Ordner…
-    Expand-Archive -LiteralPath $archive -DestinationPath $bin  # ↳ Ergänzt Get-VerifiedFile um Expand-Archive -LiteralPath…
-    $Server=(Get-ChildItem -LiteralPath $bin -Recurse -File -Filter 'llama-server.exe' | Select-Object -First 1).FullName  # ↳ Setzt $Server auf (Get-ChildItem -LiteralPath $bin…
-}  # ↳ Ende von Get-VerifiedFile
-$layers=switch($Betrieb) { CPU { 0 } Hybrid { $Schichten } GPU { 999 } }  # ↳ Setzt $layers auf switch($Betrieb) { CPU { 0 }…
-Write-Host "Bloom Intelligence: $name auf 127.0.0.1 Port $Port. Schliessen mit Strg+C."  # ↳ Gibt "Bloom Intelligence: $name auf 127.0.0.1 Port… aus.
-Write-Host "Im Spiel unter Esc > Bloom Intelligence > Lokales Modell '$label' und Port $Port waehlen, Anfragen zulassen, speichern."  # ↳ Gibt "Im Spiel unter Esc > Bloom Intelligence >… aus.
-try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+function New-ServerFolder([string]$Root,[string]$Id) {  # ↳ Nur selbst erzeugte Serverordner zum späteren Aufräumen freigeben
+    if (!$Id) { $Id=[guid]::NewGuid().ToString('N') }  # ↳ Bei manueller Bedienung die Sitzungskennung selbst wählen
+    if ($Id -cnotmatch '^[0-9a-f]{32}\z') { throw 'Ungueltige Modellsitzung.' }  # ↳ Ausschließlich eine kurze hexadezimale Kennung zulassen
+    $target=Join-Path $Root ('cpu-'+$Id)  # ↳ Pro Start einen eigenen Unterordner im festgelegten Modellordner verwenden
+    New-Item -Path $target -ItemType Directory -ErrorAction Stop | Out-Null  # ↳ Ohne Überschreiben abbrechen, falls der Name schon belegt ist
+    return $target  # ↳ Erst nach erfolgreicher Neuanlage den Pfad an den Aufrufer geben
+}  # ↳ Ende der Sitzungsanlage
+$bin=$null  # ↳ Vor dem eigenen Entpacken ist kein Verzeichnis zum Löschen freigegeben
+try {  # ↳ Auch bei einem Fehler während des Entpackens nur den eigenen Ordner entfernen
+    if (!$Server) {  # ↳ Eigene vorinstallierte Server unverändert lassen
+        $bin=New-ServerFolder $Ordner $Sitzung  # ↳ Der Prozess besitzt nur den gerade neu angelegten Sitzungsordner
+        if ($Sitzung) { Write-Host "OK SITZUNG $Sitzung" }  # ↳ Bei Abbruch darf das Spiel genau diesen Ordner aufräumen
+        Expand-Archive -LiteralPath $archive -DestinationPath $bin  # ↳ Das zuvor geprüfte Archiv in das leere Ziel entpacken
+        $Server=(Get-ChildItem -LiteralPath $bin -Recurse -File -Filter 'llama-server.exe' | Select-Object -First 1).FullName  # ↳ Nur den entpackten Server dieser Sitzung verwenden
+    }  # ↳ Ende der Paketvorbereitung
+    $layers=switch($Betrieb) { CPU { 0 } Hybrid { $Schichten } GPU { 999 } }  # ↳ Die bisherige Gerätewahl beibehalten
+    Write-Host "Bloom Intelligence: $name auf 127.0.0.1 Port $Port. Schliessen mit Strg+C."  # ↳ Ausschließlich den lokalen Dienst ankündigen
+    if (!$Sitzung) { Write-Host "Im Spiel unter Esc > Bloom Intelligence > Lokales Modell '$label' und Port $Port waehlen, Anfragen zulassen, speichern." }  # ↳ Manuelle Einrichtung nur beim eigenständigen Start erklären
     # Without --cache-ram 0 the server keeps every request in a prompt cache of up to 8 GiB of host memory.
     # The game sends short, differing requests, so the cache only costs memory until the game's reserve blocks them.
     $localOptions = @('--no-webui')  # ↳ Behält für einen eigenen Server die bisher unterstützte Option bei.

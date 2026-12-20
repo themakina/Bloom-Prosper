@@ -229,6 +229,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Baut Beet und Pflanzengrafik aus dem Spielstand auf.
         var plant=V.F.Find(bed.Id)!;  // ↳ Liest die beladene Kultur erneut ein.
         Must(plant.Crop=="radish"&&V.By(bed.Id)!.Form!.Points.SequenceEqual(form.Points),"S-Kontur und Radieschen nach Laden");  // ↳ Prüft die vollständige freie Kontur.
+        GrassEdgeChecks(V.By(bed.Id)!);  // ↳ Verwendet die Geometrie des geladenen Beets.
         using var batch=World.CropLayer(bed.Id).SurfaceGetArrays(0);  // ↳ Liest die Wurzelpunkte aus dem tatsächlichen Pflanzenmodell.
         var pivots=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(batch[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan()).ToArray();  // ↳ Entschlüsselt die beiden lokalen Koordinaten pro Scheitelpunkt.
         var roots=new HashSet<Vector2>();  // ↳ Zählt jede Pflanze nur einmal.
@@ -237,6 +238,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK PINSELFÜLLUNG · sieben Breiten und Zentimeterwert, offener Rand, Schleife, zwei Bögen, Rücknahme, Radieschen und Wurzeln nach Laden");  // ↳ Bestätigt die freie Bedienfolge.
     }  // ↳ Ende von InkFillInput
 
+    void GrassEdgeChecks(Site bed){  // ↳ Das freihändig gezeichnete und wieder geladene S enthält zwei konkave Buchten.
+        var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Den wirklichen Wiesenknoten der Szene verwenden.
+        var outer=bed.Form!;land.Sync(V);  // ↳ Prüft die neue Fläche nach dem Laden einschließlich ihrer Grasnarbe.
+        Must(land.GrassEdgeMatches(outer),"Beide Buchten und Boden der S-Kurve");  // ↳ Die Kontur muss auch innerhalb angeschnittener Meter sichtbar bleiben.
+        Must(World.EarthRimChecks(bed.Id),"Leicht abgestufter Erdsaum ohne Bretter");  // ↳ Richtet sich nach den echten Dreiecken der geladenen Krume.
+        var trial=Valley.Create(263);  // ↳ Zweite Probe für dieselbe Meterbelegung mit anderer Kontur.
+        var a=new BedOutline(PlotStyle.InkBed,[new(0,0),new(100,0),new(100,70),new(0,70)]);  // ↳ Obere siebzig Zentimeter des Meters.
+        var b=new BedOutline(PlotStyle.InkBed,[new(0,30),new(100,30),new(100,100),new(0,100)]);  // ↳ Gleicher Meter und gleiche Fläche, anderer freier Rand.
+        Must(a.Problem==""&&b.Problem==""&&a.Cells.SequenceEqual(b.Cells),"Gemeinsamer Belegungsmeter");  // ↳ Die grobe Maske ist für beide Beete gleich.
+        trial.S.Sites.Add(new Site(900,"bed",a.Anchor,0,0){Form=a});land.Sync(trial);  // ↳ Nur die Darstellung des unabhängigen Probehofs synchronisieren.
+        Must(land.GrassEdgeMatches(a),"Oberer Teil des Meters");  // ↳ Unten bleibt die Wiese stehen.
+        trial.S.Sites[^1]=trial.S.Sites[^1] with{Form=b};land.Sync(trial);  // ↳ Keinerlei andere Belegungsänderung.
+        Must(land.GrassEdgeMatches(b),"Konturtausch bei identischer Meterbelegung");  // ↳ Alte Fläche wieder mit Gras füllen.
+        trial.S.Sites.RemoveAt(trial.S.Sites.Count-1);land.Sync(trial);  // ↳ Den letzten Umriss entfernen.
+        Must(land.GrassEdgeMatches(null),"Wiese nach Abriss vollständig");  // ↳ Auch das letzte leere Stück darf nicht in der Maske bleiben.
+        land.Sync(V);  // ↳ Die tatsächliche Ansicht wiederherstellen.
+        GD.Print("OK GRASKANTE · beide Buchten, Erdsaum, vier Dichten, geladenes S, Konturwechsel im selben Meter und Abriss");  // ↳ Geometrienachweis, unabhängig von der zusätzlichen Sichtprüfung.
+    }  // ↳ Ende der Konturprobe.
     IEnumerable<int> InkBedInput(bool moon){  // ↳ Verfolgt einen gezeichneten Beetrand vom Weltklick bis zum fertigen Boden.
         LoadWorld(Valley.Create(263));  // ↳ Beginnt auf der unbestellten Wiese ohne vorgewähltes Raster.
         void FrameBed(){  // ↳ Hält den gleichen Ausschnitt vor dem Zeichnen und nach dem Laden.
@@ -648,3 +667,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK Eckpunkte · Einfügen, Ziehen, UI-Abbruch, Löschen, Strg+Z/Y, Selbstschnitt, Vorlage, vier Handaufträge sowie Weg und Zaun mit Erstattung");  // ↳ Gibt "OK Eckpunkte · Einfügen, Ziehen… aus
     }  // ↳ Ende von PointChecks
 }  // ↳ Ende von Main
+
+public partial class Landscape  // ↳ Maskenvergleich für den nativen Spieltest.
+{  // ↳ Beginn der Wiesenprobe.
+    internal bool GrassEdgeMatches(BedOutline? form){  // ↳ Vergleicht die Scanlinien mit der unabhängigen Punktprüfung am sichtbaren Beetrand.
+        if(form==null)return cuts.Count==0&&cutRect==default&&ContinuousSod();  // ↳ Nach Abriss sind alle freien Wiesenmeter wieder verfügbar.
+        if(cuts.Count!=1||cuts[0]!=form||grassCut==null||form.Cells.Any(c=>!GrassSpace(mask,Index(c.X,c.Z))))return false;  // ↳ Auch jede angeschnittene Zelle braucht die echte Grasgeometrie.
+        var pixels=CutPixels(cuts,out int w,out int h,out var rect);  // ↳ Der gleiche Datenweg wie vor dem Hochladen in den Shader.
+        if(rect!=cutRect||w!=grassCut.GetWidth()||h!=grassCut.GetHeight())return false;  // ↳ Prüft die Texturgrenzen bei erneutem Laden.
+        int free=0,soil=0;  // ↳ Beide Seiten müssen vorkommen.
+        for(int z=2;z<h;z+=5)for(int x=2;x<w;x+=5){  // ↳ Ein unabhängiger Messpunkt alle fünf Zentimeter.
+            float u=rect.X+(x+.5f)/(w*rect.Z),v=rect.Y+(z+.5f)/(h*rect.W);  // ↳ Position des Texelzentrums in der Welt.
+            if(form.DistanceToRim(u,v)<.0001f)continue;  // ↳ Gleichstand direkt auf der Kante unterliegt der halboffenen Rasterkonvention.
+            if(form.Contains(u,v)){if(pixels[z*w+x]!=255)return false;soil++;}  // ↳ Auf der Erde darf kein Halm durchscheinen.
+            else{if(pixels[z*w+x]!=0)return false;free++;}  // ↳ Die freien Streifen gehören der Wiese.
+        }  // ↳ Ende des Punktvergleichs.
+        int previous=density;  // ↳ Keine Grafikeinstellung des Spielers verändern.
+        try{for(int level=0;level<4;level++){Density(level);if(!ContinuousSod())return false;}}  // ↳ Die sichtbaren Instanzlisten bleiben auf allen vier Stufen vollständig.
+        finally{Density(previous);}  // ↳ Ursprüngliche Dichte zurückholen.
+        return free>0&&soil>0;  // ↳ Leere Stichproben erkennen.
+    }  // ↳ Ende der Maskenprobe.
+}  // ↳ Ende der Wiesenprüfung.

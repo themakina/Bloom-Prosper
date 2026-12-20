@@ -65,6 +65,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der Testfreigabe
         LoadWorld(Example());Profile("botany");World.MorningView(V);yield return 0;  // ↳ Verwendet das trockene Gewächshaus des Schaugartens
         Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den Pflanzenrat
+        for(int i=0;i<500&&!Ui.HasAction("Lokalen Rat fragen");i++){OS.DelayMsec(5);yield return 0;}  // ↳ Der reale Modellname muss vor dem ersten Bedienversuch lokal bestätigt sein.
+        Must(Ui.HasAction("Lokalen Rat fragen"),"Dienst meldet nicht das gewählte Modell");  // ↳ Eine fehlende Kennung ist kein erfolgreicher Modellaufruf.
         foreach(int frame in Ask("botany.bed","Lokalen Rat fragen","Gießen bestätigen"))yield return frame;  // ↳ Prüft die manuelle Gießmöglichkeit
         LoadWorld(Valley.Create(263));V.F.Money=180;Profile("creative");yield return 0;  // ↳ Drei bezahlbare Entwürfe auf dem freien Hof
         SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;Hit("Sitzplatz gestalten");yield return 0;  // ↳ Öffnet die reguläre Vorschau

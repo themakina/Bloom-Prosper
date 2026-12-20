@@ -44,6 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             File.WriteAllText(DevicePath+".tmp",JsonSerializer.Serialize(draftDevice));  // ↳ Ruft File.WriteAllText auf
             File.Move(DevicePath+".tmp",DevicePath,true);  // ↳ Ruft File.Move auf
             if(device!=draftDevice){  // ↳ Erst ein erfolgreich gespeicherter Wechsel entzieht dem bisherigen Profil die Freigabe.
+                setupRequest=null;  // ↳ Eine neu gespeicherte Freigabe überstimmt jeden noch ausstehenden Installationswunsch.
                 StopBenchmark();  // ↳ Eine abgeschlossene Messung gilt nur für die bisherigen Einstellungen.
                 if(DailyPending&&(Device with{LongerGardenAdvice=draftDevice.LongerGardenAdvice})!=draftDevice)StopDaily();  // ↳ Nur die Gartenfrist betrifft die laufende Dorfentscheidung nicht.
             }  // ↳ Unverändertes Speichern erhält laufende Prüfungen und Tagesanfragen.
@@ -78,7 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GateNote
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
-        draftDevice=Device;SelectModule("market");  // ↳ Setzt draftDevice auf Device
+        CloseSetupPage();draftDevice=Device;SelectModule("market");  // ↳ Setzt draftDevice auf Device
     }  // ↳ Ende von OpenMind
     void SelectModule(string id){  // ↳ Definiert die Aktion SelectModule
         moduleId=id;mindCare=inspection=deskPreview=null;  // ↳ Setzt moduleId auf id
@@ -115,7 +116,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
         if(mindTab==tab)return;  // ↳ Ein weiterer Klick auf den offenen Reiter erhält laufende Prüfungen und eigene Planentscheidungen.
-        devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
+        CloseSetupPage();devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
         StopBenchmark();  // ↳ Verwirft die Messung beim Tabwechsel.
         ClearPlanner();ForgetAmends();mindTab=tab;forgetPrompt=false;forgetHabit="";  // ↳ Ruft ClearPlanner auf
     }  // ↳ Ende von OpenMindTab

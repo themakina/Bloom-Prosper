@@ -11,11 +11,12 @@ public sealed partial class Valley  // ↳ Die Spaziergänge haben keinen Zugrif
     readonly Dictionary<(Cell From,Cell To),List<Cell>> quarterLegs=[];  // ↳ Wiederkehrende Wege innerhalb der festen Halle teilen sich dieselbe geprüfte Schrittfolge.
     readonly List<QuarterWalker> visibleNeighbours=new(16);  // ↳ Der Anzeigepuffer reicht auch für das vollständig bebaute Viertel.
     int quarterDay=-1,quarterHomesPlanned;  // ↳ Weitere Häuser ergänzen den laufenden Plan, ohne die übrigen Bewohner zu versetzen.
+    string quarterWeather="";  // ↳ Das gespeicherte Tageswetter gilt für den gesamten Ausflug, unabhängig von Windböen und laufender Nachfrage.
     double quarterMinute=-1;  // ↳ Bei Pause und mehreren Ansichten derselben Spielminute genügt eine Berechnung.
 
     public IReadOnlyList<QuarterWalker> QuarterWalks(){  // ↳ Liefert die aktuelle Ansicht bis zur nächsten Abfrage mit geänderter Spielzeit.
         int homes=QuarterSize;  // ↳ Liest nur die Zahl der bewohnten Häuser und keine vollständige Siedlungsbilanz.
-        if(quarterDay!=F.Day||quarterHomesPlanned!=homes)PlanQuarterWalks(homes);  // ↳ Laden und Tageswechsel rekonstruieren die Wege ohne gespeicherte Bewegungsdaten.
+        if(quarterDay!=F.Day||quarterWeather!=F.Weather||quarterHomesPlanned!=homes)PlanQuarterWalks(homes);  // ↳ Auch eine Wettergegenprobe zur selben Minute erhält den passenden Tagesplan.
         if(quarterMinute==F.Minutes)return visibleNeighbours;  // ↳ Stehende Spielzeit hält Position, Blick und Tätigkeit fest.
         quarterMinute=F.Minutes;visibleNeighbours.Clear();  // ↳ Es erscheinen ausschließlich gerade unterwegs befindliche Personen.
         foreach(var tour in quarterTours){  // ↳ Die Termine eines Haushalts überschneiden sich nicht.
@@ -36,7 +37,10 @@ public sealed partial class Valley  // ↳ Die Spaziergänge haben keinen Zugrif
     }  // ↳ Ende der Ortsabfrage.
 
     void PlanQuarterWalks(int homes){  // ↳ Nur eine neue Tagesfolge oder zusätzliche Haustüren erfordern Wegsuchen.
-        if(quarterDay!=F.Day||homes<quarterHomesPlanned){quarterTours.Clear();quarterHomesPlanned=0;}  // ↳ Beim Tagwechsel wechseln auch die betrachteten Artikel.
+        if(quarterDay!=F.Day||quarterWeather!=F.Weather||homes<quarterHomesPlanned){quarterTours.Clear();quarterHomesPlanned=0;}  // ↳ Tageswechsel und Wettervorgaben übernehmen, vorhandene Nachbarn bei Zuzug in Ruhe lassen.
+        quarterWeather=F.Weather;  // ↳ Im Spiel wechselt dieses Wetter erst beim Tagesabschluss.
+        bool rain=quarterWeather=="rain",snow=quarterWeather=="snow";  // ↳ Im Regen zügiger zum Unterstand, bei Schnee vorsichtig über die Straße.
+        double outdoors=snow?.78:rain?1.06:1;  // ↳ In den Gängen bleibt das individuelle Tempo erhalten.
         quarterDay=F.Day;quarterMinute=-1;  // ↳ Eine neue Weltansicht ist selbst bei gleicher Uhrzeit erforderlich.
         var addresses=QuarterHomes();  // ↳ Übernimmt Namen und Hausnummern aus der realen Straßenfolge.
         var shelves=Hall.Bays.Where(b=>Hall.Local(b.Access) is {Z:>=-8 and <=0} or {Z:4,X:>=54})  // ↳ Hält die südwestliche Regalreihe direkt vor der Kasse für echte Einkäufe frei.
@@ -44,12 +48,20 @@ public sealed partial class Valley  // ↳ Die Spaziergänge haben keinen Zugrif
         int first=(int)(Mix(S.Seed,unchecked(5197+F.Day*13))%(uint)shelves.Length);  // ↳ Ein Tagesversatz verändert keine Zufallsfolge der Wirtschaft.
         for(int i=quarterHomesPlanned;i<homes;i++){  // ↳ Bei Wachstum behalten bereits anwesende Nachbarn ihre aktuellen Ziele.
             var street=QuarterRoute(i);  // ↳ Führt von der eigenen Haustür zum Anschluss des Vorplatzes.
-            int arrival=((i%3) switch{0=>360,1=>419,_=>520})+8*(i/3);  // ↳ Die ersten beiden Nachbarn sind um sieben Uhr im Markt, weitere folgen zeitversetzt.
+            int morning=((i%3) switch{0=>360,1=>419,_=>520})+8*(i/3);  // ↳ Der erste Morgen beginnt wie bisher mit zwei versetzten Besuchern.
+            uint rhythm=Mix(S.Seed,unchecked(6833+F.Day*37+i));  // ↳ Jede Haustür erhält ihren eigenen Tagesablauf, ohne den Zufall des Hofs weiterzuschalten.
+            int skip=snow&&(rhythm&2)==0?3:rain||snow?1+(int)(rhythm&1):0;  // ↳ Bei Regen entfällt ein späterer Ausflug, bei Schnee bleiben einige nach der Frühbesorgung zu Hause.
             double returned=0;  // ↳ Die nächste Runde beginnt erst nach der Rückkehr zur eigenen Haustür.
             for(int visit=0;visit<3;visit++){  // ↳ Morgens, mittags und am späteren Tag gibt es eigene Wege mit Rückkehr nach Hause.
-                int minimum=6+i%3;  // ↳ Längere Rundgänge der später eintreffenden Bewohner überbrücken den Wechsel zur nächsten Gruppe.
-                int stops=minimum+(int)(Mix(S.Seed,unchecked(2177+F.Day*67+i*3+visit))%(uint)(10-minimum));  // ↳ Je Besuch werden sechs bis neun verschiedene Regale betrachtet.
-                var tour=QuarterVisit(addresses[i],street,arrival+282*visit,shelves,first,stops);  // ↳ Plant alle Bewegungen im Voraus, unabhängig von der ersten sichtbaren Spielminute.
+                if(visit>0&&(skip==3||skip==visit))continue;  // ↳ Nur ganze Besuche entfallen, niemand verschwindet unterwegs.
+                int offset=visit switch{0=>0,1=>270,_=>555};  // ↳ Eigene Zeitfenster für den Vormittag, die Mittagsrunde und den späten Bummel.
+                int spread=visit switch{0=>9,1=>17,_=>23};  // ↳ Spätere Aufbrüche streuen stärker als der erste Weg.
+                int shift=F.Day==1&&i<2&&visit==0?0:(int)(Mix(rhythm,2017+visit)%(uint)(2*spread+1))-spread;  // ↳ Die beiden ersten Ankünfte bleiben beim Spielstart verlässlich.
+                int arrival=morning+offset+shift;  // ↳ Auch derselbe Haushalt kommt nicht in festem Abstand zum Markt.
+                int minimum=6+i%3;  // ↳ Individuelle Länge des Rundgangs vor der Wetteranpassung.
+                int stops=minimum+(int)(Mix(S.Seed,unchecked(2177+F.Day*67+i*3+visit))%(uint)(10-minimum));  // ↳ Ausgangswert vor der Anpassung an Tageszeit und Wetter.
+                stops=Math.Max(4,stops-(snow?3:rain?2:visit==2?1:0));  // ↳ Bei Niederschlag und kurz vor Feierabend weniger Regale besuchen.
+                var tour=QuarterVisit(addresses[i],street,arrival,shelves,first,stops,outdoors);  // ↳ Unterschiedliche Ankünfte ändern auch die tatsächliche Regalfolge.
                 if(tour==null||tour.Start<returned)continue;  // ↳ Eine fehlende Verbindung oder ein verspäteter Heimweg schließt eine zweite gleichzeitige Figur aus.
                 quarterTours.Add(tour);returned=tour.Start+tour.Steps[^1].Until;  // ↳ Auch der vollständige Rückweg zählt zur belegten Zeit.
             }  // ↳ Ende der Tagesfolge eines Bewohners.
@@ -57,7 +69,7 @@ public sealed partial class Valley  // ↳ Die Spaziergänge haben keinen Zugrif
         quarterHomesPlanned=homes;  // ↳ Die festen Wege auf Vorplatz und Hallenboden hängen nicht vom Umbau des Hofs ab.
     }  // ↳ Ende des Tagesplans.
 
-    QuarterTour? QuarterVisit(QuarterHome home,IReadOnlyList<Cell> street,int arrival,DisplayBay[] shelves,int shift,int stops){  // ↳ Baut einen geschlossenen Weg aus echten Straßen und begehbaren Hallenzellen.
+    QuarterTour? QuarterVisit(QuarterHome home,IReadOnlyList<Cell> street,int arrival,DisplayBay[] shelves,int shift,int stops,double outdoors){  // ↳ Baut einen geschlossenen Weg aus echten Straßen und begehbaren Hallenzellen.
         static Vector2 CentreOf(Cell cell)=>new(cell.X+.5f,cell.Z+.5f);  // ↳ Die Füße stehen auf der Zellmitte auch bei negativen Weltkoordinaten.
         const string going="Zum Fachmarkt",inside="Zum nächsten Regal",back="Auf dem Heimweg";  // ↳ Keiner der Wege täuscht einen Kauf vor.
         var current=street[0];double time=0;  // ↳ Die erste Position ist die Tür des eigenen Hauses.
@@ -66,7 +78,8 @@ public sealed partial class Valley  // ↳ Die Spaziergänge haben keinen Zugrif
         void Walk(Cell next,string purpose){  // ↳ Die vorgegebenen Straßen und die Wegsuche treffen sich in derselben Koordinate.
             if(current==next)return;  // ↳ Entfernt nur doppelte Anschlusspunkte ohne Weglänge.
             var delta=CentreOf(next)-CentreOf(current);  // ↳ Berücksichtigt auch die größere Länge einer Diagonalen.
-            time+=delta.Length()/speed*ClockRate;  // ↳ Bleibt synchron zur Spieluhr bei Pause und Zeitraffer.
+            double pace=Hall.Indoors(current)?speed:speed*outdoors;  // ↳ Nur Schritte im Freien richten sich nach dem Tageswetter.
+            time+=delta.Length()/pace*ClockRate;  // ↳ Weglänge und tatsächliches Tempo bestimmen die Dauer auch im Zeitraffer.
             steps.Add(new(time,CentreOf(next),Vector2.Normalize(delta),true,purpose));current=next;  // ↳ Richtet die Figur entlang ihres Schritts aus.
         }  // ↳ Ende des einzelnen Wegstücks.
         bool Leg(Cell target,string purpose){  // ↳ Auch zwischen den Regalen gelten Mauern, Einrichtungsgegenstände und geschlossene Ecken.

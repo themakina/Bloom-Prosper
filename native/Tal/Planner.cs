@@ -531,15 +531,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);  // ↳ Ruft Meter auf
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";  // ↳ Initialisiert t mit je nach tile.Crop=="" entweder "sow" oder tile.Ready?"harve…
             bool sow=t=="sow",dry=S.Water.Need(tile)>0;  // ↳ Legt sow, dry vom Typ bool an
-            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>ChooseSeedsAt(b),true);  // ↳ Bietet „Saatgut wählen“ als Aktion an, falls sow
-            else{  // ↳ Führt den Alternativzweig aus
-                // Ernte, Jäten und Gießen folgen dem Objektmenü. Ist Gießen die vorrangige Arbeit,
-                // führt der hervorgehobene Handgriff dorthin. Im Pflanzenrat bleibt die Dosierung frei.
-                bool lead=Deed(b,t,Left,412,100,48,t=="water"?null:!dry,16,t=="water"?"Beet gießen":null);  // ↳ Übernimmt die Hauptaktion des Objektmenüs und lässt den Pflanzenrat als zweite Möglichkeit erreichbar.
-                Button(Left+107,412,127,48,t!="water"&&dry?"Rat & Gießen":"Pflanzenrat",  // ↳ Bietet „Pflanzenrat“ als Aktion an
-                    ()=>OpenCounsel(b),!lead,size:16,control:"Pflanzenrat");  // ↳ Übergibt ()=>OpenCounsel(b)
-            }  // ↳ Ende von Alternativzweig
-            Button(Left+(sow?175:241),412,sow?172:106,48,"Standort",()=>OpenNature(b),size:16,  // ↳ Bietet „Standort“ als Aktion an
+            bool counsel=!sow&&CanAskPlant,extraWater=!sow&&!counsel&&t!="water"&&dry;  // ↳ Auch neben Ernte oder Jäten muss ein trockenes Beet ohne Modell gegossen werden können.
+            bool pair=counsel||extraWater,siteFirst=false;  // ↳ Zwei große Tasten reichen aus, wenn keine weitere Arbeit ansteht.
+            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>ChooseSeedsAt(b),true);  // ↳ Der Aussaatweg bleibt unverändert.
+            else{  // ↳ Folgt der Reihenfolge des Objektmenüs und seinen Sperrgründen.
+                bool lead=Deed(b,t,Left,412,pair?100:166,48,t=="water"?null:!dry,16,t=="water"?"Beet gießen":null);  // ↳ Hebt nötige Arbeit weiterhin hervor.
+                if(counsel)Button(Left+107,412,127,48,t!="water"&&dry?"Rat & Gießen":"Pflanzenrat",  // ↳ Der zusätzliche Zugang setzt eine örtliche Modellfreigabe voraus.
+                    ()=>OpenCounsel(b),!lead,size:16,control:"Pflanzenrat");  // ↳ Erst ein Klick prüft das Modell.
+                else if(extraWater)Deed(b,"water",Left+107,412,127,48,true,16,"Beet gießen");  // ↳ Verwendet dieselbe Vorschau und Ausführung wie das gewöhnliche Gießen.
+                else siteFirst=!lead;  // ↳ Ohne vorrangige Arbeit führt die Hauptaktion zum Standort.
+            }
+            Button(Left+(pair?241:175),412,pair?106:172,48,"Standort",()=>OpenNature(b),siteFirst,size:16,  // ↳ Standort und Verlauf bleiben unabhängig vom Modell verfügbar.
                 advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");  // ↳ Übergibt "Licht, Wind, Verlauf und Pflanzenpflege…
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){  // ↳ Ende von Bedingung b.Grows&&tile!=null
             var variety=Valley.Variety(b);int first=variety?.First??9;  // ↳ Initialisiert variety mit Valley.Variety(b)

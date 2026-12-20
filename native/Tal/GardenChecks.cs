@@ -520,8 +520,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK LÖWENZAHN · Vegetationskarte, Hungerwirkung, Doppelsperre, Mahd, vier Dichten und Laden");  // ↳ Meldet die vollständig geprüfte Bedienfolge.
     }  // ↳ Ende von DandelionChecks
 
+    IEnumerable<int> ModelSetupChecks(){  // ↳ Prüft die Bestätigungsseite unabhängig von Windows und ohne Netzabruf.
+        ModelSetup.CheckCommands();  // ↳ Nur die ausgewählten CPU-Pakete und ausdrücklich freigegebene Abrufe akzeptieren.
+        Must(BedService.CheckReplies(),"Modellliste, exakter Name, Kodierung und Größenlimit");  // ↳ Kein Erfolg allein durch eine offene Verbindung.
+        var prior=Ui.Endpoint;var bytes=ValleyStore.Encode(V);  // ↳ Rücknahme darf weder Gerät noch Hof verändern.
+        Hit("Einrichtung");yield return 0;Ui.AuditPremium();  // ↳ Alle Eingabeflächen mit dem tatsächlichen Layout prüfen.
+        Must(!Ui.HasAction("Herunterladen und starten")&&!Ui.HasAction("Geräteprofil speichern"),"Kein direkter Download");  // ↳ Keine implizite Einwilligung durch den Seitenwechsel.
+        Hit("Einrichten und starten");yield return 0;Ui.AuditPremium();  // ↳ Zeigt den belegten Downloadweg, ohne ihn auszuführen.
+        Must(Ui.HasAction("Herunterladen und starten"),"Zweite Entscheidung zum Download");  // ↳ Eine eigene Taste ist für den Abruf notwendig.
+        Choose("model.setup",1);yield return 0;  // ↳ Das Paket nach der Vorschau ändern.
+        Must(!Ui.HasAction("Herunterladen und starten"),"Freigabe an Paket binden");  // ↳ Ein größeres Modell verlangt eine neue Bestätigung.
+        Hit("Einrichten und starten");yield return 0;Hit("Download verwerfen");yield return 0;  // ↳ Abbruch vor dem ersten Zugriff.
+        Hit("Verbindung");yield return 0;  // ↳ Manuelle Verbindung weiterhin nutzbar.
+        Must(Ui.Endpoint==prior&&Ui.HasAction("Geräteprofil speichern")&&ValleyStore.Encode(V).SequenceEqual(bytes),"Paketvorschau ohne Profil- oder Hofänderung");  // ↳ Rückkehr verändert keine Freigabe.
+        GD.Print("OK MODELLSETUP · drei CPU-Profile, Paketwechsel und Abbruch ohne Abruf, lokale Modellkennung und Antwortgrenzen");  // ↳ Trennt den Bediennachweis von einer Windows-Installation.
+    }  // ↳ Ende der Einrichtungsprobe.
+    IEnumerable<int> AdviceAccessChecks(){  // ↳ Sperrt den vollständigen Pflanzenrat bei fehlendem Dienst oder entzogenem Recht.
+        LoadWorld(Example());World.MorningView(V);yield return 0;  // ↳ Vergleichbare trockene Tomaten unter Glas.
+        var glass=V.S.Sites.Single(b=>b.Kind=="glass");decimal total=V.S.Water.Total;  // ↳ Die Vorschau darf keinen Vorrat verändern.
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Beratung freigeben");  // ↳ Das Modul alleine genügt noch nicht.
+        Ui.ProbePlant(false);yield return 0;Hit("Feuchte am Beet");yield return 0;  // ↳ Ohne Gerätefreigabe zur normalen Detailansicht.
+        Must(Panel=="info"&&Selected==glass.Id&&!Ui.HasAction("Pflanzenrat")&&Ui.HasAction("Beet gießen"),"Manuelle Pflege ohne Modell");  // ↳ Die gewöhnliche Pflege darf nicht vom Dienst abhängen.
+        Hit("Standort");yield return 0;  // ↳ Auch der zweite Zugang bleibt ohne Modell geschlossen.
+        Must(!Ui.HasAction("Pflanzenrat")&&Ui.HasAction("Verlauf & Pflege"),"Standort ohne Fragefeld");  // ↳ Der Pflegeverlauf bleibt verfügbar.
+        var delayed=new TaskCompletionSource<bool>();CancellationToken pending=default;  // ↳ Eine verspätete Antwort nach dem Schließen absichtlich zustellen.
+        Ui.ProbePlant(true);Ui.ProbeBedReady=token=>{pending=token;return delayed.Task;};  // ↳ Keine externe Verbindung im automatisierten Lauf.
+        Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Auf die Dienstprüfung warten, ohne den Pflanzenrat zu öffnen.
+        Must(Ui.HasAction("Prüfung abbrechen")&&!Ui.HasAction("Lokalen Rat fragen"),"Kein Rat während der Dienstprüfung");  // ↳ Noch kein bedienbares Fragefeld.
+        Hit("Prüfung abbrechen");yield return 0;delayed.SetResult(true);yield return 0;  // ↳ Die vorherige Prüfung darf keinen neuen Reiter öffnen.
+        Must(pending.IsCancellationRequested&&!Ui.HasAction("Lokalen Rat fragen"),"Abbruch vor Rückmeldung");  // ↳ Nachweis der Abbruchweitergabe.
+        Ui.ProbeBedReady=_=>Task.FromResult(false);Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Ein freigegebenes Gerät ohne das gewählte Modell.
+        Must(!Ui.HasAction("Lokalen Rat fragen")&&Ui.HasAction("Verlauf & Pflege"),"Fehlender Dienst am Standort");  // ↳ Rückweg und Werte bleiben sichtbar.
+        Ui.ProbeBedReady=_=>Task.FromResult(true);Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Nur eine positive Probe lässt den Zugriff zu.
+        Must(Ui.HasAction("Lokalen Rat fragen")&&Ui.Widget<LineEdit>("bed.question").Visible,"Rat mit geprüftem Dienst");  // ↳ Echter Eingabeweg der Beratung.
+        Ui.ProbePlant(false);yield return 0;yield return 0;  // ↳ Entzug während des offenen Fensters.
+        Must(!Ui.HasAction("Lokalen Rat fragen")&&!Ui.Widget<LineEdit>("bed.question").Visible&&!V.Busy&&V.S.Water.Total==total,"Entzug ohne Wasserverbrauch");  // ↳ Kein Auftrag aus veralteter Berechtigung.
+        Ui.ProbeBedReady=null;Ui.EndProbe();Open("");  // ↳ Prüftechnik und temporäres Geräteprofil vollständig verwerfen.
+        GD.Print("OK RATZUGANG · manuelle Pflege ohne Modell, verspätete Antwort, Abbruch, fehlender Dienst, Zugang und Entzug ohne Auftrag");  // ↳ Kein echter Modellaufruf in dieser Probe.
+    }  // ↳ Ende der Zugangsprüfung.
+
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
+        foreach(var frame in AdviceAccessChecks())yield return frame;  // ↳ Offline-Bedienung vor den positiven Beratungsschritten prüfen.
         foreach(var frame in DandelionChecks())yield return frame;  // ↳ Prüft die Wiesenpflanze auf einem eigenen Startstand.
         foreach(var frame in FormChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FormChecks()
         foreach(var frame in BedStyleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BedStyleChecks()
@@ -534,6 +574,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         RoofChecks(glass);  // ↳ Ruft RoofChecks mit glass auf
         GlassSight(glass);  // ↳ Ruft GlassSight mit glass auf
         GroundChecks(glass);  // ↳ Ruft GroundChecks mit glass auf
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Pflanzenrat für die Gießprobe");  // ↳ Echte Freigabe des Fachbereichs.
+        Ui.UseProbe(new ScriptedMind(_=>"water"),new MachineLoad(.1,4096,512,.1));yield return 0;  // ↳ Die folgende Bedienprobe nutzt eine vorgegebene lokale Antwort.
         var label=Ui.ActionArea("Feuchte am Beet");  // ↳ Initialisiert label mit Ui.ActionArea("Feuchte am Beet")
         Must(label.HasArea()&&!label.Intersects(Ui.ActionArea("Karte"))&&!label.Intersects(Ui.ActionArea("Mehr")),  // ↳ Prüft „Beetanzeige verdeckt Schnellzugriff oder Kartenebene“
             "Beetanzeige verdeckt Schnellzugriff oder Kartenebene");  // ↳ Übergibt "Beetanzeige verdeckt Schnellzugriff oder…
@@ -728,7 +770,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.ConsultBed(tile.Id) is {CanPour:false} advice&&advice.Next.Contains("Nicht gießen")&&  // ↳ Prüft „Pflanzenrat nach dem Gießen“
             V.History(tile)?.Care is {Litres:3.5m},"Pflanzenrat nach dem Gießen");  // ↳ Ruft V.History mit tile auf
         GD.Print("OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden");  // ↳ Gibt "OK VERSICKERN · Strahlkontakt,… aus
-        GD.Print("OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe");  // ↳ Gibt "OK PFLANZENRAT · Standort,… aus
+        GD.Print("OK PFLANZENRAT · Standort, Prüfmodell, Menge, Abbruch, Bestätigung und Nässe");  // ↳ Gibt "OK PFLANZENRAT · Standort,… aus
         GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");  // ↳ Gibt "OK REGENMORGEN · Wiese 75 %,… aus
         Inspect(glass.Id,false);yield return 0;Hit("Pflanzenrat");yield return 0;  // ↳ Ruft Inspect auf
         Must(!Ui.HasAction("Gießen bestätigen")&&Ui.HasAction("Beetarbeit bestätigen")&&V.Player.Jobs.Count==0,  // ↳ Prüft „Bei ausreichender Feuchte nur die andere Pflege anbieten“
@@ -738,6 +780,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.Cancel();  // ↳ Ruft V.Cancel auf
         Must(tile.Weed&&w.Total==total+required,"Pflege abbrechen");  // ↳ Prüft „Pflege abbrechen“
         GD.Print("OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen");  // ↳ Gibt "OK PFLEGEWAHL · bei feuchter… aus
+        Ui.EndProbe();  // ↳ Die folgende Bauprobe verwendet keinen Beratungsdienst.
         SurfaceChecks();CropVariantChecks();  // ↳ Ruft SurfaceChecks auf
         Paused=true;  // ↳ Setzt Paused auf true
         var original=ValleyStore.Encode(V);  // ↳ Initialisiert original mit ValleyStore.Encode(V)
@@ -1168,3 +1211,11 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     internal bool BedLayersAt(int id,float y)=>Mathf.IsEqualApprox(topsoils[id].node.GlobalPosition.Y,y)&&  // ↳ BedLayersAt liefert Mathf.IsEqualApprox(topsoils[id].node…
         Mathf.IsEqualApprox(specimens[id].Mesh.ToGlobal(Vector3.Up*.098f).Y,y+.098f);  // ↳ Ruft Mathf.IsEqualApprox auf
 }  // ↳ Ende von WorldView
+
+public partial class Hud  // ↳ Gerätewechsel auf den lokalen Prüfhof beschränken.
+{  // ↳ Beginn des Zugangshelfers.
+    internal void ProbePlant(bool allowed){  // ↳ Keine Einstellung auf das Gerät schreiben.
+        if(!App.Testing)throw new InvalidOperationException();  // ↳ Nur für den internen Bedienlauf.
+        probeService=null;device=new(allowed);QueueRedraw();  // ↳ Bereitschaft getrennt von der gespeicherten Zugriffserlaubnis prüfen.
+    }  // ↳ Ende des temporären Gerätewechsels.
+}  // ↳ Ende der Zugriffshilfe.

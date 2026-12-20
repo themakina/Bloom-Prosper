@@ -47,6 +47,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] captions=["wirksame Sonnenstunden","Wind jetzt in m/s","Lufttemperatur","Wuchshöhe","Verdichtung","Bodenfeuchte"];  // ↳ Initialisiert captions mit ["wirksame Sonnenstunden","Wind jetzt in…
     internal void OpenNature(Site? site=null)  // ↳ Definiert die Aktion OpenNature
     {  // ↳ Beginn von OpenNature
+        EndCounsel();  // ↳ Auch ein erneuter Aufruf im selben Fenster verwirft die vorherige Dienstprüfung.
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;  // ↳ Setzt sampleCell auf je nach site!=null entweder Valley.CentreOf… oder V.Player.At…
         if(site?.Form?.Slice!=null&&V.At(sampleCell)?.Id!=site.Id)sampleCell=site.At;  // ↳ Bei schmalen Teilflächen kann die geometrische Mitte außerhalb der eigenen Kultur liegen.
         climateTab=0;  // ↳ Setzt climateTab auf 0
@@ -67,7 +68,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             PlantPlaceWindow(planted,seedling);return;  // ↳ Die Platzwahl erhält eine eigene Karte ohne überlagerte Naturansicht.
         }  // ↳ Ende von NatureWindow
         editingPlant=0;  // ↳ Verwirft einen nicht mehr gültigen Entwurf.
-        if(climateTab==4){BedWindow();return;}  // ↳ Führt den Zweig aus, wenn climateTab==4
+        if(bedNotice!=""&&(climateTab!=0||bedTarget!=MeasuredSite||!CanAskPlant))EndCounsel();  // ↳ Die Meldung gilt nur am betroffenen Standort.
+        if(climateTab==4){  // ↳ Prüft die Berechtigung vor dem Zeichnen auch bei einem unmittelbaren Profilwechsel.
+            if(PlantActive){BedWindow();return;}  // ↳ Zeigt die Frage nur für den bestätigten Standort.
+            EndCounsel();  // ↳ Ohne Freigabe bleiben die normalen Standortinformationen.
+        }
         Modal(104,48,1392,800,$"Feldbeobachtung   /   {F.Stamp}   /   Tag {F.Day}","Vegetation");  // ↳ Ruft Modal auf
         string[] tabs=["Standort","Pflanzenverlauf","Spielregeln","Bestand"];  // ↳ Initialisiert tabs mit ["Standort","Pflanzenverlauf"…
         for(int i=0;i<tabs.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tabs.Length
@@ -392,8 +397,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T($"Windlast um 14 Uhr   ·   Böen bis {Speed(day.Air.Gust)}   ·   kippt ab {Speed(day.Lodge)}   ·   bricht ab {Speed(day.Break)}   ·   {verdict}",671,578,778,17,Fade);  // ↳ Ruft T auf
             }else T($"Auswirkung   ·   zusätzlich {V.EvaporationLoss(bed!,reading)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);  // ↳ Ende von Bedingung showWind
             Hint(Diagnosis(reading.Causes,r),671,626,777,Ink,18,25);  // ↳ Ruft Hint auf
-            Button(669,711,791,47,BedQuestion(bed.Crop),()=>OpenCounsel(V.By(bed.Id)!),true,control:"Pflanzenrat");  // ↳ Bietet „Pflanzenrat“ als Aktion an
-            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,false);  // ↳ Bietet „Verlauf & Pflege“ als Aktion an
+            var cropForQuestion=bed!.Crop;  // ↳ Die Diagnose gehört zur aktuell angezeigten Kultur.
+            if(bedWorld!=null&&bedTarget==bed.Id){  // ↳ Das Beet bleibt während der ersten Prüfung ganz normal zugänglich.
+                T("Lokales Modell wird geprüft …",671,734,493,18,Ink);  // ↳ Bis zur Antwort erscheint kein Fragefeld.
+                CancelButton(1171,711,289,47,"Prüfung abbrechen",()=>EndCounsel(),size:17);  // ↳ Verwirft die offene Prüfung ohne Buchung und ohne Fensterwechsel.
+            }else if(bedNotice!=""){  // ↳ Bei einem Ausfall gibt es keine automatische Wiederholung.
+                Hint(bedNotice,671,717,774,Ink,17,22);  // ↳ Die übrigen Werkzeuge und der Pflanzenverlauf funktionieren weiterhin.
+            }else if(CanAskPlant){  // ↳ Die Standortkarte selbst kontaktiert das Modell niemals.
+                Button(669,711,791,47,BedQuestion(cropForQuestion),()=>OpenCounsel(V.By(bed.Id)!),true,control:"Pflanzenrat");  // ↳ Nur diese bewusste Auswahl startet die lokale Prüfung.
+            }
+            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,!CanAskPlant||bedNotice!="");  // ↳ Bietet „Verlauf & Pflege“ als Aktion an
             Button(917,781,236,43,"Pflanzenbuch",()=>OpenPlant(Valley.Atlas.Profiles[bed.Crop].Ref));  // ↳ Bietet „Pflanzenbuch“ als Aktion an
             Button(1163,781,297,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));  // ↳ Bietet „Beet und Werkzeuge“ als Aktion an
         }else{  // ↳ Ende von Bedingung planted
