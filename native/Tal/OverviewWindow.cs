@@ -82,7 +82,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var line=lines[i];  // ↳ Initialisiert line mit lines[i]
             float y=192+i*62;  // ↳ Initialisiert y mit 192+i*62
             Box(263,y+5,6,48,ChainTint(line.Level),3);  // ↳ Ruft Box auf
-            T(line.Title,283,y+2,206,19,Ink,false,true);  // ↳ Ruft T auf
+            if(line.Target=="deal"&&V.OnTheRoad.Count>0)LinkButton(281,y-1,205,32,"Lieferungen   ↗",()=>ShowOverview("freight"),size:16,control:"Übersicht Nachschub",advice:"Zur Nachbestellung im Fachmarkt. Zeigen öffnet die Vertragslücke.");  // ↳ Die gefährdete Hofabholung bleibt das vorrangige Ziel.
+            else T(line.Title,283,y+2,206,19,Ink,false,true);  // ↳ Ruft T auf
             T(overviewLevels[line.Level],283,y+30,206,15,line.Level>=2?Rust:Fade);  // ↳ Ruft T auf
             float width=line.Site>0||line.Person!=""?558:688;  // ↳ Initialisiert width mit je nach line.Site>0||line.Person!… entweder 558 oder 688
             T(line.Value,499,y+2,width,19,Ink);  // ↳ Ruft T auf
@@ -125,7 +126,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case "finance":OpenFinance();break;  // ↳ Behandelt den Wert "finance"
             case "staff":OpenStaff();break;  // ↳ Behandelt den Wert "staff"
             case "tasks":OpenStaff(1);break;  // ↳ Behandelt den Wert "tasks"
-            case "freight":OpenStore(pane:StorePane.Supply);break;  // ↳ Öffnet den Lieferplan direkt über die Hofübersicht.
+            case "freight":  // ↳ Eine Nachbestellung des Marktes darf den privaten Warenkorb nicht ändern.
+                var farm=V;var parent=detailReturn;bool rest=reviewBack;var focus=farm.SupplyFocus();  // ↳ Erneut am tatsächlichen Hof prüfen.
+                OpenStore(pane:StorePane.Supply);  // ↳ Ohne Artikelschlüssel öffnen, damit keine Einkaufsposition hinzukommt.
+                if(focus.Load is {} load){product=load.Key;storeQty=shoppingList.Find(x=>x.Key==product)?.Units??1;}  // ↳ Auch die Regalauskunft betrifft die betroffene Ware.
+                overviewOrder=focus.Load;overviewArrival=focus.Day;  // ↳ Vollständige Sendung einschließlich ursprünglicher Fälligkeit und Menge.
+                detailReturn=(farm,"Zur Betriebsübersicht",()=>{  // ↳ Der Einstieg in die Übersicht kann selbst einen Rückweg haben.
+                    if(V!=farm)return;OpenReview(OverviewTab,rest);detailReturn=parent;  // ↳ Bei Hofwechsel keine fremde Bestellung oder Navigation übernehmen.
+                });  // ↳ Ende des Rückwegs.
+                break;  // ↳ Kein Wechsel in einen anderen Handelsbereich.  // ↳ Öffnet den Lieferplan direkt über die Hofübersicht.
             case "deal":dealView=true;dealStamp=null;App.Open("village");SelectAgreement(V.DealPriority().Contract);break;  // ↳ Behandelt den Wert "deal"
             case "store":App.Open("shop");break;  // ↳ Behandelt den Wert "store"
             case "harvest":App.SwitchTool("harvest");break;  // ↳ Behandelt den Wert "harvest"
