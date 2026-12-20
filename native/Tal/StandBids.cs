@@ -5,13 +5,33 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int compareAt;  // ↳ Legt compareAt vom Typ int an
-    (Valley valley,int revision,int site,string key,int grade,int units,bool staff,bool valid,decimal asking,bool detail)? stallSignature;  // ↳ Legt stallSignature vom Typ (Valley valley,int revision,int site… an
+    (Valley valley,int revision,int site,string key,int grade,int units,bool staff,bool valid,decimal asking,bool detail,bool available)? stallSignature;  // ↳ Legt stallSignature vom Typ (Valley valley,int revision,int site… an
     Trade? marketQuote,localQuote;  // ↳ Legt marketQuote, localQuote vom Typ Trade? an
     IReadOnlyList<StandBid> standBids=[];  // ↳ Initialisiert standBids mit []
     readonly Dictionary<int,Trade?> personal=[];  // ↳ Initialisiert personal mit []
     internal StandEstimate? StandAccount {get;private set;}  // ↳ Die Ansicht benutzt dieselbe geprüfte Menge wie die Gebote.
     internal decimal StandLoss {get;private set;}  // ↳ Nur die Unterdeckung des selbst gesetzten Preises wird hervorgehoben.
     bool showingAccount;  // ↳ Ersetzt die Zusagen während des Blicks auf die Belege.
+    internal bool TestingPrices {get;private set;}  // ↳ Der Reiter gilt nur für den gerade geöffneten Vergleich.
+    internal readonly record struct StandTrial(decimal Unit,int Buyers,decimal? Revenue,decimal? Rest,string? Block);  // ↳ Keine Übergabe bedeutet unbekannte Beträge statt eines fiktiven Umsatzes.
+    internal StandTrial SavedTrial {get;private set;}  // ↳ Hält einen einzigen Stückpreis samt letzter Prüfung nur in diesem Fenster.
+    StandTrial typedTrial;  // ↳ Verwendet das Angebot aus der ohnehin berechneten Haushaltsliste.
+    internal StandTrial CurrentTrial=>showingAccount?typedTrial:default;  // ↳ Außerhalb der Ansicht gibt es keinen sichtbaren Preisversuch.
+    void CloseStandReview(){  // ↳ Der Rückweg belässt die normale Stückpreiseingabe im Handel.
+        SavedTrial=default;TestingPrices=false;showingAccount=false;  // ↳ Weder eine Reservierung noch eine Gesprächserinnerung entsteht.
+    }  // ↳ Ende der vorübergehenden Gegenüberstellung.
+    static StandTrial TestStandPrice(decimal unit,StandSheet sheet,decimal cost){  // ↳ Fasst nur Angebote für eine einzige Übergabe der gesamten Menge zusammen.
+        if(sheet.Deals.Values.FirstOrDefault() is {} offer)  // ↳ Beim festen Stückpreis ist der Erlös für alle erreichbaren Haushalte gleich.
+            return new(unit,sheet.Deals.Count,offer.Price,offer.Price-cost,null);  // ↳ Der Verkaufslohn ist noch nicht abgezogen.
+        var bids=sheet.Bids;  // ↳ Bezieht Ablehnungen aus der Fachrechnung, ohne neue Preisgrenzen festzulegen.
+        string reason=bids.Count==0?"Ware nicht frei. Bestand und Reservierungen prüfen.":  // ↳ Für diese Auswahl liegt kein möglicher Haushalt vor.
+            bids.Any(b=>b.Accepts)?"Übergabe gesperrt. Transport und Weg zum Stand prüfen.":  // ↳ Ein passender Haushalt allein sichert keine mögliche Lieferung.
+            bids.Any(b=>b.Reason=="Preis zu hoch")?"Über dem Gebot. Preis senken.":  // ↳ Ein erreichbarer Haushalt würde die Menge benötigen.
+            bids.Any(b=>b.Reason=="Etat zu klein")?"Etat zu klein. Preis senken oder weniger anbieten.":  // ↳ Eine kleinere Menge kann ins Budget passen.
+            bids.Any(b=>b.Reason=="Vorrat reicht")?"Bedarf zu gering. Weniger anbieten oder abwarten.":  // ↳ Ein niedrigerer Preis schafft keinen Bedarf.
+            "Kein Zugang. Weg zum Stand prüfen.";  // ↳ Für keinen Haushalt ist der Stand erreichbar.
+        return new(unit,0,null,null,reason);  // ↳ Eine ausgebliebene Übergabe erzeugt weder Erlös noch Verlust.
+    }  // ↳ Ende der Auswertung der aktuellen Angebote.
     long accountSerial;  // ↳ Eine echte Gesprächsabsage ändert das Gedächtnis auch ohne Warenbewegung.
     int explainedBid;  // ↳ Merkt den Haushalt, dessen Stückgebot im Vergleich geöffnet ist.
     IReadOnlyList<PricePart>? bidRows;  // ↳ Nutzt die Preiszeilen nur für die unveränderte Auswahl im pausierten Handel.
@@ -38,7 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Auswahl.
     bool MarketPriceWindow(){  // ↳ Bleibt innerhalb des Handels und behält die Auswahl beim Zurückgehen bei.
         if(marketRows.Count==0)return false;  // ↳ Ohne Auswahl bleibt der reguläre Handel sichtbar.
-        if(stallSignature is not {} sig||sig.valley!=V||sig.revision!=V.Revision||marketQuote is not {} offer||  // ↳ Verwirft die Aufschlüsselung nach Schließen, Laden oder Hofänderung.
+        if(stallSignature is not {} sig||sig.valley!=V||sig.revision!=V.Revision||sig.available!=V.SellerAvailable(sig.staff)||marketQuote is not {} offer||  // ↳ Verwirft die Aufschlüsselung nach Schließen, Laden oder Hofänderung.
             offer.K!=chosen||offer.Q!=grade||offer.Staff!=App.Staff||offer.Units!=App.Amount){  // ↳ Zeigt nie eine andere Güte oder die frühere Gesamtmenge an.
             marketRows=[];return false;  // ↳ Das Handelsfenster holt das passende Angebot.
         }  // ↳ Ende der Gültigkeitsprüfung.
@@ -107,13 +127,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // A frozen store only recomputes paths when the offer or the farm changes.
     // Ship always validates again, including the buyer, amount and route.
     void QuoteMarket(Site? stall,bool valid,decimal unit){  // ↳ Definiert die Aktion QuoteMarket
-        var signature=(V,V.Revision,stall?.Id??0,chosen,grade,App.Amount,App.Staff,valid,unit,compareAt!=0);  // ↳ Initialisiert signature mit (V,V.Revision,stall?.Id??0,chosen,grade…
+        bool available=V.SellerAvailable(App.Staff);  // ↳ Auch eine neue Vormerkung ohne Uhrfortschritt ändert die Verfügbarkeit.
+        var signature=(V,V.Revision,stall?.Id??0,chosen,grade,App.Amount,App.Staff,valid,unit,compareAt!=0,available);  // ↳ Initialisiert signature mit (V,V.Revision,stall?.Id??0,chosen,grade…
         long serial=S.Intelligence?.Serial??0;  // ↳ Erkennt eine Absage nach der Rückkehr aus dem Gespräch.
         if(signature==stallSignature&&accountSerial==serial)return;  // ↳ Keine erneute Chargenrechnung im unveränderten Fenster.
+        var old=stallSignature;  // ↳ Unterscheidet eine neue Auswahl von geänderten Geboten für dieselbe Ware.
+        if(old is not {} previous||previous.valley!=V||previous.site!=stall?.Id||previous.key!=chosen||previous.grade!=grade||  // ↳ Bindet den Versuch an Hof, Stand, Ware und Güte.
+            previous.units!=App.Amount||previous.staff!=App.Staff||compareAt==0)SavedTrial=default;  // ↳ Eine andere Menge oder ein anderer Transport benötigt einen eigenen Vergleich.
+        bool refreshSaved=SavedTrial.Unit>0&&(old?.revision!=V.Revision||old?.available!=available||accountSerial!=serial);  // ↳ Beim Tippen allein bleibt die geprüfte andere Seite unverändert.
+        typedTrial=default;  // ↳ Keine alten Beträge in einer neuen Prüfung.
         accountSerial=serial;  // ↳ Bezieht die Belegansicht auf die aktuellen Gespräche.
-        if(stallSignature==null||compareAt==0)showingAccount=false;  // ↳ Beim erneuten Öffnen mit der Gebotsliste beginnen.
+        if(stallSignature==null||compareAt==0)CloseStandReview();  // ↳ Ein neuer Aufruf beginnt immer im Rückblick.
         bool regional=compareAt==0&&valid&&unit==0;  // ↳ Nur die automatische Regionalabnahme braucht weder Haushaltsgebote noch eine Verlustwarnung.
         StandAccount=stall==null||regional?null:V.StandCosts(chosen,grade,App.Amount);  // ↳ Prüft die freien Chargen vor der Preiszusage.
+        if(StandAccount==null&&showingAccount)CloseStandReview();  // ↳ Ohne belegbare Kosten fällt auch die zugehörige Ansicht weg.
         StandLoss=valid&&StandAccount!=null?StandAccount.LossAt(unit):0;  // ↳ Leere und fehlerhafte Eingaben lösen keinen Verlust aus.
         if(stallSignature==null||compareAt==0)explainedBid=0;  // ↳ Beginnt jeden neuen Vergleich in der Übersicht.
         bidRows=null;  // ↳ Verwirft überholte Preiszeilen nach Änderungen an Hof, Ware, Menge oder Vorgabe.
@@ -124,24 +151,66 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(regional){  // ↳ Die Gebotsliste berechnet ihre eigenen Wege erst beim Öffnen.
             localQuote=V.Offer(stall.Id,chosen,grade,App.Amount,App.Staff);return;  // ↳ Die Regionalabnahme bleibt ein eigenständiges Angebot.
         }  // ↳ Nur der eigene Preis und der Vergleich benötigen die einzelnen Haushalte.
+        if(compareAt!=0&&StandAccount is {} review){  // ↳ Auch eine unvollständige Eingabe darf die gemerkte Seite nicht veralten lassen.
+            if(refreshSaved&&(!valid||SavedTrial.Unit!=unit))  // ↳ Identische Preise nutzen unten dieselbe reguläre Abfrage.
+                SavedTrial=TestStandPrice(SavedTrial.Unit,V.CompareStand(stall.Id,chosen,grade,App.Amount,App.Staff,SavedTrial.Unit),review.Cost);  // ↳ Die Haushalte und die Lieferbarkeit werden erneut geprüft.
+            if(!valid||unit<=0)typedTrial=new(0,0,null,null,"Links einen positiven Stückpreis in Euro eingeben.");  // ↳ Die Einzelgebote sind kein gemeinsamer Testpreis.
+        }  // ↳ Ende der getrennten Prüfung bei einer geänderten Ausgangslage.
         if(!valid){  // ↳ Eine fehlerhafte Eingabe erlaubt keine Zusage.
             standBids=V.Bids(stall.Id,chosen,grade,App.Amount,0);return;  // ↳ Setzt standBids auf V.Bids(stall.Id,chosen,grade,App.Amount,0)
         }  // ↳ Ende von Bedingung !valid
         var sheet=V.CompareStand(stall.Id,chosen,grade,App.Amount,App.Staff,unit);  // ↳ Initialisiert sheet mit V.CompareStand(stall.Id,chosen,grade,App…
         standBids=sheet.Bids;  // ↳ Setzt standBids auf sheet.Bids
         if(compareAt!=0){  // ↳ Führt den Zweig aus, wenn compareAt!=0
+            if(unit>0&&StandAccount is {} estimate){  // ↳ Nutzt für die aktuelle Seite den bereits vorliegenden festen Preis.
+                typedTrial=TestStandPrice(unit,sheet,estimate.Cost);  // ↳ Ein einziger Rechenweg für Anzeige und spätere Käuferauswahl.
+                if(SavedTrial.Unit==unit)SavedTrial=typedTrial;  // ↳ Ein gleicher Preis muss auf beiden Seiten denselben aktuellen Stand zeigen.
+            }  // ↳ Das reguläre Angebot bleibt unberührt.
             foreach(var (buyer,deal) in sheet.Deals)personal.Add(buyer,deal);  // ↳ Setzt QuoteMarket fort
         }else localQuote=sheet.Preferred;  // ↳ Beim selbst gewählten Preis gilt das passende Haushaltsangebot.
     }  // ↳ Ende von QuoteMarket
+    void TrialRow(int y,string name,StandTrial trial){  // ↳ Zwei Zeilenblöcke lassen auch bei großer Schrift Platz für Gründe und Summen.
+        DrawLine(new(620,y-27),new(1420,y-27),Line,1);  // ↳ Trennt die beiden Preise sichtbar.
+        T(name,622,y,180,18,Ink,false,true);  // ↳ Ordnet den Wert eindeutig der Eingabe oder dem Merkplatz zu.
+        if(trial.Unit<=0){  // ↳ Weder leere noch unfertige Preise als kostenlose Angebote darstellen.
+            T(trial.Block??"Links einen Preis eingeben und „Preis merken“ wählen.",622,y+43,792,17,Fade);  // ↳ Benennt den unmittelbar nächsten Schritt.
+            return;  // ↳ Ohne Preis gibt es keine aussagekräftige Käuferzahl.
+        }  // ↳ Ende des Eingabehinweises.
+        T($"{Euro.Show(trial.Unit)} je Stück",805,y,344,17,Ink);  // ↳ Verwendet die deutsche Geldanzeige auch bei Punkteingabe.
+        T(Many(trial.Buyers,"möglicher Käufer","mögliche Käufer"),1154,y,264,17,Ink,false,false,true);  // ↳ Jeder Haushalt wäre eine Alternative für dieselbe Menge.
+        if(trial.Block is {} reason){  // ↳ Gesperrte Übergaben bleiben ohne rechnerischen Gewinn.
+            T(reason,622,y+43,792,17,Rust);return;  // ↳ Der Grund enthält eine Abhilfe, auch ohne Farbe verständlich.
+        }  // ↳ Ende der blockierten Variante.
+        T("Erlös bei Übergabe",622,y+39,445,17,Ink);  // ↳ Kein gebuchter Verkauf und keine Hochrechnung für mehrere Kunden.
+        T(Euro.Show(trial.Revenue!.Value),1072,y+39,346,17,Ink,false,false,true);  // ↳ Betrag für genau eine Übergabe.
+        T("Rest vor Verkaufslohn",622,y+76,445,17,Ink);  // ↳ Der Rest berücksichtigt die oben ausgewiesenen Herstellkosten.
+        T(Euro.Show(trial.Rest!.Value),1072,y+76,346,17,trial.Rest<0?Rust:Green,false,true,true);  // ↳ Auch negative Ergebnisse bleiben als solche sichtbar.
+    }  // ↳ Ende eines Preisversuchs.
+    void StandTrialView(StandEstimate review){  // ↳ Diese Ansicht ändert ausschließlich das lokale Eingabefeld und den Merkplatz.
+        T("Herstellkosten dieser Menge",622,293,445,17,Ink);  // ↳ Beide Alternativen verwenden dieselbe Kostenauswahl.
+        T(Euro.Show(review.Cost),1072,293,346,17,Ink,false,false,true);  // ↳ Der Wert kommt aus dem bestehenden Kostenbuch.
+        Button(622,324,364,44,"Preis merken",()=>SavedTrial=CurrentTrial,  // ↳ Kopiert nur die geprüfte Eingabe und keine Zusage.
+            blocked:CurrentTrial.Unit>0?null:"Links einen gültigen Stückpreis eingeben.",control:"Preis merken");  // ↳ Auch ein abgelehnter Preis eignet sich als Vergleich.
+        Button(1002,324,414,44,"Preis übernehmen",()=>asking=SavedTrial.Unit.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE")),  // ↳ Schreibt den gemerkten Preis ohne Währungssymbol in das bestehende Feld.
+            blocked:SavedTrial.Unit>0?null:"Zuerst einen Preis merken.",control:"Preis übernehmen");  // ↳ Eine neue Käuferauswahl bleibt für den Verkauf erforderlich.
+        TrialRow(422,"Gemerkt",SavedTrial);  // ↳ Der gespeicherte Preis wird bei Änderungen neu beurteilt.
+        TrialRow(568,"Eingabe",CurrentTrial);  // ↳ Das linke Feld steuert die zweite Alternative.
+        T("Links den zweiten Preis eingeben. Beide gelten für dieselbe Menge.",622,714,796,16,Fade);  // ↳ Beschreibt den Vergleich ohne automatische Auswahl einer Strategie.
+        T("Übernehmen ändert nur das Feld. Zusagen kannst du unter „Alle Gebote“.",622,753,796,16,Fade);  // ↳ Trennt den Versuch ausdrücklich vom Verkauf.
+    }  // ↳ Ende der beiden unverbindlichen Preisvarianten.
     void StandAccountView(StandEstimate review,decimal unit){  // ↳ Trennt die Kosten der aktuellen Auswahl vom Absatz früherer Lieferungen.
-        T("Kosten und Absatz",620,205,526,23,Ink,false,true);  // ↳ Benennt die zusätzliche Ansicht im Preisvergleich.
-        LinkButton(1200,186,225,42,"Alle Gebote",()=>showingAccount=false);  // ↳ Behält Menge und Preis bei der Rückkehr.
+        TabButton(620,186,244,42,"Rückblick",()=>TestingPrices=false,!TestingPrices,control:"Rückblick");  // ↳ Der bisherige Verlauf bleibt zuerst sichtbar.
+        TabButton(876,186,275,42,"Preise testen",()=>TestingPrices=true,TestingPrices,control:"Preise testen");  // ↳ Reiterwechsel erhält den gemerkten Preis nur innerhalb dieses Fensters.
+        LinkButton(1200,186,225,42,"Alle Gebote",CloseStandReview,control:"Alle Gebote");  // ↳ Beim Verlassen wird nur die vorübergehende Gegenüberstellung verworfen.
         T($"{Product(chosen)}   ·   Güte {Valley.Content.Quality[grade]}   ·   {review.Units} Stück",620,248,796,18,Fade);  // ↳ Bezieht die Warnung auf die angebotenen freien Chargen.
+        if(TestingPrices){StandTrialView(review);return;}  // ↳ Die Reiter teilen sich dieselbe Auswahl ohne verdeckte Schaltflächen.
         void Amount(int y,string label,decimal value,Color color){  // ↳ Trennt die Beträge mit Platz für große Summen ab.
             T(label,622,y,527,17,Ink);T(Euro.Show(value),1153,y,264,18,color,false,true,true);  // ↳ Verwendet die gewohnte Euroanzeige.
         }  // ↳ Ende der Betragszeile.
         Amount(289,"Gebuchte Herstellkosten dieser Auswahl",review.Cost,Ink);  // ↳ Ohne fiktiven Preis für geschenkte Saat oder Eigenarbeit.
-        if(unit>0){  // ↳ Ein leerer Wunschpreis ist keine Zusage über null Euro.
+        if(unit>0&&CurrentTrial.Buyers==0){  // ↳ Auch der Rückblick zeigt keine erwartete Marge für unverkäufliche Angebote.
+            T(CurrentTrial.Block??"Keine Übergabe möglich.",622,340,792,17,Rust);  // ↳ Verweist auf die aktuelle Hürde statt eines Scheinerlöses.
+        }else if(unit>0){  // ↳ Der reguläre Kostenvergleich bleibt bei möglichen Verkäufen erhalten.
             Amount(325,$"Dein Preis   ·   {review.Units} × {Euro.Show(unit)}",review.Units*unit,Ink);  // ↳ Bewertet die gesamte Menge auch vor der Haushaltswahl.
             decimal difference=review.Units*unit-review.Cost;  // ↳ Zusätzlicher Verkaufslohn ist erst nach der Arbeit bekannt.
             Amount(361,difference<0?"Verlust vor Verkaufslohn":"Rest nach Herstellkosten, vor Verkaufslohn",Math.Abs(difference),difference<0?Rust:Green);  // ↳ Eine Unterdeckung bleibt ausdrücklich erlaubt.
@@ -166,7 +235,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende des Rückblicks.
     void CompareOffers(Site stall){  // ↳ Definiert die Aktion CompareOffers
         Modal(139,65,1322,745,$"{S.Village}   /   Tag {F.Day}   /   Hofstand #{stall.Id}   /   {Euro.Show(F.Money)}","Kundengebote");  // ↳ Ruft Modal auf
-        LinkButton(1088,109,259,43,"Zurück zum Handel",()=>compareAt=0);  // ↳ Ruft LinkButton auf
+        LinkButton(1088,109,259,43,"Zurück zum Handel",()=>{CloseStandReview();compareAt=0;});  // ↳ Der direkte Rückweg verwirft ebenfalls den Merkplatz.
         int free=Math.Min(V.TransportLimit(App.Staff),V.AvailableStock(chosen,grade));  // ↳ Initialisiert free mit den kleineren Wert aus (V.TransportLimit(App.Staff),V…
         App.Amount=Math.Clamp(App.Amount,1,free);  // ↳ Setzt App.Amount auf den begrenzten Wert aus (App.Amount,1,free)
         bool auto=string.IsNullOrWhiteSpace(asking);  // ↳ Initialisiert auto mit string.IsNullOrWhiteSpace(asking)
@@ -192,7 +261,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Verkaufsvergleich",171,539,399,23,Ink,false,true);  // ↳ Zeichnet den Text „Verkaufsvergleich“
         T("Dorfmarkt",171,588,212,18,Fade);  // ↳ Zeichnet den Text „Dorfmarkt“
         T(marketQuote==null?"Kein Angebot":Euro.Show(marketQuote.Price),372,588,205,21,Green,false,true,true);  // ↳ Ruft T auf
-        if(StandLoss>0)T($"Verlust vor Verkaufslohn   ·   {Euro.Show(StandLoss)}",171,631,410,17,Rust,false,true);  // ↳ Warnt vor einer Unterdeckung und lässt die Zusage weiterhin zu.
+        if(StandLoss>0&&personal.Count>0)T($"Verlust vor Verkaufslohn   ·   {Euro.Show(StandLoss)}",171,631,410,17,Rust,false,true);  // ↳ Nur eine mögliche Übergabe darf einen Verlust ankündigen.
         else T($"Transport durch {(App.Staff?"Mira":S.Name)}",171,631,403,17,Green);  // ↳ Ruft T auf
         if(personal.Values.OfType<Trade>().OrderByDescending(p=>p.Price).ThenBy(p=>p.Minutes).FirstOrDefault() is {} best){  // ↳ Führt den Zweig aus, wenn personal.Values.OfType<Trade>()…
             T($"Bestes Angebot   ·   {S.People[best.Buyer].Name}",171,680,418,21,Green,false,true);  // ↳ Ruft T auf

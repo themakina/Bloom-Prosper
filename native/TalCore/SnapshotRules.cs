@@ -107,7 +107,10 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         // Lock the corresponding stock once, after validating lots and before resuming.
         if(loading)foreach(var a in s.People.Take(2))  // ↳ Führt den Zweig aus, wenn loading
             if(a.Dispatch==null&&(a!=valley.Player||s.Bouquet?.Phase!=BouquetPhase.Transit)&&a.Jobs.FirstOrDefault() is {Tool:"sell",Request:0,Units:>=1 and <=24} sale)  // ↳ Setzt a.Dispatch auf valley.Allocate(sale.K,sale.Q,sale.Units), falls a.Dispatch==null&&a.Jobs.FirstOrDefault(…
-                a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);  // ↳ Setzt a.Dispatch auf valley.Allocate(sale.K,sale.Q,sale.Units)
+            {  // ↳ Nur der ältere Verkauf ohne Kommissionierung benötigt eine nachträgliche Auswahl.
+                a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);  // ↳ Die wie bisher zugeteilten Stücke vor dem Fortsetzen prüfen.
+                valley.RememberSale();  // ↳ Erst die zugeteilte Liste kann beim nächsten Speichern verglichen werden.
+            }  // ↳ Ende der Übernahme älterer Verkäufe.
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");  // ↳ Prüft „Schaltzustände“
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");  // ↳ Prüft „Fachmarkt, Ladung oder Einkaufsbeleg“
         Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");  // ↳ Prüft „Personal, Schicht oder Lohnzettel“

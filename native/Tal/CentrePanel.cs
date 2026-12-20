@@ -115,24 +115,46 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(Walking)View.Track(V.Player);else{App.Open("");App.GoHome();}  // ↳ Ruft View.Track mit V.Player auf, falls Walking
         },size:16);  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von HallPanel
+    (Valley Farm,ShoppingCart Cart,int Day,int Calendar,int Length,string Key,int Units,string Take,string Back)? rackState;  // ↳ Hof, Warenkorb, Kalender, Menge und beide Sperren bestimmen die Regalvorschau.
+    (decimal Total,decimal? Add,decimal? Back) rackPrices;  // ↳ Speichert ausschließlich die angezeigten Beträge bis zur nächsten Änderung.
     void RackPanel(bool atHall){  // ↳ Definiert die Aktion RackPanel
         var product=Valley.RangeGoods[rackKey];var slot=V.Hall.Bay(rackKey);  // ↳ Initialisiert product mit Valley.RangeGoods[rackKey]
         int stock=V.OnDisplay(rackKey);  // ↳ Initialisiert stock mit V.OnDisplay(rackKey)
         Icon(ProductIcon(product),Left+24,296,44);  // ↳ Ruft Icon auf
         T(product.Name,Left+57,282,Span-58,21,Ink,false,true);  // ↳ Ruft T auf
         T($"Gang {slot.Run+1:00}   ·   {product.Kind}   ·   {stock} vorrätig",Left+57,310,Span-58,16,Green);  // ↳ Ruft T auf
-        Hint(product.Use,Left,338,Span,Fade,15,17);  // ↳ Ruft Hint auf
+        string why=V.ShelfBlock(rackKey,rackCount),backWhy=V.ShelfBlock(rackKey,rackCount,true);  // ↳ Einpacken und Zurückstellen können unabhängig voneinander möglich sein.
+        string measures=$"{Metric(product.Grams*rackCount/1000d)} kg · {Metric(product.Millilitres*rackCount/1000d)} l";  // ↳ Das Gewicht und Volumen gelten weiterhin für die ausgewählte Menge.
+        string takeTip=why,backTip=backWhy;  // ↳ Eine gesperrte Handlung behält den Grund aus dem Fachsystem.
+        if(atHall&&V.Cart is {} cart&&(why==""||backWhy=="")){  // ↳ Beim Betrachten ohne Wagen bleibt die bisherige Warenbeschreibung sichtbar.
+            var state=(V,cart,F.Day,F.Calendar,F.Options.Length,rackKey,rackCount,why,backWhy);  // ↳ Änderungen an der Wagenfüllung erzeugen im Spiel einen neuen Wagenstand.
+            if(rackState!=state){rackPrices=V.RackChanges(rackKey,rackCount);rackState=state;}  // ↳ Ein unbewegter Blick aufs Regal berechnet den Warenkorb nicht in jedem Bild erneut.
+            string Row(int y,string action,decimal? change,string reason,string help){  // ↳ Getrennte Spalten halten die Geldbeträge auch bei größerer Schrift lesbar.
+                T(action,Left,y,116,15,Ink,false,true);  // ↳ Beide Richtungen stehen in der Reihenfolge der Knöpfe untereinander.
+                if(change is not {} delta){T("nicht möglich",Left+121,y,Span-121,15,Fade);return reason;}  // ↳ Keine Preisauskunft für eine gesperrte Richtung.
+                decimal total=rackPrices.Total+delta;string difference=Cash(delta),end="→ "+Euro.Show(total);  // ↳ Das Vorzeichen bezeichnet die Änderung, der Pfeil den vollständigen neuen Wagenpreis.
+                bool over=total>Math.Min(cart.Limit??F.Money,F.Money);  // ↳ Eine mögliche Entnahme garantiert noch keine ausreichende Kasse.
+                T(difference,Left+118,y,102,15,Ink,false,false,true);  // ↳ Die Differenz enthält alle Cent der Mengenstaffel und des Angebots.
+                T(end,Left+222,y,Span-222,15,over?Rust:Green,false,true,true);  // ↳ Rechts steht der neue Gesamtbetrag einschließlich anderer Artikel.
+                return $"Wagen {difference} {end}. "+(over?"Über Budget. ":"")+help+" "+product.Use;  // ↳ Dieselben Werte und der bisherige Verwendungszweck bleiben über den Knopf zugänglich.
+            }  // ↳ Ende einer Vergleichszeile.
+            takeTip=Row(338,"Einpacken",rackPrices.Add,why,"Reservierung am Regal. Zahlung erst an der Kasse.");  // ↳ Eine weitere Packung kann den Preis der bereits gewählten Packungen ändern.
+            backTip=Row(361,"Zurück",rackPrices.Back,backWhy,"Gibt die Menge am Regal wieder zum Verkauf frei.");  // ↳ Auch die Rücknahme kann eine Mengenstufe verlassen.
+            T(measures,Left,437,158,15,Ink);  // ↳ Trennt das Gewicht der ausgewählten Menge vom aktuellen Wagenpreis.
+            T("Wagen "+Euro.Show(rackPrices.Total),Left+160,437,Span-160,15,Green,false,true,true);  // ↳ Bezugsbetrag vor beiden möglichen Änderungen.
+        }else{  // ↳ Ohne mögliche Änderung bleibt die unverbindliche Preisauskunft für die gewählte Menge erhalten.
+            Hint(product.Use,Left,338,Span,Fade,15,17);  // ↳ Zeigt die Warenerklärung beim ersten Blick und bei gesperrtem Regal.
+            T($"{measures} · {Euro.Show(V.ShelfPrice(rackKey,rackCount))}",Left,437,Span,18,Green);  // ↳ Der reine Mengenpreis gilt ohne weitere Wagenpositionen.
+        }  // ↳ Ende der Preisanzeige.
         RangeField("hall.count","Stück",Left,378,Span,rackCount,1,product.Shelf,n=>rackCount=n);  // ↳ Ruft RangeField auf
-        T($"{Metric(product.Grams*rackCount/1000d)} kg   ·   {Metric(product.Millilitres*rackCount/1000d)} l   ·   {Euro.Show(V.ShelfPrice(rackKey,rackCount))}",Left,437,Span,19,Green);  // ↳ Ruft T auf
-        string why=V.ShelfBlock(rackKey,rackCount);  // ↳ Initialisiert why mit V.ShelfBlock(rackKey,rackCount)
         if(!atHall||V.Cart==null){  // ↳ Führt den Zweig aus, wenn !atHall||V.Cart==null
             Button(Left,461,Span,40,V.Cart==null?"Wagen am Eingang holen":"Zum Markt gehen",()=>{  // ↳ Ruft Button auf
                 SelectHall(0);if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);  // ↳ Ruft SelectHall mit 0 auf
             },  // ↳ Ende von anonyme Funktion
                 blocked:(!Walking)?null:"Die Figur ist beschäftigt. Prüfe den Arbeitsplan.",primary:true);  // ↳ Übergibt (!Walking)?null:"Die Figur ist beschäftigt…
         }else{  // ↳ Ende von Bedingung !atHall||V.Cart==null
-            Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:why!=""?why:"Reserviert die Menge erst am Regal. Bezahlt wird an der Kasse.");  // ↳ Bietet „Einpacken“ als Aktion an
-            Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");  // ↳ Bietet „Zurückstellen“ als Aktion an
+            Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:takeTip);  // ↳ Erläutert die Wirkung auf den Wagen vor dem Gang zum Regal.
+            Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,backWhy=="",size:16,control:"Rückgabe",advice:backTip);  // ↳ Dieselbe Sperre gilt für den Knopf und die zugehörige Preiszeile.
         }  // ↳ Ende von Alternativzweig
         Hint(RackStatus(),Left,522,Span,why!=""?Rust:Fade,15,17);  // ↳ Ruft Hint auf
         if(compareRack!=""&&compareRack!=rackKey){  // ↳ Führt den Zweig aus, wenn compareRack!=""&&compareRack!=rackKey

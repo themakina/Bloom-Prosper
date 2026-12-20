@@ -6,7 +6,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Release expired reservations before the single stock write-off in CloseDate.
     void PrepareMidnight(){  // ↳ Definiert die Aktion PrepareMidnight
         var expired=S.Lots.Where(l=>l.Until<=F.Day).Select(l=>l.Id).ToHashSet();  // ↳ Initialisiert expired mit S.Lots.Where(l=>l.Until<=F.Day).Select(l…
-        foreach(var seller in S.People.Take(2)){  // ↳ Verarbeitet jedes seller aus S.People.Take(2)
+        foreach(var carrier in S.People.Take(2)){  // ↳ Beide Rückwege vor der Prüfung einer parallelen Zusage bereinigen.
+            if(Cargo(carrier) is not {} saved||SameCargo(carrier))continue;  // ↳ Unveränderte Ladungen bleiben unangetastet.
+            if(carrier.Jobs.FirstOrDefault()?.Tool=="return")carrier.Dispatch=[..saved];  // ↳ Für den Verderb zählen die ursprünglich abgeholten Stücke.
+            else Halt(carrier==Helper,false);  // ↳ Ein manipulierter Verkauf wird ohne Zahlung gestoppt.
+        }  // ↳ Ende des Abgleichs vor dem Tageswechsel.
+        foreach(var seller in S.People.Take(2)){  // ↳ Fristen je Ladung in der bisherigen Reihenfolge behandeln.
             if(seller.Dispatch is not {} reserved)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls seller.Dispatch is not {} reserved
             var sale=seller.Jobs.Find(j=>j.Tool=="sell");  // ↳ Initialisiert sale mit seller.Jobs.Find(j=>j.Tool=="sell")
             if(sale!=null){  // ↳ Führt den Zweig aus, wenn sale!=null
@@ -22,7 +27,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 }  // ↳ Ende von Bedingung sale.Request==0&&sale.Agreed==0
             }  // ↳ Ende von Bedingung sale!=null
             if(seller.Jobs.FirstOrDefault() is not {Tool:"return"} back)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls seller.Jobs.FirstOrDefault() is not…
-            reserved.RemoveAll(expired.Contains);  // ↳ Ruft reserved.RemoveAll mit expired.Contains auf
+            if(reserved.RemoveAll(expired.Contains)==0)continue;  // ↳ Ohne Verderb weder die Bindung noch den Rückauftrag austauschen.
+            BindCargo(seller);  // ↳ Nur den verbleibenden Inhalt binden, bei vollständigem Verlust die Bindung aufheben.
             if(reserved.Count>0)seller.Jobs[0]=back with{Units=reserved.Count};  // ↳ Setzt seller.Jobs[0] auf eine Kopie von back mit angepassten Werten, falls reserved.Count>0
             else {  // ↳ Führt den Alternativzweig aus
                 seller.Jobs.Clear();seller.Road.Clear();seller.Dispatch=null;seller.Work=0;  // ↳ Leert seller.Jobs

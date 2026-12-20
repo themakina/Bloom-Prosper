@@ -245,7 +245,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)
         confirmedDeal=DealState();  // ↳ Bindet beim Laden auch die Beträge und den Fortschritt alter Verträge.
         issuedRequest=CurrentTerms();  // ↳ Bindet den Hof an die beim Laden geprüfte Anfrage ohne Änderungen am Speicherformat.
-        confirmedSale=CurrentSale();  // ↳ Bewahrt beim Laden auch historische Zusagen ohne heutige Preiskennzeichen.
+        RememberSale();  // ↳ Auch eine bereits fahrende Ladung für den weiteren Spielverlauf binden.
         RememberFreight();  // ↳ Übernimmt die beim Laden gesondert geprüften Restposten und keine bereits bezahlte Ware.
         Game.Posted = PostEntry;  // ↳ Setzt Game.Posted auf PostEntry
         if (applyWeather) RainOnSoil();  // ↳ Ruft RainOnSoil auf, falls applyWeather

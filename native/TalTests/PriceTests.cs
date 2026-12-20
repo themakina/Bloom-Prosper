@@ -443,6 +443,104 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende der beiden Angebotslagen.
         Console.WriteLine("OK GEBOTSRUNDUNG · 3,23 € Etat, 1,08 € im Schnitt, ein Cent Abrundung, 3 × 1,07 € · kein weiterer Mengenabschlag an der Untergrenze");  // ↳ Nennt die unabhängig geprüften Centbeträge.
     }  // ↳ Ende der Rundungsprobe.
+    static void StandDispatch(byte[] harvest,int stall){  // ↳ Den echten Erntestand aus der Kostenprobe auf unabhängigen Kopien weiterführen.
+        const string k="radish";  // ↳ Nur die Herkunft ändert sich, Artikel und Güte bleiben gleich.
+        var source=ValleyStore.Decode(harvest);Stock(source,k,1);  // ↳ Zusätzlich eine passende Testcharge ohne anteilige Anbaukosten einlagern.
+        int other=source.S.Lots[^1].Id;  // ↳ Deren Herkunft ist eine andere als die der drei selbst erzeugten Stücke.
+        Check(source.CostOf(source.FindLot(other)!)==0&&source.StandCosts(k,1,1)?.Cost==4m,"Zwei unterschiedliche Kosten bei gleicher Ware");  // ↳ Die Verwechslung wäre in der Kostenrechnung sichtbar.
+        var saved=ValleyStore.Encode(source);  // ↳ Alle Wege mit demselben Bestand und Guthaben beginnen.
+        foreach(string phase in new[]{"Abholung","Unterwegs","Abbruch","Unverändert"}){  // ↳ Vor dem Beladen und nach der Wiederaufnahme prüfen.
+            var v=ValleyStore.Decode(saved);var offer=v.PersonalOffer(stall,k,1,1,false,1m,3)!;  // ↳ Ein gültiges Einzelangebot für ein einziges Stück.
+            decimal money=v.F.Money,wallet=v.S.People[3].Wallet;int pantry=v.Pantry(3);  // ↳ Beide Seiten und den tatsächlichen Vorrat festhalten.
+            Check(v.Ship(offer).Ok,"Einzelangebot zum Hofstand");  // ↳ Der Verkauf bindet die vom Kostenvoranschlag ausgewählte Charge.
+            int first=v.Player.Dispatch!.Single();  // ↳ Die gebundene Herkunft direkt nach Versand merken.
+            Check(first!=other&&v.CostOf(v.FindLot(first)!)==4m,"Ursprüngliche Kosten der ausgewählten Ernte");  // ↳ Den Ausgangszustand vor der Gegenprobe absichern.
+            if(phase!="Abholung"){  // ↳ Nach dem Verladen muss die ursprüngliche Ware bei Ablehnung zum Haus zurück.
+                for(int i=0;i<4000&&v.Player.Action!="carry";i++)v.Advance(.05);  // ↳ Auf den Heimlagerabgang und den ersten Weg zum Stand warten.
+                Check(v.Player.Action=="carry","Hofstand mit Ladung unterwegs");v=CheckedReload(v,Check);  // ↳ Bytegleiche Wiederaufnahme auf dem Verkaufsweg.
+            }  // ↳ Ende der Vorbereitung unterwegs.
+            bool valid=phase=="Unverändert",rejected=false,held=true;  // ↳ Eine identische Kopie der Liste muss gültig bleiben.
+            if(valid)v.Player.Dispatch=[first];  // ↳ Der Inhalt zählt, nicht das Listenobjekt.
+            else{  // ↳ Hier passen Menge, Haushalt, Preis, Ware und Güte trotz falscher Herkunft.
+                v.Player.Dispatch![0]=other;  // ↳ Eine freie, tatsächlich vorhandene Ersatzcharge unterschieben.
+                held=v.FreeForSale(v.FindLot(first)!)==0&&v.FreeForSale(v.FindLot(other)!)==1;  // ↳ Die ursprünglich versprochene Ware bleibt dem freien Bestand entzogen.
+                try{ValleyStore.Encode(v);}catch(InvalidDataException){rejected=true;}  // ↳ Die bestehende Sitzung darf keine geänderte Zusage speichern.
+                if(phase=="Abbruch"){  // ↳ Eine ausdrückliche Absage gibt die Last nicht vor Ankunft frei.
+                    v.Cancel();Check(v.Player.Dispatch!.Single()==first&&v.Player.Jobs[0].Tool=="return","Ursprüngliche Ladung auf dem Rückweg");  // ↳ Nur die zugesagte Ernte zurücktragen.
+                    v=CheckedReload(v,Check);  // ↳ Auch auf der Rückfahrt darf die Ware nicht gewechselt werden.
+                    v.Player.Dispatch![0]=other;bool refused=false;  // ↳ Erst nach dem Laden der Rückfahrt eine gleichartige billigere Charge einsetzen.
+                    try{ValleyStore.Encode(v);}catch(InvalidDataException){refused=true;}  // ↳ Der Heimweg darf keine andere Herkunft speichern.
+                    Check(refused&&v.FreeForSale(v.FindLot(first)!)==0&&v.FreeForSale(v.FindLot(other)!)==1,$"Rückweg · Speichern abgelehnt {refused} · ursprüngliche Charge frei {v.FreeForSale(v.FindLot(first)!)}");  // ↳ Eine Rückgabe sperrt genau die abgeholte Ware.
+                }  // ↳ Ende der bewussten Absage.
+            }  // ↳ Ende der Gegenprobe vor Abrechnung.
+            for(int i=0;i<4000&&v.Busy;i++)v.Advance(.05);  // ↳ Die Übergabe oder die Rückfahrt vollständig durchlaufen.
+            decimal paid=valid?1m:0m;int units=valid?1:0;  // ↳ Nur eine unveränderte Lieferung wird bezahlt.
+            var sales=v.StandCosts(k,1,1)!.Sales;  // ↳ Die bisherige Kostenprobe hat nur am Dorfmarkt verkauft.
+            Check((valid||rejected)&&held&&!v.Busy&&v.Player.Dispatch==null&&v.Stock==4-units&&v.AvailableStock(k,1)==4-units&&  // ↳ Kein doppeltes Angebot und keine Reservierung nach der Heimkehr.
+                v.F.Money==money+paid&&v.S.People[3].Wallet==wallet-paid&&v.Pantry(3)==pantry+units&&  // ↳ Verkäufer, Haushalt und Vorrat müssen dieselbe Menge zeigen.
+                v.FindLot(other)!=null&&(v.FindLot(first)==null)==valid&&sales.Count==units&&(!valid||sales.Single().Cost==4m),  // ↳ Keine Verschiebung von Stückkosten auf die Ersatzcharge.
+                $"Chargenwechsel · {phase} · Speichern abgelehnt {rejected} · Original gebunden {held} · Erlös {v.F.Money-money} · Kosten {sales.Sum(x=>x.Cost)}");  // ↳ Die fehlerhafte Abrechnung vor der Korrektur sichtbar machen.
+            CheckedReload(v,Check);  // ↳ Beide Abschlüsse bleiben ladbar.
+        }  // ↳ Ende der vier Wege.
+        Console.WriteLine("OK STANDCHARGE · vor Beladung und nach Laden, Abbruch und Heimweg, Kosten und Gegenbuchung");  // ↳ Den kontrollierten Chargenwechsel gesondert ausweisen.
+        var late=Valley.Create(263);Stock(late,k,1);  // ↳ Ein Radieschen erreicht auf normalem Weg den letzten Verkaufstag.
+        var old=late.S.Lots.Single();  // ↳ Die kürzeste Frist bestimmt die erste Position.
+        for(int i=late.F.Day;i<old.Until;i++)Check(late.Finish().Ok,"Tag vor der Rückfahrt");  // ↳ Echte Tagesabschlüsse ohne Datumsmanipulation.
+        Stock(late,k,2);int fresh=late.S.Lots[^2].Id,spare=late.S.Lots[^1].Id,loss=late.S.Spoiled;  // ↳ Ein frisches Stück bleibt zu Hause.
+        Check(late.Ship(late.Offer(late.Market.Id,k,1,2)!).Ok,"Gemischte Ladung zum Markt");  // ↳ Die zwei ältesten Stücke auf den Weg schicken.
+        for(int i=0;i<4000&&late.Player.Action!="carry";i++)late.Advance(.05);  // ↳ Die Abholung muss vollständig abgeschlossen sein.
+        Check(late.Player.Action=="carry"&&late.Player.Dispatch!.SequenceEqual(new[]{old.Id,fresh}),"Alte und frische Charge unterwegs");  // ↳ Zwei verschiedene Restfristen im selben Auftrag.
+        late.Cancel();late=CheckedReload(late,Check);  // ↳ Der Heimweg erhält beide ursprünglichen Reservierungen.
+        late.Player.Dispatch![0]=spare;late.F.Minutes=1439.95;late.Advance(.1);  // ↳ Vor Mitternacht das ablaufende Stück gegen das freie tauschen.
+        late=CheckedReload(late,Check);  // ↳ Die verkleinerte Ladung muss sofort wieder speicherbar sein.
+        Check(late.F.Day==old.Until+1&&late.S.Spoiled==loss+1&&late.FindLot(old.Id)==null&&late.Stock==2&&  // ↳ Nur die überalterte Ware genau einmal ausbuchen.
+            late.Player.Jobs.Single() is {Tool:"return",Units:1}&&late.Player.Dispatch is [var id]&&id==fresh&&  // ↳ Die frische ursprüngliche Charge bleibt unterwegs.
+            late.FreeForSale(late.FindLot(fresh)!)==0&&late.FreeForSale(late.FindLot(spare)!)==1,"Restladung nach Verderb");  // ↳ Keinen Ersatz aus dem Lager reservieren.
+        for(int i=0;i<4000&&late.Busy;i++)late.Advance(.05);  // ↳ Erst die tatsächliche Rückgabe macht das zweite Stück frei.
+        Check(!late.Busy&&late.AvailableStock(k,1)==2&&late.SaleNotes(k).Count==0,"Heimkehr ohne Verkauf");  // ↳ Die Absage darf keinen Umsatz hinterlassen.
+        CheckedReload(late,Check);  // ↳ Nach der Heimkehr ist keine Bindung mehr aktiv.
+        Console.WriteLine("OK RÜCKCHARGE · Tausch nach Laden gesperrt, ein Stück verdorben, eines zurück, zwei frei, kein Verkauf");  // ↳ Die Herkunft auf dem Heimweg separat nachweisen.
+    }  // ↳ Ende der Prüfung am Hofstand.
+    static void ParallelDispatch(Valley harvest){  // ↳ Die sechs selbst geernteten Radieschen auf zwei getrennten Kopien nutzen.
+        const string k="radish";  // ↳ Gleiche Ware und Güte machen die Herkunft zum entscheidenden Unterschied.
+        foreach(bool miraBack in new[]{false,true}){  // ↳ Beide Rollenfolgen über den tatsächlichen Tageswechsel führen.
+            var v=CheckedReload(harvest,Check);  // ↳ Der Ausgangshof bleibt für den regulären Kostenvergleich erhalten.
+            decimal before=v.F.Money;int day=v.F.Day;  // ↳ Die Schicht ist die einzige Ausgabe des Versuchs.
+            Check(v.Stock==6&&v.Hire().Ok&&v.F.Money==before-Valley.ShiftCost,"Mira für beide Wege einmal buchen");  // ↳ Nur eine echte Schicht erlaubt Miras Versand.
+            Agent Back(Valley farm)=>miraBack?farm.Helper:farm.Player;  // ↳ Die erste Person wird nach der Abholung zurückgerufen.
+            Agent Out(Valley farm)=>miraBack?farm.Player:farm.Helper;  // ↳ Die andere Person übernimmt den verbliebenen Auftrag.
+            double Carry(Valley farm){  // ↳ Die Anlaufzeit hängt vom tatsächlichen Weg zwischen Start und Lager ab.
+                Check(farm.Ship(farm.Offer(farm.Market.Id,k,1,1,miraBack)!).Ok,"Erste Abholung beauftragen");  // ↳ Zuerst genau eine Charge versenden.
+                int ticks=0;while(ticks<4000&&Back(farm).Action!="carry"){farm.Advance(.05);ticks++;}  // ↳ Erst auf dem geladenen Weg umkehren.
+                Check(Back(farm).Action=="carry","Erste Ladung unterwegs");return ticks*.05;  // ↳ Kein künstlicher Auftrag oder Sprung des Trägers.
+            }  // ↳ Ende der Zeitmessung.
+            double lead=Carry(CheckedReload(v,Check));  // ↳ Die Vorlaufzeit auf einer separaten Kopie ermitteln.
+            v.Advance((1439.85-v.F.Minutes)/Valley.ClockRate-lead);Carry(v);  // ↳ Die Uhr ausschließlich mit regulären Spielschritten vorlaufen lassen.
+            int first=Back(v).Dispatch!.Single();  // ↳ Ursprüngliche Charge vor der Absage merken.
+            Check(v.Offer(v.Market.Id,k,1,1,!miraBack)==null,"Keine zweite gleichzeitige Zusage");  // ↳ Erst die Absage räumt den Verkaufsplatz.
+            v.Cancel(miraBack);  // ↳ Die Ware selbst ist auf dem Heimweg weiterhin gebunden.
+            var sale=v.Offer(v.Market.Id,k,1,1,!miraBack)??throw new InvalidOperationException("Anderer Verkauf während Rückweg gesperrt");  // ↳ Die zweite Person darf freie Stücke übernehmen.
+            Check(v.Ship(sale).Ok,"Zweite Abholung neben dem Heimweg");  // ↳ Der reale Versand bestimmt die neue Herkunft.
+            int second=Out(v).Dispatch!.Single();  // ↳ Andere Person, andere Charge.
+            void Verify(Valley farm){  // ↳ Vor und nach dem Tageswechsel dieselben beiden Ladescheine erwarten.
+                Check(first!=second&&Back(farm).Jobs.Single().Tool=="return"&&Back(farm).Dispatch!.Single()==first&&  // ↳ Die erste Ladung bleibt auf dem Rückweg.
+                    Out(farm).Jobs.Single(j=>j.Tool=="sell").Buyer==sale.Buyer&&Out(farm).Dispatch!.Single()==second&&  // ↳ Nur der zweite Versand hat einen Käufer.
+                    farm.FreeForSale(farm.FindLot(first)!)==0&&farm.FreeForSale(farm.FindLot(second)!)==0&&  // ↳ Keine der beiden Chargen kann erneut vergeben werden.
+                    farm.AvailableStock(k,1)==4&&farm.Ledger.Sales==0,"Zwei gesperrte Chargen ohne Übergabe");  // ↳ Der Rest bleibt für weitere Arbeit frei.
+            }  // ↳ Ende der gemeinsamen Reservierungsprüfung.
+            v=CheckedReload(v,Check);Verify(v);Check(v.F.Day==day,"Beide Wege vor Mitternacht");  // ↳ Laufende Schicht und Heimweg beim ersten Laden.
+            v.Advance(.2);v=CheckedReload(v,Check);Verify(v);  // ↳ Nach dem Schichtende darf keine Reservierung verloren gehen.
+            Check(v.F.Day==day+1&&!v.Shift&&Out(v).Jobs.Single(j=>j.Tool=="sell").Agreed==sale.Price,"Zweite Preiszusage über Nacht");  // ↳ Der alte Marktpreis bleibt verbindlich.
+            decimal cash=v.F.Money,wallet=v.S.People[sale.Buyer].Wallet;  // ↳ Das tägliche Haushaltseinkommen ist bereits gutgeschrieben.
+            for(int i=0;i<4000&&v.Busy;i++)v.Advance(.05);  // ↳ Beide Personen beenden ihre eigenen Wege.
+            v=CheckedReload(v,Check);var receipt=v.Ledger.Receipts.First();  // ↳ Den abgeschlossenen Versand mit der tatsächlichen Herkunft abgleichen.
+            Check(!v.Busy&&v.Player.Dispatch==null&&v.Helper.Dispatch==null&&v.AvailableStock(k,1)==5&&  // ↳ Fünf der sechs Radieschen müssen frei sein.
+                v.FreeForSale(v.FindLot(first)!)==1&&v.FindLot(second)==null&&receipt.Goods.Single().Lot==second&&  // ↳ Nur die zweite Charge verlässt den Hof.
+                receipt.Staff==Out(v).Id&&receipt.Buyer==sale.Buyer&&v.Ledger.Sales==1&&v.Ledger.Turnover==sale.Price&&  // ↳ Abholung vom richtigen Verkäufer genau einmal belegen.
+                v.F.Money==cash+sale.Price&&v.S.People[sale.Buyer].Wallet==wallet-sale.Price,"Eine Übergabe neben der Rückladung");  // ↳ Das Geld muss aus genau diesem Haushalt kommen.
+        }  // ↳ Ende beider Rollenfolgen.
+        Console.WriteLine("OK ZWEITFRACHT · Mira und Spieler in beiden Rollen, Rückweg und neuer Verkauf vor und nach Mitternacht geladen, eine Zahlung je Fall");  // ↳ Beide Fälle teilen einen eindeutigen Nachweis.
+    }  // ↳ Ende der gleichzeitigen Wege.
     static void StandCosts(){  // ↳ Finanziert den Hofstand ab dem normalen Spielstart aus tatsächlich verkauften Radieschen.
         var v=Valley.Create(263);const string k="radish";  // ↳ Startet ohne Vorgabe von Guthaben, Kosten oder Ernte.
         void Do(Result r){Check(r.Ok,r.Message);Wait();}  // ↳ Führt ausschließlich die üblichen Hofbefehle aus.
@@ -466,6 +564,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             foreach(var bed in beds)Do(v.Order("harvest",v.By(bed.Id)!.At));  // ↳ Übergibt die Ernte ans tatsächliche Chargenlager.
         }  // ↳ Ende des Anbauabschnitts.
         Do(v.Area("hoe",new(-8,0),new(2,0)));Garden(6,2);  // ↳ Vier Startportionen und zwei gekaufte reichen für sechs Beete.
+        ParallelDispatch(v);  // ↳ Die erste Ernte vor dem vollständigen Verkauf für beide Rollenfolgen kopieren.
         Do(v.Ship(v.Offer(v.Market.Id,k,1,6)!));  // ↳ Der Dorfmarkt zahlt den ersten Erlös.
         Check(v.F.Money==89.64m&&v.Stock==0,"Erste eigene Ernte am Markt");  // ↳ 32 Euro abzüglich acht Euro Saat plus 65,64 Euro Erlös.
         Do(v.Build("stand",new(0,5)));Garden(3,3);  // ↳ Bezahlt Stand und drei weitere Portionen aus der Kasse.
@@ -473,6 +572,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         v=CheckedReload(v,Check);var snapshot=ValleyStore.Encode(v);  // ↳ Beide Testverkäufe beginnen an genau derselben Stelle.
         Check(v.F.Day==5&&v.F.Money==9.64m&&v.Stock==3&&v.StandCosts(k,1,1) is {Cost:4m,Sales.Count:0}&&v.StandCosts(k,1,3)?.Cost==12m,"Kosten ohne den fremden Marktweg");  // ↳ Kein Vermischen alter Marktumsätze mit der zweiten Ernte.
         Check(v.StandCosts(k,1,4)==null&&v.StandCosts(k,0,1)==null&&v.StandCosts(k,1,0)==null&&v.StandCosts(k,1,1)!.LossAt(4)==0,"Keine falsche Verlustwarnung");  // ↳ Falsche Mengen, Güte und die exakte Kostengrenze unterscheiden.
+        StandDispatch(snapshot,site);  // ↳ Die Zusage an das richtige Erntestück binden.
         var no=v.CompareStand(site,k,1,1,false,15.35m);  // ↳ Ein Cent über dem besten Haushaltsgebot.
         Check(no.Deals.Count==0&&no.Bids.Single(b=>b.Person==3).Reason=="Preis zu hoch"&&snapshot.SequenceEqual(ValleyStore.Encode(v)),"Preisprüfung zählt nicht als Absage");  // ↳ Keine Buchung oder Erinnerung für eine bloße Vorschau.
         foreach(decimal unit in new[]{15.34m,.01m}){  // ↳ Kundenlimit und Verlustverkauf als Alternativen desselben Hofs.

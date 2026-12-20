@@ -48,7 +48,7 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
             seller.At==job.Goal&&seller.Next==null&&seller.Work+1e-8>=Length(job)&&  // ↳ Verknüpft die Teilausdrücke mit ==
             courier.Next==null&&courier.At==Counter(Market)&&  // ↳ Verknüpft die Teilausdrücke mit ==
             courier.Jobs.FirstOrDefault()==new TaskOrder("meet",courier.At,Market.Id){Request=offer.Id}&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            ValidDispatch();  // ↳ Ruft ValidDispatch auf
+            SaleIntact&&ValidDispatch();  // ↳ Auch die direkte Annahme einer Dorfanfrage erfordert die zugesagten Stücke.
     }  // ↳ Ende von AtCounter
 
     // Verify the independent business RNG in O(log days), also for very old farms.

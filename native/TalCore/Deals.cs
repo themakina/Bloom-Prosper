@@ -225,7 +225,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var evening=new DealEvening(stock,growing,units,allowPartial);  // ↳ Noch haltbare Reste sind vor der Abholung frei, bereits gelieferte Ware fehlt hier.
             if(outlets!=null){  // ↳ Trennt vor der Entnahme die echte Beetprognose vom hypothetischen Neuanbau.
                 int pending=ready.Where(l=>l.Planned).Sum(l=>l.Units);  // ↳ Nur noch nicht zugeteilte, bereits haltbare Planware zählt für diesen Abend.
-                outlets[i]=new(day,minimumGrade,units,stock,growing-pending,0,evening.Missing,allowPartial);  // ↳ Die Unterdeckung berücksichtigt den Entwurf, auch bei ausbleibender Vollabnahme.
+                outlets[i]=new(day,minimumGrade,units,stock,growing-pending,0,evening.Missing,allowPartial){PlanReady=pending};  // ↳ Hält die passende Planmenge vor der unveränderten Zuteilung fest.
             }  // ↳ Die reguläre Vertragsrechnung braucht diese Aufteilung nicht.
             if(supplied!=null)supplied[i]=units-evening.Missing;  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
