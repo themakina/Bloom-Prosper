@@ -209,6 +209,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Auch am letzten Morgen ist die Ware am Hof von der Nachlieferung getrennt.
         GD.Print("OK PAVILLON 3D · zwei Obstbäume im Außengang, Kasse, einzelne Verladung, Laden und zwei Liefertermine am Pflanzenregal");  // ↳ Der Nachweis verlangt Fahrt und sichtbare Auffüllung.
     }  // ↳ Die folgende Katalogprobe verwendet einen unabhängigen Hof.
+    IEnumerable<int> ShelfPauseChecks(){  // ↳ Kauft am letzten Frühlingstag vor der Sommerpause der Sträucher.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die neue Erklärung mit der höchsten Schriftgröße.
+        var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=500;  // ↳ Sieben Sommertage und genug Geld für die reguläre Zahlung.
+        while(farm.F.Date<7)Must(farm.Finish().Ok,"Letzter Frühlingstag");  // ↳ Kein direkter Eingriff in Markt oder Kalender.
+        int autumn=farm.F.Day+8;var bush=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher);  // ↳ Ein Strauch kommt regulär drei Tage nach der Bestellung.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Öffnet den Prüfstand vor dem ersten Einkauf.
+        Inspect(V.Market.Id,true);yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Der Zugang erfolgt über den Fachmarkt der Karte.
+        var field=Ui.Widget<LineEdit>("retail.search");  // ↳ Benutzt die reguläre Artikelsuche.
+        field.Text=bush.Name;field.EmitSignal(LineEdit.SignalName.TextChanged,bush.Name);yield return 0;  // ↳ Sucht den tatsächlichen Artikelnamen.
+        Hit("Artikel "+bush.Key);yield return 0;Ui.Widget<HSlider>("retail.count").Value=1;yield return 0;  // ↳ Lässt einen Topf als Restbestand im Regal.
+        Hit("Auf die Liste");yield return 0;Hit("Marktkorb");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Löst den regulären Kauf zum Aktionspreis aus.
+        var saved=ValleyStore.Encode(V);  // ↳ Die folgende Anzeige muss vollständig ohne Nebenwirkungen bleiben.
+        Hit("Lieferplan");yield return 0;Hit("Regal & Nachschub");yield return 0;yield return 0;  // ↳ Prüft die Seite vor dem Saisonwechsel.
+        Must(Ui.ShownShelf is {Available:1,OfferEnds:true,Delivery:{Tonight:0,Later:1,OnOrder:0}} plan&&plan.Delivery.Resume==autumn-3&&  // ↳ Ein Stück bleibt heute verfügbar, das zweite wird erst vor dem Herbst nachbestellt.
+            plan.Delivery.Next==autumn&&V.RestockNote(bush.Key).Contains($"Bestellung an Tag {autumn-3}")&&  // ↳ Die reguläre Lieferfrist passt zum ersten Verkaufstag.
+            V.PendingPurchase!.Lines.Single().Price==Euro.Round(V.ListPrice(bush.Key,1)*.75m),"Saisonpause mit Aktionspreis und Bestellabend");  // ↳ Der bestätigte Saisonschluss bleibt auf dem Abholschein.
+        Ui.AuditPremium();Hit("Zurück zum Artikel");yield return 0;  // ↳ Direkter Rückweg vor der Abholung.
+        Must(saved.SequenceEqual(ValleyStore.Encode(V))&&Ui.Widget<LineEdit>("retail.search").Text==bush.Name,"Keine zweite Bestellung aus der Vorschau");  // ↳ Auch die Suche bleibt erhalten.
+        KeyPress(Key.Escape);Desk.Text=previous;yield return 0;  // ↳ Der folgende Prüfhof bekommt die bisherige Schriftgröße.
+        GD.Print("OK SAISONPAUSE 3D · Strauch im Saisonschluss, Restbestand, Bestellabend vor dem Herbst, Rückweg und unveränderter Beleg");  // ↳ Nennt nur die geprüften Schritte.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> ShelfSupplyChecks(){  // ↳ Folgt drei gekauften Obstbäumen vom Katalog bis zum vollen Regal.
         var farm=Valley.Create(263);farm.F.Money=2000;  // ↳ Stellt den Testhof vor seinem ersten Fachmarkteinkauf bereit.
         string tree=Valley.Library.Varieties.Keys.First(),name=Valley.RangeGoods[tree].Name;  // ↳ Nutzt einen ganzjährig verkäuflichen Baum mit einem Stück Nachfüllgrenze.
@@ -968,6 +989,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Tiles.Single() is {Crop:"pea",Feed:true}&&V.InStore("compost")==0&&V.InStore("pea")==0,"Verwendung am Beet");  // ↳ Prüft „Verwendung am Beet“
         GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");  // ↳ Gibt "OK MARKTHALLE 3D · Weg,… aus
         foreach(var frame in PavilionChecks())yield return frame;  // ↳ Verknüpft den Außenverkauf mit der Hallen- und Vollprobe.
+        foreach(var frame in ShelfPauseChecks())yield return frame;  // ↳ Prüft die saisonale Disposition vor der ganzjährigen Lieferung.
         foreach(var frame in ShelfSupplyChecks())yield return frame;  // ↳ Prüft vor der Mischabholung den Katalog und die automatische Nachbestellung.
         foreach(var frame in SeedPrintChecks())yield return frame;  // ↳ Prüft die Bilder vor dem Beladen des nächsten Wagens.
         foreach(var frame in CartMotionChecks())yield return frame;  // ↳ Die Warenfahrt gehört zur begehbaren Halle und zur Vollprobe.
