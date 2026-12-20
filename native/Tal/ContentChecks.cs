@@ -71,6 +71,53 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende beider Einkaufsproben.
         GD.Print("OK GRUNDKULTUR 3D · Harzfeuer F1 öffnet Tomatensaat, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
     }  // ↳ Ende der Sortenprobe.
+    IEnumerable<int> FruitGlassChecks(){  // ↳ Die letzte Seite der Obsternte mit eigenem Baum und echtem Gebindekauf durchspielen.
+        phase="Obstgläser";int text=Desk.Text;Desk.Text=120;  // ↳ Alle Beschriftungen bei großer Schrift auf erreichbare Bedienelemente prüfen.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Der Test beginnt ohne Früchte, Glas oder vorbereitete Küche.
+        const string key="granatapfelgelee",variety="sort.granatapfel";  // ↳ Der Granatapfel steht auf der letzten der neuen Rezeptseiten.
+        V.F.Money=500;  // ↳ Die Prüfung finanziert Baum und Küche ohne eine Kreditsituation zu erzeugen.
+        Must(V.Build("kitchen",new(4,3)).Ok&&V.BuildSite(new(0,"apple",new(-4,1),0,0){Cultivar=variety}).Ok,"Küche und Granatapfelbaum");Drain();  // ↳ Der Kern verwendet dieselbe Baumfamilie wie die Baumschule.
+        int stove=V.S.Workshops.Single().Id;var tree=V.By(V.S.Trees.Single().Id)!;  // ↳ Baum und Herd werden nach ihren tatsächlichen Kennungen bedient.
+        for(int i=0;i<160&&V.S.Trees.Single().Fruit==0;i++){  // ↳ Die Erntezeit und der tatsächliche Fruchtansatz bestimmen das Ende.
+            if(V.F.Weather!="rain"&&V.S.Trees.Single().Moisture<4){Must(V.Order("water",tree.At).Ok,"Baum gießen");Drain();}  // ↳ Trockenheit im normalen Pflegeweg behandeln.
+            Must(V.Finish().Ok,"Früchte reifen lassen");  // ↳ Kein Überspringen der jahreszeitlichen Baumregeln.
+        }  // ↳ Die folgenden Klicks gelten der eigenen Ernte.
+        Inspect(tree.Id,false);yield return 0;Hit("Pflücken");Drain();yield return 0;  // ↳ Die Figur trägt die Granatäpfel tatsächlich ins Haus.
+        var lot=V.S.Lots.Single(l=>l.K=="pomegranate");  // ↳ Nur Ware der richtigen Sorte darf im Gelee landen.
+        Must(lot.N>=2&&lot.Cultivar==variety,"Sorte der Granatäpfel");  // ↳ Mindestens zwei Stück reichen für ein Glas.
+        Open("preserves");Selected=stove;yield return 0;Hit("Obst und Gemüse");yield return 0;  // ↳ Auch nach einer alten Rezeptwahl mit der ersten Seite starten.
+        var snapshot=ValleyStore.Encode(V);int areas=0;  // ↳ Ein Blick in die Küche darf keine Früchte beanspruchen.
+        string[] keys=["pflaumenkonfituere","trockenpflaumen","aprikosenmus","pfirsichkompott",key];  // ↳ Auch die übrigen neuen Rezepte müssen zugänglich sein.
+        var seen=new HashSet<string>();  // ↳ Die Registerkarte blättert stets um zwei Rezepte.
+        for(int page=0;page<(Valley.Library.Recipes.Count+1)/2;page++){  // ↳ Keine feste Zahl an vorhandenen Rezeptseiten voraussetzen.
+            Hit("Apfelrezepte");yield return 0;yield return 0;areas+=Ui.AuditPremium();  // ↳ Bestehende Bedienkennung der Registerkarte Obsternte.
+            foreach(string item in keys)if(Ui.HasAction("Rezept prüfen "+item))seen.Add(item);  // ↳ Prüfen bleibt auch bei fehlender Zutat möglich.
+        }  // ↳ Alle Seiten wurden tatsächlich gezeichnet.
+        Must(seen.SetEquals(keys)&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Alle fünf Rezepte lesen ohne Verbrauch");  // ↳ Kein Rezept ist hinter dem Seitenende verborgen.
+        IEnumerable<int> ChooseFruit(){  // ↳ Auch nach dem Einkauf zum richtigen Rezept zurückfinden.
+            for(int i=0;i<(Valley.Library.Recipes.Count+1)/2&&!Ui.HasAction("Rezept prüfen "+key);i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Den zuletzt sichtbaren Abschnitt berücksichtigen.
+            Hit("Rezept prüfen "+key);yield return 0;Hit("Rezeptgüte "+lot.Q);yield return 0;  // ↳ Die wirklich geerntete Güte verwenden.
+        }  // ↳ Noch keine Freigabe zum Kochen.
+        foreach(var frame in ChooseFruit())yield return frame;  // ↳ Fehlendes Gebinde nachvollziehbar sperren.
+        Must(!Ui.HasAction("Rezept ansetzen")&&V.Packs.Stored==0,"Gelee ohne Glas gesperrt");  // ↳ Die Frucht allein reicht nicht für einen Ansatz.
+        Hit("Gebinde prüfen");yield return 0;Ui.Widget<HSlider>("pack.count").Value=1;yield return 0;  // ↳ Ein kleines Glas ist für diesen Auftrag ausreichend.
+        Hit("Gebinde kaufen");yield return 0;foreach(var frame in SettleAndCarry("catalog"))yield return frame;  // ↳ Erst bezahlen und am Markt abholen.
+        Hit("Zur Küche");yield return 0;foreach(var frame in ChooseFruit())yield return frame;  // ↳ Die gelieferte Verpackung muss am richtigen Herd verfügbar sein.
+        int stock=V.F.Amount(lot.K);decimal cash=V.F.Money;areas+=Ui.AuditPremium();  // ↳ Einkauf und Herdkosten getrennt prüfen.
+        Hit("Rezept ansetzen");Drain();yield return 0;  // ↳ Die Wahl bindet genau zwei Granatäpfel und ein kleines Glas.
+        Must(V.F.Amount(lot.K)==stock-2&&V.F.Money==cash-3.10m&&V.Packs.Stored==0&&V.F.Kitchen.Single().K==key,"Einsatz und Gebinde stimmen");  // ↳ Keine zweite Abrechnung der Verpackung.
+        Must(V.Finish().Ok,"Erste Nacht");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das noch nicht fertige Glas mit seiner Sorte speichern.
+        Must(V.Finish().Ok,"Zweite Nacht");Open("preserves");Selected=stove;yield return 0;  // ↳ Nach dem Laden zum selben Herd gehen.
+        Hit("Abholen "+V.F.Kitchen.Single().Id);Drain();yield return 0;  // ↳ Die Spielerfigur holt das fertige Gelee ab.
+        var jar=V.S.Lots.Single(l=>l.K==key);  // ↳ Der Ursprung des Glases muss dem Baum entsprechen.
+        Must(jar.Cultivar==variety&&jar.Q==Math.Min(2,lot.Q+1)&&jar.Until==V.F.Day+44,"Sorte, Güte und 45 Tage Haltbarkeit");  // ↳ Der Abholtag zählt als erster Tag.
+        Open("shop");yield return 0;Hit("Charge "+key+" "+jar.Q);yield return 0;yield return 0;  // ↳ Das fertige Glas im regulären Handel auswählen.
+        var offer=V.Offer(V.Market.Id,key,jar.Q,1)!;cash=V.F.Money;  // ↳ Maßstab ist das heutige Angebot einschließlich Güte und Nachfrage.
+        Hit("Zum Markt bringen");Drain();yield return 0;  // ↳ Erst die bestätigte Fahrt erzielt den Erlös.
+        Must(V.FindLot(jar.Id)==null&&V.F.Money==cash+offer.Price,"Verkauf zum angebotenen Preis");  // ↳ Nach Verkauf ist keine zweite Entnahme möglich.
+        Open("");Desk.Text=text;yield return 0;  // ↳ Den vorherigen Schriftgrad für die übrigen Bedienproben wiederherstellen.
+        GD.Print($"OK OBSTGLÄSER 3D · fünf Rezepte, Granatäpfel pflücken, Glas abholen, zwei Nächte mit Laden, Verkauf für {Bloom.Euro.Show(offer.Price)}, {areas} Bedienflächen bei 120 %");  // ↳ Nur nach der tatsächlichen Übergabe melden.
+    }  // ↳ Der bereits vorhandene Apfelweg bleibt eine unabhängige Probe.
     IEnumerable<int> ContentChecks(){  // ↳ Definiert ContentChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
@@ -162,5 +209,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("preserves");Selected=stove;yield return 0;Hit("Abholen "+V.F.Kitchen.Single().Id);Drain();yield return 0;  // ↳ Ruft Open mit "preserves" auf
         Must(V.F.Amount("apfelmus")==1&&V.Packs.Stored==5,"Laden und Abholung");  // ↳ Prüft „Laden und Abholung“
         Open("");GD.Print("OK HOFATLAS · Suche, Hauszwetschge im Pflanzenbuch, Gerätevergleich, Sortenwahl, 3D-Auftrag, Ernte, fehlendes Glas, 6 × Rabatt, Küche, Laden und Abholung");  // ↳ Ruft Open mit "" auf
+        foreach(var frame in FruitGlassChecks())yield return frame;  // ↳ Nach dem Apfelweg die weiteren Obstrezepte im Spiel prüfen.
     }  // ↳ Ende von ContentChecks
 }  // ↳ Ende von Main
