@@ -172,8 +172,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         (wares.Count>0?$" · Nachfrage {PushText(spec.Push)} für {WareList(wares)}":"");  // ↳ Gefragte Waren, falls vorhanden.
     static string ClockText(int minutes)=>minutes%60==0?$"{minutes/60} Uhr":$"{minutes/60}:{minutes%60:00} Uhr";  // ↳ 480 ergibt „8 Uhr“.
     static string HoursText(int open,int close)=>$"von {ClockText(open)[..^4]} bis {ClockText(close)}";  // ↳ 480 und 780 ergeben „von 8 bis 13 Uhr“.
-    static string PushText(int permille)=>$"+{permille/10}"+(permille%10!=0?$",{permille%10}":"")+" %";  // ↳ 45 Promille ergeben „+4,5 %“.
-    static string WareList(IReadOnlyList<string> wares){  // ↳ „Erdbeere und Kopfsalat“.
+    public static string PushText(int permille)=>$"+{permille/10}"+(permille%10!=0?$",{permille%10}":"")+" %";  // ↳ 45 Promille ergeben „+4,5 %“.
+    public static string WareList(IReadOnlyList<string> wares){  // ↳ „Erdbeere und Kopfsalat“.
         var names=wares.Select(w=>Content.Goods[w].Name).ToArray();  // ↳ Namen aus dem Katalog.
         return names.Length<2?string.Concat(names):string.Join(", ",names[..^1])+" und "+names[^1];  // ↳ Aufzählung mit „und“ vor dem letzten Namen.
     }  // ↳ Ende von WareList
@@ -253,6 +253,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         if(EventToday is {} today&&GuestDayTonight<today.Spec.Guests)SetGuestDay(today.Spec.Guests,today.Name);  // ↳ Gäste von auswärts am Ereignistag, eine höhere Entscheidung bleibt.
     }  // ↳ Ende von VillageMorning
 
+    // Ort eines Termins: der Gasthof oder der Fachmarkt am Dorfplatz. Wege, Kamera und Festschmuck richten sich nach ihm.
+    public Site EventSite(ValleyEventDate e)=>e.Spec.Place=="inn"?Residence(2):Centre;  // ↳ Dieselbe Tür wie in den Wegen der Haushalte.
+
     // Ziel eines Haushalts während eines Termins: der Festplatz neben dem Fachmarkt oder der Gasthof, bei Regen
     // der Gasthof. Außerhalb der Zeiten null, dann gilt der übliche Tagesablauf.
     readonly Dictionary<int,(WayMap roads,int day,Stop stop)> festive=[];  // ↳ Gefundener Platz je Haushalt und Tag.
@@ -263,7 +266,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         if(F.Weather=="rain")return inn with{Reason=$"{e.Name} im Gasthof"};  // ↳ Bei Regen trifft sich das Dorf drinnen.
         if(festive.TryGetValue(a.Id,out var cache)&&cache.roads==Map&&cache.day==F.Day)return cache.stop;  // ↳ Ein Platz je Tag, solange die Wege gleich bleiben.
         var home=Residence(a.Id).Door;  // ↳ Ausgangspunkt der Wegsuche.
-        Site anchor=e.Spec.Place=="inn"?Residence(2):Centre;  // ↳ Gasthof oder Fachmarkt am Dorfplatz.
+        Site anchor=EventSite(e);  // ↳ Gasthof oder Fachmarkt am Dorfplatz.
         Stop chosen=inn with{Reason=$"{e.Name} {e.Spec.Where}"};  // ↳ Ersatz, falls kein Platz frei ist.
         int side=i<2?-1:1;  // ↳ Zwei Haushalte links, zwei rechts der Tür.
         foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)}){  // ↳ Plätze vor dem Ort, die Tür bleibt frei.

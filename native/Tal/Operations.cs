@@ -281,7 +281,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Paper(){  // ↳ Definiert die Aktion Paper
         Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581);  // ↳ Ruft Side auf
         int y=231;  // ↳ Initialisiert y mit 231
+        var village=V.EventHeadline();  // ↳ Termin im Dorf als Kopf und Ort, leer ohne Termin (BP-088.01).
         foreach(var line in V.Edition()){  // ↳ Verarbeitet jedes line aus V.Edition()
+            if(village.Head!=""&&line==$"{village.Head} {village.Detail}"){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
+                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,()=>App.Open("events"),size:16,control:"Dorfkalender",advice:"Feste, Markttage und Besuche im Dorf");  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
+                T(village.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Ort und Zeiten in einer Zeile.
+            }  // ↳ Ende der Zeile zum Dorfleben
             Hint(line,Left,y,Span,Ink,16,20);y+=49;  // ↳ Ruft Hint auf
         }  // ↳ Ende von Schleife über V.Edition()
         T("Hofrat für heute",Left,442,Span,21,Green,false,true);  // ↳ Zeichnet den Text „Hofrat für heute“
@@ -328,6 +333,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Zeilenaktionen bleiben leise. Ungelesenes zeigen Rahmen und Farbton der Zeile.
             if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);  // ↳ Bietet „Zur Hofchronik“ als Aktion an, falls n.Kind==BulletinKind.Honour
             else if(n.Path=="crew")Button(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14);  // ↳ Sonst gilt die Bedingung n.Path=="crew"
+            else if(n.Path=="events")Button(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
             else if(Valley.NoticeChain(n.Path) is {} chain)Button(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain
             else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);  // ↳ Sonst gilt die Bedingung n.Path!=""
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);  // ↳ Bietet „Text“ als Aktion an
