@@ -870,12 +870,12 @@ neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.SilenceScape()	114	–	BP-1
 neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Listen(Valley,Vector3,float)	124	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.WindLevel(Soundscape,bool,bool,bool)	131	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.RainLevel(Soundscape,bool)	133	–	BP-104	Fachvergleich offen
-neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Place(string,Source,float,float,Vector3)	135	–	BP-104	Fachvergleich offen
+neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Place(string,Source,float,float,Vector3,float,float)	135	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.CallLevel(string)	148	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Call(Caller,Vector3,float)	152	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.UpdateScape(Valley,Soundscape,float,Vector3,bool)	183	–	BP-104	Fachvergleich offen
-neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Hushed	235	–	BP-104	Fachvergleich offen
-neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Signal(string)	238	–	BP-104	Fachvergleich offen
+neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Hushed	240	–	BP-104	Fachvergleich offen
+neu	–	–	native/Tal/FarmAmbience.cs	Tal.FarmAudio.Signal(string)	243	–	BP-104	Fachvergleich offen
 geändert	native/Tal/FarmAudio.cs	Tal.FarmAudio.Build()	native/Tal/FarmAudio.cs	Tal.FarmAudio.Build()	23	–	BP-104	Fachvergleich offen
 geändert	native/Tal/FarmAudio.cs	Tal.FarmAudio.Shutdown()	native/Tal/FarmAudio.cs	Tal.FarmAudio.Shutdown()	54	–	BP-104	Fachvergleich offen
 geändert	native/Tal/FarmAudio.cs	Tal.FarmAudio.Sound(AudioStreamPlayer,string,float,float)	native/Tal/FarmAudio.cs	Tal.FarmAudio.Sound(AudioStreamPlayer,string,float,float)	70	–	BP-104	Fachvergleich offen
@@ -2179,7 +2179,7 @@ neu	–	–	native/Tal/SoundChecks.cs	Tal.Main.SoundChecks().Bus(string)	16	–	
 neu	–	–	native/Tal/SoundChecks.cs	Tal.Main.SoundChecks().Moment(int,double,string,int)	81	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/SoundChecks.cs	Tal.Main.SoundChecks().One(string)	84	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/SoundChecks.cs	Tal.Main.SoundChecks().Hear(float,bool,bool)	86	–	BP-104	Fachvergleich offen
-neu	–	–	native/Tal/SoundChecks.cs	Tal.Main.PlacedTones(float [  ])	203	–	BP-104	Fachvergleich offen
+neu	–	–	native/Tal/SoundChecks.cs	Tal.Main.PlacedTones(float [  ])	238	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/SoundWindow.cs	Tal.Hud.OpenSound()	10	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/SoundWindow.cs	Tal.Hud.SoundWindow()	12	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tal/SoundWindow.cs	Tal.Hud.SoundWindow().Changed(string)	18	–	BP-104	Fachvergleich offen
@@ -4427,22 +4427,24 @@ neu	–	–	native/TalCore/KitchenPlan.cs	Tal.Valley.KitchenForLot(Lot,outstring
 neu	–	–	native/TalCore/KitchenPlan.cs	Tal.Valley.ConfirmLot(LotOptions,string)	124	–	BP-070 BP-065 BP-068 BP-071	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Clip.ctor(string,float [  ],float [  ] ?,bool)	6	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Clip.Seconds	8	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Keys	27	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Build(float,float,int)	32	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Band(float,float)	41	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Low(float,float)	42	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.High(float,float)	43	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Run(float)	44	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.ctor(float,bool)	53	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Add(int,float)	57	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Tone(float,float,float,float,float,float,float,float,float,float,float,float,float,float)	65	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Ping(float,float,float,float,float)	82	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Burst(refRand,float,float,float,float,float,float)	94	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Seamless(float [  ],int)	105	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Seed(string,int)	121	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Normalise(float [  ],float [  ] ?,bool)	128	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Make(string)	144	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Channel(string,int)	154	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Keys	28	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Build(float,float,int)	33	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Band(float,float)	42	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Low(float,float)	43	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.High(float,float)	44	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Filter.Run(float)	45	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.ctor(float,bool)	54	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Add(int,float)	58	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Tone(float,float,float,float,float,float,float,float,float,float,float,float,float,float)	66	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Ping(float,float,float,float,float)	83	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Burst(refRand,float,float,float,float,float,float)	95	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Reel.Seamless(float [  ],int)	106	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Seed(string,int)	122	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Normalise(float [  ],float [  ] ?,bool)	129	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Make(string)	145	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Channel(string,int)	155	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Channel(string,int).Rms(float [  ])	392	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Channel(string,int).Rustle(float,float,float)	667	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Songbook.cs	Tal.Part.ctor(string,string)	8	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Songbook.cs	Tal.Piece.Key.get	16	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Songbook.cs	Tal.Piece.Key.init	16	–	BP-104	Fachvergleich offen
@@ -5103,17 +5105,25 @@ neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Voices.get	41	–	BP-104
 neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Voices.set	41	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Machine.get	42	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Machine.set	42	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Callers.get	43	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Rate(string)	46	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Smooth(float,float,float)	53	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Bump(float,float,float)	58	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Near(float,float)	59	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Flowering(Bloom . Tile)	62	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double)	71	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Closer(reffloat,refSite ?)	100	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Place(Site ?,float)	128	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Share(string)	170	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Call(string,float,float,float,float)	171	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Well.get	44	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Well.set	44	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Whistle.get	46	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Whistle.set	46	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.WhistlePitch.get	48	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.WhistlePitch.set	48	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Callers.get	49	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Rate(string)	52	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Smooth(float,float,float)	59	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Bump(float,float,float)	64	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Near(float,float)	65	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Flowering(Bloom . Tile)	68	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double)	77	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Closer(reffloat,refSite ?)	106	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Place(Site ?,float)	134	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Share(string)	178	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.At(Valley,double,double).Call(string,float,float,float,float)	179	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.WellAt(Valley,double,double)	221	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalCore/Soundscape.cs	Tal.Soundscape.Whistling(Valley,double,double,Wind)	246	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.AmountLine.ctor(string,decimal)	6	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.StandParcel.ctor(Lot,int)	7	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.StandEstimate.ctor(int,decimal,IReadOnlyList < SaleNote >,IReadOnlyList < Exchange > ?)	8	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
@@ -6596,12 +6606,16 @@ neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Tone(ReadOnlySpan < float >
 neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Music()	17	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Clips()	83	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Clips().Share(string,double,double)	108	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Moment(Valley,int,double,string,int)	123	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing()	129	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().One(string)	132	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().At(Site,double)	134	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().All(Soundscape)	135	–	BP-104	Fachvergleich offen
-neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Run()	208	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Clips().Band(string,double,double,double,double)	116	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Moment(Valley,int,double,string,int)	135	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing()	141	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().One(string)	144	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().At(Site,double)	146	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().All(Soundscape)	147	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().Windy(double)	173	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().Day(int,string)	174	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Hearing().Splash(double,double)	249	–	BP-104	Fachvergleich offen
+neu	–	–	native/TalTests/SoundTests.cs	SoundTests.Run()	265	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Check(bool,string)	8	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Accept(Result)	9	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Work(Valley)	10	–	BP-136 BP-137	Fachvergleich offen
@@ -6822,8 +6836,8 @@ geändert	native/TalTests/WorldMindTests.cs	WorldMindTests.Garden()	native/TalTe
 neu	–	–	native/Tools/Klangprobe/Program.cs	<Main>$	11	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tools/Klangprobe/Program.cs	Has(string)	13	–	BP-104	Fachvergleich offen
 neu	–	–	native/Tools/Klangprobe/Program.cs	Decibel(double)	14	–	BP-104	Fachvergleich offen
-neu	–	–	native/Tools/Klangprobe/Program.cs	CreateSample(string)	84	–	BP-104	Fachvergleich offen
-neu	–	–	native/Tools/Klangprobe/Program.cs	Save(string,ReadOnlySpan < byte >,int,int,string,string,string)	86	–	BP-104	Fachvergleich offen
+neu	–	–	native/Tools/Klangprobe/Program.cs	CreateSample(string)	89	–	BP-104	Fachvergleich offen
+neu	–	–	native/Tools/Klangprobe/Program.cs	Save(string,ReadOnlySpan < byte >,int,int,string,string,string)	91	–	BP-104	Fachvergleich offen
 geändert	native/Tools/Langzeit/Program.cs	<Main>$	native/Tools/Langzeit/Program.cs	<Main>$	8	–	BP-117	Fachvergleich offen
 geändert	native/Tools/Methoden/Program.cs	<Main>$	native/Tools/Methoden/Program.cs	<Main>$	9	–	BP-115	Fachvergleich offen
 neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Kurz(SyntaxNode ?,int)	11	–	BP-115	Fachvergleich offen
@@ -6879,7 +6893,7 @@ Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)
 Überarbeitet	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int,bool)	25	–	BP-103 BP-101	Der Sitzplatz speichert zusätzlich die Lage auf dem First. Die Füße werden auf der Deckung geprüft.
 Überarbeitet	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string)	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string,bool)	59	–	BP-137	Eigene Rückmeldungen lassen sich als gelesen eintragen. Ohne den neuen Schalter bleibt ein Eintrag wie bisher ungelesen. Ein Ausgleich von 1e-8 Minuten hält den Zeitstempel an ganzen Minuten stabil.
 Überarbeitet	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int)	native/TalCore/Airflow.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int,float)	178	–	BP-032 BP-103 BP-106 BP-018 BP-046	Der Windschutz gehört nun zum örtlichen Windfeld. Die zusätzliche Höhe bestimmt, bis wohin ein Hindernis schützt. Ohne Angabe gilt wie bisher die Höhe niedriger Pflanzen.
-Überarbeitet	native/Tal/FarmAudio.cs	Tal.FarmAudio.Footing(Valley,Agent)	native/TalCore/Soundscape.cs	Tal.Soundscape.Footing(Valley,Agent)	208	–	BP-104	Der Untergrund eines Schritts gehört nun zum Hörmodell im Kern. Wiese, Kies und Pflaster folgen wie bisher dem Wegtempo. Neu sind Schnee bei geschlossener Schneedecke und Pfützen bei Regen abseits des Pflasters.
+Überarbeitet	native/Tal/FarmAudio.cs	Tal.FarmAudio.Footing(Valley,Agent)	native/TalCore/Soundscape.cs	Tal.Soundscape.Footing(Valley,Agent)	269	–	BP-104	Der Untergrund eines Schritts gehört nun zum Hörmodell im Kern. Wiese, Kies und Pflaster folgen wie bisher dem Wegtempo. Neu sind Schnee bei geschlossener Schneedecke und Pfützen bei Regen abseits des Pflasters.
 Überarbeitet	native/Tal/Operations.cs	Tal.Main.Chime()	native/Tal/Operations.cs	Tal.Main.Chime(BulletinKind,bool)	23	–	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134 BP-014 BP-018	Statt des Klicks erklingt je nach Anlass ein eigener Ton für abgelehnte Aktion, Warnung, Entdeckung oder Auszeichnung und Neuigkeit. Tonschalter, Hinweiston und Hinweistöne stumm gelten wie bisher.
 Überarbeitet	native/Tal/Access.cs	Tal.Hud.ContextMenu().ActionRow(string,Action)	native/Tal/WorldMenu.cs	Tal.Hud.Handgriffe(Site)	79	–	BP-134 BP-133 BP-032	Die eine Aktionszeile je Objektart entfällt. Das Rechtsklickmenü liest alle Handgriffe eines Objekts aus dem Katalog im Kern. Ein geänderter Kompostvorrat erneuert die Vorschau.
 Überarbeitet	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2).Consider(Aabb,Cell)	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2,outfloat,outSite ?,bool).Consider(Aabb,Site)	287	–	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021	Der Abstandstest liefert neben der Position das getroffene Objekt, damit Leuchte und freier Beetrand im selben Meter getrennt wählbar bleiben.
