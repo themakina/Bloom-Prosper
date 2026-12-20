@@ -823,3 +823,12 @@ erbsengarten|TalCore/Trials.cs|TalTests/TrialTests.cs|Hofzielkern|OK ERBSENGARTE
 erbsengarten3d|Tal/ReferenceFarm.cs|Tal/VisualChecks.cs|Hofzielspiel|OK ERBSENGARTEN 3D ·|PeaGardenChecks
 hofbilanz|TalTests/BalanceTrials.cs|TalTests/BalanceTrials.cs|Hofzielkern|OK HOFBILANZ · 12 Höfe · 168 Tage ·|CompareBooks
 saatrueckweg|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Hofzielspiel|OK SAATRÜCKWEG ·|SeedBasketBackChecks
+haushaltsvorrat|TalCore/ColdChain.cs|TalTests/LogisticsTests.cs|Erntewegkern|OK HAUSHALTSVORRAT ·|ScarcePantry
+saatabsatz|TalCore/SeedDemand.cs|TalTests/DealTests.cs|Erntewegkern|OK SAATABSATZ ·|SeedOutlets
+saatabsatz3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Erntewegspiel|OK SAATABSATZ 3D ·|SeedOutletChecks
+chargenvergleich|TalCore/KitchenPlan.cs|TalTests/WorkshopTests.cs|Erntewegkern|OK CHARGENVERGLEICH ·|LotChoiceChecks
+chargenwege|Tal/LotWindow.cs|Tal/KitchenPlanChecks.cs|Erntewegspiel|OK CHARGENWEGE ·|LotUseChecks
+abholabende3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Erntewegspiel|OK ABHOLABENDE 3D ·|SeedEveningChecks
+erntekueche|TalCore/KitchenPlan.cs|TalTests/WorkshopTests.cs|Erntewegkern|OK ERNTEKÜCHE ·|SeedToSoup
+tagesvergleich|TalTests/BalanceTrials.cs|TalTests/BalanceTrials.cs|Erntewegkern|OK TAGESVERGLEICH ·|CompareImpact
+ausbauwirkung|TalTests/BalanceTrials.cs|TalTests/BalanceTrials.cs|Erntewegkern|OK AUSBAUWIRKUNG ·|CompareImpact

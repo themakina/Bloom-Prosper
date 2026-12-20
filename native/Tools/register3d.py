@@ -404,6 +404,10 @@ LOG.update(Hofhilfekern="Hofhilfe-Linux", Hofhilfespiel="Hofhilfe-Linux")  # ↳
 PROBE_TYPES.update(Hofhilfekern="Kern", Hofhilfespiel="Spiel")  # ↳ Trennt die fachliche Gegenprobe vom tatsächlichen Bedienweg.
 EVIDENCE.update(Hofhilfekern="Testhöfe, Hofhilfe und Übergaben", Hofhilfespiel="Kreuzung schützen, Saat prüfen und Kühlcharge finden")  # ↳ Nennt die getrennt geprüften Änderungen.
 
+LOG.update(Erntewegkern="Erntevorrat-Linux", Erntewegspiel="Erntevorrat-Linux")  # ↳ Verknüpft nur die Prüfungen der Erntewege mit diesem Lauf.
+PROBE_TYPES.update(Erntewegkern="Kern", Erntewegspiel="Spiel")  # ↳ Trennt die fachliche Berechnung von der Bedienprobe.
+EVIDENCE.update(Erntewegkern="Abnahme der ersten Ernte und Verwertung einer Charge", Erntewegspiel="Absatz im Saatplan prüfen und Chargen vergleichen")  # ↳ Beschreibt den Umfang der beiden Prüfarten.
+
 LOG.update(Hofzielkern="HofzieleSpiel-Linux", Hofzielspiel="HofzieleSpiel-Linux")  # ↳ Bindet Kern und Bedienwege an denselben Linux-Lauf.
 PROBE_TYPES.update(Hofzielkern="Kern", Hofzielspiel="Spiel")  # ↳ Hält die Hofbilanz von einer Spielprüfung getrennt.
 EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzielspiel="Beetwahl, Chargen, Vorhaben und Erbsengarten")  # ↳ Nennt die getrennten Nachweise dieses Pakets.

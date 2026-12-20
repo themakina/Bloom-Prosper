@@ -1494,12 +1494,20 @@
       "supplement": [
         "HofzieleSpiel-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7f3edfeee16a2cb7e844d69db24db2ed105981b976ab0e3f2015510f7be1e635",
+      "results": "001db98ae29e30da4aaf8e9c0af171393230b26a15dd7810d3bb0bc98644c406",
+      "supplement": [
+        "Erntewege-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "7f3edfeee16a2cb7e844d69db24db2ed105981b976ab0e3f2015510f7be1e635",
-  "results": "001db98ae29e30da4aaf8e9c0af171393230b26a15dd7810d3bb0bc98644c406",
+  "code": "bef25f7c2a8eecea905c442e17da9476d4daeb360d37e584a48235660775a3b6",
+  "results": "7963769e3f26d9231893529f14ee4fda3610c0ece1c14cb6b5a58f72a8e68915",
   "supplement": [
-    "Erntewege-Linux.txt"
+    "Erntevorrat-Linux.txt"
   ]
 }

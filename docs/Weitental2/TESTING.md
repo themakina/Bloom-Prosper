@@ -1,5 +1,20 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Absatz vor der Saat und nach der Ernte
+
+[Spielcode bef25f7c2a8e](https://github.com/themakina/Bloom-Prosper/commit/bef25f7c2a8eecea905c442e17da9476d4daeb360d37e584a48235660775a3b6) · [Prüfstand 7963769e3f26](https://github.com/themakina/Bloom-Prosper/commit/7963769e3f26d9231893529f14ee4fda3610c0ece1c14cb6b5a58f72a8e68915) · [Linux-Protokoll](Tests31/Erntevorrat-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Erntevorrat-Linux.txt 'Saatplan, Verwertung und Ausbau auf zwölf Höfen. Windows-Zielgerät und persönliche Abnahme offen.' --regen --tal-regen --tal-kauf --tal-betrieb --balance-bilanz --balance-wirkung --preiswege --preisschutz --regeln --tal-regeln
+```
+
+| Aufgabe | Probe | Ergebnis und Grenze |
+|---|---|---|
+| P0 · BP-066.03, BP-115.03 | Die [Vorratsprobe](../../native/TalTests/LogisticsTests.cs) liefert sechs Äpfel bei einem regionalen Engpass. Nach Regelwechsel und Laden beide Konten und den Vorrat prüfen. | Die Kasse enthält genau den Erlös der Fahrt. Drei Stück bleiben am Folgetag. Ein angeblicher Neukauf aus dem Vortagsbestand, ein siebtes Stück und fremde Bestände werden abgewiesen. |
+| C2 · BP-106.04, BP-066.06 | Im [Saatplan](../../native/Tal/ShopChecks.cs) Absatz prüfen, neu laden, Vorrat und Güte ändern. Die Abholabende einzeln mit dem [Vertragskern](../../native/TalTests/DealTests.cs) abgleichen. | Von sechs erwarteten Erbsen dienen vier der Deckung. Zwei sind ohne Zusage. Der heutige Geldbeutel des Käufers garantiert keinen Erlös. Ein negativer Gesamtsaldo ist keine Strafe je Abend. |
+| C3 · BP-065.15, BP-068.01, BP-070.01 | Im [Chargenfenster](../../native/Tal/KitchenPlanChecks.cs) Lieferung, Einlagerung und Küche mit der gleichen Auswahl vergleichen. Vor der Bestätigung Wasser entziehen und die betroffene Vertragsmenge prüfen. [Vom Saatplan bis zur Suppe](../../native/TalTests/WorkshopTests.cs) beide Lieferungen und den Rest getrennt abrechnen. | Je sechs Erbsen an Tag 5 und 6 für je 72,72 €, einmal 14,54 € Bonus. Zwei weitere Erbsen ergeben eine Suppe an Tag 8. Die 18,55 € für direkte Lieferung fließen ausschließlich auf dem Vergleichshof. |
+| C4 · BP-071.09, BP-094.08, BP-117.03 | Die [Bilanzprobe](../../native/TalTests/BalanceTrials.cs) mit `--balance-bilanz 12 168` wiederholen. Dann `--balance-wirkung 12 168` getrennt mit `paare`, `wege` und `kontrolle` starten. | Die Vorschau verändert die Tagesstände nicht. [Ergebnisse der drei Versuche](../../GAME_BALANCE.md#wann-lohnt-sich-erbsensuppe) getrennt auswerten. Nur die Kombination erreicht alle Versuchskriterien. Persönliche Bedienzeit und Kaufentscheidungen bleiben offen. |
+
 ## Vorhaben, Erbsengärten und Hofbilanz
 
 [Spielcode ec64e21d7a76](https://github.com/themakina/Bloom-Prosper/commit/ec64e21d7a7641d4cd91461c9f6306fb564fb8ad44b3f561c64a379c76655720) · [Prüfstand f5e2d4d3da0d](https://github.com/themakina/Bloom-Prosper/commit/f5e2d4d3da0d625e131d9d69917f807111b6d08ddcf69b9495f6658cf953198a) · [Linux-Protokoll](Tests31/HofzieleSpiel-Linux.txt)
