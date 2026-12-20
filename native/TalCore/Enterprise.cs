@@ -560,6 +560,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "fish_give":  // ↳ Behandelt den Wert "fish_give"
                 if(result.Ok)ScrapCentre(j.Id);  // ↳ Ruft ScrapCentre mit j.Id auf, falls result.Ok
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "uproot":  // ↳ Kultur entfernen: Saat, Kompost und Lohn der gerodeten Kultur sind sofort ihr Verlust.
+                if(result.Ok)ScrapCentre(j.Id);  // ↳ Wie in der Nacht, nur sofort; eine neue Aussaat am selben Tag beginnt mit leerer Kostenstelle.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "cook":  // ↳ Behandelt den Wert "cook"
                 if(F.Kitchen.Count>batches){  // ↳ Führt den Zweig aus, wenn F.Kitchen.Count>batches
                     var batch=F.Kitchen[^1];  // ↳ Initialisiert batch mit F.Kitchen[^1]
