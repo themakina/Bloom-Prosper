@@ -1239,6 +1239,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> GardenViews()  // ↳ Definiert GardenViews mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von GardenViews
         LoadWorld(Example());  // ↳ Ruft LoadWorld mit Example() auf
+        int scale=Graphics[VisualSettings.Key.Scale],fog=Graphics[VisualSettings.Key.Fog],light=Graphics[VisualSettings.Key.Lighting];  // ↳ Den gewählten Profilzustand am Ende vollständig wiederherstellen.
+        bool inactive=Graphics.ScaledGl||fog==0||light==0;  // ↳ Die Tiefenpassage ist bei skaliertem OpenGL oder ohne Dunst bzw. Licht abgeschaltet.
+        if(inactive){  // ↳ Prüft erst die tatsächliche Entscheidung des gewählten Profils.
+            V.F.Weather="mist";V.F.Minutes=18*60;World.Camera(V,0,true);  // ↳ Trotz Nebel muss die zusätzliche Luftschicht aus bleiben.
+            World.Display(V,.1f,false);yield return 0;  // ↳ Den gerenderten Zustand ohne Zusatzpass prüfen.
+            Must(World.Haze==0,"Kein zusätzlicher Bodendunst bei ausgeschaltetem Tiefenpass");  // ↳ Eine aktive Schicht wäre eine Abweichung vom Profil.
+            Graphics.Select((int)VisualSettings.Key.Scale,2);  // ↳ Für die Gegenprobe die native Auflösung wählen.
+            Graphics.Select((int)VisualSettings.Key.Fog,1);  // ↳ Die Luftperspektive für alle drei Tageszeiten aktivieren.
+            Graphics.Select((int)VisualSettings.Key.Lighting,Math.Max(light,1));  // ↳ Mindestens mittlere Beleuchtung für die messbare Luftschicht.
+        }  // ↳ Die folgende Spiegelprobe überträgt alle Einstellungen zusammen.
         int reflections=Graphics[VisualSettings.Key.Reflections];  // ↳ Initialisiert reflections mit Graphics[VisualSettings.Key.Reflections]
         Must(World.Mirrors.Active==(reflections>=2)&&World.Mirrors.Changes==(reflections>=2?1:0),  // ↳ Prüft „Spiegelkarte nur für örtliche Spiegelungen aufbauen“
             "Spiegelkarte nur für örtliche Spiegelungen aufbauen");  // ↳ Übergibt "Spiegelkarte nur für örtliche…
@@ -1287,6 +1297,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(World.Mirrors.Changes==stamps+1&&World.Mirrors.TopAt(WorldView.Locate(hut))==roof&&  // ↳ Prüft „Spiegelkarte nach Profilwechsel erneuern“
             World.Mirrors.Leaves.Count>0&&World.Mirrors.Leaves.All(t=>t.IsFinite()&&t.W>0),  // ↳ Verknüpft die Teilausdrücke mit >
             "Spiegelkarte nach Profilwechsel erneuern");  // ↳ Übergibt "Spiegelkarte nach Profilwechsel erneuern"
+        Graphics.Select((int)VisualSettings.Key.Scale,scale);  // ↳ Keine dauerhafte Umstellung der Auflösung.
+        Graphics.Select((int)VisualSettings.Key.Fog,fog);  // ↳ Auch bei ausgeschalteter Luftperspektive die persönliche Wahl bewahren.
+        Graphics.Select((int)VisualSettings.Key.Lighting,light);  // ↳ Fenster und Lichtquellen wieder im ursprünglichen Profil prüfen.
         Graphics.Select((int)VisualSettings.Key.Reflections,reflections);  // ↳ Ruft Graphics.Select auf
         World.ApplyVisuals(Graphics);  // ↳ Ruft World.ApplyVisuals mit Graphics auf
         var windows=World.FindChildren("Fensterschein","Light3D",true,false);  // ↳ Initialisiert windows mit World.FindChildren("Fensterschein"…
