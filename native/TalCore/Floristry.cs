@@ -59,7 +59,7 @@ public sealed partial class Valley
     public Trade? BouquetOffer(int stallId){
         if(S.Bouquet is not {Phase:BouquetPhase.Bound} b||By(stallId) is not {Kind:"stand",Owner:0} stall||
             FarmClosed||!CanSell(Player,false)||!ValidBouquet())return null;
-        return RegionalOffer(stall,b.K,b.Q,Bouquet.Size,false,null) is {} quote?quote with{BoundFlowers=true}:null;
+        return RegionalOffer(stall,b.K,b.Q,Bouquet.Size,false,null,b);  // ↳ Der angebotene Strauß darf nicht auf lose gleichpreisige Stiele ausweichen.
     }
 
     public Result SellBouquet(Bouquet b,Trade offer){

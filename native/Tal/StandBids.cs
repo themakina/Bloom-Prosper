@@ -135,6 +135,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Gebotsaufschlüsselung.
     // A frozen store only recomputes paths when the offer or the farm changes.
     // Ship always validates again, including the buyer, amount and route.
+    void AcceptSale(Trade offer){  // ↳ Beide Ansichten verwenden dieselbe Freigabe und denselben Rückweg bei geänderter Ware.
+        var result=V.Ship(offer,out bool changedLots);  // ↳ Der Kern prüft die ursprünglich gezeigte Entnahme und das aktuelle Gebot.
+        if(App.Act(result)){  // ↳ Nur nach wirksamer Bestätigung zur Fahrt wechseln.
+            App.Open("");View.Track(offer.Staff?V.Helper:V.Player);return;  // ↳ Der Verkäufer bleibt während der Fahrt im Blick.
+        }  // ↳ Eine Ablehnung hält das Handelsfenster offen.
+        stallSignature=null;  // ↳ Auch ohne Tick keine älteren Gebote oder Kostendaten übernehmen.
+        if(!changedLots||V.By(offer.Stall) is not {Kind:"stand",Owner:0} stall||  // ↳ Bei Marktverkäufen und anderen Sperren die aktuelle Ansicht erhalten.
+           chosen!=offer.K||grade!=offer.Q||App.Amount!=offer.Units||App.Staff!=offer.Staff||  // ↳ Eine inzwischen ausdrücklich geänderte Auswahl nicht überschreiben.
+           V.FreeForSale(chosen,grade)<App.Amount)return;  // ↳ Eine andere Stückzahl erst vom Spieler auswählen lassen.
+        compareAt=stall.Id;  // ↳ Auch vom Direktverkauf zur Chargenübersicht dieses Hofstands führen.
+        decimal unit=0;  // ↳ Leere Eingabe lässt die Haushalte einzeln bieten.
+        bool valid=string.IsNullOrWhiteSpace(asking)||Euro.TryUnit(asking,out unit);  // ↳ Den eigenen Preis so übernehmen, wie er im Feld steht.
+        QuoteMarket(stall,valid,unit);  // ↳ Preise, Zuordnung und Herkunft für die nächste bewusste Wahl erneut ermitteln.
+        if(StandAccount!=null)showingAccount=showingStandGoods=true;  // ↳ „Alle Gebote“ führt ohne Reservierung zur erneuten Bestätigung.
+    }  // ↳ Ende der Freigabe am Verkaufsstand.
     void QuoteMarket(Site? stall,bool valid,decimal unit){  // ↳ Definiert die Aktion QuoteMarket
         bool available=V.SellerAvailable(App.Staff);  // ↳ Auch eine neue Vormerkung ohne Uhrfortschritt ändert die Verfügbarkeit.
         var signature=(V,V.Revision,stall?.Id??0,chosen,grade,App.Amount,App.Staff,valid,unit,compareAt!=0,available);  // ↳ Initialisiert signature mit (V,V.Revision,stall?.Id??0,chosen,grade…
@@ -342,8 +357,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 (bid.Loyal>0?$"   ·   {Patron.Names[bid.Loyal/Patron.Step]} +{bid.Loyal}":""),638,y+90,534,16,Fade);  // ↳ Ergänzt die Argumente von T
             string label=offer!=null?Euro.Show(offer.Price)+" zusagen":!valid?"Eingabe prüfen":bid.Reason!=""?bid.Reason:price==0?"Kein Budget":"Weg belegt";  // ↳ Initialisiert label mit je nach offer!=null entweder Euro.Show(offer… oder !valid?"Eingabe…
             Button(1180,y+9,228,45,label,()=>{  // ↳ Ruft Button auf
-                if(offer!=null&&App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn offer!=null&&App.Act(V.Ship(offer))
-                else stallSignature=null;  // ↳ Führt den Alternativzweig aus
+                if(offer!=null)AcceptSale(offer);  // ↳ Eine geänderte Entnahme vor einer neuen Zusage anzeigen.
             },  // ↳ Ende von anonyme Funktion
                 blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:bid.Person==leadBuyer,size:17,control:"Zusage "+bid.Person);  // ↳ Übergibt (offer!=null)?null:"Derzeit kein gültiges…
             Button(1180,y+61,228,43,"Verhandeln",()=>BeginTalk(stall.Id,bid.Person,unit),  // ↳ Bietet „Verhandeln“ als Aktion an

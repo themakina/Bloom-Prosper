@@ -255,7 +255,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);  // ↳ Ruft T auf
                 T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);  // ↳ Ruft T auf
                 Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{  // ↳ Ruft Button auf
-                    if(App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.Ship(offer))
+                    AcceptSale(offer);  // ↳ Bei anderer Ware den Hofstand erneut prüfen lassen.
                 },village==marketLeads,true,true);  // ↳ Ende von anonyme Funktion
             }else if(village&&App.Amount>1&&SmallerMarketQuote() is {} part){  // ↳ Eine kleinere Marktabnahme nur für frei verfügbare Ware anbieten.
                 T($"Etat reicht für {part.Units} Stück · {available-part.Units} bleiben frei",954,y+48,410,17,Sub);  // ↳ Zeigt den freien Rest nach einem möglichen Verkauf.

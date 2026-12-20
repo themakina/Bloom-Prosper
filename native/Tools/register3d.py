@@ -420,6 +420,18 @@ LOG.update(Versetzenkern="Gasthauswahl-Linux")  # ↳ Der Personaltest gehört z
 PROBE_TYPES.update(Versetzenkern="Kern")  # ↳ Die Probe vergleicht Bauvorschau und Bau direkt im Spielkern.
 EVIDENCE.update(Versetzenkern="Gewächshaus bei übergebener Aussaat, alter Eingang und Freigabe nach Auftragsstopp")  # ↳ Der Vergleich umfasst zwei Phasen und einen geladenen Hof.
 
+LOG.update(Kassenwegspiel="Kassenweg-Linux")  # ↳ Die Bedienprobe ergänzt die Chargenprüfung im Kern.
+PROBE_TYPES.update(Kassenwegspiel="Spiel")  # ↳ Die Probe bedient ein offenes Kundengebot im Handel.
+EVIDENCE.update(Kassenwegspiel="Rückkehr zu Meine Ware bei geänderter Entnahme, erneute Zusage und eine Zahlung nach Laden")  # ↳ Geprüft ist die Zusage über die Gebotsliste.
+
+LOG.update(Hausbelegkern="Kassenweg-Linux")  # ↳ Die Vertragsprobe gehört zum gesicherten Kassenweg.
+PROBE_TYPES.update(Hausbelegkern="Kern")  # ↳ Der Spielkern prüft die Abholung beim Laden.
+EVIDENCE.update(Hausbelegkern="Bezahlte Abholung, Kaufanfrage am selben Tag und Laden ohne Einzelbelege")  # ↳ Beide Zahlungen stammen vom selben Betrieb.
+
+LOG.update(Kassenwegkern="Kassenweg-Linux")  # ↳ Die Entnahmeprobe gehört zum gesicherten Kassenweg.
+PROBE_TYPES.update(Kassenwegkern="Kern")  # ↳ Die Probe bestätigt den Verkauf direkt im Spielkern.
+EVIDENCE.update(Kassenwegkern="Geänderte Entnahme am Hofstand bei gleichem Preis, erneute Bestätigung und eine Zahlung nach Laden")  # ↳ Nach dem Lösen des Straußes wechseln die ausgewählten Chargen.
+
 LOG.update(Teamplanungspiel="Gartenfrist-Linux")  # ↳ Die morgigen Schichten werden im Personalfenster geprüft.
 PROBE_TYPES.update(Teamplanungspiel="Spiel")  # ↳ Die Probe bedient die vorhandenen Buchungswege.
 EVIDENCE.update(Teamplanungspiel="Teamvorschau, Einzelbuchungen im Dienst und Lohnsumme nach Laden")  # ↳ Vorschläge sind keine bereits fälligen Löhne.

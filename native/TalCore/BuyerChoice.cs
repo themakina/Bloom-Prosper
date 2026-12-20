@@ -75,10 +75,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Only the input price is a player's choice. Each household weighs the
     // same lots that would be dispatched, its current needs and its walk.
-    public IReadOnlyList<StandBid> Bids(int id,string k,int q,int n,decimal ask){  // ↳ Definiert Bids mit Rückgabetyp IReadOnlyList<StandBid>
+    public IReadOnlyList<StandBid> Bids(int id,string k,int q,int n,decimal ask)=>HouseholdBids(id,k,q,n,ask,out _);  // ↳ Die reine Gebotsabfrage behält ihren bisherigen Aufruf.
+    IReadOnlyList<StandBid> HouseholdBids(int id,string k,int q,int n,decimal ask,out List<int>? selected){  // ↳ Der Preisvergleich übernimmt die bereits für die Frische ausgewählten Stücke.
+        selected=null;  // ↳ Eine gesperrte Abfrage liefert keine verwendbare Auswahl.
         if(By(id) is not {Kind:"stand",Owner:0} stand||!Produce(k)||q is <0 or >2||n is <1 or >24||  // ↳ Liefert [], falls By(id) is not {Kind:"stand",Owner:0}…
             !Euro.Valid(ask)||AvailableStock(k,q)<n||IngredientHeld(k,q))return [];  // ↳ Ergänzt die Bedingung By(id) is not {Kind:"stand",Owner:0}…
-        var lots=Allocate(k,q,n).Select(key=>FindLot(key)!).ToArray();  // ↳ Initialisiert lots mit ein Array aus Allocate(k,q,n).Select(key=>FindLot(key)!)
+        selected=Allocate(k,q,n);  // ↳ Eine gemeinsame Chargenfolge für alle Haushalte und deren spätere Zusagen.
+        var lots=selected.Select(key=>FindLot(key)!).ToArray();  // ↳ Die Frische ergibt sich aus genau diesen Stücken.
         if(lots.Length!=n)return [];  // ↳ Liefert [], falls lots.Length!=n
         var age=lots.Sum(FreshPercent)/n;  // ↳ Initialisiert age mit lots.Sum(FreshPercent)/n
         decimal market=Game.Value(k,q,n);  // ↳ Initialisiert market mit Game.Value(k,q,n)
@@ -108,18 +111,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // simulation: Ship obtains a new quote for the actual selected customer.
     public bool SellerAvailable(bool staff)=>CanSell(staff?Helper:Player,staff);  // ↳ Eine Vormerkung kann die Übergabe bereits vor dem nächsten Zeitschritt blockieren.
     public StandSheet CompareStand(int id,string key,int q,int units,bool staff,decimal ask){  // ↳ Definiert CompareStand mit Rückgabetyp StandSheet
-        var bids=Bids(id,key,q,units,ask);  // ↳ Initialisiert bids mit Bids(id,key,q,units,ask)
+        var bids=HouseholdBids(id,key,q,units,ask,out var selected);  // ↳ Die Gebotsliste und die Ladung stammen aus derselben Prüfung.
         var deals=new Dictionary<int,Trade>();  // ↳ Initialisiert deals mit ein neues Objekt vom Typ Dictionary<int,Trade>
         Trade? preferred=null;  // ↳ Initialisiert preferred mit null
         var seller=staff?Helper:Player;  // ↳ Initialisiert seller mit je nach staff entweder Helper oder Player
-        if(bids.Any(b=>b.Accepts)&&CanSell(seller,staff)&&units<=TransportLimit(staff)&&  // ↳ Führt den Zweig aus, wenn bids.Any(b=>b.Accepts)&&CanSell(seller…
+        if(selected!=null&&bids.Any(b=>b.Accepts)&&CanSell(seller,staff)&&units<=TransportLimit(staff)&&  // ↳ Nur lieferbare Gebote erhalten eine Entnahmevorschau.
            SellerPath(seller,By(id)!) is {} walk){  // ↳ Ruft SellerPath auf
+            var load=new TradeLoad(selected);  // ↳ Alle Käufer vergleichen dieselbe Ladung, ohne sie mehrfach zu kopieren.
             foreach(var bid in bids){  // ↳ Verarbeitet jedes bid aus bids
                 decimal price=ask==0?bid.Limit:ask;  // ↳ Initialisiert price mit je nach ask==0 entweder bid.Limit oder ask
                 if(!bid.Accepts||price<=0||price>bid.Limit)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !bid.Accepts||price<=0||price>bid.Limit
                 double minutes=(Math.Max(walk.Seconds,bid.Wait)+Duration("sell"))*ClockRate;  // ↳ Initialisiert minutes mit (Math.Max(walk.Seconds,bid.Wait)+Duration…
                 var deal=new Trade(id,bid.Person,key,q,units,price*units,walk.Metres,minutes,staff)  // ↳ Initialisiert deal mit ein neues Objekt vom Typ Trade
-                    {UnitPrice=price,SelectedBuyer=bid.Person,BidPoints=bid.BidPoints};  // ↳ Beginn von Anfangswerte
+                    {UnitPrice=price,SelectedBuyer=bid.Person,BidPoints=bid.BidPoints,Load=load};  // ↳ Auch bei unverändertem Gebot muss die bestätigte Herkunft stimmen.
                 deals.Add(bid.Person,deal);  // ↳ Ergänzt bid.Person in deals
                 if(preferred==null&&ask>0)preferred=deal with{SelectedBuyer=0};  // ↳ Setzt preferred auf eine Kopie von deal mit angepassten Werten, falls preferred==null&&ask>0
             }  // ↳ Ende von Schleife über bids

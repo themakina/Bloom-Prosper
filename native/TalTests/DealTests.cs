@@ -566,6 +566,8 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
                 var receipt=paid.Deal.Pickups!.Single();  // ↳ Den echten Beleg der ersten Lieferung verwenden.
                 Deny(paid,d=>d.Pickups=d.Pickups!.SetItem(0,receipt with{Units=q.Units-1}),"Teillieferung");  // ↳ Die letzte fehlende Einheit darf nicht zählen.
                 Deny(paid,d=>d.Pickups=d.Pickups!.SetItem(0,receipt with{Paid=q.Price+.01m}),"Zahlung um einen Cent verändert");  // ↳ Der gebuchte Betrag bleibt centgenau gebunden.
+                Deny(paid,d=>{d.Done=0;d.Missed=1;d.Pickups=d.Pickups!.SetItem(0,receipt with{Units=0,Paid=0});},  // ↳ Lässt Termin, Tagesbuch und Hausbeleg der bezahlten Lieferung unverändert.
+                    "Bezahlte Vollabholung als Fehltermin");  // ↳ Das gespeicherte Gegenkonto schützt den späteren Bonus.
             }  // ↳ Ende der bezahlten Variante.
             current.F.Money=1.23m;  // ↳ Die erste Strafe ist durch die tatsächlich verfügbare Kasse begrenzt.
             Good(current.Finish());current=Reload(current);  // ↳ Der fehlende Vorrat führt zur ersten verpassten Lieferung.
@@ -585,6 +587,29 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende des Vergleichs mit dem Altvertrag.
     }  // ↳ Ende der Abholgegenproben.
 
+    static void MarketAndPickup(){  // ↳ Trennt am selben Tag eine Kaufanfrage und den Vertrag mit demselben Betrieb.
+        const string k="radish";  // ↳ Die Mühle nimmt beide Lieferungen an.
+        var v=Valley.Create(263);  // ↳ Das erste Angebot entsteht erst, wenn Ware vorliegt.
+        var q=v.DealQuote(k);Good(v.SignDeal(q));  // ↳ Bindet den Vertragspreis vor der zusätzlichen Anfrage.
+        Until(ref v,q.First-1);Supply(v,k,1,q.Grade);  // ↳ Bietet am Vorabend genau ein Stück an.
+        Good(v.Finish());v=Reload(v);  // ↳ Am ersten Vertragstag ist die Kaufanfrage offen.
+        var order=v.F.World.Open!;  // ↳ Verwendet das tatsächlich ausgeloste Angebot.
+        Check(order!=null&&order.Buyer==q.Buyer&&order.K==k&&order.N==1,"Kaufanfrage am Vertragstag");  // ↳ Hält Käufer, Ware und Termin gleich.
+        decimal extra=order!.Reward;  // ↳ Trennt die beiden vereinbarten Preise.
+        Good(v.Ship(v.RequestQuote()!));  // ↳ Liefert das einzelne Stück am Markt.
+        for(int i=0;i<1200&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(.1);  // ↳ Wartet auf den tatsächlichen Verkauf.
+        Check(v.F.World.Deliveries==1&&v.DealStock(k,q.Grade)==0,"Nur die Marktanfrage bezahlt");  // ↳ Für den Vertrag ist noch kein Stück vorhanden.
+        var missed=Reload(v);  // ↳ Ohne neue Ware bleibt ausschließlich die Marktzahlung.
+        Good(missed.Finish());missed=Reload(missed);  // ↳ Der Marktbeleg darf keinen Vertragserfolg erzwingen.
+        Check(missed.Deal is {Done:0,Missed:1}&&Booked(missed,"Lieferungen",true)==extra,"Marktbeleg ersetzt keine Abholung");  // ↳ Keine falsche Zuordnung beim Laden.
+        Supply(v,k,q.Units,q.Grade);Good(v.Finish());v=Reload(v);  // ↳ Die zweite Fassung liefert die ganze Vertragsmenge am Haus.
+        var both=v.Ledger.Receipts.Where(r=>r.Day==q.First&&r.Purpose=="Anfrage").ToArray();  // ↳ Die Belege tragen denselben Buchungszweck.
+        Check(both.Length==2&&both.Any(r=>r.Place==v.Market.Id&&r.Value==extra)&&both.Any(r=>r.Place==v.Home.Id&&r.Value==q.Price)&&  // ↳ Die Orte unterscheiden Kaufanfrage und Abholung.
+            v.Deal is {Done:1,Missed:0}&&Booked(v,"Lieferungen",true)==extra+q.Price,"Beide Zahlungen genau einmal");  // ↳ Der Vertrag zählt nur den Hausbeleg.
+        v.Ledger.Receipts.Clear();  // ↳ Bildet einen Spielstand ohne erhaltene Einzelbelege nach.
+        Check(Reload(v).Deal is {Done:1,Missed:0},"Abholung ohne gespeicherten Hausbeleg");  // ↳ Fehlende Historie darf einen gültigen Hof nicht sperren.
+        Console.WriteLine("OK HAUSBELEG · bezahlte Abholung geschützt · Kaufanfrage am selben Tag getrennt · Laden ohne Einzelbelege");  // ↳ Kennzeichnet die Gegenprobe nach der Prüfung des Nullbelegs.
+    }  // ↳ Ende des Abgleichs beider Zahlungen.
     static void PartialPickups(){  // ↳ Jeden möglichen Fehlbestand mit derselben echten Unterschrift durchspielen.
         const string k="tomato";var farm=Valley.Create(263);  // ↳ Sechs Stück je Termin, gültig auch bei geändertem Tagespreis.
         var q=farm.DealQuote(k,new(2,1),true);decimal unit=q.Price/q.Units;  // ↳ Die Vertragswahl ändert den Stückpreis nicht.
@@ -713,6 +738,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         LimitedPickup(DealCycle.Standard);  // ↳ Vollständige Abholungen an den Buchungsgrenzen prüfen.
         PartialPickups();  // ↳ Freiwillige Teilabholung und alte Vollregel getrennt prüfen.
         PickupProof();  // ↳ Die Belege getrennt von der fachlichen Vierwochenprobe prüfen.
+        MarketAndPickup();  // ↳ Unterscheidet Anfrage und Abholung auch bei identischer Ware und identischem Käufer.
         SaleCoverage();  // ↳ Vergleicht den Handelsvorrat mit dem nächsten Vertragsabend.
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
         FrostNight();  // ↳ Prüft die heutige Frostgefahr gegen einen Hof ohne Frostwirkung.

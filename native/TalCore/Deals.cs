@@ -354,7 +354,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Revision++;  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von DealsAtDusk
 
-    static bool ValidPickups(Farm farm,SupplyDeal d){  // ↳ Den Fortschritt getrennt vom Preis gegen die fälligen Termine und Tagesbücher prüfen.
+    bool HousePickupMatches(SupplyDeal d,DealPickup slip){  // ↳ Ein erhaltener Warenbeleg kann einem leeren oder abweichenden Vertragsbeleg widersprechen.
+        if(S.Flow is not {} flow)return true;  // ↳ Ältere Höfe ohne Warenbuch bleiben lesbar.
+        int home=Home.Id;  // ↳ Die gewöhnliche Kaufanfrage wird dagegen am Markt erfüllt.
+        DeliveryEntry? receipt=null;  // ↳ Der Abholabend muss eindeutig belegt sein.
+        foreach(var entry in flow.Receipts){  // ↳ Das Warenbuch behält höchstens 64 Einträge.
+            if(entry.Day!=slip.Day||entry.Place!=home||entry.Purpose!="Anfrage"||entry.Staff!=0)continue;  // ↳ Grenzt die Abholung wie bei der Buchung am Haus ein.
+            if(receipt!=null)return true;  // ↳ Unter mehreren Hausbelegen wird keine Zuordnung geraten.
+            receipt=entry;  // ↳ Merkt den einzigen passenden Beleg dieses Abends.
+        }  // ↳ Ende der Belegsuche.
+        if(receipt==null||receipt.Buyer!=Courier(new(){Buyer=d.Buyer}).Id||  // ↳ Verdrängte Belege und andere Abnehmer liefern keinen Gegenbeweis.
+            receipt.Goods.Any(g=>g.K!=d.K||g.Q<d.Grade))return true;  // ↳ Jede enthaltene Charge muss zum Vertrag passen.
+        int units=receipt.Goods.Sum(g=>g.N);  // ↳ Zählt die tatsächlich übernommenen Stücke über alle zulässigen Güten.
+        if(units>d.Units||units<d.Units&&!d.AllowPartial||receipt.Value!=d.Rate!.Unit*units)return true;  // ↳ Nur die vereinbarte Menge und der gebundene Stückpreis erlauben den Abgleich.
+        return slip.Units==units&&slip.Paid==receipt.Value;  // ↳ Eine belegte Zahlung darf beim Laden nicht zum Ausfall werden.
+    }  // ↳ Ende des ergänzenden Abgleichs mit dem Warenbuch.
+
+    bool ValidPickups(SupplyDeal d){  // ↳ Prüft die fälligen Termine gegen Tagesbücher und noch vorhandene Hausbelege.
+        var farm=F;  // ↳ Verwendet den Hof der bereits geprüften Warenbelege.
         int closed=d.Done+d.Missed,fulfilled=0;  // ↳ Die Zahl bestätigter Lieferungen unabhängig vom Vertragszähler ermitteln.
         if(d.LimitedDays is {Count:0}||d.Blocked>d.Missed)return false;  // ↳ Jeder gesperrte Termin zählt genau einmal unter den nicht belieferten Terminen.
         int blocked=0;  // ↳ Die gesperrten Abende in ihrer zeitlichen Reihenfolge einzeln abgleichen.
@@ -371,7 +388,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             bool possible=!limited&&fee==0&&log.Income.GetValueOrDefault("Lieferungen")>=d.Price&&log.Sales.GetValueOrDefault(d.K)>=d.Units;  // ↳ Eine Anfrage oder ein zusätzlicher Verkauf darf die Tagessummen erhöhen.
             if(d.Pickups==null){if(possible)fulfilled++;continue;}  // ↳ Alte Tagesbücher liefern nur eine Obergrenze für Erfolge.
             var slip=d.Pickups[i];  // ↳ Beim neuen Vertrag zählt die belegte Abholung und nicht die Summe fremder Verkäufe.
-            if(slip.Day!=due||slip.Fee!=fee)return false;  // ↳ Vertauschte Termine und abweichende Strafen ablehnen.
+            if(slip.Day!=due||slip.Fee!=fee||!HousePickupMatches(d,slip))return false;  // ↳ Nur Verträge mit Abholbelegen benötigen diesen Abgleich.
             if(d.AllowPartial){  // ↳ Für freiwillige Teilmengen muss auch der Tagesumsatz vor und nach der Übergabe stimmen.
                 if(slip.Before is not {} prior||prior.Offered<0||prior.Offered>d.Units||prior.Sold<0||!Euro.Valid(prior.Income)||!Euro.Valid(prior.Cash))return false;  // ↳ Ein gültiger Ausgangszustand ist für jeden abgeschlossenen Termin erforderlich.
                 int taken=limited?0:prior.Offered;  // ↳ Bei einer technischen Grenze bleibt die bereitgestellte Menge unangetastet.
@@ -390,7 +407,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return blocked==d.Blocked&&(needsSlips?d.Done==fulfilled:d.Done<=fulfilled);  // ↳ Falsche oder doppelte Sperrtage sowie unbelegte Erfolge ablehnen.
     }  // ↳ Ende der Abholprüfung.
 
-    internal static bool ValidDeal(State s,int day){  // ↳ Definiert ValidDeal mit Rückgabetyp bool
+    internal bool ValidDeal(){  // ↳ Nutzt für Haus und Abnehmer dieselbe Zuordnung wie die echte Abholung.
+        var s=S;int day=F.Day;  // ↳ Vertragsdaten und aktueller Tag stammen aus demselben Spielstand.
         if(s.Deal is not {} d)return true;  // ↳ Liefert true, falls s.Deal is not {} d
         if(!Content.Buyers.TryGetValue(d.Buyer,out var b)||!b.Wants.Contains(d.K)||!Content.Goods.ContainsKey(d.K))return false;  // ↳ Liefert false, falls !Content.Buyers.TryGetValue(d.Buyer,out…
         var schedule=d.Schedule;  // ↳ Bei fehlender Terminangabe bleiben frühere Verträge auf vier Wochen festgelegt.
@@ -408,7 +426,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 d.Price!=rate.Unit*d.Units)return false;  // ↳ Erkennt gemeinsam veränderte Preise, Strafen und Boni vor dem Laden.
         }  // ↳ Ende der Belegprüfung.
         return d.Units==b.Limit*2&&d.Done+d.Missed<schedule.Count&&  // ↳ Ein gespeicherter Vertrag braucht mindestens einen offenen Termin.
-            d.Next==d.Signed+DealLead+(d.Done+d.Missed)*schedule.Every&&d.Next>=day&&ValidPickups(s.Farm,d)&&  // ↳ Der nächste Termin ist offen und alle früheren müssen wirklich vorbei sein.
+            d.Next==d.Signed+DealLead+(d.Done+d.Missed)*schedule.Every&&d.Next>=day&&ValidPickups(d)&&  // ↳ Der nächste Termin ist offen und alle früheren müssen wirklich vorbei sein.
             d.Price>0&&Euro.Valid(d.Price*schedule.Count)&&d.Penalty==Euro.Round(d.Price*DealPenaltyShare)&&  // ↳ Prüft Gesamtpreis und Strafe je ausgefallener Abholung.
             d.Bonus==Euro.Round(d.Price*schedule.Count*DealBonusShare)&&(d.Cycle==null||Euro.Valid(d.Price*schedule.Count+d.Bonus));  // ↳ Sonderfolgen müssen wie im Angebot einschließlich Bonus buchbar sein.
     }  // ↳ Ende von ValidDeal

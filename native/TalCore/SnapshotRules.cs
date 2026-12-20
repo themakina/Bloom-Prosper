@@ -96,6 +96,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         ValidateFarm(f, s, sites);  // ↳ Ruft ValidateFarm auf
 
         var valley = new Valley(s, applyWeather: loading);  // ↳ Initialisiert valley mit ein neues Objekt vom Typ Valley
+        Require(valley.ValidDeal(),"Liefervertrag");  // ↳ Gleicht die Abholung im bereits geprüften Tal mit dem Warenbuch ab.
         Require(valley.ValidLocalNames(original.S.Village),"Ortsname oder Bewohner des Wohnviertels");  // ↳ Prüft die Namen nach den Wachstumsbelegen gegen die bereits rekonstruierte Gründung.
         Require(valley.ValidEarth(original.F.Next), "Gelände oder laufende Erdarbeiten");  // ↳ Prüft „Gelände oder laufende Erdarbeiten“
         if(s.Terrain!=null)foreach(var site in s.Sites.Where(b=>b.Fence!=null))  // ↳ Die Höhenkarte selbst wurde bereits auf gültige Ausmaße geprüft.
@@ -138,7 +139,6 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Valley.CheckPacks(s);  // ↳ Ruft Valley.CheckPacks mit s auf
         Require(Valley.ValidLedger(s),"Warenbelege, Kühlzellen oder Verbrauch");  // ↳ Prüft „Warenbelege, Kühlzellen oder Verbrauch“
         Require(Valley.ValidUpkeep(s),"Verschleiß und Wartung");  // ↳ Prüft „Verschleiß und Wartung“
-        Require(Valley.ValidDeal(s,f.Day),"Liefervertrag");  // ↳ Prüft „Liefervertrag“
         Require(f.Seeds.Count == book.Start.Seeds.Count && book.Start.Seeds.Keys.All(k => f.Seeds[k] is >= 0 and <= 100_000_000)  // ↳ Prüft „Saatgut und Vorräte“
                 && book.Supplies.Keys.All(k => f.Items[k] is >= 0 and <= 100_000_000) &&  // ↳ Ergänzt die Argumente von Require
                 book.Start.Stats.Keys.All(k => Euro.Valid(f.Stats[k]) && (k=="revenue"||f.Stats[k]%1==0)) && book.Start.Record.Keys.All(k => Euro.Valid(f.Record[k])),  // ↳ Ruft All auf
