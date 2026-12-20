@@ -41,6 +41,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         FarmBids();  // ↳ Individuellen Mindestpreis getrennt von bisherigen Festlieferungen prüfen.
         Logistics();  // ↳ Ruft Logistics auf
         await TourGuard();  // ↳ Neue Bereitschaft und bereits bestätigte Fahrt getrennt prüfen.
+        await HealthRights();  // ↳ Die Diagnosefreigabe unabhängig von der Logistik prüfen.
         Atmosphere();  // ↳ Ruft Atmosphere auf
         await Social();  // ↳ Setzt Run fort
         Botany();  // ↳ Ruft Botany auf
@@ -257,6 +258,32 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Stock(v,"apple",3);Stock(v,"radish",3);  // ↳ Ruft Stock auf
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Yard
+    static async Task HealthRights(){  // ↳ Die Diagnosefreigabe mit einem belegten Befall prüfen.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Eine ausführbare Blattpflege vorbereiten.
+        garden.Diary.Nature!.Settings=HabitatSettings.Active;bed.Soil.SetMoisture(67);  // ↳ Bei aktiver Befallssimulation und ausreichender Feuchte ist Blattpflege möglich.
+        var care=new Intention("botany.nurse",0,bed.Id);var opinion=new Intention("botany.bed",0,bed.Id);  // ↳ Dasselbe Beet über zwei Beratungswege ansprechen.
+        var service=new ReasoningTests.Echo();var local=new MindService(service);  // ↳ Jede tatsächliche Übermittlung an den Prüfdienst zählen.
+        Require(garden.ConfigureMind("botany",new(Assistance.Decision)).Ok,"Pflanzenhilfe einschalten");  // ↳ Ausreichende eigene Rechte sind Voraussetzung.
+        var old=garden.Brain.Prepare(care)!;var first=garden.Brain.Prepare(opinion)!;  // ↳ Beide Ansichten vor dem Widerruf öffnen.
+        Require(old.Available&&first.State.Options.Any(o=>o.Id=="nurse")&&garden.ConfigureMind("health",new(Assistance.Off)).Ok,"Diagnose widerrufen");  // ↳ Der ursprüngliche Auftrag enthält den Befund tatsächlich.
+        Require(!garden.Brain.Commit(old,old.Selected).Ok,"Alter Pflegeauftrag");  // ↳ Der bereits geöffnete Weg darf keine Pflege starten.
+        garden=Reload(garden);var before=ValleyStore.Encode(garden);  // ↳ Dieselbe Sperre auch nach erneutem Öffnen erwarten.
+        foreach(var request in new[]{care,new Intention(PlantTriage.Key,0)}){  // ↳ Kurzpflege und Sprechstunde benötigen den vollständigen Befund.
+            var ticket=garden.Brain.Prepare(request)!;  // ↳ Die gesperrte Antwort darf keine Messwerte enthalten.
+            Require(!ticket.Available&&ticket.State.Block.Contains("Pflanzengesundheit")&&ticket.State.Options.Count==0,"Diagnosezugriff "+request.Action);  // ↳ Gleiche Begründung an allen Eingängen.
+            Require(!(await garden.Brain.AskLocal(ticket,Device,Free,service:local)).FromModel&&!garden.Brain.Commit(ticket,ticket.Selected).Ok,"Keine Freigabe "+request.Action);  // ↳ Auch direkte Anfragen scheitern vor der Übermittlung.
+        }  // ↳ Beide Zugriffe bleiben gesperrt.
+        Require(service.Runs==0&&before.SequenceEqual(ValleyStore.Encode(garden))&&garden.ConsultBed(bed.Id)!=null,"Messwerte erhalten");  // ↳ Der klassische Beetbefund bleibt vor Ort.
+        var limited=garden.Brain.Prepare(opinion)!;var echo=new Probe();  // ↳ Standortberatung über dieselbe Modellanbindung prüfen.
+        var reply=await garden.Brain.AskLocal(limited,Device,Free,service:new MindService(echo));  // ↳ Die tatsächliche Nutzlast am Prüfdienst abnehmen.
+        Require(reply.FromModel&&echo.Last.Contains("Bodenfeuchte")&&echo.Last.Contains("Vorrat")&&!echo.Last.Contains("nurse")&&!echo.Last.Contains("Pflege aufgezeichnet"),"Rat auf Wasserwerte beschränken");  // ↳ Keine Verlaufsdaten übermitteln.
+        var compared=Reload(garden);var other=compared.F.Find(bed.Id)!;compared.History(other)!.Insects=0;  // ↳ Dasselbe Beet ohne Befall gegenüberstellen.
+        var compare=new Probe();var clean=compared.Brain.Prepare(opinion)!;  // ↳ Auch die Auswahlmöglichkeiten dürfen den Befall nicht verraten.
+        Require((await compared.Brain.AskLocal(clean,Device,Free,service:new MindService(compare))).FromModel&&echo.Last==compare.Last,"Identische Anfrage unabhängig vom Befall");  // ↳ Den vollständigen Auftrag vergleichen.
+        Require(garden.ConfigureMind("health",new()).Ok&&!garden.Brain.ApplyAnswer(limited,reply).Ok&&garden.ConfigureMind("health",new(Assistance.Off)).Ok,"Alte Antwort nach Freigabewechsel");  // ↳ Vorige Antworten bleiben ungültig.
+        Require(garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok&&garden.Player.Jobs.Count(j=>j.Tool=="nurse")==1,"Handpflege möglich");  // ↳ Nur der Spieler erteilt den regulären Befehl.
+        Console.WriteLine("OK DIAGNOSERECHT · Sprechstunde und Kurzpflege gesperrt, gleicher Standortauftrag mit und ohne Befall, Widerruf, Laden und Handpflege");  // ↳ Grenzen der Probe festhalten.
+    }  // ↳ Gemeinsame Abnahme der Pflegewege.
     static async Task TourGuard(){  // ↳ Alle Tourgrenzen vor Versand, Auswahl und tatsächlicher Beauftragung prüfen.
         var v=Yard();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Verschiedene Waren verhindern eine anonyme Gesamtabnahme.
         void Limits(TourLimits? limits)=>Require(v.ConfigureMind("logistics",new(Assistance.Decision){Tour=limits}).Ok,"Tourgrenze speichern");  // ↳ Dieselbe Freigabe wie im Fenster.

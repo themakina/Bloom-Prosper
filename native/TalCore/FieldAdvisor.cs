@@ -24,7 +24,8 @@ internal sealed class FieldAdvisor : IBloomAdapter  // ↳ Definiert die Klasse 
             =>registry.Register(new FieldAdvisor(module,trigger,query,deps));  // ↳ Bestimmt das Ergebnis aus registry.Register(new FieldAdvisor(module…
         Add("engine",Pulse.NewDay,v=>$"Tag {v.F.Day} · {(int)v.F.Minutes/60:00}:{(int)v.F.Minutes%60:00} Uhr");  // ↳ Ruft Add auf
         Add("objects",Pulse.Open,v=>$"{v.S.Sites.Count(s=>s.Owner==0)} eigene Objekte · {v.S.Sites.Count(s=>s.Owner==0&&s.Kind=="stand")} Hofstände.");  // ↳ Ruft Add auf
-        Add("botany",Pulse.Condition,v=>v.PlantAdvice() is {} p?p.Title+". "+p.Action:"Der Pflanzenrat meldet derzeit keinen dringenden Pflegefall.","climate");  // ↳ Ruft Add auf
+        Add("botany",Pulse.Condition,v=>!v.Policy("health").CanRead?"Pflanzengesundheit ist aus. Schalte sie unter Bereiche ein oder pflege das Beet von Hand.":  // ↳ Die Vorschau darf den abgeschalteten Befund nicht ausgeben.
+            v.PlantAdvice() is {} p?p.Title+". "+p.Action:"Der Pflanzenrat meldet derzeit keinen dringenden Pflegefall.","climate");  // ↳ Eigene Handpflege bleibt unabhängig.
         Add("health",Pulse.NewDay,v=>v.PlantAdvice()?.Cause??"Kein akuter Befall im Pflanzenrat.","botany");  // ↳ Ruft Add auf
         Add("lifecycle",Pulse.NewDay,v=>$"{v.F.Tiles.Count(t=>t.Crop!=""&&t.Ready)} Beete erntereif. Vor der Ernte Transport und Lager prüfen.","trace");  // ↳ Ruft Add auf
         Add("resources",Pulse.NewDay,v=>$"{v.S.Water.Well:0.##} l im Brunnen · {v.S.Water.Can:0.##} l in der Kanne.");  // ↳ Ruft Add auf
@@ -95,6 +96,7 @@ internal sealed class NurseAction:IBloomAdapter  // ↳ Definiert die Klasse Nur
     public ActionSpec Spec {get;}=new("botany.nurse","botany",Pulse.Condition,Authority.Dispatch,  // ↳ Definiert die Eigenschaft Spec vom Typ ActionSpec
         "Eigenes Beet mit Befall, Hände frei","Fußweg und Pflegezeit","Befall mindern","Narben bleiben","CanTend und Order",["health","workforce","logistics"],Priority:7);  // ↳ Derselbe Auftragsweg wie im Pflegeplan.
     static Result Ready(Valley v,Intention i){  // ↳ Definiert Ready mit Rückgabetyp Result
+        if(!v.Policy("health").CanRead)return Result.No("Pflanzengesundheit ist ausgeschaltet.");  // ↳ Auch der Kurzweg braucht denselben Befund wie die Pflanzensprechstunde.
         if(!v.Policy("logistics").CanOrder)return Result.No("Bloom Logistics erlaubt keine Aufträge.");  // ↳ Der Schnellzugriff darf die gesperrte Pflegeplanung nicht umgehen.
         if(i.Actor!=0||v.By(i.Site) is not {Owner:0} target||v.Player.Jobs.Count>0)  // ↳ Liefert Result.No("Eigenes Beet wählen und…, falls i.Actor!=0||v.By(i.Site) is not…
             return Result.No("Eigenes Beet wählen und laufenden Auftrag beenden.");  // ↳ Liefert Result.No("Eigenes Beet wählen und…
