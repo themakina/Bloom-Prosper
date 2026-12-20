@@ -147,7 +147,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Keine weiteren Änderungen während der Nachfrage.
         }  // ↳ Ende der Bestätigung.
         Toggle("cold.wear",636,517,426,"Verschleiß und Wartung",V.UpkeepRule,n=>App.Act(V.SetUpkeepRule(n)),  // ↳ Die freiwillige Regel gilt weiterhin für den ganzen Hof.
-            "Freiwillig. Kühlzellen nutzen sich ab. Ab 70 % ist Wartung fällig, bei 100 % fällt die Zelle bis zur Reparatur aus.");  // ↳ Erklärt die Folgen des Schalters.
+            "Freiwillig für Kühlzellen und Handwerkzeuge. Ab 70 % ist Wartung fällig, bei 100 % fällt das Gerät aus.");  // ↳ Erklärt die Folgen des Schalters.
         if(V.UpkeepRule){  // ↳ Die Dienstleistung bleibt an den gewählten Schuppen gebunden.
             var service=V.ServiceQuote(b.Id);  // ↳ Kosten und Sperrgrund folgen dem tatsächlichen Zustand.
             T($"Verschleiß {service.Wear} %   ·   "+(service.Broken?"ausgefallen":service.Wear>=Valley.WearDue?"Wartung fällig":"in Ordnung"),  // ↳ Unterscheidet vorbeugende Wartung und Ausfall.

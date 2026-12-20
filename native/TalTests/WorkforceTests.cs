@@ -1524,6 +1524,28 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Ranks
 
+    static void DeadlinePriority(){  // ↳ Einen späteren Wunsch gegen persönliche Stufe, Zonenwahl und Tagesgrenze abgleichen.
+        var v=Farm(3);int target=v.F.Tiles[^1].Id,other=v.F.Tiles[0].Id;  // ↳ Die weiter entfernte Arbeit erhält den früheren Termin.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetPersonRank("tomke","water",6));  // ↳ Die Person würde Gießen sonst nur bei freier Kapazität übernehmen.
+        Accept(v.Group([target]));Accept(v.SetZoneRank(v.S.Zones[0].Id,5));  // ↳ Auch die Hofliste würde dieses Ziel zurückstellen.
+        Check(!v.SetTaskDeadline("sow",target,30).Ok&&!v.SetTaskDeadline("water",target,29).Ok,"Unzulässige Fristen");  // ↳ Nur freie Arbeit und unterstützte Abstände zulassen.
+        Accept(v.SetTaskDeadline("water",target,120));int due=(int)v.F.Minutes+120;  // ↳ Den festen Zeitpunkt unabhängig von der Anzeige berechnen.
+        StaffTask Task()=>v.OpenStaffTasks().Single(t=>t.Tool=="water"&&t.Site==target);  // ↳ Die tatsächliche Aufgabe nach jedem Laden neu auflösen.
+        int Level()=>v.RankFor(v.Employee("tomke")!,Task());  // ↳ Die persönliche Priorität im tatsächlichen Betrieb prüfen.
+        Check(Task().Due==due&&Task().Rank==5&&Level()==6&&!v.SetTaskDeadline("water",target,120).Ok,"Niedrige Stufe vor der letzten Stunde");  // ↳ Eine frühe Frist startet noch keine Tätigkeit.
+        v.Advance(61);v=Reload(v);Check(Level()==2&&Task().Rank==2&&Task().Due==due,"Sehr hoch in der letzten Stunde nach Laden");  // ↳ Der Rest darf sich beim Laden nicht verlängern.
+        Accept(v.SetTaskDeadline("water",other,60));v.Advance(45);  // ↳ Das zweite Ziel liegt eine Minute später.
+        Check(Level()==1&&Task().Rank==1&&v.OpenStaffTasks()[0].Site==target,"Früheste Frist bei gleichem Rang");  // ↳ Beide liegen in den letzten 15 Minuten.
+        Accept(v.PinTask("water",other,true));Check(v.OpenStaffTasks()[0].Site==other,"Einzelziel vor Frist");Accept(v.PinTask("water",other,false));  // ↳ Die bewusste Vorziehung bleibt möglich.
+        var overnight=Reload(v);Accept(overnight.Finish());Check(Reload(overnight).S.Staff!.Deadlines==null,"Keine Fristen am Folgetag");  // ↳ Die Tagesgrenze darf keine alten Zusagen erben.
+        var late=Reload(v);late.Advance(1440-late.F.Minutes-20);Check(!late.SetTaskDeadline("water",target,30).Ok,"Keine Frist über Mitternacht");  // ↳ Das letzte zulässige Fenster ist vorbei.
+        var bad=Reload(v);bad.S.Staff!.Deadlines!["water "+target]=1440;  // ↳ Auch eine defekte Uhrzeit im gespeicherten Zustand erkennen.
+        try{ValleyStore.Encode(bad);Check(false,"Frist nach Mitternacht gespeichert");}catch(InvalidDataException){}  // ↳ Beim Speichern ablehnen.
+        Accept(v.SetTaskDeadline("water",other,0));Accept(v.Order("water",v.By(target)!.At));  // ↳ Handarbeit darf einen offenen Wunsch erfüllen.
+        Check(!v.SetTaskDeadline("water",target,30).Ok,"Keine zweite Vergabe bei eigener Arbeit");Drain(v);  // ↳ Die persönliche Arbeit darf durch den Wunsch nicht doppelt ausgelöst werden.
+        Check(Reload(v).S.Staff!.Deadlines==null,"Beide Fristen entfernt");  // ↳ Die erste Aufgabe wurde von Hand erledigt, die zweite Frist zurückgenommen.
+        Console.WriteLine("OK ARBEITSFRIST · Wunschzeit, zwei Anhebungen, Gleichstand, Handarbeit, Tageswechsel und Laden");  // ↳ Die Terminprüfung als eigenen Nachweis ausweisen.
+    }  // ↳ Ende der Fristenprobe.
     static void ZonePriority(){  // ↳ Den Vorrang zwischen Hof, Zone, Person und einzeln vorgezogener Aufgabe prüfen.
         var v=Farm(4);var ids=v.F.Tiles.Select(t=>t.Id).ToArray();  // ↳ Vier offene, noch nicht vergebene Gießarbeiten.
         Accept(v.Group([ids[0],ids[1]]));Accept(v.Group([ids[1],ids[2]]));  // ↳ Ein Beet liegt in beiden Zonen.
@@ -1821,6 +1843,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         StandIn();  // ↳ Ruft StandIn auf
         Ranks();  // ↳ Ruft Ranks auf
         ZonePriority();  // ↳ Die zusätzliche Zonenwahl nach der unveränderten Hof- und Personenprobe prüfen.
+        DeadlinePriority();  // ↳ Die heutige Frist gegen eine unabhängige Zonenstufe prüfen.
         Urge();  // ↳ Prüft Überstundenvorschläge vor und nach dem Laden.
     }  // ↳ Ende von Run
 }  // ↳ Ende von WorkforceTests

@@ -954,6 +954,10 @@ Im Fachmarkt nach „Gießbrause“ oder „Baumsäge“ suchen, bezahlen, abhol
 
 Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
 
+**In Entwicklung · Werkzeuge warten** · Öffne im Hofbuch **Betrieb → Anlagen → Werkzeuge**. Hier schaltest du den Verschleiß für Handwerkzeuge und Kühlzellen gemeinsam ein oder aus. Die Regel ist anfangs aus. Je abgeschlossenem Einsatz mit Werkzeug steigt der Verschleiß um einen Prozentpunkt, auch beim Personal. Nur eine Person erhält gleichzeitig den Zeitvorteil desselben Werkzeugs.
+
+Ab 70 % ist Wartung fällig. Bei 100 % geht die Arbeit im normalen Tempo weiter. Warte, bis keine passende Arbeit mehr ansteht. Wähle dann **Warten** für 5 % oder bei Ausfall **Reparieren** für 20 % des regulären Kaufpreises. Bei der Gießbrause sind das 0,29 € oder 1,15 €. Schaltest du die Regel aus, behält das Werkzeug seinen Verschleiß und bringt wieder den vollen Zeitvorteil.
+
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
 ### Vom Saatplan zum Verkauf
@@ -1083,6 +1087,7 @@ Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere
 
 - **Eigene Stufen je Person** · Wähle oben statt **Ganzer Hof** eine Person. Ihre Stufen gelten nur für sie und ersetzen dort die Stufe des Hofs, etwa **Tiere** auf **Sofort** für die Person mit Tierpflege. **Wie Hof** nimmt eine eigene Stufe zurück.
 - **In Entwicklung · Zonen** · Speichere deine Beete mit **Z** als Zone. Öffne **Personal → Vorrang → Zonen** und wähle eine Stufe. Mit **Frei** gibst du der Zone den Vorrang **Freie Kapazität**. Mit **Wie Hof** nimmst du die eigene Stufe zurück. Liegt ein Beet in mehreren Zonen, zählt die höchste gesetzte Stufe. Eine persönliche Wahl für diese Tätigkeit geht vor. Unter **Aufgaben** siehst du, welche Zone die Stufe für das Team bestimmt.
+- **In Entwicklung · Fristen** · Wähle unter **Personal → Vorrang → Fristen** für eine freie Aufgabe 30 Minuten, eine, zwei oder vier Stunden ab jetzt. In der letzten Stunde gilt mindestens **Sehr hoch**, ab 15 Minuten vor dem Ziel **Sofort**. Bei gleicher Stufe gehen einzeln vorgezogene Arbeiten vor, dann zählt die früheste Frist. Bereits begonnene Arbeit läuft weiter. Die Uhrzeit ist ein Wunsch. Erledigst du die Aufgabe selbst, entfällt die Frist. Mit **Entfernen** nimmst du den Wunsch zurück. Bis zu 24 Fristen sind für heute möglich.
 - **Eine Aufgabe vorziehen** · Unter **Aufgaben** setzt **Sofort** eine einzelne offene Arbeit vor alle anderen. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Ist sie erledigt, endet die Vorziehung von selbst. Ein zweiter Klick nimmt sie zurück.
 - **Begonnene Arbeit** · Wer schon arbeitet, macht erst fertig, auch wenn du eine höhere Stufe wählst. So pendelt niemand zwischen Aufgaben.
 - **Nichts bleibt liegen** · Arbeit auf **Niedrig** oder **Freie Kapazität** steigt alle drei Stunden, in denen jemand im Dienst ist, eine Stufe, höchstens bis **Normal**. Die Aufgabenliste zeigt dann zum Beispiel „wartet seit 3 h“.
