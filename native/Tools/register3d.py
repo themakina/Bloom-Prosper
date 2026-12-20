@@ -770,6 +770,17 @@ LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterst
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
+
+LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
+PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
+EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+
+# BP-040.04 und BP-040.05: Kohlpause mit Romanesco, Ölrettich und Phacelia. Kern und Spiel stammen aus demselben Linux-Lauf.
+LOG.update(Kohlpausekern="Kohlpause-Linux", Kohlpausespiel="Kohlpause-Linux")  # ↳ Beide Belege gehören zum Lauf der Kohlpause.
+PROBE_TYPES.update(Kohlpausekern="Kern", Kohlpausespiel="Spiel")  # ↳ Trennt Regeln, Güte und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Kohlpausekern="Romanesco und Brokkoli, Ölrettich und Phacelia, Radieschen, Pausenende, Laden und Gegenproben im Linux-Kern", Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
@@ -933,8 +944,3 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
     payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive,**extra),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')  # ↳ Setzt payload auf json.dumps(dict(main=main,old=old…
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))  # ↳ Ruft write auf.
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))  # ↳ Gibt len(main),'Themen,',linked,'Quellverknüpfungen,'… aus.
-
-# BP-040.04 und BP-040.05: Kohlpause mit Romanesco, Ölrettich und Phacelia. Kern und Spiel stammen aus demselben Linux-Lauf.
-LOG.update(Kohlpausekern="Kohlpause-Linux", Kohlpausespiel="Kohlpause-Linux")  # ↳ Beide Belege gehören zum Lauf der Kohlpause.
-PROBE_TYPES.update(Kohlpausekern="Kern", Kohlpausespiel="Spiel")  # ↳ Trennt Regeln, Güte und Speicherstand von der Bedienprobe.
-EVIDENCE.update(Kohlpausekern="Romanesco und Brokkoli, Ölrettich und Phacelia, Radieschen, Pausenende, Laden und Gegenproben im Linux-Kern", Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.

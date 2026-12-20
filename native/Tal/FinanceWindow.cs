@@ -3,7 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    enum FinanceView { Plan, Rules, Sell, Cover, Cash }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht.
+    enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, die Hofübergabe seine Unterseite.
     FinanceView financeView,cashOrigin;  // ↳ Merkt den Reiter, dessen Vorschau beim Blick auf den Kassenstand erhalten bleibt.
     bool showClaims;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
     decimal creditAmount=15;  // ↳ Initialisiert creditAmount mit 15
@@ -42,7 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Modal(516,10,980,800,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");  // ↳ Hält unter der Kasse Platz für Meldungen und die Hilfe frei.
         ReturnButton(1134,18);  // ↳ Behält den Rückweg zur aufrufenden Detailseite oberhalb der Beträge.
         void Tab(int x,int width,string name,FinanceView section)=>  // ↳ Gibt längeren Beschriftungen mehr Raum.
-            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView,size:16);  // ↳ Verwendet die gemeinsame Reitersteuerung.
+            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView||section==FinanceView.Cash&&financeView==FinanceView.Takeover,size:16);  // ↳ Die Hofübergabe liegt unter dem Kassenstand.
         Tab(546,146,"Kassenstand",FinanceView.Cash);  // ↳ Stellt Kreditstand und Nachtkosten nebeneinander.
         Tab(698,126,"Ratenplan",FinanceView.Plan);  // ↳ Zeigt das Angebot oder den laufenden Vertrag.
         Tab(830,163,"Bauteilverkauf",FinanceView.Sell);  // ↳ Öffnet die Restwertangebote.
@@ -68,6 +68,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case FinanceView.Plan:RatePreview(bank);break;  // ↳ Öffnet den Ratenplan.
             case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
             case FinanceView.Cover:CoverPage();break;  // ↳ Öffnet die Versicherungsseiten.
+            case FinanceView.Takeover:TakeoverPage();break;  // ↳ Gegenüberstellung und Bestätigung der Hofübergabe (BP-072.04).
         }  // ↳ Ende der Seitenwahl
         EndBlock();  // ↳ Überträgt die Trefferflächen einschließlich Betrag und Schaltern an den rechten Rand.
         BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
@@ -96,6 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
+        Button(1002,714,212,48,"Hofübergabe",OpenTakeover,advice:"Stellt Leitung, Eigentum, Kasse und Verpflichtungen vor einer Übergabe gegenüber. Noch keine Änderung.");  // ↳ Führt zur Übergabe der Hofleitung.
     }  // ↳ Ende von CashPosition
 
     internal (string Rate,string Result) RepaymentExample(Financing bank){  // ↳ Erklärt die erste Rate und die Folgen der gewählten Regeln ohne einen Vertrag anzulegen.
