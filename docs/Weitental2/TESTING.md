@@ -2,10 +2,10 @@
 
 ## Arbeitstöne, Brunnen und Windpfeifen
 
-[Spielcode 3fb242e3e65c](https://github.com/themakina/Bloom-Prosper/commit/3fb242e3e65ce906f40dc684824026c9071767074457616bfb9ea3240c63aab9) · [Prüfstand 7cb86be5f85b](https://github.com/themakina/Bloom-Prosper/commit/7cb86be5f85bb116222b79ee1acc3178ccea1ab6a93d4060143defb9d3862729) · [Vollständiger Prüflauf unter Linux](Tests31/Hofklang-Linux.txt)
+[Spielcode b06dc29d4055](https://github.com/themakina/Bloom-Prosper/commit/b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b) · [Prüfstand c2c0f04dba3c](https://github.com/themakina/Bloom-Prosper/commit/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b) · [Vollständiger Prüflauf unter Linux](Tests31/Arbeitstoene-Linux.txt)
 
 ```bash
-bash native/Tools/einzelnachweis.sh . Hofklang-Linux.txt 'Eigene Arbeitstöne für Düngen, Jäten, Pflanzen entfernen, Montieren und Demontieren, Brunnenplätschern und Windpfeifen in Düsen unter Linux. Hörprobe unter Windows offen.'
+bash native/Tools/einzelnachweis.sh . Arbeitstoene-Linux.txt 'Eigene Arbeitstöne für Düngen, Jäten, Pflanzen entfernen, Montieren und Demontieren, Brunnenplätschern und Windpfeifen in Düsen unter Linux. Hörprobe unter Windows offen.'
 ```
 
 **Arbeitstöne.** Im [Kern](../../native/TalTests/SoundTests.cs) jeden der 39 Klänge zweimal berechnen und vergleichen. Beim Kompost muss nach dem Aufprall zwischen 60 und 140 Hz mehr als zehnmal so viel Energie liegen wie beim Schöpfen davor. Die Ratsche beim Montieren und Demontieren muss zwischen 3,3 und 4,3 kHz mehr als viermal so viel Energie haben wie zwischen 150 und 450 Hz. [Im Spiel](../../native/Tal/SoundChecks.cs) arbeitet die Figur ohne Buchung je einmal Düngen, Jäten, Pflanzen entfernen sowie Montieren und Demontieren am Schuppen durch. Düngen und Jäten klingen je einmal, die drei übrigen Arbeiten zweimal. Laubton und Pflasterschlag dürfen dabei nicht mehr erklingen.
