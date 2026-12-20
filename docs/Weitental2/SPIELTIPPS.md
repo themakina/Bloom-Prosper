@@ -671,7 +671,7 @@ So kommst du gut durch Guss und Hagel:
 
 ### Wie lese ich die Fruchtlast am Baum?
 
-Klicke auf einen Obstbaum und vergleiche die sechs Werte unter **Astsenkung (mm)**. Sie zeigen die tragenden Zweige von unten nach oben. Bei vier Früchten bleiben die beiden oberen Ansätze unbelastet. Wind und nasses Laub bewegen die Krone zusätzlich. Die Zahlen zeigen nur die Wirkung der Früchte.
+Klicke auf einen Obstbaum und vergleiche die sechs Werte unter **Astsenkung (mm)**. Sie zeigen die tragenden Zweige von unten nach oben. Bei vier Früchten bleiben die beiden oberen Ansätze unbelastet. Ist kein Zweig mehr belastet, verschwindet die Zeile. Wind und nasses Laub bewegen die Krone zusätzlich. Die Zahlen zeigen nur die Wirkung der Früchte.
 
 Eine frische Frucht drückt ihren Zweig am Stiel um 65 mm nach unten. Nach zwei Nächten sind es 79 mm. Pflückst du jetzt, bleiben zunächst 14 mm. In den folgenden beiden Nächten richtet sich der Zweig wieder auf. Die Bewegung kostet nichts und ändert weder Ertrag noch Güte.
 
