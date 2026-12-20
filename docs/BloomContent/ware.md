@@ -207,79 +207,79 @@ ware.sunflower · Frischware · Katalogisiert · Datenstruktur vollständig · S
 <a id="ware.egg"></a>
 ## Hühnerei
 
-ware.egg · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.egg · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 7,00 € Grundpreis.
 
 **Siehe auch** [Haushuhn](tier.md#tier.huhn) · [Mila](firma.md#firma.cafe)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · egg
+**Belege** [spiel](Quellen.md#spiel) · Waren · egg · native/TalTests/FlockTests.cs · Hühnerstall Hühnerei
 
 <a id="ware.sauce"></a>
 ## Tomatensoße
 
-ware.sauce · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.sauce · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 56,00 € Grundpreis.
 
 **Siehe auch** [Tomatensoße](rezept.md#rezept.sauce) · [Emil](firma.md#firma.inn)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · sauce
+**Belege** [spiel](Quellen.md#spiel) · Waren · sauce · native/TalTests/WorkshopTests.cs · Einkochküche Tomatensoße
 
 <a id="ware.jam"></a>
 ## Erdbeerkonfitüre
 
-ware.jam · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.jam · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 58,00 € Grundpreis.
 
 **Siehe auch** [Erdbeerkonfitüre](rezept.md#rezept.jam) · [Mila](firma.md#firma.cafe)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · jam
+**Belege** [spiel](Quellen.md#spiel) · Waren · jam · native/TalTests/WorkshopTests.cs · Einkochküche Erdbeerkonfitüre
 
 <a id="ware.carp"></a>
 ## Karpfen
 
-ware.carp · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.carp · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 8,75 € Grundpreis. Frischfang. Am folgenden Tag zuletzt verkäuflich.
 
 **Siehe auch** [Karpfen](tier.md#tier.carp) · [Emil](firma.md#firma.inn) · [Karpfenfond](rezept.md#rezept.broth)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · carp
+**Belege** [spiel](Quellen.md#spiel) · Waren · carp · native/TalTests/FishingTests.cs · Fischteich Karpfen
 
 <a id="ware.broth"></a>
 ## Karpfenfond
 
-ware.broth · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.broth · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 12,95 € Grundpreis. In der Hofküche verarbeitet.
 
 **Siehe auch** [Karpfenfond](rezept.md#rezept.broth) · [Lotte](firma.md#firma.market)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · broth
+**Belege** [spiel](Quellen.md#spiel) · Waren · broth · native/TalTests/FishingTests.cs · Fischteich Karpfenfond
 
 <a id="ware.tench"></a>
 ## Schleie
 
-ware.tench · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.tench · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 11,50 € Grundpreis. Frischfang. Am folgenden Tag zuletzt verkäuflich.
 
 **Siehe auch** [Schleie](tier.md#tier.tench) · [Emil](firma.md#firma.inn) · [Schleie in Aspik](rezept.md#rezept.aspic)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · tench
+**Belege** [spiel](Quellen.md#spiel) · Waren · tench · native/TalTests/FishingTests.cs · Fischteich Schleie
 
 <a id="ware.aspic"></a>
 ## Schleie in Aspik
 
-ware.aspic · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.aspic · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 16,75 € Grundpreis. In der Hofküche verarbeitet.
 
 **Siehe auch** [Schleie in Aspik](rezept.md#rezept.aspic) · [Lotte](firma.md#firma.market)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · aspic
+**Belege** [spiel](Quellen.md#spiel) · Waren · aspic · native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
 
 <a id="ware.apple"></a>
 ## Apfel

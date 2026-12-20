@@ -244,19 +244,19 @@ Schaltet sich bei Dämmerung ein. Die Gemeinde betreibt die Beleuchtung unabhän
 <a id="netz.path"></a>
 ## Kiesweg
 
-netz.path · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+netz.path · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2,45 statt 1,50 m/s. Auch die Wegwahl berücksichtigt den Belag. Grundpreis 1,00 €
 
 **Siehe auch** [Rüttelplatte mieten](dienst.md#dienst.ruettel) · [Rasengitterplatte](stoff.md#stoff.rasengitter) · [Fugenkratzer](werk.md#werk.fuge)
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · path
+**Belege** [spiel](Quellen.md#spiel) · WorldView · path · native/TalTests/LinearBuildTests.cs · Stellplatz Kiesweg
 
 <a id="netz.pump"></a>
 ## Regenstation
 
-netz.pump · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+netz.pump · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Bis 6 m bewässern, mit Solarspeicher bis 9 m. Grundpreis 110,00 €
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · pump
+**Belege** [spiel](Quellen.md#spiel) · WorldView · pump · native/TalTests/LinearBuildTests.cs · Stellplatz Regenstation

@@ -999,4 +999,8 @@ testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis
 grundbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK GRUNDKULTUREN IM BEET ·|Run
 testnachweisobst|TalCore/ContentProof.cs|TalTests/ContentTests.cs|Inhaltsnachweis|OK TESTNACHWEIS OBST ·|Run
 kuebelnachweis|TalCore/BloomContent.cs|TalTests/HallTests.cs|Inhaltsnachweis|OK GARTENCENTER ·|GardenCentre
+testnachweisbau|TalCore/ContentProof.cs|TalTests/LinearBuildTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BAUTEN ·|ExactPlacementChecks
+testnachweisteich|TalCore/ContentProof.cs|TalTests/FishingTests.cs|Inhaltsnachweis|OK TESTNACHWEIS TEICH ·|Run
+testnachweisstall|TalCore/ContentProof.cs|TalTests/FlockTests.cs|Inhaltsnachweis|OK TESTNACHWEIS STALL ·|Run
+testnachweiskueche|TalCore/ContentProof.cs|TalTests/WorkshopTests.cs|Inhaltsnachweis|OK TESTNACHWEIS KÜCHE ·|Run
 kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D ·|PotChecks

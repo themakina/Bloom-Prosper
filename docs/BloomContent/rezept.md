@@ -143,46 +143,46 @@ Ruten sortieren und zu Boden, Wand und Henkel verarbeiten. Arbeitszeit statt Mas
 <a id="rezept.sauce"></a>
 ## Tomatensoße
 
-rezept.sauce · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.sauce · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 3 × Tomaten + 2 l Wasser. 1 Nacht. 4,00 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · sauce
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · sauce · native/TalTests/WorkshopTests.cs · Einkochküche Tomatensoße
 
 <a id="rezept.jam"></a>
 ## Erdbeerkonfitüre
 
-rezept.jam · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.jam · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Erdbeeren + 2 l Wasser. 2 Nächte. 5,00 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · jam
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · jam · native/TalTests/WorkshopTests.cs · Einkochküche Erdbeerkonfitüre
 
 <a id="rezept.broth"></a>
 ## Karpfenfond
 
-rezept.broth · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.broth · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 1 × Karpfen + 2 l Wasser. 1 Nacht. 1,85 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Karpfen](ware.md#ware.carp) · [Karpfenfond](ware.md#ware.broth)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · broth
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · broth · native/TalTests/FishingTests.cs · Fischteich Karpfenfond
 
 <a id="rezept.aspic"></a>
 ## Schleie in Aspik
 
-rezept.aspic · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.aspic · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 1 × Schleie + 2 l Wasser. 1 Nacht. 1,85 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Schleie](ware.md#ware.tench) · [Schleie in Aspik](ware.md#ware.aspic)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · aspic
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · aspic · native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
 
 <a id="rezept.beetjar"></a>
 ## Bete im Glas

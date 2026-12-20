@@ -104,31 +104,31 @@ Stauden und Sträucher am Dorfplatz. Die Gemeinde pflegt die Bepflanzung.
 <a id="dekor.fence"></a>
 ## Holzzaun
 
-dekor.fence · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+dekor.fence · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Begrenzt Wege. Eingänge müssen begehbar bleiben. Grundpreis 2,00 €
 
 **Siehe auch** [Erdbohrer mieten](dienst.md#dienst.erdbohrer)
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · fence
+**Belege** [spiel](Quellen.md#spiel) · WorldView · fence · native/TalTests/LinearBuildTests.cs · Stellplatz Holzzaun
 
 <a id="dekor.lamp"></a>
 ## Hofleuchte
 
-dekor.lamp · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+dekor.lamp · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Bei Dämmerung aktiv. Über Licht steuerbar. Grundpreis 14,00 €
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · lamp
+**Belege** [spiel](Quellen.md#spiel) · WorldView · lamp · native/TalTests/LinearBuildTests.cs · Stellplatz Hofleuchte
 
 <a id="dekor.terrace"></a>
 ## Gartenterrasse
 
-dekor.terrace · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+dekor.terrace · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar. Grundpreis 48,00 €
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · terrace
+**Belege** [spiel](Quellen.md#spiel) · WorldView · terrace · native/TalTests/LinearBuildTests.cs · Stellplatz Gartenterrasse
 
 <a id="dekor.fl-032"></a>
 ## Currykraut im Kübel

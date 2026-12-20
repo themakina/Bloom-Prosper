@@ -235,8 +235,8 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);  // ↳ Ruft Add auf
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
             if(k is "chair" or "parasol")continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
-            string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};  // ↳ Initialisiert g mit den passenden Fall für k
-            Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
+            string id=SpecCard(k),g=id[..id.IndexOf('.')];  // ↳ Kartenkennung und Gruppe aus derselben Zuordnung wie im Testnachweis.
+            Add(g,id,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
         }  // ↳ Ende von Project
         // Kübelpflanzen aus dem Gartencenter (Gartencenter.json, BP-018): Jede Pflanze ist eine eigene Dekorkarte mit Verweis
@@ -261,6 +261,9 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
     }  // ↳ Ende von Project
+    // Kartenkennung eines Bautyps: Wasser und Wege stehen im Netz, Gestaltung bei der Dekoration, alles Übrige bei den Bauten.
+    public static string SpecCard(string kind)=>(kind switch{"pump" or "well" or "path" or "lantern"=>"netz",  // ↳ Pumpe, Brunnen, Weg und Straßenleuchte.
+        "terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"})+"."+kind;  // ↳ Terrasse, Beetrand, Baum, Leuchte und Zaun, sonst Bau.
     public IEnumerable<string> Related(string id)=>related[id].Distinct();  // ↳ Related liefert related[id].Distinct()
     public IEnumerable<ContentCard> Search(string query,string group="",bool playable=false){  // ↳ Definiert Search mit Rückgabetyp IEnumerable<ContentCard>
         var words=Normal(query.Trim()).Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Initialisiert words mit Normal(query.Trim()).Split(' '…

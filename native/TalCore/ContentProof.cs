@@ -12,6 +12,10 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Botany="native/TalTests/BotanyTests.cs";  // ↳ Grundkulturen, Kulturfolge und Hofküche der Beetkulturen.
     public const string Orchard="native/TalTests/ContentTests.cs";  // ↳ Apfel, weitere Obstsorten, Obstrezepte und ihre Gebinde.
     public const string Centre="native/TalTests/HallTests.cs";  // ↳ Kübelpflanzen aus dem Gartencenter.
+    public const string Build="native/TalTests/LinearBuildTests.cs";  // ↳ Planbare Bauten, Wege, Zäune und der Kübel mit Preis, Lage und Laden.
+    public const string Pond="native/TalTests/FishingTests.cs";  // ↳ Fischteich, Dorfsee, beide Fischarten, Fond und Aspik.
+    public const string Coop="native/TalTests/FlockTests.cs";  // ↳ Huhn und Ei vom ersten Stall bis zum Verkauf.
+    public const string Cook="native/TalTests/WorkshopTests.cs";  // ↳ Tomatensoße und Erdbeerkonfitüre der Ursprungsküche.
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -22,6 +26,8 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
             if(p.Process is {} jar)  // ↳ Die Hofküche verarbeitet die eigene Ernte derselben Kultur.
                 foreach(var id in new[]{"rezept."+jar.Key,"ware."+jar.Key})yield return (id,Botany,"Hofküche "+jar.Name);  // ↳ Rezept und Glas bis zum Verkauf.
         }  // ↳ Ende der Beetkulturen.
+        foreach(var id in new[]{"bau.bed","bau.market"})  // ↳ Jede Grundkultur wächst im Gartenbeet und geht über den Dorfmarkt.
+            yield return (id,Botany,"Grundkulturen "+db.Cards[id].Name);  // ↳ Hacken, Aussaat und Ernte im Beet, Übergabe mit Gegenkonto am Markt.
         foreach(var id in new[]{plants.Profiles["apple"].Ref,"ware.apple","saat.jungapfel"})  // ↳ Der Handstart pflanzt Discovery, erntet und verkauft die Äpfel.
             yield return (id,Orchard,"Handstart Discovery");  // ↳ Apfelbaum, Apfel und Jungbaum stammen aus derselben Probe.
         foreach(var card in db.Varieties.Values){  // ↳ Jede Obstsorte mit eigenem Anbauprofil.
@@ -38,6 +44,15 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
             string name=plants.Names[key].Name;  // ↳ Name der Pflanze wie im Fachmarkt.
             foreach(var id in new[]{"dekor."+key,key})yield return (id,Centre,"Gartencenter "+name);  // ↳ Kübel und Art: Kauf, Lieferung, Aufstellen, Einlagern.
         }  // ↳ Ende der Kübelpflanzen.
+        foreach(var kind in Spec.Buildable.Append("pot"))  // ↳ Jeder planbare Bautyp und der gekaufte Kübel.
+            yield return (BloomContent.SpecCard(kind),Build,"Stellplatz "+Spec.All[kind].Name);  // ↳ Vorschau, Bau, Preis, Lage und Laden je Typ.
+        foreach(var fish in Fishery.Species)  // ↳ Karpfen und Schleie mit ihrem Glas aus der Hofküche.
+            foreach(var id in new[]{"tier."+fish.Key,"ware."+fish.Key,"rezept."+fish.Jar,"ware."+fish.Jar})  // ↳ Besatz, Fang, Rezept und Glas.
+                yield return (id,Pond,"Fischteich "+db.Cards[id].Name);  // ↳ Besatz und Entwicklung im Teich, Fang, Küche und Verkauf.
+        yield return ("bau.lake",Pond,"Angeln am Dorfsee");  // ↳ Angel, Tageskarte, Fang am Steg und Verkauf am Markt.
+        foreach(var id in new[]{"tier.huhn","ware.egg"})yield return (id,Coop,"Hühnerstall "+db.Cards[id].Name);  // ↳ Huhn, Versorgung, Ei und Verkauf.
+        foreach(var id in new[]{"rezept.sauce","ware.sauce","rezept.jam","ware.jam"})  // ↳ Die beiden Rezepte der Ursprungsküche.
+            yield return (id,Cook,"Einkochküche "+db.Cards[id].Name);  // ↳ Ansatz, Nächte am Herd, Abholung, Lager, Verkauf oder Verderb.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

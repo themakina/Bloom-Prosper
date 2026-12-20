@@ -231,7 +231,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         var basic=Valley.Atlas.Profiles.Values.Where(p=>!p.Added&&Valley.Content.Crop(p.Key)).ToArray();  // ↳ Beetkulturen des Ursprungsspiels ohne Baumfrüchte.
         foreach(var p in basic){  // ↳ Jede Grundkultur in einem eigenen Hof.
             Basic(p);  // ↳ Saatkauf bis Dorfverkauf.
-            Proven.Mark(ContentProof.Botany,p.Ref,"saat."+p.Key,"ware."+p.Key);  // ↳ Art, Saatgut und Ware sind durchgespielt.
+            Proven.Mark(ContentProof.Botany,p.Ref,"saat."+p.Key,"ware."+p.Key,"bau.bed","bau.market");  // ↳ Art, Saatgut, Ware, Beet und Dorfmarkt sind durchgespielt.
         }  // ↳ Ende der Grundkulturen.
         Console.WriteLine($"OK GRUNDKULTUREN IM BEET · {basic.Length} Kulturen ({string.Join(", ",basic.Select(p=>Valley.Content.Goods[p.Key].Name))}) · Saatkauf, Pflege, Ernte nach dem Laden, Dorfverkauf, Kasse und Gegenkonto");  // ↳ Meldet die geprüften Grundkulturen.
         foreach(var p in Valley.Atlas.Profiles.Values.Where(p=>p.Added)){  // ↳ Verarbeitet jedes p aus Valley.Atlas.Profiles.Values.Where(p=>p…

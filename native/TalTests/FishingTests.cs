@@ -57,6 +57,7 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
             Check(customer.Wallet==beforeCash-offer.Price&&v.F.Money==11.7m+revenue,"Gegenkonto");  // ↳ Prüft „Gegenkonto“
         }  // ↳ Ende von Schleife über v.S.Lots.ToArray()
         Check(v.Stock==0&&v.S.Lots.Count==0&&v.F.Stats["sold"]==2,"Verkauf");  // ↳ Prüft „Verkauf“
+        Proven.Mark(ContentProof.Pond,"bau.lake","ware.carp","ware.tench");  // ↳ Angeln am Dorfsee, Fang und Verkauf beider Arten.
         Do(v.Finish());  // ↳ Ruft Do mit v.Finish() auf
         EnterpriseTests.Audit(v);  // ↳ Ruft EnterpriseTests.Audit mit v auf
         Check(v.PoolAt(site.Id)!.Taken==0&&v.F.Reports.Single().Profit==revenue-20.30m,"Tagesabschluss");  // ↳ Prüft „Tagesabschluss“
@@ -106,6 +107,7 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
         var trade=v.StandOffer(v.At(new(7,7))!.Id,"broth",q,1,true,9.95m)!;  // ↳ Initialisiert trade mit v.StandOffer(v.At(new(7,7))!.Id,"broth",q…
         Do(v.Ship(trade));v=Reload(v);Done(v);  // ↳ Ruft Do mit v.Ship(trade) auf
         Check(v.Stock==0&&v.F.Money==cash-1.85m-68-18+9.95m&&v.S.Trips==1,"Hofstand und Mira");  // ↳ Prüft „Hofstand und Mira“
+        Proven.Mark(ContentProof.Pond,"tier.carp","tier.tench","rezept.broth","ware.broth");  // ↳ Besatz, Entwicklung, Fang, Fond und Verkauf.
         Work(v,id,"give","carp",5);Do(v.Dismantle(id));Check(Reload(v).PoolAt(id)==null,"Rückbau");  // ↳ Ruft Work auf
         Console.WriteLine("OK Fischteich · 37 Grad, 2 Arten, Besatzgrenze, Futter, Filter, Fortpflanzung, Karpfenfond, 2 l, Miras Verkauf zu 9,95 EUR und Rückbau");  // ↳ Gibt "OK Fischteich · 37 Grad, 2… aus
     }  // ↳ Ende von Growth
@@ -222,6 +224,28 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
         Console.WriteLine($"OK Ortsausbau · echte 0.2.0.14 {ok} · {n}/80 Bestandsorte · zwei Ortsgenerationen, unveränderte Objekt-IDs, doppelter Antrag und falsches Ufer");  // ↳ Gibt $"OK Ortsausbau · echte 0.2.0.14… aus
         Check(ok&&n==80,"Kein Platz");  // ↳ Prüft „Kein Platz“
     }  // ↳ Ende von Retrofit
+    // Schleie vom Dorfsee als Aspik (BP-115.07): Fang am Steg, Ansatz in der Hofküche, eine Nacht am Herd, Abholung,
+    // Verkauf am Dorfmarkt mit Gegenkonto und Laden zwischen den Schritten. Bisher prüfte keine Probe dieses Glas.
+    static void Aspic(){  // ↳ Belegt Rezept und Glas der Schleie.
+        var v=Valley.Create(61);v.F.Money=200;  // ↳ Dasselbe Tal wie beim Angeln, mit Geld für Angel und Küche.
+        var lake=v.S.Sites.Single(b=>b.Kind=="lake");  // ↳ Der Dorfsee gehört der Gemeinde.
+        Do(v.BuyRod());Work(v,lake.Id,"catch","tench");  // ↳ Angel kaufen und eine Schleie am Steg fangen.
+        var fish=v.S.Lots.Single();  // ↳ Die Schleie liegt als eine Charge im Lager.
+        Check(fish.K=="tench"&&fish.N==1&&v.Stock==1,"Fang für den Aspik");  // ↳ Genau eine Schleie.
+        Do(v.Build("kitchen",new(-10,5)));int kitchen=v.At(new(-10,5))!.Id;  // ↳ Einkochküche am Hof.
+        var spec=Fishery.SpeciesOf("tench");var jar=Valley.Content.Goods[spec.Jar];  // ↳ Rezept aus dem Teichkatalog.
+        decimal cash=v.F.Money;var water=v.S.Water.Total;  // ↳ Kasse und Wasser vor dem Ansatz.
+        Do(v.Prepare(kitchen,spec.Jar,fish.Q));v=Reload(v);Done(v);  // ↳ Ansatz über den normalen Auftrag, dazwischen Laden.
+        Check(v.Stock==0&&v.F.Money==cash-jar.Cost&&v.S.Water.Total==water+Valley.PotWater,"Aspik angesetzt");  // ↳ Zutat, Kosten und Wasser einmal gebucht.
+        for(int i=0;i<jar.Nights;i++)Do(v.Finish());  // ↳ Die Nächte am Herd.
+        v=Reload(v);Do(v.FetchJar(kitchen,v.Stove(kitchen)!.Batches.Single()));Done(v);  // ↳ Abholung nach dem Laden.
+        var glass=v.S.Lots.Single();  // ↳ Das fertige Glas im Lager.
+        Check(glass.K==spec.Jar&&glass.Q==fish.Q&&glass.N==1&&glass.Until+1-v.F.Day==Valley.ShelfLife(spec.Jar),"Glas Aspik");  // ↳ Güte und Haltbarkeit.
+        var offer=v.Offer(v.Market.Id,spec.Jar,glass.Q,1)!;decimal wallet=v.S.People[offer.Buyer].Wallet;  // ↳ Angebot am Dorfmarkt.
+        Do(v.Ship(offer));v=Reload(v);Done(v);  // ↳ Übergabe nach dem Laden.
+        Check(v.Stock==0&&v.F.Money==cash-jar.Cost+offer.Price&&v.S.People[offer.Buyer].Wallet==wallet-offer.Price,"Aspik verkauft");  // ↳ Kasse und Gegenkonto.
+        Proven.Mark(ContentProof.Pond,"rezept."+spec.Jar,"ware."+spec.Jar);  // ↳ Rezept und Glas sind durchgespielt.
+    }  // ↳ Ende von Aspic
     internal static void Run(){  // ↳ Definiert die Aktion Run
         string file=Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0214.bloomtal");  // ↳ Initialisiert file mit Path.Combine(AppContext.BaseDirectory…
         var old=ValleyStore.Decode(File.ReadAllBytes(file));  // ↳ Initialisiert old mit ValleyStore.Decode(File.ReadAllBytes(file)…
@@ -233,5 +257,7 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
         }  // ↳ Ende von Schleife über Enumerable.Range(1,80)…
         Console.WriteLine("OK Gewässer · echter Hof 0.2.0.14, 80 neue Ortsgrundrisse, Zugang, Besitzgrenze");  // ↳ Gibt "OK Gewässer · echter Hof 0.2.0… aus
         Retrofit(old);Limits();Landing();Village();Growth();FromScratch();LongRun(false);LongRun(true);  // ↳ Ruft Retrofit mit old auf
+        Aspic();  // ↳ Schleie vom Dorfsee bis zum verkauften Glas.
+        Console.WriteLine($"OK TESTNACHWEIS TEICH · {Proven.Settle(ContentProof.Pond)} Katalogkarten mit Besatz, Fang, Küche und Verkauf");  // ↳ Vergleicht Nachweis und Durchlauf.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FishingTests
