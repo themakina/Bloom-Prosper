@@ -4,6 +4,27 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> TasteAtStand(byte[] source){  // ↳ Prüft eine echte Mischladung mit einer Erbse aus eigener Sorte und einer aus Handelssaat.
+        int text=Desk.Text;Desk.Text=120;  // ↳ Das Gebot muss auch bei großer Schrift lesbar sein.
+        LoadWorld(ValleyStore.Decode(source));Open("");yield return 0;  // ↳ Der ursprüngliche Hof bleibt für die unabhängige Dorfrunde erhalten.
+        V.F.Money=300;Must(V.Build("stand",new(0,5)).Ok,"Verkaufsstand für eigene Erbsen");Drain();  // ↳ Eine eigene zugängliche Verkaufsstelle errichten.
+        int stall=V.S.Sites.Single(t=>t.Kind=="stand").Id;  // ↳ Das Gebot muss an diesem Verkaufsort gelten.
+        var pair=V.CompareStand(stall,"pea",1,2,false,0);  // ↳ Der Preisweg liefert die erlaubte Auswahl und den Endbetrag.
+        var buyer=pair.Deals.First().Key;var sale=pair.Deals[buyer];  // ↳ Einen Käufer wählen, der beide Stücke bezahlen kann.
+        Must(pair.Bids.Single(b=>b.Person==buyer).Taste==5,"Mittel der zwei Erbsen");  // ↳ Die Handelsware erhält für sich keinen Zuschlag.
+        var saved=ValleyStore.Encode(V);  // ↳ Das reine Vergleichen darf den Hof nicht ändern.
+        Open("shop");yield return 0;Hit("Charge pea 1");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Vom echten Lagerposten zu den Standpreisen wechseln.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Die zwei Chargen in einem persönlichen Gebot kombinieren.
+        Hit("Gebot erklären "+buyer);yield return 0;yield return 0;  // ↳ Tatsächlich gezeichnete Preisbestandteile prüfen.
+        int areas=Ui.AuditPremium();  // ↳ Alle sichtbaren Bedienelemente müssen getrennt erreichbar bleiben.
+        Must(Ui.BidTasteShown&&Ui.BidView==(buyer,2,sale.UnitPrice,sale.Price),"Geschmack und Gesamtpreis für beide Chargen");  // ↳ Der Beleg darf keine zweite Rundung auslösen.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;  // ↳ Der zuerst entnommene Posten stammt aus der eigenen Sorte.
+        var single=V.Bids(stall,"pea",1,1,0).Single(b=>b.Person==buyer);  // ↳ Die geänderte Auswahl muss tatsächlich neu berechnet sein.
+        Must(single.Taste==10&&Ui.BidTasteShown&&Ui.BidView.Unit==single.Limit,"Einzelpreis derselben Sorte");  // ↳ Die Einzelware darf keinen alten Mittelwert übernehmen.
+        Hit("Alle Gebote");yield return 0;Must(saved.SequenceEqual(ValleyStore.Encode(V)),"Preisvergleich bleibt ohne Verkauf");  // ↳ Der Rückweg beendet die Prüfung ohne Zusage.
+        Desk.Text=text;LoadWorld(ValleyStore.Decode(source));Open("");yield return 0;  // ↳ Die nächste Prüfung beginnt wieder beim ursprünglichen Hof.
+        GD.Print("OK STANDGESCHMACK 3D · Kundengebot, Mischung und Einzelpreis, Rückweg, Laden, ",areas," Bedienflächen bei 120 %");  // ↳ Der Kernlauf prüft zusätzlich den Geldtransfer.
+    }  // ↳ Der bestehende Ladeschein bleibt eine eigenständige Gegenprobe.
     void GrowTestDay(Action<Result> work){  // ↳ Zucht und Handgriffe teilen sich einen vollständigen Pflegetag im Testhof.
         foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){  // ↳ Lässt freie und erntereife Beete aus.
             var c=V.By(t.Id)!.At;  // ↳ Ermittelt die zum Beet gehörende Stelle im Hof.
@@ -481,6 +502,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.S.Lots.Add(new(own,"pea",1,1,V.F.Day,keep){Line=tasty.Id});  // ↳ Ergänzt new(own,"pea",1,1,V.F.Day,keep… in V.S.Lots
         V.S.Lots.Add(new(trade,"pea",1,1,V.F.Day,keep));  // ↳ Ergänzt new(trade,"pea",1,1,V.F.Day,keep… in V.S.Lots
         Must(tasty.Score(Trait.Taste)==4&&V.TastePercent(V.FindLot(own)!)==10&&V.TastePercent(V.FindLot(trade)!)==0,"Vorbereitete Linie mit feinem Geschmack");  // ↳ Prüft „Vorbereitete Linie mit feinem Geschmack“
+        foreach(var frame in TasteAtStand(ValleyStore.Encode(V)))yield return frame;  // ↳ Dieselbe Lagerlage getrennt für Stand und Dorfrunde prüfen.
         Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf
         Must(Panel=="freight"&&Ui.SlipNotes.Contains("Geschmack +10 %")&&Ui.SlipNotes.Contains($"#{trade}   ·   bis Tag {keep}")&&Ui.SlipNotesFit,  // ↳ Prüft Panel=="freight"&&Ui.SlipNotes…
             "Ladeschein nennt den Geschmack · "+string.Join(" | ",Ui.SlipNotes));  // ↳ Übergibt "Ladeschein nennt den Geschmack · "+string…

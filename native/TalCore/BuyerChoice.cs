@@ -8,6 +8,7 @@ public sealed record StandBid(int Person,int Units,decimal Limit,double Metres,i
     // Aufschlag oder Abschlag in Prozent aus dem Vertrauen des Haushalts.
     public int Trust {get;init;}  // ↳ Definiert die Eigenschaft Trust vom Typ int
     public int DemandBoost {get;init;}  // ↳ Definiert die Eigenschaft DemandBoost vom Typ int
+    public int Taste {get;init;}  // ↳ Zeigt den tatsächlich wirksamen Geschmacksanteil an diesem Gebot.
     internal int BidPoints {get;init;}  // ↳ Definiert die Eigenschaft BidPoints vom Typ int
     internal double Wait {get;init;}  // ↳ Definiert die Eigenschaft Wait vom Typ double
     public int Loyal {get;init;}  // ↳ Definiert die Eigenschaft Loyal vom Typ int
@@ -83,6 +84,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         selected=Allocate(k,q,n);  // ↳ Eine gemeinsame Chargenfolge für alle Haushalte und deren spätere Zusagen.
         var lots=selected.Select(key=>FindLot(key)!).ToArray();  // ↳ Die Frische ergibt sich aus genau diesen Stücken.
         if(lots.Length!=n)return [];  // ↳ Liefert [], falls lots.Length!=n
+        int taste=lots.Sum(TastePercent)/n;  // ↳ Jedes zugeteilte Stück zählt einmal, Bruchteile eines Prozentpunkts entfallen zur Null.
         var age=lots.Sum(FreshPercent)/n;  // ↳ Initialisiert age mit lots.Sum(FreshPercent)/n
         decimal market=Game.Value(k,q,n);  // ↳ Initialisiert market mit Game.Value(k,q,n)
         var offers=new List<StandBid>();  // ↳ Initialisiert offers mit ein neues Objekt vom Typ List<StandBid>
@@ -98,12 +100,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int boost=DemandPull(k,like>0,basic);  // ↳ Initialisiert boost mit DemandPull(k,like>0,basic)
             int trust=TrustBonus(a.Id),loyal=Loyalty(a.Id);  // ↳ Legt trust, loyal vom Typ int an
             int points=basic+boost+trust+loyal+seal+focus;  // ↳ Initialisiert points mit basic+boost+trust+loyal+seal+focus
+            int flavour=taste<=0?taste:Math.Min(taste,Math.Max(0,StandCeiling(a.Id,k)-points));  // ↳ Die bereits für Altzusagen geltende Gebotsgrenze bleibt auch bei ausgezeichneter Ware verbindlich.
+            points+=flavour;  // ↳ Ein gemeinsamer Faktor verhindert einen zweiten Aufschlag auf bereits gerundete Preise.
             decimal value=Euro.Round(market*points/100);  // ↳ Initialisiert value mit den gerundeten Wert aus (market*points/100)
             decimal budget=Math.Min(value,a.Wallet);  // ↳ Initialisiert budget mit den kleineren Wert aus (value,a.Wallet)
             decimal limit=Math.Min(StandPricing.MaxUnit,decimal.Floor(budget*100/n)/100);  // ↳ Initialisiert limit mit den kleineren Wert aus (StandPricing.MaxUnit,decimal.Floor…
             string reason=route==null?"Kein Zugang":demand<n?"Vorrat reicht":a.Wallet<ask*n?"Etat zu klein":  // ↳ Initialisiert reason mit je nach route==null entweder "Kein Zugang" oder demand<n?"Vorrat…
                 limit<ask?"Preis zu hoch":"";  // ↳ Verknüpft die Teilausdrücke mit <
-            offers.Add(new(a.Id,demand,limit,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost,Loyal=loyal,Seal=seal,Focus=focus,BidPoints=points});  // ↳ Ergänzt new(a.Id,demand,limit,distance… in offers
+            offers.Add(new(a.Id,demand,limit,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost,Loyal=loyal,Seal=seal,Focus=focus,Taste=flavour,BidPoints=points});  // ↳ Ergänzt new(a.Id,demand,limit,distance… in offers
         }  // ↳ Ende von Schleife über Buyers
         return offers.OrderByDescending(x=>x.Accepts).ThenByDescending(x=>x.Limit).ThenBy(x=>x.Metres).ThenBy(x=>x.Person).ToArray();  // ↳ Liefert ein Array aus offers.OrderByDescending(x=>x.Accepts)…
     }  // ↳ Ende von Bids
