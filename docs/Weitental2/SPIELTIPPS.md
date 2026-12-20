@@ -1161,6 +1161,8 @@ Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlung
 
 **In Entwicklung · Bei welchem Betrieb fehlte Ware?** Wähle unter **Esc → Bloom Intelligence → Gespräche** einen Eintrag mit **Betrieb**. Suche zum Beispiel bei der Mühle nach „Radieschen Fehlmenge“ oder „Wann gab es zu wenig Radieschen?“. So findest du auch eine bezahlte Teilabholung. Die Zahl neben dem Ergebnis zeigt, wie oft dieser Fall bei dieser Ware vorkam. Menge, Mindestgüte, Erlös, Strafe und Bonus gehören jeweils zum letzten solchen Termin. Hast du nur zwei Kürbisse vereinbart, zählt die Abholung beider Stücke als vollständig. Bestellen Gasthaus und Mühle dieselbe Ware, wähle den jeweiligen Betrieb für dessen Beträge und Termine.
 
+**In Entwicklung · Welche Zahlung passt?** Suche im gewählten Betrieb nach „bezahlt mit Strafe“, um trotz einer Teilzahlung die fällige Vertragsstrafe zu sehen. „Vollständig ohne Bonus“ grenzt die Suche auf volle Lieferungen ohne Abschlussbonus ein. Für einen bestimmten Termin ergänze etwa „Tag 4“. Bei einem Haushalt kannst du nach „Äpfel nicht abgelehnt“ oder „Äpfel ohne Erlös“ suchen. Die Suche prüft jeweils die gespeicherten Belege. Unbekannte Suchwörter oder widersprüchliche Angaben können zu einer leeren Liste führen. Kürze in diesem Fall die Frage.
+
 Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
 
 ### Abholtermine im Liefervertrag
