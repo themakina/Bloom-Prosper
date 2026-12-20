@@ -1694,12 +1694,20 @@
       "supplement": [
         "Wetterstation-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
+      "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+      "supplement": [
+        "Arbeitstoene-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
-  "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+  "code": "9e29364579b78d5109bd15ed6fa542d43cba50987fc60960cb129d8613a3df1b",
+  "results": "c0a3d2e0195caede8fffeba83e48aa281dcfab701af64219161324d6da9656ba",
   "supplement": [
-    "Arbeitstoene-Linux.txt"
+    "Paprika-Chili-Linux.txt"
   ]
 }

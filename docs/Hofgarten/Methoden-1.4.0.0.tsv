@@ -1338,7 +1338,8 @@ neu	–	–	native/Tal/KitchenPlanChecks.cs	Tal.Main.PlumKitchenChecks()	118	–
 neu	–	–	native/Tal/KitchenPlanWindow.cs	Tal.Hud.KitchenDraft(int)	8	–	BP-070	Fachvergleich offen
 neu	–	–	native/Tal/KitchenPlanWindow.cs	Tal.Hud.PlanCooking()	9	–	BP-070	Fachvergleich offen
 neu	–	–	native/Tal/KitchenPlanWindow.cs	Tal.Hud.KitchenPlanWindow(Site)	14	–	BP-070	Fachvergleich offen
-geändert	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	39	–	BP-070	Fachvergleich offen
+geändert	native/Tal/KitchenWindow.cs	Tal.Hud.JarIcon(string,float,float,float)	native/Tal/KitchenWindow.cs	Tal.Hud.JarIcon(string,float,float,float)	8	–	BP-070	Fachvergleich offen
+geändert	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	40	–	BP-070	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Readings()	native/Tal/Knowledge.cs	Tal.Hud.Readings()	24	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	74	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Knowledge(GuidanceOptions)	native/Tal/Knowledge.cs	Tal.Hud.Knowledge(GuidanceOptions)	80	–	BP-136 BP-138	Fachvergleich offen
@@ -1759,6 +1760,16 @@ geändert	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Greens(V,float,float,int,s
 geändert	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Pods(V,float,float,int,bool)	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Pods(V,float,float,int,bool)	290	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/PlantForms.cs	Tal.Crops.Geometry.CatalogueForm(string,V,float,float,int)	447	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
 geändert	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Courgette(V,float,float,int)	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Courgette(V,float,float,int)	409	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+nicht zugeordnet	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float)	–	–	496	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+nicht zugeordnet	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float).P(float,float)	–	–	498	Tal.Hud.GardenIcon(string,float,float,float,string).P(float,float)	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+nicht zugeordnet	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float).Stroke(float,float,float,float,float,string)	–	–	499	Tal.Hud.GardenIcon(string,float,float,float,string).Stroke(float,float,float,float,float,string)	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+nicht zugeordnet	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float).Dot(float,float,float,string)	–	–	500	Tal.Hud.GardenIcon(string,float,float,float,string).Dot(float,float,float,string)	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+nicht zugeordnet	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float).Blade(float,float,float,string)	–	–	501	Tal.Hud.GardenIcon(string,float,float,float,string).Blade(float,float,float,string)	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float,string)	515	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float,string).P(float,float)	517	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float,string).Stroke(float,float,float,float,float,string)	518	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float,string).Dot(float,float,float,string)	519	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/PlantForms.cs	Tal.Hud.GardenIcon(string,float,float,float,string).Blade(float,float,float,string)	520	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.WorldView.VisiblePods(int)	7	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.WorldView.PlantModelId(int)	12	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.Hud.ClickPlotPoint(Vector2)	17	–	BP-031 BP-032	Fachvergleich offen
@@ -4701,11 +4712,11 @@ neu	–	–	native/TalCore/Placement.cs	Tal.Site.CutsArc(CircularWalk,Cell)	59	�
 neu	–	–	native/TalCore/Placement.cs	Tal.Site.Intersects(Site)	68	–	BP-014	Fachvergleich offen
 geändert	native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Stage(Tile)	native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Stage(Tile)	29	–	BP-036 BP-035	Fachvergleich offen
 geändert	native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.PlantAtlas(Catalog,string)	native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.PlantAtlas(Catalog,string)	62	–	BP-036 BP-035	Fachvergleich offen
-geändert	native/TalCore/PlantConsult.cs	Tal.BedAdvice.Interpret(string)	native/TalCore/PlantConsult.cs	Tal.BedAdvice.Interpret(string)	75	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
-neu	–	–	native/TalCore/PlantConsult.cs	Tal.BedAdvice.NamesOtherCrop(string)	65	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
-geändert	native/TalCore/PlantConsult.cs	Tal.Valley.ConsultBed(int,decimal ?)	native/TalCore/PlantConsult.cs	Tal.Valley.ConsultBed(int,decimal ?)	114	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
-neu	–	–	native/TalCore/PlantConsult.cs	Tal.Valley.BedFindings(Tile)	108	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
-geändert	native/TalCore/PlantConsult.cs	Tal.Valley.BedWorkAt(Site,Tile,Injury)	native/TalCore/PlantConsult.cs	Tal.Valley.BedWorkAt(Site,Tile,Injury)	187	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
+geändert	native/TalCore/PlantConsult.cs	Tal.BedAdvice.Interpret(string)	native/TalCore/PlantConsult.cs	Tal.BedAdvice.Interpret(string)	76	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
+neu	–	–	native/TalCore/PlantConsult.cs	Tal.BedAdvice.NamesOtherCrop(string)	66	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
+geändert	native/TalCore/PlantConsult.cs	Tal.Valley.ConsultBed(int,decimal ?)	native/TalCore/PlantConsult.cs	Tal.Valley.ConsultBed(int,decimal ?)	115	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
+neu	–	–	native/TalCore/PlantConsult.cs	Tal.Valley.BedFindings(Tile)	109	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
+geändert	native/TalCore/PlantConsult.cs	Tal.Valley.BedWorkAt(Site,Tile,Injury)	native/TalCore/PlantConsult.cs	Tal.Valley.BedWorkAt(Site,Tile,Injury)	188	–	BP-032 BP-042 BP-080 BP-134 BP-038	Fachvergleich offen
 geändert	native/TalCore/PlantGuidance.cs	Tal.PlantGuidance.Diagnosis(Injury,PlantHistory ?)	native/TalCore/PlantGuidance.cs	Tal.PlantGuidance.Diagnosis(Injury,PlantHistory ?)	25	–	BP-032	Fachvergleich offen
 geändert	native/TalCore/PlantGuidance.cs	Tal.PlantGuidance.Action(Injury)	native/TalCore/PlantGuidance.cs	Tal.PlantGuidance.Action(Injury)	34	–	BP-032	Fachvergleich offen
 geändert	native/TalCore/PlantGuidance.cs	Tal.Valley.PlantAdvice()	native/TalCore/PlantGuidance.cs	Tal.Valley.PlantAdvice()	63	–	BP-032	Fachvergleich offen
@@ -5766,6 +5777,22 @@ neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Ship()	84
 neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Book()	925	–	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Fachvergleich offen
 neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Generations()	974	–	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Fachvergleich offen
 neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Run()	1015	–	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Check(bool,string)	13	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Done(Valley)	14	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Work(Valley,Result)	18	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Reload(Valley)	19	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Plant(Valley,Cell,string)	20	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Names()	29	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Names().Hit(string,string)	41	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Names().Seed(string)	44	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Climate()	54	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Rotation()	75	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Rotation().After(string,string)	78	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Kitchen()	86	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Consult()	106	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Saves()	119	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Shelves()	135	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
+neu	–	–	native/TalTests/CapsicumTests.cs	Tal.CapsicumTests.Run()	146	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
 neu	–	–	native/TalTests/CauseTests.cs	CauseTests.Check(bool,string)	9	–	BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/CauseTests.cs	CauseTests.Work(Valley,Result)	10	–	BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/CauseTests.cs	CauseTests.Run()	16	–	BP-091	Fachvergleich offen

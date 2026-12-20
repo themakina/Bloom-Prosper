@@ -68,7 +68,7 @@ Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bild
 
 ## Ressourcenregister
 
-- **BP-115.05.** Die [Linux-Probe des Ressourcenregisters](docs/Weitental2/Tests31/Ressourcenregister-Linux.txt) prüft Zustände, Quote, Herkunft, Absatz und Dubletten im Kern. „Vollständig integriert“ verlangt bisher den Stand „Getestet“ aus dem Katalog, den nur 15 Karten mit eigenem Beleg tragen. Bedienweg und Speichern werden je Karte noch nicht einzeln geprüft. Quote und Lücken je Karte gibt es nur im Kern, weder als erzeugte Tabelle noch im Spiel. Blütenfrost und Spätfrostwarnung wirken im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Drei Gattungen tragen mehrere Namen ohne eigene Art (Azalee/Rhododendron, Chili/Paprika, Quendel/Thymian).
+- **BP-115.05.** Die [Linux-Probe des Ressourcenregisters](docs/Weitental2/Tests31/Ressourcenregister-Linux.txt) prüft Zustände, Quote, Herkunft, Absatz und Dubletten im Kern. „Vollständig integriert“ verlangt bisher den Stand „Getestet“ aus dem Katalog, den nur 15 Karten mit eigenem Beleg tragen. Bedienweg und Speichern werden je Karte noch nicht einzeln geprüft. Quote und Lücken je Karte gibt es nur im Kern, weder als erzeugte Tabelle noch im Spiel. Blütenfrost und Spätfrostwarnung wirken im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Zwei Gattungen tragen mehrere Namen ohne eigene Art (Azalee/Rhododendron, Quendel/Thymian). Paprika ist seit BP-035.03 die Art *Capsicum annuum*, Chili bleibt Gattung.
 
 ## Weitere Obstbäume
 
@@ -77,6 +77,10 @@ Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bild
 ## Neue Kulturen aus dem Pflanzenkatalog
 
 - **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).
+
+## Paprika und Chili
+
+- **BP-035.03.** Die [Linux-Probe von Paprika und Chili](docs/Weitental2/Tests31/Paprika-Chili-Linux.txt) prüft Namen, Suche, Wärme, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, zwei ältere Spielstände und die Regalplätze im Kern, dazu Pflanzenbuch und Beetdeckung im Client ohne Bildausgabe. Beide Kulturen wachsen in der Blattform des Basilikums mit eigener Höhe, Paprikafrüchten und Chilischoten. Im laufenden Bild und unter Windows sind sie nicht angesehen. Paprikagewürz und Chiliflocken entstehen am Herd wie die übrigen Gläser, ein Trocknen als eigener Arbeitsschritt fehlt. Eine Gewürzmischung aus mehreren Zutaten setzt Rezepte mit mehr als einer Zutat voraus. Schärfe, Reifestand und weitere Capsicum-Arten wie Habanero oder Lemon Drop haben keinen Anbau (BP-035.31, BP-035.41). Wärme, Wasser, Nährstoffe und Preise sind an Tomate und Basilikum angelehnt und nicht mit der Balance-Messung über ein Jahr abgeglichen. Die Zufallsläufe von Logikprüfung, Dorfalltag und Wochenvergleich kaufen mit den neuen Waren anders ein, ihre Regeln bleiben erfüllt.
 
 ## Wie wirken Hochbeete im Spiel?
 
