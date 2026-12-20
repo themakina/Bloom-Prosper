@@ -6,9 +6,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     // Warum-Fragen zum Betrieb im Hofbuch (BP-091.08). Geprüft werden der Reiter Betrieb unter Ursachen, jede der
     // sieben Fragen mit derselben Antwort wie Valley.AskFarm, der Zeitraum der Ergebnisfrage, die Auswahl einer Ware,
-    // die Wahl einer Zeile, der Sprung ins Ergebnis und in den Handel mit „Zurück zur Frage“ zu Frage, Auswahl, Zeitraum
-    // und Zeile, der Sprung zur Zuständigkeit einer Person, die gemerkte Frage beim nächsten Öffnen, ein unveränderter
-    // Spielstand, die Wege zum Ort und zur Gießkanne und die Regeln für Bedienelemente.
+    // die Wahl einer Zeile, der Sprung ins Ergebnis, in den Handel, in die Vorräte und in die Kühltechnik mit „Zurück zur
+    // Frage“ zu Frage, Auswahl, Zeitraum und Zeile, der Sprung zur Zuständigkeit einer Person, die gemerkte Frage beim
+    // nächsten Öffnen, ein unveränderter Spielstand, die Wege zum Ort und zur Gießkanne und die Regeln für Bedienelemente.
     IEnumerable<int> QuestionChecks(){  // ↳ Definiert QuestionChecks mit Rückgabetyp IEnumerable<int>
         phase="Warum-Fragen";  // ↳ Name des Abschnitts in Fehlermeldungen.
         LoadWorld(Valley.Create(264));V.F.Money=400;Open("");yield return 0;  // ↳ Frischer Hof mit Geld für Saat und Lohn.
@@ -79,6 +79,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zurück zur Frage");yield return 0;  // ↳ Rückweg.
         Must(Panel=="ledger"&&Ui.QuestionView==(1,"price",good,28,line),"Zurück zu Ware und Zeile");  // ↳ Frage, Auswahl, Zeitraum und Zeile wie vorher.
 
+        // Lager und Kühlstrom öffnen Vorräte und Kühltechnik und führen ebenso zurück.
+        foreach(var (title,key,panel) in new[]{("Lager","store","shop"),("Kühlstrom","energy","freight")}){  // ↳ Zwei weitere Ziele mit Rückweg.
+            Hit("Frage "+title);yield return 0;  // ↳ Wählt die Frage.
+            Hit("Frage zeigen");yield return 0;  // ↳ Öffnet den Bereich.
+            Must(Panel==panel&&Ui.HasAction("Zurück zur Frage"),title+" mit Rückweg");  // ↳ Ziel und Rückweg.
+            regions+=Ui.AuditPremium();  // ↳ Der Rückweg überlagert nichts.
+            Hit("Zurück zur Frage");yield return 0;  // ↳ Rückweg.
+            Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab&&Ui.QuestionView.Key==key,"Zurück zur Frage "+title);  // ↳ Dieselbe Frage.
+        }  // ↳ Ende von Schleife über die Ziele
+
         // Personal: Tomke steht still, weil sie für nichts zuständig ist. Die Zeile führt zu ihr und zum Beet.
         Hit("Frage Personal");yield return 0;  // ↳ Wählt das Personal.
         var staff=Ui.ShownQuestion!;  // ↳ Antwort zu Tomke.
@@ -104,7 +114,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Frage zeigen");yield return 0;  // ↳ Gießkanne.
         Must(Panel=="waterplan"&&Tool=="water","Gießkanne gewählt");  // ↳ Werkzeug in der Hofansicht.
         Open("");yield return 0;  // ↳ Schließt die Ansicht.
-        GD.Print($"OK WARUM IM HOFBUCH · Reiter Betrieb unter Ursachen · {shown} Fragen wie im Kern · Ergebnis über 28 Tage mit Sprung ins Ergebnis und Rückweg · zweite Ware und Zeile mit Sprung in den Handel und Rückweg · Tomke ohne Zuständigkeit mit Sprung zur Person · gemerkte Frage · Spielstand unverändert · Ort und Gießkanne · {regions} Bedienflächen geprüft");  // ↳ Ergebnis der Probe.
+        GD.Print($"OK WARUM IM HOFBUCH · Reiter Betrieb unter Ursachen · {shown} Fragen wie im Kern · Ergebnis über 28 Tage mit Sprung ins Ergebnis und Rückweg · zweite Ware und Zeile mit Sprung in den Handel und Rückweg · Vorräte und Kühltechnik mit Rückweg · Tomke ohne Zuständigkeit mit Sprung zur Person · gemerkte Frage · Spielstand unverändert · Ort und Gießkanne · {regions} Bedienflächen geprüft");  // ↳ Ergebnis der Probe.
     }  // ↳ Ende von QuestionChecks
     // Vergleichbarer Text einer Antwort mit allen Zahlen.
     static string Said(FarmQuestion? q)=>q==null?"":$"{q.Key}|{q.Title}|{q.Ask}|{q.Answer}|{q.Value}|{q.Fix}|{q.StartLabel}|{q.Start}|{q.TotalLabel}|{q.Total}|{q.Subject}|{q.Target}|"+  // ↳ Kopf der Antwort.
