@@ -167,6 +167,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==cash+offer.Price&&V.DealStock(q.K,1)==15,"Bestätigte Ladung genau einmal bezahlt");  // ↳ Die beiden gesperrten Stücke bleiben außerhalb der Deckung.
         GD.Print("OK ANGEBOTSWECHSEL 3D · volle Karre ohne Käufer · alte Kürzung verworfen · neue Vertragslücke vor erneuter Marktfreigabe");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
     }  // ↳ Ende der Prüfung am Verkaufsfenster.
+    IEnumerable<int> DealQuantityChecks(){  // ↳ Zeigt am selben Vorrat den Unterschied zwischen kleiner Zusage und erlaubter Teilmenge.
+        phase="Abholmenge";int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die beiden benachbarten Auswahllisten in großer Schrift.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein unabhängiger Vertrag ohne frühere Bedienwahl.
+        const string k="radish";var cycle=new DealCycle(2,1);  // ↳ Die fünf vorhandenen Stück bleiben bis zum zweiten Termin frisch.
+        for(int i=0;i<5;i++){  // ↳ Jedes Stück erhält einen eigenen Lagerbeleg.
+            V.F.Bag[k][1]++;V.S.Lots.Add(new(V.F.Next++,k,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(k)-1));  // ↳ Echte Bestandsführung für beide Abende.
+        }  // ↳ Ende des Anfangsvorrats.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Derselbe Einstieg wie über den Dorfhandel.
+        void Product(string key)=>Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),key));  // ↳ Wechselt die Ware über das sichtbare Feld.
+        Product(k);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Zwei aufeinanderfolgende Lieferabende wählen.
+        var amount=Ui.Widget<OptionButton>("deal.quantity");var before=ValleyStore.Encode(V);  // ↳ Die Prüfung darf selbst keine Änderung speichern.
+        Must(amount.Visible&&amount.ItemCount==8&&amount.Selected==7&&Ui.DealRows[0].Balance==-3,"Voller Bedarf als Vorgabe");  // ↳ Ohne Änderung gilt die frühere Zusage.
+        var font=amount.GetThemeFont("font");int size=(int)Math.Round(Botanical.BodySize*1.2);  // ↳ Misst die tatsächliche Schrift des Mengenfelds.
+        Must(Enumerable.Range(0,8).All(i=>font.GetStringSize(amount.GetItemText(i),fontSize:size).X<=amount.Size.X-36),"Stückzahl lesbar bei großer Schrift");  // ↳ Rand und Pfeil müssen frei bleiben.
+        Choose("deal.quantity",1);yield return 0;Must(Ui.DealRows[1].Balance==1,"Zweimal zwei Stück sicher im Haus");  // ↳ Die Vorschau zählt keinen doppelten Vorrat.
+        Product("tomato");yield return 0;Product(k);yield return 0;Must(amount.Selected==7,"Voreinstellung nach Warenwechsel");  // ↳ Die Wahl gilt nur für die zuletzt geprüfte Ware.
+        Choose("deal.quantity",2);Hit("Liefervertrag schließen");yield return 0;  // ↳ Absichtlich den alten Knopf im Bild der Mengenänderung treffen.
+        Must(V.Deal==null&&Note.Contains("Angebot hat sich geändert")&&before.SequenceEqual(ValleyStore.Encode(V)),"Keine alte Unterschrift nach Mengenwahl");  // ↳ Erst nach erneuter Vorschau bestätigen.
+        Choose("deal.partial",1);yield return 0;var q=V.DealQuote(k,cycle,true,quantity:3);  // ↳ Drei Stück je Abend vereinbaren und fehlende Ware getrennt regeln.
+        Must(amount.Selected==2&&Ui.DealRows.SequenceEqual(q.Weeks)&&Ui.DealRows[1].Evening.ExpectedPickup==2&&Ui.DealUnitLine==$"3 × {Euro.Show(q.Rate!.Unit)} = {Euro.Show(q.Price)}","Preis und tatsächliche Teillieferung");  // ↳ Die Anzeige verwendet die neue Menge bis zum Stückpreis.
+        Ui.AuditPremium();Hit("Liefervertrag schließen");yield return 0;  // ↳ Erst jetzt darf eine Zusage entstehen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Vertrag mit unveränderter Wahl öffnen.
+        Must(!amount.Visible&&V.Deal is {Units:3,AllowPartial:true}&&Ui.DealRows.SequenceEqual(q.Weeks),"Feste Menge nach Laden");  // ↳ Die Auswahl bleibt während der Laufzeit gesperrt.
+        while(V.F.Day<q.First)Must(V.Finish().Ok,"Bis zur ersten kleinen Abholung");  // ↳ Abends zählt nur die tatsächliche Übergabe.
+        Must(V.Finish().Ok&&V.Stock==2&&V.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==q.Price,"Erste Zahlung für drei Stück");  // ↳ Erst die vollständige Rate abrechnen.
+        Must(V.Finish().Ok&&V.Stock==0&&V.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==2*q.Rate!.Unit&&  // ↳ Für fehlende Ware gibt es keinen Erlös.
+            V.F.Reports[^1].Log.Expense.GetValueOrDefault("Vertragsstrafe")==q.Penalty,"Zwei Stück bezahlt und einmal Strafe");  // ↳ Die vereinbarte Menge bestimmt die Strafe.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Gibt den Folgeproben einen frischen Hof.
+        GD.Print("OK ABHOLMENGE 3D · 120 % · Warenwechsel, erneute Vorschau, dreimal Stückpreis und zwei Stück mit Strafe nach Laden");  // ↳ Kennzeichnet das Ende beider echten Zahlungen.
+    }  // ↳ Ende der Prüfung zur Mengenwahl.
     IEnumerable<int> DealFirstChecks(){  // ↳ Prüft den ersten Abholabend über die sichtbare Vertragswahl.
         phase="Erste Hausabholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Die Auswahl muss auch mit großer Schrift lesbar bleiben.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet auf einem eigenen Hof ohne laufende Zusagen.
@@ -948,6 +978,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in DealQuantityChecks())yield return frame;  // ↳ Kontrolliert die freie Menge und die Abrechnung nach dem Laden.
         foreach(int frame in DealFirstChecks())yield return frame;  // ↳ Prüft anschließend den Vorlauf und die Haltbarkeit am ersten Abholabend.
         foreach(int frame in RequestDeadlineChecks())yield return frame;  // ↳ Eine echte Kaufanfrage vor der Hausabholung prüfen.
         foreach(int frame in SaleDeadlineChecks())yield return frame;  // ↳ Prüft die Folgefrist am echten Marktangebot.

@@ -25,6 +25,7 @@ public readonly record struct DealCycle(int Count,int Every){  // ↳ BP-066.10 
 // Der bei der Unterschrift geltende Marktansatz und der damalige Kundenaufschlag bleiben unabhängig
 // von späteren Tagespreisen und weiteren Lieferungen erhalten. Die Zusage gilt für den einzelnen Artikel.
 public sealed record DealRate(string Buyer,string K,int Grade,int Signed,decimal Basis,int Relations,decimal Unit){  // ↳ Bewahrt den vereinbarten Stückpreis samt seinen Grundlagen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Quantity {get;init;}  // ↳ Bindet eine kleinere Menge an den unterschriebenen Preisbeleg. Die volle Menge bleibt im bisherigen Format.
     [JsonIgnore] public decimal MarketUnit=>Game.GradedPrice(Basis,Grade);  // ↳ Zeigt den damaligen Marktpreis der Mindestgüte vor dem Kundenaufschlag.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DealCycle? Cycle {get;init;}  // ↳ Bindet vom Standard abweichende Termine an die Preisvereinbarung.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public bool? Market {get;init;}  // ↳ Ohne Angabe gilt der frühere Festpreisbeleg vor Einführung der Abholnachweise.
@@ -248,8 +249,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return weeks;  // ↳ Die Vorschau löst keine Abholung oder Vertragsstrafe aus.
     }  // ↳ Ende der Fristenprüfung.
 
+    public static int DealMaximum(Buyer buyer)=>buyer.Limit*2;  // ↳ Die bisherige Vertragsmenge bleibt die Obergrenze des Betriebs.
     public DealTerms DealQuote(string k)=>DealQuote(k,DealCycle.Standard);  // ↳ Bewahrt die bisherige Auswahl an allen bestehenden Aufrufstellen.
-    public DealTerms DealQuote(string k,DealCycle schedule,bool allowPartial=false,int grade=1){  // ↳ Ohne Auswahl bleibt A die Untergrenze.
+    public DealTerms DealQuote(string k,DealCycle schedule,bool allowPartial=false,int grade=1,int? quantity=null){  // ↳ Ohne Auswahl bleibt A die Untergrenze.
         if(grade is <0 or >2)return Refuse("Wähle B, A oder Premium als Mindestgüte.");  // ↳ Ungültige Güten vor jeder Markt- und Bestandsabfrage abweisen.
         DealTerms Refuse(string why)=>new("",k??"",0,1,0,0,0,0,0,0,0,"",why);  // ↳ Definiert die lokale Funktion Refuse
         if(!schedule.Valid)return Refuse("Wähle 3 bis 7 Tage Vorlauf, 1 bis 4 Termine und bei mehreren 1 bis 7 Tage Abstand.");  // ↳ Unzulässige Eingaben vor jeder Terminrechnung verwerfen.
@@ -257,11 +259,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(k==null||!Content.Goods.ContainsKey(k)||!Produce(k))return Refuse("Unbekannte Ware.");  // ↳ Liefert Refuse("Unbekannte Ware."), falls k==null||!Content.Goods.ContainsKey(k…
         if(DealBuyer(k) is not {} id)return Refuse("Für diese Ware schließt im Dorf niemand einen Vertrag.");  // ↳ Liefert Refuse("Für diese Ware schließt im Dorf…, falls DealBuyer(k) is not {} id
         var b=Content.Buyers[id];  // ↳ Initialisiert b mit Content.Buyers[id]
-        int units=b.Limit*2,first=F.Day+schedule.Lead,last=first+schedule.Span;  // ↳ Der Vorlauf verschiebt alle Abende gemeinsam, der Preis gilt ab dem heutigen Abschluss.
+        int maximum=DealMaximum(b),units=quantity??maximum;  // ↳ Ohne Auswahl gilt wie bei bisherigen Höfen der volle Bedarf je Abend.
+        if(units<1||units>maximum)return Refuse($"Wähle 1 bis {maximum} Stück je Abholung.");  // ↳ Kein Anheben des Bedarfs und keine leere Zusage.
+        int first=F.Day+schedule.Lead,last=first+schedule.Span;  // ↳ Der Vorlauf verschiebt alle Abende gemeinsam, der Preis gilt ab dem heutigen Abschluss.
         int relations=F.World.Relations.GetValueOrDefault(id);  // ↳ Für Preis und Nachweis zählt dieselbe Beziehung zum Betrieb.
         decimal price=ValleyDirector.RewardFor(Game.Price(k,grade),units,b,relations);  // ↳ Der heutige Stückpreis der Mindestgüte gilt auch für bessere Ware.
         var rate=new DealRate(id,k,grade,F.Day,Game.MarketBasis(k),relations,price/units){  // ↳ Die Vorschau zeigt den Marktansatz vor Güte und Aufschlag.
-            Cycle=schedule==DealCycle.Standard?null:schedule,AllowPartial=allowPartial,  // ↳ Nur abweichende Terminfolgen benötigen Zusatzdaten.
+            Quantity=units==maximum?null:units,Cycle=schedule==DealCycle.Standard?null:schedule,AllowPartial=allowPartial,  // ↳ Belegt die gewählte Menge und Terminfolge nur für abweichende Vereinbarungen.
             Market=F.Options.Market,Gap=F.Options.Market?Scarcity(k):0};  // ↳ Mit aktiver Marktregel gehört die heutige Knappheit zum Beleg.
         decimal penalty=Euro.Round(price*DealPenaltyShare),bonus=Euro.Round(price*schedule.Count*DealBonusShare);  // ↳ Die Strafe bezieht sich auf eine Lieferung, der Bonus auf die gesamte Zusage.
         var sources=DealSources(k).Where(l=>l.Grade>=grade&&l.From<=last).ToArray();  // ↳ Ermittelt freie Ware und erwartete Ernten einmal für das Angebot.
@@ -277,7 +281,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result SignDeal(DealTerms terms){  // ↳ Definiert SignDeal mit Rückgabetyp Result
         if(!DealIntact)return No("Liefervertrag hat sich geändert. Bitte den letzten gültigen Hof laden.");  // ↳ Auch ein gelöschter laufender Vertrag sperrt den nächsten Abschluss.
         if(terms==null)return No("Vertrag prüfen.");  // ↳ Meldet die Ablehnung „Vertrag prüfen.“, falls terms==null
-        var now=DealQuote(terms.K,terms.Schedule,terms.AllowPartial,terms.Grade);  // ↳ Prüft die gewählte Mindestgüte und alle Termine erneut.
+        var now=DealQuote(terms.K,terms.Schedule,terms.AllowPartial,terms.Grade,terms.Units);  // ↳ Prüft Menge, Mindestgüte und Termine erneut.
         if(!now.Ok)return No(now.Block);  // ↳ Ruft No mit now.Block auf, falls !now.Ok
         if(now.Rate!=terms.Rate||(now.Buyer,now.Units,now.Grade,now.Price,now.Penalty,now.Bonus,now.First)!=(terms.Buyer,terms.Units,terms.Grade,terms.Price,terms.Penalty,terms.Bonus,terms.First))  // ↳ Gleicht den Beleg und alle Geldbeträge vor der Unterschrift erneut ab.
             return No("Die Bedingungen haben sich geändert. Vertrag erneut prüfen.");  // ↳ Ruft No auf
@@ -419,6 +423,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!schedule.Valid||d.Cycle!=d.Rate?.Cycle||d.Cycle!=null&&(d.Rate?.Market==null||schedule==DealCycle.Standard))return false;  // ↳ Nur eine übereinstimmend belegte Sonderfolge darf vom Standard abweichen.
         if(d.Signed<1||d.Signed>day||d.Signed>int.MaxValue-schedule.Lead-schedule.Span||d.Done<0||d.Done>=schedule.Count||d.Missed<0||d.Missed>=schedule.Count||!Euro.Valid(d.Price))return false;  // ↳ Vor jeder Addition den gesamten Zeitraum ab der Unterschrift absichern.
         if(d.Grade is <0 or >2||d.Grade!=1&&d.Rate?.Market==null)return false;  // ↳ Abweichende Güten brauchen einen vollständigen Marktbeleg, Altverträge gelten ab A.
+        int maximum=DealMaximum(b);  // ↳ Bei alten Belegen bleibt nur die bisher vereinbarte Höchstmenge zulässig.
+        if(d.Rate?.Quantity is int n&&(d.Rate.Market==null||n<1||n>=maximum))return false;  // ↳ Kleinere Mengen brauchen den vollständigen Preisbeleg und dürfen nie ein zweites Standardformat bilden.
+        if(d.Units!=(d.Rate?.Quantity??maximum))return false;  // ↳ Auftrag und Beleg müssen vor jeder Preisrechnung dieselbe Menge nennen.
         if(d.Rate is {} rate){  // ↳ Prüft neue Zusagen am Beleg. Für ältere Verträge den damaligen Kurs nicht rückwirkend schätzen.
             int age=day-d.Signed;  // ↳ Auch bei spätem Beginn zählt für die Marktgrundlage der Tag der Unterschrift.
             if(age>schedule.Lead+schedule.Span||age>s.Farm.Reports.Count||  // ↳ Bis zum letzten Termin werden höchstens 28 Tagesberichte benötigt.
@@ -428,7 +435,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 rate.Unit!=ValleyDirector.RewardFor(rate.MarketUnit,1,b,rate.Relations)||  // ↳ Ermittelt den gebundenen Stückpreis aus dem ursprünglichen Ansatz.
                 d.Price!=rate.Unit*d.Units)return false;  // ↳ Erkennt gemeinsam veränderte Preise, Strafen und Boni vor dem Laden.
         }  // ↳ Ende der Belegprüfung.
-        return d.Units==b.Limit*2&&d.Done+d.Missed<schedule.Count&&  // ↳ Ein gespeicherter Vertrag braucht mindestens einen offenen Termin.
+        return d.Done+d.Missed<schedule.Count&&  // ↳ Ein gespeicherter Vertrag braucht mindestens einen offenen Termin.
             d.Next==d.Signed+schedule.Lead+(d.Done+d.Missed)*schedule.Every&&d.Next>=day&&ValidPickups(d)&&  // ↳ Der Vorlauf gilt einmal, nur abgerechnete Abende verschieben den nächsten Termin.
             d.Price>0&&Euro.Valid(d.Price*schedule.Count)&&d.Penalty==Euro.Round(d.Price*DealPenaltyShare)&&  // ↳ Prüft Gesamtpreis und Strafe je ausgefallener Abholung.
             d.Bonus==Euro.Round(d.Price*schedule.Count*DealBonusShare)&&(d.Cycle==null||Euro.Valid(d.Price*schedule.Count+d.Bonus));  // ↳ Sonderfolgen müssen wie im Angebot einschließlich Bonus buchbar sein.

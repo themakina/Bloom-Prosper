@@ -15,12 +15,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealEvery).Select(n=>n==1?"täglich":$"alle {n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
     DealCycle draftCycle=DealCycle.Standard;  // ↳ Der Entwurf bleibt lokal, bis der Spieler den Vertrag schließt.
     static readonly string[] dealOptions=["Nur vollständig","Teilmenge zulassen"];  // ↳ Ohne ausdrückliche Auswahl gilt die bisherige Vollabholung.
+    int? draftQuantity;  // ↳ Die Höchstmenge des gewählten Abnehmers gilt bis zur eigenen Wahl.
+    string[] dealQuantities=[];  // ↳ Die Auswahlliste wird nur bei einer anderen Obergrenze erneuert.
     int draftGrade=1;  // ↳ Ausgangswert für neue Angebote ist Güte A.
     bool dealChart;  // ↳ Umschalten zwischen Preisgrundlage und freiem Marktverlauf.
     internal string DealUnitLine {get;private set;}="";  // ↳ Die Bedienprobe liest den sichtbaren Rechenweg.
     bool draftPartial;  // ↳ Der Entwurf darf keinen bestehenden Vertrag ändern.
     bool dealView;  // ↳ Legt dealView vom Typ bool an
-    (Valley world,int rev,int day,int index,DealCycle cycle,bool partial,int grade)? dealStamp;  // ↳ Die Vorschau gilt nur für dieselbe Ware und Terminfolge am unveränderten Hof.
+    (Valley world,int rev,int day,int index,DealCycle cycle,bool partial,int grade,int? quantity)? dealStamp;  // ↳ Die Vorschau gilt nur für dieselbe Ware und Terminfolge am unveränderten Hof.
     DealTerms? dealQuote;  // ↳ Legt dealQuote vom Typ DealTerms? an
     internal IReadOnlyList<DealWeek> DealRows {get;private set;}=[];  // ↳ Hält die angezeigten Termine bei pausiertem Spiel für Anzeige und Bedienprobe bereit.
     internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Termine.
@@ -31,10 +33,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool DealByEvening {get;private set;}  // ↳ Der Wechsel der Tabellensicht ändert nur die Darstellung.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
     internal string ChartProduct=>products[chartIndex];  // ↳ Die Marktauswahl bleibt für einen freiwilligen Preisvergleich veränderbar.
-    internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}  // ↳ Definiert die Aktion ChartGood
+    internal void ChartGood(string k){  // ↳ Eine vereinbarte Menge passt möglicherweise nicht zur nächsten Ware.
+        if(k!=ChartProduct)draftQuantity=null;  // ↳ Ein Wechsel des Reiters allein verwirft die Wahl nicht.
+        chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;  // ↳ Verlangt eine aktuelle Vorschau für das gewählte Produkt.
+    }  // ↳ Definiert die Aktion ChartGood
 
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
-        draftGrade=1;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
+        draftGrade=1;draftQuantity=null;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
         draftPartial=false;  // ↳ Bei einem neuen Besuch beginnt jedes Angebot ohne Teilabholung.
         DealByEvening=false;  // ↳ Jeder Besuch beginnt mit dem Gesamtplan und seinen kumulierten Salden.
         draftCycle=DealCycle.Standard;  // ↳ Ein neuer Besuch beginnt mit der bisherigen Voreinstellung.
@@ -129,15 +134,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Bedingungen.
     int firstDealDay=-1;  // ↳ Die Beschriftung der Abholabende hängt nur vom aktuellen Spieltag ab.
     string[] dealStarts=[];  // ↳ Verwendet die Kalenderdaten während des ganzen Tages wieder.
-    void DealChoices(){  // ↳ Ändert nur das noch unverbindliche Angebot.
+    void DealChoices(DealTerms terms){  // ↳ Ändert nur das noch unverbindliche Angebot.
         if(firstDealDay!=F.Day){  // ↳ Erst nach einem Tageswechsel oder beim ersten Öffnen neu beschriften.
             firstDealDay=F.Day;  // ↳ Alle Optionen beziehen sich auf den Tag der möglichen Zusage.
             dealStarts=Enumerable.Range(Valley.DealLead,Valley.DealMaxLead-Valley.DealLead+1)  // ↳ Verwendet dieselben Grenzen wie die Vertragsprüfung.
                 .Select(lead=>$"Erste Abholung · Tag {(long)firstDealDay+lead}").ToArray();  // ↳ Zeigt den tatsächlichen Kalendertag statt eines Listenplatzes.
         }  // ↳ Ende der Tagesauswahl.
-        Choice("deal.first",350,325,395,dealStarts,draftCycle.Lead-Valley.DealLead,  // ↳ Nur vor der Zusage kann der erste Abend festgelegt werden.
+        Choice("deal.first",252,325,350,dealStarts,draftCycle.Lead-Valley.DealLead,  // ↳ Nur vor der Zusage kann der erste Abend festgelegt werden.
             i=>draftCycle=draftCycle with{Start=i==0?null:Valley.DealLead+i},  // ↳ Die kürzeste Frist bleibt mit dem bisherigen Vertragsformat identisch.
             "Verschiebt auch alle weiteren Abholungen. Prüfe vor der Zusage die Deckung je Abend.");  // ↳ Die Vorschau berücksichtigt die neue Terminfolge.
+        int maximum=Valley.DealMaximum(Valley.Content.Buyers[terms.Buyer]);  // ↳ Derselbe Bedarf begrenzt Angebot und Unterschrift.
+        if(dealQuantities.Length!=maximum)dealQuantities=Enumerable.Range(1,maximum).Select(n=>$"{n} Stück").ToArray();  // ↳ Ein Eintrag je tatsächlich möglicher Stückzahl.
+        Choice("deal.quantity",610,325,140,dealQuantities,terms.Units-1,i=>draftQuantity=i+1==maximum?null:i+1,  // ↳ Die Auswahl bezieht sich auf jeden einzelnen Abend.
+            $"1 bis {maximum} Stück je Abholung. Eine kleinere Zusage senkt den Erlös, die Strafe und den Bonus.");  // ↳ Der Stückpreis bleibt gleich.
         Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
             draftCycle=draftCycle with{Count=i+1,Every=i==0?Valley.DealEvery:draftCycle.Every};  // ↳ Behält den ersten Abend auch bei Wechsel zur einmaligen Abholung.
         },"Zahl der Termine ab dem gewählten ersten Abholabend.");  // ↳ Der Beginn kann unabhängig von der Vertragsdauer gewählt werden.
@@ -153,7 +162,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealCrossNote="";  // ↳ Ein Angebot ohne Abnehmer hat keine Prognose.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
-            var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial,d.Grade);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
+            var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial,d.Grade,d.Rate?.Quantity);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
             if(dealStamp!=active){  // ↳ Nach Abbruch, Auftrag oder Laden alle Mengen gemeinsam aktualisieren.
                 DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();  // ↳ Die Abholroute enthält ausschließlich freie Ernten.
                 dealCrossed=DealRows.Count==0?0:V.DealCrossed(d.K,d.Grade,DealRows[^1].Day);  // ↳ Verwendet die Frist der letzten noch offenen Abholung.
@@ -187,19 +196,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(d.Blocked>0?"Am Buchungslimit entfällt die Abholung ohne Strafe.":"Bei Fehlmenge zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Die straffreie Zahlungsgrenze von einer echten Fehlmenge trennen.
             return;  // ↳ Ein weiterer Vertrag kann hier nicht abgeschlossen werden.
         }  // ↳ Ende der aktiven Vertragsansicht.
-        (Valley,int,int,int,DealCycle,bool,int) OfferKey()=>(V,V.Revision,F.Day,chartIndex,draftCycle,draftPartial,draftGrade);  // ↳ Identifiziert das sichtbare Angebot einschließlich des gewählten ersten Termins.
+        (Valley,int,int,int,DealCycle,bool,int,int?) OfferKey()=>(V,V.Revision,F.Day,chartIndex,draftCycle,draftPartial,draftGrade,draftQuantity);  // ↳ Identifiziert das sichtbare Angebot einschließlich des gewählten ersten Termins.
         var key=OfferKey();  // ↳ Hält die beim Zeichnen gültigen Bedingungen für die spätere Zusage fest.
         // Time is paused here. Do not count the beds on every repaint.
-        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle,draftPartial,draftGrade);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
+        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle,draftPartial,draftGrade,draftQuantity);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
         var q=dealQuote;  // ↳ Verwendet das zur Warenauswahl passende Angebot.
         DealRows=q.Weeks;dealCrossed=q.Crossed;  // ↳ Zeigt die bedingte Stückzahl des aktuellen Angebots.
-        Icon(products[chartIndex],292,334,70);  // ↳ Ruft Icon auf
+        Icon(products[chartIndex],292,298,46);  // ↳ Ruft Icon auf
         if(q.Buyer==""){  // ↳ Führt den Zweig aus, wenn q.Buyer==""
             T("Kein Vertrag für "+productNames[chartIndex],350,318,395,22,Milk,false,true);  // ↳ Ruft T auf
             Hint(q.Block+" Wähle rechts eine andere Ware.",263,410,475,Milk,18,26);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung q.Buyer==""
-        DealChoices();  // ↳ Zeigt die Auswahl nur für Waren mit einem Angebot und vor der Unterschrift.
+        DealChoices(q);  // ↳ Zeigt die Auswahl nur für Waren mit einem Angebot und vor der Unterschrift.
         T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,300,395,22,Milk,false,true);  // ↳ Lässt unter Käufer und Menge Platz für die erste Abholung.
         bool once=q.Schedule.Count==1;  // ↳ Einzelabholung und wiederkehrende Raten sind vor der Zusage unterscheidbar.
         DealSummary=q.AllowPartial?(once?$"Tag {q.First} · bis {Euro.Show(q.Price)}":$"{q.Schedule.Count} Termine · je bis {Euro.Show(q.Price)}")  // ↳ Der volle Lieferpreis wird bei einer Teilmenge nicht versprochen.
@@ -333,7 +342,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool showChart=contract&&(dealChart||V.Deal is {} active&&active.K!=k);  // ↳ Andere Produkte sind nur ein Vergleich zum laufenden Vertrag.
         if(showChart)LinkButton(841,211,198,41,"Vertragspreis",()=>{dealChart=false;ChartGood(V.Deal?.K??k);});  // ↳ Zurück zur gebundenen Ware ohne Änderung des Vertrags.
         else T(contract?"Vertragsware":"Marktpreis",841,229,198,22,Ink,false,true);  // ↳ Die Auswahl rechts betrifft nur im Entwurf die Vertragsware.
-        Choice("price-history",1050,211,309,productNames,chartIndex,i=>chartIndex=i,"Schlusskurse der letzten 28 Tage und der aktuelle Einzelpreis.");  // ↳ Ruft Choice auf
+        Choice("price-history",1050,211,309,productNames,chartIndex,i=>ChartGood(products[i]),"Schlusskurse der letzten 28 Tage und der aktuelle Einzelpreis.");  // ↳ Ruft Choice auf
         decimal now=V.Game.Price(k);  // ↳ Initialisiert now mit V.Game.Price(k)
         var history=F.Market[k].History;  // ↳ Initialisiert history mit F.Market[k].History
         int n=history.Count;  // ↳ Initialisiert n mit history.Count
