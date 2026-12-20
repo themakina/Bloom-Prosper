@@ -334,6 +334,8 @@ hitze31|TalCore/HeatSpell.cs|TalTests/HeatTests.cs|Kettenkern|OK HITZE ·|Run
 starkregen31|TalCore/DownpourSpell.cs|TalTests/DownpourTests.cs|Kettenkern|OK STARKREGEN ·|Run
 wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstationkern|OK WETTERSTATION ·|Run
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
+saattiefe31|TalCore/SeedSoil.cs|TalTests/SeedSoilTests.cs|Saattiefekern|OK SAATTIEFE ·|Run
+saattiefespiel31|Tal/SeedShopping.cs|Tal/SoilChecks.cs|Saattiefespiel|OK SAATTIEFE IM SPIEL ·|SoilChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
 winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
 austriebskarte31|Tal/LeafoutMap.cs|Tal/LeafoutChecks.cs|Obstruhespiel|OK AUSTRIEBSKARTE ·|LeafoutChecks

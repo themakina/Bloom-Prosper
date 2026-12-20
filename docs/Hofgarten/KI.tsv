@@ -756,7 +756,7 @@ BP-089.02	Gehörschutz für das Häckselteam	risk	Bloom Risk	Geplant	–
 BP-089.03	Warnwesten für die Dämmerung	risk	Bloom Risk	Geplant	–
 BP-089.04	Feuerlöscher im Fahrzeug mitführen	risk	Bloom Risk	Geplant	–
 BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
-BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–

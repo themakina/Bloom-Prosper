@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -591,6 +591,14 @@ Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen
 Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
 
 **Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
+
+## Wann ist der Boden warm genug für Tomaten?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Tomaten, Kürbis, Sonnenblumen, Buschbohnen, Zucchini, Basilikum, Gurken und Wassermelonen keimen nur in warmem Boden. Im Frühling ist die Luft am Nachmittag oft schon mild, während die Erde in Saattiefe nach Sonnenaufgang noch kalt ist. Wähle ein freies Beet, dann **Saatgut wählen** und **Bedarf & Einkauf**. Der Saatplan nennt die Saattiefe und die Keimgrenze, bei Tomaten etwa **1 cm tief · keimt ab 10 °C**.
+>
+> Mit **Messen** neben dieser Zeile oder per Rechtsklick aufs freie Beet und **Bodentemperatur messen** geht deine Figur zum Beet und misst in Saattiefe. Das dauert drei Minuten. Danach zeigt der Saatplan den Messwert mit Uhrzeit, darunter das Tagesmittel und die Oberfläche um 14 Uhr. Liegt der Wert unter der Keimgrenze, warnt er: **Unter 10 °C: Die Saat bekäme Kälte.** Am verlässlichsten ist eine Messung am Morgen vor 9 Uhr, denn kurz nach Sonnenaufgang ist der Boden am kältesten. Ein späterer Wert über der Grenze gibt die Aussaat nicht frei.
+>
+> Säst du trotzdem, bekommt die Saat in der ersten Nacht **Kälte** wie in einer kalten Frühlingsnacht, auch wenn der Nachmittag warm war. Radieschen, Salat, Erbsen und andere kühle Kulturen keimen auch in kaltem Boden, für sie nennt der Saatplan nur Tiefe und Keimgrenze. Im Gewächshaus keimt die Saat geschützt.
 
 ## Obstwiese und Einkochküche
 

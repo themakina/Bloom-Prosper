@@ -77,7 +77,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
 
         // Talbote: Die erste Zeile nennt heute und morgen mit Temperatur. Der Verweis führt hinüber.
         Hit("Zum Talboten");yield return 0;yield return 0;  // ↳ Weg zum Talboten.
-        string weather=$"Morgen · {Valley.Content.Weather[V.F.Forecast]} {V.ForecastTomorrow} °C";  // ↳ Ansage für morgen wie im Kern.
+        string weather=$"Morgen · {Valley.Content.Weather[V.F.Forecast]} {V.ForecastTomorrow}\u00A0°C";  // ↳ Ansage für morgen wie im Kern, Zahl und Grad durch ein geschütztes Leerzeichen verbunden.
         Must(Panel=="paper"&&V.Edition().Count(l=>l.Contains(weather,StringComparison.Ordinal))==1,"Talbote mit Talprognose");  // ↳ Genau eine Wetterzeile.
         regions+=Ui.AuditPremium();  // ↳ Der Talbote bleibt ohne Überlagerung.
 
