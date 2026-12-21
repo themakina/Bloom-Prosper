@@ -92,7 +92,8 @@ docs/Hofgarten/Kartenbedarf.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Konflikte.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Methoden-1.3.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Methoden-1.4.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-1.5.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Methoden-1.5.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	docs/Hofgarten/Methoden-1.6.0.0.tsv
+docs/Hofgarten/Methoden-1.6.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	docs/Hofgarten/Methoden-1.5.0.0.tsv
 docs/Hofgarten/Migration.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Module.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Nachweise.psv	Quelle	Funktionsregister	–	–	UTF-8	–
@@ -123,6 +124,7 @@ docs/Weitental2/FRISCHE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Freigaben/Windows-1.3.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Freigaben/Windows-1.4.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Freigaben/Windows-1.5.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Freigaben/Windows-1.6.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/GESTALTUNG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/GRAFIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Konzept-Sommermorgen.png	Ressource	Spielhilfe und Fachtexte	–	–	Dateikennung	–
