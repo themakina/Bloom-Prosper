@@ -1,6 +1,6 @@
 # Das Pflanzenbuch im Hofalltag
 
-**Windows x64 · 1.5.0.0**
+**Windows x64 · 1.6.0.0**
 
 Du möchtest wissen, was du anbauen kannst? Öffne **Saatgut → Pflanzenbuch** und wähle **Im Spiel**. Suchst du eine bestimmte Sorte auf einer Saatguttüte, beginne unter **Handel → Hofatlas → Sorten**. Dort siehst du, ob du die zugehörige Kultur im Fachmarkt findest.
 
@@ -20,7 +20,7 @@ Im Hofatlas zeigt **Nur im Spiel** unter **Sorten** die neun spielbaren Obstsort
 
 Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Entscheidend ist die genaue Zuordnung im Pflanzenbuch. Die übrigen 90 Karten dienen zum Nachschlagen. Die Saatgutnamen haben keine eigenen Anbauwerte. Mehr dazu unter [Welche Sorten kann ich anbauen?](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen).
 
-> **In Entwicklung auf main · Paprika, Chili und Peperoni** · Paprika ist im Pflanzenbuch die Art *Capsicum annuum*. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art und keine eigenen Arten. Chili steht für die scharfen Früchte mehrerer Capsicum-Arten. Dieser Eintrag dient nur zum Nachschlagen und bietet keine Saat an. Suchst du nach „Peperoni“ oder „Cayenne“, öffnet sich das Cayenne-Chili mit **Saat kaufen** und **Aussaat**. Im Hofatlas führen California Wonder, Pusztagold und Yolo Wonder B zur Paprikasaat. Damit gelangst du über 61 Saatgutnamen zu 21 Grundkulturen. Lemon Drop, Bhut Jolokia Red und Trinidad Moruga Scorpion gehören zu anderen Capsicum-Arten. Bendigo F1 und Thor F1 sind als Block- und Spitzpaprika eingetragen. Diese Karten bleiben zum Nachschlagen.
+**Paprika, Chili und Peperoni** · Paprika ist im Pflanzenbuch die Art *Capsicum annuum*. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art und keine eigenen Arten. Chili steht für die scharfen Früchte mehrerer Capsicum-Arten. Dieser Eintrag dient nur zum Nachschlagen und bietet keine Saat an. Suchst du nach „Peperoni“ oder „Cayenne“, öffnet sich das Cayenne-Chili mit **Saat kaufen** und **Aussaat**. Im Hofatlas führen California Wonder, Pusztagold und Yolo Wonder B zur Paprikasaat. Damit gelangst du über 61 Saatgutnamen zu 21 Grundkulturen. Lemon Drop, Bhut Jolokia Red und Trinidad Moruga Scorpion gehören zu anderen Capsicum-Arten. Bendigo F1 und Thor F1 sind als Block- und Spitzpaprika eingetragen. Diese Karten bleiben zum Nachschlagen.
 
 ## Die Obstwiese
 
@@ -43,7 +43,7 @@ Suche im Pflanzenbuch nach „Beta vulgaris“. Wähle bei Mangold **Vergleich m
 
 Willst du mehrfach schneiden, plane Platz für Mangold ein. Wenn du eine Lieferung erst später erfüllen möchtest, lässt dir Rote Bete mehr Zeit. Du kannst sie auch zu Bete im Glas verarbeiten.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Auch Brokkoli, Grünkohl, Kohlrabi und der neue Romanesco gehören zu einer Art, *Brassica oleracea*. Nach Kohl und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Die Rainfarn-Phacelia unterbricht diese Pause nicht. [Wann darf wieder Kohl ins Beet?](SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)
+Auch Brokkoli, Grünkohl, Kohlrabi und der neue Romanesco gehören zu einer Art, *Brassica oleracea*. Nach Kohl und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Die Rainfarn-Phacelia unterbricht diese Pause nicht. [Wann darf wieder Kohl ins Beet?](SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)
 
 Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und öffne **Kosten und Erlös**. Das Buch rechnet mit einer vollen ersten Ernte auf 4 m² zum heutigen Dorfpreis und zieht die Saatkosten ab. Bei enger Saat setzt die Vorschau Güte B an, sonst Güte A. Die angebotene Menge beeinflusst den Stückpreis. Weitere Schnitte, Wege, Dünger, Käuferbudget und Ernteausfälle musst du selbst einplanen.
 
@@ -70,15 +70,13 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 
 ## Welchen Zahlen kann man welche Bedeutung geben?
 
-| Bereich | Windows 1.5.0.0 | Bedeutung |
+| Bereich | Windows 1.6.0.0 | Bedeutung |
 | --- | ---: | --- |
-| Namen im Pflanzenbuch | 340 | 331 Pflanzenbegriffe, 8 Pilze und 1 Flechte |
-| Zugeordnete Taxa | 276 | Mehrere Namen können zur selben Art gehören. Auch Gattungen und Sammelbegriffe zählen mit. |
-| Namen mit eigenem Spielprofil | 36 | 30 Beetkulturen und 6 Obstarten |
-| Namen zum Nachschlagen | 304 | Ohne eigenes Anbauprofil |
+| Namen im Pflanzenbuch | 343 | 334 Pflanzenbegriffe, 8 Pilze und 1 Flechte |
+| Zugeordnete Taxa | 279 | Mehrere Namen können zur selben Art gehören. Auch Gattungen und Sammelbegriffe zählen mit. |
+| Namen mit eigenem Spielprofil | 41 | 35 Beetkulturen und 6 Obstarten |
+| Namen zum Nachschlagen | 302 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
-
-> **In Entwicklung auf main** · Mit Paprika und Cayenne-Chili sowie Romanesco, Ölrettich und Rainfarn-Phacelia zählt das Pflanzenbuch 342 Namen, davon 333 Pflanzenbegriffe. 41 Namen haben ein eigenes Spielprofil, darunter 35 Beetkulturen, und 301 dienen zum Nachschlagen.
 
 Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank.
 

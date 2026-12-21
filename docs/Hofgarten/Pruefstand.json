@@ -1,11 +1,11 @@
 {
-  "version": "1.5.0.0",
-  "day": "2026-12-20",
-  "previous": "1.4.0.0",
+  "version": "1.6.0.0",
+  "day": "2026-12-21",
+  "previous": "1.5.0.0",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
   "repo": "https://github.com/themakina/Bloom-Prosper",
   "report": "docs/Weitental2/Tests31/",
-  "published": "1.5.0.0",
+  "published": "1.6.0.0",
   "baseline": {
     "platform": "Windows",
     "code": "770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb",
@@ -1856,12 +1856,20 @@
       "supplement": [
         "Glasbelegung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b",
+      "results": "87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a",
+      "supplement": [
+        "Sammlung1-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b",
-  "results": "87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a",
+  "code": "5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df",
+  "results": "00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a",
   "supplement": [
-    "Sammlung1-Linux.txt"
+    "Freigabe-1.6-Linux.txt"
   ]
 }

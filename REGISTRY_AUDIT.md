@@ -1,10 +1,10 @@
-# Registerprüfung · 1.5.0.0 · 2026-12-20
+# Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | 0.2.0.30 | 1.5.0.0 |
+| Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 11966 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- **Freigabe 1.6.0.0** · [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a/docs/Weitental2/Tests31/Freigabe-1.6-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50696667052). Der Freigabelauf belegt den Stand nach der Sammellandung mit der Versionsnummer 1.6.0.0 mit 1202 Erfolgsmeldungen. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
 
 - [Kohlpause nach Kreuzblütlern](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Romanesco und Brokkoli auf demselben Beet mit Hinweis, Ausweichbeet, Güteabzug und Ursache, Ölrettich und Phacelia zwischen zwei Kohlkulturen, Entfernen, Radieschen, Pausenende, fünf falsche Spielstände und das Beetfenster im Spiel. Windows und persönliche Abnahme offen.
 - [Gäste im Tal und Gästetag](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Lohn ohne Gäste für alle Haushalte und Wochentage unverändert, 15 % je Rang, Ruhetage und Etat von 200 €, Rangaufstieg mit Meldung und Haushaltsbuch auf Hof 263, Gästetag für eine Nacht mit Laden und sieben abgewiesene Spielstände. Texte der Hofchronik und des Haushaltsbuchs im Client ohne Kürzung. Windows und persönliche Abnahme offen.
