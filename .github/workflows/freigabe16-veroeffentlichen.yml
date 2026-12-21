@@ -1,0 +1,172 @@
+# Einmaliger Veröffentlichungsauftrag für 1.6.0.0. Läuft nur auf dem Arbeitszweig der Freigabe und kommt nicht nach main.
+# Prüft, dass main genau den zusammengeführten Freigabestand trägt und dessen Spielcode dem Windows-Paket im
+# Release-Entwurf entspricht, wartet auf den grünen Prüflauf von main, setzt dann den Tag release-1.6.0.0 auf
+# diesen Stand und veröffentlicht den Entwurf mit unveränderten Anhängen. Vorlage: Veröffentlichung von 1.5.0.0.
+# Die Projektleitung hat die Verwaltung von GitHub und Releases über Actions freigegeben.
+name: Freigabe 1.6.0.0 · Tag setzen und Entwurf veröffentlichen
+on:
+  push:
+    branches: [claude/project-thread-bm4hn6]
+    paths: ['.github/workflows/freigabe16-veroeffentlichen.yml']
+concurrency: freigabe-16-veroeffentlichen
+permissions:
+  contents: read
+env:
+  TAG: 'release-1.6.0.0'
+  STAND: 'cb3a8c02b6433f72958e62c172cb11b2928ad773886fc2a2e1abe6658be0ffdd'
+  BAUM: '84dc35cbc960811f4685c0f789e711c4a6f6c6ecdd39ef0ff863682e49bd4912'
+  QUELLE: '5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df'
+  ARCHIV: 'Bloom-Prosper-1.6.0.0-Windows-x64.zip'
+  TITEL: '1.6.0.0 · Grundspiel mit Hofausbau, Obsternte und verlässlichen Lieferverträgen'
+  HASH: 'bd02b0f514eccd75c8d621c6a46f3ae3aee1c2c4144822e3d6ca1b75254ad6b4'
+  GROESSE: '332002729'
+  ENTWURF: '490522013'
+  LAUF: '50754290839'
+  BISHER: 'release-1.5.0.0'
+jobs:
+  freigabe:
+    if: github.repository == 'themakina/Bloom-Prosper'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Freigabestand mit geprüftem Spielcode und Windows-Export vergleichen
+        run: |
+          set -euo pipefail
+          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          test "$(git rev-parse HEAD)" = "$STAND"
+          test "$(git rev-parse HEAD^{tree})" = "$BAUM"
+          git merge-base --is-ancestor "$QUELLE" "$STAND"
+          # Der Spielcode im Tag muss Byte für Byte dem Code des Windows-Pakets entsprechen.
+          git diff --exit-code "$QUELLE" "$STAND" -- native/Tal native/TalCore native/TalTests native/Core native/Checks native/Licenses global.json native/Directory.Build.props
+          git diff --no-renames --name-only "$QUELLE" "$STAND" > ../abweichungen
+          cat ../abweichungen
+          if grep -Ev '^(docs/|[A-Za-z_.-]+\.(md|html|tsv)$)' ../abweichungen; then exit 1; fi
+          grep -Fx "SHA256 $HASH $ARCHIV" docs/Weitental2/Freigaben/Windows-1.6.0.0.txt
+          grep -Fx "Spielcode $QUELLE" docs/Weitental2/Freigaben/Windows-1.6.0.0.txt
+          grep -F "$GROESSE Bytes" docs/Weitental2/Freigaben/Windows-1.6.0.0.txt
+          grep -Fx "Spielcode $QUELLE" docs/Weitental2/Tests31/Freigabe-1.6-Linux.txt
+          test "$(git rev-parse 'HEAD:native/Tal/project.godot')" = '3c76287fb332aace0939a9811ecdde1acddd6c49a28dbc5ab7ca4762c5cbd701'
+          test "$(git rev-parse 'HEAD:native/Tal/export_presets.cfg')" = 'f012d3f5dee3ad0942d06b76089e09c6781002b3d443b3f1f375fa433af5659a'
+          test "$(git rev-parse 'HEAD:native/TalTests/SPIELSTART.txt')" = '2bace311ca5b719c95538ed3ead1a74c38529f1bc7a76df39b2937be21ba475e'
+          test "$(git rev-parse 'HEAD:native/TalTests/Build-Weitental.ps1')" = '5cce0186f3e68676e28dc072e20a49392c37382c9f78f0652ea5c4a64164410d'
+          test "$(git rev-parse 'HEAD:native/TalTests/check_package.py')" = '800a8d25b33331da9de30b956f45bb738f1a0142c8f88b3911d7527310c295c6'
+          head -c 250 SPIELUMFANG.md | grep -F '1.6.0.0'
+          test ! -e .github/workflows/freigabe16.yml
+          git status --short --branch
+          python3 -B native/Tools/dokulinks.py
+      - name: Entwurf und beide Anhänge erneut prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$api/$ENTWURF" > entwurf.json
+          jq -e --arg tag "$TAG" --arg zip "$ARCHIV" --arg hash "sha256:$HASH" --argjson bytes "$GROESSE" '
+            .draft and (.prerelease | not) and .tag_name==$tag and (.assets | length)==2 and
+            (.assets|all(.state=="uploaded")) and any(.assets[]; .name==$zip and .size==$bytes and .digest==$hash)' entwurf.json
+          jq -e --arg id "$ENTWURF" --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg zip "$ARCHIV" --arg titel "$TITEL" '
+            (.id|tostring)==$id and .name==$titel and (.target_commitish=="main") and
+            (.body|contains("https://github.com/"+$repo+"/releases/download/"+$tag+"/"+$zip)) and
+            (.body|contains("https://github.com/"+$repo+"/releases/download/"+$tag+"/SHA256SUMS.txt")) and
+            (.body|contains("https://github.com/"+$repo+"/blob/"+$tag+"/SPIELUMFANG.md")) and
+            (.body|contains("https://github.com/"+$repo+"/blob/"+$tag+"/WEITENTAL.md")) and
+            (.body|contains("https://github.com/"+$repo+"/blob/"+$tag+"/docs/Weitental2/TESTING.md")) and
+            (.body|contains("Kohlpause") and contains("Fallobst") and contains("Wurmkiste")) and
+            any(.assets[]; .name=="SHA256SUMS.txt")' entwurf.json
+          for name in "$ARCHIV" SHA256SUMS.txt; do
+            id=$(jq -er --arg name "$name" '.assets[]|select(.name==$name)|.id' entwurf.json)
+            gh api "$api/assets/$id" -H "Accept: application/octet-stream" > "$name"
+          done
+          printf '%s  %s\n' "$HASH" "$ARCHIV" | cmp - SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          test "$(stat -c %s "$ARCHIV")" = "$GROESSE"
+          jq -e --arg sum "sha256:$(sha256sum SHA256SUMS.txt | cut -d ' ' -f1)" '
+            any(.assets[]; .name=="SHA256SUMS.txt" and .digest==$sum)' entwurf.json
+          gh api "$api/latest" --jq .tag_name > bisher
+          grep -Fx "$BISHER" bisher
+      - name: Erfolgreichen main-Lauf abwarten, dann Tag setzen und Entwurf veröffentlichen
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          win=$(sed -n "s|^Windows-Lauf https://github.com/$GITHUB_REPOSITORY/actions/runs/||p" docs/Weitental2/Freigaben/Windows-1.6.0.0.txt)
+          [[ "$win" =~ ^[1-9][0-9]*$ ]]
+          gh api "$api/actions/runs/$win" > ../windows.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg id "$win" '
+            (.id|tostring)==$id and .repository.full_name==$repo and .event=="push" and
+            .head_branch=="claude/project-thread-bm4hn6" and .name=="Freigabe 1.6.0.0 · Windows-Paket als Entwurf" and
+            .status=="completed" and .conclusion=="success"' ../windows.json
+          windowsha=$(jq -er .head_sha ../windows.json)
+          [[ "$windowsha" =~ ^[0-9a-f]{64}$ ]]
+          windowpath=$(jq -er .path ../windows.json)
+          [[ "$windowpath" =~ ^\.github/workflows/[A-Za-z0-9_-]+\.ya?ml$ ]]
+          git show "$windowsha:$windowpath" | grep -Fx "  STAND: '$QUELLE'"
+          for i in {1..120}; do
+            gh api "$api/actions/runs/$LAUF" > ../lauf.json
+            jq -e --arg sha "$STAND" '.head_sha==$sha and .head_branch=="main" and .event=="push" and .name=="Prüfung"' ../lauf.json > /dev/null
+            jq -e '.status=="completed"' ../lauf.json > /dev/null && break
+            sleep 15
+          done
+          jq -e --arg run "$LAUF" --arg repo "$GITHUB_REPOSITORY" '
+            (.id|tostring)==$run and .repository.full_name==$repo and .path==".github/workflows/pruefung.yml" and
+            .status=="completed" and .conclusion=="success"' ../lauf.json
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$STAND"
+          compare_draft() {
+            gh api "$api/releases/$ENTWURF" > ../erneut.json
+            jq -e --slurpfile before ../entwurf.json '
+              def content: [.id,.tag_name,.draft,.prerelease,.target_commitish,.name,.body,
+                (.assets | map([.id,.name,.size,.state,.digest]) | sort)];
+              .draft and (content==($before[0]|content))' ../erneut.json
+            test "$(gh api "$api/releases/latest" --jq .tag_name)" = "$BISHER"
+            test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$STAND"
+          }
+          compare_draft
+          gh auth setup-git
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-parse "refs/tags/$TAG")" = "$STAND"
+          else
+            git tag "$TAG" "$STAND"
+            git push origin "refs/tags/$TAG"
+          fi
+          test "$(git ls-remote origin "refs/tags/$TAG" | cut -f1)" = "$STAND"
+          compare_draft
+          gh api --method PATCH "$api/releases/$ENTWURF" -F draft=false -F prerelease=false -f make_latest=true -f target_commitish="$STAND" --jq '[.id,.html_url,.published_at,.tag_name,.draft,.prerelease]'
+          gh api "$api/releases/tags/$TAG" --jq '.assets[]|[.browser_download_url,.state,.size,.digest]|@tsv'
+          gh api "$api/releases/tags/$TAG" > ../publiziert.json
+          jq -e --slurpfile before ../entwurf.json --arg tag "$TAG" '
+            def files: (.assets | map([.id,.name,.size,.state,.digest]) | sort);
+            .id==$before[0].id and .tag_name==$tag and (.draft|not) and (.prerelease|not) and
+            .name==$before[0].name and .body==$before[0].body and (files==($before[0]|files))' ../publiziert.json
+          for i in {1..12}; do
+            test "$(gh api "$api/releases/latest" --jq .id)" = "$ENTWURF" && exit 0
+            sleep 5
+          done
+          exit 1
+  download:
+    needs: freigabe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Öffentliche ZIP und SHA-256 vom freigegebenen Hauptzweig aus prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          test "$(git rev-parse HEAD)" = "$STAND"
+          test "$(git rev-parse "refs/tags/$TAG")" = "$STAND"
+          python3 -B native/Tools/projektstand.py --streng
+          for i in {1..6}; do
+            if python3 -B native/Tools/dokulinks.py --download; then exit 0; fi
+            sleep 15
+          done
+          exit 1
