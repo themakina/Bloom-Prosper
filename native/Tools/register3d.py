@@ -1904,6 +1904,12 @@ LOG.update(Imkereikern="Spiellogik4-Linux", Imkereispiel="Spiellogik4-Linux")  #
 EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz, Warnung vor knappem Futter in Heute am Hof mit Tracht des Tages und Notfütterung trotz Honig im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik4-Linux.
 EVIDENCE.update(Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage, knappes Futter über Heute am Hof und Ruhefenster bis zur Gabe")  # ↳ Ergänzt den Nachweis aus Spiellogik4-Linux.
 
+# Spiellogik beim Durchspielen, Paket 5: Morgenrunde, Pflegeweg der Tagesplanung und Flächengießen lassen das Wasser, das den
+# Tränken der Offenställe für die Nacht fehlt, im Brunnen (BP-052.02, BP-024.02, BP-042.02).
+LOG.update(Weidekern="Spiellogik5-Linux", Weidespiel="Spiellogik5-Linux")  # ↳ Tränkenwasser der Morgenrunde in Kern und Client aus einem Lauf.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz, Morgenrunde, Ideen und Flächengießen lassen das Tränkenwasser im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
+EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe, Morgenrunde und Flächengießen mit leerer Tränke im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

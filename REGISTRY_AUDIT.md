@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...bbec3388b05bccfa428d175dd73ce3fed4721e490948f2db8593c9084cf9d542) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/e53306185306042bbaa8947d311c91933e6b4c2457a9cd2b80ced44eecad08b8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b90e46357480fdfebc99500f11ef8fa48cf8ea2dce47ffb8f66430317f72cac0) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/e757ee16b7b4194a1c489d131559e514f0b9ce720511d89ad65b1096b5a69251) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 691 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13969 |
+| Roslyn-Einträge | 4231 | 13972 |
 | Eigene Unterfunktions-IDs | 168 | 773 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9875, nicht zugeordnet 9, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9878, nicht zugeordnet 9, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Tränkenwasser in der Morgenrunde](https://github.com/themakina/Bloom-Prosper/blob/e757ee16b7b4194a1c489d131559e514f0b9ce720511d89ad65b1096b5a69251/docs/Weitental2/Tests31/Spiellogik5-Linux.txt) · [Spielcode b90e46357480](https://github.com/themakina/Bloom-Prosper/commit/b90e46357480fdfebc99500f11ef8fa48cf8ea2dce47ffb8f66430317f72cac0). Sechs trockene Beete, Schaf und Ziege, leere Tränke und 20 l im Brunnen: Morgenrunde, ihre Ideen und Flächengießen lassen 9 l, zwei Beete nennen die Tränke, mit voller Tränke verteilt die Runde wie bisher, nach Runde und Tränkengang keine Durstnacht. Im Client nennen „Teilmenge prüfen“ und Flächengießen die Tränke. Die Proben scheitern ohne die Korrekturen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Futter für die Bienen beim Durchspielen](https://github.com/themakina/Bloom-Prosper/blob/e53306185306042bbaa8947d311c91933e6b4c2457a9cd2b80ced44eecad08b8/docs/Weitental2/Tests31/Spiellogik4-Linux.txt) · [Spielcode bbec3388b05b](https://github.com/themakina/Bloom-Prosper/commit/bbec3388b05bccfa428d175dd73ce3fed4721e490948f2db8593c9084cf9d542). Ein Volk mit 12.000 Bienen und 100 g im Stock: am Sonnentag deckt die Tracht die Nacht, kein Hinweis. Am Regentag und im Winter mit 300 g für 420 g Zehrung nennt „Heute am Hof“ den Bienenstand vor den Beeten, Füttern führt in Fenster und Weltmenü, Winterfutter geht auch mit Honig, nach der Gabe bleibt die Hungernacht aus, ohne Gabe nennt die Zeile die Hungernächte. Im Client führen Zeile und Ruhefenster ins Fenster des Bienenstands. Die Proben scheitern ohne die Korrekturen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [F1 erklärt die Fenster seit 1.6](https://github.com/themakina/Bloom-Prosper/blob/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa/docs/Weitental2/Tests31/Sammlung19-Linux.txt) · [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160). Sechs Hilfethemen mit Zielen im Linux-Kern, das Thema Umland mit Wald, Bach und Hang, F1 in allen sechs Fenstern im Linux-Client ohne Bildausgabe. Mischkultur und Sitzplatzberatung ohne eigenes Thema. Windows und persönliche Abnahme offen.
 - [Lernweg geht mit bestellten Beeten zur Aussaat](https://github.com/themakina/Bloom-Prosper/blob/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa/docs/Weitental2/Tests31/Sammlung19-Linux.txt) · [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160). Zweiter Lernweg mit bestellten Beeten im Linux-Kern und im Linux-Client ohne Bildausgabe, Band und Zeiger ohne Widerspruch. Windows und persönliche Abnahme offen.

@@ -2281,12 +2281,20 @@
           "results": "108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "bbec3388b05bccfa428d175dd73ce3fed4721e490948f2db8593c9084cf9d542",
+      "results": "e53306185306042bbaa8947d311c91933e6b4c2457a9cd2b80ced44eecad08b8",
+      "supplement": [
+        "Spiellogik4-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bbec3388b05bccfa428d175dd73ce3fed4721e490948f2db8593c9084cf9d542",
-  "results": "e53306185306042bbaa8947d311c91933e6b4c2457a9cd2b80ced44eecad08b8",
+  "code": "b90e46357480fdfebc99500f11ef8fa48cf8ea2dce47ffb8f66430317f72cac0",
+  "results": "e757ee16b7b4194a1c489d131559e514f0b9ce720511d89ad65b1096b5a69251",
   "supplement": [
-    "Spiellogik4-Linux.txt"
+    "Spiellogik5-Linux.txt"
   ]
 }
