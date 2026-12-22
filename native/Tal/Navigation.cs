@@ -108,8 +108,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else{  // ↳ Erst die einzelne Aktion verändert den Blick oder öffnet ein Fenster.
                 Link("map","Übersicht","Übersicht",App.Overview,key:"overview",help:"Zum gesamten Tal herauszoomen.");  // ↳ Ruft Link auf
                 Link("pin",S.Village,S.Village,()=>App.Inspect(V.Market.Id,true),help:"Zum Marktplatz springen.");  // ↳ Ruft Link auf
-                Link("people",View.InCloseUp?"Zurück":View.Follow?"Lösen":"Folgen","Figur verfolgen",View.ToggleFollow,View.Follow,"track");  // ↳ Ruft Link auf
-                Link("camera","Kamera","Kameramenü",()=>App.StartMenu("camera"),App.Panel=="camera","camera");  // ↳ Ruft Link auf
+                Link("people",View.InCloseUp?"Zurück":View.Follow?"Lösen":"Folgen","Figur verfolgen",View.ToggleFollow,View.Follow,"track",  // ↳ Ruft Link auf
+                    View.InCloseUp?"Aus der Nahansicht zur Hofansicht zurückkehren.":View.Follow?"Die Kamera löst sich von deiner Figur.":"Die Kamera folgt deiner Figur.");  // ↳ Erklärung passend zur Beschriftung (BP-105.06).
+                Link("camera","Kamera","Kameramenü",()=>App.StartMenu("camera"),App.Panel=="camera","camera",  // ↳ Ruft Link auf
+                    "Drehen, Neigung und Verfolgerkamera einstellen.");  // ↳ Eigene Erklärung statt des Hinweises zur Auswahl (BP-105.06).
             }  // ↳ Ende der Kartenansicht.
             Link("shop","Fachmarkt zeigen","Fachmarkt zeigen",()=>View.ShelfView(V.Hall.Entrance),help:"Zum Eingang schauen, ohne die Figur zu bewegen.");  // ↳ Der Kartensprung ist auch mit der Tastatur erreichbar.
             Link("home","Ortsentwicklung","Ortsentwicklung",OpenSettlement,App.Panel=="settlement",help:"Wohnplätze ausweisen, die Nachfrage prüfen und Nachbarn besuchen.");  // ↳ Beide Kartenreiter führen ins Marktviertel.
@@ -121,16 +123,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Link("unlock","Möglichkeiten","Möglichkeiten",()=>OpenJourney());  // ↳ Ruft Link auf
             Link("mow","Rasen mähen","Rasen mähen",()=>App.SwitchTool(App.Tool is "mow" or "mowbrush"?"look":"mowbrush"),App.Tool is "mow" or "mowbrush",  // ↳ Ruft Link auf.
                 help:"Linke Taste halten und malen. Größe mit Strg + Rad ändern. Erst Jetzt mähen startet die Arbeit.");  // ↳ Legt den Eintrag help fest.
-            Link("land","Gelände","Gelände",()=>App.StartMenu("terrain"),App.Tool=="terrain","terrain");  // ↳ Ruft Link auf
+            Link("land","Gelände","Gelände",()=>App.StartMenu("terrain"),App.Tool=="terrain","terrain",  // ↳ Ruft Link auf
+                "Boden anheben, abtragen, einebnen oder glätten. Die Vorschau bleibt unverbindlich.");  // ↳ Eigene Erklärung statt des Hinweises zur Auswahl (BP-105.06).
             Link("rain","Regenstation","Regenstation",()=>App.StartMenu("station"),App.Panel=="station","station");  // ↳ Ruft Link auf
-            Link("home","Betrieb","Hofverwaltung",()=>App.Open("farm"),key:"farm");  // ↳ Ruft Link auf
+            Link("home","Betrieb","Hofverwaltung",()=>App.Open("farm"),key:"farm",help:"Hof verwalten, Fläche erweitern und Personal einteilen.");  // ↳ Wie „Betrieb“ in der Kopfzeile (BP-105.06).
             Link("people","Personal","Personal",()=>OpenStaff(),App.Panel=="staff","staff",  // ↳ Ruft Link auf
                 "Einstellen, Schichten planen und Hofarbeiten zuteilen.");  // ↳ Übergibt "Einstellen, Schichten planen und…
-            Link("cash","Hofbuch","Hofbuch",()=>App.Open("ledger"),key:"ledger");  // ↳ Ruft Link auf
+            Link("cash","Hofbuch","Hofbuch",()=>App.Open("ledger"),key:"ledger",help:"Einnahmen und Ausgaben nachlesen. Guthaben ist kein Gewinn.");  // ↳ Wie die Kasse in der Kopfzeile (BP-105.06).
             Link("book","Wissen durchsuchen","Wissen suchen",()=>Explain("",4),help:"Werkzeuge und Spielmechaniken nachschlagen.   Strg + K");  // ↳ Ruft Link auf
             var fav=Main.Actions.FirstOrDefault(a=>a.Id==StylePrefs.Favourite);  // ↳ Initialisiert fav mit den ersten Treffer oder den Standardwert aus Main.Actions
             if(fav.Id!=null&&fav.Id is not ("terrain" or "station" or "farm" or "staff" or "ledger" or "find" or "inbox"))Link("star",fav.Title,"Favorit",()=>App.StartMenu(fav.Id),App.Panel==fav.Id,fav.Id);  // ↳ Ruft Link auf, falls fav.Id!=null&&fav.Id is not ("terrain"…
-            else Link("settings","Bedienung","Bedienung",()=>App.Open("desk"),key:"desk");  // ↳ Führt den Alternativzweig aus
+            else Link("settings","Bedienung","Bedienung",()=>App.Open("desk"),key:"desk",help:"Darstellung, Fenster und Tasten an dich anpassen.");  // ↳ Eigene Erklärung statt des Hinweises zur Auswahl (BP-105.06).
         }  // ↳ Ende von Alternativzweig
         if(!StylePrefs.Still&&menuAge<1)Box(0,0,r.Size.X,h,new Color(Ink,.39f*(1-menuAge)),17);  // ↳ Ruft Box auf, falls !StylePrefs.Still&&menuAge<1
         if(enterList){cursor=firstHit+(map&&mapView?1:0);keyboardMenu=App.Panel;enterList=false;}  // ↳ Bei Tastatureingabe den gewählten Reiter oder den ersten Eintrag von „Mehr“ fokussieren.

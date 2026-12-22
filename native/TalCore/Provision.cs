@@ -28,12 +28,18 @@ public sealed class RetailStock  // ↳ Definiert die Klasse RetailStock
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Village;  // ↳ Legt Village vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal VillageIncome;  // ↳ Legt VillageIncome vom Typ decimal an
 }  // ↳ Ende von RetailStock
+public readonly record struct CourierSlot(int Day,int Start,int Units){  // ↳ Für die bezahlte Fahrt bleiben Tag, Beginn in Spielminuten und Teilmenge zusammen.
+    public const int Window=180;  // ↳ Die geplante Zustellung hat ab dem Ladebeginn drei Spielstunden Zeit.
+    [JsonIgnore] public bool Valid=>Start is 0 or 540 or 780 or 1020&&Units is >=1 and <=Valley.HandLimit;  // ↳ Null steht für die bisherige sofortige Verladung.
+    public string Label()=>Start==0?"Sofort":$"{Start/60}–{(Start+Window)/60} Uhr";  // ↳ Verwendet dieselben Zeiten im Entwurf und auf dem Auftrag.
+}  // ↳ Ende des Lieferfensters.
 public sealed class CollectOrder  // ↳ Definiert die Klasse CollectOrder
 {  // ↳ Beginn von CollectOrder
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public CargoLeg Leg;  // ↳ Legt Leg vom Typ CargoLeg an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Yard;  // ↳ Legt Yard vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool InHall;  // ↳ Legt InHall vom Typ bool an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Courier;  // ↳ Legt Courier vom Typ bool an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CourierSlot? Slot;  // ↳ Bisherige Sofortfahrten ohne Teilung brauchen keinen zusätzlichen Speicherwert.
     [JsonIgnore] public bool FromShop=>Leg is CargoLeg.Shopping or CargoLeg.Direct;  // ↳ FromShop liefert Leg is CargoLeg.Shopping or CargoLeg…
     public List<ReceiptLine> Lines=[];  // ↳ Initialisiert Lines mit []
     public int Day,Delivered;  // ↳ Legt Day, Delivered vom Typ int an
@@ -56,6 +62,7 @@ public sealed class RetailLedger  // ↳ Definiert die Klasse RetailLedger
     [JsonConverter(typeof(SortedNames))]public HashSet<string> Stars=[];  // ↳ Initialisiert Stars mit []
     public List<BasketLine> List=[];  // ↳ Initialisiert List mit []
     public CollectOrder? Order;  // ↳ Legt Order vom Typ CollectOrder? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShelfSale? Surplus;  // ↳ Merkt den einen am Morgen ausgewählten Restposten auch nach dem ersten Verkauf.
     public int Since;  // ↳ Legt Since vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Planted;  // ↳ Legt Planted vom Typ Dictionary<string,int>? an
     public const decimal InitialCash=240;  // ↳ Initialisiert InitialCash mit 240
@@ -63,6 +70,8 @@ public sealed class RetailLedger  // ↳ Definiert die Klasse RetailLedger
     public int Installed;  // ↳ Legt Installed vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,AssemblyState>? Works;  // ↳ Legt Works vom Typ Dictionary<int,AssemblyState>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Built;  // ↳ Legt Built vom Typ Dictionary<string,int>? an
+    // Einbauten je Haus (BP-021.32): Kennung des Hauses → Karte des Einbaus → Anzahl. Fehlt bei Höfen ohne Einbau.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,Dictionary<string,int>>? Fitted;  // ↳ Die verbauten Teile fehlen im Hauslager, bis der Einbau wieder gelöst ist.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShoppingCart? Cart;  // ↳ Legt Cart vom Typ ShoppingCart? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PurchaseSlip? LastSlip;  // ↳ Legt LastSlip vom Typ PurchaseSlip? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HallGuest>? Guests;  // ↳ Legt Guests vom Typ List<HallGuest>? an
@@ -246,7 +255,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von BookPurchase
     internal static bool SupplyJob(string tool)=>tool is "collect_goods" or "receive_goods";  // ↳ SupplyJob liefert tool is "collect_goods" or "receive_goods"
     static (int Kg,int Litres) Dimensions(int limit)=>limit switch{  // ↳ Dimensions liefert den passenden Fall für limit
-        BarrowLimit=>(65,85),BasketLimit=>(14,24),_=>(7,10)  // ↳ Für BarrowLimit gilt (65,85)
+        BarrowLimit=>(BarrowKg,85),BasketLimit=>(14,24),_=>(7,10)  // ↳ Die Schubkarre trägt BarrowKg Kilogramm und 85 Liter.
     };  // ↳ Ende von Dimensions
     // Sequential packing preserves the order of the receipt. A delivered prefix and a contiguous
     // cargo range are sufficient even for mixed orders split over multiple trips.
@@ -300,16 +309,30 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // as a new player. There is no second delivery timer or instant inventory transfer.
     public int CourierUnits=>PendingPurchase is {FromShop:true,Carrier:-1} o&&!HelperPresent?  // ↳ CourierUnits liefert je nach PendingPurchase is… entweder PackTrip(o,o… oder 0
         PackTrip(o,o.Delivered,HandLimit).Units:0;  // ↳ Ruft PackTrip auf
-    public Result BookCourier(CollectOrder expected,int delivered){  // ↳ Definiert BookCourier mit Rückgabetyp Result
+    public Result QuoteCourier(CollectOrder expected,int delivered,CourierSlot slot,out int minutes){  // ↳ Die bezahlte Fahrt beginnt an der Ausgabe und hat keinen vorherigen Hofweg.
+        minutes=0;  // ↳ Eine ungültige Fahrt erhält keine Zeitangabe.
         if(PendingPurchase is not {FromShop:true,Carrier:-1} o||o!=expected||o.Delivered!=delivered)  // ↳ Meldet die Ablehnung „Lieferstand hat sich geändert. Bitte nochmals prüfen.“, falls PendingPurchase is not {FromShop:true…
             return No("Lieferstand hat sich geändert. Bitte nochmals prüfen.");  // ↳ Meldet die Ablehnung „Lieferstand hat sich geändert. Bitte nochmals prüfen.“
         if(HelperPresent||Helper.Dispatch!=null||Trip?.Actor==1)return No("Mira ist bereits unterwegs oder für eine Schicht gebucht.");  // ↳ Meldet die Ablehnung „Mira ist bereits unterwegs oder für eine Schicht gebucht.“, falls HelperPresent||Helper.Dispatch!…
         if(F.Money<CourierFee||!Euro.Valid(F.Log.Cost+CourierFee))return No("Für diesen Weg sind 3,50 € nötig.");  // ↳ Meldet die Ablehnung „Für diesen Weg sind 3,50 € nötig.“, falls F.Money<CourierFee||!Euro.Valid(F.Log…
-        if(CourierUnits==0||Map.Find(PickupCell(o),DestinationOf(o).Door)==null)return No("Ladung und Zugang prüfen.");  // ↳ Meldet die Ablehnung „Ladung und Zugang prüfen.“, falls CourierUnits==0||Map.Find(PickupCell(o)…
+        if(!slot.Valid||slot.Day!=F.Day||slot.Start>0&&slot.Start<F.Minutes)return No("Wähle ein späteres Fenster oder die Sofortfahrt.");  // ↳ Kein rückwirkender Beginn oder automatisches Verschieben auf morgen.
+        if(slot.Units>CourierUnits)return No("Prüfe die Menge und Miras Tragkraft.");  // ↳ Sowohl Stückzahl als auch Gewicht und Volumen begrenzen jede Teilmenge.
+        var at=PickupCell(o);var path=Map.Find(at,DestinationOf(o).Door);  // ↳ Abholung am richtigen Ausgang und Übergabe am vereinbarten Lager.
+        if(path==null)return No("Halte den Weg von der Ausgabe zum Ziel frei.");  // ↳ Ohne Weg weder Fahrerbindung noch Zahlung.
+        double seconds=Handling(slot.Units,true)+Handling(slot.Units,false);  // ↳ Beide tatsächlichen Ladevorgänge berücksichtigen.
+        foreach(var next in path){seconds+=Map.Cost(at,next);at=next;}  // ↳ Gleiche Straßen und Wegezeiten wie während der Fahrt.
+        minutes=(int)Math.Ceiling(seconds*ClockRate);  // ↳ Volle Spielminuten als Schätzung nach heutigem Weg.
+        if(slot.Start>0&&minutes>CourierSlot.Window)return No("Weg zu lang für das Fenster. Wähle die Sofortfahrt.");  // ↳ Keine planmäßig zu späte Lieferung anbieten.
+        return Yes("Einzelfahrt möglich.");  // ↳ Die Vorschau löst keine Verladung aus.
+    }  // ↳ Ende der Auftragsprüfung.
+    public Result BookCourier(CollectOrder expected,int delivered)=>BookCourier(expected,delivered,new(F.Day,0,CourierUnits));  // ↳ Die bisherige Buchung bleibt die sofortige volle Handladung.
+    public Result BookCourier(CollectOrder expected,int delivered,CourierSlot slot){  // ↳ Ein bezahlter Auftrag gilt nur für diese eine Ladung.
+        var check=QuoteCourier(expected,delivered,slot,out _);if(!check.Ok)return check;  // ↳ Route, Verfügbarkeit, Preis und Tageszeit vor der Abbuchung erneut prüfen.
+        var o=PendingPurchase!;o.Slot=slot.Start==0&&slot.Units==CourierUnits?null:slot;  // ↳ Das Standardformat auch bei ausdrücklicher Rückwahl bewahren.
         Pay("Zustellung",CourierFee);  // ↳ Ruft Pay auf
         o.Repeat=false;o.Courier=true;Helper.At=PickupCell(o);  // ↳ Setzt o.Repeat auf false
         StartLoad(Helper,o);Revision++;  // ↳ Ruft StartLoad auf
-        return Yes($"Mira liefert eine Handladung für {Euro.Show(CourierFee)}. Dieser Weg wird zu Ende geführt.");  // ↳ Ruft Yes auf
+        return Yes($"Mira · {slot.Units} Stück · {slot.Label()} · {Euro.Show(CourierFee)} bezahlt.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von BookCourier
     // A dock button can outlive a load or a change of carrier by a frame.
     // Bind it to this receipt and stage before touching either person's queue.
@@ -341,7 +364,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void StartLoad(Agent a,CollectOrder o){  // ↳ Definiert die Aktion StartLoad
         if(a==Helper&&!o.Courier)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls a==Helper&&!o.Courier
         o.Carrier=a.Id;o.Capacity=o.Courier?HandLimit:TransportLimit(a==Helper);  // ↳ Setzt o.Carrier auf a.Id
-        int n=PackTrip(o,o.Delivered,o.Capacity).Units;  // ↳ Initialisiert n mit PackTrip(o,o.Delivered,o.Capacity).Units
+        int n=o.Slot?.Units??PackTrip(o,o.Delivered,o.Capacity).Units;  // ↳ Initialisiert n mit PackTrip(o,o.Delivered,o.Capacity).Units
         a.Jobs.Add(GoodsTask(true,n));a.Jobs.Add(GoodsTask(false,n));  // ↳ Ergänzt GoodsTask(true,n) in a.Jobs
     }  // ↳ Ende von StartLoad
     bool StopCollection(Agent a){  // ↳ Definiert StopCollection mit Rückgabetyp bool
@@ -380,7 +403,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(o.FromShop)S.Retail!.Shelves[id].Received+=count;  // ↳ Ergänzt S.Retail!.Shelves[id].Received um count, falls o.FromShop
             PutDownParts(o,id,count);  // ↳ Ruft PutDownParts auf
         }  // ↳ Ende von Handover
-        o.Courier=false;o.Delivered+=o.OnBoard;o.OnBoard=0;o.Carrier=-1;o.Capacity=0;  // ↳ Setzt o.Courier auf false
+        o.Courier=false;o.Slot=null;o.Delivered+=o.OnBoard;o.OnBoard=0;o.Carrier=-1;o.Capacity=0;  // ↳ Setzt o.Courier auf false
         if(o.Delivered==o.Total()){  // ↳ Führt den Zweig aus, wenn o.Delivered==o.Total()
             S.Retail!.Order=null;  // ↳ Setzt S.Retail!.Order auf null
             return Yes(back?$"Rückgabe abgeschlossen · {job.Units} Stück abgegeben · +{Euro.Show(refund)}.":  // ↳ Ruft Yes auf
@@ -393,7 +416,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool ValidCollection(Agent a,CollectOrder o){  // ↳ Definiert ValidCollection mit Rückgabetyp bool
         if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||  // ↳ Liefert false, falls o.Capacity is not (HandLimit or…
             a==Helper&&Shift&&S.Trips==0||a.Dispatch!=null||Trip?.Actor==a.Id||a==Player&&S.Payload!=null)return false;  // ↳ Verknüpft die Teilausdrücke mit &&
-        int n=PackTrip(o,o.Delivered,o.Capacity).Units;  // ↳ Initialisiert n mit PackTrip(o,o.Delivered,o.Capacity).Units
+        int n=PackTrip(o,o.Delivered,o.Capacity).Units;  // ↳ Für alte Wege gilt weiterhin die volle verfügbare Ladung.
+        if(o.Slot is {} slot){  // ↳ Nur Mira darf im bezahlten Auftrag eine kleinere Ladung oder ein Zeitfenster haben.
+            if(!o.Courier||!slot.Valid||slot.Day<o.Day||slot.Day>F.Day||slot.Units>n||slot.Start==0&&slot.Units==n)return false;  // ↳ Die Wahl muss innerhalb des bezahlten Restbestands liegen.
+            if(slot.Day==F.Day&&slot.Start>F.Minutes&&(o.OnBoard!=0||a.Work!=0||a.At!=PickupCell(o)||a.Next!=null||a.Road.Count!=0))return false;  // ↳ Vor dem Termin wartet die unverladene Fahrt an der Ausgabe.
+            n=slot.Units;  // ↳ Die Prüfung beider Arbeitsaufträge bezieht sich auf die tatsächlich vereinbarte Menge.
+        }  // ↳ Ende der Sonderprüfung.
         return n>0&&(o.OnBoard==0?a.Jobs.SequenceEqual([GoodsTask(true,n),GoodsTask(false,n)]):  // ↳ Liefert n>0&&(o.OnBoard==0?a.Jobs.SequenceEqual(…
             o.OnBoard==n&&a.Jobs.SequenceEqual([GoodsTask(false,n)]));  // ↳ Verknüpft die Teilausdrücke mit &&
     }  // ↳ Ende von ValidCollection
@@ -402,6 +430,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;  // ↳ Liefert false, falls S.People.Any(a=>a.Jobs.Any(j=>SupplyJob…
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;  // ↳ Liefert false, falls !ValidWorks()||!ValidCart(…
         if(shop==null)return true;  // ↳ Liefert true, falls shop==null
+        if(!ValidShelfSale(shop))return false;  // ↳ Verwirft fremde Aktionstage und unpassende Regalumsätze vor der Kassenprüfung.
         if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop)||!ValidReturns(shop))return false;  // ↳ Liefert false, falls !ValidHall(shop)||!ValidSupply(shop…
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List,receipt:true)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;  // ↳ Liefert false, falls shop.Since<1||shop.Since>F…
         Dictionary<string,int> waiting=[];  // ↳ Initialisiert waiting mit []
@@ -410,7 +439,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop,returning:o.Leg==CargoLeg.Back)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
                o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||  // ↳ Ruft o.Lines.Any auf
                o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
-               o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||  // ↳ Verknüpft die Teilausdrücke mit &&
+               o.Slot!=null&&!o.Courier||o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||  // ↳ Verknüpft die Teilausdrücke mit &&
                o.InHall&&!o.FromShop||FitsProject(o)!=""||o.Carrier>=0&&!ValidCollection(S.People[o.Carrier],o))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
             if(o.FromShop&&shop.LastSlip is {} paid&&(paid.Returned||paid.Day!=o.Day||paid.Yard!=o.Yard||  // ↳ Ein bezahlter Einkauf bleibt bis zur letzten Entladung der jüngste Kauf. Alte Stände dürfen ohne Beleg laden.
                !paid.Lines.SequenceEqual(o.Lines)))return false;  // ↳ Vergleicht auch nach der ersten Fahrt die vollständige Bestellung mit allen bezahlten Preisen.

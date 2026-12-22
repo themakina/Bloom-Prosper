@@ -5,12 +5,23 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Public life depends on public information. Each household applies its own private needs.
 public sealed record VillagePlan(int Day,string Focus)  // ↳ Definiert den Datensatz VillagePlan
 {  // ↳ Beginn von VillagePlan
-    internal bool Valid(int today)=>Day==today&&Focus is "shelter" or "fair" or "garden" or "social";  // ↳ Valid liefert Day==today&&Focus is "shelter" or "fair"…
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Bestehende Pläne ohne Vormerkung bleiben abgeschlossen.
+    public int? ReviewRevision {get;init;}  // ↳ Nur der automatische Morgenplan darf eine einmalige Rückfrage vormerken.
+    internal bool Valid(int today)=>Day==today&&ReviewRevision is not <0&&Focus is "shelter" or "fair" or "garden" or "social";  // ↳ Alte Spielstände benötigen keine neue Angabe.
     public string Caption=>Focus switch{"shelter"=>"Kurze Wege","fair"=>"Markttag","garden"=>"Blütenrunde",_=>"Treffen am Gasthof"};  // ↳ Caption liefert den passenden Fall für Focus
 }  // ↳ Ende von VillagePlan
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public VillagePlan? DayPlan=>S.Intelligence?.Village is {} plan&&Policy("dynamics").CanOrder?plan:null;  // ↳ DayPlan liefert je nach S.Intelligence?.Village… entweder plan oder null
+    internal bool VillagePending=>DayPlan is {ReviewRevision:int revision} plan&&plan.Day==F.Day&&revision==S.Intelligence!.SettingsRevision;  // ↳ Eine geänderte Freigabe reaktiviert keine alte Frage.
+    internal void OfferVillageReview(){  // ↳ Nur nach einer automatischen Kernentscheidung mit Alternativen vormerken.
+        if(S.Intelligence is {Village:{} plan} book)book.Village=plan with{ReviewRevision=book.SettingsRevision};  // ↳ Der am Morgen bestätigte Rahmen gilt über das Laden hinweg.
+    }  // ↳ Manuell bestätigte Tagespläne erhalten keine Vormerkung.
+    internal bool TakeVillageReview(){  // ↳ Erst vor dem Einreihen verbrauchen, nicht bei bloßer Vorschau oder zu wenig Speicher.
+        if(!VillagePending||S.Intelligence is not {Village:{} plan} book)return false;  // ↳ Ein zweiter Versand braucht einen neuen Tag.
+        book.Village=plan with{ReviewRevision=null};  // ↳ Auch ein Abbruch oder eine Sicherung während der Antwort darf nicht zum Neuversand führen.
+        return true;  // ↳ Der Treffpunkt selbst bleibt bis zur geprüften Antwort unverändert.
+    }  // ↳ Ende der einmaligen Rückfrage.
     internal string PublicWeather=>$"{Content.Weather[F.Weather]} · morgen {Content.Weather[F.Forecast]}"+  // ↳ PublicWeather liefert $"{Content.Weather[F.Weather]} · morgen…
         (DryStage>0?$" · {DryStageName(DryStage)}, Tag {DryDays} ohne Niederschlag":"")+  // ↳ Ergänzt die Deklaration von PublicWeather
         (WetStage>0?$" · {WetStageName(WetStage)}, Tag {WetDays} der Nässe":"")+  // ↳ Ergänzt die Deklaration von PublicWeather
@@ -63,7 +74,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 }  // ↳ Ende von Valley
 internal sealed class VillageDay:IBloomAdapter  // ↳ Definiert die Klasse VillageDay mit IBloomAdapter
 {  // ↳ Beginn von VillageDay
-    public ActionSpec Spec {get;}=new("dynamics.outing","dynamics",Pulse.NewDay,Authority.Dispatch,  // ↳ Definiert die Eigenschaft Spec vom Typ ActionSpec
+    internal const string Key="dynamics.outing";  // ↳ Die Tagesrückfrage und die Vorschau verwenden dieselbe Kennung.
+    public ActionSpec Spec {get;}=new(Key,"dynamics",Pulse.NewDay,Authority.Dispatch,  // ↳ Die Dorfplanung führt keine Hofbuchungen aus.
         "Freigabe der Dorfplanung","Keine Hofkosten","Ausflüge an Wetter und öffentliche Wege anpassen",  // ↳ Übergibt "Freigabe der Dorfplanung"
         "Treffpunkte ändern sich bis Mitternacht","Öffentlicher Weg, Tagesgrenze, keine Käufe",["climate","households","ecology","space"]){Daily=true};  // ↳ Übergibt "Treffpunkte ändern sich bis Mitternacht"
     public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot

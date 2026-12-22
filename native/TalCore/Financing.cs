@@ -76,6 +76,8 @@ public sealed record Financing(MoneyRules Rules,FarmLoan? Loan=null,int NextAppl
     }  // ↳ Ende von Valid
 }  // ↳ Ende von Financing
 
+public sealed record RecoveryStep(int Deadline,decimal Cash,decimal Shortfall,decimal Payment,decimal Outstanding,int? NewDeadline);  // ↳ Bedingte Abendvorschau ohne Zusage oder neue Zahlung.
+public sealed record ClosingStatement(int Day,int Since,decimal? Revenue,decimal? Expense,decimal? Cash,decimal Interest,BalanceSheet Balance,IReadOnlyList<ChronicleLine> History);  // ↳ Tagesschluss und eingefrorener Buchstand ohne veränderliche Spielobjekte.
 public sealed record CreditPlan(CreditAction Action,int Day,decimal Cash,Financing Before,Financing After,  // ↳ Definiert den Datensatz CreditPlan
     decimal Principal,decimal Charge,string Reason)  // ↳ Übernimmt Principal vom Typ decimal
 {  // ↳ Beginn von CreditPlan
@@ -160,9 +162,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             _=>Bank.Loan==null?"Kredit vollständig getilgt.":$"Rate bezahlt · {Euro.Show(plan.Charge-plan.Principal)}."});  // ↳ Für _ gilt je nach Bank.Loan==null entweder "Kredit vollständ… oder $"Rate bezahlt ·…
     }  // ↳ Ende von AcceptFinance
 
+    // Abendabrechnung der Hofkasse: zuerst die Kreditrate, danach das Finanzamt (BP-071.10). Die Abendmeldung kommt
+    // weiter nur von der Bank, Steuern melden sich im Tagesbericht und in der Hofpost.
+    string CloseCredit(){  // ↳ Wird am Abend vor dem Tagesabschluss gerufen.
+        string bank=CloseLoan();  // ↳ Die Rate behält Vorrang, Sanierung und Betriebsaufgabe bleiben unverändert.
+        TaxEvening();  // ↳ Zählt den Vortag, setzt Bescheide fest und zahlt fällige Steuern, soweit die Kasse reicht.
+        return bank;  // ↳ Liefert die Meldung der Bank wie bisher.
+    }  // ↳ Ende von CloseCredit
     // Never force an overdraft. A missed instalment remains a single outstanding
     // obligation. Formal recovery protects the manual garden and stops new interest.
-    string CloseCredit(){  // ↳ Definiert CloseCredit mit Rückgabetyp string
+    string CloseLoan(){  // ↳ Kreditrate, Sanierung und Betriebsaufgabe am Abend.
         if(Bank.Loan is not {} loan||loan.Due>F.Day)return "";  // ↳ Liefert "", falls Bank.Loan is not {} loan||loan.Due>F.Day
         if(loan.Crisis==0){  // ↳ Führt den Zweig aus, wenn loan.Crisis==0
             var rate=FinancePlan(CreditAction.Instalment);  // ↳ Initialisiert rate mit FinancePlan(CreditAction.Instalment)
@@ -173,14 +182,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             S.Finance=Bank with{Loan=loan,Cases=Bank.Cases+1};  // ↳ Setzt S.Finance auf eine Kopie von Bank mit angepassten Werten
             return "Sanierung · Zinsstopp. 8,00 € bleiben geschützt.";  // ↳ Liefert "Sanierung · Zinsstopp. 8,00 € bleiben…
         }  // ↳ Ende von Bedingung loan.Crisis==0
-        decimal payment=Math.Min(loan.Balance,Euro.Round(Math.Max(0,F.Money-Financing.ProtectedCash)/2));  // ↳ Initialisiert payment mit den kleineren Wert aus (loan.Balance,Euro.Round(Math.Max(0,F…
+        decimal payment=RecoveryRate(loan,F.Money);  // ↳ Initialisiert payment mit den kleineren Wert aus (loan.Balance,Euro.Round(Math.Max(0,F…
         if(payment==0)return GiveUp();  // ↳ Liefert GiveUp(), falls payment==0
         decimal charge=Math.Min(loan.Carry,payment),principal=payment-charge;  // ↳ Legt charge, principal vom Typ decimal an
         if(!Game.TransferCredit(-principal,charge))return "Sanierungsrate nicht gebucht. Hofkasse prüfen.";  // ↳ Liefert "Sanierungsrate nicht gebucht. Hofkasse…, falls !Game.TransferCredit(-principal,charge)
         var next=loan.Principal==principal?null:loan with{Principal=loan.Principal-principal,Carry=loan.Carry-charge};  // ↳ Initialisiert next mit je nach loan.Principal==principal entweder null oder loan with{Princip…
         S.Finance=PayDown(Bank,next,principal,charge,F.Day);  // ↳ Setzt S.Finance auf PayDown(Bank,next,principal,charge,F.Day)
         return next==null?"Sanierung abgeschlossen.":$"Sanierungsrate {Euro.Show(payment)}.";  // ↳ Liefert je nach next==null entweder "Sanierung… oder $"Sanierungsrate…
-    }  // ↳ Ende von CloseCredit
+    }  // ↳ Ende von CloseLoan
     static decimal Paid(Daybook log)=>log.Repaid+log.Expense.GetValueOrDefault("Kreditzinsen");  // ↳ Paid liefert log.Repaid+log.Expense.GetValueOrDefault…
     // Evening on which the farm closes unless a payment arrives first. 0 without the closure rule or recovery.
     public int ClosingDay(){  // ↳ Definiert ClosingDay mit Rückgabetyp int
@@ -190,6 +199,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(Paid(F.Reports[i].Log)>0)last=F.Reports[i].Day;  // ↳ Setzt last auf F.Reports[i].Day, falls Paid(F.Reports[i].Log)>0
         return Math.Max(loan.Crisis+Financing.Recovery,last+Financing.Silence);  // ↳ Liefert den größeren Wert aus (loan.Crisis+Financing.Recovery,last…
     }  // ↳ Ende von ClosingDay
+    static decimal RecoveryRate(FarmLoan loan,decimal cash)=>Math.Min(loan.Balance,Euro.Round(Math.Max(0,cash-Financing.ProtectedCash)/2));  // ↳ Für Vorschau und tatsächlichen Einzug gilt dieselbe Centgrenze.
+    public RecoveryStep? Restructuring(SalvageOffer? proposal=null){  // ↳ In den letzten sieben Abenden wird die Rücknahme von Bauteilen mit der nächsten Rate verglichen.
+        int end=ClosingDay();  // ↳ Ohne Sanierung und freiwillig vereinbartes Ende gibt es keinen Verkaufsdruck.
+        if(end<=0||end-F.Day>=Financing.Silence||Bank.Loan is not {Crisis:>0} loan)return null;  // ↳ Der aktuelle Abend zählt mit.
+        if(proposal!=null&&(!proposal.Ok||Buyback(proposal.Site)!=proposal))return null;  // ↳ Kein Betrag aus abgelaufenen oder veränderten Geboten.
+        decimal cash=F.Money+(proposal?.Price??0);  // ↳ Nur der ausgewählte reale Haushalt kann diese Summe zahlen.
+        decimal due=RecoveryRate(loan,cash);  // ↳ Auch bei einem Cent über der Rücklage gilt die normale Rundung.
+        decimal left=loan.Balance-due;  // ↳ Zinsen und Tilgung zusammen.
+        return new(end,cash,Math.Max(0,Financing.ProtectedCash+.01m-cash),due,left,  // ↳ Bis zur kleinsten zahlbaren Rate fehlen höchstens 8,01 Euro.
+            left==0?null:due==0?end:Math.Max(end,F.Day+Financing.Silence));  // ↳ Bei vollständiger Tilgung gibt es kein neues Ende.
+    }
+    public ClosingStatement? FinalStatement(){  // ↳ Auch alte geschlossene Höfe können die letzte Bilanz ohne weitere Buchung lesen.
+        if(Bank is not {Closed:>0,Loan:{Crisis:>0} loan} bank)return null;  // ↳ Während einer Sanierung bleibt der Ausgang offen.
+        var report=F.Reports.LastOrDefault(r=>r.Day==bank.Closed);  // ↳ Der Tag im eingefrorenen Hof kann schon der Folgetag sein.
+        var history=ChronicleLines().Where(line=>line.Day<=bank.Closed).ToArray();  // ↳ Keine späteren Einträge in der Abschlusschronik.
+        return new(bank.Closed,loan.Crisis,report?.Plus,report?.Minus,report?.Money,loan.Carry,Balance(),history);  // ↳ Fehlende Belege bleiben unbekannt. Zinsrest und Bilanzschuld getrennt zeigen.
+    }
     public bool FarmClosed=>Bank.Closed>0;  // ↳ FarmClosed liefert Bank.Closed>0
     string GiveUp(){  // ↳ Definiert GiveUp mit Rückgabetyp string
         int end=ClosingDay();  // ↳ Initialisiert end mit ClosingDay()

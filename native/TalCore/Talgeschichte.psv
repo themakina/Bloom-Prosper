@@ -1,0 +1,48 @@
+kapitel|1|Ein neuer Hof im Tal|hanna|Hallo {spieler}, in {dorf} reden die Leute über deinen Hof. In der Gaststube fragen sie, woher das frische Gemüse kommt. Ein paar von uns hätten Anliegen an dich, ganz ohne Eile. Was du davon übernimmst, entscheidest du selbst.
+anliegen|volle_koerbe|1|jonas|geerntet|20|Volle Körbe|Ernte {n} Stück.|Wenn ich deine Körbe sehe, weiß ich, dass im Tal wieder etwas wächst.
+anliegen|frisch_ins_dorf|1|ida|verkauft|15|Frisch ins Dorf|Verkaufe {n} Stück.|Man merkt sofort, was von deinem Hof kommt. Es ist einfach frischer. Danke!
+anliegen|etwas_neues|1|hanna|erzeugnisse|1|Etwas Neues für die Küche|Ernte ein Erzeugnis, das dein Hof noch nie geerntet hat.|Daraus koche ich etwas Neues für die Gaststube. Die Leute werden fragen, woher es kommt.
+kapitel|2|Gute Nachbarschaft|ida|Hallo {spieler}, seit dein Hof läuft, ist im Dorf mehr los. Nachbarschaft heißt hier, dass man sich kennt: wer was braucht und wer was liefert. Vielleicht hast du Zeit für ein paar Wünsche aus dem Dorf. Das Café hätte auch einen.
+anliegen|fuer_das_cafe|2|ida|haushalt|6|Für das Café|Verkaufe {n} Stück an {name}.|Mit deiner Ware backe ich am liebsten. Die Gäste merken den Unterschied.
+anliegen|erste_anfrage|2|leon|anfragen|1|Eine Dorfanfrage|Erfülle eine Dorfanfrage.|Auf dich kann man sich verlassen. So etwas spricht sich auf dem Wochenmarkt schnell herum.
+anliegen|polster|2|mira|umsatz|300|Ein Polster für die Kasse|Nimm {n} durch Verkäufe ein.|Die Kasse sieht gut aus. Jetzt können wir auch einmal etwas Größeres planen.
+kapitel|3|Die erste Dorfschau|leon|Hallo {spieler}, am letzten Tag jeder Jahreszeit ist in {dorf} Dorfschau. Jeder Hof darf ein Stück aus dem eigenen Lager einreichen, die Jury vergibt Punkte für Güte und Frische. Mitmachen zählt mehr als gewinnen. Ich würde mich freuen, dich dort zu sehen.
+anliegen|mitmachen|3|leon|teilnahme|1|Mitmachen zählt|Reiche bei einer Dorfschau ein Stück ein.|Schön, dass du dabei warst! Die Jury redet noch heute über deinen Hof.
+anliegen|beste_guete|3|hanna|premium|15|Beste Güte|Ernte {n} Stück in Güte Premium.|Das ist Ware, die ich meinen Gästen mit Stolz serviere.
+anliegen|voller_markttag|3|jonas|verkauft|40|Ein voller Markttag|Verkaufe {n} Stück.|An der Mühle fragen die Gäste nach deinem Gemüse. Das hätte ich nicht gedacht.
+kapitel|4|Pläne am Küchentisch|mira|Hallo {spieler}, ich habe mir Gedanken gemacht, wie es mit dem Hof weitergeht. Ein Hofstand würde uns viele Wege sparen, und die Leute könnten direkt bei uns einkaufen. Und wenn die Beete mehr tragen, bleibt auch etwas für schlechtere Wochen.
+anliegen|hofstand|4|mira|anlage:stand|1|Ein eigener Hofstand|Stelle einen Hofstand auf.|Jetzt kommen die Leute zu uns. Das spart Wege und bringt Kundschaft.
+anliegen|reiche_ernte|4|jonas|geerntet|30|Reiche Ernte|Ernte {n} Stück.|So viel Ernte von einem jungen Hof! Mein Vater hätte gestaunt.
+anliegen|vorsorge|4|mira|umsatz|400|Für schlechte Wochen|Nimm {n} durch Verkäufe ein.|Mit diesem Polster schlafe ich ruhiger. Danke, dass du so gut wirtschaftest.
+kapitel|5|Mehr Land unter dem Pflug|jonas|Hallo {spieler}, am Rand deines Hofs liegt Land, das lange niemand bestellt hat. Mein Großvater hat dort Rüben gezogen. Es wäre schön, wenn dort wieder etwas wächst. Und an der Mühle könnten wir mehr von deiner Ernte gebrauchen.
+anliegen|neues_land|5|jonas|land|1|Ein Stück mehr Land|Kaufe ein weiteres Flurstück.|Da wächst bald wieder etwas! Mein Großvater wäre froh.
+anliegen|neue_karte|5|hanna|erzeugnisse|2|Neues auf der Karte|Ernte {n} Erzeugnisse, die dein Hof noch nie geerntet hat.|Zwei neue Gerichte auf meiner Karte, und beide mit deiner Ernte.
+anliegen|koerbe_muehle|5|jonas|haushalt|8|Körbe für die Mühle|Verkaufe {n} Stück an {name}.|Die Gäste der Mühle nehmen deine Körbe gern mit nach Hause.
+kapitel|6|Eier für das Café|ida|Hallo {spieler}, eine Frage beschäftigt mich schon lange: Hast du je an Hühner gedacht? Frische Eier aus dem Dorf wären ein Traum für meinen Kuchen. Ein Stall braucht etwas Platz, aber die Tiere danken es dir jeden Morgen.
+anliegen|huehnerstall|6|ida|anlage:coop|1|Ein Hühnerstall|Stelle einen Hühnerstall auf.|Ich habe das Gackern schon gehört, als ich vorbeigegangen bin!
+anliegen|frische_eier|6|ida|eier|12|Frische Eier|Sammle {n} Eier.|Die ersten Eier vom Hof! Der Kuchen am Sonntag wird etwas Besonderes.
+anliegen|marktstand|6|leon|haushalt|10|Für den Marktstand|Verkaufe {n} Stück an {name}.|Mein Stand auf dem Wochenmarkt ist nie leer, seit du lieferst.
+kapitel|7|Einmachzeit|emil|Hallo {spieler}, hier schreibt die Küche des Gasthauses. Wenn die Ernte reich ist, bleibt immer etwas übrig, und das ist zu schade zum Wegwerfen. Mit einer Einkochküche wird aus dem Überfluss ein Vorrat für kalte Tage.
+anliegen|einkochkueche|7|emil|anlage:kitchen|1|Eine Einkochküche|Stelle eine Einkochküche auf.|Jetzt geht nichts mehr verloren. Das ist gute Hofwirtschaft.
+anliegen|vorrat|7|emil|glaeser|6|Gläser für den Vorrat|Koche {n} Gläser ein.|Die Gläser sehen wunderbar aus. Eines davon steht schon in meinem Regal.
+anliegen|nur_das_beste|7|hanna|premium|15|Nur das Beste|Ernte {n} Stück in Güte Premium.|Meine Gäste fragen inzwischen nach deinem Namen. Das ist das schönste Lob.
+kapitel|8|Eine helfende Hand|mira|Hallo {spieler}, der Hof ist gewachsen, und ehrlich gesagt schaffen wir nicht mehr alles allein. Im Dorf gibt es Leute, die gern mit anpacken würden. Und wer regelmäßig bei uns kauft, soll merken, dass wir ihn kennen.
+anliegen|helfende_hand|8|mira|einstellung|1|Eine helfende Hand|Stelle eine Arbeitskraft ein.|Endlich Verstärkung! Jetzt bleibt auch einmal Zeit für eine Pause.
+anliegen|stammkundschaft|8|leon|stamm|1|Erste Stammkundschaft|Gewinne einen Haushalt als Stammkunden.|Wer einmal bei dir kauft, kommt wieder. Das sieht man auf dem Markt.
+anliegen|gutes_jahr|8|mira|umsatz|450|Ein gutes Jahr|Nimm {n} durch Verkäufe ein.|So eine Kasse hatte der Hof noch nie. Darauf können wir aufbauen.
+kapitel|9|Am Mühlbach|jonas|Hallo {spieler}, die Mühle hat ihr Saatgut früher selbst gezogen: die besten Pflanzen stehen lassen, die Samen trocknen und im Frühjahr wieder säen. So entstehen Sorten, die zum Tal passen. Wenn du magst, versuch es selbst. Und am Wasser beißen gerade die Fische.
+anliegen|eigene_saat|9|jonas|saat|5|Eigenes Saatgut|Gewinne {n} Portionen eigenes Saatgut.|Saat vom eigenen Hof, so hat es mein Großvater auch gemacht.
+anliegen|erste_kreuzung|9|jonas|kreuzung|1|Eine erste Kreuzung|Kreuze am Blühtag zwei Linien.|Aus zwei guten Linien wird vielleicht eine bessere. Ich bin gespannt.
+anliegen|fisch_fuer_gaeste|9|hanna|fische|3|Fisch für die Gaststube|Fange {n} Fische.|Frischer Fisch aus dem Tal! Heute Abend steht er auf der Karte.
+kapitel|10|Die große Schau|leon|Hallo {spieler}, die Dorfschau ist für {dorf} jedes Mal ein Fest. Inzwischen erwarten alle, dass dein Hof dabei ist. Eine Medaille wäre die Krönung. Und wer Medaillen gewinnt, bekommt bald mehr Anfragen, als er liefern kann.
+anliegen|eine_medaille|10|leon|medaille|1|Eine Medaille|Gewinne bei einer Dorfschau eine Medaille.|Eine Medaille für {dorf}! Auf dem Markt reden alle davon.
+anliegen|verlaesslich|10|emil|anfragen|3|Verlässlich liefern|Erfülle {n} Dorfanfragen.|Pünktlich und in guter Güte. Auf dich kann sich die Küche verlassen.
+anliegen|grosser_markttag|10|jonas|verkauft|55|Ein großer Markttag|Verkaufe {n} Stück.|So viel hat hier lange niemand verkauft. Die ganze Mühle spricht davon.
+kapitel|11|Ein Name im Tal|hanna|Hallo {spieler}, wenn heute jemand nach {dorf} kommt, fragt er nach deinem Hof. Das hast du dir erarbeitet. Ein guter Name will gepflegt werden: mit treuer Kundschaft, bester Ware und einem Ruf, auf den das Dorf stolz ist.
+anliegen|feste_kundschaft|11|ida|stamm|4|Feste Kundschaft|Gewinne {n} Haushalte als Stammkunden.|Gleich mehrere Haushalte kaufen regelmäßig bei dir. Das ist echtes Vertrauen.
+anliegen|guter_ruf|11|hanna|ansehen|4|Ein guter Ruf|Gewinne {n} Ansehen dazu.|Dein Ruf eilt dir voraus. Ich höre ihn jeden Abend in der Gaststube.
+anliegen|beste_ware|11|emil|premium|20|Beste Ware|Ernte {n} Stück in Güte Premium.|Mit deiner Ware koche ich besser als je zuvor.
+kapitel|12|Das Herz des Tals|hanna|Hallo {spieler}, erinnerst du dich an den ersten Brief? Aus einem neuen Hof ist ein Teil von {dorf} geworden. Zum Schluss hätten wir noch drei Wünsche. Danach feiern wir mit dir in der Gaststube.
+anliegen|treuer_haushalt|12|leon|treue|1|Ein treuer Haushalt|Gewinne einen treuen Stammkunden.|Treue Kundschaft ist das Schönste, was ein Hof haben kann.
+anliegen|ein_hof_der_traegt|12|mira|umsatz|500|Ein Hof, der trägt|Nimm {n} durch Verkäufe ein.|Der Hof trägt sich und uns. Ich bin stolz, dass ich dabei bin.
+anliegen|fest_im_gasthaus|12|hanna|haushalt|10|Ein Fest im Gasthaus|Verkaufe {n} Stück an {name}.|Das Fest ist gerettet! Heute Abend wird auf deinen Hof angestoßen.

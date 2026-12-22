@@ -640,6 +640,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-frag"></a>
 **flora:frag** · <https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/>
 
+<a id="flora-gbif2753090"></a>
+**flora:gbif2753090** · <https://www.gbif.org/species/2753090>
+
 <a id="flora-gbif2768885"></a>
 **flora:gbif2768885** · <https://www.gbif.org/species/2768885>
 
@@ -699,6 +702,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-gbif2964355"></a>
 **flora:gbif2964355** · <https://www.gbif.org/species/2964355>
+
+<a id="flora-gbif3020791"></a>
+**flora:gbif3020791** · <https://www.gbif.org/species/3020791>
 
 <a id="flora-gbif3029430"></a>
 **flora:gbif3029430** · <https://www.gbif.org/species/3029430>
@@ -808,6 +814,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-gbif5360475"></a>
 **flora:gbif5360475** · <https://www.gbif.org/species/5360475>
 
+<a id="flora-gbif5362573"></a>
+**flora:gbif5362573** · <https://www.gbif.org/species/5362573>
+
 <a id="flora-gbif5371746"></a>
 **flora:gbif5371746** · <https://www.gbif.org/species/5371746>
 
@@ -837,6 +846,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-gbif5392252"></a>
 **flora:gbif5392252** · <https://www.gbif.org/species/5392252>
+
+<a id="flora-gbif5394163"></a>
+**flora:gbif5394163** · <https://www.gbif.org/species/5394163>
 
 <a id="flora-gbif5708780"></a>
 **flora:gbif5708780** · <https://www.gbif.org/species/5708780>
@@ -880,6 +892,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-gbif8969026"></a>
 **flora:gbif8969026** · <https://www.gbif.org/species/8969026>
 
+<a id="flora-gbif9309744"></a>
+**flora:gbif9309744** · <https://www.gbif.org/species/9309744>
+
 <a id="flora-gen"></a>
 **flora:gen** · <https://powo.science.kew.org/>
 
@@ -897,6 +912,12 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-kale"></a>
 **flora:kale** · <https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-collards-and-kale>
+
+<a id="flora-keimaces"></a>
+**flora:keimaces** · <https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-for-vegetable-seed-germination/>
+
+<a id="flora-keimucanr"></a>
+**flora:keimucanr** · <https://ucanr.edu/program/uc-master-gardener-program/seed-germination-temperature-and-timing>
 
 <a id="flora-kol2"></a>
 **flora:kol2** · <https://plants.ces.ncsu.edu/plants/brassica-oleracea-kohlrabi-group/>
@@ -1096,6 +1117,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-obi2191116308741"></a>
 **flora:obi2191116308741** · <https://www.obi.de/p/2191116308741/duerr-samen-mini-butternut-kuerbis-tiana-f1-saatgut>
 
+<a id="flora-obi2191116308901"></a>
+**flora:obi2191116308901** · <https://www.obi.de/p/2191116308901/duerr-samen-lauch-blaugruener-winter-saatgut>
+
 <a id="flora-obi2191116309069"></a>
 **flora:obi2191116309069** · <https://www.obi.de/p/2191116309069/duerr-samen-winterrettich-runder-schwarzer-saatgut>
 
@@ -1113,6 +1137,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-obi2191116310539"></a>
 **flora:obi2191116310539** · <https://www.obi.de/p/2191116310539/duerr-samen-schalerbsen-blauschwokker-saatgut>
+
+<a id="flora-obi2191116311109"></a>
+**flora:obi2191116311109** · <https://www.obi.de/p/2191116311109/duerr-samen-pastinaken-halblange-weisse-saatgut>
 
 <a id="flora-obi2191116311987"></a>
 **flora:obi2191116311987** · <https://www.obi.de/p/2191116311987/duerr-samen-chrysanthemum-indicum-winteraster-saatgut>
@@ -1332,3 +1359,24 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-zuc2"></a>
 **flora:zuc2** · <https://plants.ces.ncsu.edu/plants/cucurbita-pepo/>
+
+<a id="flora-ncsu010"></a>
+**flora:ncsu010** · <https://plants.ces.ncsu.edu/plants/rhododendron-periclymenoides/>
+
+<a id="flora-ncsu160"></a>
+**flora:ncsu160** · <https://plants.ces.ncsu.edu/plants/rhododendron-catawbiense/>
+
+<a id="flora-ncsu029"></a>
+**flora:ncsu029** · <https://plants.ces.ncsu.edu/plants/capsicum-chinense/>
+
+<a id="flora-ncsu143"></a>
+**flora:ncsu143** · <https://plants.ces.ncsu.edu/plants/capsicum-annuum/>
+
+<a id="flora-ncsu153"></a>
+**flora:ncsu153** · <https://plants.ces.ncsu.edu/plants/thymus-serpyllum/>
+
+<a id="flora-ncsu194"></a>
+**flora:ncsu194** · <https://plants.ces.ncsu.edu/plants/thymus-vulgaris/>
+
+<a id="flora-bauhausoelrettich"></a>
+**flora:bauhausoelrettich** · <https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772>

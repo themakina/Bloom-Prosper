@@ -4,7 +4,7 @@
 
 # Bloom & Prosper
 
-**Gartensimulation für Windows x64 · 1.4.0.0 · Deutsch · Offline spielbar**
+**Gartensimulation für Windows x64 · 1.6.0.0 · Deutsch · Offline spielbar**
 
 Aus einem Brunnen, etwas Saatgut und 32 € entsteht dein Hof. Du bestimmst, wie er wächst. Ziehst du eine eigene Erbsensorte, versorgst du das Dorf mit frischem Gemüse oder legst du eine Obstwiese an und kochst deine Ernte ein?
 

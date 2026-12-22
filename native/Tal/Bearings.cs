@@ -122,7 +122,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         RefreshSite();  // ↳ Ruft RefreshSite auf
     }  // ↳ Ende von TurnTo
     internal void BeginMove(Site b){  // ↳ Definiert die Aktion BeginMove
-        if(b.Kind is "chair" or "parasol"){Inspect(b.Id,false);return;}  // ↳ Für beide Gartenmöbel gibt es ausschließlich den Weg über die Einzelkarte.
+        if(ChairFinish.Linked(b.Kind)){Inspect(b.Id,false);return;}  // ↳ Für beide Gartenmöbel gibt es ausschließlich den Weg über die Einzelkarte.
         SwitchTool("build");  // ↳ Ruft SwitchTool mit "build" auf
         if(b.Display!=null)PotKey=b.Display;  // ↳ Setzt PotKey auf b.Display, falls b.Display!=null
         Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;Pivot=b.Pivot;  // ↳ Setzt Plan auf b.Kind;Moving=b.Id;PlanTurn=b.Dir;…

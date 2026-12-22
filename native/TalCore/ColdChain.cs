@@ -123,7 +123,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");  // ↳ Ruft Yes mit "Kühleinrichtung und… auf
     }  // ↳ Ende von StripCold
     static int FreshDays(Lot l)=>TreeFruitKey(l.K)&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);  // ↳ FreshDays liefert je nach TreeFruitKey(l.K)&&l… entweder Library.Varieties… oder ShelfLife(l.K)
-    public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)?0:Math.Min(10,FreshDays(l));  // ↳ ExtraLimit liefert je nach !Produce(l.K)||Content… entweder 0 oder Math.Min(10…
+    public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)||Apiary.IsGood(l.K)||Pasture.Durable(l.K)?0:Math.Min(10,FreshDays(l));  // ↳ Gläser, Honig, Wachs und haltbare Ware der Weidetiere gewinnen in der Kühlzelle keine Tage. ExtraLimit liefert je nach !Produce(l.K)||Content… entweder 0 oder Math.Min(10…
     public static int DayGain(Lot l)=>l.Cooling/3;  // ↳ DayGain liefert l.Cooling/3
     public static bool Chillable(Lot l)=>l.Cooling<ExtraLimit(l)*3;  // ↳ Chillable liefert l.Cooling<ExtraLimit(l)*3
     static int AdvanceCredit(Lot l,int mode)=>Math.Min(l.Cooling+mode,ExtraLimit(l)*3);  // ↳ AdvanceCredit liefert den kleineren Wert aus (l.Cooling+mode,ExtraLimit(l)*3)
@@ -155,7 +155,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Only the chosen site's settings differ. Earlier rooms still draw from the
     // same cash and later rooms see the remaining balance, just as at midnight.
     readonly record struct CoolingBudget(decimal Cash,decimal Spent);  // ↳ Guthaben und bereits bezahlte Tageskosten gemeinsam für eine abweichende Vorschau übergeben.
-    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null,IReadOnlyDictionary<int,NightQuote>? previous=null,CoolingBudget? budget=null,bool release=false){  // ↳ Nur die Vorschau darf Guthaben, gespeicherte Ladung und die Freigabe am gewählten Schuppen abwandeln.
+    public NightQuote? AfterBlend(BlendPlan proposal){  // ↳ Vergleich der heutigen Nacht bei sofortiger Aufbereitung mit Hofstrom.
+        if(!proposal.Ok||proposal.Supply is not {} power||PlanBlend(proposal.Recipe,power.Site,power.KeepWh)!=proposal)return null;  // ↳ Keine veraltete Zusage hochrechnen.
+        return ProjectCooling(0,0,0,budget:new(F.Money-proposal.Price,F.Log.Cost+proposal.Price),treatment:power).Single(q=>q.Site==power.Site);  // ↳ Kasse und Speicher in der normalen Reihenfolge aller Kühlräume fortschreiben.
+    }  // ↳ Die Messung ändert keine Bestände.
+    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null,IReadOnlyDictionary<int,NightQuote>? previous=null,CoolingBudget? budget=null,bool release=false,FilterPower? treatment=null){  // ↳ Ein vorgesehener Tagesverbrauch geht vor der Nacht ab.
         if(S.Flow==null||S.Flow.Rooms.Count==0)return [];  // ↳ Liefert [], falls S.Flow==null||S.Flow.Rooms.Count==0
         IEnumerable<Lot> inventory=incoming==null?S.Lots:S.Lots.Append(incoming);  // ↳ Der geplante Teil bleibt im Haus und wird nur im Zielraum mitgerechnet.
         var result=new List<NightQuote>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<NightQuote>
@@ -181,6 +185,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal production=c.Solar?Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m)):0;  // ↳ Ohne angeschlossenes Dach entsteht kein Strom.
             decimal own=Math.Min(demand,production);  // ↳ Der unmittelbare Verbrauch hat immer Vorrang vor dem Laden.
             decimal charge=previous?[id].After??c.Battery?.Charge??0;  // ↳ Nur die bereits gespeicherte Energie steht als Reserve bereit.
+            if(treatment?.Site==id)charge-=treatment.Battery;  // ↳ Nur im Vergleich vor Beauftragung, danach enthält der echte Speicher schon den Abzug.
             decimal draw=c.Battery!=null&&(!c.Battery.Hold||id==site&&release)?Math.Min(demand-own,charge):0;  // ↳ Der Rat testet nur die Freigabe am betroffenen Ort und übergeht keine zweite Sperre.
             decimal cost=Euro.Round((demand-own-draw)*Cooler.Tariff);  // ↳ Netzbezug nach Anrechnung beider Eigenstromanteile einmal auf Cent runden.
             string reason=mode==0?"Aus":Broken(id)?"Ausgefallen":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":  // ↳ Initialisiert reason mit je nach mode==0 entweder "Aus" oder Broken(id…

@@ -12,7 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool Explaining=>guideTopic!="";  // ↳ Explaining liefert guideTopic!=""
     internal string GuideTopic=>guideTopic;  // ↳ GuideTopic liefert guideTopic
     Site? GuideTerrace=>App.Panel=="info"&&App.Target is {Kind:"terrace",Owner:0} site&&  // ↳ Der Rückweg gilt nur am eigenen, noch ausgewählten Tisch.
-        App.TerracePart is 0 or 1 or 2?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
+        ChairFinish.Piece(App.TerracePart)?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
@@ -21,7 +21,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…
+        if(App.Panel=="flock"&&named==Pasture.Kind)return Pasture.Kind;  // ↳ F1 erklärt am Offenstall die Weidetiere statt der Hühner (BP-052.02).
         return App.Panel switch{  // ↳ Liefert den passenden Fall für App.Panel
+            "hall" when receivingView=>"supplies",  // ↳ Das Einräumen gehört zum Lieferplan, unabhängig vom zuletzt besuchten Kassenreiter.
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},  // ↳ Für "hall" gilt den passenden Fall für hallTab
             "seeds" when planningSeed=>"seed_plan",  // ↳ Für "seeds" gilt "seed_plan"
             "shop" when materialSite>0=>"construction",  // ↳ Für "shop" gilt "construction"
@@ -32,7 +34,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},  // ↳ Für "build" gilt den passenden Fall für App.Plan
             "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",  // ↳ Für "nature" gilt "nature"
             "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
-            "village" or "settlement"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
+            "village" or "settlement"=>"village","land"=>"land","terrain"=>"earth","flock"=>named=="hive"?"hive":"coop",  // ↳ Dorf, Land und Boden haben eigene Themen. Die Tafel flock erklärt am Bienenstand die Imkerei und sonst den Hühnerstall (BP-052.01).
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
@@ -46,7 +48,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ContextTopic
     internal void ResetGuide(){  // ↳ Definiert die Aktion ResetGuide
         guideTopic=guideNote="";  // ↳ Setzt guideTopic auf guideNote=""
-        ReviewPage=null;reviewSite=null;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
+        ReviewPage=null;reviewSite=null;AfterPurchase=beforePurchase=null;ownExpense=0;offerPrice=null;objectWater=null;objectSite=0;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
         ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;  // ↳ Ruft ClearReadings auf
     }  // ↳ Ende von ResetGuide
     internal void Explain(string key="",int tab=0,string note=""){  // ↳ Definiert die Aktion Explain
@@ -56,7 +58,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.GardenMove is {} move&&articles.TryGetValue("stuhl",out var chair))  // ↳ Der Hilfelink darf die unbestätigte Lage nicht verlieren.
                 articles["stuhl"]=chair with{Site=move.Table.Id,Link="Zurück zum Entwurf"};  // ↳ Benennt die Rückkehr zum Werkzeug eindeutig.
             if(GuideTerrace is {} terrace&&articles.TryGetValue("stuhl",out var seat))  // ↳ Anleitung und Kostenkarte erhalten denselben ortsbezogenen Rückweg.
-                articles["stuhl"]=App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
+                articles["stuhl"]=terrace.ChairColours.InStore(App.TerracePart)?  // ↳ Gelagerte Stücke haben weder Windlast noch einen aktiven Sitzplatz.
+                    seat with{Site=terrace.Id,Link="Zurück zum Stück",Title="Im Möbellager",Detail="Farbe und Kennzeichen bleiben erhalten. Wähle die Terrasse oder einen neuen Platz."}:  // ↳ Beide Aufstellwege sind kostenlos.
+                    App.TerracePart>=ChairFinish.Table?seat with{Site=terrace.Id,Link="Zurück zum Stück",Title=PieceKind(App.TerracePart),Detail="Farbe, Name und Stellplatz gehören nur diesem Stück."}:  // ↳ Keine Sitzanleitung am Kübel.
+                    App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
                     seat with{Site=terrace.Id,Link="Zurück zum Schirm",Title="Schirm und Wind",Detail="Die Karte schätzt die Böe am Mast. Die Windkraft in Newton (N) und ihre Angriffshöhe bestimmen das Kippmoment in Newtonmetern (Nm)."}:  // ↳ Die Einheiten beziehen sich auf denselben Standort.
                     seat with{Site=terrace.Id,Link=App.TerracePart==0?"Zurück zum Schirm":"Zurück zum Stuhl"};  // ↳ Die Hilfe führt zum selben Einzelstück zurück.
             guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
@@ -67,6 +72,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(Explaining&&key!=guideTopic&&guideTrail.Count<24)guideTrail.Push(guideTopic);  // ↳ Legt guideTopic auf guideTrail, falls Explaining&&key!=guideTopic&&guideTrail…
         guideTab=tab;guideTopic=key;ClearCursor();  // ↳ Setzt guideTab auf tab
         if(tab==6){  // ↳ Führt den Zweig aus, wenn tab==6
+            offerPrice=key==ContextTopic()?Investment():null;  // ↳ Den Preis nur beim zugehörigen Hilfethema für die Wochenansicht anbieten.
             decision=CurrentCosts(key);outcome=Projection(key);  // ↳ Setzt decision auf CurrentCosts(key)
             remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:article.Block,key);  // ↳ Setzt remedy auf NextFor(guideTrail.Count==0&&guideNote!…
             if(remedy==key)remedy=Explanation.All[key].First;  // ↳ Setzt remedy auf Explanation.All[key].First, falls remedy==key
@@ -76,6 +82,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         hits.Clear();DismissEdit();ResetGuide();QueueRedraw();  // ↳ Leert hits
     }  // ↳ Ende von CloseGuide
     void GoToTopic(string key){  // ↳ Definiert die Aktion GoToTopic
+        if(Dressing(key)){CloseGuide();return;}  // ↳ Ohne Verlust des Entwurfs direkt zur Garderobe zurückkehren
         if(key=="stuhl"&&(GuideTerrace!=null||App.GardenMove!=null)){CloseGuide();return;}  // ↳ Karte und laufender Stuhlentwurf bleiben hinter der Hilfe erhalten.
         CloseGuide();  // ↳ Ruft CloseGuide auf
         if(key=="shopping_walk"&&V.Cart!=null){EnterHall();return;}  // ↳ Führt den Zweig aus, wenn key=="shopping_walk"&&V.Cart!=null
@@ -89,6 +96,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else if(k0.Keycode==Key.F1){  // ↳ Sonst gilt die Bedingung k0.Keycode==Key.F1
                     string tip=FocusedHint();  // ↳ Initialisiert tip mit FocusedHint()
                     if(k0.ShiftPressed&&tip!=""){pinKey=HintTopic();pinText=tip;QueueRedraw();}  // ↳ Führt den Zweig aus, wenn k0.ShiftPressed&&tip!=""
+                    else if(Dressing("saving"))Explain("saving");  // ↳ Die Tasten der Anprobe führen zur passenden Anleitung
                     else if(DeviceHelp)Explain("settings",0,tip);  // ↳ Auch mit Feldfokus erklärt F1 die beiden Zeitgrenzen und zeigt den Feldhinweis
                     else Explain(HintTopic(),tip==""?0:6,tip);  // ↳ Führt den Alternativzweig aus
                 }else if(k0.CtrlPressed&&k0.Keycode==Key.K)Explain("",4);  // ↳ Ende von Bedingung k0.Keycode==Key.F1
@@ -99,7 +107,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung e is InputEventKey{Pressed:true…
             return false;  // ↳ Liefert false
         }  // ↳ Ende von Bedingung !Explaining
-        if(guideTab is 2 or 4){  // ↳ Führt den Zweig aus, wenn guideTab is 2 or 4
+        if(guideTab is 2 or 4 or 9){  // ↳ Suche und Betragseingabe dürfen ihre Tastatureingabe selbst verarbeiten.
             // Let the focused Godot editor handle text. The main world has already yielded
             // input to this sheet, including pointer events over its clear/search buttons.
             if(e is InputEventMouse mouse&&FieldAt(mouse.Position))return true;  // ↳ Liefert true, falls e is InputEventMouse mouse&&FieldAt…
@@ -109,6 +117,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(e is InputEventKey k&&k.Pressed&&!k.Echo){  // ↳ Führt den Zweig aus, wenn e is InputEventKey k&&k.Pressed&&!k.Echo
             if(k.Keycode is Key.Escape or Key.F1)CloseGuide();  // ↳ Ruft CloseGuide auf, falls k.Keycode is Key.Escape or Key.F1
             else if(k.CtrlPressed&&k.Keycode==Key.K){DismissEdit();guideTab=4;}  // ↳ Sonst gilt die Bedingung k.CtrlPressed&&k.Keycode==Key.K
+            else if(k.Keycode==Key.Backspace&&guideTab==10)guideTab=6;  // ↳ Ohne Aktion zur Entscheidungskarte zurückkehren.
+            else if(k.Keycode==Key.Backspace&&guideTab==8)guideTab=costReturn;  // ↳ Aus der Woche zum gewählten Umfang zurückkehren.
             else if(k.Keycode==Key.Backspace&&!Editing){if(guideTab!=0)guideTab=0;else if(guideTrail.Count>0)guideTopic=guideTrail.Pop();else CloseGuide();}  // ↳ Sonst gilt die Bedingung k.Keycode==Key.Backspace&&!Editing
             else KeyboardAction(k);  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Bedingung e is InputEventKey k&&k…
@@ -152,7 +162,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(V.Cart?.Lines.Count>0)return ("checkout","Ware reserviert · Summe und Heimweg prüfen");  // ↳ Liefert ("checkout","Ware reserviert · Summe und…, falls V.Cart?.Lines.Count>0
         if(V.CreditWarning() is {} bill)return ("bank",bill);  // ↳ Liefert ("bank",bill), falls V.CreditWarning() is {} bill
         if(DueToday>0)return ("night",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");  // ↳ Liefert ("night",$"{DueToday} Stück heute fällig ·…, falls DueToday>0
-        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");  // ↳ Liefert ("inventory",$"Nur {V.Capacity-V.Stock}…, falls V.Capacity-V.Stock<=3
+        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {Many(V.Capacity-V.Stock,"Platz","Plätze")} frei · Vorräte prüfen");  // ↳ Knappes Lager mit „1 Platz“ in der Einzahl (BP-105.06).
         if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");  // ↳ Liefert ("coop","Versorgung prüfen · im Stall…, falls MissingCare>0
         var saline=V.SaltyBed();  // ↳ Initialisiert saline mit V.SaltyBed()
         if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");  // ↳ Liefert ("soil",Valley.Content.Goods[saline.Crop]…, falls saline!=null
@@ -164,7 +174,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(V.Stock>0)return ("sale","Ernte eingelagert · Preis und Käufer vergleichen");  // ↳ Liefert ("sale","Ernte eingelagert · Preis und…, falls V.Stock>0
         return ("work","Arbeit und Wege prüfen");  // ↳ Liefert ("work","Arbeit und Wege prüfen")
     }  // ↳ Ende von Advice
+    bool Dressing(string key)=>key=="saving"&&App.Panel=="profiles"&&closetDraft!=null;  // ↳ Die gespeicherte Hilfezuordnung außerhalb der Anprobe beibehalten
     string ShortContext(string key){  // ↳ Definiert ShortContext mit Rückgabetyp string
+        if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
+        if(Dressing(key))return "Wähle Arbeit oder Freizeit. Anziehen merkt beide Garnituren. Esc verwirft die Anprobe.";  // ↳ Den nächsten Schritt im aktiven Fenster nennen
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
             string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
@@ -194,7 +207,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Card(24,853,1550,38,Pine,12);  // ↳ Ruft Card auf
                 foreach(float cut in RibbonCuts)DrawLine(new(cut,862),new(cut,882),new Color(Botanical.Edge,.5f),1);  // ↳ Verarbeitet jedes cut aus RibbonCuts
                 string captionText=pinText!=""?pinText:ShortContext(k);  // ↳ Initialisiert captionText mit je nach pinText!="" entweder pinText oder ShortContext(k)
-                if(V.Lesson==null&&(h.Prompt||pinText!=""))Strip(227,874,captionText,()=>Explain(pinText!=""?pinKey:k,6,pinText),"Hier mehr erfahren",15);  // ↳ Ruft Strip auf, falls V.Lesson==null&&(h.Prompt||pinText!="")
+                if(V.Lesson==null&&(h.Prompt||pinText!=""))Strip(227,874,captionText,()=>Explain(pinText!=""?pinKey:k,pinText==""&&Dressing(k)?0:6,pinText),"Hier mehr erfahren",15);  // ↳ Ruft Strip auf, falls V.Lesson==null&&(h.Prompt||pinText!="")
                 Strip(1113,213,"Wissen   Strg + K",()=>Explain(k,4),"Wissen suchen");  // ↳ Ruft Strip auf
                 Strip(1338,236,pinText!=""?"Kurzinfo lösen":"Hofrat",()=>{if(pinText!="")pinText="";else Explain(k,5);},"Rat im Menü");  // ↳ Ruft Strip auf
             }else Card(24,853,190,38,Pine,12);  // ↳ Ende von Bedingung App.NoteTime<=0
@@ -274,13 +287,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==4)Knowledge(h);  // ↳ Ruft Knowledge mit h auf, falls guideTab==4
         if(guideTab==5)AdviceBoard(h);  // ↳ Ruft AdviceBoard mit h auf, falls guideTab==5
         if(guideTab==6)DecisionCard(articles[guideTopic]);  // ↳ Ruft DecisionCard mit articles[guideTopic] auf, falls guideTab==6
+        if(guideTab==10)ObjectAdvice();  // ↳ Vom ausgewählten Objekt zur konkreten Handlung wechseln.
+        if(guideTab==9)ExpenseEntry();  // ↳ Eigenen Betrag bei Bedarf eingeben.
+        if(guideTab==8)ExpenseWindow();  // ↳ Die gemeinsame Rechnung für F1 und Bauvergleich öffnen.
         if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
+        if(key=="stuhl"&&GuideTerrace?.ChairColours.InStore(App.TerracePart)==true)return ("Suche im Hof nach „Eingelagert“ oder dem Namen des Stücks. Jeder Treffer öffnet seine eigene Karte.","„Zurückstellen“ bringt es auf die Terrasse. Mit „Frei stellen“ wählst du einen neuen Ort. Ein Abbruch lässt es im Lager.");  // ↳ Der Hinweis führt auch ohne eine Weltmarke zum richtigen Stück.
+        if(key=="stuhl"&&(App.GardenMove?.Number>=ChairFinish.Table||App.TerracePart>=ChairFinish.Table))return ("„Frei stellen“ und auf die Wiese klicken. Mit Strg und Pfeiltasten zentimeterweise verschieben, am Griff drehen und mit Enter bestätigen.","„Zurückstellen“ bringt das Stück auf die Terrasse. Name, Anstrich und der Strauß am Tisch bleiben erhalten.");  // ↳ Eigene Hilfe für Tisch und Kübel.
+        if(Dressing(key))return ("Wähle Arbeit oder Freizeit. Mit den Pfeilen drehst du die Figur. Regen zeigen schaltet die Jacke zur Probe ein oder aus. Ziehe zuletzt die gewünschte Garnitur an.",  // ↳ Entwurf und Bestätigung unterscheiden
+            "Anziehen übernimmt beide Garnituren kostenlos. Esc in der Garderobe verwirft die Anprobe. Erde bleibt bis zum Morgen an der jeweiligen Kleidung.");  // ↳ Den Fachwechsel und die Dauer der Spuren erklären
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return ("Klicke auf die Wiese. Ziehe den Sockel und drehe den Schirm am goldenen Griff. Der Kreis zeigt, wie weit das Dach reicht.","Auch gefaltet bleibt der Platz zum Öffnen reserviert. „Platzieren“ oder Enter bestätigt. „Abbrechen“ verwirft die Vorschau.");  // ↳ Der Dachkreis in der Stellvorschau gilt unabhängig von der sichtbaren Faltung.
         if(key=="stuhl"&&App.GardenMove!=null)return ("Wiese anklicken, Stuhl ziehen und am goldenen Griff drehen. Mit Strg und Pfeiltasten stellst du ihn auf den Zentimeter genau.","Lass den Zugang frei. „Platzieren“ oder Enter bestätigt. Esc beendet zuerst einen laufenden Zug. „Abbrechen“ verwirft den Entwurf.");  // ↳ Die Hilfeseite beschreibt die konkrete Aktion in der freien Vorschau.
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)  // ↳ Die freie Aufstellung und der Farbentwurf haben eigene Hilfetexte.
-            return ("„Zuklappen“ verringert die Windlast. „Aufspannen“ gibt mehr Schatten. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
+            return ("„Zuklappen“ verringert die Windlast. Der Schatten am Beet hängt vom Sonnenstand ab. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
                 "Der Platz zum Öffnen bleibt reserviert. Der Modellwert ist keine reale Sicherheitsgrenze. Der Schirm schließt sich nicht von selbst und nimmt keinen Schaden.");  // ↳ Die Empfehlung bleibt eine reine Entscheidungshilfe.
         if(key=="stuhl"&&GuideTerrace!=null)  // ↳ Zeigt die Hilfe für das getroffene Möbel statt einer gemeinsamen Auswahl.
             return App.TerracePart==0?("„Frei stellen“ bringt den Schirm in den Garten, „Zum Tisch“ zurück. „Gestalten“ ändert Stoff, Kontrast, Muster oder Mast.","Die Vorlage ist kostenlos. Erst der Farbauftrag kostet Geld. Unter „Kennzeichen“ gibst du dem Schirm einen Namen."):  // ↳ Sowohl am Tisch als auch im Garten bleibt der Schirm selbst das Ziel der Gestaltung.
@@ -347,13 +367,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GuideSheet
     void GuideArticle(Opportunity e,GuidanceOptions h){  // ↳ Definiert die Aktion GuideArticle
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
+        bool closet=Dressing(e.Key);  // ↳ Das F2-Thema in der geöffneten Garderobe präzisieren
+        if(closet)e=e with{Title="Garderobe",Link="Zurück zur Anprobe",Reason=closetDraft!.Visiting?"Anprobe · Freizeitkleidung":"Anprobe · Arbeitskleidung",  // ↳ Die gewählte Garnitur im Hilfefenster anzeigen
+            Detail="Beide Garnituren eignen sich für Arbeit und Besuch. Wähle Hemd, Hose, Regenjacke und Kopfbedeckung getrennt. Die Körpermerkmale gelten für beide."};  // ↳ Nur die offene Seite ändern
         bool profile=e.Key=="settings"&&DeviceHelp;  // ↳ Nur die geöffnete Gerätehilfe erhält die konkreten Profilwerte
         if(profile)e=e with{Title="Lokales Modell",  // ↳ Verwendet dieselbe Hilfeansicht wie die übrigen Werkzeuge
             Detail=ProfileAdvice!=""?"Test ohne Hofdaten. "+ProfileAdvice:  // ↳ Zeigt den aktuellen Befund links und erhält rechts die Hilfe zum gewählten Eingabefeld.
                 "Der Benchmark prüft sechs feste Fragen ohne Hofdaten. Auch bei 6 von 6 kann eine Antwort im Spiel zu spät sein. Ob der Rat fachlich passt, prüfst du selbst.",  // ↳ Trennt die Zeitprobe von der fachlichen Bewertung
             Reason=$"Gespeichert · Dienstlimit {Device.Seconds} s · Gartenhilfe {DeviceBenchmark.GardenTime(Device)}"};  // ↳ Ein ungespeicherter Entwurf gilt noch nicht
         T(e.Title,184,227,426,28,Ink,false,true);  // ↳ Benennt die aktuelle Anleitung
-        if(profile){  // ↳ Kehrt zum unveränderten Geräteentwurf zurück
+        if(closet){  // ↳ Die kostenfreie Entscheidung vor Ort erklären
+            Button(627,205,263,45,"Zur Anprobe   ›",CloseGuide,size:17,control:"Zur Anprobe");  // ↳ Keine neue Speicherplatzansicht öffnen
+            T("KOSTENLOS · AUFTRÄGE UND LADUNG BLEIBEN ERHALTEN",185,271,731,16,Green);  // ↳ Die Folgen des Umziehens nennen
+        }else if(profile){  // ↳ Kehrt zum unveränderten Geräteentwurf zurück
             Button(627,205,263,45,"Zum Geräteprofil   ›",CloseGuide,size:17,control:"Geräteprofil anzeigen");  // ↳ Schließt nur die Hilfe
             T(Device.Enabled?"AM GERÄT ERLAUBT · BEREICHE SEPARAT FREIGEBEN":"LOKALE ANFRAGEN AM GERÄT AUS",185,271,731,16,Green);  // ↳ Zeigt die gespeicherte Freigabe unabhängig von der Testempfehlung
         }else{  // ↳ Behält für die anderen Themen den Weg zur Folgenansicht
@@ -370,7 +396,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(928,206,488,466,Pine,18);  // ↳ Ruft Box auf
         T("DEIN HOF     ·     "+Euro.Show(F.Money),954,241,436,16,Mint);  // ↳ Ruft T auf
         Hint(e.Reason,954,279,430,Milk,19,24);  // ↳ Ruft Hint auf
-        string why=guideNote!=""&&guideTrail.Count==0?guideNote:e.Block!=""?e.Block:  // ↳ Initialisiert why mit je nach guideNote!=""&&guideTrail… entweder guideNote oder e.Block!=""?e…
+        string why=closet?"Draußen trägst du die gewählte Jacke bei Regen und Schnee. Die Vorschau ändert das Wetter auf dem Hof nicht.":guideNote!=""&&guideTrail.Count==0?guideNote:e.Block!=""?e.Block:  // ↳ Initialisiert why mit je nach guideNote!=""&&guideTrail… entweder guideNote oder e.Block!=""?e…
             e.Key=="mixture"?$"Messkosten je Probe · {Euro.Show(Valley.ProbeFee(false))} oder {Euro.Show(Valley.ProbeFee(true))} im Labor.":  // ↳ Verknüpft die Teilausdrücke mit ==
             e.Key=="checkout"&&V.Cart!=null?"Guthaben nach Zahlung · "+Euro.Show(F.Money-V.TillQuote().Cost):  // ↳ Verknüpft die Teilausdrücke mit &&
             e.Key=="seed_plan"?SeedContext():  // ↳ Verknüpft die Teilausdrücke mit ==

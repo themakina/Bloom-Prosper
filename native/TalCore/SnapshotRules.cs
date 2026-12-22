@@ -64,17 +64,25 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             }else Require(sites.GetValueOrDefault(native.Id) == native, "Ortskern oder Starthof");  // ↳ Ende von Bedingung native.Kind=="wood"&&native…
         }  // ↳ Ende von Schleife über original.S.Sites
         Require(s.Fallen>=0 && s.Trees.Count==s.Sites.Count(x=>x.Kind=="apple")&&s.Trees.DistinctBy(x=>x.Id).Count()==s.Trees.Count,"Streuobst");  // ↳ Prüft „Streuobst“
+        Require(s.Trees.All(t=>(uint)t.BoughMemory<(1u<<(3*FruitTree.Spurs))),"Fruchtzweige");  // ↳ Keine unsichtbaren Bits außerhalb der sechs Zweigverläufe.
         foreach(var t in s.Trees)  // ↳ Verarbeitet jedes t aus s.Trees
             Require(sites[t.Id].Kind=="apple"&&t.Days>=0&&t.Days<f.Day&&t.LastPick>=0&&t.LastPick<=t.Days&&t.Frost is >=0 and <=FrostLedger.Blossom&&  // ↳ Prüft „Baumzustand“
                 t.Moisture is >=0 and <=4&&(t.Fruit==0?t.RipeDay==0:Valley.ValidFruit(t,sites[t.Id])&&  // ↳ Ergänzt die Argumente von Require
                 t.RipeDay>0&&t.RipeDay<=f.Day&&t.RipeDay>f.Day-7),"Baumzustand");  // ↳ Verknüpft die Teilausdrücke mit >
+        Require(Valley.OrchardValid(s),"Winterruhe oder Fallobst");  // ↳ Ruhe in zulässiger Reihenfolge, Fallobst am Baum und in der Kiste.
+        long ungraded=s.Trees.Sum(t=>(long)t.Ground);  // ↳ Auch große ungültige Mengen müssen ohne Überlauf vergleichbar bleiben.
+        if(s.Windfall is {} boxes)foreach(var box in boxes){  // ↳ Aufgelesene Früchte liegen nicht mehr unter dem Baum.
+            ungraded+=box.N;  // ↳ Bis zum Sichten zählen auch die faulen Früchte in der Kiste mit.
+            Require(!sites.TryGetValue(box.Tree,out var sourceTree)||sourceTree.Kind=="apple"&&sourceTree.Cultivar==box.Cultivar,"Herkunft des Fallobsts");  // ↳ Nach einem Abbau bleibt die Nummer gültig, ein vorhandener Baum muss zur Sorte passen.
+        }  // ↳ Ende der Kistenprüfung.
+        Require(ungraded<=s.Fallen,"Mehr Fallobst als vom Baum gefallen");  // ↳ Gesichtete oder zerfallene Früchte fehlen zu Recht im gegenwärtigen Bestand.
         Dictionary<Cell,List<Site>> occupied=[];  // ↳ Indexiert auch mehrere getrennte Konturen in einer Randzelle.
         foreach (var site in s.Sites)  // ↳ Verarbeitet jedes site aus s.Sites
         {  // ↳ Beginn von Schleife über s.Sites
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
-                    (site.Kind is "bed" or "yard" or "pot" or "chair" or "parasol" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
+                    (site.Kind is "bed" or "yard" or "pot" || ChairFinish.Linked(site.Kind) || Valley.Plannable(site.Kind))), "Bauobjekt");  // ↳ Neue Bauten nur aus Bauplänen samt Bienenstand und Offenstall. Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
             if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
             if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
@@ -87,6 +95,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         }  // ↳ Erst danach stehen alle Türen für die Prüfung bereit.
         foreach(var mast in s.Sites.Where(x=>x.Kind=="parasol"))  // ↳ Erst nach der Prüfung aller Maße und Winkel die überstehenden Dächer abgleichen.
             Require(!s.Sites.Any(x=>x.Id!=mast.Id&&mast.ParasolHits(x)),"Freier Platz für das Schirmdach");  // ↳ Dachkollisionen können auch über voneinander getrennten Bodenzellen auftreten.
+        Require(FenceTrace.ConsistentMoves(s.Sites),"Einheitliche Lage der freien Zaunlinie");  // ↳ Ein Umzug betrifft alle verbliebenen Stücke desselben Auftrags.
         foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
             Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
@@ -118,8 +127,10 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);  // ↳ Die wie bisher zugeteilten Stücke vor dem Fortsetzen prüfen.
                 valley.RememberSale();  // ↳ Erst die zugeteilte Liste kann beim nächsten Speichern verglichen werden.
             }  // ↳ Ende der Übernahme älterer Verkäufe.
+        if(loading)valley.ReleaseCanVisit();  // ↳ Stände bis 1.3.0.0: Küchen-, Kompost- oder Wassergang neben der Kanne der Hilfskraft zurücknehmen, bevor die Kannenregel prüft.
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");  // ↳ Prüft „Schaltzustände“
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");  // ↳ Prüft „Fachmarkt, Ladung oder Einkaufsbeleg“
+        Require(valley.ValidFittings(),"Einbauten, Regalplätze oder Bauteile");  // ↳ Einbauten nur an eigenen passenden Häusern mit gekauften Teilen (BP-021.32).
         Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");  // ↳ Prüft „Personal, Schicht oder Lohnzettel“
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");  // ↳ Prüft „Bloom Intelligence, Rechte oder Verhandlungsverlauf“
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");  // ↳ Prüft „Trockenperiode, Grundwasser oder Kundenvertrauen“
@@ -130,6 +141,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.GuestDay==null||s.GuestDay.Valid(s.Farm.Day),"Gästetag");  // ↳ Ein Gästetag gilt nur am laufenden Tag und in seinen Grenzen (BP-094.13).
         Require(s.Events==null||s.VillageEdition==2&&s.Events.Valid(s.Farm.Day),"Dorfkalender");  // ↳ Termine nur auf Höfen mit Dorfleben, geordnet, mit freiem Tag dazwischen und im Planungsfenster (BP-088).
         Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
+        Require(s.Soil==null||s.Soil.Valid(s.Farm.Day,s.Farm.Next),"Messungen in Saattiefe");  // ↳ Prüft Tag, Uhrzeit, Beet, Tiefe und Werte der Bodenmessungen (BP-103.15).
+        Require(valley.ValidGlass(),"Lüftung, Fensteröffner oder Schattierung im Gewächshaus");  // ↳ Prüft Teile, Zustand und Tagesprotokoll je Gewächshaus (BP-045.06/07).
         Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse oder Marktmeldungen");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11).
         Require(s.Director==null||s.VillageEdition==2&&s.Director.Valid(s.Farm.Day),"Spielleitung, Vorschläge oder Verlauf");  // ↳ Nur mit Dorfleben, Vorschläge im Fenster des Dorfkalenders (BP-088.03).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
@@ -145,7 +158,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 f.Options.Length is 7 or 14 or 28 && f.Options.Pace is 1 or 2 or 4 && f.Options.Reserve &&  // ↳ Ergänzt die Argumente von Require
                 book.Weather.ContainsKey(f.Weather) && book.Weather.ContainsKey(f.Forecast), "Hof und Zeit");  // ↳ Sucht f.Weather in book.Weather
         Require(f.Up["house"] == s.Sites.Where(x => x.Kind == "shed").Sum(x=>x.Modules) && f.Up["bag"] is 0 or 1 &&  // ↳ Prüft „Hofausstattung“
-                f.Up["water"] == 0 && f.Up["kitchen"] == s.Workshops.Count && f.Orders.Count == 0 && f.Kitchen.Count <= 3*s.Workshops.Count, "Hofausstattung");  // ↳ Verknüpft die Teilausdrücke mit ==
+                f.Up["water"] == 0 && f.Up["kitchen"] == s.Workshops.Count && f.Orders.Count == 0 && f.Kitchen.Count <= (Workshop.Slots+Workshop.Cooling)*s.Workshops.Count, "Hofausstattung");  // ↳ Verknüpft die Teilausdrücke mit ==
         Valley.CheckDiary(s);  // ↳ Ruft Valley.CheckDiary mit s auf
         Valley.CheckPacks(s);  // ↳ Ruft Valley.CheckPacks mit s auf
         Require(Valley.ValidLedger(s),"Warenbelege, Kühlzellen oder Verbrauch");  // ↳ Prüft „Warenbelege, Kühlzellen oder Verbrauch“
@@ -172,13 +185,15 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         ValidateBooks(f, s);  // ↳ Ruft ValidateBooks auf
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");  // ↳ Prüft „Hofkasse, Ratenplan oder Gegenbuchung“
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");  // ↳ Prüft „Ernteversicherung, Beitrag oder Erstattung“
+        Require(TaxBook.Valid(s),"Steuern, Vorauszahlung oder Erstattung");  // ↳ Zahlungen gleich Tagesbuch, jeder Bescheid folgt aus seinem Steuerjahr (BP-071.10).
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");  // ↳ Prüft „Haushaltsbuch“
         Require(Valley.ValidSettlement(s),"Wohnviertel, Baugrenze oder Tagesfolge");  // ↳ Prüft die Entwicklung erst nach den zugehörigen Haushaltszahlungen.
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“
+        Require(SkillBook.Valid(s),"Fertigkeiten der Hofleitung");  // ↳ Erfahrung und Tage der Fertigkeitsstufen (BP-056.08). Freischaltungen folgen daraus und werden nicht gespeichert.
         Require(Valley.ValidTakeovers(s),"Hofübergabe");  // ↳ Prüft Tage, Namen und Übergabebilanz jeder bestätigten Hofübergabe.
         Require(RuleBook.Valid(s),"Betriebsregeln oder ihr Verlauf");  // ↳ Prüft „Betriebsregeln oder ihr Verlauf“
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");  // ↳ Prüft „Betriebsrechnung“
-        Require(s.Books==null||s.Books.Assets.All(a=>a.Site==0||sites.GetValueOrDefault(a.Site)?.Kind is not ("chair" or "parasol")),  // ↳ Schirm und Stühle sind bereits im Kaufpreis der Terrasse enthalten.
+        Require(s.Books==null||s.Books.Assets.All(a=>a.Site==0||sites.GetValueOrDefault(a.Site)?.Kind is not ("chair" or "parasol" or "bistro" or "planter")),  // ↳ Schirm und Stühle sind bereits im Kaufpreis der Terrasse enthalten.
             "Terrassenteil mit eigener Anlagenkarte");  // ↳ Auch die Kennung eines noch nicht ausgebuchten Bauwerks bleibt gesperrt.
         var beds = f.Tiles.ToDictionary(b => b.Id);  // ↳ Initialisiert beds mit f.Tiles.ToDictionary(b => b.Id)
         Require(beds.Count == s.Sites.Count(x => x.Grows), "Beetanzahl");  // ↳ Prüft „Beetanzahl“
@@ -189,10 +204,12 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     (t.Last == "" || book.Crop(t.Last)) && t.Care >= 0 && t.Soil.N is >= 0 and <= 100 &&  // ↳ Ergänzt die Argumente von Require
                     t.Soil.P is >= 0 and <= 100 && t.Soil.K is >= 0 and <= 100 &&  // ↳ Ergänzt die Argumente von Require
                     t.Soil.ValidMoisture, "Beet und Boden");  // ↳ Ergänzt die Argumente von Require
+            Require((t.Soil.Layers==null||t.Soil.Layers.Day<f.Day&&t.Soil.Layers.Rest<=t.Soil.ExactMoisture*10)&&(t.Soil.BufferPh==null||s.Water.Quality!=null),"Bodenbilanz ohne abgeschlossenen Tag oder Wasserbuch");  // ↳ Weder künftige Nächte noch unbelegte pH-Werte zulassen.
             Require(t.RemainingCrop==0&&t.PickedCrop==0||t.SquareMetres>4&&book.Crop(t.Crop)&&t.Age>=book.Goods[t.Crop].Days&&  // ↳ Prüft „Teilernten“
                 t.RemainingCrop>0&&t.PickedCrop>0&&(long)t.RemainingCrop+t.PickedCrop<=  // ↳ Bereits geerntete und noch stehende Mengen teilen sich dieselbe Obergrenze.
                 Planting.For(book.Goods[t.Crop],t.SpotCount>0?0:1).On(t.SquareMetres).WithSpots(t.SpotCount).Yield+Valley.YieldRoom(t.Crop),"Teilernten");  // ↳ Bei Punktsaat begrenzen die tatsächlich gesetzten Pflanzen die Teilernte.
             Require(t.Exposure is >=0 and <=2&&(t.Crop!=""||t.Exposure==0),"Standortbelastung");  // ↳ Prüft „Standortbelastung“
+            Require(Game.ValidRotation(t,book,f.Day),"Kohlpause");  // ↳ Räumungstag und Kohlpause im gültigen Bereich (BP-040.04).
             Require(Planting.Valid(t.Density) && (t.Crop!=""||t.Density==0),"Pflanzabstand");  // ↳ Prüft „Pflanzabstand“
             Require(t.Crop == "" ? t.Age == 0 && t.Round == 0 : book.Crop(t.Crop) &&  // ↳ Prüft „Kultur“
                     t.Age >= 0 && t.Age <= book.Goods[t.Crop].Days && t.Round >= 0 &&  // ↳ Verknüpft die Teilausdrücke mit >=
@@ -204,7 +221,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         if(f.World.Open is {} request)  // ↳ Prüft „Anfrage-ID“, falls f.World.Open is {} request
             Require(request.Id>0&&request.Id<f.Next&&ids.Add(request.Id),"Anfrage-ID");  // ↳ Prüft „Anfrage-ID“
         foreach(var group in s.Zones)  // ↳ Verarbeitet jedes group aus s.Zones
-            Require(group.Id>0&&group.Id<f.Next&&ids.Add(group.Id)&&book.Crop(group.Crop)&&group.Beds.Count>0&&  // ↳ Prüft „Beetgruppe“
+            Require(group.Id>0&&group.Id<f.Next&&ids.Add(group.Id)&&book.Crop(group.Crop)&&group.Beds.Count>0&&group.Rank is >=0 and <=6&&  // ↳ Nur die Hofvorgabe und die sechs gültigen Arbeitsstufen zulassen.
                 group.Beds.SequenceEqual(group.Beds.Distinct().Order())&&group.Beds.All(beds.ContainsKey),  // ↳ Ruft group.Beds.SequenceEqual auf
                 "Beetgruppe");  // ↳ Übergibt "Beetgruppe"
         var counts = new Dictionary<(string,int),int>();  // ↳ Initialisiert counts mit ein neues Objekt vom Typ Dictionary<(string,int),int>
@@ -218,10 +235,12 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             var key = (lot.K, lot.Q);  // ↳ Initialisiert key mit (lot.K, lot.Q)
             counts[key] = checked(counts.GetValueOrDefault(key) + lot.N);  // ↳ Setzt counts[key] auf checked(counts.GetValueOrDefault(key) +…
         }  // ↳ Ende von Schleife über s.Lots
+        Valley.ValidatePasture(s,ids);  // ↳ Offenställe, Tiere, Heu- und Mistbilanz der Weidetiere (BP-052.02, 048.02).
         Require(InspectionBook.Valid(s),"Prüfplan oder Chargenprotokoll");  // ↳ Prüft „Prüfplan oder Chargenprotokoll“
         Valley.ValidateWorkshops(s,ids);  // ↳ Ruft Valley.ValidateWorkshops auf
         Valley.ValidateFlocks(s,ids);  // ↳ Ruft Valley.ValidateFlocks auf
         Valley.ValidatePools(s);  // ↳ Ruft Valley.ValidatePools mit s auf
+        Valley.ValidateApiary(s);  // ↳ Bienenstände, Völker und Honigbilanz (BP-052.01).
         foreach (var k in book.Goods.Keys)  // ↳ Verarbeitet jedes k aus book.Goods.Keys
             for (int q = 0; q < 3; q++)  // ↳ Wiederholt den Schritt, solange q < 3
                 Require(f.Stock(k, q) == counts.GetValueOrDefault((k, q)), "Chargensumme");  // ↳ Prüft „Chargensumme“
@@ -250,10 +269,11 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             foreach (var key in book.Goods.Keys)  // ↳ Verarbeitet jedes key aus book.Goods.Keys
             {  // ↳ Beginn von Schleife über book.Goods.Keys
                 if (r.Delta.ContainsKey(key)) { priced.Add(key); continue; }  // ↳ Führt den Zweig aus, wenn r.Delta.ContainsKey(key)
+                if (!priced.Contains(key) && Pasture.IsGood(key)) continue;  // ↳ Wolle, Garn, Milch und Käse haben erst ab ihrem ersten Tagespreis einen Verlauf.
                 // Products added after the recorded day had no price on that day.
                 Require((r.Day < s.Packs!.Since || !priced.Contains(key)) && Valley.Library.Recipes.ContainsKey(key) ||  // ↳ Prüft „Fehlender Tagespreis“
-                        r.Day < s.Fishery!.Since && Fishery.IsProduct(key) ||  // ↳ Verknüpft die Teilausdrücke mit &&
-                        (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key)), "Fehlender Tagespreis");  // ↳ Verknüpft die Teilausdrücke mit &&
+                        r.Day < s.Fishery!.Since && Fishery.IsProduct(key) || !priced.Contains(key) && Apiary.IsGood(key) ||  // ↳ Fische ab dem Teich, Honig und Wachs ab ihrem ersten Tagespreis im Spielstand.
+                        (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key) || key == Valley.Wildflower), "Fehlender Tagespreis");  // ↳ Beetkulturen, Baumfrüchte und Wiesenblumen eines älteren Spielstands haben erst ab ihrem ersten Tagespreis eine Preisreihe.
             }  // ↳ Ende von Schleife über book.Goods.Keys
         }  // ↳ Ende von Schleife über f.Reports
     }  // ↳ Ende von ValidateBooks
@@ -282,9 +302,10 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             if(a.Shopping is {} purchase)  // ↳ Prüft „Einkaufsbeleg“, falls a.Shopping is {} purchase
                 Require(i>=2&&a.Visits>0&&purchase.Units is >=1 and <=24&&purchase.K!=null&&  // ↳ Prüft „Einkaufsbeleg“
                         Valley.Content.Goods.ContainsKey(purchase.K)&&Valley.Produce(purchase.K),"Einkaufsbeleg");  // ↳ Sucht purchase.K in Valley.Content.Goods
+            Require(a.ValidClothes,"Garderobe");  // ↳ Getrennte Arbeitskleidung nur an der Hoffigur laden
             Require(a.Next is Cell p ? v.Map.Edge(a.At, p) : a.Alpha == 0, "Laufschritt");  // ↳ Prüft „Laufschritt“
             Require(a.Work == 0 || a.Next == null && a.Jobs.Count > 0 && a.Jobs[0].Goal == a.At &&  // ↳ Prüft „Arbeitszeit“
-                    a.Work < Valley.Length(a.Jobs[0]), "Arbeitszeit");  // ↳ Verknüpft die Teilausdrücke mit <
+                    (a.Jobs[0].Tool=="aisle"?i==0&&v.ValidAisle(a.Jobs[0]):a.Work < Valley.Length(a.Jobs[0])), "Arbeitszeit");  // ↳ Verknüpft die Teilausdrücke mit <
             Require(a.Jobs.Count <= (i == 0 ? 129 : i == 1 ? 2 : 1) &&  // ↳ Prüft „Arbeitsliste“
                     (i != 1 || v.Shift || !v.HelperPresent || v.PendingPurchase is {Courier:true,Carrier:1} || v.S.Shifts>0&&v.S.Shifts==v.F.Day-1), "Arbeitsliste");  // ↳ Ergänzt die Argumente von Require
             Require(a.Jobs.All(j=>j.PourLeft==0&&j.PourGoal==0||i==0&&j.Tool=="water"&&j.PourGoal is >=0 and <=100&&j.PourGoal%.1m==0&&j.DoseLitres==null&&j.PourLeft>0&&j.PourLeft%.01m==0&&  // ↳ Prüft „Gießrest“
@@ -298,6 +319,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
             Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");  // ↳ Prüft „Beetkontur“
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");  // ↳ Prüft „Mähbereich“
+            Require(a.Jobs.All(j=>j.Supply==null||i==0&&j.Tool=="purify"),"Stromangebot der Aufbereitung");  // ↳ Keine Speicherentnahme durch andere Aufträge oder Personen.
+            Require(a.Jobs.All(j=>j.WaterCap==null||i==0&&j.Tool=="water"&&RuleBook.ValidCap(j.WaterCap.Value)&&j.PourLeft<=j.WaterCap.Value),"Hoflimit der Gießarbeit");  // ↳ Nur für den Gießauftrag der Hofleitung sind bestätigte Grenzen zulässig.
+            Require(a.Jobs.All(j=>j.NeedCap==null||i==0&&j.ValidNeedCap(v.F.Find(j.Id))),"Bedarfsgrenze des Pflegewegs");  // ↳ Nur echte eigene Bedarfsaufträge dürfen die gespeicherte Menge tragen.
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidPour(j.DoseLitres,v.F.Find(j.Id))),"Wassermenge");  // ↳ Prüft „Wassermenge“
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");  // ↳ Prüft „Gießziel“
             Require(a.Jobs.All(j=>(j.Line==0||i==0&&j.Tool=="sow"&&j.Line>0)&&(j.Mate==0||i==0&&j.Tool=="cross"&&j.Mate>0)),"Zuchtauftrag");  // ↳ Prüft „Zuchtauftrag“
@@ -370,11 +394,23 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     Require(i==0&&v.ValidBreak(job),"Ruhezeit oder Verpflegung");  // ↳ Prüft „Ruhezeit oder Verpflegung“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool is "rest" or "meal" or…
+                if(job.Tool=="aisle"){  // ↳ Das Besuchsziel gehört nur zum gerade betretenen eigenen Gewächshaus.
+                    Require(i==0&&v.ValidAisle(job),"Ziel im Gewächshaus");continue;  // ↳ Rückwege und Haltepunkte prüfen.
+                }  // ↳ Pflegeaufträge bleiben unverändert.
                 if(job.Tool=="sit")continue;  // ↳ Die gesamte Pausenfolge wurde bereits vor den Sonderfällen geprüft.
+                if(Pasture.Job(job.Tool)){  // ↳ Arbeiten bei den Weidetieren (BP-052.02): nur die Spielfigur, allein oder nach dem Gang zum Brunnen.
+                    Require(i==0&&a.Jobs[^1]==job&&(a.Jobs.Count==1||a.Jobs.Count==2&&job.Tool=="pas_water"&&a.Jobs[0]==new TaskOrder("fill",v.Well.Door,v.Well.Id))&&  // ↳ Genau die vorgemerkte Reihenfolge.
+                        v.ValidPastureWork(job),"Weidetiere");  // ↳ Form, Ziel und feste Bedingungen wie bei der Ankunft.
+                    continue;  // ↳ Wechselt zum nächsten Durchlauf
+                }  // ↳ Ende der Weidetiere.
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){  // ↳ Führt den Zweig aus, wenn job.Tool.StartsWith("fish_"…
                     Require(i==0&&a.Jobs.Count==1&&v.ValidFishing(job),"Fischerei");  // ↳ Prüft „Fischerei“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool.StartsWith("fish_"…
+                if(Apiary.Job(job.Tool)){  // ↳ Arbeiten am Bienenstand (BP-052.01).
+                    Require(i==0&&a.Jobs.Count==1&&v.ValidBeeWork(job),"Imkerei");  // ↳ Nur die Spielfigur, allein und genau in der vorgemerkten Form.
+                    continue;  // ↳ Wechselt zum nächsten Durchlauf
+                }  // ↳ Ende der Arbeiten am Bienenstand.
                 if(job.Tool=="earth")continue; // Exact plan and time validated by ValidEarth.  // ↳ Wechselt zum nächsten Durchlauf, falls job.Tool=="earth"
                 if(job.Tool=="deliver")continue; // Exact order and quantities validated by ValidPayload.  // ↳ Wechselt zum nächsten Durchlauf, falls job.Tool=="deliver"
                 if(job.Tool=="return"){  // ↳ Führt den Zweig aus, wenn job.Tool=="return"

@@ -1,9 +1,9 @@
 # Bloom & Prosper von A bis Z
 
-**Windows x64 · 1.4.0.0**
+**Windows x64 · 1.6.0.0**
 [Spiel herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Erste Schritte](WEITENTAL.md) · [Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Startseite](README.md)
 
-Hier findest du 314 Stichwörter zur spielbaren Windows-Ausgabe. Wähle einen Buchstaben oder suche mit **Strg + F** zum Beispiel nach „Ernte“, „Ansehen“ oder „Kassenprognose“. Ein Klick auf das Stichwort führt zur passenden Anleitung.
+Hier findest du 376 Stichwörter zur spielbaren Windows-Ausgabe. Wähle einen Buchstaben oder suche mit **Strg + F** zum Beispiel nach „Ernte“, „Ansehen“ oder „Kassenprognose“. Ein Klick auf das Stichwort führt zur passenden Anleitung.
 
 ## Stichwörter
 
@@ -19,6 +19,10 @@ Wähle „Abbauen“ am eigenen Objekt und bestätige erst nach der Prüfung. Vo
 
 Prüfe vor der Kündigung die Kasse. Bei einem Teilzeitvertrag kostet die Abfindung einen Schichtlohn, bei Vollzeit zwei.
 
+**[Abfüllen mit Glasheber, Trichter und Bürste](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche)** · Verarbeitung
+
+Kaufe in der Einkochküche unter „Abfüllen“ einmal für den Hof den Glasheber für 7,90 €, den Einmachtrichter für 4,90 € und die Flaschenbürste für 3,40 €. Der Glasheber stellt am vollen Herd ein fertiges Glas auf die Abkühlfläche. Mit dem Trichter reicht der Topfrest nach 13 Ansätzen Apfelmus für ein Restglas. Mit der Bürste kommen leere Saftflaschen zurück, zwei von dreien lassen sich wieder befüllen.
+
 **[Abholfrist für Vorbestellungen](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)** · Einkauf
 
 Meldet das Marktpostfach die Ankunft deiner Vorbestellung, prüfe die Abholfrist unter Vorbestellungen. Hole einen früheren bezahlten Einkauf zuerst ab. Lässt du die Frist der unbezahlten Vorbestellung verstreichen, geht die Ware kostenlos zurück.
@@ -31,6 +35,10 @@ Wenn dein Einkauf mehrere Wege braucht, verlade die Ware an der Ausgabe in Etapp
 
 Gib die Abholung vor dem Verladen an der Rampe frei, wenn Mira mit gebuchter Schicht und freiem Weg übernehmen soll. Ist eine Ladung bereits unterwegs, warte das Entladen ab und hole dann den Rest selbst.
 
+**[Abholungen in der Prognose](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag)** · Betriebsrechnung
+
+Öffne J → Betrieb → Prognose → Abholungen, um die Zusagen aus Lieferverträgen für die nächsten sieben Tage zu sehen. Wähle einen Abend und „Abholabend prüfen“, mit „Zur Prognose“ kommst du zum selben Tag zurück. Bei Tagespreis setzt die Vorschau den heutigen Kurs an.
+
 **[Absatzwege vergleichen](docs/Weitental2/FRISCHE.md#die-ersten-radieschen-verkaufen)** · Verkauf
 
 Öffne unter Handel → Lieferungen die Chargen und wähle für ein Los Vergleichen. Mit Mindestens setzt du eine Untergrenze für die Stückzahl und mit Höchstens ein Zeitlimit bis zur letzten Übergabe. Plane Zeit für den Rückweg zusätzlich ein.
@@ -39,9 +47,17 @@ Gib die Abholung vor dem Verladen an der Rampe frei, wenn Mira mit gebuchter Sch
 
 Schau im Hofbuch unter „Betrieb → Anlagen“ nach, was beispielsweise ein Gebäude oder eine Kühlanlage gekostet hat. Vergleiche Kaufdatum, bisherige Abschreibung und Zeitwert.
 
+**[Ältere Belege suchen](docs/Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen)** · Spielhilfen
+
+Wähle unter Esc → Bloom Intelligence → Gespräche einen Haushalt oder Betrieb und frage im Suchfeld etwa „Welche Äpfel wurden bezahlt?“ oder „Radieschen Fehlmenge“. Neben den zwölf jüngsten Gesprächen findet die Suche je Ware und Ausgang den letzten älteren Beleg.
+
 **[Anbaukosten vergleichen](docs/Weitental2/SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet)** · Anbau
 
 Merke dir im Pflanzenbuch eine Kultur, öffne eine zweite und wähle Kosten und Erlös. Du vergleichst die erste volle Ernte zum heutigen Dorfpreis abzüglich der Saatkosten. Wege, Dünger und weitere Ernten kommen in dieser Rechnung noch nicht vor.
+
+**[Andere Gebote vergleichen](docs/Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen)** · Verkauf
+
+Öffne beim Verhandeln „Andere Gebote“. Für dieselbe Menge und Güte siehst du die Erstgebote erreichbarer Haushalte mit Betrag und Weg. In der ersten oder zweiten Runde lässt „Mitbieten lassen“ zwei Haushalte zu einem gemeinsamen Stückpreis bieten. Ware wird erst reserviert, wenn du die Lieferung freigibst.
 
 **[Anfangen oder weiterspielen](WEITENTAL.md#deinen-hof-starten)** · Spielstart
 
@@ -75,9 +91,21 @@ Unter „Obsternte“ kannst du Äpfel zu Mus, Saft, Gelee oder Apfelkraut verar
 
 Öffne mit U die Gartenroute und wähle bei angehaltener Uhr einen offenen Halt auf der Karte. Mit Früher und Später tauschst du nur gleichartige Aufgaben, mit Auslassen entfernst du einen Halt aus dem Entwurf. Das begonnene Ziel bleibt fest, und den Vorschlag unter Kürzere Route suchen kannst du vor der Übernahme prüfen.
 
+**[Arbeitslohn in der Ware](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)** · Betriebsrechnung
+
+Öffne Hofbuch → Betrieb → Produkte und wähle „Warum?“ bei einer Ernte aus dem Team. Unter „Bestand heute“ steht, wie viel Arbeitslohn die vorhandene Ware bereits enthält. Beginnt Mira einen Verkauf abends und liefert morgens, teilt sich ihr Schichtlohn auf die Stücke beider Tage auf.
+
 **[Arbeitstempo der Figur](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Bedienung
 
 Vergleiche unter Ausruhen die Bedürfnisse jetzt und beim Aufstehen. Steigt Hunger, Durst oder Müdigkeit über 75 %, dauern etwa Gießen und Ernten länger. Im Schlaf sinkt die Müdigkeit, Hunger und Durst steigen weiter.
+
+**[Arbeitstöne und Windpfeifen](docs/Weitental2/SPIELTIPPS.md#ton-und-musik)** · Einstellungen
+
+Hör beim Düngen, Jäten und Bauen auf die eigenen Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp. Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, zeigt die Windkarte die Stelle golden.
+
+**[Ausführliche Arbeitsliste](docs/Weitental2/SPIELTIPPS.md#ton-und-musik)** · Arbeitsplan
+
+Schalte unter F4 die „Ausführliche Arbeitsliste“ ein und speichere das Profil. Mit U siehst du die Reihenfolge der Aufträge für jede Person, mit „Weiter“ blätterst du. Ein Klick auf die Meterangabe schaut zum Ziel, unter „Meldungen“ steht, warum es an einer Stelle hakt.
 
 **[Aushilfen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)** · Personal
 
@@ -119,6 +147,14 @@ Beim Tageswechsel, beim Aufwachen nach einer Ruhepause und über Speichern und b
 
 Sichere mit „Vormerken“ die Lage eines Gebäudes oder den Verlauf eines Wegs, auch wenn dein Geld noch nicht reicht. Du kannst den Entwurf später öffnen und ändern. Erst der Auftrag löst den Kauf aus.
 
+**[Bauentwurf fortsetzen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof)** · Bauen
+
+Hast du einen Entwurf auf der Wiese unterbrochen, um ein anderes Angebot anzusehen, holt Strg + Y seine Größe, Drehung und Lage zurück. Bei Bäumen und Kübeln bleibt auch die gewählte Pflanze erhalten. Prüfe vor „Platzieren“ den aktuellen Lagerbestand und den Preis.
+
+**[Baugebühr](docs/Weitental2/SPIELTIPPS.md#was-kostet-ein-weiteres-gewächshaus)** · Bauen
+
+Für jedes weitere Gewächshaus oder jeden weiteren Schuppen verlangt die Gemeinde je Haus derselben Art, das schon steht oder abgesteckt ist, die Hälfte des Grundpreises. Das zweite Gewächshaus kostet so 207 €, das dritte 276 €, der zweite Schuppen 127,50 €. Versetzen und weitere Module eines Schuppens kosten keine Gebühr, Rückkauf und Abbau erstatten sie nicht.
+
 **[Baumaterial bestellen und Rücklage festlegen](docs/Weitental2/SPIELTIPPS.md#bauen-und-material-einkaufen)** · Bauen
 
 Öffne an der eigenen Baustelle Material prüfen und wähle den nächsten Schritt oder den Gesamtbau. Bei 32 € Guthaben und 12 € Rücklage verplant der Vorschlag höchstens 20 € für diese Direktbestellung. Über Bestellung prüfen passt du im Fachmarkt die Mengen an, erst Direkt bestellen belastet deine Kasse.
@@ -145,7 +181,7 @@ Wähle unter „Bauen“ etwa den Geräteschuppen und schalte auf „Eigenbau“
 
 **[Bauteile verkaufen](docs/Weitental2/SPIELTIPPS.md#einen-ausbau-bezahlen)** · Hofkasse
 
-Prüfe in der Hofkasse den Restwert eines abbaubaren Gebäudes. Findest du einen zahlungskräftigen Haushalt, kannst du zum Beispiel den Schuppen für die Hälfte des Baupreises abgeben. Bei der Auszahlung verschwindet das Gebäude und du kannst es nicht mehr nutzen.
+Prüfe in der Hofkasse den Restwert eines abbaubaren Gebäudes. Findest du einen zahlungskräftigen Haushalt, kannst du zum Beispiel den Schuppen für die Hälfte des Baupreises abgeben. Im Ratenplan vergleichst du unter „Restrukturierung“ mit „Bauteilverkauf prüfen“ das Angebot mit der möglichen Abendrate. Erst „Abbauen und verkaufen“ entfernt das Gebäude.
 
 **[Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau)** · Bauen
 
@@ -157,7 +193,7 @@ Wähle mit F4 eines von zwei Profilen und passe Schrift, Kontrast, Bewegungen un
 
 **[Beet anlegen](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur)** · Anbau
 
-Öffne Beete auf freiem, ebenem Boden. Mit „Rechteck“ passen auf 6 × 4 m ohne Lücken sechs Standardbeete, mit „Gruppen“ setzt du die Beete einzeln. Für eine eigene Fläche wählst du „Umriss“ oder „Punkte“ und anschließend „Vormerken“ oder „Beete anlegen“.
+Öffne Beete auf freiem, ebenem Boden. Im Reiter „Beetgruppe“ passen mit „Rechteck“ auf 6 × 4 m ohne Lücken sechs Standardbeete, mit „Stempel“ setzt du die Beete einzeln. Für eine eigene Fläche wählst du „Umriss“ oder „Punkte“ und anschließend „Vormerken“ oder „Beete anlegen“.
 
 **[Beet umbauen](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof)** · Anbau
 
@@ -169,15 +205,19 @@ Räume vor dem Zusammenlegen alle Teilflächen und warte laufende Arbeiten ab. M
 
 **[Beetformen](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an)** · Anbau
 
-Ziehe unter Oval die Breite und Höhe eines Einzelbeets auf oder drehe ein Dreieck mit R. Für eine Freiform setzt du mindestens drei Ecken, ergänzt sie über das Plus und entfernst sie mit Entf. Vermeide gekreuzte Kanten und beachte, dass angeschnittene Meterzellen für andere Bauvorhaben belegt bleiben.
+Ziehe unter Einzelformen → Oval die Breite und Höhe eines Einzelbeets auf oder drehe ein Dreieck mit R. Für eine Freiform setzt du mindestens drei Ecken, ergänzt sie über das Plus und entfernst sie mit Entf. Vermeide gekreuzte Kanten und beachte, dass angeschnittene Meterzellen für andere Bauvorhaben belegt bleiben.
 
 **[Beetpinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur)** · Anbau
 
-Ziehe unter Beete einen zusammenhängenden Strich für ein Beet oder male getrennte Inseln. Mit Strg + Mausrad änderst du die Breite. Ist ein Teil gesperrt, entferne die Überschneidung mit dem Radierer und prüfe den Entwurf erneut.
+Öffne Beete → Einzelformen → Pinsel. Mit „Malen“ ziehst du runde Striche von 10 bis 300 cm Breite, mit „Kontur“ den Rand in einem Zug, mit „Radierer“ schneidest du eine Bucht vom Rand aus. Getrennte Inseln werden eigene Beete. Mit Strg + Mausrad änderst du die Breite, das Raster „1 m“ malt ganze Quadratmeter. Ist ein Teil gesperrt, entferne die Überschneidung mit dem Radierer und prüfe den Entwurf erneut.
 
 **[Beetvergleich](docs/Weitental2/SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen)** · Anbau
 
 Wähle im Hofbuch zwei noch wachsende Beete derselben Kultur und vergleiche etwa Bewässerung, Abstand oder Standort. Du kannst bis zur Ernte verfolgen, wie viel du eingesetzt und geerntet hast. Beendest du die Beobachtung früher, bleiben die bisherigen Werte im Versuchsarchiv.
+
+**[Befallswege](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte)** · Pflege
+
+Öffne unter Vegetation → Pflanzenverlauf die Befallswege. Ein befallenes Freilandbeet derselben Kultur kann bei passendem Wetter Falschen Mehltau bis zu 4 m und Blattläuse bis zu 3 m weitergeben. Pflege bei Bedarf auch das genannte Nachbarbeet, denn die Behandlung wirkt nur auf das ausgewählte Beet.
 
 **[Begriffe nachschlagen](WEITENTAL.md#hilfe-und-tastenkürzel)** · Spielhilfen
 
@@ -193,7 +233,7 @@ Wenn du mit Insolvenz und Sanierung spielst, kannst du zusätzlich die Betriebsa
 
 **[Betriebsregeln](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Hofbuch
 
-Lege bis zu zwölf Regeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Personalausfall oder Vertrag an. Bestimme, wann der Hof dich warnen soll und wie häufig am Tag. Je nach Auslöser kannst du zusätzlich Vorschläge oder eine automatische Reaktion wählen.
+Lege bis zu zwölf Regeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Personalausfall oder Vertrag an. Bestimme, wann der Hof dich warnen soll und wie häufig am Tag. Je nach Auslöser kannst du zusätzlich Vorschläge oder eine automatische Reaktion wählen. Unter Regeln → Vorrang ordnest du die Regeln in sechs Stufen, eine Feuchteregel begrenzt mit „Hofverbrauch heute“ den Wasserverbrauch des ganzen Hofs.
 
 **[Bewerbungen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)** · Personal
 
@@ -206,6 +246,10 @@ Vergleiche Kasse, Vorräte, laufende Produktion, Lagerware und Anlagen mit Kredi
 **[Bildzeiten messen](docs/Weitental2/GRAFIK.md#eigene-messung)** · Einstellungen
 
 Starte mit F3 den Leistungsmonitor und schließe zum Messen das Menü. Nach 100 Bildern siehst du den 1-Prozent-Tiefwert. Mit F7 sicherst du bis zu 600 Bildzeiten und findest die Datei über Grafik und Leistung → Messordner öffnen.
+
+**[Blattbild](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte)** · Pflege
+
+Klicke auf ein bepflanztes Beet und wähle „Blattbild“ oder Standort → Pflanzenverlauf → Blattbild. Unter „Welke“ vergleichst du Feuchte und Mindestwert, der Tropfen zeigt Wasserbedarf an. Bei Wellen prüfst du „Wurzelstau“ und gießt bei Staunässe nicht nach.
 
 **[Bloom Intelligence freigeben](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Einstellungen
 
@@ -231,9 +275,21 @@ Senke den Boden ab und nutze die gewonnene Erde beim Aufschütten. Hebst du 2 ×
 
 Wähle „Glätten“, wenn der Übergang zwischen zwei Höhen zu steil ist. Mit „Nullhöhe“ setzt du die markierte Fläche auf ihre Ausgangshöhe zurück.
 
+**[Boden lockern](docs/Weitental2/SPIELTIPPS.md#woher-kommt-die-saat-auf-der-wiese)** · Pflege
+
+Kaufe im Fachmarkt die Grabegabel und hole sie ab. Wähle unter Vegetation → Standort einen verdichteten Meter auf deiner Wiese oder im Freilandbeet, unter Spielregeln → Samenwege & Boden zeigt die Karte Spuren und Verdichtung. „Mit Grabegabel lockern“ bearbeitet genau diese Stelle.
+
+**[Bodenbilanz](docs/Weitental2/SPIELTIPPS.md#wo-trocknet-der-boden-zuerst)** · Bewässerung
+
+Schalte unter Vegetation → Spielregeln das Mikroklima mindestens auf Stufe 1 und die Wasserreserve ein, dann übernimmt ein neues Beet die Feuchte seiner Fläche. Wähle nach einer Nacht unter Standort → Feuchte ein Beet und öffne „Bodenbilanz“. Dort verfolgst du, wie Wasser versickert, wieder aufsteigt und durch Verdunstung und Wurzeln verloren geht.
+
 **[Bodenfeuchte prüfen](docs/Weitental2/SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen)** · Bewässerung
 
 Öffne Wasser und wähle Alle Beete vergleichen. Du siehst, welche Beete die nötige Feuchte noch nicht erreichen. Prüfe bei dunklen Gießstellen zusätzlich den Pflanzenrat, denn die Wurzelzone kann noch zu trocken sein.
+
+**[Bodentemperatur zur Aussaat](docs/Weitental2/SPIELTIPPS.md#wann-ist-der-boden-warm-genug-für-tomaten)** · Anbau
+
+Tomaten, Kürbis, Sonnenblumen, Buschbohnen, Zucchini, Basilikum, Gurken und Wassermelonen keimen nur in warmem Boden. Wähle ein freies Beet, dann „Saatgut wählen“ und „Bedarf & Einkauf“. Der Saatplan nennt Saattiefe und Keimgrenze, bei Tomaten etwa „1 cm tief · keimt ab 10 °C“.
 
 **[Brunnen auffüllen lassen](docs/Weitental2/SPIELTIPPS.md#pflanzen-und-wasser)** · Bewässerung
 
@@ -262,6 +318,10 @@ Unter „Wirkungskette“ im Hofbuch siehst du den Nässewert. Regen bringt drei
 **[Deckungsbeitrag](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)** · Betriebsrechnung
 
 Öffne ein verkauftes Produkt und wähle „Warum?“. Dort siehst du, wie viel vom Erlös nach Herstellkosten und Verkaufslohn übrig bleibt. So kannst du auch Miras Anteil an einem Verkauf prüfen.
+
+**[Dienste und Kühlware im Liefervertrag](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag)** · Verkauf
+
+Öffne im Liefervertrag „Dienste“ und wähle einen Abend, um zu sehen, ob am Abholtag jemand ernten kann. Fehlt eine Schicht, prüfst und buchst du über „Personal“ eine Vertretung. Unter „Kühlware“ vergleichst du je Abend eine Charge und die Heimfahrt mit der Haltbarkeit bis zur Abholung.
 
 **[Dienstplan](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)** · Personal
 
@@ -319,6 +379,10 @@ Prüfe am Stall die Haltbarkeit der ältesten Eier und schaffe genug Lagerplatz.
 
 Bringe die benötigten Teile bis zum Zugang und schließe die Lieferung ab. Montiere am Schuppen erst das Fundament, dann den Rahmen und zuletzt Dach und Tor. Fehlt Material, kannst du nur die bereits versorgten Schritte ausführen.
 
+**[Eigene Vorhaben pausieren](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)** · Spielhilfen
+
+Wähle unter Mehr → Möglichkeiten → Eigene Vorhaben ein Ziel. „Frei spielen“ blendet den Hinweis aus und führt zum Hof zurück. Nach dem Laden heftest du es über Mehr → Möglichkeiten → Vorhaben pausiert → Wieder anheften erneut an, „Vorhaben abwählen“ löscht die Wahl.
+
 **[Einkaufsbudget](WEITENTAL.md#im-fachmarkt-einkaufen)** · Einkauf
 
 Setze für den Marktwagen ein Ausgabenlimit. Reicht das Geld für deine Liste nicht aus, öffne Rest prüfen und suche eine passende Teilmenge. Dort erkennst du auch Hindernisse wie eine fehlende Einkochküche für Gläser.
@@ -341,11 +405,15 @@ Wähle auf der Begrüßungskarte Weg zeigen, um dich bis zum ersten Verkauf begl
 
 **[Einzellieferung durch Mira](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)** · Transport
 
-Wenn an der Ausgabe eine bezahlte Bestellung wartet und Mira frei und ohne Schicht ist, kannst du sie für 3,50 € mit einer Handladung losschicken. Prüfe die angezeigte Stückzahl, denn für den Rest brauchst du weitere Wege.
+Wartet an der Ausgabe eine bezahlte Bestellung und ist Mira frei, legst du fest, wie viele Stücke sie mitnimmt und ob sie sofort oder ab 9, 13 oder 17 Uhr lädt. Prüfe die Wegzeit. Mit „Zustellen“ zahlst du 3,50 € und belegst Mira bis zur Übergabe, den Rest holst du danach selbst ab.
 
 **[Entscheidungsprotokoll](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Spielhilfen
 
 Öffne unter Esc → Bloom Intelligence → Talgeschehen die Liste „Zuletzt entschieden“. Prüfe bei den letzten 24 Entscheidungen, ob die Wahl von dir, dem Spielkern oder dem lokalen Modell kam. Die Liste bleibt beim Laden erhalten.
+
+**[Erbsensorte im Gasthaus](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel)** · Dorfleben
+
+Nimm die Einladung des Gasthauses für eine benannte Erbsensorte aus eigener Zucht an und liefere an zwei verschiedenen Tagen Erbsen dieser Linie. Danach steht der Sortenname auf der Speisekarte. Im nächsten Jahr wählst du an der Speisekarte „Sortenwunsch“ und eine freie Charge derselben Linie aus Haus oder Kühlzelle.
 
 **[Ergebnis je Quadratmeter](docs/Weitental2/SPIELTIPPS.md#was-dir-die-quoten-sagen)** · Betriebsrechnung
 
@@ -381,7 +449,11 @@ Markiere mehrere reife Beete und vergleiche unter U → Gartenroute die Ladungen
 
 **[Ernteversicherung](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet)** · Hofkasse
 
-Unter J → Hofkasse → Versicherung → Schadensbelege kannst du die letzten acht Fälle nachschlagen. Schließe unter „Police“ vor der Aussaat im Freiland die Police ab, solange weder trockene noch nasse Tage herrschen. Du zahlst für wachsende Beete jede Nacht Beiträge. Bei der Ernte ersetzt die Police 70 % des belegten Mengen- und Güteschadens durch Trockenheit oder Fäulnis infolge von Staunässe zum Grundpreis der Ware. Bei mehreren Erntefahrten rechnet die Versicherung die gesamte Runde mit dem letzten Korb ab.
+Schließe unter J → Hofkasse → Versicherung → Police vor der Aussaat im Freiland die Police ab, solange weder trockene noch nasse Tage herrschen. Du zahlst für wachsende Beete jede Nacht Beiträge. Bei der Ernte ersetzt die Police 70 % des belegten Mengen- und Güteschadens durch Trockenheit oder Fäulnis infolge von Staunässe zum Grundpreis der Ware. „Mit Spätfrost abschließen“ deckt auch Spätfrost, je nach Stufe für 0,5 %, 1 % oder 1,5 % zusätzlich je Wachstumsnacht im Frühling ab dem zweiten Jahr. Unter „Schadensbelege“ findest du die letzten acht Fälle.
+
+**[Erste Abholung verschieben](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag)** · Verkauf
+
+Lege vor der Zusage eines Liefervertrags unter „Erste Abholung“ den ersten Abend fest, schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl. Die Folgeabende, die Warnung vor fehlender Ware und die Belastung bei einem Ausfall verschieben sich mit. Prüfe die Vorschau, bevor du zusagst.
 
 **[Essen am Haus](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Bedienung
 
@@ -395,6 +467,10 @@ Unter J → Hofkasse → Versicherung → Schadensbelege kannst du die letzten a
 
 Besuche über den Lernweg Erster Einkauf die Markthalle. Mit Katalog & Suche → Zum Regal findest du den Artikel. Gehe für den Tagespreis näher ans Regal und packe dort die gewünschte Menge ein.
 
+**[Fallobst auflesen und sichten](docs/Weitental2/SPIELTIPPS.md#was-mache-ich-mit-fallobst)** · Obstbau
+
+Klicke einen Baum mit Fallobst mit der rechten Maustaste an und wähle „Fallobst auflesen“, deine Figur sammelt alles in die Fallobstkiste. Am Landhaus sortiert „Fallobst sichten“ gesunde Früchte in Güte B ins Lager und faule aus. Sichte bald, denn in der Kiste fault das Obst weiter.
+
 **[Fanggrenzen](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten)** · Tiere
 
 Am Dorfsee darfst du insgesamt zwei Fische pro Tag mitnehmen, wobei zwei ausgewachsene Tiere je Art im See bleiben. Im eigenen Teich kannst du ohne Tageskarte und Tagesgrenze angeln. Lass für Nachwuchs mindestens zwei Alttiere derselben Art zurück.
@@ -406,6 +482,10 @@ Wähle am Haus oder auf der Terrasse unter Gestalten → Zuletzt einen bezahlten
 **[Fenster anordnen](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)** · Bedienung
 
 Ziehe ein Seitenfenster am Titel und docke es links oder rechts an. An der unteren rechten Ecke änderst du die Größe. Halten fixiert die Position und das Minuszeichen klappt das Fenster ein.
+
+**[Fensterrahmen und Putz](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
+
+Klicke dein Landhaus an und wähle „Gestalten“, zum Beispiel Eingang → Putz → Salbei. Ein Wechsel zwischen Holz und Putz kostet zusätzlich 4 € je m², die Vorschau nennt diesen Anteil vor dem Auftrag. Späteres Streichen desselben Belags kostet nur Farbe und Arbeit.
 
 **[Figur anpassen](WEITENTAL.md#deinen-hof-starten)** · Spielstart
 
@@ -443,6 +523,10 @@ Klicke beim Bauen des Hofstands auf die Wiese, um den Drehpunkt festzulegen. Ver
 
 Verkaufe deinen Fang bis zum Ende des Folgetags oder öffne in der Einkochküche „Fisch“. Aus einem Karpfen und zwei Litern Wasser kochst du Karpfenfond, aus einer Schleie mit derselben Wassermenge Schleie in Aspik. Nach einer Nacht kannst du das Glas abholen.
 
+**[Fristen und Abendvorrang](docs/Weitental2/SPIELTIPPS.md#vorrang-der-arbeit)** · Personal
+
+Wähle unter Personal → Vorrang → Fristen für eine freie Aufgabe 30 Minuten, eine, zwei oder vier Stunden ab jetzt. In der letzten Stunde gilt mindestens „Sehr hoch“, ab 15 Minuten vor dem Ziel „Sofort“. Mit dem Abendvorrang zieht das Team trockene Beete und Ernte für eine heute fällige Lieferung vor.
+
 **[Frostschutzvlies](docs/Weitental2/SPIELTIPPS.md#was-tun-bei-frost-im-frühling)** · Wetter
 
 Bei Frostgefahr vergleichst du unter „Vlies legen“ die Nachtwerte vor und nach dem Schutz. Für 3 € pro Beet hebt das Vlies die Nachttemperatur am Beet im Frühling um vier Grad. Bei strengem Frost können empfindliche Kulturen trotzdem Schaden nehmen.
@@ -451,9 +535,17 @@ Bei Frostgefahr vergleichst du unter „Vlies legen“ die Nachtwerte vor und na
 
 Wechsle nach der Ernte die Pflanzenfamilie für einen Gütebonus, etwa von Grünkohl zu Karotten. Bei knappem Nährstoffvorrat kannst du das Beet stattdessen leer lassen. Mit aktiver Nährstoffregel erholen sich Stickstoff, Phosphor und Kalium dann um bis zu sechs Punkte pro Nacht bis zum Wert 70.
 
+**[Fugenmoos](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof)** · Natur
+
+Bei eingeschalteter Ausbreitung wächst Moos ab 16 von 255 Punkten in einer feuchten Nacht auf eine benachbarte Pflasterplatte über. Den Wert je Platte zeigt Vegetation → Standort → Spielregeln → Samenwege & Boden. Mit der Regel „Tritt & Radspuren“ reibst du Moos auf häufig begangenen Wegen ab.
+
 [Zur Buchstabenwahl](#stichwörter)
 
 ## G
+
+**[Garderobe](docs/Weitental2/SPIELTIPPS.md#fenster-wechseln-und-den-hof-im-blick-behalten)** · Spielstart
+
+Öffne F2 → Garderobe und stelle „Arbeit“ und „Freizeit“ getrennt zusammen, etwa mit einer grünen Regenjacke für die Freizeit. Mit den Pfeilen drehst du die Vorschau, „Regen zeigen“ ändert nur die Ansicht. Draußen trägt deine Figur die Jacke bei Regen und Schnee von selbst.
 
 **[Gartenberatung widerrufen](docs/Weitental2/SPIELTIPPS.md#das-lokale-modell-testen)** · Einstellungen
 
@@ -463,6 +555,10 @@ Wechsle nach der Ernte die Pflanzenfamilie für einen Gütebonus, etwa von Grün
 
 Unter „Klassiker“ kannst du aus drei Tomaten Tomatensoße oder aus zwei Portionen Erdbeeren Konfitüre machen. Unter „Gartenernte“ findest du Bete und Bohnen im Glas, Erbsensuppe, Zucchinirelish, Gewürzgurken, Zwiebelconfit, Kartoffelsalat und Minzsirup. Vergleiche je Güte den heutigen Wert mit dem Frischverkauf, bevor du dich entscheidest.
 
+**[Gartenmöbel frei stellen](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
+
+Klicke im Hof auf einen Stuhl oder den Sonnenschirm und wähle auf seiner Karte „Frei stellen“. Ziehe das Stück auf eine ebene Stelle deiner Wiese, drehe es am goldenen Griff und bestätige mit „Platzieren“. „Zum Tisch“ stellt es kostenlos zurück. Am Tisch richtest du einen Stuhl unter „Stuhl stellen“ auf seiner Tischseite aus.
+
 **[Gartenterrasse anlegen](docs/Weitental2/SPIELTIPPS.md#eine-terrasse-anlegen)** · Gestaltung
 
 Wähle unter B die Gartenterrasse und halte auf einer freien Fläche von 4 × 3 m den Zugang offen. Für 48 € erhältst du Pflaster, Sitzgruppe, Schirm und Staudenbeet. Über „Versetzen“ ziehst du mit der gesamten Terrasse um.
@@ -470,6 +566,10 @@ Wähle unter B die Gartenterrasse und halte auf einer freien Fläche von 4 × 3 
 **[Gartentisch schmücken](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
 
 Wähle per Rechtsklick auf deine Terrasse Strauß aufstellen. Du kannst weiterhin am Tisch sitzen, während jeder Stiel an seinem eigenen Tag verwelkt. Hole die Blumen vor einem Umbau wieder ins Haus.
+
+**[Gäste im Tal](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)** · Dorfleben
+
+Ab dem Rang „Bekannter Garten“ kommen Gäste ins Tal und die vier Haushalte verdienen an ihren Arbeitstagen von auswärts mehr, 15 % je Rang über „Neuer Hof“ und 90 % bei „Legende des Tals“. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat. Unter J → Hofchronik steht der Anteil deines Rangs unter dem Ansehen.
 
 **[Gebäude versetzen](docs/Weitental2/SPIELTIPPS.md#bauen-und-material-einkaufen)** · Bauen
 
@@ -513,11 +613,19 @@ Schalte unter Bloom Intelligence → Bereiche die Funktion Bloom Memory ein und 
 
 **[Gewächshaus aufstellen](docs/Weitental2/SPIELTIPPS.md#pflanzen-und-wasser)** · Bauen
 
-Plane 5 × 4 m und einen freien Zugang ein. Für 138 € erhältst du ein Gewächshaus mit einem Tag Wachstumsvorsprung. Auch bei Regen musst du unter Glas für Wasser sorgen.
+Plane 5 × 4 m und einen freien Zugang ein. Für 138 € erhältst du ein Gewächshaus mit einem Tag Wachstumsvorsprung, jedes weitere kostet zusätzlich eine Baugebühr. Auch bei Regen musst du unter Glas für Wasser sorgen.
 
 **[Gewächshaus bepflanzen](docs/Weitental2/SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen)** · Anbau
 
 Wähle für eine geschützte Kultur ein leeres Gewächshaus und säe dort aus. Unter Glas verändern sich Wärme, Wind und Bestäubung. Auch nach Regen musst du für Wasser sorgen, etwa mit der Kanne oder einer Regenstation in Reichweite.
+
+**[Gewächshaus betreten](docs/Weitental2/SPIELTIPPS.md#wie-komme-ich-ins-gewächshaus)** · Anbau
+
+Klicke dein Gewächshaus an und wähle unter „Mittelgang“ mit dem Regler oder per Zahl einen Punkt zwischen 55 und 320 cm hinter der Schiebetür, bei 188 cm stehst du in der Mitte. „Gewächshaus betreten“ führt deine Figur dorthin. Im Pausenmodus geht sie erst nach dem Fortsetzen los.
+
+**[Gewächshaus lüften und beschatten](docs/Weitental2/SPIELTIPPS.md#das-gewächshaus-lüften-und-beschatten)** · Anbau
+
+Klicke mit der rechten Maustaste auf dein Gewächshaus und wähle die Handgriffe für Dachfenster und Schattierung. Jede Zeile nennt vorher ihre Wirkung, meist die Wärme am Nachmittag unter Glas. Deine Figur geht zur Tür und stellt um, Öffnen, Schließen und Ausziehen kosten nichts.
 
 **[Gewitterguss und Hagel](docs/Weitental2/SPIELTIPPS.md#was-tun-bei-starkregen-und-hagel)** · Wetter
 
@@ -546,6 +654,10 @@ Mit F11 wechselst du zwischen Fenster und Vollbild, mit Esc → Grafik und Leist
 **[Grafikstart mit Vulkan](docs/Weitental2/GRAFIK.md#rendererentscheidung)** · Spielstart
 
 Starte auf einer geeigneten Vulkan-Grafikkarte Forward-Plus.cmd aus dem entpackten Ordner. Damit kannst du zusätzlich Raumlicht, Licht im Nebel und bei weniger als 100 Prozent Auflösung FSR nutzen. Beim nächsten Start über die EXE verwendest du wieder Compatibility.
+
+**[Gründüngung mit Ölrettich und Phacelia](docs/Weitental2/SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)** · Anbau
+
+Unter Saatgut findest du Ölrettich und Rainfarn-Phacelia zur Gründüngung. Ölrettich ist ein Kreuzblütler, nach seiner Ernte beginnt die Kohlpause neu. Unter der Phacelia läuft die Pause weiter und endet zum alten Termin. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
 [Zur Buchstabenwahl](#stichwörter)
 
@@ -623,6 +735,10 @@ Plane die Leuchte für 14 € im Direktbau oder spare über „Bausatz planen“
 
 Halte 3 × 2 m und einen freien Zugang für den Hofstand bereit, der im Direktbau 68 € kostet. Bei der automatischen regionalen Abnahme bekommst du dort zehn Prozent Zuschlag. Für einzelne Kunden legst du im Handel Ware und Stückpreis selbst fest.
 
+**[Hofübergabe](docs/Weitental2/SPIELTIPPS.md#einen-ausbau-bezahlen)** · Hofkasse
+
+Öffne J → Hofkasse → Kassenstand und wähle „Hofübergabe“. Trage den Namen der neuen Leitung ein, wähle die Figur und vergleiche Eigentum, Kasse, Verpflichtungen und Zuständigkeiten. Erst „Übergabe bestätigen“ wechselt die Hofleitung. Hof, Kasse und Verträge bleiben, die Hofchronik hält die Übergabe fest.
+
 **[Hofübersicht](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Hofbuch
 
 Öffne mit J das Hofbuch und wähle Übersicht. Dort siehst du nach Dringlichkeit unter anderem Kasse, Wasser, Lager, Personal, Lieferungen, kritische Pflanzen und erwartete Ernten. Mit Zeigen, Zum Beet oder Zur Person gelangst du direkt zur Ursache.
@@ -699,6 +815,10 @@ Gehe zur Kasse und achte bei einer Warteschlange auf die gelben Bodenmarkierunge
 
 Vergleiche für sieben Tage die Kasse ohne Verkäufe mit dem möglichen Verlauf bei Verkauf von Lagerware und Ernten. Löhne, Kreditraten und Kühlstrom fließen ein. Ein drohender Engpass nennt den betroffenen Abend. Für die heutige Abholung berücksichtigt die Prognose eine mögliche Vertragsstrafe vor der Rate. Mögliche Vertragserlöse bleiben offen.
 
+**[Kennzeichen am Hof](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
+
+Öffne an einem eigenen Hofobjekt, an einem Stuhl oder am Sonnenschirm „Kennzeichen“. Gib bis zu 24 Zeichen ein, wähle Kreis, Raute oder Quadrat und eine von vier Farben und übernimm die Kennzeichnung kostenlos. Mit L findest du das Objekt über die Hofsuche wieder.
+
 **[Kiesweg oder Pflasterweg anlegen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof)** · Gestaltung
 
 Wähle unter „Bauen“ beim Kiesweg den Belag und die Breite. Für 1 € je Quadratmeter gehst du auf Kies mit 2,45 m/s, für 3 € auf Pflaster mit 2,85 m/s. Vorhandene Wegstücke behalten ihren Belag und werden nicht erneut berechnet.
@@ -706,6 +826,10 @@ Wähle unter „Bauen“ beim Kiesweg den Belag und die Breite. Für 1 € je Qu
 **[Knappheit im Tal](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet)** · Verkauf
 
 Prüfe im Hofbuch unter Wirkungskette, wie Trockenheit, Dauerregen oder Spätfrost das Angebot im Tal verringern. Vergleiche bei aktiver Regel die Preisaufschläge deiner Ernte, denn Salat und Erdbeeren reagieren besonders stark auf Trockenheit. Ab zehn Prozent Knappheit fragen die Haushalte jeweils ein Stück mehr nach.
+
+**[Kohlpause](docs/Weitental2/SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)** · Anbau
+
+Nach Kohl wie Romanesco, Brokkoli, Grünkohl oder Kohlrabi und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Wähle unter Saatgut eine Kohlart und klicke ein freies Beet an, das Beetfenster nennt die restlichen Tage und das nächste Beet ohne Pause. Säst du trotzdem, verliert der Kohl dort eine Gütestufe.
 
 **[Komposter am Haus](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche)** · Verarbeitung
 
@@ -718,6 +842,10 @@ Stelle für 19,90 € am Haus einen Komposter auf, der bis zu 16 abgelaufene Pfl
 **[Korb vergrößern](docs/Weitental2/SPIELTIPPS.md#gartenarbeit-planen)** · Ausstattung
 
 Vergleiche unter U in der Gartenroute, wie viele Erntewege du mit jeder Traglast brauchst. Der kleine Korb fasst 6 Stück, der große für 45 € bis zu 14.
+
+**[Kosten und Folgen](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau)** · Spielhilfen
+
+Öffne auf der Karte deines Schuppens F1 → Kosten und Folgen → Ausbau und Wartung vergleichen, um Platzbedarf und Preise für Dach, Speicher und Service zu sehen. Am Beet zeigt F1 → Kosten und Folgen → Wasserbedarf prüfen die Bodenfeuchte und den Bedarf deiner Kultur. Bezahlt wird erst im jeweiligen Reiter.
 
 **[Kräuter zurückschneiden](docs/Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen)** · Anbau
 
@@ -761,7 +889,7 @@ Wähle am Beet Kultur entfernen und bestätige mit Ja, entfernen. Du kannst auch
 
 **[Kulturwahl](docs/Weitental2/SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet)** · Anbau
 
-Wähle unter Saatgut aus 30 Beetkulturen, darunter Gurke, Fenchel, Ackerbohne, Kartoffel und Pfefferminze. Prüfe vor dem Kauf im Pflanzenbuch die Wachstumsdauer, den Wasserbedarf und die Zahl der möglichen Ernten.
+Wähle unter Saatgut aus 35 Beetkulturen, darunter Gurke, Fenchel, Paprika, Romanesco und Pfefferminze. Prüfe vor dem Kauf im Pflanzenbuch die Wachstumsdauer, den Wasserbedarf und die Zahl der möglichen Ernten.
 
 **[Kündigung](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)** · Personal
 
@@ -789,7 +917,7 @@ Wähle auf der Windkarte ein Feld und folge der goldenen Linie für die nächste
 
 **[Lernwege](WEITENTAL.md#das-erste-beet-anlegen)** · Spielhilfen
 
-Wähle unter Hilfe → Lernwege etwa Vom Beet zur Ernte oder den Kamerakurs. Klicke auf den aktuellen Schritt, um die nächste Handlung zu sehen. Du kannst pausieren, einen Schritt als offene Lücke überspringen oder mit Von vorn üben neu beginnen.
+Wähle unter Hilfe → Lernwege etwa Vom Beet zur Ernte oder den Kamerakurs. Klicke auf den aktuellen Schritt, um die nächste Handlung zu sehen. Mit „Weg zeigen“ fährt die Kamera nach „Beete anlegen“ an dein erstes Beet heran. Du kannst pausieren, einen Schritt als offene Lücke überspringen oder mit Von vorn üben neu beginnen.
 
 **[Lieferengpässe](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)** · Einkauf
 
@@ -801,7 +929,7 @@ Lies die Ankündigung im Marktpostfach und prüfe im Lieferplan, welcher Anbiete
 
 **[Liefervertrag](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag)** · Verkauf
 
-Öffne J → Dorfhandel → Liefervertrag und wähle eine gesuchte Ware. Vereinbare eine bis vier Abholungen zum Festpreis und bei mehreren Terminen einen Abstand von einem bis sieben Tagen. Je Termin vereinbarst du das Doppelte der Höchstmenge einer Kaufanfrage dieses Betriebs. Bei vollständiger Erfüllung aller Termine bekommst du zehn Prozent Bonus auf den Vertragswert.
+Öffne J → Dorfhandel → Liefervertrag und wähle rechts eine gesuchte Ware. Vereinbare Menge je Termin, Mindestgüte, Abstand und Zahl der Abholungen, die letzte darf bis zu 112 Tage in der Zukunft liegen. Wähle vor dem Abschluss Festpreis oder Tagespreis und eine von fünf Stufen für Strafe und Bonus. Mit „+ Neuer Vertrag“ laufen mehrere Verträge parallel.
 
 **[Lohn und Prämien](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)** · Personal
 
@@ -809,7 +937,7 @@ Du kannst den Stundenlohn in Schritten von 0,20 € erhöhen oder eine Prämie g
 
 **[Lokalen Modelldienst starten](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Einstellungen
 
-Öffne PowerShell im entpackten Spielordner und starte für das kleine CPU-Profil `.\Start-Modell.ps1 -Profil Klein -Herunterladen`. Bei späteren Starts verwendest du `.\Start-Modell.ps1 -Profil Klein` auch ohne Netz und lässt das Fenster offen. Mit Strg + C beendest du den Dienst.
+Wähle unter Esc → Bloom Intelligence → Lokales Modell → Einrichtung das CPU-Profil und „Einrichten und starten“. Erst „Herunterladen und starten“ lädt fehlende Dateien, mit vorhandenen Dateien genügt „Offline starten“. Von Hand öffnest du PowerShell im entpackten Spielordner und startest `.\Start-Modell.ps1 -Profil Klein -Herunterladen`. Bei späteren Starts verwendest du `.\Start-Modell.ps1 -Profil Klein` auch ohne Netz und lässt das Fenster offen. Mit Strg + C beendest du den Dienst.
 
 **[Lokales Modell verbinden](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Einstellungen
 
@@ -826,6 +954,10 @@ Vergleiche vor der Unterschrift unter Gesamtplan und Je Abend die freie Hausware
 **[Mähpinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur)** · Natur
 
 Unter Mehr → Rasen mähen kannst du sofort getrennte Streifen zeichnen. Mit Umschalt entfernst du Markierungen, mit Strg + Z nimmst du einen Strich zurück und mit Strg + Y stellst du ihn wieder her. Prüfe die Fläche und wähle Jetzt mähen.
+
+**[Marktviertel und Zuzug](docs/Weitental2/SPIELTIPPS.md#das-marktviertel-erkunden)** · Dorfleben
+
+Klicke auf den Einkaufswagen in der Minikarte, um zum Fachmarkt zu springen. Unter Karte → Ortsentwicklung legst du bei „Wachstum“ mit „Wohnplätze“ bis zu 16 Häuser im Viertel neben dem Markt fest und bestätigst die Ausweisung. Nach drei Abenden in Folge mit genug Nachfrage entsteht ein Haus. Unter „Bewohner“ findest du Haus und Standort deiner Nachbarn.
 
 **[Material zum Bauplatz bringen](docs/Weitental2/SPIELTIPPS.md#bauen-und-material-einkaufen)** · Bauen
 
@@ -847,6 +979,10 @@ Buche Mira im Handel für heute oder wähle unter Personal → Verkaufshilfe fes
 
 Öffne an einem leeren Freilandbeet Mischkultur und teile es waagerecht oder senkrecht. Beide Bereiche brauchen eigene Meterzellen, einen erreichbaren Zugang und jeweils mindestens 0,5 m² zusammenhängende Fläche. Säe, gieße und ernte Radieschen und Schnittlauch getrennt oder unterteile eine freie Fläche erneut.
 
+**[Möbellager](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
+
+Klicke auf ein Möbelstück oder einen Terrassenkübel und wähle „Einlagern“. Über die Hofsuche findest du es unter „Eingelagert“ oder mit seinem Namen. „Zurückstellen“ bringt es auf die Terrasse, „Frei stellen“ in den Garten. Name, Farbe und Muster bleiben erhalten, das Aufstellen kostet nichts.
+
 **[Modellgrenzen und Ausfälle](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Einstellungen
 
 Stelle unter Lokales Modell das Zeitlimit und die freie Speicherreserve ein. Wähle CPU, Hybrid oder GPU passend zum gestarteten Dienst, für Hybrid und GPU brauchst du einen eigenen kompatiblen Server. Bei einer Sperre siehst du den Grund und bei fehlender oder verspäteter Antwort gilt der Vorschlag des Spiels.
@@ -854,6 +990,10 @@ Stelle unter Lokales Modell das Zeitlimit und die freie Speicherreserve ein. Wä
 **[Modellleistung testen](docs/Weitental2/SPIELTIPPS.md#das-lokale-modell-testen)** · Einstellungen
 
 Starte den lokalen Dienst, erlaube lokale Anfragen und speichere das Geräteprofil. Wähle unter Esc → Bloom Intelligence → Lokales Modell → Leistung und Test den Befehl Benchmark starten. Sechs Testfragen zeigen, ob das Modell rechtzeitig eine erlaubte Antwort liefert.
+
+**[Montagefolge](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau)** · Bauen
+
+Öffne beim Entwurf oder an der Baustelle Bauvergleich → Montagefolge und wähle ein Feld, um Arbeitszeit und Teile dieses Schritts zu prüfen. „Zukauf für sieben Tage prüfen“ zeigt für jeden Abend den Kassenstand ohne weitere Einnahmen. Mit „Schritt lösen“ legst du die zuletzt verbauten Teile wieder auf der Baustelle ab.
 
 **[Morgenrunde planen](docs/Weitental2/SPIELTIPPS.md#gartenarbeit-planen)** · Arbeitsplan
 
@@ -879,9 +1019,17 @@ Wähle einen Artikel und öffne Lieferplan → Regal & Nachschub. Vergleiche den
 
 Öffne vor dem Ausruhen die Nachtvorschau und prüfe, welche Stücke voraussichtlich verderben. Verkaufe gefährdete Ware oder lagere sie rechtzeitig um. Kontrolliere auch noch nicht abgeholte Eier und fertige Produkte in den Gebäuden.
 
+**[Namen vorschlagen lassen](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Dorfleben
+
+Wähle unter Bloom Intelligence → Bereiche → Bloom Creative „Analyse“ und „Vorschläge“. Öffne mit aktivem lokalen Modell Karte → Ortsentwicklung → Namen, wähle Ort oder Person und „Namen vorschlagen“. Erst „Namen übernehmen“ ändert die Bezeichnung, „Anderer Vorschlag“ fragt erneut an.
+
+**[Neue Jahreszeit](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Hofbuch
+
+Am ersten Morgen einer neuen Jahreszeit meldet die Hofpost etwa „Sommer im Tal“. Sie nennt die Saisonware, die im Dorf jetzt mehr bringt, und die Abteilungen, die der Fachmarkt wieder führt oder zurücknimmt. „Ansehen“ öffnet den Talboten, die Meldung bleibt unter Mehr › Nachrichten.
+
 **[Neues Spiel](WEITENTAL.md#deinen-hof-starten)** · Spielstart
 
-Öffne mit F2 die drei Speicherplätze und wähle auf einem freien Platz Neues Spiel. Gib deiner Figur einen Namen und wähle einen numerischen Welt-Seed oder Neue Zufallswelt. Du beginnst mit 32 €, Brunnen, Werkzeug, vier Radieschen- und zwei Möhrensamen.
+Öffne mit F2 die drei Speicherplätze und wähle auf einem freien Platz Neues Spiel. Gib deiner Figur einen Namen und bei Welt-Seed eine Zahl oder einen Text ein oder wähle Neu würfeln. Mit Wetter nach Welt-Seed regnet es auf zwei Höfen mit derselben Zahl an denselben Tagen. Du beginnst mit 32 €, Brunnen, Werkzeug, vier Radieschen- und zwei Möhrensamen.
 
 [Zur Buchstabenwahl](#stichwörter)
 
@@ -895,9 +1043,13 @@ Halte die Wurzeln mit der Gießkanne feucht, damit dein Baum außerhalb des Wint
 
 ## P
 
+**[Paprika und Chili](docs/Weitental2/SPIELTIPPS.md#welche-sorten-kann-ich-anbauen)** · Anbau
+
+Paprika und Cayenne-Chili wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz und aus zwei Schoten ein Glas Chiliflocken.
+
 **[Pause auf der Terrasse](docs/Weitental2/SPIELTIPPS.md#eine-terrasse-anlegen)** · Gestaltung
 
-Wähle im Fenster der Gartenterrasse unter „Pausenplatz“ Stuhl 1 oder Stuhl 2. Die Auswahl wird für jeden Tisch gespeichert. Klicke bei trockenem Wetter mit der rechten Maustaste auf die eigene Terrasse und wähle „Pause machen“. Deine müde Figur setzt sich für 30 Minuten an den Tisch und verliert bis zu zehn Prozentpunkte Müdigkeit. Ein neuer Auftrag beendet die Pause vorzeitig.
+Wähle im Fenster der Gartenterrasse unter „Pausenplatz“ Stuhl 1 oder Stuhl 2. Die Auswahl wird für jeden Tisch gespeichert. Klicke bei trockenem Wetter mit der rechten Maustaste auf die eigene Terrasse und wähle „Pause machen“. Deine müde Figur setzt sich für 30 Minuten an den Tisch und verliert bis zu zehn Prozentpunkte Müdigkeit. Ein neuer Auftrag beendet die Pause vorzeitig. Mit „Hier sitzen“ auf der Karte eines Stuhls ruhst du einmal auf genau diesem Stuhl, „Als Pausenplatz“ merkt ihn dir.
 
 **[Pause und Spieltempo](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Bedienung
 
@@ -959,11 +1111,19 @@ Klicke im Haushaltsbuch unter Nachfrage im Dorf heute auf eine Ware. Für das er
 
 Öffne bei einem Kundengebot Verhandeln → Preis erklären. Vergleiche den Stückpreis mit deiner Vorstellung und kehre über Zum Gespräch zu deiner Eingabe zurück.
 
+**[Preis empfehlen lassen](docs/Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen)** · Verkauf
+
+Wähle unter Esc → Bloom Intelligence → Bereiche → Bloom Market den Modus „Empfehlung“ und erlaube Vorschläge. Beim Verhandeln siehst du dann einen geprüften Stückpreis, ohne Modell die höchste zulässige Variante. „Preis einsetzen“ füllt das Feld, erst „Gegenangebot“ fragt den Haushalt erneut.
+
 **[Preisbindung beim Verkauf](docs/Weitental2/SPIELTIPPS.md#wenn-das-dorf-weniger-kaufen-kann)** · Verkauf
 
 Nimm am Dorfmarkt oder Hofstand ein Angebot an. Wenn du auf dem Lieferweg speicherst und den Hof wieder lädst, bleibt der vereinbarte Preis für diese Lieferung erhalten. Erst die Übergabe bringt dir den Erlös.
 
 [Zur Buchstabenwahl](#stichwörter)
+
+**[Punktsaat und Saatbedarf](docs/Weitental2/SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet)** · Anbau
+
+Öffne Saatgut, wähle die Kultur und „Punktsaat“ und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Zwei Kulturen können sich einen Umriss teilen, wenn sich die Punkte in zwei Bereiche trennen lassen. Fehlt Saat, zeigt „Saatbedarf“ je Kultur freie, gebundene und noch abzuholende Portionen und führt zum Fachmarkt. Bestätige mit „Punkte säen“.
 
 ## Q
 
@@ -993,7 +1153,7 @@ Stelle für 110 € eine Regenstation auf 2 × 2 m auf und lies am Pegelrohr die
 
 **[Regenstation einstellen](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden)** · Bewässerung
 
-Öffne mit V das Bewässerungsprogramm und stelle Reichweite, Feuchtegrenze und Tageslimit ein. Prüfe die Vorschau und wähle Plan übernehmen. Abends versorgt die Automatik zuerst trockene Beete in Reichweite, für die der Vorrat ausreicht.
+Öffne mit V das Bewässerungsprogramm und stelle Reichweite, Feuchtegrenze und Tageslimit ein. Prüfe die Vorschau und wähle Plan übernehmen. Abends versorgt die Automatik zuerst trockene Beete in Reichweite, für die der Vorrat ausreicht. Für Beete bis 9 m wählst du unter Solarstrom einen Schuppen mit Speicher, die Kühlung behält Vorrang.
 
 **[Regenwasser sammeln](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden)** · Bewässerung
 
@@ -1047,6 +1207,10 @@ Ist das Beet aus deinem Saatplan inzwischen belegt, erreichst du die bezahlte Re
 
 Kaufe Gehölze und Sträucher an den letzten beiden Frühlingstagen mit 25 Prozent Nachlass, bevor sie im Sommer aus dem Sortiment gehen. Den gleichen Nachlass bekommst du zum Herbstende für Kräuter, Blütenstauden und Kübelpflanzen. Bezahlte Ware bleibt über den Saisonwechsel erhalten.
 
+**[Samenwege verfolgen](docs/Weitental2/SPIELTIPPS.md#woher-kommt-die-saat-auf-der-wiese)** · Natur
+
+Stelle unter Vegetation → Spielregeln die Ausbreitung auf Mittel oder Stark und lass blühende Flächen stehen. Am nächsten Tag zeigt „Samenwege & Boden“, wohin die Saat geflogen ist. Mit „Von“ und „Nach“ springst du zum Ausgangspunkt oder zum Ziel auf der Standortkarte.
+
 **[Schaltflächen verstehen](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen)** · Bedienung
 
 Achte auf die hellgrüne Fläche für den nächsten Schritt und auf das Häkchen für eine Bestätigung. In der Werkzeugleiste erkennst du das aktive Werkzeug an der goldenen Fläche. Über eine umrahmte Schaltfläche kannst du abbrechen oder zurückgehen.
@@ -1075,6 +1239,10 @@ Ab dem Rang Bekannter Garten wählst du unter J → Hofchronik → Schwerpunkte 
 
 Öffne über F2 die Sicherung eines belegten Platzes, sofern eine vorhanden ist. Prüfe den angezeigten Hof und kopiere die Sicherung auf einen freien Platz. Dein aktiver Hof bleibt unverändert, bis du die Kopie lädst.
 
+**[Sieb und Schubkarre am Komposter](docs/Weitental2/SPIELTIPPS.md#wie-nutze-ich-sieb-und-wurmkiste-am-komposter)** · Verarbeitung
+
+Kaufe unter Komposter am Haus → Sieb und Karre einmalig das Durchwurfsieb für 29,99 €. Mit eigener Schubkarre wählst du bei reifem Kompost „In die Karre sieben“, je Ansatz fallen 4 kg Feinanteil hinein. Das grobe Holz lockert die nächste Mischung, „Karre leeren“ bringt ganze Gaben zu 4 kg in den Kompostvorrat.
+
 **[Sitzplatz entwerfen](docs/Weitental2/SPIELTIPPS.md#eine-terrasse-anlegen)** · Gestaltung
 
 Öffne Bauen → Gartenterrasse → Sitzplatz gestalten und gib etwa „schattiger Sitzplatz mit Pflaster und Licht“ ein. Vergleiche nach Wunsch prüfen über Weitere Lage den Hausweg, Schatten, Material und Restkasse. Erst Jetzt bauen verbraucht Geld oder Material.
@@ -1089,7 +1257,7 @@ Baue zuerst eine Kühlzelle in den Schuppen ein. Mit einem Solardach pro Schuppe
 
 **[Sonnenschirm färben](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
 
-Wähle an deiner Gartenterrasse Gestalten → Schirm. Mit „Jetzt färben“ zahlst du 3,78 € für die farbigen Stoffbahnen und ihren Rand, mit „Jetzt streichen“ 0,43 € für den Holzmast. Beim Versetzen der Terrasse bleiben beide Farben erhalten.
+Klicke im Hof auf den Sonnenschirm und öffne Gestalten. Wähle unter Stoff und Kontrast je eine Farbe und unter Muster Wechsel, Paare oder Hälften. Du zahlst nur für Bahnen, deren Farbe sich ändert, vier kosten 3,02 €, alle zehn 7,56 €. „Jetzt streichen“ lasiert den Holzmast für 0,43 €. Eine Hofvorlage hält Farben und Muster für den zweiten Schirm bereit. Beim Versetzen der Terrasse bleiben beide Farben erhalten.
 
 **[Sorten im Hofatlas](docs/Weitental2/SPIELTIPPS.md#welche-sorten-kann-ich-anbauen)** · Anbau
 
@@ -1103,6 +1271,10 @@ Säe zwei verschiedene Linien von Erbse oder Buschbohne in getrennte Beete oder 
 
 Die Hofpost warnt dich im Frühling schon morgens vor Frost in der kommenden Nacht. Vergleiche unter „Pflanzenverlauf“ die Gefahr für deine jungen Freilandkulturen. Im ersten Frühling werden Frostnächte nur gezählt, ab dem zweiten können sie Güte und Menge mindern.
 
+**[Spaziergänge im Dorf](docs/Weitental2/SPIELTIPPS.md#das-marktviertel-erkunden)** · Dorfleben
+
+Öffne unter Karte → Ortsentwicklung die Bewohner und wähle „Bummel zeigen“, um zwischen den Personen zu wechseln, die gerade unterwegs sind. Beim ausgewählten Haus siehst du, wann die Person ungefähr aufbricht oder heimkommt.
+
 **[Spezialisierung im Team](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)** · Personal
 
 Öffne im Team „Lohn und Entwicklung“ und wähle ein Fach ab Stufe 3. Mit „Spezialisieren“ arbeitet die Person in diesem Fach schneller. Die erste Spezialisierung hebt den Stundenlohn um bis zu 0,40 €, ein Fachwechsel erhöht ihn nicht erneut.
@@ -1114,6 +1286,10 @@ Die Hofpost warnt dich im Frühling schon morgens vor Frost in der kommenden Nac
 **[Stallarbeit abgeben](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben)** · Personal
 
 Gib im Team ab Stufe 1 in Tierpflege Füttern, Tränken und Eiersammeln und ab Stufe 2 die Pflege einzeln frei. Du kannst Aufgaben selbst zuweisen oder die zuständigen Kräfte selbstständig arbeiten lassen. Ist eine Brut möglich, bleibt das jüngste befruchtete Ei im Nest und du entscheidest, ob du es ausbrüten lässt.
+
+**[Stallausstattung](docs/Weitental2/SPIELTIPPS.md#stall-ausstatten)** · Tiere
+
+Wechsle im Stall zu „Ausstattung“. Fülle den Futterautomaten und den Tank der Tränke, reinige die Rinne bei gesperrtem Zulauf und streu für 6,00 € frisch ein, die nasse Stelle unter der Tränke kostet 1,50 €. Markiere bis zu drei Bruteier für eine Glucke, sie bleiben beim Eiersammeln liegen. Angestellte übernehmen diese Arbeiten nicht.
 
 **[Stammbaum und Zuchthistorie](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte)** · Anbau
 
@@ -1142,6 +1318,10 @@ Drücke im Bauwerkzeug unmittelbar nach dem Bau Strg + Z, um die letzte unverän
 **[Stromlimit für Kühlung](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen)** · Lager
 
 Teste unter Stufen vergleichen mit Bedarf einsetzen, wie viel Netzstrom die Kühlung heute kostet. Prüfe auch die übrigen Schuppen, denn alle greifen auf dieselbe Hofkasse zu. Übernimm das Limit erst, wenn es reicht, sonst bleibt die betroffene Zelle in dieser Nacht aus.
+
+**[Stromreserve am Solardach](docs/Weitental2/FRISCHE.md#wann-lohnt-sich-die-stromreserve)** · Lager
+
+Kaufe am Schuppen mit Solardach unter Kühltechnik → Solarstrom einen Speicher für 39,50 € mit bis zu 2,40 kWh. Mit „Reserve halten“ hebst du überschüssigen Strom für eine größere Ernte auf. Die Kühlung hat Vorrang, freie Restladung kann die Regenstation für Beete bis 9 m nutzen.
 
 **[Stühle färben](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
 
@@ -1175,6 +1355,10 @@ Aktiviere für Bloom Economy und Bloom World unter Bereiche den Modus Täglich a
 
 Drücke F6 und wechsle mit Tab oder den Pfeiltasten zwischen Schaltflächen. Mit F8 wählst du eine gesperrte Aktion und mit Eingabe liest du den Grund. Umschalt + F1 hält eine Kurzinfo fest.
 
+**[Teich pflegen](docs/Weitental2/SPIELTIPPS.md#wie-pflege-ich-den-teich)** · Tiere
+
+Wähle am eigenen Teich „Teich bewirtschaften“. Unter „Pflege“ misst „Wasser messen“ Temperatur und Fresslust, danach ist bei „Zufutter geben“ die passende Gabe vorgewählt. Schöpfe Herbstlaub vom Steg ab, bevor es nach zwei Nächten als Schlamm absinkt. Unter „Technik“ kaufst du einen Belüfter für 49,90 € und einen Eisfreihalter für 39,90 €, den Nachtstrom zahlt die Hofkasse.
+
 **[Teilabholung vereinbaren](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag)** · Verkauf
 
 Wähle vor der Zusage unter Bei Fehlmenge zwischen Nur vollständig und Teilmenge zulassen. Bei Teilabholung bezahlt der Betrieb auch eine kleinere Menge. Bei einem unvollständigen Termin entfällt der Abschlussbonus und es droht eine Strafe von bis zu einem Viertel der vollen Rate.
@@ -1187,9 +1371,29 @@ Hast du eine Teilabholung erlaubt, prüfe unter Je Abend die Erntezeit samt Rüc
 
 Kann im Dorf niemand die ganze Menge bezahlen, wähle am Dorfmarkt eine kleinere Menge. Prüfe den Erlös und den freien Rest, bevor du Zum Markt bringen bestätigst.
 
+**[Tiefenschärfe und Kameraschwenk](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt)** · Bedienung
+
+Wähle Tiefenschärfe → Nur mit F10 und drücke F10, dann folgt die Schärfe deinem Ziel, auch wenn die Kamera über ein Dach ausweicht. Für einen weichen Schwenk wähle Kameraschwenk → Leicht verwischt, das Foto bleibt dabei ruhig.
+
+**[Titelbild und Hauptmenü](WEITENTAL.md#deinen-hof-starten)** · Spielstart
+
+Vor dem Hof erscheint ein Titelbild mit Hauptmenü. „Weiterspielen“ oder Enter öffnet den Hof, beim ersten Start heißt die Schaltfläche „Spiel beginnen“. Von dort erreichst du auch Spielstände und neuer Hof (F2), die Einstellungen, die Spielhilfe (F1) und „Spiel beenden“.
+
+**[Totalausfall zulassen](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte)** · Pflege
+
+Mit Vegetation → Spielregeln → Pflanzenschäden → Stark kannst du bei einer letzten, noch unreifen Pflanze mit mindestens 90 Punkten Gewebeschaden unter Bestand → Totalausfall prüfen eine Ausnahme wählen. Erst „Nur heute · Ausfall zulassen“ hebt den Schutz für die kommende Nacht auf, „Mindesternte schützen“ widerruft das bis zum Tageswechsel.
+
+**[Totholz und Humus](docs/Weitental2/SPIELTIPPS.md#wo-trocknet-der-boden-zuerst)** · Natur
+
+Im Winter oder bei Schnee bleiben neben Obstbäumen und anderen Laubbäumen Zweige liegen. Wähle unter Vegetation → Standort die freie Wiese daneben und lies Totholz, lockere Streu und Humus auf einer Skala von 0 bis 255 ab. Obstholz zerfällt langsamer als anderes Laubholz, die Streu wird erst in einer späteren Nacht zu Humus.
+
 **[Tour als Vorlage](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)** · Transport
 
 Speichere eine wiederkehrende Zusammenstellung unter Pläne und wähle auf Wunsch eine Erinnerung nach 1 bis 56 Tagen. Die Vorlage reserviert kein Geld der Haushalte und bucht keine Schicht. Für ein bestimmtes Erntelos planst du die Fahrt einzeln.
+
+**[Tourgrenzen](docs/Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen)** · Transport
+
+Öffne unter Esc → Bloom Intelligence → Bereiche → Bloom Logistics die Tourgrenzen. Begrenze Stückzahl und Minuten einschließlich Rückkehrreserve, gib einen Mindesterlös vor und schließe einzelne Haushalte aus. „Grenzen speichern“ übernimmt die Wahl für Tagesplanung → Verkaufstour planen.
 
 **[Trinken am Brunnen](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt)** · Bedienung
 
@@ -1226,6 +1430,10 @@ Du kannst Urlaub anbieten und Anträge annehmen oder ablehnen. Beobachte, wie Lo
 [Zur Buchstabenwahl](#stichwörter)
 
 ## V
+
+**[Vase und Tassen stellen](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten)** · Gestaltung
+
+Öffne am Gartentisch „Vase stellen“, „Tasse Creme“ oder „Tasse Petrol“ und klicke auf einen freien Punkt der Tischplatte. Für die Vase gibst du Quer und Tiefe auch in Millimetern ab der Tischmitte ein und drehst unter „Winkel“ die Blüten, die Tasse drehst du unter „Henkel“. „Übernehmen“ stellt kostenlos um.
 
 **[Verderbsquote](docs/Weitental2/SPIELTIPPS.md#was-dir-die-quoten-sagen)** · Betriebsrechnung
 
@@ -1269,7 +1477,7 @@ Stelle im Katalog eine höhere Menge als den Regalbestand ein und prüfe den Lie
 
 **[Vorrang für Arbeiten](docs/Weitental2/SPIELTIPPS.md#vorrang-der-arbeit)** · Personal
 
-Lege für Tierpflege, Ernte, Gießen sowie Jäten und Kompost sechs Prioritätsstufen fest. Du kannst die Hofvorgabe pro Person ändern oder eine einzelne offene Aufgabe mit „Sofort“ vorziehen.
+Lege für Tierpflege, Ernte, Gießen sowie Jäten und Kompost sechs Prioritätsstufen fest. Du kannst die Hofvorgabe pro Person ändern, mit Z gespeicherten Zonen unter Personal → Vorrang → Zonen eine eigene Stufe geben oder eine einzelne offene Aufgabe mit „Sofort“ vorziehen. Während der Schicht zeigt Personal → Vorrang die nächste mögliche Aufgabe der gewählten Person und die erste Sperre.
 
 [Zur Buchstabenwahl](#stichwörter)
 
@@ -1283,17 +1491,25 @@ Betrachte deine Pflanzen im Nahzoom vom Keimling bis zur Reife. Prüfe den Wasse
 
 Prüfe unter Personal → Aufgaben, wie lange eine Arbeit schon wartet. Bei „Niedrig“ und „Freie Kapazität“ steigt der Vorrang alle drei Stunden mit Personal im Dienst um eine Stufe, höchstens bis „Normal“.
 
+**[Warum-Fragen zum Betrieb](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Hofbuch
+
+Öffne Hofbuch → Übersicht → Ursachen → Betrieb und tippe eine der acht Fragen an, etwa Ergebnis, Kundschaft oder Kühlstrom. Die Antwort zerlegt den Betrag auf den Cent in seine Ursachen und nennt einen Rat. Ein Verweis öffnet den passenden Bereich, „Zurück zur Frage“ führt zurück.
+
 **[Wasser auf mehrere Beete verteilen](docs/Weitental2/SPIELTIPPS.md#wenn-das-wasser-nur-für-einige-beete-reicht)** · Bewässerung
 
-Wähle mit Z eine Fläche und öffne die Morgenrunde. Mit Teilmenge prüfen siehst du, welche Gaben ins Wasserbudget passen und welche Beete offen bleiben. Erst Teilmenge starten erteilt den Auftrag.
+Wähle mit Z eine Fläche und öffne die Morgenrunde. Mit Teilmenge prüfen siehst du, welche Gaben ins Wasserbudget passen und welche Beete offen bleiben. Ziehst du mit der Gießkanne über mehrere Beete und reicht der Vorrat nicht, öffnet sich „Wasser aufteilen“, kleinere Gaben kommen zuerst. Erst „Teilmenge starten“ erteilt den Auftrag.
 
 **[Wasser aufbereiten](docs/Weitental2/SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen)** · Bewässerung
 
-Wähle im Wasserbuch beim Mischen die mobile Umkehrosmose für den Brunnenanteil. Für zwei Liter aufbereitetes Wasser brauchst du vier Liter aus dem Brunnen. Prüfe vor dem Auftrag die Kosten und die Menge des abgeführten Konzentrats.
+Wähle im Wasserbuch beim Mischen die mobile Umkehrosmose für den Brunnenanteil. Für zwei Liter aufbereitetes Wasser brauchst du vier Liter aus dem Brunnen. Prüfe vor dem Auftrag die Kosten und die Menge des abgeführten Konzentrats. Unter Hofstrom kannst du für einen Auftrag einen eigenen Schuppen mit Solardach und Speicher wählen, „Rest halten“ lässt Strom für die Kühlung im Akku.
 
 **[Wasser mischen](docs/Weitental2/SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen)** · Bewässerung
 
 Gib unter Mischen die Anteile aus Brunnen und Regenstation in Zehntellitern an. Insgesamt passen zwölf Liter in die Kanne. Mit Merken speicherst du die Mischung und rufst sie über Mein Profil wieder auf.
+
+**[Wasser und Eis auf Wegen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof)** · Wetter
+
+Öffne Karte → Ebenen → Vegetation → Standort → Feuchte und wähle nach einem Schauer einen Weg. Ein blauer Punkt zeigt Wasser, ein helles Kreuz Eis, die Anzeige nennt die Wasserschicht in Millimetern. Auf Kies siehst du auch die Feuchte des Bodens darunter.
 
 **[Wasserbilanz](docs/Weitental2/SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen)** · Bewässerung
 
@@ -1317,7 +1533,19 @@ Ziehe die Kurve zunächst vom Anfang bis zum Ende und lasse los. Forme den Bogen
 
 **[Werkzeuge für die Gartenarbeit](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge)** · Ausstattung
 
-Kaufe im Fachmarkt etwa die feine Gießbrause oder die Baumsäge und entlade sie am Hof. Die Brause steigert das Arbeitstempo beim Beetgießen um 16 %, die Säge beim Kronenschnitt um 24 %. Der Wasserbedarf bleibt gleich.
+Kaufe im Fachmarkt etwa die feine Gießbrause, die Baumsäge oder den Rollsammler und entlade sie am Hof. Die Brause steigert das Arbeitstempo beim Beetgießen um 16 %, die Säge beim Kronenschnitt um 24 % und der Rollsammler beim Auflesen von Fallobst um 40 %. Der Wasserbedarf bleibt gleich.
+
+**[Werkzeugverschleiß](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge)** · Ausstattung
+
+Öffne im Hofbuch Betrieb → Anlagen → Werkzeuge und schalte den Verschleiß für Handwerkzeuge und Kühlzellen gemeinsam ein oder aus, anfangs ist er aus. Je abgeschlossenem Einsatz mit Werkzeug steigt der Verschleiß um einen Prozentpunkt, auch beim Personal. Nur eine Person erhält gleichzeitig den Zeitvorteil desselben Werkzeugs.
+
+**[Wetterkosten am Beet](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Wetter
+
+Wähle am Beet „Wetter“, wenn Trockenstress, Staunässe, Frost oder Hagel die Güte oder den Ertrag mindern. Du siehst die gezählten Nächte oder Hageltreffer, ihre Einzelwirkung und mögliche Schutzmaßnahmen. Treffen mehrere Ursachen dieselbe Ernte, zieht das Spiel den größten Verlust einmal ab und nicht die Summe.
+
+**[Wetterstation und Talprognose](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen)** · Wetter
+
+Lies im Talboten oder unter Betrieb (K) → Wetter morgen die Tagestemperatur des offenen Tals für morgen. Eine eigene Wetterstation für 58,00 € misst abends am Landhaus, an einem Beet, im Gewächshaus oder an einem Obstbaum und vergleicht mit der Ansage. Ab drei Messungen nennt sie, wie warm es morgen an ihrem Standort etwa wird.
 
 **[Wildbienen schützen](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen)** · Natur
 
@@ -1327,9 +1555,21 @@ Prüfe beim Mähen, ob du Nistplätze triffst, und spare die betroffenen Fläche
 
 Aktiviere in den Spielregeln die Ausbreitung und beobachte ungemähte Flächen an Gewässern und am Stall. Wildblumen breiten sich mit der örtlichen Luftströmung aus, feuchte und geschützte Stellen begünstigen Moos. Unter „Standort“ kannst du den Bewuchs vergleichen.
 
+**[Wildgehölz roden](docs/Weitental2/SPIELTIPPS.md#woher-kommt-die-saat-auf-der-wiese)** · Natur
+
+Stehen Verwilderung und Ausbreitung auf Mittel, wachsen auf einer ruhenden Wiese über Jahre Baumkronen und Hecken. Kaufe im Fachmarkt die Baumsäge, wähle den Meter unter Vegetation → Standort und dann Spielregeln → Samenwege & Boden → Wildgehölz roden. Reisig bleibt als Streu liegen.
+
+**[Wildsalat](docs/Weitental2/SPIELTIPPS.md#löwenzahn-finden-und-pflücken)** · Verarbeitung
+
+Mit einer eigenen Küche wählst du beim Löwenzahn „Für Küche pflücken“ und trägst eine Portion bei dir. Wähle noch am selben Tag auf deiner Wiese „Zur Küche“ oder klicke die Küche an und bestätige „Wildsalat zubereiten“, wenn deine Figur hungrig ist. Das senkt den Hunger um bis zu fünf Punkte, beim Tageswechsel verwelken die Blätter.
+
 **[Windschutz vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt)** · Wetter
 
-Öffne unter „Karte“ die Standortansicht der Vegetation und wähle „Wind“. Markiere mit „Ort merken“ ein Feld hinter einer Hecke und klicke dann auf offene Wiese. An den Pfeilen und Messwerten erkennst du Windschatten, Wirbel und beschleunigte Luft zwischen Gebäuden.
+Öffne unter „Karte“ die Standortansicht der Vegetation und wähle „Wind“. Markiere mit „Ort merken“ ein Feld hinter einer Hecke und klicke dann auf offene Wiese. An den Pfeilen und Messwerten erkennst du Windschatten, Wirbel und beschleunigte Luft zwischen Gebäuden. Bei einem bepflanzten Beet siehst du, wie stark die Böe die Pflanze in ihrer aktuellen Höhe hier und am gemerkten Ort erreichen würde.
+
+**[Winterruhe der Obstbäume](docs/Weitental2/SPIELTIPPS.md#wann-treiben-meine-obstbäume-aus)** · Obstbau
+
+Ab der ersten Herbstnacht ruhen deine Obstbäume und zählen an ihrem Standort Kältestunden zwischen 0 und 7,2 °C, ein Apfel braucht 1.200, eine Quitte 300. Danach braucht ein Baum noch Wärme über 4,5 °C, bis er austreibt. Öffne Vegetation, klicke links auf deinen Obstbaum und lies unter Bewuchs und Boden Kältestunden, Ende der Ruhe und Austrieb ab.
 
 **[Wirkungsketten](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Hofbuch
 
@@ -1339,6 +1579,10 @@ Wechsle im Hofbuch zwischen Trockenheit, Dauerregen, Spätfrost, Hitze und Stark
 
 Drücke Strg + K und suche nach Produkten, Objekten, Funktionen oder Tasten. Vergleiche zwei Treffer oder speichere Favoriten. Bei einem verfügbaren Artikel kannst du zum passenden Angebot im Fachmarkt springen.
 
+**[Wurmkiste](docs/Weitental2/SPIELTIPPS.md#wie-nutze-ich-sieb-und-wurmkiste-am-komposter)** · Verarbeitung
+
+Kaufe unter Komposter am Haus → Wurmkiste für 64,90 € eine Kiste mit 1000 Kompostwürmern. „Kontrollieren und füttern“ zeigt Futter und Feuchte und gibt einen Rest aus der Sammelbox dazu, die Würmer schaffen je Nacht 300 g, im Sommer 450 g. Je volles Kilogramm Wurmhumus holst du mit „Humus ernten“ eine Gabe Kompost.
+
 **[Wurzelraum prüfen](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln)** · Pflege
 
 Vergleiche unter Vegetation → Standort die Wurzelnachbarn und die Dichte zweier Beete. Unter Bestand → Versetzen zeigen dir zwei Ringe, wie viel Wurzelraum sich die gewählte Pflanze und ihr Nachbar teilen. Mit Mehr Platz suchst du vom markierten Ziel aus einen günstigeren Standort.
@@ -1346,6 +1590,10 @@ Vergleiche unter Vegetation → Standort die Wurzelnachbarn und die Dichte zweie
 [Zur Buchstabenwahl](#stichwörter)
 
 ## Z
+
+**[Zaunlinie versetzen](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten)** · Bauen
+
+Klicke auf eine Strebe eines freien Zauns und wähle „Zaunlinie versetzen“. Ziehe den markierten Griff oder ändere den Versatz unter Ost und Süd zentimetergenau. „Zaun hierher“ bewegt alle verbliebenen Teile kostenlos, Esc verwirft die Vorschau.
 
 **[Zonenarbeit](docs/Weitental2/SPIELTIPPS.md#gartenarbeit-planen)** · Anbau
 

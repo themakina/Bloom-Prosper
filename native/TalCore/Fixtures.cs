@@ -22,13 +22,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Player.Jobs.Add(new("switch_site",goal,id,site.Kind,Units:on?1:0));  // ↳ Ergänzt new("switch_site",goal,id,site… in Player.Jobs
         Revision++;return Yes((on?control.TurnOn:control.TurnOff)+" · Auftrag angenommen.");  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von SetFixture
-    internal static double SwitchDuration(string kind)=>Fixtures.GetValueOrDefault(kind)?.Seconds??0;  // ↳ SwitchDuration liefert Fixtures.GetValueOrD… oder ersatzweise 0
+    internal static double SwitchDuration(string kind)=>GlassJob(kind)?GlassSeconds(kind):Fixtures.GetValueOrDefault(kind)?.Seconds??0;  // ↳ Dauer am Gewächshaus (BP-045.06/07) oder am Anschluss, sonst 0.
     internal bool ValidSwitch(TaskOrder j){  // ↳ Definiert ValidSwitch mit Rückgabetyp bool
+        if(GlassJob(j.K))return ValidGlassJob(j);  // ↳ Lüftung, Gewebe und Einbau am Gewächshaus prüft GlassVents.cs.
         if(By(j.Id) is not {} b||ControlFor(b)==null||!Map.Free(j.Goal))return false;  // ↳ Liefert false, falls By(j.Id) is not {} b||ControlFor(b)=…
         if(b.Entrance?b.Door!=j.Goal:Math.Abs(b.At.X-j.Goal.X)+Math.Abs(b.At.Z-j.Goal.Z)!=1)return false;  // ↳ Liefert false, falls b.Entrance?b.Door!=j.Goal:Math.Abs(b.At…
         return j==new TaskOrder("switch_site",j.Goal,b.Id,b.Kind,Units:Connected(b.Id)?0:1);  // ↳ Liefert j==new TaskOrder("switch_site",j.Goal,b.Id…
     }  // ↳ Ende von ValidSwitch
     Result TurnSwitch(Agent a,TaskOrder j){  // ↳ Definiert TurnSwitch mit Rückgabetyp Result
+        if(GlassJob(j.K))return TurnGlass(a,j);  // ↳ Handgriffe am Gewächshaus führt GlassVents.cs aus.
         if(a!=Player||a.At!=j.Goal||!ValidSwitch(j))return No("Schaltauftrag überholt. Bitte den Zustand erneut ansehen.");  // ↳ Meldet die Ablehnung „Schaltauftrag überholt. Bitte den Zustand erneut ansehen.“, falls a!=Player||a.At!=j.Goal||!ValidSwitch(j)
         var control=ControlFor(By(j.Id)!)!;  // ↳ Initialisiert control mit ControlFor(By(j.Id)!)!
         if(j.Units==1)S.Disconnected!.Remove(j.Id);  // ↳ Entfernt j.Id aus S.Disconnected!, falls j.Units==1

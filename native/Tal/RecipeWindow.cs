@@ -15,10 +15,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(key is "carp" or "tench"){  // ↳ Ende von Bedingung index>=0
             if(S.Sites.Find(b=>b.Kind=="lake") is {} lake){App.Selected=lake.Id;App.Open("fishery");}  // ↳ Führt den Zweig aus, wenn S.Sites.Find(b=>b.Kind=="lake") is {}…
             else OpenJourney("lake");  // ↳ Führt den Alternativzweig aus
-        }else if(Flora.Profiles.TryGetValue(key,out var plant))OpenPlant(plant.Ref);  // ↳ Ende von Bedingung key is "carp" or "tench"
-        else if(Valley.TreeFruitKey(key))OpenCatalog(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id);  // ↳ Sonst gilt die Bedingung Valley.TreeFruitKey(key)
+        }else if(Valley.TreeFruitKey(key)){  // ↳ Baumfrüchte führen zur Sorte im Hofatlas, die sich dort als Baum planen lässt (BP-034.04).
+            string? preferred=Valley.Library.Recipes.TryGetValue(checkedRecipe,out var recipe)&&Valley.FruitOf(recipe.Cooking!.Preferred).Key==key?recipe.Cooking.Preferred:null;  // ↳ Die Sorte des geöffneten Rezepts zuerst
+            OpenCatalog(preferred??(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id));  // ↳ Sonst die erste Sorte der Frucht
+        }else if(Flora.Profiles.TryGetValue(key,out var plant))OpenPlant(plant.Ref);  // ↳ Beetkulturen führen ins Pflanzenbuch
         else OpenFreight(2);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ShowIngredient
+    internal (string Pot,string Loss)? FunnelPreview {get;private set;}  // ↳ Beide sichtbaren Zeilen des aktuellen Ansatzes für die Bedienprobe.
     void RecipeWindow(Site kitchen){  // ↳ Definiert die Aktion RecipeWindow
         string key=checkedRecipe;  // ↳ Initialisiert key mit checkedRecipe
         int grade=checkedGrade;  // ↳ Initialisiert grade mit checkedGrade
@@ -55,7 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         decimal raw=V.Game.Value(g.Input,grade,g.Count);  // ↳ Initialisiert raw mit V.Game.Value(g.Input,grade,g.Count)
         T($"Heute   ·   Rohware {Euro.Show(raw)}     /     Produkt {Euro.Show(value)}",192,655,620,18,Green);  // ↳ Ruft T auf
         T($"Differenz nach Kosten   {Cash(value-raw-(pack?.Cost??g.Cost))}",192,692,614,20,Ink,false,true);  // ↳ Ruft T auf
-        T(pack==null?"Der Verkaufspreis kann sich bis zur Abholung ändern.":"Mit Gebinde zum Einzelpreis und möglichem Sortenvorteil.",192,731,615,16,Fade);  // ↳ Ruft T auf
+        T(pack==null?"Der Verkaufspreis kann sich bis zur Abholung ändern.":V.Packs.Clean(pack.Vessel.Id)>0?"Mit gebürsteter Flasche ohne Gebindepreis und möglichem Sortenvorteil.":"Mit Gebinde zum Einzelpreis und möglichem Sortenvorteil.",192,731,615,16,Fade);  // ↳ BP-070.04: Eine gebürstete Flasche kostet keinen Neukauf.
 
         Box(860,193,570,572,Pine,16);  // ↳ Ruft Box auf
         void Row(int y,bool ok,string title,string info,string action,Action go){  // ↳ Definiert die lokale Funktion Row
@@ -64,14 +67,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             NoticeButton(1193,y-9,213,45,action,go,!ok,true,true,17);  // ↳ Ruft NoticeButton auf
         }  // ↳ Ende von Row
         Row(230,!Walking,"Arbeitszeit",Walking?"Figur beschäftigt":"Figur ist frei","Arbeitsplan",()=>App.Open("jobs"));  // ↳ Ruft Row auf
-        var other=S.Workshops.FirstOrDefault(b=>b.Id!=kitchen.Id&&b.Batches.Count<Workshop.Slots);  // ↳ Initialisiert other mit den ersten Treffer oder den Standardwert aus S.Workshops
+        var other=S.Workshops.FirstOrDefault(b=>b.Id!=kitchen.Id&&V.StovePlaces(b)>0);  // ↳ Eine andere Küche mit freiem Herdplatz, mit Glasheber auch über die Abkühlfläche.
         bool switchStove=state.Slots==0&&other!=null;  // ↳ Initialisiert switchStove mit state.Slots==0&&other!=null
         Row(305,state.Slots>0,"Herd",$"{state.Slots} frei   ·   {w.Ready.Count} abholbereit",  // ↳ Ruft Row auf
             switchStove?"Freie Küche wählen":w.Ready.Count>0?"Abholung prüfen":"Herd ansehen",()=>{  // ↳ Übergibt switchStove?"Freie Küche wählen":w.Ready…
                 if(switchStove)App.Selected=other!.Id;  // ↳ Setzt App.Selected auf other!.Id, falls switchStove
                 else checkedRecipe="";  // ↳ Führt den Alternativzweig aus
             });  // ↳ Ende von anonyme Funktion
-        Row(380,state.Water>=Valley.PotWater,"Wasser",$"{Litres(state.Water)} verfügbar   /   {Valley.PotWater} l nötig","Wasserbuch",()=>FromRecipe(()=>OpenWater()));  // ↳ Ruft Row auf
+        bool fits=V.FunnelReady(key);  // ↳ Eigener Trichter und passendes Glas.
+        decimal water=Valley.BatchWater(fits,state.Water);  // ↳ Gleiche Wassergrenze wie im Kochplan und am Herd.
+        Row(380,state.Water>=Valley.PotWater,"Wasser",$"{Litres(state.Water)} verfügbar   /   {Litres(water)} "+(water>Valley.PotWater?"mit Spülen":"nötig"),"Wasserbuch",()=>FromRecipe(()=>OpenWater()));  // ↳ Nur tatsächlich erreichbares Spülwasser ansetzen.
         Row(455,state.Shortfall==0,"Kochkosten",state.Shortfall>0?$"Es fehlen {Euro.Show(state.Shortfall)}":$"{Euro.Show(g.Cost)} von {Euro.Show(F.Money)}",  // ↳ Ruft Row auf
             "Hofkasse",()=>FromRecipe(OpenFinance));  // ↳ Übergibt "Hofkasse"
         if(pack!=null){  // ↳ Führt den Zweig aus, wenn pack!=null
@@ -80,7 +85,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Gebinde im Rezept enthalten",883,533,498,18,Ice,false,true);  // ↳ Zeichnet den Text „Gebinde im Rezept enthalten“
             T("Kein separates Glas aus dem Regal nötig.",883,563,505,16,Milk);  // ↳ Zeichnet den Text „Kein separates Glas aus dem Regal nötig.“
         }  // ↳ Ende von Alternativzweig
-        Hint(state.Block!=""?state.Block:"Alles bereit. Erst am Herd werden Rohware, Wasser und Kochkosten verbucht.",883,616,514,Milk,18,24);  // ↳ Ruft Hint auf
+        FunnelPreview=null;  // ↳ Bei einer Sperre oder einem Wechsel auf Flaschen keinen alten Topfgewinn anzeigen.
+        if(state.Block==""&&water>Valley.PotWater){  // ↳ Das Rezept wird nur bei passendem Trichter und genügend Spülwasser damit abgefüllt.
+            var fill=Valley.RestYield(w,key,grade);  // ↳ Derselbe freie Platz wie bei der Abfüllung am Herd.
+            string pot=$"Topfrest {fill.Before} / {fill.Capacity} ml   ·   +{fill.Added} ml"+(fill.Added==0?" (voll)":" mit Trichter");  // ↳ Der Zusatz ist auf den verbleibenden Platz begrenzt.
+            string loss=$"{fill.Spilled} ml verschüttet"+(fill.Overflow>0?$"   ·   {fill.Overflow} ml zu viel für den Topf":"");  // ↳ Verluste am Glas und am Topf getrennt zeigen.
+            FunnelPreview=(pot,loss);  // ↳ Die Prüfung liest genau die Angaben, die auch am Bildschirm stehen.
+            T(pot,883,619,514,18,Ice,false,true);  // ↳ Eine feste Zeile für die Bilanz vor der Freigabe.
+            T(loss,883,650,514,17,Milk);  // ↳ Der Überhang bleibt auch bei großer Schrift oberhalb der Bestätigung.
+        }else{  // ↳ Ein Sperrgrund hat weiterhin Vorrang vor der Gewinnvorschau.
+            Hint(state.Block!=""?state.Block:fits?"Das Wasser reicht nur fürs Wasserbad. Ohne Spülwasser bleibt kein neuer Topfrest.":"Alles bereit. Erst am Herd werden Rohware, Wasser und Kochkosten verbucht.",883,616,514,Milk,18,24);  // ↳ Unveränderte Hinweise ohne Einsatz des Trichters.
+        }  // ↳ Ende der Abfüllvorschau.
         ConfirmButton(883,692,523,51,state.Block==""?"Ansetzen   ·   "+Euro.Show(g.Cost):"Ansatz noch nicht möglich",()=>{  // ↳ Ruft ConfirmButton auf
             if(App.Act(V.Prepare(kitchen.Id,key,grade)))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Prepare(kitchen.Id,key,grade))
         },true,state.Block=="",true,19,"Rezept ansetzen",state.Block);  // ↳ Ende von anonyme Funktion

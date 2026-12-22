@@ -2,17 +2,19 @@
 
 [Startseite](../../README.md) · [Schritt für Schritt zum ersten Verkauf](../../WEITENTAL.md) · [Spielumfang A–Z](../../SPIELUMFANG.md)
 
-Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Hinweise mit **In Entwicklung** beschreiben Änderungen, die im Windows-Paket noch fehlen. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
+Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Abschnitte mit **In Entwicklung** beschreiben Änderungen nach dieser Freigabe. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+
+**Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
 
 ## Fenster wechseln und den Hof im Blick behalten
 
@@ -22,29 +24,33 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 - Unter **Bloom Intelligence → Lokales Modell** stellst du bei **Verbindung** die Kennung und den Port ein. Wähle **Leistung und Test**, um das Geräteprofil zu prüfen.
 - Mit **F6** startest du die Tastaturbedienung. **Tab** wechselt das Ziel. **Eingabe** oder **Leertaste** öffnen einen Reiter. **Esc** löst zunächst den Tastaturfokus.
 
+Mit **F2 → Garderobe** stellst du **Arbeit** und **Freizeit** getrennt zusammen. Wähle zum Beispiel eine grüne Regenjacke für die Freizeit und drehe die Vorschau mit den Pfeilen. **Regen zeigen** ändert nur die Ansicht. Draußen erscheint die Jacke automatisch bei Regen und Schnee. Schultern, Haut und Frisur gelten für beide Garnituren.
+
+Wähle zuletzt die Garnitur aus, die du tragen möchtest. Mit **Arbeitskleidung anziehen** oder **Freizeitkleidung anziehen** übernimmst du beide Zusammenstellungen kostenlos. **Esc** verwirft die Anprobe. Du kannst in beiden Garnituren arbeiten und zu Besuch gehen. Erde bleibt an der jeweiligen Kleidung, bis am nächsten Morgen beide wieder sauber sind.
+
 ## Saat, Zucht und Vorrat im Tageshinweis
 
-> **In Entwicklung nach Windows 1.4.0.0** · Die tägliche Empfehlung berücksichtigt Fläche, Abstand und verfügbare Portionen. Ein 8 m² großes Radieschenbeet braucht bei normalem Abstand zwei Portionen, bei engem vier. Bestellte Saat bleibt bis zur Abholung getrennt. Im offenen Saatplan startet ein Klick neben dem Fenster keine Aussaat. Prüfe nach dem Einkauf den Bereich und wähle **Aussaat freigeben**. **Esc** führt zur Saatwahl zurück.
->
-> Eine bestäubte Mutterpflanze bleibt bei der Sammelernte stehen. Im Liefervertrag siehst du die Menge, die nur bei Aufgabe der Kreuzung hinzukäme. Wähle am Beet **Kreuzung behalten**, wenn du später Saat gewinnen möchtest. Eine gezielte Frischernte durch dich oder eine Gartenkraft verlangt die Entscheidung **Kreuzung aufgeben und ernten**. Sie betrifft nur das angezeigte Beet. Nach dem Laden musst du neu entscheiden.
->
-> Der Markt nimmt freie Ware aus dem Haus an. Bei drei gekühlten Äpfeln und zwei im Haus kannst du dort höchstens zwei anbieten. Für die Kühlcharge öffnet **Absatz prüfen** den Vergleich. Liefere direkt ins Dorf oder wähle **Ins Haus planen**. Der Vergleich startet keine Fahrt. Prüfe Menge, Weg und Käuferbudget vor der Freigabe.
+Die tägliche Empfehlung berücksichtigt Fläche, Abstand und verfügbare Portionen. Ein 8 m² großes Radieschenbeet braucht bei normalem Abstand zwei Portionen, bei engem vier. Bestellte Saat bleibt bis zur Abholung getrennt. Im offenen Saatplan startet ein Klick neben dem Fenster keine Aussaat. Prüfe nach dem Einkauf den Bereich und wähle **Aussaat freigeben**. **Esc** führt zur Saatwahl zurück.
+
+Eine bestäubte Mutterpflanze bleibt bei der Sammelernte stehen. Im Liefervertrag siehst du die Menge, die nur bei Aufgabe der Kreuzung hinzukäme. Wähle am Beet **Kreuzung behalten**, wenn du später Saat gewinnen möchtest. Eine gezielte Frischernte durch dich oder eine Gartenkraft verlangt die Entscheidung **Kreuzung aufgeben und ernten**. Sie betrifft nur das angezeigte Beet. Nach dem Laden musst du neu entscheiden.
+
+Der Markt nimmt freie Ware aus dem Haus an. Bei drei gekühlten Äpfeln und zwei im Haus kannst du dort höchstens zwei anbieten. Für die Kühlcharge öffnet **Absatz prüfen** den Vergleich. Liefere direkt ins Dorf oder wähle **Ins Haus planen**. Der Vergleich startet keine Fahrt. Prüfe Menge, Weg und Käuferbudget vor der Freigabe.
 
 ## Das Marktviertel erkunden
 
-> **In Entwicklung** · Diese Möglichkeiten kommen nach der Windows-Version 1.4.0.0.
->
-> **Eine Welt wiederfinden** · Wähle auf einem freien Speicherplatz **Neues Spiel**. Gib bei **Welt-Seed** eine Zahl von 0 bis 4294967295 oder einen Text ein. „Frühlingswiese“ ergibt zum Beispiel **1683439629**. Notiere dir die angezeigte Zahl, um mit demselben Grundriss neu zu beginnen. **Neu würfeln** behält deinen Namen, deine Figur und die Wetterwahl bei. Für deinen bisherigen Fortschritt lädst du den gespeicherten Hof.
->
-> **Zwei Höfe vergleichen** · Lass **Wetter nach Welt-Seed** bei beiden Gründungen eingeschaltet. Mit derselben Zahl und demselben Kalender regnet es an denselben Tagen. Ob deine Beete nass genug sind, hängt weiter von Standort, Boden und Bewässerung ab. Schaltest du die Option vor dem Start aus, kann auch die Hofarbeit die weitere Wetterfolge verändern. Die Wetterregel des laufenden Hofs steht bei den Speicherplätzen. Ältere Spielstände behalten **Wetter nach Spielverlauf**.
->
-> **Den Fachmarkt finden** · Klicke auf den Einkaufswagen in der Minikarte. Die Kamera springt zum Eingang. Deine Figur bleibt stehen und du kaufst nichts. Unter **Karte → Ortsentwicklung** oder über die Hofsuche findest du das Wohnviertel neben dem Markt.
->
-> **Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
->
-> Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Unter **Wachstum** siehst du die bezahlten Hofkäufe der vier Dorfhaushalte. Bei gleichbleibender Anziehung nennt das Spiel den noch nötigen Betrag für heute. Bei drei aktiven Kulturen ohne weitere Attraktivität und 3,79 € Hofkäufen fehlen 21 Cent. Eine ausstehende Lieferung zählt erst, wenn der Haushalt bezahlt hat.
->
-> **Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
+**Eine Welt wiederfinden** · Wähle auf einem freien Speicherplatz **Neues Spiel**. Gib bei **Welt-Seed** eine Zahl von 0 bis 4294967295 oder einen Text ein. „Frühlingswiese“ ergibt zum Beispiel **1683439629**. Notiere dir die angezeigte Zahl, um mit demselben Grundriss neu zu beginnen. **Neu würfeln** behält deinen Namen, deine Figur und die Wetterwahl bei. Für deinen bisherigen Fortschritt lädst du den gespeicherten Hof.
+
+**Zwei Höfe vergleichen** · Lass **Wetter nach Welt-Seed** bei beiden Gründungen eingeschaltet. Mit derselben Zahl und demselben Kalender regnet es an denselben Tagen. Ob deine Beete nass genug sind, hängt weiter von Standort, Boden und Bewässerung ab. Schaltest du die Option vor dem Start aus, kann auch die Hofarbeit die weitere Wetterfolge verändern. Die Wetterregel des laufenden Hofs steht bei den Speicherplätzen. Ältere Spielstände behalten **Wetter nach Spielverlauf**.
+
+**Den Fachmarkt finden** · Klicke auf den Einkaufswagen in der Minikarte. Die Kamera springt zum Eingang. Deine Figur bleibt stehen und du kaufst nichts. Unter **Karte → Ortsentwicklung** oder über die Hofsuche findest du das Wohnviertel neben dem Markt.
+
+**Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
+
+Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Unter **Wachstum** siehst du die bezahlten Hofkäufe der vier Dorfhaushalte. Bei gleichbleibender Anziehung nennt das Spiel den noch nötigen Betrag für heute. Bei drei aktiven Kulturen ohne weitere Attraktivität und 3,79 € Hofkäufen fehlen 21 Cent. Eine ausstehende Lieferung zählt erst, wenn der Haushalt bezahlt hat.
+
+**Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
+
+**Spaziergänge** · Mit **Bummel zeigen** wechselst du zwischen den Personen, die gerade unterwegs sind. Beim ausgewählten Haus siehst du, wann die Person ungefähr aufbricht oder heimkommt.
 
 ## Den Sommergarten erkunden
 
@@ -54,13 +60,13 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 2. **An den Beeten** · Öffne **Wasser** und vergleiche die Feuchte im Freiland und unter Glas. Braucht das Gewächshaus Wasser, gib einen Gießauftrag. Die Schiebetür öffnet sich, wenn die Figur zur Arbeit am Eingang ankommt.
 3. **An der Regenstation** · Die blaue Säule zeigt den Vorrat in der Tonne. Öffne mit **V** das Bewässerungsprogramm. So kannst du entscheiden, welche Arbeit du der Station überlässt.
 
-> **In Entwicklung** · Öffne mit **V** die Regenstation. Unter **Solarstrom** kannst du einen Schuppen mit Speicher auswählen. Wechsle zu **Programm**, stelle bis zu 9 m ein und prüfe vor der Übernahme, [welche Beete wirklich Wasser bekommen](FRISCHE.md#wie-erreicht-die-regenstation-entfernte-beete).
+Öffne mit **V** die Regenstation. Unter **Solarstrom** kannst du einen Schuppen mit Speicher auswählen. Wechsle zu **Programm**, stelle bis zu 9 m ein und prüfe vor der Übernahme, [welche Beete wirklich Wasser bekommen](FRISCHE.md#wie-erreicht-die-regenstation-entfernte-beete).
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
-> **In Entwicklung** · Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung. Im Windows-Download 1.4.0.0 ist es auch ohne Modell verfügbar.
->
-> **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
+Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
+
+**Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
 
 Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
@@ -72,11 +78,13 @@ Bei der vollen Gabe von 3,5 l bleiben 0,5 l in der Kanne. Beobachte, wie der Str
 
 Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den Beeten. Die Triebe hängen an kleinen Schlaufen am Stab. Die Früchte einer Rispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
-Schau dir den [Plattenweg](#welcher-weg-passt-zu-meinem-hof) zwischen Terrasse und Gemüse an. Im Morgenlicht sammelt sich noch Wasser in flachen Mulden.
+Schau dir den [Plattenweg](#welcher-weg-passt-zu-meinem-hof) zwischen Terrasse und Gemüse an. Im Morgenlicht kannst du noch die Feuchtigkeit des Belags erkennen.
 
 ## Wo steht ein Beet windgeschützt?
 
 Öffne **Karte → Ebenen → Vegetation → Standort → Wind**. Wähle ein freies Feld, zum Beispiel neben einer Hecke. Klicke **Ort merken** und wähle ein zweites Feld auf der offenen Wiese. Mit den Pfeilen unter der Karte kannst du die Fläche wechseln. Du siehst direkt, um wie viel stärker oder schwächer der Wind am zweiten Ort ist. **Vergleich lösen** entfernt die Markierung.
+
+**Windschutz vergleichen.** Merke einen freien Meter vor einer Hecke und wähle anschließend ein bepflanztes Beet auf der anderen Seite. Unter der Karte siehst du, wie stark die Böe die Pflanze in ihrer aktuellen Höhe hier und am gemerkten Ort erreichen würde. Der Vergleich gilt für dieselbe Kultur im selben Wachstumsstadium. Auch am Beetrand zählt der angeklickte Meter. Rechts bleiben der Bodenwind und die tägliche Windlast des Beets um 14 Uhr sichtbar. Du kannst die Standorte vergleichen, ohne etwas umzupflanzen.
 
 Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. Am Boden lenken ihn Häuser, Hecken und Bäume ab. Jeder Pfeil zeigt, wohin die Luft an dieser Stelle strömt. Bei Talwind **aus NO** zeigen die Pfeile auf der freien Wiese nach Südwesten. Helle Felder haben stärkeren Wind, dunkle liegen ruhiger. Die Anzeige zeigt den Wind und mögliche Böen zum Zeitpunkt des Öffnens. Die Pflanzenberechnung verwendet weiterhin den Wind um 14 Uhr als Tageswert.
 
@@ -108,7 +116,7 @@ Der Wind bewegt nicht nur Pflanzen. Er nimmt Laub, Schnittgut und Samen mit, und
 - **Was du im Hof fliegen siehst.** Über blühender Wiese treibt im Frühling und Sommer Blütenstaub, im Herbst segelt Laub aus den Kronen. Liegt Laub offen auf der Wiese, hebt jede Böe ab etwa 4,5 m/s an seinem Ort ein paar Blätter ab und lässt sie ein Stück weiter wieder fallen. Von Kies, Trampelpfaden und trockenen Beeten steigt ab etwa 5,5 m/s Staub auf. Alles folgt der Luft an seinem Ort: Es weicht Wänden aus, wird in Lücken schneller und kreist hinter Gebäuden. Bei Regen, Nebel und Schnee bleibt alles liegen. Wie viel davon zu sehen ist, stellst du unter **Menü → Grafik und Leistung → Umgebung** ein.
 - **Die Windkarte zeigt den Weg.** Wähle unter **Karte → Ebenen → Vegetation → Standort → Wind** ein Feld. Eine goldene Linie zeigt, wohin die Luft dort Leichtes in den nächsten 10 Sekunden trägt. Darunter steht, wie weit und in welche Himmelsrichtung, ob Laub auffliegt und ob Staub aufsteigt. In einem Wirbel steht dort, dass Leichtes kreist.
 - **Laub sammelt sich im Windschatten.** In einer Nacht mit Böen ab etwa 4,5 m/s hebt der Wind einen Teil des Laubs und des Schnittguts von der offenen Wiese ab. Es wandert mit der Luft, durch Lücken zwischen Gebäuden weiter als im Schutz. Liegen bleibt es dort, wo die Luft zur Ruhe kommt: hinter einem Haus, am Fuß einer Wand, vor einem Zaun oder einer Hecke. Ein Zaun hält knapp die Hälfte zurück, der Rest zieht weiter. An diesen Stellen wird aus dem Laub Humus.
-- **Was den Hof verlässt, ist fort.** Laub, das über die Grundstücksgrenze oder in einen Teich weht, kommt nicht zurück. Nasses Laub bleibt eher liegen. Unter Schnee bewegt sich nichts.
+- **Was den Hof verlässt, ist fort.** Laub, das über die Grundstücksgrenze weht, kommt nicht zurück. Nasses Laub bleibt eher liegen. Unter Schnee bewegt sich nichts. Auf einem eigenen Teich schwimmt Laub noch zwei Nächte und lässt sich vom Steg [abschöpfen](#wie-pflege-ich-den-teich), danach sinkt es als Schlamm ab.
 - **Samen folgen der Luft am Ort.** Wildblumen breiten sich in die Richtung aus, in die die Luft an ihrer Stelle strömt. Dicht hinter einem Schuppen kann das die Gegenrichtung zum Talwind sein.
 
 Beides gehört zur Regel **Ausbreitung** unter **Karte → Ebenen → Vegetation → Spielregeln**. Auf **Aus** bleibt Laub liegen, wo es fällt. Höhere Stufen bewegen mehr.
@@ -121,6 +129,18 @@ Nach einem Regentag ist jeder offene Boden im Tal satt. Danach trocknet jedes Fe
 - **Beete haben ihren eigenen Wasserhaushalt.** Was du gießt und was der Regen bringt, zählt im Beet für sich. Die Karte zeigt dort die Feuchte des Beets.
 - **Die Wiese lebt vom Wasser ihres Feldes.** Wo der Boden noch feucht ist, im Schatten, am Ufer oder in einer Senke, wächst das Gras schneller, Moos breitet sich aus, Laub verrottet rascher und Trampelpfade wachsen eher zu. Auf sonnigem, ausgetrocknetem Boden geht das alles langsamer.
 - **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
+
+**Wasser im Beet**
+
+Schalte in **Vegetation → Spielregeln** das Mikroklima mindestens auf Stufe 1 und aktiviere die Wasserreserve. Wenn du ein Beet anlegst, übernimmt es die Feuchte seiner Fläche. Bei einem schmalen Rand zählt nur der Anteil im Beet. Grabe zur Probe nach zwei trockenen Tagen ein Beet in einer Senke und eines auf einer Kuppe. Ohne diese Regeln starten die Beete wie bisher.
+
+Wähle nach einer Nacht unter **Standort → Feuchte** ein Beet und öffne **Bodenbilanz**. Dort kannst du verfolgen, wie Wasser nach unten sickert, wieder aufsteigt und durch Verdunstung und Wurzeln verloren geht. Das Hochbeet kann zusätzlich Wasser abgeben. Alle Werte sind Anteile derselben Reserve. Frischer Regen oder neue Gießgaben können den aktuellen Stand seit dem Morgen verändert haben.
+
+Für den **Modell-pH** wählst du im **Wasserbuch** die Aktion **Wasserbilanz beginnen** und gießt mit Wasser bekannter Herkunft. Auf Sand verändert sich der Wert schneller als auf Ton. Bis zur ersten solchen Gabe bleibt er offen.
+
+**Was wird aus den Zweigen?**
+
+Im Winter oder bei Schnee können neben Obstbäumen und anderen Laubbäumen auf deinem Grundstück Zweige liegen bleiben. Wähle unter **Vegetation → Standort** die freie Wiese daneben. Dort siehst du die beiden Totholzmengen, die lockere Streu und den Humus auf einer Skala von 0 bis 255. Bei Regen außerhalb des Winters zerfällt Obstholz langsamer als anderes Laubholz. Erst in einer späteren Nacht kann die neue Streu zu Humus werden. Wind kann sie zuvor wegtragen.
 
 ## Pflanzen und Wasser
 
@@ -158,7 +178,7 @@ Für ein zusammenhängendes Beet wähle unter **Beete** eine der drei Formen aus
 | **Dreieck** | Ziehe von der Spitzenseite zur Grundseite. Mit **R** oder **+90°** drehst du den Entwurf. |
 | **Freiform** | Setze mindestens drei Ecken. Die letzte Kante schließt sich automatisch. Ziehe Ecken, nutze das Plus an einer Kante oder entferne eine Ecke mit **Entf**. Die Kanten dürfen sich nicht kreuzen. |
 
-Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. In **Windows 1.4.0.0** wähle für mehrere Standardbeete **Rechteck**, **Umriss** oder **Punkte**. Mit **Gruppen** setzt du einzelne Beete von 2 × 2 m. Ein erneuter Klick nimmt den Stempel zurück. Der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) ist beim Öffnen vorausgewählt und folgt deinem Strich.
+Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete von je 2 × 2 m wähle den Reiter **Beetgruppe** mit **Rechteck**, **Stempel**, **Umriss** oder **Punkte**. Ein erneuter Klick nimmt einen Stempel zurück. Der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) ist beim Öffnen vorausgewählt und folgt deinem Strich.
 
 ### Wie pflanze ich mehrere Kulturen in ein Beet?
 
@@ -200,53 +220,77 @@ Im Menü **Saatgut** wählst du für eine der **30 Beetkulturen** den Pflanzabst
 
 Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf auf die Fläche um. Für jede Teilfläche einer Mischkultur brauchst du ganze Saatportionen. Prüfe die Vorschau, bevor du den Auftrag erteilst.
 
-> **In Entwicklung · Pflanzabstände vergleichen**
->
-> Öffne **Saatgut → Wirkung**. Klicke zum Vergleichen auf ein eigenes, leeres Beet. Ohne gewähltes Beet gelten 4 m². Vergleiche die Zahl der Pflanzen, die nötigen Saatportionen und den Grundertrag. Prüfe auch die nötige Bodenfeuchte und den Güteabzug. Klicke ein Muster an, um den täglichen Bedarf an Stickstoff, Phosphor und Kalium und das Unkrautrisiko zu sehen, wenn diese Spielregeln aktiv sind.
->
-> Wähle **Weit**, **Normal** oder **Eng**. Mit **Für alle Kulturen** merkst du dir das Reihenmuster für neue Aussaaten in deinem Oberflächenprofil. Bestehende Ausnahmen bleiben erhalten. Mit **Für diese Kultur** kannst du zum Beispiel nur die Tomaten weiter auseinander pflanzen. **Vorgabe erben** löscht die Ausnahme. **Einzelexemplar** und **Punktsaat** lassen die Vorgaben unverändert.
->
-> **Einzelne Pflanzen direkt setzen**
->
-> Öffne **Saatgut → Radieschen → Punktsaat** und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Alle Punkte gehören ins selbe Beet. Halte mindestens 4 cm Abstand zum Rand. Stehen zwei Punkte zu nah, zeigt dir das Spiel den nötigen Abstand. In einem [frei gemalten Beet](#wie-male-ich-ein-beet-oder-eine-mähspur) kannst du zwei Radieschen in den oberen Bogen eines S setzen und eines in den unteren.
->
-> **Zwei Kulturen im selben Umriss**
->
-> Bleibe in **Einzeln**. Setze zum Beispiel Radieschen im oberen Bogen eines S. Wähle oben im Saatfenster die zweite Kultur und klicke in den unteren Bogen. A und B zeigen, welcher Punkt wohin gehört. Die Vorschau sucht eine gerade Trennlinie an einer vollen Metergrenze. Beide Bereiche brauchen je mindestens 0,50 m² und einen erreichbaren Zugang. Zu eng verschachtelte Punkte bleiben gesperrt. Du kannst die zuletzt gewählten Stellen korrigieren.
->
-> Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
->
-> **Eine Reihe neben einem Einzelpunkt** · Hast du im Nachbarbereich schon eine Möhre gesetzt oder vorgemerkt, prüfe den Abstand zur nächsten Pflanze der Radieschenreihe. Bei 13 cm bleibt die Reihe gesperrt, 14 cm reichen aus. Du kannst die gepflanzte [Möhre versetzen](#wie-kann-ich-eine-einzelne-pflanze-versetzen) oder per **Punktsaat** einen freien Platz für das Radieschen wählen. Dein gemerkter Saatplan bleibt bei einer Abstandssperre erhalten.
->
-> **In Entwicklung auf main** · Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe pro Kultur, wie viele Portionen frei, gebunden und noch abzuholen sind. Bei einer eigenen Sorte zählt der gewählte Posten. Öffne **Zum Fachmarkt**, kaufe die fehlende Saat und hole sie ab. Über **Saatgut → Zum Entwurf** kehrst du zu den Punkten zurück. Das Spiel prüft Platz und Vorrat erneut. Du kannst einen Punktentwurf für den Einkauf merken. Beim Laden oder Hofwechsel verfällt er.
->
-> **Pflege an ausgewählten Stellen**
->
-> Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.
->
-> Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
->
-> **Eine Anzahl verteilen**
->
-> Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.
->
-> Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **Umschalt** gedrückt und klicke einen nummerierten Punkt an, um ihn zu entfernen. Klicke dann an die neue Stelle. **Punkt zurück** entfernt den letzten Punkt. **Abbrechen** oder **Esc** verwirft den Entwurf. Prüfe die Pflanzenzahl und die Saatportionen. Erst **Punkte säen** reserviert die Saat. Deine Figur sät selbst und verbraucht die Portionen am Beet.
->
-> **Wie viel Saat brauche ich?** Du kannst mit einer Pflanze beginnen. Die höchste Zahl entspricht der Belegung bei **Normal**. Auf 8 m² sind das bis zu 32 Radieschen. Die ersten 16 brauchen zusammen eine Portion, ab der 17. Pflanze brauchst du zwei. Drei Radieschen liefern ohne Schäden eine Ertragseinheit, 32 liefern zwei. Die nötige Bodenfeuchte bleibt gleich. Unter **Hofbuch → Beetvergleich** kannst du den Saatverbrauch der beiden Beete vergleichen.
+**Pflanzabstände vergleichen**
+
+Öffne **Saatgut → Wirkung**. Klicke zum Vergleichen auf ein eigenes, leeres Beet. Ohne gewähltes Beet gelten 4 m². Vergleiche die Zahl der Pflanzen, die nötigen Saatportionen und den Grundertrag. Prüfe auch die nötige Bodenfeuchte und den Güteabzug. Klicke ein Muster an, um den täglichen Bedarf an Stickstoff, Phosphor und Kalium und das Unkrautrisiko zu sehen, wenn diese Spielregeln aktiv sind.
+
+Wähle **Weit**, **Normal** oder **Eng**. Mit **Für alle Kulturen** merkst du dir das Reihenmuster für neue Aussaaten in deinem Oberflächenprofil. Bestehende Ausnahmen bleiben erhalten. Mit **Für diese Kultur** kannst du zum Beispiel nur die Tomaten weiter auseinander pflanzen. **Vorgabe erben** löscht die Ausnahme. **Einzelexemplar** und **Punktsaat** lassen die Vorgaben unverändert.
+
+**Einzelne Pflanzen direkt setzen**
+
+Öffne **Saatgut → Radieschen → Punktsaat** und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Alle Punkte gehören ins selbe Beet. Halte mindestens 4 cm Abstand zum Rand. Stehen zwei Punkte zu nah, zeigt dir das Spiel den nötigen Abstand. In einem [frei gemalten Beet](#wie-male-ich-ein-beet-oder-eine-mähspur) kannst du zwei Radieschen in den oberen Bogen eines S setzen und eines in den unteren.
+
+**Zwei Kulturen im selben Umriss**
+
+Bleibe in **Einzeln**. Setze zum Beispiel Radieschen im oberen Bogen eines S. Wähle oben im Saatfenster die zweite Kultur und klicke in den unteren Bogen. A und B zeigen, welcher Punkt wohin gehört. Die Vorschau sucht eine gerade Trennlinie an einer vollen Metergrenze. Beide Bereiche brauchen je mindestens 0,50 m² und einen erreichbaren Zugang. Zu eng verschachtelte Punkte bleiben gesperrt. Du kannst die zuletzt gewählten Stellen korrigieren.
+
+Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
+
+**Eine Reihe neben einem Einzelpunkt** · Hast du im Nachbarbereich schon eine Möhre gesetzt oder vorgemerkt, prüfe den Abstand zur nächsten Pflanze der Radieschenreihe. Bei 13 cm bleibt die Reihe gesperrt, 14 cm reichen aus. Du kannst die gepflanzte [Möhre versetzen](#wie-kann-ich-eine-einzelne-pflanze-versetzen) oder per **Punktsaat** einen freien Platz für das Radieschen wählen. Dein gemerkter Saatplan bleibt bei einer Abstandssperre erhalten.
+
+Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe pro Kultur, wie viele Portionen frei, gebunden und noch abzuholen sind. Bei einer eigenen Sorte zählt der gewählte Posten. Öffne **Zum Fachmarkt**, kaufe die fehlende Saat und hole sie ab. Über **Saatgut → Zum Entwurf** kehrst du zu den Punkten zurück. Das Spiel prüft Platz und Vorrat erneut. Du kannst einen Punktentwurf für den Einkauf merken. Beim Laden oder Hofwechsel verfällt er.
+
+**Pflege an ausgewählten Stellen**
+
+Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.
+
+Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
+
+**Gießfläche erneut ziehen** · Solange die erste Runde noch Wasser bindet, prüfe den offenen Auftrag im Arbeitsplan. Brichst du auf dem Hinweg ab, kannst du die Fläche erneut markieren. Die Vorschau berücksichtigt den angefangenen Schritt und deine Rücklage. Bestätige die mögliche Teilmenge erneut.
+
+**Eine Anzahl verteilen**
+
+Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.
+
+Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **Umschalt** gedrückt und klicke einen nummerierten Punkt an, um ihn zu entfernen. Klicke dann an die neue Stelle. **Punkt zurück** entfernt den letzten Punkt. **Abbrechen** oder **Esc** verwirft den Entwurf. Prüfe die Pflanzenzahl und die Saatportionen. Erst **Punkte säen** reserviert die Saat. Deine Figur sät selbst und verbraucht die Portionen am Beet.
+
+**Wie viel Saat brauche ich?** Du kannst mit einer Pflanze beginnen. Die höchste Zahl entspricht der Belegung bei **Normal**. Auf 8 m² sind das bis zu 32 Radieschen. Die ersten 16 brauchen zusammen eine Portion, ab der 17. Pflanze brauchst du zwei. Drei Radieschen liefern ohne Schäden eine Ertragseinheit, 32 liefern zwei. Die nötige Bodenfeuchte bleibt gleich. Unter **Hofbuch → Beetvergleich** kannst du den Saatverbrauch der beiden Beete vergleichen.
 
 **Das Pflanzenbuch** · Wähle **Saatgut → Pflanzenbuch**. Suche „Mangold“, merke ihn zum Vergleich und öffne „Rote Bete“. Ändere das Pflanzmuster und wechsle zu **Kosten und Erlös**. Das Buch berücksichtigt Kosten, Güte und die heute voraussichtlich erzielbaren Preise. Über **Alle anzeigen** findest du auch die reinen Nachschlageeinträge.
 
-> **In Entwicklung · Frisch ernten oder Saat ziehen**
->
-> Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
+**Frisch ernten oder Saat ziehen**
+
+Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
+
+> **In Entwicklung auf main** · Während die Kreuzung reift, nennt **Heute am Hof** zuerst Ware, die heute Nacht verdirbt, trockene Beete, den Stall und Unkraut. Erst danach erinnert die Zeile an die Kreuzung, die keine Frist hat. Vor deinem ersten Verkauf wartet der Hinweis nur, solange ein Beet Wasser braucht. In 1.6.0.0 riet die Zeile über mehrere Nächte nur zum Stehenlassen.
 
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
+
+### Wann darf wieder Kohl ins Beet?
+
+Neu im **Saatgut** sind **Romanesco** sowie **Ölrettich** und **Rainfarn-Phacelia** zur Gründüngung. Romanesco, Brokkoli, Grünkohl und Kohlrabi zählen als Kohl. Räumst du Kohl oder Ölrettich ab, braucht das Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Das Spieljahr hat vier Jahreszeiten in der Länge, die du für deinen Hof gewählt hast. Radieschen stehen nur zwei Tage und lösen keine Pause aus.
+
+Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort noch eine Pause, nennt das Beetfenster die restlichen Tage und das nächste freie Beet ohne Pause, etwa **Kohlpause noch 28 Tage · Beet 12 ohne Pause**. Säst du trotzdem, verliert der Kohl auf diesem Beet eine Gütestufe, auch bei einer zweiten Ernte. Unter **Hofbuch → Übersicht → Ursachen** steht beim Beet dann **Kohlpause** mit den Tagen, die gefehlt haben.
+
+**Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
+
+### Wie komme ich ins Gewächshaus?
+
+Klicke dein Gewächshaus an. Unter **Mittelgang** wählst du mit dem Regler oder per Zahleneingabe einen Punkt zwischen 55 und 320 cm hinter der Schiebetür. Bei 188 cm stehst du in der Mitte. Klicke auf **Gewächshaus betreten**. Im Pausenmodus gehst du erst nach dem Fortsetzen los.
+
+Die Figur bleibt am Ziel stehen. Wähle einen anderen Abstand und **Weitergehen**, um dich zwischen den Arbeitstischen zu bewegen. **Hinausgehen** führt durch die Tür zurück. Auch nach dem Laden kannst du die Karte am Gewächshaus wieder öffnen. Das Betreten kostet nichts und führt keine Pflanzenpflege aus.
 
 ### Wann muss ich trotz Regen gießen?
 
 Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freiland füllt Regen den Boden auf. Unter Glas musst du weiter von Hand oder mit der Bewässerungsstation gießen. Die [Bedarfstabelle](MASTER_CONCEPT.md#bodenfeuchte-und-wasserbedarf) zeigt, wie viel Wasser die einzelnen Kulturen verbrauchen.
 
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
+
+**Wasser aufbereiten und Strom für die Nacht lassen** Wähle im **Wasserbuch → Mischen** die mobile Umkehrosmose. Der Dienst bringt seinen Strom mit. Für einen einzelnen Auftrag kannst du unter **Hofstrom** einen eigenen Schuppen mit Solardach und Speicher wählen. Stelle mit **Rest halten** ein, wie viele Wattstunden die Aufbereitung im Akku lassen soll. Die Kühlung kann diese Reserve abends nutzen. Ist der Speicher gesperrt, kommt der ganze Bedarf aus dem Netz.
+
+Vergleiche den Preis der Mischung mit der angezeigten Nacht am selben Schuppen. Für 8,5 l Reinwasser braucht der Dienst 17 l Brunnenwasser und 102 Wh Strom. Bei 1 000 Wh Ladung und 930 Wh Reserve nutzt er 70 Wh aus dem Speicher. Die übrigen 32 Wh kommen für 1 Cent aus dem Netz. Der Dienst zieht 3 Cent ab. So zahlst du mit Netzstrom 1,25 € statt 1,27 €. Steigt die Kühlung gleichzeitig von 16 auf 19 Cent, kostet dich der Tag insgesamt 1 Cent mehr.
+
+Über **Zur Mischung → Mischung beauftragen** bestätigst du die Wahl. Der Hof zahlt erst am Brunnen. Fehlt bei der Entnahme der zugesagte Akkustrom, bricht der Dienst ab. Beim nächsten Auftrag entscheidest du neu.
 
 ### Wie züchte ich eine eigene Sorte?
 
@@ -263,7 +307,7 @@ Züchten kannst du Erbse und Buschbohne. Du gewinnst Saat von deinen besten Beet
 | Merkmal | Wirkung |
 | --- | --- |
 | Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
-| Geschmack | Wird vererbt und angezeigt. Auf der Dorfrunde bringt jede Stufe über der Handelssaat 5 % mehr je Stück, höchstens 10 %, jede Stufe darunter 5 % weniger. Am Stand und auf dem Markt zählt der Geschmack noch nicht. |
+| Geschmack | Wird vererbt und angezeigt. Auf der Dorfrunde bringt jede Stufe über der Handelssaat 5 % mehr je Stück, höchstens 10 %, jede Stufe darunter 5 % weniger. Beim allgemeinen Marktverkauf zählt die Geschmacksstufe nicht. |
 | Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
 | Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. Mit der Regel **Schädlinge & Pilze** erreichen robuste Linien die Befallsschwelle ein bis zwei Nächte später, empfindliche eine Nacht früher. Im Sturm kippen robuste Linien erst bei stärkeren Böen. |
 
@@ -271,7 +315,11 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 
 **Warum fällt eigene Saat anders aus als die Eltern?** · Handelssaat ist eine Hybride. Ihre Nachkommen spalten in allen Merkmalen auf: Manche werden besser, manche schlechter. Die **Stabilität** nennt den Anteil der Erbanlagen, die eine Linie sicher weitergibt. Bei 100 % ist sie samenfest, ihr Nachbau fällt aus wie sie selbst. Gleiche Eltern ergeben in deinem Spielstand bei derselben Saatgewinnung dieselben Nachkommen. Erneutes Laden würfelt nicht neu. Etwa jede 24. neue Linie trägt eine spontane Mutation.
 
-**Wie lese ich gezielt aus?** · Öffne die Saatgutbank und klicke unter **Merkmale** auf die Zeile des Merkmals, das besser werden soll, zum Beispiel **Ertrag**. Die Kopfzeile zeigt dann „Auslese Ertrag“. Bei jeder folgenden Saatgewinnung dieser Art bleibt der Nachkomme mit der höchsten Stufe in diesem Merkmal. Anfangs stehen drei zur Auswahl, ab **Geschätzter Hof** vier und ab **Musterhof** fünf. Dafür gibt das Beet eine Saatportion weniger. Ein Beet mit nur einer Saatportion gibt sie ohne Auslese. Die Beetkarte und das Rechtsklickmenü nennen die Auslese vor dem Klick, die Zuchthistorie zeigt sie an der neuen Linie. Eine samenfeste Linie gibt ohne Kreuzung immer dieselbe Saat und behält deshalb die volle Menge. Ein zweiter Klick auf die Zeile hebt die Auslese auf.
+**Was ist meine Sorte am Hofstand wert?** Unter **Kundengebote → Gebot erklären** siehst du die Wirkung auf das persönliche Gebot. Eine Erbse deiner Sorte mit +10 % Geschmack und eine gewöhnliche Erbse ergeben zusammen bis zu +5 Prozentpunkte. Die Stücke zählen einzeln. Bruchteile von Prozentpunkten entfallen. Die Gebotsgrenze und das verfügbare Geld des Haushalts können den Zuschlag begrenzen. Deinen Wunschpreis bestimmst du selbst.
+
+**Wie lese ich gezielt aus?** · Unter **Hofbuch → Hofchronik → Ansehen** zeigt dir **Zuchtauslese**, unter wie vielen Nachkommen du ausliest. Öffne die Saatgutbank und klicke unter **Merkmale** auf die Zeile des Merkmals, das besser werden soll, zum Beispiel **Ertrag**. Die Kopfzeile zeigt dann „Auslese Ertrag“. Bei jeder folgenden Saatgewinnung dieser Art bleibt der Nachkomme mit der höchsten Stufe in diesem Merkmal. Anfangs stehen drei zur Auswahl, ab **Geschätzter Hof** vier und ab **Musterhof** fünf. Dafür gibt das Beet eine Saatportion weniger. Ein Beet mit nur einer Saatportion gibt sie ohne Auslese. Die Beetkarte und das Rechtsklickmenü nennen die Auslese vor dem Klick, die Zuchthistorie zeigt sie an der neuen Linie. Eine samenfeste Linie gibt ohne Kreuzung immer dieselbe Saat und behält deshalb die volle Menge. Ein zweiter Klick auf die Zeile hebt die Auslese auf.
+
+**Wie lange kann ich Saat aufbewahren?** Unter **Saatgutbank → Merkmale** siehst du bei Erbsen und Buschbohnen die ursprüngliche Saatgüte und die Keimkraft. Nach vier vollen Jahreszeiten sinkt die wirksame Güte um eine Stufe, nach acht um zwei, höchstens bis zur niedrigsten Güte. Frische Portionen derselben Linie senken das Durchschnittsalter. Saat aus älteren Spielständen altert ab dem ersten erfassten Tag. Handelssaat bleibt unverändert. Im **Hofbuch → Beetvergleich → Sorte** siehst du, ob die Keimkraft bei der Aussaat bereits nachgelassen hatte.
 
 **Wie werde ich eigene Saat wieder los?** · Wähle den Posten in der **Saatgutbank** und klicke auf **Saat verwerfen**. Erst **Ja, verwerfen** entfernt die freien Portionen. Saat für geplante Aussaat bleibt liegen. Die Linie, der Name und der Stammbaum bleiben im Zuchtbuch. Die Zuchthistorie zeigt die Menge, die Betriebsrechnung den Wert als Verlust. Handelssaat lässt sich hier nicht verwerfen.
 
@@ -294,6 +342,16 @@ Bei [Dauerregen](#was-tun-wenn-es-tagelang-regnet) gilt dieselbe Regel für die 
 
 **Schützt Widerstandskraft auch vor Befall?** · Ja, sobald die Regel **Schädlinge & Pilze** unter den Spielregeln eingeschaltet ist. Warme, feuchte Nächte lassen Pilze wachsen. In heißen Nächten kommen Schädlinge, vor allem bei Unkraut, dichter Nachbarschaft oder trockener Luft. Der Befall eines Beets steigt Nacht für Nacht, bis er die Pflanzen schwächt. Eine sehr robuste Linie erreicht diese Schwelle zwei Nächte später als Handelssaat, eine robuste eine Nacht später, eine sehr empfindliche eine Nacht früher. Bei der Stufe **Mittel** ist Handelssaat nach zwei feuchten, warmen Nächten von Pilz befallen, eine sehr robuste Linie erst nach vier. Pflanzenpflege, Jäten und luftiges Pflanzen helfen jeder Linie.
 
+**Kann ich die letzte Pflanze verlieren?** Normalerweise bleibt eine Pflanze erhalten. Mit **Vegetation → Spielregeln → Pflanzenschäden → Stark** kannst du bei einer letzten, noch unreifen Pflanze mit mindestens 90 Punkten Gewebeschaden unter **Bestand → Totalausfall prüfen** eine Ausnahme wählen. **Schutz behalten** bricht die Auswahl ab. Erst **Nur heute · Ausfall zulassen** hebt den Schutz für die kommende Nacht auf. Bis zum Tageswechsel kannst du über **Mindesternte schützen** widerrufen.
+
+Die Pflanze stirbt nur, wenn die extreme Belastung weiter anhält. Gieße bei Trockenheit rechtzeitig. Stirbt auch die letzte Pflanze, ist das Beet wieder frei. Du erhältst weder Ernte noch Saat zurück. Ein laufender Liefervertrag für dieselbe Kultur schützt auch bei einem späteren Abholtermin. Eine versicherte Ernte, ein aktiver Versuch, eine geschützte Kreuzung oder laufende Arbeit am Beet verhindern die Ausnahme ebenfalls.
+
+**Was bedeuten hängende Blätter?** Klicke auf ein bepflanztes Beet und wähle **Blattbild**. Du findest die Ansicht auch über **Standort → Pflanzenverlauf → Blattbild**. Wähle **Welke** und vergleiche Feuchte und Mindestwert. Der Tropfen zeigt Wasserbedarf an. Bei Wellen prüfst du **Wurzelstau** und gießt bei Staunässe nicht nach. Eine alte Spur kann sichtbar bleiben, wenn die Erde schon wieder feucht ist.
+
+Die acht Formen helfen dir beim Vergleichen. Unter **Jetzt** siehst du die aktuelle Belastung des gewählten Bereichs. **Dauerhafte Spuren** stammen aus der Pflanzenakte. Fehlt die Akte, bleibt die Vorgeschichte unbekannt. Vergleiche bei **Flecken** oder **Löchern** die **Befallswege**. **Zum Bestand** führt zu den einzelnen Pflanzen, **Pflanze ansehen** zur Nahaufnahme. **Zum Verlauf** bringt dich zur Pflege. Alle drei Wege funktionieren ohne lokales Modell.
+
+**Warum kehrt der Befall zurück?** Öffne unter **Vegetation → Pflanzenverlauf** die **Befallswege**. Ein befallenes Freilandbeet derselben Kultur kann bei passendem Wetter Falschen Mehltau bis zu 4 m und Blattläuse bis zu 3 m weitergeben. Die Anzeige trennt die letzte Nacht vom heutigen Zustand. Pflege bei Bedarf auch das genannte Nachbarbeet. Die Behandlung wirkt nur auf das ausgewählte Beet.
+
 **Steht eine robuste Sorte fester im Wind?** · Ja. Eine sehr robuste Linie kippt und bricht erst bei 8 % stärkeren Böen als Handelssaat, eine robuste bei 4 % stärkeren, eine sehr empfindliche schon bei 4 % schwächeren. Reife Erbsen kippen als Handelssaat ab etwa 10,6 m/s Böe in Kronenhöhe, eine sehr robuste Linie erst ab 11,4 m/s. Unter **Karte → Ebenen → Vegetation → Wind** nennt die Windlast eines Beets, ab welcher Böe es kippt und bricht. Schäden richtet der Sturm nur mit der Regel **Sturm** an. Ein Zaun oder ein Platz im Windschatten hilft jeder Linie.
 
 **Ist meine Linie besser als Handelssaat?** · Miss es. Säe beide am selben Tag mit gleichem Abstand auf zwei Beete und öffne **Hofbuch → Beetvergleich → Neuer Versuch**. Die Frage **Sorte** wählt zwei Beete mit verschiedener Saat vor. Pflege beide gleich und ernte beide. Das Ergebnis nennt Stückzahl, Güte und die Nächte bis zur Reife. In der **Zuchthistorie** der Linie steht danach zum Beispiel „Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif“. Tragen beide Beete dieselbe Saat, bleibt der Start mit diesem Grund gesperrt. Nimmst du von einem Versuchsbeet Saat statt der Ernte, endet der Versuch ohne Ergebnis. Auch bei den Fragen Bewässerung, Abstand und Standort nennt der Beetvergleich die Saat beider Beete und warnt, wenn sie verschieden ist.
@@ -304,46 +362,50 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 ### Wie male ich ein Beet oder eine Mähspur?
 
-**Windows 1.4.0.0** · Öffne **Beete** oder **Mehr → Rasen mähen**. Beide Pinsel markieren ganze Quadratmeter.
+**Im Meterraster** · Öffne **Mehr → Rasen mähen** oder wähle unter **Beete → Einzelformen → Pinsel** das Raster **1 m**. Dann markieren beide Pinsel ganze Quadratmeter.
 
 1. Halte die linke Maustaste und zeichne ein L. Hebe ab und male mit etwas Abstand einen zweiten Strich. Die Lücke bleibt frei. Beim Übermalen bleibt die Markierung bestehen.
 2. **Strg + Mausrad** macht die Spitze schmaler oder breiter. Du kannst auch im Beetfenster die **Breite** wählen oder beim Mähen **−** und **+** drücken. Die fünf Größen reichen von 1 bis 9 m.
 3. Halte **Umschalt** oder wähle **Radierer**, um nur die Markierung zu entfernen. **Strg + Z** nimmt den letzten Strich zurück, **Strg + Y** stellt ihn wieder her. Lass die Taste auf der Wiese los. Bei einem Abbruch über einem Fenster bleiben die übrigen Striche erhalten.
 4. Prüfe die Fläche und bestätige mit **Beete anlegen** oder **Jetzt mähen**. Auch **Enter** startet den Auftrag. Die Figur arbeitet die Fläche ab. Beim Mähen mit **Rechteck** beginnt die Arbeit sofort nach dem Loslassen.
 
-**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Beim normalen Pinsel ist die kleinste Einheit ein Quadratmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
+**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Im Meterraster ist die kleinste Einheit ein Quadratmeter. Für einzelne 2 × 2 m große Beete wähle den Reiter **Beetgruppe**.
 
 **Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
 
 **Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
 
-> **In Entwicklung · Einzelformen und Beetgruppen**
->
-> Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
->
-> Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 100, 200 oder 300 cm** genügt ein Klick. Mit dem Zahlenfeld oder **Strg + Mausrad** kannst du die Breite in Schritten von 1 cm ändern.
->
-> - **Malen** · Ein Klick setzt einen Kreis. Ziehen malt eine Spur mit runden Enden. Wo sich Striche überlappen, zählt die Fläche nur einmal. Schließt du mit dem Pinsel einen Ring, füllt sich die Mitte automatisch. Das klappt auch über mehrere Striche hinweg. **Rückgängig** entfernt den letzten Strich samt Füllung.
-> - **Kontur** · Zeichne den Rand in einem Zug. Beim Loslassen schließt sich der Umriss und füllt sich. Vermeide Kreuzungen und ziehe die Kontur vollständig auf der Wiese.
-> - **Radierer** · Schneide eine Bucht vom Rand her aus. Ein Loch mitten im Beet ist gesperrt. Mit **Rückgängig** holst du den vorigen Rand zurück.
->
-> **Eine Sichel aus zwei Klicks** · Wähle **Malen** mit 300 cm und klicke einmal auf eine freie Stelle. Stelle den **Radierer** auf 270 cm und klicke etwa 1,20 m rechts der Kreismitte. Die beiden Spitzen bleiben stehen. So entstehen rund 4 m² Beetfläche ohne vorgegebene Form. Du kannst direkt **Beete anlegen** wählen. **Vormerken** brauchst du nur, wenn du den Entwurf später weiterbearbeiten möchtest.
->
-> Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
->
-> Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
->
-> **In Entwicklung · Wann hilft ein Raster?**
->
-> Bei leerem Entwurf wechselst du unter **Pinsel** zwischen **Frei**, **10 cm** und **1 m**. Mit **1 m** malst du wie in Windows 1.4.0.0. Für ein feineres Raster wähle **10 cm**.
->
-> Wähle eine Breite von **10, 30 oder 50 cm**. Probiere zuerst die 10-cm-Spitze aus. Halte die linke Maustaste gedrückt und fülle fünf Reihen mit je zehn Pixeln. Ein Pixel misst 10 × 10 cm. Die 50 Pixel ergeben genau die Mindestfläche von **0,50 m²** für ein Beet. Überschreitest du die Grenze von 4.096 Pixeln pro Entwurf, entfällt der letzte Strich.
->
-> Jede Insel braucht diese Mindestfläche. Verbinde die Pixel an den Kanten und fülle Löcher aus. Berühren zwei Inseln denselben Quadratmeter, verbinde sie oder lasse mehr Abstand. Für ein zweites Beet bleibt der ganze Quadratmeter gesperrt, auch wenn du darin nur ein Pixel des ersten Beets markierst. Prüfe den Umriss und wähle **Beete anlegen**.
->
-> **In Entwicklung · Über ein Fenster hinweg malen**
->
-> Beim Malen mit dem Beetpinsel und beim Mähen kannst du die linke Maustaste über einem Fenster gedrückt halten. Male auf der anderen Seite weiter und lass auf der Wiese los. Beide Teile bleiben markiert, die Lücke unter dem Fenster bleibt frei. Lässt du über dem Fenster los, entfällt nur der laufende Strich. Beim Mähen bleibt die kleinste Einheit ein Quadratmeter.
+> **In Entwicklung auf main · Gras abtragen und Rasen ansäen** · Öffne **Mehr → Rasen mähen** und wähle über dem Pinsel **Abtragen**. Male über die Wiese und bestätige mit **Jetzt abtragen**. Die Grasnarbe ist dann ganz weg, die Erde bleibt kahl und wächst nicht von selbst zu. Wähle danach **Spielrasen** (0,30 € je m², keimt in der Sonne schnell und verträgt viel Tritt) oder **Schattenrasen** (0,45 € je m², wächst langsamer und schließt im Halbschatten mehr Lücken) und bestätige mit **Jetzt säen**. Bezahlt wird nur für kahle Erde und Lücken. Geschlossene Narbe, frische Saat und ein zweiter Strich über dieselbe Stelle kosten nichts, an dauerhaft dunklen Stellen säst du nicht. Nach Regen keimt die Saat schneller, im Winter und bei Schnee gar nicht. Lauf nicht über die junge Saat. Nach etwa zehn Nächten ist der Rasen geschlossen und lässt sich wieder mähen.
+
+**Einzelformen und Beetgruppen**
+
+Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
+
+Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 100, 200 oder 300 cm** genügt ein Klick. Mit dem Zahlenfeld oder **Strg + Mausrad** kannst du die Breite in Schritten von 1 cm ändern.
+
+- **Malen** · Ein Klick setzt einen Kreis. Ziehen malt eine Spur mit runden Enden. Wo sich Striche überlappen, zählt die Fläche nur einmal. Schließt du mit dem Pinsel einen Ring, füllt sich die Mitte automatisch. Das klappt auch über mehrere Striche hinweg. **Rückgängig** entfernt den letzten Strich samt Füllung.
+- **Kontur** · Zeichne den Rand in einem Zug. Beim Loslassen schließt sich der Umriss und füllt sich. Vermeide Kreuzungen und ziehe die Kontur vollständig auf der Wiese.
+- **Radierer** · Schneide eine Bucht vom Rand her aus. Ein Loch mitten im Beet ist gesperrt. Mit **Rückgängig** holst du den vorigen Rand zurück.
+
+**Eine Sichel aus zwei Klicks** · Wähle **Malen** mit 300 cm und klicke einmal auf eine freie Stelle. Stelle den **Radierer** auf 270 cm und klicke etwa 1,20 m rechts der Kreismitte. Die beiden Spitzen bleiben stehen. So entstehen rund 4 m² Beetfläche ohne vorgegebene Form. Du kannst direkt **Beete anlegen** wählen. **Vormerken** brauchst du nur, wenn du den Entwurf später weiterbearbeiten möchtest.
+
+Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
+
+> **In Entwicklung auf main** · Ein neues Beet liegt nach Abschluss grob umgegraben, mit Schollen. Am ebenerdigen Beet führt eine dunkle Kante ins Gras, im Hochbeet bleibt der Holzrand frei. Wenn du säst, wird die Erde feinkrümelig.
+
+Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
+
+**Wann hilft ein Raster?**
+
+Bei leerem Entwurf wechselst du unter **Pinsel** zwischen **Frei**, **10 cm** und **1 m**. Mit **1 m** markierst du ganze Quadratmeter wie oben beschrieben. Für ein feineres Raster wähle **10 cm**.
+
+Wähle eine Breite von **10, 30 oder 50 cm**. Probiere zuerst die 10-cm-Spitze aus. Halte die linke Maustaste gedrückt und fülle fünf Reihen mit je zehn Pixeln. Ein Pixel misst 10 × 10 cm. Die 50 Pixel ergeben genau die Mindestfläche von **0,50 m²** für ein Beet. Überschreitest du die Grenze von 4.096 Pixeln pro Entwurf, entfällt der letzte Strich.
+
+Jede Insel braucht diese Mindestfläche. Verbinde die Pixel an den Kanten und fülle Löcher aus. Berühren zwei Inseln denselben Quadratmeter, verbinde sie oder lasse mehr Abstand. Für ein zweites Beet bleibt der ganze Quadratmeter gesperrt, auch wenn du darin nur ein Pixel des ersten Beets markierst. Prüfe den Umriss und wähle **Beete anlegen**.
+
+**Über ein Fenster hinweg malen**
+
+Beim Malen mit dem Beetpinsel und beim Mähen kannst du die linke Maustaste über einem Fenster gedrückt halten. Male auf der anderen Seite weiter und lass auf der Wiese los. Beide Teile bleiben markiert, die Lücke unter dem Fenster bleibt frei. Lässt du über dem Fenster los, entfällt nur der laufende Strich. Beim Mähen bleibt die kleinste Einheit ein Quadratmeter.
 
 ### Wie kann ich eine einzelne Pflanze versetzen?
 
@@ -368,15 +430,33 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 
 **Wann kommen die nächsten Hülsen?** Bei Erbsen und Buschbohnen zeigt **Bestand** die Wachstumsphase und die nächste Ernte. Nach dem ersten Pflücken verschwinden die reifen Hülsen. Lass die Pflanzen stehen und gieße bei Bedarf. Der neue Austrieb bleibt am gewählten Platz. Nach der zweiten Ernte ist das Beet wieder frei.
 
-> **In Entwicklung · Blüten auf der Wiese**
->
-> Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
->
-> **Löwenzahn finden und pflücken**
->
-> Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
->
-> Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
+**Blüten auf der Wiese**
+
+Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
+
+### Löwenzahn finden und pflücken
+
+Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
+
+Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
+
+**Für später sammeln** · Mit einer eigenen Küche kannst du auch satt **Für Küche pflücken** wählen. Du trägst höchstens eine Portion bei dir. Gehe noch am selben Tag auf **Vegetation → Standort**. Wähle auf deiner Wiese **Zur Küche** oder klicke direkt deine Küche an. Wenn deine Figur hungrig ist, bestätige **Wildsalat zubereiten**. Sie geht zur Küchentür und isst dort die Blätter. Das senkt den Hunger um bis zu fünf Punkte. Du brauchst kein Glas und bezahlst nichts. Beim Tageswechsel verwelken die Blätter, auch wenn die Figur noch unterwegs ist.
+
+**Pusteblumen** · Stelle unter **Vegetation → Spielregeln → Ausbreitung** mindestens **Mittel** ein. Im Frühling finden Wildbienen schon an den gelben Köpfen Nahrung, bevor die Wiese voll blüht. Unter der Rosette wächst Gras langsamer nach. Aus der Blüte wird ein weißer Samenstand. Bei trockenem Wetter trägt der Wind die Samen auf ein Nachbarfeld. So kann dort neuer Löwenzahn blühen. In einem wachsenden Freilandbeet kann Unkraut auflaufen, wenn du diese Regel eingeschaltet hast. Dann hilft Jäten.
+
+### Woher kommt die Saat auf der Wiese?
+
+**Wilde Hecken und Bäume.** Stelle in **Vegetation → Spielregeln** sowohl **Verwilderung** als auch **Ausbreitung** auf **Mittel** und lass eine Wiese über mehrere Jahre ruhen. Einzelne Stämme bilden Baumkronen, niedrige Nachbarstämme können zu einer Hecke zusammenwachsen. Ihr Schatten und das Herbstlaub verändern den Standort. Der Mähpinsel spart kräftiges Holz aus. Kaufe die Baumsäge im Fachmarkt und hole sie ab. Wähle den Meter unter **Vegetation → Standort** und anschließend **Spielregeln → Samenwege & Boden → Wildgehölz roden**. Erst nach der Arbeit verschwindet der Stamm. Reisig bleibt als Streu zurück. Ein verbleibender Einzelstamm kann wieder in die Höhe wachsen.
+
+**Die Erde im Beet.** Zoome nah an eine Furche und vergleiche dieselbe Stelle vor und nach dem Gießen. Auf Sand erkennst du hellere Körner, auf Lehm eine feinere Krume. Humusboden wirkt dunkler, Ton wärmer. An Bodenübergängen mischen sich die Farben. Die Standortkarte nennt die Bodenart für den gewählten Meter. Mähe eine Wiese, bevor du dort ein Beet anlegst. Das Schnittgut bleibt als Mulch zwischen den Furchen sichtbar, solange am Boden Streu liegt.
+
+Hebe unter **Bauen → Gelände** eine kleine Terrasse an oder senke sie ab. Am Hang tritt Erde zwischen den Gräsern hervor. Auf der ebenen Fläche kannst du auch ein frei gezeichnetes Beet anlegen.
+
+**Boden lockern.** Kaufe im Fachmarkt die Grabegabel und hole sie ab. Wähle in **Vegetation → Standort** den verdichteten Meter auf deiner Wiese oder im Freilandbeet aus. Unter **Spielregeln → Samenwege & Boden** zeigt die Karte Spuren und Verdichtung. Wähle **Mit Grabegabel lockern**. Du arbeitest genau dort, auch auf einem frei gezeichneten Beet. Warte bei laufenden Versuchen oder Personaleinsätzen am Beet bis zu deren Abschluss.
+
+Wähle in **Vegetation → Spielregeln** für **Ausbreitung** die Stufe **Mittel** oder **Stark**. Lass blühende Flächen stehen und öffne am nächsten Tag **Samenwege & Boden**. Mit **Von** und **Nach** springst du zum Ausgangspunkt oder zum Ziel auf der Standortkarte.
+
+Löwenzahn fliegt mit dem Wind. Bei trockenem Wetter tragen Ameisen Veilchensamen auf benachbarte lockere Böden. Dort steigt das Blühangebot. Regen kann Breitwegerich hangabwärts versetzen. Sein Laub verstärkt die grüne Bodenbedeckung. Fallen Samen in ein Freilandbeet, prüfe den Bewuchs. Erst wenn dort tatsächlich Unkraut wächst, musst du jäten.
 
 ### Wie helfe ich den Wildbienen?
 
@@ -412,7 +492,7 @@ So kommst du gut durch eine Trockenperiode:
 - **Früh hinsehen.** Die Hofpost meldet sich am vierten, siebten und zwölften Tag. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
 - **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
-- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig. In Entwicklung auf main bringt jede [Traufrinne am Geräteschuppen](#wie-statte-ich-schuppen-und-regenstation-aus) 12 Liter dazu, und eine Regenzisterne vergrößert die Tonne auf 180 Liter.
 - **Robuste Sorten anbauen.** Eigene Linien mit hoher Widerstandskraft vertragen mehr Stresstage. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
@@ -429,7 +509,13 @@ Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, b
 
 Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
-**Kann ich die Ernte gegen Trockenheit versichern?** · Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst, gegen Trockenschaden und gegen Fäulnis aus [Staunässe](#was-tun-wenn-es-tagelang-regnet). Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: gegen Trockenheit 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Gegen Staunässe kommt derselbe Satz nach der Stufe der Regel Dauerregen hinzu, gewichtet danach, ab wann sich im Beet Wasser staut: anderthalbfach schon ab nassen Tagen, wie oft auf Ton, einfach ab Dauerregen und halb erst bei Land unter. Eine Drainage lässt ein Beet zwei Nässestufen mehr vertragen und senkt so den Beitrag, oft auf null. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte oder Fäulnis, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Trifft beides dieselbe Ernte, zählt wie im Beet der stärkere Verlust. Jeder Schadensbeleg steht in der Hofkasse und nennt die Ursache. Während trockener oder nasser Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. [Frostschäden](#was-tun-bei-frost-im-frühling) deckt sie nicht: Trifft Frost dieselbe Ernte, erstattet sie nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben. Den übrigen Schaden trägst du selbst, Gießen, Drainage und Vlies bleiben also der bessere Weg.
+**Kann ich die Ernte gegen Trockenheit versichern?** · Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst, gegen Trockenschaden und gegen Fäulnis aus [Staunässe](#was-tun-wenn-es-tagelang-regnet). Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: gegen Trockenheit 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Gegen Staunässe kommt derselbe Satz nach der Stufe der Regel Dauerregen hinzu, gewichtet danach, ab wann sich im Beet Wasser staut: anderthalbfach schon ab nassen Tagen, wie oft auf Ton, einfach ab Dauerregen und halb erst bei Land unter. Eine Drainage lässt ein Beet zwei Nässestufen mehr vertragen und senkt so den Beitrag, oft auf null. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte oder Fäulnis, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Trifft beides dieselbe Ernte, zählt wie im Beet der stärkere Verlust. Jeder Schadensbeleg steht in der Hofkasse und nennt die Ursache. Während trockener oder nasser Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Die Grunddeckung bleibt auch nach dem Laden unverändert. Sie deckt [Frostschäden](#was-tun-bei-frost-im-frühling) nicht ab. Trifft Frost dieselbe Ernte, erstattet sie nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben. Gießen, Drainage und Vlies bleiben wichtig.
+
+> **In Entwicklung auf main** · Wählst du nach einem oder mehreren Körben **Kultur entfernen**, erstattet die Police beim Roden den Schaden der schon gepflückten Stück, höchstens so viel wie bei voller Ernte. Rodest du ohne Ernte, gibt es nichts. In 1.6.0.0 entfällt die Erstattung, sobald du den Rest rodest.
+
+**Wie versichere ich Spätfrost?** · Wähle vor der Aussaat **Mit Spätfrost** und bestätige mit **Mit Spätfrost abschließen**. Solange du nur den Tarif wechselst, bleibt der Hof unverändert. Der zusätzliche Satz beträgt je nach Stufe 0,5 %, 1 % oder 1,5 % pro Wachstumsnacht im Frühling ab dem zweiten Jahr. Bei einer [Frostwarnung](#was-tun-bei-frost-im-frühling) oder laufender Kältephase ist der Abschluss gesperrt. Hagel und Blütenfrost an Bäumen sind ausgeschlossen. Bei mehreren Schäden wird derselbe Verlust nur einmal gezählt. Der letzte Erntekorb löst die Erstattung aus. Gießen, Drainage und Vlies lohnen sich weiterhin, weil du einen Teil des Schadens selbst trägst.
+
+**Wie ändert sich mein Tarif?** · Der Vertrag behält seinen Zu- oder Abschlag. Ab 10 € gezahlten Beiträgen wird beim nächsten Abschluss die Bilanz deines Hofes berücksichtigt. Ohne Erstattung erhältst du 10 % Rabatt. Liegt die Summe der Erstattungen über der Beitragssumme, steigt der Beitrag um 10 %. Dazwischen gilt der Grundtarif. Kündigen beendet den Schutz sofort. Eine neue Police schützt erst die neuen Kulturrunden.
 
 ## Was tun, wenn es tagelang regnet?
 
@@ -533,6 +619,8 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 
 Mit **Vorschlagen** entscheidest du vor dem Kauf. Mit **Selbst** schützt der Hof nach derselben Reihenfolge wie beim manuellen Auflegen. Ein Beet kostet 3 €. Bei 5 € Tagesbudget reicht das für ein Beet. Falls weitere Beete Schutz brauchen, kannst du über den Rest selbst entscheiden. Auch bei nur einer täglichen Meldung findest du den Rest unter **Vorschläge**, sofern dort noch Platz ist. Legst du inzwischen selbst Vlies auf, prüft das Spiel den Bedarf vor der Freigabe erneut.
 
+> **In Entwicklung auf main** · **Vorschlagen** und **Selbst** legen Vlies nur über Beete, die es heute Nacht vor dem Erfrieren bewahrt. Erfriert ein Beet bei strengem Frost auch unter Vlies, bekommt es keins und du zahlst dafür nichts. In 1.6.0.0 kaufte die Regel auch für solche Beete Vlies.
+
 ## Was tun bei Hitze im Sommer?
 
 An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung öffnet die Kette Hitze, auch während einer Trockenperiode.
@@ -555,7 +643,21 @@ So kommst du gut durch die Hitze:
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Kühlung einplanen.** An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom, bei 30 °C ein Viertel mehr. Der Kühlraum nennt den Zuschlag. Ein Solardach deckt an sonnigen Tagen einen Teil, ein zu knappes Tageslimit stoppt die Kühlung in der Nacht.
-- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
+- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens. Ein offenes Dachfenster und ein Schattiergewebe halten das Haus kühler, siehe [Das Gewächshaus lüften und beschatten](#das-gewächshaus-lüften-und-beschatten).
+
+### Das Gewächshaus lüften und beschatten
+
+Klicke mit der rechten Maustaste auf dein Gewächshaus. Nach den Beetarbeiten stehen dort die Handgriffe für Dachfenster und Schattierung. Jede Zeile nennt vorher ihre Wirkung, meist die Wärme heute am Nachmittag unter Glas. Die Figur geht zur Tür und stellt um. Öffnen, Schließen und Ausziehen kosten nichts.
+
+**Wer arbeitet gerade hier?** Ist eine Gartenkraft für die Fläche eingeteilt, zeigt das Menü ihren Namen und ihre Aufgabe. Warte, bis sie fertig ist, oder stoppe ihren Auftrag unter **Personal**. Erst dann kannst du lüften, die Schattierung verstellen oder etwas einbauen. Solange der Einbau gesperrt ist, zahlst du nichts.
+
+**Dachfenster öffnen** stellt den Flügel im Dach ganz auf. Am Nachmittag bleibt es dann einige Grad kühler, und die Luft unter Glas wird trockener. **Dachfenster schließen** hält die Wärme wieder im Haus. Bleibt das Fenster über den Abend offen, kommt die Nachtkälte herein. In einer Frostnacht leiden empfindliche Kulturen wie Basilikum dann auch unter Glas. Schließe das Fenster deshalb vor kalten Nächten.
+
+**Fensteröffner einbauen · 46,00 €** rüstet einen Öffner mit Wachszylinder nach, der ohne Strom arbeitet. Ab etwa 17 °C im Haus öffnet er den Flügel, bei 26 °C steht der Flügel ganz offen. Kühlt es ab, schließt er langsamer, als er geöffnet hat. Vor dem Kauf nennt die Zeile die Wärme heute am Nachmittag ohne und mit Öffner und an wie vielen erfassten Tagen die Kultur im Haus unter Hitze litt. Mit eingebautem Öffner hält **Dachfenster verriegeln** den Flügel zu, etwa vor einer kalten Nacht. **Fensteröffner entriegeln** lässt ihn wieder arbeiten.
+
+**Schattiergewebe anbringen · 24,00 €** hängt eine eingezogene Bahn in einer Kassette unter das Dach. **Schattierung halb ausziehen** überspannt die hintere Hälfte der Reihen, **Schattierung ganz ausziehen** alle Reihen. Überspannte Reihen erhalten nur halb so viel Licht, und das ganze Haus bleibt etwas kühler. Die übrigen Reihen behalten das volle Licht. **Schattierung einziehen** gibt allen Reihen das Licht zurück.
+
+Öffner und Gewebe kaufst du einzeln. Beide stehen danach unter **Anlagen** in der [Betriebsrechnung](#was-verdient-der-hof). Stellung und Bahn bleiben beim Speichern und Laden erhalten.
 
 ## Was tun bei Starkregen und Hagel?
 
@@ -588,25 +690,107 @@ So kommst du gut durch Guss und Hagel:
 
 ## Wie warm wird es morgen?
 
-> **In Entwicklung nach Windows 1.4.0.0** · Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen. Diese **Talprognose** gilt für das offene Tal. Dein Hof kann wärmer oder kälter sein, etwa am gepflasterten Haus, am Teich, im Schatten oder unter Glas. Öffne **Betrieb** (**K**). Unter **Heute im Blick → Wetter morgen** steht die Ansage für morgen. Ein Klick darauf öffnet die **Wetterstation**, die Hofsuche findet sie ebenfalls.
->
-> Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
->
-> **Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
+Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen. Diese **Talprognose** gilt für das offene Tal. Dein Hof kann wärmer oder kälter sein, etwa am gepflasterten Haus, am Teich, im Schatten oder unter Glas. Öffne **Betrieb** (**K**). Unter **Heute im Blick → Wetter morgen** steht die Ansage für morgen. Ein Klick darauf öffnet die **Wetterstation**, die Hofsuche findet sie ebenfalls.
+
+Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
+
+**Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
+
+## Wann ist der Boden warm genug für Tomaten?
+
+Tomaten, Kürbis, Sonnenblumen, Buschbohnen, Zucchini, Basilikum, Gurken und Wassermelonen keimen nur in warmem Boden. Im Frühling ist die Luft am Nachmittag oft schon mild, während die Erde in Saattiefe nach Sonnenaufgang noch kalt ist. Wähle ein freies Beet, dann **Saatgut wählen** und **Bedarf & Einkauf**. Der Saatplan nennt die Saattiefe und die Keimgrenze, bei Tomaten etwa **1 cm tief · keimt ab 10 °C**.
+
+Mit **Messen** neben dieser Zeile oder per Rechtsklick aufs freie Beet und **Bodentemperatur messen** geht deine Figur zum Beet und misst in Saattiefe. Das dauert drei Minuten. Danach zeigt der Saatplan den Messwert mit Uhrzeit, darunter das Tagesmittel und die Oberfläche um 14 Uhr. Liegt der Wert unter der Keimgrenze, warnt er: **Unter 10 °C: Die Saat bekäme Kälte.** Am verlässlichsten ist eine Messung am Morgen vor 9 Uhr, denn kurz nach Sonnenaufgang ist der Boden am kältesten. Ein späterer Wert über der Grenze gibt die Aussaat nicht frei.
+
+Säst du trotzdem, bekommt die Saat in der ersten Nacht **Kälte** wie in einer kalten Frühlingsnacht, auch wenn der Nachmittag warm war. Radieschen, Salat, Erbsen und andere kühle Kulturen keimen auch in kaltem Boden, für sie nennt der Saatplan nur Tiefe und Keimgrenze. Im Gewächshaus keimt die Saat geschützt.
 
 ## Obstwiese und Einkochküche
+
+**Wildsalat** · Du kannst [Löwenzahn über die Standortkarte sammeln und in der Küche essen](#löwenzahn-finden-und-pflücken). Deine Portion hält nur bis zum Tageswechsel.
+
+### Wie lese ich die Fruchtlast am Baum?
+
+Klicke auf einen Obstbaum und vergleiche die sechs Werte unter **Astsenkung (mm)**. Sie zeigen die tragenden Zweige von unten nach oben. Bei vier Früchten bleiben die beiden oberen Ansätze unbelastet. Ist kein Zweig mehr belastet, verschwindet die Zeile. Wind und nasses Laub bewegen die Krone zusätzlich. Die Zahlen zeigen nur die Wirkung der Früchte.
+
+Eine frische Frucht drückt ihren Zweig am Stiel um 65 mm nach unten. Nach zwei Nächten sind es 79 mm. Pflückst du jetzt, bleiben zunächst 14 mm. In den folgenden beiden Nächten richtet sich der Zweig wieder auf. Die Bewegung kostet nichts und ändert weder Ertrag noch Güte.
 
 ### Wie plane ich die Obstwiese?
 
 **Deine erste Obstwiese** · Öffne **Handel → Hofatlas → Sorten**. Wähle Discovery und plane auf freiem Boden. Die 19,95 € werden erst beim Pflanzen fällig. Halte den Baum feucht. Verkaufe im Sommer die ersten Früchte frisch oder verdiene zuerst mit Gemüse genug für einen zweiten Baum. Pflanze für die Bestäubung einen James Grieve in vier bis acht Metern Abstand. Der Pollenspender braucht mindestens sechs Wachstumstage. Nach der Ernte kannst du einen Rückschnitt beauftragen. Bis zum neuen Austrieb braucht der Baum sechs Tage. [Obstsorten und Erntemengen](BOTANIK.md#die-obstwiese)
 
+**Woran erkenne ich die Frucht am Baum?** · Zoome an einen tragenden Ast heran. Die gelbe Quitte hat eine gerippte, breite Unterseite. Die violette Zwetschge ist länglich. Aprikosen sind kleiner und runder als die Pfirsiche mit ihrer tiefen Naht. Am unteren Ende des Granatapfels sitzt ein kleiner Kelch mit sechs Spitzen. Klicke den Baum an und wähle **Pflücken**, um die reife Frucht mit ihrer Sorte einzulagern.
+
 **Einkochen oder verkaufen** · Die Küche zeigt, was deine Äpfel heute wert sind und was eine Verarbeitung kosten würde. Für einen Ansatz Apfelmus brauchst du zwei Portionen, zwei Liter Wasser und ein Weithalsglas. Fehlende Gebinde kannst du im Fachmarkt einkaufen und abholen. Nach einer Nacht das Mus abholen und am Markt anbieten. Sechs Gläser kosten zusammen 5,13 €. Das Hofregal fasst 24 Gebinde.
 
 **Zwetschgen und Quitten einkochen** · Unter **Obsternte** stehen auch Pflaumenmus und Quittengelee. Ein Ansatz braucht drei Zwetschgen oder drei Quitten, zwei Liter Wasser und ein Glas, nach zwei Nächten holst du es ab. Stammen die Früchte von der Hauszwetschge oder der Konstantinopeler Apfelquitte, steigt die Güte um eine Stufe. Zwetschgen halten frisch nur wenige Tage, als Mus 30 Tage. Äpfel ersetzen die Frucht nicht.
 
+**Welches Glas passt zu meiner Ernte?** · Klicke in der Einkochküche wiederholt auf **Obsternte**, um zu blättern. Bei nur zwei Zwetschgen kannst du schon Konfitüre kochen. Mit drei Früchten hast du die Wahl zwischen Mus und länger haltbaren Trockenpflaumen. Jeder Ansatz braucht zwei Liter Wasser und ein freies Gebinde.
+
+| Rezept | Früchte | Gebinde | Nächte | Haltbarkeit ab Fertigstellung |
+|---|---|---|---:|---:|
+| Pflaumenkonfitüre | 2 Zwetschgen | Kleines Glas | 1 | 26 Tage |
+| Trockenpflaumen | 3 Zwetschgen | Weithalsglas | 3 | 54 Tage |
+| Aprikosenmus | 3 Aprikosen | Weithalsglas | 1 | 24 Tage |
+| Pfirsichkompott | 2 Pfirsiche | Weithalsglas | 1 | 28 Tage |
+| Granatapfelgelee | 2 Granatäpfel | Kleines Glas | 2 | 45 Tage |
+
+Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös für das Glas abzüglich Herd und Verpackung. Die bevorzugte Sorte kann die Güte verbessern. Der Preis kann sich ändern, bis du die Ware zum Markt bringst.
+
+
+> **In Entwicklung auf main · Birnen, Kirschen und weitere Gläser** · Unter **Handel → Hofatlas → Sorten** findest du auch die Birnen Williams Christ und Conference und die Süßkirschen Hedelfinger Riesenkirsche und Lapins. Williams Christ und Hedelfinger tragen mit einem zweiten Baum derselben Frucht in vier bis acht Metern deutlich mehr, Conference und Lapins kommen fast allein aus. Jede Baumfrucht hängt mit eigener Form am Baum, Kirschen paarweise am Stiel. Unter **Obsternte** kommen Birnenkompott (zwei Birnen, Weithalsglas, eine Nacht, 30 Tage), Kirschkonfitüre und Aprikosenkonfitüre (je drei Früchte, kleines Glas, eine Nacht, 40 Tage) hinzu. Hast du die Frucht noch nicht, führt **Obstsorte ansehen** im Rezept zur passenden Sorte im Hofatlas. Kirschen halten frisch nur wenige Tage, als Konfitüre 40 Tage.
+
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
-**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
+> **In Entwicklung auf main · Fünf neue Gläser aus dem Gemüsegarten** · Unter **Gartenernte** stehen jetzt auch Basilikumpesto, Eingelegter Knoblauch, Selleriesalat, Grünkohl im Glas und Brokkolisuppe. Für ein Glas brauchst du einen Schnitt Basilikum, eine Ernte Grünkohl oder einen Brokkolikopf, bei Knoblauch und Sellerie zwei Knollen derselben Güte. Dazu kommen zwei Liter Wasser und 2,10 € bis 3,40 € am Herd. Nach ein bis zwei Nächten holst du das Glas ab. Eingelegter Knoblauch hält 90 Tage, Brokkolisuppe 14 Tage. Die Gläser kannst du am Markt verkaufen und bei der Dorfschau in der Klasse Eingemachtes zeigen.
+
+**Abfüllen mit Glasheber, Trichter und Flaschenbürste**
+
+Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
+
+**Glasheber** · Sind alle drei Herdplätze belegt und ist dort ein Glas fertig, hebt die Figur es beim nächsten Ansatz auf die Abkühlfläche. Sie hat zwei Plätze. Gläser im Wasserbad bleiben am Herd, bis ihre Kochzeit vorbei ist. Ist die Abkühlfläche voll, bleibt der Herd belegt. Hole die Gläser unter **Abfüllen** mit **Abholen** ins Lager. Auch auf der Abkühlfläche verderben sie nach ihrer Haltbarkeit.
+
+**Einmachtrichter** · Beim Abfüllen von Apfelmus gehen ohne Trichter 44 ml daneben, mit Trichter nur 9 ml. Die gesparten 35 ml bleiben im Topf. Dafür brauchst du je Ansatz 0,5 l Spülwasser, also 2,5 statt 2 Liter. Nach 13 Ansätzen Apfelmus derselben Güte reicht der Topfrest für ein **Restglas**. Es braucht keine frischen Äpfel und kein Kochgeld, nur ein leeres Glas aus dem Regal, 2,5 Liter Wasser und einen freien Herdplatz. Fehlt am Herd das Spülwasser, füllt die Figur ohne Trichter ab.
+
+**Wasser einteilen** · Das Rezept zeigt dir vorab, ob das Wasser für den Trichter reicht. Bei 4,5 Litern können zwei Ansätze kochen. Nur der erste spart einen Rest. Über **Höher** bestimmst du die Reihenfolge im Kochplan. Starte die Ansätze am Herd in dieser Reihenfolge.
+
+**Topfreste** · Unter **Abfüllen** stehen volle Gläser zuerst. **Weiter** und **Zurück** blättern durch jeweils drei Reste. Ein kleines Glas Gelee mit 216 ml kannst du schon abfüllen, wenn ein großes Glas Mus mit 245 ml noch zu wenig enthält. Rezept und Güte bleiben getrennt. Die Vorschau zeigt bei passendem Trichter, wie viel in den Topf passt, wie viel verschüttet wird und was überläuft. Sind schon 204 von 216 ml im Topf, bleiben von 17 ml nur 12 ml übrig.
+
+**Küche behalten oder abbauen?** Beim Versetzen bleiben die Topfreste erhalten. Vor dem Abbau und dem Bauteilverkauf siehst du die verlorene Menge und wie viele Gläser sich noch füllen lassen. Wähle **Behalten**, wenn du vor dem Abbau weiter abfüllen möchtest. Ändern sich Rezept, Güte oder Menge, prüfe die neue Anzeige und bestätige erneut. Ein Neubau hat leere Töpfe.
+
+**Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
+
+**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht. Sieb und Wurmkiste erklärt [der nächste Abschnitt](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter).
+### Wie nutze ich Sieb und Wurmkiste am Komposter?
+
+Öffne am Haus **Komposter am Haus**. Das Fenster hat drei Seiten: **Komposter**, **Sieb und Karre** und **Wurmkiste**. Die Hofsuche findet auch „Durchwurfsieb“ und „Wurmkiste“. Beide Teile brauchen einen aufgestellten Komposter und stehen nach dem Kauf sichtbar am Haus.
+
+**Sieb und Karre** · Für einmalig 29,99 € kaufst du ein **Durchwurfsieb**. Mit einer eigenen Schubkarre wählst du bei reifem Kompost **In die Karre sieben**. Je Ansatz fallen 4 kg Feinanteil in die Karre, 1 kg grobes Holz bleibt im Sieb. Das Holz kommt beim nächsten **Mischung ansetzen** in die Rotte und lockert sie: Sie reift je Nacht einen Punkt schneller, höchstens drei Punkte. Die Karre fasst 65 kg. Was nicht mehr hineinpasst, bleibt als Siebrest am Komposter und kommt beim nächsten Siebgang nach. **Karre leeren** bringt ganze Gaben zu 4 kg in den Kompostvorrat. Ohne Karre siebst du wie bisher auf der Seite **Komposter**.
+
+**Wurmkiste** · Für einmalig 64,90 € kaufst du eine **Wurmkiste** mit 1000 Kompostwürmern. **Kontrollieren und füttern** zeigt zuerst, wie viel Futter noch unverarbeitet liegt und wie feucht die Kiste ist. Danach kommt ein Rest aus der Sammelbox mit 0,4 kg dazu. Die Würmer schaffen je Nacht 300 g, im Sommer 450 g und im Winter 150 g. Füttere erst nach, wenn weniger als eine Tagesration in der Kiste liegt. Bei zu viel Futter wird die Kiste nass und die Würmer werden langsamer. Dann helfen **Karton einschichten** und eine Futterpause. 40 % des Gefressenen werden Wurmhumus. Je volles Kilogramm holst du mit **Humus ernten** eine Gabe Kompost in den Vorrat.
+
+Vor dem **Rückbau** des Komposters leerst du die Karre und erntest den Wurmhumus. Sieb und Wurmkiste gehen ohne Erlös mit.
+
+Wähle unter **Handel → Hofatlas** eine Karte und öffne **Integration**. Du siehst, welche Funktion die Karte hat, was noch fehlt und wie viele Einträge der ganzen Gruppe spielbar sind. Mit **Zur Karte** behältst du deine Suche. Suche zum Beispiel nach **Blütenfrost** und öffne **Blüten prüfen**, um die Folgen für deine Apfelbäume zu sehen.
+
+### Wann treiben meine Obstbäume aus?
+
+Ab der ersten Herbstnacht ruhen deine Obstbäume. Jeder Baum zählt an seinem Standort die Kältestunden zwischen 0 und 7,2 °C. Stunden mit Frost und milde Stunden über 7,2 °C zählen nicht. Hat ein Baum genug Kälte gesammelt, endet seine Ruhe. Dann braucht er noch Wärme über 4,5 °C, bis er austreibt. Bis dahin bleibt seine Krone kahl, danach wird sie im Lauf des Frühlings grün.
+
+Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. In Entwicklung auf main kommen Birne mit 1.200 und Süßkirsche mit 1.100 Kältestunden dazu. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
+
+Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
+
+### Was mache ich mit Fallobst?
+
+Pflückst du reife Früchte eine Woche lang nicht, fallen sie unter den Baum. Spätestens in der ersten Winternacht fällt alles, was noch hängt. Der Tagesbericht meldet es. Unter der Krone liegen die Früchte im Gras, gesunde in der Farbe der Sorte, faule braun. Jede Nacht beginnt ein Teil zu faulen, nach Regen mehr. Nach einigen Nächten ist nichts mehr übrig.
+
+Klicke den Baum mit der rechten Maustaste an und wähle **Fallobst auflesen**. Deine Figur sammelt alles in die Fallobstkiste. Die Früchte am Baum bleiben hängen.
+
+**Baum abbauen** · Sammle zuerst das gesamte Fallobst unter dem Baum ein. Die Kiste bleibt beim Abbau erhalten. Bei der Sichtung zählt jede gesunde Obstart einmal als Erntegang, auch wenn sie von mehreren Bäumen stammt.
+
+Klicke danach das Landhaus mit der rechten Maustaste an und wähle **Fallobst sichten**. Gesunde Früchte kommen in Güte B ins Lager und halten so lange wie gepflückte. Faule sortierst du aus. Von fünf Äpfeln mit zwei faulen bleiben drei für Mus oder Saft, für eine Flasche Apfelsaft fehlt dir dann noch einer. Sichte bald, denn in der Kiste fault das Obst weiter.
+
+Der **Rollsammler** kostet 47,99 € im Fachmarkt. Nach der Abholung erhöht er dein Arbeitstempo beim Auflesen um 40 %. Das Sichten am Haus dauert gleich lang.
 
 ### Welche Sorten kann ich anbauen?
 
@@ -615,6 +799,12 @@ So kommst du gut durch Guss und Hagel:
 Bei 58 Saatgutkarten führt **Saatgut der Grundkultur** zu einer von 20 anbaubaren Grundkulturen. Bei Harzfeuer F1 öffnet sich die Tomatensaat. Dein Einkaufsentwurf bleibt erhalten. Du kaufst damit keine besondere Zuchtlinie. Delikett führt zur Zuckererbse. Dafür gibt es keinen direkten Kauf von gewöhnlicher Erbsensaat. [Arten, Kulturformen und Sorten](BOTANIK.md#arten-kulturformen-und-sorten)
 
 Im Beet kannst du 30 Kulturen anbauen. **Saatgut → Pflanzenbuch → Im Spiel** hilft dir bei der Auswahl.
+
+Paprika und Cayenne-Chili kommen als Beetkulturen hinzu, dann sind es 32. Beide wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz und aus zwei Schoten ein Glas Chiliflocken. [Paprika, Chili und Peperoni im Pflanzenbuch](BOTANIK.md#arten-kulturformen-und-sorten)
+
+> **In Entwicklung auf main** · Die Aubergine kommt als Beetkultur hinzu. Sie wächst nur im Sommer gut und ist frostempfindlich wie die Tomate. Nach Tomate, Kartoffel, Paprika oder Chili bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Auberginen ein Glas eingelegte Auberginen. Frische Auberginen nimmt das Gasthaus, roh isst sie niemand.
+
+> **In Entwicklung auf main** · Lauch und Pastinake kommen als Wintergemüse hinzu. Beide vertragen Frost wie Grünkohl, ihre Saison sind Herbst und Winter. Lauch bringt nach Zwiebel, Knoblauch oder Schnittlauch keinen Vorteil im Fruchtwechsel, die Pastinake nicht nach Möhre, Sellerie, Petersilie oder Fenchel. Nacheinander angebaut wechseln sie sich gut ab. Das Gasthaus nimmt beide frisch ab, Lauch hält 14 Tage und Pastinake 21 Tage. Schwarzwurzel und Radicchio kommen ebenfalls für Herbst und Winter hinzu. Beide sind Korbblütler wie der Salat, nach Salat oder einander bringt der Fruchtwechsel keinen Vorteil. Die Schwarzwurzel nimmt das Gasthaus, den Radicchio das Café. Mit der Aubergine, diesen vier Wintergemüsen und den Schnittblumen Rose, Lilie, Zinnie und Schmuckkörbchen sind es 44 Beetkulturen.
 
 ### Reichen die Äpfel für Mus und Saft?
 
@@ -641,9 +831,13 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
 
+### Was zeigen dir die Hühner im Auslauf?
+
+> **In Entwicklung auf main** · Deine Hühner haben ihren eigenen Alltag. Sie scharren mit den Füßen, treten einen Schritt zurück und picken in die aufgescharrte Erde, putzen ihr Gefieder, schlagen mit den Flügeln oder strecken einen Flügel und das Bein derselben Seite nach hinten. Beim Gehen nicken sie mit dem Kopf, im Stehen schauen sie ruckartig umher und legen den Kopf schief. Kommt jemand in den Auslauf, schauen sie mit einem Auge zu ihm hin, und steht er ganz nah, hören sie mit Scharren, Putzen oder Sandbad auf. Bei Frost und Schnee plustern sie sich auf und stehen oft auf einem Bein, in der Sommerhitze halten sie die Flügel vom Körper ab. Bei Sonne nehmen sie gern ein Sandbad und schütteln sich danach aus. Lebt ein Hahn im Stall, kräht er bei Tagesanbruch. Futter, Wasser, Eier und Wohlbefinden ändern sich dadurch nicht.
+
 ### Stall ausstatten
 
-> **In Entwicklung auf main** · Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
+Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
 
 - **Futterautomat** · Stelle mit dem Regler eine Menge zwischen 50 g und 6 kg ein und wähle **Einfüllen**. Eine Portion Hühnerfutter wiegt 750 g. Sobald im Trog Futter fehlt, rutscht je 750 g im Behälter eine Portion nach, auch in der Nacht. **Entnehmen** legt Futter in die angebrochene Portion neben dem Automaten zurück. Die Seite zeigt, wie viele Nächte Trog und Behälter zusammen reichen.
 - **Tanktränke** · Streue zuerst ein. Dann gießt **Tank füllen** eine Kanne in den Tank, der 24 Liter fasst. Ist der Zulauf offen, läuft jede Nacht so viel in die Rinne, wie die Tiere brauchen. Nach fünf Nächten ist die Rinne verschmutzt. **Rinne reinigen** sperrt den Zulauf und leert die Rinne. Bis du **Zulauf öffnen** wählst, können die Hühner dort nicht trinken.
@@ -658,6 +852,49 @@ Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls 
 
 **Fische züchten** · Plane mit **B → Fischteich** eine ebene Fläche auf deinem Hof. Die Breite bestimmt Preis und Zahl der Plätze. Klicke den fertigen Teich an, setze mindestens zwei Jungfische derselben Art ein und halte Platz für den Nachwuchs frei. Ein Pflanzfilter kostet Platz und spart Uferpflege. Die Zucht ist freiwillig. [Spielanleitung](../../native/TalTests/SPIELSTART.txt)
 
+### Wie pflege ich den Teich?
+
+Klicke deinen Teich an und wähle **Teich bewirtschaften**. Unter **Pflege** misst **Wasser messen** am Steg Wassertemperatur und Fresslust. Unter 6 °C fressen Karpfen und Schleien kaum, ab 20 °C die volle Ration. Wählst du danach **Zufutter geben**, ist die empfohlene Gabe vorgewählt. Mit dem Regler stellst du 10 bis 100 % der Ration ein, der Hinweis darunter zeigt, ob die Jungfische satt werden und wie viel übrig bleibt. Reste belasten das Wasser stärker als gefressenes Futter, eine kleinere Gabe kostet weniger.
+
+Im Herbst weht Laub auf den Teich und treibt zum Ufer unter dem Wind. Mit **Laub abschöpfen** holst du vom Steg aus alles, was bis 3 m entfernt schwimmt, und legst es am Ufer ab. Nach zwei Nächten sinkt Laub als Schlamm ab, und Schlamm zehrt nachts Sauerstoff.
+
+Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfreihalter** für 39,90 €. Der Belüfter läuft **Bei Bedarf** nur in Nächten, in denen der Sauerstoff knapp würde, oder **Jede Nacht**. Fehlt in warmen Nächten mit dichtem Besatz der Sauerstoff, wachsen die Fische nicht, im schlimmsten Fall verendet einer. Friert der Teich zu, hält der Eisfreihalter **Bei Eis** eine kleine Stelle offen, damit Luft ans Wasser kommt. Die Ansicht zeigt für die kommende Nacht Laufzeit, Sauerstoff und Stromkosten. Den Strom zahlt nachts die Hofkasse. Fehlt das Geld, bleiben die Geräte aus, und die Hofpost meldet es.
+
+## Bienen halten und Honig ernten
+
+> **In Entwicklung auf main** · Die Imkerei fehlt in Windows 1.6.0.0 noch.
+>
+> 1. Wähle **K → Bienenstand · 58,00 €**, setze den Stand auf ein freies Feld und bestätige mit **Platzieren**. Das Fenster des Bienenstands öffnet sich.
+> 2. Wähle **Volk einsetzen · 120,00 €**. Deine Figur geht zum Stand und bezahlt erst dort. Ein Ableger bringt 8.000 Bienen und 4 kg Futter mit und wächst bis zum Sommer zu einem starken Volk. Im Winter gibt es keine Ableger.
+> 3. Klicke den Stand an oder wähle im Rechtsklickmenü **Bienen versorgen**. Die Balken zeigen Bienen, Futtervorrat und Honigraum. Ab 1 kg im Honigraum kannst du ernten.
+> 4. Wähle vor der Ernte **Durchsehen**. Am selben Tag und an den drei folgenden Tagen bekommt der Honig die Güte Premium. **Honig ernten** füllt ihn in Gläser zu 250 g, jedes Sturzglas kostet 0,65 €. Du nimmst so viele Gläser mit, wie du tragen kannst. Aus dem Wachs der Ernten entstehen nach und nach Wachsplatten.
+>
+> **Woher kommt der Honig?** · Alle Völker teilen sich die Tracht des Tals. Blühende Wiesen, Beete ab halber Kulturzeit und die Obstblüte im Frühling bringen mehr. Bei Regen fliegen keine Bienen. Völker ab 8.000 Bienen bestäuben auch deine blühenden Beete, zusammen mit den [Wildbienen](#wie-helfe-ich-den-wildbienen) höchstens neun Punkte.
+>
+> **Wie kommt das Volk durch den Winter?** · Im Herbst braucht das Volk etwa 14 kg Vorrat im Brutraum. Wähle nach der letzten Ernte **Füttern**: 3 kg Zuckerlösung für 4,50 €. Reicht der Vorrat nicht, warnt das Tagesbuch und die Zeile des Stands in der Hofübersicht färbt sich. In der dritten Hungernacht in Folge stirbt das Volk.
+>
+> **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Aus den Wachsplatten ziehst du im Fenster des Stands unter **Kerzen ziehen** oder im Rechtsklickmenü Stabkerzen, auch ohne Volk und im Winter, wenn die Beute ruht. Ein Gang ergibt bis zu acht Kerzen, jede braucht 40 g Wachs und einen Docht für 0,25 €. Was übrig bleibt, wartet im Ziehtopf auf den nächsten Gang. Kerzen halten 224 Tage. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig, Wachs und Kerzen zur Klasse **Stall, Teich und Bienen**.
+>
+> **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“, „Honig“ oder „Kerzen“.
+
+## Schafe und Ziegen halten
+
+> **In Entwicklung auf main** · Offenstall, Schafe und Ziegen fehlen in Windows 1.6.0.0 noch.
+>
+> 1. Wähle **K → Offenstall · 148,00 €**, setze den Stall auf ein freies Stück Wiese und bestätige mit **Platzieren**. Das Fenster des Offenstalls öffnet sich. Später erreichst du es mit einem Klick auf den Stall oder im Rechtsklickmenü mit **Tiere versorgen**.
+> 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
+> 3. Nachts fressen die Tiere zuerst das Gras im Umkreis von sechs Metern um den Stall. Was fehlt, kommt vom **Heuboden**. Kaufe Heu mit **+1** (ein Ballen mit 15 kg für 6,90 €) oder **+4**. Ein Schaf braucht 2 kg Futter am Tag, eine Ziege 2,2 kg. Im Winter wächst kein Gras.
+> 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach.
+> 5. **Pflegen** hebt einmal am Tag das Wohlbefinden. Ist die Einstreu verschmutzt, wähle **Ausmisten**.
+>
+> **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
+>
+> **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
+>
+> **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
+>
+> **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht.
+
 ## Beete und Wege gestalten
 
 [Ein Beet frei zeichnen](#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Kulturen kombinieren](#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Mit dem Pinsel mähen](#wie-schneide-ich-kräuter-und-mähe-freie-flächen)
@@ -666,13 +903,17 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 
 Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **Vormerken** speicherst du sie zusammen mit dem Grundriss.
 
-**Beete → Punkte** in Windows 1.4.0.0 · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
+**Beete → Beetgruppe → Punkte** · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
 
 **Deine erste Skizze** · Setze mit **Punkte** die vier Ecken eines Rechtecks von 6 × 4 m auf einer freien, ebenen Stelle. Wähle „Metergenau“. Es passen sechs Beete hinein. Ziehst du die rechte untere Ecke 2 m nach links, bleiben 20 m² Umriss und vier ganze Beete mit zusammen 16 m². Mit „Vormerken“ sicherst du den Plan. Erst „Beete anlegen“ schickt deine Figur los. Saatgut wählst du anschließend separat.
 
 - **Gärten zeichnen.** Unter **Beete** ist der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) vorausgewählt. Rote Stellen sperren den gemalten Auftrag, bis du die Überschneidungen entfernst. Bei **Rechteck** oder **Umriss** siehst du dagegen, welche Standardbeete Platz finden und welche Stellen ausgelassen werden. Prüfe Beet- und Reihenlücken. Mit **Metergenau** setzt du die erste Ecke auch zwischen die üblichen Rasterpositionen. Nach **Beete anlegen** arbeitet die Figur die Reihe ab.
 
 - **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Wähle bei Wegen Breite und Belag. Prüfe den Gesamtpreis vor **Strecke bauen**. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
+
+**Einen freien Zaun versetzen.** Klicke auf eine Strebe und wähle **Zaunlinie versetzen**. Ziehe den markierten Griff oder klicke auf den neuen Platz. Unter **Ost** und **Süd** kannst du den Versatz zentimetergenau ändern. Negative Werte verschieben die Linie nach Westen oder Norden. Prüfe den Verlauf und die Wege zu deinen Türen. **Zaun hierher** bewegt alle verbliebenen Teile kostenlos. Mit **Esc** verwirfst du die Vorschau.
+
+Wenn du einen Durchgang brauchst, wähle das mittlere Stück und **Abbauen → Bestätigen**. Die Lücke bleibt beim Versetzen und nach dem Laden erhalten. Beim Abbau gibt es kein Geld zurück. Für einen neuen Zaun zahlst du 2 € je angefangenem Meter.
 
 ### Welcher Weg passt zu meinem Hof?
 
@@ -685,9 +926,17 @@ Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **V
 
 Im Schaugarten liegt Pflaster zwischen der Terrasse und den Gemüsebeeten. Am Gewächshaus führt ein Kiesweg nach Osten und geht in Pflaster über. Zoome nach einem Schauer heran. Moos sitzt in den Fugen, das Wasser bleibt in tieferen Stellen länger stehen. Im Menü **Grafik → Spiegelungen** kannst du die Reflexe einstellen. Nasse Platten ändern das Gehtempo nicht.
 
+**Wasser und Eis auf Wegen.** Öffne **Karte → Ebenen → Vegetation → Standort → Feuchte** und wähle nach einem Schauer einen Weg. Ein blauer Punkt zeigt Wasser, ein helles Kreuz Eis. Bei Tauwetter können beide zusammen auftreten. Die Anzeige nennt die Wasserschicht in Millimetern und wie viel Wasser im Eis steckt. Auf Kies siehst du außerdem die Feuchte des Bodens darunter.
+
+Vergleiche zwei gleich gepflasterte Stellen in einer Mulde und auf einer Kuppe. In der Mulde bleibt mehr Wasser stehen. Bei Frost friert die Schicht allmählich zu und kann über Nacht erhalten bleiben. Auf Eis kommen die Regenringe zur Ruhe. Die Anzeige folgt der Spielzeit in Zehnminutenschritten. Die Schicht füllt weder Kanne noch Tonne und verändert das Gehtempo nicht. In älteren Höfen beginnt die Berechnung ohne übernommene Restschicht.
+
+**Fugenmoos.** Wähle eine eigene Pflasterplatte unter **Vegetation → Standort → Spielregeln → Samenwege & Boden**. Ab 16 von 255 Punkten kann sich Moos bei eingeschalteter Ausbreitung in der nächsten feuchten Nacht auf eine benachbarte Platte mit gemeinsamer Kante ausbreiten. Auch eine bemooste Wiese kann die Quelle sein. Regen und Nebel helfen, Schatten schützt vor Austrocknung. Bei aktiver Regel **Tritt & Radspuren** reibst du Moos auf häufig begangenen Wegen ab. Die Erde darunter bleibt versiegelt.
+
 **Zuweg planen** · Öffne am Brunnen oder einem eigenen Wirtschaftsgebäude den Wegvorschlag. Ziehe die Punkte an die gewünschte Stelle. Kies und Pflaster kosten 1 bzw. 3 € pro neuem Quadratmeter. Bereits verlegte Stücke behalten ihren Belag. Bestätige erst nach Prüfung der Kosten.
 
 Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt sich eine unterbrochene Planung mit **Strg + Y** fortsetzen. Vor dem Kauf prüft der Hof den aktuellen Bestand noch einmal. **Esc** löst im Werkzeug zuerst den Entwurf. Neue Straßen und Zäune lassen sich unter den im Spiel genannten Bedingungen unmittelbar zurücknehmen.
+
+**Bauentwurf fortsetzen** · Über **Handel → Lieferungen → Kühltechnik → Schuppen planen** startest du ohne vorhandenen Schuppen mit einem Modul von 4 × 3 m für 85 €. Hattest du zuvor einen größeren Entwurf auf der Wiese, holt **Strg + Y** seine Größe, Drehung und Lage zurück. Auch bei Bäumen und Kübeln bleibt die gewählte Pflanze erhalten, wenn du zwischendurch ein anderes Angebot ansiehst. Das gilt für den letzten unterbrochenen Entwurf im laufenden Spiel. Prüfe vor **Platzieren** den aktuellen Lagerbestand und den Preis.
 
 ### Eine Terrasse anlegen
 
@@ -695,9 +944,11 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
-Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. In **Windows 1.4.0.0** haben die Möbel feste Plätze am Tisch. Mit **Versetzen** ziehen Sitzgruppe, Sonnenschirm und Stauden gemeinsam um.
+Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Mit **Versetzen** ziehen Sitzgruppe, Sonnenschirm und Stauden gemeinsam um.
 
-In **Windows 1.4.0.0** klickst du mit der rechten Maustaste auf die Terrasse und wählst **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
+**Die Stauden am Terrassenrand** · Schwenke die Kamera zum langen Holzkasten an der Terrasse. Mit **F10** blendest du die Bedienung aus und kannst in Ruhe näher heranzoomen. Zwischen breiten Blütenkörben stehen höhere, helle Ähren. Im Herbst treten die trockenen Samenstände hervor. Dieses Zierbeet braucht keine Pflege und liefert keine Ernte. Mit **F10** kehrst du ins Spiel zurück.
+
+Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
 ### Wie baue ich einen Weg ohne Raster?
 
@@ -705,20 +956,24 @@ Wähle **Bauen → Kiesweg → Gerade** und ziehe mit gedrückter linker Maustas
 
 Für einen neuen Kiesweg von 5 m Länge und 1 m Breite zahlst du 5 €. Mit **Raster** füllt der Weg ganze Meterfelder. Ziehst du waagerecht fünf Meter weit, zählt das Raster das Startfeld und fünf weitere Felder. Dann kostet der Weg 6 €. Wechsle vor dem Kauf zwischen den beiden Varianten und vergleiche die Preise. **Strecke bauen** bestätigt deinen Entwurf.
 
-Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. In Windows 1.4.0.0 folgen **Kurve**, **Freihand**, **Punkte** und Holzzäune dem Meterraster.
+Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. Mit **Raster** folgen **Kurve**, **Freihand**, **Punkte** und Holzzäune dem Meterraster.
 
-> **In Entwicklung · Wege und Zäune frei zeichnen**
->
-> Wähle **Bauen → Kiesweg** oder **Bauen → Holzzaun**. Entscheide dich vor dem Zeichnen für **Frei** oder **Raster**. Frei setzt die Punkte zentimetergenau. Bei einer offenen Kurve oder Punktfolge musst du die Strecke erst verwerfen oder bauen, bevor du wechselst.
->
-> - **Gerade** · Ein Klick setzt ein 1 m langes Stück. Mit **R** drehst du es um seine Mitte. Ziehe für eine längere Strecke vom Anfang bis zum Ende.
-> - **Kurve** · Ziehe die Verbindung zwischen den Enden und lass los. Bewege die Maus seitlich, bis die Biegung passt. Ein Klick fixiert den Bogen. Der Zeiger steuert die Biegung, die Strecke muss den Zeiger dabei nicht berühren.
-> - **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
-> - **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
->
-> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
->
-> Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
+**Wege und Zäune frei zeichnen**
+
+Wähle **Bauen → Kiesweg** oder **Bauen → Holzzaun**. Entscheide dich vor dem Zeichnen für **Frei** oder **Raster**. Frei setzt die Punkte zentimetergenau. Bei einer offenen Kurve oder Punktfolge musst du die Strecke erst verwerfen oder bauen, bevor du wechselst.
+
+- **Gerade** · Ein Klick setzt ein 1 m langes Stück. Mit **R** drehst du es um seine Mitte. Ziehe für eine längere Strecke vom Anfang bis zum Ende.
+- **Kurve** · Ziehe die Verbindung zwischen den Enden und lass los. Bewege die Maus seitlich, bis die Biegung passt. Ein Klick fixiert den Bogen. Der Zeiger steuert die Biegung, die Strecke muss den Zeiger dabei nicht berühren.
+- **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
+- **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
+
+Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+
+**Wege verbinden** · Triff mit gleicher Breite und gleichem Belag den Endpunkt und folge der Richtung des letzten Stücks. Das gilt auch für **Punkte** und **Freihand**.
+
+**Über Eck** · Zeichne einen 1 m breiten Kiesweg zwei Meter genau nach Osten bis zur Mitte eines Meterfelds. Beginne dort eine zweite Strecke zwei Meter nach Süden. Die Vorschau zeigt **Anschluss** und 2 € Mehrkosten. **Verwerfen** lässt die erste Strecke stehen. Mit **Strecke bauen** bezahlst du für beide zusammen 4 €. **Rücknahme** erstattet vor dem Laden nur die zweite Strecke. Die Ecke braucht auf beiden Seiten genug Platz für die Innenkante. Ein Abzweig mitten im Weg ist damit noch nicht möglich.
+
+Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
 
 ### Wie zeichne ich einen Kreisweg?
 
@@ -732,9 +987,21 @@ Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei *
 
 **Einen Strauß binden** · Wähle im **Handel** Lavendel oder Sonnenblume im Haus und öffne **Floristik**. Drei freie Stiele derselben Güte reichen. Die Vorschau zeigt die zuerst fälligen Stiele mit Ernte und Haltbarkeit. Erst **Strauß binden** reserviert sie. Die Figur geht zum Haus und benötigt dort vier Minuten Grundzeit.
 
+> **In Entwicklung auf main · Rosen und Lilien** · Unter **Handel → Fachmarkt → Saatgut** gibt es Jungpflanzen der Gartenrose und Zwiebeln der Madonnenlilie. Die Rose ist nach fünf Tagen schnittreif und treibt danach alle zwei Tage neu aus, vier Schnitte je Pflanzung. Sie zehrt stark: Gib vor jedem Schnitt Kompost, dann bleiben alle Schnitte in Premium. Die Lilie trägt nach sechs Tagen einmal ihre weißen Trichterblüten. Rosen halten sechs Tage, Lilien acht, in der Kühlzelle länger. Am Beet siehst du, wann sich die Knospen färben und öffnen. Beide bindest du wie Lavendel und Sonnenblume zum Strauß. Lotte am Markt fragt jede Woche nach Blumen, in der Dorfschau zählen sie zu Kräutern und Blüten.
+
+> **In Entwicklung auf main · Wiesenstrauß** · Auf deiner eigenen Wiese blühen unter anderem Margeriten, Wiesensalbei und Mohn. Öffne **Karte → Ebenen → Vegetation → Standort**, klicke eine blühende freie Stelle ohne Löwenzahn an und wähle **Wiesenblumen schneiden**. Die Figur schneidet drei Stiele an den drei blühendsten Feldern in ihrer Reichweite. Der Hinweis nennt vorher die Güte: Je dichter die Wiese blüht, desto besser. Das Gras bleibt stehen, ein Drittel der Blüten auch. Bis die Stelle nach einigen Nächten nachgeblüht hat, fehlen dort Blüten für die Wildbienen. Im Winter und bei Schnee blüht nichts. Die Stiele halten vier Tage. Binde sie unter **Handel → Floristik** zum Wiesenstrauß oder bring sie zu Lotte auf den Markt. Verwelkte Stiele landen in deinem Komposter, falls du einen hast.
+
+> **In Entwicklung auf main · Zinnien und Schmuckkörbchen** · Unter **Handel → Fachmarkt → Saatgut** gibt es Saat der Zinnie und des Schmuckkörbchens. Zinnien lieben Wärme und gedeihen im Sommer am besten. Sie sind nach fünf Tagen schnittreif und blühen danach alle zwei Tage an den Seitentrieben nach, der dritte Schnitt räumt das Beet. Schmuckkörbchen wachsen über einen Meter hoch, kommen mit wenig Nährstoffen aus und tragen vier Schnitte. Jeder Schnitt bringt zwei Stiele. Zinnien blühen in Karmin, Orange und Magenta, Schmuckkörbchen in Rosa, Weiß und Magenta. Zinnien halten sieben Tage, Schmuckkörbchen fünf, in der Kühlzelle länger. Binde beide unter **Handel → Floristik** zum Strauß oder bring sie zu Lotte auf den Markt.
+
 **Am Gartentisch** · Wähle mit der rechten Maustaste deine Terrasse und dann **Strauß aufstellen**. Du kannst weiterhin am Tisch sitzen. Jeder Stiel verwelkt an seinem eigenen Tag. Mit **Strauß zurückholen** bringt deine Figur die Blumen wieder zum Haus. Bleiben weniger als drei Stiele, stehen sie dort wieder einzeln zur Verfügung. Hole die Blumen vor dem Umbau der Terrasse zurück.
 
 **Am Hofstand** · Öffne für den vollständigen Strauß im Haus erneut **Handel → Floristik**. Überprüfe das Gebot, den Weg und die Dauer. Geld gibt es bei Übergabe. Wenn du unterwegs abbrichst, trägt deine Figur die Blumen wieder zum Haus. Über **Strauß lösen** kannst du die Stiele einzeln verwenden. Das Erntedatum bleibt gleich.
+
+**Das Landhaus bei Abendlicht** · Drücke am Abend **F10**, um die Zeit anzuhalten und die Menüs auszublenden. Zoome an die Hausnummer am Vordach und drehe die Kamera zur Seite. So siehst du die Bänder links an der Tür, den Griff rechts und die Drehzapfen der Fensterläden im Licht der Laterne. Mit **F10** oder **Esc** kehrst du zum Spiel zurück.
+
+**Fensterrahmen und Wand gestalten** · Klicke dein Landhaus an und wähle **Gestalten**. Wähle zum Beispiel **Eingang → Putz → Salbei**. Ein Wechsel zwischen Holz und Putz kostet zusätzlich 4 € je m². Die Vorschau nennt diesen Anteil vor dem Auftrag. Das spätere Streichen desselben Belags kostet nur Farbe und Arbeit.
+
+Für die Fenster an der Eingangsseite wählst du **Rahmen → Fjord**. Nur die beiden Fensterrahmen bekommen den neuen Lack. Die Tür, die Läden und die Wand bleiben unverändert. **Pipette** und **Zuletzt** unterscheiden Holz, Putz und Metall. Mit **Original** holst du den Grundton des gewählten Materials zurück. **Abbrechen** verwirft den Entwurf kostenlos.
 
 **Eine Wand lasieren** · Wähle am eigenen Landhaus **Gestalten** und eine Hausseite. Unter **Frei mischen** stellst du Rot, Grün und Blau mit den Reglern oder als Zahl zwischen 0 und 255 ein. Die beiden Farbmuster mit Kennung zeigen die bisherige und die vorgeschlagene Farbe. Unter **Farbfelder** findest du weiterhin die sechs festen Töne.
 
@@ -742,51 +1009,65 @@ Mit **Pipette** merkst du dir den aktuellen Ton. Das geht auch beim Ausprobieren
 
 Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 9,11 m² mit 1,2 l Lasur 12,54 €. Am rechten Giebel kosten 10,27 m² mit 1,3 l zusätzlich 13,93 €. Für beide Aufträge zusammen sind das 26,47 €. Die Lasur ist bei diesem Direktauftrag im Preis enthalten. Es wird keine Ware aus dem Lager abgebucht.
 
-> **In Entwicklung · Stuhl oder Schirm auswählen**
->
-> Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls oder auf den Mast des Sonnenschirms. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
->
-> Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten Stuhl aus. Am Tisch gehst du über den Zugang der Terrasse, auf der Wiese direkt zum freien Platz vor dem Stuhl. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
+**Stuhl oder Schirm auswählen**
 
-> **In Entwicklung · Stuhl oder Schirm auf die Wiese stellen**
->
-> Öffne die Karte des Stücks und wähle **Frei stellen**. Klicke auf eine ebene Stelle deiner Wiese. Ziehe das Quadrat mit der linken Maustaste. Mit **Strg + Pfeil** verschiebst du es um 1 cm. Drehe es am goldenen Griff oder gib den **Winkel** ein. Erst **Platzieren** übernimmt die Lage. **Abbrechen** lässt das Stück am alten Ort. Beides ist kostenlos.
->
-> **Beispiel** · Stelle einen Stuhl an den Rand des Schirms. Halte den Zugang vor dem Sitz frei. Der Kreis zeigt den Dachrand. Ein Stuhl passt darunter, eine hohe Leuchte braucht mehr Abstand. Vergleiche am selben Spieltag unter **Karte → Ebenen → Vegetation → Standort → Sonne** den Wert **Licht pro Tag** am Beet vor und nach dem Umstellen. Bei tief stehender Sonne kann Licht unter dem Saum durchfallen.
->
-> **Bei Wind** · Klicke am Tisch oder auf der Wiese auf den Schirm. Die Karte zeigt die örtliche Böe in m/s, die Kraft in N und das Kippmoment in Nm. Mit **Zuklappen** verkleinerst du den Schatten. Am zugeklappten Schirm siehst du, welches Kippmoment bei derselben Böe nach dem **Aufspannen** zu erwarten wäre. Beides ist kostenlos. Der Platz für das offene Dach bleibt reserviert. Die Windanzeige ist eine Spielhilfe. Du entscheidest selbst, wann du zuklappst. Der Schirm nimmt keinen Sturmschaden.
->
-> **Zur Terrasse** öffnet die Karte der Gruppe. **Zum Tisch** stellt das ausgewählte Stück sofort kostenlos zurück. Ist der Sitz belegt, beende zuerst die Pause. Ragt ein anderer Schirm über die Rückkehrstelle, versetze ihn zuerst. Name, Farben und Muster bleiben erhalten. Vor dem Abbau der Terrasse musst du alle Stücke zurückstellen.
+Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls oder auf den Mast des Sonnenschirms. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
 
-> **In Entwicklung · Eigene Namen vergeben**
->
-> Öffne an einem eigenen Hofobjekt **Kennzeichen**. Für einen Stuhl oder den Schirm öffnest du **Kennzeichen** auf seiner eigenen Karte. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
->
-> Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Auch ohne Namen findest du **Gartenstuhl** und **Sonnenschirm**. Tragen beide Stühle denselben Namen, prüfe die Tischseite und den Standort. Klicke auf den Treffer, um die Karte zu öffnen. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+**Einzelne Terrassenmöbel auswählen** · Auch der Tisch und die drei bepflanzten Terrassenkübel haben eigene Karten. Klicke sie mit **Auswahl** an. Zoomst du an eine Sitzfläche heran, siehst du die Maserung unter der Lasur. Auch auf der Wiese erkennst du die Bretter an ihrem Holzbild wieder.
 
-> **In Entwicklung · Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl derselben Terrasse. Das geht auch, wenn er auf der Wiese steht. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
+Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten Stuhl aus. Am Tisch gehst du über den Zugang der Terrasse, auf der Wiese direkt zum freien Platz vor dem Stuhl. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
 
-> **In Entwicklung · Einen Stuhl am Tisch ausrichten**
->
-> Klicke auf einen Stuhl am Tisch und öffne **Stuhl stellen**. Bei einem Stuhl auf der Wiese wählst du zuerst **Zum Tisch**. Jeder Stuhl bleibt auf seiner Tischseite. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt die Ausrichtung zum Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
->
-> **Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
+**Stuhl oder Schirm auf die Wiese stellen**
 
-**Windows 1.4.0.0 · Pausenplatz wählen** · Wähle an jeder Gartenterrasse den linken oder rechten Sitzplatz. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
+Öffne die Karte des Stücks und wähle **Frei stellen**. Klicke auf eine ebene Stelle deiner Wiese. Ziehe das Quadrat mit der linken Maustaste. Mit **Strg + Pfeil** verschiebst du es um 1 cm. Drehe es am goldenen Griff oder gib den **Winkel** ein. Erst **Platzieren** übernimmt die Lage. **Abbrechen** lässt das Stück am alten Ort. Beides ist kostenlos.
 
-**Windows 1.4.0.0 · Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
+**Beispiel** · Stelle einen Stuhl an den Rand des Schirms. Halte den Zugang vor dem Sitz frei. Der Kreis zeigt den Dachrand. Ein Stuhl passt darunter, eine hohe Leuchte braucht mehr Abstand. Vergleiche am selben Spieltag unter **Karte → Ebenen → Vegetation → Standort → Sonne** den Wert **Licht pro Tag** am Beet vor und nach dem Umstellen. Bei tief stehender Sonne kann Licht unter dem Saum durchfallen.
 
-**Windows 1.4.0.0 · Den Sonnenschirm färben** · Wähle an deiner Gartenterrasse **Gestalten → Schirm → Stoff**. Mit **Jetzt färben** bezahlst du 3,78 € für die fünf farbigen Bahnen und ihren herabhängenden Rand. Die hellen Bahnen, Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Der Preis enthält Arbeit und Material. Für 2,80 m² Stoff brauchst du 350 ml Textilfarbe, für 0,32 m² Holz 40 ml Lasur. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
+**Bei Wind** · Klicke am Tisch oder auf der Wiese auf den Schirm. Die Karte zeigt die örtliche Böe in m/s, die Kraft in N und das Kippmoment in Nm. Mit **Zuklappen** verkleinerst du den Schatten. Am zugeklappten Schirm siehst du, welches Kippmoment bei derselben Böe nach dem **Aufspannen** zu erwarten wäre. Beides ist kostenlos. Der Platz für das offene Dach bleibt reserviert. Die Windanzeige ist eine Spielhilfe. Du entscheidest selbst, wann du zuklappst. Der Schirm nimmt keinen Sturmschaden.
 
-> **In Entwicklung · Den Sonnenschirm gestalten** · Klicke im Hof auf den Sonnenschirm und öffne **Gestalten**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
->
-> **Was kostet das Färben?** Der Auftrag gilt nur für die Bahnen, deren Farbe sich ändert. Eine Bahn entspricht 0,56 m² und 70 ml Textilfarbe. Vier Bahnen kosten 3,02 €, fünf 3,78 € und alle zehn zusammen 7,56 €. Arbeit und Material sind enthalten. Erst **Jetzt färben** bezahlt den Entwurf. Die Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €.
->
-> **Eine Hofvorlage verwenden** · Klicke unter **Muster** auf **Speichern** oder **Ersetzen**. Die beiden Farben und das Muster bleiben für diesen Hof erhalten, auch wenn du die Gestaltung abbrichst und später den Spielstand lädst. Am zweiten Schirm zeigt **Vorlage laden** den Entwurf kostenlos. Du kannst ihn vor der Freigabe abwandeln. Der erste Schirm behält sein Aussehen.
+**Zur Terrasse** öffnet die Karte der Gruppe. **Zum Tisch** stellt das ausgewählte Stück sofort kostenlos zurück. Ist der Sitz belegt, beende zuerst die Pause. Ragt ein anderer Schirm über die Rückkehrstelle, versetze ihn zuerst. Name, Farben und Muster bleiben erhalten. Vor dem Abbau der Terrasse musst du alle Stücke zurückstellen.
 
-**Windows 1.4.0.0 · Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
+**Möbellager** · Klicke auf ein Stück und wähle **Einlagern**. Beende vorher eine Pause auf diesem Stuhl oder hole den Strauß vom Tisch. Suche mit **Hof durchsuchen** nach **Eingelagert** oder nach dem Namen des Stücks. **Zurückstellen** bringt es auf die Terrasse, **Frei stellen** in den Garten. Ein Abbruch lässt es im Lager. Name, Farbe und Muster bleiben erhalten. Das Aufstellen kostet nichts. Vor dem Abbau der Terrasse holst du alle Stücke zurück.
 
-**Windows 1.4.0.0 · Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
+**Platz für den Stuhl** · Nimm den Kübel mit **Einlagern** von der Terrasse oder stelle ihn in den Garten. Unter **Stuhl stellen** zeigt die Skizze, welche Kübel noch auf der Terrasse stehen. Du kannst den freien Platz jetzt auch für den Weg zum Stuhl nutzen. Zum Zurückholen suchst du den Kübel mit **L**. Bei gleichen Namen hilft dir die Terrassenkennung im Lagertreffer. Ist **Zurückstellen** gesperrt, rücke den Stuhl weg oder wähle **Originalplatz zeigen → Übernehmen** und versuche es erneut.
+
+**Tisch und Kübel** · Mit **Frei stellen** kannst du jedes Stück einzeln auf die Wiese ziehen und drehen. Erst **Platzieren** übernimmt den Entwurf. Unter **Gestalten** färbst du die Tischplatte, den Fuß oder die Keramik des gewählten Kübels. **Zurückstellen** bringt das Stück kostenlos an seinen Platz auf der Terrasse. Alle anderen Stücke bleiben stehen.
+
+**Blumen am neuen Platz** · Binde im Haus einen Strauß, klicke den versetzten Tisch an und wähle **Strauß aufstellen**. Warte, bis die Figur den Strauß abgestellt hat. Jetzt kannst du den Tisch samt Vase versetzen. Mit **Strauß zurückholen** bringt die Figur die noch frischen Stiele von dort zurück.
+
+**Vase stellen** · Klicke die Vase am Bauch oder am Hals an, auch wenn sie am hinteren Rand des frei gestellten Tisches steht. Eine Tasse davor bleibt einzeln wählbar. Alternativ öffne am Gartentisch **Vase stellen**. Klicke auf die Tischplatte oder gib **Quer** und **Tiefe** in Millimetern ab der Tischmitte ein. Unter **Winkel** drehst du die Blüten. Lass Platz für Mast, Tassen und Tischrand. Mit **Übernehmen** bestätigst du die Vorschau kostenlos. **Zum Tisch** verwirft sie. Um den Schirm am Tisch zuzuklappen, hole zuerst den Strauß ab oder stelle den Schirm getrennt auf. Auch am Originalplatz der Vase brauchen die Blüten Platz. Öffne den Schirm vor der Lieferung an den Tisch. Wenn ein Stiel verwelkt, bleiben die übrigen an der gewählten Stelle.
+
+**Tassen umstellen** · Klicke die gewünschte Tasse am Becher, am Henkel oder an der Untertasse an. Alternativ öffne am Gartentisch **Tasse Creme** oder **Tasse Petrol**. Wähle einen freien Punkt auf der Platte. Unter **Henkel** drehst du die Tasse. **Übernehmen** stellt sie mit ihrer Untertasse kostenlos um. **Zum Tisch** verwirft den Entwurf. Besetzt eine Tasse den Platz für einen neuen Strauß, rücke sie zuerst weg. Mit **Originalplatz zeigen → Übernehmen** stellst du nur das gewählte Gedeck zurück.
+
+**Stoffmuster** · Wähle am Schirm **Gestalten → Muster**. Mit **Maßstab** wechselst du zwischen einfacher und doppelter Breite. **Drehen** verschiebt das Muster um eine Stoffbahn (36°). Speichere die Vorlage und lade sie am zweiten Schirm. Die Vorschau zeigt beide Farben. Nur Bahnen, die sich beim Bestätigen wirklich ändern, kosten Geld.
+
+**Eigene Namen vergeben**
+
+Öffne an einem eigenen Hofobjekt **Kennzeichen**. Für einen Stuhl oder den Schirm öffnest du **Kennzeichen** auf seiner eigenen Karte. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
+
+Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Auch ohne Namen findest du **Gartenstuhl** und **Sonnenschirm**. Tragen beide Stühle denselben Namen, prüfe die Tischseite und den Standort. Klicke auf den Treffer, um die Karte zu öffnen. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+
+**Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl derselben Terrasse. Das geht auch, wenn er auf der Wiese steht. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
+
+**Einen Stuhl am Tisch ausrichten**
+
+Klicke auf einen Stuhl am Tisch und öffne **Stuhl stellen**. Bei einem Stuhl auf der Wiese wählst du zuerst **Zum Tisch**. Jeder Stuhl bleibt auf seiner Tischseite. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt die Ausrichtung zum Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
+
+**Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
+
+**Pausenplatz wählen** · Wähle an jeder Gartenterrasse den linken oder rechten Sitzplatz. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
+
+**Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
+
+**Den Sonnenschirm gestalten** · Klicke im Hof auf den Sonnenschirm und öffne **Gestalten**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
+
+**Was kostet das Färben?** Der Auftrag gilt nur für die Bahnen, deren Farbe sich ändert. Eine Bahn entspricht 0,56 m² und 70 ml Textilfarbe. Vier Bahnen kosten 3,02 €, fünf 3,78 € und alle zehn zusammen 7,56 €. Arbeit und Material sind enthalten. Erst **Jetzt färben** bezahlt den Entwurf. Die Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
+
+**Eine Hofvorlage verwenden** · Klicke unter **Muster** auf **Speichern** oder **Ersetzen**. Die beiden Farben und das Muster bleiben für diesen Hof erhalten, auch wenn du die Gestaltung abbrichst und später den Spielstand lädst. Am zweiten Schirm zeigt **Vorlage laden** den Entwurf kostenlos. Du kannst ihn vor der Freigabe abwandeln. Der erste Schirm behält sein Aussehen.
+
+**Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
+
+**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
 
 **Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
 
@@ -806,11 +1087,25 @@ Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Men
 
 Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2,80 € gegenüber dem direkten Aufbau sparen. Platziere die Leuchte nach der Rückkehr. Klicke die Leuchte an und betätige den **Leuchtenschalter**. Bei Tageslicht bleibt sie dunkel. Am Regenspeicher kannst du über **Regenzulauf** den Zufluss schließen und wieder öffnen.
 
+**Eine Fahrt buchen** · An der **Ausgabe** wählst du bei freier Aushilfe **Mira**. Lege fest, wie viele Stücke sie mitnimmt und ob sie sofort oder ab 9, 13 oder 17 Uhr lädt. Prüfe die Wegzeit. Mit **Zustellen** zahlst du 3,50 € und belegst Mira sofort. Die Fahrt läuft bis zur Übergabe. Den Rest kannst du danach selbst abholen.
+
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
 
-### Was kann ich einzeln platzieren?
+### Wie statte ich Schuppen und Regenstation aus?
 
-**Entwicklungsstand.** Die folgende Übersicht umfasst auch das Ziehen einer Bauvorschau. Für die veröffentlichte **Windows-Version 1.4.0.0** gilt der [Spielumfang von A bis Z](../../SPIELUMFANG.md).
+> **In Entwicklung auf main** · Kistenregal, Traufrinne und Regenzisterne sind im Windows-Paket 1.5.0.0 noch nicht enthalten.
+
+Ein fertiger Geräteschuppen nimmt je Feld seiner Breite ein **Kistenregal** und eine **Traufrinne** auf. Kaufe die Teile zuerst im Fachmarkt unter **Bauteile**. Für ein Regal brauchst du 2 × Lärchenleisten und 1 × Stahlprofile, für eine Rinne ein **Rinnenset** zu 12,90 €.
+
+1. Klicke den Schuppen mit der rechten Maustaste an und wähle **Kistenregal einbauen** oder **Traufrinne einbauen**. Fehlen Teile im Hauslager, nennt die gesperrte Zeile Menge und Teil.
+2. Deine Figur geht zum Zugang und montiert. Ein Regal braucht rund 3 Spielminuten Arbeit, eine Rinne 2,5. Das Menü zeigt die Dauer samt Weg. Geld kostet der Einbau nicht, die Teile bleiben im Schuppen.
+3. Jedes Regal bringt 10 Lagerplätze. Jede Rinne leitet an Regentagen 12 Liter zusätzlich in die Tonne der Regenstation. Ohne Zisterne fasst die Tonne 60 Liter, und bei geschlossenem **Regenzulauf** sammelt auch die Rinne nichts.
+
+Mit **Kistenregal ausbauen** oder **Traufrinne ausbauen** kommen die Teile zurück ins Hauslager. Für den Ausbau eines Regals müssen im Haus 10 Plätze frei sein. Solange Einbauten im Schuppen sind, lässt er sich weder abbauen noch verkaufen. Versetzen geht, die Einbauten ziehen mit.
+
+An deiner eigenen **Regenstation** findest du im selben Menü **Regenzisterne einbauen**. Sie braucht 2 × Faltspeicher und 1 × Ventilsatz aus den Bauteilen des Fachmarkts und rund 4 Spielminuten Arbeit. Danach fasst die Tonne 180 statt 60 Liter, so läuft das Wasser aus Station und Rinnen erst viel später über. Je Station passt eine Zisterne. Für **Regenzisterne ausbauen** dürfen höchstens 60 Liter in der Tonne sein. Verbrauche sonst zuerst Wasser oder leere die Station. Wurde am selben Tag schon mehr Wasser aus der Tonne genommen, als sie ohne Zisterne fasst, geht der Ausbau erst am nächsten Morgen. Eine Station mit Zisterne lässt sich weder abbauen noch verkaufen.
+
+### Was kann ich einzeln platzieren?
 
 Wähle **Bauen** (**B**) und in **Frei** einen Standort. Ziehe die Grundfläche mit der linken Maustaste. **Esc**, Rechtsklick oder Loslassen an einer gesperrten Stelle verwirft den Zug. Erst **Auftrag**, **Eigenbau**, **Ausbauen** oder **Versetzen** bestätigt. Eigenbau steckt zunächst nur die Baustelle ab.
 
@@ -856,11 +1151,11 @@ Wähle **Bauen → Hofstand** und klicke direkt auf die Wiese. Der Klick legt de
 
 Schuppen, Gewächshaus, Einkochküche, Hühnerstall, Regenstation, Fischteich und Gartenterrasse lassen sich genauso ausrichten. Hofleuchten und Kübel kannst du ebenfalls frei verschieben. Für ihre Drehung stehen Vierteldrehungen zur Wahl. **F1** erklärt die aktuelle Aufgabe. Mit **Esc** kommst du zum Entwurf zurück.
 
-> **In Entwicklung · Frei bauen und Bäume setzen**
->
-> Bei frei platzierbaren Objekten kannst du mit gedrückter linker Maustaste die Position korrigieren. Lass am gewünschten Mittelpunkt los. Kontrolliere den Zugang vor der Bestätigung. Beim Versetzen einer Vorlage folgt der Mittelpunkt dem Zeiger.
->
-> Auch **Bauen → Apfelbaum** startet frei. Ziehe den Baum an seinen Platz und wähle **Platzieren**. Für den einfachen Apfelbaum werden die 24 € erst beim Pflanzen fällig. Sorten aus dem Hofatlas haben eigene Preise. Für die Bestäubung zählt der Abstand zwischen den Stämmen, höchstens 8 m.
+**Frei bauen und Bäume setzen**
+
+Bei frei platzierbaren Objekten kannst du mit gedrückter linker Maustaste die Position korrigieren. Lass am gewünschten Mittelpunkt los. Kontrolliere den Zugang vor der Bestätigung. Beim Versetzen einer Vorlage folgt der Mittelpunkt dem Zeiger.
+
+Auch **Bauen → Apfelbaum** startet frei. Ziehe den Baum an seinen Platz und wähle **Platzieren**. Für den einfachen Apfelbaum werden die 24 € erst beim Pflanzen fällig. Sorten aus dem Hofatlas haben eigene Preise. Für die Bestäubung zählt der Abstand zwischen den Stämmen, höchstens 8 m.
 
 ### Lohnt sich der Eigenbau?
 
@@ -871,15 +1166,29 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 3. Lies die Spalte **Kaufen**. Teile vor Ort, bezahlte Lieferungen unter **Zulauf** und Vorräte am Hof musst du nicht noch einmal bezahlen. Der Preisvorteil vergleicht den Auftrag mit dem gesamten Materialwert. Der Zukauf zeigt, wie viel du jetzt noch ausgeben müsstest.
 4. Über **Zurück zum Grundriss** oder **Esc** behältst du Lage und Drehung. **Eigenbau** steckt nur die Fläche ab. An der Baustelle öffnet **Bauvergleich → Material prüfen** die Bestellung mit dem gewählten Umfang. Prüfe bei mehreren Baustellen gemeinsam, für welche davon deine Vorräte reichen.
 
+**Montagefolge** · Öffne beim Entwurf oder an der Baustelle **Bauvergleich → Montagefolge**. Wähle ein Feld, um die restliche Arbeitszeit und die Teile dieses Schritts zu prüfen. Beim Schuppen beginnt jede Phase links am Eingang und läuft Reihe für Reihe nach hinten. Die Vorschau ordnet die Vorräte in dieser Reihenfolge zu. **Zukauf gesamt** gilt für alle offenen Schritte. Der Wechsel zwischen Feldern kostet nichts. Mit **Zurück zur Baustelle** kannst du den nächsten Schritt montieren oder mit **Schritt lösen** die zuletzt verbauten Teile wieder auf der Baustelle ablegen.
+
+**Reicht das Geld auch morgen?** Öffne im Bauvergleich **Zukauf für sieben Tage prüfen**. Die beiden Spalten zeigen für jeden Abend den Kassenstand ohne weitere Einnahmen. Wenn morgen der Lohn für deine Verkaufshilfe fehlt, wähle **Nur nächsten Schritt prüfen**. Vergleiche den kleineren Einkauf noch einmal, bevor du an der Kasse zahlst.
+
+**F1 → Kosten und Folgen** übernimmt den Preis eines konkreten Angebots, etwa für den Sofortbau. Wähle **Sieben Tage prüfen**. Für eine eigene Summe öffne **Eigener Betrag**. Denke an bereits eingeplante Löhne, Kreditraten, Kühlstrom und Versicherungen. Diese rechnet der Hof schon mit. Die Vorschau berücksichtigt das heutige Risiko einer Vertragsstrafe. Künftige Umsätze und neue laufende Kosten der Anschaffung bleiben offen. **Esc** schließt die Hilfe und erhält deinen Entwurf.
+
+### Was kostet ein weiteres Gewächshaus?
+
+**Baugebühr** · Das erste Gewächshaus kostet 138 €, der erste Geräteschuppen 85 €. Für jedes weitere Haus derselben Art verlangt die Gemeinde eine **Baugebühr**: die Hälfte des Grundpreises für jedes Haus, das schon steht oder abgesteckt ist. Das zweite Gewächshaus kostet so 207 €, das dritte 276 €, der zweite Schuppen 127,50 €. Der Bauplan nennt die Gebühr über den Schaltflächen, der **Bauvergleich** zeigt sie unter „Material und Baugebühr“. Beim **Auftrag** steckt sie im Preis. Beim **Eigenbau** zahlst du sie, wenn du den Platz absteckst. Fehlt dafür Geld, nennt die gesperrte Schaltfläche den Fehlbetrag. Versetzen und weitere Module eines Schuppens kosten keine Gebühr. Rückkauf und Abbau erstatten sie nicht, auch nicht bei einer verworfenen Baustelle. Ob sich ein weiteres Haus lohnt, hängt davon ab, ob die Haushalte die zusätzliche Ernte kaufen können. Mit steigendem [Ansehen](#hofchronik-ansehen-und-stammkunden) kommen mehr Gäste ins Tal.
+
 **Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen.
+
+**Am Schuppen** Öffne auf der Karte deines Schuppens **F1 → Kosten und Folgen → Ausbau und Wartung vergleichen**. Du siehst den Platzbedarf für die nächste Kühlzelle und kannst die Preise für Dach, Speicher und fälligen Service prüfen. Die Technik enthält Arbeit und Material. Unter **Ausbau und Wartung** oder **Solarstrom und Speicher** öffnest du den passenden Reiter desselben Schuppens. Erst dort bezahlst du bei Auftrag.
+
+**Am Beet** Wähle **F1 → Kosten und Folgen → Wasserbedarf prüfen**. Vergleiche die Bodenfeuchte mit dem Bedarf deiner Kultur. Ist die Kanne für das Personal reserviert, kannst du die Zuteilung prüfen. Bei 96 % Feuchte hängt Staunässe auch vom Boden und der Regenphase ab. Zeigt das Beet Staunässe an, prüfe in der Drainageliste, welche Beete zuerst an der Reihe sind.
 
 ## Gelände verändern
 
 Wähle **Bauen → Gelände** oder drücke **T**. Mit Radius null ziehst du ein Rechteck. Wähle 1 bis 5 m für den Pinsel. Stelle Stärke oder Zielhöhe ein. Die Vorschau zeigt die spätere Geländehöhe, die betroffenen Quadratmeter samt Böschung, den Zeitbedarf und die Kosten. Bei „Einebnen“ legt der erste Punkt die Zielhöhe fest. „Glätten“ mildert Übergänge. „Nullhöhe“ setzt nur die gewählte Fläche auf die Ausgangshöhe.
 
-> **In Entwicklung · Gelände frei formen**
->
-> Wähle einen Radius von 1 bis 5 m und ziehe mit gedrückter linker Maustaste ein L. Die Vorschau folgt der Biegung. Die Höhenpunkte liegen weiterhin einen Meter auseinander. Bei Radius null ziehst du wie gewohnt ein Rechteck. Für bepflanzbare Erde ohne Höhenänderung öffne [**Erde malen**](#wie-male-ich-ein-beet-oder-eine-mähspur).
+**Gelände frei formen**
+
+Wähle einen Radius von 1 bis 5 m und ziehe mit gedrückter linker Maustaste ein L. Die Vorschau folgt der Biegung. Die Höhenpunkte liegen weiterhin einen Meter auseinander. Bei Radius null ziehst du wie gewohnt ein Rechteck. Für bepflanzbare Erde ohne Höhenänderung öffne [**Erde malen**](#wie-male-ich-ein-beet-oder-eine-mähspur).
 
 **Ein erster Versuch** gelingt auf einer freien Fläche von 2 × 2 m. Mit 40 cm Höhe brauchst du einschließlich Böschung 4,8 m³ Erde. Ohne Vorrat kosten 5 m³ insgesamt 20 €. 0,2 m³ bleiben übrig. Wer vorher anderswo Boden abträgt, spart den entsprechenden Zukauf. Bestehende Wege, Eingänge, Brunnen, Bauten, Beete und die Grundstücksgrenze brauchen Abstand.
 
@@ -893,6 +1202,12 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Hilfe → Lernwege → Mehrere Regale in einem Gang** begleitet dich bei einem größeren Einkauf. Lege die Artikel im Katalog auf die Liste. Mit **Liste speichern & Route ansehen** kommst du zur Wagenstation. Wähle einen passenden Wagen und prüfe das Ausgabenlimit. Über **Rest prüfen** siehst du, was fehlt. Ziehe wichtige Artikel in der Liste nach vorn oder nimm zuerst eine Teilmenge mit.
 
+**Saatgut erkennen** · Die gleiche Pflanze auf zwei Packungen steht für dieselbe Kultur. Sechs helle Körner auf dem grünen Streifen kennzeichnen den Sechserpack. Beim Entladen erhältst du sechs einzelne Saatportionen. Im Katalog kannst du über **Produkt ansehen** die Packung vergrößern und drehen.
+
+**Im Pflanzenpavillon** siehst du beim Blick aufs Regal, wie viele Pflanzen noch da sind. „Erwartet +1 · Tag 4“ bedeutet, dass der Markt an Tag 4 mit einer weiteren Pflanze rechnet. Die Lieferung kann sich verzögern. Was bereits in deinem Wagen liegt, bleibt für dich reserviert.
+
+**Welcher Wagen reicht?** Prüfe an der Wagenstation Gewicht und Volumen. In den Einkaufswagen passen zum Beispiel 14 Beutel Kompost und fünf Portionen Erbsensaat. Für die sechste Portion brauchst du einen größeren Wagen. Für den Heimweg gilt die Tragkraft deiner Figur oder ihrer Transporthilfe.
+
 **An der Kasse** · Ein Stopp beendet den Rundgang, die eingepackte Ware bleibt im Wagen. Über **Route** kannst du weitergehen. Bestätige den Einkauf an der Kasse, prüfe an der **Ausgabe** Gewicht und Fahrt und lade die Ware ein. Bei mehreren Fahrten kannst du nach jeder Entladung am Hof genau die schon gelieferten Artikel verwenden. Die übrigen bezahlten Packungen warten an der Ausgabe. Prüfe dort im Beleg die Mengen an der Rampe, unterwegs und am Hof. Über **F1 → Begriffe** kannst du Fachwörter nachschlagen.
 
 **Alternativen** · Über **Handel → Fachmarkt** kannst du weiterhin direkt bestellen. Bei der Direktbestellung holst du die Ware am Dorfplatz ab. Einkäufe aus dem Marktwagen warten dagegen an der Ausgabe im Fachmarkt. Für einen Kübel oder Apfeljungbaum wählst du nach der Lieferung **Am Hof → Im Garten platzieren**. Für Baumaterialien findest du die Bedarfsliste unter **Bauen → Eigenbau**.
@@ -905,13 +1220,17 @@ Mit **Rückgabe freigeben** oder **Weitere Fahrten stoppen** pausierst du den Tr
 
 **Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Obstbäume, Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel.
 
+> **In Entwicklung auf main · Kübelpflanzen im Hofatlas** · Unter **Handel → Hofatlas** steht jede der 124 Kübelpflanzen des Gartencenters als eigene Karte, etwa „Currykraut im Kübel“. Neu bei den Kräutern sind unter anderem Majoran, Kerbel, Bergbohnenkraut, Perilla und Stevia, bei den Blütenstauden etwa Purpur-Sonnenhut, Zinnie, Schmuckkörbchen, Sommeraster, Bartnelke und Echte Schlüsselblume. Auch die Haushalte im Dorf kaufen sie. Suche nach „Kübel“ oder wähle den Katalog **Dekoration und Landschaft**. Die Karte nennt Höhe, Kübelgröße, Grundpreis, die Jahreszeiten im Angebot und wie viele Kübel im Lager und im Garten stehen. **Im Gartencenter ansehen** öffnet den Artikel, ohne etwas zu kaufen. Nach dem Abladen am Haus führt **Kübel aufstellen** direkt zur Platzierung. **Produktansicht** zeigt den Kübel wie im Regal.
+
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Großpackungen, Garten- und Tierbedarf sowie Kräuter und Stauden. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
 
 Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
 
 Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab.
 
-**Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jede Nacht bestellt der Händler nach, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
+**Wo sehe ich die Lieferung?** Hat der Fachmarkt heute Ware erhalten, öffne **Fachmarkt → Lieferplan → Wareneingang**. Zwischen 7 und 10.30 Uhr siehst du das Einräumen im Lagergang. Der Pfeil zeigt den Lieferanten, dessen Ware gerade an der Reihe ist. Du kannst gleich einkaufen, denn die Regalmengen zählen schon ab Ankunft. Vorbestellte Ware holst du weiter an der Ausgabe ab.
+
+**Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jeden Abend prüft der Händler, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Würden Pflanzen erst in der Verkaufspause eintreffen, plant der Händler die erste Ladung zur Wiederöffnung. Unter **Regal & Nachschub** siehst du den Bestellabend und die erwartete Ankunft. Deine bezahlte Ware kannst du auch während der Pause abholen. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
 
 Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein.
 
@@ -919,9 +1238,11 @@ Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag s
 
 **Mengenstaffel** · Kaufst du einzelne Saatportionen derselben Kultur in einer Position, erhältst du für fünf bis neun Portionen 5 % und ab zehn Portionen 10 % Mengenrabatt. Vergleiche zwölf einzelne Portionen mit zwei Sechserpacks. Die Einzelportionen bringen 10 %, die Sechserpacks jeweils 5 %, weil jede Packung für sich zählt. Bei Küchengebinden erhältst du ab sechs gleichen Stücken 10 %.
 
-**Angebotstage** · Die Lieferanten wechseln sich ab. Etwa alle sechs Tage gibt einer von ihnen drei Tage lang 10, 15 oder 20 % auf seine Abteilungen, zum Beispiel der Landhandel auf Garten- und Tierbedarf oder das Saatguthaus auf Saatgut und Großpackungen. In der ersten Woche eines neuen Hofs gibt es noch keine Angebotstage, und ein Lieferant mit Engpass setzt aus. Der **Lieferplan** zeigt unter **Angebote**, was heute gilt und was morgen beginnt. Hast du den Fachmarkt schon einmal genutzt, meldet das Marktpostfach den ersten Tag.
+**Angebotstage** · Die Lieferanten wechseln sich ab. Etwa alle sechs Tage gibt einer von ihnen drei Tage lang 10, 15 oder 20 % auf seine Abteilungen, zum Beispiel der Landhandel auf Garten- und Tierbedarf oder das Saatguthaus auf Saatgut und Großpackungen. In der ersten Woche eines neuen Hofs gibt es noch keine Lieferantenangebote, und ein Lieferant mit Engpass setzt aus. Der **Lieferplan** zeigt unter **Angebote**, was heute gilt und was morgen beginnt. Hast du den Fachmarkt schon einmal genutzt, meldet das Marktpostfach den ersten Tag.
 
 Im Katalog trägt jeder reduzierte Artikel ein goldenes Schild mit dem Nachlass, zum Beispiel „−15 %“. Das Artikelfeld nennt das Ende des Angebots und den Preis ohne Angebot. Die Sortierung **Angebote** stellt reduzierte Ware nach vorn, die Suche findet sie unter „Angebot“. Am Regal steht der Nachlass auf dem Preisschild neben dem Namen. Der Fachmarkt zieht das Angebot vom Betrag nach dem Mengenrabatt ab.
+
+**Restposten** · Suche im Fachmarkt nach „Restposten“. Am Tag vor dem Saisonschluss kann der Markt eine Sorte um 10 % reduzieren. Dafür muss der Markt seit Saisonbeginn aktiv sein. Nur ein volles Pflanzenregal ohne bisherigen Verkauf, laufende Vorbestellung oder Lieferantenrabatt kommt infrage. Bei mehreren passenden Sorten wählt der Markt den höchsten Gesamtlistenwert. Der **Lieferplan** zeigt dir, wie viele Töpfe noch da sind. Der Nachlass gilt nur heute für diesen Bestand. Das Marktpostfach nennt den Grund.
 
 **Saisonschluss** · Treffen Angebot und Saisonschluss bei einem Artikel zusammen, gilt der höhere der beiden Nachlässe. In den letzten zwei Tagen des Frühlings gibt die Baumschule 25 % auf Gehölze und Sträucher, in den letzten zwei Tagen des Herbsts die Staudengärtnerei 25 % auf Kräuter, Blütenstauden und Kübelpflanzen.
 
@@ -929,7 +1250,7 @@ Im Katalog trägt jeder reduzierte Artikel ein goldenes Schild mit dem Nachlass,
 
 **Mehr als im Regal steht?** · Brauchst du mehr, als heute im Regal steht, bestellst du beim Lieferanten vor. Stelle im Katalog am Artikel die Stückzahl ein. Liegt sie über dem Regalbestand, erscheint **Vorbestellen** mit dem Liefertag. Möglich ist das Doppelte der Regalmenge, mindestens acht Stück, zum Beispiel acht Sträucher für eine Hecke oder 48 Saatportionen für ein großes Feld. Werkzeuge gibt es nur einzeln aus dem Regal. Die Ware kommt mit der nächsten Lieferung des Lieferanten, Saat also über Nacht, Kräuter nach zwei und Sträucher nach drei Tagen. Schnee und ein Engpass verschieben auch eine Vorbestellung. Was am Liefertag nicht mehr im Sortiment wäre, nimmt der Fachmarkt nicht an. Für Gläser brauchst du wie bei jedem Einkauf Platz im Glasregal der Einkochküche.
 
-Eine Anfrage bindet dich noch nicht. Erst mit der **Vorbestellung** sicherst du dir den Preis vom Bestelltag einschließlich aller Rabatte. Bezahlt wird erst, wenn die Ware bereitliegt. Das Marktpostfach meldet, wenn die Ware an der Ausgabe liegt. Öffne im Fachmarkt **Vorbestellungen**. Dort siehst du den Liefertag und den Betrag je Bestellung. Solange ein bezahlter Einkauf an der Ausgabe wartet, kannst du eine weitere Vorbestellung streichen. Hole den Einkauf ab, bevor du die nächste Bestellung bezahlst. **Bezahlen** übernimmt alles, was abholbereit ist. Danach startest du die Abholung wie bei jedem Einkauf. Wartet noch ein bezahlter Einkauf am Markt, holst du ihn zuerst ab. Die Ausgabe legt die Ware drei Tage zurück. Am letzten Tag erinnert dich das Postfach, danach geht sie ohne Kosten zurück. Mit **Streichen** nimmst du eine Vorbestellung jederzeit kostenlos zurück. Der Fachmarkt führt höchstens drei Vorbestellungen für dich, je Artikel eine.
+Eine Anfrage bindet dich noch nicht. Erst mit der **Vorbestellung** sicherst du dir den Preis vom Bestelltag mit Lieferanten- und Mengenrabatten. Die Restpostenaktion gilt nur für Ware aus dem Regal. Bezahlt wird erst, wenn die Ware bereitliegt. Das Marktpostfach meldet, wenn die Ware an der Ausgabe liegt. Öffne im Fachmarkt **Vorbestellungen**. Dort siehst du den Liefertag und den Betrag je Bestellung. Solange ein bezahlter Einkauf an der Ausgabe wartet, kannst du eine weitere Vorbestellung streichen. Hole den Einkauf ab, bevor du die nächste Bestellung bezahlst. **Bezahlen** übernimmt alles, was abholbereit ist. Danach startest du die Abholung wie bei jedem Einkauf. Wartet noch ein bezahlter Einkauf am Markt, holst du ihn zuerst ab. Die Ausgabe legt die Ware drei Tage zurück. Am letzten Tag erinnert dich das Postfach, danach geht sie ohne Kosten zurück. Mit **Streichen** nimmst du eine Vorbestellung jederzeit kostenlos zurück. Der Fachmarkt führt höchstens drei Vorbestellungen für dich, je Artikel eine.
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
@@ -945,7 +1266,35 @@ Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach 30 S
 
 Im Fachmarkt nach „Gießbrause“ oder „Baumsäge“ suchen, bezahlen, abholen und am Hof entladen. Die feine Gießbrause kostet 5,75 € und erhöht das Arbeitstempo beim Beetgießen um 16 %. Die Wassermenge bleibt gleich. Die Baumsäge kostet 18,50 € und erhöht das Tempo beim Kronenschnitt um 24 %. Der nächste Schnitt muss weiterhin warten. Für beide zusammen bleiben bei 32 € Startgeld vor Lieferkosten 7,75 €.
 
-Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
+Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. Beim [Auflesen von Fallobst](#was-mache-ich-mit-fallobst) hilft der Rollsammler (+40 %). Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
+
+**Werkzeuge warten** · Öffne im Hofbuch **Betrieb → Anlagen → Werkzeuge**. Hier schaltest du den Verschleiß für Handwerkzeuge und Kühlzellen gemeinsam ein oder aus. Die Regel ist anfangs aus. Je abgeschlossenem Einsatz mit Werkzeug steigt der Verschleiß um einen Prozentpunkt, auch beim Personal. Nur eine Person erhält gleichzeitig den Zeitvorteil desselben Werkzeugs.
+
+Ab 70 % ist Wartung fällig. Bei 100 % geht die Arbeit im normalen Tempo weiter. Warte, bis keine passende Arbeit mehr ansteht. Wähle dann **Warten** für 5 % oder bei Ausfall **Reparieren** für 20 % des regulären Kaufpreises. Bei der Gießbrause sind das 0,29 € oder 1,15 €. Schaltest du die Regel aus, behält das Werkzeug seinen Verschleiß und bringt wieder den vollen Zeitvorteil.
+
+**Lohnt sich die Wartung heute?** Öffne bei aktivem Verschleiß **Hofbuch → Betrieb → Prognose → Wartung**. Vergleiche die fälligen Arbeiten am ganzen Hof mit den Kosten, wenn du bis morgen wartest. Der Vergleich nimmt für die Nacht den aktuellen Kühlplan an und rechnet ohne weitere Werkzeugeinsätze. Eine einzelne Kühlzelle bei 99 % kostet heute 2,63 € Wartung, nach dem Ausfall 10,50 € Reparatur. Wähle rechts das Gerät. Über **Zur Kühlanlage** oder **Zu den Werkzeugen** kommst du zum Auftrag. Erst dort bestätigst du die Zahlung. **Zur Prognose** zeigt den verbleibenden Bedarf.
+
+> **In Entwicklung · Bessere Werkzeuge für dieselbe Arbeit**
+>
+> Für fünfzehn Arbeiten mit Werkzeug stehen im Werkzeugregal mehrere Stufen, zum Boden lockern vier, zum Pflegen der Pflanzen drei und für die übrigen Arbeiten zwei. Jede schnellere Stufe kostet mehr. Suche im Fachmarkt nach dem Namen, bezahle das Werkzeug und hole es ab. Am Hof arbeitest du immer mit dem schnellsten Werkzeug, das du für diese Arbeit besitzt. Ein zweites Werkzeug derselben Arbeit erhöht das Tempo nicht weiter. Eine Aushilfe nimmt das schnellste Werkzeug, solange du nicht selbst dieselbe Arbeit machst. Das langsamere bleibt dann im Schuppen. Ertrag, Wassermenge, Saatmenge und Wartezeiten bleiben gleich.
+>
+> | Arbeit | Werkzeuge vom langsamsten zum schnellsten |
+> |---|---|
+> | Boden lockern | Rollkultivator +16 % für 12,90 € · Sauzahn +20 % für 14,90 € · Grabespaten +25 % für 21,50 € · Edelstahl-Spaten +34 % für 44,90 € |
+> | Aussäen | Gartenschnur +12 % für 4,35 € · Handsämaschine +26 % für 69,90 € |
+> | Äpfel pflücken | Obstpflücker +26 % für 16,75 € · Teleskop-Obstpflücker +34 % für 36,90 € |
+> | Jäten | Pendeljäther +32 % für 13,90 € · Radhacke +44 % für 109,00 € |
+> | Ernten | Ernteschere +19 % für 12,95 € · Erntemesser +26 % für 18,90 € |
+> | Düngen | Kompostschaufel +21 % für 15,75 € · Streuschaufel +29 % für 27,90 € |
+> | Baum pflanzen | Pflanzschaufel +17 % für 6,45 € · Pflanzspaten +26 % für 32,90 € |
+> | Montieren | Montageratsche +28 % für 19,95 € · Akkuschrauber +40 % für 89,00 € |
+> | Gießen | Feine Gießbrause +16 % für 5,75 € · Messingbrause +23 % für 16,90 € |
+> | Krone schneiden | Baumsäge +24 % für 18,50 € · Teleskop-Astschere +33 % für 54,90 € |
+> | Pflanzen entfernen | Grabegabel +22 % für 18,50 € · Spatengabel +30 % für 34,90 € |
+> | Mähen | Rundsichel +19 % für 12,50 € · Sense +36 % für 94,00 € |
+> | Blüten kreuzen | Bestäubungspinsel +17 % für 3,75 € · Bestäubungsset +25 % für 12,90 € |
+> | Saatgut gewinnen | Gärtnermesser +18 % für 14,25 € · Saatgutsiebe +27 % für 24,90 € |
+> | Pflanzen pflegen | Pflegepinzette +15 % für 4,50 € · Bypass-Schere +18 % für 12,90 € · Kopflupe +22 % für 19,90 € |
 
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
@@ -955,23 +1304,33 @@ Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Absta
 
 Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte im gesamten Hauslager. Auch Ware anderer Beete kann dazugehören. Bei einem Liefervertrag zählt jeder Abholabend für sich. Fehlen am zweiten Termin zehn Stück, gleicht eine große Ernte vor dem vierten Termin die frühere Lücke nicht aus.
 
-> **In Entwicklung · Lohnt sich die geplante Ernte?**
->
-> Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
->
-> Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
+**Lohnt sich die geplante Ernte?**
 
-**Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
+Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
+
+Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
+
+**Absatz prüfen** · Wenn die letzte freie Ware verkauft ist, entfällt die Überschusswarnung. Der offene Teil deiner künftigen Ernte braucht weiterhin einen Käufer. Achte auch auf einen Güteverlust durch Frost und vergleiche die einzelnen Abende unter **Für Abholung**.
+
+Unter **Absatz prüfen → Nachbarhöfe** vergleichst du die Lieferpläne der drei Betriebe mit deiner ersten Ernte. Liefert ein Betrieb dieselbe Kultur, solange deine Ware im Haus frisch bleibt, kann das Angebot am Regionalmarkt steigen. Prüfe den tatsächlichen Preis am Verkaufstag. Die Nachbarhöfe planen selbst, wenn du unter **Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst.
+
+**Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Wenn du im Fachmarkt mehrere Artikel zusammen bezahlt hast, zeigt die Ausgabe die Seite mit der gemerkten Saat. Mit **Transport planen** bleibt diese Position im Marktkorb ausgewählt, solange der Saatwunsch noch gilt. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
 ## Gartenarbeit planen
 
 **Morgenrunde** · Öffne im Arbeitsplan **Morgenrunde** und vergleiche den Pflegebedarf mit dem Vorrat. Prüfe den Weg und die Rücklage, bevor du den Auftrag erteilst. Für eine Auswahl kannst du mit **Z** mehrere Beete als Zone speichern. Mit dem Speichern allein beginnt keine Arbeit.
+
+**Gießkanne** · Ziehe bei leerer Auftragsliste über mehrere Beete. Wenn der Vorrat nach Abzug deiner Rücklage zu knapp ist, öffnet sich **Wasser aufteilen**. Kleinere Gaben kommen zuerst, damit möglichst viele Ziele die gewählte Menge vollständig erhalten. Prüfe die Liter und die ausgelassenen Ziele. Mit **Bedarf neu planen** kannst du bei Beeten zum genauen Bedarf wechseln. Erst **Teilmenge starten** erteilt den Auftrag.
 
 Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Auswahl berücksichtigt Pflegeprofil, Wetter, Frist und Haltbarkeit der Ware. Wähle **Dringend**, **Pflege** oder **Kurzer Weg**. Bei einer Ernte zählt der Rückweg zum Lager mit. Klicke auf eine Zeile, um den Weg und die erwartete Ankunft zu sehen. Die Pfeile ändern die Reihenfolge. Eine lokale Empfehlung ist beim gespeicherten Hofprofil optional. **Schritt 1 starten** gibt nur die erste Zeile frei. Nach einer Lieferung bringt dich **Heute fortsetzen** zur aktualisierten Auswahl. Diese Reihenfolge gilt für den laufenden Tag bis zum Neuladen.
 
 **Gartenroute** · Gib mehrere Gartenarbeiten in Auftrag und öffne mit **U → Gartenroute** die Karte. Die Uhr hält an. Wähle eine Nummer im Gelände. Mit „Früher“ oder „Später“ tauschst du gleichartige Arbeiten. Ein begonnenes Ziel bleibt fest. „Auslassen“ entfernt den ausgewählten Auftrag aus dem Entwurf. Die Vorschau zeigt Brunnenstopps, Liter, Weg und geschätzte Zeit. **Kürzere Route suchen** schlägt nur eine schnellere Folge vor. Du kannst sie übernehmen oder mit Esc verwerfen.
 
 **Erntewege** · Markiere mit „Ernten“ mehrere reife Beete. Öffne **U → Gartenroute**. Mit den Pfeilen unter den Transportmitteln wechselst du zwischen Ladungen. Die blauen Striche führen zum Haus. Vergleiche Handkorb, großen Korb und Schubkarre. Du siehst vor dem Kauf, ob du dir einen Weg sparst. Mit **Meine Ausrüstung zeigen** kehrst du zu deiner Planung zurück.
+
+Folge der Figur mit der Schubkarre über die Wiese. Unter einem voll beladenen Rad geben die Halme stärker nach als auf der Leerfahrt. Auch beim Ausweichen vor einer Tür folgt die Spur dem Reifen. Das Gras richtet sich anschließend wieder auf. Holst du am Fachmarkt zwölf Kompostbeutel ab, stützt sich deine Figur beim Schieben stärker ab als mit zwölf Saatportionen. Bei mehreren Fahrten zählt nur das gerade aufgeladene Gewicht.
+
+Geh an einer Wildhecke entlang. Nahe Zweige weichen aus und richten sich nach deinem Durchgang wieder auf. Steht dort eine Schuppenwand, bleiben die Zweige an der Wand bis zum Abbau ausgelenkt.
 
 - **Ernte einlagern.** Der kleine Korb fasst 6 Stück. Im Handel gibt es den großen Korb für 45 € mit 14 Plätzen und die Schubkarre für 135 € mit 24 Plätzen. Die Schubkarre lässt sich direkt kaufen. Für Mira gilt die Korbgröße.
 
@@ -1020,12 +1379,15 @@ Auf der Seite **Team** zeigt die rechte Spalte einen Bereich zur Zeit. Unter **S
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
 
 - **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
+  > **In Entwicklung · Ältere Spielstände mit belegter Kanne** · Hast du mit 1.3.0.0 gespeichert, während deine Figur zum Herd, zum Komposter oder zur Wasserprobe unterwegs war und eine Hilfskraft die Gießkanne hielt, lädt der Hof ab der nächsten Ausgabe wieder. Dein Gang ist dann zurückgenommen, die **Hofpost** nennt den Grund. Zutaten, Wasser und Geld sind unverändert. Gib den Auftrag neu auf, sobald die Kanne frei ist.
 - **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost, Aussaat und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
 - **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
 - **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
 - **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
 
 **Besser werden** · Erledigte Arbeiten bringen Erfahrung bis zur Stufe 3. Darüber und für den ersten Schritt aus „ungelernt“ hilft **Fortbilden**. Ein Kurs kostet 18 € je Zielstufe und dauert ein bis drei Tage ohne Schicht und ohne Lohn. Ab Stufe 3 macht **Spezialisieren** die Person in ihrem Fach 20 % schneller und hebt den Stundenlohn um 0,40 €. Mit jeder gewonnenen Stufe steigt die Lohnerwartung um 0,15 €.
+
+> **In Entwicklung · Erfahrung über Stufe 3** · In 1.6.0.0 zählt die Erfahrung über Stufe 3 hinaus weiter. Hat eine Person rund 1.000 Arbeiten in einem Fach erledigt, meist in Gartenpflege, meldet das Spiel „Speichern fehlgeschlagen. Ungültiger Tal-Spielstand (Personal, Schicht oder Lohnzettel).“ Ab der nächsten Ausgabe bleibt die Erfahrung an dieser Grenze stehen. In 1.6.0.0 hilft **Fortbilden** im betroffenen Fach, solange die Person dort noch nicht meisterlich ist: Ist sie vom Kurs zurück, beginnt ihre Erfahrung dort bei null und der Hof lässt sich wieder speichern.
 
 **Auszeichnungen** · Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen zählen für vier Wertungen der [Hofchronik](#hofchronik-ansehen-und-stammkunden).
 
@@ -1068,9 +1430,13 @@ Fehlt jemand mit festem Vertrag heute oder morgen, weil die Person krank, im Url
 
 ### Vorrang der Arbeit
 
-Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere**, **Ernte**, **Gießen** sowie **Jäten und Kompost**. Die Stufen heißen **Sofort**, **Sehr hoch**, **Hoch**, **Normal**, **Niedrig** und **Freie Kapazität**. Das Personal nimmt immer die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, danach zählt der kürzeste Weg. Solange du nichts wählst, steht alles auf **Normal**.
+Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere**, **Ernte**, **Gießen** sowie **Jäten und Kompost**. Die Stufen heißen **Sofort**, **Sehr hoch**, **Hoch**, **Normal**, **Niedrig** und **Freie Kapazität**. Das Personal nimmt immer die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege. Bei derselben Tätigkeit zählt der Abstand. Solange du nichts wählst, steht alles auf **Normal**.
 
 - **Eigene Stufen je Person** · Wähle oben statt **Ganzer Hof** eine Person. Ihre Stufen gelten nur für sie und ersetzen dort die Stufe des Hofs, etwa **Tiere** auf **Sofort** für die Person mit Tierpflege. **Wie Hof** nimmt eine eigene Stufe zurück.
+- **Persönliche Reihenfolge** · Unter **Personal → Vorrang** zeigt dir die gewählte Person während der Schicht ihre nächste mögliche Aufgabe und die erste Sperre. Belegst du die Gießkanne, kann sie zum Beispiel zuerst jäten. Über **Zur Zuständigkeit** kannst du die Arbeitsbereiche prüfen und die selbstständige Vergabe einschalten. Die Vorschau reserviert kein Werkzeug.
+- **Zonen** · Speichere deine Beete mit **Z** als Zone. Öffne **Personal → Vorrang → Zonen** und wähle eine Stufe. Mit **Frei** gibst du der Zone den Vorrang **Freie Kapazität**. Mit **Wie Hof** nimmst du die eigene Stufe zurück. Liegt ein Beet in mehreren Zonen, zählt die höchste gesetzte Stufe. Eine persönliche Wahl für diese Tätigkeit geht vor. Unter **Aufgaben** siehst du, welche Zone die Stufe für das Team bestimmt.
+- **Fristen** · Wähle unter **Personal → Vorrang → Fristen** für eine freie Aufgabe 30 Minuten, eine, zwei oder vier Stunden ab jetzt. In der letzten Stunde gilt mindestens **Sehr hoch**, ab 15 Minuten vor dem Ziel **Sofort**. Bei gleicher Stufe gehen einzeln vorgezogene Arbeiten vor, dann zählt die früheste Frist. Bereits begonnene Arbeit läuft weiter. Die Uhrzeit ist ein Wunsch. Erledigst du die Aufgabe selbst, entfällt die Frist. Mit **Entfernen** nimmst du den Wunsch zurück. Bis zu 24 Fristen sind für heute möglich.
+- **Abendvorrang** · Schalte unter **Personal → Vorrang → Fristen** den Abendvorrang ein. Das Team zieht trockene Beete auf **Hoch** vor, wenn die Regenstation sie heute nicht vollständig versorgen kann. Bei einer Trockenperiode gilt im Freien **Sehr hoch**. Passende Ernte für eine heute fällige Lieferung erhält ebenfalls **Sehr hoch**, wenn freie Ware, Rückladung und geplante Ernte noch nicht reichen. Wenn der Vertrag mindestens sieben Stück verlangt, erhalten sechs erreichbare Stücke keinen Vorrang. Erst mit dem siebten Stück ist die Teilabholung möglich. Die Einstellung gilt für normale Aufgaben. Sie reserviert keine Ware und erteilt keinen Auftrag. Persönliche Vorgaben, Zonen und abweichende Hofstufen bleiben erhalten.
 - **Eine Aufgabe vorziehen** · Unter **Aufgaben** setzt **Sofort** eine einzelne offene Arbeit vor alle anderen. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Ist sie erledigt, endet die Vorziehung von selbst. Ein zweiter Klick nimmt sie zurück.
 - **Begonnene Arbeit** · Wer schon arbeitet, macht erst fertig, auch wenn du eine höhere Stufe wählst. So pendelt niemand zwischen Aufgaben.
 - **Nichts bleibt liegen** · Arbeit auf **Niedrig** oder **Freie Kapazität** steigt alle drei Stunden, in denen jemand im Dienst ist, eine Stufe, höchstens bis **Normal**. Die Aufgabenliste zeigt dann zum Beispiel „wartet seit 3 h“.
@@ -1092,9 +1458,9 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 Das Lager am Haus ist ungekühlt. Ein Geräteschuppen schafft zusätzliche Lagerplätze. Für eine Kühlfahrt rüstest du den Schuppen unter **Kühltechnik** mit einer Kühlzelle aus. Der Einbau erfolgt sofort. Mit der ersten Kühlzelle kannst du auch ein Solardach kaufen. Erst **Umlagern** schickt jemanden mit der ausgewählten Ware zum Schuppen. Für eine Abholung aus dem Hauslager musst du die Ware rechtzeitig zurückbringen. Auch gesperrte Chargen können verderben. Unter **Handel → Lieferungen** öffnet **Prüfen** die Chargenprüfung und **Absatz** den Vergleich möglicher Verkaufswege.
 
-> **In Entwicklung · Wo finde ich die Einstellungen?**
->
-> Wähle zuerst den Schuppen. Ohne Zelle öffnet sich **Ausbau & Wartung**. Dort kannst du eine Zelle einbauen, warten oder ausbauen. Mit Zelle findest du auf **Betrieb** die Kühlstufe, das Tageslimit, den Vergleich und die Warenwege. Unter **Solarstrom** siehst du, wie viel Strom vom Dach und aus dem Speicher kommt. Prüfe bei jedem Wechsel den Standort links oben.
+**Wo finde ich die Einstellungen?**
+
+Wähle zuerst den Schuppen. Ohne Zelle öffnet sich **Ausbau & Wartung**. Dort kannst du eine Zelle einbauen, warten oder ausbauen. Mit Zelle findest du auf **Betrieb** die Kühlstufe, das Tageslimit, den Vergleich und die Warenwege. Unter **Solarstrom** siehst du, wie viel Strom vom Dach und aus dem Speicher kommt. Prüfe bei jedem Wechsel den Standort links oben.
 
 Öffne **Handel → Lieferungen → Kühltechnik** und wähle einen Schuppen mit Kühlzelle. Über **Stufen vergleichen** siehst du, wie viele Stücke mit jeder Einstellung einen weiteren Tag gewinnen. „Davon heute fällig“ zählt die Stücke, die ohne diesen Zeitgewinn heute ablaufen würden. Mit **Bedarf einsetzen** testest du die heute nötigen Netzstromkosten als Tageslimit. Achte auf die anderen Schuppen. Sie teilen sich das Geld in der Hofkasse.
 
@@ -1102,7 +1468,7 @@ Das Lager am Haus ist ungekühlt. Ein Geräteschuppen schafft zusätzliche Lager
 
 Wähle **Einstellungen übernehmen**, wenn Stufe und Limit auch für die folgenden Nächte gelten sollen. **Zur Kühltechnik** verwirft den Entwurf. Die normalen Regler in der Kühltechnik ändern die Einstellungen sofort. Bezahlt wird der Strom um Mitternacht.
 
-> **In Entwicklung** · Am Schuppen mit Solardach findest du unter **Kühltechnik → Solarstrom** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
+Am Schuppen mit Solardach findest du unter **Kühltechnik → Solarstrom** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
 
 Ist die Zelle voll, bereitet **Platz schaffen** eine Fahrt zum Hoflager vor. Bei einer blockierten Tour führt **Alternativen prüfen** zu weiteren Möglichkeiten. Über **Als Entwurf ansehen** kommst du zum Ladeschein. Über **Vorigen Entwurf laden** holst du die ursprüngliche Auswahl zurück. Prüfe Start, Ziel und Menge, bevor du jemanden losschickst.
 
@@ -1116,23 +1482,27 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **M** öffnet den Handel. Beim Verkauf am Markt zählen Grundpreis und Güte. Bei aktivem Markt wirken auch Nachfrage, Jahreszeit und regionales Angebot auf den Preis. Verkaufst du mehrere Stücke derselben Ware auf einer Fahrt, können spätere Stücke weniger einbringen.
 
+**Warum sinkt das Gebot nach einem Kauf?** Unter **Kundengebote** siehst du den verbleibenden Etat. Klicke auf das Gebot je Stück. Hat der Haushalt noch 73 Cent, kann er für zwei Äpfel höchstens je 36 Cent zahlen. Leere das Preisfeld, um wieder die automatischen Gebote zu vergleichen.
+
 **Wo kann ich verhandeln?** · Am eigenen Hofstand kannst du einen Wunschpreis je Stück eintragen, etwa **3,50 €**. Öffne **Kundengebote → Verhandeln**. Das Höchstgebot des Haushalts begrenzt deinen Spielraum. Die Listenpreise im Fachmarkt und den Marktpreis kannst du hier nicht ändern.
 
-> **In Entwicklung · Noch einmal Preise vergleichen**
->
-> Öffne im Handel den **Dorfhandel**. Mit **Zum Handel** kommst du zur Auswahl zurück. Prüfe am eigenen Stand den Preis und die Menge. Sie kann kleiner sein, wenn inzwischen Ware gesperrt wurde oder die gewählte Person weniger tragen kann. Ist die Ernte aus dem gewählten Beet noch nicht da, bleibt die Menge bei null. Wähle eine andere Ware selbst aus, wenn du stattdessen etwas aus dem Lager verkaufen willst.
+**Noch einmal Preise vergleichen**
+
+Öffne im Handel den **Dorfhandel**. Mit **Zum Handel** kommst du zur Auswahl zurück. Prüfe am eigenen Stand den Preis und die Menge. Sie kann kleiner sein, wenn inzwischen Ware gesperrt wurde oder die gewählte Person weniger tragen kann. Ist die Ernte aus dem gewählten Beet noch nicht da, bleibt die Menge bei null. Wähle eine andere Ware selbst aus, wenn du stattdessen etwas aus dem Lager verkaufen willst.
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Im Dorfhandel kannst du Anfragen ein- und ausschalten. Auf einem neuen Hof sind sie aktiv. Das Angebot ist freiwillig.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
+Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
 
-**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare die Anzahl der Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Mehrere Verträge laufen parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
 **Machbarkeit** · Die Vorschau berücksichtigt freie Hausware und erwartete Ernten in der gewählten Güte oder besser. **Realistisch** bedeutet, dass der Saldo bis zu jedem Termin ausreicht. Gieße rechtzeitig und bringe die Ernte vor dem Abholabend ins Haus. Bei der Abholung zählt zuerst die niedrigste passende Güte und darin die Charge, die am nächsten abläuft.
 
 [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
 **Warum kauft ein Haushalt nichts?** · **Frische & Wege → Haushalte → Haushaltsbuch** zeigt Lohn, Ausgaben und Etat jedes Haushalts der letzten sieben Tage und was das Dorf heute von jeder Ware kaufen würde. [Etat und Nachfrage der Haushalte lesen](FRISCHE.md#warum-kauft-ein-haushalt-nichts)
+
+**Ein Stück an die Haustür liefern** · Wähle im Haushaltsbuch einen Haushalt und klicke rechts auf eine Ware. Mit den Pfeilen neben der Chargennummer vergleichst du freie Posten. Wähle links einen anderen Haushalt, um sein Angebot für dieselbe Ernte zu prüfen. Eine Lieblingsware ist keine Bestellung. Das Gasthaus zeigt bei der gewünschten Erbsenlinie die Frist der Einladung oder des Folgewunsches. **1 Stück planen** übernimmt die angezeigte Charge aus dem Haus oder der Kühlzelle. Fehlt freie Ware, siehst du nur einen Beispielpreis. Erst **Dorfrunde starten** erteilt den Auftrag. Für eine gemischte Ladung gehst du über **Zurück zur Nachfrage** zur Haushaltsübersicht.
 
 **Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware.
 
@@ -1144,9 +1514,15 @@ Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere
 
 **Was gilt auf dem Verkaufsweg?** Wenn du unterwegs speicherst und später weiterspielst, bleibt der vereinbarte Preis bis zur Übergabe gültig. Auch ein Tageswechsel ändert ihn bei einer weiterhin gültigen Zusage nicht. Nach einem Abbruch prüfst du vor dem nächsten Verkauf ein neues Angebot.
 
-**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für den nächsten Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** verringerst du die Menge so weit, dass der Vorrat reicht oder eine bestehende Lücke nicht größer wird. Die Schaltfläche erscheint nur, wenn du noch etwas verkaufen kannst.
+**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für jeden Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** verringerst du die Menge so weit, dass der Vorrat reicht oder eine bestehende Lücke nicht größer wird. Die Schaltfläche erscheint nur, wenn du noch etwas verkaufen kannst.
 
 Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A laufen heute ab. Sechs weitere der Güte A und eine in Premium halten bis morgen. Verkaufst du vier Tomaten der Güte A, gehen die zwei kurz haltbaren zuerst. Fünf passende bleiben. Mit **Auf 3 kürzen** behältst du sechs.
+
+**Zwei Betriebe wollen dieselbe Ware?** Verkaufst du einen von zwei Kürbissen, kann der erste noch für den Gasthof reichen und der zweite für die Mühle fehlen. **Vertrag prüfen** öffnet dann den Abend der Mühle. Vor der Abgabe siehst du, wie viele Stücke der Betrieb aus dem Lager noch abholen könnte. **Ware behalten** oder **Esc** führt ohne Reservierung zurück. Mit **Trotz Lücke verkaufen** gibst du die Ware frei. Das gilt auch bei Kaufanfragen und im Verkaufsgespräch. Du kannst bis zum Abholabend noch Ersatz beschaffen.
+
+**Auch eine Kühlfahrt kann eine Lücke schaffen.** Die Abholung erfolgt am Haus. Unter **Lieferungen → Chargen → Verwertung vergleichen** prüfst du, welche Stücke für Lieferung, Kühlung oder Küche fehlen würden. Mit **Ware behalten** kommst du zur Auswahl zurück. Erst **Trotz Lücke beauftragen** gibt den gewählten Weg frei.
+
+**Lohnt sich die Ernte heute noch?** Öffne mit **U** den Arbeitsplan oder unter **Personal** die **Aufgaben**. Die Abholung zeigt den freien Vorrat am Haus. Im Hinweis stehen die Stücke auf dem Heimweg sowie eingeteilte und noch offene Ernten. Prüfe, ob sie vor Mitternacht ankommen können. Ein Klick öffnet den Vertrag. Über **Zur Arbeit** oder **Zum Personal** kommst du zur selben Ansicht zurück.
 
 **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die [weiteren Termine](#abholtermine-im-liefervertrag). **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
@@ -1156,15 +1532,49 @@ Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A lau
 
 Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhältst du bei der Übergabe 2,40 €. Erst mit der Zusage reservierst du die Ware.
 
+**Was hat die nächste Runde gebracht?** Nach einem Gegenangebot zeigt **Preis erklären** den Unterschied zum vorigen Gebot für die gesamte Menge. Bei zwei Äpfeln zu vorher je 2 € und nun je 1,50 € beträgt er −1 €. Wenn du zusagst und die Ware übergibst, erhältst du einmalig 3 €. Der Unterschied erklärt den Betrag und wird nicht noch einmal abgezogen. Im Rückblick unter **Gespräche** erscheint der Vergleich erst nach der Zahlung.
+
+**Zwei Haushalte mitbieten lassen** · Wähle in der ersten oder zweiten Gesprächsrunde **Andere Gebote → Mitbieten lassen** bei einem erreichbaren Haushalt. Gib einen gemeinsamen Stückpreis ein und wähle **Beide fragen**. Beide Haushalte antworten nach den klassischen Regeln mit ihrem eigenen Gebot. Vergleiche Gesamtbetrag und Weg. **Gespräch wählen** bringt dich zum gewählten Angebot. Mit **Preis erklären** kannst du es nachrechnen. Erst wenn du die Lieferung freigibst, wird Ware reserviert. Die Zahlung erfolgt bei der Übergabe. Über **Vergleich schließen** kannst du ohne Zusage oder Absage zurückgehen.
+
+**Haushalte vergleichen** · Öffne beim Verhandeln **Andere Gebote**. Für dieselbe Menge und Güte siehst du erreichbare Erstgebote mit Betrag und Weg. Es gilt dein zuletzt übermittelter Preiswunsch. Ein noch ungesendeter Betrag bleibt bei **Zum Gespräch** im Eingabefeld. **Gespräch wechseln** verwirft diesen Entwurf und beginnt mit dem gewählten Haushalt in Runde eins. Der Wechsel zählt weder als Absage noch als Zusage.
+
+**Einen Preis ausprobieren** · Wähle unter **Esc → Bloom Intelligence → Bereiche → Bloom Market** den Modus **Empfehlung** und erlaube Vorschläge. Über **Zum Handel → Kundengebote → Verhandeln** siehst du einen geprüften Stückpreis. Ohne Modell erhältst du die höchste zulässige Variante. Mit **Preis einsetzen** füllst du das Feld. Erst **Gegenangebot** fragt den Haushalt erneut. Hier reservierst du weder Geld noch Ware. Zum Zusagen wechsle den Modus und frage erneut an.
+
+Unter **Hofgrenzen** kannst du Kasse vor der Zusage, freien Rest derselben Güte, Mindestpreis und Abweichung vom klassischen Stückgebot dieser Runde festlegen. Bei 0 % gilt genau dieses Gebot, bei 100 % entfällt die Prüfung der Abweichung. Ein Betrag von 0 € lässt die jeweilige Grenze offen. Wähle **Grenzen speichern**.
+
+**Tourgrenzen** · Öffne unter **Esc → Bloom Intelligence → Bereiche → Bloom Logistics** die **Tourgrenzen**. Begrenze Stückzahl und Minuten einschließlich Rückkehrreserve, gib einen Mindesterlös vor Kosten an und schließe einzelne Haushalte aus. Null lässt den jeweiligen Zahlenwert frei. **Grenzen speichern** übernimmt deine Wahl für **Tagesplanung → Verkaufstour planen**. Die direkte Wahl im Handel, eine bereits zugesagte Fahrt und die anonyme Marktabnahme bleiben möglich. Auch **Bereich zurücksetzen** bewahrt die Grenzen. Entferne sie über **Ohne Grenzen → Grenzen speichern**.
+
+Die Auftragsfreigabe der Logistik gilt auch für die schnelle Behandlung eines Beets in Bloom Botany. Von Hand kannst du weiter pflegen. Unter **Bloom Social** lässt sich die Freigabe für eine Aussprache ändern. Ohne Zustimmung findet kein Gespräch statt, das das Vertrauen verändert.
+
+Unter **Verhandeln erlauben** kannst du einzelne Haushalte ausschließen. Wähle **Grenzen speichern**. Für diese Käufer gibt es am Hofstand kein Verhandlungsgespräch und keine Modellfrage. Du kannst ihr direktes Gebot weiterhin selbst annehmen. **Ohne Grenzen** setzt zunächst nur den Entwurf zurück. **Abbrechen** lässt die bisherige Wahl bestehen.
+
+Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlungen. Die erste Woche reicht von Tag 1 bis Tag 7. Gespräche zu vergessen setzt die Beträge nicht zurück. Bereits zugesagte Lieferungen bleiben bestehen.
+
 **Wie viel bekomme ich für mehrere Stücke?** Für Anfragen und Lieferverträge gilt der auf Cent gerundete Stückpreis einschließlich Güte und Aufschlägen. Drei Stück zu je 21,99 € bringen 65,97 €.
 
 **Was hat der Haushalt bezahlt?** Öffne **Esc → Bloom Intelligence → Gespräche** und wähle den Haushalt. Bei aktivem Gedächtnis siehst du bis zu zwölf Gespräche. Vergleiche deinen letzten übermittelten Wunsch mit dem Gebot je Stück. Das Gesamtgebot ist der angebotene Betrag für die ganze Menge. Erst die Übergabe bringt Erlös. Bei **Von dir abgelehnt** oder **Abgebrochen** bleibt er null. Der Rückblick zeigt den letzten übermittelten Wunsch. Ein ungesendeter Entwurf zählt nicht. Löschst du die Erinnerung über **Gespräche vergessen → Endgültig vergessen**, bleibt deine Kasse unverändert.
 
+**Ältere Belege suchen** · Wähle den Haushalt und frage im Suchfeld etwa „Welche Äpfel wurden bezahlt?“ oder „Zeige mir meine abgelehnten Angebote für Äpfel“. Neben den zwölf jüngsten Gesprächen findet die Suche je Ware und Ausgang den letzten älteren Beleg, wenn dieses Ergebnis im kurzen Verlauf fehlt. Die Auswahl eines anderen Haushalts leert die Frage. Gelöschte oder in älteren Spielständen nicht mehr enthaltene Einzelbelege lassen sich nicht wiederherstellen.
+
+**Bei welchem Betrieb fehlte Ware?** Wähle unter **Esc → Bloom Intelligence → Gespräche** einen Eintrag mit **Betrieb**. Suche zum Beispiel bei der Mühle nach „Radieschen Fehlmenge“ oder „Wann gab es zu wenig Radieschen?“. So findest du auch eine bezahlte Teilabholung. Die Zahl neben dem Ergebnis zeigt, wie oft dieser Fall bei dieser Ware vorkam. Menge, Mindestgüte, Erlös, Strafe und Bonus gehören jeweils zum letzten solchen Termin. Hast du nur zwei Kürbisse vereinbart, zählt die Abholung beider Stücke als vollständig. Bestellen Gasthaus und Mühle dieselbe Ware, wähle den jeweiligen Betrieb für dessen Beträge und Termine.
+
+**Welche Zahlung passt?** Suche im gewählten Betrieb nach „bezahlt mit Strafe“, um trotz einer Teilzahlung die fällige Vertragsstrafe zu sehen. „Vollständig ohne Bonus“ grenzt die Suche auf volle Lieferungen ohne Abschlussbonus ein. Für einen bestimmten Termin ergänze etwa „Tag 4“. Bei einem Haushalt kannst du nach „Äpfel nicht abgelehnt“ oder „Äpfel ohne Erlös“ suchen. Die Suche prüft jeweils die gespeicherten Belege. Unbekannte Suchwörter oder widersprüchliche Angaben können zu einer leeren Liste führen. Kürze in diesem Fall die Frage.
+
+Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
+
 ### Abholtermine im Liefervertrag
 
-**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Die erste Abholung ist drei Tage nach deiner Zusage. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl.
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** die Zahl der Termine wählen. In Windows 1.5.0.0 hast du die Wahl zwischen einem und vier Terminen mit einem Abstand von einem bis sieben Tagen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
 
-> **In Entwicklung** · Unter **Erste Abholung** kannst du den Vorlauf von drei auf bis zu sieben Tage verlängern. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
+Unter **Erste Abholung** kannst du den Vorlauf von drei auf bis zu sieben Tage verlängern. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
+
+Unter **Erste Abholung** bestimmst du den ersten Abend schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl.
+
+**Wer kann am Abholtag ernten?** Öffne im Liefervertrag **Dienste** und wähle den Abend. Bei Krankheit, Urlaub oder Fortbildung fehlt die Schicht für die Ernte. Für heute oder morgen kannst du über **Personal** eine vorgeschlagene Vertretung prüfen und buchen. Erst dann zählt deren Dienst. **Zur Abholung** zeigt wieder denselben Abend. Prüfe auch andere Aufträge und den Heimweg. Die Schichtzeit steht selten vollständig zum Ernten bereit.
+
+**Reicht die Kühlware für die Abholung?** Öffne im Liefervertrag **Kühlware** oder wähle **Dienste → Kühlware prüfen**. Vergleiche je Abend eine Charge und die Heimfahrt mit dir oder Mira. Für eine Heimfahrt heute gilt die aktuelle Haltbarkeit. Reicht sie nicht, prüfe, ab wann die Charge nach weiterer Kühlung bis zum Abholabend halten könnte. Die Schätzung gilt für höchstens sieben Nächte bei gleichem Wetter und Kühlbedarf. Der Strompreis gilt für den ganzen Schuppen. Über **Kühlplan prüfen** kannst du die Stufe und das Tageslimit ändern. **Zur Abholung** zeigt die Wirkung am gewählten Abend. Prüfe freie Menge und Fahrzeit am Tag der Heimfahrt erneut. Achte auf spätere Lücken, wenn ein früherer Käufer dadurch seine volle Menge abholen kann. **Heimfahrt prüfen** öffnet den Ladeschein. **Zur Abholung** führt ohne Buchung zurück. Erst **Umlagern** startet die Fahrt.
+
+**Ist die Ware schon unterwegs?** Öffne im Liefervertrag erneut **Kühlware**. Wähle eine Charge der Heimfahrt und den Abholabend. Die Restzeit umfasst den Umschlag. Unter **Nach Ankunft** siehst du, wie viel nach früheren Abholungen übrig bliebe. Der Vergleich schließt alle Chargen dieser Ware auf dem Ladeschein ein. Erst nach dem Entladen zählt die Ware im Haus. Bei einem Abbruch nach dem Beladen geht sie zum Schuppen zurück.
 
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
@@ -1172,21 +1582,37 @@ Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Al
 
 Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mit der Vorgabe abends an Tag 13, 15 und 17. Eine Fehlmenge verschiebt keinen Termin. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
 
+**Welche Stückzahl passt zu meinem Vorrat?** Wähle neben dem ersten Abholtag die Menge je Termin. Hast du fünf haltbare Radieschen und zwei Termine, kannst du zweimal zwei sicher abgeben. Bei zweimal drei fehlt am zweiten Abend eines. Mit **Teilmenge zulassen** bezahlt der Betrieb dann die beiden übrigen Radieschen. Die vereinbarte Strafe fällt trotzdem an.
+
+**Wie vereinbare ich mehr als vier Abende?** Die letzte Abholung darf bis zu 112 Tage in der Zukunft liegen. Für die längste tägliche Folge wählst du die erste Abholung morgen, den Abstand **täglich** und die Anzahl **112 ×**. Möchtest du lieber seltener liefern, verkleinere zuerst die Anzahl. Die Seitenwahl oben zeigt je vier Abende und markiert die erste Lücke. Der Gesamtplan zählt über alle Seiten weiter.
+
+**Wie teile ich die Ernte auf?** Für Kürbisse kannst du zwischen Gasthaus und Mühle wählen. Schließe den ersten Vertrag und öffne unten **+ Neuer Vertrag**. Am Hof gibt es je Abend eine Übergabe. Wähle für den zweiten Betrieb andere Abende. Unter **Je Abend** siehst du, was nach den früheren Abholungen übrig bleibt. Gefährdet deine neue Zusage eine bestehende Lieferung, nennt die Schaltfläche den ersten betroffenen Tag und die zusätzliche Fehlmenge. Ändere die Menge oder den Termin, wenn du dieses Risiko vermeiden möchtest.
+
+**Was kommt diese Woche aus Verträgen herein?** **J → Betrieb → Prognose → Abholungen** zeigt die Zusagen der nächsten sieben Tage. Wähle einen Abend und öffne **Abholabend prüfen**. Mit **Zur Prognose** kommst du zum selben Tag zurück. Die Vorschau setzt bei Tagespreis den heutigen Kurs an. Zähle die Einnahmen nicht zum möglichen Verkauf des Lagers dazu, denn beide Wege brauchen dieselbe Ware.
+
+**Festpreis oder Tagespreis?** Vor dem Abschluss kannst du zwischen beiden wählen. Beim Festpreis bleibt der heutige Stückpreis sicher. Beim Tagespreis zählt der Markt am jeweiligen Abend. Steigt der Kurs, bekommst du mehr. Sinkt er, bekommst du weniger. Aufschlag, Strafe und Bonus bleiben unverändert. Öffne im laufenden Vertrag rechts **Heute · Vorschau** und wähle einen früheren Abend, um Menge und tatsächliche Zahlung zu prüfen. Auch der letzte Abend steht im Tagesbericht.
+
+**Wie verlängere ich den Vertrag?** Über **Folgevertrag prüfen** öffnest du ein neues Angebot für dieselbe Ware beim bisherigen Abnehmer. Kontrolliere den heutigen Preis und die vorgeschlagenen Abende. Der neue Vertrag gilt erst mit deiner Zusage. Der bisherige läuft unverändert weiter.
+
+**Wann endet eine Kündigung?** Wähle bei mindestens zwei offenen Abenden **Vertrag kündigen**. Vergleiche den alten mit dem neuen letzten Abend. **Behalten** bricht ab. Nach **Kündigung bestätigen** bleibt die nächste Abholung mit der vereinbarten Fehlmengenregel fällig. Danach entfallen die restlichen Lieferungen und der Bonus. Es gibt keine Gebühr und keine Vorauszahlung, die du erstatten müsstest.
+
 **Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
 
 **Wie viel wird wirklich abgeholt?** Unter **Gesamtplan** siehst du die gesamte Entwicklung bis zu jedem Termin. **Je Abend** zeigt, wie viele Stücke der Betrieb am jeweiligen Abend voraussichtlich mitnimmt. Ein Fehlbetrag im Gesamtsaldo löst keine zusätzliche Strafe aus.
 
-Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt. Reicht die Menge nicht, bleibt die Ware im Haus. Sie kann beim nächsten Termin noch zählen, wenn sie bis dahin frei und haltbar ist. Mit **Teilmenge zulassen** verkaufst du die verfügbaren Stücke zum vereinbarten Stückpreis. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
+Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt. Reicht die Menge nicht, bleibt die Ware im Haus. Sie kann beim nächsten Termin noch zählen, wenn sie bis dahin frei und haltbar ist. Mit **Teilmenge zulassen** verkaufst du ab einem Stück zum vereinbarten Stückpreis. Mit **Ab 4 Stück** bleiben drei Tomaten im Haus. Kommt bis zum Folgetermin eine vierte dazu, kann der Betrieb alle vier abholen. Solange die volle Menge fehlt, bleibt die Strafe möglich. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
 
 Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bis morgen. Morgen kommen zwei dazu. Bei **Nur vollständig** kannst du morgen alle sechs liefern. Bei Teilabholung gibst du heute vier und morgen zwei ab. So kann an beiden Abenden eine Strafe anfallen.
 
 **Reicht die Haltbarkeit?** Aktiviere unter **Hofbuch → Übersicht → Regeln** die Regel **Vertrag**. Sie warnt zur vollen Stunde, wenn zu wenig freie Ware in passender Güte bis zum nächsten Abholabend hält. Sechs Tomaten im Haus helfen dir wenig, wenn alle vorher verderben. Öffne im Hofbuch die **Übersicht**. Wähle bei **Lieferungen** zuerst **Zeigen**, dann **Je Abend**. Prüfe die erwartete Ernte getrennt.
 
-**Was verdiene ich?** Je Abholung vereinbarst du das Doppelte der Höchstmenge einer Kaufanfrage dieses Betriebs. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
+**Was verdiene ich?** Je Abholung kannst du bis zum Doppelten der Höchstmenge einer Kaufanfrage dieses Betriebs vereinbaren. Beim Festpreis ergibt sich der Stückpreis aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
 
-Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
+Mit der Voreinstellung bekommst du nach vollständiger Erfüllung am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei voller und bei anteiliger Abholung kostet dich mit dieser Vorgabe jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
 
-Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+**Wie begrenze ich das Risiko?** Vor der Zusage wählst du rechts unten eine von fünf Stufen. Eine niedrigere Strafe bringt einen kleineren Bonus. Bei zwei Abholungen zu je 121,20 € bedeutet **Strafe 10 % · Bonus 4 %** höchstens 12,12 € je Fehltermin oder 9,70 € Bonus für beide vollen Lieferungen. Selbst beim Tagespreis bleiben diese beiden Beträge fest.
+
+Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Mehrere Verträge laufen parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
 **Schaffe ich heute noch eine Teilernte?** Wenn du **Teilmenge zulassen** vereinbart hast, öffne am Abholtag **Je Abend**. Von sechs Tomaten liegt eine im Haus und zwei sind reif am Beet. Bei **Teilernte +2 · danach fehlen 3** kannst du noch drei statt einer Tomate verkaufen. Die Strafe kann trotzdem anfallen.
 
@@ -1214,7 +1640,11 @@ Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweili
 
 **Betriebsaufgabe als freiwillige Regel** · Unter **J → Hofkasse → Kreditregeln** steht neben **Insolvenz mit Sanierung** der Schalter **Betriebsaufgabe**. Er ist anfangs aus und lässt sich nur zusammen mit der Sanierung wählen. Mit ihm endet ein Hof, der seine Schuld nicht mehr bedienen kann: Frühestens vier Wochen nach Beginn der Sanierung genügt eine ganze Woche ohne Sanierungsrate. Jeder Abend mit mehr als 8,00 € in der Kasse zahlt eine Rate und verschiebt das Ende um eine Woche. Der **Ratenplan** nennt den Abend, an dem der Hof sonst endet. Danach steht die Zeit still, und es bleiben **Laden** oder **Neues Spiel**. Ohne den Schalter bleibt der Hof immer erhalten.
 
-> **In Entwicklung auf main · Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
+**Letzte Sanierungswoche** · Öffne in der Hofkasse den **Ratenplan**. Unter **Restrukturierung** siehst du, wie viel bei gleicher Kasse zur kleinsten Rate fehlt. Mit **Bauteilverkauf prüfen** vergleichst du das Angebot eines Haushalts mit der möglichen Abendrate. Erst **Abbauen und verkaufen** entfernt den Aufbau. Jede weitere Ausgabe kann die Rate ändern. Nach der Aufgabe führt **Bilanz und Chronik** zum letzten gebuchten Abend. Du kannst Einnahmen, Ausgaben, Buchwerte, Restschuld und Ereignisse nachlesen. **Esc** führt zu den Speicherplätzen.
+
+**Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
+
+> **In Entwicklung auf main · Steuern zahlen** · Steuern sind eine freiwillige Regel und anfangs aus. Öffne **J → Hofkasse → Kassenstand** und wähle **Steuern**, oder suche in der Hofsuche nach „Steuern“ oder „Steuererklärung“. Unter **Überblick** startet **Steuerpflicht beginnen** die Regel. Ab diesem Tag zählt jeder Abend die Einnahmen, Ausgaben und Abschreibungen des Vortags zum Steuerjahr, ein Steuerjahr ist ein Spieljahr. Ein neuer Hofstand zählt nur mit seiner Abschreibung, ein Kredit gar nicht, seine Zinsen als Ausgabe. Nach dem Jahresende liegt unter **Erklärung und Bescheid** deine Erklärung bereit. Gib sie bis Ende Frühling mit **Erklärung abgeben** ab, der Bescheid kommt am selben Abend. Das Finanzamt rechnet den Gewinn deiner steuerpflichtigen Tage auf 365 Tage hoch, zieht den Freibetrag für Land- und Forstwirte von 900 € und Verluste aus früheren Jahren ab und nimmt den Tarif der Einkommensteuer 2026. Du zahlst davon den Anteil deiner Tage. Ein Beispiel: 6.000 € Einnahmen, 2.500 € Ausgaben und 400 € Abschreibungen in 56 Tagen ergeben 3.100 € Gewinn. Nach 138,08 € anteiligem Freibetrag sind das hochgerechnet 19.305 € und 1.399 € Jahressteuer, für 56 Tage also 214,64 €. Gibst du keine Erklärung ab, schätzt das Finanzamt am ersten Sommerabend mit 10 % Aufschlag, ohne Verlust und mit Verspätungszuschlag. Eine Nachzahlung ist einen Monat nach dem Bescheid fällig, ein Monat ist ein Drittel einer Jahreszeit. Ab 400 € Jahressteuer kommt am ersten Abend jeder Jahreszeit eine Vorauszahlung dazu, eine Erstattung bekommst du am Abend des Bescheids. Die Hofkasse zieht fällige Beträge am Abend nach der Kreditrate ein, soweit Geld da ist. Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag. Der **Kassenstand** nennt die Steuern des Abends, die Hofpost meldet Erklärung, Bescheid und Zuschläge, und unter **Hofbuch → Betrieb → Ergebnis** stehen sie als **Steuern vom Einkommen**. Die Prognose rechnet sie noch nicht ein. Umsatzsteuer zahlst du keine: Nach dem Durchschnittssatz für Landwirte stecken 7,8 % in deinen Verkäufen, und genauso viel ziehst du als Vorsteuer ab. Der **Überblick** zeigt beide Beträge. **Steuerpflicht beenden** stoppt die Zählung ab heute, offene Erklärungen und Beträge bleiben. Am selben Tag kannst du das Ende zurücknehmen, sonst beginnt die Steuerpflicht frühestens im nächsten Jahr wieder.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1239,15 +1669,25 @@ Bei einem laufenden Kredit siehst du die Beträge und Termine deines eigenen Ver
 
 Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 € gekostet. Verkaufst du das Radieschen selbst für 11,26 €, bleibt ein Deckungsbeitrag von 7,26 €. Bringt Mira dasselbe einzelne Radieschen für 18 € Schichtlohn zum Markt, macht es rund 10 € Verlust. Fährt sie in einer Schicht mehrere Lieferungen, verteilt sich ihr Lohn auf alle Stücke.
 
+**Was hat sich bei einer Ware geändert?** · Wähle unter **Produkte** bei der Ware **Warum? → Zeiten vergleichen**. Links im Vergleich steht der vorherige Abschnitt, rechts der aktuelle bis zum jetzigen Spielzeitpunkt. Wähle je 1, 7, 28 oder 56 Tage. Bei der Auswahl von 112 Tagen in der Produktliste vergleichst du zwei Hälften von jeweils 56 Tagen.
+
+Vom Erlös gehen der Wareneinsatz und der Verkaufslohn ab. Vom verbleibenden Deckungsbeitrag zieht das Hofbuch die Herstellkosten verdorbener Stücke ab. So erkennst du etwa, ob ein besserer Verkauf den Verderb im Lager ausgleicht. Auch ältere Ware kann heute verderben. Der Stückwert entfällt ohne Verkauf. Fehlt ein ganzer Abschnitt oder ein einzelner Tagesbericht, wähle einen kürzeren Vergleich. **Zur Produktliste** behält deine ursprüngliche Auswahl bei.
+
 **Wann wird ein Einkauf zu Kosten?** · Saatgut, Kompost, Futter und Gebinde sind nach dem Kauf Vorrat. Zu Kosten werden sie erst, wenn du sie verbrauchst. Dann wandern sie auf das Beet, in den Stall oder an den Herd und mit der Ernte in die Ware. Im Ergebnis stehen sie an dem Tag, an dem die Ware verkauft wird. Verdirbt Ware oder verbrauchst du sie selbst, steht ihr Wert unter **Verderb und Eigenverbrauch**. Geschenktes Saatgut kostet nichts und senkt den Durchschnittspreis im Vorrat. Selbst gewonnenes Saatgut trägt die Kosten seines Beets.
 
-**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
+**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. **In Entwicklung auf main** folgen mit der [Steuerpflicht](#einen-ausbau-bezahlen) die **Steuern vom Einkommen**. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
 
 **Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
 
 **Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
 
+**Verkauf über Mitternacht** · Beginnt Mira den Verkauf abends und liefert morgens, bleibt ihr Lohn bei der bezahlten Schicht. Der Erlös erscheint erst bei der Übergabe. Vergleiche unter **Hofbuch → Betrieb → Produkte** die Zeiträume **Heute** und **7 Tage**. Bei zwei verkauften Stücken am Abend und einem am Morgen teilen sich die 18 € der Schicht in 12 € und 6 € auf. Eine neue Schicht bezahlt nur neue Verkäufe.
+
+**Arbeitslohn im Bestand** · Öffne **Hofbuch → Betrieb → Produkte** und wähle **Warum?** bei einer Ernte aus dem Team. Unter **Bestand heute** steht, wie viel Arbeitslohn die vorhandene Ware bereits enthält. Bei einem gemeinsamen Heimweg zählt jede getragene Charge gleich. Ein Restcent fällt nur einmal an. Wechselst du von **Heute** zu **7 Tage**, ändern sich die erfassten Verkäufe. Die Kosten der noch vorhandenen Ware bleiben gleich.
+
 **Wie viel Geld bleibt in den nächsten Tagen?** · Die Seite **Prognose** rechnet sieben Tage voraus. Feste Zahlungen sind die Löhne aus Dienstplan und gebuchten Schichten, Miras [feste Tage](#mira-an-festen-tagen), Raten und Zinsen deines Kredits, der Kühlstrom der Nacht und der Beitrag einer Ernteversicherung. Jedes Beet zählt mit seiner frühesten Ernte zum heutigen Marktpreis. Jedes weitere Stück einer Ware bringt dabei etwas weniger, weil der Markt voller wird. Für jeden Abend stehen zwei Zahlen da: die Kasse, wenn du nichts verkaufst, und die Kasse, wenn du Lager und Ernte zum heutigen Preis verkaufst. Reicht die Kasse ohne Verkauf an einem Abend nicht für Schicht oder Rate, nennt die Seite diesen Tag. Unter **Vorhersage und Verlauf** siehst du nach jeder Nacht, ob der Abend in der erwarteten Spanne lag, und warum nicht: Einnahmen, feste Zahlungen und ungeplante Ausgaben. Die Prognose bucht und reserviert nichts. Bei einer heute fälligen Lieferung prüft sie die mögliche Strafe vor der Kreditrate. In der Variante mit Verkauf steht die verkaufte Ware für den Vertrag nicht mehr zur Verfügung. Auch eine erlaubte Teilabholung kann eine Strafe kosten. Mögliche Vertragserlöse und Strafen späterer Termine bleiben offen. Sie rechnet mit Beeten, die jede Nacht genug Wasser bekommen, und mit den Preisen von heute. Eier, Obst, Fisch und Eingemachtes zählen erst, wenn sie im Lager liegen.
+
+> **In Entwicklung auf main** · Der Kühlstrom wird erst am Abend bezahlt, aus dem, was nach den Löhnen des Morgens in der Kasse bleibt. Reicht das nicht, nennt die Prognose den Tag, an dem die Kühlung ausfällt, und rechnet den früheren Verderb ein, auch für den laufenden Tag. Fehlt schon das Geld für eine Schicht, fällt sie aus und ihr Lohn bleibt für die Kühlung in der Kasse. In 1.6.0.0 nennt die Prognose einen solchen Kühlausfall einen Tag zu spät, für den laufenden Tag gar nicht.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1275,11 +1715,11 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 | 170 | Aushängeschild des Tals | 3 |
 | 250 | Legende des Tals | 3 |
 
-> **In Entwicklung nach Windows 1.4.0.0 · Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
+**Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
-**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. **In Entwicklung auf main** steht dort auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Dort steht auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
 **Wie werden Haushalte zu Stammkunden?** · Jeder Tag, an dem ein Haushalt bei dir kauft, zählt einen Punkt. Ein Tag mit Premiumware zählt doppelt. Ab 5 Punkten kennt dich der Haushalt, ab 14 ist er Stammkunde, ab 32 treuer Stammkunde. Je Stufe bietet er am Hofstand 2 Prozentpunkte mehr und zahlt an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht der Anteil neben dem Gebot, zum Beispiel „Stammkunde +4 %“.
 
@@ -1289,23 +1729,57 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Talgeschichte: Was wünscht sich das Dorf?
+
+> **In Entwicklung auf main** · Die Talgeschichte fehlt in Windows 1.6.0.0 noch.
+
+**Wann beginnt sie?** · Am Morgen, nachdem [dein Hof läuft](../../WEITENTAL.md#nach-dem-ersten-verkauf), liegt der erste Brief in der Hofpost. Danach schreibt dir höchstens einmal je Jahreszeit jemand aus dem Dorf: Mira, die Küche des Gasthauses oder einer der vier Haushalte. So erzählen zwölf Kapitel die ersten drei Jahre deines Hofs.
+
+**Worum wirst du gebeten?** · Jeder Brief nennt drei Anliegen, die zu deinem Hof passen, zum Beispiel 20 Stück ernten, sechs Stück an Ida verkaufen, einen Hühnerstall bauen oder bei der [Dorfschau](#dorfschau-und-schausiegel) mitmachen. Es zählt, was du ab dem Brief tust. Steht der Stall schon, ist dieses Anliegen sofort erfüllt. Mengen wie Ernte, Verkauf oder Umsatz gelten für Jahreszeiten mit 14 Tagen. Bei 7 Tagen halbiert, bei 28 Tagen verdoppelt das Spiel sie.
+
+**Wo finde ich die Briefe?** · Öffne **J → Hofchronik**. In der linken Spalte steht neben **Ansehen** die Schaltfläche **Talgeschichte**. Das Fenster zeigt das offene Kapitel mit dem Brief, den drei Anliegen, ihrem Fortschritt und dem letzten Tag. **Übersicht** listet alle zwölf Kapitel, **Lesen** öffnet ein früheres. **Zeigen** neben einem offenen Anliegen führt dorthin, wo du es erledigst, etwa zur Ernte, in den Handel, zu den Dorfanfragen, zum Bauplatz für den Hühnerstall oder zur Dorfschau. Dabei wird nichts gekauft oder gebucht. Unter **N** führt **Zur Talgeschichte** von jedem Brief und jedem Dank zum passenden Kapitel. Die Hofsuche findet das Fenster unter „Anliegen“.
+
+**Muss ich alles erfüllen?** · Nein. Ein Kapitel bleibt eine Jahreszeit lang offen. Was du bis dahin nicht schaffst, verfällt ohne Folgen. Das nächste Kapitel beginnt frühestens mit der nächsten Jahreszeit. Mit **Überspringen** legst du ein Anliegen beiseite, **Aufnehmen** holt es bis zum Ende des Kapitels zurück. Beides kostet nichts. Sind alle drei Anliegen erfüllt oder übersprungen, schließt das Kapitel in der Nacht.
+
+**Was bringt es dir?** · Für jedes erfüllte Anliegen bedankt sich die Person in der Hofpost. Die Wertung **Nachbarschaft** in der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählt deine erfüllten Anliegen: fünf Auszeichnungen bei 3, 9, 18, 27 und 36 Anliegen mit zusammen 20 Ansehen. Mit ihr hat die Hofchronik 122 Auszeichnungen in 34 Wertungen. Geld oder Ware gibt es für Anliegen nicht. Abgeschlossene Kapitel stehen mit ihrem Ergebnis in der **Chronik**.
+
+**Als Vorhaben anheften** · Hast du noch kein Vorhaben gewählt, heftet das erste Kapitel die Talgeschichte an. Solange kein Fenster offen ist, steht dann oben die Zeile **Talgeschichte** mit Kapitel und erfüllten Anliegen. Ein Klick öffnet das Kapitel, **×** blendet die Zeile aus. Im Fenster schaltest du **Anheften** ein oder aus. Unter **Möglichkeiten am Hof → Eigene Vorhaben** wählst du ein anderes Vorhaben.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Dorfschau und Schausiegel
 
 **Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
 
-**Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
+**Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. In Entwicklung auf main heißt die Klasse Stall und Teich **Stall, Teich und Bienen** und nimmt auch [Honig und Wachs](#bienen-halten-und-honig-ernten) an. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
 
-> **In Entwicklung · Eigene Erbsen im Gasthaus**
->
-> **Wie kommt meine Erbse auf die Speisekarte?** Reiche eine benannte Erbsensorte aus eigener Zucht ein. Für die Einladung vom Gasthaus genügt die Teilnahme. Nimm die Einladung an und verkaufe dem Gasthaus an zwei verschiedenen Tagen innerhalb der Frist Erbsen dieser Linie. Der Name, den die Sorte beim zweiten Verkauf trägt, steht auf der Speisekarte.
->
-> **Wie erkennt das Gasthaus meine Sorte wieder?** Öffne im Frühjahr oder Sommer des nächsten Jahres am Gasthaus die **Speisekarte**. Wähle dein Gericht und **Sortenwunsch**. Eine Erbse derselben Linie genügt. Hast du die Sorte inzwischen umbenannt, vergleiche die Liniennummer im Zuchtbuch. Eine gleichnamige Erbse aus anderer Zucht zählt für dieses Gericht nicht.
->
-> Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf und den möglichen Erlös. Erst der Versand startet die Dorfrunde. Der Wunsch ist erfüllt, sobald das Gasthaus die Erbse bezahlt hat. Verkaufst du diese Erbse im Rahmen einer anderen Dorfrunde an das Gasthaus, zählt sie ebenfalls. Du kannst den Wunsch ohne Kosten verfallen lassen. Dein Gericht bleibt auf der Karte.
+**Eigene Erbsen im Gasthaus**
+
+**Wie kommt meine Erbse auf die Speisekarte?** Reiche eine benannte Erbsensorte aus eigener Zucht ein. Für die Einladung vom Gasthaus genügt die Teilnahme. Nimm die Einladung an und verkaufe dem Gasthaus an zwei verschiedenen Tagen innerhalb der Frist Erbsen dieser Linie. Der Name, den die Sorte beim zweiten Verkauf trägt, steht auf der Speisekarte.
+
+**Wie erkennt das Gasthaus meine Sorte wieder?** Öffne im Frühjahr oder Sommer des nächsten Jahres am Gasthaus die **Speisekarte**. Wähle dein Gericht und **Sortenwunsch**. Eine Erbse derselben Linie genügt. Hast du die Sorte inzwischen umbenannt, vergleiche die Liniennummer im Zuchtbuch. Eine gleichnamige Erbse aus anderer Zucht zählt für dieses Gericht nicht.
+
+Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf und den möglichen Erlös. Erst der Versand startet die Dorfrunde. Der Wunsch ist erfüllt, sobald das Gasthaus die Erbse bezahlt hat. Verkaufst du diese Erbse im Rahmen einer anderen Dorfrunde an das Gasthaus, zählt sie ebenfalls. Du kannst den Wunsch ohne Kosten verfallen lassen. Dein Gericht bleibt auf der Karte.
 
 **Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Das gilt auch für die Ernte einer eigenen [Hofsorte](#wie-züchte-ich-eine-eigene-sorte), wenn du die Linie spätestens am Schautag benannt hast. Am Schautag geerntete Saisonware einer Hofsorte erreicht so schon in Güte A die 85 Punkte für Gold. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
 **Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. Eine Medaille öffnet ihre Schauklasse für einen [Schwerpunkt des Hofs](#schwerpunkte-des-hofs).
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Was ist im Dorf los?
+
+> **In Entwicklung auf main** · Auf einem neuen Hof feiert das Dorf an jedem Tag der [Dorfschau](#dorfschau-und-schausiegel) ein Fest auf dem Dorfplatz, jeweils bis 20 Uhr: das **Frühlingsfest** mit Maibaum ab 14 Uhr, das **Sommerfest** mit Lampions ab 15 Uhr, das **Erntedankfest** mit Erntekrone ab 14 Uhr und den **Lichtermarkt** mit Lichtertanne ab 16 Uhr. Dazwischen plant der Dorfrat **Markttage** auf dem Dorfplatz von 8 bis 13 Uhr, außer im Winter, und Besuche des **Wanderhändlers**, der zwei Tage lang von 9 bis 17 Uhr mit seinem Planwagen am Gasthof steht.
+>
+> **Woher weiß ich, was ansteht?** Am Vortag und am Tag selbst meldet die Hofpost Markttag und Wanderhändler unter **Dorfleben**, ein Fest nennt sie in der Meldung zur Dorfschau. **Meldung ansehen** auf der Karte oder **Zum Kalender** im Posteingang öffnet den **Dorfkalender**. Der **Talbote** nennt den nächsten Termin bis drei Tage voraus, ein Klick auf diese Zeile führt ebenfalls in den Kalender. Die Hofsuche findet ihn unter **Dorfkalender**. Oben steht der heutige Termin mit Ort, Zeiten und Schmuck, darunter bis zu vier kommende Termine. **Zeigen** führt die Kamera zum Dorfplatz oder zum Gasthof, das Fenster bleibt offen.
+>
+> **Was habe ich davon?** An einem Termin kommen Gäste von auswärts ins Tal. Die Haushalte verdienen an diesem Abend mehr, beim Markttag 15 %, beim Wanderhändler 10 % und an den Festen 20 bis 40 %. Zwei bis drei Waren der Jahreszeit sind dann stärker gefragt. Der Kalender nennt sie unter **Gefragt**. Halte sie bereit, wenn du an diesem Tag verkaufen möchtest. Eingemachtes aus diesen Waren ist ebenso gefragt.
+>
+> **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt.
+>
+> **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
+>
+> Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1319,9 +1793,43 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Fertigkeiten und Freischaltungen
+
+> **In Entwicklung · Fertigkeiten der Hofleitung und Freischaltungen**
+>
+> **Wie wächst eine Fertigkeit?** · Was du selbst erledigst, bringt Erfahrung in einem von vier Fächern: **Gärtnern** im Beet und im Garten, **Tierhaltung** im Stall und am Teich, **Küche** in der Hofküche und **Handel** bei Verkauf und Transport. Jeder abgeschlossene Handgriff zählt einen Punkt, ein Einkochgang drei. Auch Aufträge, die du für dich selbst planst, zählen, sobald du sie erledigt hast. Gehen, Wasser holen, Pausen, Essen, Bauen und Einkaufen zählen nicht, auch nicht das Verladen und Entladen deiner Einkäufe aus dem Fachmarkt. Arbeit deiner Angestellten zählt nicht für dich, sie lernen nach ihren eigenen Qualifikationen unter [Personal](#personal-einstellen-und-einplanen).
+>
+> **Was bringt eine Stufe?** · Ab 25, 90, 220, 450 und 900 Erfahrung bist du angelernt, geübt, erfahren, Fachkraft und schließlich meisterlich. Jede Stufe macht deine eigene Arbeit in diesem Fach 2 % schneller, auf der höchsten Stufe also 10 %. Eine neue Stufe erscheint als Karte, in den Meldungen und in der [Chronik](#hofchronik-ansehen-und-stammkunden). Unter **J → Hofchronik → Fertigkeiten** siehst du je Fach deine Stufe, die Erfahrung bis zur nächsten Stufe und dein Tempo. Die Hofsuche findet die Seite unter „Fertigkeiten“.
+>
+> **Was schaltest du frei?** · Elf Freischaltungen öffnen sich über eine Stufe, über deinen [Rang](#hofchronik-ansehen-und-stammkunden) oder über das, was du zuerst erreichst:
+>
+> | Freischaltung | Voraussetzung | Nutzen |
+> | --- | --- | --- |
+> | Erster, zweiter und dritter Schwerpunkt | Rang Bekannter Garten, Angesehener Betrieb und Aushängeschild des Tals | Je ein Platz für einen [Schwerpunkt](#schwerpunkte-des-hofs) |
+> | Auslese aus vier Nachkommen | Gärtnern Stufe 3 oder Rang Geschätzter Hof | Beim Saatgewinnen mit Auslese bleibt der beste von vier Nachkommen |
+> | Auslese aus fünf Nachkommen | Gärtnern Stufe 5 oder Rang Musterhof | Der beste von fünf Nachkommen bleibt |
+> | Ruhige Hand | Tierhaltung Stufe 3 | Pflegst du die Hühner selbst, steigt ihr Wohlbefinden um 12 statt 8 Punkte |
+> | Eingespielte Küche | Küche Stufe 3 | Einkochen geht dir 15 % schneller |
+> | Flinke Übergabe | Handel Stufe 3 | Verkaufen, Dorfrunde, Ware abholen und Einlagern gehen dir 15 % schneller |
+> | Teichkunde | Tierhaltung Stufe 5 | Angeln, Fische einsetzen, Zufüttern und Teich pflegen gehen dir 15 % schneller |
+> | Hausrezept Zwetschgenröster | Küche Stufe 2 | Drei Zwetschgen ergeben in einer Nacht ein Weithalsglas Röster für das Gasthaus |
+> | Hausrezept Quittenbrot | Küche Stufe 4 | Vier Quitten ergeben in drei Nächten ein kleines Glas Quittenbrot für das Café, 60 Tage haltbar |
+>
+> **Wo stehen die Hausrezepte?** · In der Hofküche unter **Obsternte** stehen Zwetschgenröster und Quittenbrot von Anfang an in der Liste. Bis zur nötigen Küchenstufe trägt ihr Knopf **Ab Küche Stufe 2** oder **Ab Küche Stufe 4** statt **Ansetzen**, und der Grund nennt deine bisherige Stufe. Erfahrung in der Küche sammelst du mit jedem Einkochgang und jedem abgeholten Glas. Pflaumenmus und Quittengelee bleiben wie bisher ohne Stufe offen.
+>
+> Klicke eine Freischaltung an. Rechts stehen Nutzen, Voraussetzung und dein Fortschritt. Der Knopf darunter führt zu dem Ort, an dem sie wirkt, etwa zur [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) oder zum [Hühnerstall](#hühner-versorgen). Jede Freischaltung meldet sich einmal mit ihrem Grund. Sie nimmt dir nichts weg: Was dein Hof schon kann, bleibt auch ohne Freischaltung erhalten. Ältere Spielstände behalten die Schwerpunkt-Plätze und die Auslese ihres Rangs und beginnen ohne Erfahrung. Nach einer Hofübergabe arbeitet die neue Leitung mit der Erfahrung des Hofs weiter.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Den Tag planen
 
-Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
+Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Wähle unter **Bereiche → Bloom Dynamics** den Modus **Täglich automatisch** und **Tagesentscheid erlauben**, damit das Dorf zu Beginn des nächsten Tages ein Ziel festlegt. Bei mehreren Möglichkeiten darf der lokale Dienst den Plan einmal automatisch prüfen. Ein bereits bestätigtes Ziel bleibt beim Laden erhalten. Möchtest du es ändern, öffne **Tagesplanung → Dorfleben planen** und bestätige die neue Wahl mit **Tagesplan übernehmen**.
+
+**Lohnt sich die nächste Aussaat?** · Öffne **Hofbuch → Übersicht → Absatz**. Dein gemerkter Saatplan steht vor den bepflanzten Beeten. Pro Kultur und Güte siehst du den heutigen Preis für das erste Stück, freie Mengen im Haus und im Kühllager sowie die heutigen Einkäufe für die Dorfvorräte. Prüfe Frist, Güte und Stückzahl einer Anfrage. Eine frühe Frist oder eine andere Güte kann den Verkauf verhindern. Der spätere Preis bleibt offen.
+
+**Zum Saatplan** öffnet die Verkaufswege mit der noch ungebundenen Menge. Für wachsende Kulturen zeigt der Vergleich die erwartete Ernte vor Abholungen. **Zum Erntetag** bringt dich zu den passenden Beeten. Über **Absatz** kehrst du zum gewählten Eintrag zurück. Alle diese Ansichten lassen Kasse und Vorräte unverändert.
+
+**Wann kommt die fehlende Ware an?** · Unter **Hofbuch → Übersicht → Lieferungen** siehst du die nächste erwartete Ankunft. **Zeigen** bringt dich zur betroffenen Bestellung im Lieferplan. Vergleiche den geplanten Tag mit der erwarteten Ankunft bei Schnee oder einem Engpass. **Regal & Nachschub** zeigt denselben Artikel. Mit **Zur Betriebsübersicht** kommst du ohne Kauf zurück. Ist auch eine deiner Abholungen gefährdet, führt **Zeigen** zum Vertrag und **Lieferungen ↗** zur Lieferung des Fachmarkts.
 
 **Wo hakt es heute?** · Öffne **Hofbuch → Übersicht**. Neun Zeilen zeigen Zahlungsfähigkeit, Wasser, kritische Pflanzen, Personal, offene Aufträge, Lieferungen, Lager, erwartete Ernten und das Wetterrisiko. Jede Zeile hat eine Stufe von **ruhig** bis **dringend** und nennt die Ursache in einem Satz. **Zeigen** führt zur Hofkasse, zur Wirkungskette, zum Personal, zum Lieferplan im Fachmarkt, zu Handel und Vorräten, zur Ernte oder zum Gießplan. Offene Aufträge stehen getrennt nach **in Arbeit**, **warten** und **blockiert**, der erste liegende Auftrag mit seinem Grund. Personal nennt, wie viele im Dienst beschäftigt sind. Reift noch nichts, nennt **Erwartete Ernten**, in wie vielen Nächten frühestens das erste Beet reif ist und welche Kultur es ist. Jede trockene Nacht schiebt das hinaus.
 
@@ -1329,9 +1837,15 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets.
 
-> **In Entwicklung · Warum-Fragen zum ganzen Hof** · Unter **Hofbuch → Übersicht → Ursachen → Betrieb** stehen acht Fragen: **Ergebnis**, **Warenwert**, **Kundschaft**, **Personal**, **Bewässerung**, **Liefervertrag**, **Lager** und **Kühlstrom**. Tippe eine Frage an. Rechts steht die Antwort mit dem Ausgangswert, jeder Ursache und dem Ergebnis, auf den Cent so, wie das Spiel rechnet. Beim Ergebnis wählst du **7 Tage** oder **28 Tage**, beim Warenwert wechselst du mit **‹** und **›** die Ware. **Kundschaft** zeigt je Haushalt, was er in den letzten 7 Tagen bei dir und im Fachmarkt ausgegeben hat, verglichen mit den 7 Tagen davor, und ob seine Stufe im [Kundenbuch](#hofchronik-ansehen-und-stammkunden) ruht. Tippe eine Zeile an, um ihren Rat zu lesen. **Zum Beet** oder **Zum Haus** zeigt den Ort in der Hofansicht. Oben rechts öffnet ein Verweis den passenden Bereich, etwa **Ergebnis**, **Handel** oder das **Haushaltsbuch**. Von dort führt **Zurück zur Frage** zu deiner Frage, Ware und Zeile zurück.
+**Wie viel hat das Wetter gekostet?** Wenn Trockenstress, Staunässe, Frost oder Hagel die Güte oder den Ertrag beeinflussen, wähle am Beet **Wetter**. Dort siehst du die gezählten Nächte oder Hageltreffer, ihre Einzelwirkung und mögliche Schutzmaßnahmen. Würden Frost allein zwei Stück und Hagel allein ein Stück kosten, zieht das Spiel für beide zusammen zwei Stück ab. Für die Güte gilt dieselbe Regel. Ein stärkerer Pflanzenschaden kann den Mengenabzug durch Wetter ganz ersetzen. Über **Rechnung** siehst du, wie etwa Züchtung und Mindesternte das Ergebnis verändern. Die Zähler beschreiben die Vergangenheit. Prüfe deshalb vor dem Gießen den heutigen Bedarf.
+
+**Warum-Fragen zum ganzen Hof** · Unter **Hofbuch → Übersicht → Ursachen → Betrieb** stehen acht Fragen: **Ergebnis**, **Warenwert**, **Kundschaft**, **Personal**, **Bewässerung**, **Liefervertrag**, **Lager** und **Kühlstrom**. Tippe eine Frage an. Rechts steht die Antwort mit dem Ausgangswert, jeder Ursache und dem Ergebnis, auf den Cent so, wie das Spiel rechnet. Beim Ergebnis wählst du **7 Tage** oder **28 Tage**, beim Warenwert wechselst du mit **‹** und **›** die Ware. **Kundschaft** zeigt je Haushalt, was er in den letzten 7 Tagen bei dir und im Fachmarkt ausgegeben hat, verglichen mit den 7 Tagen davor, und ob seine Stufe im [Kundenbuch](#hofchronik-ansehen-und-stammkunden) ruht. Tippe eine Zeile an, um ihren Rat zu lesen. **Zum Beet** oder **Zum Haus** zeigt den Ort in der Hofansicht. Oben rechts öffnet ein Verweis den passenden Bereich, etwa **Ergebnis**, **Handel** oder das **Haushaltsbuch**. Von dort führt **Zurück zur Frage** zu deiner Frage, Ware und Zeile zurück.
 
 **Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager**, **Kasse**, **Ausfall**, **Vertrag** oder **Frost**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen.
+
+**Welche Regel kommt zuerst?** Öffne **Hofbuch → Übersicht → Regeln → Vorrang**. Wähle links einen Auslöser und rechts eine der sechs Stufen. Die Zahl neben der Regel zeigt ihren Platz bei der nächsten Prüfung. Bei gleicher Stufe kommt die ältere Regel zuerst. Selbst **Sofort** wartet auf die volle Stunde. Eine Wasserlieferung kann den Brunnen schon so weit füllen, dass die nächste Regel keine weitere Lieferung vorschlägt. Die Wahl ändert weder dein Kostenlimit noch offene Vorschläge.
+
+**Wasser einteilen** Wähle unter **Regeln → Vorrang** deine Feuchteregel. Unter **Hofverbrauch heute** stellst du ein, bis zu welchem Tagesverbrauch des ganzen Hofs die Regel Gießarbeit vorschlägt oder selbst vergibt. Hast du schon 1 l verbraucht, bleiben bei 10 l Grenze noch 9 l. Braucht ein Beet 10 l, prüft die Regel das nächste. Die Wasserrücklage der Morgenrunde bleibt geschützt. Eine kleinere Gabe kannst du von Hand wählen, auch über die Grenze hinaus. **Frei** entfernt die Grenze. Eine Änderung verwirft offene Vorschläge dieser Regel. Erteilte Aufträge behalten ihre Grenze. Prüfe bei **Aufträge → Gartenroute** vor dem Tausch die Reihenfolge. Gießt du zuerst von Hand, kann für eine spätere Regel das Hoflimit zu knapp sein. Der betroffene Stopp zeigt dann keine Gabe an. Wähle unter **Gießmenge** weniger Wasser oder ändere die Reihenfolge. Erst **Übernehmen** ersetzt den Auftrag.
 
 Bei **Feuchte**, **Ernte**, **Brunnen**, **Ausfall** und [Frost](#bei-nachtfrost-vlies-auflegen) wählst du zwischen **Melden**, **Vorschlagen** und **Selbst**. Ein Vorschlag wie „Beet 4 gießen“ wartet unter **Vorschläge**, bis du **Ausführen** tippst oder ihn mit **×** verwirfst. **Selbst** gibt die Arbeit gleich in Auftrag und lässt Wasser nur bis zum **Kostenlimit** je Tag liefern. In der Liste wechselst du die Arbeitsweise jederzeit.
 
@@ -1347,7 +1861,27 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 **Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund.
 
+**Welchen Pflegeweg nehme ich?** · Öffne **Tagesplanung → Pflegewege vergleichen** und wechsle mit **Wählen** zum nahen oder dringenden Beet, wenn diese Wege von der Runde abweichen. Erst **Pflegeweg starten** gibt den Auftrag frei. Läuft gerade eine Lieferung oder ist das Team unterwegs, siehst du bei jeder Alternative, wie viele Felder auch auf diesen Wegen liegen. **Mehrfach** bedeutet, dass schon mindestens zwei andere Personen über dasselbe Feld gehen. Die Zahlen im Angebot gelten bis zum jeweiligen nächsten Ziel. **Spätere Felder** zeigt dir getrennt die Überschneidungen mit bereits vergebenen Folgewegen, zum Beispiel Miras Weg von der Ausgabe zum Haus, während sie noch einlädt. Die Wege können sich zu unterschiedlichen Zeiten kreuzen. Deshalb bleibt die Gehzeit unverändert.
+
+**Wie begrenze ich einen Pflegeweg?** Öffne **Esc → Bloom Intelligence → Bereiche → Bloom Botany → Pflegegrenzen**. Stelle zum Beispiel 20 Minuten ein und schalte **Gießmenge begrenzen** für 3,00 l ein. Mit **Grenzen speichern** gelten beide Werte für jeden neuen Vergleich unter **Tagesplanung → Pflegewege vergleichen**. Ohne Zeitgrenze lässt du die Minuten auf 0. Eine eingeschaltete Gießgrenze von 0 l erlaubt nur Wege ohne Gießen. Zum reinen Jäten kannst du das Gießen auch in der Morgenrunde ausschalten.
+
+Das Spiel prüft die geschätzte Dauer mit Fußweg und Nachfüllen. Die tatsächliche Dauer kann abweichen. Passt nur der kurze Weg, kannst du ihn selbst bestätigen. Passt keine Variante, kommst du über **Pflegegrenzen prüfen** zurück. Ein lokales Modell erhält nur zulässige Wege zur Wahl. Für den Start brauchen Bloom Botany und Bloom Logistics jeweils Auftragsrecht.
+
+Mit aktiver Gießgrenze bleibt die bewilligte Gabe je Beet auch nach dem Laden die Obergrenze. Bei **Gießen · genau nach Bedarf** wird weniger gegossen, wenn der Boden inzwischen feuchter ist. **Gießen · Vorrat auffüllen** behält die geplante Menge. Änderungen der Pflegegrenzen gelten für neue Vorschläge. Die manuelle Morgenrunde, der Pflanzenrat und die Kurzpflege bleiben unabhängig. Änderst du die Dosis später von Hand im Arbeitsplan, gilt deine neue Vorgabe. Zum Aufheben wähle **Ohne Grenzen** und speichere.
+
+**Wer pflegt die Beete in den nächsten drei Tagen?** Öffne in der Tagesplanung **Pflegewege vergleichen → Pflegedienste**. Du siehst die Schichten und Ausfälle deines Teams. Unter **Zuständigkeit** kannst du für jede Person selbstständige Arbeit, Gießen und Jäten einschalten. Die Wahl gilt auch nach den drei Tagen, bis du sie änderst. Der Gießstopp und die Wasserrücklage der Morgenrunde gelten auch im Dienst. Fürs Jäten zählt die persönliche Freigabe. Das Team prüft vor jeder Aufgabe Bedarf, Vorrang und freie Werkzeuge. Versuchsbeete pflegst du selbst. Der Kalender reserviert keine Kanne und bucht keinen Lohn.
+
 **Was passiert heute Nacht mit den Beeten?** · **Beetprognose prüfen** zeigt, welche Beete bis morgen früh unter ihrem Wasserbedarf bleiben. Solche Beete wachsen in der Nacht nicht. Zieht Regen auf, kannst du Wasser sparen oder reife Beete vorher ernten. Auch Nichtstun nennt seinen Preis, etwa **3 Beete wachsen heute Nacht nicht**.
+
+**Wann lohnt es sich, mit dem Verkauf zu warten?** Öffne **Esc → Bloom Intelligence → Bereiche → Bloom World**, wähle **Täglich automatisch** und aktiviere **Eigene Preisgrenzen der Nachbarhöfe**. Die Wahl gilt ab dem nächsten Anbau. Bereits geplante Lieferungen behalten ihre Bedingungen.
+
+Unter **Talgeschehen → Preisversuche** siehst du, ob eine Partie den Mindestpreis erreicht hat. Hof Lindenau setzt auf Menge, die Gärtnerei Sonnenhang auf Premiumpreise und der Bachwiesenhof orientiert sich am Wettbewerb. Liegt das regionale Gebot unter dem verlangten Gesamtbetrag, bleibt die Ware zunächst im Lager. Dann erhöht sie das Angebot am Markt heute noch nicht. Bei durchgehendem Betrieb wird sie spätestens zwei Tage später oder am letzten haltbaren Tag abgegeben. Bleibt die Betriebsplanung länger aus, kann ein bereits gelagerter Posten verderben. Der ausgewiesene Betrag nach Saat berücksichtigt anteilige Saatkosten. Löhne und weitere Betriebskosten fehlen noch.
+
+**Welche Kultur lohnt sich für den nächsten Anbau?** Unter **Talgeschehen → Preisversuche → Verkaufsbelege** wählst du einen Betrieb. **Abnahmen** zeigt seine letzten sechs bezahlten Lieferungen. Du siehst den Erlös für die ganze Partie, die Nachfrage und das Angebot unmittelbar vor der Lieferung. Abgelehnte Gebote und verdorbene Ware zählen nicht als Verkäufe. Bei älteren Höfen bleibt die bisherige Summe erhalten. Die Einzelbelege beginnen mit der nächsten Abnahme.
+
+**Anbauvergleich** zeigt heute bis zu drei geeignete Kulturen des gewählten Betriebs. Das heutige Marktgebot je Stück zählt doppelt, der eigene durchschnittliche Stückerlös für diese Kultur einfach. Dabei zählen nur Verkäufe zu wechselnden Preisen aus den sechs Belegen. Fehlt ein solcher Verkauf, zählt allein das heutige Gebot. Vom Schätzwert gehen anteilige Saatkosten und bei erneutem Anbau derselben Kultur ein Abschlag ab. Der Vergleich zeigt den Rest je Stück und Anbautag. Der spätere Preis kann sich ändern.
+
+Mit **Absatz für alle drei Höfe** lässt du jeden Betrieb diese Regel ab seiner nächsten Aussaat auf seine eigenen Belege anwenden. Dafür müssen Marktpreise, eigene Preisgrenzen und die automatische Tagesplanung mit Auftragsrecht aktiv sein. Ohne diese Wahl orientiert sich der Anbau wie bisher am Vortagespreis und an der Reifezeit. Laufende Kulturen bleiben erhalten. Die Wahl ist ohne lokales Modell möglich.
 
 **Was tut das Tal von selbst?** · Wähle unter **Bereiche** bei **Bloom Economy** und **Bloom World** den Modus **Täglich automatisch**. Dann fragt das Dorf jeden Morgen eine Ware besonders nach, und drei Nachbarbetriebe bauen eigene Kulturen an. Für die gefragte Ware bieten Haushalte am Hofstand etwas mehr. Du erkennst sie am Hinweis **heute gefragt**. Liefert ein Nachbarbetrieb an den Regionalmarkt, gibt der Preis dieser Ware kurz nach. Der Talbote kündigt die Lieferung am Vortag an. Der Reiter **Talgeschehen** zeigt die gefragte Ware, die Kulturen der Nachbarn und die letzten Entscheidungen mit ihrer Quelle.
 
@@ -1357,7 +1891,9 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
+Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
+
+**Was bringt die neue Jahreszeit?** · Am ersten Morgen einer neuen Jahreszeit meldet die Hofpost etwa **Sommer im Tal**. Sie nennt die Saisonware, die im Dorf jetzt mehr bringt, bei aktivem Markt mit dem Aufschlag, zum Beispiel 12 %. Was auf deinen Beeten wächst, steht zuerst. Dazu nennt sie die Abteilungen, die der Fachmarkt wieder führt oder bis zu ihrer nächsten Saison zurücknimmt. **Ansehen** öffnet den Talboten, der an diesem Tag unter dem Wetter eine eigene Zeile wie **Sommeranfang im Tal** trägt. Die Meldung bucht nichts und bleibt unter **Mehr › Nachrichten**.
 
 **Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller.
 
@@ -1367,7 +1903,7 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 ### Wie bewegen sich die Preise im Tal?
 
-> **In Entwicklung nach Windows 1.4.0.0 · Börse im Tal** · Auf einem neuen Hof hat jede Ware einen eigenen **Kurs**, ähnlich wie eine Aktie. Er bestimmt die **Nachfrage am Markt** und damit Marktpreis, Gebote am Hofstand und Anfragen. Jede Nacht bewegt er sich: Er behält etwas Schwung vom Vortag, kehrt langsam zur Mitte zurück und schwankt ein wenig. Dazu kommen **Marktmeldungen**, die einige Tage wirken: **Knappheit** nach Ernteausfällen im Tal, **Überangebot** nach großen Verkäufen, einer guten Ernte im Umland oder einer Lieferung eines Nachbarbetriebs, **Saisonwechsel**, **Nachfrage** von Haushalten und Betrieben im Dorf, **Erholung** nach einem tiefen Kurs und **Gewinnmitnahme** nach einem hohen. Der Kurs liegt höchstens 18 % über oder unter dem Mittel und ändert sich je Nacht um höchstens 6 %. Tagsüber bleibt er fest, damit Gebote und Anfragen des Tages gelten.
+> **In Entwicklung auf main · Börse im Tal** · Auf einem neuen Hof hat jede Ware einen eigenen **Kurs**, ähnlich wie eine Aktie. Er bestimmt die **Nachfrage am Markt** und damit Marktpreis, Gebote am Hofstand und Anfragen. Jede Nacht bewegt er sich: Er behält etwas Schwung vom Vortag, kehrt langsam zur Mitte zurück und schwankt ein wenig. Dazu kommen **Marktmeldungen**, die einige Tage wirken: **Knappheit** nach Ernteausfällen im Tal, **Überangebot** nach großen Verkäufen, einer guten Ernte im Umland oder einer Lieferung eines Nachbarbetriebs, **Saisonwechsel**, **Nachfrage** von Haushalten und Betrieben im Dorf, **Erholung** nach einem tiefen Kurs und **Gewinnmitnahme** nach einem hohen. Der Kurs liegt höchstens 18 % über oder unter dem Mittel und ändert sich je Nacht um höchstens 6 %. Tagsüber bleibt er fest, damit Gebote und Anfragen des Tages gelten.
 >
 > Öffne **J → Der Talbote**. Die erste Zeile **Börse · Talindex** führt zum Fenster **Börse im Tal**. Die Hofsuche findet es unter „Börse“, „Kurs“ oder „Talindex“. Oben steht der **Talindex**, der mittlere Kurs aller Waren, mit dem Verlauf der letzten bis zu 28 Tage. Unter **Heute** stehen der Wochenmarkt und die laufenden Meldungen mit dem heutigen Kurs der Ware. Unter **Morgen** steht die Meldung, die morgen früh beginnt, darunter die größten Bewegungen der letzten Nacht.
 >
@@ -1379,17 +1915,36 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 ## Lokales Sprachmodell einrichten
 
-> **In Entwicklung · Einrichtung im Spiel**
-> Der Windows-Download 1.4.0.0 nutzt weiterhin das [Startskript](../../native/TalTests/SPIELSTART.txt). Für den neuen Zugang öffnest du **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**.
->
-> 1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
-> 2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
-> 3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
-> 4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+**Einrichtung im Spiel**
+
+Öffne **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**. Das [Startskript](../../native/TalTests/SPIELSTART.txt) bleibt der Weg von Hand.
+
+1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
+2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
+3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
+4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Meldet der Dienst während deiner Frage einen Fehler, kehrst du zur Pflege desselben Beets zurück. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+
+**Schon mit dem Startskript heruntergeladen?** Ohne `-Ordner` legt das Skript die Dateien in `Lokale-Modelle` neben dem Skript ab. Gib im Explorer `%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle` ein. Lege den Ordner bei Bedarf an. Kopiere das ungeöffnete ZIP-Archiv des CPU-Dienstes und alle GGUF-Dateien deines Profils dorthin. Wähle im Spiel dasselbe Profil und **Offline starten**. Mit diesem Befehl prüfst du das kleine CPU-Paket im Modellordner des Spiels ohne Download oder Dienststart.
+
+```powershell
+.\Start-Modell.ps1 -Profil Klein -Ordner "$env:LOCALAPPDATA\Bloom-Prosper\Lokale-Modelle" -Pruefen
+```
+
+**Noch ungespeicherte Änderungen?** Wähle **Verbindung prüfen** oder **Leistung prüfen** und speichere das Geräteprofil, bevor du zur Einrichtung zurückkehrst. Mit **Geräteentwurf verwerfen** gehst du stattdessen zu den gespeicherten Werten zurück. Kontrolliere besonders den Port. Beide Wege lassen den Dienst unangetastet.
+
+**Während des Starts** · Wenn das Spiel den CPU-Dienst selbst gestartet und geprüft hat, speichert es die Verbindung automatisch. Änderst du das Geräteprofil während des Starts oder wechselst du den Hof, entfällt die automatische Übernahme für diesen Start. Das gilt auch dann, wenn du die Änderung zurücknimmst. Läuft bereits ein Dienst mit derselben Kennung, bleibt dein Profil erhalten. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Wähle unter **Leistung und Test** passend zu deinem Dienst **CPU**, **GPU** oder **Hybrid** und klicke auf **Geräteprofil speichern**.
+
+**Was erfährt das Modell über mein Beet?** Unter **Bereiche → Pflanzengesundheit → Aus** entfallen die Pflanzensprechstunde und die schnelle Behandlung in **Bloom Botany**. Am Beet bleibt der freigegebene Pflanzenrat erreichbar. Erst **Lokalen Rat fragen** sendet die Standort- und Wasserwerte mit den passenden Auswahlmöglichkeiten. Ein Befall, die letzte Pflege und die vorgeschlagene Blattbehandlung bleiben dann im Spiel. Messwerte kannst du weiter ansehen und die Pflege selbst bestätigen.
+
+**Wie gebe ich dem Ort oder einer Person einen neuen Namen?** Unter **Bloom Intelligence → Bereiche → Bloom Creative** wählst du **Analyse** und **Vorschläge**. Öffne mit aktivem lokalen Modell **Karte → Ortsentwicklung → Namen**. Wähle **Ort** oder **Person** und klicke auf **Namen vorschlagen**. Erst **Namen übernehmen** ändert die Bezeichnung. **Anderer Vorschlag** fragt erneut an. Ein Abbruch ändert den bereits bestätigten Namen nicht. Beim Wechsel zu **Nur lesen** entfällt der Reiter, bereits bestätigte Namen bleiben bestehen.
 
 Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Das Spiel schlägt dafür passende Handlungen vor.
 
 Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers die Kennung und den Port unter **Lokales Modell → Verbindung** ab. Aktiviere **Lokale Anfragen zulassen** und wähle **Geräteprofil speichern**. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
+
+**Wer wählt den ersten Schritt?** Unter **Esc → Bloom Intelligence → Bereiche → Arbeitsplanung** lässt **Nur lesen** die Reihenfolge der Morgenrunde in deiner Hand. Mit **Analyse → Vorschläge** und einem freigegebenen lokalen Modell kannst du in einer passenden Runde mit mehreren Schritten eine **Lokale Empfehlung für Schritt 1** anfordern. Du kannst danach umsortieren und startest die Arbeit selbst.
+
+Unter **Bloom Advisor** kannst du mit **Vorschläge** die Hinweise des Hofrats in der Tagesplanung vergleichen. Willst du einen davon öffnen, führt **Freigabe prüfen** zur Einstellung **Hinweis nach Zustimmung öffnen**. Wähle dazu **Klassisch** oder **Entscheidung**. Das Öffnen startet keine Arbeit.
 
 **Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel.
 
@@ -1411,13 +1966,19 @@ Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. 
 
 ### Das lokale Modell testen
 
-Starte den lokalen Dienst. Öffne **Esc → Bloom Intelligence → Lokales Modell**. Erlaube lokale Anfragen, speichere das Geräteprofil und wähle **Benchmark starten**. Sechs Testfragen prüfen, ob dein aktuelles Modell rechtzeitig eine erlaubte Antwort liefert. Wenn alle sechs Antworten gültig sind, prüft das Spiel, ob mit drei Sekunden mehr Antworten rechtzeitig eintreffen. Bringt das mehr Treffer und lässt dein Dienstlimit drei Sekunden zu, empfiehlt es **Gartenhilfe · 3 s**. Klicke auf **Geräteprofil speichern**, bevor du erneut testest. Die Wahl betrifft Pflanzenrat, Sitzplatz und Morgenrunde. Die gespeicherten Grenzen findest du über **F1**. Du kannst jederzeit selbst wählen. **Test abbrechen** beendet die Probe. Dein Hof und die Einstellungen bleiben unverändert.
+Starte den lokalen Dienst. Öffne **Esc → Bloom Intelligence → Lokales Modell**. Erlaube lokale Anfragen, speichere das Geräteprofil und wähle **Leistung und Test → Benchmark starten**. Sechs Testfragen prüfen, ob dein aktuelles Modell rechtzeitig eine erlaubte Antwort liefert. Wenn alle sechs Antworten gültig sind, prüft das Spiel, ob mit drei Sekunden mehr Antworten rechtzeitig eintreffen. Bringt das mehr Treffer und lässt dein Dienstlimit drei Sekunden zu, empfiehlt es **Gartenhilfe · 3 s**. Klicke auf **Geräteprofil speichern**, bevor du erneut testest. Die Wahl betrifft Pflanzenrat, Sitzplatz und Morgenrunde. Die gespeicherten Grenzen findest du über **F1**. Du kannst jederzeit selbst wählen. **Test abbrechen** beendet die Probe. Dein Hof und die Einstellungen bleiben unverändert.
 
-Steht dort **F1 zum Ergebnis**, drücke **F1** für die Erklärung. Sie gilt für die letzte Probe, solange du im selben Reiter und Profil bleibst. Jede Frage hat einschließlich Wartezeit höchstens sechs Sekunden. Ein kürzeres Dienstlimit gilt auch im Test. Schon die erste Überschreitung beendet die Reihe. Ein neuer Test beginnt wieder bei der ersten Frage. Versuche es bei geringerer Last erneut oder wähle unter **Bereiche** für das gewünschte Modul **Klassisch**. Eine gültige Antwort kann schon für die Gartenhilfe zu spät sein, obwohl der Test noch läuft. Fehlt die Verbindung, prüfe Dienst, Modellnamen und Port. Bei einer unzulässigen Auswahl prüfe das Modell.
+Steht dort **F1 zum Ergebnis**, drücke **F1** für die Erklärung. Während der Messung bricht ein Wechsel zu **Verbindung** den Test ab. Nach Abschluss kannst du dort den Dienst prüfen und mit unverändertem Profil zu **Leistung und Test** zurückkehren. Wenn du **Einrichtung** wählst, das Profil änderst oder die Modellansicht schließt, verfällt das Ergebnis. Jede Frage hat einschließlich Wartezeit höchstens sechs Sekunden. Ein kürzeres Dienstlimit gilt auch im Test. Schon die erste Überschreitung beendet die Reihe. Ein neuer Test beginnt wieder bei der ersten Frage. Versuche es bei geringerer Last erneut oder wähle unter **Bereiche** für das gewünschte Modul **Klassisch**. Eine gültige Antwort kann schon für die Gartenhilfe zu spät sein, obwohl der Test noch läuft. Fehlt die Verbindung, prüfe Dienst, Modellnamen und Port. Bei einer unzulässigen Auswahl prüfe das Modell.
 
 **Eine Beratung zurückziehen** · Änderst du unter **Esc → Bloom Intelligence → Bereiche** eine Moduleinstellung, verlieren offene Modellaufträge des Hofs ihre Freigabe. Wartende Gartenfragen werden entfernt. Eine laufende Anfrage erhält ein Abbruchsignal. Bereits versandte Daten kann das Spiel nicht zurückholen. Auch wenn du zurückschaltest, musst du deine Frage neu stellen. Speicherst du die Einstellungen unverändert, laufen deine Fragen weiter. Die Geräteprobe läuft unabhängig davon.
 
 Wenn du den Dienst selbst startest, begrenzt `--cache-ram 0` den zusätzlichen Speicherbedarf beim Verarbeiten von Anfragen.
+
+## Was zeigen dir die Figuren?
+
+> **In Entwicklung auf main** · Die Figuren zeigen mit dem Körper, was sie gerade erleben. Wer eine Weile still steht, verlagert das Gewicht auf ein Bein und wechselt es nach einigen Sekunden. Nach dem Hacken, Jäten oder Ernten streckt sich deine Figur einmal. In der Mittagshitze wischt sie sich über die Stirn und hält die Hand gegen die Sonne, bei Schnee und Frost reibt sie die Hände oder steckt sie in die Taschen. Ist sie sehr müde, lässt sie Schultern und Kopf etwas hängen und stemmt öfter die Hände in die Hüften oder ins Kreuz, nach einer Pause richtet sie sich wieder auf. Kommt jemand auf deine Figur zu, schauen beide hin und nicken sich kurz zu. Unterwegs laufen die Figuren an Ecken einen Bogen. Kommen sich zwei auf demselben Weg entgegen, halten sich beide rechts, neben einer Mauer oder einem Zaun nur ein kleines Stück. Um jemanden, der im Weg steht, gehen sie herum, und wer gerade nichts zu tun hat, macht einen kleinen Schritt Platz. Beim Strauß binden, Löwenzahn pflücken, Trinken und Essen arbeiten die Hände sichtbar mit. Dauer und Ablauf der Arbeit ändern sich dadurch nicht. Was deine Hühner im Auslauf zeigen, steht unter [Hühner im Auslauf](#was-zeigen-dir-die-hühner-im-auslauf).
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Ton und Musik
 
@@ -1437,7 +1998,11 @@ Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleibe
 
 **Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
 
-> **In Entwicklung auf main** · Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, weht Sturm durch eine Düse. Auf der [Windkarte](#wo-steht-ein-beet-windgeschützt) ist sie golden markiert. Düngen, Jäten und Bauen haben eigene Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp, und beim Montieren rastet die Ratsche.
+Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, weht Sturm durch eine Düse. Auf der [Windkarte](#wo-steht-ein-beet-windgeschützt) ist sie golden markiert. Düngen, Jäten und Bauen haben eigene Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp, und beim Montieren rastet die Ratsche.
+
+**Die nächsten Aufträge finden** · Schalte unter **F4** die **Ausführliche Arbeitsliste** ein und speichere das Profil. Mit **U** siehst du die Reihenfolge für jede Person. Blättere mit **Weiter** und klicke auf die Meterangabe, um zum Ziel zu schauen. **Arbeitsplan** führt zurück zu den üblichen Aktionen wie Abbrechen. Unter **Meldungen** kannst du nachlesen, warum es an einer Stelle hakt.
+
+**Hinweise dosieren** · Unter **Mehr → Möglichkeiten** lässt **Ohne Vorschau** die verfügbaren und bereits bekannten Wege sichtbar. Wiederholt sich derselbe Hinweis am selben Tag für dasselbe Ziel, steigt die Zahl an der Karte. **Später** lässt sie ungelesen im Verlauf. Ein anderes Ziel kann eine eigene Karte auslösen.
 
 Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
 
@@ -1446,6 +2011,8 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 ## Bedienung und Kamera
 
 **Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Fehlt Saatgut, legt **Fachmarkt** die fehlenden Portionen auf deine Liste, höchstens so viele, wie am Regal liegen und deine Kasse bezahlen kann. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**.
+
+**Ein eigenes Vorhaben pausieren** · Über **Mehr → Möglichkeiten → Eigene Vorhaben** wählst du ein Ziel. Mit **Frei spielen** blendest du den Hinweis aus und kehrst zum Hof zurück. Ist Ware heute fällig, kannst du sie in der Zielauswahl unter **Im Betrieb prüfen** nachsehen. Nach dem Laden findest du deine Wahl über **Mehr → Möglichkeiten → Vorhaben pausiert → Wieder anheften**. Mit **Vorhaben abwählen** löschst du die Wahl.
 
 **Was steht heute an?** · Läuft dein Hof, bleibt die Zeile stehen und heißt **Heute am Hof**. Sie nennt immer nur eine Sache. Wenn Vlies die gefährdeten Beete vor der heutigen Frostnacht retten kann und das Geld dafür reicht, hat der Frostschutz Vorrang. Danach erinnert dich die Zeile an die nächste dringende Arbeit. Ernte reife Beete und Apfelbäume, verkaufe Ware, die heute Nacht verdirbt, und schaffe bei vollem Lager Platz. Gieße Beete und Apfelbäume mit trockenen Wurzeln, versorge den Stall und sammle Eier ein. Danach kannst du jäten, freie Beete besäen, den bezahlten Einkauf abholen, fehlendes Saatgut oder Futter kaufen und die übrige Ernte verkaufen.
 
@@ -1458,6 +2025,12 @@ Arbeit, die Mira oder Angestellte im Dienst schon übernehmen, lässt sie aus, e
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
+
+### Tasten ansehen und ändern
+
+> **In Entwicklung auf main** · Unter **F4 → Alle Tasten** oder im Hauptmenü unter **Einstellungen → Tastenbelegung** stehen alle Tasten auf einer Seite, links für Menüs und Fenster, rechts für Kamera und Ansicht. Klicke auf eine Zeile und drücke die neue Taste. Belegbar sind Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 und Nummernblock +/− ohne Umschalt, Strg oder Alt. Ist die Taste schon vergeben, nennt das Spiel die Funktion, die sie hat, etwa „Kamera vor“. **R** bleibt zum Drehen beim Bauen frei. **Esc** oder ein zweiter Klick auf die Zeile bricht ab.
+>
+> Jede Änderung gilt sofort für das gewählte Profil unter **F4** und gehört zu diesem Rechner, nicht zum Spielstand. Eine geänderte Zeile nennt ihre Standardtaste. **Standardtasten** setzt nur die Tasten zurück, Schrift, Kontrast und Fenster bleiben.
 
 ### Schaltflächen lesen
 
@@ -1485,6 +2058,7 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 - Text mit Pfeil ohne Fläche führt in ein anderes Fenster (↗) oder zurück (←). Solche Verweise stehen vor allem oben im Fensterkopf. Das **Spielmenü** unter **Esc** ist eine kurze Liste mit **Weiterspielen** als einziger hervorgehobener Schaltfläche, das **Hofbuch** führt links über seine Seiten.
 - Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
 - Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
+- Zeigst du auf einen Eintrag unter **Mehr** oder in der Kartenansicht, nennt der Hinweis seinen Zweck, etwa bei **Gelände**, **Hofbuch** oder **Figur verfolgen**. Neben der Karte stehen Blickrichtung und Neigung der Kamera als „032° / 33°“. Zeigst du auf den Kompass, nennt der Hinweis beides in Worten, etwa „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“. Bricht ein Text um, bleiben Zahl und Einheit wie „21 °C“ oder „12,50 €“ in derselben Zeile.
 
 ### Handgriffe am Objekt
 
@@ -1502,11 +2076,25 @@ Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstal
 
 **Nahansicht** · Klicke während der Arbeit unten links auf den Namen. Drehe mit Q und E und sieh zu, wie die Figur den Boden lockert, sät oder gießt. Mit **F** kehrst du zur vorherigen Perspektive zurück. Die Belegung lässt sich unter F4 ändern.
 
+Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Bügel, die andere führt den hinteren Griff. Beim Schneiden folgen beide Hände der Bewegung der Schere. Mit **Folgen** kannst du an einer Böschung den freien Gang mit dem Rückweg vom Brunnen oder einer Ernte mit vollem Korb vergleichen. Die Figur passt Schritte und Körperhaltung an die Last an.
+
 **F10** schaltet die Oberfläche aus, pausiert die Simulation und lässt die Kamera frei. F10 oder Esc beendet den Modus. Er legt keine Bilddatei an.
 
 **Bessere Sicht** · Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.
 
 Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
+
+Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
+
+> **In Entwicklung auf main · Zweige am Bildrand** · Unter **Menü → Grafik und Leistung → Laubrahmen** hängen in der üblichen Schrägsicht zwei Zweige eines Apfelbaums an den oberen Bildecken, links dichtes Laub, rechts ein Zweig mit Äpfeln. Sie bewegen sich im Wind und folgen der Jahreszeit: Im Frühling blühen sie, im Winter bleibt kahles Holz. Wenn du heranzoomst, von oben auf den Hof schaust oder weit hinausfährst, ziehen sie sich aus dem Bild zurück. Die Bildmitte bleibt immer frei. Ab dem Profil **Mittel** ist der Laubrahmen eingeschaltet, mit **Aus** verschwindet er ganz. Klicks im Hof und deinen Spielstand berührt er nicht.
+
+### Aus den Augen deiner Figur
+
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Den Blick drehst du mit **Q** und **E**, **↑** hebt ihn und **↓** senkt ihn. Mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen geht es auch mit Maus und Touchpad.
+
+Ein Rechtsklick auf ein Objekt öffnet wie gewohnt die [Handgriffe](#handgriffe-am-objekt). Deine Bäuerin geht hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit zum Objekt. Drehst du selbst, hat das Vorrang. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
+
+**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **H**, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
 
 ## Weitere Spielhilfen
 

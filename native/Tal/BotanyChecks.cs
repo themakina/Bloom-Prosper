@@ -54,6 +54,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Eintrag FL-230");yield return 0;yield return 0;Shot("buch-hinweis");  // ↳ Löst „Eintrag FL-230“ im Test aus
         Must(!Ui.Named("Zur Aussaat")&&before.SequenceEqual(ValleyStore.Encode(V)),"Hinweis ohne Vermehrung oder Kauf");  // ↳ Prüft „Hinweis ohne Vermehrung oder Kauf“
         Hit("Alle anzeigen");yield return 0;  // ↳ Löst „Alle anzeigen“ im Test aus
+        Text("plant-name","peperoni");yield return 0;Hit("Eintrag FL-341");yield return 0;yield return 0;  // ↳ Findet das Cayenne-Chili unter seinem Handelsnamen (BP-035.03).
+        Must(Ui.Shows("Buchsaat chili")&&Ui.Shows("Zur Aussaat")&&!Ui.Shows("Buchsaat paprika"),"Cayenne-Chili mit eigener Saat");  // ↳ Die Kulturform zeigt Kauf und Aussaat ihrer eigenen Beetkultur, ohne zu klicken.
+        Text("plant-name","chili");yield return 0;Hit("Eintrag FL-029");yield return 0;yield return 0;  // ↳ Öffnet den Sammelnamen der Gattung.
+        Must(!Ui.Shows("Buchsaat chili")&&!Ui.Shows("Zur Aussaat")&&before.SequenceEqual(ValleyStore.Encode(V)),"Chili als Gattung ohne Saat");  // ↳ Die Gattung bietet weder Kauf noch Aussaat an.
+        Hit("Alle anzeigen");yield return 0;  // ↳ Hebt die Suche wieder auf.
         Text("plant-name","gartenerbse");yield return 0;Hit("Eintrag FL-047");yield return 0;  // ↳ Ruft Text auf
         Text("plant-note","Saat für das nächste Frühjahr");  // ↳ Ruft Text auf
         Hit("Pflanze merken");yield return 0;  // ↳ Löst „Pflanze merken“ im Test aus
@@ -83,13 +88,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Inspect(tile.Id,false);yield return 0;yield return 0;Shot("buch-saat");  // ↳ Ruft Inspect auf
         Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
         Must(V.FreeSeed("pea")==1&&V.Stock==0&&V.F.Tiles.Single().Crop=="","Ernteverzicht");  // ↳ Prüft „Ernteverzicht“
-        GD.Print("OK PFLANZENBUCH · Suche, Vergleich, Pilzwarnung, Favorit, Notiz, Kauf, Einzelexemplar, Durchreifen, Laden, eigene Saat");  // ↳ Gibt "OK PFLANZENBUCH · Suche,… aus
+        GD.Print("OK PFLANZENBUCH · Suche, Peperoni mit Saat und Chili als Gattung ohne Saat, Vergleich, Pilzwarnung, Favorit, Notiz, Kauf, Einzelexemplar, Durchreifen, Laden, eigene Saat");  // ↳ Meldet die geprüften Wege im Pflanzenbuch.
         phase="Gemüsegarten";  // ↳ Setzt phase auf "Gemüsegarten"
-        LoadWorld(Valley.Create(263));V.F.Money=500;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        LoadWorld(Valley.Create(263));V.F.Money=700;  // ↳ Frischer Hof mit genug Geld für die Saat aller neuen Kulturen und danach die Einkochküche.
         int n=0;  // ↳ Initialisiert n mit 0
+        // Sieben Spalten von −4 bis 8 m und sechs Reihen von 0 bis 10 m bleiben auf der eigenen Parzelle und frei von der
+        // späteren Küche bei (−10, 6). Mit 44 Beetkulturen reichen fünf Spalten nicht mehr bis zur Grundstücksgrenze bei 11 m.
+        var spots=Enumerable.Range(0,42).Select(i=>new Cell((i%7-2)*2,i/7*2)).GetEnumerator();  // ↳ Feste Reihenfolge der Beetplätze im Abstand von 2 m.
         foreach(var p in Valley.Atlas.Profiles.Values.Where(p=>p.Added)){  // ↳ Verarbeitet jedes p aus Valley.Atlas.Profiles.Values.Where(p=>p…
-            var at=new Cell((n%5-2)*2,n/5*2);n++;  // ↳ Initialisiert at mit ein neues Objekt vom Typ Cell
-            Work(V.Order("hoe",at));Work(V.Buy(p.Key));Work(V.Order("sow",at,p.Key));  // ↳ Ruft Work mit V.Order("hoe",at) auf
+            Result hoe;  // ↳ Antwort des Hackauftrags am nächsten Platz.
+            do{Must(spots.MoveNext(),"Freier Beetplatz für "+p.Key);hoe=V.Order("hoe",spots.Current);}while(!hoe.Ok);  // ↳ Überspringt Plätze, an denen schon ein Hofobjekt steht.
+            var at=spots.Current;n++;Drain();  // ↳ Führt das Hacken am gefundenen Platz aus und zählt die Kultur.
+            Work(V.Buy(p.Key));Work(V.Order("sow",at,p.Key));  // ↳ Kauft die Saat der neuen Kultur und sät sie ins frische Beet.
         }  // ↳ Ende von Schleife über Valley.Atlas.Profiles.Values…
         for(int i=0;i<15&&V.F.Tiles.Any(t=>!t.Ready);i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<15&&V.F.Tiles.Any(t=>!t.Ready)
         int added=Valley.Atlas.Profiles.Values.Count(p=>p.Added);  // ↳ Initialisiert added mit Valley.Atlas.Profiles.Values.Count(p=>p…
@@ -111,7 +121,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var roots=V.F.Tiles.Single(t=>t.Crop=="beet");  // ↳ Initialisiert roots mit den eindeutigen Treffer aus V.F.Tiles
         Work(V.Order("harvest",V.By(roots.Id)!.At));  // ↳ Ruft Work auf
         Must(V.Diary.Picks["beet"].Units==2,"Hofbilanz");  // ↳ Prüft „Hofbilanz“
-        Must(V.Build("kitchen",new(-10,6)).Ok,"Küche");  // ↳ Prüft „Küche“
+        var kitchen=V.Build("kitchen",new(-10,6));Must(kitchen.Ok,"Küche · "+kitchen.Message);  // ↳ Baut die Einkochküche und nennt bei einer Ablehnung den Grund.
         Open("preserves");Selected=V.At(new(-10,6))!.Id;yield return 0;  // ↳ Ruft Open mit "preserves" auf
         Hit("Gartenrezepte");yield return 0;Hit("Gartenrezepte");yield return 0;yield return 0;  // ↳ Löst „Gartenrezepte“ im Test aus
         Shot("buch-rezepte");  // ↳ Ruft Shot mit "buch-rezepte" auf

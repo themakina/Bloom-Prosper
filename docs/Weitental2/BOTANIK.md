@@ -1,6 +1,6 @@
 # Das Pflanzenbuch im Hofalltag
 
-**Windows x64 · 1.4.0.0**
+**Windows x64 · 1.6.0.0**
 
 Du möchtest wissen, was du anbauen kannst? Öffne **Saatgut → Pflanzenbuch** und wähle **Im Spiel**. Suchst du eine bestimmte Sorte auf einer Saatguttüte, beginne unter **Handel → Hofatlas → Sorten**. Dort siehst du, ob du die zugehörige Kultur im Fachmarkt findest.
 
@@ -18,11 +18,15 @@ Im Hofatlas zeigt **Nur im Spiel** unter **Sorten** die neun spielbaren Obstsort
 | Vertus 2 | Im Pflanzenbuch öffnet sich Wirsing. Wirsing und Blumenkohl gehören zur Art *Brassica oleracea*. Beide haben einen eigenen Eintrag zum Nachschlagen. |
 | Delikett | Der Eintrag führt zur Zuckererbse. Die gewöhnliche Erbse hat eine andere Pflanzenkennung. Deshalb wird hier keine Ersatzsaat angeboten. |
 
+In Entwicklung auf main steht der Name **Rose** für die Gartenrose *Rosa × hybrida*, eine Hybride aus Edel-, Beet- und Strauchrosen. Die Hagebutte bleibt bei der Gattung *Rosa*. Neu ist **Lilie** für die Madonnenlilie *Lilium candidum*. Beide wachsen als [Schnittblumen](SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten) im Beet. **Löwenzahn** steht jetzt für den Gewöhnlichen Löwenzahn *Taraxacum officinale* als Art, nicht mehr für die ganze Gattung. **Zinnie** (*Zinnia elegans*) und **Schmuckkörbchen** (*Cosmos bipinnatus*) standen schon als Arten im Pflanzenbuch und wachsen jetzt als Schnittblumen im Beet.
+
 Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Entscheidend ist die genaue Zuordnung im Pflanzenbuch. Die übrigen 90 Karten dienen zum Nachschlagen. Die Saatgutnamen haben keine eigenen Anbauwerte. Mehr dazu unter [Welche Sorten kann ich anbauen?](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen).
+
+**Paprika, Chili und Peperoni** · Paprika ist im Pflanzenbuch die Art *Capsicum annuum*. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art und keine eigenen Arten. Chili steht für die scharfen Früchte mehrerer Capsicum-Arten. Dieser Eintrag dient nur zum Nachschlagen und bietet keine Saat an. Suchst du nach „Peperoni“ oder „Cayenne“, öffnet sich das Cayenne-Chili mit **Saat kaufen** und **Aussaat**. Im Hofatlas führen California Wonder, Pusztagold und Yolo Wonder B zur Paprikasaat. Damit gelangst du über 61 Saatgutnamen zu 21 Grundkulturen. Lemon Drop, Bhut Jolokia Red und Trinidad Moruga Scorpion gehören zu anderen Capsicum-Arten. Bendigo F1 und Thor F1 sind als Block- und Spitzpaprika eingetragen. Diese Karten bleiben zum Nachschlagen.
 
 ## Die Obstwiese
 
-Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel.
+Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel. In Entwicklung auf main kommen je zwei Sorten Birne (*Pyrus communis*) und Süßkirsche (*Prunus avium*) hinzu.
 
 **Beispiel Discovery.** Der Jungbaum kostet beim direkten Pflanzen 19,95 €. Er trägt im Sommer frühestens nach sieben Wachstumstagen. Bis zur nächsten Ernte braucht er mindestens fünf weitere Wachstumstage. Halte den Baum feucht. Außerhalb des Winters zählt ein Tag mit Wasser als Wachstumstag.
 
@@ -40,6 +44,8 @@ Suche im Pflanzenbuch nach „Beta vulgaris“. Wähle bei Mangold **Vergleich m
 | Rote Bete | 4 Wachstumstagen | 1 | 12 Spieltage |
 
 Willst du mehrfach schneiden, plane Platz für Mangold ein. Wenn du eine Lieferung erst später erfüllen möchtest, lässt dir Rote Bete mehr Zeit. Du kannst sie auch zu Bete im Glas verarbeiten.
+
+Auch Brokkoli, Grünkohl, Kohlrabi und der neue Romanesco gehören zu einer Art, *Brassica oleracea*. Nach Kohl und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Die Rainfarn-Phacelia unterbricht diese Pause nicht. [Wann darf wieder Kohl ins Beet?](SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)
 
 Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und öffne **Kosten und Erlös**. Das Buch rechnet mit einer vollen ersten Ernte auf 4 m² zum heutigen Dorfpreis und zieht die Saatkosten ab. Bei enger Saat setzt die Vorschau Güte B an, sonst Güte A. Die angebotene Menge beeinflusst den Stückpreis. Weitere Schnitte, Wege, Dünger, Käuferbudget und Ernteausfälle musst du selbst einplanen.
 
@@ -66,19 +72,21 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 
 ## Welchen Zahlen kann man welche Bedeutung geben?
 
-| Bereich | Windows 1.4.0.0 | Bedeutung |
+| Bereich | Windows 1.6.0.0 | Bedeutung |
 | --- | ---: | --- |
-| Namen im Pflanzenbuch | 340 | 331 Pflanzenbegriffe, 8 Pilze und 1 Flechte |
-| Zugeordnete Taxa | 276 | Mehrere Namen können zur selben Art gehören. Auch Gattungen und Sammelbegriffe zählen mit. |
-| Namen mit eigenem Spielprofil | 36 | 30 Beetkulturen und 6 Obstarten |
-| Namen zum Nachschlagen | 304 | Ohne eigenes Anbauprofil |
+| Namen im Pflanzenbuch | 343 | 334 Pflanzenbegriffe, 8 Pilze und 1 Flechte |
+| Zugeordnete Taxa | 279 | Mehrere Namen können zur selben Art gehören. Auch Gattungen und Sammelbegriffe zählen mit. |
+| Namen mit eigenem Spielprofil | 41 | 35 Beetkulturen und 6 Obstarten |
+| Namen zum Nachschlagen | 302 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
+
+> **In Entwicklung auf main** · Mit Rose, Lilie, Zinnie, Schmuckkörbchen, Aubergine, Lauch, Pastinake, Schwarzwurzel und Radicchio zählt das Pflanzenbuch 344 Namen, davon 335 Pflanzenbegriffe. 52 Namen haben ein eigenes Spielprofil, darunter 44 Beetkulturen und 8 Obstarten, und 292 dienen zum Nachschlagen. Über 68 Saatgutnamen gelangst du zu 27 Grundkulturen. Die Aubergine findest du auch als Melanzani, die Sorten Black Beauty und Pinstripe F1 führen zu ihrer Saat. Den Lauch findest du auch als Porree. Blaugrüner Winter führt zur Lauchsaat, Halblange Weiße zur Pastinakensaat, Einjährige Riesen zur Schwarzwurzelsaat und Di Treviso zur Radicchiosaat. Lauch und Pastinake belegt jetzt auch das Saatgut im Handel, nicht mehr nur der ursprüngliche Auftrag.
 
 Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank.
 
 **Sicherheit.** Das Pflanzenbuch ist eine Spielhilfe. Verwende es weder zur Bestimmung noch als Empfehlung zum Verzehr. Eine fehlende Warnung sagt nichts über die Sicherheit einer Art aus. Unter **Giftwarnungen** findest du beispielsweise die rohe Buschbohne, den Fliegenpilz und die Frühjahrslorchel. Isländisch Moos steht unter **Flechten**.
 
-**Quellen.** Im [Pflanzenverzeichnis](Pflanzenbestand.tsv) stehen Namen, Hinweise und Quellen je Eintrag. 195 Namen haben mindestens einen ergänzenden Beleg. Bei 145 steht in der [Namensliste](../../native/TalCore/Flora/Namen.psv) nur der ursprüngliche Auftrag. Die Zuordnung ist dort vorläufig. Die Enzyklopädie V08 ist ein Ausgangspunkt für die Recherche. Ein Handelsangebot belegt einen Namen. Anbauwerte, Standort, Verwechslungsrisiken und Nutzung benötigen jeweils eigene fachliche Nachweise.
+**Quellen.** Im [Pflanzenverzeichnis](Pflanzenbestand.tsv) stehen Namen, Hinweise und Quellen je Eintrag. 198 Namen haben mindestens einen ergänzenden Beleg. Bei 144 steht in der [Namensliste](../../native/TalCore/Flora/Namen.psv) nur der ursprüngliche Auftrag. Die Zuordnung ist dort vorläufig. Die Enzyklopädie V08 ist ein Ausgangspunkt für die Recherche. Ein Handelsangebot belegt einen Namen. Anbauwerte, Standort, Verwechslungsrisiken und Nutzung benötigen jeweils eigene fachliche Nachweise.
 
 - [Taxa](../../native/TalCore/Flora/Taxa.psv) und [Belege](../../native/TalCore/Flora/Belege.psv) führen die botanischen Zuordnungen. Bei Mangold und Roter Bete verweisen die Schlüssel w1 und vegDE auf die Universität von Minnesota und das Artenverzeichnis. Bei Pfefferminze und Walnuss führen mint und nut zu Kew. Für Warnungen zu Bohnen und Pilzen sind haz2 und mush hinterlegt, für Isländisch Moos moss.
 - [Sortenkarten](../../native/TalCore/Inhalte/sort.json) verweisen über ihre Quellenkennung auf das [Quellenverzeichnis](../../native/TalCore/Inhalte/Quellen.json) oder mit der Vorsilbe flora auf die botanischen Belege. Die Preise und Zeiträume für [Obstbäume](../../native/TalCore/Orchard.cs) sind Spielwerte.

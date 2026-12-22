@@ -41,8 +41,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     };  // ↳ Ende von ShopSign
     static Func<Node3D>? PlanModel(string key)=>key switch{  // ↳ PlanModel liefert den passenden Fall für key
         "shed" or "stand" or "pump" or "coop" or "kitchen" or "fence" or "lamp" or "glass" or  // ↳ Für "shed" or "stand" or… gilt ()=>Architecture.Model(key)
-        "terrace" or "border" or "well" or "lantern"=>()=>Architecture.Model(key),  // ↳ Ergänzt die Deklaration von PlanModel
+        "terrace" or "border" or "well" or "lantern" or "hive"=>()=>Architecture.Model(key),  // ↳ Auch der Bienenstand zeigt sein Modell im Produktblatt.
         "apple"=>()=>OrchardTree.Model(1,3,7,1,false),  // ↳ Für "apple" gilt ()=>OrchardTree.Model(1,3,7,1,false)
+        Pasture.Kind=>()=>Architecture.Model(Pasture.Kind),  // ↳ Auch der Offenstall zeigt sein Modell im Produktblatt, noch ohne Tiere.
         _=>null  // ↳ Für _ gilt null
     };  // ↳ Ende von PlanModel
     ProductSheet? Describe(string id){  // ↳ Definiert Describe mit Rückgabetyp ProductSheet?
@@ -74,7 +75,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     free==0?"Saat fehlt":$"{free} Portionen frei",  // ↳ Übergibt free==0?"Saat fehlt":$"{free} Portionen…
                     $"Ernteprognose   ·   {Valley.Content.Quality[plan.Grade]}",  // ↳ Übergibt $"Ernteprognose · {Valley.Content.Quality…
                     Euro.Show(plan.Seeds)+" Saat je Beet",  // ↳ Übergibt Euro.Show(plan.Seeds)+" Saat je Beet"
-                    $"{pattern.Plants} Pflanzplätze. Mindestens {pattern.Water} % Bodenfeuchte. Erste Ernte nach {plan.Days} Tagen.",  // ↳ Übergibt $"{pattern.Plants} Pflanzplätze.…
+                    $"{Many(pattern.Plants,"Pflanzplatz","Pflanzplätze")}. Mindestens {pattern.Water} % Bodenfeuchte. Erste Ernte nach {plan.Days} Tagen.",  // ↳ Pflanzplätze, Bodenfeuchte und erste Ernte, „1 Pflanzplatz“ in Einzahl (BP-105.06).
                     $"Prognose nach Saatkosten {Cash(plan.AfterSeed)}. Pflege und Marktpreis können sich ändern.",  // ↳ Übergibt $"Prognose nach Saatkosten {Cash(plan…
                     ()=>Crops.Model(crop,4,false,false,0,App.Density));  // ↳ Übergibt ()=>Crops.Model(crop,4,false,false,0,App…
             }  // ↳ Ende von Bedingung Flora.ByName.TryGetValue(key,out…
@@ -98,6 +99,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             price=Euro.Show(vessel.Price);extra=$"Regal {V.Packs.Stored} / {Valley.Rack}. Einkochküche erforderlich.";  // ↳ Setzt price auf Euro.Show(vessel.Price)
         }else if(card.Cooking is {} c){  // ↳ Ende von Bedingung card.Container is {} vessel
             price=Euro.Show(c.Cost)+" je Ansatz";extra=$"{Nights(c.Nights)}   ·   {c.Keep} Tage haltbar";  // ↳ Setzt price auf Euro.Show(c.Cost)+" je Ansatz"
+        }else if(card.Category=="dekor"&&Valley.Pots.TryGetValue(card.Key,out var pot)){  // ↳ Kübel aus dem Gartencenter (BP-018, BP-036.03).
+            price="Grundpreis "+Euro.Show(pot.Price);status=$"{V.InStore(card.Key)} im Lager";  // ↳ Preis ohne Angebot und freier Vorrat am Haus.
+            extra=$"{pot.Height} cm   ·   {pot.Litres}-l-Kübel   ·   angeboten {Valley.OfferTime(pot.Section)}";  // ↳ Größe und Verkaufszeit wie auf der Karte.
+            draw=()=>new MeshInstance3D{Mesh=Architecture.DisplayProduct(V.Hall.Bay(card.Key))};  // ↳ Dasselbe Modell wie im Regal des Gartencenters.
         }else if(card.Id.StartsWith("FL-")&&Describe("plant/"+key) is {} plant){  // ↳ Ende von Bedingung card.Cooking is {} c
             return plant with{Id=id};  // ↳ Liefert eine Kopie von plant mit angepassten Werten
         }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){  // ↳ Ende von Bedingung card.Id.StartsWith("FL-"…
@@ -106,7 +111,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var lots=S.Lots.Where(t=>t.K==card.Key).ToList();  // ↳ Initialisiert lots mit eine Liste aus S.Lots.Where(t=>t.K==card.Key)
             if(lots.Count>0)grade=string.Join(" · ",lots.Select(l=>Valley.Content.Quality[l.Q]).Distinct());  // ↳ Setzt grade auf string.Join(" · ",lots.Select(l=>Valley…, falls lots.Count>0
             if(Valley.Content.Crop(card.Key))draw=()=>Crops.Model(card.Key,4,false,false,0,App.Density);  // ↳ Setzt draw auf ()=>Crops.Model(card.Key,4,false,false,0…, falls Valley.Content.Crop(card.Key)
-        }else if(card.Playable&&Spec.Buildable.Contains(card.Key)){  // ↳ Ende von Bedingung card.Category=="ware"&&Valley…
+        }else if(card.Playable&&Valley.Plannable(card.Key)){  // ↳ Planbare Bauten samt Bienenstand und Offenstall zeigen Modell und Preis.
             draw=PlanModel(card.Key);price="Ab "+Euro.Show(Spec.All[card.Key].Price);  // ↳ Setzt draw auf PlanModel(card.Key)
             extra="Zugang, Standort und Endpreis im Bauplan prüfen.";  // ↳ Setzt extra auf "Zugang, Standort und Endpreis im Bauplan…
         }  // ↳ Ende von Bedingung card.Playable&&Spec.Buildable…

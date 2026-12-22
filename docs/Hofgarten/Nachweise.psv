@@ -44,6 +44,7 @@ feed|TalCore/Flock.cs||Verweis|young|
 spacing|Core/Planting.cs|TalTests/ContinuityTests.cs|Kern|OK Platzbedarf|Run
 events|TalCore/Requests.cs|TalTests/RequestTests.cs|Kern|OK Dorfanfragen|Run
 camera|Tal/CameraRig.cs|Tal/CameraChecks.cs|Spiel|OK Orbit|CameraChecks
+egoansicht31|Tal/EgoView.cs|Tal/CameraChecks.cs|Egospiel|OK EGOANSICHT ·|EgoChecks
 landscape|Tal/VillageArchitecture.cs|Tal/CameraChecks.cs|Spiel|OK Landhaus ·|CameraChecks
 motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·|WorkChecks
 weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·|Run
@@ -241,6 +242,18 @@ fein31|TalCore/Footprint.cs|Tal/SketchChecks.cs|Bauspiel|OK FEINBAU ·|LocationC
 baufrage31|Tal/GuideSheet.cs|Tal/SketchChecks.cs|Bauspiel|OK WERKZEUGHILFE ·|LocationChecks
 
 bienen31|TalCore/WildBees.cs|Tal/AirCargoChecks.cs|Hoflebenspiel|OK WILDBIENEN ·|WildBeeChecks
+bienenstand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENSTAND ·|Start
+honigernte|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK HONIGERNTE ·|Harvest
+bienentracht|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK TRACHT ·|Forage
+bienenwinter|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENWINTER ·|Winter
+volksabgabe|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK VOLKSABGABE ·|Give
+imkereistand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK IMKEREI IM SPIELSTAND ·|Rules
+bienenkarten|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENKARTEN ·|Catalog
+bienenjahre|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENJAHRE ·|Year
+bienenweltmenue|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENEN IM WELTMENÜ ·|Handles
+kerzen|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK KERZEN ·|Candles
+imkereischutz|TalCore/Apiary.cs|TalTests/PriceGuard.cs|Imkereikern|OK IMKEREI IM PREISSCHUTZ ·|Bees
+imkereispiel|Tal/ApiaryWindow.cs|Tal/ApiaryChecks.cs|Imkereispiel|OK IMKEREI SPIEL ·|ApiaryChecks
 
 flugraum31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Flugprobe|OK FLUGRAUM ·|FlightChecks
 vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELVERGLEICH ·|RepaymentChecks
@@ -248,6 +261,12 @@ vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELV
 kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN ·|KitchenPlanChecks
 obsternte31|Tal/KitchenWindow.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK OBSTERNTE ·|PlumKitchenChecks
 kochen31|Tal/RecipeWindow.cs|Tal/ContentChecks.cs|Kochspiel|OK REZEPT 3D ·|ContentChecks
+kuechenzubehoer|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK KÜCHENZUBEHÖR ·|Tools
+glasheber|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK GLASHEBER ·|Lifter
+einmachtrichter|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK EINMACHTRICHTER ·|Funnel
+flaschenbuerste|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK FLASCHENBÜRSTE ·|Bottles
+abfuellschutz|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK ABFÜLLEN IM PREISSCHUTZ ·|Guard
+abfuellspiel|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Abfuellspiel|OK ABFÜLLEN ·|FillingChecks
 
 bauvergleich31|TalCore/BuildReview.cs|Tal/BuildReviewChecks.cs|Bauhilfe|OK BAUVERGLEICH ·|BuildReviewChecks
 kuehlhilfe31|Tal/GuideSheet.cs|Tal/FreightChecks.cs|Bauhilfe|OK FRISCHE ·|FreightChecks
@@ -328,6 +347,19 @@ hitze31|TalCore/HeatSpell.cs|TalTests/HeatTests.cs|Kettenkern|OK HITZE ·|Run
 starkregen31|TalCore/DownpourSpell.cs|TalTests/DownpourTests.cs|Kettenkern|OK STARKREGEN ·|Run
 wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstationkern|OK WETTERSTATION ·|Run
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
+saattiefe31|TalCore/SeedSoil.cs|TalTests/SeedSoilTests.cs|Saattiefekern|OK SAATTIEFE ·|Run
+saattiefespiel31|Tal/SeedShopping.cs|Tal/SoilChecks.cs|Saattiefespiel|OK SAATTIEFE IM SPIEL ·|SoilChecks
+winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
+winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
+austriebskarte31|Tal/LeafoutMap.cs|Tal/LeafoutChecks.cs|Obstruhespiel|OK AUSTRIEBSKARTE ·|LeafoutChecks
+fallobst31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ·|Example
+fallobstverderb31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST VERDERB ·|Rot
+rollsammler31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ROLLSAMMLER ·|Roller
+fallobststand31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST STAND ·|Store
+auflesen31|Tal/OrchardTree.cs|Tal/WindfallChecks.cs|Fallobstspiel|OK AUFLESEN ·|WindfallChecks
+kompostsieb31|TalCore/Recycling.cs|TalTests/CompostKitTests.cs|Kompostkern|OK KOMPOSTSIEB ·|Sieve
+wurmkiste31|TalCore/WormBin.cs|TalTests/CompostKitTests.cs|Kompostkern|OK WURMKISTE ·|Worms
+kompostecke31|Tal/CompostWindow.cs|Tal/CompostKitChecks.cs|Kompostspiel|OK KOMPOSTECKE SPIEL ·|CompostKitChecks
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
@@ -391,6 +423,7 @@ saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|S
 handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
 vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
 pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
+egoschritt31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Egokern|OK EGOSCHRITT ·|Ego
 weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|AuditWorldMenu
 weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
@@ -484,6 +517,7 @@ arbeitslohn31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK K
 lohnzehntage31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZEHN TAGE ·|StaffDays
 lagerkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG LAGER ·|Storage
 kuechenkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KÜCHE ·|Kitchen
+rodenkosten|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENSTELLE NACH RODEN ·|Uproot
 stallkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG STALL ·|Eggs
 kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KREISLAUF ·|Cycle
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
@@ -538,10 +572,24 @@ ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·
 ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks
 warumfragen|TalCore/FarmQuestions.cs|TalTests/QuestionTests.cs|Warumkern|OK WARUM ·|Run
 warumfragenspiel|Tal/QuestionsWindow.cs|Tal/QuestionChecks.cs|Warumspiel|OK WARUM IM HOFBUCH ·|QuestionChecks
+boerse|TalCore/MarketCourse.cs|TalTests/MarketTests.cs|Boersekern|OK BÖRSE ·|Run
+boersespiel|Tal/MarketBoard.cs|Tal/MarketChecks.cs|Boersespiel|OK BÖRSE FENSTER ·|MarketChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
 kulturspiel31|TalCore/Flora/Kulturen.json|Tal/BotanyChecks.cs|Kulturspiel|OK KULTUREN ·|BotanyChecks
+paprika31|TalCore/Flora/Kulturen.json|TalTests/CapsicumTests.cs|Paprikakern|OK PAPRIKA UND CHILI ·|Run
+paprikabuch31|TalCore/Flora/Namen.psv|Tal/BotanyChecks.cs|Paprikaspiel|OK PFLANZENBUCH ·|BotanyChecks
+paprikabeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · paprika ·|CoverageChecks
+chilibeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · chili ·|CoverageChecks
+aubergine31|TalCore/Flora/Kulturen.json|TalTests/AubergineTests.cs|Auberginekern|OK AUBERGINE ·|Run
+auberginebeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Auberginespiel|OK BEETDECKUNG · aubergine ·|CoverageChecks
+lauch31|TalCore/Flora/Kulturen.json|TalTests/WinterVegTests.cs|Wintergemuesekern|OK LAUCH UND PASTINAKE ·|Run
+lauchbeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Wintergemuesespiel|OK BEETDECKUNG · leek ·|CoverageChecks
+pastinakebeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Wintergemuesespiel|OK BEETDECKUNG · parsnip ·|CoverageChecks
+schwarzwurzel31|TalCore/Flora/Kulturen.json|TalTests/ScorzoneraTests.cs|Schwarzwurzelkern|OK SCHWARZWURZEL UND RADICCHIO ·|Run
+schwarzwurzelbeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDECKUNG · scorzonera ·|CoverageChecks
+radicchiobeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDECKUNG · radicchio ·|CoverageChecks
 landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof ·|Run
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
@@ -555,6 +603,8 @@ dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnu
 alphadeckung31|Tal/Landscape.cs|Tal/ArtChecks.cs|Maskenspiel|OK ALPHAABDECKUNG ·|MaskCoverageChecks
 ueberstundevorschlag31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Überstunde vorgeschlagen ·|Urge
 zuchtverwerfen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Verwerfen ·|Discard
+kuerbissaat31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK KÜRBISSAAT ·|Fruits
+bluehplan31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK BLÜHPLAN ·|Timing
 zuchtverwerfen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK VERWERFEN 3D ·|BreedingChecks
 zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Ansehen ·|Standing
 zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks
@@ -577,6 +627,7 @@ sortierwerk|TalCore/Activity.cs|TalTests/HallTests.cs|Sortimentkern|OK GARTENGER
 sortierhalle|TalCore/MarketHall.cs|TalTests/HallTests.cs|Sortimentkern|OK ANBAU ·|Extend
 tagfertig|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Sortimentkern|OK TAGESABSCHLUSS ·|DailyFallback
 feldarbeit|TalCore/Activity.cs|TalTests/HallTests.cs|Nutzenkern|OK FELDWERKZEUGE ·|FieldTools
+werkzeugstufen|TalCore/ToolTiers.cs|TalTests/ToolTierTests.cs|Werkzeugstufenkern|OK WERKZEUGSTUFEN ·|Run
 feldregal|TalCore/MarketHall.cs|TalTests/HallTests.cs|Nutzenkern|OK ANBAU ·|Extend
 grundsaat|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Nutzenkern|OK GRUNDKULTUREN ·|BaseSeeds
 grundfenster|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Nutzenspiel|OK GRUNDKULTUR 3D ·|BaseSeedChecks
@@ -766,7 +817,6 @@ inkbeet|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Freizeichnenkern|OK BEETKON
 inkstrich|Tal/InkStroke.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK FREIER PINSEL ·|InkBrushInput
 inkhalbmond|Tal/FreeDrawing.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK HALBMOND ·|InkBedInput
 inkkontur|Tal/InkPanel.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK FREIE BEETKONTUR ·|InkBedInput
-inkerde|Tal/EarthPanel.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK ERDPINSEL · Winkel statt Diagonale und direkter Wechsel zum freien Beet|EarthBrushInput
 weganschluss|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK WEGANSCHLUSS ·|ExtendPath
 wegebogenfrei|TalCore/CircularWalk.cs|TalTests/PlacementTests.cs|Freizeichnenkern|OK WEGEBOGEN ·|QuadraticPath
 liniengrenze|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK LINIENSPEICHER ·|FreeFence
@@ -978,16 +1028,349 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+teichdosis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichdosis|OK TEICHFUTTER ·|Dosing
+teichluft|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichluft|OK TEICHLUFT ·|Aeration
+teicheis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teicheis|OK TEICHEIS ·|IceHole
+teichlaub|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichlaub|OK TEICHLAUB ·|Leaves
+teichpflege3d|Tal/FishingWindow.cs|Tal/FishingChecks.cs|Teichpflegespiel|OK TEICHPFLEGE 3D ·|PondCareChecks
 hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPERREN ·|Blocks
 hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
 hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
 hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
+giessbereich|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Giessbereichkern|OK FLÄCHENGABE ·|DrawnWater
+giessbereich3d|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Giessbereichspiel|OK FLÄCHENGABE 3D ·|DrySelectionChecks
+sammellohn|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Sammellohnkern|OK SAMMELLOHN ·|SharedHomeWage
+sammellohn3d|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Sammellohnspiel|OK SAMMELLOHN 3D ·|EnterpriseChecks
+zonenrang|TalCore/Zone.cs|TalTests/WorkforceTests.cs|Zonenrangkern|OK ZONENRANG ·|ZonePriority
+zonenrang3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Zonenrangspiel|OK ZONENRANG 3D ·|StaffChecks
+regelrang|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelrangkern|OK REGELRANG ·|Priority
+regelrang3d|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelrangspiel|OK REGELRANG 3D ·|RulesChecks
+namensrechte|Tal/SettlementPanel.cs|Tal/HallChecks.cs|Namensrechte|OK NAMENSRÜCKKEHR ·|TownNameChecks
+vertragsgedaechtnis|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Betriebsgedaechtnis|OK VERTRAGSGEDÄCHTNIS ·|ContractRecall
+abholrueckblick|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Abholrueckblick|OK ABHOLRÜCKBLICK ·|ContractMemoryChecks
+wagenrollen|Tal/MarketMotion.cs|Tal/HallChecks.cs|Wagenrollen|OK WAGENROLLEN 3D ·|CartMotionChecks
+pavillon|Tal/MarketMotion.cs|Tal/HallChecks.cs|Pavillon|OK PAVILLON 3D ·|PavilionChecks
+saatbilder|Tal/Merchandise.cs|Tal/HallChecks.cs|Saatbilder|OK SAATBILDER 3D ·|SeedPrintChecks
+buchcharge|TalCore/HouseholdBook.cs|Tal/FreightChecks.cs|Buchcharge|OK BUCHCHARGE 3D ·|BookParcelChecks
+ressourcentabelle|TalCore/ResourceRegister.cs|TalTests/ContentTests.cs|Ressourcenliste|OK RESSOURCENTABELLE ·|Register
+ressourcenwege|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Ressourcenwege|OK RESSOURCENWEGE ·|ResourceChecks
+vorhabenpause|Tal/Journey.cs|Tal/StartChecks.cs|Vorhabenpause|OK VORHABENPAUSE ·|FreeGoalChecks
+bodenschichten94|Core/SoilLayers.cs|TalTests/HabitatTests.cs|Bodenkern|OK BODENSCHICHTEN ·|LayerReadings
+bodenkarte94|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Bodenspiel|OK BODENKARTE ·|GroundMoistureChecks
+beetstart94|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Bodenkern|OK BEETSTART ·|NewBedReadings
+beetbild94|Tal/WindField.cs|Tal/GroundMoistureChecks.cs|Bodenspiel|OK BEETBILD ·|GroundMoistureChecks
+befallswege94|TalCore/PlantResponse.cs|TalTests/HabitatTests.cs|Bodenkern|OK BEFALLSWEGE ·|LeafTransfer
+befallskarte94|Tal/NatureRules.cs|Tal/PremiumChecks.cs|Bodenspiel|OK BEFALLSKARTE ·|PestChecks
+keimkraft94|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Bodenkern|OK KEIMKRAFT ·|StorageLife
+saatlager94|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Bodenspiel|OK SAATLAGER ·|BreedingChecks
+abholmenge|TalCore/Deals.cs|TalTests/DealTests.cs|Abholmengekern|OK ABHOLMENGE ·|Quantities
+abholmenge3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholmengespiel|OK ABHOLMENGE 3D ·|DealQuantityChecks
+saatfrost|TalCore/SeedDemand.cs|TalTests/DealTests.cs|Saatfrostkern|OK SAATFROST ·|OutletFrost
+saatfrost3d|Tal/SeedShopping.cs|Tal/EnterpriseChecks.cs|Saatfrostspiel|OK SAATFROST 3D ·|SeedFrostChecks
+saatanfrage3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatanfragespiel|OK SAATANFRAGE 3D ·|SeedRequestChecks
+lieferfenster|TalCore/Provision.cs|TalTests/HallTests.cs|Lieferfensterkern|OK LIEFERFENSTER ·|CourierWindows
+lieferfenster3d|Tal/CentrePanel.cs|Tal/ShopChecks.cs|Lieferfensterspiel|OK LIEFERFENSTER 3D ·|CourierChecks
+restetat3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Restetatspiel|OK RESTETAT 3D ·|StandWalletChecks
+teilgrenze|TalCore/Deals.cs|TalTests/DealTests.cs|Teilgrenzekern|OK TEILGRENZE ·|MinimumPickup
+teilgrenze3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Teilgrenzespiel|OK TEILGRENZE 3D ·|DealQuantityChecks
+gebotsgrenzen|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Gebotsgrenzen|OK GEBOTSGRENZEN ·|MarketGuardChecks
+preisempfehlung|Tal/TalkWindow.cs|Tal/MindChecks.cs|Preisempfehlung|OK PREISEMPFEHLUNG ·|PriceAdviceChecks
+tischteile|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Tischteile|OK TERRASSENSTÜCKE ·|PatioSet
+tischvase|TalCore/Floristry.cs|TalTests/VaseTests.cs|Tischvase|OK TISCHVASE ·|FreeTable
+kuebelwahl|Tal/Planner.cs|Tal/ChairChecks.cs|Kuebelwahl|OK TISCHTEILE 3D ·|PatioPieceChecks
+mustermass|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Mustermass|OK MUSTERTRANSFER 3D ·|SampleAndPatternChecks
+mittelgang|TalCore/Activity.cs|TalTests/BotanyTests.cs|Mittelgangkern|OK MITTELGANG ·|GlassVisit
+mittelgang3d|Tal/Planner.cs|Tal/GardenChecks.cs|Mittelgangspiel|OK MITTELGANG 3D ·|AisleChecks
+arbeitsfrist|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Fristarbeitkern|OK ARBEITSFRIST ·|DeadlinePriority
+arbeitsfrist3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Fristarbeitspiel|OK ARBEITSFRIST 3D ·|StaffChecks
+werkzeugpflege|TalCore/Upkeep.cs|TalTests/HallTests.cs|Werkzeugpflegekern|OK WERKZEUGPFLEGE ·|ToolService
+werkzeugpflege3d|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Werkzeugpflegespiel|OK WERKZEUGPFLEGE 3D ·|EnterpriseChecks
+pflegeverkehr|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Pflegeverkehrkern|OK PFLEGEVERKEHR ·|SharedRoute
+pflegeverkehr3d|Tal/DayPlanner.cs|Tal/MorningChecks.cs|Pflegeverkehrspiel|OK PFLEGEVERKEHR 3D ·|CareTrafficChecks
+jahresrueckblick|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Jahresrueckblick|OK ZEHNJAHRESRÜCKBLICK ·|RecallDecade
+gespraechssuche|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Gespraechssuche|OK GESPRÄCHSSUCHE ·|MindChecks
+kundenwechsel|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Kundenwechsel|OK KUNDENWECHSEL ·|CompareHouseholds
+gebotsvergleich|Tal/TalkWindow.cs|Tal/MindChecks.cs|Gebotsvergleich|OK GEBOTSVERGLEICH ·|MindChecks
+parallelrueckblick|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Parallelrueckblick|OK PARALLELRÜCKBLICK ·|RecallParallel
+rundenerloes|TalCore/BloomMemory.cs|TalTests/IntelligenceTests.cs|Rundenerloes|OK RUNDENERLÖS ·|RoundBenefit
+rundenvergleich|Tal/TalkWindow.cs|Tal/MindChecks.cs|Rundenvergleich|OK RUNDENVERGLEICH ·|MindChecks
+winterbummel|TalCore/QuarterWalks.cs|Tal/HallChecks.cs|Winterbummel|OK WINTERBUMMEL 3D ·|WinterQuarterChecks
+saisonvorlauf|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Saisonvorlauf|OK SAISONVORLAUF ·|SeasonalRange
+saisonpause|Tal/StoreWindow.cs|Tal/HallChecks.cs|Saisonpause|OK SAISONPAUSE 3D ·|ShelfPauseChecks
+restposten|TalCore/Bargains.cs|TalTests/HallTests.cs|Restposten|OK RESTPOSTEN ·|ShelfSaleChecks
+restpostenspiel|Tal/StoreWindow.cs|Tal/HallChecks.cs|Restpostenspiel|OK RESTPOSTEN 3D ·|ShelfSalePlay
+arbeitsliste3d|Tal/Operations.cs|Tal/QualityChecks.cs|Arbeitsliste|OK ARBEITSLISTE 3D ·|WorkListChecks
+hofpostgruppe|Tal/BulletinCard.cs|Tal/QualityChecks.cs|Hofpostgruppe|OK HOFPOSTGRUPPE ·|WorkListChecks
+kaufwoche|Tal/BuildReviewWindow.cs|Tal/BuildReviewChecks.cs|Kaufwoche|OK KAUFWOCHE ·|ExpenseChecks
+ausgabenwahl|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Ausgabenwahl|OK AUSGABENWAHL ·|ExpenseChecks
+technikweg|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Technikweg|OK TECHNIKWEG ·|ObjectAdviceChecks
+bodenweg|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Bodenweg|OK BODENWEG ·|ObjectAdviceChecks
+totholz94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Totholzkern|OK TOTHOLZ ·|BranchLitter
+holzkarte94|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Holzkartespiel|OK HOLZKARTE ·|GroundMoistureChecks
+mindestertrag94|TalCore/Individuals.cs|TalTests/HabitatTests.cs|Mindestertragkern|OK MINDESTERTRAG ·|LastCrown
+ausfallwahl94|Tal/SpecimenPage.cs|Tal/PremiumChecks.cs|Ausfallwahlspiel|OK AUSFALLWAHL ·|LossChecks
+blattzeichen94|Tal/PlantSignals.cs|Tal/PremiumChecks.cs|Blattzeichenspiel|OK BLATTZEICHEN ·|LeafViewChecks
+langfrist|TalCore/Deals.cs|TalTests/DealTests.cs|Langfristkern|OK LANGFRIST ·|WideDates
+langfrist3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Langfristspiel|OK LANGFRIST 3D ·|DealFirstChecks
+parallelabholung|TalCore/Deals.cs|TalTests/DealTests.cs|Parallelabholungkern|OK PARALLELABHOLUNG ·|ParallelPickups
+parallelabholung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Parallelabholungspiel|OK PARALLELABHOLUNG 3D ·|ParallelDealChecks
+vertragsende|TalCore/Deals.cs|TalTests/DealTests.cs|Vertragsendekern|OK VERTRAGSENDE ·|EndAfterNext
+vertragsende3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Vertragsendespiel|OK VERTRAGSENDE 3D ·|EndAgreementChecks
+hausteile|TalCore/HouseFinish.cs|TalTests/HouseFinishTests.cs|Hausbelagkern|OK HAUSTEILE ·|Facade
+hausteile3d|Tal/HouseFinish.cs|Tal/HouseFinishChecks.cs|Hausbelagspiel|OK HAUSTEILE 3D ·|HouseSurfaceChecks
+abendvorrang|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Abendvorrangkern|OK ABENDVORRANG ·|EveningOrder
+abendvorrang3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Abendvorrangspiel|OK ABENDVORRANG 3D ·|StaffChecks
+nachtverkauf|TalCore/Enterprise.cs|TalTests/ClockTests.cs|Nachtverkaufkern|OK NACHTVERKAUF ·|LateShiftSale
+nachtverkauf3d|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Nachtverkaufspiel|OK NACHTVERKAUF 3D ·|EnterpriseChecks
+hofverbrauch|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Hofverbrauchkern|OK HOFVERBRAUCH ·|WaterLimit
+hofverbrauch3d|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Hofverbrauchspiel|OK HOFVERBRAUCH 3D ·|RulesChecks
+belegfragen|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Belegfragen|OK BELEGFRAGEN ·|RecallDecade
+suchmerkmale|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Suchmerkmale|OK SUCHMERKMALE ·|MindChecks
+haushaltsfreigabe|TalCore/ModelAdvice.cs|TalTests/ReasoningTests.cs|Haushaltsfreigabe|OK HAUSHALTSFREIGABE ·|BuyerLimits
+kundenfreigabe|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Kundenfreigabe|OK KUNDENFREIGABE ·|PriceAdviceChecks
+mitbewerber|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Mitbewerber|OK MITGEBOT ·|PairChecks
+mitbewerberblick|Tal/TalkWindow.cs|Tal/MindChecks.cs|Mitbewerberblick|OK MITGEBOT 3D ·|MindChecks
+bietwege|TalCore/NeighbourBid.cs|TalTests/ReasoningTests.cs|Bietwege|OK BIETWEGE ·|Run
+warenformen|Tal/Merchandise.cs|Tal/HallChecks.cs|Warenformen|OK WARENFORMEN 3D ·|DisplayGoodsChecks
+wareneingang|Tal/MarketMotion.cs|Tal/HallChecks.cs|Wareneingang|OK WARENEINGANG 3D ·|ReceivingChecks
+saatnachbarn|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatnachbarn|OK SAATNACHBARN ·|SeedNeighbourChecks
+objektiv|Tal/LensPass.cs|Tal/CameraChecks.cs|Objektiv|OK OBJEKTIV ·|LensChecks
+zaunumzug|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Zaunumzug|OK ZAUNUMZUG ·|FenceShiftChecks
+zaungriff|Tal/Planner.cs|Tal/FreeBuildChecks.cs|Zaungriff|OK ZAUNGRIFF ·|FencePanelChecks
+pflegedienst94|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Pflegedienstkern|OK PFLEGEDIENST ·|CareShifts
+pflegekalender94|Tal/DayPlanner.cs|Tal/StaffChecks.cs|Pflegekalenderspiel|OK PFLEGEKALENDER ·|CareDayChecks
+samenflug94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Samenflugkern|OK SAMENFLUG ·|DandelionDrift
+pusteblume94|Tal/Dandelions.cs|Tal/GardenChecks.cs|Pusteblumespiel|OK PUSTEBLUME ·|DandelionChecks
+kuechenblatt94|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Kuechenblattkern|OK KÜCHENBLÄTTER ·|KitchenGreens
+wildkueche94|Tal/NatureInspector.cs|Tal/GardenChecks.cs|Wildkuechespiel|OK WILDKÜCHE ·|DandelionChecks
+folgevertrag3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Folgevertragspiel|OK FOLGEVERTRAG 3D ·|FollowOfferChecks
+abholkurs|TalCore/Deals.cs|TalTests/DealTests.cs|Abholkurskern|OK ABHOLKURS ·|MarketNights
+abholkurs3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholkursspiel|OK ABHOLKURS 3D ·|MarketRateChecks
+abholjahr|TalCore/Deals.cs|TalTests/DealTests.cs|Abholjahrkern|OK ABHOLJAHR ·|FullCalendar
+abholjahr3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholjahrspiel|OK ABHOLJAHR 3D ·|LongSeriesChecks
+abholanteil|TalCore/Deals.cs|TalTests/DealTests.cs|Abholanteilkern|OK ABHOLANTEIL ·|RiskShares
+abholanteil3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholanteilspiel|OK ABHOLANTEIL 3D ·|StakeChecks
 futterautomat|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Futterautomat ·|Feeder
 tanktraenke|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Tanktränke ·|Drinker
 einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|Litter
 brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
+kohlpause|Core/CropRotation.cs|TalTests/RotationTests.cs|Kohlpausekern|OK KOHLPAUSE ·|Run
+kohlpausespiel|TalCore/BedCauses.cs|Tal/RotationChecks.cs|Kohlpausespiel|OK KOHLPAUSE IM SPIEL ·|RotationChecks
 gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TAL ·|Run
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
+dorfleben31|TalCore/VillageEvents.cs|TalTests/VillageEventTests.cs|Dorflebenkern|OK DORFLEBEN ·|Run
+dorffest31|Tal/VillageCalendar.cs|Tal/VillageEventChecks.cs|Dorflebenspiel|OK DORFFEST ·|VillageEventChecks
+baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
+baugebuehrspiel31|Tal/Planner.cs|Tal/BuildFeeChecks.cs|Baugebuehrspiel|OK BAUGEBÜHR IM SPIEL ·|BuildFeeChecks
+jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAHRESZEIT ·|Run
+jahreszeitspiel31|Tal/BulletinCard.cs|Tal/SeasonChecks.cs|Jahreszeitspiel|OK JAHRESZEIT KARTE ·|SeasonChecks
+startbild31|Tal/project.godot|Tal/SeasonChecks.cs|Startbildspiel|OK STARTBILD ·|SeasonChecks
+titel31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Titelspiel|OK TITELBILD ·|TitleChecks
+hauptmenue31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Hauptmenuespiel|OK HAUPTMENÜ ·|MainMenuChecks
+tasten31|Tal/KeyWindow.cs|Tal/TitleChecks.cs|Tastenspiel|OK TASTENBELEGUNG ·|KeyChecks
+lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
+sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
+erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks
+mobellager|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Moebellagerkern|OK MÖBELLAGER ·|FurnitureStorage
+mobellager3d|Tal/Planner.cs|Tal/ChairChecks.cs|Moebellagerspiel|OK MÖBELLAGER 3D ·|FurnitureStorageChecks
+schlussbilanz|TalCore/Financing.cs|TalTests/FinanceTests.cs|Schlussbilanzkern|OK SCHLUSSBILANZ ·|Closure
+schlussbilanz3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Schlussbilanzspiel|OK SCHLUSSBILANZ 3D ·|EnterpriseChecks
+grenzroute|TalCore/GardenRun.cs|TalTests/RuleTests.cs|Grenzroutekern|OK GRENZROUTE ·|WaterLimit
+grenzroute3d|Tal/GardenPanelRoute.cs|Tal/RulesChecks.cs|Grenzroutenspiel|OK GRENZROUTE 3D ·|RulesChecks
+filterstrom|TalCore/WaterWorks.cs|TalTests/CoolingTrials.cs|Filterstromkern|OK FILTERSTROM ·|FilterNight
+filterstrom3d|Tal/WaterBook.cs|Tal/QualityChecks.cs|Filterstromspiel|OK FILTERSTROM 3D ·|FilterSupplyChecks
+tourfreigabeki|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|TourfreigabeKI|OK KI-TOURFREIGABE ·|TourGuard
+tourrechte|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Tourrechte|OK TOURRECHTE ·|TourPermissionChecks
+preisreaktion|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Preisreaktion|OK PREISREAKTION ·|FarmBids
+preiskarten|Tal/ValleyPulse.cs|Tal/MindChecks.cs|Preiskarten|OK PREISKARTEN ·|FarmOfferChecks
+auftragsgrenzen|TalCore/BloomFramework.cs|TalTests/WorldDecisionTests.cs|Auftragsgrenzen|OK AUFTRAGSGRENZEN ·|ModuleGuards
+wahlrechte|Tal/IntelligenceWindow.cs|Tal/MindDeskChecks.cs|Wahlrechte|OK WAHLRECHTE ·|MindDeskChecks
+standgeschmack|TalCore/BuyerChoice.cs|TalTests/BreedingTests.cs|Standgeschmack|OK STANDGESCHMACK ·|StandTaste
+standgeschmackspiel|Tal/StandBids.cs|Tal/BreedingChecks.cs|Standgeschmackspiel|OK STANDGESCHMACK 3D ·|TasteAtStand
+rangauslese|Tal/ChronicleWindow.cs|Tal/BreedingChecks.cs|Rangauslese|OK RANGAUSLESE ·|BreedingChecks
+sortenpreis|TalCore/HouseholdBook.cs|TalTests/ShowTests.cs|Sortenpreis|OK SORTENPREIS ·|InnLotChoice
+sortenpreisspiel|Tal/BudgetBook.cs|Tal/ShowChecks.cs|Sortenpreisspiel|OK SORTENPREIS 3D ·|ShowChecks
+fingergriff|Tal/HandContact.cs|Tal/WorkChecks.cs|Fingergriff|OK FINGERGRIFF ·|GloveChecks
+hangschritt|Tal/WorkView.cs|Tal/WorkChecks.cs|Hangschritt|OK HANGSCHRITT ·|GradeChecks
+kleiderwahl|Tal/Windows.cs|Tal/WorkChecks.cs|Kleiderwahl|OK KLEIDERWAHL ·|DressChecks
+kragenprobe|Tal/Person.cs|Tal/WorkChecks.cs|Kragenprobe|OK KRAGENPROBE ·|DressChecks
+kleidertransport|Tal/WorldView.cs|Tal/HarvestChecks.cs|Kleidertransport|OK KLEIDERTRANSPORT ·|HarvestChecks
+wiesensamen94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Wiesensamenkern|OK WIESENSAMEN ·|MeadowRoutes
+samenkarte94|Tal/NatureRules.cs|Tal/GroundMoistureChecks.cs|Samenkartespiel|OK SAMENKARTE ·|GroundMoistureChecks
+grabegabel94|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Grabegabelkern|OK GRABEGABEL ·|Loosening
+bodenarbeit94|Tal/NatureRules.cs|Tal/GroundMoistureChecks.cs|Bodenarbeitspiel|OK BODENARBEIT ·|GroundMoistureChecks
+wildholz94|TalCore/WildGrove.cs|TalTests/HabitatTests.cs|Wildholzkern|OK WILDHOLZ ·|WildStands
+wildwuchs94|Tal/WildGrowth.cs|Tal/GroundMoistureChecks.cs|Wildwuchsspiel|OK WILDWUCHS ·|GroundMoistureChecks
+abholbudget|TalCore/CashForecast.cs|TalTests/DealTests.cs|Abholbudgetkern|OK ABHOLBUDGET ·|PickupBudgetChecks
+abholbudget3d|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Abholbudgetspiel|OK ABHOLBUDGET 3D ·|PickupBudgetChecks
+abholvorrang3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Abholvorrangspiel|OK ABHOLVORRANG 3D ·|ReservedSaleChecks
+vertragsgebot|Tal/TalkWindow.cs|Tal/MindChecks.cs|Vertragsgebotspiel|OK VERTRAGSGEBOT ·|ContractBidChecks
+chargenvorrang3d|Tal/LotWindow.cs|Tal/KitchenPlanChecks.cs|Chargenvorrangspiel|OK CHARGENVORRANG 3D ·|LotUseChecks
+abholvorrangpersonal|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Abholvorrangpersonalkern|OK ABHOLVORRANG PERSONAL ·|EveningOrder
+abholarbeit3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Abholarbeitspiel|OK ABHOLARBEIT 3D ·|PickupWorkChecks
+astlast94|TalCore/Orchard.cs|TalTests/OrchardTests.cs|Astlastkern|OK ASTLAST ·|BranchHistory
+astlastbild94|Tal/OrchardTree.cs|Tal/ArtChecks.cs|Astlastbild|OK ASTLAST 3D ·|BranchSockets
+persoenlichefolge|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Persoenlichefolgekern|OK PERSÖNLICHE FOLGE ·|PersonalOrder
+persoenlichefolge3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Persoenlichefolgespiel|OK PERSÖNLICHE FOLGE 3D ·|StaffChecks
+folgewege|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Folgewegekern|OK FOLGEWEGE ·|SharedRoute
+folgewege3d|Tal/DayPlanner.cs|Tal/MorningChecks.cs|Folgewegespiel|OK FOLGEWEGE 3D ·|CareTrafficChecks
+wegecke94|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Wegeckekern|OK WEGECKE ·|PathCorner
+wegecke3d94|TalCore/LinearBuild.cs|Tal/FreeBuildChecks.cs|Wegeckespiel|OK WEGECKE 3D ·|FreeBuildChecks
+baurueckkehr94|Tal/Interaction.cs|Tal/FreeBuildChecks.cs|Baurueckkehrspiel|OK BAURÜCKKEHR 3D ·|DirectSiteChecks
+montageplan94|Tal/BuildReviewWindow.cs|Tal/BuildReviewChecks.cs|Montageplanspiel|OK MONTAGEPLAN 3D ·|MontageChecks
+kuebelfrei94|TalCore/ChairPlacement.cs|TalTests/ChairFinishTests.cs|Kuebelfreikern|OK KÜBELABSTAND ·|PatioClearance
+kuebelfrei3d94|Tal/Access.cs|Tal/ChairChecks.cs|Kuebelfreispiel|OK KÜBELABSTAND 3D ·|PatioClearanceChecks
+vasenplatz94|TalCore/Floristry.cs|TalTests/VaseTests.cs|Vasenplatzkern|OK VASENPLATZ ·|VasePlace
+vasenplatz3d94|Tal/Planner.cs|Tal/ChairChecks.cs|Vasenplatzspiel|OK VASENPLATZ 3D ·|VasePlaceChecks
+tassenplatz94|TalCore/ChairFinish.cs|TalTests/VaseTests.cs|Tassenplatzkern|OK TASSENPLATZ ·|CupPlace
+tassenplatz3d94|Tal/Planner.cs|Tal/ChairChecks.cs|Tassenplatzspiel|OK TASSENPLATZ 3D ·|CupPlaceChecks
+dienstherkunft|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Dienstherkunft|OK DIENSTHERKUNFT ·|SetupConsentChecks
+diagnoserecht|TalCore/PlantConsult.cs|TalTests/WorldDecisionTests.cs|Diagnoserecht|OK DIAGNOSERECHT ·|HealthRights
+diagnosezugang|Tal/PlantCounsel.cs|Tal/MindChecks.cs|Diagnosezugang|OK DIAGNOSEZUGANG ·|HealthAccessChecks
+wetterbelege|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Wetterbelege|OK WETTERBELEGE ·|WeatherLoss
+wetterbilanz|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Wetterbilanz|OK WETTERBILANZ ·|CausesChecks
+startentwurf|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Startentwurf|OK STARTENTWURF ·|SetupConsentChecks
+starterkopie|Tal/ModelSetup.cs|Tal/MindChecks.cs|Starterkopie|OK STARTERKOPIE ·|StarterBytes
+dorffreigabe|TalCore/LivingWorld.cs|TalTests/WorldDecisionTests.cs|Dorffreigabe|OK DORFFREIGABE ·|VillageReview
+dorfziel|Tal/DayPlanner.cs|Tal/MindDeskChecks.cs|Dorfziel|OK DORFZIEL ·|VillageApproval
+regionalbelege|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Regionalbelege|OK REGIONALBELEGE ·|RegionalEvidence
+regionalwahl|Tal/ValleyPulse.cs|Tal/MindChecks.cs|Regionalwahl|OK REGIONALWAHL ·|RegionalChecks
+pflegewegki|TalCore/CarePlanner.cs|TalTests/WorldDecisionTests.cs|PflegewegKI|OK KI-PFLEGEGRENZE ·|CareGuard
+bedarfsgrenze|TalCore/Activity.cs|TalTests/WorldDecisionTests.cs|Bedarfsgrenze|OK BEDARFSGRENZE ·|CareHandover
+pflegewegrecht|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Pflegewegrecht|OK PFLEGEWEGRECHT ·|CarePermissionChecks
+obstjahr|TalCore/Packaging.cs|TalTests/ContentTests.cs|Obstjahr|OK OBSTJAHR ·|FruitYear
+obstglaeser|Tal/KitchenWindow.cs|Tal/ContentChecks.cs|Obstglaeser|OK OBSTGLÄSER 3D ·|FruitGlassChecks
+produktzeit|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Produktzeit|OK PRODUKTZEIT ·|CompareSales
+produktzeitspiel|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Produktzeitspiel|OK PRODUKTZEIT 3D ·|EnterpriseChecks
+fruchtformen|Tal/FruitFinish.cs|Tal/ContentChecks.cs|Fruchtformen|OK FRUCHTFORMEN 3D ·|FruitFormChecks
+staudenstufen|Tal/Herbaceous.cs|Tal/ChairChecks.cs|Staudenstufen|OK STAUDENSTUFEN ·|BorderChecks
+hausanschlag|Tal/Facade.cs|Tal/HouseFinishChecks.cs|Hausanschlag|OK HAUSANSCHLAG ·|EntranceChecks
+radspur|Tal/Barrow.cs|Tal/HarvestChecks.cs|Radspur|OK RADSPUR ·|WheelChecks
+karrenlast|Tal/Barrow.cs|Tal/HarvestChecks.cs|Karrenlast|OK KARRENLAST ·|ParcelWeightChecks
+zweigkontakt|Tal/WildGrowth.cs|Tal/HarvestChecks.cs|Zweigkontakt|OK ZWEIGKONTAKT ·|TwigChecks
+moebelmaserung|Tal/Joinery.cs|Tal/ChairChecks.cs|Moebelmaserung|OK MÖBELMASERUNG ·|GrainChecks
+blattbild94|Tal/NatureRules.cs|Tal/PremiumChecks.cs|Blattbildspiel|OK BLATTBILD ·|LeafGuideChecks
+fugenmoos94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Fugenmooskern|OK FUGENMOOS ·|PavingMoss
+fugenkarte94|Tal/Lanes.cs|Tal/GroundMoistureChecks.cs|Fugenkartespiel|OK FUGENKARTE ·|JointChecks
+bodenlagen94|Tal/Infiltration.cs|Tal/GroundMoistureChecks.cs|Bodenlagenspiel|OK BODENLAGEN ·|SoilSurfaceChecks
+kronenboe94|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Kronenboespiel|OK KRONENBÖE ·|CrownPairChecks
+wegfilm94|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Wegfilmkern|OK WEGFILM ·|RoadFilmReadings
+wegeis94|Tal/Lanes.cs|Tal/GroundMoistureChecks.cs|Wegeisspiel|OK WEGEIS ·|RoadPictureChecks
+ernteschicht|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Ernteschichtkern|OK ERNTESCHICHT ·|StandIn
+ernteersatz|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Ernteersatzkern|OK ERNTEERSATZ ·|ContractCover
+abholdienste3d|Tal/VillageMarket.cs|Tal/StaffChecks.cs|Abholdienstespiel|OK ABHOLDIENSTE 3D ·|StaffChecks
+abholkuehlung|TalCore/Deals.cs|TalTests/DealTests.cs|Abholkuehlungkern|OK ABHOLKÜHLUNG ·|ColdPickupChecks
+abholkuehlung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholkuehlungspiel|OK ABHOLKÜHLUNG 3D ·|ColdContractChecks
+lieferfokus|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Lieferfokuskern|OK LIEFERFOKUS ·|InboundFocus
+lieferfokus3d|Tal/StoreWindow.cs|Tal/OverviewChecks.cs|Lieferfokusspiel|OK LIEFERFOKUS 3D ·|SupplyFocusChecks
+wartungsplan|TalCore/Upkeep.cs|TalTests/UpkeepTests.cs|Wartungsplankern|OK WARTUNGSPLAN ·|MaintenanceComparison
+wartungsplan3d|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Wartungsplanspiel|OK WARTUNGSPLAN 3D ·|ServiceBudgetChecks
+kuehlfrist|TalCore/Deals.cs|TalTests/DealTests.cs|Kuehlfristkern|OK KÜHLFRIST ·|ColdWaitChecks
+kuehlhitze|TalCore/CashForecast.cs|TalTests/HeatTests.cs|Kuehlhitzekern|OK KÜHLHITZE ·|Chill
+kuehlfrist3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Kuehlfristspiel|OK KÜHLFRIST 3D ·|ColdWaitPath
+heimladung|TalCore/Deals.cs|TalTests/DealTests.cs|Heimladungskern|OK HEIMLADUNG ·|ColdTransitChecks
+heimladung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Heimladungsspiel|OK HEIMLADUNG 3D ·|ColdTransitPath
+absatzblick94|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Absatzblick|OK ABSATZBLICK ·|OverviewChecks
+absatzsprung94|TalCore/FarmOverview.cs|Tal/ShopChecks.cs|Absatzsprung|OK ABSATZSPRUNG ·|SeedMarketChecks
+frostpolice3d94|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Frostversicherungswahl|OK FROSTPOLICE 3D ·|EnterpriseChecks
+frostpolice94|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Frostversicherung|OK FROSTPOLICE ·|FrostCover
+spuelwasser94|TalCore/KitchenPlan.cs|TalTests/FillingTests.cs|Spuelwasser|OK SPÜLWASSER ·|Funnel
+topfreste94|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Topfrestseiten|OK TOPFRESTE ·|FillingChecks
+glaslueftung31|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glaslueftungkern|OK GEWÄCHSHAUS ·|Run
+glaslueftungspiel31|Tal/Conservatory.cs|Tal/GlassChecks.cs|Glaslueftungspiel|OK GEWÄCHSHAUS IM SPIEL ·|GlassChecks
+geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE KATALOG ·|Catalogue
+geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
+geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
+geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks
+fallobstschutz183|TalCore/Valley.cs|TalTests/WindfallTests.cs|Fallobstschutzkern|OK FALLOBST SCHUTZ ·|Protection
+tassengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Tassengriffspiel|OK TASSENGRIFF 3D ·|CupPlaceChecks
+topfgewinn183|TalCore/Filling.cs|TalTests/FillingTests.cs|Topfgewinn|OK TOPFGEWINN ·|RestLimit
+topfvorschau183|Tal/RecipeWindow.cs|Tal/FillingChecks.cs|Topfvorschau|OK TOPFVORSCHAU ·|FillingChecks
+ratdienst183|Tal/PlantCounsel.cs|Tal/GardenChecks.cs|Ratdienstspiel|OK RATDIENST ·|CounselServiceChecks
+topfverlust183|TalCore/Workshop.cs|TalTests/WorkshopTests.cs|Topfverlustkern|OK TOPFVERLUST ·|KitchenRemoval
+topfverlust3d183|Tal/Planner.cs|Tal/QualityChecks.cs|Topfverlustspiel|OK TOPFVERLUST 3D ·|KitchenRemovalChecks
+modellordner183|Tal/ModelSetup.cs|Tal/GardenChecks.cs|Modellordnerspiel|OK MODELLORDNER ·|ModelSetupChecks
+zuchtfolge183|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtfolge|OK ZUCHTFOLGE ·|EarnedStanding
+giessfortsetzung183|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Giessfortsetzungkern|OK GIESSFORTSETZUNG ·|ResumeWater
+giessfortsetzung3d183|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Giessfortsetzungspiel|OK GIESSFORTSETZUNG 3D ·|DrySelectionChecks
+abholnacht183|TalCore/Deals.cs|TalTests/LogisticsTests.cs|Abholnachtkern|OK ABHOLNACHT ·|DealWaste
+abholnacht3d183|Tal/FarmReviewWindow.cs|Tal/FreightChecks.cs|Abholnachtspiel|OK ABHOLNACHT 3D ·|PickupNightChecks
+vasengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Vasengriffspiel|OK VASENGRIFF 3D ·|VasePlaceChecks
+saatrampe183|Tal/SeedShopping.cs|Tal/HallChecks.cs|Saatrampe|OK SAATRAMPE 3D ·|SeedDockChecks
+glasbelegung183|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glasbelegungkern|OK GLASBELEGUNG ·|Occupancy
+obstbaum34|TalCore/Orchard.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Obstbäume ·|Run
+obstglas34|TalCore/Packaging.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Baumobst in der Hofküche ·|Run
+fruchtform34|Tal/FruitForms.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK FRUCHTFORMEN ·|TreeFruitFormChecks
+birnekirsche34|Tal/RecipeWindow.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK BIRNE UND KIRSCHE ·|TreeFruitFormChecks
+schnittblumen35|TalCore/PlantAtlas.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK SCHNITTBLUMEN ·|Run
+rosen35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ROSEN ·|Roses
+lilien35|TalCore/Floristry.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK LILIEN ·|Lilies
+bluetenform35|Tal/BloomForms.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK BLÜTENFORMEN ·|CutFlowerChecks
+rosenstrauss35|Tal/FloristryWindow.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK ROSENSTRAUSS 3D ·|CutFlowerChecks
+lilienvase35|Tal/Joinery.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK LILIENVASE 3D ·|CutFlowerChecks
+wiesenstrauss35|TalCore/Wildflowers.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK WIESENSTRAUSS ·|Meadow
+wiesenstrauss3d35|Tal/NatureInspector.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK WIESENSTRAUSS 3D ·|CutFlowerChecks
+zinnien35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ZINNIEN ·|SummerFlowers
+ansaat35|TalCore/Sward.cs|TalTests/SwardTests.cs|Rasenkern|OK ANSAAT ·|Run
+ansaat3d35|TalCore/Sward.cs|Tal/SwardChecks.cs|Rasenspiel|OK ANSAAT 3D ·|SwardChecks
+steuertarif|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TARIF ·|Tariff
+steuerbescheid|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BESCHEID ·|Notice
+steuerjahr|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN JAHRESLAUF ·|Years
+steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTAND ·|Manipulated
+steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
+steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
+laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
+schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
+huettentuer|Tal/HavenModels.cs|Tal/ArtChecks.cs|Tuerspiel|OK HÜTTENTÜR ·|DoorstepChecks
+lebendig|Tal/BodyLanguage.cs|Tal/LifeChecks.cs|Figurenspiel|OK LEBENDIG ·|LifeChecks
+huehneralltag|Tal/HenHabits.cs|Tal/HenChecks.cs|Figurenspiel|OK HÜHNERALLTAG ·|HenChecks
+freigabe13|TalCore/SaveTakeover.cs|TalTests/ReleaseSaveTests.cs|Dauerlaufkern|OK FREIGABESTÄNDE ·|Run
+dauerlauf|TalTests/LogicYears.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK DAUERLAUF ·|Yearly
+erfahrungsgrenze|TalCore/CrewWork.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ERFAHRUNGSGRENZE ·|Veteran
+kreuzungwartet|TalCore/FarmDay.cs|TalTests/BreedingTests.cs|Kreuzungsrangkern|OK KREUZUNG WARTET ·|CrossUrgency
+froststreng|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Froststrengkern|OK FROSTREGEL STRENG ·|SevereFrost
+zahlendeutsch|Core/Measures.cs|TalTests/DecimalTests.cs|Zahlenkern|OK ZAHLEN DEUTSCH ·|GermanNumbers
+zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIEL ·|LegibilityChecks
+fertigkeitskatalog|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITSKATALOG ·|Catalogue
+fertigkeitsstufen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN ·|Growth
+fertigkeitsstand|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN IM SPIELSTAND ·|Tampering
+freischaltungen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNGEN ·|Knacks
+freischaltrang|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNG ÜBER DEN RANG ·|Ranks
+fertigkeitsfenster|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN FENSTER ·|SkillChecks
+fertigkeitsspiel|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN SPIEL ·|SkillChecks
+hausrezepte|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK HAUSREZEPTE ·|HouseRecipes
+hausrezeptkueche|Tal/KitchenWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK HAUSREZEPT KÜCHE ·|SkillChecks
+teilernte|TalCore/GroundCare.cs|TalTests/EnterpriseTests.cs|Teilerntekern|OK VERSICHERUNG NACH TEILERNTE ·|PartialCover
+weidetiere|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK WEIDETIERE ·|Run
+heuvorrat|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Heuvorrat|Arithmetic
+offenstall|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Offenstall|Stall
+weidegang|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Weide vor Heu|Grazing
+heuboden|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Heu hält|Spoilage
+milchwolle|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Melken|Products
+weidemist|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Ausmisten|Compost
+weidemangel|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · ohne Versorgung|Neglect
+weidestand|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Art, Euter|Tampered
+weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
+weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks
+testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BEET ·|Run
+grundbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK GRUNDKULTUREN IM BEET ·|Run
+testnachweisobst|TalCore/ContentProof.cs|TalTests/ContentTests.cs|Inhaltsnachweis|OK TESTNACHWEIS OBST ·|Run
+kuebelnachweis|TalCore/BloomContent.cs|TalTests/HallTests.cs|Inhaltsnachweis|OK GARTENCENTER ·|GardenCentre
+testnachweisbau|TalCore/ContentProof.cs|TalTests/LinearBuildTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BAUTEN ·|ExactPlacementChecks
+testnachweisteich|TalCore/ContentProof.cs|TalTests/FishingTests.cs|Inhaltsnachweis|OK TESTNACHWEIS TEICH ·|Run
+testnachweisstall|TalCore/ContentProof.cs|TalTests/FlockTests.cs|Inhaltsnachweis|OK TESTNACHWEIS STALL ·|Run
+testnachweiskueche|TalCore/ContentProof.cs|TalTests/WorkshopTests.cs|Inhaltsnachweis|OK TESTNACHWEIS KÜCHE ·|Run
+testnachweisabnehmer|TalCore/ContentProof.cs|TalTests/RequestTests.cs|Inhaltsnachweis|OK TESTNACHWEIS ABNEHMER ·|Run
+testnachweishof|TalCore/ContentProof.cs|TalTests/ExpansionTests.cs|Inhaltsnachweis|OK TESTNACHWEIS HOF ·|Run
+testnachweisdorf|TalCore/ContentProof.cs|TalTests/VillageTests.cs|Inhaltsnachweis|OK TESTNACHWEIS DORF ·|Run
+testnachweisbrunnen|TalCore/ContentProof.cs|TalTests/GardenRunTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BRUNNEN ·|Run
+testnachweisfrost|TalCore/ContentProof.cs|TalTests/FrostTests.cs|Inhaltsnachweis|OK TESTNACHWEIS FROST ·|Blossoms
+kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D ·|PotChecks
+einbauten|TalCore/Fittings.cs|TalTests/FittingTests.cs|Einbaukern|OK EINBAUTEN ·|Run
+einbauschutz|TalCore/Fittings.cs|TalTests/PriceGuard.cs|Einbaukern|OK PREISSCHUTZ ·|Outfitted
+einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM SPIEL ·|FittingChecks
+kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
+zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts

@@ -19,6 +19,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
     internal bool Ready {get{lock(gate)return ready;}}  // ↳ Ist erst nach einer passenden Antwort der lokalen Modellliste wahr.
     internal bool Owned {get{lock(gate)return owned;}}  // ↳ Kennzeichnet ausschließlich Prozesse der eigenen Gruppe.
     internal ModelEndpoint? Endpoint {get{lock(gate)return endpoint;}}  // ↳ Verhindert eine Verwechslung mit einem geänderten Geräteprofil.
+    internal (bool Busy,ModelEndpoint? Ready,bool Owned) Completion{get{lock(gate)return (busy,ready?endpoint:null,owned);}}  // ↳ Kennung und Prozesszugehörigkeit unter derselben Sperre übernehmen.
 
     static string? Profile(ModelEndpoint e)=>!e.Enabled||!e.Valid()||e.Profile!=InferenceProfile.Cpu?null:e.Name switch{  // ↳ Akzeptiert ausschließlich freigegebene CPU-Profile des Pakets.
         "gemma-4-e2b-it"=>"Klein","gemma-4-12b-it"=>"Gemma4","qwen4-35b-a3b"=>"Qwen4",  // ↳ Ordnet jeder bekannten Modellkennung genau einen geprüften Satz Dateien zu.
@@ -29,6 +30,9 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
     internal static bool Supported=>PlatformReady(OperatingSystem.IsWindows(),RuntimeInformation.ProcessArchitecture);  // ↳ Oberfläche und Start verwenden dieselbe Plattformbedingung.
     static readonly string[] files=["llama-b13368-bin-win-cpu-x64.zip","gemma-4-E2B-it-UD-Q4_K_XL.gguf","gemma-4-12b-it-qat-q4_0.gguf",  // ↳ Nur diese öffentlich bekannten Quelldateien dürfen in der Fehlermeldung stehen.
         "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf","Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"];  // ↳ Die beiden Modellteile sind getrennt geprüft.
+    static string ModelFolder(string local)=>Path.Combine(local,"Bloom-Prosper","Lokale-Modelle");  // ↳ Die Einrichtung liest nur den eigenen Modellordner des Windows-Kontos.
+    const string FolderHint=@"%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle";  // ↳ Der Explorer löst den Platzhalter auf, ohne dass ein persönlicher Pfad in der Meldung steht.
+    const string MissingFiles="Dateien fehlen. Kopiere das CPU-Archiv und die Modelldateien nach "+FolderHint+" und wähle „Offline starten“. Oder bestätige den Download.";  // ↳ Ein vorhandenes Paket vom manuellen Start lässt sich ohne erneuten Abruf verwenden.
     static string? PackageProblem(string text){  // ↳ Nur exakte Kennungen übernehmen, keine Konsolenzeilen, Verzeichnisnamen oder beliebigen Dateien.
         if(!text.StartsWith("BP-DATEI ",StringComparison.Ordinal))return null;  // ↳ Ignoriert fremde Meldungen und umgebrochene Fehlertexte.
         foreach(var file in files){  // ↳ Alle zulässigen Namen stammen aus dem geprüften Startskript.
@@ -36,7 +40,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
             if(!partialFile&&text!="BP-DATEI "+file)continue;  // ↳ Auch vorangestellte Pfade und angehängte Zusätze sind verboten.
             string name=partialFile?file+".part":file;  // ↳ Der sichtbare Name wird ausschließlich aus den festen Angaben zusammengesetzt.
             string reason=partialFile?"Prüfsumme der Teildatei falsch.":"Vorhandene Datei weicht ab.";  // ↳ Die vollständige Datei nicht mit einer unterbrochenen Übertragung verwechseln.
-            return reason+@" Öffne %LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle im Explorer. Benenne "+name+" um und bestätige den Download erneut.";  // ↳ Der Spieler entscheidet über Umbenennung und weiteren Netzabruf.
+            return reason+" Öffne "+FolderHint+" im Explorer. Benenne "+name+" um und bestätige den Download erneut.";  // ↳ Der Spieler entscheidet über Umbenennung und weiteren Netzabruf.
         }  // ↳ Ende der zulässigen Paketnamen.
         return null;  // ↳ Keine Eingabe des Prozesses als Ersatztext anzeigen.
     }  // ↳ Ende der sicheren Fehlerzuordnung.
@@ -82,7 +86,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         return info;  // ↳ Erst Run startet den geprüften Aufruf.
     }  // ↳ Ende von Command
 
-    static bool Package(FileStream file){  // ↳ Vergleicht das Skript neben der Spiel-EXE mit der zur Bauzeit eingebetteten Fassung.
+    internal static bool Package(Stream file){  // ↳ Den geöffneten Starter oder eine Prüfkopie bytegenau mit dem eingebetteten Skript vergleichen.
         using var source=typeof(ModelSetup).Assembly.GetManifestResourceStream("Tal.Start-Modell.ps1");  // ↳ Vertraut keinem Hash aus demselben entpackten Ordner.
         if(source==null||source.Length is <=0 or >262144||file.Length!=source.Length)return false;  // ↳ Verwirft fehlende, verkürzte und erweiterte Fassungen.
         byte[] reference=new byte[(int)source.Length],actual=new byte[reference.Length];  // ↳ Liest nur die begrenzte Skriptgröße und niemals Modellgewichte.
@@ -126,11 +130,11 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         string? root=Path.GetDirectoryName(Environment.ProcessPath);  // ↳ Der Starter muss neben der laufenden Spielanwendung liegen.
         string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);  // ↳ Modellgewichte gehören weder ins Spielverzeichnis noch in einen Hof.
         if(string.IsNullOrEmpty(root)||string.IsNullOrEmpty(local)||root.StartsWith(@"\\")||local.StartsWith(@"\\"))return "Bitte das Windows-Paket auf diesem Rechner entpacken.";  // ↳ Keine Ausführung über UNC-Pfade.
-        string script=Path.Combine(root,"Start-Modell.ps1"),folder=Path.Combine(local,"Bloom-Prosper","Lokale-Modelle");  // ↳ Hält den Bestand über Neustarts und Paketwechsel hinweg verfügbar.
+        string script=Path.Combine(root,"Start-Modell.ps1"),folder=ModelFolder(local);  // ↳ Hält den Bestand über Neustarts und Paketwechsel hinweg verfügbar.
         if(!File.Exists(script))return "Start-Modell.ps1 fehlt neben der Spielanwendung. Paket vollständig entpacken.";  // ↳ Kein Nachladen eines fremden Startskripts.
         using var locked=new FileStream(script,FileMode.Open,FileAccess.Read,FileShare.Read);  // ↳ Verhindert einen Austausch zwischen Prüfung und Ausführung.
         if(!Package(locked))return "Startskript passt nicht zum Spiel. Originalpaket erneut entpacken.";  // ↳ Benötigt exakt die Fassung dieser Spielversion.
-        if(!download&&!Directory.Exists(folder))return "Lokale Dateien fehlen. Zum Herunterladen erneut bestätigen.";  // ↳ Ein fehlender Bestand gibt keine Netzfreigabe.
+        if(!download&&!Directory.Exists(folder))return MissingFiles;  // ↳ Ein fehlender Bestand gibt keine Netzfreigabe.
         string session=Guid.NewGuid().ToString("N");  // ↳ Reserviert einen nicht wiederverwendeten Namen für die entpackten Werkzeuge.
         using var group=OwnGroup();  // ↳ Erstellt die Windows-Prozessgruppe vor jedem Startversuch.
         using var process=new Process{StartInfo=Command(device,download,script,folder,session)};  // ↳ Behält nur den eigenen Starter im Besitz.
@@ -174,7 +178,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
             process.WaitForExit(300);  // ↳ Gibt bereits gepufferten Fehlerhinweisen kurz Zeit zum Eintreffen.
             if(Volatile.Read(ref damaged) is {} detail)return detail;  // ↳ Ein belegter Dateifehler hat Vorrang vor allgemeinen Meldungen.
             return Volatile.Read(ref problem) switch{  // ↳ Nennt hilfreiche Ursachen ohne die rohe Konsolenausgabe zu übernehmen.
-                1=>"Dateien fehlen. Zum Herunterladen erneut bestätigen.",2=>"Dateiprüfung fehlgeschlagen. Kein Modell gestartet.",  // ↳ Trennt fehlende von veränderten Dateien.
+                1=>MissingFiles,2=>"Dateiprüfung fehlgeschlagen. Kein Modell gestartet.",  // ↳ Trennt fehlende von veränderten Dateien.
                 3=>"Zu wenig Arbeitsspeicher. Kleineres Modell wählen.",4=>Interrupted,  // ↳ Eine Unterbrechung erfordert keine Umbenennung der Teildatei.
                 _=>running?"Lokaler Dienst wurde beendet.":"Start fehlgeschlagen. Dateien und Windows-Richtlinien prüfen."  // ↳ Deckt auch lokale Richtlinien und Serverfehler ab.
             };  // ↳ Ende der Statuswahl
@@ -226,6 +230,8 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
     internal static void CheckCommands(){  // ↳ Prüft Befehlsauswahl, Freigabe und Fehler ohne Prozess, Netz oder Modellgewichte.
         if(!PlatformReady(true,System.Runtime.InteropServices.Architecture.X64)||PlatformReady(false,System.Runtime.InteropServices.Architecture.X64)||  // ↳ Unterscheidet das Betriebssystem von der Architektur.
             PlatformReady(true,System.Runtime.InteropServices.Architecture.Arm64)||PlatformReady(true,System.Runtime.InteropServices.Architecture.X86))throw new InvalidOperationException("Falsche Plattformfreigabe.");  // ↳ Kein Prozessstart für diese Gegenprobe.
+        if(ModelFolder("%LOCALAPPDATA%").Replace('/','\\')!=FolderHint||!MissingFiles.Contains(FolderHint)||!MissingFiles.Contains("Offline starten"))  // ↳ Der auf Windows sichtbare Zielordner muss dem tatsächlichen Startparameter entsprechen.
+            throw new InvalidOperationException("Unvollständige Hilfe zum Offline-Start.");  // ↳ Der Ausweg darf keinen erneuten Download voraussetzen.
         foreach(var name in files){  // ↳ Für das Archiv und jede einzelne Modelldatei beide Zustände unterscheiden.
             string whole=PackageProblem("BP-DATEI "+name)??"",part=PackageProblem("BP-DATEI "+name+".part")??"";  // ↳ Nur künstliche Statuszeilen einspeisen.
             const string folder=@"%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle";  // ↳ Entspricht dem lokalen Startverzeichnis ohne persönlichen Pfad.
@@ -236,7 +242,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         var device=new ModelEndpoint(Enabled:true);  // ↳ Verwendet das gültige Standardprofil der lokalen Inferenz.
         foreach(var (name,profile) in new[]{("gemma-4-e2b-it","Klein"),("gemma-4-12b-it","Gemma4"),("qwen4-35b-a3b","Qwen4")}){  // ↳ Testet alle fest zugesagten CPU-Varianten.
             foreach(bool online in new[]{false,true}){  // ↳ Die Downloadzustimmung darf nur beim jeweiligen Aufruf gelten.
-                const string script="Ort mit Platz/Start-Modell.ps1",folder="Name & Platz/Modelle",session="0123456789abcdef0123456789abcdef";  // ↳ Pfade bleiben auch bei Leerzeichen und Sonderzeichen jeweils ein Wert.
+                string script="Ort mit Platz/Start-Modell.ps1",folder=ModelFolder("Name & Platz"),session="0123456789abcdef0123456789abcdef";  // ↳ Pfade bleiben auch bei Leerzeichen und Sonderzeichen jeweils ein Wert.
                 var info=Command(device with{Name=name,Port=8091},online,script,folder,session);  // ↳ Erzeugt nur die Argumente.
                 string[] expected=["-NoLogo","-NoProfile","-NonInteractive","-File",script,"-Profil",profile,"-Betrieb","CPU","-Port","8091","-Ordner",folder,"-Sitzung",session];  // ↳ Schließt zusätzliche Freigaben, erzwungenen Start und fremde Server aus.
                 if(info.UseShellExecute||!info.RedirectStandardOutput||!info.RedirectStandardError||!info.ArgumentList.SequenceEqual(online?expected.Append("-Herunterladen"):expected))  // ↳ Vergleicht die gesamte Folge einschließlich der einzigen erlaubten Netzoption.

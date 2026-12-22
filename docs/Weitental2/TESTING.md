@@ -1,4 +1,944 @@
-# 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
+# 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
+
+## Sammellandung 5 mit Weidetieren, Kübelpflanzen, Gläsern, Testnachweisen, Werkzeugstufen, Einbauten und Zähltexten
+
+[Spielcode ae23d19d748a](https://github.com/themakina/Bloom-Prosper/commit/ae23d19d748a2fee6d18dfe680a01e99a7cea157a39b659ab8cf6c3bbf137368) · [Prüfstand d8b11884de9f](https://github.com/themakina/Bloom-Prosper/commit/d8b11884de9f4515103c6a9222e69faa345956dc94bad130478b1553e8bfc847) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung5-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sammlung5-Linux.txt 'Sammellandung 5 mit Schafen und Ziegen im Offenstall, Kübelpflanzen im Hofatlas, Gläsern aus dem Gemüsegarten, Testnachweisen je Katalogkarte, Werkzeugstufen je Handgriff und Einbauten an Schuppen und Regenstation unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Ein gemeinsamer Lauf prüft fünf Pakete aus [#186](https://github.com/themakina/Bloom-Prosper/pull/186), [#185](https://github.com/themakina/Bloom-Prosper/pull/185), [#190](https://github.com/themakina/Bloom-Prosper/pull/190), [#192](https://github.com/themakina/Bloom-Prosper/pull/192) und [#208](https://github.com/themakina/Bloom-Prosper/pull/208) (Paket 5), die zusammen mit [PR 211](https://github.com/themakina/Bloom-Prosper/pull/211) nach `main` kommen. Jedes Paket hat darunter einen eigenen Abschnitt mit seinen Proben: [Weidetiere](#schafe-und-ziegen-im-offenstall) · [Kübel, Gläser und Testnachweise](#kübelpflanzen-gläser-aus-dem-gemüsegarten-und-testnachweise) · [Werkzeugstufen](#werkzeugstufen-je-handgriff) · [Einbauten](#einbauten-an-geräteschuppen-und-regenstation) · [Zähltexte](#einzahl-und-mehrzahl-in-arbeitsplan-handel-betriebsfenster-und-spielmenü).
+
+Der Lauf hat 1312 OK-Zeilen, 28 mehr als die [Sammellandung 4 mit Zahlenformat, Kreuzung und Frostregel, Ernteversicherung, Kühlstrom, Hauptmenü, Fertigkeiten und Dorfleben](#sammellandung-4-mit-zahlenformat-kreuzung-und-frostregel-ernteversicherung-kühlstrom-hauptmenü-fertigkeiten-und-dorfleben) mit 1284. Neu sind die Zeilen EINBAUTEN, EINBAUTEN IM SPIEL, GRUNDKULTUREN IM BEET, KÜBEL 3D, TESTNACHWEIS ABNEHMER, TESTNACHWEIS BAUTEN, TESTNACHWEIS BEET, TESTNACHWEIS BRUNNEN, TESTNACHWEIS DORF, TESTNACHWEIS FROST, TESTNACHWEIS HOF, TESTNACHWEIS KÜCHE, TESTNACHWEIS OBST, TESTNACHWEIS STALL, TESTNACHWEIS TEICH, WEIDETIERE, WEIDETIERE IM PREISSCHUTZ, WEIDETIERE SPIEL, WERKZEUGSTUFEN, Weidetiere (8-mal) und ZÄHLTEXTE IM BETRIEB. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+Die erste Prüfung von PR 211 mit der Sammellandung 3 und 4 brach im isolierten Katalogkern von `python3 -B native/Tools/inhalte.py audit` ab. Der Zwetschgenröster ist seit den Hausrezepten (BP-070.08) erst ab Küche Stufe 2 offen, `ContentTests.Trial` setzte ihn ohne diese Stufe an. Trial hebt die Küche jetzt wie der vollständige Kernlauf bis zur Stufe des Hausrezepts. Dieser Lauf prüft die Korrektur mit, die Sammellandung 5 kommt deshalb zusammen mit 3 und 4 in PR 211. Außerdem bekommen die 18 neuen Werkzeugstufen aus PR 190 im Fachmarkt eigene Regalformen, weil die Probe der Warenformen (`--tal-regalblick`) für jedes Werkzeug eine eigene sichtbare Form verlangt.
+
+### Schafe und Ziegen im Offenstall
+
+**Offenstall und Tiere (BP-052.02).** Der [Kern](../../native/TalTests/PastureTests.cs) baut einen Offenstall für 148 € mit vier Plätzen. Schafe und Ziegen kauft der Hof am Stall und bezahlt sie erst bei Ankunft. Die Probe gibt ein Tier ab, sperrt den Abbau des Stalls und lädt einen Spielstand ohne Stall unverändert (`OK Weidetiere · Offenstall`).
+
+**Weide und Heu (BP-052.04).** Nachts weiden die Tiere zuerst die Wiese, den Rest des Tagesbedarfs von 8400 g deckt der Heuboden mit 120 kg. Mahdheu kommt in den Vorrat, Weidemist düngt die Wiese, 21 Nächte bleiben die Tiere gesund. Heu hält 42 Tage, ein verdorbener Ballen wird weder gefüttert noch im Vorrat gezählt und kommt aussortiert auf den Misthaufen. Der Vorrat steht in Tagen im Fenster (`OK Weidetiere · Weide vor Heu`, `OK Weidetiere · Heu hält`, `OK Weidetiere · Heuvorrat`).
+
+**Milch, Käse, Joghurt, Wolle und Garn (BP-054.01).** Die Probe melkt einen Liter, macht aus 2 l Milch einen Frischkäse für 17,99 €, aus 1 l Milch Joghurt für 10,12 € und aus Schurwolle Garn für 34,96 €. Im Winter gibt es keine Schur (`OK Weidetiere · Melken`).
+
+**Mist und Kompost (BP-048.02).** Ausmisten legt die Einstreu in Lagen auf den Misthaufen, nach zehn Nächten wird daraus eine Gabe Kompost, ein volles Kompostlager nimmt nichts mehr an (`OK Weidetiere · Ausmisten`).
+
+**Vernachlässigung, Spielstand und Preisschutz.** Ohne Versorgung sterben die Tiere nach zwei Winternächten, Warnungen gehen voraus. Manipulierte Spielstände zu Art, Euter, Vlies, Gesundheit, Heu-, Bestands-, Garn- und Joghurtbilanz, Plätzen, Gruppen, Tränke und Aufträgen lehnt das Spiel ab (`OK Weidetiere · ohne Versorgung`, `OK Weidetiere · Art, Euter`). Die Probe gegen Preismanipulation bezahlt Tiere, Heu, Lab und Salz genau einmal und kennt Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt (`OK WEIDETIERE IM PREISSCHUTZ`).
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/PastureChecks.cs) baut den Offenstall über die Hofübersicht, kauft Schaf und Ziege am Stall, versorgt sie mit Heu, Tränke und Pflege und lässt die erste Nacht auf der Weide laufen. Schur, Melken, Garn, Frischkäse und Joghurt gehen über das Fenster, F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall. Modell und Auslage der fünf Waren sind im Bild (`OK WEIDETIERE SPIEL`).
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weidetiere
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --preisschutz
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weide
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Weidejahr mit Schur, Melken und Winterheu bleibt persönlich zu prüfen.
+
+### Kübelpflanzen, Gläser aus dem Gemüsegarten und Testnachweise
+
+**Testnachweis je Katalogkarte (BP-115.07).** Feste Regeln in [ContentProof](../../native/TalCore/ContentProof.cs) ordnen jede spielbare Karte der Probe zu, die sie einzeln durchspielt. Jede Probe meldet ihre Karten über [Proven](../../native/TalTests/Proven.cs) zurück und vergleicht beide Richtungen: kein Nachweis ohne Durchlauf und kein Durchlauf ohne Nachweis. Das zeigen die Zeilen `OK TESTNACHWEIS BEET`, `OBST`, `BAUTEN`, `TEICH`, `STALL`, `KÜCHE`, `ABNEHMER`, `HOF`, `DORF`, `BRUNNEN` und `FROST` sowie `OK GARTENCENTER` mit der Zahl seiner Katalogkarten. Seit dem Zusammenführen mit den Einbauten meldet dort auch der Eigenbau seine Baustoffe.
+
+**Grundkulturen im Beet.** Eine neue Probe spielt acht Grundkulturen von Radieschen bis Sonnenblume mit Saatkauf, Pflege, Ernte nach dem Laden, Dorfverkauf, Kasse und Gegenkonto (`OK GRUNDKULTUREN IM BEET`).
+
+**Kübelpflanzen (BP-036.03, BP-065.29).** 124 Kübelpflanzen des Gartencenters sind eigene Karten im Hofatlas, 28 davon sind neu. Die [Clientprobe](../../native/Tal/ContentChecks.cs) führt von der Kübelkarte ohne Kauf zum Artikel im Gartencenter, zeigt die Produktansicht mit Modell und Vorrat und erlaubt das Aufstellen erst nach dem Abladen (`OK KÜBEL 3D`).
+
+**Gläser aus dem Gemüsegarten (BP-070.07).** Basilikumpesto, Eingelegter Knoblauch, Selleriesalat, Grünkohl im Glas und Brokkolisuppe entstehen in der Hofküche aus eigener Ernte. Die Pflanzenprobe kocht sie mit den übrigen Gläsern der Gartenernte (`OK Kulturfolge`, `OK TESTNACHWEIS BEET`), die Dorfschau wertet sie in der Klasse „Eingemachtes“.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --flora
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --content
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --centre
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-content
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-kochplan
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Kübel haben weder Wasserbedarf noch Wachstum, die neuen Gläser im 3D-Lager noch kein eigenes Etikett, siehe [offene Risiken](../../TECHNICAL_DEBT.md). Unter Windows ist dieser Stand weder gebaut noch gestartet.
+
+### Werkzeugstufen je Handgriff
+
+**Stufen.** Der [Kern](../../native/TalTests/ToolTierTests.cs) prüft für die fünfzehn Arbeiten mit Werkzeug die Liste aus `Valley.ToolsFor`. Jede bessere Stufe arbeitet schneller und kostet mehr als die nächstlangsamere. Boden lockern hat vier Stufen, Rollkultivator und Sauzahn liegen unter dem Grabespaten. Pflanzen pflegen hat drei, die Bypass-Schere liegt zwischen Pinzette und Kopflupe. Das Grundwerkzeug je Handgriff (`ToolsByWork`) ist die langsamste Stufe, jede Karte hat genau einen Platz im Werkzeugregal. Neue Handgriffe wie das Fallobstsammeln dürfen mit einem einzigen Werkzeug beginnen. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --werkzeugstufen`, die Probe läuft auch in `--centre`.
+
+**Kauf und Arbeit (BP-023.10).** Zwei Höfe kaufen alle vierunddreißig Werkzeuge der sechzehn Arbeiten für 965,84 €, der eine von der langsamsten zur schnellsten Stufe, der andere umgekehrt. Jede Runde wird vor und nach der Abholung geladen. Bezahlt, aber noch nicht abgeholt, ändert sich kein Tempo. Danach wirkt je Arbeit genau der Bonus des schnellsten vorhandenen Werkzeugs, ein späterer Kauf der langsameren Stufe verdrängt es nicht. Ein zweiter Kauf derselben Karte bleibt gesperrt und bucht nichts.
+
+**Aushilfe.** Eine Aushilfe jätet mit der Radhacke, die Ausrüstungszeile nennt sie. Jätet die Hofperson selbst, behält sie die Radhacke, der Aushilfe fehlen dann genau die 44 %. Der Pendeljäther bleibt ungenutzt, das ist in den [offenen Risiken](../../TECHNICAL_DEBT.md#werkzeugstufen-und-werkzeugverschleiß) festgehalten.
+
+**Nahtstelle zum Werkzeugverschleiß.** Mit dem Werkzeugverschleiß aus `main` prüft die Probe die Wartungsliste, die Speicherung mit Verschleiß an allen Stufen und den Ersatz bei Ausfall (`OK WERKZEUGSTUFEN` mit „Verschleißnaht geprüft“).
+
+Diese Proben verwenden die Spielbefehle des Kerns. Eine eigene Bedienprobe im Fachmarktfenster gibt es für die neuen Stufen nicht. Unter Windows ist dieser Stand weder gebaut noch gestartet.
+
+### Einbauten an Geräteschuppen und Regenstation
+
+**Einbau und Ausbau.** Der [Kern](../../native/TalTests/FittingTests.cs) kauft im Fachmarkt Lärchenleisten, Stahlprofile, Rinnensets, Faltspeicher und einen Ventilsatz. Ohne Teile nennt die gesperrte Menüzeile Menge, Teil und Fachmarkt. Ein Kistenregal bringt 10 Lagerplätze, je Schuppenfeld eines. Zwei Traufrinnen leiten an einem Regentag 24 Liter zusätzlich in die Tonne der Regenstation, die ohne Zisterne bei 60 Litern voll ist. Die Regenzisterne vergrößert die Tonne auf 180 Liter, der nächste Regentag füllt sie auf 108 Liter. Ein Einbau ist ein eigener Besuch in der angekündigten Zeit, kostet kein Geld und hält die Teile schon als vorgemerkter Auftrag zurück. Laden ändert nichts. Kurzlauf: `--einbauten`.
+
+**Sperren.** Ein Regal lässt sich nur mit 10 freien Plätzen im Haus ausbauen. Die Zisterne lässt sich nur mit höchstens 60 Litern in der Tonne ausbauen und nicht an einem Tag, an dem schon mehr Wasser aus der Tonne kam, als die kleine Tonne fasst. Schuppen und Station mit Einbauten lassen sich weder abbauen noch zurückverkaufen, versetzen geht. Zehn gefälschte Spielstände lehnt das Laden ab, darunter Regalplätze ohne Regal, Einbauten an fremden Häusern, ungekaufte Teile und eine zu große Tonne.
+
+**Preisschutz.** Der Schritt `Outfitted` in [PriceGuard](../../native/TalTests/PriceGuard.cs) baut jeden Einbau an seiner Hausart ein und wieder aus. Einbau und Ausbau buchen kein Geld, eingebaute Teile nimmt der Fachmarkt nicht zurück, und Kauf, Einbau, Ausbau und Rückverkauf ergeben keinen Gewinn.
+
+**Testnachweise der Baustoffe.** Die [Eigenbauprobe](../../native/TalTests/HallTests.cs) baut jeden Gebäudetyp aus den Bauphasen einmal vollständig und vergleicht die Einkaufsliste mit den Mengen der drei Bauphasen. Granit, Sektionaltor, Pultdach und Lüftungsflügel tragen im Katalog den Testnachweis dieser Probe, Lärchenholz, Stahlblech, Faltspeicher und Ventilsatz den Nachweis der Einbauten. Eine Karte mit diesem Nachweis, deren Baustoff die Probe nicht verbaut hat, lässt den Lauf scheitern. Kurzlauf: `--centre`.
+
+**Bedienung.** Im [Spiel](../../native/Tal/FittingChecks.cs) öffnet ein echter Rechtsklick auf den Schuppen das Weltmenü. Zwei Kistenregale und eine Traufrinne entstehen per Menüklick, das Modell zeigt Regale mit Holzkisten und die Rinne mit Fallrohr hinter der Rückwand innerhalb der Schuppenfläche. An der Regenstation stellt derselbe Weg die Zisterne als zweiten Speicher auf den Sockel. Nach dem Laden bleiben Einbauten und Modell, der Ausbau per Menü gibt die Teile zurück.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Regale, Rinne und Zisterne sind unter Windows und auf einer Grafikkarte nicht gesehen. Die persönliche Abnahme steht aus.
+
+### Einzahl und Mehrzahl in Arbeitsplan, Handel, Betriebsfenster und Spielmenü
+
+Punkt P2 der Fertig-Liste in [ROADMAP.md](../../ROADMAP.md) (BP-105.06).
+
+- **Meldungen im Betrieb.** `Tal.Tests --enterprise` meldet `OK ZÄHLTEXTE IM BETRIEB`. Ohne Radieschensaat lehnt ein Standardbeet von 4 m² die Aussaat mit „Zu wenig Saatgut. Für 4 m² brauchst du 1 Portion, 0 frei.“ ab, mit genau einer Portion gelingt sie. `OK LIEFERVERTRAG` verlangt beim Vertragsende ohne Bonus „1 von 4 Lieferungen fehlte.“. Die Gegenproben ohne Korrektur scheitern an „1 Portionen“ und an „1 von 4 Lieferungen fehlten“.
+- **Handel im Spiel.** `--tal-check --tal-lesbar` meldet `OK LESBARKEIT` jetzt mit „Mira · 1 Weg“: Hat Mira drei ihrer vier Wege hinter sich, steht im Handel „Mira · 1 Weg“. Die Gegenprobe ohne Korrektur scheitert an „Einzahl im Handel · Miras letzter Weg“.
+- **Weitere Texte ohne eigene Probe.** Arbeitsplan (Plätze, Beete, Pflanzplätze, Lagertage, Nächte bis zur Ernte, Saatportionen, Eier, Jungfische, Fänge), Kühlfrist am Dorfmarkt, Abholwege im Fachmarkt, knappes Lager in der Spielhilfe, offene Arbeitsschritte, Rückschnitt, Lagerplätze, überholte Aufträge, weitere Posten im Betriebsfenster und bezahlbare Pläne im Spielmenü nutzen dieselben Helfer `Many` im Client und `Count` im Kern.
+
+## Sammellandung 4 mit Zahlenformat, Kreuzung und Frostregel, Ernteversicherung, Kühlstrom, Hauptmenü, Fertigkeiten und Dorfleben
+
+[Spielcode e41242e79856](https://github.com/themakina/Bloom-Prosper/commit/e41242e79856b8c39402fcb02dbac2d7dd8d029182f8cdfaaf52b49d6d7f3a00) · [Prüfstand 31cd7654babb](https://github.com/themakina/Bloom-Prosper/commit/31cd7654babb9ec16d8fd4f44f9ad45bb925d392bf13326fd40e7a6917b526ad) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung4-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sammlung4-Linux.txt 'Sammellandung 4 mit Zahlen im deutschen Format, Kreuzung hinter dringender Arbeit, Frostregel mit Vlies, Ernteversicherung nach Teilernte, Kühlstrom nach den Löhnen, Hauptmenü und Tastenübersicht, Fertigkeiten und Dorfleben unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Ein gemeinsamer Lauf prüft sieben Pakete aus [#208](https://github.com/themakina/Bloom-Prosper/pull/208) (vier Pakete), [#210](https://github.com/themakina/Bloom-Prosper/pull/210), [#187](https://github.com/themakina/Bloom-Prosper/pull/187) und [#188](https://github.com/themakina/Bloom-Prosper/pull/188), die zusammen mit [PR 211](https://github.com/themakina/Bloom-Prosper/pull/211) nach `main` kommen. Jedes Paket hat darunter einen eigenen Abschnitt mit seinen Proben: [Zahlenformat](#zahlen-mit-komma-und-tausenderpunkt-auf-jedem-rechner) · [Kreuzung und Frostregel](#kreuzung-hinter-dringender-arbeit-und-frostregel-mit-wirksamem-vlies) · [Ernteversicherung](#ernteversicherung-nach-teilernte-beim-roden) · [Kühlstrom](#kühlung-nach-den-löhnen-in-der-kassenprognose) · [Hauptmenü](#hauptmenü-mit-seiten-und-tastenübersicht) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) · [Dorfleben](#feste-markttag-und-wanderhändler-im-dorf).
+
+Der Lauf hat 1284 OK-Zeilen, 19 mehr als die [Sammellandung 3 mit Speicherkorrektur, Steuern, Laubrahmen, Imkerei, Börse und Körpersprache](#sammellandung-3-mit-speicherkorrektur-steuern-laubrahmen-imkerei-börse-und-körpersprache) mit 1265. Neu sind die Zeilen DORFFEST, DORFLEBEN, FERTIGKEITEN, FERTIGKEITEN FENSTER, FERTIGKEITEN IM SPIELSTAND, FERTIGKEITEN SPIEL, FERTIGKEITSKATALOG, FREISCHALTUNG ÜBER DEN RANG, FREISCHALTUNGEN, FROSTREGEL STRENG, HAUPTMENÜ, HAUSREZEPT KÜCHE, HAUSREZEPTE, KREUZUNG WARTET, KÜHLUNG NACH LOHN, TASTENBELEGUNG, VERSICHERUNG NACH TEILERNTE, ZAHLEN DEUTSCH und ZAHLEN IM SPIEL. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+**Wegprobe.** Die [Wegprobe](../../native/Tools/Wegprobe/Program.cs) blendet beim Vergleich mit den beiden historischen Prüfsummenreihen auch den Bienenstand der Imkerei aus der dritten Sammellandung (BP-052.01) aus, wie die übrigen später hinzugekommenen Bereiche. Die Linux-Prüfung von [PR 211](https://github.com/themakina/Bloom-Prosper/pull/211) war vorher an diesem neuen Eintrag gescheitert. Die Wegprobe vergleicht jetzt 1.702 Hilfseinträge auf 23 Höfen vor und nach dem Laden, die Prüfsummen bleiben unverändert.
+
+### Zahlen mit Komma und Tausenderpunkt auf jedem Rechner
+
+Punkt P2 der [Fertig-Liste](../../ROADMAP.md#was-fehlt-damit-das-spiel-fertig-wirkt) ist umgesetzt (BP-105.06).
+
+- **Zahlenformat unabhängig vom Rechner.** `Tal.Tests --quality` meldet `OK ZAHLEN DEUTSCH`. Die Probe stellt den Prozess wie ein englisch eingestelltes Windows auf en-US, die Gegenprobe ohne Umstellung schreibt „9.8 h“. Nach `Measures.UseGerman` stehen „9,8 h“ und „1,07 m/s“, auch in einer Hintergrundaufgabe. `Measures.Count` setzt den Tausenderpunkt, die Jahresseite der Hofchronik beginnt mit „12.345 Stück geerntet · 10.777 verkauft“.
+- **Im laufenden Spiel.** Die Clientprobe `--tal-lesbar` meldet `OK ZAHLEN IM SPIEL`. Das Spiel rechnet mit deutschem Zahlenformat, die Hofübersicht zeigt „1.234 verkauft“ und „10.777 m zu Fuß“.
+
+Windows mit englischer Spracheinstellung und die persönliche Abnahme stehen aus.
+
+### Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies
+
+Zwei Befunde der [Codeprüfung vom 20.12.](../../TECHNICAL_DEBT.md#welche-befunde-aus-der-codeprüfung-vom-2012-sind-noch-offen) sind behoben. Jede Kernprobe schlägt ohne ihre Korrektur fehl.
+
+- **Kreuzung wartet hinter dringender Arbeit (BP-136.10, BP-136.08).** `Tal.Tests --breeding` meldet `OK KREUZUNG WARTET`. Ware, die heute Nacht verdirbt, und ein trockenes Beet gehen dem Stehenlassen vor. Die Saatreife folgt nach dem Gießen, ohne dringende Arbeit nennt die Zeile die Kreuzung. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten. Die Clientprobe `--tal-zucht` (`OK SAATREIFE 3D`) gießt dafür den nachwachsenden Spender, bevor sie die Saatreife erwartet.
+- **Frostregel legt Vlies nur, wo es rettet (BP-079.01, BP-042.06).** `Tal.Tests --regeln` meldet `OK FROSTREGEL STRENG`. Bei −6 °C sind vier Beete gefährdet, Vlies rettet eines. Vorschlag und Selbstmodus legen Vlies für 3 € statt für 12 €, nach dem Laden gleich. Die bisherige Frostprobe der Betriebsregeln zählt den Bedarf ebenso.
+
+Windows und die persönliche Abnahme stehen aus.
+
+### Ernteversicherung nach Teilernte beim Roden
+
+Ein Befund der Codeprüfung vom 20.12. ist bestätigt und behoben (BP-072.05).
+
+- **Roden nach einer Teilernte.** `Tal.Tests --enterprise` und der Kurzlauf `Tal.Tests --preisschutz` melden `OK VERSICHERUNG NACH TEILERNTE`. Ein versichertes Radieschenbeet von 32 m² erstattet bei voller Ernte 18,48 €. Wird der Rest nach zwei Stück mit „Kultur entfernen“ gerodet, bucht die Police 3,08 €, nach vier Stück 6,16 €, einmal je Kulturrunde, auch nach dem Laden. Ohne Ernte gibt es nichts. Die Gegenprobe ohne die Korrektur scheitert an „Erstattung beim Roden nach 1 Korb“.
+
+### Kühlung nach den Löhnen in der Kassenprognose
+
+Ein Befund der Codeprüfung vom 20.12. ist bestätigt und behoben (BP-071.08).
+
+- **Kühlstrom nach dem Lohn.** `Tal.Tests --enterprise` meldet `OK KÜHLUNG NACH LOHN`. Ein Karpfen liegt in der Kühlzelle, der Kühlstrom kostet 0,30 € je Nacht. Eine Teilzeitkraft erhält am Mittwochmorgen 13,60 € Lohn, danach fehlt ein Cent für den Kühlstrom. Die Kassenprognose nennt den Kühlausfall und den Verderb an Tag 3, auch am Morgen vor Schichtbeginn, so wie der Abend es bucht. Reicht die Kasse nicht für den Lohn, fällt die Schicht aus und die Kühlung läuft weiter. Die Gegenproben ohne die Korrektur scheitern an „Kühlausfall nach dem Lohn: Tag 4, Verderb 0,0,0,1“ und an „Ausgefallene Schicht lässt die Kühlung laufen: Tag 4“.
+
+### Hauptmenü mit Seiten und Tastenübersicht
+
+**Titelbild.** Die [Titelprobe](../../native/Tal/TitleChecks.cs) prüft zusätzlich, dass **Neues Spiel**, **Spielstand laden**, **Einstellungen** sowie **Mitwirkende und Lizenzen** je eine Seite neben der Spalte öffnen und ihre Zeile dabei markiert ist. Ein zweiter Klick auf die Zeile, **Esc** und **×** schließen die Seite, erst danach gibt **Esc** den Hof frei. **Enter** startet das Spiel nur, solange keine Seite offen ist. Jeder Urheber auf der Seite „Mitwirkende und Lizenzen“ steht in der Lizenzdatei von Poly Haven. In den drei Formaten und drei Skalierungen gelten auf jeder Seite und in der Tastenübersicht die Regeln der Bedienelemente, der Text der Mitwirkenden endet über **Lizenztexte öffnen**.
+
+**Hauptmenü.** Die Hauptmenüprobe in derselben Datei arbeitet in einem eigenen Spielstandordner mit einem begonnenen Hof auf Platz 1 und einem zweiten Hof auf Platz 3. **Spielstand laden** bietet für Platz 3 **Laden** und für den freien Platz 2 **Neues Spiel** an, **Weiterspielen** bleibt die einzige Haupthandlung. **Spielstände verwalten** öffnet das Fenster der Spielstände, **Esc** führt zur Seite zurück. **Laden** auf Platz 3 sichert Platz 1 mit Tag und Seed und lädt Platz 3, Platz 2 bleibt leer. **Neues Spiel** bietet danach nur Platz 2 an, die Gründung von „Mira“ mit Welt-Seed 263 belegt ihn und lässt Platz 1 und 3 unverändert. Sind alle Plätze belegt, bietet die Seite keine Gründung an. Gesamtlautstärke, Musikschalter und Grafikstufe der Einstellungen ändern dieselben Werte wie die Fenster. **Grafik und Leistung**, **Ton und Musik** und **Bedienung und Darstellung** führen beim Schließen ins Hauptmenü zurück, **Weiterspielen** im Tonfenster ins Spiel. Aus dem laufenden Spiel schließt das Grafikfenster wie bisher zum Hof. Zum Schluss stehen Spielstandordner, Platz, Ton und Grafik wieder wie vorher.
+
+**Tastenbelegung.** Die Tastenprobe öffnet die Übersicht über **Einstellungen → Tastenbelegung** und findet für jede belegbare Funktion eine Zeile. **Standardtasten** ist ohne Abweichung gesperrt. Für „Hof durchsuchen“ lehnt sie **W** mit „Belegt mit „Kamera vor“. Wähle eine andere Taste.“ ab, **R** und **1** mit ihrem eigenen Grund, und übernimmt **P**. **Esc** und ein zweiter Klick auf die Zeile brechen ab, ohne die Taste zu ändern. **Standardtasten** setzt nur die Tasten zurück, Seitenfenster und Schrift des Profils bleiben. **Zurück zur Bedienung** zeigt die bisherige Auswahlliste mit **Alle Tasten**. Aus dem Hauptmenü geöffnet führt **Speichern und schließen** dorthin zurück, im Spiel öffnet **F4** wie bisher die Bedienung und die Übersicht schließt zum Hof.
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-titel
+```
+
+Die Seiten und die Tastenübersicht wurden lokal in der OpenGL-Softwaredarstellung bei 1280 × 720 angesehen. Windows, ein echter Bildschirm und die persönliche Abnahme bleiben offen.
+
+### Fertigkeiten und Freischaltungen
+
+**Fächer und Stufen (BP-056.08).** Der [Kern](../../native/TalTests/SkillTests.cs) ordnet 43 Handgriffe genau einem der vier Fächer Gärtnern, Tierhaltung, Küche und Handel zu, darunter Wasser messen und Laub abschöpfen am Teich sowie Fallobst auflesen und sichten. Gehen, Wasser holen, Pausen, Essen, Bauen, Käufe samt Verladen und Entladen im Fachmarkt und reine Ansichten zählen nicht, ein Einkochgang zählt dreifach. Auf einem neuen Hof erreicht Gärtnern durch eigene Arbeit die Stufen 1 bis 5 bei 25, 90, 220, 450 und 900 Erfahrung. Jede Stufe meldet sich genau einmal und steht in der Hofchronik. Die eigene Arbeit im Fach wird auf Stufe 1, 3 und 5 um 2, 6 und 10 % schneller, eine Arbeit in einem anderen Fach und Mira bleiben gleich schnell. Ein Blick in die Hofchronik und das Laden melden nichts nach. Zwölf manipulierte Fertigkeitsbücher verhindern das Speichern, Speichern und Laden bleiben bytegleich.
+
+**Freischaltungen (BP-094.07).** Elf Freischaltungen öffnen sich über eine Stufe, über den Rang oder über das zuerst Erreichte. Die Auslese der Saatgutbank wächst mit Gärtnern 3 und 5 von drei auf vier und fünf Nachkommen. Mit der Ruhigen Hand hebt die eigene Hühnerpflege das Wohlbefinden um 12 statt 8, die Pflege durch Selma bleibt bei 8, auch in der Vorschau des Weltmenüs. Mit der Eingespielten Küche dauert ein Einkochauftrag 21,50 statt 22,10 Spielminuten, am Herd ist die Hofleitung 21 % schneller. Flinke Übergabe und Teichkunde wirken je 15 % zusätzlich zur Stufe und nur bei ihren Handgriffen. Der erste Schwerpunkt meldet sich mit dem Rang Bekannter Garten nach der Rangmeldung, ein älterer Hof von Tag 74 beginnt ohne nachträgliche Meldung.
+
+**Hausrezepte (BP-070.08).** Vor Küche Stufe 2 nennt die Küche beim Zwetschgenröster den Grund „Hausrezept · Du lernst es mit Küche Stufe 2 (geübt). Bisher Stufe 0.“, setzt nichts an und lehnt auch einen eingeschobenen Kochauftrag ab. Pflaumenmus bleibt offen, und die Charge bietet weiter das Mus an. Mit Stufe 2 meldet sich die Freischaltung, der Röster wird angesetzt, gespeichert, geladen, abgeholt und verkauft. Ein Topf ohne die Stufe wird beim Speichern abgewiesen. Quittenbrot bleibt bis Küche Stufe 4 gesperrt. Alle Proben, die jedes Rezept einkochen, heben die Küche dafür vorher auf die Stufe des Hausrezepts.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/SkillChecks.cs) öffnet Hofbuch → Hofchronik → Fertigkeiten und die Hofsuche „Kniff“. Sie liest vier Fächer und elf Freischaltungen, folgt den Wegen zu Schwerpunkten und Saatgutbank und sieht ohne Hühnerstall nur den Grund. 374 Bedienflächen bleiben ohne Überlagerung, alle Texte ungekürzt, der Hof unverändert. Auf einem Hof kurz vor Gärtnern 3 hackt die Figur ein Beet. Zwei Karten melden die Stufe und die Auslese aus vier Nachkommen und führen beide in den Reiter, die Saatgutbank wählt danach aus vier statt drei. Hofpost und Chronik führen ebenfalls hin. Nach Speichern und Laden erscheint keine neue Meldung. In der Hofküche steht der Zwetschgenröster vor Küche Stufe 2 mit „Ab Küche Stufe 2“ statt „Ansetzen“, nach der Stufe setzt die Figur ihn an. Im Schaugarten zeigt die Seite den Ersten Schwerpunkt über den Rang und den Weg zum Hühnerstall.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --fertigkeiten
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-fertigkeiten
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Die persönliche Abnahme fehlt.
+
+### Feste, Markttag und Wanderhändler im Dorf
+
+**Kalender und Feste.** Der [Kern](../../native/TalTests/VillageEventTests.cs) prüft den Katalog: vier Jahreszeitenfeste am Schautag mit Gästetag 120 bis 140 %, Markttag und Wanderhändler mit Saisonwaren ohne Rezept. Ein Probenhof ohne Dorfplatz plant nichts und lehnt Befehle mit Grund ab. Auf einem neuen Hof steht am ersten Tag nur das Frühlingsfest am Tag 14 im Kalender, gleiche Höfe planen gleich. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dorfleben`.
+
+**Spielleitung und Dorfrat.** Eine Spielleitung übernimmt den Kalender, Vorschläge gibt es nur von übermorgen bis zwei Wochen voraus. Ablehnungen nennen Fest, freien Tag, Mindestabstand und Planungsfenster. Drei Termine überstehen Speichern und Laden bytegenau. Nach der Rückgabe plant der Dorfrat in vier Wochen mehrere Termine jeweils vier Tage voraus. Zwölf veränderte Kalender weist das Laden ab.
+
+**Am Termintag.** Hofpost und Talbote kündigen den Markttag am Vortag an. Am Tag hebt der Termin die Nachfrage der zwei gefragten Waren um 3 %, Eingekochtes folgt der Zutat, kein Preis ändert sich. Um halb elf steht jeder anwesende Haushalt auf einer eigenen Zelle auf dem Platz, nach 13:50 Uhr sind alle wieder im Alltag, und der Lohnzettel zeigt den Gästetag 115 %. Der Wanderhändler bleibt zwei Tage am Gasthof, bei Regen trifft sich das Dorf im Gasthof. Am Schautag nennt die Dorfschau das Frühlingsfest.
+
+**Aufbau im Bild.** Auf drei Dorfplänen stehen Mittelstück, drei Marktstände und der Planwagen auf freiem Rasen oder im Beet des Dorfs, mit einem Weg vor jeder Theke und fern von Türen, Kronen, Laternen und Girlanden. Kein Haushalt steht in einem Stand oder im Wagen, und der Aufbau ändert den Spielstand nicht. Gegenprobe: Ohne die Regel für eigene Plätze teilen sich am Gasthof zwei Haushalte eine Zelle, und die Probe schlägt fehl.
+
+**Regen am Vorabend.** Auf Weltzahl 7 sagt der Wetterbericht für den Markttag am Tag 3 Regen an. Beim Tageswechsel zum Tag 2 verlegt das Dorf ihn auf Tag 8, den ersten Tag mit freiem Tag zum zweitägigen Wanderhändler, mit denselben Waren und derselben Nachfrage. Die Hofpost meldet „Markttag verlegt“ mit dem neuen Termin, der Talbote zeigt am neuen Vorabend „verlegt“. Ein zweiter Regen verlegt nicht noch einmal, der Wanderhändler am Gasthof bleibt, und das Laden weist Verlegungen am Gasthof, auf denselben Tag und vor dem Vorabend ab.
+
+**Bedienung.** Im [Spiel](../../native/Tal/VillageEventChecks.cs) zeigt der Dorfkalender kommende Termine ohne gekürzten Text. Die Hofpost-Karte führt mit **Meldung ansehen**, der Posteingang mit **Zum Kalender**, der Talbote über die Zeile zum Dorfleben und die Hofsuche mit „Markttag“ hinein. Am Markttag hängen um 7 Uhr nur Wimpel, um 10 Uhr stehen die Stände, eine Stunde nach Schluss sind sie fort. Der Planwagen steht vom ersten Händlertag bis zum Ende des zweiten am Gasthof, am Tag danach ist er fort. Am Frühlingsfest stehen Wimpel und Maibaum. **Zeigen** führt die Kamera zum Platz, das Ansehen ändert den Spielstand nicht. Kurzlauf: `--tal-check --tal-dorffest`.
+
+**Mit der Börse.** Die Börse aus der dritten Sammellandung setzt die Nachfrage jeder Ware mit Kurs in der Nacht neu. Über den Haken `CalendarPush` rechnet sie den Schub eines Termins wieder ein, so wirkt er mit und ohne Börse genau einmal. Die Kernprobe liest für den Markttag 30 ‰, für den Wanderhändler 45 ‰ und am Tag danach nichts, und die Börsenprobe behält am Markttag den Wochenmarkt wie ohne Börse.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielwoche mit Fest, Markttag und Wanderhändler bleibt persönlich zu prüfen.
+
+## Sammellandung 3 mit Speicherkorrektur, Steuern, Laubrahmen, Imkerei, Börse und Körpersprache
+
+[Spielcode 6cc5f3160ae4](https://github.com/themakina/Bloom-Prosper/commit/6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55) · [Prüfstand 6fc32dd0fedf](https://github.com/themakina/Bloom-Prosper/commit/6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung3-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sammlung3-Linux.txt 'Sammellandung 3 mit Erfahrungsgrenze des Personals, Spielständen aus 1.3.0.0, Dauerlauf, Steuern, Laubrahmen, Schollen, Hüttentür, Imkerei, Börse und Körpersprache unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+Ein gemeinsamer Lauf prüft sechs Pakete aus [#209](https://github.com/themakina/Bloom-Prosper/pull/209), [#177](https://github.com/themakina/Bloom-Prosper/pull/177), [#178](https://github.com/themakina/Bloom-Prosper/pull/178), [#181](https://github.com/themakina/Bloom-Prosper/pull/181), [#182](https://github.com/themakina/Bloom-Prosper/pull/182) und [#184](https://github.com/themakina/Bloom-Prosper/pull/184), die zusammen mit [PR 211](https://github.com/themakina/Bloom-Prosper/pull/211) nach `main` kommen. Jedes Paket hat darunter einen eigenen Abschnitt mit seinen Proben: [Speicherkorrektur und Dauerlauf](#dauerlauf-über-mehrere-spieljahre-und-spielstände-aus-1300) · [Steuern](#steuern-auf-den-hofgewinn) · [Laubrahmen, Schollen und Hüttentür](#laub-als-bildrahmen) · [Imkerei](#imkerei-mit-bienenstand-honig-wachs-und-kerzen) · [Börse](#börse-im-tal) · [Körpersprache](#körpersprache-der-figuren).
+
+Der Lauf hat 1265 OK-Zeilen, 28 mehr als die [Sammellandung 2 mit Obstbäumen, Schnittblumen, Rasen, Talgeschichte, Aubergine, Wintergemüse und Ego-Ansicht](#sammellandung-2-mit-obstbäumen-schnittblumen-rasen-talgeschichte-aubergine-wintergemüse-und-ego-ansicht) mit 1237. Neu sind die Zeilen BIENEN IM WELTMENÜ, BIENENJAHRE, BIENENKARTEN, BIENENSTAND, BIENENWINTER, BÖRSE, BÖRSE FENSTER, DAUERLAUF, ERFAHRUNGSGRENZE, FREIGABESTÄNDE, HONIGERNTE, HÜHNERALLTAG, HÜTTENTÜR, IMKEREI IM PREISSCHUTZ, IMKEREI IM SPIELSTAND, IMKEREI SPIEL, KERZEN, LAUBRAHMEN, LEBENDIG, SCHOLLEN, STEUERN BESCHEID, STEUERN BETRIEB, STEUERN FENSTER, STEUERN JAHRESLAUF, STEUERN SPIELSTAND, STEUERN TARIF, TRACHT und VOLKSABGABE. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen der neuen Waren ab.
+
+### Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0
+
+**Spielstände aus 1.3.0.0.** Drei [Spielstände](../../native/TalTests/Fixtures/Freigaben) wurden mit dem Code der Freigabe 1.3.0.0 gespeichert. In jedem wässert Enno als Aushilfe einen Apfelbaum und hält die Gießkanne, während deine Figur zum Einkochen an den Herd, zum Kompostansatz an den Komposter oder zur Wasserprobe an den Brunnen geht. 1.3.0.0 ließ das zu. Seit 1.4.0.0 lehnte das Laden diese Stände mit „Gießkanne gleichzeitig für dich und das Personal reserviert“ ab, die Wasserprobe war bisher nicht als betroffen bekannt. Jetzt nimmt das Laden den Gang deiner Figur zurück wie ein Abbruch vor dem ersten Handgriff. Die [Kernprobe](../../native/TalTests/ReleaseSaveTests.cs) vergleicht mit den Rohdaten der Datei: Ennos Gießauftrag, die Kasse, das Wasser in Kanne und Brunnen und die Ware bleiben gleich. Die Hofpost meldet „Beim Laden zurückgenommen · Einkochen. Enno hat die Gießkanne. …“ genau einmal, auch nach erneutem Speichern und Laden. Sobald Enno fertig ist, nimmt das Spiel denselben Gang wieder an und erledigt ihn. Ohne die Übernahme scheitert die Probe schon beim Laden. Die Logikprüfung lädt die drei Stände wie alle anderen Testdaten und spielt sie zufällig weiter.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freigabestaende
+```
+
+**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln und Lieferverträge dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 101 3 4
+```
+
+**Erfahrung des Personals.** Ein Hof über zehn Spieljahre ließ sich im zehnten Jahr nicht mehr speichern: „Ungültiger Tal-Spielstand (Personal, Schicht oder Lohnzettel)“. Die Aushilfe Tomke war seit 86 Spieltagen angestellt und hatte 1.002 Punkte Erfahrung in Gartenpflege gesammelt. Über Stufe 3 führt Erfahrung zu keiner weiteren Stufe, sie zählte aber ohne Grenze weiter, während die Ladeprüfung höchstens 1.000 je Fach annimmt. Ausgeschiedene Kräfte bleiben mit ihrer Erfahrung im Personalbuch, eine Kündigung half daher nicht. Das betrifft alle Freigaben bis 1.6.0.0. Jetzt bleibt die Erfahrung an dieser Grenze stehen. Die [Probe](../../native/TalTests/LogicYears.cs) lässt Tomke mit 998 Punkten eine Schicht arbeiten: Die Erfahrung endet bei 1.000, der Hof lässt sich speichern und lädt unverändert. Ohne die Grenze endet sie bei 1.010 und das Speichern scheitert. In 1.6.0.0 setzt eine Fortbildung im betroffenen Fach die Erfahrung nach dem Kurs auf null, danach lässt sich der Hof wieder speichern.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --erfahrungsgrenze
+```
+
+**Längere Läufe.** Mit dem Spielcode von 1.6.0.0 blieben drei Höfe über je sechs Spieljahre (Startwerte 101, 8020 und 15939, 964 Speicherstände, zusammen knapp acht Minuten) ohne Befund der Klassen P0 bis P2, ebenso drei Höfe über je vier Spieljahre mit zwölf Zufallsgriffen je Tag (Startwerte 500, 8419 und 16338, 617 Speicherstände). Der Hof 900 über zehn Spieljahre mit sechs Zufallsgriffen je Tag ließ sich an Tag 549 nicht mehr speichern, das ist der Fehler bei der Erfahrung. Mit der Korrektur spielt derselbe Hof alle zehn Jahre ohne Befund: 2141 Ernten, 3832 Stück verkauft, 29 Einstellungen, 80 Schichten, 523 Speicherstände, Rang 5, rund sechs Minuten. Ein Hof über zwanzig Spieljahre (Startwert 77) blieb mit der Korrektur ebenfalls ohne Befund: 5215 Ernten, 10046 Stück verkauft, 101 Beete und Häuser, 875 Speicherstände, rund elf Minuten.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 500 3 12
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 10 900 1 6
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 20 77 1 6
+```
+
+### Steuern auf den Hofgewinn
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/TaxTests.cs) rechnet den Tarif nach § 32a EStG 2026 mit dem Freibetrag für Land- und Forstwirte (`OK STEUERN TARIF`) und stellt Bescheide mit Freibetrag, Verlustvortrag und Schätzung aus (`OK STEUERN BESCHEID`). Sie spielt drei Steuerjahre mit Vorauszahlungen, Erstattungen und Zuschlägen (`OK STEUERN JAHRESLAUF`), lehnt manipulierte Spielstände ab (`OK STEUERN SPIELSTAND`) und vergleicht auf einem gespielten Hof über zwei Jahre Tagesbuch, Steuerbuch und Ergebnisrechnung (`OK STEUERN BETRIEB`). Gebucht wird nur über die gemeinsamen Wege `Pay` und `Game.BookMoney`, die Probe gegen Preismanipulation nimmt Erklärung, Steuerpflicht und Abgabe mit auf.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/TaxChecks.cs) nimmt den Weg **Hofbuch → Hofkasse → Kassenstand → Steuern** und die Hofsuche „Steuererklärung“. Sie beginnt die Steuerpflicht über die Seite, gibt die Erklärung für Jahr 1 ab und liest den Bescheid. Danach prüft sie den Fehlbetrag im Kassenstand, die Zeile „Steuern vom Einkommen“ in der Ergebnisrechnung, Speichern und Laden sowie das Ende der Pflicht, die erst im nächsten Spieljahr wieder beginnen kann. Jede Zeile der Seite passt in ihren Platz (`OK STEUERN FENSTER`).
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --preisschutz
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-steuern
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein ganzes Steuerjahr mit Erklärung und Bescheid bleibt persönlich zu prüfen, siehe [offene Risiken](../../TECHNICAL_DEBT.md).
+
+### Laub als Bildrahmen
+
+**Lage im Bild.** Die [Clientprobe](../../native/Tal/FoliageFrameChecks.cs) lädt den Schaugarten in der Morgenansicht und schaltet **Grafik und Leistung → Laubrahmen** ein. Beide Zweige hängen an der Lage, die sich aus der Kamera berechnet, werfen keinen Schatten und haben keine Kollision. Für 4:3, 16:9 und 21:9 rechnet die Probe jeden Blattpunkt beider Zweige ins Bild. Kein Punkt liegt näher als 1,5 m am Auge oder innerhalb einer Ellipse über 86 % der Bildbreite und 52 % der Bildhöhe. Der linke Zweig bleibt links, der rechte rechts. Ganz zurückgezogen liegt jeder Punkt außerhalb des Sichtfelds. Bei 16:9 müssen mehr als 600 Blätter mit im Mittel mehr als sechs Punkten je Blatt im Bild liegen, der Lauf zählt 802 Blätter. Jeder der vier Äpfel hängt höchstens 2 cm vom Holz entfernt. Die Grafikprobe meldet 31 Einzelwerte.
+
+**Jahreszeit und Zurückziehen.** Im Winter bleibt nur Holz, im Frühling kommen Laub und Blüte dazu, im Herbst Laub und Äpfel ohne Blüte. In der Draufsicht, in der Beetansicht und in der weiten Übersicht verschwinden die Zweige. Nach der Rückkehr zur Morgenansicht stehen sie wieder ganz im Bild. Mit **Aus** ist der Rahmen weg. Die Probe stellt die Wahl zurück, der Spielstand ist danach bytegleich.
+
+**Schollen im frischen Beet.** Ein frisch angelegtes, frei gemaltes Beet liegt grob umgegraben, nach der Saat werden aus den Schollen feine Krümel. Die Gestaltungsprobe zählt die Schollen und prüft, dass sie mit den Füßen in der Krume liegen und an Hochbeeten nicht ins Holz ragen (`OK SCHOLLEN`).
+
+**Eimer und Korb an der Hütte.** Holzeimer und Weidenkorb stehen neben der Tür der eigenen Hütte. Die Grafikprobe prüft Lage am Boden, in der Grundfläche, getrennt stehend und nur an der eigenen Hütte (`OK HÜTTENTÜR`).
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-laubrahmen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-gestalten
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-grafik
+```
+
+Die Probe rechnet ohne Bildausgabe. Das Bild wurde in der Cloud nur unter Compatibility mit Softwaredarstellung angesehen. Bild auf einer Grafikkarte unter Windows, Forward+ mit Tiefenschärfe und persönliche Abnahme fehlen.
+
+### Imkerei mit Bienenstand, Honig, Wachs und Kerzen
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/ApiaryTests.cs) baut einen Bienenstand und kauft das Volk erst am Stand (`OK BIENENSTAND`), erntet Honig mit den Kosten für die Gläser (`OK HONIGERNTE`) und teilt die Tracht zwischen mehreren Völkern (`OK TRACHT`). Sie prüft Winterhunger und Futter (`OK BIENENWINTER`), die Abgabe eines Volks (`OK VOLKSABGABE`), 20 manipulierte Spielstände (`OK IMKEREI IM SPIELSTAND`), die spielbaren Karten (`OK BIENENKARTEN`), zwei Bienenjahre (`OK BIENENJAHRE`) und das Weltmenü (`OK BIENEN IM WELTMENÜ`). Aus eigenem Wachs entstehen Kerzen mit genau einmal bezahlten Dochten (`OK KERZEN`), auch die Probe gegen Preismanipulation kauft Dochte.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/ApiaryChecks.cs) baut den Bienenstand über die Hofübersicht, setzt im Fenster ein Volk ein, sieht es über das Weltmenü durch und erntet im Fenster. Danach zieht sie aus den Wachsplatten Kerzen, findet den Stand über die Hofsuche, öffnet die Hilfe, speichert, lädt und gibt das Volk mit Rückfrage ab. Modell und Auslage für Honig, Wachs und Kerzen sind dabei im Bild (`OK IMKEREI SPIEL`).
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --imkerei
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-imkerei
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein ganzes Bienenjahr mit Durchsicht, Ernte, Winterfutter und Kerzen bleibt persönlich zu prüfen.
+
+### Börse im Tal
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/MarketTests.cs) prüft zuerst die Gründung: `Valley.Create` bleibt ohne Börse, `Valley.NewFarm` beginnt mit ihr und mit einer Auswahl für morgen. Derselbe Hof läuft 40 Nächte neben einer Kopie ohne Börse. Wetter, Vorhersage und Zufallsfolge bleiben gleich, Wochenmarktware hat die Nachfrage der Kopie mal ihrem Kursfaktor, an zwölf Freitagen und Samstagen höher und an fünf Montagen niedriger. Ein Dorftermin hebt oder senkt die Nachfrage nur im Band. Zwei gleiche Höfe schreiben gleiche Kurse, auch nach dem Laden. Danach spielen vier neue Höfe je 120 Tage. Nach jeder Nacht liegt jeder Kurs höchstens 18 % vom Mittel und hat sich höchstens 6 % bewegt, die Bewegung ist als Schwung gespeichert, die Nachfrage folgt aus Kurs und Wochenmarkt im Band 0,82 bis 1,18, Eingekochtes folgt seiner Zutat, und zehn Spielstunden ändern die Nachfrage des Tages nicht. Jede beginnende Marktmeldung steht in der Hofpost, der Talbote zeigt die Börsenzeile. Eine gewählte Meldung verschiebt den Kurs ihrer Ware in der ersten Nacht genau um ihren Schub gegen einen ruhigen Markttag und erreicht etwa die angekündigte Spitze, andere Waren bleiben unberührt. Viel verkaufte Ware ergibt ein Überangebot. Ein Gegenmodell wählt einmal am Tag eine andere Meldung aus der Auswahl. Bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel und ist für den Tag abgeschlossen. Anhalten lässt die Preise von heute stehen und stellt ab der Nacht die Nachfrage des Kerns her. Fortsetzen nach dem Laden setzt Kurse und Schwung fort, ein bestehender Hof schaltet die Börse ein. 30 beschädigte Spielstände lehnt das Laden ab.
+
+**Kasse.** `--boerse-balance 60 168` spielt den einfachen Hof der Balance-Messung in 60 Welten über drei Spieljahre, jede Welt einmal mit und einmal ohne Börse, und vergleicht die Kasse nach einer Woche, an Tag 28 und am Ende. Das Ergebnis steht in [GAME_BALANCE.md](../../GAME_BALANCE.md) unter „Was ändert die Börse im Tal?“. Die Messung gehört nicht zum Prüflauf.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/MarketChecks.cs) gründet einen Hof, wartet auf einen Markttag mit laufender Meldung und öffnet die Börse über die Börsenzeile im Talboten. Das Fenster zeigt Talindex mit Verlauf, den Wochenmarkt als erste Zeile, laufende Meldungen, die Meldung für morgen und die Bewegungen der Nacht, jeder Text passt in seine Spalte. **Börse anhalten** ändert keinen Preis von heute, der Talbote zeigt danach wieder die Preiszeile des Kerns, **Börse einschalten** setzt fort. Die Hofsuche führt über „Aktie“ zur Börse. Ein bestehender Hof ohne Börse schaltet sie im Fenster ein, nach der ersten Nacht erscheint die Börsenzeile. Ansehen ändert den Hof nicht, alle Bedienflächen liegen ohne Überlagerung im Bild.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --boerse
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --boerse-balance 60 168
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-boerse
+```
+
+Persönliche Abnahme und die Prüfung unter Windows fehlen.
+
+### Körpersprache der Figuren
+
+Die [Clientprobe](../../native/Tal/LifeChecks.cs) lässt auf Hof 263 nur die Bilduhr laufen, der Hof bleibt im selben Zustand. Danach prüft die [Hühnerprobe](../../native/Tal/HenChecks.cs) eine eigene Hühneransicht ohne Spielwelt.
+
+**Standbein und Gesten.** Fünfzig Sekunden ruhiger Stand: Das Gewicht liegt einmal ganz auf dem linken und einmal ganz auf dem rechten Bein. Eine Minute im Schnee zeigt Hände reiben oder Hände in den Taschen, nie Hände in den Hüften oder Stirnwischen. Eine Minute mittags in der Mitte des Sommers bei Sonne verlangt mindestens 25 °C am Wohnhaus und zeigt Stirnwischen oder Augen beschatten, nie eine Kältegeste. Mitten in einer Geste hält die Pause Körper, Kopf, beide Hände und den Blick an. Nach dem Hacken eines Beets streckt sich die Hofperson binnen sieben Sekunden. Steht die Müdigkeit der Hofperson sechs Sekunden lang auf 95 %, liegt ihre müde Haltung über 90 %, sechs Sekunden bei 10 % bringen sie unter 10 %. Erschöpft neigen sich die Schultern mehr als 0,08 rad und der Kopf mehr als 0,1 rad weiter nach vorn als ausgeruht, und unter den Gesten bei mildem Wetter liegt der Anteil von Hüften und Kreuz um mehr als zehn Prozentpunkte höher.
+
+**Haltungen ohne eigene Pose.** Binden, Strauß aufstellen und zurückholen zeigen Handarbeit, Löwenzahn bei 30 % des Auftrags Jäten und bei 80 % Essen, Trinken und Mahlzeit die Essenshaltung. Jedes Mal liegt mindestens eine Hand mehr als 12 cm von ihrer Lage im leeren Stand entfernt, und die Pose bleibt endlich.
+
+**Bögen an Wegecken.** Auf dem Weg vom Wohnhaus zum Beet bei (7, 4) weicht die Figur in den Bögen um mehr als 2 und höchstens 12 cm vom Zellenweg ab, zwischen zwei Bildern bewegt sie sich höchstens 5 cm und steht bei der Ankunft genau in der Zellmitte.
+
+**Begegnung und Gespräch.** Mira geht einen Schritt auf die Hofperson zu. Beide sehen sich an und nicken, die Pause hält beide Köpfe an, danach blickt die Hofperson weg und wieder zu Mira. Für das Gespräch ersetzt die Probe die Kernabfrage `Valley.ChatPartner` aus dem Paket „Beziehungen zu Dorfbewohnern“, die bis dahin als Attrappe kein Gegenüber liefert. Mira steht dafür neben der Hofperson: Nach drei Sekunden zeigen beide die Gesprächshaltung und sind einander zugewandt (Kosinus über 0,95). Ohne Gegenüber stehen beide nach einer Sekunde wieder ruhig.
+
+**Ausweichen.** Die Probe schiebt die Hofperson und Mira selbst über neun Felder eines geraden Wegs aufeinander zu, mit 1,25 Metern je Sekunde. Beide halten sich mehr als 20 cm rechts und kommen sich nie näher als 40 cm, keine weicht mehr als 30 cm vom Zellenweg ab, und zwischen zwei Bildern rückt die Hofperson höchstens 5 cm weiter. Mitten im Ausweichen halten zwei Bilder Pause beide an. Am Ziel stehen beide genau in der Zellmitte. Danach steht Mira mitten auf dem Weg. Die Hofperson geht mit mehr als 45 cm Abstand und höchstens 40 cm Versatz an ihr vorbei, Mira tritt dabei mehr als 10 und höchstens 15 cm zur Seite. Danach stehen beide wieder genau in der Zellmitte. Zuletzt sucht die Probe auf der Karte neun begehbare Felder in einer Reihe, neben denen rechts in der Mitte eine Wand, ein Gebäude oder ein Zaun liegt und links alles frei ist, nicht den Kartenrand. Gehen Hofperson und Mira dort aufeinander zu, rückt die Hofperson zur Wand hin mehr als 6 und weniger als 13 cm ab, Mira mehr als 20 cm, und beide bleiben mehr als 30 cm auseinander. Danach kehren beide an ihre vorigen Standorte zurück.
+
+**Hühneralltag.** Fünf Hennen und ein Hahn laufen bei 40 Bildern je Sekunde im Auslauf mit gefüllten Trögen. In 100 Sekunden mildem Wetter beginnen Scharren, Putzen, Flügelschlagen und Strecken, aber weder Sandbad noch Stehen auf einem Bein, und keine Henne kräht. Beim Scharren reicht eine Zehe mehr als 7 cm hinter ihre Lage im Stand, danach pickt der Schnabel bis weniger als 6 cm über den Boden. Mitten im Putzen liegt der Schnabel mehr als 5 cm hinter der Körpermitte und 6 bis 14 cm daneben, beim Flügelschlagen stehen beide Flügel mehr als 1 rad offen, beim Strecken reicht eine Zehe mehr als 8 cm nach hinten. Unterwegs steht der Kopf in mehr als der Hälfte der Bilder still, während der Körper weitergeht, und schnellt mit mehr als doppelter Körpergeschwindigkeit vor. Im ruhigen Stand hält der Blick in mehr als der Hälfte der Bilder still und springt mit über 4 rad/s. Jeder Trogbesuch trifft mit dem Schnabel Futter oder Wasser, die Vorräte im Stall bleiben unverändert. Nach zwölf Sekunden Nacht schlafen alle ohne Tätigkeit, am Morgen kräht der Hahn mit dem Schnabel mehr als 3 cm über dem Kopf. Eine Minute Kälte plustert alle auf, ein Huhn zieht einen Fuß mehr als 6 cm hoch, Sandbad und Flügelschlagen beginnen nicht. Zwei Minuten Hitze mit Sonne bringen ein Sandbad mehr als 6 cm tief ohne sichtbare Füße, im Stand stehen die Flügel mindestens 0,15 rad ab, und niemand steht auf einem Bein. Eine halbe Minute Regen bringt kein Sandbad. Danach steht 40 Sekunden lang ein Mensch mitten im Auslauf. Ruhende Hühner, die seit einer halben Sekunde hinsehen, richten den Kopf in mehr als 80 % der Bilder auf weniger als 0,1 rad genau zu ihm aus, so weit der Hals reicht. Wer näher als 1,1 m steht, hat dabei keine Gewohnheit außer dem Krähen. Fünf Sekunden nach seinem Weggang sieht kein Huhn mehr hin. Der Schnabel geht nie mehr als 5 mm unter den Boden, und drei Bilder Pause halten Köpfe, Füße und Flügel an.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-lebendig
+```
+
+Die Gesten, Blicke, die Gesprächshaltung und die Hühner wurden in der Cloud mit OpenGL-Softwaredarstellung angesehen. Windows, große Schrift, die Wirkung über eine längere Spielzeit und die persönliche Abnahme bleiben offen.
+
+## Sammellandung 2 mit Obstbäumen, Schnittblumen, Rasen, Talgeschichte, Aubergine, Wintergemüse und Ego-Ansicht
+
+[Spielcode a00f64b027eb](https://github.com/themakina/Bloom-Prosper/commit/a00f64b027eba18908c059b57907176c80ee92a5fe6643331d25e5ecdbbd45bb) · [Prüfstand 1d9a6e933f87](https://github.com/themakina/Bloom-Prosper/commit/1d9a6e933f8785599e1101950bb8fd6471a11ad03f72b55c98a89a7b5214ac94) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung2-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sammlung2-Linux.txt 'Sammellandung 2 mit Birne und Süßkirsche, Obstgläsern, Rosen, Lilien, Zinnien, Schmuckkörbchen, Wiesenstrauß, Rasen, Talgeschichte, Aubergine, Lauch, Pastinake, Schwarzwurzel, Radicchio und Ego-Ansicht unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+Ein gemeinsamer Lauf prüft zehn Pakete aus [#180](https://github.com/themakina/Bloom-Prosper/pull/180), [#189](https://github.com/themakina/Bloom-Prosper/pull/189), [#198](https://github.com/themakina/Bloom-Prosper/pull/198), [#203](https://github.com/themakina/Bloom-Prosper/pull/203), [#204](https://github.com/themakina/Bloom-Prosper/pull/204) und [#201](https://github.com/themakina/Bloom-Prosper/pull/201), die zusammen mit [PR 207](https://github.com/themakina/Bloom-Prosper/pull/207) nach `main` kommen. Jedes Paket hat darunter einen eigenen Abschnitt mit seinen Proben: [Birne und Kirsche](#birnen-kirschen-und-fruchtformen) · [Rosen und Lilien](#rosen-und-lilien-als-schnittblumen) · [Sommerblumen](#zinnien-und-schmuckkörbchen-als-schnittblumen) · [Wiesenstrauß](#wiesenstrauß-aus-der-eigenen-wiese) · [Rasen](#gras-abtragen-und-rasen-ansäen) · [Talgeschichte](#talgeschichte-mit-kapiteln-und-anliegen) · [Aubergine](#aubergine-als-beetkultur) · [Lauch und Pastinake](#lauch-und-pastinake-als-wintergemüse) · [Schwarzwurzel und Radicchio](#schwarzwurzel-und-radicchio-für-herbst-und-winter) · [Ego-Ansicht](#ego-ansicht-der-hofperson).
+
+Der Lauf hat 1237 OK-Zeilen, 35 mehr als der [Freigabelauf für 1.6.0.0](#freigabelauf-für-1600) mit 1202. Neu sind die Zeilen ANSAAT, ANSAAT 3D, AUBERGINE, BIRNE UND KIRSCHE, BLÜTENFORMEN, EGOANSICHT, EGOSCHRITT, FRUCHTFORMEN, LAUCH UND PASTINAKE, LILIEN, LILIENVASE 3D, ROSEN, ROSENSTRAUSS 3D, SCHNITTBLUMEN, SCHWARZWURZEL UND RADICCHIO, TALGESCHICHTE ABLAUF, TALGESCHICHTE FENSTER, zweimal TALGESCHICHTE IM SPIEL (Hof 263 und ein zweiter Hof), TALGESCHICHTE JAHRESZEITLÄNGE, TALGESCHICHTE KATALOG, TALGESCHICHTE SCHUTZ, TALGESCHICHTE ÄLTERER HOF, WIESENSTRAUSS, WIESENSTRAUSS 3D und ZINNIEN, dazu neun Zeilen BEETDECKUNG für die neuen Beetkulturen Aubergine, Lauch, Pastinake, Schwarzwurzel, Radicchio, Rose, Lilie, Zinnie und Schmuckkörbchen. Die übrigen Proben zählen die neuen Kulturen, Waren und Karten mit und bleiben grün, sonst weichen nur Messzeiten ab.
+
+### Birnen, Kirschen und Fruchtformen
+
+**Obstbäume.** Die Zeile `OK Obstbäume` aus dem [Kern](../../native/TalTests/ContentTests.cs) kauft und pflanzt jetzt auch Williams Christ, Conference, Hedelfinger Riesenkirsche und Lapins, prüft den Ertrag ohne Spender, die Zeile „Heute am Hof“, die Ernte mit Sorte und Lagerfrist, das Laden und den Verkauf. Im Pflanzenbuch stehen Birne und Kirsche als Art *Pyrus communis* und *Prunus avium* mit GBIF-Beleg (`--flora`). Die Beetberatung ordnet „Sind die Kirschen reif?“ einer anderen Kultur zu, „Braucht die Kirschtomate Wasser?“ bleibt beim Tomatenbeet.
+
+**Gläser.** `OK Baumobst in der Hofküche` kocht Aprikosenkonfitüre, Pfirsichkompott, Granatapfelgelee, Birnenkompott und Kirschkonfitüre aus der Ernte der bevorzugten Sorte, prüft das Glas mit Sorte und Güte, Laden und Verkauf und lehnt Äpfel als Ersatz ab. Die Dorfschau zählt die neuen Gläser unter Eingemachtes, die Hofchronik zählt sie zu den Erzeugnissen.
+
+**Fruchtformen und Bedienung.** Im [Spiel](../../native/Tal/FruitFormChecks.cs) misst `OK FRUCHTFORMEN` die Fruchtnetze aller Baumfrüchte: Jede Form weicht vom Apfel ab, die Birne ist mehr als 5 cm höher als der Apfel, Kirschen sind kleiner und hängen paarweise an langen Stielen. `OK BIRNE UND KIRSCHE` sucht Williams Christ und Lapins im Hofatlas und findet dort Art und „Sorte planen“, blättert in der Obsternte zu den fünf neuen Gläsern und folgt bei der Kirschkonfitüre ohne eigene Ernte „Obstsorte ansehen“ bis zur Sorte Lapins. Gebucht wird dabei nichts.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --content
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-fruchtformen
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie die Formen im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Obsternte mit Birne und Kirsche bleibt persönlich zu prüfen.
+
+### Rosen und Lilien als Schnittblumen
+
+**Arten und Nachfrage.** `OK SCHNITTBLUMEN` aus dem [Kern](../../native/TalTests/CutFlowerTests.cs) verlangt, dass jede Blütenkultur des Pflanzenbuchs auch eine Schnittblume ist. Die Rose steht als Gartenrose *Rosa × hybrida*, die Lilie als Madonnenlilie *Lilium candidum* im Pflanzenbuch, die Hagebutte bleibt bei der Gattung *Rosa*. Lotte am Markt fragt beide Blumen jede Woche nach, die Dorfschau zählt sie zu „Kräuter und Blüten“, die Kühlzelle verlängert ihre Vasenfrist wie bei Gemüse. Eine Tomate bindet keinen Strauß, der Hinweis nennt alle vier Blumen.
+
+**Vom Beet zum Strauß.** `OK ROSEN` legt ein Beet an, setzt Jungpflanzen und fragt die Beetberatung: Lilien gelten dort als andere Pflanze, Rosen und Edelrosen gehören zum Beet. Mit Kompost zu jedem Schnitt bleiben drei Schnitte in Premium mit sechs Tagen Vasenfrist, die Pflanzung treibt danach weiter. Die drei Schnitte werden zum Strauß gebunden und am Hofstand mit genau einer Zahlung verkauft. `OK LILIEN` bindet drei Lilien, stellt sie auf den Gartentisch, holt sie zurück und löst den Strauß. Nach jedem Schritt wird gespeichert und geladen, der Stand muss gleich bleiben.
+
+**Blütenformen und Bedienung.** Im [Spiel](../../native/Tal/BloomFormChecks.cs) misst `OK BLÜTENFORMEN` Rose und Lilie in vier Beetvarianten: Junge Pflanzen tragen keine Blüte, Knospen haben weniger Blütenfläche als offene Blüten, die reife Pflanze ist deutlich höher als die junge und anders geformt als Basilikum und Schnittlauch, deren Formen die übrigen Kulturen ausleihen. Jede Schnittblume hat eine eigene Vase und einen eigenen Bund in der Auslage des Hofstands. `OK ROSENSTRAUSS 3D` bindet über **Handel → Floristik** einen Rosenstrauß und verkauft ihn am Hofstand, `OK LILIENVASE 3D` stellt Lilien über das Weltmenü auf den Gartentisch und findet dort das Vasennetz der Lilie.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schnittblumen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schnittblumen
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie Rosen und Lilien im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Rosenbeet über eine ganze Saison bleibt persönlich zu prüfen.
+
+### Zinnien und Schmuckkörbchen als Schnittblumen
+
+**Arten und Ware.** `OK SCHNITTBLUMEN` aus dem [Kern](../../native/TalTests/CutFlowerTests.cs) verlangt Zinnie (*Zinnia elegans*, FL-335) und Schmuckkörbchen (*Cosmos bipinnatus*, FL-332) als Arten mit eigenem Anbauprofil, drei und vier Schnitten, Wochennachfrage am Markt, einem Platz unter „Kräuter und Blüten“ in der Dorfschau, sieben und fünf Tagen Frist und beiden Namen im Hinweis der Floristik. Jede Kultur mit der Nutzung „Blüte“ muss sich binden lassen.
+
+**Vom Beet zum Strauß.** `OK ZINNIEN` legt auf einem neuen Hof zwei Beete an, sät Zinnien und Schmuckkörbchen und pflegt beide mit Gießen und Jäten. Die Beetberatung am Schmuckkörbchen erkennt die Zinnie als andere Pflanze, Schmuckkörbchen und Kosmee als die eigene. Die Zinnien tragen drei Schnitte zu je zwei Stielen mit sieben Tagen Frist, der dritte räumt das Beet. Drei Stiele derselben Güte gehen als Strauß an den Hofstand, mit genau einer Zahlung. Das Schmuckkörbchen bringt beim ersten Schnitt zwei Stiele mit fünf Tagen Frist und bleibt für drei weitere Schnitte stehen. Jeder Schritt wird gespeichert und geladen.
+
+**Bild.** Im [Spiel](../../native/Tal/BloomFormChecks.cs) verlangt `OK BLÜTENFORMEN` für beide Arten in vier Beetvarianten eine eigene Gestalt statt der Wuchsform von Basilikum oder Schnittlauch, keine Blüten an jungen Pflanzen, Knospen ab dem dritten Stand und mehr Blütenecken zur Ernte. Vase auf dem Gartentisch und Bund in der Auslage am Hofstand haben je Art ein eigenes Netz.
+
+**Markthalle.** Das größere Sortiment verlängert das Regal im Fachmarkt. `OK DORFALLTAG` aus den [Proben der Markthalle](../../native/TalTests/HallTests.cs) spielt deshalb mindestens 28 und höchstens 56 Tage, bis jedes Ereignis des Hallenalltags einmal vorkam.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schnittblumen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schnittblumen
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie Zinnien und Schmuckkörbchen im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Sommer mit beiden Blumen bleibt persönlich zu prüfen.
+
+### Wiesenstrauß aus der eigenen Wiese
+
+**Ware und Art.** `OK SCHNITTBLUMEN` aus dem [Kern](../../native/TalTests/CutFlowerTests.cs) verlangt die Wiesenblumen als Ware ohne Beet und Saat: drei Stiele je Schnitt, vier Tage Frist, Wochennachfrage am Markt und ein Platz unter „Kräuter und Blüten“ in der Dorfschau. Der Löwenzahn steht als Art *Taraxacum officinale* (FL-120) im Pflanzenbuch. Neue Höfe und ältere Spielstände bekommen Preis und Lager der neuen Ware, ältere Spielstände erst ab ihrem ersten Tagespreis eine Preisreihe. Das Ressourcenregister führt die eigene Wiese als Herkunft.
+
+**Von der Wiese zum Strauß.** `OK WIESENSTRAUSS` sucht auf einem neuen Hof eine Stelle ohne Löwenzahn mit neun blühenden Feldern. Die Vorschau nennt die Güte, am Hofstand gibt es nichts zu schneiden, ein zweiter Auftrag während des Gangs wird abgewiesen. Jeder Schnitt bringt eine Charge mit drei Stielen und lässt auf den drei geschnittenen Feldern ein Drittel der Blüten stehen, die Nachbarn bleiben unverändert. Nach drei Schnitten ist die Reichweite abgeblüht und der vierte gesperrt. Ein Strauß aus drei Stielen wird am Hofstand mit genau einer Zahlung verkauft, nach sechs Nächten blüht jedes geschnittene Feld wieder stärker. Nach jedem Schritt wird gespeichert und geladen. Derselbe Weg läuft im Kurzlauf `--preisschutz` als neuer Zugang von Ware mit.
+
+**Bedienung und Bild.** Im [Spiel](../../native/Tal/BloomFormChecks.cs) öffnet `OK WIESENSTRAUSS 3D` **Karte → Vegetation → Standort** an einer blühenden Stelle. Dort steht **Wiesenblumen schneiden** statt **Löwenzahn pflücken**. Die Figur schneidet nach dem Klick, die Stiele erscheinen im **Handel**, die **Floristik** bindet den Strauß und verkauft ihn am Hofstand, jeweils nach Laden. `OK BLÜTENFORMEN` verlangt für die Wiesenblumen eine eigene Vase und einen eigenen Bund in der Auslage. Beide zeigen Margerite, Wiesensalbei und Klatschmohn im Wechsel, wie sie auch auf der Wiese blühen.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schnittblumen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schnittblumen
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie Wiesenblumen und Strauß im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Wiesenjahr mit Schnitt, Nachblühen und Wildbienen bleibt persönlich zu prüfen.
+
+### Gras abtragen und Rasen ansäen
+
+**Abtragen.** `OK ANSAAT` aus dem [Kern](../../native/TalTests/SwardTests.cs) trägt auf einem neuen Hof neun Meter Grasnarbe ab. Die Vorschau ändert nichts und zählt doppelt übermalte Meter einmal. Danach sind Halme, Blüten, Gehölze und Moos fort, die Nachbarn unverändert, die Kasse gleich. Mähen findet dort nichts. Nach sechs Nächten mit Regen ist die Erde weiter kahl.
+
+**Ansäen und Nachsäen.** Bei Schnee bleibt die Saat im Laden. Spielrasen über kahle Erde und drei Meter geschlossene Narbe kostet nur die neun kahlen Meter, ein zweiter Strich mit Schattenrasen kostet nichts. Die Saat läuft nach einer Nacht auf, bleibt bis zum Schließen ohne Blüten, schließt nach höchstens vierzehn Nächten und lässt sich dann mähen. Bei gleichem Tritt wird Wiese dünner als geschlossener Spielrasen. Im Halbschatten keimt Schattenrasen schneller als Spielrasen, in der Sonne umgekehrt. An einem dauerhaft dunklen Meter am Haus sät die Ansaat nicht. Ein Spielstand mit unbekannter Mischung wird abgewiesen. Jeder Schritt wird geladen und bytegleich wieder gespeichert. Die Probe läuft auch im Kurzlauf `--preisschutz`.
+
+**Bedienung.** `OK ANSAAT 3D` aus dem [Spiel](../../native/Tal/SwardChecks.cs) öffnet **Mehr → Rasen mähen**, wählt **Abtragen**, malt eine Spur und bestätigt mit **Jetzt abtragen**. Danach **Spielrasen** über dieselbe Spur mit Preis in der Vorschau und **Jetzt säen**. Nach dem Laden sind Narbe und Kasse gleich, der Pinsel steht wieder beim Mähen.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --rasen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-rasen
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie kahle Erde und junge Saat im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
+
+### Talgeschichte mit Kapiteln und Anliegen
+
+**Katalog.** Der [Kern](../../native/TalTests/StoryTests.cs) liest [Talgeschichte.psv](../../native/TalCore/Talgeschichte.psv) mit zwölf Kapiteln und 36 Anliegen und die Wertung Nachbarschaft mit fünf Stufen und 20 Ansehen. Die Hofchronik hat damit 122 Auszeichnungen in 34 Wertungen und höchstens 418 Ansehen. Jedes Anliegen hat einen Weg zu einem Eintrag unter „Möglichkeiten am Hof“, auf einem neuen und einem älteren Hof, ohne den Spielstand zu verändern. Ein Hof, auf dem die Geschichte nicht eingeschaltet ist, bleibt nach Speichern und Laden bytegleich. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --geschichte`.
+
+**Ablauf (BP-094.14).** Kapitel 1 beginnt am Morgen nach dem laufenden Hof und heftet die Talgeschichte als Vorhaben an. Die Probe erfüllt Anliegen über Spielbefehle, überspringt eines ohne Kosten, nimmt es wieder auf und spielt alle zwölf Kapitel in zwölf Jahreszeiten bis zum Abschluss. Dank, Kapitelende und der Brief des nächsten Kapitels stehen in der Hofpost, am Ende ist das Vorhaben gelöst. Bei sieben Tagen je Jahreszeit halbieren sich die Mengen und das Kapitel endet nach einer Woche. Wird die Jahreszeit im offenen Kapitel länger, verlängert sich das Kapitel und die Mengen bleiben. Ein älterer Hof im zweiten Jahr beginnt am nächsten Morgen mit Kapitel 1, frühere Ernten zählen nicht. Zwei mit der Ausbaustrategie gespielte Höfe beginnen in 112 Tagen je acht Kapitel und erfüllen je 18 Anliegen. Wertung und Seiten stimmen nach dem Laden überein.
+
+**Schutz.** 21 veränderte Spielstände lehnt das Laden ab: Bedarf unter dem Katalog oder mit Bruchteilen, erfüllt ohne Beleg, in der Zukunft oder zugleich übersprungen, Ausgangswerte über dem Zähler oder unter null, fremde, vertauschte oder fehlende Anliegen, fehlende Seiten, Kapitel und Jahreszeiten in der Zukunft, zwei Kapitel in einer Jahreszeit, ein Kapitel vor dem Abschluss des vorigen und mehr Kapitel als im Katalog.
+
+**Bedienung.** Im [Spiel](../../native/Tal/StoryChecks.cs) prüft die Probe alle Briefe, Anliegen, Titel und Mengen bis zur längsten Jahreszeit auf ungekürzte Zeilen. Sie öffnet die Talgeschichte aus der Hofchronik, der Hofpost, den Eigenen Vorhaben und der Hofsuche, folgt mit „Zeigen“ den Wegen zu Verkauf, Ernte, Dorfanfragen und Dorfschau ohne Buchung, überspringt ein Anliegen und nimmt es ohne Buchung wieder auf, erfüllt eines im Spiel und schaltet das Anheften um. Nach einer Jahreszeit schließt Kapitel 1, Kapitel 2 beginnt am selben Morgen, und die Meldung zum Kapitelende führt zur abgeschlossenen Seite. Lesen und Blättern ändern den Spielstand nicht. Kurzlauf: `--tal-check --tal-geschichte`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Drei Hofjahre mit allen Kapiteln bleiben persönlich zu spielen.
+
+### Aubergine als Beetkultur
+
+**Namen und Saat.** Der [Kern](../../native/TalTests/AubergineTests.cs) verlangt die Art *Solanum melongena* unter FL-008 mit eigenem Beleg und eigener Beetkultur. Die Suche nach Aubergine, Melanzani und dem lateinischen Namen trifft die Art. Black Beauty und Pinstripe F1 führen im Hofatlas zur Auberginensaat. Eine Saatportion kostet höchstens 16 €. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --aubergine`.
+
+**Wärme, Frost und Fruchtwechsel.** Die Aubergine hat wie die Tomate den Wärmebereich von 8 bis 34 °C, braucht sieben Sonnenstunden, blüht vor der Frucht und hat die Frostgrenze der Tomate. Sie wächst am besten im Sommer. Im Winter zeigt die Wachstumsaussicht draußen Kälte, unter Glas nicht. Nach Tomate, Kartoffel oder Paprika bringt der Fruchtwechsel keinen Vorteil, nach Bohne oder Möhre schon. Auf die Aubergine folgt Salat wieder mit Vorteil.
+
+**Hofküche, Dorfschau und Rast.** Ein Glas eingelegte Auberginen braucht zwei Auberginen, also genau eine Ernte. Das Glas ist mehr wert als Zutaten und Kosten. Frische Auberginen halten 7 Tage, das Glas 60 Tage. Das Gasthaus nimmt frische Auberginen ab, der Markt das Glas. Frucht und Glas stehen in der Dorfschau bei den Früchten und den Gläsern, Karten für Saat, Ware und Rezept entstehen aus dem Katalog. Bei Hunger isst die Figur keine rohe Aubergine.
+
+**Beetrat, Spielstände und Regale.** Am Auberginenbeet gilt eine Frage nach Paprika einer anderen Kultur, Fragen nach Melanzani oder der Reife der Aubergine dem eigenen Beet. Am Paprikabeet gelten Fragen nach Aubergine oder Eierfrucht einer anderen Kultur. Zwei ältere Spielstände aus 0.2.0.15 und 1.0.0.0 laden ohne Saat, Vorrat und Marktpreis der neuen Waren und haben nach dem ersten Tagesabschluss je einen Marktpreis. Saat und Sechserpackung liegen in allen vier Drehungen des Dorfs auf eigenen Plätzen im neuen Hallenteil.
+
+**Dorfeinkauf.** Mit den neuen Artikeln wünscht sich der erste Haushalt im Tal 263 keine Kräuterpackung mehr. Die [Markthallenprobe](../../native/TalTests/HallTests.cs) und die [Hallenprobe im Spiel](../../native/Tal/HallChecks.cs) suchen deshalb ab Tal 263 das erste Tal, dessen erster Dorfeinkauf genau eine Kräuterpackung verlangt. Dort kauft der Haushalt Wiesensalbei statt Melisse, Regalweg, Kasse und Nachschub nach zwei Tagen bleiben gleich geprüft.
+
+Die Aubergine wächst in der Blattform des Basilikums mit eigener Höhe und zwei länglichen Früchten. Unter Windows und im laufenden Bild ist sie nicht angesehen.
+
+### Lauch und Pastinake als Wintergemüse
+
+**Namen, Belege und Saat.** Der [Kern](../../native/TalTests/WinterVegTests.cs) verlangt die Arten *Allium ampeloprasum* unter FL-113 und *Pastinaca sativa* unter FL-144 mit eigener Beetkultur. Neben dem ursprünglichen Auftrag belegt jetzt das Saatgut im Handel beide Namen, ohne diesen Beleg nimmt das Pflanzenbuch kein Anbauprofil an. Die Suche nach Lauch, Porree, Pastinake und den lateinischen Namen trifft die Arten. Blaugrüner Winter führt im Hofatlas zur Lauchsaat, Halblange Weiße zur Pastinakensaat. Eine Saatportion kostet höchstens 8 €. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --wintergemuese`.
+
+**Frost, Saison und Fruchtwechsel.** Beide Kulturen haben wie Grünkohl den Temperaturbereich von −4 bis 23 °C, dessen Frostgrenze und keine Blüte vor der Ernte. Ihre Saison sind Herbst und Winter, als Aussaatzeit empfiehlt das Pflanzenbuch wie beim Grünkohl Frühling und Herbst. Im Winter zeigt die Wachstumsaussicht draußen bei Lauch und Pastinake keine Kälte, bei der Aubergine schon. Lauch bringt nach Zwiebel, Knoblauch oder Schnittlauch keinen Vorteil im Fruchtwechsel, die Pastinake nicht nach Möhre, Sellerie, Petersilie oder Fenchel. Aufeinander, nach Grünkohl oder nach Erbsen folgen sie mit Vorteil.
+
+**Abnehmer, Dorfschau und Rast.** Das Gasthaus nimmt Lauch und Pastinake ab, sonst niemand. Lauch hält 14 Tage, Pastinake 21 Tage, ein Glas gibt es für keine der beiden. In der Dorfschau steht der Lauch beim Blattgemüse, die Pastinake bei den Wurzeln. Karten für Saat und Ware entstehen aus dem Katalog. Bei Hunger isst die Figur keinen rohen Lauch und keine rohe Pastinake.
+
+**Beetrat, Spielstände und Regale.** Am Lauchbeet gelten Fragen nach Porree oder Lauch dem eigenen Beet, Fragen nach Schnittlauch oder Knoblauch einer anderen Kultur. Am Schnittlauchbeet geht der längere Name vor, eine Frage nach Lauch gilt dort einer anderen Kultur. Am Zwiebelbeet bleibt die Lauchzwiebel eine Zwiebel. Am Pastinakenbeet gilt die Reifefrage dem eigenen Beet, eine Frage nach der Karotte einer anderen Kultur. Zwei ältere Spielstände aus 0.2.0.15 und 1.0.0.0 laden ohne Saat, Vorrat und Marktpreis der neuen Waren und haben nach dem ersten Tagesabschluss je einen Marktpreis. Saat und Sechserpackungen liegen in allen vier Drehungen des Dorfs auf eigenen Plätzen im neuen Hallenteil.
+
+**Winterregal.** Mit den neuen Artikeln verlangt im Tal 263 im Winter kein Dorfeinkauf des Tages mehr eine Ware der Jahreszeit. Die [Hallenprobe im Spiel](../../native/Tal/HallChecks.cs) sucht deshalb ab Tal 263 das erste Tal, in dem im Winter mindestens ein Wunsch in die Jahreszeit passt. Winterregal ohne Kräuter, Saisongrund am Regal und der sichtbare Weg des Dorfkunden zur Kasse bleiben gleich geprüft.
+
+Lauch und Pastinake wachsen in den Formen von Schnittlauch und Spinat mit eigenem Schaft und eigener Wurzelschulter. Unter Windows und im laufenden Bild sind sie nicht angesehen.
+
+### Schwarzwurzel und Radicchio für Herbst und Winter
+
+**Namen und Saat.** Der [Kern](../../native/TalTests/ScorzoneraTests.cs) verlangt die Art *Scorzonera hispanica* unter FL-178 und den Radicchio unter FL-282 als Kulturform von *Cichorium intybus*, beide mit eigenem Beleg und eigener Beetkultur. Die Suche nach Schwarzwurzel, Radicchio und dem lateinischen Namen der Schwarzwurzel trifft die Einträge. Einjährige Riesen führt im Hofatlas zur Schwarzwurzelsaat, Di Treviso zur Radicchiosaat. Eine Saatportion kostet höchstens 8 €. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schwarzwurzel`.
+
+**Frost, Saison und Fruchtwechsel.** Beide Kulturen haben wie Grünkohl den Temperaturbereich von −4 bis 23 °C, dessen Frostgrenze und keine Blüte vor der Ernte. Ihre Saison sind Herbst und Winter. Im Winter zeigt die Wachstumsaussicht draußen bei beiden keine Kälte, bei der Aubergine schon. Als Korbblütler bringen sie nach Salat, Sonnenblume oder einander keinen Vorteil im Fruchtwechsel, nach Pastinake, Lauch, Grünkohl oder Erbse schon.
+
+**Abnehmer, Dorfschau und Rast.** Das Gasthaus nimmt die Schwarzwurzel ab, das Café den Radicchio, sonst niemand. Die Wurzel hält 14 Tage, der Kopf 10 Tage, ein Glas gibt es für keine der beiden. In der Dorfschau steht die Schwarzwurzel bei den Wurzeln, der Radicchio beim Blattgemüse. Karten für Saat und Ware entstehen aus dem Katalog. Bei Hunger isst die Figur keine rohe Schwarzwurzel und keinen Radicchio.
+
+**Beetrat, Spielstände und Regale.** Am Schwarzwurzelbeet gilt die Reifefrage dem eigenen Beet, eine Frage nach der Pastinake einer anderen Kultur. Am Radicchiobeet gelten Fragen nach Salat oder Schwarzwurzel einer anderen Kultur. Zwei ältere Spielstände aus 0.2.0.15 und 1.0.0.0 laden ohne Saat, Vorrat und Marktpreis der neuen Waren und haben nach dem ersten Tagesabschluss je einen Marktpreis. Saat und Sechserpackungen liegen in allen vier Drehungen des Dorfs auf eigenen Plätzen im neuen Hallenteil.
+
+Schwarzwurzel und Radicchio wachsen in der Spinatform mit dunkler Wurzelschulter und rotem Kopf. Unter Windows und im laufenden Bild sind sie nicht angesehen.
+
+### Ego-Ansicht der Hofperson
+
+**Gehen im Kern.** Die [Kernprobe](../../native/TalTests/WorldActionTests.cs) setzt auf dem gespeicherten und wieder geladenen Werkhof einen Schritt in Blickrichtung über `Valley.EgoStep`. Der Schritt ist ein gewöhnlicher Gehauftrag und zählt wie „Hingehen“ keine Revision, dasselbe Ziel ein zweites Mal plant nichts neu. Ein Richtungswechsel während des Gehens behält den begonnenen Fußschritt und ersetzt nur den Rest des Wegs. Ein Ziel außerhalb der Region wird abgelehnt und lässt den Weg unverändert. Der Gehauftrag übersteht Speichern und Laden mitten im Gehen. Läuft echte Arbeit, hier an der Regenstation, lehnt der Schritt mit „Erst den laufenden Auftrag abschließen.“ ab.
+
+**Kamera und Bedienung.** Die [Clientprobe](../../native/Tal/CameraChecks.cs) schaltet mit **Y** und über **Kamera → Ego-Ansicht** in die Ego-Ansicht. Das Auge sitzt im Kopf der Hofperson und blickt in die bisherige Himmelsrichtung. Blick drehen und neigen ändert keinen Spielstand, gezoomt wird nur in der Hofansicht. Gehen in Blickrichtung läuft über den Gehbefehl, das Auge folgt, nach dem Loslassen endet der begonnene Schritt. Auf einem Weg aus dem Menü folgt der Blick der Laufrichtung, laufende Arbeit bleibt bei Ego-Schritten erhalten. **Y** kehrt zur Hofansicht über dem neuen Standort zurück, feste Ansichten, Sprünge und **F** beenden die Ego-Ansicht ebenfalls.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --handgriffe
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-ego
+```
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie der Hof aus den Augen der Hofperson im laufenden Bild wirkt, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Mausblick, echte Maus, Touchpad und Gamepad sowie ein ganzer Hoftag aus der Ego-Ansicht bleiben offen, siehe [Roadmap](../../ROADMAP.md#wie-spielt-sich-der-hof-aus-der-ego-ansicht).
+
+## Freigabelauf für 1.6.0.0
+
+[Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Prüfstand 00c184c3374a](https://github.com/themakina/Bloom-Prosper/commit/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a) · [Vollständiger Prüflauf unter Linux](Tests31/Freigabe-1.6-Linux.txt) · [Windows-Paket](#veröffentlichte-windows-version)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Freigabe-1.6-Linux.txt 'Bloom & Prosper 1.6.0.0 · Freigabelauf auf dem Stand nach der Sammellandung mit Versionsnummer 1.6.0.0. Windows-Paket getrennt per GitHub Action, Start mit Grafikkarte und persönliche Abnahme offen.'
+```
+
+Der Spielcode ist der Stand nach der [Sammellandung](#sammellandung-mit-kohlpause-gästen-im-tal-baugebühr-spielersicht-kompostecke-und-korrekturen-aus-der-codeprüfung) mit der Versionsnummer 1.6.0.0 im Godot-Projekt, in den Exportangaben, im Buildskript, in der Paketprüfung und in der Spielanleitung des Pakets. Die Spielanleitung nennt dazu 35 Beetkulturen und sechs Obstarten im Pflanzenbuch und keinen Entwicklungsstand mehr. Spielregeln und Proben sind unverändert. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, die Pflichtmeldungen des Pakettests und alle Hilfeziele. Er enthält 1202 Erfolgsmeldungen.
+
+Das Windows-Paket entstand aus demselben Spielcode auf einem Windows-Rechner von GitHub ([Nachweis](#veröffentlichte-windows-version)). Alle Neuerungen seit 1.5.0.0 sind damit nur automatisch geprüft: unter Linux vollständig, unter Windows mit Export, Archivprüfung und Spielstart samt Referenzprüfung ohne Grafikkarte. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Spielabnahme stehen aus.
+
+**Bekannte Grenze.** Spielstände bis 1.3.0.0, die gespeichert wurden, während deine Figur kochte oder Kompost mischte und gleichzeitig eine Hilfskraft die Gießkanne hielt, lehnt 1.6.0.0 wie seit 1.4.0.0 ab. Auf main lädt das Spiel sie wieder und nimmt den Gang deiner Figur zurück ([Spielstände aus 1.3.0.0](#dauerlauf-über-mehrere-spieljahre-und-spielstände-aus-1300)).
+
+## Sammellandung mit Kohlpause, Gästen im Tal, Baugebühr, Spielersicht, Kompostecke und Korrekturen aus der Codeprüfung
+
+[Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b) · [Prüfstand 87848ee63fad](https://github.com/themakina/Bloom-Prosper/commit/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung1-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sammlung1-Linux.txt 'Sammellandung mit Kohlpause, Gästen im Tal, Baugebühr, Jahreszeitenwechsel, Titelbild, lesbaren Texten, Lernweg, Wurmkiste, Sieb, Kostenstelle nach dem Entfernen, Speichern nach Kürbis-Beetvergleich und korrigiertem Blühplan sowie Blühplan unter Glas unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+Ein gemeinsamer Lauf prüft sechs Pakete, die zusammen mit [PR 202](https://github.com/themakina/Bloom-Prosper/pull/202) nach `main` kommen. Jedes Paket hat darunter einen eigenen Abschnitt mit seinen Proben: [Kohlpause](#kohlpause-nach-kreuzblütlern) · [Gäste im Tal](#gäste-im-tal-und-gästetag) · [Baugebühr](#baugebühr-für-weitere-gewächshäuser-und-schuppen) · [Spielersicht](#jahreszeitenwechsel-startbild-titelbild-lesbare-texte-und-sprechblase) · [Kompostecke](#wurmkiste-und-sieb-über-der-schubkarre) · [Codeprüfung](#korrekturen-aus-der-codeprüfung).
+
+### Kohlpause nach Kreuzblütlern
+
+**Romanesco, dann Brokkoli.** Der [Kern](../../native/TalTests/RotationTests.cs) spielt auf Hof 263 mit sieben Tagen je Jahreszeit nur über die gewöhnlichen Befehle für Hacken, Säen, Gießen, Jäten und Ernten. Romanesco, Brokkoli, Grünkohl und Kohlrabi zählen als Kohl, Ölrettich als Wirt, Radieschen und Rainfarn-Phacelia nicht. Solange Romanesco steht, nennt der Hinweis für Brokkoli „Kohlpause ein Jahr ab Räumung“. Nach der Ernte merkt sich das Beet den Tag. Der Hinweis lautet dann „Kohlpause noch 28 Tage · Beet … ohne Pause“, das Vergleichsbeet und das genannte Ausweichbeet bleiben ohne Warnung. Kopfsalat nennt „Kohlpause läuft weiter“ und den Familienwechsel. Brokkoli wird auf beiden Beeten am selben Tag gesät. Nur das belastete Beet hält die offenen Tage fest und verliert genau eine Gütestufe, B statt A. Die Ursachen-Seite nennt dort „Kohlpause“ mit −1 Güte und den fehlenden Tagen, ihre Summe bleibt die Güte des Kerns. Nach der letzten Brokkoliernte beginnt die nächste Pause.
+
+**Zwischenfrüchte.** Nach Kohlrabi auf zwei Beeten nennt der Hinweis beim Ölrettich „Kreuzblütler: Kohlpause beginnt nach Räumung neu“, bei der Phacelia „Kohlpause läuft weiter, noch 28 Tage“. Beide werden am selben Tag gesät und geräumt. Nach dem Ölrettich beginnt die Pause am Räumungstag neu, nach der Phacelia endet sie zum alten Termin. Der Unterschied ist genau die Standzeit der Zwischenfrucht. Ein Ölrettich, der nach einem Tag entfernt wird, beginnt die Pause wie eine Ernte. Radieschen hinterlassen keine Pause. Am letzten Pausentag nennt der Hinweis „noch 1 Tag“, einen Tag später keinen mehr, und Grünkohl wächst ohne Abzug.
+
+**Spielstand.** Fünfmal Speichern und Laden mit Bytevergleich. Fünf falsche Stände verhindern das Speichern: ein Räumungstag in der Zukunft, ein negativer Räumungstag, eine Pause über 112 Tage, eine Pause auf einem freien Beet und eine Pause an einer Phacelia. Ein Hof ohne Kohlpause lädt ohne die neuen Felder.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/RotationChecks.cs) erntet Romanesco und öffnet das Beet mit Brokkoli als gewählter Saat. Das Beetfenster zeigt „Kohlpause noch 28 Tage · Beet … ohne Pause“ in der kleinsten Schrift ungekürzt, das Ausweichbeet zeigt keinen Hinweis. Die Hinweise für Ölrettich und Phacelia passen ebenfalls. Das Ansehen ändert den Spielstand nicht. Nach der Aussaat nennt **Hofbuch → Übersicht → Ursachen** beim Beet „Kohlpause“ mit −1 Güte, die Empfehlung passt in ihre Zeile. Nach dem Laden bleiben beide Felder erhalten, die Regeln für Bedienelemente melden nichts Neues.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --kohlpause
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-kohlpause
+```
+
+Die Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Die neuen Wuchsformen von Romanesco, Ölrettich und Phacelia hat niemand im laufenden Bild angesehen. Windows, große Schrift und eine persönlich gespielte Woche mit Romanesco, Brokkoli, Zwischenfrucht und Ausweichbeet bleiben offen.
+
+### Gäste im Tal und Gästetag
+
+**Lohn mit Gästen.** Die [Kernprobe](../../native/TalTests/GuestTests.cs) rechnet für die vier Haushalte an allen Wochentagen ohne Gäste genau den bisherigen Lohn nach. Mit 15 % Gästen verdienen sie von auswärts 36,51 €, 45,43 €, 31,97 € und 39,39 € statt 31,75 €, 39,50 €, 27,80 € und 34,25 €. Ruhetage bleiben ohne Lohn von auswärts, der Etat von 200 € kürzt den Gästeanteil wie den übrigen Lohn. Ein Lohnzettel ohne Gäste wird ohne die neuen Felder gespeichert, ein älterer Lohnzettel lädt mit 0 % Gästen.
+
+**Rang am gespielten Hof.** Auf Hof 263 kauft die Probe drei Flurstücke und baut vier Arten von Anlagen. Mit 8 Ansehen erreicht der Hof Bekannter Garten, die Meldung „Mehr Gäste im Tal: +15 % Lohn von auswärts.“ erscheint genau einmal. Nach Dorfrunden mit direkt eingelagerter Ware, nach der das Dorf fragt, nennt das Haushaltsbuch den Beitrag der Gäste zum Lohn von morgen, und die Nacht zahlt genau diesen Lohn aus.
+
+**Gästetag.** `SetGuestDay` lehnt 99 und 151 %, einen leeren Anlass und einen Anlass mit „·“ ab, ohne den Spielstand zu ändern. 130 % mit anschließender Rücknahme über 100 % lassen den Spielstand bytegleich. Ein Gästetag „Markttag“ mit 150 % übersteht das Laden, erscheint mit Anlass im Haushaltsbuch, gilt für genau eine Nacht und ist danach verbraucht.
+
+**Spielstand.** Beim Speichern weist die Probe sieben veränderte Spielstände ab: Gästeanteil über dem belegten Rang an einem Ruhetag und an einem Lohntag, ein Lohnzettel mit Gästelohn ohne Gästeanteil, ein Gästetag ohne passenden Lohn sowie ein Gästetag zu einem anderen Tag, über 150 % und ohne Anlass. Die Prüfung der Hofchronik weist weiter 40 veränderte Spielstände ab.
+
+**Texte im Spiel.** Die [Clientprobe](../../native/Tal/ShowChecks.cs) misst den Satz zu den Gästen in der Hofchronik und die Meldung zum neuen Rang für alle sieben Ränge sowie die längste Erklärung im Haushaltsbuch mit Gästetag in Schrift und Breite des Fensters. Kein Text wird gekürzt.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gaeste
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schau
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-ausbau 12 168
+```
+
+Die Messung der Balance steht unter [Wie viel mehr kann das Dorf mit Gästen kaufen?](../../GAME_BALANCE.md#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen). Windows, eine Bedienung des Gästetags und die persönliche Abnahme bleiben offen.
+
+### Baugebühr für weitere Gewächshäuser und Schuppen
+
+**Rechenweg.** Die [Kernprobe](../../native/TalTests/BuildFeeTests.cs) rechnet die Gebühr ohne Hof nach: 0 €, 69 € und 207 € bei keinem, einem und drei vorhandenen Gewächshäusern, 42,50 € und 85 € bei einem und zwei Schuppen. Alle übrigen baubaren Anlagen bleiben auch bei fünf vorhandenen ohne Gebühr.
+
+**Direktbau und Eigenbau.** Auf Hof 263 kostet das erste Gewächshaus 138 €, das zweite 207 €. Beide Beträge stehen einmal im Hofausbau und als Anschaffungswert im Anlagenbuch. Versetzen kostet nichts. Für das dritte Haus im Eigenbau werden beim Abstecken 138 € fällig. Der Bauvergleich der Baustelle nennt dieselbe Gebühr, 276 € für den Auftrag und als Vorteil weiter Grundpreis minus Material. Weil die Baustelle mitzählt, kostet das vierte Haus 345 €, auch nach dem Laden.
+
+**Keine Erstattung.** Der Abbau der noch leeren Baustelle zahlt nichts zurück, danach kostet das nächste Haus wieder 276 €. Mit 137,99 € in der Kasse lehnt der Kern das Abstecken mit „Für die Baugebühr fehlen 0,01 €.“ ab und bucht nichts. Das Rückkaufangebot für das zweite Haus folgt dem Grundpreis und bleibt unter 207 €.
+
+**Schuppen und andere Bauten.** Der erste Schuppen kostet 85 €, der zweite mit zwei Modulen 212,50 €, denn die Gebühr gilt je Gebäude. Ein drittes Modul kostet 85 € ohne Gebühr, zwei Hofstände kosten je 68 €. Nach dem zweiten Laden kostet das nächste Gewächshaus 276 € und der nächste Schuppen 170 €.
+
+**Preisschutz.** Die [Probe gegen Preismanipulation](../../native/TalTests/PriceGuard.cs) baut je ein zweites Gewächshaus und einen zweiten Schuppen im Eigenbau, prüft die beim Abstecken gebuchte Gebühr und verkauft die Bauteile zurück. Im Kurzlauf `--preisschutz` stehen beide als „glass als zweites Haus“ und „shed als zweites Haus“ mit Gebühr, Material, Rückkauf und negativem Saldo.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/BuildFeeChecks.cs) öffnet **Bauen → Gewächshaus**, setzt das erste Haus für 138 € und wählt für das zweite einen freien Platz. Über den Schaltflächen steht „Baugebühr 69,00 € · 50 % des Grundpreises für jedes vorhandene Gewächshaus.“, der Bauvergleich rechnet Material und Baugebühr zusammen und nennt 207 € für den Auftrag. Mit 68,99 € sind Eigenbau („Für die Baugebühr fehlen 0,01 €.“) und Auftrag gesperrt. Der Eigenbau steckt den Platz für 69 € ab, das dritte Haus kostet als Auftrag 276 € und steht mit diesem Wert im Anlagenbuch. Nach dem Laden nennt der Kern für das nächste Haus 345 €. Auch vierstellige Gebühren passen ohne Kürzung in Bauplan und Bauvergleich. Die Kühlprobe im vollen Lauf rechnet die zweite Kühlzelle mit der Gebühr für den zweiten Schuppen.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --baugebuehr
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --preisschutz
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-baugebuehr
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-ausbau 12 168
+```
+
+Die Messung der Balance steht unter [Was kostet das zehnte Gewächshaus?](../../GAME_BALANCE.md#was-kostet-das-zehnte-gewächshaus). Windows und die persönliche Abnahme bleiben offen.
+
+### Jahreszeitenwechsel, Startbild, Titelbild, lesbare Texte und Sprechblase
+
+**Hofpost und Talbote.** Der [Kern](../../native/TalTests/SeasonTests.cs) spielt Hof 263 vom ersten Frühlingstag bis zum zweiten Tag des zweiten Jahres und beobachtet jeden Morgen wie die Oberfläche. Nur am ersten Tag jeder Jahreszeit entsteht genau eine ungelesene Meldung „Sommer im Tal“, „Herbst im Tal“, „Winter im Tal“ und „Frühling im Tal“. Sie nennt die Saisonware mit „12 % mehr“ aus dem Schritt „Jahreszeit“ der Preisaufschlüsselung, im Herbst steht das zwei Tage vorher gesäte Radieschen vorn. Dazu kommen die Abteilungen, die der Fachmarkt wieder führt oder bis zum Herbst und bis zum Frühling zurücknimmt. Kasse und Ausgaben bleiben an jedem Morgen gleich. Der Talbote hat höchstens vier Zeilen, die Wetterlage steht vor der Jahreszeit, das Wetter zuletzt. Am zweiten Tag gilt die Karte nicht mehr, nach Speichern und Laden kommt keine zweite Meldung, am Neujahrsmorgen ist die Jahresseite neuer als der Frühling. Gegenproben: Sommer 1 und 2 ohne Beobachtung dazwischen ergeben eine Meldung, abgeschaltete Kategorie Handel ergibt keine Hofpost, aber die Zeile im Talboten, ohne Marktsimulation steht keine Zahl im Text.
+
+**Karte und Startbild.** Die [Clientprobe](../../native/Tal/SeasonChecks.cs) spielt Hof 263 mit Jahreszeiten von sieben Tagen. Am ersten Sommermorgen zeigt die Hofansicht die Karte mit **Ansehen** und **Später**, der Hinweis an **Ansehen** beginnt mit der Saisonware. **Ansehen** öffnet den Talboten mit derselben Zeile und markiert die Meldung als gelesen. Nach dem Laden erscheint keine zweite Karte. Die Texte von Sommer, Herbst, Winter und Frühling brauchen höchstens vier Zeilen der Karte. Die Regelprüfung der Bedienelemente findet keine neuen Befunde. Das Startbild prüft sie über die Projekteinstellung: PNG mit 640 × 360 Pixeln, Originalgröße, Grund `Botanical.Pine`.
+
+**Titelbild mit Hauptmenü.** Die [Titelprobe](../../native/Tal/TitleChecks.cs) legt das Titelbild über einen begonnenen Hof. Panel `title` hält die Zeit an, ein Bild Simulation ändert weder Tag noch Spielminute. Die Spalte hat genau eine Haupthandlung **Weiterspielen**, die übrigen Zeilen sind Navigation, Hof, Jahreszeit, Tag und Kasse stehen darüber, Kontexthilfe, Karte und Markthalle fehlen. Enter und Esc geben den Hof frei. F6, Tab und Enter folgen dem Tastaturfokus zu den Spielständen. **Spielstände und neuer Hof** und **Einstellungen** öffnen ihre Fenster, **Spielhilfe** legt die Hilfe über das Titelbild und Esc kehrt zurück, **Spiel beenden** steht bereit. Ein offenes Fenster und die Nachtruhe bleiben beim Aufruf erhalten. Ein neuer Hof heißt „Spiel beginnen“ und „Neuer Hof in …“, die Begrüßung erscheint erst nach Enter. Bei 1280 × 720, 1920 × 1080 und 2560 × 1080, jeweils mit Standardschrift, großer Schrift mit Kontrast und kleiner Schrift, liegen alle Bedienelemente im Bild, überdecken sich nicht und erfüllen die Regeln der Bedienelemente. Seit dem [Hauptmenü mit Seiten](#hauptmenü-mit-seiten-und-tastenübersicht) öffnen die Zeilen Seiten neben der Spalte.
+
+**Lesbare Texte.** Die [Lesbarkeitsprobe](../../native/Tal/LegibilityChecks.cs) teilt typische Angaben aus Talbote, Kasse und Fachmarkt in Wörter. „21 °C,“, „12,50 €“, „+12 %“ und „(1.200 m²)“ bleiben je ein Wort, ein Zählwort wie „Beete,“ und ein Eurozeichen ohne Zahl bleiben eigene Wörter, doppelte Abstände um „·“ bleiben erhalten. Mit der Spielschrift brechen vier Sätze bei einer Breite um, in die die Zahl gerade noch passt, ihre Einheit aber nicht: Temperatur, Betrag, Anteil und Liter beginnen mit ihrer Zahl die nächste Zeile. Die zweizeilige Kurzangabe „Kosten heute 12,50 € je Beet und Tag“ trennt vor dem Betrag. Im Schaugarten nennen **Gelände**, **Hofverwaltung**, **Hofbuch** und **Bedienung** unter **Mehr** sowie **Figur verfolgen** und **Kameramenü** in der Kartenansicht beim ruhenden Zeiger ihren eigenen Satz. Kein Eintrag der Navigation, unter **Mehr**, in den Kartenebenen und in der Kartenansicht zeigt den allgemeinen Satz zur Auswahl eines Beets. Der Hinweis am Kompass lautet etwa „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“, nennt bei 0°, 90°, 180°, 270° und 359° die richtige Himmelsrichtung und folgt einer Drehung der Kamera um einen Viertelkreis. Ein einzelnes Beet als Gruppe meldet „1 Beet als Gruppe gespeichert.“. Die Regelprüfung der Bedienelemente findet keine neuen Befunde.
+
+**Sprechblase im Lernweg.** Die [Einstiegsprobe](../../native/Tal/StartChecks.cs) folgt dem geführten ersten Verkauf und misst an jeder markierten Schaltfläche die Sprechblase. Sie verdeckt weder eine andere Schaltfläche noch eine Beschriftung und nie ein Schließen-Kreuz. Bei **Ausruhen** mit offenem Seitenfenster bleiben dessen Knöpfe **Halten**, Einklappen und Schließen frei, bei **Zum Markt bringen** im Handel bleibt die Überschrift „Hofstand“ lesbar.
+
+**Erstes Beet aus der Nähe.** Im Lernweg fährt die Kamera nach **Beete anlegen** an die geplante Fläche heran, auf höchstens 7 m und mit mindestens 46° Neigung, die Blickrichtung bleibt. Die Probe misst die Breite eines Beets von einem Meter im Bild vor und nach der Fahrt, verlangt mindestens die doppelte Breite und gut ein Sechstel der Bildhöhe. Ohne Lernweg bleibt die Kamera beim ersten Beet stehen.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --jahreszeit
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-jahreszeit
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-titel
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-lesbar
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-einstieg
+```
+
+Karte, Talbote, Titelbild und die Sprechblase im ersten Verkauf wurden lokal in der OpenGL-Softwaredarstellung bei 1600 × 900 angesehen, das Titelbild zusätzlich bei 2560 × 1080 und mit großer Schrift. Windows, Startbild und Titelbild auf einem echten Bildschirm und die persönliche Abnahme bleiben offen.
+
+### Wurmkiste und Sieb über der Schubkarre
+
+**Sieb über der Schubkarre.** Im [Kern](../../native/TalTests/CompostKitTests.cs) zuerst das Registerbeispiel rechnen: Bei 3 kg freier Zuladung, 4 kg Feinanteil und 1 kg Holz liegen danach 3 kg in der Karre, 1 kg Siebrest und 1 kg Holz außerhalb, zusammen genau 2 kg. Ein Hof ohne Sieb siebt wie bisher eine Portion, sein Spielstand enthält keines der neuen Felder. Ohne Schubkarre bleibt der Siebgang gesperrt. Danach so lange reife Ansätze über der Karre sieben, bis sie mit 65 kg voll ist. Jeder Siebgang muss Karre, Siebrest und Holz genau nach der Rechnung ändern, nach 18 Gängen liegen 4 kg nachweisbar außerhalb. Eine volle Karre sperrt den nächsten Siebgang und den Rückbau des Komposters. Das Holz geht in die nächste Mischung, deren erste Nacht einen Reifepunkt mehr bringt. „Karre leeren“ bucht ganze Gaben, ein kleinerer Rest bleibt in der Karre. Fünf veränderte Spielstände lehnt das Laden ab: weniger Kompost in der Karre, Holz ohne Siebgang, ein zu großer Siebrest, Mengen ohne Sieb und eine zusätzliche Gabe.
+
+**Wurmkiste.** Im Kern bleibt die Wurmzahl bei 1000. Unter täglicher Überfütterung wächst der Rückstand jeden Tag, bis die Kiste sehr feucht ist. Jede Kontrolle vor dem Nachfüllen speichert Tag, Rest, Feuchte und Herkunft des Futters. Eine Lage Karton senkt die Feuchte um 15 Punkte. In der Futterpause bei guter Feuchte sinkt der Rückstand jede Nacht, der Humus wächst, und 40 % des Gefressenen werden Wurmhumus. Der Rückbau des Komposters wartet auf die Humusernte, sie bucht ganze Gaben in den Kompostvorrat. Sechs veränderte Spielstände lehnt das Laden ab: mehr gefressen als gefüttert, eine andere Wurmzahl, eine Fütterung ohne Rest aus der Sammelbox, eine Ernte ohne Humus, eine Feuchte über 98 % und eine Kontrolle ohne gültige Herkunft.
+
+**Im Spiel.** Die [Spielprobe](../../native/Tal/CompostKitChecks.cs) öffnet am Haus „Komposter am Haus“. Ohne Komposter verweisen die Seiten „Sieb und Karre“ und „Wurmkiste“ auf den Komposter, das Ansehen ändert den Spielstand nicht. Fehlt ein Cent, bleiben Sieb und Wurmkiste gesperrt, mit Geld bucht jeder Kauf einmal unter Ausrüstung. Ohne Schubkarre führt „Karre im Handel“ in den Handel. Ein Siebgang füllt 4 kg in die Karre und legt 1 kg Holz für die nächste Rotte bereit, „Karre leeren“ bringt eine Gabe in den Vorrat. Nach Speichern und Laden geht das Holz in die nächste Mischung. Die Kontrolle vor dem Nachfüllen wird gespeichert, „Karton einschichten“ wird erst bei nasser Kiste frei und „Humus ernten“ erst ab einem Kilogramm Humus. Sieb und Wurmkiste stehen nach dem Laden am Hausmodell. Die Hofsuche führt mit „Wurmkiste“ und „Durchwurfsieb“ auf die passende Seite. Die Bedienregeln prüfen jede Seite ohne Überlagerung und Kürzung. Kurzlauf: `--tal-check --tal-kompostecke`, für die Formatprobe zusätzlich `--tal-format=1280x720` und `--tal-format=3840x2160`. Im Kern: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --kompostecke`.
+
+Die Proben prüfen Mengen, Buchungen, Spielstand und Bedienwege unter Linux. Eine Woche mit Sieb, Karre und Wurmkiste unter Windows und die persönliche Spielabnahme bleiben offen.
+
+### Korrekturen aus der Codeprüfung
+
+**Roden und Neusaat am selben Tag.** Die [Kernprobe](../../native/TalTests/EnterpriseTests.cs) sät auf Hof 263 Radieschen und entfernt die Kultur mit **Kultur entfernen**. Die Saat steht danach sofort als Verlust der Radieschen im Buch, die Kostenstelle des Beets ist leer. Nach Speichern und Laden sät sie am selben Tag erneut Radieschen. Die neue Kostenstelle trägt nur ihre eigene Saat, vor der Korrektur stand dort die doppelte Saat. Bilanz, Kassenbrücke und Erlöse bleiben stimmig.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --enterprise
+```
+
+**Speichern nach Beetvergleich und Blühplan.** Die [Kernproben](../../native/TalTests/PollinationTests.cs) der Bestäubung beobachten einen Beetvergleich mit einem Kürbisbeet aus eigener Kürbissaat und einen Elternbestand, der erst nach dem angekündigten Blühtag in die Erde kommt und nach dem Aufgang korrigiert wird. In 1.5.0.0 scheiterte danach das Speichern, jetzt lassen sich beide Höfe speichern und gleich wieder laden. Ein Elternbestand im Gewächshaus bekommt einen Aussaattag mit dem Wachstumstag Vorsprung unter Glas und blüht pünktlich gesät mit der Mutter. Die übrigen Befunde der Codeprüfung vom 20.12. stehen in den [offenen Risiken](../../TECHNICAL_DEBT.md).
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --bestaeubung
+```
+
+## Belegte Arbeit im Gewächshaus
+
+[Spielcode 43ad2fadbf65](https://github.com/themakina/Bloom-Prosper/commit/43ad2fadbf656b9f6f09a3cb90ed9082aae01e156c1adbf42bbed3bdc11054f2) · [Prüfstand 638d8bfdb7f0](https://github.com/themakina/Bloom-Prosper/commit/638d8bfdb7f08743f760d7dd6f8b22b60cb9f5cc661c644774fa600276401d33) · [Linux-Protokoll](Tests31/Glasbelegung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Glasbelegung-Linux.txt 'Gewächshaus mit belegter Anbaufläche, Abbruch, Übergabe und Laden. Linux ohne Bildausgabe.' --preiswege --preisschutz --logik-personal
+```
+
+**BP-115.03, BP-025.02, BP-045.06 und BP-045.07.** [Die Gegenprobe](../../native/TalTests/GlassTests.cs) bucht eine Schicht, sät Radieschen und teilt Tomke zum Düngen ein. Nach dem Laden zeigen die Einträge für Dachfenster, Fensteröffner, Schattiergewebe und Schattierung die Sperre. Auch der direkte Auftrag wird abgelehnt. Eine Übergabe ohne eigenen Auftrag lässt den gespeicherten Zustand unverändert. Nach dem Stoppen der Pflege lässt sich der Handgriff vormerken. Jetzt muss die Zuteilung an Tomke scheitern. Die Probe bricht jeden Handgriff wieder ab, führt zum Schluss beide Arbeiten nacheinander aus und prüft nach dem Laden eine Portion Kompost, einmal 24,00 € für das Gewebe und die halb ausgezogene Schattierung.
+
+**Fehler nachstellen.** Beim Personallauf mit Startwert 263 belegte der Auftrag zum halben Ausziehen der Schattierung am 36. Tag von Hof 16101 um 09:13 Uhr dieselbe Fläche wie eine Gartenkraft. Nach der Übergabe konnte der Hof nicht gespeichert werden. Mit dem Spielcode [8e097034](https://github.com/themakina/Bloom-Prosper/commit/8e09703460748d4f5ef9828c2dd70a408257155dae5396f62d112ab7f9a97757) und der neuen Gegenprobe tritt die Doppelbelegung bereits beim Dachfenster auf. Die gemeinsame [Auftragsprüfung](../../native/TalCore/GlassVents.cs) fragt nun dieselbe Belegung wie die übrigen Pflegearbeiten ab. Die Prüfung beim Laden bleibt unverändert.
+
+**Zusätzliche Bildratenvergleiche · BP-024.06 und BP-115.02.** Der gesonderte Lauf mit Startwert 7941 prüft zehn weitere Höfe, 25.000 Schritte und 1.010 Speicherstände. Er meldet einen P3-Befund im vierten Bildratenvergleich. Dieser Vergleich beginnt nach 400 Voraktionen auf einer eigenen Welt. Er verwendet denselben Ausgangsstand für 600 Sekunden am Stück und für Schritte von einer Sekunde, einer Fünfzehntel- und einer Sechzigstelsekunde.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --logik-personal 10 2500 7941
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --logik-bildrate 8039 600
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --logik-bildrate 263 600
+```
+
+Auf Welt 8039 steht im Gießvermerk von Beet 240 bei 15 Bildern pro Sekunde 08:24 statt 08:25 Uhr. Das tritt auch beim Vergleich mit dem Hauptzweig `50af2c17` und dem Stand `8e097034` auf. Die zusätzliche Einzelprobe mit Welt 263 zeigt beim Durst 79,15556 statt 79,15333. Im hier geprüften Spielcode bleiben Kasse, Bestände, Lohnzuordnung und Ehrungsbelege in beiden Einzelproben gleich. Offen bleibt der Vergleich der Pflegezeit an der Minutengrenze mit der sichtbaren Nässe und dem Pflanzenrat. Diese Zusatzläufe gehören nicht zum oben verlinkten Standardprotokoll.
+
+Der Lauf prüft Godot unter Linux ohne Bildausgabe. Ein persönlicher Spieltest auf der Zielhardware bleibt offen.
+
+## Fallobst, Küchenvorräte und Einzelwahl
+
+[Spielcode 3ca0165fc675](https://github.com/themakina/Bloom-Prosper/commit/3ca0165fc675ffc29eaf573eee75f61d213107eb9a17bd18ba9a6dedec5797ed) · [Prüfstand 8e4f3badee4b](https://github.com/themakina/Bloom-Prosper/commit/8e4f3badee4b0eb00bb03531782cdb5e05168d2aacfd3a382c4d041af2e61edc) · [Linux-Protokoll](Tests31/Hofgriffe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofgriffe-Linux.txt 'Gemeinsame Linux-Probe mit Fensteröffner, Gießreserve, Abholung, Saatgut, Fallobst, Küchenverlusten, Einzelwahl und lokalem Pflanzenrat. Ohne Bildausgabe.' --preiswege --preisschutz --mind --regen --tal-regen
+```
+
+**Fallobst.** Den Baum mit fünf Früchten am Boden abbauen wollen, die Ablehnung prüfen und das Fallobst auflesen. Nach Abbau und Laden bleiben in der Kiste fünf Früchte. Beim Sichten landen sie genau einmal im Lager. Die [Ernteprobe](../../native/TalTests/WindfallTests.cs) erfasst auch die erste Sichtung ohne frühere Pflückrunde. Das Gartenbuch zählt pro Sichtung einen Erntegang je gesunder Obstart, selbst wenn zwei Bäume dieselbe Art liefern.
+
+**Küche.** Die [Abfüllprobe](../../native/TalTests/FillingTests.cs) und die [Vorschau](../../native/Tal/FillingChecks.cs) unterscheiden beim Granatapfelgelee 204 und 216 ml im Topf. Zu den 4 ml, die beim Abfüllen verschüttet werden, kommen 5 oder 17 ml, die in keinen Topf mehr passen. Der Vorrat wächst entsprechend um 12 oder 0 ml. Die [Abbauprobe](../../native/Tal/QualityChecks.cs) wechselt zwischen 251 und 286 ml, prüft das Behalten und verlangt eine neue Entscheidung. Nur der Bauteilverkauf bringt 49,60 € ein.
+
+**Tassen.** Die [Weltklicks](../../native/Tal/ChairChecks.cs) unterscheiden gedrehte Henkel, Untertassen, Holz und Mast. Abbruch und Laden lösen keine Buchung aus.
+
+**Züchtung.** Die [Zuchtfolge](../../native/TalTests/BreedingTests.cs) baut in Welt 61 vier Runden Buschbohnen an. Der letzte Schritt hebt das Ansehen von 16 auf 25. Bei der ersten Erbsenauslese nach dem Laden kommt ein vierter Kandidat hinzu. Die Widerstandskraft der ausgewählten Linie steigt im Vergleich zum neuen Hof von vier auf fünf. Die Schwelle bei 110 ist in dieser Folge offen.
+
+**Pflanzenrat.** Die [Dienstprobe](../../native/Tal/GardenChecks.cs) gibt die Antworten vor und unterscheidet Fehlwahl und Dienstfehler. Nach dem Ausfall bleiben die manuelle Beetpflege und eine spätere Freigabe möglich. Die Einrichtungsprobe prüft den Ordner und die Startargumente aller drei Profile ohne Download. Die Installation im entpackten Windows-Paket bleibt separat zu prüfen.
+
+**Wasserreserve.** Im [Kern](../../native/TalTests/MorningTests.cs) bleiben nach Abbruch, Laden und erneuter Auswahl von 72 Litern genau 68 Liter Rücklage. Die Figur läuft den verbleibenden Schritt einmal. Die [Bedienprobe](../../native/Tal/MorningChecks.cs) zeigt vor einer weiteren Vergabe den Arbeitsplan oder verlangt die Freigabe für fünf Ziele mit 19 Litern.
+
+**Abholung und Verderb.** Die [Nachtvorschau](../../native/Tal/FarmReviewWindow.cs) trennt fällige Abholungen von den Resten in der Sammelbox. Von sieben Tomaten werden nach dem Laden sechs abgeholt. Die siebte bleibt für den Kompost. [Grenzfälle](../../native/TalTests/LogisticsTests.cs) umfassen Teilabholung, Abbruch, Kühlkosten und Bonus. Erst der Tagesabschluss bucht.
+
+**Ausgabe und Saatplan.** Nach zwei von Hand abgeholten Säcken und erneutem Laden führt der [Saatplan](../../native/Tal/HallChecks.cs) zur fünften Belegposition. Ändert sich der Wunsch, entfällt die Vorauswahl. Die Erbsen werden erst nach der Restabholung ausgesät.
+
+**Vase.** Der [Klick am Vasenhals](../../native/Tal/ChairChecks.cs) trifft die Keramik auch oberhalb des Umrisses des frei gestellten Tisches. Ein Zwischenraum bleibt frei, die davorstehende Tasse hat Vorrang. Die Blüten und Stiele dienen nicht als Griff.
+
+**Fenster und Schriftgröße.** Die gemeinsame Formatprüfung erfasst 34.559 Bedienziele in 45 Ansichten. Vier zusätzliche Aufrufe mit `--tal-check --tal-rueckwege --tal-format=` und je einem der Werte `1280x720`, `1920x1080`, `2560x1080` und `3840x2160` prüfen Saatplan, Charge, Vorhaben und Textsuche bei 120 % Schrift. Die [Modellproben](../Entwicklung/KI-Pruefungen.md#pflanzenrat-bei-ausfall-und-unter-last) führen lokale Inferenz, vorgegebene Auswahl und grafische Eingabe getrennt auf.
+
+Der Lauf prüft Godot unter Linux ohne Bildausgabe. Ein persönlicher Spieltest auf der Zielhardware bleibt offen.
+
+## Saatbilder und Hofausbau
+
+[Spielcode f9673dea9014](https://github.com/themakina/Bloom-Prosper/commit/f9673dea9014fc4b35ee4e423ae89ccd13e968c6227affe5138854022d4ae59d) · [Prüfstand 2a63a752d7d3](https://github.com/themakina/Bloom-Prosper/commit/2a63a752d7d312249970758ee0b24b391329e4b849b57f9768b5c90d0f373b30) · [Linux-Protokoll](Tests31/Obsthain-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Obsthain-Linux.txt 'Gemeinsame Probe von Fallobst, Winterruhe und Fruchtlast, Saattemperaturen, Paprika und Chili im Hofausbau. Linux ohne Bildausgabe.' --preiswege --preisschutz
+```
+
+**Fachmarkt.** Die [Regalprobe](../../native/Tal/HallChecks.cs) prüft 32 verschiedene Pflanzenbilder. Die Einzel- und die Großpackung einer Kultur zeigen dasselbe Motiv. Die Erbsentüte lässt sich drehen und vergrößern. Anschließend bleiben Kasse und Warenkorb auch nach dem Laden unverändert.
+
+**Hof und Handel.** Die [Preisprobe](../../native/TalTests/PriceTests.cs) rechnet alle 66 Waren mit drei Güten und vier Abnehmern nach. In 792 Güte- und 264 Mengenfällen bleibt die Stückrechnung centgenau. Keine Vorschau bucht. Der gemeinsame Lauf umfasst außerdem 32 Saatprofile, die Winterruhe der sechs Baumarten, die Fruchtlast, das Fallobst sowie die Verarbeitung und die Dorfschau.
+
+Der Lauf prüft Godot unter Linux ohne Bildausgabe. Ein persönlicher Spieltest auf der Zielhardware bleibt offen.
+## Lüftung und Schattierung im Gewächshaus
+
+[Spielcode c715b35de89e](https://github.com/themakina/Bloom-Prosper/commit/c715b35de89ee278a7c4971d8b08f275d5f62187c8c4e00fc8ca08e814353759) · [Prüfstand 05202ffb9863](https://github.com/themakina/Bloom-Prosper/commit/05202ffb9863e71a956839156684f19702aed2081bbafb18bc0f8b510173704c) · [Vollständiger Prüflauf unter Linux](Tests31/Glaslueftung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Glaslueftung-Linux.txt 'Dachfenster, Fensteröffner und Schattiergewebe im Gewächshaus unter Linux. Windows und persönliche Abnahme offen.' --tal-regen
+```
+
+**Bestand und Kauf.** Der [Kern](../../native/TalTests/GlassTests.cs) prüft zuerst, dass ein geschlossenes Gewächshaus ohne Gewebe das Hofklima bitgleich wie bisher rechnet, auch nachdem ein eingezogenes Gewebe gekauft ist. Fensteröffner und Schattiergewebe buchen 46,00 € und 24,00 € je einmal unter „Ausbau“ und stehen im Anlagenbuch. Ein zweiter Kauf und Stellungen ohne passendes Teil werden abgelehnt. An einem Sommertag mit 32 °C unter geschlossenem Glas hält der Öffner das Haus bei 28 °C, wie es die Zeile **Fensteröffner einbauen** vor dem Kauf ankündigt, und die Luft wird trockener. Verriegelt bleibt der Flügel zu.
+
+**Abend und Nacht.** An einem warmen Frühjahrstag mit kühlem Abend schließt die Hand den Flügel nach 1 min. Der Öffner steht zur selben Minute noch 18 % offen und ist bis zur Nacht zu, ohne Nachtkälte ins Haus zu lassen. Bleibt das Dachfenster über eine klare Nacht offen, sinkt die Luft unter Glas auf −2 °C, und das Basilikum zeigt Frostschaden. Wird es um 18 Uhr geschlossen, bleibt das Basilikum geschützt.
+
+**Teilschattierung.** Halb ausgezogen erhalten 2 von 4 Reihen mittags halb so viel Licht, die freien Reihen behalten das volle Licht unter Glas, und das Haus wird kühler. Nach dem Einziehen haben alle Reihen wieder gleiches Licht.
+
+**Eine Jahreszeit.** Derselbe Hof mit derselben Mangoldkultur läuft 14 Sommertage ohne und mit Öffner, beide täglich gegossen. Ohne Öffner zählt der Pflanzenverlauf 8 Hitzetage, mit Öffner 2. Die Zeile **Fensteröffner einbauen** nennt danach genau diese 8 Hitzetage. Ein offener Auftrag am Flügel lädt unverändert, 7 manipulierte Speicherteile werden abgelehnt, ein Hof ohne Handgriff am Gewächshaus speichert keinen Eintrag.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/GlassChecks.cs) baut auf Hof 263 ein Gewächshaus und öffnet an einem Sommermorgen das Rechtsklickmenü. In 9 Menüständen stimmen die Zeilen mit dem Katalog überein, das Öffnen eines Menüs bucht nichts. Von Hand steht der Flügel ganz auf und wieder zu. Öffner und Gewebe werden je einmal gebucht. Danach folgt der Flügel dem Öffner von 18 % bis ganz offen um 10:42 Uhr. Halb und ganz ausgezogen deckt die Bahn bei drei bis acht Reihen genau die Reihen, die im Kern weniger Licht erhalten, zusammen 66 Reihen. Nach dem Laden zeigen Flügel, Bahn und Kassette dasselbe Bild, und im laufenden Spiel bewegt die Welt den Flügel selbst. Im [Morgenbild](../../native/Tal/GardenChecks.cs) des Schaugartens (`--tal-regen`) folgt der Dachflügel der Lüftung aus dem Spielstand statt einer Bildregel nach Wärme und Sonne.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gewaechshaus
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-gewaechshaus
+```
+
+Die Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Saison mit Öffner und Gewebe bleibt persönlich zu prüfen.
+
+## Bodentemperatur in Saattiefe
+
+[Spielcode 7af65533c7dc](https://github.com/themakina/Bloom-Prosper/commit/7af65533c7dc800c0580866c66a555fe2cbb0115278d9ac5e8127d629d8b2b7c) · [Prüfstand c731a7de2474](https://github.com/themakina/Bloom-Prosper/commit/c731a7de2474079258da9d992d3c0e014230cbf80827587500ef00a881b4751b) · [Vollständiger Prüflauf unter Linux](Tests31/Saattiefe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Saattiefe-Linux.txt 'Bodentemperatur in Saattiefe vor der Aussaat unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+**Keimwerte und Bodenwelle.** Der [Kern](../../native/TalTests/SeedSoilTests.cs) verlangt für jede der 32 Beetkulturen genau eine Saattiefe in ganzen Zentimetern, eine Keimgrenze und einen Beleg. Wärmekeimer sind genau die zehn Kulturen mit warmem Klima im Pflanzenatlas. Auf zwei Höfen mit Humus und Sand rechnet er ein Jahr lang in jeder Tiefe von 1 bis 12 cm jede Minute des Tages: Das Mittel trifft das Tagesmittel, der Tiefstwert liegt bei Sonnenaufgang plus der Verspätung der Tiefe, tiefer schwingt der Boden schwächer und später. Schnee und Glas puffern, Ton leitet flacher als Sand.
+
+**Warnung gleich Wirkung.** Für alle Wärmekeimer, jeden Tag eines Jahres und jede Viertelstunde von 7 bis 9 Uhr legt der Kern eine Messung an. Der Saatplan warnt genau dann, wenn eine Aussaat an diesem Tag in der ersten Nacht Kälte bekäme, an 4480 Morgenmessungen mit 3270 kalten und 138 knappen. Nach dem ersten Wachstum, in späteren Nächten und für kühle Kulturen bringt der Boden keine Kälte.
+
+**Messung und Saatplan.** Am ersten Frühlingstag zeigt der Rechtsklick aufs freie Beet mit Tomatensaat „Bodentemperatur messen“, für Radieschen und ohne Saat nicht. Ohne Kultur, für Radieschen, auf fremdem Land, während eines anderen Auftrags und doppelt lehnt der Kern ab. Die Messung dauert drei Spielminuten und nennt Kultur, Tiefe, Uhrzeit, Wert und Keimgrenze. Der Saatplan sagt ungemessen, kalt auch für einen Nachmittagswert unter der Grenze, veraltet am nächsten Tag, kältefest für Radieschen, andere Tiefe nach einer Messung für Bohnen, warm an einem milden Morgen, später Wert um 10 Uhr und knapp für Basilikum. Unter Glas gibt es keine Messung und keine Kälte. Auf Hof 263 bekommt eine Tomate nach einer kalten Morgenmessung am sechsten Tag trotz warmer Nachmittagsluft in der ersten Nacht Kälte, ein Radieschen vom selben Morgen nicht. Nach einer warmen Morgenmessung sät der Hof ohne Kälte. Die Rückschau hält höchstens 24 Messungen. Nach dem Laden sind die Speicherbytes gleich, neun falsche Speicherteile lehnt das Laden ab. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --saattiefe`.
+
+**Bedienung.** Im [Spiel](../../native/Tal/SoilChecks.cs) zeigt das Weltmenü des freien Beets mit Tomatensaat „Bodentemperatur messen“ mit derselben Vorschau wie die Taste **Messen** im Saatplan. Der Saatplan zeigt vor der Messung Tiefe und Keimgrenze, das Ansehen ändert den Spielstand nicht. Nach **Messen** steht der Morgenwert unter 10 °C rot im Plan, die Freigabe bleibt offen und nennt die Kälte. Die Aussaat trotz Warnung zeigt den Befund Kälte. Für alle 32 Beetkulturen passen die drei Bodenzeilen in jedem Fall bei normaler Schrift, die Bedienregeln gelten auch bei großer Schrift. Kurzlauf: `--tal-check --tal-saattiefe`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Tomatensaat im kalten Frühling mit Messung, Warnung und späterer Aussaat bleibt persönlich zu prüfen.
+
+## Winterruhe der Obstbäume und Fallobst
+
+[Spielcode d4deecc848ea](https://github.com/themakina/Bloom-Prosper/commit/d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003) · [Prüfstand 150fc070d86c](https://github.com/themakina/Bloom-Prosper/commit/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd) · [Vollständiger Prüflauf unter Linux](Tests31/Obstwinter-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Obstwinter-Linux.txt 'Winterruhe nach Kältestunden je Baumart, Austrieb nach Witterung sowie Fallobst auflesen und sichten unter Linux, Windows offen.'
+```
+
+**Winterruhe.** Der [Kern](../../native/TalTests/TreeRestTests.cs) rechnet die Kältestunden zwischen 0 und 7,2 °C und die Gradstunden über 4,5 °C jede Nacht unabhängig aus Tageswärme und Nacht am Baum nach und vergleicht sie genau mit dem Spielstand. Das Dreiecksverfahren prüft er an 135 Tagesgängen gegen ein abgetastetes Dreieck. Zwei Höfe mit Apfel und Aprikose erleben dieselben Jahre, nur im Winter schneit es auf einem Hof jeden Tag. Am 5. Frühlingstag des zweiten Jahres hat der Apfel nach dem milden Winter 1.769 und nach dem verschneiten 1.263 Kältestunden. Er ist nur nach dem milden Winter ausgetrieben, die Aprikose nach beiden. Im dritten Jahr tauschen die Höfe den Winter. Dazu kommen der späteste Austrieb am ersten Sommermorgen, bytegleiches Laden, fünf abgelehnte Stände und ein alter Spielstand, der dem Kalender folgt. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --winterruhe`.
+
+**Spätfrost.** Die [Frostprobe](../../native/TalTests/FrostTests.cs) lässt im zweiten Frühling zwei Frostnächte auf einen ausgetriebenen Apfelbaum fallen, sein erster Sommeransatz trägt 3 statt 4 Äpfel. Für einen Baum in Winterruhe bleiben dieselben Nächte ohne Folgen. Kurzlauf: `--frost`.
+
+**Austrieb im Bild.** Die [Clientprobe](../../native/Tal/LeafoutChecks.cs) pflanzt Apfel und Aprikose und lässt es an jedem Wintertag schneien. Am Morgen, an dem nur die Aprikose ausgetrieben hat, zeigt die Austriebskarte, aus der die Kronen-Shader lesen, beide Stände auf ein Byte genau wie der Kern: den Apfel kahl, die Aprikose im Austrieb. Das Standortfenster nennt Kältesumme und Austrieb in höchstens fünf Zeilen, auch im längsten Fall mit Fallobst. Nach Speichern und Laden ist alles gleich, im Sommer folgen die Kronen wieder dem Kalender. Kurzlauf: `--tal-check --tal-austrieb`.
+
+**Fallobst.** Der [Kern](../../native/TalTests/WindfallTests.cs) lässt die Äpfel einer Discovery mit Bestäuber eine Woche hängen. Danach liegen fünf Äpfel unter dem Baum, nach einer trockenen Nacht zwei davon faul. Auflesen bringt alle fünf in die Fallobstkiste. Die Sichtung am Haus bucht drei Äpfel in Güte B und meldet zwei faule. Für eine Flasche Apfelsaft fehlt dann einer. Ungekühlt verdirbt die Charge nach drei Tagen wie eine gepflückte Discovery. Am Bestäuber liest die Figur später eine faule Frucht unter sechs reifen Äpfeln auf, die Äpfel bleiben hängen und lassen sich danach voll pflücken. Trocken fault je Nacht ein Drittel der gesunden Früchte, nach Regen die Hälfte, und je Nacht zerfällt eine faule. Der Rollsammler kostet 47,99 € und beschleunigt nur das Auflesen um 40 %. Neun unzulässige Stände lehnt das Laden ab, ein überholter Auftrag entfällt um Mitternacht. Die [Probe gegen Preismanipulation](../../native/TalTests/PriceGuard.cs) führt Auflesen und Sichten mit. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --fallobst`.
+
+**Bedienung.** Im [Spiel](../../native/Tal/WindfallChecks.cs) liegen unter der Krone drei rote und zwei braune Äpfel wie im Kern, das Standortfenster nennt das Fallobst. Ein echter Rechtsklick auf den Baum öffnet das Weltmenü mit **Fallobst auflesen**, ein Rechtsklick auf das Landhaus mit **Fallobst sichten**. Danach liegen drei Äpfel in Güte B im Lager. Laden ist mit liegendem Obst und voller Kiste bytegleich. Kurzlauf: `--tal-check --tal-fallobst`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Kahle Kronen und liegendes Obst sind unter Windows und auf einer Grafikkarte nicht gesehen. Zwei Winter mit Austrieb und Fallobst bleiben persönlich zu spielen.
+
+## Paprika und Chili als Kulturformen einer Art
+
+[Spielcode 610a73544964](https://github.com/themakina/Bloom-Prosper/commit/610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712) · [Prüfstand bb5056cf40e1](https://github.com/themakina/Bloom-Prosper/commit/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd) · [Vollständiger Prüflauf unter Linux](Tests31/Capsicum-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Capsicum-Linux.txt 'Paprika als Art Capsicum annuum und Cayenne-Chili als Kulturform mit Paprikagewürz und Chiliflocken nach der Freigabe 1.5.0.0 unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+**Namen und Saat.** Der [Kern](../../native/TalTests/CapsicumTests.cs) verlangt eine einzige Art *Capsicum annuum* unter FL-143 mit den Kulturformen Blockpaprika, Spitzpaprika und Cayenne-Chili (FL-341). Chili (FL-029) bleibt eine Gattung ohne Anbauprofil und zählt nicht mehr zu den Gattungen mit mehreren Namen. Die Suche nach Gemüsepaprika, Peperoni, Cayenne und Chili trifft die passenden Einträge, „Capsicum annuum“ nur die Art und ihre drei Kulturformen. California Wonder, Pusztagold und Yolo Wonder B führen zur Paprikasaat. Die Chilis anderer Arten sowie Bendigo F1 und Thor F1, die als Block- und Spitzpaprika eingetragen sind, führen zu keiner Grundkultur. Saat und Sechserpackung kosten höchstens 16 €. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --paprika`.
+
+**Wärme, Frost und Fruchtwechsel.** Beide Kulturen haben wie die Tomate den Wärmebereich von 8 bis 34 °C, brauchen sieben Sonnenstunden, blühen vor der Frucht und haben ihre Frostgrenze. Sie wachsen am besten im Sommer. Auf einem Hof mit Gewächshaus zeigt die Wachstumsaussicht im Frühling keine Kälte. Im Winter zeigt sie draußen bei Paprika und Cayenne-Chili Kälte, bei der Paprika unter Glas und beim Spinat daneben nicht. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil, nach Möhre oder Bohne schon. Auf Paprika folgt Salat wieder mit Vorteil.
+
+**Hofküche, Dorfschau und Rast.** Paprikagewürz braucht zwei Paprika, Chiliflocken zwei Schoten, also genau eine Ernte für ein Glas. Jedes Glas ist mehr wert als Zutaten und Kosten. Frische Paprika hält 8 Tage, Paprikagewürz 75 Tage, frische Schoten 10 Tage und Chiliflocken 90 Tage. Das Gasthaus nimmt Paprikagewürz ab, der Markt Chiliflocken, die frische Ware hat je einen eigenen Abnehmer. Beide Früchte stehen in der Dorfschau bei den Früchten, die Gläser bei den Gläsern. Karten für Saat, Ware und Rezept entstehen aus dem Katalog. Bei Hunger isst die Figur eine Paprika roh, ein Chili nicht.
+
+**Beetrat, Spielstände und Regale.** Am Paprikabeet erkennt der Beetrat Fragen nach Chili oder Peperoni als Fragen zu einer anderen Kultur, Fragen nach Spitzpaprika oder der Reife der Paprika gelten dem eigenen Beet. Am Chilibeet gilt eine Frage nach Paprika einer anderen Kultur, Fragen nach Cayenne oder Peperoni dem eigenen Beet. Zwei ältere Spielstände aus 0.2.0.15 und 1.0.0.0 laden ohne Saat, Vorrat und Marktpreis der neuen Waren. Nach dem ersten Tagesabschluss und erneutem Laden hat jede der vier Waren genau einen Marktpreis. Die vier Regalplätze für Saat und Sechserpackung liegen in allen vier Drehungen des Dorfs getrennt im neuen Hallenteil.
+
+**Im Spiel.** Die [Pflanzenbuchprobe](../../native/Tal/BotanyChecks.cs) sucht „peperoni“ und findet beim Cayenne-Chili Saatkauf und Aussaat der eigenen Kultur, bei der Gattung Chili weder Kauf noch Aussaat, ohne den Spielstand zu ändern. Die [Beetprobe](../../native/Tal/ArtChecks.cs) zählt bei Paprika 36 und bei Chili 48 Wurzeln mit Blattdeckung in Nah- und Fernstufe. Die Blattprobe umfasst 32 Kulturen in 128 Wuchsformen, der Saatbedarf 32 Kulturen.
+
+Der Lauf hat 939 OK-Zeilen, drei mehr als der [Freigabelauf für 1.5.0.0](#freigabelauf-für-1500). Mit den vier neuen Artikeln zählen Fachmarkt, Markthalle und Regalgruppen 198 statt 194 Regale, der Preisschutz prüft 990 statt 970 Preisstaffeln. Beim Dorfeinkauf wählt die Markthallenprobe Melisse statt Dill, die Zufallshöfe der Logikprüfung und der Wochenvergleich der Haushalte kaufen anders ein und bleiben in allen Regeln grün. Die Abhängigkeitsprobe zählt den Kurzlauf oben als 47. Pfadangabe mit net11.0, sonst weichen nur Messzeiten ab. Paprika und Cayenne-Chili wachsen in der Blattform des Basilikums mit eigener Höhe, Früchten und Schoten. Unter Windows und im laufenden Bild sind sie nicht angesehen.
+
+## Freigabelauf für 1.5.0.0
+
+[Spielcode 090a51fe94ba](https://github.com/themakina/Bloom-Prosper/commit/090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Prüfstand e31baeaa3e89](https://github.com/themakina/Bloom-Prosper/commit/e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e) · [Vollständiger Prüflauf unter Linux](Tests31/Freigabe-1.5-Linux.txt) · [Windows-Paket](#veröffentlichte-windows-version)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Freigabe-1.5-Linux.txt 'Bloom & Prosper 1.5.0.0 · Freigabelauf auf dem Stand nach der Kürbissaat mit Versionsnummer 1.5.0.0. Windows-Paket getrennt per GitHub Action, Start mit Grafikkarte und persönliche Abnahme offen.'
+```
+
+Der Spielcode ist der Stand nach der [Kürbissaat](#kürbissaat-je-frucht-und-blühplan) mit der Versionsnummer 1.5.0.0 im Godot-Projekt, in den Exportangaben, im Buildskript, in der Paketprüfung und in der Spielanleitung des Pakets. Spielregeln und Proben sind unverändert. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, die Pflichtmeldungen des Pakettests und alle Hilfeziele. Er enthält 936 Erfolgsmeldungen, ohne Zahlen dieselben wie im Lauf zur Kürbissaat.
+
+Das Windows-Paket entstand aus demselben Spielcode auf einem Windows-Rechner von GitHub ([Nachweis](#veröffentlichte-windows-version)). Alle Neuerungen seit 1.4.0.0 sind damit nur automatisch geprüft: unter Linux vollständig, unter Windows mit Export, Archivprüfung und Spielstart samt Referenzprüfung ohne Grafikkarte. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Spielabnahme stehen aus.
+
+**Bekannte Grenze.** Spielstände bis 1.3.0.0, die gespeichert wurden, während deine Figur kochte oder Kompost mischte und gleichzeitig eine Hilfskraft die Gießkanne hielt, lehnt das Laden wie schon in 1.4.0.0 ab ([offene Übergaben](../../TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)).
+
+## Kürbissaat je Frucht und Blühplan
+
+[Spielcode 59daa893c99d](https://github.com/themakina/Bloom-Prosper/commit/59daa893c99dec68de189a50058be7f1b358d17e4b7f2c1bc8d494f8d4093cf5) · [Prüfstand 91f58fc89305](https://github.com/themakina/Bloom-Prosper/commit/91f58fc89305eb13abe69b98dd11aff01aa4c9c7228df8a998eb686c2ee8d5c1) · [Vollständiger Prüflauf unter Linux](Tests31/Kuerbissaat-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kuerbissaat-Linux.txt 'Kürbissaat je gekennzeichneter Frucht und Blühplan für eine Kreuzung im Linux-Kern auf dem gemischten Stand mit Teichpflege. Bedienweg, Windows und persönliche Abnahme offen.'
+```
+
+Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --bestaeubung`
+
+**Kürbissaat je Frucht.** Im [Kern](../../native/TalTests/PollinationTests.cs) blühen vier Kürbisbeete am selben Tag. Die Mutter mit Handelssaat erhält vier Etiketten: Pollen der eigenen Linien A und B aus früheren Früchten, Pollen der eigenen Pflanze und Pollen eines zweiten Beets derselben Handelssaat. Vor der Blüte, mit Bohnenpollen, mit einem noch nicht blühenden Kürbis, von einem unbekannten Beet und für ein fünftes Etikett bei vier Pflanzen lehnt der Auftrag mit Grund ab. Ein zweiter Auftrag für dasselbe Beet gilt als vorgemerkt, der Hof wird mitten im Auftrag geladen. Nach der Reife verlangt die Saatgewinnung zwei Nachreifenächte, reife Kürbisse ohne Etikett reifen nicht nach. Das Öffnen ergibt vier Posten zu je einer Portion mit den Fruchtnummern 1 bis 4 und den Vätern A, B, eigener Pollen und eigener Pollen. Die Erbanlagen entsprechen je Frucht der Familie aus Mutter und Vater, zwei Früchte mit eigenem Pollen bleiben getrennte Posten. Herkunft und Zuchthistorie nennen nach dem Laden die Frucht. Die Kosten des Mutterbeets stehen danach im Saatbestand, die Betriebsrechnung bleibt geschlossen. Eine frisch geerntete gekennzeichnete Frucht verwirft ihr Etikett. Der Posten aus Frucht 2 wird wie jede Linie gesät. 15 beschädigte Spielstände werden abgewiesen.
+
+**Blühplan.** Auf einem zweiten Hof blüht eine Bohnenmutter mit langsamer Linie an Tag 5. Der Plan nennt für eine normale Linie Tag 2, für eine schnelle Tag 3 und für Handelssaat Tag 2 als Aussaattag. Gleiche Linie, Erbsenlinie, Mutterbeet als Elternbestand, belegtes Beet und Handelssaat auf beiden Seiten nennen ihren Grund. Eine trockene Nacht hält Mutter, normale Linie und Handelssaat zurück, Handelssaat passt danach noch am selben Tag. Die schnelle Linie wird pünktlich gesät, am nächsten Tag ist Handelssaat zu spät. Nach dem Aufgang korrigiert der Plan normale Linie und Handelssaat auf die gemeinsame Blüte an Tag 6. Die schnelle Linie hat danach keine gemeinsame Blüte mehr und kreuzt an ihrem Blühtag nicht. Eine weitere trockene Nacht für die Handelssaat hebt deren Überschneidung auf, die Kreuzung mit ihr bleibt gesperrt. Die normale Linie kreuzt am angekündigten Tag. 8 beschädigte Pläne werden abgewiesen.
+
+Die Probe läuft nur im Kern. Weltmenü und Saatgutbank führen Kürbis und Blühpläne noch nicht, die Clientprobe der Züchtung bleibt bei Erbse und Buschbohne. Stangenbohne ist keine eigene Kultur. Windows und persönliche Abnahme fehlen.
+
+## Teichpflege mit Messung, Futtergabe und Teichgeräten
+
+[Spielcode 411fc917ecde](https://github.com/themakina/Bloom-Prosper/commit/411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592) · [Prüfstand 993f3d3eaa91](https://github.com/themakina/Bloom-Prosper/commit/993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c) · [Vollständiger Prüflauf unter Linux](Tests31/Teichpflege-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Teichpflege-Linux.txt 'Teichpflege mit Wassermessung, passender Futtergabe, Belüfter, Eisfreihalter und Herbstlaub, Preisschutz am eigenen Teich unter Linux. Persönliche Abnahme offen.'
+```
+
+**Futter nach Wassertemperatur.** Der [Kern](../../native/TalTests/FishingTests.cs) vergleicht denselben Teich mit Jungfischen bei 10 °C und bei 22 °C Wasser. Die volle Ration lässt im kühlen Wasser 0,7 Portionen Reste zurück und senkt die Wasserqualität über Nacht um 3 Punkte. Nach der Messung empfiehlt das Spiel 30 % der Ration für 0,24 € statt 0,80 €. Die Wasserqualität bleibt dann gleich. Die Messung kostet Arbeitszeit und gilt nur für diesen Tag. Gabe und Preis gehören zusammen, ein verändertes Angebot wird abgelehnt. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --pond`.
+
+**Belüfter.** Zwei voll besetzte Teiche erleben zwei Nächte mit 25 °C Wasser. Mit Belüfter bleibt der Tiefstwert bei 5,1 mg/l, ohne sinkt er auf 2,1 mg/l. Der Belüfter verbraucht 464 Wh für 0,16 €, die als Teichstrom in der Kostenstelle des Teichs stehen. Bei 30 °C und trübem Wasser verendet ohne Belüfter ein Fisch, sein Kostenanteil wird ausgebucht. Mit leerer Kasse bleibt der Belüfter aus, und die Hofpost meldet es.
+
+**Eis.** Zwei Teiche mit Eisfreihalter gehen in den Winter, nur in einem ist das Gerät eingeschaltet. Das erste Eis kommt in der Nacht von Tag 42, der Winterstrom kostet 0,55 € für 100 W. In vier Eisnächten bleibt am Gerät eine Stelle offen, und der Sauerstoff bleibt höher als im zugefrorenen Teich. Ohne Geld schließt sich die Stelle in zwei Nächten.
+
+**Laub.** Eine Böe aus Norden trägt 4,5 kg Falllaub vom Hang auf den Teich. Es treibt ans Südufer in Reichweite des Stegs. Weitere 0,8 kg schwimmen am Nordufer außer Reichweite. Das Abschöpfen kostet Arbeitszeit und legt das Laub ans Ufer. Nach drei Nächten liegen im gepflegten Teich 0,8 kg Schlamm, im Vergleichsteich ohne Abschöpfen 5,3 kg. Dort zehrt der Schlamm mehr Sauerstoff. Eine veränderte Laubbilanz und eine offene Stelle ohne Eisfreihalter lehnt das Laden ab.
+
+**Bedienung.** Im [Spiel](../../native/Tal/FishingChecks.cs) führt **Teich bewirtschaften** zum Teichfenster. Unter **Pflege** misst „Wasser messen“ das Wasser, danach ist bei „Zufutter geben“ die empfohlene Gabe vorgewählt. Eine eigene Gabe von 50 % bucht den passenden Preis. „Laub abschöpfen“ holt Laub am Steg. Unter **Technik** sperrt fehlendes Geld den Kauf mit Grund. Mit Geld werden Belüfter und Eisfreihalter gekauft. Der Belüfter läuft „Jede Nacht“ und bucht in der Nacht genau den angezeigten Strom. Nach dem Laden bleiben Geräte und Betriebsart erhalten. Alle Bedienflächen liegen bei 120 % Schrift frei, die Bedienregeln gelten auch für das Teichfenster.
+
+**Preisschutz.** Die [Probe gegen Preismanipulation](../../native/TalTests/PriceGuard.cs) legt auf dem ersten Hof einen Teich mit Jungfischen an. Gerätesperre, Teichnacht, Futtervorschau und Futterpreis bleiben bei dreimaligem Abruf ohne Wirkung. Der Kauf beider Geräte, die gemessene Gabe und eine Nacht mit Belüfter führen auf zwei geladenen Kopien zum selben Hof.
+
+**Langzeitlabor.** Das [Teichlabor](../../native/Tools/Teichlabor/Program.cs) spielt drei Welten mit je vier Teichanlagen über zwei und über zehn Jahre. Die Mengenbilanz schließt verendete Fische ein. In diesen Läufen verendete kein Fisch.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielsaison mit Teich, Herbstlaub und Winter bleibt persönlich zu prüfen.
+
+## Hofausbau und Absatzplanung
+
+[Spielcode f31bceb01fec](https://github.com/themakina/Bloom-Prosper/commit/f31bceb01fec772cee4e42d2699d759824c193fcb9b08e054c64b47c0cbbbc2d) · [Prüfstand fcb27e7b7498](https://github.com/themakina/Bloom-Prosper/commit/fcb27e7b7498b7f4a1a6f4b7c17227598509038d8f25f465c0818e8369bd4270) · [Topfreste auf Linux](https://github.com/themakina/Bloom-Prosper/blob/fcb27e7b7498b7f4a1a6f4b7c17227598509038d8f25f465c0818e8369bd4270/docs/Weitental2/Tests31/Topfreste-Linux.txt)
+
+BP-070.01 und BP-070.05 · Die Kernprobe prüft zwei Ansätze mit 4,5 l gemeinsamem Wasser. Ein Ansatz mit 2,2 l Vorrat verbraucht 2 l. Bei 2,5 l reichen die zusätzlichen 0,5 l für den Trichter und weitere 35 ml Apfelmus. Die Gegenprobe lädt den Hof nach beiden Füllungen. Bei 120 % Schrift blättert die Spielprobe durch vier vorbereitete Topfreste. 216 ml Granatapfelgelee füllen ein kleines Glas, während drei größere Reste mit je 245 ml noch im Topf bleiben. Das Blättern erzeugt keinen Auftrag. Nach dem Abfüllen und Laden sind genau ein Glas verbraucht und alle drei Teilreste erhalten. Kurzläufe mit `--abfuellen` im Kern und `--tal-check --tal-kochplan` in Godot.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Topfreste-Linux.txt "Alle Topfreste, Trichter mit wenig Wasser, Kochplan und Obsternte auf dem gemeinsamen Hof. Linux ohne Bildausgabe." --preiswege --preisschutz
+```
+
+[Spielcode 34d7747a7728](https://github.com/themakina/Bloom-Prosper/commit/34d7747a7728fd1971dbf8e76c021a4e51b966e77d5c39cc0ec66f473272f799) · [Prüfstand 4d28af5b1d5f](https://github.com/themakina/Bloom-Prosper/commit/4d28af5b1d5f990c1ca7ef0920a238a46c4292b71c24b0ef9e94bc59c68311a0) · [Einkochhof auf Linux](https://github.com/themakina/Bloom-Prosper/blob/4d28af5b1d5f990c1ca7ef0920a238a46c4292b71c24b0ef9e94bc59c68311a0/docs/Weitental2/Tests31/Einkochhof-Linux.txt)
+
+Die gemeinsame Prüfung umfasst Glasheber, Einmachtrichter und Flaschenbürste im selben Hof wie die fünf Obstrezepte. Vor dem Küchenumbau gelten die Regeln des gemeinsamen Spielkerns. Die Preiswege, der Schutz vor doppelten Buchungen und die Bedienung der Einkochküche werden erneut geprüft.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Einkochhof-Linux.txt "Gemeinsamer Hof mit Abfüllgeräten, Fruchtlast, Tischgedecken, Pflegegrenzen und gesicherten Lieferungen. Linux ohne Bildausgabe." --preiswege --preisschutz
+```
+
+[Spielcode 559bacdefe71](https://github.com/themakina/Bloom-Prosper/commit/559bacdefe714092153287de4954b734cb3384e7389c67e23efb0e1cda21c817) · [Prüfstand 2e5f1b0ce179](https://github.com/themakina/Bloom-Prosper/commit/2e5f1b0ce179ca414d57096263fc94d5f4e3c09b954682c7b41ae026a951d25c) · [Obstgarten auf Linux](https://github.com/themakina/Bloom-Prosper/blob/2e5f1b0ce179ca414d57096263fc94d5f4e3c09b954682c7b41ae026a951d25c/docs/Weitental2/Tests31/Obstgarten-Linux.txt)
+
+Die Probe wechselt vom Saatentwurf zur Nachfrage und zurück. Von sechs Erbsen sind vier für die Lieferung vorgesehen, zwei bleiben frei. Die Prüfung umfasst auch eine gesperrte Kühlfahrt, Wartungsaufträge, Aufbau und Rückkehr zur Baustelle, Fruchtformen, Zweigkontakt, Schubkarrenlast, Bodenlagen und Moos an Plattenfugen. Bei 15,60 € gedecktem Frostschaden fließen einmalig 10,92 € zurück. Die 62 Waren ergeben bei vier Abnehmern 744 Gütefälle und 248 Mengenfälle ohne Abweichung zur Stückrechnung.
+
+Beim Abschluss der Versicherung zeigt die Kasse Grunddeckung und Spätfrost als Tarifwahl. Das Umschalten bucht nichts. Nur der Knopf für den gewählten Vertrag löst die Zusage aus. Vor Abholung zeigt der Lieferplan, wann die laufende Heimfahrt ein Lager erreichen kann. Bis zur tatsächlichen Entladung bleibt die Ladung gebunden. Die vertragliche Prüfung rechnet am 27 °C heißen Tag mit 10 % Mehrbedarf und 0,26 € für die erste Kühlnacht. Auch bei fast verschlissener Kühlung bleiben ein tatsächlicher Ausfall und drohender Verderb bei der Zusage sichtbar. Für den Ausblick gelten die heutigen Wetter- und Lastwerte. Über 72 Tage vergleicht jeder der drei Betriebe eigene Verkäufe. Die Prüfung umfasst 22 zurückgestellte Fälle ohne Beleg, 34 veränderte Vergleiche nach eigenen Zahlungen und 33 Rangwechsel bei veränderter Nachfrage.
+
+Die Suche findet eingelagerte Kübel nach Terrasse und freie Gartenmöbel mit Zentimeterposition. Ein versetzter Kübel gibt den Platz am gedrehten Tisch wieder frei. Die Maserung eines Stuhls bleibt erhalten, wenn ein anderer entfernt wird. Am Standort zeigt der Windvergleich, wie eine Hecke die Strömung an der tatsächlich gemessenen Kronenhöhe verändert.
+
+Am Obstbaum bleiben zwei freie Zweige unbelastet, während vier Früchte zwei Nächte am selben Baum hängen. Die Senkung eines tragenden Astes wechselt von 65 auf 79 mm und nach dem Pflücken von 14 über 7 auf 0 mm. Das Blattbild trennt beobachtete Schäden und Messwerte. Auf dem Gartentisch lassen sich Blüten und beide Tassen mit Untertassen einzeln stellen. Die Schirmfaltung respektiert auch die ursprüngliche Position der Vase.
+
+Für die KI-Pflegewege gelten die vorab gewählte Wassermenge und die geschätzte Zeit bei der Planung. Eine übernommene Bedarfsgabe darf nach einer Übergabe oder einem erneuten Laden weniger verbrauchen, als die genehmigte Obergrenze erlaubt. Die KI-Proben mit kontrollierten Antworten prüfen unter anderem das beim Start gewählte Profil, geänderte Rechte und eine tägliche Entscheidung im Dorf. Ein abgelehnter Modellzugriff belegt die Sperre. Für die tatsächliche Namenswahl siehe [Messungen mit dem lokalen Modell](../Entwicklung/KI-Pruefungen.md).
+
+```bash
+bash native/Tools/einzelnachweis.sh . Obstgarten-Linux.txt "Obstgarten, Pflegegrenzen, Haus und Terrasse, Wegfilm, Absatz und sichere Abholung mit der Stallausstattung. Linux ohne Bildausgabe." --preiswege --preisschutz --mind --tal-mind --tal-kauf --tal-betrieb --wege
+```
+
+### Rückkehr und große Schrift
+
+Auf dem Spielcode für die Obstgartenprobe wurden zusätzlich vier Fensterformate bei 120 % Schrift mit dem laufenden Client ohne Bildausgabe geprüft. In allen vier Formaten bestanden die Rückwege zu Saatplan, Charge und Vorhaben sowie die Eingabe in die Textsuche ohne Weltaktion. Die Prüfung umfasst keine Bildrate auf dem Zielgerät.
+
+```bash
+for format in 3840x2160 1280x720 2560x1080 1920x1080
+do
+  BLOOM_TAL_QA=$(mktemp -d) nice -n 8 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-rueckwege --tal-format=$format
+done
+```
+
+### Zusätzliche Sichtprüfungen in Godot
+
+Die folgenden Proben liefen getrennt auf Linux mit Xvfb und Softwaregrafik über Mesa llvmpipe. Sie prüfen nur die genannten Ansichten. Bewegungen und Leistung auf dem Windows-Zielgerät sowie die persönliche Abnahme bleiben offen.
+
+- **BP-013.01** · [Spielcode b2ab5f1b7dc0](https://github.com/themakina/Bloom-Prosper/commit/b2ab5f1b7dc0d444aea44810ecac0b267b665fb68d2c29ba7a559b9270410506) · Die Fahrt am Beet misst je drei Bilder nach dem Aufwärmen. Bei 480 × 270 und einem gemeinsam genutzten CPU-Thread für die Grafik betrugen die Mediane von Niedrig bis Ultra+ 855,0 / 3 476,2 / 5 192,5 / 4 110,1 / 5 525,9 / 5 916,6 ms. Die Stichprobe erlaubt keine Aussage zur Bildrate auf einer Grafikkarte.
+- **BP-034.03** · [Spielcode 321965540549](https://github.com/themakina/Bloom-Prosper/commit/3219655405491a28af1c58324cbe4cefc6bae767896c378dab3546b429c6c015) · Fünf Ansichten mit 1024 × 576 zeigen je eine oder mehrere Früchte am Baum. Die Prüfauswahl hält Sorte und Blickrichtung fest.
+- **BP-101.02** · [Spielcode 4dd676fdfd03](https://github.com/themakina/Bloom-Prosper/commit/4dd676fdfd0308d68ed18676a77087d3910ec7948bf345bff0d5297bf756e408) · Bei 704 × 396 wurden freie Zweige, Druck und Kontakt an einer Wand verglichen. Dunkle Blattunterseiten und sichtbare Rasterung sind bei der Sichtprüfung auf dem Zielgerät nachzuprüfen.
+- **BP-101.05** · [Spielcode 3920030d4a92](https://github.com/themakina/Bloom-Prosper/commit/3920030d4a92f5b80894597656f73da299e9a13e3c8aa304003ee48c878e64bb) · Zwei Ansichten mit 784 × 441 zeigen Brettrichtung und Maserung an Stuhl und Tisch. Das Modell der auf der Terrasse verbliebenen Möbel wird gemeinsam aufgebaut.
+- **BP-101.06** · [Spielcode 9a5c4d9bf2e7](https://github.com/themakina/Bloom-Prosper/commit/9a5c4d9bf2e7b39f534c8d5a2dd6d38d8cbff3a6a5462e233094a72c1276b264) · Sechs feste Ansichten mit 1280 × 720 zeigen das Staudenbeet aus drei Entfernungen und beim Rückweg sowie den Waldrand aus zwei Entfernungen. Blütenähren und Blattumrisse bleiben erkennbar. Ein kameranaher Baumstamm zeigt Rasterung. Eine Fahrt ohne Zwischenstopps ist noch zu prüfen.
+- **BP-021.04** · [Spielcode fefca769793f](https://github.com/themakina/Bloom-Prosper/commit/fefca769793faaa0012d25268e94b8948bbbf6eade91da874ce14cc83eeb98fc) · Am Landhaus wurden sechs Ansichten einschließlich Türbändern, Schild, Abendlicht und Rückseite geprüft. Der Lichtfleck liegt am Laternenfuß. Unter OpenGL ohne Laternenschatten erreicht Streulicht die Leiste über dem Vordach. Die Gewächshausansicht zeigt die Pflanzen, die Glashülle ist dabei ausgeblendet.
+- **BP-032.07** · [Spielcode 8d881fd62b5e](https://github.com/themakina/Bloom-Prosper/commit/8d881fd62b5eaee8cd0c2b26b4bd606d3101f6f3fb8232a743ba3f6e6e891414) · Bei 120 % Schrift und hohem Kontrast sind alle acht Zeichen der Blattansicht vor dem dunklen Untergrund sichtbar. Die Verständlichkeit für zehn neue Spieler steht aus.
+- **BP-032.09** · [Spielcode 0acdf106c80e](https://github.com/themakina/Bloom-Prosper/commit/0acdf106c80ec7b612e473df980d43618c756965f25df43edb4969f3ffb7d03f) · Der Detailtest lief bei niedriger Grafik und 480 × 270 mit einer Gegenprobe für den zuvor ausgeschalteten Tiefenpass. Sechs Stielansätze, zwei unterschiedlich belastete Zweige, korrespondierende Blatt- und Fruchtgeometrie sowie die unabhängige Nachbarkrone wurden am Modell geprüft. Die 3D-Probe verwendet 79 und 72 mm Sollwert für zwei tragende Äste. Die Sonnen-, Regen- und Schneeszene sowie der Bodendunst bestanden mit dem aktiven OpenGL-Treiber.
+- **BP-103.03** · [Spielcode 5922fbcacbe8](https://github.com/themakina/Bloom-Prosper/commit/5922fbcacbe8eff3a9377241725ed68a886251ce44da69816cdfb8e1ebf6f936) · 451 Punkte am Weg, bei gleichem Licht und identischer Kamera. Der Wechsel von trocken zu nass verändert 141 Punkte um mehr als 8 von 255 Stufen, von Wasser zu Eis 126 und die trockene Kontrollwiederholung zwei. Die Schicht beschreibt den sichtbaren Wegzustand. Sie verändert weder den verfügbaren Wasservorrat noch die Hofkasse.
+- **BP-103.01** · [Spielcode eeb16a71255a](https://github.com/themakina/Bloom-Prosper/commit/eeb16a71255ad3604126f398469db84633aa5bba14023f04974bfbfdbb26ea64) · Je 441 Punkte bei einem Abstand von mehr als 8 von 255 Stufen. Himmelsnebel von 0 auf 38 % verändert alle 441 Himmelspunkte, die Wiederholung ohne Nebel keinen. Auf der reflektierenden Kugel ohne direktes Sonnenlicht ändert sich kein Punkt. Der Wechsel zu Nachtlicht verändert dort alle 441 Punkte. Die Lichtkarte wurde je Durchgang vollständig neu berechnet. Die Messung betrifft Compatibility und lässt die schrittweise Aktualisierung offen.
+
+```bash
+export BLOOM_TAL_QA="$(mktemp -d)"
+LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 nice -n 15 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --fixed-fps 60 --resolution 480x270 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-bench --tal-licht --bodenfahrt --short --darstellung=0
+for frucht in quince plum apricot peach pomegranate
+do
+  xvfb-run -a "$GODOT" --resolution 1024x576 --fixed-fps 60 --disable-vsync --rendering-method gl_compatibility --audio-driver Dummy --quit-after 62 --path native/Tal -- --tal-view --tal-check --tal-content --tal-diagnose=obst-$frucht
+done
+xvfb-run -a "$GODOT" --resolution 704x396 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-check --tal-view --tal-zweige
+xvfb-run -a "$GODOT" --resolution 784x441 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-check --tal-welt --tal-stuhl --tal-maserung
+for ansicht in stauden-nah stauden-mitte stauden-weit stauden-zurueck waldrand-nah waldrand-weit
+do
+  xvfb-run -a "$GODOT" --resolution 1280x720 --quit-after 32 --fixed-fps 60 --disable-vsync --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-view --tal-check --tal-welt --tal-stuhl --tal-diagnose=$ansicht
+done
+for ansicht in tag links abend rueckseite morgen glas
+do
+  xvfb-run -a "$GODOT" --resolution 1280x720 --disable-vsync --fixed-fps 60 --rendering-method gl_compatibility --audio-driver Dummy --quit-after 26 --path native/Tal -- --tal-view --tal-check --tal-welt --tal-lasur --tal-diagnose=haustuer-$ansicht
+done
+LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 DOTNET_PROCESSOR_COUNT=1 nice -n 15 xvfb-run -a -s '-screen 0 960x540x24 -nolisten tcp' "$GODOT" --fixed-fps 60 --resolution 800x450 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-check --tal-view --tal-premium --tal-blattbild --tal-diagnose=blattbild
+LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 nice -n 4 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --path native/Tal --windowed --resolution 480x270 --disable-vsync --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --fixed-fps 60 -- --tal-bench --tal-details --darstellung=0
+for messung in wegfilm himmelsnebel
+do
+  LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 nice -n 15 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' "$GODOT" --fixed-fps 60 --resolution 480x270 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-bench --tal-licht --$messung --darstellung=0
+done
+```
+
+## Abfüllen in der Einkochküche
+
+[Spielcode 5adb4125e62b](https://github.com/themakina/Bloom-Prosper/commit/5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466) · [Prüfstand 9a2a2e71ef54](https://github.com/themakina/Bloom-Prosper/commit/9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd) · [Vollständiger Prüflauf unter Linux](Tests31/Abfuellen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Abfuellen-Linux.txt 'Abfüllen mit Glasheber, Einmachtrichter und Flaschenbürste in der Einkochküche unter Linux, Windows und persönliche Küchenwoche offen.'
+```
+
+**Zubehör.** Der [Kern](../../native/TalTests/FillingTests.cs) kauft Glasheber, Einmachtrichter und Flaschenbürste je einmal zu 7,90 €, 4,90 € und 3,40 €. Gebucht wird über denselben Weg wie Erntekorb und Angel, als Ausrüstung mit Anlage. Ohne Küche oder Geld bucht der Kauf nichts, ein zweiter Kauf desselben Teils ist gesperrt. Ältere Spielstände laden ohne die neuen Felder. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --abfuellen`.
+
+**Glasheber (BP-070.06).** Am vollen Herd hebt der nächste Ansatz das älteste fertige Glas auf die Abkühlfläche mit zwei Plätzen, auch bei vollem Lager. Gläser im Wasserbad bleiben am Herd, bis ihre Nächte vorüber sind. Ist die Fläche voll, bleibt der Herd belegt. Abholung, Verderb nach der Haltbarkeit, Laden und fünf ungültige Spielstände sind geprüft.
+
+**Einmachtrichter (BP-070.05).** Beim Weithalsglas gehen ohne Trichter 44 ml und mit Trichter 9 ml verloren, beim Sturzglas 21 und 4 ml. 13 Ansätze Apfelmus ergeben aus derselben Rohware ohne Trichter 13 und mit Trichter 14 volle Gläser. Das Restglas kostet weder Rohware noch Kochgeld und bekommt keinen Sortenvorteil. Ohne Spülwasser füllt die Figur ohne Trichter ab. Sechs ungültige Spielstände lehnt das Laden ab.
+
+**Flaschenbürste (BP-070.04).** Von je zwei verkauften Saftflaschen kommt über Nacht eine in die Leergutkiste mit zwölf Plätzen. Von drei gebürsteten Flaschen stehen zwei sauber im Regal, eine wird ausgesondert. Der nächste Saft füllt zuerst eine saubere Flasche, ohne Neukauf. Gebürstete Flaschen tragen keinen Rückgabebeleg für den Fachmarkt. Die Probe gegen Preismanipulation (`--preisschutz`) führt Zubehörkauf, Leergut und Restglas mit.
+
+**Bedienung.** Im [Spiel](../../native/Tal/FillingChecks.cs) kauft die Probe das Zubehör unter **Abfüllen** in der Küche, kocht am vollen Herd ein weiteres Glas und holt das abgehobene Glas von der Abkühlfläche. In einem zweiten Hof setzt sie ein Restglas ohne frische Äpfel und ohne Geldbuchung an und bürstet drei Flaschen, zwei stehen danach sauber im Regal. Nach dem Laden bleiben beide Stände gleich. Die Bedienregeln gelten bei 120 % Schrift mit einer Haupthandlung je Karte. Kurzlauf: `--tal-check --tal-kochplan`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Küchenwoche mit allen drei Teilen bleibt persönlich zu prüfen.
 
 ## Ausstattung im Hühnerstall
 
@@ -19,6 +959,42 @@ bash native/Tools/einzelnachweis.sh . Stallpflege-Linux.txt 'Ausstattung im Hüh
 **Bedienung.** Im [Spiel](../../native/Tal/CoopGearChecks.cs) öffnet „Stall öffnen“ die Seite **Hühner**, der Reiter **Ausstattung** zeigt Futterautomat, Tanktränke, Einstreu und Brutnest. Gesperrte Schaltflächen nennen ihren Grund, etwa „Streue den Stall zuerst ein“. Die Probe füllt 1 kg ein, entnimmt 200 g, streut für 6,00 € ein, füllt den Tank, reinigt die Rinne, prüft die gesperrte Tränke auf der Seite Hühner, öffnet den Zulauf, erneuert die nasse Stelle für 1,50 €, wählt eine Glucke und markiert zwei Bruteier. Nach dem Laden liegt das Brutnest unverändert, nach drei Nächten schlüpfen zwei Küken. Die Bedienregeln prüfen 97 Bedienflächen. Kurzlauf: `$GODOT --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-stallpflege`.
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielwoche mit Automat, Tank und Brutnest bleibt persönlich zu prüfen.
+
+## Hofgestaltung, Fachmarkt und Verträge
+
+[Spielcode 81a9261fb0b6](https://github.com/themakina/Bloom-Prosper/commit/81a9261fb0b60b829b4a4ae21f2c2337a2f0debbfd31289fbb6d4a0ead4cbc0a) · [Prüfstand af6b0d6e6560](https://github.com/themakina/Bloom-Prosper/commit/af6b0d6e6560db6da83717134b60af82a5f056762a703c67ff2307eaa4864b6c) · [Einrichtung auf Linux](https://github.com/themakina/Bloom-Prosper/blob/af6b0d6e6560db6da83717134b60af82a5f056762a703c67ff2307eaa4864b6c/docs/Weitental2/Tests31/Einrichtung-Linux.txt)
+
+Nach dem Einlagern und Zurückstellen aller sieben Stücke bleiben im Vergleichshof nur die erwarteten Einträge in Hofbuch und Meldungen. Im Ratenplan einen Bauteilverkauf prüfen und die letzte Woche abwarten. Der Abschluss zeigt den gebuchten Tag, die Schlussbilanz und die Chronik. Für die Aufbereitung des Wassers lassen sich Netzbedarf, Akkureserve und die Kosten der nächtlichen Kühlung getrennt prüfen.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Einrichtung-Linux.txt "Möbellager, Garderobe, Bodenpflege, Absatz, Tourfreigabe und Schlussbilanz im integrierten Stand mit den Betriebsfragen. Linux ohne Bildausgabe." --preiswege --preisschutz --mind --tal-mind --tal-betrieb --wege
+```
+
+[Spielcode eccffda9ce42](https://github.com/themakina/Bloom-Prosper/commit/eccffda9ce4263ff70408a0e443ed9d6edf95fc0ecec4d16ad464e6e8c738bd0) · [Prüfstand 0aff6a89fc67](https://github.com/themakina/Bloom-Prosper/commit/0aff6a89fc678016fce229275df38558ca1f2bbf82f61726117b2288fd8f9516) · [Gestaltung auf Linux](https://github.com/themakina/Bloom-Prosper/blob/0aff6a89fc678016fce229275df38558ca1f2bbf82f61726117b2288fd8f9516/docs/Weitental2/Tests31/Gestaltung-Linux.txt)
+
+Im integrierten Stand zwei Fensterrahmen einer Hausseite gestalten, eine Zaunlinie als Ganzes versetzen und zwei Gebote vergleichen. Bei 112 Abholungen laufen zwei Vereinbarungen mit jeweils 56 Terminen. Vier Ladevorgänge prüfen Restmenge, Termine, Auszahlungen und Boni. Der Kalender lässt sich seitenweise bis zur letzten Frist prüfen. Die automatisierten Bedienproben laufen in Godot ohne Bildausgabe.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gestaltung-Linux.txt "Gestaltung, Zaunlinie, Abholjahr, Bietvergleich, Pflegedienst und Fachmarkt im gemeinsamen Stand mit der Hofübergabe. Linux ohne Bildausgabe." --enterprise --preisschutz --mind --tal-mind --tal-betrieb --tal-regen --tal-kauf --regeln --tal-regeln --wege
+```
+
+[Spielcode 815cca69232f](https://github.com/themakina/Bloom-Prosper/commit/815cca69232fbdff461108b5a6070f7394274e3a91eaced2274059dc746916a9) · [Prüfstand e380c5eeb99f](https://github.com/themakina/Bloom-Prosper/commit/e380c5eeb99f64b36f7439b86a0b3cb685ff6d099e35430cfbafc84b0e635b07) · [Gartenbetrieb auf Linux](https://github.com/themakina/Bloom-Prosper/blob/e380c5eeb99f64b36f7439b86a0b3cb685ff6d099e35430cfbafc84b0e635b07/docs/Weitental2/Tests31/Gartenbetrieb-Linux.txt)
+
+Prüfen, welcher Käufer eine Charge tatsächlich erhält und wie viel aus der zweiten Lieferung übrig bleibt. Schichten, Werkzeuge, Wünsche, Pflanzen und Rückweg aus dem Gewächshaus über Speichern und Laden verfolgen. Die [Namenswahl mit echtem Modell](../Entwicklung/KI-Pruefungen.md#namenswahl-im-spiel-bis-zum-zuzug) ist ein eigener Lauf.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gartenbetrieb-Linux.txt "Mehrere Lieferverträge, getrennte Erinnerungen, Personal, Werkzeugpflege, Preisvergleich, Pflanzen und frei begehbarer Mittelgang. Gemeinsame Linux-Prüfung ohne Bildausgabe." --enterprise --preisschutz --mind --tal-mind --tal-betrieb --wege
+```
+
+[Spielcode 3755a6a1d452](https://github.com/themakina/Bloom-Prosper/commit/3755a6a1d4523cc36da0125f6f49e100b75bd8ab2a7bf29f65f4d7c572af368c) · [Prüfstand adb27a16bc87](https://github.com/themakina/Bloom-Prosper/commit/adb27a16bc8743f3bbf9a7e58759d7f6b0822e4d6e1b33ad83f86e0c5e4cc73f) · [Hofwege auf Linux](https://github.com/themakina/Bloom-Prosper/blob/adb27a16bc8743f3bbf9a7e58759d7f6b0822e4d6e1b33ad83f86e0c5e4cc73f/docs/Weitental2/Tests31/Hofwege-Linux.txt)
+
+Die Lage jedes Terrassenstücks nach dem Laden kontrollieren. Für die freie Gießfläche reichen 20 Liter für fünf volle Gaben mit zusammen 19 Litern. Beim Transport und der Ernte Lohn, Gewicht und Verfügbarkeit getrennt von der Anzeige bilanzieren.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofwege-Linux.txt "Hof und Fachmarkt, Einzelmöbel, Wasser, Verträge und Gedächtnis. Linux ohne Bildausgabe. Persönliche und Windows-Abnahme getrennt." --enterprise --preisschutz --mind --tal-mind --tal-kauf --tal-betrieb --regeln --tal-regeln --wege
+```
+
+Die Protokolle enthalten wiederkehrende Prüfungen desselben Spiels. Ihre Fallzahlen sind nicht additiv. Bedienung durch unabhängige Spieler, Geräteleistung, die Wirkung von Licht und Material auf dem Zielgerät und die Offline-Einrichtung eines Windows-Modells bleiben gesonderte Abnahmen.
 
 ## Warum-Fragen zum Betrieb
 
@@ -1019,7 +1995,7 @@ Die [Zwischenprüfung](Tests31/Modellreserve-Linux.txt) im [Spielcode a6a959e6](
 
 **Teilprüfung** · [Spielcode 9c43053a](https://github.com/themakina/Bloom-Prosper/commit/9c43053ac3d7a7bf352e6f3be764914c20d18cc76abfddefdd29ecf01457b13b) · [Linux-Protokoll](Tests31/Preisbindung-Dienst-Linux.txt)
 
-`--preiswege` prüft 57 Waren, drei Güten und vier Abnehmer. Bei neuen Angeboten sinken die Abweichungen zur Stückrechnung von 111 auf 0 in 684 Gütefällen und von 141 auf 0 in 228 Mengenfällen. Die Probe stellt frühere Vereinbarungen nach und prüft nach Laden und Tageswechsel 66,00 € und 121,23 € gegenüber neuen 65,97 € und 121,20 €. Gleichzeitige Änderungen von Berechnungsgrundlage und Betrag bleiben ein offener Fall für Szenario I.
+`--preiswege` prüft 66 Waren, drei Güten und vier Abnehmer. Die Stückrechnung stimmt bei neuen Angeboten in 792 Gütefällen und 264 Mengenfällen mit dem Gesamtbetrag überein. Die Probe stellt frühere Vereinbarungen nach und prüft nach Laden und Tageswechsel 66,00 € und 121,23 € gegenüber neuen 65,97 € und 121,20 €. Gleichzeitige Änderungen von Berechnungsgrundlage und Betrag bleiben ein offener Fall für Szenario I.
 
 `--logik-kurz` zählt die tatsächlichen Auftragslisten unabhängig von der Anzeige. Neun Gegenproben decken Personal, Dienst, Werkzeug und Arbeitsziele ab. Der letzte Schritt darf über das Schichtende hinausreichen. Weitere Fahrzeug- und Flächenkonflikte bleiben offen.
 
@@ -1121,6 +2097,18 @@ Die [zusätzliche OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actio
 
 ## Veröffentlichte Windows-Version
 
+**Freigabe 1.6.0.0** · 21.12.2026 · [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Linux-Lauf](Tests31/Freigabe-1.6-Linux.txt) · [Windows-Lauf](https://github.com/themakina/Bloom-Prosper/actions/runs/50696667052) · [Windows-Paket und Prüfsumme](Freigaben/Windows-1.6.0.0.txt)
+
+Linux und Windows verwenden denselben Spielcode. Der Windows-Lauf prüfte den Export, den ZIP-Inhalt und den Spielstart mit Referenzprüfung im entpackten Paket. Nach erneutem Download des Freigabeentwurfs stimmte die SHA-256-Prüfsumme überein. Die persönliche Spielabnahme mit Bild und Ton steht aus.
+
+### Nachweis für 1.5.0.0
+
+**Freigabe 1.5.0.0** · 20.12.2026 · [Spielcode 090a51fe94ba](https://github.com/themakina/Bloom-Prosper/commit/090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Linux-Lauf](Tests31/Freigabe-1.5-Linux.txt) · [Windows-Lauf](https://github.com/themakina/Bloom-Prosper/actions/runs/50662021982) · [Windows-Paket und Prüfsumme](Freigaben/Windows-1.5.0.0.txt)
+
+Linux und Windows verwenden denselben Spielcode. Der Windows-Lauf prüfte den Export, den ZIP-Inhalt und den Spielstart mit Referenzprüfung im entpackten Paket. Nach erneutem Download des Freigabeentwurfs stimmte die SHA-256-Prüfsumme überein. Erst der zweite Versuch des Laufs war grün: Im ersten bestand das Spiel alle Proben, Godot meldete beim Beenden aber nicht freigegebene Ressourcen als `ERROR`, und Spieltest.ps1 brach ab ([offener Punkt](../../TECHNICAL_DEBT.md#wechsel-auf-godot-48-und-net-11)). Die persönliche Spielabnahme mit Bild und Ton steht aus.
+
+### Nachweis für 1.4.0.0
+
 **Freigabe 1.4.0.0** · 19.12.2026 · [Spielcode 953b1e8a8235](https://github.com/themakina/Bloom-Prosper/commit/953b1e8a8235c9f64e15eb7a9bc3297941f58478fc6d17c10db69184dad28c9c) · [Linux-Lauf](Tests31/Freigabe-1.4b-Linux.txt) · [Windows-Lauf](https://github.com/themakina/Bloom-Prosper/actions/runs/50544365033) · [Windows-Paket und Prüfsumme](Freigaben/Windows-1.4.0.0.txt)
 
 Linux und Windows verwenden denselben Spielcode. Der Windows-Lauf prüfte den Export, den ZIP-Inhalt und den Spielstart mit Referenzprüfung im entpackten Paket. Nach erneutem Download des Freigabeentwurfs stimmte die SHA-256-Prüfsumme überein. Die persönliche Spielabnahme mit Bild und Ton steht aus.
@@ -1173,7 +2161,7 @@ Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/0
 
 ## Wo ist der aktuelle Prüflauf dokumentiert?
 
-Der jüngste Lauf steht unter [Ausstattung im Hühnerstall](#ausstattung-im-hühnerstall). [Prüfstand und weitere Protokolle](../Hofgarten/Pruefstand.json) führen zu den zugehörigen Quellständen.
+Der jüngste Lauf steht unter [Sammellandung 5 mit Weidetieren, Kübelpflanzen, Gläsern, Testnachweisen, Werkzeugstufen, Einbauten und Zähltexten](#sammellandung-5-mit-weidetieren-kübelpflanzen-gläsern-testnachweisen-werkzeugstufen-einbauten-und-zähltexten) auf dem Spielcode ae23d19. Davor kam [Sammellandung 4 mit Zahlenformat, Kreuzung und Frostregel, Ernteversicherung, Kühlstrom, Hauptmenü, Fertigkeiten und Dorfleben](#sammellandung-4-mit-zahlenformat-kreuzung-und-frostregel-ernteversicherung-kühlstrom-hauptmenü-fertigkeiten-und-dorfleben) auf dem Spielcode e41242e. [Prüfstand und weitere Protokolle](../Hofgarten/Pruefstand.json) führen zu den zugehörigen Quellständen.
 
 **Bis 1.3.0.0** · Die [fünf Einzelprüfungen](#einzelprüfungen-für-1300) und der [gemeinsame Freigabelauf](Tests31/Freigabe-1.3-Linux.txt) schließen die Version ab. [Quelltext und gemeinsame Hofproben](#quelltext-und-gemeinsame-hofproben-unter-linux) folgen auf die Gartenarbeiten. Die [Prüfläufe](../Hofgarten/Pruefstand.json) acht bis zehn nach 1.2.0.0 gelten [dichterem Laub, freien Beeten und Mischkulturen](#blätter-beetformen-und-mischkulturen-unter-linux). Der siebte belegt [Hofplatten und Weganschlüsse](#hofplatten-und-weganschlüsse-unter-linux) auf c26ea85. Der sechste belegt [Beetwahl und Umbau](#zwei-beetarten-im-freiland-unter-linux) auf dem Spielcode 597fb9d. Die [Probe zu Gras und Farn in der Ferne](#gras-und-farn-in-der-ferne-unter-linux) gehört zum fünften Spielcode dfec2b0. Davor kam der vierte Spielcode e8ac00c. Er lässt eine Lagerregel beim vollen Lager vorschlagen, die Ware mit dem meisten freien Vorrat in der eigenen Küche einzukochen oder auf dem Markt zum Preis wie von Hand zu verkaufen: [Volles Lager in den Betriebsregeln](#volles-lager-in-den-betriebsregeln-unter-linux). Davor kam der dritte Spielcode d32bfba. Er lässt die Langzeitprobe Ernteverluste aus Trockenheit, Fäulnis, Frost und Hagel einrechnen, damit sie wieder 50 Jahre durchläuft, ohne Spiel oder Spielregeln zu ändern: [Langzeitprobe mit Wetterverlusten](#langzeitprobe-mit-wetterverlusten-unter-linux). Davor kam der zweite Spielcode ce23f68. Er lässt Preise, Löhne und Anzeigen Kommazahlen wieder so in Euro umrechnen wie bis .NET 10, weil .NET 11 sonst manche Beträge um einen Cent anders rundet: [Euro-Beträge wie bis .NET 10](#euro-beträge-wie-bis-net-10-unter-linux). Davor kam der erste Spielcode 20d70ee. Er zeigt die Einheit der Zahlenfelder über die Formatangabe von Godot 4.8 statt der veralteten Endung, ohne Anzeige oder Spielregeln zu ändern: [Zahlenfelder mit Einheit](#zahlenfelder-mit-einheit-unter-linux). Davor kam der [Freigabelauf 1.2.0.0](Tests31/Freigabe-1.2-Linux.txt), davor der zehnte Spielcode nach der Freigabe 1.1.0.0, 7447491. Er bringt ein maschinenlesbares Abhängigkeitsregister, NuGet-Sperrdateien mit Prüfsummen, eine Prüfpipeline für Pull Requests mit Windows-Bau und Spielstart und eine Laufzeitprobe des Windows-Pakets, die die .NET-Version aus dem Zielframework liest, ohne Spielregeln zu ändern, und ist unter Linux mit vollständigem Kern- und Clientlauf und allen Hilfezielen geprüft: [Abhängigkeitsregister und Prüfpipeline](#abhängigkeitsregister-und-prüfpipeline-unter-linux). Davor kam der neunte Spielcode abeee89. Er stellt Spiel und Werkzeuge auf Godot 4.8 und .NET 11 mit C# 15 um und gleicht unter Compatibility den Himmelsnebel aus, den Godot 4.8 zusätzlich in Umgebungslicht und Spiegelungen rechnet, damit der Hof so hell bleibt wie unter Godot 4.5.1: [Godot 4.8 und .NET 11](#godot-48-und-net-11-unter-linux). Davor kam der achte Spielcode 15df7b0. Er gibt Anfragen, Aufträgen, angebotenen Lieferverträgen, den Geboten am Hofstand und mehreren Stücken in der Dorfrunde eine Preisaufschlüsselung in derselben Form wie Markt und Haustür, die auf den Cent den gezahlten oder gebotenen Betrag ergibt: [Aufschlüsselung für Hofstand, Aufträge und Lieferverträge](#aufschlüsselung-für-hofstand-aufträge-und-lieferverträge-unter-linux). Davor kam der siebte Spielcode d6c3512. Er bringt in den Betriebsregeln den Abbruch überholter Vorschläge, die nicht mehr ausgeführt werden und zur vollen Stunde entfallen: [Überholte Vorschläge in den Betriebsregeln](#überholte-vorschläge-in-den-betriebsregeln-unter-linux). Davor kam der sechste Spielcode 5a63138. Er lässt die Logikprüfung nach jedem Schritt prüfen, dass jede Ware in genau einer Charge liegt und keine Charge doppelt verplant ist und dass niemand krank, in Fortbildung, im Urlaub oder nach dem Weggang im Dienst ist: [Ware und Angestellte in der Logikprüfung](#ware-und-angestellte-in-der-logikprüfung-unter-linux). Davor kam der fünfte Spielcode 02750b9. Er ergänzt die Balance-Messung um einen nachlässigen Hof, die geernteten Stück, das Talgeschehen mit Kernwahl und Gegenmodell und einen wachsenden Hof über drei Jahre, ohne Spielregeln zu ändern: [Balance-Messung mit nachlässigem Hof, Talgeschehen und Wachstum](#balance-messung-mit-nachlässigem-hof-talgeschehen-und-wachstum-unter-linux). Davor kam der vierte Spielcode 2280bbe. Er bringt Pflaumenmus und Quittengelee in die Hofküche, die jetzt jede Baumfrucht mit eigenem Rezept verarbeitet: [Baumobst in der Hofküche](#baumobst-in-der-hofküche-unter-linux). Davor kam der dritte Spielcode f309f97. Er führt Warnungen zu Hitze, Gewitterguss und Hagel in ihre eigene Kette: [Warnungen zur passenden Kette](#warnungen-zur-passenden-kette-unter-linux). Davor kam der zweite Spielcode 87eaae4. Er bringt das Ressourcenregister mit acht Zuständen, Integrationsquote und Prüfungen auf Herkunft, Absatz und Dubletten: [Ressourcenregister mit Integrationsquote](#ressourcenregister-mit-integrationsquote-unter-linux). Davor kam der erste Spielcode 532dfc2. Er bringt in den Betriebsregeln die Saat für die Einkaufsliste, die der Saatvorrat vorschlägt oder selbst setzt, ohne zu kaufen: [Saat auf der Einkaufsliste in den Betriebsregeln](#saat-auf-der-einkaufsliste-in-den-betriebsregeln-unter-linux). Davor kam der [Freigabelauf 1.1.0.0](Tests31/Freigabe-1.1-Linux.txt), davor der sechzigste Spielcode nach der Freigabe 1.0.0.0, 78a1b39. Er bringt in der Betriebsübersicht die gefährdete Lieferung aus dem Liefervertrag, den Sprung zum Lieferplan im Fachmarkt und den Verderb der Nacht und ist unter Linux mit vollständigem Kern- und Clientlauf und allen Hilfezielen geprüft: [Gefährdete Vertragslieferung in der Betriebsübersicht](#gefährdete-vertragslieferung-in-der-betriebsübersicht-unter-linux). Davor kam der neunundfünfzigste Spielcode dac816f. Er bringt in die Logikprüfung einen fünften Zufallshof mit Liefervertrag, Betriebsregeln und Ernteversicherung, der nach jedem Schritt die Integritätsregeln des Master-Auftrags prüft, dazu eine Messprobe, die dieselbe Ware auf Markt, Haustür, Aufträgen und Lieferverträgen vergleicht: [Integritätsregeln und Preiswege](#integritätsregeln-und-preiswege-unter-linux). Davor kam der achtundfünfzigste Spielcode d5f3f8f. Er macht jede weitere Zukauffläche je bereits zugekaufter Fläche um 50 % ihres Grundpreises teurer, zeigt Preis und Grund im Planer und bringt die Balance-Messung für das erste Jahr: [Grundstückspreise je Zukauf](#grundstückspreise-je-zukauf-unter-linux). Davor kam der siebenundfünfzigste Spielcode 5ce4507. Er bringt fünf weitere Obstbäume aus der Baumschule: [Weitere Obstbäume aus der Baumschule](#weitere-obstbäume-aus-der-baumschule-unter-linux). Davor kam der sechsundfünfzigste Spielcode a5ef720. Er bringt längere Spieltage mit einer Spielminute je Sekunde bei 1×: [Längere Spieltage](#längere-spieltage-unter-linux). Davor kam der fünfundfünfzigste Spielcode 9120b79. Er bringt in den Betriebsregeln die Meldung fehlender Vertragsware vor einer Lieferung und einen Verlauf, der einen vollen Tag fasst: [Vertragsware und voller Tag in den Betriebsregeln](#vertragsware-und-voller-tag-in-den-betriebsregeln-unter-linux). Davor kam der vierundfünfzigste Spielcode de3134d. Er bringt den Mehrbedarf der Kühlzellen an heißen Tagen: [Kühlstrom bei Hitze](#kühlstrom-bei-hitze-unter-linux). Davor gehörte der Lauf zum dreiundfünfzigsten Spielcode 51ed6ca: [Erste Reife nach Nächten in der Betriebsübersicht](#erste-reife-nach-nächten-in-der-betriebsübersicht-unter-linux). Davor kam der zweiundfünfzigste Spielcode ede8d8a. Er bringt die Hitzewelle in den Talboten: [Hitzewelle im Talboten](#hitzewelle-im-talboten-unter-linux). Davor gehörte der Lauf zum einundfünfzigsten Spielcode d083ec4: [Hagelnetz und Hitzewelle in der Hofpost](#hagelnetz-und-hitzewelle-in-der-hofpost-unter-linux). Davor gehörte der Lauf zum fünfzigsten Spielcode 1f62cc2: [Aufträge, Auslastung und Sprung zum Beet in der Betriebsübersicht](#aufträge-auslastung-und-sprung-zum-beet-in-der-betriebsübersicht-unter-linux). Davor kam der neunundvierzigste Spielcode b443798. Er bringt zwölf weitere Beetkulturen und vier Gläser aus dem Pflanzenkatalog: [Neue Kulturen aus dem Pflanzenkatalog](#neue-kulturen-aus-dem-pflanzenkatalog-unter-linux). Davor kam der achtundvierzigste Spielcode 4e32f68. Er bringt die Betriebsregel für einen Ausfall im Team, die die Vertretung vorschlägt oder bis zum Kostenlimit selbst bucht: [Ausfall und Vertretung in den Betriebsregeln](#ausfall-und-vertretung-in-den-betriebsregeln-unter-linux). Davor kam der siebenundvierzigste Spielcode 46fb64a. Er bringt die Warnung vor Gewitterguss und Hagel in Hofpost und Talbote: [Gewitterwarnung in der Hofpost](#gewitterwarnung-in-der-hofpost-unter-linux). Davor gehörte der Lauf zum sechsundvierzigsten Spielcode 367aadf: [Ruhiger Inspektor](#ruhiger-inspektor-unter-linux). Davor kam der fünfundvierzigste Spielcode 12d03f5. Er bringt Lieferverträge mit Machbarkeitsprüfung in den Dorfhandel: [Lieferverträge](#lieferverträge-unter-linux). Davor kam der vierundvierzigste Spielcode e7095fe. Er bringt die Seite Ursachen im Hofbuch, die für jedes Beet zeigt, was Güte und erwartete Ernte bestimmt: [Ursachen für Güte und Ertrag](#ursachen-für-güte-und-ertrag-unter-linux). Davor kam der dreiundvierzigste Spielcode c267813. Er bringt Staunässe in Senken in die Wetterketten: [Staunässe in Senken](#staunässe-in-senken-unter-linux). Davor gehörte der Lauf zum zweiundvierzigsten Spielcode 139d64f: [Vorrang der Arbeit](#vorrang-der-arbeit-unter-linux). Davor gehörte der Lauf zum einundvierzigsten Spielcode 839d94a: [Ruhige Fenster in Handel, Grafik und Hofatlas](#ruhige-fenster-in-handel-grafik-und-hofatlas-unter-linux). Davor kam der vierzigste Spielcode 4ea5e45. Er bringt Betriebsregeln, die Gießen, Ernten oder die Wasserlieferung vorschlagen oder bis zu einem Kostenlimit selbst ausführen: [Vorschlag und Kostenlimit in den Betriebsregeln](#vorschlag-und-kostenlimit-in-den-betriebsregeln-unter-linux). Davor kam der neununddreißigste Spielcode dbfbd9a. Er bringt Verschleiß und Wartung der Kühlzellen als freiwillige Regel ins Spiel: [Verschleiß und Wartung](#verschleiß-und-wartung-unter-linux). Davor kam der achtunddreißigste Spielcode 8192792. Er bringt Hagel mit eigenem Schaden in die Kette Starkregen: [Hagel](#hagel-unter-linux). Davor gehörte der Lauf zum siebenunddreißigsten Spielcode f8f47a6: [Personalfenster mit Bereichen](#personalfenster-mit-bereichen-unter-linux). Davor kam der sechsunddreißigste Spielcode 00b50db. Er bringt Betriebsregeln, die sich auch bei leerem Brunnen, vollem Lager oder knapper Kasse in der Hofpost melden: [Brunnen, Lager und Kasse in den Betriebsregeln](#brunnen-lager-und-kasse-in-den-betriebsregeln-unter-linux). Davor kam der fünfunddreißigste Spielcode c224a0b. Er bringt die Betriebsaufgabe als freiwillige Regel in die Hofkasse: [Hofkasse und Betriebsaufgabe](#hofkasse-und-betriebsaufgabe-unter-linux). Davor kam der vierunddreißigste Spielcode b392ab8. Er bringt die Wirkungskette Starkregen mit dem Gewitterguss nach heißen Tagen und seiner Vorwarnung am Vortag: [Wirkungskette Starkregen](#wirkungskette-starkregen-unter-linux). Davor gehörte der Lauf zum dreiunddreißigsten Spielcode bb1aaf3: [Betriebsregeln](#betriebsregeln-unter-linux). Davor kam der zweiunddreißigste Spielcode 6460e24. Er räumt Spielmenü, Hofbuch, Fensterköpfe und das Hinweisband auf: [Ruhige Fenster und Menüs](#ruhige-fenster-und-menüs-unter-linux). Davor gehörte der Lauf zum einunddreißigsten Spielcode b869137: [Vertretung bei Ausfall](#vertretung-bei-ausfall-unter-linux). Davor gehörte der Lauf zum dreißigsten Spielcode 8437119: [Betriebsübersicht im Hofbuch](#betriebsübersicht-im-hofbuch-unter-linux). Davor kam der neunundzwanzigste Spielcode 9a49577. Er bringt die Wirkungskette Hitze mit heißen Tagen und Hitzewelle: [Wirkungskette Hitze](#wirkungskette-hitze-unter-linux). Davor schlüsselte der achtundzwanzigste Spielcode 056bc33 im Haushaltsbuch den Preis an der Haustür Zeile für Zeile auf: [Haushaltsbuch und Nachfrage im Dorf](#haushaltsbuch-und-nachfrage-im-dorf-unter-linux). Davor kam der siebenundzwanzigste Spielcode 0dcaffd. Er lässt Dorfbewohner nur so lange ruhen, wie ihr Anteil am Bildschritt reicht, speichert abgeschaltete Anschlüsse und die Merkliste des Ladens in fester Reihenfolge: [Teilschritt und feste Reihenfolge im Spielstand](#teilschritt-und-feste-reihenfolge-im-spielstand-unter-linux). Davor kam der sechsundzwanzigste Spielcode 5f156a8. Er rechnet Miras feste Tage als feste Zahlung in die Kassenprognose ein: [Miras feste Tage in der Kassenprognose](#miras-feste-tage-in-der-kassenprognose-unter-linux). Davor gehörte der Lauf zum fünfundzwanzigsten Spielcode df024bb: [Haushaltsbuch und Nachfrage im Dorf](#haushaltsbuch-und-nachfrage-im-dorf-unter-linux). Davor kam der vierundzwanzigste Spielcode 894282f. Er lässt das Gras im Bild nach der Feuchte seines Feldes dunkeln: [Gras nach der Feldfeuchte](#gras-nach-der-feldfeuchte-unter-linux). Davor brachte der dreiundzwanzigste Spielcode a10ddd8 Angaben aus dem Spielstand an Bauen, Land und Handel, die fest verplanten Zahlungen der nächsten sieben Tage beim Kauf von Land und Bauplänen und eine Zeilenprüfung aller Angaben an den Werkzeugen: [Schaltflächen und Bedienelemente](#schaltflächen-und-bedienelemente-unter-linux). Davor kam der zweiundzwanzigste Spielcode 8aed514. Er nennt im Haushaltsbuch auch Schausiegel und Schwerpunkt im Aufschlag an der Haustür: [Haushaltsbuch und Nachfrage im Dorf](#haushaltsbuch-und-nachfrage-im-dorf-unter-linux). Davor kam der einundzwanzigste Spielcode 53b6808. Er bringt die Tagesplanung durch Vorarbeit für Angestellte und feste Wochentage für Mira: [Tagesplanung durch Vorarbeit](#tagesplanung-durch-vorarbeit-unter-linux) und [Mira an festen Tagen](#mira-an-festen-tagen-unter-linux). Davor gehörte der Lauf zum zwanzigsten Spielcode 6b05f91: [Wiese nach der Feldfeuchte](#wiese-nach-der-feldfeuchte-unter-linux). Davor ließ der neunzehnte Spielcode c76c5a8 den Boden jedes Feldes nach Sonne, Schatten, Wind, Lage, Wassernähe und Bodenart in eigenem Tempo austrocknen, zeigte die Bodenfeuchte als sechste Standortkarte und im Bild des Hofs: [Bodenfeuchte je Feld](#bodenfeuchte-je-feld-unter-linux). Davor brachte der achtzehnte Spielcode 3c45277 die Handgriffe von Hühnerstall und Einkochküche aus dem Katalog des Rechtsklickmenüs in den Inspektor, ließ Marken geplanter Arbeiten nebeneinander rücken statt sich zu verdecken und nannte in der Meldung eines Handgriffs seinen Schritt im Arbeitsplan: [Handgriffe am Objekt, Personenkarte und Pause](#handgriffe-am-objekt-personenkarte-und-pause-unter-linux). Davor brachte der siebzehnte Spielcode 6f78852 Spätfrost als dritte Wirkungskette mit Frostnächten je Beet, Vlies, erfrorenen Apfelblüten und einer Lücke im Tal: [Wirkungskette Spätfrost](#wirkungskette-spätfrost-unter-linux). Davor brachte der sechzehnte Spielcode ab2670b das Haushaltsbuch mit der Nachfrage im Dorf und dem Aufschlag an der Haustür und die Ernteversicherung gegen Fäulnis aus Staunässe: [Haushaltsbuch und Nachfrage im Dorf](#haushaltsbuch-und-nachfrage-im-dorf-unter-linux) und [Ernteversicherung gegen Staunässe](#ernteversicherung-gegen-staunässe-unter-linux). Davor brachte der fünfzehnte Spielcode 46590bc die Schwerpunkte des Hofs mit Plätzen nach Rang in die Hofchronik und einen Aufschlag in jedes Gebot ihrer Schauklassen: [Schwerpunkte des Hofs](#schwerpunkte-des-hofs-unter-linux). Davor zählte der vierzehnte Spielcode Salz, Schatten, Enge und Nährstoffmangel bei der Güte nur noch einmal und brachte feste Szenarien in die [Logikprüfung](#systemübergreifende-logikprüfung-unter-linux). Davor ließ der dreizehnte Spielcode Blütenstaub, Laubtreiben und Staub der örtlichen Strömung der Windkarte folgen und Laub in böigen Nächten in den Windschatten wandern: [Blütenstaub, Staub und Laub im örtlichen Wind](#blütenstaub-staub-und-laub-im-örtlichen-wind-unter-linux). Davor ließ der zwölfte Spielcode 00ac31c robuste Zuchtlinien später von Schädlingen und Pilzen befallen werden und fester im Wind stehen und brachte die Auslese beim Saatgewinnen und den Geschmack eigener Linien in den Preis der Dorfrunde: [Befall, Wind, Auslese und Geschmack](#befall-wind-auslese-und-geschmack-unter-linux). Davor ließ der elfte Spielcode die Zeile über der Werkzeugleiste auf dem laufenden Hof als **Heute am Hof** stehen, die nennt, was als Nächstes ansteht: [Einstieg und Hofaufbau](#einstieg-und-hofaufbau-unter-linux). Davor brachte der zehnte Spielcode Stallarbeit und die übergebene Aussaat für Angestellte: [Stallarbeit und Aussaat](#stallarbeit-und-aussaat-unter-linux). Der neunte Spielcode brachte Angaben aus dem Spielstand an die Gartenwerkzeuge, eigene Pfeile an den Zahlenfeldern, Meldungen neben hohen Fenstern und Tastenkürzel in zweizeiligen Beschriftungen: [Schaltflächen und Bedienelemente](#schaltflächen-und-bedienelemente-unter-linux). Davor brachte der achte Spielcode das Startskript mit drei Profilen nach dem Arbeitsspeicher, die einzeilige Antwort des lokalen Modells und das mit dem Hof gespeicherte Entscheidungsprotokoll: [Lokale KI mit echten Sprachmodellen](#lokale-ki-mit-echten-sprachmodellen-unter-linux). Der siebte Spielcode brachte die Karte der Angestellten, Marken geplanter Arbeiten und Handgriffe im Inspektor: [Handgriffe am Objekt, Personenkarte und Pause](#handgriffe-am-objekt-personenkarte-und-pause-unter-linux). Der sechste Spielcode brachte elf Wertungen für Züchtung und Personal, einen siebten Rang und Hofsorten an der Dorfschau in die Hofchronik: [Wertungen für Züchtung und Personal](#wertungen-für-züchtung-und-personal-unter-linux). Davor brachte der fünfte Spielcode die Prognose für Ergebnis und Liquidität und die Ernteversicherung in die Betriebsrechnung: [Prognose und Ernteversicherung](#prognose-und-ernteversicherung-unter-linux). Davor nahm der vierte Spielcode die [systemübergreifende Logikprüfung](#systemübergreifende-logikprüfung-unter-linux) in den Kernlauf auf. Der dritte Spielcode brachte Angebotstage der Lieferanten und die Vorbestellung in den Fachmarkt: [Angebotstage und Vorbestellung im Fachmarkt](#angebotstage-und-vorbestellung-im-fachmarkt-unter-linux). Der zweite Spielcode ergänzte die Züchtung um die Widerstandskraft bei Trockenheit und Dauerregen und um den Sortenversuch im Beetvergleich: [Widerstandskraft und Sortenversuch](#widerstandskraft-und-sortenversuch-unter-linux). Als Erstes kamen Dauerregen, Staunässe und Drainage als zweite Wirkungskette hinzu: [Wirkungsketten Trockenheit und Dauerregen](#wirkungsketten-trockenheit-und-dauerregen-unter-linux). Der Freigabelauf bleibt im Archiv des Prüfstands, das Paket 1.0.0.0 und sein [Paketnachweis](Tests31/Windows-Archiv.txt) sind unverändert. Unter Windows wurde dieser Stand weder gebaut noch gestartet. Die nächste Versionsnummer folgt mit dem nächsten Windows-Lauf.
 
@@ -1270,7 +2258,7 @@ Ihr erster Lauf fand einen Fehler, den die Linux-Proben nicht sehen: Die Laufzei
 
 Die [zusätzliche Prüfung](Tests31/Modernisierung-Linux.txt) gehört zum Linux-Spielcode abeee89 im [Prüfstand](../Hofgarten/Pruefstand.json), dem neunten Lauf nach der Freigabe 1.1.0.0. Die zweite Zeile des Protokolls nennt den Commit. Spiel, Prüfläufe und Werkzeuge übersetzen jetzt mit Godot.NET.Sdk 4.8.0 für .NET 11 (`net11.0`) mit C# 15. Die Spielregeln bleiben gleich: Der Kernlauf meldet dieselben 290 Erfolgsmeldungen wie der achte Lauf, der Clientlauf ohne Bildausgabe dieselben 184 mit demselben Wortlaut, und alle Hilfeziele laufen durch. Abweichungen gibt es nur bei gemessenen Zeiten und beim Speicher je Bild.
 
-Godot 4.8 rechnet den Tiefennebel auch in die Lichtkarte des Himmels, aus der Umgebungslicht und Spiegelungen kommen ([GH-107958](https://github.com/godotengine/godot/pull/107958)). Unter Compatibility wurde die Vergleichsszene (Schaugarten an Tag 74 um 7:38 Uhr, Darstellung Ultra+, 836 × 470 Bildpunkte) dadurch 5,6 % heller als unter Godot 4.5.1. Der Himmel des Spiels wendet unter Compatibility den Himmelsnebel jetzt selbst an, wie unter Godot 4.5.1 nur auf den sichtbaren Himmel. Danach liegt die mittlere Helligkeit 0,02 % unter Godot 4.5.1, die mittlere Abweichung je Bildpunkt sinkt von 7,1 auf 3,2 von 255 Stufen, und 8 % statt 30 % der Bildpunkte weichen um mehr als 8 Stufen ab. Das ist eine einmalige Bildprobe unter Linux mit Softwaredarstellung, eine automatische Probe dafür fehlt. Forward+ behält den Nebel von Godot 4.8 und ist nicht gemessen. Messweg und Werte stehen im [Modernisierungsplan](MODERNISIERUNG.md#bildvergleich-und-himmelsnebel).
+Godot 4.8 rechnet den Tiefennebel auch in die Lichtkarte des Himmels, aus der Umgebungslicht und Spiegelungen kommen ([GH-107958](https://github.com/godotengine/godot/pull/107958)). Unter Compatibility wurde die Vergleichsszene (Schaugarten an Tag 74 um 7:38 Uhr, Darstellung Ultra+, 836 × 470 Bildpunkte) dadurch 5,6 % heller als unter Godot 4.5.1. Der Himmel des Spiels wendet unter Compatibility den Himmelsnebel jetzt selbst an, wie unter Godot 4.5.1 nur auf den sichtbaren Himmel. Danach liegt die mittlere Helligkeit 0,02 % unter Godot 4.5.1, die mittlere Abweichung je Bildpunkt sinkt von 7,1 auf 3,2 von 255 Stufen, und 8 % statt 30 % der Bildpunkte weichen um mehr als 8 Stufen ab. Der Vergleich der beiden Godot-Versionen ist eine einmalige Bildprobe unter Linux mit Softwaredarstellung. Die [automatische Himmelsprobe](#zusätzliche-sichtprüfungen-in-godot) prüft in Godot 4.8 den sichtbaren Nebel und das reflektierte Licht getrennt. Forward+ behält den Nebel von Godot 4.8 und ist nicht gemessen. Messweg und Werte stehen im [Modernisierungsplan](MODERNISIERUNG.md#bildvergleich-und-himmelsnebel).
 
 Aus demselben Spielcode wurde unter Linux das Windows-Paket mit Godot 4.8 exportiert. `check_package.py --compare` fand 215 Einträge, ein mit dem Export bytegleiches Archiv und die mitgelieferte .NET-Laufzeit 11.0.1. Offen sind der Start unter Windows mit `Spieltest.ps1`, eine Grafikprobe mit Grafikkarte unter Forward+ und die persönliche Spielabnahme.
 
@@ -1641,7 +2629,7 @@ Die [Probe mit den festen Szenarien](Tests31/Logikszenarien-Linux.txt) gehört z
 - Alte Spielstände: Jeder der zehn Spielstände früherer Versionen aus den [Testdaten](../../native/TalTests/Fixtures) wird geladen, gespeichert und mit denselben Prüfungen wie ein neuer Hof zufällig weitergespielt. Längere Läufe mit `--logik-alt <Schritte>`, 8.000 Schritte blieben ohne Befund.
 - KI im Vergleich: Derselbe Hof spielt acht Tage mit abgeschalteter KI, mit einem Sprachmodell, das bei jeder Anfrage ausfällt, und mit einem Modell, das stets anders als die Kernregel wählt. Das Wetter bleibt gleich, beim Ausfall gilt die Kernregel, das Modell wählt nur aus den angebotenen Möglichkeiten, Verkäufe zur Tagesnachfrage buchen den Erlös des Gebots.
 
-Für längere Läufe zeigt `Tal.Tests.dll --logik <Höfe> <Schritte> <Startwert>` alle Befunde und je Handlungsart, wie oft sie ausgeführt oder abgelehnt wurde. `--logik-bildrate <Startwert> <Sekunden>` vergleicht nur die Bildschritte. Langläufe mit zusammen rund 250.000 Schritten fanden keinen Befund der Klassen P0 bis P2. Die doppelte Anrechnung von Salz, Schatten und Enge bei eingeschalteten Umweltfolgen (BP-040.02) ist behoben. Offen bleiben zwei Hinweise der Klasse P3: Ruhezeiten der Dorfbewohner, einzelne Ehrungszeitpunkte und Cent-Anteile der Betriebsrechnung hängen von der Bildrate ab (BP-024.06), und Mengen im Spielstand (abgeschaltete Leuchten, gemerkte Artikel im Fachmarkt) stehen je nach Vorgeschichte in anderer Reihenfolge in der Datei. Das Spiel fragt sie nur nach Enthaltensein ab, die Prüfung vergleicht sie deshalb als Mengen. `--logik-engpass`, `--logik-grosshof <Tage>`, `--logik-ki <Tage>` und `--logik-schichten <Art>` führen die festen Szenarien einzeln aus. `--logik-personal <Höfe> <Schritte> <Startwert>` spielt nur laufende Höfe mit Personal, 20.000 Schritte mit rund 200 Personalaufträgen und Übergaben blieben ohne Befund der Klassen P0 bis P2. Hallenweg, Kreuzung, Kühlzelle, Einkochen und Dorfschau erreicht das Zufallsspiel selten. Für sie gelten ihre gezielten Proben.
+Für längere Läufe zeigt `Tal.Tests.dll --logik <Höfe> <Schritte> <Startwert>` alle Befunde und je Handlungsart, wie oft sie ausgeführt oder abgelehnt wurde. `--logik-bildrate <Startwert> <Sekunden>` vergleicht nur die Bildschritte. Langläufe mit zusammen rund 250.000 Schritten fanden keinen Befund der Klassen P0 bis P2. Die doppelte Anrechnung von Salz, Schatten und Enge bei eingeschalteten Umweltfolgen (BP-040.02) ist behoben. Der Vergleich wertet Abweichungen bei Löhnen oder Ehrungsbelegen als P1. Die noch offenen [Unterschiede bei Durst und Pflegezeit](#belegte-arbeit-im-gewächshaus) gehören zu BP-024.06. Abgeschaltete Leuchten und gemerkte Artikel im Fachmarkt werden sortiert gespeichert und als Mengen verglichen. `--logik-engpass`, `--logik-grosshof <Tage>`, `--logik-ki <Tage>` und `--logik-schichten <Art>` führen die festen Szenarien einzeln aus. `--logik-personal <Höfe> <Schritte> <Startwert>` spielt nur laufende Höfe mit Personal, 20.000 Schritte mit rund 200 Personalaufträgen und Übergaben blieben ohne Befund der Klassen P0 bis P2. Hallenweg, Kreuzung, Kühlzelle, Einkochen und Dorfschau erreicht das Zufallsspiel selten. Für sie gelten ihre gezielten Proben.
 
 Die zwölf Prüfszenarien des Audits und ihre Belege im vollständigen Kernlauf:
 

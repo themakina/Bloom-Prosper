@@ -57,9 +57,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "roots"=>Fruit(j.Id) is not {Moisture:<4},  // ↳ Für "roots" gilt Fruit(j.Id) is not {Moisture:<4}
             "pick"=>Fruit(j.Id) is not {Fruit:>0},  // ↳ Für "pick" gilt Fruit(j.Id) is not {Fruit:>0}
             "cook" or "jar"=>!ValidKitchen(j),  // ↳ Für "cook" or "jar" gilt !ValidKitchen(j)
-            "dandelion"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
+            string t when Pasture.Job(t)=>true,  // ↳ Arbeiten bei den Weidetieren gelten nur am geplanten Tag.
+            "dandelion" or "wildleaves" or "wildmeal" or "wildflowers"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
+            "soil_probe"=>!ValidGardenWork(j),  // ↳ Ein inzwischen bepflanztes Beet braucht keine Messung mehr.
+            GatherWork=>Fruit(j.Id) is not {Ground:>0},SortWork=>S.Windfall is not {Count:>0},  // ↳ Ganz zerfallenes Fallobst oder eine leere Kiste.
             "snack"=>!ValidBreak(j),  // ↳ Für "snack" gilt !ValidBreak(j)
-            _=>j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)&&!ValidPoultry(j)  // ↳ Für _ gilt j.Tool.StartsWith("fish_",StringComparison…
+            _=>j.Tool.StartsWith("fish_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)&&!ValidPoultry(j)  // ↳ Teich- und Imkereiarbeiten gelten nur am geplanten Tag, Stallarbeiten solange sie gültig sind.
         };  // ↳ Ende von Obsolete
         bool preliminary=jobs.Count>=2&&jobs[0].Tool=="fill"&&Obsolete(jobs[1]);  // ↳ Initialisiert preliminary mit jobs.Count>=2&&jobs[0].Tool=…
         var remove=jobs.Where(Obsolete).ToHashSet();  // ↳ Initialisiert remove mit jobs.Where(Obsolete).ToHashSet()

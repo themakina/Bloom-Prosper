@@ -73,10 +73,11 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
     // Die Übersicht übernimmt die erste Vertragslücke aus derselben Wochenfolge wie das Vertragsfenster.
     internal static bool FreightLine(Valley v,OverviewLine line){  // ↳ Kontrolliert die Verknüpfung zwischen Übersicht, Fristen und Lieferplan.
         var road=v.OnTheRoad;  // ↳ Unterscheidet laufende Bestellungen von Abholterminen.
-        string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}";  // ↳ Die früheste Bestellung muss auch bei einer Vertragswarnung zu sehen sein.
+        var arrivals=v.Arrivals().ToArray();  // ↳ Tatsächliche Wetter- und Liefertermine statt des ursprünglichen Fälligkeitsdatums.
+        string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {arrivals.Min(x=>x.Day)}";  // ↳ Die früheste Bestellung muss auch bei einer Vertragswarnung zu sehen sein.
         var weeks=v.RemainingDealWeeks();  // ↳ Vergleicht die Anzeige mit dem öffentlichen Wochenplan.
         var risk=weeks.FirstOrDefault(w=>w.Stock+w.Growing<w.Required)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Ermittelt die erste gefährdete Zeile unabhängig vom ausgegebenen Saldo.
-        if(risk==null)return line.Target=="freight"&&line.Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&  // ↳ Ohne Warnung bleibt der bisherige Lieferplan erreichbar.
+        if(risk==null)return line.Target=="freight"&&line.Level==(v.ShortageOn(v.F.Day)!=null||arrivals.Any(x=>x.Day>x.Load.Due)?1:0)&&  // ↳ Ohne Warnung bleibt der bisherige Lieferplan erreichbar.
             line.Value==transit+(v.Deal!=null?$", Vertragslieferung an Tag {v.Deal.Next}":"")&&line.Cause.EndsWith('.');  // ↳ Bezieht die nächste gedeckte Vertragslieferung ein.
         return line.Value.StartsWith(transit,StringComparison.Ordinal)&&line.Value.Contains($"{(v.Deal!.Schedule.Weekly?"Woche":"Termin")} {risk.Week}, Tag {risk.Day}")&&line.Target=="deal"&&  // ↳ Prüft die Zuordnung zum richtigen Abholabend.
             line.Level==(risk.Balance<0&&risk.Day<=v.F.Day+Valley.DealLead?2:1)&&line.Cause.Contains($"{risk.Required}")&&  // ↳ Nur eine bald fällige ungedeckte Menge ist wichtig.
@@ -288,7 +289,20 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         return (counted,looks);  // ↳ Liefert (counted,looks)
     }  // ↳ Ende von Ripening
 
+    static void InboundFocus(){  // ↳ Der Baustoffhandel liefert erst nach der Pause, der Baum kommt früher.
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=2000;  // ↳ Erste sommerliche Lieferpause dieses Dorfes.
+        var pause=v.ShortageOfSeason(1)!;string tree=Valley.Library.Varieties.Keys.First();  // ↳ Zwei tatsächlich verschiedene Lieferanten.
+        while(v.F.Day<pause.From-2)Check(v.Finish().Ok,"Bis zur Bestellung");  // ↳ Die reguläre Lieferung fällt auf den ersten gesperrten Morgen.
+        Check(v.Checkout(v.QuoteBasket([new("lamp",1),new(tree,1)])).Ok,"Zwei Regale leeren");Work(v,v.CollectGoods());  // ↳ Erst die Hofabholung löst den Nachschub aus.
+        Check(v.Finish().Ok,"Nachschub bestellt");var raw=ValleyStore.Encode(v);v=ValleyStore.Decode(raw);  // ↳ Der Lieferplan wird nach Laden neu ermittelt.
+        var line=v.Overview().Single(x=>x.Key=="freight");var focus=v.SupplyFocus();  // ↳ Unterschiedliche tatsächliche Ankunft und markierter Lieferant.
+        Check(focus.Load is {Key:"lamp",Units:1}&&focus.Load.Due==pause.From&&focus.Day==pause.Until+1&&focus.Next==pause.From+1&&  // ↳ Der Baum kommt jetzt vor der verspäteten Leuchte.
+            FreightLine(v,line)&&line.Level==1&&line.Cause.Contains(Valley.RangeGoods["lamp"].Name)&&raw.SequenceEqual(ValleyStore.Encode(v)),"Verzögerte Bestellung und frühester Liefermorgen");  // ↳ Die Übersicht verändert weder Ware noch Geld.
+        Check(v.Finish().Ok&&v.SupplyFocus().Load?.Key=="lamp","Nach Fortschreibung weiter zum betroffenen Lieferanten");  // ↳ Die Lieferpause bleibt bestehen, wenn der Fälligkeitstag wechselt.
+        Console.WriteLine("OK LIEFERFOKUS · zwei Lieferanten, früherer Baum, verschobener Leuchtenbausatz, Termin nach Laden und am Engpasstag");  // ↳ Eigenständiger Beleg für die Lieferzeile.
+    }  // ↳ Ende des Liefervergleichs.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        InboundFocus();  // ↳ Eine echte Nachbestellung vor den allgemeinen Überblicksproben.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Same(v,"am Start");  // ↳ Ruft Same auf
         int looks=1;  // ↳ Initialisiert looks mit 1

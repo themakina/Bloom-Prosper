@@ -6,12 +6,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 /// <summary>One finite well, a hand can and the optional shared rain barrel. Legacy moisture goals use whole litres. Metered doses use centilitres.</summary>
 public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
 {  // ↳ Beginn von Irrigation
+    internal Func<int,SoilKind?>? BedGround;  // ↳ Die örtliche Bodenart wird von der Spielwelt bereitgestellt, nie aus einer Probe geraten.
     internal const int Quota = 72;  // ↳ Initialisiert Quota mit 72
     const int PointsPerLitre = 10;  // ↳ Initialisiert PointsPerLitre mit 10
 
     public int LitresPerCan => 12;  // ↳ LitresPerCan liefert 12
     public int WellCapacity => Quota;  // ↳ WellCapacity liefert Quota
-    public int TankCapacity => 60;  // ↳ TankCapacity liefert 60
+    public int TankCapacity => 60 + Cistern;  // ↳ Grundtonne der Regenstation mit 60 l plus eingebaute Regenzisternen.
+    // Zusätzliche Liter aus Regenzisternen an der Regenstation (BP-021.32). Ältere Stände ohne Feld haben keine,
+    // die Ladeprüfung vergleicht den Wert mit den eingebauten Zisternen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cistern { get; set; }  // ↳ Höfe ohne Zisterne speichern das Feld nicht.
     public int RainCollection => 24;  // ↳ RainCollection liefert 24
 
     // The current map has one regional weather cell. Newly dug beds inherit its
@@ -22,6 +26,8 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     // stored irrigation water and may never increase the usable supply.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Legt SnowAtDawn vom Typ int an
     public int SnowAtDawn;  // ↳ Ergänzt das Feld SnowAtDawn
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]  // ↳ Alte und vollständig trockene Höfe behalten ihre bisherige Darstellung im Spielstand.
+    public RoadFilm? RoadAtDawn;  // ↳ Regionaler Oberflächenfilm in Zehntelmillimetern, nie entnehmbares Gießwasser.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WaterLedger? Quality;  // ↳ Legt Quality vom Typ WaterLedger? an
     public decimal Can, Well = Quota;  // ↳ Legt Can, Well vom Typ decimal an
     public decimal Reserve;  // ↳ Legt Reserve vom Typ decimal an
@@ -33,10 +39,12 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     public bool Auto = true;  // ↳ Initialisiert Auto mit true
 
     // Called exactly once after Game.Finish. Only a built collector can receive rain.
-    public void Dawn(bool rain)  // ↳ Definiert die Aktion Dawn
+    // roofs: zusätzliche Liter aus Traufrinnen an Schuppen (BP-021.32), die Tonne bleibt bei TankCapacity begrenzt.
+    public void Dawn(bool rain, int roofs = 0)  // ↳ Definiert die Aktion Dawn
     {  // ↳ Beginn von Dawn
         Validate();  // ↳ Ruft Validate auf
-        decimal nextReserve = rain ? Math.Min(TankCapacity, Reserve + RainCollection) : Reserve;  // ↳ Initialisiert nextReserve mit je nach rain entweder Math.Min… oder Reserve
+        if (roofs < 0) throw new ArgumentOutOfRangeException(nameof(roofs));  // ↳ Rinnen liefern nie negative Mengen.
+        decimal nextReserve = rain ? Math.Min(TankCapacity, Reserve + RainCollection + roofs) : Reserve;  // ↳ Station und Rinnen füllen dieselbe Tonne bis zur Obergrenze.
         if (Total + Quota + Can + nextReserve > int.MaxValue)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Total + Quota + Can + nextReserve > int…
             throw new InvalidDataException("Wasserzähler außerhalb des Messbereichs.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
         Well = Quota;  // ↳ Setzt Well auf Quota
@@ -198,6 +206,11 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         Daily+=litres;  // ↳ Ergänzt Daily um litres
         return part;  // ↳ Liefert part
     }  // ↳ Ende von Consume
+    internal static decimal Buffered(SoilKind ground,decimal prior,WaterValues source,decimal litresPerMetre){  // ↳ Modellindex für die langfristige Bodenreaktion, keine chemische Laboranalyse.
+        double capacity=ground switch{SoilKind.Sand=>2,SoilKind.Lehm=>5,SoilKind.Humus=>8,_=>10};  // ↳ Liter pro Quadratmeter bis zur halben Annäherung an den Wasserwert.
+        double retained=Math.Pow(.5,(double)litresPerMetre/capacity);  // ↳ Mehrere Teilgaben haben bis auf die letzte Nachkommastelle denselben Einfluss.
+        return Math.Round(Decimals.From(source.Ph+((double)prior-source.Ph)*retained),6);  // ↳ Die Modellgrenze liegt zwischen bisherigem Puffer und gemessener Gabe.
+    }  // ↳ Ende der pH-Fortschreibung.
     void Apply(Tile bed,decimal litres,WaterOrigin source,TrialBook? studies)  // ↳ Definiert die Aktion Apply
     {  // ↳ Beginn von Apply
         decimal runoff=Math.Max(0,litres-(100-bed.Soil.ExactMoisture)*Decimals.From(bed.SquareMetres)/40);  // ↳ Initialisiert runoff mit den größeren Wert aus (0,litres-(100-bed.Soil.ExactMoisture…
@@ -206,13 +219,23 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         studies?.Watered(bed.Id,litres,source==WaterOrigin.Tank,Quality==null?null:mix,Quality?.Seed??0,  // ↳ Setzt Apply fort
             (Quality?.AppliedCost??0)-before);  // ↳ Übergibt (Quality?.AppliedCost??0)-before
         // The normal growth step consumes this reservoir. The binary Water flag would refill it.
+        if(Quality is {} book&&BedGround?.Invoke(bed.Id) is {} ground&&WaterValues.Mix(mix,book.Seed) is {} known&&litres>runoff){  // ↳ Nur bekannte, tatsächlich aufgenommene Gaben puffern. Altwasser bleibt unbekannt.
+            decimal volume=(litres-runoff)/Decimals.From(bed.SquareMetres);  // ↳ Doppelte Beetfläche benötigt die doppelte Menge für dieselbe Änderung.
+            bed.Soil.BufferPh=Buffered(ground,bed.Soil.BufferPh??7m,known,volume);  // ↳ Ohne Vorgeschichte beginnt der Modellboden neutral.
+        }  // ↳ Ende der Pufferung ohne zusätzliche Entnahme.
         bed.Soil.SetMoisture(After(bed,litres));  // ↳ Ruft bed.Soil.SetMoisture mit After(bed,litres) auf
     }  // ↳ Ende von Apply
 
+    // Passt der heutige Wasserstand in eine Tonne dieser Größe? Dieselbe Tagesbilanz wie beim Laden in Validate,
+    // so bleibt ein Spielstand nach dem Ausbau einer Zisterne ladbar.
+    public bool Holds(int capacity) => Reserve <= capacity && Daily + Well + Can + Reserve <= WellCapacity + LitresPerCan + capacity;  // ↳ Inhalt und heutiger Verbrauch passen in die kleinere Tonne.
     public void Validate()  // ↳ Definiert die Aktion Validate
     {  // ↳ Beginn von Validate
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Program!=null&&!Program.Valid(Pumped)
+        if (Cistern is < 0 or > 600)throw new InvalidDataException("Zisterne außerhalb von 0 bis 600 l.");  // ↳ Höchstens eine Zisterne mit der größten erlaubten Menge.
         if (SnowAtDawn is < 0 or > 100)throw new InvalidDataException("Schneedecke außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls SnowAtDawn is < 0 or > 100
+        if(RoadAtDawn is {} film&&(film.Liquid is <0 or >RoadFilm.Limit||film.Ice is <0 or >RoadFilm.Limit||  // ↳ Beide Anteile vor dem Addieren begrenzen.
+            film.Liquid+film.Ice is 0 or >RoadFilm.Limit))throw new InvalidDataException("Wasserfilm und Wegeseis außerhalb der gemeinsamen Kapazität.");  // ↳ Trockene Flächen haben keinen eigenen Eintrag.
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls OpenGround is < 0 or > 100
         if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Can%.01m!=0||Well%.01m!=0||Reserve%.01m!…
             throw new InvalidDataException("Wasser in Schritten von 0,01 l messen.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
@@ -274,9 +297,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von RainOnSoil
     void NewMorning(){  // ↳ Definiert die Aktion NewMorning
         bool rain=F.Weather=="rain";  // ↳ Initialisiert rain mit F.Weather=="rain"
-        S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id));  // ↳ Ruft S.Water.Dawn mit rain&&Pump is {}… auf
+        S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id),GutterLitres);  // ↳ Nur bei Regen und offenem Zulauf, Traufrinnen tragen ihren Anteil bei.
         DryWell();  // ↳ Ruft DryWell auf
-        foreach(var worker in S.People)worker.SoilMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
+        foreach(var worker in S.People)worker.SoilMarks=worker.StoredMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
         if(rain){  // ↳ Führt den Zweig aus, wenn rain
             RainOnSoil();  // ↳ Ruft RainOnSoil auf
             if(S.Water.Quality is {} q){  // ↳ Führt den Zweig aus, wenn S.Water.Quality is {} q

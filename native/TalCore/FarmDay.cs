@@ -43,7 +43,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ripe.Count==1?$"{Content.Goods[ripe[0].Crop].Name} ist erntereif":$"{ripe.Count} Beete sind erntereif",  // ↳ Übergibt ripe.Count==1?$"{Content.Goods[ripe[0]…
             ripe.Count==1?"Wähle „Ernten“ und klicke das reife Beet an.":"Wähle „Ernten“ und klicke die reifen Beete nacheinander an. Du kannst auch über die Reihe ziehen.",ripe[0].Id);  // ↳ Übergibt ripe.Count==1?"Wähle „Ernten“ und klicke…
         // Ein Baum wird nur ganz abgeerntet. Passt keine Baumernte ins Lager, geht der Verkauf vor.
-        if(CrossStep() is {} seedStep)return seedStep;  // ↳ Ohne freie Ernte zeigt das Mutterbeet den nächsten Schritt zur Saatgewinnung.
         var laden=S.Trees.Where(t=>t.Fruit>0&&TreeLeft(t,"pick")).ToList();  // ↳ Initialisiert laden mit eine Liste aus S.Trees.Where(t=>t.Fruit>0&&TreeLeft(t…
         var fits=laden.Where(t=>t.Fruit<=Capacity-Stock).ToList();  // ↳ Initialisiert fits mit eine Liste aus laden.Where(t=>t.Fruit<=Capacity-Stock)
         if(fits.Count>0){  // ↳ Führt den Zweig aus, wenn fits.Count>0
@@ -116,6 +115,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(weeds.Count>0)return new(StartStage.Weed,"weed",weeds.Count==1?"Unkraut auf einem Beet":$"Unkraut auf {weeds.Count} Beeten",  // ↳ Liefert eine neue Instanz mit (StartStage.Weed,"weed",weeds.Count=…, falls weeds.Count>0
             "Unkraut senkt mit jeder Nacht die Güte der Ernte. "+  // ↳ Übergibt "Unkraut senkt mit jeder Nacht die Güte…
             (weeds.Count==1?"Wähle „Jäten“ und klicke das Beet an.":"Wähle „Jäten“ und klicke die Beete nacheinander an."),weeds[0].Id);  // ↳ Vervollständigt den Rückgabewert von DayStep
+        // Eine Kreuzung für Saat hat keine Frist. Ihr Hinweis folgt nach Verderb, Wasser, Stall und Unkraut und vor Aussaat, Einkauf und Verkauf.
+        if(CrossStep() is {} seedStep)return seedStep;  // ↳ Saatreife, Sperre oder Stehenlassen verdecken keine dringende Arbeit mehr (Codeprüfung vom 20.12.).
         if(SeedHint(choice,out var empty) is {} sow)return sow;  // ↳ Dieselbe Bedarfsprüfung wie vor dem ersten Verkauf schützt vor unpassenden Empfehlungen.
         // Bezahlte Ware wartet am Fachmarkt. Holt sie schon jemand, braucht es keinen eigenen Weg.
         // Danach der Einkauf, der fehlt: erst Saat für freie Beete, dann Futter für den Stall. Zuletzt die Ware, die nicht eilt.

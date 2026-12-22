@@ -116,6 +116,7 @@ public static class GardenRunTests  // ↳ Definiert die Klasse GardenRunTests
         q=Draft(v);  // ↳ Setzt q auf Draft(v)
         Check(q.Missing==litres-3&&!q.CanSuggest&&!q.Suggest(),"Wassermangel");  // ↳ Prüft „Wassermangel“
         Finish(v,q);Check(v.S.Water.Total==3&&v.S.Water.Can==0,"kein Gratiswasser");  // ↳ Ruft Finish auf
+        Proven.Mark(ContentProof.Well,"netz.well");  // ↳ BP-115.07 · Umweg zum Brunnen, Wasserbilanz und kein Wasser über den Vorrat hinaus.
         v=ValleyStore.Decode(save);  // ↳ Setzt v auf ValleyStore.Decode(save)
         for(int i=0;v.Player.Work==0&&i<1000;i++)v.Advance(.04);  // ↳ Wiederholt den Schritt, solange v.Player.Work==0&&i<1000
         double work=v.Player.Work;q=Draft(v);  // ↳ Initialisiert work mit v.Player.Work
@@ -141,5 +142,6 @@ public static class GardenRunTests  // ↳ Definiert die Klasse GardenRunTests
         Check(ValleyStore.Encode(v).SequenceEqual(full)&&run.Stops.Select(x=>x.Job.Goal).Distinct().Count()==60,"große Vorschau");  // ↳ Prüft „große Vorschau“
         Console.WriteLine(FormattableString.Invariant($"OK Routenvergleich · 60 Beete · {run.InitialMinutes:F1} → {run.Minutes:F1} min · Vorschau und Vorschlag {timer.Elapsed.TotalMilliseconds:F2} ms"));  // ↳ Gibt FormattableString.Invariant($"OK… aus
         Console.WriteLine("OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze");  // ↳ Gibt "OK Arbeitsfolge · Teilweg,… aus
+        Console.WriteLine($"OK TESTNACHWEIS BRUNNEN · {Proven.Settle(ContentProof.Well)} Katalogkarte mit Umweg, Wasserbilanz, Wassermangel und Laden");  // ↳ Vergleicht Nachweis und Durchlauf der Gießprobe.
     }  // ↳ Ende von Run
 }  // ↳ Ende von GardenRunTests

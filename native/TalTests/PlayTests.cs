@@ -251,7 +251,7 @@ public static class PlayTests  // ↳ Definiert die Klasse PlayTests
             Do(v.Finish());  // ↳ Ruft Do mit v.Finish() auf
             source+=v.WellAtDawn-unused;  // ↳ Ergänzt source um v.WellAtDawn-unused
             if (v.Pump!=null && f.Weather=="rain")  // ↳ Ergänzt source um Math.Min(water.TankCapacity-ol…, falls v.Pump!=null && f.Weather=="rain"
-                source+=Math.Min(water.TankCapacity-oldBarrel+(water.Pumped-oldPumped),water.RainCollection);  // ↳ Ergänzt source um Math.Min(water.TankCapacity-ol…
+                source+=Math.Min(water.TankCapacity-oldBarrel+(water.Pumped-oldPumped),water.RainCollection+v.GutterLitres);  // ↳ Station und Traufrinnen füllen höchstens bis zur vollen Tonne.
             var report=f.Reports[^1];  // ↳ Initialisiert report mit f.Reports[^1]
             Check(report.Plus==income-earn && report.Minus==expense-spend && report.Money==f.Money &&  // ↳ Prüft „Wachstum und Bilanz“
                 f.Day==day+1 && report.Log.Grown==f.Tiles.Count,"Wachstum und Bilanz");  // ↳ Verknüpft die Teilausdrücke mit ==

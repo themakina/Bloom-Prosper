@@ -46,8 +46,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 
         // Stems, folded sepals and leaves grow from a real pot on the terrace.
         // Leave the chair envelope and the entrance free in all four rotations.
-        void Hortensia(Vector3 foot,int season,bool lilac){  // ↳ Definiert die Aktion Hortensia
-            Crock(foot,.247f,.363f,lilac?new("976452"):new("b49978"));  // ↳ Ruft Crock auf
+        void Hortensia(Vector3 foot,int season,bool lilac,Color? finish=null){  // ↳ Definiert die Aktion Hortensia
+            Crock(foot,.247f,.363f,finish??(lilac?new Color("976452"):new Color("b49978")));  // ↳ Ruft Crock auf
             var root=foot+Y*.323f;  // ↳ Initialisiert root mit foot+Y*.323f
             for(int i=0;i<7;i++){  // ↳ Wiederholt den Schritt, solange i<7
                 float angle=i*2.39996f+foot.X;  // ↳ Initialisiert angle mit i*2.39996f+foot.X

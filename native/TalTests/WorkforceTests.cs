@@ -19,8 +19,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     }  // ↳ Ende von Until
     static void Clock(Valley v,int minute)=>Until(v,()=>v.F.Minutes>=minute,"Uhrzeit "+minute);  // ↳ Clock liefert Until(v,()=>v.F.Minutes>=minute,"Uhrzeit "…
     static decimal Wages(Valley v)=>v.F.Log.Expense.GetValueOrDefault("Löhne");  // ↳ Wages liefert v.F.Log.Expense.GetValueOrDefault("Löhne")
-    static Valley Farm(int beds=6,bool dry=true){  // ↳ Definiert Farm mit Rückgabetyp Valley
-        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+    static Valley Farm(int beds=6,bool dry=true,uint seed=263){  // ↳ Definiert Farm mit Rückgabetyp Valley
+        var v=Valley.Create(seed);  // ↳ Die gleiche Hofanlage auch unter verschiedenen Weltzahlen vergleichen.
         v.F.Seeds["radish"]=40;  // ↳ Setzt v.F.Seeds["radish"] auf 40
         for(int i=0;i<beds;i++)Accept(v.Order("hoe",new(2*(i%6),4*(i/6))));  // ↳ Wiederholt den Schritt, solange i<beds
         Drain(v);  // ↳ Ruft Drain mit v auf
@@ -1345,6 +1345,25 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     }  // ↳ Ende von MiraDays
 
     // An absence of a contract shift gets a proposal: the colleague on call who knows most of the duties, booked once.
+    static void ContractCover(){  // ↳ Zwei identische Höfe unterscheiden sich nur durch die bewusst gebuchte Vertretung.
+        var v=Farm(1);v.F.Money=300;Ripen(v);  // ↳ Ein reifes Beet bleibt ohne Arbeitskraft stehen.
+        Accept(v.Engage("tomke",Contract.Teilzeit,0b0101010,480));Accept(v.Engage("enno",Contract.Aushilfe));  // ↳ Dienst am Dienstag, Donnerstag und Samstag sowie eine verfügbare Aushilfe.
+        v.Employee("tomke")!.Sick=2;Accept(v.SetEveningPriority(true));  // ↳ Die morgen eingeplante Kraft fällt aus.
+        var deal=v.DealQuote("radish",new(1,7){Start=1},false,0,quantity:1);Accept(v.SignDeal(deal));  // ↳ Ein Stück ist am nächsten Abend verbindlich zugesagt.
+        var before=ValleyStore.Encode(v);var offer=v.CoverFor(v.Employee("tomke")!)!;  // ↳ Dieselbe Vereinbarung und derselbe Ausfall für beide Verläufe.
+        decimal sick=Valley.ShiftWage(v.Employee("tomke")!.Rate,240);  // ↳ Die Lohnfortzahlung bleibt auch bei Vertretung bestehen.
+        foreach(bool replace in new[]{false,true}){  // ↳ Keine freie Hilfe ohne ausdrückliche Buchung.
+            var test=ValleyStore.Decode(before);if(replace)Accept(test.StandIn("tomke"));  // ↳ Nur der Zweig mit Ersatz übernimmt den Dienst.
+            Check(test.HarvestRoster(2).Sum(r=>r.Minutes)==(replace?240:0),"Vor der Nacht nur gebuchte Dienste");  // ↳ Der Vorschlag ist keine zweite Schicht.
+            test=Night(test);Clock(test,600);test=Reload(test);  // ↳ Tatsächlicher Dienstbeginn, Zeit für die Ernte und beide Rückwege, dann Laden.
+            Check(Wages(test)==sick+(replace?offer.Cost:0)&&OneWageADay(test),"Nur Lohnfortzahlung und tatsächlich gebuchte Vertretung");  // ↳ Erst am Arbeitsmorgen bezahlen.
+            Check((test.DealStock("radish",0)>0)==replace,"Ernte erst nach echtem Rückweg der Vertretung");  // ↳ Ohne Personal und Spielerauftrag hat der Hof nichts im Lager.
+            test=Night(test);var log=test.F.Reports[^1].Log;  // ↳ Am Abholabend allein zählt die eingebrachte Ware.
+            Check(test.Deal==null&&log.Sales.GetValueOrDefault("radish")== (replace?1:0)&&log.Income.GetValueOrDefault("Lieferungen")== (replace?deal.Price:0)&&  // ↳ Verkauf und Einnahme stammen ausschließlich aus der erfolgreichen Ernte.
+                log.Income.GetValueOrDefault("Vertragsbonus")== (replace?deal.Bonus:0)&&log.Expense.GetValueOrDefault("Vertragsstrafe")== (replace?0:deal.Penalty),"Abholung und Bonus oder ein echter Ausfall");  // ↳ Kein Ausfall aus der bloßen Vorschau.
+        }  // ↳ Ende der beiden Vergleichshöfe.
+        Console.WriteLine($"OK ERNTEERSATZ · Krankheit mit {Euro.Show(sick)} Lohnfortzahlung · ohne Ersatz {Euro.Show(deal.Penalty)} Strafe · mit Ersatz {Euro.Show(offer.Cost)} Zusatzlohn, {Euro.Show(deal.Price)} Erlös und {Euro.Show(deal.Bonus)} Bonus nach Laden");  // ↳ Fall D verbindet die Schicht mit der tatsächlich gelieferten Ware.
+    }  // ↳ Ende der Prüfung bei Ausfall.
     static void StandIn(){  // ↳ Definiert die Aktion StandIn
         var v=Farm();v.F.Money=500;  // ↳ Initialisiert v mit Farm()
         Accept(v.Engage("tomke",Contract.Teilzeit));  // ↳ Prüft den Erfolg von v.Engage("tomke",Contract…
@@ -1357,6 +1376,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Check(v.F.Day==2&&v.MissedShift(tomke,3) is {Start:480,Minutes:240,Kind:"Krank"}&&v.CoverFor(tomke)==null&&!alone.Ok&&  // ↳ Prüft v.F.Day==2&&v.MissedShift(tomke…
             alone.Message=="Für Tomke steht keine Aushilfe auf Abruf bereit. Übergib Aufträge an das übrige Personal oder stelle eine Aushilfe ein.","Ohne Aushilfe · "+alone.Message);  // ↳ Verknüpft die Teilausdrücke mit ==
         Accept(v.Engage("enno",Contract.Aushilfe));Accept(v.Engage("selma",Contract.Aushilfe));  // ↳ Prüft den Erfolg von v.Engage("enno",Contract…
+        var missing=v.HarvestRoster(3);  // ↳ Mittwoch ist die feste Kraft krank und noch keine Aushilfe gebucht.
+        Check(missing.Single(x=>x.Key=="tomke") is {State:"Krank",Minutes:0,Cover.Day:3}&&missing.Sum(x=>x.Minutes)==0,"Ersatzvorschlag ist keine gebuchte Erntezeit");  // ↳ Weder Krankheit noch Vorschlag machen Arbeitsstunden verfügbar.
         var plan=v.CoverFor(tomke)!;  // ↳ Initialisiert plan mit v.CoverFor(tomke)!
         var sub=v.Employee(plan.Key)!;  // ↳ Initialisiert sub mit v.Employee(plan.Key)!
         Check(plan is {Day:3,Start:480,Minutes:240,Why:"Krank"}&&plan.Cost==Valley.ShiftWage(sub.Rate,240)&&sub.Kind==Contract.Aushilfe&&  // ↳ Prüft plan is {Day:3,Start:480…
@@ -1370,6 +1391,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Check(v.StandInBy(tomke)==sub&&!twice.Ok&&twice.Message==$"{sub.Name} vertritt Tomke am Tag 3 (Mi) von 08:00 bis 12:00 Uhr."&&v.CoverFor(tomke)==null&&  // ↳ Prüft v.StandInBy(tomke)==sub&&!twice…
             v.Crew.Count(c=>c.Booked!=null)==1,"Kein zweiter Vorschlag · "+twice.Message);  // ↳ Verknüpft die Teilausdrücke mit ==
         v=Reload(v);tomke=v.Employee("tomke")!;  // ↳ Setzt v auf Reload(v)
+        var next=v.HarvestRoster(3);var replacement=next.Single(r=>r.Key==plan.Key);  // ↳ Nur die wirkliche Vertretung am folgenden Tag berücksichtigen.
+        Check(next.All(r=>r.Cover==null)&&replacement is {State:"Schicht",Start:480,End:720}&&next.Sum(r=>r.Minutes)==(replacement.Skilled?240:0),"Gebuchte Aushilfe nicht doppelt als Ersatz zählen");  // ↳ Eignung gesondert von der gebuchten Zeit belegen.
         Check(v.CoverNote(tomke)==twice.Message,"Nach dem Laden besetzt");  // ↳ Prüft „Nach dem Laden besetzt“
         v=Night(v);Clock(v,540);  // ↳ Setzt v auf Night(v)
         tomke=v.Employee("tomke")!;sub=v.Employee(plan.Key)!;  // ↳ Setzt tomke auf v.Employee("tomke")!
@@ -1379,6 +1402,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         // Leave works the same. On the day itself only the rest of the shift is proposed.
         v=Night(v);tomke=v.Employee("tomke")!;  // ↳ Setzt v auf Night(v)
         tomke.Holidays=1;Accept(v.GrantLeave("tomke",5));  // ↳ Setzt tomke.Holidays auf 1
+        Check(v.HarvestRoster(5).Single(r=>r.Key=="tomke") is {State:"Urlaub",Minutes:0,Cover.Day:5},"Am Urlaubstag kein Erntedienst");  // ↳ Geplante Abwesenheit darf keinen Arbeitsbeitrag liefern.
+        Console.WriteLine("OK ERNTESCHICHT · Krankheit und Urlaub ohne Zeitgutschrift, Vorschlag und echte Vertretung nach Laden getrennt");  // ↳ Am selben Hof folgt die bisherige Probe der verbleibenden Schicht.
         Check(v.CoverFor(tomke) is {Day:5,Start:480,Minutes:240,Why:"Urlaub"},"Urlaub am Freitag");  // ↳ Prüft „Urlaub am Freitag“
         v=Night(v);Clock(v,540);tomke=v.Employee("tomke")!;  // ↳ Setzt v auf Night(v)
         var rest=v.CoverFor(tomke);  // ↳ Initialisiert rest mit v.CoverFor(tomke)
@@ -1524,6 +1549,154 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Ranks
 
+    static void EveningOrder(){  // ↳ Den Abendvorrang gegen echte Konkurrenz um die nächste Aufgabe prüfen.
+        var farm=Farm(2);var ready=farm.F.Tiles[0];ready.Age=ready.Definition.Days;int dry=farm.F.Tiles[1].Id;  // ↳ Die reguläre Ernte käme vor der Gießarbeit.
+        Accept(farm.Engage("tomke",Contract.Aushilfe));  // ↳ Dieselbe Person darf beide Aufgaben übernehmen.
+        Check(!Reload(farm).EveningPriority&&farm.OpenStaffTasks()[0].Tool=="harvest","Unveränderte normale Vergabe");  // ↳ Ohne neue Einstellung bleibt der bisherige Weg erhalten.
+        Accept(farm.SetEveningPriority(true));farm=Reload(farm);  // ↳ Die freiwillige Regel ist an den Hof gebunden.
+        Check(farm.TaskRank("water",dry)==(3,"zu trocken")&&farm.OpenStaffTasks()[0].Site==dry,"Wasser vor normaler Ernte");  // ↳ Nur ein unversorgtes Beet erhält die Anhebung.
+        var manual=Reload(farm);Accept(manual.SetAreaRank("water",5));Check(manual.TaskRank("water",dry).Rank==5,"Hofwunsch gilt");  // ↳ Die Regel überschreibt keine Bereichsstufe.
+        Accept(manual.SetAreaRank("water",4));Accept(manual.Group([dry]));Accept(manual.SetZoneRank(manual.S.Zones[0].Id,6));  // ↳ Eine Zone soll warten.
+        Check(manual.TaskRank("water",dry).Rank==6,"Zone bleibt maßgeblich");Accept(manual.SetPersonRank("tomke","water",5));  // ↳ Die persönliche Wahl bleibt noch stärker.
+        Check(manual.RankFor(manual.Employee("tomke")!,manual.OpenStaffTasks().Single(t=>t.Tool=="water"))==5,"Persönlicher Vorrang");  // ↳ Die automatische Prüfung folgt der sichtbaren Rangfolge.
+        Accept(manual.SetTaskDeadline("water",dry,30));Check(manual.TaskRank("water",dry).Rank==2,"Festes Zeitfenster");  // ↳ Die vereinbarte Frist darf die Grundstufe weiterhin anheben.
+        Accept(farm.BookShift("tomke",farm.F.Day,300,240));Until(farm,()=>farm.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"),"Gießauftrag vor Ernte");  // ↳ Die Vergabe im Spiel abwarten.
+        Accept(farm.SetEveningPriority(false));farm=Reload(farm);  // ↳ Abschalten darf eine begonnene Tätigkeit nicht abräumen.
+        Check(farm.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry)&&!farm.EveningPriority,"Begonnene Arbeit bleibt");  // ↳ Beladung und Auftrag unverändert.
+        Until(farm,()=>farm.Game.Wet(farm.F.Find(dry)!),"Wasser angekommen");Check(farm.Payroll.Count==1,"Nur ein Schichtlohn");  // ↳ Auch die geänderte Entscheidung kostet nichts.
+        var tank=Farm(1);tank.F.Money=200;Accept(tank.Build("pump",new(3,0)));tank.S.Water.Reserve=50;  // ↳ Die gleiche Stationsprognose wie in der Tageshilfe verwenden.
+        Accept(tank.ProgramStation(tank.CurrentStation()! with{Auto=true,Limit=55,Quota=50}));Accept(tank.SetEveningPriority(true));  // ↳ Die Station darf das Beet vollständig versorgen.
+        int id=tank.F.Tiles.Single().Id;Check(tank.TaskRank("water",id).Rank==4,"Keine Anhebung für die Stationsgabe");  // ↳ Der erwartete Verbrauch bleibt der Station überlassen.
+        Accept(tank.EmptyStation(tank.CurrentStation()!.Site));Check(tank.TaskRank("water",id).Rank==3,"Leere Tonne erhöht die Dringlichkeit wieder");  // ↳ Ein leerer Vorrat kann die geplante Gabe nicht mehr übernehmen.
+        var hot=Farm(1);Accept(hot.SetEveningPriority(true));  // ↳ Die Trockenperiode mit echten Tageswechseln erzeugen.
+        for(int i=0;i<DryLedger.Spell;i++){hot.F.Forecast="sun";Accept(hot.Finish());}  // ↳ Vier trockene Morgen statt eines vorgegebenen Schadens.
+        hot=Reload(hot);var plant=hot.F.Tiles.Single();Check(hot.TaskRank("water",plant.Id)==(2,"Trockenzeit"),"Zusätzliches Trockenrisiko");  // ↳ Die Wetterregel wirkt nur auf ein betroffenes Freilandbeet.
+        var saved=Reload(hot);Accept(saved.Order("water",At(saved,0)));Drain(saved);  // ↳ Nur der zweite Hof erhält Wasser.
+        Accept(hot.Finish());Accept(saved.Finish());Check(hot.History(plant)!.Thirst==saved.History(saved.F.Tiles.Single())!.Thirst+1,"Genau eine vermiedene trockene Nacht");  // ↳ Den tatsächlichen Zähler der Nacht mit der Warnung vergleichen.
+        foreach(bool partial in new[]{false,true}){  // ↳ Eine ganze und eine ausdrücklich erlaubte Teilabholung unterscheiden.
+            var farmDeal=Farm(1);var terms=farmDeal.DealQuote("radish",new(1,7),partial,0);Accept(farmDeal.SignDeal(terms));Accept(farmDeal.SetEveningPriority(true));  // ↳ Heutige und spätere Zusagen nicht verwechseln.
+            var bed=farmDeal.F.Tiles.Single();bed.Age=bed.Definition.Days;Check(farmDeal.TaskRank("harvest",bed.Id).Rank==4,"Kein Vorgriff");  // ↳ Der vereinbarte Abholtag ist noch nicht erreicht.
+            while(farmDeal.F.Day<terms.First)Accept(farmDeal.Finish());farmDeal=Reload(farmDeal);  // ↳ Keine Zeit oder Frist im Vertrag manipulieren.
+            Check(farmDeal.TaskRank("harvest",bed.Id).Rank==(partial?2:4),"Kleine Ernte nur für Teilabholung vorziehen");  // ↳ Ein einziges Beet genügt nicht für die volle Zusage.
+            Stock(farmDeal,"radish",terms.Units);Check(farmDeal.TaskRank("harvest",bed.Id).Rank==4,"Vorrat deckt die heutige Abholung");  // ↳ Bei ausreichendem Hausbestand nichts unnötig vorziehen.
+        }  // ↳ Ende des Vertragsvergleichs.
+        var threshold=Farm(1);var offer=threshold.DealQuote("radish",new(1,7){Start=1,PartialFrom=7},true,0);  // ↳ Erst sieben von acht Radieschen erfüllen die vereinbarte Teilmenge.
+        Accept(threshold.SignDeal(offer));Accept(threshold.SetEveningPriority(true));Accept(threshold.Finish());  // ↳ Den echten Abholtag mit aktiver Personalregel erreichen.
+        var crop=threshold.F.Tiles.Single();crop.Age=crop.Definition.Days;int count=threshold.Game.HarvestUnits(crop);  // ↳ Die nötige Ergänzung aus dem wirklichen Ertrag des Beets ermitteln.
+        Check(count is >0 and <7&&offer.Units==8,"Kleine Ernte vor der Teilschwelle");Stock(threshold,"radish",6-count);threshold=Reload(threshold);  // ↳ Einschließlich Ernte zusammen sechs Stück, mit vollständigen Chargen.
+        Check(threshold.TaskRank("harvest",crop.Id).Rank==Valley.NormalRank&&threshold.RemainingDealWeeks()[0].Evening.ExpectedPickup==0,"Sechs Stück reichen nicht für eine Siebenerabholung");  // ↳ Die Ernte bleibt frei wählbar, erhält jedoch keinen automatischen Vorrang.
+        Stock(threshold,"radish",1);threshold=Reload(threshold);  // ↳ Das siebte Stück erreicht die Grenze genau.
+        Check(threshold.TaskRank("harvest",crop.Id).Why=="Abholung"&&threshold.RemainingDealWeeks()[0].Evening.ExpectedPickup==7,"Sieben Stück machen die Teilabholung möglich");  // ↳ Nur der jetzt wirksame zusätzliche Ertrag steigt in der Arbeitsliste auf.
+        Accept(threshold.Order("harvest",At(threshold,0)));Drain(threshold);Accept(threshold.Finish());  // ↳ Tatsächliche Ernte und Abgabe statt einer reinen Planzahl.
+        var bill=threshold.F.Reports[^1].Log;Check(bill.Sales.GetValueOrDefault("radish")==7&&bill.Expense.GetValueOrDefault("Vertragsstrafe")==offer.Penalty,"Sieben abgeholt, eine Strafe");  // ↳ Die vollständige Zusage ist dadurch noch nicht erfüllt.
+        Console.WriteLine("OK ABHOLVORRANG PERSONAL · sechs Stück unter der Schwelle, sieben nach Laden vorgezogen und mit einer Strafe abgeholt");  // ↳ Abgleich von Personalentscheidung und realer Zahlung.
+        Console.WriteLine("OK ABENDVORRANG · freiwillig, Station, trockene Nacht, Teilabholung, Laden und ein Schichtlohn");  // ↳ Den Kernweg im Prüfprotokoll belegen.
+    }  // ↳ Ende des Vorrangs vor dem Tageswechsel.
+    static void DeadlinePriority(){  // ↳ Einen späteren Wunsch gegen persönliche Stufe, Zonenwahl und Tagesgrenze abgleichen.
+        var v=Farm(3);int target=v.F.Tiles[^1].Id,other=v.F.Tiles[0].Id;  // ↳ Die weiter entfernte Arbeit erhält den früheren Termin.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetPersonRank("tomke","water",6));  // ↳ Die Person würde Gießen sonst nur bei freier Kapazität übernehmen.
+        Accept(v.Group([target]));Accept(v.SetZoneRank(v.S.Zones[0].Id,5));  // ↳ Auch die Hofliste würde dieses Ziel zurückstellen.
+        Check(!v.SetTaskDeadline("sow",target,30).Ok&&!v.SetTaskDeadline("water",target,29).Ok,"Unzulässige Fristen");  // ↳ Nur freie Arbeit und unterstützte Abstände zulassen.
+        Accept(v.SetTaskDeadline("water",target,120));int due=(int)v.F.Minutes+120;  // ↳ Den festen Zeitpunkt unabhängig von der Anzeige berechnen.
+        StaffTask Task()=>v.OpenStaffTasks().Single(t=>t.Tool=="water"&&t.Site==target);  // ↳ Die tatsächliche Aufgabe nach jedem Laden neu auflösen.
+        int Level()=>v.RankFor(v.Employee("tomke")!,Task());  // ↳ Die persönliche Priorität im tatsächlichen Betrieb prüfen.
+        Check(Task().Due==due&&Task().Rank==5&&Level()==6&&!v.SetTaskDeadline("water",target,120).Ok,"Niedrige Stufe vor der letzten Stunde");  // ↳ Eine frühe Frist startet noch keine Tätigkeit.
+        v.Advance(61);v=Reload(v);Check(Level()==2&&Task().Rank==2&&Task().Due==due,"Sehr hoch in der letzten Stunde nach Laden");  // ↳ Der Rest darf sich beim Laden nicht verlängern.
+        Accept(v.SetTaskDeadline("water",other,60));v.Advance(45);  // ↳ Das zweite Ziel liegt eine Minute später.
+        Check(Level()==1&&Task().Rank==1&&v.OpenStaffTasks()[0].Site==target,"Früheste Frist bei gleichem Rang");  // ↳ Beide liegen in den letzten 15 Minuten.
+        Accept(v.PinTask("water",other,true));Check(v.OpenStaffTasks()[0].Site==other,"Einzelziel vor Frist");Accept(v.PinTask("water",other,false));  // ↳ Die bewusste Vorziehung bleibt möglich.
+        var overnight=Reload(v);Accept(overnight.Finish());Check(Reload(overnight).S.Staff!.Deadlines==null,"Keine Fristen am Folgetag");  // ↳ Die Tagesgrenze darf keine alten Zusagen erben.
+        var late=Reload(v);late.Advance(1440-late.F.Minutes-20);Check(!late.SetTaskDeadline("water",target,30).Ok,"Keine Frist über Mitternacht");  // ↳ Das letzte zulässige Fenster ist vorbei.
+        var bad=Reload(v);bad.S.Staff!.Deadlines!["water "+target]=1440;  // ↳ Auch eine defekte Uhrzeit im gespeicherten Zustand erkennen.
+        try{ValleyStore.Encode(bad);Check(false,"Frist nach Mitternacht gespeichert");}catch(InvalidDataException){}  // ↳ Beim Speichern ablehnen.
+        Accept(v.SetTaskDeadline("water",other,0));Accept(v.Order("water",v.By(target)!.At));  // ↳ Handarbeit darf einen offenen Wunsch erfüllen.
+        Check(!v.SetTaskDeadline("water",target,30).Ok,"Keine zweite Vergabe bei eigener Arbeit");Drain(v);  // ↳ Die persönliche Arbeit darf durch den Wunsch nicht doppelt ausgelöst werden.
+        Check(Reload(v).S.Staff!.Deadlines==null,"Beide Fristen entfernt");  // ↳ Die erste Aufgabe wurde von Hand erledigt, die zweite Frist zurückgenommen.
+        Console.WriteLine("OK ARBEITSFRIST · Wunschzeit, zwei Anhebungen, Gleichstand, Handarbeit, Tageswechsel und Laden");  // ↳ Die Terminprüfung als eigenen Nachweis ausweisen.
+    }  // ↳ Ende der Fristenprobe.
+    static void ZonePriority(){  // ↳ Den Vorrang zwischen Hof, Zone, Person und einzeln vorgezogener Aufgabe prüfen.
+        var v=Farm(4);var ids=v.F.Tiles.Select(t=>t.Id).ToArray();  // ↳ Vier offene, noch nicht vergebene Gießarbeiten.
+        Accept(v.Group([ids[0],ids[1]]));Accept(v.Group([ids[1],ids[2]]));  // ↳ Ein Beet liegt in beiden Zonen.
+        int first=v.S.Zones[0].Id,second=v.S.Zones[1].Id;  // ↳ Die Kennungen bleiben beim Laden erhalten.
+        v=Reload(v);Check(v.S.Zones.All(z=>z.Rank==0),"Alte Zonen folgen dem Hof");  // ↳ Der neue Wert fehlt bei der Hofvorgabe.
+        Check(!v.SetZoneRank(first,-1).Ok&&!v.SetZoneRank(first,7).Ok&&!v.SetZoneRank(v.Home.Id,1).Ok,"Ungültige Auswahl verworfen");  // ↳ Ein Bauwerk ist keine Zone.
+        Accept(v.SetZoneRank(first,6));Accept(v.SetZoneRank(second,2));  // ↳ Die höchste Stufe der überlappenden Zonen soll gelten.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetPersonRank("tomke","harvest",2));  // ↳ Eine persönliche Erntestufe betrifft das Gießen nicht.
+        Accept(v.SetDuties("tomke",v.Employee("tomke")!.Duties,false));Accept(v.BookShift("tomke",v.F.Day,480,360));  // ↳ Zunächst keine automatische Vergabe zulassen.
+        Until(v,()=>v.Employee("tomke")!.OnDuty,"Dienst für die Zonen");v.Advance(185);v=Reload(v);  // ↳ Die niedrige Aufgabe muss nach drei Stunden aufsteigen.
+        StaffTask Water(int index)=>v.OpenStaffTasks().Single(t=>t.Tool=="water"&&t.Site==ids[index]);  // ↳ Nach jeder Änderung mit der aktuellen Auswahl rechnen.
+        int Tomke(int index)=>v.RankFor(v.Employee("tomke")!,Water(index));  // ↳ Die tatsächliche Personalstufe zur Prüfung heranziehen.
+        Check(Tomke(0)==5&&Tomke(1)==2&&Tomke(2)==2&&Tomke(3)==4&&Water(1).Why=="Zone 2","Wartezeit, Überlappung und freie Hofstufe");  // ↳ Das gemeinsame Beet kommt nur einmal vor.
+        Accept(v.SetPersonRank("tomke","water",3));Check(Tomke(1)==3,"Eigene Stufe vor der Zone");  // ↳ Die persönliche Vorgabe ersetzt die Zone.
+        Accept(v.SetZoneRank(second,1));Accept(v.PinTask("water",ids[3],true));Check(Tomke(3)==1,"Einzelauftrag vor eigener Stufe");  // ↳ Eine Vorziehung bleibt wirksam.
+        Accept(v.SetPersonRank("tomke","water",0));Accept(v.SetDuties("tomke",v.Employee("tomke")!.Duties,true));  // ↳ Jetzt gilt wieder die Zonenwahl.
+        Until(v,()=>v.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"),"Zonenvergabe");  // ↳ Den ersten wirklichen Auftrag beobachten.
+        Check(v.Employee("tomke")!.Body.Jobs.First(j=>j.Tool=="water").Id==ids[3],"Einzelauftrag vor Sofort-Zone");  // ↳ Ein einzelnes Ziel muss trotz gleichrangiger Zone zuerst kommen.
+        Accept(v.SetZoneRank(second,0));Check(Tomke(1)==6&&Tomke(2)==4,"Zone folgt wieder der Hofstufe");  // ↳ Ohne Überschreibung bleibt am gemeinsamen Beet noch die erste Zone.
+        foreach(int bad in new[]{-1,7}){  // ↳ Auch versteckte ungültige Vorgaben im Spielstand abweisen.
+            var damaged=Reload(v);damaged.S.Zones[0].Rank=bad;  // ↳ Eine fremde Stufe simulieren.
+            try{ValleyStore.Encode(damaged);Check(false,"Ungültige Zonenstufe im Spielstand");}catch(InvalidDataException){}  // ↳ Speichern muss vor der Übernahme scheitern.
+        }  // ↳ Ende der ungültigen Stufen.
+        Console.WriteLine("OK ZONENRANG · zwei überlappende Zonen, persönliche Stufe, Einzelziel, Wartezeit und Laden");  // ↳ Den echten Dienstbeginn und die Vergabe zusammen nachweisen.
+    }  // ↳ Ende des Zonenvergleichs.
+    static void FirstShiftProof(){  // ↳ Ein gemeinsamer Zeitschritt kann zwei Dienstbeginne enthalten.
+        var farm=Farm(1);  // ↳ Zwei Aushilfen sollen an einem Tag starten.
+        int minute=(int)Math.Ceiling(farm.F.Minutes/5)*5+5;  // ↳ Zwischen den Schichten liegen fünf Minuten.
+        foreach(string key in new[]{"tomke","enno"}){  // ↳ Die erste Schicht beginnt vor der zweiten.
+            Accept(farm.Engage(key,Contract.Aushilfe));Accept(farm.SetDuties(key,0,false));  // ↳ Keine Ernte darf die Chronik zwischenzeitlich auslösen.
+            Accept(farm.BookShift(key,farm.F.Day,minute,120));minute+=5;  // ↳ Beide Löhne werden erst bei Dienstbeginn fällig.
+        }  // ↳ Ende der Schichtplanung.
+        decimal? spent=null;  // ↳ Die gesamte Auszahlung beider Schichten vergleichen.
+        foreach(double dt in new[]{600d,1d,1d/15,1d/60}){  // ↳ Auch beide Schichten in einem Sprung antreten lassen.
+            var v=Reload(farm);  // ↳ Beide Schichten sind noch vorgemerkt.
+            for(double left=(minute-v.F.Minutes)/Valley.ClockRate;left>1e-8;){double span=Math.Min(left,dt);v.Advance(span);left-=span;}  // ↳ Bis fünf Minuten nach dem zweiten Dienstbeginn vorrücken.
+            spent??=Wages(v);  // ↳ Die erste Schrittlänge dient als Vergleich.
+            Check(v.Payroll.Count==2&&spent>0&&Wages(v)==spent&&v.F.Money==farm.F.Money-spent,"Beide Löhne beim Dienstantritt");  // ↳ Jeder Lohn ist genau einmal bezahlt.
+            Check(v.Annals.Honours.SingleOrDefault(h=>h.Id=="schicht_1") is {Proof:1,Day:1},"Erste Schicht vor zweitem Dienstbeginn");  // ↳ Der zweite Dienstbeginn darf den ersten Beleg nicht verändern.
+        }  // ↳ Ende des Vergleichs am selben Kalendertag.
+    }  // ↳ Ende der Probe zum Ehrungszeitpunkt.
+    static void SharedHomeWage(){  // ↳ Bei einer gemeinsamen Rückfahrt darf kein Cent doppelt auf zwei Ernten landen.
+        int odd=0;  // ↳ Mindestens eine Fahrt muss einen unteilbaren Restcent aufweisen.
+        foreach(string key in new[]{"enno","tomke"})foreach(bool backwards in new[]{false,true}){  // ↳ Unterschiedliche Stundenlöhne und Heimwege abdecken.
+            var start=Farm(2,seed:key=="enno"?263u:67u);Ripen(start);  // ↳ Zwei echte Radieschenbeete in einer Ladung zum Haus bringen.
+            Accept(start.Engage(key,Contract.Aushilfe));Accept(start.SetDuties(key,0,false));  // ↳ Nur die beiden ausgewählten Ernten erledigen lassen.
+            Accept(start.BookShift(key,start.F.Day,300,120));Until(start,()=>start.Employee(key)!.OnDuty,"Sammelfahrt im Dienst");  // ↳ Die Schicht bezahlt den Lohn einmalig.
+            foreach(var bed in start.F.Tiles.OrderBy(t=>backwards?-t.Id:t.Id))Accept(start.AssignStaff(key,"harvest",bed.Id));  // ↳ Die Reihenfolge bestimmt den letzten Abholort.
+            decimal[]? wages=null;  // ↳ Die gesamten Lohnanteile beider Chargen nach der Heimfahrt vergleichen.
+            foreach(double step in new[]{1d/60,1d/15,1,60}){  // ↳ Ein einziger Zeitaufruf kann beide Ernten enthalten.
+                var shift=Reload(start);  // ↳ Die gleiche begonnene Schicht mit offenen Aufträgen laden.
+                for(double left=60;left>1e-8;){double span=Math.Min(step,left);shift.Advance(span);left-=span;}  // ↳ Eine Stunde in unterschiedlichen Schritten verfolgen.
+                var first=shift.Annals.Honours.SingleOrDefault(h=>h.Id=="ernte_1");  // ↳ Direkt nach Ablauf der Stunde prüfen, ohne einen weiteren Zeitschritt.
+                Check(first is {Proof:1}&&first.Day==start.F.Day,$"Erste Ernte {key}, Schritt {step}, Beleg {first}");  // ↳ Auch im langen Schritt muss die erste Ernte den ersten Punkt auslösen.
+                decimal[] costs=shift.Books.Lots.OrderBy(x=>x.Key).Select(x=>x.Value.Parts.GetValueOrDefault(Valley.LabourPart)).ToArray();  // ↳ Ernte und Rückweg je Charge einbeziehen.
+                wages??=costs;Check(costs.Length==2&&costs.All(x=>x>0)&&costs.SequenceEqual(wages),"Lohn je Charge unabhängig vom Takt");  // ↳ Beide Chargen müssen ihren genauen Arbeitslohn tragen.
+                Check(Reload(shift).Annals.Honours.Single(h=>h.Id=="ernte_1")==first,"Erste Ernte bleibt einmalig");  // ↳ Der gespeicherte Beleg bleibt erhalten.
+            }  // ↳ Ende des gemeinsamen Vergleichs von Chronik und Arbeitslohn.
+            decimal[]? reference=null;  // ↳ Die Centbeträge unter drei Schrittlängen vergleichen.
+            foreach(double dt in new[]{.37,1d/15,1d/60}){  // ↳ Einen groben und zwei übliche Bildtakte verwenden.
+                var v=Reload(start);Worker Person()=>v.Employee(key)!;  // ↳ Bei jedem Laden die aktuelle Arbeitskraft ermitteln.
+                for(int i=0;i<6000&&Person().Body.Jobs.FirstOrDefault()?.Tool!="deliver";i++)v.Advance(dt);  // ↳ Bis zum echten Rücktransport arbeiten.
+                Check(v.LoadUnits(Person())==2&&Person().Load?.Count==2,"Zwei Chargen auf dem Weg zum Haus");  // ↳ Eine einzelne Charge würde den Rundungsfall nicht prüfen.
+                if(dt<.3)v=Reload(v);  // ↳ Den Transport auch unterwegs speichern und fortsetzen.
+                var load=Person().Load!.ToArray();double before=Person().Busy;decimal cash=v.F.Money;  // ↳ Nur den Rückweg vom letzten Beet bis zum Haus messen.
+                decimal Labour(int id)=>v.Books.Lots[id].Parts.GetValueOrDefault(Valley.LabourPart);  // ↳ Vom bestehenden Erntelohn jeder Charge ausgehen.
+                var paid=load.Select(Labour).ToArray();decimal unused=v.Earnings(1).IdleLabour;  // ↳ Den noch nicht zugerechneten Schichtlohn festhalten.
+                for(int i=0;i<6000&&Person().Load!=null;i++)v.Advance(dt);  // ↳ Den Transport ohne weitere Aufträge beenden.
+                decimal amount=Euro.Round(Person().Rate*Decimals.From(Person().Busy-before)/60m);  // ↳ Die tatsächlich gearbeiteten Minuten einmal auf Cent runden.
+                decimal[] split=load.Select((id,i)=>Labour(id)-paid[i]).ToArray();  // ↳ Den Zugang in beiden Chargen getrennt nachrechnen.
+                Check(amount>0&&split.Sum()==amount&&Math.Abs(split[0]-split[1])<=.01m,$"Rückfahrt {key}, umgekehrt {backwards}, Lohn {amount}, verteilt {split[0]} und {split[1]}");  // ↳ Nur ein ungerader Cent darf die Chargen unterscheiden.
+                Check(Person().Load==null&&v.F.Money==cash&&v.Payroll.Count==1&&v.Earnings(1).IdleLabour==unused-amount,"Einmaliger Lohn und Leerlauf nach Rückfahrt");  // ↳ Die Verteilung ist keine zweite Auszahlung.
+                reference??=split;Check(split.SequenceEqual(reference),"Lohnanteile nach Laden und Bildwechsel");  // ↳ Keine Schwankung durch andere Zeitschritte dulden.
+                decimal stored=load.Sum(Labour);  // ↳ Beide Chargen tragen den Lohn ihrer vollständigen Arbeitskette.
+                Check(v.ProductResultOf("radish",1)?.StoredLabour==stored,"Lohn vor dem Tageswechsel");  // ↳ Für die neue Hofbuchzeile gelten die unveränderten Chargen.
+                Accept(v.Finish());v=Reload(v);  // ↳ Den Dienst ohne weitere Aufgaben abschließen und am Folgetag laden.
+                Check(v.Earnings(1).IdleLabour==0&&v.Earnings(2).IdleLabour==unused-amount&&v.ProductResultOf("radish",1)?.StoredLabour==stored,"Vortagslohn im Bestand, kein zweiter Schichtlohn");  // ↳ Die Tagesfilter dürfen die Buchung weder verschieben noch wiederholen.
+                if(amount*100%2!=0)odd++;  // ↳ Den Rundungsfall explizit zählen.
+            }  // ↳ Ende des Taktvergleichs.
+        }  // ↳ Ende der verschiedenen Schichten.
+        Check(odd>0,"Ungerader Cent beim Laden fehlt");  // ↳ Beim Ändern der Laufzeiten eine aussagekräftige Probe erhalten.
+        Console.WriteLine("OK SAMMELLOHN · zwei Chargen, zwei Schichten, beide Heimwege, vier Bildtakte, erste Ernte, einmalige Centverteilung und Laden");  // ↳ Die Kontrolle separat im Nachweis aufführen.
+    }  // ↳ Ende der Bestands- und Lohnprobe.
     static void WorkFrames(){  // ↳ BP-024.06 · Vergleicht dieselbe Bewässerung vom Schichtbeginn bis nach Dienstende.
         var farm=Farm(3);  // ↳ Drei trockene Beete erfordern mehrere Wege mit der Kanne.
         int start=(int)Math.Ceiling(farm.F.Minutes/5)*5+5;  // ↳ Wählt eine freie Schicht in wenigen Spielminuten.
@@ -1705,7 +1878,55 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         double hand=RunCare(false,false),round=RunCare(false,true),team=RunCare(true,false);  // ↳ Drei unabhängige Auftragswege auf demselben Hof.
         Console.WriteLine($"OK PFLEGEVERGLEICH · Welt 263 · Tag 1 · 5 Gaben, 19 von 20 l, 1 Beet gejätet · Spielminuten ab 08 Uhr einzeln {hand:F2}, Morgenrunde {round:F2}, Personal {team:F2} · Lohn 0 / 0 / 22,32 € · Kanne, Laden und beide Schichtenden");  // ↳ Berichtet Messwerte ohne Schluss auf den Bedienaufwand.
     }  // ↳ Ende des Pflegevergleichs.
+    static void CareShifts(){  // ↳ Vom Dreitagesplan bis zu den tatsächlich ausgeführten Pflegeschichten.
+        var v=Farm(1);  // ↳ Eigenes fertig gesätes Beet ohne offenen Spielerauftrag.
+        Accept(v.Engage("tomke",Contract.Teilzeit,0b0001110,480));  // ↳ Dienstag bis Donnerstag ab acht Uhr.
+        var w=v.Employee("tomke")!;  // ↳ Nur diese Person übernimmt Pflege.
+        int mask=(1<<Array.IndexOf(Valley.StaffTools,"water"))|(1<<Array.IndexOf(Valley.StaffTools,"weed"));  // ↳ Keine anderen Pflichten.
+        Accept(v.SetDuties(w.Key,mask,false));  // ↳ Bei manueller Zuteilung bleibt die Schicht bestehen.
+        Check(v.PlannedCare(w,2) is {Plan.Start:480,Water:false,Weed:false},"Manuelle Schicht");  // ↳ Noch keine selbstständige Pflege.
+        Accept(v.SetDuties(w.Key,mask,true));  // ↳ Jetzt täglich selbstständig prüfen.
+        Accept(v.SaveMorningSettings(new(Water:CareWater.Aus)));  // ↳ Die Gießsperre gilt auch im Personalplan.
+        Check(v.PlannedCare(w,2) is {Water:false,Weed:true},"Gießen gesperrt");  // ↳ Jäten bleibt möglich.
+        Accept(v.SaveMorningSettings(new()));  // ↳ Normale bedarfsgerechte Wassermenge.
+        var before=ValleyStore.Encode(v);  // ↳ Weder Arbeit noch Kosten allein durch Aufrufen.
+        Check(Enumerable.Range(2,3).All(d=>v.PlannedCare(w,d) is {Plan:{Start:480,Minutes:240},Water:true,Weed:true})&&  // ↳ Drei echte Teilzeitschichten mit beiden Aufgaben.
+            v.PlannedCare(w,8)==default&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau ohne Buchung");  // ↳ Außerhalb des Zeitraums kein Plan.
+        w.Holidays=1;Accept(v.GrantLeave(w.Key,3));  // ↳ Mittlere Schicht nachträglich freigeben.
+        for(int day=2;day<=4;day++){  // ↳ Gleiche Bedarfslage vor, während und nach dem Urlaub.
+            v=Reload(v);w=v.Employee("tomke")!;  // ↳ Die nächste Schicht aus dem gespeicherten Plan neu bestimmen.
+            var care=v.PlannedCare(w,day);  // ↳ Morgenprognose vor dem Tageswechsel.
+            Check(care.Water==(day!=3)&&care.Weed==care.Water&&care.Plan?.Kind==(day==3?"Urlaub":"Schicht"),"Pflegedienst nach Laden");  // ↳ Urlaub sperrt beide Tätigkeiten.
+            v.F.Forecast="sun";Accept(v.Finish());v.FlushNotes();  // ↳ Keine Hilfe durch Regen.
+            var bed=v.F.Tiles.Single();bed.Soil.Moisture=10;bed.Weed=true;  // ↳ Vergleichbarer echter Bedarf am Morgen.
+            Clock(v,725);  // ↳ Die Simulation arbeitet ohne Handauftrag bis nach Schichtende.
+            Check(v.F.Day==day&&v.Game.Wet(bed)==care.Water&&bed.Weed!=care.Weed&&v.Payroll.Count==day-1&&  // ↳ Zwei aktive Tage und eine echte Lücke.
+                v.Payroll.Last().Kind==care.Plan!.Kind&&v.CanHolder==null,"Pflege und Lohn an Tag "+day);  // ↳ Auch im Urlaub nur ein Lohn.
+        }  // ↳ Ende des Dreitagesvergleichs.
+        Console.WriteLine("OK PFLEGEDIENST · 3 Tage mit Laden, Gießen und Jäten vor und nach Urlaub, 3 Löhne, manuelle Zuteilung und Gießsperre");  // ↳ Eigener Nachweis für die Ausführung.
+    }  // ↳ Ende der Schichtprobe.
+    static void PersonalOrder(){  // ↳ Eine freie, eine blockierte und eine bereits begonnene Aufgabe derselben Person vergleichen.
+        var v=Farm(3);v.F.Tiles[0].Weed=true;Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Ein Standort eignet sich für Jäten und Gießen.
+        var w=v.Employee("tomke")!;int duties=w.Duties;Accept(v.SetDuties(w.Key,duties,false));  // ↳ Die Prüfung selbst darf die Automatik nicht starten.
+        Accept(v.SetPersonRank(w.Key,"water",1));Accept(v.SetAreaRank("care",2));  // ↳ Persönliche Stufe vor der Wahl des Hofs.
+        Check(v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0},"Keine Vergabe vor Schichtbeginn");  // ↳ Keine unverbindliche Rangliste als wirksame Schicht darstellen.
+        Accept(v.BookShift(w.Key,v.F.Day,300,360));Until(v,()=>w.OnDuty,"Beginn der persönlichen Reihenfolge");  // ↳ Die Untersuchung verwendet eine echte Zusage und Lohnabrechnung.
+        int dry=v.PreviewDuty(w.Key).Next!.Site;var saved=ValleyStore.Encode(v);  // ↳ Den freien Ausgangszustand für einen Vergleich festhalten.
+        Check(v.PreviewDuty(w.Key) is {Next.Tool:"water",Rank:1,Why:"eigene Stufe",Skipped:null}&&saved.SequenceEqual(ValleyStore.Encode(v)),"Vorschau vergibt nichts");  // ↳ Die eigene Wahl ist weder zusätzlicher Lohn noch Auftrag.
+        Accept(v.Order("water",At(v,2)));v=Reload(v);w=v.Employee("tomke")!;  // ↳ Die Kanne bleibt bei der Hofleitung, das erste Beet dagegen frei.
+        var next=v.PreviewDuty(w.Key);Check(next is {Next.Tool:"weed",Rank:2,Why:"Hofstufe",Skipped.Tool:"water"}&&next.Block.Contains("Gießkanne"),"Kanne überspringen");  // ↳ Eine niedrigere freie Tätigkeit statt des blockierten Auftrags erklären.
+        v.Cancel();Check(v.PreviewDuty(w.Key).Next?.Site==dry,"Freigegebene Kanne");  // ↳ Die Sperre muss unmittelbar nach Abbruch verschwinden.
+        Accept(v.SetDuties(w.Key,0,true));Check(v.PreviewDuty(w.Key).Next==null,"Ohne Zuständigkeit keine Vergabe");  // ↳ Die Stufe allein genügt nicht.
+        Accept(v.SetDuties(w.Key,duties,true));v=Reload(v);w=v.Employee("tomke")!;  // ↳ Erst jetzt die bestätigte Automatik arbeiten lassen.
+        Until(v,()=>w.Body.Jobs.Any(j=>j.Tool=="water"),"Persönlicher Arbeitsbeginn");  // ↳ Die reguläre Suche zur nächsten vollen Fünf-Minuten-Grenze abwarten.
+        Check(w.Body.Jobs.First(j=>j.Tool=="water").Id==dry&&v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0}&&v.Payroll.Count==1,"Gewählte Vergabe, laufender Auftrag und ein Lohn");  // ↳ Keine neue Vergabe während der laufenden Arbeit.
+        Console.WriteLine("OK PERSÖNLICHE FOLGE · persönliche Stufe, belegte Kanne, freie Pflege, Zuständigkeit, Abbruch und Laden");  // ↳ Vorschau und reguläre Vergabe sind über denselben Auftrag verbunden.
+    }  // ↳ Der Ausgangshof benötigt keine zusätzlichen Speicherfelder.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        FirstShiftProof();  // ↳ Den Beleg der ersten Schicht unabhängig von der Bildrate prüfen.
+        PersonalOrder();  // ↳ Die individuelle Arbeitsfolge mit und ohne Freigabe prüfen.
+        SharedHomeWage();  // ↳ Gemeinsame Arbeitszeit im Lager vor den übrigen Schichtproben prüfen.
+        CareShifts();  // ↳ Vorschau und tatsächliche Diensttage abgleichen.
         StudyReservations();  // ↳ Prüft die Teilübergabe vor dem Start eines Beetvergleichs.
         CareComparison();  // ↳ Vergleicht denselben Saatbestand von Hand, in der Morgenrunde und mit zwei Aushilfen.
         CutHandover();  // ↳ Prüft die Übernahme eines Rückschnitts.
@@ -1733,8 +1954,12 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Sowing();  // ↳ Ruft Sowing auf
         Foreman();  // ↳ Ruft Foreman auf
         MiraDays();  // ↳ Ruft MiraDays auf
+        ContractCover();  // ↳ Den Ausfall gegen die echte Vertragsbuchung stellen.
         StandIn();  // ↳ Ruft StandIn auf
         Ranks();  // ↳ Ruft Ranks auf
+        ZonePriority();  // ↳ Die zusätzliche Zonenwahl nach der unveränderten Hof- und Personenprobe prüfen.
+        DeadlinePriority();  // ↳ Die heutige Frist gegen eine unabhängige Zonenstufe prüfen.
+        EveningOrder();  // ↳ Die Regel am eigenen Hof bleibt auf Wunsch abschaltbar.
         Urge();  // ↳ Prüft Überstundenvorschläge vor und nach dem Laden.
     }  // ↳ Ende von Run
 }  // ↳ Ende von WorkforceTests

@@ -1,0 +1,277 @@
+using Bloom;  // ↳ Importiert Bloom
+using Godot;  // ↳ Importiert Godot
+
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
+
+// Weidetiere (BP-052.02, BP-052.04, BP-054.01, BP-048.02): Fenster am Offenstall, Zeile in der Hofübersicht und gezeichnete Symbole.
+// Jede Arbeit nutzt PreviewHerding und Herding aus dem Kern, das Fenster rechnet nichts selbst.
+public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
+{  // ↳ Beginn von Hud
+    bool foldProducts;  // ↳ Zeigt im Offenstall die Seite „Verarbeitung“ statt „Tiere“.
+    int foldGive,foldSite;  // ↳ Tier, dessen Abgabe gerade bestätigt werden soll, und der zuletzt gezeigte Stall.
+    internal bool FoldProductsShown=>foldProducts;  // ↳ Für die Proben: Ist die Seite „Verarbeitung“ offen?
+    internal const string FoldLink="Tiere versorgen";  // ↳ Verweis der Weltkarte am Offenstall, auch für die Prüfung des Menüs.
+
+    // Symbole für Offenstall, Schaf, Ziege, Heu und die vier Waren. Mittelpunkt x, y, Kantenlänge size wie die Bildsymbole.
+    void FoldIcon(string key,float x,float y,float size)  // ↳ Wird aus Icon aufgerufen.
+    {  // ↳ Beginn von FoldIcon
+        float s=size/100;  // ↳ Alle Maße beziehen sich auf ein Feld von 100 Punkten.
+        void Part(float a,float b,float w,float h,string html,int corners=6)=>  // ↳ Ein abgerundetes Rechteck relativ zur Mitte.
+            Box(x+a*s,y+b*s,w*s,h*s,new Color(html),Math.Max(1,(int)(s*corners)));  // ↳ Gleiche Zeichenweise wie das Einmachglas.
+        void Dot(float a,float b,float r,string html)=>DrawCircle(new(x+a*s,y+b*s),r*s,new Color(html));  // ↳ Ein Kreis relativ zur Mitte.
+        switch(key){  // ↳ Je Schlüssel ein eigenes Bild.
+            case "schaf":  // ↳ Wolliges Schaf mit dunklem Kopf.
+                foreach(float lx in new[]{-24f,-10f,10f,22f})Part(lx,14,6,26,"2f2925",2);  // ↳ Vier Beine.
+                foreach(var (a,b,r) in new[]{(-22f,-2f,20f),(-4f,-10f,22f),(14f,-2f,20f),(-6f,8f,20f),(10f,8f,18f)})Dot(a,b,r,"e9e3d3");  // ↳ Wollwolke.
+                Part(26,-24,20,24,"2f2925",8);Part(22,-24,8,8,"2f2925",3);  // ↳ Kopf und Ohr.
+                Dot(36,-16,2.5f,"f6f1e1");return;  // ↳ Auge.
+            case "ziege":  // ↳ Rehbraune Ziege mit Hörnern und Bart.
+                foreach(float lx in new[]{-26f,-12f,10f,22f})Part(lx,10,6,32,"5b4330",2);  // ↳ Vier Beine.
+                Part(-32,-14,62,30,"b9875a",12);  // ↳ Rumpf.
+                Part(20,-38,12,28,"b9875a",4);Part(24,-48,24,16,"b9875a",6);  // ↳ Hals und Kopf.
+                DrawLine(new(x+28*s,y-48*s),new(x+18*s,y-62*s),new Color("3b2f25"),3*s,true);  // ↳ Horn.
+                Part(40,-34,4,10,"5b4330",1);Dot(38,-44,2.5f,"1d1712");return;  // ↳ Bart und Auge.
+            case "heu":  // ↳ Kleinballen mit zwei Schnüren.
+                Part(-40,-22,80,48,"b9a55c",8);Part(-40,-22,80,10,"cdbb72",6);  // ↳ Ballen mit heller Oberseite.
+                Part(-22,-22,5,48,"8b6a3c",2);Part(18,-22,5,48,"8b6a3c",2);return;  // ↳ Bindegarn.
+            case "milch":  // ↳ Milchflasche mit rotem Verschluss.
+                Part(-16,-30,32,66,"cfd8d4",12);Part(-13,-24,26,58,"f8f6ee",10);  // ↳ Glas und Milch.
+                Part(-8,-44,16,16,"cfd8d4",5);Part(-9,-50,18,8,"c0392b",3);  // ↳ Hals und Verschluss.
+                Part(-12,0,24,16,"9fc1d0",3);return;  // ↳ Etikett.
+            case "kaese":  // ↳ Runder Frischkäse mit Anschnitt.
+                Part(-40,-10,80,34,"e8dcc0",14);Part(-36,-16,72,30,"f6f1e1",14);  // ↳ Papier und Laib.
+                Part(-6,-16,26,30,"fffaf0",6);Dot(-20,-2,3,"e0d4b8");Dot(26,4,3,"e0d4b8");return;  // ↳ Anschnitt und Kräuter.
+            case "joghurt":  // ↳ Joghurtglas mit Deckel.
+                Part(-20,-24,40,54,"cfd8d4",10);Part(-17,-18,34,45,"fbf8f0",8);  // ↳ Glas und Joghurt.
+                Part(-22,-32,44,10,"6f8796",3);Part(-14,2,28,13,"e8dcc0",3);return;  // ↳ Deckel und Etikett.
+            case "wolle":  // ↳ Lockerer Wollballen.
+                foreach(var (a,b,r) in new[]{(-18f,6f,22f),(6f,-6f,24f),(20f,10f,18f),(-4f,16f,18f)})Dot(a,b,r,"ece6d6");  // ↳ Vlieswolke.
+                Dot(-8,-4,8,"f8f4ea");return;  // ↳ Lichtpunkt.
+            case "garn":  // ↳ Garnstrang mit Banderole.
+                Part(-40,-16,80,32,"8fa7b8",16);for(int i=-3;i<=3;i++)DrawLine(new(x+(i*10-6)*s,y-16*s),new(x+(i*10+6)*s,y+16*s),new Color("6f8796"),2*s,true);  // ↳ Gedrehter Strang.
+                Part(-8,-19,16,38,"f2ede0",3);return;  // ↳ Banderole.
+        }  // ↳ Ende der Waren und Tiere.
+        // Offenstall: Pultdach, dunkle Rückwand, Zaun und ein Schaf davor.
+        Part(-46,-30,92,10,"66706f",3);Part(-42,-22,84,40,"7a5233",4);Part(-38,-16,76,30,"3b2a1d",3);  // ↳ Dach, Wände und offener Innenraum.
+        Part(-30,-4,40,10,"b9a55c",3);  // ↳ Heu in der Raufe.
+        Part(-48,24,96,5,"8a6a48",2);Part(-48,34,96,5,"8a6a48",2);  // ↳ Zaunlatten.
+        foreach(var (a,b,r) in new[]{(14f,12f,10f),(24f,8f,11f),(32f,12f,9f)})Dot(a,b,r,"e9e3d3");  // ↳ Ein Schaf im Auslauf.
+        Part(36,0,8,9,"2f2925",3);  // ↳ Kopf des Schafs.
+    }  // ↳ Ende von FoldIcon
+
+    // Die Kamera geht nah an den Stall heran, mit Blick in den Auslauf.
+    void VisitFold(Site b){  // ↳ Wie Visit in der Hofübersicht.
+        App.Open("");  // ↳ Fenster schließen.
+        var front=Vector3.Back.Rotated(Vector3.Up,-Mathf.DegToRad(b.Degrees));  // ↳ Richtung des Tors.
+        View.Focus(WorldView.Locate(b)+front*1.4f,9f);  // ↳ Etwas vor den Stall schauen.
+        View.Pitch=.55f;View.Yaw=-Mathf.DegToRad(b.Degrees)+.3f;  // ↳ Schräg von vorn.
+    }  // ↳ Ende von VisitFold
+
+    // Einstieg aus der Hofsuche: der erste eigene Offenstall, sonst gleich die Planung eines Standorts.
+    void OpenPasture(){  // ↳ Wird von der Hofsuche aufgerufen.
+        var first=S.Sites.Where(b=>b.Kind==Pasture.Kind&&b.Owner==0).OrderBy(b=>b.Id).FirstOrDefault();  // ↳ Niedrigste Nummer zuerst wie im Fenster.
+        if(first==null){App.StartBuilding(Pasture.Kind);App.Bays=App.DepthRows=1;return;}  // ↳ Ohne Stall beginnt gleich die Planung des Standorts.
+        App.Open("flock");App.Selected=first.Id;  // ↳ Dasselbe Fenster wie über die Zeile in der Hofübersicht.
+    }  // ↳ Ende von OpenPasture
+
+    // Kurzer Zustand für Hofübersicht und Fenster, das Dringendste zuerst.
+    string FoldHint(Herd h,FoldView view){  // ↳ Ein Satz je Stall.
+        if(h.Animals.Count==0)return h.Dung>0?"Leer   ·   Einstreu ausmisten":"Leer   ·   Platz für vier Tiere";  // ↳ Leerer Stall.
+        if(h.Short>0)return "Zu wenig Futter in der letzten Nacht";  // ↳ Hunger zuerst.
+        if(h.Thirst>0||h.Trough<h.Animals.Sum(a=>a.Profile.Water))return "Tränke nachfüllen";  // ↳ Durst oder zu wenig Wasser für die nächste Nacht.
+        if(view.HayDays is >=0 and <3&&F.Season>=2)return view.HayDays==1?"Heu für 1 Tag":$"Heu für {view.HayDays} Tage";  // ↳ Wintervorrat.
+        if(h.Dirty)return "Einstreu verschmutzt";  // ↳ Ausmisten.
+        return $"Wohlbefinden {h.Joy} %   ·   Weide {Pasture.Weight(view.Grass)}";  // ↳ Gewöhnlicher Stand.
+    }  // ↳ Ende von FoldHint
+
+    // Zeile eines Offenstalls in der Hofübersicht, gleich aufgebaut wie Stall, Küche und Teich.
+    void FoldRow(Site b,int y){  // ↳ Aufruf aus FarmWindow.
+        if(V.HerdAt(b.Id) is not {} h||V.ViewFold(b.Id) is not {} view)return;  // ↳ Nur eigene Offenställe.
+        bool warning=h.Animals.Count>0&&(h.Short>0||h.Thirst>0||h.Dirty||h.Trough<h.Animals.Sum(a=>a.Profile.Water));  // ↳ Hunger, Durst oder Schmutz sind dringend.
+        Box(208,y,751,76,warning?new("fce8d3"):new("edf0e7"),13);  // ↳ Hintergrund der Zeile.
+        Icon(Pasture.Kind,248,y+38,53);  // ↳ Gezeichneter Offenstall.
+        int sheep=h.Animals.Count(a=>a.Kind=="schaf"),goats=h.Animals.Count-sheep;  // ↳ Tiere nach Art.
+        T(b.Spec.Name+"   /   "+(h.Animals.Count==0?"ohne Tiere":$"{sheep} {(sheep==1?"Schaf":"Schafe")}  ·  {goats} {(goats==1?"Ziege":"Ziegen")}"),290,y+24,389,19,Ink);  // ↳ Name und Bestand.
+        T(FoldHint(h,view),290,y+53,389,17,warning?Rust:Green);  // ↳ Nächster Schritt.
+        LinkButton(696,y+16,118,44,"Ansehen",()=>VisitFold(b),control:"Ansehen "+b.Id);  // ↳ Kamera zum Stall.
+        Button(824,y+16,120,44,"Öffnen",()=>{App.Open("flock");App.Selected=b.Id;},false,control:"Betreten "+b.Id);  // ↳ Öffnet das Fenster am Offenstall.
+    }  // ↳ Ende von FoldRow
+
+    void PastureWindow(Site stall)  // ↳ Fenster der Tierhaltung für einen Offenstall.
+    {  // ↳ Beginn von PastureWindow
+        if(V.HerdAt(stall.Id) is not {} h||S.Pasture is not {} p||V.ViewFold(stall.Id) is not {} view)return;  // ↳ Ohne Tiergruppe kein Fenster.
+        if(foldSite!=stall.Id){foldSite=stall.Id;foldGive=0;foldProducts=false;}  // ↳ Jeder neue Stall beginnt auf der Seite „Tiere“ ohne offene Abgabe.
+        var stalls=S.Sites.Where(b=>b.Kind==Pasture.Kind&&b.Owner==0).OrderBy(b=>b.Id).ToList();  // ↳ Alle eigenen Offenställe.
+        int number=stalls.FindIndex(b=>b.Id==stall.Id)+1;  // ↳ Laufende Nummer wie bei den Ställen.
+        bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;  // ↳ Arbeiten nur bei freier Figur.
+        void Work(int site,string tool,string key="",int grade=0,int units=0){if(App.Act(V.Herding(site,tool,key,grade,units))){foldGive=0;App.Open("");}}  // ↳ Vormerken und das Fenster schließen, damit die Figur losgeht.
+        HerdQuote Ask(string tool,string key="",int units=0)=>V.PreviewHerding(stall.Id,tool,key,0,units);  // ↳ Dieselbe Vorschau wie im Kern.
+        string? Block(HerdQuote q)=>q.Ok?null:q.Problem;  // ↳ Grund aus dem Kern oder frei.
+        void Metric(int x,string label,string value){  // ↳ Kennzahl im Fensterkopf wie im Hühnerstall.
+            DrawLine(new(x-16,95),new(x-16,144),Line,1.5f);  // ↳ Trennstrich.
+            T(label,x,103,121,14,Fade);T(value,x,134,121,22,Ink,false,true);  // ↳ Bezeichnung und Wert.
+        }  // ↳ Ende von Metric
+        Modal(137,66,1326,730,$"Tierhaltung    /    Tag {F.Day}",$"Offenstall {number}");  // ↳ Gleiches Fenster wie der Hühnerstall.
+        Metric(795,"KASSE",Euro.Show(F.Money));  // ↳ Hofkasse.
+        Metric(942,"HEU",Pasture.Weight(view.Usable));  // ↳ Fütterbares Heu aller Heuböden.
+        Metric(1089,"KANNE",$"{S.Water.Can} / {S.Water.LitresPerCan} l");  // ↳ Wasser für die Tränke.
+        Metric(1236,"BRUNNEN",$"{S.Water.Well} l");  // ↳ Tageskontingent des Brunnens.
+        TabButton(413,111,120,43,"Tiere",()=>foldProducts=false,!foldProducts,size:16,control:"Seite Tiere",  // ↳ Wechselt zur Seite „Tiere“.
+            advice:"Schafe und Ziegen, Weide, Heu, Tränke, Pflege, Schur und Melken.");  // ↳ Übergibt die Erklärung.
+        TabButton(539,111,160,43,"Verarbeitung",()=>foldProducts=true,foldProducts,size:16,control:"Seite Verarbeitung",  // ↳ Wechselt zur Seite „Verarbeitung“.
+            advice:"Wolle spinnen und Frischkäse herstellen im Landhaus.");  // ↳ Übergibt die Erklärung.
+        if(foldProducts){FoldProducts(free);return;}  // ↳ Zeichnet statt der Tiere die Verarbeitung.
+        HerdQuote sheep=Ask("pas_buy","schaf"),goat=Ask("pas_buy","ziege"),one=Ask("pas_hay",units:1),four=Ask("pas_hay",units:Pasture.MaxBales),  // ↳ Vorschau aller Arbeiten aus dem Kern.
+            water=Ask("pas_water"),care=Ask("pas_care"),muck=Ask("pas_muck"),shear=Ask("pas_shear"),milk=Ask("pas_milk"),compost=Ask("pas_compost"),sort=Ask("pas_sort");  // ↳ Menge, Güte und Hinderungsgrund je Arbeit.
+        int thirst=h.Animals.Sum(a=>a.Profile.Water);  // ↳ Wasserbedarf der nächsten Nacht in Litern.
+        // Genau eine Haupthandlung im Fenster: erst Tiere, dann Wasser, Futter und Einstreu, danach Schur und Melken.
+        string lead=h.Animals.Count==0?"Schaf kaufen":water.Ok&&h.Trough<thirst?"Weidetränke füllen":h.Short>0&&one.Ok?"Heuballen kaufen":  // ↳ Versorgung vor Ertrag.
+            h.Dirty&&muck.Ok?"Offenstall ausmisten":shear.Ok?"Schafe scheren":milk.Ok?"Ziegen melken":"";  // ↳ Name der Bedienfläche, die hervorgehoben wird.
+
+        // Linke Seite: Tiere mit Gesundheit und Ertrag, darunter Weide und Einstreu.
+        int n=h.Animals.Count;  // ↳ Belegte Plätze.
+        T("Tiere",168,215,132,26,Ink,false,true);  // ↳ Überschrift.
+        T($"{n} von {Pasture.Places} Plätzen"+(n>0?$"   ·   Wohlbefinden {h.Joy} %":""),296,216,529,17,h.Joy<45&&n>0?Rust:Fade);  // ↳ Belegung und Wohlbefinden.
+        if(n==0){  // ↳ Leerer Stall: Einladung zu den ersten Tieren.
+            Box(168,256,657,216,new("eef0e5"),15);  // ↳ Helle Fläche.
+            Icon(Pasture.Kind,497,322,110);  // ↳ Großes Symbol.
+            T("Deine ersten Weidetiere",199,404,594,27,Ink,true,true);  // ↳ Titel.
+            T("Schafe geben Wolle, Ziegen geben Milch.",199,440,594,19,Green,true);  // ↳ Was die Tiere bringen.
+        }  // ↳ Ende des leeren Stalls.
+        for(int i=0;i<n;i++){  // ↳ Eine Zeile je Tier.
+            var a=h.Animals[i];  // ↳ Das Tier.
+            int y=256+i*54;  // ↳ Zeilenhöhe 54 Punkte.
+            Box(168,y,657,48,i%2==0?new("edf0e7"):new("f4f3e9"),11);  // ↳ Hintergrund im Wechsel.
+            Icon(a.Kind,201,y+24,40);  // ↳ Schaf oder Ziege.
+            T(a.Title,236,y+16,190,18,Ink);  // ↳ Rufname.
+            T($"seit Tag {a.Since}",236,y+37,190,14,Fade);  // ↳ Einzug.
+            T(a.Health>=80?$"Gesund   ·   {a.Health} %":$"Geschwächt   ·   {a.Health} %",430,y+24,150,16,a.Health<50?Rust:a.Health<80?Ochre:Green);  // ↳ Gesundheit.
+            T(a.Kind=="schaf"?$"Vlies {Pasture.Weight(a.Wool)}":$"Euter {Measures.Show(a.Udder/1000m,Unit.Litre)}",585,y+24,96,16,Ink);  // ↳ Ertrag bis zur nächsten Schur oder zum Melken.
+            bool armed=foldGive==a.Id;  // ↳ Zweiter Klick bestätigt die Abgabe.
+            RiskButton(690,y+5,122,38,armed?"Ja, abgeben":"Abgeben",()=>{  // ↳ Zweistufige Abgabe wie der Abbau.
+                if(!armed){foldGive=a.Id;App.Tell($"{a.Title} zieht ohne Erlös auf einen Nachbarhof. Klicke noch einmal zum Bestätigen.");return;}  // ↳ Erst nachfragen.
+                Work(stall.Id,"pas_give",a.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));  // ↳ Dann vormerken.
+            },blocked:free?null:"Warte bis zum Arbeitsende.",armed:armed,size:16,control:"Abgeben "+a.Id);  // ↳ Name der Bedienfläche mit Tiernummer.
+        }  // ↳ Ende der Tiere.
+        void Bar(int y,string label,string value,float share,Color c,bool warn){  // ↳ Balken mit Bezeichnung und Wert.
+            T(label,168,y,250,18,Ink);T(value,420,y,405,16,warn?Rust:Fade,right:true);  // ↳ Text über dem Balken.
+            Box(168,y+14,657,9,Line,4);  // ↳ Leerer Balken.
+            if(share>0)Box(168,y+14,Math.Max(9,657*Math.Min(1,share)),9,c,4);  // ↳ Gefüllter Teil.
+        }  // ↳ Ende von Bar
+        int full=Math.Max(1,view.Cells*(255-Pasture.GrassFloor)*Pasture.GrassGrams);  // ↳ Höchster Grasstand der Weidefläche in Gramm.
+        Bar(486,"Weide",$"{Pasture.Weight(view.Grass)} Gras auf {view.Cells} m²"+(F.Season==3?"   ·   im Winter kein Weidegang":""),view.Grass/(float)full,Green,F.Season!=3&&n>0&&view.Grass<h.Need);  // ↳ Futter auf der eigenen Wiese.
+        int dirty=Pasture.DirtyGrams*Math.Max(1,n);  // ↳ Ab hier gilt die Einstreu als verschmutzt.
+        Bar(530,"Einstreu",$"{Pasture.Weight(h.Dung)} Mist"+(h.Dirty?"   ·   verschmutzt":""),h.Dung/(float)dirty,new Color("8a6442"),h.Dirty);  // ↳ Mist im Stall.
+        Bar(574,"Tränke",$"{h.Trough} von {Pasture.TroughLitres} l   ·   Bedarf {h.Animals.Sum(a=>a.Profile.Water)} l je Nacht",h.Trough/(float)Pasture.TroughLitres,new Color("5f8f9a"),n>0&&h.Trough<h.Animals.Sum(a=>a.Profile.Water));  // ↳ Wasser für die Nacht.
+        string tip=!free?"Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.":  // ↳ Ein Hinweis nach Dringlichkeit.
+            n==0?$"Ein Schaf kostet {Euro.Show(Pasture.Profile("schaf").Price)}, eine Ziege {Euro.Show(Pasture.Profile("ziege").Price)}. Du zahlst erst am Stall.":  // ↳ Leerer Stall.
+            h.Short>0?"Die Tiere hatten zu wenig Futter. Kaufe Heu, wenn die Weide nicht mehr reicht.":  // ↳ Hunger.
+            n>0&&h.Trough<h.Animals.Sum(a=>a.Profile.Water)?"Die Tränke reicht nicht für die Nacht. Fülle sie mit der Kanne, Regen hilft nach.":  // ↳ Durst.
+            F.Season>=2&&view.HayDays is >=0 and <7?"Im Winter wächst kein Gras. Lege rechtzeitig Heu auf den Heuboden.":  // ↳ Wintervorrat.
+            h.Dirty?"Verschmutzte Einstreu drückt das Wohlbefinden. Miste aus, der Mist reift auf dem Haufen zu Kompost.":  // ↳ Schmutz.
+            h.Joy<45?"Pflege hebt das Wohlbefinden und damit die Güte von Wolle und Milch.":  // ↳ Wohlbefinden.
+            "Die Tiere fressen zuerst Gras im Umkreis von sechs Metern und danach Heu.";  // ↳ Allgemeiner Hinweis.
+        Box(168,618,657,80,new("e4eee6"),11);  // ↳ Hinweisfeld.
+        Hint(tip,185,645,620,Ink,17,23);  // ↳ Hinweistext.
+        Button(168,712,322,54,$"Schaf kaufen   ·   {Euro.Show(Pasture.Profile("schaf").Price)}",()=>Work(stall.Id,"pas_buy","schaf"),  // ↳ Mutterschaf kaufen.
+            blocked:Block(sheep),primary:lead=="Schaf kaufen",control:"Schaf kaufen");  // ↳ Grund aus dem Kern.
+        Button(503,712,322,54,$"Ziege kaufen   ·   {Euro.Show(Pasture.Profile("ziege").Price)}",()=>Work(stall.Id,"pas_buy","ziege"),  // ↳ Milchziege kaufen.
+            blocked:Block(goat),control:"Ziege kaufen");  // ↳ Grund aus dem Kern.
+
+        // Rechte Karte: die Arbeiten am Stall.
+        Box(851,188,581,578,Pine,18);  // ↳ Dunkle Karte wie im Hühnerstall.
+        T("Am Stall",876,222,302,26,Milk,false,true);  // ↳ Überschrift.
+        T(!free?"Figur unterwegs":n==0?"Stall leer":FoldHint(h,view).Split("   ·   ")[0],1186,222,221,18,h.Short>0||h.Thirst>0?Ochre:Mint,right:true);  // ↳ Kurzer Zustand.
+        Icon("heu",900,281,46);  // ↳ Heuboden.
+        T("Heuboden",937,269,205,19,Milk);  // ↳ Bezeichnung.
+        T($"{Pasture.Weight(view.Usable)} von {Pasture.Weight(view.Loft)}"+(view.HayDays>=0?$"   ·   {view.HayDays} {(view.HayDays==1?"Tag":"Tage")}":""),937,294,205,16,view.Waste>0?Ochre:Sub);  // ↳ Vorrat und Reichweite.
+        Button(1150,259,124,45,$"+1   ·   {Euro.Show(Pasture.BalePrice)}",()=>Work(stall.Id,"pas_hay",units:1),blocked:Block(one),primary:lead=="Heuballen kaufen",dark:true,size:16,control:"Heuballen kaufen");  // ↳ Ein Ballen mit 15 kg.
+        Button(1283,259,124,45,$"+{Pasture.MaxBales}   ·   {Euro.Show(Pasture.BalePrice*Pasture.MaxBales)}",()=>Work(stall.Id,"pas_hay",units:Pasture.MaxBales),blocked:Block(four),dark:true,size:16,control:"Heuvorrat kaufen");  // ↳ Vier Ballen auf einmal.
+        DrawLine(new(876,322),new(1407,322),Slate,2);  // ↳ Trennlinie.
+        Icon("water",900,362,40);  // ↳ Tränke.
+        T("Tränke",937,350,251,19,Milk);  // ↳ Bezeichnung.
+        T(water.Ok?$"+{water.Amount} l aus Kanne und Brunnen":$"{h.Trough} von {Pasture.TroughLitres} l",937,375,258,16,Sub);  // ↳ Menge des nächsten Gangs.
+        Button(1211,340,196,45,"Tränke füllen",()=>Work(stall.Id,"pas_water"),blocked:Block(water),primary:lead=="Weidetränke füllen",dark:true,control:"Weidetränke füllen");  // ↳ Wasser in die Tränke.
+        DrawLine(new(876,403),new(1407,403),Slate,2);  // ↳ Trennlinie.
+        Icon("hand",900,443,40);  // ↳ Pflege.
+        T("Pflege und Einstreu",937,431,205,19,Milk);  // ↳ Bezeichnung.
+        T(h.Cared?"Heute gepflegt":$"Wohlbefinden +8   ·   Mist {Pasture.Weight(h.Dung)}",937,456,205,16,h.Dirty?Ochre:Sub);  // ↳ Wirkung.
+        Button(1150,421,124,45,h.Cared?"Gepflegt":"Pflegen",()=>Work(stall.Id,"pas_care"),blocked:Block(care),dark:true,size:16,control:"Weidetiere pflegen");  // ↳ Klauen, Fell und Euter pflegen.
+        Button(1283,421,124,45,"Ausmisten",()=>Work(stall.Id,"pas_muck"),blocked:Block(muck),primary:lead=="Offenstall ausmisten",dark:true,size:16,control:"Offenstall ausmisten");  // ↳ Einstreu auf den Misthaufen.
+        DrawLine(new(876,484),new(1407,484),Slate,2);  // ↳ Trennlinie.
+        Icon("wolle",903,524,44);  // ↳ Schur und Milch.
+        T("Schur und Melken",943,512,460,19,Milk);  // ↳ Bezeichnung.
+        string shown=shear.Units>0?$"{shear.Units} × Wolle":h.Animals.Any(a=>a.Kind=="schaf")?"Vlies wächst":"keine Schafe";  // ↳ Wolle der nächsten Schur.
+        string milked=milk.Units>0?$"{milk.Units} l Milch":h.Animals.Any(a=>a.Kind=="ziege")?"Euter füllen sich":"keine Ziegen";  // ↳ Milch des nächsten Melkens.
+        T($"{shown}   ·   {milked}"+(n>0?$"   ·   Güte {Valley.Content.Quality[h.Grade]}":""),943,537,464,16,Sub);  // ↳ Mengen und Güte nach dem Wohlbefinden.
+        Button(876,556,257,45,shear.Units>0?$"Scheren   ·   {shear.Units} Portionen":"Scheren",()=>Work(stall.Id,"pas_shear"),blocked:Block(shear),primary:lead=="Schafe scheren",dark:true,size:17,control:"Schafe scheren");  // ↳ Ganze Vliese ab einem Kilogramm.
+        Button(1150,556,257,45,milk.Units>0?$"Melken   ·   {milk.Units} l":"Melken",()=>Work(stall.Id,"pas_milk"),blocked:Block(milk),primary:lead=="Ziegen melken",dark:true,size:17,control:"Ziegen melken");  // ↳ Ganze Liter.
+        DrawLine(new(876,619),new(1407,619),Slate,2);  // ↳ Trennlinie.
+        T("Misthaufen",876,646,160,19,Milk);  // ↳ Bezeichnung.
+        T($"{Pasture.Weight(view.Ripe)} reif von {Pasture.Weight(view.Heap)}",876,671,260,16,Sub);  // ↳ Reifer Mist für Kompost.
+        Button(1150,636,124,45,compost.Units>0?$"Kompost +{compost.Units}":"Kompost",()=>Work(stall.Id,"pas_compost"),blocked:Block(compost),dark:true,size:16,control:"Mist zu Kompost");  // ↳ Reifen Mist für die Beete umsetzen.
+        Button(1283,636,124,45,"Heu sortieren",()=>Work(stall.Id,"pas_sort"),blocked:Block(sort),dark:true,size:16,control:"Verdorbenes Heu aussortieren");  // ↳ Verdorbenes Heu auf den Misthaufen.
+        LinkButton(876,712,250,44,"Stall ansehen",()=>VisitFold(stall),false,true,true,16,"Offenstall ansehen");  // ↳ Kamera zum Stall.
+        LinkButton(1157,712,250,44,"Versetzen oder abbauen",()=>{App.Open("info");App.Selected=stall.Id;},false,true,true,16,"Offenstall bearbeiten",  // ↳ Zur Gebäudekarte mit Versetzen und Abbau.
+            "Öffnet die Karte des Offenstalls. Abbauen geht erst ohne Tiere und mit sauberer Einstreu.");  // ↳ Hinweis am Verweis.
+    }  // ↳ Ende von PastureWindow
+
+    // Seite „Verarbeitung“: Vorrat der fünf Waren und die Arbeiten im Landhaus.
+    void FoldProducts(bool free)  // ↳ Aufruf aus PastureWindow.
+    {  // ↳ Beginn von FoldProducts
+        int Best(string k,int need)=>Enumerable.Range(0,3).Reverse().FirstOrDefault(q=>V.FreeIngredient(k,q)>=need,-1);  // ↳ Beste Güte mit genug freier Ware im Haus.
+        void Work(string tool,int grade,int units){if(App.Act(V.Herding(V.Home.Id,tool,"",grade,units)))App.Open("");}  // ↳ Vormerken im Landhaus und das Fenster schließen.
+        T("Vorrat im Haus",168,215,300,26,Ink,false,true);  // ↳ Überschrift.
+        T("Freie Ware nach Güte",470,216,355,17,Fade,right:true);  // ↳ Erklärung der Spalten.
+        for(int i=0;i<Pasture.Goods.Length;i++){  // ↳ Eine Zeile je Ware.
+            string k=Pasture.Goods[i];var good=Valley.Content.Goods[k];int y=250+i*56;  // ↳ Ware, Katalogeintrag und Zeile, fünf Zeilen bis 524.
+            Box(168,y,657,50,i%2==0?new("edf0e7"):new("f4f3e9"),11);  // ↳ Hintergrund im Wechsel.
+            Icon(k,203,y+25,40);  // ↳ Symbol der Ware.
+            T(good.Name,240,y+18,210,18,Ink);  // ↳ Name der Ware.
+            T($"{Valley.ShelfLife(k)} Tage haltbar",240,y+37,210,14,Fade);  // ↳ Haltbarkeit ab Herstellung.
+            for(int q=0;q<3;q++)T($"{Valley.Content.Quality[q]}  {V.FreeIngredient(k,q)}",470+q*120,y+26,112,17,V.FreeIngredient(k,q)>0?Ink:Fade,right:true);  // ↳ Freie Menge je Güte.
+        }  // ↳ Ende der Waren.
+        Box(168,536,657,110,new("f4eddd"),11);  // ↳ Rahmen der Erläuterung.
+        Hint($"Eine Portion Wolle ergibt {Pasture.YarnPerWool} Stränge Garn. Ein Frischkäse braucht {Pasture.MilkPerCheese} Liter Ziegenmilch einer Güte, Lab und Salz kosten {Euro.Show(Pasture.CheeseCost)}. "+  // ↳ Rezepte für Garn und Käse.
+            $"Ein Liter Milch ergibt {Pasture.JarsPerLitre} Gläser Joghurt, Kultur und Glas kosten {Euro.Show(Pasture.YogurtCost)} je Glas.",185,562,620,Ink,17,23);  // ↳ Und für Joghurt.
+        Box(168,658,657,108,new("e4eee6"),11);  // ↳ Hinweisfeld mit Abnehmern.
+        Hint(free?"Verarbeitet wird im Landhaus. Milch und Joghurt kauft das Café, Käse das Gasthaus. Der Wochenmarkt nimmt Wolle, Garn, Käse und Joghurt, Wolle und Garn vor allem im Herbst und Winter.":  // ↳ Wer die Waren kauft, wie in den Wünschen der Abnehmer.
+            "Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.",185,684,620,Ink,17,23);  // ↳ Wo die Arbeit geschieht.
+
+        // Rechte Karte: Spinnen, Käsen und Joghurt mit der besten freien Güte.
+        Box(851,188,581,578,Pine,18);  // ↳ Dunkle Karte wie im Hühnerstall.
+        T("Im Landhaus",876,222,302,26,Milk,false,true);  // ↳ Überschrift.
+        int wool=Best("wolle",1),milk=Best("milch",Pasture.MilkPerCheese),cup=Best("milch",1);  // ↳ Güte der nächsten Verarbeitung oder -1, Joghurt braucht nur einen Liter.
+        HerdQuote Ask(string tool,int grade,int units)=>V.PreviewHerding(V.Home.Id,tool,"",Math.Max(0,grade),units);  // ↳ Vorschau im Landhaus.
+        string? Block(HerdQuote q,int grade,string none)=>grade<0?none:q.Ok?null:q.Problem;  // ↳ Grund aus dem Kern oder fehlende Zutat.
+        // Genau eine Haupthandlung: zuerst die haltbare Wolle spinnen, sonst die frische Milch verkäsen, sonst einen einzelnen Liter als Joghurt ansetzen.
+        string lead=wool>=0&&Ask("pas_spin",wool,1).Ok?"Wolle spinnen 1":milk>=0&&Ask("pas_cheese",milk,1).Ok?"Frischkäse 1":cup>=0&&Ask("pas_yogurt",cup,1).Ok?"Joghurt 1":"";  // ↳ Name der hervorgehobenen Bedienfläche.
+        Icon("garn",900,290,46);  // ↳ Spinnen.
+        T("Wolle spinnen",937,278,450,19,Milk);  // ↳ Bezeichnung.
+        T(wool<0?"Keine freie Wolle im Haus":$"Güte {Valley.Content.Quality[wool]}   ·   {V.FreeIngredient("wolle",wool)} Portionen frei",937,303,450,16,Sub);  // ↳ Zutat.
+        for(int u=1;u<=Pasture.MaxSpin;u++){  // ↳ Eine oder zwei Portionen.
+            int units=u;var q=Ask("pas_spin",wool,units);  // ↳ Vorschau dieser Menge.
+            Button(876+(u-1)*274,330,257,45,$"{units} {(units==1?"Portion":"Portionen")}   ·   {units*Pasture.YarnPerWool} Stränge",()=>Work("pas_spin",wool,units),  // ↳ Spinnen vormerken.
+                blocked:Block(q,wool,"Schere zuerst ein Schaf."),primary:lead==$"Wolle spinnen {units}",dark:true,size:16,control:$"Wolle spinnen {units}");  // ↳ Grund aus dem Kern.
+        }  // ↳ Ende der Mengen.
+        DrawLine(new(876,404),new(1407,404),Slate,2);  // ↳ Trennlinie.
+        Icon("kaese",900,446,46);  // ↳ Käsen.
+        T("Frischkäse herstellen",937,434,450,19,Milk);  // ↳ Bezeichnung.
+        T(milk<0?$"Keine {Pasture.MilkPerCheese} Liter freie Milch einer Güte":$"Güte {Valley.Content.Quality[milk]}   ·   {V.FreeIngredient("milch",milk)} l frei",937,459,450,16,Sub);  // ↳ Zutat.
+        for(int u=1;u<=2;u++){  // ↳ Ein oder zwei Käse.
+            int units=u;var q=Ask("pas_cheese",milk,units);  // ↳ Vorschau dieser Menge.
+            Button(876+(u-1)*274,486,257,45,$"{units} Käse   ·   {Euro.Show(Pasture.CheeseCost*units)}",()=>Work("pas_cheese",milk,units),  // ↳ Käsen vormerken.
+                blocked:Block(q,milk,"Melke zuerst eine Ziege."),primary:lead==$"Frischkäse {units}",dark:true,size:16,control:$"Frischkäse {units}");  // ↳ Grund aus dem Kern.
+        }  // ↳ Ende der Mengen.
+        DrawLine(new(876,560),new(1407,560),Slate,2);  // ↳ Trennlinie.
+        Icon("joghurt",900,602,46);  // ↳ Joghurt ansetzen.
+        T("Joghurt ansetzen",937,590,450,19,Milk);  // ↳ Bezeichnung.
+        T(cup<0?"Kein Liter freie Milch im Haus":$"Güte {Valley.Content.Quality[cup]}   ·   {V.FreeIngredient("milch",cup)} l frei",937,615,450,16,Sub);  // ↳ Zutat.
+        for(int u=1;u<=Pasture.MaxYogurt;u++){  // ↳ Ein oder zwei Liter.
+            int litres=u;var q=Ask("pas_yogurt",cup,litres);  // ↳ Vorschau dieser Menge.
+            Button(876+(u-1)*274,642,257,45,$"{litres} l   ·   {litres*Pasture.JarsPerLitre} Gläser   ·   {Euro.Show(Pasture.YogurtCost*litres*Pasture.JarsPerLitre)}",()=>Work("pas_yogurt",cup,litres),  // ↳ Joghurt vormerken.
+                blocked:Block(q,cup,"Melke zuerst eine Ziege."),primary:lead==$"Joghurt {litres}",dark:true,size:16,control:$"Joghurt {litres}");  // ↳ Grund aus dem Kern.
+        }  // ↳ Ende der Mengen.
+        LinkButton(876,712,250,44,"Handel öffnen",()=>App.Open("shop"),false,true,true,16,"Handel öffnen");  // ↳ Zum Verkauf.
+    }  // ↳ Ende von FoldProducts
+}  // ↳ Ende von Hud

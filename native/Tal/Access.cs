@@ -14,7 +14,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ("up","Kamera vor",Key.W),("down","Kamera zurück",Key.S),("left","Kamera links",Key.A),("right","Kamera rechts",Key.D),  // ↳ Ergänzt das Feld Bindings
         ("ccw","Ansicht drehen +",Key.Q),("cw","Ansicht drehen −",Key.E),("rise","Steiler blicken",Key.Up),  // ↳ Ergänzt das Feld Bindings
         ("lower","Flacher blicken",Key.Down),("in","Heranzoomen",Key.Pageup),("out","Herauszoomen",Key.Pagedown),  // ↳ Ergänzt das Feld Bindings
-        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab)];  // ↳ Ergänzt das Feld Bindings
+        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab),  // ↳ Ergänzt das Feld Bindings
+        ("ego","Ego-Ansicht",Key.Y)];  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
     static readonly Dictionary<string,Key> Defaults=Bindings.ToDictionary(b=>b.Id,b=>b.Default);  // ↳ Initialisiert Defaults mit Bindings.ToDictionary(b=>b.Id,b=>b.Default…
     internal Key Shortcut(string id){  // ↳ Definiert Shortcut mit Rückgabetyp Key
         var key=Defaults[id];  // ↳ Initialisiert key mit Defaults[id]
@@ -27,13 +28,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Listening){  // ↳ Führt den Zweig aus, wenn Listening
             if(k.Keycode==Key.Escape){Listening=false;BindingHelp="Abgebrochen";return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
             string id=Bindings[Mapping].Id;  // ↳ Initialisiert id mit Bindings[Mapping].Id
-            bool allowed=k.Keycode is >=Key.A and <=Key.Z or Key.Up or Key.Down or Key.Left or Key.Right  // ↳ Initialisiert allowed mit k.Keycode is >=Key.A and <=Key.Z or Key.Up…
-                or Key.Pageup or Key.Pagedown or Key.Home or Key.End or Key.Tab or Key.F4 or Key.KpAdd or Key.KpSubtract;  // ↳ Ergänzt den Wert für allowed
-            if(!allowed||k.CtrlPressed||k.AltPressed||k.MetaPressed||k.ShiftPressed||  // ↳ Führt den Zweig aus, wenn !allowed||k.CtrlPressed||k.AltPressed||k…
-                k.Keycode==Key.R||  // ↳ Verknüpft die Teilausdrücke mit ==
-                Bindings.Any(a=>a.Id!=id&&Shortcut(a.Id)==k.Keycode)){  // ↳ Ruft Bindings.Any auf
-                BindingHelp="Taste belegt oder ungültig. Wähle eine andere.";return true;  // ↳ Setzt BindingHelp auf "Taste belegt oder ungültig. Wähle eine…
-            }  // ↳ Ende von Bedingung !allowed||k.CtrlPressed||k…
+            // Dieselben erlaubten Tasten wie bisher. Die Meldung nennt jetzt den Grund, bei belegter Taste die Funktion (BP-105.07).
+            if(BindingProblem(k,id) is {} problem){BindingHelp=problem;return true;}  // ↳ Die Zeile wartet weiter auf eine passende Taste.
             Desk.Keys[id]=(long)k.Keycode;Listening=false;BindingHelp="Gespeichert";PersistDesk();return true;  // ↳ Setzt Desk.Keys[id] auf (long)k.Keycode
         }  // ↳ Ende von Bedingung Listening
         if(k.CtrlPressed&&k.Keycode==Key.F){Open("find");return true;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.F
@@ -43,6 +39,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("track")
         if(k.Keycode==Shortcut("overview")){Overview();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("overview")
         foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}  // ↳ Verarbeitet jedes a aus Actions
+        if(k.Keycode==Shortcut("ego")){World.ToggleEgo();return true;}  // ↳ Wechselt zwischen Hofansicht und Ego-Ansicht.
         return false;  // ↳ Liefert false
     }  // ↳ Ende von ShortcutEvent
 }  // ↳ Ende von Main
@@ -50,6 +47,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     void DeskWindow(){  // ↳ Definiert die Aktion DeskWindow
+        if(keysOpen){KeyWindow();return;}  // ↳ Die Übersicht aller Tasten ersetzt den Inhalt des Fensters (BP-105.07).
         Modal(276,82,1048,714,"Persönliche Einstellungen","Bedienung und Darstellung");  // ↳ Ruft Modal auf
         var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
         T("Fensterprofil",313,220,281,22,Ink,false,true);  // ↳ Zeichnet den Text „Fensterprofil“
@@ -62,14 +60,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         RangeField("opacity","Deckkraft",312,367,448,p.Opacity,75,100,x=>p.Opacity=x,"%");  // ↳ Ruft RangeField auf
         RangeField("mapalpha","Kartenebenen",312,419,448,p.Overlay,20,100,x=>p.Overlay=x,"%");  // ↳ Ruft RangeField auf
         Choice("dock",312,478,448,["Links andocken","Frei verschieben","Rechts andocken"],p.Dock+1,x=>p.Dock=x-1,"Ziehe die Titelleiste bis an den Bildschirmrand.");  // ↳ Ruft Choice auf
-        Toggle("contrast",312,535,448,"Hoher Kontrast und deckende Fenster",p.Contrast,x=>p.Contrast=x,"Verstärkt Sekundärtexte und verdeckt den Hintergrund.");  // ↳ Ruft Toggle auf
-        Toggle("motion",312,581,448,"Weniger Bewegung",p.Still,x=>p.Still=x,"Verkürzt Fenster- und Kamerafahrten.");  // ↳ Ruft Toggle auf
-        Toggle("quiet",312,627,448,"Hinweistöne stumm",p.Quiet,x=>p.Quiet=x,"Lässt Natur- und Arbeitsgeräusche eingeschaltet.");  // ↳ Ruft Toggle auf
+        Toggle("contrast",312,526,448,"Hoher Kontrast und deckende Fenster",p.Contrast,x=>p.Contrast=x,"Verstärkt Sekundärtexte und verdeckt den Hintergrund.");  // ↳ Ruft Toggle auf
+        Toggle("motion",312,569,448,"Weniger Bewegung",p.Still,x=>p.Still=x,"Verkürzt Fenster- und Kamerafahrten.");  // ↳ Ruft Toggle auf
+        Toggle("quiet",312,612,448,"Hinweistöne stumm",p.Quiet,x=>p.Quiet=x,"Lässt Natur- und Arbeitsgeräusche eingeschaltet.");  // ↳ Ruft Toggle auf
+        Toggle("work-list",312,655,448,"Ausführliche Arbeitsliste",p.DetailedJobs,x=>p.DetailedJobs=x,"Im Arbeitsplan alle Aufträge mit Reihenfolge und Ziel durchblättern.");  // ↳ Das Profil bestimmt die erste Ansicht.
         DrawLine(new(790,206),new(790,675),Line,2);  // ↳ Ruft DrawLine auf
         T("Schnellzugriff",823,219,440,22,Ink,false,true);  // ↳ Zeichnet den Text „Schnellzugriff“
         var actions=Main.Actions;  // ↳ Initialisiert actions mit Main.Actions
         Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Mit dem Stern unter „Mehr“ aufrufen.");  // ↳ Ruft Choice auf
         T("Tastenbelegung",823,339,448,22,Ink,false,true);  // ↳ Zeichnet den Text „Tastenbelegung“
+        KeysLink();  // ↳ Verweis „Alle Tasten“ rechts neben der Überschrift.
         Choice("binding",823,373,455,Main.Bindings.Select(a=>a.Title+"    ·    "+App.Shortcut(a.Id)).ToArray(),App.Mapping,x=>{App.Mapping=x;App.Listening=false;App.BindingHelp="";},"Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 oder Nummernblock +/−.");  // ↳ Ruft Choice auf
         SwitchButton(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);  // ↳ Ruft SwitchButton auf
         T(App.BindingHelp,823,492,455,17,Rust);  // ↳ Ruft T auf
@@ -105,15 +105,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return markedSites.GetValueOrDefault(site.Id);  // ↳ Ohne Kennzeichen bleibt die ursprüngliche Karte bestehen.
     }  // ↳ Ende der Zuordnung nach Objektkennung.
     void IndexSite(Site site,string title,string detail,string terms){  // ↳ Ergänzt die vorhandene Kategorie Weltobjekte um Namen und Teilziele.
-        if(site.Kind is "chair" or "parasol")return;  // ↳ Der einzelne Treffer stammt vom zugehörigen Stück des Tischs.
+        if(ChairFinish.Linked(site.Kind))return;  // ↳ Der einzelne Treffer stammt vom zugehörigen Stück des Tischs.
         var labels=LabelsFor(site);  // ↳ Holt auch für die Einzelsuche die vorhandenen Zeichen aus dem Hofindex.
         if(site is {Owner:0,Kind:"terrace"}){  // ↳ Eigene Möbel sind auch vor der ersten Benennung einzeln auffindbar.
             var farm=V;  // ↳ Bindet Treffer an den Hof der Suche.
-            for(int n=-1;n<=2;n++){  // ↳ Erfasst Grundfläche, Sonnenschirm und beide Stühle.
+            for(int n=-1;n<=ChairFinish.Last;n++){  // ↳ Erfasst Grundfläche, Sonnenschirm und beide Stühle.
                 int part=n;var tag=labels?.Find(x=>x.Badge.Part==part);  // ↳ Hält das richtige Stück für die spätere Auswahl fest.
                 string kind=PieceKind(part),name=tag?.Badge.Name??kind;  // ↳ Der eigene Name steht vor der Gattungsbezeichnung.
                 var position=V.FurnitureLocation(site,part);  // ↳ Zeigt den aktuellen Gartenplatz auch beim gleichnamigen Gegenstück.
-                string side=$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
+                bool stored=site.ChairColours.InStore(part);  // ↳ Die Treffer bleiben einzeln auffindbar, auch ohne Weltposition.
+                string side=stored?$"Lager · Terrasse #{site.Id} · {TableSide(part)}":position!=site?$"{TableSide(part)} · {position.X:0.00} / {position.Z:0.00} m":$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Im Lager die zugehörige Terrasse, auf der Wiese die genaue Lage statt des Meterfelds nennen.
                 void OpenPiece(){  // ↳ Öffnet direkt die Aktionen des einzelnen Stücks.
                     if(V!=farm||V.By(site.Id)!=site||V.FurnitureLocation(site,part)!=position||V.MarkOf(site.Id,part)!=tag?.Badge){  // ↳ Eine inzwischen versetzte oder umbenannte Einrichtung muss erneut gewählt werden.
                         App.Tell("Das Objekt hat sich geändert. Suche es erneut.");return;  // ↳ Verhindert eine Auswahl im falschen Hof.
@@ -121,7 +122,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(part<0)App.Inspect(site.Id,true);else App.InspectPiece(site.Id,part,true);  // ↳ Der Platz selbst bleibt als eigenes Ziel erhalten.
                 }  // ↳ Beendet die Auswahl ohne den Namenseditor zu öffnen.
                 string sub=position!=site?"Garten · "+side:kind==name?side:side+" · "+kind;  // ↳ Hält die Tischseite auch bei langer Beschriftung sichtbar.
-                index.Add(new(name,sub,$"{terms} {kind} {tag?.Detail} {(tag==null?"":"Kennzeichen")}",3,OpenPiece,tag,name+" · "+side));  // ↳ Auch benannte Stücke bleiben über die Möbelart auffindbar.
+                index.Add(new(name,sub,$"{terms} {kind} {(stored?"Eingelagert Möbellager":"")} {tag?.Detail} {(tag==null?"":"Kennzeichen")}",3,OpenPiece,tag,name+" · "+side));  // ↳ Auch benannte Stücke bleiben über die Möbelart auffindbar.
             }  // ↳ Hat alle eigenständigen Ziele dieser Terrasse erfasst.
             return;  // ↳ Verhindert einen weiteren Sammel-Eintrag.
         }  // ↳ Alle anderen Objekte behalten ihren Suchweg.
@@ -163,9 +164,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Schleife über Main.Actions
             index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));  // ↳ Ergänzt new("Ausruhen","Aufstehzeit und… in index
             index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));  // ↳ Ergänzt new("Wasserbuch","Mischung,… in index
-            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenheit und Staunässe im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));  // ↳ Ergänzt new("Versicherungspolice"… in index
+            index.Add(new("Versicherungspolice","Ernteversicherung für Freilandbeete, optional mit Spätfrost","Versicherung Police Beitrag Erstattung Spätfrost Frostschutz Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));  // ↳ Ergänzt new("Versicherungspolice"… in index
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));  // ↳ Ergänzt new("Hofkasse","Kredit,… in index
             index.Add(new("Hofübergabe","Den Hof an eine neue Leitung übergeben","Übergabe übergeben Nachfolge Nachfolger Nachfolgerin Hofleitung Leitungswechsel Betriebsübergabe Hofkasse",1,()=>{OpenReview(3);OpenTakeover();}));  // ↳ Hofbuch auf der Hofkasse, dort die leere Seite Hofübergabe (BP-072.04).
+            index.Add(new("Steuern","Einkommensteuer, Vorauszahlungen und Steuerbescheid","Steuer Steuern Finanzamt Einkommensteuer Steuererklärung Steuerbescheid Steuerpflicht Vorauszahlung Umsatzsteuer Mehrwertsteuer Freibetrag Verlustvortrag Säumniszuschlag Verspätungszuschlag",1,()=>{OpenReview(3);OpenTaxes();}));  // ↳ Hofbuch auf der Hofkasse, dort die Seite Steuern (BP-071.10).
             index.Add(new("Rasen mähen","Pinsel ziehen und Jetzt mähen wählen","Pinsel Freihand Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mowbrush")));  // ↳ Ruft index.Add auf.
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));  // ↳ Ergänzt new("Möglichkeiten","Nächste… in index
             index.Add(new("Ton und Musik","Lautstärke für Musik, Umgebung, Arbeit und Hinweise","Sound Audio Klang Geräusche Lautstärke leiser lauter stumm Regler Vogelstimmen Hinweiston",1,()=>OpenSound()));  // ↳ Ergänzt new("Ton und Musik","Lautstärke… in index
@@ -185,9 +187,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Zeitvergleich","Abgeschlossene Tage im Hofbuch","Betrieb Kasse Finanzen Analyse Einnahmen Ausgaben Umsatz Kosten",1,()=>OpenReview(1)));  // ↳ Ergänzt new("Zeitvergleich"… in index
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));  // ↳ Ergänzt new("Heute Nacht","Haltbarkeit… in index
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));  // ↳ Ergänzt new("Hofchronik","Auszeichnungen… in index
+            if(V.StoryOn)index.Add(new("Talgeschichte","Kapitel, Briefe und Anliegen aus dem Dorf","Geschichte Kapitel Brief Briefe Anliegen Dorfbewohner Wünsche Aufgaben Quest Nachbarschaft Ziele Jahr",1,()=>OpenStory()));  // ↳ Führt zur Talgeschichte, wenn der Hof sie erzählt.
             index.Add(new("Haushaltsbuch","Lohn, Ausgaben und Etat je Haushalt","Etat Kaufkraft Geldbörse Lohn Einkommen Ausgaben Budget Haushalte Nachfrage Dorf Grenzpreis Einkauf",1,()=>OpenBudget()));  // ↳ Ergänzt new("Haushaltsbuch","Lohn,… in index
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));  // ↳ Ergänzt new("Stammkunden","Vertrauen und… in index
             index.Add(new("Schwerpunkte","Schauklassen mit Aufschlag am Hofstand","Spezialisierung Schwerpunkt Ausrichtung Betriebszweig Profil Gemüsebau Obstbau Tierhaltung Kräuteranbau Feinkost Eingemachtes Aufschlag Rang Platz",1,()=>OpenChronicle(5)));  // ↳ Ergänzt new("Schwerpunkte","Schauklassen… in index
+            index.Add(new("Fertigkeiten","Gärtnern, Tierhaltung, Küche und Handel mit Freischaltungen","Fähigkeiten Können Erfahrung Stufe Fortschritt Freischalten Freischaltung Kniff Talent Tempo Übung Meister Level Skill",1,()=>OpenChronicle(SkillTab)));  // ↳ Führt zum Reiter Fertigkeiten der Hofchronik (BP-056.08, BP-094.07).
             index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));  // ↳ Ergänzt new("Dorfschau","Schauklassen,… in index
             index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));  // ↳ Ergänzt new("Deckungsbeitrag","Gewinn… in index
             index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));  // ↳ Ergänzt new("Ergebnisrechnung","Erlöse,… in index
@@ -197,8 +201,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Chargen prüfen","Prüfplan, Sperren und Freigaben","Qualität Chargen Prüflos Lager Herkunft Frische Resttage Qualitätssicherung Freigabe Sperre",1,()=>OpenFreight(8)));  // ↳ Ergänzt new("Chargen prüfen","Prüfplan,… in index
             index.Add(new("Lieferungen","Tour mit realem Warenbestand planen","Frische Wege Fracht Kühlung Lieferplan Vorlage Tour Lager Ware Charge Logistik",1,()=>OpenFreight()));  // ↳ Ergänzt new("Lieferungen","Tour mit… in index
             index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));  // ↳ Ergänzt new("Komposter","Pflanzliche… in index
+            index.Add(new("Durchwurfsieb","Reifen Kompost in die Schubkarre sieben","Kompost Sieb Schubkarre Karre Holzreste Feinanteil Siebrest",1,()=>OpenCompost(1)));  // ↳ Führt zur Seite Sieb und Karre (BP-048.05).
+            index.Add(new("Wurmkiste","Futterreste prüfen und Wurmhumus ernten","Kompost Würmer Wurmhumus Futterreste Feuchte Karton Überfütterung",1,()=>OpenCompost(2)));  // ↳ Führt zur Seite Wurmkiste (BP-048.03).
+            index.Add(new("Imkerei","Bienenstand, Volk, Honig, Wachs und Kerzen","Bienen Bienenvolk Imker Honig Wachs Beute Tracht Bestäubung Ableger Winterfutter Honigernte Kerzen Kerze Stabkerze Docht Ziehtopf",1,OpenApiary));  // ↳ Führt zum ersten eigenen Bienenstand oder zur Hofübersicht mit dem Bau, auch über die Suche nach Kerzen (BP-052.01).
             index.Add(new("Ortsentwicklung","Wohnplätze und Nachfrage im Marktviertel","Stadt Dorf Bevölkerung Wachstum Bewohner Zuzug Attraktivität Haus Baugebiet",1,OpenSettlement));  // ↳ Derselbe Einstieg wie über die Karte.
             index.Add(new("Dorfhandel","Anfragen und Preisverlauf","Lieferung Auftrag Kunde Marktpreis Geschichte",1,()=>App.Open("village")));  // ↳ Ergänzt new("Dorfhandel","Anfragen und… in index
+            index.Add(new("Schafe und Ziegen","Weidetiere im Offenstall   ·   Heu, Wolle und Milch","Weidetiere Schaf Ziege Weide Tiere Tierhaltung Heu Heuboden Stroh Mist Dünger Schur Wolle Garn spinnen Melken Milch Käse Frischkäse Joghurt Tränke Offenstall",1,OpenPasture));  // ↳ Der Titel beginnt mit dem gesuchten Tier und führt zum ersten eigenen Offenstall oder zum Bau (BP-052.02).
             index.Add(new("Pflanzenbuch","Arten, Kulturen und eigene Notizen","Enzyklopädie Lexikon Botanik Herbarium Flora",1,()=>OpenPlant(Flora.Profiles[App.Crop].Ref)));  // ↳ Ergänzt new("Pflanzenbuch","Arten,… in index
             index.Add(new("Hofatlas","Inhalte und Gebinde","Kataloge Leergut Sorten Obstbau Maschinen Rezepte Zubehör Flaschen Gläser",1,()=>OpenCatalog("sort.discovery")));  // ↳ Ergänzt new("Hofatlas","Inhalte und… in index
             foreach(var entry in Valley.Library.Varieties.Values)  // ↳ Verarbeitet jedes entry aus Valley.Library.Varieties.Values

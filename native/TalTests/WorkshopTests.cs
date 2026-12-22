@@ -29,7 +29,7 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         var v=Kitchen();int id=v.S.Workshops.Single().Id;  // ↳ Initialisiert v mit Kitchen()
         foreach(var (key,g) in Valley.Content.Goods.Where(x=>Valley.Content.Recipe(x.Key))){  // ↳ Setzt RecipeChecks fort
             for(int q=0;q<3;q++){  // ↳ Wiederholt den Schritt, solange q<3
-                var world=Reload(v);  // ↳ Initialisiert world mit Reload(v)
+                var world=Reload(v);SkillTests.Learn(world,key);  // ↳ Hof aus dem Speicher, bei einem Hausrezept mit dessen Küchenstufe (BP-070.08).
                 var before=ValleyStore.Encode(world);  // ↳ Initialisiert before mit ValleyStore.Encode(world)
                 var empty=world.CheckCooking(id,key,q);  // ↳ Initialisiert empty mit world.CheckCooking(id,key,q)
                 Check(empty.Block!=""&&empty.Free==0&&!world.Prepare(id,key,q).Ok&&before.SequenceEqual(ValleyStore.Encode(world)),"leer "+key);  // ↳ Prüft empty.Block!=""&&empty.Free=…
@@ -158,7 +158,38 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         Check(v.Books.Lots[soup.Origin].Value==input+2.75m&&v.F.Money==cash-2.75m&&v.F.Kitchen.Count==0,"Verarbeitung genau einmal und kein fiktiver Erlös");  // ↳ Das Glas bleibt im Lager, der Alternativverkauf wurde nicht ausgelöst.
         Console.WriteLine($"OK ERNTEKÜCHE · Tag {terms.First} und {terms.First+1} je sechs Erbsen für {Euro.Show(terms.Price)}, Bonus {Euro.Show(terms.Bonus)} · zwei Erbsen zu {Euro.Show(input)} Wareneinsatz, 2 l und 2,75 € · eine Suppe an Tag {soup.Day} im Lager · nur im Vergleichshof {Euro.Show(sold.F.Money-alt)} Direkterlös");  // ↳ Getrennte Angaben zu Verkäufen und noch unverkaufter Verarbeitung.
     }  // ↳ Ende der durchgehenden Ernteprobe.
+    internal static void KitchenRemoval(){  // ↳ Prüft Abbau und Verkauf derselben Küche mit einem echten Teilrest.
+        var v=Kitchen();int id=v.S.Workshops.Single().Id;  // ↳ Beginnt mit einer bezahlten, leeren Küche.
+        var fruit=Valley.Content.Goods["apfelmus"];  // ↳ Das Weithalsglas spart mit Trichter 35 ml je Ansatz.
+        Do(v.BuyKitchenTool(Valley.JarFunnel));Do(v.BuyPacks("pack.weit",2));  // ↳ Der Trichter gehört dem Hof und das zweite Glas bleibt im Regal.
+        Stock(v,fruit.Input,fruit.Count);Do(v.Prepare(id,"apfelmus",1));Wait(v);  // ↳ Wasser, Zutaten und ein Glas werden tatsächlich verbraucht.
+        Check(!v.Dismantle(id,v.KitchenLoss(id)).Ok&&!v.Buyback(id).Ok,"Laufende Charge trotz Restfreigabe geschützt");  // ↳ Die Warnung ist keine Ausnahme von der Belegung.
+        for(int i=0;i<fruit.Nights;i++)Do(v.Finish());  // ↳ Der Ansatz muss erst fertig werden.
+        int jar=v.Stove(id)!.Ready.Keys.Single();  // ↳ Genau dieses Glas wartet auf Abholung.
+        Check(!v.CanRemoveSite(id).Ok,"Fertiges Glas noch am Herd");  // ↳ Auch ein fertiges Glas ist keine Restmenge.
+        Do(v.FetchJar(id,jar));Wait(v);v=Reload(v);  // ↳ Das fertige Glas liegt unabhängig von der Küche im Haus.
+        var loss=v.KitchenLoss(id)!;var offer=v.Buyback(id);  // ↳ Vergleicht die Grundlage von Abbau und Bauteilverkauf.
+        Check(loss is {Ml:35,Full:0}&&offer is {Ok:true,Price:49.60m}&&offer.Loss==loss,"Verlust und Bauteilwert");  // ↳ Der Topf erhöht den Preis nicht.
+        var unchanged=ValleyStore.Encode(v);  // ↳ Ablehnungen dürfen auch Nebenkonten und Wege nicht ändern.
+        Check(!v.Dismantle(id).Ok&&!v.SellParts(offer with{Loss=null}).Ok&&!v.SellParts(offer with{Price=49.61m}).Ok&&  // ↳ Weder Verschweigen des Verlusts noch ein Cent Mehrerlös ist zulässig.
+            unchanged.SequenceEqual(ValleyStore.Encode(v)),"Keine Freigabe ohne passende Warnung und Preis");  // ↳ Das gespeicherte Angebot allein ändert nichts.
+        foreach(var change in new PotRest[]{new(){K="apfelmus",Q=1,Ml=70},new(){K="apfelmus",Q=2,Ml=35},new(){K="apfelgelee",Q=1,Ml=35}}){  // ↳ Tauscht jeweils nur eine Eigenschaft des Restes aus.
+            var copy=Reload(v);copy.Stove(id)!.Rest=[change];var before=ValleyStore.Encode(copy);  // ↳ Preis, Geldbeutel und Tag bleiben identisch.
+            Check(!copy.Dismantle(id,loss).Ok&&!copy.SellParts(offer).Ok&&before.SequenceEqual(ValleyStore.Encode(copy)),"Geänderte Topfreste erfordern neue Wahl");  // ↳ Beide Wege prüfen mehr als die Summe.
+        }  // ↳ Ende der Änderungen zwischen Angebot und Bestätigung.
+        var sold=Reload(v);decimal cash=v.F.Money,wallet=sold.Buyers.Sum(p=>p.Wallet);  // ↳ Wertgleiche Angebote gelten auch nach dem Laden.
+        Do(sold.SellParts(offer));Check(!sold.SellParts(offer).Ok,"Kein doppelter Bauteilverkauf");  // ↳ Nur eine Übergabe und eine Zahlung.
+        sold=Reload(sold);Check(sold.F.Money==cash+49.60m&&sold.Buyers.Sum(p=>p.Wallet)==wallet-49.60m&&sold.Stove(id)==null&&sold.F.Amount("apfelmus")==1,"Kasse und Gegenkonto nach Laden");  // ↳ Das abgeholte Glas bleibt erhalten.
+        Do(v.Dismantle(id,loss));v=Reload(v);  // ↳ Ohne Käufer gibt es keinen Erlös für die entfernte Küche.
+        Check(v.F.Money==cash&&v.S.Workshops.Count==0&&!v.Build("kitchen",new(4,1),moving:id).Ok,"Keine versetzbare Küche nach dem Abbau");  // ↳ Eine alte Nummer darf keinen freien Neubau ermöglichen.
+        Do(v.Build("kitchen",new(4,1)));v=Reload(v);  // ↳ Der Neubau am selben Standort ist ein neuer Kauf.
+        var fresh=v.S.Workshops.Single();  // ↳ Alle Topfreste gehören ausschließlich zur früheren Küche.
+        Check(fresh.Id!=id&&fresh.Rest==null&&v.F.Money==cash-124m&&v.F.Amount("apfelmus")==1&&v.Packs.Has(Valley.JarFunnel)&&  // ↳ Die Geräteausstattung und das fertige Glas bleiben beim Hof.
+            v.Packs.Used["pack.weit"]==1&&!v.PrepareRest(fresh.Id,"apfelmus",1).Ok,"Neubau bezahlt und leer, Trichter und Gebinde unverändert");  // ↳ Ohne Rest gibt es auch kein zusätzliches Glas.
+        Console.WriteLine("OK TOPFVERLUST · 35 ml Apfelmus, neue Wahl bei Menge, Rezept oder Güte, Verkauf einmal 49,60 €, leerer Neubau 124 €");  // ↳ Eigener Nachweis für die beiden Abbauwege.
+    }  // ↳ Ende der Prüfung auf Warenverlust und kostenlosen Wiederaufbau.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        KitchenRemoval();  // ↳ Belegt beide Abbauwege im Küchenlauf.
         SeedToSoup();  // ↳ Verbindet Saatplanung, bestätigte Abnahme und Verwertung vor den Einzelprüfungen.
         LotChoiceChecks();  // ↳ Prüft die Verwertung einer ausgewählten Charge vor den übrigen Rezeptfällen.
         RecipeChecks();  // ↳ Ruft RecipeChecks auf
@@ -202,12 +233,15 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
         Do(v.Ship(offer));v.Advance(.4);v=Reload(v);Wait(v);  // ↳ Ruft Do mit v.Ship(offer) auf
         Check(v.F.Money==cash+offer.Price&&v.F.Stock("jam",1)==0,"Verkauf nach Neustart");  // ↳ Prüft „Verkauf nach Neustart“
+        Proven.Mark(ContentProof.Cook,"rezept.jam","ware.jam");  // ↳ Konfitüre vom Ansatz bis zum Verkauf nach dem Laden.
         for(int i=0;i<34;i++)Do(v.Finish());  // ↳ Wiederholt den Schritt, solange i<34
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Check(v.Stock==0&&v.F.Kitchen.Count==0&&v.S.Spoiled==5,"Verderb im Lager und in der Küche");  // ↳ Prüft „Verderb im Lager und in der Küche“
+        Proven.Mark(ContentProof.Cook,"rezept.sauce","ware.sauce");  // ↳ Soße an zwei Herden, Abholung, Lager und Verderb.
         Do(v.Dismantle(a));Check(Reload(v).F.Up["kitchen"]==0,"Abbau");  // ↳ Ruft Do mit v.Dismantle(a) auf
         ResourceConflicts();  // ↳ Ruft ResourceConflicts auf
         Console.WriteLine("OK Küche · parallele Herde, Güte, Verbrauch, Kosten, Verzögerung, Abbruch, Altdatum, Verderb und Verkauf");  // ↳ Gibt "OK Küche · parallele Herde,… aus
+        Console.WriteLine($"OK TESTNACHWEIS KÜCHE · {Proven.Settle(ContentProof.Cook)} Katalogkarten mit Ansatz, Abholung, Lager, Verkauf und Verderb");  // ↳ Vergleicht Nachweis und Durchlauf.
     }  // ↳ Ende von Run
 
     static void ResourceConflicts(){  // ↳ Definiert die Aktion ResourceConflicts

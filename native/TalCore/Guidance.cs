@@ -5,6 +5,7 @@ public enum BulletinKind { Farm, Warning, Discovery, Harvest, Supply, Market, Ho
 public sealed record Bulletin(int Day,int Minutes,string Text,int Site,BulletinKind Kind,  // ↳ Definiert den Datensatz Bulletin
     string Path="",int Count=1,bool Read=false)  // ↳ Übernimmt Path vom Typ string
 {  // ↳ Beginn von Bulletin
+    public bool SameNotice(Bulletin n)=>Day==n.Day&&Kind==n.Kind&&Site==n.Site&&Text==n.Text&&Path==n.Path;  // ↳ Verlauf und wartende Karte gruppieren nur denselben Anlass am selben Ziel und Tag.
     [System.Text.Json.Serialization.JsonIgnore] public bool Warning=>Kind is BulletinKind.Warning or BulletinKind.Supply;  // ↳ Warning liefert Kind is BulletinKind.Warning or…
 }  // ↳ Ende von Bulletin
 
@@ -65,7 +66,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         else FlushNotes();  // ↳ Führt den Alternativzweig aus
         var notes=pendingNotes??(S.Guide??=new()).Notes;  // ↳ Initialisiert notes mit pendingNotes oder ersatzweise (S.Guide??=new())…
         var entry=new Bulletin(F.Day,Math.Clamp((int)(F.Minutes+1e-8),0,1439),text,site,kind,path,Read:read);  // ↳ Ein Rechenrest an der Schichtgrenze darf die Meldung nicht um eine Minute vorverlegen.
-        int idx=notes.FindIndex(n=>n.Day==F.Day&&n.Kind==kind&&n.Site==site&&n.Text==text&&n.Path==path);  // ↳ Initialisiert idx mit notes.FindIndex(n=>n.Day==F.Day&&n.Kind=…
+        int idx=notes.FindIndex(entry.SameNotice);  // ↳ Die Gruppe anhand desselben Schlüssels wie in der Hofpost suchen.
         if(idx>=0){  // ↳ Führt den Zweig aus, wenn idx>=0
             entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=read||notes[idx].Read};  // ↳ Setzt entry auf eine Kopie von entry mit angepassten Werten
             notes.RemoveAt(idx);  // ↳ Ruft notes.RemoveAt mit idx auf
@@ -76,16 +77,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von AddNotice
 
     // Only first access is celebrated. Losing a building or spending stock never grants an entitlement.
-    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages,int Shows);  // ↳ Definiert den Datensatz Milestones
+    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages,int Shows,StoryMark Story);  // ↳ Vergleichsstand der Hofpost, mit Talgeschichte.
     Milestones? previousAccess;  // ↳ Legt previousAccess vom Typ Milestones? an
     (int day,int revision,int signal,int sites,int shift) observed;  // ↳ Legt observed vom Typ (int day,int revision,int signal,int sites… an
     Milestones MilestoneState()=>new(Possibilities().Where(x=>x.Ready&&x.Discover).Select(x=>x.Key).ToHashSet(),  // ↳ MilestoneState liefert eine neue Instanz mit (Possibilities().Where(x=>x.Ready&&x…
         F.Tiles.Count(t=>t.Ready&&!CrossProtected(t)),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N),  // ↳ Zählt für die Meldung ausschließlich frei erntbare Beete.
-        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0);  // ↳ Übergibt S.Chronicle?.Honours.Count??0
+        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0,MarkStory());  // ↳ Übergibt die Chronikzähler und den Stand der Talgeschichte.
     public void BeginObserving(){  // ↳ Definiert die Aktion BeginObserving
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
         // The same holds for tiers that a newer catalogue adds to a farm with a chronicle.
         AdoptCatalogue();  // ↳ Ruft AdoptCatalogue auf
+        AdoptProgress();  // ↳ Schon erreichte Fertigkeitsstufen und Freischaltungen gelten als bekannt und melden sich nicht nachträglich.
         previousAccess=MilestoneState();  // ↳ Setzt previousAccess auf MilestoneState()
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);  // ↳ Setzt observed auf (F.Day,Revision,Signals,S.Sites.Count,S…
         MarkStaffWarnings();  // ↳ Ruft MarkStaffWarnings auf
@@ -99,6 +101,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(observed==stamp)return null;  // ↳ Liefert null, falls observed==stamp
         var before=previousAccess;  // ↳ Initialisiert before mit previousAccess
         bool tomorrow=observed.day!=F.Day;  // ↳ Initialisiert tomorrow mit observed.day!=F.Day
+        bool newSeason=SeasonRun(observed.day)!=SeasonRun(F.Day);  // ↳ Eine neue Jahreszeit begann seit der letzten Beobachtung (BP-103.18).
         observed=stamp;  // ↳ Setzt observed auf stamp
         var now=previousAccess=MilestoneState();  // ↳ Initialisiert now mit previousAccess=MilestoneState()
         Bulletin? latest=null;  // ↳ Initialisiert latest mit null
@@ -140,6 +143,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");  // ↳ Ruft Note auf, falls tomorrow&&CreditWarning() is {} credit
         if(tomorrow&&EventNotice() is {} village)Note(village,BulletinKind.Market,"events");  // ↳ Markttag und Wanderhändler am Vortag und am ersten Tag (BP-088).
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf, falls tomorrow&&ShowNotice() is {} show
+        // Vor der Jahresseite eingetragen, damit am Neujahrsmorgen zuerst die Jahresseite und danach der Frühling erscheint.
+        if(newSeason)Note(SeasonNotice(),BulletinKind.Market,"season");  // ↳ Saisonware und Fachmarkt zur neuen Jahreszeit in der Hofpost.
+        foreach(var progress in ProgressNews())Note(progress,BulletinKind.Honour,"skills");  // ↳ Neue Fertigkeitsstufen und Freischaltungen je einmal, ihre Karten folgen auf Rang und Auszeichnungen.
         if(S.Chronicle is {} annals){  // ↳ Führt den Zweig aus, wenn S.Chronicle is {} annals
             foreach(var entry in annals.Judged.Skip(before.Shows))Note(ShowResult(entry),BulletinKind.Honour,"chronicle");  // ↳ Verarbeitet jedes entry aus annals.Judged.Skip(before.Shows)
             if(now.Pages>before.Pages&&annals.Years.Count>0)  // ↳ Ruft Note auf, falls now.Pages>before.Pages&&annals.Years…
@@ -155,6 +161,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     Note(RankNote(reached,points),BulletinKind.Honour,"chronicle");  // ↳ Meldet den Rang samt den Gästen, die ab dem nächsten Lohnabend kommen.
             }  // ↳ Ende von Bedingung now.Honours>before.Honours
         }  // ↳ Ende von Bedingung S.Chronicle is {} annals
+        foreach(var story in StoryNews(before.Story,now.Story))Note(story,BulletinKind.Honour,"story");  // ↳ Briefe und Dank der Talgeschichte (BP-094.14).
         Settle();  // ↳ Ruft Settle auf
         return latest;  // ↳ Liefert latest
     }  // ↳ Ende von Observe

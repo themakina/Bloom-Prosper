@@ -54,7 +54,7 @@ public sealed record GuidanceOptions  // ↳ Definiert den Datensatz GuidanceOpt
     public bool Valid(){  // ↳ Definiert Valid mit Rückgabetyp bool
         static bool Known(string key)=>key!=null&&Explanation.All.ContainsKey(key);  // ↳ Definiert die lokale Funktion Known
         static bool Topics(List<string> keys)=>keys is {Count:<=128}&&keys.All(Known)&&keys.Distinct().Count()==keys.Count;  // ↳ Definiert die lokale Funktion Topics
-        if(Goal==null?GoalHidden:Goal is not ("trial" or "dispatch" or "balance"))return false;  // ↳ Nur bekannte Vorhaben dürfen gewählt und nur gewählte ausgeblendet werden.
+        if(Goal==null?GoalHidden:Goal is not ("trial" or "dispatch" or "balance" or "story"))return false;  // ↳ Nur bekannte Vorhaben, auch die Talgeschichte, dürfen gewählt und nur gewählte ausgeblendet werden.
         return (Library==null||Library.Valid())&&Enum.IsDefined(Level)&&Topics(Read)&&Topics(Stars)&&(Pinned==""||Known(Pinned))&&  // ↳ Liefert (Library==null||Library.Valid())&&Enum…
             Steps!=null&&Steps.Count<=Valley.Courses.Count&&Steps.All(k=>Valley.Courses.TryGetValue(k.Key,out var c)&&k.Value>=0&&k.Value<=c.Steps.Length)&&  // ↳ Verknüpft die Teilausdrücke mit !=
             (Course==""||Course!=null&&Steps.ContainsKey(Course))&&  // ↳ Vervollständigt den Rückgabewert von Valid
@@ -84,6 +84,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     };  // ↳ Ende von InitialValue
     bool Increased(string key)=>InitialValue(key)>HelpState.Progress(key).Initial;  // ↳ Increased liefert InitialValue(key)>HelpState.Progress(key)…
     internal void RecordStep(string signal){  // ↳ Definiert die Aktion RecordStep
+        GainSkill(signal);  // ↳ Jede abgeschlossene eigene Arbeit zählt auch als Erfahrung der Hofleitung, unabhängig vom Lernpfad (BP-056.08).
         if(S.Guide?.Help is not {Course.Length:>0} h||Lesson?.Signal!=signal)return;  // ↳ Beendet den Aufruf, falls S.Guide?.Help is not {Course.Length:>0}…
         var record=h.Progress(h.Course);  // ↳ Initialisiert record mit h.Progress(h.Course)
         if(!record.Recorded)ConfigureGuide(h with{Records=new(h.Records??[]){[h.Course]=record with{Recorded=true}}});  // ↳ Ruft ConfigureGuide auf, falls !record.Recorded

@@ -229,7 +229,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende von Schleife über set.Parts
         }  // ↳ Ende von Schleife über Enum.GetValues<Haven.Prop>()
         Must(World.Ferns>0&&Haven.Model(Haven.Prop.Fern).Parts.Length==4,"Farnsaum im Tal");  // ↳ Prüft „Farnsaum im Tal“
-        GD.Print($"OK PH-MODELLE · sieben Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");  // ↳ Gibt $"OK PH-MODELLE · sieben Modelle… aus
+        int models=Enum.GetValues<Haven.Prop>().Length;  // ↳ Zählt die Gegenstände, die das Spiel als Modell aufstellt
+        Must(Haven.Library.Count(entry=>entry.Type=="Modell")==models,"Ein Katalogeintrag je Modell");  // ↳ Jeder Gegenstand hat genau einen Eintrag mit Quelle und Lizenz
+        GD.Print($"OK PH-MODELLE · {models} Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");  // ↳ Nennt die gezählten Modelle statt einer festen Zahl
+        DoorstepChecks();  // ↳ Prüft Gießkanne und Holzeimer vor der eigenen Hütte
         HashSet<string> files=[];  // ↳ Initialisiert files mit []
         foreach(string name in Skins){  // ↳ Verarbeitet jedes name aus Skins
             var set=SurfaceSet.Load(name);  // ↳ Initialisiert set mit SurfaceSet.Load(name)
@@ -266,7 +269,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")  // ↳ Prüft „Witterung, Standort und Rückfall“
             &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")  // ↳ Ergänzt die Argumente von Must
             &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");  // ↳ Ergänzt die Argumente von Must
-        GD.Print("OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus
+        GD.Print("OK MATERIALKATALOG · 30 Textursätze, neun Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus, seit dem Weidenkorb mit neun Modellen
         Must(files.Count==128&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&  // ↳ Prüft „Nahmaterialien und Fugen“
             files.Count(x=>x.EndsWith("_4k.jpg"))==5,"Nahmaterialien und Fugen");  // ↳ Verknüpft die Teilausdrücke mit ==
         var plot=new Site(1,"bed",new(0,0),0,0);  // ↳ Initialisiert plot mit ein neues Objekt vom Typ Site
@@ -360,6 +363,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");  // ↳ Gibt "OK ACKERKRUME · 101… aus
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");  // ↳ Gibt $"OK OBERFLÄCHEN · {Skins… aus
     }  // ↳ Ende von SurfaceChecks
+
+    // Gießkanne und Holzeimer stehen am aktiven Modell der eigenen Hütte. Die Maße beziehen sich auf das
+    // kleine Landhaus: Vorderwand bei 1,755 m, Stufe bis 0,715 m neben der Türmitte, rechter Blumenkasten
+    // ab 0,74 m Höhe, Kletterpflanze ab 2,08 m, Grundfläche 6 × 5 m um die Hausmitte.
+    void DoorstepChecks()  // ↳ Prüft Lage und Umfang der Gegenstände vor der Tür
+    {  // ↳ Beginn von DoorstepChecks
+        const float front=1.755f;  // ↳ Vorderwand des kleinen Landhauses im Hausmodell
+        var hut=V.S.Sites.First(site=>site.Kind=="hut");  // ↳ Die eigene Hütte gibt es in jedem Tal genau einmal
+        var can=World.PropBounds(hut.Id,Haven.Prop.Can);  // ↳ Hüllquader der Gießkanne im Hausmodell oder null
+        var bucket=World.PropBounds(hut.Id,Haven.Prop.Bucket);  // ↳ Hüllquader von Eimer und Henkel oder null
+        var basket=World.PropBounds(hut.Id,Haven.Prop.Basket);  // ↳ Hüllquader des Weidenkorbs oder null
+        Must(can is {} && bucket is {} && basket is {},"Gießkanne, Holzeimer und Weidenkorb vollständig an der Hütte");  // ↳ Jedes Teil steht genau einmal am aktiven Modell
+        foreach(var box in new[]{can!.Value,bucket!.Value,basket!.Value}){  // ↳ Alle Gegenstände erfüllen dieselben Lageregeln
+            Must(box.Position.Y>-.02f&&box.Position.Y<.005f,"Gegenstand steht auf dem Boden "+box);  // ↳ Höchstens 2 cm in der Erde, nie schwebend
+            Must(box.End.Y<.74f,"Gegenstand bleibt unter dem Blumenkasten "+box);  // ↳ Henkel und Tülle berühren den Kasten nicht
+            Must(box.Position.Z>front+.05f&&box.End.Z<2.5f,"Vor dem Sockel und in der Grundfläche "+box);  // ↳ Weder im Sockel noch über die 5 m tiefe Fläche hinaus
+        }  // ↳ Ende von Schleife über alle Gegenstände
+        foreach(var box in new[]{can.Value,bucket.Value})  // ↳ Kanne und Eimer stehen rechts der Tür
+            Must(box.Position.X>.8f&&box.End.X<2.08f,"Stufe, Zugang und Kletterpflanze frei "+box);  // ↳ Rechts neben dem Zugang, links von der Kletterpflanze
+        Must(basket.Value.End.X<-.8f&&basket.Value.Position.X>-1.88f,"Stufe, Zugang und Blumentopf frei "+basket.Value);  // ↳ Links der Stufe, rechts vom Tontopf an der Ecke mit 19 cm Halbmesser
+        Must(!can.Value.Intersects(bucket.Value),"Kanne und Eimer stehen getrennt");  // ↳ Die Hüllquader berühren sich nicht
+        foreach(var site in V.S.Sites.Where(site=>site.Kind is "house" or "inn"))  // ↳ Nachbarhäuser und Gasthof
+            Must(World.PropBounds(site.Id,Haven.Prop.Bucket)==null&&World.PropBounds(site.Id,Haven.Prop.Basket)==null,"Holzeimer und Weidenkorb nur an der eigenen Hütte "+site.Id);  // ↳ Fremde Häuser bleiben unverändert
+        GD.Print($"OK HÜTTENTÜR · Gießkanne {can.Value.Size.Y*100:0} cm und Holzeimer {bucket.Value.Size.Y*100:0} cm hoch rechts der Tür, Weidenkorb {basket.Value.Size.Y*100:0} cm hoch links, am Boden, in der Grundfläche, frei von Stufe, Blumenkästen, Blumentopf und Kletterpflanze, nur an der eigenen Hütte");  // ↳ Meldet die geprüften Maße
+    }  // ↳ Ende von DoorstepChecks
 
     void CropVariantChecks()  // ↳ Definiert die Aktion CropVariantChecks
     {  // ↳ Beginn von CropVariantChecks
@@ -557,6 +585,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von FoliageChecks
     }  // ↳ Ende von FoliageChecks
 
+    void BranchSockets(Node3D autumn,Node3D summer){  // ↳ Verfolgt Stiel und Zweig anhand der tatsächlich gespeicherten Zuordnung.
+        var branch=new FruitTree{Fruit=4,BoughMemory=2|(1<<9)};  // ↳ Unterschiedliche Lastdauer am ersten und vierten Ansatz.
+        OrchardTree.BendBranches(autumn,branch);  // ↳ Die Sommerkrone teilt die Geometrie, aber nicht die Belastung.
+        var wood=autumn.GetNode<MeshInstance3D>("Äste");  // ↳ Die Astspitzen tragen alle sechs möglichen Ansätze.
+        using var data=wood.Mesh.SurfaceGetArrays(0);  // ↳ Prüft die an den Grafiktreiber übergebenen Werte.
+        var arms=data[(int)Mesh.ArrayType.TexUV2].AsVector2Array();  // ↳ Nummer und Hebel der tragenden Teilfläche.
+        var points=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Unverformte Ausgangslage des Ansatzpunkts.
+        Must(arms.Length==points.Length&&arms.Any(a=>a==Vector2.Zero),"Stamm ohne Fruchtlast");  // ↳ Der Stamm darf nicht zusammen mit der Frucht einsinken.
+        var fruit=autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh;  // ↳ Diese vier Früchte hängen an den ersten vier Ästen.
+        for(int i=0;i<FruitTree.Spurs;i++){  // ↳ Einschließlich der beiden unbelasteten Zweige prüfen.
+            var origin=OrchardTree.Socket(2,i,wood.Scale).Origin;  // ↳ Die gezeigte Variante besitzt eigene Stielpunkte.
+            var set=Enumerable.Range(0,points.Length).Where(p=>arms[p].X==i+1).ToArray();  // ↳ Nur die Flächen am jeweiligen Ansatz vergleichen.
+            Must(set.Any(p=>arms[p].Y<.01f)&&set.Any(p=>arms[p].Y>.998f&&(points[p]*wood.Scale).DistanceTo(origin)<.02f),"Asthebel "+i);  // ↳ Geschlossener Ansatz und voller Ausschlag am Stiel.
+            if(i<fruit.InstanceCount&&DisplayServer.GetName()!="headless")  // ↳ Die leere Grafikausgabe speichert keine Instanzfarben.
+                Must(Mathf.RoundToInt(fruit.GetInstanceCustomData(i).A*8)==i+1,"Stiel am richtigen Zweig");  // ↳ Verhindert getrenntes Absinken von Frucht und Zweig.
+        }  // ↳ Ende der sechs Ansätze.
+        Must(branch.BoughBendMm(0)==79&&branch.BoughBendMm(3)==72&&branch.BoughBendMm(4)==0,"Nachbaräste unabhängig");  // ↳ Die beiden freien Zweige hängen nicht durch.
+        if(DisplayServer.GetName()!="headless"){  // ↳ Nur auf einem aktiven Grafikgerät die Instanzwerte lesen.
+            foreach(var part in autumn.GetChildren().OfType<GeometryInstance3D>()){  // ↳ Holz, Krone und Frucht verwenden dieselbe Restbiegung.
+                Must(part.GetInstanceShaderParameter("lower_bend").AsVector3().IsEqualApprox(new(.014f,0,0))&&  // ↳ Erster Zweig über zwei Nächte.
+                    part.GetInstanceShaderParameter("upper_bend").AsVector3().IsEqualApprox(new(.007f,0,0)),"Restbiegung am Modell");  // ↳ Vierter Zweig über eine Nacht.
+            }  // ↳ Ende der Modellteile.
+            Must(summer.GetNode<MeshInstance3D>("Äste").GetInstanceShaderParameter("lower_bend").AsVector3()==Vector3.Zero,"Zweiter Baum bleibt unbelastet");  // ↳ Keine Änderung der gemeinsamen Materialvorlage.
+        }  // ↳ Ende der zusätzlichen Grafikprobe.
+        GD.Print("OK ASTLAST 3D · Sechs feste Fruchtansätze, 79 und 72 mm an zwei tragenden Zweigen, freie Spitzen und Stamm ohne Last");  // ↳ Die zusätzliche Geräteprobe ist separat zu belegen.
+    }  // ↳ Ende der Lastprobe.
+
     void SpecimenChecks()  // ↳ Definiert die Aktion SpecimenChecks
     {  // ↳ Beginn von SpecimenChecks
         var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
@@ -639,6 +694,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             if(DisplayServer.GetName()!="headless")  // ↳ Prüft „Fruchtinstanz versetzt“, falls DisplayServer.GetName()!="headless"
                 Must(apples.GetInstanceTransform(i).IsEqualApprox(anchor),"Fruchtinstanz versetzt");  // ↳ Prüft „Fruchtinstanz versetzt“
         }  // ↳ Ende von Zählschleife
+        BranchSockets(autumn,summer);  // ↳ Erst mit fest zugeordneten Ansätzen die Biegung der Zweige prüfen.
         GD.Print("OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen");  // ↳ Gibt "OK FRUCHTANSÄTZE · Erdbeere,… aus
         Must(Wood(spring).Mesh==Wood(summer).Mesh&&Wood(spring).MaterialOverride!=Wood(summer).MaterialOverride,"Dickenwachstum");  // ↳ Prüft „Dickenwachstum“
         foreach(var tree in new[]{summer,winter,cut,spring,autumn})tree.Free();  // ↳ Verarbeitet jedes tree aus new[]{summer,winter,cut,spring,autumn}
@@ -704,7 +760,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // leaves cover a two-centimetre sample just once in either LOD.
         public (int plants,int close,int far) Coverage(){  // ↳ Definiert Coverage mit Rückgabetyp (int plants,int close,int far)
             // Chive tubes and lavender blades share the stem channel.
-            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "lavender"=>0,_=>1};  // ↳ Initialisiert tissue mit den passenden Fall für habit
+            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "leek" or "lavender"=>0,_=>1};  // ↳ Auch die Blätter des Lauchs aus der Schnittlauchform liegen im Stielkanal.
             int Covered(List<int> indices){  // ↳ Definiert die lokale Funktion Covered
                 var mask=new bool[10000];  // ↳ Initialisiert mask mit new bool[10000]
                 Vector2 Point(int index)=>new(positions[index].X*50+49.5f,positions[index].Z*50+49.5f);  // ↳ Definiert die lokale Funktion Point
@@ -754,3 +810,16 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         }  // ↳ Ende von CheckSockets
     }  // ↳ Ende von Geometry
 }  // ↳ Ende von Crops
+
+public partial class WorldView  // ↳ Ergänzt die Weltansicht um einen Lesezugriff für die Probe an der Hüttentür
+{  // ↳ Beginn von WorldView
+    internal Aabb? PropBounds(int id,Haven.Prop prop){  // ↳ Hüllquader aller Teile eines Gegenstands im aktiven Modell oder null
+        if(!view.TryGetValue(id,out var entry))return null;  // ↳ Orte ohne Modell haben keine Gegenstände
+        var parts=Haven.Model(prop).Parts.Select(part=>part.Mesh).ToHashSet();  // ↳ Erkennt die Teile an den geteilten Netzen statt an Knotennamen
+        var placed=entry.model.GetChildren().OfType<MeshInstance3D>().Where(child=>parts.Contains(child.Mesh)).ToArray();  // ↳ Nur direkte Kinder des aktiven Modells zählen
+        if(placed.Length!=parts.Count)return null;  // ↳ Fehlende oder doppelt aufgestellte Teile gelten als Fehler
+        var box=placed[0].Transform*placed[0].Mesh.GetAabb();  // ↳ Beginnt mit dem ersten Teil in Hauskoordinaten
+        foreach(var child in placed.Skip(1))box=box.Merge(child.Transform*child.Mesh.GetAabb());  // ↳ Nimmt Henkel und weitere Teile hinzu
+        return box;  // ↳ Liefert den gemeinsamen Hüllquader
+    }  // ↳ Ende von PropBounds
+}  // ↳ Ende von WorldView

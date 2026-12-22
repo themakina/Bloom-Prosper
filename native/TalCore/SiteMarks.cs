@@ -28,10 +28,10 @@ public sealed record SiteMark([property:JsonRequired] int Site,[property:JsonReq
         catch(ArgumentException){return null;}  // ↳ Weist eine vom System nicht normalisierbare Eingabe ab.
         return clean.EnumerateRunes().Count()<=MaxLength?clean:null;  // ↳ Weist überlange Namen ohne Kürzung zurück.
     }  // ↳ Ende der Namensprüfung.
-    internal static bool Allowed(Site? site,int part)=>site is {Owner:0,Kind:not ("chair" or "parasol")}&&(part==-1||site.Kind=="terrace"&&part is ChairFinish.Parasol or 1 or 2);  // ↳ Kennzeichen bleiben am Teil der Terrasse, auch wenn das Möbel auf der Wiese steht.
+    internal static bool Allowed(Site? site,int part)=>site is {Owner:0}&&!ChairFinish.Linked(site.Kind)&&(part==-1||site.Kind=="terrace"&&ChairFinish.Piece(part));  // ↳ Kennzeichen bleiben am Teil der Terrasse, auch wenn das Möbel auf der Wiese steht.
     internal static bool Valid(List<SiteMark>? marks,Dictionary<int,Site> sites){  // ↳ Prüft neue Einträge gegen die bereits geprüften Objektkennungen.
         if(marks==null)return true;  // ↳ Ältere Höfe benötigen keine Umstellung.
-        if(marks.Count==0||marks.Count>4*sites.Count)return false;  // ↳ Ohne Kennzeichen entfällt die Liste, pro Objekt sind höchstens vier möglich.
+        if(marks.Count==0||marks.Count>(ChairFinish.Last+2)*sites.Count)return false;  // ↳ Ohne Kennzeichen entfällt die Liste, pro Objekt sind höchstens vier möglich.
         var seen=new HashSet<(int,int)>();  // ↳ Gleichnamige Dinge sind erlaubt, doppelte Zuordnungen nicht.
         foreach(var m in marks){  // ↳ Jeder Eintrag muss auch nach dem Laden eindeutig ansprechbar sein.
             if(m==null||!seen.Add((m.Site,m.Part))||!Allowed(sites.GetValueOrDefault(m.Site),m.Part))return false;  // ↳ Sperrt fremde, verwaiste und doppelte Einträge.

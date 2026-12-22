@@ -17,27 +17,28 @@ function Get-Arbeitsspeicher {  # ↳ Definiert die Funktion Get-Arbeitsspeicher
     return 0L  # ↳ Liefert 0L
 }  # ↳ Ende von Get-Arbeitsspeicher
 # Picks the profile for this machine and returns it with a line for the player.
-# Each profile needs a machine of a certain size next to the game and the system. Windows reports a little
-# less than the installed memory, hence limits below the installed sizes:
-# Qwen4-35B-A3B maps 32.8 GiB of weights and needs 48 GB (limit 44 GiB), Gemma 4 12B about 7 GiB and needs
-# 16 GB (limit 12 GiB). Klein, Gemma 4 E2B with about 3 GiB, fits every machine and answers within seconds.
-# On a smaller machine the game would refuse every request, so a CPU start stops here, before any download,
-# unless -Trotzdem is given. A GPU or hybrid start only gets a note, because video memory carries part of the model.
+# Die automatische Zuordnung beruht allein auf der gemeldeten Größe des Arbeitsspeichers.  # ↳ Sie ersetzt keine Leistungsmessung.
+# Empfehlungen für installierten Speicher und Startgrenzen sind verschiedene Werte.  # ↳ Einheiten getrennt halten.
+# Qwen4 ab 44 GiB und Gemma 4 12B ab 12 GiB.  # ↳ Der Computer meldet oft weniger als den eingebauten Speicher.
+# Beim kleinen Profil entfällt diese Prüfung.  # ↳ Daraus folgt keine Zusage zur tatsächlichen Leistung.
+# Die CPU-Sperre greift vor jedem Download.  # ↳ Nur der manuelle Schalter kann sie aufheben.
+# Mit eigenem GPU- oder Hybriddienst bleibt es beim Hinweis.  # ↳ Speicheraufteilung bleibt beim gewählten Dienst.
 function Select-Profil([string]$Wahl,[long]$Speicher,[string]$Modus,[bool]$Erzwingen) {  # ↳ Definiert die Funktion Select-Profil
-    $gb=[math]::Round($Speicher/1GB)  # ↳ Setzt $gb auf [math]::Round($Speicher/1GB)
+    $mib=[math]::Floor($Speicher/1MB)  # ↳ Ganze MiB nie über eine Startgrenze aufrunden.
     if ($Wahl -eq 'Auto') {  # ↳ Prüft die Bedingung ($Wahl -eq 'Auto')
-        if ($Speicher -ge 44GB) { return 'Qwen4',"Profil Qwen4: $gb GB Arbeitsspeicher. Mit -Profil Gemma4 oder -Profil Klein startet ein kleineres Modell." }  # ↳ Prüft die Bedingung ($Speicher -ge 44GB) { return 'Qwen4',"Profil…
-        if ($Speicher -le 0) { return 'Gemma4','Profil Gemma4: Arbeitsspeicher unbekannt. Qwen4 braucht 48 GB und startet mit -Profil Qwen4, -Profil Klein passt auf jeden Rechner.' }  # ↳ Prüft die Bedingung ($Speicher -le 0) { return 'Gemma4','Profil…
-        if ($Speicher -ge 12GB) { return 'Gemma4',"Profil Gemma4: $gb GB Arbeitsspeicher. Qwen4 braucht einen Rechner mit 48 GB. Schneller, aber einfacher antwortet -Profil Klein." }  # ↳ Prüft die Bedingung ($Speicher -ge 12GB) { return 'Gemma4',"Profil…
-        return 'Klein',"Profil Klein: $gb GB Arbeitsspeicher. Gemma 4 12B braucht einen Rechner mit 16 GB."  # ↳ Liefert 'Klein',"Profil Klein: $gb GB Arbeitsspeicher.…
+        if ($Speicher -ge 44GB) { return 'Qwen4',"Profil Qwen4: $mib MiB erkannt. CPU ab 44 GiB, empfohlen 48 GB. Kleinere Modelle mit -Profil Gemma4 oder -Profil Klein." }  # ↳ Den belegten Messwert von der Empfehlung unterscheiden.
+        if ($Speicher -le 0) { return 'Gemma4','Profil Gemma4: Arbeitsspeicher unbekannt. Empfohlen sind 16 GB. -Profil Klein verwendet das kleinste Paket.' }  # ↳ Bei unbekanntem Speicher keine Eignung zusichern.
+        if ($Speicher -ge 12GB) { return 'Gemma4',"Profil Gemma4: $mib MiB erkannt. CPU ab 12 GiB, empfohlen 16 GB. Kleineres Modell mit -Profil Klein." }  # ↳ Keine Aussage zur Antwortzeit ohne Messung.
+        return 'Klein',"Profil Klein: $mib MiB erkannt. Kleinstes Paket ohne feste Startgrenze. Leistung im Spiel testen."  # ↳ Keine Garantie fuer schwache Rechner.
     }  # ↳ Ende von Select-Profil
-    $bedarf=@{ Qwen4=@(44GB,'Qwen4-35B-A3B',48,'-Profil Gemma4'); Gemma4=@(12GB,'Gemma 4 12B',16,'-Profil Klein') }  # ↳ Setzt $bedarf auf @{…
+    $bedarf=@{ Qwen4=@(44GB,'Qwen4-35B-A3B',48); Gemma4=@(12GB,'Gemma 4 12B',16) }  # ↳ Startgrenzen unverändert lassen.
     if ($bedarf.ContainsKey($Wahl) -and $Speicher -gt 0 -and $Speicher -lt $bedarf[$Wahl][0]) {  # ↳ Prüft die Bedingung ($bedarf.ContainsKey($Wahl) -and $Speicher -gt…
-        $null,$modell,$noetig,$kleiner=$bedarf[$Wahl]  # ↳ Ergänzt Select-Profil um $null,$modell,$noetig,$kleiner=$beda…
-        $knapp="$modell braucht neben dem Spiel einen Rechner mit $noetig GB Arbeitsspeicher, dieser hat $gb GB."  # ↳ Setzt $knapp auf "$modell braucht neben dem Spiel…
+        $grenze,$modell,$empfohlen=$bedarf[$Wahl]  # ↳ Die Anzeigewerte aus der geprüften Grenze ableiten.
+        $kleiner=if ($Speicher -ge $bedarf.Gemma4[0]) { '-Profil Gemma4' } else { '-Profil Klein' }  # ↳ Nur auf ein startfähiges kleineres Profil verweisen.
+        $knapp="$modell CPU ab $($grenze/1GB) GiB. Empfohlen sind $empfohlen GB Arbeitsspeicher, dieser Rechner meldet $mib MiB."  # ↳ Den erkannten Wert eindeutig benennen.
         if ($Modus -ne 'CPU') { return $Wahl,"$knapp Im Betrieb $Modus traegt der Grafikspeicher einen Teil des Modells. Sperrt das Spiel Anfragen, mit $kleiner starten." }  # ↳ Prüft die Bedingung ($Modus -ne 'CPU') { return $Wahl,"$knapp Im…
-        if (!$Erzwingen) { throw "$knapp Das Spiel wuerde jede Anfrage sperren. Starte mit $kleiner oder erzwinge den Start mit -Trotzdem." }  # ↳ Prüft die Bedingung (!$Erzwingen) { throw "$knapp Das Spiel wuerde…
-        return $Wahl,"$knapp Das Spiel wird Anfragen voraussichtlich sperren. Start erzwungen."  # ↳ Liefert $Wahl,"$knapp Das Spiel wird Anfragen…
+        if (!$Erzwingen) { throw "$knapp Starte mit $kleiner oder erzwinge den Start mit -Trotzdem." }  # ↳ Die tatsächliche Sperre des Starters melden.
+        return $Wahl,"$knapp Start erzwungen."  # ↳ Keine ungemessene Laufzeitwirkung behaupten.
     }  # ↳ Ende von Select-Profil
     return $Wahl,"Profil $Wahl"  # ↳ Liefert $Wahl,"Profil $Wahl"
 }  # ↳ Ende von Select-Profil

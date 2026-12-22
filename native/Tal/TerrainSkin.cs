@@ -83,10 +83,12 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             turf=mix(turf,earth,wear*.91);
             vec3 stubble=mix(vec3(.171,.243,.073),vec3(.439,.481,.196),tuft.g);
             turf=mix(turf,stubble*(.79+.41*grain.g),clipped*.91);
+            float actual=0.;  // ↳ Außerhalb des Hofrasters gibt es keine gespeicherte Streu.
             if(max(abs(p.x),abs(p.y))<36.){
-                vec4 layer=texture(living_soil,p/72.+.5);
+                vec4 layer=texture(living_soil,p/72.+.5);  // ↳ Ein gemeinsamer Zugriff für Humus, Spuren, Moos und Streu.
+                actual=layer.g;  // ↳ Die Nahansicht verwendet dieselbe Menge wie die Fernfarbe.
                 turf=mix(turf,vec3(.17,.266,.11)*(.57+.94*tuft.g),layer.r*(1.-wear));
-                turf=mix(turf,vec3(.434,.271,.103),layer.g*smoothstep(.21,.8,tuft.b));
+                turf=mix(turf,vec3(.434,.271,.103),layer.g*smoothstep(.21,.8,tuft.b));  // ↳ Auch bei geringer Detailstufe bleibt echte Streu sichtbar.
                 turf=mix(turf,vec3(.234,.194,.128),layer.a*.63);
                 turf*=1.-layer.b*.13;
             }
@@ -167,6 +169,13 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             float water=max(ground,bp_weather.x)*(1.-edge.b)+border.a;
             float level=smoothstep(.48,.95,water);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            if(!offsite&&evenness<.999){  // ↳ Erdterrassen zeigen ihre angeschnittenen Flanken nur am echten Hang.
+                float bank=(1.-evenness)*(1.-frost)*(1.-edge.b)*(1.-edge.g);  // ↳ Wasserflächen, Bebauung und Schnee behalten ihre eigene Deckung.
+                float seam=sin(pos.y*31.4+.97*tuft.g+.36*drift.r);  // ↳ Die Schichtung folgt der aktuellen Welthöhe statt der Kamerarichtung.
+                vec3 stratum=clay*(vec3(1.16,1.08,.94)+.14*seam);  // ↳ Schwach wechselnde Erdlagen auf derselben Textur.
+                turf=mix(turf,stratum,bank*(.48+.18*lumps));  // ↳ Gras zum flachen Rand hin stehen lassen.
+                rough=mix(rough,.84+.08*tuft.g,bank);  // ↳ Feuchte und Abfluss wirken danach wie auf den übrigen Hängen.
+            }  // ↳ Ebene Höfe bleiben unverändert.
             float basin=grass.a*.42+tuft.r*.33+grain.r*.25+.186*wear;
             basin+=.094*sin(p.x*3.71+tuft.g*3.4)*cos(p.y*3.12+grass.r*2.7);
             basin+=exposed*(.194-.24*lumps);
@@ -184,7 +193,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             // Fallen leaves collect below actual crown silhouettes. The autumn
             // layer spreads further over open ground but never covers a path.
             float shadow=1.-smoothstep(.59,.986,COLOR.a);
-            float debris=clamp(shadow+.27*zone.r+.42*climate.y,0.,1.);
+            float debris=max(clamp(shadow+.27*zone.r+.42*climate.y,0.,1.),smoothstep(.01,.38,actual));  // ↳ Streu und vorhandenen saisonalen Laubfall nicht addieren.
             float litter=smoothstep(.22,.77,debris+.36*(tuft.g-.45))*(1.-wear)*(1.-frost);
             if(litter>.01&&bp_detail>.5&&d<94.){
                 vec2 patch=p*.53+warp*.45+offset*.08;

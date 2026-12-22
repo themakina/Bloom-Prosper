@@ -34,6 +34,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von PreorderDay
     int JarsAhead(string? except)=>Preorders.Where(p=>p.Key!=except&&RangeGoods[p.Key].Kind==SupplyKind.Küche).Sum(p=>p.Units)+  // ↳ JarsAhead liefert Preorders.Where(p=>p.Key!…
         (PendingPurchase is {FromShop:true} o?o.Slice(o.Delivered,o.Total()).Where(x=>RangeGoods[x.Line.Key].Kind==SupplyKind.Küche).Sum(x=>x.Count):0);  // ↳ Ergänzt die Deklaration von JarsAhead
+    public decimal OrderPrice(string key,int units)=>ShelfSaleFor(key)?ListPrice(key,units):ShelfPrice(key,units);  // ↳ Zusätzliche Lieferantenware ist kein vorhandener Restposten.
     public PreorderTerms QuotePreorder(string key,int units){  // ↳ Definiert QuotePreorder mit Rückgabetyp PreorderTerms
         PreorderTerms Refuse(string why)=>new(key??"",units,0,0,why);  // ↳ Definiert die lokale Funktion Refuse
         if(key==null||!RangeGoods.TryGetValue(key,out var item))return Refuse("Unbekannter Artikel.");  // ↳ Liefert Refuse("Unbekannter Artikel."), falls key==null||!RangeGoods.TryGetValue(key…
@@ -48,7 +49,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return Refuse($"{item.Name} · am Liefertag (Tag {day}) nicht im Sortiment.");  // ↳ Liefert Refuse($"{item.Name} · am Liefertag (Tag…
         var room=ReceivingSpace(item,JarsAhead(null));  // ↳ Initialisiert room mit ReceivingSpace(item,JarsAhead(null))
         if(units>room.Units)return Refuse(room.Message);  // ↳ Liefert Refuse(room.Message), falls units>room.Units
-        decimal price=ShelfPrice(key,units);  // ↳ Initialisiert price mit ShelfPrice(key,units)
+        decimal price=OrderPrice(key,units);  // ↳ Der Markt räumt das eigene Regal, zusätzliche Lieferantenware bleibt beim normalen Bestellpreis.
         if(price<=0||!Euro.Valid(price))return Refuse("Bestandsgrenze erreicht.");  // ↳ Liefert Refuse("Bestandsgrenze erreicht."), falls price<=0||!Euro.Valid(price)
         return new(key,units,price,day,"");  // ↳ Liefert eine neue Instanz mit (key,units,price,day,"")
     }  // ↳ Ende von QuotePreorder

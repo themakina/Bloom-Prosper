@@ -21,6 +21,50 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         Drain(v);  // ↳ Ruft Drain mit v auf
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Sow
+    static void DrawnWater(){  // ↳ Drei Beete ohne Zone direkt mit der Kanne markieren.
+        var v=Sow();var beds=v.F.Tiles;Cell a=new(0,0),b=new(5,1);  // ↳ Die letzte Zelle berührt noch das dritte Beet.
+        beds[0].Soil.Moisture=3;beds[1].Soil.Moisture=16;beds[2].Soil.Moisture=34;  // ↳ Exakter Bedarf 4,20 plus 2,90 plus 1,10 Liter.
+        Check(v.PlanWaterArea(a,b,0,0)==null,"Bei ausreichendem Wasser ohne Zwischenfrage");  // ↳ Den bisherigen Direktweg erhalten.
+        Accept(v.SaveMorningSettings(new(Keep:68)));  // ↳ Vier Liter stehen frei zur Verfügung.
+        var before=ValleyStore.Encode(v);var cash=v.F.Money;  // ↳ Die reine Vorschau darf nichts verändern.
+        var p=v.PlanWaterArea(b,a,100,0)!;  // ↳ Gegen die übliche Auswahlrichtung ziehen.
+        Check(p.Block==""&&p.Available==4&&p.Goals.Count==3&&p.Stops.Select(s=>s.Applied).SequenceEqual(new[]{1.1m,2.9m}),"Kleine vollständige Bedarfsgaben zuerst");  // ↳ Die beiden kleineren Ziele passen genau.
+        var fixedDose=v.PlanWaterArea(a,b,0,1.7m)!;  // ↳ Die Literwahl hat Vorrang vor einem früheren Prozentwert.
+        Check(fixedDose.Stops.Count==2&&fixedDose.Stops.All(s=>s.Job.DoseLitres==1.7m&&s.Applied==1.7m),"Liter nicht heimlich auf den Bedarf ändern");  // ↳ Eine kleine Teilgabe bleibt eine Teilgabe.
+        var target=v.PlanWaterArea(a,b,0,null)!;  // ↳ Das Prozentziel rechnet bei vier Quadratmetern ganze Liter.
+        Check(target.Stops.Count==1&&target.Stops[0].Applied==2&&target.Stops[0].Job.WaterTarget==0,"Ganzliterziel erhalten");  // ↳ Die nächste Gabe von drei Litern passt nicht mehr.
+        Check(v.PlanWaterArea(a,a,100,null)==null&&!Reload(v).StartWaterArea(p).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Einzelklick, Hofwechsel oder Vorschau");  // ↳ Auch ein identisch geladener Hof braucht einen neuen Auftrag.
+        Accept(v.SaveMorningSettings(new(Keep:72)));  // ↳ Eine nachträglich erhöhte Rücklage sperrt den alten Entwurf.
+        Check(!v.StartWaterArea(p).Ok&&!v.StartWaterArea(v.PlanWaterArea(a,b,0,0)!).Ok&&!v.Busy,"Keine Gabe trotz voller Rücklage");  // ↳ Nichts unbemerkt einteilen.
+        Accept(v.SaveMorningSettings(new(Keep:68)));  // ↳ Eine frische Auswahl wieder ermöglichen.
+        Accept(v.StartWaterArea(v.PlanWaterArea(a,b,100,0)!));  // ↳ Die zwei kleinsten Gaben erteilen.
+        Check(!v.StartWaterArea(p).Ok&&v.Player.Jobs.Count==2,"Kein doppelter Start");  // ↳ Ein zweiter Klick darf die Warteschlange nicht erweitern.
+        v.Advance(.15);v=Reload(v);Drain(v);  // ↳ Den begonnenen Brunnenweg nach dem Laden fortsetzen.
+        Check(v.F.Money==cash&&v.S.Water.Total==4&&v.S.Water.Well+v.S.Water.Can==68&&v.F.Tiles.Select(t=>t.Soil.Moisture).SequenceEqual(new[]{3,45,45}),"Boden und Rücklage nach Laden");  // ↳ Genau vier Liter und zwei versorgte Beete.
+        Console.WriteLine("OK FLÄCHENGABE · Bedarf, Liter, Prozentziel, Rücklage, Hofwechsel, Doppelstart und Laden");  // ↳ Die Teilmenge ohne Zone getrennt nachweisen.
+    }  // ↳ Ende der direkten Flächenprobe.
+    static void ResumeWater(){  // ↳ Eine erneut gezogene Fläche darf die bestätigte Teilmenge nicht erweitern.
+        var v=Sow();Cell a=new(0,0),b=new(5,1);  // ↳ Drei über dasselbe Rechteck erreichbare Beete.
+        Accept(v.Order("walk",v.Home.Door));Drain(v);  // ↳ Der erste Auftrag muss tatsächlich einen Hinweg haben.
+        var beds=v.F.Tiles;beds[0].Soil.Moisture=3;beds[1].Soil.Moisture=16;beds[2].Soil.Moisture=34;  // ↳ Bedarf 4,2 sowie 2,9 und 1,1 Liter.
+        Accept(v.SaveMorningSettings(new(Keep:68)));var cash=v.F.Money;  // ↳ Von 72 Litern bleiben genau vier Liter frei.
+        var initial=v.PlanWaterArea(a,b,100,0)!;Accept(v.StartWaterArea(initial));  // ↳ Nur die zwei kleineren Ziele freigeben.
+        for(int i=0;i<32&&v.Player.Next==null;i++)v.Advance(.05);  // ↳ Ein gegebenenfalls vorangestellter Füllauftrag beginnt erst im nächsten Schritt.
+        var step=v.Player.Next;double alpha=v.Player.Alpha;  // ↳ Mitten im ersten Schritt die Steuerung wieder übernehmen.
+        Check(step!=null&&alpha is >0 and <1&&v.S.Water.Total==0,"Teilrunde auf dem Hinweg");  // ↳ Noch keine Gabe verbraucht.
+        var before=ValleyStore.Encode(v);var repeat=v.PlanWaterArea(b,a,100,0);  // ↳ Dieselbe Fläche vor Ende erneut markieren.
+        Check(repeat is {Planned:4,Available:0,Goals.Count:1}&&repeat.Block!=""&&!v.StartWaterArea(repeat).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Keine weitere Gabe neben der laufenden Teilrunde");  // ↳ Die aktiven Ziele nicht doppelt als neuen Bedarf rechnen.
+        var other=v.PlanWaterArea(a,b,100,1);  // ↳ Ein Liter am übrigen Beet würde allein passen, mit der laufenden Runde aber nicht.
+        Check(other is {Planned:4,Available:0}&&other.Block!=""&&other.Goals.Single().Litres==1,"Laufende Gaben binden die vier freien Liter");  // ↳ Auch ein Mengenwechsel darf die Rücklage nicht aufbrauchen.
+        v.Cancel();v=CheckedReload(v,Check);  // ↳ Die Aufträge werden verworfen, der halbe Schritt bleibt erhalten.
+        Check(v.Player.Jobs.Count==0&&v.Player.Next==step&&v.Player.Alpha==alpha&&v.S.Water.Total==0,"Leere Liste nach Abbruch und Laden");  // ↳ Weder Zeit noch Wasser vorwegnehmen.
+        var next=v.PlanWaterArea(a,b,100,0)!;  // ↳ Noch vor dem nächsten Spielschritt erneut ziehen.
+        Check(next is {Block:"",Planned:0,Available:4,Stops.Count:2}&&next.Stops[0].Steps.First()==step&&next.Stops.Sum(s=>s.Applied)==4,"Restschritt und Gaben vor der Bestätigung");  // ↳ Die offene Kante führt zum ersten Halt oder zum Brunnen.
+        double metres=v.Player.Metres;Accept(v.StartWaterArea(next));v=Reload(v);Drain(v);  // ↳ Nach erneuter Freigabe auch die gespeicherte Ausführung prüfen.
+        Check(Math.Abs(v.Player.Metres-metres-next.Stops.Sum(s=>s.Metres))<.00001&&v.F.Money==cash,"Restweg einmal gelaufen");  // ↳ Ein zurückgesetzter oder doppelt gezählter Schritt fiele hier auf.
+        Check(v.S.Water.Total==4&&v.S.Water.Can+v.S.Water.Well==68&&v.F.Tiles.Select(t=>t.Soil.Moisture).SequenceEqual(new[]{3,45,45}),"Rücklage trotz Abbruch und Neuwahl");  // ↳ Das größte Ziel bleibt wie bestätigt offen.
+        Console.WriteLine("OK GIESSFORTSETZUNG · erneutes Ziehen gesperrt · abgebrochener Schritt nach Laden einmal gelaufen · 4 l verbraucht, 68 l Rücklage");  // ↳ Nur nach vollständiger Ausführung bestätigen.
+    }  // ↳ Ende der erneuten Gießauswahl.
     static void ExactWater(){  // ↳ Definiert die Aktion ExactWater
         var v=Sow();  // ↳ Initialisiert v mit Sow()
         var beds=v.F.Tiles;  // ↳ Initialisiert beds mit v.F.Tiles
@@ -242,6 +286,8 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
     }  // ↳ Ende von Market
     public static void Run(){  // ↳ Definiert die Aktion Run
         SharedBeds();  // ↳ Prüft die Belegung vor, während und nach der Pflegeplanung.
+        DrawnWater();  // ↳ Das Gießwerkzeug unabhängig von gespeicherten Zonen prüfen.
+        ResumeWater();  // ↳ Auswahl bei laufendem Auftrag und nach Abbruch mit einem Restschritt prüfen.
         ExactWater();StaleRound();Preferences();Market();  // ↳ Ruft ExactWater auf
     }  // ↳ Ende von Run
 }  // ↳ Ende von MorningTests

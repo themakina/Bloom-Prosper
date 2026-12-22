@@ -161,8 +161,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         return BookSale(k,q,n,Value(k,q,n));  // ↳ Liefert BookSale(k,q,n,Value(k,q,n))
     }  // ↳ Ende von Sell
     // Check the entire handover before splitting it across stock rows or bonus accounts.
-    internal bool CanCreditSale(decimal value, int units) =>  // ↳ CanCreditSale liefert units > 0 && value > 0 && Euro.Valid(value…
-        units > 0 && value > 0 && Euro.Valid(value) && Euro.Valid(S.Money + value) &&  // ↳ Verknüpft die Teilausdrücke mit &&
+    internal bool CanCreditSale(decimal value,int units)=>CanCreditSale(value,units,S.Money);  // ↳ Im echten Verkauf zählt die aktuelle Kasse.
+    internal bool CanCreditSale(decimal value,int units,decimal cash)=>  // ↳ Die Abendvorschau berücksichtigt den vorher bezahlten Kühlstrom ohne Buchung.
+        units>0&&value>0&&Euro.Valid(value)&&Euro.Valid(cash+value)&&  // ↳ Vorschau und Buchung haben dieselbe Centgrenze.
         Euro.Valid(S.Stats["revenue"] + value) && Euro.Valid(S.Stats["sold"] + units) &&  // ↳ Ruft Euro.Valid auf
         Euro.Valid(S.Log.Gain + value);  // ↳ Ruft Euro.Valid mit S.Log.Gain + value auf
 
@@ -177,17 +178,20 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         return Yes($"+{value} Münzen");  // ↳ Ruft Yes mit $"+{value} Münzen" auf
     }  // ↳ Ende von BookSale
     public Result Cook(string k,int q)=>CookWithStock(k,q,null);  // ↳ Cook liefert CookWithStock(k,q,null)
-    internal Result CookWithStock(string k,int q,Func<bool>? takeContainer)  // ↳ Definiert CookWithStock mit Rückgabetyp Result
-    {  // ↳ Beginn von CookWithStock
-        if(!Book.Recipe(k)||!Euro.Valid(Book.Goods[k].Cost)||q is <0 or >2||S.Up["kitchen"]==0)return No("Wähle ein Rezept in der Küche.");  // ↳ Meldet die Ablehnung „Wähle ein Rezept in der Küche.“, falls !Book.Recipe(k)||!Euro.Valid(Book.Goods…
+    internal Result CookWithStock(string k,int q,Func<bool>? takeContainer)=>Simmer(k,q,takeContainer,0,true);  // ↳ Der bisherige Weg setzt frische Ware ohne Abkühlfläche an.
+    // cooling zählt fertige Gläser auf Abkühlflächen, die keinen Herdplatz belegen (BP-070.06).
+    // fresh=false setzt einen Topfrest ohne neue Rohware und ohne Kochkosten an (BP-070.05).
+    internal Result Simmer(string k,int q,Func<bool>? takeContainer,int cooling,bool fresh)  // ↳ Gemeinsame Buchungsstelle für jeden Ansatz am Herd.
+    {  // ↳ Beginn von Simmer
+        if(!Book.Recipe(k)||!Euro.Valid(Book.Goods[k].Cost)||q is <0 or >2||S.Up["kitchen"]==0||cooling<0)return No("Wähle ein Rezept in der Küche.");  // ↳ Meldet die Ablehnung „Wähle ein Rezept in der Küche.“ auch bei ungültiger Zahl abgestellter Gläser.
         var g=Book.Goods[k];  // ↳ Initialisiert g mit Book.Goods[k]
-        if(S.Kitchen.Count>=3*S.Up["kitchen"])return No("Alle Küchenplätze sind belegt.");  // ↳ Meldet die Ablehnung „Alle Küchenplätze sind belegt.“, falls S.Kitchen.Count>=3*S.Up["kitchen"]
-        if(S.Money<g.Cost||S.Stock(g.Input,q)<g.Count)return No("Zutaten gleicher Qualität oder Münzen fehlen.");  // ↳ Meldet die Ablehnung „Zutaten gleicher Qualität oder Münzen fehlen.“, falls S.Money<g.Cost||S.Stock(g.Input,q)<g…
+        if(S.Kitchen.Count>=3*S.Up["kitchen"]+cooling)return No("Alle Küchenplätze sind belegt.");  // ↳ Drei Herdplätze je Küche. Gläser auf der Abkühlfläche belegen keinen davon.
+        if(fresh&&(S.Money<g.Cost||S.Stock(g.Input,q)<g.Count))return No("Zutaten gleicher Qualität oder Münzen fehlen.");  // ↳ Nur ein frischer Ansatz braucht Rohware und Kochgeld.
         if(g.RequiresContainer&&takeContainer?.Invoke()!=true)return No("Das passende Gebinde fehlt.");  // ↳ Meldet die Ablehnung „Das passende Gebinde fehlt.“, falls g.RequiresContainer&&takeContainer?…
-        Take(g.Input,q,g.Count); BookMoney("Verarbeitung",-g.Cost,k,1);  // ↳ Ruft Take auf
+        if(fresh){Take(g.Input,q,g.Count); BookMoney("Verarbeitung",-g.Cost,k,1);}  // ↳ Ein Topfrest verbraucht weder Rohware noch Kochkosten.
         S.Kitchen.Add(new(){Id=S.Next++,K=k,Q=q,Left=g.Nights});  // ↳ Ergänzt new(){Id=S.Next++,K=k,Q=q,Left=g… in S.Kitchen
         return Yes(g.Name+" angesetzt.");  // ↳ Ruft Yes mit g.Name+" angesetzt." auf
-    }  // ↳ Ende von CookWithStock
+    }  // ↳ Ende von Simmer
     public Result Collect(int id)  // ↳ Definiert Collect mit Rückgabetyp Result
     {  // ↳ Beginn von Collect
         var j=S.Kitchen.Find(b=>b.Id==id);  // ↳ Initialisiert j mit S.Kitchen.Find(b=>b.Id==id)

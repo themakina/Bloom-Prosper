@@ -212,7 +212,7 @@
       "shade": true,
       "height": 74,
       "root": 2,
-      "guidance": "Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.",
+      "guidance": "Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.",
       "model": "kale",
       "keep": 5,
       "buyer": "inn",
@@ -236,6 +236,16 @@
           3
         ],
         "yield": 1
+      },
+      "process": {
+        "key": "kalejar",
+        "name": "Grünkohl im Glas",
+        "count": 1,
+        "cost": 2.1,
+        "nights": 2,
+        "base": 21.9,
+        "keep": 60,
+        "buyer": "inn"
       }
     },
     {
@@ -411,7 +421,7 @@
       "shade": false,
       "height": 41,
       "root": 1,
-      "guidance": "Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.",
+      "guidance": "Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.",
       "model": "basil",
       "keep": 2,
       "buyer": "cafe",
@@ -434,6 +444,16 @@
           1
         ],
         "yield": 1
+      },
+      "process": {
+        "key": "pesto",
+        "name": "Basilikumpesto",
+        "count": 1,
+        "cost": 3.4,
+        "nights": 1,
+        "base": 15.9,
+        "keep": 21,
+        "buyer": "cafe"
       }
     },
     {
@@ -565,7 +585,7 @@
       "shade": false,
       "height": 55,
       "root": 1,
-      "guidance": "Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+      "guidance": "Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.",
       "model": "chive",
       "keep": 60,
       "buyer": "inn",
@@ -589,6 +609,16 @@
           3
         ],
         "yield": 2
+      },
+      "process": {
+        "key": "garlicjar",
+        "name": "Eingelegter Knoblauch",
+        "count": 2,
+        "cost": 2.2,
+        "nights": 2,
+        "base": 43.5,
+        "keep": 90,
+        "buyer": "inn"
       }
     },
     {
@@ -702,7 +732,7 @@
       "shade": false,
       "height": 65,
       "root": 2,
-      "guidance": "Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+      "guidance": "Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.",
       "model": "kale",
       "keep": 4,
       "buyer": "mill",
@@ -726,6 +756,16 @@
           2
         ],
         "yield": 1
+      },
+      "process": {
+        "key": "brocsoup",
+        "name": "Brokkolisuppe",
+        "count": 1,
+        "cost": 2.6,
+        "nights": 1,
+        "base": 22.4,
+        "keep": 14,
+        "buyer": "market"
       }
     },
     {
@@ -847,7 +887,7 @@
       "shade": false,
       "height": 50,
       "root": 2,
-      "guidance": "Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+      "guidance": "Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.",
       "model": "beet",
       "keep": 30,
       "buyer": "inn",
@@ -871,6 +911,16 @@
           2
         ],
         "yield": 2
+      },
+      "process": {
+        "key": "celerysalad",
+        "name": "Selleriesalat",
+        "count": 2,
+        "cost": 2.3,
+        "nights": 1,
+        "base": 32.5,
+        "keep": 45,
+        "buyer": "inn"
       }
     },
     {
@@ -916,6 +966,271 @@
         "base": 16.9,
         "keep": 60,
         "buyer": "cafe"
+      }
+    },
+    {
+      "ref": "FL-143",
+      "key": "paprika",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 65,
+      "root": 2,
+      "guidance": "Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
+      "model": "basil",
+      "keep": 8,
+      "buyer": "mill",
+      "emergence": 37,
+      "peak": 68,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 3,
+        "rows": 3,
+        "seed": 14.6,
+        "base": 12.4,
+        "days": 5,
+        "water": 55,
+        "n": 9,
+        "p": 6,
+        "k": 12,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "paprikaspice",
+        "name": "Paprikagewürz",
+        "count": 2,
+        "cost": 2.4,
+        "nights": 2,
+        "base": 34.6,
+        "keep": 75,
+        "buyer": "inn"
+      }
+    },
+    {
+      "ref": "FL-341",
+      "key": "chili",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 55,
+      "root": 2,
+      "guidance": "Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.",
+      "model": "basil",
+      "keep": 10,
+      "buyer": "inn",
+      "emergence": 35,
+      "peak": 64,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 4,
+        "rows": 3,
+        "seed": 12.3,
+        "base": 10.8,
+        "days": 6,
+        "water": 50,
+        "n": 7,
+        "p": 6,
+        "k": 11,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "chiliflakes",
+        "name": "Chiliflocken",
+        "count": 2,
+        "cost": 1.6,
+        "nights": 3,
+        "base": 30.9,
+        "keep": 90,
+        "buyer": "market"
+      }
+    },
+    {
+      "ref": "FL-008",
+      "key": "aubergine",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 75,
+      "root": 2,
+      "guidance": "Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
+      "model": "basil",
+      "keep": 7,
+      "buyer": "inn",
+      "emergence": 40,
+      "peak": 76,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 3,
+        "rows": 3,
+        "seed": 15.2,
+        "base": 13.6,
+        "days": 6,
+        "water": 60,
+        "n": 11,
+        "p": 6,
+        "k": 13,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "auberjar",
+        "name": "Eingelegte Auberginen",
+        "count": 2,
+        "cost": 3.0,
+        "nights": 2,
+        "base": 38.4,
+        "keep": 60,
+        "buyer": "market"
+      }
+    },
+    {
+      "ref": "FL-113",
+      "key": "leek",
+      "use": "Stange",
+      "climate": "kühl",
+      "shade": false,
+      "height": 60,
+      "root": 2,
+      "guidance": "Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.",
+      "model": "chive",
+      "keep": 14,
+      "buyer": "inn",
+      "emergence": 30,
+      "peak": 56,
+      "good": {
+        "family": "Amaryllisgewächse",
+        "across": 4,
+        "rows": 3,
+        "seed": 7.8,
+        "base": 12.9,
+        "days": 6,
+        "water": 48,
+        "n": 10,
+        "p": 4,
+        "k": 9,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          2,
+          3
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-144",
+      "key": "parsnip",
+      "use": "Wurzel",
+      "climate": "kühl",
+      "shade": false,
+      "height": 50,
+      "root": 3,
+      "guidance": "Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.",
+      "model": "spinach",
+      "keep": 21,
+      "buyer": "inn",
+      "emergence": 34,
+      "peak": 60,
+      "good": {
+        "family": "Doldenblütler",
+        "across": 4,
+        "rows": 3,
+        "seed": 6.6,
+        "base": 11.2,
+        "days": 6,
+        "water": 46,
+        "n": 6,
+        "p": 5,
+        "k": 11,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          2,
+          3
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-178",
+      "key": "scorzonera",
+      "use": "Wurzel",
+      "climate": "kühl",
+      "shade": false,
+      "height": 60,
+      "root": 3,
+      "guidance": "Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
+      "model": "spinach",
+      "keep": 14,
+      "buyer": "inn",
+      "emergence": 33,
+      "peak": 60,
+      "good": {
+        "family": "Korbblütler",
+        "across": 4,
+        "rows": 3,
+        "seed": 7.2,
+        "base": 13.4,
+        "days": 7,
+        "water": 46,
+        "n": 7,
+        "p": 5,
+        "k": 11,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          2,
+          3
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-282",
+      "key": "radicchio",
+      "use": "Blatt",
+      "climate": "kühl",
+      "shade": true,
+      "height": 25,
+      "root": 2,
+      "guidance": "Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
+      "model": "spinach",
+      "keep": 10,
+      "buyer": "cafe",
+      "emergence": 30,
+      "peak": 52,
+      "good": {
+        "family": "Korbblütler",
+        "across": 4,
+        "rows": 4,
+        "seed": 6.2,
+        "base": 10.8,
+        "days": 6,
+        "water": 45,
+        "n": 8,
+        "p": 4,
+        "k": 8,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          2,
+          3
+        ],
+        "yield": 1
       }
     },
     {
@@ -967,6 +1282,265 @@
       "height": 300,
       "root": 3,
       "guidance": "Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen."
+    },
+    {
+      "ref": "FL-284",
+      "key": "romanesco",
+      "use": "Blütenstand",
+      "climate": "kühl",
+      "shade": false,
+      "height": 58,
+      "root": 2,
+      "guidance": "Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
+      "model": "kale",
+      "keep": 4,
+      "buyer": "inn",
+      "emergence": 35,
+      "peak": 62,
+      "good": {
+        "family": "Kreuzblütler",
+        "across": 3,
+        "rows": 2,
+        "seed": 13.9,
+        "base": 17.6,
+        "days": 5,
+        "water": 55,
+        "n": 12,
+        "p": 6,
+        "k": 10,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-342",
+      "key": "oilradish",
+      "use": "Gründüngung",
+      "climate": "mild",
+      "shade": true,
+      "height": 90,
+      "root": 3,
+      "guidance": "Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+      "model": "spinach",
+      "keep": 3,
+      "buyer": "inn",
+      "emergence": 28,
+      "peak": 58,
+      "good": {
+        "family": "Kreuzblütler",
+        "across": 4,
+        "rows": 4,
+        "seed": 4.45,
+        "base": 6.8,
+        "days": 4,
+        "water": 45,
+        "n": 6,
+        "p": 4,
+        "k": 6,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-311",
+      "key": "phacelia",
+      "use": "Gründüngung",
+      "climate": "mild",
+      "shade": false,
+      "height": 70,
+      "root": 2,
+      "guidance": "Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
+      "model": "basil",
+      "keep": 3,
+      "buyer": "market",
+      "emergence": 26,
+      "peak": 55,
+      "good": {
+        "family": "Raublattgewächse",
+        "across": 4,
+        "rows": 4,
+        "seed": 4.25,
+        "base": 6.4,
+        "days": 4,
+        "water": 42,
+        "n": 5,
+        "p": 4,
+        "k": 6,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          0,
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-017",
+      "key": "pear",
+      "use": "Obst",
+      "climate": "mild",
+      "shade": false,
+      "height": 450,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Die meisten Birnen brauchen einen Pollenspender: Ein Birnbaum einer anderen Sorte in acht Metern hebt den Ertrag. Vier Meter Abstand halten."
+    },
+    {
+      "ref": "FL-099",
+      "key": "cherry",
+      "use": "Obst",
+      "climate": "mild",
+      "shade": false,
+      "height": 550,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten."
+    },
+    {
+      "ref": "FL-162",
+      "key": "rose",
+      "use": "Blüte",
+      "climate": "mild",
+      "shade": false,
+      "height": 90,
+      "root": 3,
+      "guidance": "Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
+      "model": "rose",
+      "keep": 6,
+      "buyer": "market",
+      "emergence": 30,
+      "peak": 60,
+      "good": {
+        "family": "Rosengewächse",
+        "across": 3,
+        "rows": 2,
+        "seed": 14.85,
+        "base": 13.9,
+        "days": 5,
+        "water": 46,
+        "n": 8,
+        "p": 6,
+        "k": 9,
+        "regrow": 2,
+        "cycles": 4,
+        "season": [
+          0,
+          1
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-344",
+      "key": "lily",
+      "use": "Blüte",
+      "climate": "mild",
+      "shade": false,
+      "height": 100,
+      "root": 2,
+      "guidance": "Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+      "model": "lily",
+      "keep": 8,
+      "buyer": "market",
+      "emergence": 28,
+      "peak": 52,
+      "good": {
+        "family": "Liliengewächse",
+        "across": 4,
+        "rows": 4,
+        "seed": 12.4,
+        "base": 16.5,
+        "days": 6,
+        "water": 40,
+        "n": 5,
+        "p": 6,
+        "k": 8,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-335",
+      "key": "zinnia",
+      "use": "Blüte",
+      "climate": "warm",
+      "shade": false,
+      "height": 70,
+      "root": 2,
+      "guidance": "Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
+      "model": "zinnia",
+      "keep": 7,
+      "buyer": "market",
+      "emergence": 30,
+      "peak": 55,
+      "good": {
+        "family": "Korbblütler",
+        "across": 4,
+        "rows": 3,
+        "seed": 7.85,
+        "base": 4.25,
+        "days": 5,
+        "water": 38,
+        "n": 5,
+        "p": 5,
+        "k": 6,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          0,
+          1
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-332",
+      "key": "cosmos",
+      "use": "Blüte",
+      "climate": "mild",
+      "shade": false,
+      "height": 110,
+      "root": 2,
+      "guidance": "Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
+      "model": "cosmos",
+      "keep": 5,
+      "buyer": "market",
+      "emergence": 28,
+      "peak": 50,
+      "good": {
+        "family": "Korbblütler",
+        "across": 3,
+        "rows": 3,
+        "seed": 7.45,
+        "base": 3.05,
+        "days": 5,
+        "water": 34,
+        "n": 3,
+        "p": 4,
+        "k": 5,
+        "regrow": 2,
+        "cycles": 4,
+        "season": [
+          0,
+          1
+        ],
+        "yield": 2
+      }
     }
   ]
 }

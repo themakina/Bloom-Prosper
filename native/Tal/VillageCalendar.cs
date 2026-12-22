@@ -38,6 +38,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
     }  // ↳ Ende von LinkFit
     // Öffnungszeit, etwa „8 bis 13 Uhr“.
     static string EventHours(VillageEventSpec s)=>$"{s.Open/60} bis {s.Close/60} Uhr";  // ↳ Alle Termine beginnen und enden zur vollen Stunde.
+    static string Moved(ValleyEventDate e)=>e.Moved?"   ·   verlegt":"";  // ↳ Hinweis, wenn Regen den Termin verlegt hat (BP-088.04).
 
     void VillageCalendar(){  // ↳ Zeichnet das Seitenfenster.
         var key=((Valley?)V,V.Revision,F.Day,(int)F.Minutes/10);  // ↳ Hofstand dieses Bildes.
@@ -60,7 +61,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             var site=V.EventSite(e);  // ↳ Dorfplatz oder Gasthof.
             LinkButton(Left+Span-112,253,112,34,"Zeigen",()=>App.Focus(site),size:16,control:"Termin zeigen",advice:$"Zeigt den {e.Spec.Spot} auf der Karte.");  // ↳ Führt die Kamera zum Ort, das Fenster bleibt offen.
             string days=e.Spec.Days>1?$"   ·   Tag {F.Day-e.Start+1} von {e.Spec.Days}":"";  // ↳ Mehrtägige Termine nennen den laufenden Tag.
-            T($"{e.Spec.Spot}   ·   {EventHours(e.Spec)}{days}",Left,300,Span,16,Ink);  // ↳ Ort und Zeiten.
+            T($"{e.Spec.Spot}   ·   {EventHours(e.Spec)}{days}{Moved(e)}",Left,300,Span,16,Ink);  // ↳ Ort, Zeiten und eine Verschiebung wegen Regen.
             T(EventOrigin(e),Left,322,Span,14,Fade);  // ↳ Herkunft des Termins.
             string wares=e.Wares.Count==0?"":$" Gefragt {(e.Wares.Count==1?"ist":"sind")} {Valley.WareList(e.Wares)}, Nachfrage {Valley.PushText(e.Spec.Push)}.";  // ↳ Gefragte Waren mit ihrem Schub.
             Paragraph($"Gäste von auswärts: Die Haushalte verdienen heute Abend {e.Spec.Guests-100} % mehr.{wares}",Left,350,Span,Ink,3,15,20);  // ↳ Wirkung auf Lohn und Nachfrage in höchstens drei Zeilen.
@@ -79,8 +80,9 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
         int y=496;  // ↳ Erste Zeile der Liste.
         foreach(var next in calendarAhead){  // ↳ Höchstens vier kommende Termine.
             T(EventDay(next.Start),Left,y,86,14,Sub);  // ↳ Wochentag und Tag.
-            T(next.Name,Left+90,y,Span-90,17,Ink);  // ↳ Name des Termins.
-            T($"{next.Spec.Spot}   ·   {EventHours(next.Spec)}   ·   {EventWhen(next.Start)}",Left+90,y+19,Span-90,14,Fade);  // ↳ Ort, Zeiten und Abstand.
+            T(next.Name,Left+90,y,Span-180,17,Ink);  // ↳ Name des Termins.
+            T(EventWhen(next.Start),Left+Span-90,y+2,90,14,Sub,right:true);  // ↳ Abstand rechtsbündig neben dem Namen.
+            T($"{next.Spec.Spot}   ·   {EventHours(next.Spec)}{Moved(next)}",Left+90,y+19,Span-90,14,Fade);  // ↳ Ort, Zeiten und eine Verschiebung wegen Regen.
             y+=40;  // ↳ Nächste Zeile.
         }  // ↳ Ende von Schleife über calendarAhead
         if(calendarAhead.Count==0)Hint("In den nächsten zwei Wochen ist nichts geplant.",Left,y,Span,Fade,15,20);  // ↳ Leere Liste.

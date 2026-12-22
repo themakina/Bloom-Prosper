@@ -98,7 +98,7 @@ Die unten einzeln aufgeführten Modelle unter `native/Tal/Haven/` haben jeweils 
 | [`docs/Weitental2/Tests23/Alt022`](../../docs/Weitental2/Tests23/Alt022) | Sieben gespeicherte Zwischenstände aus 0.2.0.22, etwa an der Kasse, während der Fahrt und beim Entladen. |
 | [`docs/Weitental2/Tests29`](../../docs/Weitental2/Tests29) | Prüfdaten zur Übernahme des eingerichteten Schaugartens. |
 | [`docs/Weitental2/Tests29/Referenz28`](../../docs/Weitental2/Tests29/Referenz28) | Schaugarten.bloomtal als festgelegter Referenzhof aus 0.2.0.28 für Kompatibilitätsprüfungen. |
-| [`docs/Weitental2/Tests31`](../../docs/Weitental2/Tests31) | Protokolle der automatischen Prüfläufe, darunter die Linux-Prüfung für 1.4.0.0. Welcher Lauf maßgeblich ist, steht in docs/Hofgarten/Pruefstand.json. |
+| [`docs/Weitental2/Tests31`](../../docs/Weitental2/Tests31) | Protokolle der automatischen Prüfläufe, darunter die Linux-Prüfung für 1.6.0.0. Welcher Lauf maßgeblich ist, steht in docs/Hofgarten/Pruefstand.json. |
 | [`docs/Weitental2/Tests31/Messung`](../../docs/Weitental2/Tests31/Messung) | Vergleich von Bildzeiten und Rückkehr in sechs Ansichten bei gleichem Hofzustand und gleicher Kamera. |
 | [`docs/Weitental2/Tests31/Natur`](../../docs/Weitental2/Tests31/Natur) | Vergleichsdaten und Laufprotokolle zu Naturdarstellung, Licht, Kameras und Leistung. |
 

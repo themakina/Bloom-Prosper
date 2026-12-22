@@ -54,6 +54,27 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
         Check(!v.BuildSite(plan with{At=new(1,1)},tree.Id).Ok,"Verwurzelter Baum bleibt stehen");  // ↳ Der freie Pflanzort ist keine Umzugserlaubnis.
         Console.WriteLine("OK BAUMMITTE · Zugang und Stamm getrennt · Zentimetergrenze · Laden vor und nach dem Pflanzen");  // ↳ Kennzeichnet die vollständige Probe.
     }
+    static void BranchHistory(Valley orchard,Cell pos){  // ↳ Zwei Zweige desselben Baums teilen Licht, Wind und Wurzelwasser.
+        var v=FarmFixtures.Reload(orchard);  // ↳ Die Ernte des Haupttests bleibt unberührt.
+        v.S.Trees.Single().BoughMemory=0;  // ↳ Bei einem Althof ist das neue Feld noch nicht gespeichert.
+        v=FarmFixtures.Reload(v);  // ↳ Keine Lastdauer aus Alter oder Reife raten.
+        var t=v.S.Trees.Single();  // ↳ Die ersten vier der sechs Fruchtansätze tragen Äpfel.
+        Check(t.BoughBendMm(0)==65&&t.BoughBendMm(4)==0,"Direkte Fruchtlast am Althof");  // ↳ Der fünfte Ast bleibt frei.
+        Ok(v.Finish());Ok(v.Finish());  // ↳ Zwei weitere Nächte am selben Standort.
+        v=FarmFixtures.Reload(v);t=v.S.Trees.Single();  // ↳ Erst nach dem Laden vergleichen.
+        Check(t.Fruit==4&&t.BoughBendMm(0)==79&&t.BoughBendMm(3)==79&&t.BoughBendMm(4)==0,"Zwei Nächte Fruchtlast");  // ↳ Kein Absinken der gesamten Krone.
+        Ok(v.Order("harvest",pos));Work(v);  // ↳ Einmalig über den eigentlichen Pflanzenauftrag ernten.
+        v=FarmFixtures.Reload(v);t=v.S.Trees.Single();  // ↳ Die Vorgeschichte überdauert das Pflücken.
+        Check(v.F.Amount("apple")==4&&t.BoughBendMm(0)==14&&t.BoughBendMm(4)==0,"Restbiegung nach Ernte");  // ↳ Die direkte Last entfällt sofort.
+        Ok(v.Finish());v=FarmFixtures.Reload(v);  // ↳ Auch die erste Entlastung muss erhalten bleiben.
+        Check(v.S.Trees.Single().BoughBendMm(0)==7,"Schrittweise aufgerichtet");  // ↳ Das Holz entspannt sich von Nacht zu Nacht.
+        Ok(v.Finish());t=v.S.Trees.Single();  // ↳ Zwei freie Nächte gleichen zwei belastete aus.
+        Check(t.BoughMemory==0,"Erholung");  // ↳ Kein dauerhafter Versatz und keine unendliche Historie.
+        t.BoughMemory=1<<(3*FruitTree.Spurs);  // ↳ Ein siebter Zweig existiert nicht.
+        try{ValleyStore.Encode(v);Check(false,"Unzulässige Zweige gespeichert");}  // ↳ Eine manipulierte Belegung darf nicht in den Speicherstand gelangen.
+        catch(InvalidDataException e)when(e.Message.Contains("Fruchtzweige")){}  // ↳ Nur die erwartete Ablehnung gilt.
+        Console.WriteLine("OK ASTLAST · vier tragende, zwei freie Zweige · 65, 79, 14, 7 und 0 mm · Altstand, Ernte, Laden und ungültiger Zweig");  // ↳ Abfolge in der Kernprobe ausgeben.
+    }  // ↳ Ende der Probe zur Erholung.
     public static void Run(){  // ↳ Definiert die Aktion Run
         FineTree();  // ↳ Stellt die freie Lage dem bisherigen Standort im Meterraster gegenüber.
         var v=Valley.Create(151,"Oskar",true);  // ↳ Initialisiert v mit Valley.Create(151,"Oskar",true)
@@ -74,6 +95,7 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
             if(v.F.Weather!="rain"&&first.Moisture<4){Ok(v.Order("water",tree));Work(v);}  // ↳ Führt den Zweig aus, wenn v.F.Weather!="rain"&&first.Moisture<4
             Ok(v.Finish());  // ↳ Ruft Ok mit v.Finish() auf
         }  // ↳ Ende von Zählschleife
+        BranchHistory(v,tree);  // ↳ Separater Hofstand für Fruchtbehang und Erholung.
         Check(first.Fruit==4&&first.Stage==3,"Sommerertrag einzeln");  // ↳ Prüft „Sommerertrag einzeln“
         Ok(v.Order("harvest",tree));v.Advance(.5);v=ValleyStore.Decode(ValleyStore.Encode(v));Work(v);  // ↳ Ruft Ok auf
         Check(v.Stock==4&&v.F.Amount("apple")==4&&!v.Order("pick",tree).Ok,"Einmalige Ernte");  // ↳ Prüft „Einmalige Ernte“
