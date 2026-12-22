@@ -513,6 +513,24 @@ bash native/Tools/einzelnachweis.sh . Saattiefe-Linux.txt 'Bodentemperatur in Sa
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Tomatensaat im kalten Frühling mit Messung, Warnung und späterer Aussaat bleibt persönlich zu prüfen.
 
+## Werkzeugstufen je Handgriff
+
+[Spielcode ba14768a5bfd](https://github.com/themakina/Bloom-Prosper/commit/ba14768a5bfdf99a586b6c21fac5e7825d5e399bdf8227a85104b3c0628afabf) · [Prüfstand a294f88a17a3](https://github.com/themakina/Bloom-Prosper/commit/a294f88a17a3d885e6fae6f32b12e877bb0925d4a5145718becc22de0f0317bc) · [Vollständiger Prüflauf unter Linux](Tests31/Werkzeugstufen-Katalog-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Werkzeugstufen-Katalog-Linux.txt 'Werkzeugstufen je Handgriff mit vierunddreißig Werkzeugen in bis zu vier Stufen, Kauf, Abholung, Arbeitsrate und Aushilfe unter Linux, Windows und persönliche Probe offen.'
+```
+
+**Stufen.** Der [Kern](../../native/TalTests/ToolTierTests.cs) prüft für die fünfzehn Arbeiten mit Werkzeug die Liste aus `Valley.ToolsFor`. Jede bessere Stufe arbeitet schneller und kostet mehr als die nächstlangsamere. Boden lockern hat vier Stufen, Rollkultivator und Sauzahn liegen unter dem Grabespaten. Pflanzen pflegen hat drei, die Bypass-Schere liegt zwischen Pinzette und Kopflupe. Das Grundwerkzeug je Handgriff (`ToolsByWork`) ist die langsamste Stufe, jede Karte hat genau einen Platz im Werkzeugregal. Neue Handgriffe wie das Fallobstsammeln dürfen mit einem einzigen Werkzeug beginnen. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --werkzeugstufen`, die Probe läuft auch in `--centre`.
+
+**Kauf und Arbeit (BP-023.10).** Zwei Höfe kaufen alle vierunddreißig Werkzeuge der sechzehn Arbeiten für 965,84 €, der eine von der langsamsten zur schnellsten Stufe, der andere umgekehrt. Jede Runde wird vor und nach der Abholung geladen. Bezahlt, aber noch nicht abgeholt, ändert sich kein Tempo. Danach wirkt je Arbeit genau der Bonus des schnellsten vorhandenen Werkzeugs, ein späterer Kauf der langsameren Stufe verdrängt es nicht. Ein zweiter Kauf derselben Karte bleibt gesperrt und bucht nichts.
+
+**Aushilfe.** Eine Aushilfe jätet mit der Radhacke, die Ausrüstungszeile nennt sie. Jätet die Hofperson selbst, behält sie die Radhacke, der Aushilfe fehlen dann genau die 44 %. Der Pendeljäther bleibt ungenutzt, das ist in den [offenen Risiken](../../TECHNICAL_DEBT.md#werkzeugstufen-und-werkzeugverschleiß) festgehalten.
+
+**Nahtstelle zum Werkzeugverschleiß.** Auf `main` meldet die Probe „Verschleißnaht wartet auf Werkzeugverschleiß“. Nach dem Zusammenführen mit dem Werkzeugverschleiß prüft sie Wartungsliste, Speicherung mit Verschleiß an allen Stufen und den Ersatz bei Ausfall.
+
+Diese Proben verwenden die Spielbefehle des Kerns. Eine eigene Bedienprobe im Fachmarktfenster gibt es für die neuen Stufen nicht. Unter Windows ist dieser Stand weder gebaut noch gestartet.
+
 ## Winterruhe der Obstbäume und Fallobst
 
 [Spielcode d4deecc848ea](https://github.com/themakina/Bloom-Prosper/commit/d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003) · [Prüfstand 150fc070d86c](https://github.com/themakina/Bloom-Prosper/commit/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd) · [Vollständiger Prüflauf unter Linux](Tests31/Obstwinter-Linux.txt)

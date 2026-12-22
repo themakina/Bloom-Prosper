@@ -627,6 +627,7 @@ sortierwerk|TalCore/Activity.cs|TalTests/HallTests.cs|Sortimentkern|OK GARTENGER
 sortierhalle|TalCore/MarketHall.cs|TalTests/HallTests.cs|Sortimentkern|OK ANBAU ·|Extend
 tagfertig|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Sortimentkern|OK TAGESABSCHLUSS ·|DailyFallback
 feldarbeit|TalCore/Activity.cs|TalTests/HallTests.cs|Nutzenkern|OK FELDWERKZEUGE ·|FieldTools
+werkzeugstufen|TalCore/ToolTiers.cs|TalTests/ToolTierTests.cs|Werkzeugstufenkern|OK WERKZEUGSTUFEN ·|Run
 feldregal|TalCore/MarketHall.cs|TalTests/HallTests.cs|Nutzenkern|OK ANBAU ·|Extend
 grundsaat|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Nutzenkern|OK GRUNDKULTUREN ·|BaseSeeds
 grundfenster|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Nutzenspiel|OK GRUNDKULTUR 3D ·|BaseSeedChecks

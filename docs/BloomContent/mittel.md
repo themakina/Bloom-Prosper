@@ -39,7 +39,7 @@ price = 19.9 · portions = 4 · capacity = 16 · water = 2 · maturity = 6 · fi
 
 **Datenbezüge** [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well)
 
-**Siehe auch** [Wasserspeicher im Beet](labor.md#labor.boden) · [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well) · [Hornspäne](mittel.md#mittel.horn) · [Wurmkiste](modul.md#modul.wurm) · [Pflanzkartoffel](saat.md#saat.knolle) · [Ölrettich zur Gründüngung](saat.md#saat.oel) · [Lupinen-Wicken-Mischung](saat.md#saat.lupine) · [Küchengarten](stil.md#stil.hof) · [Kompostschaufel](werk.md#werk.schippe) · [Laubbesen](werk.md#werk.laub) · [Durchwurfsieb](werk.md#werk.sieb)
+**Siehe auch** [Wasserspeicher im Beet](labor.md#labor.boden) · [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well) · [Hornspäne](mittel.md#mittel.horn) · [Wurmkiste](modul.md#modul.wurm) · [Pflanzkartoffel](saat.md#saat.knolle) · [Ölrettich zur Gründüngung](saat.md#saat.oel) · [Lupinen-Wicken-Mischung](saat.md#saat.lupine) · [Küchengarten](stil.md#stil.hof) · [Kompostschaufel](werk.md#werk.schippe) · [Laubbesen](werk.md#werk.laub) · [Durchwurfsieb](werk.md#werk.sieb) · [Streuschaufel](werk.md#werk.streuschaufel)
 
 **Belege** [spiel](Quellen.md#spiel) · Recycling · Komposter · native/TalTests/LogisticsTests.cs · Reifkompost
 

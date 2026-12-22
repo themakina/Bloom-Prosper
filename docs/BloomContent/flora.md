@@ -42,7 +42,7 @@ FL-004 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Malus domestica · Rosaceae · Kulturapfel · Im Baumenü pflanzen. Vier Meter Abstand halten. Ein zweiter entwickelter Baum in acht Metern unterstützt den Fruchtansatz.
 
-**Siehe auch** [Apfel](ware.md#ware.apple) · [Apfelbaum](bau.md#bau.apple) · [Leimring](mittel.md#mittel.leim) · [Bewässerungssack](netz.md#netz.baumsack) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Pflanzschaufel](werk.md#werk.pflanz) · [Baumsäge](werk.md#werk.baumsaege) · [Rollsammler](werk.md#werk.roller)
+**Siehe auch** [Apfel](ware.md#ware.apple) · [Apfelbaum](bau.md#bau.apple) · [Leimring](mittel.md#mittel.leim) · [Bewässerungssack](netz.md#netz.baumsack) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Pflanzschaufel](werk.md#werk.pflanz) · [Baumsäge](werk.md#werk.baumsaege) · [Rollsammler](werk.md#werk.roller) · [Teleskop-Obstpflücker](werk.md#werk.teleskop) · [Pflanzspaten](werk.md#werk.pflanzspaten) · [Teleskop-Astschere](werk.md#werk.astschere)
 
 **Belege** [flora:apple](Quellen.md#flora-apple) · PlantBook · apple
 
@@ -451,7 +451,7 @@ FL-047 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Pisum sativum · Fabaceae · Gartenerbse,Erbsen · Kurze Frische. Wenig Bodenstickstoff nötig. Im Spiel keine direkte Stickstoffgabe an Nachbarn.
 
-**Siehe auch** [Erbse](ware.md#ware.pea) · [Erbse · Saatgut](saat.md#saat.pea) · [Grabespaten](werk.md#werk.spaten) · [Pendeljäther](werk.md#werk.pendel) · [Ernteschere](werk.md#werk.ernte) · [Bestäubungspinsel](werk.md#werk.pinsel) · [Gärtnermesser](werk.md#werk.hippe)
+**Siehe auch** [Erbse](ware.md#ware.pea) · [Erbse · Saatgut](saat.md#saat.pea) · [Grabespaten](werk.md#werk.spaten) · [Pendeljäther](werk.md#werk.pendel) · [Ernteschere](werk.md#werk.ernte) · [Bestäubungspinsel](werk.md#werk.pinsel) · [Gärtnermesser](werk.md#werk.hippe) · [Bestäubungsset](werk.md#werk.bestaeubung) · [Saatgutsiebe](werk.md#werk.saatsieb)
 
 **Belege** [flora:leg](Quellen.md#flora-leg) · [flora:peaN](Quellen.md#flora-pean) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · pea
 

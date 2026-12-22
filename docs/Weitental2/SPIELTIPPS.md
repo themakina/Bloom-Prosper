@@ -1260,6 +1260,28 @@ Ab 70 % ist Wartung fällig. Bei 100 % geht die Arbeit im normalen Tempo weiter.
 
 **Lohnt sich die Wartung heute?** Öffne bei aktivem Verschleiß **Hofbuch → Betrieb → Prognose → Wartung**. Vergleiche die fälligen Arbeiten am ganzen Hof mit den Kosten, wenn du bis morgen wartest. Der Vergleich nimmt für die Nacht den aktuellen Kühlplan an und rechnet ohne weitere Werkzeugeinsätze. Eine einzelne Kühlzelle bei 99 % kostet heute 2,63 € Wartung, nach dem Ausfall 10,50 € Reparatur. Wähle rechts das Gerät. Über **Zur Kühlanlage** oder **Zu den Werkzeugen** kommst du zum Auftrag. Erst dort bestätigst du die Zahlung. **Zur Prognose** zeigt den verbleibenden Bedarf.
 
+> **In Entwicklung · Bessere Werkzeuge für dieselbe Arbeit**
+>
+> Für fünfzehn Arbeiten mit Werkzeug stehen im Werkzeugregal mehrere Stufen, zum Boden lockern vier, zum Pflegen der Pflanzen drei und für die übrigen Arbeiten zwei. Jede schnellere Stufe kostet mehr. Suche im Fachmarkt nach dem Namen, bezahle das Werkzeug und hole es ab. Am Hof arbeitest du immer mit dem schnellsten Werkzeug, das du für diese Arbeit besitzt. Ein zweites Werkzeug derselben Arbeit erhöht das Tempo nicht weiter. Eine Aushilfe nimmt das schnellste Werkzeug, solange du nicht selbst dieselbe Arbeit machst. Das langsamere bleibt dann im Schuppen. Ertrag, Wassermenge, Saatmenge und Wartezeiten bleiben gleich.
+>
+> | Arbeit | Werkzeuge vom langsamsten zum schnellsten |
+> |---|---|
+> | Boden lockern | Rollkultivator +16 % für 12,90 € · Sauzahn +20 % für 14,90 € · Grabespaten +25 % für 21,50 € · Edelstahl-Spaten +34 % für 44,90 € |
+> | Aussäen | Gartenschnur +12 % für 4,35 € · Handsämaschine +26 % für 69,90 € |
+> | Äpfel pflücken | Obstpflücker +26 % für 16,75 € · Teleskop-Obstpflücker +34 % für 36,90 € |
+> | Jäten | Pendeljäther +32 % für 13,90 € · Radhacke +44 % für 109,00 € |
+> | Ernten | Ernteschere +19 % für 12,95 € · Erntemesser +26 % für 18,90 € |
+> | Düngen | Kompostschaufel +21 % für 15,75 € · Streuschaufel +29 % für 27,90 € |
+> | Baum pflanzen | Pflanzschaufel +17 % für 6,45 € · Pflanzspaten +26 % für 32,90 € |
+> | Montieren | Montageratsche +28 % für 19,95 € · Akkuschrauber +40 % für 89,00 € |
+> | Gießen | Feine Gießbrause +16 % für 5,75 € · Messingbrause +23 % für 16,90 € |
+> | Krone schneiden | Baumsäge +24 % für 18,50 € · Teleskop-Astschere +33 % für 54,90 € |
+> | Pflanzen entfernen | Grabegabel +22 % für 18,50 € · Spatengabel +30 % für 34,90 € |
+> | Mähen | Rundsichel +19 % für 12,50 € · Sense +36 % für 94,00 € |
+> | Blüten kreuzen | Bestäubungspinsel +17 % für 3,75 € · Bestäubungsset +25 % für 12,90 € |
+> | Saatgut gewinnen | Gärtnermesser +18 % für 14,25 € · Saatgutsiebe +27 % für 24,90 € |
+> | Pflanzen pflegen | Pflegepinzette +15 % für 4,50 € · Bypass-Schere +18 % für 12,90 € · Kopflupe +22 % für 19,90 € |
+
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
 ### Vom Saatplan zum Verkauf

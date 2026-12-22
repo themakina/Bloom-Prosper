@@ -66,6 +66,7 @@ if(args.Contains("--regeln")){RuleTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--preiswege")){PriceTests.Routes();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--preiswege")
 if(args.Contains("--ursachen")){CauseTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--ursachen")
 if(args.Contains("--centre")){HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--centre")
+if(args.Contains("--werkzeugstufen")){ToolTierTests.Run();return;}  // ↳ Kurzlauf der Werkzeugstufen je Handgriff (BP-023.10).
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chronicle")
 if(args.Contains("--fertigkeiten")){SkillTests.Run();return;}  // ↳ Fertigkeiten der Hofleitung und Freischaltungen (BP-056.08, BP-094.07) einzeln prüfen.
 if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")

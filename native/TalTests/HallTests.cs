@@ -222,6 +222,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
         ToolService();  // ↳ Die gemeinsame Pflege bei Handarbeit und im Dienst belegen.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
+        ToolTierTests.Run();  // ↳ Prüft beide Werkzeugstufen je Handgriff mit Kauf, Abholung, Laden und Aushilfe (BP-023.10).
         Extend();  // ↳ Ruft Extend auf
         MaterialChecks();  // ↳ Ruft MaterialChecks auf
         Lessons();  // ↳ Ruft Lessons auf

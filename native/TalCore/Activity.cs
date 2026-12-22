@@ -782,12 +782,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung Resting&&Remaining<=1e-8
         }  // ↳ Ende von while-Schleife
     }  // ↳ Ende von Advance
-    static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
-    static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
-        .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
+    internal static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Grundwerkzeug je Handgriff, wie bisher genau eine Karte je Arbeit.
+    static Dictionary<string,ContentCard> IndexTools()=>ToolSets.Value  // ↳ Leitet das Grundwerkzeug aus allen Stufen des Handgriffs ab (BP-023.10).
+        .ToDictionary(p=>p.Key,p=>p.Value[^1]);  // ↳ Die Liste steht schnellstes zuerst, ihr letzter Eintrag ist die langsamste Stufe.
     public ContentCard? WorkTool(TaskOrder job)=>WorkTool(job,0);  // ↳ Für die laufende Arbeit zählt der tatsächliche Zustand.
-    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ In einer Vorschau können mehrere Einsätze derselben Art aufeinanderfolgen.
-        InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail)?tool:null;  // ↳ Bei Ausfall bleibt nur die Handarbeit ohne Tempobonus.
+    // Das schnellste abgeholte Werkzeug arbeitet, solange es nicht verschlissen ist (BP-023.10, BP-071.07). Fällt es aus,
+    // springt die nächste Stufe ein. Vorgemerkte Einsätze zählen für jede Stufe.
+    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail==null?null:  // ↳ Ohne Fachmarktbuch gibt es kein gekauftes Werkzeug.
+        ToolsFor(job.Tool).FirstOrDefault(tool=>InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail));  // ↳ Bei Ausfall aller Stufen bleibt nur die Handarbeit ohne Tempobonus.
     internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01)*SkillRate(job);  // ↳ Vorgemerkte Einsätze für die Gartenroute und die Fertigkeit der Hofleitung im Fach dieses Handgriffs (BP-056.08).
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
