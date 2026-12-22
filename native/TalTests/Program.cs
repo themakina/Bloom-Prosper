@@ -75,6 +75,7 @@ if(args.Contains("--chronicle")){ChronicleTests.Run();return;}  // ↳ Führt de
 if(args.Contains("--fertigkeiten")){SkillTests.Run();return;}  // ↳ Fertigkeiten der Hofleitung und Freischaltungen (BP-056.08, BP-094.07) einzeln prüfen.
 if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")
 if(args is ["--geschichte"]){StoryTests.Run();return;}  // ↳ Kurzlauf der Talgeschichte mit Katalog, Ablauf, Schutz und gespielten Höfen (BP-094.14).
+if(args is ["--anlaesse"]){OccasionTests.Run();return;}  // ↳ Kurzlauf der Anlässe unter den Anfragen (BP-065.30)
 if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args is ["--meisterbrief"]){StoryTests.MasterRun();return;}  // ↳ Kurzlauf des Meisterbriefs mit Regeln, drei Jahren nach Frist und Schutz (BP-094.15).
 if(args is ["--meisterbrief-messung",var masterWorlds,var masterDays]){StoryTests.MeasureMaster(int.Parse(masterWorlds),int.Parse(masterDays));return;}  // ↳ Misst den Meisterbrief auf durchgehend gespielten Höfen (BP-094.15).
@@ -183,6 +184,7 @@ VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
 PriceTests.Run();  // ↳ Ruft PriceTests.Run auf
 TradeLinkTests.Run();  // ↳ Ruft TradeLinkTests.Run auf
 RequestTests.Run();  // ↳ Ruft RequestTests.Run auf
+OccasionTests.Run();  // ↳ Anlässe der Anfragen nach den Anfragen selbst (BP-065.30).
 ChainTests.Run();  // ↳ Ruft ChainTests.Run auf
 WetTests.Run();  // ↳ Ruft WetTests.Run auf
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
