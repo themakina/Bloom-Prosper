@@ -31,6 +31,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         uniform sampler2D ground_water : filter_linear,repeat_disable;
         uniform sampler2D loam : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D cover : repeat_disable,filter_linear;
+        uniform sampler2D open_soil : repeat_disable,filter_linear;
         uniform sampler2D footing : repeat_disable,filter_linear;
         uniform bool offsite=false;
         uniform sampler2D sod_colour : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -66,6 +67,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             vec3 edge=border.rgb;
             float patch=smoothstep(.17,.83,density+.12*(tuft.g-grain.g));
             float wear=smoothstep(.04,.68,edge.r+.72*edge.b+.78*edge.g);
+            if(max(abs(p.x),abs(p.y))<36.)wear=max(wear,smoothstep(.3,.7,texture(open_soil,p/72.+.5).r));  // ↳ Offene Erde in Zehntelmetern mit rundem Rand (BP-046.03).
             // Moss, straw and young blades grow through a common root layer.
             vec3 turf=mix(vec3(.129,.222,.102),vec3(.328,.424,.154),patch);
             float dry=smoothstep(.56,.79,density+.17*(drift.g-.3)+climate.x*.113);

@@ -1,5 +1,38 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kahle Erde und Saat auf den Zehntelmeter
+
+[Spielcode 1df9757a9e16](https://github.com/themakina/Bloom-Prosper/commit/1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e) · [Prüfstand 42a6d56fa908](https://github.com/themakina/Bloom-Prosper/commit/42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a) · [Vollständiger Prüflauf unter Linux](Tests31/Teilmeter-Erde-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Teilmeter-Erde-Linux.txt 'Wiese: kahle Erde und Saat auf den Zehntelmeter genau, angeschnittene Meter als Teilmeter im Spielstand, offene Erde im Bild mit rundem Rand (BP-046.03, BP-035.05) unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Abtragen und Ansaat malten schon mit der runden Spitze, änderten aber ganze Meter, sobald die Spur sie zur Hälfte deckte, und kahle Erde erschien in Meterfeldern. Jetzt ändern beide genau die Zehntelmeter der Spur. Ein angeschnittener Meter steht als Teilmeter mit Wiese, kahler Erde und junger Saat je Zehntelmeter im Spielstand, Fläche und Preis zählen die geänderten Zehntelmeter. Die Landschaft zeigt offene Erde über eine Bodenmaske mit einem Wert je Zehntelmeter und rundem Rand. Einzelheiten stehen unter [Gras abtragen und Rasen ansäen](#gras-abtragen-und-rasen-ansäen).
+
+- **Kern.** `OK ANSAAT` (`--rasen`, auch im Kurzlauf `--preisschutz`) trägt mit Ø 3 m 7,09 m² in 11 Metern ab, davon 8 als Teilmeter, sät Spielrasen nur auf die kahle Erde für 1,69 €, schließt die Saat nach 11 Nächten und lädt jeden Schritt bytegleich.
+- **Client.** `OK ANSAAT 3D` (`--tal-check --tal-rasen`) trägt 2,72 m² in 5 Metern ab, davon 4 angeschnitten, findet genau diese Zehntelmeter in der Bodenmaske und sät für 0,82 €.
+- **Gegenproben.** Ändert jeder berührte Meter wieder ganz, scheitert die Kernprobe an „Kleiner Kreis auf der Meterkante“, weil die Vorschau 4,00 m² statt der 0,81 m² des Kreises nennt. Ohne den Blick auf die Metermitte beim Löwenzahn scheitert sie an „Rosette geht mit der Metermitte“. Bekommt die Bodenmaske nur ganze Meter, scheitert die Clientprobe an „Offene Erde im Bild je Zehntelmeter“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1354 OK-Zeilen wie [Hier weiterspielen erklärt die Kopie](#hier-weiterspielen-erklärt-die-kopie) mit 1354. Neu ist keine Zeile, `OK ANSAAT` und `OK ANSAAT 3D` sind erweitert, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Hier weiterspielen erklärt die Kopie
+
+[Spielcode 2c99b961234f](https://github.com/themakina/Bloom-Prosper/commit/2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e) · [Prüfstand 9d9eafa19c08](https://github.com/themakina/Bloom-Prosper/commit/9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d) · [Vollständiger Prüflauf unter Linux](Tests31/Spielstaende-Kopie-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spielstaende-Kopie-Linux.txt 'Spielstände: Hier weiterspielen erklärt die Kopie auf freie Plätze, entfällt ohne geöffneten Hof und legt die fehlende Datei des laufenden Hofs wieder an (BP-006.04) unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im Fenster der Spielstände stand **Hier weiterspielen** auf freien Plätzen ohne Erklärung, obwohl es den geöffneten Hof dorthin kopiert. In der Platzwahl ohne geöffneten Hof stand die Schaltfläche gesperrt da, und fehlte die Datei des laufenden Hofs, bot sein Platz zusätzlich **Neues Spiel** an. Jetzt nennt **Hier weiterspielen** beim Zeigen, was mit beiden Plätzen geschieht, entfällt ohne geöffneten Hof und ist am aktiven Platz ohne Datei die einzige Schaltfläche.
+
+- **Client.** `OK HAUPTMENÜ` (`--tal-check --tal-titel`) zeigt auf Platz 2 „Speichert deinen Hof als Kopie auf Platz 2 und spielt dort weiter. Platz 1 bleibt beim letzten Speicherstand.“, findet ohne geöffneten Hof keine Kopie und **Neues Spiel** über die ganze Zeile, löscht dann die Datei von Platz 1 und legt den Hof mit **Hier weiterspielen** dort wieder an. Welt-Seed und Platz stimmen, das Fenster bleibt offen.
+- **Gegenproben.** Ohne die Erklärung an der Schaltfläche scheitert die Clientprobe an „Hier weiterspielen erklärt die Kopie“. Bleibt die Kopie auch ohne geöffneten Hof stehen, scheitert sie an „Ohne geöffneten Hof keine Kopie, Neues Spiel über die ganze Breite“. Behandelt das Fenster den aktiven Platz ohne Datei wie einen freien Platz, scheitert sie an „Aktiver Platz ohne Datei“, weil die Schaltfläche dann „Speichert deinen Hof als Kopie auf Platz 1 und spielt dort weiter. Platz 1 bleibt beim letzten Speicherstand.“ nennt.
+- **Übrige Prüfzeilen.** Der Lauf hat 1354 OK-Zeilen wie [Hingehen nennt den Grund schon beim Zeigen](#hingehen-nennt-den-grund-schon-beim-zeigen) mit 1354. Neu ist keine Zeile, `OK HAUPTMENÜ` ist erweitert, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 16 mit Fensteroptik, Hingehen und Geschichte der Region
 
 [Spielcode cc3786d1bbf2](https://github.com/themakina/Bloom-Prosper/commit/cc3786d1bbf2b246ad97a54a8dcb413d563c3012e83076e00a836dccff0f682c) · [Prüfstand f0a6ddb44571](https://github.com/themakina/Bloom-Prosper/commit/f0a6ddb4457179ed5ee463d34fd5746018b05034e026f0b8aa8f85667baac1e2) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung16-Linux.txt)
@@ -1006,13 +1039,13 @@ Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetisc
 
 ### Gras abtragen und Rasen ansäen
 
-[Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540) · [Prüfstand 7bcfd89ece4b](https://github.com/themakina/Bloom-Prosper/commit/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung11-Linux.txt)
+[Spielcode 1df9757a9e16](https://github.com/themakina/Bloom-Prosper/commit/1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e) · [Prüfstand 42a6d56fa908](https://github.com/themakina/Bloom-Prosper/commit/42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a) · [Vollständiger Prüflauf unter Linux](Tests31/Teilmeter-Erde-Linux.txt)
 
-**Abtragen.** `OK ANSAAT` aus dem [Kern](../../native/TalTests/SwardTests.cs) trägt auf einem neuen Hof neun Meter Grasnarbe ab. Die Vorschau ändert nichts und zählt doppelt übermalte Meter einmal. Danach sind Halme, Blüten, Gehölze und Moos fort, die Nachbarn unverändert, die Kasse gleich. Mähen findet dort nichts. Nach sechs Nächten mit Regen ist die Erde weiter kahl. Auf einem zweiten neuen Hof malt die Probe mit dem runden Pinsel: Ein Kreis mit 1 m Durchmesser auf einer Meterecke ändert nichts, ein Kreis mit 3 m Durchmesser berührt elf Meter und trägt genau die acht ab, die er mindestens zur Hälfte deckt. Dieselbe Spur sät dort Spielrasen für 2,40 €, eine Spur über 1.024 m² wird abgewiesen.
+**Abtragen.** `OK ANSAAT` aus dem [Kern](../../native/TalTests/SwardTests.cs) trägt auf einem neuen Hof neun Meter Grasnarbe ab. Die Vorschau ändert nichts und zählt doppelt übermalte Meter einmal. Danach sind Halme, Blüten, Gehölze und Moos fort, die Nachbarn unverändert, die Kasse gleich. Mähen findet dort nichts. Nach sechs Nächten mit Regen ist die Erde weiter kahl. Auf einem zweiten neuen Hof malt die Probe mit dem runden Pinsel: Ein Kreis mit 1 m Durchmesser auf einer Meterecke würde genau seine Zehntelmeter abtragen, ein Kreis mit 3 m Durchmesser trägt 7,09 m² in 11 Metern ab, davon 8 als Teilmeter mit Wiese daneben. Löwenzahn bleibt nur auf Teilmetern mit Wiese in der Mitte. Über vier Nächte bleibt die Erde kahl und der Wiesenteil geschlossen. Spielrasen einen halben Meter weiter östlich fällt nur auf die kahle Erde und kostet 1,69 €, die Wiese daneben gilt als geschlossen. Die Mahd kürzt junge Saat im Teilmeter auf Schnitthöhe. Nach 11 Nächten ist alle Saat geschlossen, neben Wiese als Teil der Wiese, ein ganz gesäter Meter als Spielrasen. Ein kleiner Kreis am Rand dieses Rasens lässt den Rest Spielrasen. Teilmeter mit Keimhöhe auf kahler Erde, über einem kahlen Meter oder doppelt weist der Spielstand ab, eine Spur über 1.024 m² wird abgewiesen.
 
 **Ansäen und Nachsäen.** Bei Schnee bleibt die Saat im Laden. Spielrasen über kahle Erde und drei Meter geschlossene Narbe kostet nur die neun kahlen Meter, ein zweiter Strich mit Schattenrasen kostet nichts. Die Saat läuft nach einer Nacht auf, bleibt bis zum Schließen ohne Blüten, schließt nach höchstens vierzehn Nächten und lässt sich dann mähen. Bei gleichem Tritt wird Wiese dünner als geschlossener Spielrasen. Im Halbschatten keimt Schattenrasen schneller als Spielrasen, in der Sonne umgekehrt. An einem dauerhaft dunklen Meter am Haus sät die Ansaat nicht. Ein Spielstand mit unbekannter Mischung wird abgewiesen. Jeder Schritt wird geladen und bytegleich wieder gespeichert. Die Probe läuft auch im Kurzlauf `--preisschutz`.
 
-**Bedienung.** `OK ANSAAT 3D` aus dem [Spiel](../../native/Tal/SwardChecks.cs) öffnet **Mehr → Rasen mähen**, wählt **Abtragen**, malt eine Spur mit dem runden Pinsel und prüft, dass sie in Zehntelmetern vorliegt und jeden abgetragenen Meter mindestens zur Hälfte deckt. Ein Wechsel zu **Mähen** und zurück behält die Spur. Dann bestätigt die Probe mit **Jetzt abtragen**. Danach **Spielrasen** über dieselbe Spur mit Preis in der Vorschau und **Jetzt säen**. Nach dem Laden sind Narbe und Kasse gleich, der Pinsel steht wieder beim Mähen.
+**Bedienung.** `OK ANSAAT 3D` aus dem [Spiel](../../native/Tal/SwardChecks.cs) öffnet **Mehr → Rasen mähen**, wählt **Abtragen**, malt eine Spur mit dem runden Pinsel und prüft, dass Vorschau, Flächenangabe neben dem Pinsel und Kern dieselben Zehntelmeter nennen, im Lauf 2,72 m² in 5 Metern, davon 4 angeschnitten. Ein Wechsel zu **Mähen** und zurück behält die Spur. Nach **Jetzt abtragen** zeigt die Bodenmaske der Landschaft genau diese Zehntelmeter als Erde, der Rest der angeschnittenen Meter bleibt Wiese, und die Bewuchsmaske markiert die Meter nur als Kontur. Danach **Spielrasen** über dieselbe Spur mit Preis in der Vorschau (0,82 €) und **Jetzt säen**, die junge Saat zeigt weiter Erde. Nach dem Laden sind Teilmeter, Kasse und Bild gleich, der Pinsel steht wieder beim Mähen.
 
 Zur gezielten Wiederholung nach den regulären Builds:
 
@@ -1021,7 +1054,7 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --rasen
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-rasen
 ```
 
-Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Eine einmalige Sichtprüfung in der Cloud zeigte beim Abtragen den runden Umriss der Spur und danach kahle Erde aus ganzen Metern mit weichen Rändern. Wie junge Saat im laufenden Bild wirkt, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Eine einmalige Sichtprüfung in der Cloud zeigte nach dem Abtragen einer Spur mit 5 m Durchmesser kahle Erde mit rundem Rand ohne Meterquadrate, die Halme enden am Rand, und der Löwenzahn auf der abgetragenen Metermitte ist fort. Wie junge Saat im laufenden Bild wirkt, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
 
 ### Talgeschichte mit Kapiteln und Anliegen
 

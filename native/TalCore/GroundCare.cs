@@ -8,7 +8,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe" or "wildflowers" or "rain_gauge"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Wiesenblumen, Bodenarbeiten, Regenmesser und beide Fallobstgänge.
 
     // Feste Standorte von FL-120 auf eigener freier Wiese, auch während die Rosette nach Pflücken oder Mahd nachwächst.
-    public bool DandelionSite(Cell c)=>c.Inside&&(Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&MeadowAllowed(c);  // ↳ Alte und angeflogene Fundorte, dort bietet die Standortansicht das Pflücken an, sonst den Blumenschnitt.
+    public bool DandelionSite(Cell c)=>c.Inside&&(Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&MeadowAllowed(c)&&MeadowCentre(c);  // ↳ Alte und angeflogene Fundorte, auf angeschnittenen Metern nur mit Wiese in der Mitte (BP-046.03), dort bietet die Standortansicht das Pflücken an, sonst den Blumenschnitt.
     public bool DandelionAt(Cell c)=>DandelionSite(c)&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
         FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10};  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
 
