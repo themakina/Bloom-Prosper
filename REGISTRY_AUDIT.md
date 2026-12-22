@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...76f7cf0b8d077d01aa7e2b066e4c15ad0c7f6921e8b3b50c888c19b5854bed1f) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f9097286e5f4680ea4834558b8da97f39a802450d15cd1b5d21c9bd2af4b685f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...837d602a517b43ac488b8026d25f21189e1a305bdea502f96c2b2cf7512a4be1) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/fdfa950aeed6e4c0029cd4b550edaa8c175c86112e7a7cc4bd72b3096d4b8c40) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 700 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 701 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14163 |
-| Eigene Unterfunktions-IDs | 168 | 777 |
+| Roslyn-Einträge | 4231 | 14198 |
+| Eigene Unterfunktions-IDs | 168 | 778 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 10071, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 10106, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1365 | 131 | 123 / 251 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2512 | 167 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2528 | 168 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 229 | 27 | 45 / 130 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Festformen der Jahreszeitenfeste](https://github.com/themakina/Bloom-Prosper/blob/fdfa950aeed6e4c0029cd4b550edaa8c175c86112e7a7cc4bd72b3096d4b8c40/docs/Weitental2/Tests31/Festformen-Linux.txt) · [Spielcode 837d602a517b](https://github.com/themakina/Bloom-Prosper/commit/837d602a517b43ac488b8026d25f21189e1a305bdea502f96c2b2cf7512a4be1). Großes Frühlingsfest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, Dank bei 30 Stück, Ausblick und Anlass im Dorfkalender, im Linux-Kern und im Linux-Client ohne Bildausgabe. Die Schwelle wächst nicht mit dem Hof. Windows und persönliche Abnahme offen.
 - [F1 in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/f9097286e5f4680ea4834558b8da97f39a802450d15cd1b5d21c9bd2af4b685f/docs/Weitental2/Tests31/Sammlung21-Linux.txt) · [Spielcode 76f7cf0b8d07](https://github.com/themakina/Bloom-Prosper/commit/76f7cf0b8d077d01aa7e2b066e4c15ad0c7f6921e8b3b50c888c19b5854bed1f). F1 im Mausblick mit eigenem Thema, Sprung aus der Hilfe in die Ego-Ansicht auf zwei Höfen und Hinweisband für Einsteiger mit Rat statt Anleitung, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Seitenfenster ohne leeren Boden](https://github.com/themakina/Bloom-Prosper/blob/f9097286e5f4680ea4834558b8da97f39a802450d15cd1b5d21c9bd2af4b685f/docs/Weitental2/Tests31/Sammlung21-Linux.txt) · [Spielcode 76f7cf0b8d07](https://github.com/themakina/Bloom-Prosper/commit/76f7cf0b8d077d01aa7e2b066e4c15ad0c7f6921e8b3b50c888c19b5854bed1f). Seitenfenster enden höchstens 90 Punkte unter ihrem untersten Inhalt, die Regelprüfung meldet sonst „Leerer Fensterboden“. „Hof erweitern“ und die Regenstation ohne Station enden jetzt rund 30 Punkte unter ihrem Inhalt, das Beetfenster nennt die Bodenreserve auch unter Glas und bei Regen. Große Fenster wie die Dorfschau prüft die Regel nicht. Windows und persönliche Abnahme stehen aus.
 - [Steuern in „Heute am Hof“](https://github.com/themakina/Bloom-Prosper/blob/f9097286e5f4680ea4834558b8da97f39a802450d15cd1b5d21c9bd2af4b685f/docs/Weitental2/Tests31/Sammlung21-Linux.txt) · [Spielcode 76f7cf0b8d07](https://github.com/themakina/Bloom-Prosper/commit/76f7cf0b8d077d01aa7e2b066e4c15ad0c7f6921e8b3b50c888c19b5854bed1f). Hof aus dem Steuerjahreslauf: Zwei Tage vor Fristende nennt die Zeile „Steuererklärung für Jahr 1 abgeben“, am letzten Tag „heute“, nach der Abgabe und nach Fristende nichts. Mit 250 € fehlen für Vorauszahlung und Nachzahlung zusammen 18,30 €, am Fälligkeitstag mit 100 € fehlen 114,64 €, mit genug Geld und ohne Steuerbuch bleibt der Alltag. Im Client führt die Zeile zur Seite Steuern der Hofkasse. Die Proben scheitern ohne die Korrekturen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

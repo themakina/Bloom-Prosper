@@ -1974,6 +1974,18 @@ EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschri
 # sind parallel.
 LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Linux")  # ↳ Fensterhilfe mit Landkarte und Ego-Ansicht aus einem Lauf.
 
+# BP-088.07: Festformen der Jahreszeitenfeste. Am Vorabend legt der Morgen fest, ob das Fest groß, still oder wie gewohnt mit
+# Dank gefeiert wird. Die Proben des Dorflebens prüfen die Formen mit, die Belege festformen und festformspiel verweisen in
+# Nachweise.psv auf deren Zeilen. Darum ziehen beide Arten auf den Lauf und ihre Texte nennen die Formen.
+LOG.update(Dorflebenkern="Festformen-Linux", Dorflebenspiel="Festformen-Linux")  # ↳ Dorfleben mit Festformen aus einem Lauf.
+EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost, Talbote, Gästetag, "
+                "Haushalte auf eigenen Zellen, Speichern und Laden auf dem Weg zum Platz, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen "
+                "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
+                "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern",  # ↳ Umfang der Kernprobe mit Festformen.
+                Dorflebenspiel="Dorfkalender mit Hofpost, Posteingang, Talbote und Hofsuche als Zugang, Zeigen am Termin als Platte, Stände und Planwagen nach Uhrzeit, "
+                "Festschmuck mit Mittelstück, verlegter Markttag in Hofpost und Kalender, Ausblick auf das nächste Fest, großes Fest mit Festtafel und stilles ohne "
+                "Girlanden mit Anlass im Kalender und Texte ohne Kürzung im Linux-Client")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
