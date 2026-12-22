@@ -57,7 +57,7 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
             Check(customer.Wallet==beforeCash-offer.Price&&v.F.Money==11.7m+revenue,"Gegenkonto");  // ↳ Prüft „Gegenkonto“
         }  // ↳ Ende von Schleife über v.S.Lots.ToArray()
         Check(v.Stock==0&&v.S.Lots.Count==0&&v.F.Stats["sold"]==2,"Verkauf");  // ↳ Prüft „Verkauf“
-        Proven.Mark(ContentProof.Pond,"bau.lake","ware.carp","ware.tench");  // ↳ Angeln am Dorfsee, Fang und Verkauf beider Arten.
+        Proven.Mark(ContentProof.Pond,"bau.lake","ware.carp","ware.tench","werk.angel");  // ↳ Angel gekauft, am Dorfsee geangelt, Fang und Verkauf beider Arten (BP-115.07).
         Do(v.Finish());  // ↳ Ruft Do mit v.Finish() auf
         EnterpriseTests.Audit(v);  // ↳ Ruft EnterpriseTests.Audit mit v auf
         Check(v.PoolAt(site.Id)!.Taken==0&&v.F.Reports.Single().Profit==revenue-20.30m,"Tagesabschluss");  // ↳ Prüft „Tagesabschluss“

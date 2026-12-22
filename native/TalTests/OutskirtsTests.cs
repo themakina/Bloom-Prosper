@@ -64,7 +64,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
     // Wildküche (BP-093.02): ein Glas aus dem Fund in der eigenen Küche, mit Ansatz, Nächten am Herd, Abholung, Frist und
     // Verkauf an einen Haushalt am Dorfmarkt. Reicht der Fund nicht für einen Ansatz derselben Güte, geht die Hofperson am
     // nächsten Tag noch einmal in den Wald. Liefert den Hof danach, den Namen des Glases und die zusätzlich gefundene Menge.
-    static (Valley V,string Jar,int Extra) Cook(Valley v,int kitchen,string input){  // ↳ input ist die Ware von Talwald oder Talhang in dieser Jahreszeit.
+    static (Valley V,string Jar,int Extra) Cook(Valley v,int kitchen,string input){  // ↳ input ist der Fund aus Talwald, Talhang oder Talbach in dieser Jahreszeit.
         var dish=Outskirts.DishOf(input)!;int extra=0;  // ↳ Rezept zum Fund.
         int Best(Valley x)=>new[]{2,1,0}.OrderByDescending(q=>x.FreeIngredient(input,q)).First();  // ↳ Güte mit der größten freien Menge, bei Gleichstand die bessere.
         for(int day=0;v.FreeIngredient(input,Best(v))<dish.Count;day++){  // ↳ Zu wenig für einen Ansatz derselben Güte.
@@ -104,11 +104,11 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
             var good=Valley.Content.Goods[d.Key];var input=Outskirts.Find(d.Input)!;  // ↳ Katalogeintrag und Zutat.
             Check(Valley.Content.Recipe(d.Key)&&good.Name==d.Name&&good.Input==d.Input&&good.Ingredient==input.Name&&good.Count==d.Count&&good.Cost==d.Cost&&  // ↳ Ein Rezept wie Fond und Aspik.
                 good.Nights==d.Nights&&good.Base==d.Price&&good.Yield==1&&good.Season.Length==0&&Valley.Produce(d.Key)&&Valley.ShelfLife(d.Key)==d.Keep&&  // ↳ Ein Glas je Ansatz, Frist ab Fertigstellung.
-                Valley.Content.Buyers[d.Buyer].Wants.Contains(d.Key)&&d.Price>d.Count*input.Price+d.Cost&&input.Place is Outskirts.Forest or Outskirts.Hill&&  // ↳ Abnehmer im Dorf, das Glas lohnt sich, Zutat aus Wald oder Hang.
+                Valley.Content.Buyers[d.Buyer].Wants.Contains(d.Key)&&d.Price>d.Count*input.Price+d.Cost&&input.Place is Outskirts.Forest or Outskirts.Hill or Outskirts.Brook&&  // ↳ Abnehmer im Dorf, das Glas lohnt sich, Zutat aus Wald, Hang oder Bach.
                 Outskirts.DishOf(d.Input)==d&&!Outskirts.IsGood(d.Key)&&SkillBook.RecipeLock(d.Key)==null,$"Katalog {d.Name}");  // ↳ Genau ein Glas je Fund, ohne Küchenstufe.
         }  // ↳ Ende von Schleife über Dishes
         Check(Outskirts.Goods.Where(g=>g.Place==Outskirts.Forest).All(g=>Outskirts.DishOf(g.Key) is {} d&&Outskirts.At(Outskirts.Forest,g.Seasons[0]).Single()==g)&&  // ↳ Jede Jahreszeit hat ihr Glas.
-            Outskirts.DishOf("forelle")==null&&Outskirts.DishOf("barsch")==null,"Ein Glas je Jahreszeit, Fische bleiben Frischware");  // ↳ Für Fisch fehlt die Räucherkammer.
+            Outskirts.DishOf("forelle") is {Count:1,Buyer:"inn"}&&Outskirts.DishOf("barsch") is {Count:2,Buyer:"market"},"Ein Glas je Jahreszeit, je Fischart eines vom Bach");  // ↳ Forellencreme aus einer Forelle, saurer Barsch aus zwei Barschen.
         Check(Outskirts.Goods.Where(g=>g.Place==Outskirts.Hill).All(g=>Outskirts.DishOf(g.Key)!=null&&Outskirts.At(Outskirts.Hill,g.Seasons[0]).Single()==g)&&  // ↳ Hang: ein Glas je Jahreszeit.
             Outskirts.Places.Length==3&&Outskirts.Place(Outskirts.Hill) is {Minutes:60}&&Outskirts.WorldGroup("hagebutte")=="obst"&&Outskirts.WorldGroup("holunderbluete")=="gemuese","Talhang im Katalog");  // ↳ Dritter Ort und Gruppen im Weltmarkt (BP-093.04).
         for(int s=0;s<4;s++)  // ↳ Jede Jahreszeit.
@@ -185,6 +185,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         (full,string honey,int moreLeaves)=Cook(full,kitchen,"loewenzahn");jars.Add(honey);  // ↳ Frühling am Hang, nach Bedarf mit einem weiteren Gang (BP-093.04).
 
         // Jahreszeiten: Sommer, Herbst und Winter mit je einem Gang in den Wald und an den Hang und den Gläsern daraus. Im Herbst beißt keine Forelle mehr.
+        // Vom Bach kommt im Sommer Forellencreme und im Herbst saurer Barsch. Fehlt der Fang, geht Cook am nächsten Morgen angeln.
         var names=new List<string>{"Bärlauch","Löwenzahn"};int found=herbs+more+leaves+moreLeaves;  // ↳ Waren und Mengen aller Gänge.
         foreach(int s in new[]{1,2,3}){  // ↳ Sommer, Herbst, Winter.
             Season(full,s);  // ↳ Echte Tageswechsel.
@@ -197,6 +198,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
             Check(full.PreviewForay(Outskirts.Hill).Finds==slope.Name,$"Talhang in Jahreszeit {s}");  // ↳ Neue Ware am Hang.
             (full,int picked,_)=Go(full,Outskirts.Hill);found+=picked;names.Add(slope.Name);full=Reload(full);  // ↳ Gang an den Hang.
             (full,string hillJar,int hillExtra)=Cook(full,kitchen,slope.Key);found+=hillExtra;jars.Add(hillJar);  // ↳ Sirup, Gelee oder Mark vom Hang.
+            if(s is 1 or 2){(full,string fishJar,int caught)=Cook(full,kitchen,s==1?"forelle":"barsch");found+=caught;jars.Add(fishJar);}  // ↳ Glas vom Bach mit Angel und Tageskarte je Gang.
         }  // ↳ Ende von Schleife über Jahreszeiten
         Check(full.S.Outskirts!.Found.Values.Sum()==found+fish&&full.S.Outskirts.Taken.Keys.All(k=>k is "schlehe" or "hagebutte"),"Vorrat beginnt je Jahreszeit neu");  // ↳ Nur der Winter zählt noch.
 

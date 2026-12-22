@@ -1,5 +1,37 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Gläser aus den Fischen vom Talbach
+
+[Spielcode d9c7d46e119a](https://github.com/themakina/Bloom-Prosper/commit/d9c7d46e119a848aded8e9bf13313d15d2f3f74da818338e288aaf559b4894fa) · [Prüfstand 108afbe2b081](https://github.com/themakina/Bloom-Prosper/commit/108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040) · [Vollständiger Prüflauf unter Linux](Tests31/Talbachkueche-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Talbachkueche-Linux.txt 'Gläser vom Talbach (BP-093.02): Forellencreme und saurer Barsch aus dem Fang mit Angel und Tageskarte in der Hofküche angesetzt, abgeholt und verkauft unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft die Gläser vom Talbach in BP-093.02 aus [PR 246](https://github.com/themakina/Bloom-Prosper/pull/246) auf dem Stand nach dem Lauf [Testnachweis für Bienenstand, Wiesenblumen, Wiesenstrauß und Angel](#testnachweis-für-bienenstand-wiesenblumen-wiesenstrauß-und-angel). Er hat 1361 OK-Zeilen, so viele wie der Lauf davor mit 1361. Die Gläser prüfen die vorhandenen Zeilen des Umlands mit, neue Zeilen gibt es nicht. Die übrigen Proben bleiben grün, sonst weichen nur Zählungen ab, etwa 120 statt 118 Erzeugnisse und 46 statt 44 Gläser in der Schauordnung.
+
+- **Zwei Gläser vom Bach.** `OK WILDKÜCHE` setzt im Sommer Forellencreme aus einer Bachforelle und im Herbst sauren Barsch aus zwei Flussbarschen derselben Güte an. Fehlt der Fang, geht die Probe am nächsten Morgen mit Angel und Tageskarte an den Bach. Jedes Glas wird nach dem Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist sind je Glas einmal gebucht.
+- **Katalog.** `OK TESTNACHWEIS UMLAND` verbindet 32 Katalogkarten mit der Probe, darunter Rezept und Glas der beiden Fischgläser.
+- **Bedienung.** `OK UMLAND IM SPIEL` blättert in der Hofküche durch fünf Seiten des Reiters **Umland**, die letzte zeigt Forellencreme und sauren Barsch ohne Befund der Bedienregeln.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Testnachweis für Bienenstand, Wiesenblumen, Wiesenstrauß und Angel
+
+[Spielcode 8c583b90c7cb](https://github.com/themakina/Bloom-Prosper/commit/8c583b90c7cb5ae7f564e49a41385992c2275a655214bcc6c32958e36c34af4e) · [Prüfstand 46880ac333e7](https://github.com/themakina/Bloom-Prosper/commit/46880ac333e73153e614ca9172cea2cf6982d4349b94a5086bad28b9bbfcdc9f) · [Vollständiger Prüflauf unter Linux](Tests31/Katalognachweis-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Katalognachweis-Linux.txt 'Testnachweis (BP-115.07): Bienenstand, Wiesenblumen, Wiesenstrauß und Angel melden ihre Einzelproben, alle spielbaren Katalogkarten getestet unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-115.07 aus [PR 246](https://github.com/themakina/Bloom-Prosper/pull/246) auf dem Stand nach dem Lauf [Talhang als dritter Ort im Umland](#talhang-als-dritter-ort-im-umland). Er hat 1361 OK-Zeilen, zwei mehr als der Lauf davor mit 1359. Neu sind `OK TESTNACHWEIS IMKEREI` und `OK TESTNACHWEIS WIESE`, `OK TESTNACHWEIS TEICH` zählt zehn statt neun Karten.
+
+- **Imkerei.** Die Imkereiprobe meldet Bienenstand und Bienenvolk nach Bau, Kauf und Laden, Honig und Wachs nach Ernte, Heimweg mit Laden und Angebot am Dorfmarkt, Stabkerze und Kerzenrezept nach Ziehen, Laden und Verkauf. `OK TESTNACHWEIS IMKEREI` vergleicht die sechs Karten in beiden Richtungen.
+- **Wiese.** Die Schnittblumenprobe schneidet Wiesenblumen, bindet einen Wiesenstrauß und verkauft ihn am Hofstand, jeder Schritt nach dem Laden gleich. `OK TESTNACHWEIS WIESE` vergleicht beide Karten. Der Kurzlauf `--preisschutz` startet dieselbe Wiesenprobe ohne diesen Vergleich.
+- **Angel.** Die Teichprobe kauft die Angel einmal, lehnt einen zweiten Kauf und das Angeln ohne Angel ab und fängt danach am Dorfsee. `OK TESTNACHWEIS TEICH` zählt die Angel mit.
+
+Damit tragen alle 671 spielbaren Karten im Hofatlas die Stufe „Getestet“. Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 18 mit ruhigen Fenstern und dem Talhang
 
 [Spielcode af54d331e0a6](https://github.com/themakina/Bloom-Prosper/commit/af54d331e0a63e4f1fb03fc3693184ebbb27e4a91e86b9d47dcbbb9c1ab87bf2) · [Prüfstand 224530dc707c](https://github.com/themakina/Bloom-Prosper/commit/224530dc707c9d94a8d99a8c7025d004833638ec9c753e7c274af0e716763dd4) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung18-Linux.txt)
