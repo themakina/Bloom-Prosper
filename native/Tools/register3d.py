@@ -1840,6 +1840,11 @@ EVIDENCE.update(Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl
 LOG.update(Schalterspiel="Fensteroptik3-Linux", Imkereikern="Fensteroptik3-Linux", Imkereispiel="Fensteroptik3-Linux")  # ↳ Bindet Fenster-, Imkereikern- und Imkereiproben an den Lauf mit den abgerundeten Gewichten.
 EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Gewichte.
 
+# BP-105.05, BP-105.06, BP-052.02 und BP-053.01: eine gemeinsame ruhige Gewichtsschreibweise für Bienenstand, Weidetiere und
+# Hühnerstall, gleiche Warnung am Offenstall, das Zonenfenster ohne Auswahl mit einem Absatz statt gesperrter Platten.
+LOG.update(Schalterspiel="Fensteroptik4-Linux", Weidekern="Fensteroptik4-Linux", Weidespiel="Fensteroptik4-Linux", Stallspiel="Fensteroptik4-Linux", Imkereikern="Fensteroptik4-Linux", Imkereispiel="Fensteroptik4-Linux")  # ↳ Bindet Fenster-, Weide-, Stall- und Imkereiproben an den Lauf mit Measures.Weight.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz im Linux-Kern", Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt Gewichte, Warnung und Misthaufen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
