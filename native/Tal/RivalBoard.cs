@@ -3,47 +3,55 @@ using Bloom;  // ↳ Nutzt Ergebnisse und Geldbeträge des Kerns.
 namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
 // BP-086.02 · Seitenfenster „Nachbarhöfe am Markt“: Hof Lindenau, Gärtnerei Sonnenhang und Bachwiesenhof mit Ausrichtung,
-// Kasse, Feld oder Lager und der Wirkung ihrer nächsten Partie auf den heutigen Marktpreis, dazu der Schalter. Das Fenster
-// rechnet nichts selbst. Felder, Kassen, Ankündigungen und Preiswirkung stammen aus NeighbourRivals.cs. Einstiege: der
-// Verweis „Nachbarhöfe“ unten in der Börse und die Hofsuche unter „Nachbarhof“, „Konkurrenz“ und den Namen der Betriebe.
+// Kasse, Feld oder Lager und der Wirkung ihrer nächsten Partie auf den heutigen Marktpreis, dazu der Schalter. BP-086.03
+// ergänzt je Karte die Reaktion auf deine Verkäufe oder den offenen Kredit, Felder, Erntehilfen, Marktanteil und das
+// Ergebnis der Vorwoche, unter den Karten deinen eigenen Marktanteil. Das Fenster rechnet nichts selbst. Felder, Kassen,
+// Ankündigungen und Preiswirkung stammen aus NeighbourRivals.cs, Betriebszahlen und Anteile aus RivalFirms.cs. Einstiege:
+// der Verweis „Nachbarhöfe“ unten in der Börse und die Hofsuche unter „Nachbarhof“, „Konkurrenz“ und den Namen der Betriebe.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Nachbarhöfe am Markt.
 {  // ↳ Beginn von Hud
     internal const int RivalCash=140;  // ↳ Breite der Kasse rechts neben dem Namen, reicht bis 99.999,99 €.
+    internal const int RivalHeight=672;  // ↳ Fensterhöhe mit drei Karten zu fünf Zeilen, Anteilszeile, Hinweis, Schalter und Rückwegen.
     // Schriftgröße einer Kartenzeile: die übliche Größe, bei langen Warennamen und großen Beträgen zwei Punkte kleiner,
     // statt den Text zu kürzen. Wie MoveSize in der Börse.
     internal int RivalSize(string text,int size)=>MarketWidth(text,size)<=Span?size:size-2;  // ↳ Für Fenster und Breitenprobe.
     // Für die Proben: Breite eines Betriebsnamens in der Titelschrift der Karte.
     internal float RivalNameWidth(string text)=>display.GetStringSize(text,fontSize:16).X;  // ↳ Misst wie T mit serif.
-    // Für Fenster und Breitenprobe: Name, Kasse, Ausrichtung, Feld und Wirkung oder letzter Verkauf eines Betriebs.
-    internal static (string Name,string Cash,string Strategy,string Field,string Effect,int Change) RivalCard(Valley v,NeighbourFarm farm){  // ↳ Fünf Texte und die Preiswirkung in Promille.
+    // Für Fenster und Breitenprobe: Name, Kasse, Ausrichtung mit Reaktion, Betriebszahlen, Feld und Wirkung oder letzter
+    // Verkauf eines Betriebs.
+    internal static (string Name,string Cash,string Strategy,string Business,string Field,string Effect,int Change) RivalCard(Valley v,NeighbourFarm farm){  // ↳ Sechs Texte und die Preiswirkung in Promille.
         var arrival=v.RivalArrivals().FirstOrDefault(a=>a.Farm==farm.Id);  // ↳ Nächste Partie dieses Betriebs, falls angekündigt.
         string effect=arrival==null?v.RivalSale(farm):RivalEffectLine(arrival);  // ↳ Ohne Partie der letzte bezahlte Verkauf.
-        return (Valley.EstateName(farm.Id),$"Kasse {Euro.Show(Valley.RivalCash(farm))}",Valley.RivalStrategy(farm.Id),v.RivalField(farm),effect,arrival?.Change??0);  // ↳ Alles aus dem Kern.
+        return (Valley.EstateName(farm.Id),$"Kasse {Euro.Show(Valley.RivalCash(farm))}",Valley.RivalPlan(farm),v.RivalBusiness(farm),v.RivalField(farm),effect,arrival?.Change??0);  // ↳ Alles aus dem Kern.
     }  // ↳ Ende von RivalCard
     // Für Fenster und Breitenprobe: Marktpreis der Güte A heute vor und nach der angekündigten Menge, mit Änderung in Prozent.
     internal static string RivalEffectLine(RivalArrival a)=>$"Preis heute {Valley.RivalEffect(a)}{(a.Change==0?"":$"   ({Valley.Percent(a.Change)})")}";  // ↳ Mit dem heutigen Markt gerechnet.
     // Für Fenster und Probe: der Einleitungssatz je nach Führung der Betriebe.
     internal static string RivalIntro(bool rule)=>rule?  // ↳ Kernregel mit Börse oder Bloom World.
-        "Drei Höfe im Tal säen nach Jahreszeit und Marktpreis und verkaufen am Regionalmarkt.":  // ↳ Kernregel.
+        "Drei Höfe säen nach Jahreszeit, Marktpreis und deinen Verkäufen.":  // ↳ Kernregel mit Reaktion auf deine Verkäufe (BP-086.03).
         "Im Modus Täglich automatisch führt Bloom World die drei Höfe am Regionalmarkt.";  // ↳ Tagesentscheid unter Bloom World.
-    internal const string RivalNote="Jede Lieferung erhöht das Angebot am Regionalmarkt und senkt dort den Preis der Ware wie eigene Verkäufe.";  // ↳ Erklärt die Preiswirkung unter den Karten.
+    internal const string RivalNote="Lieferungen senken den Marktpreis ihrer Ware wie eigene Verkäufe. Anteile zählen verkaufte Feldfrüchte der letzten vier Wochen.";  // ↳ Erklärt Preiswirkung und Anteile unter den Karten, höchstens drei Zeilen.
 
     void RivalBoard(){  // ↳ Zeichnet das Seitenfenster.
-        Side($"Markt   /   Tag {F.Day}","Nachbarhöfe am Markt",610);  // ↳ Rahmen wie die Börse, endet über der Werkzeugleiste.
-        if(V.Neighbours.Count==0||!V.NeighboursAct){RivalOff();return;}  // ↳ Ohne wirtschaftende Betriebe nur Erklärung und Schalter.
+        bool cards=V.Neighbours.Count>0&&V.NeighboursAct;  // ↳ Karten nur mit wirtschaftenden Betrieben.
+        Side($"Markt   /   Tag {F.Day}","Nachbarhöfe am Markt",cards?RivalHeight:610);  // ↳ Rahmen wie die Börse, endet über der Werkzeugleiste.
+        if(!cards){RivalOff();return;}  // ↳ Ohne wirtschaftende Betriebe nur Erklärung und Schalter.
         MarketLines(RivalIntro(V.RivalRule),Left,238,Span,Fade,15,19,2);  // ↳ Was die Betriebe tun, in höchstens zwei Zeilen.
         for(int i=0;i<V.Neighbours.Count;i++){  // ↳ Eine Karte je Betrieb.
-            var card=RivalCard(V,V.Neighbours[i]);float y=284+i*88;  // ↳ Texte und Höhe der Karte.
+            var card=RivalCard(V,V.Neighbours[i]);float y=282+i*106;  // ↳ Texte und Höhe der Karte mit fünf Zeilen.
             T(card.Name,Left,y,Span-RivalCash,16,Ink,false,true);  // ↳ Name des Betriebs.
             T(card.Cash,Left+Span-RivalCash,y,RivalCash,15,Sub,false,false,true);  // ↳ Kasse rechtsbündig.
-            T(card.Strategy,Left,y+21,Span,RivalSize(card.Strategy,14),Fade);  // ↳ Ausrichtung mit Preisgrenze.
-            T(card.Field,Left,y+42,Span,RivalSize(card.Field,15),Ink);  // ↳ Feld, Lager oder Ruhe.
-            T(card.Effect,Left,y+63,Span,RivalSize(card.Effect,14),card.Change<0?Rust:Fade);  // ↳ Preiswirkung der nächsten Partie oder letzter Verkauf.
+            T(card.Strategy,Left,y+21,Span,RivalSize(card.Strategy,14),Fade);  // ↳ Ausrichtung, Reaktion auf deine Verkäufe oder offener Kredit.
+            T(card.Business,Left,y+42,Span,RivalSize(card.Business,14),Sub);  // ↳ Felder, Erntehilfen, Anteil und Vorwoche.
+            T(card.Field,Left,y+63,Span,RivalSize(card.Field,15),Ink);  // ↳ Feld, Lager, Ruhe oder Aufgabe.
+            T(card.Effect,Left,y+84,Span,RivalSize(card.Effect,14),card.Change<0?Rust:Fade);  // ↳ Preiswirkung der nächsten Partie oder letzter Verkauf.
         }  // ↳ Ende der Karten
-        Hint(RivalNote,Left,560,Span,Fade,14,18);  // ↳ Zusammenhang mit dem Marktpreis.
-        if(V.Tape!=null&&V.RivalsOn)Button(Left,628,Span,40,"Nachbarhöfe anhalten",()=>App.Act(V.SetRivals(false),true),size:16,control:"Nachbarhöfe anhalten",  // ↳ Schalter, Felder und Kassen bleiben.
+        string share=V.RivalShareLine();  // ↳ Dein Anteil im selben Zeitraum wie die Karten.
+        T(share,Left,604,Span,RivalSize(share,15),Ink);  // ↳ In der Schrift der Kartenzeilen, damit die Breitenprobe gilt.
+        Hint(RivalNote,Left,630,Span,Fade,14,18);  // ↳ Zusammenhang mit Marktpreis und Anteilen.
+        if(V.Tape!=null&&V.RivalsOn)Button(Left,690,Span,40,"Nachbarhöfe anhalten",()=>App.Act(V.SetRivals(false),true),size:16,control:"Nachbarhöfe anhalten",  // ↳ Schalter, Felder und Kassen bleiben.
             advice:"Ab morgen säen und liefern sie nicht mehr. Felder, Lager und Kassen bleiben.");  // ↳ Erklärt die Folgen.
-        RivalLinks();  // ↳ Wege zur Börse und zum Talboten.
+        RivalLinks(740);  // ↳ Wege zur Börse und zum Talboten unter dem Schalter.
     }  // ↳ Ende von RivalBoard
     // Ohne wirtschaftende Betriebe: warum, was sie täten, und der Schalter, wenn er hilft.
     void RivalOff(){  // ↳ Erklärung und Zulassen.
@@ -67,10 +75,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Nachbarhöfe am M
     internal static string RivalState(Valley v)=>v.NeighboursAct?"Die Nachbarhöfe beginnen morgen früh.":  // ↳ Gründungstag mit Börse oder erster Tag unter Bloom World.
         v.Tape==null?"Ohne Börse sind die Nachbarhöfe nicht am Markt.":  // ↳ Ältere Höfe ohne Börse.
         v.Tape.Paused?"Die Börse ist angehalten.":v.Tape.Rivals?"Feste Preise, kein Regionalmarkt.":"Die Nachbarhöfe sind angehalten.";  // ↳ Börse aus, feste Preise oder angehalten.
-    // Unten zwei Verweise nebeneinander: zur Börse und zum Talboten.
-    void RivalLinks(){  // ↳ Rückwege.
+    // Unten zwei Verweise nebeneinander: zur Börse und zum Talboten. Mit Karten liegen sie tiefer als ohne.
+    void RivalLinks(float y=678){  // ↳ Rückwege.
         float half=(Span-8)/2;  // ↳ Zwei gleich breite Verweise mit Abstand.
-        LinkButton(Left,678,half,36,"Zur Börse",()=>App.Open("boerse"),size:15,control:"Zur Börse");  // ↳ Kurse und Marktmeldungen.
-        LinkButton(Left+half+8,678,half,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Marktbericht.
+        LinkButton(Left,y,half,36,"Zur Börse",()=>App.Open("boerse"),size:15,control:"Zur Börse");  // ↳ Kurse und Marktmeldungen.
+        LinkButton(Left+half+8,y,half,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Marktbericht.
     }  // ↳ Ende von RivalLinks
 }  // ↳ Ende von Hud

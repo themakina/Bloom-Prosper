@@ -18,7 +18,7 @@ public sealed record RivalMark(int Day,long Units,decimal Earned,decimal Spent,d
     [JsonIgnore] public decimal Result=>Earned-Spent-Costs;  // ↳ Erlös minus Saatgut minus Betriebskosten seit Beginn.
 }  // ↳ Ende von RivalMark
 
-// Reaktion eines Hofs bei seiner letzten Aussaat: ruhig, Preiskampf gegen deine Ware, Ausweichen, knappe Ware.
+// Reaktion eines Hofs bei seiner letzten Aussaat: eigener Plan, Preiskampf mit deiner Ware, Ausweichen, knappe Ware.
 public enum RivalStance { Calm, Fight, Niche, Scarcity }  // ↳ Als Zahl gespeichert, beim Laden geprüft.
 
 // Anteile an den verkauften Feldfrüchten im Tal zwischen zwei Wochenständen: dein Hof und die drei Nachbarhöfe.
@@ -187,20 +187,20 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Betriebsbüc
         if(farm.Id==1&&busy.Length>0)return (RivalStance.Niche,busy[0],k=>busy.Contains(k)?.6m:played.ContainsKey(k)?1m:1.15m);  // ↳ Ausweichen in Waren, die du nicht verkaufst.
         if(farm.Id!=2)return (RivalStance.Calm,"",_=>1m);  // ↳ Ohne deine starken Waren nach eigenem Plan.
         decimal Want(string k)=>(1m+Scarcity(k)/100m)*(F.Market[k].Interest>=1.08?1.1m:1m);  // ↳ Heutige Knappheit und hohe Nachfrage, kein künftiges Wetter.
-        string top=own.OrderByDescending(Want).ThenBy(k=>k,StringComparer.Ordinal).FirstOrDefault()??"";  // ↳ Gefragteste eigene Ware.
-        return top!=""&&Want(top)>1m?(RivalStance.Scarcity,top,Want):(RivalStance.Calm,"",_=>1m);  // ↳ Nur bei wirklich knapper oder gefragter Ware.
+        return own.Any(k=>Want(k)>1m)?(RivalStance.Scarcity,"",Want):(RivalStance.Calm,"",_=>1m);  // ↳ Die gesäte Ware trägt RivalMorning als Ziel ein.
     }  // ↳ Ende von RivalReaction
-    // Merkt die Reaktion im Betriebsbuch und meldet einen Wechsel einmal in der Hofpost.
-    void RivalStanceNote(NeighbourFarm farm,RivalStance stance,string target,IReadOnlyDictionary<string,int> played){  // ↳ Nur bei der Aussaat.
+    // Merkt die Reaktion der heutigen Aussaat im Betriebsbuch und meldet eine neue Reaktion einmal in der Hofpost. Das
+    // Ende einer Reaktion steht nur im Fenster.
+    void RivalStanceNote(NeighbourFarm farm,RivalStance stance,string target,IReadOnlyDictionary<string,int> played,string sown){  // ↳ Nur bei der Aussaat.
         if(farm.Firm is not {} firm||firm.Stance==stance&&firm.Target==target)return;  // ↳ Keine Meldung ohne Wechsel.
-        string before=firm.Target,name=EstateName(farm.Id);firm.Stance=stance;firm.Target=target;Revision++;  // ↳ Neuer Stand im Spielstand.
-        string Good(string k)=>Content.Goods[k].Name;  // ↳ Name der Ware.
+        firm.Stance=stance;firm.Target=target;Revision++;  // ↳ Neuer Stand im Spielstand.
+        if(stance==RivalStance.Calm)return;  // ↳ Zurück zum eigenen Plan ohne Meldung.
+        string name=EstateName(farm.Id),good=Content.Goods[target].Name;  // ↳ Hof und Ware.
         string text=stance switch{  // ↳ Begründung in Worten.
-            RivalStance.Fight=>$"{name} hält bei {Good(target)} dagegen: Du hast in zwei Wochen {played.GetValueOrDefault(target)} Stück verkauft. Der Hof baut die Ware bevorzugt an und bietet sie 12 % unter dem Anbaukurs an.",  // ↳ Preiskampf.
-            RivalStance.Niche=>$"{name} weicht dir bei {Good(target)} aus und baut lieber Ware an, die du nicht verkaufst.",  // ↳ Ausweichen.
-            RivalStance.Scarcity=>$"{name} setzt auf knappe und gefragte Ware im Tal, zurzeit {Good(target)}.",  // ↳ Lage im Tal.
-            _=>$"{name} wirtschaftet wieder nach eigenem Plan."};  // ↳ Ende einer Reaktion.
-        MarketNotice(text,target!=""?target:before);  // ↳ Neu, wenn die Ware zu deinem Hof gehört (BP-137.01).
+            RivalStance.Fight=>$"{name} hält bei {good} dagegen: Du hast in zwei Wochen {played.GetValueOrDefault(target)} Stück verkauft. Der Hof baut die Ware jetzt an und bietet sie 12 % unter dem Anbaukurs an.",  // ↳ Preiskampf.
+            RivalStance.Niche=>$"{name} weicht dir bei {good} aus und baut {Content.Goods[sown].Name} an.",  // ↳ Ausweichen in eine Ware, die du nicht stark verkaufst.
+            _=>$"{name} setzt auf knappe und gefragte Ware im Tal und baut {good} an."};  // ↳ Lage im Tal.
+        MarketNotice(text,target);  // ↳ Neu, wenn die Ware zu deinem Hof gehört (BP-137.01).
     }  // ↳ Ende von RivalStanceNote
 
     // Ernteausfall einer reifen Partie nach der heutigen Knappheit im Tal: Fehlt den Höfen ein Drittel der Ware, fehlt
@@ -218,4 +218,33 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Betriebsbüc
     }  // ↳ Ende von RivalShares
     // Ergebnis eines Hofs in der letzten vollen Woche, null vor dem ersten Montag.
     public static decimal? RivalWeekResult(NeighbourFarm farm)=>farm.Firm is {Weeks.Count:>=2} f?f.Weeks[^1].Result-f.Weeks[^2].Result:null;  // ↳ Erlös minus Saatgut minus Kosten.
+
+    // Für Fenster und Proben: Ausrichtung eines Betriebs mit seiner Reaktion auf deine Verkäufe. Ein offener Kredit geht
+    // vor, weil der Betrieb dann jede Partie höchstens zum Marktwert anbietet (NeighbourPrice).
+    public static string RivalPlan(NeighbourFarm farm)=>farm.Firm switch{  // ↳ Eine Zeile je Betrieb.
+        null or {Closed:>0}=>RivalStrategy(farm.Id),  // ↳ Ohne Betriebsbuch oder aufgegeben die feste Ausrichtung.
+        {Loan:>0} f=>$"Kredit {Euro.Show(f.Loan)} · Abverkauf zum Marktwert",  // ↳ Höchstens zum Marktwert, bis der Kredit getilgt ist.
+        {Stance:RivalStance.Fight} f=>$"Preiskampf · {Content.Goods[f.Target].Name} 12 % unter Anbaukurs",  // ↳ Faktor 0,88 auf deine Ware.
+        {Stance:RivalStance.Niche} f=>$"Premium · weicht dir bei {Content.Goods[f.Target].Name} aus",  // ↳ Die Gärtnerei baut eine andere Ware an.
+        {Stance:RivalStance.Scarcity} f=>$"Wettbewerb · Knappheit bei {Content.Goods[f.Target].Name}",  // ↳ Knappe oder gefragte Ware im Feld.
+        _=>RivalStrategy(farm.Id)};  // ↳ Eigener Plan wie in BP-086.02.
+    // Für Fenster und Proben: Felder, Erntehilfen, Anteil am Markt und Ergebnis der Vorwoche eines Betriebs.
+    public string RivalBusiness(NeighbourFarm farm)=>farm.Firm is {} f?  // ↳ Zahlen aus dem Betriebsbuch.
+        BusinessLine(f.Fields,f.Helpers,RivalShares() is {Total:>0} s?s.Percents()[farm.Id+1]:null,RivalWeekResult(farm)):  // ↳ Anteil erst nach dem ersten Montag mit Verkäufen.
+        "1 Feld · zahlt nur Saatgut";  // ↳ Unter Bloom World ohne Börse wie in BP-086.02.
+    // Zeilenform der Betriebszahlen, auch für die Breitenprobe mit den größten Werten.
+    public static string BusinessLine(int fields,int helpers,int? share,decimal? week){  // ↳ Höchstens vier Angaben.
+        var parts=new List<string>{fields==1?"1 Feld":$"{fields} Felder"};  // ↳ Gepachtete Felder.
+        if(helpers>0)parts.Add(helpers==1?"1 Erntehilfe":$"{helpers} Erntehilfen");  // ↳ Eine Erntehilfe je weiteres Feld.
+        if(share is {} p)parts.Add($"Anteil {p} %");  // ↳ Gelieferte Stück an allen verkauften Feldfrüchten.
+        if(week is {} r)parts.Add($"Vorwoche {Euro.Show(r,true)}");  // ↳ Erlös minus Saatgut und Kosten von Montag zu Montag.
+        return string.Join(" · ",parts);  // ↳ Mit Mittelpunkt getrennt wie die übrigen Zeilen.
+    }  // ↳ Ende von BusinessLine
+    // Für Fenster und Proben: dein Anteil an den verkauften Feldfrüchten im selben Zeitraum wie die Anteile der Karten.
+    public string RivalShareLine()=>ShareLine(Neighbours.Any(f=>f.Firm==null),RivalShares());  // ↳ Unter Bloom World ohne Börse gibt es keine Wochenstände.
+    // Zeilenform deines Anteils, auch für die Breitenprobe.
+    public static string ShareLine(bool unbooked,RivalShare? share)=>unbooked?"Anteile am Markt zählen mit der Börse im Tal.":share switch{  // ↳ Eine Zeile unter den Karten.
+        null=>"Anteile am Markt zählen ab dem ersten Montag.",  // ↳ Vor dem ersten Wochenstand.
+        {Total:0} s=>$"Seit Tag {s.From} hat niemand Feldfrüchte verkauft.",  // ↳ Ohne Verkauf kein Anteil.
+        var s=>$"Dein Marktanteil seit Tag {s.From}: {s.Percents()[0]} %"};  // ↳ Dein Hof steht in den Anteilen zuerst.
 }  // ↳ Ende von Valley

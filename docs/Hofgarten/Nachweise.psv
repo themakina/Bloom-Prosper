@@ -603,6 +603,7 @@ weltmarkt|TalCore/WorldMarket.cs|TalTests/WorldMarketTests.cs|Weltmarktkern|OK W
 weltmarktspiel|Tal/WorldBoard.cs|Tal/WorldMarketChecks.cs|Weltmarktspiel|OK WELTMARKT FENSTER ·|WorldMarketChecks
 konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK NACHBARHÖFE AM MARKT ·|Run
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
+nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK NACHBARBETRIEBE ·|Run
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks

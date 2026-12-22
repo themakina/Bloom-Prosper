@@ -59,11 +59,18 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarhöfe
         var played=PlayerCropSales();  // ↳ Deine verkauften Feldfrüchte der letzten 14 Tage, für alle Höfe gleich.
         foreach(var farm in farms){  // ↳ Feste Reihenfolge, damit gleiche Höfe gleiche Spielstände schreiben.
             if(farm.Plan!=null||farm.Answer is {Left:>0}||farm.Rest==F.Day||farm.Firm is {Closed:>0})continue;  // ↳ Feld belegt, Partie auf Lager, heute schon geruht oder aufgegeben.
-            int units=HarvestUnits(farm);decimal room=RivalCash(farm)+(farm.Firm?.Room??0);  // ↳ Partiemenge, Kasse und freier Kreditrahmen des Betriebs.
-            var (stance,target,weigh)=RivalReaction(farm,played);  // ↳ Preiskampf, Ausweichen, knappe Ware oder eigener Plan.
-            var pick=SeasonRates(farm).OrderByDescending(c=>c.Score*weigh(c.Key)).ThenBy(c=>c.Key,StringComparer.Ordinal).Take(3)  // ↳ Drei beste Kulturen nach der Reaktion, ohne Reaktion wie in BP-086.02.
+            int units=HarvestUnits(farm);decimal room=RivalCash(farm)+(farm.Firm?.Room??0);var rates=SeasonRates(farm).ToArray();  // ↳ Partiemenge, Kasse mit freiem Kreditrahmen und heutige Bewertung.
+            RegionalChoice? Pick(Func<string,decimal> weigh)=>rates.OrderByDescending(c=>c.Score*weigh(c.Key)).ThenBy(c=>c.Key,StringComparer.Ordinal).Take(3)  // ↳ Drei beste Kulturen nach dem Gewicht.
                 .FirstOrDefault(c=>c.Price>0&&SeedCost(c.Key,units)<=room);  // ↳ Beste Kultur mit positivem Wert je Stück, die der Betrieb bezahlen kann.
-            RivalStanceNote(farm,stance,target,played);  // ↳ Reaktion im Betriebsbuch, ein Wechsel kommt in die Hofpost.
+            var (stance,target,weigh)=RivalReaction(farm,played);  // ↳ Preiskampf, Ausweichen, knappe Ware oder eigener Plan.
+            var pick=Pick(weigh);var own=stance==RivalStance.Calm?pick:Pick(_=>1m);  // ↳ Wahl mit Reaktion und Wahl nach eigenem Plan wie in BP-086.02.
+            bool real=stance switch{  // ↳ Die Reaktion zählt nur, wenn sie die Aussaat bestimmt.
+                RivalStance.Fight=>pick?.Key==target,  // ↳ Preiskampf nur mit deiner Ware im Feld.
+                RivalStance.Niche=>own!=null&&played.GetValueOrDefault(own.Key)>=RivalFirm.Lead&&pick!=null&&pick.Key!=own.Key,  // ↳ Ohne Reaktion hätte die Gärtnerei deine Ware gesät.
+                RivalStance.Scarcity=>pick!=null&&weigh(pick.Key)>1m,_=>false};  // ↳ Knappe oder gefragte Ware im Feld.
+            if(stance==RivalStance.Niche)target=own?.Key??"";  // ↳ Ausgewichen wird der Ware, die der Hof sonst gesät hätte.
+            if(stance==RivalStance.Scarcity)target=pick?.Key??"";  // ↳ Die gesäte knappe Ware.
+            RivalStanceNote(farm,real?stance:RivalStance.Calm,real?target:"",played,pick?.Key??"");  // ↳ Reaktion im Betriebsbuch, ein Wechsel kommt in die Hofpost.
             if(pick!=null&&RivalCover(farm,SeedCost(pick.Key,units)))PlanNeighbour(farm,pick.Key);  // ↳ Saatgut aus Kasse oder Kredit, derselbe Fachbefehl wie unter Bloom World.
             else if(!farm.Rested)PlanNeighbour(farm,NeighbourSeason.Fallow);  // ↳ Ein Ruhetag, danach wartet der Betrieb auf einen lohnenden Anbau.
         }  // ↳ Ende der Betriebe

@@ -1624,6 +1624,11 @@ EVIDENCE.update(Weltmarktkern="Sieben Formen einer Eurostat-Antwort, zwölf Able
 LOG.update(Konkurrenzkern="Sammlung6-Linux", Konkurrenzspiel="Sammlung6-Linux")  # ↳ Kernregel, Kassen und Fenster der Nachbarhöfe am Markt stammen aus demselben Lauf.
 PROBE_TYPES.update(Konkurrenzkern="Kern", Konkurrenzspiel="Spiel")  # ↳ Trennt die Wirtschaft der Betriebe im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nachbarhöfe, Saatgut aus eigener Kasse, Lieferungen ins Marktangebot, Ausweichen, Lagern, Schalter, Bloom World und beschädigte Kassen", Konkurrenzspiel="Gründungstag, Verweis aus der Börse, drei Karten mit Kasse, Feld und Preiswirkung, Breite aller Waren, Anhalten, Zulassen, Rückwege, Hofsuche und älterer Hof ohne Börse")  # ↳ Beschreibt den Umfang beider Belege.
+# BP-086.03: Betriebsbuch, Reaktion und Marktanteile der Nachbarhöfe. Kernregel, Betriebsbuch und Fenster stammen aus demselben Lauf.
+LOG.update(Konkurrenzkern="Nachbarbetriebe-Linux", Konkurrenzspiel="Nachbarbetriebe-Linux", Betriebskern="Nachbarbetriebe-Linux")  # ↳ Alle drei Belege der Nachbarhöfe gehören zum Lauf dieses Pakets.
+PROBE_TYPES.update(Betriebskern="Kern")  # ↳ Das Betriebsbuch läuft im vollständigen Kernlauf.
+EVIDENCE.update(Betriebskern="Zwei Welten über 168 Tage mit Zwilling ohne Nachbarhöfe: Bilanz je Hof an jedem Morgen mit Pacht, Löhnen, Lager, Zinsen, Einrichtung, Saatgut, Erlös, Kredit und Tilgung, Wachsen und Schrumpfen, Kredit mit Abverkauf, Aufgabe und Nachfolge, Reaktionen der drei Höfe, Ernteausfall, Marktanteile, ältere Spielstände, Anhalten und 19 beschädigte Betriebsbücher",  # ↳ Umfang des Betriebsbuchs.
+    Konkurrenzspiel="Gründungstag, Verweis aus der Börse, drei Karten mit Kasse, Reaktion oder Kredit, Betriebszahlen, Feld und Preiswirkung, dein Marktanteil, Breite aller Waren und Zeilenformen, Anhalten, Zulassen, Rückwege, Hofsuche und älterer Hof ohne Börse")  # ↳ Das Fenster mit den Zeilen aus BP-086.03.
 
 LOG.update(Dauerlaufkern="Sammlung12-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.
