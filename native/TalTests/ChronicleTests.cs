@@ -62,8 +62,8 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
 
     static void Catalogue(){  // ↳ Definiert die Aktion Catalogue
         var all=HonourBook.All;  // ↳ Initialisiert all mit HonourBook.All
-        Check(all.Count==126&&HonourBook.Tracks.Count==35&&HonourBook.Total==429&&all.Sum(h=>h.Points)==429&&  // ↳ Prüft „Umfang“ mit den Wertungen Nachbarschaft der Talgeschichte und Heimatkunde (BP-093.03, vier Stufen seit BP-093.04).
-            all.Select(h=>h.Id).Distinct().Count()==126&&all.Select(h=>h.Title).Distinct().Count()==126,"Umfang");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(all.Count==138&&HonourBook.Tracks.Count==39&&HonourBook.Total==453&&all.Sum(h=>h.Points)==453&&  // ↳ Prüft „Umfang“ mit Nachbarschaft, Heimatkunde (BP-093.03, vier Stufen seit BP-093.04) und den vier Wertungen für Tiere und Umland (BP-094.16).
+            all.Select(h=>h.Id).Distinct().Count()==138&&all.Select(h=>h.Title).Distinct().Count()==138,"Umfang");  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var (key,tiers) in HonourBook.ByTrack){  // ↳ Setzt Catalogue fort
             Check(tiers.Length is >=2 and <=5,"Stufenzahl "+key);  // ↳ Prüft tiers.Length is >=2 and <=5
             for(int i=0;i<tiers.Length;i++)  // ↳ Wiederholt den Schritt, solange i<tiers.Length
@@ -91,11 +91,11 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // A new farm starts empty and the look into the book writes nothing.
         byte[] fresh=ValleyStore.Encode(v);  // ↳ Initialisiert fresh mit ValleyStore.Encode(v)
         var fame=v.Standing();  // ↳ Initialisiert fame mit v.Standing()
-        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:126}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
+        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:138}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
             v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&  // ↳ Ruft v.HonourTracks().All auf
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");  // ↳ Ruft v.RunningYear auf
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");  // ↳ Initialisiert way mit den eindeutigen Treffer aus v.Possibilities()
-        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 126 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
+        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 138 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
         Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne und Orte der Region geprüft");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
     }  // ↳ Ende von Catalogue
 
@@ -588,6 +588,66 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         Console.WriteLine($"OK Schutz der Chronik · {n} veränderte Spielstände abgewiesen · Auszeichnungen, Belege, Jahresseiten, Rekorde und Kundenbuch gegen Hofbuch und Belege");  // ↳ Gibt $"OK Schutz der Chronik · {n}… aus
     }  // ↳ Ende von Tampering
 
+    // Vier Wertungen für Bienen, Schafe, Ziegen und Streifzüge (BP-094.16). Jede erste Stufe entsteht aus einer echten
+    // Arbeit am Bienenstand, im Offenstall und im Talwald, mit Tag, Beleg und Hofpost. Ein Spielstand der Fassung davor
+    // bekommt Stufen, die seine Zähler schon belegen, beim Laden still nachgetragen. Abgabe und Abbau nehmen nichts zurück.
+    static void Husbandry(){  // ↳ Neue Wertungen am Ende des Katalogs.
+        string[] keys=["honig","wolle","milch","streifzug"];  // ↳ Feste Folge wie in HonourBook.Tracks.
+        int old=HonourBook.All.Count-12;  // ↳ Umfang des Katalogs vor diesen Wertungen.
+        var tracks=HonourBook.Tracks.TakeLast(4).ToArray();  // ↳ Die vier letzten Wertungen.
+        Check(old==126&&tracks.Select(t=>t.Key).SequenceEqual(keys)&&tracks.All(t=>t.Lasting)&&  // ↳ Am Ende angefügt und ohne Grenze, so bleiben Seiten und Auswahl älterer Wertungen gleich.
+            HonourBook.All.Skip(old).All(h=>keys.Contains(h.Track.Key))&&HonourBook.All.Take(old).All(h=>!keys.Contains(h.Track.Key))&&  // ↳ Ältere Zeilen behalten ihre Stelle im Katalog.
+            keys.All(k=>HonourBook.ByTrack[k].Select(h=>h.Points).SequenceEqual([1,2,3])),"Vier Wertungen am Ende des Katalogs");  // ↳ Je drei Stufen mit 1, 2 und 3 Punkten.
+        Check(HonourBook.ByTrack["honig"].Select(h=>(int)h.Need).SequenceEqual([1,100,600])&&HonourBook.ByTrack["wolle"].Select(h=>(int)h.Need).SequenceEqual([1,25,100])&&  // ↳ Gläser und Portionen.
+            HonourBook.ByTrack["milch"].Select(h=>(int)h.Need).SequenceEqual([1,150,1000])&&HonourBook.ByTrack["streifzug"].Select(h=>(int)h.Need).SequenceEqual([1,25,100]),"Schwellen");  // ↳ Liter und Streifzüge.
+        var v=Valley.Create(9331);v.F.Money=3000;v.BeginObserving();  // ↳ Geld für Stand, Volk, Stall und Tiere, eingelegt ohne Buchung.
+        Check(keys.All(k=>Chronicle.Measure(v.S,k)==0)&&v.HonourTracks().TakeLast(4).All(t=>t.Earned==0&&t.Progress==0),"Neuer Hof ohne Zähler");  // ↳ Ohne Bienen, Tiere und Streifzug.
+        // Bienenstand über den regulären Bau, ein Volk aus dem Handel und eine Ernte aus vollem Honigraum wie in der Imkereiprobe.
+        int hive=0;  // ↳ Nummer des Bienenstands.
+        foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Feste Suchordnung nahe am Hof.
+            if(v.Build("hive",c).Ok){hive=v.At(c)!.Id;break;}  // ↳ Der erste Platz, den der Bau annimmt.
+        Check(hive>0,"Platz für den Bienenstand");  // ↳ Ohne Platz keine Probe.
+        Work(v,v.Beekeeping(hive,"bee_buy"));v.Observe();  // ↳ Volk einsetzen.
+        var colony=v.Colony(hive)!;colony.Bees=30000;colony.Stores=Apiary.StoreTarget;colony.Honey=Apiary.SuperLimit;  // ↳ Ein starkes Volk mit vollem Honigraum, ein gültiger Spielstand.
+        int day=v.F.Day;Work(v,v.Beekeeping(hive,"bee_harvest"));v.Observe();  // ↳ Ernte mit Heimweg.
+        long jars=v.S.Apiary!.Jars;  // ↳ Geerntete Gläser.
+        Check(jars>0&&Chronicle.Measure(v.S,"honig")==jars&&v.Annals.Honours.SingleOrDefault(h=>h.Id=="honig_1") is {} honey&&honey.Day==day&&honey.Proof==jars&&  // ↳ Erste Stufe mit Tag und Beleg.
+            !Entered(v,"honig_2")&&Told(v,"Erster Honig")==1,"Erster Honig");  // ↳ Eine Meldung in der Hofpost.
+        // Offenstall mit Schaf und Ziege wie in der Weidetierprobe. Vlies und Euter stehen wie nach einigen Wochen auf der Weide.
+        int fold=0;  // ↳ Nummer des Offenstalls.
+        foreach(var c in new Cell[]{new(-8,6),new(-8,-7),new(6,7),new(7,-7),new(-6,8),new(5,8)})  // ↳ Feste Kandidaten am Rand der Hofparzelle.
+            if(v.Build(Pasture.Kind,c).Ok){fold=v.S.Sites.Single(b=>b.Kind==Pasture.Kind).Id;break;}  // ↳ Der erste freie Platz.
+        Check(fold>0,"Platz für den Offenstall");  // ↳ Ohne Platz keine Probe.
+        Work(v,v.Herding(fold,"pas_buy","schaf"));Work(v,v.Herding(fold,"pas_buy","ziege"));v.Observe();  // ↳ Ein Schaf und eine Ziege.
+        var herd=v.HerdAt(fold)!;herd.Animals.Single(a=>a.Kind=="schaf").Wool=Pasture.FleeceMax;  // ↳ Volles Vlies.
+        var goat=herd.Animals.Single(a=>a.Kind=="ziege");goat.Udder=2*goat.Profile.Daily;  // ↳ Volles Euter nach zwei Tagen.
+        Work(v,v.Herding(fold,"pas_shear"));v.Observe();  // ↳ Schur.
+        long wool=v.S.Pasture!.Wool;  // ↳ Geschorene Portionen.
+        Check(wool>0&&Chronicle.Measure(v.S,"wolle")==wool&&v.Annals.Honours.SingleOrDefault(h=>h.Id=="wolle_1") is {} shorn&&shorn.Proof==wool&&Told(v,"Erste Schur")==1,"Erste Schur");  // ↳ Beleg mit allen Portionen der Schur.
+        Work(v,v.Herding(fold,"pas_milk"));v.Observe();  // ↳ Melkgang.
+        long milk=v.S.Pasture!.Milk;  // ↳ Gemolkene Liter.
+        Check(milk>0&&Chronicle.Measure(v.S,"milch")==milk&&v.Annals.Honours.SingleOrDefault(h=>h.Id=="milch_1") is {} milked&&milked.Proof==milk&&Told(v,"Erste Milch")==1,"Erste Milch");  // ↳ Beleg mit den Litern des Gangs.
+        // Ein Streifzug in den Talwald braucht keine Angel.
+        var quote=v.PreviewForay(Outskirts.Forest);Check(quote.Ok,"Streifzug möglich · "+quote.Problem);  // ↳ Vorschau des Kerns.
+        Work(v,v.Foray(quote));v.Observe();  // ↳ Gang, Rückkehr und Heimweg.
+        Check(v.S.Outskirts!.Trips==1&&Chronicle.Measure(v.S,"streifzug")==1&&v.Annals.Honours.SingleOrDefault(h=>h.Id=="streifzug_1") is {Proof:1}&&Told(v,"Aufbruch ins Umland")==1,"Erster Streifzug");  // ↳ Ein Gang, eine Stufe.
+        var lines=v.ChronicleLines("Imkerei");  // ↳ Suche in der Hofchronik.
+        Check(lines.Any(l=>l is {Kind:"Auszeichnung",Title:"Erster Honig"}&&l.Text==$"Das erste Glas Honig vom eigenen Bienenstand. Beleg · Imkerei {jars} Gläser Honig."),"Zeile in der Hofchronik");  // ↳ Text, Einheit und Beleg.
+        // Abgabe und Abbau nehmen weder Zähler noch Stufen zurück.
+        int entries=v.Annals.Honours.Count,points=v.Standing().Points;  // ↳ Stand vor der Abgabe.
+        Work(v,v.Beekeeping(hive,"bee_give"));Yes(v.Dismantle(hive));v.Observe();  // ↳ Volk an den Imkerverein, leere Beute abbauen.
+        Check(v.S.Apiary!.Hives.Count==0&&Chronicle.Measure(v.S,"honig")==jars&&v.Annals.Honours.Count==entries&&v.Standing().Points==points,"Abbau nimmt nichts zurück");  // ↳ Die Gläser bleiben gezählt.
+        var copy=Reload(v);  // ↳ Speichern und Laden.
+        Check(keys.All(k=>Chronicle.Measure(copy.S,k)==Chronicle.Measure(v.S,k))&&copy.Annals.Honours.SequenceEqual(v.Annals.Honours),"Nach dem Laden gleich");  // ↳ Zähler und Einträge bleiben.
+        // Ein Spielstand der Fassung davor kennt 126 Auszeichnungen und keine dieser Stufen. Beim Laden kommen sie still dazu.
+        var older=Reload(v);older.Annals.Honours.RemoveAll(h=>keys.Contains(HonourBook.ById[h.Id].Track.Key));older.Annals.Known=old;  // ↳ Wie vor dieser Ergänzung gespeichert.
+        older=Reload(older);int notes=Honoured(older).Length;  // ↳ Der Stand ist gültig und lädt.
+        older.BeginObserving();  // ↳ Nachtrag vor dem ersten Vergleich der Hofpost.
+        Check(keys.All(k=>Entered(older,k+"_1"))&&older.Annals.Known==HonourBook.All.Count&&older.Annals.Honours.Count==entries&&  // ↳ Alle vier ersten Stufen.
+            older.Annals.Honours.Where(h=>keys.Contains(HonourBook.ById[h.Id].Track.Key)).All(h=>h.Day==older.F.Day)&&older.Observe()==null&&Honoured(older).Length==notes,"Stiller Nachtrag beim Laden");  // ↳ Mit dem Tag des Ladens und ohne Meldung.
+        Console.WriteLine($"OK WERTUNGEN FÜR TIERE UND UMLAND · Imkerei, Schäferei, Ziegenhaltung und Streifzüge mit je drei Stufen am Ende des Katalogs · erste Stufen aus {jars} Gläsern Honig, {wool} Portionen Wolle, {milk} Litern Milch und einem Streifzug mit Tag, Beleg und Hofpost · Abbau nimmt nichts zurück · Stand der Fassung davor bekommt vier Stufen still beim Laden");  // ↳ Nachweis im Kernlauf.
+    }  // ↳ Ende von Husbandry
+
     public static void Run(){  // ↳ Definiert die Aktion Run
         Catalogue();  // ↳ Ruft Catalogue auf
         FirstSeason();  // ↳ Ruft FirstSeason auf
@@ -597,6 +657,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         Patrons();  // ↳ Ruft Patrons auf
         Breeding();  // ↳ Ruft Breeding auf
         Staff();  // ↳ Ruft Staff auf
+        Husbandry();  // ↳ Wertungen für Imkerei, Schafe, Ziegen und Streifzüge (BP-094.16).
         Tampering();  // ↳ Ruft Tampering auf
     }  // ↳ Ende von Run
 }  // ↳ Ende von ChronicleTests

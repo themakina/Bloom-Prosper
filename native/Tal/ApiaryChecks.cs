@@ -96,6 +96,19 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         // Die Zeile der Ernte nennt ein Glas und eine Wachsplatte in der Einzahl (BP-105.06).
         Must(Hud.HarvestText(harvest with{Units=1,Plates=1}).StartsWith("1 Glas   ·   1 Wachsplatte   ·   Güte ",StringComparison.Ordinal)&&  // ↳ Einzahl.
             Hud.HarvestText(harvest with{Units=8,Plates=2}).StartsWith("8 Gläser   ·   2 Wachsplatten   ·   ",StringComparison.Ordinal),"Einzahl und Mehrzahl in der Honigernte");  // ↳ Mehrzahl bleibt.
+        // Hofchronik (BP-094.16): Die erste Ernte trägt „Erster Honig“ ein. Die Karte der Hofpost führt auf die zweite Seite
+        // der Wertungen zur Imkerei, die dritte Seite zeigt Schäferei, Ziegenhaltung und Streifzüge.
+        ObserveHof();  // ↳ Hofpost wie nach einem Zeitschritt im Spiel, die Probe treibt die Zeit selbst voran.
+        var award=News.FirstOrDefault(n=>n.Kind==BulletinKind.Honour&&n.Text.StartsWith("Auszeichnung · Erster Honig · ",StringComparison.Ordinal));  // ↳ Meldung der ersten Stufe.
+        Must(award!=null&&V.Annals.Honours.Any(h=>h.Id=="honig_1"&&h.Proof==harvest.Units),"Erster Honig in der Hofpost");  // ↳ Die Gläser der Ernte sind der Beleg.
+        Ui.OpenChronicle(award!);yield return 0;  // ↳ Die Karte öffnet die Hofchronik.
+        Must(Panel=="ledger"&&Ui.ChronicleView is {Tab:0,Track:"honig"}&&Ui.ShowView.Page==1&&Ui.HasAction("Wertung honig")&&Ui.HasAction("Wertungen weiter"),  // ↳ Zweite Seite mit der gewählten Wertung.
+            "Hofpost führt zur Wertung Imkerei");Audit();  // ↳ Regeln der Bedienung auf der Seite.
+        Hit("Wertungen weiter");yield return 0;  // ↳ Dritte Seite der Wertungen.
+        Must(Ui.ShowView.Page==2&&Ui.HasAction("Wertung wolle")&&Ui.HasAction("Wertung milch")&&Ui.HasAction("Wertung streifzug")&&!Ui.HasAction("Wertung honig"),"Dritte Seite der Wertungen");  // ↳ Drei Wertungen.
+        Hit("Wertung streifzug");yield return 0;Audit();  // ↳ Eine Wertung ohne Stufe.
+        Must(Ui.ChronicleView.Track=="streifzug"&&V.HonourTracks().Single(t=>t.Track.Key=="streifzug").Earned==0,"Streifzüge noch offen");  // ↳ Die Auswahl folgt dem Klick.
+        GD.Print($"OK WERTUNGEN DER TIERE IM SPIEL · Erster Honig mit {harvest.Units} Gläsern als Beleg · Karte der Hofpost öffnet die Imkerei auf der zweiten Seite der Wertungen · dritte Seite mit Schäferei, Ziegenhaltung und Streifzügen ohne Befund der Bedienregeln");  // ↳ Nachweis im Clientlauf.
 
         // Kerzen im Fenster: Die Platten der Ernte gehen in den Ziehrahmen, die Kerzen auf dem Heimweg ins Lager.
         Inspect(stand.Id,false);yield return 0;Audit();  // ↳ Fenster mit der Zeile „Kerzen ziehen“.
