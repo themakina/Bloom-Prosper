@@ -11,7 +11,7 @@ Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.coop	Hühnerstall	7	Funktional geprüft	B
 Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.folie	Folientunnel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.glass	Gewächshaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Gewächshaus
 Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.halle	Maschinenhalle	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.hive	Bienenstand	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.hive	Bienenstand	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Bienenstand mit Volk
 Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.house	Wohnhaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/VillageTests.cs · Einkauf aus dem Wohnhaus
 Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.hut	Landhaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/ExpansionTests.cs · Hoferweiterung vom Landhaus
 Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.inn	Gasthaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/VillageTests.cs · Treffpunkt am Gasthof
@@ -999,7 +999,7 @@ Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.broadbean	Ackerbohne	7	Funktional
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.broccoli	Brokkoli	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.brocsoup	Brokkolisuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.broth	Karpfenfond	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Karpfenfond
-Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.bund	Wiesenstrauß	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.bund	Wiesenstrauß	7	Funktional geprüft	Bedienweg offen				native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.carp	Karpfen	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Karpfen
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.carrot	Möhre	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Karotte
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.celery	Sellerie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
@@ -1045,7 +1045,7 @@ Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.lily	Lilie	7	Funktional geprüft	
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.loewenzahn	Löwenzahn	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Löwenzahn
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.loewenzahnhonig	Löwenzahnhonig	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.marone	Maronenpilze	7	Funktional geprüft	Bedienweg offen	Umland	Markt, Abnehmer, Verarbeitung		native/TalTests/OutskirtsTests.cs · Streifzug Maronenpilze
-Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.meadow	Wiesenblumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Wiese	Markt, Abnehmer		–
+Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.meadow	Wiesenblumen	7	Funktional geprüft	Bedienweg offen	Wiese	Markt, Abnehmer		native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.milch	Ziegenmilch	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenmilch
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.mint	Pfefferminze	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.mintsyrup	Minzsirup	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Minzsirup
@@ -1096,7 +1096,7 @@ Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.zucchini	Zucchini	7	Funktional ge
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.zucjar	Zucchinirelish	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
 Waren und Produkte	121	119	98,3 %	0	0,0 %	ware.zwetschgenroester	Zwetschgenröster	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.akkuschrauber	Akkuschrauber	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Akkuschrauber
-Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.angel	Angel	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.angel	Angel	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Angel kaufen und am Dorfsee angeln
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.anzuchtschale	Anzuchtschale	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.astschere	Teleskop-Astschere	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Teleskop-Astschere
 Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.baumsaege	Baumsäge	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Baumsäge

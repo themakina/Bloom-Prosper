@@ -1836,6 +1836,13 @@ EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach 
                 Regionkern="Elf Orte mit Startprüfung und Hinweisen, feste Folge von Streifzügen über alle vier Jahreszeiten mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, vier Stufen der Heimatkunde, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Drei Orte am Hang kommen hinzu.
                 Umlandspiel="Hofsuche, Fenster mit drei Orten, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Talhang mit Löwenzahn, Reiter Geschichte vor und nach drei Orten mit Wahl, Hofchronik mit Filter Heimatkunde, Hofpost und Hofsuche, Hofküche planen, Reiter Umland mit vier Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch den Hang.
 
+# BP-115.07: Testnachweis für die letzten vier spielbaren Karten. Imkerei-, Schnittblumen- und Teichprobe melden Bienenstand,
+# Wiesenblumen, Wiesenstrauß und Angel an den Katalog zurück. Die Teichprobe zählt seitdem zehn Karten und steht darum mit den beiden neuen Proben auf demselben Lauf.
+LOG.update(Katalognachweis="Katalognachweis-Linux")  # ↳ Imkerei, Wiese und Teich melden ihre Karten im Lauf des Katalognachweises.
+PROBE_TYPES.update(Katalognachweis="Kern")  # ↳ Die Rückmeldung an den Katalog belegt der Kernlauf.
+EVIDENCE.update(Katalognachweis="Bienenstand und Bienenvolk nach Bau, Kauf und Laden, Honig und Wachs nach Ernte, Heimweg mit Laden und Angebot am Dorfmarkt, Stabkerze und Kerzenrezept nach Ziehen, Laden und Verkauf, Wiesenblumen und Wiesenstrauß vom Schnitt bis zum Verkauf am Hofstand, Angel mit Einmalkauf und Fang am Dorfsee, alle Karten der drei Proben in beiden Richtungen verglichen",
+                Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst-, Gartencenter-, Stellplatz-, Hühner-, Küchen-, Anfrage-, Hof-, Dorf-, Gieß- und Spätfrostprobe in beiden Richtungen verglichen")  # ↳ Die Teichprobe steht seit dem Katalognachweis bei der neuen Art, die übrigen Proben bleiben beim Sammellauf 5.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

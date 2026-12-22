@@ -5055,8 +5055,8 @@ geändert	native/TalCore/ColdChain.cs	Tal.Valley.ValidIngredient(Farm,Ingredient
 geändert	native/TalCore/ColdChain.cs	Tal.Valley.ValidLot(State,Lot)	native/TalCore/ColdChain.cs	Tal.Valley.ValidLot(State,Lot)	293	–	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	Fachvergleich offen
 geändert	native/TalCore/ColdChain.cs	Tal.Valley.ValidLedger(State)	native/TalCore/ColdChain.cs	Tal.Valley.ValidLedger(State)	304	–	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	Fachvergleich offen
 geändert	native/TalCore/ColdChain.cs	Tal.Valley.ValidTrip()	native/TalCore/ColdChain.cs	Tal.Valley.ValidTrip()	340	–	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/ContentProof.cs	Tal.ContentProof.Claims(BloomContent,Catalog,PlantAtlas)	26	–	BP-123 BP-115 BP-036 BP-018 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/ContentProof.cs	Tal.ContentProof.Apply(BloomContent,Catalog,PlantAtlas)	76	–	BP-123 BP-115 BP-036 BP-018 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/ContentProof.cs	Tal.ContentProof.Claims(BloomContent,Catalog,PlantAtlas)	28	–	BP-123 BP-115 BP-036 BP-018 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/ContentProof.cs	Tal.ContentProof.Apply(BloomContent,Catalog,PlantAtlas)	81	–	BP-123 BP-115 BP-036 BP-018 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/CoopGear.cs	Tal.CoopDrinker.Dirty	18	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/TalCore/CoopGear.cs	Tal.CoopLitter.Soaked	26	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/TalCore/CoopGear.cs	Tal.CoopLitter.Soiled	27	–	BP-050 BP-051 BP-053	Fachvergleich offen
@@ -8878,20 +8878,20 @@ neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Stand(Valley)	22	–	BP-0
 neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Jar	27	–	BP-052 BP-046 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Sell(Valley,Lot)	29	–	BP-052 BP-046 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Start()	37	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Harvest()	74	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Forage()	117	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Forage().Calm()	134	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Winter()	147	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Give()	172	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Rules()	187	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Rules().Bad(Action,Action,string)	192	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Catalog()	219	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Catalog().Card(string)	221	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Candles()	235	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Candles().Bad(Action,Action,string)	264	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Year()	281	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Handles()	306	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Run()	334	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Harvest()	75	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Forage()	119	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Forage().Calm()	136	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Winter()	149	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Give()	174	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Rules()	189	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Rules().Bad(Action,Action,string)	194	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Catalog()	221	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Catalog().Card(string)	223	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Candles()	237	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Candles().Bad(Action,Action,string)	266	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Year()	284	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Handles()	309	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Run()	337	–	BP-052 BP-046 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/AubergineTests.cs	Tal.AubergineTests.Check(bool,string)	12	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
 neu	–	–	native/TalTests/AubergineTests.cs	Tal.AubergineTests.Done(Valley)	13	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
 neu	–	–	native/TalTests/AubergineTests.cs	Tal.AubergineTests.Work(Valley,Result)	17	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
@@ -9256,7 +9256,7 @@ neu	–	–	native/TalTests/CutFlowerTests.cs	CutFlowerTests.SummerFlowers()	86	
 neu	–	–	native/TalTests/CutFlowerTests.cs	CutFlowerTests.Lilies()	125	–	BP-035 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/CutFlowerTests.cs	CutFlowerTests.Meadow()	142	–	BP-035 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/CutFlowerTests.cs	CutFlowerTests.Meadow().Rich(Cell)	145	–	BP-035 BP-065	Fachvergleich offen
-neu	–	–	native/TalTests/CutFlowerTests.cs	CutFlowerTests.Run()	178	–	BP-035 BP-065	Fachvergleich offen
+neu	–	–	native/TalTests/CutFlowerTests.cs	CutFlowerTests.Run()	179	–	BP-035 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.Check(bool,string)	8	–	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.Good(Result)	9	–	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.Reject(Valley)	10	–	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	Fachvergleich offen

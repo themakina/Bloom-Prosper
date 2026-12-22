@@ -583,10 +583,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ApiaryTests.cs · Bienenstand mit Volk",
           "playable": true,
           "key": "hive"
         },
@@ -23682,10 +23683,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese",
           "playable": true,
           "key": "bund"
         },
@@ -24121,10 +24123,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese",
           "playable": true,
           "key": "meadow"
         },
@@ -26663,10 +26666,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FishingTests.cs · Angel kaufen und am Dorfsee angeln",
           "playable": true,
           "key": "angel"
         },

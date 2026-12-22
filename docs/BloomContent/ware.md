@@ -97,13 +97,13 @@ Glas mit 500 g aus eigener Ziegenmilch. Kurz haltbar, in der Kühlzelle länger.
 <a id="ware.bund"></a>
 ## Wiesenstrauß
 
-ware.bund · Floristik · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.bund · Floristik · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen.
 
 **Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Wiesenblumen](ware.md#ware.meadow)
 
-**Belege** [spiel](Quellen.md#spiel) · Floristry · meadow
+**Belege** [spiel](Quellen.md#spiel) · Floristry · meadow · native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
 
 <a id="ware.korb"></a>
 ## Weidenkorb
@@ -295,13 +295,13 @@ ware.aspic · Küchenware · Katalogisiert · Datenstruktur vollständig · Simu
 <a id="ware.meadow"></a>
 ## Wiesenblumen
 
-ware.meadow · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+ware.meadow · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 6,40 € Grundpreis. Aus der eigenen blühenden Wiese geschnitten. Hält vier Tage, in der Kühlzelle länger.
 
 **Siehe auch** [Wiesenstrauß](ware.md#ware.bund) · [Lotte](firma.md#firma.market)
 
-**Belege** [spiel](Quellen.md#spiel) · Waren · meadow
+**Belege** [spiel](Quellen.md#spiel) · Waren · meadow · native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese
 
 <a id="ware.apple"></a>
 ## Apfel

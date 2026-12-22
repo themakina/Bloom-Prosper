@@ -1401,7 +1401,7 @@ grundbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK GRU
 testnachweisobst|TalCore/ContentProof.cs|TalTests/ContentTests.cs|Inhaltsnachweis|OK TESTNACHWEIS OBST ·|Run
 kuebelnachweis|TalCore/BloomContent.cs|TalTests/HallTests.cs|Inhaltsnachweis|OK GARTENCENTER ·|GardenCentre
 testnachweisbau|TalCore/ContentProof.cs|TalTests/LinearBuildTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BAUTEN ·|ExactPlacementChecks
-testnachweisteich|TalCore/ContentProof.cs|TalTests/FishingTests.cs|Inhaltsnachweis|OK TESTNACHWEIS TEICH ·|Run
+testnachweisteich|TalCore/ContentProof.cs|TalTests/FishingTests.cs|Katalognachweis|OK TESTNACHWEIS TEICH ·|Run
 testnachweisstall|TalCore/ContentProof.cs|TalTests/FlockTests.cs|Inhaltsnachweis|OK TESTNACHWEIS STALL ·|Run
 testnachweiskueche|TalCore/ContentProof.cs|TalTests/WorkshopTests.cs|Inhaltsnachweis|OK TESTNACHWEIS KÜCHE ·|Run
 testnachweisabnehmer|TalCore/ContentProof.cs|TalTests/RequestTests.cs|Inhaltsnachweis|OK TESTNACHWEIS ABNEHMER ·|Run
@@ -1424,6 +1424,8 @@ freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK F
 freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks
 wildkueche32|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK WILDKÜCHE ·|Run
 testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK TESTNACHWEIS UMLAND ·|Run
+testnachweisimkerei|TalCore/ContentProof.cs|TalTests/ApiaryTests.cs|Katalognachweis|OK TESTNACHWEIS IMKEREI ·|Run
+testnachweiswiese|TalCore/ContentProof.cs|TalTests/CutFlowerTests.cs|Katalognachweis|OK TESTNACHWEIS WIESE ·|Run
 wildkuechespiel|Tal/KitchenWindow.cs||Verweis|umlandspiel31|
 region33|TalCore/RegionHistory.cs|TalTests/RegionTests.cs|Regionkern|OK GESCHICHTE DER REGION ·|Run
 regionspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|

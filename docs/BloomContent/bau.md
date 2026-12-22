@@ -219,11 +219,11 @@ Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat. Grundpreis 96
 <a id="bau.hive"></a>
 ## Bienenstand
 
-bau.hive · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+bau.hive · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Eine Magazinbeute auf einem Bock für ein Bienenvolk. Das Volk kaufst du separat. Grundpreis 58,00 €
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · hive
+**Belege** [spiel](Quellen.md#spiel) · WorldView · hive · native/TalTests/ApiaryTests.cs · Bienenstand mit Volk
 
 <a id="bau.kitchen"></a>
 ## Einkochküche
