@@ -973,6 +973,19 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > Auf Feldern und am Weiher gibt es nichts zu sammeln, dort lohnen sich die Orte. Ein Gebiet bringt je Gang weniger als die Orte am Wanderweg, meist ein bis zwei Stück einer Ware, Löwenzahn bis drei und Bärlauch bis vier Bund. Jedes Gebiet hat seinen eigenen Vorrat je Jahreszeit. Die Funde kosten nichts, kommen mit Güte und Frist ins Lager und verkaufen sich wie die Funde aus dem [Umland](#was-finde-ich-im-wald-und-am-bach).
 >
+> **Was steckt in verlassenen Orten?** · In etwa jedem dritten Gebiet ohne Ort steht ein verlassener Ort, etwa ein verlassener Hof, eine Schäferhütte, ein Bahnwärterhaus, eine Jagdhütte, ein Bootshaus, eine Ziegelei, ein Forsthaus oder ein alter Stollen. Du entdeckst ihn beim Erkunden, danach zeigt die Karte dort eine Kiste. Golden bedeutet, dass dort noch etwas zu ist. Wähle das Gebiet: Rechts stehen Name, Zustand und Geschichte des Orts, am Zeiger seine Behältnisse wie Küchenschrank oder Truhe auf dem Dachboden. **Hingehen und durchsuchen** öffnet die Behältnisse der Reihe nach, bis dein Rucksack mit zwei Fundstücken voll ist. Den Rest holst du an einem anderen Tag. Etwa jedes dritte Behältnis hält nur Kleinkram.
+>
+> **Welche Fundstücke gibt es?** · 29 Stücke in drei Seltenheiten: gewöhnlich, selten und kostbar. Weiter draußen findest du öfter seltene und kostbare Stücke. Nah am Hof ist kaum eines kostbar, ab neun Gebieten Abstand mehr als jedes vierte. Oben in der Landkarte führt **Fundstücke** zu deinen fünf Sammlungen: Ansichtskarten aus dem Tal, Taler und Groschen, Emailleschilder, Werkzeug der Großeltern sowie Steine und Fossilien. Am Zeiger steht, was ein Stück ist oder wo du es noch suchen solltest. Dazu kommen vier Teile Ausrüstung, die deine Gänge leichter machen:
+>
+> | Ausrüstung | Seltenheit | Wirkung |
+> | --- | --- | --- |
+> | Sturmlaterne | selten | Gänge bis 22 statt 21 Uhr |
+> | Wanderstiefel | selten | ein Viertel schneller unterwegs |
+> | Kraxe | selten | vier statt zwei Fundstücke je Gang |
+> | Fernglas | kostbar | ein Aussichtspunkt zeigt fünf statt drei Gebiete weit |
+>
+> Die Ausrüstung wirkt auf Gänge der Landkarte, nicht am Wanderweg. Fundstücke bringen kein Geld und keine Ware und brauchen keinen Platz im Lager. Jedes gibt es nur einmal. Die Wertungen **Fundstücke** und **Sammlungen** der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringen Ansehen, von **Erster Fund** bis **Heimatmuseum** für alle fünf Sammlungen.
+>
 > Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin. Land außerhalb des Hofs lässt sich noch nicht kaufen.
 
 ## Bienen halten und Honig ernten

@@ -124,3 +124,10 @@ region_1|region|1|1|Spurensuche|Den ersten historischen Ort im Umland entdeckt.
 region_2|region|4|2|Heimatforschung|Vier historische Orte im Umland entdeckt.
 region_3|region|8|4|Ortskundig|Acht historische Orte im Umland entdeckt.
 region_4|region|11|4|Chronik des Tals|Alle elf historischen Orte im Umland entdeckt.
+fund_1|fund|1|1|Erster Fund|Das erste Fundstück aus einem verlassenen Ort.
+fund_2|fund|10|2|Fundgrube|Zehn Fundstücke aus verlassenen Orten.
+fund_3|fund|20|2|Spürsinn|Zwanzig Fundstücke aus verlassenen Orten.
+fund_4|fund|29|3|Volle Vitrine|29 Fundstücke aus verlassenen Orten.
+sammlung_1|sammlung|1|1|Erste Sammlung|Eine Sammlung vollständig, etwa alle Ansichtskarten aus dem Tal.
+sammlung_2|sammlung|3|2|Sammlerstolz|Drei Sammlungen vollständig.
+sammlung_3|sammlung|5|3|Heimatmuseum|Alle fünf Sammlungen vollständig.

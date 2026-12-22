@@ -1908,6 +1908,14 @@ EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, 
                 Fensterhilfekern="Sieben Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das siebte Thema.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
 
+# BP-012.02: Fundstellen mit Beute in verlassenen Orten der Landkarte. Acht Orte, 29 Fundstücke in drei Seltenheiten, fünf
+# Sammlungen und vier Teile Ausrüstung. Die Fundstellen ändern Rückmeldung, Gehzeit, Dämmerung und Aussicht der Landkarte und
+# zwei Wertungen der Hofchronik, darum stehen Landkarte und Umland auf demselben Lauf.
+LOG.update(Fundstellenkern="Fundstellen-Linux", Fundstellenspiel="Fundstellen-Linux")  # ↳ Ein Lauf für Fundstellen und Landkarte.
+PROBE_TYPES.update(Fundstellenkern="Kern", Fundstellenspiel="Spiel")  # ↳ Trennt Katalog, Lage, Seltenheit, Gänge, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Fundstellenkern="Acht verlassene Orte und 29 Fundstücke in fünf Sammlungen und vier Teilen Ausrüstung, Lage fest je Startwert, Kleinkram und Seltenheit nach Abstand, echter Gang mit vollem Rucksack und Rest am nächsten Tag, letzte Sammlung mit sieben Stufen der Hofchronik, Wirkung von Laterne, Stiefeln, Kraxe und Fernglas, Altstand, falsche Speicherteile und Preisschutz ohne Geld und Ware im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Fundstellenspiel="Texte von Orten, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

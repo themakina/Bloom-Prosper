@@ -93,7 +93,10 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         // Erfüllte Anliegen der Talgeschichte (BP-094.14). Ein Anliegen bleibt erfüllt, die Zahl wächst nur.
         new("anliegen","Nachbarschaft","Anliegen","Anliegen"),  // ↳ Zählt erfüllte Anliegen aller Kapitel.
         // Entdeckte Orte der Geschichte der Region (BP-093.03). Ein entdeckter Ort bleibt im Buch, die Zahl wächst nur.
-        new("region","Heimatkunde","Orte","Ort")  // ↳ Zählt entdeckte Orte in Talwald, Talbach und Talhang.
+        new("region","Heimatkunde","Orte","Ort"),  // ↳ Zählt entdeckte Orte in Talwald, Talbach und Talhang.
+        // Fundstücke aus verlassenen Orten der Landkarte (BP-012.02). Ein Fundstück bleibt im Besitz, die Zahlen wachsen nur.
+        new("fund","Fundstücke","Fundstücke","Fundstück"),  // ↳ Zählt gefundene Stücke samt Ausrüstung.
+        new("sammlung","Sammlungen","Sammlungen","Sammlung")  // ↳ Vollständige Sammlungen ohne die Ausrüstung, sie bleiben vollständig.
     ];  // ↳ Ergänzt das Feld Tracks
     // Size of the catalogue in the versions whose saves did not record it yet.
     public const int Early=82;  // ↳ Initialisiert Early mit 82
@@ -209,6 +212,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "kurs"=>s.Staff?.Courses??0,  // ↳ Für "kurs" gilt s.Staff?.Courses oder ersatzweise 0
             "anliegen"=>StoryCatalogue.Fulfilled(s.Chronicle),  // ↳ Erfüllte Anliegen der Talgeschichte, ohne Geschichte 0.
             "region"=>s.Outskirts?.Lore?.Count??0,  // ↳ Entdeckte Orte der Geschichte der Region, vor dem ersten Streifzug 0.
+            "fund"=>s.Survey?.Relics?.Count??0,  // ↳ Gefundene Fundstücke, vor dem ersten Fund 0 (BP-012.02).
+            "sammlung"=>s.Survey?.Relics is {} owned?Relics.Sets.Count(set=>!set.Gear&&Relics.In(set).All(i=>owned.ContainsKey(i.Key))):0,  // ↳ Vollständige Sammlungen.
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)  // ↳ Für _ gilt throw new InvalidDataException("Unbekannte…
         };  // ↳ Ende von Measure
     }  // ↳ Ende von Measure
