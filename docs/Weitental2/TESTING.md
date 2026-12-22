@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Absätze ohne einzelnes Wort am Ende
+
+[Spielcode 1f3c0c16fdee](https://github.com/themakina/Bloom-Prosper/commit/1f3c0c16fdeed99531fb16e3d921b2015abb3bf1c7a95f3602e2aae811cd753d) · [Prüfstand b759aecc5b57](https://github.com/themakina/Bloom-Prosper/commit/b759aecc5b5751b5942646cec2fb99eef88b5324ac23698ece4bc18e346bc83a) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik8-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik8-Linux.txt 'Absätze ohne einzelnes Wort am Ende: Der gemeinsame Umbruch rückt ein Stück der vorigen Zeile nach, Fachmarkt, Talbote und Freundschaft geprüft'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im Fachmarkt stand bei jedem Saatgut „Bedarf“ allein in der zweiten Zeile der Artikelkarte, im Talboten die Temperatur von morgen allein unter der Wetterzeile (BP-105.06).
+
+- **Witwenregel im Umbruch.** `Rows` in [TextFlow.cs](../../native/Tal/TextFlow.cs) merkt sich beim Umbruch die zuletzt abgeschlossene Zeile ohne ihr letztes Wort, ohne dafür neue Zeichenketten zu bilden. Steht in der letzten Zeile nur ein Wort, ruft es `Widow`: Steht in der vorigen Zeile ein Schrägstrich als Trenner, rückt alles dahinter mit, sonst ihr letztes Wort. Ein Trenner „·“ oder „/“ am Ende der vorigen Zeile entfällt. Das geschieht nur, wenn die neue letzte Zeile in die Breite passt und die vorige mindestens zwei Wörter behält. Die Zahl der Zeilen bleibt gleich, Fensterhöhen und Zeilenzähler ändern sich nicht. Ein Maß wie „2 × 2 m“ zählt als mehrere Wörter.
+- **Erhebung.** Ein voller Spiellauf auf dem Stand der Sammlung 20 mit einer Ausgabe in `Hint`, `Twofold` und beiden `Paragraph` fand vorher 265 Absätze mit einem einzelnen Wort in der letzten Zeile, in rund 30 Ansichten, am häufigsten in Wegweiser und Erklärungen, im Hofbuch, im Inspektor, in den Optionen, im Talboten und im Fachmarkt. Danach blieb nur „Eigenständig wirtschaftende Nachbarbetriebe.“ in den Optionen, wo die vorige Zeile sonst ein einzelnes Wort behielte.
+- **Proben.** `OK LESBARKEIT` prüft „Saatportion · Pflanzabstand bestimmt“ und „den Bedarf“ in der Breite der Artikelkarte, die Wetterzeile des Talboten am Schrägstrich getrennt, „+12 Freundschaft“ ohne Trenner am Zeilenende und zwei Wörter, von denen keins nachrücken kann. Dazu bricht sie die Verwendung jedes Artikels im Fachmarkt um und verlangt, dass keine mit einem einzelnen Wort endet, wo eins nachrücken kann.
+- **Gegenproben.** Ohne die Regel scheitert `--tal-check --tal-lesbar` an „Letzte Zeile mit mehr als einem Wort“ mit „Pflanzabstand bestimmt den / Bedarf“, „Morgen · Sonnig / 12 °C“ und „+12 / Freundschaft“. Ohne den Trenner mit Schrägstrich scheitert sie an „Morgen / Sonnig 12 °C“, bleibt der Trenner „·“ am Zeilenende stehen, an „+12 / Freundschaft“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik7-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK LESBARKEIT` prüft zusätzlich die letzte Zeile in Fachmarkt, Talbote und Freundschaft und alle Artikel des Fachmarkts. `OK HILFEZIELE` und der Leerlauf im Hofalltag mit höchstens 7320 Bytes je Bild bleiben gleich.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Seitenfenster ohne leeren Boden
 
 [Spielcode de1c120c770c](https://github.com/themakina/Bloom-Prosper/commit/de1c120c770c1704ea6af027108b9450dbbed69140306cc947e3dcf95d27e3ea) · [Prüfstand 0ba6391510c6](https://github.com/themakina/Bloom-Prosper/commit/0ba6391510c613eaa7a18508add0ac1fdf874a7a809cbd5677478a1a1e217b34) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik7-Linux.txt)
