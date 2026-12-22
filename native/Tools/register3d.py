@@ -1841,6 +1841,14 @@ EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubte
 EVIDENCE.update(Fertigkeitskern="Katalog mit allen Arbeiten an Offenstall und Bienenstand und Streifzügen im Fach ihres Orts, Wachstum durch eigene Arbeit, Talwald und Talbach mit Tempo ohne Teichkunde, Kniffe, Hausrezepte, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden")  # ↳ Ergänzt die Erfahrung im Umland.
 EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung")  # ↳ Ergänzt die Umkehrprobe der Anlagen.
 
+# Spiellogik beim Durchspielen, Paket 3: „Heute am Hof“, Stallhinweis und Ruhefenster nennen einen Offenstall ohne Wasser für die Nacht
+# vor den Beeten (BP-052.02, BP-136.10), Personal und Feuchteregeln lassen das Tränkenwasser (BP-025.02, BP-079.01), der Gang zum
+# Offenstall ist ein Einzelbesuch, der Dauerlauf füllt die Tränken morgens (BP-115.02).
+LOG.update(Weidekern="Spiellogik3-Linux", Weidespiel="Spiellogik3-Linux", Dauerlaufkern="Spiellogik3-Linux")  # ↳ Tränke vor den Beeten in Kern, Client und Dauerlauf aus einem Lauf.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, manipulierte Spielstände und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Tränke vor den Beeten.
+EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten und Abgabe im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Stallhinweis.
+EVIDENCE.update(Dauerlaufkern="Ein wachsender neuer Hof mit Dorfleben, Talgeschichte, Hofpost, Bienenstand, Weidetieren mit Tränken am Morgen, Streifzügen, Handelssorten, Wiesenpinsel, Gesprächen, Geschenken, Dorfanfragen und Frist des Meisterbriefs über ein Spieljahr mit Speichern und Laden an jedem Tag, mitten in Arbeiten und nach den Zufallsgriffen, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Ergänzt die Tränken am Morgen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
