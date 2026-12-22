@@ -78,7 +78,10 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
             Architecture.FoldStock(Herd())==6,"Schaf und Ziege im Stall und im Modell");  // ↳ Die Welt zeigt ein Schaf und eine Ziege.
 
         // Heu, Wasser und Pflege über das Fenster.
+        int cared=Ui.MissingCare;  // ↳ Unversorgte Ställe bei voller Tränke.
         Herd().Trough=0;  // ↳ Der neue Stall kommt mit voller Tränke. Hier haben die Tiere sie leer getrunken, ein gültiger Stand.
+        Must(Ui.MissingCare==cared+1&&Hud.CareWarning(1,1)=="In einem Stall fehlt Futter oder Wasser. Vor Mitternacht versorgen, sonst verlieren Schafe und Ziegen Gesundheit."&&  // ↳ Stallhinweis und Ruhefenster zählen den Offenstall.
+            Hud.CareWarning(2,1).EndsWith("damit die Hühner Eier legen und Schafe und Ziegen gesund bleiben.",StringComparison.Ordinal),$"Leere Tränke im Stallhinweis · {cared} → {Ui.MissingCare}");  // ↳ Mit Hühnerstall nennt die Warnung beide Folgen.
         Inspect(id,false);yield return 0;Audit();Same("Zwei Tiere");  // ↳ Fenster mit zwei Tieren.
         Must(Ui.RoleOf("Weidetränke füllen")==FaceRole.Primary,$"Leere Tränke führt · {Ui.RoleOf("Weidetränke füllen")} · {V.PreviewHerding(id,"pas_water").Problem} · Tränke {Herd().Trough} l");  // ↳ Wasser zuerst.
         decimal cash=V.F.Money;  // ↳ Kasse vor dem Heukauf.
@@ -86,7 +89,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Must(V.ViewFold(id)!.Usable==Pasture.MaxBales*Pasture.BaleGrams&&V.F.Money==cash-Pasture.BalePrice*Pasture.MaxBales,"Heuvorrat gekauft");  // ↳ 60 kg für 27,60 €.
         var water=V.PreviewHerding(id,"pas_water");  // ↳ Menge der Tränke vor dem Gang.
         Inspect(id,false);yield return 0;Hit("Weidetränke füllen");yield return 0;Drain();yield return 0;  // ↳ Die Figur füllt die Tränke.
-        Must(water.Ok&&Herd().Trough==water.Amount&&Herd().Trough>=Herd().Animals.Sum(a=>a.Profile.Water),$"Tränke gefüllt · {Herd().Trough} l");  // ↳ Genug für die Nacht.
+        Must(water.Ok&&Herd().Trough==water.Amount&&Herd().Trough>=Herd().Animals.Sum(a=>a.Profile.Water)&&Ui.MissingCare==cared,$"Tränke gefüllt · {Herd().Trough} l · {Ui.MissingCare} Ställe ohne Versorgung");  // ↳ Genug für die Nacht, der Stallhinweis ist still.
         Inspect(id,false);yield return 0;Hit("Weidetiere pflegen");yield return 0;Drain();yield return 0;  // ↳ Klauen, Fell und Euter pflegen.
         Must(Herd().Cared,"Tiere gepflegt");  // ↳ Die Pflege gilt bis zur Nacht.
         var dawn=V.Finish();Must(dawn.Ok,dawn.Message);yield return 0;  // ↳ Eine Nacht mit den normalen Regeln.
@@ -177,7 +180,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
         GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
-            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
+            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
             $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.
     }  // ↳ Ende von PastureChecks

@@ -49,9 +49,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von StoveHint
     static string Nights(int value)=>value==1?"1 Nacht":value+" Nächte";  // ↳ Nights liefert je nach value==1 entweder "1 Nacht" oder value+" Nächte"
     // Statuszeile und Hinweisband lesen beide Zähler in jedem Bild. Schleifen statt LINQ weisen dabei nichts zu.
-    int MissingCare{get{  // ↳ Definiert die Eigenschaft MissingCare vom Typ int
+    internal int MissingCare{get{  // ↳ Hühnerställe und Offenställe ohne Versorgung. Die Weidetierprobe liest den Wert.
         int n=0;  // ↳ Initialisiert n mit 0
         foreach(var f in S.Flocks)if(f.Feed<f.Need||f.Water<f.Need)n++;  // ↳ Verarbeitet jedes f aus S.Flocks
+        n+=V.FoldsShort;  // ↳ Dazu Offenställe, denen für die Nacht Wasser oder Heu fehlt (BP-052.02).
         return n;  // ↳ Liefert n
     }}  // ↳ Ende von get
     int DueToday{get{  // ↳ Definiert die Eigenschaft DueToday vom Typ int

@@ -129,8 +129,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var bed=F.Find(site.Id)!;  // ↳ Initialisiert bed mit F.Find(site.Id)!
         return tool switch{  // ↳ Liefert den passenden Fall für tool
             "harvest"=>CrossProtected(bed)?CrossKept:care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)?"Saat reift":"",  // ↳ Nur eine ausdrückliche Zuteilung darf die Kreuzung aufgeben.
-            "water"=>care.Water==CareWater.Aus?"Pflegeplan ohne Gießen":  // ↳ Für "water" gilt je nach care.Water==CareWater.Aus entweder "Pflegeplan ohne… oder S.Water.Can+S…
-                S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep?"":"Wasserrücklage",  // ↳ Verknüpft die Teilausdrücke mit >=
+            "water"=>care.Water==CareWater.Aus?"Pflegeplan ohne Gießen":  // ↳ Ohne Gießen im Pflegeplan bleibt das Beet liegen, sonst entscheidet das verbleibende Wasser.
+                WaterHeld(S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null),care.Keep,"Wasserrücklage")??"",  // ↳ Nach der Gabe bleiben Rücklage und das Wasser für besetzte Tränken (BP-052.02).
             "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed)?"":  // ↳ Für "feed" gilt je nach care.Compost==CareCompost… entweder "" oder care.Compost=…
                 care.Compost==CareCompost.Aus?"Pflegeplan ohne Kompost":"kein Nährstoffmangel",  // ↳ Verknüpft die Teilausdrücke mit ==
             _=>""};  // ↳ Für _ gilt ""

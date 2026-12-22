@@ -1,5 +1,35 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit Wasser für die Tränken
+
+[Spielcode 5f74c6b62867](https://github.com/themakina/Bloom-Prosper/commit/5f74c6b628679e6383209263f4506898c954754dd98b805ded245f37e8c3372e) · [Prüfstand d63670c38b11](https://github.com/themakina/Bloom-Prosper/commit/d63670c38b110c73d24c8b19f30d895d2c8714cabbdb910009cea4c0aad4b684) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik3-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik3-Linux.txt 'Spiellogik beim Durchspielen: Heute am Hof und der Stallhinweis nennen einen Offenstall mit zu wenig Wasser in der Tränke oder fehlendem Heu vor den Beeten, Personal und Feuchteregeln lassen das Wasser für die Nacht im Brunnen, der Gang zum Offenstall ist ein Einzelbesuch, der Dauerlauf füllt die Tränken morgens, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1361 OK-Zeilen, eine mehr als die [Sammellandung 17 mit Spielständen, kahler Erde und Spiellogik beim Durchspielen](#sammellandung-17-mit-spielständen-kahler-erde-und-spiellogik-beim-durchspielen) mit 1360. `OK Weidetiere · Tränke vor den Beeten` ist neu, `OK WEIDETIERE SPIEL` prüft und nennt mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Weidetiere verdursten, weil die Beete den Brunnen leeren
+
+**Befund (BP-052.02, BP-136.10, BP-025.02, BP-079.01).** Im Dauerlauf mit eigenen Griffen für die Weidetiere lebten nach drei Spieljahren von 11 bis 28 gekauften Schafen und Ziegen je Hof noch zwei oder drei. Sie verdursteten. Der Brunnen gibt am Tag 72 Liter, Hofperson und Personal gossen damit zuerst die Beete, für die Tränke blieb nichts. Wer selbst spielt, bekam keinen Hinweis: **Heute am Hof** und der Stallhinweis kannten nur den Hühnerstall, „Für heute ist alles versorgt“ erschien auch bei leerer Tränke, und das Ruhefenster sprach nur von Eiern.
+
+Jetzt nennt **Heute am Hof** einen Offenstall, dessen Tränke nicht für die Nacht reicht, oder dessen Tieren nach einer knappen Nacht Heu fehlt, vor dem Gießen der Beete. Er rechnet wie der Nachtlauf mit 4 l je Schaf und 5 l je Ziege ohne Weidegras, an sonnigen Sommertagen mit einem Liter mehr je Tier und an Regentagen mit den 8 l, die der Regen nachts bringt. Der Stallhinweis zählt ihn mit, das Ruhefenster nennt die Folge für Schafe und Ziegen. Gießschichten des Personals und Feuchteregeln mit Hoflimit lassen das Wasser, das den Tränken für die Nacht fehlt, im Brunnen. Die Aufgabenliste nennt dann „Wasser bleibt für die Tränke“, die Frage nach dem Stillstand führt zum Offenstall, eine direkte Zuteilung gießt trotzdem. Die Probe spielt einen Hof mit sechs trockenen Beeten, Schaf und Ziege, leerer Tränke und 20 Litern im Brunnen durch: Hinweis, Personal, Frage, Feuchteregel, Zuteilung, Tränkengang, Heu nach einer knappen Nacht und die Nacht danach. Ohne das Zurückhalten scheitert sie an „Zwei Gaben, das Tränkenwasser bleibt“, ohne den Offenstall in **Heute am Hof** an „Offenstall vor den Beeten“, ohne den Regen der Nacht an „Regen · es fehlen 9 l“. Ohne den Offenstall im Stallhinweis scheitert `OK WEIDETIERE SPIEL` an „Leere Tränke im Stallhinweis“.
+
+### Gießauftrag hinter dem Gang zum Offenstall
+
+**Befund (BP-052.02).** Seit der Dauerlauf die Tränken morgens füllt, fand er einen Hof, der sich an Tag 85 nicht mehr speichern ließ („Ungültiger Tal-Spielstand (Weidetiere)“). Hinter dem Tränkengang stand ein Gießauftrag. Der Gang zum Offenstall gehörte nicht zu den Einzelbesuchen, deshalb hängte ein Klick mit der Gießkanne auf ein Beet oder eine Feuchteregel weitere Arbeit an. Jetzt ist er ein Einzelbesuch wie am Hühnerstall, weitere Aufträge melden „Erst den aktuellen Besuch abschließen.“ Ohne die Korrektur scheitert die Probe an „Kein Gießauftrag hinter dem Tränkengang“.
+
+### Dauerlauf mit Tränken am Morgen
+
+**Absicherung (BP-115.02).** Der Dauerlauf füllte die Tränken erst am Nachmittag, oft aus einem leeren Brunnen. Jetzt füllt er sie morgens vor dem Verkauf, und die Jahreszeile nennt die gestorbenen Tiere. Der Dauerlauf mit 6 Höfen über je drei Spieljahre und zwölf Zufallsgriffen je Tag blieb ohne Befund der Klassen P0 bis P2 und ohne tote Tiere, mit 1.261 Speicherständen, davon 111 mitten in der Arbeit am Offenstall.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weidetiere
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 3 9001 6 12
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weide
+```
+
 ## Ruhige Gewichte in den Ställen und eine Zonenauswahl ohne gesperrte Platten
 
 [Spielcode cbebe9961cf1](https://github.com/themakina/Bloom-Prosper/commit/cbebe9961cf1213b2b948ddd2a1b0bca094ccf86766dfbd917f464ec97c65ee9) · [Prüfstand 1bde444a6081](https://github.com/themakina/Bloom-Prosper/commit/1bde444a60818bde6049c6cb526093c0f4264e4f2bddad66bd724e7d8fe92364) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik4-Linux.txt)

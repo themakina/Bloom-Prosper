@@ -973,6 +973,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
 > 3. Nachts fressen die Tiere zuerst das Gras im Umkreis von sechs Metern um den Stall. Was fehlt, kommt vom **Heuboden**. Kaufe Heu mit **+1** (ein Ballen mit 15 kg für 6,90 €) oder **+4**. Ein Schaf braucht 2 kg Futter am Tag, eine Ziege 2,2 kg. Im Winter wächst kein Gras.
 > 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach. Die Gießkanne gibt es nur einmal: Gießt gerade jemand aus deinem Team, nennt das Fenster den Grund und die Tränke wartet. Bis die Tränke voll ist, bleibt die Kanne umgekehrt bei dir.
+>    Fülle die Tränke morgens, bevor du Beete gießt, denn der Brunnen gibt am Tag höchstens 72 Liter. Ein Schaf trinkt in der Nacht 4 Liter, eine Ziege 5, an Sonnentagen im Sommer je einen mehr, frisches Gras spart bis zur Hälfte. Reicht die Tränke nicht für die Nacht ohne Gras, nennt **Heute am Hof** den Offenstall vor den trockenen Beeten. An Regentagen rechnet der Hinweis die 8 Liter mit, die der Regen nachts in die Tränke bringt.
 > 5. **Pflegen** hebt einmal am Tag das Wohlbefinden. Ist die Einstreu verschmutzt, wähle **Ausmisten**.
 >
 > **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
@@ -981,7 +982,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
 >
-> **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht.
+> **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht. Beim Gießen lassen sie aber so viel Wasser im Brunnen, wie der Tränke für die Nacht fehlt. In der Aufgabenliste steht dann **Wasser bleibt für die Tränke**. Teilst du ihnen ein Beet direkt zu, gießen sie trotzdem.
 
 ## Beete und Wege gestalten
 

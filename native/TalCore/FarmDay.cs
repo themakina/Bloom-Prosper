@@ -70,6 +70,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Stock>=Capacity&&ripe.Count>0?new(StartStage.Stock,"shop","Das Lager ist voll","Die reife Ernte passt erst ins Haus, wenn Platz ist. "+ToMarket+trips):  // ↳ Verknüpft die Teilausdrücke mit &&
                 new(StartStage.Stock,"shop",$"Für die {TreeWords(laden).Fruits} fehlt Platz im Lager","Ein Baum wird nur ganz abgeerntet. "+ToMarket+trips);  // ↳ Vervollständigt den Rückgabewert von DayStep
         }  // ↳ Ende von Bedingung market&&(due>0||Stock>…
+        // Weidetiere vor den Beeten: Durst und Hunger kosten Schafe und Ziegen Gesundheit, ein trockenes Beet nur Feuchte (BP-052.02).
+        if(FoldStep() is {} fold){  // ↳ Tränke oder Heuboden reichen nicht für die Nacht.
+            if(!own)return fold;  // ↳ Mit freier Figur geht der Offenstall vor.
+            after??="Sobald die Arbeit fertig ist, versorgst du den Offenstall.";  // ↳ Stallarbeit nimmt der Hof erst mit freier Figur an.
+        }  // ↳ Ende des Offenstalls.
         // Durst: Die Kanne gibt es einmal. Hält sie jemand vom Personal oder ist der Brunnen leer, geht es mit anderer Arbeit weiter.
         StartStep? later=null;  // ↳ Initialisiert later mit null
         var sprinkled=Sprinkled();  // ↳ Initialisiert sprinkled mit Sprinkled()
