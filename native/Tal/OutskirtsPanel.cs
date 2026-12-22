@@ -65,7 +65,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         Hint(OutskirtsHint,Left,634,Span,Fade,15,20);  // ↳ Weg der Ware: Lager, Abnehmer und Hofküche.
         var stove=S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Erste eigene Einkochküche oder null.
         LinkButton(Left+188,682,159,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechts daneben bis zum Rand.
-            advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.");  // ↳ Nennt das Ziel vor dem Klick.
+            advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.",across:true);  // ↳ Nennt das Ziel vor dem Klick, ↗ hinüber in die Küche statt ←.
     }  // ↳ Ende von OutskirtsPanel
     // Beschriftung des zweiten Reiters, etwa „Geschichte   2/8“.
     internal static string RegionTab(int found)=>$"Geschichte   {found}/{RegionHistory.Finds.Length}";  // ↳ Zahl der entdeckten Orte.
@@ -96,7 +96,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
             Paragraph(c.Story,Left+12,618,Span-24,Milk,3,14,17);  // ↳ Text in höchstens drei Zeilen.
         }else Paragraph(RegionIntro,Left+12,578,Span-24,Fade,4,15,20);  // ↳ Erklärt das Entdecken.
         LinkButton(Left+188,682,159,34,"Zur Hofchronik",()=>{OpenChronicle(1);chronicleQuery=RegionHistory.Kind;},enabled:found.Count>0,size:15,control:"Heimatkunde in der Hofchronik",  // ↳ Chronik mit Filter Heimatkunde, rechts neben „Wanderweg zeigen“ bis zum Rand.
-            advice:found.Count>0?"Zeigt die entdeckten Orte in der Hofchronik unter Heimatkunde.":"Noch kein Ort entdeckt. Entdeckte Orte stehen danach in der Hofchronik.");  // ↳ Sperrgrund ohne Entdeckung.
+            advice:found.Count>0?"Zeigt die entdeckten Orte in der Hofchronik unter Heimatkunde.":"Noch kein Ort entdeckt. Entdeckte Orte stehen danach in der Hofchronik.",across:true);  // ↳ Sperrgrund ohne Entdeckung, ↗ hinüber in die Hofchronik statt ←.
     }  // ↳ Ende von RegionPage
     // Zwei Zeilen unter den Orten: wohin die Funde gehen. Die Probe misst den Umbruch.
     internal const string OutskirtsHint="Funde lagern mit Güte und Frist. Gasthaus, Café und Markt kaufen sie frisch oder eingekocht.";  // ↳ Nennt Lager, Abnehmer und die Gläser der Hofküche.

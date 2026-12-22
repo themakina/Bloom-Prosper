@@ -189,7 +189,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+232,624,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Bietet „Zurücksetzen“ als Aktion an
             blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);  // ↳ Übergibt (changed)?null:"Das Programm wurde noch…
         if(App.StationPower){  // ↳ Die Wartungsleiste wird auf der Stromseite für den sicheren Abstecher frei.
-            LinkButton(Left,680,Span,42,"Zur Kühltechnik",()=>PumpCooling(plan),size:17);  // ↳ Führt zum Einbau oder zur Freigabe der Reserve mit Rückweg.
+            LinkButton(Left,680,Span,42,"Zur Kühltechnik",()=>PumpCooling(plan),size:17,across:true);  // ↳ Führt zum Einbau oder zur Freigabe der Reserve mit Rückweg, ↗ hinüber (BP-105.05).
             return;  // ↳ Zeigt keine übereinanderliegenden Wartungsaktionen.
         }  // ↳ Ende der Stromseite.
         bool drain=w.Reserve>0&&!V.Busy;  // ↳ Initialisiert drain mit w.Reserve>0&&!V.Busy
@@ -394,20 +394,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             void Read()=>App.UpdateGuidance(()=>V.Acknowledge(n));  // ↳ Definiert die lokale Funktion Read
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);  // ↳ Bietet „Gelesen“ als Aktion an, falls !n.Read
             Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);  // ↳ Ruft Paragraph auf
-            if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);  // ↳ Bietet „Zum Ort“ als Aktion an, falls n.Site!=0&&V.By(n.Site)!=null
-            // Zeilenaktionen bleiben leise. Ungelesenes zeigen Rahmen und Farbton der Zeile.
-            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,n.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.
-            else if(n.Path=="crew")Button(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14);  // ↳ Sonst gilt die Bedingung n.Path=="crew"
-            else if(n.Path=="events")Button(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
-            else if(n.Path=="friends")Button(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
-            else if(n.Path==RegionHistory.Path)Button(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03).
-            else if(Valley.NoticeChain(n.Path) is {} chain)Button(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain
-            else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);  // ↳ Sonst gilt die Bedingung n.Path!=""
-            Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);  // ↳ Bietet „Text“ als Aktion an
+            if(n.Site!=0&&V.By(n.Site)!=null)LinkButton(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14,across:true);  // ↳ Verweis zum Ort der Meldung, ↗ hinüber (BP-105.05).
+            // Zeilenaktionen bleiben leise: Wege in andere Fenster sind Verweise ↗, nur „Gelesen“ bleibt eine Platte (BP-105.05).
+            // Ungelesenes zeigen Rahmen und Farbton der Zeile.
+            if(n.Kind==BulletinKind.Honour)LinkButton(Left+114,y+68,151,27,n.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14,across:true);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.
+            else if(n.Path=="crew")LinkButton(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14,across:true);  // ↳ Personalmeldungen führen ins Fenster Personal.
+            else if(n.Path=="events")LinkButton(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14,across:true);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
+            else if(n.Path=="friends")LinkButton(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14,across:true);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
+            else if(n.Path==RegionHistory.Path)LinkButton(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14,across:true);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03), ↗ hinüber wie die übrigen Wege.
+            else if(Valley.NoticeChain(n.Path) is {} chain)LinkButton(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14,across:true);  // ↳ Meldungen einer Wirkungskette führen zu ihrer Kette.
+            else if(n.Path!="")LinkButton(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14,across:true);  // ↳ Übrige Meldungen mit Weg führen zur Möglichkeit.
+            LinkButton(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);  // ↳ Verweis zum ganzen Text der Meldung.
             y+=109;  // ↳ Ergänzt y um 109
         }  // ↳ Ende von Schleife über feed.Skip(newsPage*3).Take(3…
         Pager(feed.Count,newsPage,3,n=>newsPage=n,608);  // ↳ Ruft Pager auf
-        Button(Left,655,190,37,"Hinweise anpassen",()=>OpenJourney(settings:true),size:16);  // ↳ Bietet „Hinweise anpassen“ als Aktion an
+        LinkButton(Left,655,190,37,"Hinweise anpassen",()=>OpenJourney(settings:true),size:16);  // ↳ Verweis zu den Einstellungen der Hinweise, „Alle gelesen“ bleibt die Platte daneben (BP-105.05).
         Button(Left+197,655,150,37,"Alle gelesen",()=>App.UpdateGuidance(()=>{foreach(var n in feed)V.Acknowledge(n);}),  // ↳ Bietet „Alle gelesen“ als Aktion an
             blocked:(feed.Any(n=>!n.Read))?null:"Alle angezeigten Meldungen sind bereits gelesen.",size:16);  // ↳ Übergibt (feed.Any(n=>!n.Read))?null:"Alle…
     }  // ↳ Ende von Inbox

@@ -88,6 +88,11 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
         Button(824,y+16,120,44,"Öffnen",()=>{App.Open("flock");App.Selected=b.Id;},false,control:"Betreten "+b.Id);  // ↳ Öffnet das Fenster am Bienenstand.
     }  // ↳ Ende von HiveRow
 
+    // Zeile unter „Honigernte“: Gläser, Wachsplatten und Güte der nächsten Ernte. Ein Glas und eine Platte stehen in der Einzahl,
+    // vorher stand „1 Wachsplatten“ (BP-052.01, BP-105.06).
+    internal static string HarvestText(HiveQuote harvest)=>harvest.Units>0?  // ↳ Etwas zu ernten?
+        Many(harvest.Units,"Glas","Gläser")+(harvest.Plates>0?"   ·   "+Many(harvest.Plates,"Wachsplatte","Wachsplatten"):"")+$"   ·   Güte {Valley.Content.Quality[harvest.Grade]}":  // ↳ Menge, Platten und Güte.
+        "Noch nichts zu ernten";  // ↳ Sonst der Hinweis.
     void ApiaryWindow(Site stand)  // ↳ Fenster der Tierhaltung für einen Bienenstand.
     {  // ↳ Beginn von ApiaryWindow
         if(V.Colony(stand.Id) is not {} h||S.Apiary is not {} a)return;  // ↳ Ohne Beute kein Fenster.
@@ -132,7 +137,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
                 h.Bees/(float)Apiary.Target(1,0),Green,h.Bees<Apiary.Weak);  // ↳ Voller Balken bei der Sommerstärke.
             Bar(326,"Futtervorrat im Brutraum",$"{Apiary.Weight(h.Stores)} von {Apiary.Weight(Apiary.StoreTarget)} für den Winter",  // ↳ Vorrat, den nie jemand erntet.
                 h.Stores/(float)Apiary.StoreTarget,Ochre,h.Hungry>0||F.Season>=2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams);  // ↳ Warnung bei Hunger oder knappem Herbstvorrat.
-            Bar(384,"Honigraum",h.Honey>=Apiary.MinHarvest?$"{Apiary.Weight(h.Honey)}   ·   {h.Honey/Apiary.JarGrams} Gläser":$"{Apiary.Weight(h.Honey)}   ·   Ernte ab {Apiary.Weight(Apiary.MinHarvest)}",  // ↳ Erntbarer Honig in Gläsern.
+            Bar(384,"Honigraum",h.Honey>=Apiary.MinHarvest?$"{Apiary.Weight(h.Honey)}   ·   {Many(h.Honey/Apiary.JarGrams,"Glas","Gläser")}":$"{Apiary.Weight(h.Honey)}   ·   Ernte ab {Apiary.Weight(Apiary.MinHarvest)}",  // ↳ Erntbarer Honig in Gläsern.
                 h.Honey/(float)Apiary.SuperLimit,new Color("d9951c"),false);  // ↳ Voller Balken bei vollem Honigraum.
             string night=h.Since==F.Day?"Das Volk ist heute eingezogen.":$"Letzte Nacht +{Apiary.Weight(h.Gain)} Tracht, −{Apiary.Weight(h.Used)} Zehrung";  // ↳ Bilanz der letzten Nacht.
             T(night,168,446,657,17,h.Hungry>0?Rust:Ink);  // ↳ Zeile unter den Balken.
@@ -181,7 +186,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
         DrawLine(new(876,326),new(1407,326),Slate,2);  // ↳ Trennlinie.
         Icon("honig",903,377,51);  // ↳ Honigernte.
         T("Honigernte",943,362,271,23,Milk,false,true);  // ↳ Bezeichnung.
-        T(harvest.Units>0?$"{harvest.Units} Gläser"+(harvest.Plates>0?$"   ·   {harvest.Plates} Wachsplatten":"")+$"   ·   Güte {Valley.Content.Quality[harvest.Grade]}":"Noch nichts zu ernten",943,390,464,17,Sub);  // ↳ Menge und Güte der nächsten Ernte.
+        T(HarvestText(harvest),943,390,464,17,Sub);  // ↳ Menge und Güte der nächsten Ernte.
         Hint($"Je Glas {Euro.Show(jar)} für Glas und Deckel. Honig hält {Valley.ShelfLife("honig")} Tage, die Wachsplatten ebenso.",877,428,528,Milk,16,22);  // ↳ Kosten und Haltbarkeit.
         Button(876,470,531,49,harvest.Units>0?$"Honig ernten   ·   {Euro.Show(harvest.Cost)}":"Honig ernten",()=>Work("bee_harvest"),  // ↳ Ernte vormerken.
             blocked:harvest.Ok?null:harvest.Problem,primary:lead=="bee_harvest",dark:true,control:"Honig ernten");  // ↳ Grund aus dem Kern.
@@ -194,8 +199,8 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
         Icon("kerze",900,664,46);  // ↳ Stabkerzen aus eigenem Wachs.
         T("Kerzen ziehen",937,652,251,19,Milk);  // ↳ Bezeichnung.
         int plates=F.Stock("wachs",1);  // ↳ Wachsplatten im Haus und im Korb.
-        T(candle.Units>0?(candle.Plates>0?$"{candle.Units} Kerzen aus {candle.Plates} Platten":$"{candle.Units} Kerzen aus dem Ziehtopf"):  // ↳ Ertrag des nächsten Gangs.
-            a.Drip>0?$"{a.Drip} g Restwachs im Ziehtopf":plates>0?$"{plates} Wachsplatten im Haus":"Platten aus der Honigernte",937,677,258,16,Sub);  // ↳ Sonst Restwachs oder Platten.
+        T(candle.Units>0?(candle.Plates>0?Many(candle.Units,"Kerze","Kerzen")+" aus "+Many(candle.Plates,"Platte","Platten"):Many(candle.Units,"Kerze","Kerzen")+" aus dem Ziehtopf"):  // ↳ Ertrag des nächsten Gangs, Einzahl bei einer Kerze oder Platte.
+            a.Drip>0?$"{a.Drip} g Restwachs im Ziehtopf":plates>0?Many(plates,"Wachsplatte","Wachsplatten")+" im Haus":"Platten aus der Honigernte",937,677,258,16,Sub);  // ↳ Sonst Restwachs oder Platten.
         Button(1211,642,196,45,candle.Units>0?$"Ziehen   ·   {Euro.Show(candle.Cost)}":"Ziehen",()=>Work("bee_candle"),  // ↳ Gang am Ziehrahmen vormerken.
             blocked:candle.Ok?null:candle.Problem,primary:lead=="bee_candle",dark:true,control:"Kerzen ziehen");  // ↳ Grund aus dem Kern.
         LinkButton(876,708,250,44,"Stand ansehen",()=>VisitHive(stand),false,true,true,16,"Stand ansehen");  // ↳ Kamera zum Stand.

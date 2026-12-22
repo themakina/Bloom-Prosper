@@ -123,16 +123,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(storePane==StorePane.Preorders)PreorderPanel(key=>{SelectStorePane(StorePane.Articles);SelectStoreItem(key);});  // ↳ Springt vom Auftrag zurück zum Artikel.
         if(storePane==StorePane.Basket)StoreReceipt(order,active,SelectStoreItem);  // ↳ Erlaubt Bezahlen und Transport ausschließlich am sichtbaren Beleg.
     }  // ↳ Verdeckte Reiter hinterlassen keine Bedienelemente.
+    // Breite der Namensspalte in der Artikelliste, bis kurz vor Regal und Hof.
+    internal const float StoreNameWidth=172;  // ↳ Name und zweite Zeile teilen dieselbe Breite.
+    // Zwei Zeilen einer Artikelzeile. Eine Handelssorte nennt oben ihre Kultur und darunter den Sortennamen statt der Abteilung.
+    // Im ganzen Namen kürzte die Zeile 15 von 68 Sorten mit „…“, so passt jede Sorte (BP-105.05, BP-036.04).
+    internal static (string Name,string Note) StoreRowLines(SupplyItem p)=>Valley.TradeVarietyOf(p.Key) is {} sort?  // ↳ Handelssorte?
+        (Valley.Content.Goods[sort.Crop].Name,$"„{sort.Name}“"):(p.Name,p.Kind.ToString());  // ↳ Kultur und Sorte, sonst Name und Abteilung wie bisher.
     void StoreHeader(CollectOrder? order,bool preorders){  // ↳ Reserviert links zusammenhängende Kartenfläche.
         Card(570,50,970,800,Milk,22);  // ↳ Verwendet dieselbe Breite wie die Preisansicht.
         string title=deliverySite>0?"Material für Baustelle "+deliverySite:"Fachmarkt";  // ↳ Hält ein abweichendes Lieferziel im Blick.
         T($"{S.Village}   ·   Dorfplatz   ·   {Euro.Show(F.Money)}",605,70,451,15,Green);  // ↳ Zeigt Ort und verfügbare Kasse auf allen Reitern.
         T(title,605,98,451,25,Ink,false,true);  // ↳ Trennt den Fenstertitel von den Reitern.
-        LinkButton(1070,65,161,42,"Zum Regal   ↗",()=>{  // ↳ Behält den direkten Wechsel zur begehbaren Halle.
+        // Der Pfeil steht wie bei jedem Verweis vor der Beschriftung, vorher war er als Text angehängt (BP-105.05).
+        LinkButton(1070,65,161,42,"Zum Regal",()=>{  // ↳ Behält den direkten Wechsel zur begehbaren Halle.
             if(order==null&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;  // ↳ Merkt einen persönlichen Entwurf vor dem Ortswechsel.
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);  // ↳ Steuert das Regal des ausgewählten Artikels an.
-        },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");  // ↳ Unterscheidet persönliche Liste und Bauprojekt.
-        LinkButton(1242,65,205,42,"Handel & Vorräte",()=>{atlasDraft=true;shopping=false;},size:16);  // ↳ Erhält den Rückweg über den Hofatlas.
+        },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.",across:true);  // ↳ Unterscheidet persönliche Liste und Bauprojekt, ↗ hinüber in die Halle.
+        LinkButton(1242,65,205,42,"Handel & Vorräte",()=>{atlasDraft=true;shopping=false;},size:16,back:true);  // ↳ Rückweg in den Handel mit ← wie „Zum Hofbuch“ in anderen Fenstern (BP-105.05).
         Button(1464,64,48,46,"×",()=>App.Open(""),size:25);  // ↳ Schließt wie die anderen Dialoge ohne Buchung.
         TabButton(605,117,127,40,"Artikel",()=>SelectStorePane(StorePane.Articles),storePane==StorePane.Articles,size:16,control:"Marktartikel");  // ↳ Kehrt zur unveränderten Suche zurück.
         string cart=order!=null?(V.Returning?"Rückgabe":"Abholung"):shoppingList.Count==0?"Warenkorb":$"Warenkorb ({shoppingList.Count}) · {Euro.Show(checkout!.Cost)}";  // ↳ Zählt Positionen und übernimmt ausschließlich die Summe des bestehenden Angebots.
@@ -180,8 +187,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(y>267)DrawLine(new(617,y-4),new(1073,y-4),new Color(Edge,.34f),1);  // ↳ Trennt die sichtbaren Treffer ohne zusätzliche Rahmen.
             var col=RowFace(new(605,y,480,56),"Artikel "+p.Key,()=>SelectStoreItem(p.Key),selected);  // ↳ Behält beim Wechsel die gewählte Zeile farblich markiert.
             Icon(ProductIcon(p),632,y+27,36);  // ↳ Setzt das Warensymbol an den Zeilenanfang.
-            T((StoreStar(p.Key)?"●  ":"")+p.Name,662,y+18,172,16,col,false,true);  // ↳ Markiert Favoriten neben ihrem Namen.
-            T(p.Kind.ToString(),662,y+39,172,14,Sub);  // ↳ Nennt die Abteilung unter dem Artikelnamen.
+            var (name,note)=StoreRowLines(p);  // ↳ Name und Abteilung, bei einer Handelssorte Kultur und Sortenname.
+            T((StoreStar(p.Key)?"●  ":"")+name,662,y+18,StoreNameWidth,16,col,false,true);  // ↳ Markiert Favoriten neben ihrem Namen.
+            T(note,662,y+39,StoreNameWidth,14,Sub);  // ↳ Abteilung oder Sortenname unter dem Artikelnamen.
             T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",845,y+28,127,17,col);  // ↳ Vergleicht Regalbestand und eigenen Vorrat.
             bool reduced=V.Off(p.Key)>0&&V.InSeason(p.Key);  // ↳ Initialisiert reduced mit V.Off(p.Key)>0&&V.InSeason(p.Key)
             T(Euro.Show(V.ShelfPrice(p.Key,1)),968,y+(reduced?18:28),105,17,col,false,false,true);  // ↳ Lässt bei einem Angebot Platz für den Nachlass.

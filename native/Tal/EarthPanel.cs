@@ -89,7 +89,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void EarthPanel()  // ↳ Definiert die Aktion EarthPanel
     {  // ↳ Beginn von EarthPanel
         Side("Hof    /    Erdarbeiten","Gelände",626);  // ↳ Ruft Side auf
-        Button(Left+175,162,165,36,"Zum Bauen   "+App.Shortcut("build"),()=>App.SwitchTool("build"),size:16);  // ↳ Ruft Button auf
+        // Rückweg zur Bauplanung als Verweis rechts im Kopf statt als Platte neben dem Titel (BP-105.05).
+        string back="Zum Bauen   "+App.Shortcut("build");float reach=LinkFit(back,16);  // ↳ Beschriftung mit Taste und Breite samt Pfeil.
+        LinkButton(Left+Span-reach,162,reach,36,back,()=>App.SwitchTool("build"),size:16,control:"Zum Bauen",advice:"Zurück zur Bauplanung.");  // ↳ Rechtsbündig in der Titelzeile, ← zurück.
         string mode=App.EarthMode;  // ↳ Initialisiert mode mit App.EarthMode
         string[] modes=["raise","lower","level","smooth","target","reset"];  // ↳ Initialisiert modes mit ["raise","lower","level","smooth","target"…
         Choice("grade",Left,224,220,["Anheben","Abtragen","Einebnen","Glätten","Zielhöhe","Nullhöhe"],Array.IndexOf(modes,mode),  // ↳ Ruft Choice auf

@@ -116,6 +116,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         Stock("apple",1);Stock("onion",1);  // ↳ Ein Apfel und eine Zwiebel im Hoflager.
         Open("");yield return 0;Ui.OpenFriend(4);yield return 0;  // ↳ Wieder das Fenster bei Ida.
         Must(Ui.FriendGiftShown!=null&&Ui.HasAction("Freundschaft schenken")&&!Ui.Locked("Nächstes Geschenk"),"Geschenkwahl");  // ↳ Mehrere Waren zur Wahl.
+        // Stufe Fremd: kurze Platzhalter, wann beides bekannt wird, sagt nur die Stufenzeile darunter (BP-105.06).
+        Must(Ui.FriendNotesShown is (var birthday,"Lieblingsgeschenke   ·   noch unbekannt")&&!birthday.Contains("Nachbarschaft",StringComparison.Ordinal),  // ↳ Keine Wiederholung von „ab Nachbarschaft“.
+            $"Platzhalter in Freunde im Dorf · {Ui.FriendNotesShown}");  // ↳ Nennt die gezeigten Zeilen.
         string first=Ui.FriendGiftShown!.Item;  // ↳ Die erste Ware der Liste.
         Hit("Nächstes Geschenk");yield return 0;  // ↳ Blättert weiter.
         Must(Ui.FriendGiftShown?.Item!=first,"Nächstes Geschenk");  // ↳ Eine andere Ware.

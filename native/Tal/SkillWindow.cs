@@ -47,7 +47,7 @@ public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hof
         unlockDays=[..unlockRows.Select(u=>u.Open?$"seit Tag {u.Day}":"")];  // ↳ Tag der Freischaltung in der Zeile.
         unlockHeads=[..unlockRows.Select(u=>u.Open?$"FREIGESCHALTET AM TAG {u.Day}":"NOCH GESPERRT")];  // ↳ Zustand im Kopf der Beschreibung.
         skillSince=S.Skills is {} book?$"Erfahrung seit Tag {book.Since}":"Erfahrung entsteht mit deiner ersten eigenen Arbeit";  // ↳ Beginn der Erfahrung.
-        unlockCount=$"{unlockRows.Count(u=>u.Open)} von {unlockRows.Length} offen";  // ↳ Stand der Freischaltungen.
+        unlockCount=$"{unlockRows.Count(u=>u.Open)} von {unlockRows.Length} freigeschaltet";  // ↳ Stand der Freischaltungen, mit demselben Wort wie der Kopf der Beschreibung („offen“ las sich wie „noch ausstehend“).
     }  // ↳ Ende von ReadSkills
 
     void SkillBoard(){  // ↳ Zeichnet vier Fächer, die Liste der Freischaltungen und die gewählte Freischaltung
@@ -67,7 +67,7 @@ public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hof
             T(skillRates[i],x+w-182,y+82,160,13,s.Level>0?Green:Fade,false,false,true);  // ↳ Tempo der eigenen Arbeit.
         }  // ↳ Ende der Fächer.
         T("Freischaltungen",546,468,300,19,Ink,false,true);  // ↳ Kopf der Liste.
-        T(unlockCount,786,470,200,15,Green,false,false,true);  // ↳ Anzahl der offenen Freischaltungen.
+        T(unlockCount,786,470,200,15,Green,false,false,true);  // ↳ Anzahl der erreichten Freischaltungen, rechtsbündig über der Liste.
         unlockChoice=Math.Clamp(unlockChoice,0,unlockRows.Length-1);  // ↳ Hält die Auswahl im Katalog.
         int step=Math.Min(28,264/Math.Max(1,unlockRows.Length)),mid=(step-2)/2;  // ↳ Bis neun Zeilen wie bisher, mehr Zeilen rücken zusammen und enden acht Punkte über der Fußzeile, statt sie zu berühren.
         for(int i=0;i<unlockRows.Length;i++){  // ↳ Eine Zeile je Freischaltung.

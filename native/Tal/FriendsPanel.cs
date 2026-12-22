@@ -32,6 +32,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
         return friendWalkBlock;  // ↳ Grund aus dem Kern.
     }  // ↳ Ende von FriendWalkBlock
     internal GiftChoice? FriendGiftShown=>friendGifts.Count>0?friendGifts[Math.Clamp(friendGift,0,friendGifts.Count-1)]:null;  // ↳ Für die Proben: gezeigte Ware.
+    (string Birthday,string Loved) friendNotes=("","");  // ↳ Zuletzt gezeigte Zeilen zu Geburtstag und Lieblingsgeschenken, nur Verweise ohne neue Zeichenketten.
+    internal (string Birthday,string Loved) FriendNotesShown=>friendNotes;  // ↳ Für die Proben: Platzhalter oder bekannte Angaben.
     // Für die Proben: Breite eines Textes in der Leseschrift, ohne Vergrößerung durch die Einstellungen.
     internal float FriendWidth(string text,int size)=>Body.GetStringSize(text,fontSize:size).X;  // ↳ Misst wie T bei normaler Schrift.
 
@@ -128,11 +130,13 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
             view.TalkedToday?$"Heute: „{view.Line}“":view.Line!=""?$"Zuletzt: „{view.Line}“":"Noch kein Gespräch. Plaudern bringt jedes Mal gleich viele Punkte.";  // ↳ Sonst die letzte Zeile.
         Paragraph(said,Left,420,Span,friendFor==id&&friendDay==F.Day||view.TalkedToday?Ink:Fade,3,15,18);  // ↳ Höchstens drei Zeilen.
         // Geburtstag, Geschenke und Vorlieben, soweit die Freundschaft sie verrät.
-        T(view.BirthdayToday?"Heute Geburtstag   ·   ein Geschenk zählt dreifach":view.BirthdayKnown?$"Geburtstag   ·   {view.Birthday}":"Geburtstag   ·   erfährst du ab Nachbarschaft",  // ↳ Geburtstag nur ab Stufe 1.
-            Left,482,Span,14,view.BirthdayToday?Ochre:Sub);  // ↳ Hebt den Geburtstag hervor.
+        // Platzhalter kurz: Wann Geburtstag und Lieblingsgeschenke bekannt werden, sagt die Stufenzeile darunter einmal (BP-105.06).
+        string birthday=view.BirthdayToday?"Heute Geburtstag   ·   ein Geschenk zählt dreifach":view.BirthdayKnown?$"Geburtstag   ·   {view.Birthday}":"Geburtstag   ·   noch unbekannt";  // ↳ Datum ab Stufe 1, „Heute Geburtstag“ auch davor, sobald die Hoffigur es bei der Person erfährt.
+        T(birthday,Left,482,Span,14,view.BirthdayToday?Ochre:Sub);  // ↳ Hebt den Geburtstag hervor.
         T(view.GiftToday?"Heute schon beschenkt":$"Geschenke in sieben Tagen   ·   {view.GiftsThisWeek} von {Valley.FriendGiftsPerWeek}",Left,502,Span,14,Sub);  // ↳ Wochenlimit.
-        string loved=view.Level>=1?$"Lieblingsgeschenke   ·   {string.Join(", ",V.LovedNames(id))}":"Vorlieben erfährst du ab Nachbarschaft.";  // ↳ Vorlieben erst ab Stufe 1.
+        string loved=view.Level>=1?$"Lieblingsgeschenke   ·   {string.Join(", ",V.LovedNames(id))}":"Lieblingsgeschenke   ·   noch unbekannt";  // ↳ Die Liste erst ab Stufe 1, einzelne Vorlieben zeigt die Geschenkliste schon nach einem Geschenk.
         Paragraph(loved,Left,522,Span,view.Level>=1?Ink:Fade,2,14,17);  // ↳ Höchstens zwei Zeilen.
+        friendNotes=(birthday,loved);  // ↳ Merkt beide Zeilen für die Proben.
         Paragraph(view.IdleDays>=Valley.FriendGrace?$"Seit {view.IdleDays} Tagen kein Kontakt. Die Punkte sinken täglich, die Stufe bleibt.":  // ↳ Nachlassen nach der Schonfrist.
             view.Level<5?$"Ab {Valley.FriendNames[view.Level+1]}   ·   {Valley.FriendPerk(view.Level+1)}":"Höchste Stufe   ·   "+Valley.FriendPerk(5),  // ↳ Sonst die Wirkung der nächsten Stufe.
             Left,562,Span,view.IdleDays>=Valley.FriendGrace?Rust:Fade,2,14,17);  // ↳ Höchstens zwei Zeilen.
