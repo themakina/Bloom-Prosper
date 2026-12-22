@@ -581,3 +581,6 @@
 047 063 066 068|Kerntest|native/TalTests|SmokeryTests
 047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
 047 105|Clienttest|native/Tal|SmokeChecks
+051 050 052 053 054|Client|native/Tal|BreedPage
+051 050 052 053|Clienttest|native/Tal|BreedChecks
+051 050 052 053 054 114|Kerntest|native/TalTests|BreedTests

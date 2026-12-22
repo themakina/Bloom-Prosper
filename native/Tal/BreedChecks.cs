@@ -83,12 +83,23 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
         Must(Ui.BreedPicked(false)=="wald","Auswahl bleibt im Offenstall");  // ↳ Die gewählte Rasse bleibt eingestellt
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Speichert und lädt den Hof
         Must(Fold().Animals.Single() is {Kind:"ziege",Breed:"wald"} goat&&goat.Title.StartsWith("Waldziege ",StringComparison.Ordinal),"Waldziege nach dem Laden");  // ↳ Rasse und Name im Spielstand
+        // Weg aus dem Hofatlas: Die Karte der Rasse öffnet den vorhandenen Offenstall auf der Seite „Rassen“ mit dieser Rasse.
+        // Vorher steht die Auswahl auf der Hausziege, damit der Weg die Rasse selbst wählen muss.
+        Ui.PickBreed(false,"ziege");Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Hofatlas aus dem Handel wie in der Probe der Ressourcenwege
+        Hit("Alle Kataloge");yield return 0;  // ↳ Sucht in allen Katalogen
+        var query=Ui.Widget<LineEdit>("atlas.query");query.Text="rasse.wald";query.EmitSignal(LineEdit.SignalName.TextChanged,"rasse.wald");yield return 0;  // ↳ Sucht die Karte über ihre Kennung
+        Hit("Eintrag rasse.wald");yield return 0;  // ↳ Öffnet die Karte der Waldziege
+        var before=ValleyStore.Encode(V);Hit("Rasse im Stall ansehen");yield return 0;  // ↳ Der Weg aus der Karte
+        Must(Panel=="flock"&&Selected==stall&&Ui.FoldBreedsShown&&Ui.BreedPicked(false)=="wald"&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Richtiges Fenster, richtige Seite, nichts gebucht
+            $"Hofatlas öffnet die Waldziege im Offenstall · {Panel}, Seite Rassen {Ui.FoldBreedsShown}, Auswahl {Ui.BreedPicked(false)}");  // ↳ Nennt den Zustand im Fehlerfall
+        Audit();  // ↳ Regeln der Bedienung auf der so geöffneten Seite
         var foldIssues=Ui.FaceIssues.Except(known).Where(i=>i.Contains(" · flock · ")).ToList();  // ↳ Neue Befunde in beiden Ställen
         Must(foldIssues.Count==0,"Bedienregeln auf den Rassenseiten · "+string.Join(" / ",foldIssues));  // ↳ Gekürzte Beschriftung, Haupthandlungen, Trefferflächen und Kontraste
 
         GD.Print("OK RASSEN IM SPIEL · Seite Rassen im Hühnerstall mit ",hens.Length," Hühnern und im Offenstall mit ",grazers.Length," Weidetieren · ",  // ↳ Gibt das Ergebnis aus
             "Vorwerkhenne 32,00 €, Vorwerkhahn 26,00 € und Sundheimer Henne 36,00 € über den Steckbrief gekauft, zweiter Hahn mit Grund aus dem Kern gesperrt, ",  // ↳ Ergänzt den Hühnerstall
             "Mischung ohne Ruhe und Härte mit Nässe 4 · Waldziege 150,00 € · Auswahl bleibt beim nächsten Besuch, Rassen nach dem Laden erhalten · ",  // ↳ Ergänzt den Offenstall
+            "Hofatlas öffnet die Waldziege auf der Seite Rassen ohne Buchung · ",  // ↳ Ergänzt den Weg aus der Karte
             $"Steckbriefe enden bei {deepest:0} über den Kaufknöpfen · ",  // ↳ Ergänzt die tiefste Unterkante
             controls," Bedienflächen ohne Überlagerung");  // ↳ Ergänzt die geprüften Bedienflächen
         Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster

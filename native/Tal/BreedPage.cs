@@ -13,7 +13,19 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
     internal bool CoopBreedsShown=>coopBreeds;  // ↳ Für die Proben: Ist im Hühnerstall die Seite „Rassen“ offen?
     internal bool FoldBreedsShown=>foldBreeds;  // ↳ Für die Proben: Ist im Offenstall die Seite „Rassen“ offen?
     internal string BreedPicked(bool coop)=>coop?coopBreed:foldBreed;  // ↳ Für die Proben: gewählter Schlüssel der Seite
+    internal void PickBreed(bool coop,string key){if(coop)coopBreed=key;else foldBreed=key;}  // ↳ Für die Proben: setzt die Auswahl wie ein Klick in der Liste
     internal float BreedSheetBottom{get;private set;}  // ↳ Für die Proben: Unterkante der letzten Zeile im Steckbrief, die Kaufknöpfe beginnen bei 692
+
+    // Weg aus dem Hofatlas: öffnet im ersten eigenen Stall der Art die Seite „Rassen“ mit dieser Rasse, ohne Stall die Bauplanung.
+    void ShowBreed(AnimalBreed line)  // ↳ Wird aus der Karte einer Rasse aufgerufen
+    {  // ↳ Beginn von ShowBreed
+        bool hen=line.Species=="huhn";string kind=hen?"coop":Pasture.Kind;  // ↳ Hühnerstall oder Offenstall
+        var stall=S.Sites.Where(b=>b.Kind==kind&&b.Owner==0).OrderBy(b=>b.Id).FirstOrDefault();  // ↳ Der erste eigene Stall dieser Art
+        if(stall==null){App.StartBuilding(kind);App.RefreshSite();return;}  // ↳ Ohne Stall beginnt die Planung wie bei „Küche planen“
+        App.Open("flock");App.Selected=stall.Id;  // ↳ Dasselbe Fenster wie über die Hofübersicht, der Wechsel setzt die Seiten zurück
+        if(hen){coopBreed=line.Key;coopBreeds=true;}  // ↳ Danach die Seite „Rassen“ mit der Rasse wählen
+        else{foldBreed=line.Key;foldBreeds=true;foldSite=stall.Id;}  // ↳ Der Offenstall gilt als schon gezeigt und behält die Seite
+    }  // ↳ Ende von ShowBreed
 
     // Kopf der Vergleichsliste. Die Spalten beginnen bei 236, 470 und 590, die Zahl im Stall steht rechtsbündig bis 812.
     void BreedHead(string unit,string yield)  // ↳ Zeichnet Überschrift, Bezugsgröße und Spaltennamen
