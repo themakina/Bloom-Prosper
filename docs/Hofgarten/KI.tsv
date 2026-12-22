@@ -49,7 +49,7 @@ BP-050	Hühnerhaltung	population	Bloom Population	Teilauskunft	population.inspec
 BP-051	Fortpflanzung	population	Bloom Population	Kein Modellauftrag	–
 BP-052	Weitere Tierarten	population	Bloom Population	Kein Modellauftrag	–
 BP-053	Tiergesundheit	quality	Bloom Quality	Kein Modellauftrag	–
-BP-054	Tierprodukte und Handwerk	production	Bloom Production	Geplant	–
+BP-054	Tierprodukte und Handwerk	production	Bloom Production	Kein Modellauftrag	–
 BP-055	Figur gestalten	relations	Bloom Social	Kein Modellauftrag	–
 BP-056	Persönlichkeit und Bedürfnisse	relations	Bloom Social	Kein Modellauftrag	–
 BP-057	Bezahlte Verkaufshilfe	workforce	Bloom Workforce	Teilauskunft	workforce.inspect
@@ -215,15 +215,15 @@ BP-046.06	Sturm und Standortschutz	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.07	Löwenzahn als Wildpflanze	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-047.01	Wellen, Ufer und Wasserzustand	population	Bloom Population	Kein Modellauftrag	–
 BP-048.01	Fehlende Kompostmittel beheben	recycling	Reststoffe	Kein Modellauftrag	–
-BP-048.02	Tiermist und organischer Dünger	recycling	Reststoffe	Geplant	–
+BP-048.02	Tiermist und organischer Dünger	recycling	Reststoffe	Kein Modellauftrag	–
 BP-050.01	Stall und Erstbesatz	population	Bloom Population	Kein Modellauftrag	–
 BP-050.02	Futter, Tränke und Eier	population	Bloom Population	Kein Modellauftrag	–
 BP-050.03	Trogkontakt, Trinken und Schlaf	population	Bloom Population	Kein Modellauftrag	–
 BP-051.01	Nachzucht im Hühnerstall	population	Bloom Population	Kein Modellauftrag	–
 BP-052.01	Imkerei mit Bienenvölkern	population	Bloom Population	Kein Modellauftrag	–
-BP-052.02	Weidetiere mit allgemeinem Tierprofil	population	Bloom Population	Geplant	–
+BP-052.02	Weidetiere mit allgemeinem Tierprofil	population	Bloom Population	Kein Modellauftrag	–
 BP-052.03	Hofhund und Hofkatze	population	Bloom Population	Geplant	–
-BP-054.01	Milch, Käse, Joghurt, Butter, Wolle und Garn	production	Bloom Production	Geplant	–
+BP-054.01	Milch, Käse, Joghurt, Butter, Wolle und Garn	production	Bloom Production	Kein Modellauftrag	–
 BP-055.01	Kleidung und Regenarbeit	relations	Bloom Social	Kein Modellauftrag	–
 BP-060.01	Traglast und Ernteweg	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-060.02	Heimweg und Entladen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
@@ -709,7 +709,7 @@ BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Ke
 BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Kein Modellauftrag	–
 BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
 BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Kein Modellauftrag	–
-BP-052.04	Heuvorrat auf überwinternde Tiergruppen verteilen	population	Bloom Population	Geplant	–
+BP-052.04	Heuvorrat auf überwinternde Tiergruppen verteilen	population	Bloom Population	Kein Modellauftrag	–
 BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-053.02	Nutzbare Auslauffläche im Gehege nachmessen	quality	Bloom Quality	Geplant	–
 BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Kein Modellauftrag	–
@@ -806,6 +806,7 @@ BP-021.28	Möbel mit nutzbarer Vorderseite platzieren	engine	Bloom Engine	Geplan
 BP-021.29	Raumnutzung aus erreichbarer Einrichtung ableiten	engine	Bloom Engine	Geplant	–
 BP-021.30	Anbauten mit schrägen Wänden und Innenhof gestalten	engine	Bloom Engine	Geplant	–
 BP-021.31	Weitere Geschosse mit Treppe und Gaube erproben	engine	Bloom Engine	Geplant	–
+BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
 BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
 BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
@@ -874,3 +875,7 @@ BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	
 BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
+BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
+BP-036.03	Kübelpflanzen im Hofatlas finden und aufstellen	content	Bloom Content	Kein Modellauftrag	–
+BP-070.07	Gläser aus Basilikum, Knoblauch, Sellerie, Grünkohl und Brokkoli	production	Bloom Production	Kein Modellauftrag	–
+BP-065.29	28 weitere Kübelpflanzen aus belegten Namen	market	Bloom Market	Kein Modellauftrag	–

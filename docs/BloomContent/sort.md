@@ -144,7 +144,7 @@ price = 39.9 · first = 14 · interval = 10 · season = 2 · alone = 3 · bonus 
 <a id="sort.williamschrist"></a>
 ## Williams Christ
 
-sort.williamschrist · Birne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.williamschrist · Birne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saftige Sommerbirne mit gelber Schale. Braucht einen Pollenspender und hält nur wenige Tage, daher bald verkaufen oder einkochen.
 
@@ -154,12 +154,12 @@ price = 27.9 · first = 10 · interval = 7 · season = 1 · alone = 2 · bonus =
 
 **Siehe auch** [Birne](flora.md#fl-017) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Birnenkompott](rezept.md#rezept.birnenkompott)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · d9c04a
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · d9c04a · native/TalTests/ContentTests.cs · Obstbäume Williams Christ
 
 <a id="sort.conference"></a>
 ## Conference
 
-sort.conference · Birne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.conference · Birne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Schlanke Herbstbirne mit berosteter Schale. Trägt auch allein und hält lange im Lager.
 
@@ -169,12 +169,12 @@ price = 29.5 · first = 11 · interval = 8 · season = 2 · alone = 3 · bonus =
 
 **Siehe auch** [Birne](flora.md#fl-017) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · a39a4c
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · a39a4c · native/TalTests/ContentTests.cs · Obstbäume Conference
 
 <a id="sort.hedelfinger"></a>
 ## Hedelfinger Riesenkirsche
 
-sort.hedelfinger · Kirsche · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.hedelfinger · Kirsche · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Alte, dunkelrote Süßkirsche mit großem Baum. Braucht einen Pollenspender und hält nur wenige Tage.
 
@@ -184,12 +184,12 @@ price = 31.9 · first = 9 · interval = 6 · season = 1 · alone = 2 · bonus = 
 
 **Siehe auch** [Kirsche](flora.md#fl-099) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 6e1423
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 6e1423 · native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
 
 <a id="sort.lapins"></a>
 ## Lapins
 
-sort.lapins · Kirsche · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.lapins · Kirsche · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Selbstfruchtbare Süßkirsche mit festen, dunkelroten Früchten. Trägt allein und spendet Pollen für andere Kirschen.
 
@@ -199,7 +199,7 @@ price = 33.5 · first = 10 · interval = 6 · season = 1 · alone = 4 · bonus =
 
 **Siehe auch** [Kirsche](flora.md#fl-099) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 9b1b2a
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 9b1b2a · native/TalTests/ContentTests.cs · Obstbäume Lapins
 
 <a id="sort.dreifachweisse"></a>
 ## Dreifach Weiße
