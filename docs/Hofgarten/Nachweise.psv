@@ -1419,3 +1419,5 @@ meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTE
 meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks
 freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK FREUNDSCHAFT ·|Run
 freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks
+fensterhilfe|TalCore/Opportunities.cs|TalTests/GuideTests.cs|Fensterhilfekern|OK FENSTERHILFE ·|WindowHelp
+fensterhilfe3d|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensterhilfespiel|OK FENSTERHILFE 3D ·|FullHelp

@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 688 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13867 |
+| Roslyn-Einträge | 4231 | 13869 |
 | Eigene Unterfunktions-IDs | 168 | 770 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9771, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 9773, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [F1 erklärt die Fenster seit 1.6](https://github.com/themakina/Bloom-Prosper/blob/5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f/docs/Weitental2/Tests31/Fensterhilfe-Linux.txt) · [Spielcode 57f317997f39](https://github.com/themakina/Bloom-Prosper/commit/57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f). Sechs Hilfethemen mit Zielen im Linux-Kern, F1 in allen sechs Fenstern im Linux-Client ohne Bildausgabe. Mischkultur und Sitzplatzberatung ohne eigenes Thema. Windows und persönliche Abnahme offen.
 - [Lernweg geht mit bestellten Beeten zur Aussaat](https://github.com/themakina/Bloom-Prosper/blob/e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a/docs/Weitental2/Tests31/Lernweg-Beete-Linux.txt) · [Spielcode cca411599fd0](https://github.com/themakina/Bloom-Prosper/commit/cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147). Zweiter Lernweg mit bestellten Beeten im Linux-Kern und im Linux-Client ohne Bildausgabe, Band und Zeiger ohne Widerspruch. Windows und persönliche Abnahme offen.
 - [Kahle Erde und Saat auf den Zehntelmeter](https://github.com/themakina/Bloom-Prosper/blob/42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a/docs/Weitental2/Tests31/Teilmeter-Erde-Linux.txt) · [Spielcode 1df9757a9e16](https://github.com/themakina/Bloom-Prosper/commit/1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e). Abtragen und Ansaat auf den Zehntelmeter mit Teilmetern im Spielstand, Keimen, Mahd und Rasenrand im Teilmeter im Linux-Kern, Bodenmaske je Zehntelmeter im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Hier weiterspielen erklärt die Kopie](https://github.com/themakina/Bloom-Prosper/blob/9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d/docs/Weitental2/Tests31/Spielstaende-Kopie-Linux.txt) · [Spielcode 2c99b961234f](https://github.com/themakina/Bloom-Prosper/commit/2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e). Erklärung der Kopie beim Zeigen, keine Kopie ohne geöffneten Hof und Wiederanlage der fehlenden Datei des laufenden Hofs im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.

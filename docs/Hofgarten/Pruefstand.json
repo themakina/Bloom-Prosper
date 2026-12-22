@@ -2125,12 +2125,20 @@
       "supplement": [
         "Teilmeter-Erde-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147",
+      "results": "e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a",
+      "supplement": [
+        "Lernweg-Beete-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147",
-  "results": "e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a",
+  "code": "57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f",
+  "results": "5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f",
   "supplement": [
-    "Lernweg-Beete-Linux.txt"
+    "Fensterhilfe-Linux.txt"
   ]
 }
