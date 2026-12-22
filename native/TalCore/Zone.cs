@@ -60,10 +60,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes($"{Label(tool)}   ·   {count} von {zone.Beds.Count} Beeten"+(count==zone.Beds.Count?"":"   ·   "+prompt)+PauseNote(paused));  // ↳ Meldet den Auftrag, bei Kohl in einer Kohlpause mit den betroffenen Beeten.
     }  // ↳ Ende von GroupOrder
     // Warnung nach dem Säen-Auftrag einer Zone: nennt die Beete, auf denen der Kohl in eine laufende Kohlpause fällt.
-    static string PauseNote(List<int> beds){  // ↳ Leer ohne betroffenes Beet.
-        if(beds.Count==0)return "";  // ↳ Ohne Kohlpause bleibt die Meldung wie bisher.
+    static string PauseNote(List<int> beds)=>beds.Count==0?"":"   ·   "+PauseWarning(beds);  // ↳ Ohne Kohlpause bleibt die Meldung wie bisher, sonst folgt dieselbe Warnung wie im Zonenfenster.
+    // Beete einer Auswahl, auf denen eine Saat dieser Kultur in eine laufende Kohlpause fiele (BP-040.04). Das Zonenfenster
+    // warnt damit schon vor dem Auftrag. Geprüft wird wie beim Auftrag selbst: nur leere Beete, nur Kohl.
+    public List<int> PausedBeds(IEnumerable<int> beds,string crop)=>  // ↳ Aufsteigende Beetnummern, leer für Kulturen ohne Kohlpause.
+        [..beds.Where(id=>F.Find(id) is {Crop:""} bed&&Game.SownPause(bed,crop)>0).Order()];  // ↳ Belegte Beete und andere Kulturen bleiben außen vor.
+    // Text der Warnung: „Kohlpause auf Beet 3, dort eine Gütestufe weniger“, leer ohne betroffenes Beet.
+    public static string PauseWarning(IReadOnlyCollection<int> beds){  // ↳ Gemeinsamer Wortlaut für Zonenfenster und Meldung nach dem Auftrag.
+        if(beds.Count==0)return "";  // ↳ Ohne Kohlpause keine Warnung.
         var ids=beds.Order().Select(id=>id.ToString(CultureInfo.InvariantCulture)).ToArray();  // ↳ Beetnummern in aufsteigender Folge.
         string list=ids.Length==1?"Beet "+ids[0]:"den Beeten "+string.Join(", ",ids[..^1])+" und "+ids[^1];  // ↳ „Beet 3“ oder „den Beeten 3, 5 und 7“.
-        return $"   ·   Kohlpause auf {list}, dort eine Gütestufe weniger";  // ↳ Dieselbe Folge wie bei einer Saat über das Beetfenster.
-    }  // ↳ Ende von PauseNote
+        return $"Kohlpause auf {list}, dort eine Gütestufe weniger";  // ↳ Dieselbe Folge wie bei einer Saat über das Beetfenster.
+    }  // ↳ Ende von PauseWarning
 }  // ↳ Ende von Valley

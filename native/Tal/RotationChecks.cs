@@ -6,7 +6,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Kohlpause.
 {  // ↳ Beginn von Main
     // Kohlpause im Spiel (BP-040.04, BP-040.05). Geprüft werden das Beetfenster eines geräumten Romanesco-Beets mit Brokkoli
     // als gewählter Saat, der Hinweis mit Resttagen und Ausweichbeet ungekürzt auf der Seitenkarte, das Vergleichsbeet
-    // ohne Hinweis, die Hinweise für Ölrettich und Phacelia, die Aussaat in der Pause, die Ursachen-Seite mit dem Abzug,
+    // ohne Hinweis, die Hinweise für Ölrettich und Phacelia, die Warnung im Zonenfenster vor dem Auftrag, die Aussaat in der Pause, die Ursachen-Seite mit dem Abzug,
     // das Laden und die Regeln für Bedienelemente. Das Ansehen der Beetfenster ändert den Spielstand nicht.
     IEnumerable<int> RotationChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Kohlpause";  // ↳ Benennt Fehlermeldungen dieser Probe.
@@ -63,6 +63,23 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Kohlpause.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Hinweise legen nichts an.
 
+        // Zonenfenster mit dem Beet in der Pause und dem Ausweichbeet: Die Warnung steht vor dem Auftrag unter der Saatwahl (BP-040.04).
+        Open("zones");yield return 0;  // ↳ Öffnet die Mehrfachauswahl, ohne gespeicherte Zone mit leerer Auswahl.
+        GroupIds=[a.Id,free.Id];GroupCrop="radish";yield return 0;yield return 0;  // ↳ Markiert beide Beete wie mit dem Rahmen, Radieschen sind kein Kohl.
+        Must(Panel=="zones"&&Ui.ZoneWarning=="","Radieschen ohne Warnung");  // ↳ Radieschen zählen nicht als Kohl.
+        var calm=Ui.Faces.First(f=>f.Id=="Zone speichern").Bounds;  // ↳ Lage der Speichertaste ohne Warnung.
+        GroupCrop="broccoli";yield return 0;yield return 0;  // ↳ Brokkoli als Saat der Zone.
+        string expect=$"Kohlpause auf Beet {a.Id}, dort eine Gütestufe weniger";  // ↳ Derselbe Wortlaut wie in der Meldung nach dem Auftrag.
+        var moved=Ui.Faces.First(f=>f.Id=="Zone speichern").Bounds;  // ↳ Lage der Speichertaste unter der Warnung.
+        Must(Ui.ZoneWarning==expect&&moved.Position.Y>calm.Position.Y+15,$"Warnung im Zonenfenster · {Ui.ZoneWarning} · Speichern bei {calm.Position.Y:0} und {moved.Position.Y:0}");  // ↳ Nur das Beet mit Pause, die Taste rückt darunter.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Die tiefer gerückten Schaltflächen überlagern nichts.
+        Hit("Zone speichern");yield return 0;yield return 0;  // ↳ Speichert Auswahl und Saat.
+        Must(V.S.Zones.Count==1&&Ui.TipFor("Aussäen")==expect+".","Aussäen nennt die Kohlpause · "+Ui.TipFor("Aussäen"));  // ↳ Hinweis beim Zeigen auf den Auftrag.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Gespeicherte Zone mit Warnung.
+        Hit("Gruppierung auflösen");yield return 0;yield return 0;  // ↳ Löst die Probezone über das Fenster wieder auf.
+        Must(V.S.Zones.Count==0&&Ui.ZoneWarning=="",$"Zone aufgelöst · {V.S.Zones.Count} · {Ui.ZoneWarning}");  // ↳ Ohne Auswahl keine Warnung.
+        Open("");yield return 0;  // ↳ Schließt das Zonenfenster.
+
         // Brokkoli trotz Warnung: Die Ursachen-Seite nennt die Kohlpause mit ihrem Abzug.
         Crop="broccoli";Do(V.Buy("broccoli"));Do(V.Order("sow",roman,"broccoli"));a=Bed(roman);  // ↳ Aussaat in der Pause.
         Must(a.CabbagePause==V.Game.CabbageYear&&V.Game.CabbagePenalty(a)==1,"Aussaat in der Pause");  // ↳ Noch am Erntetag gesät.
@@ -78,7 +95,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Kohlpause.
         Must(a.CabbagePause==V.Game.CabbageYear&&V.Game.CabbagePenalty(a)==1&&a.CruciferDay>0,"Pause nach dem Laden");  // ↳ Beide Felder bleiben erhalten.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK KOHLPAUSE IM SPIEL · Beetfenster nach Romanesco nennt für Brokkoli {Game.PauseDays(V.Game.CabbageYear)} und Beet {free.Id} ohne Pause, ungekürzt · "+  // ↳ Meldet das Ergebnis.
-            $"Ausweichbeet ohne Hinweis · Ölrettich beginnt die Pause neu, Phacelia lässt sie laufen · Ursachen-Seite mit Kohlpause und Abzug wie im Kern · "+  // ↳ Hinweise und Ursache.
+            $"Ausweichbeet ohne Hinweis · Ölrettich beginnt die Pause neu, Phacelia lässt sie laufen · Zonenfenster warnt vor dem Auftrag nur für Beet {a.Id}, auch beim Zeigen auf Aussäen · "+  // ↳ Hinweise im Beet- und Zonenfenster.
+            $"Ursachen-Seite mit Kohlpause und Abzug wie im Kern · "+  // ↳ Hinweise und Ursache.
             $"Ansehen ohne Änderung, Laden mit Pause · {regions} Bedienbereiche geprüft");  // ↳ Spielstand und Bedienregeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof für die nächste Probe.
     }  // ↳ Ende von RotationChecks
