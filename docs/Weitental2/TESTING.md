@@ -2,13 +2,13 @@
 
 ## Geschichten der Dorfbewohner
 
-[Spielcode e704f577bf43](https://github.com/themakina/Bloom-Prosper/commit/e704f577bf4391d8bec34a2718658cf5d50207d26b25d5d72ca6fbab569159e6) · [Prüfstand 15d4b6760522](https://github.com/themakina/Bloom-Prosper/commit/15d4b67605226a0918278d3c2ac81e23aa69af269a76493a9671c698565a1860) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfgeschichten-S22-Linux.txt)
+[Spielcode d123e9fdecc0](https://github.com/themakina/Bloom-Prosper/commit/d123e9fdecc08356c6331d23fe9460757092a9627c724cfcd2f2aa6a0a8a95fd) · [Prüfstand 720ccd227983](https://github.com/themakina/Bloom-Prosper/commit/720ccd227983b1ccfe003df0beb313bd733662b40daf4369d5c1ec2c90a407ad) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfgeschichten-Sammlung22-Linux.txt)
 
 ```bash
-bash native/Tools/einzelnachweis.sh . Dorfgeschichten-S22-Linux.txt 'Geschichten der Dorfbewohner (BP-058.19) mit 15 Kapiteln je Person, 137 Fassungen nach den Entscheidungen des Hofs und 44 Bitten, Seite Geschichte in Freunde im Dorf, auf dem Stand der Sammellandung 22 unter Linux. Windows und persönliche Abnahme offen.'
+bash native/Tools/einzelnachweis.sh . Dorfgeschichten-Sammlung22-Linux.txt 'Geschichten der Dorfbewohner (BP-058.19) mit 15 Kapiteln je Person, 137 Fassungen nach den Entscheidungen des Hofs und 44 Bitten, Seite Geschichte in Freunde im Dorf, auf dem Landestand der Sammellandung 22 unter Linux. Windows und persönliche Abnahme offen.'
 ```
 
-In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.19 auf dem Stand der [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne). Er hat 1392 OK-Zeilen, zwei mehr als der Sammellauf ohne seine Grafikprobe mit 1390. Neu sind `OK DORFGESCHICHTEN` und `OK DORFGESCHICHTEN IM FENSTER`. In **Freunde im Dorf** zählt die Probe der Freundschaft 317 statt 312 Bedienflächen ohne Überlagerung und die Probe des Tagesablaufs 208 statt 207 Flächen, weil der Umschalter **Geschichte** neben der Stufe dazukommt. Die Formatprobe der Schaltflächen prüft 39518 statt 39509 Ziele. `OK DAUERLAUF` bleibt mit 84 Ernten und 237 verkauften Stück gleich, die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.19 auf dem Landestand der [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne). Er hat 1392 OK-Zeilen, zwei mehr als der Sammellauf ohne seine Grafikprobe mit 1390. Neu sind `OK DORFGESCHICHTEN` und `OK DORFGESCHICHTEN IM FENSTER`. In **Freunde im Dorf** zählt die Probe der Freundschaft 317 statt 312 Bedienflächen ohne Überlagerung und die Probe des Tagesablaufs 208 statt 207 Flächen, weil der Umschalter **Geschichte** neben der Stufe dazukommt. Die Formatprobe der Schaltflächen prüft 39518 statt 39509 Ziele. `OK DAUERLAUF` bleibt mit 84 Ernten und 237 verkauften Stück gleich, die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
 
 ### Drei Geschichten in 15 Kapiteln je Person
 
