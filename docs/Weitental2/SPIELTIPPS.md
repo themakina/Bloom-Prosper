@@ -2355,6 +2355,8 @@ Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst
 
 **Zeigen** · **Zentrieren** im Objektfenster, **Zeigen** unter den Möglichkeiten am Hof oder in der Talgeschichte, **Beet zeigen** der Einstiegshilfe, **H** für den Hof und ein Klick auf die Minikarte drehen deinen Blick zum Ziel, solange es höchstens 40 Meter entfernt ist. Mit **W** gehst du dann direkt darauf zu. Weiter entfernte Ziele, etwa den Fachmarkt vom Hof aus, zeigt die Hofansicht von oben. Steht eine Wand oder Hecke dazwischen, zeigt dir der Blick nur die Richtung.
 
+**Hilfe** · **F1** erklärt dir in der Ego-Ansicht Gehen, Blick, die Klicks am Fadenkreuz und den Weg zurück. Unter **Hilfe → Möglichkeiten am Hof** führt **Ego-Ansicht** direkt hinein.
+
 **Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls, **H** nur, wenn das Wohnhaus weiter als 40 Meter entfernt ist. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
 
 ## Weitere Spielhilfen
