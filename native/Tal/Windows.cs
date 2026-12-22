@@ -252,7 +252,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{(!App.Staff&&V.HasBarrow?"Schubkarre":"Korb")}   ·   {V.TransportLimit(App.Staff)} Stück",1135,257,233,17,Sub,false,false,true);  // ↳ Ruft T auf
         if(V.Shift){  // ↳ Führt den Zweig aus, wenn V.Shift
             ChoiceButton(953,291,190,43,S.Name,()=>SelectSeller(false),!App.Staff,true,true);  // ↳ Ruft ChoiceButton auf
-            ChoiceButton(1151,291,217,43,$"Mira   ·   {4-S.Trips} Wege",()=>SelectSeller(true),  // ↳ Ruft ChoiceButton auf
+            ChoiceButton(1151,291,217,43,$"Mira   ·   {Many(4-S.Trips,"Weg","Wege")}",()=>SelectSeller(true),  // ↳ Mira mit ihren übrigen Wegen, „1 Weg“ in der Einzahl (BP-105.06).
                 blocked:(S.Trips<4)?null:"Mira hat ihre vier Fahrten verbraucht. Übernimm selbst oder warte auf die nächste Schicht.",selected:App.Staff,dark:true);  // ↳ Übergibt (S.Trips<4)?null:"Mira hat ihre vier…
         }else Button(953,291,415,43,"Mira buchen   ·   4 Wege heute   ·   18,00 €",()=>{if(App.Act(V.Hire(),true))SelectSeller(true);},  // ↳ Ende von Bedingung V.Shift
             blocked:(F.Money>=Valley.ShiftCost)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",dark:true,size:17,advice:V.Spending(Valley.ShiftCost)+" Die Schicht endet um Mitternacht.");  // ↳ Übergibt (F.Money>=Valley.ShiftCost)?null:$"Es…
@@ -569,7 +569,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(506,311,584,120,new("e5ece5"),11);  // ↳ Ruft Box auf
             T($"{old.Name}   ·   {old.Village}",527,340,538,22,Green,false,true);  // ↳ Ruft T auf
             T($"Tag {old.Day}   ·   {old.Minute/60:00}:{old.Minute%60:00} Uhr   ·   {Euro.Show(old.Cash)}",527,375,538,19,Ink);  // ↳ Ruft T auf
-            T($"{old.Goods} Stück im Bestand   ·   {old.Jobs} Arbeitsschritte offen",527,406,538,17,Ink);  // ↳ Ruft T auf
+            T($"{old.Goods} Stück im Bestand   ·   {Many(old.Jobs,"Arbeitsschritt","Arbeitsschritte")} offen",527,406,538,17,Ink);  // ↳ Bestand und offene Arbeitsschritte in passender Einzahl (BP-105.06).
             Hint("Eine Kopie auf einem freien Platz lässt den aktuellen Hof und die Sicherung unverändert. Mit Laden kannst du dort weiterspielen.",512,466,572,Fade,18,26);  // ↳ Ruft Hint auf
             int count=0;  // ↳ Initialisiert count mit 0
             for(int i=1;i<=3;i++)if(i!=old.Slot&&!App.UsedSlots[i]){  // ↳ Wiederholt den Schritt, solange i<=3

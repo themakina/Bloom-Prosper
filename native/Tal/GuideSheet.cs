@@ -161,7 +161,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(V.Cart?.Lines.Count>0)return ("checkout","Ware reserviert · Summe und Heimweg prüfen");  // ↳ Liefert ("checkout","Ware reserviert · Summe und…, falls V.Cart?.Lines.Count>0
         if(V.CreditWarning() is {} bill)return ("bank",bill);  // ↳ Liefert ("bank",bill), falls V.CreditWarning() is {} bill
         if(DueToday>0)return ("night",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");  // ↳ Liefert ("night",$"{DueToday} Stück heute fällig ·…, falls DueToday>0
-        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");  // ↳ Liefert ("inventory",$"Nur {V.Capacity-V.Stock}…, falls V.Capacity-V.Stock<=3
+        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {Many(V.Capacity-V.Stock,"Platz","Plätze")} frei · Vorräte prüfen");  // ↳ Knappes Lager mit „1 Platz“ in der Einzahl (BP-105.06).
         if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");  // ↳ Liefert ("coop","Versorgung prüfen · im Stall…, falls MissingCare>0
         var saline=V.SaltyBed();  // ↳ Initialisiert saline mit V.SaltyBed()
         if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");  // ↳ Liefert ("soil",Valley.Content.Goods[saline.Crop]…, falls saline!=null

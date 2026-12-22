@@ -501,7 +501,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string capacity=route.Capacity switch{Valley.HandLimit=>"Hand",Valley.BasketLimit=>"Korb",_=>"Schubkarre"};  // ↳ Initialisiert capacity mit den passenden Fall für route.Capacity
         T($"{capacity}    ·    {route.Capacity} Stück   /   {route.Kg} kg   /   {route.Litres} l",1061,516,391,16,Ink);  // ↳ Ruft T auf
         if(route.Loads.Length>0){  // ↳ Führt den Zweig aus, wenn route.Loads.Length>0
-            T($"{route.Loads.Length} Wege   ·   {Metric(route.Metres)} m   ·   ca. {Math.Ceiling(route.Minutes)} Min.",1061,545,390,17,Green);  // ↳ Ruft T auf
+            T($"{Many(route.Loads.Length,"Weg","Wege")}   ·   {Metric(route.Metres)} m   ·   ca. {Math.Ceiling(route.Minutes)} Min.",1061,545,390,17,Green);  // ↳ Wege, Strecke und Dauer der Abholung, „1 Weg“ in der Einzahl (BP-105.06).
             var load=route.Loads[0];  // ↳ Initialisiert load mit route.Loads[0]
             T($"Erste Ladung   {load.Units} Stück   ·   {Metric(load.Grams/1000d)} kg",1061,574,390,16,Ink);  // ↳ Ruft T auf
         }  // ↳ Ende von Bedingung route.Loads.Length>0
@@ -521,7 +521,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(App.Act(V.Checkout(checkout),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}  // ↳ Führt den Zweig aus, wenn App.Act(V.Checkout(checkout),true)
             },false,checkout.Block=="",18,"Fachmarkt bezahlen",checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");  // ↳ Ende von anonyme Funktion
         }else if(staffPickup&&!V.Shift){  // ↳ Ende von Bedingung !paid
-            Hint(route.Block!=""?route.Block:$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.",1061,612,386,Ink,17,22);  // ↳ Ruft Hint auf
+            Hint(route.Block!=""?route.Block:$"Noch {Many(4-S.Trips,"Weg","Wege")} in Miras Schicht. Rest bleibt im Markt.",1061,612,386,Ink,17,22);  // ↳ Sperrgrund oder Miras übrige Wege in passender Einzahl (BP-105.06).
             bool afford=F.Money>=Valley.ShiftCost;  // ↳ Initialisiert afford mit F.Money>=Valley.ShiftCost
             Brief("Schicht buchen",new(For:"Mira · heute bis zu vier Marktwege",  // ↳ Ruft Brief auf
                 Cost:Euro.Show(Valley.ShiftCost)+(afford?"   ·   danach "+Euro.Show(F.Money-Valley.ShiftCost):""),  // ↳ Übergibt Euro.Show(Valley.ShiftCost)+(afford?" ·…
@@ -533,7 +533,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 blocked:afford?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",control:"Schicht buchen");  // ↳ Übergibt afford?null:$"Es fehlen {Bloom.Euro.Show…
         }else{  // ↳ Ende von Bedingung staffPickup&&!V.Shift
             Hint(route.Block!=""?route.Block:giving?"Das Geld kommt bei der Abgabe am Markt. Beenden kannst du die Rückgabe an der Ausgabe.":  // ↳ Ruft Hint auf
-                staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);  // ↳ Ergänzt die Argumente von Hint
+                staffPickup?$"Noch {Many(4-S.Trips,"Weg","Wege")} in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);  // ↳ Miras übrige Wege in passender Einzahl oder der Hinweis zur Entladung (BP-105.06).
             if(route.Loads.Length>1)SwitchButton(1061,665,388,38,"Nur eine Fahrt",()=>oneLoad=!oneLoad,oneLoad,size:16,control:"Teilabholung",  // ↳ Ruft SwitchButton auf, falls route.Loads.Length>1
                 advice:oneLoad?"Es wird nur die erste Ladung geholt. Der Rest bleibt bezahlt am Markt.":"Alle Ladungen werden nacheinander geholt.");  // ↳ Übergibt oneLoad?"Es wird nur die erste Ladung…
             Button(1061,718,388,48,giving?"Rückgabe fortsetzen":"Abholung starten",()=>{  // ↳ Bietet „Abholung starten“ als Aktion an
