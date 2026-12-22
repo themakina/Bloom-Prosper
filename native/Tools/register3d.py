@@ -1598,6 +1598,11 @@ LOG.update(Egopad="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
 PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks und Knöpfe im Client.
 EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-100.09: Zeigen aus der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egozeigen="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egozeigen="Spiel")  # ↳ Bedienwege über Objektfenster, Taste und Minikarte im Client.
+EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
