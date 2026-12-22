@@ -2281,62 +2281,70 @@
           "results": "108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878",
+      "results": "f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8",
+      "supplement": [
+        "Bedienung-Pakete8bis11-Linux.txt",
+        "Fensteroptik5-Linux.txt",
+        "Fensteroptik6-Linux.txt",
+        "Hilfe-Mischkultur-Sitzplatz-Linux.txt",
+        "Hilfe-Wetter-Boden-Viertel-Linux.txt",
+        "Landkarte-Linux.txt",
+        "Raeucherkammer-Linux.txt",
+        "Tierwertungen-Linux.txt",
+        "Sammlung20-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Pakete8bis11-Linux.txt": {
+          "platform": "Linux",
+          "code": "b02ddcc013e4cd9639cedebca00e13cd825e853823e1357aabd1d1c0b7ec4082",
+          "results": "9a32a71e40d2927cd65be5e4f9ed04624024ea982e8dc58709af56e459585fdc"
+        },
+        "Fensteroptik5-Linux.txt": {
+          "platform": "Linux",
+          "code": "90d93b8f163f6d11d6e03de37b9350a006561e855f8872b837a96e83731113a0",
+          "results": "a2aa27d3fdadada98580d459af6b2b2e3ac1dddb607f2a29606d51b5375bac95"
+        },
+        "Fensteroptik6-Linux.txt": {
+          "platform": "Linux",
+          "code": "e4ef58f38162c2f17c12e939921547c62e33b7cfaab4d24507dd3ec58196fb03",
+          "results": "4bf3ddcb5622e93db7fcdd82fe475687bd92e83b62c5e7c9f76ed148ac168996"
+        },
+        "Hilfe-Mischkultur-Sitzplatz-Linux.txt": {
+          "platform": "Linux",
+          "code": "9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf",
+          "results": "a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a"
+        },
+        "Hilfe-Wetter-Boden-Viertel-Linux.txt": {
+          "platform": "Linux",
+          "code": "421a9858963b691aaa639fcc0c14ba50512cfd926d83aef4cb50c3e05edf6667",
+          "results": "6bc486fe61179844335ff8648bb1d12e347531fc28d454c05c8497193db8cf0a"
+        },
+        "Landkarte-Linux.txt": {
+          "platform": "Linux",
+          "code": "a186f22a68901d2091f47d1aff0cce529467ff33ec1bd2b5dad05f838bfc4f3b",
+          "results": "f3cf1c2009e6b2ec7e80d090f0129598101737adcbc866887c8ac8cfc157e454"
+        },
+        "Raeucherkammer-Linux.txt": {
+          "platform": "Linux",
+          "code": "26be587fe4e39101200d2168c36b22c00554b6bf714da281ef5ae767767ec5c2",
+          "results": "f0b618420e1117ab96c08e050be1ba536d3c2ef47362524d82340a1ddd042b28"
+        },
+        "Tierwertungen-Linux.txt": {
+          "platform": "Linux",
+          "code": "9d6126a9e824b12b883500ee89cf3f49e70708a7ac8c967474d3ec6e08665e2e",
+          "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878",
-  "results": "f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8",
+  "code": "d50b9dcbc6847a282483e3b1f8d87f4626debe3a00cf92166a57cfbef490eac7",
+  "results": "2fbfaa3f6b23b278adb6e87fc487d5107aff6f8e1e6907fd9e906e6bff98b3a6",
   "supplement": [
-    "Bedienung-Pakete8bis11-Linux.txt",
-    "Fensteroptik5-Linux.txt",
-    "Fensteroptik6-Linux.txt",
-    "Hilfe-Mischkultur-Sitzplatz-Linux.txt",
-    "Hilfe-Wetter-Boden-Viertel-Linux.txt",
-    "Landkarte-Linux.txt",
-    "Raeucherkammer-Linux.txt",
-    "Tierwertungen-Linux.txt",
-    "Sammlung20-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Pakete8bis11-Linux.txt": {
-      "platform": "Linux",
-      "code": "b02ddcc013e4cd9639cedebca00e13cd825e853823e1357aabd1d1c0b7ec4082",
-      "results": "9a32a71e40d2927cd65be5e4f9ed04624024ea982e8dc58709af56e459585fdc"
-    },
-    "Fensteroptik5-Linux.txt": {
-      "platform": "Linux",
-      "code": "90d93b8f163f6d11d6e03de37b9350a006561e855f8872b837a96e83731113a0",
-      "results": "a2aa27d3fdadada98580d459af6b2b2e3ac1dddb607f2a29606d51b5375bac95"
-    },
-    "Fensteroptik6-Linux.txt": {
-      "platform": "Linux",
-      "code": "e4ef58f38162c2f17c12e939921547c62e33b7cfaab4d24507dd3ec58196fb03",
-      "results": "4bf3ddcb5622e93db7fcdd82fe475687bd92e83b62c5e7c9f76ed148ac168996"
-    },
-    "Hilfe-Mischkultur-Sitzplatz-Linux.txt": {
-      "platform": "Linux",
-      "code": "9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf",
-      "results": "a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a"
-    },
-    "Hilfe-Wetter-Boden-Viertel-Linux.txt": {
-      "platform": "Linux",
-      "code": "421a9858963b691aaa639fcc0c14ba50512cfd926d83aef4cb50c3e05edf6667",
-      "results": "6bc486fe61179844335ff8648bb1d12e347531fc28d454c05c8497193db8cf0a"
-    },
-    "Landkarte-Linux.txt": {
-      "platform": "Linux",
-      "code": "a186f22a68901d2091f47d1aff0cce529467ff33ec1bd2b5dad05f838bfc4f3b",
-      "results": "f3cf1c2009e6b2ec7e80d090f0129598101737adcbc866887c8ac8cfc157e454"
-    },
-    "Raeucherkammer-Linux.txt": {
-      "platform": "Linux",
-      "code": "26be587fe4e39101200d2168c36b22c00554b6bf714da281ef5ae767767ec5c2",
-      "results": "f0b618420e1117ab96c08e050be1ba536d3c2ef47362524d82340a1ddd042b28"
-    },
-    "Tierwertungen-Linux.txt": {
-      "platform": "Linux",
-      "code": "9d6126a9e824b12b883500ee89cf3f49e70708a7ac8c967474d3ec6e08665e2e",
-      "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4"
-    }
-  }
+    "Fundstellen-Linux.txt"
+  ]
 }

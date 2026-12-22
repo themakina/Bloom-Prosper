@@ -1877,7 +1877,7 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
 
-> **In Entwicklung auf main** · **Bienen, Schafe, Ziegen und Streifzüge** · Vier weitere Wertungen stehen am Ende der Liste. **Imkerei** steht auf der zweiten Seite, mit **Wertungen weiter** kommst du zu **Schäferei**, **Ziegenhaltung** und **Streifzüge**. Sie zählen geerntete Gläser Honig, geschorene Portionen Wolle, gemolkene Liter Milch und jeden Gang ins Umland, auch ohne Fund. Damit gibt es 138 Auszeichnungen in 39 Wertungen.
+> **In Entwicklung auf main** · **Bienen, Schafe, Ziegen und Streifzüge** · Vier weitere Wertungen folgen auf die älteren. **Imkerei** steht auf der zweiten Seite, mit **Wertungen weiter** kommst du zu **Schäferei**, **Ziegenhaltung** und **Streifzüge**. Sie zählen geerntete Gläser Honig, geschorene Portionen Wolle, gemolkene Liter Milch und jeden Gang ins Umland, auch ohne Fund.
 >
 > | Wertung | +1 Ansehen | +2 Ansehen | +3 Ansehen |
 > | --- | --- | --- | --- |
@@ -1887,6 +1887,8 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 > | Streifzüge | Aufbruch ins Umland · 1 Gang | Wanderer im Tal · 25 Gänge | Kenner des Umlands · 100 Gänge |
 >
 > Ein Volk bringt in einem guten Jahr knapp 90 Gläser, vier Schafe geben knapp 27 Portionen Wolle, eine Ziege bis zu 112 Liter Milch. Gibst du Volk oder Tiere ab oder baust Stand und Stall ab, bleiben Zähler und Stufen. Lädst du einen älteren Spielstand, trägt das Spiel bereits erreichte Stufen ohne Meldung mit dem Tag des Ladens nach.
+>
+> **Fundstücke und Sammlungen** · Dahinter folgen auf der dritten Seite zwei Wertungen für die Funde aus [verlassenen Orten](#was-liegt-hinter-dem-hofrand): **Fundstücke** mit Erster Fund ab 1, Fundgrube ab 10, Spürsinn ab 20 und Volle Vitrine ab 29 Stücken, **Sammlungen** mit Erste Sammlung ab 1, Sammlerstolz ab 3 und Heimatmuseum ab 5 vollständigen Sammlungen. Damit gibt es 145 Auszeichnungen in 41 Wertungen und bis zu 467 Punkte Ansehen.
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
