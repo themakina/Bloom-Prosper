@@ -158,7 +158,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(655,row,774,41,new Color("e4eee7"),9);  // ↳ Ruft Box auf
             T($"Tag {e.Day}   {e.Minute/60:00}:{e.Minute%60:00}",670,row+21,118,15,Fade);  // ↳ Ruft T auf
             T(DecisionNames.Title(e.Action),794,row+21,172,16,Ink,false,true);  // ↳ Ruft T auf
-            T(e.Label,972,row+21,300,15,Ink);  // ↳ Ruft T auf
+            Gist(e.Label,972,row+21,300,15,Ink);  // ↳ Lange Angaben enden vor einem „ · “, der volle Text steht am Zeiger (BP-105.05).
             T(DecisionNames.Source(e),1278,row+21,138,15,e.Changed?Rust:Green,false,false,true);  // ↳ Ruft T auf
             row+=47;  // ↳ Ergänzt row um 47
         }  // ↳ Ende von Zählschleife

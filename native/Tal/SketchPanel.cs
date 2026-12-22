@@ -291,7 +291,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ChoiceButton(Left,539,168,37,"Frei",()=>App.AlignPath(true),blockedMode,App.FreeStraight,size:16,advice:"Setzt Enden und Zwischenpunkte zentimetergenau.");  // ↳ Zeigt die freie Ausrichtung mit ihren genauen Punkten.
             ChoiceButton(Left+176,539,171,37,"Raster",()=>App.AlignPath(false),blockedMode,!App.FreeStraight,size:16,advice:"Verwendet ganze Meterfelder einschließlich beider Enden.");  // ↳ Erhält die bisherige Zeichenweise auf Wunsch.
         }  // ↳ Ende der Ausrichtungswahl.
-        T(App.RoadHint!=""?App.RoadHint:"Strecke auf der Wiese ziehen",Left,648,Span,15,App.RoadOK||App.RoadHint==""?Ink:Rust,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        Twofold(App.RoadHint!=""?App.RoadHint:"Strecke auf der Wiese ziehen",Left,648,Span,15,App.RoadOK||App.RoadHint==""?Ink:Rust,true,19,14);  // ↳ Hinweis zur aktuellen Auswahl, lange Angaben in zwei Zeilen über den Tasten (BP-105.05).
         bool pending=App.Chord!=null||App.Draft!=null;  // ↳ Initialisiert pending mit App.Chord!=null||App.Draft!=null
         Button(Left,678,132,42,pending?"Verwerfen":"Rücknahme",()=>{if(App.Nodes&&App.Draft!=null)App.ResetDrawing();else App.UndoDrawing();},  // ↳ Zeigt „Verwerfen“ mit der zugehörigen Bedienaktion.
             blocked:(pending||V.CanUndoLine)?null:"Es gibt keine Kurve oder neue Strecke zum Zurücknehmen.",size:16,control:pending?"Kurve abbrechen":"Bau zurücknehmen");  // ↳ Übergibt (pending||V.CanUndoLine)?null:"Es gibt…

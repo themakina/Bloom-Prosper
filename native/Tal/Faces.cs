@@ -100,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
-        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();overlayInk=int.MaxValue;paneInk=0;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
+        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();overlayInk=int.MaxValue;paneInk=0;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
@@ -459,8 +459,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");  // ↳ Initialisiert PenMarks mit System.Buffers.SearchValues.Create…
     static string PenKey(char c)=>c switch{'→'=>"arrow",'←'=>"arrowleft",'↑'=>"up",'↓'=>"down",'↗'=>"open",'✓'=>"check",'★'=>"star",'●'=>"dot",_=>"shift"};  // ↳ PenKey liefert den passenden Fall für c
-    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align)=>  // ↳ Write liefert WriteSized(font,text,x,y,w,Math.Min(size+3…
-        WriteSized(font,text,x,y,w,Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f)),TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);  // ↳ Ruft WriteSized auf
+    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Schreibt eine Zeile von T in der gewählten Textgröße.
+        bool cut=WriteSized(font,text,x,y,w,Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f)),TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);  // ↳ Verkleinert bis 13 Punkte und kürzt erst danach mit „…“.
+        if(cut)cutInk.Add((inked.Count-1,text));  // ↳ WriteSized hat die Zeile eben als letzte in inked gemerkt. Die Regel „Zeile gekürzt“ nennt sie mit vollem Text (BP-105.05).
+        return cut;  // ↳ Liefert, ob gekürzt wurde.
+    }  // ↳ Ende von Write
     // Schreibt eine Zeile. Pfeile, Haken, Sterne und Punkte sind eigene
     // Federzeichen und keine Ersatzglyphen einer Systemschrift.
     bool WriteSized(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align,bool toned=false){  // ↳ Definiert WriteSized mit Rückgabetyp bool
@@ -487,6 +490,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Beschriftete Flächen dieses Bildes in Bildschirmkoordinaten. Die Sprechblase des Lernwegs meidet sie (BP-136.07).
     // Die Liste behält ihre Größe von Bild zu Bild, so entsteht im Leerlauf keine neue Zuweisung.
     readonly List<Rect2> inked=[];  // ↳ Wird in BeginFaces und vor großen Fenstern geleert.
+    // Zeilen von T in diesem Bild, die auch in 13 Punkten nicht passten und mit „…“ enden: Platz in inked und voller Text (BP-105.05).
+    readonly List<(int Ink,string Text)> cutInk=[];  // ↳ Wird mit inked geleert und behält seine Größe von Bild zu Bild.
     // Anzahl der Beschriftungen vor Zeiger, Hinweis und Fokusring. Was danach kommt, liegt bewusst über dem Fenster und zählt in der Regelprüfung nicht.
     int overlayInk=int.MaxValue;  // ↳ int.MaxValue, solange in diesem Bild noch keine Zeigerschicht begonnen hat.
     // Erste Beschriftung des Seitenfensters. Marken der Hofansicht davor liegen unter dem Fenster und zählen in der Regelprüfung nicht.
@@ -680,7 +685,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool flat=r.Size.Y<50;  // ↳ Initialisiert flat mit r.Size.Y<50
         Sign(failure?"error":"leaf",r.Position.X+28,r.GetCenter().Y,flat?22:26,tint);  // ↳ Ruft Sign auf
         if(failure)Frame(r,Fault,Botanical.Panel,2);  // ↳ Ruft Frame auf, falls failure
-        T(text,r.Position.X+51,r.GetCenter().Y,r.Size.X-67,flat?17:18,failure?Fault:Milk,true);  // ↳ Ruft T auf
+        Twofold(text,r.Position.X+51,r.GetCenter().Y,r.Size.X-67,flat?17:18,failure?Fault:Milk,true,flat?16:19,flat?14:15);  // ↳ Lange Meldungen in zwei Zeilen statt mit „…“ (BP-105.05).
     }  // ↳ Ende von Toast
     // Meldung über einem großen Fenster: im freien Streifen unter dem Fenster, sonst darüber.
     // Ist der Streifen schmal, wird die Meldung flacher. So verdeckt sie keine Schaltfläche

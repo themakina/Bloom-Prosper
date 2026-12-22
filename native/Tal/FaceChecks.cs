@@ -85,6 +85,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(pane.HasPoint(inked[j].GetCenter())&&text.Intersects(InkCore(inked[j])))  // ↳ Die Schriftkörper zweier Zeilen überlagern sich.
                         faceIssues.Add($"Text über Text · {view} · {inked[i]} / {inked[j]}");  // ↳ Nennt beide Lagen.
             }  // ↳ Ende der Zeilen.
+            // Im Fenster und in seiner Meldung endet keine Zeile mit „…“. Passt eine Zeile auch in 13 Punkten nicht, helfen schmalere
+            // Abstände, ein kürzerer Text, zwei Zeilen (Twofold), eine gezählte Liste (Listed) oder eine Kurzfassung am Satzende mit
+            // vollem Text am Zeiger (Gist). Lange Meldungen stehen deshalb in zwei Zeilen.
+            foreach(var (ink,text) in cutInk)  // ↳ Jede Zeile, die T in diesem Bild gekürzt hat.
+                if(ink>=firstInk&&ink<inks&&(pane.HasPoint(inked[ink].GetCenter())||ToastShown&&ToastRect.Intersects(inked[ink])))  // ↳ Im Fenster oder in seiner Meldung, vor der Zeigerschicht.
+                    faceIssues.Add($"Zeile gekürzt · {view} · {text}");  // ↳ Nennt Ansicht und vollen Text (BP-105.05).
         }  // ↳ Ende der Textregeln.
         foreach(var f in faces){  // ↳ Verarbeitet jedes f aus faces
             if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))  // ↳ Ergänzt $"Kleine Trefferfläche · {view}… in faceIssues, falls f.Hit>=0&&Math.Min(f.Bounds.Size.X,f…

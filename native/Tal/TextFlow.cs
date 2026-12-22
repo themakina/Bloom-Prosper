@@ -46,4 +46,48 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         rows.Add(line);  // ↳ Die letzte Zeile, auch wenn sie leer ist.
         return rows;  // ↳ Zeilen in Lesereihenfolge.
     }  // ↳ Ende von Rows
+    // Eine Zeile, bei Enge zwei (UI_STANDARD): Erst wird die Schrift kleiner. Passt der Text auch in 13 Punkten nicht, bricht er
+    // einmal um. Beide Zeilen stehen um y im Abstand step in der Größe small. Die Trennstelle merkt Wrapped je Text (BP-105.06).
+    void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15){  // ↳ Für Hinweise und Meldungen mit Platz für eine zweite Zeile.
+        if(Body.GetStringSize(text,fontSize:13).X<=w){T(text,x,y,w,size,c,center);return;}  // ↳ Passt verkleinert in eine Zeile wie bisher.
+        var (first,rest)=Wrapped(text,w,small);  // ↳ Gemerkte Trennstelle, Einheiten bleiben bei ihrer Zahl.
+        if(rest==null){T(first,x,y,w,size,c,center);return;}  // ↳ Ein einzelnes überlanges Wort bleibt in einer Zeile.
+        T(first,x,y-step*.5f,w,small,c,center);  // ↳ Erste Zeile über der Mitte.
+        T(rest,x,y+step*.5f,w,small,c,center);  // ↳ Zweite Zeile darunter.
+    }  // ↳ Ende von Twofold
+    // Kurzfassung einer Zeile: Passt der Text auch in 13 Punkten nicht, endet er am letzten ganzen Satz oder vor dem letzten „ · “,
+    // das noch passt. Der volle Text steht am Zeiger wie bei einer gekürzten Zeile. So endet keine Zeile mitten im Wort (BP-105.06).
+    // Die Kurzfassung wird je Text und Breite gemerkt, beim Zeichnen entsteht keine neue Zeichenkette.
+    readonly Dictionary<(string text,int width),string> gists=[];  // ↳ Gemerkte Kurzfassungen.
+    void Gist(string text,float x,float y,float w,int size,Color c,bool right=false){  // ↳ Für Listenzeilen und Kopfzeilen mit genau einer Zeile.
+        string shown=GistOf(text,w);  // ↳ Ganzer Text oder Kurzfassung.
+        if(shown.Length<text.Length&&ScreenRect(new Rect2(x,y-size*.72f,w,size*1.44f)).HasPoint(hoverPoint))clippedAtPointer=text;  // ↳ Den vollen Text zeigt der Hinweis am Zeiger.
+        T(shown,x,y,w,size,c,false,false,right);  // ↳ Zeichnet die Zeile.
+    }  // ↳ Ende von Gist
+    internal string GistOf(string text,float w){  // ↳ Für Zeichnen und Proben.
+        var key=(text,(int)w);  // ↳ Text und Breite.
+        if(gists.TryGetValue(key,out var held))return held;  // ↳ Schon gemerkt.
+        if(gists.Count>256)gists.Clear();  // ↳ Hält den Speicher klein.
+        string fit=text;  // ↳ Beginnt mit dem ganzen Text.
+        while(Body.GetStringSize(fit,fontSize:13).X>w){  // ↳ Solange auch die kleinste Schrift nicht reicht.
+            int stop=fit.LastIndexOf(". ",StringComparison.Ordinal),part=fit.LastIndexOf(" ·",StringComparison.Ordinal);  // ↳ Letztes Satzende und letzter Trenner.
+            int cut=Math.Max(stop<0?-1:stop+1,part);  // ↳ Die spätere Stelle zuerst, ein Satz behält seinen Punkt.
+            if(cut<=0)break;  // ↳ Ohne Stelle bleibt der Text, WriteSized kürzt ihn und die Regel „Zeile gekürzt“ meldet ihn.
+            fit=fit[..cut].TrimEnd(' ','·');  // ↳ Entfernt den hinteren Teil samt Trenner.
+        }  // ↳ Ende der Kürzung
+        return gists[key]=fit;  // ↳ Merkt das Ergebnis.
+    }  // ↳ Ende von GistOf
+    // Namensliste in einer Zeile: so viele Namen, wie hinter lead in 13 Punkten passen, danach „und 7 weitere“. Mit season ab 0
+    // nur die Waren dieser Jahreszeit. Gemerkt je Liste, Jahreszeit und Breite, die Namen entstehen nur beim ersten Zeichnen (BP-105.06).
+    readonly Dictionary<(string key,int season,int width),string> listed=[];  // ↳ Gemerkte Listenzeilen.
+    internal string Listed(string key,int season,string lead,string[] goods,float w)=>  // ↳ Für Klassen der Dorfschau und Schwerpunkte, auch für die Lesbarkeitsprobe.
+        listed.TryGetValue((key,season,(int)w),out var held)?held:ListedLine(key,season,lead,goods,w);  // ↳ Gemerkte Zeile ohne neuen Speicher, sonst einmal neu.
+    string ListedLine(string key,int season,string lead,string[] goods,float w){  // ↳ Eigene Methode: Die Auswahl nach Jahreszeit entsteht so nur beim ersten Zeichnen, nicht in jedem Bild.
+        if(listed.Count>64)listed.Clear();  // ↳ Wenige Listen und Breiten.
+        var names=goods.Where(k=>season<0||ShowBook.InSeason(k,season)).Select(k=>Valley.Content.Goods[k].Name).ToArray();  // ↳ Namen aus dem Warenkatalog.
+        string line=lead+string.Join(", ",names);  // ↳ Zuerst alle Namen.
+        for(int n=names.Length-1;n>0&&Body.GetStringSize(line,fontSize:13).X>w;n--)  // ↳ Ein Name weniger, solange die Zeile auch klein nicht passt.
+            line=lead+string.Join(", ",names[..n])+(names.Length-n==1?" und ein weiterer":$" und {names.Length-n} weitere");  // ↳ Der Rest wird gezählt.
+        return listed[(key,season,(int)w)]=line;  // ↳ Merkt die Zeile.
+    }  // ↳ Ende von ListedLine
 }  // ↳ Ende von Hud

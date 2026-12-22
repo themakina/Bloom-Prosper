@@ -2229,56 +2229,64 @@
           "results": "920df048e309bdd7ce5eb910809b4c09e35c4d5f406cd719685c4ecaeed52d9e"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160",
+      "results": "fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa",
+      "supplement": [
+        "Bedienung-Pakete67-Linux.txt",
+        "Fensterhilfe-Linux.txt",
+        "Fensteroptik4-Linux.txt",
+        "Katalognachweis-Linux.txt",
+        "Lernweg-Beete-Linux.txt",
+        "Spiellogik3-Linux.txt",
+        "Talbachkueche-Linux.txt",
+        "Sammlung19-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Pakete67-Linux.txt": {
+          "platform": "Linux",
+          "code": "f191f1c73ef4a80a61c425b3eec25e6cf77b22a01c7b5956f0a38dc231d323f7",
+          "results": "a93fce7d18a16201db0dda6be38bad43aaa9ff6e7413ba6fe1740c8e83c3951a"
+        },
+        "Fensterhilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f",
+          "results": "5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f"
+        },
+        "Fensteroptik4-Linux.txt": {
+          "platform": "Linux",
+          "code": "cbebe9961cf1213b2b948ddd2a1b0bca094ccf86766dfbd917f464ec97c65ee9",
+          "results": "1bde444a60818bde6049c6cb526093c0f4264e4f2bddad66bd724e7d8fe92364"
+        },
+        "Katalognachweis-Linux.txt": {
+          "platform": "Linux",
+          "code": "8c583b90c7cb5ae7f564e49a41385992c2275a655214bcc6c32958e36c34af4e",
+          "results": "46880ac333e73153e614ca9172cea2cf6982d4349b94a5086bad28b9bbfcdc9f"
+        },
+        "Lernweg-Beete-Linux.txt": {
+          "platform": "Linux",
+          "code": "cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147",
+          "results": "e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a"
+        },
+        "Spiellogik3-Linux.txt": {
+          "platform": "Linux",
+          "code": "5f74c6b628679e6383209263f4506898c954754dd98b805ded245f37e8c3372e",
+          "results": "d63670c38b110c73d24c8b19f30d895d2c8714cabbdb910009cea4c0aad4b684"
+        },
+        "Talbachkueche-Linux.txt": {
+          "platform": "Linux",
+          "code": "d9c7d46e119a848aded8e9bf13313d15d2f3f74da818338e288aaf559b4894fa",
+          "results": "108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160",
-  "results": "fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa",
+  "code": "90d93b8f163f6d11d6e03de37b9350a006561e855f8872b837a96e83731113a0",
+  "results": "a2aa27d3fdadada98580d459af6b2b2e3ac1dddb607f2a29606d51b5375bac95",
   "supplement": [
-    "Bedienung-Pakete67-Linux.txt",
-    "Fensterhilfe-Linux.txt",
-    "Fensteroptik4-Linux.txt",
-    "Katalognachweis-Linux.txt",
-    "Lernweg-Beete-Linux.txt",
-    "Spiellogik3-Linux.txt",
-    "Talbachkueche-Linux.txt",
-    "Sammlung19-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Pakete67-Linux.txt": {
-      "platform": "Linux",
-      "code": "f191f1c73ef4a80a61c425b3eec25e6cf77b22a01c7b5956f0a38dc231d323f7",
-      "results": "a93fce7d18a16201db0dda6be38bad43aaa9ff6e7413ba6fe1740c8e83c3951a"
-    },
-    "Fensterhilfe-Linux.txt": {
-      "platform": "Linux",
-      "code": "57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f",
-      "results": "5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f"
-    },
-    "Fensteroptik4-Linux.txt": {
-      "platform": "Linux",
-      "code": "cbebe9961cf1213b2b948ddd2a1b0bca094ccf86766dfbd917f464ec97c65ee9",
-      "results": "1bde444a60818bde6049c6cb526093c0f4264e4f2bddad66bd724e7d8fe92364"
-    },
-    "Katalognachweis-Linux.txt": {
-      "platform": "Linux",
-      "code": "8c583b90c7cb5ae7f564e49a41385992c2275a655214bcc6c32958e36c34af4e",
-      "results": "46880ac333e73153e614ca9172cea2cf6982d4349b94a5086bad28b9bbfcdc9f"
-    },
-    "Lernweg-Beete-Linux.txt": {
-      "platform": "Linux",
-      "code": "cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147",
-      "results": "e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a"
-    },
-    "Spiellogik3-Linux.txt": {
-      "platform": "Linux",
-      "code": "5f74c6b628679e6383209263f4506898c954754dd98b805ded245f37e8c3372e",
-      "results": "d63670c38b110c73d24c8b19f30d895d2c8714cabbdb910009cea4c0aad4b684"
-    },
-    "Talbachkueche-Linux.txt": {
-      "platform": "Linux",
-      "code": "d9c7d46e119a848aded8e9bf13313d15d2f3f74da818338e288aaf559b4894fa",
-      "results": "108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040"
-    }
-  }
+    "Fensteroptik5-Linux.txt"
+  ]
 }
