@@ -31,7 +31,8 @@
       "name": "Blütenhonig",
       "section": "Lebensmittel",
       "links": [
-        "pack.klein"
+        "pack.klein",
+        "tier.biene"
       ],
       "source": "spiel",
       "description": "Ernte als Los mit Trachtgebiet. Abfüllung und Etikett dem Los zuordnen."

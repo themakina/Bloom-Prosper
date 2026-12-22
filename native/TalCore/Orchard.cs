@@ -72,6 +72,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Valley.Content.Goods["egg"].Base=7;  // ↳ Setzt Valley.Content.Goods["egg"]… auf 7
         Fishery.AddGoods(Content);  // ↳ Ruft Fishery.AddGoods mit Content auf
         AddWildflowers(Content);  // ↳ Wiesenblumen aus der eigenen Wiese, siehe Wildflowers.cs.
+        Apiary.AddGoods(Content);  // ↳ Honig und Wachs vom Bienenstand (BP-052.01), ohne Zufallszug in der Wochennachfrage.
         // Neue Baumfrüchte folgen der Wochennachfrage ohne Zufallszug, damit Wetter und Saatwürfe alter Höfe gleich bleiben.
         foreach(var t in TreeFruits)  // ↳ Verarbeitet jedes t aus TreeFruits
             if(!Valley.Content.Goods.TryAdd(t.Key,new Good{Name=t.Name,Latin=t.Latin,Family=t.Family,  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Valley.Content.Goods.TryAdd(t.Key,new…
@@ -80,7 +81,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Atlas=PlantAtlas.Install(Content);  // ↳ Setzt Atlas auf PlantAtlas.Install(Content)
         Library=BloomContent.Load(Content,Atlas);  // ↳ Setzt Library auf BloomContent.Load(Content,Atlas)
     }  // ↳ Ende von Valley
-    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||key==Wildflower||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key);  // ↳ Produce liefert Fishery.IsFish(key)||key=…
+    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||Apiary.IsGood(key)||key==Wildflower||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key);  // ↳ Hofware aus Teich, Stall, Bienenstand, Wiese, Obstgarten, Beet oder Küche.
     public FruitTree? Fruit(int id)=>S.Trees.Find(t=>t.Id==id);  // ↳ Fruit liefert S.Trees.Find(t=>t.Id==id)
     public static OrchardSpec? Variety(Site b)=>b.Cultivar is {} id?Library.Varieties[id].Orchard:null;  // ↳ Variety liefert je nach b.Cultivar is {} id entweder Library.Varieties… oder null
     public static string FruitName(string? id)=>id==null?"Apfelbaum":Library.Varieties[id].Name;  // ↳ FruitName liefert je nach id==null entweder "Apfelbaum" oder Library.Varieties…

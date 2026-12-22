@@ -82,7 +82,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
-                    (site.Kind is "bed" or "yard" or "pot" || ChairFinish.Linked(site.Kind) || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
+                    (site.Kind is "bed" or "yard" or "pot" || ChairFinish.Linked(site.Kind) || Valley.Plannable(site.Kind))), "Bauobjekt");  // ↳ Neue Bauten nur aus Bauplänen samt Bienenstand. Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
             if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
             if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
@@ -233,6 +233,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Valley.ValidateWorkshops(s,ids);  // ↳ Ruft Valley.ValidateWorkshops auf
         Valley.ValidateFlocks(s,ids);  // ↳ Ruft Valley.ValidateFlocks auf
         Valley.ValidatePools(s);  // ↳ Ruft Valley.ValidatePools mit s auf
+        Valley.ValidateApiary(s);  // ↳ Bienenstände, Völker und Honigbilanz (BP-052.01).
         foreach (var k in book.Goods.Keys)  // ↳ Verarbeitet jedes k aus book.Goods.Keys
             for (int q = 0; q < 3; q++)  // ↳ Wiederholt den Schritt, solange q < 3
                 Require(f.Stock(k, q) == counts.GetValueOrDefault((k, q)), "Chargensumme");  // ↳ Prüft „Chargensumme“
@@ -263,7 +264,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 if (r.Delta.ContainsKey(key)) { priced.Add(key); continue; }  // ↳ Führt den Zweig aus, wenn r.Delta.ContainsKey(key)
                 // Products added after the recorded day had no price on that day.
                 Require((r.Day < s.Packs!.Since || !priced.Contains(key)) && Valley.Library.Recipes.ContainsKey(key) ||  // ↳ Prüft „Fehlender Tagespreis“
-                        r.Day < s.Fishery!.Since && Fishery.IsProduct(key) ||  // ↳ Verknüpft die Teilausdrücke mit &&
+                        r.Day < s.Fishery!.Since && Fishery.IsProduct(key) || !priced.Contains(key) && Apiary.IsGood(key) ||  // ↳ Fische ab dem Teich, Honig und Wachs ab ihrem ersten Tagespreis im Spielstand.
                         (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key) || key == Valley.Wildflower), "Fehlender Tagespreis");  // ↳ Beetkulturen, Baumfrüchte und Wiesenblumen eines älteren Spielstands haben erst ab ihrem ersten Tagespreis eine Preisreihe.
             }  // ↳ Ende von Schleife über book.Goods.Keys
         }  // ↳ Ende von Schleife über f.Reports
@@ -393,6 +394,10 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     Require(i==0&&a.Jobs.Count==1&&v.ValidFishing(job),"Fischerei");  // ↳ Prüft „Fischerei“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool.StartsWith("fish_"…
+                if(Apiary.Job(job.Tool)){  // ↳ Arbeiten am Bienenstand (BP-052.01).
+                    Require(i==0&&a.Jobs.Count==1&&v.ValidBeeWork(job),"Imkerei");  // ↳ Nur die Spielfigur, allein und genau in der vorgemerkten Form.
+                    continue;  // ↳ Wechselt zum nächsten Durchlauf
+                }  // ↳ Ende der Arbeiten am Bienenstand.
                 if(job.Tool=="earth")continue; // Exact plan and time validated by ValidEarth.  // ↳ Wechselt zum nächsten Durchlauf, falls job.Tool=="earth"
                 if(job.Tool=="deliver")continue; // Exact order and quantities validated by ValidPayload.  // ↳ Wechselt zum nächsten Durchlauf, falls job.Tool=="deliver"
                 if(job.Tool=="return"){  // ↳ Führt den Zweig aus, wenn job.Tool=="return"

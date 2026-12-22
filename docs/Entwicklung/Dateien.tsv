@@ -525,6 +525,10 @@ native/Tal/Access.cs	Quelle	Godot-Client	Client	BP-133 BP-134 BP-138 BP-021 BP-0
 native/Tal/Access.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/AirCargoChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-046 BP-106	Quelltext	–
 native/Tal/AirCargoChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ApiaryChecks.cs	Quelle	Godot-Client	Clienttest	BP-052 BP-046 BP-054	Quelltext	–
+native/Tal/ApiaryChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ApiaryWindow.cs	Quelle	Godot-Client	Client	BP-052 BP-046 BP-054 BP-034	Quelltext	–
+native/Tal/ApiaryWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Architecture.cs	Quelle	Godot-Client	Client	BP-021 BP-018 BP-101	Quelltext	–
 native/Tal/Architecture.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Art/Fraunces.ttf	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
@@ -914,6 +918,8 @@ native/Tal/HavenModels.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quellt
 native/Tal/HavenModels.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Herbaceous.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
 native/Tal/Herbaceous.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HiveModel.cs	Quelle	Godot-Client	Client	BP-052 BP-046 BP-054 BP-034	Quelltext	–
+native/Tal/HiveModel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HouseFinish.cs	Quelle	Godot-Client	Client	BP-018 BP-021 BP-101	Quelltext	–
 native/Tal/HouseFinish.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HouseFinishChecks.cs	Quelle	Godot-Client	Clienttest	BP-018 BP-021 BP-101	Quelltext	–
@@ -1511,6 +1517,7 @@ native/Tal/project.godot	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
 native/TalCore/Activity.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-065 BP-030 BP-066 BP-115 BP-031 BP-043 BP-044 BP-068 BP-038 BP-021	Quelltext	–
 native/TalCore/AirCargo.cs	Quelle	Hofsimulation	Kern	BP-103 BP-046 BP-106	Quelltext	–
 native/TalCore/Airflow.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106 BP-018 BP-046	Quelltext	–
+native/TalCore/Apiary.cs	Quelle	Hofsimulation	Kern	BP-052 BP-046 BP-054 BP-034 BP-067	Quelltext	–
 native/TalCore/Assembly.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017 BP-018	Quelltext	–
 native/TalCore/Ausschluss.regex	Quelle	Hofsimulation	Katalog	BP-114 BP-123	UTF-8	–
 native/TalCore/Bargains.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
@@ -1727,6 +1734,7 @@ native/TalCore/Workshop.cs	Quelle	Hofsimulation	Kern	BP-070 BP-115 BP-131	Quellt
 native/TalCore/WorldActions.cs	Quelle	Hofsimulation	Kern	BP-134 BP-024 BP-021 BP-014	Quelltext	–
 native/TalCore/WormBin.cs	Quelle	Hofsimulation	Kern	BP-048 BP-041 BP-063	Quelltext	–
 native/TalCore/Zone.cs	Quelle	Hofsimulation	Kern	BP-033	Quelltext	–
+native/TalTests/ApiaryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-052 BP-046 BP-067	Quelltext	–
 native/TalTests/BalanceTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117 BP-071 BP-094	Quelltext	–
 native/TalTests/BearingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014	Quelltext	–
 native/TalTests/Bildvergleich.ps1	Quelle	Kernproben und Windows-Paket	Messwerkzeug	BP-117 BP-119 BP-120	Quelltext	–

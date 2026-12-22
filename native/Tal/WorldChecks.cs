@@ -43,7 +43,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var part in new[]{"Details öffnen","Hierher zoomen","Objekthilfe","×"})  // ↳ Verarbeitet jedes part aus new[]{"Details öffnen","Hierher zoomen"…
             if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");  // ↳ Ruft Refuse auf, falls inside.Count(h=>h.label==part)!=1
         if(inside.Count!=expected.Count+4+inside.Count(h=>h.label is "Markt besuchen" or "Fachmarkt und Abholung" or "Verkauf vorbereiten" or "Fischerei öffnen"  // ↳ Ruft Refuse auf, falls inside.Count!=expected.Count+4+inside…
-            or "Bewässerung planen" or "Hühner versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink))  // ↳ Ergänzt die Argumente von inside.Count
+            or "Bewässerung planen" or "Hühner versorgen" or "Bienen versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink))  // ↳ Bekannte Verweise der Karte, seit BP-052.01 auch der Weg ins Fenster der Imkerei.
             Refuse(name,"enthält unbekannte Schaltflächen");  // ↳ Ruft Refuse auf
     }  // ↳ Ende von AuditWorldMenu
     // The inspector button of a handgriff. A tool of the same name, such as "Ernten", keeps its own role.

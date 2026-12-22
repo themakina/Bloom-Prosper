@@ -83,6 +83,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             else Tell("Wähle das Möbel erneut.");  // ↳ Bei fehlender Zuordnung keine fremde Einzelkarte öffnen.
             return;  // ↳ Die allgemeine Gebäudekarte bleibt geschlossen.
         }  // ↳ Ende der Zuordnung.
+        if(b is {Kind:"hive",Owner:0}){Open("flock");Selected=id;TerracePart=-1;if(focus)Focus(b);return;}  // ↳ Ein Klick auf den eigenen Bienenstand öffnet das Fenster der Imkerei, die Gebäudekarte erreicht man von dort.
         Open("info");Selected=id;TerracePart=-1;  // ↳ Beim normalen Öffnen ist wieder das ganze Objekt ausgewählt.
         if(focus)Focus(b);  // ↳ Ruft Focus mit b auf, falls focus
     }  // ↳ Ende von Inspect

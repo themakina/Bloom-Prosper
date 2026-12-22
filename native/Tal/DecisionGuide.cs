@@ -49,7 +49,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {wall.Part} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price)} für Material und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
             "Je Quadratmeter 0,85 € für die Arbeit. Ein Liter Lasur kostet 4,00 € und reicht für 8 m². Die Menge wird auf Zehntelliter aufgerundet.";  // ↳ Erklärt den Ansatz auch außerhalb der Vorschau.
         if(key==ContextTopic()&&Investment() is {} cost)return V.Spending(cost);  // ↳ Liefert V.Spending(cost), falls key==ContextTopic()&&Investment() is {}…
-        if(Spec.Buildable.Contains(key))return $"Direktbau ab {Euro.Show(Spec.All[key].Price)}. "+Spec.All[key].Benefit;  // ↳ Liefert $"Direktbau ab {Euro.Show(Spec.All[key]…, falls Spec.Buildable.Contains(key)
+        if(Valley.Plannable(key))return $"Direktbau ab {Euro.Show(Spec.All[key].Price)}. "+Spec.All[key].Benefit;  // ↳ Baumenü und Bienenstand nennen Preis und Nutzen aus derselben Freigabe.
         return key switch{  // ↳ Liefert den passenden Fall für key
             "bank" or "history"=>FinanceContext(),  // ↳ Für "bank" or "history" gilt FinanceContext()
             "garden" or "harvest" or "weed" or "water" or "feed" or "sow"=>  // ↳ Für "garden" or "harvest" or… gilt $"Grundzeit je Arbeitsgang {Valley…

@@ -20,6 +20,7 @@
 014 017 021 018|Client|native/Tal|Bearings
 041 048|Client|native/Tal|BinModel CompostWindow
 050 051 053|Client|native/Tal|BirdView Roost FlockWindow CoopGearWindow
+052 046 054 034|Client|native/Tal|ApiaryWindow HiveModel
 100 018 021|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
 065 062 018 111 066|Client|native/Tal|CentrePanel
@@ -95,6 +96,7 @@
 139 105 065 066 006 103|Client|native/Tal|Windows
 003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
 050 051 053|Clienttest|native/Tal|CoopGearChecks
+052 046 054|Clienttest|native/Tal|ApiaryChecks
 003 117 018|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
@@ -147,6 +149,7 @@
 047 044 048 068 103|Kern|native/TalCore|PondCare
 044 134|Kern|native/TalCore|Fixtures
 050 051 053|Kern|native/TalCore|Flock CoopGear
+052 046 054 034 067|Kern|native/TalCore|Apiary
 064 065 066 094 115 038|Kern|native/TalCore|Freight
 032 038 136|Kern|native/TalCore|GardenDiary
 032|Kern|native/TalCore|Habitat Succession PlantResponse Individuals PlantGuidance
@@ -220,6 +223,7 @@
 072 090|Kerntest|native/TalTests|TakeoverTests
 047|Kerntest|native/TalTests|FishingTests
 050 051 053|Kerntest|native/TalTests|FlockTests CoopGearTests
+052 046 067|Kerntest|native/TalTests|ApiaryTests
 024|Kerntest|native/TalTests|GardenRunTests
 024 115 042|Kerntest|native/TalTests|MorningTests
 040|Kerntest|native/TalTests|GardenTrials

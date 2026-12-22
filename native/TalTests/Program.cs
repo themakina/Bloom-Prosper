@@ -93,6 +93,7 @@ if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den
 if(args.Contains("--abfuellen")){WorkshopTests.Run();FillingTests.Run();return;}  // ↳ Küche mit Glasheber, Einmachtrichter und Flaschenbürste allein prüfen.
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
 if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chain")
+if(args.Contains("--imkerei")){ApiaryTests.Run();return;}  // ↳ Kurzlauf der Imkerei mit Bienenstand, Honig und Wachs (BP-052.01).
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
 if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
@@ -195,6 +196,7 @@ HaulTests.Run();  // ↳ Ruft HaulTests.Run auf
 DispatchTests.Run();  // ↳ Ruft DispatchTests.Run auf
 RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
+ApiaryTests.Run();  // ↳ Imkerei im vollen Kernlauf direkt nach dem Teich.
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
 StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.

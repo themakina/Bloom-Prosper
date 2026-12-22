@@ -173,6 +173,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 int batch=stove.Ready.Count>0?stove.Ready.Keys.Min():0;  // ↳ Initialisiert batch mit je nach stove.Ready.Count>0 entweder stove.Ready.Keys… oder 0
                 yield return new("jar",Label("jar"),()=>FetchJar(b.Id,batch),  // ↳ Gibt new("jar",Label("jar"),()=>FetchJar(b.Id… als nächsten Wert aus
                     ()=>$"1 × {Content.Goods[Pot(batch)!.K].Name} · haltbar ab Tag {stove.Ready[batch]}"){Lead=true};  // ↳ Übergibt ()=>$"1 × {Content.Goods[Pot(batch)!.K]…
+            }else if(b.Kind=="hive"&&Colony(b.Id) is {} colony){  // ↳ Handgriffe am Bienenstand aus Apiary.cs.
+                foreach(var handle in BeeHandles(b,colony))yield return handle;  // ↳ Dieselben Arbeiten wie im Fenster der Imkerei.
             }else if(b.Kind=="hut"){  // ↳ Ende von Bedingung b.Kind=="kitchen"&&Stove(b.Id)…
                 if(S.Windfall is {Count:>0})yield return new(SortWork,Label(SortWork),()=>Order(SortWork,b.At),()=>CanTend(SortWork,b.At).Message){Lead=true};  // ↳ Nur mit gefüllter Fallobstkiste.
                 yield return new("snack",Label("snack"),()=>Refresh("snack"),  // ↳ Gibt new("snack",Label("snack"),()=>Refresh… als nächsten Wert aus
