@@ -4,11 +4,11 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 public partial class Main  // ↳ Ergänzt die Clientproben um die Fundstellen.
 {  // ↳ Beginn von Main
-    // Fundstellen auf der Landkarte (BP-012.02). Geprüft werden die Breite aller neuen Texte, ein überblickter Ort ohne
-    // Kiste, ein echter Gang zur nächsten Fundstelle mit drei Behältnissen, die Meldung mit den Fundstücken vorn, Kiste,
-    // Zustand, Geschichte und Behältnisse rechts, die Sperre bis zum nächsten Tag, die Übersicht der Fundstücke über den
-    // Verweis im Kopf und die Hofsuche, die Erklärungen am Zeiger, der Rest am nächsten Tag und die Regeln für
-    // Bedienelemente in jeder Ansicht. Kasse und Lager ändern sich nur um die Waren der Gegend. Hof 263 wie die Landkarte.
+    // Fundstellen auf der Landkarte (BP-012.02). Geprüft werden die Breite aller neuen Texte samt jeder Fassung der
+    // Geschichten, ein überblickter Ort ohne Kiste, ein echter Gang zur nächsten Fundstelle mit drei Behältnissen, die
+    // Meldung mit den Fundstücken vorn, Kiste, Zustand, Geschichte und Behältnisse rechts, die Sperre bis zum nächsten Tag,
+    // die Übersicht der Fundstücke über den Verweis im Kopf und die Hofsuche mit Blättern über alle Seiten, die
+    // Erklärungen am Zeiger, der Rest am nächsten Tag und die Regeln für Bedienelemente in jeder Ansicht. Kasse und Lager ändern sich nur um die Waren der Gegend. Hof 263 wie die Landkarte.
     IEnumerable<int> RelicMapChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Fundstellen";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof am Morgen des ersten Tags.
@@ -22,17 +22,17 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Fundstellen.
         // 1 · Texte: Geschichten, Sammlungen, Kacheln, Ausrüstung, Erklärungen, Legende, Kopf und die längste Zeile eines Orts.
         string widest=Relics.Items.OrderByDescending(r=>Ui.SkyWidth(r.Name,15,false)).First().Name;  // ↳ Längster Name für die Behältnisse.
         foreach(var site in Relics.Sites){  // ↳ Jeder verlassene Ort.
-            Lines(site.Story,14,602,2,"Geschichte "+site.Name);  // ↳ Zwei Zeilen unter dem Namen.
+            foreach(var story in site.Stories)Lines(story,14,602,2,"Geschichte "+site.Name);  // ↳ Jede Fassung in zwei Zeilen unter dem Namen.
             Lines(string.Join("   ·   ",site.Boxes.Select(b=>$"{b}: {widest}")),15,490,4,"Behältnisse "+site.Name);  // ↳ Erklärung am Zeiger mit langen Namen.
         }  // ↳ Ende der Orte
-        foreach(var set in Relics.Sets){int n=Relics.In(set).Count();Fits(set.Name,16,512,"Sammlung",true);Fits($"{n} / {n}",15,90,"Stand");}  // ↳ Name und Stand jeder Gruppe.
+        foreach(var set in Relics.Sets){int n=Relics.In(set).Count();Fits(set.Name,16,512,"Sammlung",true);Fits($"{n} / {n}",15,90,"Stand");Lines(Hud.LandSetTip(set,n,n),15,490,4,"Orte der Sammlung");}  // ↳ Name, Stand und Orte jeder Gruppe.
         foreach(var r in Relics.Items){  // ↳ Jedes Stück.
             if(r.Effect=="")Fits(r.Short,13,91,"Kachel");else Fits($"{r.Name}   ·   {r.Effect}",14,279,"Ausrüstung");  // ↳ Kachel oder Zeile mit Wirkung.
             Lines(Hud.LandRelicTip(r,true),15,490,4,"Erklärung");Lines(Hud.LandRelicTip(r,false),15,490,4,"Erklärung vor dem Fund");  // ↳ Hinweis am Zeiger.
         }  // ↳ Ende der Stücke
         int all=Relics.Items.Length;  // ↳ Zahl aller Stücke.
-        Fits("Fundstelle",15,124,"Legende");Fits("Fundstücke",24,300,"Kopf",true);Fits($"{all} von {all} gefunden",17,302,"Zähler");  // ↳ Legende und Kopf der Übersicht.
-        Fits($"Je Gang trägst du {Relics.BigPack} Stücke heim   ·   weiter draußen liegen seltenere",14,602,"Regel");  // ↳ Zeile unter dem Kopf.
+        Fits("Fundstelle",15,124,"Legende");Fits("Fundstücke",24,250,"Kopf",true);  // ↳ Legende und Kopf der Übersicht.
+        Fits($"{all} von {all} gefunden   ·   je Gang {Relics.BigPack} Stücke   ·   weiter draußen seltenere",14,602,"Stand und Regel");  // ↳ Zeile unter dem Kopf.
         Lines("Was hier liegt, zeigt sich, wenn du ein Gebiet daneben erkundest. Ein Aussichtspunkt überblickt mit dem Fernglas fünf Gebiete in jede Richtung.",15,602,2,"Nebel mit Fernglas");  // ↳ Erklärung mit Fernglas.
         string longest="";int far=0;  // ↳ Breitester Ortsname und weitester Weg.
         for(int x=-Countryside.Reach;x<=Countryside.Reach;x++)for(int z=-Countryside.Reach;z<=Countryside.Reach;z++){  // ↳ Jedes Gebiet der Reichweite.
@@ -80,11 +80,21 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Fundstellen.
         Must(Ui.HasAction("Landkarte Fundstücke")&&!Ui.landFinds,"Verweis zu den Fundstücken");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Kopf mit Zähler.
         Hit("Landkarte näher");yield return 0;yield return 0;regions+=Ui.AuditPremium();Ui.AuditFaces();Hit("Landkarte weiter");yield return 0;  // ↳ Kiste neben dem Flurnamen.
 
-        // 5 · Übersicht der Fundstücke: Kacheln und Ausrüstung mit Erklärung, zurück zum gewählten Gebiet.
+        // 5 · Übersicht der Fundstücke: Seite für Seite Kacheln mit Erklärung, die Ausrüstung auf der ersten, zurück zum Gebiet.
         Hit("Landkarte Fundstücke");yield return 0;yield return 0;  // ↳ Rechte Seite wechselt.
-        Must(Ui.landFinds&&Ui.HasAction("Landkarte Fundstücke")&&!Ui.HasAction("Gebiet erkunden")&&!Ui.Shows("Fundstelle"),"Übersicht statt Gebiet");  // ↳ Keine Schaltfläche zum Gang.
-        Must(Relics.Items.All(r=>Ui.TipFor("Fundstück "+r.Name)==Hud.LandRelicTip(r,V.HasRelic(r.Key))),"Erklärung je Fundstück");  // ↳ Gefundene mit Beschreibung, übrige mit Seltenheit.
-        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Übersicht.
+        Must(Ui.landFinds&&Ui.landShelf==0&&Ui.HasAction("Landkarte Fundstücke")&&!Ui.HasAction("Gebiet erkunden")&&!Ui.Shows("Fundstelle")&&  // ↳ Keine Schaltfläche zum Gang.
+            Ui.Locked("Fundstücke zurück")&&Ui.HasAction("Fundstücke weiter")&&!Ui.Locked("Fundstücke weiter"),"Übersicht statt Gebiet, erste Seite");  // ↳ Blättern nur vorwärts.
+        var gearSet=Relics.Sets.Single(s=>s.Gear);var seen=new HashSet<string>();int shelves=Hud.LandShelves;  // ↳ Ausrüstung, erklärte Stücke und Seiten.
+        for(int page=0;page<shelves;page++){  // ↳ Jede Seite der Übersicht.
+            if(page>0){Hit("Fundstücke weiter");yield return 0;yield return 0;}  // ↳ Blättert über die Schaltfläche.
+            var here=Hud.LandShelf(page).Append(gearSet).Where(s=>page==0||!s.Gear).SelectMany(Relics.In).ToArray();  // ↳ Stücke dieser Seite, die Ausrüstung nur auf der ersten.
+            Must(Ui.landShelf==page&&here.All(r=>Ui.TipFor("Fundstück "+r.Name)==Hud.LandRelicTip(r,V.HasRelic(r.Key)))&&  // ↳ Gefundene mit Beschreibung, übrige mit Seltenheit.
+                Hud.LandShelf(page).All(set=>Relics.Sites.Where(x=>x.Themes.Contains(set.Key)).All(x=>Ui.TipFor("Sammlung "+set.Name).Contains(x.Name,StringComparison.Ordinal)))&&  // ↳ Am Namen der Sammlung ihre Orte.
+                Relics.Items.Except(here).All(r=>Ui.TipFor("Fundstück "+r.Name)==""),$"Erklärung je Fundstück auf Seite {page+1}");  // ↳ Stücke anderer Seiten fehlen.
+            seen.UnionWith(here.Select(r=>r.Key));regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft jede Seite.
+        }  // ↳ Ende der Seiten
+        Must(shelves>=2&&seen.Count==Relics.Items.Length&&Ui.Locked("Fundstücke weiter")&&!Ui.Locked("Fundstücke zurück"),$"Alle {Relics.Items.Length} Stücke auf {shelves} Seiten");  // ↳ Letzte Seite erreicht.
+        Hit("Fundstücke zurück");yield return 0;yield return 0;Must(Ui.landShelf==shelves-2,"Eine Seite zurück");  // ↳ Rückwärts blättern.
         Hit("Landkarte Fundstücke");yield return 0;yield return 0;  // ↳ Zurück.
         Must(!Ui.landFinds&&Ui.landPick==spot&&Ui.Shows("Fundstelle"),"Zurück zum gewählten Gebiet");  // ↳ Wahl bleibt.
 
@@ -92,7 +102,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Fundstellen.
         Open("find");yield return 0;  // ↳ Öffnet die Hofsuche.
         var global=Ui.Widget<LineEdit>("global");global.GrabFocus();global.Text="fundstücke";global.EmitSignal(LineEdit.SignalName.TextChanged,global.Text);yield return 0;  // ↳ Sucht nach den Fundstücken.
         Hit("Treffer Fundstücke");yield return 0;yield return 0;  // ↳ Wählt den Treffer.
-        Must(Panel=="karte"&&Ui.landFinds,"Hofsuche führt zu den Fundstücken");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Mit der Übersicht.
+        Must(Panel=="karte"&&Ui.landFinds&&Ui.landShelf==0,"Hofsuche führt zu den Fundstücken");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Mit der Übersicht ab der ersten Seite.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
 
         // 7 · Nächster Tag: der Rest über „Hingehen und durchsuchen“, danach ist der Ort leer.
@@ -110,7 +120,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Fundstellen.
 
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK FUNDSTELLEN IM SPIEL · Texte von {Relics.Sites.Length} Orten und {all} Stücken passen · {name} bei {spot.Id} erst nach dem Gang sichtbar · "+  // ↳ Meldet das Ergebnis.
-            $"Gang über das Fenster mit {found.Length} Stücken vorn in der Meldung, ein Behältnis bleibt zu, ohne Geld und Ware · Übersicht über Kopf und Hofsuche mit Erklärung je Stück · "+  // ↳ Wege.
+            $"Gang über das Fenster mit {found.Length} Stücken vorn in der Meldung, ein Behältnis bleibt zu, ohne Geld und Ware · Übersicht über Kopf und Hofsuche auf {shelves} Seiten mit Erklärung je Stück · "+  // ↳ Wege.
             $"Rest am nächsten Tag über „Hingehen und durchsuchen“, {count} Stücke nach dem Laden · {regions} Bedienflächen ohne Überlagerung");  // ↳ Rückkehr und Flächen.
     }  // ↳ Ende von RelicMapChecks
 }  // ↳ Ende von Main

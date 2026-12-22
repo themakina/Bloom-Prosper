@@ -7,8 +7,9 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // mit Landschaft, Ort, Funden, Gehzeit und „Erkunden“. Das Fenster rechnet nichts selbst: Wissensstand, Namen, Funde,
 // Sperrgrund und Start stammen aus Tracts.cs im Spielkern, der Gang ist derselbe Streifzug wie im Fenster „Umland“.
 // Einstiege: Kartenmenü der Navigation, Fenster „Umland“, Hofsuche und das Schild am Hofrand während eines Gangs.
-// BP-012.02 · Verlassene Orte tragen ein Kistenzeichen, rechts stehen ihre Geschichte und die Behältnisse. Der Verweis
-// „Fundstücke“ zeigt statt Legende und Gebiet die fünf Sammlungen und die Ausrüstung mit ihrer Seltenheit.
+// BP-012.02 · Verlassene Orte tragen ein Kistenzeichen, rechts stehen eine von drei Fassungen ihrer Geschichte und die
+// Behältnisse. Der Verweis „Fundstücke“ zeigt statt Legende und Gebiet die elf Sammlungen auf zwei Seiten zum Blättern,
+// auf der ersten darunter die Ausrüstung, jedes Stück in der Farbe seiner Seltenheit.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
 {  // ↳ Beginn von Hud
     // Kantenlängen des Ausschnitts in Gebieten, von nah bis zur ganzen Reichweite von 40 Gebieten in jede Richtung.
@@ -18,13 +19,14 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     internal Tract landPick;  // ↳ Gewähltes Gebiet für die rechte Seite.
     internal Rect2 landArea;  // ↳ Fläche der Karte im Bild, für Mausrad und Probe.
     internal bool landFinds;  // ↳ Rechts die Fundstücke statt Legende und Gebiet (BP-012.02).
+    internal int landShelf;  // ↳ Seite der Fundstücke, auf der ersten steht die Ausrüstung.
     const float LandX=792,LandW=602;  // ↳ Linker Rand und Breite der rechten Spalte.
     static readonly Color Haze=new("33433e"),HazeLight=new("44564f"),Farmland=new("e2c78f"),Townland=new("c98f5e");  // ↳ Nebel in zwei Tönen, Hof und Dorf.
 
     // Öffnet die Landkarte. Ohne Vorgabe ist das schnellste unerkundete Gebiet am Nebelrand gewählt, der Hof liegt
     // in der Mitte. Liegt die Vorgabe außerhalb dieses Ausschnitts, rückt sie selbst in die Mitte.
     internal void OpenLandMap(Tract? pick=null,bool finds=false){  // ↳ Kartenmenü, Umland, Hofsuche und Schild am Hofrand.
-        int span=LandSpans[landZoom];landPick=pick??LandSuggest();landFinds=finds;  // ↳ Ausschnitt, Wahl und rechte Seite.
+        int span=LandSpans[landZoom];landPick=pick??LandSuggest();landFinds=finds;landShelf=0;  // ↳ Ausschnitt, Wahl und rechte Seite ab der ersten Seite der Fundstücke.
         landCentre=Math.Max(Math.Abs(landPick.X),Math.Abs(landPick.Z))<=span/2?default:ClampLand(landPick,span);  // ↳ Hof in der Mitte, wenn die Wahl hineinpasst.
         App.Open("karte");  // ↳ Großes Fenster.
     }  // ↳ Ende von OpenLandMap
@@ -99,7 +101,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
             advice:"Talwald, Talbach und Talhang am Wanderweg mit den Funden dieser Jahreszeit.",across:true);  // ↳ ↗ hinüber ins Seitenfenster.
         string side=landFinds?"Gewähltes Gebiet":$"Fundstücke {V.RelicCount} / {Relics.Items.Length}";float wide=LinkFit(side,17);  // ↳ Verweis auf die andere rechte Seite.
         LinkButton(1328-back-12-wide,135,wide,44,side,()=>landFinds=!landFinds,size:17,control:"Landkarte Fundstücke",  // ↳ Wechselt zwischen Gebiet und Fundstücken.
-            advice:landFinds?"Zurück zu Landschaft, Ort und Weg des gewählten Gebiets.":"Gefundene Stücke in fünf Sammlungen und die Ausrüstung für Streifzüge.");  // ↳ Was die andere Seite zeigt.
+            advice:landFinds?"Zurück zu Landschaft, Ort und Weg des gewählten Gebiets.":$"Gefundene Stücke in {Relics.Collections} Sammlungen und die Ausrüstung für Streifzüge.");  // ↳ Was die andere Seite zeigt.
         int span=LandSpans[landZoom];landCentre=ClampLand(landCentre,span);  // ↳ Ausschnitt in Gebieten, nach dem Herauszoomen innerhalb der Reichweite.
         var grid=LandGrid(span);  // ↳ Ansicht je Gebiet.
         LandCanvas(span,grid);  // ↳ Karte links.
@@ -225,7 +227,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         }else if(v.Level==TractLevel.Known&&v.Site is {} site){  // ↳ Verlassener Ort im Gebiet (BP-012.02).
             var boxes=V.RelicBoxes(t);int done=boxes.Count(b=>b.Searched);  // ↳ Behältnisse und durchsuchte.
             LandRelic(new(LandX+8,600),6,done<boxes.Count);T(Relics.SiteName(S.Seed,t,site)+"   ·   "+LandBoxes(done,boxes.Count),LandX+22,600,LandW-22,17,Ink,false,true);  // ↳ Kiste, Name und Zustand.
-            Paragraph(site.Story,LandX,622,LandW,Fade,2,14,18);  // ↳ Geschichte des Orts.
+            Paragraph(Relics.SiteStory(S.Seed,t,site),LandX,622,LandW,Fade,2,14,18);  // ↳ Eine der drei Fassungen der Geschichte, fest je Gebiet.
             hints.Add((new(LandX,590,LandW,20),"Fundstelle",true,string.Join("   ·   ",boxes.Select(b=>b.Box+(b.Searched?b.Relic is {} r?$": {r.Name}":": nur Kleinkram":": noch zu")))));  // ↳ Behältnisse mit Inhalt am Zeiger.
         }else if(v.Level==TractLevel.Seen)Paragraph("Flurname, Orte und Funde zeigt der erste Gang. Danach siehst du auch die Gebiete ringsum.",LandX,600,LandW,Fade,2,14,18);  // ↳ Was das Erkunden bringt.
         else if(v.Level==TractLevel.Known)T("Kein besonderer Ort in diesem Gebiet",LandX,600,LandW,14,Fade);  // ↳ Ehrlich statt leer.
@@ -255,17 +257,29 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
     internal static string LandBoxes(int done,int all)=>done==0?(all==1?"1 Behältnis":$"{all} Behältnisse"):done>=all?"durchsucht":$"{done} von {all} Behältnissen durchsucht";  // ↳ Für die Zeile beim Gebiet.
     // Farbe einer Seltenheit: Salbei für gewöhnlich, Blau für selten, Gold für kostbar.
     internal static Color RarityTint(Rarity r)=>r switch{Rarity.Common=>Mint,Rarity.Rare=>Ice,_=>Ochre};  // ↳ Wie Seltenheiten in Spielen üblich.
-    // Rechts statt Legende und Gebiet: fünf Sammlungen in Kacheln und die Ausrüstung mit Wirkung (BP-012.02).
+    // Sammlungen einer Seite der Fundstücke: die erste zeigt fünf und darunter die Ausrüstung, jede weitere bis zu sechs.
+    internal static RelicSet[] LandShelf(int page)=>[..Relics.Sets.Where(s=>!s.Gear).Skip(page==0?0:5+(page-1)*6).Take(page==0?5:6)];  // ↳ In Katalogreihenfolge.
+    internal static int LandShelves=>1+(Math.Max(0,Relics.Collections-5)+5)/6;  // ↳ Zwei Seiten bei elf Sammlungen.
+    // Rechts statt Legende und Gebiet: die Sammlungen in Kacheln zum Blättern, auf der ersten Seite darunter die Ausrüstung
+    // mit Wirkung (BP-012.02).
     void LandFinds(){  // ↳ Unter der Steuerung bis zum Fensterrand.
-        T("Fundstücke",LandX,400,300,24,Ink,false,true);T($"{V.RelicCount} von {Relics.Items.Length} gefunden",LandX+300,400,LandW-300,17,Green,false,false,true);  // ↳ Kopf mit Zählung.
-        T($"Je Gang trägst du {V.PackSize} Stücke heim   ·   weiter draußen liegen seltenere",LandX,426,LandW,14,Fade);  // ↳ Regeln in einer Zeile, mit Kraxe vier Stücke.
-        float y=452;  // ↳ Erste Sammlung.
-        foreach(var set in Relics.Sets.Where(s=>!s.Gear)){  // ↳ Fünf Sammlungen in Katalogreihenfolge.
+        int pages=LandShelves;landShelf=Math.Clamp(landShelf,0,pages-1);  // ↳ Seite im gültigen Bereich.
+        T("Fundstücke",LandX,400,250,24,Ink,false,true);  // ↳ Kopf.
+        PageButton(LandX+LandW-347,381,95,38,"Zurück",()=>landShelf--,blocked:landShelf>0?null:"Das ist schon die erste Seite der Sammlungen.",size:16,  // ↳ Vorige Seite.
+            control:"Fundstücke zurück",advice:"Die vorige Seite der Sammlungen zeigen.");  // ↳ Name für Probe und Hinweiszeile.
+        T($"{landShelf+1} / {pages}",LandX+LandW-248,400,148,17,Ink,true);  // ↳ Seite in der Mitte zwischen den Schaltflächen.
+        PageButton(LandX+LandW-95,381,95,38,"Weiter",()=>landShelf++,blocked:landShelf+1<pages?null:"Weitere Sammlungen gibt es nicht.",size:16,  // ↳ Nächste Seite.
+            control:"Fundstücke weiter",advice:"Die nächste Seite der Sammlungen zeigen.");  // ↳ Name für Probe und Hinweiszeile.
+        T($"{V.RelicCount} von {Relics.Items.Length} gefunden   ·   je Gang {V.PackSize} Stücke   ·   weiter draußen seltenere",LandX,426,LandW,14,Fade);  // ↳ Stand und Regeln in einer Zeile, mit Kraxe vier Stücke.
+        float y=452;  // ↳ Erste Sammlung der Seite.
+        foreach(var set in LandShelf(landShelf)){  // ↳ Sammlungen dieser Seite in Katalogreihenfolge.
             var own=Relics.In(set).ToArray();int got=own.Count(i=>V.HasRelic(i.Key));  // ↳ Stücke und gefundene.
             T(set.Name,LandX,y,LandW-90,16,Ink,false,true);T($"{got} / {own.Length}",LandX+LandW-90,y,90,15,got==own.Length?Green:Fade,false,false,true);  // ↳ Name und Stand.
+            hints.Add((new(LandX,y-10,LandW,20),"Sammlung "+set.Name,true,LandSetTip(set,got,own.Length)));  // ↳ Am Namen: wo die Stücke am ehesten liegen.
             for(int k=0;k<own.Length;k++)LandChip(own[k],LandX+k*101,y+14,95);  // ↳ Bis zu sechs Kacheln in einer Reihe.
             y+=54;  // ↳ Nächste Sammlung.
         }  // ↳ Ende der Sammlungen
+        if(landShelf>0)return;  // ↳ Die Ausrüstung steht nur auf der ersten Seite.
         var gear=Relics.Sets.Single(s=>s.Gear);var tools=Relics.In(gear).ToArray();  // ↳ Ausrüstung für Streifzüge.
         T(gear.Name,LandX,y+2,LandW-90,16,Ink,false,true);T($"{tools.Count(i=>V.HasRelic(i.Key))} / {tools.Length}",LandX+LandW-90,y+2,90,15,Fade,false,false,true);  // ↳ Name und Stand.
         for(int k=0;k<tools.Length;k++){  // ↳ Zwei Spalten.
@@ -275,6 +289,13 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
             hints.Add((new(x,line-10,301,20),"Fundstück "+r.Name,true,LandRelicTip(r,got)));  // ↳ Erklärung am Zeiger und in der Hinweiszeile.
         }  // ↳ Ende der Ausrüstung
     }  // ↳ Ende von LandFinds
+    // Erklärung einer Sammlung: Stand und die Arten verlassener Orte, an denen ihre Stücke zuerst liegen. So lässt sich eine
+    // Sammlung gezielt vervollständigen.
+    internal static string LandSetTip(RelicSet set,int got,int all)=>$"{got} von {all} gefunden   ·   am ehesten in: {setHomes[set.Key]}";  // ↳ Für Zeiger, Hinweiszeile und Probe.
+    // Orte je Sammlung als Aufzählung mit „und“ vor dem letzten, einmal aus dem Katalog gebildet.
+    static readonly Dictionary<string,string> setHomes=Relics.Sets.ToDictionary(set=>set.Key,set=>{  // ↳ Schlüssel der Sammlung zu ihren Orten.
+        var homes=Relics.Sites.Where(s=>s.Themes.Contains(set.Key)).Select(s=>s.Name).ToArray();  // ↳ Orte in Katalogreihenfolge.
+        return homes.Length<=1?string.Concat(homes):string.Join(", ",homes[..^1])+" und "+homes[^1];});  // ↳ Ein Ort allein oder die Aufzählung.
     // Kachel eines Fundstücks: gefunden mit Farbe und kurzem Namen, sonst nur der Rahmen in der Farbe seiner Seltenheit.
     void LandChip(Relic r,float x,float y,float w){  // ↳ 24 Punkte hoch.
         var box=new Rect2(x,y,w,24);bool got=V.HasRelic(r.Key);var tint=RarityTint(r.Rarity);  // ↳ Fläche, Besitz und Farbe.

@@ -1932,16 +1932,16 @@ EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, 
                 Fensterhilfekern="Vierzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das vierzehnte Thema.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
 
-# BP-012.02: Fundstellen mit Beute in verlassenen Orten der Landkarte. Acht Orte, 29 Fundstücke in drei Seltenheiten, fünf
-# Sammlungen und vier Teile Ausrüstung. Die Fundstellen ändern Rückmeldung, Gehzeit, Dämmerung und Aussicht der Landkarte, die
+# BP-012.02: Fundstellen mit Beute in verlassenen Orten der Landkarte. Sechzehn Arten mit je drei Fassungen ihrer
+# Geschichte, 70 Fundstücke in drei Seltenheiten, elf Sammlungen und vier Teile Ausrüstung. Die Fundstellen ändern Rückmeldung, Gehzeit, Dämmerung und Aussicht der Landkarte, die
 # Gehzeit des gemeinsamen Auftrags im Umland und die Probe der Tierwertungen, die ihre vier Wertungen jetzt über den Schlüssel
 # findet. Darum stehen Landkarte, Umland und Tierwertungen auf demselben Lauf. Der Preisschutz der Fundstellen verweist auf den
 # Schritt der Landkarte, der beide prüft.
 LOG.update(Fundstellenkern="Fundstellen-Linux", Fundstellenspiel="Fundstellen-Linux", Landkartekern="Fundstellen-Linux", Landkartespiel="Fundstellen-Linux",  # ↳ Ein Lauf für Fundstellen und Landkarte,
            Umlandkern="Fundstellen-Linux", Umlandspiel="Fundstellen-Linux", Tierwertungkern="Fundstellen-Linux", Tierwertungspiel="Fundstellen-Linux")  # ↳ für das Umland und die Tierwertungen.
 PROBE_TYPES.update(Fundstellenkern="Kern", Fundstellenspiel="Spiel")  # ↳ Trennt Katalog, Lage, Seltenheit, Gänge, Spielstand und Preisschutz von der Bedienprobe.
-EVIDENCE.update(Fundstellenkern="Acht verlassene Orte und 29 Fundstücke in fünf Sammlungen und vier Teilen Ausrüstung, Lage fest je Startwert, Kleinkram und Seltenheit nach Abstand, echter Gang mit vollem Rucksack und Rest am nächsten Tag, letzte Sammlung mit sieben Stufen der Hofchronik, Wirkung von Laterne, Stiefeln, Kraxe und Fernglas, Altstand, falsche Speicherteile und Preisschutz ohne Geld und Ware im Linux-Kern",  # ↳ Umfang der Kernprobe.
-                Fundstellenspiel="Texte von Orten, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fassungen ihrer Geschichte und 70 Fundstücke in elf Sammlungen und vier Teilen Ausrüstung, Lage fest je Startwert auch nach einer neuen Art, Kleinkram und Seltenheit nach Abstand, echter Gang mit vollem Rucksack und Rest am nächsten Tag, letzte Sammlung mit sieben Stufen der Hofchronik, Wirkung von Laterne, Stiefeln, Kraxe und Fernglas, Altstand, falsche Speicherteile und Preisschutz ohne Geld und Ware im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Fundstellenspiel="Texte von Orten samt jeder Fassung ihrer Geschichte, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche mit Blättern über alle Seiten und Orten je Sammlung, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

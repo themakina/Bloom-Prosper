@@ -975,9 +975,22 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > Auf Feldern und am Weiher gibt es nichts zu sammeln, dort lohnen sich die Orte. Ein Gebiet bringt je Gang weniger als die Orte am Wanderweg, meist ein bis zwei Stück einer Ware, Löwenzahn bis drei und Bärlauch bis vier Bund. Jedes Gebiet hat seinen eigenen Vorrat je Jahreszeit. Die Funde kosten nichts, kommen mit Güte und Frist ins Lager und verkaufen sich wie die Funde aus dem [Umland](#was-finde-ich-im-wald-und-am-bach).
 >
-> **Was steckt in verlassenen Orten?** · In etwa jedem dritten Gebiet ohne Ort steht ein verlassener Ort, etwa ein verlassener Hof, eine Schäferhütte, ein Bahnwärterhaus, eine Jagdhütte, ein Bootshaus, eine Ziegelei, ein Forsthaus oder ein alter Stollen. Du entdeckst ihn beim Erkunden, danach zeigt die Karte dort eine Kiste. Golden bedeutet, dass dort noch etwas zu ist. Wähle das Gebiet: Rechts stehen Name, Zustand und Geschichte des Orts, am Zeiger seine Behältnisse wie Küchenschrank oder Truhe auf dem Dachboden. **Hingehen und durchsuchen** öffnet die Behältnisse der Reihe nach, bis dein Rucksack mit zwei Fundstücken voll ist. Den Rest holst du an einem anderen Tag. Etwa jedes dritte Behältnis hält nur Kleinkram.
+> **Was steckt in verlassenen Orten?** · In etwa jedem dritten Gebiet ohne Ort steht ein verlassener Ort. Es gibt sechzehn Arten, vom verlassenen Hof einer Familie über die alte Dorfschule und den Kramladen bis zur Glashütte im Wald und zum Burgstall auf der Kuppe. Welche Arten in einem Gebiet stehen können, hängt von der Landschaft ab:
 >
-> **Welche Fundstücke gibt es?** · 29 Stücke in drei Seltenheiten: gewöhnlich, selten und kostbar. Weiter draußen findest du öfter seltene und kostbare Stücke. Nah am Hof ist kaum eines kostbar, ab neun Gebieten Abstand mehr als jedes vierte. Oben in der Landkarte führt **Fundstücke** zu deinen fünf Sammlungen: Ansichtskarten aus dem Tal, Taler und Groschen, Emailleschilder, Werkzeug der Großeltern sowie Steine und Fossilien. Am Zeiger steht, was ein Stück ist oder wo du es noch suchen solltest. Dazu kommen vier Teile Ausrüstung, die deine Gänge leichter machen:
+> | Landschaft | Verlassene Orte |
+> | --- | --- |
+> | Felder | Hof, Bahnwärterhaus, Ziegelei, Dorfschule, Kramladen |
+> | Wiese | Hof, Schäferhütte, Bahnwärterhaus, Dorfschule, Kramladen, Wetterwarte, Sommervilla |
+> | Laubwald | Jagdhütte, Forsthaus, Burgstall, Glashütte, Waldschänke, Sommervilla |
+> | Nadelwald | Jagdhütte, Forsthaus, Glashütte, Waldschänke |
+> | Heckenhang | Schäferhütte, Stollen, Burgstall, Wetterwarte |
+> | Bachaue | Bahnwärterhaus, Bootshaus, Ziegelei, Kramladen, Fischerhütte |
+> | Weiher | Bootshaus, Fischerhütte, Waldschänke, Sommervilla |
+> | Felskuppe | Schäferhütte, Stollen, Burgstall, Wetterwarte |
+>
+> Jeder Ort erzählt seine Geschichte in einer von drei Fassungen, zwei Orte derselben Art klingen also meist verschieden. Du entdeckst ihn beim Erkunden, danach zeigt die Karte dort eine Kiste. Golden bedeutet, dass dort noch etwas zu ist. Wähle das Gebiet: Rechts stehen Name, Zustand und Geschichte des Orts, am Zeiger seine Behältnisse wie Küchenschrank oder Truhe auf dem Dachboden. **Hingehen und durchsuchen** öffnet die Behältnisse der Reihe nach, bis dein Rucksack mit zwei Fundstücken voll ist. Den Rest holst du an einem anderen Tag. Etwa jedes dritte Behältnis hält nur Kleinkram, oft etwas, das zum Ort passt, etwa Kreidestummel in der Dorfschule.
+>
+> **Welche Fundstücke gibt es?** · 70 Stücke in drei Seltenheiten: gewöhnlich, selten und kostbar. Weiter draußen findest du öfter seltene und kostbare Stücke. Nah am Hof ist kaum eines kostbar, ab neun Gebieten Abstand mehr als jedes vierte. Oben in der Landkarte führt **Fundstücke** zu deinen elf Sammlungen mit je sechs Stücken: Ansichtskarten aus dem Tal, Taler und Groschen, Emailleschilder, Werkzeug der Großeltern, Steine und Fossilien, Aus der Dorfschule, Altes Spielzeug, Glas und Flaschen, Angeln und Fischerei, Aus der Ritterzeit sowie Briefe und Andenken. Mit **Weiter** und **Zurück** blätterst du zwischen den beiden Seiten. Jeder Ort legt zuerst Stücke aus Sammlungen bereit, die zu ihm passen: In der Dorfschule liegen eher Schiefertafel und Fibel, am Burgstall eher Pfeilspitze und Siegelring. Am Namen einer Sammlung steht, an welchen Orten ihre Stücke am ehesten liegen, an einem Stück, was es ist oder wo du es noch suchen solltest. Dazu kommen vier Teile Ausrüstung auf der ersten Seite, die deine Gänge leichter machen:
 >
 > | Ausrüstung | Seltenheit | Wirkung |
 > | --- | --- | --- |
@@ -986,7 +999,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > | Kraxe | selten | vier statt zwei Fundstücke je Gang |
 > | Fernglas | kostbar | ein Aussichtspunkt zeigt fünf statt drei Gebiete weit |
 >
-> Die Ausrüstung wirkt auf Gänge der Landkarte, nicht am Wanderweg. Fundstücke bringen kein Geld und keine Ware und brauchen keinen Platz im Lager. Jedes gibt es nur einmal. Die Wertungen **Fundstücke** und **Sammlungen** der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringen Ansehen, von **Erster Fund** bis **Heimatmuseum** für alle fünf Sammlungen.
+> Die Ausrüstung wirkt auf Gänge der Landkarte, nicht am Wanderweg. Fundstücke bringen kein Geld und keine Ware und brauchen keinen Platz im Lager. Jedes gibt es nur einmal. Die Wertungen **Fundstücke** und **Sammlungen** der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringen Ansehen, von **Erster Fund** bis **Heimatmuseum** für alle elf Sammlungen.
 >
 > Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin. Land außerhalb des Hofs lässt sich noch nicht kaufen.
 
@@ -1888,7 +1901,7 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 >
 > Ein Volk bringt in einem guten Jahr knapp 90 Gläser, vier Schafe geben knapp 27 Portionen Wolle, eine Ziege bis zu 112 Liter Milch. Gibst du Volk oder Tiere ab oder baust Stand und Stall ab, bleiben Zähler und Stufen. Lädst du einen älteren Spielstand, trägt das Spiel bereits erreichte Stufen ohne Meldung mit dem Tag des Ladens nach.
 >
-> **Fundstücke und Sammlungen** · Dahinter folgen auf der dritten Seite zwei Wertungen für die Funde aus [verlassenen Orten](#was-liegt-hinter-dem-hofrand): **Fundstücke** mit Erster Fund ab 1, Fundgrube ab 10, Spürsinn ab 20 und Volle Vitrine ab 29 Stücken, **Sammlungen** mit Erste Sammlung ab 1, Sammlerstolz ab 3 und Heimatmuseum ab 5 vollständigen Sammlungen. Damit gibt es 145 Auszeichnungen in 41 Wertungen und bis zu 467 Punkte Ansehen.
+> **Fundstücke und Sammlungen** · Dahinter folgen auf der dritten Seite zwei Wertungen für die Funde aus [verlassenen Orten](#was-liegt-hinter-dem-hofrand): **Fundstücke** mit Erster Fund ab 1, Fundgrube ab 15, Spürsinn ab 40 und Volle Vitrine ab 70 Stücken, **Sammlungen** mit Erste Sammlung ab 1, Sammlerstolz ab 5 und Heimatmuseum ab 11 vollständigen Sammlungen. Damit gibt es 145 Auszeichnungen in 41 Wertungen und bis zu 467 Punkte Ansehen.
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 

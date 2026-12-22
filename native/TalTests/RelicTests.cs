@@ -1,11 +1,12 @@
 using Bloom;  // ↳ Nutzt Ergebnisse und Begriffe des Kerns.
 namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
-// BP-012.02 · Fundstellen mit Beute. Geprüft werden der Katalog der verlassenen Orte, Fundstücke, Sammlungen und
-// Ausrüstung, die feste Lage der Fundstellen je Startwert, die Seltenheit nach Entfernung, ein echter Gang mit vorher
-// berechneten Funden, vollem Rucksack und Wiederkehr, ein Gang, der die letzte Sammlung vollendet, die Wertungen der
-// Hofchronik, die Wirkung der vier Ausrüstungsteile, Bücher ohne Fundstellen und falsche Speicherteile. Kasse und Lager
-// ändern sich nur um die Waren der Gegend. Die Höfe entstehen aus Seed 263.
+// BP-012.02 · Fundstellen mit Beute. Geprüft werden der Katalog der verlassenen Orte mit Geschichten und Kleinkram,
+// Fundstücke, Sammlungen und Ausrüstung, die feste Lage der Fundstellen je Startwert auch nach einer neuen Art, die
+// Seltenheit nach Entfernung, ein echter Gang mit vorher berechneten Funden, vollem Rucksack und Wiederkehr, ein Gang,
+// der die letzte Sammlung vollendet, die Wertungen der Hofchronik, die Wirkung der vier Ausrüstungsteile, Bücher ohne
+// Fundstellen und falsche Speicherteile. Kasse und Lager ändern sich nur um die Waren der Gegend. Die Höfe entstehen
+// aus Seed 263.
 public static class RelicTests  // ↳ Teil des Kurzlaufs Tal.Tests --landkarte
 {  // ↳ Beginn von RelicTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Fundstellen · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -48,36 +49,45 @@ public static class RelicTests  // ↳ Teil des Kurzlaufs Tal.Tests --landkarte
     static int Latest(Valley v,Tract t){int lo=6*60,hi=23*60;while(lo<hi){int mid=(lo+hi+1)/2;v.F.Minutes=mid;if(v.PreviewForay(t.Key).Ok)lo=mid;else hi=mid-1;}return lo;}  // ↳ Halbierung, die Vorschau bucht nichts.
 
     public static void Run(){  // ↳ Führt die Probe aus.
-        // 1 · Katalog: sechs Gruppen, 29 Stücke, acht Orte. Jede Sammlung hat alle drei Seltenheiten, nur Ausrüstung wirkt.
+        // 1 · Katalog: zwölf Gruppen, 70 Stücke, sechzehn Orte. Jede Sammlung hat alle drei Seltenheiten, nur Ausrüstung wirkt.
         var items=Relics.Items;var sets=Relics.Sets;  // ↳ Kurz.
-        Check(sets.Length==6&&Relics.Collections==5&&items.Length==29&&Relics.Sites.Length==8&&items.Select(i=>i.Key).Distinct().Count()==29&&  // ↳ Feste Größen.
-            items.Select(i=>i.Name).Distinct().Count()==29&&sets.Select(s=>s.Key).Distinct().Count()==6&&Relics.Sites.Select(s=>s.Key).Distinct().Count()==8,"Katalog");  // ↳ Eindeutig.
+        Check(sets.Length==12&&Relics.Collections==11&&items.Length==70&&Relics.Sites.Length==16&&items.Select(i=>i.Key).Distinct().Count()==70&&  // ↳ Feste Größen.
+            items.Select(i=>i.Name).Distinct().Count()==70&&sets.Select(s=>s.Key).Distinct().Count()==12&&Relics.Sites.Select(s=>s.Key).Distinct().Count()==16&&sets[^1].Gear,"Katalog");  // ↳ Eindeutig, Ausrüstung zuletzt.
         foreach(var set in sets){  // ↳ Jede Gruppe.
             var own=Relics.In(set).ToArray();  // ↳ Stücke der Gruppe.
-            Check(own.Length>=4&&own.Select(i=>i.Short).Distinct().Count()==own.Length&&own.All(i=>i.Short.Length<=10&&i.Note.Length is >20 and <=100&&(i.Effect!="")==set.Gear),$"Sammlung {set.Name}");  // ↳ Kurze Namen, Texte, Wirkung nur bei Ausrüstung.
+            Check(own.Length is >=4 and <=6&&own.Select(i=>i.Short).Distinct().Count()==own.Length&&own.All(i=>i.Short.Length<=10&&i.Note.Length is >20 and <=100&&(i.Effect!="")==set.Gear),$"Sammlung {set.Name}");  // ↳ Eine Reihe Kacheln, kurze Namen, Texte, Wirkung nur bei Ausrüstung.
             if(!set.Gear)Check(Enum.GetValues<Rarity>().All(r=>own.Any(i=>i.Rarity==r)),$"Seltenheiten in {set.Name}");  // ↳ Jede Sammlung braucht weite Wege.
         }  // ↳ Ende der Gruppen
         Check(items.All(i=>sets.Any(s=>s.Key==i.Set))&&new[]{Relics.Lantern,Relics.Boots,Relics.Frame,Relics.Glass}.All(k=>Relics.Find(k)?.Set=="ausruestung"),"Ausrüstung");  // ↳ Vier Teile.
         int[] tiers=[..Enum.GetValues<Rarity>().Select(r=>items.Count(i=>i.Rarity==r))];  // ↳ Stücke je Seltenheit.
-        Check(tiers is [11,12,6],$"Stücke je Seltenheit {string.Join("/",tiers)}");  // ↳ Gewöhnlich, selten, kostbar.
+        Check(tiers is [34,24,12],$"Stücke je Seltenheit {string.Join("/",tiers)}");  // ↳ Gewöhnlich, selten, kostbar.
         foreach(var s in Relics.Sites)  // ↳ Jeder verlassene Ort.
-            Check(s.Boxes.Length is >=1 and <=3&&s.Forms.All(f=>Countryside.Form(f)!=null)&&s.Themes.All(k=>sets.Any(x=>x.Key==k))&&s.Story.Length is >60 and <=150&&  // ↳ Behältnisse, Landschaften, Sammlungen, Geschichte.
+            Check(s.Boxes.Length is >=1 and <=3&&s.Boxes.Distinct().Count()==s.Boxes.Length&&s.Forms.All(f=>Countryside.Form(f)!=null)&&s.Themes.All(k=>sets.Any(x=>x.Key==k))&&  // ↳ Behältnisse, Landschaften, Sammlungen.
+                s.Stories.Length==3&&s.Stories.Distinct().Count()==3&&s.Stories.All(x=>x.Length is >60 and <=150)&&s.Litter.Length>=2&&s.Litter.All(x=>x.Length is >5 and <=34)&&  // ↳ Drei Fassungen der Geschichte, eigener Kleinkram.
                 Enum.GetValues<Rarity>().All(r=>items.Any(i=>i.Rarity==r&&s.Themes.Contains(i.Set))),$"Ort {s.Name}");  // ↳ Jede Seltenheit passt zu jedem Ort.
-        Check(Countryside.Landforms.All(f=>Relics.Sites.Any(s=>s.Forms.Contains(f.Key))),"Jede Landschaft hat verlassene Orte");  // ↳ Auch Weiher und Kuppen.
+        Check(Relics.Clutter.Length>=16&&Relics.Clutter.Distinct().Count()==Relics.Clutter.Length&&Relics.Clutter.All(x=>x.Length<=34),"Allerlei für leere Behältnisse");  // ↳ Kurz genug für die Meldung.
+        int fewest=Countryside.Landforms.Min(f=>Relics.Sites.Count(s=>s.Forms.Contains(f.Key))),rarest=sets.Where(x=>!x.Gear).Min(x=>Relics.Sites.Count(s=>s.Themes.Contains(x.Key)));  // ↳ Vielfalt je Landschaft und je Sammlung.
+        Check(fewest>=4&&rarest>=3,$"Jede Landschaft hat mindestens vier Arten, jede Sammlung passt zu mindestens drei · {fewest} und {rarest}");  // ↳ Auch Weiher und Kuppen.
         var odds=new[]{1,3,6,9,40}.Select(Relics.Odds).ToArray();  // ↳ Anteile je Abstand.
         Check(odds.All(o=>o.Common+o.Rare+o.Precious==100)&&odds.Zip(odds.Skip(1)).All(p=>p.Second.Precious>=p.First.Precious&&p.Second.Common<=p.First.Common),"Weiter draußen seltener");  // ↳ Steigt nach außen.
         Check(HonourBook.ByTrack["fund"][^1].Need==items.Length&&HonourBook.ByTrack["sammlung"][^1].Need==Relics.Collections,"Wertungen der Hofchronik");  // ↳ Höchste Stufen.
 
         // 2 · Lage: fest je Startwert, nie neben einem Ort, passend zur Landschaft, etwa jedes sechste Gebiet.
-        int cells=0,placed=0;var kinds=new HashSet<string>();  // ↳ Zählung über drei Startwerte.
+        int cells=0,placed=0,moved=0;var kinds=new HashSet<string>();var told=new HashSet<string>();  // ↳ Zählung über drei Startwerte, Arten und erzählte Fassungen.
         foreach(uint seed in new uint[]{263,11,4711})  // ↳ Drei Höfe.
             for(int x=-12;x<=12;x++)for(int z=-12;z<=12;z++){  // ↳ 625 Gebiete je Hof.
                 var t=new Tract(x,z);cells++;var s=Relics.SiteAt(seed,t);  // ↳ Verlassener Ort oder null.
                 if(s==null)continue;  // ↳ Kein Ort.
-                placed++;kinds.Add(s.Key);  // ↳ Zählt.
-                Check(t.Ring>0&&Countryside.SightAt(seed,t)==null&&s.Forms.Contains(Countryside.FormAt(seed,t).Key)&&Relics.SiteAt(seed,t)==s&&Relics.SiteName(seed,t,s)==Relics.SiteName(seed,t,s),$"Fundstelle {t.Id} bei {seed}");  // ↳ Fest und passend.
+                placed++;kinds.Add(s.Key);told.Add(s.Key+"|"+Relics.SiteStory(seed,t,s));  // ↳ Zählt Art und Fassung.
+                Check(t.Ring>0&&Countryside.SightAt(seed,t)==null&&s.Forms.Contains(Countryside.FormAt(seed,t).Key)&&Relics.SiteAt(seed,t)==s&&Relics.SiteName(seed,t,s)==Relics.SiteName(seed,t,s)&&  // ↳ Fest und passend.
+                    s.Stories.Contains(Relics.SiteStory(seed,t,s))&&Relics.SiteStory(seed,t,s)==Relics.SiteStory(seed,t,s),$"Fundstelle {t.Id} bei {seed}");  // ↳ Feste Fassung der Geschichte.
+                var older=Relics.SiteAt(seed,t,Relics.Sites.Length-1);  // ↳ Derselbe Startwert ohne die jüngste Art.
+                if(s==Relics.Sites[^1])moved++;else Check(older==s,$"Neue Art verschiebt {t.Id} bei {seed}");  // ↳ Nur Gebiete der jüngsten Art ändern sich.
             }  // ↳ Ende der Gebiete
-        Check(placed*100>=cells*12&&placed*100<=cells*24&&kinds.Count==8,$"Anteil der Fundstellen · {placed} von {cells}, {kinds.Count} Arten");  // ↳ Etwa 58 % ohne Ort mal 30 %.
+        Check(placed*100>=cells*12&&placed*100<=cells*24&&kinds.Count==16,$"Anteil der Fundstellen · {placed} von {cells}, {kinds.Count} Arten");  // ↳ Etwa 58 % ohne Ort mal 30 %.
+        Check(Relics.Sites.All(s=>told.Count(k=>k.StartsWith(s.Key+"|",StringComparison.Ordinal))>=2)&&moved>0&&moved*100<placed*15,$"Geschichten und feste Lage · {told.Count} Fassungen, {moved} Gebiete der jüngsten Art");  // ↳ Mindestens zwei Fassungen je Art.
+        var castle=Enumerable.Range(0,625).Select(i=>new Tract(i%25-12,i/25-12)).First(t=>Relics.SiteAt(263,t)?.Key=="burgstall");  // ↳ Erster Burgstall auf Hof 263.
+        Check(Relics.SiteName(263,castle,Relics.SiteAt(263,castle)!).StartsWith("Burgstall ",StringComparison.Ordinal)&&Relics.SiteName(263,castle,Relics.SiteAt(263,castle)!).Length>12,"Name des Burgstalls");  // ↳ Mit dem Namen der Burg.
         Check(Relics.SiteName(263,new(5,5),Relics.Sites[0]).StartsWith("Verlassener ",StringComparison.Ordinal)&&Relics.SiteName(263,new(5,5),Relics.Sites[0]).EndsWith("hof",StringComparison.Ordinal),"Name des verlassenen Hofs");  // ↳ Mit Familienname.
 
         // 3 · Seltenheit nach Entfernung: reine Würfe ohne Besitz über alle Behältnisse bis 16 Gebiete weit.
@@ -116,12 +126,13 @@ public static class RelicTests  // ↳ Teil des Kurzlaufs Tal.Tests --landkarte
         // 5 · Letzte Sammlung: alle Stücke bis auf den Bergkristall aus früheren Gängen, dann ein echter Gang zu einer Fundstelle mit Stück.
         var w=Valley.Create(263);for(int d=0;d<8;d++)Check(w.Finish().Ok,"Tage vor der Sammlung");  // ↳ Buch seit Tag 1 mit Platz für viele Gänge.
         var target=Sites(w).First(t=>w.RelicIn(t,0,w.RelicSiteIn(t)!,_=>false)!=null);  // ↳ Nächste Fundstelle, deren erstes Behältnis etwas enthält.
-        Give(w,target,[..items.Where(i=>i.Key!="bergkristall").Select(i=>i.Key)]);w=Reload(w);  // ↳ 28 Stücke, Buch gültig.
-        Check(w.RelicCount==28&&w.SetsComplete==4&&w.PackSize==Relics.BigPack&&w.TractDusk==Relics.LanternDusk&&w.LookoutRange==Relics.GlassLookout&&w.Stride==1,"28 Stücke mit Ausrüstung");  // ↳ Alles außer dem Kristall.
+        Give(w,target,[..items.Where(i=>i.Key!="bergkristall").Select(i=>i.Key)]);w=Reload(w);  // ↳ Alle Stücke bis auf eins, Buch gültig.
+        Check(w.RelicCount==items.Length-1&&w.SetsComplete==Relics.Collections-1&&w.PackSize==Relics.BigPack&&w.TractDusk==Relics.LanternDusk&&w.LookoutRange==Relics.GlassLookout&&w.Stride==1,  // ↳ Alles außer dem Kristall.
+            $"{items.Length-1} Stücke mit Ausrüstung");  // ↳ Nennt die Zahl.
         var last=Predict(w,target);Check(last.Found.Count==1&&last.Found[0].Key=="bergkristall","Der Kristall liegt im ersten Behältnis");  // ↳ Nur noch ein Stück offen.
         if(!w.Reachable(target)){TractTests.Chain(w,target);w=Reload(w);}  // ↳ Weg dorthin erkundet.
         int before=w.Annals.Honours.Count;(w,_,string done)=TractTests.Go(w,target);w=Reload(w);  // ↳ Echter Gang mit Wanderstiefeln.
-        Check(done.Contains("Fund: Bergkristall (kostbar)")&&done.Contains("Sammlung vollständig: Steine und Fossilien")&&w.RelicCount==29&&w.SetsComplete==5,$"Letzte Sammlung · {done}");  // ↳ Fund und Sammlung.
+        Check(done.Contains("Fund: Bergkristall (kostbar)")&&done.Contains("Sammlung vollständig: Steine und Fossilien")&&w.RelicCount==items.Length&&w.SetsComplete==Relics.Collections,$"Letzte Sammlung · {done}");  // ↳ Fund und Sammlung.
         string[] honours=["fund_1","fund_2","fund_3","fund_4","sammlung_1","sammlung_2","sammlung_3"];  // ↳ Alle Stufen beider Wertungen.
         Check(honours.All(id=>w.Annals.Honours.Count(h=>h.Id==id)==1)&&w.Annals.Honours.Count>=before+honours.Length,"Hofchronik mit allen Stufen");  // ↳ Je einmal eingetragen.
         var after=Sites(w).First(t=>t!=target&&w.RelicOpen(t)>0);var none=Predict(w,after);  // ↳ Die nächste Fundstelle mit offenem Behältnis.
@@ -165,8 +176,8 @@ public static class RelicTests  // ↳ Teil des Kurzlaufs Tal.Tests --landkarte
             Check(refused,"Gegenprobe "+name);spoiled++;  // ↳ Die Prüfung erkennt den Fehler.
         }  // ↳ Ende der Gegenproben
 
-        Console.WriteLine($"OK FUNDSTELLEN · {Relics.Sites.Length} verlassene Orte, {items.Length} Fundstücke in {Relics.Collections} Sammlungen und 4 Teilen Ausrüstung, {tiers[0]}/{tiers[1]}/{tiers[2]} gewöhnlich, selten, kostbar · "+  // ↳ Meldet die Probe.
-            $"{placed} von {cells} Gebieten mit Fundstelle, {junk} von {boxes} Behältnissen Kleinkram, kostbar {Precious(0)} % nah bis {Precious(3)} % weit draußen · {siteName} bei {full.Id} mit vollem Rucksack, Rest am nächsten Tag, danach leer · "+  // ↳ Lage, Seltenheit und Gang.
+        Console.WriteLine($"OK FUNDSTELLEN · {Relics.Sites.Length} Arten verlassener Orte mit {told.Count} von {Relics.Sites.Sum(s=>s.Stories.Length)} Fassungen ihrer Geschichte, {items.Length} Fundstücke in {Relics.Collections} Sammlungen und 4 Teilen Ausrüstung, {tiers[0]}/{tiers[1]}/{tiers[2]} gewöhnlich, selten, kostbar · "+  // ↳ Meldet die Probe.
+            $"{placed} von {cells} Gebieten mit Fundstelle, ohne die jüngste Art bleiben alle bis auf ihre {moved} gleich, {junk} von {boxes} Behältnissen Kleinkram, kostbar {Precious(0)} % nah bis {Precious(3)} % weit draußen · {siteName} bei {full.Id} mit vollem Rucksack, Rest am nächsten Tag, danach leer · "+  // ↳ Lage, Seltenheit und Gang.
             $"letzte Sammlung mit Bergkristall und sieben Stufen der Hofchronik · Laterne Start bis {Valley.Clock(lamp)} statt {Valley.Clock(dark)} Uhr, Stiefel {gear.TractWalk(near,gate)} statt {Countryside.Walk(near,gate)} Min., Kraxe 4 Stücke, Fernglas zeigt {far5.Id} · "+  // ↳ Sammlung und Ausrüstung.
             $"Kasse und Lager ohne Beute · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Hofwirtschaft und Speicherstand.
     }  // ↳ Ende von Run
