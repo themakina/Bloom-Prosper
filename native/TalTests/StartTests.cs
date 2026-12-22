@@ -819,11 +819,15 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         cash=v.F.Money;  // ↳ Setzt cash auf v.F.Money
         Check(!v.CheckLesson()&&v.F.Money==cash&&!v.Busy&&v.F.Tiles.Count==1&&v.PendingPurchase==null,"Zweiter Lernweg handelt selbst");  // ↳ Prüft „Zweiter Lernweg handelt selbst“
         int stage=0;guard=0;  // ↳ Initialisiert stage mit 0
+        bool ahead=false;  // ↳ Merkt, ob der Lernweg schon während der Beetarbeit zur Aussaat weiterging (BP-136.09).
         while(!v.Established&&guard++<80){  // ↳ Wiederholt den Block, solange !v.Established&&guard++<80
             Follow(v,v.NextStep(),false);  // ↳ Ruft Follow auf
             decimal before=v.F.Money;  // ↳ Initialisiert before mit v.F.Money
             while(v.CheckLesson()){}  // ↳ Wiederholt den Block, solange v.CheckLesson()
             Check(v.F.Money==before&&v.HelpState.Steps["grow"]>=stage,"Zweiter Lernweg bucht oder springt zurück");  // ↳ Prüft „Zweiter Lernweg bucht oder springt zurück“
+            // Führt die Zeile zur Aussaat, verlangt auch der Lernweg keine weiteren Beete mehr.
+            Check(v.Lesson?.Topic!="garden"||v.NextStep().Tool!="sow","Lernweg verlangt Beete, während die Zeile zur Aussaat führt");  // ↳ Lernband und Zeiger widersprechen sich nicht (BP-136.09).
+            ahead|=v.Lesson?.Topic=="sow"&&v.F.Tiles.Count<Valley.StarterBeds;  // ↳ Die bestellten Beete werden in diesem Fall noch gegraben.
             stage=v.HelpState.Steps["grow"];  // ↳ Setzt stage auf v.HelpState.Steps["grow"]
             if(stage==3&&v.PendingPurchase!=null){  // ↳ Führt den Zweig aus, wenn stage==3&&v.PendingPurchase!=null
                 // Mitten im Lernweg gespeichert: Schritt und offene Abholung bleiben erhalten.
@@ -832,6 +836,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
             }  // ↳ Ende von Bedingung stage==3&&v.PendingPurchase!…
         }  // ↳ Ende von while-Schleife
         while(v.CheckLesson()){}  // ↳ Wiederholt den Block, solange v.CheckLesson()
+        Check(ahead,"Lernweg wartet auf fertige Beete");  // ↳ Bestellte Beete genügen für den ersten Schritt, wie in der Zeile (BP-136.09).
         Check(v.Established&&v.Lesson==null&&v.HelpState.Steps["grow"]==5&&v.HelpState.Progress("grow").Skipped==0,"Zweiter Lernweg endet nicht mit dem laufenden Hof");  // ↳ Prüft „Zweiter Lernweg endet nicht mit dem laufenden Hof“
         // Auf einem laufenden Hof ist der Abschnitt beim Wiederholen sofort erfüllt.
         v.StudyCourse("grow",true);  // ↳ Ruft v.StudyCourse auf
@@ -879,7 +884,7 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
         Console.WriteLine($"OK ERSTER VERKAUF · {runs.Length} Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag {runs.Max(r=>r.days)} nach höchstens {runs.Max(r=>r.steps)} Handgriffen · "+  // ↳ Gibt $"OK ERSTER VERKAUF · {runs… aus
             "Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen");  // ↳ Ergänzt die Argumente von Console.WriteLine
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+  // ↳ Gibt $"OK HOFAUFBAU · {runs.Length}… aus
-            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg geht mit den bestellten Beeten zur Aussaat, zwölf Verkäufe ohne Ausbau");  // ↳ Ergänzt die Argumente von Console.WriteLine
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+  // ↳ Gibt $"OK HOFALLTAG · Auf dem… aus
             "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Apfelbaum mit trockenen Wurzeln, reifen Äpfeln samt Frist und fehlendem Lagerplatz · "+  // ↳ Ergänzt die Argumente von Console.WriteLine

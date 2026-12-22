@@ -106,7 +106,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(parched&&CrossStep() is {} lateSeed)return lateSeed;  // ↳ Trockene Beete gehen der Kreuzung vor (Codeprüfung vom 20.12.).
         // Zweiter Abschnitt: Nach dem ersten Verkauf wächst der Hof auf drei Beete.
         bool growth=HasSold&&!Established;  // ↳ Initialisiert growth mit HasSold&&!Established
-        int laid=F.Tiles.Count+Player.Jobs.Concat(Helper.Jobs).Count(j=>j.Tool=="hoe");  // ↳ Initialisiert laid mit F.Tiles.Count+Player.Jobs.Concat(Helper…
+        int laid=BedsLaid;  // ↳ Zählt angelegte und bestellte Beete wie der Lernweg „Dein Hof wächst“ (BP-136.09).
         if(growth&&laid<StarterBeds){  // ↳ Führt den Zweig aus, wenn growth&&laid<StarterBeds
             int missing=StarterBeds-laid;  // ↳ Initialisiert missing mit StarterBeds-laid
             return new(StartStage.Expand,"hoe",missing==1?"Lege ein weiteres Beet an":$"Lege {missing} weitere Beete an",  // ↳ Liefert eine neue Instanz mit (StartStage.Expand,"hoe",missing==1?"Lege…

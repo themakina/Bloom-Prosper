@@ -23,4 +23,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public bool Established=>HasSold&&(SoldUnits>=SeasonedSales||F.Tiles.Count>=StarterBeds&&SoldUnits>=StarterSales&&HasBought);  // ↳ Established liefert HasSold&&(SoldUnits>=SeasonedSales||F…
     // Alle Beete des Abschnitts sind bestellt und versorgt.
     bool Tended=>F.Tiles.Count>=StarterBeds&&F.Tiles.All(t=>t.Crop!=""&&!Thirsty(t));  // ↳ Tended liefert F.Tiles.Count>=StarterBeds&&F.Tiles.All(t…
+    // Ein bestelltes Beet zählt wie ein angelegtes. So verlangen Zeile und Lernweg es nicht erneut (BP-136.09).
+    internal int BedsLaid=>F.Tiles.Count+Player.Jobs.Concat(Helper.Jobs).Count(j=>j.Tool=="hoe");  // ↳ Zählt fertige Beete und offene Beetaufträge der Figur und von Mira, je Auftrag ein Beet.
 }  // ↳ Ende von Valley
