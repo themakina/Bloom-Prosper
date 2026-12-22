@@ -90,7 +90,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(!check.Ok||busy)Tell(busy?"Laufende Arbeiten zuerst abschließen.":check.Message);  // ↳ Bei belegtem Stuhl den konkreten Ablehnungsgrund melden.
     }  // ↳ Ende des Ziehens im freien Baumodus.
     Cell? BuildingHover(Vector2 position){  // ↳ Liefert das Ziel unter der Maus.
-        if(FineBed)return FineGroundCell(position);  // ↳ Unterteilt nur beim Malen von Beeterde, nie bei der Gebäudeplatzierung.
+        if(FinePixels)return FineGroundCell(position);  // ↳ Unterteilt nur beim Malen von Beeterde und beim runden Mähpinsel, nie bei der Gebäudeplatzierung.
         if(InkBed||PrecisePath){  // ↳ Der Mauszeiger liefert auch innerhalb desselben Bodenmeters neue Positionen.
             InkCursor=null;  // ↳ Kein alter Zielpunkt hinter einem Fenster.
             if(Ui.Covered(position)||FineGround(position) is not {} spot)return null;  // ↳ Nur die sichtbare Welt abtasten.

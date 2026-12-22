@@ -391,6 +391,72 @@ ware.cherry · Frischware · Katalogisiert · Datenstruktur vollständig · Simu
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · cherry · native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
 
+<a id="ware.baerlauch"></a>
+## Bärlauch
+
+ware.baerlauch · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2,90 € Grundpreis. Junge Blätter aus dem Auwald am Hang. Nur im Frühling, drei Tage frisch.
+
+**Siehe auch** [Bärlauch](flora.md#fl-012) · [Emil](firma.md#firma.inn) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · baerlauch
+
+<a id="ware.heidelbeere"></a>
+## Heidelbeeren
+
+ware.heidelbeere · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+4,60 € Grundpreis. Eine Schale wilder Heidelbeeren aus dem Unterholz. Im Sommer, drei Tage frisch. Nach Regen höchstens Güte A.
+
+**Siehe auch** [Heidelbeere](flora.md#fl-078) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · heidelbeere
+
+<a id="ware.marone"></a>
+## Maronenpilze
+
+ware.marone · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,20 € Grundpreis. Speisepilze vom Fichtenrand. Im Herbst, bei Regen und Nebel einer mehr. Zwei Tage frisch.
+
+**Siehe auch** [Maronenröhrling](pilz.md#fl-226) · [Emil](firma.md#firma.inn) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · marone
+
+<a id="ware.schlehe"></a>
+## Schlehen
+
+ware.schlehe · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+3,40 € Grundpreis. Nach dem Frost von den Hecken gepflückt, herb und zehn Tage haltbar. Im Winter.
+
+**Siehe auch** [Schlehe](flora.md#fl-175) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · schlehe
+
+<a id="ware.forelle"></a>
+## Bachforelle
+
+ware.forelle · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+9,40 € Grundpreis. Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Bachforelle](tier.md#tier.forelle) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · forelle
+
+<a id="ware.barsch"></a>
+## Flussbarsch
+
+ware.barsch · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,80 € Grundpreis. Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich.
+
+**Siehe auch** [Flussbarsch](tier.md#tier.barsch) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · barsch
+
 <a id="ware.chard"></a>
 ## Mangold
 

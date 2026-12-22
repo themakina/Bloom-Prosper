@@ -105,7 +105,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // A bit represents one square metre within arm's reach. Zero is reserved
     // for the original single mowing job from the vegetation inspector.
-    static int CutBit(Cell goal,Cell point)=>1<<((point.Z-goal.Z+1)*3+point.X-goal.X+1);  // ↳ CutBit liefert 1<<((point.Z-goal.Z+1)*3+point.X-goal.X+1)
+    static int CutSlot(Cell goal,Cell point)=>(point.Z-goal.Z+1)*3+point.X-goal.X+1;  // ↳ Nummer 0 bis 8 des Feldes in Armreichweite, zeilenweise von Nordwest.
+    static int CutBit(Cell goal,Cell point)=>1<<CutSlot(goal,point);  // ↳ Das Bit dieses Feldes in der Schnittmaske.
+    // Anteil eines Feldes in Hundertsteln (= gemalte Zehntelmeter). Ohne Eintrag gilt der ganze Meter wie in älteren Spielständen.
+    public static int MowingPart(TaskOrder task,int slot)=>(int)(task.Share>>(7*slot)&127) is var part&&part!=0?part:100;  // ↳ Liest die sieben Bit des Feldes, 0 steht für den vollen Meter.
+    public static int MowingPixels(TaskOrder task){  // ↳ Zählt die noch zu mähende Fläche eines Halts in Zehntelmetern.
+        int pixels=0;  // ↳ Beginnt ohne Fläche.
+        for(int i=0;i<9;i++)if((task.Cut&(1<<i))!=0)pixels+=MowingPart(task,i);  // ↳ Nur markierte Felder tragen bei, ein ganzer Meter zählt 100.
+        return pixels;  // ↳ 100 Pixel ergeben einen Quadratmeter.
+    }  // ↳ Ende der Flächenzählung.
+    static readonly System.Globalization.CultureInfo Metres=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Schreibt Flächen unabhängig von der Rechnersprache mit Komma.
+    public static string MownArea(int pixels)=>(pixels/100m).ToString("0.00",Metres)+" m²";  // ↳ Zeigt die gemalte Fläche auf den Hundertstel Quadratmeter genau, etwa „7,09 m²“.
+    static bool ValidShare(TaskOrder task){  // ↳ Prüft gespeicherte Teilflächen eines Mähhalts.
+        if(task.Share<0)return false;  // ↳ Das oberste Bit gehört zu keinem Feld.
+        for(int i=0;i<9;i++){  // ↳ Neun Felder zu je sieben Bit.
+            long part=task.Share>>(7*i)&127;  // ↳ Anteil des Feldes in Hundertsteln.
+            if(part>=100||part!=0&&(task.Cut&(1<<i))==0)return false;  // ↳ Höchstens 99 Hundertstel und nur bei einem markierten Feld.
+        }  // ↳ Ende der Felder.
+        return true;  // ↳ Alle Anteile passen zur Schnittmaske.
+    }  // ↳ Ende der Anteilsprüfung.
     public static IEnumerable<Cell> MowingSquares(TaskOrder task){  // ↳ Definiert MowingSquares mit Rückgabetyp IEnumerable<Cell>
         if(task.Tool!="mow")yield break;  // ↳ Beendet die Folge, falls task.Tool!="mow"
         for(int i=0;i<9;i++)if((task.Cut&(1<<i))!=0)  // ↳ Wiederholt den Schritt, solange i<9
@@ -132,7 +150,33 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result InspectMowing(IEnumerable<Cell> cells,bool margin,out List<Cell> cut,out List<Cell> spared)  // ↳ Definiert die Aktion InspectMowing.
         =>BrushPlan(cells,margin,false,out cut,out spared);  // ↳ Ermittelt Schnitt und Blühsaum ohne Arbeitsauftrag.
 
-    Result BrushPlan(IEnumerable<Cell> cells,bool margin,bool apply,out List<Cell> cut,out List<Cell> spared){  // ↳ Wählt die tatsächlich mähbaren Felder und lässt auf Wunsch einen Saum stehen.
+    // Der runde Mähpinsel übergibt Zehntelmeter (FieldBrush.LawnTrail). Ein Wiesenmeter wird nur zu dem Anteil
+    // gemäht, den die Spur tatsächlich überstreicht. Vorschau und Auftrag zählen dieselben Pixel (BP-046.03).
+    public Result MowStroke(IEnumerable<Cell> pixels,bool margin=false)  // ↳ Erteilt den Mähauftrag für eine runde Pinselspur.
+        =>StrokePlan(pixels,margin,true,out _,out _,out _);  // ↳ Prüft die Spur vor dem Auftrag erneut.
+    public Result InspectStroke(IEnumerable<Cell> pixels,bool margin,out List<Cell> cut,out List<Cell> spared,out int covered)  // ↳ Vorschau der runden Spur ohne Änderung am Hof.
+        =>StrokePlan(pixels,margin,false,out cut,out spared,out covered);  // ↳ covered zählt die gemähten Zehntelmeter, 100 ergeben einen Quadratmeter.
+    internal const string TooLarge="Höchstens 1.024 m² pro Entwurf. Teile die Fläche auf.";  // ↳ Gemeinsame Grenze aller runden Wiesenspuren.
+    // Zählt die Zehntelmeter einer Spur je Wiesenmeter, jedes Pixel einmal, auch wenn sich Striche kreuzen. false bei mehr als 1.024 m².
+    internal static bool PixelShares(IEnumerable<Cell> pixels,out Dictionary<Cell,int> shares){  // ↳ Mähen, Abtragen und Ansaat teilen dieselbe Zählung (BP-046.03, BP-035.05).
+        shares=[];HashSet<Cell> seen=[];  // ↳ Höchstens 100 Pixel je Meter.
+        foreach(var p in pixels){  // ↳ Liest die gesamte Spur.
+            if(!FieldBrush.FineInside(p)||!seen.Add(p))continue;  // ↳ Punkte außerhalb der Karte und doppelte Pixel zählen nicht.
+            if(seen.Count>FieldBrush.LawnLimit)return false;  // ↳ Bricht vor dem Zählen einer übergroßen Spur ab.
+            var metre=FieldBrush.Metre(p);shares[metre]=shares.GetValueOrDefault(metre)+1;  // ↳ Ordnet das Pixel seinem Wiesenmeter zu.
+        }  // ↳ Ende der Spur.
+        return true;  // ↳ Die Spur passt in einen Entwurf.
+    }  // ↳ Ende der Zählung.
+    Result StrokePlan(IEnumerable<Cell> pixels,bool margin,bool apply,out List<Cell> cut,out List<Cell> spared,out int covered){  // ↳ Fasst die Pixel je Wiesenmeter zusammen.
+        cut=[];spared=[];covered=0;  // ↳ Ohne gültige Spur bleibt die Vorschau leer.
+        if(!PixelShares(pixels,out var shares))return No(TooLarge);  // ↳ Begrenzt Speicher und Prüfaufwand eines Entwurfs.
+        var order=shares.Keys.OrderBy(c=>c.Z).ThenBy(c=>c.X).ToArray();  // ↳ Dieselbe Spur ergibt unabhängig von der Malrichtung dieselben Halte.
+        var result=BrushPlan(order,margin,apply,out cut,out spared,shares);  // ↳ Beetsaum, hohes Gras und Erreichbarkeit gelten wie beim Meterpinsel.
+        covered=cut.Sum(c=>shares[c]);  // ↳ Nur die tatsächlich gemähten Teile zählen, nicht der Blühsaum.
+        return result;  // ↳ Meldet Fläche und Halte oder den Sperrgrund.
+    }  // ↳ Ende der runden Spur.
+
+    Result BrushPlan(IEnumerable<Cell> cells,bool margin,bool apply,out List<Cell> cut,out List<Cell> spared,IReadOnlyDictionary<Cell,int>? shares=null){  // ↳ Wählt die tatsächlich mähbaren Felder und lässt auf Wunsch einen Saum stehen.
         cut=[];spared=[];  // ↳ Setzt cut auf [];spared=[];
         HashSet<Cell> beds=[];  // ↳ Vermerkt die von eigenen Beeten belegten Zellen.
         if(margin)beds.UnionWith(S.Sites.Where(s=>s.Kind=="bed"&&s.Owner==0).SelectMany(s=>s.Cells()));  // ↳ Prüft die Bedingung (margin)beds.UnionWith(S.Sites.Where(s=>s.Kind==…
@@ -148,10 +192,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             else cut.Add(c);  // ↳ Verarbeitet den übrigen Fall.
         }  // ↳ Ende von BesideBed
         if(cut.Count==0)return No(spared.Count>0?"Alles am Beetrand. Weiter außen malen oder Blühsaum ausschalten.":"Markiere hohes Gras auf deiner Wiese.");  // ↳ Prüft die Bedingung (cut.Count==0)return No(spared.Count>0?"Alles…
-        return MowMarked(cut.ToArray(),new(cut.Min(p=>p.X),cut.Min(p=>p.Z)),new(cut.Max(p=>p.X),cut.Max(p=>p.Z)),apply);  // ↳ Liefert MowMarked(cut.ToArray(),new(cut.Min(p=>p.X),cut.…
+        return MowMarked(cut.ToArray(),new(cut.Min(p=>p.X),cut.Min(p=>p.Z)),new(cut.Max(p=>p.X),cut.Max(p=>p.Z)),apply,shares);  // ↳ Gibt die Anteile der runden Spur an die Halte weiter.
     }  // ↳ Ende von BesideBed
 
-    Result MowMarked(Cell[] squares,Cell start,Cell end,bool apply=true){  // ↳ Ermittelt Halte und Erreichbarkeit für Vorschau und Ausführung.
+    Result MowMarked(Cell[] squares,Cell start,Cell end,bool apply=true,IReadOnlyDictionary<Cell,int>? shares=null){  // ↳ Ermittelt Halte und Erreichbarkeit für Vorschau und Ausführung.
         if(Busy||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Meldet die Ablehnung „Zuerst den laufenden Auftrag abschließen.“, falls Busy||Trip?.Actor==0
         if(squares.Length==0)return No("Wähle hohes Gras auf der eigenen freien Wiese.");  // ↳ Meldet die Ablehnung „Wähle hohes Gras auf der eigenen freien Wiese.“, falls squares.Length==0
         int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;  // ↳ Legt dx, dz vom Typ int an
@@ -167,30 +211,32 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 // from the closest selected lawn square and split the pass.
                 var goal=uncut.MinBy(p=>Math.Abs(p.X-centre.X)+Math.Abs(p.Z-centre.Z));  // ↳ Initialisiert goal mit uncut.MinBy(p=>Math.Abs(p.X-centre.X)+Math…
                 if(!Map.Free(goal)||Map.Find(at,goal)==null)return No("Ein Teil der Wiese ist nicht erreichbar.");  // ↳ Meldet die Ablehnung „Ein Teil der Wiese ist nicht erreichbar.“, falls !Map.Free(goal)||Map.Find(at,goal)==null
-                int mask=0;  // ↳ Initialisiert mask mit 0
+                int mask=0;long share=0;  // ↳ Schnittmaske und Teilflächen dieses Halts.
                 for(int i=uncut.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
                     var p=uncut[i];  // ↳ Initialisiert p mit uncut[i]
                     if(Math.Abs(p.X-goal.X)>1||Math.Abs(p.Z-goal.Z)>1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls Math.Abs(p.X-goal.X)>1||Math.Abs(p…
                     mask|=CutBit(goal,p);  // ↳ Aktualisiert mask über |= mit CutBit(goal,p)
+                    if(shares!=null&&shares[p]<100)share|=(long)shares[p]<<7*CutSlot(goal,p);  // ↳ Ein angeschnittener Meter merkt seinen Anteil, ein ganz überstrichener bleibt 0.
                     uncut.RemoveAt(i);  // ↳ Ruft uncut.RemoveAt mit i auf
                 }  // ↳ Ende von Zählschleife
-                pending.Add(new TaskOrder("mow",goal){Cut=mask});  // ↳ Ergänzt new TaskOrder("mow",goal){Cut… in pending
+                pending.Add(new TaskOrder("mow",goal){Cut=mask,Share=share});  // ↳ Der Halt mäht genau die markierten Felder zu ihrem Anteil.
                 if(pending.Count>WorkLimit)return No("Mehr als 128 Mähstopps. Wähle eine kleinere Fläche.");  // ↳ Meldet die Ablehnung „Mehr als 128 Mähstopps. Wähle eine kleinere Fläche.“, falls pending.Count>WorkLimit
                 at=goal;  // ↳ Setzt at auf goal
             }  // ↳ Ende von while-Schleife
         }  // ↳ Ende von Schleife über blocks
-        if(!apply)return Yes($"{squares.Length} m² · {pending.Count} "+(pending.Count==1?"Halt":"Halte"));  // ↳ Die Vorschau endet vor der ersten Änderung am Hof.
+        string area=shares==null?$"{squares.Length} m²":MownArea(squares.Sum(p=>shares[p]));  // ↳ Die runde Spur nennt die tatsächlich überstrichene Fläche, Rechteck und Meterauswahl ganze Meter.
+        if(!apply)return Yes($"{area} · {pending.Count} "+(pending.Count==1?"Halt":"Halte"));  // ↳ Die Vorschau endet vor der ersten Änderung am Hof.
         Player.Jobs.AddRange(pending);  // ↳ Ruft Player.Jobs.AddRange mit pending auf
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes($"Rasen mähen   ·   {squares.Length} m²   ·   Schnittgut bleibt als Mulch liegen.");  // ↳ Ruft Yes auf
+        return Yes($"Rasen mähen   ·   {area}   ·   Schnittgut bleibt als Mulch liegen.");  // ↳ Meldet dieselbe Fläche wie die Vorschau.
     }  // ↳ Ende von MowMarked
 
     internal bool ValidMowing(IReadOnlyList<TaskOrder> jobs){  // ↳ Definiert ValidMowing mit Rückgabetyp bool
         if(jobs.Count>WorkLimit)return false;  // ↳ Liefert false, falls jobs.Count>WorkLimit
         HashSet<Cell> marked=[];  // ↳ Initialisiert marked mit []
         foreach(var task in jobs){  // ↳ Verarbeitet jedes task aus jobs
-            if(task.Cut is <1 or >511||(task.Cut&16)==0||  // ↳ Liefert false, falls task.Cut is <1 or >511||(task.Cut&16)=…
-               task!=new TaskOrder("mow",task.Goal){Cut=task.Cut}||  // ↳ Verknüpft die Teilausdrücke mit !=
+            if(task.Cut is <1 or >511||(task.Cut&16)==0||!ValidShare(task)||  // ↳ Lehnt fremde Masken und Teilflächen ohne markiertes Feld ab.
+               task!=new TaskOrder("mow",task.Goal){Cut=task.Cut,Share=task.Share}||  // ↳ Außer Maske und Anteilen keine weiteren Angaben im Mähauftrag.
                !MeadowAllowed(task.Goal)||!Map.Free(task.Goal))return false;  // ↳ Ergänzt die Bedingung task.Cut is <1 or >511||(task.Cut&16)==0||…
             foreach(var p in MowingSquares(task))if(!marked.Add(p)||!MeadowAllowed(p))return false;  // ↳ Verarbeitet jedes p aus MowingSquares(task)
         }  // ↳ Ende von Schleife über jobs
@@ -267,7 +313,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;  // ↳ Initialisiert at mit je nach j.Tool=="mow" entweder j.Goal oder By(j.Id)?.At??j…
         var check=CanTend(j.Tool,at);  // ↳ Initialisiert check mit CanTend(j.Tool,at)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
-        if(j.Tool=="mow")return j.Cut==0?CutGrass(at):CutSelection(at,j.Cut);  // ↳ Liefert je nach j.Cut==0 entweder CutGrass(at) oder CutSelection(at,j…, falls j.Tool=="mow"
+        if(j.Tool=="mow")return j.Cut==0?CutGrass(at):CutSelection(at,j.Cut,j.Share);  // ↳ Der Halt mäht jedes markierte Feld zu seinem gespeicherten Anteil.
         if(j.Tool=="prune"){  // ↳ Führt den Zweig aus, wenn j.Tool=="prune"
             EnvironmentBook().Pruned[j.Id]=F.Day;  // ↳ Setzt EnvironmentBook().Pruned[j.Id] auf F.Day
             climate=null;  // ↳ Setzt climate auf null

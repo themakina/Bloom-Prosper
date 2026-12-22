@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald und Bach in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -279,7 +279,7 @@ Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort
 
 > **In Entwicklung auf main** · **Geteilte Beete** · Teilst du ein Beet unter **Mischkultur**, behalten beide Bereiche eine laufende Pause. Vereinst du die Bereiche wieder, gilt die Pause eines Bereichs danach im ganzen Beet. Die Meldung nennt die restlichen Tage, etwa **Kohlpause noch 26 Tage**.
 
-> **In Entwicklung auf main** · **Zonen** · Säst du Kohl über eine gespeicherte Zone der **Mehrfachauswahl**, nennt die Meldung danach jedes Beet mit laufender Pause, etwa **Kohlpause auf Beet 12, dort eine Gütestufe weniger**.
+> **In Entwicklung auf main** · **Zonen** · Wählst du in der **Mehrfachauswahl** Kohl für markierte Beete, steht unter der Saat jedes Beet mit laufender Pause, etwa **Kohlpause auf Beet 12, dort eine Gütestufe weniger.** Dieselbe Warnung zeigt **Aussäen** beim Zeigen und die Meldung nach dem Auftrag. Säst du trotzdem, verliert der Kohl nur auf diesen Beeten eine Gütestufe.
 
 **Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
@@ -385,6 +385,8 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 **Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
 
 **Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
+
+> **In Entwicklung auf main · Runder Mähpinsel** · Beim **Mähen** ist die Pinselspitze rund und folgt dem Zeiger in Schritten von 10 cm. Der grüne Umriss zeigt genau deine Spur, ohne Meterquadrate. Neben der Pinselgröße und im Hinweis steht die gemähte Fläche mit zwei Nachkommastellen, ein Klick mit 3 m Durchmesser ergibt zum Beispiel **7,09 m²**. Doppelt überstrichene Stellen zählen nur einmal. Einen angeschnittenen Meter kürzt die Figur nur zu seinem Anteil, Arbeitszeit und Mulch richten sich nach derselben Fläche. Solange die Figur mäht, bleibt die ganze Spur gold umrandet. Auch **Abtragen**, **Spielrasen** und **Schattenrasen** malen mit dieser runden Spitze, und beim Wechsel zwischen den vier Arbeiten bleibt deine Spur stehen. Weil Grasnarbe und Saat immer einen ganzen Meter wechseln, zählt dort ein Meter, wenn deine Spur ihn mindestens zur Hälfte bedeckt. Fläche und Preis nennen genau diese Meter. Der **Blühsaum** und das **Rechteck** arbeiten weiter mit ganzen Quadratmetern.
 
 > **In Entwicklung auf main · Gras abtragen und Rasen ansäen** · Öffne **Mehr → Rasen mähen** und wähle über dem Pinsel **Abtragen**. Male über die Wiese und bestätige mit **Jetzt abtragen**. Die Grasnarbe ist dann ganz weg, die Erde bleibt kahl und wächst nicht von selbst zu. Wähle danach **Spielrasen** (0,30 € je m², keimt in der Sonne schnell und verträgt viel Tritt) oder **Schattenrasen** (0,45 € je m², wächst langsamer und schließt im Halbschatten mehr Lücken) und bestätige mit **Jetzt säen**. Bezahlt wird nur für kahle Erde und Lücken. Geschlossene Narbe, frische Saat und ein zweiter Strich über dieselbe Stelle kosten nichts, an dauerhaft dunklen Stellen säst du nicht. Nach Regen keimt die Saat schneller, im Winter und bei Schnee gar nicht. Lauf nicht über die junge Saat. Nach etwa zehn Nächten ist der Rasen geschlossen und lässt sich wieder mähen.
 
@@ -897,6 +899,28 @@ Klicke deinen Teich an und wähle **Teich bewirtschaften**. Unter **Pflege** mis
 Im Herbst weht Laub auf den Teich und treibt zum Ufer unter dem Wind. Mit **Laub abschöpfen** holst du vom Steg aus alles, was bis 3 m entfernt schwimmt, und legst es am Ufer ab. Nach zwei Nächten sinkt Laub als Schlamm ab, und Schlamm zehrt nachts Sauerstoff.
 
 Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfreihalter** für 39,90 €. Der Belüfter läuft **Bei Bedarf** nur in Nächten, in denen der Sauerstoff knapp würde, oder **Jede Nacht**. Fehlt in warmen Nächten mit dichtem Besatz der Sauerstoff, wachsen die Fische nicht, im schlimmsten Fall verendet einer. Friert der Teich zu, hält der Eisfreihalter **Bei Eis** eine kleine Stelle offen, damit Luft ans Wasser kommt. Die Ansicht zeigt für die kommende Nacht Laufzeit, Sauerstoff und Stromkosten. Den Strom zahlt nachts die Hofkasse. Fehlt das Geld, bleiben die Geräte aus, und die Hofpost meldet es.
+
+## Was finde ich im Wald und am Bach?
+
+> **In Entwicklung auf main** · Das Umland fehlt in Windows 1.6.0.0 noch.
+>
+> Am Südrand deines Hofs beginnt ein Wanderweg ins Umland. Ein Wegweiser mit der Aufschrift **Umland** steht am Wegbeginn. Klicke ihn an oder suche in der Hofsuche nach **Umland**, Wald oder Bach. Im Fenster **Streifzug ins Umland** führt **Wanderweg zeigen** die Kamera dorthin. Zur Wahl stehen zwei Orte:
+>
+> - **Talwald am Hang** · 12 Minuten Weg je Richtung und 30 Minuten Sammeln, ohne Kosten. **Losgehen · Talwald** startet den Streifzug.
+> - **Talbach am Auensee** · 8 Minuten Weg je Richtung und 40 Minuten Angeln. Du brauchst eine eigene Angel, die du wie beim [Angeln am Dorfsee](#angeln-und-fische-züchten) kaufst. **Losgehen · Talbach · 4,50 €** startet den Gang, die Tageskarte bezahlst du erst am Wasser. Sie erlaubt drei Fische am Tag.
+>
+> Deine Figur geht zum Wanderweg und verschwindet im Umland. Das Fenster nennt, wann sie zurück ist. Danach trägt sie die Funde ins Lager. Bis dahin nimmt sie keine anderen Aufträge an, wie beim Angeln am Dorfsee. Das Spiel meldet dann „Erst den aktuellen Besuch abschließen.“ Was es gibt, hängt von der Jahreszeit ab:
+>
+> | Jahreszeit | Talwald | Talbach |
+> | --- | --- | --- |
+> | Frühling | 3 bis 6 Bund **Bärlauch** zu 2,90 € | bis 2 **Bachforellen** zu 9,40 €, 1 bis 3 **Flussbarsche** zu 6,80 € |
+> | Sommer | 2 bis 4 Schalen **Heidelbeeren** zu 4,60 €, nach Regen ohne Premium | Forellen und Barsche wie im Frühling |
+> | Herbst | 1 bis 3 **Maronenpilze** zu 6,20 €, bei Regen und Nebel einer mehr | Flussbarsche, die Forelle hat Schonzeit |
+> | Winter | 2 bis 4 Schalen **Schlehen** zu 3,40 € | Flussbarsche, im kalten Wasser einer weniger |
+>
+> Jeden Ort kannst du einmal am Tag besuchen. Jede Ware wächst nur in begrenzter Menge, etwa 28 Bund Bärlauch oder 10 Forellen in einer Jahreszeit. Ist der Vorrat erschöpft, wächst ab der nächsten Jahreszeit Neues. Um 21 Uhr ist es im Wald zu dunkel. Brichst du zu spät auf, sperrt das Fenster den Gang. Im Lager muss Platz für den größten möglichen Fund sein.
+>
+> Die Funde sind Hofware wie Obst und Fang. Bärlauch und Heidelbeeren bleiben drei Tage frisch, Maronen und Fische zwei, Schlehen zehn. Verkaufe sie am Hofstand, auf der Dorfrunde oder über **M** auf dem Dorfmarkt. Emil im Gasthaus fragt nach Bärlauch, Maronen und Fisch, Mila im Café nach Heidelbeeren und Lotte am Markt nach allem aus dem Wald. In der Dorfschau zeigst du Bärlauch bei den Kräutern, Heidelbeeren und Schlehen beim Obst, Maronen beim Fruchtgemüse und die Fische bei Stall, Teich und Bienen. Die Hofchronik zählt jeden Fund.
 
 ## Bienen halten und Honig ernten
 

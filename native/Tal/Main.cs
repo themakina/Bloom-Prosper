@@ -785,7 +785,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 return;  // ↳ Nur der Knopf in der Saatkarte kann den Auftrag bestätigen.
             }  // ↳ Ende des einzelnen Saatklicks.
             Site? released=null;  // ↳ Merkt sich den Körper unter der Maustaste genau beim Loslassen.
-            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position,out released)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
+            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FinePixels||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position,out released)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen, beim Mähen auf zehn Zentimeter genau.
                 if(from==to&&PlotTool){  // ↳ Bei echten Flächen bleiben beide ursprünglichen Eckpunkte erhalten.
                     if(DirectPlot(m.Position,to) is not {} spot||spot!=pressedPlot){pressWorld=false;Drag=null;return;}  // ↳ Druck und Loslassen müssen auf derselben nutzbaren Fläche liegen.
                     from=to=spot;  // ↳ Übergibt nur beim Einzelgriff den sicheren Beetanker an die vorhandene Werkzeuglogik.
@@ -865,7 +865,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
             if(BeginSiteDrag(m.Position)){GetViewport().SetInputAsHandled();return;}  // ↳ Erst nach Fenster-, Drehgriff- und Vorlagenbedienung den freien Entwurf greifen.
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
-            Drag=FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle.
+            Drag=FinePixels||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle, auch beim runden Mähpinsel.
             pressedPlot=PlotTool&&Drag is {} meter?DirectPlot(m.Position,meter):null;  // ↳ Merkt das Einzelziel auch dann getrennt, wenn später über mehrere Meter gezogen wird.
             if(LaneTool)BeginLane(m.Position);  // ↳ Beginnt die freie Weg- oder Zaunspur am genauen Druckpunkt.
             if(pressWorld&&Tool=="terrain"){  // ↳ Eine neue Erdspur ist von der letzten Auswahl unabhängig.

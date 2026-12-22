@@ -92,7 +92,7 @@
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
 092|relations|Geplant|–
-093|research|Geplant|–
+093|research|Kein Modellauftrag|–
 094|relations|Kein Modellauftrag|–
 100|interaction|Kein Modellauftrag|–
 101|experience|Kein Modellauftrag|–
@@ -813,6 +813,7 @@
 044.17|networks|Geplant|–
 044.18|networks|Geplant|–
 047.12|population|Geplant|–
+093.01|research|Kein Modellauftrag|–
 056.01|relations|Geplant|–
 056.02|relations|Geplant|–
 056.03|relations|Geplant|–

@@ -447,12 +447,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Ruft World.Focus auf
         Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Mähpinsel");yield return 0;  // ↳ Löst „Mehr“ im Test aus
-        Plot(0,0,2,0);yield return 0;Plot(2,2);yield return 0;  // ↳ Ruft Plot auf
-        Must(!V.Busy&&Draft?.Count==4,"Mähvorschau");  // ↳ Prüft „Mähvorschau“
+        void LawnStroke(int ax,int az,int bx,int bz){  // ↳ Drückt und löst wie Plot, aber auf Zehntelmeter genau.
+            var a=World.Eye.UnprojectPosition(World.OnGround(new((ax+.5f)/FieldBrush.FineScale,0,(az+.5f)/FieldBrush.FineScale)));  // ↳ Bildpunkt über der Pixelmitte am Anfang.
+            var b=World.Eye.UnprojectPosition(World.OnGround(new((bx+.5f)/FieldBrush.FineScale,0,(bz+.5f)/FieldBrush.FineScale)));  // ↳ Bildpunkt über der Pixelmitte am Ende.
+            Must(!Ui.Covered(a)&&!Ui.Covered(b),$"Mähspur verdeckt {a} oder {b}");  // ↳ Keine Klicks unter dem Bedienfeld.
+            QaInput=true;  // ↳ Erlaubt nur die beiden folgenden Ereignisse.
+            _Input(new InputEventMouseButton{Position=a,ButtonIndex=MouseButton.Left,Pressed=true});  // ↳ Setzt den Pinsel an.
+            _Input(new InputEventMouseButton{Position=b,ButtonIndex=MouseButton.Left,Pressed=false});  // ↳ Hebt ihn am Ende des Strichs ab.
+            QaInput=false;  // ↳ Sperrt weitere Eingaben.
+        }  // ↳ Ende des Strichs.
+        LawnStroke(5,5,25,5);yield return 0;LawnStroke(25,25,25,25);yield return 0;  // ↳ Runder Strich über die Meter (0,0) bis (2,0) und ein getrennter Tupfer im Meter (2,2).
+        var lawn=Draft?.ToHashSet()??[];  // ↳ Die tatsächlich gemalte Spur in Zehntelmetern, unabhängig von der Bildschirmgröße der Probe.
+        var mown=lawn.Select(FieldBrush.Metre).Where(c=>V.FloraAt(c).Cuttable).ToHashSet();int area=LawnPixels;  // ↳ Angeschnittene Meter und die tatsächlich überstrichene Fläche.
+        Must(!V.Busy&&lawn.Count>0&&mown.IsSupersetOf([new(0,0),new(1,0),new(2,0),new(2,2)])&&!lawn.Any(p=>p.Z is >=12 and <=18),$"Mähvorschau · {lawn.Count} Pixel · {string.Join(" ",mown)}");  // ↳ Zwei runde Spuren, dazwischen bleibt ein freier Streifen.
         Hit("Jetzt mähen");yield return 0;  // ↳ Löst „Jetzt mähen“ im Test aus
-        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals([new(0,0),new(1,0),new(2,0),new(2,2)]),"Mähauftrag");  // ↳ Prüft „Mähauftrag“
+        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals(mown)&&V.Player.Jobs.Sum(Valley.MowingPixels)==area,"Mähauftrag");  // ↳ Halte und Fläche wie in der Vorschau.
         Drain();  // ↳ Ruft Drain auf
-        GD.Print("OK PINSELWAHL · zwei getrennte Striche, Abwahl, Rücknahme, drei Beete und vier markierte Quadratmeter Wiese");  // ↳ Gibt "OK PINSELWAHL · zwei getrennte… aus
+        GD.Print($"OK PINSELWAHL · zwei getrennte Striche, Abwahl, Rücknahme, drei Beete und {Valley.MownArea(area)} runde Mähspur auf der Wiese");  // ↳ Nennt die tatsächlich gemähte Fläche.
     }  // ↳ Ende von FormChecks
 
     IEnumerable<int> BedStyleChecks()  // ↳ Definiert BedStyleChecks mit Rückgabetyp IEnumerable<int>

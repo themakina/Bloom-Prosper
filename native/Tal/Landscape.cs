@@ -209,14 +209,17 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
                 // Wet blades lean together, with rooted bases and slower tips.
                 float rain_load=climate.w*height*(.73+.27*toss);
                 if(petals&&max(abs(anchor.x),abs(anchor.z))<35.99){
-                    vec4 root=texelFetch(habitat,ivec2(floor(anchor.xz+36.)),0);
-                    zone.ba=root.ba*1.4285714;
+                    // Blüten am Wurzelpunkt weich zwischen den Metermitten lesen: eine runde Mähspur
+                    // hinterlässt so keine eckigen Lücken im Blütenteppich (BP-046.03).
+                    vec4 root=surroundings(anchor.xz);
+                    zone.ba=root.ba;
                 }
                 fade*=petals?smoothstep(.087,.84,zone.a):1.;
                 vec2 displacement=height*(flow*(.245+height*.29)+zone.g*vec2(.71,.37));
                 if(!petals&&max(abs(anchor.x),abs(anchor.z))<35.99){
-                    // The cut line belongs to the root, not to a leaning tip.
-                    float base_height=texelFetch(habitat,ivec2(floor(anchor.xz+36.)),0).b*1.4285714;
+                    // The cut line belongs to the root, not to a leaning tip. Die Höhe weich zwischen den
+                    // Metermitten lesen, damit eine runde Mähspur keine eckigen Kanten hinterlässt (BP-046.03).
+                    float base_height=surroundings(understorey?p.xz:anchor.xz).b;
                     zone.b=mix(zone.b,base_height,1.-smoothstep(.25,.68,min(base_height,zone.b)));
                 }
                 VERTEX.y*=zone.b*(1.-.88*zone.g)*(1.-.36*rain_load);

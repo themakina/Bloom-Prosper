@@ -334,6 +334,10 @@
 040 103|Kerntest|native/TalTests|BentoniteTests
 040 105|Client|native/Tal|SoilPanel
 040 105|Clienttest|native/Tal|BentoniteChecks
+093 047 060 063 066 068 071|Kern|native/TalCore|Outskirts
+093 047 063 066 068|Kerntest|native/TalTests|OutskirtsTests
+093 047 105|Client|native/Tal|OutskirtsPanel
+093 047 105|Clienttest|native/Tal|OutskirtsChecks
 048 041 063|Kern|native/TalCore|WormBin
 048 041 061 068|Kerntest|native/TalTests|CompostKitTests
 048 041 061|Clienttest|native/Tal|CompostKitChecks

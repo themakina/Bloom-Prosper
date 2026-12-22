@@ -93,3 +93,25 @@ Tinca tinca · Besatz 4,45 €
 **Siehe auch** [Fischteich](bau.md#bau.pond) · [Schleie](ware.md#ware.tench) · [Angel](werk.md#werk.angel)
 
 **Belege** [spiel](Quellen.md#spiel) · Fishery · tench · native/TalTests/FishingTests.cs · Fischteich Schleie
+
+<a id="tier.forelle"></a>
+## Bachforelle
+
+tier.forelle · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Salmo trutta fario · Wildfang im Talbach mit Tageskarte
+
+**Siehe auch** [Bachforelle](ware.md#ware.forelle)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · forelle
+
+<a id="tier.barsch"></a>
+## Flussbarsch
+
+tier.barsch · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Perca fluviatilis · Wildfang im Talbach mit Tageskarte
+
+**Siehe auch** [Flussbarsch](ware.md#ware.barsch)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · barsch

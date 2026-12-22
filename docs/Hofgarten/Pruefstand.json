@@ -2007,26 +2007,60 @@
       "supplement": [
         "Sammlung9-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd",
+      "results": "21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517",
+      "supplement": [
+        "Festplatz-Linux.txt",
+        "Gartenfenster-Linux.txt",
+        "Sammlung10-Linux.txt"
+      ],
+      "parallel": {
+        "Festplatz-Linux.txt": {
+          "platform": "Linux",
+          "code": "d5acfaf88e437be7701b77871fce77a5ab711e542488eda7136da530d3f90556",
+          "results": "e2a8baafbe976ea73efb2e5ba2870c6e61321d0c1f63d401cf478c9192653b61"
+        },
+        "Gartenfenster-Linux.txt": {
+          "platform": "Linux",
+          "code": "26ac5a42e1f029d198dc268400275cbb8664b6650d73ecb934a8c7c5ef560ee0",
+          "results": "f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd",
-  "results": "21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517",
+  "code": "3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540",
+  "results": "7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0",
   "supplement": [
-    "Festplatz-Linux.txt",
-    "Gartenfenster-Linux.txt",
-    "Sammlung10-Linux.txt"
+    "Kohlpause-Zonenfenster-Linux.txt",
+    "Maehspur-Linux.txt",
+    "Rasenpinsel-Linux.txt",
+    "Umland-Linux.txt",
+    "Sammlung11-Linux.txt"
   ],
   "parallel": {
-    "Festplatz-Linux.txt": {
+    "Kohlpause-Zonenfenster-Linux.txt": {
       "platform": "Linux",
-      "code": "d5acfaf88e437be7701b77871fce77a5ab711e542488eda7136da530d3f90556",
-      "results": "e2a8baafbe976ea73efb2e5ba2870c6e61321d0c1f63d401cf478c9192653b61"
+      "code": "44f174e18a9be6ee0a875fded920670e5918ef48f21d9cc41cdeb15060b571bc",
+      "results": "b76294ea695edce250816f66e8a6ce769903b5d9523cd91f653e990ce1adef74"
     },
-    "Gartenfenster-Linux.txt": {
+    "Maehspur-Linux.txt": {
       "platform": "Linux",
-      "code": "26ac5a42e1f029d198dc268400275cbb8664b6650d73ecb934a8c7c5ef560ee0",
-      "results": "f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736"
+      "code": "0ff893307ee5ec68da87c41fdf8980540ff4c94d44e97fdb6e9ac8d493501146",
+      "results": "34bfb01c5e786803afdf483bd80cc4fb4bd5dfe7203851ae114522901d5794e2"
+    },
+    "Rasenpinsel-Linux.txt": {
+      "platform": "Linux",
+      "code": "500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401",
+      "results": "18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83"
+    },
+    "Umland-Linux.txt": {
+      "platform": "Linux",
+      "code": "2a19d30fe77371d569c621a3e4bd247f040ddc6d62bc3f8d5229dcbc95712550",
+      "results": "9dfc1355a0350043a4c366b932cc845991fa7de5cbca32282d91f30987432423"
     }
   }
 }

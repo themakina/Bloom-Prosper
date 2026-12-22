@@ -1,0 +1,229 @@
+using Bloom;  // ↳ Waren, Euro und Ergebnisse des Spielkerns.
+using static Bloom.Result;  // ↳ Yes und No für Vorschau und Abrechnung.
+namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
+
+// BP-093.01 · Streifzug ins Umland, erste Stufe. Am Südrand des Grundstücks beginnt ein Wanderweg ins Umland. Von dort
+// geht die Hofperson in den Talwald am Hang oder an den Talbach, der unterhalb des Hofs in den Auensee mündet. Im Wald
+// sammelt sie je nach Jahreszeit Bärlauch, Heidelbeeren, Maronenpilze oder Schlehen. Am Bach angelt sie mit der
+// eigenen Angel und einer Tageskarte Bachforellen (Schonzeit im Herbst und Winter) und Flussbarsche. Was sie heimbringt,
+// ist Hofware wie Obst und Fang: Korb, Hauslager, Frist, Kühlung, Hofstand, Dorfrunde und Markt nutzen die vorhandenen
+// Wege. Die Funde folgen fest aus Startwert, Tag, Ort und Wetter und verbrauchen keinen Zufallszug des Hofs. Jede Ware
+// hat je Jahreszeit einen begrenzten Vorrat im Umland, jeder Ort lässt sich einmal am Tag besuchen. Der Spielstand
+// erhält seinen Abschnitt erst mit dem ersten Streifzug, ältere Spielstände laden unverändert.
+
+// Ein Ort im Umland mit Gehzeit vom Wanderweg je Richtung und Zeit vor Ort, beides in Spielminuten.
+public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk,int Work,string Note)  // ↳ Feste Angaben je Ort.
+{  // ↳ Beginn von OutskirtsPlace
+    public int Minutes=>2*Walk+Work;  // ↳ Hinweg, Arbeit vor Ort und Rückweg zum Wanderweg.
+    public string There=>(Key==Outskirts.Forest?"im ":"am ")+Short;  // ↳ „im Talwald“, „am Talbach“ für Sätze in Fenster und Meldungen.
+}  // ↳ Ende von OutskirtsPlace
+
+// Eine Ware aus dem Umland: Ort, Jahreszeiten, Grundpreis, Frist in Tagen, Menge je Gang, Vorrat je Jahreszeit und die
+// Karte der Art im Hofatlas (Pflanzenbuch oder Tierkarte).
+public sealed record WildGood(string Key,string Name,string Latin,string Family,string Place,int[] Seasons,decimal Price,  // ↳ Katalogangaben wie bei jeder Hofware.
+    int Keep,int Least,int Most,int Stock,string[] Buyers,string Ref,string Note);  // ↳ Frist, Spanne je Gang, Vorrat, Käufer, Artkarte und Hinweis.
+
+// Vorschau eines Streifzugs: Auftrag, Kosten der Tageskarte, Spanne der möglichen Funde, Warennamen und Sperrgrund.
+public sealed record ForayQuote(TaskOrder Order,decimal Cost,int Least,int Most,string Finds,string Problem)  // ↳ Wie das Angebot am Gewässer.
+{  // ↳ Beginn von ForayQuote
+    public bool Ok=>Problem=="";  // ↳ Ohne Sperrgrund kann es losgehen.
+}  // ↳ Ende von ForayQuote
+
+// Spielstand des Umlands. Fehlt bis zum ersten abgeschlossenen Streifzug.
+public sealed class OutskirtsBook  // ↳ Zähler der Streifzüge und der Vorräte je Jahreszeit.
+{  // ↳ Beginn von OutskirtsBook
+    public int Since,Trips,Term;  // ↳ Tag des ersten Streifzugs, Zahl der Streifzüge und Jahreszeit der Vorratszähler.
+    public Dictionary<string,int> Taken=[];  // ↳ In der Jahreszeit Term heimgebrachte Stück je Ware.
+    public Dictionary<string,int> Found=[];  // ↳ Seit dem ersten Streifzug heimgebrachte Stück je Ware.
+    public Dictionary<string,int> Visited=[];  // ↳ Letzter Besuchstag je Ort.
+    // Ladeprüfung: nur bekannte Orte und Waren, Zähler innerhalb ihrer Grenzen und nie mehr als die Hofchronik kennt.
+    internal bool Valid(Farm f)=>Since>=1&&Since<=f.Day&&Trips>=1&&Trips<=Outskirts.Places.Length*(f.Day-Since+1)&&Term>=0&&  // ↳ Höchstens ein Gang je Ort und Tag.
+        Taken.All(t=>Outskirts.Find(t.Key) is {} g&&t.Value>=0&&t.Value<=g.Stock&&t.Value<=Found.GetValueOrDefault(t.Key))&&  // ↳ Der Vorrat einer Jahreszeit ist begrenzt.
+        Found.All(t=>Outskirts.IsGood(t.Key)&&t.Value>=1&&t.Value<=f.Collection.GetValueOrDefault(t.Key))&&  // ↳ Jeder Fund steht auch in der Hofchronik.
+        Visited.Count>=1&&Visited.All(t=>Outskirts.Place(t.Key)!=null&&t.Value>=Since&&t.Value<=f.Day);  // ↳ Besuchstage liegen zwischen erstem Streifzug und heute.
+}  // ↳ Ende von OutskirtsBook
+
+// Feste Daten der ersten Stufe: zwei Orte und sechs Waren.
+public static class Outskirts  // ↳ Katalog des Umlands.
+{  // ↳ Beginn von Outskirts
+    public const string Tool="foray";  // ↳ Kürzel des Auftrags im Spielstand.
+    public const string Forest="talwald",Brook="talbach";  // ↳ Die zwei Orte der ersten Stufe.
+    public const string Account="Tageskarte";  // ↳ Konto der Tageskarte im Haushaltsbuch, laufender Aufwand.
+    public const decimal Ticket=4.50m;  // ↳ Tageskarte für den Talbach, bezahlt am Wasser.
+    public const int DailyFish=3;  // ↳ Die Tageskarte erlaubt drei Fische am Tag.
+    public const int Dusk=21*60;  // ↳ Um 21 Uhr ist es im Wald zu dunkel, bis dahin ist die Hofperson zurück am Wanderweg.
+    public static readonly OutskirtsPlace[] Places=[  // ↳ Orte in der Reihenfolge des Fensters.
+        new(Forest,"Talwald am Hang","Talwald",12,30,"Laubwald und Hecken am Hang über dem Hof. Je Jahreszeit wächst dort etwas anderes."),  // ↳ Wald zum Sammeln, 54 Spielminuten ab dem Wanderweg.
+        new(Brook,"Talbach am Auensee","Talbach",8,40,"Der Bach mündet unterhalb des Hofs in den Auensee. Angeln mit eigener Angel und Tageskarte."),  // ↳ Bach zum Angeln, 56 Spielminuten ab dem Wanderweg.
+    ];  // ↳ Ende von Places
+    public static readonly WildGood[] Goods=[  // ↳ Je Jahreszeit eine Ware im Wald, zwei Fischarten am Bach.
+        new("baerlauch","Bärlauch","Allium ursinum","Wildkräuter",Forest,[0],2.90m,3,3,6,28,["inn","market"],"FL-012",  // ↳ Frühling, Bund zu 2,90 €, Bärlauch im Pflanzenbuch.
+            "Junge Blätter aus dem Auwald am Hang. Nur im Frühling, drei Tage frisch."),  // ↳ Hinweis für Katalog und Lager.
+        new("heidelbeere","Heidelbeeren","Vaccinium myrtillus","Waldfrüchte",Forest,[1],4.60m,3,2,4,16,["cafe","market"],"FL-078",  // ↳ Sommer, Schale zu 4,60 €, Heidelbeere im Pflanzenbuch.
+            "Eine Schale wilder Heidelbeeren aus dem Unterholz. Im Sommer, drei Tage frisch. Nach Regen höchstens Güte A."),  // ↳ Hinweis für Katalog und Lager.
+        new("marone","Maronenpilze","Imleria badia","Speisepilze",Forest,[2],6.20m,2,1,3,14,["inn","market"],"FL-226",  // ↳ Herbst, Körbchen zu 6,20 €, Maronenröhrling unter den Pilzen. Der kurze Name passt in die Spalten von Börse und Lager.
+            "Speisepilze vom Fichtenrand. Im Herbst, bei Regen und Nebel einer mehr. Zwei Tage frisch."),  // ↳ Steinpilz und Pfifferling bleiben geschützt.
+        new("schlehe","Schlehen","Prunus spinosa","Waldfrüchte",Forest,[3],3.40m,10,2,4,14,["market"],"FL-175",  // ↳ Winter, Schale zu 3,40 €, Schlehe im Pflanzenbuch.
+            "Nach dem Frost von den Hecken gepflückt, herb und zehn Tage haltbar. Im Winter."),  // ↳ Hinweis für Katalog und Lager.
+        new("forelle","Bachforelle","Salmo trutta fario","Bachfische",Brook,[0,1],9.40m,2,0,2,10,["inn"],"tier.forelle",  // ↳ Frühling und Sommer, Schonzeit im Herbst und Winter, eigene Tierkarte.
+            "Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
+        new("barsch","Flussbarsch","Perca fluviatilis","Bachfische",Brook,[0,1,2,3],6.80m,2,1,3,18,["inn"],"tier.barsch",  // ↳ Ganzjährig, im Winter einer weniger, eigene Tierkarte.
+            "Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
+    ];  // ↳ Ende von Goods
+    static readonly Dictionary<string,WildGood> byKey=Goods.ToDictionary(g=>g.Key);  // ↳ Schneller Zugriff für Lager, Frist und Ladeprüfung.
+    public static bool IsGood(string key)=>byKey.ContainsKey(key);  // ↳ Ware aus dem Umland.
+    public static WildGood? Find(string key)=>byKey.GetValueOrDefault(key);  // ↳ Katalogangaben oder null.
+    public static OutskirtsPlace? Place(string key)=>Array.Find(Places,p=>p.Key==key);  // ↳ Ort oder null.
+    public static int Keep(string key)=>Find(key)?.Keep??9;  // ↳ Frist der Ware, sonst die bisherige Vorgabe von neun Tagen.
+    // Waren eines Orts in einer Jahreszeit, in der Reihenfolge des Katalogs.
+    public static IEnumerable<WildGood> At(string place,int season)=>Goods.Where(g=>g.Place==place&&g.Seasons.Contains(season));  // ↳ Im Wald eine, am Bach eine oder zwei.
+    // Gruppe im Weltmarkt (Eurostat, ECOICOP 2): Bachfische unter Fisch, Waldfrüchte unter Obst, Bärlauch und Pilze unter Gemüse.
+    public static string? WorldGroup(string key)=>Find(key) is not {} g?null:g.Place==Brook?"fisch":g.Family=="Waldfrüchte"?"obst":"gemuese";  // ↳ Null für jede andere Ware.
+
+    // Einmal beim Start: Ware, Käufer und Saison. Wochennachfrage ohne Zufallszug, damit Wetter und Saat alter Höfe gleich bleiben.
+    internal static void AddGoods(Catalog c){  // ↳ Aufruf im statischen Aufbau des Tals nach den Weidetieren.
+        foreach(var g in Goods){  // ↳ Jede Ware des Umlands.
+            foreach(string buyer in g.Buyers)c.Buyers[buyer].Wants=[..c.Buyers[buyer].Wants,g.Key];  // ↳ Gasthaus, Café und Wochenmarkt fragen nach ihr, sobald Vorrat da ist.
+            c.Goods.Add(g.Key,new Good{Name=g.Name,Latin=g.Latin,Family=g.Family,Base=g.Price,Yield=g.Most+1,  // ↳ Eine Charge fasst höchstens einen Gang samt Wetterzuschlag.
+                Season=[..g.Seasons],WeeklyDemand=true,Note=g.Note});  // ↳ Gefragt in den Jahreszeiten, in denen sie wächst oder beißt.
+        }  // ↳ Ende von Schleife über Goods
+    }  // ↳ Ende von AddGoods
+    // Preis, Korb und Lager für die Waren des Umlands. Neue Höfe und ältere Spielstände erhalten sie leer, wie neue Kulturen.
+    internal static void Stock(Farm f){  // ↳ Aufruf aus StartGarden und AdoptCatalog.
+        foreach(var g in Goods){f.Market.TryAdd(g.Key,new());f.Bag.TryAdd(g.Key,new int[3]);f.House.TryAdd(g.Key,new int[3]);}  // ↳ Je Ware ein Tagespreis und drei Güten.
+    }  // ↳ Ende von Stock
+}  // ↳ Ende von Outskirts
+
+public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug ins Umland.
+{  // ↳ Beginn von Valley
+    int WildTerm=>F.Calendar/Math.Max(1,F.Options.Length);  // ↳ Laufende Jahreszeit seit Spielbeginn, beginnt den Vorrat neu.
+    // Was von einer Ware in dieser Jahreszeit noch im Umland zu finden ist.
+    public int WildLeft(WildGood g)=>Math.Max(0,g.Stock-(S.Outskirts is {} b&&b.Term==WildTerm?b.Taken.GetValueOrDefault(g.Key):0));  // ↳ Neue Jahreszeit, voller Vorrat.
+    // Heute schon dort gewesen?
+    public bool VisitedToday(string place)=>S.Outskirts?.Visited.GetValueOrDefault(place)==F.Day;  // ↳ Ein Gang je Ort und Tag.
+    // Die Hofperson ist draußen im Umland: Sie steht am Wanderweg und arbeitet am Streifzug.
+    public bool Roaming=>Player.Jobs.Count>0&&Player.Jobs[0].Tool==Outskirts.Tool&&Player.At==Player.Jobs[0].Goal&&Player.Next==null;  // ↳ Die Darstellung blendet die Figur dann aus.
+    // Spielminute, zu der die Hofperson unterwegs zurück am Wanderweg ist, mit ihrem heutigen Arbeitstempo. Sonst null.
+    public int? ForayBack=>Roaming?(int)Math.Ceiling(F.Minutes+Math.Max(0,Length(Player.Jobs[0])-Player.Work)*ClockRate/Math.Max(.05,Rate(Player,Player.Jobs[0]))):null;  // ↳ Für das Fenster „Umland“.
+
+    // Randfelder des Grundstücksrasters. Nur dort beginnt der Wanderweg.
+    static bool Rim(Cell c)=>c.Inside&&(c.X==-Cell.Half||c.X==Cell.Half-1||c.Z==-Cell.Half||c.Z==Cell.Half-1);  // ↳ Äußerster Ring der Karte.
+    (WayMap Map,Cell? Cell)? trailhead;  // ↳ Letzte Wahl des Wanderwegs, gilt bis zum nächsten Umbau des Wegenetzes.
+    // Wanderweg ins Umland: der freie Randplatz, der dem Auensee im Süden am nächsten liegt und vom Landhaus aus erreichbar ist.
+    public Cell? Trailhead(){  // ↳ Gleiches Ergebnis für Vorschau, Auftrag und Darstellung.
+        if(trailhead is {} kept&&ReferenceEquals(kept.Map,Map))return kept.Cell;  // ↳ Ohne Umbau bleibt die Wahl gleich.
+        Cell? found=null;  // ↳ Noch kein Platz gefunden.
+        var rim=new List<Cell>();  // ↳ Alle Randfelder.
+        for(int x=-Cell.Half;x<Cell.Half;x++)for(int z=-Cell.Half;z<Cell.Half;z++){var c=new Cell(x,z);if(Rim(c))rim.Add(c);}  // ↳ 284 Felder im äußersten Ring.
+        foreach(var c in rim.OrderBy(c=>(c.X-17)*(c.X-17)+(c.Z+48)*(c.Z+48)).ThenBy(c=>c.X).ThenBy(c=>c.Z))  // ↳ Zuerst die Stellen in Richtung Auensee bei x = 17.
+            if(Map.Free(c)&&(c==Home.Door||Map.Find(Home.Door,c)!=null)){found=c;break;}  // ↳ Frei und zu Fuß vom Landhaus erreichbar.
+        trailhead=(Map,found);  // ↳ Merkt die Wahl für diese Wegekarte.
+        return found;  // ↳ Wanderweg oder null, wenn der ganze Rand verbaut ist.
+    }  // ↳ Ende von Trailhead
+    // Gehzeit von der Hofperson bis zum Wanderweg in Spielminuten, -1 ohne Weg.
+    public double TrailWalk(Cell goal){  // ↳ Wie der Weg zum Ufer beim Angeln.
+        if(Player.At==goal)return 0;  // ↳ Schon am Wanderweg.
+        if(Map.Find(Player.At,goal) is not {} road)return -1;  // ↳ Kein Weg.
+        double minutes=0;var p=Player.At;  // ↳ Summiert die Schritte.
+        foreach(var step in road){minutes+=Map.Cost(p,step)*ClockRate;p=step;}  // ↳ Dieselben Kosten wie beim Gehen.
+        return minutes;  // ↳ Spielminuten bis zum Wanderweg.
+    }  // ↳ Ende von TrailWalk
+
+    // Länge der Arbeit am Wanderweg in Sekunden bei einfacher Geschwindigkeit, fest je Ort.
+    internal static double ForayLength(TaskOrder j)=>Outskirts.Place(j.K) is {} p?p.Minutes/ClockRate:1;  // ↳ Hin, vor Ort und zurück.
+
+    // Fester Wurf zu Tag, Ort und Ware aus dem Startwert. Kein Zufallszug des Hofs.
+    uint WildRoll(int good,int salt)=>Mix(Mix(S.Seed,F.Day*131+good*17+5003),salt);  // ↳ Gleich bei Vorschau, Laden und Abrechnung.
+    // Funde eines Gangs an diesem Ort, heute und bei diesem Wetter. Platz im Lager begrenzt erst die Abrechnung.
+    public IReadOnlyList<(WildGood Good,int N,int Q)> ForayFinds(string place){  // ↳ Je Ware Menge und Güte.
+        var list=new List<(WildGood,int,int)>();int fish=0,season=F.Season;  // ↳ Fische zählen gemeinsam für die Tageskarte.
+        for(int i=0;i<Outskirts.Goods.Length;i++){  // ↳ In der Reihenfolge des Katalogs, die Forelle vor dem Barsch.
+            var g=Outskirts.Goods[i];  // ↳ Mögliche Ware.
+            if(g.Place!=place||!g.Seasons.Contains(season))continue;  // ↳ Anderer Ort oder nicht die Jahreszeit.
+            int n=g.Least+(int)(WildRoll(i,1)%(uint)(g.Most-g.Least+1));  // ↳ Menge innerhalb der Spanne.
+            if(g.Key=="marone"&&F.Weather is "rain" or "mist")n++;  // ↳ Nach Regen und bei Nebel stehen mehr Pilze.
+            if(g.Key=="barsch"&&season==3)n--;  // ↳ Im kalten Wasser beißt der Barsch seltener.
+            if(place==Outskirts.Brook)n=Math.Min(n,Outskirts.DailyFish-fish);  // ↳ Höchstens drei Fische auf die Tageskarte.
+            n=Math.Clamp(n,0,WildLeft(g));  // ↳ Nicht mehr als der Vorrat der Jahreszeit.
+            if(n==0)continue;  // ↳ Heute nichts von dieser Ware.
+            uint r=WildRoll(i,2)%1000;int q=r<150?2:r<700?1:0;  // ↳ Premium zu 15 %, A zu 55 %, B zu 30 %.
+            if(g.Key=="heidelbeere"&&F.Weather=="rain")q=Math.Min(q,1);  // ↳ Nasse Beeren erreichen keine Premiumgüte.
+            fish+=place==Outskirts.Brook?n:0;list.Add((g,n,q));  // ↳ Merkt Fang und Fund.
+        }  // ↳ Ende von Schleife über Goods
+        return list;  // ↳ Leere Liste, wenn heute nichts zu holen ist.
+    }  // ↳ Ende von ForayFinds
+    // Kleinste und größte Menge eines Gangs bei heutigem Wetter, unabhängig vom Wurf, damit die Vorschau nichts verrät.
+    (int Least,int Most) ForaySpan(string place){  // ↳ Für Anzeige und Lagerprüfung.
+        int least=0,most=0,season=F.Season;  // ↳ Summen über die Waren des Orts.
+        foreach(var g in Outskirts.At(place,season)){  // ↳ Waren dieser Jahreszeit.
+            int left=WildLeft(g),low=g.Least-(g.Key=="barsch"&&season==3?1:0),high=g.Most+(g.Key=="marone"&&F.Weather is "rain" or "mist"?1:0);  // ↳ Dieselben Zu- und Abschläge wie beim Fund.
+            least+=Math.Clamp(low,0,left);most+=Math.Clamp(high,0,left);  // ↳ Höchstens der Vorrat.
+        }  // ↳ Ende von Schleife über Outskirts.At
+        if(place==Outskirts.Brook){least=Math.Min(least,Outskirts.DailyFish);most=Math.Min(most,Outskirts.DailyFish);}  // ↳ Die Tageskarte begrenzt den Fang.
+        return (least,most);  // ↳ Spanne des Gangs.
+    }  // ↳ Ende von ForaySpan
+
+    // Vorschau für Fenster, Start und Proben. Sie ändert nichts am Hof.
+    public ForayQuote PreviewForay(string place){  // ↳ Gemeinsame Rechnung für Anzeige und Start.
+        var spot=Outskirts.Place(place);var trail=Trailhead();  // ↳ Ort und Wanderweg.
+        var order=new TaskOrder(Outskirts.Tool,trail??default,0,place);  // ↳ Auftrag am Wanderweg.
+        if(spot==null)return new(order,0,0,0,"","Wähle einen Ort im Umland.");  // ↳ Unbekannter Ort.
+        bool brook=spot.Key==Outskirts.Brook;decimal cost=brook?Outskirts.Ticket:0;  // ↳ Nur der Bach kostet eine Tageskarte.
+        var (least,most)=ForaySpan(place);  // ↳ Spanne der Funde.
+        string finds=string.Join(", ",Outskirts.At(place,F.Season).Where(g=>WildLeft(g)>0).Select(g=>g.Name));  // ↳ Was es heute dort geben kann.
+        string problem=  // ↳ Erster zutreffender Sperrgrund.
+            FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Ohne Hof kein Streifzug.
+            VisitedToday(place)?$"Heute warst du schon {spot.There}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.
+            brook&&!Waters.Rod?"Kaufe zuerst eine Angel. Es gibt sie am Teich oder am Dorfsee.":  // ↳ Ohne Angel kein Fang.
+            most==0?(brook?"Am Talbach beißt in dieser Jahreszeit nichts mehr. Ab der nächsten Jahreszeit wieder.":  // ↳ Vorrat der Fische erschöpft.
+                $"Im {spot.Short} ist in dieser Jahreszeit nichts mehr zu finden. Ab der nächsten Jahreszeit wächst Neues."):  // ↳ Vorrat des Waldes erschöpft.
+            Math.Min(most,LoadLimit)>Capacity-Stock?(Math.Min(most,LoadLimit)-(Capacity-Stock)==1?"Im Lager fehlt 1 Platz für die Funde.":$"Im Lager fehlen {Math.Min(most,LoadLimit)-(Capacity-Stock)} Plätze für die Funde."):  // ↳ Platz für den größten möglichen Fund.
+            trail==null?"Kein freier Weg zum Wanderweg am Grundstücksrand.":  // ↳ Der ganze Rand ist verbaut.
+            cost>F.Money?$"Für die Tageskarte fehlen {Euro.Show(cost-F.Money)}.":  // ↳ Die Tageskarte wird am Wasser bezahlt.
+            !Euro.Valid(F.Log.Cost+cost)?"Heutiger Buchungsrahmen ausgeschöpft.":"";  // ↳ Wie bei jeder anderen Buchung.
+        if(problem==""&&(Player.Jobs.Count!=0||Player.Next!=null))problem="Beende zuerst die laufende Arbeit.";  // ↳ Der Streifzug ist ein eigener Gang.
+        if(problem==""&&TrailWalk(trail!.Value) is var walk&&(walk<0||F.Minutes+walk+spot.Minutes/.8+.2>=Outskirts.Dusk))  // ↳ Mit dem Weg zum Wanderweg vor der Dämmerung zurück.
+            problem=walk<0?"Kein freier Weg zum Wanderweg am Grundstücksrand.":"Vor der Dämmerung um 21 Uhr reicht die Zeit nicht mehr.";  // ↳ Nennt den Grund.
+        return new(order,cost,least,most,finds,problem);  // ↳ Angebot mit Spanne und Kosten.
+    }  // ↳ Ende von ForayQuote
+    // Startet den Gang genau zum gezeigten Angebot. Bezahlt wird erst am Wasser.
+    public Result Foray(ForayQuote plan){  // ↳ Wie Fish für den Teich.
+        var live=PreviewForay(plan.Order.K);  // ↳ Angebot zum jetzigen Stand.
+        if(!live.Ok)return No(live.Problem);  // ↳ Inzwischen gesperrt.
+        if(plan!=live)return No("Das Angebot hat sich geändert. Prüfe Ort und Funde erneut.");  // ↳ Nur das gezeigte Angebot gilt.
+        Player.Jobs.Add(live.Order);Revision++;  // ↳ Die Hofperson geht zum Wanderweg.
+        return Yes($"{Label(Outskirts.Tool)}   ·   {Outskirts.Place(live.Order.K)!.Name}"+(live.Cost>0?"   ·   Tageskarte erst am Wasser.":""));  // ↳ Bestätigt Ort und Zahlweise.
+    }  // ↳ Ende von Foray
+    // Ladeprüfung eines laufenden Streifzugs: genau die Form des Auftrags und ein Randfeld als Ziel.
+    internal bool ValidForay(TaskOrder j)=>Outskirts.Place(j.K)!=null&&Rim(j.Goal)&&j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K);  // ↳ Geld, Vorrat und Besuch prüft erst die Ankunft.
+
+    // Rückkehr zum Wanderweg: Tageskarte bezahlen, Funde einlagern, Zähler fortschreiben.
+    Result FinishForay(TaskOrder j){  // ↳ Aufruf aus Complete.
+        var spot=Outskirts.Place(j.K);  // ↳ Ort des Gangs.
+        if(spot==null||Player.At!=j.Goal)return No("Wanderweg nicht erreicht.");  // ↳ Nur die eigene Figur am Wanderweg.
+        bool brook=spot.Key==Outskirts.Brook;decimal cost=brook?Outskirts.Ticket:0;  // ↳ Tageskarte nur am Bach.
+        if(VisitedToday(spot.Key))return No($"Heute warst du schon {spot.There}.");  // ↳ Doppelte Gänge zählen nicht.
+        if(brook&&!Waters.Rod)return No("Ohne Angel kein Fang am Talbach.");  // ↳ Die Angel gehört zum Hof.
+        if(cost>F.Money)return No($"Für die Tageskarte fehlen {Euro.Show(cost-F.Money)}.");  // ↳ Kein Fang ohne Karte.
+        if(!Euro.Valid(F.Log.Cost+cost))return No("Heutiger Buchungsrahmen ausgeschöpft.");  // ↳ Wie bei jeder Buchung.
+        var finds=ForayFinds(spot.Key);  // ↳ Feste Funde des Tages.
+        if(cost>0)Pay(Outskirts.Account,cost);  // ↳ Laufender Aufwand im Haushaltsbuch.
+        var book=S.Outskirts??=new(){Since=F.Day,Term=WildTerm};  // ↳ Der erste Streifzug legt das Buch an.
+        if(book.Term!=WildTerm){book.Term=WildTerm;book.Taken.Clear();}  // ↳ Neue Jahreszeit, neuer Vorrat.
+        book.Trips++;book.Visited[spot.Key]=F.Day;  // ↳ Zählt den Gang auch ohne Fund.
+        int room=Math.Max(0,Math.Min(LoadLimit,Capacity-Stock)),left=0;  // ↳ Was Korb und Lager jetzt fassen.
+        var parts=new List<string>();  // ↳ Teile der Rückmeldung.
+        foreach(var (g,found,q) in finds){  // ↳ Je Ware eine Charge.
+            int n=Math.Min(found,room);room-=n;left+=found-n;  // ↳ Was nicht passt, bleibt draußen.
+            if(n==0)continue;  // ↳ Kein Platz mehr.
+            int bag=Math.Min(n,F.Free(true));F.Bag[g.Key][q]+=bag;F.House[g.Key][q]+=n-bag;  // ↳ Wie Obst und Fang: erst der Korb, dann das Haus.
+            F.Collection[g.Key]=F.Collection.GetValueOrDefault(g.Key)+n;  // ↳ Zählt für die Hofchronik.
+            F.Log.Harvest[g.Key]=F.Log.Harvest.GetValueOrDefault(g.Key)+n;F.Log.Grades[q]+=n;  // ↳ Tagesbericht und Güteverteilung.
+            S.Lots.Add(new(F.Next++,g.Key,q,n,F.Day,F.Day+ShelfLife(g.Key)-1));  // ↳ Eine Charge mit der Frist ab heute.
+            book.Taken[g.Key]=book.Taken.GetValueOrDefault(g.Key)+n;book.Found[g.Key]=book.Found.GetValueOrDefault(g.Key)+n;  // ↳ Vorrat der Jahreszeit und Summe seit Beginn.
+            parts.Add($"{n} × {g.Name} in Güte {Content.Quality[q]}");  // ↳ Menge, Ware und Güte.
+        }  // ↳ Ende von Schleife über finds
+        string what=parts.Count>0?string.Join(", ",parts):brook?"Heute hat kein Fisch gebissen":"Heute nichts gefunden";  // ↳ Ergebnis in Worten.
+        return Yes($"{spot.Short}   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+(cost>0?$"   ·   −{Euro.Show(cost)}":""));  // ↳ Mit Hinweis auf Zurückgelassenes und die Tageskarte.
+    }  // ↳ Ende von FinishForay
+}  // ↳ Ende von Valley

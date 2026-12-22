@@ -123,22 +123,33 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von CuttingArea
 
     internal Result CutGrass(Cell c)=>CutSelection(c,511);  // ↳ CutGrass liefert CutSelection(c,511)
-    Result CutSelection(Cell c,int mask)  // ↳ Definiert CutSelection mit Rückgabetyp Result
+    Result CutSelection(Cell c,int mask,long share=0)  // ↳ Mäht die markierten Felder, bei einer runden Pinselspur nur zu ihrem Anteil.
     {  // ↳ Beginn von CutSelection
         if(!MeadowAllowed(c))return Result.No("Nur die freie eigene Wiese mähen. Ein- und Ausgänge bleiben frei.");  // ↳ Liefert Result.No("Nur die freie eigene Wiese…, falls !MeadowAllowed(c)
-        int count=0;  // ↳ Initialisiert count mit 0
+        int count=0,pixels=0;  // ↳ Zählt gemähte Felder und ihre Fläche in Zehntelmetern.
         foreach(var p in CuttingArea(c)){  // ↳ Verarbeitet jedes p aus CuttingArea(c)
             if((mask&CutBit(c,p))==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls (mask&CutBit(c,p))==0
             var m=LandMemory();  // ↳ Initialisiert m mit LandMemory()
             int i=p.Index;  // ↳ Initialisiert i mit p.Index
+            int part=MowingPart(new TaskOrder("mow",c){Cut=mask,Share=share},CutSlot(c,p));  // ↳ Anteil dieses Feldes in Hundertsteln, 100 ohne Eintrag.
+            pixels+=part;count++;  // ↳ Auch ein Teilschnitt zählt als bearbeitetes Feld.
+            if(part<100){  // ↳ Die Spur hat den Meter nur angeschnitten (BP-046.03).
+                // Der Meter ist ein Mittelwert: Der gemähte Teil wird kurz, der Rest bleibt stehen.
+                int g=m.Grass[i],f=m.Flowers[i],w=m.Wood[i];  // ↳ Werte vor dem Schnitt.
+                m.Litter[i]=ByteRange(m.Litter[i]+Toward(0,g/8+w/3,part));  // ↳ Nur das abgeschnittene Gras und Holz bleibt als Mulch liegen.
+                if(m.Dandelions!=null&&part>=50)m.Dandelions[i]=0;  // ↳ Der überwiegend gemähte Meter verliert seine Rosette.
+                m.Grass[i]=(byte)Toward(g,23,part);m.Flowers[i]=(byte)Toward(f,9,part);m.Wood[i]=(byte)Toward(w,0,part);  // ↳ Höhe, Blüten und Gehölz nähern sich dem gemähten Zustand nach Flächenanteil.
+                continue;  // ↳ Ein ganzer Meter folgt der bisherigen Regel.
+            }  // ↳ Ende des Teilschnitts.
             m.Litter[i]=ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood[i]/3);  // ↳ Setzt m.Litter[i] auf ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood…
             if(m.Dandelions!=null)m.Dandelions[i]=0;  // ↳ Die Mahd entfernt auch angeflogene Rosetten und reife Samen.
-            m.Grass[i]=23;m.Flowers[i]=9;m.Wood[i]=0;count++;  // ↳ Setzt m.Grass[i] auf 23
+            m.Grass[i]=23;m.Flowers[i]=9;m.Wood[i]=0;  // ↳ Setzt m.Grass[i] auf 23
         }  // ↳ Ende von Schleife über CuttingArea(c)
         if(count==0)return Result.No("Hier ist die Wiese bereits kurz.");  // ↳ Liefert Result.No("Hier ist die Wiese bereits kurz…, falls count==0
         GroundRevision++;CoverRevision++;climate=null;Revision++;  // ↳ Erhöht GroundRevision um eins
-        return Result.Yes($"{count} m² gemäht · Schnittgut bleibt als Mulch liegen.");  // ↳ Liefert Result.Yes($"{count} m² gemäht ·…
+        return Result.Yes((share==0?$"{count} m²":MownArea(pixels))+" gemäht · Schnittgut bleibt als Mulch liegen.");  // ↳ Ein Teilschnitt nennt die tatsächliche Fläche.
     }  // ↳ Ende von CutSelection
+    static int Toward(int from,int to,int part)=>from+(int)Math.Round((to-from)*part/100.0,MidpointRounding.AwayFromZero);  // ↳ Verschiebt einen Wert um part Hundertstel zum Ziel, stets gleich gerundet.
 
     public IReadOnlyList<SeedRoute> LastSeedRoutes=>Diary.Nature?.Land?.Routes??[];  // ↳ Standortkarte und Nachtabschluss lesen dieselbe kurze Liste.
     static readonly (int X,int Z)[] FieldEdges=[(1,0),(0,1),(-1,0),(0,-1)];  // ↳ Keine diagonale Abkürzung zwischen Hindernissen.

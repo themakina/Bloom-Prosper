@@ -212,13 +212,17 @@ public static class RotationTests  // ↳ Bündelt die Proben der Kohlpause.
         Check(g.PauseLeft(Bed(v,hit))==g.CabbageYear&&g.PauseLeft(Bed(v,calm))==0,"Pause nur auf dem ersten Beet");  // ↳ Ausgangslage der Zone.
         Check(v.Group([a,b],0,"broccoli").Ok,"Zone mit Brokkoli");int zone=v.S.Zones[^1].Id;  // ↳ Beide Beete in einer gespeicherten Zone.
         for(int i=0;i<8;i++)Work(v,v.Buy("broccoli"));  // ↳ Genug Saat für beide Beete.
+        var warned=v.PausedBeds([a,b],"broccoli");  // ↳ Dieselbe Prüfung wie im Zonenfenster vor dem Auftrag.
+        Check(warned.SequenceEqual([a])&&Valley.PauseWarning(warned)==$"Kohlpause auf Beet {a}, dort eine Gütestufe weniger"&&  // ↳ Nur das Beet mit Pause wird vorab genannt.
+            v.PausedBeds([a,b],"lettuce").Count==0&&Valley.PauseWarning(v.PausedBeds([b],"broccoli"))=="","Warnung vor dem Auftrag · "+Valley.PauseWarning(warned));  // ↳ Salat und ein Beet ohne Pause bleiben ohne Warnung.
         var order=v.GroupOrder(zone,"sow");  // ↳ Säen über das Zonenwerkzeug.
         Check(order.Ok&&order.Message.EndsWith($"Kohlpause auf Beet {a}, dort eine Gütestufe weniger",StringComparison.Ordinal)&&!order.Message.Contains($"Beet {b}",StringComparison.Ordinal),  // ↳ Nur das Beet mit Pause wird genannt.
             "Warnung beim Säen über die Zone · "+order.Message);  // ↳ Zeigt die tatsächliche Meldung.
         Work(v,order);  // ↳ Beide Saaten ausführen.
         Check(Bed(v,hit) is {Crop:"broccoli",CabbagePause:>0}&&Bed(v,calm) is {Crop:"broccoli",CabbagePause:0},"Abzug nur auf dem Beet mit Pause");  // ↳ Dieselbe Folge wie über das Beetfenster.
+        Check(v.PausedBeds([a,b],"broccoli").Count==0,"Keine Warnung auf besäten Beeten");  // ↳ Besäte Beete fallen aus der Vorabwarnung.
         v=Reload(v);  // ↳ Speicherstand nach der Saat.
-        Console.WriteLine($"OK KOHLPAUSE IN DER ZONE · Brokkoli über eine Zone auf zwei Beete gesät, Meldung nennt „Kohlpause auf Beet {a}, dort eine Gütestufe weniger“, "+  // ↳ Meldet das Ergebnis.
-            "Abzug nur auf diesem Beet · Laden");  // ↳ Speicherstand nach der Saat.
+        Console.WriteLine($"OK KOHLPAUSE IN DER ZONE · Brokkoli über eine Zone auf zwei Beete gesät, Warnung vor dem Auftrag und Meldung nennen „Kohlpause auf Beet {a}, dort eine Gütestufe weniger“, "+  // ↳ Meldet das Ergebnis.
+            "Salat und belegte Beete ohne Warnung · Abzug nur auf diesem Beet · Laden");  // ↳ Speicherstand nach der Saat.
     }  // ↳ Ende von ZoneSow
 }  // ↳ Ende von RotationTests

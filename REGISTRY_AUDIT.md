@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 684 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 688 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13722 |
-| Eigene Unterfunktions-IDs | 168 | 769 |
-| Themen mit eigener Untergliederung | 59 | 93 |
+| Roslyn-Einträge | 4231 | 13819 |
+| Eigene Unterfunktions-IDs | 168 | 770 |
+| Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1005, neu 9625, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1006, neu 9723, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1293 | 128 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2405 | 163 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 223 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Hud | 396 / 1305 | 129 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2433 | 164 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Main | 113 / 224 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -40,6 +40,9 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kohlpause schon im Zonenfenster](https://github.com/themakina/Bloom-Prosper/blob/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0/docs/Weitental2/Tests31/Sammlung11-Linux.txt) · [Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540). Die Mehrfachauswahl warnt vor dem Säen, wenn Kohl auf markierten Beeten in eine laufende Kohlpause fiele. Aussäen nennt die Beete beim Zeigen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
+- [Runder Pinsel für Mähen, Abtragen und Rasensaat](https://github.com/themakina/Bloom-Prosper/blob/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0/docs/Weitental2/Tests31/Sammlung11-Linux.txt) · [Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540). Kreise Ø 1 bis 9 m mit 0,81 bis 63,61 m², Vorschau gleich Auftrag, angeschnittene Meter anteilig gemäht und nach dem Laden gleich. Abtragen und Spielrasen mit derselben Spur Ø 3 m ändern 8 von 11 berührten Metern, die sie mindestens zur Hälfte decken, die Saat kostet 2,40 €. Zwei getrennte Mähstriche über echte Mausereignisse. Kahle Erde bleibt in ganzen Metern, Windows und persönliche Abnahme offen.
+- [Streifzug ins Umland mit Talwald und Talbach](https://github.com/themakina/Bloom-Prosper/blob/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0/docs/Weitental2/Tests31/Sammlung11-Linux.txt) · [Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540). Sechs Waren mit Wochennachfrage, Käufern und eigener Frist, Wanderweg auf Hof 263 am Südrand bei 17/-36, im Frühling 5 Bund Bärlauch aus dem Talwald mit Speichern unterwegs, ein Gang je Ort und Tag, am Talbach 2 Fische mit Angel und Tageskarte für 4,50 € im Haushaltsbuch, 7 Stück für 36,54 € am Dorfmarkt, Waren und Schonzeit in vier Jahreszeiten, Sperren bei vollem Lager, Dämmerung, laufender Arbeit und erschöpftem Vorrat, älterer Spielstand ohne Umland und elf abgelehnte Speicherteile. In der Probe gegen Preismanipulation fünf Vorschauen ohne Wirkung und zwei Streifzüge nach dem Laden mit derselben Zahlung. Im Spiel Hofsuche, Fenster, Wanderweg zeigen, Wegweiser, ausgeblendete Figur, Laden im Wald, Funde im Lager und Tageskarte. Befund nach dem Lauf aus der Vorabprobe der Sammellandung 10: Während des Streifzugs nahm der Kern weitere Aufträge an, danach war der Spielstand nicht speicherbar. Behoben, indem der Streifzug wie das Angeln als Einzelbesuch gilt. Die Gegenprobe in `--umland` weist 76 Aufträge ab, der Sammellauf der Sammellandung 11 prüft die Korrektur. Hügel, begehbares Umland, Angestellte im Umland, Windows und persönliche Abnahme bleiben offen.
 - [Ruhigere Fenster für Garten und Gießen](https://github.com/themakina/Bloom-Prosper/blob/21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517/docs/Weitental2/Tests31/Sammlung10-Linux.txt) · [Spielcode 02659da77a42](https://github.com/themakina/Bloom-Prosper/commit/02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd). Die Gießkanne erklärt ihre vier Gießmengen beim Zeigen statt mit Fußzeilen. Wasserbuch, Pflanzenbuch, Blattbild, Hofatlas und Standort sind an Gießkanne, Beet und Obstbaum Verweise. Maße mit Malzeichen brechen nicht um. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Handelssorten aus dem Hofatlas im Fachmarkt](https://github.com/themakina/Bloom-Prosper/blob/a14385a0c338d7602fb21d898f9972b40dbe191a84e0ee4b9bfd658ca87e8cc8/docs/Weitental2/Tests31/Sammlung9-Linux.txt) · [Spielcode f73cdc370ed2](https://github.com/themakina/Bloom-Prosper/commit/f73cdc370ed2d03456bd73b2a1a90d1d47177e146a17b2903331f8272d984360). 68 Sorten für 27 Kulturen zum Preis der Grundkultur, Lieferung als Linie mit festen Erbanlagen und Wahl für die nächste Aussaat, Rückgabe nur freier Portionen, Reife nach belegtem Wuchstempo, sortenechter Nachbau, Sortenversuch, Vorbestellung und zehn beschädigte Spielstände. Im Spiel Saatgutbank, Saatplan, Beetinspektor und Hofatlas. Windows und ein persönliches Gartenjahr bleiben offen.
 - [Gleiten, Fachmarkt, Gamepad und Zeigen in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/220fc68dbbfca496338fae2506d001d03c959226db8b832cbde724414971ba53/docs/Weitental2/Tests31/Sammlung8-Linux.txt) · [Spielcode 8876bc23c58d](https://github.com/themakina/Bloom-Prosper/commit/8876bc23c58db5fe754cc9af94c50f379ced6f438834bd560a783cbe1f0cbbb2). Gleiten an einer dünnen Kante ohne Umweg, Halt gerade dagegen und vor einer Hauswand, Fachmarkt mit Kasse, Wareneingang und Einpacken ohne Kamerasprung, Sticks und Knöpfe als Godot-Eingaben ohne Gerät, Zeigen dreht den Blick zu nahen Zielen und ein Hoftag vom Beet bis zum Verkauf nur aus der Ego-Ansicht im Linux-Client ohne Bildausgabe. Windows, echte Gamepads und persönliche Abnahme offen.

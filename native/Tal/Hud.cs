@@ -89,6 +89,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
         if(Valley.IsTradeVariety(key))key=Valley.SeedOf(key);  // ↳ Handelssorten zeigen das Bild ihrer Grundkultur (BP-036.04).
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
+        if(Outskirts.IsGood(key)||key is Outskirts.Forest or Outskirts.Brook){WildIcon(key,x,y,size);return;}  // ↳ Funde aus dem Umland und seine Orte sind gezeichnet, siehe OutskirtsPanel.cs.
         if(key=="hive"||Apiary.IsGood(key)){BeeIcon(key,x,y,size);return;}  // ↳ Bienenstand, Honig, Wachs und Kerzen sind gezeichnet, siehe ApiaryWindow.cs.
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
@@ -168,8 +169,8 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                     status=j.Units==0?"Gang · zum Ausgang":left<1e-6?$"Im Gang · {j.Units} cm":$"Ziel im Gang · {j.Units} cm";  // ↳ Unterwegs, am Ziel und auf dem Rückweg unterscheiden.
                 }  // ↳ Wasser- und Erntemengen bleiben unverändert.
                 if(j.Tool=="mow"&&j.Cut>0){  // ↳ Führt den Zweig aus, wenn j.Tool=="mow"&&j.Cut>0
-                    int left=a.Jobs.Sum(task=>System.Numerics.BitOperations.PopCount((uint)task.Cut));  // ↳ Initialisiert left mit die Summe für a.Jobs
-                    status=$"Noch {left} m²   ·   "+(a.Work>0?$"{100*a.Work/Valley.Length(j):0} %":"unterwegs");  // ↳ Setzt status auf $"Noch {left} m² · "+(a.Work>0?$"{100*a…
+                    int left=a.Jobs.Sum(Valley.MowingPixels);  // ↳ Restfläche aller Halte in Zehntelmetern, angeschnittene Meter nur zu ihrem Anteil.
+                    status=$"Noch {(left%100==0?$"{left/100} m²":Valley.MownArea(left))}   ·   "+(a.Work>0?$"{100*a.Work/Valley.Length(j):0} %":"unterwegs");  // ↳ Ganze Meter wie bisher, Teilflächen mit zwei Nachkommastellen.
                 }  // ↳ Ende von Bedingung j.Tool=="mow"&&j.Cut>0
                 T(status,42,y+42,210,15,Sub);  // ↳ Ruft T auf
                 if(j.Tool is "deliver" or "return" or "recall"&&a.Jobs.Count==1)T("Zum Haus",286,y+32,97,16,Mint,true);  // ↳ Zeichnet den Text „Zum Haus“, falls j.Tool is "deliver" or "return" or…
@@ -188,7 +189,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 SwitchButton(623,700,95,43,"Radierer",App.ToggleEraser,App.Eraser,dark:true,size:15,advice:"Alternativ Umschalt beim Ziehen halten.");  // ↳ Zeigt „Radierer“ mit der zugehörigen Bedienaktion.
                 Button(724,700,40,43,"−",()=>App.SetBrush(App.BrushRadius-1),blocked:App.BrushRadius>0?null:"Feinste Spitze erreicht.",dark:true,control:"Pinsel kleiner");  // ↳ Zeigt „−“ mit der zugehörigen Bedienaktion.
                 Button(770,700,40,43,"+",()=>App.SetBrush(App.BrushRadius+1),blocked:App.BrushRadius<FieldBrush.Limit?null:"Größte Spitze erreicht.",dark:true,control:"Pinsel größer");  // ↳ Zeigt „+“ mit der zugehörigen Bedienaktion.
-                T($"Ø {2*App.BrushRadius+1} m · {App.RoadPreview.Count} m²",815,710,179,16,Milk,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+                T($"Ø {2*App.BrushRadius+1} m · "+(App.FineLawn&&App.TurfMode==""?Valley.MownArea(App.LawnPixels):$"{App.RoadPreview.Count} m²"),815,710,179,16,Milk,true);  // ↳ Beim Mähen die tatsächlich überstrichene Fläche auf Hundertstel genau, beim Abtragen und Säen die ganzen Meter, die sich ändern.
                 T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
                 Card(416,563,753,56,Pine,14);  // ↳ Wahl der Arbeit auf der Wiese, BP-035.05.
@@ -306,6 +307,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "rivals":RivalBoard();break;  // ↳ Nachbarhöfe am Markt mit Feldern, Kassen und Preiswirkung (BP-086.02).
             case "rain":RainPanel();break;  // ↳ Regenmesser und Regenschatten am Hof (BP-103.14).
             case "hose":HosePanel();break;  // ↳ Schlauchwagen am Brunnen (BP-042.09).
+            case "umland":OutskirtsPanel();break;  // ↳ Streifzug in Talwald und Talbach (BP-093.01).
             case "soil":SoilPanel();break;  // ↳ Bodenarten und Bentonit (BP-040.07).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
