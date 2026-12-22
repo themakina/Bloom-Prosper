@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -1779,6 +1779,32 @@ Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Mit dem Dorf Freundschaft schließen
+
+> **In Entwicklung auf main** · Freunde im Dorf
+>
+> Mit den vier Menschen aus dem Dorf, anfangs Hanna, Jonas, Ida und Leon, kannst du plaudern und ihnen Geschenke machen. Öffne mit **Strg + F** die Suche und wähle **Freunde im Dorf**. Du kannst auch eine Person aus dem Dorf anklicken und **Freundschaft** wählen. Oben im Fenster wählst du die Person. Solange das Fenster offen ist, steht die Zeit still.
+>
+> **Wie treffe ich jemanden?** · Plaudern und Schenken gehen nur, wenn ihr euch begegnet. Draußen darfst du höchstens drei Meter entfernt stehen. Ist die Person zu Hause, gehst du an ihre Haustür, solange dort Licht brennt. **Hingehen** schickt deine Figur dorthin, wo die Person bei deiner Ankunft sein wird. Ist sie bis dahin schon schlafen gegangen, sagt dir das Spiel das vorher. Bist du angekommen, öffnet sich das Fenster wieder bei der Person.
+>
+> **Plaudern** · Mit jeder Person kannst du einmal am Tag plaudern. Jedes Gespräch bringt 12 Punkte. Die Person erzählt vom Wetter, von der nächsten Dorfschau, von deinen Beeten, von ihren Einkäufen bei dir oder von dem, worauf sie sich in dieser Jahreszeit freut. Das ist oft ein guter Hinweis auf ein Lieblingsgeschenk. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) wählt bei **Bloom Social** mit **Entscheidung** und **Auftrag nach Zustimmung** das Modell eine der passenden Zeilen. **Nicht warten** nimmt sofort die übliche Zeile. Die Punkte bleiben dieselben.
+>
+> **Schenken** · Unten im Fenster wählst du mit **‹** und **›** ein eigenes Erzeugnis aus dem Hoflager und dann **Schenken**. Jede Person hat fünf Lieblingsgeschenke. Ein Lieblingsgeschenk bringt 45 Punkte und je Güte 5 mehr. Verwandte Ware bringt 20 Punkte und je Güte 5 mehr, alles andere 10. Was die Person nicht mag, kostet 20 Punkte. Am Geburtstag zählt ein gutes Geschenk dreifach. Je Person geht ein Geschenk am Tag und zwei in sieben Tagen. Das Geburtstagsgeschenk zählt dabei nicht mit. Das Stück zählt in deiner Abrechnung als Eigenverbrauch, deine Kasse bleibt gleich.
+>
+> **Was bringt eine neue Stufe?** · Mit jeder neuen Stufe kommt ein Brief in die Hofpost (**N**). **Zur Freundschaft** führt dich zur Person zurück.
+>
+> | Stufe | Ab Punkten | Was du erfährst oder bekommst |
+> | --- | ---: | --- |
+> | Nachbarschaft | 60 | Lieblingsgeschenke und Geburtstag |
+> | Gute Nachbarschaft | 180 | Beim Plaudern einen Tipp, dazu alle Vorlieben |
+> | Freundschaft | 360 | Drei Saatportionen und eigene Geschichten beim Plaudern |
+> | Enge Freundschaft | 600 | Plaudern senkt deine Müdigkeit um 3 Prozentpunkte |
+> | Herzensfreundschaft | 900 | Zu jeder Jahreszeit zwei Saatportionen |
+>
+> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag. Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Dorfschau und Schausiegel
 
 **Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
@@ -1978,7 +2004,7 @@ Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers d
 
 Unter **Bloom Advisor** kannst du mit **Vorschläge** die Hinweise des Hofrats in der Tagesplanung vergleichen. Willst du einen davon öffnen, führt **Freigabe prüfen** zur Einstellung **Hinweis nach Zustimmung öffnen**. Wähle dazu **Klassisch** oder **Entscheidung**. Das Öffnen startet keine Arbeit.
 
-**Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel.
+**Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. **In Entwicklung auf main** wählt es dort auch beim [Plaudern](#mit-dem-dorf-freundschaft-schließen) eine der erlaubten Zeilen einer Person aus dem Dorf. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel.
 
 **Wie stark verändert das Modell meinen Hof?** · Das Modell wählt unter den Möglichkeiten, die das Spiel prüft. Mit **Täglich automatisch** bei **Bloom Economy**, **Bloom World** und **Bloom Dynamics** können Lieferungen der drei Nachbarhöfe das Angebot am Regionalmarkt und deine Erlöse verändern. Eine Nachbarlieferung bringt höchstens fünf Stück.
 

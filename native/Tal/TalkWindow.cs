@@ -116,7 +116,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von StartRound
     internal void PollTalk(){  // ↳ Definiert die Aktion PollTalk
         PollBenchmark();  // ↳ Holt die Testantwort im selben Bild wie reguläre Anfragen ab.
-        PollCounsel();PollTownName();PollOpinion();PollAmends();PollDaily();  // ↳ Ruft PollOpinion auf
+        PollCounsel();PollTownName();PollOpinion();PollAmends();PollDaily();PollFriend();  // ↳ Holt auch die Gesprächswahl beim Plaudern ab und verfolgt „Hingehen“.
         if(suggestion is not {IsCompleted:true} job||talk==null&&dayProposal==null)return;  // ↳ Beendet den Aufruf, falls suggestion is not {IsCompleted:true}…
         CancelTurn();  // ↳ Ruft CancelTurn auf
         if(dayProposal!=null){CompletePlan(job,dayProposal);QueueRedraw();return;}  // ↳ Führt den Zweig aus, wenn dayProposal!=null

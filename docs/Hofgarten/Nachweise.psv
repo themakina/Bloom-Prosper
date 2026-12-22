@@ -1380,3 +1380,5 @@ meisterregeln31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTE
 meisterbrief31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF ABLAUF ·|MasterFlow
 meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF SCHUTZ ·|MasterTampering
 meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks
+freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK FREUNDSCHAFT ·|Run
+freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks

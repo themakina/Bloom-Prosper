@@ -296,6 +296,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "morning":MorningPanel();break;  // ↳ Behandelt den Wert "morning"
             case "route":GardenRoute();break;  // ↳ Behandelt den Wert "route"
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
+            case "friends":FriendsPanel();break;  // ↳ Freunde im Dorf mit Plaudern und Geschenken (BP-058.01, 058.15 bis 058.17).
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "events":VillageCalendar();break;  // ↳ Dorfkalender mit Festen, Markttagen und Besuchen (BP-088.01).
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).

@@ -519,3 +519,7 @@
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
 123 115 036 018 065|Katalog|native/TalCore|ContentProof
 123 115 036|Kerntest|native/TalTests|Proven
+058 083 066 025|Kern|native/TalCore|Friendship FriendGifts Freundschaft.psv
+058 083 066|Kerntest|native/TalTests|FriendTests
+058 083 105|Client|native/Tal|FriendsPanel
+058 083 105|Clienttest|native/Tal|FriendChecks

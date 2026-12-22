@@ -55,12 +55,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return b.Door.Offset(along,forward);  // ↳ Liefert b.Door.Offset(along,forward)
     }  // ↳ Ende von Outside
     public bool Indoors(Agent a)=>a.Id>=2&&a.Next==null&&a.Jobs.Count==0&&a.At==Residence(a.Id).Door;  // ↳ Indoors liefert a.Id>=2&&a.Next==null&&a.Jobs.Count==0&&a…
-    public bool WindowsLit(Agent a){  // ↳ Definiert WindowsLit mit Rückgabetyp bool
-        if(!Indoors(a))return false;  // ↳ Liefert false, falls !Indoors(a)
+    public bool WindowsLit(Agent a)=>Indoors(a)&&AwakeAt(a,F.Minutes);  // ↳ Licht brennt nur zu Hause und zwischen Aufstehen und Schlafengehen
+    // Ob ein Haushalt zu einer Spielminute wach ist. Auch die Freundschaft fragt so vorab, ob bei Ankunft noch Licht brennt.
+    internal bool AwakeAt(Agent a,double minute){  // ↳ Wachzeit eines Haushalts
         int wake=329+(int)(Mix(S.Seed,a.Id+50)%84);  // ↳ Initialisiert wake mit 329+(int)(Mix(S.Seed,a.Id+50)%84)
         int lightsOut=1250+(int)(Mix(S.Seed,a.Id+60)%105)+(a.Id==2?40:0);  // ↳ Initialisiert lightsOut mit 1250+(int)(Mix(S.Seed,a.Id+60)%105)+(a.Id=…
-        return F.Minutes>=wake&&F.Minutes<lightsOut;  // ↳ Liefert F.Minutes>=wake&&F.Minutes<lightsOut
-    }  // ↳ Ende von WindowsLit
+        return minute>=wake&&minute<lightsOut;  // ↳ Zwischen Aufstehen und Löschen des Lichts
+    }  // ↳ Ende von AwakeAt
     readonly record struct Stop(Cell At,string Reason);  // ↳ Definiert den Datensatz Stop
     Stop Routine(Agent a,double minute){  // ↳ Wählt ein Ziel anhand des Zeitpunkts der Entscheidung.
         int i=a.Id-2;  // ↳ Initialisiert i mit a.Id-2
