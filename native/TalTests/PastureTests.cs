@@ -61,6 +61,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Compost();  // ↳ Misthaufen bis zum Kompost und Grenze des Kompostlagers.
         Neglect();  // ↳ Hunger, Durst und Tod ohne Versorgung.
         Tampered();  // ↳ Verfälschte Spielstände werden abgelehnt.
+        Can();  // ↳ Weidetränke und die eine Gießkanne beim Personal.
         Console.WriteLine("OK WEIDETIERE · Offenstall, Schaf und Ziege, Weide und Heuboden, Tränke, Wohlbefinden, Schur und Garn, Melken und Frischkäse, Misthaufen und Kompost, Hunger und Tod, Spielstand");  // ↳ Ergebniszeile des Kernlaufs.
     }  // ↳ Ende von Run
 
@@ -160,6 +161,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         var (v,id)=Farm(9331);  // ↳ Eigener Hof für diese Probe.
         Work(v,id,"pas_buy","schaf");Work(v,id,"pas_buy","ziege");  // ↳ Ein Schaf und eine Ziege.
         Work(v,id,"pas_hay",units:4);  // ↳ Heu als Reserve.
+        Check(v.SkillPoints("tiere")==0,"Kauf von Tieren und Heu ohne Erfahrung");  // ↳ Käufe zählen nicht (BP-056.08).
         var p=v.S.Pasture!;var h=v.HerdAt(id)!;  // ↳ Weidetierhaltung und Tiergruppe.
         Check(Problem(v,id,"pas_shear")=="Kein Schaf trägt schon ein volles Vlies."&&Problem(v,id,"pas_milk")=="Keine Ziege hat einen vollen Liter im Euter.","Noch nichts zu ernten");  // ↳ Frisch gekaufte Tiere.
         Tend(v,id);Night(v);  // ↳ Eine Nacht.
@@ -171,15 +173,17 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Check(litres>=1&&goat.Udder==udder-litres*Pasture.MilkUnit&&lot.N==litres&&lot.Source==id&&lot.Until==v.F.Day+2&&v.F.Collection["milch"]==collected+litres&&p.Milk==litres,"Melken");  // ↳ Ganze Liter, Rest bleibt im Euter, drei Tage haltbar.
         Check(v.F.Log.Harvest["milch"]==litres&&Problem(v,id,"pas_milk")=="Keine Ziege hat einen vollen Liter im Euter.","Zweites Melken ohne Milch");  // ↳ Ein zweiter Klick erzeugt keine Milch.
         Check(v.S.Payload==null&&v.Stock==litres,"Milch im Haus");  // ↳ Der Korb wurde am Haus geleert.
+        Check(v.SkillPoints("tiere")>=2,$"Pflegen und Melken zählen zur Tierhaltung · {v.SkillPoints("tiere")}");  // ↳ Eigene Stallarbeit bringt Erfahrung wie bei den Hühnern.
         // Ein Tag Milch reicht für einen Frischkäse aus zwei Litern. Die Zutat ist für den Handel gesperrt, solange der Auftrag läuft.
         for(int day=0;day<3&&v.AvailableStock("milch",lot.Q)<2;day++){Tend(v,id);Night(v);if(Problem(v,id,"pas_milk")=="")Work(v,id,"pas_milk");}  // ↳ Weitere Milch sammeln.
         int q=v.S.Lots.Where(l=>l.K=="milch").GroupBy(l=>l.Q).First(g=>v.AvailableStock("milch",g.Key)>=2).Key;  // ↳ Eine Güte mit genug Milch.
         Check(Problem(v,v.Home.Id,"pas_cheese",grade:q,units:5)=="Stelle einen bis 4 Käse aus Milch einer Güte her."&&Problem(v,id,"pas_cheese",grade:q,units:1)=="Verarbeitet wird im Landhaus.","Käse nur im Landhaus");  // ↳ Feste Grenzen.
-        decimal cash=v.F.Money;int milkBefore=v.AvailableStock("milch",q);  // ↳ Kasse und Milch vor dem Käsen.
+        decimal cash=v.F.Money;int milkBefore=v.AvailableStock("milch",q),kitchen=v.SkillPoints("kueche"),animals=v.SkillPoints("tiere");  // ↳ Kasse, Milch und Erfahrung vor dem Käsen.
         Do(v.Herding(v.Home.Id,"pas_cheese","",q,1));  // ↳ Frischkäse vormerken.
         Check(v.FreeForSale("milch",q)==0&&v.IngredientHeld("milch",q),"Milch für den Käse gesperrt");  // ↳ Kein Verkauf der vorgemerkten Zutat.
         Done(v);  // ↳ Im Landhaus käsen.
         Check(v.AvailableStock("milch",q)==milkBefore-2&&v.AvailableStock("kaese",q)==1&&v.F.Money==cash-Pasture.CheeseCost&&p.Cheese==1&&p.Curdled==2,"Frischkäse aus zwei Litern");  // ↳ Lab und Salz kosten 0,40 EUR.
+        Check(v.SkillPoints("kueche")==kitchen+1&&v.SkillPoints("tiere")==animals,"Frischkäse zählt zur Küche");  // ↳ Lebensmittel aus der eigenen Milch entstehen in der Küche.
         decimal cheese=Sell(v,"kaese");  // ↳ Frischkäse innerhalb seiner acht Tage verkaufen.
         Check(cheese>0&&v.AvailableStock("kaese",q)==0,"Käse verkauft");  // ↳ Der Wochenmarkt nimmt den Käse.
         // Ein Liter Milch ergibt zwei Gläser Joghurt. Kultur und Glas kosten 0,30 EUR je Glas, der Joghurt hält fünf Tage.
@@ -284,4 +288,77 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Done(v);ValleyStore.Encode(v);  // ↳ Unverändert gültig.
         Console.WriteLine("OK Weidetiere · Art, Euter, Vlies, Gesundheit, Heubilanz, Bestandsbilanz, Plätze, Gruppen, Garnbilanz, Joghurtbilanz, Tränke und Aufträge geprüft");  // ↳ Teilergebnis.
     }  // ↳ Ende von Tampered
+
+    // BP-052.02 mit BP-025.02 · Eine Gießkanne für Hofperson und Personal. Der Dauerlauf vom 22.12. fand Höfe, die nach dem
+    // Gang zur Weidetränke nicht mehr speicherbar waren: Die Tränke holte Wasser am Brunnen, während eine Aushilfe mit der
+    // Kanne goss. Heute wartet die Weidetränke wie die Hühnertränke, und solange der Gang zur Tränke ansteht, nimmt das
+    // Personal die Kanne nicht. Ein Stand, der beides vorgemerkt hat, lädt ohne den Tränkengang.
+    static (Valley v,int id,int bed) Watering(){  // ↳ Hof mit zwei Tieren, leerer Tränke und einem trockenen Beet.
+        var (v,id)=Farm(263);  // ↳ Hof mit Offenstall.
+        Work(v,id,"pas_buy","schaf");Work(v,id,"pas_buy","ziege");  // ↳ Zwei Tiere.
+        v.F.Seeds["radish"]=4;Do(v.Order("hoe",new(2,0)));Done(v);  // ↳ Ein Beet neben dem Landhaus.
+        var bed=v.F.Tiles.Single();Do(v.Order("sow",v.By(bed.Id)!.At,"radish"));Done(v);  // ↳ Radieschen gesät.
+        bed.Soil.Moisture=10;v.HerdAt(id)!.Trough=0;  // ↳ Trockenes Beet und leere Tränke.
+        Do(v.Engage("tomke",Contract.Aushilfe));  // ↳ Eine Aushilfe, die gießen darf.
+        return (v,id,bed.Id);  // ↳ Ausgangspunkt beider Reihenfolgen.
+    }  // ↳ Ende von Watering
+    static void Shift(Valley v)=>Do(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Schicht ab jetzt für vier Stunden, ein früherer Beginn zählt ab der aktuellen Uhrzeit.
+    static void Can(){  // ↳ Weidetränke und Gießkanne.
+        // Die Aushilfe gießt: Die Tränke wartet mit demselben Satz wie an der Hühnertränke, Vorschau und Befehl gleich.
+        var (v,id,bed)=Watering();  // ↳ Erster Hof.
+        Shift(v);for(int i=0;i<400&&v.CanHolder==null;i++)v.Advance(.25);  // ↳ Schichtbeginn, Tomke nimmt die Kanne zum Gießen.
+        Check(v.CanHolder is {Key:"tomke"},"Aushilfe gießt mit der Kanne");  // ↳ Die Kanne ist beim Personal.
+        var quote=v.PreviewHerding(id,"pas_water");var plan=v.Herding(id,"pas_water");  // ↳ Vorschau und Befehl.
+        Check(quote.Problem.StartsWith("Die Gießkanne ist für Tomke Harms reserviert",StringComparison.Ordinal)&&!plan.Ok&&plan.Message==quote.Problem&&  // ↳ Derselbe Grund wie an der Hühnertränke.
+            v.Player.Jobs.Count==0,"Tränke wartet auf die Kanne · "+quote.Problem+" · "+plan.Message);  // ↳ Nichts vorgemerkt.
+        Check(Problem(v,id,"pas_care")=="",$"Pflege ohne Kanne · {Problem(v,id,"pas_care")}");  // ↳ Andere Stallarbeit bleibt frei.
+        ValleyStore.Encode(v);  // ↳ Der Stand bleibt speicherbar.
+        for(int i=0;i<4000&&v.CanHolder!=null;i++)v.Advance(.25);  // ↳ Tomke gießt fertig.
+        Check(v.CanHolder==null&&Problem(v,id,"pas_water")=="","Tränke nach dem Gießen frei");  // ↳ Danach geht die Tränke wieder.
+        // Umgekehrt: Steht der Gang zur Tränke an, bleibt die Kanne bei der Hofperson, auch ohne Weg zum Brunnen.
+        var (w,fold,dry)=Watering();  // ↳ Zweiter Hof.
+        w.S.Water.Can=w.S.Water.LitresPerCan;  // ↳ Volle Kanne, der Gang beginnt ohne Füllen.
+        Do(w.Herding(fold,"pas_water"));  // ↳ Gang zur Tränke vorgemerkt.
+        Check(w.Player.Jobs.Select(j=>j.Tool).SequenceEqual(["pas_water"]),"Tränkengang ohne Füllen");  // ↳ Nur die Tränke.
+        Shift(w);var tomke=w.Employee("tomke")!;  // ↳ Tomke beginnt jetzt.
+        for(int i=0;i<400&&!tomke.OnDuty;i++)w.Advance(.25);  // ↳ Schichtbeginn, die Aushilfe sucht sich Arbeit.
+        Check(tomke.OnDuty&&w.Player.Jobs.Count>0&&w.CanHolder==null,"Schichtbeginn während des Tränkengangs");  // ↳ Die Kanne bleibt bei der Hofperson.
+        var staff=w.QuoteStaff("tomke","water",dry);  // ↳ Angebot an die Aushilfe.
+        Check(!staff.Ok&&staff.Reason=="Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab."&&!w.AssignStaff("tomke","water",dry).Ok,  // ↳ Dieselbe Sperre wie bei eigenen Wasseraufträgen.
+            "Kanne bleibt bei der Hofperson · "+staff.Reason);  // ↳ Nennt den Grund.
+        for(int i=0;i<4000&&w.Player.Jobs.Count>0;i++){w.Advance(.25);Check(w.CanHolder==null,"Personal nimmt die Kanne während des Tränkengangs");ValleyStore.Encode(w);}  // ↳ Jeder Zwischenstand bleibt speicherbar.
+        Check(w.HerdAt(fold)!.Trough>0,"Tränke gefüllt");  // ↳ Das Wasser kam an.
+        // Ein älterer Stand mit beiden Vormerkungen: Laden nimmt den Tränkengang zurück und meldet es in der Hofpost.
+        var (old,pen,_)=Watering();  // ↳ Dritter Hof.
+        old.S.Water.Can=old.S.Water.LitresPerCan;Do(old.Herding(pen,"pas_water"));  // ↳ Tränkengang vormerken.
+        string json=Text(ValleyStore.Encode(old)),job=Entry(json,"{\"tool\":\"pas_water\"");  // ↳ Der gespeicherte Auftrag, wie das Spiel ihn schreibt.
+        old.Cancel(false);Done(old);Shift(old);for(int i=0;i<400&&old.CanHolder==null;i++)old.Advance(.25);  // ↳ Ohne Tränkengang nimmt Tomke die Kanne.
+        Check(old.CanHolder is {Key:"tomke"}&&old.Player.Jobs.Count==0,"Kanne beim Personal im Altstand");  // ↳ Ausgang für den Altstand.
+        byte[] valid=ValleyStore.Encode(old);string text=Text(valid);  // ↳ Gültiger Stand ohne Tränkengang.
+        int people=text.IndexOf("\"people\":[",StringComparison.Ordinal),empty=text.IndexOf("\"jobs\":[]",people,StringComparison.Ordinal);  // ↳ Leere Auftragsliste der Hofperson.
+        Check(people>0&&empty>people,"Auftragsliste der Hofperson im Spielstand");  // ↳ Die Hofperson steht zuerst.
+        string find=text[people..(empty+9)],change=find[..^1]+job+"]";  // ↳ Eindeutiger Ausschnitt bis zur leeren Liste und dieselbe Liste mit dem Tränkengang.
+        var edited=System.Text.Json.Nodes.JsonNode.Parse(text.Replace(find,change))!["world"]!["people"]!;  // ↳ Prüft, wem der Auftrag zugeschrieben wird.
+        Check((string?)edited[0]!["jobs"]![0]!["tool"]=="pas_water"&&edited.AsArray().Skip(1).All(a=>a!["jobs"]?.AsArray().All(j=>(string?)j!["tool"]!="pas_water")??true),"Tränkengang bei der Hofperson");  // ↳ Genau die Hofperson hält den Gang.
+        var loaded=ValleyStore.Decode(MigrationTests.Edit(valid,find,change,"BPTAL02\n"));  // ↳ Altstand mit beiden Vormerkungen laden.
+        Check(loaded.Player.Jobs.Count==0&&loaded.CanHolder is {Key:"tomke"}&&loaded.F.Money==old.F.Money&&loaded.S.Water.Can==old.S.Water.Can&&  // ↳ Tränkengang zurückgenommen, nichts gebucht.
+            loaded.Notices.Count(n=>n.Text.StartsWith("Beim Laden zurückgenommen · Weidetränke füllen. Tomke hat die Gießkanne.",StringComparison.Ordinal))==1,"Altstand mit Tränkengang und Kanne beim Personal");  // ↳ Die Hofpost nennt Gang und Grund.
+        loaded.FlushNotes();CheckedReload(loaded,Check);  // ↳ Danach lädt der Hof bytegleich.
+        Console.WriteLine("OK Weidetiere · Gießkanne beim Personal: Weidetränke wartet, Personal wartet auf den Tränkengang, Altstand lädt ohne Tränkengang");  // ↳ Teilergebnis.
+    }  // ↳ Ende von Can
+    // Inhalt eines Spielstands als Text, ohne Kopf, Länge und Prüfsumme.
+    static string Text(byte[] save){  // ↳ Entpackt die Brotli-Daten.
+        using var source=new MemoryStream(save,12,save.Length-44);  // ↳ Kopf und Prüfsumme auslassen.
+        using var reader=new StreamReader(new System.IO.Compression.BrotliStream(source,System.IO.Compression.CompressionMode.Decompress));  // ↳ Die Nutzdaten sind mit Brotli gepackt.
+        return reader.ReadToEnd();  // ↳ JSON des Spielstands.
+    }  // ↳ Ende von Text
+    // Ein JSON-Objekt ab seinem Anfang bis zur passenden schließenden Klammer.
+    static string Entry(string json,string start){  // ↳ Liefert genau ein Objekt.
+        int from=json.IndexOf(start,StringComparison.Ordinal),depth=0;  // ↳ Anfang und Klammertiefe.
+        Check(from>=0,"Eintrag "+start);  // ↳ Der Eintrag steht im Spielstand.
+        for(int i=from;i<json.Length;i++){  // ↳ Zählt Klammern bis zum Ende des Objekts.
+            if(json[i]=='{')depth++;else if(json[i]=='}'&&--depth==0)return json[from..(i+1)];  // ↳ Das Objekt endet bei Tiefe null.
+        }  // ↳ Ende der Zeichen.
+        throw new InvalidOperationException("Weidetierprobe · Eintrag ohne Ende "+start);  // ↳ Unvollständiger Spielstand.
+    }  // ↳ Ende von Entry
 }  // ↳ Ende von PastureTests

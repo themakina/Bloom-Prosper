@@ -239,7 +239,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Issue(ids[1]);yield return 0;Hit("Meldung später");yield return 0;  // ↳ Ein zweites Ziel erhält seine eigene Karte.
         V.FlushNotes();LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Nur den dauerhaften Verlauf laden.
         Must(!Ui.HasAction("Meldung später")&&News.Count(n=>n.Text=="Auftrag prüfen"&&!n.Read)==2&&News.Single(n=>n.Site==ids[0]&&n.Text=="Auftrag prüfen").Count==4,"Zwei getrennte Ziele im Verlauf");  // ↳ Zähler und Lesestatus überleben gemeinsam.
-        GD.Print("OK HOFPOSTGRUPPE · Vier Hinweise auf ein Ziel, zweite Karte am anderen Ort, Später und Laden ohne Wiederholung");  // ↳ Keine Aussage über persönliche Wahrnehmung.
+        Open("inbox");yield return 0;  // ↳ Posteingang mit dem Verlauf der beiden Ziele.
+        Must(Ui.Widget<OptionButton>("notice").TooltipText.Contains("zu Waren, die dein Hof gerade nicht führt, stehen gelesen unter Handel",StringComparison.Ordinal),  // ↳ BP-137.01: Der Filter erklärt, warum fremde Marktmeldungen nicht als neu zählen.
+            "Filter der Hofpost erklärt gelesene Marktmeldungen");  // ↳ Nennt die Stelle bei einem Fehler.
+        Open("");yield return 0;  // ↳ Schließt den Posteingang wieder.
+        GD.Print("OK HOFPOSTGRUPPE · Vier Hinweise auf ein Ziel, zweite Karte am anderen Ort, Später und Laden ohne Wiederholung, Filter erklärt gelesene Marktmeldungen");  // ↳ Keine Aussage über persönliche Wahrnehmung.
     }  // ↳ Ende der Arbeitslistenprobe.
     IEnumerable<int> JourneyChecks(){  // ↳ Definiert JourneyChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofübersicht";  // ↳ Setzt phase auf "Hofübersicht"

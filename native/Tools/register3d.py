@@ -1735,10 +1735,10 @@ LOG.update(Egohof="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
 PROBE_TYPES.update(Egohof="Spiel")  # ↳ Bedienung über Werkzeuge, Fenster und Fadenkreuz im Client.
 EVIDENCE.update(Egohof="Schritte mit W weg und zurück, Beet anlegen, säen und gießen mit freiem Zeiger im Werkzeugfenster, Ruhe bis zur Reife, Ernten am Fadenkreuz und Verkauf auf dem Marktweg, durchgehend in der Ego-Ansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
-# BP-100.08: Gamepad in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
-LOG.update(Egopad="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
-PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks und Knöpfe im Client.
-EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, ohne Mausblick zeigen Stick und A das Fadenkreuz und die Maus nimmt es weg, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+# BP-100.08: Gamepad in Hofansicht und Ego-Ansicht. Seit den Sticks in der Hofansicht stammt der Clientbeleg aus dem eigenen Lauf.
+LOG.update(Egopad="Sammlung15-Linux")  # ↳ Lauf mit Sticks, Triggern und Gamepadseite.
+PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks, Trigger und Knöpfe im Client.
+EVIDENCE.update(Egopad="Hofansicht: linker Stick schiebt wie W und halber Ausschlag halb so weit, rechter Stick dreht und neigt steiler, RT und LT zoomen, Spielstand unverändert, Fadenkreuz nach dem Stick, X öffnet die Handgriffe am Wohnhaus, A wirkt wie ein Linksklick, ohne Fadenkreuz wählt A die Leiste, Y wechselt die Ansicht, Zurück führt zum Hof, Stick-Tempo und Gamepadseite im Fensterprofil. Ego-Ansicht: Totzone, Gehen, Drehen und Neigen samt Neigen umkehren, A und X am Fadenkreuz, B schließt das Menü, Fadenkreuz ohne Mausblick und die Maus nimmt es weg, im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 # BP-100.09: Zeigen aus der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
 LOG.update(Egozeigen="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
@@ -1795,6 +1795,25 @@ LOG.update(Wildkuechekern="Sammlung14-Linux", Umlandkern="Sammlung14-Linux", Uml
 PROBE_TYPES.update(Wildkuechekern="Kern")  # ↳ Die Gläser belegt der Kernlauf, die Bedienung die erweiterte Spielprobe des Umlands.
 EVIDENCE.update(Wildkuechekern="Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee aus den Funden der vier Jahreszeiten angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Katalog, Schauklasse, Ressourcenregister, Altstand mit Tagespreisen und Testnachweis je Katalogkarte im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
                 Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Wege zur Wildküche.
+
+# Spiellogik beim Durchspielen (22.12.): Weidetränke mit der Gießkanne des Personals (BP-052.02), Erfahrung an Offenstall
+# und Bienenstand (BP-056.08), Bienenstand und Offenstall im Hofausbau (BP-094.01, BP-094.15), Bachfische in der Fischerei
+# (BP-093.01) und eigene Griffe der jüngeren Systeme im Dauerlauf (BP-115.02). Kern- und Spielproben kommen aus einem Lauf.
+LOG.update(Weidekern="Sammlung15-Linux", Weidespiel="Sammlung15-Linux", Imkereikern="Sammlung15-Linux", Imkereispiel="Sammlung15-Linux")  # ↳ Weidetiere und Imkerei mit Gießkanne und Erfahrung.
+LOG.update(Fertigkeitskern="Sammlung15-Linux", Fertigkeitsspiel="Sammlung15-Linux", Chronikkern="Sammlung15-Linux")  # ↳ Fächer der neuen Arbeiten, kürzere Meldekarte, Hofausbau und Fischerei.
+LOG.update(Umlandkern="Sammlung15-Linux", Umlandspiel="Sammlung15-Linux", Dauerlaufkern="Sammlung15-Linux")  # ↳ Bachfische in der Wertung und der Dauerlauf mit den jüngeren Systemen.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, manipulierte Spielstände und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Gießkanne und die Erfahrung.
+EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Erfahrung der Durchsicht.
+EVIDENCE.update(Fertigkeitskern="Katalog mit allen Arbeiten an Offenstall und Bienenstand, Wachstum durch eigene Arbeit, Kniffe, Hausrezepte, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden")  # ↳ Ergänzt die Einordnung der jüngeren Arbeiten.
+EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall")  # ↳ Ergänzt die elf Anlagen des Hofausbaus.
+EVIDENCE.update(Umlandkern="Katalog, Wanderweg, Talwald und Talbach mit Speichern unterwegs, Tageskarte im Haushaltsbuch, Bachfische in der Wertung Fischerei, Verkauf am Dorfmarkt, vier Jahreszeiten, Sperren, Altstand, Preisschutz und Gegenproben im Linux-Kern")  # ↳ Ergänzt die Fischerei.
+EVIDENCE.update(Dauerlaufkern="Ein wachsender neuer Hof mit Dorfleben, Talgeschichte, Hofpost, Bienenstand, Weidetieren, Streifzügen, Handelssorten, Wiesenpinsel, Gesprächen, Geschenken, Dorfanfragen und Frist des Meisterbriefs über ein Spieljahr mit Speichern und Laden an jedem Tag, mitten in Arbeiten und nach den Zufallsgriffen, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Ergänzt die jüngeren Systeme.
+
+# BP-137.01: Börse, Nachbarhöfe und Tagesnachfrage zählen nur zu eigener Ware als neu. Die Kernprobe prüft die Regel und zwölf Nächte
+# eines neuen Hofs, die erweiterte Spielprobe der Hofpost den erklärenden Filter im Posteingang.
+LOG.update(Hofpostkern="Sammlung15-Linux", Hofpostgruppe="Sammlung15-Linux")  # ↳ Bindet die neue Kernprobe und die erweiterte Spielprobe an den Sammellauf 15 mit der Hofpost.
+PROBE_TYPES.update(Hofpostkern="Kern")  # ↳ Ordnet die Regel der eigenen Ware dem Kern zu.
+EVIDENCE.update(Hofpostkern="Eigene Ware aus Saat, Beetplan, Beet, Lager, Obstbaum, heutigem Tag und 14 Tagen Tagesbericht, zwölf Nächte eines neuen Hofs mit Lesestand je Marktmeldung, gleiche Meldung mit eigener Saat neu, Tagesnachfrage und Laden im Linux-Kern", Hofpostgruppe="Wartende und offene Hinweise pro Ziel zählen, anderes Ziel getrennt, nach Später und Laden keine Wiederholung, Filter der Hofpost erklärt gelesene Marktmeldungen im Linux-Client")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

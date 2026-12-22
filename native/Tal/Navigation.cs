@@ -35,6 +35,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         JoyButton.Start=>Key.F6,  // ↳ Für JoyButton.Start gilt Key.F6
         JoyButton.DpadLeft or JoyButton.DpadRight or JoyButton.DpadUp or JoyButton.DpadDown when !HasCursor=>Key.F6,  // ↳ Für JoyButton.DpadLeft or… gilt Key.F6
         JoyButton.A=>HasCursor?Key.Enter:Key.F6,  // ↳ Für JoyButton.A gilt je nach HasCursor entweder Key.Enter oder Key.F6
+        JoyButton.Y when !HasCursor&&!Editing=>App.Shortcut("ego"),  // ↳ Y wechselt wie die Taste der Ego-Ansicht zwischen Hofansicht und Ego-Ansicht (BP-100.08).
+        JoyButton.Back when !HasCursor&&!Editing=>App.Shortcut("home"),  // ↳ Zurück führt wie die Taste „Zum eigenen Hof“ zum Hof oder dreht den Blick dorthin (BP-100.08).
         JoyButton.DpadLeft=>Key.Left,JoyButton.DpadRight=>Key.Right,  // ↳ Für JoyButton.DpadLeft gilt Key.Left
         JoyButton.DpadUp=>Key.Up,JoyButton.DpadDown=>Key.Down,_=>Key.None  // ↳ Für JoyButton.DpadUp gilt Key.Up
     };  // ↳ Ende von PadKey

@@ -255,6 +255,7 @@
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial
 121 110 025 065 115 066|Kerntest|native/TalTests|LogicAudit
 115 111 025 121|Kerntest|native/TalTests|LogicYears
+115 052 093 036 046 058 094|Kerntest|native/TalTests|LogicYoung
 122 115 065 069 072 066 106|Kerntest|native/TalTests|PriceGuard
 015 016 134 014|Kerntest|native/TalTests|LinearBuildTests
 068 064 066 115|Kerntest|native/TalTests|LogisticsTests

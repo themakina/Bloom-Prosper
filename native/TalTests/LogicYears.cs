@@ -28,6 +28,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         public int LongestWait;  // ↳ Längste Wartezeit eines eigenen Auftrags in Spielminuten.
         public decimal Low = decimal.MaxValue;  // ↳ Niedrigster Kassenstand nach einem Tagesabschluss.
         public int Bytes;  // ↳ Größe des letzten Spielstands.
+        public Youth Young = new(0);  // ↳ Zähler und eigene Zufallsfolge der jüngeren Systeme, je Hof neu angelegt.
         public readonly List<string> Years = [];  // ↳ Eine Zeile je abgeschlossenem Spieljahr.
     }  // ↳ Ende von Holding
 
@@ -380,7 +381,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
                     foreach (var glass in Mine(v, "glass").ToArray()) if (!Tend(run, h, glass, any, turn++)) break;  // ↳ Freie Kulturwahl unter Glas.
                     break;  // ↳ Verlässt den aktuellen Fall
                 }  // ↳ Ende von Fallunterscheidung
-                case 3: Visit(run, h); break;  // ↳ Stall, Küche, Teich und Bäume.
+                case 3: Visit(run, h); if (run.V.F.Day == day) Young(run, h); break;  // ↳ Stall, Küche, Teich und Bäume, danach Weidetiere, Umland, Handelssaat, Wiese, Dorf und Dorfanfragen.
                 case 4: Kitchen(run, h); break;  // ↳ Ein Ansatz am Herd.
                 case 5: Staffing(run, h); break;  // ↳ Personal einstellen und Schichten buchen.
                 case 6: Expand(run, h); break;  // ↳ Ausbau mit Rücklage.
@@ -484,7 +485,8 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
                     throw new InvalidOperationException($"Dauerlauf · KI-Modul {module} nicht einstellbar: {refused.Message}");  // ↳ Ohne KI wäre der Lauf kein Beleg.
         run.V.BeginObserving();  // ↳ Die Hofpost beobachtet den Hof ab dem ersten Tag, wie es das Spiel beim Laden tut.
         run.Opening = run.V.F.Money;  // ↳ Echtes Startgeld.
-        var h = new Holding();  // ↳ Initialisiert h mit ein neues Objekt vom Typ Holding
+        var h = new Holding { Young = new Youth(seed) };  // ↳ Zähler des Hofs mit eigener Zufallsfolge der jüngeren Systeme.
+        if (run.V.SetMasterRule((MasterRule)h.Young.R.Next(3)) is { Ok: false } master) throw new InvalidOperationException("Dauerlauf · Frist des Meisterbriefs nicht wählbar: " + master.Message);  // ↳ Jede Frist kommt vor, gewählt vor der ersten Prüfung wie auf der Seite Meisterbrief.
         if (origin == Origin.Guided) WorldYear(run, h, 0);  // ↳ KI-Höfe beginnen mit eingeschaltetem Weltmarkt und erster Lesung.
         lastGood = null;  // ↳ Jeder Hof beginnt ohne Sicherung.
         var timer = Stopwatch.StartNew();  // ↳ Initialisiert timer
@@ -500,7 +502,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
                 var fame = v.Standing();  // ↳ Tatsächliche Hofwertung.
                 h.Years.Add($"Jahr {year} · Hof {seed} · Kasse {v.F.Money} € (Tiefstand {h.Low} €) · {v.S.Land.Count(p => p.Owner == 0)} Parzellen · {v.F.Tiles.Count} Beete und Häuser · " +  // ↳ Jahreszeile mit Kennzahlen.
                     $"{v.S.Sites.Count(s => s.Owner == 0 && !s.Grows)} Anlagen · {v.Crew.Count()} Angestellte · {h.Harvests} Ernten · {h.Sold} verkauft · {h.Cooked} Ansätze · {h.Visits} Anlagengriffe · " +  // ↳ Fortsetzung der Jahreszeile.
-                    $"Rang {fame.Rank} · Kapitel {v.StoryOpened} · Hofpost {v.Notices.Count} · Steuer {v.Taxes?.Paid ?? 0} € · Kredit offen {v.Bank.Loan?.Balance ?? 0} € · Völker {v.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} · Honig {v.S.Apiary?.Jars ?? 0} Gläser · {run.Saves} Speicherstände, {h.Reloads} mit Kopie weiter · Spielstand {h.Bytes / 1024} KiB · {timer.Elapsed.TotalSeconds:0} s · {run.Findings.Count} Befunde");  // ↳ Fortsetzung der Jahreszeile.
+                    $"Rang {fame.Rank} · Kapitel {v.StoryOpened} · Hofpost {v.Notices.Count} · Steuer {v.Taxes?.Paid ?? 0} € · Kredit offen {v.Bank.Loan?.Balance ?? 0} € · Völker {v.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} · Honig {v.S.Apiary?.Jars ?? 0} Gläser · {h.Young.Line(v)} · {run.Saves} Speicherstände, {h.Reloads} mit Kopie weiter · Spielstand {h.Bytes / 1024} KiB · {timer.Elapsed.TotalSeconds:0} s · {run.Findings.Count} Befunde");  // ↳ Fortsetzung der Jahreszeile.
                 year = v.F.Year;  // ↳ Setzt year auf v.F.Year
                 if (v.WorldOn) WorldYear(run, h, year - 1);  // ↳ Neues Spieljahr, neue Lesung; der Schalter steht im Spielstand.
             }  // ↳ Ende von Bedingung run.V.F.Year != year
@@ -509,7 +511,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         var notes = run.Findings.ToList();  // ↳ Initialisiert notes
         if (h.Harvests == 0 || h.Sold == 0) notes.Add($"P2 Dauerlauf · Hof {seed} ohne Ernte oder Verkauf");  // ↳ Ohne Betrieb ist der Lauf wertlos.
         string summary = $"Dauerlauf · Hof {seed} · {years} Spieljahre · {run.Done} Aufträge ausgeführt · {run.Refused} abgelehnt · {h.Extras} Zufallsgriffe · {h.Harvests} Ernten · {h.Sown} Aussaaten · {h.Sold} Stück verkauft · " +  // ↳ Zusammenfassung des Hofs.
-            $"{h.Cooked} Ansätze in der Küche · {h.Visits} Griffe an Stall, Küche, Teich, Bäumen und Bienenstand · {h.Built} Bauten · {h.Parcels} Parzellen · {h.Hired} Einstellungen · {h.Shifts} Schichten · {h.Deals} Verträge · {h.Loans} Kredite · {h.Returns} Steuererklärungen · Talgeschichte bis Kapitel {run.V.StoryOpened} · " +  // ↳ Fortsetzung der Zusammenfassung.
+            $"{h.Cooked} Ansätze in der Küche · {h.Visits} Griffe an Stall, Küche, Teich, Bäumen und Bienenstand · {h.Built} Bauten · {h.Parcels} Parzellen · {h.Hired} Einstellungen · {h.Shifts} Schichten · {h.Deals} Verträge · {h.Loans} Kredite · {h.Returns} Steuererklärungen · Talgeschichte bis Kapitel {run.V.StoryOpened} · {h.Young.Line(run.V)} · {h.Young.MidForay} Stände im Streifzug, {h.Young.MidHerd} bei den Weidetieren · " +  // ↳ Fortsetzung der Zusammenfassung.
             $"{run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter, {h.Probes} Speicherproben nach den Zufallsgriffen" + (h.Readings > 0 ? $" · {h.Readings} Weltmarktlesungen" : "") + $" · {run.Days} Tagesabschlüsse ohne Geld ohne Buchung · längster Auftrag {h.LongestWait} Spielminuten · Tiefstand {h.Low} € · {timer.Elapsed.TotalSeconds:0} s";  // ↳ Fortsetzung der Zusammenfassung.
         return (notes, summary, h.Years, h, run);  // ↳ Liefert Befunde, Zusammenfassung, Jahreszeilen, Zähler und den letzten Hof.
     }  // ↳ Ende von Years
@@ -538,7 +540,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         var (notes, summary, _, h, run) = Years(1, 1, 4);  // ↳ Neuer Hof wie im Spiel; Startwert 1 stellt schon im ersten Jahr eine Aushilfe ein; vier Zufallsgriffe je Tag wie im Langlauf.
         var serious = notes.Where(n => !n.StartsWith("P3")).ToList();  // ↳ P3 wird nur gezählt.
         if (serious.Count > 0) throw new InvalidOperationException("Dauerlauf · " + string.Join(" | ", serious) + " · " + summary);  // ↳ Nennt jeden Befund mit dem Stand des Hofs.
-        Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · Talgeschichte bis Kapitel {run.V.StoryOpened} und Hofpost nach jedem Tagesabschnitt · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · Bienenstand mit {run.V.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} Volk und {run.V.S.Apiary?.Jars ?? 0} Gläsern Honig · " +  // ↳ Meldet den Umfang des Jahres.
+        Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · Talgeschichte bis Kapitel {run.V.StoryOpened} und Hofpost nach jedem Tagesabschnitt · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · Bienenstand mit {run.V.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} Volk und {run.V.S.Apiary?.Jars ?? 0} Gläsern Honig · {h.Young.Line(run.V)} · " +  // ↳ Meldet den Umfang des Jahres, auch Weidetiere, Umland, Handelssaat, Wiese, Dorf und Dorfanfragen.
             $"{h.Built} Bauten · {h.Parcels} Parzellen gekauft · {h.Hired}-mal Personal eingestellt · {h.Shifts} Schichten · {h.Extras} Zufallsgriffe · {run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter, {h.Probes} Speicherproben nach den Zufallsgriffen · Kasse an jedem Abend gegen die Buchungen geprüft · ohne Befund P0 bis P2");  // ↳ Fortsetzung der Meldung.
     }  // ↳ Ende von Yearly
 

@@ -76,8 +76,9 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==70,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie sechs Funde aus dem Umland (BP-093.01).
         Check(HonourBook.ByTrack["land"][^1].Need==v.S.Land.Count(p=>p.Owner==0||p.Price>0),"Hofgröße und Flurkarte");  // ↳ Prüft „Hofgröße und Flurkarte“
         Check(HonourBook.ByTrack["stamm"][^1].Need==v.Buyers.Count()&&HonourBook.ByTrack["treue"][^1].Need==v.Buyers.Count(),"Haushalte");  // ↳ Prüft „Haushalte“
-        var plants=Spec.Buildable.Where(Chronicle.Facility).ToArray();  // ↳ Initialisiert plants mit ein Array aus Spec.Buildable.Where(Chronicle.Facility)
-        Check(plants.Length==9&&HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==9&&HonourBook.ByTrack["ausbau"][^1].Need<=9,"Anlagen");  // ↳ Prüft „Anlagen“
+        var plants=Spec.All.Keys.Where(k=>Valley.Plannable(k)&&Chronicle.Facility(k)).ToArray();  // ↳ Planbare Anlagen der Wertung, auch Bienenstand und Offenstall außerhalb des Baumenüs.
+        Check(plants.Length==11&&plants.Contains("hive")&&plants.Contains(Pasture.Kind)&&Spec.All.Keys.Where(Chronicle.Facility).All(Valley.Plannable)&&  // ↳ Jede Anlage der Wertung lässt sich bauen.
+            HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==plants.Length&&HonourBook.ByTrack["ausbau"][^1].Need<=plants.Length,"Anlagen");  // ↳ Grenze der Wertung gleich der Zahl der Anlagen.
         var ranks=HonourBook.Ranks;  // ↳ Initialisiert ranks mit HonourBook.Ranks
         Check(ranks.Length==7&&ranks[0].Points==0&&ranks[^1].Points<HonourBook.Total&&ranks.Zip(ranks.Skip(1)).All(p=>p.First.Points<p.Second.Points),"Ränge");  // ↳ Prüft „Ränge“
         for(int points=0;points<=HonourBook.Total;points++){  // ↳ Wiederholt den Schritt, solange points<=HonourBook.Total
@@ -161,7 +162,12 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         Check(w.Annals.Honours.Last()==new Honour("land_1",1,2)&&w.Observe()!=null&&Honoured(w).Length==2,"Flurstück");  // ↳ Prüft „Flurstück“
         Yes(w.Dismantle(w.At(new(0,5))!.Id));w.Advance(0);w=Reload(w);  // ↳ Ruft Yes auf
         Check(Entered(w,"ausbau_1")&&w.HonourTracks().Single(t=>t.Track.Key=="ausbau") is {Value:0,Earned:1},"Rückbau nimmt keine Auszeichnung");  // ↳ Prüft „Rückbau nimmt keine Auszeichnung“
-        Console.WriteLine("OK Meldungen und Zeitpunkt · stumm geschaltete Auszeichnungen bleiben eingetragen · Bau und Flurkauf ohne Arbeitsschritt am selben Tag · Rückbau nimmt nichts zurück");  // ↳ Gibt "OK Meldungen und Zeitpunkt ·… aus
+        // Bienenstand und Offenstall zählen wie Hofstand und Stall als eigene Anlagen, auch im Meisterbrief.
+        Yes(w.Build("hive",new(0,5)));Yes(w.Build(Pasture.Kind,new(-8,6)));w.Advance(0);  // ↳ Zwei Anlagen außerhalb des Baumenüs.
+        Check(w.HonourTracks().Single(t=>t.Track.Key=="ausbau").Value==2&&w.MasterStanding().Parts[4].Now=="2 verschiedene Anlagen"&&w.MasterWay("ausbau")=="apple",  // ↳ Beide zählen, der Weg nennt die nächste fehlende Anlage.
+            "Bienenstand und Offenstall im Hofausbau");  // ↳ Wertung und Meisterbrief zählen gleich.
+        w=Reload(w);  // ↳ Der Stand bleibt speicherbar.
+        Console.WriteLine("OK Meldungen und Zeitpunkt · stumm geschaltete Auszeichnungen bleiben eingetragen · Bau und Flurkauf ohne Arbeitsschritt am selben Tag · Rückbau nimmt nichts zurück · Bienenstand und Offenstall zählen im Hofausbau");  // ↳ Gibt "OK Meldungen und Zeitpunkt ·… aus
     }  // ↳ Ende von Silence
 
     static void Years(){  // ↳ Definiert die Aktion Years

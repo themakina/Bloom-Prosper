@@ -65,8 +65,8 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um Fadenkreuz und Kame
         DrawCircle(centre,1.9f*scale,new Color(0,0,0,.55f));DrawCircle(centre,1.2f*scale,Milk);  // ↳ Punkt genau in der Mitte.
     }  // ↳ Ende von EgoCrosshair
 
-    // Fadenkreuz im Bild: im Mausblick und ohne ihn, wenn zuletzt das Gamepad benutzt wurde (BP-100.08).
-    internal bool CrosshairShown=>(App.EgoLook||App.EgoPadAim)&&Visible;  // ↳ Dieselbe Bedingung für Zeichnen und Probe.
+    // Fadenkreuz im Bild: im Mausblick und, wenn zuletzt das Gamepad benutzt wurde, in beiden Ansichten (BP-100.08).
+    internal bool CrosshairShown=>(App.EgoLook||App.PadAim)&&Visible;  // ↳ Dieselbe Bedingung für Zeichnen und Probe, beim Gamepad auch in der Hofansicht.
 
     // Für Proben: Steht ein Feld dieser Kennung im aktuellen Bild?
     internal bool ShowsField(string id)=>live.Contains(id);  // ↳ Gleiche Liste, die Eingaben nur an sichtbare Felder weitergibt.

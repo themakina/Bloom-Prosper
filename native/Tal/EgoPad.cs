@@ -2,27 +2,28 @@ using Godot;  // ↳ Importiert Godot
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Gamepad in der Ego-Ansicht (BP-100.08): Der linke Stick geht wie W, A, S und D, der rechte lenkt den Blick wie die Maus.
-// A und X wirken ohne offenes Fenster am Fadenkreuz, das ohne Mausblick erscheint, sobald das Gamepad benutzt wird.
-// Außerhalb der Ego-Ansicht bleibt alles wie bisher.
+// Gamepad in Hofansicht und Ego-Ansicht (BP-100.08). In der Hofansicht schiebt der linke Stick die Kamera wie W, A, S
+// und D, der rechte dreht und neigt wie das Ziehen mit der Maus, die Trigger zoomen. In der Ego-Ansicht geht der linke
+// Stick, der rechte lenkt den Blick. A und X wirken ohne offenes Fenster am Fadenkreuz in der Bildmitte, das erscheint,
+// sobald das Gamepad benutzt wird. Y wechselt die Ansicht, Zurück führt zum Hof, beides über dieselben Befehle wie die Tasten.
 public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamepads
 {  // ↳ Beginn von Main
     const float PadDead=.22f;  // ↳ Totzone der Sticks: Kleine Ruhewerte abgenutzter Sticks bewegen nichts.
-    const float PadTurn=150f,PadTilt=95f;  // ↳ Grad je Sekunde bei voll ausgelenktem Stick, bevor das Drehgefühl dazukommt.
-    bool padAim;  // ↳ Das Gamepad wurde in der Ego-Ansicht zuletzt benutzt, die Maus seitdem nicht.
+    const float TriggerDead=.1f;  // ↳ Totzone der Trigger: Ein leicht aufliegender Finger zoomt nicht.
+    const float PadTurn=150f,PadTilt=95f;  // ↳ Grad je Sekunde in der Ego-Ansicht bei voll ausgelenktem Stick, vor Stick-Tempo und Drehgefühl.
+    const float HofTurn=92f,HofTilt=57f;  // ↳ Grad je Sekunde in der Hofansicht, so schnell wie Q und E sowie die Pfeiltasten.
+    bool padAim;  // ↳ Das Gamepad wurde zuletzt benutzt, die Maus seitdem nicht.
     InputEventMouseButton? padClick;  // ↳ Der gerade weitergegebene Klick eines Knopfs, er schaltet das Zielen mit dem Gamepad nicht ab.
 
-    // Ohne Mausblick zielt das Gamepad auf die Bildmitte: Sticks, A und X schalten Fadenkreuz und Zeigerauswahl dorthin,
-    // Mausbewegung, Mausklick und die Hofansicht schalten sie zurück zum Zeiger. Mit offenem Fenster gilt immer der Zeiger.
-    internal bool EgoPadAim=>padAim&&World is {Ego:true}&&!EgoLook&&Panel==""&&Ui!=null&&!Ui.HasCursor;  // ↳ Fadenkreuz ohne Mausblick (BP-100.08).
+    // Ohne Mausblick zielt das Gamepad auf die Bildmitte: Sticks, Trigger, A und X schalten Fadenkreuz und Zeigerauswahl
+    // dorthin, in der Hofansicht wie in der Ego-Ansicht. Mausbewegung und Mausklick schalten zurück zum Zeiger.
+    // Mit offenem Fenster oder Menü gilt immer der Zeiger.
+    internal bool PadAim=>padAim&&World!=null&&!EgoLook&&Panel==""&&Ui!=null&&!Ui.HasCursor;  // ↳ Fadenkreuz ohne Mausblick (BP-100.08).
 
     // Stärkste Auslenkung eines Sticks über alle verbundenen Gamepads. Ohne gemeldetes Gamepad gilt Gerät 0.
     static Vector2 PadStick(JoyAxis x,JoyAxis y){  // ↳ Liefert die Auslenkung nach der Totzone, höchstens 1.
         var best=Vector2.Zero;  // ↳ Stärkste Auslenkung bisher.
-        var pads=Input.GetConnectedJoypads();  // ↳ Alle verbundenen Gamepads.
-        int count=Math.Max(1,pads.Count);  // ↳ Mindestens Gerät 0 abfragen.
-        for(int i=0;i<count;i++){  // ↳ Jedes Gamepad einmal.
-            int device=pads.Count==0?0:pads[i];  // ↳ Geräte-Nummer.
+        foreach(int device in PadDevices()){  // ↳ Jedes Gamepad einmal.
             var v=new Vector2(Input.GetJoyAxis(device,x),Input.GetJoyAxis(device,y));  // ↳ Auslenkung dieses Sticks.
             if(v.LengthSquared()>best.LengthSquared())best=v;  // ↳ Das stärker ausgelenkte Gamepad gilt.
         }  // ↳ Ende der Schleife über die Gamepads
@@ -31,24 +32,57 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
         return best/length*Math.Min(1,(length-PadDead)/(1-PadDead));  // ↳ Ab der Totzone weich von null bis voll.
     }  // ↳ Ende von PadStick
 
-    // Linker Stick: Gangrichtung wie die Tasten, nur in der Ego-Ansicht.
-    internal Vector2 EgoPadWalk()=>World!=null&&World.Ego?PadStick(JoyAxis.LeftX,JoyAxis.LeftY):Vector2.Zero;  // ↳ Vorn ist oben am Stick wie W.
+    // Stärkster Druck eines Triggers über alle verbundenen Gamepads, nach der Totzone von 0 bis 1.
+    static float PadTrigger(JoyAxis axis){  // ↳ Liefert den Druck eines Triggers.
+        float best=0;  // ↳ Stärkster Druck bisher.
+        foreach(int device in PadDevices())best=Math.Max(best,Input.GetJoyAxis(device,axis));  // ↳ Das stärker gedrückte Gamepad gilt.
+        return best<TriggerDead?0:Math.Min(1,(best-TriggerDead)/(1-TriggerDead));  // ↳ Ab der Totzone weich von null bis voll.
+    }  // ↳ Ende von PadTrigger
 
-    // Rechter Stick: Drehen und Neigen wie mit der Maus. Drehgefühl und Umkehren der Achsen gelten mit.
-    internal void EgoPadLook(float dt){  // ↳ Wird je Bild mit der Bildzeit aufgerufen.
-        if(World==null||!World.Ego){padAim=false;return;}  // ↳ Nur in der Ego-Ansicht, in der Hofansicht endet das Zielen mit dem Gamepad.
+    // Geräte-Nummern aller verbundenen Gamepads, ohne gemeldetes Gamepad nur Gerät 0.
+    static IEnumerable<int> PadDevices(){  // ↳ Liefert die abzufragenden Geräte.
+        var pads=Input.GetConnectedJoypads();  // ↳ Alle verbundenen Gamepads.
+        if(pads.Count==0){yield return 0;yield break;}  // ↳ Mindestens Gerät 0 abfragen.
+        foreach(int device in pads)yield return device;  // ↳ Jedes gemeldete Gamepad.
+    }  // ↳ Ende von PadDevices
+
+    // Linker Stick zusammen mit W, A, S und D. In der Ego-Ansicht zählt wie bisher nur die Richtung. In der Hofansicht
+    // schiebt der Stick die Kamera stufenlos, voll ausgelenkt so schnell wie eine Taste, beides zusammen nie schneller.
+    internal Vector2 PadMove(Vector2 keys){  // ↳ Liefert die Achse für World.Move.
+        var stick=PadStick(JoyAxis.LeftX,JoyAxis.LeftY);  // ↳ Vorn ist oben am Stick wie W.
+        if(stick!=Vector2.Zero)padAim=true;  // ↳ Wer mit dem Gamepad geht oder schiebt, zielt mit der Bildmitte.
+        if(World!=null&&World.Ego)return (keys+stick).Normalized();  // ↳ Die Hofperson geht über denselben Gehbefehl in diese Richtung.
+        return (keys.Normalized()+stick).LimitLength(1);  // ↳ Die Hofansicht übernimmt die Stärke der Auslenkung.
+    }  // ↳ Ende von PadMove
+
+    // Rechter Stick: in der Ego-Ansicht der eigene Blick, in der Hofansicht Drehen und Neigen der Kamera wie beim Ziehen
+    // mit der Maus, nach unten also steiler. Stick-Tempo, Drehgefühl und das Umkehren der Achsen gelten mit.
+    internal void PadLook(float dt){  // ↳ Wird je Bild mit der Bildzeit aufgerufen.
+        if(World==null)return;  // ↳ Ohne Hof nichts zu drehen.
         var look=PadStick(JoyAxis.RightX,JoyAxis.RightY);  // ↳ Auslenkung des rechten Sticks.
-        if(look!=Vector2.Zero||PadStick(JoyAxis.LeftX,JoyAxis.LeftY)!=Vector2.Zero)padAim=true;  // ↳ Wer mit dem Gamepad geht oder blickt, zielt mit der Bildmitte.
-        if(look!=Vector2.Zero)RotateInput(look.X*dt*PadTurn,look.Y*dt*PadTilt);  // ↳ Rechts dreht nach rechts, unten senkt den Blick.
-    }  // ↳ Ende von EgoPadLook
+        if(look==Vector2.Zero)return;  // ↳ Stick in Ruhe.
+        padAim=true;float rate=dt*Desk.PadRate*.01f;  // ↳ Zielen mit der Bildmitte, Stick-Tempo aus dem Fensterprofil.
+        if(World.Ego)RotateInput(look.X*rate*PadTurn,look.Y*rate*PadTilt);  // ↳ Rechts dreht nach rechts, unten senkt den Blick.
+        else RotateInput(look.X*rate*HofTurn,look.Y*rate*HofTilt);  // ↳ Dieselbe Richtung wie die Maus, höchstens so schnell wie die Tasten.
+    }  // ↳ Ende von PadLook
 
-    // Knöpfe in der Ego-Ansicht ohne offenes Fenster: A wirkt wie ein Linksklick, X wie ein Rechtsklick am Fadenkreuz.
+    // Trigger: rechts heran, links heraus, zur Bildmitte wie Bild auf und Bild ab. In der Ego-Ansicht ohne Wirkung.
+    internal void PadZoom(float dt){  // ↳ Wird je Bild mit der Bildzeit aufgerufen.
+        float zoom=PadTrigger(JoyAxis.TriggerRight)-PadTrigger(JoyAxis.TriggerLeft);  // ↳ Beide gedrückt heben sich auf.
+        if(zoom==0||World==null||World.Ego)return;  // ↳ Zoom gibt es nur in der Hofansicht.
+        padAim=true;  // ↳ Das Fadenkreuz zeigt, wohin gezoomt wird.
+        World.Zoom(EgoCentre,MathF.Exp(-dt*zoom*ZoomScale*1.65f));  // ↳ Derselbe Zoom wie mit Bild auf und Bild ab, Zoomtempo und Zoom umkehren gelten.
+    }  // ↳ Ende von PadZoom
+
+    // Knöpfe ohne offenes Fenster: A wirkt wie ein Linksklick, X wie ein Rechtsklick am Fadenkreuz. In der Hofansicht gilt A
+    // erst nach Sticks oder Triggern als Klick, vorher wählt es wie bisher die Leiste. X öffnet die Handgriffe immer.
     // Das Loslassen folgt immer dem Drücken, auch wenn sich inzwischen ein Fenster oder das Weltmenü geöffnet hat.
     readonly HashSet<JoyButton> padHeld=[];  // ↳ Knöpfe, deren Drücken als Mausklick weitergegeben wurde.
     bool EgoPadButton(InputEvent e){  // ↳ Wird vor der Menüsteuerung der Knöpfe gefragt.
         if(e is InputEventMouseMotion{Relative:var moved}&&moved!=Vector2.Zero||e is InputEventMouseButton mouse&&mouse!=padClick)padAim=false;  // ↳ Wer die Maus bewegt oder klickt, zielt wieder mit dem Zeiger.
         if(e is not InputEventJoypadButton pad||pad.ButtonIndex is not (JoyButton.A or JoyButton.X))return false;  // ↳ Nur A und X.
-        if(pad.Pressed&&(World is not {Ego:true}||Panel!=""||Ui.HasCursor||Ui.Editing||V.Resting||Photo))return false;  // ↳ Mit Fenster oder Menü bedienen die Knöpfe wie bisher die Menüs.
+        if(pad.Pressed&&(World==null||Panel!=""||Ui.HasCursor||Ui.Editing||V.Resting||Photo))return false;  // ↳ Mit Fenster oder Menü bedienen die Knöpfe wie bisher die Menüs.
+        if(pad.Pressed&&pad.ButtonIndex==JoyButton.A&&!World.Ego&&!padAim)return false;  // ↳ In der Hofansicht ohne Fadenkreuz wählt A die Leiste.
         if(!pad.Pressed&&!padHeld.Remove(pad.ButtonIndex))return false;  // ↳ Loslassen nur nach einem weitergegebenen Drücken.
         if(pad.Pressed&&!padHeld.Add(pad.ButtonIndex))return true;  // ↳ Ein wiederholtes Drücken ohne Loslassen zählt nicht doppelt.
         var centre=EgoCentre;  // ↳ Bildmitte unter dem Fadenkreuz.

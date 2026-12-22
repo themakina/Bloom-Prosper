@@ -23,6 +23,7 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
     public bool FlipZoom{get;set;}  // ↳ Definiert die Eigenschaft FlipZoom vom Typ bool
     public bool FastEase{get;set;}  // ↳ Definiert die Eigenschaft FastEase vom Typ bool
     public bool EgoMouse{get;set;}=true;  // ↳ Mausblick mit Fadenkreuz in der Ego-Ansicht (BP-100.04), ältere Profile ohne Eintrag schalten ihn ein.
+    public int PadRate{get;set;}=100;  // ↳ Stick-Tempo des rechten Sticks in Prozent (BP-100.08), ältere Profile ohne Eintrag gelten mit 100.
     public bool Pinned{get;set;}  // ↳ Definiert die Eigenschaft Pinned vom Typ bool
     public bool Quiet{get;set;}  // ↳ Definiert die Eigenschaft Quiet vom Typ bool
     public int Dock{get;set;}=1;  // ↳ Definiert die Eigenschaft Dock vom Typ int
@@ -31,6 +32,7 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
     public int RowDensity{get;set;}  // ↳ Wählt für neue Reihensaaten dieses Profils die normale Dichte, wenn kein Wert gespeichert ist.
     public Dictionary<string,int> SeedOverrides{get;set;}=new();  // ↳ Speichert nur ausdrücklich abweichend gewählte Kulturen.
     public int SeedDensity(string crop)=>SeedOverrides.GetValueOrDefault(crop,RowDensity);  // ↳ Eine persönliche Kulturvorgabe hat Vorrang vor der gemeinsamen Einstellung.
+    public const int PadSlow=50,PadFast=200;  // ↳ Grenzen des Stick-Tempos in Prozent, gleich für Regler und geladene Profile.
     public void Clamp(){  // ↳ Definiert die Aktion Clamp
         if(RowDensity is < -1 or >1)RowDensity=0;  // ↳ Ungültige Profildaten führen zur normalen Aussaat.
         SeedOverrides=(SeedOverrides??new()).Where(p=>p.Value is >=-1 and <=1&&Valley.Content.Crop(p.Key)).ToDictionary();  // ↳ Übernimmt nur vorhandene Kulturen und zulässige Reihenmuster.
@@ -38,6 +40,7 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
         Size=Math.Clamp(Size,80,113);Text=Math.Clamp(Text,90,120);  // ↳ Setzt Size auf den begrenzten Wert aus (Size,80,113)
         Opacity=Math.Clamp(Opacity,75,100);Overlay=Math.Clamp(Overlay,20,100);  // ↳ Setzt Opacity auf den begrenzten Wert aus (Opacity,75,100)
         Travel=Math.Clamp(Travel,30,180);ZoomRate=Math.Clamp(ZoomRate,25,200);  // ↳ Setzt Travel auf den begrenzten Wert aus (Travel,30,180)
+        PadRate=Math.Clamp(PadRate,PadSlow,PadFast);  // ↳ Stick-Tempo nur im Bereich des Reglers.
         Dock=Math.Clamp(Dock,-1,1);Keys??=new();  // ↳ Setzt Dock auf den begrenzten Wert aus (Dock,-1,1)
         if(!float.IsFinite(X+Y)){X=1186;Y=116;}  // ↳ Führt den Zweig aus, wenn !float.IsFinite(X+Y)
     }  // ↳ Ende von Clamp

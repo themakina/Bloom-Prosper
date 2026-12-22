@@ -118,6 +118,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Titelbild.
                 Ui.OpenKeys();yield return 0;yield return 0;  // ↳ Übersicht der Tasten in diesem Format.
                 Must(Ui.KeysOpen,"Tastenübersicht bei "+format);  // ↳ Geöffnet.
                 views+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Alle Zeilen im Bild, keine Überlagerung.
+                Must(Ui.Named("Gamepad"),"Gamepadseite erreichbar bei "+format);yield return 0;yield return 0;  // ↳ Verweis im Fensterkopf (BP-100.08).
+                Must(Ui.PadView,"Gamepadseite bei "+format);  // ↳ Geöffnet.
+                views+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Tabelle, Regler und Schaltflächen im Bild, keine Überlagerung.
             }  // ↳ Ende der Skalierungen
         }  // ↳ Ende der Formate
         Desk=desk;PlayOn();GetWindow().Size=before;  // ↳ Darstellung und Fenster zurücksetzen, ohne Rückweg ins Titelbild.
