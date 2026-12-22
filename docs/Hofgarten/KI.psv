@@ -49,7 +49,7 @@
 051|population|Kein Modellauftrag|–
 052|population|Kein Modellauftrag|–
 053|quality|Kein Modellauftrag|–
-054|production|Geplant|–
+054|production|Kein Modellauftrag|–
 055|relations|Kein Modellauftrag|–
 056|relations|Kein Modellauftrag|–
 057|workforce|Teilauskunft|workforce.inspect
@@ -215,15 +215,15 @@
 046.07|ecology|Indirekter Bezug|–
 047.01|population|Kein Modellauftrag|–
 048.01|recycling|Kein Modellauftrag|–
-048.02|recycling|Geplant|–
+048.02|recycling|Kein Modellauftrag|–
 050.01|population|Kein Modellauftrag|–
 050.02|population|Kein Modellauftrag|–
 050.03|population|Kein Modellauftrag|–
 051.01|population|Kein Modellauftrag|–
 052.01|population|Kein Modellauftrag|–
-052.02|population|Geplant|–
+052.02|population|Kein Modellauftrag|–
 052.03|population|Geplant|–
-054.01|production|Geplant|–
+054.01|production|Kein Modellauftrag|–
 055.01|relations|Kein Modellauftrag|–
 060.01|lifecycle|Kein Modellauftrag|–
 060.02|lifecycle|Kein Modellauftrag|–
@@ -708,7 +708,7 @@
 050.04|population|Kein Modellauftrag|–
 050.05|population|Geplant|–
 051.02|population|Kein Modellauftrag|–
-052.04|population|Geplant|–
+052.04|population|Kein Modellauftrag|–
 053.01|quality|Kein Modellauftrag|–
 053.02|quality|Geplant|–
 053.03|quality|Kein Modellauftrag|–

@@ -133,6 +133,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         "house" or "inn" or "hut" or "shed" or "kitchen" or "glass" or "coop"=>100,  // ↳ Für "house" or "inn" or "hut"… gilt 100
         "market"=>70,"stand"=>60,"well"=>80,"pump"=>70,  // ↳ Für "market" gilt 70
         "border"=>60,"fence"=>45,"pot"=>50,"yard"=>40,"terrace"=>25,  // ↳ Für "border" gilt 60
+        Pasture.Kind=>70,  // ↳ Der Offenstall hat drei Wände und eine offene Front zur Weide.
         _=>0  // ↳ Für _ gilt 0
     };  // ↳ Ende von Density
     const byte Brush=50,Crop=50;  // ↳ Legt Brush, Crop vom Typ byte an

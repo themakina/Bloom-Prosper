@@ -73,7 +73,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },false,control:"Hof erweitern");  // ↳ Ende von anonyme Funktion
         LinkButton(1010,135,155,44,"Hofbuch   J",()=>App.Open("ledger"));  // ↳ Ruft LinkButton auf
         LinkButton(1175,135,153,44,"Handel   M",()=>App.Open("shop"));  // ↳ Ruft LinkButton auf
-        var sites=S.Sites.Where(b=>b.Kind is "coop" or "kitchen" or "pond" or "hive").OrderBy(b=>b.Id).ToList();  // ↳ Ställe, Küchen, Teiche und Bienenstände in Bauordnung.
+        var sites=S.Sites.Where(b=>b.Kind is "coop" or "kitchen" or "pond" or "hive" or Pasture.Kind).OrderBy(b=>b.Id).ToList();  // ↳ Ställe, Küchen, Teiche, Bienenstände und Offenställe in Bauordnung.
         int last=Math.Max(0,(sites.Count-1)/FacilitiesPerPage);  // ↳ Initialisiert last mit den größeren Wert aus (0,(sites.Count-1)/FacilitiesPerPage)
         farmPage=Math.Clamp(farmPage,0,last);  // ↳ Setzt farmPage auf den begrenzten Wert aus (farmPage,0,last)
         T("Betriebsbereiche",211,244,245,24,Ink,false,true);  // ↳ Zeichnet den Text „Betriebsbereiche“
@@ -105,6 +105,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int y=270+85*row++;  // ↳ Initialisiert y mit 270+85*row++
             if(b.Kind=="hive"){HiveRow(b,y);continue;}  // ↳ Bienenstände haben ihre eigene Zeile in ApiaryWindow.cs.
             var f=S.Flocks.Find(f=>f.Id==b.Id);  // ↳ Initialisiert f mit S.Flocks.Find(f=>f.Id==b.Id)
+            if(b.Kind==Pasture.Kind){FoldRow(b,y);continue;}  // ↳ Offenställe haben ihre eigene Zeile in PastureWindow.cs.
             var w=V.Stove(b.Id);var pond=V.PoolAt(b.Id);  // ↳ Initialisiert w mit V.Stove(b.Id)
             bool warning=pond?.Quality<50||f!=null&&(f.Feed<f.Need||f.Water<f.Need||f.Eggs.Count==Flock.NestCapacity||  // ↳ Initialisiert warning mit pond?.Quality<50||f!=null&&(f.Feed<f…
                 f.Drinker is {Shut:true} or {Dirty:true}||f.Litter is {Soaked:true});  // ↳ Gesperrte oder verschmutzte Tränke und nasse Einstreu färben den Hinweis wie fehlende Versorgung
@@ -118,10 +119,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.Open(pond!=null?"fishery":f==null?"preserves":"flock");App.Selected=b.Id;  // ↳ Ruft App.Open auf
             },false,control:"Betreten "+b.Id);  // ↳ Ende von anonyme Funktion
         }  // ↳ Ende von Schleife über sites.Skip(farmPage*Faciliti…
-        Button(208,712,181,50,"Hühnerstall   ·   96,00 €",()=>Plan("coop"),size:16,control:"Hühnerstall planen   ·   96,00 €");  // ↳ Vier Baupläne teilen sich die Zeile, der Name der Bedienfläche bleibt.
-        Button(396,712,181,50,"Küche   ·   124,00 €",()=>Plan("kitchen"),size:16,control:"Küche   ·   124,00 €");  // ↳ Bietet „Küche  ·  124,00 €“ als Aktion an
-        Button(584,712,181,50,"Teich ab 82,50 €",()=>Plan("pond"),size:16,control:"Teich planen");  // ↳ Bietet „Teich ab 82,50 €“ als Aktion an
-        Button(772,712,187,50,$"Bienenstand   ·   {Euro.Show(Spec.All["hive"].Price)}",()=>Plan("hive"),size:16,control:"Bienenstand planen");  // ↳ Imkerei (BP-052.01), das Volk kauft man am Stand.
+        Button(208,712,144,50,"Hühnerstall   ·   96,00 €",()=>Plan("coop"),size:16,control:"Hühnerstall planen   ·   96,00 €");  // ↳ Fünf Baupläne teilen sich die Zeile, lange Beschriftungen stehen in zwei Zeilen, der Name der Bedienfläche bleibt.
+        Button(359,712,144,50,"Küche   ·   124,00 €",()=>Plan("kitchen"),size:16,control:"Küche   ·   124,00 €");  // ↳ Bietet „Küche  ·  124,00 €“ als Aktion an
+        Button(510,712,144,50,"Teich ab 82,50 €",()=>Plan("pond"),size:16,control:"Teich planen");  // ↳ Bietet „Teich ab 82,50 €“ als Aktion an
+        Button(661,712,144,50,$"Bienenstand   ·   {Euro.Show(Spec.All["hive"].Price)}",()=>Plan("hive"),size:16,control:"Bienenstand planen");  // ↳ Imkerei (BP-052.01), das Volk kauft man am Stand.
+        Button(812,712,147,50,$"Offenstall   ·   {Euro.Show(Spec.All[Pasture.Kind].Price)}",()=>Plan(Pasture.Kind),size:16,control:"Offenstall planen");  // ↳ Weidetiere (BP-052.02), Schafe und Ziegen kauft man am Stall.
         Box(985,222,406,540,Pine,18);  // ↳ Ruft Box auf
         T("Heute im Blick",1011,265,350,28,Milk,false,true);  // ↳ Zeichnet den Text „Heute im Blick“
         int dry=F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!V.Game.Wet(t));  // ↳ Initialisiert dry mit F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!V…

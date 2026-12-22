@@ -42,6 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über expected
         foreach(var part in new[]{"Details öffnen","Hierher zoomen","Objekthilfe","×"})  // ↳ Verarbeitet jedes part aus new[]{"Details öffnen","Hierher zoomen"…
             if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");  // ↳ Ruft Refuse auf, falls inside.Count(h=>h.label==part)!=1
+        inside.RemoveAll(h=>h.label==FoldLink);  // ↳ Der Weg ins Fenster der Weidetiere ist ein bekannter Verweis der Karte (BP-052.02).
         if(inside.Count!=expected.Count+4+inside.Count(h=>h.label is "Markt besuchen" or "Fachmarkt und Abholung" or "Verkauf vorbereiten" or "Fischerei öffnen"  // ↳ Ruft Refuse auf, falls inside.Count!=expected.Count+4+inside…
             or "Bewässerung planen" or "Hühner versorgen" or "Bienen versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink))  // ↳ Bekannte Verweise der Karte, seit BP-052.01 auch der Weg ins Fenster der Imkerei.
             Refuse(name,"enthält unbekannte Schaltflächen");  // ↳ Ruft Refuse auf

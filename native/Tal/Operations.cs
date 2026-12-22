@@ -78,6 +78,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende der gezielten Möbelauswahl.
     internal void Inspect(int id,bool focus){  // ↳ Definiert die Aktion Inspect
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}  // ↳ Führt den Zweig aus, wenn V.By(id) is not {} b
+        if(b is {Kind:Pasture.Kind,Owner:0}){Open("flock");Selected=id;TerracePart=-1;if(focus)Focus(b);return;}  // ↳ Ein Klick auf den eigenen Offenstall öffnet die Tierhaltung, Versetzen und Abbau erreicht man von dort.
         if(ChairFinish.Linked(b.Kind)){  // ↳ Die freie Objektkennung führt zu ihrem Teil am ursprünglichen Tisch.
             if(V.FurnitureOwner(id) is {} seat)InspectPiece(seat.Table.Id,seat.Number,focus);  // ↳ Farbe, Kennzeichen und Pausenplatz gehören weiter zum selben Teil.
             else Tell("Wähle das Möbel erneut.");  // ↳ Bei fehlender Zuordnung keine fremde Einzelkarte öffnen.

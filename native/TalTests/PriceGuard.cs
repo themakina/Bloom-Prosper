@@ -553,6 +553,65 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (place(cell).Ok) return true;  // ↳ Beendet die Suche nach erfolgreichem Bau.
         return false;  // ↳ Meldet einen fehlenden Platz.
     }  // ↳ Ende von Spot.
+    // ---------------------------------------------------------------------------------------------------------------
+    // Weidetiere (BP-052.02, 052.04, 054.01, 048.02): Tiere und Heu kaufen, Tränke, Pflege, Ausmisten, Schur, Melken,
+    // Kompost, Abgabe sowie Spinnen, Käsen und Joghurt im Landhaus. Jede Vorschau bleibt ohne Wirkung und gleich, dieselbe
+    // Arbeit auf zwei geladenen Kopien führt zum selben Hof, Tiere, Heu, Lab und Salz sowie Kultur und Gläser werden genau
+    // einmal bezahlt. Ware entsteht nur aus Schur und Melken und wandelt sich beim Spinnen, Käsen und Joghurt im festen
+    // Verhältnis, Kompost nur aus reifem Mist. Eine Abgabe bringt kein Geld, und der Offenstall hat keinen Rückkauf.
+    static void Grazers(Probe p)  // ↳ Ein Offenstall mit Schaf und Ziege auf dem Vergleichshof.
+    {  // ↳ Beginn von Grazers.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm(day: 12);  // ↳ Der gewohnte Prüfhof mit 3.000 €, spät genug für reifen Mist.
+        if (!Spot(c => v.Build(Pasture.Kind, c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Offenstall");  // ↳ Ohne Stall keine Probe.
+        int id = v.S.Sites.Last(x => x.Kind == Pasture.Kind).Id, home = v.Home.Id;  // ↳ Offenstall und Landhaus.
+        void Run(string tool, string key = "", int grade = 0, int units = 0, int site = 0)  // ↳ Eine Arbeit über den regulären Befehl bis zum Ende.
+        {  // ↳ Beginn von Run.
+            var done = v.Herding(site == 0 ? id : site, tool, key, grade, units);  // ↳ Vormerken wie im Fenster.
+            if (!done.Ok) throw new InvalidOperationException("Preisschutz · Weidetiere · " + tool + " · " + done.Message);  // ↳ Der Aufbau muss gelingen.
+            Drain(v);  // ↳ Weg und Arbeit abschließen.
+        }  // ↳ Ende von Run.
+        Run("pas_buy", "schaf"); Run("pas_buy", "ziege"); Run("pas_hay", units: Pasture.MaxBales);  // ↳ Zwei Tiere und vier Ballen über die Arbeiten.
+        var herd = v.HerdAt(id)!; var pasture = v.S.Pasture!;  // ↳ Tiergruppe und Zähler.
+        herd.Animals[0].Wool = 1200; herd.Animals[1].Udder = 2 * Pasture.MilkUnit;  // ↳ Vlies und Euter wie nach einigen Wochen.
+        Run("pas_shear"); Run("pas_milk");  // ↳ Wolle und Milch für die Verarbeitung ins Lager.
+        herd.Animals[0].Wool = 1200; herd.Animals[1].Udder = 2 * Pasture.MilkUnit;  // ↳ Erneut volles Vlies und Euter für die Proben.
+        herd.Dung += 9000; pasture.DungMade += 9000;  // ↳ Verschmutzte Einstreu, als angefallener Mist gebucht.
+        pasture.Heap.Insert(0, new ManureLot(8000, v.F.Day - Pasture.RipeNights)); pasture.DungMade += 8000; pasture.DungMucked += 8000; pasture.HeapIn += 8000;  // ↳ Reifer Mist für zwei Kompostgaben.
+        herd.Trough = 0; v = Load(Save(v));  // ↳ Leere Tränke, danach ein gültiger geladener Spielstand.
+        int wool = v.S.Lots.Single(l => l.K == "wolle").Q, milk = v.S.Lots.Single(l => l.K == "milch").Q;  // ↳ Güte der Zutaten im Lager.
+        int goat = v.HerdAt(id)!.Animals.Single(a => a.Kind == "ziege").Id;  // ↳ Die Ziege für die Abgabe.
+        (string Name, string Tool, string Key, int Grade, int Units, int Site)[] works = [  // ↳ Alle Arbeiten mit Ziel und Angaben.
+            ("Schaf kaufen", "pas_buy", "schaf", 0, 0, id), ("Ziege kaufen", "pas_buy", "ziege", 0, 0, id), ("Heuballen", "pas_hay", "", 0, 1, id),  // ↳ Käufe.
+            ("Heuvorrat", "pas_hay", "", 0, Pasture.MaxBales, id), ("Tränke", "pas_water", "", 0, 0, id), ("Pflege", "pas_care", "", 0, 0, id),  // ↳ Versorgung.
+            ("Ausmisten", "pas_muck", "", 0, 0, id), ("Schur", "pas_shear", "", 0, 0, id), ("Melken", "pas_milk", "", 0, 0, id),  // ↳ Einstreu und Ertrag.
+            ("Kompost", "pas_compost", "", 0, 0, id), ("Abgabe", "pas_give", goat.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 0, id),  // ↳ Mist und Abgabe.
+            ("Spinnen", "pas_spin", "", wool, 1, home), ("Käsen", "pas_cheese", "", milk, 1, home), ("Joghurt", "pas_yogurt", "", milk, 1, home)];  // ↳ Verarbeitung im Landhaus.
+        Previewed(p, v, "Weidetiere", works.Select(w => (w.Name, (Func<Valley, object?>)(x => x.PreviewHerding(w.Site, w.Tool, w.Key, w.Grade, w.Units))))  // ↳ Alle Vorschauen.
+            .Append(("Stallansicht", x => x.ViewFold(id))));  // ↳ Die Ansicht im Fenster.
+        Reloaded(p, v, "Weidetiere", works.Select(w => (w.Name, (Func<Valley, Result>)(x => x.Herding(w.Site, w.Tool, w.Key, w.Grade, w.Units)))));  // ↳ Dieselben Arbeiten auf geladenen Kopien.
+        foreach (var w in works)  // ↳ Jede Arbeit auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), compost = x.F.Items["compost"], animals = x.S.Pasture!.Animals;  // ↳ Kasse, Ware, Kompost und Tiere vorher.
+            var quote = x.PreviewHerding(w.Site, w.Tool, w.Key, w.Grade, w.Units);  // ↳ Angebot der Vorschau.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (!quote.Ok || !x.Herding(w.Site, w.Tool, w.Key, w.Grade, w.Units).Ok) { p.Note("P0 Weidetiere lehnen eine gültige Arbeit ab", $"{w.Name} · {quote.Problem}"); continue; }  // ↳ Jede Arbeit ist hier zulässig.
+            Drain(x);  // ↳ Arbeit und Heimweg abschließen.
+            if (x.F.Money != cash - quote.Cost) p.Note("P0 Weidetiere buchen nicht genau den Vorschaubetrag", $"{w.Name} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Genau einmal bezahlt, die Abgabe bringt nichts.
+            int made = w.Tool switch { "pas_shear" or "pas_milk" => quote.Units, "pas_spin" or "pas_cheese" or "pas_yogurt" => quote.Units - quote.Amount, _ => 0 };  // ↳ Ware nur aus Ertrag und Verarbeitung.
+            if (Units(x) != units + made) p.Note("P0 Weidetiere vermehren oder verlieren Ware", $"{w.Name} · {units} + {made} ≠ {Units(x)}");  // ↳ Genau die angekündigte Menge.
+            int gained = w.Tool == "pas_compost" ? quote.Units : 0;  // ↳ Kompost nur aus reifem Mist.
+            if (x.F.Items["compost"] != compost + gained) p.Note("P0 Weidetiere erzeugen Kompost ohne Mist", $"{w.Name} · {compost} + {gained} ≠ {x.F.Items["compost"]}");  // ↳ Gaben wie angekündigt.
+            int moved = w.Tool switch { "pas_buy" => 1, "pas_give" => -1, _ => 0 };  // ↳ Nur Kauf und Abgabe ändern den Bestand.
+            if (x.S.Pasture!.Animals != animals + moved) p.Note("P0 Weidetiere ändern den Tierbestand", $"{w.Name} · {animals} + {moved} ≠ {x.S.Pasture.Animals}");  // ↳ Kein Tier entsteht oder verschwindet nebenbei.
+            if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware der Weidetiere ohne eindeutige Charge", $"{w.Name} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende von Schleife.
+        p.Bought++;  // ↳ Zählt den Rückkaufweg.
+        if (v.Buyback(id).Ok) p.Note("P0 Offenstall hat einen Rückkauf", "Stall mit Tieren");  // ↳ Der Stall bringt beim Abbau kein Geld.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
+    }  // ↳ Ende von Grazers.
+
     static void Fetch(Valley x)  // ↳ Holt das gekaufte Baumaterial vollständig ab.
     {  // ↳ Beginn von Fetch.
         x.CollectGoods(repeat: false);  // ↳ Beginnt mit einer einzelnen Abholung.
@@ -948,6 +1007,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Previewed(p, pond, "Teich", PondViews(id));  // ↳ Jede Vorschau dreimal ohne Wirkung.
             Reloaded(p, pond, "Teich", PondDecisions(id));  // ↳ Jede Entscheidung auf zwei geladenen Kopien gleich.
         });  // ↳ Ende der Teichprobe.
+        Step("Weidetiere", () => Grazers(p));  // ↳ Prüft Vorschau, Laden und Buchung am Offenstall und im Landhaus (BP-052.02).
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.

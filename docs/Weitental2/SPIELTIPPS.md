@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
@@ -874,6 +874,24 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Aus den Wachsplatten ziehst du im Fenster des Stands unter **Kerzen ziehen** oder im Rechtsklickmenü Stabkerzen, auch ohne Volk und im Winter, wenn die Beute ruht. Ein Gang ergibt bis zu acht Kerzen, jede braucht 40 g Wachs und einen Docht für 0,25 €. Was übrig bleibt, wartet im Ziehtopf auf den nächsten Gang. Kerzen halten 224 Tage. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig, Wachs und Kerzen zur Klasse **Stall, Teich und Bienen**.
 >
 > **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“, „Honig“ oder „Kerzen“.
+
+## Schafe und Ziegen halten
+
+> **In Entwicklung auf main** · Offenstall, Schafe und Ziegen fehlen in Windows 1.6.0.0 noch.
+>
+> 1. Wähle **K → Offenstall · 148,00 €**, setze den Stall auf ein freies Stück Wiese und bestätige mit **Platzieren**. Das Fenster des Offenstalls öffnet sich. Später erreichst du es mit einem Klick auf den Stall oder im Rechtsklickmenü mit **Tiere versorgen**.
+> 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
+> 3. Nachts fressen die Tiere zuerst das Gras im Umkreis von sechs Metern um den Stall. Was fehlt, kommt vom **Heuboden**. Kaufe Heu mit **+1** (ein Ballen mit 15 kg für 6,90 €) oder **+4**. Ein Schaf braucht 2 kg Futter am Tag, eine Ziege 2,2 kg. Im Winter wächst kein Gras.
+> 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach.
+> 5. **Pflegen** hebt einmal am Tag das Wohlbefinden. Ist die Einstreu verschmutzt, wähle **Ausmisten**.
+>
+> **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
+>
+> **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
+>
+> **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
+>
+> **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht.
 
 ## Beete und Wege gestalten
 

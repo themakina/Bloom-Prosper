@@ -9,13 +9,13 @@
 <a id="bau.weidestall"></a>
 ## Offenstall
 
-bau.weidestall · Tierhaltung · Katalogisiert
+bau.weidestall · Tierhaltung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Auslauf und Ruhebereich verbinden. Tränkekapazität und Zugänge begrenzen den Besatz.
 
 **Siehe auch** [Traufrinne](modul.md#modul.trauf) · [Weidetränke](netz.md#netz.trog) · [Wiesenheu](mittel.md#mittel.heu) · [Hausziege](tier.md#tier.ziege) · [Hausrind](tier.md#tier.rind)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · WorldView · weidestall · native/TalTests/PastureTests.cs · Offenstall
 
 <a id="bau.halle"></a>
 ## Maschinenhalle

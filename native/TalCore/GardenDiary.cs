@@ -43,6 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public GardenDiary Diary=>S.Diary!;  // ↳ Diary liefert S.Diary!
     internal static void StartGarden(State state,bool upgrade=false){  // ↳ Definiert die Aktion StartGarden
         var f=state.Farm;  // ↳ Initialisiert f mit state.Farm
+        StockPasture(f);  // ↳ Preis, Korb und Lager für Wolle, Garn, Milch und Käse auf jedem Hof, auch ohne Offenstall.
         state.Diary=new(){Since=f.Day};  // ↳ Setzt state.Diary auf eine neue Instanz mit ()
         foreach(string key in Atlas.Freshness.Keys){  // ↳ Verarbeitet jedes key aus Atlas.Freshness.Keys
             if(upgrade&&Content.Crop(key))f.Seeds.Add(key,0);  // ↳ Ergänzt key in f.Seeds, falls upgrade&&Content.Crop(key)
@@ -56,6 +57,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Crops and jars added to the catalogue after a save was written start empty in that save.
     internal static void AdoptCatalog(State state){  // ↳ Definiert die Aktion AdoptCatalog
         var f=state.Farm;  // ↳ Initialisiert f mit state.Farm
+        StockPasture(f);  // ↳ Ältere Spielstände erhalten die Waren der Weidetiere leer und ohne Preisverlauf.
         // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Dasselbe gilt für neue Gläser
         // der Hofküche (Inhalte/rezept.json), sofern der Spielstand die Küche schon kennt; sonst legt StartPacks sie an.
         // Die Wiesenblumen (Wildflowers.cs) kommen ohne Beet und Saat hinzu.

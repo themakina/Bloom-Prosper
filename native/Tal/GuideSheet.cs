@@ -21,6 +21,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…
+        if(App.Panel=="flock"&&named==Pasture.Kind)return Pasture.Kind;  // ↳ F1 erklärt am Offenstall die Weidetiere statt der Hühner (BP-052.02).
         return App.Panel switch{  // ↳ Liefert den passenden Fall für App.Panel
             "hall" when receivingView=>"supplies",  // ↳ Das Einräumen gehört zum Lieferplan, unabhängig vom zuletzt besuchten Kassenreiter.
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},  // ↳ Für "hall" gilt den passenden Fall für hallTab

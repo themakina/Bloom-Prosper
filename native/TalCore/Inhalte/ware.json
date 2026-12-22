@@ -79,6 +79,16 @@
       "description": "Kleine gekühlte Chargen für die Ladentheke."
     },
     {
+      "id": "ware.joghurt",
+      "name": "Ziegenjoghurt",
+      "section": "Milchprodukt",
+      "links": [
+        "rezept.joghurt"
+      ],
+      "source": "spiel",
+      "description": "Glas mit 500 g aus eigener Ziegenmilch. Kurz haltbar, in der Kühlzelle länger."
+    },
+    {
       "id": "ware.bund",
       "name": "Wiesenstrauß",
       "section": "Floristik",

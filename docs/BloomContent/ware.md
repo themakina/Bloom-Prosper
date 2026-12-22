@@ -9,24 +9,24 @@
 <a id="ware.wolle"></a>
 ## Schurwolle
 
-ware.wolle · Faser · Katalogisiert
+ware.wolle · Faser · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Vlies nach Sauberkeit trennen. Ausbeute nach Sortierung wiegen.
 
-**Siehe auch** [Hausschaf](tier.md#tier.schaf) · [Wolle verspinnen](rezept.md#rezept.garn)
+**Siehe auch** [Hausschaf](tier.md#tier.schaf) · [Lotte](firma.md#firma.market) · [Wolle verspinnen](rezept.md#rezept.garn)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · wolle · native/TalTests/PastureTests.cs · Schurwolle
 
 <a id="ware.garn"></a>
 ## Wollgarn
 
-ware.garn · Textil · Katalogisiert
+ware.garn · Textil · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Garn in Strängen für regionale Handarbeit und Direktverkauf.
 
-**Siehe auch** [Wolle verspinnen](rezept.md#rezept.garn)
+**Siehe auch** [Wolle verspinnen](rezept.md#rezept.garn) · [Lotte](firma.md#firma.market)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · garn · native/TalTests/PastureTests.cs · Wollgarn
 
 <a id="ware.honig"></a>
 ## Blütenhonig
@@ -64,24 +64,35 @@ Hofgeschenk aus Wachs. Materialverluste von verkaufsfähiger Ware trennen.
 <a id="ware.milch"></a>
 ## Ziegenmilch
 
-ware.milch · Kühlware · Katalogisiert
+ware.milch · Kühlware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Zeitpunkt und Kühlkette am Lieferlos mitführen.
 
-**Siehe auch** [Hausziege](tier.md#tier.ziege) · [Kühltheke](innen.md#innen.kuehlung) · [Frischkäse herstellen](rezept.md#rezept.kaese)
+**Siehe auch** [Hausziege](tier.md#tier.ziege) · [Kühltheke](innen.md#innen.kuehlung) · [Mila](firma.md#firma.cafe) · [Frischkäse herstellen](rezept.md#rezept.kaese) · [Joghurt ansetzen](rezept.md#rezept.joghurt)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · milch · native/TalTests/PastureTests.cs · Ziegenmilch
 
 <a id="ware.kaese"></a>
 ## Ziegenfrischkäse
 
-ware.kaese · Milchprodukt · Katalogisiert
+ware.kaese · Milchprodukt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Kleine gekühlte Chargen für die Ladentheke.
 
-**Siehe auch** [Frischkäse herstellen](rezept.md#rezept.kaese)
+**Siehe auch** [Frischkäse herstellen](rezept.md#rezept.kaese) · [Emil](firma.md#firma.inn) · [Lotte](firma.md#firma.market)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · kaese · native/TalTests/PastureTests.cs · Ziegenfrischkäse
+
+<a id="ware.joghurt"></a>
+## Ziegenjoghurt
+
+ware.joghurt · Milchprodukt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Glas mit 500 g aus eigener Ziegenmilch. Kurz haltbar, in der Kühlzelle länger.
+
+**Siehe auch** [Joghurt ansetzen](rezept.md#rezept.joghurt) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Pasture · joghurt · native/TalTests/PastureTests.cs · Ziegenjoghurt
 
 <a id="ware.bund"></a>
 ## Wiesenstrauß

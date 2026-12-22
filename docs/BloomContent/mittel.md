@@ -9,13 +9,13 @@
 <a id="mittel.heu"></a>
 ## Wiesenheu
 
-mittel.heu · Futter · Katalogisiert
+mittel.heu · Futter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Wintervorrat. Lagerbedarf und Verbrauch je Tier gemeinsam kalkulieren.
 
 **Siehe auch** [Offenstall](bau.md#bau.weidestall) · [Hausziege](tier.md#tier.ziege) · [Hausrind](tier.md#tier.rind) · [Hausschaf](tier.md#tier.schaf)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · mittel.heu · native/TalTests/PastureTests.cs · Heuboden
 
 <a id="mittel.diesel"></a>
 ## Diesel

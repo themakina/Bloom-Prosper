@@ -99,7 +99,8 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
     public Colony? Colony(int id)=>S.Apiary?.Hives.Find(h=>h.Id==id);  // ↳ Das Volk in der Beute eines Bienenstands.
     // Baupläne, die der Spieler aufstellen kann. Der Bienenstand steht nicht in Spec.Buildable, damit Bauraster,
     // Bauvorrat und Bauprüfungen anderer Pläne unverändert bleiben. Er wird über das Hofmenü geplant.
-    public static bool Plannable(string kind)=>Spec.Buildable.Contains(kind)||kind=="hive";  // ↳ Gemeinsame Freigabe für Prüfung, Bau und Katalog.
+    // Planbar sind die Baupläne aus Spec.Buildable, der Bienenstand (BP-052.01) und der Offenstall der Weidetiere (BP-052.02).
+    public static bool Plannable(string kind)=>Spec.Buildable.Contains(kind)||kind=="hive"||kind==Pasture.Kind;  // ↳ Gemeinsame Freigabe für Prüfung, Bau und Katalog.
     public int SeasonPart=>(F.Date-1)*100/Math.Max(1,F.Options.Length);  // ↳ Fortschritt der Jahreszeit von 0 bis 99.
     int SeasonThird=>(F.Date-1)*3/Math.Max(1,F.Options.Length);  // ↳ Erstes, mittleres oder letztes Drittel der Jahreszeit.
     static decimal JarPrice=>Library.Packaging["pack.klein"].Container!.Price;  // ↳ Preis eines Sturzglases mit Deckel aus dem Katalog.

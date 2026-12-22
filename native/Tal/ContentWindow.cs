@@ -260,7 +260,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 foreach(var lot in batches){T($"{Valley.FruitName(lot.Cultivar)}   ·   {lot.N} Stück   ·   bis Tag {lot.Until}",663,y,718,17,Ink);y+=29;}  // ↳ Verarbeitet jedes lot aus batches
             }  // ↳ Ende von Bedingung card.Key=="apple"
             Button(1108,548,290,43,"Handel öffnen",()=>App.Open("shop"),true);  // ↳ Bietet „Handel öffnen“ als Aktion an
-        }else if(card.Playable&&Valley.Plannable(card.Key)&&card.Category is "bau" or "dekor" or "netz"){  // ↳ Baumenü und Bienenstand teilen sich die Freigabe aus dem Kern.
+        }else if(card.Playable&&Valley.Plannable(card.Key)&&card.Category is "bau" or "dekor" or "netz"){  // ↳ Baumenü, Bienenstand und Offenstall teilen sich die Freigabe aus dem Kern.
             Button(663,505,389,51,"Standort planen",()=>{App.StartBuilding(card.Key);App.Bays=App.DepthRows=1;App.Sapling=null;App.RefreshSite();},true);  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
         }else{  // ↳ Ende von Bedingung card.Playable&&Spec.Buildable…
             T(card.Playable?"Im Spiel verfügbar":"Katalogstudie",663,439,722,20,Green,false,true);  // ↳ Ruft T auf

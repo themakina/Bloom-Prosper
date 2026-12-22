@@ -92,6 +92,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
+        if(Pasture.IsGood(key)||key is Pasture.Kind or "schaf" or "ziege" or "heu"){FoldIcon(key,x,y,size);return;}  // ↳ Weidetiere, Heu, Offenstall und ihre Erzeugnisse haben eigene Zeichen.
         if(Valley.TreeFruitKey(key)){FruitIcon(key,x,y,size);return;}  // ↳ Baumfrüchte mit eigenem Umriss, siehe FruitForms.cs
         if(!art.TryGetValue(key,out var t))art[key]=t=GD.Load<Texture2D>($"res://Art/{key}.webp");  // ↳ Setzt art[key] auf t=GD.Load<Texture2D>($"res://Art/{key}…, falls !art.TryGetValue(key,out var t)
         var dims=t.GetSize();var rect=dims*(size/Math.Max(dims.X,dims.Y));  // ↳ Initialisiert dims mit t.GetSize()
@@ -316,6 +317,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits, Flächen und Beschriftungen unter dem großen Fenster
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
+                else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);  // ↳ Sonst gilt die Bedingung App.Panel=="fishery"&&App.Target is…
                 else if(App.Panel=="flock"&&App.Target is {Kind:"coop"} flock)PoultryWindow(flock);  // ↳ Sonst gilt die Bedingung App.Panel=="flock"&&App.Target is…
                 else if(App.Panel=="flock"&&App.Target is {Kind:"hive"} hive)ApiaryWindow(hive);  // ↳ Die Tierhaltung zeigt am Bienenstand das Fenster der Imkerei.

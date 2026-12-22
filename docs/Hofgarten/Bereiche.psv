@@ -331,6 +331,10 @@
 070 073 068 122|Kerntest|native/TalTests|FillingTests
 070 073 068|Client|native/Tal|FillingWindow
 070 073 068|Clienttest|native/Tal|FillingChecks
+052 054 048 035 053|Kern|native/TalCore|Pasture
+052 054 048 053|Kerntest|native/TalTests|PastureTests
+052 054 048|Client|native/Tal|PastureWindow FoldModel
+052 054 048|Clienttest|native/Tal|PastureChecks
 137 136|Kern|native/TalCore|Counsel Readiness
 064|Kern|native/TalCore|DispatchAdvice
 068 044 071 103 043|Kerntest|native/TalTests|CoolingTrials

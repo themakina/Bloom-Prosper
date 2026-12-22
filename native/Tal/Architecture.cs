@@ -26,6 +26,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             "terrace"=>(stock & int.MaxValue)%12,  // ↳ Für "terrace" gilt (stock & int.MaxValue)%12
             "border"=>(stock & int.MaxValue)%12,  // ↳ Für "border" gilt (stock & int.MaxValue)%12
             "shed"=>Math.Clamp(stock,1,27),  // ↳ Für "shed" gilt den begrenzten Wert aus (stock,1,27)
+            Pasture.Kind=>Math.Clamp(stock,0,24),  // ↳ Offenstall: Schafe × 5 + Ziegen, siehe FoldModel.cs.
             _=>0  // ↳ Für _ gilt 0
         };  // ↳ Ende von Model
         if(!cache.TryGetValue((kind,variation),out var mesh)){  // ↳ Führt den Zweig aus, wenn !cache.TryGetValue((kind,variation),out…
@@ -46,6 +47,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case "hive": b.Hive();break;  // ↳ Bienenstand der Imkerei aus HiveModel.cs.
                 case "kitchen": b.PreservingHouse();break;  // ↳ Behandelt den Wert "kitchen"
                 case "well": b.Well();break;  // ↳ Behandelt den Wert "well"
+                case Pasture.Kind: b.Fold(variation/5,variation%5);break;  // ↳ Offenstall mit seinen Tieren aus FoldModel.cs.
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
                 case "border": b.Border(variation);break;  // ↳ Behandelt den Wert "border"
                 case "parasol": b.GardenParasol(ChairFinish.Original,0);break;  // ↳ Der gemeinsame Modellkatalog liefert Geometrie und Bodenkontakt des Sockels.
@@ -1276,6 +1278,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         {  // ↳ Beginn von Produce
             var green=new Color("6d8935");  // ↳ Initialisiert green mit ein neues Objekt vom Typ Color
             var light=new Color("98af49");  // ↳ Initialisiert light mit ein neues Objekt vom Typ Color
+            if(Pasture.IsGood(crop)){FoldGoods(crop);return;}  // ↳ Milch, Käse, Wolle und Garn aus FoldModel.cs.
             if(Fishery.IsFish(crop)){FishBody(crop);return;}  // ↳ Führt den Zweig aus, wenn Fishery.IsFish(crop)
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
@@ -1393,7 +1396,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static readonly Dictionary<string,ArrayMesh> bundles=[];  // ↳ Initialisiert bundles mit []
     static void Display(Node3D booth,bool village,int units,string crop)  // ↳ Definiert die Aktion Display
     {  // ↳ Beginn von Display
-        bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop)||Apiary.IsGood(crop);  // ↳ Verpackte Waren stehen auf dem Tisch, auch Honig und Wachs der Imkerei.
+        bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop)||Apiary.IsGood(crop)||Pasture.IsGood(crop);  // ↳ Verpackte Waren stehen auf dem Tisch, auch Honig und Wachs der Imkerei sowie Milch, Käse, Wolle und Garn der Weidetiere.
         if(!packaged&&crop!="apple"&&crop!=Valley.Wildflower&&!Valley.Content.Crop(crop))return;  // ↳ Zeigt Beetkulturen, Äpfel, Wiesenblumen und verpackte Ware in der Auslage.
         if(!bundles.TryGetValue(crop,out var product)){  // ↳ Führt den Zweig aus, wenn !bundles.TryGetValue(crop,out var…
             var b=new Builder();b.Produce(crop);  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder
