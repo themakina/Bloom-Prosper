@@ -100,6 +100,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             fest.Count==2&&fest.All(x=>x.Permille==40&&Valley.EventCatalog[0].Wares.Contains(x.Ware))&&  // ↳ Festwaren aus der Frühlingsliste.
             five.Concat(seven).All(x=>!Valley.Content.Recipe(x.Ware)&&Valley.Content.Goods[x.Ware].Season.Contains(0))&&  // ↳ Saisonware ohne Rezept.
             v.F.Market.All(x=>quotes[x.Key]==x.Value.Interest),"Nachfrage · "+string.Join(", ",five.Concat(seven).Concat(fest).Select(x=>x.Ware+" "+x.Permille)));  // ↳ Kein Preis geändert.
+        Check(five.All(x=>v.CalendarDemand(x.Ware,5)==30)&&seven.All(x=>v.CalendarDemand(x.Ware,7)==45)&&v.CalendarDemand(five[0].Ware,6)==0,"Börse nimmt den Schub der Termine auf");  // ↳ Haken CalendarPush (BP-066.11): Markttag 30 ‰, Händler 45 ‰, am Tag danach nichts.
         // Vortag: Hofpost und Talbote kündigen den Markttag an.
         Until(v,4);  // ↳ Morgen von Tag 4.
         var eve=Notes(v,"Dorfleben · Morgen ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr. Gefragt sind ");  // ↳ Was, wo und wann zuerst, dann die Waren.
