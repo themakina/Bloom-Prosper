@@ -5658,6 +5658,7 @@ neu	–	–	native/TalCore/FarmGrowth.cs	Tal.Valley.HasBought	17	–	BP-136 BP-1
 neu	–	–	native/TalCore/FarmGrowth.cs	Tal.Valley.GrowthGoals()	18	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FarmGrowth.cs	Tal.Valley.Established	23	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FarmGrowth.cs	Tal.Valley.Tended	25	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FarmGrowth.cs	Tal.Valley.BedsLaid	27	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.OverviewLine.ctor(string,string,string,int,string,string)	9	–	BP-106 BP-071 BP-025 BP-091 BP-103 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.OverviewLine.Site.get	10	–	BP-106 BP-071 BP-025 BP-091 BP-103 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.OverviewLine.Site.init	10	–	BP-106 BP-071 BP-025 BP-091 BP-103 BP-066	Fachvergleich offen
@@ -10423,8 +10424,8 @@ neu	–	–	native/TalTests/StartTests.cs	StartTests.Routine().Stocked(Valley,in
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Routine().Thirst(Valley)	402	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Routine().NoSeed(Valley)	482	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Course()	789	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalTests/StartTests.cs	StartTests.Journey(uint,bool)	848	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalTests/StartTests.cs	StartTests.Run()	867	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Journey(uint,bool)	853	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Run()	872	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StationTests.cs	Tal.StationTests.Check(bool,string)	11	–	BP-103 BP-005 BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/StationTests.cs	Tal.StationTests.Work(Valley,Result)	12	–	BP-103 BP-005 BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/StationTests.cs	Tal.StationTests.Reload(Valley)	17	–	BP-103 BP-005 BP-087	Fachvergleich offen

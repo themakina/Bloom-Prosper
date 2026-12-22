@@ -84,7 +84,7 @@ Das Spiel trägt deine erste Ernte und deinen ersten Verkauf als Auszeichnungen 
 
 Nach dem ersten Verkauf nennt dir eine Karte das nächste Ziel. Dein Hof läuft, sobald du drei Beete hast, einmal im Fachmarkt eingekauft und vier Stück verkauft hast. **Weg zeigen** startet dafür den Lernweg **Dein Hof wächst**. Er markiert wieder jeweils die nächste Schaltfläche, auch im Handel und im Fachmarkt. Ohne Lernweg zeigt die Zeile über der Werkzeugleiste die drei Ziele mit ihrem Stand und den nächsten Schritt.
 
-1. Lege mit **Beete** zwei weitere Beete an. Säe auf jedem freien Beet aus und gieße die Saat. Du kannst mehrere Beete nacheinander anklicken.
+1. Lege mit **Beete** zwei weitere Beete an. Säe auf jedem freien Beet aus und gieße die Saat. Du kannst mehrere Beete nacheinander anklicken. **In Entwicklung auf main** · Sobald die Beete bestellt sind, geht der Lernweg wie der Zeiger zur Aussaat weiter, auch wenn noch gegraben wird.
 2. Öffne **Handel** und klicke auf den Preis neben Radieschen. Im Fachmarkt liegt die Saat dann auf deiner Liste. Geld kostet erst **Direkt bestellen**.
 3. Wähle im selben Fenster **Abholung starten**. Nutzen kannst du die Ware erst, wenn sie am Haus abgeladen ist.
 4. Ernte, verkaufe und säe neu, bis vier Stück verkauft sind. Jede Sorte und Güte ist ein eigener Gang zum Markt.
