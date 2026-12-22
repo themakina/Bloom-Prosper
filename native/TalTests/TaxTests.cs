@@ -35,6 +35,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Manipulated();  // ↳ Manipulierte Spielstände.
         Farm();  // ↳ Gespielter Hof über zwei Jahre.
         Outlook();  // ↳ Steuern in der Kassenprognose (BP-071.08).
+        DayLine();  // ↳ Finanzamt in „Heute am Hof“ (BP-136.10).
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -244,6 +245,35 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         v.F.Money=5_000;Until(v,88);Check(v.Taxes!.Open.Count==0&&v.Forecast().Taxes==0,"Rückstand bezahlt");  // ↳ Danach nichts mehr offen.
         Console.WriteLine($"OK STEUERN PROGNOSE · Kassenprognose mit Steuern: Nachzahlung {Euro.Show(214.64m)} an Tag 63 und Vorauszahlung {Euro.Show(53.66m)} am ersten Sommerabend unter den festen Zahlungen, beide Kassenverläufe und das Ergebnis danach · Fehlbetrag wie in der Hofkasse, Engpass nennt den Säumniszuschlag, Betriebsübersicht warnt, Wochenansicht vor einer Ausgabe gleich · Abgleich zählt die Steuern als geplant · Rückstand mit Zuschlag nur heute · ohne Steuerpflicht keine Vorauszahlung");  // ↳ Eigener Nachweis.
     }  // ↳ Ende von Outlook
+
+    // „Heute am Hof“ nennt das Finanzamt vor der Nacht: eine Erklärung kurz vor Fristende und Steuern, für die das Geld an
+    // einem der nächsten drei Abende fehlt, zusammengezählt wie die Kasse sie zahlt. Mit Geld, nach der Abgabe und ohne
+    // Steuerbuch bleibt die Zeile beim Alltag (BP-071.10, BP-136.10).
+    static void DayLine(){  // ↳ Prüft die Zeile auf einem laufenden Hof mit Steuerpflicht.
+        var v=Valley.Create(263);v.F.Money=5_000;Good(v.SetTaxRule(true));  // ↳ Derselbe Hof wie im Jahreslauf.
+        v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein laufender Hof, „Heute am Hof“ nennt den Alltag.
+        Until(v,58);var y1=v.PendingTaxYear!;y1.Revenue=6_000;y1.Sales=5_000;y1.Expenses=2_500;y1.Depreciation=400;  // ↳ Jahr 1 mit 3.100 € Gewinn.
+        string usual=v.NextStep().Title;  // ↳ Die Zeile ohne Finanzamt.
+        Check(v.NextStep().Tool!="tax"&&v.TaxDeadline(y1)==70,"Frist noch weit · "+usual);  // ↳ Zwölf Tage vor Fristende kein Hinweis.
+        Until(v,68);var step=v.NextStep();  // ↳ Zwei Tage vor Fristende.
+        Check(step is {Stage:StartStage.Bank,Tool:"tax",Title:"Steuererklärung für Jahr 1 abgeben"}&&  // ↳ Die Erklärung wartet.
+            step.Detail=="Gib sie bis Tag 70 ab. Danach schätzt das Finanzamt den Gewinn mit 10 % Aufschlag und Verspätungszuschlag. Die Erklärung liegt in der Hofkasse unter Steuern.",  // ↳ Frist und Folge.
+            "Frist der Erklärung · "+step.Title+" · "+step.Detail);  // ↳ Nennt die Zeile im Fehlerfall.
+        var last=Reload(v);Until(last,70);Check(last.NextStep().Detail.StartsWith("Gib sie heute ab.",StringComparison.Ordinal),"Letzter Tag der Frist · "+last.NextStep().Detail);  // ↳ Am Fristende heute.
+        Until(last,71);Check(last.NextStep().Tool!="tax"&&last.PendingTaxYear!=null,"Nach Fristende kein Hinweis mehr · "+last.NextStep().Title);  // ↳ Dann schätzt das Finanzamt ohnehin.
+        Good(v.FileTaxReturn(v.TaxReturn()!));Check(v.NextStep().Tool!="tax","Nach der Abgabe still · "+v.NextStep().Title);  // ↳ Der Bescheid kommt heute Abend.
+        Until(v,71);v.F.Money=250;step=v.NextStep();  // ↳ Vorauszahlung heute, Nachzahlung an Tag 73, einzeln je gedeckt.
+        Check(v.TaxDueOn(71)==53.66m&&v.TaxDueOn(72)==0&&v.TaxDueOn(73)==214.64m&&  // ↳ Zwei Zahlungen in drei Abenden.
+            step is {Stage:StartStage.Bank,Tool:"tax",Title:"Für die Steuern fehlen 18,30 €"}&&step.Detail.StartsWith("Bis zum Abend von Tag 73 verlangt das Finanzamt 268,30 €. Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag.",StringComparison.Ordinal),  // ↳ Zusammen nicht gedeckt.
+            "Vorauszahlung und Nachzahlung zusammen · "+step.Title+" · "+step.Detail);  // ↳ Nennt die Zeile im Fehlerfall.
+        v.F.Money=5_000;Check(v.NextStep().Title==usual,"Mit Geld wieder der Alltag · "+v.NextStep().Title);  // ↳ Kein Hinweis bei gedeckten Steuern.
+        Until(v,73);v.F.Money=100;step=v.NextStep();  // ↳ Fälligkeitstag mit zu wenig Geld, die Vorauszahlung ist bezahlt.
+        Check(step.Title=="Für die Steuern fehlen 114,64 €"&&step.Detail.StartsWith("Heute Abend verlangt das Finanzamt 214,64 €.",StringComparison.Ordinal),"Heute fällig · "+step.Title+" · "+step.Detail);  // ↳ Heute Abend.
+        var closed=Reload(v);Good(closed.SetTaxRule(false));Check(closed.NextStep().Tool=="tax","Offene Beträge bleiben nach dem Ende");  // ↳ Wie TaxEvening.
+        v.F.Money=5_000;Until(v,74);Check(v.Taxes!.Open.Count==0&&v.NextStep().Title==usual,"Bezahlt, wieder der Alltag");  // ↳ Nichts mehr offen.
+        Check(Valley.Create(263).NextStep().Tool!="tax","Ohne Steuerbuch nie");  // ↳ Höfe ohne Regel.
+        Console.WriteLine($"OK STEUERN TAGESZEILE · „Heute am Hof“ nennt zwei Tage vor Fristende „Steuererklärung für Jahr 1 abgeben“ mit Frist und Schätzung, nach der Abgabe und nach Fristende nicht mehr · fehlen für die Steuern der nächsten drei Abende zusammen Mittel (Vorauszahlung 53,66 € und Nachzahlung 214,64 € bei 250 € Kasse), nennt sie Betrag, Abend und Säumniszuschlag, mit Geld wieder der Alltag · Ohne Steuerbuch nie");  // ↳ Eigener Nachweis.
+    }  // ↳ Ende von DayLine
 
     // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
     static void Manipulated(){  // ↳ Prüft die Spielstandprüfung.

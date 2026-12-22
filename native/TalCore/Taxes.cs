@@ -161,6 +161,22 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
         ((F.Calendar+day-F.Day)%F.Options.Length==0&&Liable(b,day)?b.Prepay:0);  // ↳ Erster Tag einer Jahreszeit nach dem Kalender, wie F.Date==1 am Abend selbst.
     // Erster Abend der nächsten Jahreszeit, heute am ersten Tag einer Jahreszeit.
     public int NextPrepayDay=>F.Date==1?F.Day:F.Day+F.Options.Length-F.Date+1;  // ↳ Tag der nächsten Vorauszahlung.
+    // Für „Heute am Hof“ vor der Nacht, nach der Rate der Bank: zuerst Steuern, für die das Geld an einem der nächsten drei
+    // Abende fehlt, mit derselben Vorschau wie Hofkasse und Prognose, danach eine Erklärung, deren Frist in drei Tagen endet.
+    // Ohne Steuerbuch und nach der Betriebsaufgabe bleibt die Zeile still (BP-071.10, BP-136.10).
+    StartStep? TaxStep(){  // ↳ Beide Fälle führen zur Seite Steuern der Hofkasse.
+        if(S.Taxes==null||FarmClosed)return null;  // ↳ Ohne Steuerbuch nichts, nach der Betriebsaufgabe lässt sich keine Erklärung mehr abgeben.
+        decimal sum=0;  // ↳ Steuern bis zum jeweiligen Abend zusammen, die Kasse zahlt sie nacheinander.
+        for(int day=F.Day;day<=F.Day+2;day++){  // ↳ Wie die Rate der Bank bis zu zwei Tage im Voraus.
+            decimal due=TaxDueOn(day);sum+=due;  // ↳ Betrag dieses Abends und Summe bis dahin.
+            if(due>0&&sum>F.Money)return new(StartStage.Bank,"tax",$"Für die Steuern fehlen {Euro.Show(sum-F.Money)}",  // ↳ Die heutige Kasse deckt die Summe nicht.
+                $"{(day==F.Day?"Heute Abend":$"Bis zum Abend von Tag {day}")} verlangt das Finanzamt {Euro.Show(sum)}. Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag. Verkaufe Ware oder öffne die Hofkasse unter Steuern.");  // ↳ Nennt Abend, Betrag und Folge.
+        }  // ↳ Ende der drei Abende.
+        if(PendingTaxYear is {Filed:0} y&&TaxDeadline(y) is >0 and var end&&end-F.Day<=2)  // ↳ Erklärung offen und die Frist endet bald.
+            return new(StartStage.Bank,"tax",$"Steuererklärung für Jahr {y.Year} abgeben",  // ↳ Benennt das Jahr.
+                $"Gib sie {(end==F.Day?"heute":$"bis Tag {end}")} ab. Danach schätzt das Finanzamt den Gewinn mit 10 % Aufschlag und Verspätungszuschlag. Die Erklärung liegt in der Hofkasse unter Steuern.");  // ↳ Nennt Frist und Folge.
+        return null;  // ↳ Nichts für das Finanzamt zu tun.
+    }  // ↳ Ende von TaxStep
     // Letzter Tag der Abgabefrist: Ende des Frühlings im Folgejahr, 0 wenn die Frist nicht mehr läuft.
     public int TaxDeadline(TaxYear y)=>F.Year==y.Year+1&&F.Season==0?F.Day+F.Options.Length-F.Date:0;  // ↳ Tag des Fristendes.
     bool TaxLate(TaxYear y)=>F.Year>y.Year+1||F.Year==y.Year+1&&F.Season>=1;  // ↳ Die Frist ist abgelaufen.

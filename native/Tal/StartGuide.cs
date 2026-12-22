@@ -63,7 +63,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.Panel==""&&App.Tool=="look"&&!V.Busy&&App.WakeTime<=0&&!V.HasSold;  // ↳ Verknüpft die Teilausdrücke mit ==
         }  // ↳ Ende von get
     }  // ↳ Ende von WelcomeDue
-    static string ToolName(string tool)=>tool switch{"inspect"=>"Zum Beet","rest"=>"Ausruhen","coop"=>"Stall","hive"=>"Bienenstand","bank"=>"Hofkasse","chain"=>"Vlies legen",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};  // ↳ ToolName liefert den passenden Fall für tool
+    static string ToolName(string tool)=>tool switch{"inspect"=>"Zum Beet","rest"=>"Ausruhen","coop"=>"Stall","hive"=>"Bienenstand","bank"=>"Hofkasse","tax"=>"Steuern","chain"=>"Vlies legen",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};  // ↳ ToolName liefert den passenden Fall für tool
     float Wave=>StylePrefs.Still?1:.5f+.5f*Mathf.Sin(aimPulse*5.2f);  // ↳ Wave liefert je nach StylePrefs.Still entweder 1 oder .5f+.5f*Mathf.Sin…
     StartStep CurrentStep()=>V.NextStep(App.Crop,App.Density,seedArea,App.Desk.SeedDensity);  // ↳ Der Lernweg prüft auch den beim Kulturwechsel wirksamen Abstand.
     static Aim Press(string label,string caption,bool below=false,bool inside=false)=>new(AimKind.Control,label,caption,Below:below,Inside:inside);  // ↳ Press liefert eine neue Instanz mit (AimKind.Control,label,caption,Below:below…
@@ -299,6 +299,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Die Auswahl bleibt bis zur ausdrücklichen Bestätigung ungebucht.
         if(step.Item!=""){OpenStore(step.Item,step.Units);return;}  // ↳ Führt den Zweig aus, wenn step.Item!=""
         if(step.Tool=="bank"){OpenFinance();return;}  // ↳ Führt den Zweig aus, wenn step.Tool=="bank"
+        if(step.Tool=="tax"){OpenReview(3);OpenTaxes();return;}  // ↳ Das Finanzamt führt zur Seite Steuern der Hofkasse, mit offener Erklärung auf deren Reiter (BP-071.10).
         if(step.Tool is "coop" or "hive"){  // ↳ Stall, Offenstall und Bienenstand öffnen dasselbe Fenster der Tierhaltung (BP-052.01).
             if(V.By(step.Site) is {} coop){App.Focus(coop);App.Open("flock");}  // ↳ Zeigt den Ort und öffnet sein Fenster, am Bienenstand das der Imkerei.
             return;  // ↳ Beendet den Aufruf
