@@ -2853,10 +2853,10 @@ neu	–	–	native/Tal/RivalChecks.cs	Tal.Main.RivalChecks().Fits(string,int,flo
 geändert	native/Tal/Roost.cs	Tal.BirdView.Actor.Feathers(float,float,bool)	native/Tal/Roost.cs	Tal.BirdView.Actor.Feathers(float,float,bool)	80	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks()	7	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks().Night(bool,bool,bool)	24	–	BP-031 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks()	11	–	BP-040 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks().Do(Result)	15	–	BP-040 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks().Bed(Cell)	16	–	BP-040 BP-091	Fachvergleich offen
-neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks().Fits(string,float,string)	20	–	BP-040 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks()	12	–	BP-040 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks().Do(Result)	16	–	BP-040 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks().Bed(Cell)	17	–	BP-040 BP-091	Fachvergleich offen
+neu	–	–	native/Tal/RotationChecks.cs	Tal.Main.RotationChecks().Fits(string,float,string)	21	–	BP-040 BP-091	Fachvergleich offen
 geändert	native/Tal/RouteBookWindow.cs	Tal.Hud.PlanBook()	native/Tal/RouteBookWindow.cs	Tal.Hud.PlanBook()	11	–	BP-024 BP-042	Fachvergleich offen
 neu	–	–	native/Tal/RulesChecks.cs	Tal.Main.RulesChecks()	13	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/RulesChecks.cs	Tal.Main.RulesChecks().Fill(Valley)	267	–	BP-079 BP-066	Fachvergleich offen
@@ -2947,7 +2947,7 @@ neu	–	–	native/Tal/SeedInput.cs	Tal.SeedInput.ctor(string,uint,string ?)	7	�
 neu	–	–	native/Tal/SeedInput.cs	Tal.SeedInput.Preview	9	–	BP-006 BP-011 BP-110	Fachvergleich offen
 neu	–	–	native/Tal/SeedInput.cs	Tal.SeedInput.Read(string)	10	–	BP-006 BP-011 BP-110	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedBasketOrigin.ctor(SeedDraft,int)	7	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
-geändert	native/Tal/SeedShopping.cs	Tal.Hud.SeedDemandPanel()	native/Tal/SeedShopping.cs	Tal.Hud.SeedDemandPanel()	269	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+geändert	native/Tal/SeedShopping.cs	Tal.Hud.SeedDemandPanel()	native/Tal/SeedShopping.cs	Tal.Hud.SeedDemandPanel()	276	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.PlanningSeed	10	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.BackFromSeedDemand()	11	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.ChooseSeedsAt(Site)	20	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
@@ -2955,7 +2955,7 @@ neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.ResumeSeedPlan(SeedDraft,SeedBask
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedBasket(string,SeedDemand)	31	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.OpenSeedLine(CollectOrder,string)	44	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedPickup(string)	46	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
-geändert	native/Tal/SeedShopping.cs	Tal.Hud.SupplyLink(string,int,int,int,bool)	native/Tal/SeedShopping.cs	Tal.Hud.SupplyLink(string,int,int,int,bool)	312	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+geändert	native/Tal/SeedShopping.cs	Tal.Hud.SupplyLink(string,int,int,int,bool)	native/Tal/SeedShopping.cs	Tal.Hud.SupplyLink(string,int,int,int,bool)	319	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.ShowPickupLine(CollectOrder,int)	55	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.OpenPickupPlan(CollectOrder)	59	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedSupply(string)	70	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
@@ -2971,10 +2971,12 @@ neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.ShownNeighbourAdvice.set	146	–	
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.NeighbourOutlet(string,SeedOutlet)	147	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedMarketPanel(SeedOutlet)	180	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedDraftPanel(SeedDraft)	207	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
-neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedDraftPanel(SeedDraft).Pickup()	215	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
-neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.DisplayedSoil.get	257	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
-neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.DisplayedSoil.set	257	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
-neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SoilLines(SeedDraft,SowingSoil)	260	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedDraftPanel(SeedDraft).Pickup()	219	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.DisplayedSoil.get	263	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.DisplayedSoil.set	263	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedPauseWarning.get	264	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SeedPauseWarning.set	264	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
+neu	–	–	native/Tal/SeedShopping.cs	Tal.Hud.SoilLines(SeedDraft,SowingSoil,int)	267	–	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/SettlementPanel.cs	Tal.Hud.OpenSettlement()	9	–	BP-058 BP-106 BP-100 BP-081 BP-084	Fachvergleich offen
 neu	–	–	native/Tal/SettlementPanel.cs	Tal.Hud.SeeQuarter()	15	–	BP-058 BP-106 BP-100 BP-081 BP-084	Fachvergleich offen
 neu	–	–	native/Tal/SettlementPanel.cs	Tal.Hud.NamesAllowed.get	30	–	BP-058 BP-106 BP-100 BP-081 BP-084	Fachvergleich offen
@@ -7714,12 +7716,13 @@ neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.Supply(Tile,SeedChoice)	91	�
 neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.RememberSowing(int,string,int)	107	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingArea(SeedDraft)	115	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.ReviewSowing()	125	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingOutlet(SeedDraft)	134	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingOutlet(SeedDraft).InTime(DealSupply)	157	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingMarket(string,int,int,int,int)	188	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.FinishSeedDraft(SeedDraft,bool)	201	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.OrderedSeed(string)	212	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SeedQuote(string,int,int,IEnumerable < int >,int)	218	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingPause(SeedDraft)	136	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingOutlet(SeedDraft)	139	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingOutlet(SeedDraft).InTime(DealSupply)	162	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SowingMarket(string,int,int,int,int)	193	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.FinishSeedDraft(SeedDraft,bool)	206	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.OrderedSeed(string)	217	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/SeedDemand.cs	Tal.Valley.SeedQuote(string,int,int,IEnumerable < int >,int)	223	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/SeedSoil.cs	Tal.SeedDepth.ctor(string,int,int,string,string)	20	–	BP-103 BP-032 BP-036 BP-040	Fachvergleich offen
 neu	–	–	native/TalCore/SeedSoil.cs	Tal.SeedDepth.Known	24	–	BP-103 BP-032 BP-036 BP-040	Fachvergleich offen
 neu	–	–	native/TalCore/SeedSoil.cs	Tal.SeedDepth.Of(string)	25	–	BP-103 BP-032 BP-036 BP-040	Fachvergleich offen
@@ -10172,8 +10175,9 @@ neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Clear(Valley,para
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Days(Valley,int)	67	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Refused(Valley,Action < Valley >)	68	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Run()	75	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
-neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Rework()	184	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
-neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.ZoneSow()	207	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Rework()	185	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.ZoneSow()	208	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.SeedPlan()	231	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Check(bool,string)	10	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Work(Valley,Result)	11	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.WaterLimit()	17	–	BP-079 BP-066	Fachvergleich offen
@@ -10971,7 +10975,7 @@ Verschiebung	native/TalCore/ModelAdvice.cs	Tal.BloomHub.AskLocal(BloomTicket,Mod
 Überarbeitet	native/TalCore/Neighbourhood.cs	Tal.Valley.PlanVisit(Agent)	native/TalCore/Neighbourhood.cs	Tal.Valley.PlanVisit(Agent,double)	126	–	BP-058 BP-080	Der Besuch wird mit der tatsächlichen Endzeit der Pause geplant.
 Verschiebung	native/TalCore/PlantResponse.cs	Tal.Valley.InspectPlant(Tile).Risk(Injury,int)	native/TalCore/PlantResponse.cs	Tal.Valley.ReadPlant(Tile,IReadOnlyList < BeeVisit > ?).Risk(Injury,int)	71	–	BP-032	Die Risikoprüfung der Pflanze liegt in der gemeinsamen Auswertung der Messwerte.
 Überarbeitet	native/TalCore/SeedDemand.cs	Tal.SeedDemand.ctor(int,int,int,int,int,int,int,BasketLine [  ],decimal,decimal ?,int)	native/TalCore/SeedDemand.cs	Tal.SeedDemand.ctor(int,int,int,int,int,int,int,BasketLine [  ],decimal,decimal ?,int,int,int,int,int)	5	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Der Saatbedarf ergänzt die bisherigen Mengen unter anderem um Vorbestellung und nächsten Bedarf.
-Verschiebung	native/TalCore/SeedDemand.cs	Tal.Valley.PlanSeed(string,int,int).Price(int,int)	native/TalCore/SeedDemand.cs	Tal.Valley.SeedQuote(string,int,int,IEnumerable < int >,int).Price(int,int)	235	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Die gemeinsame Saatpreisrechnung vergleicht Einzelportionen und Bündel auch bei mehreren Teilflächen.
+Verschiebung	native/TalCore/SeedDemand.cs	Tal.Valley.PlanSeed(string,int,int).Price(int,int)	native/TalCore/SeedDemand.cs	Tal.Valley.SeedQuote(string,int,int,IEnumerable < int >,int).Price(int,int)	240	–	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Die gemeinsame Saatpreisrechnung vergleicht Einzelportionen und Bündel auch bei mehreren Teilflächen.
 Überarbeitet	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int)	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int,Site ?)	677	–	BP-015 BP-101 BP-103	Die Darstellung nutzt beim freien Zaun die gespeicherte Linie für Holz und Pfosten. Alte Rastersegmente behalten ihren Verlauf.
 Verschiebung	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int).Panel(Vector3,Vector3,Vector3,Vector3,Color,Vector3)	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int,Site ?).Panel(Vector3,Vector3,Vector3,Vector3,Color,Vector3)	681	–	BP-015 BP-101 BP-103	Die Darstellung nutzt beim freien Zaun die gespeicherte Linie für Holz und Pfosten. Alte Rastersegmente behalten ihren Verlauf.
 Verschiebung	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int).Post(Vector3)	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int,Site ?).Post(Vector3)	692	–	BP-015 BP-101 BP-103	Die Darstellung nutzt beim freien Zaun die gespeicherte Linie für Holz und Pfosten. Alte Rastersegmente behalten ihren Verlauf.
