@@ -1971,6 +1971,7 @@ native/TalTests/WinterVegTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	B
 native/TalTests/WorkforceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039 BP-030 BP-021	Quelltext	–
 native/TalTests/WorkshopTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-070 BP-065 BP-068 BP-071 BP-072 BP-115	Quelltext	–
 native/TalTests/WorldActionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-134 BP-024 BP-021	Quelltext	–
+native/TalTests/WorldBalance.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066	Quelltext	–
 native/TalTests/WorldDecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–
 native/TalTests/WorldMarketTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066	Quelltext	–
 native/TalTests/WorldMindTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–

@@ -389,12 +389,15 @@ Persönliche Abnahme und die Prüfung unter Windows fehlen.
 
 **Im Kern.** Die [Kernprobe](../../native/TalTests/WorldMarketTests.cs) liest sieben gleichwertige Formen einer Eurostat-Antwort im Format JSON-stat 2.0, dünn und dicht besetzt, mit Kennungen als Liste, Schnellschätzung, Monaten als `2026M11` und allen Einheiten, und übernimmt jedes Mal den November 2026 als jüngsten vollständigen Monat. Zwölf fehlerhafte Antworten, darunter falsches Land, falsche Einheit, Teuerung über 50 %, fehlende Teuerung aller Waren und abgeschnittener Text, lehnt sie mit Grund und ohne Ausnahme ab. Der Schalter wirkt nur mit Börse, ein neuer Monat schreibt genau eine Hofpost, das Ausschalten löscht die Lesung. Sechs Zwillingspaare spielen 112 Tage bei gleichem Wetter mit und ohne Modul: Die Kurse verschieben sich je Gruppe um den halben Abstand zur Teuerung aller Waren, Schnittblumen bleiben gleich, die Nachfrage bleibt im Band 0,82 bis 1,18. Jede Ware mit Kurs hat genau eine Gruppe oder steht bewusst ohne Weltmarkt. Zwölf beschädigte Spielstände werden abgelehnt.
 
+**Kasse.** `--weltmarkt-balance 60 168` spielt den einfachen Hof der Balance-Messung in 60 Welten über drei Spieljahre mit Börse, jede Welt ohne Weltmarkt, mit der Novemberlesung und mit ihrem Spiegelbild, und vergleicht die Kasse nach einer Woche, an Tag 28 und am Ende. Das Ergebnis steht in [GAME_BALANCE.md](../../GAME_BALANCE.md) unter „Was ändert das Weltmarkt-Modul?“. Die Messung gehört nicht zum Prüflauf.
+
 **Im Spiel.** Die [Clientprobe](../../native/Tal/WorldMarketChecks.cs) arbeitet mit einer Ersatzquelle und fester Uhr, ein Abruf ins Netz ist in Proben gesperrt. Sie öffnet den Weltmarkt über den Verweis in der Börse und über die Hofsuche „Inflation“, schaltet ihn ein, prüft Tabelle, Hofpost und den Zwischenspeicher `Weltmarkt.json` ohne Hofdaten, den Abruf von Hand höchstens einmal je Minute, das Verhalten bei Fehlern mit neuem Versuch nach 30 Minuten und das Ausschalten. Alle Texte passen in ihre Flächen, die Bedienregeln gelten für jede Schaltfläche.
 
 Zur gezielten Wiederholung nach den regulären Builds:
 
 ```bash
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt-balance 60 168
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weltmarkt
 ```
 
