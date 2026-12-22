@@ -116,9 +116,18 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Dorfprojekte.
         var opening=News.FirstOrDefault(n=>n.Path=="projekt"&&n.Day==V.F.Day);  // ↳ Meldung der Einweihung.
         Must(V.ProjectOpened(first.Key)&&opening!=null&&opening.Text.StartsWith("Dorfprojekt · Einweihung: "+first.Opening,StringComparison.Ordinal),"Einweihung in der Hofpost · "+opening?.Text);  // ↳ Was steht.
         var huts=V.ProjectProps();  // ↳ Plätze aus dem Kern.
-        Must(huts.Count>=1&&huts.All(p=>p.Kind=="huette")&&World.WorksShown=="1000000|0"&&World.WorksPieces==huts.Count&&World.WorksGlows==0,  // ↳ Hütten ohne Ware und ohne Lichter.
+        static string Field(EventProp p)=>$"{(int)Math.Floor(p.X)},{(int)Math.Floor(p.Z)}";  // ↳ Feld eines Platzes wie in der Kennung der Bauten.
+        string Leon()=>V.DailyStall is {Kind:"huette"} d?"|"+Field(d):"";  // ↳ Leons Hütte in der Kennung, leer ohne Stand (BP-058.18).
+        Must(huts.Count>=1&&huts.All(p=>p.Kind=="huette")&&World.WorksShown=="1000000|0"+Leon()&&World.WorksPieces==huts.Count&&World.WorksGlows==0,  // ↳ Hütten ohne Lichter, Ware höchstens in Leons Hütte.
             $"Markthütten im Bild · {World.WorksShown} · {World.WorksPieces}");  // ↳ Nennt die gezeigten Bauten.
         Must(World.WorksNode?.GetNodeOrNull<MeshInstance3D>("Bauten")?.Mesh?.GetSurfaceCount()>0&&World.WorksNode.GetNodeOrNull("Lichterketten")==null,"Bauten im Szenenbaum");  // ↳ Ein Netz, keine Lichter.
+
+        // Leon (BP-058.18) verkauft an seinen Arbeitstagen aus einer Markthütte. Einen eigenen Stand stellt das Bild dann nicht auf.
+        for(int d=0;d<14&&(V.StallHours()==null||V.EventToday!=null);d++){Night();yield return 0;}  // ↳ Bis zu einem Arbeitstag mit Stand und ohne Termin.
+        var leon=V.S.People[5];  // ↳ Leon vom Wochenmarkt.
+        Until(()=>V.Whereabouts(leon)=="Am Marktstand","Leon an seiner Hütte");yield return 0;yield return 0;  // ↳ Er ist angekommen.
+        Must(V.DailyStall is {Kind:"huette"} stall&&huts.Any(p=>Field(p)==Field(stall))&&World.DailyStallNode==null&&World.DailyStallShown.StartsWith("huette|",StringComparison.Ordinal)&&World.WorksShown=="1000000|0"+Leon(),  // ↳ Ware in seiner Hütte, kein zweiter Stand.
+            $"Leon verkauft aus einer Markthütte · {World.WorksShown} · {World.DailyStallShown}");  // ↳ Nennt Bauten und Platz.
         Ui.OpenProject();yield return 0;yield return 0;  // ↳ Fenster nach der Einweihung.
         Must(V.ProjectNow is {Index:1,Phase:"wartet" or "sammelt"}&&Ui.HasAction("Dorfprojekt Eingeweiht"),"Danach das nächste Vorhaben");  // ↳ Blumenschmuck folgt.
         Hit("Dorfprojekt Eingeweiht");yield return 0;yield return 0;  // ↳ Zweiter Reiter.
@@ -175,7 +184,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Dorfprojekte.
         Must(dress.GetSurfaceCount()>0&&glowMesh!=null&&glows>20,"Bauweise aller Dorfprojekte · "+glows);  // ↳ Netze wie erwartet.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK DORFPROJEKTE IM BILD · Fenster vor dem Aufruf ohne Gaben, Hofpost-Karte, Posteingang, Talbote, Dorfkalender und Hofsuche führen hinein · "+  // ↳ Meldet das Ergebnis.
-            $"Gaben mit Sperrgrund, {Euro.Show(Valley.ProjectStep)} und Rest, knappe Ware als 4 Stück · {huts.Count} Markthütten, am Markttag mit Ware statt Ständen · "+  // ↳ Gaben und Hütten.
+            $"Gaben mit Sperrgrund, {Euro.Show(Valley.ProjectStep)} und Rest, knappe Ware als 4 Stück · {huts.Count} Markthütten, Leon an Arbeitstagen in einer Hütte, am Markttag mit Ware statt Ständen · "+  // ↳ Gaben und Hütten.
             $"nach sieben Einweihungen {lamps} Blumenkübel, Tränke, Terrasse, Schild und {lights.Count} Lichterketten mit {World.WorksGlows} Lichtern · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die Bauten.
     }  // ↳ Ende von ProjectChecks
 }  // ↳ Ende von Main

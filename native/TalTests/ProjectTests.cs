@@ -51,7 +51,7 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
 
     // Messung für die Balance (GAME_BALANCE.md), nicht im Kernlauf: Zwei gleiche Höfe mit Dorfplatz und Dorfrat spielen
     // bis zum Ende des dritten Jahres. Der eine gibt jedem Vorhaben am Tag des Aufrufs alles, was fehlt, der andere gibt
-    // nichts. Verglichen wird der Lohn der Haushalte von auswärts nach der letzten Einweihung, die Kaufkraft, aus der die
+    // nichts. Verglichen wird der mögliche Lohn der Haushalte von auswärts nach der letzten Einweihung, die Kaufkraft, aus der die
     // Haushalte Hofware bezahlen. Fische, Wanderhändler, Gespräche und der Markttag im Regen zählen hier nicht mit.
     public static void Value(int worlds=3)  // ↳ Aufruf über --dorfprojekte-wert.
     {  // ↳ Beginn von Value
@@ -82,11 +82,12 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Plain();  // ↳ Probenhof ohne Dorfleben.
         var (v,first)=First();  // ↳ Erstes Vorhaben mit Teilgaben, Sperren, Bau und Einweihung.
         int sheltered=Sheltered(v);  // ↳ Markttag bleibt bei Regen auf dem Platz.
+        int leon=LeonHut(v);  // ↳ Leon verkauft danach aus einer Markthütte.
         int day=All(v);  // ↳ Die übrigen sechs Vorhaben mit ihren Wirkungen.
         Damage(v);  // ↳ Gegenproben am fertigen Dorf.
         Console.WriteLine($"OK DORFPROJEKTE · {Valley.ProjectCatalog.Count} Vorhaben des Dorfrats von Tag {Valley.ProjectCatalog[0].Opens} bis Tag {day} mit zusammen " +  // ↳ Ergebniszeile für den Prüfstand.
             $"{Euro.Show(Valley.ProjectCatalog.Sum(p=>p.Money))} und {Valley.ProjectCatalog.Sum(p=>p.Pieces)} Stück Hofware · {first} · " +  // ↳ Umfang des Katalogs und erstes Vorhaben.
-            $"Markttag bei Regen mit {sheltered} Haushalten unter den Markthütten · Blumenschmuck 125 % am Markttag, Angelsteg 4 Fische, Händlerplatz 50 % Neigung, " +  // ↳ Wirkungen der ersten vier Vorhaben.
+            $"Markttag bei Regen mit {sheltered} Haushalten unter den Markthütten, Leon an Arbeitstagen in einer Hütte in {leon} Dörfern · Blumenschmuck 125 % am Markttag, Angelsteg 4 Fische, Händlerplatz 50 % Neigung, " +  // ↳ Wirkungen der ersten vier Vorhaben.
             $"Lichterketten an Festen bis 150 %, Terrasse am Café +4 je Gespräch, Gästezimmer +10 % jeden Abend · Hofchronik mit vier Stufen · " +  // ↳ Wirkungen der letzten drei Vorhaben und Wertung.
             $"Probenhof ohne Dorfleben, Laden bytegenau und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
     }  // ↳ Ende von Run
@@ -189,6 +190,25 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Check(v.GuestDayTonight==115&&v.EventGuests(market)==115,"Markttag ohne Blumenschmuck · "+v.GuestDayTonight);  // ↳ Noch ohne Blumenschmuck.
         return square;  // ↳ Zahl für die Ergebniszeile.
     }  // ↳ Ende von Sheltered
+
+    // Leons Stand (BP-058.18): Mit den Markthütten verkauft er an Arbeitstagen aus der ersten Hütte, die er erreicht. Das Bild
+    // stellt dann keinen eigenen Stand auf, die Hütte zeigt Ware. Geprüft im Probendorf und in drei Dörfern mit gedrehtem Dorfplatz.
+    static int LeonHut(Valley v)  // ↳ Liefert die Zahl der geprüften Dörfer.
+    {  // ↳ Beginn von LeonHut
+        int villages=0;  // ↳ Dörfer mit Leon in einer Hütte.
+        foreach(var (w,name) in new[]{(v,"Probendorf")}.Concat(new uint[]{1,3,7}.Select(seed=>(HutVillage(seed),$"Dorf {seed}")))){  // ↳ Jedes Dorf mit Markthütten.
+            for(int d=0;d<14&&(w.StallHours()==null||w.EventToday!=null);d++)Night(w);  // ↳ Nächster Arbeitstag mit Stand und ohne Termin.
+            var hours=w.StallHours();Check(hours!=null,"Arbeitstag mit Stand nach den Markthütten · "+name);  // ↳ Sonst fehlt der Ausgangspunkt.
+            w.Advance(Math.Max(0,hours!.Value.From+30-w.F.Minutes)/Valley.ClockRate);  // ↳ Eine halbe Stunde nach dem Öffnen.
+            var stall=w.DailyStall;var huts=w.ProjectProps().Where(p=>p.Kind=="huette").ToArray();  // ↳ Leons Platz und die Hütten.
+            Check(stall is {Kind:"huette"} at&&huts.Any(p=>Math.Floor(p.X)==Math.Floor(at.X)&&Math.Floor(p.Z)==Math.Floor(at.Z)),  // ↳ Derselbe Platz wie eine Hütte.
+                $"Leon verkauft aus einer Markthütte · {name} · {stall?.Kind} · {huts.Length} Hütten");  // ↳ Nennt Dorf, Art und Zahl.
+            villages++;  // ↳ Ein Dorf mehr.
+        }  // ↳ Ende der Dörfer
+        return villages;  // ↳ Für die Ergebniszeile.
+    }  // ↳ Ende von LeonHut
+    // Dorf mit eingeweihten Markthütten: alle Gaben am Tag des ersten Aufrufs, dann zwei Bautage.
+    static Valley HutVillage(uint seed){var w=Collecting(seed);GiveAll(w);Until(w,w.F.Day+Valley.ProjectBuildDays);Check(w.ProjectOpened("marktdach"),$"Markthütten im Dorf {seed}");return w;}  // ↳ Ohne Dorfrat, damit kein Termin stört.
 
     // Die übrigen sechs Vorhaben, jedes am Tag des Aufrufs vollständig gegeben, mit ihren Wirkungen und der Hofchronik.
     static int All(Valley v)  // ↳ Liefert den Tag der letzten Einweihung.

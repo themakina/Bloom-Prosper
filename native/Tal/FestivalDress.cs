@@ -296,7 +296,7 @@ public partial class WorldView  // ↳ Zeigt den Festschmuck des heutigen Termin
     string dailyKey="";  // ↳ Feld und Richtung des gezeigten Stands, leer ohne Stand.
     WayMap? dailyMap;  // ↳ Wegenetz, auf dem Feld und Höhe beruhen.
     int dailySlot=-1;  // ↳ Zuletzt geprüfte zehn Spielminuten.
-    internal string DailyStallShown=>dailyKey;  // ↳ Für Proben: Feld und Richtung oder leer.
+    internal string DailyStallShown=>dailyKey;  // ↳ Für Proben: Art, Feld und Richtung oder leer.
     internal Node3D? DailyStallNode=>dailyStall;  // ↳ Für Proben: der Knoten selbst.
     // Prüft alle zehn Spielminuten und nach jedem Umbau des Wegenetzes, ob der Stand steht, und baut ihn dann neu.
     void ShowDailyStall(Valley v)  // ↳ Aufruf aus Display direkt nach dem Festschmuck.
@@ -305,11 +305,11 @@ public partial class WorldView  // ↳ Zeigt den Festschmuck des heutigen Termin
         if(slot==dailySlot&&dailyMap==v.Map)return;  // ↳ Nichts Neues.
         dailySlot=slot;  // ↳ Merkt das Fenster.
         var stall=v.DailyStall;  // ↳ Stand jetzt oder null.
-        string key=stall is {} p?$"{p.X}|{p.Z}|{p.Degrees}":"";  // ↳ Kennung aus Feld und Richtung.
+        string key=stall is {} p?$"{p.Kind}|{p.X}|{p.Z}|{p.Degrees}":"";  // ↳ Kennung aus Art, Feld und Richtung. Die Art wechselt am Morgen der Einweihung der Markthütten (BP-088.05).
         if(key==dailyKey&&dailyMap==v.Map)return;  // ↳ Gleicher Stand auf gleichem Wegenetz.
         dailyKey=key;dailyMap=v.Map;  // ↳ Merkt Kennung und Wegenetz.
         dailyStall?.QueueFree();dailyStall=null;  // ↳ Alter Stand verschwindet.
-        if(stall is not {} at)return;  // ↳ Heute oder jetzt kein Stand.
+        if(stall is not {} at||at.Kind=="huette")return;  // ↳ Heute oder jetzt kein Stand. Mit den Markthütten legt ShowProjects die Ware in Leons Hütte (BP-088.05).
         var (dress,_,_)=Architecture.Festival("",[],[("stand",OnGround(new((float)at.X,0,(float)at.Z)),at.Degrees)]);  // ↳ Derselbe Marktstand wie am Markttag.
         dailyStall=new Node3D{Name="Marktstand"};AddChild(dailyStall);  // ↳ Eigener Knoten für Proben und Geometriebilanz.
         dailyStall.AddChild(new MeshInstance3D{Name="Stand",Mesh=dress});  // ↳ Holz, Markise und Kisten mit Schatten.

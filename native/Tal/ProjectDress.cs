@@ -13,16 +13,17 @@ public static partial class Architecture  // ↳ Ergänzt die Modelle um die Bau
 
     // Baut Holz, Blumen und Lichter der eingeweihten Vorhaben in Weltmetern. Strings: Aufhängepunkte an den
     // Laternenköpfen. Props: Art, Fußpunkt auf dem Gelände und Blickrichtung. Market: Die Markthütten zeigen Ware.
+    // Daily: Nummer der Hütte, aus der Leon heute verkauft (BP-058.18), -1 ohne. Auch sie zeigt Ware.
     // Liefert das Netz der Bauten, das Netz der Lichter (oder null) und die Zahl der Lichter für Proben.
     internal static (ArrayMesh Dress,ArrayMesh? Lights,int Glows) VillageWorks(IReadOnlyList<(Vector3 From,Vector3 To)> strings,  // ↳ Netze der Bauten.
-        IReadOnlyList<(string Kind,Vector3 At,int Degrees)> props,bool market)  // ↳ Plätze und Markttag.
+        IReadOnlyList<(string Kind,Vector3 At,int Degrees)> props,bool market,int daily=-1)  // ↳ Plätze, Markttag und Leons Hütte.
     {  // ↳ Beginn von VillageWorks
         var dress=new Builder(913);var lights=new Builder(914);  // ↳ Getrennte Netze für Holz und Lichter.
         foreach(var (from,to) in strings)dress.LightString(from,to,lights);  // ↳ Lichterketten zwischen den Laternen.
         int hut=0,tub=0;  // ↳ Zähler für wechselnde Farben.
         foreach(var (kind,at,degrees) in props){  // ↳ Jeder Platz.
             dress.Place(at,degrees);lights.Place(at,degrees);  // ↳ Fußpunkt und Drehung für beide Netze.
-            if(kind=="huette")dress.MarketHut(hut++,market);  // ↳ Markthütte.
+            if(kind=="huette"){dress.MarketHut(hut,market||hut==daily);hut++;}  // ↳ Markthütte, mit Ware am Markttag und in Leons Hütte.
             else if(kind=="kuebel")dress.LanternFlowers(tub++);  // ↳ Kübel und Hängekorb an der Laterne.
             else if(kind=="traenke")dress.Trough();  // ↳ Tränke mit Pfosten.
             else if(kind=="terrasse")dress.CafeTerrace();  // ↳ Tisch, Bänke und Schirm.
@@ -164,15 +165,19 @@ public partial class WorldView  // ↳ Zeigt die Bauten der eingeweihten Dorfpro
         worksSlot=slot;  // ↳ Merkt das Fenster.
         string opened=string.Concat(Valley.ProjectCatalog.Select(p=>v.ProjectOpened(p.Key)?'1':'0'));  // ↳ Eingeweihte Vorhaben als Zeichenfolge.
         bool market=v.EventToday is {Key:"markttag"} e&&FestivalStage(e,v.F.Day,v.F.Minutes)==2;  // ↳ Marktzeit wie bei den Ständen.
-        string key=opened.Contains('1')?$"{opened}|{(market?1:0)}":"";  // ↳ Kennung der Bauten.
+        var leon=v.DailyStall is {Kind:"huette"} d?((int)Math.Floor(d.X),(int)Math.Floor(d.Z)):((int,int)?)null;  // ↳ Feld der Hütte, aus der Leon gerade verkauft (BP-058.18).
+        string key=opened.Contains('1')?$"{opened}|{(market?1:0)}"+(leon is {} l?$"|{l.Item1},{l.Item2}":""):"";  // ↳ Kennung der Bauten, mit Leons Hütte.
         if(key==worksKey&&worksMap==v.Map)return;  // ↳ Gleiche Bauten auf gleichem Wegenetz.
         worksKey=key;worksMap=v.Map;  // ↳ Merkt Kennung und Wegenetz.
         works?.QueueFree();works=null;WorksPieces=0;WorksGlows=0;  // ↳ Alte Bauten verschwinden.
         if(key=="")return;  // ↳ Noch nichts eingeweiht.
         var strings=v.ProjectLights().Select(g=>(LanternTop(g.From),LanternTop(g.To))).ToArray();  // ↳ Aufhängepunkte der Lichterketten.
-        var props=v.ProjectProps().Select(p=>(p.Kind,OnGround(new((float)p.X,0,(float)p.Z)),p.Degrees)).ToArray();  // ↳ Plätze auf dem Gelände.
+        var places=v.ProjectProps();  // ↳ Plätze aus dem Kern, einmal je Wechsel.
+        var props=places.Select(p=>(p.Kind,OnGround(new((float)p.X,0,(float)p.Z)),p.Degrees)).ToArray();  // ↳ Plätze auf dem Gelände.
         if(strings.Length+props.Length==0)return;  // ↳ Nur der Angelsteg im Umland, nichts auf dem Hof.
-        var (dress,lights,glows)=Architecture.VillageWorks(strings,props,market);  // ↳ Netze bauen.
+        var huts=places.Where(p=>p.Kind=="huette").ToList();  // ↳ Hütten in der Folge des Bilds.
+        int daily=leon is {} at?huts.FindIndex(p=>(int)Math.Floor(p.X)==at.Item1&&(int)Math.Floor(p.Z)==at.Item2):-1;  // ↳ Nummer von Leons Hütte, -1 ohne.
+        var (dress,lights,glows)=Architecture.VillageWorks(strings,props,market,daily);  // ↳ Netze bauen.
         works=new Node3D{Name="Dorfprojekte"};AddChild(works);  // ↳ Eigener Knoten für Proben und Geometriebilanz.
         works.AddChild(new MeshInstance3D{Name="Bauten",Mesh=dress});  // ↳ Holz, Stoff und Blumen mit Schatten.
         if(lights!=null)works.AddChild(new MeshInstance3D{Name="Lichterketten",Mesh=lights,MaterialOverride=Architecture.FestGlow,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});  // ↳ Lichter ohne Schatten.
