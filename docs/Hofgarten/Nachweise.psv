@@ -1374,6 +1374,7 @@ steuerprognose|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUER
 steuertageszeile|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TAGESZEILE ·|DayLine
 steuerbudget|TalCore/Counsel.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BUDGET ·|Budget
 steuerabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABEND ·|Evening
+steuerabendfolge|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABENDFOLGE ·|Ahead
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
