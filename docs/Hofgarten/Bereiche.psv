@@ -174,9 +174,11 @@
 052 046 054 034 067|Kern|native/TalCore|Apiary
 064 065 066 094 115 038|Kern|native/TalCore|Freight
 032 038 136|Kern|native/TalCore|GardenDiary
-032|Kern|native/TalCore|Habitat Succession PlantResponse Individuals PlantGuidance
+032|Kern|native/TalCore|Habitat PlantResponse Individuals PlantGuidance
+032 052|Kern|native/TalCore|Succession
 046|Kern|native/TalCore|WildBees
-032 034 046|Kern|native/TalCore|GroundCare WildGrove
+032 034 046|Kern|native/TalCore|WildGrove
+032 034 046 052|Kern|native/TalCore|GroundCare
 032 103 106 018 021 046|Kern|native/TalCore|Microclimate
 032 103 106 018 046|Kern|native/TalCore|Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics

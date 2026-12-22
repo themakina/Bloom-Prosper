@@ -36,17 +36,19 @@ public sealed class WaterArea{  // ↳ Ein noch nicht erteilter Gießauftrag auf
     public decimal? Dose {get;}  // ↳ Liter je Beet, bei null gilt das gewählte Prozentziel.
     public decimal Supply {get;}  // ↳ Brunnen und Kanne vor der ersten Entnahme.
     public decimal Keep {get;}  // ↳ Gemerkte Rücklage des Hofes.
+    public decimal Trough {get;}  // ↳ Wasser, das den Tränken der Offenställe für die Nacht fehlt (BP-052.02).
     public decimal Planned {get;}  // ↳ Bereits vorgemerkte Gaben gehören weiter zum bisherigen Auftrag.
-    public decimal Available=>Math.Max(0,Supply-Keep-Planned);  // ↳ Erst die Rücklage und den offenen Bedarf der bisherigen Ziele abziehen.
+    public decimal Available=>Math.Max(0,Supply-Keep-Trough-Planned);  // ↳ Erst Rücklage, Tränkenwasser und den offenen Bedarf der bisherigen Ziele abziehen.
     public IReadOnlyList<(TaskOrder Job,decimal Litres)> Goals {get;}  // ↳ Alle tatsächlich möglichen Ziele mit ihrer vollen gewählten Gabe.
     public IReadOnlyList<GardenStop> Stops {get;}  // ↳ Nur die vollständigen Gaben mit realem Weg zum Brunnen.
     public string Block {get;}  // ↳ Erklärt einen nicht ausführbaren Vorschlag.
     internal WaterArea(Valley v,Cell start,Cell end,int target,decimal? dose,List<(TaskOrder Job,decimal Litres)> goals,IReadOnlyList<GardenStop>? stops,decimal planned=0){  // ↳ Keine Reservierung vor dem Bestätigen.
         Owner=v;Start=start;End=end;Roads=v.Map;Day=v.F.Day;Time=v.F.Minutes;Target=target;Dose=dose;  // ↳ An Standort, Hof und Werkzeugwahl binden.
-        Supply=v.S.Water.Can+v.S.Water.Well;Keep=v.MorningSettings.Keep;Goals=goals.AsReadOnly();Stops=stops??[];  // ↳ Die Auswahl wird nicht im Hof gespeichert.
+        Supply=v.S.Water.Can+v.S.Water.Well;Keep=v.MorningSettings.Keep;Trough=v.TroughNeed;Goals=goals.AsReadOnly();Stops=stops??[];  // ↳ Die Auswahl wird nicht im Hof gespeichert.
         Planned=planned;  // ↳ Nur der offene Anteil bereits erteilter Gaben wird bei der Auswahl berücksichtigt.
         if(v.Player.Jobs.Count!=0){Block="Erst Auftrag beenden oder abbrechen.";return;}  // ↳ Die bisherige Liste niemals durch eine neue Teilmenge ersetzen.
-        Block=stops==null?"Weg zum Beet oder Brunnen versperrt.":Stops.Count==0?"Keine ganze Gabe möglich.":  // ↳ Die bisherige Rücklage nicht still reduzieren.
+        bool trough=Trough>0&&goals.Count>0&&Supply-Keep-Planned>=goals.Min(g=>g.Litres);  // ↳ Ohne das Tränkenwasser passte wenigstens eine ganze Gabe.
+        Block=stops==null?"Weg zum Beet oder Brunnen versperrt.":Stops.Count==0?(trough?Valley.TroughFirst+".":"Keine ganze Gabe möglich."):  // ↳ Die bisherige Rücklage nicht still reduzieren, die Tränke als Grund nennen.
             Stops.Any(s=>s.Missing>0)?"Wasser reicht nicht aus.":Time+Stops.Sum(s=>s.Minutes)>=1440?"Die Runde reicht bis morgen.":"";  // ↳ Keine Folge über den Wechsel der Tagesfüllung versprechen.
     }  // ↳ Ende des angezeigten Entwurfs.
 }  // ↳ Die gesicherte Auftragsliste bleibt bis zur Freigabe leer.
@@ -62,6 +64,7 @@ public sealed class MorningRound  // ↳ Definiert die Klasse MorningRound
     public IReadOnlyList<GardenStop> Stops {get;}  // ↳ Definiert die Eigenschaft Stops vom Typ IReadOnlyList<GardenStop>
     public string Block {get;}  // ↳ Definiert die Eigenschaft Block vom Typ string
     public decimal Supply {get;}  // ↳ Definiert die Eigenschaft Supply vom Typ decimal
+    public decimal Trough {get;}  // ↳ Wasser, das die Runde für die Tränken der Offenställe im Brunnen lässt (BP-052.02).
     public int Bags {get;}  // ↳ Definiert die Eigenschaft Bags vom Typ int
     public int Space {get;}  // ↳ Definiert die Eigenschaft Space vom Typ int
     public decimal Water {get;}  // ↳ Definiert die Eigenschaft Water vom Typ decimal
@@ -78,7 +81,7 @@ public sealed class MorningRound  // ↳ Definiert die Klasse MorningRound
         IReadOnlyList<GardenStop> stops,string block){  // ↳ Übernimmt stops vom Typ IReadOnlyList<GardenStop>
         Owner=v;Roads=v.Map;Day=v.F.Day;Start=v.F.Minutes;Settings=settings;  // ↳ Setzt Owner auf v
         Beds=beds.AsReadOnly();Stops=stops;Block=block;  // ↳ Setzt Beds auf beds.AsReadOnly()
-        Supply=v.S.Water.Can+v.S.Water.Well;  // ↳ Setzt Supply auf v.S.Water.Can+v.S.Water.Well
+        Supply=v.S.Water.Can+v.S.Water.Well;Trough=v.TroughNeed;  // ↳ Vorrat in Kanne und Brunnen und das Wasser, das den Tränken für die Nacht fehlt.
         Bags=v.F.Items["compost"];Space=v.Capacity-v.Stock;  // ↳ Setzt Bags auf v.F.Items["compost"]
         Water=stops.Sum(s=>s.Applied);Compost=beds.Count(b=>b.Feed);  // ↳ Setzt Water auf die Summe für stops
         Harvest=stops.Sum(s=>s.Unloaded);Trips=stops.Sum(s=>s.Drops);  // ↳ Setzt Harvest auf die Summe für stops
@@ -139,7 +142,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var job=draft[^1];goals.Add((job,WaterRequired(job)));  // ↳ Bei gewählten Litern auch die Sättigung des Bodens beachten.
         }  // ↳ Jedes Ziel genau einmal behandeln.
         decimal planned=Player.Jobs.Sum(WaterRequired);  // ↳ Bereits erledigte Gaben sind im aktuellen Vorrat abgezogen, Teilgaben zählen nur mit ihrem Rest.
-        decimal free=Math.Max(0,S.Water.Can+S.Water.Well-MorningSettings.Keep-planned);  // ↳ Rücklage und laufende Gießrunde teilen sich denselben Vorrat.
+        decimal free=Math.Max(0,S.Water.Can+S.Water.Well-MorningSettings.Keep-TroughNeed-planned);  // ↳ Rücklage, Tränkenwasser und laufende Gießrunde teilen sich denselben Vorrat.
         if(goals.Sum(g=>g.Litres)<=free)return null;  // ↳ Bei genügend Wasser direkt weiterarbeiten.
         if(Player.Jobs.Count!=0)return new(this,start,end,target,dose,goals,null,planned);  // ↳ Eine knappe Anschlussauswahl anzeigen, ohne weitere Gaben automatisch anzuhängen.
         draft.Clear();  // ↳ Die vormerkbare Teilmenge neu aufbauen.
@@ -153,7 +156,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(offer.Block!="")return No(offer.Block);  // ↳ Einen gesperrten Vorschlag auch bei direktem Aufruf ablehnen.
         if(offer.Owner!=this||offer.Roads!=Map||offer.Day!=F.Day||offer.Time!=F.Minutes||  // ↳ Hofwechsel, Zeitfortschritt und veränderte Wege abfangen.
            PlanWaterArea(offer.Start,offer.End,offer.Target,offer.Dose) is not {} live||live.Block!=""||  // ↳ Vor der Ausführung den realen Bedarf neu ermitteln.
-           live.Supply!=offer.Supply||live.Keep!=offer.Keep||!live.Goals.SequenceEqual(offer.Goals)||  // ↳ Auch nachträglich entfallene oder belegte Ziele erfordern eine neue Auswahl.
+           live.Supply!=offer.Supply||live.Keep!=offer.Keep||live.Trough!=offer.Trough||!live.Goals.SequenceEqual(offer.Goals)||  // ↳ Auch nachträglich entfallene oder belegte Ziele erfordern eine neue Auswahl.
            !live.Stops.Select(s=>(s.Job,s.Draw,s.Applied,s.Minutes)).SequenceEqual(offer.Stops.Select(s=>(s.Job,s.Draw,s.Applied,s.Minutes))))  // ↳ Brunnenstopps und Einzelgaben müssen weiterhin passen.
             return No("Auswahl geändert. Ziehe die Fläche erneut.");  // ↳ Bei einer Abweichung keine anderen Aufträge ersetzen.
         SetGardenRoute(live.Stops.Select(s=>s.Job).ToList());  // ↳ Bestehende Ausführung mit Abbruch, Wiederaufnahme und Mengenbuchung verwenden.
@@ -194,7 +197,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             beds.Add(new(t.Id,t.Crop,t.Age,Game.ExactMoisture(t),t.Crop==""?0:Game.Grade(t),t.Ready,  // ↳ Ergänzt new(t.Id,t.Crop,t.Age,Game… in beds
                 need,0,false,false,0,note,omitted.Contains(t.Id),protectedIds.Contains(t.Id)));  // ↳ Nimmt zunächst den Bedarf ohne eine zugesagte Wassermenge auf.
         }  // ↳ Ende von Schleife über ordered
-        var doses=Distribute(beds,settings.Water,Math.Max(0,S.Water.Well+S.Water.Can-settings.Keep),waterBlocks);  // ↳ Verteilt nur den freien Vorrat auf mögliche Gießziele.
+        // Wie Gießschichten und Feuchteregeln lässt die Runde das Wasser, das den Tränken der Offenställe für die Nacht
+        // fehlt, zusätzlich zur Rücklage im Brunnen (BP-052.02). Bis zum 22.12. verteilte sie den ganzen Vorrat über der
+        // Rücklage, ein Klick auf „Runde starten“ oder der Pflegeweg der Tagesplanung ließ die Tiere so ohne Wasser.
+        decimal free=Math.Max(0,S.Water.Well+S.Water.Can-settings.Keep);int trough=TroughNeed;  // ↳ Wasser über der Rücklage und Bedarf der Tränken.
+        var doses=Distribute(beds,settings.Water,Math.Max(0,free-trough),waterBlocks);  // ↳ Verteilt nur den freien Vorrat auf mögliche Gießziele.
+        var spared=trough>0?Distribute(beds,settings.Water,free,waterBlocks):doses;  // ↳ Was ohne die Tränke gegossen würde, nur für den Grund am Beet.
         List<TaskOrder> jobs=[];  // ↳ Initialisiert jobs mit []
         int bags=F.Items["compost"],space=Capacity-Stock;  // ↳ Legt bags, space vom Typ int an
         // Visit each growing plant once. Harvest last so the basket can stay
@@ -226,7 +234,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                         if(waterBlocks.TryGetValue(b.Id,out var reason))notes.Add(reason);  // ↳ Übernimmt die Belegung aus der Vorprüfung.
                         else{  // ↳ Das Beet ist frei, aber die kleinste volle Gabe passt nicht mehr ins Budget.
                             b=b with{WaterPending=true};  // ↳ Behält das offene Ziel für die Teilmengenauswahl bei.
-                            notes.Add("Wasser nach Rücklage zu knapp");  // ↳ Begründet die fehlende Gabe im Beetdetail.
+                            notes.Add(spared.ContainsKey(b.Id)?TroughFirst:"Wasser nach Rücklage zu knapp");  // ↳ Begründet die fehlende Gabe im Beetdetail, die Tränke, wenn nur sie das Beet aufhält.
                         }  // ↳ Ende der Mengenprüfung.
                     }  // ↳ Ende der Prüfung ohne Gießgabe.
                     else if(Add("water",settings.Water==CareWater.Bedarf?0:dose))b=b with{Litres=dose};  // ↳ Sonst gilt die Bedingung Add("water",settings.Water==CareWater…
@@ -253,7 +261,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(plan.Block!="")return No(plan.Block);  // ↳ Ruft No mit plan.Block auf, falls plan.Block!=""
         if(plan.Owner!=this||plan.Roads!=Map||plan.Day!=F.Day||plan.Start!=F.Minutes)return No(changed);  // ↳ Ruft No mit changed auf, falls plan.Owner!=this||plan.Roads!=Map||plan…
         var live=PlanMorning(plan.Settings,plan.Beds.Select(b=>b.Id),plan.Beds.Where(b=>b.Skipped).Select(b=>b.Id));  // ↳ Initialisiert live mit PlanMorning(plan.Settings,plan.Beds.Select…
-        if(live.Block!=""||live.Supply!=plan.Supply||live.Bags!=plan.Bags||live.Space!=plan.Space||  // ↳ Ruft No mit changed auf, falls live.Block!=""||live.Supply!=plan…
+        if(live.Block!=""||live.Supply!=plan.Supply||live.Trough!=plan.Trough||live.Bags!=plan.Bags||live.Space!=plan.Space||  // ↳ Ruft No mit changed auf, falls live.Block!=""||live.Supply!=plan…
            !live.Beds.SequenceEqual(plan.Beds)||live.Minutes!=plan.Minutes||  // ↳ Ergänzt die Bedingung live.Block!=""||live.Supply!=plan…
            !live.Stops.Select(s=>s.Job).SequenceEqual(plan.Stops.Select(s=>s.Job)))return No(changed);  // ↳ Ergänzt die Bedingung live.Block!=""||live.Supply!=plan…
         if(limits!=null&&!limits.Allows(live))return No("Pflegegrenzen überschritten. Bitte neu planen.");  // ↳ Die gesamte frische Vorschau vor der ersten Auftragserteilung prüfen.

@@ -211,7 +211,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 Hint(guide,585,635,450,Milk,15,18);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Button(1041,634,53,38,"↶",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",dark:true,size:20,control:"Mähstrich zurück",advice:"Letzten Strich zurücknehmen · Strg + Z");  // ↳ Zeigt „↶“ mit der zugehörigen Bedienaktion.
                 Button(1100,634,54,38,"↷",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",dark:true,size:20,control:"Mähstrich wiederholen",advice:"Strich wiederholen · Strg + Y");  // ↳ Zeigt „↷“ mit der zugehörigen Bedienaktion.
-            }else Hint("Klicken oder Fläche ziehen. Mäht sofort. Schnittgut bleibt als Mulch.",635,703,350,Milk,15,19);  // ↳ Wechselt zum Alternativzweig.
+            }else Hint(V.S.Pasture==null?"Klicken oder Fläche ziehen. Mäht sofort. Schnittgut bleibt als Mulch.":"Klicken oder Fläche ziehen. Mäht sofort. An trockenen Tagen wird Schnittgut Heu.",635,703,350,Milk,15,19);  // ↳ Mit Offenstall kommt das Schnittgut an trockenen Tagen auf den Heuboden (BP-052.05).
             if(brush)Button(1000,700,156,43,App.TurfMode switch{""=>"Jetzt mähen","strip"=>"Jetzt abtragen",_=>"Jetzt säen"},App.ConfirmStroke,  // ↳ Bestätigt Mähen, Abtragen oder Ansaat.
                 blocked:App.Draft==null?(App.TurfMode==""?"Markiere zuerst hohes Gras.":"Markiere zuerst die Fläche."):!App.RoadOK?App.RoadHint:V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Legt den Eintrag blocked fest.
             else T("Esc beendet",1000,725,156,16,Sub,true);  // ↳ Führt den Alternativzweig aus
