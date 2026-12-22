@@ -127,6 +127,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);  // ↳ Die wie bisher zugeteilten Stücke vor dem Fortsetzen prüfen.
                 valley.RememberSale();  // ↳ Erst die zugeteilte Liste kann beim nächsten Speichern verglichen werden.
             }  // ↳ Ende der Übernahme älterer Verkäufe.
+        if(loading)valley.ReleaseCanVisit();  // ↳ Stände bis 1.3.0.0: Küchen-, Kompost- oder Wassergang neben der Kanne der Hilfskraft zurücknehmen, bevor die Kannenregel prüft.
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");  // ↳ Prüft „Schaltzustände“
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");  // ↳ Prüft „Fachmarkt, Ladung oder Einkaufsbeleg“
         Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");  // ↳ Prüft „Personal, Schicht oder Lohnzettel“
