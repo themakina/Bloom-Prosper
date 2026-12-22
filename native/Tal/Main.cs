@@ -231,6 +231,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Open("");  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ConfirmPerson
     internal void Open(string which){  // ↳ Definiert die Aktion Open
+        which=TitleWay(which);  // ↳ Ein Fenster aus dem Hauptmenü führt beim Schließen ins Titelbild zurück (BP-006.04).
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
         Ui.CloseCloset();  // ↳ Beim Fenster- oder Hofwechsel die Anprobe vollständig verwerfen
         Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.

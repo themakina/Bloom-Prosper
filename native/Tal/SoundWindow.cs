@@ -37,9 +37,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string title=audio.NowPlaying;  // ↳ Initialisiert title mit audio.NowPlaying
         T(!App.Sound||!mix.Tunes||mix.Music<=0||mix.All<=0?"Musik ist ausgeschaltet.":title!=""?"Gerade läuft: "+title:  // ↳ Ruft T auf
             audio.Composing?"Das nächste Stück wird vorbereitet.":"Gerade ist es still.",443,686,714,16,Ink);  // ↳ Ergänzt die Argumente von T
-        Button(443,724,230,48,"Zurück",()=>soundOpen=false);  // ↳ Bietet „Zurück“ als Aktion an
+        // Aus dem Hauptmenü geöffnet führt „Zurück“ dorthin, sonst ins Spielmenü (BP-006.04).
+        Button(443,724,230,48,"Zurück",App.TitleWaiting?()=>App.Open(""):()=>soundOpen=false);  // ↳ Schließt das Tonfenster ins Hauptmenü oder zurück ins Spielmenü.
         Button(685,724,230,48,"Standardwerte",()=>{mix.Reset();App.Sound=true;Changed("all");},  // ↳ Bietet „Standardwerte“ als Aktion an
             advice:"Stellt alle Regler auf die Abmischung des Spiels zurück und schaltet Ton und Musik ein.");  // ↳ Übergibt "Stellt alle Regler auf die Abmischung des…
-        Button(927,724,230,48,"Weiterspielen",()=>App.Open(""),true);  // ↳ Bietet „Weiterspielen“ als Aktion an
+        Button(927,724,230,48,"Weiterspielen",App.PlayOn,true);  // ↳ Führt ins Spiel, auch wenn das Fenster aus dem Hauptmenü kam.
     }  // ↳ Ende von SoundWindow
 }  // ↳ Ende von Hud

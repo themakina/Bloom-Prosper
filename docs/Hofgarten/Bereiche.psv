@@ -294,8 +294,9 @@
 103 137 087|Kerntest|native/TalTests|SeasonTests
 103 137 087 118|Clienttest|native/Tal|SeasonChecks
 118 105|Asset|native/Tal/Art|splash.png
-006 001 105 136|Client|native/Tal|TitleScreen
+006 001 105 136|Client|native/Tal|TitleScreen TitlePages
 006 105|Clienttest|native/Tal|TitleChecks
+105 006|Client|native/Tal|KeyWindow
 105 087 106|Client|native/Tal|TextFlow
 105 106|Clienttest|native/Tal|LegibilityChecks
 103 087 105|Client|native/Tal|SkyPanel

@@ -1167,6 +1167,8 @@ jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAH
 jahreszeitspiel31|Tal/BulletinCard.cs|Tal/SeasonChecks.cs|Jahreszeitspiel|OK JAHRESZEIT KARTE ·|SeasonChecks
 startbild31|Tal/project.godot|Tal/SeasonChecks.cs|Startbildspiel|OK STARTBILD ·|SeasonChecks
 titel31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Titelspiel|OK TITELBILD ·|TitleChecks
+hauptmenue31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Hauptmenuespiel|OK HAUPTMENÜ ·|MainMenuChecks
+tasten31|Tal/KeyWindow.cs|Tal/TitleChecks.cs|Tastenspiel|OK TASTENBELEGUNG ·|KeyChecks
 lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
 sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
 erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks

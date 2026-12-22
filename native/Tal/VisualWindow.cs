@@ -94,6 +94,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(1051,666,264,44,"Profil zurücksetzen",()=>{cfg.Preset(cfg.Profile);App.ApplyGraphics();});  // ↳ Bietet „Profil zurücksetzen“ als Aktion an
         T(cfg.ScaledGl?"Für Tiefenschärfe und zusätzliche Kontaktschatten 100 % 3D-Auflösung wählen.":  // ↳ Ruft T auf
             "Die Änderungen gelten sofort und bleiben nach dem Neustart erhalten.",282,761,746,17,Fade);  // ↳ Ergänzt die Argumente von T
-        Button(1064,736,251,49,"Zurück zum Spiel",()=>App.Open(""),true);  // ↳ Bietet „Zurück zum Spiel“ als Aktion an
+        Button(1064,736,251,49,App.TitleWaiting?"Zurück zum Hauptmenü":"Zurück zum Spiel",()=>App.Open(""),true,control:"Zurück zum Spiel");  // ↳ Aus dem Hauptmenü geöffnet führt der Weg dorthin zurück (BP-006.04).
     }  // ↳ Ende von VisualWindow
 }  // ↳ Ende von Hud

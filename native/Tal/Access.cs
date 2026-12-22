@@ -28,13 +28,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Listening){  // ↳ Führt den Zweig aus, wenn Listening
             if(k.Keycode==Key.Escape){Listening=false;BindingHelp="Abgebrochen";return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
             string id=Bindings[Mapping].Id;  // ↳ Initialisiert id mit Bindings[Mapping].Id
-            bool allowed=k.Keycode is >=Key.A and <=Key.Z or Key.Up or Key.Down or Key.Left or Key.Right  // ↳ Initialisiert allowed mit k.Keycode is >=Key.A and <=Key.Z or Key.Up…
-                or Key.Pageup or Key.Pagedown or Key.Home or Key.End or Key.Tab or Key.F4 or Key.KpAdd or Key.KpSubtract;  // ↳ Ergänzt den Wert für allowed
-            if(!allowed||k.CtrlPressed||k.AltPressed||k.MetaPressed||k.ShiftPressed||  // ↳ Führt den Zweig aus, wenn !allowed||k.CtrlPressed||k.AltPressed||k…
-                k.Keycode==Key.R||  // ↳ Verknüpft die Teilausdrücke mit ==
-                Bindings.Any(a=>a.Id!=id&&Shortcut(a.Id)==k.Keycode)){  // ↳ Ruft Bindings.Any auf
-                BindingHelp="Taste belegt oder ungültig. Wähle eine andere.";return true;  // ↳ Setzt BindingHelp auf "Taste belegt oder ungültig. Wähle eine…
-            }  // ↳ Ende von Bedingung !allowed||k.CtrlPressed||k…
+            // Dieselben erlaubten Tasten wie bisher. Die Meldung nennt jetzt den Grund, bei belegter Taste die Funktion (BP-105.07).
+            if(BindingProblem(k,id) is {} problem){BindingHelp=problem;return true;}  // ↳ Die Zeile wartet weiter auf eine passende Taste.
             Desk.Keys[id]=(long)k.Keycode;Listening=false;BindingHelp="Gespeichert";PersistDesk();return true;  // ↳ Setzt Desk.Keys[id] auf (long)k.Keycode
         }  // ↳ Ende von Bedingung Listening
         if(k.CtrlPressed&&k.Keycode==Key.F){Open("find");return true;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.F
@@ -52,6 +47,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     void DeskWindow(){  // ↳ Definiert die Aktion DeskWindow
+        if(keysOpen){KeyWindow();return;}  // ↳ Die Übersicht aller Tasten ersetzt den Inhalt des Fensters (BP-105.07).
         Modal(276,82,1048,714,"Persönliche Einstellungen","Bedienung und Darstellung");  // ↳ Ruft Modal auf
         var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
         T("Fensterprofil",313,220,281,22,Ink,false,true);  // ↳ Zeichnet den Text „Fensterprofil“
@@ -73,6 +69,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var actions=Main.Actions;  // ↳ Initialisiert actions mit Main.Actions
         Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Mit dem Stern unter „Mehr“ aufrufen.");  // ↳ Ruft Choice auf
         T("Tastenbelegung",823,339,448,22,Ink,false,true);  // ↳ Zeichnet den Text „Tastenbelegung“
+        KeysLink();  // ↳ Verweis „Alle Tasten“ rechts neben der Überschrift.
         Choice("binding",823,373,455,Main.Bindings.Select(a=>a.Title+"    ·    "+App.Shortcut(a.Id)).ToArray(),App.Mapping,x=>{App.Mapping=x;App.Listening=false;App.BindingHelp="";},"Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 oder Nummernblock +/−.");  // ↳ Ruft Choice auf
         SwitchButton(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);  // ↳ Ruft SwitchButton auf
         T(App.BindingHelp,823,492,455,17,Rust);  // ↳ Ruft T auf
