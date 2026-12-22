@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Abzweig und Kreuzung an gezeichneten Wegen mit Einmünden
+
+[Spielcode 448e31403a39](https://github.com/themakina/Bloom-Prosper/commit/448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1) · [Prüfstand b13640ac5716](https://github.com/themakina/Bloom-Prosper/commit/b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f) · [Vollständiger Prüflauf unter Linux](Tests31/Wegeinmuendung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Wegeinmuendung-Linux.txt 'Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, dazu Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus BP-015.01 und aus der Codeprüfung vom 20.12. (Bogenweg).
+
+- **Abzweig an einer freien Geraden.** `Tal.Tests --zaunlinie` meldet `OK WEGEINMÜNDUNG`. Ein 6 m langer, 1 m breiter Weg liegt über zwei Feldreihen, beide nur teilweise belegt. Ein Abzweig von Süden bis zur Wegmitte wird ohne Wahl abgelehnt („… oder einmünden“), der Spielstand bleibt unverändert. Mit Einmünden nennt die Vorschau „Einmündung · 1 gemeinsames Feld ganz belegt“, 2,69 m² und 2,69 € in Kies oder 8,06 € in Pflaster, ohne Buchung. Anderer Belag bleibt gesperrt. Nach dem Bau trägt das gemeinsame Feld seine alte Kennung und ist ganz belegt, auch nach dem Laden. Kasse, Konto Hofausbau und Wert der Wegstücke stimmen überein. Die Rücknahme stellt das Teilstück wieder her und erstattet nur die Einmündung.
+- **Kreuzung.** Eine Strecke quer durch denselben Weg braucht dieselbe Wahl und belegt zwei gemeinsame Felder ganz, auch nach dem Laden.
+- **Kreisbogen.** Eine Gerade quer durch einen gespeicherten Bogen mit 6 m Radius belegt zwei gemeinsame Felder ganz und kostet 4,99 €. Ein Teilstück des Bogens hatte durch die centgenaue Aufteilung 1 Cent mehr gekostet als ein ganzes Feld. Dieser Cent wird nicht erstattet und fehlt danach im Wert der Wegstücke.
+- **Im Bauen-Fenster.** `--tal-check --tal-freibau` meldet `OK WEGEINMÜNDUNG 3D`. Nach einer freien Geraden heißt die Bauaktion beim Abzweig **Einmünden** statt **Strecke bauen**, mit Erklärung und den Mehrkosten in der Vorschau. Die Regelprüfung der Bauleiste läuft in diesem Zustand. Ruht der Zeiger auf der Bauleiste, bleibt die Wahl bestehen. **Einmünden** bezahlt 2,69 €, nach dem Laden ist das Feld ganz belegt, **Bau zurücknehmen** stellt das Teilstück wieder her.
+- **Preisschutz.** Die Kernprobe läuft auch im Kurzlauf `Tal.Tests --preisschutz`, weil Geld den Hof verlässt. Gebucht wird wie bei jeder Strecke auf das Konto Hofausbau.
+- **Gegenprobe.** Bleibt die Einmündung gesperrt, scheitert die Kernprobe an „Vorschau mit Anschlussstelle, Fläche und Mehrkosten“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1211 OK-Zeilen, zwei mehr als der Lauf Kuehlprognose-Hoechstdauer-Linux. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
 ## Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer
 
 [Spielcode 2c199bfc5fbb](https://github.com/themakina/Bloom-Prosper/commit/2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840) · [Prüfstand c53c0c721b5a](https://github.com/themakina/Bloom-Prosper/commit/c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715) · [Vollständiger Prüflauf unter Linux](Tests31/Kuehlprognose-Hoechstdauer-Linux.txt)
