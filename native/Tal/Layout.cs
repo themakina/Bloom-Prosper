@@ -22,6 +22,7 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
     public bool FlipY{get;set;}  // ↳ Definiert die Eigenschaft FlipY vom Typ bool
     public bool FlipZoom{get;set;}  // ↳ Definiert die Eigenschaft FlipZoom vom Typ bool
     public bool FastEase{get;set;}  // ↳ Definiert die Eigenschaft FastEase vom Typ bool
+    public bool EgoMouse{get;set;}=true;  // ↳ Mausblick mit Fadenkreuz in der Ego-Ansicht (BP-100.04), ältere Profile ohne Eintrag schalten ihn ein.
     public bool Pinned{get;set;}  // ↳ Definiert die Eigenschaft Pinned vom Typ bool
     public bool Quiet{get;set;}  // ↳ Definiert die Eigenschaft Quiet vom Typ bool
     public int Dock{get;set;}=1;  // ↳ Definiert die Eigenschaft Dock vom Typ int
