@@ -7,6 +7,7 @@ public partial class Hud  // ↳ Macht die tatsächliche Auswahl für die Bedien
     internal int AtlasFreightPage=>routePage;  // ↳ Prüft den tatsächlich erreichten Logistikreiter nach dem Verlassen der Karte.
     internal string MeasuredLayer=>layers[climateLayer];  // ↳ Meldet die tatsächlich angezeigte Ebene der Standortkarte.
     internal string SelectedPlantEntry=>activeEntry;  // ↳ Liefert die gewählte Karte unabhängig von den anderen sichtbaren Treffern.
+    internal string SheetStock=>sheet?.Stock??"";  // ↳ Bestandszeile der geöffneten Produktansicht.
 }  // ↳ Ende des Lesezugriffs.
 
 public partial class WorldView  // ↳ Kontrolliert das in der Spielwelt aufgebaute Modell statt einer zweiten Beispielkrone.
@@ -183,11 +184,49 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der fünf getrennten Aufträge.
         GD.Print("OK FRUCHTFORMEN 3D · Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel, Kaufpreis, Reife, Laden, Kontur, Pflücken und leere Krone");  // ↳ Marker erst nach allen Pflanzen und zugehörigen Chargen ausgeben.
     }  // ↳ Ende des Baumvergleichs der Baumschule.
+    IEnumerable<int> PotChecks(){  // ↳ Prüft den Weg von der Kübelkarte im Hofatlas zum Gartencenter und zum Aufstellen (BP-018, BP-036.03).
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Eigener Testhof im Frühling, Kräuter sind im Angebot.
+        const string key="FL-032";  // ↳ Currykraut aus der Abteilung Kräuter. Die Vorgabe des Kübelplans ist Lavendel, so zählt nur die Übernahme aus dem Atlas.
+        var card=Valley.Library.Cards["dekor."+key];  // ↳ Die Karte aus dem Katalog, nicht die Pflanzenart.
+        Must(card.Playable&&card.Status.Contains(BloomContent.Stages[7])&&card.Links.Contains(key),"Kübelkarte spielbar, getestet und mit Art verknüpft");  // ↳ Verlangt den Beleg aus der Gartencenterprobe des Kerns.
+        byte[] before=ValleyStore.Encode(V);  // ↳ Schützt Geld, Lager und Einkaufsliste.
+        for(int round=0;round<2;round++){  // ↳ Zuerst ohne Kübel im Lager, danach mit einem abgeladenen Kübel.
+            Open("");yield return 0;Open("shop");yield return 0;  // ↳ Beginnt im Handel statt in der Artikelansicht des Fachmarkts.
+            Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet den Katalog aus dem Handel.
+            Hit("Alle Kataloge");yield return 0;  // ↳ Entfernt einen vorherigen Gruppenfilter.
+            var search=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet das sichtbare Suchfeld.
+            search.Text=card.Name;search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht die Karte über ihren Namen „Currykraut im Kübel“.
+            Hit("Eintrag "+card.Id);yield return 0;yield return 0;  // ↳ Öffnet die Kübelkarte.
+            Must(Ui.HasAction("Pflanze im Buch ansehen")&&Ui.HasAction("Kübel im Gartencenter"),"Wege zur Art und zum Artikel");  // ↳ Beide Wege stehen ohne Kauf offen.
+            if(round==0){  // ↳ Ohne Vorrat bleibt das Aufstellen gesperrt und der Fachmarkt führt zum Artikel.
+                Must(Ui.Shows("Kübel aufstellen")&&!Ui.HasAction("Kübel aufstellen"),"Aufstellen ohne Kübel im Lager gesperrt");  // ↳ Die Sperre nennt den fehlenden Kauf.
+                Shot("atlas-kuebel");  // ↳ Ermöglicht die Sichtprüfung der Kübelkarte.
+                Hit("Kübel im Gartencenter");yield return 0;yield return 0;  // ↳ Öffnet den Artikel ohne Kauf.
+                Must(Panel=="shop"&&Ui.SeedOfferMatches(key)&&Ui.Shows("Gartenplatz")&&before.SequenceEqual(ValleyStore.Encode(V)),"Kübel im Gartencenter ohne Kauf");  // ↳ Prüft Artikel, leere Liste und den ganzen Spielstand.
+                Must(V.Checkout(V.QuoteBasket([new(key,1)])).Ok&&V.CollectGoods().Ok,"Kübel bezahlt und Abholung geplant");  // ↳ Kauft über denselben Weg wie die Ausgabe im Fachmarkt.
+                for(int i=0;i<5000&&V.Busy;i++)V.Advance(1);  // ↳ Die Hofperson holt den Kübel und lädt ihn am Haus ab.
+                Must(!V.Busy&&V.InStore(key)==1,"Kübel am Haus abgeladen");  // ↳ Erst jetzt ist ein Kübel frei.
+                before=ValleyStore.Encode(V);  // ↳ Neuer Vergleichsstand nach dem Kauf.
+                continue;  // ↳ Wiederholt den Weg mit Kübel im Lager.
+            }  // ↳ Ende des ersten Durchgangs.
+            Hit("Atlasvorschau");yield return 0;yield return 0;  // ↳ Öffnet die Produktansicht der Kübelkarte.
+            Must(Ui.Examining&&Ui.HasPreview&&Ui.SheetStock=="1 im Lager","Produktansicht mit Modell aus dem Gartencenter und Vorrat");  // ↳ Dasselbe Modell wie im Regal und der freie Kübel am Haus.
+            KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Produktansicht.
+            Must(!Ui.Examining&&Panel=="catalog","Produktansicht geschlossen, Hofatlas offen");  // ↳ Der Rückweg führt in den Hofatlas.
+            Hit("Eintrag "+card.Id);yield return 0;yield return 0;  // ↳ Die Trefferliste beginnt nach der Produktansicht wieder beim ersten Treffer, daher die Kübelkarte erneut wählen.
+            before=ValleyStore.Encode(V);  // ↳ Die Ansicht merkt sich nur das zuletzt geöffnete Produkt im Wissen.
+            Hit("Kübel aufstellen");yield return 0;yield return 0;  // ↳ Wechselt in die Platzierung wie am Artikel im Fachmarkt.
+            Must(Panel=="build"&&Plan=="pot"&&PotKey==key&&V.InStore(key)==1&&before.SequenceEqual(ValleyStore.Encode(V)),"Kübel in der Platzierung, Lager unverändert");  // ↳ Erst der Klick im Garten stellt den Kübel auf.
+        }  // ↳ Ende beider Durchgänge.
+        Open("");yield return 0;  // ↳ Beendet die Platzierung ohne Bau.
+        GD.Print("OK KÜBEL 3D · Currykraut im Kübel: Art im Pflanzenbuch, Artikel im Gartencenter ohne Kauf, Produktansicht mit Modell und Vorrat, Aufstellen erst nach dem Abladen, Spielstand unverändert");  // ↳ Bestätigt die geprüften Wege der Kübelkarte.
+    }  // ↳ Ende der Kübelprobe.
     IEnumerable<int> ContentChecks(){  // ↳ Bündelt die Bedienproben des Hofatlas.
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(var frame in FruitFormChecks())yield return frame;  // ↳ Beginnt die Sichtprüfung mit den Obstformen nach Freigabe des Testhofs.
         foreach(var frame in ResourceChecks())yield return frame;  // ↳ Prüft die erreichbaren Karten erst nach dem Schutz des Testhofs.
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
+        foreach(var frame in PotChecks())yield return frame;  // ↳ Prüft die Wege der Kübelkarten.
         foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.
         phase="Hofatlas";  // ↳ Setzt phase auf "Hofatlas"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

@@ -132,6 +132,33 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         }  // ↳ Ende von Zählschleife
         Check(plant.Crop==""&&Reload(v).Diary.Picks[p.Key].Rounds==g.Cycles,"Erntefolge");  // ↳ Prüft „Erntefolge“
     }  // ↳ Ende von Round
+    // Grundkulturen (BP-115.07): Jede Kultur des Ursprungsspiels einzeln vom Saatkauf über Hacken, Aussaat, Pflege und Ernte
+    // bis zum Dorfverkauf. Jede Ernterunde folgt auf einen geladenen Spielstand und wird gegen Kasse und Gegenkonto geprüft.
+    static void Basic(PlantProfile p){  // ↳ Definiert die Aktion Basic
+        var v=Valley.Create(61);  // ↳ Handstart mit 32 € wie im Spiel.
+        var g=Valley.Content.Goods[p.Key];  // ↳ Grundware aus dem Ursprungskatalog.
+        var pos=new Cell(0,0);  // ↳ Ein Beet am Hof.
+        int portions=Planting.For(g,0).Portions;  // ↳ Saatbedarf bei normaler Pflanzweite.
+        var bed=Plant(v,pos,p.Key);  // ↳ Hacken, Saat kaufen und säen über die normalen Aufträge.
+        decimal paid=32-v.F.Money;  // ↳ Tatsächlich bezahlte Saat.
+        Check(paid==g.Seed*portions&&bed.Crop==p.Key&&p.Stage(bed)=="Keimung","Saatkauf "+p.Key);  // ↳ Preis je Portion, Kultur im Beet und Keimung.
+        int units=0;decimal sales=0;  // ↳ Summen über alle Ernterunden.
+        for(int i=0;i<g.Cycles;i++){  // ↳ Mehrjährige Kulturen tragen mehrmals.
+            int predicted=v.Game.HarvestUnits(bed);  // ↳ Prognose vor dem Wachstum.
+            Grow(v,bed);  // ↳ Jätet, gießt und schließt Tage bis zur Reife ab.
+            Check(v.Game.HarvestUnits(bed)==predicted,"Prognose "+p.Key);  // ↳ Die Prognose gilt bis zur Ernte.
+            v=Reload(v);bed=v.F.Tiles.Single();  // ↳ Die Ernte folgt auf einen geladenen Spielstand.
+            Check(bed.Ready&&p.Stage(bed)=="Erntereif","Reife "+p.Key);  // ↳ Das Beet bleibt nach dem Laden erntereif.
+            Work(v,v.Order("harvest",pos));  // ↳ Ernte über den normalen Auftrag.
+            var lot=v.S.Lots.Single();  // ↳ Die Ernte liegt als eine Charge vor.
+            Check(lot.K==p.Key&&lot.N==predicted&&lot.Until==v.F.Day+Valley.ShelfLife(p.Key)-1&&v.Stock==lot.N,"Charge "+p.Key);  // ↳ Menge und Haltbarkeit der Ware.
+            var offer=v.Offer(v.Market.Id,p.Key,lot.Q,lot.N)!;  // ↳ Angebot am Dorfmarkt.
+            var buyer=v.S.People[offer.Buyer];var before=buyer.Wallet;  // ↳ Gegenkonto der Kundschaft.
+            Work(v,v.Ship(offer));units+=lot.N;sales+=offer.Price;  // ↳ Verkauf und Summen.
+            Check(buyer.Wallet==before-offer.Price&&v.Stock==0&&v.F.Money==32-paid+sales&&v.Diary.Picks[p.Key].Units==units,"Buchung "+p.Key);  // ↳ Kasse, Gegenkonto und Ernteliste.
+        }  // ↳ Ende der Ernterunden.
+        Check(bed.Crop==""&&Reload(v).Diary.Picks[p.Key].Rounds==g.Cycles,"Erntefolge "+p.Key);  // ↳ Nach der letzten Runde ist das Beet frei.
+    }  // ↳ Ende von Basic
     static void Kitchen(PlantProfile p){  // ↳ Definiert die Aktion Kitchen
         var v=Valley.Create(263);v.F.Money=250;  // ↳ Initialisiert v mit Valley.Create(263)
         Ok(v.Build("kitchen",new(4,3)));  // ↳ Ruft Ok auf
@@ -231,14 +258,26 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
     public static void Run(){
         GlassVisit();  // ↳ Zugang ohne Gießauftrag prüfen.
         Index();  // ↳ Ruft Index auf
+        var basic=Valley.Atlas.Profiles.Values.Where(p=>!p.Added&&Valley.Content.Crop(p.Key)).ToArray();  // ↳ Beetkulturen des Ursprungsspiels ohne Baumfrüchte.
+        foreach(var p in basic){  // ↳ Jede Grundkultur in einem eigenen Hof.
+            Basic(p);  // ↳ Saatkauf bis Dorfverkauf.
+            Proven.Mark(ContentProof.Botany,p.Ref,"saat."+p.Key,"ware."+p.Key,"bau.bed","bau.market");  // ↳ Art, Saatgut, Ware, Beet und Dorfmarkt sind durchgespielt.
+        }  // ↳ Ende der Grundkulturen.
+        Console.WriteLine($"OK GRUNDKULTUREN IM BEET · {basic.Length} Kulturen ({string.Join(", ",basic.Select(p=>Valley.Content.Goods[p.Key].Name))}) · Saatkauf, Pflege, Ernte nach dem Laden, Dorfverkauf, Kasse und Gegenkonto");  // ↳ Meldet die geprüften Grundkulturen.
         foreach(var p in Valley.Atlas.Profiles.Values.Where(p=>p.Added)){  // ↳ Verarbeitet jedes p aus Valley.Atlas.Profiles.Values.Where(p=>p…
             foreach(int d in new[]{-2,-1,0,1})Round(p,d);  // ↳ Verarbeitet jedes d aus new[]{-2,-1,0,1}
-            if(p.Process!=null)Kitchen(p);  // ↳ Ruft Kitchen mit p auf, falls p.Process!=null
+            Proven.Mark(ContentProof.Botany,p.Ref,"saat."+p.Key,"ware."+p.Key);  // ↳ Art, Saatgut und Ware aller vier Pflanzmuster sind durchgespielt.
+            if(p.Process!=null){  // ↳ Verarbeitung der eigenen Ernte am Herd.
+                Kitchen(p);  // ↳ Ruft Kitchen mit p auf
+                Proven.Mark(ContentProof.Botany,"rezept."+p.Process.Key,"ware."+p.Process.Key);  // ↳ Rezept und Glas sind bis zum Verkauf durchgespielt.
+            }  // ↳ Ende der Hofküche.
         }  // ↳ Ende von Schleife über Valley.Atlas.Profiles.Values…
         var added=Valley.Atlas.Profiles.Values.Where(p=>p.Added).ToArray();  // ↳ Initialisiert added mit ein Array aus Valley.Atlas.Profiles.Values.Where(p=>p…
         Console.WriteLine($"OK Kulturfolge · {added.Length} Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, {added.Count(p=>p.Process!=null)} Rezepte, 2 l am Herd, Kasse und Gegenkonto");  // ↳ Gibt $"OK Kulturfolge · {added… aus
         Replant("pea");Replant("bean");  // ↳ Ruft Replant mit "pea" auf
         Console.WriteLine("OK Saatgewinn · Erbse und Buschbohne, Reife, Storno, Exklusivität, laufender Auftrag und Wiederaussaat");  // ↳ Gibt "OK Saatgewinn · Erbse und… aus
         Exposure();  // ↳ Ruft Exposure auf
+        int proofs=Proven.Settle(ContentProof.Botany);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Karten.
+        Console.WriteLine($"OK TESTNACHWEIS BEET · {proofs} Katalogkarten aus Grundkulturen, Kulturfolge und Hofküche, jede einzeln durchgespielt");  // ↳ Meldet die Zahl der belegten Karten.
     }  // ↳ Ende von Run
 }  // ↳ Ende von BotanyTests

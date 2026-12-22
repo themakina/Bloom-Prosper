@@ -194,6 +194,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
             int edge=587-width*50;  // ↳ Die Ostkante des Bauvorhabens soll genau dort enden.
             Refuse(v,Draft(kind,edge+1,433,0,pot),kind+" 1 cm Überlappung");  // ↳ Ein Zentimeter genügt für die Sperre.
             Place(v,Draft(kind,edge,433,0,pot),edge,433,0,price);  // ↳ Gemeinsame Kante in derselben Meterzelle bleibt nutzbar.
+            Proven.Mark(ContentProof.Build,BloomContent.SpecCard(kind));  // ↳ Bau, Preis, Lage und Laden dieses Typs sind durchgespielt.
         }  // ↳ Ende der Einzelobjekte.
 
         static CircularWalk Line(int x,int z,int dx,int dz){  // ↳ Für Weg und Zaun zählen die beiden freien Endpunkte.
@@ -218,8 +219,10 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
                     Check(parts.Sum(s=>s.Price)==rate*m&&farm.F.Money==cash-rate*m&&farm.F.Log.Cost==spent+rate*m,where+" Abrechnung");  // ↳ Abrechnung anhand der Länge statt der Rasterzellen.
                 }  // ↳ Ende der Belegprüfung.
             }  // ↳ Ende der drei Verläufe.
+            Proven.Mark(ContentProof.Build,BloomContent.SpecCard(kind));  // ↳ Weg oder Zaun mit Streckenpreis und Laden durchgespielt.
         }  // ↳ Ende der Linienbauprobe.
         Console.WriteLine($"OK STELLPLÄTZE · {kinds.Length} Objekttypen mit je {places.Length} Lagen, Haus, 1 cm Überschneidung, Kantenkontakt und neun Strecken mit Preis und Laden");  // ↳ Erst nach den echten Buchungen melden.
+        Console.WriteLine($"OK TESTNACHWEIS BAUTEN · {Proven.Settle(ContentProof.Build)} Katalogkarten mit Bau, Preis, Lage und Laden");  // ↳ Vergleicht Nachweis und Durchlauf je Bautyp.
     }  // ↳ Ende der gemeinsamen Probe.
 
     static void FenceMoveChecks(){  // ↳ Ein bezahltes Teilstück mit Bruchteilpreis würde beim Versetzen zum ganzen Rasterfeld.

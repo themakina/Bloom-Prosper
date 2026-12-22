@@ -37,6 +37,7 @@ public static class FlockTests  // ↳ Definiert die Klasse FlockTests
         Boundaries();  // ↳ Ruft Boundaries auf
         MarketSeasons();  // ↳ Ruft MarketSeasons auf
         Console.WriteLine("OK Hühner · Stallkauf, Versorgung, Abbruch, Brut, Jungtiere, Eierverkauf, Verderb und Neustart");  // ↳ Gibt "OK Hühner · Stallkauf,… aus
+        Console.WriteLine($"OK TESTNACHWEIS STALL · {Proven.Settle(ContentProof.Coop)} Katalogkarten mit Huhn, Ei und Verkauf");  // ↳ Vergleicht Nachweis und Durchlauf.
         CoopGearTests.Run();  // ↳ Futterautomat, Tanktränke, Einstreu und Brutnest (BP-050.04, 051.02, 053.01, 053.03)
     }  // ↳ Ende von Run
 
@@ -112,6 +113,7 @@ public static class FlockTests  // ↳ Definiert die Klasse FlockTests
         RunOrders(v);  // ↳ Ruft RunOrders mit v auf
         Check(v.F.Money == before + offer.Price && v.Stock == 0 &&  // ↳ Prüft „Verkauf“
             v.S.Lots.Count == 0 && v.F.Log.Sales["egg"] == 1, "Verkauf");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Proven.Mark(ContentProof.Coop, "tier.huhn", "ware.egg");  // ↳ Huhn, Versorgung, Ei und Verkauf nach dem Laden sind durchgespielt.
         decimal money = v.F.Money;  // ↳ Initialisiert money mit v.F.Money
         Work(v, id, "give", v.S.Flocks[0].Birds[0].Id);  // ↳ Ruft Work auf
         Ok(v.Dismantle(id));  // ↳ Ruft Ok mit v.Dismantle(id) auf

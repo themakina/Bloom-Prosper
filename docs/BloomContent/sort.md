@@ -69,7 +69,7 @@ price = 30.5 · first = 12 · interval = 8 · season = 2 · alone = 3 · bonus =
 <a id="sort.apfelquitte"></a>
 ## Konstantinopeler Apfelquitte
 
-sort.apfelquitte · Quitte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.apfelquitte · Quitte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Apfelförmige Quitte. Selbstfruchtbar, reift spät und hält lange im Lager. Roh hart, gekocht duftend.
 
@@ -79,12 +79,12 @@ price = 32.5 · first = 12 · interval = 9 · season = 2 · alone = 4 · bonus =
 
 **Siehe auch** [Quitte](flora.md#fl-156) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Quittengelee](rezept.md#rezept.quittengelee)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · e9c93a
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · e9c93a · native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
 
 <a id="sort.hauszwetschge"></a>
 ## Hauszwetschge
 
-sort.hauszwetschge · Zwetschge · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.hauszwetschge · Zwetschge · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Alte Zwetschge für Kuchen und Mus. Selbstfruchtbar, kurze Lagerfrist.
 
@@ -94,12 +94,12 @@ price = 26.9 · first = 10 · interval = 6 · season = 0 · alone = 4 · bonus =
 
 **Siehe auch** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 4a3a7a
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 4a3a7a · native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
 
 <a id="sort.ungarischebeste"></a>
 ## Ungarische Beste
 
-sort.ungarischebeste · Aprikose · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.ungarischebeste · Aprikose · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Bewährte Aprikose. Blüht früh, deshalb anfällig für Blütenfrost. Früchte druckempfindlich.
 
@@ -109,12 +109,12 @@ price = 34.9 · first = 11 · interval = 8 · season = 1 · alone = 4 · bonus =
 
 **Siehe auch** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Aprikosenmus](rezept.md#rezept.aprikosenmus) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · f29a3a
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · f29a3a · native/TalTests/ContentTests.cs · Obstbäume Ungarische Beste
 
 <a id="sort.weinbergpfirsich"></a>
 ## Roter Weinbergpfirsich
 
-sort.weinbergpfirsich · Pfirsich · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.weinbergpfirsich · Pfirsich · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Robuster Pfirsich mit rotem Fruchtfleisch. Selbstfruchtbar, kurz haltbar.
 
@@ -124,12 +124,12 @@ price = 29.9 · first = 9 · interval = 7 · season = 1 · alone = 4 · bonus = 
 
 **Siehe auch** [Pfirsich](flora.md#fl-147) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · c8424a
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · c8424a · native/TalTests/ContentTests.cs · Obstbäume Roter Weinbergpfirsich
 
 <a id="sort.granatapfel"></a>
 ## Granatapfel Provence
 
-sort.granatapfel · Granatapfel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+sort.granatapfel · Granatapfel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Vergleichsweise winterharter Granatapfel. Braucht Wärme, trägt spät im Herbst und hält lange.
 
@@ -139,7 +139,7 @@ price = 39.9 · first = 14 · interval = 10 · season = 2 · alone = 3 · bonus 
 
 **Siehe auch** [Granatapfel](flora.md#fl-232) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
-**Belege** [spiel](Quellen.md#spiel) · OrchardTree · b3202c
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · b3202c · native/TalTests/ContentTests.cs · Obstbäume Granatapfel Provence
 
 <a id="sort.williamschrist"></a>
 ## Williams Christ

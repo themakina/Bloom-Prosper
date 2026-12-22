@@ -117,7 +117,7 @@ BPTAL02 kann ohne den optionalen Logistikzustand gelesen werden. Aus fehlenden A
 
 ## 0.2.0.17 · Herkunft und Lebensdauer
 
-[Stammdaten](../../native/TalCore/Inhalte) tragen Schemaversion 1. [BloomContent](../../native/TalCore/BloomContent.cs) prüft beim Aufbau Eindeutigkeit, Querverweise und typisierte Eigenschaften. Der Katalog leitet Einträge aus vorhandenen Kulturen, Waren, Bauten und Rezepten ab. Die [Ausgabe](../BloomContent/Katalog.json) ist eine reproduzierbare Ansicht und wird nicht in das Spiel zurückimportiert.
+[Stammdaten](../../native/TalCore/Inhalte) tragen Schemaversion 1. [BloomContent](../../native/TalCore/BloomContent.cs) prüft beim Aufbau Eindeutigkeit, Querverweise und typisierte Eigenschaften. Der Katalog leitet Einträge aus vorhandenen Kulturen, Waren, Bauten und Rezepten ab. Die [Ausgabe](../BloomContent/Katalog.json) ist eine reproduzierbare Ansicht und wird nicht in das Spiel zurückimportiert. Den Stand „Getestet“ setzt [ContentProof](../../native/TalCore/ContentProof.cs) nach festen Regeln aus den Einzelproben des Kernlaufs. Die Proben melden ihre Karten über [Proven](../../native/TalTests/Proven.cs) zurück und vergleichen beide Richtungen (BP-115.07).
 
 Stammbegriff, Sorte und Instanz bleiben getrennt. Zur Laufzeit verweisen individuelle Objekte und Lose auf stabile IDs. Saison, Feuchte, Alter, Position, Besitz, Geld und Aufträge gehören der Simulation. Sorten- und Verpackungsprofile liefern Regeln für mehrere Ansichten. Die [Oberfläche](../../native/Tal/ContentWindow.cs) zeigt Kosten an und reicht eine Entscheidung an den Kern weiter. Weder Navigation noch Maschinenvergleich legen Weltobjekte an. Aufträge prüfen den Zustand bei der Ausführung erneut. Entwürfe für Studio werden außerhalb der laufenden Welt getestet.
 

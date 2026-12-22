@@ -99,6 +99,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             price=Euro.Show(vessel.Price);extra=$"Regal {V.Packs.Stored} / {Valley.Rack}. Einkochküche erforderlich.";  // ↳ Setzt price auf Euro.Show(vessel.Price)
         }else if(card.Cooking is {} c){  // ↳ Ende von Bedingung card.Container is {} vessel
             price=Euro.Show(c.Cost)+" je Ansatz";extra=$"{Nights(c.Nights)}   ·   {c.Keep} Tage haltbar";  // ↳ Setzt price auf Euro.Show(c.Cost)+" je Ansatz"
+        }else if(card.Category=="dekor"&&Valley.Pots.TryGetValue(card.Key,out var pot)){  // ↳ Kübel aus dem Gartencenter (BP-018, BP-036.03).
+            price="Grundpreis "+Euro.Show(pot.Price);status=$"{V.InStore(card.Key)} im Lager";  // ↳ Preis ohne Angebot und freier Vorrat am Haus.
+            extra=$"{pot.Height} cm   ·   {pot.Litres}-l-Kübel   ·   angeboten {Valley.OfferTime(pot.Section)}";  // ↳ Größe und Verkaufszeit wie auf der Karte.
+            draw=()=>new MeshInstance3D{Mesh=Architecture.DisplayProduct(V.Hall.Bay(card.Key))};  // ↳ Dasselbe Modell wie im Regal des Gartencenters.
         }else if(card.Id.StartsWith("FL-")&&Describe("plant/"+key) is {} plant){  // ↳ Ende von Bedingung card.Cooking is {} c
             return plant with{Id=id};  // ↳ Liefert eine Kopie von plant mit angepassten Werten
         }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){  // ↳ Ende von Bedingung card.Id.StartsWith("FL-"…

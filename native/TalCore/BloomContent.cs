@@ -155,6 +155,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             var buyer=book.Buyers[customer];buyer.Wants=[..buyer.Wants,e.Key];  // ↳ Initialisiert buyer mit book.Buyers[customer]
         }  // ↳ Ende von Schleife über db.Recipes.Values
         db.Construction=BuildBook.Read(db.Cards);  // ↳ Setzt db.Construction auf BuildBook.Read(db.Cards)
+        if(Candidate==null)ContentProof.Apply(db,book,plants);  // ↳ Testnachweise aus den Einzelproben gelten nur für den eingebetteten Stand, nicht für Entwürfe im Studio.
         db.index=db.Cards.Values.OrderBy(e=>e.Name,StringComparer.Create(CultureInfo.GetCultureInfo("de-DE"),true)).ToArray();  // ↳ Setzt db.index auf ein Array aus db.Cards.Values.OrderBy(e=>e.Name…
         return db;  // ↳ Liefert db
     }  // ↳ Ende von Load
@@ -238,8 +239,11 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var f in plants.Names.Values){  // ↳ Verarbeitet jedes f aus plants.Names.Values
             var g=f.Taxon.Group switch{"Flechte"=>"flechte","Pilz"=>"pilz",_=>"flora"};  // ↳ Initialisiert g mit den passenden Fall für f.Taxon.Group
             var p=plants.ByName.GetValueOrDefault(f.Id);  // ↳ Initialisiert p mit plants.ByName.GetValueOrDefault(f.Id)
-            Add(g,f.Id,f.Name,f.Rank,string.Join(" · ",new[]{f.Taxon.Latin,f.Taxon.Family,f.Aliases,f.Hint,f.Warning,p?.Guidance}.Where(s=>!string.IsNullOrEmpty(s))),  // ↳ Ruft Add auf
-                p==null?[]:["ware."+p.Key],p==null?"":"PlantBook · "+p.Key,string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null);  // ↳ Übergibt p==null?[]:["ware."+p.Key]
+            var pot=Valley.Pots.GetValueOrDefault(f.Id);  // ↳ Eine Art aus dem Gartencenter ist auch ohne Anbauprofil als Kübelpflanze im Spiel.
+            Add(g,f.Id,f.Name,f.Rank,string.Join(" · ",new[]{f.Taxon.Latin,f.Taxon.Family,f.Aliases,f.Hint,f.Warning,p?.Guidance,  // ↳ Ruft Add auf
+                pot==null?null:"Kübelpflanze im Gartencenter"}.Where(s=>!string.IsNullOrEmpty(s))),  // ↳ Macht die Kübelpflanze über die Suche nach „Kübel“ auffindbar.
+                p==null?[]:["ware."+p.Key],p!=null?"PlantBook · "+p.Key:pot!=null?$"Kübel · {pot.Form} · {pot.Height} cm":"",  // ↳ Das Anbauprofil hat Vorrang. Sonst zeigt der Kübel die Pflanze im Garten.
+                string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null||pot!=null);  // ↳ Spielbar sind Arten mit Anbauprofil oder Kübel. Reine Lexikoneinträge bleiben Katalog.
         }  // ↳ Ende von Schleife über plants.Names.Values
         foreach(var (k,v) in book.Goods){  // ↳ Setzt Project fort
             if(Apiary.IsGood(k)){  // ↳ Honig, Wachs und Stabkerze haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
@@ -253,17 +257,24 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             }  // ↳ Ende der Waren der Weidetiere.
             Add("ware","ware."+k,v.Name,book.Recipe(k)?"Küchenware":"Frischware",Euro.Show(v.Base)+" Grundpreis. "+v.Note,links,"Waren · "+k);  // ↳ Ruft Add auf
             if(book.Crop(k))Add("saat","saat."+k,v.Name+" · Saatgut","Saatportion",Euro.Show(v.Seed)+" je Portion. "+p!.Guidance,[p.Ref,"ware."+k],"PlantBook · "+k);  // ↳ Ruft Add auf, falls book.Crop(k)
-            if(book.Recipe(k))Add("rezept","rezept."+k,v.Name,"Grundrezept",$"{v.Count} × {v.Ingredient} + 2 l Wasser. {v.Nights} Nächte. {Euro.Show(v.Cost)}.",["bau.kitchen","ware."+v.Input],"JarIcon · "+k);  // ↳ Ruft Add auf, falls book.Recipe(k)
+            if(book.Recipe(k))Add("rezept","rezept."+k,v.Name,"Grundrezept",$"{v.Count} × {v.Ingredient} + 2 l Wasser. {v.Nights} {(v.Nights==1?"Nacht":"Nächte")}. {Euro.Show(v.Cost)}.",["bau.kitchen","ware."+v.Input],"JarIcon · "+k);  // ↳ Grundrezept der Hofküche mit Zutat, Wasser, Nächten in Einzahl oder Mehrzahl und Kosten.
         }  // ↳ Ende von Project
         foreach(var r in Recipes.Values)  // ↳ Verarbeitet jedes r aus Recipes.Values
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);  // ↳ Ruft Add auf
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
             if(ChairFinish.Linked(k))continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
             if(k==Pasture.Kind){Live(Groups["bau"].Entries.Single(e=>e.Id=="bau."+k),"WorldView · "+k,"native/TalTests/PastureTests.cs · Offenstall");continue;}  // ↳ Die vorhandene Karte Offenstall wird spielbar, keine zweite Bauplankarte.
-            string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};  // ↳ Initialisiert g mit den passenden Fall für k
-            Add(g,g+"."+k,v.Name,Valley.Plannable(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Baupläne und der Bienenstand gelten als planbar, übrige Bauten als Weltobjekt.
+            string id=SpecCard(k),g=id[..id.IndexOf('.')];  // ↳ Kartenkennung und Gruppe aus derselben Zuordnung wie im Testnachweis.
+            Add(g,id,v.Name,Valley.Plannable(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Baupläne, Bienenstand und Offenstall gelten als planbar, übrige Bauten als Weltobjekt.
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
         }  // ↳ Ende von Project
+        // Kübelpflanzen aus dem Gartencenter (Gartencenter.json, BP-018): Jede Pflanze ist eine eigene Dekorkarte mit Verweis
+        // auf ihre Art. Größe, Kübel, Grundpreis und Verkaufszeit stammen aus denselben Daten wie das Angebot im Fachmarkt.
+        foreach(var (key,pot) in Valley.Pots){  // ↳ Folgt der Reihenfolge im Gartencenter.
+            Add("dekor","dekor."+key,plants.Names[key].Name+" im Kübel",pot.Section.ToString(),  // ↳ Der Name grenzt den Kübel von der Pflanzenart im Pflanzenbuch ab.
+                $"{pot.Height} cm hoch im {pot.Litres}-l-Kübel. Grundpreis {Euro.Show(pot.Price)} im Gartencenter, angeboten {Valley.OfferTime(pot.Section)}. "+  // ↳ Dieselben Werte wie im Fachmarkt und im Hofatlas.
+                "Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",[key],$"Kübel · {pot.Form} · {pot.Height} cm");  // ↳ Verweist auf die Art und beschreibt das Modell im Garten.
+        }  // ↳ Ende der Kübelpflanzen.
         foreach(var p in Fishery.Species)Add("tier","tier."+p.Key,p.Name,"Fisch",p.Latin+" · Besatz "+Euro.Show(p.StockPrice),["bau.pond","ware."+p.Key],"Fishery · "+p.Key);  // ↳ Verarbeitet jedes p aus Fishery.Species
         foreach(var (k,v) in book.Buyers)Add("firma","firma."+k,v.Name,"Abnehmer",v.Story,v.Wants.Select(s=>"ware."+s).ToArray());  // ↳ Setzt Project fort
         foreach(var (group,id,view) in new[]{("netz","netz.pv","Refrigeration · Solardach"),("dienst","dienst.runde","Route · Transport")}){  // ↳ Setzt Project fort
@@ -287,6 +298,9 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             ("rezept","rezept.garn","Wolle spinnen"),("rezept","rezept.kaese","Frischkäse herstellen"),("rezept","rezept.joghurt","Joghurt ansetzen")})  // ↳ Spinnen, Käsen und Joghurt sind Arbeiten im Landhaus, keine Rezepte der Einkochküche.
             Live(Groups[group].Entries.Single(e=>e.Id==id),"Pasture · "+id,"native/TalTests/PastureTests.cs · "+what);  // ↳ Die Karten zeigen jetzt die Spielfunktion samt Probe.
     }  // ↳ Ende von Project
+    // Kartenkennung eines Bautyps: Wasser und Wege stehen im Netz, Gestaltung bei der Dekoration, alles Übrige bei den Bauten.
+    public static string SpecCard(string kind)=>(kind switch{"pump" or "well" or "path" or "lantern"=>"netz",  // ↳ Pumpe, Brunnen, Weg und Straßenleuchte.
+        "terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"})+"."+kind;  // ↳ Terrasse, Beetrand, Baum, Leuchte und Zaun, sonst Bau.
     public IEnumerable<string> Related(string id)=>related[id].Distinct();  // ↳ Related liefert related[id].Distinct()
     public IEnumerable<ContentCard> Search(string query,string group="",bool playable=false){  // ↳ Definiert Search mit Rückgabetyp IEnumerable<ContentCard>
         var words=Normal(query.Trim()).Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Initialisiert words mit Normal(query.Trim()).Split(' '…

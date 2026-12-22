@@ -36,7 +36,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FocusProduct(id);App.Open("catalog");  // ↳ Ruft FocusProduct mit id auf
         atlasDraft=keep;  // ↳ Erhält die Herkunft des Entwurfs ausschließlich für diesen Atlasbesuch.
     }  // ↳ Ende von OpenCatalog
-    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zur Grundkultur im Fachmarkt, ohne eine Menge in die Einkaufsliste einzutragen.
+    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zum Artikel im Fachmarkt (Saat der Grundkultur oder Kübel), ohne eine Menge in die Einkaufsliste einzutragen.
         if(atlasDraft){  // ↳ Der direkte Rückweg soll auch noch ungespeicherte Mengen erhalten.
             App.Open("shop");shopping=true;  // ↳ Behält den Entwurf für den Wechsel über ShowProduct zur Grundkultur.
             RefreshCart();  // ↳ Berechnet das Angebot für den unveränderten Entwurf erneut.
@@ -250,6 +250,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int section=card.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1};  // ↳ Initialisiert section mit den passenden Fall für card.Id
             string label=section switch{5=>"Zum Komposter",0=>"Dorfrunde planen",_=>"Zur Kühltechnik"};  // ↳ Initialisiert label mit den passenden Fall für section
             Button(663,520,397,54,label,()=>OpenFreight(section),true);  // ↳ Ruft Button auf
+        }else if(card.Category=="dekor"&&Valley.Pots.TryGetValue(card.Key,out var pot)){  // ↳ Kübelpflanzen aus dem Gartencenter (BP-018, BP-036.03).
+            int stored=V.InStore(card.Key),shown=S.Sites.Count(b=>b.Kind=="pot"&&b.Display==card.Key);  // ↳ Freie Kübel im Hauslager und aufgestellte Kübel dieser Art.
+            T($"{pot.Height} cm   ·   {pot.Litres}-l-Kübel   ·   Grundpreis {Euro.Show(pot.Price)}",663,439,722,20,Green,false,true);  // ↳ Dieselben Werte wie der Artikel im Fachmarkt.
+            T($"{stored} im Lager   ·   {shown} im Garten aufgestellt",663,472,722,18,Ink);  // ↳ Zeigt den eigenen Bestand vor dem Aufstellen.
+            Hint(V.InSeason(card.Key)?$"Das Gartencenter führt diesen Kübel {Valley.OfferTime(pot.Section)}. Nach dem Abladen stellst du ihn im Garten auf und holst ihn bei Bedarf ins Lager zurück.":V.SeasonBlock(card.Key),663,505,704,Fade);  // ↳ Trennt das heutige Angebot vom Saisonwechsel.
+            Button(663,562,236,46,"Pflanze im Buch ansehen",()=>OpenPlant(card.Key),size:16);  // ↳ Wechselt ohne Kauf zur Art im Pflanzenbuch.
+            Button(909,562,236,46,"Im Gartencenter ansehen",()=>ShowBaseSeed(Valley.RangeGoods[card.Key]),size:16,control:"Kübel im Gartencenter",  // ↳ Öffnet den Artikel ohne Kauf.
+                advice:"Zeigt den Kübel im Fachmarkt. Die Einkaufsliste und dein Geld bleiben unverändert.");  // ↳ Beschreibt die Wirkung vor dem Wechsel.
+            Button(1155,562,236,46,"Kübel aufstellen",()=>PlantFromShelf(card.Key),stored>0?null:"Erst einen Kübel im Gartencenter kaufen und am Haus abladen.",primary:true,size:16,control:"Kübel aufstellen");  // ↳ Derselbe Weg wie am Artikel im Fachmarkt.
         }else if(card.Id.StartsWith("FL-")){  // ↳ Ende von Bedingung card.Id is "mittel.kompost" or…
             Button(663,520,397,54,"Eintrag im Pflanzenbuch öffnen",()=>OpenPlant(card.Id),true);  // ↳ Bietet „Eintrag im Pflanzenbuch öffnen“ als Aktion an
         }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){  // ↳ Ende von Bedingung card.Id.StartsWith("FL-")

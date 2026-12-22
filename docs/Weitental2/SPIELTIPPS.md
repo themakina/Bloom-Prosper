@@ -741,6 +741,8 @@ Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös fü
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
+> **In Entwicklung auf main · Fünf neue Gläser aus dem Gemüsegarten** · Unter **Gartenernte** stehen jetzt auch Basilikumpesto, Eingelegter Knoblauch, Selleriesalat, Grünkohl im Glas und Brokkolisuppe. Für ein Glas brauchst du einen Schnitt Basilikum, eine Ernte Grünkohl oder einen Brokkolikopf, bei Knoblauch und Sellerie zwei Knollen derselben Güte. Dazu kommen zwei Liter Wasser und 2,10 € bis 3,40 € am Herd. Nach ein bis zwei Nächten holst du das Glas ab. Eingelegter Knoblauch hält 90 Tage, Brokkolisuppe 14 Tage. Die Gläser kannst du am Markt verkaufen und bei der Dorfschau in der Klasse Eingemachtes zeigen.
+
 **Abfüllen mit Glasheber, Trichter und Flaschenbürste**
 
 Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
@@ -1203,6 +1205,8 @@ Prüfe Weg und Erstattung, dann wähle **Selbst zurückbringen** oder beauftrage
 Mit **Rückgabe freigeben** oder **Weitere Fahrten stoppen** pausierst du den Transport. **Rückgabe beenden** lässt die übrige Ware im Hauslager. Geladene Ware wird noch abgegeben. Hole bezahlte Bestellungen vor der Rückgabe ab und schließe die Rückgabe vor dem nächsten Kauf ab.
 
 **Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Obstbäume, Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel.
+
+> **In Entwicklung auf main · Kübelpflanzen im Hofatlas** · Unter **Handel → Hofatlas** steht jede der 124 Kübelpflanzen des Gartencenters als eigene Karte, etwa „Currykraut im Kübel“. Neu bei den Kräutern sind unter anderem Majoran, Kerbel, Bergbohnenkraut, Perilla und Stevia, bei den Blütenstauden etwa Purpur-Sonnenhut, Zinnie, Schmuckkörbchen, Sommeraster, Bartnelke und Echte Schlüsselblume. Auch die Haushalte im Dorf kaufen sie. Suche nach „Kübel“ oder wähle den Katalog **Dekoration und Landschaft**. Die Karte nennt Höhe, Kübelgröße, Grundpreis, die Jahreszeiten im Angebot und wie viele Kübel im Lager und im Garten stehen. **Im Gartencenter ansehen** öffnet den Artikel, ohne etwas zu kaufen. Nach dem Abladen am Haus führt **Kübel aufstellen** direkt zur Platzierung. **Produktansicht** zeigt den Kübel wie im Regal.
 
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Großpackungen, Garten- und Tierbedarf sowie Kräuter und Stauden. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
 
