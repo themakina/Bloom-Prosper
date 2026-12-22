@@ -182,6 +182,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-saattiefe")){foreach(var frame in SoilChecks())yield return frame;yield break;}  // ↳ Prüft nur Messung und Warnung zur Bodentemperatur in Saattiefe.
         if(OS.GetCmdlineUserArgs().Contains("--tal-kompostecke")){foreach(var frame in CompostKitChecks())yield return frame;yield break;}  // ↳ Prüft nur Sieb und Wurmkiste in der Kompostecke.
         if(OS.GetCmdlineUserArgs().Contains("--tal-gewaechshaus")){foreach(var frame in GlassChecks())yield return frame;yield break;}  // ↳ Prüft nur Lüftung und Schattierung im Gewächshaus.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-laubrahmen")){foreach(var frame in FoliageFrameChecks())yield return frame;yield break;}  // ↳ Prüft nur den Laubrahmen an den oberen Bildecken.
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -425,6 +426,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
         foreach(int frame in GraphicsChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GraphicsChecks()
+        foreach(int frame in FoliageFrameChecks())yield return frame;  // ↳ Prüft den Laubrahmen nach den Grafikeinstellungen.
         foreach(int frame in SoundChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus SoundChecks()
         FaceSummary();  // ↳ Ruft FaceSummary auf
         GD.Print("OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg");  // ↳ Gibt "OK WEITENTAL · Klickfolge ·… aus

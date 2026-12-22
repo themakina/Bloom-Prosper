@@ -26,6 +26,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         Haven.Quality(settings[Choice.Textures],settings[Choice.Detail]);  // ↳ Ruft Haven.Quality auf
         Crops.SoilQuality(settings[Choice.Textures],settings[Choice.Detail]);  // ↳ Ruft Crops.SoilQuality auf
         life.Configure(settings[Choice.Particles]);  // ↳ Ruft life.Configure auf
+        frame.Enable(settings[Choice.Frame]==1);  // ↳ Schaltet den Laubrahmen an den oberen Bildecken ein oder aus.
         int reflections=settings[Choice.Reflections];  // ↳ Initialisiert reflections mit settings[Choice.Reflections]
         // The shader samples the neighbourhood only from High upwards. Building
         // its height map reads mesh data back from the rendering server.

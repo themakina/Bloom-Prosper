@@ -370,6 +370,7 @@ docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt	Referenz	Prüfprotokoll und Mes
 docs/Weitental2/Tests31/Lagerregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Landpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Langzeitprobe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Laubrahmen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lieferanten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lieferkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Liefertermine-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -765,6 +766,10 @@ native/Tal/FlockWindow.cs	Quelle	Godot-Client	Client	BP-050 BP-051 BP-053	Quellt
 native/Tal/FlockWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FloristryWindow.cs	Quelle	Godot-Client	Client	BP-035 BP-065 BP-063	Quelltext	–
 native/Tal/FloristryWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FoliageFrame.cs	Quelle	Godot-Client	Client	BP-101 BP-034 BP-100 BP-120	Quelltext	–
+native/Tal/FoliageFrame.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FoliageFrameChecks.cs	Quelle	Godot-Client	Clienttest	BP-101 BP-034 BP-120	Quelltext	–
+native/Tal/FoliageFrameChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ForecastPage.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	–
 native/Tal/ForecastPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreeBeds.cs	Quelle	Godot-Client	Client	BP-030 BP-031 BP-101 BP-035	Quelltext	–
@@ -878,6 +883,24 @@ native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_nor_gl_1k.
 native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
 native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
 native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wicker_basket_02/textures/wicker_basket_02_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wicker_basket_02/textures/wicker_basket_02_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wicker_basket_02/textures/wicker_basket_02_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wicker_basket_02/textures/wicker_basket_02_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wicker_basket_02/textures/wicker_basket_02_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wicker_basket_02/textures/wicker_basket_02_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wicker_basket_02/wicker_basket_02.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/wicker_basket_02/wicker_basket_02.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/wicker_basket_02/wicker_basket_02.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/wooden_bucket_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/wooden_bucket_01/wooden_bucket_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/wooden_bucket_01/wooden_bucket_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
 native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–

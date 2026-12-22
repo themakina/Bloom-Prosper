@@ -479,3 +479,5 @@
 035 046|Kerntest|native/TalTests|SwardTests
 035 101|Clienttest|native/Tal|SwardChecks
 100 024 134|Client|native/Tal|EgoView
+101 034 100 120|Client|native/Tal|FoliageFrame
+101 034 120|Clienttest|native/Tal|FoliageFrameChecks

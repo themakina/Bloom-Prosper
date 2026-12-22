@@ -389,6 +389,8 @@ Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 1
 
 Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
 
+> **In Entwicklung auf main** · Ein neues Beet liegt nach Abschluss grob umgegraben, mit Schollen. Am ebenerdigen Beet führt eine dunkle Kante ins Gras, im Hochbeet bleibt der Holzrand frei. Wenn du säst, wird die Erde feinkrümelig.
+
 Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
 
 **Wann hilft ein Raster?**
@@ -1925,6 +1927,8 @@ Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Büge
 Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
 
 Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
+
+> **In Entwicklung auf main · Zweige am Bildrand** · Unter **Menü → Grafik und Leistung → Laubrahmen** hängen in der üblichen Schrägsicht zwei Zweige eines Apfelbaums an den oberen Bildecken, links dichtes Laub, rechts ein Zweig mit Äpfeln. Sie bewegen sich im Wind und folgen der Jahreszeit: Im Frühling blühen sie, im Winter bleibt kahles Holz. Wenn du heranzoomst, von oben auf den Hof schaust oder weit hinausfährst, ziehen sie sich aus dem Bild zurück. Die Bildmitte bleibt immer frei. Ab dem Profil **Mittel** ist der Laubrahmen eingeschaltet, mit **Aus** verschwindet er ganz. Klicks im Hof und deinen Spielstand berührt er nicht.
 
 ### Aus den Augen deiner Figur
 

@@ -1573,6 +1573,21 @@ LOG.update(Steuerkern="Steuern-Linux", Steuerspiel="Steuern-Linux")  # ↳ Beide
 PROBE_TYPES.update(Steuerkern="Kern", Steuerspiel="Spiel")  # ↳ Trennt Tarif, Bescheid und Buchung von der Bedienprobe.
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre im Linux-Kern", Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der beiden Prüfarten.
 
+# BP-101.10: Laub als Bildrahmen. Lage, Jahreszeit und Zurückziehen prüft der vollständige Linux-Client ohne Bildausgabe.
+LOG.update(Rahmenspiel="Laubrahmen-Linux")  # ↳ Bindet die Clientprobe des Laubrahmens an seinen Lauf.
+PROBE_TYPES.update(Rahmenspiel="Spiel")  # ↳ Eine Probe im Client.
+EVIDENCE.update(Rahmenspiel="Lage an beiden oberen Bildecken, freie Bildmitte bei 4:3, 16:9 und 21:9, Jahreszeiten, Zurückziehen und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-101.02: Schollen, Krümel und Stechkante an frei gemalten Flachbeeten. Die Modellprobe läuft im Linux-Client ohne Bildausgabe.
+LOG.update(Schollenspiel="Hofbild-Linux")  # ↳ Bindet die Probe der umgegrabenen Erde an den gemeinsamen Lauf mit Laubrahmen und Hüttentür.
+PROBE_TYPES.update(Schollenspiel="Spiel")  # ↳ Eine Probe im Client.
+EVIDENCE.update(Schollenspiel="Schollen nach dem Umgraben, feine Krümel nach der Saat, Füße in der Krume, dunkle Stechkante, Schollen im Hochbeet mit Abstand zu den Brettern, gleiche Variante, Obergrenze im Großbeet und Feuchteanzeige am geladenen Beet")  # ↳ Nennt den Umfang ohne Bildvergleich.
+
+# BP-101.05: Gießkanne, Holzeimer und Weidenkorb von Poly Haven vor der Tür der eigenen Hütte. Die Lageprobe läuft im Linux-Client ohne Bildausgabe.
+LOG.update(Tuerspiel="Hofbild-Linux")  # ↳ Stammt aus demselben Lauf wie die Schollen.
+PROBE_TYPES.update(Tuerspiel="Spiel")  # ↳ Eine Probe im Client.
+EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, Weidenkorb links, frei von Stufe, Blumenkästen, Blumentopf und Kletterpflanze, getrennt, in der Grundfläche und nur an der eigenen Hütte")  # ↳ Nennt die geprüften Lageregeln.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

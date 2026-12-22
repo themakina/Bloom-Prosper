@@ -657,6 +657,21 @@ bash native/Tools/einzelnachweis.sh . Hofwege-Linux.txt "Hof und Fachmarkt, Einz
 
 Die Protokolle enthalten wiederkehrende Prüfungen desselben Spiels. Ihre Fallzahlen sind nicht additiv. Bedienung durch unabhängige Spieler, Geräteleistung, die Wirkung von Licht und Material auf dem Zielgerät und die Offline-Einrichtung eines Windows-Modells bleiben gesonderte Abnahmen.
 
+## Laub als Bildrahmen
+
+[Spielcode 8012d65e70b6](https://github.com/themakina/Bloom-Prosper/commit/8012d65e70b634036a2f49c5145e682ed8c5f7f062bb7ab9203998668191f8ed) · [Prüfstand df2fabf82b6d](https://github.com/themakina/Bloom-Prosper/commit/df2fabf82b6d880af90de13cfb3302c30fd63c62d130c31d5e73cb5ab2c17e7e) · [Vollständiger Prüflauf unter Linux](Tests31/Laubrahmen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Laubrahmen-Linux.txt 'Laub als Bildrahmen (BP-101.10) unter Linux, Windows offen.'
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-laubrahmen
+```
+
+**Lage im Bild.** Die [Clientprobe](../../native/Tal/FoliageFrameChecks.cs) lädt den Schaugarten in der Morgenansicht und schaltet **Grafik und Leistung → Laubrahmen** ein. Beide Zweige hängen an der Lage, die sich aus der Kamera berechnet, werfen keinen Schatten und haben keine Kollision. Für 4:3, 16:9 und 21:9 rechnet die Probe jeden Blattpunkt beider Zweige ins Bild. Kein Punkt liegt näher als 1,5 m am Auge oder innerhalb einer Ellipse über 86 % der Bildbreite und 52 % der Bildhöhe. Der linke Zweig bleibt links, der rechte rechts. Ganz zurückgezogen liegt jeder Punkt außerhalb des Sichtfelds. Bei 16:9 müssen mehr als 600 Blätter mit im Mittel mehr als sechs Punkten je Blatt im Bild liegen, der Lauf zählt 802 Blätter. Jeder der vier Äpfel hängt höchstens 2 cm vom Holz entfernt. Die Grafikprobe meldet 31 Einzelwerte.
+
+**Jahreszeit und Zurückziehen.** Im Winter bleibt nur Holz, im Frühling kommen Laub und Blüte dazu, im Herbst Laub und Äpfel ohne Blüte. In der Draufsicht, in der Beetansicht und in der weiten Übersicht verschwinden die Zweige. Nach der Rückkehr zur Morgenansicht stehen sie wieder ganz im Bild. Mit **Aus** ist der Rahmen weg. Die Probe stellt die Wahl zurück, der Spielstand ist danach bytegleich.
+
+Die Probe rechnet ohne Bildausgabe. Das Bild wurde in der Cloud nur unter Compatibility mit Softwaredarstellung angesehen. Bild auf einer Grafikkarte unter Windows, Forward+ mit Tiefenschärfe und persönliche Abnahme fehlen.
+
 ## Warum-Fragen zum Betrieb
 
 [Spielcode 3287bd96b23f](https://github.com/themakina/Bloom-Prosper/commit/3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da) · [Prüfstand d163601a019f](https://github.com/themakina/Bloom-Prosper/commit/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e) · [Vollständiger Prüflauf unter Linux](Tests31/Warumfragen-Linux.txt)
