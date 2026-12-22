@@ -1864,12 +1864,20 @@
       "supplement": [
         "Sammlung1-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df",
+      "results": "00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a",
+      "supplement": [
+        "Freigabe-1.6-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df",
-  "results": "00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a",
+  "code": "a00f64b027eba18908c059b57907176c80ee92a5fe6643331d25e5ecdbbd45bb",
+  "results": "1d9a6e933f8785599e1101950bb8fd6471a11ad03f72b55c98a89a7b5214ac94",
   "supplement": [
-    "Freigabe-1.6-Linux.txt"
+    "Sammlung2-Linux.txt"
   ]
 }

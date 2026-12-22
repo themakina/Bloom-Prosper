@@ -853,4 +853,6 @@ BP-094.12	Eigene Sorte auf der Speisekarte und in der Hofchronik erhalten	relati
 BP-094.13	Gäste im Tal mit steigendem Ansehen	households	Haushalte	Kein Modellauftrag	–
 BP-106.04	Voraussichtlichen Absatz und Überschuss im Saatplan vergleichen	space	Bloom Space	Kein Modellauftrag	–
 BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	Bloom Objects	Kein Modellauftrag	–
+BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
+BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
