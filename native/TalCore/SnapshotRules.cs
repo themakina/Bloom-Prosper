@@ -140,6 +140,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
         Require(s.Soil==null||s.Soil.Valid(s.Farm.Day,s.Farm.Next),"Messungen in Saattiefe");  // ↳ Prüft Tag, Uhrzeit, Beet, Tiefe und Werte der Bodenmessungen (BP-103.15).
         Require(valley.ValidGlass(),"Lüftung, Fensteröffner oder Schattierung im Gewächshaus");  // ↳ Prüft Teile, Zustand und Tagesprotokoll je Gewächshaus (BP-045.06/07).
+        Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse oder Marktmeldungen");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate

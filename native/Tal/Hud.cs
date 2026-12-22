@@ -298,6 +298,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
             case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
+            case "boerse":MarketBoard();break;  // ↳ Börse im Tal mit Kursen und Marktmeldungen (BP-066.11).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"

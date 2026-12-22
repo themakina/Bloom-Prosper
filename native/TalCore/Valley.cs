@@ -156,6 +156,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SoilBook? Soil;  // ↳ Messungen in Saattiefe, fehlt bei Höfen ohne Messung (BP-103.15).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GlassRoom>? Glass;  // ↳ Lüftung, Fensteröffner und Schattierung je Gewächshaus (BP-045.06/07), fehlt bei unberührten Häusern.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TaxBook? Taxes;  // ↳ Steuerbuch der freiwilligen Steuerpflicht, fehlt bei Höfen ohne Steuerregel (BP-071.10).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketTape? Tape;  // ↳ Börse im Tal mit Kursen und Marktmeldungen, fehlt bei Höfen ohne Börse (BP-066.11).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -193,7 +194,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static Valley Create(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,1,true);  // ↳ Create liefert Populate(seed,name,male,1,true)
     public static Valley NewFarm(uint seed,string name="Mila",bool male=false)=>NewFarm(seed,name,male,true);  // ↳ Neue Höfe erhalten standardmäßig Wetter nach Weltzahl und Spieltag.
     public static Valley NewFarm(uint seed,bool seedWeather)=>NewFarm(seed,"Mila",false,seedWeather);  // ↳ Erlaubt dieselbe Wahl mit der üblichen Startfigur.
-    public static Valley NewFarm(uint seed,string name,bool male,bool seedWeather)=>Populate(seed,name,male,2,true,seedWeather);  // ↳ Die Wahl ändert weder Ortsgrundriss noch Marktstandort.
+    public static Valley NewFarm(uint seed,string name,bool male,bool seedWeather){  // ↳ Die Wahl ändert weder Ortsgrundriss noch Marktstandort.
+        var v=Populate(seed,name,male,2,true,seedWeather);  // ↳ Gründet den Hof wie bisher.
+        v.StartMarket();  // ↳ Neue Höfe beginnen mit der Börse im Tal (BP-066.11), Valley.Create für Proben bleibt ohne.
+        return v;  // ↳ Liefert den neuen Hof.
+    }  // ↳ Ende von NewFarm
     double ForecastRoll(int day)=>Wind.Noise(S.Seed^0x57455454u,0,0,day);  // ↳ Die Kennung „WETT“ trennt den Wetterwurf von Wind und Boden. Der Spieltag bleibt auch bei geänderter Saisonlänge eindeutig.
     static uint VillageDraw(uint rng)=>unchecked(rng*1664525u+1013904223u);  // ↳ VillageDraw liefert unchecked(rng*1664525u+1013904223u)
     public static int VillageTurn(uint seed)=>(int)(VillageDraw(VillageDraw(seed))>>30);  // ↳ VillageTurn liefert (int)(VillageDraw(VillageDraw(seed))>>30)
@@ -263,7 +268,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         s.Water.BedGround=id=>s.Sites.Find(b=>b.Id==id) is {} site?ClimateGrid.GroundAt(s.Seed,CentreOf(site)):null;  // ↳ Die Pufferung nutzt nach Laden und Teilung den aktuellen Beetmittelpunkt.
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
             SoilNight = CloseLayers,  // ↳ Die Bodenbilanz folgt der echten Nacht statt einer Vorschau.
-            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn,  // ↳ Regionale Wirkungsketten bleiben an denselben Tageswechsel gebunden.
+            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = Dawnbreak,  // ↳ Wirkungsketten und Börse hängen am selben Tageswechsel.
             WeatherDraw = s.SeedWeather ? ForecastRoll : null };  // ↳ Beim Laden nur die gespeicherte Regel verbinden und die angekündigte Witterung übernehmen.
         Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)

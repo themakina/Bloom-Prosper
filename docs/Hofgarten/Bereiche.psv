@@ -341,6 +341,10 @@
 083 080|Kern|native/TalCore|BloomMemory
 080 086 065 066|Kern|native/TalCore|NeighbourFarms
 080 086 065|Kern|native/TalCore|DemandPulse
+066 080 086|Kern|native/TalCore|MarketCourse
+066 080|Kerntest|native/TalTests|MarketTests MarketBalance
+066 080 087|Client|native/Tal|MarketBoard
+066 087|Clienttest|native/Tal|MarketChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation

@@ -601,6 +601,25 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie die Formen im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Obsternte mit Birne und Kirsche bleibt persönlich zu prüfen.
 
+## Börse im Tal
+
+[Spielcode a1312a045f81](https://github.com/themakina/Bloom-Prosper/commit/a1312a045f8132c299ecf204d2907edf910db24b1c61822753d305f751a9f13f) · [Prüfstand 855b4e46be7d](https://github.com/themakina/Bloom-Prosper/commit/855b4e46be7df02196b6eb2976692e74c53ccd3208de0ef734ad8f357be350b8) · [Vollständiger Prüflauf unter Linux](Tests31/Boerse-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Boerse-Linux.txt 'Börse im Tal auf neuen Höfen: Kurs je Ware mit Schwung, Rückkehr zur Mitte, Rauschen und Marktmeldungen, Wochenmarkt bleibt, Nachfrage im Band 0,82 bis 1,18 und nur beim Tageswechsel, Talindex, Marktmeldung für morgen durch Kernregel oder lokales Modell, Fenster über Talbote und Hofsuche, Anhalten und Einschalten (BP-066.11). Offen: Dorftermine, Weltmarkt, Windows, persönliche Abnahme.'
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --boerse
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --boerse-balance 60 168
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-boerse
+```
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/MarketTests.cs) prüft zuerst die Gründung: `Valley.Create` bleibt ohne Börse, `Valley.NewFarm` beginnt mit ihr und mit einer Auswahl für morgen. Derselbe Hof läuft 40 Nächte neben einer Kopie ohne Börse. Wetter, Vorhersage und Zufallsfolge bleiben gleich, Wochenmarktware hat die Nachfrage der Kopie mal ihrem Kursfaktor, an zwölf Freitagen und Samstagen höher und an fünf Montagen niedriger. Ein Dorftermin hebt oder senkt die Nachfrage nur im Band. Zwei gleiche Höfe schreiben gleiche Kurse, auch nach dem Laden. Danach spielen vier neue Höfe je 120 Tage. Nach jeder Nacht liegt jeder Kurs höchstens 18 % vom Mittel und hat sich höchstens 6 % bewegt, die Bewegung ist als Schwung gespeichert, die Nachfrage folgt aus Kurs und Wochenmarkt im Band 0,82 bis 1,18, Eingekochtes folgt seiner Zutat, und zehn Spielstunden ändern die Nachfrage des Tages nicht. Jede beginnende Marktmeldung steht in der Hofpost, der Talbote zeigt die Börsenzeile. Eine gewählte Meldung verschiebt den Kurs ihrer Ware in der ersten Nacht genau um ihren Schub gegen einen ruhigen Markttag und erreicht etwa die angekündigte Spitze, andere Waren bleiben unberührt. Viel verkaufte Ware ergibt ein Überangebot. Ein Gegenmodell wählt einmal am Tag eine andere Meldung aus der Auswahl. Bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel und ist für den Tag abgeschlossen. Anhalten lässt die Preise von heute stehen und stellt ab der Nacht die Nachfrage des Kerns her. Fortsetzen nach dem Laden setzt Kurse und Schwung fort, ein bestehender Hof schaltet die Börse ein. 30 beschädigte Spielstände lehnt das Laden ab.
+
+**Kasse.** `--boerse-balance 60 168` spielt den einfachen Hof der Balance-Messung in 60 Welten über drei Spieljahre, jede Welt einmal mit und einmal ohne Börse, und vergleicht die Kasse nach einer Woche, an Tag 28 und am Ende. Das Ergebnis steht in [GAME_BALANCE.md](../../GAME_BALANCE.md) unter „Was ändert die Börse im Tal?“. Die Messung gehört nicht zum Prüflauf.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/MarketChecks.cs) gründet einen Hof, wartet auf einen Markttag mit laufender Meldung und öffnet die Börse über die Börsenzeile im Talboten. Das Fenster zeigt Talindex mit Verlauf, den Wochenmarkt als erste Zeile, laufende Meldungen, die Meldung für morgen und die Bewegungen der Nacht, jeder Text passt in seine Spalte. **Börse anhalten** ändert keinen Preis von heute, der Talbote zeigt danach wieder die Preiszeile des Kerns, **Börse einschalten** setzt fort. Die Hofsuche führt über „Aktie“ zur Börse. Ein bestehender Hof ohne Börse schaltet sie im Fenster ein, nach der ersten Nacht erscheint die Börsenzeile. Ansehen ändert den Hof nicht, alle Bedienflächen liegen ohne Überlagerung im Bild.
+
+Persönliche Abnahme und die Prüfung unter Windows fehlen.
+
 ## Ausstattung im Hühnerstall
 
 [Spielcode 7eeced2ee90b](https://github.com/themakina/Bloom-Prosper/commit/7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b) · [Prüfstand 627a08f88779](https://github.com/themakina/Bloom-Prosper/commit/627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e) · [Vollständiger Prüflauf unter Linux](Tests31/Stallpflege-Linux.txt)

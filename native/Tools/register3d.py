@@ -1592,6 +1592,11 @@ LOG.update(Tuerspiel="Hofbild-Linux")  # ↳ Stammt aus demselben Lauf wie die S
 PROBE_TYPES.update(Tuerspiel="Spiel")  # ↳ Eine Probe im Client.
 EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, Weidenkorb links, frei von Stufe, Blumenkästen, Blumentopf und Kletterpflanze, getrennt, in der Grundfläche und nur an der eigenen Hütte")  # ↳ Nennt die geprüften Lageregeln.
 
+# BP-066.11: Börse im Tal. Kern und Fenster stammen aus demselben Linux-Lauf.
+LOG.update(Boersekern="Boerse-Linux", Boersespiel="Boerse-Linux")  # ↳ Kurse, Meldungen und Fenster der Börse stammen aus demselben Lauf.
+PROBE_TYPES.update(Boersekern="Kern", Boersespiel="Spiel")  # ↳ Trennt die Kursrechnung im Kern von der Bedienung im Fenster.
+EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen", Boersespiel="Talbote, Fenster mit Wochenmarkt und Meldungen, Anhalten, Fortsetzen, Hofsuche und Einschalten auf einem älteren Hof")  # ↳ Beschreibt den Umfang beider Belege.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

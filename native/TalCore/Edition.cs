@@ -16,6 +16,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben. Für Wetterlage und Jahreszeit weichen von hinten
             // zuerst die Erntezeile und dann die Zeile der Hofküche.
             var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
+            // Mit der Börse im Tal ersetzt die Börsenzeile die Preiszeile des Kerns, die immer zuerst steht (BP-066.11).
+            if(MarketLine() is {Length:>0} market&&news.Count>0)news[0]=market;  // ↳ Talindex und Anlass statt der größten Einzeländerung.
             int room=4-(dry!=""?1:0)-(season!=""?1:0);  // ↳ Zeilen, die neben Wetterlage und Jahreszeit frei bleiben.
             while(news.Count>room&&news.Count>2)news.RemoveAt(news.Count-2);  // ↳ Entfernt die Zeile vor dem Wetter, solange zu viele Zeilen da sind.
             // Die Wetterzeile des Kerns kennt keine Temperatur. Sie erscheint mit der Talprognose (BP-103.13).

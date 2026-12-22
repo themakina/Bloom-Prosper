@@ -315,7 +315,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Paper(){  // ↳ Definiert die Aktion Paper
         Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581);  // ↳ Ruft Side auf
         int y=231;  // ↳ Initialisiert y mit 231
+        string market=V.MarketLine();  // ↳ Börsenzeile, leer ohne laufende Börse (BP-066.11).
         foreach(var line in V.Edition()){  // ↳ Verarbeitet jedes line aus V.Edition()
+            if(market!=""&&line==market){  // ↳ Die Börsenzeile führt als Verweis zur Börse, der Anlass steht darunter.
+                LinkButton(Left,y-13,Span,27,V.MarketIndexLine,()=>App.Open("boerse"),size:16,control:"Börse im Tal",advice:"Kurse, Talindex und Marktmeldungen");  // ↳ Talindex mit Änderung zum Vortag.
+                T(V.MarketLead,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Anlass in einer Zeile, zu lange Texte werden gekürzt.
+            }  // ↳ Ende der Börsenzeile
             Hint(line,Left,y,Span,Ink,16,20);y+=49;  // ↳ Ruft Hint auf
         }  // ↳ Ende von Schleife über V.Edition()
         T("Hofrat für heute",Left,442,Span,21,Green,false,true);  // ↳ Zeichnet den Text „Hofrat für heute“
