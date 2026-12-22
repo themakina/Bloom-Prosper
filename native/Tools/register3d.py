@@ -1625,7 +1625,7 @@ LOG.update(Konkurrenzkern="Sammlung6-Linux", Konkurrenzspiel="Sammlung6-Linux") 
 PROBE_TYPES.update(Konkurrenzkern="Kern", Konkurrenzspiel="Spiel")  # ↳ Trennt die Wirtschaft der Betriebe im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nachbarhöfe, Saatgut aus eigener Kasse, Lieferungen ins Marktangebot, Ausweichen, Lagern, Schalter, Bloom World und beschädigte Kassen", Konkurrenzspiel="Gründungstag, Verweis aus der Börse, drei Karten mit Kasse, Feld und Preiswirkung, Breite aller Waren, Anhalten, Zulassen, Rückwege, Hofsuche und älterer Hof ohne Börse")  # ↳ Beschreibt den Umfang beider Belege.
 
-LOG.update(Dauerlaufkern="Festplatz-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
+LOG.update(Dauerlaufkern="Sammlung10-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.
 EVIDENCE.update(Dauerlaufkern="Ein wachsender neuer Hof mit Dorfleben, Talgeschichte, Hofpost und Bienenstand über ein Spieljahr mit Speichern und Laden an jedem Tag, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Kreuzungsrangkern="Sammlung4-Linux")  # ↳ Bindet die Rangfolgeprobe an den Lauf mit der Korrektur.
@@ -1639,7 +1639,7 @@ PROBE_TYPES.update(Zahlenkern="Kern", Zahlenspiel="Spiel")  # ↳ Trennt Rechenk
 EVIDENCE.update(Zahlenkern="Ein englisch eingestellter Rechner schreibt nach dem Start 9,8 h und 1,07 m/s, auch in Hintergrundaufgaben, Summen stehen mit Tausenderpunkt wie 10.777 m und 12.345 Stück geerntet, Gegenprobe ohne Umstellung 9.8 h.", Zahlenspiel="Das laufende Spiel rechnet mit deutschem Zahlenformat, die Hofübersicht zeigt 1.234 verkauft und 10.777 m zu Fuß.")  # ↳ Beschreibt die belegte Wirkung.
 
 # BP-088.01 und 088.02: Dorfkalender mit Festen, Markttag, Wanderhändler und Aufbau im Bild. Kern und Kalenderfenster stammen aus demselben Linux-Lauf.
-LOG.update(Dorflebenkern="Festplatz-Linux", Dorflebenspiel="Festplatz-Linux")  # ↳ Beide Belege des Dorflebens gehören zum selben Lauf.
+LOG.update(Dorflebenkern="Sammlung10-Linux", Dorflebenspiel="Sammlung10-Linux")  # ↳ Beide Belege des Dorflebens gehören zum selben Lauf.
 PROBE_TYPES.update(Dorflebenkern="Kern", Dorflebenspiel="Spiel")  # ↳ Trennt Kalender, Nachfrage und Stellplätze im Kern von der Bedienprobe mit Kalender und Festschmuck.
 EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost, Talbote, Gästetag, Haushalte auf eigenen Zellen, Speichern und Laden auf dem Weg zum Platz, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen einmal verlegt mit denselben Waren, Laden bytegenau und abgewiesene Kalender im Linux-Kern", Dorflebenspiel="Dorfkalender mit Hofpost, Posteingang, Talbote und Hofsuche als Zugang, Zeigen am Termin, Stände und Planwagen nach Uhrzeit, Festschmuck mit Mittelstück, verlegter Markttag in Hofpost und Kalender und Texte ohne Kürzung im Linux-Client")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 # BP-088.03: KI-Spielleitung für Markttage und Wanderhändler. Kern und Kalender stammen aus dem Linux-Lauf der Sammellandung 8.
@@ -1758,7 +1758,7 @@ LOG.update(Nutzenkern="Sammlung9-Linux", Nutzenspiel="Sammlung9-Linux", Zuchtker
 
 # BP-105.05 und BP-105.06: Ruhigere Fenster für Garten und Gießen. Die Gießkanne erklärt ihre vier Gießmengen beim Zeigen,
 # Wege in andere Fenster sind Verweise, Maße mit Malzeichen brechen nicht um. Die Lesbarkeitsprobe prüft das Maß mit.
-LOG.update(Gartenfensterspiel="Gartenfenster-Linux", Lesbarspiel="Gartenfenster-Linux")  # ↳ Bindet die neuen Fensterproben und die erweiterte Lesbarkeitsprobe an den Lauf.
+LOG.update(Gartenfensterspiel="Sammlung10-Linux", Lesbarspiel="Sammlung10-Linux")  # ↳ Bindet die neuen Fensterproben und die erweiterte Lesbarkeitsprobe an den Lauf.
 PROBE_TYPES.update(Gartenfensterspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Gartenfensterspiel="Gießkanne mit Erklärung je Gießmenge beim Zeigen, Rundung und Teilmengen im Hinweis von Regler und Mengenfeld, nur Morgenrunde oder Gartenroute und Punkte wählen als Platten, Wasserbuch als Verweis. Pflanzenbuch und Blattbild im Beetfenster, Sorten im Hofatlas und Krone & Standort am Obstbaum als Verweise. Gegenproben ohne Änderung scheitern, im Linux-Client ohne Bildausgabe", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
 
