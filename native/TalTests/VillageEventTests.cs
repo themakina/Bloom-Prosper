@@ -1,0 +1,289 @@
+using Bloom;  // ↳ Nutzt Ergebnisse und den Katalog des Kerns.
+namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
+
+// BP-088.01 · Dorfkalender mit Jahreszeitenfesten, BP-088.02 · Ereignisse für die Spielleitung. Die Probe prüft den
+// Katalog ohne Hof, einen Probenhof ohne Dorfleben (Valley.Create) und einen neuen Hof (Valley.NewFarm) über eine ganze
+// Jahreszeit: Planung durch eine Spielleitung mit allen Ablehnungsgründen, Hofpost am Vortag und am Tag, Talbote,
+// Gästetag und Lohnzettel, Wege der Haushalte zum Fest, Nachfrage für die Börse, das Frühlingsfest am Schautag, den
+// Dorfrat ohne Spielleitung, Speichern und Laden sowie abgewiesene Manipulationen im Spielstand.
+public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalender.
+{  // ↳ Beginn von VillageEventTests
+    static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Dorfleben · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
+    static void Yes(Result r)=>Check(r.Ok,r.Message);  // ↳ Der Befehl muss angenommen sein.
+    static void No(Result r,string reason,string what)=>Check(!r.Ok&&r.Message.Contains(reason,StringComparison.Ordinal),$"{what} · {r.Ok} · {r.Message}");  // ↳ Abgelehnt mit dem erwarteten Grund.
+    static Valley Reload(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Vergleicht die Speicherbytes nach dem Laden.
+    static int rejected;  // ↳ Zählt die abgewiesenen Gegenproben für die Ergebniszeile.
+    // Ein veränderter Spielstand muss beim Speichern mit dem Grund „Dorfkalender“ scheitern.
+    static void Rejected(Valley v,string what,Action<Valley> damage){  // ↳ Prüft eine Gegenprobe an einer geladenen Kopie.
+        var w=ValleyStore.Decode(ValleyStore.Encode(v));damage(w);  // ↳ Der geprüfte Hof bleibt unverändert.
+        try{ValleyStore.Encode(w);}  // ↳ Speichern prüft den ganzen Spielstand.
+        catch(InvalidDataException e){Check(e.Message.Contains("Dorfkalender"),what+" · aus anderem Grund abgewiesen · "+e.Message);rejected++;return;}  // ↳ Erwarteter Grund.
+        throw new InvalidOperationException("Dorfleben · Manipulation angenommen · "+what);  // ↳ Eine angenommene Manipulation ist ein Fehler.
+    }  // ↳ Ende von Rejected
+    static Bulletin[] Notes(Valley v,string start)=>v.Notices.Where(n=>n.Text.StartsWith(start,StringComparison.Ordinal)).ToArray();  // ↳ Meldungen mit diesem Anfang.
+    static void Night(Valley v){Yes(v.Finish());v.Observe();}  // ↳ Gewöhnlicher Tageswechsel mit Hofpost am Morgen.
+    static void Until(Valley v,int day){while(v.F.Day<day)Night(v);}  // ↳ Spielt bis zum Morgen des Tages.
+
+    public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
+    {  // ↳ Beginn von Run
+        rejected=0;  // ↳ Beginnt die Zählung neu.
+        Catalog();  // ↳ Feste Regeln ohne Hof.
+        Plain();  // ↳ Probenhof ohne Dorfleben.
+        var (planned,market,guests)=Season();  // ↳ Eine Jahreszeit auf einem neuen Hof.
+        int pieces=Stage();  // ↳ Aufbau im Bild auf drei Dorfplänen.
+        int moved=Shelter();  // ↳ Markttag weicht dem Regen aus.
+        Console.WriteLine($"OK DORFLEBEN · vier Jahreszeitenfeste am Schautag, Markttag und Wanderhändler mit Gästetag {market} %, Frühlingsfest {guests} %, " +  // ↳ Ergebniszeile für den Prüfstand.
+            $"Hofpost am Vortag und am Tag, Talbote, Wege zum Fest mit eigenem Platz je Haushalt, Nachfrage für die Börse, Dorfrat plant {planned} Termine in 4 Wochen, " +  // ↳ Nennt die Planung ohne Spielleitung.
+            $"Aufbau mit {pieces} Teilen auf 3 Dorfplänen ohne Wirkung auf den Spielstand, " +  // ↳ Girlanden, Mittelstück, Stände und Planwagen.
+            $"Markttag bei Regen einmal um {moved} Tage verlegt mit denselben Waren, Hofpost, Talbote und Händler am Gasthof, " +  // ↳ BP-088.04.
+            $"Probenhof ohne Dorfleben, Laden bytegenau und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
+    }  // ↳ Ende von Run
+
+    // Katalog: vier Feste in der Reihenfolge der Jahreszeiten, Waren der Saison ohne Rezept, Grenzen für Gästetag und Börse.
+    static void Catalog()  // ↳ Prüft den Katalog ohne Hof.
+    {  // ↳ Beginn von Catalog
+        var c=Valley.EventCatalog;  // ↳ Alle Arten.
+        Check(c.Length==6&&c.Select(s=>s.Key).Distinct().Count()==6&&c.Take(4).All(s=>s.Fixed&&s.Chance==0&&s.Gap==0)&&  // ↳ Prüft „Katalog“
+            c.Take(4).Select((s,i)=>s.Seasons.SequenceEqual([i])).All(x=>x)&&c.Skip(4).All(s=>!s.Fixed&&s.Chance is >0 and <100&&s.Gap>s.Days),"vier Feste, zwei wählbare Arten");  // ↳ Feste je Jahreszeit.
+        foreach(var s in c){  // ↳ Prüft jede Art.
+            Check(s.Guests is >Valley.GuestDayBase and <=Valley.GuestDayMost&&Valley.GuestCause(s.Name)&&s.Days is >=1 and <=3&&  // ↳ Gästetag und Anlass passen zu BP-094.13.
+                s.Open>=360&&s.Open<s.Close&&s.Close<=1220&&s.Push is >0 and <=Valley.StrongestEventPush&&s.Goods is >=1 and <=3&&  // ↳ Zeiten im Tagesablauf, Schub in der Grenze der Börse.
+                s.Place is "square" or "inn"&&s.Cause.Length is >0 and <=120&&s.Look.Length>0,"Grenzen · "+s.Key);  // ↳ Ort und Texte.
+            foreach(var k in s.Wares)  // ↳ Bevorzugte Waren.
+                Check(Valley.Content.Goods.TryGetValue(k,out var g)&&!Valley.Content.Recipe(k)&&g.Base>0&&s.Seasons.All(season=>g.Season.Contains(season)),"Ware außerhalb der Saison · "+s.Key+" · "+k);  // ↳ Nur Saisonware ohne Rezept.
+        }  // ↳ Ende von Schleife über c
+        Check(Valley.EventSpec("markttag") is {Kind:"market",Days:1}&&Valley.EventSpec("haendler") is {Kind:"visit",Days:2}&&Valley.EventSpec("x")==null,"Suche im Katalog");  // ↳ Prüft „Suche“
+    }  // ↳ Ende von Catalog
+
+    // Höfe aus Valley.Create bleiben ohne Dorfleben: kein Kalender, kein Gästetag, keine Hofpost, Dorfschau wie bisher.
+    static void Plain()  // ↳ Prüft einen Probenhof über den ersten Schautag.
+    {  // ↳ Beginn von Plain
+        var v=Valley.Create(263);v.BeginObserving();  // ↳ Probenhof wie in den übrigen Proben.
+        Check(!v.VillageLife&&v.EventCandidates(5).Count==0&&v.EventsAhead(1,30).Count==0&&v.NextFestival(1)==null&&v.EventLine()=="","Probenhof ohne Kalender");  // ↳ Prüft „ohne Kalender“
+        No(v.ScheduleEvent("markttag",5),"neuen Dorfplatz","Probenhof plant nicht");No(v.LeadEvents(true),"neuen Dorfplatz","Probenhof ohne Spielleitung");  // ↳ Befehle lehnen ab.
+        Until(v,v.F.Options.Length);  // ↳ Bis zum ersten Schautag.
+        Check(v.S.Events==null&&v.S.GuestDay==null&&Notes(v,"Dorfleben · ").Length==0&&Notes(v,"Dorfschau · Heute ist ").Single().Text.EndsWith("Hofchronik."),"Schautag ohne Fest");  // ↳ Dorfschau wie bisher.
+    }  // ↳ Ende von Plain
+
+    static (int planned,int market,int guests) Season()  // ↳ Spielt eine Jahreszeit auf einem neuen Hof.
+    {  // ↳ Beginn von Season
+        var v=Valley.NewFarm(7,"Probe",false);v.BeginObserving();  // ↳ Neuer Hof mit Dorfplatz.
+        int length=v.F.Options.Length;  // ↳ 14 Tage je Jahreszeit.
+        Check(v.VillageLife&&length==14&&v.S.Events==null,"neuer Hof mit Dorfleben");  // ↳ Prüft „neuer Hof“
+        // Kalender am ersten Tag: das Frühlingsfest am Schautag, sonst nichts.
+        var ahead=v.EventsAhead(1,length);  // ↳ Die erste Jahreszeit.
+        Check(ahead.Count==1&&ahead[0] is {Key:"fruehlingsfest",Start:14,By:"fest"}&&v.NextFestival(1)?.Start==14&&v.NextFestival(15)?.Key=="sommerfest"&&  // ↳ Prüft „Kalender“
+            v.EventOn(28)?.Key=="sommerfest"&&v.EventOn(42)?.Key=="erntedankfest"&&v.EventOn(56)?.Key=="lichtermarkt"&&v.EventOn(70)?.Key=="fruehlingsfest","Feste am Schautag");  // ↳ Ein Fest je Jahreszeit, dann von vorn.
+        // Vorschläge für die Spielleitung: erst ab übermorgen, höchstens zwei Wochen voraus, nicht am Fest und nicht daneben.
+        Check(v.EventCandidates(2).Count==0&&v.EventCandidates(16).Count==0&&v.EventCandidates(13).Count==0&&v.EventCandidates(15).Count==0,"Vorschläge im Fenster");  // ↳ Prüft „Fenster“
+        var options=v.EventCandidates(5);  // ↳ Tag 5 im Frühling.
+        Check(options.Select(o=>o.Key).SequenceEqual(["markttag","haendler"])&&options.All(o=>o.Start==5&&o.Effect.StartsWith("Haushalte ",StringComparison.Ordinal))&&  // ↳ Prüft „Vorschläge“
+            options[0].Effect.Contains("Lohn von auswärts 115 %")&&options[0].Effect.Contains("Nachfrage +3 % für "),"Vorschläge mit Wirkung · "+string.Join(" | ",options.Select(o=>o.Effect)));  // ↳ Wirkung in Worten.
+        var twin=Valley.NewFarm(7,"Probe",false);  // ↳ Gleiche Weltzahl.
+        Check(twin.EventCandidates(5).SequenceEqual(options)&&twin.VillageChoice(9)==v.VillageChoice(9)&&twin.EventWares(Valley.EventCatalog[0],14).SequenceEqual(v.EventWares(Valley.EventCatalog[0],14)),"gleiche Höfe, gleicher Kalender");  // ↳ Kein Hofzufall.
+        // Eine Spielleitung übernimmt. Ablehnungen nennen ihren Grund.
+        Yes(v.LeadEvents(true));Check(v.EventsLed&&v.S.Events is {Led:true,Planned.Count:0},"Spielleitung plant");  // ↳ Der Dorfrat schweigt jetzt.
+        No(v.ScheduleEvent("fruehlingsfest",5),"fest im Kalender","Fest nicht wählbar");No(v.ScheduleEvent("zirkus",5),"Unbekanntes","unbekannte Art");  // ↳ Feste und Fremdes.
+        No(v.ScheduleEvent("markttag",2),"frühestens in 2","zu früh");No(v.ScheduleEvent("markttag",16),"spätestens in 14","zu spät");  // ↳ Planungsfenster.
+        No(v.ScheduleEvent("markttag",13),"Am Tag 14 ist Frühlingsfest","Tag vor dem Fest");  // ↳ Ein freier Tag vor dem Fest.
+        Yes(v.ScheduleEvent("markttag",5));No(v.ScheduleEvent("haendler",6),"Am Tag 5 ist Markttag","freier Tag nach dem Markttag");  // ↳ Höchstens ein Termin je Tag, ein freier Tag dazwischen.
+        Yes(v.ScheduleEvent("haendler",7));No(v.ScheduleEvent("markttag",9),"Am Tag 8 ist Wanderhändler","freier Tag nach dem Händler");  // ↳ Der Händler bleibt zwei Tage.
+        No(v.ScheduleEvent("markttag",10),"höchstens alle 6 Tage","Abstand zweier Markttage");Yes(v.ScheduleEvent("markttag",11));  // ↳ Sechs Tage Abstand genügen.
+        Check(v.S.Events!.Planned.Select(p=>(p.Key,p.Start,p.Booked,p.By)).SequenceEqual([("markttag",5,1,"leitung"),("haendler",7,1,"leitung"),("markttag",11,1,"leitung")]),"drei Termine im Spielstand");  // ↳ Geordnet mit Herkunft.
+        v=Reload(v);v.BeginObserving();  // ↳ Termine überstehen Speichern und Laden bytegenau.
+        var plain=Valley.NewFarm(7,"Probe",false);Yes(plain.LeadEvents(true));plain.BeginObserving();  // ↳ Dieselbe Welt ohne Termin als Vergleich für die Nachfrage.
+        // Nachfrage für die Börse: je Termin und Tag, mit Restdauer. Der Kalender ändert keinen Preis.
+        var quotes=v.F.Market.ToDictionary(x=>x.Key,x=>x.Value.Interest);  // ↳ Marktlage vor der Abfrage.
+        var five=v.EventMarket(5);var seven=v.EventMarket(7);var eight=v.EventMarket(8);var fest=v.EventMarket(14);  // ↳ Markttag, Händler an zwei Tagen, Fest.
+        Check(five.Count==2&&five.All(x=>x is {Permille:30,Start:5,Days:1,Cause:"Markttag"})&&five.Select(x=>x.Ware).Distinct().Count()==2&&v.EventMarket(6).Count==0&&  // ↳ Prüft „Nachfrage“
+            seven.Count==1&&seven[0] is {Permille:45,Start:7,Days:2,Cause:"Wanderhändler"}&&eight.Single()==seven[0] with{Days=1}&&  // ↳ Restdauer am zweiten Tag.
+            fest.Count==2&&fest.All(x=>x.Permille==40&&Valley.EventCatalog[0].Wares.Contains(x.Ware))&&  // ↳ Festwaren aus der Frühlingsliste.
+            five.Concat(seven).All(x=>!Valley.Content.Recipe(x.Ware)&&Valley.Content.Goods[x.Ware].Season.Contains(0))&&  // ↳ Saisonware ohne Rezept.
+            v.F.Market.All(x=>quotes[x.Key]==x.Value.Interest),"Nachfrage · "+string.Join(", ",five.Concat(seven).Concat(fest).Select(x=>x.Ware+" "+x.Permille)));  // ↳ Kein Preis geändert.
+        Check(five.All(x=>v.CalendarDemand(x.Ware,5)==30)&&seven.All(x=>v.CalendarDemand(x.Ware,7)==45)&&v.CalendarDemand(five[0].Ware,6)==0,"Börse nimmt den Schub der Termine auf");  // ↳ Haken CalendarPush (BP-066.11): Markttag 30 ‰, Händler 45 ‰, am Tag danach nichts.
+        // Vortag: Hofpost und Talbote kündigen den Markttag an.
+        Until(v,4);  // ↳ Morgen von Tag 4.
+        var eve=Notes(v,"Dorfleben · Morgen ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr. Gefragt sind ");  // ↳ Was, wo und wann zuerst, dann die Waren.
+        Check(eve.Length==1&&eve[0] is {Day:4,Kind:BulletinKind.Market,Path:"events",Read:false}&&  // ↳ Prüft „Vortag“
+            eve[0].Text.EndsWith(". Nachbarhöfe bauen ihre Marktstände auf. Gäste von auswärts bringen den Haushalten mehr Lohn.")&&  // ↳ Anlass und Gäste am Ende.
+            v.Edition().Contains("Dorfleben · Morgen Markttag auf dem Dorfplatz, 8 bis 13 Uhr")&&v.Edition().Count()<=4&&v.S.GuestDay==null,"Vortag · "+eve.FirstOrDefault()?.Text);  // ↳ Talbote mit höchstens vier Zeilen.
+        // Markttag: Gästetag, Meldung, Talbote und Haushalte auf dem Platz.
+        Night(v);  // ↳ Morgen von Tag 5.
+        var today=Notes(v,"Dorfleben · Heute ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr.");  // ↳ Meldung am Tag.
+        Check(v.GuestDayTonight==115&&v.S.GuestDay is {Day:5,Percent:115,Cause:"Markttag"}&&today.Length==1&&today[0].Day==5&&v.StillCurrent(today[0])&&!v.StillCurrent(eve[0])&&  // ↳ Prüft „Markttag“
+            v.EventToday?.Key=="markttag"&&v.Edition().Contains("Dorfleben · Heute Markttag auf dem Dorfplatz, 8 bis 13 Uhr"),"Markttag · "+v.GuestDayTonight);  // ↳ Gästetag und Zeile des Talboten.
+        // Nachfrage am Markttag: Nur die gefragten Waren und ihr Eingekochtes steigen um den Schub, im Band der Anfragen.
+        Until(plain,5);  // ↳ Vergleichshof am selben Morgen.
+        var lifted=five.Select(x=>x.Ware).ToHashSet();  // ↳ Gefragte Waren des Markttags.
+        static string Ware(string k)=>Valley.Content.Recipe(k)?Valley.Content.Goods[k].Input:k;  // ↳ Eingekochtes zählt über seine Zutat.
+        var moved=v.F.Market.Where(x=>x.Value.Interest!=plain.F.Market[x.Key].Interest).Select(x=>x.Key).ToArray();  // ↳ Waren mit anderer Nachfrage als ohne Termin.
+        Check(moved.All(k=>lifted.Contains(Ware(k)))&&lifted.All(w=>Math.Abs(v.F.Market[w].Interest-Math.Clamp(plain.F.Market[w].Interest*1.03,.82,1.18))<1e-12)&&  // ↳ Prüft „Nachfrage“
+            v.F.Market.Where(x=>lifted.Contains(Ware(x.Key))).All(x=>x.Value.Interest==v.F.Market[Ware(x.Key)].Interest&&x.Value.Interest is >=.82 and <=1.18),  // ↳ Eingekochtes folgt, alles im Band.
+            "Nachfrage am Markttag · "+string.Join(", ",lifted.Select(w=>$"{w} {plain.F.Market[w].Interest:0.000}→{v.F.Market[w].Interest:0.000}")));  // ↳ Nennt vorher und nachher.
+        int square=Gathered(v,630,"Markttag auf dem Dorfplatz");  // ↳ Haushalte um halb elf auf dem Platz.
+        Check(square>=3&&v.Buyers.Count(v.AtEvent)==square,$"Haushalte auf dem Markttag · {square} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte sind da, AtEvent zählt dieselben.
+        Check(Gathered(v,830,"Markttag auf dem Dorfplatz")==0&&!v.Buyers.Any(v.AtEvent),"nach dem Markttag wieder im Alltag");  // ↳ Um 13:50 Uhr ist der Markt vorbei, auch mit persönlicher Verschiebung.
+        Night(v);  // ↳ Morgen von Tag 6.
+        Check(v.Buyers.All(a=>a.LastPay is {Day:5,Boost:115})&&v.S.GuestDay==null&&v.GuestDayTonight==Valley.GuestDayBase,"Lohnzettel mit Gästetag 115 %");  // ↳ Die Nacht wendet den Gästetag einmal an.
+        Check(Notes(v,"Dorfleben · Morgen kommt der Wanderhändler für 2 Tage zum Gasthof, jeweils von 9 bis 17 Uhr. Gefragt ist ").Single().Day==6,"Vortag des Händlers");  // ↳ Ankündigung am Vortag.
+        Night(v);  // ↳ Morgen von Tag 7.
+        Check(v.GuestDayTonight==110&&Notes(v,"Dorfleben · Heute kommt der Wanderhändler für 2 Tage zum Gasthof").Single().Day==7&&  // ↳ Prüft „Händler“
+            v.Edition().Contains("Dorfleben · Heute Wanderhändler am Gasthof, 9 bis 17 Uhr"),"erster Tag des Händlers");  // ↳ Gästetag und Talbote.
+        int cart=Gathered(v,720,"Wanderhändler am Gasthof");  // ↳ Mittags am Planwagen.
+        Check(cart>=3,$"Haushalte am Planwagen · {cart} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte sind da.
+        Night(v);  // ↳ Morgen von Tag 8.
+        Check(v.GuestDayTonight==110&&Notes(v,"Dorfleben · Heute kommt der Wanderhändler").Length==1&&v.EventToday is {Start:7,Key:"haendler"},"zweiter Tag des Händlers");  // ↳ Keine zweite Meldung.
+        v.F.Weather="rain";  // ↳ Probe: Regen am zweiten Tag.
+        int dry=Gathered(v,780,"Wanderhändler im Gasthof");  // ↳ Bei Regen trifft sich das Dorf drinnen.
+        Check(dry>=3&&v.Buyers.Count(v.AtEvent)==dry,$"Regen · {dry} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die Haushalte gehen in den Gasthof, auch dort zählen sie als dabei.
+        // Am Vortag des Schautags nennt die Dorfschau das Fest, eine eigene Meldung gibt es nicht.
+        Until(v,13);  // ↳ Morgen von Tag 13.
+        var show=Notes(v,"Dorfschau · Morgen ist Frühjahrsschau · ").Single();  // ↳ Ankündigung der Dorfschau.
+        Check(show.Text.EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen.")&&Notes(v,"Dorfleben · ").All(n=>n.Day!=13)&&  // ↳ Prüft „Fest am Vortag“
+            v.Buyers.All(a=>a.LastPay is {Day:12,Boost:null}),"Fest in der Ankündigung · "+show.Text);  // ↳ Tag 12 ohne Gästetag.
+        Night(v);  // ↳ Morgen von Tag 14, Schautag.
+        Check(v.GuestDayTonight==125&&v.S.GuestDay is {Cause:"Frühlingsfest"}&&Notes(v,"Dorfschau · Heute ist Frühjahrsschau · ").Single().Text.Contains("Dazu ist Frühlingsfest")&&  // ↳ Prüft „Fest“
+            v.Edition().Contains("Dorfleben · Heute Frühlingsfest mit Frühjahrsschau auf dem Dorfplatz, 14 bis 20 Uhr"),"Frühlingsfest am Schautag");  // ↳ Gästetag und Talbote.
+        int festival=Gathered(v,930,"Frühlingsfest auf dem Dorfplatz");  // ↳ Nachmittags auf dem Platz.
+        Check(festival>=3,$"Haushalte beim Fest · {festival} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte feiern mit.
+        int guests=v.GuestDayTonight;  // ↳ Gästetag des Fests für die Ergebniszeile.
+        // Der Dorfrat übernimmt wieder und plant vier Wochen lang ohne Spielleitung.
+        Yes(v.LeadEvents(false));Check(!v.EventsLed&&v.S.Events is {Led:false},"Dorfrat plant wieder");  // ↳ Geplante Termine bleiben.
+        int from=v.F.Day;  // ↳ Beginn der Rückschau.
+        Until(v,from+28);  // ↳ Vier Wochen.
+        var council=v.S.Events?.Planned.Where(p=>p.By=="dorf").ToList()??[];  // ↳ Termine des Dorfrats.
+        Check(council.Count>=2&&council.All(p=>p.Start==p.Booked+Valley.EventPlanAhead&&p.Booked>from)&&  // ↳ Prüft „Dorfrat“
+            council.All(p=>v.EventOn(p.Start)?.By=="dorf"),"Dorfrat plant · "+string.Join(", ",council.Select(p=>p.Key+" "+p.Start)));  // ↳ Vier Tage voraus.
+        v=Reload(v);  // ↳ Kalender des Dorfrats bytegenau.
+        Damage(v);  // ↳ Manipulationen am Spielstand.
+        return (council.Count,115,guests);  // ↳ Zahlen für die Ergebniszeile.
+    }  // ↳ Ende von Season
+
+    // Spielt bis zur Spielminute minute und zählt die Haushalte, deren Aufenthalt den Grund reason nennt.
+    static int Gathered(Valley v,int minute,string reason){  // ↳ Nur am selben Tag.
+        Check(v.F.Minutes<=minute,$"Uhrzeit {v.F.Minutes} liegt nach {minute}");  // ↳ Die Probe spielt vorwärts.
+        v.Advance((minute-v.F.Minutes)/Valley.ClockRate);  // ↳ Zeitsprung in Spielminuten.
+        var here=v.Buyers.Where(a=>v.Whereabouts(a)==reason).ToArray();  // ↳ Haushalte am Ziel.
+        Check(reason.EndsWith(" im Gasthof",StringComparison.Ordinal)||here.Select(a=>a.At).Distinct().Count()==here.Length,  // ↳ Draußen steht jeder Haushalt auf einer eigenen Zelle.
+            $"eigener Platz je Haushalt · {reason} · "+string.Join(" | ",here.Select(a=>$"{a.Id} {a.At}")));  // ↳ Nennt Haushalt und Zelle.
+        return here.Length;  // ↳ Zahl der Haushalte am Ziel.
+    }  // ↳ Ende von Gathered
+
+    // Aufbau im Bild (BP-088.01): Der Kern wählt Girlanden, Mittelstück, Marktstände und Planwagen. Sie stehen auf freiem
+    // Rasen oder im Beet des Dorfs, nie auf Wegen, vor Türen oder dort, wo Haushalte am Termin stehen, halten Abstand zu
+    // Kronen, Laternen, Wänden und Girlanden, sind auf gleichen Höfen gleich und ändern den Spielstand nicht.
+    static int Stage()  // ↳ Liefert die Zahl der aufgebauten Teile.
+    {  // ↳ Beginn von Stage
+        var plain=Valley.Create(263);  // ↳ Probenhof ohne Dorfleben.
+        var loose=new ValleyEventDate(Valley.EventSpec("markttag")!,5,"leitung",[]);  // ↳ Markttag ohne Kalender.
+        Check(plain.EventStage(loose).Count==0&&plain.EventGarlands(loose).Count==0,"Probenhof ohne Aufbau");  // ↳ Alte Höfe bleiben ungeschmückt.
+        int pieces=0;  // ↳ Aufgebaute Teile aller Höfe.
+        foreach(uint seed in new uint[]{7,263,9331}){  // ↳ Drei Dorfpläne.
+            Valley Farm(){var w=Valley.NewFarm(seed,"Probe",false);Yes(w.LeadEvents(true));Yes(w.ScheduleEvent("markttag",3));Yes(w.ScheduleEvent("haendler",5));return w;}  // ↳ Hof mit Markttag und Händler.
+            var v=Farm();v.BeginObserving();  // ↳ Hof der Probe.
+            var bytes=ValleyStore.Encode(v);  // ↳ Spielstand vor dem Aufbau.
+            var fest=v.NextFestival(1)!;var market=v.EventOn(3)!;var cart=v.EventOn(5)!;  // ↳ Frühlingsfest, Markttag und Händler.
+            var sites=new Dictionary<Cell,Site>();  // ↳ Erster Bau je Zelle wie im Kern.
+            foreach(var s in v.S.Sites)foreach(var c in s.Cells())sites.TryAdd(c,s);  // ↳ Belegte Zellen.
+            static bool Tree(Site s)=>s.Kind is "wood" or "apple";static bool Lamp(Site s)=>s.Kind is "lantern" or "lamp";  // ↳ Kronen und Masten.
+            static bool House(Site s)=>s.Solid&&(s.W>1||s.D>1)&&!Tree(s);  // ↳ Gebäude mit Wänden.
+            var doors=v.S.Sites.Where(s=>s.Solid&&(s.W>1||s.D>1)).SelectMany(s=>new[]{s.Door,s.Door.Offset(1,0),s.Door.Offset(-1,0),s.Door.Offset(0,1),s.Door.Offset(0,-1)}).ToHashSet();  // ↳ Türen mit Zugang.
+            double Near(double x,double z,Func<Site,bool> kind)=>v.S.Sites.Where(kind).SelectMany(s=>s.Cells()).Select(c=>Math.Sqrt(Math.Pow(x-c.X-.5,2)+Math.Pow(z-c.Z-.5,2))).DefaultIfEmpty(double.MaxValue).Min();  // ↳ Abstand zur nächsten Zelle.
+            bool Lawn(Cell c)=>c.Inside&&!sites.ContainsKey(c)&&v.Map.Free(c)&&!doors.Contains(c);  // ↳ Freier Rasen ohne Tür.
+            static Cell At(double x,double z)=>new((int)Math.Floor(x),(int)Math.Floor(z));  // ↳ Zelle unter einem Punkt.
+            // Girlanden nur am Dorfplatz, zwischen Dorflaternen mit höchstens 14 Metern Spannweite.
+            var garlands=v.EventGarlands(fest);  // ↳ Laternenpaare am Platz.
+            Check(garlands.Count>=1&&garlands.All(g=>g.From.Owner==1&&g.To.Owner==1&&g.From.Kind=="lantern"&&g.To.Kind=="lantern"&&Math.Sqrt(Math.Pow(g.From.X-g.To.X,2)+Math.Pow(g.From.Z-g.To.Z,2))<=14)&&  // ↳ Prüft „Girlanden“
+                v.EventGarlands(market).Select(g=>(g.From.Id,g.To.Id)).SequenceEqual(garlands.Select(g=>(g.From.Id,g.To.Id)))&&v.EventGarlands(cart).Count==0,$"Girlanden · {seed} · {garlands.Count}");  // ↳ Dorfplatz ja, Gasthof nein.
+            // Mittelstück im Beet des Dorfs oder auf Rasen, fern von Kronen, Laternen, Wänden und Girlanden.
+            var mast=v.EventStage(fest);  // ↳ Mittelstück des Fests.
+            Check(mast.Count==1&&mast[0].Kind=="mast",$"Mittelstück · {seed} · {mast.Count}");  // ↳ Genau eins.
+            var m=mast[0];var mc=At(m.X,m.Z);  // ↳ Mitte und Zelle.
+            Check((Lawn(mc)||sites.GetValueOrDefault(mc) is {Kind:"border",Owner:1}&&!doors.Contains(mc))&&Near(m.X,m.Z,Tree)>=Valley.StageTree&&Near(m.X,m.Z,Lamp)>=Valley.StageLantern&&  // ↳ Prüft „Mittelstück“
+                Near(m.X,m.Z,House)>=Valley.StageHouse&&garlands.All(g=>Line(m.X,m.Z,g.From,g.To)>=Valley.StageGarland),$"Platz des Mittelstücks · {seed} · {m}");  // ↳ Nennt den Platz.
+            // Drei Marktstände auf Rasen, jeder mit einem Weg vor der Theke.
+            var stands=v.EventStage(market);  // ↳ Marktstände.
+            Check(stands.Count==3&&stands.All(p=>p.Kind=="stand")&&stands.Select(p=>At(p.X,p.Z)).Distinct().Count()==3,$"drei Stände · {seed} · {stands.Count}");  // ↳ Drei eigene Zellen.
+            foreach(var p in stands){  // ↳ Jeder Stand.
+                var c=At(p.X,p.Z);var (dx,dz)=p.Degrees switch{0=>(0,1),90=>(-1,0),180=>(0,-1),_=>(1,0)};  // ↳ Zelle und Blickrichtung.
+                Check(Lawn(c)&&sites.GetValueOrDefault(c.Offset(dx,dz)) is {Kind:"path"}&&Near(p.X,p.Z,Tree)>=Valley.StallTree&&Near(p.X,p.Z,Lamp)>=Valley.StallTree&&  // ↳ Prüft „Stand“
+                    garlands.All(g=>Line(p.X,p.Z,g.From,g.To)>=Valley.StallGarland),$"Platz eines Stands · {seed} · {p}");  // ↳ Nennt den Stand.
+            }  // ↳ Ende von Schleife über stands
+            // Planwagen auf drei Rasenzellen: zwei für den Wagen, dahinter die Deichsel beim lokalen −X.
+            var wagon=v.EventStage(cart);  // ↳ Planwagen am Gasthof.
+            Check(wagon.Count==1&&wagon[0].Kind=="wagen",$"Planwagen · {seed} · {wagon.Count}");  // ↳ Genau einer.
+            var w0=wagon[0];var (ux,uz)=w0.Degrees switch{0=>(1,0),90=>(0,1),180=>(-1,0),_=>(0,-1)};  // ↳ Lokales +X des Wagens.
+            var cells=new[]{At(w0.X+ux*.5,w0.Z+uz*.5),At(w0.X-ux*.5,w0.Z-uz*.5),At(w0.X-ux*1.5,w0.Z-uz*1.5)};  // ↳ Wagenzellen und Deichsel.
+            Check(cells.All(Lawn)&&cells.Distinct().Count()==3&&Near(w0.X,w0.Z,Tree)>=2&&Near(w0.X,w0.Z,Lamp)>=1.5,$"Platz des Wagens · {seed} · {w0}");  // ↳ Nennt den Wagen.
+            // Gleiche Höfe zeigen denselben Aufbau, und der Aufbau ändert den Spielstand nicht.
+            var twin=Farm();  // ↳ Gleiche Weltzahl und Termine.
+            Check(twin.EventStage(fest).SequenceEqual(mast)&&twin.EventStage(market).SequenceEqual(stands)&&twin.EventStage(cart).SequenceEqual(wagon)&&  // ↳ Prüft „gleicher Aufbau“
+                ValleyStore.Encode(v).AsSpan().SequenceEqual(bytes),$"gleicher Aufbau ohne Wirkung · {seed}");  // ↳ Kein Zufall, kein Spielstand.
+            // Am Termin stehen die Haushalte neben dem Aufbau, jeder auf einer eigenen Zelle. Sagt der Wetterbericht für den
+            // Markttag Regen an, verlegt das Dorf ihn (BP-088.04), dann folgt die Probe ihm an seinen neuen Tag.
+            Until(v,2);int marketDay=v.EventsAhead(2,20).First(e=>e.Key=="markttag").Start;  // ↳ Am Vorabend steht der Tag fest.
+            var taken=stands.Select(p=>At(p.X,p.Z)).Append(mc).ToHashSet();  // ↳ Zellen der Stände und des Mittelstücks.
+            void Square(){v.F.Weather="sun";int square=Gathered(v,630,"Markttag auf dem Dorfplatz");  // ↳ Vormittags auf dem Platz, trocken wie an den meisten Tagen.
+                Check(square>=3&&v.Buyers.Where(v.AtEvent).All(a=>!taken.Contains(a.At)),$"Haushalte neben den Ständen · {seed} · {square} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));}  // ↳ Niemand steht im Stand.
+            void Inn(){v.F.Weather="sun";int inn=Gathered(v,720,"Wanderhändler am Gasthof");  // ↳ Mittags am Wagen, ebenfalls trocken.
+                Check(inn>=3&&v.Buyers.Where(v.AtEvent).All(a=>!cells.Contains(a.At)),$"Haushalte am Wagen · {seed} · {inn}");}  // ↳ Niemand steht im Wagen.
+            if(marketDay<5){Until(v,marketDay);Square();Until(v,5);Inn();}else{Until(v,5);Inn();Until(v,marketDay);Square();}  // ↳ In der Reihenfolge der Tage.
+            pieces+=garlands.Count+mast.Count+stands.Count+wagon.Count;  // ↳ Zählt Girlanden, Mittelstück, Stände und Wagen.
+        }  // ↳ Ende von Schleife über Dorfpläne
+        return pieces;  // ↳ Für die Ergebniszeile.
+    }  // ↳ Ende von Stage
+    // Regen am Vorabend (BP-088.04): Ein Markttag weicht einmal auf den ersten Tag aus, den auch die Planung erlaubt, und
+    // behält seine Waren. Hofpost, Talbote und Nachfrage folgen dem neuen Tag, der Wanderhändler am Gasthof bleibt, ein
+    // zweiter Regen verlegt nicht noch einmal, Laden bleibt bytegenau, und verfälschte Verschiebungen weist das Speichern ab.
+    static int Shelter()  // ↳ Liefert, um wie viele Tage der Markttag auswich.
+    {  // ↳ Beginn von Shelter
+        var v=Valley.NewFarm(7,"Probe",false);v.BeginObserving();Yes(v.LeadEvents(true));  // ↳ Weltzahl 7 sagt für Tag 3 Regen an; ohne Dorfrat plant nur die Probe.
+        Yes(v.ScheduleEvent("markttag",3));Yes(v.ScheduleEvent("haendler",5));  // ↳ Markttag vor dem zweitägigen Händler.
+        var wares=v.EventOn(3)!.Wares;  // ↳ Angekündigte Waren.
+        Night(v);  // ↳ Tag 2, Vorabend des Markttags.
+        bool forecast=v.EventOn(3)==null;  // ↳ Hat der Wetterbericht den Markttag beim Tageswechsel schon verlegt?
+        if(!forecast){v.F.Forecast="rain";v.ShelterEvents();}  // ↳ Sonst Regen für die Probe ansagen.
+        // Tag 4 grenzt an den Händler, 5 und 6 sind belegt, 7 grenzt an den zweiten Händlertag, also Tag 8.
+        Check(v.EventOn(3)==null&&v.EventOn(8) is {Key:"markttag",From:3,Moved:true} moved&&moved.Wares.SequenceEqual(wares)&&  // ↳ Prüft „verlegt“
+            v.EventMarket(3).Count==0&&v.EventMarket(8).Select(p=>p.Ware).SequenceEqual(wares),"Markttag verlegt · "+string.Join(" | ",v.EventsAhead(1,20).Select(e=>$"{e.Key} {e.Start} {e.From}")));  // ↳ Nennt den Kalender.
+        string text=v.EventNotice()??"";var note=Notes(v,"Dorfleben · Markttag verlegt");  // ↳ Meldung des Tages und Hofpost am Vorabend.
+        Check(text.StartsWith("Dorfleben · Markttag verlegt: Für morgen ist Regen angesagt. Neuer Termin in 6 Tagen auf dem Dorfplatz von 8 bis 13 Uhr.",StringComparison.Ordinal)&&  // ↳ Was, warum und wann neu.
+            (!forecast||note.Length==1&&note[0].Text==text),$"Hofpost zur Verschiebung · {forecast} · {text}");  // ↳ Beim echten Tageswechsel steht sie in der Hofpost.
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Gespeichert und geladen.
+        Check(ValleyStore.Encode(copy).AsSpan().SequenceEqual(ValleyStore.Encode(v))&&copy.EventOn(8)?.From==3,"Verschiebung im Spielstand");  // ↳ Bytegenau mit früherem Tag.
+        PlannedEvent Shifted(Valley w)=>w.S.Events!.Planned.Find(p=>p.From>0)!;  // ↳ Verschobener Termin der Kopie.
+        void Put(Valley w,PlannedEvent p){var b=w.S.Events!.Planned;b[b.FindIndex(x=>x.Key==p.Key)]=p;}  // ↳ Ersetzt den Termin derselben Art.
+        Rejected(v,"Händler verschoben",w=>Put(w,w.S.Events!.Planned.Find(p=>p.Key=="haendler")! with{From=4}));  // ↳ Nur Termine im Freien weichen aus.
+        Rejected(v,"verschoben auf denselben Tag",w=>Put(w,Shifted(w) with{From=8}));  // ↳ Der neue Tag liegt nach dem alten.
+        Rejected(v,"Verschiebung in der Zukunft",w=>Put(w,Shifted(w) with{From=4}));  // ↳ Verlegt wird am Vorabend, nicht vorher.
+        Until(v,4);v.F.Forecast="rain";v.ShelterEvents();  // ↳ Probe: Regen vor dem Händler.
+        Check(v.EventOn(5) is {Key:"haendler",Moved:false},"Händler bleibt am Gasthof");  // ↳ Der Gasthof hat ein Dach.
+        Until(v,7);v.F.Forecast="rain";v.ShelterEvents();  // ↳ Probe: Regen auch am neuen Vorabend.
+        Check(v.EventOn(8) is {From:3}&&v.EventLine()=="Dorfleben · Morgen Markttag auf dem Dorfplatz, 8 bis 13 Uhr, verlegt","einmal verschoben · "+v.EventLine());  // ↳ Talbote nennt die Verschiebung.
+        return 8-3;  // ↳ Tage zwischen altem und neuem Termin.
+    }  // ↳ Ende von Shelter
+
+    // Abstand eines Punkts zur Girlande zwischen zwei Laternen im Grundriss.
+    static double Line(double x,double z,Site a,Site b){  // ↳ Nächster Punkt auf der Strecke.
+        double dx=b.X-a.X,dz=b.Z-a.Z,t=Math.Clamp(((x-a.X)*dx+(z-a.Z)*dz)/(dx*dx+dz*dz),0,1);  // ↳ Lage auf der Strecke.
+        return Math.Sqrt(Math.Pow(x-a.X-t*dx,2)+Math.Pow(z-a.Z-t*dz,2));  // ↳ Abstand.
+    }  // ↳ Ende von Line
+
+    // Gegenproben: Jede Manipulation am Kalender muss beim Speichern abgewiesen werden.
+    static void Damage(Valley v)  // ↳ Arbeitet an Kopien des Hofs.
+    {  // ↳ Beginn von Damage
+        Check(v.S.Events is {Planned.Count:>=2},"Kalender für Gegenproben");  // ↳ Mindestens zwei Termine.
+        PlannedEvent First(Valley w)=>w.S.Events!.Planned[0];  // ↳ Erster Termin der Kopie.
+        void Swap(Valley w,PlannedEvent p)=>w.S.Events!.Planned[0]=p;  // ↳ Ersetzt den ersten Termin.
+        Rejected(v,"unbekannte Art",w=>Swap(w,First(w) with{Key="zirkus"}));  // ↳ Nur Arten aus dem Katalog.
+        Rejected(v,"Fest als Termin",w=>Swap(w,First(w) with{Key="fruehlingsfest"}));  // ↳ Feste stehen fest im Kalender.
+        Rejected(v,"fremde Herkunft",w=>Swap(w,First(w) with{By="spieler"}));  // ↳ Nur Dorfrat und Spielleitung.
+        Rejected(v,"zu kurzer Vorlauf",w=>Swap(w,First(w) with{Start=First(w).Booked+1}));  // ↳ Frühestens übermorgen.
+        Rejected(v,"Planung in der Zukunft",w=>Swap(w,First(w) with{Booked=w.F.Day+1}));  // ↳ Kein Planungstag nach heute.
+        Rejected(v,"doppelter Termin",w=>w.S.Events!.Planned.Insert(0,First(w)));  // ↳ Höchstens ein Termin je Tag.
+        Rejected(v,"zu voller Kalender",w=>{for(int i=0;i<Valley.MostEvents;i++)w.S.Events!.Planned.Add(w.S.Events.Planned[^1] with{Start=w.S.Events.Planned[^1].Start+3});});  // ↳ Höchstens MostEvents Termine.
+        Rejected(v,"ungeordnet",w=>w.S.Events!.Planned.Reverse());  // ↳ Nach erstem Tag geordnet.
+        var plain=Valley.Create(263);  // ↳ Probenhof ohne Dorfleben.
+        Rejected(plain,"Kalender ohne Dorfleben",w=>w.S.Events=new(){Led=true});  // ↳ Nur Höfe mit dem neuen Dorfplatz.
+    }  // ↳ Ende von Damage
+}  // ↳ Ende von VillageEventTests

@@ -1,5 +1,5 @@
 BLOOM & PROSPER   /   DEINE WELT, DEIN HOF
-Version 1.5.0.0 • Windows x64 • 20. Dezember 2026
+Version 1.6.0.0 • Windows x64 • 21. Dezember 2026
 
 Entpacke den ganzen Ordner. Starte BloomAndProsper.exe neben der PCK-Datei
 und dem Datenordner. Du brauchst weder SDK noch Browser, Konto, Internet
@@ -247,7 +247,7 @@ Kultur, Abstand und Saatgut wählen
 ----------------------------------
 
 Öffne unter „Saatgut“ oder „Handel“ das Pflanzenbuch. „Im Spiel“ zeigt die
-30 Beetkulturen und den Apfelbaum, „Alle anzeigen“ auch die
+35 Beetkulturen und sechs Obstarten, „Alle anzeigen“ auch die
 Nachschlageeinträge. Die Suche versteht zum Beispiel „Beta vulgaris“. Merke
 Mangold zum Vergleich und wähle Rote Bete. Vergleiche Nachschnitt, Reife,
 Mindestfeuchte und den Erlös der ersten Ernte bei heutiger Marktlage. Im
@@ -344,7 +344,7 @@ du vor der Pflege, wie viel Befall voraussichtlich bleibt.
 
 Standort, Pflanzenverlauf und alle Pflegearbeiten bleiben ohne Modell
 zugänglich. Für eine Teilgabe wähle „Gießen“ und „Liter je Beet“. Der Zugang
-zum Pflanzenrat in der Entwicklungsversion steht in Abschnitt 11.
+zum Pflanzenrat steht in Abschnitt 11.
 
 Vergleiche im Hofrat die Beetnummern. Die Wasserhilfe kann dich zu einem
 anderen trockenen Beet führen. Düngt die Aushilfe bereits das erste Beet,
@@ -1183,8 +1183,18 @@ starten“ erlaubt den Abruf fehlender Dateien. Sind sie schon vorhanden,
 wähle „Offline starten“. Mit „Dienst beenden“ stoppst du den vom Spiel
 gestarteten Dienst. Für GPU oder Hybrid brauchst du einen eigenen Server.
 
-Nach erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung
-automatisch. Prüfe die Gerätefreigabe unter „Verbindung“. Für den
+Die Einrichtung im Spiel sucht das CPU-Archiv und die Modelldateien in
+%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle. Gib diesen Pfad im Explorer
+ein. Hast du den manuellen Starter ohne -Ordner verwendet, liegen die
+Dateien im Ordner Lokale-Modelle neben dem Skript. Kopiere die passende ZIP
+und alle zugehörigen GGUF-Dateien in den Spielordner für Modelle. Lass
+die ZIP gepackt. Wähle dasselbe CPU-Profil und „Offline starten“.
+
+Startet das Spiel den CPU-Dienst selbst, speichert es nach erfolgreicher
+Prüfung die Verbindung. Bei einem bereits laufenden Dienst bleibt dein
+Profil erhalten. Prüfe unter „Verbindung“ Kennung, Port und Freigabe.
+Wähle unter „Leistung und Test“ die passende Hardware für deinen Dienst
+und bestätige mit „Geräteprofil speichern“. Für den
 Pflanzenrat wähle unter „Bereiche“ bei Bloom Botany mindestens „Analyse“ und
 „Vorschläge“. Das Fenster öffnet sich nur, wenn der lokale Dienst die exakte
 Modellkennung meldet. Prüfe bei Problemen auch den Port.
@@ -1197,6 +1207,11 @@ von GitHub und Hugging Face und prüft vorhandene Dateien vor dem Start.
 
   .\Start-Modell.ps1 -Herunterladen
 
+Mit -Ordner verwendest du direkt den Modellordner des Spiels. So prüfst
+du dort das kleine CPU-Paket ohne Download und ohne Dienststart.
+
+  .\Start-Modell.ps1 -Profil Klein -Ordner "$env:LOCALAPPDATA\Bloom-Prosper\Lokale-Modelle" -Pruefen
+
 Eine passende Modelldatei bleibt beim Wechsel des CPU-Servers nutzbar. Ohne
 Netz kannst du den vollständigen Ordner Lokale-Modelle vom anderen Rechner
 neben das Skript kopieren und dasselbe Profil ohne -Herunterladen starten.
@@ -1207,7 +1222,8 @@ unbekanntem Arbeitsspeicher wählt sie Gemma 4 12B. Mit -Profil Klein,
 -Profil Gemma4 oder -Profil Qwen4 wählst du selbst.
 
 Bei zu wenig erkanntem Arbeitsspeicher hält der CPU-Start vor dem Download
-an. Mit -Trotzdem kannst du den Start erzwingen. Im GPU- und Hybridbetrieb
+an. Die Meldung nennt ein kleineres Profil, das diese Prüfung besteht.
+Mit -Trotzdem kannst du den Start erzwingen. Im GPU- und Hybridbetrieb
 erscheint eine Warnung. Diese beiden Betriebsarten brauchen einen eigenen
 Server. Die Automatik rechnet den Grafikspeicher nicht hinzu.
 

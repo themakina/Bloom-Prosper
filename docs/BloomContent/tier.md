@@ -9,24 +9,24 @@
 <a id="tier.huhn"></a>
 ## Haushuhn
 
-tier.huhn · Geflügel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+tier.huhn · Geflügel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Im Stall leben einzelne Tiere. Futter, Tränke, Eier und Auslauf im Stall prüfen.
 
 **Siehe auch** [Hühnerstall](bau.md#bau.coop) · [Hühnerei](ware.md#ware.egg) · [Tierwirtin](beruf.md#beruf.halter) · [Geflügelfutterautomat](geraet.md#geraet.futter) · [Geflügeltränke](geraet.md#geraet.traenke) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim)
 
-**Belege** [spiel](Quellen.md#spiel) · Flock · coop
+**Belege** [spiel](Quellen.md#spiel) · Flock · coop · native/TalTests/FlockTests.cs · Hühnerstall Haushuhn
 
 <a id="tier.ziege"></a>
 ## Hausziege
 
-tier.ziege · Weide · Katalogisiert
+tier.ziege · Weide · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als eigener Verwertungsweg.
 
 **Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Thüringer Waldziege](rasse.md#rasse.wald) · [Ziegenmilch](ware.md#ware.milch)
 
-**Belege** [ziege](Quellen.md#ziege)
+**Belege** [ziege](Quellen.md#ziege) · Pasture · tier.ziege · native/TalTests/PastureTests.cs · Hausziege
 
 <a id="tier.rind"></a>
 ## Hausrind
@@ -42,13 +42,13 @@ Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herden
 <a id="tier.schaf"></a>
 ## Hausschaf
 
-tier.schaf · Weide · Katalogisiert
+tier.schaf · Weide · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Beweidung und Wolle kombinieren. Die Schur benötigt einen Dienst oder geschultes Personal.
 
 **Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Schurwolle](ware.md#ware.wolle) · [Malte Becker](person.md#person.hirte)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · tier.schaf · native/TalTests/PastureTests.cs · Hausschaf
 
 <a id="tier.hund"></a>
 ## Hofhund
@@ -64,32 +64,32 @@ Zeit für Bindung und Bewegung. Ein Hüteauftrag setzt Training voraus.
 <a id="tier.biene"></a>
 ## Honigbiene
 
-tier.biene · Bestäuber · Katalogisiert
+tier.biene · Bestäuber · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Völker am Blütenangebot ausrichten. Tracht und Vorräte gemeinsam betrachten.
 
 **Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Blütenhonig](ware.md#ware.honig) · [Schmetterlingswiese](saat.md#saat.falter) · [Inkarnatklee zur Gründüngung](saat.md#saat.inkarnat) · [Bienenwachs](ware.md#ware.wachs)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Apiary · hive · native/TalTests/ApiaryTests.cs · Bienenvolk
 
 <a id="tier.carp"></a>
 ## Karpfen
 
-tier.carp · Fisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+tier.carp · Fisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Cyprinus carpio · Besatz 3,20 €
 
 **Siehe auch** [Fischteich](bau.md#bau.pond) · [Karpfen](ware.md#ware.carp) · [Angel](werk.md#werk.angel)
 
-**Belege** [spiel](Quellen.md#spiel) · Fishery · carp
+**Belege** [spiel](Quellen.md#spiel) · Fishery · carp · native/TalTests/FishingTests.cs · Fischteich Karpfen
 
 <a id="tier.tench"></a>
 ## Schleie
 
-tier.tench · Fisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+tier.tench · Fisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Tinca tinca · Besatz 4,45 €
 
 **Siehe auch** [Fischteich](bau.md#bau.pond) · [Schleie](ware.md#ware.tench) · [Angel](werk.md#werk.angel)
 
-**Belege** [spiel](Quellen.md#spiel) · Fishery · tench
+**Belege** [spiel](Quellen.md#spiel) · Fishery · tench · native/TalTests/FishingTests.cs · Fischteich Schleie

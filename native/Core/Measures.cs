@@ -13,6 +13,17 @@ public static class Measures  // ↳ Definiert die Klasse Measures
     }  // ↳ Ende der gemeinsamen Medianberechnung.
 
     static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");  // ↳ Initialisiert German mit CultureInfo.GetCultureInfo("de-DE")
+    // Das Spiel ist deutsch. Zahlen stehen deshalb auf jedem Rechner mit Komma vor den Nachkommastellen und Punkt zwischen
+    // den Tausendern, auch in Texten ohne ausdrückliche Kultur wie „{x:0.0} h“ (BP-105). Spiel und Kernproben rufen das beim
+    // Start einmal auf. Gespeichert wird weiter kulturunabhängig über JSON und InvariantCulture.
+    public static void UseGerman(){  // ↳ Stellt das Zahlenformat des ganzen Prozesses auf Deutsch, unabhängig von der Spracheinstellung.
+        CultureInfo.DefaultThreadCurrentCulture=German;CultureInfo.DefaultThreadCurrentUICulture=German;  // ↳ Gilt auch für Hintergrundaufgaben, etwa die lokale KI.
+        CultureInfo.CurrentCulture=German;CultureInfo.CurrentUICulture=German;  // ↳ Gilt sofort für den laufenden Thread.
+    }  // ↳ Ende von UseGerman
+    // Große Zählwerte mit Tausenderpunkt, etwa „10.777 m zu Fuß“. Gerundet wird wie bisher mit dem Format „0“.
+    public static string Count(double value)=>value.ToString("#,0",German);  // ↳ Unter 1.000 bleibt die Zahl unverändert, etwa „12“.
+    public static string Count(decimal value)=>value.ToString("#,0",German);  // ↳ Dieselbe Schreibweise für die Hofzähler aus Stats.
+    public static string Count(long value)=>value.ToString("#,0",German);  // ↳ Ganze Stückzahlen, etwa aus der Hofchronik.
     static (string Suffix,int Digits) Scale(Unit unit)=>unit switch {  // ↳ Scale liefert den passenden Fall für unit
         Unit.Kilogram=>("kg",3), Unit.Litre=>("l",2), Unit.Metre=>("m",2), Unit.SquareMetre=>("m²",2),  // ↳ Für Unit.Kilogram gilt ("kg",3)
         Unit.CubicMetre=>("m³",1),Unit.Hour=>("h",2),Unit.KilowattHour=>("kWh",3),Unit.Celsius=>("°C",1),  // ↳ Für Unit.CubicMetre gilt ("m³",1)

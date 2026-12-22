@@ -43,24 +43,30 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public GardenDiary Diary=>S.Diary!;  // ↳ Diary liefert S.Diary!
     internal static void StartGarden(State state,bool upgrade=false){  // ↳ Definiert die Aktion StartGarden
         var f=state.Farm;  // ↳ Initialisiert f mit state.Farm
+        StockPasture(f);  // ↳ Preis, Korb und Lager für Wolle, Garn, Milch und Käse auf jedem Hof, auch ohne Offenstall.
         state.Diary=new(){Since=f.Day};  // ↳ Setzt state.Diary auf eine neue Instanz mit ()
         foreach(string key in Atlas.Freshness.Keys){  // ↳ Verarbeitet jedes key aus Atlas.Freshness.Keys
             if(upgrade&&Content.Crop(key))f.Seeds.Add(key,0);  // ↳ Ergänzt key in f.Seeds, falls upgrade&&Content.Crop(key)
             f.Market.Add(key,new());f.Bag.Add(key,new int[3]);f.House.Add(key,new int[3]);  // ↳ Ergänzt key in f.Market
         }  // ↳ Ende von Schleife über Atlas.Freshness.Keys
         // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Den Apfel kennt jeder Hof schon.
-        foreach(var t in TreeFruits){f.Market.TryAdd(t.Key,new());f.Bag.TryAdd(t.Key,new int[3]);f.House.TryAdd(t.Key,new int[3]);}  // ↳ Verarbeitet jedes t aus TreeFruits
+        // Dasselbe gilt für die Wiesenblumen der eigenen Wiese (Wildflowers.cs), die ohne Beet und Saat wachsen.
+        foreach(string key in TreeFruits.Select(t=>t.Key).Append(Wildflower)){f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);}  // ↳ Legt Preis, Tasche und Hauslager je Baumfrucht und für die Wiesenblumen an.
+        StockApiary(f);  // ↳ Preis und Lagerplätze für Honig und Wachs gibt es auf jedem Hof, auch ohne Bienenstand.
     }  // ↳ Ende von StartGarden
     // Crops and jars added to the catalogue after a save was written start empty in that save.
     internal static void AdoptCatalog(State state){  // ↳ Definiert die Aktion AdoptCatalog
         var f=state.Farm;  // ↳ Initialisiert f mit state.Farm
+        StockPasture(f);  // ↳ Ältere Spielstände erhalten die Waren der Weidetiere leer und ohne Preisverlauf.
         // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Dasselbe gilt für neue Gläser
         // der Hofküche (Inhalte/rezept.json), sofern der Spielstand die Küche schon kennt; sonst legt StartPacks sie an.
+        // Die Wiesenblumen (Wildflowers.cs) kommen ohne Beet und Saat hinzu.
         IEnumerable<string> jars=state.Packs==null?Array.Empty<string>():Library.Recipes.Keys;  // ↳ Initialisiert jars mit je nach state.Packs==null entweder Array.Empty<strin… oder Library.Recipes…
-        foreach(string key in Atlas.Freshness.Keys.Concat(TreeFruits.Select(t=>t.Key)).Concat(jars)){  // ↳ Verarbeitet jedes key aus Atlas.Freshness.Keys.Concat(TreeFruits…
+        foreach(string key in Atlas.Freshness.Keys.Concat(TreeFruits.Select(t=>t.Key)).Concat(jars).Append(Wildflower)){  // ↳ Verarbeitet jedes key aus Atlas.Freshness.Keys.Concat(TreeFruits…
             if(Content.Crop(key))f.Seeds.TryAdd(key,0);  // ↳ Ruft f.Seeds.TryAdd auf, falls Content.Crop(key)
             f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);  // ↳ Ruft f.Market.TryAdd auf
         }  // ↳ Ende von Schleife über Atlas.Freshness.Keys.Concat…
+        StockApiary(f);  // ↳ Ältere Spielstände erhalten Honig und Wachs leer und ohne Preisverlauf.
     }  // ↳ Ende von AdoptCatalog
     internal static void CheckDiary(State s){  // ↳ Definiert die Aktion CheckDiary
         var d=s.Diary!;  // ↳ Initialisiert d mit s.Diary!
@@ -148,7 +154,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 t.Exposure=Math.Min(2,t.Exposure+days);warnings++;  // ↳ Setzt t.Exposure auf den kleineren Wert aus (2,t.Exposure+days)
             }  // ↳ Ende von Bedingung stressed.Contains(t.Id)&&t…
         StudyNight(stressed);  // ↳ Ruft StudyNight mit stressed auf
-        if(warnings>0)F.Log.Events.Add($"Standortstress auf {warnings} Beeten. Ab zwei belasteten Wachstumstagen sinkt die Güte.");  // ↳ Ergänzt $"Standortstress auf {warnings}… in F.Log.Events, falls warnings>0
+        if(warnings>0)F.Log.Events.Add($"Standortstress auf {(warnings==1?"1 Beet":$"{warnings} Beeten")}. Ab zwei belasteten Wachstumstagen sinkt die Güte.");  // ↳ Meldet Standortstress mit passender Einzahl (BP-105.06).
     }  // ↳ Ende von UpdateGarden
 
     // One spatial index per walk, shared by advice and the daily stress calculation.
@@ -189,7 +195,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedRipening(t)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;  // ↳ Gilt für Hülsen und für Kürbis mit gekennzeichneter Frucht.
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
-    static void ClearPlant(Tile t){  // ↳ Definiert die Aktion ClearPlant
+    void ClearPlant(Tile t){  // ↳ Räumt das Beet beim Umbruch und bei der Saatguternte.
+        Game.Vacate(t);  // ↳ Ein geräumter Kreuzblütler mit langer Standzeit beginnt die Kohlpause neu (BP-040.05).
         t.SpotCount=0;  // ↳ Räumt beim Umbruch und bei der Saatguternte auch die frühere Punktanzahl ab.
         t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;  // ↳ Setzt t.Last auf t.Crop
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false

@@ -15,6 +15,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     enum StorePane { Articles, Basket, Supply, Preorders }  // ↳ Hält genau einen Fachmarktreiter aktiv.
     StorePane storePane;  // ↳ Bleibt beim Blick auf eine Preisaufschlüsselung erhalten.
     void SelectStorePane(StorePane pane){  // ↳ Wechselt die Ansicht ohne Kauf, Mengenänderung oder neue Suche.
+        if(pane!=StorePane.Supply&&detailReturn is {Label:"Zur Betriebsübersicht"})detailReturn=null;  // ↳ Die Markierung gilt nur für den aufgerufenen Lieferplan.
         storePane=pane;shelfDetails=false;ShownShelf=null;basketRows=[];  // ↳ Beendet nur die geöffneten Detailansichten.
     }  // ↳ Die Liste und die Artikelwahl gehören allen Reitern gemeinsam.
     bool shelfDetails;  // ↳ Wechselt innerhalb des Lieferplans zwischen Lieferanten und ausgewähltem Artikel.
@@ -218,9 +219,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         storeQty=Math.Min(storeQty,most);  // ↳ Setzt storeQty auf den kleineren Wert aus (storeQty,most)
         bool beyond=storeQty>item.Shelf;  // ↳ Initialisiert beyond mit storeQty>item.Shelf
         RangeField("retail.count","Stück",dx+654,451,347,storeQty,1,most,n=>storeQty=n,dark:true);  // ↳ Behält die offene Menge beim Wechsel der Kartenseite.
-        decimal price=V.ShelfPrice(product,storeQty);  // ↳ Initialisiert price mit V.ShelfPrice(product,storeQty)
+        bool extra=V.ShelfSaleFor(product)&&storeQty>V.OnDisplay(product);  // ↳ Zusätzliche Lieferantenware wird nicht zum Räumungspreis beschafft.
+        decimal price=extra?V.OrderPrice(product,storeQty):V.ShelfPrice(product,storeQty);  // ↳ Zeigt den unveränderten Listenpreis vor einer größeren Anfrage.
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;  // ↳ Initialisiert saved mit V.ShelfPrice(product,1)*storeQty-price
-        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer?Ochre:Milk);  // ↳ Vergleicht den aktuellen Mengenpreis mit Staffel oder Angebot.
+        T($"{Euro.Show(price)}   ·   "+(extra?"ohne Regalrabatt":onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer&&!extra?Ochre:Milk);  // ↳ Bezeichnet ausdrücklich die Grenze zwischen Regal und Vorbestellung.
         int listed=shoppingList.Find(l=>l.Key==product)?.Units??0;  // ↳ Initialisiert listed mit shoppingList.Find(l… oder ersatzweise 0
         bool replace=listed>0;  // ↳ Initialisiert replace mit listed>0
         // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste
@@ -377,14 +379,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Value(1077,302,"Noch aufzufüllen",d.Missing);  // ↳ Fasst die drei folgenden, getrennten Mengen zusammen.
         Value(1077,338,"Davon unterwegs",d.OnOrder);  // ↳ Nennt nur die bereits bestellten Stücke.
         Value(1077,374,"Heute Nacht geplant",d.Tonight);  // ↳ Berücksichtigt den bereits unterwegs befindlichen Teil.
-        Value(1077,410,"Später noch zu bestellen",d.Later);  // ↳ Zeigt den offenen Rest nach der nächsten Nacht.
+        Value(1077,410,d.Resume>0?"Bis zur Saison vertagt":"Später noch zu bestellen",d.Later);  // ↳ Vertagte Stücke sind weder im Wagen noch heute Nacht bestellt.
         Value(1077,451,"Höchstens je Nacht",item.Refill);  // ↳ Erklärt den Grund für mehrere Teillieferungen.
         T(d.Next==0?"Kein Nachschub ausstehend":$"Erster Nachschub voraussichtlich {V.DayName(d.Next)} · Tag {d.Next} · {d.Units} Stück",607,518,894,20,Ink,false,true);  // ↳ Beschreibt die erste Teilmenge, ohne sie erneut auf die offenen Bestellungen zu schlagen.
         string status=d.Next==0?"":!plan.NextInSeason?" Am Liefertag außerhalb der Saison.":  // ↳ Eine Anlieferung allein löst keine Saisonfreigabe aus.
             plan.Shortfall==1?" Nach der ersten Lieferung fehlt ein Stück.":plan.Shortfall>1?$" Nach der ersten Lieferung fehlen {plan.Shortfall} Stück.":  // ↳ Benennt die Restlücke nach dem ersten Termin.
             plan.Wanted>plan.Available?" Mit dem ersten Nachschub würde die Menge reichen.":"";  // ↳ Bereits vorhandene Mengen brauchen keine Lieferzusage.
         T($"Wunsch {plan.Wanted} · heute kaufbar {plan.Available}.{status}",607,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
-        string reason=d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Nennt angekündigte Verzögerungen aus der Lieferplanung.
+        string reason=d.Resume>0?$"Saisonpause · neue Bestellung an Tag {d.Resume}. ":  // ↳ Der Bestellabend liegt vor der Wiederöffnung, eine laufende Lieferung behält ihren Termin.
+            d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Beibehaltung der sonstigen Lieferwarnungen.
         string offer=plan.OfferEnds?$"Das heutige Angebot endet an Tag {plan.OfferUntil} vor der Lieferung.":  // ↳ Warnt vor dem Ablauf eines für diesen Artikel geltenden Nachlasses.
             !plan.InSeason?V.SeasonBlock(product):V.OfferNote(product);  // ↳ Erklärt gegebenenfalls den heutigen Sortimentswechsel oder das Angebotsende.
         Hint(reason+offer,607,594,894,plan.OfferEnds||!plan.InSeason||reason!=""?Rust:Green,16,20);  // ↳ Hält Angebotsdatum und Lieferdatum getrennt.
@@ -399,11 +402,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         LinkButton(605,741,325,42,"Zurück zum Artikel",()=>SelectStorePane(StorePane.Articles));  // ↳ Kehrt ohne Mengenänderung in die Artikelsuche zurück.
         T(d.Supplier.Name,950,762,534,17,Fade,false,false,true);  // ↳ Nennt den zuständigen Lieferanten des ausgewählten Artikels.
     }  // ↳ Ende der Artikeldetails.
+    Inbound? overviewOrder;int overviewArrival;  // ↳ Exakte Nachbestellung aus der pausierten Betriebsübersicht.
+    internal (Inbound Load,int Day)? HighlightedOrder {get;private set;}  // ↳ Prüft die tatsächlich hervorgehobene Lieferung.
     void SupplyBoardView(){  // ↳ Definiert die Aktion SupplyBoardView
         ShownShelf=null;  // ↳ Verwirft beim Zurückschalten den zuvor sichtbaren Regalstand.
         string target=shelfDetails?"Alle Lieferanten":"Regal & Nachschub";  // ↳ Benennt die jeweils erreichbare Gegenseite.
         LinkButton(605,170,287,40,target,()=>shelfDetails=!shelfDetails,control:target);  // ↳ Wechselt im Lieferplan zwischen Lieferanten und ausgewähltem Regal.
-        T(Valley.RangeGoods[product].Name,910,190,595,18,Ink,false,true);  // ↳ Zeigt, welcher Artikel aus dem Katalog geprüft wird.
+        HighlightedOrder=null;bool overview=detailReturn is {Label:"Zur Betriebsübersicht"} entry&&entry.Farm==V;  // ↳ Ein normaler Marktbesuch bleibt unabhängig.
+        var ordered=overview&&overviewOrder is {} pick&&product==pick.Key&&V.OnTheRoad.Contains(pick)?pick:null;  // ↳ Keine fremde oder bereits gelieferte Position markieren.
+        if(overview)LinkButton(910,170,342,40,"Zur Betriebsübersicht",detailReturn!.Value.Back,size:16);  // ↳ Auch aus der Regalauskunft direkt zum Hofbuch.
+        bool showDock=!shelfDetails&&deliverySite==0&&seedOrigin==null&&S.Retail?.Docked is {Count:>0};  // ↳ Der reine Lagerblick unterbricht keine Bau- oder Saatplanung.
+        if(!overview||!showDock)T(Valley.RangeGoods[product].Name,overview?1265:910,190,overview?241:showDock?345:595,overview?16:18,Ink,false,true);  // ↳ Neben dem Rückweg bleibt die gewählte Ware auch in der Regalauskunft sichtbar.
+        if(showDock)LinkButton(1265,170,241,40,"Wareneingang",OpenReceiving,size:16,control:"Wareneingang");  // ↳ Öffnet nur bei tatsächlichen Lieferungen die Einräumansicht.
         if(shelfDetails){ShelfDetails();return;}  // ↳ Die Detailansicht ersetzt die Tabelle der Lieferanten.
         T("LIEFERANT",625,245,200,14,Fade);  // ↳ Zeichnet den Text „LIEFERANT“
         T("ABTEILUNGEN",832,245,280,14,Fade);  // ↳ Zeichnet den Text „ABTEILUNGEN“
@@ -416,6 +426,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var first=row.Deal is {} deal&&deal.From<=F.Day?V.LeadingKinds(deal).DefaultIfEmpty(from.Kinds[0]).First():from.Kinds[0];  // ↳ Initialisiert first mit je nach row.Deal is {} deal&&deal… entweder V.LeadingKinds… oder from.Kinds[0]
             RowCard(new(605,y,901,46),"Lieferant "+from.Key,()=>{SelectStorePane(StorePane.Articles);storeGroup=(int)first+1;storePage=0;},  // ↳ Zeigt die gewählte Abteilung im Artikelreiter.
                 tip:$"Zeigt die Abteilung {first} im Katalog.");  // ↳ Übergibt $"Zeigt die Abteilung {first} im Katalog."
+            if(ordered!=null&&Valley.SupplierOf(ordered.Key)==from)Box(608,y+3,8,40,Green,3);  // ↳ Farbstrich am Lieferanten und derselbe Name an der Bestellung.
             T(from.Name,625,y+23,200,17,Ink,false,true);  // ↳ Nennt den Lieferanten in der gewählten Zeile.
             T(from.Range,832,y+23,280,15,Fade);  // ↳ Ordnet dem Lieferanten seine Abteilungen zu.
             T(row.Status,1120,y+23,196,16,row.Gap!=null||row.Snow?Rust:Green);  // ↳ Hebt Schnee und Lieferengpässe farblich hervor.
@@ -427,6 +438,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("UNTERWEGS",607,706,300,14,Fade);  // ↳ Zeichnet den Text „UNTERWEGS“
         if(SupplyBoardDocked() is {Length:>0} docked)T("Heute früh geliefert: "+docked,917,706,580,14,Fade,false,false,true);  // ↳ Nennt die heute bereits eingetroffenen Lieferanten.
         T(SupplyBoardRoad(),607,727,890,16,Ink);  // ↳ Zeigt ausstehende Lieferungen nach Tagen geordnet.
+        if(ordered!=null){  // ↳ Die konkrete Sendung bleibt auch außerhalb der gekürzten Liste sichtbar.
+            HighlightedOrder=(ordered,overviewArrival);Box(605,749,901,79,Leaf,10);  // ↳ Eigene Zeilen unter den Sammelterminen.
+            T($"{ordered.Units} × {Valley.RangeGoods[ordered.Key].Name} · {Valley.SupplierOf(ordered.Key).Name}",623,770,863,17,Ink,false,true);  // ↳ Bestellmenge des Fachmarkts, keine zugesagte Lieferung zum Hof.
+            string due=overviewArrival>ordered.Due?$"Bestellt für Tag {ordered.Due} · verschoben auf voraussichtlich Tag {overviewArrival}":$"Am Markt erwartet an Tag {overviewArrival}";  // ↳ Den ursprünglichen Tag nie als sichere Ankunft ausgeben.
+            T(due,623,805,863,16,Green);return;  // ↳ Die allgemeine Erklärung bleibt beim regulären Marktbesuch erhalten.
+        }  // ↳ Ende der konkreten Sendung.
         Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass, das Postfach kündigt ihn zwei Tage vorher an. Angebotstage dauern drei Tage, vor dem Sortimentswechsel räumen die Gärtnereien zwei Tage lang.",607,752,890,Fade,15,19);  // ↳ Erklärt die Folgen von Schnee, Engpässen und Saisonwechsel.
     }  // ↳ Ende von SupplyBoardView
     void PlantFromShelf(string key){  // ↳ Definiert die Aktion PlantFromShelf
@@ -484,7 +501,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string capacity=route.Capacity switch{Valley.HandLimit=>"Hand",Valley.BasketLimit=>"Korb",_=>"Schubkarre"};  // ↳ Initialisiert capacity mit den passenden Fall für route.Capacity
         T($"{capacity}    ·    {route.Capacity} Stück   /   {route.Kg} kg   /   {route.Litres} l",1061,516,391,16,Ink);  // ↳ Ruft T auf
         if(route.Loads.Length>0){  // ↳ Führt den Zweig aus, wenn route.Loads.Length>0
-            T($"{route.Loads.Length} Wege   ·   {Metric(route.Metres)} m   ·   ca. {Math.Ceiling(route.Minutes)} Min.",1061,545,390,17,Green);  // ↳ Ruft T auf
+            T($"{Many(route.Loads.Length,"Weg","Wege")}   ·   {Metric(route.Metres)} m   ·   ca. {Math.Ceiling(route.Minutes)} Min.",1061,545,390,17,Green);  // ↳ Wege, Strecke und Dauer der Abholung, „1 Weg“ in der Einzahl (BP-105.06).
             var load=route.Loads[0];  // ↳ Initialisiert load mit route.Loads[0]
             T($"Erste Ladung   {load.Units} Stück   ·   {Metric(load.Grams/1000d)} kg",1061,574,390,16,Ink);  // ↳ Ruft T auf
         }  // ↳ Ende von Bedingung route.Loads.Length>0
@@ -504,7 +521,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(App.Act(V.Checkout(checkout),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}  // ↳ Führt den Zweig aus, wenn App.Act(V.Checkout(checkout),true)
             },false,checkout.Block=="",18,"Fachmarkt bezahlen",checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");  // ↳ Ende von anonyme Funktion
         }else if(staffPickup&&!V.Shift){  // ↳ Ende von Bedingung !paid
-            Hint(route.Block!=""?route.Block:$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.",1061,612,386,Ink,17,22);  // ↳ Ruft Hint auf
+            Hint(route.Block!=""?route.Block:$"Noch {Many(4-S.Trips,"Weg","Wege")} in Miras Schicht. Rest bleibt im Markt.",1061,612,386,Ink,17,22);  // ↳ Sperrgrund oder Miras übrige Wege in passender Einzahl (BP-105.06).
             bool afford=F.Money>=Valley.ShiftCost;  // ↳ Initialisiert afford mit F.Money>=Valley.ShiftCost
             Brief("Schicht buchen",new(For:"Mira · heute bis zu vier Marktwege",  // ↳ Ruft Brief auf
                 Cost:Euro.Show(Valley.ShiftCost)+(afford?"   ·   danach "+Euro.Show(F.Money-Valley.ShiftCost):""),  // ↳ Übergibt Euro.Show(Valley.ShiftCost)+(afford?" ·…
@@ -516,7 +533,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 blocked:afford?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",control:"Schicht buchen");  // ↳ Übergibt afford?null:$"Es fehlen {Bloom.Euro.Show…
         }else{  // ↳ Ende von Bedingung staffPickup&&!V.Shift
             Hint(route.Block!=""?route.Block:giving?"Das Geld kommt bei der Abgabe am Markt. Beenden kannst du die Rückgabe an der Ausgabe.":  // ↳ Ruft Hint auf
-                staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);  // ↳ Ergänzt die Argumente von Hint
+                staffPickup?$"Noch {Many(4-S.Trips,"Weg","Wege")} in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);  // ↳ Miras übrige Wege in passender Einzahl oder der Hinweis zur Entladung (BP-105.06).
             if(route.Loads.Length>1)SwitchButton(1061,665,388,38,"Nur eine Fahrt",()=>oneLoad=!oneLoad,oneLoad,size:16,control:"Teilabholung",  // ↳ Ruft SwitchButton auf, falls route.Loads.Length>1
                 advice:oneLoad?"Es wird nur die erste Ladung geholt. Der Rest bleibt bezahlt am Markt.":"Alle Ladungen werden nacheinander geholt.");  // ↳ Übergibt oneLoad?"Es wird nur die erste Ladung…
             Button(1061,718,388,48,giving?"Rückgabe fortsetzen":"Abholung starten",()=>{  // ↳ Bietet „Abholung starten“ als Aktion an

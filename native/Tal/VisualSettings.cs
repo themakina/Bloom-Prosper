@@ -6,7 +6,7 @@ internal sealed class VisualSettings  // ↳ Definiert die Klasse VisualSettings
 {  // ↳ Beginn von VisualSettings
     internal enum Key { Grass, Water, Shadows, Distance, Weather, Geometry, Samples, Scale, Fog, Clouds, Limit, Sync,  // ↳ Definiert die Aufzählung Key
         View, Plants, Terrain, Textures, Reflections, Lighting, Particles, Occlusion, Grade, Glow, Focus, Motion,  // ↳ Definiert den Auswahlwert View
-        Anisotropy, Indirect, Atmosphere, ScreenAA, Upscale, Detail }  // ↳ Definiert den Auswahlwert Anisotropy
+        Anisotropy, Indirect, Atmosphere, ScreenAA, Upscale, Detail, Frame }  // ↳ Definiert den Auswahlwert Anisotropy; Frame ist der Laubrahmen (BP-101.10)
     // Profile numbers 0–3 are part of existing local configurations.
     internal static readonly string[] Names = ["Niedrig","Mittel","Hoch","Ultra","Sehr hoch","Ultra+"];  // ↳ Initialisiert Names mit ["Niedrig","Mittel","Hoch","Ultra","Sehr…
     internal static readonly int[] DisplayOrder = [0,1,2,4,3,5];  // ↳ Initialisiert DisplayOrder mit [0,1,2,4,3,5]
@@ -42,16 +42,17 @@ internal sealed class VisualSettings  // ↳ Definiert die Klasse VisualSettings
         ("Licht im Nebel", ["Aus","Sanft","Dicht"]),  // ↳ Ergänzt das Feld Choices
         ("Bildglättung", ["Aus","FXAA","SMAA","TAA"]),  // ↳ Ergänzt das Feld Choices
         ("Hochskalierung", ["Bilinear","FSR","FSR 2"]),  // ↳ Ergänzt das Feld Choices
-        ("Oberflächendetail", ["Einfach","Normal","Fein","Sehr fein"])  // ↳ Ergänzt das Feld Choices
+        ("Oberflächendetail", ["Einfach","Normal","Fein","Sehr fein"]),  // ↳ Ergänzt das Feld Choices
+        ("Laubrahmen", ["Aus","An"])  // ↳ Zweige eines Apfelbaums an den oberen Bildecken (BP-101.10)
     ];  // ↳ Ergänzt das Feld Choices
     static readonly int[][] Defaults = [  // ↳ Initialisiert Defaults mit [ [0,0,0,0,0,0,0,1,1,0,0,1, 0,0,0,0,0,0,0…
-        [0,0,0,0,0,0,0,1,1,0,0,1, 0,0,0,0,0,0,0,0,0,0,0,0, 1,0,0,0,0,0],  // ↳ Ergänzt das Feld Defaults
-        [1,1,1,1,1,1,1,2,1,1,0,1, 1,1,1,1,1,1,1,1,1,0,0,0, 2,0,0,0,0,1],  // ↳ Ergänzt das Feld Defaults
-        [2,2,2,2,2,2,1,2,1,1,0,1, 2,2,2,2,2,2,2,2,1,1,0,0, 3,1,0,1,1,2],  // ↳ Ergänzt das Feld Defaults
-        [3,3,3,3,3,3,2,2,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3],  // ↳ Ergänzt das Feld Defaults
-        [2,3,2,2,3,3,2,2,1,1,0,1, 2,3,3,2,2,3,3,2,1,1,0,0, 4,2,1,2,2,3],  // ↳ Ergänzt das Feld Defaults
+        [0,0,0,0,0,0,0,1,1,0,0,1, 0,0,0,0,0,0,0,0,0,0,0,0, 1,0,0,0,0,0,0],  // ↳ Niedrig ohne Laubrahmen
+        [1,1,1,1,1,1,1,2,1,1,0,1, 1,1,1,1,1,1,1,1,1,0,0,0, 2,0,0,0,0,1,1],  // ↳ Mittel und alle höheren Profile mit Laubrahmen
+        [2,2,2,2,2,2,1,2,1,1,0,1, 2,2,2,2,2,2,2,2,1,1,0,0, 3,1,0,1,1,2,1],  // ↳ Ergänzt das Feld Defaults
+        [3,3,3,3,3,3,2,2,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3,1],  // ↳ Ergänzt das Feld Defaults
+        [2,3,2,2,3,3,2,2,1,1,0,1, 2,3,3,2,2,3,3,2,1,1,0,0, 4,2,1,2,2,3,1],  // ↳ Ergänzt das Feld Defaults
         // Native GL depth is required for contact shadows and canopy rays.
-        [3,3,3,3,3,3,2,RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?2:3,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3]  // ↳ Ergänzt das Feld Defaults
+        [3,3,3,3,3,3,2,RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?2:3,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3,1]  // ↳ Ergänzt das Feld Defaults
     ];  // ↳ Ergänzt das Feld Defaults
     internal static string Hint(Key key)=>key switch{  // ↳ Hint liefert den passenden Fall für key
         Key.Scale=>"In Compatibility benötigen Tiefenschärfe, zusätzliche Kontaktschatten und lokale Lichtstrahlen 100 %.",  // ↳ Für Key.Scale gilt "In Compatibility benötigen Tiefenschärfe,…
@@ -73,6 +74,7 @@ internal sealed class VisualSettings  // ↳ Definiert die Klasse VisualSettings
         Key.ScreenAA=>"Zusätzliche Glättung in Forward+. FSR 2 übernimmt bei reduzierter Auflösung die zeitliche Glättung.",  // ↳ Für Key.ScreenAA gilt "Zusätzliche Glättung in Forward+. FSR 2…
         Key.Upscale=>"FSR und FSR 2 greifen in Forward+ bei weniger als 100 % 3D-Auflösung.",  // ↳ Für Key.Upscale gilt "FSR und FSR 2 greifen in Forward+ bei…
         Key.Detail=>"Feine Blattstrukturen, Feuchtigkeitsränder und Höhenversatz auf Beeten und Bauteilen.",  // ↳ Für Key.Detail gilt "Feine Blattstrukturen,…
+        Key.Frame=>"Zweige eines Apfelbaums rahmen die oberen Bildecken. Beim Heranzoomen, von oben und aus großer Höhe ziehen sie sich zurück.",  // ↳ Erklärt den Laubrahmen und wann er das Bild freigibt.
         _=>Choices[(int)key].Caption+" ändern. Die Auswahl wird sofort angewendet."  // ↳ Für _ gilt Choices[(int)key].Caption+" ändern. Die…
     };  // ↳ Ende von Hint
 

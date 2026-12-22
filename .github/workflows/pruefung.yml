@@ -77,7 +77,11 @@ jobs:
           python3 -B native/Tools/registry.py --check
           python3 -B native/Tools/check_registry.py
           node docs/Hofgarten/register-test.cjs
-          python3 -B native/Tools/dokulinks.py
+          if [ "$GITHUB_EVENT_NAME" = push ]; then  # ↳ Prüft nach dem Zusammenführen den zuletzt veröffentlichten Download.
+            python3 -B native/Tools/dokulinks.py --release  # ↳ Vergleicht Freigabe, beide GitHub-Prüfsummen und die kleine Summendatei.
+          else  # ↳ Die übrigen Läufe bleiben unabhängig vom externen Netzabruf.
+            python3 -B native/Tools/dokulinks.py  # ↳ Prüft weiterhin alle Seiten und internen Ziele.
+          fi  # ↳ Ende der ausgabebezogenen Prüfung.
           python3 -B native/Tools/quellblick.py --check
           python3 -B native/Tools/Betriebsvergleich/bericht.py --check
           python3 -B native/Tools/projektstand.py | tee "$RUNNER_TEMP/stand.txt"

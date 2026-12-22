@@ -31,6 +31,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        KeepCargo();  // ↳ Beim Verlassen und beim Laden nie eine alte Entnahmefreigabe mitnehmen.
+        receivingView=false;  // ↳ Nach einem Fenster- oder Hofwechsel führt die Markthalle wieder auf ihre reguläre Seite.
+        waterArea=null;  // ↳ Beim Verlassen des Flächenentwurfs bleibt kein Gießauftrag zurück.
         DropColdInput();  // ↳ Beim Verlassen der Kühltechnik laufen alte Eingaben auch über Menükürzel ins Leere.
         clippedLoad=null;  // ↳ Beim Schließen des Ladescheins endet die vorübergehende Mengenbegrenzung.
         CloseStandReview();  // ↳ Schließen und Hofwechsel verwerfen den Preisversuch samt Reiter.
@@ -42,8 +45,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         marketWorld=false;  // ↳ Die Börse öffnet nach einem Fensterwechsel wieder mit ihren Kursen, nicht mit dem Weltmarkt.
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.
         flowers=null;
-        cookingList.Clear();showCookingList=false;showFilling=false;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche und bei den Rezepten.
-        if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();  // ↳ Schließt die vorigen Hilfen, verwirft Auswahlen und stellt den Zeiger zurück.
+        cookingList.Clear();showCookingList=false;showFilling=false;restPage=0;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche und bei den Rezepten.
+        foldGive=0;foldProducts=false;  // ↳ Jeder Besuch am Offenstall beginnt bei den Tieren ohne offene Abgabe.
+        if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=keysOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();  // ↳ Schließt die vorigen Hilfen, Tonfenster und Tastenübersicht, verwirft Auswahlen und stellt den Zeiger zurück.
     }  // ↳ Ende von OnMenuChanged
     bool themeContrast;  // ↳ Legt themeContrast vom Typ bool an
     int ToggleSize=>Math.Min(Botanical.LabelSmall+3,(int)Math.Round(Botanical.LabelSmall*StylePrefs.Text*.01f));  // ↳ ToggleSize liefert den kleineren Wert aus (Botanical.LabelSmall+3,(int)Math.Round…
@@ -308,6 +312,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             c.TextSubmitted+=_=>{if(!InvalidAmount(id))DismissEdit();};  // ↳ Ergänzt c.TextSubmitted um _=>{if(!InvalidAmount(id)…
             return c;  // ↳ Liefert c
         });  // ↳ Ende von anonyme Funktion
+        float extra=Math.Clamp(editor.GetCombinedMinimumSize().X-93,0,Math.Max(0,width-260));  // ↳ Für größere Schrift wie beim Minutenfeld Platz vor dem Plusknopf schaffen.
+        if(extra>0){  // ↳ Bei normaler Breite die ursprüngliche Anordnung behalten.
+            editor.Position=ScreenRect(new(x+width-159-extra,y,93+extra,36)).Position;editor.Size=new(93+extra,36);  // ↳ Das rechte Ende des Zahlfelds neben der Plustaste festhalten.
+        }  // ↳ Ende der Anpassung an die Mindestbreite.
         edits[key]=text=>{  // ↳ Setzt edits[key] auf text=>{ if(Measures.TryRead(text,unit,out…
             if(Measures.TryRead(text,unit,out var next)&&Measures.Fits(next,unit,low,high)&&next%step==0){  // ↳ Führt den Zweig aus, wenn Measures.TryRead(text,unit,out var next…
                 invalidMeasures.Remove(id);set(next);  // ↳ Entfernt id aus invalidMeasures
@@ -318,7 +326,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             next=Math.Clamp(next,low,high);  // ↳ Setzt next auf den begrenzten Wert aus (next,low,high)
             editor.Text=Measures.Entry(next,unit);set(next);  // ↳ Setzt editor.Text auf Measures.Entry(next,unit)
         }  // ↳ Ende von Choose
-        var slider=Field(id,new(x,y,width-211,36),info,()=>{  // ↳ Initialisiert slider mit Field(id,new(x,y,width-211,36),info,()=>{…
+        var slider=Field(id,new(x,y,width-211-extra,36),info,()=>{  // ↳ Die nötige Zusatzbreite nur vom Schieberegler nehmen.
             var s=new HSlider{Scrollable=false};  // ↳ Initialisiert s mit ein neues Objekt vom Typ HSlider
             s.ValueChanged+=v=>Change(id,(int)Math.Round(v));return s;  // ↳ Ergänzt s.ValueChanged um v=>Change(id,(int)Math.Round(v…
         });  // ↳ Ende von anonyme Funktion
@@ -328,7 +336,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         slider.SetValueNoSignal((double)(value/step));  // ↳ Ruft slider.SetValueNoSignal mit (double)(value/step) auf
         if(!editor.HasFocus()&&!InvalidAmount(id))editor.Text=Measures.Entry(value,unit);  // ↳ Setzt editor.Text auf Measures.Entry(value,unit), falls !editor.HasFocus()&&!InvalidAmount(id)
         setting=false;  // ↳ Setzt setting auf false
-        Button(x+width-202,y,36,36,"−",()=>Choose(value-Increment()),  // ↳ Bietet „−“ als Aktion an
+        Button(x+width-202-extra,y,36,36,"−",()=>Choose(value-Increment()),  // ↳ Mit dem Zahlenfeld nach links rücken.
             blocked:(value>low||InvalidAmount(id))?null:"Untergrenze erreicht · "+Measures.Show(low,unit),control:id+".minus",advice:info);  // ↳ Übergibt (value>low||InvalidAmount(id)…
         Button(x+width-59,y,36,36,"+",()=>Choose(value+Increment()),  // ↳ Bietet „+“ als Aktion an
             blocked:(value<high||InvalidAmount(id))?null:"Obergrenze erreicht · "+Measures.Show(high,unit),control:id+".plus",advice:info);  // ↳ Übergibt (value<high||InvalidAmount(id)…

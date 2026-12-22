@@ -10,16 +10,21 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     internal const float Bay=GlassWidth/8;  // ↳ Initialisiert Bay mit GlassWidth/8
     static readonly Vector3 Pivot=new(-2*Bay,GlassEave+GlassRise+.033f,0);  // ↳ Initialisiert Pivot mit eine neue Instanz mit (-2*Bay,GlassEave+GlassRise+.033f,0)
     static readonly Vector3 Lip=new(0,-GlassRise*.5f,GlassDepth*.25f);  // ↳ Initialisiert Lip mit eine neue Instanz mit (0,-GlassRise*.5f,GlassDepth*.25f)
-    static ArrayMesh? sash,link;  // ↳ Legt sash, link vom Typ ArrayMesh? an
+    static ArrayMesh? sash,link,cassette;  // ↳ Flügel, Scherenarm und Kassette des Schattiergewebes.
+    // Dachflügel und Schattiergewebe zeigen die Lüftung und die Bahn aus dem Spielstand (BP-045.06, BP-045.07).
     internal sealed class RoofVent  // ↳ Definiert die Klasse RoofVent
     {  // ↳ Beginn von RoofVent
         const float Length=.393f;  // ↳ Initialisiert Length mit .393f
-        readonly MeshInstance3D window,lower,upper;  // ↳ Legt window, lower, upper vom Typ MeshInstance3D an
+        internal const float Lift=.59f;  // ↳ Größter Winkel des Flügels im Bogenmaß, wie bisher bei voller Öffnung.
+        readonly MeshInstance3D window,lower,upper,cloth,roll;  // ↳ Flügel, beide Scherenarme, Gewebebahn und ihre Kassette.
         readonly Site site;  // ↳ Legt site vom Typ Site an
-        ClimateGrid? climate;  // ↳ Legt climate vom Typ ClimateGrid? an
-        int minute=-1;  // ↳ Initialisiert minute mit -1
-        float heat;  // ↳ Legt heat vom Typ float an
         public float Angle {get;private set;}  // ↳ Definiert die Eigenschaft Angle vom Typ float
+        public int Quarters {get;private set;}  // ↳ Ausgezogene Viertel der Bahn im Bild.
+        internal float ClothFront=>ClothEdge(Quarters);  // ↳ Vordere Kante der Bahn in Hauskoordinaten.
+        internal bool ClothShown=>cloth.Visible;  // ↳ Für die Probe: Die Bahn hängt sichtbar unter dem Dach.
+        internal bool ClothFitted=>roll.Visible;  // ↳ Für die Probe: Die Kassette zeigt das gekaufte Gewebe.
+        internal float ClothBack=>cloth.Position.Z;  // ↳ Für die Probe: hintere Kante an der Rückwand.
+        internal float ClothDepth=>cloth.Scale.Z;  // ↳ Für die Probe: Tiefe der sichtbaren Bahn.
         internal Vector3 Base=>Pivot+Lip+new Vector3(.364f,-.076f,0);  // ↳ Base liefert Pivot+Lip+new Vector3(.364f,-.076f,0)
         internal Vector3 Tip=>window.Transform*(Lip+new Vector3(.364f,-.021f,0));  // ↳ Tip liefert window.Transform*(Lip+new Vector3(.364f,-…
         internal Vector3 Elbow=>lower.Transform*(Vector3.Up*Length);  // ↳ Elbow liefert lower.Transform*(Vector3.Up*Length)
@@ -33,25 +38,32 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var arm=new Builder();  // ↳ Initialisiert arm mit ein neues Objekt vom Typ Builder
                 arm.Scissor(Length);  // ↳ Ruft arm.Scissor mit Length auf
                 link=arm.Finish();  // ↳ Setzt link auf arm.Finish()
+                var box=new Builder();  // ↳ Kassette des Gewebes.
+                box.ClothCassette();  // ↳ Baut die Kassette einmal.
+                cassette=box.Finish();  // ↳ Gemeinsames Netz für alle Gewächshäuser.
             }  // ↳ Ende von Bedingung sash==null
             window=new(){Name="Dachflügel",Mesh=sash,Position=Pivot};  // ↳ Setzt window auf eine neue Instanz mit ()
             lower=new(){Name="Unterarm",Mesh=link};  // ↳ Setzt lower auf eine neue Instanz mit ()
             upper=new(){Name="Oberarm",Mesh=link};  // ↳ Setzt upper auf eine neue Instanz mit ()
-            model.AddChild(window);model.AddChild(lower);model.AddChild(upper);  // ↳ Hängt window in den Szenenbaum ein
+            // Die Bahn wirft keinen eigenen Schatten: Das Gewebe lässt die Hälfte des Lichts durch, das rechnet der Kern.
+            cloth=new(){Name="Schattiergewebe",Mesh=Screen(),Visible=false,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};  // ↳ Eingezogen unsichtbar.
+            roll=new(){Name="Gewebekassette",Mesh=cassette,Visible=false,Position=new(0,ClothHeight+.03f,ClothStart)};  // ↳ Erst nach dem Kauf sichtbar.
+            model.AddChild(window);model.AddChild(lower);model.AddChild(upper);model.AddChild(cloth);model.AddChild(roll);  // ↳ Hängt Flügel, Arme, Bahn und Kassette ins Haus.
             Update(v,true);  // ↳ Ruft Update auf
         }  // ↳ Ende von RoofVent
-        internal static float Opening(float temperature,float daylight,string sky)=>  // ↳ Opening liefert je nach sky is "rain" or "snow" entweder 0 oder .59f*Mathf…
-            sky is "rain" or "snow"?0:.59f*Mathf.SmoothStep(20,31,temperature)*Mathf.SmoothStep(.04f,.5f,daylight);  // ↳ Ergänzt die Deklaration von Opening
+        // Winkel des Flügels zur Öffnung aus dem Spielstand: 0 zu, 1 ganz offen.
+        internal static float Opening(float share)=>Lift*Mathf.Clamp(share,0,1);  // ↳ Begrenzt fremde Werte auf den Hub der Schere.
+        internal const float ClothHeight=GlassEave-.11f,ClothStart=-GlassDepth*.5f+.08f;  // ↳ Bahn knapp unter der Traufe, Kassette an der Rückwand.
+        // Vordere Kante der Bahn: q Viertel decken die Reihen ab der Rückwand wie GlassRow im Kern.
+        internal static float ClothEdge(int quarters)=>-.88f+1.76f*Math.Clamp(quarters,0,GlassRoom.Quarters)/GlassRoom.Quarters;  // ↳ Beettiefe 1,76 m um die Hausmitte.
 
-        public void Update(Valley v,bool init=false){  // ↳ Definiert die Aktion Update
-            int now=(int)v.F.Minutes;  // ↳ Initialisiert now mit (int)v.F.Minutes
-            if(climate!=v.Climate){climate=v.Climate;heat=v.ClimateAt(site).Temperature;}  // ↳ Führt den Zweig aus, wenn climate!=v.Climate
-            else if(now==minute&&!init)return;  // ↳ Sonst gilt die Bedingung now==minute&&!init
-            minute=now;  // ↳ Setzt minute auf now
-            float sun=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,now/60f).Height;  // ↳ Initialisiert sun mit SunPosition.At(v.F.Season,v.F.Date,v.F…
-            float next=Opening(heat,sun,v.F.Weather);  // ↳ Initialisiert next mit Opening(heat,sun,v.F.Weather)
-            if(!init&&Mathf.IsEqualApprox(next,Angle))return;  // ↳ Beendet den Aufruf, falls !init&&Mathf.IsEqualApprox(next,Angle)
-            Pose(next);  // ↳ Ruft Pose mit next auf
+        public void Update(Valley v,bool init=false){  // ↳ Folgt Lüftung und Gewebe aus dem Spielstand.
+            float next=Opening(v.GlassOpening(site.Id));  // ↳ Hand ganz offen oder zu, der Öffner nach dem Tagesverlauf.
+            int shade=v.GlassShade(site.Id);  // ↳ Ausgezogene Viertel in dieser Minute.
+            bool fitted=v.GlassOf(site.Id)?.Cloth>0;  // ↳ Gewebe gekauft.
+            if(roll.Visible!=fitted)roll.Visible=fitted;  // ↳ Kassette erst nach dem Einbau.
+            if(init||!Mathf.IsEqualApprox(next,Angle))Pose(next);  // ↳ Bewegt Flügel und Schere nur bei einer Änderung.
+            if(init||shade!=Quarters)Cover(shade);  // ↳ Zieht die Bahn nur bei einer Änderung neu.
         }  // ↳ Ende von Update
         internal void Pose(float angle){  // ↳ Definiert die Aktion Pose
             Angle=angle;  // ↳ Setzt Angle auf angle
@@ -61,6 +73,26 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             lower.Transform=new(new Basis(new Quaternion(Vector3.Up,(fold-Base).Normalized())),Base);  // ↳ Setzt lower.Transform auf eine neue Instanz mit (new Basis(new Quaternion(Vector3.Up,…
             upper.Transform=new(new Basis(new Quaternion(Vector3.Up,(Tip-fold).Normalized())),fold);  // ↳ Setzt upper.Transform auf eine neue Instanz mit (new Basis(new Quaternion(Vector3.Up,…
         }  // ↳ Ende von Pose
+        // Die Bahn läuft waagerecht unter der Traufe von der Rückwand bis über die letzte überspannte Reihe.
+        internal void Cover(int quarters){  // ↳ Stellt die Bahn auf q Viertel.
+            Quarters=Math.Clamp(quarters,0,GlassRoom.Quarters);  // ↳ Nur gültige Viertel.
+            cloth.Visible=Quarters>0;  // ↳ Eingezogen liegt das Gewebe in der Kassette.
+            cloth.Position=new(0,ClothHeight,ClothStart);  // ↳ Knapp unter der Traufe, über jeder Kultur.
+            cloth.Scale=new(1,1,Quarters>0?ClothFront-ClothStart:.001f);  // ↳ Tiefe der ausgezogenen Bahn, eingezogen fast null.
+        }  // ↳ Ende von Cover
+        static ArrayMesh? screen;  // ↳ Eine Bahn für alle Gewächshäuser.
+        // Waagerechte Fläche über die Innenbreite, Tiefe 1 entlang +Z. Das Gewebe ist grün, halb durchsichtig und
+        // wird vor dem Dachglas gezeichnet, damit die Scheiben darüber liegen.
+        static ArrayMesh Screen(){  // ↳ Baut die Bahn einmal.
+            if(screen!=null)return screen;  // ↳ Schon gebaut.
+            float a=GlassWidth*.5f-.1f;  // ↳ Halbe Breite innen zwischen den Seitenwänden.
+            var st=new SurfaceTool();st.Begin(Mesh.PrimitiveType.Triangles);  // ↳ Zwei Dreiecke.
+            void Corner(float x,float z){st.SetNormal(Vector3.Up);st.SetUV(new(x,z));st.AddVertex(new(x,0,z));}  // ↳ Eckpunkt mit Normale nach oben.
+            Corner(-a,0);Corner(a,0);Corner(a,1);Corner(-a,0);Corner(a,1);Corner(-a,1);  // ↳ Rechteck aus zwei Dreiecken.
+            st.SetMaterial(new StandardMaterial3D{ResourceName="Schattiergewebe",AlbedoColor=new Color("567a5e",.62f),Roughness=.93f,  // ↳ Mattes grünes Gewebe.
+                Transparency=BaseMaterial3D.TransparencyEnum.Alpha,CullMode=BaseMaterial3D.CullModeEnum.Disabled,RenderPriority=-1});  // ↳ Beidseitig, vor dem Glas gezeichnet.
+            return screen=st.Commit();  // ↳ Gemeinsames Netz.
+        }  // ↳ Ende von Screen
     }  // ↳ Ende von RoofVent
 
     static void SlidingDoor(Node3D model)  // ↳ Definiert die Aktion SlidingDoor
@@ -234,6 +266,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Beam(Vector3.Zero,Lip,.029f,.042f,frame,Coat.Iron);  // ↳ Ruft Beam auf
             Box(.364f,Lip.Y-.017f,Lip.Z,.056f,.056f,.047f,aluminium,Coat.Iron);  // ↳ Ruft Box auf
         }  // ↳ Ende von RoofWindow
+        // Aluminiumkassette, in die sich das Schattiergewebe an der Rückwand aufrollt, mit Haltern an beiden Seitenwänden.
+        public void ClothCassette(){  // ↳ Kassette für Schattiergewebe.
+            float a=GlassWidth*.5f-.1f;  // ↳ Halbe Breite innen.
+            Box(0,0,0,2*a,.06f,.07f,aluminium,Coat.Iron);  // ↳ Kasten über die ganze Breite.
+            Box(0,-.033f,.03f,2*a,.008f,.012f,new("4f7058"),Coat.Iron);  // ↳ Grüner Saum des aufgerollten Gewebes am Schlitz.
+            foreach(int side in new[]{-1,1})Box(side*(a+.035f),.02f,-.02f,.07f,.1f,.04f,zinc,Coat.Iron);  // ↳ Halter an den Seitenwänden.
+        }  // ↳ Ende von ClothCassette
         public void Scissor(float length){  // ↳ Definiert die Aktion Scissor
             Beam(Vector3.Zero,Y*length,.024f,.017f,aluminium,Coat.Iron);  // ↳ Ruft Beam auf
             Turn(-Z*.019f,Z*.019f,.021f,.021f,brass,Coat.Iron,8);  // ↳ Ruft Turn auf
@@ -341,8 +380,13 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         }  // ↳ Ende von Schleife über crew.Values
         Level(gauge,reserve/water.TankCapacity);  // ↳ Ruft Level auf
         Level(wellGauge,well/water.WellCapacity);  // ↳ Ruft Level auf
-        if(paused)return;  // ↳ Beendet den Aufruf, falls paused
-        foreach(var (id,(door,vent)) in panes){  // ↳ Setzt GardenHardware fort
+        foreach(var (id,(door,vent)) in panes){  // ↳ Tür und Dach unabhängig auswerten.
+            if(v.Player.Work>0&&v.AisleTarget(id)!=null){  // ↳ Auch beim Laden in Pause niemanden im Türblatt stehen lassen.
+                if(!paused)vent.Update(v);  // ↳ Beim Betreten bleibt die Dachlüftung unabhängig.
+                if(door.Position.X!=-1.039f)door.Position=new(-1.039f,0,door.Position.Z);  // ↳ Die Schiene bis hinter den Durchgang öffnen.
+                continue;  // ↳ Solange der Gang belegt ist, hat die Person Vorrang.
+            }  // ↳ Nach dem Austritt die gewohnte Schließbewegung verwenden.
+            if(paused)continue;  // ↳ Sonstige Öffnungen bleiben unverändert.
             vent.Update(v);  // ↳ Ruft vent.Update mit v auf
             bool attend=false,inside=false;  // ↳ Legt attend, inside vom Typ bool an
             foreach(var person in v.S.People.Concat(CrewBodies(v))){  // ↳ Verarbeitet jedes person aus v.S.People.Concat(CrewBodies(v))

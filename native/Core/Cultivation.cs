@@ -16,6 +16,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     public bool RainStoredInSoil {get;init;}  // ↳ Definiert die Eigenschaft RainStoredInSoil vom Typ bool
     public Func<Tile,bool>? RaisedBed {get;init;}  // ↳ Definiert die Eigenschaft RaisedBed vom Typ Func<Tile,bool>?
     public const int RaisedDrain=5;  // ↳ Initialisiert RaisedDrain mit 5
+    public Action<Tile,decimal,decimal,bool>? SoilNight {get;init;}  // ↳ Die räumliche Simulation erhält die echte Entnahme nur beim Abschluss einer Nacht.
     public Func<Tile,GrowthImpact>? Conditions {get;init;}  // ↳ Definiert die Eigenschaft Conditions vom Typ Func<Tile,GrowthImpact>?
     // Optional regional chain for spatial clients. Daybreak runs once per closed day, after the
     // weather has changed and before the price change is recorded. Scarcity is a surcharge in
@@ -69,7 +70,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     public int Grade(Tile t)=>GradeWith(t,Impact(t).Grade);  // ↳ Grade liefert GradeWith(t,Impact(t).Grade)
     // Dieselbe Güte bei einem anderen Standorteinfluss, etwa ohne einen belegten Schaden. Keine Bestandsänderung.
     public int GradeWith(Tile t,int site)=>Math.Clamp(1-(t.Crop==""?0:Planting.For(t).GradePenalty)+(t.Feed?1:0)+(Rotation(t,t.Crop)?1:0)-Math.Min(t.Care,2)  // ↳ GradeWith liefert den begrenzten Wert aus (1-(t.Crop==""?0:Planting.For(t)…
-        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)+site,0,2);  // ↳ Ergänzt die Argumente von Math.Clamp
+        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)-CabbagePenalty(t)+site,0,2);  // ↳ Kohl aus einer Aussaat in der Kohlpause verliert zusätzlich eine Stufe.
     public string Advice(Tile t,string crop)=>Advice(t,crop,0);  // ↳ Advice liefert Advice(t,crop,0)
     public string Advice(Tile t,string crop,int density){  // ↳ Definiert Advice mit Rückgabetyp string
         var a=Book.Goods[crop];var soil=t.Soil;  // ↳ Initialisiert a mit Book.Goods[crop]
@@ -85,6 +86,8 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         if(soil.K-present.K*remaining<n*future.K)low.Add("Kalium");  // ↳ Ergänzt "Kalium" in low, falls soil.K-present.K*remaining<n*future.K
         string last=t.Crop!=""?t.Crop:t.Last;  // ↳ Initialisiert last mit je nach t.Crop!="" entweder t.Crop oder t.Last
         string bonus=last!=""&&Book.Goods[last].Family!=a.Family?"Familienwechsel  ·  ":"";  // ↳ Initialisiert bonus mit je nach last!=""&&Book.Goods[last… entweder "Familienwechsel… oder ""
+        string pause=PauseAdvice(t,crop);  // ↳ Hinweis zur Kohlpause aus CropRotation.cs.
+        if(pause!="")bonus=pause+"  ·  "+(Cabbage(a)?"":bonus);  // ↳ Die Warnung steht vorn. Bei Kohl in der Pause hebt sie den Familienwechsel auf.
         return bonus+(!S.Options.Nutrients?"Bodenregel aus":low.Count==0?"Nährstoffe reichen":"Knapp: "+string.Join(", ",low));  // ↳ Liefert bonus+(!S.Options.Nutrients?"Bodenregel…
     }  // ↳ Ende von Advice
     void Work(int xp=1){S.Xp+=xp;if(S.Options.Health)S.Health=Math.Max(15,S.Health-1);}  // ↳ Definiert die Aktion Work
@@ -135,7 +138,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             // cycle. A regular final harvest can still clear the stand.
             if(tool=="cutback")t.Round=Math.Min(t.Round,g.Cycles-1);  // ↳ Hält einen weiteren Austrieb auch nach dem letzten regulären Erntezyklus offen.
             if(t.Round<g.Cycles)t.Age=g.Days-g.Regrow;  // ↳ Setzt t.Age auf g.Days-g.Regrow, falls t.Round<g.Cycles
-            else{t.Density=t.SpotCount=0;t.Crop="";t.Age=0;t.Round=0;}  // ↳ Führt den Alternativzweig aus
+            else{Vacate(t);t.Density=t.SpotCount=0;t.Crop="";t.Age=0;t.Round=0;}  // ↳ Räumt das Beet. Ein Kreuzblütler mit langer Standzeit startet zuvor die Kohlpause.
             t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;t.Care=0;t.Exposure=t.Ripening=0;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false
             return Yes($"+{units} {g.Name}  ·  {Book.Quality[q]}");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung tool is "basket" or…
@@ -148,6 +151,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             int portions=layout.WithSpots(job.SpotCount).Portions;  // ↳ Bucht nur die wirklich benötigten Portionen.
             if(S.Seeds[c]<portions)return No("Saatgut fehlt. Mit M zum Markt.");  // ↳ Meldet die Ablehnung „Saatgut fehlt. Mit M zum Markt.“, falls S.Seeds[c]<portions
             t.LocalBook=Book;t.Exposure=t.Ripening=0;S.Seeds[c]-=portions;t.Density=job.Density;t.SpotCount=job.SpotCount;S.Stats["sown"]++;t.Crop=c;t.Age=t.Round=0;  // ↳ Setzt t.LocalBook auf Book
+            t.CabbagePause=SownPause(t,c);  // ↳ Kohl merkt sich die bei der Aussaat noch offene Kohlpause.
             if(t.Plan==c)t.Plan="";  // ↳ Setzt t.Plan auf "", falls t.Plan==c
             Work();return Yes(Book.Goods[c].Name+" gesät");  // ↳ Ruft Work auf
         }  // ↳ Ende von Bedingung tool=="seed"
@@ -176,7 +180,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         S.Calendar=S.Calendar/S.Options.Length*length+Math.Min(S.Date-1,length-1);  // ↳ Setzt S.Calendar auf S.Calendar/S.Options.Length*length+Math…
         S.Options.Length=length;  // ↳ Setzt S.Options.Length auf length
     }  // ↳ Ende von SetLength
-    void Grow()  // ↳ Definiert die Aktion Grow
+    void Grow(IReadOnlySet<int>? meadowSeeds)  // ↳ Samenflug und gewöhnliches Unkraut nutzen dieselbe Wachstumsprüfung.
     {  // ↳ Beginn von Grow
         int thirsty=0,weeds=0,low=0;  // ↳ Legt thirsty, weeds, low vom Typ int an
         foreach(var t in S.Tiles.Where(o=>o.Bed)){  // ↳ Verarbeitet jedes t aus S.Tiles.Where(o=>o.Bed)
@@ -186,7 +190,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             var site=g!=null&&!t.Ready?Impact(t):default;  // ↳ Initialisiert site mit je nach g!=null&&!t.Ready entweder Impact(t) oder default
             bool grows=g!=null&&!t.Ready&&water>=use.Water&&!site.Paused;  // ↳ Initialisiert grows mit g!=null&&!t.Ready&&water>=use.Water&&!site…
             decimal stored=water==100?100:d.ExactMoisture;  // ↳ Initialisiert stored mit je nach water==100 entweder 100 oder d.ExactMoisture
-            d.SetMoisture(NightMoisture(t,stored,grows,site.Evaporation));  // ↳ Ruft d.SetMoisture auf
+            decimal rest=NightMoisture(t,stored,grows,site.Evaporation);  // ↳ Prognose und Abrechnung nutzen weiterhin denselben Endwert.
+            SoilNight?.Invoke(t,stored,rest,grows);  // ↳ Erst nach allen Wachstumsentscheidungen die gespeicherten Schichten fortschreiben.
+            d.SetMoisture(rest);  // ↳ Der gemeinsame Wasserhaushalt wird unverändert einmal belastet.
             t.Water=false;  // ↳ Setzt t.Water auf false
             if(g==null){  // ↳ Führt den Zweig aus, wenn g==null
                 int Rest(int n)=>n<70?Math.Min(n+6,70):n;  // ↳ Definiert die lokale Funktion Rest
@@ -202,7 +208,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             }  // ↳ Ende von Bedingung S.Options.Nutrients
             t.Age++;S.Log.Grown++;  // ↳ Erhöht t.Age um eins
             if(S.Options.Weeds&&t.Weed)t.Care++;  // ↳ Erhöht t.Care um eins, falls S.Options.Weeds&&t.Weed
-            if(!t.Ready&&S.Options.Weeds&&!t.Weed&&Rand()<WeedChance(t)){t.Weed=true;weeds++;}  // ↳ Führt den Zweig aus, wenn !t.Ready&&S.Options.Weeds&&!t.Weed&&Rand…
+            if(!t.Ready&&S.Options.Weeds&&!t.Weed&&(Rand()<WeedChance(t)||meadowSeeds?.Contains(t.Id)==true)){t.Weed=true;weeds++;}  // ↳ Auch bei Samenflug nur eine Zufallsziehung und ein gezählter Befall.
         }  // ↳ Ende von Schleife über S.Tiles.Where(o=>o.Bed)
         if(thirsty>0)S.Log.Events.Add($"{thirsty} trockene Beete haben eine Wachstumspause eingelegt.");  // ↳ Ergänzt $"{thirsty} trockene Beete haben… in S.Log.Events, falls thirsty>0
         if(low>0)S.Log.Events.Add($"Nährstoffmangel auf {low} Beeten. Kompost oder eine Anbaupause hilft.");  // ↳ Ergänzt $"Nährstoffmangel auf {low}… in S.Log.Events, falls low>0
@@ -212,9 +218,10 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
 
     // In a spatial farm each stove runs its own first unfinished batch.
     // The legacy client has one implicit stove and a pair of starter hens.
-    public Report Finish(bool starterHens,IReadOnlySet<int>? activeBatches)  // ↳ Definiert Finish mit Rückgabetyp Report
+    public Report Finish(bool starterHens,IReadOnlySet<int>? activeBatches)=>Finish(starterHens,activeBatches,null);  // ↳ Den bisherigen Aufruf auch für getrennt gebaute Anwendungen behalten.
+    public Report Finish(bool starterHens,IReadOnlySet<int>? activeBatches,IReadOnlySet<int>? meadowSeeds)  // ↳ Ohne Samenflug bleibt die bestehende Unkrautregel unverändert.
     {  // ↳ Beginn von Finish
-        Grow();  // ↳ Ruft Grow auf
+        Grow(meadowSeeds);  // ↳ Aus der Wiese eingetragene Samen sind nur an diesem Abend wirksam.
         var l=S.Log;  // ↳ Initialisiert l mit S.Log
         if(starterHens)AdvanceStarterHens(l);  // ↳ Ruft AdvanceStarterHens mit l auf, falls starterHens
         var cooking=S.Kitchen.Where(b=>b.Left>0);  // ↳ Initialisiert cooking mit die Auswahl nach (b=>b.Left>0)

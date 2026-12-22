@@ -126,8 +126,9 @@ public static class WorldMarketTests  // ↳ Bündelt die Proben des Weltmarkt-M
         Check(v.LinkWorld(November with{Period="2026-12"}).Ok&&Posts(v)==2,"Neuer Monat mit Hofpost");  // ↳ Nächster Monat.
         Check(v.WorldMood("tomato")==(92-27)/2&&v.WorldMood("apple")==(-8-27)/2&&v.WorldMood("egg")==(-18-27)/2&&v.WorldMood("carp")==(52-27)/2,"Grundstimmung je Ware");  // ↳ Gemüse, Obst, Ei, Fisch.
         Check(v.WorldMood("lavender")==0&&v.WorldMood("sunflower")==0&&v.WorldMood("berry")==v.WorldMood("apple"),"Schnittblumen ohne, Erdbeere als Obst");  // ↳ Zuordnung.
+        Check(v.WorldMood("kaese")==v.WorldMood("egg")&&v.WorldMood("joghurt")==v.WorldMood("egg")&&v.WorldMood("honig")==0&&v.WorldMood("wolle")==0,"Ziegenkäse und Joghurt wie Milch und Eier, Honig und Wolle ohne");  // ↳ Waren der Weidetiere und der Imkerei.
         Check(Valley.Content.Goods.Where(g=>Valley.Content.Recipe(g.Key)).All(g=>v.WorldMood(g.Key)==v.WorldMood(g.Value.Input)),"Eingekochtes folgt seiner Zutat");  // ↳ Wie an der Börse.
-        Check(Valley.Content.Goods.Keys.Where(MarketTape.Traded).All(k=>Valley.WorldGroup(k)!=null||Valley.CutFlower(k)),"Jede Ware mit Kurs hat eine Gruppe außer Schnittblumen");  // ↳ Neue Waren fallen auf.
+        Check(Valley.Content.Goods.Keys.Where(MarketTape.Traded).All(k=>Valley.WorldGroup(k)!=null^Valley.WorldFree(k)),"Jede Ware mit Kurs hat genau eine Gruppe oder steht bewusst ohne Weltmarkt");  // ↳ Neue Waren fallen auf, ebenso eine Ware mit Gruppe in der Ausnahmeliste.
         Check(v.MarketFacts().Contains(" · Weltmarkt Gemüse +3,2 %"),"Fakten für das Modell der Börse · "+v.MarketFacts());  // ↳ Das Modell sieht die Grundstimmung.
         Check(v.SetMarketCourses(false).Ok&&v.WorldMood("tomato")==0&&v.SetMarketCourses(true).Ok&&v.WorldMood("tomato")==32,"Angehaltene Börse ohne Grundstimmung");  // ↳ Nur die laufende Börse.
         Reload(v);  // ↳ Speichern und Laden mit Lesung.

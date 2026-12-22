@@ -116,7 +116,8 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         foreach(var spec in catalog.Daily){  // ↳ Verarbeitet jedes spec aus catalog.Daily
             if(world.Policy(spec.Module) is not {Mode:Assistance.Autonomous,CanOrder:true})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls world.Policy(spec.Module) is not…
             var ticket=Prepare(new(spec.Id,0));  // ↳ Initialisiert ticket mit Prepare(new(spec.Id,0))
-            if(ticket is {Available:true,State.Settled:false})Commit(ticket,ticket.Selected);  // ↳ Ruft Commit auf, falls ticket is {Available:true,State…
+            if(ticket is not {Available:true,State.Settled:false}||!Commit(ticket,ticket.Selected).Ok)continue;  // ↳ Nur einen tatsächlich übernommenen Morgenplan nachprüfen.
+            if(spec.Id==VillageDay.Key&&ticket.State.Options.Count>1)world.OfferVillageReview();  // ↳ Nur die automatische Dorfwahl mit Alternativen bleibt für eine Rückfrage offen.
         }  // ↳ Ende von Schleife über catalog.Daily
     }  // ↳ Ende von Dawn
     // Later the client may ask a local model once per decision and day, while the game goes on.
@@ -124,6 +125,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         foreach(var spec in catalog.Daily){  // ↳ Verarbeitet jedes spec aus catalog.Daily
             if(world.Policy(spec.Module) is not {Mode:Assistance.Autonomous,CanOrder:true,Permission:Authority.Dispatch}||  // ↳ Wechselt zum nächsten Durchlauf, falls world.Policy(spec.Module) is not…
                 consulted.Contains((world.F.Day,spec.Id)))continue;  // ↳ Sucht (world.F.Day,spec.Id) in consulted
+            if(spec.Id==VillageDay.Key&&!world.VillagePending)continue;  // ↳ Manuelle, ältere und bereits angefragte Dorfpläne auch nach dem Laden schützen.
             consulted.Add((world.F.Day,spec.Id));  // ↳ Ergänzt (world.F.Day,spec.Id) in consulted
             var ticket=Prepare(new(spec.Id,0));  // ↳ Initialisiert ticket mit Prepare(new(spec.Id,0))
             if(ticket is not {Available:true,State.Settled:true,State.Options.Count:>1})continue;  // ↳ Fragt nur bei bestehender Entscheidung mit Alternativen nach

@@ -158,6 +158,15 @@ public sealed class Strain  // ↳ Definiert die Klasse Strain
     [JsonIgnore] public bool Trade=>Founder||Id==0;  // ↳ Trade liefert Founder||Id==0
     [JsonIgnore] public bool Crossbred=>Sire>0;  // ↳ Crossbred liefert Sire>0
     // Vitality of the stored seed. A state of the lot, never inherited.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public long Storage;  // ↳ Summierte Lagerzeit aller vorhandenen Portionen in 112 Teilen je Spieljahr.
+    [JsonIgnore] public int StoredSeasons=>Seeds==0?0:(int)(Storage/Seeds/28);  // ↳ Bei gemeinsamem Nachbau zählt das mittlere Alter der noch vorhandenen Saat.
+    [JsonIgnore] public int Wear=>Math.Min(2,StoredSeasons/4);  // ↳ Nach einem ganzen Lagerjahr sinkt die Keimkraft um eine Stufe, nach zwei Jahren um die zweite.
+    [JsonIgnore] public int SowingGrade=>Math.Max(0,SeedGrade-Wear);  // ↳ Erst bei Aussaat zählt die verminderte Güte. Die Muttergüte bleibt im Posten nachvollziehbar.
+    internal void Take(int portions){  // ↳ Aussaat und Verwerfen teilen dieselbe Bestandsrechnung.
+        int left=Seeds-portions,grade=SeedGrade;  // ↳ Der Abgang verwendet die ursprüngliche Güte und das mittlere Lageralter.
+        Storage=Storage/Seeds*left+(Storage%Seeds*left+Seeds/2)/Seeds;  // ↳ Erst den ganzzahligen Teil abspalten, damit sich auch große Bestände sicher teilen lassen.
+        Seeds=left;Grade=Math.Clamp(Grade-portions*grade,0,2*left);  // ↳ Die letzte Portion hinterlässt weder Lagerzeit noch Gütepunkte.
+    }  // ↳ Ende der anteiligen Entnahme.
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);  // ↳ SeedGrade liefert je nach Seeds==0 entweder 1 oder Math.Clamp((Grade…
 }  // ↳ Ende von Strain
 
@@ -213,7 +222,8 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
             if(l==null||l.Id<=last||l.Id>=Next||l.Crop==null||!Valley.BreedCrop(l.Crop)||!Genome.Valid(l.Genes)||  // ↳ Linien gibt es für Hülsen ganzer Beete und für Kürbis je Frucht.
                 (Valley.FruitSeedCrop(l.Crop)?l.Founder?l.Fruit!=0:l.Fruit is <1 or >FruitTags||l.Bed<1:l.Fruit!=0)||  // ↳ Jede eigene Kürbislinie stammt aus genau einer nummerierten Frucht eines Beets.
                 l.Born<1||l.Born>f.Day||l.Last<0||l.Last>f.Day||l.Last!=0&&l.Last<l.Born||l.Bed<0||l.Bed>=f.Next||  // ↳ Verknüpft die Teilausdrücke mit <
-                l.Seeds<0||l.Seeds>100_000_000||l.Grade<0||l.Grade>2*l.Seeds||l.Saved<l.Seeds||l.Sown<0||l.Picked<0||  // ↳ Verknüpft die Teilausdrücke mit <
+                l.Seeds<0||l.Seeds>100_000_000||l.Storage<0||l.Storage>4L*(f.Day-l.Born)*l.Seeds||  // ↳ Höchstens vier Zeiteinheiten je Portion und Nacht seit Entstehung der Linie.
+                l.Grade<0||l.Grade>2*l.Seeds||l.Saved<l.Seeds||l.Sown<0||l.Picked<0||  // ↳ Verknüpft die Teilausdrücke mit <
                 l.Dam<0||l.Dam>=l.Id||l.Sire<0||l.Sire>=l.Id||l.Sire!=0&&l.Sire==l.Dam||l.Selected is <0 or >Genome.TraitLoci/2)return false;  // ↳ Verknüpft die Teilausdrücke mit <
             if(l.Founder){  // ↳ Führt den Zweig aus, wenn l.Founder
                 if(l.Dam!=0||l.Sire!=0||l.Generation!=0||l.Filial!=1||l.Seeds!=0||l.Saved!=0||l.Name!=null||l.Mutant||l.Bed!=0||l.Selected!=0||  // ↳ Liefert false, falls l.Dam!=0||l.Sire!=0||l.Generation!=0||l…
@@ -262,7 +272,7 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
             foreach(var p in Blooms)  // ↳ Verarbeitet jeden gespeicherten Plan.
                 if(p==null||p.Crop==null||!Valley.BreedCrop(p.Crop)||!Valley.Content.Goods.TryGetValue(p.Crop,out var g)||  // ↳ Nur züchtbare Arten haben einen Blühplan.
                     p.Mother<1||p.Mother>=f.Next||p.Bed<1||p.Bed>=f.Next||p.Mother==p.Bed||!beds.Add(p.Bed)||  // ↳ Mutter und Elternbestand stehen auf zwei verschiedenen Beeten.
-                    p.Made<1||p.Made>f.Day||p.Started<1||p.Started>p.Made||p.Sow<p.Made||p.Bloom<p.Sow||  // ↳ Geplant wird am oder nach dem Aussaattag der Mutter, gesät frühestens am Planungstag.
+                    p.Made<1||p.Made>f.Day||p.Started<1||p.Started>p.Made||p.Sow<p.Made||p.Checked==0&&p.Bloom<p.Sow||  // ↳ Geplant wird am oder nach dem Aussaattag der Mutter, gesät frühestens am Planungstag. Nach der Korrektur ist Sow die tatsächliche Aussaat, ein verspäteter Elternbestand liegt dann hinter dem alten Blühtag.
                     p.Bloom>Math.Max(p.Made,p.Checked)+g.Days+1||p.Checked!=0&&(p.Checked<p.Made||p.Checked>f.Day)||  // ↳ Der angekündigte Blühtag liegt höchstens eine Wachstumsrunde nach Planung oder Korrektur.
                     p.Line<0||p.Line>0&&(!known.TryGetValue(p.Line,out var parent)||parent.Founder||parent.Crop!=p.Crop))return false;  // ↳ Geplant wird Handelssaat oder eine eigene Linie derselben Art.
         }  // ↳ Ende der Planprüfung.
@@ -445,9 +455,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var strain=Line(line)!;  // ↳ Initialisiert strain mit Line(line)!
         string crop=strain.Crop;  // ↳ Initialisiert crop mit strain.Crop
         _=Books; // Vor dem Abgang den bisherigen Bestand bewerten.  // ↳ Setzt _ auf Books
-        int free=FreeOf(crop,line),before=Supply(crop),grade=strain.SeedGrade;  // ↳ Legt free, before, grade vom Typ int an
-        strain.Seeds-=free;F.Seeds[crop]-=free;  // ↳ Zieht free von strain.Seeds ab
-        strain.Grade=strain.Seeds==0?0:Math.Clamp(strain.Grade-free*grade,0,2*strain.Seeds);  // ↳ Setzt strain.Grade auf je nach strain.Seeds==0 entweder 0 oder Math.Clamp(strain…
+        int free=FreeOf(crop,line),before=Supply(crop);  // ↳ Reservierte Portionen bleiben im Posten.
+        strain.Take(free);F.Seeds[crop]-=free;  // ↳ Lagerzeit und Güte anteilig ausbuchen.
         if(strain.Seeds==0&&ChosenSeed(crop)==line)Diary.Bank!.Sow.Remove(crop);  // ↳ Entfernt crop aus Diary.Bank!.Sow, falls strain.Seeds==0&&ChosenSeed(crop)==line
         DropInput(crop,before);  // ↳ Ruft DropInput auf
         Note(BreedingEvent.Discard,line,0,free);  // ↳ Ruft Note auf
@@ -472,9 +481,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von SeedIn
     void SeedOut(string crop,int line,int portions){  // ↳ Definiert die Aktion SeedOut
         if(Line(line) is not {} strain)return; // Trade seed is the rest of F.Seeds.  // ↳ Beendet den Aufruf, falls Line(line) is not {} strain
-        int grade=strain.SeedGrade;  // ↳ Initialisiert grade mit strain.SeedGrade
-        strain.Seeds-=portions;strain.Sown++;  // ↳ Zieht portions von strain.Seeds ab
-        strain.Grade=strain.Seeds==0?0:Math.Clamp(strain.Grade-portions*grade,0,2*strain.Seeds);  // ↳ Setzt strain.Grade auf je nach strain.Seeds==0 entweder 0 oder Math.Clamp(strain…
+        strain.Take(portions);strain.Sown++;  // ↳ Nur der auf dem Beet verwendete Anteil verlässt die Saatgutbank.
         if(strain.Seeds==0&&ChosenSeed(crop)==line)Diary.Bank!.Sow.Remove(crop);  // ↳ Entfernt crop aus Diary.Bank!.Sow, falls strain.Seeds==0&&ChosenSeed(crop)==line
     }  // ↳ Ende von SeedOut
 
@@ -550,11 +557,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             $"Auslese für {name} aufgehoben. Jede Saatgewinnung bringt wieder die volle Saat.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von SetSelection
     // Bleibende Auszeichnungen in der Chronik sorgen dafür, dass die Auswahl nicht kleiner wird.
-    public int SelectionPool=>Genome.PoolAt(Standing().Rank);  // ↳ Bestimmt aus dem erreichten Rang, wie viele Nachkommen zur Auslese stehen.
+    public int SelectionPool=>Math.Max(Genome.PoolAt(Standing().Rank),SkillPool);  // ↳ Rang oder Gärtnern-Stufe, der größere Wert gilt (BP-038.10, BP-094.07).
     // Gibt den nächsten Rang mit größerer Auswahl zurück, am höchsten Rang −1.
     public int SelectionRank(){  // ↳ Definiert SelectionRank mit Rückgabetyp int
         int rank=Standing().Rank;  // ↳ Initialisiert rank mit Standing().Rank
-        for(int r=rank+1;r<HonourBook.Ranks.Length;r++)if(Genome.PoolAt(r)>Genome.PoolAt(rank))return r;  // ↳ Wiederholt den Schritt, solange r<HonourBook.Ranks.Length
+        for(int r=rank+1;r<HonourBook.Ranks.Length;r++)if(Genome.PoolAt(r)>SelectionPool)return r;  // ↳ Nur ein Rang, der mehr als die heutige Auswahl bietet, auch wenn das Gärtnern sie schon vergrößert hat.
         return -1;  // ↳ Liefert -1
     }  // ↳ Ende von SelectionRank
     public string SelectionOutlook()=>SelectionRank() is var next&&next>=0?$"Ab dem Rang {HonourBook.Ranks[next].Title} von {Genome.PoolAt(next)}.":"";  // ↳ SelectionOutlook liefert je nach SelectionRank() is var… entweder $"Ab dem Rang… oder ""
@@ -777,7 +784,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A row may only name a line of a crop that has own lines, and a variety trial needs two different seed lots.
     internal static bool ValidTrialSeed(State s,FieldTrial t){  // ↳ Definiert ValidTrialSeed mit Rückgabetyp bool
         int next=s.Diary?.Bank?.Next??1;  // ↳ Initialisiert next mit s.Diary?.Bank?.Next oder ersatzweise 1
-        bool Known(TrialRow r)=>r.Line==0||SeedCrop(t.Crop)&&r.Line<next;  // ↳ Definiert die lokale Funktion Known
+        bool Known(TrialRow r)=>r.Line==0||BreedCrop(t.Crop)&&r.Line<next;  // ↳ Eigene Linien gibt es bei Hülsen und bei Kürbis aus gekennzeichneter Frucht (BP-038.20), sonst nur Handelssaat.
         return Known(t.A)&&Known(t.B)&&(t.Question!=TrialQuestion.Variety||!t.SameSeed);  // ↳ Liefert Known(t.A)&&Known(t.B)&&(t.Question!…
     }  // ↳ Ende von ValidTrialSeed
     // A finished variety trial goes into the book of each own line that took part.
@@ -932,11 +939,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(nights>0&&History(t) is {} r&&HoldAhead(t,r))nights++;  // ↳ Die ausstehende Pause einer langsamen Linie verschiebt die Blüte um eine Nacht.
         return F.Day+nights;  // ↳ Tag der ersten offenen Blüten.
     }  // ↳ Ende von BloomDay
-    // Blühtag einer Aussaat dieser Linie am Tag sow. Schnelle Linien starten einen Tag voraus, langsame halten einmal an.
-    public int SownBloomDay(string crop,int line,int sow){  // ↳ Vorhersage für eine geplante Aussaat.
+    // Blühtag einer Aussaat dieser Linie am Tag sow. Schnelle Linien starten einen Tag voraus, langsame halten einmal an, unter Glas beginnt jede Saat mit einem Wachstumstag.
+    public int SownBloomDay(string crop,int line,int sow,bool glass=false){  // ↳ Vorhersage für eine geplante Aussaat, glass für ein Beet im Gewächshaus.
         var g=Content.Goods[crop];  // ↳ Wachstumstage der Art.
         int head=Line(line) is {Founder:false} strain&&strain.Crop==crop?Genome.Head(strain.Score(Trait.Pace),false):0;  // ↳ Handelssaat wächst ohne Vorsprung und Pause.
-        return sow+g.Days-1-(head>0?Math.Min(1,g.Days-1):0)+(head<0&&g.Days>1?1:0);  // ↳ Dieselben Regeln wie Quicken und die langsame Nacht.
+        int nights=Math.Max(0,g.Days-1-Math.Min(g.Days-1,(glass?1:0)+(head>0?1:0)));  // ↳ Alter nach der Aussaat wie in Activity (Glas) und Quicken (schnelle Linie), höchstens bis zur Blüte.
+        return sow+nights+(head<0&&nights>0?1:0);  // ↳ Die langsame Linie hält einmal an, solange noch eine Wachstumsnacht aussteht, wie in BloomDay.
     }  // ↳ Ende von SownBloomDay
     // Aufgegangen: Der Bestand ist seit der Aussaat mindestens eine Nacht gewachsen. Der Vorsprung schneller Linien zählt nicht.
     public bool Emerged(Tile t)=>t.Crop!=""&&t.Age-Lead(t)>=1;  // ↳ Erst danach ist die Entwicklung des Elternbestands sichtbar.
@@ -952,8 +960,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(plot.Crop!="")return No($"Auf Beet {bed} wächst schon {plot.Definition.Name}. Der Elternbestand braucht ein freies Beet.");  // ↳ Geplant wird eine neue Aussaat.
         if(line!=0&&(Line(line) is not {Founder:false} strain||strain.Crop!=mother.Crop))return No($"Diese Linie gehört nicht zu {name} im Zuchtbuch.");  // ↳ Handelssaat oder eine eigene Linie derselben Art.
         if(line==LineOf(mother))return No(line==0?"Beide Bestände trügen Handelssaat. Für eine Kreuzung braucht ein Elternteil eine eigene Linie.":"Der Elternbestand trüge dieselbe Linie wie die Mutter.");  // ↳ Wie beim Kreuzen braucht es zwei Linien.
-        int sow=bloom-SownBloomDay(mother.Crop,line,0);  // ↳ Rechnet vom Blühtag der Mutter auf den Aussaattag zurück.
-        if(sow<F.Day)return No($"Zu spät für eine gemeinsame Blüte: Die Mutter blüht an Tag {bloom}. Bei Aussaat heute blüht {StrainName(line)} erst an Tag {SownBloomDay(mother.Crop,line,F.Day)}.");  // ↳ Eine verpasste Aussaat lässt sich nicht nachholen.
+        bool glass=By(bed)!.Kind=="glass";  // ↳ Im Gewächshaus beginnt der Elternbestand mit einem Wachstumstag Vorsprung.
+        int sow=bloom-SownBloomDay(mother.Crop,line,0,glass);  // ↳ Rechnet vom Blühtag der Mutter auf den Aussaattag zurück.
+        if(sow<F.Day)return No($"Zu spät für eine gemeinsame Blüte: Die Mutter blüht an Tag {bloom}. Bei Aussaat heute blüht {StrainName(line)} erst an Tag {SownBloomDay(mother.Crop,line,F.Day,glass)}.");  // ↳ Eine verpasste Aussaat lässt sich nicht nachholen.
         if((Diary.Bank?.Blooms??[]).Count(p=>p.Bed!=bed&&!StaleBloom(p))>=SeedBank.PlanRoom)return No($"Es laufen schon {SeedBank.PlanRoom} Blühpläne. Erst einen streichen.");  // ↳ Höchstens acht offene Pläne.
         return Yes((sow==F.Day?$"{StrainName(line)} heute":$"{StrainName(line)} an Tag {sow}")+$" auf Beet {bed} säen · gemeinsame Blüte mit Beet {mother.Id} an Tag {bloom}");  // ↳ Nennt Aussaattag und angekündigte Blüte.
     }  // ↳ Ende von CanPlanBloom
@@ -966,7 +975,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var plans=Seedbook().Blooms??=[];  // ↳ Die Pläne stehen im Zuchtbuch.
         plans.RemoveAll(p=>p.Bed==bed||StaleBloom(p));  // ↳ Ersetzt den alten Plan für dieses Beet und räumt erledigte Pläne ab.
         plans.Add(new(){Crop=dam.Crop,Mother=mother,Started=PlantState(dam).Started,Bed=bed,Line=line,  // ↳ Bindet den Plan an die aktuelle Aussaat der Mutter.
-            Sow=bloom-SownBloomDay(dam.Crop,line,0),Bloom=bloom,Made=F.Day});  // ↳ Aussaattag, Blühtag und Planungstag.
+            Sow=bloom-SownBloomDay(dam.Crop,line,0,By(bed)!.Kind=="glass"),Bloom=bloom,Made=F.Day});  // ↳ Aussaattag, Blühtag und Planungstag.
         Revision++;  // ↳ Aktualisiert Anzeigen und Speicherstand.
         return Yes("Blühplan · "+check.Message);  // ↳ Bestätigt den Plan.
     }  // ↳ Ende von PlanBloom
@@ -982,7 +991,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Find(p.Bed) is not {} plot)return new(BloomStage.Broken,dam,0,$"Beet {p.Bed} gibt es nicht mehr.");  // ↳ Ein umgebautes Beet trägt keinen Plan.
         if(plot.Crop==""){  // ↳ Der Elternbestand ist noch nicht gesät.
             if(dam==0)return new(BloomStage.Over,0,0,"Die Mutter ist verblüht.");  // ↳ Zu spät für jede Aussaat.
-            if(F.Day>p.Sow)return new(BloomStage.Broken,dam,0,$"Aussaattag {p.Sow} verpasst. Bei Aussaat heute blüht {name} erst an Tag {SownBloomDay(p.Crop,p.Line,F.Day)}, die Mutter an Tag {dam}.");  // ↳ Der Elternbestand käme zu spät.
+            if(F.Day>p.Sow)return new(BloomStage.Broken,dam,0,$"Aussaattag {p.Sow} verpasst. Bei Aussaat heute blüht {name} erst an Tag {SownBloomDay(p.Crop,p.Line,F.Day,By(p.Bed)?.Kind=="glass")}, die Mutter an Tag {dam}.");  // ↳ Der Elternbestand käme zu spät.
             if(dam!=p.Bloom)return new(BloomStage.Broken,dam,0,$"Die Mutter blüht jetzt an Tag {dam} statt an Tag {p.Bloom}. Neu planen.");  // ↳ Die Mutter hat sich vor der Aussaat verzögert.
             return new(BloomStage.Planned,dam,p.Bloom,(p.Sow==F.Day?$"Heute {name} auf Beet {p.Bed} säen":$"{name} an Tag {p.Sow} auf Beet {p.Bed} säen")+$" · gemeinsame Blüte an Tag {p.Bloom}");  // ↳ Wartet auf die Aussaat.
         }  // ↳ Ende des ungesäten Plans.

@@ -200,37 +200,47 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
     }  // ↳ Ende von Beds
 
     // Ein Apfelbaum blüht im zweiten Frühling, Spätfrost trifft die Blüten. Der erste Fruchtansatz im Sommer trägt
-    // dann weniger Äpfel, mindestens einen. Der Baum ohne Regel trägt voll.
+    // dann weniger Äpfel, mindestens einen. Der Baum ohne Regel trägt voll. Blüten erfrieren erst nach dem
+    // Austrieb (BP-103.04): Derselbe Hof mit einem Baum, der noch in Winterruhe steht, behält frostharte Knospen.
     static void Blossoms()  // ↳ Definiert die Aktion Blossoms
     {  // ↳ Beginn von Blossoms
         var a=Valley.Create(151,"Oskar",true);var b=Valley.Create(151,"Oskar",true);  // ↳ Initialisiert a mit Valley.Create(151,"Oskar",true)
         // Derselbe Hof mit einem Aprikosenbaum: Wärmeliebende Bäume zählen schon einfache Frostnächte.
         var c=Valley.Create(151,"Oskar",true);c.F.Money=500;  // ↳ Initialisiert c mit Valley.Create(151,"Oskar",true)
-        Check(a.SetChainRules(0,0,1).Ok&&b.SetChainRules(0,0,0).Ok&&c.SetChainRules(0,0,1).Ok,"Regel");  // ↳ Prüft „Regel“
+        var d=Valley.Create(151,"Oskar",true);  // ↳ Vergleichshof mit Regel, dessen Apfelbaum noch ruht.
+        Check(a.SetChainRules(0,0,1).Ok&&b.SetChainRules(0,0,0).Ok&&c.SetChainRules(0,0,1).Ok&&d.SetChainRules(0,0,1).Ok,"Regel");  // ↳ Prüft „Regel“
         Cell spot=new(-4,1);  // ↳ Initialisiert spot mit eine neue Instanz mit (-4,1)
-        foreach(var v in new[]{a,b}){Work(v,v.Build("apple",spot));v.Advance(100);}  // ↳ Verarbeitet jedes v aus new[]{a,b}
+        foreach(var v in new[]{a,b,d}){Work(v,v.Build("apple",spot));v.Advance(100);}  // ↳ Pflanzt den Apfelbaum auf drei Höfen.
         Work(c,c.BuildSite(new Site(0,"apple",spot,0,0){Cultivar="sort.ungarischebeste"}));c.Advance(100);  // ↳ Ruft Work auf
         FruitTree Tree(Valley v)=>v.Fruit(v.At(spot)!.Id)!;  // ↳ Definiert die lokale Funktion Tree
-        Check(a.S.Trees.Count==1&&b.S.Trees.Count==1,"Pflanzung");  // ↳ Prüft „Pflanzung“
+        Check(a.S.Trees.Count==1&&b.S.Trees.Count==1&&d.S.Trees.Count==1,"Pflanzung");  // ↳ Prüft „Pflanzung“
         for(int day=a.F.Day;day<=56;day++){  // ↳ Wiederholt den Schritt, solange day<=56
-            foreach(var v in new[]{a,b,c}){  // ↳ Verarbeitet jedes v aus new[]{a,b,c}
+            foreach(var v in new[]{a,b,c,d}){  // ↳ Alle vier Höfe erleben dasselbe Jahr.
                 Tree(v).Moisture=4;  // ↳ Setzt Tree(v).Moisture auf 4
                 v.F.Forecast=day%3==0?"rain":"cloud";  // ↳ Setzt v.F.Forecast auf je nach day%3==0 entweder "rain" oder "cloud"
                 Check(v.Finish().Ok,"Erstes Jahr");  // ↳ Prüft „Erstes Jahr“
-            }  // ↳ Ende von Schleife über new[]{a,b,c}
+            }  // ↳ Ende von Schleife über new[]{a,b,c,d}
         }  // ↳ Ende von Zählschleife
         Check(Tree(a).Days>=FrostLedger.Bloom&&Tree(a).Frost==0&&a.F.Season==0&&a.F.Year==2,"Blühfähig im zweiten Frühling");  // ↳ Prüft „Blühfähig im zweiten Frühling“
-        int frosts=0,tender=0;  // ↳ Legt frosts, tender vom Typ int an
+        Check(new[]{a,b,c,d}.All(v=>Tree(v).Rest is {Since:>0})&&!d.Sprouted(Tree(d)),"Winterruhe am ersten Frühlingsmorgen");  // ↳ Jeder Baum hat seinen ersten Winter beobachtet, der Apfelbaum ruht noch.
+        // Die Bäume auf a, b und c treiben spätestens am ersten Frühlingsmorgen aus, der Baum auf d ruht weiter.
+        foreach(var v in new[]{a,b,c}){var rest=Tree(v).Rest!;if(rest.Ended==0)rest.Ended=v.F.Day;if(rest.Bud==0)rest.Bud=v.F.Day;Check(v.Sprouted(Tree(v)),"Austrieb");}  // ↳ Setzt den Austrieb auf heute früh.
+        int frosts=0,tender=0,dormant=0,late=0;  // ↳ Zählt Frostnächte und Nächte, in denen der Baum auf d noch ruht.
         for(int day=57;day<=59;day++){  // ↳ Wiederholt den Schritt, solange day<=59
-            foreach(var v in new[]{a,b,c})Tree(v).Moisture=4;  // ↳ Verarbeitet jedes v aus new[]{a,b,c}
+            foreach(var v in new[]{a,b,c,d})Tree(v).Moisture=4;  // ↳ Hält alle Bäume feucht.
             int stage=Stage(Night(a.ClimateAt(a.Home).Temperature,a.F.Weather));  // ↳ Initialisiert stage mit Stage(Night(a.ClimateAt(a.Home)…
+            bool open=d.Sprouted(Tree(d));  // ↳ Hat der ruhende Baum inzwischen nach eigener Wärme ausgetrieben?
             if(stage>=2)frosts++;  // ↳ Erhöht frosts um eins, falls stage>=2
             if(stage>=1)tender++;  // ↳ Erhöht tender um eins, falls stage>=1
-            a.F.Forecast=b.F.Forecast=c.F.Forecast="sun";  // ↳ Setzt a.F.Forecast auf b.F.Forecast=c.F.Forecast="sun"
-            Check(a.Finish().Ok&&b.Finish().Ok&&c.Finish().Ok,"Frühlingstag");  // ↳ Prüft „Frühlingstag“
+            if(stage>=2&&!open)dormant++;  // ↳ Spätfrost auf ruhende Knospen.
+            if(stage>=2&&open)late++;  // ↳ Spätfrost nach einem Austrieb aus eigener Wärme.
+            a.F.Forecast=b.F.Forecast=c.F.Forecast=d.F.Forecast="sun";  // ↳ Klare Nächte für alle vier Höfe.
+            Check(a.Finish().Ok&&b.Finish().Ok&&c.Finish().Ok&&d.Finish().Ok,"Frühlingstag");  // ↳ Prüft „Frühlingstag“
             Check(Tree(a).Frost==frosts&&Tree(b).Frost==0,$"Tag {day} · Blütenfrost {Tree(a).Frost}/{frosts}");  // ↳ Prüft Tree(a).Frost==frosts&&Tree(b)…
             Check(Tree(c).Frost==Math.Min(FrostLedger.Blossom,tender),$"Tag {day} · Aprikose {Tree(c).Frost}/{tender}");  // ↳ Prüft Tree(c).Frost==Math.Min…
+            Check(Tree(d).Frost==late,$"Tag {day} · ruhende Knospen {Tree(d).Frost}/{late}");  // ↳ Ruhende Knospen erfrieren nicht.
         }  // ↳ Ende von Zählschleife
+        Check(dormant>0&&dormant+late==frosts,"Spätfrost auf ruhende Knospen");  // ↳ Mindestens eine Frostnacht traf den ruhenden Baum ohne Folgen.
         Check(tender>=frosts&&Valley.FruitOf(c.At(spot)!.Cultivar).Key=="apricot","Aprikose empfindlicher als Apfel");  // ↳ Prüft „Aprikose empfindlicher als Apfel“
         Check(frosts>0&&a.BlossomLoss(Tree(a))==1&&b.BlossomLoss(Tree(b))==0,"Spätfrost auf den Blüten");  // ↳ Prüft „Spätfrost auf den Blüten“
         a=Reload(a);b=Reload(b);  // ↳ Setzt a auf Reload(a)
@@ -241,7 +251,9 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         }  // ↳ Ende von Zählschleife
         Check(Tree(b).Fruit==4&&Tree(a).Fruit==3&&a.S.Frost!.Apples==1&&b.S.Frost!.Apples==0,$"Fruchtansatz {Tree(a).Fruit}/{Tree(b).Fruit}");  // ↳ Prüft Tree(b).Fruit==4&&Tree(a).Fruit=…
         a=Reload(a);  // ↳ Setzt a auf Reload(a)
-        Console.WriteLine($"OK SPÄTFROST BLÜTEN · {frosts} {(frosts==1?"Nacht":"Nächte")} mit Spätfrost auf einem blühfähigen Apfelbaum im zweiten Frühling · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt");  // ↳ Gibt $"OK SPÄTFROST BLÜTEN · {frosts}… aus
+        Proven.Mark(ContentProof.Frost,"schaden.frost");  // ↳ BP-115.07 · Blütenfrost nur im Blühfenster, gekürzter Fruchtansatz, Glied der Kette, Laden.
+        Console.WriteLine($"OK SPÄTFROST BLÜTEN · {frosts} {(frosts==1?"Nacht":"Nächte")} mit Spätfrost auf einem ausgetriebenen Apfelbaum im zweiten Frühling, {dormant} davon ohne Folgen für einen Baum in Winterruhe · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt");  // ↳ Gibt $"OK SPÄTFROST BLÜTEN · {frosts}… aus
+        Console.WriteLine($"OK TESTNACHWEIS FROST · {Proven.Settle(ContentProof.Frost)} Katalogkarte mit Blühfenster, Fruchtansatz, Wirkungskette und Laden");  // ↳ Vergleicht Nachweis und Durchlauf der Spätfrostprobe.
     }  // ↳ Ende von Blossoms
 
     // Spätfrost lässt frostempfindliche Ware im Tal knapp werden. Die Lücke teilt sich Angebot, Preise und

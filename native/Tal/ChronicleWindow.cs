@@ -100,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal (int Tab,string Track,int Lines,int Year) ChronicleView=>  // ↳ ChronicleView liefert (chronicleTab,HonourBook.Tracks[Math.Clamp…
         (chronicleTab,HonourBook.Tracks[Math.Clamp(honourChoice,0,HonourBook.Tracks.Count-1)].Key,chronicleShown,chronicleYear);  // ↳ Ergänzt die Deklaration von ChronicleView
     internal (int Page,string Class) ShowView=>(honourPage,ShowBook.Classes[Math.Clamp(showChoice,0,ShowBook.Classes.Count-1)].Key);  // ↳ ShowView liefert (honourPage,ShowBook.Classes[Math.Clamp…
-    static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden","Dorfschau","Schwerpunkte"];  // ↳ Initialisiert chronicleTabs mit ["Auszeichnungen","Chronik","Jahre"…
+    static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden","Dorfschau","Schwerpunkte","Fertigkeiten"];  // ↳ Sieben Reiter, der letzte zeigt Fertigkeiten und Freischaltungen (BP-056.08, BP-094.07).
     static readonly Color Leaf=new("e6eee7");  // ↳ Initialisiert Leaf mit eine neue Instanz mit ("e6eee7")
     // Two columns of nine fit beside the tiers of the chosen track.
     const int TracksPerPage=18,ShowTab=4,FocusTab=5;  // ↳ Legt TracksPerPage, ShowTab, FocusTab vom Typ int an
@@ -111,6 +111,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
         SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=honourChoice=honourPage=chroniclePage=chronicleYear=yearPage=chronicleShown=showChoice=sealPage=0;chronicleQuery="";  // ↳ Setzt chronicleTab auf honourChoice=honourPage=chroniclePage…
+        unlockChoice=0;  // ↳ Ein anderer Hof beginnt bei der ersten Freischaltung.
     }  // ↳ Ende von ResetChronicle
     void OpenChronicle(int tab=0,string honour=""){  // ↳ Definiert die Aktion OpenChronicle
         OpenReview(ChronicleTab);  // ↳ Ruft OpenReview mit ChronicleTab auf
@@ -124,8 +125,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenChronicle
     // A notice leads to the page that holds its entry.
     internal void OpenChronicle(Bulletin note){  // ↳ Definiert die Aktion OpenChronicle
+        if(note.Path=="story"&&V.StoryOn){OpenStory(StoryNoteChapter(note));return;}  // ↳ Brief, Dank und Kapitelende der Talgeschichte führen zu ihrem Kapitel.
         var (head,title,_)=HonourNote(note);  // ↳ Setzt var (head,title,_) auf HonourNote(note)
         if(head=="Speisekarte"&&title.StartsWith("Linie ")&&int.TryParse(title.AsSpan(6),out int line)&&V.InnLetter(line)?.FinishedName!=null){OpenInnMenu(line);return;}  // ↳ Der Frühlingsgruß öffnet die zugehörige Karte, auch bei umbenannter Sorte.
+        if(head is "Fertigkeit" or "Freigeschaltet"){OpenSkills(title);return;}  // ↳ Stufen und Freischaltungen führen zum Reiter Fertigkeiten mit ihrer Zeile.
         if(head=="Dorfschau")OpenChronicle(ShowTab);  // ↳ Ruft OpenChronicle mit ShowTab auf, falls head=="Dorfschau"
         else if(head=="Auszeichnung"&&HonourBook.All.FirstOrDefault(h=>h.Title==title) is {} def)OpenChronicle(0,def.Id);  // ↳ Sonst gilt die Bedingung head=="Auszeichnung"&&HonourBook.All…
         else OpenChronicle(title.StartsWith("Jahr ")?2:0);  // ↳ Führt den Alternativzweig aus
@@ -133,7 +136,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Headline, title and body of a chronicle notice. The catalogue guarantees titles without separators.
     static (string Head,string Title,string Body) HonourNote(Bulletin note){  // ↳ Definiert HonourNote mit Rückgabetyp (string Head,string Title,string Body)
         var part=note.Text.Split(" · ",3);  // ↳ Initialisiert part mit note.Text.Split(" · ",3)
-        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen.
+        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte" or "Talgeschichte" or "Anliegen erfüllt" or "Fertigkeit" or "Freigeschaltet")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen. Talgeschichte und Dank halten Kapitel oder Anliegen getrennt vom Text.
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);  // ↳ Liefert je nach part.Length>1 entweder ("Hofchronik"… oder ("Hofchronik"…
     }  // ↳ Ende von HonourNote
     // What a chronicle card shows below its title: the entry and where the farm stands with it.
@@ -144,11 +147,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(entry.Head=="Neuer Rang")  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…, falls entry.Head=="Neuer Rang"
             return (entry.Body,fame.Ceiling==0?"Höchster Rang im Tal":$"Nächster Rang   ·   {fame.Next} ab {fame.Ceiling} Ansehen");  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…
         if(entry.Head=="Speisekarte")return (entry.Body,"Die Speisekarte führt zum Brief und zur Sorte im Zuchtbuch.");  // ↳ Der Gruß enthält keine neue Auszeichnung oder Zahlung.
+        if(entry.Head is "Talgeschichte" or "Anliegen erfüllt")return (entry.Body,V.StoryLine());  // ↳ Brief, Dank oder Kapitelende mit dem heutigen Stand der Geschichte.
+        if(entry.Head=="Fertigkeit"&&V.Skills().FirstOrDefault(s=>entry.Title.StartsWith(s.Field.Name+" Stufe ",StringComparison.Ordinal)) is {} skill)  // ↳ Neue Stufe: Erfahrung und nächste Schwelle.
+            return (entry.Body,skill.Ceiling==0?$"{skill.Points} Erfahrung   ·   höchste Stufe":$"{skill.Points} Erfahrung   ·   Stufe {skill.Level+1} ab {skill.Ceiling}");  // ↳ Die Karte zeigt den Stand von jetzt.
+        if(entry.Head=="Freigeschaltet"&&Array.Find(SkillBook.Unlocks,u=>u.Title==entry.Title) is {} unlock)  // ↳ Freischaltung: Nutzen und Ort, der Grund steht in der Übersicht.
+            return (unlock.Benefit,$"Zu finden unter {unlock.Where}");  // ↳ Passt in die zwei Zeilen der Karte.
         if(entry.Head=="Dorfschau")  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…, falls entry.Head=="Dorfschau"
             return (entry.Body,V.ShowMedals() is {Entries:>0} won?$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze":"Bronze ab 55, Silber ab 70, Gold ab 85 Punkten");  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…
         if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…, falls entry.Title.Split(' ') is ["Jahr",var…
-            return ($"{p.Harvest} Stück geerntet   ·   {p.Sold} verkauft   ·   Ergebnis {Cash(p.Result)}",  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…
-                p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {p.CropUnits} Stück");  // ↳ Übergibt p.Crop==""?"Die Jahresseite steht in der…
+            return ($"{Measures.Count(p.Harvest)} Stück geerntet   ·   {Measures.Count(p.Sold)} verkauft   ·   Ergebnis {Cash(p.Result)}",  // ↳ Jahressummen mit Tausenderpunkt (BP-105).
+                p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {Measures.Count(p.CropUnits)} Stück");  // ↳ Übergibt p.Crop==""?"Die Jahresseite steht in der…
         return (entry.Body,$"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}");  // ↳ Liefert (entry.Body,$"{fame.Title} · Ansehen {fame…
     }  // ↳ Ende von HonourCard
     const int ChronicleRows=7;  // ↳ Anzeige, Seitenwechsel und Rückkehr haben dieselbe Seitengröße.
@@ -162,21 +170,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             for(int i=0;i<rows.Count;i++)if(rows[i].InnLine==origin){chroniclePage=i/ChronicleRows;break;}  // ↳ Ohne Treffer bleibt die erste gültige Seite sichtbar.
         }  // ↳ Ende der Rückkehr.
     }  // ↳ Ende von ChronicleSection
+    internal string ChronicleSelection {get;private set;}="";  // ↳ Die Bedienprobe vergleicht die sichtbare Auslese mit der tatsächlichen Saatgewinnung.
     void ChronicleWindow(){  // ↳ Definiert die Aktion ChronicleWindow
         var fame=V.Standing();  // ↳ Initialisiert fame mit V.Standing()
         var book=V.Annals;  // ↳ Initialisiert book mit V.Annals
         var tracks=V.HonourTracks();  // ↳ Initialisiert tracks mit V.HonourTracks()
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Jahr {F.Year}","Hofchronik");  // ↳ Ruft Modal auf
         ReturnButton(1081,58);  // ↳ Ruft ReturnButton auf
-        // Six sections beside the title, each label with the same margin as before.
-        int[] xs=[360,538,648,740,904,1034],ws=[170,102,84,156,122,154];  // ↳ Legt xs, ws vom Typ int[] an
+        // Sieben Abschnitte neben dem Titel. Jede Beschriftung behält 13 Pixel Rand je Seite, so passt der Rückweg zum Hofbuch vor das Schließen.
+        int[] xs=[350,516,613,689,840,957,1107],ws=[158,89,68,143,109,142,124];  // ↳ Lage und Breite der Reiter, je 8 Pixel Abstand.
         for(int i=0;i<chronicleTabs.Length;i++){  // ↳ Wiederholt den Schritt, solange i<chronicleTabs.Length
             int tab=i;  // ↳ Initialisiert tab mit i
             TabButton(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);  // ↳ Ruft TabButton auf
         }  // ↳ Ende von Zählschleife
-        LinkButton(1206,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:17);  // ↳ Ruft LinkButton auf
+        LinkButton(1243,96,138,42,"Zum Hofbuch",()=>OpenReview(0),size:17);  // ↳ Rückweg rechts neben den Reitern, mit Abstand zum Schließen.
         Box(155,183,347,537,Pine,18);  // ↳ Ruft Box auf
         T("ANSEHEN",178,217,294,16,Sub);  // ↳ Zeichnet den Text „ANSEHEN“
+        if(V.StoryOn)LinkButton(338,200,142,34,"Talgeschichte",()=>OpenStory(),dark:true,size:15,control:"Talgeschichte",advice:V.StoryLine());  // ↳ Weg zu Kapiteln und Anliegen, deren Erfüllung Ansehen bringt.
         T(fame.Points.ToString(),178,263,150,38,Milk,false,true);  // ↳ Ruft T auf
         T($"von {HonourBook.Total}",330,270,150,16,Sub,false,false,true);  // ↳ Ruft T auf
         T(fame.Title,178,312,302,23,Ochre,false,true);  // ↳ Ruft T auf
@@ -185,10 +195,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Row(int y,string label,string value){  // ↳ Definiert die lokale Funktion Row
             T(label,178,y,190,17,Sub);T(value,341,y,139,17,Milk,false,false,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Row
-        Row(402,"Auszeichnungen",$"{fame.Honours} von {fame.Total}");  // ↳ Ruft Row auf
-        Row(432,"Abgeschlossene Jahre",book.Years.Count.ToString());  // ↳ Ruft Row auf
-        Row(462,"Stammkunden",$"{V.Buyers.Count(a=>V.PatronOf(a.Id)?.Tier(F.Day)>=2)} von {V.Buyers.Count()}");  // ↳ Ruft Row auf
-        Row(492,"Medaillen der Dorfschau",V.ShowMedals().Medals.ToString());  // ↳ Ruft Row auf
+        ChronicleSelection=$"1 von {Genome.PoolAt(fame.Rank)}";  // ↳ Dieselbe Rangstaffel wie in der Saatgutbank, direkt aus dem angezeigten Ansehen.
+        Row(392,"Zuchtauslese",ChronicleSelection);  // ↳ Nur bei aktiver Auslese bleibt der beste Nachkomme im Saatgut.
+        Row(418,"Auszeichnungen",$"{fame.Honours} von {fame.Total}");  // ↳ Ruft Row auf
+        Row(444,"Volle Jahre",book.Years.Count.ToString());  // ↳ Ruft Row auf
+        Row(470,"Stammkunden",$"{V.Buyers.Count(a=>V.PatronOf(a.Id)?.Tier(F.Day)>=2)} von {V.Buyers.Count()}");  // ↳ Ruft Row auf
+        Row(496,"Medaillen",V.ShowMedals().Medals.ToString());  // ↳ Ruft Row auf
         Row(522,"Chronik seit",$"Tag {book.Since}");  // ↳ Ruft Row auf
         T("NÄCHSTES ZIEL",178,562,302,15,Ochre);  // ↳ Zeichnet den Text „NÄCHSTES ZIEL“
         if(tracks.Where(t=>t.Next!=null).MaxBy(t=>t.Progress) is {Next:{} next} goal){  // ↳ Führt den Zweig aus, wenn tracks.Where(t=>t.Next!=null).MaxBy(t=>t…
@@ -200,7 +212,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Der übliche Zugang zu allen Briefen bleibt erhalten.
             var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
             Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
-        }else Hint("Ansehen bringt kein Geld und stellt keine Aufgaben.",178,678,300,Sub,15,20);  // ↳ Ohne Briefe bleibt der übliche Hinweis erhalten.
+        }else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
         Button(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Bietet „Hofkasse“ als Aktion an
         Button(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Bietet „Haushalte“ als Aktion an
         switch(chronicleTab){  // ↳ Wählt den Fall für chronicleTab
@@ -209,6 +221,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case 3:PatronBoard();break;  // ↳ Behandelt den Wert 3
             case ShowTab:if(menuOpen)MenuBoard();else if(innLine!=0)InnBoard();else ShowBoard();break;  // ↳ Hält die drei Wege unter derselben Schauklasse zusammen.
             case FocusTab:FocusBoard();break;  // ↳ Behandelt den Wert FocusTab
+            case SkillTab:SkillBoard();break;  // ↳ Fertigkeiten und Freischaltungen.
             default:HonourBoard(tracks,book);break;  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für chronicleTab
     }  // ↳ Ende von ChronicleWindow
@@ -230,6 +243,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Fit(def.Id,$"Nächste Stufe   ·   {t.Ratio(def.Need,def.Need)}",392,15);Fit(def.Id,t.Aim(def.Need,def.Need),302,15);Fit(def.Id,t.Aim(0,def.Need),302,15);  // ↳ Ruft Fit auf
             }  // ↳ Ende von Schleife über tiers
         }  // ↳ Ende von Schleife über HonourBook.Tracks
+        // Gäste im Tal: der Satz der linken Spalte und die Meldung zum neuen Rang auf der Karte passen je in zwei Zeilen.
+        for(int rank=0;rank<HonourBook.Ranks.Length&&found=="";rank++){  // ↳ Prüft jeden Rang, die Meldung mit dem höchsten möglichen Ansehen.
+            if(Wrapped(Valley.GuestText(rank),300,15,3)>2)found="Gäste im Tal · "+Valley.GuestText(rank);  // ↳ Mehr als zwei Zeilen reichen bis an die Schaltflächen.
+            string note=Valley.RankNote(rank,HonourBook.Total).Split(" · ",3)[2];  // ↳ Text unter dem Titel der Karte, wie in HonourNote.
+            if(rank>0&&Wrapped(note,368,16,3)>2)found="Neuer Rang · "+note;  // ↳ Die Karte zeigt höchstens zwei Zeilen und kürzt sonst mit „…“.
+        }  // ↳ Ende der Prüfung je Rang
         return found;  // ↳ Liefert found
     }  // ↳ Ende von HonourMisfit
     void HonourBoard(IReadOnlyList<TrackState> tracks,Chronicle book){  // ↳ Definiert die Aktion HonourBoard
@@ -298,7 +317,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(546,y,894,62,Leaf,12);  // ↳ Ruft Box auf
             T($"Tag {line.Day}",568,y+21,96,17,Ink,false,true);  // ↳ Ruft T auf
             T($"Jahr {line.Year}",568,y+44,96,14,Fade);  // ↳ Ruft T auf
-            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);  // ↳ Ruft Sign auf
+            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow","Fertigkeit"=>"up",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);  // ↳ Zeichen je Art des Eintrags, eine neue Fertigkeitsstufe zeigt nach oben.
             T(line.Title,718,y+21,470,17,Ink,false,true);  // ↳ Ruft T auf
             T(line.Text,718,y+44,702,14,Fade);  // ↳ Ruft T auf
             T(line.Points>0?$"{line.Kind}   ·   +{line.Points} Ansehen":line.Kind,1196,y+21,224,14,Green,false,false,true);  // ↳ Ruft T auf
@@ -316,8 +335,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Line(int y,string label,string value,Color? tone=null){  // ↳ Definiert die lokale Funktion Line
             T(label,568,y,190,17,Fade);T(value,740,y,216,17,tone??Ink,false,true,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Line
-        Line(288,"Geerntet",$"{now.Harvest} Stück");  // ↳ Ruft Line auf
-        Line(320,"Verkauft",$"{now.Sold} Stück");  // ↳ Ruft Line auf
+        Line(288,"Geerntet",$"{Measures.Count(now.Harvest)} Stück");  // ↳ Jahressumme mit Tausenderpunkt (BP-105).
+        Line(320,"Verkauft",$"{Measures.Count(now.Sold)} Stück");  // ↳ Jahressumme mit Tausenderpunkt.
         Line(352,"Einnahmen",Euro.Show(now.Income));  // ↳ Ruft Line auf
         Line(384,"Ausgaben",Euro.Show(now.Cost));  // ↳ Ruft Line auf
         Line(416,"Ergebnis",Cash(now.Result),now.Result<0?Rust:Green);  // ↳ Ruft Line auf
@@ -635,7 +654,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(c.Name,x+64,y+26,w-200,17,Ink,false,true);  // ↳ Ruft T auf
             int medal=V.ClassMedal(c.Key);  // ↳ Initialisiert medal mit V.ClassMedal(c.Key)
             T(medal>0?"bisher "+ShowBook.Medals[medal]:"ohne Medaille",x+w-146,y+26,126,14,medal>0?MedalTone(medal):Fade,false,false,true);  // ↳ Ruft T auf
-            T(c.Key=="glas"?$"{c.Items.Length} Gläser aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
+            T(c.Key=="glas"?Many(c.Items.Length,"Glas","Gläser")+" aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
             var entry=V.FocusOf(c.Key);  // ↳ Initialisiert entry mit V.FocusOf(c.Key)
             string block=V.FocusBlock(c.Key),bonus=$"+{FocusBook.Bonus} %";  // ↳ Legt block, bonus vom Typ string an
             (string state,Color tone)=entry switch{  // ↳ Setzt (string state,Color tone) auf den passenden Fall für entry

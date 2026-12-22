@@ -4,6 +4,15 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class WorldView  // ↳ Definiert die Klasse WorldView
 {  // ↳ Beginn von WorldView
     readonly Dictionary<Cell,Site> bedSurface=[];  // ↳ Initialisiert bedSurface mit []
+    internal bool PlainStep(Vector3 at){  // ↳ Auf ebener Wiese die teure Messung der beiden ganzen Sohlen vermeiden.
+        if(valley.S.Terrain!=null)return false;  // ↳ Bei angelegtem Gelände jeden Stützpunkt prüfen.
+        int x=Mathf.FloorToInt(at.X),z=Mathf.FloorToInt(at.Z);  // ↳ Eine Handbreit über den Fuß hinaus wirken die Übergänge zum Pflaster.
+        for(int i=x-1;i<=x+1;i++)for(int j=z-1;j<=z+1;j++){  // ↳ Alle neun Felder um den Knöchel decken auch angeschrägte Schuhe ab.
+            Cell c=new(i,j);  // ↳ Der Grund ist nur abseits von Beeten, Gebäudeschwellen und Wegen gleich hoch.
+            if(!c.Inside||bedSurface.ContainsKey(c)||valley.Hall.Contains(c)||valley.Map.Speed(c)>1.5)return false;  // ↳ Am Rand die genaue Spieloberfläche verwenden.
+        }  // ↳ Ende der Nachbarprüfung.
+        return true;  // ↳ Keine Stufe oder Schräge unter dem Schuh.
+    }  // ↳ Ende von PlainStep.
     // The topsoil ridges are the same function as in the actual mesh. Sample the skirts
     // of adjacent path tiles continuously, including the corner of a diagonal crossing.
     internal float Contact(float x,float z,bool boards=true){  // ↳ Definiert Contact mit Rückgabetyp float
@@ -99,6 +108,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         }  // ↳ Ende von Schleife über new[]{-1.11f,1.11f,-1.73f,1…
     }  // ↳ Ende von CloseUp
     internal void ToggleFollow(){  // ↳ Definiert die Aktion ToggleFollow
+        if(Ego){LeaveEgo();Follow=true;return;}  // ↳ Aus der Ego-Ansicht führt „Folgen“ direkt hinter die eigene Figur (BP-100.03).
         /* ↳ Beendet zuerst die Nahansicht. */ if(InCloseUp)StopCloseUp();
         else Follow=!Follow;  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ToggleFollow
@@ -140,6 +150,16 @@ public partial class Person  // ↳ Definiert die Klasse Person
         var p=Position+Basis*point;  // ↳ Initialisiert p mit Position+Basis*point
         return floor==null?0:SeatFloor(floor.Contact(p.X,p.Z)-Position.Y);  // ↳ Liefert je nach floor==null entweder 0 oder SeatFloor(floor…
     }  // ↳ Ende von LocalFloor
+    static readonly Vector3[] shoeEdge=BootEdge();  // ↳ Beide Schuhränder teilen ihre Abtastpunkte unabhängig von Farbe und Figur.
+    static Vector3[] BootEdge(){  // ↳ Die unteren Ringe von Sohle und Absatz aus der Garderobe abbilden.
+        var samples=new Vector3[32];  // ↳ Jeweils sechzehn Seiten wie beim Aufbau des Lederschuhs.
+        for(int i=0;i<16;i++){  // ↳ Seitliche Auflage auch bei gedrehtem Fuß auf schrägem Boden erfassen.
+            float a=Mathf.Tau*i/16,x=.058f*Mathf.Sin(a),z=Mathf.Cos(a);  // ↳ Die Halbachsen sind in Metern angegeben.
+            samples[i]=new(x,-.091f,.061f+.137f*z);  // ↳ Vom Ballen bis zur abgerundeten Spitze.
+            samples[i+16]=new(x,-.091f,-.025f+.051f*z);  // ↳ Der breitere Absatz hat an der Ferse eine zweite Kontaktkante.
+        }  // ↳ Ende des Schuhprofils.
+        return samples;  // ↳ Ein gemeinsames unveränderliches Profil genügt für alle Schritte.
+    }  // ↳ Ende von BootEdge.
     Basis FootSupport(ref Vector3 ankle,float yaw,float toe){  // ↳ Definiert FootSupport mit Rückgabetyp Basis
         Basis facing=Twist(yaw);  // ↳ Initialisiert facing mit Twist(yaw)
         if(floor==null)return facing*Pitch(toe);  // ↳ Liefert facing*Pitch(toe), falls floor==null
@@ -151,7 +171,15 @@ public partial class Person  // ↳ Definiert die Klasse Person
         var pose=facing*Roll(bank)*Pitch(incline+toe);  // ↳ Initialisiert pose mit facing*Roll(bank)*Pitch(incline+toe)
         float support=Math.Max(behind-(pose*new Vector3(0,-.091f,-.076f)).Y,  // ↳ Initialisiert support mit den größeren Wert aus (behind-(pose*new Vector3(0,-.091f,-.076f)…
                                ahead-(pose*new Vector3(0,-.091f,.198f)).Y);  // ↳ Übergibt ahead-(pose*new Vector3(0,-.091f,.198f)).Y
-        ankle.Y+=Math.Clamp(support-.091f-RollContact(toe).Y,-.15f,.17f);  // ↳ Ergänzt ankle.Y um Math.Clamp(support-…
+        var body=Transform;  // ↳ Nur einmal die Weltlage lesen, anstatt sie für jede Schuhkante abzufragen.
+        if(details&&!floor.PlainStep(body*ankle)){  // ↳ Nahe der Kamera zählt auch der seitliche Überstand des tatsächlichen Schuhs.
+            support=float.NegativeInfinity;  // ↳ Der erste Kontakt der gedrehten Sohle legt die Auflagehöhe fest.
+            foreach(var rim in shoeEdge){  // ↳ Nach dem Abrollen und Neigen ist die Projektion gegenüber der nackten Fußachse versetzt.
+                var point=pose*rim;  // ↳ Die Sohle benutzt dieselbe Drehung wie das sichtbare Modell.
+                var sample=body*(ankle+point);support=Math.Max(support,SeatFloor(floor.Contact(sample.X,sample.Z)-body.Origin.Y)-point.Y);  // ↳ Alle Konturpunkte müssen über dem Untergrund liegen.
+            }  // ↳ Ende der Sohlenauflage.
+        }  // ↳ In der Ferne genügen weiterhin Absatz und Spitze.
+        ankle.Y+=Math.Clamp(support-.091f-RollContact(toe).Y,-.15f,.17f);  // ↳ Die Schritthöhe und die Übergabe beim Absetzen bleiben erhalten.
         return pose;  // ↳ Liefert pose
     }  // ↳ Ende von FootSupport
 }  // ↳ Ende von Person

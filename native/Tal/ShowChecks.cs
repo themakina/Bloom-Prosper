@@ -6,6 +6,41 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // grows its own entry. Only the button on the show page books anything.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> WishEstimate(int inn,Shipment shipment,string wish,int other=0){  // ↳ Vergleicht echte Preiswege im Haushaltsbuch mit dem Gasthausbrief.
+        int text=Desk.Text;Desk.Text=120;var original=ValleyStore.Encode(V);  // ↳ Die folgenden Rückwege bleiben ohne Kauf oder Abzug.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Haushalte");yield return 0;  // ↳ Von der Markttafel zur konkreten Person wechseln.
+        Hit("Haushaltsbuch");yield return 0;Hit("Haushaltsbuch "+inn);yield return 0;  // ↳ Der Empfänger kommt aus der echten Adresse.
+        for(int i=0;i<12&&!Ui.HasAction("Preis pea");i++){Hit("Nachfrage im Dorf heute weiter");yield return 0;}  // ↳ Funktioniert auch bei mehreren Seiten Saisonware.
+        Hit("Preis pea");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die erste Zeile gehört noch zur ältesten freien Ernte.
+        var order=V.DoorLots("pea").Select(l=>l.Id).ToList();  // ↳ Auch frühere Ernten derselben Kultur können vor der heutigen Vergleichslinie liegen.
+        Must(order.Count>=2&&Ui.DoorChoice==order[0],"Erster Preis nach Haltbarkeit und Güte · "+Ui.DoorChoice+" / "+string.Join(",",order));  // ↳ Keine feste Position einer Sortennummer voraussetzen.
+        IEnumerable<int> SelectLot(int target){  // ↳ Die tatsächliche Sortenwahl über jeden intervenierenden Pfeilschritt prüfen.
+            int start=order.IndexOf(Ui.DoorChoice),end=order.IndexOf(target);  // ↳ Geladene Chargennummern sind stabil, ihre Reihenfolge kann sich ändern.
+            Must(start>=0&&end>=0,"Charge für Haushaltsvergleich fehlt");  // ↳ Kein Ersatz durch eine erstbeste andere Sorte.
+            while(start!=end){  // ↳ Die Anzahl der Schritte ist durch den aktuellen Lagerbestand begrenzt.
+                Hit(start<end?"Haustür weiter":"Haustür zurück");yield return 0;yield return 0;  // ↳ Beiden Richtungen dieselbe Zeit zur Aktualisierung geben.
+                start+=Math.Sign(end-start);Must(Ui.DoorChoice==order[start],"Chargenfolge im Haushaltsbuch · "+Ui.DoorChoice+" / "+order[start]);  // ↳ Die Auswahl darf keinen Eintrag überspringen.
+            }  // ↳ Die gewünschte Quelle ist erreicht.
+        }  // ↳ Die Oberfläche führt allein die Auswahl aus.
+        if(other!=0){  // ↳ Die zweite Prüfung hat nur die gewünschte Linie im Lager.
+            foreach(int frame in SelectLot(other))yield return frame;  // ↳ Die eigene Erbse mit abweichender Herkunft wählen.
+            Must(Ui.DoorChoice==other&&Ui.DoorWish=="","Fremde Erbsensorte erfüllt keine Einladung · "+Ui.DoorWish);  // ↳ Die Ware allein genügt nicht als Sortennachweis.
+        }  // ↳ Erst danach zur gewünschten Lieferung blättern.
+        foreach(int frame in SelectLot(shipment.Lot))yield return frame;  // ↳ Bewusst auf die richtige Charge derselben Kultur wechseln.
+        Ui.AuditPremium();  // ↳ Die aktiven Vor- und Rückwege dürfen sich nicht überlagern.
+        var expected=V.PlanFreight(shipment);  // ↳ Der echte Ladeschein prüft den gekühlten oder ungekühlten Posten.
+        Must(expected.CanStart&&Ui.DoorChoice==shipment.Lot&&Ui.DoorWish.StartsWith(wish)&&Ui.PriceView.Sum==expected.Value,"Sortenwunsch und Preis · "+Ui.DoorWish);  // ↳ Käufer, Preis und Sorte müssen zusammenpassen.
+        int next=V.Buyers.First(b=>b.Id!=inn).Id;  // ↳ Ein anderer Haushalt hat kein Gericht im Gasthaus.
+        Hit("Haushaltsbuch "+next);yield return 0;yield return 0;  // ↳ Dieselbe Ernte einem zweiten Käufer gegenüberstellen.
+        Must(Ui.DoorChoice==shipment.Lot&&Ui.DoorWish==""&&Ui.PriceView.Household==next,"Keine fremde Sortenzusage");  // ↳ Der Käuferwechsel verwirft den Hinweis, aber nicht die Charge.
+        Hit("Haushaltsbuch "+inn);yield return 0;yield return 0;  // ↳ Mit einer anderen Charge beginnen und dann die gewünschte wieder aufrufen.
+        foreach(int frame in SelectLot(order.First(number=>number!=shipment.Lot)))yield return frame;  // ↳ Bei zwei Chargen den Rückweg zur ersten prüfen.
+        foreach(int frame in SelectLot(shipment.Lot))yield return frame;  // ↳ Nur der zuvor bestätigte Zielposten ist zulässig.
+        Must(Ui.DoorChoice==shipment.Lot&&Ui.DoorWish.StartsWith(wish)&&original.SequenceEqual(ValleyStore.Encode(V)),"Zurück ohne Buchung");  // ↳ Weder Vertrag noch Lieferzähler sind fortgeschritten.
+        Hit("Buch liefern "+inn);yield return 0;yield return 0;  // ↳ Die Wahl darf nur einen Entwurf öffnen.
+        Must(Ui.TourMatches(shipment,1)&&V.Trip==null&&original.SequenceEqual(ValleyStore.Encode(V)),"Ausgesuchte Sorte am richtigen Lagerort auf dem Ladeschein");  // ↳ Kein automatischer Vertrag und keine Abbuchung.
+        Open("");yield return 0;Desk.Text=text;  // ↳ Die eigentliche Zustellung bleibt dem bestehenden Gasthausweg vorbehalten.
+    }  // ↳ Die Prüfung verwendet Haus- und Kühlware zu verschiedenen Terminen.
     IEnumerable<int> ShowChecks(){  // ↳ Definiert ShowChecks mit Rückgabetyp IEnumerable<int>
         phase="Dorfschau";  // ↳ Setzt phase auf "Dorfschau"
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"dorfschau"));  // ↳ Initialisiert primary mit Store
@@ -35,6 +70,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über HonourBook.Tracks.Skip(18)…
         // No name, title or text of the catalogue has to be shrunk or cut on this page.
         Must(Ui.HonourMisfit()=="","Text der Wertungen passt nicht · "+Ui.HonourMisfit());  // ↳ Prüft Ui.HonourMisfit()==""
+        // Gäste im Tal (BP-094.13): Satz der Hofchronik und Meldung zum neuen Rang je Rang (in HonourMisfit), dazu die
+        // Erklärung im Haushaltsbuch mit Gästetag, jeweils mit den Schriften und Breiten des Fensters gemessen.
+        Must(Ui.BudgetMisfit()=="","Erklärung im Haushaltsbuch passt nicht · "+Ui.BudgetMisfit());  // ↳ Höchstens drei Zeilen über dem Aufschlag an der Haustür.
+        GD.Print("OK GÄSTE IM TAL SEITE · ",HonourBook.Ranks.Length," Ränge mit Satz zu den Gästen in der Hofchronik und Meldung zum neuen Rang ohne gekürzten Text · Erklärung im Haushaltsbuch mit Gästetag in drei Zeilen");  // ↳ Clientnachweis für BP-094.13.
         Hit("Wertungen zurück");yield return 0;  // ↳ Löst „Wertungen zurück“ im Test aus
         Must(Ui.ShowView.Page==0&&Ui.HasAction("Wertung ernte"),"Zurück zur ersten Seite");  // ↳ Prüft „Zurück zur ersten Seite“
         Hit("Dorfschau");yield return 0;  // ↳ Löst „Dorfschau“ im Test aus
@@ -323,6 +362,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var coldAsk=new Shipment(innDepot,Valley.Village,1,Lot:innCold,Mask:innMask);  // ↳ Beide erwarteten Wege unabhängig vom Brief aus den Lagerorten aufbauen.
         var houseAsk=new Shipment(0,Valley.Village,1,Lot:innHouse,Mask:innMask);  // ↳ Der zweite Weg darf keine Ersatzauswahl zulassen.
         Must(V.InnRoutes(pea.Id).SequenceEqual(new[]{coldAsk,houseAsk})&&V.InnLetters.Single().Days==0,"Nur passende Erbsen nach Haltbarkeit und Nummer");  // ↳ Der Lagerwechsel zählt nicht als Liefertag.
+        foreach(var frame in WishEstimate(innBuyer,coldAsk,"Einladung",innOther))yield return frame;  // ↳ Die ältere Konkurrenzlinie darf nicht versehentlich im Kühlauftrag landen.
         var innPlan=V.PlanFreight(houseAsk);string innWarning=V.FreightDealNote(innPlan);  // ↳ Die Warnung aus dem vollständigen Auftrag mit dem Brief vergleichen.
         Must(innPlan.CanStart&&innPlan.Value>0&&innWarning.Contains("Tag 10")&&V.FreightDealNote(V.PlanFreight(coldAsk))=="","Nur der Hausposten mindert die Vertragsdeckung");  // ↳ Der Kühlposten gehört nicht zum verfügbaren Hausbestand.
         foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Den Brief wie im normalen Spiel über die Schau öffnen.
@@ -355,7 +395,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Choose("tour.lot",LotRow(innHouse));yield return 0;yield return 0;  // ↳ Stellt die ausdrücklich gewählte Hauscharge wieder her.
         Must(Ui.SlipOrigin==peaLabel&&Ui.TourMatches(houseAsk,1)&&innShown.SequenceEqual(ValleyStore.Encode(V)),"Ursprüngliche Charge ohne Buchung wiedergewählt");  // ↳ Der anschließende Versand behält Empfänger, Preis und Menge.
         GD.Print("OK FRACHTSORTE 3D · Gasthausbrief, zwei Erbsenlinien, Mischwahl ohne Sortenangabe und unveränderter Ladeschein");  // ↳ Meldet nur die tatsächlich geprüfte Auswahl.
-        Hit("Dorfrunde starten");yield return 0;  // ↳ Erst diese Bestätigung startet den Weg.
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Die gewählte Hauscharge ist bereits für die Abholung eingeplant.
+        Must(Ui.PendingLoss is {Day:10,Additional:1}&&V.Trip==null&&innShown.SequenceEqual(ValleyStore.Encode(V)),"Vertragslücke vor Gasthausfahrt ungebucht");  // ↳ Noch kein Auftrag und kein Geldfluss.
+        Hit("Trotz Lücke beauftragen");yield return 0;  // ↳ Erst diese Bestätigung startet den Weg.
         for(int i=0;i<5000&&V.Trip is {Loaded:false};i++)V.Advance(.05);  // ↳ Mit echter Last zwischen Haus und Gasthaus sichern.
         Must(V.Trip is {Loaded:true} innTrip&&innTrip.Lines.SequenceEqual(innPlan.Lines)&&V.F.Money==innCash&&V.S.People[innBuyer].Wallet==innWallet&&V.InnLetters.Single().Days==0,"Nur reserviert und noch nicht bezahlt");  // ↳ Person, Menge, Einzelcharge und Preis je Zeile prüfen.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Nach dem Laden die tatsächliche Haustürübergabe abwarten.
@@ -449,6 +491,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Open("");Must(V.SignDeal(V.DealQuote("pea")).Ok,"Unabhängigen Erbsenvertrag vereinbaren");Night();  // ↳ Die erste Abholung fällt auf Tag 32.
             int earlyLot=Put("pea",1,age:1,line:pea.Id),freshLot=Put("pea",1,line:pea.Id);  // ↳ Nur der jüngere Posten hält bis zum Vertragsabend.
             var wishAsk=new Shipment(0,Valley.Village,1,Lot:freshLot,Mask:innMask);  // ↳ Genau eine frische Erbse für das tatsächliche Gasthaus.
+            foreach(var frame in WishEstimate(innBuyer,wishAsk,"Sortenwunsch bis Tag 42"))yield return frame;  // ↳ Die Folgeanfrage bleibt auf das richtige Jahr und die verlangte Linie beschränkt.
             var wishPlan=V.PlanFreight(wishAsk);string wishRisk=V.FreightDealNote(wishPlan);  // ↳ Bestimmt Preis und Deckungsverlust vor der Fahrt aus dem Kern.
             Must(wishPlan.CanStart&&wishPlan.Value>0&&wishRisk.Contains("Tag 32"),"Bezahlbare Folgelieferung mit Vertragsrisiko");  // ↳ Schließt einen wirkungslosen Vergleich aus.
             Inspect(tavern.Id,true);yield return 0;Hit("Speisekarte");yield return 0;Hit("Sortenwunsch");yield return 0;  // ↳ Öffnet den Wunsch mit beiden verfügbaren Posten neu.
@@ -460,7 +503,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Hit("Gasthaus nächste Charge");yield return 0;Hit("Gasthausfahrt");yield return 0;  // ↳ Übernimmt die Auswahl zunächst nur auf den Ladeschein.
             Must(Panel=="freight"&&Ui.TourMatches(wishAsk,1)&&V.Trip==null&&wishBefore.SequenceEqual(ValleyStore.Encode(V)),"Ladeschein ohne automatische Fahrt");  // ↳ Bis zur Bestätigung ist noch nichts reserviert.
             decimal wishMoney=V.F.Money,wishWallet=V.S.People[innBuyer].Wallet;  // ↳ Bilanziert beide Seiten der Übergabe unabhängig.
-            Hit("Dorfrunde starten");yield return 0;Drain();  // ↳ Erst jetzt darf die echte Fahrt beginnen.
+            Hit("Dorfrunde starten");yield return 0;  // ↳ Auch im zweiten Jahr muss die Freigabe zur gewählten frischen Erbse passen.
+            Must(Ui.PendingLoss is {Day:32,Additional:1}&&V.Trip==null&&wishBefore.SequenceEqual(ValleyStore.Encode(V)),"Keine Reservierung vor der Bestätigung für Tag 32");  // ↳ Die früh verfallende Ernte ersetzt keine spätere Abholung.
+            Ui.AuditPremium();Hit("Ware behalten");yield return 0;yield return 0;  // ↳ Der Abbruch lässt sich am selben Ladeschein prüfen.
+            Must(Ui.PendingLoss==null&&Ui.TourMatches(wishAsk,1)&&wishBefore.SequenceEqual(ValleyStore.Encode(V)),"Abgebrochene Freigabe erhält Charge und Guthaben");  // ↳ Keine automatische Ausweichfahrt.
+            Hit("Dorfrunde starten");yield return 0;Hit("Trotz Lücke beauftragen");yield return 0;Drain();  // ↳ Ausschließlich die zweite ausdrückliche Entscheidung führt zur Zahlung.
             Must(V.FindLot(freshLot)==null&&V.FindLot(earlyLot)!=null&&V.F.Money==wishMoney+wishPlan.Value&&V.S.People[innBuyer].Wallet==wishWallet-wishPlan.Value,"Nur die gewählte Erbse einmal bezahlt");  // ↳ Weder die andere Charge noch ein fiktiver Bonus zählen.
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das erledigte Anliegen muss ohne erneute Meldung bestehen bleiben.
             Inspect(tavern.Id,true);yield return 0;Hit("Speisekarte");yield return 0;Ui.AuditPremium();  // ↳ Erneut vom Gebäude aus lesen.
@@ -468,6 +515,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 !Ui.HasAction("Sortenwunsch")&&V.RepeatRoutes(pea.Id).Count==0,"Trotz Restware kein zweiter Sortenwunsch nach Laden");  // ↳ Die abgeschlossene Lieferung erscheint nur noch als Hinweis.
         }finally{Desk.Text=wishFont;}  // ↳ Die nachfolgenden Ansichten erhalten ihre bisherige Schriftgröße.
         LoadWorld(ValleyStore.Decode(wishBase));yield return 0;  // ↳ Der ursprüngliche Hof setzt seine zweite Dorfschau ohne den Probevertrag fort.
+        GD.Print("OK SORTENPREIS 3D · Haushaltsbuch, andere Linie, Käuferwechsel, Kühlware, Folgewunsch und Ladeschein ohne Buchung");  // ↳ Erst nach beiden kontrollierten Preiswegen bestätigen.
         GD.Print("OK SORTENWUNSCH 3D · Folgejahr, Frist, fehlende Ware, Chargenwechsel, Vertragswarnung, Ladeschein und eine bezahlte Erbse nach Laden bei 120 % Schrift");  // ↳ Belegt den freiwilligen Weg über die Speisekarte.
         Open("");while(V.F.Day<35)Night();  // ↳ Prüft den dauerhaften Weg unabhängig von der einmaligen Meldung.
         Must(V.NameLine(pea.Id,"Talgold").Ok,"Erste Sorte nach dem Abschluss umbenannt");  // ↳ Der historische Name wird wieder frei.

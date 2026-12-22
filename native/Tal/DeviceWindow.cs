@@ -59,17 +59,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:e!=Device||!Device.Enabled||!Device.Valid()?"Lokale Anfragen zulassen und das Geräteprofil speichern.":null,  // ↳ Erklärt die notwendige Gerätefreigabe.
             advice:"Prüft Tempo und gültige Auswahl, keine fachliche Bewertung. Der Dienst muss laufen.");  // ↳ Grenzt die Aussage der Probe ein.
     }  // ↳ Ende des Gerätefensters.
+    void EditDevice(ModelEndpoint next){  // ↳ Jede tatsächliche Bearbeitung zählt bereits vor dem Speichern.
+        if(next==draftDevice)return;  // ↳ Unveränderte Feldsignale stören keinen laufenden Start.
+        DropSetupChoice();draftDevice=next;  // ↳ Auch eine Rückkehr zu alten Werten erneuert keine Freigabe.
+    }  // ↳ Dienst und gespeichertes Profil laufen unabhängig weiter.
     void DeviceConnection(ModelEndpoint e){  // ↳ Trennt die Verbindung zum Dienst von dessen Leistungsgrenzen.
-        Toggle("model.enabled",158,336,534,"Lokale Anfragen zulassen",e.Enabled,on=>draftDevice=draftDevice with{Enabled=on},"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");  // ↳ Ruft Toggle auf
+        Toggle("model.enabled",158,336,534,"Lokale Anfragen zulassen",e.Enabled,on=>EditDevice(draftDevice with{Enabled=on}),"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         // The names the start script gives its three profiles. Any other name is a model of the player's own.
         string[] names=["qwen4-35b-a3b","gemma-4-12b-it","gemma-4-e2b-it"];  // ↳ Initialisiert names mit ["qwen4-35b-a3b","gemma-4-12b-it"…
         int known=Array.IndexOf(names,e.Name);  // ↳ Initialisiert known mit Array.IndexOf(names,e.Name)
         T("Modellprofil",158,410,534,18,Ink);  // ↳ Kennzeichnet die Liste der vom Startskript angebotenen Profile.
         Choice("model.profile",158,441,534,["Qwen4-35B-A3B","Gemma 4 12B IT","Gemma 4 E2B IT","Anderes lokales Modell"],known<0?names.Length:known,  // ↳ Ruft Choice auf
-            i=>draftDevice=draftDevice with{Name=i<names.Length?names[i]:""},"Serverkennung übernehmen oder eigenen Namen eingeben.");  // ↳ Übergibt i=>draftDevice=draftDevice with{Name…
+            i=>EditDevice(draftDevice with{Name=i<names.Length?names[i]:""}),"Serverkennung übernehmen oder eigenen Namen eingeben.");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         T("Modellname beim Dienst",158,507,534,18,Ink);  // ↳ Die Serverkennung bleibt auch bei gefülltem Freitextfeld beschriftet.
-        SearchField("model.name",158,537,534,e.Name,s=>draftDevice=draftDevice with{Name=s},"Modellname des lokalen Servers");  // ↳ Ruft SearchField auf
-        RangeField("model.port","Port",158,618,534,e.Port,1024,65535,n=>draftDevice=draftDevice with{Port=n});  // ↳ Ruft RangeField auf
+        SearchField("model.name",158,537,534,e.Name,s=>EditDevice(draftDevice with{Name=s}),"Modellname des lokalen Servers");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        RangeField("model.port","Port",158,618,534,e.Port,1024,65535,n=>EditDevice(draftDevice with{Port=n}));  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         Hint("Das Profil gilt für diesen Rechner und alle Höfe. Anfragen gehen nur an 127.0.0.1.",158,710,534,Fade,18,25);  // ↳ Stellt den lokalen Umfang vor dem Speichern klar.
         T("Lokales Modell einrichten",773,302,614,26,Milk,false,true);  // ↳ Erklärt den sicheren Weg von der Einrichtung zur Beratung.
         T("1   Dienst starten",773,363,614,20,Mint);  // ↳ Der Dienst läuft außerhalb des Spiels.
@@ -97,27 +101,45 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der aufgehobenen Übernahme.
     }  // ↳ Ende der Freigaberücknahme.
     void PollSetup(){  // ↳ Die Einrichtung darf im Hintergrund weiterarbeiten.
-        if(setupRequest!=null&&!setup.Busy)FinishSetup(setup.Ready?setup.Endpoint:null);  // ↳ Nur endgültige Rückmeldungen auswerten.
+        if(setupRequest!=null&&setup.Completion is {Busy:false} result)FinishSetup(result.Ready,result.Owned);  // ↳ Ein vorhandener Dienst beweist keine bestimmte Hardware.
         if(setupPage&&lastSetup!=setup.Status){lastSetup=setup.Status;QueueRedraw();}  // ↳ Eine Statusänderung auch nach Widerruf anzeigen.
     }  // ↳ Ende der laufenden Prüfung.
-    void FinishSetup(ModelEndpoint? ready){  // ↳ Eine überholte oder fehlgeschlagene Rückmeldung darf nie das Profil ändern.
+    void FinishSetup(ModelEndpoint? ready,bool owned){  // ↳ Nur der eigene Starter kennt den angeforderten CPU-Betrieb.
         if(setupRequest is not {} requested)return;  // ↳ Eine manuelle Wahl oder ein Hofwechsel hat Vorrang.
+        if(draftDevice!=Device){DropSetupChoice();QueueRedraw();return;}  // ↳ Auch bei einem inzwischen abweichenden Entwurf keine neue Gerätefreigabe speichern.
         setupRequest=null;  // ↳ Jede Rückmeldung höchstens einmal übernehmen.
-        if(ready==requested){  // ↳ Nur die vom Dienst bestätigte und zuvor ausgewählte Verbindung speichern.
-            var old=Device;var draft=draftDevice;  // ↳ Eine parallele noch ungesicherte Bearbeitung beibehalten.
-            draftDevice=requested;WriteDevice();  // ↳ Der Dienst selbst erteilt keine fachlichen Freigaben.
-            if(draft!=old)draftDevice=draft;  // ↳ Den offenen Entwurf weiterhin bearbeitbar lassen.
+        if(ready==requested&&!owned)setupNote="Dienst schon aktiv. Prüfe „Verbindung“ und die Hardware unter „Leistung und Test“. Das Profil bleibt erhalten.";  // ↳ Eine Kennung allein darf die Grafiksperre nicht aufheben.
+        else if(ready==requested){  // ↳ Nur ein geprüfter Start durch das Spiel darf die Freigabe übernehmen.
+            draftDevice=requested;WriteDevice();  // ↳ Nur die unveränderte Entscheidung des Spielers übernehmen.
             setupNote=Device==requested?"Verbindung gespeichert. Wähle die Freigabe unter „Bereiche“.":deviceStatus;  // ↳ Die erfolgreiche Übernahme von einem Schreibfehler unterscheiden.
         }  // ↳ Ende der Profilübernahme.
         QueueRedraw();  // ↳ Den abgeschlossenen Auftrag aus der Ansicht entfernen.
     }  // ↳ Ende der einmaligen Ergebnisprüfung.
+    void SetupDraft(ModelEndpoint saved,ModelEndpoint draft){  // ↳ Einen ungespeicherten Port oder eine geänderte Lastgrenze vor dem Start klären.
+        bool limits=draft.Enabled==saved.Enabled&&draft.Name==saved.Name&&draft.Port==saved.Port;  // ↳ Bei reinen Leistungseinstellungen direkt zur richtigen Seite führen.
+        bool Current()=>DeviceHelp&&setupPage&&saved==Device&&draft==draftDevice&&setupRequest==null&&!setup.Busy&&!setup.Owned&&!setup.Ready;  // ↳ Alte Schaltflächen dürfen keine neuere Auswahl verwerfen.
+        T("Geräteprofil geändert",158,350,534,24,Ink,false,true);  // ↳ Die noch offene Entscheidung vom Startfehler abgrenzen.
+        T($"Gespeichert   ·   Port {saved.Port}",158,414,534,19,Green);  // ↳ Der bisherige Dienst bleibt bis zur Bestätigung maßgeblich.
+        T($"Entwurf   ·   Port {draft.Port}",158,456,534,19,Ink);  // ↳ Den gewählten Anschluss auch ohne Speichern prüfen können.
+        Hint(limits?"Du hast die Leistungseinstellungen geändert.":"Du hast die Verbindung geändert. Prüfe auch die Einstellungen unter „Leistung und Test“.",158,520,521,Ink,18,26);  // ↳ Keine privaten Modellnamen aus dem Entwurf ausgeben.
+        Box(741,251,699,553,Pine,19);  // ↳ Den bisherigen Platz für den Startdialog verwenden.
+        T("Vor dem Start",773,310,614,25,Milk,false,true);  // ↳ Auch der Offlineweg verwendet ein Geräteprofil.
+        Hint("Prüfe deine Änderungen und speichere das Geräteprofil. Oder verwirf den Entwurf, um mit den gespeicherten Werten fortzufahren.",773,374,608,Sub,18,26);  // ↳ Keine automatische Auswahl eines anderen Ports.
+        Hint("Beides startet noch keinen Dienst und lädt keine Dateien herunter.",773,526,608,Mint,18,26);  // ↳ Ein Start erfordert eine gesonderte Entscheidung.
+        Button(773,645,629,52,limits?"Leistung prüfen":"Verbindung prüfen",()=>{if(Current()){CloseSetupPage();devicePerformance=limits;}},primary:true);  // ↳ Das Bearbeiten ohne Profilwechsel fortsetzen.
+        Button(773,722,629,52,"Geräteentwurf verwerfen",()=>{if(Current())EditDevice(saved);},dark:true);  // ↳ Nur den angezeigten Entwurf zurücknehmen.
+    }  // ↳ Ende der Entscheidung über ungesicherte Felder.
     void SetupPage(){  // ↳ Startet ausschließlich eine lokale CPU-Installation nach Wahl des Spielers.
         if(setupChoice<0)setupChoice=Math.Max(0,Array.IndexOf(setupNames,setup.Endpoint?.Name??(Device.Enabled?Device.Name:"")));  // ↳ Bei der ersten Einrichtung das kleinste Modell vorauswählen.
-        var next=Device with{Enabled=true,Name=setupNames[setupChoice],Profile=InferenceProfile.Cpu};  // ↳ Behält Port, Zeitgrenze und Reserven bei.
-        bool pending=setupConfirm==next,active=setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Eine zweite Installation darf die laufende nicht verdrängen.
-        bool supported=ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Auch unter Windows muss das laufende Paket für x64 gebaut sein.
-        void Start(bool download){  // ↳ Startbefehle nie aus freien Eingaben bilden.
-            if(!supported||App.Testing||setup.Busy||setup.Ready||setup.Owned||setupRequest!=null||download&&setupConfirm!=next||next.Name!=setupNames[setupChoice])return;  // ↳ Nur eine aktuell bestätigte Profilauswahl zulassen.
+        var saved=Device;int choice=setupChoice;  // ↳ Profil und Paketauswahl an die tatsächlich angezeigte Entscheidung binden.
+        var next=saved with{Enabled=true,Name=setupNames[choice],Profile=InferenceProfile.Cpu};  // ↳ Die bestätigte Einrichtung startet grundsätzlich ein CPU-Profil.
+        bool Active()=>setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Auch während einer späteren Bearbeitung den Abbruch zugänglich halten.
+        bool pending=setupConfirm==next,active=Active();  // ↳ Der Download benötigt die Zustimmung für genau dieses Paket.
+        if(!active&&draftDevice!=saved&&(App.Testing||ModelSetup.Supported&&!OS.HasFeature("editor"))){SetupDraft(saved,draftDevice);return;}  // ↳ Weder offline noch mit Download still den alten Port verwenden.
+        bool supported=ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Nur ein unterstütztes Windows-Paket darf einen Dienst starten.
+        bool Current()=>DeviceHelp&&setupPage&&!Active()&&Device==saved&&draftDevice==saved&&setupChoice==choice;  // ↳ Bei einem schnellen Wechsel keine veraltete Schaltfläche anwenden.
+        void Start(bool download){  // ↳ Die endgültige Entscheidung unmittelbar vor dem Start prüfen.
+            if(!supported||App.Testing||!Current()||(download?setupConfirm!=next:setupConfirm!=null))return;  // ↳ Kein Teststart und keine unbestätigte oder überholte Auswahl.
             setupConfirm=null;setupNote="";  // ↳ Bei einem Fehler muss ein neuer Download wieder bewusst gewählt werden.
             if(setup.Start(next,download))setupRequest=next;  // ↳ Erst nach lokaler Bestätigung als Geräteprofil speichern.
             QueueRedraw();  // ↳ Status sofort statt eines weiteren Startknopfes anzeigen.
@@ -132,7 +154,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             _=>"Kleinstes Paket. Keine feste RAM-Grenze im Starter."};  // ↳ Auch hier sind ausreichende Reserven erforderlich.
         Hint(memory+" Plane auch Platz für den Dienst und das Entpacken ein.",158,516,527,Ink,18,25);  // ↳ Bis zu vier Zeilen vor der gesonderten Erklärung zur Freigabe.
         string activeProfile=Device.Enabled?$"Lokale Anfragen erlaubt für {Device.Name} auf Port {Device.Port}.":"Lokale Anfragen sind ausgeschaltet.";  // ↳ Die gültige Geräteeinstellung stammt stets aus dem gespeicherten Profil.
-        Hint(active&&setupRequest==null?activeProfile:$"Nach erfolgreichem Start speichert das Spiel das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Rechte je Bereich wählst du selbst.",158,625,531,Ink,18,25);  // ↳ Nach Rücknahme keine spätere automatische Freigabe versprechen.
+        Hint(active&&setupRequest==null?activeProfile:$"Startet das Spiel den Dienst, speichert es das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Läuft schon ein Dienst, bleibt dein Profil erhalten.",158,625,531,Ink,18,25);  // ↳ Vor der Zustimmung beide Fälle verständlich unterscheiden.
         Box(741,251,699,553,Pine,19);  // ↳ Status und Bestätigung neben den Paketdaten.
         T(active?"Lokaler Dienst":pending?"Download bestätigen":"Automatische Einrichtung",773,307,617,25,Milk,false,true);  // ↳ Der erste Klick dient nur der Übersicht.
         T("Für den Download ist eine Internetverbindung nötig.",773,366,631,18,Ochre,false,true);  // ↳ Auch vor dem ersten Klick sichtbar.
@@ -148,16 +170,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(773,722,393,52,"Herunterladen und starten",()=>Start(true),primary:true,advice:"Für fehlende Dateien ist Internet nötig. "+memory);  // ↳ Auch die letzte Bestätigung nennt Internetbedarf und das gewählte Profil.
             Button(1182,722,220,52,"Zurück",()=>setupConfirm=null,dark:true,control:"Download verwerfen");  // ↳ Ohne Verbindung oder Dateiänderung zurückkehren.
         }else{  // ↳ Offline-Start kann keine fehlenden Pakete nachladen.
-            Button(773,722,340,52,"Einrichten und starten",()=>{setupConfirm=next;setupNote="";},primary:true,enabled:supported||App.Testing);  // ↳ Zeigt vor jedem Abruf noch einmal Profil und Internetbedarf.
+            Button(773,722,340,52,"Einrichten und starten",()=>{if(Current()){setupConfirm=next;setupNote="";}},primary:true,enabled:supported||App.Testing);  // ↳ Nur zur zweiten Entscheidung wechseln.
             Button(1128,722,274,52,"Offline starten",()=>Start(false),dark:true,enabled:supported);  // ↳ Vorhandene Dateien prüfen, Netzwerkabrufe gesperrt lassen.
         }  // ↳ Ende der Startauswahl.
     }  // ↳ Ende der Einrichtungsseite.
     void DevicePerformance(ModelEndpoint e){  // ↳ Zeigt Lastgrenzen, Gartenfrist und freiwillige Messung auf derselben Seite.
         T("Hardware des Dienstes",158,345,534,18,Ink);  // ↳ Das Profil bezeichnet die Betriebsart des bereits gestarteten Dienstes.
-        Choice("model.hardware",158,377,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Ruft Choice auf
-        RangeField("model.deadline","Dienstlimit",158,462,534,e.Seconds,1,60,n=>draftDevice=draftDevice with{Seconds=n},"s");  // ↳ Trennt die maximale Dienstlaufzeit von der kürzeren Wartezeit im Fenster
-        RangeField("model.ram","RAM frei",158,536,534,e.ReserveMb,128,16384,n=>draftDevice=draftDevice with{ReserveMb=n},"MiB",128);  // ↳ Ruft RangeField auf
-        if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,610,534,e.VideoLimitMb,128,65536,n=>draftDevice=draftDevice with{VideoLimitMb=n},"MiB",128);  // ↳ Ruft RangeField auf, falls e.Profile!=InferenceProfile.Cpu
+        Choice("model.hardware",158,377,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>EditDevice(draftDevice with{Profile=(InferenceProfile)i}),"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        RangeField("model.deadline","Dienstlimit",158,462,534,e.Seconds,1,60,n=>EditDevice(draftDevice with{Seconds=n}),"s");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        RangeField("model.ram","RAM frei",158,536,534,e.ReserveMb,128,16384,n=>EditDevice(draftDevice with{ReserveMb=n}),"MiB",128);  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,610,534,e.VideoLimitMb,128,65536,n=>EditDevice(draftDevice with{VideoLimitMb=n}),"MiB",128);  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         Hint("Die Auswahl prüft die Last des Spiels. CPU, GPU oder Hybrid stellst du beim Start des Dienstes ein.",158,e.Profile==InferenceProfile.Cpu?636:705,534,Fade,18,25);  // ↳ Erklärt die getrennte Hardwarewahl mit Platz für die zusätzliche Grafikspeichergrenze.
         T("Wartezeit und Benchmark",773,302,614,26,Milk,false,true);  // ↳ Ordnet die beiden unterschiedlichen Grenzen im Spiel ein.
         Hint("Das Dienstlimit schließt die Warteschlange ein. Für die Gartenhilfe gilt immer die kürzere Frist.",773,357,614,Sub,18,24);  // ↳ Eine längere Gartenfrist verlängert nie das Dienstlimit.
@@ -166,7 +188,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(GardenNext,773,447,614,18,Sub);  // ↳ Die empfohlene Handlung behält eine eigene Zeile.
         }else Hint("Du kannst beim Pflanzenrat, beim Sitzplatz und in der Morgenrunde jederzeit selbst wählen.",773,421,614,Sub,18,24);  // ↳ Auch einen Profilentwurf ohne fremden Messwert erläutern.
         Choice("model.garden",773,487,614,["Gartenhilfe · 1,4 s (Standard)","Gartenhilfe · 3 s"],e.LongerGardenAdvice?1:0,i=>{  // ↳ Bietet ausschließlich die zwei festgelegten Wartezeiten an
-            StopBenchmark();draftDevice=draftDevice with{LongerGardenAdvice=i==1};  // ↳ Verwirft den alten Bericht und ändert vor dem Speichern nur den Entwurf
+            StopBenchmark();EditDevice(draftDevice with{LongerGardenAdvice=i==1});  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         },"Für Pflanzenrat, Sitzplatz und Morgenrunde. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.");  // ↳ Gilt weder für automatische Entscheidungen noch als neue Freigabe
         if(App.Testing)GardenSlot=ScreenRect(new(765,475,632,61));  // ↳ Misst den verfügbaren Platz vor dem Ende der Fensterzeichnung
         string active="Gespeicherte Wartezeit für Gartenhilfe · "+DeviceBenchmark.GardenTime(Device);  // ↳ Zeigt auch während einer Änderung die weiterhin gültige Wartezeit
@@ -206,6 +228,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         amendsText=result.Message;  // ↳ Setzt amendsText auf result.Message
         App.Act(result);  // ↳ Ruft App.Act mit result auf
     }  // ↳ Ende von SettleAmends
+    internal static string PaidComparison(Exchange e)=>e.PaidDifference is decimal change?  // ↳ Erst nach erfolgter Zahlung vergleichen.
+        $"Vorheriges Gebot {Euro.Show(e.Total-change)} · Unterschied zum Erlös {Cash(change)}":"";  // ↳ Die Differenz ist keine zusätzliche Einnahme.
     internal static (string Price,string Result) MemoryReceipt(Exchange e){  // ↳ Vergleicht ausschließlich die Preise des abgeschlossenen Gesprächs.
         string wish=e.Requested>0?$"Wunsch {Euro.Show(e.Requested)}":"Kein Preiswunsch";  // ↳ Null steht für eine freie Anfrage und keinen kostenlosen Verkauf.
         string outcome=e.Outcome switch{  // ↳ Nur die Übergabe führt zu einer Einnahme.
@@ -214,11 +238,49 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return ($"Je Stück   ·   {wish}   ·   Gebot {Euro.Show(e.Unit)}   ·   Gesamtgebot {Euro.Show(e.Total)}",  // ↳ Zeigt das tatsächlich ausgewählte Gebot unabhängig von heutigen Preisen.
             $"{outcome}   ·   Erlös {Euro.Show(e.Outcome==ConversationEnd.Delivered?e.Total:0)}");  // ↳ Trennt den gebotenen Stückpreis vom gesamten Zahlungseingang.
     }  // ↳ Ende des Preisvergleichs.
+    string memoryBuyer="",contractQuery="";  // ↳ Nur die offene Ansicht kennt die aktuelle Suche.
+    static readonly string[] memoryBuyers=Valley.Content.Buyers.Keys.Order(StringComparer.Ordinal).ToArray();  // ↳ Dieselbe Reihenfolge gilt vor und nach dem Laden.
+    void SelectMemory(int index){  // ↳ Bei jedem Wechsel die alte Bestätigung verwerfen.
+        memoryBuyer=index<4?"":memoryBuyers[index-4];  // ↳ Die vier bisherigen Haushalte behalten ihre Auswahlplätze.
+        if(index<4)relative=index+2;  // ↳ Ein Betrieb darf kein Gespräch im Namen des Haushalts beginnen.
+        forgetPrompt=false;historyPage=0;ForgetAmends();amendsText="";contractQuery="";  // ↳ Keine Suchbegriffe zwischen Beteiligten übernehmen.
+    }  // ↳ Die Auswahl ist keine Änderung der Hofdaten.
+    internal IReadOnlyList<ContractMemory> VisibleContracts {get;private set;}=[];  // ↳ Nur Treffer der aktuell dargestellten Seite für die Bedienprobe.
+    void BusinessPage(string buyer){  // ↳ Die Auskunft betrifft ausschließlich abgewickelte Termine dieses Betriebs.
+        var farm=V;var all=V.RecallContracts(buyer);  // ↳ Ein alter Knopf darf nicht auf einen neuen Hof zugreifen.
+        SearchField("memory.search",158,423,385,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Ware, Fehlmenge oder Bonus");  // ↳ Die Suche bleibt im lokalen Fenster.
+        Hint("Je Ware und Ausgang siehst du den letzten Termin und wie oft er vorkam. Beträge gelten nur für diesen Termin.",158,503,382,Ink,17,24);  // ↳ Keine Summe über verschiedene Abholungen vortäuschen.
+        Hint("Suche etwa „bezahlt ohne Strafe“ oder „Tag 4“. Vergessen löscht alle Erinnerungen des Betriebs. Verträge und Belege bleiben.",158,617,382,Fade,16,22);  // ↳ Auch einen gezielten Ausschluss und ein Datum veranschaulichen.
+        if(all.Count>0)RiskButton(158,742,381,51,forgetPrompt?"Betrieb endgültig vergessen":"Betrieb vergessen",()=>{  // ↳ Vor der Löschung einen zweiten Klick verlangen.
+            if(V!=farm||memoryBuyer!=buyer||!mindOpen||mindTab!=2||!all.SequenceEqual(V.RecallContracts(buyer))){forgetPrompt=false;return;}  // ↳ Änderungen der Abholungen oder der Freigabe erfordern eine neue Wahl.
+            if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Den ersten Klick niemals als Bestätigung werten.
+            if(App.Act(V.ForgetContracts(buyer))){forgetPrompt=false;historyPage=0;contractQuery="";}  // ↳ Nur diese Firma entfernen.
+        },forgetPrompt,advice:"Alle Abholerinnerungen dieses Betriebs vergessen, auch ausgeblendete Treffer.");  // ↳ Die Auswahl ändert keine Zahlungen.
+        Box(590,270,846,529,Pine,17);  // ↳ Dieselbe Fläche wie für die Haushaltsgespräche.
+        var matches=contractQuery==""?all:V.RecallContracts(buyer,contractQuery);  // ↳ Die Suche ist auf den angezeigten Betrieb begrenzt.
+        const int size=4;int pages=Math.Max(1,(matches.Count+size-1)/size);historyPage=Math.Clamp(historyPage,0,pages-1);  // ↳ Auch nach Vergessen auf einer gültigen Seite bleiben.
+        T("Lieferverträge",620,317,472,24,Milk,false,true);  // ↳ Deutlich von privaten Gesprächen unterscheiden.
+        T($"Seite {historyPage+1} von {pages}",1116,318,290,17,Ochre,false,false,true);  // ↳ Den Umfang des Suchergebnisses zeigen.
+        VisibleContracts=matches.Skip(historyPage*size).Take(size).ToArray();  // ↳ Vier Abholungen mit Mengen und Geldbeträgen.
+        if(matches.Count==0)T(all.Count==0?"Noch keine gemerkte Abholung.":"Keine passende Abholung.",620,395,776,19,Sub);  // ↳ Zwischen leerem Gedächtnis und leerer Suche unterscheiden.
+        int y=365;  // ↳ Die Beträge und das Ergebnis stehen in getrennten Zeilen.
+        foreach(var entry in VisibleContracts){  // ↳ Ausnahmslos tatsächlich abgeschlossene Termine.
+            T($"Tag {entry.Day} · {Product(entry.K)} · ab {Valley.Content.Quality[entry.Grade]}",620,y,445,18,Milk);  // ↳ Die vertragliche Mindestgüte ist keine Messung der gelieferten Güte.
+            T($"{entry.Result} · {entry.Times}×",1072,y,334,17,Ochre,false,false,true);  // ↳ Die Zahl der gleichartigen Abholungen zeigen.
+            T($"Vertrag von Tag {entry.Signed} · {entry.Units} von {entry.Required} Stück abgeholt",620,y+26,786,16,Sub);  // ↳ Den Anlass samt vereinbarter Stückzahl festhalten.
+            T($"Bezahlt {Euro.Show(entry.Paid)} · Strafe {Euro.Show(entry.Fee)} · Bonus {Euro.Show(entry.Bonus)}",620,y+51,786,16,Milk);  // ↳ Die drei Beträge getrennt ausweisen.
+            y+=89;  // ↳ Auch bei vergrößerter Schrift bleibt die letzte Zeile oberhalb der Navigation.
+        }  // ↳ Keine Buchung aus der Rückschau.
+        if(pages>1)Button(623,731,775,44,"Weitere Abholungen",()=>historyPage=(historyPage+1)%pages,dark:true);  // ↳ Nach der letzten Seite wieder zur ersten springen.
+    }  // ↳ Ende der Abholansicht.
+    internal IReadOnlyList<Exchange> VisibleTalks {get;private set;}=[];  // ↳ Nur die aktuell sichtbaren Gesprächstreffer zur Bedienprüfung offenlegen.
     void MemoryWindow(){  // ↳ Definiert die Aktion MemoryWindow
-        T("Haushalt auswählen",158,294,420,24,Ink,false,true);  // ↳ Zeichnet den Text „Haushalt auswählen“
-        Choice("memory.actor",158,349,385,S.People.Skip(2).Take(4).Select(x=>x.Name).ToArray(),relative-2,  // ↳ Ruft Choice auf
-            i=>{relative=i+2;forgetPrompt=false;historyPage=0;ForgetAmends();amendsText="";},"Die letzten zwölf Gespräche je Haushalt, getrennt nach Hof.");  // ↳ Übergibt i=>{relative=i+2;forgetPrompt…
+        VisibleContracts=[];VisibleTalks=[];  // ↳ Bei Wechsel oder Entzug keine früheren Treffer ausweisen.
+        T("Haushalt oder Betrieb",158,294,420,24,Ink,false,true);  // ↳ Auch der Zugang zu Verträgen ist direkt sichtbar.
+        var options=S.People.Skip(2).Take(4).Select(x=>x.Name).Concat(memoryBuyers.Select(k=>"Betrieb · "+Valley.Occupation(V.Courier(new(){Buyer=k}).Id))).ToArray();  // ↳ Auftraggebende Betriebe von einzelnen Haushalten trennen.
+        Choice("memory.actor",158,349,385,options,memoryBuyer==""?relative-2:4+Array.IndexOf(memoryBuyers,memoryBuyer),SelectMemory,"Haushalte erinnern Gespräche, Betriebe die Abholungen ihrer Lieferverträge.");  // ↳ Die ersten vier Optionen bleiben unverändert erreichbar.
         if(!V.Policy("memory").CanRead){Hint("Unter Bereiche → Bloom Memory einschalten. Vorhandene Erinnerungen bleiben erhalten.",160,437,384,Ink);return;}  // ↳ Führt den Zweig aus, wenn !V.Policy("memory").CanRead
+        if(memoryBuyer!=""){BusinessPage(memoryBuyer);return;}  // ↳ Das Leserecht gilt für Personen und Betriebe gleichermaßen.
         var m=V.Experience(relative);  // ↳ Initialisiert m mit V.Experience(relative)
         T($"{m?.Sales??0} Übergaben   ·   {m?.Refusals??0} Absagen",158,443,402,19,Ink);  // ↳ Ruft T auf
         T($"{m?.Interrupted??0} abgebrochene Wege",158,486,402,19,Ink);  // ↳ Ruft T auf
@@ -229,32 +291,41 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(asking?"Der Haushalt überlegt …":amendsText!=""&&amendsActor==relative?amendsText:  // ↳ Ruft Hint auf
             bond is {Promise:true}?"Der Haushalt wartet auf eine verlässliche Lieferung. Die nächste Übergabe zählt doppelt.":  // ↳ Ergänzt die Argumente von Hint
             bond is {Strained:true}?"Nach Abbrüchen oder Absagen kannst du um eine Aussprache bitten. Der Haushalt entscheidet selbst.":  // ↳ Ergänzt die Argumente von Hint
-            "Die letzten zwölf Gespräche bleiben im Detail erhalten. Ältere Erfahrungen zählen als Bilanz.",158,624,382,Fade,16,22);  // ↳ Ergänzt die Argumente von Hint
+            "Suche etwa „Äpfel ohne Zahlung“. Je Ware und Ergebnis bleibt der letzte Beleg auffindbar.",158,624,382,Fade,16,22);  // ↳ Den Unterschied zum kurzen Verlauf erklären.
         if(asking)Button(158,690,381,44,"Nicht länger warten",SettleAmends,advice:"Der Haushalt antwortet sofort nach den festen Regeln.");  // ↳ Bietet „Nicht länger warten“ als Aktion an, falls asking
         else if(bond is {Strained:true} or {Promise:true}){  // ↳ Sonst gilt die Bedingung bond is {Strained:true} or {Promise:true}
             var social=V.Policy("relations");  // ↳ Initialisiert social mit V.Policy("relations")
             Button(158,690,381,44,"Um Aussprache bitten",()=>AskAmends(relative),  // ↳ Bietet „Um Aussprache bitten“ als Aktion an
-                blocked:!social.CanOrder?"Unter Bereiche → Bloom Social den Modus Klassisch oder Entscheidung wählen.":  // ↳ Übergibt !social.CanOrder?"Unter Bereiche → Bloom…
+                blocked:!social.CanOrder?"Unter Bereiche → Bloom Social die Auftragsfreigabe und den Modus Klassisch oder Entscheidung prüfen.":  // ↳ Auch die Freigabe kann eine Aussprache sperren.
                     bond.Promise?"Der Haushalt wartet auf die zugesagte verlässliche Lieferung.":  // ↳ Ergänzt die Argumente von Button
                     bond.Talked==F.Day?"Heute habt ihr bereits gesprochen. Morgen ist ein neues Gespräch möglich.":null,  // ↳ Verknüpft die Teilausdrücke mit ==
                 advice:"Ein Gespräch je Tag. Es kostet nichts und bucht nichts. Der Ausgang wird in der Erinnerung dieses Haushalts vermerkt.");  // ↳ Übergibt "Ein Gespräch je Tag. Es kostet nichts und…
         }  // ↳ Ende von Bedingung bond is {Strained:true} or…
         if(m!=null)RiskButton(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{  // ↳ Ruft RiskButton auf, falls m!=null
             if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Führt den Zweig aus, wenn !forgetPrompt
-            if(App.Act(V.ForgetTalks(relative)))forgetPrompt=false;  // ↳ Setzt forgetPrompt auf false, falls App.Act(V.ForgetTalks(relative))
+            if(App.Act(V.ForgetTalks(relative))){forgetPrompt=false;historyPage=0;contractQuery="";}  // ↳ Auch die Suchzeile beim Vergessen leeren.
         },forgetPrompt,advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");  // ↳ Ende von anonyme Funktion
         Box(590,270,846,529,Pine,17);  // ↳ Ruft Box auf
-        T("Vereinbarungen",620,317,478,24,Milk,false,true);  // ↳ Zeichnet den Text „Vereinbarungen“
-        if(S.Intelligence?.Pending is {} pending&&pending.Actor==relative)T($"Unterwegs   ·   {Euro.Show(pending.Total)}",1032,318,374,17,Ochre,false,false,true);  // ↳ Ruft T auf, falls S.Intelligence?.Pending is {}…
+        T("Vereinbarungen",620,317,303,24,Milk,false,true);  // ↳ Raum für die private Belegsuche lassen.
+        SearchField("memory.talks",936,285,468,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Was wurde bezahlt?");  // ↳ Bei neuer Suche zur ersten Seite zurückkehren.
+        bool reserved=S.Intelligence?.Pending?.Actor==relative;  // ↳ Zusagen sind keine abgeschlossenen Belege.
+        if(reserved)T($"Unterwegs   ·   {Euro.Show(S.Intelligence!.Pending!.Total)}",620,362,776,17,Ochre);  // ↳ Für laufende Wege eine eigene Zeile lassen.
         if(m==null){T("Noch kein abgeschlossenes Gespräch.",620,405,758,19,Sub);return;}  // ↳ Führt den Zweig aus, wenn m==null
-        if(m.Recent.Count<=6)historyPage=0;  // ↳ Setzt historyPage auf 0, falls m.Recent.Count<=6
-        int y=358;  // ↳ Je zwei Zeilen für sechs Gespräche zwischen Titel und Seitenwechsel.
-        foreach(var e in m.Recent.Skip(historyPage*6).Take(6)){  // ↳ Die bisherige Reihenfolge bleibt auch nach dem Laden erhalten.
+        var receipts=V.RecallTalks(relative,contractQuery);  // ↳ Die Suche bleibt auf diesen Haushalt beschränkt.
+        bool compare=receipts.Any(e=>e.PaidDifference!=null);  // ↳ Bei einem Verkauf mit Vergleich eine dritte Zeile freihalten.
+        int size=compare?(reserved?3:4):reserved?5:6,pages=Math.Max(1,(receipts.Count+size-1)/size);  // ↳ Auch neben laufenden Wegen bleiben alle Belege erreichbar.
+        historyPage=Math.Clamp(historyPage,0,pages-1);  // ↳ Nach einer neuen Auswahl nur erreichbare Seiten anzeigen.
+        VisibleTalks=receipts.Skip(historyPage*size).Take(size).ToArray();  // ↳ Liste und dargestellte Treffer verwenden dieselben Daten.
+        if(receipts.Count==0)T("Kein passendes Gespräch.",620,405,758,19,Sub);  // ↳ Keine alten Ergebnisse unter einer leeren Suche anzeigen.
+        int y=reserved?409:358;  // ↳ Den ersten Treffer bei einem laufenden Transport nach unten rücken.
+        foreach(var e in VisibleTalks){  // ↳ Angezeigte Beträge nur aus den passenden Belegen berechnen.
             var receipt=MemoryReceipt(e);  // ↳ Nutzt den Gesprächsbeleg dieses Haushalts.
             T($"Tag {e.Day}   ·   {e.Count} × {Product(e.Item)}   ·   {Valley.Content.Quality[e.Grade]}",620,y,411,17,Milk);  // ↳ Macht Warengüte und Menge vergleichbar.
             T(receipt.Result,1036,y,370,16,e.Outcome==ConversationEnd.Delivered?Ochre:Milk,false,false,true);  // ↳ Hält Ablehnung und Abbruch vom Umsatz getrennt.
-            T(receipt.Price,620,y+25,786,16,Sub);y+=62;  // ↳ Zeigt Wunsch und gewähltes Gebot in derselben Einheit.
+            T(receipt.Price,620,y+25,786,16,Sub);  // ↳ Unveränderte Stückbeträge und Gesamtpreis.
+            if(e.PaidDifference!=null)T(PaidComparison(e),620,y+50,786,16,Ochre);  // ↳ Nur echte Zahlungen erhalten einen Vergleich.
+            y+=compare?88:62;  // ↳ Den gesamten Text vor dem nächsten Eintrag sichtbar halten.
         }  // ↳ Ende der Gesprächsliste.
-        if(m.Recent.Count>6)Button(623,731,775,44,historyPage==0?"Ältere Gespräche":"Neuere Gespräche",()=>historyPage=1-historyPage,dark:true);  // ↳ Ruft Button auf, falls m.Recent.Count>6
+        if(pages>1)Button(623,731,775,44,historyPage+1<pages?"Ältere Gespräche":"Neuere Gespräche",()=>historyPage=(historyPage+1)%pages,dark:true);  // ↳ Auch umfangreichere Trefferlisten vollständig durchblättern.
     }  // ↳ Ende von MemoryWindow
 }  // ↳ Ende von Hud

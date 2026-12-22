@@ -67,8 +67,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         T("Größte Bewegungen der letzten Nacht",Left,562,Span,15,Sub);  // ↳ Überschrift.
         var up=V.MarketMovers(true,2);var down=V.MarketMovers(false,2);  // ↳ Je zwei Waren.
         for(int i=0;i<2;i++){  // ↳ Zwei Zeilen.
-            if(i<up.Count)T(MarketMove(up[i].Key,up[i].Move),Left,584+22*i,170,15,Green);  // ↳ Steigender Kurs.
-            if(i<down.Count)T(MarketMove(down[i].Key,down[i].Move),Left+177,584+22*i,170,15,Rust);  // ↳ Fallender Kurs.
+            if(i<up.Count){string move=MarketMove(up[i].Key,up[i].Move);T(move,Left,584+22*i,MoveWidth,MoveSize(move),Green);}  // ↳ Steigender Kurs in der linken Hälfte.
+            if(i<down.Count){string move=MarketMove(down[i].Key,down[i].Move);T(move,Left+177,584+22*i,MoveWidth,MoveSize(move),Rust);}  // ↳ Fallender Kurs in der rechten Hälfte.
         }  // ↳ Ende der Zeilen
         if(up.Count+down.Count==0)T("Letzte Nacht hat sich kein Kurs bewegt.",Left,584,Span,15,Fade);  // ↳ Ohne Bewegung.
         Button(Left,628,Span,40,"Börse anhalten",()=>App.Act(V.SetMarketCourses(false),true),size:16,control:"Börse anhalten",  // ↳ Schalter, die Preise von heute bleiben.
@@ -80,6 +80,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
     internal static string MarketTitle(MarketNews n)=>$"{Valley.Content.Goods[n.Item].Name}   ·   {Valley.NewsKind(n.Kind)}";  // ↳ Ware und Art.
     internal static string MarketReach(MarketNews n)=>$"Kurs bis etwa {Valley.Percent(n.Peak)} in {n.PeakDay} Tagen";  // ↳ Erwartete Wirkung ohne Rauschen.
     internal static string MarketMove(string key,int move)=>$"{Valley.Content.Goods[key].Name}   {Valley.Percent(move)}";  // ↳ Ware und Bewegung der Nacht.
+    internal const int MoveWidth=170;  // ↳ Halbe Breite der Seitenkarte je Bewegung.
+    // Schriftgröße einer Bewegung: 15 wie die übrigen Zeilen. Lange Warennamen wie Schmuckkörbchen oder Rainfarn-Phacelia
+    // passen mit 15 nicht in die halbe Breite und stehen deshalb in 13, statt gekürzt zu werden.
+    internal int MoveSize(string text)=>MarketWidth(text,15)<=MoveWidth?15:13;  // ↳ Für Fenster und Breitenprobe.
     // Ohne laufende Börse: was sie tut, wie weit sie reicht, und der Schalter.
     void MarketOff(){  // ↳ Erklärung und Einschalten.
         T(V.Tape==null?"Die Börse ist für diesen Hof aus.":"Die Börse ist angehalten.",Left,238,Span,17,Ink,false,true);  // ↳ Stand.

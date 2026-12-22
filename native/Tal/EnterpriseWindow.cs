@@ -9,7 +9,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown,enterpriseReasons;  // ↳ Legt enterpriseTab, enterpriseSpan, productPage, assetPage, enterpriseShown, enterpriseReasons vom Typ int an
     internal string EnterpriseArea {get;private set;}="";  // ↳ Die Fensterprobe liest genau die sichtbare Ergebniszeile.
     internal string EnterpriseEquity {get;private set;}="";  // ↳ Die Bedienprobe liest die tatsächlich angezeigte Eigenkapitalquote.
+    internal string EnterpriseStoredPay {get;private set;}="";  // ↳ Die Fensterprobe nutzt dieselbe Lohnzeile wie das Hofbuch.
     internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
+    bool toolsOpen;int toolPage;  // ↳ Die Werkzeugpflege bleibt eine Unteransicht der Anlagenliste.
+    internal ProductComparison? ProductTime {get;private set;}  // ↳ Hält den gewählten Vergleich bis zum Verlassen der pausierten Produktansicht.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
     internal (int Tab,int Span,string Product,int Rows,int Reasons) EnterpriseView=>  // ↳ EnterpriseView liefert (enterpriseTab,enterpriseSpan…
@@ -20,25 +23,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly int[] enterpriseSpans=[1,7,28,Valley.BookWindow];  // ↳ Initialisiert enterpriseSpans mit [1,7,28,Valley.BookWindow]
 
     void ResetEnterprise(){  // ↳ Definiert die Aktion ResetEnterprise
+        pickupRow=-1;  // ↳ Nach dem Schließen immer zuerst die normale Kassenprognose öffnen.
+        toolsOpen=false;toolPage=0;  // ↳ Beim Hofwechsel keine offene Werkzeugseite übernehmen.
+        ProductTime=null;  // ↳ Ein Hofwechsel darf nie Zahlen des vorigen Hofs zeigen.
         enterpriseTab=productPage=assetPage=enterpriseShown=enterpriseReasons=0;enterpriseSpan=7;productChoice="";  // ↳ Setzt enterpriseTab auf productPage=assetPage=enterpriseShown…
     }  // ↳ Ende von ResetEnterprise
     internal void OpenEnterprise(int tab=0,string product=""){  // ↳ Definiert die Aktion OpenEnterprise
         OpenReview(EnterpriseTab);  // ↳ Ruft OpenReview mit EnterpriseTab auf
         enterpriseTab=Math.Clamp(tab,0,enterpriseTabs.Length-1);productChoice=product;  // ↳ Setzt enterpriseTab auf den begrenzten Wert aus (tab,0,enterpriseTabs.Length-1)
+        toolsOpen=false;toolPage=0;  // ↳ Eine Direktsuche nach Anlagen öffnet weiterhin die vollständige Liste.
     }  // ↳ Ende von OpenEnterprise
     void EnterpriseSection(int tab){  // ↳ Definiert die Aktion EnterpriseSection
+        toolsOpen=false;toolPage=0;  // ↳ Ein Reiterwechsel führt zum Anfang der jeweiligen Auswertung.
+        ProductTime=null;  // ↳ Eine andere Seite kehrt zur unveränderten Hauptauswahl zurück.
         enterpriseTab=tab;productPage=assetPage=enterpriseShown=enterpriseReasons=0;  // ↳ Setzt enterpriseTab auf tab
     }  // ↳ Ende von EnterpriseSection
     static string SpanName(int days)=>days==1?"Heute":days+" Tage";  // ↳ SpanName liefert je nach days==1 entweder "Heute" oder days+" Tage"
     // Wrapped text that reports where the next line starts.
     int Paragraph(string text,float x,int y,float width,Color tone,int size,int step){  // ↳ Definiert Paragraph mit Rückgabetyp int
-        string row="";  // ↳ Initialisiert row mit ""
-        foreach(string word in text.Split(' ')){  // ↳ Verarbeitet jedes word aus text.Split(' ')
-            string next=row==""?word:row+" "+word;  // ↳ Initialisiert next mit je nach row=="" entweder word oder row+" "+word
-            if(Body.GetStringSize(next,fontSize:size).X>width&&row!=""){T(row,x,y,width,size,tone);y+=step;row=word;}  // ↳ Führt den Zweig aus, wenn Body.GetStringSize(next,fontSize:size)…
-            else row=next;  // ↳ Führt den Alternativzweig aus
-        }  // ↳ Ende von Schleife über text.Split(' ')
-        T(row,x,y,width,size,tone);  // ↳ Ruft T auf
+        var lines=Rows(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl (BP-105.06).
+        for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,size,tone);if(i<lines.Count-1)y+=step;}  // ↳ Zeichnet die Zeilen untereinander.
         return y+step;  // ↳ Liefert y+step
     }  // ↳ Ende von Paragraph
     void SpanButtons(){  // ↳ Definiert die Aktion SpanButtons
@@ -51,7 +55,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void EnterpriseWindow(){  // ↳ Definiert die Aktion EnterpriseWindow
         var sheet=V.Balance();  // ↳ Initialisiert sheet mit V.Balance()
-        var period=V.Earnings(enterpriseSpan);  // ↳ Initialisiert period mit V.Earnings(enterpriseSpan)
+        int span=ProductTime?.Days??enterpriseSpan;  // ↳ Die linke Hofsumme bezieht sich immer auf den aktuell betrachteten Abschnitt.
+        var period=V.Earnings(span);  // ↳ Nur die Tageslänge wechselt, alle Werte stammen aus der Ergebnisrechnung.
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Betriebsrechnung");  // ↳ Ruft Modal auf
         ReturnButton(1081,58);  // ↳ Ruft ReturnButton auf
         int[] xs=[530,664,798,908,1034],ws=[126,126,102,118,128];  // ↳ Legt xs, ws vom Typ int[] an
@@ -72,7 +77,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(406,"Ware im Lager",Euro.Show(sheet.Goods));  // ↳ Ruft Row auf
         Row(439,"Anlagen",Euro.Show(sheet.Assets));  // ↳ Ruft Row auf
         Row(472,"Kredit",Cash(-sheet.Debt).TrimStart('+'),sheet.Debt>0?Coral:null);  // ↳ Ruft Row auf
-        T($"{SpanName(enterpriseSpan).ToUpperInvariant()}   ·   "+(period.From==period.To?$"TAG {period.To}":$"TAG {period.From} BIS {period.To}"),178,526,302,15,Ochre);  // ↳ Ruft T auf
+        T($"{SpanName(span).ToUpperInvariant()}   ·   "+(period.From==period.To?$"TAG {period.To}":$"TAG {period.From} BIS {period.To}"),178,526,302,15,Ochre);  // ↳ Auch bei zwei verglichenen Zeiträumen die belegten Tage der Hofsumme nennen.
         Row(561,"Erlöse",Euro.Show(period.Revenue));  // ↳ Ruft Row auf
         Row(594,"Deckungsbeitrag",Cash(period.Contribution),period.Contribution<0?Coral:Mint);  // ↳ Ruft Row auf
         Row(627,"Ergebnis",Cash(period.Result),period.Result<0?Coral:Mint);  // ↳ Ruft Row auf
@@ -89,7 +94,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von EnterpriseWindow
 
     void ProductBoard(){  // ↳ Definiert die Aktion ProductBoard
+        if(ProductTime is {} comparison){ProductPeriodView(comparison);return;}  // ↳ Der Vergleich nutzt den Platz der Liste, ihre Seite und Auswahl bleiben erhalten.
         var rows=V.ProductResults(enterpriseSpan).Where(r=>r.Active||r.Stored>0).ToList();  // ↳ Initialisiert rows mit eine Liste aus V.ProductResults(enterpriseSpan).Where(r…
+        EnterpriseStoredPay="";  // ↳ Beim Wechsel auf eine leere Produktseite keinen Lohn stehen lassen.
         EnterpriseSpoilage="";  // ↳ Bei leerer Liste bleibt kein Wert der vorigen Auswahl stehen.
         enterpriseShown=rows.Count;enterpriseReasons=0;  // ↳ Setzt enterpriseShown auf rows.Count
         PageBar("Deckungsbeitrag je Produkt",546,192,440,rows.Count,productPage,5,n=>productPage=n);  // ↳ Ruft PageBar auf
@@ -122,8 +129,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über rows.Skip(productPage*5)…
         var pick=rows.First(r=>r.K==productChoice);  // ↳ Initialisiert pick mit rows.First(r=>r.K==productChoice)
         Box(546,498,899,285,Leaf,14);  // ↳ Ruft Box auf
-        T(pick.Name+"   ·   "+SpanName(enterpriseSpan),566,528,540,21,Ink,false,true);  // ↳ Ruft T auf
+        T(pick.Name+"   ·   "+SpanName(enterpriseSpan),566,528,322,19,Ink,false,true);  // ↳ Der Knopf rechts bezieht sich auf die im Detail geöffnete Ware.
+        LinkButton(894,506,211,38,"Zeiten vergleichen",()=>ProductTime=V.CompareProduct(pick.K,Math.Min(enterpriseSpan,Valley.BookWindow/2)),size:16,  // ↳ Die längste Auswahl teilt das Tagesarchiv in zwei gleich lange Hälften.
+            advice:"Vergleiche zwei gleich lange Abschnitte. Bei 112 Tagen siehst du zweimal 56 Tage.");  // ↳ Die Grenze des Vergleichs schon vor dem Öffnen erklären.
         int line=560;  // ↳ Initialisiert line mit 560
+        if(pick.StoredLabour>0){  // ↳ Nur tatsächlich gebundene Arbeit ausweisen, getrennt vom Verkaufslohn.
+            EnterpriseStoredPay=$"Bestand heute · {Euro.Show(pick.StoredCost)} Kosten, davon {Euro.Show(pick.StoredLabour)} Arbeitslohn";  // ↳ Die Summe enthält den Anteil bereits.
+            line=Paragraph(EnterpriseStoredPay,566,line,540,Ink,15,20)+3;  // ↳ Lange Beträge auf die vorhandene Breite umbrechen.
+        }  // ↳ Ende der Aufschlüsselung für die noch vorhandene Ware.
         foreach(string sentence in Valley.ExplainResult(pick)){  // ↳ Verwendet exakt die ausgewählte Produktzeile der sichtbaren Tabelle.
             if(line>752)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls line>752
             line=Paragraph(sentence,566,line,540,sentence.Contains("bringt Verlust")?Rust:sentence.Contains("bringt Gewinn")?Green:Ink,15,20)+3;  // ↳ Setzt line auf Paragraph(sentence,566,line,540,sentence…
@@ -145,6 +158,40 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über notes
     }  // ↳ Ende von ProductBoard
 
+    void ProductPeriodView(ProductComparison pair){  // ↳ Auswertung für das in der Produkttabelle gewählte Erzeugnis.
+        T(Valley.ProductName(pair.Key),546,215,415,22,Ink,false,true);  // ↳ Der Artikel bleibt beim Wechsel der Zeiträume derselbe.
+        for(int i=0;i<enterpriseSpans.Length;i++){  // ↳ Zwei gleich große Zeiträume müssen vollständig in den verfügbaren Tagesberichten liegen.
+            int days=Math.Min(enterpriseSpans[i],Valley.BookWindow/2);  // ↳ Maximal zweimal 56 Tage statt geschätzter Zahlen aus einem älteren Jahr.
+            ChoiceButton(1005+112*i,189,104,38,days==1?"1 Tag":SpanName(days),()=>ProductTime=V.CompareProduct(pair.Key,days),pair.Days==days,  // ↳ Die nächste Rechnung entsteht erst nach einer bewussten Eingabe.
+                size:16,control:"Abschnitt "+days);  // ↳ Vom Zeitraum der Produktliste unabhängig bedienbar.
+        }  // ↳ Ende der Abschnittsauswahl.
+        T("Je Abschnitt",555,261,262,17,Fade);  // ↳ Geldwerte und Stückzahlen haben jeweils eine eigene Zeile.
+        string Dates(ProductPeriod? p)=>p==null?"unvollständig":p.From==p.To?$"Tag {p.To}":$"Tag {p.From} bis {p.To}";  // ↳ Für fehlende Abschnitte keinen verkürzten Vergleich ausgeben.
+        T("Davor · "+Dates(pair.Previous),824,261,300,16,Fade,false,true,true);  // ↳ Abgeschlossene Tage des unmittelbar vorangehenden Zeitraums.
+        T("Jetzt · "+Dates(pair.Current),1132,261,306,16,Green,false,true,true);  // ↳ Der heutige Tag ist noch offen.
+        int y=298;  // ↳ Gleichmäßiger Abstand lässt auch bei großer Schrift jede Kennzahl einzeln lesen.
+        void Row(string label,Func<ProductPeriod,string> get,bool strong=false){  // ↳ Beide Spalten greifen auf dieselbe Berechnung und dieselbe Einheit zurück.
+            if(strong)Box(546,y-20,899,35,Leaf,9);  // ↳ Deckungsbeiträge vor und nach Verderb betonen.
+            T(label,555,y,269,17,Ink,false,strong);  // ↳ Die Benennung bleibt auch ohne verfügbare Vorperiode sichtbar.
+            T(pair.Previous is {} a?get(a):"–",824,y,300,17,Ink,false,strong,true);  // ↳ Eine fehlende Buchungsreihe ist keine Reihe von Nullwerten.
+            T(pair.Current is {} b?get(b):"–",1132,y,306,17,Ink,false,strong,true);  // ↳ Nur gebuchte Werte verwenden.
+            y+=36;  // ↳ Der Vergleich braucht bei allen Waren gleich viele Zeilen.
+        }  // ↳ Ende der Zeilendarstellung.
+        Row(Valley.Content.Recipe(pair.Key)?"Fertiggestellt":"Ernte",p=>$"{p.Produced} Stück");  // ↳ Bei Verarbeitung zählen fertige Produkte statt der Zutaten.
+        Row("Verkauft",p=>$"{p.Sold} Stück");  // ↳ Verkaufte Ware kann schon vor dem gewählten Zeitraum geerntet worden sein.
+        Row("Erlös",p=>Euro.Show(p.Revenue));  // ↳ Nur tatsächlich gebuchte Übergaben.
+        Row("Wareneinsatz",p=>Euro.Show(p.Cost));  // ↳ Herstellkosten der verkauften Stücke.
+        Row("Verkaufslohn",p=>Euro.Show(p.Wage));  // ↳ Die Spalte enthält nur den zugeordneten Lohn.
+        Row("Deckungsbeitrag",p=>Cash(p.Margin),true);  // ↳ Erlös abzüglich Wareneinsatz und Verkaufslohn.
+        Row("Je verkauftem Stück",p=>p.UnitMargin is {} amount?Cash(amount):"ohne Verkauf");  // ↳ Fehlende Stückzahl durch Text statt 0 € kennzeichnen.
+        Row("Verdorben",p=>$"{p.Lost} Stück");  // ↳ Keine Quote auf die zeitlich unabhängige Erntemenge berechnen.
+        Row("Kosten des Verderbs",p=>Euro.Show(p.Loss));  // ↳ Gebuchte Herstellkosten der Verluste statt entgangener Verkaufserlöse.
+        Row("Beitrag nach Verderb",p=>Cash(p.AfterLoss),true);  // ↳ Laufende Hofkosten bleiben in der Betriebsrechnung.
+        T(pair.Change is {} change?"Nach Verderb · Änderung "+Cash(change):"Änderung nicht berechenbar",555,673,626,19,pair.Change<0?Rust:Ink,false,true);  // ↳ Bei unvollständigen Zeiträumen bleibt der Unterschied offen.
+        LinkButton(1190,649,250,42,"Zur Produktliste",()=>ProductTime=null,size:17);  // ↳ Zurück zum vorherigen Produkt und seiner ursprünglichen Zeitspanne.
+        Hint(pair.Change==null?"Für den Vergleich fehlen vollständige Tagesbuchungen. Wähle kürzere Abschnitte.":"Der laufende Tag zählt bis jetzt. Der Beitrag zieht vom Erlös Wareneinsatz, Verkaufslohn und Verderb ab. Allgemeine Hofkosten bleiben außen vor.",555,719,874,Fade,16,22);  // ↳ Die Anzeige beschreibt den Unterschied zum Gewinn des gesamten Betriebs.
+        T("Auch Ware aus älteren Ernten kann jetzt verderben.",555,769,874,15,Fade);  // ↳ Kein ursächlicher Zusammenhang zwischen heutiger Ernte und heutigem Verderb.
+    }  // ↳ Ende des Zeitvergleichs.
     void ResultSheet(EarningsReport e){  // ↳ Definiert die Aktion ResultSheet
         T("Ergebnis",546,208,200,23,Ink,false,true);  // ↳ Zeichnet den Text „Ergebnis“
         T(e.From==e.To?$"Tag {e.To}":$"Tag {e.From} bis {e.To}",750,210,232,16,Green,false,false,true);  // ↳ Ruft T auf
@@ -168,6 +215,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Line("Abgang von Anlagen",e.Disposal,true,optional:true);  // ↳ Ruft Line auf
         Line("Sonstige Erträge",e.Other,optional:true);  // ↳ Ruft Line auf
         Line("Kreditzinsen",e.Interest,true,optional:true);  // ↳ Ruft Line auf
+        Line("Steuern vom Einkommen",e.Taxes,true,optional:true);  // ↳ Einkommensteuer und Zuschläge abzüglich Erstattungen, nur mit Steuerregel (BP-071.10).
         Line("Ergebnis",e.Result,strong:true);  // ↳ Ruft Line auf
         EnterpriseArea=e.ResultPerSquareMetre is {} value?  // ↳ Das Ergebnis bezieht sich auf den vollständigen Hof im gewählten Zeitraum.
             $"Ergebnis je m² · {e.FarmSquareMetres} m² Hoffläche · {value.ToString("0.00####",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} €":  // ↳ Zeigt auch Gewinne und Verluste unter einem Cent je Quadratmeter.
@@ -184,7 +232,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(rows.Length==0){T(empty,1030,ry,415,15,Fade);ry+=27;}  // ↳ Führt den Zweig aus, wenn rows.Length==0
             int shown=rows.Length>4?3:rows.Length;  // ↳ Initialisiert shown mit je nach rows.Length>4 entweder 3 oder rows.Length
             foreach(var row in rows.Take(shown))Pair(row.Name,Euro.Show(row.Amount),Ink);  // ↳ Verarbeitet jedes row aus rows.Take(shown)
-            if(rows.Length>shown)Pair($"Weitere {rows.Length-shown} Posten",Euro.Show(rows.Skip(shown).Sum(r=>r.Amount)),Ink);  // ↳ Ruft Pair auf, falls rows.Length>shown
+            if(rows.Length>shown)Pair(rows.Length-shown==1?"Ein weiterer Posten":$"Weitere {rows.Length-shown} Posten",Euro.Show(rows.Skip(shown).Sum(r=>r.Amount)),Ink);  // ↳ Summiert die nicht gezeigten Zeilen, bei genau einer „Ein weiterer Posten“ (BP-105.06).
             ry+=14;  // ↳ Ergänzt ry um 14
         }  // ↳ Ende von Block
         Block("WARENEINSATZ NACH KOSTENART",e.CostOfSales,"Im Zeitraum wurde nichts verkauft.");  // ↳ Ruft Block auf
@@ -248,7 +296,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(row.Name,x,y,270,16,Ink);T(Euro.Show(row.Amount),x+274,y,143,16,Ink,false,false,true);y+=26;  // ↳ Ruft T auf
             }  // ↳ Ende von Schleife über rows.Take(shown)
             if(rows.Count>shown){  // ↳ Führt den Zweig aus, wenn rows.Count>shown
-                T($"Weitere {rows.Count-shown} Posten",x,y,270,16,Fade);  // ↳ Ruft T auf
+                T(rows.Count-shown==1?"Ein weiterer Posten":$"Weitere {rows.Count-shown} Posten",x,y,270,16,Fade);  // ↳ Nennt die nicht gezeigten Zeilen, bei genau einer in der Einzahl (BP-105.06).
                 T(Euro.Show(rows.Skip(shown).Sum(r=>r.Amount)),x+274,y,143,16,Ink,false,false,true);  // ↳ Ruft T auf
             }  // ↳ Ende von Bedingung rows.Count>shown
         }  // ↳ Ende von List
@@ -256,10 +304,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         List(1028,"KOSTEN AUF BEET, STALL UND HERD",V.GrowingCosts(),"Zurzeit ist nichts in Arbeit.");  // ↳ Ruft List auf
     }  // ↳ Ende von BalancePage
 
+    void ToolBoard(){  // ↳ Die bereits entladenen Arbeitsgeräte mit Zustand und Wartungskosten auflisten.
+        var tools=V.FarmTools().ToArray();enterpriseShown=tools.Length;  // ↳ Die Kasse und das Lager an der Marktrampe genügen nicht.
+        const int rows=5;toolPage=Math.Clamp(toolPage,0,Math.Max(0,(tools.Length-1)/rows));  // ↳ Auch mit allen Geräten bleibt die Liste vollständig erreichbar.
+        PageBar("Werkzeuge am Hof",546,192,645,tools.Length,toolPage,rows,n=>toolPage=n);  // ↳ In der ersten Zeile zwischen den Geräteseiten wechseln.
+        ToggleButton(546,243,336,42,V.UpkeepRule?"Verschleiß an":"Verschleiß aus",()=>App.Act(V.SetUpkeepRule(!V.UpkeepRule),true),V.UpkeepRule,  // ↳ Die freiwillige Hofregel mit dem Kühlfenster teilen.
+            size:17,control:"Werkzeugverschleiß",advice:"Schaltet Verschleiß und Wartung für Kühlzellen und Handwerkzeuge gemeinsam um.");  // ↳ Keinen zweiten Regelsatz für dieselbe Ausrüstung anlegen.
+        T("Gilt auch für die Kühlzellen des Hofs.",900,264,542,16,Fade);  // ↳ Die Wirkung auf andere Anlagen vor dem Umschalten zeigen.
+        if(tools.Length==0)Hint("Kaufe im Fachmarkt ein Werkzeug und hole es an der Ausgabe ab. Nach dem Entladen siehst du hier seinen Zustand.",546,350,804,Ink,18,26);  // ↳ Von der leeren Liste zum Kauf führen.
+        int y=304;  // ↳ Die Zeilen bleiben unterhalb der Wahl der Hofregel.
+        foreach(var card in tools.Skip(toolPage*rows).Take(rows)){  // ↳ Für jedes Gerät nur eine Zeile vorsehen.
+            var q=V.ToolService(card.Id);var spec=card.Implement!;  // ↳ Preis und Sperre stammen aus der tatsächlichen Wartungsprüfung.
+            string state=!V.UpkeepRule?"Regel aus":q.Broken?"Ausgefallen":q.Wear>=Valley.WearDue?"Wartung fällig":"In Ordnung";  // ↳ Im ausgeschalteten Zustand bleibt der alte Stand sichtbar.
+            T(q.Name,556,y+15,349,17,Ink,false,true);T(Valley.Label(spec.Action),556,y+39,349,15,Fade);  // ↳ Die passende Tätigkeit steht beim gekauften Gerät.
+            T($"{q.Wear} % · {state}",916,y+15,243,16,q.Broken&&V.UpkeepRule?Rust:Ink);  // ↳ Den gespeicherten Verschleiß unabhängig vom Schalter zeigen.
+            T(q.Broken&&V.UpkeepRule?"Normales Tempo":$"+{spec.Percent} % Tempo",916,y+39,243,15,Fade);  // ↳ Der Ausfall kostet nur den Bonus der Handarbeit.
+            if(V.UpkeepRule&&q.Wear>0)Button(1160,y+4,282,43,(q.Broken?"Reparieren":"Warten")+" · "+Euro.Show(q.Price),()=>App.Act(V.ServiceTool(q),true),  // ↳ Die bezahlte Handlung an die dargestellte Vorschau binden.
+                blocked:q.Ok?null:q.Reason,size:16,control:"Werkzeug warten "+q.Id,advice:"Bucht die angezeigte Instandhaltung einmal und setzt den Verschleiß zurück.");  // ↳ Laufende Einsätze und eine knappe Kasse sperren die Zahlung.
+            DrawLine(new(546,y+56),new(1445,y+56),Line,1);y+=66;  // ↳ Fünf Zeilen ohne Überdeckung voneinander trennen.
+        }  // ↳ Ende der sichtbaren Geräte.
+        Hint("Ein abgeschlossener Einsatz mit Werkzeug zählt einen Prozentpunkt, auch beim Personal. Ab 70 % ist Wartung fällig. Bei 100 % arbeitest du ohne Zeitvorteil weiter. Wartung kostet 5 %, Reparatur 20 % des regulären Kaufpreises.",546,664,883,Fade,16,23);  // ↳ Verschleiß und Abschreibung im Hofbuch trennen.
+    }  // ↳ Ende der Werkzeugpflege.
     void AssetBoard(){  // ↳ Definiert die Aktion AssetBoard
+        LinkButton(1205,187,237,42,toolsOpen?"Zur Anlagenliste":"Werkzeuge",()=>toolsOpen=!toolsOpen,size:17,control:toolsOpen?"Zur Anlagenliste":"Werkzeuge am Hof");  // ↳ Die Werkzeugpflege ohne zusätzliche Registerkarte anbieten.
+        if(toolsOpen){ToolBoard();return;}  // ↳ Die vorhandene Anlagenrechnung beim Zurückkehren bewahren.
         var cards=V.AssetRegister();  // ↳ Initialisiert cards mit V.AssetRegister()
         enterpriseShown=cards.Count;  // ↳ Setzt enterpriseShown auf cards.Count
-        PageBar("Anlagen und Abschreibung",546,192,899,cards.Count,assetPage,8,n=>assetPage=n);  // ↳ Ruft PageBar auf
+        PageBar("Anlagen und Abschreibung",546,192,645,cards.Count,assetPage,8,n=>assetPage=n);  // ↳ Ruft PageBar auf
         if(cards.Count==0){  // ↳ Führt den Zweig aus, wenn cards.Count==0
             T("Noch keine Anlagen",546,318,860,27,Ink,false,true);  // ↳ Zeichnet den Text „Noch keine Anlagen“
             Hint("Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere stehen hier mit Anschaffungswert, Abschreibung und Zeitwert. Der Kauf ist kein Aufwand. Die Abschreibung verteilt ihn auf die Nutzungsdauer.",546,372,780,Fade,20,28);  // ↳ Ruft Hint auf

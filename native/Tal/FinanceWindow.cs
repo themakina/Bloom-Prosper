@@ -3,9 +3,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, die Hofübergabe seine Unterseite.
+    enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover, Taxes }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, Hofübergabe und Steuern sind seine Unterseiten.
     FinanceView financeView,cashOrigin;  // ↳ Merkt den Reiter, dessen Vorschau beim Blick auf den Kassenstand erhalten bleibt.
-    bool showClaims;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
+    bool showClaims,includeFrost;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
     decimal creditAmount=15;  // ↳ Initialisiert creditAmount mit 15
     int creditWeeks=4,repayPage,partsPage;  // ↳ Legt creditWeeks, repayPage, partsPage vom Typ int an
     MoneyRules terms=new();  // ↳ Initialisiert terms mit eine neue Instanz mit ()
@@ -24,7 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FinanceSection(FinanceView.Cover);  // ↳ Ruft FinanceSection mit FinanceView.Cover auf
     }  // ↳ Ende von OpenCover
     void FinanceSection(FinanceView view){  // ↳ Definiert die Aktion FinanceSection
-        financeView=view;terms=V.Bank.Rules;showClaims=false;  // ↳ Öffnet die gewählte Seite mit den aktuellen Regeln und der Police vor den Belegen.
+        financeView=view;terms=V.Bank.Rules;showClaims=includeFrost=false;  // ↳ Öffnet die gewählte Seite mit den aktuellen Regeln und der Police vor den Belegen.
         contract=null;chosenOffer=null;repayPage=partsPage=claimPage=0;  // ↳ Verwirft alte Angebote und setzt die drei Seitenzähler zurück.
         creditAmount=Math.Clamp(creditAmount,5,Math.Max(5,V.CreditLimit()));  // ↳ Setzt creditAmount auf den begrenzten Wert aus (creditAmount,5,Math.Max(5,V.CreditLimit()…
         cooling=V.ForecastNight().Cost;  // ↳ Setzt cooling auf V.ForecastNight().Cost
@@ -42,7 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Modal(516,10,980,800,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");  // ↳ Hält unter der Kasse Platz für Meldungen und die Hilfe frei.
         ReturnButton(1134,18);  // ↳ Behält den Rückweg zur aufrufenden Detailseite oberhalb der Beträge.
         void Tab(int x,int width,string name,FinanceView section)=>  // ↳ Gibt längeren Beschriftungen mehr Raum.
-            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView||section==FinanceView.Cash&&financeView==FinanceView.Takeover,size:16);  // ↳ Die Hofübergabe liegt unter dem Kassenstand.
+            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView||section==FinanceView.Cash&&financeView is FinanceView.Takeover or FinanceView.Taxes,size:16);  // ↳ Hofübergabe und Steuern liegen unter dem Kassenstand.
         Tab(546,146,"Kassenstand",FinanceView.Cash);  // ↳ Stellt Kreditstand und Nachtkosten nebeneinander.
         Tab(698,126,"Ratenplan",FinanceView.Plan);  // ↳ Zeigt das Angebot oder den laufenden Vertrag.
         Tab(830,163,"Bauteilverkauf",FinanceView.Sell);  // ↳ Öffnet die Restwertangebote.
@@ -56,9 +56,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         decimal after=F.Money-cooling-risk-premium;  // ↳ Zieht die geschätzte Kühlung und den Beitrag vor der Rate ab.
         decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Berücksichtigt nur heute fällige Zahlungen.
             Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Begrenzt die Sanierung auf Restschuld und verfügbaren Anteil.
-        bool shortfall=payment>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
+        decimal tax=V.TaxTonight;  // ↳ Heute fällige Steuern und Zuschläge, das Finanzamt kommt nach der Rate (BP-071.10).
+        bool shortfall=payment+tax>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
         string label=shortfall?"Fehlbetrag":"Restkasse";  // ↳ Zeigt einen ungedeckten Betrag ausdrücklich als Fehlbetrag.
-        decimal balance=Math.Abs(after-payment);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag.
+        decimal balance=Math.Abs(after-payment-tax);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag, ohne Steuerregel wie bisher.
         T($"Verfügbar   {Euro.Show(F.Money)}",768,82,306,18,Ink);  // ↳ Lässt die heutige Kasse auf allen Reitern sichtbar.
         CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
         T(CashEstimate,1080,82,381,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt.
@@ -69,12 +70,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
             case FinanceView.Cover:CoverPage();break;  // ↳ Öffnet die Versicherungsseiten.
             case FinanceView.Takeover:TakeoverPage();break;  // ↳ Gegenüberstellung und Bestätigung der Hofübergabe (BP-072.04).
+            case FinanceView.Taxes:TaxPage();break;  // ↳ Steuerpflicht, Erklärung und Bescheid (BP-071.10).
         }  // ↳ Ende der Seitenwahl
         EndBlock();  // ↳ Überträgt die Trefferflächen einschließlich Betrag und Schaltern an den rechten Rand.
         BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
     }  // ↳ Ende von FinanceWindow
 
     void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall,decimal risk){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
+        decimal tax=V.TaxTonight;  // ↳ Dieselben Steuern des Abends wie im Kopf, die Signatur bleibt wie im Methodenvergleich (BP-071.10).
         T("Kassenstand und nächste Zahlungen",546,210,910,27,Ink,false,true);  // ↳ Ordnet die beiden Übersichten zeitlich ein.
         Box(546,257,450,335,Pine,18);  // ↳ Fasst die bereits gebuchten Finanzwerte zusammen.
         Box(1016,257,450,335,Pine,18);  // ↳ Trennt die Schätzung vom tatsächlichen Stand.
@@ -88,16 +91,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(571,475,"Getilgt",bank.Repaid);  // ↳ Zeigt die bisherigen Tilgungen.
         Row(571,544,"Freier Fonds",bank.Funds);  // ↳ Nennt die verfügbaren Mittel des Fonds.
         T("HEUTE NACHT   ·   SCHÄTZUNG",1041,302,400,17,Ochre);  // ↳ Kennzeichnet die Beträge als Vorausschau.
-        Row(1041,365,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
-        Row(1041,420,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
-        Row(1041,475,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
+        bool taxed=V.Taxes!=null;int step=taxed?46:55,top=taxed?354:365;  // ↳ Mit Steuerbuch rückt eine vierte Zeile ein, ohne bleibt die Karte wie bisher.
+        Row(1041,top,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
+        Row(1041,top+step,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
+        Row(1041,top+2*step,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
+        if(taxed)Row(1041,top+3*step,"Steuern",tax);  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Abends (BP-071.10).
         Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
         if(risk>0)Hint($"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.",546,635,910,Rust,18,24);  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
-        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
+        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&tax>0&&balance<=tax?  // ↳ Die Rate ist gedeckt, die Steuern nicht: der Fehlbetrag ist höchstens so groß wie die Steuern.
+            "Die Steuern bleiben offen und werden an den nächsten Abenden eingezogen. Auf offene Steuern fällt je angefangenen Monat 1 % Säumniszuschlag an.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
             "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
         Button(1002,714,212,48,"Hofübergabe",OpenTakeover,advice:"Stellt Leitung, Eigentum, Kasse und Verpflichtungen vor einer Übergabe gegenüber. Noch keine Änderung.");  // ↳ Führt zur Übergabe der Hofleitung.
+        Button(1230,714,212,48,"Steuern",OpenTaxes,advice:"Steuerpflicht, Vorauszahlungen, Erklärung und Bescheid. Noch keine Änderung.");  // ↳ Führt zur Seite der Steuern (BP-071.10).
     }  // ↳ Ende von CashPosition
 
     internal (string Rate,string Result) RepaymentExample(Financing bank){  // ↳ Erklärt die erste Rate und die Folgen der gewählten Regeln ohne einen Vertrag anzulegen.
@@ -176,7 +183,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(contract!=null)CancelButton(929,720,171,51,"Abbrechen",()=>contract=null);  // ↳ Ruft CancelButton auf, falls contract!=null
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung loan==null
-        T(loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);  // ↳ Ruft T auf
+        var stage=V.Restructuring();  // ↳ In der letzten Woche ist eine gezielte Umstellung möglich.
+        T(stage!=null?"Restrukturierung":loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);  // ↳ Ruft T auf
         var actions=new[]{CreditAction.Instalment,CreditAction.Settle,CreditAction.Defer,CreditAction.Extend};  // ↳ Initialisiert actions mit new[]{CreditAction.Instalment,CreditAction…
         string[] labels=["Rate prüfen","Ablösen","Stunden","Strecken"];  // ↳ Initialisiert labels mit ["Rate prüfen","Ablösen","Stunden"…
         for(int i=0;i<actions.Length;i++){  // ↳ Wiederholt den Schritt, solange i<actions.Length
@@ -187,6 +195,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(preview is {Crisis:0})ScheduleRows(preview);  // ↳ Ruft ScheduleRows mit preview auf, falls preview is {Crisis:0}
         else if(preview!=null)Hint($"Noch {Euro.Show(preview.Balance)} offen. Zinsen gestoppt. Über 8,00 € wird jeden Abend die Hälfte abgeschöpft. Eine vollständige Ablösung ist freiwillig.",546,377,846,Ink,20,29);  // ↳ Sonst gilt die Bedingung preview!=null
         else T("Nach Bestätigung endet dieser Vertrag.",546,413,811,23,Green);  // ↳ Führt den Alternativzweig aus
+        if(stage!=null&&contract==null){  // ↳ Während einer Ablösevorschau gelten nur deren eigene Bedingungen.
+            T($"Letzter Abend ohne Rate · Tag {stage.Deadline}",546,486,843,20,Ink,false,true);  // ↳ Der Termin gehört zur gewählten Betriebsregel.
+            T(stage.Payment>0?$"Heute bei gleicher Kasse · {Euro.Show(stage.Payment)} Rate":$"Für die kleinste Rate fehlen {Euro.Show(stage.Shortfall)} in der Kasse.",546,523,842,18,stage.Payment>0?Green:Rust);  // ↳ Nur der aktuell gedeckte Betrag ist erreichbar.
+            Button(546,550,370,47,"Bauteilverkauf prüfen",()=>FinanceSection(FinanceView.Sell),size:17,control:"Restrukturierung prüfen",advice:"Angebote und Abendrate vergleichen. Erst der bestätigte Verkauf baut ein Objekt ab.");  // ↳ Kein automatischer Verkauf.
+        }
         if(contract is not {Ok:true} plan){  // ↳ Führt den Zweig aus, wenn contract is not {Ok:true} plan
             Hint(contract?.Reason??V.CreditWarning(true)??"Die Raten werden am Fälligkeitstag automatisch abgebucht. Wähle eine Option für die Vorschau.",546,685,864,contract==null?Green:Rust,18,25);return;  // ↳ Ruft Hint auf
         }  // ↳ Ende von Bedingung contract is not {Ok:true} plan
@@ -234,22 +247,42 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             claimPage=Math.Min(claimPage,Math.Max(0,stored-1)/ClaimsPerPage);  // ↳ Verhindert leere Folgeseiten.
             PageBar("Schadensbelege",546,375,910,stored,claimPage,ClaimsPerPage,n=>claimPage=n);  // ↳ Erreicht über die gemeinsame Seitenauswahl jeden gespeicherten Fall.
             if(c is {Cases:>0})T($"{c.Cases} {(c.Cases==1?"Fall":"Fälle")} insgesamt   ·   {stored} gespeichert",796,391,490,16,Fade);  // ↳ Die Summen oben umfassen auch ältere Fälle ohne Einzelbeleg.
-            if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Ein versichertes Beet kann bei Trockenheit oder Staunässe an Ertrag oder Güte verlieren. Der Beleg entsteht bei der Ernte.",546,460,900,Ink,18,25);  // ↳ Erklärt, wann die ersten Belege erscheinen.
+            if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Bei der letzten Teilernte siehst du hier den Grund, fehlende Stücke, Güteverlust und Erstattung.",546,460,900,Ink,18,25);  // ↳ Erklärt, wann die ersten Belege erscheinen.
             else foreach(var claim in c.Recent.AsEnumerable().Reverse().Skip(claimPage*ClaimsPerPage).Take(ClaimsPerPage)){  // ↳ Beginnt mit dem neuesten Schaden und zeigt pro Seite bis zu drei Fälle.
                 Hint(V.ExplainClaim(claim),546,455+105*coverClaims,910,Ink,17,24);  // ↳ Reserviert je Fall Platz für vier Zeilen.
                 coverClaims++;  // ↳ Zählt nur tatsächlich sichtbare Belege.
             }  // ↳ Ende der Belegliste
             return;  // ↳ Verhindert die gleichzeitige Anzeige von Belegen und Kündigung.
         }  // ↳ Ende der Belegansicht
-        T("Ernteversicherung gegen Trockenheit und Staunässe",546,391,910,25,Ink,false,true);  // ↳ Benennt die beiden versicherten Risiken.
-        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte, gegen Staunässe je nach Boden und Drainage. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Schadens durch Trockenheit oder Fäulnis zum Grundpreis.",546,453,900,Fade,18,26);  // ↳ Zeigt Voraussetzungen und Erstattung vor dem Vertragsabschluss.
-        T($"Trockenperioden {Valley.DryRuleNames[V.DryRule]}   ·   Dauerregen {Valley.DryRuleNames[V.WetRule]}",546,638,900,18,Ink);  // ↳ Ordnet die Police den aktuellen Wetterregeln zu.
+        bool active=c is {Running:true};  // ↳ Keine Wahl anbieten, solange eine Police läuft.
+        string title=!active?"Freilandbeete versichern":c!.Frost?"Ernteversicherung mit Spätfrost":"Ernteversicherung ohne Spätfrost";  // ↳ Zeigt alten Höfen den tatsächlichen Schutz.
+        T(title,546,391,900,24,Ink,false,true);  // ↳ Benennt die gewählte Deckung über dem Beitrag.
+        Hint($"Ab der Aussaat im Freiland. Die Grunddeckung ersetzt {Measures.Number(CropCover.Share*100,Unit.Percent)} % des Wertverlusts durch Trockenheit und Staunässe. Der Beitrag richtet sich nach Erntewert, Boden und Drainage. Hagel bleibt ausgeschlossen.",546,437,900,Ink,17,25);  // ↳ Erklärt Grundlage und Grenze der Zahlung.
+        string frost=V.FrostRule==0?"Spätfrost ist ausgeschaltet.":$"Spätfrost ab dem zweiten Frühling · zusätzlich {Valley.CoverRule(V.FrostRule)} im Frühling";  // ↳ Nennt den Satz vor dem persönlichen Zu- oder Abschlag.
+        T(active&&!c!.Frost?"Spätfrost ist in dieser Police nicht enthalten.":frost,546,543,900,17,Ink);  // ↳ Trennt den Zusatzschutz von der Grunddeckung.
+        string tariff=V.CoverAdjustment switch{<0=>"10 % Rabatt · bisher ohne Erstattung",>0=>"10 % Zuschlag · Erstattungen über Beiträgen",_=>"Grundtarif"};  // ↳ Die Stufe ist bis zur Kündigung fest.
+        T($"{tariff} bei Abschluss · ab 10 € Beiträgen zählt die bisherige Bilanz",546,582,900,16,Fade);  // ↳ Gibt die Mindesthöhe der gezahlten Beiträge an.
+        T($"Trockenheit {Valley.DryRuleNames[V.DryRule]}   ·   Regen {Valley.DryRuleNames[V.WetRule]}   ·   Spätfrost {Valley.DryRuleNames[V.FrostRule]}",546,637,900,17,Ink);  // ↳ Zeigt auch abgeschaltete Regeln vor dem Kauf.
         if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),  // ↳ Bietet bei aktiver Police die Kündigung an.
             advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");  // ↳ Erklärt die Folgen einer Kündigung.
-        else ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true);  // ↳ Verwendet die bestehende Abschlussprüfung.
+        else{  // ↳ Wahl vor der ersten Abbuchung.
+            ChoiceButton(546,702,205,47,"Grunddeckung",()=>includeFrost=false,selected:!includeFrost,size:17,  // ↳ Die Tarifwahl schließt noch keine Police ab.
+                advice:"Trockenheit und Staunässe für neu gesäte Freilandbeete.");  // ↳ Erläutert den bestehenden Grundtarif.
+            ChoiceButton(761,702,230,47,"Mit Spätfrost",()=>includeFrost=true,selected:includeFrost,size:17,  // ↳ Der Aufpreis bleibt vor Abschluss sichtbar.
+                advice:"Grunddeckung und Spätfrost. Kosten für Frost nur im Frühling ab Jahr zwei.");  // ↳ Keine doppelte Erstattung je Verlust.
+            bool selectedFrost=includeFrost;  // ↳ Gebucht wird genau die am Knopf benannte Variante.
+            ConfirmButton(1001,702,438,47,selectedFrost?"Mit Spätfrost abschließen":"Police abschließen",()=>{  // ↳ Ein einzelner bestätigender Abschluss je Ansicht.
+                if(includeFrost!=selectedFrost)return;  // ↳ Nach einem Tarifwechsel erst die neu gezeichnete Bestätigung akzeptieren.
+                var result=V.TakeCover(selectedFrost);  // ↳ Der Kern prüft die Bedingungen unmittelbar vor der Zusage erneut.
+                if(result.Ok)includeFrost=false;  // ↳ Ein neuer Abschluss beginnt wieder ohne Zusatzkosten.
+                App.Act(result,true);  // ↳ Meldet Abschluss oder konkreten Sperrgrund.
+            },blocked:V.CoverBlock(selectedFrost),advice:"Ab der nächsten Aussaat auf dem Freiland. Jeder Verlust wird nur einmal erstattet.");  // ↳ Nur die gewählte Variante bestätigen.
+        }  // ↳ Ende der Tarifwahl.
     }  // ↳ Ende von CoverPage
 
     void PartsOffers(){  // ↳ Definiert die Aktion PartsOffers
+        PotWarning="";  // ↳ Ein Wechsel des Angebots löscht den bisherigen Verlusthinweis.
+        bool current=false;  // ↳ Die Auswahl muss noch unter den gerade angezeigten, gültigen Angeboten sein.
         var available=S.Sites.Where(Valley.Recoverable).OrderBy(b=>b.Id).ToArray();  // ↳ Initialisiert available mit ein Array aus S.Sites.Where(Valley.Recoverable).OrderBy…
         T("Bauteile im Dorf verkaufen",546,208,875,26,Ink,false,true);  // ↳ Zeichnet den Text „Bauteile im Dorf verkaufen“
         Hint("Ein Verkauf baut das Objekt sofort ab. Der Haushalt bezahlt aus seinem Einkaufsbudget. Bepflanzte Beete und belegte Räume sind geschützt.",546,251,843,Fade,17,23);  // ↳ Ruft Hint auf
@@ -259,6 +292,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int y=359;  // ↳ Initialisiert y mit 359
         foreach(var b in available.Skip(5*partsPage).Take(5)){  // ↳ Verarbeitet jedes b aus available.Skip(5*partsPage).Take(5)
             var offer=V.Buyback(b.Id);  // ↳ Initialisiert offer mit V.Buyback(b.Id)
+            if(offer.Ok&&chosenOffer==offer)current=true;  // ↳ Vergleicht Preis, Kasse, Käufer und jede betroffene Restmenge.
             T(b.Spec.Name+"  № "+b.Id,546,y+22,243,18,Ink);  // ↳ Ruft T auf
             Button(797,y,138,41,"Ansehen",()=>App.Inspect(b.Id,true),size:16,control:"Aufbau "+b.Id);  // ↳ Bietet „Ansehen“ als Aktion an
             if(!offer.Ok)Hint(offer.Reason,950,y+10,455,Rust,16,19);  // ↳ Ruft Hint auf, falls !offer.Ok
@@ -267,11 +301,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=54;  // ↳ Ergänzt y um 54
         }  // ↳ Ende von Schleife über available.Skip(5*partsPage)…
         if(chosenOffer is not {} choice)return;  // ↳ Beendet den Aufruf, falls chosenOffer is not {} choice
+        if(!current){  // ↳ Keine veraltete Zahlung oder Verlustmenge zur Bestätigung anbieten.
+            chosenOffer=null;T("Das Angebot hat sich geändert. Bitte erneut auswählen.",546,663,862,18,Rust);return;  // ↳ Das neue Angebot erfordert eine eigene Entscheidung.
+        }  // ↳ Eine aktuelle Auswahl ist weiterhin unverbindlich.
+        if(choice.Loss is {} loss){  // ↳ Dieselbe Folge wie beim Abbau auf der Küchenkarte.
+            PotWarning=loss.Warning;  // ↳ Den Verlust niemals in den Verkaufserlös einrechnen.
+            T($"{PotWarning} · {loss.Yield}",546,636,862,17,Rust);  // ↳ Auch bei fünf Angeboten noch oberhalb der Kassenwerte sichtbar.
+        }  // ↳ Andere Aufbauten behalten ihre unveränderte Ansicht.
         T($"{choice.Asset!.Spec.Name}  № {choice.Site} entfernen    ·    Kasse danach {Euro.Show(choice.Cash+choice.Price)}",546,663,862,20,Rust);  // ↳ Ruft T auf
+        if(V.Restructuring(choice) is {} after){  // ↳ Auch bei der Rücknahme die Abendwirkung des wirklichen Gebots prüfen.
+            string effect=after.Shortfall>0?$"Weiter fehlen {Euro.Show(after.Shortfall)}":after.NewDeadline is int due?$"Nächste Frist · Tag {due}":"Kredit getilgt";  // ↳ Eine zu geringe Zahlung darf keine Rettung versprechen.
+            T($"Bei gleicher Kasse heute Abend · Rate {Euro.Show(after.Payment)} · {effect}",546,691,865,16,after.Shortfall>0?Rust:Green);  // ↳ Zahlungsziel unter der ausdrücklichen Annahme konstanter Kasse.
+        }
         Button(546,709,328,52,"Abbauen und verkaufen",()=>{  // ↳ Bietet „Abbauen und verkaufen“ als Aktion an
             if(App.Act(V.SellParts(choice),true))FinanceSection(FinanceView.Sell);  // ↳ Ruft FinanceSection mit FinanceView.Sell auf, falls App.Act(V.SellParts(choice),true)
             else chosenOffer=null;  // ↳ Führt den Alternativzweig aus
-        },true);  // ↳ Ende von anonyme Funktion
+        },true,advice:choice.Loss?.Details);  // ↳ Rezept, Güte und Milliliter vor dem Verkaufen nachlesen.
         Button(895,709,182,52,"Behalten",()=>chosenOffer=null);  // ↳ Bietet „Behalten“ als Aktion an
     }  // ↳ Ende von PartsOffers
 }  // ↳ Ende von Hud

@@ -119,6 +119,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der beiden Spielerwege.
         GD.Print($"OK ABHOLPLAN 3D · drei Termine, Voll- und Teilabholung, zwei passende Erbsen, unveränderter Hof · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet den geprüften Weg durch die Terminansicht.
     }  // ↳ Ende des Abholvergleichs.
+    IEnumerable<int> SeedNeighbourChecks(){  // ↳ Vergleicht eine echte Nachbarlieferung mit dem gespeicherten Saatplan.
+        phase="Saatplan und Nachbarhöfe";int previous=Desk.Text;Desk.Text=120;  // ↳ Übliche maximale Textgröße für beide Seiten prüfen.
+        try{  // ↳ Die Schrift wird auch nach einer fehlgeschlagenen Gegenprobe zurückgesetzt.
+            var farm=Valley.Create(263);  // ↳ Dieser Hof hat zum Start noch keine fremde Anbauentscheidung.
+            Must(farm.ConfigureMind("world",new(Assistance.Autonomous)).Ok&&farm.Finish().Ok,"Betriebe wählen am Morgen");  // ↳ Kein externer Modellaufruf und kein künstlich eingetragener Plan.
+            var neighbour=farm.Neighbours.Single(f=>f.Plan!=null);var delivery=neighbour.Plan!;  // ↳ Der heutige Plan gehört genau einem Betrieb.
+            LoadWorld(farm);Open("");yield return 0;  // ↳ Einen spielbaren Hof mit dem echten Betriebsplan öffnen.
+            Must(V.Order("hoe",new(0,0)).Ok,"Beet für Nachbarvergleich");Drain();  // ↳ Die Fläche befindet sich in Spielerbesitz.
+            int site=V.F.Tiles.Single().Id;  // ↳ Der Abgleich bleibt auf genau dieses Beet beschränkt.
+            Must(V.RememberSowing(site,delivery.Crop,0).Ok,"Dieselbe Kultur planen");  // ↳ Eine spätere Ernte ersetzt keine bereits verplante Abholung.
+            var expected=V.SowingOutlet(V.Diary.Sowing!)!;  // ↳ Die Spielberechnung liefert die Grenzen unabhängig vom Fenster.
+            Must(delivery.Due>=expected.Earliest&&delivery.Due<=expected.Until,"Fremde Lieferung innerhalb der Haltbarkeit");  // ↳ Der Testfall braucht eine echte Überschneidung.
+            IEnumerable<int> Read(string timing,string advice){  // ↳ Führt bei jeder Variante über dieselben Bedienelemente.
+                var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Nur geladene Pläne werden angezeigt.
+                SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;Hit("Absatz prüfen");yield return 0;  // ↳ Den Entwurf weder bestätigen noch verwerfen.
+                Ui.AuditPremium();Hit("Nachbarhöfe");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die fünfte Wahl und den Rückweg auf Kollisionen prüfen.
+                Must(Ui.ShownNeighbourTiming==timing&&Ui.ShownNeighbourAdvice.Contains(advice),"Nachbarlieferung · "+Ui.ShownNeighbourTiming+" · "+Ui.ShownNeighbourAdvice);  // ↳ Die Anzeige darf feste Marktpreise oder eine Pause nicht als Knappheit erklären.
+                Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;  // ↳ Zurück zur ursprünglichen Beetwahl.
+                Must(Ui.HasAction("Absatz prüfen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Nur lesen, ohne Reservierung oder Zeitfortschritt");  // ↳ Schließt auch eine neue Betriebsentscheidung aus.
+            }  // ↳ Die nächste Variante lädt ihren eigenen Zustand.
+            foreach(var frame in Read("In Verkaufszeit",$"{delivery.Units} Stück mehr"))yield return frame;  // ↳ Der heutige Plan nennt genau die Menge dieses Betriebs.
+            V.F.Options.Market=false;  // ↳ Die Lieferung bleibt, ihre Preiswirkung entfällt.
+            foreach(var frame in Read("In Verkaufszeit","Marktregel ist aus"))yield return frame;  // ↳ Trotz gleicher Kultur kein Hinweis auf fallende Preise.
+            V.F.Options.Market=true;  // ↳ Die nächste Gegenprobe isoliert die Freigabe.
+            Must(V.ConfigureMind("world",new(Assistance.Classic)).Ok,"Betriebe anhalten");  // ↳ Ein gespeicherter Plan allein löst keine Lieferung aus.
+            foreach(var frame in Read("","Planung aus"))yield return frame;  // ↳ Kein aktiver Liefertermin nach Entzug.
+            Must(V.ConfigureMind("world",new(Assistance.Autonomous)).Ok,"Betriebe fortsetzen");  // ↳ Die ursprüngliche Lieferung kann nun stattfinden.
+            while(V.F.Day<delivery.Due)Must(V.Finish().Ok,"Bis zur Lieferung");  // ↳ Der echte Tageswechsel bucht den Verkauf des Nachbarn.
+            var arrived=V.Neighbours.Single(f=>f.Id==neighbour.Id);  // ↳ Nach mehreren Ladevorgängen zählt die aktuelle Instanz.
+            Must(arrived.Last==delivery.Crop&&arrived.LastDay==delivery.Due&&arrived.Units==delivery.Units,"Lieferung gemäß Voransicht");  // ↳ Geplante Stückzahl und Lieferdatum müssen der Buchung entsprechen.
+            GD.Print("OK SAATNACHBARN · Nachbarplan, Haltbarkeit, Festpreis, Freigabe, Laden und Ankunft");  // ↳ Erst nach der tatsächlichen Lieferung bestätigen.
+        }finally{Desk.Text=previous;}  // ↳ Weitere Prüfungen starten mit der ursprünglichen Schrift.
+    }  // ↳ Die nächste Probe verwendet ihren eigenen Hof.
     IEnumerable<int> SeedMarketChecks(Cell right){  // ↳ Prüft die gezeichneten Verkaufswege am bereits geladenen Erbsenplan mit zwei Terminen.
         var before=ValleyStore.Encode(V);int controls=0;  // ↳ Jede Ansicht bleibt bis zum bewusst ausgelösten Rodungsauftrag buchungsfrei.
         void Shown(int open,byte[] expected){  // ↳ Die Prüfwerte stammen aus dem offenen Fenster, nicht aus einem neuen Aufruf der Absatzprognose.
@@ -128,7 +161,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.HasAction("Zur Absatzübersicht")&&!Ui.HasAction("Aussaat freigeben")&&expected.SequenceEqual(ValleyStore.Encode(V)),"Verkaufswege buchen weder Ware noch Geld");  // ↳ Schließt auch einen versehentlichen Saatauftrag und Zeitfortschritt aus.
             controls+=Ui.AuditPremium();  // ↳ Auch bei großer Schrift bleibt der Rückweg im sichtbaren Fenster erreichbar.
         }  // ↳ Ende der Kontrolle einer gezeichneten Seite.
-        Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;Shown(2,before);Shot("absatzwege");  // ↳ Zwei der sechs Erbsen sind zunächst keiner Abholung zugeordnet.
+        Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;Shown(2,before);Shot("absatzwege");  // ↳ Der ursprüngliche Bedienweg bleibt erhalten.
+        var direct=Ui.DisplayedSeedMarket!;Ui.OpenOverview();yield return 0;Hit("Übersicht Absatz");yield return 0;  // ↳ Derselbe Entwurf aus dem Hofbuch.
+        Must(Ui.DisplayedOutletReview is {Crop:"pea",Plan:{} copy}&&copy.Market==direct.Market&&copy.Unsecured==2&&copy.Allocated==4,"Zwei offene Erbsen auch im Hofbuch");  // ↳ Keine Doppelzählung der vier verplanten Stücke.
+        controls+=Ui.AuditPremium();Hit("Absatz zum Plan");yield return 0;yield return 0;Shown(2,before);  // ↳ Preis, Chargen und Restmenge müssen beim Sprung in den Saatplan gleich bleiben.
+        GD.Print("OK ABSATZSPRUNG · sechs Erbsen im Entwurf, vier verplant, zwei offen, identischer Preis und Vorrat im Saatplan");  // ↳ Verbindet die beiden echten Bedienwege.  // ↳ Zwei der sechs Erbsen sind zunächst keiner Abholung zugeordnet.
         Must(V.Order("uproot",right).Ok,"Rodung neben dem Saatplan");var pending=ValleyStore.Encode(V);  // ↳ Der Auftrag sperrt die beiden Stücke aus dem wachsenden Nachbarbeet.
         yield return 0;yield return 0;Shown(0,pending);  // ↳ Das geöffnete Fenster muss die volle Zuordnung ohne erneuten Klick anzeigen.
         V.Cancel();var restored=ValleyStore.Encode(V);yield return 0;yield return 0;Shown(2,restored);  // ↳ Nach dem Abbruch bleiben wieder zwei geplante Stücke frei.
@@ -140,34 +177,47 @@ public partial class Main  // ↳ Definiert die Klasse Main
         phase="Saatplan und Anfragemenge";int previous=Desk.Text;Desk.Text=120;  // ↳ Die zusätzliche Zeile bei großer Schrift prüfen.
         try{  // ↳ Die Schriftwahl auch beim Scheitern wiederherstellen.
             const string key="radish";  // ↳ Im normalen Beet reift ein Radieschen in zwei Nächten.
-            foreach(int wanted in new[]{2,1}){  // ↳ Erst die zu kleine Ernte und dann die exakte Mengengrenze durchspielen.
-                LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beide Fälle verwenden denselben Weltstart.
-                V.F.Bag[key][1]+=wanted;  // ↳ Die Mühle soll genau die vorhandene Menge der erwarteten Güte anfragen.
-                for(int i=0;i<wanted;i++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,Valley.ShelfLife(key)));  // ↳ Jedes Stück hat eine gültige Charge vom Gründungstag.
-                Must(V.Finish().Ok&&V.F.World.Open is {K:key,Grade:1} order&&order.N==wanted,"Mühle fragt die verfügbare Menge an");  // ↳ Den regulären Tageswechsel nutzen und die Anfrage nicht selbst setzen.
+            foreach(var (wanted,grade,late) in new[]{(2,1,false),(1,1,false),(1,0,false),(1,1,true),(1,0,true)}){  // ↳ Bei derselben Kultur Menge, Güte und Frist einzeln und gemeinsam unterscheiden.
+                LoadWorld(Valley.Create(263));yield return 0;  // ↳ Alle Fälle verwenden denselben Weltstart.
+                V.F.Bag[key][grade]+=wanted;  // ↳ Die Charge bestimmt die tatsächlich angefragte Güte der Mühle.
+                for(int i=0;i<wanted;i++)V.S.Lots.Add(new(V.F.Next++,key,grade,1,V.F.Day,Valley.ShelfLife(key)));  // ↳ Jedes Stück hat eine gültige Charge vom Gründungstag.
+                Must(V.Finish().Ok&&V.F.World.Open is {K:key} order&&order.Grade==grade&&order.N==wanted,"Mühle fragt die verfügbare Menge an");  // ↳ Frist, Preis und Güte stammen aus der echten Anfrage.
+                if(late)Must(V.Finish().Ok,"Erst am Folgetag planen");  // ↳ Ein Tag später reift die gleiche Sorte nach Ablauf der unveränderten Frist.
                 Must(V.Order("hoe",new(0,0)).Ok,"Beet für die Anfrage");Drain();  // ↳ Eine normale Beetfläche anlegen.
-                Must(V.RememberSowing(V.F.Tiles.Single().Id,key,0).Ok,"Ein Radieschen planen");  // ↳ Die Vorschau soll noch keine Aussaat beauftragen.
+                Must(V.RememberSowing(V.F.Tiles.Single().Id,key,0).Ok,"Ein Radieschen planen");  // ↳ Derselbe Entwurf wird in beiden Fenstern gelesen.
+                var forecast=V.MarketOverview().Single();  // ↳ Nur der Entwurf enthält die geplante Kultur.
+                Must(forecast.TooLate==late&&forecast.WrongGrade==(grade!=1)&&forecast.Market.Requested==wanted,"Frist und Güte unabhängig in der Betriebsübersicht");  // ↳ Fünf Gegenproben mit sichtbaren Anfragen.  // ↳ Die Vorschau soll noch keine Aussaat beauftragen.
                 IEnumerable<int> Read(int home,int allocated,string expected){  // ↳ Nach jedem Zustandswechsel vom gespeicherten Hof aus neu öffnen.
                     var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Beim Laden müssen Marktanfrage und Saatplan erhalten bleiben.
                     SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;  // ↳ Den normalen Weg zur Mengenprüfung verwenden.
                     var p=Ui.DisplayedSeedMarket??throw new InvalidOperationException("Verkaufswege fehlen");  // ↳ Die tatsächliche Ansicht mit den Voraussetzungen vergleichen.
                     Must(p.Units==1&&p.Allocated==allocated&&p.Unsecured==1-allocated&&p.Market.Home==home&&p.Market.Cold==0,"Vorrat und offene Planmenge getrennt");  // ↳ Ware im Haus wird dem Plan nicht zugeschlagen.
-                    Must(p.Market.Requested==wanted&&p.Market.RequestGrade==p.Grade&&p.Market.Until==p.Earliest&&Ui.DisplayedSeedFit==expected,"Mengenhinweis am letzten passenden Tag · "+Ui.DisplayedSeedFit);  // ↳ Die Mengenfrage darf nicht durch Güte oder Frist verdeckt sein.
+                    Must(p.Grade==1&&p.Market.Requested==wanted&&p.Market.RequestGrade==grade&&p.Market.Until==p.Earliest-(late?1:0)&&  // ↳ Das Angebot gilt genau bis zur Reife oder bis zum Vortag.
+                        Ui.DisplayedSeedFit==expected,"Menge, Frist und Güte · "+Ui.DisplayedSeedFit);  // ↳ Eine offene Anfrage ist noch keine Abnahme.
+                    Must(p.Market.Warn==(home>0&&allocated==0)&&p.Market.Advice.Contains("Überschuss möglich")==p.Market.Warn,"Überschusswarnung nur bei freier Ware und offener Planmenge");  // ↳ Nach dem Verkauf bleibt die offene Ernte sichtbar.
                     Ui.AuditPremium();Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;  // ↳ Beide Rückwege bleiben bei großer Schrift erreichbar.
                     Must(Ui.PlanningSeed&&before.SequenceEqual(ValleyStore.Encode(V)),"Mengenprüfung ohne Buchung");  // ↳ Auch ein passender Plan ist keine Zusage.
                 }  // ↳ Ende der Ansichtsprüfung.
-                if(wanted==2){  // ↳ Derselbe Wunsch bleibt nach regulärem Marktverkauf offen.
+                if(late||grade!=1){  // ↳ Eine ausreichende Menge beseitigt weder einen Fristfehler noch die falsche Güte.
+                    string expected=late?(grade==1?"Frist endet vor der Ernte.":"Frist zu früh und Güte unpassend."):"Andere Güte als erwartet.";  // ↳ Bei zwei Hindernissen beide Ursachen sichtbar machen.
+                    foreach(var frame in Read(1,0,expected))yield return frame;  // ↳ Der Auftrag bleibt trotz unpassender Nachfrage unverändert.
+                }else if(wanted==2){  // ↳ Die freie Menge verkaufen und den verbleibenden Bedarf neu ablesen.
                     foreach(var frame in Read(2,0,"Zu wenig. Vorrat prüfen."))yield return frame;  // ↳ Vorhandene Ware kann helfen, ihre freie Stückzahl sichert die Lieferung nicht.
                     var sale=V.Offer(V.Market.Id,key,1,2)??throw new InvalidOperationException("Marktverkauf fehlt");  // ↳ Den Tagespreis statt des Anfragebetrags benutzen.
-                    Must(sale.Units==2&&V.Ship(sale).Ok,"Beide Radieschen regulär verkaufen");Drain();  // ↳ Die noch offene Anfrage hat nun keinen freien Vorrat.
+                    var cash=V.F.Money;Open("shop");yield return 0;Hit("Charge radish 1");yield return 0;  // ↳ Vom Saatplan zur echten Verkaufsauswahl.
+                    Ui.Widget<HSlider>("quantity").Value=2;yield return 0;yield return 0;  // ↳ Die beiden letzten frei verkäuflichen Stück wählen.
+                    Must(sale.Units==2&&Amount==2&&Ui.HasAction("Zum Markt bringen"),"Marktweg für beide Radieschen");  // ↳ Kein Direktverkauf am Transport vorbei.
+                    Hit("Zum Markt bringen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Bis zur Übergabe nur reserviert");Drain();  // ↳ Den Weg vollständig ausführen.
+                    Must(V.Stock==0&&V.F.Money==cash+sale.Price,"Letzte Ware zum angekündigten Marktpreis abgegeben");  // ↳ Erst danach die unveränderte offene Ernte prüfen.
                     foreach(var frame in Read(0,0,"Offene Menge zu klein."))yield return frame;  // ↳ Ein geplantes Stück reicht für zwei verlangte Stücke nicht.
                 }else{  // ↳ Ein einzelnes Stück genügt nur ohne konkurrierenden Vertragsbedarf.
                     foreach(var frame in Read(1,0,"Menge reicht. Verkauf offen."))yield return frame;  // ↳ Gleichheit ist kein Mengenmangel.
                     Must(V.SignDeal(V.DealQuote(key,new(1,7),true)).Ok,"Teilabholung vereinbaren");  // ↳ Die Abholung darf auch eine kleinere Ernte einplanen.
                     foreach(var frame in Read(1,1,"Zu wenig. Vorrat prüfen."))yield return frame;  // ↳ Die bereits eingeplante Ernte nicht für die Anfrage doppelt zählen.
                 }  // ↳ Ende des jeweiligen Mengenfalls.
-            }  // ↳ Beide Anfragegrößen sind geprüft.
+            }  // ↳ Menge, Frist, Güte und die kombinierte Abweichung sind geprüft.
             GD.Print("OK SAATMENGE 3D · ein Radieschen für zwei angefragt, vor und nach Marktverkauf, Gleichstand und Vertragsbedarf bei 120 %");  // ↳ Die Prüfung betrifft die Vorschau, keine künftige Abnahme.
+            GD.Print("OK SAATANFRAGE 3D · Radieschen bei gleicher und abweichender Güte, Ernte am letzten Tag und einen Tag zu spät, Warnung nach Verkauf aus, Planmenge weiter offen");  // ↳ Erfordert echte Anfragen, Verkauf und gespeicherte Vergleichshöfe.
         }finally{Desk.Text=previous;}  // ↳ Die bisherige Schriftwahl erneut verwenden.
     }  // ↳ Ende der Mengenprüfung.
     IEnumerable<int> SeedEveningChecks(){  // ↳ Verfolgt die beiden Abholabende eines unterschriebenen Erbsenvertrags im geladenen Hof.
@@ -513,7 +563,34 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print("OK REGALDIFFERENZ · 120 % Schrift, vier und fünf Erbsenportionen, 7,88 € hin und zurück, Tagesangebot mit Kompost, Laden, Wagenlimit und Kassenbeleg");  // ↳ Der Marker gilt erst nach beiden Zahlungen.
         }finally{Desk.Text=previous;}  // ↳ Stellt die vorgefundene Schriftgröße wieder her.
     }  // ↳ Ende der Regalprobe.
+    IEnumerable<int> CourierChecks(){  // ↳ Verfolgt eine einzelne bezahlte Handladung und die eigene Abholung des Rests.
+        phase="Zeitfenster an der Ausgabe";int previous=Desk.Text;Desk.Text=120;  // ↳ Die verfügbare Breite an der Rampe mit vergrößerter Schrift prüfen.
+        LoadWorld(Valley.Create(37));yield return 0;V.F.Money=100;int stock=V.InStore("pea");  // ↳ Auf diesem Hof ist Mira noch nicht für eine Schicht gebucht.
+        Must(V.Checkout(V.QuoteBasket([new("pea",4)])).Ok,"Vier Erbsenportionen zur Ausgabe");  // ↳ Echte Zahlung für Ware, die noch nicht genutzt werden kann.
+        decimal cash=V.F.Money;var before=ValleyStore.Encode(V);  // ↳ Eine reine Fahrtauskunft kostet nichts.
+        Ui.MarketObject(V.Hall.Dock,true);yield return 0;Hit("Einzellieferung");yield return 0;  // ↳ An der Ausgabe den zweiten Transportweg öffnen.
+        Must(Ui.Widget<OptionButton>("courier.start").Selected==0&&Ui.Widget<OptionButton>("courier.units").Selected==3,"Sofortige volle Ladung voreingestellt");  // ↳ Der bisherige Weg bleibt als Ausgangswahl erhalten.
+        Choose("courier.start",1);Choose("courier.units",1);yield return 0;Ui.AuditPremium();  // ↳ Zwei Stück im ersten späteren Lieferfenster wählen.
+        Hit("Zustellung abbrechen");yield return 0;  // ↳ Vor der Zahlung ist der Rückweg frei.
+        Must(before.SequenceEqual(ValleyStore.Encode(V))&&Ui.HasAction("Ab Rampe"),"Keine Bindung durch die Vorschau");  // ↳ Noch kein Geld und keine reservierte Zeit.
+        Hit("Einzellieferung");yield return 0;Choose("courier.start",1);Choose("courier.units",1);yield return 0;  // ↳ Die Wahl bewusst erneut treffen.
+        Hit("Zustellung buchen");yield return 0;yield return 0;  // ↳ Erst die ausdrückliche Freigabe darf belasten.
+        Must(V.PendingPurchase is {Slot:{Units:2,Start:540},OnBoard:0} o&&Ui.PickupNote(o).Contains("9–12 Uhr")&&  // ↳ Die Anzeige muss zum gespeicherten Termin passen.
+            V.F.Money==cash-Valley.CourierFee&&!Ui.HasAction("Ab Rampe")&&!Ui.HasAction("Zustellung buchen"),"Eine Fahrt bezahlt, keine zweite Vergabe");  // ↳ Solange Mira wartet, bleibt der bezahlte Auftrag gebunden.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Die Wartezeit muss auch nach Laden gelten.
+        V.Advance((539-V.F.Minutes)/Valley.ClockRate);yield return 0;  // ↳ Die letzte volle Minute vor neun kontrollieren.
+        Must(V.InStore("pea")==stock&&V.PendingPurchase is {OnBoard:0,Delivered:0}&&V.Helper.Work==0,"Vor neun wartet die ganze Bestellung");  // ↳ Weder Verladung noch Einlagerung vorwegnehmen.
+        Drain();yield return 0;yield return 0;  // ↳ Die bezahlte Teilladung bis zum Haus begleiten.
+        Must(V.PendingPurchase is {Delivered:2,Carrier:-1,Slot:null}&&V.InStore("pea")==stock+2&&Ui.HasAction("Ab Rampe"),"Zwei am Hof und zwei an der Ausgabe");  // ↳ Der zweite Transport bleibt eine eigene Entscheidung.
+        Hit("Einzellieferung");yield return 0;Choose("courier.start",1);yield return 0;  // ↳ Ein bereits begonnenes Fenster darf nicht wieder angeboten werden.
+        Must(Ui.Locked("Zustellung buchen"),"Verstrichener Start gesperrt");Hit("Zustellung abbrechen");yield return 0;  // ↳ Ohne weitere Kosten zur Eigenabholung.
+        Hit("Ab Rampe");Drain();yield return 0;  // ↳ Erst die eigene Rückkehr vervollständigt die Bestellung.
+        Must(V.PendingPurchase==null&&V.InStore("pea")==stock+4&&V.F.Money==cash-Valley.CourierFee,"Vier Portionen nach genau einer bezahlten Fahrt");  // ↳ Durch das Aufteilen entsteht keine Doppelbuchung.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Den nächsten Einkauf unabhängig beginnen.
+        GD.Print("OK LIEFERFENSTER 3D · 120 %, Vorschau und Abbruch, zwei ab neun, Laden, Start gesperrt, Rest selbst abgeholt, einmal 3,50 €");  // ↳ Belegt die Freigabe und beide Wareneingänge.
+    }  // ↳ Ende des Vergleichs an der Ausgabe.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in CourierChecks())yield return frame;  // ↳ Prüft die Zustellung und Selbstabholung im Fachmarkt.
         foreach(int frame in RackDifferenceChecks())yield return frame;  // ↳ Prüft den Preis vor der Entnahme im gezielten Einkaufslauf und im vollständigen Spieltest.
         foreach(int frame in SeedBasketBackChecks())yield return frame;  // ↳ Prüft den Rückweg vor den bestehenden Warenkorb- und Abholungsproben.
         foreach(int frame in StoreTabChecks())yield return frame;  // ↳ Prüft die Navigation vor den fachlichen Einkaufswegen.
@@ -522,6 +599,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
         foreach(var frame in ShelfOrderChecks())yield return frame;  // ↳ Prüft den Bezugsvergleich mit echter Vorbestellung.
         foreach(var frame in SeedPartChecks())yield return frame;  // ↳ Prüft den Rückweg bei gemischten Packungen.
+        foreach(var frame in SeedNeighbourChecks())yield return frame;  // ↳ Prüft Anbauentscheidungen vor dem nächsten Saatplan.
         foreach(var frame in SeedRequestChecks())yield return frame;  // ↳ Die Kaufanfrage im selben Fachmarktlauf wie die Abholplanung prüfen.
         foreach(var frame in SeedEveningChecks())yield return frame;  // ↳ Prüft zusätzlich zwei feste Abholungen im geladenen Saatplan.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.

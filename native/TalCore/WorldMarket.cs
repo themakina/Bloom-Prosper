@@ -109,8 +109,9 @@ public sealed partial class Valley  // ↳ Ergänzt die Börse um den Weltmarkt.
 {  // ↳ Beginn von Valley
     // Gruppe einer Ware im Weltmarkt oder null. Eingekochtes folgt seiner Zutat wie an der Börse. Neue Waren aus Milch
     // oder Honig brauchen hier einen Eintrag, sonst bleiben sie ohne Grundstimmung.
-    public static string? WorldGroup(string key)=>Fishery.IsFish(key)?"fisch":key=="egg"?"milch":  // ↳ Teichfisch, Hühnerei.
+    public static string? WorldGroup(string key)=>Fishery.IsFish(key)?"fisch":key is "egg" or "milch" or "kaese" or "joghurt"?"milch":  // ↳ Teichfisch, Hühnerei sowie Ziegenmilch, Frischkäse und Joghurt wie bei Eurostat unter Milch, Käse und Eier.
         TreeFruitKey(key)||key=="berry"?"obst":CutFlower(key)?null:Content.Crop(key)?"gemuese":null;  // ↳ Baumobst und Erdbeeren, Schnittblumen ohne, übrige Beetkulturen als Gemüse.
+    public static bool WorldFree(string key)=>CutFlower(key)||Apiary.IsGood(key)||Pasture.Durable(key);  // ↳ Bewusst ohne Weltmarkt: Schnittblumen, Honig, Wachs und Kerzen (Eurostat-Gruppe Zucker und Süßwaren wird nicht gelesen) sowie Wolle und Garn.
     public bool WorldOn=>S.Tape is {WorldOn:true};  // ↳ Weltmarkt-Modul für diesen Hof an.
     public WorldReading? WorldPrices=>S.Tape is {WorldOn:true} t?t.World:null;  // ↳ Übernommene Lesung oder null.
     // Grundstimmung einer Ware in Promille. Ohne laufende Börse, ohne Schalter oder ohne Daten null.

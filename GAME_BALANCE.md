@@ -65,7 +65,9 @@ Mit 45 € statt 32 € Startgeld liegt der tiefste Stand bei 20,20 €, nach ei
 
 **Wann gehen die Ziele aus?** Die Variante **Wachstum** kauft wie ein ehrgeiziger Spieler die heutigen Ausbauziele mit einmaligem Preis, sobald danach noch 40 € in der Kasse bleiben: den Erntekorb, je einen Hofstand, Geräteschuppen, Regenstation, Gewächshaus, Hühnerstall, Einkochküche und Fischteich und jede angrenzende Fläche. Nicht gezählt sind Personal, Tiere, Obstbäume, Erweiterungsmodule von Schuppen und Teich und die Gartengestaltung. In der ersten Messreihe über drei Spieljahre (`--balance 12 168`) hat sie alle 15 Ziele an Tag 76 erreicht, also im Sommer des zweiten Jahres. In 7 der 12 Jahreszeiten bleibt danach kein Ziel, und nach drei Jahren liegen 5.311 € ungenutzt in der Kasse. Ab dem zweiten Jahr verdient ein Hof mit acht Beeten rund 3.100 € im Jahr, gut 770 € je Jahreszeit. Personal bindet als Lohn laufend Geld; wie weit es die Lücke schließt, misst die nächste Stufe. Damit ein wachsender Hof in jeder Jahreszeit ein bezahlbares nächstes Ziel hat (Abnahme von BP-094.08), braucht das Spiel ab dem zweiten Jahr sechs bis acht weitere Ziele zwischen etwa 400 und 1.500 € mit spürbarem Nutzen und laufenden Kosten. Die Vorbilder machen es ähnlich: In Stardew Valley folgen auf die ersten Ausbauten teure Werkzeugstufen, Hausausbau und Gewächshaus, im Farming Simulator größere Maschinen und Produktionsketten mit Unterhalt. Die Messung baut die Gebäude, nutzt aber ihren Ertrag nicht (Hofstand, Stall, Küche, Teich), sie unterschätzt das Einkommen eines echten Spielers also eher. *(Seit 1.2.0.0.)*
 
-**Stufe 3 (geplant, BP-094.08): Ziele ab dem zweiten Jahr.** Vorschlag in dieser Reihenfolge, jede Stufe mit der Variante Wachstum vorher und nachher gemessen: 1) Gewächshaustechnik (BP-045.01) mit Heizung und Lüftung als Ausbau des Gewächshauses, etwa 450 €, dazu Strom an kalten Tagen. 2) Weitere Gewächshäuser und Schuppen mit gestaffelten Preisen wie beim Land. 3) Hofladen (BP-065.25) als Ausbau des Hofstands, etwa 1.200 €, mit Strom und Bedienung. 4) Hoftechnik, die auf großen Flächen Gießen und Jäten spart, mit Wartung (BP-071.07). 5) Investitionskredit (BP-072.01), um ein Ziel vorzuziehen. Ziel der Stufe: in drei Spieljahren keine Jahreszeit ohne bezahlbares Ziel, und ein kleiner Garten bleibt ohne jeden Ausbau spielbar.
+**Stufe 3 (geplant, BP-094.08): Ziele ab dem zweiten Jahr.** Vorschlag in dieser Reihenfolge, jede Stufe mit der Variante Wachstum vorher und nachher gemessen: 1) Gewächshaustechnik (BP-045.01) mit Heizung und Lüftung als Ausbau des Gewächshauses, etwa 450 €, dazu Strom an kalten Tagen. 2) Weitere Gewächshäuser und Schuppen mit gestaffelten Preisen wie beim Land. 3) Hofladen (BP-065.25) als Ausbau des Hofstands, etwa 1.200 €, mit Strom und Bedienung. 4) Hoftechnik, die auf großen Flächen Gießen und Jäten spart, mit Wartung (BP-071.07). 5) Investitionskredit (BP-072.01), um ein Ziel vorzuziehen. Ziel der Stufe: in drei Spieljahren keine Jahreszeit ohne bezahlbares Ziel, und ein kleiner Garten bleibt ohne jeden Ausbau spielbar. Als erster Schritt hebt [Gäste im Tal](#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen) (BP-094.13) die Kaufkraft mit dem Ansehen, damit sich weitere Gewächshäuser verkaufen lassen. Als zweiter Schritt staffelt die [Baugebühr](#was-kostet-das-zehnte-gewächshaus) (BP-014.06) weitere Gewächshäuser und Schuppen. Der Variante Wachstum fehlen die Ziele weiter.
+
+**In Entwicklung auf main · Fertigkeiten der Hofleitung (BP-056.08).** Die Messung `--balance 12 168` vor und nach den Fertigkeiten (Ausgangsstand main `f3b6d6ce`, 20.12.) ergibt in allen neun Varianten dieselbe Ernte, dieselbe Kasse und dieselben erreichten Ziele. Nur die eigene Arbeit wird kürzer. Die Arbeitszeit je Tag sinkt bei Stand von 187 auf 185,5 min, bei Startgeld 45 von 185,5 auf 182,75 min, bei Landkauf von 187,5 auf 185,5 min, bei Wachstum von 192,25 auf 189,25 min und bei Ausbau von 393 auf 388,75 min. Nachlässig bleibt bei 114,5 min. In den zwölf Welten erreicht Gärtnern Stufe 1 um Tag 8 bis 11, Stufe 3 um Tag 28 bis 31 und Stufe 5 um Tag 89 bis 99. Handel erreichte in dieser Messung Stufe 3 um Tag 42 und Stufe 5 um Tag 134. Seitdem zählen Verladen und Entladen von Einkäufen im Fachmarkt nicht mehr, Handel wächst also langsamer. Die neue Messung dazu steht aus. Die Hausrezepte Zwetschgenröster ab Küche 2 und Quittenbrot ab Küche 4 (BP-070.08) kamen nach dieser Messung hinzu. Der Vorteil von höchstens 10 % je Fach, dazu 15 % für einen Kniff, macht Übung spürbar, ohne die Wirtschaft zu verschieben.
 
 ### Wie viel kann das Dorf abnehmen?
 
@@ -82,6 +84,46 @@ Am 19. Dezember wurde der [Ausbauversuch](native/TalTests/BalanceTrials.cs) auf 
 Jede Zeile verwendet separat den siebten sortierten Wert. Das ergibt keine Einzelbilanz. Zur Gegenprobe im Hof mit Startwert 263 verkaufte Wachstum alle 642 geernteten Stück. Ausbau investierte einmalig insgesamt 828 € in sechs Häuser. Von 969 geernteten Stück wurden 854 verkauft, 92 verdarben und 23 blieben übrig. Vor Verderb war für 86 Stück kein einziges Stück der jeweiligen Ware mehr erschwinglich. Für die übrigen sechs war ein Teilangebot möglich. Ob die neue Auswahl kleinerer Mengen die Bilanz verbessert, braucht einen eigenen Vergleich.
 
 Die Geldbörsen der vier Haushalte dieses Hofs lassen sich gegenrechnen. 708 € zu Beginn, 14.323 € von außerhalb und 265,11 € aus dem Ort abzüglich 15.174,23 € für Hofkäufe ergeben 121,88 €. Es gab keine zusätzlichen auswärtigen Käufer. Die Endkasse enthält die Investitionen. Die Probe ändert weder Löhne noch Verkaufspreise. Vor der nächsten Ausbaustufe müssen Abnahme, Arbeitszeit und Verderb zusammen betrachtet werden.
+
+### Wie viel mehr kann das Dorf mit Gästen kaufen?
+
+Der Befund oben zeigt die Grenze: Ein Hof mit vielen Gewächshäusern erntet mehr, als die vier Haushalte bezahlen können. Ihr Geld kommt fast ganz von auswärts, zusammen rund 1.330 € je Jahreszeit. In Shop- und Hofsimulationen wächst die Kundschaft mit dem Ruf des Betriebs, etwa mit der Stufe eines Ladens. Deshalb bringt bei [Gäste im Tal](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) (BP-094.13) jeder Rang des Ansehens über „Neuer Hof“ den Haushalten 15 % mehr Lohn von auswärts. Ruhetage, Lohn aus dem Hofausbau und der Etat von höchstens 200 € bleiben. Der Hof bekommt kein Geld geschenkt, er muss seine Ware weiter verkaufen.
+
+Gemessen mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-ausbau 12 168`, das nur Wachstum und Ausbau spielt, und mit `--balance 12 168` für alle Varianten. Vorher heißt Stand `6fa5eb4a` ohne Gäste. Die Spalten mit 10 % und 20 % sind Gegenproben mit geändertem `Valley.GuestStep`.
+
+| Median aus zwölf Welten, Variante Ausbau | vorher | 10 % je Rang | **15 % je Rang** | 20 % je Rang |
+|---|---:|---:|---:|---:|
+| Umsatz im 1., 2. und 3. Jahr (€) | 3.802 · 5.784 · 5.338 | 3.802 · 6.942 · 7.103 | 3.802 · 6.958 · 7.891 | 3.802 · 6.958 · 7.946 |
+| Verdorben in Stück | 76,5 | 5 | 0 | 0 |
+| Gewächshäuser | 6 | 10 | 10 | 10 |
+| Jahreszeiten ohne Ziel von zwölf | 4 | 0 | 0 | 0 |
+| Arbeit in Minuten je Tag | 393 | 410,5 | 408,25 | 407,75 |
+| Spätester Feierabend | 18:54 Uhr | 20:34 Uhr | 21:42 Uhr | 21:42 Uhr |
+| Kasse nach drei Jahren | 4.945,81 € | 7.222,47 € | 7.994,16 € | 8.194,65 € |
+
+Die übrigen acht Varianten, darunter Stand, Nachlässig und Wachstum, ändern sich in keinem Wert. Ein Hof mit acht Beeten leert die Geldbörsen nicht, Gäste bringen ihm nichts, und der kleine Garten bleibt so fordernd wie vorher. Erst der Ausbauhof stößt an die Kaufkraft. Mit 15 % je Rang verkauft er seine ganze Ernte, betreibt bis zum Ende des dritten Jahres zehn Häuser und setzt im dritten Jahr 48 % mehr um als vorher, statt nach dem zweiten Jahr zu schrumpfen. 10 % lässt den Umsatz im dritten Jahr fast stehen und Ware verderben. 20 % bringt kaum mehr als 15 %, weil dann die Ernte begrenzt. Die neue Grenze ist die Arbeitszeit: Mit zehn Häusern endet der späteste Arbeitstag um 21:42 Uhr. Dort setzen Hoftechnik und Personal an. In drei Jahren erreicht der Ausbauhof 85 bis 90 Ansehen, also „Angesehener Betrieb“ mit 45 %. Höhere Ränge bis 90 % sind über längere Zeiträume noch nicht gemessen.
+
+Ein Gästetag hebt den Lohn von auswärts für einen Abend auf 101 bis 150 %. Ihn setzt nur eine Spielleitung über `Valley.SetGuestDay`, etwa die KI-Marktlenkung. Die Messung oben enthält keinen Gästetag.
+
+### Was kostet das zehnte Gewächshaus?
+
+Mit Gästen betreibt der Ausbauhof zehn Gewächshäuser, und jedes kostete 138 €. Nach drei Jahren lagen 7.994,16 € ungenutzt in der Kasse, ab dem zweiten Jahr hatte das Geld kein Ziel mehr. Hof- und Aufbausimulationen staffeln deshalb den Preis weiterer Gebäude derselben Art, so wie dieses Spiel schon beim Land 50 % je Zukauf aufschlägt. Die [Baugebühr](docs/Weitental2/SPIELTIPPS.md#was-kostet-ein-weiteres-gewächshaus) (BP-014.06) verlangt für jedes weitere Gewächshaus und jeden weiteren Geräteschuppen die Hälfte des Grundpreises je vorhandenem Haus derselben Art, abgesteckte Baustellen eingeschlossen. Das zweite Gewächshaus kostet 207 €, das dritte 276 €, das zehnte 759 €. Im Eigenbau wird die Gebühr beim Abstecken fällig, sonst ließe sich die Staffel mit dem Eigenbau umgehen. Der Preisvorteil des Eigenbaus bleibt Grundpreis minus Material. Rückkauf und Abbau erstatten die Gebühr nicht. Versetzen und weitere Module eines Schuppens kosten keine Gebühr, alle anderen Bauten bleiben ungestaffelt.
+
+Gemessen wie oben. Vorher heißt Stand `62507583` mit Gästen und ohne Gebühr. Die Spalten mit 25 % und 100 % sind Gegenproben mit geändertem `Valley.BuildStep`.
+
+| Median aus zwölf Welten, Variante Ausbau | vorher | 25 % je Haus | **50 % je Haus** | 100 % je Haus |
+|---|---:|---:|---:|---:|
+| Preis des zehnten Gewächshauses | 138 € | 448,50 € | 759 € | 1.380 € |
+| Baukosten der zehn Häuser | 1.380 € | 2.932,50 € | 4.485 € | 7.590 € |
+| Gewächshäuser nach einem, zwei und drei Jahren | 2 · 6 · 10 | 2 · 6 · 10 | 2 · 6 · 10 | 2 · 6 · 10 |
+| Umsatz im 1., 2. und 3. Jahr (€) | 3.802 · 6.958 · 7.891 | 3.812 · 6.822 · 8.141 | 3.812 · 6.988 · 7.882 | 3.829 · 6.857 · 8.078 |
+| Verdorben in Stück | 0 | 0 | 0 | 0 |
+| Jahreszeiten ohne Ziel von zwölf | 0 | 0 | 0 | 0 |
+| Arbeit in Minuten je Tag | 408,25 | 387,25 | 397,5 | 406,25 |
+| Spätester Feierabend | 21:42 Uhr | 20:46 Uhr | 21:19 Uhr | 21:31 Uhr |
+| Kasse nach drei Jahren | 7.994,16 € | 6.557,72 € | 4.893,54 € | 1.881,97 € |
+
+Die übrigen acht Varianten ändern sich in keinem Wert. Auch Wachstum baut nur je ein Nutzgebäude und zahlt keine Gebühr. Der Ausbauhof baut in jeder Spalte gleich schnell, denn ihn begrenzen Ernte, Fläche und Arbeitszeit, nicht das Geld. Die Gebühr wirkt deshalb vor allem als Ziel für das Geld ab dem zweiten Jahr. Im dritten Jahr setzt er mit zehn Häusern 7.882 € um, der Wachstumshof ohne weitere Häuser 4.532 €, also rund 335 € mehr je Haus. Mit 50 % trägt sich das zehnte Haus damit nach gut zwei Jahren. Nach drei Jahren liegt seine Kasse mit 4.893,54 € knapp unter den 5.310,63 € des Wachstumshofs, dafür setzt er 74 % mehr um. 25 % lässt 6.557,72 € ungenutzt. Mit 100 % trägt sich das zehnte Haus erst nach über vier Jahren, und der Ausbau brächte in drei Jahren weniger als gar kein weiteres Haus. Die kleinen Abweichungen bei Umsatz und Arbeitszeit kommen vom Lohn aus dem Hofausbau. Die Gebühr zählt wie jeder Bau zu den 5 % für die Haushalte und verschiebt Einkäufe um einzelne Tage.
 
 ### Was bringt der Ausbau pro Arbeitsstunde?
 
@@ -142,6 +184,10 @@ Der Kaufknopf im Planer und die Preisschilder auf der Karte zeigen den geltenden
 **Nächste Schritte (noch nicht umgesetzt).** 1) Puffer am Anfang: Saatgut auf Anschreiben im Fachmarkt bis 20 €, bezahlt mit dem nächsten Verkauf, statt mehr Startgeld. 2) Weitere Ziele über das erste Jahr hinaus: neue Ausbauziele mit spürbarem Nutzen (zweiter Brunnen, größeres Gewächshaus, Hofladen) und die Messung mit genutzten Zukaufflächen. 3) Laufende Kosten im kleinen Rahmen: Grundsteuer oder Pacht je Beet ab Jahr 1, damit Größe eine Entscheidung bleibt. 4) Die Messung um Hitze, Gewitterguss und Hagel sowie um einen nachlässigen Hof ergänzen und prüfen, ob Vorwarnung und Gegenmittel den Schaden eines gepflegten Hofs unter einem Fünftel halten. Jeder Schritt wird mit `--balance` vor und nach der Änderung gemessen und hier eingetragen.
 
 > 3D · 0.2.0.19 · Der Handstart bleibt bei 32,00 € und sechs Samen. Das separate Beispiel verwendet erspielte Anlagen. Die verglichenen Grafikprofile haben dieselben Anfangs- und Endstände je Szene. Sie ändern keine Nachfrage, Erträge oder Wasserbilanz.
+
+### Wie schwer sind die Anliegen der Talgeschichte?
+
+**In Entwicklung auf main (BP-094.14).** `Tal.Tests --geschichte-messung 6 168` spielt sechs Welten je 168 Tage mit den Strategien Wachstum und Grundhof, ohne die Anliegen gezielt anzugehen. Je Anliegen zählt die Messung, auf wie vielen Höfen es innerhalb seines Kapitels erfüllt wird, nach wie vielen Tagen und mit welchem Zuwachs je Tag. Die Mengen für Ernte, Verkauf und Umsatz erreichen alle Höfe, im Median nach 5 bis 11 von 14 Tagen. In mindestens der Hälfte der Welten erfüllt der Wachstumshof 24 und der Grundhof 21 der 36 Anliegen. Nie erfüllt werden Anliegen zu Tätigkeiten, die beide Strategien nicht spielen: Dorfanfragen, Dorfschau, Eier, Gläser, Personal, eigene Saat, Kreuzung und Fische. Die Mengen stehen in [Talgeschichte.psv](native/TalCore/Talgeschichte.psv) und gelten für Jahreszeiten von 14 Tagen. Vor einer Änderung die Messung mit denselben Welten wiederholen und Mengen nur senken.
 
 ## 0.2.0.18 · Ab wann tragen sich Anschaffungen?
 

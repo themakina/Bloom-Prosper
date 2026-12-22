@@ -53,10 +53,10 @@ Schäden beim Transport erkennen. Empfindliche Ware vor der Einlagerung sortiere
 <a id="schaden.frost"></a>
 ## Blütenfrost
 
-schaden.frost · Witterung · Katalogisiert
+schaden.frost · Witterung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Gefahr nur im empfindlichen Stadium. Regionales Wetter und Blühfenster auswerten.
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Spätfrostwarnung](ereignis.md#ereignis.frost) · [Winterschutzjute](stoff.md#stoff.jute)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Spätfrost · Blüten · native/TalTests/FrostTests.cs · Blossoms

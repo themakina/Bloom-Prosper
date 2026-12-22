@@ -51,7 +51,44 @@ public static class WorldActionTests  // ↳ Definiert die Klasse WorldActionTes
         Console.WriteLine("OK HANDGRIFFVORRANG · naheliegender Schritt je Objekt, ein Handgriff ersetzt den reinen Laufweg");  // ↳ Gibt "OK HANDGRIFFVORRANG ·… aus
         Pause(yard);  // ↳ Ruft Pause mit yard auf
         Console.WriteLine("OK PAUSENKERN · Pause am Sitzplatz mit Wetter, Abbruch, Neustart und abgelehnter Fälschung");  // ↳ Gibt "OK PAUSENKERN · Pause am… aus
+        Ego(yard);  // ↳ Prüft die Schritte der Ego-Ansicht (BP-100.03) auf dem gezählten Werkhof.
+        Console.WriteLine("OK EGOSCHRITT · Schritt ersetzt nur den Laufweg, gleiches Ziel ohne Revision, Ablehnung behält den Weg, Arbeit bleibt, Ziel nach Laden");  // ↳ Belegzeile der Kernprobe zur Ego-Ansicht.
     }  // ↳ Ende von Run
+
+    // Ego-Ansicht (BP-100.03): Schritte in Blickrichtung laufen über den Gehbefehl und ersetzen nie Arbeit.
+    static void Ego(Valley yard){  // ↳ Definiert die Kernprobe der Ego-Schritte
+        var v=Reload(yard);  // ↳ Beginnt auf dem gespeicherten und wieder geladenen Werkhof.
+        Check(v.Player.Jobs.Count==0,"Ego-Probe ohne offene Aufträge");  // ↳ Die Probe startet mit einer freien Hofperson.
+        var at=v.Player.At;  // ↳ Ausgangsfeld der Hofperson.
+        Cell Free(int min)=>Enumerable.Range(-6,13).SelectMany(dx=>Enumerable.Range(-6,13).Select(dz=>new Cell(at.X+dx,at.Z+dz)))  // ↳ Sucht ein freies Feld im Umkreis.
+            .Where(c=>c.Inside&&v.Map.Free(c)&&Math.Max(Math.Abs(c.X-at.X),Math.Abs(c.Z-at.Z))>=min&&v.Map.Find(at,c)!=null)  // ↳ Nur erreichbare, freie Felder in der Region.
+            .OrderBy(c=>Math.Abs(c.X-at.X)+Math.Abs(c.Z-at.Z)).ThenBy(c=>c.X).ThenBy(c=>c.Z).First();  // ↳ Wählt das nächste Feld in fester Reihenfolge.
+        var first=Free(3);  // ↳ Erstes Ziel drei Felder entfernt.
+        int before=v.Revision;  // ↳ Revision vor dem ersten Schritt.
+        Do(v.EgoStep(first));  // ↳ Setzt den ersten Schritt in Blickrichtung.
+        Check(v.Player.Jobs.Single() is {Tool:"walk"} walk&&walk.Goal==first&&v.Revision==before,"Ego-Schritt als Gehbefehl");  // ↳ Der Schritt ist ein gewöhnlicher Gehauftrag und zählt wie „Hingehen“ keine Revision.
+        int same=v.Revision;  // ↳ Revision nach dem ersten Schritt.
+        Do(v.EgoStep(first));  // ↳ Dasselbe Ziel ein zweites Mal.
+        Check(v.Revision==same&&v.Player.Jobs.Count==1,"Gleiches Ziel ohne neue Revision");  // ↳ Wiederholtes Halten der Taste plant nichts neu.
+        v.Advance(.3);  // ↳ Die Hofperson ist unterwegs.
+        Check(v.Player.Next!=null,"Ego-Schritt unterwegs");  // ↳ Ein Fußschritt hat begonnen.
+        var second=new Cell(2*at.X-first.X,2*at.Z-first.Z);  // ↳ Zweites Ziel auf der Gegenseite.
+        if(!second.Inside||!v.Map.Free(second)||v.Map.Find(at,second)==null)second=Free(2);  // ↳ Weicht auf ein anderes freies Feld aus.
+        if(second==first)second=Free(4);  // ↳ Das zweite Ziel muss sich vom ersten unterscheiden.
+        var step=v.Player.Next;  // ↳ Begonnener Fußschritt.
+        Do(v.EgoStep(second));  // ↳ Richtungswechsel während des Gehens.
+        Check(v.Player.Jobs.Single().Goal==second&&v.Player.Next==step&&v.Player.Road.Count==0&&v.Revision>same,"Richtungswechsel behält den Fußschritt");  // ↳ Nur der Rest des alten Wegs entfällt, die Revision meldet den neuen Weg.
+        var refused=v.EgoStep(new Cell(9999,9999));  // ↳ Ein Ziel außerhalb der Region.
+        Check(!refused.Ok&&v.Player.Jobs.Single().Goal==second&&v.Player.Next==step,"Ablehnung behält den Weg");  // ↳ Der laufende Weg bleibt unverändert.
+        v=Reload(v);  // ↳ Speichern und Laden mitten im Gehen.
+        Check(v.Player.Jobs.Single() is {Tool:"walk"} kept&&kept.Goal==second,"Ego-Ziel nach Laden");  // ↳ Der Gehauftrag übersteht das Laden unverändert.
+        Wait(v);  // ↳ Läuft bis zum Ziel.
+        Check(v.Player.At==second&&v.Player.Jobs.Count==0,"Ego-Ziel erreicht");  // ↳ Die Hofperson steht am gewählten Feld.
+        Do(v.Order("store",v.Pump!.At));  // ↳ Echte Arbeit an der Regenstation.
+        var busy=v.EgoStep(first);  // ↳ Versucht, die Arbeit mit einem Schritt zu überschreiben.
+        Check(!busy.Ok&&busy.Message=="Erst den laufenden Auftrag abschließen."&&v.Player.Jobs.Single().Tool=="store","Arbeit bleibt bei Ego-Schritt");  // ↳ Arbeit wird nie ersetzt.
+        ValleyStore.Encode(v);  // ↳ Der Spielstand bleibt speicherbar.
+    }  // ↳ Ende von Ego
 
     static (int Sites,int Actions,int Ready) Audit(Valley v,string name,string seed){  // ↳ Definiert Audit mit Rückgabetyp (int Sites,int Actions,int Ready)
         int sites=0,actions=0,ready=0;  // ↳ Legt sites, actions, ready vom Typ int an

@@ -9,18 +9,20 @@
 <a id="modul.trauf"></a>
 ## Traufrinne
 
-modul.trauf · Wasser · Katalogisiert
+modul.trauf · Wasser · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher.
 
-**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Offenstall](bau.md#bau.weidestall) · [Regensammler](netz.md#netz.sammler)
+label = Rinnenset · grams = 2400 · millilitres = 9600 · price = 12.9 · shelf = 16 · refill = 4 · use = Zinkrinne mit Haltern und Fallrohr für ein Schuppenfeld.
 
-**Belege** [spiel](Quellen.md#spiel)
+**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Geräteschuppen](bau.md#bau.shed) · [Regenstation](netz.md#netz.pump) · [Offenstall](bau.md#bau.weidestall) · [Regensammler](netz.md#netz.sammler)
+
+**Belege** [spiel](Quellen.md#spiel) · Einbau am Geräteschuppen · Rinnenset · native/TalTests/FittingTests.cs · Traufrinne ein- und ausbauen
 
 <a id="modul.tor"></a>
 ## Sektionaltor
 
-modul.tor · Erschließung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+modul.tor · Erschließung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Breite und lichte Höhe statt Außenmaß für die Durchfahrt prüfen.
 
@@ -28,12 +30,12 @@ label = Torbausatz · grams = 5400 · millilitres = 9300 · price = 14.5 · shel
 
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Maschinenhalle](bau.md#bau.halle)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Torbausatz
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Torbausatz · native/TalTests/HallTests.cs · Eigenbau Geräteschuppen · Bauteil Sektionaltor
 
 <a id="modul.dach"></a>
 ## Pultdach
 
-modul.dach · Dach · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+modul.dach · Dach · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Neigung und Ausrichtung fließen in Entwässerung und nutzbare Modulfläche ein.
 
@@ -41,12 +43,12 @@ label = Dachpaket · grams = 3100 · millilitres = 9000 · price = 13 · shelf =
 
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Solarmodul](netz.md#netz.pv) · [Maschinenhalle](bau.md#bau.halle) · [Bitumenschindel](stoff.md#stoff.schindel)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Dachpaket
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Dachpaket · native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Pultdach
 
 <a id="modul.luft"></a>
 ## Lüftungsflügel
 
-modul.luft · Fenster · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+modul.luft · Fenster · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Manuelle Öffnung oder sensorgeführte Lüftung gegen Überwärmung.
 
@@ -54,7 +56,7 @@ label = Fensterfeld · grams = 5200 · millilitres = 9600 · price = 16.5 · she
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Folientunnel](bau.md#bau.folie) · [Automatischer Fensteröffner](modul.md#modul.fenster)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Fensterfeld
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Fensterfeld · native/TalTests/HallTests.cs · Eigenbau Gewächshaus · Bauteil Lüftungsflügel
 
 <a id="modul.fassade"></a>
 ## Hinterlüftete Holzfassade
@@ -206,10 +208,14 @@ Eine durchsichtige Haube hält die Luft feucht. Nach dem Auflaufen verringert L�
 <a id="modul.wurm"></a>
 ## Wurmkiste
 
-modul.wurm · Verwertung · Katalogisiert
+modul.wurm · Verwertung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte.
 
+price = 64.9 · worms = 1000 · appetite = 300 · residue = 400 · humus = 40 · portion = 1000
+
+**Datenbezüge** [Reifkompost](mittel.md#mittel.kompost)
+
 **Siehe auch** [Regenwürmer](wild.md#wild.wurm) · [Reifkompost](mittel.md#mittel.kompost)
 
-**Belege** [handelmodulwurm](Quellen.md#handelmodulwurm)
+**Belege** [handelmodulwurm](Quellen.md#handelmodulwurm) · Recycling · Wurmkiste am Komposter · native/TalTests/CompostKitTests.cs · Wurmkiste

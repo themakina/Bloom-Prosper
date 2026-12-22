@@ -46,7 +46,7 @@ public sealed class HouseholdBook  // ↳ Definiert die Klasse HouseholdBook
             foreach(var e in group){  // ↳ Verarbeitet jedes e aus group
                 if(e.Day<1||e.Day>f.Day||e.Day<=f.Day-Days||last!=null&&e.Day<=last.Day||  // ↳ Liefert false, falls e.Day<1||e.Day>f.Day||e.Day<=f…
                    !Euro.Valid(e.Opening)||!Euro.Valid(e.Local)||!Euro.Valid(e.External)||!Euro.Valid(e.Farm)||!Euro.Valid(e.Shop)||  // ↳ Ergänzt die Bedingung e.Day<1||e.Day>f.Day||e.Day<=f…
-                   e.Opening>Purse||e.Local>12m||e.External>39.50m||e.Closing<0||e.Closing>Purse)return false;  // ↳ Verknüpft die Teilausdrücke mit >
+                   e.Opening>Purse||e.Local>12m||e.External>Valley.OutsideCap(Valley.MostGuests,Valley.GuestDayMost)||e.Closing<0||e.Closing>Purse)return false;  // ↳ Lohn von auswärts höchstens mit dem größten Gästeanteil; den Anteil eines Tages prüft der Lohnzettel.
                 // Der Abend eines Tages ist der Morgen des nächsten Eintrags, ohne Lücke im Geld.
                 if(last!=null&&e.Opening!=last.Closing)return false;  // ↳ Liefert false, falls last!=null&&e.Opening!=last.Closing
                 last=e;  // ↳ Setzt last auf e
@@ -110,7 +110,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var total=BudgetTotal(id,days);  // ↳ Bildet die Summe genau dieser Zeilen.
         return (days,total,BudgetText(id,total));  // ↳ Verwendet dieselben Beträge im erläuternden Text.
     }  // ↳ Ende der Tagesliste.
-    PaySlip ExpectedPay(int id)=>Income(id,F.Day,S.People[id].Wallet,F.Log.Expense.GetValueOrDefault(ConstructionAccount));  // ↳ Rechnet wie beim Tageswechsel mit den bis jetzt bezahlten Hofausbauten.
+    PaySlip ExpectedPay(int id,int guests,int boost)=>Income(id,F.Day,S.People[id].Wallet,F.Log.Expense.GetValueOrDefault(ConstructionAccount),guests,boost);  // ↳ Rechnet wie beim Tageswechsel mit den bis jetzt bezahlten Hofausbauten.
+    PaySlip ExpectedPay(int id)=>ExpectedPay(id,GuestsTonight,GuestDayTonight);  // ↳ Gäste des heutigen Rangs und ein beschlossener Gästetag, ohne neue Auszeichnung.
     public BudgetComparison CompareBudget(int id){  // ↳ Liest beide Zeiträume und die heute bereits gekauften Lebensmittel.
         if(id is <2 or >5)throw new ArgumentOutOfRangeException(nameof(id));  // ↳ Begrenzt die Vorschau auf die vier Käuferhaushalte.
         int stock=Pantry(id),used=Math.Min(Consumption(id),stock);  // ↳ Die Mahlzeit bleibt auf den vorhandenen Vorrat begrenzt.
@@ -122,14 +123,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string ExplainBudget(int id)=>BudgetText(id,BudgetWeek(id));  // ↳ Ermittelt ohne Tagesliste die aktuelle Wochensumme für den Text.
     string BudgetText(int id,BudgetDay week){  // ↳ Formuliert den Bericht aus dem übergebenen Zeitraum.
         if(id is <2 or >5)return "";  // ↳ Zeigt nur für die vier Haushalte eine Erklärung.
+        var pay=ExpectedPay(id);  // ↳ Vermeidet eine Lohnzusage bei ausgeschöpftem Etat.
+        // Gäste im Tal (BP-094.13): Anteil am Lohn von auswärts, der ohne Gäste fehlen würde. Der Etat begrenzt beide gleich.
+        decimal guests=pay.External-ExpectedPay(id,0,GuestDayBase).External;  // ↳ Ist an Ruhetagen und bei vollem Etat 0.
+        return BudgetSentence(week,pay,guests,S.GuestDay is {} day&&day.Day==F.Day?day.Cause:null);  // ↳ Anlass nur bei einem Gästetag für heute Abend.
+    }  // ↳ Ende der Etatserklärung.
+    // Wortlaut der Erklärung aus Wochensumme, erwartetem Lohn, Beitrag der Gäste und Anlass eines Gästetags. Das Fenster
+    // misst damit auch den längsten möglichen Fall (BudgetMisfit).
+    public static string BudgetSentence(BudgetDay week,PaySlip pay,decimal guests,string? cause){  // ↳ Ändert nichts am Hof.
         string days=week.Day==1?"Heute":$"In {week.Day} Tagen";  // ↳ Initialisiert days mit je nach week.Day==1 entweder "Heute" oder $"In {week.Day}…
         string earned=week.Day==0?"Noch keine Einträge im Haushaltsbuch.":  // ↳ Initialisiert earned mit je nach week.Day==0 entweder "Noch keine… oder $"{days} {(week…
             $"{days} {(week.Income>0?$"{Euro.Show(week.Income)} Lohn":"kein Lohn")}, {Euro.Show(week.Farm)} bei dir und {Euro.Show(week.Shop)} im Fachmarkt ausgegeben.";  // ↳ Ergänzt den Wert für earned
-        var pay=ExpectedPay(id);  // ↳ Vermeidet eine Lohnzusage bei ausgeschöpftem Etat.
         string tonight=pay.Before==HouseholdBook.Purse?"Der Etat ist voll. Ohne weitere Ausgaben kommt morgen kein Lohn hinzu.":  // ↳ Erklärt die Obergrenze unabhängig vom Wochentag.
-            $"Nach jetzigem Stand kommen morgen {Euro.Show(pay.Local)} aus dem Hofausbau und {Euro.Show(pay.External)} von auswärts hinzu.";  // ↳ Trennt die bedingten Zuflüsse nach ihrer Herkunft.
+            $"Nach jetzigem Stand kommen morgen {Euro.Show(pay.Local)} aus dem Hofausbau und {Euro.Show(pay.External)} von auswärts hinzu"+  // ↳ Trennt die bedingten Zuflüsse nach ihrer Herkunft.
+            (guests>0?$", {Euro.Show(guests)} davon durch Gäste im Tal"+(cause!=null?$" ({cause}).":"."):".");  // ↳ Nennt den Beitrag der Gäste nur, wenn er den Lohn morgen wirklich erhöht, mit dem Anlass eines Gästetags.
         return $"{earned} {tonight}";  // ↳ Liefert $"{earned} {tonight}"
-    }  // ↳ Ende der Etatserklärung.
+    }  // ↳ Ende von BudgetSentence
 
     // Woraus sich der Aufschlag an der Haustür zusammensetzt: Lieblingsware 18 %, andere Ware 4 %, dazu
     // Vertrauen aus der Knappheit und die Stufe im Kundenbuch. Genannt werden die Lieblingswaren unter
@@ -181,18 +190,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über Buyers.OrderByDescending(x…
         return shares;  // ↳ Liefert shares
     }  // ↳ Ende von DoorShares
-    Lot DoorLot(string k,int q)=>S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).OrderBy(l=>l.Until)  // ↳ DoorLot liefert S.Lots.Where(l=>l.K=… oder ersatzweise new Lot(0,k,q,1,F…
-        .ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);  // ↳ Ergänzt die Argumente von S.Lots.Where(l=>l.K=…
+    public IEnumerable<Lot> DoorLots(string k)=>S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q))  // ↳ Nur die schon für die Haustür zugelassenen Chargen zeigen.
+        .OrderBy(l=>l.Until).ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id);  // ↳ Dieselbe Entnahmereihenfolge für die Nachfrage und die Einzelwahl.
+    Lot DoorLot(string k,int q)=>DoorLots(k).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);  // ↳ Ohne Vorrat bleibt ein Preisbeispiel ohne versendbare Quelle möglich.
 
     // Preisaufschlüsselung an der Haustür (BP-066.05): woraus sich der Preis des ersten Stücks einer Ware
     // für einen Haushalt zusammensetzt, mit derselben Charge wie DoorShares. Erst die Faktoren des
     // Marktpreises (Game.PriceSteps), dann die Prozentpunkte des Haushalts und der Geschmack der Sorte
     // auf diesen Preis. Jede Zeile ist der Unterschied zweier auf den Cent gerundeter Zwischenpreise,
     // daher ergeben die Zeilen genau den Preis der Dorfrunde, und kein Einfluss zählt zweimal.
-    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k){  // ↳ Definiert DoorPriceParts mit Rückgabetyp IReadOnlyList<PricePart>
-        if(id is <2 or >5||!Produce(k))return [];  // ↳ Liefert [], falls id is <2 or >5||!Produce(k)
-        return DoorLotParts(id,DoorLot(k,1));  // ↳ Das Haushaltsbuch behält seine bisherige Beispielcharge für die Nachfrage.
-    }  // ↳ Ende der Beispielrechnung.
+    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k)=>DoorSample(id,k).Parts;  // ↳ Die bisherige Preisauskunft nutzt unverändert dieselbe Rechnung.
+    public (Lot? Source,IReadOnlyList<PricePart> Parts) DoorSample(int id,string k)=>DoorSample(id,k,0);  // ↳ Der erste Stückpreis nutzt weiterhin die übliche Reihenfolge.
+    public (Lot? Source,IReadOnlyList<PricePart> Parts) DoorSample(int id,string k,int selected){  // ↳ Eine bewusste Auswahl gilt nur für diesen Posten und dieselbe Ware.
+        if(id is <2 or >5||!Produce(k))return (null,[]);  // ↳ Unbekannte Haushalte und Waren haben keinen solchen Preisweg.
+        var lot=selected==0?DoorLot(k,1):DoorLots(k).FirstOrDefault(l=>l.Id==selected);  // ↳ Gebundene oder verkaufte Ware niemals durch eine andere Sorte ersetzen.
+        if(lot==null)return (null,[]);  // ↳ Der Spieler muss den Ersatz selbst auswählen.
+        return (lot.Id==0?null:lot,DoorLotParts(id,lot));  // ↳ Liefert die gleiche Geschmacks- und Rundungsrechnung wie zuvor.
+    }  // ↳ Noch kein Transport und keine Änderung der Haushaltskasse.
     IReadOnlyList<PricePart> DoorLotParts(int id,Lot lot){  // ↳ Erklärt das erste Stück wahlweise für die konkrete Charge des Ladescheins.
         string k=lot.K;  // ↳ Ware, Güte und Geschmack stammen aus derselben Charge.
         var steps=Game.PriceSteps(k,lot.Q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,lot.Q)

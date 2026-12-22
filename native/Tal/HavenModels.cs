@@ -5,12 +5,14 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // shelf, the ground or the back of a wall mount. Keep multi-part pivots intact.
 internal static partial class Haven  // ↳ Definiert die Klasse Haven
 {  // ↳ Beginn von Haven
-    internal enum Prop { Fern, Hose, Can, Pot, Crate, Barrel, Spade }  // ↳ Definiert die Aufzählung Prop
+    internal enum Prop { Fern, Hose, Can, Pot, Crate, Barrel, Spade, Bucket, Basket }  // ↳ Definiert die Aufzählung Prop, zuletzt ergänzt um Holzeimer und Weidenkorb vor der Hütte
     internal static string ModelName(Prop prop)=>prop switch{  // ↳ ModelName liefert den passenden Fall für prop
         Prop.Fern=>Select("Modell","Blatt","Farn").Id,Prop.Hose=>Select("Modell","Gerät","Schlauch").Id,  // ↳ Für Prop.Fern gilt Select("Modell","Blatt","Farn").Id
         Prop.Can=>Select("Modell","Gerät","Kanne").Id,Prop.Pot=>Select("Modell","Behälter","Topf").Id,  // ↳ Für Prop.Can gilt Select("Modell","Gerät","Kanne").Id
         Prop.Crate=>Select("Modell","Behälter","Kiste").Id,Prop.Barrel=>Select("Modell","Behälter","Fass").Id,  // ↳ Für Prop.Crate gilt Select("Modell","Behälter","Kiste").Id
-        Prop.Spade=>Select("Modell","Gerät","Spaten").Id,_=>throw new ArgumentOutOfRangeException(nameof(prop))  // ↳ Für Prop.Spade gilt Select("Modell","Gerät","Spaten").Id
+        Prop.Spade=>Select("Modell","Gerät","Spaten").Id,Prop.Bucket=>Select("Modell","Behälter","Eimer").Id,  // ↳ Spaten und Holzeimer kommen wie alle Modelle aus dem Katalog
+        Prop.Basket=>Select("Modell","Behälter","Korb").Id,  // ↳ Der Weidenkorb kommt ebenfalls aus dem Katalog
+        _=>throw new ArgumentOutOfRangeException(nameof(prop))  // ↳ Unbekannte Werte brechen ab, statt ein falsches Modell zu laden
     };  // ↳ Ende von ModelName
     internal sealed record Part(ArrayMesh Mesh,Transform3D Local);  // ↳ Definiert den Datensatz Part
     internal sealed record Assembly(Part[] Parts,Aabb Bounds);  // ↳ Definiert den Datensatz Assembly
@@ -64,6 +66,14 @@ internal static partial class Haven  // ↳ Definiert die Klasse Haven
                 VisibilityRangeEndMargin=2  // ↳ Setzt VisibilityRangeEndMargin auf 2
             });  // ↳ Ende von Anfangswerte
     }  // ↳ Ende von Place
+
+    // Gießkanne und Holzeimer stehen rechts neben der Tür der eigenen Hütte, der Weidenkorb links.
+    // Stufe, Vordach, Blumenkästen, Blumentopf, Kletterpflanze und Zugang bleiben frei, alle Teile bleiben in der Grundfläche.
+    internal static void Doorstep(Node3D house,float front){  // ↳ front ist die Lage der Vorderwand im Hausmodell
+        Place(house,Prop.Can,new(1.12f,-.005f,front+.35f),-.4f);  // ↳ Die Kanne steht neben der Stufe, ihre Tülle zeigt schräg nach vorn zur Tür
+        Place(house,Prop.Bucket,new(1.62f,-.005f,front+.31f),.7f);  // ↳ Der Eimer steht unter dem Blumenkasten, der Henkel endet tiefer als dessen Boden
+        Place(house,Prop.Basket,new(-1.28f,-.005f,front+.3f),.35f);  // ↳ Der Korb steht links zwischen Stufe und Blumentopf, leicht zur Tür gedreht
+    }  // ↳ Ende von Doorstep
 
     const string ObjectCode="""
         shader_type spatial;

@@ -35,10 +35,17 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
     static readonly ModelEndpoint Device=new(true);  // ↳ Initialisiert Device mit eine neue Instanz mit (true)
 
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
+        await VillageReview();  // ↳ Automatische Dorfentscheidungen getrennt von den manuellen Vorschlägen absichern.
         await DailyFallback();  // ↳ Prüft den Tagesabschluss nach einem Ausfall des lokalen Modells
         await Economy();  // ↳ Setzt Run fort
         await World();  // ↳ Setzt Run fort
+        FarmBids();  // ↳ Individuellen Mindestpreis getrennt von bisherigen Festlieferungen prüfen.
+        RegionalEvidence();  // ↳ Reale Zahlung und eigene Kulturwahl der Nachbarn über mehrere Ernten vergleichen.
         Logistics();  // ↳ Ruft Logistics auf
+        await TourGuard();  // ↳ Neue Bereitschaft und bereits bestätigte Fahrt getrennt prüfen.
+        await CareGuard();  // ↳ Wasser, Zeit und bindende Einzelmengen auf dem Pflegeweg kontrollieren.
+        CareHandover();  // ↳ Auch die zweite Kanne und die Übergabe einer einzelnen Gabe nach Laden kontrollieren.
+        await HealthRights();  // ↳ Die Diagnosefreigabe unabhängig von der Logistik prüfen.
         Atmosphere();  // ↳ Ruft Atmosphere auf
         await Social();  // ↳ Setzt Run fort
         Botany();  // ↳ Ruft Botany auf
@@ -56,6 +63,37 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
             _=>Task.FromResult("{}")};  // ↳ Liefert keine zulässige Auswahl
     }  // ↳ Ende des lokalen Prüfdienstes
 
+    static async Task VillageReview(){  // ↳ Der automatische Morgenentscheid darf den eigenen Tagesplan nicht erneut verdrängen.
+        var v=Valley.Create(263);var policy=new ModulePolicy(Assistance.Autonomous);  // ↳ Ein fester Start hält Wetter und Entscheidung nachvollziehbar.
+        Require(v.ConfigureMind("dynamics",policy).Ok&&v.Finish().Ok&&v.DayPlan!=null,"Automatischer Dorfmorgen");  // ↳ Ohne weitere Tagesmodule nur den Dorfplan prüfen.
+        for(int i=0;i<8&&v.F.Weather=="rain";i++)Require(v.Finish().Ok,"Tag mit mehreren Ausflügen");  // ↳ Bei Regen gibt es nur kurze Wege.
+        Require(v.F.Weather!="rain","Auswahl ohne Regen");var open=ValleyStore.Encode(v);  // ↳ Ungeprüften Morgen für unabhängige Fälle erhalten.
+        var ticket=v.Brain.NextDaily()!;var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Der Prüfstand wählt die letzte zulässige Option.
+        var answer=await v.Brain.AskLocal(ticket,Device,Free,service:service);  // ↳ Den automatischen Vorschlag vor der Speicherung abschließen.
+        Require(answer.FromModel&&v.Brain.Revise(ticket,answer).Ok&&v.DayPlan?.Focus==answer.Choice,"Einmalige Dorfentscheidung");  // ↳ Die getroffene Wahl muss wirklich wirken.
+        var again=Reload(v);Require(again.Brain.NextDaily()==null,"Zweite automatische Dorfanfrage nach Laden");  // ↳ Eine zweite Antwort könnte die erste Wahl verdrängen.
+        Require(!v.Brain.Revise(ticket,answer).Ok&&echo.Runs==1&&again.Brain.Trail.Count==2,"Ein Vorschlag, eine Übernahme");  // ↳ Dieselbe Antwort darf keine zweite Planung buchen.
+        var old=ValleyStore.Decode(open);old.S.Intelligence!.Village=new VillagePlan(old.F.Day,"garden");  // ↳ Datensatz eines früheren Spielstands ohne neues Feld nachbilden.
+        var prior=ValleyStore.Encode(old);Require(!System.Text.Encoding.UTF8.GetString(prior).Contains("ReviewRevision"),"Alte Dorfplanung ohne Vormerkung");  // ↳ Die optionale Angabe bleibt bei alten Plänen fort.
+        old=ValleyStore.Decode(prior);Require(old.DayPlan?.Focus=="garden"&&old.Brain.NextDaily()==null&&prior.SequenceEqual(ValleyStore.Encode(old)),"Alter Tagesplan bleibt bestehen");  // ↳ Kein späterer Neuauftrag durch die Migration.
+        var fresh=ValleyStore.Decode(open);var reserved=fresh.Brain.NextDaily()!;  // ↳ Noch ungenutzte Berechtigung aus dem gespeicherten Morgen.
+        var paused=await fresh.Brain.AskLocal(reserved,Device,new(0,0),service:service);  // ↳ Speichergrenze vor der ersten möglichen Übergabe.
+        Require(paused.Kind==ReplyKind.Budget&&open.SequenceEqual(ValleyStore.Encode(fresh)),"Keine Belastung ohne Gerätebudget");  // ↳ Weder Versand noch Verbrauch der einmaligen Berechtigung.
+        var pending=Reload(fresh);var daily=pending.Brain.NextDaily()!;  // ↳ Die ungenutzte Frage bleibt nach dem Laden möglich.
+        var sent=await pending.Brain.AskLocal(daily,Device,Free,service:new MindService(echo));  // ↳ Antwort noch nicht anwenden.
+        Require(sent.FromModel&&Reload(pending).Brain.NextDaily()==null&&(await pending.Brain.AskLocal(daily,Device,Free,service:service)).Kind==ReplyKind.Stale&&echo.Runs==2,"Kein Doppelversand während einer offenen Antwort");  // ↳ Laden und erneutes Senden desselben Auftrags prüfen.
+        var manual=pending.Brain.Prepare(new("dynamics.outing",0))!;Require(pending.Brain.Commit(manual,manual.Selected).Ok,"Spieler bestätigt Tagesziel");  // ↳ Die eigene Auswahl hat Vorrang vor der ausstehenden Antwort.
+        var chosen=ValleyStore.Encode(pending);Require(!pending.Brain.Revise(daily,sent).Ok&&chosen.SequenceEqual(ValleyStore.Encode(pending))&&Reload(pending).Brain.NextDaily()==null,"Keine Überschreibung nach manueller Bestätigung");  // ↳ Auch die gleiche Wahl ist eine verbindliche Entscheidung.
+        fresh=ValleyStore.Decode(open);Require(fresh.ConfigureMind("dynamics",policy with{Permission=Authority.Read}).Ok&&fresh.ConfigureMind("dynamics",policy).Ok&&Reload(fresh).Brain.NextDaily()==null,"Widerrufenes Recht lebt nicht wieder auf");  // ↳ Erneute Erlaubnis gilt erst für einen neuen automatischen Plan.
+        foreach(var failure in new[]{ReplyKind.Invalid,ReplyKind.Error,ReplyKind.TimedOut}){  // ↳ Die Kernregel bleibt bei einem fehlgeschlagenen Versuch erhalten.
+            var failed=ValleyStore.Decode(open);var pick=failed.Brain.NextDaily()!;var target=failed.DayPlan!.Focus;  // ↳ Jeder Fall beginnt am gleichen unberührten Morgen.
+            var bad=await failed.Brain.AskLocal(pick,Device,Free,service:new MindService(new DailyFailure(failure)));  // ↳ Eine kontrolliert fehlerhafte Antwort ohne echten Dienst.
+            Require(bad.Kind==failure&&failed.Brain.Revise(pick,bad).Ok&&failed.DayPlan!.Focus==target&&Reload(failed).Brain.NextDaily()==null,"Dorf nach "+failure);  // ↳ Kein neuer Versuch am selben Spieltag.
+        }  // ↳ Ende der Dienstfehler.
+        for(int i=0;i<8;i++){Require(again.Finish().Ok,"Weiterer Morgen");if(again.F.Weather!="rain")break;}  // ↳ Ein neuer Tag mit Alternativen eröffnet eine neue Entscheidung.
+        Require(again.Brain.NextDaily()?.Spec.Id=="dynamics.outing","Neuer Tag mit eigener Rückfrage");  // ↳ Der Schutz darf das Dorf nicht auf Dauer sperren.
+        Console.WriteLine("OK DORFFREIGABE · ein automatischer Versuch bei verfügbarem Budget · alte und neue Spielstände, Widerruf, Spielerwahl, Dienstfehler, neuer Tag");  // ↳ Den Umfang unabhängig von echten Modellwerten nennen.
+    }  // ↳ Ende der Dorfprobe.
     static async Task DailyFallback(){  // ↳ Prüft die Kernentscheidungen beider Bereiche nach fehlgeschlagenen Rückfragen
         foreach(var kind in new[]{ReplyKind.TimedOut,ReplyKind.Error,ReplyKind.Invalid}){  // ↳ Trennt Zeitlimit, Ausfall und fehlerhafte Antwort
             var service=new MindService(new DailyFailure(kind));  // ↳ Jeder Durchlauf beginnt ohne gespeicherte Antworten
@@ -159,6 +197,82 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Console.WriteLine($"OK TAGESNACHFRAGE · {Valley.Content.Goods[item].Name} · Gebote {without.Sum(b=>b.Limit):0.00} → {with.Sum(b=>b.Limit):0.00} € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände");  // ↳ Gibt $"OK TAGESNACHFRAGE · {Valley… aus
     }  // ↳ Ende von Economy
 
+    static void RegionalEvidence(){  // ↳ Nur der Regionalmarkt darf die Verkaufsbelege eines Nachbarn verändern.
+        var policy=new ModulePolicy(Assistance.Autonomous){PricePlans=true,SalesSignals=true};var v=Valley.Create(263);  // ↳ Drei Betriebe mit jeweils eigenen Konten.
+        Require(!v.ConfigureMind("market",policy with{PricePlans=false}).Ok&&v.ConfigureMind("world",policy).Ok,"Verkaufsvergleich nur für Nachbarbetriebe");  // ↳ Keine Übertragung auf persönliche Verhandlungen.
+        int scored=0,shifted=0,attempts=0;decimal[] totals=new decimal[3];long[] counts=new long[3];  // ↳ Eigene Summen ohne Bezug auf den Buchvortrag führen.
+        for(int step=0;step<72;step++){  // ↳ Genügend Zeit für das Abschneiden älterer Belege einräumen.
+            Require(v.Finish().Ok,"Markttag mit Absatzvergleich");  // ↳ Die echte Tagesroutine erzeugt Nachfrage, Anbau und Abnahmen.
+            foreach(var farm in v.Neighbours){  // ↳ Kein Ansehen fremder Konten bei der Berechnung einer Wahl.
+                if(farm.Answer is {Left:>0} rest&&rest.Day==v.F.Day){attempts++;Require(farm.LastDay<rest.Day&&farm.Book?.Sales.First().Day!=rest.Day,"Ablehnung erzeugt keinen Erlös");}  // ↳ Rückstellung ändert keinen Saldo.
+                if(farm.LastDay==v.F.Day){  // ↳ Auf diese Weise wird jede bezahlte Lieferung genau einmal erfasst.
+                    var sale=farm.Book!.Sales[0];totals[farm.Id]+=sale.Paid;counts[farm.Id]+=sale.Units;  // ↳ Die Verkäufe vor dem Zusammenfassen mitzählen.
+                    Require(sale.Farm==farm.Id&&sale.Crop==farm.Last&&sale.Day==v.F.Day&&sale.Paid==farm.Answer!.Proceeds,"Eigene bestätigte Zahlung");  // ↳ Kein bloßes Gebot als Erlös.
+                }  // ↳ Ende des Zahlungstages.
+                Require(farm.Earned==totals[farm.Id]&&farm.Units==counts[farm.Id],"Alle Lieferungen stimmen mit dem Saldo überein");  // ↳ Auch im Verlauf ohne neue Abnahme prüfen.
+                if(farm.Plan is not {SalesSignals:true} plan||plan.Sown!=v.F.Day)continue;  // ↳ Nur am tatsächlichen Entscheidungstag vergleichen.
+                var ranking=v.RegionalChoices(farm.Id);var top=ranking.First();Require(plan.Crop==top.Key,"Vergleich bestimmt Anbau");  // ↳ Vorschau und automatisch gewählte Kultur stimmen überein.
+                foreach(var option in ranking){  // ↳ Nur eigene bewegliche Verkaufspreise dürfen den Stückwert beeinflussen.
+                    var receipts=farm.Book?.Sales.Where(s=>s.Crop==option.Key&&s.Market).ToArray()??[];  // ↳ Aus Einzelbelegen unabhängig gewichten.
+                    Require(option.Paid==receipts.Sum(s=>s.Paid)&&option.Sold==receipts.Sum(s=>s.Units)&&option.Today==v.Game.Value(option.Key,1,plan.Units)/plan.Units,"Eigenes Marktgebot und Erlös je Kultur");  // ↳ Mengenabschläge im heutigen Gebot berücksichtigen.
+                    if(option.Sold>0&&option.Today!=option.Paid/option.Sold){  // ↳ Der Rückblick muss den Wert tatsächlich verschieben.
+                        var prior=farm.Book;farm.Book=null;var plain=v.RegionalChoices(farm.Id);farm.Book=prior;  // ↳ Identische Lage ohne bisherige Einzelbelege eines Althofs.
+                        if(!plain.Any(x=>x.Key==option.Key&&x.Score==option.Score))scored++;  // ↳ Ein veränderter Wert oder Kandidat zählt.
+                    }  // ↳ Ende des Vergleichs ohne Verkaufsbuch.
+                }  // ↳ Ende der Bewertung je Kultur.
+                if(ranking.Count>1){var quote=v.F.Market[top.Key];double demand=quote.Interest;quote.Interest=0;  // ↳ Nur die heutige Nachfrage der führenden Kultur absenken.
+                    if(v.RegionalChoices(farm.Id).First().Key!=top.Key)shifted++;quote.Interest=demand;  // ↳ Ein Rangwechsel muss erreichbar sein.
+                    Require(farm.Plan==plan,"Neue Marktlage ändert keine gebundene Aussaat");  // ↳ Der frühere Anbau bleibt bestehen.
+                }  // ↳ Ende der Nachfrageprobe.
+            }  // ↳ Ende der betrieblichen Gegenprüfung.
+            if(step%9==0)v=FarmFixtures.CheckedReload(v,Require);  // ↳ Spielstand einschließlich Buch und aktueller Strategie erhalten.
+        }  // ↳ Ende der echten Ernten.
+        Require(scored>0&&shifted>0&&attempts>0&&v.Neighbours.Any(f=>f.Book is {Earlier:>0,Sales.Count:6}),$"Vergleich mit Erlös {scored}, Nachfrage {shifted}, Rückstellung {attempts}");  // ↳ Alle drei Wirkungen sind tatsächlich eingetreten.
+        var copy=Reload(v);var first=copy.Neighbours[0];var book=first.Book!;var receipt=book.Sales[0];  // ↳ Änderungen nur an der geladenen Gegenprobe.
+        book.Sales[0]=receipt with{Farm=1};Reject(copy,"Fremder Regionalbeleg");  // ↳ Die Kennung des Nachbarn bindet die Abnahme.
+        book.Sales[0]=receipt with{Paid=receipt.Paid+.01m};first.Earned+=.01m;Reject(copy,"Abweichender Erlös trotz angepasster Summe");  // ↳ Die Preisrechnung schützt auch bei gleichzeitiger Änderung des Saldos.
+        book.Sales[0]=receipt;first.Earned-=.01m;book.Sales.Add(receipt);Reject(copy,"Doppelter Regionalbeleg");  // ↳ Eine erneute Abgabe darf die Historie nicht verlängern.
+        copy=Reload(v);first=copy.Neighbours[0];var cash=first.Earned;int priorCount=first.Deliveries;first.Book=null;copy=Reload(copy);  // ↳ Altstand allein mit Gesamtwert und letzter Kultur.
+        for(int n=0;n<24&&copy.Neighbours[0].Book==null;n++)Require(copy.Finish().Ok,"Erste neue Abnahme am Althof");  // ↳ Keine rückwirkenden Erlöse erzeugen.
+        var imported=Reload(copy).Neighbours[0].Book!;Require(imported.Sales.Count==1&&imported.Earlier==priorCount&&imported.Paid==cash,"Altbestand nur als Vortrag");  // ↳ Die Wahl darf die ältere Summe nicht als Einzelgebot werten.
+        v.F.Options.Market=false;Require(v.RegionalChoices(0).All(c=>c.Today==0&&c.Sold==0),"Keine Absatzwirkung mit Festpreisen");  // ↳ Keine erdachte Nachfrage bei fester Preisregel.
+        for(int i=0;i<24&&!v.Neighbours.Any(f=>f.Book?.Sales[0].Market==false);i++)Require(v.Finish().Ok,"Feste Marktpreise");  // ↳ Den ersten Verkauf nach Wechsel abwarten.
+        Require(Reload(v).Neighbours.Any(f=>f.Book?.Sales[0] is {Market:false,Supply:0,Gap:0,Demand:1}),"Fester Preis trotz mehrerer Stücke ohne Mengenabschlag");  // ↳ Auch ältere freie Zahlungen bleiben unverändert gültig.
+        Console.WriteLine($"OK REGIONALBELEGE · 72 Tage, drei Konten, {attempts} Rückstellungen, {scored} veränderte Vergleiche und {shifted} Rangwechsel bei Nachfrageprobe · Laden und Altstand");  // ↳ Nur tatsächlich eingetretene Fälle nennen.
+    }  // ↳ Ende der Verkaufsprüfung.
+    static void FarmBids(){  // ↳ Dieselbe erste Ernte ohne und mit Preisdruck aus dem wirklichen Regionalmarkt vergleichen.
+        var start=Valley.Create(263);var policy=new ModulePolicy(Assistance.Autonomous){PricePlans=true};  // ↳ Nur der Weltbereich darf die Preisstrategie einschalten.
+        Require(!start.ConfigureMind("market",policy).Ok&&start.ConfigureMind("world",policy).Ok&&start.Finish().Ok,"Preismodus der Betriebe");  // ↳ Standardhöfe bleiben unverändert.
+        var farm=start.Neighbours.Single(f=>f.Plan!=null);var plan=farm.Plan!;  // ↳ Regulärer Anbau vor irgendeiner Preisreaktion.
+        Require(plan.OwnPrice&&plan.Opening==start.Game.Price(plan.Crop),"Öffentlicher Anbaukurs");  // ↳ Nur der damals bekannte Preis.
+        while(start.F.Day<plan.Due-1)Require(start.Finish().Ok,"Bis zur ersten Ernte");  // ↳ Keine vorzeitige Lieferung.
+        var reference=Reload(start);Require(reference.Finish().Ok,"Vergleich ohne Zusatzangebot");  // ↳ Gleicher Tag und gleicher Hof.
+        var basePrice=reference.Neighbours[farm.Id].Answer!;  // ↳ Unbeeinflusstes Gebot bei gleicher Nachfrage.
+        foreach(bool competition in new[]{false,true}){  // ↳ Überangebot und Konkurrenz getrennt erzeugen.
+            var v=Reload(start);var quote=v.F.Market[plan.Crop];  // ↳ Identischer Vorabend.
+            if(competition){  // ↳ Der Spieler liefert tatsächlich dieselbe Ware vor dem Nachbarn.
+                FarmFixtures.Stock(v,plan.Crop,25,0);  // ↳ Fünf Fahrten in derselben Güte.
+                for(int n=0;n<5;n++){  // ↳ Die reale Preisbindung bleibt erhalten.
+                    var sale=v.Offer(v.Market.Id,plan.Crop,0,5)!;decimal cash=v.F.Money;  // ↳ Jede Mengenstaffel einzeln abrechnen.
+                    Require(v.Ship(sale).Ok,"Konkurrenzfahrt");Drain(v);  // ↳ Das Angebot steigt erst mit der Übergabe.
+                    Require(v.F.Money==cash+sale.Price,"Gebundener Konkurrenzerlös");  // ↳ Keine nachträgliche Preisänderung.
+                }  // ↳ Keine zweite Warenquelle.
+                Require(quote.Supply==25&&v.Stock==0,"Vorabverkauf am Markt");  // ↳ Beleg für die Konkurrenzmenge.
+            }else quote.Supply=60;  // ↳ Gesonderter Ausgangswert für den Überangebotsfall.
+            Require(v.Finish().Ok,"Preisentwicklung am Erntetag");var arrival=v.Neighbours[farm.Id];var first=arrival.Answer!;  // ↳ Der Betrieb prüft nur seine eigene Ernte.
+            Require(first.Before==basePrice.Before&&first.Ask<basePrice.Ask&&first.Ask<first.Before&&first.Before-first.Ask>=.02m&&  // ↳ Glättung und Mindeständerung.
+                first.Offered<first.Ask*first.Units&&first.Left==plan.Units&&first.Rejected==1&&arrival.Earned==0&&arrival.Plan==null,"Mindestpreis reagiert, Ernte lagert");  // ↳ Kein Teilverkauf.
+            var replay=Reload(v);Require(replay.Neighbours[farm.Id].Answer==first&&replay.Neighbours[farm.Id].Units==0,"Keine neue Entscheidung beim Laden");  // ↳ Die erste Ablehnung bleibt genau einmal bestehen.
+            var bad=Reload(v);bad.Neighbours[farm.Id].Answer=first with{Attempts=2};Reject(bad,"Zwei Preisversuche am Erntetag");  // ↳ Keine Manipulation der Versuche.
+            for(int i=0;i<2&&v.Neighbours[farm.Id].Answer!.Left>0;i++){  // ↳ Spätestens der dritte Termin räumt das Lager.
+                Require(v.Finish().Ok&&replay.Finish().Ok,"Weiteres Angebot");replay=Reload(replay);  // ↳ Mit und ohne Neuladen vergleichen.
+                Require(v.Neighbours[farm.Id].Answer==replay.Neighbours[farm.Id].Answer&&v.Neighbours[farm.Id].Earned==replay.Neighbours[farm.Id].Earned,"Identischer Abbau des Überhangs");  // ↳ Keine doppelte Anlieferung.
+            }  // ↳ Kein endloses Nachbieten.
+            var last=v.Neighbours[farm.Id];var cleared=last.Answer!;  // ↳ Reale Übernahme und Erlös.
+            Require(cleared.Sold&&cleared.Left==0&&cleared.Attempts is 2 or 3&&last.Deliveries==1&&last.Units==plan.Units&&last.Earned==cleared.Proceeds,"Stabiler einmaliger Verkauf");  // ↳ Lieferung erst am erfolgreichen Tag.
+        }  // ↳ Zweiter Weg mit echten fünf Fahrten.
+        Console.WriteLine("OK PREISREAKTION · Überangebot und fünf Konkurrenzfahrten, sinkendes Minimum, Lagerrest, Ablehnung und genau eine Abnahme nach Laden");  // ↳ Keine modellierten Gewinne als echte Spielerzahlung ausgeben.
+    }  // ↳ Abnahme aus denselben regionalen Angeboten.
     static async Task World(){  // ↳ Definiert World mit Rückgabetyp Task
         var v=Valley.Create(263);var control=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         v.ConfigureMind("world",new(Assistance.Autonomous));  // ↳ Ruft v.ConfigureMind auf
@@ -222,6 +336,119 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Stock(v,"apple",3);Stock(v,"radish",3);  // ↳ Ruft Stock auf
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Yard
+    static async Task HealthRights(){  // ↳ Die Diagnosefreigabe mit einem belegten Befall prüfen.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Eine ausführbare Blattpflege vorbereiten.
+        garden.Diary.Nature!.Settings=HabitatSettings.Active;bed.Soil.SetMoisture(67);  // ↳ Bei aktiver Befallssimulation und ausreichender Feuchte ist Blattpflege möglich.
+        var care=new Intention("botany.nurse",0,bed.Id);var opinion=new Intention("botany.bed",0,bed.Id);  // ↳ Dasselbe Beet über zwei Beratungswege ansprechen.
+        var service=new ReasoningTests.Echo();var local=new MindService(service);  // ↳ Jede tatsächliche Übermittlung an den Prüfdienst zählen.
+        Require(garden.ConfigureMind("botany",new(Assistance.Decision)).Ok,"Pflanzenhilfe einschalten");  // ↳ Ausreichende eigene Rechte sind Voraussetzung.
+        var old=garden.Brain.Prepare(care)!;var first=garden.Brain.Prepare(opinion)!;  // ↳ Beide Ansichten vor dem Widerruf öffnen.
+        Require(old.Available&&first.State.Options.Any(o=>o.Id=="nurse")&&garden.ConfigureMind("health",new(Assistance.Off)).Ok,"Diagnose widerrufen");  // ↳ Der ursprüngliche Auftrag enthält den Befund tatsächlich.
+        Require(!garden.Brain.Commit(old,old.Selected).Ok,"Alter Pflegeauftrag");  // ↳ Der bereits geöffnete Weg darf keine Pflege starten.
+        garden=Reload(garden);var before=ValleyStore.Encode(garden);  // ↳ Dieselbe Sperre auch nach erneutem Öffnen erwarten.
+        foreach(var request in new[]{care,new Intention(PlantTriage.Key,0)}){  // ↳ Kurzpflege und Sprechstunde benötigen den vollständigen Befund.
+            var ticket=garden.Brain.Prepare(request)!;  // ↳ Die gesperrte Antwort darf keine Messwerte enthalten.
+            Require(!ticket.Available&&ticket.State.Block.Contains("Pflanzengesundheit")&&ticket.State.Options.Count==0,"Diagnosezugriff "+request.Action);  // ↳ Gleiche Begründung an allen Eingängen.
+            Require(!(await garden.Brain.AskLocal(ticket,Device,Free,service:local)).FromModel&&!garden.Brain.Commit(ticket,ticket.Selected).Ok,"Keine Freigabe "+request.Action);  // ↳ Auch direkte Anfragen scheitern vor der Übermittlung.
+        }  // ↳ Beide Zugriffe bleiben gesperrt.
+        Require(service.Runs==0&&before.SequenceEqual(ValleyStore.Encode(garden))&&garden.ConsultBed(bed.Id)!=null,"Messwerte erhalten");  // ↳ Der klassische Beetbefund bleibt vor Ort.
+        var limited=garden.Brain.Prepare(opinion)!;var echo=new Probe();  // ↳ Standortberatung über dieselbe Modellanbindung prüfen.
+        var reply=await garden.Brain.AskLocal(limited,Device,Free,service:new MindService(echo));  // ↳ Die tatsächliche Nutzlast am Prüfdienst abnehmen.
+        Require(reply.FromModel&&echo.Last.Contains("Bodenfeuchte")&&echo.Last.Contains("Vorrat")&&!echo.Last.Contains("nurse")&&!echo.Last.Contains("Pflege aufgezeichnet"),"Rat auf Wasserwerte beschränken");  // ↳ Keine Verlaufsdaten übermitteln.
+        var compared=Reload(garden);var other=compared.F.Find(bed.Id)!;compared.History(other)!.Insects=0;  // ↳ Dasselbe Beet ohne Befall gegenüberstellen.
+        var compare=new Probe();var clean=compared.Brain.Prepare(opinion)!;  // ↳ Auch die Auswahlmöglichkeiten dürfen den Befall nicht verraten.
+        Require((await compared.Brain.AskLocal(clean,Device,Free,service:new MindService(compare))).FromModel&&echo.Last==compare.Last,"Identische Anfrage unabhängig vom Befall");  // ↳ Den vollständigen Auftrag vergleichen.
+        Require(garden.ConfigureMind("health",new()).Ok&&!garden.Brain.ApplyAnswer(limited,reply).Ok&&garden.ConfigureMind("health",new(Assistance.Off)).Ok,"Alte Antwort nach Freigabewechsel");  // ↳ Vorige Antworten bleiben ungültig.
+        Require(garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok&&garden.Player.Jobs.Count(j=>j.Tool=="nurse")==1,"Handpflege möglich");  // ↳ Nur der Spieler erteilt den regulären Befehl.
+        Console.WriteLine("OK DIAGNOSERECHT · Sprechstunde und Kurzpflege gesperrt, gleicher Standortauftrag mit und ohne Befall, Widerruf, Laden und Handpflege");  // ↳ Grenzen der Probe festhalten.
+    }  // ↳ Gemeinsame Abnahme der Pflegewege.
+    static void CareHandover(){  // ↳ Die bestätigte Bedarfsgrenze durch echte Auftragswechsel verfolgen.
+        var v=Valley.Create(263);v.F.Money=100;v.F.Seeds["radish"]=4;  // ↳ Ein großes Beet vollständig mit vier Portionen bestellen.
+        Require(v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Großes Pflegebeet");Drain(v);  // ↳ Sechzehn Quadratmeter erfordern mehrere Kannen.
+        var plot=v.S.Sites.Single(x=>x.Kind=="bed");Require(v.Order("sow",plot.At,"radish").Ok,"Großes Radieschenbeet");Drain(v);  // ↳ Echte Aussaat mit eigener Bodenfeuchte.
+        Require(v.Engage("tomke",Contract.Aushilfe).Ok&&v.SetDuties("tomke",0,false).Ok&&v.BookShift("tomke",v.F.Day,300,240).Ok,"Schicht für Pflegeweg");  // ↳ Keine konkurrierende Selbstwahl.
+        for(int i=0;i<12000&&!v.Crew.Single().OnDuty;i++)v.Advance(.05);  // ↳ Die Aufgaben erst während der Schicht übergeben.
+        Require(v.Crew.Single().OnDuty&&v.ConfigureMind("botany",new(){Care=new(18)}).Ok,"Pflegeschicht und Wasserrahmen");  // ↳ Achtzehn Liter reichen für das trockene Beet.
+        void Start(Valley farm,int moisture){  // ↳ In beiden Fällen denselben Anbau und dieselbe Freigabe verwenden.
+            farm.F.Find(plot.Id)!.Soil.SetMoisture(moisture);var path=farm.Brain.Prepare(new("botany.route",0))!;  // ↳ Nur den tatsächlichen Bedarf verändern.
+            Require(path.Available&&farm.Brain.Commit(path,path.Selected).Ok,"Pflegeweg für das große Beet");  // ↳ Den einzelnen Auftrag regulär bestätigen.
+        }  // ↳ Ende der Vorbereitung.
+        var crew=Reload(v);Start(crew,30);Require(crew.HandOver("tomke").Ok,"Kleine Gabe an das Team übergeben");  // ↳ Sechs Liter passen in die Kanne.
+        crew=Reload(crew);Require(crew.Crew.Single().Body.Jobs.Any(j=>j.NeedCap==6),"Bedarfsgrenze beim Team gespeichert");  // ↳ Auch nach der Übergabe keine Erhöhung erlauben.
+        crew.F.Find(plot.Id)!.Soil.SetMoisture(0);for(int i=0;i<12000&&crew.Crew.Single().Body.Jobs.Count>0;i++)crew.Advance(.05);  // ↳ Ein deutlich gestiegener Bedarf erweitert den Auftrag nicht.
+        Require(crew.S.Water.Total==6&&crew.Crew.Single().Body.Jobs.Count==0,"Übergebene Gabe auf sechs Liter begrenzt");  // ↳ Die Lieferung anhand der Wasserbilanz prüfen.
+        Start(v,0);Require(!v.HandOver("tomke").Ok,"Mehrere Kannen bei der Hofleitung");  // ↳ Große Einzelmengen darf das Personal weiterhin nicht übernehmen.
+        for(int i=0;i<12000&&v.S.Water.Total==0;i++)v.Advance(.05);  // ↳ Direkt nach der ersten Kanne speichern.
+        v=Reload(v);Require(v.S.Water.Total==12&&v.Player.Jobs.Any(j=>j is {PourLeft:6,NeedCap:6}),"Nur die offene Kanne nach Laden");  // ↳ Keine erneute Bewilligung der gesamten achtzehn Liter.
+        v.F.Find(plot.Id)!.Soil.SetMoisture(40);Drain(v);Require(v.S.Water.Total==14&&v.Game.Wet(v.F.Find(plot.Id)!),"Restgabe bei kleinerem Bedarf");  // ↳ Nur die fehlenden zwei Liter nachgießen.
+        Console.WriteLine("OK BEDARFSGRENZE · Gartenkraft nach Laden 6 l, zwei Kannen mit 12 l und 2 l statt 18 l bei geringerem Bedarf");  // ↳ Den Nachweis der weiteren Ausführung getrennt ausgeben.
+    }  // ↳ Ende der Übergabeprüfung.
+    static async Task CareGuard(){  // ↳ Die Freigabe gilt ausschließlich für Pflegewege aus der Tagesplanung.
+        var v=Garden();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Drei unterschiedlich trockene Radieschenbeete ohne echten Dienst.
+        BloomTicket Path()=>v.Brain.Prepare(new("botany.route",0))!;  // ↳ Jede Probe mit einer frischen Auswahl beginnen.
+        void Set(CareRouteLimits? bounds)=>Require(v.ConfigureMind("botany",new(Assistance.Decision){Care=bounds}).Ok,"Pflegegrenzen speichern");  // ↳ Echte Berechtigungen und Entwertung verwenden.
+        var full=v.PlanMorning(v.MorningSettings);var exact=new CareRouteLimits(full.Water,(int)Math.Ceiling(full.Minutes));  // ↳ Kleinste ganze Minutenzahl für die vollständige Vorschau.
+        var before=ValleyStore.Encode(v);  // ↳ Fehlende Freigaben dürfen ältere Höfe nicht umstellen.
+        foreach(var bad in new CareRouteLimits[]{new(-1),new(.001m),new(84.01m),new(null,-1),new(null,1441)})  // ↳ Ungültige Präzision, Mengen und Zeiten abweisen.
+            Require(!v.ConfigureMind("botany",new(){Care=bad}).Ok,"Unzulässige Pflegegrenze");  // ↳ Keine stille Korrektur beim Speichern.
+        Require(!v.ConfigureMind("world",new(){Care=exact}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Kein fremder Bereich und keine Mutation");  // ↳ Verkauf und eigene Tagespflege bleiben getrennt.
+        Set(exact);var whole=Path();Require(whole.Available&&whole.State.Options.Any(o=>o.Id=="all"),"Genau ausreichender Rahmen");  // ↳ Grenzwerte einschließlich der zulässigen gesamten Gießmenge.
+        var answer=await v.Brain.AskLocal(whole,Device,Free,service:service);Require(answer.FromModel&&answer.Choice=="all","Gesamtrunde im Vergleich");  // ↳ Spätere Antwort auf eine ehemals gültige Anfrage.
+        Set(new(0));var none=Path();  // ↳ Nur wasserfreie Wege erlauben.
+        Require(!none.Available&&none.State.Block.Contains("Pflegegrenzen")&&!(await v.Brain.AskLocal(none,Device,Free,service:service)).FromModel&&echo.Runs==1,"Kein Versand bei Wassersperre");  // ↳ Der Dienst erfährt keine gesperrte Auswahl.
+        var hand=Reload(v);Require(hand.StartMorning(hand.PlanMorning(hand.MorningSettings)).Ok,"Manuelle Morgenrunde bleibt frei");  // ↳ Die ausdrücklich gestartete Handarbeit ist unabhängig.
+        Set(exact);Require(!v.Brain.ApplyAnswer(whole,answer).Ok&&!v.Brain.Commit(whole,whole.Selected).Ok&&!v.Busy,"Alte Antwort nach Wiederfreigabe");  // ↳ Auch mit gleichen Werten bleibt der alte Vorschlag verbraucht.
+        foreach(var tighter in new[]{exact with{Minutes=exact.Minutes-1},exact with{Water=full.Water-.01m}}){  // ↳ Zeit und Liter getrennt um jeweils eine Stufe unterschreiten.
+            Set(tighter);var shortPath=Path();Require(shortPath.Available&&shortPath.State.Options.All(o=>o.Id!="all")&&!v.Brain.Choose(shortPath,"all").Ok,"Nur kürzere Wege im Rahmen");  // ↳ Kein Umgehen der Grenze durch eigene Auswahl.
+            var reply=await v.Brain.AskLocal(shortPath,Device,Free,service:service);  // ↳ Tatsächlich an den Prüfdienst übergebene Auswahl auslesen.
+            Require(reply.FromModel&&!echo.Last.Contains("\"all\"")&&!v.Busy,"Keine Gesamtrunde im Modellauftrag");  // ↳ Weder als Wahl noch als Vorgabe durchreichen.
+        }  // ↳ Ende der getrennten Prüfungen.
+        Set(exact);v=Reload(v);var first=Path();var second=Path();decimal stock=v.S.Water.Well+v.S.Water.Can;  // ↳ Nach dem Laden zwei zeitgleich vorbereitete Übernahmen prüfen.
+        Require(v.Policy("botany").Care==exact&&v.Brain.Choose(first,"all").Ok&&v.Brain.Commit(first,"all").Ok&&!v.Brain.Commit(second,second.Selected).Ok,"Nur ein freigegebener Pflegeweg");  // ↳ Die erste Bestätigung bindet die Mengen.
+        Set(new(0));v=Reload(v);  // ↳ Ein Widerruf darf eine bereits bestätigte Pflege nicht doppeln oder kürzen.
+        var water=v.Player.Jobs.Where(j=>j.Tool=="water").ToArray();Require(water.Length==3&&water.Sum(j=>j.NeedCap)==full.Water&&water.All(j=>j.DoseLitres==0),"Einzelmengen im Auftrag");  // ↳ Die genehmigte Obergrenze ersetzt nicht den aktuellen Bedarf.
+        var damp=Reload(v);int n=0;foreach(var bed in damp.F.Tiles)bed.Soil.SetMoisture(n++==0?80:40);  // ↳ Ein Beet braucht keine Gabe mehr und zwei deutlich weniger als beantragt.
+        var actual=damp.F.Tiles.Sum(t=>Irrigation.Missing(t));Require(actual>0&&actual<full.Water&&damp.Player.Jobs.Sum(damp.WaterRequired)==actual,"Gesunkener Wasserbedarf in der Vorschau");  // ↳ Der aktuelle Bedarf beschränkt auch den Arbeitsplan.
+        Drain(damp);Require(stock-damp.S.Water.Well-damp.S.Water.Can==actual&&damp.F.Tiles.All(damp.Game.Wet),"Nur die nötige Restmenge nach dem Laden");  // ↳ Ein inzwischen feuchtes Beet nicht nochmals gießen.
+        var manual=Reload(v);var run=GardenRun.Begin(manual)!;Require(run.SetLitres(1)&&run.Apply(manual).Ok,"Eigene Literwahl");  // ↳ Die bewusste Umplanung ist ein neuer Handauftrag.
+        Require(Reload(manual).Player.Jobs.Any(j=>j is {Tool:"water",DoseLitres:1,NeedCap:null}),"Feste Handmenge ohne Bedarfsgrenze");  // ↳ Keine alte Begrenzung auf eine ausdrückliche Handgabe übertragen.
+        var badJob=Reload(v);int index=badJob.Player.Jobs.FindIndex(j=>j.Tool=="water");  // ↳ Gezielt den gespeicherten ersten Gießauftrag verändern.
+        badJob.Player.Jobs[index]=badJob.Player.Jobs[index] with{DoseLitres=2};Reject(badJob,"Bedarfsgrenze an selbst gewählter fester Gabe");  // ↳ Mischformen aus Auftrag und Dosis abweisen.
+        foreach(var bed in v.F.Tiles)bed.Soil.SetMoisture(0);  // ↳ Der Bedarf steigt zwischen Bestätigung und Eintreffen.
+        var review=GardenRun.Begin(v)!;Require(review.Supplied==0&&review.Stops.Sum(s=>s.Applied)==full.Water,"Unvollständige Bedarfsdeckung im Arbeitsplan");  // ↳ Kein trockenes Beet als versorgt zählen, wenn die Grenze nur einen Teil deckt.
+        Drain(v);Require(stock-v.S.Water.Can-v.S.Water.Well==full.Water&&!Path().Available,"Auch bei höherem Bedarf nur die bestätigte Menge");  // ↳ Kein heimliches Nachgießen bei der Ausführung.
+        var weed=Garden();weed.F.Tiles.First().Weed=true;  // ↳ Jäten trotz ausgeschalteter Wassernutzung erlauben.
+        Require(weed.SaveMorningSettings(new(CareWater.Aus)).Ok&&weed.ConfigureMind("botany",new(){Care=new(0)}).Ok,"Nur Jäten vorbereiten");  // ↳ Die eigene Morgenregel bleibt Grundlage.
+        var dry=weed.Brain.Prepare(new("botany.route",0))!;Require(dry.Available&&weed.Brain.Commit(dry,dry.Selected).Ok&&weed.Player.Jobs.Single().Tool=="weed","Jäten ohne Gießwasser");  // ↳ Null ist ein zulässiger Wasserrahmen.
+        var broken=Reload(v);broken.S.Intelligence!.Policies["botany"]=new(){Care=new(-1)};Reject(broken,"Ungültige gespeicherte Wassermenge");  // ↳ Auch beim Laden und Speichern gilt dieselbe Regel.
+        Console.WriteLine($"OK KI-PFLEGEGRENZE · {full.Water:0.00} l, Zeit, Teilwege, Sperre vor Versand, Widerruf, Handrunde, Laden und veränderter Bedarf");  // ↳ Die unabhängige Freigabe der Pflegewege belegen.
+    }  // ↳ Ende der Pflegefreigabe.
+    static async Task TourGuard(){  // ↳ Alle Tourgrenzen vor Versand, Auswahl und tatsächlicher Beauftragung prüfen.
+        var v=Yard();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Verschiedene Waren verhindern eine anonyme Gesamtabnahme.
+        void Limits(TourLimits? limits)=>Require(v.ConfigureMind("logistics",new(Assistance.Decision){Tour=limits}).Ok,"Tourgrenze speichern");  // ↳ Dieselbe Freigabe wie im Fenster.
+        BloomTicket Plan()=>v.Brain.Prepare(new(DispatchPlanner.Key,0))!;  // ↳ Immer den aktuellen Hof prüfen.
+        var old=Plan();var all=v.CompareSales(new(0,Valley.Village,1)).Options;  // ↳ Direkter Handel als unabhängige Vergleichsgrundlage.
+        var best=all.OrderByDescending(o=>o.Value).First();int buyer=best.Buyers.First(n=>n is >=2 and <=5);  // ↳ Ein tatsächlich erreichbarer Empfänger.
+        var exact=new TourLimits(1,best.Required,best.Value,15).WithBuyer(buyer,true);  // ↳ Genau eine zulässige Route am Grenzwert.
+        Require(!v.ConfigureMind("market",new(){Tour=exact}).Ok&&!v.ConfigureMind("logistics",new(){Tour=new(Excluded:16)}).Ok,"Fremde Grenzen");  // ↳ Nur die Logistik darf mit gültigen Haushalten speichern.
+        foreach(var block in new[]{exact with{Excluded=15},exact with{Minutes=best.Required-1},exact with{Minimum=best.Value+.01m}}){  // ↳ Empfänger, Rückkehrreserve und Centgrenze einzeln prüfen.
+            Limits(block);var denied=Plan();  // ↳ Keine unerlaubte Option an den Dienst.
+            Require(!denied.Available&&denied.State.Block.Contains("Tourgrenzen")&&!(await v.Brain.AskLocal(denied,Device,Free,service:service)).FromModel&&echo.Runs==0,"Grenze vor Modellanfrage");  // ↳ Keine künstliche Zusage.
+        }  // ↳ Die normale Verkaufsauswahl bleibt zugänglich.
+        Limits(null);Require(!v.Brain.Commit(old,old.Selected).Ok&&v.CompareSales(new(0,Valley.Village,1)).Options.Count==all.Count,"Veralteter Auftrag und Handverkauf");  // ↳ Kein Wiederaufleben nach Widerruf.
+        Limits(exact);v=Reload(v);var tour=Plan();var second=Plan();decimal money=v.F.Money;  // ↳ Zwei Anfragen nach Laden derselben Grenze.
+        Require(v.Policy("logistics").Tour==exact&&tour.Pick?.Total==best.Value&&v.Brain.Commit(tour,tour.Selected).Ok&&!v.Brain.Commit(second,second.Selected).Ok,"Nur ein bestätigter Weg");  // ↳ Gleichheit erlauben und Doppelbindung verhindern.
+        Limits(new(Excluded:15));v=Reload(v);Drain(v);  // ↳ Bereits angenommene Tour führt trotz Sperre zur Übergabe.
+        Require(v.F.Money==money+best.Value&&v.Stock==5&&v.Pantry(buyer)==1,"Eine Lieferung nach erneuter Sperre");  // ↳ Betrag und tatsächlicher Empfänger.
+        Require(v.Finish().Ok&&Reload(v).Policy("logistics").Tour?.Excluded==15,"Tourgrenzen über Nacht");  // ↳ Kein Verlust der Freigabe im Tageswechsel.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Reale Behandlung mit sichtbarem Befall.
+        var nurse=new Intention("botany.nurse",0,bed.Id);var open=garden.Brain.Prepare(nurse)!;  // ↳ Kurzweg im Bereich Bloom Botany.
+        Require(open.Available&&garden.ConfigureMind("logistics",new(Permission:Authority.Read)).Ok,"Pflegeweg sperren");  // ↳ Nur die Logistik sperren.
+        var closed=garden.Brain.Prepare(nurse)!;  // ↳ Nach Widerruf auch neu geöffnete Aufträge abweisen.
+        Require(!closed.Available&&closed.State.Block.Contains("Logistics")&&!garden.Brain.Commit(open,open.Selected).Ok&&  // ↳ Beide Schnellzugriffe gesperrt.
+            garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok,"Manuelle Behandlung bleibt möglich");  // ↳ Keine Sperre der direkten Pflege.
+        Console.WriteLine("OK KI-TOURFREIGABE · Stück, Zeitreserve, Cent, Haushalt, keine Modellanfrage, Widerruf, Laden, Tageswechsel und manuelle Pflege");  // ↳ Ohne persönliche Daten.
+    }  // ↳ Grenzen im selben Hof wie die Ausführung prüfen.
     static void Logistics(){  // ↳ Definiert die Aktion Logistics
         var v=Yard();  // ↳ Initialisiert v mit Yard()
         var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
@@ -435,6 +662,38 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
     }  // ↳ Ende von Trail
 
     // Every model-enabled decision sends a compact, anonymous context with its own task.
+    static async Task ModuleGuards(List<(Valley world,Intention ask)> cases){  // ↳ Dieselben Spielaufträge zusätzlich unter eingeschränkten Rechten versuchen.
+        var yard=Yard();var hub=yard.Brain;yard.ConfigureMind("logistics",new(Assistance.Decision));  // ↳ Zwei mögliche Touren vorbereiten.
+        var tour=hub.Prepare(new(DispatchPlanner.Key,0))!;  // ↳ Vor einer eigenen Auswahl entsteht ein lokaler Auftrag.
+        var answer=await hub.AskLocal(tour,Device,Free,service:new MindService(new Probe()));  // ↳ Geprüfte Antwort zunächst zurückhalten.
+        string other=tour.State.Options.First(x=>x.Id!=answer.Choice).Id;  // ↳ Der Hof zieht bewusst eine andere Tour vor.
+        Require(answer.FromModel&&hub.Choose(tour,other).Ok&&!hub.ApplyAnswer(tour,answer).Ok&&tour.Selected==other&&!yard.Busy,"Späte Antwort ersetzt Handwahl");  // ↳ Keine Überschreibung oder Buchung.
+        Require(hub.Choose(tour,answer.Choice).Ok&&hub.Choose(tour,other).Ok,"Erneute Handwahl gesperrt");  // ↳ Freie Entscheidung vor dem Bestätigen erhalten.
+        var orders=cases.ToList();orders.Add(Context());orders.Add((Garden(),new("botany.route",0)));  // ↳ Tagesentscheide, Anfragen, Gespräche und Pflegewege.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Eine echte Pflegeentscheidung ergänzen.
+        orders.Add((garden,new("botany.nurse",0,bed.Id)));orders.Add((Valley.Create(263),new("dynamics.outing",0)));  // ↳ Einzelbeet und Dorfweg.
+        foreach(var (v,ask) in orders){  // ↳ Freigaben immer am jeweiligen Hof prüfen.
+            var brain=v.Brain;var ticket=brain.Prepare(ask)!;string id=ticket.Spec.Module;var policy=v.Policy(id);  // ↳ Ursprüngliche Freigabe merken.
+            var copy=Reload(v);Require(ticket.Available&&!copy.Brain.Commit(ticket,ticket.Selected).Ok,"Alte Anfrage nach Laden "+ask.Action);  // ↳ Fremde Sitzung zurückweisen.
+            foreach(var permission in new[]{Authority.Read,Authority.Propose}){  // ↳ Ohne Ausführungsrecht bleibt die Vorschau unverbindlich.
+                Require(v.ConfigureMind(id,policy with{Permission=permission}).Ok,"Recht setzen "+id);  // ↳ Die reguläre Hofeinstellung ändern.
+                var denied=brain.Prepare(ask)!;var before=ValleyStore.Encode(v);  // ↳ Unmittelbar vor der versuchten Bestätigung sichern.
+                Require(!brain.Commit(denied,denied.Selected).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Gesperrte Ausführung "+ask.Action);  // ↳ Keine Wirkung trotz direktem Aufruf.
+            }  // ↳ Beide beschränkten Rollen prüfen.
+            Require(v.ConfigureMind(id,policy).Ok&&!brain.Commit(ticket,ticket.Selected).Ok,"Alte Zustimmung nach Widerruf "+ask.Action);  // ↳ Wiedererteilung wirkt nur auf neue Aufträge.
+            var overnight=brain.Prepare(ask)!;Require(v.Finish().Ok&&!brain.Commit(overnight,overnight.Selected).Ok,"Vortrag über Nacht "+ask.Action);  // ↳ Der neue Tag braucht neue Daten.
+            if(ask.Action=="dynamics.outing"){  // ↳ Bei gleicher Wahl bleiben Wetter und Beschreibung des Tagesplans unverändert.
+                var plan=copy.Brain.Prepare(ask)!;Require(copy.Brain.Commit(plan,plan.Selected).Ok,"Erste Dorfwahl");  // ↳ Zwei neue Ansichten sollen genau diesen Plan bestätigen.
+            }  // ↳ Nur die erneute gleichlautende Bestätigung prüft die tatsächliche Konkurrenz.
+            var first=copy.Brain.Prepare(ask)!;var second=copy.Brain.Prepare(ask)!;  // ↳ Zwei gleichzeitig geöffnete Entscheidungen am gespeicherten Hof.
+            var fallback=await copy.Brain.AskLocal(first,new(false),Free);  // ↳ Ohne Gerät zählt allein der Spielkern.
+            Require(!fallback.FromModel&&copy.Brain.ApplyAnswer(first,fallback).Ok&&copy.Brain.Commit(first,first.Selected).Ok,"Kernentscheidung "+ask.Action);  // ↳ Eine ausdrückliche Zustimmung.
+            var saved=ValleyStore.Encode(copy);  // ↳ Den Zustand direkt nach der Bestätigung festhalten.
+            Require(!copy.Brain.Commit(first,first.Selected).Ok,"Wiederholte Zustimmung "+ask.Action);  // ↳ Auch der schon verwendete Vorgang bleibt gesperrt.
+            Require(!copy.Brain.Commit(second,second.Selected).Ok&&saved.SequenceEqual(ValleyStore.Encode(copy)),"Doppelte Zustimmung "+ask.Action);  // ↳ Auch identische Vorgänge dürfen nicht zweimal wirken.
+        }  // ↳ Jede Fallgruppe durchläuft dieselben Sperren.
+        Console.WriteLine($"OK AUFTRAGSGRENZEN · {orders.Count} Entscheidungen, Handwahl, Lesen, Vorschläge, Widerruf, Tageswechsel, Laden und konkurrierende Zustimmung ohne Gerät");  // ↳ Prüfumfang benennen.
+    }  // ↳ Rechteprüfung beenden.
     static async Task Protocol(){  // ↳ Definiert Protocol mit Rückgabetyp Task
         var echo=new Probe();var service=new MindService(echo);  // ↳ Initialisiert echo mit ein neues Objekt vom Typ Probe
         var cases=new List<(Valley world,Intention ask)>();  // ↳ Initialisiert cases mit ein neues Objekt vom Typ List<(Valley world,Intention ask)>
@@ -461,6 +720,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
             Require(world.Brain.ApplyAnswer(t,answer).Ok&&t.Selected==answer.Choice,"Antwort angewendet "+ask.Action);  // ↳ Prüft world.Brain.ApplyAnswer(t,answer…
             largest=Math.Max(largest,System.Text.Encoding.UTF8.GetByteCount(echo.Last));  // ↳ Setzt largest auf den größeren Wert aus (largest,System.Text.Encoding.UTF8…
         }  // ↳ Ende von Protocol
+        await ModuleGuards(cases);  // ↳ Freigaben derselben Höfe und weiterer Bedienwege absichern.
         Console.WriteLine($"OK MODELLAUFTRÄGE · {cases.Count} neue Entscheidungen · eigener Auftrag je Aktion, größter Kontext {largest} Byte im kleinsten Budget, keine Namen, geprüfte Antwort");  // ↳ Gibt $"OK MODELLAUFTRÄGE · {cases… aus
     }  // ↳ Ende von Protocol
     sealed class Probe:ILocalInference  // ↳ Definiert die Klasse Probe mit ILocalInference

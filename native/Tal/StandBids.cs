@@ -43,6 +43,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Auswertung der aktuellen Angebote.
     long accountSerial;  // ↳ Eine echte Gesprächsabsage ändert das Gedächtnis auch ohne Warenbewegung.
     int explainedBid;  // ↳ Merkt den Haushalt, dessen Stückgebot im Vergleich geöffnet ist.
+    internal bool BidTasteShown=>bidRows?.Any(p=>p.Label.StartsWith("Geschmack der Ladung "))==true;  // ↳ Die Bedienprobe liest dieselbe Preiszerlegung wie das geöffnete Gebot.
     IReadOnlyList<PricePart>? bidRows;  // ↳ Nutzt die Preiszeilen nur für die unveränderte Auswahl im pausierten Handel.
     internal (int Person,int Units,decimal Unit,decimal? Total) BidView=>  // ↳ Macht die tatsächlich angezeigte Rechnung der Bedienprobe zugänglich.
         (explainedBid,App.Amount,bidRows?.Sum(p=>p.Amount)??0,personal.GetValueOrDefault(explainedBid)?.Price);  // ↳ Trennt die Preisgrenze von einer möglichen eigenen Vorgabe.
@@ -135,7 +136,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Gebotsaufschlüsselung.
     // A frozen store only recomputes paths when the offer or the farm changes.
     // Ship always validates again, including the buyer, amount and route.
-    void AcceptSale(Trade offer){  // ↳ Beide Ansichten verwenden dieselbe Freigabe und denselben Rückweg bei geänderter Ware.
+    void AcceptSale(Trade offer)=>OfferAfterCheck(offer,()=>ReleaseSale(offer));  // ↳ Freie Ware sofort, betroffene Vertragsware erst nach bewusster Entscheidung.
+    void ReleaseSale(Trade offer){  // ↳ Beide Ansichten verwenden dieselbe Freigabe und denselben Rückweg bei geänderter Ware.
         var result=V.Ship(offer,out bool changedLots);  // ↳ Der Kern prüft die ursprünglich gezeigte Entnahme und das aktuelle Gebot.
         if(App.Act(result)){  // ↳ Nur nach wirksamer Bestätigung zur Fahrt wechseln.
             App.Open("");View.Track(offer.Staff?V.Helper:V.Player);return;  // ↳ Der Verkäufer bleibt während der Fahrt im Blick.
@@ -362,7 +364,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:bid.Person==leadBuyer,size:17,control:"Zusage "+bid.Person);  // ↳ Übergibt (offer!=null)?null:"Derzeit kein gültiges…
             Button(1180,y+61,228,43,"Verhandeln",()=>BeginTalk(stall.Id,bid.Person,unit),  // ↳ Bietet „Verhandeln“ als Aktion an
                 blocked:!valid?"Preis prüfen. Leer lassen oder einen gültigen Stückpreis eingeben.":  // ↳ Übergibt !valid?"Preis prüfen. Leer lassen oder…
-                    !V.Policy("market").CanRead?"Spielmenü → Bloom Intelligence → Bloom Market einschalten.":null,  // ↳ Ergänzt die Argumente von Button
+                    !V.Policy("market").CanRead?"Spielmenü → Bloom Intelligence → Bloom Market einschalten.":  // ↳ Die allgemeine Sperre hat Vorrang vor der einzelnen Auswahl.
+                    V.Policy("market").Limits?.Allows(bid.Person)==false?"Bloom Market → Hofgrenzen. Verhandeln für diesen Haushalt einschalten.":null,  // ↳ Nur Verhandlungen sperren, nicht den gewöhnlichen Handverkauf.
                 control:"Verhandeln "+bid.Person,advice:offer!=null?$"Etwa {Math.Ceiling(offer.Minutes)} Min. · Zwei Gegenangebote möglich.":"Preis besprechen oder Grund der Absage prüfen.");  // ↳ Übergibt "Verhandeln "+bid.Person
         }  // ↳ Ende von Schleife über standBids
     }  // ↳ Ende von CompareOffers

@@ -6,7 +6,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Visual queue for the current visit only. The authoritative, filterable history
     // remains in the save. Reading and deferring have deliberately different effects.
     readonly Queue<Bulletin> pendingCards=[];  // ↳ Initialisiert pendingCards mit []
-    readonly HashSet<(int day,int minute,string path,string text)> presented=[];  // ↳ Initialisiert presented mit []
+    readonly HashSet<(int day,int minute,int site,BulletinKind kind,string path,string text)> presented=[];  // ↳ Initialisiert presented mit []
     Bulletin? announcement;  // ↳ Legt announcement vom Typ Bulletin? an
     Opportunity? unlocked;  // ↳ Legt unlocked vom Typ Opportunity? an
     float cardAge;  // ↳ Legt cardAge vom Typ float an
@@ -22,12 +22,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Also for a notice the core wrote in the moment it happened, such as a staff warning.
     internal void Present(Bulletin n){  // ↳ Definiert die Aktion Present
         if(n.Read||n.Path==""||n.Count!=1||n.Kind==BulletinKind.Farm||  // ↳ Beendet den Aufruf, falls n.Read||n.Path==""||n.Count!=1||n.Kind=…
-            !presented.Add((n.Day,n.Minutes,n.Path,n.Text)))return;  // ↳ Ergänzt die Bedingung n.Read||n.Path==""||n.Count!=1||n.Kind=…
+            !presented.Add((n.Day,n.Minutes,n.Site,n.Kind,n.Path,n.Text)))return;  // ↳ Ergänzt die Bedingung n.Read||n.Path==""||n.Count!=1||n.Kind=…
         if(pendingCards.Count<6)pendingCards.Enqueue(n);  // ↳ Ruft pendingCards.Enqueue mit n auf, falls pendingCards.Count<6
     }  // ↳ Ende von Present
     static string NoticeSymbol(Bulletin notice)=>notice.Kind switch{  // ↳ NoticeSymbol liefert den passenden Fall für notice.Kind
+        BulletinKind.Market when notice.Path=="season"=>"leaf",  // ↳ Die neue Jahreszeit trägt das Blatt des Hofzeichens (BP-103.18).
         BulletinKind.Warning=>"warn",BulletinKind.Harvest=>"harvest",BulletinKind.Market=>"cash",  // ↳ Für BulletinKind.Warning gilt "warn"
-        BulletinKind.Honour=>notice.Text.StartsWith("Jahr ")?"book":"star",  // ↳ Für BulletinKind.Honour gilt je nach notice.Text.StartsWith… entweder "book" oder "star"
+        BulletinKind.Honour=>notice.Text.StartsWith("Jahr ")?"book":notice.Path!="skills"?"star":notice.Text.StartsWith("Freigeschaltet")?"unlock":"up",  // ↳ Jahresseite, Auszeichnung, Freischaltung oder neue Fertigkeitsstufe.
         BulletinKind.Supply=>notice.Path=="water"?"drop":"supply",  // ↳ Für BulletinKind.Supply gilt je nach notice.Path=="water" entweder "drop" oder "supply"
         BulletinKind.Discovery=>notice.Path switch{  // ↳ Für BulletinKind.Discovery gilt den passenden Fall für notice.Path
             "seeds" or "sow" or "plants"=>"sow","harvest"=>"harvest","water"=>"water",  // ↳ Für "seeds" or "sow" or… gilt "sow"
@@ -36,6 +37,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "inventory" or "stock"=>"supply",_=>"unlock"  // ↳ Für "inventory" or "stock" gilt "supply"
         },_=>"post"  // ↳ Ende von NoticeSymbol
     };  // ↳ Ende von NoticeSymbol
+    // Hofpost zur neuen Jahreszeit (BP-103.18): „Sommer im Tal · Saisonware bringt im Dorf …“.
+    static (string Title,string Body) SeasonNote(Bulletin n){  // ↳ Trennt Titel und Text der Meldung.
+        var part=n.Text.Split(" · ",2);  // ↳ Der Kern schreibt den Titel vor den ersten Trenner.
+        return part.Length==2?(part[0],part[1]):("Jahreszeit",n.Text);  // ↳ Ohne Trenner bleibt der ganze Text als Inhalt.
+    }  // ↳ Ende von SeasonNote
+    // Zeilen, die der Text einer Meldung zur Jahreszeit auf der Karte braucht. Dieselbe Umbruchregel wie Paragraph
+    // mit Schriftgröße 15 auf 368 Pixeln. Die Clientprobe misst damit alle vier Jahreszeiten gegen die vier Zeilen der Karte.
+    internal int SeasonLines(Bulletin n)=>Rows(SeasonNote(n).Body,368,15).Count;  // ↳ Zählt umbrochene Zeilen ohne zu zeichnen, mit demselben Umbruch wie Paragraph.
+    Bulletin? LatestNotice(Bulletin card){  // ↳ Eine Wiederholung aktualisiert die offene Karte ohne Neustart der Anzeigedauer.
+        if(!V.BulletinEnabled(card.Kind))return null;  // ↳ Stumm geschaltete Gruppen bleiben im Verlauf.
+        if(App.News.Contains(card))return card;  // ↳ Unveränderte Einträge direkt verwenden.
+        return App.News.FirstOrDefault(n=>!n.Read&&n.Count>card.Count&&card.SameNotice(n));  // ↳ Gelesene, erledigte und verdrängte Einträge verwerfen.
+    }  // ↳ Ende der Zusammenführung.
     void BulletinCard(){  // ↳ Definiert die Aktion BulletinCard
         // Karten warten hinter Werkzeug, Fenster und Arbeit. Was sich in der Wartezeit erledigt, entfällt
         // und kehrt nicht zurück. Der Verlauf unter Mehr › Nachrichten behält jede Meldung.
@@ -50,46 +64,54 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung pendingCards.Any(card=>!V…
         }  // ↳ Ende von Bedingung stamp!=cardStamp
         if(App.Panel!=""||App.Tool!="look"||App.Drawing||V.Busy||App.WakeTime>0||flyout!=""||App.ResumeDraft!=null)return;  // ↳ Beendet den Aufruf, falls App.Panel!=""||App.Tool!="look"||App…
-        if(announcement is {} prior&&(!App.News.Contains(prior)||!V.BulletinEnabled(prior.Kind)))announcement=null;  // ↳ Setzt announcement auf null, falls announcement is {} prior&&(!App.News…
-        while(announcement==null&&pendingCards.TryDequeue(out var next)){  // ↳ Wiederholt den Block, solange announcement==null&&pendingCards…
-            if(!App.News.Contains(next)||!V.BulletinEnabled(next.Kind)||!V.StillCurrent(next))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !App.News.Contains(next)||!V…
+        if(announcement is {} prior)announcement=LatestNotice(prior);  // ↳ Die sichtbare Karte aktualisieren oder entfernen.
+        while(announcement==null&&pendingCards.TryDequeue(out var queued)){  // ↳ Wiederholt den Block, solange announcement==null&&pendingCards…
+            if(LatestNotice(queued) is not {} next||!V.StillCurrent(next))continue;  // ↳ Nur aktuelle, ungelesene Hinweise anzeigen.
             announcement=next;  // ↳ Setzt announcement auf next
             unlocked=V.Possibilities().FirstOrDefault(e=>e.Key==next.Path);  // ↳ Setzt unlocked auf den ersten Treffer oder den Standardwert aus V.Possibilities()
             cardAge=0;  // ↳ Setzt cardAge auf 0
         }  // ↳ Ende von while-Schleife
         if(announcement is not {} n)return;  // ↳ Beendet den Aufruf, falls announcement is not {} n
         bool fresh=n.Kind==BulletinKind.Discovery,honour=n.Kind==BulletinKind.Honour,staff=n.Path=="crew";  // ↳ Legt fresh, honour, staff vom Typ bool an
+        bool season=n.Kind==BulletinKind.Market&&n.Path=="season";  // ↳ Karte zur neuen Jahreszeit mit eigenem Titel und Weg zum Talboten.
+        int tall=season?214:192,row=season?164:142;  // ↳ Die Jahreszeit braucht vier Textzeilen, die Schaltflächen rücken dafür nach unten.
         float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
         var origin=new Vector2(ScreenSize.X-429*z,114*z);  // ↳ Initialisiert origin mit ein neues Objekt vom Typ Vector2
-        var bounds=new Rect2(origin,new Vector2(411,192)*z);  // ↳ Initialisiert bounds mit ein neues Objekt vom Typ Rect2
+        var bounds=new Rect2(origin,new Vector2(411,tall)*z);  // ↳ Fläche der Karte einschließlich ihrer Schaltflächen.
         if(hits.Any(a=>a.rect.Intersects(bounds))||dead.Any(d=>d.Intersects(bounds)))return;  // ↳ Beendet den Aufruf, falls hits.Any(a=>a.rect.Intersects(bounds)…
         if(!bounds.HasPoint(GetLocalMousePosition())&&!HasCursor)cardAge+=elapsed;  // ↳ Ergänzt cardAge um elapsed, falls !bounds.HasPoint(GetLocalMousePosition()…
         if(cardAge>=11){announcement=null;return;}  // ↳ Führt den Zweig aus, wenn cardAge>=11
         BeginBlock(origin,z);  // ↳ Ruft BeginBlock auf
         var tone=n.Warning?Warning:fresh||honour?Ochre:Ice;  // ↳ Initialisiert tone mit je nach n.Warning entweder Warning oder fresh||honour?Och…
-        Card(0,0,411,192,Pine,18);  // ↳ Ruft Card auf
+        Card(0,0,411,tall,Pine,18);  // ↳ Zeichnet die Karte in ihrer Höhe.
         if(fresh&&!StylePrefs.Still&&cardAge<Botanical.UnlockTime)  // ↳ Ruft Frame auf, falls fresh&&!StylePrefs.Still&&cardAge<Botani…
-            Frame(new(0,0,411,192),new Color(Ochre,Mathf.Sin(Mathf.Pi*cardAge/Botanical.UnlockTime)),18,3);  // ↳ Ruft Frame auf
+            Frame(new(0,0,411,tall),new Color(Ochre,Mathf.Sin(Mathf.Pi*cardAge/Botanical.UnlockTime)),18,3);  // ↳ Rahmt die Karte in ihrer Höhe.
         Sign(NoticeSymbol(n),34,39,37,tone);  // ↳ Ruft Sign auf
         var entry=honour?HonourNote(n):default;  // ↳ Initialisiert entry mit je nach honour entweder HonourNote(n) oder default
-        T(fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():"NACHRICHT",64,21,317,14,tone);  // ↳ Ruft T auf
-        T(honour?entry.Title:staff?"Personal":unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Ruft T auf
+        var turn=season?SeasonNote(n):default;  // ↳ Titel und Text der Jahreszeit stehen vor und hinter „ · “.
+        T((fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():season?"JAHRESZEIT":"NACHRICHT")+(n.Count>1?" × "+n.Count:""),64,21,317,14,tone);  // ↳ Jahreszeit mit eigenem Kopf, gleichlautende Hinweise als einmalige Karte mit Anzahl.
+        T(honour?entry.Title:staff?"Personal":season?turn.Title:unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Ruft T auf
         var page=honour?HonourCard(entry):default;  // ↳ Initialisiert page mit je nach honour entweder HonourCard(entry) oder default
-        string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:n.Text;  // ↳ Initialisiert reason mit je nach fresh&&unlocked!=null entweder unlocked.Reason oder honour?page…
+        string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:season?turn.Body:n.Text;  // ↳ Initialisiert reason mit je nach fresh&&unlocked!=null entweder unlocked.Reason oder honour?page…
         string why=honour?page.Line:staff?"Im Fenster Personal siehst du Schichten, Urlaub und Löhne.":unlocked?.Detail??"";  // ↳ Initialisiert why mit je nach honour entweder page.Line oder staff?"Im Fenster…
-        Paragraph(reason,21,80,368,Milk,2,16,19);  // ↳ Ruft Paragraph auf
-        T(why.Split(". ")[0],21,121,368,15,Sub);  // ↳ Ruft T auf
-        Button(20,142,221,36,"Ansehen",()=>{  // ↳ Bietet „Ansehen“ als Aktion an
+        if(season)Paragraph(reason,21,78,368,Milk,4,15,19);  // ↳ Saisonware und Fachmarkt bekommen vier Zeilen, eine Zusatzzeile entfällt.
+        else{  // ↳ Alle übrigen Karten behalten ihre zwei Zeilen und die Zusatzzeile.
+            Paragraph(reason,21,80,368,Milk,2,16,19);  // ↳ Ruft Paragraph auf
+            T(why.Split(". ")[0],21,121,368,15,Sub);  // ↳ Ruft T auf
+        }  // ↳ Ende der Textzeilen
+        Button(20,row,221,36,"Ansehen",()=>{  // ↳ Bietet „Ansehen“ als Aktion an
             announcement=null;  // ↳ Setzt announcement auf null
             App.UpdateGuidance(()=>V.Acknowledge(n));  // ↳ Ruft App.UpdateGuidance mit ()=>V.Acknowledge(n) auf
             if(honour)OpenChronicle(n);  // ↳ Ruft OpenChronicle mit n auf, falls honour
             else if(staff)OpenStaff();  // ↳ Sonst gilt die Bedingung staff
+            else if(season)App.Open("paper");  // ↳ Der Talbote nennt am ersten Tag der Jahreszeit dieselbe Saisonware.
             else if(fresh&&V.Possibilities().Any(e=>e.Key==n.Path&&e.Ready))Launch(n.Path);  // ↳ Sonst gilt die Bedingung fresh&&V.Possibilities().Any(e=>e.Key==n…
             else if(n.Site!=0&&V.By(n.Site)!=null)App.Inspect(n.Site,true);  // ↳ Sonst gilt die Bedingung n.Site!=0&&V.By(n.Site)!=null
+            else if(n.Path=="events")App.Open("events");  // ↳ Markttag und Wanderhändler führen in den Dorfkalender (BP-088.01).
             else if(Valley.NoticeChain(n.Path) is {} chain)OpenChain(chain:chain);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain
             else OpenJourney(n.Path);  // ↳ Führt den Alternativzweig aus
         },true,size:17,control:"Meldung ansehen",advice:reason+" "+why);  // ↳ Ende von anonyme Funktion
-        Button(250,142,141,36,"Später",()=>announcement=null,size:17,control:"Meldung später",  // ↳ Bietet „Später“ als Aktion an
+        Button(250,row,141,36,"Später",()=>announcement=null,size:17,control:"Meldung später",  // ↳ Bietet „Später“ als Aktion an
             advice:"Bleibt ungelesen in Mehr › Nachrichten.   "+App.Shortcut("inbox"));  // ↳ Übergibt "Bleibt ungelesen in Mehr › Nachrichten. "…
         EndBlock();  // ↳ Ruft EndBlock auf
     }  // ↳ Ende von BulletinCard

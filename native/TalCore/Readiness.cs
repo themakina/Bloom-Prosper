@@ -133,7 +133,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int empty=g.RequiresContainer?Packs.Empty(Library.Recipes[recipe].Pack):0;  // ↳ Neue und gebürstete Gebinde.
         decimal water=S.Water.Can+S.Water.Well;  // ↳ Initialisiert water mit S.Water.Can+S.Water.Well
         decimal missing=Math.Max(0,g.Cost-F.Money);  // ↳ Initialisiert missing mit den größeren Wert aus (0,g.Cost-F.Money)
-        string block=Player.Jobs.Count>0||Player.Next!=null?"Schließe zuerst deine Arbeit ab.":  // ↳ Initialisiert block mit je nach Player.Jobs.Count>0||Play… entweder "Schließe zuerst… oder slots<=0?"In…
+        string block=RecipeBlock(recipe) is {} locked?locked:  // ↳ Ein Hausrezept vor seiner Küchenstufe nennt zuerst die Stufe (BP-070.08).
+            Player.Jobs.Count>0||Player.Next!=null?"Schließe zuerst deine Arbeit ab.":  // ↳ Initialisiert block mit je nach Player.Jobs.Count>0||Play… entweder "Schließe zuerst… oder slots<=0?"In…
             slots<=0?StoveBlock(w):  // ↳ Ohne Glasheber bleibt die bisherige Meldung.
             MissingPackage(recipe) is {} box?$"Ein Gebinde fehlt · {box.Name}, {box.Container!.Ml} ml.":  // ↳ Ruft MissingPackage mit recipe auf
             missing>0?$"Zum Einkochen fehlen {Euro.Show(missing)}.":  // ↳ Verknüpft die Teilausdrücke mit >
