@@ -132,6 +132,8 @@ public sealed class State  // ↳ Definiert die Klasse State
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
     // Aufgelesenes, noch nicht gesichtetes Fallobst je Baum (BP-034.13). Ohne Eintrag ist die Kiste leer.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WindfallBox>? Windfall;  // ↳ Alte Spielstände bleiben gültig.
+    // Winterruhe der Wild- und Waldbäume je Art (BP-103.04), angelegt mit dem ersten Herbst. Ohne Eintrag gilt der Kalender.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,TreeRest>? WildRest;  // ↳ Alte Spielstände bleiben gültig.
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []

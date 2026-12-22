@@ -350,6 +350,7 @@ wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETT
 saattiefe31|TalCore/SeedSoil.cs|TalTests/SeedSoilTests.cs|Saattiefekern|OK SAATTIEFE ·|Run
 saattiefespiel31|Tal/SeedShopping.cs|Tal/SoilChecks.cs|Saattiefespiel|OK SAATTIEFE IM SPIEL ·|SoilChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
+waldaustrieb31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WALDAUSTRIEB ·|Winters
 winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
 austriebskarte31|Tal/LeafoutMap.cs|Tal/LeafoutChecks.cs|Obstruhespiel|OK AUSTRIEBSKARTE ·|LeafoutChecks
 fallobst31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ·|Example

@@ -781,6 +781,8 @@ Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetsch
 
 Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
 
+> **In Entwicklung auf main** · Auch Wald und Gebüsch ums Tal ruhen über den Winter. Jede Art zählt ihre Kältestunden im Klima am Hof: Das Gebüsch wird zuerst grün, danach der Ahorn, zuletzt die Buchen und der Laubwald in der Ferne. Nach einem Schneewinter treiben die Buchen später aus.
+
 ### Was mache ich mit Fallobst?
 
 Pflückst du reife Früchte eine Woche lang nicht, fallen sie unter den Baum. Spätestens in der ersten Winternacht fällt alles, was noch hängt. Der Tagesbericht meldet es. Unter der Krone liegen die Früchte im Gras, gesunde in der Farbe der Sorte, faule braun. Jede Nacht beginnt ein Teil zu faulen, nach Regen mehr. Nach einigen Nächten ist nichts mehr übrig.

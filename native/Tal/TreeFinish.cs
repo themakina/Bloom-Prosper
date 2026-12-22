@@ -8,6 +8,7 @@ internal static class TreeFinish  // ↳ Definiert die Klasse TreeFinish
     // or a cold autumn shifts the bud window, evergreens bypass this curve.
     // Obstbäume mit beobachteter Winterruhe treiben im Frühling erst nach
     // ihrem Austrieb aus (LeafoutMap, BP-103.04), ohne Eintrag gilt der Kalender.
+    // Wild- und Waldbäume bekommen den Austrieb ihrer Art über wild_leafout.
     public const string Code=SurfaceSet.Detail+"""
         global uniform vec4 bp_focus;
         global uniform vec4 bp_air;
@@ -44,19 +45,27 @@ internal static class TreeFinish  // ↳ Definiert die Klasse TreeFinish
             pigment*=mix(vec3(1.),vec3(.58,.942,.495),shelter);
             return pigment*(.83+.24*cracks)*(1.-.19*wet-.13*base);
         }
-        vec3 phenology(vec2 root){
+        // shift: Anteil des Frühlings bis zum Austrieb aus der Winterruhe, unter 0 gilt der Kalender.
+        // spread: Streuung einzelner Kronen um diesen Tag, im Obstgarten eng, im Wald weiter.
+        vec3 phenology_at(vec2 root,float shift,float spread){
             float early=fract(dot(root,vec2(13.317,23.561)));
             float day=bp_season.y+.29*(early-.47)-bp_weather.z*.18+bp_weather.y*.03;
-            ivec2 cell=ivec2(floor(root))+ivec2(36);
-            if(bp_season.x<.5&&cell.x>=0&&cell.y>=0&&cell.x<72&&cell.y<72){
-                vec4 rest=texelFetch(leafout,cell,0);
-                if(rest.a>.5)day=bp_season.y-rest.r+.06*(early-.5)+bp_weather.y*.03;
-            }
+            if(bp_season.x<.5&&shift>=0.)day=bp_season.y-shift+spread*(early-.5)+bp_weather.y*.03;
             float leaves=bp_season.x<.5?smoothstep(-.05,.32,day):
                 bp_season.x<1.5?1.:bp_season.x<2.5?1.-smoothstep(.42,1.,day+bp_weather.z*.49):0.;
             float rust=bp_season.x<1.5?0.:smoothstep(.05,.71,day);
             float flower=smoothstep(.04,.27,day)*(1.-smoothstep(.5,.79,day));
             return vec3(leaves,rust,flower);
+        }
+        // Obstbäume lesen ihren Austrieb aus der Karte am Stamm, ohne Eintrag gilt der Kalender.
+        vec3 phenology(vec2 root){
+            float shift=-1.;
+            ivec2 cell=ivec2(floor(root))+ivec2(36);
+            if(bp_season.x<.5&&cell.x>=0&&cell.y>=0&&cell.x<72&&cell.y<72){
+                vec4 rest=texelFetch(leafout,cell,0);
+                if(rest.a>.5)shift=rest.r;
+            }
+            return phenology_at(root,shift,.06);
         }
         """;  // ↳ Ergänzt das Feld Code
 }  // ↳ Ende von TreeFinish

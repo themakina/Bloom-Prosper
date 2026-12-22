@@ -664,6 +664,20 @@ bash native/Tools/einzelnachweis.sh . Werkzeugstufen-Katalog-Linux.txt 'Werkzeug
 
 Diese Proben verwenden die Spielbefehle des Kerns. Eine eigene Bedienprobe im Fachmarktfenster gibt es für die neuen Stufen nicht. Unter Windows ist dieser Stand weder gebaut noch gestartet.
 
+## Austrieb der Wild- und Waldbäume
+
+[Spielcode ca2b3d270e1d](https://github.com/themakina/Bloom-Prosper/commit/ca2b3d270e1d0cbb93a1a43217bbbf843f332f6397abdb9ef0c60c67f029eae4) · [Prüfstand dd5e6b774f5a](https://github.com/themakina/Bloom-Prosper/commit/dd5e6b774f5a32c8121465e029a1eeda41ae723e0461aa749e3cd75b9f28d82d) · [Vollständiger Prüflauf unter Linux](Tests31/Waldaustrieb-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Waldaustrieb-Linux.txt 'Austrieb von Gebüsch, Ahorn und Buche nach ihrer Winterruhe im Klima am Hof unter Linux, Windows offen.'
+```
+
+**Winterruhe im Wald.** Der [Kern](../../native/TalTests/TreeRestTests.cs) rechnet für Gebüsch, Ahorn und Buche jede Nacht Kältestunden und Wärme aus Tageswärme und Nacht am Haus unabhängig nach und vergleicht sie genau mit dem Spielstand. Auf den beiden Höfen der Obstbaumprobe, einer mit Schnee an jedem Wintertag, treibt im dritten Jahr das Gebüsch am 1., der Ahorn am 3. und die Buche am 5. Frühlingstag aus, nach dem verschneiten Winter die Buche erst am 6. Auf beiden Höfen treibt in beiden Jahren das Gebüsch nie nach dem Ahorn und der Ahorn nie nach der Buche aus. Im ersten Frühling folgt der Wald dem Kalender. Das Laden lehnt drei ungültige Waldstände ab, ein alter Spielstand ohne Wald folgt dem Kalender. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --winterruhe`.
+
+**Laub im Bild.** Die [Clientprobe](../../native/Tal/LeafoutChecks.cs) findet in der Landschaft je ein Laubmaterial für Gebüsch, Ahorn und Buche und vergleicht in jedem Schritt den Wert im Material mit dem Kern. Am Morgen, an dem nach dem Schneewinter die Aprikose austreibt, haben Gebüsch und Ahorn ausgetrieben, die Buche ruht noch. Nach dem Laden gilt derselbe Stand, im Sommer folgt das Laub wieder dem Kalender. Kurzlauf: `--tal-check --tal-austrieb`.
+
+Obstbäume und Fallobst prüft derselbe Lauf mit unveränderten Werten wie unter [Winterruhe der Obstbäume und Fallobst](#winterruhe-der-obstbäume-und-fallobst). Die Bedarfswerte des Walds sind Richtwerte und nicht gemessen. Das grünende Laub ist auf einer Grafikkarte und unter Windows nicht gesehen, ein Winter mit Wald bleibt persönlich zu spielen.
+
 ## Winterruhe der Obstbäume und Fallobst
 
 [Spielcode d4deecc848ea](https://github.com/themakina/Bloom-Prosper/commit/d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003) · [Prüfstand 150fc070d86c](https://github.com/themakina/Bloom-Prosper/commit/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd) · [Vollständiger Prüflauf unter Linux](Tests31/Obstwinter-Linux.txt)

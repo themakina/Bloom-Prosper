@@ -8,7 +8,8 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um den Austrieb der Ob
     // Winter mit Schnee an jedem Wintertag. Am Morgen, an dem nur die Aprikose ausgetrieben hat, zeigt die
     // Austriebskarte der Kronen beide Stände wie der Kern, das Standortfenster nennt Kältesumme und Austrieb, und
     // nach Speichern und Laden bleibt alles gleich. Den Vergleich zweier Winter rechnet die Kernprobe
-    // (Tal.Tests --winterruhe), die Darstellung der Kronen prüft der Renderlauf mit Bild.
+    // (Tal.Tests --winterruhe), die Darstellung der Kronen prüft der Renderlauf mit Bild. Das Laub von Gebüsch,
+    // Ahorn und Buche in der Landschaft bekommt in jedem Schritt denselben Austrieb wie der Kern (WildLeafout).
     IEnumerable<int> LeafoutChecks(){  // ↳ Definiert LeafoutChecks mit Rückgabetyp IEnumerable<int>
         phase="Austrieb";  // ↳ Name des Abschnitts im Protokoll.
         LoadWorld(Valley.Create(263));V.F.Money=500;Open("");yield return 0;  // ↳ Fester Testhof mit Geld für zwei Jungbäume.
@@ -47,6 +48,8 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um den Austrieb der Ob
         yield return 0;  // ↳ Neues Bild nach dem Tageswechsel.
         Same("Aprikose ausgetrieben, Apfel in Ruhe");  // ↳ Zwei verschiedene Stände auf der Karte.
         Must(LeafoutMap.At(apple)==1f&&LeafoutMap.At(apricot)<1f,"Kahler Apfel neben austreibender Aprikose");  // ↳ 1 heißt: Knospen noch geschlossen.
+        Must(Valley.WildNeeds.Keys.All(k=>LeafoutMap.WildAt(k) is float),"Waldkronen im zweiten Frühling nach ihrer Winterruhe");  // ↳ Nach dem ersten Herbst hat jede Art einen Wert.
+        string woods=string.Join(", ",Valley.WildNeeds.Keys.Select(k=>Valley.WildNames[k]+(V.S.WildRest![k].Bud>0?" ausgetrieben":" in Ruhe")));  // ↳ Stand des Walds an diesem Morgen.
         // Standortfenster des Apfels und der Aprikose.
         Ui.OpenNature(apple);yield return 0;yield return 0;  // ↳ Öffnet „Natur“ am Apfelbaum.
         string note=Ui.TreeNote(apple),bloom=Ui.TreeNote(apricot);  // ↳ Text unter „Bewuchs und Boden“.
@@ -80,6 +83,6 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um den Austrieb der Ob
         yield return 0;  // ↳ Bild im Sommer.
         Same("Sommer");  // ↳ Ohne Eintrag.
         Must(LeafoutMap.At(apple)==null&&V.Sprouted(Tree(apple))&&Ui.TreeNote(apple).StartsWith("Ausgetrieben am "+budded+". Frühlingstag",StringComparison.Ordinal),"Sommer nach dem Austrieb");  // ↳ Der Austrieb bleibt bis zum Herbst sichtbar im Text.
-        GD.Print($"OK AUSTRIEBSKARTE · Schneewinter: Aprikose am {first}. Frühlingstag ausgetrieben, Apfel am {budded}. Frühlingstag · Kronenkarte gleich dem Kern vor und nach dem Laden · Standortfenster mit Kältesumme und Austrieb in höchstens {lines} Zeilen · Sommer ohne Eintrag");  // ↳ Zusammenfassung.
+        GD.Print($"OK AUSTRIEBSKARTE · Schneewinter: Aprikose am {first}. Frühlingstag ausgetrieben, Apfel am {budded}. Frühlingstag · Kronenkarte gleich dem Kern vor und nach dem Laden · Waldkronen am {first}. Frühlingstag: {woods}, Laub je Art gleich dem Kern · Standortfenster mit Kältesumme und Austrieb in höchstens {lines} Zeilen · Sommer ohne Eintrag");  // ↳ Zusammenfassung.
     }  // ↳ Ende von LeafoutChecks
 }  // ↳ Ende von Main
