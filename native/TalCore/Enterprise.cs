@@ -499,6 +499,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Dictionary<int,int>? stock=null;  // ↳ Initialisiert stock mit null
         var bed=F.Find(j.Id);  // ↳ Merkt das verarbeitete Beet vor dem Erntegang.
         int pickedBefore=bed?.PickedCrop??0;  // ↳ Die letzte Ladung setzt den Zähler zurück. Frühere Körbe sind bereits bewertet.
+        var growth=Growth(bed);  // ↳ Kultur und Alter des Beets vor der Arbeit für das Ortsklima merken.
         switch(j.Tool){  // ↳ Wählt den Fall für j.Tool
             case "sow":input=j.K;break;  // ↳ Behandelt den Wert "sow"
             case "feed":input="compost";break;  // ↳ Behandelt den Wert "feed"
@@ -520,6 +521,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Result result;  // ↳ Legt result vom Typ Result an
         try{result=Complete(actor,j);}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         finally{costJob=null;}  // ↳ Führt die Abschlussarbeiten auch im Fehlerfall aus
+        Reshade(growth,bed);  // ↳ Nach Ernte, Aussaat oder Räumen rechnet das Ortsklima mit der neuen Wuchshöhe (BP-046.01).
         var fresh=S.Lots.Where(l=>l.Id>=next&&l.Parent==0).ToArray();  // ↳ Initialisiert fresh mit ein Array aus S.Lots.Where(l=>l.Id>=next&&l.Parent==0)
         switch(j.Tool){  // ↳ Wählt den Fall für j.Tool
             case "sow":UseInput(input,supply,()=>CostCentre(j.Id,j.K),SeedPart);break;  // ↳ Behandelt den Wert "sow"

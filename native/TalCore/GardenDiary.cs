@@ -194,6 +194,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         t.SpotCount=0;  // ↳ Räumt beim Umbruch und bei der Saatguternte auch die frühere Punktanzahl ab.
         t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;  // ↳ Setzt t.Last auf t.Crop
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false
+        climate=null;  // ↳ Auch ein Beet, das nachts eingeht, wirft danach keinen Schatten mehr (BP-046.01).
     }  // ↳ Ende von ClearPlant
 
     Result TakeSeed(Tile t){  // ↳ Definiert TakeSeed mit Rückgabetyp Result
