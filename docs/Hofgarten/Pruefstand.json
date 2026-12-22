@@ -2201,26 +2201,34 @@
           "results": "42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "f191f1c73ef4a80a61c425b3eec25e6cf77b22a01c7b5956f0a38dc231d323f7",
+      "results": "a93fce7d18a16201db0dda6be38bad43aaa9ff6e7413ba6fe1740c8e83c3951a",
+      "supplement": [
+        "Fensterhilfe-Linux.txt",
+        "Lernweg-Beete-Linux.txt",
+        "Bedienung-Pakete67-Linux.txt"
+      ],
+      "parallel": {
+        "Fensterhilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f",
+          "results": "5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f"
+        },
+        "Lernweg-Beete-Linux.txt": {
+          "platform": "Linux",
+          "code": "cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147",
+          "results": "e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "f191f1c73ef4a80a61c425b3eec25e6cf77b22a01c7b5956f0a38dc231d323f7",
-  "results": "a93fce7d18a16201db0dda6be38bad43aaa9ff6e7413ba6fe1740c8e83c3951a",
+  "code": "9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf",
+  "results": "a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a",
   "supplement": [
-    "Fensterhilfe-Linux.txt",
-    "Lernweg-Beete-Linux.txt",
-    "Bedienung-Pakete67-Linux.txt"
-  ],
-  "parallel": {
-    "Fensterhilfe-Linux.txt": {
-      "platform": "Linux",
-      "code": "57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f",
-      "results": "5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f"
-    },
-    "Lernweg-Beete-Linux.txt": {
-      "platform": "Linux",
-      "code": "cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147",
-      "results": "e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a"
-    }
-  }
+    "Hilfe-Mischkultur-Sitzplatz-Linux.txt"
+  ]
 }
