@@ -787,9 +787,9 @@
 103.16|climate|Geplant|–
 103.17|climate|Kein Modellauftrag|–
 103.18|climate|Kein Modellauftrag|–
-014.03|objects|Geplant|–
+014.03|objects|Kein Modellauftrag|–
 014.04|objects|Geplant|–
-017.07|objects|Geplant|–
+017.07|objects|Kein Modellauftrag|–
 018.07|objects|Kein Modellauftrag|–
 018.08|objects|Kein Modellauftrag|–
 018.09|objects|Geplant|–
@@ -803,14 +803,27 @@
 018.17|objects|Geplant|–
 018.18|objects|Geplant|–
 018.19|objects|Geplant|–
-021.25|engine|Geplant|–
-021.26|engine|Geplant|–
-021.27|engine|Geplant|–
+021.25|engine|Kein Modellauftrag|–
+021.26|engine|Kein Modellauftrag|–
+021.27|engine|Kein Modellauftrag|–
 021.28|engine|Geplant|–
 021.29|engine|Geplant|–
 021.30|engine|Geplant|–
 021.31|engine|Geplant|–
 021.32|engine|Kein Modellauftrag|–
+021.33|engine|Geplant|–
+021.34|engine|Geplant|–
+021.35|engine|Geplant|–
+021.36|engine|Geplant|–
+021.37|engine|Geplant|–
+021.38|engine|Geplant|–
+021.39|engine|Geplant|–
+021.40|engine|Geplant|–
+021.41|engine|Geplant|–
+021.42|engine|Geplant|–
+021.43|engine|Geplant|–
+018.20|objects|Geplant|–
+071.11|finance|Geplant|–
 044.17|networks|Geplant|–
 044.18|networks|Geplant|–
 047.12|population|Geplant|–
@@ -843,8 +856,8 @@
 059.03|relations|Geplant|–
 059.04|relations|Geplant|–
 083.06|memory|Geplant|–
-100.02|interaction|Geplant|–
-140.01|interaction|Geplant|–
+100.02|interaction|Kein Modellauftrag|–
+140.01|interaction|Kein Modellauftrag|–
 059.05|relations|Geplant|–
 059.06|relations|Geplant|–
 107.01|experience|Geplant|–

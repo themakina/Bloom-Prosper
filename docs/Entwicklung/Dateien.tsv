@@ -1039,10 +1039,16 @@ native/Tal/HoseChecks.cs	Quelle	Godot-Client	Clienttest	BP-042 BP-024 BP-105	Que
 native/Tal/HoseChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HosePanel.cs	Quelle	Godot-Client	Client	BP-042 BP-105	Quelltext	–
 native/Tal/HosePanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HouseChecks.cs	Quelle	Godot-Client	Clienttest	BP-021 BP-014 BP-017 BP-100 BP-136 BP-140	Quelltext	–
+native/Tal/HouseChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HouseFinish.cs	Quelle	Godot-Client	Client	BP-018 BP-021 BP-101	Quelltext	–
 native/Tal/HouseFinish.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HouseFinishChecks.cs	Quelle	Godot-Client	Clienttest	BP-018 BP-021 BP-101	Quelltext	–
 native/Tal/HouseFinishChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HouseModel.cs	Quelle	Godot-Client	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Quelltext	–
+native/Tal/HouseModel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HouseTool.cs	Quelle	Godot-Client	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	Quelltext	–
+native/Tal/HouseTool.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Hud.cs	Quelle	Godot-Client	Client	BP-105 BP-132	Quelltext	–
 native/Tal/Hud.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Infiltration.cs	Quelle	Godot-Client	Client	BP-032 BP-042 BP-101	Quelltext	–
@@ -1790,8 +1796,10 @@ native/TalCore/Guidance.cs	Quelle	Hofsimulation	Kern	BP-137	Quelltext	–
 native/TalCore/Habitat.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/Hauling.cs	Quelle	Hofsimulation	Kern	BP-060 BP-061	Quelltext	–
 native/TalCore/HeatSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-091 BP-068 BP-044	Quelltext	–
+native/TalCore/HomeBuilding.cs	Quelle	Hofsimulation	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Quelltext	–
 native/TalCore/HoseCart.cs	Quelle	Hofsimulation	Kern	BP-042 BP-022 BP-023 BP-024	Quelltext	–
 native/TalCore/HouseFinish.cs	Quelle	Hofsimulation	Kern	BP-018 BP-021	Quelltext	–
+native/TalCore/HousePlan.cs	Quelle	Hofsimulation	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	Quelltext	–
 native/TalCore/HouseholdBook.cs	Quelle	Hofsimulation	Kern	BP-066 BP-094	Quelltext	–
 native/TalCore/Households.cs	Quelle	Hofsimulation	Kern	BP-066 BP-094	Quelltext	–
 native/TalCore/Individuals.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
@@ -2016,6 +2024,7 @@ native/TalTests/HaulTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-060
 native/TalTests/HeatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
 native/TalTests/HoseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-042 BP-022 BP-024	Quelltext	–
 native/TalTests/HouseFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-018 BP-021 BP-134 BP-115	Quelltext	–
+native/TalTests/HouseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-021 BP-014 BP-017 BP-071	Quelltext	–
 native/TalTests/IntegrityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
 native/TalTests/IntelligenceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
 native/TalTests/LinearBuildTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-015 BP-016 BP-134 BP-014	Quelltext	–

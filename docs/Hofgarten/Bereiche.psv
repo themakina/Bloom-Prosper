@@ -142,6 +142,10 @@
 021 068 044 122|Kerntest|native/TalTests|FittingTests
 021 068|Client|native/Tal|ShedFittings
 021 068 134|Clienttest|native/Tal|FittingChecks
+021 014 017 018 071 122|Kern|native/TalCore|HousePlan HomeBuilding
+021 014 017 071|Kerntest|native/TalTests|HouseTests
+021 014 017 018 100 136 140|Client|native/Tal|HouseTool HouseModel
+021 014 017 100 136 140|Clienttest|native/Tal|HouseChecks
 114 123 068 044 018 021|Katalog|native/TalCore|BloomContent
 114 123|Katalog|native/TalCore|Inhalte/*.json Ausschluss.regex
 115 037|Kern|native/TalCore|ResourceRegister

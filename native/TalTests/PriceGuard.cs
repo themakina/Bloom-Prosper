@@ -1196,6 +1196,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (verbose) Console.WriteLine($"ZEIT {name} · {(clock.Elapsed - start).TotalSeconds:0.0} s · {p.Notes.Count} Befunde");  // ↳ Meldet im Kurzlauf Dauer und Zahl der bisherigen Befunde.
         }  // ↳ Ende von Step.
         var (offerSeed, offerDay) = OfferDay();  // ↳ Sucht den letzten Tag des höchsten Bauteilrabatts.
+        int homes = 0;  // ↳ Höfe, auf denen das Eigenheim ohne Befund gebaut und abgebaut wurde.
         foreach (var (seed, day) in new (uint, int)[] { (263, 1), (11, 1), (offerSeed, offerDay) })  // ↳ Vergleicht zwei Starthöfe und einen Hof am Angebotstag.
         {  // ↳ Beginn von Schleife.
             var v = Farm(seed, day: day);  // ↳ Bereitet den aktuellen Prüfhof vor.
@@ -1211,8 +1212,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
             if (day > 1) Step(where + " Einbauten", () => Outfitted(p, v, where));  // ↳ Einbauten im Schuppen bei günstigsten Bauteilpreisen (BP-021.32).
-            Step(where + " Eigenheim", () => Housed(p, v, where));  // ↳ Hausbau nach eigenem Grundriss auf jedem Prüfhof (BP-021.25 bis 021.27).
+            Step(where + " Eigenheim", () => { int notes = p.Notes.Count; Housed(p, v, where); if (p.Notes.Count == notes) homes++; });  // ↳ Hausbau nach eigenem Grundriss auf jedem Prüfhof (BP-021.25 bis 021.27), ohne Befund gezählt.
         }  // ↳ Ende von Schleife.
+        if (homes == 3)  // ↳ Eigene Zeile für den Hausbau, nur wenn alle drei Höfe ohne Befund bauen und abbauen.
+            Console.WriteLine("OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Abbau ohne Erlös");  // ↳ Nachweis im Kernlauf.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
         Step("Teichpflege", () =>  // ↳ Teichgeräte, gemessene Futtergabe und Teichstrom auf einem Hof mit eigenem Teich.
