@@ -84,7 +84,7 @@ Das Spiel trägt deine erste Ernte und deinen ersten Verkauf als Auszeichnungen 
 
 Nach dem ersten Verkauf nennt dir eine Karte das nächste Ziel. Dein Hof läuft, sobald du drei Beete hast, einmal im Fachmarkt eingekauft und vier Stück verkauft hast. **Weg zeigen** startet dafür den Lernweg **Dein Hof wächst**. Er markiert wieder jeweils die nächste Schaltfläche, auch im Handel und im Fachmarkt. Ohne Lernweg zeigt die Zeile über der Werkzeugleiste die drei Ziele mit ihrem Stand und den nächsten Schritt.
 
-1. Lege mit **Beete** zwei weitere Beete an. Säe auf jedem freien Beet aus und gieße die Saat. Du kannst mehrere Beete nacheinander anklicken.
+1. Lege mit **Beete** zwei weitere Beete an. Säe auf jedem freien Beet aus und gieße die Saat. Du kannst mehrere Beete nacheinander anklicken. **In Entwicklung auf main** · Sobald die Beete bestellt sind, geht der Lernweg wie der Zeiger zur Aussaat weiter, auch wenn noch gegraben wird.
 2. Öffne **Handel** und klicke auf den Preis neben Radieschen. Im Fachmarkt liegt die Saat dann auf deiner Liste. Geld kostet erst **Direkt bestellen**.
 3. Wähle im selben Fenster **Abholung starten**. Nutzen kannst du die Ware erst, wenn sie am Haus abgeladen ist.
 4. Ernte, verkaufe und säe neu, bis vier Stück verkauft sind. Jede Sorte und Güte ist ein eigener Gang zum Markt.
@@ -99,7 +99,7 @@ Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes
 
 ## Hilfe und Tastenkürzel
 
-**F1 → Begriffe** erklärt Fachwörter und führt dich über Querverweise zum passenden Menü. Im **Hofrat** siehst du, wie dringend ein Hinweis ist und was ihn ausgelöst hat. Springe von dort zum betroffenen Ziel. Du kannst einzelne Kategorien wählen und ausgeblendete Hinweise wieder anzeigen.
+**F1 → Begriffe** erklärt Fachwörter und führt dich über Querverweise zum passenden Menü. **In Entwicklung auf main** · F1 erklärt auch Talgeschichte, Dorfkalender, Freunde im Dorf, Börse im Tal, Nachbarhöfe am Markt und den Streifzug ins Umland mit eigener Anleitung. Im **Hofrat** siehst du, wie dringend ein Hinweis ist und was ihn ausgelöst hat. Springe von dort zum betroffenen Ziel. Du kannst einzelne Kategorien wählen und ausgeblendete Hinweise wieder anzeigen.
 
 Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schloss kennzeichnet gesperrte Aktionen. [Schaltflächen lesen](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen)
 

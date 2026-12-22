@@ -166,6 +166,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowHistory:OpenReview(1);break;  // ↳ Behandelt den Wert Destination.ShowHistory
             case Destination.ShowChronicle:OpenChronicle();break;  // ↳ Behandelt den Wert Destination.ShowChronicle
             case Destination.ShowEnterprise:OpenEnterprise();break;  // ↳ Behandelt den Wert Destination.ShowEnterprise
+            case Destination.ShowStory:OpenStory();break;  // ↳ Offenes oder zuletzt erzähltes Kapitel, vor dem ersten die Übersicht (BP-136.01).
+            case Destination.ShowCalendar:App.Open("events");break;  // ↳ Dorfkalender wie aus Hofpost und Talbote.
+            case Destination.ShowFriends:App.Open("friends");break;  // ↳ Freunde im Dorf wie aus der Hofsuche.
+            case Destination.ShowExchange:App.Open("boerse");break;  // ↳ Börse im Tal wie aus dem Talboten.
+            case Destination.ShowRivals:App.Open("rivals");break;  // ↳ Nachbarhöfe am Markt wie aus der Börse.
+            case Destination.ShowOutskirts:App.Open("umland");break;  // ↳ Streifzug ins Umland wie über den Wegweiser am Wanderweg.
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers
