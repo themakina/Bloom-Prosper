@@ -77,6 +77,8 @@ public static class Outskirts  // ↳ Katalog des Umlands.
     public static int Keep(string key)=>Find(key)?.Keep??9;  // ↳ Frist der Ware, sonst die bisherige Vorgabe von neun Tagen.
     // Waren eines Orts in einer Jahreszeit, in der Reihenfolge des Katalogs.
     public static IEnumerable<WildGood> At(string place,int season)=>Goods.Where(g=>g.Place==place&&g.Seasons.Contains(season));  // ↳ Im Wald eine, am Bach eine oder zwei.
+    // Gruppe im Weltmarkt (Eurostat, ECOICOP 2): Bachfische unter Fisch, Waldfrüchte unter Obst, Bärlauch und Pilze unter Gemüse.
+    public static string? WorldGroup(string key)=>Find(key) is not {} g?null:g.Place==Brook?"fisch":g.Family=="Waldfrüchte"?"obst":"gemuese";  // ↳ Null für jede andere Ware.
 
     // Einmal beim Start: Ware, Käufer und Saison. Wochennachfrage ohne Zufallszug, damit Wetter und Saat alter Höfe gleich bleiben.
     internal static void AddGoods(Catalog c){  // ↳ Aufruf im statischen Aufbau des Tals nach den Weidetieren.
