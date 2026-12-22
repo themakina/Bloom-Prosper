@@ -190,12 +190,17 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
             {  // ↳ Beginn von Schleife über list
                 if (v.CanHolder != null && a.Key is "hen_water" or "roots") continue;  // ↳ Die Kanne ist beim Personal.
                 string key = a.Key;  // ↳ Initialisiert key mit a.Key
-                bool ok;  // ↳ Legt ok vom Typ bool an
+                // Der erste Griff kann Zeit, Wetter und Bestand ändern. Verglichen wird die Vorschau unmittelbar vor der Ausführung.
+                WorldAction? now;  // ↳ Vorschau desselben Griffs zum Zeitpunkt der Ausführung.
+                try { now = v.ActionsAt(site.Id).FirstOrDefault(x => x.Key == key); }  // ↳ Ohne Zustandsvergleich, den hat die erste Vorschau der Anlage schon geleistet.
+                catch (Exception e) when (e is not OutOfMemoryException) { run.Note("P0 Absturz", $"Handgriffe an {site.Kind}: {e.GetType().Name} {e.Message}"); break; }  // ↳ Meldet einen Absturz der Vorschau und lässt die Anlage aus.
+                if (now is not { Ready: true }) continue;  // ↳ Inzwischen gesperrt, etwa weil die Wurzeln nach Regen feucht sind.
+                string refusal = "";  // ↳ Begründung, falls die Ausführung ablehnt.
                 int done = run.Done;  // ↳ Initialisiert done mit run.Done
-                ok = Do(run, h, $"{key} an {site.Kind}", () => v.Perform(site.Id, key));  // ↳ Führt den angebotenen Griff aus.
+                bool ok = Do(run, h, $"{key} an {site.Kind}", () => { var r = v.Perform(site.Id, key); if (!r.Ok) refusal = r.Message; return r; });  // ↳ Führt den angebotenen Griff aus und merkt eine Ablehnung.
                 if (run.Done > done) h.Visits++;  // ↳ Zählt nur angenommene Griffe.
-                else if (v.F.Day == run.Day && v.By(site.Id) != null && run.Refused > 0 && !v.Busy)  // ↳ Vorschau „bereit“, Ausführung abgelehnt: dieselbe Regel wie im Zufallsspiel.
-                    run.Note("P2 Vorschau und Ausführung weichen ab", $"{key} an {site.Kind}: Vorschau bereit, Ausführung abgelehnt");  // ↳ Ruft run.Note auf
+                else if (refusal != "")  // ↳ Vorschau „bereit“, Ausführung abgelehnt: dieselbe Regel wie im Zufallsspiel.
+                    run.Note("P2 Vorschau und Ausführung weichen ab", $"{key} an {site.Kind}: Vorschau bereit, Ausführung abgelehnt: {refusal}");  // ↳ Nennt die Begründung der Ablehnung.
                 if (!ok && v.F.Day != run.Day) return false;  // ↳ Beendet den Aufruf, falls !ok && v.F.Day != run.Day
             }  // ↳ Ende von Schleife über list
         }  // ↳ Ende von Schleife über v.S.Sites
@@ -492,4 +497,43 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         if (!ValleyStore.Encode(back).SequenceEqual(saved) || back.Employee("tomke")!.Practice["care"] != Valley.PracticeCeiling) throw new InvalidOperationException("Erfahrungsgrenze · Laden verändert den Hof");  // ↳ Der geladene Hof ist derselbe.
         Console.WriteLine($"OK ERFAHRUNGSGRENZE · Tomke mit Gartenpflege auf Stufe 3 und {start} Erfahrung arbeitet eine Schicht mit {tasks} Arbeiten · Erfahrung bleibt bei {Valley.PracticeCeiling} · Spielstand speicherbar und beim Laden unverändert");  // ↳ Meldet die Probe.
     }  // ↳ Ende von Veteran
+
+    // Ernte mitten am Tag neben einem Nachbarbeet. Das Ortsklima des Nachbarn rechnet sofort ohne die abgeernteten
+    // Sonnenblumen, und ein gespeicherter und geladener Hof rechnet über die Nacht genauso weiter wie der laufende (BP-046.01).
+    internal static void Shade()  // ↳ Definiert Shade ohne Rückgabewert
+    {  // ↳ Beginn von Shade
+        void Must(Result r) { if (!r.Ok) throw new InvalidOperationException("Ortsklima · " + r.Message); }  // ↳ Jeder Schritt muss angenommen werden.
+        void Until(Valley v, Func<bool> done, string what) { for (int i = 0; i < 40000 && !done(); i++) v.Advance(.25); if (!done()) throw new InvalidOperationException("Ortsklima · " + what); }  // ↳ Spielt in Viertelminuten weiter, bis der Zustand erreicht ist.
+        bool Idle(Valley v) => !v.Busy && v.Player.Next == null;  // ↳ Hofperson ohne laufenden Auftrag.
+        var v = Valley.Create(61);  // ↳ Derselbe Hof wie die Standortprobe der Botanik.
+        v.F.Money = 300;  // ↳ Genug Geld für Saatgut.
+        Cell tall = new(0, 0), side = new(2, 0);  // ↳ Sonnenblumen und das östlich anschließende Nachbarbeet.
+        Must(v.Order("hoe", tall)); Must(v.Order("hoe", side));  // ↳ Zwei Beete nebeneinander anlegen.
+        Until(v, () => Idle(v), "Beete angelegt");  // ↳ Wartet, bis beide Beete fertig sind.
+        foreach (var (at, key) in new[] { (tall, "sunflower"), (side, "spinach") })  // ↳ Sonnenblumen werden 1,82 m hoch, Spinat bleibt niedrig.
+        {  // ↳ Beginn von Schleife über die Aussaat
+            Must(v.Buy(key, Planting.For(Valley.Content.Goods[key], 0).Portions));  // ↳ Saatgut für eine reguläre Belegung kaufen.
+            Must(v.Order("sow", at, key));  // ↳ Aussaat als normaler Auftrag.
+        }  // ↳ Ende von Schleife über die Aussaat
+        Until(v, () => Idle(v), "Beete besät");  // ↳ Wartet, bis beide Beete besät sind.
+        var flowers = v.F.Find(v.At(tall)!.Id)!;  // ↳ Beet mit Sonnenblumen.
+        var neighbour = v.At(side)!;  // ↳ Standort des Nachbarbeets.
+        flowers.Age = flowers.Definition.Days;  // ↳ Die Sonnenblumen sind erntereif und stehen in voller Höhe.
+        Must(v.Finish());  // ↳ Neuer Tag. Das Gitter des Ortsklimas entsteht mit der vollen Höhe neu.
+        if (!flowers.Ready || flowers.Crop != "sunflower") throw new InvalidOperationException("Ortsklima · Sonnenblumen nicht erntereif");  // ↳ Die Nacht lässt die reife Kultur stehen.
+        var before = v.ClimateAt(neighbour);  // ↳ Ortsklima mit stehenden Sonnenblumen. Das Gitter bleibt danach gespeichert.
+        Must(v.Order("harvest", tall));  // ↳ Ernte als normaler Auftrag am selben Tag.
+        Until(v, () => Idle(v), "Sonnenblumen geerntet");  // ↳ Wartet, bis die Ernte fertig ist.
+        if (flowers.Crop != "") throw new InvalidOperationException("Ortsklima · Sonnenblumenbeet nach der Ernte nicht frei");  // ↳ Einmalige Kultur, das Beet ist danach leer.
+        var after = v.ClimateAt(neighbour);  // ↳ Ortsklima im laufenden Hof nach der Ernte.
+        var copy = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Speichern und Laden.
+        var loaded = copy.ClimateAt(copy.By(neighbour.Id)!);  // ↳ Ortsklima im geladenen Hof.
+        if (after != loaded) throw new InvalidOperationException($"Ortsklima · laufender Hof {after.SunHours:0.00} h Sonne bei {after.Temperature:0.00} °C, geladener {loaded.SunHours:0.00} h bei {loaded.Temperature:0.00} °C");  // ↳ Ohne neues Gitter rechnet der laufende Hof noch mit dem Schatten der Sonnenblumen.
+        if (loaded.SunHours <= before.SunHours) throw new InvalidOperationException("Ortsklima · die Ernte ändert den Schatten am Nachbarbeet nicht");  // ↳ Die Probe muss den Schatten wirklich sehen.
+        int day = v.F.Day;  // ↳ Tag der Ernte.
+        for (int i = 0; i < 8000 && v.F.Day == day; i++) { v.Advance(.25); copy.Advance(.25); }  // ↳ Beide Höfe laufen gleich weit über Mitternacht.
+        if (v.F.Day == day || copy.F.Day != v.F.Day) throw new InvalidOperationException("Ortsklima · Tageswechsel fehlt");  // ↳ Beide Höfe müssen den nächsten Morgen erreichen.
+        if (Raw(v) != Raw(copy)) throw new InvalidOperationException("Ortsklima · Spielverlauf nach Laden abweichend · " + Diff(Raw(copy), Raw(v)));  // ↳ Nachtwerte wie Sonnenstunden je Beet, Kältestunden und Teichwärme sind gleich.
+        Console.WriteLine($"OK ORTSKLIMA NACH ERNTE · Nachbarbeet bekommt nach der Sonnenblumenernte {loaded.SunHours:0.0} statt {before.SunHours:0.0} Sonnenstunden, sofort und nach dem Laden gleich · gespeicherter und laufender Hof rechnen bis zum nächsten Morgen gleich");  // ↳ Erfolgsmeldung mit den gemessenen Sonnenstunden.
+    }  // ↳ Ende von Shade
 }  // ↳ Ende von LogicAudit

@@ -184,6 +184,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-gewaechshaus")){foreach(var frame in GlassChecks())yield return frame;yield break;}  // ↳ Prüft nur Lüftung und Schattierung im Gewächshaus.
         if(OS.GetCmdlineUserArgs().Contains("--tal-laubrahmen")){foreach(var frame in FoliageFrameChecks())yield return frame;yield break;}  // ↳ Prüft nur den Laubrahmen an den oberen Bildecken.
         if(OS.GetCmdlineUserArgs().Contains("--tal-boerse")){foreach(var frame in MarketChecks())yield return frame;yield break;}  // ↳ Prüft nur die Börse im Tal (BP-066.11).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-konkurrenz")){foreach(var frame in RivalChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Nachbarhöfe am Markt (BP-086.02).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-freunde")){foreach(var frame in FriendChecks())yield return frame;yield break;}  // ↳ Prüft nur die Freundschaften im Dorf (BP-058.01).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -415,6 +417,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in SoilChecks())yield return frame;  // ↳ Prüft die Bodentemperatur in Saattiefe nach der Wetterstation.
         foreach(var frame in GlassChecks())yield return frame;  // ↳ Prüft Lüftung und Schattierung im Gewächshaus nach der Wetterstation.
         foreach(var frame in MarketChecks())yield return frame;  // ↳ Prüft die Börse im Tal nach dem Talboten der Wetterstation.
+        foreach(var frame in RivalChecks())yield return frame;  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, aus der ihr Verweis führt.
+        foreach(var frame in FriendChecks())yield return frame;  // ↳ Prüft Plaudern, Geschenke und Briefe aus dem Dorf (BP-058.01, 058.15 bis 058.17).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()

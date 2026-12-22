@@ -26,6 +26,7 @@
 065 062 018 111 066|Client|native/Tal|CentrePanel
 090 094 038 064 066|Client|native/Tal|ChronicleWindow
 094 090 092 137|Client|native/Tal|StoryPanel
+094 007 090 137|Client|native/Tal|MasterPanel
 068 044 043 071 014|Client|native/Tal|ColdWindow
 068|Client|native/Tal|Refrigeration
 017 021 134|Client|native/Tal|ConstructionPanel
@@ -144,6 +145,7 @@
 090 094 038 064|Kern|native/TalCore|Chronicle
 090 094|Kern|native/TalCore|Ehrungen.psv FarmFocus
 094 090 092 058|Kern|native/TalCore|Storybook Talgeschichte.psv
+094 007 090 092|Kern|native/TalCore|Mastery
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
@@ -216,6 +218,7 @@
 035 036 032 070 103|Kerntest|native/TalTests|ScorzoneraTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests
 094 090|Kerntest|native/TalTests|StoryTests
+094 007 090|Kerntest|native/TalTests|MasterTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
@@ -361,6 +364,10 @@
 066 080|Kerntest|native/TalTests|MarketTests MarketBalance
 066 080 087|Client|native/Tal|MarketBoard
 066 087|Clienttest|native/Tal|MarketChecks
+086 066 065|Kern|native/TalCore|NeighbourRivals
+086 066|Kerntest|native/TalTests|RivalTests
+086 066 087|Client|native/Tal|RivalBoard
+086 087|Clienttest|native/Tal|RivalChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
@@ -516,3 +523,7 @@
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
 123 115 036 018 065|Katalog|native/TalCore|ContentProof
 123 115 036|Kerntest|native/TalTests|Proven
+058 083 066 025|Kern|native/TalCore|Friendship FriendGifts Freundschaft.psv
+058 083 066|Kerntest|native/TalTests|FriendTests
+058 083 105|Client|native/Tal|FriendsPanel
+058 083 105|Clienttest|native/Tal|FriendChecks

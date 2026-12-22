@@ -132,6 +132,8 @@ public sealed class State  // ↳ Definiert die Klasse State
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
     // Aufgelesenes, noch nicht gesichtetes Fallobst je Baum (BP-034.13). Ohne Eintrag ist die Kiste leer.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WindfallBox>? Windfall;  // ↳ Alte Spielstände bleiben gültig.
+    // Winterruhe der Wild- und Waldbäume je Art (BP-103.04), angelegt mit dem ersten Herbst. Ohne Eintrag gilt der Kalender.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,TreeRest>? WildRest;  // ↳ Alte Spielstände bleiben gültig.
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []
@@ -161,6 +163,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GlassRoom>? Glass;  // ↳ Lüftung, Fensteröffner und Schattierung je Gewächshaus (BP-045.06/07), fehlt bei unberührten Häusern.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TaxBook? Taxes;  // ↳ Steuerbuch der freiwilligen Steuerpflicht, fehlt bei Höfen ohne Steuerregel (BP-071.10).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketTape? Tape;  // ↳ Börse im Tal mit Kursen und Marktmeldungen, fehlt bei Höfen ohne Börse (BP-066.11).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FriendLedger? Friends;  // ↳ Freundschaften im Dorf, fehlt bis zum ersten Gespräch oder Geschenk (BP-058.01).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

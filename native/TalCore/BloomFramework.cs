@@ -130,7 +130,7 @@ public sealed class ActionDirectory  // ↳ Definiert die Klasse ActionDirectory
         catalog.Register(new CarePlanner());  // ↳ Ruft catalog.Register mit new CarePlanner() auf
         FieldAdvisor.Register(catalog);  // ↳ Ruft FieldAdvisor.Register mit catalog auf
         foreach(var adapter in new IBloomAdapter[]{new DemandPulse(),new NeighbourSeason(),new DispatchPlanner(),  // ↳ Verarbeitet jedes adapter aus new IBloomAdapter[]{new DemandPulse(),new…
-            new SiteOutlook(),new Reconciliation(),new PlantTriage(),new SituationAdvice(),new MarketPulse()})catalog.Register(adapter);  // ↳ Die Börse im Tal (BP-066.11) ist die zweite Tagesentscheidung von Bloom Economy.
+            new SiteOutlook(),new Reconciliation(),new PlantTriage(),new SituationAdvice(),new MarketPulse(),new FriendChat()})catalog.Register(adapter);  // ↳ Die Börse im Tal (BP-066.11) ist die zweite Tagesentscheidung von Bloom Economy, dazu die Gesprächszeile beim Plaudern (BP-058.15).
         return catalog.Seal();  // ↳ Liefert catalog.Seal()
     }  // ↳ Ende von Build
 }  // ↳ Ende von ActionDirectory

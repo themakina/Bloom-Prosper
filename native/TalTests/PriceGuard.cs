@@ -1037,6 +1037,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Rückgabe", () => Returned(p, v, where));  // ↳ Prüft Abbruch und Rückgabe.
             Step(where + " Weiterverkauf", () => Resold(p, v, where));  // ↳ Stellt Einkaufs- und Rückkaufpreise gegenüber.
             Step(where + " Mitternacht", () => Overnight(p, v, where, Deals(v)));  // ↳ Prüft Angebote über die Tagesgrenze.
+            Step(where + " Freundschaft", () => { var met = FriendTests.Met(v); Previewed(p, met, where + " Freundschaft", FriendTests.Views(met)); Reloaded(p, met, where + " Freundschaft", FriendTests.Decisions(met)); });  // ↳ Geschenke und Gespräche im Dorf (BP-058) ohne Wirkung in der Vorschau und nach Laden gleich.
             Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
             if (day > 1) Step(where + " Einbauten", () => Outfitted(p, v, where));  // ↳ Einbauten im Schuppen bei günstigsten Bauteilpreisen (BP-021.32).

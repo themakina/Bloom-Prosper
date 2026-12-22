@@ -1,4 +1,5 @@
 using System.Globalization;  // ↳ Liest Zahlen im Katalog unabhängig von der Spracheinstellung.
+using System.Text.Json.Serialization;  // ↳ Blendet den fehlenden Meisterbrief beim Speichern aus.
 using Bloom;  // ↳ Nutzt Euro und Ergebnisse des Kerns.
 using static Bloom.Result;  // ↳ Kurze Rückmeldungen mit Yes und No.
 namespace Tal;  // ↳ Ordnet die Talgeschichte dem Tal zu.
@@ -21,6 +22,7 @@ public sealed class StoryBook  // ↳ Spielstandfeld der Talgeschichte, fehlt au
     public int Season,Opened;  // ↳ Laufende Jahreszeit seit Spielbeginn und Tag, an dem das offene Kapitel begann.
     public List<StoryPlea> Pleas=[];  // ↳ Anliegen des offenen Kapitels in Katalogfolge.
     public List<StoryPage> Pages=[];  // ↳ Abgeschlossene Kapitel in ihrer Reihenfolge.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MasterRecord? Master;  // ↳ Meisterbrief (BP-094.15), fehlt bis zur ersten Wahl oder zum ersten Brief.
 }  // ↳ Ende von StoryBook
 
 // Ein Anliegen im Katalog. Measure nennt die Messgröße, Param ihre Anlage. Dauerhafte Maße wachsen nur, deshalb zählt
@@ -175,8 +177,9 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
                !Pleas(page.Pleas,k+1,page.Opened,page.Closed,true))return false;  // ↳ Alle Anliegen beantwortet.
             season=page.Season;closed=page.Closed;  // ↳ Nächstes Kapitel beginnt frühestens jetzt.
         }  // ↳ Ende der Seiten.
-        return b.Opened==0||b.Season>=first+b.Pages.Count&&b.Season>=season&&b.Opened>=closed&&f.Day-b.Opened<Longest&&  // ↳ Das offene Kapitel folgt dem letzten und läuft noch.
-            Pleas(b.Pleas,b.Pages.Count+1,b.Opened,f.Day,false);  // ↳ Seine Anliegen sind stimmig.
+        if(b.Opened>0&&!(b.Season>=first+b.Pages.Count&&b.Season>=season&&b.Opened>=closed&&f.Day-b.Opened<Longest&&  // ↳ Das offene Kapitel folgt dem letzten und läuft noch.
+            Pleas(b.Pleas,b.Pages.Count+1,b.Opened,f.Day,false)))return false;  // ↳ Seine Anliegen sind stimmig.
+        return b.Master is not {} master||MasterBook.Valid(master,b,f,c.Since);  // ↳ Briefe und Frist des Meisterbriefs passen zu Kapiteln und Kalender.
     }  // ↳ Ende von Valid
 }  // ↳ Ende von StoryCatalogue
 
@@ -243,7 +246,7 @@ public sealed partial class Valley  // ↳ Talgeschichte im Hof.
     // Kurzer Stand für das angeheftete Vorhaben.
     public string StoryLine(){  // ↳ Eine Zeile für Hinweisband und Vorhaben.
         if(Story is not {} b)return "Nicht eingeschaltet";  // ↳ Ohne Geschichte.
-        if(StoryFinished)return "Alle Kapitel erzählt";  // ↳ Ende der Geschichte.
+        if(StoryFinished)return MasterPassed>0?"Alle Kapitel erzählt   ·   Meisterbrief verdient":"Alle Kapitel erzählt";  // ↳ Ende der Geschichte, mit dem verdienten Brief.
         if(b.Opened>0)return $"Kapitel {b.Pages.Count+1}   ·   {b.Pleas.Count(p=>p.Done>0)} von {b.Pleas.Count} Anliegen";  // ↳ Offenes Kapitel mit Stand.
         if(b.Pages.Count==0)return "Beginnt nach dem Hofaufbau";  // ↳ Vor dem ersten Kapitel.
         int gate=b.Pages[0].Season+b.Pages.Count;  // ↳ Frühester Beginn des nächsten Kapitels.
@@ -289,6 +292,11 @@ public sealed partial class Valley  // ↳ Talgeschichte im Hof.
             Chronicle.Award(S);  // ↳ Die Wertung „Nachbarschaft“ zählt vor dem nächsten Ausgangswert.
             if(StoryFinished&&HelpState.Goal=="story")ConfigureGuide(HelpState with{Goal=null,GoalHidden=false});  // ↳ Nach dem letzten Kapitel bleibt kein Vorhaben angeheftet.
         }  // ↳ Ende des Kapitelschlusses.
+        OpenChapter(b);  // ↳ Das nächste Kapitel beginnt, sobald seine Jahreszeit erreicht ist.
+        MasterNight();  // ↳ Meisterbrief: Brief zum Jahresende, Prüfung und Brief ohne Frist (BP-094.15).
+    }  // ↳ Ende von StoryNight
+    // Öffnet das nächste Kapitel, wenn keines läuft und seine Jahreszeit erreicht ist.
+    void OpenChapter(StoryBook b){  // ↳ Höchstens ein Kapitel je Jahreszeit.
         if(b.Opened>0||b.Pages.Count>=StoryCatalogue.Chapters.Count)return;  // ↳ Ein Kapitel läuft oder alle sind erzählt.
         int now=StoryCatalogue.SeasonIndex(F);  // ↳ Laufende Jahreszeit.
         if(b.Pages.Count==0?!Established:now<b.Pages[0].Season+b.Pages.Count)return;  // ↳ Erst der laufende Hof, dann höchstens ein Kapitel je Jahreszeit.
@@ -297,13 +305,16 @@ public sealed partial class Valley  // ↳ Talgeschichte im Hof.
         b.Pleas=[..chapter.Pleas.Select(d=>new StoryPlea(d.Id,d.Lasting?StoryCatalogue.Value(S,d):0,StoryCatalogue.Scaled(d,F.Options.Length)))];  // ↳ Ausgangswerte vom Kapitelbeginn, Mengen nach der Jahreszeitlänge.
         if(b.Pages.Count==0&&HelpState.Goal==null)ConfigureGuide(HelpState with{Goal="story",GoalHidden=false});  // ↳ Ohne eigenes Vorhaben heftet das erste Kapitel die Geschichte einmal an.
         ReviewStory();  // ↳ Eine schon vorhandene Anlage erfüllt ihr Anliegen sofort.
-    }  // ↳ Ende von StoryNight
+    }  // ↳ Ende von OpenChapter
 
-    // Merkmal für die Hofpost: begonnene und abgeschlossene Kapitel sowie alle erfüllten Anliegen.
-    sealed record StoryMark(int Opened,int Closed,IReadOnlySet<string> Done);  // ↳ Vergleichsstand der Geschichte.
+    // Merkmal für die Hofpost: begonnene und abgeschlossene Kapitel, alle erfüllten Anliegen, Briefe des Dorfrats und der
+    // Tag des verdienten Meisterbriefs.
+    sealed record StoryMark(int Opened,int Closed,IReadOnlySet<string> Done,int Trials=0,int Passed=0);  // ↳ Vergleichsstand der Geschichte.
     StoryMark MarkStory()=>Story is {} b?new(StoryOpened,b.Pages.Count,  // ↳ Zählt Kapitel.
-        b.Pages.SelectMany(p=>p.Pleas).Concat(b.Pleas).Where(p=>p.Done>0).Select(p=>p.Id).ToHashSet()):new(0,0,new HashSet<string>());  // ↳ Erfüllte Anliegen nach Kennung.
-    // Meldungen seit dem letzten Vergleich: Dank für erfüllte Anliegen, Abschluss eines Kapitels und der Brief des neuen.
+        b.Pages.SelectMany(p=>p.Pleas).Concat(b.Pleas).Where(p=>p.Done>0).Select(p=>p.Id).ToHashSet(),MasterTrials.Count,MasterPassed):new(0,0,new HashSet<string>());  // ↳ Erfüllte Anliegen nach Kennung, dazu der Meisterbrief.
+    // Meldungen seit dem letzten Vergleich: Dank für erfüllte Anliegen, Abschluss eines Kapitels, Briefe des Dorfrats zum
+    // Meisterbrief und der Brief des neuen Kapitels. Die Hofpost zeigt die jüngste Meldung oben, deshalb steht der Brief
+    // des neuen Kapitels zuletzt und die Ankündigung des Meisterbriefs direkt davor.
     IEnumerable<string> StoryNews(StoryMark before,StoryMark now){  // ↳ Texte für die Hofpost in zeitlicher Folge.
         if(Story is not {} b)yield break;  // ↳ Ohne Geschichte keine Meldungen.
         var thanks=now.Done.Except(before.Done).Select(id=>StoryCatalogue.ById[id]).OrderBy(d=>d.Row).ToArray();  // ↳ Neu erfüllte Anliegen in Katalogfolge.
@@ -316,6 +327,8 @@ public sealed partial class Valley  // ↳ Talgeschichte im Hof.
             else yield return $"Talgeschichte · Kapitel {now.Closed} abgeschlossen · {fulfilled} von {page.Pleas.Count} Anliegen erfüllt."+  // ↳ Ausgang des Kapitels.
                 (now.Opened==now.Closed?" "+StoryWaiting():"");  // ↳ Ohne neues Kapitel nennt die Meldung dessen Beginn, sonst folgt gleich der Brief.
         }  // ↳ Ende des Kapitelschlusses.
+        foreach(var letter in MasterNews(Math.Min(before.Trials,now.Trials),before.Passed))yield return letter;  // ↳ Zwischenzeugnis, Prüfung oder verdienter Brief.
+        if(before.Opened==0&&now.Opened>0)yield return MasterIntro();  // ↳ Mit dem ersten Kapitel kündigt der Dorfrat den Meisterbrief an.
         if(now.Opened>before.Opened&&StoryChapter(now.Opened) is {} c){  // ↳ Ein neues Kapitel hat begonnen.
             yield return $"Talgeschichte · {c.Def.Title} · Kapitel {c.Def.Number} von {StoryCatalogue.Chapters.Count}. {c.Sender} schreibt: {c.Letter}";  // ↳ Brief des Kapitels.
             foreach(var d in thanks.Where(d=>d.Chapter==now.Opened))yield return Thanks(d);  // ↳ Danach der Dank für sofort erfüllte Anliegen.
@@ -329,5 +342,6 @@ public sealed partial class Valley  // ↳ Talgeschichte im Hof.
             yield return new(c.Closed,year(c.Closed),"Talgeschichte",$"Kapitel {n} · {c.Def.Title}",  // ↳ Kapitel und Titel.
                 $"{c.Fulfilled} von {c.Pleas.Length} Anliegen erfüllt"+(names.Length>0?" · "+string.Join(", ",names):"")+$" · begonnen im {StorySeason(c.Season)}",0);  // ↳ Ausgang und Jahreszeit.
         }  // ↳ Ende der Kapitel.
+        foreach(var line in MasterLines(year))yield return line;  // ↳ Prüfungen und der verdiente Meisterbrief.
     }  // ↳ Ende von StoryLines
 }  // ↳ Ende von Valley
