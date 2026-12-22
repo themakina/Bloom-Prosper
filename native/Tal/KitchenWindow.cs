@@ -10,7 +10,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float s=size/100;  // ↳ Initialisiert s mit size/100
         Color red=new(key switch{"broth"=>"b57223","aspic"=>"557977","sauce"=>"c44623","peasoup"=>"779a35","beanjar"=>"487d3c","zucjar"=>"b9a03b",  // ↳ Initialisiert red mit eine neue Instanz mit (key switch{"broth"=>"b57223","aspic"…
             "paprikaspice"=>"b8481e","chiliflakes"=>"a3261c","auberjar"=>"5c2f4f",  // ↳ Paprikagewürz ziegelrot, Chiliflocken tiefrot, eingelegte Auberginen dunkelviolett.
-            "pesto"=>"4f7a2a","kalejar"=>"3c5a2a","brocsoup"=>"7a9a3a","celerysalad"=>"cdbf7a","garlicjar"=>"d9cfa6",_=>"932046"});  // ↳ Grün für Pesto, Grünkohl und Brokkolisuppe, Hell für Sellerie und Knoblauch.
+            "pesto"=>"4f7a2a","kalejar"=>"3c5a2a","brocsoup"=>"7a9a3a","celerysalad"=>"cdbf7a","garlicjar"=>"d9cfa6",  // ↳ Grün für Pesto, Grünkohl und Brokkolisuppe, Hell für Sellerie und Knoblauch.
+            _=>Outskirts.Dish(key)?.Color??"932046"});  // ↳ Die Gläser der Wildküche tragen ihre Farbe im Spielkern (BP-093.02), alle übrigen das bisherige Rot.
         void Part(float a,float b,float w,float h,string html,int corners=8)=>  // ↳ Definiert die lokale Funktion Part
             Box(x+a*s,y+b*s,w*s,h*s,new Color(html),Math.Max(1,(int)(s*corners)));  // ↳ Ruft Box auf
         if(Valley.Library.Recipes.TryGetValue(key,out var product))red=new(product.Cooking!.Color);  // ↳ Setzt red auf eine neue Instanz mit (product.Cooking!.Color), falls Valley.Library.Recipes.TryGetValue(key…
@@ -37,7 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Part(-24,-24,5,51,"fffeea91",2);  // ↳ Ruft Part auf
     }  // ↳ Ende von JarIcon
 
-    int recipePage,applePage=-1;  // ↳ Legt recipePage, applePage vom Typ int an
+    int recipePage,applePage=-1,wildPage=-1;  // ↳ Seite der Grundrezepte, der Obsternte und der Wildküche. -1 heißt: Reiter nicht gewählt.
     void KitchenWindow(Site kitchen)  // ↳ Definiert die Aktion KitchenWindow
     {  // ↳ Beginn von KitchenWindow
         if(checkedRecipe!=""){RecipeWindow(kitchen);return;}  // ↳ Führt den Zweig aus, wenn checkedRecipe!=""
@@ -49,15 +50,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Vorrat   {V.Stock} / {V.Capacity}     ·     Wasser   {Litres(S.Water.Can)} in der Kanne",672,139,513,19,Green,false,false,true);  // ↳ Ruft T auf
         LinkButton(1206,109,141,46,"Betrieb",()=>App.Open("farm"));  // ↳ Ruft LinkButton auf
 
-        TabButton(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");  // ↳ Ruft TabButton auf
-        TabButton(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);  // ↳ Ruft TabButton auf
-        var fresh=Flora.Profiles.Values.Where(p=>p.Process!=null).Select(p=>p.Process!.Key).ToArray();  // ↳ Initialisiert fresh mit ein Array aus Flora.Profiles.Values.Where(p=>p.Process!…
-        int pages=(fresh.Length+1)/2;  // ↳ Initialisiert pages mit (fresh.Length+1)/2
-        TabButton(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");  // ↳ Ruft TabButton auf
-        int ap=(Valley.Library.Recipes.Count+1)/2;  // ↳ Initialisiert ap mit (Valley.Library.Recipes.Count+1)/2
-        TabButton(627,199,228,40,applePage<0?"Obsternte   ›":$"Obsternte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");  // ↳ Ruft TabButton auf
-        int offset=0;  // ↳ Initialisiert offset mit 0
-        foreach(string key in applePage>=0?Valley.Library.Recipes.Keys.Skip(applePage*2).Take(2):recipePage==0?new[]{"jam","sauce"}:recipePage==1?new[]{"broth","aspic"}:fresh.Skip((recipePage-2)*2).Take(2)){  // ↳ Verarbeitet jedes key aus applePage>=0?Valley.Library.Recipes.Keys…
+        bool basic=applePage<0&&wildPage<0;  // ↳ Grundrezepte, Fisch oder Gartenernte sind gewählt.
+        TabButton(181,199,116,40,"Klassiker",()=>{recipePage=0;applePage=wildPage=-1;},basic&&recipePage==0,control:"Obst und Gemüse");  // ↳ Konfitüre und Soße der Ursprungsküche.
+        TabButton(306,199,80,40,"Fisch",()=>{recipePage=1;applePage=wildPage=-1;},basic&&recipePage==1);  // ↳ Fond und Aspik vom Teich.
+        int wp=(Outskirts.Dishes.Length+1)/2;  // ↳ Zwei Gläser der Wildküche je Seite (BP-093.02).
+        TabButton(395,199,130,40,wildPage<0?"Umland  ›":$"Umland  {wildPage+1} / {wp}  ›",()=>{applePage=-1;wildPage=(wildPage+1)%wp;},wildPage>=0,control:"Umlandrezepte",advice:"Gläser aus den Funden im Talwald, je Jahreszeit eines.");  // ↳ Blättert durch die Gläser aus Bärlauch, Heidelbeeren, Pilzen und Schlehen.
+        var fresh=Flora.Profiles.Values.Where(p=>p.Process!=null).Select(p=>p.Process!.Key).ToArray();  // ↳ Gläser der Beetkulturen aus Kulturen.json.
+        int pages=(fresh.Length+1)/2;  // ↳ Zwei Gläser der Gartenernte je Seite.
+        TabButton(534,199,148,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=wildPage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},basic&&recipePage>=2,control:"Gartenrezepte");  // ↳ Blättert durch die Gartenernte.
+        int ap=(Valley.Library.Recipes.Count+1)/2;  // ↳ Zwei Rezepte der Obsternte je Seite.
+        TabButton(691,199,164,40,applePage<0?"Obsternte   ›":$"Obsternte   {applePage+1} / {ap}   ›",()=>{wildPage=-1;applePage=(applePage+1)%ap;},applePage>=0,control:"Apfelrezepte");  // ↳ Blättert durch die Obsternte.
+        int offset=0;  // ↳ Erste Rezeptkarte oben.
+        foreach(string key in applePage>=0?Valley.Library.Recipes.Keys.Skip(applePage*2).Take(2):wildPage>=0?Outskirts.Dishes.Skip(wildPage*2).Take(2).Select(d=>d.Key):  // ↳ Rezepte der gewählten Seite: Obsternte, Wildküche,
+            recipePage==0?new[]{"jam","sauce"}:recipePage==1?new[]{"broth","aspic"}:fresh.Skip((recipePage-2)*2).Take(2)){  // ↳ Klassiker, Fisch oder Gartenernte.
             var good=Valley.Content.Goods[key];  // ↳ Initialisiert good mit Valley.Content.Goods[key]
             int y=250+221*offset++;  // ↳ Initialisiert y mit 250+221*offset++
             Box(181,y,674,208,new("edf0e7"),16);  // ↳ Ruft Box auf

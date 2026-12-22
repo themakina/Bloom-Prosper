@@ -27,7 +27,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         atlasBed=0;  // ↳ Beginnt nach einem Hofwechsel wieder am eigenen Standort.
         materialSite=0;checkedRecipe="";justPhase=false;showPart="";  // ↳ Setzt materialSite auf 0
         atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;  // ↳ Setzt atlasQuery auf productId=lastLookup=""
-        availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();  // ↳ Setzt availableOnly auf false
+        availableOnly=false;applePage=wildPage=-1;packs=1;atlasTrail.Clear();  // ↳ Ein anderer Hof beginnt in der Küche wieder bei den Klassikern, auch ohne Seite der Wildküche.
     }  // ↳ Ende von ResetCatalog
     bool atlasDraft;  // ↳ Merkt den direkten Rückweg vom Fachmarkt über den Handel zum Hofatlas.
     void OpenCatalog(string id,int stove=0){  // ↳ Definiert die Aktion OpenCatalog
@@ -239,7 +239,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var stove=V.By(fromStove)??S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Initialisiert stove mit V.By(fromStove) oder ersatzweise S.Sites.Find(x=>x…
             Button(1034,538,364,49,stove==null?"Küche planen":"An der Küche ansehen",()=>{  // ↳ Ruft Button auf
                 if(stove==null){App.StartBuilding("kitchen");App.RefreshSite();return;}  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
-                applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;BackToStove(stove.Id);  // ↳ Setzt applePage auf Array.IndexOf(Db.Recipes.Keys.ToArray()…
+                applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;wildPage=-1;BackToStove(stove.Id);  // ↳ Setzt applePage auf Array.IndexOf(Db.Recipes.Keys.ToArray()…
             },false);  // ↳ Ende von anonyme Funktion
         }else if(card.Machine is {} m){  // ↳ Ende von Bedingung card.Cooking is {} c
             string u=m.Drive=="Diesel"?"l":"kWh";  // ↳ Initialisiert u mit je nach m.Drive=="Diesel" entweder "l" oder "kWh"

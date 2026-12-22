@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Gläser aus den Funden des Umlands
+
+[Spielcode c60e91cb8626](https://github.com/themakina/Bloom-Prosper/commit/c60e91cb862611effdd04c347a7eabf60e08758e228d0ad51d609cd6f67a9860) · [Prüfstand b5bf1297efad](https://github.com/themakina/Bloom-Prosper/commit/b5bf1297efad97a57ee09a58c062293061c6604fb61cd06f0308a13b4652b87b) · [Vollständiger Prüflauf unter Linux](Tests31/Wildkueche-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Wildkueche-Linux.txt 'Wildküche (BP-093.02): vier Gläser aus den Umlandfunden mit Reiter Umland, Wegen zwischen Umland und Küche und Altstand unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-093.02 aus [PR 234](https://github.com/themakina/Bloom-Prosper/pull/234) auf dem Stand von `main` nach der [Sammellandung 12](#sammellandung-12-mit-bodenarten-aus-dem-weltmenü-und-speicherprobe-im-dauerlauf). Er hat 1355 OK-Zeilen, zwei mehr als die Sammellandung 12 mit 1353. Neu sind `OK WILDKÜCHE` und `OK TESTNACHWEIS UMLAND`, `OK UMLAND IM SPIEL` prüft zusätzlich die Wege zwischen Umland und Hofküche. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab, etwa 110 statt 106 Erzeugnisse in der Schauordnung.
+
+- **Rezepte und Katalog.** Vier Gläser stehen als Rezepte mit Zutat, Menge, Herdkosten, Nächten, Haltbarkeit, Grundpreis und Abnehmer im Katalog. Beim Start prüft der Kern, dass jedes Glas mehr einbringt als Zutat und Herd kosten. `OK TESTNACHWEIS UMLAND` verbindet die 16 Katalogkarten der Waren, Fische, Tierkarten und Gläser mit dieser Probe.
+- **Ein Glas je Jahreszeit.** `OK WILDKÜCHE` sammelt in jeder Jahreszeit im Talwald, setzt Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee in der eigenen Einkochküche an, holt die Gläser ab und verkauft sie am Dorfmarkt. Zutat, Herdkosten, Wasser und Frist werden je Glas einmal gebucht, Laden zwischen allen Schritten ändert nichts. Ein älterer Spielstand ohne Tagespreise der Gläser bleibt speicherbar.
+- **Bedienung.** `OK UMLAND IM SPIEL` führt ohne Küche vom Fenster **Umland** über **Hofküche planen** in die Bauplanung und mit Küche über **Zur Hofküche** auf den Reiter **Umland** mit zwei Seiten. Ein Rezept ohne Fund verweist mit **Im Umland sammeln** zurück ins Umland. Das Bärlauchpesto wird über das Küchenfenster angesetzt und liegt nach dem Laden weiter am Herd.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 13 mit Kohlpause im Saatplan
 
 [Spielcode aea2a703ba86](https://github.com/themakina/Bloom-Prosper/commit/aea2a703ba867d82c519cf56a0dd16f10be3fa40f57a9bd6ce606cb28a2d963c) · [Prüfstand b42c03e7f319](https://github.com/themakina/Bloom-Prosper/commit/b42c03e7f31978e91b68d781553d8392c6e8e336130bb2aef795f17426da897d) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung13-Linux.txt)

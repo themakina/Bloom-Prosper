@@ -1789,6 +1789,13 @@ LOG.update(Kohlpausespiel="Sammlung13-Linux", Kohlpausesaatplankern="Sammlung13-
 PROBE_TYPES.update(Kohlpausesaatplankern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Zonenfenster mit Warnung unter der Saatwahl nur für das Beet in der Pause, gemerkter Saatplan mit Warnung über der Freigabe und demselben Hinweis an Aussaat freigeben, Radieschen ohne Warnung, tiefer gerückte Schaltflächen ohne Überlagerung, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe", Kohlpausesaatplankern="Brokkoli im gemerkten Saatplan eines Beets in der Kohlpause nennt Restdauer, Gütestufe und Ausweichbeet. Radieschen, Salat und das Beet ohne Pause bleiben ohne Warnung, die Warnung übersteht das Laden, ein inzwischen belegter Bereich bleibt ohne Warnung.")  # ↳ Beschreibt, was die Proben belegen.
 
+# BP-093.02: Wildküche. Vier Gläser aus den Funden des Talwalds in der Hofküche mit Reiter „Umland“ und Wegen zwischen Umland und Küche.
+# Kern- und Spielprobe des Umlands prüfen die Gläser mit, darum stehen beide Umlandarten zusammen mit der neuen Art auf demselben Lauf.
+LOG.update(Wildkuechekern="Wildkueche-Linux", Umlandkern="Wildkueche-Linux", Umlandspiel="Wildkueche-Linux")  # ↳ Funde, Gläser und Fenster gehören zum Lauf der Wildküche.
+PROBE_TYPES.update(Wildkuechekern="Kern")  # ↳ Die Gläser belegt der Kernlauf, die Bedienung die erweiterte Spielprobe des Umlands.
+EVIDENCE.update(Wildkuechekern="Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee aus den Funden der vier Jahreszeiten angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Katalog, Schauklasse, Ressourcenregister, Altstand mit Tagespreisen und Testnachweis je Katalogkarte im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
+                Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Wege zur Wildküche.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
