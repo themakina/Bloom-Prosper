@@ -1904,12 +1904,20 @@
       "supplement": [
         "Sammlung5-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "edbba3f1befd87cdb970ac5b19ce9fcab4b44562a465b5f771fbbe9e95d8de48",
+      "results": "304999fdb8260c20e6ac45d21f49e45108c10a28d0e257dda3302fe6e0a86c25",
+      "supplement": [
+        "Sammlung6-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "edbba3f1befd87cdb970ac5b19ce9fcab4b44562a465b5f771fbbe9e95d8de48",
-  "results": "304999fdb8260c20e6ac45d21f49e45108c10a28d0e257dda3302fe6e0a86c25",
+  "code": "06c7a6b242bf02eb4c8e0f2a4102cff377aa8858c766bd325f3e9ad06bd436d2",
+  "results": "940f5ffd85b79f56c439e6bbb3ad282b91baf19ad3007da0e75f34948c628c64",
   "supplement": [
-    "Sammlung6-Linux.txt"
+    "Dauerlauf-Seitenfenster-Linux.txt"
   ]
 }

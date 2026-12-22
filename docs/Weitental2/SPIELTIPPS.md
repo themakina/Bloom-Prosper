@@ -1527,6 +1527,8 @@ Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A lau
 
 **Lohnt sich die Ernte heute noch?** Öffne mit **U** den Arbeitsplan oder unter **Personal** die **Aufgaben**. Die Abholung zeigt den freien Vorrat am Haus. Im Hinweis stehen die Stücke auf dem Heimweg sowie eingeteilte und noch offene Ernten. Prüfe, ob sie vor Mitternacht ankommen können. Ein Klick öffnet den Vertrag. Über **Zur Arbeit** oder **Zum Personal** kommst du zur selben Ansicht zurück.
 
+> **In Entwicklung · Hohe Fenster über der Werkzeugleiste** · In 1.6.0.0 reichen der Arbeitsplan mit laufendem Liefervertrag und das Fenster Sitzplatz bei 1280 × 720, Seitenfenster 113 % und Schrift 120 % unter **F4** bis über die Werkzeugleiste. Sie verdecken dann **Handel** und **Land**. Schließe das Fenster mit **Esc** oder wähle unter **F4** ein kleineres Seitenfenster. Ab der nächsten Ausgabe enden beide über der Werkzeugleiste.
+
 **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die [weiteren Termine](#abholtermine-im-liefervertrag). **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
 ### Verhandeln und Preise nachrechnen
