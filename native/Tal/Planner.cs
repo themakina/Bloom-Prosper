@@ -76,6 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         IrrigationMarkers();  // ↳ Ruft IrrigationMarkers auf
         PlacementMarkers();  // ↳ Ruft PlacementMarkers auf
         PlanMarks();  // ↳ Ruft PlanMarks auf
+        TrailMark();  // ↳ Wegweiser ins Umland über dem Wanderweg (BP-093.01).
         PersonMarkers();  // ↳ Ruft PersonMarkers auf
         if(FenceDraft!=null)FenceMarks();  // ↳ Die Zaunvorschau liegt in der Welt hinter der Bedienfläche.
         if(App.PointSeedsActive)PointSeedMarks();  // ↳ Zeichnet die auswählbaren Nummern über den Feldbeschriftungen.

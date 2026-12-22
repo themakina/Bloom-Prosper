@@ -128,6 +128,8 @@ FL-012 · Art · Katalogisiert
 
 Allium ursinum · Amaryllidaceae · Waldknoblauch
 
+**Siehe auch** [Bärlauch](ware.md#ware.baerlauch)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116304460](Quellen.md#flora-obi2191116304460)
 
 <a id="fl-013"></a>
@@ -798,7 +800,7 @@ FL-078 · Gattung / Gruppe · Katalogisiert · Datenstruktur vollständig · Sim
 
 Vaccinium · Ericaceae · Blaubeere · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Heidelbeere im Kübel](dekor.md#dekor.fl-078)
+**Siehe auch** [Heidelbeere im Kübel](dekor.md#dekor.fl-078) · [Heidelbeeren](ware.md#ware.heidelbeere)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag) · Kübel · Strauch · 48 cm · native/TalTests/HallTests.cs · Gartencenter Heidelbeere
 
@@ -1795,7 +1797,7 @@ FL-175 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Prunus spinosa · Rosaceae · Schwarzdorn · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Schlehe im Kübel](dekor.md#dekor.fl-175)
+**Siehe auch** [Schlehe im Kübel](dekor.md#dekor.fl-175) · [Schlehen](ware.md#ware.schlehe)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag) · Kübel · Strauch · 69 cm · native/TalTests/HallTests.cs · Gartencenter Schlehe
 

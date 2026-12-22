@@ -1,0 +1,148 @@
+using Godot;  // ↳ Nutzt Linien, Flächen und Farben von Godot.
+using Bloom;  // ↳ Nutzt Euro und Ergebnisse des Kerns.
+namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
+
+// BP-093.01 · Seitenfenster „Umland“: die zwei Orte der ersten Stufe mit den Funden dieser Jahreszeit, Dauer, Tageskarte
+// und dem Start des Streifzugs, dazu der Wegweiser am Wanderweg und die gezeichneten Warenzeichen. Das Fenster rechnet
+// nichts selbst. Funde, Spanne, Sperrgrund, Kosten, Rückkehr und Buchung stammen aus Outskirts.cs im Spielkern.
+// Einstiege: Wegweiser über dem Wanderweg am Grundstücksrand und Hofsuche.
+public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Umland.
+{  // ↳ Beginn von Hud
+    // Der laufende Streifzug der Hofperson oder null. Der Gang beginnt mit dem Weg zum Wanderweg.
+    TaskOrder? Foraying=>V.Player.Jobs.Count>0&&V.Player.Jobs[0].Tool==Outskirts.Tool?V.Player.Jobs[0]:null;  // ↳ Nur der eigene Gang, Angestellte gehen nicht ins Umland.
+    // „7 Streifzüge bisher“ für die Zustandszeile.
+    internal static string ForayCount(int trips)=>trips switch{0=>"Noch kein Streifzug",1=>"1 Streifzug bisher",_=>$"{trips} Streifzüge bisher"};  // ↳ Einzahl und Mehrzahl.
+    // Spanne der Funde für die Zeile eines Orts, etwa „Bärlauch   ·   3 bis 6 Stück“.
+    internal static string ForayRange(ForayQuote q)=>q.Most==0?"In dieser Jahreszeit nichts mehr":  // ↳ Vorrat erschöpft.
+        $"{q.Finds}   ·   "+(q.Least==q.Most?$"{q.Most} Stück":$"{q.Least} bis {q.Most} Stück");  // ↳ Waren und Spanne aus der Vorschau.
+    // Was der Ort in der nächsten Jahreszeit bietet, etwa „Im Sommer: Heidelbeeren“.
+    internal static string ForayNext(string place,int season){  // ↳ Hilft beim Planen über die Jahreszeit hinaus.
+        int next=(season+1)%4;  // ↳ Frühling folgt auf den Winter.
+        var names=Outskirts.At(place,next).Select(g=>g.Name).ToArray();  // ↳ Waren der nächsten Jahreszeit.
+        return $"Im {Valley.Content.Seasons[next]}: "+(names.Length==0?"nichts":string.Join(", ",names));  // ↳ Zum Beispiel „Im Herbst: Flussbarsch“.
+    }  // ↳ Ende von ForayNext
+    // Vorschauen je Hofstand, Uhrzeit auf die Minute, Kasse und Standort. Der Weg zum Wanderweg wird so nicht in jedem Bild gesucht.
+    (Valley? World,int Revision,int Day,int Minute,decimal Money,Cell At,int Jobs) roamKey;  // ↳ Stand, zu dem die gemerkten Vorschauen gehören.
+    readonly Dictionary<string,ForayQuote> roamQuotes=[];  // ↳ Vorschau je Ort.
+    ForayQuote RoamQuote(string place){  // ↳ Dieselbe Vorschau wie beim Start, höchstens einmal je Spielminute gerechnet.
+        var key=((Valley?)V,V.Revision,F.Day,(int)F.Minutes,F.Money,V.Player.At,V.Player.Jobs.Count);  // ↳ Alles, wovon Sperrgrund und Spanne abhängen.
+        if(roamKey!=key){roamKey=key;roamQuotes.Clear();}  // ↳ Neuer Stand, neue Vorschauen.
+        if(!roamQuotes.TryGetValue(place,out var quote))roamQuotes[place]=quote=V.PreviewForay(place);  // ↳ Rechnet nur bei Bedarf.
+        return quote;  // ↳ Gemerkte oder neue Vorschau.
+    }  // ↳ Ende von RoamQuote
+    // Schaltfläche eines Orts mit Tageskarte im Titel, wenn sie anfällt.
+    internal static string ForayButton(OutskirtsPlace place)=>$"Losgehen   ·   {place.Short}"+(place.Key==Outskirts.Brook?$"   ·   {Euro.Show(Outskirts.Ticket)}":"");  // ↳ Die Kosten stehen auf der Schaltfläche.
+
+    void OutskirtsPanel(){  // ↳ Zeichnet das Seitenfenster.
+        var job=Foraying;var going=job==null?null:Outskirts.Place(job.K);  // ↳ Laufender Gang und sein Ort.
+        Side("Wanderweg   /   Umland","Streifzug ins Umland",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
+        T("Wald und Bach rund um den Hof",Left,238,Span,15,Sub);  // ↳ Überschrift.
+        if(going!=null){  // ↳ Die Hofperson ist unterwegs.
+            T(V.Roaming?$"Unterwegs {going.There}":"Unterwegs zum Wanderweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
+            T(V.ForayBack is {} back?$"Zurück am Wanderweg gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":$"Danach {going.Minutes} Min. {going.There}",Left,298,Span,15,Fade);  // ↳ Rückkehr oder Dauer.
+        }else if(V.Player.Jobs.Count>0&&V.Player.Jobs[0] is {Tool:"deliver"} home&&Outskirts.IsGood(home.K)){  // ↳ Heimweg mit Funden im Korb.
+            T("Auf dem Heimweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
+            T("Die Funde kommen ins Lager",Left,298,Span,15,Fade);  // ↳ Wohin die Ware geht.
+        }else{  // ↳ Zu Hause.
+            T(V.Trailhead()!=null?"Wanderweg am Hofrand":"Kein Weg zum Wanderweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
+            T(ForayCount(S.Outskirts?.Trips??0),Left,298,Span,15,Fade);  // ↳ Zähler seit dem ersten Gang.
+        }  // ↳ Ende von Alternativzweig
+        DrawLine(new(Left,316),new(Left+Span,316),Line,1);  // ↳ Trennt Zustand und Orte.
+        bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
+        for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],330+i*148,ref lead);  // ↳ Talwald, dann Talbach.
+        Hint("Funde kommen wie Ernte in Korb und Lager, mit Güte und Frist. Gasthaus, Café und Wochenmarkt kaufen sie.",Left,634,Span,Fade,15,20);  // ↳ Weg der Ware.
+        LinkButton(Left,682,Span,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt.
+    }  // ↳ Ende von OutskirtsPanel
+    // Ein Ort mit Zeichen, Funden, Dauer, nächster Jahreszeit und Start.
+    void RoamPlace(OutskirtsPlace place,float y,ref bool lead){  // ↳ Höhe 148 Punkte.
+        var quote=RoamQuote(place.Key);  // ↳ Dieselbe Vorschau wie beim Start.
+        var first=Outskirts.At(place.Key,F.Season).FirstOrDefault();  // ↳ Ware dieser Jahreszeit für das Zeichen.
+        Icon(first?.Key??place.Key,Left+22,y+24,44);  // ↳ Zeichen der Ware oder des Orts.
+        T(place.Name,Left+54,y+14,Span-54,20,Ink,false,true);  // ↳ Name des Orts.
+        T(ForayRange(quote),Left+54,y+40,Span-54,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
+        T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key==Outskirts.Brook?"   ·   Angel":""),Left+54,y+62,Span-54,15,Fade);  // ↳ Dauer und Voraussetzung.
+        T(ForayNext(place.Key,F.Season),Left+54,y+84,Span-54,15,Fade);  // ↳ Ausblick auf die nächste Jahreszeit.
+        bool primary=quote.Ok&&!lead;lead|=quote.Ok;  // ↳ Erster freier Ort als Hauptschaltfläche.
+        Button(Left,y+98,Span,40,ForayButton(place),()=>{if(App.Act(V.Foray(quote),true))App.Open("");},  // ↳ Startet genau das gezeigte Angebot und gibt den Blick frei.
+            blocked:quote.Ok?null:quote.Problem,primary:primary,size:16,control:$"Streifzug {place.Short}",advice:place.Note);  // ↳ Sperrgrund aus dem Kern.
+    }  // ↳ Ende von RoamPlace
+    // Führt die Kamera zum Wanderweg. Das Fenster bleibt offen.
+    void ShowTrail(){if(V.Trailhead() is {} t){View.Focus(WorldView.Grid(t),20);View.Pitch=Math.Min(View.Pitch,.9f);}}  // ↳ Mittlere Höhe über dem Randfeld.
+
+    // Wegweiser in der Welt über dem Wanderweg. Wie jedes Schild ist er nur ohne Werkzeug und ohne anderes Fenster
+    // ein Bedienelement und öffnet dann das Fenster. Unterwegs nennt er den Ort des Gangs.
+    void TrailMark(){  // ↳ Aufruf aus Marks.
+        if(View.InCloseUp||App.Panel is "retreat" or "morning" or "route"||V.Trailhead() is not {} t)return;  // ↳ Nicht in der Nahansicht und ohne Weg.
+        var point=View.OnGround(WorldView.Grid(t)+Vector3.Up*.5f);  // ↳ Knapp über dem Boden, unter dem Namensschild der Figur.
+        if(View.Eye.IsPositionBehind(point))return;  // ↳ Hinter der Kamera nichts zeichnen.
+        var p=View.Eye.UnprojectPosition(point);  // ↳ Bildpunkt des Wegweisers.
+        string text=Foraying is {} job&&Outskirts.Place(job.K) is {} going?"Umland   ·   "+going.Short:"Umland";  // ↳ Unterwegs mit Ort.
+        float width=Math.Max(86,24+SkyWidth(text,15));  // ↳ Breite nach Text.
+        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Nicht unter den Leisten.
+        var r=new Rect2(p.X-width/2,p.Y-15,width,30);  // ↳ Fläche des Schilds.
+        bool reach=Touch(r);  // ↳ Nur ohne Werkzeug und anderes Fenster bedienbar.
+        Box(r.Position.X,r.Position.Y,width,30,Deep,9);  // ↳ Dunkles Schild wie der Markt.
+        if(reach){  // ↳ Bedienbar wie andere Schilder.
+            Face(FaceRole.Flat,r,"Wegweiser Umland",()=>App.Open("umland"),tip:"Wanderweg in den Talwald und an den Talbach. Öffnet den Streifzug ins Umland.",radius:9);  // ↳ Öffnet das Fenster.
+            Uncover(r);  // ↳ Keine andere Fläche liegt darüber.
+            if(Hot(r))Frame(r,Edge,9);  // ↳ Rahmen beim Überfahren.
+        }  // ↳ Ende von Bedingung reach
+        T(text,r.Position.X+4,p.Y,width-8,15,Ochre,true);  // ↳ Beschriftung.
+    }  // ↳ Ende von TrailMark
+
+    // Gezeichnete Zeichen der Waren aus dem Umland und der beiden Orte, im Stil der Fische am Teich.
+    void WildIcon(string key,float x,float y,float size){  // ↳ Aufruf aus Icon.
+        float s=size*.01f;  // ↳ Maßstab: −50 bis 50 füllt das Zeichen.
+        Vector2 At(float u,float v)=>new(x+s*u,y+s*v);  // ↳ Punkt im Zeichen.
+        void Blade(float u0,float v0,float u1,float v1,float w,Color c){  // ↳ Spitzes Blatt von (u0,v0) nach (u1,v1).
+            var a=At(u0,v0);var b=At(u1,v1);var n=(b-a).Orthogonal().Normalized()*w*s;  // ↳ Breite quer zur Mittelrippe.
+            DrawColoredPolygon([a,a.Lerp(b,.3f)+n,a.Lerp(b,.7f)+n*.8f,b,a.Lerp(b,.7f)-n*.8f,a.Lerp(b,.3f)-n],c);  // ↳ Sechseckiges Blatt.
+            DrawLine(a,a.Lerp(b,.9f),new Color(1,1,1,.22f),1.2f*s,true);  // ↳ Helle Mittelrippe.
+        }  // ↳ Ende von Blade
+        switch(key){  // ↳ Je Ware ein eigenes Zeichen.
+            case Outskirts.Forest:  // ↳ Zwei Nadelbäume am Hang.
+                DrawColoredPolygon([At(-46,40),At(46,40),At(46,30),At(-46,22)],new("6f8a45"));  // ↳ Hang.
+                foreach(var (u,h) in new[]{(-16f,1f),(16f,.8f)}){  // ↳ Großer und kleiner Baum.
+                    DrawLine(At(u,34),At(u,22),new("6b4a2b"),5*s,true);  // ↳ Stamm.
+                    for(int k=0;k<3;k++)DrawColoredPolygon([At(u-22*h+k*4*h,26-k*16*h),At(u+22*h-k*4*h,26-k*16*h),At(u,-4-k*16*h-8*h)],new Color("3f6b45").Lightened(.07f*k));  // ↳ Drei Stufen der Krone.
+                }  // ↳ Ende von Schleife
+                return;  // ↳ Fertig.
+            case Outskirts.Brook:FishIcon("pond",x,y,size);return;  // ↳ Wasser mit Schilf wie am Teich.
+            case "baerlauch":  // ↳ Zwei breite Blätter und eine weiße Dolde.
+                Blade(-6,42,-34,-20,10,new("4f8a3c"));Blade(4,42,30,-26,11,new("5f9a45"));  // ↳ Breite Blätter.
+                DrawLine(At(0,42),At(2,-18),new("7fa860"),3*s,true);  // ↳ Blütenstiel.
+                for(int k=0;k<7;k++){var c=At(2+15*Mathf.Cos(k*.9f),-28+11*Mathf.Sin(k*.9f));DrawCircle(c,5.5f*s,new("f4f1e6"));DrawCircle(c,2*s,new("d9cf8a"));}  // ↳ Sternblüten der Dolde.
+                return;  // ↳ Fertig.
+            case "heidelbeere":  // ↳ Holzschale mit Beeren.
+                DrawColoredPolygon([At(-44,2),At(44,2),At(34,30),At(-34,30)],new("9b6a3f"));DrawLine(At(-44,2),At(44,2),new("c08b55"),3*s,true);  // ↳ Schale mit hellem Rand.
+                for(int k=0;k<9;k++){var c=At(-30+k*7.5f,-6-(k%3)*9+(k%2)*4);DrawCircle(c,9*s,new("2f3f6e"));DrawCircle(c+new Vector2(-2.5f,-3)*s,2.6f*s,new("8fa3c8"));}  // ↳ Dunkelblaue Beeren mit Reif.
+                return;  // ↳ Fertig.
+            case "marone":  // ↳ Zwei Röhrlinge mit braunem Hut.
+                foreach(var (u,h) in new[]{(-12f,1f),(20f,.72f)}){  // ↳ Großer und kleiner Pilz.
+                    DrawColoredPolygon([At(u-9*h,40),At(u+9*h,40),At(u+12*h,4),At(u-12*h,4)],new("e3d2a6"));  // ↳ Hellgelber Stiel.
+                    var cap=new List<Vector2>();for(int k=0;k<=12;k++){float a=Mathf.Pi*k/12;cap.Add(At(u-30*h*Mathf.Cos(a),8-26*h*Mathf.Sin(a)));}  // ↳ Halbrunder Hut.
+                    DrawColoredPolygon([..cap],new("6e4122"));DrawLine(At(u-30*h,8),At(u+30*h,8),new("c9b36a"),3*s,true);  // ↳ Hut und gelbliche Röhren.
+                }  // ↳ Ende von Schleife
+                return;  // ↳ Fertig.
+            case "schlehe":  // ↳ Dorniger Zweig mit blauen Früchten.
+                DrawLine(At(-44,30),At(42,-30),new("4b3426"),4*s,true);  // ↳ Zweig.
+                for(int k=0;k<4;k++){var a=At(-30+k*20,20-k*14);DrawLine(a,a+new Vector2(k%2==0?8:-8,-12)*s,new("4b3426"),2*s,true);}  // ↳ Dornen.
+                foreach(var (u,v) in new[]{(-18f,24f),(2f,10f),(-2f,30f),(20f,-4f)}){var c=At(u,v);DrawCircle(c,11*s,new("3f4a7a"));DrawCircle(c+new Vector2(-3,-3)*s,4*s,new("9aa5c9"));}  // ↳ Früchte mit Reif.
+                return;  // ↳ Fertig.
+            case "forelle" or "barsch":{  // ↳ Fisch im Stil des Teichs.
+                bool trout=key=="forelle";  // ↳ Forelle mit Punkten, Barsch mit Streifen.
+                Color back=trout?new("5d6a3e"):new("5f7a3a"),belly=trout?new("d9c9a0"):new("c9c27a"),fin=trout?new("7d7650"):new("d06a33");  // ↳ Farben der Art.
+                DrawColoredPolygon([At(-22,0),At(-46,-22),At(-41,0),At(-46,21)],fin);  // ↳ Schwanzflosse.
+                if(trout)DrawColoredPolygon([At(-12,-14),At(2,-26),At(10,-15)],back);  // ↳ Runde Rückenflosse der Forelle.
+                else DrawColoredPolygon([At(-20,-13),At(-14,-32),At(-6,-27),At(2,-33),At(8,-26),At(14,-15)],new("4f5f33"));  // ↳ Stachelige Rückenflosse des Barschs.
+                DrawColoredPolygon([At(-33,0),At(-15,-16),At(12,-21),At(34,-14),At(46,-1),At(37,6),At(17,16),At(-11,14)],back);  // ↳ Körper.
+                DrawColoredPolygon([At(-30,0),At(-9,-5),At(24,-6),At(45,-1),At(30,13),At(9,18),At(-13,13)],belly);  // ↳ Bauch.
+                DrawColoredPolygon([At(-15,20),At(-7,1),At(10,4)],fin);  // ↳ Bauchflosse.
+                if(trout)foreach(var (u,v) in new[]{(-18f,-8f),(-4f,-12f),(10f,-9f),(-10f,2f),(4f,0f)}){DrawCircle(At(u,v),3.2f*s,new("f1ece0"));DrawCircle(At(u,v),2*s,new("b3322a"));}  // ↳ Rote Punkte mit hellem Hof.
+                else for(int k=0;k<5;k++)DrawLine(At(-20+k*11,-15+k%2),At(-17+k*11,8),new("2f3a22"),3.5f*s,true);  // ↳ Dunkle Querbinden.
+                DrawCircle(At(30,-5),6*s,Milk);DrawCircle(At(31,-5),3.7f*s,Pine);  // ↳ Auge.
+                return;  // ↳ Fertig.
+            }  // ↳ Ende von Fisch
+        }  // ↳ Ende von Fallunterscheidung
+    }  // ↳ Ende von WildIcon
+}  // ↳ Ende von Hud

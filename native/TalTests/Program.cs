@@ -134,6 +134,7 @@ if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nu
 if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prüft nur Dachformen, Regenschatten an Beeten und die zwei Regenmesser (BP-103.14).
 if(args.Contains("--schlauchwagen")){HoseTests.Run();return;}  // ↳ Prüft nur Schlauchweg, Kauf, Füllen am Beet, Planung, Frost und Speicherstand des Schlauchwagens (BP-042.09).
 if(args.Contains("--bentonit")){BentoniteTests.Run();return;}  // ↳ Prüft nur Bentonit auf sandigen Teilflächen: Sperren, Gabe, Verdunstung, Feuchte und Speicherstand (BP-040.07).
+if(args.Contains("--umland")){OutskirtsTests.Run();return;}  // ↳ Prüft nur den Streifzug ins Umland: Katalog, Wanderweg, Talwald, Talbach, Jahreszeiten, Sperren und Speicherstand (BP-093.01).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--einbauten")){FittingTests.Run();return;}  // ↳ Kurzlauf für die Einbauten an Geräteschuppen und Regenstation (BP-021.32).
@@ -198,6 +199,7 @@ FriendTests.Run();  // ↳ Prüft Freundschaften, Gespräche und Geschenke im Do
 RainShadowTests.Run();  // ↳ Prüft den Regenschatten nach der Bodentemperatur, beide verteilen Wetter des Hofklimas auf Beete.
 HoseTests.Run();  // ↳ Prüft den Schlauchwagen nach dem Regenschatten, beide betreffen das Wasser an den Beeten.
 BentoniteTests.Run();  // ↳ Prüft Bentonit im Sand nach dem Schlauchwagen, beide betreffen das Wasser im Beet.
+OutskirtsTests.Run();  // ↳ Prüft den Streifzug ins Umland nach den Arbeiten am Hof (BP-093.01).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf

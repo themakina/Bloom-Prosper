@@ -4659,6 +4659,7 @@
             "ware.honig",
             "ware.milch",
             "ware.joghurt",
+            "ware.heidelbeere",
             "ware.basil",
             "ware.pesto",
             "ware.chive",
@@ -4734,6 +4735,10 @@
             "ware.carp",
             "ware.tench",
             "ware.kaese",
+            "ware.baerlauch",
+            "ware.marone",
+            "ware.forelle",
+            "ware.barsch",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -4791,6 +4796,10 @@
             "ware.garn",
             "ware.kaese",
             "ware.joghurt",
+            "ware.baerlauch",
+            "ware.heidelbeere",
+            "ware.marone",
+            "ware.schlehe",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -23169,6 +23178,54 @@
           "evidence": "native/TalTests/FishingTests.cs · Fischteich Schleie",
           "playable": true,
           "key": "tench"
+        },
+        {
+          "id": "tier.forelle",
+          "name": "Bachforelle",
+          "section": "Wildfisch",
+          "links": [
+            "ware.forelle"
+          ],
+          "source": "spiel",
+          "description": "Salmo trutta fario · Wildfang im Talbach mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · forelle",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "forelle"
+        },
+        {
+          "id": "tier.barsch",
+          "name": "Flussbarsch",
+          "section": "Wildfisch",
+          "links": [
+            "ware.barsch"
+          ],
+          "source": "spiel",
+          "description": "Perca fluviatilis · Wildfang im Talbach mit Tageskarte",
+          "category": "tier",
+          "visual": "Outskirts · barsch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "barsch"
         }
       ]
     },
@@ -24044,6 +24101,150 @@
           "evidence": "native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche",
           "playable": true,
           "key": "cherry"
+        },
+        {
+          "id": "ware.baerlauch",
+          "name": "Bärlauch",
+          "section": "Frischware",
+          "links": [
+            "FL-012"
+          ],
+          "source": "spiel",
+          "description": "2,90 € Grundpreis. Junge Blätter aus dem Auwald am Hang. Nur im Frühling, drei Tage frisch.",
+          "category": "ware",
+          "visual": "Waren · baerlauch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "baerlauch"
+        },
+        {
+          "id": "ware.heidelbeere",
+          "name": "Heidelbeeren",
+          "section": "Frischware",
+          "links": [
+            "FL-078"
+          ],
+          "source": "spiel",
+          "description": "4,60 € Grundpreis. Eine Schale wilder Heidelbeeren aus dem Unterholz. Im Sommer, drei Tage frisch. Nach Regen höchstens Güte A.",
+          "category": "ware",
+          "visual": "Waren · heidelbeere",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "heidelbeere"
+        },
+        {
+          "id": "ware.marone",
+          "name": "Maronenpilze",
+          "section": "Frischware",
+          "links": [
+            "FL-226"
+          ],
+          "source": "spiel",
+          "description": "6,20 € Grundpreis. Speisepilze vom Fichtenrand. Im Herbst, bei Regen und Nebel einer mehr. Zwei Tage frisch.",
+          "category": "ware",
+          "visual": "Waren · marone",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "marone"
+        },
+        {
+          "id": "ware.schlehe",
+          "name": "Schlehen",
+          "section": "Frischware",
+          "links": [
+            "FL-175"
+          ],
+          "source": "spiel",
+          "description": "3,40 € Grundpreis. Nach dem Frost von den Hecken gepflückt, herb und zehn Tage haltbar. Im Winter.",
+          "category": "ware",
+          "visual": "Waren · schlehe",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "schlehe"
+        },
+        {
+          "id": "ware.forelle",
+          "name": "Bachforelle",
+          "section": "Frischware",
+          "links": [
+            "tier.forelle"
+          ],
+          "source": "spiel",
+          "description": "9,40 € Grundpreis. Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · forelle",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "forelle"
+        },
+        {
+          "id": "ware.barsch",
+          "name": "Flussbarsch",
+          "section": "Frischware",
+          "links": [
+            "tier.barsch"
+          ],
+          "source": "spiel",
+          "description": "6,80 € Grundpreis. Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich.",
+          "category": "ware",
+          "visual": "Waren · barsch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "barsch"
         },
         {
           "id": "ware.chard",

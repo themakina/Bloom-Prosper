@@ -1045,6 +1045,41 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Previewed(p, v, "Fallobsthof", [("Fallobst am Baum", x => x.ActionsAt(donor)), ("Fallobst am Haus", x => x.ActionsAt(x.Home.Id))]);  // ↳ Weltmenü ohne Wirkung.
         Reloaded(p, v, "Fallobsthof", [("Fallobst auflesen", x => x.Perform(donor, Valley.GatherWork)), ("Fallobst sichten", x => x.Perform(x.Home.Id, Valley.SortWork))]);  // ↳ Gleiche Buchung auf zwei Kopien.
     }  // ↳ Ende von Windfall.
+    // Streifzug ins Umland (BP-093.01): Ware erreicht den Hof aus Talwald und Talbach, Geld verlässt ihn nur über die
+    // Tageskarte. Vorschau, Funde und Wanderweg ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben
+    // Hof, die Kasse sinkt genau um den Vorschaubetrag und die Ware wächst genau um die festen Funde.
+    static void Roam(Probe p)  // ↳ Vergleichshof mit Angel.
+    {  // ↳ Beginn von Roam.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof mit 3.000 €.
+        if (!v.BuyRod().Ok) throw new InvalidOperationException("Preisschutz · Angel");  // ↳ Ohne Angel kein Gang an den Bach.
+        v = Load(Save(v));  // ↳ Gültiger Spielstand mit Angel.
+        Previewed(p, v, "Umland", [  // ↳ Alle Vorschauen des Umlands.
+            ("Talwald", x => x.PreviewForay(Outskirts.Forest)),  // ↳ Angebot im Wald.
+            ("Talbach", x => x.PreviewForay(Outskirts.Brook)),  // ↳ Angebot am Bach mit Tageskarte.
+            ("Funde im Talwald", x => x.ForayFinds(Outskirts.Forest).Select(f => $"{f.Good.Key} {f.N} {f.Q}").ToArray()),  // ↳ Feste Funde ohne Zufallszug.
+            ("Funde am Talbach", x => x.ForayFinds(Outskirts.Brook).Select(f => $"{f.Good.Key} {f.N} {f.Q}").ToArray()),  // ↳ Fester Fang ohne Zufallszug.
+            ("Wanderweg", x => x.Trailhead()),  // ↳ Wahl des Randfelds.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Umland", [  // ↳ Dieselben Gänge auf geladenen Kopien.
+            ("Talwald", x => x.Foray(x.PreviewForay(Outskirts.Forest))),  // ↳ Sammeln im Wald.
+            ("Talbach", x => x.Foray(x.PreviewForay(Outskirts.Brook))),  // ↳ Angeln mit Tageskarte.
+        ]);  // ↳ Ende der Entscheidungen.
+        foreach (var place in new[] { Outskirts.Forest, Outskirts.Brook })  // ↳ Jeder Ort auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x);  // ↳ Kasse und Ware vorher.
+            var quote = x.PreviewForay(place); int found = x.ForayFinds(place).Sum(f => f.N);  // ↳ Angebot und feste Funde.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (!quote.Ok || !x.Foray(quote).Ok) { p.Note("P0 Umland lehnt einen gültigen Streifzug ab", $"{place} · {quote.Problem}"); continue; }  // ↳ Beide Gänge sind hier zulässig.
+            Drain(x);  // ↳ Gang und Heimweg abschließen.
+            if (x.F.Money != cash - quote.Cost) p.Note("P0 Umland bucht nicht genau den Vorschaubetrag", $"{place} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Tageskarte genau einmal.
+            if (Units(x) != units + found) p.Note("P0 Umland vermehrt oder verliert Ware", $"{place} · {units} + {found} ≠ {Units(x)}");  // ↳ Ware genau aus den Funden.
+            if (x.PreviewForay(place).Ok || x.Foray(quote).Ok) p.Note("P0 Umland erlaubt einen zweiten Gang am selben Tag", place);  // ↳ Ein Gang je Ort und Tag.
+            if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware aus dem Umland ohne eindeutige Charge", $"{place} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende von Schleife.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK UMLAND IM PREISSCHUTZ · 5 Vorschauen ohne Wirkung, 2 Streifzüge nach Laden gleich, Tageskarte genau einmal bezahlt, Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
+    }  // ↳ Ende von Roam.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -1084,6 +1119,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Weidetiere", () => Grazers(p));  // ↳ Prüft Vorschau, Laden und Buchung am Offenstall und im Landhaus (BP-052.02).
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
+        Step("Umland", () => Roam(p));  // ↳ Funde aus Talwald und Talbach erreichen das Lager, die Tageskarte verlässt die Kasse (BP-093.01).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.

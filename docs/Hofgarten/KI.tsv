@@ -92,7 +92,7 @@ BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
 BP-092	Dorfstimme und Korrespondenz	relations	Bloom Social	Geplant	–
-BP-093	Erkundung und historische Funde	research	Bloom Research	Geplant	–
+BP-093	Erkundung und historische Funde	research	Bloom Research	Kein Modellauftrag	–
 BP-094	Hofprestige und Auszeichnungen	relations	Bloom Social	Kein Modellauftrag	–
 BP-100	Strategische Kamera	interaction	Bedienung	Kein Modellauftrag	–
 BP-101	Landschaft und 3D-Modelle	experience	Bloom Experience	Kein Modellauftrag	–
@@ -813,6 +813,7 @@ BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom
 BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
 BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
 BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
+BP-093.01	Streifzug ins Umland mit Talwald und Talbach	research	Bloom Research	Kein Modellauftrag	–
 BP-056.01	Im freigegebenen Becken baden	relations	Bloom Social	Geplant	–
 BP-056.02	Persönliche Vorlieben für die freie Zeit wählen	relations	Bloom Social	Geplant	–
 BP-056.03	Stimmung mit Anlass und verbleibender Dauer anzeigen	relations	Bloom Social	Geplant	–
