@@ -212,7 +212,7 @@
       "shade": true,
       "height": 74,
       "root": 2,
-      "guidance": "Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.",
+      "guidance": "Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.",
       "model": "kale",
       "keep": 5,
       "buyer": "inn",
@@ -236,6 +236,16 @@
           3
         ],
         "yield": 1
+      },
+      "process": {
+        "key": "kalejar",
+        "name": "Grünkohl im Glas",
+        "count": 1,
+        "cost": 2.1,
+        "nights": 2,
+        "base": 21.9,
+        "keep": 60,
+        "buyer": "inn"
       }
     },
     {
@@ -411,7 +421,7 @@
       "shade": false,
       "height": 41,
       "root": 1,
-      "guidance": "Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.",
+      "guidance": "Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.",
       "model": "basil",
       "keep": 2,
       "buyer": "cafe",
@@ -434,6 +444,16 @@
           1
         ],
         "yield": 1
+      },
+      "process": {
+        "key": "pesto",
+        "name": "Basilikumpesto",
+        "count": 1,
+        "cost": 3.4,
+        "nights": 1,
+        "base": 15.9,
+        "keep": 21,
+        "buyer": "cafe"
       }
     },
     {
@@ -565,7 +585,7 @@
       "shade": false,
       "height": 55,
       "root": 1,
-      "guidance": "Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+      "guidance": "Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.",
       "model": "chive",
       "keep": 60,
       "buyer": "inn",
@@ -589,6 +609,16 @@
           3
         ],
         "yield": 2
+      },
+      "process": {
+        "key": "garlicjar",
+        "name": "Eingelegter Knoblauch",
+        "count": 2,
+        "cost": 2.2,
+        "nights": 2,
+        "base": 43.5,
+        "keep": 90,
+        "buyer": "inn"
       }
     },
     {
@@ -702,7 +732,7 @@
       "shade": false,
       "height": 65,
       "root": 2,
-      "guidance": "Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+      "guidance": "Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.",
       "model": "kale",
       "keep": 4,
       "buyer": "mill",
@@ -726,6 +756,16 @@
           2
         ],
         "yield": 1
+      },
+      "process": {
+        "key": "brocsoup",
+        "name": "Brokkolisuppe",
+        "count": 1,
+        "cost": 2.6,
+        "nights": 1,
+        "base": 22.4,
+        "keep": 14,
+        "buyer": "market"
       }
     },
     {
@@ -847,7 +887,7 @@
       "shade": false,
       "height": 50,
       "root": 2,
-      "guidance": "Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+      "guidance": "Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.",
       "model": "beet",
       "keep": 30,
       "buyer": "inn",
@@ -871,6 +911,16 @@
           2
         ],
         "yield": 2
+      },
+      "process": {
+        "key": "celerysalad",
+        "name": "Selleriesalat",
+        "count": 2,
+        "cost": 2.3,
+        "nights": 1,
+        "base": 32.5,
+        "keep": 45,
+        "buyer": "inn"
       }
     },
     {

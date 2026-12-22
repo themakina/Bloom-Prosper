@@ -135,7 +135,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string place=r.Buyer>1?"Übergabe an "+S.People[r.Buyer].Name:  // ↳ Initialisiert place mit je nach r.Buyer>1 entweder "Übergabe an "+S… oder r.Place==V.Home…
             r.Place==V.Home.Id?"Hoflager":V.DepotName(r.Place);  // ↳ Verknüpft die Teilausdrücke mit ==
         T($"{who}   ·   {place}",681,278,717,21,Milk);  // ↳ Ruft T auf
-        T($"Seit Beginn    /    {S.Flow!.Sales} verkauft   ·   {S.Flow.Transfers} umgelagert   ·   {S.Flow.Lost} verdorben",681,335,717,17,Sub);  // ↳ Ruft T auf
+        T($"Seit Beginn    /    {Measures.Count(S.Flow!.Sales)} verkauft   ·   {Measures.Count(S.Flow.Transfers)} umgelagert   ·   {Measures.Count(S.Flow.Lost)} verdorben",681,335,717,17,Sub);  // ↳ Zählwerte mit Tausenderpunkt (BP-105).
         Parts(r.Goods,r.Inputs,395,6);  // ↳ Ruft Parts auf
     }  // ↳ Ende von History
     void Parts(Ingredient[] output,Ingredient[] input,int y,int take){  // ↳ Definiert die Aktion Parts

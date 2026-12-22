@@ -123,6 +123,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal static string[] CropsList=>cropKeys;  // ↳ CropsList liefert cropKeys
     static readonly string[] cropKeys=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).ToArray();  // ↳ Initialisiert cropKeys mit ein Array aus Valley.Content.Goods.Keys.Where(Valley…
     internal static uint RandomSeed()=>BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));  // ↳ RandomSeed liefert BitConverter.ToUInt32(System.Security…
+    // Läuft vor dem ersten Bild und vor jedem Text: Zahlen stehen auf jedem Rechner deutsch, etwa „9,8 h“ (BP-105).
+    static Main()=>Measures.UseGerman();  // ↳ Ein englisch eingestelltes Windows zeigt sonst „9.8 h“ neben „1,07 m/s“.
     public override void _Ready(){  // ↳ Definiert die Aktion _Ready
         var args=OS.GetCmdlineUserArgs();  // ↳ Initialisiert args mit OS.GetCmdlineUserArgs()
         profiling=args.Contains("--tal-bench");  // ↳ Setzt profiling auf args.Contains("--tal-bench")
@@ -229,6 +231,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Open("");  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ConfirmPerson
     internal void Open(string which){  // ↳ Definiert die Aktion Open
+        which=TitleWay(which);  // ↳ Ein Fenster aus dem Hauptmenü führt beim Schließen ins Titelbild zurück (BP-006.04).
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
         Ui.CloseCloset();  // ↳ Beim Fenster- oder Hofwechsel die Anprobe vollständig verwerfen
         Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
@@ -593,7 +596,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende des einzelnen Stellauftrags.
         if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
         Anchor=null;  // ↳ Setzt Anchor auf null
+        if(Plan==Pasture.Kind&&Moving==0){Open("flock");Selected=V.At(b.At)!.Id;return;}  // ↳ Ein neuer Offenstall öffnet gleich sein Fenster mit dem Tierkauf.
         if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
+        else if(Plan=="hive"&&Moving==0){Open("flock");Selected=V.At(b.At)!.Id;}  // ↳ Ein neuer Bienenstand öffnet gleich sein Fenster mit dem Volkskauf.
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place
     bool ObservePiece(Site? site,Vector2 cursor,bool focus){  // ↳ Erst den regulären Sichttreffer auf der eigenen Terrasse genauer zuordnen.

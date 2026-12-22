@@ -1,4 +1,5 @@
 using Tal;  // ↳ Importiert Tal
+Bloom.Measures.UseGerman();  // ↳ Die Proben rechnen und schreiben Zahlen wie das Spiel, unabhängig von der Spracheinstellung des Rechners (BP-105).
 if(args is ["--lasur"]){HouseFinishTests.Run();return;}  // ↳ Prüft die Holzlasur getrennt von den übrigen Bauaufträgen.
 if(args is ["--zaunlinie"]){LinearBuildTests.Run();return;}  // ↳ Prüft freie und gerasterte Linien auch einzeln mit denselben Tests wie im Gesamtlauf.
 if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezielten Grenztest für Baukanten und präzise Wegenden.
@@ -24,7 +25,11 @@ if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLin
 if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
 if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und Rasen ansäen (BP-035.05, 035.18, 035.52, 035.53).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
-if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
+if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();EnterpriseTests.PartialCover();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers sowie die Versicherungserstattung beim Roden nach Teilernte prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
+if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.
+if(args is ["--dauerlauf-kurz"]){LogicAudit.Yearly();return;}  // ↳ Die Kurzform des Dauerlaufs aus dem vollständigen Kernlauf allein.
+if(args is ["--erfahrungsgrenze"]){LogicAudit.Veteran();return;}  // ↳ Erfahrene Kraft an der Erfahrungsgrenze, der Hof bleibt speicherbar.
+if(args is ["--dauerlauf",..var yearRest]){LogicAudit.Seasons(yearRest.Length>0?int.Parse(yearRest[0]):3,yearRest.Length>1?uint.Parse(yearRest[1]):1,yearRest.Length>2?int.Parse(yearRest[2]):1,yearRest.Length>3?int.Parse(yearRest[3]):4);return;}  // ↳ Mehrjähriger Dauerlauf eines wachsenden Hofs mit Speichern und Laden: Jahre, Startwert, Höfe, Zufallsgriffe je Tag.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
@@ -61,7 +66,9 @@ if(args.Contains("--regeln")){RuleTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--preiswege")){PriceTests.Routes();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--preiswege")
 if(args.Contains("--ursachen")){CauseTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--ursachen")
 if(args.Contains("--centre")){HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--centre")
+if(args.Contains("--werkzeugstufen")){ToolTierTests.Run();return;}  // ↳ Kurzlauf der Werkzeugstufen je Handgriff (BP-023.10).
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chronicle")
+if(args.Contains("--fertigkeiten")){SkillTests.Run();return;}  // ↳ Fertigkeiten der Hofleitung und Freischaltungen (BP-056.08, BP-094.07) einzeln prüfen.
 if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")
 if(args is ["--geschichte"]){StoryTests.Run();return;}  // ↳ Kurzlauf der Talgeschichte mit Katalog, Ablauf, Schutz und gespielten Höfen (BP-094.14).
 if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
@@ -88,11 +95,13 @@ if(args.Contains("--schwarzwurzel")){ScorzoneraTests.Run();return;}  // ↳ Prü
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
 if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
+if(args.Contains("--weidetiere")){PastureTests.Run();return;}  // ↳ Offenstall mit Schafen und Ziegen, Weide, Heuboden, Mist, Wolle, Garn, Milch und Frischkäse allein prüfen
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
 if(args.Contains("--abfuellen")){WorkshopTests.Run();FillingTests.Run();return;}  // ↳ Küche mit Glasheber, Einmachtrichter und Flaschenbürste allein prüfen.
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
 if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chain")
+if(args.Contains("--imkerei")){ApiaryTests.Run();return;}  // ↳ Kurzlauf der Imkerei mit Bienenstand, Honig und Wachs (BP-052.01).
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
 if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
@@ -102,14 +111,19 @@ if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig au
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäste im Tal und den Gästetag (BP-094.13).
 if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nur die Baugebühr für weitere Gewächshäuser und Schuppen (BP-014.06).
+if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
 if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur die Kohlpause mit Romanesco, Ölrettich und Phacelia (BP-040.04, 040.05).
 if(args.Contains("--jahreszeit")){SeasonTests.Run();return;}  // ↳ Prüft nur Hofpost und Talbote zum Jahreszeitenwechsel (BP-103.18).
 if(args.Contains("--kompostecke")){CompostKitTests.Run();return;}  // ↳ Prüft nur Sieb über der Schubkarre und Wurmkiste am Komposter.
 if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).
+if(args.Contains("--steuern")){TaxTests.Run();return;}  // ↳ Kurzlauf der Steuern auf den Hofgewinn (BP-071.10).
+if(args is ["--boerse-balance",var marketWorlds,var marketDays]){MarketBalance.Compare(int.Parse(marketWorlds),int.Parse(marketDays));return;}  // ↳ Misst die Kasse gleicher Welten mit und ohne Börse im Tal (BP-066.11).
+if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurse, Marktmeldungen, Modellwahl und Schalter der Börse im Tal (BP-066.11).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
+if(args.Contains("--einbauten")){FittingTests.Run();return;}  // ↳ Kurzlauf für die Einbauten an Geräteschuppen und Regenstation (BP-021.32).
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
 if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
@@ -162,6 +176,8 @@ SeedSoilTests.Run();  // ↳ Prüft die Bodentemperatur in Saattiefe nach der We
 SeasonTests.Run();  // ↳ Prüft den Jahreszeitenwechsel nach den Wetterketten, weil deren Kopfzeilen im Talboten Vorrang haben.
 CompostKitTests.Run();  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste am Komposter (BP-048.05, BP-048.03).
 GlassTests.Run();  // ↳ Prüft Lüftung und Schattierung unter Glas nach der Wetterstation, die im Gewächshaus dieselbe Luft misst.
+TaxTests.Run();  // ↳ Prüft Steuerjahr, Bescheid und Zahlungen nach der übrigen Hofkasse (BP-071.10).
+MarketTests.Run();  // ↳ Prüft die Börse im Tal nach den Wetterketten, weil Knappheit aus Trockenheit, Nässe und Frost Marktmeldungen auslöst.
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf
@@ -186,6 +202,7 @@ Console.WriteLine("OK vom ersten Radieschen zur nächsten Parzelle");  // ↳ Gi
 OrchardTests.Run();  // ↳ Ruft OrchardTests.Run auf
 ZoneTests.Run();  // ↳ Ruft ZoneTests.Run auf
 MigrationTests.Run();  // ↳ Ruft MigrationTests.Run auf
+ReleaseSaveTests.Run();  // ↳ Lädt echte Spielstände früherer Freigaben und prüft ihre Übernahme.
 FlockTests.Run();  // ↳ Ruft FlockTests.Run auf
 WorkshopTests.Run();  // ↳ Ruft WorkshopTests.Run auf
 FillingTests.Run();  // ↳ Abkühlfläche, Topfrest und Leergut der Einkochküche.
@@ -193,18 +210,25 @@ HaulTests.Run();  // ↳ Ruft HaulTests.Run auf
 DispatchTests.Run();  // ↳ Ruft DispatchTests.Run auf
 RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
+ApiaryTests.Run();  // ↳ Imkerei im vollen Kernlauf direkt nach dem Teich.
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
+SkillTests.Run();  // ↳ Fertigkeiten und Freischaltungen gehören zum Kernlauf.
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
 StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
+VillageEventTests.Run();  // ↳ Prüft den Dorfkalender nach den Gästen im Tal, weil Feste und Markttage den Gästetag setzen.
+PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
+FittingTests.Run();  // ↳ Einbauten aus dem Baubuch im Gesamtlauf (BP-021.32).
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
 CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
 RotationTests.Run();  // ↳ Prüft die Kohlpause nach den Ursachen, weil sie dort als eigener Einfluss erscheint.
 LogicAudit.Check();  // ↳ Prüft
+LogicAudit.Yearly();  // ↳ Spielt einen wachsenden Hof ein Spieljahr lang mit Speichern und Laden.
+LogicAudit.Veteran();  // ↳ Erfahrung einer lange beschäftigten Kraft bleibt an der Grenze der Ladeprüfung.
 FloristryTests.Run();
 VaseTests.Run();
 CutFlowerTests.Run();  // ↳ Rosen und Lilien in Floristik, Hofstand und Vase.

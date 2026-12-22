@@ -7,7 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Cross-system logic audit. Random but legal play through the ordinary commands of the core.
 // No second simulation: every step is the game itself, every save passes SnapshotRules.Validate,
 // and the checks here only compare the game with itself (refusals, previews, books, reloads, frame sizes).
-static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
+static partial class LogicAudit  // ↳ Definiert die Klasse LogicAudit, der Dauerlauf steht in LogicYears.cs
 {  // ↳ Beginn von LogicAudit
     sealed class Trial(uint seed, int steps)  // ↳ Definiert die Klasse Trial
     {  // ↳ Beginn von Trial
@@ -1500,7 +1500,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
     {  // ↳ Beginn von Legacy
         var notes = new List<string>();  // ↳ Initialisiert notes mit ein neues Objekt vom Typ List<string>
         int files = 0, done = 0, saves = 0, days = 0;  // ↳ Legt files, done, saves, days vom Typ int an
-        foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.bloomtal").Order(StringComparer.Ordinal))  // ↳ Verarbeitet jedes path aus Directory.GetFiles(Path.Combine(AppContext…
+        foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.bloomtal", SearchOption.AllDirectories).Order(StringComparer.Ordinal))  // ↳ Alle Vorab- und Freigabestände, auch aus dem Unterordner Freigaben.
         {  // ↳ Beginn von Schleife über Directory.GetFiles(Path…
             string name = Path.GetFileName(path);  // ↳ Initialisiert name mit Path.GetFileName(path)
             Valley old;  // ↳ Legt old vom Typ Valley an

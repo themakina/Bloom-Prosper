@@ -12,7 +12,10 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
 
     public int LitresPerCan => 12;  // ↳ LitresPerCan liefert 12
     public int WellCapacity => Quota;  // ↳ WellCapacity liefert Quota
-    public int TankCapacity => 60;  // ↳ TankCapacity liefert 60
+    public int TankCapacity => 60 + Cistern;  // ↳ Grundtonne der Regenstation mit 60 l plus eingebaute Regenzisternen.
+    // Zusätzliche Liter aus Regenzisternen an der Regenstation (BP-021.32). Ältere Stände ohne Feld haben keine,
+    // die Ladeprüfung vergleicht den Wert mit den eingebauten Zisternen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cistern { get; set; }  // ↳ Höfe ohne Zisterne speichern das Feld nicht.
     public int RainCollection => 24;  // ↳ RainCollection liefert 24
 
     // The current map has one regional weather cell. Newly dug beds inherit its
@@ -36,10 +39,12 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     public bool Auto = true;  // ↳ Initialisiert Auto mit true
 
     // Called exactly once after Game.Finish. Only a built collector can receive rain.
-    public void Dawn(bool rain)  // ↳ Definiert die Aktion Dawn
+    // roofs: zusätzliche Liter aus Traufrinnen an Schuppen (BP-021.32), die Tonne bleibt bei TankCapacity begrenzt.
+    public void Dawn(bool rain, int roofs = 0)  // ↳ Definiert die Aktion Dawn
     {  // ↳ Beginn von Dawn
         Validate();  // ↳ Ruft Validate auf
-        decimal nextReserve = rain ? Math.Min(TankCapacity, Reserve + RainCollection) : Reserve;  // ↳ Initialisiert nextReserve mit je nach rain entweder Math.Min… oder Reserve
+        if (roofs < 0) throw new ArgumentOutOfRangeException(nameof(roofs));  // ↳ Rinnen liefern nie negative Mengen.
+        decimal nextReserve = rain ? Math.Min(TankCapacity, Reserve + RainCollection + roofs) : Reserve;  // ↳ Station und Rinnen füllen dieselbe Tonne bis zur Obergrenze.
         if (Total + Quota + Can + nextReserve > int.MaxValue)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Total + Quota + Can + nextReserve > int…
             throw new InvalidDataException("Wasserzähler außerhalb des Messbereichs.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
         Well = Quota;  // ↳ Setzt Well auf Quota
@@ -221,9 +226,13 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         bed.Soil.SetMoisture(After(bed,litres));  // ↳ Ruft bed.Soil.SetMoisture mit After(bed,litres) auf
     }  // ↳ Ende von Apply
 
+    // Passt der heutige Wasserstand in eine Tonne dieser Größe? Dieselbe Tagesbilanz wie beim Laden in Validate,
+    // so bleibt ein Spielstand nach dem Ausbau einer Zisterne ladbar.
+    public bool Holds(int capacity) => Reserve <= capacity && Daily + Well + Can + Reserve <= WellCapacity + LitresPerCan + capacity;  // ↳ Inhalt und heutiger Verbrauch passen in die kleinere Tonne.
     public void Validate()  // ↳ Definiert die Aktion Validate
     {  // ↳ Beginn von Validate
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Program!=null&&!Program.Valid(Pumped)
+        if (Cistern is < 0 or > 600)throw new InvalidDataException("Zisterne außerhalb von 0 bis 600 l.");  // ↳ Höchstens eine Zisterne mit der größten erlaubten Menge.
         if (SnowAtDawn is < 0 or > 100)throw new InvalidDataException("Schneedecke außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls SnowAtDawn is < 0 or > 100
         if(RoadAtDawn is {} film&&(film.Liquid is <0 or >RoadFilm.Limit||film.Ice is <0 or >RoadFilm.Limit||  // ↳ Beide Anteile vor dem Addieren begrenzen.
             film.Liquid+film.Ice is 0 or >RoadFilm.Limit))throw new InvalidDataException("Wasserfilm und Wegeseis außerhalb der gemeinsamen Kapazität.");  // ↳ Trockene Flächen haben keinen eigenen Eintrag.
@@ -288,7 +297,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von RainOnSoil
     void NewMorning(){  // ↳ Definiert die Aktion NewMorning
         bool rain=F.Weather=="rain";  // ↳ Initialisiert rain mit F.Weather=="rain"
-        S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id));  // ↳ Ruft S.Water.Dawn mit rain&&Pump is {}… auf
+        S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id),GutterLitres);  // ↳ Nur bei Regen und offenem Zulauf, Traufrinnen tragen ihren Anteil bei.
         DryWell();  // ↳ Ruft DryWell auf
         foreach(var worker in S.People)worker.SoilMarks=worker.StoredMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
         if(rain){  // ↳ Führt den Zweig aus, wenn rain

@@ -2,17 +2,17 @@
 
 [Startseite](../../README.md) · [Schritt für Schritt zum ersten Verkauf](../../WEITENTAL.md) · [Spielumfang A–Z](../../SPIELUMFANG.md)
 
-Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
+Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Abschnitte mit **In Entwicklung** beschreiben Änderungen nach dieser Freigabe. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
-| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
+| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
 
@@ -262,6 +262,8 @@ Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **
 
 Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
 
+> **In Entwicklung auf main** · Während die Kreuzung reift, nennt **Heute am Hof** zuerst Ware, die heute Nacht verdirbt, trockene Beete, den Stall und Unkraut. Erst danach erinnert die Zeile an die Kreuzung, die keine Frist hat. Vor deinem ersten Verkauf wartet der Hinweis nur, solange ein Beet Wasser braucht. In 1.6.0.0 riet die Zeile über mehrere Nächte nur zum Stehenlassen.
+
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
 
 ### Wann darf wieder Kohl ins Beet?
@@ -389,6 +391,8 @@ Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 1
 
 Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
 
+> **In Entwicklung auf main** · Ein neues Beet liegt nach Abschluss grob umgegraben, mit Schollen. Am ebenerdigen Beet führt eine dunkle Kante ins Gras, im Hochbeet bleibt der Holzrand frei. Wenn du säst, wird die Erde feinkrümelig.
+
 Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
 
 **Wann hilft ein Raster?**
@@ -488,7 +492,7 @@ So kommst du gut durch eine Trockenperiode:
 - **Früh hinsehen.** Die Hofpost meldet sich am vierten, siebten und zwölften Tag. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
 - **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
-- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig. In Entwicklung auf main bringt jede [Traufrinne am Geräteschuppen](#wie-statte-ich-schuppen-und-regenstation-aus) 12 Liter dazu, und eine Regenzisterne vergrößert die Tonne auf 180 Liter.
 - **Robuste Sorten anbauen.** Eigene Linien mit hoher Widerstandskraft vertragen mehr Stresstage. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
@@ -506,6 +510,8 @@ Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, b
 Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
 **Kann ich die Ernte gegen Trockenheit versichern?** · Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst, gegen Trockenschaden und gegen Fäulnis aus [Staunässe](#was-tun-wenn-es-tagelang-regnet). Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: gegen Trockenheit 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Gegen Staunässe kommt derselbe Satz nach der Stufe der Regel Dauerregen hinzu, gewichtet danach, ab wann sich im Beet Wasser staut: anderthalbfach schon ab nassen Tagen, wie oft auf Ton, einfach ab Dauerregen und halb erst bei Land unter. Eine Drainage lässt ein Beet zwei Nässestufen mehr vertragen und senkt so den Beitrag, oft auf null. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte oder Fäulnis, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Trifft beides dieselbe Ernte, zählt wie im Beet der stärkere Verlust. Jeder Schadensbeleg steht in der Hofkasse und nennt die Ursache. Während trockener oder nasser Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Die Grunddeckung bleibt auch nach dem Laden unverändert. Sie deckt [Frostschäden](#was-tun-bei-frost-im-frühling) nicht ab. Trifft Frost dieselbe Ernte, erstattet sie nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben. Gießen, Drainage und Vlies bleiben wichtig.
+
+> **In Entwicklung auf main** · Wählst du nach einem oder mehreren Körben **Kultur entfernen**, erstattet die Police beim Roden den Schaden der schon gepflückten Stück, höchstens so viel wie bei voller Ernte. Rodest du ohne Ernte, gibt es nichts. In 1.6.0.0 entfällt die Erstattung, sobald du den Rest rodest.
 
 **Wie versichere ich Spätfrost?** · Wähle vor der Aussaat **Mit Spätfrost** und bestätige mit **Mit Spätfrost abschließen**. Solange du nur den Tarif wechselst, bleibt der Hof unverändert. Der zusätzliche Satz beträgt je nach Stufe 0,5 %, 1 % oder 1,5 % pro Wachstumsnacht im Frühling ab dem zweiten Jahr. Bei einer [Frostwarnung](#was-tun-bei-frost-im-frühling) oder laufender Kältephase ist der Abschluss gesperrt. Hagel und Blütenfrost an Bäumen sind ausgeschlossen. Bei mehreren Schäden wird derselbe Verlust nur einmal gezählt. Der letzte Erntekorb löst die Erstattung aus. Gießen, Drainage und Vlies lohnen sich weiterhin, weil du einen Teil des Schadens selbst trägst.
 
@@ -612,6 +618,8 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 Öffne **Hofbuch → Übersicht → Regeln**, wähle **Frost** und stelle ein, ab wie vielen gefährdeten Freilandbeeten du eine Meldung möchtest. Im ersten Frühling bleibt dein Hof verschont. Ab dem zweiten Frühling zählt die Temperatur am jeweiligen Beet zusammen mit der Frostgrenze seiner Kultur.
 
 Mit **Vorschlagen** entscheidest du vor dem Kauf. Mit **Selbst** schützt der Hof nach derselben Reihenfolge wie beim manuellen Auflegen. Ein Beet kostet 3 €. Bei 5 € Tagesbudget reicht das für ein Beet. Falls weitere Beete Schutz brauchen, kannst du über den Rest selbst entscheiden. Auch bei nur einer täglichen Meldung findest du den Rest unter **Vorschläge**, sofern dort noch Platz ist. Legst du inzwischen selbst Vlies auf, prüft das Spiel den Bedarf vor der Freigabe erneut.
+
+> **In Entwicklung auf main** · **Vorschlagen** und **Selbst** legen Vlies nur über Beete, die es heute Nacht vor dem Erfrieren bewahrt. Erfriert ein Beet bei strengem Frost auch unter Vlies, bekommt es keins und du zahlst dafür nichts. In 1.6.0.0 kaufte die Regel auch für solche Beete Vlies.
 
 ## Was tun bei Hitze im Sommer?
 
@@ -733,6 +741,8 @@ Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös fü
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
+> **In Entwicklung auf main · Fünf neue Gläser aus dem Gemüsegarten** · Unter **Gartenernte** stehen jetzt auch Basilikumpesto, Eingelegter Knoblauch, Selleriesalat, Grünkohl im Glas und Brokkolisuppe. Für ein Glas brauchst du einen Schnitt Basilikum, eine Ernte Grünkohl oder einen Brokkolikopf, bei Knoblauch und Sellerie zwei Knollen derselben Güte. Dazu kommen zwei Liter Wasser und 2,10 € bis 3,40 € am Herd. Nach ein bis zwei Nächten holst du das Glas ab. Eingelegter Knoblauch hält 90 Tage, Brokkolisuppe 14 Tage. Die Gläser kannst du am Markt verkaufen und bei der Dorfschau in der Klasse Eingemachtes zeigen.
+
 **Abfüllen mit Glasheber, Trichter und Flaschenbürste**
 
 Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
@@ -821,6 +831,10 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
 
+### Was zeigen dir die Hühner im Auslauf?
+
+> **In Entwicklung auf main** · Deine Hühner haben ihren eigenen Alltag. Sie scharren mit den Füßen, treten einen Schritt zurück und picken in die aufgescharrte Erde, putzen ihr Gefieder, schlagen mit den Flügeln oder strecken einen Flügel und das Bein derselben Seite nach hinten. Beim Gehen nicken sie mit dem Kopf, im Stehen schauen sie ruckartig umher und legen den Kopf schief. Kommt jemand in den Auslauf, schauen sie mit einem Auge zu ihm hin, und steht er ganz nah, hören sie mit Scharren, Putzen oder Sandbad auf. Bei Frost und Schnee plustern sie sich auf und stehen oft auf einem Bein, in der Sommerhitze halten sie die Flügel vom Körper ab. Bei Sonne nehmen sie gern ein Sandbad und schütteln sich danach aus. Lebt ein Hahn im Stall, kräht er bei Tagesanbruch. Futter, Wasser, Eier und Wohlbefinden ändern sich dadurch nicht.
+
 ### Stall ausstatten
 
 Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
@@ -845,6 +859,41 @@ Klicke deinen Teich an und wähle **Teich bewirtschaften**. Unter **Pflege** mis
 Im Herbst weht Laub auf den Teich und treibt zum Ufer unter dem Wind. Mit **Laub abschöpfen** holst du vom Steg aus alles, was bis 3 m entfernt schwimmt, und legst es am Ufer ab. Nach zwei Nächten sinkt Laub als Schlamm ab, und Schlamm zehrt nachts Sauerstoff.
 
 Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfreihalter** für 39,90 €. Der Belüfter läuft **Bei Bedarf** nur in Nächten, in denen der Sauerstoff knapp würde, oder **Jede Nacht**. Fehlt in warmen Nächten mit dichtem Besatz der Sauerstoff, wachsen die Fische nicht, im schlimmsten Fall verendet einer. Friert der Teich zu, hält der Eisfreihalter **Bei Eis** eine kleine Stelle offen, damit Luft ans Wasser kommt. Die Ansicht zeigt für die kommende Nacht Laufzeit, Sauerstoff und Stromkosten. Den Strom zahlt nachts die Hofkasse. Fehlt das Geld, bleiben die Geräte aus, und die Hofpost meldet es.
+
+## Bienen halten und Honig ernten
+
+> **In Entwicklung auf main** · Die Imkerei fehlt in Windows 1.6.0.0 noch.
+>
+> 1. Wähle **K → Bienenstand · 58,00 €**, setze den Stand auf ein freies Feld und bestätige mit **Platzieren**. Das Fenster des Bienenstands öffnet sich.
+> 2. Wähle **Volk einsetzen · 120,00 €**. Deine Figur geht zum Stand und bezahlt erst dort. Ein Ableger bringt 8.000 Bienen und 4 kg Futter mit und wächst bis zum Sommer zu einem starken Volk. Im Winter gibt es keine Ableger.
+> 3. Klicke den Stand an oder wähle im Rechtsklickmenü **Bienen versorgen**. Die Balken zeigen Bienen, Futtervorrat und Honigraum. Ab 1 kg im Honigraum kannst du ernten.
+> 4. Wähle vor der Ernte **Durchsehen**. Am selben Tag und an den drei folgenden Tagen bekommt der Honig die Güte Premium. **Honig ernten** füllt ihn in Gläser zu 250 g, jedes Sturzglas kostet 0,65 €. Du nimmst so viele Gläser mit, wie du tragen kannst. Aus dem Wachs der Ernten entstehen nach und nach Wachsplatten.
+>
+> **Woher kommt der Honig?** · Alle Völker teilen sich die Tracht des Tals. Blühende Wiesen, Beete ab halber Kulturzeit und die Obstblüte im Frühling bringen mehr. Bei Regen fliegen keine Bienen. Völker ab 8.000 Bienen bestäuben auch deine blühenden Beete, zusammen mit den [Wildbienen](#wie-helfe-ich-den-wildbienen) höchstens neun Punkte.
+>
+> **Wie kommt das Volk durch den Winter?** · Im Herbst braucht das Volk etwa 14 kg Vorrat im Brutraum. Wähle nach der letzten Ernte **Füttern**: 3 kg Zuckerlösung für 4,50 €. Reicht der Vorrat nicht, warnt das Tagesbuch und die Zeile des Stands in der Hofübersicht färbt sich. In der dritten Hungernacht in Folge stirbt das Volk.
+>
+> **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Aus den Wachsplatten ziehst du im Fenster des Stands unter **Kerzen ziehen** oder im Rechtsklickmenü Stabkerzen, auch ohne Volk und im Winter, wenn die Beute ruht. Ein Gang ergibt bis zu acht Kerzen, jede braucht 40 g Wachs und einen Docht für 0,25 €. Was übrig bleibt, wartet im Ziehtopf auf den nächsten Gang. Kerzen halten 224 Tage. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig, Wachs und Kerzen zur Klasse **Stall, Teich und Bienen**.
+>
+> **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“, „Honig“ oder „Kerzen“.
+
+## Schafe und Ziegen halten
+
+> **In Entwicklung auf main** · Offenstall, Schafe und Ziegen fehlen in Windows 1.6.0.0 noch.
+>
+> 1. Wähle **K → Offenstall · 148,00 €**, setze den Stall auf ein freies Stück Wiese und bestätige mit **Platzieren**. Das Fenster des Offenstalls öffnet sich. Später erreichst du es mit einem Klick auf den Stall oder im Rechtsklickmenü mit **Tiere versorgen**.
+> 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
+> 3. Nachts fressen die Tiere zuerst das Gras im Umkreis von sechs Metern um den Stall. Was fehlt, kommt vom **Heuboden**. Kaufe Heu mit **+1** (ein Ballen mit 15 kg für 6,90 €) oder **+4**. Ein Schaf braucht 2 kg Futter am Tag, eine Ziege 2,2 kg. Im Winter wächst kein Gras.
+> 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach.
+> 5. **Pflegen** hebt einmal am Tag das Wohlbefinden. Ist die Einstreu verschmutzt, wähle **Ausmisten**.
+>
+> **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
+>
+> **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
+>
+> **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
+>
+> **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht.
 
 ## Beete und Wege gestalten
 
@@ -1042,6 +1091,20 @@ Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2
 
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
 
+### Wie statte ich Schuppen und Regenstation aus?
+
+> **In Entwicklung auf main** · Kistenregal, Traufrinne und Regenzisterne sind im Windows-Paket 1.5.0.0 noch nicht enthalten.
+
+Ein fertiger Geräteschuppen nimmt je Feld seiner Breite ein **Kistenregal** und eine **Traufrinne** auf. Kaufe die Teile zuerst im Fachmarkt unter **Bauteile**. Für ein Regal brauchst du 2 × Lärchenleisten und 1 × Stahlprofile, für eine Rinne ein **Rinnenset** zu 12,90 €.
+
+1. Klicke den Schuppen mit der rechten Maustaste an und wähle **Kistenregal einbauen** oder **Traufrinne einbauen**. Fehlen Teile im Hauslager, nennt die gesperrte Zeile Menge und Teil.
+2. Deine Figur geht zum Zugang und montiert. Ein Regal braucht rund 3 Spielminuten Arbeit, eine Rinne 2,5. Das Menü zeigt die Dauer samt Weg. Geld kostet der Einbau nicht, die Teile bleiben im Schuppen.
+3. Jedes Regal bringt 10 Lagerplätze. Jede Rinne leitet an Regentagen 12 Liter zusätzlich in die Tonne der Regenstation. Ohne Zisterne fasst die Tonne 60 Liter, und bei geschlossenem **Regenzulauf** sammelt auch die Rinne nichts.
+
+Mit **Kistenregal ausbauen** oder **Traufrinne ausbauen** kommen die Teile zurück ins Hauslager. Für den Ausbau eines Regals müssen im Haus 10 Plätze frei sein. Solange Einbauten im Schuppen sind, lässt er sich weder abbauen noch verkaufen. Versetzen geht, die Einbauten ziehen mit.
+
+An deiner eigenen **Regenstation** findest du im selben Menü **Regenzisterne einbauen**. Sie braucht 2 × Faltspeicher und 1 × Ventilsatz aus den Bauteilen des Fachmarkts und rund 4 Spielminuten Arbeit. Danach fasst die Tonne 180 statt 60 Liter, so läuft das Wasser aus Station und Rinnen erst viel später über. Je Station passt eine Zisterne. Für **Regenzisterne ausbauen** dürfen höchstens 60 Liter in der Tonne sein. Verbrauche sonst zuerst Wasser oder leere die Station. Wurde am selben Tag schon mehr Wasser aus der Tonne genommen, als sie ohne Zisterne fasst, geht der Ausbau erst am nächsten Morgen. Eine Station mit Zisterne lässt sich weder abbauen noch verkaufen.
+
 ### Was kann ich einzeln platzieren?
 
 Wähle **Bauen** (**B**) und in **Frei** einen Standort. Ziehe die Grundfläche mit der linken Maustaste. **Esc**, Rechtsklick oder Loslassen an einer gesperrten Stelle verwirft den Zug. Erst **Auftrag**, **Eigenbau**, **Ausbauen** oder **Versetzen** bestätigt. Eigenbau steckt zunächst nur die Baustelle ab.
@@ -1157,6 +1220,8 @@ Mit **Rückgabe freigeben** oder **Weitere Fahrten stoppen** pausierst du den Tr
 
 **Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Obstbäume, Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel.
 
+> **In Entwicklung auf main · Kübelpflanzen im Hofatlas** · Unter **Handel → Hofatlas** steht jede der 124 Kübelpflanzen des Gartencenters als eigene Karte, etwa „Currykraut im Kübel“. Neu bei den Kräutern sind unter anderem Majoran, Kerbel, Bergbohnenkraut, Perilla und Stevia, bei den Blütenstauden etwa Purpur-Sonnenhut, Zinnie, Schmuckkörbchen, Sommeraster, Bartnelke und Echte Schlüsselblume. Auch die Haushalte im Dorf kaufen sie. Suche nach „Kübel“ oder wähle den Katalog **Dekoration und Landschaft**. Die Karte nennt Höhe, Kübelgröße, Grundpreis, die Jahreszeiten im Angebot und wie viele Kübel im Lager und im Garten stehen. **Im Gartencenter ansehen** öffnet den Artikel, ohne etwas zu kaufen. Nach dem Abladen am Haus führt **Kübel aufstellen** direkt zur Platzierung. **Produktansicht** zeigt den Kübel wie im Regal.
+
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Großpackungen, Garten- und Tierbedarf sowie Kräuter und Stauden. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
 
 Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
@@ -1208,6 +1273,28 @@ Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubun
 Ab 70 % ist Wartung fällig. Bei 100 % geht die Arbeit im normalen Tempo weiter. Warte, bis keine passende Arbeit mehr ansteht. Wähle dann **Warten** für 5 % oder bei Ausfall **Reparieren** für 20 % des regulären Kaufpreises. Bei der Gießbrause sind das 0,29 € oder 1,15 €. Schaltest du die Regel aus, behält das Werkzeug seinen Verschleiß und bringt wieder den vollen Zeitvorteil.
 
 **Lohnt sich die Wartung heute?** Öffne bei aktivem Verschleiß **Hofbuch → Betrieb → Prognose → Wartung**. Vergleiche die fälligen Arbeiten am ganzen Hof mit den Kosten, wenn du bis morgen wartest. Der Vergleich nimmt für die Nacht den aktuellen Kühlplan an und rechnet ohne weitere Werkzeugeinsätze. Eine einzelne Kühlzelle bei 99 % kostet heute 2,63 € Wartung, nach dem Ausfall 10,50 € Reparatur. Wähle rechts das Gerät. Über **Zur Kühlanlage** oder **Zu den Werkzeugen** kommst du zum Auftrag. Erst dort bestätigst du die Zahlung. **Zur Prognose** zeigt den verbleibenden Bedarf.
+
+> **In Entwicklung · Bessere Werkzeuge für dieselbe Arbeit**
+>
+> Für fünfzehn Arbeiten mit Werkzeug stehen im Werkzeugregal mehrere Stufen, zum Boden lockern vier, zum Pflegen der Pflanzen drei und für die übrigen Arbeiten zwei. Jede schnellere Stufe kostet mehr. Suche im Fachmarkt nach dem Namen, bezahle das Werkzeug und hole es ab. Am Hof arbeitest du immer mit dem schnellsten Werkzeug, das du für diese Arbeit besitzt. Ein zweites Werkzeug derselben Arbeit erhöht das Tempo nicht weiter. Eine Aushilfe nimmt das schnellste Werkzeug, solange du nicht selbst dieselbe Arbeit machst. Das langsamere bleibt dann im Schuppen. Ertrag, Wassermenge, Saatmenge und Wartezeiten bleiben gleich.
+>
+> | Arbeit | Werkzeuge vom langsamsten zum schnellsten |
+> |---|---|
+> | Boden lockern | Rollkultivator +16 % für 12,90 € · Sauzahn +20 % für 14,90 € · Grabespaten +25 % für 21,50 € · Edelstahl-Spaten +34 % für 44,90 € |
+> | Aussäen | Gartenschnur +12 % für 4,35 € · Handsämaschine +26 % für 69,90 € |
+> | Äpfel pflücken | Obstpflücker +26 % für 16,75 € · Teleskop-Obstpflücker +34 % für 36,90 € |
+> | Jäten | Pendeljäther +32 % für 13,90 € · Radhacke +44 % für 109,00 € |
+> | Ernten | Ernteschere +19 % für 12,95 € · Erntemesser +26 % für 18,90 € |
+> | Düngen | Kompostschaufel +21 % für 15,75 € · Streuschaufel +29 % für 27,90 € |
+> | Baum pflanzen | Pflanzschaufel +17 % für 6,45 € · Pflanzspaten +26 % für 32,90 € |
+> | Montieren | Montageratsche +28 % für 19,95 € · Akkuschrauber +40 % für 89,00 € |
+> | Gießen | Feine Gießbrause +16 % für 5,75 € · Messingbrause +23 % für 16,90 € |
+> | Krone schneiden | Baumsäge +24 % für 18,50 € · Teleskop-Astschere +33 % für 54,90 € |
+> | Pflanzen entfernen | Grabegabel +22 % für 18,50 € · Spatengabel +30 % für 34,90 € |
+> | Mähen | Rundsichel +19 % für 12,50 € · Sense +36 % für 94,00 € |
+> | Blüten kreuzen | Bestäubungspinsel +17 % für 3,75 € · Bestäubungsset +25 % für 12,90 € |
+> | Saatgut gewinnen | Gärtnermesser +18 % für 14,25 € · Saatgutsiebe +27 % für 24,90 € |
+> | Pflanzen pflegen | Pflegepinzette +15 % für 4,50 € · Bypass-Schere +18 % für 12,90 € · Kopflupe +22 % für 19,90 € |
 
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
@@ -1292,12 +1379,15 @@ Auf der Seite **Team** zeigt die rechte Spalte einen Bereich zur Zeit. Unter **S
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
 
 - **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
+  > **In Entwicklung · Ältere Spielstände mit belegter Kanne** · Hast du mit 1.3.0.0 gespeichert, während deine Figur zum Herd, zum Komposter oder zur Wasserprobe unterwegs war und eine Hilfskraft die Gießkanne hielt, lädt der Hof ab der nächsten Ausgabe wieder. Dein Gang ist dann zurückgenommen, die **Hofpost** nennt den Grund. Zutaten, Wasser und Geld sind unverändert. Gib den Auftrag neu auf, sobald die Kanne frei ist.
 - **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost, Aussaat und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
 - **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
 - **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
 - **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
 
 **Besser werden** · Erledigte Arbeiten bringen Erfahrung bis zur Stufe 3. Darüber und für den ersten Schritt aus „ungelernt“ hilft **Fortbilden**. Ein Kurs kostet 18 € je Zielstufe und dauert ein bis drei Tage ohne Schicht und ohne Lohn. Ab Stufe 3 macht **Spezialisieren** die Person in ihrem Fach 20 % schneller und hebt den Stundenlohn um 0,40 €. Mit jeder gewonnenen Stufe steigt die Lohnerwartung um 0,15 €.
+
+> **In Entwicklung · Erfahrung über Stufe 3** · In 1.6.0.0 zählt die Erfahrung über Stufe 3 hinaus weiter. Hat eine Person rund 1.000 Arbeiten in einem Fach erledigt, meist in Gartenpflege, meldet das Spiel „Speichern fehlgeschlagen. Ungültiger Tal-Spielstand (Personal, Schicht oder Lohnzettel).“ Ab der nächsten Ausgabe bleibt die Erfahrung an dieser Grenze stehen. In 1.6.0.0 hilft **Fortbilden** im betroffenen Fach, solange die Person dort noch nicht meisterlich ist: Ist sie vom Kurs zurück, beginnt ihre Erfahrung dort bei null und der Hof lässt sich wieder speichern.
 
 **Auszeichnungen** · Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen zählen für vier Wertungen der [Hofchronik](#hofchronik-ansehen-und-stammkunden).
 
@@ -1554,6 +1644,8 @@ Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweili
 
 **Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
 
+> **In Entwicklung auf main · Steuern zahlen** · Steuern sind eine freiwillige Regel und anfangs aus. Öffne **J → Hofkasse → Kassenstand** und wähle **Steuern**, oder suche in der Hofsuche nach „Steuern“ oder „Steuererklärung“. Unter **Überblick** startet **Steuerpflicht beginnen** die Regel. Ab diesem Tag zählt jeder Abend die Einnahmen, Ausgaben und Abschreibungen des Vortags zum Steuerjahr, ein Steuerjahr ist ein Spieljahr. Ein neuer Hofstand zählt nur mit seiner Abschreibung, ein Kredit gar nicht, seine Zinsen als Ausgabe. Nach dem Jahresende liegt unter **Erklärung und Bescheid** deine Erklärung bereit. Gib sie bis Ende Frühling mit **Erklärung abgeben** ab, der Bescheid kommt am selben Abend. Das Finanzamt rechnet den Gewinn deiner steuerpflichtigen Tage auf 365 Tage hoch, zieht den Freibetrag für Land- und Forstwirte von 900 € und Verluste aus früheren Jahren ab und nimmt den Tarif der Einkommensteuer 2026. Du zahlst davon den Anteil deiner Tage. Ein Beispiel: 6.000 € Einnahmen, 2.500 € Ausgaben und 400 € Abschreibungen in 56 Tagen ergeben 3.100 € Gewinn. Nach 138,08 € anteiligem Freibetrag sind das hochgerechnet 19.305 € und 1.399 € Jahressteuer, für 56 Tage also 214,64 €. Gibst du keine Erklärung ab, schätzt das Finanzamt am ersten Sommerabend mit 10 % Aufschlag, ohne Verlust und mit Verspätungszuschlag. Eine Nachzahlung ist einen Monat nach dem Bescheid fällig, ein Monat ist ein Drittel einer Jahreszeit. Ab 400 € Jahressteuer kommt am ersten Abend jeder Jahreszeit eine Vorauszahlung dazu, eine Erstattung bekommst du am Abend des Bescheids. Die Hofkasse zieht fällige Beträge am Abend nach der Kreditrate ein, soweit Geld da ist. Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag. Der **Kassenstand** nennt die Steuern des Abends, die Hofpost meldet Erklärung, Bescheid und Zuschläge, und unter **Hofbuch → Betrieb → Ergebnis** stehen sie als **Steuern vom Einkommen**. Die Prognose rechnet sie noch nicht ein. Umsatzsteuer zahlst du keine: Nach dem Durchschnittssatz für Landwirte stecken 7,8 % in deinen Verkäufen, und genauso viel ziehst du als Vorsteuer ab. Der **Überblick** zeigt beide Beträge. **Steuerpflicht beenden** stoppt die Zählung ab heute, offene Erklärungen und Beträge bleiben. Am selben Tag kannst du das Ende zurücknehmen, sonst beginnt die Steuerpflicht frühestens im nächsten Jahr wieder.
+
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ### Was passiert, wenn ich eine Rate verpasse?
@@ -1583,7 +1675,7 @@ Vom Erlös gehen der Wareneinsatz und der Verkaufslohn ab. Vom verbleibenden Dec
 
 **Wann wird ein Einkauf zu Kosten?** · Saatgut, Kompost, Futter und Gebinde sind nach dem Kauf Vorrat. Zu Kosten werden sie erst, wenn du sie verbrauchst. Dann wandern sie auf das Beet, in den Stall oder an den Herd und mit der Ernte in die Ware. Im Ergebnis stehen sie an dem Tag, an dem die Ware verkauft wird. Verdirbt Ware oder verbrauchst du sie selbst, steht ihr Wert unter **Verderb und Eigenverbrauch**. Geschenktes Saatgut kostet nichts und senkt den Durchschnittspreis im Vorrat. Selbst gewonnenes Saatgut trägt die Kosten seines Beets.
 
-**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
+**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. **In Entwicklung auf main** folgen mit der [Steuerpflicht](#einen-ausbau-bezahlen) die **Steuern vom Einkommen**. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
 
 **Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
 
@@ -1594,6 +1686,8 @@ Vom Erlös gehen der Wareneinsatz und der Verkaufslohn ab. Vom verbleibenden Dec
 **Arbeitslohn im Bestand** · Öffne **Hofbuch → Betrieb → Produkte** und wähle **Warum?** bei einer Ernte aus dem Team. Unter **Bestand heute** steht, wie viel Arbeitslohn die vorhandene Ware bereits enthält. Bei einem gemeinsamen Heimweg zählt jede getragene Charge gleich. Ein Restcent fällt nur einmal an. Wechselst du von **Heute** zu **7 Tage**, ändern sich die erfassten Verkäufe. Die Kosten der noch vorhandenen Ware bleiben gleich.
 
 **Wie viel Geld bleibt in den nächsten Tagen?** · Die Seite **Prognose** rechnet sieben Tage voraus. Feste Zahlungen sind die Löhne aus Dienstplan und gebuchten Schichten, Miras [feste Tage](#mira-an-festen-tagen), Raten und Zinsen deines Kredits, der Kühlstrom der Nacht und der Beitrag einer Ernteversicherung. Jedes Beet zählt mit seiner frühesten Ernte zum heutigen Marktpreis. Jedes weitere Stück einer Ware bringt dabei etwas weniger, weil der Markt voller wird. Für jeden Abend stehen zwei Zahlen da: die Kasse, wenn du nichts verkaufst, und die Kasse, wenn du Lager und Ernte zum heutigen Preis verkaufst. Reicht die Kasse ohne Verkauf an einem Abend nicht für Schicht oder Rate, nennt die Seite diesen Tag. Unter **Vorhersage und Verlauf** siehst du nach jeder Nacht, ob der Abend in der erwarteten Spanne lag, und warum nicht: Einnahmen, feste Zahlungen und ungeplante Ausgaben. Die Prognose bucht und reserviert nichts. Bei einer heute fälligen Lieferung prüft sie die mögliche Strafe vor der Kreditrate. In der Variante mit Verkauf steht die verkaufte Ware für den Vertrag nicht mehr zur Verfügung. Auch eine erlaubte Teilabholung kann eine Strafe kosten. Mögliche Vertragserlöse und Strafen späterer Termine bleiben offen. Sie rechnet mit Beeten, die jede Nacht genug Wasser bekommen, und mit den Preisen von heute. Eier, Obst, Fisch und Eingemachtes zählen erst, wenn sie im Lager liegen.
+
+> **In Entwicklung auf main** · Der Kühlstrom wird erst am Abend bezahlt, aus dem, was nach den Löhnen des Morgens in der Kasse bleibt. Reicht das nicht, nennt die Prognose den Tag, an dem die Kühlung ausfällt, und rechnet den früheren Verderb ein, auch für den laufenden Tag. Fehlt schon das Geld für eine Schicht, fällt sie aus und ihr Lohn bleibt für die Kühlung in der Kasse. In 1.6.0.0 nennt die Prognose einen solchen Kühlausfall einen Tag zu spät, für den laufenden Tag gar nicht.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1657,7 +1751,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
 
-**Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
+**Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. In Entwicklung auf main heißt die Klasse Stall und Teich **Stall, Teich und Bienen** und nimmt auch [Honig und Wachs](#bienen-halten-und-honig-ernten) an. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
 
 **Eigene Erbsen im Gasthaus**
 
@@ -1673,6 +1767,22 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Was ist im Dorf los?
+
+> **In Entwicklung auf main** · Auf einem neuen Hof feiert das Dorf an jedem Tag der [Dorfschau](#dorfschau-und-schausiegel) ein Fest auf dem Dorfplatz, jeweils bis 20 Uhr: das **Frühlingsfest** mit Maibaum ab 14 Uhr, das **Sommerfest** mit Lampions ab 15 Uhr, das **Erntedankfest** mit Erntekrone ab 14 Uhr und den **Lichtermarkt** mit Lichtertanne ab 16 Uhr. Dazwischen plant der Dorfrat **Markttage** auf dem Dorfplatz von 8 bis 13 Uhr, außer im Winter, und Besuche des **Wanderhändlers**, der zwei Tage lang von 9 bis 17 Uhr mit seinem Planwagen am Gasthof steht.
+>
+> **Woher weiß ich, was ansteht?** Am Vortag und am Tag selbst meldet die Hofpost Markttag und Wanderhändler unter **Dorfleben**, ein Fest nennt sie in der Meldung zur Dorfschau. **Meldung ansehen** auf der Karte oder **Zum Kalender** im Posteingang öffnet den **Dorfkalender**. Der **Talbote** nennt den nächsten Termin bis drei Tage voraus, ein Klick auf diese Zeile führt ebenfalls in den Kalender. Die Hofsuche findet ihn unter **Dorfkalender**. Oben steht der heutige Termin mit Ort, Zeiten und Schmuck, darunter bis zu vier kommende Termine. **Zeigen** führt die Kamera zum Dorfplatz oder zum Gasthof, das Fenster bleibt offen.
+>
+> **Was habe ich davon?** An einem Termin kommen Gäste von auswärts ins Tal. Die Haushalte verdienen an diesem Abend mehr, beim Markttag 15 %, beim Wanderhändler 10 % und an den Festen 20 bis 40 %. Zwei bis drei Waren der Jahreszeit sind dann stärker gefragt. Der Kalender nennt sie unter **Gefragt**. Halte sie bereit, wenn du an diesem Tag verkaufen möchtest. Eingemachtes aus diesen Waren ist ebenso gefragt.
+>
+> **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt.
+>
+> **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
+>
+> Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Schwerpunkte des Hofs
 
 **Worauf richtest du deinen Hof aus?** · Unter **J → Hofchronik → Schwerpunkte** wählst du Schauklassen der [Dorfschau](#dorfschau-und-schausiegel), auf die dein Hof sein Gewicht legt, etwa Wurzeln und Knollen, Obst und Beeren, Stall und Teich oder Eingemachtes. Wählen kannst du eine Klasse, in der dein Hof schon eine Medaille gewonnen hat. Ab dem nächsten Morgen bieten Haushalte am Hofstand für jedes Erzeugnis dieser Klasse 2 Prozentpunkte mehr und zahlen an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht dann „Schwerpunkt +2 %“ beim Erzeugnis. Der Aufschlag gilt neben Schausiegel und Stammkundenstufe. Die Hofsuche findet die Seite auch unter „Spezialisierung“.
@@ -1680,6 +1790,34 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 **Wie viele Schwerpunkte kann ich haben?** · Die Plätze öffnen sich mit dem [Ansehen](#hofchronik-ansehen-und-stammkunden): einer ab **Bekannter Garten**, zwei ab **Angesehener Betrieb** und drei ab **Aushängeschild des Tals**. Welche Klassen du verbindest, entscheidest du. Keine Verbindung ist vorgeschrieben, und dein Hof läuft auch ganz ohne Schwerpunkt. Ist eine Klasse gesperrt, nennt ihr Knopf **Wählen** den Grund.
 
 **Kann ich wechseln?** · Bis zum nächsten Morgen nimmst du eine Wahl mit **Zurücknehmen** zurück. Ein Schwerpunkt gilt mindestens eine Jahreszeit. Mit **Beenden** gibst du seinen Platz danach frei. Beendest du früher, läuft er bis zum Ende dieser ersten Jahreszeit weiter. Schon an seinem letzten Tag kannst du die nächste Klasse wählen, sie beginnt am folgenden Morgen. Jeder Schwerpunkt steht mit Beginn und Ende in der Chronik.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Fertigkeiten und Freischaltungen
+
+> **In Entwicklung · Fertigkeiten der Hofleitung und Freischaltungen**
+>
+> **Wie wächst eine Fertigkeit?** · Was du selbst erledigst, bringt Erfahrung in einem von vier Fächern: **Gärtnern** im Beet und im Garten, **Tierhaltung** im Stall und am Teich, **Küche** in der Hofküche und **Handel** bei Verkauf und Transport. Jeder abgeschlossene Handgriff zählt einen Punkt, ein Einkochgang drei. Auch Aufträge, die du für dich selbst planst, zählen, sobald du sie erledigt hast. Gehen, Wasser holen, Pausen, Essen, Bauen und Einkaufen zählen nicht, auch nicht das Verladen und Entladen deiner Einkäufe aus dem Fachmarkt. Arbeit deiner Angestellten zählt nicht für dich, sie lernen nach ihren eigenen Qualifikationen unter [Personal](#personal-einstellen-und-einplanen).
+>
+> **Was bringt eine Stufe?** · Ab 25, 90, 220, 450 und 900 Erfahrung bist du angelernt, geübt, erfahren, Fachkraft und schließlich meisterlich. Jede Stufe macht deine eigene Arbeit in diesem Fach 2 % schneller, auf der höchsten Stufe also 10 %. Eine neue Stufe erscheint als Karte, in den Meldungen und in der [Chronik](#hofchronik-ansehen-und-stammkunden). Unter **J → Hofchronik → Fertigkeiten** siehst du je Fach deine Stufe, die Erfahrung bis zur nächsten Stufe und dein Tempo. Die Hofsuche findet die Seite unter „Fertigkeiten“.
+>
+> **Was schaltest du frei?** · Elf Freischaltungen öffnen sich über eine Stufe, über deinen [Rang](#hofchronik-ansehen-und-stammkunden) oder über das, was du zuerst erreichst:
+>
+> | Freischaltung | Voraussetzung | Nutzen |
+> | --- | --- | --- |
+> | Erster, zweiter und dritter Schwerpunkt | Rang Bekannter Garten, Angesehener Betrieb und Aushängeschild des Tals | Je ein Platz für einen [Schwerpunkt](#schwerpunkte-des-hofs) |
+> | Auslese aus vier Nachkommen | Gärtnern Stufe 3 oder Rang Geschätzter Hof | Beim Saatgewinnen mit Auslese bleibt der beste von vier Nachkommen |
+> | Auslese aus fünf Nachkommen | Gärtnern Stufe 5 oder Rang Musterhof | Der beste von fünf Nachkommen bleibt |
+> | Ruhige Hand | Tierhaltung Stufe 3 | Pflegst du die Hühner selbst, steigt ihr Wohlbefinden um 12 statt 8 Punkte |
+> | Eingespielte Küche | Küche Stufe 3 | Einkochen geht dir 15 % schneller |
+> | Flinke Übergabe | Handel Stufe 3 | Verkaufen, Dorfrunde, Ware abholen und Einlagern gehen dir 15 % schneller |
+> | Teichkunde | Tierhaltung Stufe 5 | Angeln, Fische einsetzen, Zufüttern und Teich pflegen gehen dir 15 % schneller |
+> | Hausrezept Zwetschgenröster | Küche Stufe 2 | Drei Zwetschgen ergeben in einer Nacht ein Weithalsglas Röster für das Gasthaus |
+> | Hausrezept Quittenbrot | Küche Stufe 4 | Vier Quitten ergeben in drei Nächten ein kleines Glas Quittenbrot für das Café, 60 Tage haltbar |
+>
+> **Wo stehen die Hausrezepte?** · In der Hofküche unter **Obsternte** stehen Zwetschgenröster und Quittenbrot von Anfang an in der Liste. Bis zur nötigen Küchenstufe trägt ihr Knopf **Ab Küche Stufe 2** oder **Ab Küche Stufe 4** statt **Ansetzen**, und der Grund nennt deine bisherige Stufe. Erfahrung in der Küche sammelst du mit jedem Einkochgang und jedem abgeholten Glas. Pflaumenmus und Quittengelee bleiben wie bisher ohne Stufe offen.
+>
+> Klicke eine Freischaltung an. Rechts stehen Nutzen, Voraussetzung und dein Fortschritt. Der Knopf darunter führt zu dem Ort, an dem sie wirkt, etwa zur [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) oder zum [Hühnerstall](#hühner-versorgen). Jede Freischaltung meldet sich einmal mit ihrem Grund. Sie nimmt dir nichts weg: Was dein Hof schon kann, bleibt auch ohne Freischaltung erhalten. Ältere Spielstände behalten die Schwerpunkt-Plätze und die Auslese ihres Rangs und beginnen ohne Erfahrung. Nach einer Hofübergabe arbeitet die neue Leitung mit der Erfahrung des Hofs weiter.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1763,6 +1901,18 @@ Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stück
 
 **Weitere Möglichkeiten finden** · Öffne **Hilfe → Möglichkeiten am Hof**. Die Übersicht zeigt dir, wo du anfangen kannst und welche Voraussetzungen fehlen. Traktoren sind eine Modellstudie im Katalog. Du kannst sie noch nicht kaufen oder für die Feldarbeit einsetzen.
 
+### Wie bewegen sich die Preise im Tal?
+
+> **In Entwicklung auf main · Börse im Tal** · Auf einem neuen Hof hat jede Ware einen eigenen **Kurs**, ähnlich wie eine Aktie. Er bestimmt die **Nachfrage am Markt** und damit Marktpreis, Gebote am Hofstand und Anfragen. Jede Nacht bewegt er sich: Er behält etwas Schwung vom Vortag, kehrt langsam zur Mitte zurück und schwankt ein wenig. Dazu kommen **Marktmeldungen**, die einige Tage wirken: **Knappheit** nach Ernteausfällen im Tal, **Überangebot** nach großen Verkäufen, einer guten Ernte im Umland oder einer Lieferung eines Nachbarbetriebs, **Saisonwechsel**, **Nachfrage** von Haushalten und Betrieben im Dorf, **Erholung** nach einem tiefen Kurs und **Gewinnmitnahme** nach einem hohen. Der Kurs liegt höchstens 18 % über oder unter dem Mittel und ändert sich je Nacht um höchstens 6 %. Tagsüber bleibt er fest, damit Gebote und Anfragen des Tages gelten.
+>
+> Öffne **J → Der Talbote**. Die erste Zeile **Börse · Talindex** führt zum Fenster **Börse im Tal**. Die Hofsuche findet es unter „Börse“, „Kurs“ oder „Talindex“. Oben steht der **Talindex**, der mittlere Kurs aller Waren, mit dem Verlauf der letzten bis zu 28 Tage. Unter **Heute** stehen der Wochenmarkt und die laufenden Meldungen mit dem heutigen Kurs der Ware. Unter **Morgen** steht die Meldung, die morgen früh beginnt, darunter die größten Bewegungen der letzten Nacht.
+>
+> Der **Wochenmarkt** bleibt wie bisher: Freitags und samstags fragt das Tal die meisten Waren um 12 % stärker nach, montags um 8 % weniger. Einige Waren wie Radieschen, Tomate, Erdbeere, Hühnerei und Apfel folgen nur ihrem Kurs. Eingekochtes folgt dem Kurs seiner Zutat.
+>
+> Jeden Morgen stellt die Börse bis zu fünf Meldungen für morgen zusammen, darunter immer einen **ruhigen Markttag**, und wählt die stärkste. Steht **Bloom Economy** unter **Esc → Bloom Intelligence → Bereiche** auf **Täglich automatisch** und ist ein [lokales Sprachmodell](#lokales-sprachmodell-einrichten) eingerichtet, darf es einmal am Tag eine andere Meldung aus derselben Auswahl wählen. Das Fenster zeigt dann **Morgen · Lokales Modell** statt **Morgen · Kernregel**. Antwortet das Modell nicht rechtzeitig, bleibt die Wahl der Börse.
+>
+> **Börse anhalten** stellt ab morgen die Nachfrage ohne Börse wieder her. Kurse und Schwung bleiben für später erhalten. Auf einem älteren Hof schaltest du die Börse im selben Fenster mit **Börse einschalten** ein. Die Preise von heute ändern sich in beiden Fällen nicht.
+
 ## Lokales Sprachmodell einrichten
 
 **Einrichtung im Spiel**
@@ -1824,6 +1974,12 @@ Steht dort **F1 zum Ergebnis**, drücke **F1** für die Erklärung. Während der
 
 Wenn du den Dienst selbst startest, begrenzt `--cache-ram 0` den zusätzlichen Speicherbedarf beim Verarbeiten von Anfragen.
 
+## Was zeigen dir die Figuren?
+
+> **In Entwicklung auf main** · Die Figuren zeigen mit dem Körper, was sie gerade erleben. Wer eine Weile still steht, verlagert das Gewicht auf ein Bein und wechselt es nach einigen Sekunden. Nach dem Hacken, Jäten oder Ernten streckt sich deine Figur einmal. In der Mittagshitze wischt sie sich über die Stirn und hält die Hand gegen die Sonne, bei Schnee und Frost reibt sie die Hände oder steckt sie in die Taschen. Ist sie sehr müde, lässt sie Schultern und Kopf etwas hängen und stemmt öfter die Hände in die Hüften oder ins Kreuz, nach einer Pause richtet sie sich wieder auf. Kommt jemand auf deine Figur zu, schauen beide hin und nicken sich kurz zu. Unterwegs laufen die Figuren an Ecken einen Bogen. Kommen sich zwei auf demselben Weg entgegen, halten sich beide rechts, neben einer Mauer oder einem Zaun nur ein kleines Stück. Um jemanden, der im Weg steht, gehen sie herum, und wer gerade nichts zu tun hat, macht einen kleinen Schritt Platz. Beim Strauß binden, Löwenzahn pflücken, Trinken und Essen arbeiten die Hände sichtbar mit. Dauer und Ablauf der Arbeit ändern sich dadurch nicht. Was deine Hühner im Auslauf zeigen, steht unter [Hühner im Auslauf](#was-zeigen-dir-die-hühner-im-auslauf).
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Ton und Musik
 
 Öffne **Menü → Ton und Musik** oder suche mit **Strg + F** nach „Lautstärke“. Das Tal steht still, solange das Fenster offen ist. Deshalb spielt jeder Regler beim Verstellen ein kurzes Beispiel.
@@ -1869,6 +2025,12 @@ Arbeit, die Mira oder Angestellte im Dienst schon übernehmen, lässt sie aus, e
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
+
+### Tasten ansehen und ändern
+
+> **In Entwicklung auf main** · Unter **F4 → Alle Tasten** oder im Hauptmenü unter **Einstellungen → Tastenbelegung** stehen alle Tasten auf einer Seite, links für Menüs und Fenster, rechts für Kamera und Ansicht. Klicke auf eine Zeile und drücke die neue Taste. Belegbar sind Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 und Nummernblock +/− ohne Umschalt, Strg oder Alt. Ist die Taste schon vergeben, nennt das Spiel die Funktion, die sie hat, etwa „Kamera vor“. **R** bleibt zum Drehen beim Bauen frei. **Esc** oder ein zweiter Klick auf die Zeile bricht ab.
+>
+> Jede Änderung gilt sofort für das gewählte Profil unter **F4** und gehört zu diesem Rechner, nicht zum Spielstand. Eine geänderte Zeile nennt ihre Standardtaste. **Standardtasten** setzt nur die Tasten zurück, Schrift, Kontrast und Fenster bleiben.
 
 ### Schaltflächen lesen
 
@@ -1923,6 +2085,8 @@ Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Büge
 Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
 
 Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
+
+> **In Entwicklung auf main · Zweige am Bildrand** · Unter **Menü → Grafik und Leistung → Laubrahmen** hängen in der üblichen Schrägsicht zwei Zweige eines Apfelbaums an den oberen Bildecken, links dichtes Laub, rechts ein Zweig mit Äpfeln. Sie bewegen sich im Wind und folgen der Jahreszeit: Im Frühling blühen sie, im Winter bleibt kahles Holz. Wenn du heranzoomst, von oben auf den Hof schaust oder weit hinausfährst, ziehen sie sich aus dem Bild zurück. Die Bildmitte bleibt immer frei. Ab dem Profil **Mittel** ist der Laubrahmen eingeschaltet, mit **Aus** verschwindet er ganz. Klicks im Hof und deinen Spielstand berührt er nicht.
 
 ### Aus den Augen deiner Figur
 

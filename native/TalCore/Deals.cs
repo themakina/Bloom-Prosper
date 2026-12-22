@@ -533,7 +533,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 d.AllowPartial?$"Tag {F.Day}: Vertrag mit {name} beendet. {d.Done} voll, {d.Shortfalls} unvollständig, {d.Blocked} gesperrt. Kein Bonus.":  // ↳ Eine bezahlte Teilmenge ist keine ausgefallene Abholung.
                 d.Blocked>0?$"Tag {F.Day}: Liefervertrag mit {name} beendet. Fehlmenge {d.Shortfalls}×, Buchungsgrenze {d.Blocked}×. Kein Bonus.":  // ↳ Die Buchungsgrenze nicht als fehlende Ware ausgeben.
                 d.Schedule.Count==1?$"Tag {F.Day}: Einzelabholung durch {name} ausgefallen. Kein Bonus.":  // ↳ Bei einem einzigen Termin gibt es keine Folgeabholung.
-                $"Tag {F.Day}: Liefervertrag mit {name} beendet, {d.Missed} von {d.Schedule.Count} Lieferungen fehlten.");  // ↳ Ergänzt die Argumente von ValleyDirector.Note
+                $"Tag {F.Day}: Liefervertrag mit {name} beendet, {d.Missed} von {d.Schedule.Count} Lieferungen {(d.Missed==1?"fehlte":"fehlten")}.");  // ↳ Schlussnotiz mit Verb in passender Zahl, „1 von 4 Lieferungen fehlte“ (BP-105.06).
             S.Deal=null;  // ↳ Nur der Vertrag dieses Abends ist beendet, spätere Zusagen rücken nach.
         }else if(d.Rate?.Market!=null)d.Pickups=(d.Pickups??ImmutableList<DealPickup>.Empty).Add(pickup);  // ↳ Bis zu drei abgeschlossene Termine vor Vertragsende, keine nachträglichen Belege für Altverträge.
         ArrangeContracts(Contracts);  // ↳ Auch die nächste Abholung eines weiterlaufenden Vertrags kann hinter einem anderen Termin liegen.

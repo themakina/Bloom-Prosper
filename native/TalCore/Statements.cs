@@ -38,11 +38,12 @@ public sealed record EarningsReport(int From,int To,decimal Revenue,decimal Othe
     decimal Invested,decimal StockChange,decimal Funding,decimal CashChange,decimal Cash)  // ↳ Übernimmt Invested vom Typ decimal
 {  // ↳ Beginn von EarningsReport
     public int? FarmSquareMetres{get;init;}  // ↳ Eigene Grundstücke einschließlich Gebäuden und Wegen bei gleichbleibender Hoffläche.
+    public decimal Taxes{get;init;}  // ↳ Einkommensteuer und Steuerzuschläge abzüglich Erstattungen (BP-071.10), vorher Teil der laufenden Kosten.
     public decimal? ResultPerSquareMetre=>FarmSquareMetres is >0?Result/FarmSquareMetres:null;  // ↳ Teilt das Periodenergebnis vor jeder Anzeigerundung und lässt eine fehlende Fläche offen.
     public decimal Goods=>CostOfSales.Sum(x=>x.Amount);  // ↳ Goods liefert die Summe für CostOfSales
     public decimal Contribution=>Revenue-Goods-Wage;  // ↳ Contribution liefert Revenue-Goods-Wage
     public decimal Overheads=>Running.Sum(x=>x.Amount);  // ↳ Overheads liefert die Summe für Running
-    public decimal Result=>Contribution-Losses-IdleLabour-Overheads-Depreciation-Disposal+Other-Interest;  // ↳ Result liefert Contribution-Losses-IdleLabour-Overheads-D…
+    public decimal Result=>Contribution-Losses-IdleLabour-Overheads-Depreciation-Disposal+Other-Interest-Taxes;  // ↳ Ergebnis nach Steuern, in der Summe gleich wie vor der eigenen Steuerzeile.
 }  // ↳ Ende von EarningsReport
 public sealed record BalanceSheet(decimal Cash,decimal Supplies,decimal Growing,decimal Goods,AmountLine[] Fixed,decimal Debt,  // ↳ Definiert den Datensatz BalanceSheet
     decimal Opening,decimal Earned,decimal Unexplained,int Since)  // ↳ Übernimmt Opening vom Typ decimal
@@ -115,6 +116,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(days<1||days>BookDays+1)throw new ArgumentOutOfRangeException(nameof(days));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls days<1||days>BookDays+1
         int first=FirstBookDay(days);  // ↳ Initialisiert first mit FirstBookDay(days)
         decimal revenue=0,other=0,labour=0,assigned=0,wage=0,losses=0,wear=0,disposal=0,interest=0,invested=0,stocked=0,gone=0,funding=0,cash=0;  // ↳ Legt revenue, other, labour, assigned, wage, losses, wear, disposal, interest, invested, stocked, gone, funding, cash vom Typ decimal an
+        decimal taxes=0;  // ↳ Steuern vom Einkommen stehen nach dem Betriebsergebnis in einer eigenen Zeile.
         Dictionary<string,decimal> goods=[],running=[];  // ↳ Legt goods, running vom Typ Dictionary<string,decimal> an
         bool stableArea=true;  // ↳ Ein Kauf ohne genaue Uhrzeit verhindert die zeitanteilige Zuordnung im ganzen gewählten Zeitraum.
         for(int day=first;day<=F.Day;day++){  // ↳ Wiederholt den Schritt, solange day<=F.Day
@@ -123,9 +125,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(log==null||log.Expense.ContainsKey("Grundstücke")||row?.Invested.ContainsKey("Grundstücke")==true)stableArea=false;  // ↳ Fehlende Tagesbücher und Grundstückskäufe getrennt vom Ergebnis prüfen.
             if(log!=null){  // ↳ Führt den Zweig aus, wenn log!=null
                 foreach(var (name,value) in log.Income)  // ↳ Setzt Earnings fort
-                    if(SalesAccounts.Contains(name))revenue+=value;else other+=value;  // ↳ Ergänzt revenue um value, falls SalesAccounts.Contains(name)
+                    if(name==TaxBook.Refund)taxes-=value;  // ↳ Eine Steuererstattung mindert die Steuerzeile statt die sonstigen Erträge zu erhöhen.
+                    else if(SalesAccounts.Contains(name))revenue+=value;else other+=value;  // ↳ Ergänzt revenue um value, falls SalesAccounts.Contains(name)
                 foreach(var (name,value) in log.Expense){  // ↳ Setzt Earnings fort
-                    if(name is "Aushilfe" or "Löhne")labour+=value;  // ↳ Ergänzt labour um value, falls name is "Aushilfe" or "Löhne"
+                    if(name is TaxBook.Tax or TaxBook.Charges)taxes+=value;  // ↳ Einkommensteuer und Zuschläge gehören nicht zu den laufenden Kosten.
+                    else if(name is "Aushilfe" or "Löhne")labour+=value;  // ↳ Ergänzt labour um value, falls name is "Aushilfe" or "Löhne"
                     else if(name=="Kreditzinsen")interest+=value;  // ↳ Sonst gilt die Bedingung name=="Kreditzinsen"
                     else{  // ↳ Führt den Alternativzweig aus
                         decimal rest=value-(row?.Stocked.GetValueOrDefault(name)??0)-(row?.Invested.GetValueOrDefault(name)??0);  // ↳ Initialisiert rest mit value-(row?.Stocked.GetValueOrDefault(name…
@@ -155,7 +159,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Prüfung der Grundstückszugänge.
         int? area=stableArea&&parcels>0&&earlierLand==(parcels>1)?parcels*ParcelArea:null;  // ↳ Erweiterte Höfe brauchen einen früheren Grundstücksnachweis.
         return new(first,F.Day,revenue,other,Rows(goods),wage,losses,labour-assigned-wage,Rows(running),wear,disposal,interest,  // ↳ Liefert eine neue Instanz mit (first,F.Day,revenue,other,Rows(goods)…
-            invested,stocked-gone,funding,cash,F.Money){FarmSquareMetres=area};  // ↳ Verknüpft das Ergebnis und die belegbare Hoffläche derselben Periode.
+            invested,stocked-gone,funding,cash,F.Money){FarmSquareMetres=area,Taxes=taxes};  // ↳ Verknüpft das Ergebnis, die belegbare Hoffläche und die Steuern derselben Periode.
     }  // ↳ Ende von Earnings
 
     public BalanceSheet Balance(){  // ↳ Definiert Balance mit Rückgabetyp BalanceSheet

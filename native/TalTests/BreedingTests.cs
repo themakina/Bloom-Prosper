@@ -252,6 +252,36 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         return v;  // ↳ Nur die Testkopie verlässt die Vorbereitung.
     }  // ↳ Ende der reproduzierbaren Ausgangslage.
 
+    // Befund der Codeprüfung vom 20.12.: Während eine Kreuzung für Saat nachreift, nannte „Heute am Hof“ mehrere Nächte
+    // nur das Stehenlassen, auch wenn Ware heute Nacht verdarb oder ein Beet Wasser brauchte (BP-136.07, BP-038.09).
+    static void CrossUrgency(){  // ↳ Die Kreuzung bleibt sichtbar, verdeckt aber keine dringende Arbeit mehr.
+        Cell mother=new(0,0),freed=new(-3,0),third=new(4,0);  // ↳ Dieselben Beete wie in der Probe der Erntehinweise, dazu ein neues Beet links daneben.
+        var v=HintFarm();Work(v,v.Area("harvest",mother,third));v=Reload(v);  // ↳ Vier freie Stück liegen im Haus, die Mutter reift weiter für Saat.
+        int dam=Bed(v,mother).Id;  // ↳ Die Mutter behält ihre Beetnummer in jeder Kopie.
+        var calm=v.NextStep();  // ↳ Ohne dringende Arbeit bleibt der Hinweis auf die Kreuzung stehen.
+        Check(calm.Waiting&&calm.Site==dam&&calm.Title=="Kreuzung für Saat stehen lassen","Ohne Dringendes zuerst die Kreuzung · "+calm.Title);  // ↳ Die bisherige Auskunft bleibt erhalten.
+        var spoil=Reload(v);  // ↳ Gleicher Hof, die eingelagerte Ware hält nur noch bis heute Abend.
+        for(int i=0;i<spoil.S.Lots.Count;i++)spoil.S.Lots[i]=spoil.S.Lots[i] with{Until=spoil.F.Day};  // ↳ Beide Erntekörbe verderben über Nacht.
+        var due=spoil.NextStep();  // ↳ Verderb ist dringender als das Stehenlassen.
+        Check(due.Stage==StartStage.Stock&&due.Title=="4 Stück verderben heute Nacht","Verderb vor dem Warten auf Saatreife · "+due.Title);  // ↳ Vor der Korrektur nannte die Zeile nur die Kreuzung.
+        var thirsty=Reload(v);var sown=Sow(thirsty,freed,"radish");sown.Soil.Moisture=0;  // ↳ Ein frisch gesätes Beet daneben trocknet aus.
+        var water=thirsty.NextStep();  // ↳ Das trockene Beet steht vor der Kreuzung.
+        Check(water.Stage==StartStage.Water&&water.Site==sown.Id,"Gießen vor dem Warten auf Saatreife · "+water.Title);  // ↳ Vor der Korrektur nannte die Zeile nur die Kreuzung.
+        Bed(thirsty,mother).Ripening=2;thirsty=Reload(thirsty);  // ↳ Auch die saatreife Mutter wartet auf das trockene Beet.
+        var first=thirsty.NextStep();  // ↳ Zuerst gießen, dann die Saatwahl.
+        Check(first.Stage==StartStage.Water&&first.Site==Bed(thirsty,freed).Id,"Gießen vor der Saatwahl · "+first.Title);  // ↳ Die Saatwahl hat keine Frist.
+        Bed(thirsty,freed).Soil.Moisture=100;thirsty=Reload(thirsty);  // ↳ Danach ist das Beet versorgt.
+        var seed=thirsty.NextStep();  // ↳ Jetzt führt die Zeile zur Mutter.
+        Check(seed is {Stage:StartStage.Grow,Tool:"inspect"}&&seed.Site==dam&&seed.Title==$"Saatreife auf Beet {dam}","Nach dem Gießen zur Saatreife · "+seed.Title);  // ↳ Dieselbe Rückkehr zum Mutterbeet wie bisher.
+        var early=Reload(v);early.F.Stats["revenue"]=0;early.F.Stats["sold"]=0;early.S.Lots.Clear();  // ↳ Derselbe Hof vor dem ersten Verkauf, ohne Ware im Haus.
+        var bed=Sow(early,freed,"radish");bed.Soil.Moisture=0;  // ↳ Auch im Lernabschnitt trocknet ein Beet aus.
+        var guided=early.NextStep();  // ↳ Der Weg zum ersten Verkauf nennt das Gießen vor der Kreuzung.
+        Check(!early.Established&&guided.Stage==StartStage.Water&&guided.Site==bed.Id,"Vor dem ersten Verkauf zuerst gießen · "+guided.Title);  // ↳ Beide Hofphasen folgen derselben Regel.
+        bed.Soil.Moisture=100;  // ↳ Das gegossene Beet braucht heute kein Wasser mehr. Ohne Laden, denn der Hof ohne Erlös passt nicht zur Hofchronik.
+        var resumed=early.NextStep();  // ↳ Ohne trockenes Beet gilt vor dem ersten Verkauf die bisherige Reihenfolge.
+        Check(!early.Established&&resumed.Waiting&&resumed.Site==dam,"Vor dem ersten Verkauf nach dem Gießen die Kreuzung · "+resumed.Title);  // ↳ Die Kreuzung steht dann wieder vor Einlagern und Verkauf.
+        Console.WriteLine($"OK KREUZUNG WARTET · Verderb und Gießen vor dem Stehenlassen, Saatreife nach dem Gießen, ohne Dringendes die Kreuzung an Beet {dam}, vor dem ersten Verkauf erst gießen, dann die Kreuzung");  // ↳ Meldet die geprüften Rangfolgen.
+    }  // ↳ Ende der Rangfolgeprobe.
     static void PartialCross(){  // ↳ Prüft den unwiderruflichen Wechsel von Zuchtsaat zu Frischware beim ersten echten Ertrag.
         var v=Valley.Create(263);v.F.Money=200;Cell mother=new(0,0),father=new(-3,0);  // ↳ Neben der großen Mutterfläche bleibt Platz für den Spender.
         Work(v,v.PrepareBeds([new(0,0),new(5,0),new(5,4),new(0,4)],PlotStyle.Polygon));  // ↳ Zwanzig Quadratmeter erfordern mehrere Erntegänge.
@@ -1131,6 +1161,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         StorageLife();  // ↳ Lagerung bis in die zweite Folgekultur mit echter Aussaat verfolgen.
         SeedLots();  // ↳ Ruft SeedLots auf
         HarvestHints();  // ↳ Prüft die Ernteentscheidung vor dem vollständigen Stammbaumvergleich.
+        CrossUrgency();  // ↳ Eine reifende Kreuzung verdeckt weder Verderb noch trockene Beete.
         PartialCross();  // ↳ Grenzt die Wirkung des bloßen Auftrags vom ersten tatsächlich gepflückten Korb ab.
         var family=Crossing(263);  // ↳ Initialisiert family mit Crossing(263)
         Check(family.SequenceEqual(Crossing(263)),"Gleiche Welt, gleiche Kreuzung");  // ↳ Prüft „Gleiche Welt, gleiche Kreuzung“

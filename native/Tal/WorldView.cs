@@ -59,6 +59,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         }  // ↳ Ende von Bedingung address.Form==HouseForm.New
         Vector3 plate=small?new(0,2.431f,z+.73f):new(-.779f,1.78f,z+.074f);  // ↳ Die Landhausnummer steht frei am Vordach statt hinter dem linken Fensterladen.
         Architecture.Sign(house,Math.Max(1,address.Number).ToString(),plate,.185f,Colors.White);  // ↳ Dieselbe Adresse bleibt auch nach einem Anstrich lesbar.
+        if(site.Kind=="hut")Haven.Doorstep(house,z);  // ↳ Nur die eigene Hütte bekommt Gießkanne, Holzeimer und Weidenkorb vor die Tür
         if(address.Form==HouseForm.Inn)  // ↳ Ruft Architecture.Sign auf, falls address.Form==HouseForm.Inn
             Architecture.Sign(house,"G A S T H O F    "+string.Join(" ",address.InnName.ToUpperInvariant().ToCharArray()),new(0,2.733f,z+.136f),.288f,new("fff2d5"));  // ↳ Ruft Architecture.Sign auf
     }  // ↳ Ende von Frontage
@@ -95,6 +96,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         valley=v;  // ↳ Setzt valley auf v
         AddChild(sun);AddChild(new WorldEnvironment{Environment=env});AddChild(Eye);Eye.Current=true;  // ↳ Hängt sun in den Szenenbaum ein
         AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);sparrows.Build(this);  // ↳ Hängt land in den Szenenbaum ein
+        AddChild(frame);  // ↳ Hängt den Laubrahmen ein; Display führt ihn mit der Kamera.
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=new Person();AddChild(person);person.Dress(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id,a.Clothes);  // ↳ Initialisiert person mit ein neues Objekt vom Typ Person
             people.Add(person);  // ↳ Ergänzt person in people
@@ -445,6 +447,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             bool home=b.Kind is "hut" or "house" or "inn";  // ↳ Initialisiert home mit b.Kind is "hut" or "house" or "inn"
             int stock=home?v.AddressOf(b).ModelKey:b.Kind is "border" or "terrace"?v.F.Season*3+b.Id%3:b.Id==sale?.Id?sale.Units:0;  // ↳ Initialisiert stock mit je nach home entweder v.AddressOf(b)… oder b.Kind is…
             if(b.Kind=="shed")stock=b.Bays+3*b.ExtraRows+(v.Cold(b.Id) is {} room?room.Solar?18:9:0);  // ↳ Setzt stock auf b.Bays+3*b.ExtraRows+(v.Cold(b.Id) is {}…, falls b.Kind=="shed"
+            if(b.Kind==Pasture.Kind)stock=Architecture.FoldStock(v.HerdAt(b.Id));  // ↳ Der Offenstall zeigt seine Schafe und Ziegen und wechselt das Modell nach Kauf oder Abgabe.
             var orchard=b.Kind=="apple"?v.Fruit(b.Id):null;  // ↳ Initialisiert orchard mit je nach b.Kind=="apple" entweder v.Fruit(b.Id) oder null
             int rings=orchard==null?0:Math.Clamp((orchard.Days-9)*2/(v.F.Options.Length*3),0,14);  // ↳ Initialisiert rings mit je nach orchard==null entweder 0 oder Math.Clamp(…
             int cut=orchard==null?-1:v.SincePruning(b.Id);  // ↳ Initialisiert cut mit je nach orchard==null entweder -1 oder v.SincePruning(b…
@@ -474,6 +477,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 if(shop.Order is {} o)details+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt die noch nicht abgeholte Menge.
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
             if(b.Kind=="market")details+=":ort:"+v.S.Village;  // ↳ Der bestätigte Ortsname gehört auch ohne Regalwechsel zum sichtbaren Schild.
+            var outfit=v.FittedAt(b.Id);  // ↳ Einbauten wie Kistenregal und Traufrinne (BP-021.32).
+            if(outfit.Count>0)details+=":fit:"+string.Join(",",outfit.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>$"{p.Key}={p.Value}"));  // ↳ Ein Ein- oder Ausbau tauscht das Modell aus.
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
             var surface=owner is {} linked?ChairSurface.Outside(linked.Table.ChairColours,linked.Number,linked.Table.Id):ChairSurface.For(b);  // ↳ Erneuert nur die tatsächlich von der Lasur oder dem Muster betroffene Instanz.
             var key=new ModelState(shape,growth,stock,b.Id==sale?.Id?sale.K:"",compost,b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true,  // ↳ Aktualisiert auch Ware und Schilf bei gleichem Standort.
@@ -517,6 +522,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             if(home)Frontage((MeshInstance3D)model,b,v.AddressOf(b));  // ↳ Ruft Frontage auf, falls home
             if(b.Kind=="glass")panes[b.Id]=(model.GetNode<MeshInstance3D>("Schiebetür"),new(model,b,v));  // ↳ Setzt panes[b.Id] auf (model.GetNode<MeshInstance3D>…, falls b.Kind=="glass"
             if(b.Kind=="pump")Architecture.AddIntake(model,v.Connected(b.Id));  // ↳ Ruft Architecture.AddIntake auf, falls b.Kind=="pump"
+            if(outfit.Count>0)Architecture.AddFittings(model,b,outfit);  // ↳ Regale und Rinnen hinter dem Schuppen.
             if(b.Kind=="market"){  // ↳ Führt den Zweig aus, wenn b.Kind=="market"
                 Architecture.Sign(model,"FACHMARKT   ·   "+v.S.Village.ToUpperInvariant(),new(0,2.361f,1.412f),.202f,Colors.White);  // ↳ Ruft Architecture.Sign auf
                 Architecture.ShopFloor(model,v);  // ↳ Ruft Architecture.ShopFloor auf
@@ -564,6 +570,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     public void Display(Valley v,float dt,bool paused){  // ↳ Definiert die Aktion Display
         ShowQuarter(v);  // ↳ Das erste Bild und ein Zuzug erweitern das Viertel, sonst bleibt die Geometrie unverändert.
         if(seen!=v.Revision)Refresh(v);  // ↳ Ruft Refresh mit v auf, falls seen!=v.Revision
+        ShowFestival(v);  // ↳ Festschmuck des heutigen Termins nach Uhrzeit und Wegenetz (BP-088.01).
         if(!paused){clock+=dt;GrowShoots();}  // ↳ Führt den Zweig aus, wenn !paused
         MoveHatch(v);  // ↳ Ruft MoveHatch mit v auf
         if(intakeHandle is {} valve){  // ↳ Führt den Zweig aus, wenn intakeHandle is {} valve
@@ -582,6 +589,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         life.Show(v.F.Season,v.F.Weather,colour);  // ↳ Ruft life.Show auf
         sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);  // ↳ Ruft sparrows.Show auf
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);  // ↳ Ruft weather.Fly auf
+        frame.Follow(Eye,v.F.Season,FrameReach(v),dt);  // ↳ Laubrahmen nach der Kamera dieses Bildes, auch in der Pause.
         Architecture.CottageDaylight(colour);  // ↳ Ruft Architecture.CottageDaylight mit colour auf
         bool walkers=ShowQuarterPeople(v,dt,paused);  // ↳ Fußgänger vor dem Eingang zusammen mit dem Viertel darstellen
         centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0],walkers,paused);  // ↳ Türsensor und Kassenanzeige auch ohne eigenen Wagen bedienen
@@ -598,6 +606,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         foreach(var f in v.S.Flocks){  // ↳ Verarbeitet jedes f aus v.S.Flocks
             var birds=view[f.Id].model.GetNode<BirdView>("Flock");  // ↳ Initialisiert birds mit view[f.Id].model.GetNode<BirdView>("Flock"…
             bool damp=v.F.Weather is "rain" or "snow";  // ↳ Initialisiert damp mit v.F.Weather is "rain" or "snow"
+            birds.Air=Mood;  // ↳ Wetterlage des letzten Bilds für Plustern, Hitze und Sandbad (HenHabits.cs)
+            birds.People.Clear();foreach(var p in Bystanders)birds.People.Add(birds.ToLocal(p.GlobalPosition));  // ↳ Sichtbare Menschen in der Lage der Hühner, damit sie hinsehen und aufmerken
             birds.Display(f,paused?0:dt*(damp?.68f:1),colour<.23f,damp);  // ↳ Ruft birds.Display auf
             birds.Brush(windMap);  // ↳ Ruft birds.Brush mit windMap auf
         }  // ↳ Ende von Schleife über v.S.Flocks
@@ -607,6 +617,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             lastLit=lit;lastSwitch=v.S.Lights;lightsDirty=false;  // ↳ Setzt lastLit auf lit
         }  // ↳ Ende von Bedingung lit!=lastLit || lastSwitch!=v.S…
         var pouring=Pouring(v);  // ↳ Initialisiert pouring mit Pouring(v)
+        Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Setzt person.Visible auf (a!=v.Helper||v.HelperPresent)&&(a!=v…

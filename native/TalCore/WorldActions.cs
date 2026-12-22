@@ -168,11 +168,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 yield return new("hen_water",Label("hen_water"),()=>Poultry(b.Id,"water"),  // ↳ Gibt new("hen_water",Label("hen_water"),()… als nächsten Wert aus
                     ()=>"Die Tränke reicht danach für heute."){Lead=true};  // ↳ Übergibt ()=>"Die Tränke reicht danach für heute."
                 yield return new("hen_care",Label("hen_care"),()=>Poultry(b.Id,"care"),  // ↳ Gibt new("hen_care",Label("hen_care"),()… als nächsten Wert aus
-                    ()=>$"Wohlbefinden {flock.Joy} → {Math.Min(100,flock.Joy+8)} %");  // ↳ Übergibt ()=>$"Wohlbefinden {flock.Joy} → {Math.Min…
+                    ()=>$"Wohlbefinden {flock.Joy} → {Math.Min(100,flock.Joy+CareJoy(true))} %");  // ↳ Die Vorschau nennt denselben Wert wie die eigene Pflege, mit oder ohne Ruhige Hand.
             }else if(b.Kind=="kitchen"&&Stove(b.Id) is {} stove){  // ↳ Ende von Bedingung b.Kind=="coop"&&S.Flocks.Find(f…
                 int batch=stove.Ready.Count>0?stove.Ready.Keys.Min():0;  // ↳ Initialisiert batch mit je nach stove.Ready.Count>0 entweder stove.Ready.Keys… oder 0
                 yield return new("jar",Label("jar"),()=>FetchJar(b.Id,batch),  // ↳ Gibt new("jar",Label("jar"),()=>FetchJar(b.Id… als nächsten Wert aus
                     ()=>$"1 × {Content.Goods[Pot(batch)!.K].Name} · haltbar ab Tag {stove.Ready[batch]}"){Lead=true};  // ↳ Übergibt ()=>$"1 × {Content.Goods[Pot(batch)!.K]…
+            }else if(b.Kind=="hive"&&Colony(b.Id) is {} colony){  // ↳ Handgriffe am Bienenstand aus Apiary.cs.
+                foreach(var handle in BeeHandles(b,colony))yield return handle;  // ↳ Dieselben Arbeiten wie im Fenster der Imkerei.
             }else if(b.Kind=="hut"){  // ↳ Ende von Bedingung b.Kind=="kitchen"&&Stove(b.Id)…
                 if(S.Windfall is {Count:>0})yield return new(SortWork,Label(SortWork),()=>Order(SortWork,b.At),()=>CanTend(SortWork,b.At).Message){Lead=true};  // ↳ Nur mit gefüllter Fallobstkiste.
                 yield return new("snack",Label("snack"),()=>Refresh("snack"),  // ↳ Gibt new("snack",Label("snack"),()=>Refresh… als nächsten Wert aus
@@ -189,6 +191,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(S.Bouquet?.Phase==BouquetPhase.Vase&&HoldsVase(b.Id))
                     yield return new("vase_collect",Label("vase_collect"),()=>CollectBouquet(b.Id),()=>"Die frischen Stiele kommen zurück ins Haus.");
             }  // ↳ Ende von Bedingung b.Kind=="terrace"
+            foreach(var handle in FittingHandles(b))yield return handle;  // ↳ Einbauten wie Kistenregal und Traufrinne an passenden eigenen Häusern (BP-021.32).
         }  // ↳ Ende von Bedingung b.Owner==0
         yield return new("walk","Hingehen",()=>Approach(b) is {} goal?Order("walk",goal):No("Kein freier Platz am Objekt."),  // ↳ Gibt new("walk","Hingehen",()=>Approach(b) is… als nächsten Wert aus
             ()=>b.Entrance&&b.Solid?"Zum Eingang gehen.":"Direkt dorthin gehen."){  // ↳ Übergibt ()=>b.Entrance&&b.Solid?"Zum Eingang gehen…

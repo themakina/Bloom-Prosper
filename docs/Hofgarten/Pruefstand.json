@@ -1872,12 +1872,36 @@
       "supplement": [
         "Freigabe-1.6-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a00f64b027eba18908c059b57907176c80ee92a5fe6643331d25e5ecdbbd45bb",
+      "results": "1d9a6e933f8785599e1101950bb8fd6471a11ad03f72b55c98a89a7b5214ac94",
+      "supplement": [
+        "Sammlung2-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55",
+      "results": "6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d",
+      "supplement": [
+        "Sammlung3-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e41242e79856b8c39402fcb02dbac2d7dd8d029182f8cdfaaf52b49d6d7f3a00",
+      "results": "31cd7654babb9ec16d8fd4f44f9ad45bb925d392bf13326fd40e7a6917b526ad",
+      "supplement": [
+        "Sammlung4-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a00f64b027eba18908c059b57907176c80ee92a5fe6643331d25e5ecdbbd45bb",
-  "results": "1d9a6e933f8785599e1101950bb8fd6471a11ad03f72b55c98a89a7b5214ac94",
+  "code": "ae23d19d748a2fee6d18dfe680a01e99a7cea157a39b659ab8cf6c3bbf137368",
+  "results": "d8b11884de9f4515103c6a9222e69faa345956dc94bad130478b1553e8bfc847",
   "supplement": [
-    "Sammlung2-Linux.txt"
+    "Sammlung5-Linux.txt"
   ]
 }

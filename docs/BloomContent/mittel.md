@@ -9,13 +9,13 @@
 <a id="mittel.heu"></a>
 ## Wiesenheu
 
-mittel.heu · Futter · Katalogisiert
+mittel.heu · Futter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Wintervorrat. Lagerbedarf und Verbrauch je Tier gemeinsam kalkulieren.
 
 **Siehe auch** [Offenstall](bau.md#bau.weidestall) · [Hausziege](tier.md#tier.ziege) · [Hausrind](tier.md#tier.rind) · [Hausschaf](tier.md#tier.schaf)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · mittel.heu · native/TalTests/PastureTests.cs · Heuboden
 
 <a id="mittel.diesel"></a>
 ## Diesel
@@ -39,7 +39,7 @@ price = 19.9 · portions = 4 · capacity = 16 · water = 2 · maturity = 6 · fi
 
 **Datenbezüge** [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well)
 
-**Siehe auch** [Wasserspeicher im Beet](labor.md#labor.boden) · [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well) · [Hornspäne](mittel.md#mittel.horn) · [Wurmkiste](modul.md#modul.wurm) · [Pflanzkartoffel](saat.md#saat.knolle) · [Ölrettich zur Gründüngung](saat.md#saat.oel) · [Lupinen-Wicken-Mischung](saat.md#saat.lupine) · [Küchengarten](stil.md#stil.hof) · [Kompostschaufel](werk.md#werk.schippe) · [Laubbesen](werk.md#werk.laub) · [Durchwurfsieb](werk.md#werk.sieb)
+**Siehe auch** [Wasserspeicher im Beet](labor.md#labor.boden) · [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well) · [Hornspäne](mittel.md#mittel.horn) · [Wurmkiste](modul.md#modul.wurm) · [Pflanzkartoffel](saat.md#saat.knolle) · [Ölrettich zur Gründüngung](saat.md#saat.oel) · [Lupinen-Wicken-Mischung](saat.md#saat.lupine) · [Küchengarten](stil.md#stil.hof) · [Kompostschaufel](werk.md#werk.schippe) · [Laubbesen](werk.md#werk.laub) · [Durchwurfsieb](werk.md#werk.sieb) · [Streuschaufel](werk.md#werk.streuschaufel)
 
 **Belege** [spiel](Quellen.md#spiel) · Recycling · Komposter · native/TalTests/LogisticsTests.cs · Reifkompost
 

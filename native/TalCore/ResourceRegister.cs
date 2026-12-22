@@ -35,8 +35,8 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
     // stammen als einzige Ware von der eigenen Wiese (siehe Entries).
     static string? Producer(ContentCard c)=>c.Category switch{  // ↳ Producer liefert den passenden Fall für c.Category
         "flora"=>"Anbau",  // ↳ Für "flora" gilt "Anbau"
-        "rezept"=>"Hofküche",  // ↳ Für "rezept" gilt "Hofküche"
-        "tier"=>c.Section=="Fisch"?"Teich":"Tierhaltung",  // ↳ Für "tier" gilt je nach c.Section=="Fisch" entweder "Teich" oder "Tierhaltung"
+        "rezept"=>c.Id=="rezept.kerze"?"Imkerei":"Hofküche",  // ↳ Kerzen zieht die Imkerei aus eigenem Wachs (BP-052.01), alle übrigen Rezepte gehören zur Hofküche.
+        "tier"=>c.Section switch{"Fisch"=>"Teich","Bestäuber"=>"Imkerei",_=>"Tierhaltung"},  // ↳ Fische stammen aus dem Teich, Honig und Wachs aus der Imkerei, übrige Tierwaren aus der Tierhaltung.
         _=>null};  // ↳ Für _ gilt null
 
     static string Access(ContentCard card)=>card switch{  // ↳ Für Stufe acht muss die Karte eine erreichbare Aktion und einen eigenen Funktionsbeleg haben.

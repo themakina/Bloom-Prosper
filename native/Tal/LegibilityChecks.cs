@@ -72,9 +72,23 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         // 5 · Zähltexte: Eine Gruppe aus einem Beet steht in der Einzahl.
         var saved=V.Group([V.F.Tiles[0].Id]);  // ↳ Speichert ein einzelnes Beet als Gruppe.
         Must(saved.Ok&&saved.Message=="1 Beet als Gruppe gespeichert.","Einzahl im Zähltext · "+saved.Message);  // ↳ Nicht mehr „1 Beete“.
+        int shifts=V.S.Shifts,trips=V.S.Trips;V.S.Shifts=V.F.Day;V.S.Trips=3;  // ↳ Mira ist heute im Dienst und hat drei ihrer vier Wege hinter sich.
+        Open("shop");yield return 0;yield return 0;  // ↳ Handel & Vorräte mit dem Verkaufsweg.
+        Must(Ui.HasAction("Mira   ·   1 Weg"),"Einzahl im Handel · Miras letzter Weg");  // ↳ Vorher „Mira · 1 Wege“ (BP-105.06).
+        Open("");V.S.Shifts=shifts;V.S.Trips=trips;yield return 0;  // ↳ Fenster zu, Miras Schicht und Wege wie vorher.
         Must(Ui.FaceIssues.Count==issues,"Keine neuen Befunde der Bedienregeln · "+string.Join(" · ",Ui.FaceIssues.Skip(issues)));  // ↳ Die Regelprüfung bleibt still.
         GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
-            $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltext „1 Beet“");  // ↳ Zweiter Teil der Zusammenfassung.
+            $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“");  // ↳ Zweiter Teil der Zusammenfassung.
+
+        // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen
+        // seit Beginn in der Hofübersicht tragen einen Tausenderpunkt. Der Linux-Lauf startet ohne deutsche Einstellung.
+        Must(System.Globalization.CultureInfo.CurrentCulture.Name=="de-DE"&&$"{9.8:0.0} h"=="9,8 h","Deutsches Zahlenformat im Spiel · "+System.Globalization.CultureInfo.CurrentCulture.Name);  // ↳ Main stellt das Format vor dem ersten Bild ein.
+        decimal sold=V.F.Stats.GetValueOrDefault("sold");double walked=V.S.Distance;  // ↳ Echte Summen des Schaugartens vor der Probe.
+        V.F.Stats["sold"]=1234;V.S.Distance=10777.4;  // ↳ Summen nach einigen Jahren Hofleben.
+        string since=Ui.SinceStart();  // ↳ Dieselbe Zeile, die die Hofübersicht zeichnet.
+        V.F.Stats["sold"]=sold;V.S.Distance=walked;  // ↳ Der Schaugarten bleibt unverändert.
+        Must(since.Contains("1.234 verkauft",StringComparison.Ordinal)&&since.EndsWith("10.777 m zu Fuß",StringComparison.Ordinal),"Tausenderpunkt in der Hofübersicht · "+since);  // ↳ Vorher „10777 m zu Fuß“.
+        GD.Print("OK ZAHLEN IM SPIEL · deutsches Zahlenformat unabhängig vom Rechner, 9,8 h · Hofübersicht mit 1.234 verkauft und 10.777 m zu Fuß");  // ↳ Eigene Zeile für das Register.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 

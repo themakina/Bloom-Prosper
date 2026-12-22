@@ -123,7 +123,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");  // ↳ Ruft Yes mit "Kühleinrichtung und… auf
     }  // ↳ Ende von StripCold
     static int FreshDays(Lot l)=>TreeFruitKey(l.K)&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);  // ↳ FreshDays liefert je nach TreeFruitKey(l.K)&&l… entweder Library.Varieties… oder ShelfLife(l.K)
-    public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)?0:Math.Min(10,FreshDays(l));  // ↳ ExtraLimit liefert je nach !Produce(l.K)||Content… entweder 0 oder Math.Min(10…
+    public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)||Apiary.IsGood(l.K)||Pasture.Durable(l.K)?0:Math.Min(10,FreshDays(l));  // ↳ Gläser, Honig, Wachs und haltbare Ware der Weidetiere gewinnen in der Kühlzelle keine Tage. ExtraLimit liefert je nach !Produce(l.K)||Content… entweder 0 oder Math.Min(10…
     public static int DayGain(Lot l)=>l.Cooling/3;  // ↳ DayGain liefert l.Cooling/3
     public static bool Chillable(Lot l)=>l.Cooling<ExtraLimit(l)*3;  // ↳ Chillable liefert l.Cooling<ExtraLimit(l)*3
     static int AdvanceCredit(Lot l,int mode)=>Math.Min(l.Cooling+mode,ExtraLimit(l)*3);  // ↳ AdvanceCredit liefert den kleineren Wert aus (l.Cooling+mode,ExtraLimit(l)*3)

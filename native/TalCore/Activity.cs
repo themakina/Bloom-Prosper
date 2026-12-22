@@ -166,10 +166,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "dandelion" or "wildleaves"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
         "wildflowers"=>2.4,  // ↳ Drei Stiele aussuchen und schneiden, BP-035.04.
+        "bee_buy"=>2.4,"bee_check"=>2.2,"bee_harvest"=>4.2,"bee_feed"=>1.6,"bee_give"=>2,"bee_candle"=>6,  // ↳ Arbeiten am Bienenstand: Ableger einsetzen, durchsehen, schleudern, füttern, abgeben und Kerzen ziehen.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,"fish_probe"=>1.8,"fish_skim"=>3.4,  // ↳ Für "fish_filter" gilt 4.5. Messen und Abschöpfen kosten Arbeitszeit (BP-047.06, 047.11).
+        "pas_buy"=>2.4,"pas_give"=>2,"pas_hay"=>2.6,"pas_water"=>1.8,"pas_care"=>2.2,"pas_muck"=>3.6,"pas_shear"=>4.4,"pas_milk"=>3.2,"pas_sort"=>1.6,"pas_compost"=>2.4,"pas_spin"=>5,"pas_cheese"=>4,"pas_yogurt"=>3,  // ↳ Arbeiten bei den Weidetieren (BP-052.02, 054.01, 048.02), Scheren und Spinnen dauern am längsten.
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
     };  // ↳ Ende von Duration
     public static string Label(string tool)=>tool switch{
@@ -186,16 +188,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
         "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
+        "bee_buy"=>"Bienenvolk einsetzen","bee_check"=>"Volk durchsehen","bee_harvest"=>"Honig ernten","bee_feed"=>"Winterfutter geben","bee_give"=>"Volk abgeben","bee_candle"=>"Kerzen ziehen",  // ↳ Namen der Imkereiarbeiten.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
         "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben","fish_probe"=>"Wasser messen","fish_skim"=>"Laub abschöpfen",  // ↳ Für "hen_breed" gilt "Brut beginnen"
+        "pas_buy"=>"Weidetier kaufen","pas_give"=>"Weidetier abgeben","pas_hay"=>"Heu kaufen","pas_water"=>"Weidetränke füllen","pas_care"=>"Weidetiere pflegen","pas_muck"=>"Offenstall ausmisten",  // ↳ Namen der Stallarbeiten am Offenstall.
+        "pas_shear"=>"Schafe scheren","pas_milk"=>"Ziegen melken","pas_sort"=>"Heu aussortieren","pas_compost"=>"Mist zu Kompost","pas_spin"=>"Wolle spinnen","pas_cheese"=>"Frischkäse herstellen","pas_yogurt"=>"Joghurt ansetzen",  // ↳ Namen für Ernte, Heuboden, Misthaufen und Verarbeitung im Landhaus.
         "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
-    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
+    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"wolle"=>90,"garn"=>180,"milch"=>3,"kaese"=>8,"joghurt"=>5,"honig" or "wachs"=>112,"kerze"=>224,"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9}; // ↳ Honig und Wachs halten zwei Spieljahre, Kerzen vier. ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
     public bool Shift=>S.Shifts==F.Day;  // ↳ Shift liefert S.Shifts==F.Day
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
@@ -239,7 +244,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)); // ↳ Einzelbesuche wie Küche, Stall, Teich und Bienenstand lassen keine weiteren Aufträge zu.
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -327,7 +332,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                         if(points!=null||bed.SquareMetres!=4)seedUnits=portions;  // ↳ Punktsaat weist die Menge auch auf einem Vierquadratmeterbeet ausdrücklich aus.
                         if(sketch)break;  // ↳ Im Entwurf gelten weiter alle Platz- und Wegregeln. Erst die Freigabe erfordert einen verfügbaren Saatposten.
                         int free=FreeSeed(key,jobs);  // ↳ Den verfügbaren Vorrat erst für eine verbindliche Vorschau oder Bestellung ermitteln.
-                        if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {portions} Portionen, {free} frei.");  // ↳ Ruft No auf, falls free<portions
+                        if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {Count(portions,"Portion","Portionen")}, {free} frei.");  // ↳ Lehnt die Aussaat ab und nennt die nötigen Portionen in passender Einzahl, „1 Portion“ beim Standardbeet (BP-105.06).
                         var seed=Source(key,portions,jobs);  // ↳ Initialisiert seed mit Source(key,portions,jobs)
                         if(!seed.Ok)return No(seed.Reason);  // ↳ Ruft No mit seed.Reason auf, falls !seed.Ok
                         source=seed.Line;  // ↳ Setzt source auf seed.Line
@@ -630,9 +635,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool is "meal" or "drink" or "snack")return CompleteBreak(j);  // ↳ Liefert CompleteBreak(j), falls j.Tool is "meal" or "drink" or "snack"
         if(j.Tool=="sit")return FinishPause(j);  // ↳ Liefert FinishPause(j), falls j.Tool=="sit"
         if(j.Tool=="earth")return FinishEarth(j);  // ↳ Liefert FinishEarth(j), falls j.Tool=="earth"
+        if(Pasture.Job(j.Tool))return DoPasture(actor,j);  // ↳ Arbeiten am Offenstall und die Verarbeitung im Landhaus (BP-052.02, 054.01).
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
         if(j.Tool is "cook" or "jar")return DoKitchen(j);  // ↳ Liefert DoKitchen(j), falls j.Tool is "cook" or "jar"
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
+        if(Apiary.Job(j.Tool))return DoBees(actor,j);  // ↳ Arbeiten am Bienenstand (BP-052.01).
         if(j.Tool=="plant")return Plant(j);  // ↳ Liefert Plant(j), falls j.Tool=="plant"
         if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
         if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"
@@ -727,7 +734,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             TrialPicking(S.Lots[^1] with{N=previousPicks+harvested},exposure,fed);  // ↳ Ruft TrialPicking auf
             string refund=claim!=null?SettleClaim(claim):"";  // ↳ Initialisiert refund mit je nach claim!=null entweder SettleClaim(claim… oder ""
             if(refund!="")result=Yes(result.Message+"  ·  "+refund);  // ↳ Setzt result auf Yes(result.Message+" · "+refund), falls refund!=""
-            if(j.CutBack)return Yes(result.Message+$" · treibt in {b.Definition.Regrow} Wachstumsnächten nach");  // ↳ Ruft Yes auf, falls j.CutBack
+            if(j.CutBack)return Yes(result.Message+$" · treibt in {Count(b.Definition.Regrow,"Wachstumsnacht","Wachstumsnächten")} nach");  // ↳ Meldet den Rückschnitt mit „in 1 Wachstumsnacht“ in der Einzahl (BP-105.06).
         }  // ↳ Ende von Bedingung j.Tool=="harvest"
         return result;  // ↳ Liefert result
     }  // ↳ Ende von Complete
@@ -775,13 +782,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung Resting&&Remaining<=1e-8
         }  // ↳ Ende von while-Schleife
     }  // ↳ Ende von Advance
-    static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
-    static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
-        .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
+    internal static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Grundwerkzeug je Handgriff, wie bisher genau eine Karte je Arbeit.
+    static Dictionary<string,ContentCard> IndexTools()=>ToolSets.Value  // ↳ Leitet das Grundwerkzeug aus allen Stufen des Handgriffs ab (BP-023.10).
+        .ToDictionary(p=>p.Key,p=>p.Value[^1]);  // ↳ Die Liste steht schnellstes zuerst, ihr letzter Eintrag ist die langsamste Stufe.
     public ContentCard? WorkTool(TaskOrder job)=>WorkTool(job,0);  // ↳ Für die laufende Arbeit zählt der tatsächliche Zustand.
-    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ In einer Vorschau können mehrere Einsätze derselben Art aufeinanderfolgen.
-        InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail)?tool:null;  // ↳ Bei Ausfall bleibt nur die Handarbeit ohne Tempobonus.
-    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01);  // ↳ Vorgemerkte Einsätze für die Gartenroute berücksichtigen.
+    // Das schnellste abgeholte Werkzeug arbeitet, solange es nicht verschlissen ist (BP-023.10, BP-071.07). Fällt es aus,
+    // springt die nächste Stufe ein. Vorgemerkte Einsätze zählen für jede Stufe.
+    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail==null?null:  // ↳ Ohne Fachmarktbuch gibt es kein gekauftes Werkzeug.
+        ToolsFor(job.Tool).FirstOrDefault(tool=>InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail));  // ↳ Bei Ausfall aller Stufen bleibt nur die Handarbeit ohne Tempobonus.
+    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01)*SkillRate(job);  // ↳ Vorgemerkte Einsätze für die Gartenroute und die Fertigkeit der Hofleitung im Fach dieses Handgriffs (BP-056.08).
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed
@@ -820,7 +829,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 a.Jobs.RemoveAt(0);Revision++;  // ↳ Ruft a.Jobs.RemoveAt mit 0 auf
                 SecureLoad();  // ↳ Ruft SecureLoad auf
                 Say(units>LoadLimit?"Die Ernte passt nicht in den Korb.":  // ↳ Ruft Say auf
-                    $"Ernte bleibt stehen   ·   {units} Plätze nötig, {Capacity-Stock} frei.",true);  // ↳ Ergänzt die Argumente von Say
+                    $"Ernte bleibt stehen   ·   {Count(units,"Platz","Plätze")} nötig, {Capacity-Stock} frei.",true);  // ↳ Nennt die nötigen Lagerplätze in passender Einzahl (BP-105.06).
                 return;  // ↳ Beendet den Aufruf
             }  // ↳ Ende von Bedingung units>Capacity-Stock||units>Load…
         }  // ↳ Ende von Bedingung a==Player&&(j.Tool is "harvest"…
@@ -873,10 +882,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();  // ↳ Leert a.Jobs, falls !result.Ok&&(WaterWork(j.Tool)||ShelfJob…
+        if(Pasture.Job(j.Tool)){  // ↳ Weidetiere: Wolle und Milch gehen wie Eier im Korb zum Lager, jede Arbeit steht im Tagebuch.
+            if(j.Tool is "pas_shear" or "pas_milk")AfterHarvest(j,previous,result.Ok);  // ↳ Frische Ware aus dem Stall zuerst ins Haus bringen.
+            if(result.Message!="")Say(result.Message,true);  // ↳ Rückmeldung mit Eintrag ins Tagebuch.
+            return;  // ↳ Verkauf und Rückgabe betreffen diese Arbeiten nicht.
+        }  // ↳ Ende der Weidetiere.
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)  // ↳ Ruft a.Jobs.Insert auf, falls j.Tool=="sell"&&!result.Ok&&a.Dispatch!…
             a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));  // ↳ Ruft a.Jobs.Insert auf
-        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch")AfterHarvest(j,previous,result.Ok);  // ↳ Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
-        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));  // ↳ Ruft Say auf, falls result.Message!=""
+        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch" or "bee_harvest" or "bee_candle")AfterHarvest(j,previous,result.Ok);  // ↳ Frische Ernte, Gläser, Eier, Fang, Honig und Kerzen gehen im Korb zurück zum Lager. Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
+        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool));  // ↳ Meldet das Ergebnis; Bauen, Lieferungen, Küche, Stall, Teich und Bienenstand kommen ins Tagebuch.
     }  // ↳ Ende von Step
     public Result Finish(){  // ↳ Definiert Finish mit Rückgabetyp Result
         if(FarmClosed)return No("Der Hof ist aufgegeben. Lade einen Spielstand oder beginne einen neuen Hof.");  // ↳ Ruft No auf, falls FarmClosed
@@ -889,6 +903,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         GuardLastShoots();  // ↳ Vertrag und Arbeit auf der letzten Pflanze vor Abschluss der Schichten prüfen.
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
+        string weather=F.Weather;  // ↳ Wetter des endenden Tages für Weide und Tränke, Game.Finish stellt schon den nächsten Tag ein.
         // Whatever the day has earned is entered under its own date before the books turn.
         ReviewHonours();  // ↳ Ruft ReviewHonours auf
         var annals=Annals;  // ↳ Initialisiert annals mit Annals
@@ -912,6 +927,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             nature.Greens=null;  // ↳ Keine Übernahme ins nächste Datum.
             F.Log.Events.Add("Die Portion Löwenzahnblätter ist am Tagesende verwelkt.");  // ↳ Den Verlust einmal im Tagesbericht vermerken.
         }  // ↳ Ende des Frischefensters.
+        HiveNight();  // ↳ Danach tragen die Honigbienen die Tracht des Tages ein und zehren über Nacht (BP-052.01).
         var seeds=LandscapeNight();  // ↳ Eingetragene Wildsamen nur für diese Wachstumsnacht weiterreichen.
         SettleFilm();  // ↳ Den Film vor dem Wechsel der morgendlichen Schneedecke einmal bis Mitternacht fortschreiben.
         SettleSnow();  // ↳ Ruft SettleSnow auf
@@ -923,6 +939,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.
         if(midnight)F.Minutes=0;  // ↳ Setzt F.Minutes auf 0, falls midnight
         FlockNight(report);  // ↳ Ruft FlockNight mit report auf
+        PastureNight(report,season,weather);  // ↳ Weidetiere fressen, trinken, misten und geben Wolle oder Milch (BP-052.02).
         F.Orders.Clear();  // ↳ Leert F.Orders
         int waste=FinishKitchen(report);  // ↳ Initialisiert waste mit FinishKitchen(report)
         foreach(var lot in S.Lots.Where(x=>x.Until<F.Day).ToArray()){  // ↳ Verarbeitet jedes lot aus S.Lots.Where(x=>x.Until<F.Day).ToArray()
@@ -951,7 +968,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(cover!="")extra+="   ·   "+cover;  // ↳ Ergänzt extra um " · "+cover, falls cover!=""
         if(bank!="")extra+="   ·   "+bank;  // ↳ Ergänzt extra um " · "+bank, falls bank!=""
         else if(CreditWarning() is {} alert)extra+="   ·   "+alert;  // ↳ Sonst gilt die Bedingung CreditWarning() is {} alert
-        if(skipped>0)extra+=$"   ·   {skipped} Aufträge überholt";  // ↳ Ergänzt extra um $" · {skipped} Aufträge…, falls skipped>0
+        if(skipped>0)extra+=$"   ·   {Count(skipped,"Auftrag","Aufträge")} überholt";  // ↳ Ergänzt den Tagesbericht um überholte Aufträge in passender Einzahl (BP-105.06).
         if(F.Weather=="rain")extra+="   ·   Regen bewässert das Freiland";  // ↳ Ergänzt extra um " · Regen bewässert das…, falls F.Weather=="rain"
         return Yes($"Tag {report.Day}   ·   {report.Log.Grown} gewachsen   ·   {Euro.Show(report.Profit,true)}"+extra);  // ↳ Ruft Yes auf
     }  // ↳ Ende von CloseDate

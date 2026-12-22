@@ -146,7 +146,41 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         string room=Room();  // ↳ Initialisiert room mit Room()
         string frost=Frost();  // ↳ Initialisiert frost mit Frost()
         Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall, Vertrag und Frost · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room} · {frost}");  // ↳ Gibt $"OK BETRIEBSREGELN · {v… aus
+        Console.WriteLine(SevereFrost());  // ↳ Strenge Frostnacht: Vlies nur über Beete, die es rettet (Codeprüfung vom 20.12.).
     }  // ↳ Ende von Run
+
+    // Befund der Codeprüfung vom 20.12.: Bei strengem Spätfrost erfrieren wärmeliebende Beete auch unter Vlies. Die Regel
+    // zählte bis zum letzten gefährdeten Beet und legte im Selbstmodus Vlies auch über diese Beete. Jetzt zählt sie wie
+    // „Heute am Hof“ nur Beete, die das Vlies heute Nacht rettet (FleeceSaves, BP-079.01, BP-042.06).
+    static string SevereFrost(){  // ↳ Dieselben vier Kulturen wie in der Frostprobe, aber in einer strengen Frostnacht.
+        var v=Valley.Create(11);v.F.Money=400;  // ↳ Startwert 11 bringt am ersten Tag des zweiten Frühlings unter klarem Himmel −6 °C.
+        Work(v,v.Area("hoe",new(-8,0),new(-2,0)));  // ↳ Vier Freilandbeete nebeneinander.
+        var beds=v.F.Tiles.Where(t=>v.By(t.Id)?.Kind=="bed").Take(4).Select(t=>t.Id).ToArray();  // ↳ Die Reihenfolge der Beete legt die Kulturen fest.
+        Check(beds.Length==4,"Vier Beete für die strenge Frostnacht");  // ↳ Ohne vier Beete fehlt der Vergleich.
+        while(v.F.Day<56){v.F.Forecast=v.F.Day%3==0?"rain":"cloud";var night=v.Finish();Check(night.Ok,night.Message);}  // ↳ Dasselbe Jahr wie in der Frostprobe.
+        v.F.Forecast="sun";Check(v.Finish().Ok,"Klarer Himmel");  // ↳ Klare Nacht am Frühlingsbeginn.
+        string[] crops=["tomato","zucchini","carrot","lettuce"];  // ↳ Wärmeliebend, wärmeliebend, üblich, abgehärtet.
+        for(int i=0;i<4;i++){  // ↳ Aussaat und Wasser wie in der Frostprobe.
+            var at=v.By(beds[i])!.At;  // ↳ Stelle des Beets.
+            if(v.F.Find(beds[i])!.Weed)Work(v,v.Order("weed",at));  // ↳ Unkraut zuerst entfernen.
+            Work(v,v.Buy(crops[i]));Work(v,v.Order("sow",at,crops[i]));  // ↳ Echte Aussaat mit gekaufter Saat.
+            if(!v.Game.Wet(v.F.Find(beds[i])!))Work(v,v.Order("water",at));  // ↳ Trennt die Frostwirkung vom Wassermangel.
+        }  // ↳ Ende der Aussaat.
+        var (low,stage)=v.FrostTonight;  // ↳ Die angesagte Nacht am Hof.
+        int threat=v.F.Tiles.Count(v.FrostThreat),saves=v.F.Tiles.Count(v.FleeceSaves);  // ↳ Gefährdet und durch Vlies zu retten.
+        Check(stage==3&&saves>=1&&threat>saves,$"Strenger Frost, nicht jedes gefährdete Beet zu retten · {low} °C, {threat} gefährdet, {saves} zu retten");  // ↳ Nur dann unterscheiden sich die beiden Zählweisen.
+        var lost=v.F.Tiles.Where(t=>v.FrostThreat(t)&&!v.FleeceSaves(t)).Select(t=>t.Id).ToArray();  // ↳ Diese Beete erfrieren auch unter Vlies.
+        var before=Reload(v);  // ↳ Gemeinsamer Ausgangsstand für Vorschlag und Selbstmodus.
+        Check(v.AddRule("frost",1,1,"ask").Ok&&v.CheckRules()==1&&v.RuleOffers.SingleOrDefault() is {Action:"fleece"} offer&&  // ↳ Der Vorschlag nennt nur rettbare Beete.
+            offer.Units==saves&&offer.Cost==saves*FrostLedger.Fee&&offer.Text==$"Vlies über {(saves==1?"1 Beet":$"{saves} Beete")} legen für {Euro.Show(saves*FrostLedger.Fee)}",  // ↳ Vor der Korrektur bot die Regel Vlies über alle vier Beete an.
+            "Vorschlag nur für Beete, die Vlies rettet · "+string.Join(" ",v.RuleOffers.Select(o=>o.Text)));  // ↳ Zeigt das tatsächliche Angebot.
+        var self=Reload(before);decimal cash=self.F.Money;  // ↳ Selbstmodus mit großzügigem Kostenlimit.
+        Check(self.AddRule("frost",1,1,"auto",50).Ok&&self.CheckRules()==1&&self.FleecePaid==saves*FrostLedger.Fee&&self.F.Money==cash-saves*FrostLedger.Fee&&  // ↳ Bezahlt wird nur wirksames Vlies.
+            lost.All(id=>!self.Fleeced(id))&&self.F.Tiles.Where(self.FleeceSaves).Count()==0&&self.RuleOffers.Count==0,  // ↳ Kein Rest als Vorschlag für Beete, die ohnehin erfrieren.
+            $"Selbst nur wirksames Vlies · bezahlt {Euro.Show(self.FleecePaid)}");  // ↳ Vor der Korrektur kaufte die Regel 12 € Vlies.
+        Check(Reload(self).FleecePaid==self.FleecePaid,"Vlies nach dem Laden");  // ↳ Die Abdeckung bleibt im Spielstand.
+        return $"OK FROSTREGEL STRENG · {low} °C, {threat} Beete gefährdet, {saves} durch Vlies zu retten · Vorschlag und Selbstmodus legen nur dort Vlies, kein Rest für erfrierende Beete, Laden";  // ↳ Meldet die geprüfte Zählweise.
+    }  // ↳ Ende der Probe zur strengen Frostnacht.
 
     // Angesagter Frost (Abschnitt 6: „Wenn Frost angekündigt ist, priorisiere empfindliche Pflanzen.“): Im zweiten Frühling
     // unter klarem Himmel meldet die Regel die gefährdeten Beete und schlägt Vlies vor, dieselben Beete zum selben Preis wie
@@ -172,10 +206,10 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         var (low,stage)=v.FrostTonight;  // ↳ Setzt var (low,stage) auf v.FrostTonight
         int threat=v.F.Tiles.Count(v.FrostThreat);  // ↳ Initialisiert threat mit v.F.Tiles.Count(v.FrostThreat)
         Check(stage>=2&&threat>=2&&v.FrostThreat(v.F.Find(beds[0])!),$"Frost angesagt · {low} °C, Stufe {stage}, {threat} Beete gefährdet");  // ↳ Prüft stage>=2&&threat>=2&&v…
-        // Erwartung aus dem Angebot der Wirkungskette: so viele Beete in seiner Reihenfolge, dass jedes gefährdete darunter liegt.
+        // Erwartung aus dem Angebot der Wirkungskette: so viele Beete in seiner Reihenfolge, dass jedes darunter liegt, das Vlies rettet.
         int Need(Valley f){  // ↳ Definiert die lokale Funktion Need
             var order=f.FleeceOffer(f.FleeceOffer(1).Room).Sites;int n=0;  // ↳ Initialisiert order mit f.FleeceOffer(f.FleeceOffer(1).Room).Sites
-            for(int i=0;i<order.Count;i++)if(f.FrostThreat(f.F.Find(order[i])!))n=i+1;  // ↳ Wiederholt den Schritt, solange i<order.Count
+            for(int i=0;i<order.Count;i++)if(f.FleeceSaves(f.F.Find(order[i])!))n=i+1;  // ↳ Zählt wie die Regel nur Beete, die Vlies heute Nacht vor dem Erfrieren bewahrt.
             return n;  // ↳ Liefert n
         }  // ↳ Ende von Need
         int need=Need(v);  // ↳ Initialisiert need mit Need(v)
