@@ -2265,7 +2265,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 ### Tasten ansehen und ändern
 
-> **In Entwicklung auf main** · Unter **F4 → Alle Tasten** oder im Hauptmenü unter **Einstellungen → Tastenbelegung** stehen alle Tasten auf einer Seite, links für Menüs und Fenster, rechts für Kamera und Ansicht. Klicke auf eine Zeile und drücke die neue Taste. Belegbar sind Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 und Nummernblock +/− ohne Umschalt, Strg oder Alt. Ist die Taste schon vergeben, nennt das Spiel die Funktion, die sie hat, etwa „Kamera vor“. **R** bleibt zum Drehen beim Bauen frei. **Esc** oder ein zweiter Klick auf die Zeile bricht ab.
+> **In Entwicklung auf main** · Unter **F4 → Alle Tasten** oder im Hauptmenü unter **Einstellungen → Tastenbelegung** stehen alle Tasten auf einer Seite, links für Menüs und Fenster, rechts für Kamera und Ansicht. Klicke auf eine Zeile und drücke die neue Taste. Belegbar sind Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 und Nummernblock +/− ohne Umschalt, Strg oder Alt. Ist die Taste schon vergeben, nennt das Spiel die Funktion, die sie hat, etwa „Kamera vor“. **R** bleibt zum Drehen beim Bauen frei. **Esc** oder ein zweiter Klick auf die Zeile bricht ab. Anleitungen, **Spielhilfe**, **Möglichkeiten am Hof** und die Meldung beim Wechsel in die Ego-Ansicht nennen danach deine Tasten, mit denselben Zeichen wie die Übersicht, etwa Bild↑ oder Pos1.
 >
 > Jede Änderung gilt sofort für das gewählte Profil unter **F4** und gehört zu diesem Rechner, nicht zum Spielstand. Eine geänderte Zeile nennt ihre Standardtaste. **Standardtasten** setzt nur die Tasten zurück, Schrift, Kontrast und Fenster bleiben.
 

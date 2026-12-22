@@ -2371,12 +2371,20 @@
       "supplement": [
         "Bedienung-Lernweg-Stopp-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
+      "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65",
+      "supplement": [
+        "Bedienung-Hilfe-Ruecksprung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
-  "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65",
+  "code": "c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a",
+  "results": "474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30",
   "supplement": [
-    "Bedienung-Hilfe-Ruecksprung-Linux.txt"
+    "Bedienung-Tasten-Hilfe-Linux.txt"
   ]
 }
