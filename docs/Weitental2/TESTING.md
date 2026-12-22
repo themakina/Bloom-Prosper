@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Geschichte der Region mit acht Orten im Umland
+
+[Spielcode 6bf59bd69c17](https://github.com/themakina/Bloom-Prosper/commit/6bf59bd69c17c543ce45df0f4bf1933399982b6d595e17964c77653b58b489fd) · [Prüfstand 45404dac7ef8](https://github.com/themakina/Bloom-Prosper/commit/45404dac7ef8485936fe9f4916ed8b4aa5d65445be924603191ce93862053163) · [Vollständiger Prüflauf unter Linux](Tests31/Heimatkunde-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Heimatkunde-Linux.txt 'Geschichte der Region (BP-093.03): acht historische Orte in Talwald und Talbach mit Hofpost, Hofchronik, Wertung Heimatkunde, Reiter Geschichte und Altstand unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-093.03 aus [PR 240](https://github.com/themakina/Bloom-Prosper/pull/240) auf dem Stand von `main` nach der [Sammellandung 14](#sammellandung-14-mit-wildküche-aus-den-funden-des-umlands). Er hat 1357 OK-Zeilen, eine mehr als die Sammellandung 14 mit 1356. Neu ist `OK GESCHICHTE DER REGION`, `OK UMLAND IM SPIEL` prüft zusätzlich den Reiter Geschichte und die Wege aus Hofpost, Hofsuche und Hofchronik. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab, etwa 125 statt 122 Auszeichnungen in der Hofchronik.
+
+- **Acht Orte.** Beim Start prüft der Kern Ziel, Jahreszeiten, steigende Schwellen und Textlängen der Orte. `OK GESCHICHTE DER REGION` geht eine feste Folge von Streifzügen durch Frühling, Sommer und Herbst. Jeder Gang entdeckt höchstens einen Ort, den Grenzstein nur ohne Laub, die Furt im Sommer und den Hohlweg im Herbst.
+- **Hofpost, Hofchronik und Wertung.** Jeder Ort kommt mit Eigentum und Zustand in die Hofpost und als Eintrag Heimatkunde in die Hofchronik. Spurensuche, Heimatforschung und Chronik des Tals bringen zusammen 7 Ansehen. Laden nach jedem Gang vergibt nichts doppelt, ein älterer Spielstand ohne Geschichte lädt unverändert, acht falsche Speicherteile lehnt die Ladeprüfung ab.
+- **Bedienung.** `OK UMLAND IM SPIEL` zeigt im Fenster **Umland** den Reiter **Geschichte** vor und nach zwei Orten, wählt einen Ort und führt mit **Zur Hofchronik** in die Chronik mit dem Filter Heimatkunde. **Zur Geschichte** in der Hofpost und die Hofsuche führen zum selben Reiter.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Hingehen nennt den Grund schon beim Zeigen
 
 [Spielcode a2715e8e1230](https://github.com/themakina/Bloom-Prosper/commit/a2715e8e12300094b6e25320965ba914ca8a2f26eafbea0c3f95d2a82d3f424c) · [Prüfstand d7fd2912d76a](https://github.com/themakina/Bloom-Prosper/commit/d7fd2912d76a6eb92afc754c32f8fee934467209583ae1c93d6e9371bd32be63) · [Vollständiger Prüflauf unter Linux](Tests31/Hingehen-Vorschau-Linux.txt)

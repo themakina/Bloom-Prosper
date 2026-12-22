@@ -337,6 +337,7 @@ docs/Weitental2/Tests31/Haustuer-Linux.txt	Referenz	Prüfprotokoll und Messdaten
 docs/Weitental2/Tests31/Haustuerpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Haustuerzuschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hauswert-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Heimatkunde-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hilfewege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hingehen-Vorschau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Hitze-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1844,6 +1845,7 @@ native/TalCore/Readiness.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	�
 native/TalCore/Reconciliation.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
 native/TalCore/Recycling.cs	Quelle	Hofsimulation	Kern	BP-041 BP-048 BP-066	Quelltext	–
 native/TalCore/Regalplan.psv	Quelle	Hofsimulation	Kern	BP-065 BP-062	UTF-8	–
+native/TalCore/RegionHistory.cs	Quelle	Hofsimulation	Kern	BP-093 BP-090 BP-094 BP-137	Quelltext	–
 native/TalCore/RepeatedRoutes.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–
 native/TalCore/Requests.cs	Quelle	Hofsimulation	Kern	BP-067 BP-088 BP-066	Quelltext	–
 native/TalCore/ResourceRegister.cs	Quelle	Hofsimulation	Kern	BP-115 BP-037	Quelltext	–
@@ -2009,6 +2011,7 @@ native/TalTests/RainShadowTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	
 native/TalTests/RainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-043	Quelltext	–
 native/TalTests/RealModelTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–
 native/TalTests/ReasoningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/RegionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-093 BP-090 BP-094	Quelltext	–
 native/TalTests/ReleaseSaveTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111 BP-025	Quelltext	–
 native/TalTests/RequestTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-067	Quelltext	–
 native/TalTests/RivalTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-086 BP-066	Quelltext	–

@@ -936,6 +936,10 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > | Schlehengelee | 2 Schalen Schlehen | 2,90 € | 2 | 45 Tage | 16,90 € | Lotte am Markt |
 >
 > So hält die Ernte des Waldes über ihre Jahreszeit hinaus: Bärlauch bleibt drei Tage frisch, als Pesto drei Wochen. Der Tagespreis am Markt schwankt wie bei allen Gläsern mit der Nachfrage. In der Dorfschau zählen die vier Gläser zum **Eingemachten**. Fische aus dem Talbach verkaufst du frisch.
+>
+> **Was erzählt das Tal?** · Auf deinen Streifzügen stößt du auf Spuren der Talgeschichte, etwa ein Flurkreuz am Waldrand, eine Hochwassermarke am Uferfels oder die Reste einer alten Mühle. Acht solche Orte gibt es, vier im Talwald und vier am Talbach. Jeder Streifzug entdeckt höchstens einen davon. Manche zeigen sich schon beim ersten oder zweiten Gang, andere erst nach vielen Streifzügen, und einige nur in bestimmten Jahreszeiten, wenn kein Laub die Sicht nimmt oder der Bach wenig Wasser führt. Gezählt werden alle Streifzüge, egal wohin.
+>
+> Ein Ort bleibt, wo er ist, und gehört weiter seinem Eigentümer, etwa der Gemeinde oder dem Fischereiverein. Du nimmst nichts mit und verkaufst nichts. Die Rückmeldung des Streifzugs nennt den neuen Ort, die Hofpost meldet ihn mit Eigentum und Zustand, und **Zur Geschichte** führt zum Reiter **Geschichte** im Fenster **Streifzug ins Umland**. Dort wählst du einen entdeckten Ort und liest, was er über das Tal erzählt. Noch unentdeckte Orte nennen nur, wo und wann du suchen musst. **Zur Hofchronik** zeigt die Orte als Einträge **Heimatkunde**. Die gleichnamige Wertung der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringt Ansehen: **Spurensuche** für den ersten Ort, **Heimatforschung** für vier und **Chronik des Tals** für alle acht.
 
 ## Bienen halten und Honig ernten
 
@@ -1822,7 +1826,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Muss ich alles erfüllen?** · Nein. Ein Kapitel bleibt eine Jahreszeit lang offen. Was du bis dahin nicht schaffst, verfällt ohne Folgen. Das nächste Kapitel beginnt frühestens mit der nächsten Jahreszeit. Mit **Überspringen** legst du ein Anliegen beiseite, **Aufnehmen** holt es bis zum Ende des Kapitels zurück. Beides kostet nichts. Sind alle drei Anliegen erfüllt oder übersprungen, schließt das Kapitel in der Nacht.
 
-**Was bringt es dir?** · Für jedes erfüllte Anliegen bedankt sich die Person in der Hofpost. Die Wertung **Nachbarschaft** in der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählt deine erfüllten Anliegen: fünf Auszeichnungen bei 3, 9, 18, 27 und 36 Anliegen mit zusammen 20 Ansehen. Mit ihr hat die Hofchronik 122 Auszeichnungen in 34 Wertungen. Geld oder Ware gibt es für Anliegen nicht. Abgeschlossene Kapitel stehen mit ihrem Ergebnis in der **Chronik**.
+**Was bringt es dir?** · Für jedes erfüllte Anliegen bedankt sich die Person in der Hofpost. Die Wertung **Nachbarschaft** in der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählt deine erfüllten Anliegen: fünf Auszeichnungen bei 3, 9, 18, 27 und 36 Anliegen mit zusammen 20 Ansehen. Mit ihr und der [Heimatkunde](#was-finde-ich-im-wald-und-am-bach) hat die Hofchronik 125 Auszeichnungen in 35 Wertungen. Geld oder Ware gibt es für Anliegen nicht. Abgeschlossene Kapitel stehen mit ihrem Ergebnis in der **Chronik**.
 
 **Als Vorhaben anheften** · Hast du noch kein Vorhaben gewählt, heftet das erste Kapitel die Talgeschichte an. Solange kein Fenster offen ist, steht dann oben die Zeile **Talgeschichte** mit Kapitel und erfüllten Anliegen. Ein Klick öffnet das Kapitel, **×** blendet die Zeile aus. Im Fenster schaltest du **Anheften** ein oder aus. Unter **Möglichkeiten am Hof → Eigene Vorhaben** wählst du ein anderes Vorhaben.
 

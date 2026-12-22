@@ -1425,3 +1425,5 @@ freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK F
 wildkueche32|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK WILDKÜCHE ·|Run
 testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK TESTNACHWEIS UMLAND ·|Run
 wildkuechespiel|Tal/KitchenWindow.cs||Verweis|umlandspiel31|
+region33|TalCore/RegionHistory.cs|TalTests/RegionTests.cs|Regionkern|OK GESCHICHTE DER REGION ·|Run
+regionspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|

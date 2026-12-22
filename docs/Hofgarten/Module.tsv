@@ -255,7 +255,7 @@ native/Tal/Operations.cs	Client	BP-091 BP-087 BP-043 BP-044 BP-068 BP-021 BP-134
 native/Tal/OrchardInputChecks.cs	Clienttest	BP-034 BP-017	2	–
 native/Tal/OrchardTree.cs	Client	BP-034	31	–
 native/Tal/OutskirtsChecks.cs	Clienttest	BP-093 BP-047 BP-105	3	–
-native/Tal/OutskirtsPanel.cs	Client	BP-093 BP-047 BP-105	14	–
+native/Tal/OutskirtsPanel.cs	Client	BP-093 BP-047 BP-105	17	–
 native/Tal/OverviewChecks.cs	Clienttest	BP-106 BP-071	2	–
 native/Tal/OverviewWindow.cs	Client	BP-106 BP-071 BP-025 BP-091	12	–
 native/Tal/Panorama.cs	Client	BP-103 BP-101	13	–
@@ -577,6 +577,7 @@ native/TalCore/Readiness.cs	Kern	BP-137 BP-136	10	–
 native/TalCore/Reconciliation.cs	Kern	BP-083 BP-085 BP-058	7	–
 native/TalCore/Recycling.cs	Kern	BP-041 BP-048 BP-066	34	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
+native/TalCore/RegionHistory.cs	Kern	BP-093 BP-090 BP-094 BP-137	12	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088 BP-066	13	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	15	–
@@ -733,6 +734,7 @@ native/TalTests/RainShadowTests.cs	Kerntest	BP-103 BP-021 BP-043	8	–
 native/TalTests/RainTests.cs	Kerntest	BP-043	5	–
 native/TalTests/RealModelTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	26	–
 native/TalTests/ReasoningTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	15	–
+native/TalTests/RegionTests.cs	Kerntest	BP-093 BP-090 BP-094	8	–
 native/TalTests/ReleaseSaveTests.cs	Kerntest	BP-111 BP-025	4	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	8	–
 native/TalTests/RivalTests.cs	Kerntest	BP-086 BP-066	11	–
