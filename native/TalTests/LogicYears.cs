@@ -59,10 +59,12 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
 
     // Nach einem Absturz mit dem letzten gespeicherten Stand weiterspielen.
     static byte[]? lastGood;  // ↳ Letzter Spielstand, der Speichern und Laden bestanden hat.
+    static int rewinds;  // ↳ Zählt Neubeginne auf einem älteren Stand nach einem Absturz.
     static void Recover(Trial run)  // ↳ Definiert die Aktion Recover
     {  // ↳ Beginn von Recover
         if (lastGood == null) throw new InvalidOperationException("Dauerlauf · Absturz vor dem ersten Speicherstand · " + string.Join(" | ", run.Findings));  // ↳ Ohne Sicherung gibt es keinen Neubeginn.
         run.V = ValleyStore.Decode(lastGood);  // ↳ Setzt run.V auf ValleyStore.Decode(lastGood)
+        rewinds++;  // ↳ Der Kalender springt dabei zurück, das ist kein Stillstand.
         run.Day = run.V.F.Day;  // ↳ Die Kassenprüfung beginnt am geladenen Tag neu.
         var log = run.V.F.Log;  // ↳ Initialisiert log mit run.V.F.Log
         run.Opening = run.V.F.Money - log.Gain + log.Cost - log.Funding;  // ↳ Anfangskasse des geladenen Tages.
@@ -304,9 +306,10 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         }  // ↳ Ende von Bedingung
         else run.Last = "Speichern";  // ↳ Setzt run.Last auf "Speichern"
         Persist(run, run.R.Next(3) == 0);  // ↳ Lädt den Stand, vergleicht und spielt zeitweise beide Kopien weiter.
-        try { v.FlushNotes(); var bytes = ValleyStore.Encode(v); h.Bytes = bytes.Length; lastGood = bytes; }  // ↳ Der geprüfte Stand dient als Sicherung nach einem Absturz.
+        bool saved = false;  // ↳ Nur ein eben gespeicherter Stand darf die laufende Partie ersetzen.
+        try { v.FlushNotes(); var bytes = ValleyStore.Encode(v); h.Bytes = bytes.Length; lastGood = bytes; saved = true; }  // ↳ Der geprüfte Stand dient als Sicherung nach einem Absturz.
         catch (InvalidDataException e) { run.Note("P0 Spielstand nicht speicherbar", (e.InnerException ?? e).Message); }  // ↳ Behandelt InvalidDataException
-        if (resume && lastGood != null) { run.V = ValleyStore.Decode(lastGood); h.Reloads++; }  // ↳ Weiter mit der geladenen Kopie wie nach einem Neustart.
+        if (resume && saved) { run.V = ValleyStore.Decode(lastGood!); h.Reloads++; }  // ↳ Weiter mit der geladenen Kopie wie nach einem Neustart. Scheitert das Speichern, spielt der Hof weiter, statt auf einen älteren Tag zurückzuspringen.
     }  // ↳ Ende von Checkpoint
 
     // Ein Spieltag: Markt, Pflege, Anlagen, Küche, Personal, Ausbau, Zufallsgriffe, Speichern, Tagesabschluss.
@@ -407,9 +410,9 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         int year = run.V.F.Year;  // ↳ Initialisiert year mit run.V.F.Year
         while (run.V.F.Year <= years)  // ↳ Spielt bis zum Ende des letzten Jahres.
         {  // ↳ Beginn von while-Schleife
-            int before = run.V.F.Day;  // ↳ Initialisiert before
+            int before = run.V.F.Day, back = rewinds;  // ↳ Tag und Zahl der Neubeginne vor dem Spieltag.
             PlayDay(run, h, extras);  // ↳ Ruft PlayDay auf
-            if (run.V.F.Day <= before) { run.Note("P0 Kalender steht", $"Tag {before}"); break; }  // ↳ Ohne Fortschritt endet der Lauf.
+            if (run.V.F.Day <= before && rewinds == back) { run.Note("P0 Kalender steht", $"Tag {before}"); break; }  // ↳ Ohne Fortschritt endet der Lauf, ein Rücksprung nach einem Absturz zählt nicht als Stillstand.
             if (run.V.F.Year != year)  // ↳ Ein Spieljahr ist abgeschlossen.
             {  // ↳ Beginn von Bedingung run.V.F.Year != year
                 var v = run.V;  // ↳ Initialisiert v mit run.V
@@ -454,4 +457,39 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · " +  // ↳ Meldet den Umfang des Jahres.
             $"{h.Built} Bauten · {h.Parcels} Parzellen gekauft · {h.Hired}-mal Personal eingestellt · {h.Shifts} Schichten · {h.Extras} Zufallsgriffe · {run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter · Kasse an jedem Abend gegen die Buchungen geprüft · ohne Befund P0 bis P2");  // ↳ Fortsetzung der Meldung.
     }  // ↳ Ende von Yearly
+
+    // Befund aus dem Dauerlauf (Hof 900, zehntes Jahr): Erfahrung zählte über „erfahren“ hinaus ohne Grenze weiter.
+    // Ab 1.001 Punkten in einem Fach lehnte das Speichern den Hof ab. Eine Aushilfe mit Gartenpflege auf Stufe 3
+    // erreichte das nach rund anderthalb Spieljahren (BP-025.03).
+    internal static void Veteran()  // ↳ Eine erfahrene Kraft arbeitet an der Erfahrungsgrenze, der Hof bleibt speicherbar.
+    {  // ↳ Beginn von Veteran
+        void Must(Result r) { if (!r.Ok) throw new InvalidOperationException("Erfahrungsgrenze · " + r.Message); }  // ↳ Jeder Schritt muss gelingen.
+        void Until(Valley v, Func<bool> done, string what) { for (int i = 0; i < 40000 && !done(); i++) v.Advance(.25); if (!done()) throw new InvalidOperationException("Erfahrungsgrenze · " + what); }  // ↳ Spielt in Viertelsekunden bis zur Bedingung.
+        var v = Valley.Create(263);  // ↳ Derselbe Prüfhof wie die Personalproben.
+        v.F.Seeds["radish"] = 40;  // ↳ Saat für sechs Beete.
+        for (int i = 0; i < 6; i++) Must(v.Order("hoe", new(2 * i, 0)));  // ↳ Sechs Beete in einer Reihe anlegen.
+        Until(v, () => !v.Busy && v.Player.Next == null, "Beete angelegt");  // ↳ Wartet, bis die Hofperson fertig ist.
+        foreach (var b in v.F.Tiles) Must(v.Order("sow", v.By(b.Id)!.At, "radish"));  // ↳ Jedes Beet besäen.
+        Until(v, () => !v.Busy && v.Player.Next == null, "Beete besät");  // ↳ Wartet auf das Ende der Aussaat.
+        foreach (var t in v.F.Tiles) { t.Soil.Moisture = 10; t.Weed = true; }  // ↳ Trockene, verunkrautete Beete geben Gieß- und Jätarbeit.
+        v.F.Money = 100;  // ↳ Genug für eine Schicht.
+        Must(v.Engage("tomke", Contract.Aushilfe));  // ↳ Tomke bringt Gartenpflege auf Stufe 3 mit.
+        var tomke = v.Employee("tomke")!;  // ↳ Die neue Aushilfe.
+        if (Valley.Level(tomke, "care") < 3 || Valley.PracticeGoal(Valley.Level(tomke, "care")) != 0) throw new InvalidOperationException("Erfahrungsgrenze · Tomke ist nicht erfahren in Gartenpflege");  // ↳ Über Stufe 3 führt Übung zu keiner weiteren Stufe.
+        int start = Valley.PracticeCeiling - 2;  // ↳ Zwei Arbeiten vor der Grenze, wie im Dauerlauf nach vielen Schichten.
+        tomke.Practice["care"] = start;  // ↳ Ein Stand, den das Spiel durch Arbeit erreicht.
+        Must(v.BookShift("tomke", v.F.Day, 300, 240));  // ↳ Eine Schicht von vier Stunden.
+        int booked = tomke.Booked!.Start;  // ↳ Beginn der Schicht.
+        Until(v, () => tomke.OnDuty, "Schichtbeginn");  // ↳ Die Schicht beginnt.
+        Until(v, () => v.F.Minutes >= booked + 245, "Schichtende");  // ↳ Die Schicht ist vorbei.
+        tomke = v.Employee("tomke")!;  // ↳ Dieselbe Person nach der Schicht.
+        int tasks = v.StaffTotals.Tasks;  // ↳ Erledigte Arbeiten des Personals.
+        if (tasks < 3 || tomke.Practice["care"] != Valley.PracticeCeiling) throw new InvalidOperationException($"Erfahrungsgrenze · {tasks} Arbeiten, Erfahrung {tomke.Practice["care"]}");  // ↳ Mehr Arbeit als Abstand zur Grenze, die Erfahrung steht genau an der Grenze.
+        byte[] saved;  // ↳ Der gespeicherte Hof.
+        try { saved = ValleyStore.Encode(v); }  // ↳ Speichern wie im Spiel.
+        catch (InvalidDataException e) { throw new InvalidOperationException("Erfahrungsgrenze · Spielstand nicht speicherbar · " + (e.InnerException ?? e).Message); }  // ↳ Vorher lehnte die Personalprüfung hier ab.
+        var back = ValleyStore.Decode(saved);  // ↳ Laden.
+        if (!ValleyStore.Encode(back).SequenceEqual(saved) || back.Employee("tomke")!.Practice["care"] != Valley.PracticeCeiling) throw new InvalidOperationException("Erfahrungsgrenze · Laden verändert den Hof");  // ↳ Der geladene Hof ist derselbe.
+        Console.WriteLine($"OK ERFAHRUNGSGRENZE · Tomke mit Gartenpflege auf Stufe 3 und {start} Erfahrung arbeitet eine Schicht mit {tasks} Arbeiten · Erfahrung bleibt bei {Valley.PracticeCeiling} · Spielstand speicherbar und beim Laden unverändert");  // ↳ Meldet die Probe.
+    }  // ↳ Ende von Veteran
 }  // ↳ Ende von LogicAudit
