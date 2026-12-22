@@ -75,16 +75,17 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
     }  // ↳ Ende von OpenPasture
 
     // Kurzer Zustand für Hofübersicht und Fenster, das Dringendste zuerst.
-    string FoldHint(Herd h,FoldView view){  // ↳ Ein Satz je Stall.
+    internal string FoldHint(Herd h,FoldView view){  // ↳ Ein Satz je Stall. Die Weidetierprobe liest ihn bei Sommerhitze und Regen.
         if(h.Animals.Count==0)return h.Dung>0?"Leer   ·   Einstreu ausmisten":"Leer   ·   Platz für vier Tiere";  // ↳ Leerer Stall.
         if(h.Short>0)return "Zu wenig Futter in der letzten Nacht";  // ↳ Hunger zuerst.
-        if(h.Thirst>0||h.Trough<h.Animals.Sum(a=>a.Profile.Water))return "Tränke nachfüllen";  // ↳ Durst oder zu wenig Wasser für die nächste Nacht.
+        if(h.Thirst>0||V.Lacking(h)>0)return "Tränke nachfüllen";  // ↳ Durst oder zu wenig Wasser für die nächste Nacht, mit Sommerhitze und Regen wie im Stallhinweis (BP-052.02).
         if(view.HayDays is >=0 and <3&&F.Season>=2)return view.HayDays==1?"Heu für 1 Tag":$"Heu für {view.HayDays} Tage";  // ↳ Wintervorrat.
         if(h.Dirty)return "Einstreu verschmutzt";  // ↳ Ausmisten.
         return $"Wohlbefinden {h.Joy} %   ·   Weide {Pasture.Weight(view.Grass)}";  // ↳ Gewöhnlicher Stand.
     }  // ↳ Ende von FoldHint
     // Dringender Stand eines Stalls: Hunger, Durst, Schmutz oder zu wenig Wasser für die Nacht. Hofübersicht und Fenster warnen gleich (BP-105.05).
-    internal static bool FoldAlarm(Herd h)=>h.Animals.Count>0&&(h.Short>0||h.Thirst>0||h.Dirty||h.Trough<h.Animals.Sum(a=>a.Profile.Water));  // ↳ Vorher nannte das Fenster „Einstreu verschmutzt“ in Grün, die Zeile der Hofübersicht warnte.
+    // Wasser fehlt wie im Stallhinweis und in „Heute am Hof“ nach V.Lacking, also mit Sommerhitze und Regen der Nacht (BP-052.02).
+    internal bool FoldAlarm(Herd h)=>h.Animals.Count>0&&(h.Short>0||h.Thirst>0||h.Dirty||V.Lacking(h)>0);  // ↳ Vorher nannte das Fenster „Einstreu verschmutzt“ in Grün, und an heißen Sommertagen warnte nur der Stallhinweis.
     // Stand des Misthaufens in einer Zeile. Ohne Mist steht „Haufen leer“ statt „0 kg reif von 0 kg“ (BP-105.06).
     internal static string HeapLine(FoldView view)=>view.Heap==0?"Haufen leer":$"{Pasture.Weight(view.Ripe)} reif von {Pasture.Weight(view.Heap)}";  // ↳ Reifer Anteil und ganzer Haufen, beide ruhig abgerundet.
 
@@ -127,9 +128,9 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         if(foldProducts){FoldProducts(free);return;}  // ↳ Zeichnet statt der Tiere die Verarbeitung.
         HerdQuote sheep=Ask("pas_buy","schaf"),goat=Ask("pas_buy","ziege"),one=Ask("pas_hay",units:1),four=Ask("pas_hay",units:Pasture.MaxBales),  // ↳ Vorschau aller Arbeiten aus dem Kern.
             water=Ask("pas_water"),care=Ask("pas_care"),muck=Ask("pas_muck"),shear=Ask("pas_shear"),milk=Ask("pas_milk"),compost=Ask("pas_compost"),sort=Ask("pas_sort");  // ↳ Menge, Güte und Hinderungsgrund je Arbeit.
-        int thirst=V.NightDrink(h);  // ↳ Höchster Wasserbedarf der Nacht in Litern, mit Sommerhitze, wie ihn auch „Heute am Hof“ und das Personal rechnen.
+        int thirst=V.NightDrink(h);  // ↳ Höchster Wasserbedarf der Nacht in Litern, mit Sommerhitze, wie ihn auch „Heute am Hof“ und das Personal rechnen. Der Tränkenbalken nennt ihn.
         // Genau eine Haupthandlung im Fenster: erst Tiere, dann Wasser, Futter und Einstreu, danach Schur und Melken.
-        string lead=h.Animals.Count==0?"Schaf kaufen":water.Ok&&h.Trough<thirst?"Weidetränke füllen":h.Short>0&&one.Ok?"Heuballen kaufen":  // ↳ Versorgung vor Ertrag.
+        string lead=h.Animals.Count==0?"Schaf kaufen":water.Ok&&V.Lacking(h)>0?"Weidetränke füllen":h.Short>0&&one.Ok?"Heuballen kaufen":  // ↳ Versorgung vor Ertrag.
             h.Dirty&&muck.Ok?"Offenstall ausmisten":shear.Ok?"Schafe scheren":milk.Ok?"Ziegen melken":"";  // ↳ Name der Bedienfläche, die hervorgehoben wird.
 
         // Linke Seite: Tiere mit Gesundheit und Ertrag, darunter Weide und Einstreu.
@@ -166,11 +167,12 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         Bar(486,"Weide",$"{Pasture.Weight(view.Grass)} Gras auf {view.Cells} m²"+(F.Season==3?"   ·   im Winter kein Weidegang":""),view.Grass/(float)full,Green,F.Season!=3&&n>0&&view.Grass<h.Need);  // ↳ Futter auf der eigenen Wiese.
         int dirty=Pasture.DirtyGrams*Math.Max(1,n);  // ↳ Ab hier gilt die Einstreu als verschmutzt.
         Bar(530,"Einstreu",$"{Pasture.Weight(h.Dung)} Mist"+(h.Dirty?"   ·   verschmutzt":""),h.Dung/(float)dirty,new Color("8a6442"),h.Dirty);  // ↳ Mist im Stall.
-        Bar(574,"Tränke",$"{h.Trough} von {Pasture.TroughLitres} l   ·   Bedarf {h.Animals.Sum(a=>a.Profile.Water)} l je Nacht",h.Trough/(float)Pasture.TroughLitres,new Color("5f8f9a"),n>0&&h.Trough<h.Animals.Sum(a=>a.Profile.Water));  // ↳ Wasser für die Nacht.
+        // Bedarf und Warnung wie in Stallhinweis und „Heute am Hof“: Höchstbedarf der kommenden Nacht, Regen des Tages füllt nach (BP-052.02).
+        Bar(574,"Tränke",$"{h.Trough} von {Pasture.TroughLitres} l   ·   Bedarf {thirst} l heute Nacht",h.Trough/(float)Pasture.TroughLitres,new Color("5f8f9a"),n>0&&V.Lacking(h)>0);  // ↳ Vorher nannte der Balken den Bedarf ohne Sommerhitze und warnte auch an Regentagen.
         string tip=!free?"Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.":  // ↳ Ein Hinweis nach Dringlichkeit.
             n==0?$"Ein Schaf kostet {Euro.Show(Pasture.Profile("schaf").Price)}, eine Ziege {Euro.Show(Pasture.Profile("ziege").Price)}. Du zahlst erst am Stall.":  // ↳ Leerer Stall.
             h.Short>0?"Die Tiere hatten zu wenig Futter. Kaufe Heu, wenn die Weide nicht mehr reicht.":  // ↳ Hunger.
-            n>0&&h.Trough<h.Animals.Sum(a=>a.Profile.Water)?"Die Tränke reicht nicht für die Nacht. Fülle sie mit der Kanne, Regen hilft nach.":  // ↳ Durst.
+            n>0&&V.Lacking(h)>0?"Die Tränke reicht nicht für die Nacht. Fülle sie mit der Kanne, Regen hilft nach.":  // ↳ Durst nach derselben Rechnung wie Balken und Stallhinweis.
             F.Season>=2&&view.HayDays is >=0 and <7?"Im Winter wächst kein Gras. Lege rechtzeitig Heu auf den Heuboden.":  // ↳ Wintervorrat.
             h.Dirty?"Verschmutzte Einstreu drückt das Wohlbefinden. Miste aus, der Mist reift auf dem Haufen zu Kompost.":  // ↳ Schmutz.
             h.Joy<45?"Pflege hebt das Wohlbefinden und damit die Güte von Wolle und Milch.":  // ↳ Wohlbefinden.

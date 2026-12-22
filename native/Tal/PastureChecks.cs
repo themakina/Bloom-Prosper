@@ -63,7 +63,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
             }  // ↳ Ende der Arbeiten.
         }  // ↳ Ende von Same
         Audit();Same("Leerer Stall");  // ↳ Fenster mit leerem Stall.
-        Must(Hud.HeapLine(V.ViewFold(id)!)=="Haufen leer"&&!Hud.FoldAlarm(Herd()),$"Leerer Stall · Haufen leer ohne Warnung · {Hud.HeapLine(V.ViewFold(id)!)}");  // ↳ Kein „0 kg reif von 0 kg“, ein leerer Stall ist nicht dringend.
+        Must(Hud.HeapLine(V.ViewFold(id)!)=="Haufen leer"&&!Ui.FoldAlarm(Herd()),$"Leerer Stall · Haufen leer ohne Warnung · {Hud.HeapLine(V.ViewFold(id)!)}");  // ↳ Kein „0 kg reif von 0 kg“, ein leerer Stall ist nicht dringend.
         Must(Ui.RoleOf("Schaf kaufen")==FaceRole.Primary&&Ui.Locked("Weidetiere pflegen"),"Leerer Stall · erst Tiere kaufen");  // ↳ Der Kauf ist die Haupthandlung.
 
         // Ein Schaf und eine Ziege kaufen. Bezahlt wird erst am Stall.
@@ -80,7 +80,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         // Heu, Wasser und Pflege über das Fenster.
         int cared=Ui.MissingCare;  // ↳ Unversorgte Ställe bei voller Tränke.
         Herd().Trough=0;  // ↳ Der neue Stall kommt mit voller Tränke. Hier haben die Tiere sie leer getrunken, ein gültiger Stand.
-        Must(Ui.MissingCare==cared+1&&Hud.CareWarning(1,1)=="In einem Stall fehlt Futter oder Wasser. Vor Mitternacht versorgen, sonst verlieren Schafe und Ziegen Gesundheit."&&  // ↳ Stallhinweis und Ruhefenster zählen den Offenstall.
+        Must(Ui.MissingCare==cared+1&&Ui.FoldAlarm(Herd())&&Hud.CareWarning(1,1)=="In einem Stall fehlt Futter oder Wasser. Vor Mitternacht versorgen, sonst verlieren Schafe und Ziegen Gesundheit."&&  // ↳ Stallhinweis, Ruhefenster, Hofübersicht und Fenster warnen beim Offenstall.
             Hud.CareWarning(2,1).EndsWith("damit die Hühner Eier legen und Schafe und Ziegen gesund bleiben.",StringComparison.Ordinal),$"Leere Tränke im Stallhinweis · {cared} → {Ui.MissingCare}");  // ↳ Mit Hühnerstall nennt die Warnung beide Folgen.
         Inspect(id,false);yield return 0;Audit();Same("Zwei Tiere");  // ↳ Fenster mit zwei Tieren.
         Must(Ui.RoleOf("Weidetränke füllen")==FaceRole.Primary,$"Leere Tränke führt · {Ui.RoleOf("Weidetränke füllen")} · {V.PreviewHerding(id,"pas_water").Problem} · Tränke {Herd().Trough} l");  // ↳ Wasser zuerst.
@@ -89,7 +89,18 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Must(V.ViewFold(id)!.Usable==Pasture.MaxBales*Pasture.BaleGrams&&V.F.Money==cash-Pasture.BalePrice*Pasture.MaxBales,"Heuvorrat gekauft");  // ↳ 60 kg für 27,60 €.
         var water=V.PreviewHerding(id,"pas_water");  // ↳ Menge der Tränke vor dem Gang.
         Inspect(id,false);yield return 0;Hit("Weidetränke füllen");yield return 0;Drain();yield return 0;  // ↳ Die Figur füllt die Tränke.
-        Must(water.Ok&&Herd().Trough==water.Amount&&Herd().Trough>=Herd().Animals.Sum(a=>a.Profile.Water)&&Ui.MissingCare==cared,$"Tränke gefüllt · {Herd().Trough} l · {Ui.MissingCare} Ställe ohne Versorgung");  // ↳ Genug für die Nacht, der Stallhinweis ist still.
+        Must(water.Ok&&Herd().Trough==water.Amount&&Herd().Trough>=Herd().Animals.Sum(a=>a.Profile.Water)&&Ui.MissingCare==cared&&!Ui.FoldAlarm(Herd()),$"Tränke gefüllt · {Herd().Trough} l · {Ui.MissingCare} Ställe ohne Versorgung · Warnung {Ui.FoldAlarm(Herd())}");  // ↳ Genug für die Nacht, Stallhinweis und Warnung in Fenster und Hofübersicht sind still.
+        // Sommerhitze und Regen der Nacht: Fenster, Hofübersicht und Stallhinweis rechnen das Wasser gleich (BP-052.02).
+        // Die Probe stellt Jahreszeit, Wetter und Tränke ohne ein Bild dazwischen um und danach zurück.
+        (int calendar,string weather,int trough)=(V.F.Calendar,V.F.Weather,Herd().Trough);  // ↳ Stand mit gefüllter Tränke.
+        int length=V.F.Options.Length;  // ↳ Tage je Jahreszeit.
+        V.F.Calendar=length+calendar%length;V.F.Weather="sun";Herd().Trough=Herd().Drink;  // ↳ Sonniger Sommertag, die Tränke deckt nur den gewöhnlichen Bedarf.
+        var heat=(V.Lacking(Herd()),Ui.FoldAlarm(Herd()),Ui.FoldHint(Herd(),V.ViewFold(id)!),Ui.MissingCare);  // ↳ Je Tier fehlt ein Liter, alle Stellen warnen.
+        V.F.Calendar=calendar;V.F.Weather="rain";Herd().Trough=Math.Max(0,Herd().Drink-Pasture.RainLitres);  // ↳ Regentag, der Regen füllt die fehlenden Liter nachts nach.
+        var rain=(V.Lacking(Herd()),Ui.FoldAlarm(Herd()),Ui.FoldHint(Herd(),V.ViewFold(id)!),Ui.MissingCare);  // ↳ Nichts fehlt, keine Stelle warnt.
+        V.F.Weather=weather;Herd().Trough=trough;  // ↳ Zurück zum gefüllten Stand.
+        Must(heat==(Herd().Animals.Count,true,"Tränke nachfüllen",cared+1)&&rain.Item1==0&&!rain.Item2&&rain.Item3!="Tränke nachfüllen"&&rain.Item4==cared&&
+            V.F.Calendar==calendar&&V.F.Weather==weather&&Herd().Trough==trough,$"Sommerhitze und Regen in Fenster, Hofübersicht und Stallhinweis · {heat} · {rain}");  // ↳ Vorher warnte das Fenster bei Regen und schwieg bei Sommerhitze.
         Inspect(id,false);yield return 0;Hit("Weidetiere pflegen");yield return 0;Drain();yield return 0;  // ↳ Klauen, Fell und Euter pflegen.
         Must(Herd().Cared,"Tiere gepflegt");  // ↳ Die Pflege gilt bis zur Nacht.
         var dawn=V.Finish();Must(dawn.Ok,dawn.Message);yield return 0;  // ↳ Eine Nacht mit den normalen Regeln.
@@ -161,7 +172,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         var dirty=Herd();var pasture=V.S.Pasture;int extra=Pasture.DirtyGrams*dirty.Animals.Count+1-dirty.Dung;  // ↳ Mist bis knapp über die Grenze.
         if(extra>0){dirty.Dung+=extra;pasture.DungMade+=extra;}  // ↳ Als angefallener Mist gebucht, die Bilanz bleibt geschlossen.
         int dung=dirty.Dung,heap=pasture.HeapGrams;  // ↳ Mengen vor dem Ausmisten.
-        Inspect(id,false);yield return 0;Audit();Same("Verschmutzte Einstreu");Must(Hud.FoldAlarm(Herd()),$"Verschmutzte Einstreu warnt in Fenster und Hofübersicht · Hunger {Herd().Short}, Durst {Herd().Thirst}");  // ↳ Fenster mit verschmutzter Einstreu, Schmutz allein zählt als dringend.
+        Inspect(id,false);yield return 0;Audit();Same("Verschmutzte Einstreu");Must(Ui.FoldAlarm(Herd()),$"Verschmutzte Einstreu warnt in Fenster und Hofübersicht · Hunger {Herd().Short}, Durst {Herd().Thirst}");  // ↳ Fenster mit verschmutzter Einstreu, Schmutz allein zählt als dringend.
         Must(Ui.RoleOf("Offenstall ausmisten")==FaceRole.Primary,"Ausmisten führt");  // ↳ Schmutz vor Ertrag.
         Hit("Offenstall ausmisten");yield return 0;Drain();yield return 0;  // ↳ Die Figur mistet aus.
         Must(Herd().Dung==0&&V.S.Pasture!.HeapGrams==heap+dung,"Ausgemistet");  // ↳ Kein Gramm geht verloren.
@@ -180,7 +191,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
         GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
-            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
+            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
             $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.
     }  // ↳ Ende von PastureChecks
