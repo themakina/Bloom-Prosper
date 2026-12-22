@@ -19,9 +19,11 @@ public static class Foley  // ↳ Definiert die Klasse Foley
     public const float Peak=.75f;  // ↳ Initialisiert Peak mit .75f
 
     /// <summary>Loops that belong to a place or a time of day.</summary>
-    public static readonly string[] Loops=["bees","crickets","frogs","rustle","pane","drip","barrel","shore","murmur","fan","whistle","spout"];  // ↳ Zwölf Schleifen, zuletzt Windpfeifen in einer Düse und Wasser am Brunnenrohr.
+    public static readonly string[] Loops=["bees","crickets","frogs","rustle","pane","drip","barrel","shore","murmur","fan","whistle","spout",  // ↳ Schleifen des Hofs, zuletzt Windpfeifen in einer Düse und Wasser am Brunnenrohr.
+        "canopy","brook"];  // ↳ Dazu die Wildnis am Hofrand: Wipfelrauschen des Waldes und der Talbach. Neue Schleifen kommen hinten dazu.
     /// <summary>Calls of animals that sound now and then.</summary>
-    public static readonly string[] Calls=["tit","chiff","blackbird","cuckoo","sparrow","swift","pigeon","crow","robin","owl","rooster"];  // ↳ Initialisiert Calls mit ["tit","chiff","blackbird","cuckoo"…
+    public static readonly string[] Calls=["tit","chiff","blackbird","cuckoo","sparrow","swift","pigeon","crow","robin","owl","rooster",  // ↳ Vögel und Hahn des Hofs.
+        "woodpecker","jay","wren","kingfisher","duck","buzzard","raven","deer","fox","stag"];  // ↳ Tiere von Wald, Bach und See: Specht, Häher, Zaunkönig, Eisvogel, Stockente, Bussard, Kolkrabe, Reh, Fuchs und Rothirsch.
     /// <summary>Weather, work, steps and signals.</summary>
     public static readonly string[] Shots=["thunder","rumble","coin","notice","warn","deny","done","scythe","snip","clink","snow","puddle",  // ↳ Wetter, Hinweise, Schritte und die älteren Arbeitstöne.
         "compost","weed","mount","unbolt"];  // ↳ Eigene Arbeitstöne für Düngen, Jäten, Montieren und Demontieren.
@@ -101,6 +103,40 @@ public static class Foley  // ↳ Definiert die Klasse Foley
                 Add(first+i,gain*band.Run(dice.Bipolar())*Min(1,i/8f)*Exp(-t/ring)*Min(1,(frames-i)/40f));  // ↳ Ruft Add auf
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Burst
+
+        /// <summary>
+        /// A hoarse animal voice for ravens, jays, ducks, deer, foxes and stags: a buzzing source whose pitch rises from
+        /// <paramref name="from"/> to <paramref name="peak"/> in the first third and sinks to <paramref name="to"/>,
+        /// shaken by slow noise, mixed with breath and shaped by the resonances of throat and mouth. A pulse makes it rattle.
+        /// </summary>
+        public void Throat(ref Rand dice,float at,float length,float from,float peak,float to,(float Hz,float Q,float Gain)[] formants,  // ↳ Ruf mit Tonhöhenverlauf und Resonanzen.
+            float rough,float breath,float gain,float attack=.02f,float release=.06f,float pulse=0,float depth=0)  // ↳ Heiserkeit, Atem, Pegel, Ein- und Ausklang und ein Rattern.
+        {  // ↳ Beginn von Throat
+            static float Ease(float x)=>x*x*(3-2*x);  // ↳ Weicher Übergang von 0 nach 1 für den Tonhöhenverlauf.
+            int first=(int)(at*Rate),frames=(int)(length*Rate),tail=Rate/40;  // ↳ Beginn, Dauer und ein kurzer Nachhall der Resonanzen in Abtastwerten.
+            var bands=new Filter[formants.Length];  // ↳ Je Resonanz ein Bandpass.
+            for(int k=0;k<bands.Length;k++)bands[k]=Filter.Band(formants[k].Hz,formants[k].Q);  // ↳ Mitte und Güte jeder Resonanz.
+            var shake=Filter.Low(90);var air=Filter.Band(formants[0].Hz*1.6f,.7f);  // ↳ Langsames Rauschen für die Heiserkeit, breites Rauschen für den Atem.
+            float top=formants.Max(formant=>formant.Hz)*1.5f;  // ↳ Über der höchsten Resonanz klingt eine Tierstimme rasch ab.
+            var dull=Filter.Low(top);var duller=Filter.Low(top);  // ↳ Zwei Tiefpässe hintereinander nehmen Obertöne und Rauschen darüber weg.
+            float phase=0;  // ↳ Phase des Grundtons.
+            for(int i=0;i<frames+tail;i++){  // ↳ Rechnet die Stimme samt Nachhall.
+                float source=0;  // ↳ Anregung dieses Abtastwerts, nach dem Ruf nur noch Nachhall.
+                if(i<frames){  // ↳ Nur während des Rufs schwingt die Stimme.
+                    float t=i/(float)Rate,u=i/(float)frames;  // ↳ Zeit in Sekunden und Anteil des Rufs.
+                    float hz=u<.3f?from+(peak-from)*Ease(u/.3f):peak+(to-peak)*Ease((u-.3f)/.7f);  // ↳ Steigt im ersten Drittel zum Gipfel und sinkt dann ab.
+                    phase=(phase+Tau*hz/Rate)%Tau;  // ↳ Begrenzte Phase hält den Sinus auch bei langen Rufen genau.
+                    int overtones=Math.Min(48,(int)(Rate*.45f/hz));  // ↳ Obertöne bis knapp unter die halbe Abtastrate.
+                    for(int h=1;h<=overtones;h++)source+=Sin(h*phase)/h;  // ↳ Sägezahn: alle Obertöne mit fallender Stärke.
+                    float env=Min(1,t/attack)*Min(1,(length-t)/release);  // ↳ Weicher Einsatz und Ausklang.
+                    if(depth>0)env*=1-depth*(.5f+.5f*Cos(Tau*pulse*t));  // ↳ Rattern: die Stimme setzt im Takt des Pulses kurz aus.
+                    source=(source*(1+rough*shake.Run(dice.Bipolar()))+breath*4*air.Run(dice.Bipolar()))*env;  // ↳ Heiserkeit schüttelt den Ton, der Atem rauscht mit.
+                }  // ↳ Ende des Rufs.
+                float y=0;  // ↳ Summe der Resonanzen.
+                for(int k=0;k<bands.Length;k++)y+=formants[k].Gain*bands[k].Run(source);  // ↳ Jede Resonanz hebt ihr Band hervor.
+                Add(first+i,gain*duller.Run(dull.Run(y)));  // ↳ Legt den gedämpften Wert auf das Band.
+            }  // ↳ Ende der Abtastwerte.
+        }  // ↳ Ende von Throat
 
         /// <summary>Blend the tail of an overlong take into its head so that a noise bed loops without a seam.</summary>
         public static float[] Seamless(float[] take,int frames)  // ↳ Definiert Seamless mit Rückgabetyp float[]
@@ -420,6 +456,54 @@ public static class Foley  // ↳ Definiert die Klasse Foley
                 }  // ↳ Ende der Bläschen.
                 return reel.Wave;  // ↳ Liefert die fertige Schleife.
             }  // ↳ Ende des Brunnenplätscherns.
+            case "canopy":{  // ↳ Wipfelrauschen: der Wind fährt durch die Kronen des Waldes am Hofrand.
+                // A whole forest in the wind: a broad, dark roar that swells as the gusts sweep through the crowns. In the
+                // strongest gusts the leaves add a bright shimmer. One, two and five gusts per loop repeat with the loop.
+                const float seconds=10;  // ↳ Zehn Sekunden, damit sich die Böen nicht hörbar wiederholen.
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Eine halbe Sekunde Überhang für die nahtlose Überblendung.
+                var take=new float[frames+overlap];  // ↳ Aufnahme samt Überhang.
+                var body=Filter.Band(600,.5f);var dark=Filter.Low(1500,.6f);var deep=Filter.Low(220);var leaf=Filter.Band(2600,.9f);  // ↳ Rauschen der Kronen um 600 Hz, oben gedämpft, tiefes Brausen darunter, Blätter um 2,6 kHz.
+                float a=dice.Unit()*Tau,b=dice.Unit()*Tau,c=dice.Unit()*Tau,drift=0;  // ↳ Feste Lage der Böen und ein langsam wanderndes Schwanken.
+                for(int i=0;i<take.Length;i++){  // ↳ Rechnet die Aufnahme samt Überhang.
+                    float t=(i%frames)/(float)Rate,white=dice.Bipolar();  // ↳ Die Zeit läuft im Überhang von vorn, so passen die Böen an der Naht.
+                    float gust=Math.Clamp(.42f+.26f*Sin(Tau*1/seconds*t+a)+.17f*Sin(Tau*2/seconds*t+b)+.1f*Sin(Tau*5/seconds*t+c),0,1);  // ↳ Böenstärke von 0 bis 1.
+                    drift+=(dice.Bipolar()-drift)*.002f;  // ↳ Langsames Schwanken zwischen den Böen.
+                    float roar=(dark.Run(body.Run(white))*1.1f+deep.Run(white)*.5f)*(.2f+.8f*gust*gust)*(1+Math.Clamp(drift*8,-.4f,.4f));  // ↳ Das dunkle Brausen schwillt mit der Böe an.
+                    take[i]=roar+leaf.Run(white)*.35f*gust*gust*gust;  // ↳ Erst in der starken Böe rascheln die Blätter hell mit.
+                }  // ↳ Ende der Aufnahme.
+                return Reel.Seamless(take,frames);  // ↳ Blendet den Überhang in den Anfang, die Schleife läuft ohne Naht.
+            }  // ↳ Ende des Wipfelrauschens.
+            case "brook":{  // ↳ Der Talbach: Wasser, das über Steine in den Auensee rinnt.
+                // A rushing bed of water, five places where it tumbles over stones and babbles in its own pitch and pace,
+                // and many small bubbles in between. Events that cross the seam continue at the start of the loop.
+                const float seconds=8;  // ↳ Acht Sekunden für ein gleichmäßiges Plätschern.
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Eine halbe Sekunde Überhang für das Wasserbett.
+                var take=new float[frames+overlap];  // ↳ Wasserbett samt Überhang.
+                var rush=Filter.Band(800,.45f);var deep=Filter.Low(280);var hiss=Filter.High(3500);  // ↳ Rauschen um 800 Hz, tiefes Strömen und ein feines Zischen.
+                float ripple=0;  // ↳ Langsames Schwanken der Strömung.
+                for(int i=0;i<take.Length;i++){  // ↳ Rechnet das Bett samt Überhang.
+                    float white=dice.Bipolar();  // ↳ Ein gemeinsames Rauschen treibt alle Schichten.
+                    ripple+=(dice.Bipolar()-ripple)*.003f;  // ↳ Die Strömung schwankt leicht.
+                    take[i]=rush.Run(white)*.45f*(1+Math.Clamp(ripple*9,-.35f,.5f))+deep.Run(white)*.35f+hiss.Run(white)*.05f;  // ↳ Rauschen, Strömen und Zischen.
+                }  // ↳ Ende des Wasserbetts.
+                var reel=new Reel(seconds,true);  // ↳ Schleife für das Plätschern, das über die Naht reichen darf.
+                var bed=Reel.Seamless(take,frames);  // ↳ Wasserbett ohne Naht.
+                for(int i=0;i<frames;i++)reel.Wave[i]=bed[i];  // ↳ Übernimmt das Bett in die Schleife.
+                for(int place=0;place<5;place++){  // ↳ Fünf Stellen, an denen das Wasser über Steine fällt.
+                    float pitch=480+dice.Unit()*1300,pace=7+dice.Unit()*8,level=.5f+.5f*dice.Unit();  // ↳ Jede Stelle mit eigener Tonlage, eigenem Takt und eigener Stärke.
+                    float at=dice.Unit()/pace;  // ↳ Erster Schwall dieser Stelle.
+                    while(at<seconds){  // ↳ Die Stelle gluckert die ganze Schleife hindurch.
+                        float hz=pitch*(1+dice.Bipolar()*.12f),size=.4f+.6f*dice.Unit();  // ↳ Jeder Schwall etwas anders gestimmt und groß.
+                        reel.Tone(at,.02f+.035f*size,hz,hz*(1.35f+.5f*dice.Unit()),.22f*level*size,.002f,.012f,curve:.6f);  // ↳ Die Blase steigt beim Platzen in der Tonhöhe.
+                        at+=(.6f+.8f*dice.Unit())/pace;  // ↳ Unregelmäßiger Abstand bis zum nächsten Schwall.
+                    }  // ↳ Ende dieser Stelle.
+                }  // ↳ Ende der Stellen.
+                for(int n=0;n<320;n++){  // ↳ Vierzig kleine Bläschen je Sekunde dazwischen.
+                    float hz=900+dice.Unit()*2600,size=dice.Unit();  // ↳ Kleine Bläschen klingen hoch und leise.
+                    reel.Tone(dice.Unit()*seconds,.01f+.02f*size,hz,hz*1.7f,.09f*size,.002f,.008f,curve:.6f);  // ↳ Jedes steigt beim Platzen.
+                }  // ↳ Ende der Bläschen.
+                return reel.Wave;  // ↳ Liefert die fertige Schleife.
+            }  // ↳ Ende des Talbachs.
             case "tit":{  // ↳ Behandelt den Wert "tit"
                 var reel=new Reel(1.45f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
                 for(int n=0;n<3;n++){  // ↳ Wiederholt den Schritt, solange n<3
@@ -540,6 +624,87 @@ public static class Foley  // ↳ Definiert die Klasse Foley
                 }  // ↳ Ende von Schleife über cry
                 return reel.Wave;  // ↳ Liefert reel.Wave
             }  // ↳ Ende von Fallunterscheidung für key
+            case "woodpecker":{  // ↳ Buntspecht: er trommelt im späten Winter und Frühling auf einen hohlen Ast.
+                // Two rolls of fifteen strikes, about twenty a second, slowing a little and fading towards the end. Each strike
+                // is a sharp knock with the two resonances of the dead branch.
+                var reel=new Reel(2.3f,false);  // ↳ Zwei Wirbel in gut zwei Sekunden.
+                foreach(float start in new[]{.03f,1.35f}){  // ↳ Beginn der beiden Wirbel.
+                    float at=start;  // ↳ Zeitpunkt des nächsten Schlags.
+                    for(int n=0;n<15;n++){  // ↳ Fünfzehn Schläge je Wirbel.
+                        float u=n/14f,strike=1-.55f*u;  // ↳ Anteil des Wirbels und Stärke des Schlags, gegen Ende leiser.
+                        reel.Burst(ref dice,at,.012f,1250,.9f,1.2f*strike,.0035f);  // ↳ Der trockene Anschlag des Schnabels.
+                        reel.Ping(at,640,.018f,.55f*strike);reel.Ping(at,1580,.01f,.3f*strike);  // ↳ Der hohle Ast klingt bei 640 und 1580 Hz nach.
+                        at+=.046f+.012f*u;  // ↳ Gut zwanzig Schläge je Sekunde, zum Ende etwas langsamer.
+                    }  // ↳ Ende des Wirbels.
+                }  // ↳ Ende der Wirbel.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Spechts.
+            case "jay":{  // ↳ Eichelhäher: ein heiserer Warnschrei am Waldrand.
+                var reel=new Reel(1.25f,false);  // ↳ Zwei Schreie in gut einer Sekunde.
+                for(int n=0;n<2;n++)  // ↳ Der Häher schreit meist zweimal.
+                    reel.Throat(ref dice,.03f+n*.62f,.42f,1150,1250,950,[(1900,2,1),(3100,2.5f,.9f),(4400,3,.6f)],  // ↳ Hell um 1,9, 3,1 und 4,4 kHz.
+                        rough:14,breath:.9f,gain:n==0?1:.85f,attack:.01f,release:.1f,pulse:70,depth:.35f);  // ↳ Stark heiser und rauschend, mit schnellem Rattern.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Hähers.
+            case "wren":{  // ↳ Zaunkönig: ein winziger Vogel mit sehr lautem, schnellem Gesang im Unterholz und am Bach.
+                // Clear opening notes, a high trill, quick chirps, a lower and longer trill and a short closing flourish.
+                var reel=new Reel(3.2f,false);  // ↳ Gut drei Sekunden Gesang.
+                float at=.03f;  // ↳ Zeitpunkt der nächsten Note.
+                for(int n=0;n<6;n++){float hz=5200+dice.Unit()*1600;reel.Tone(at,.045f,hz*1.12f,hz*.9f,.7f+.3f*dice.Unit(),.003f,.012f);at+=.075f;}  // ↳ Sechs klare Einleitungstöne zwischen 5 und 7 kHz.
+                for(int n=0;n<22;n++){reel.Tone(at,.022f,4600,4000,.85f,.002f,.008f);at+=.033f;}  // ↳ Erster Triller: 22 kurze Töne um 4,3 kHz, dreißig je Sekunde.
+                for(int n=0;n<10;n++){float hz=4800+dice.Unit()*2400;reel.Tone(at,.035f,hz,hz*(.8f+.4f*dice.Unit()),.8f,.003f,.01f);at+=.06f;}  // ↳ Zehn schnelle, wechselnde Töne.
+                for(int n=0;n<28;n++){reel.Tone(at,.02f,3900,3500,.9f,.002f,.008f);at+=.03f;}  // ↳ Zweiter, tieferer und längerer Triller.
+                for(int n=0;n<5;n++){float hz=6200-n*300;reel.Tone(at,.05f,hz,hz*.85f,.8f,.003f,.015f);at+=.07f;}  // ↳ Fallender Schlussschnörkel.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Zaunkönigs.
+            case "kingfisher":{  // ↳ Eisvogel: ein hoher, scharfer Pfiff im Flug dicht über dem Wasser.
+                var reel=new Reel(1.05f,false);  // ↳ Drei Pfiffe in gut einer Sekunde.
+                for(int n=0;n<3;n++)reel.Tone(.03f+n*.27f,.12f,7300-150*n,6500-150*n,1-.1f*n,.004f,.03f,curve:.8f);  // ↳ Jeder Pfiff fällt von gut 7 auf 6,5 kHz, die späteren etwas tiefer und leiser. Ohne Oberton, der läge über der halben Abtastrate.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Eisvogels.
+            case "duck":{  // ↳ Stockente: das Weibchen ruft eine abfallende Reihe auf dem Auensee.
+                var reel=new Reel(1.65f,false);  // ↳ Fünf Rufe in gut eineinhalb Sekunden.
+                float[] length=[.3f,.22f,.19f,.17f,.15f],level=[1,.82f,.7f,.6f,.5f],pitch=[420,400,385,370,360];  // ↳ Der erste Ruf ist der längste, lauteste und höchste.
+                for(int n=0;n<5;n++)  // ↳ Quaak, quak, quak, quak, quak.
+                    reel.Throat(ref dice,.03f+n*.3f,length[n],pitch[n]*.95f,pitch[n],pitch[n]*.88f,[(1050,3.5f,1),(2200,4,.7f),(3300,5,.35f)],  // ↳ Näselnd um 1 und 2,2 kHz.
+                        rough:4,breath:.15f,gain:level[n],attack:.012f,release:.05f);  // ↳ Wenig heiser, kurzer Einsatz.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende der Stockente.
+            case "buzzard":{  // ↳ Mäusebussard: das miauende „hiääh“ hoch über offenem Land.
+                var reel=new Reel(1.55f,false);  // ↳ Ein langer Ruf.
+                reel.Tone(.04f,1.25f,2450,1650,1,.09f,.4f,second:.22f,third:.08f,curve:1.6f,vibrato:.006f,bend:350);  // ↳ Steigt kurz an und fällt lang von 2,6 auf 1,65 kHz.
+                reel.Burst(ref dice,.06f,1.1f,2100,1.5f,.15f,.6f);  // ↳ Ein leiser Hauch macht den Ruf rau.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Bussards.
+            case "raven":{  // ↳ Kolkrabe: ein tiefes, rollendes „korrk“ aus dem fernen Wald.
+                var reel=new Reel(1.2f,false);  // ↳ Zwei Rufe in gut einer Sekunde.
+                for(int n=0;n<2;n++)  // ↳ Der Rabe ruft zweimal.
+                    reel.Throat(ref dice,.04f+n*.6f,.34f,330,360,280,[(820,4,1),(1500,5,.7f),(2500,6,.3f)],  // ↳ Tiefer und voller als die Krähe.
+                        rough:9,breath:.25f,gain:n==0?1:.9f,attack:.015f,release:.07f,pulse:38,depth:.55f);  // ↳ Das Rollen kommt aus dem schnellen Pulsieren.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Raben.
+            case "deer":{  // ↳ Reh: ein heiseres Schrecken in der Dämmerung, dreimal hintereinander.
+                var reel=new Reel(3.05f,false);  // ↳ Drei Rufe in drei Sekunden.
+                for(int n=0;n<3;n++)  // ↳ Das Reh schreckt meist mehrmals.
+                    reel.Throat(ref dice,.05f+n*1.25f,.42f,260,280,180,[(700,2.5f,1),(1400,3,.6f),(2600,3,.25f)],  // ↳ Tief und hohl um 700 und 1400 Hz.
+                        rough:10,breath:1.1f,gain:1-.15f*n,attack:.01f,release:.18f);  // ↳ Viel Atem, plötzlicher Einsatz, der Ruf verhaucht.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Rehs.
+            case "fox":{  // ↳ Fuchs: kurzes, heiseres Bellen in Winternächten.
+                var reel=new Reel(1.7f,false);  // ↳ Vier Laute in gut eineinhalb Sekunden.
+                for(int n=0;n<4;n++)  // ↳ Wau, wau, wau, wau.
+                    reel.Throat(ref dice,.03f+n*.38f,.18f,520,700,450,[(1100,3,1),(2100,3.5f,.8f),(3200,4,.4f)],  // ↳ Heller als das Reh.
+                        rough:7,breath:.5f,gain:1-.08f*n,attack:.008f,release:.06f);  // ↳ Kurz und kläffend.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Fuchses.
+            case "stag":{  // ↳ Rothirsch: das tiefe Röhren in der Brunft im frühen Herbst.
+                var reel=new Reel(4.1f,false);  // ↳ Ein langes Röhren und zwei kurze Nachrufe.
+                (float Hz,float Q,float Gain)[] throat=[(330,3,1),(780,3.5f,.7f),(1350,4,.4f),(2300,4,.15f)];  // ↳ Die tief sitzenden Resonanzen des Hirschs.
+                reel.Throat(ref dice,.05f,2.2f,95,140,80,throat,rough:12,breath:.6f,gain:1,attack:.25f,release:.6f);  // ↳ Gut zwei Sekunden, steigt auf 140 Hz und sinkt auf 80 Hz.
+                reel.Throat(ref dice,2.7f,.55f,110,125,90,throat,rough:12,breath:.6f,gain:.7f,attack:.06f,release:.2f);  // ↳ Erster kurzer Nachruf.
+                reel.Throat(ref dice,3.45f,.5f,105,118,85,throat,rough:12,breath:.6f,gain:.55f,attack:.06f,release:.2f);  // ↳ Zweiter, leiserer Nachruf.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Hirschs.
             case "thunder" or "rumble":{  // ↳ Ergänzt die Deklaration von Fallunterscheidung für key
                 // Thunder is a chain of overlapping low rolls. The near one starts with a crack.
                 bool near=key=="thunder";  // ↳ Initialisiert near mit key=="thunder"

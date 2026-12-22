@@ -8,8 +8,13 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
     // and textures. Each loaded scene supplies its own mutable shader uniforms.
     enum Layer { Trees, Pines, Plants, Stones }  // ↳ Definiert die Aufzählung Layer
     sealed record Group(string Name,MultiMesh Mesh,Layer Type,bool Shadows);  // ↳ Definiert den Datensatz Group
-    sealed record Vista(uint Seed,Texture2D Grain,ArrayMesh Land,ArrayMesh Water,Texture2D Bank,List<Group> Groups);  // ↳ Definiert den Datensatz Vista
+    sealed record Vista(uint Seed,Texture2D Grain,ArrayMesh Land,ArrayMesh Water,Texture2D Bank,List<Group> Groups,Wild[] Wilds);  // ↳ Dazu die Punkte von Wald, See und Bach für das Hörmodell.
     static Vista? lastVista;  // ↳ Legt lastVista vom Typ Vista? an
+    /// <summary>
+    /// Forest, lake and brook around the farm as the hearing model needs them (BP-104.06), for the world that is drawn.
+    /// Empty until the landscape of this seed has been built.
+    /// </summary>
+    internal static IReadOnlyList<Wild> WildsOf(uint seed)=>lastVista?.Seed==seed?lastVista.Wilds:[];  // ↳ Nur die Punkte der gezeichneten Welt.
     internal int SectorCount=>sectors.Count(s=>s.Node.Visible);  // ↳ SectorCount liefert sectors.Count(s=>s.Node.Visible)
     internal Mesh? Horizon {get;private set;}  // ↳ Definiert die Eigenschaft Horizon vom Typ Mesh?
     internal Material Field=>groundFinish;  // ↳ Field liefert groundFinish
@@ -82,6 +87,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         var shade=new List<(Vector3 centre,float radius)>();  // ↳ Initialisiert shade mit ein neues Objekt vom Typ List<(Vector3 centre,float radius)>
         List<Transform3D>[] trees=[[],[],[],[],[]];  // ↳ Initialisiert trees mit [[],[],[],[],[]]
         List<Transform3D> shrubs=[], flowers=[], reeds=[];  // ↳ Legt shrubs, flowers, reeds vom Typ List<Transform3D> an
+        var wilds=new List<Wild>();  // ↳ Jeder Waldbaum wird auch für das Hörmodell vermerkt.
         float Range(float low,float high) => low+rng.NextSingle()*(high-low);  // ↳ Definiert die lokale Funktion Range
         Transform3D Place(Vector3 centre,float width,float height) =>  // ↳ Definiert die lokale Funktion Place
             new(new Basis(Up,Range(0,Tau)).Scaled(new(width,height,width)),centre);  // ↳ Ergänzt die Deklaration von Place
@@ -100,6 +106,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             int type=distant?(pine?4:3):(pine?2:rng.Next(2));  // ↳ Initialisiert type mit je nach distant entweder (pine?4:3) oder (pine?2:rng.Next…
             Vector3 at=new(x,y,z);  // ↳ Initialisiert at mit eine neue Instanz mit (x,y,z)
             trees[type].Add(Place(at,size,size*Range(.81f,1.23f)));  // ↳ Ergänzt Place(at,size,size*Range(.81f,1… in trees[type]
+            wilds.Add(new(pine?Wild.Conifer:Wild.Broadleaf,x,z));  // ↳ Laub- oder Nadelbaum an derselben Stelle, ohne einen weiteren Zufallszug.
             if(edge<110)shade.Add((at,(pine?2.3f:3.74f)*size));  // ↳ Ergänzt (at,(pine?2.3f:3.74f)*size) in shade, falls edge<110
         }  // ↳ Ende von Zählschleife
         Batch(groups,"Buchen",Broadleaf(rng,new("577633"),false),trees[0],Layer.Trees,true);  // ↳ Ruft Batch auf
@@ -155,6 +162,29 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Zählschleife
         Batch(groups,"Ufersteine",Outcrop(rng),stoneGroups,Layer.Stones,true);  // ↳ Ruft Batch auf
-        return new(seed,Turf(seed),Ground(seed,shade).Bake(),Water(seed).Bake(),Shore(seed,shade),groups);  // ↳ Liefert eine neue Instanz mit (seed,Turf(seed),Ground(seed,shade).Bake()…
+        wilds.AddRange(Waters(seed));  // ↳ Dazu Auensee und Talbach.
+        return new(seed,Turf(seed),Ground(seed,shade).Bake(),Water(seed).Bake(),Shore(seed,shade),groups,wilds.ToArray());  // ↳ Liefert eine neue Instanz mit (seed,Turf(seed),Ground(seed,shade).Bake()…
+    }  // ↳ Ende von Surroundings
+
+    /// <summary>
+    /// The Auensee and the Talbach for the hearing model. The lake lies where the ground sinks below the water level,
+    /// sampled every four metres. The brook is not drawn yet. It comes down from the hills in the north-west and enters
+    /// the lake at the point of the north-western shore that lies closest to 2/-72, as the Talbach of the countryside does.
+    /// </summary>
+    static IEnumerable<Wild> Waters(uint seed)  // ↳ Punkte von See und Bach, fest je Startwert.
+    {  // ↳ Beginn von Waters
+        Wild mouth=default;float best=float.MaxValue;  // ↳ Mündung des Bachs am Seeufer.
+        for(float x=-27;x<=61;x+=4)  // ↳ Über die ganze Breite des Sees.
+            for(float z=-80;z<=-36;z+=4){  // ↳ Vom Hofrand bis zum Nordufer.
+                if(Height(x,z,seed)>=WaterLevel-.05f)continue;  // ↳ Nur Stellen, die sicher unter Wasser liegen.
+                yield return new(Wild.Lake,x,z);  // ↳ Ein Punkt stilles Wasser.
+                float aim=(x-2)*(x-2)+(z+72)*(z+72);  // ↳ Abstand zum Ziel der Mündung im Nordwesten.
+                if(aim<best){best=aim;mouth=new(Wild.Brook,x,z);}  // ↳ Die nächste Wasserstelle wird zur Mündung.
+            }  // ↳ Ende der Zeile.
+        if(best==float.MaxValue)yield break;  // ↳ Ohne See auch kein Bach.
+        for(int n=0;n<=12;n++){  // ↳ Dreizehn Punkte bachaufwärts.
+            float u=n/12f;  // ↳ Anteil des Laufs von der Mündung bis 44 m nach Norden.
+            yield return new(Wild.Brook,mouth.X-14*u+3*Sin(u*9),mouth.Z-44*u);  // ↳ Der Bach windet sich nach Nordwesten in den Wald hinauf.
+        }  // ↳ Ende des Bachlaufs.
     }  // ↳ Ende von Surroundings
 }  // ↳ Ende von Landscape
