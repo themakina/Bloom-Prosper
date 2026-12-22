@@ -1910,6 +1910,12 @@ LOG.update(Weidekern="Spiellogik5-Linux", Weidespiel="Spiellogik5-Linux")  # ↳
 EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz, Morgenrunde, Ideen und Flächengießen lassen das Tränkenwasser im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
 EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe, Morgenrunde und Flächengießen mit leerer Tränke im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
 
+# Spiellogik beim Durchspielen, Paket 6: Die Siebentageprognose rechnet Vorauszahlung, Nachzahlung und Zuschläge des Finanzamts
+# an ihrem Abend ein wie die Hofkasse (BP-071.10, BP-071.08, BP-131.01).
+LOG.update(Steuerkern="Spiellogik6-Linux", Steuerspiel="Spiellogik6-Linux")  # ↳ Steuern in der Kassenprognose in Kern und Client aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
