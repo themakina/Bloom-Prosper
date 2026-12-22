@@ -32,14 +32,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
 
     // Öffnet die Talgeschichte. Ohne Angabe erscheint das offene oder zuletzt erzählte Kapitel, vor dem ersten die Übersicht.
     internal void OpenStory(int chapter=-1){  // ↳ Einstieg aus Hofpost, Chronik, Vorhaben und Suche.
-        storyPage=(V,chapter<0?V.StoryOpened:Math.Clamp(chapter,0,V.StoryOpened));  // ↳ Nur begonnene Kapitel lassen sich zeigen.
+        storyPage=(V,chapter==StoryMasterPage?StoryMasterPage:chapter<0?V.StoryOpened:Math.Clamp(chapter,0,V.StoryOpened));  // ↳ Nur begonnene Kapitel oder die Seite Meisterbrief.
         App.Open("story");  // ↳ Öffnet das Seitenfenster.
     }  // ↳ Ende von OpenStory
     // Kapitel zu einer Meldung der Talgeschichte: Brief über den Kapiteltitel, Kapitelende über die Nummer, Dank über das
-    // Anliegen. Titel von Kapiteln und Anliegen sind im Katalog eindeutig. Der Abschluss der Geschichte führt zur Übersicht.
-    internal static int StoryNoteChapter(Bulletin note){  // ↳ Liefert die Kapitelnummer oder 0 für die Übersicht.
+    // Anliegen. Titel von Kapiteln und Anliegen sind im Katalog eindeutig. Der Abschluss der Geschichte führt zur Übersicht,
+    // jeder Brief des Dorfrats zur Seite Meisterbrief.
+    internal static int StoryNoteChapter(Bulletin note){  // ↳ Liefert die Kapitelnummer, 0 für die Übersicht oder die Seite Meisterbrief.
         var part=note.Text.Split(" · ",3);  // ↳ Kopf, Titel und Text wie bei allen Meldungen der Chronik.
         if(part.Length<3)return 0;  // ↳ Eine fremde Form führt zur Übersicht.
+        if(part[0]=="Meisterbrief")return StoryMasterPage;  // ↳ Ankündigung, Zwischenzeugnis, Prüfung und verdienter Brief (BP-094.15).
         if(part[0]=="Anliegen erfüllt")return StoryCatalogue.ById.Values.FirstOrDefault(p=>p.Title==part[1])?.Chapter??0;  // ↳ Dank für ein Anliegen.
         if(StoryCatalogue.Chapters.FirstOrDefault(c=>c.Title==part[1]) is {} chapter)return chapter.Number;  // ↳ Brief eines Kapitels.
         return part[1].Split(' ') is ["Kapitel",var number,"abgeschlossen"]&&int.TryParse(number,out int k)?k:0;  // ↳ Ende eines Kapitels.
@@ -61,7 +63,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
             storyWays=[..c.Pleas.Select(p=>StoryWayAdvice(p.Def,tips))];  // ↳ Ziel und Sperrgrund je Anliegen für den Hinweis.
             storyNext=page<V.StoryOpened?"":page==count?"Das ist das letzte Kapitel.":  // ↳ Weiterblättern nur zu begonnenen Kapiteln.
                 V.StoryWaiting() is {Length:>0} wait?wait:$"Kapitel {page+1} beginnt, wenn dieses endet.";  // ↳ Nennt, wann es weitergeht.
-        }else{  // ↳ Die Übersicht.
+        }else if(page==StoryMasterPage)StoryMasterRefresh();  // ↳ Die Seite Meisterbrief.
+        else{  // ↳ Die Übersicht.
             storyTop="Drei Jahre im Tal";  // ↳ Kopfzeile der Übersicht.
             storyRows=[..StoryCatalogue.Chapters.Select(d=>V.StoryChapter(d.Number) is not {} s?"folgt":s.Open?"läuft":$"{s.Fulfilled} von {s.Pleas.Length}")];  // ↳ Stand je Kapitel.
             storyNext=V.StoryWaiting();  // ↳ Wann das nächste Kapitel beginnt.
@@ -70,7 +73,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
 
     // Erklärt den Weg eines Anliegens: Ziel unter den Möglichkeiten am Hof, dessen Schaltfläche und ein Sperrgrund.
     static string StoryWayAdvice(PleaDef d,Dictionary<string,Opportunity> tips)=>d.Measure is "teilnahme" or "medaille"?  // ↳ Dorfschau und Medaille.
-        "Öffnet die Dorfschau in der Hofchronik.":tips.TryGetValue(StoryCatalogue.Way(d),out var o)?  // ↳ Sonst der Eintrag zum Maß.
+        StoryShowAdvice:StoryTipAdvice(StoryCatalogue.Way(d),tips);  // ↳ Sonst der Eintrag zum Maß.
+    const string StoryShowAdvice="Öffnet die Dorfschau in der Hofchronik.";  // ↳ Hinweis der Wege zur Dorfschau, auch beim Meisterbrief.
+    // Hinweis zu einem Eintrag unter „Möglichkeiten am Hof“ für Anliegen und Bedingungen des Meisterbriefs.
+    static string StoryTipAdvice(string key,Dictionary<string,Opportunity> tips)=>tips.TryGetValue(key,out var o)?  // ↳ Eintrag nach heutigem Stand.
         $"Zeigt „{o.Title}“ ({o.Link}).{(o.Block.Length>0?" "+o.Block:"")}":"Öffnet die Möglichkeiten am Hof.";  // ↳ Nennt einen Sperrgrund, ohne den Weg zu sperren.
     // Folgt dem Weg eines Anliegens. Die Dorfschau liegt in der Hofchronik, alles andere öffnet Launch wie die Möglichkeiten.
     internal void StoryWay(PleaDef d){  // ↳ Bucht nichts und verändert nur Fenster, Werkzeug und Blick.
@@ -80,11 +86,12 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
 
     void StoryPanel(){  // ↳ Zeichnet das Seitenfenster.
         if(storyPage.World!=V)storyPage=(V,V.StoryOpened);  // ↳ Ein anderer Hof beginnt beim offenen oder letzten Kapitel.
-        int page=Math.Clamp(storyPage.Chapter,0,V.StoryOpened);  // ↳ Nur begonnene Kapitel lassen sich zeigen.
+        int page=storyPage.Chapter==StoryMasterPage?StoryMasterPage:Math.Clamp(storyPage.Chapter,0,V.StoryOpened);  // ↳ Nur begonnene Kapitel oder die Seite Meisterbrief.
         StoryRefresh(page);  // ↳ Texte zum heutigen Stand.
         Side(storyTop,"Talgeschichte",630);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
-        if(storyView is {} c)StoryChapterPage(c);else StoryList();  // ↳ Ein Kapitel oder die Übersicht.
-        if(storyView!=null)LinkButton(Left,702,100,36,"Übersicht",()=>storyPage=(V,0),size:15,control:"Alle Kapitel",advice:"Alle zwölf Kapitel mit ihrem Stand.");  // ↳ Weg zur Übersicht.
+        if(storyView is {} c)StoryChapterPage(c);else if(page==StoryMasterPage)StoryMaster();else StoryList();  // ↳ Ein Kapitel, der Meisterbrief oder die Übersicht.
+        if(page!=0)LinkButton(Left,702,100,36,"Übersicht",()=>storyPage=(V,0),size:15,control:"Alle Kapitel",advice:"Alle zwölf Kapitel mit ihrem Stand.");  // ↳ Weg zur Übersicht.
+        else LinkButton(Left,702,100,36,"Meisterbrief",()=>storyPage=(V,StoryMasterPage),size:15,control:"Meisterbrief öffnen",advice:V.MasterSchedule());  // ↳ Von der Übersicht zum Ziel nach drei Jahren.
         bool pinned=V.HelpState.Goal=="story";  // ↳ Die Geschichte ist das angeheftete Vorhaben.
         SwitchButton(Left+108,702,122,36,"Anheften",()=>Prefs(V.HelpState with{Goal=pinned?null:"story",GoalHidden=false}),  // ↳ Heftet an oder löst, ohne den Hof zu verändern.
             blocked:!V.StoryOn?V.StoryWaiting():pinned||!V.StoryFinished?null:"Alle Kapitel sind erzählt.",on:pinned,size:15,control:"Talgeschichte anheften",  // ↳ Ohne Geschichte oder nach dem letzten Kapitel gibt es nichts anzuheften.

@@ -1376,3 +1376,7 @@ einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
+meisterregeln31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF REGELN ·|MasterRules
+meisterbrief31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF ABLAUF ·|MasterFlow
+meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF SCHUTZ ·|MasterTampering
+meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks
