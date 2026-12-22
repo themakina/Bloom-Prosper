@@ -259,10 +259,23 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Titelbild.
         Must(Panel=="title","Schließen führt ins Hauptmenü zurück · "+Panel);  // ↳ Rückweg.
         PlayOn();yield return 0;KeyPress(Key.F4);yield return 0;  // ↳ Im Spiel öffnet F4 die Bedienung.
         Must(Panel=="desk"&&!Ui.KeysOpen,"F4 öffnet die Bedienung wie bisher · "+Panel);  // ↳ Ohne Übersicht.
-        Hit("Alle Tasten");yield return 0;Hit("Tasten schließen");yield return 0;  // ↳ Übersicht im Spiel schließen.
+        // Hilfe und Hinweise nennen die belegten Tasten. Bisher standen dort immer W, A, S, D, Y, X, H, F und Tab (BP-105.07).
+        Must(Hud.KeyName(Key.Home)=="Pos1"&&Hud.KeyName(Key.End)=="Ende"&&Hud.KeyName(Key.Pageup)=="Bild↑","Tastennamen auf Deutsch");  // ↳ Pos1 und Ende wie Bild↑ in Übersicht und Hinweisen.
+        foreach(var id in Explanation.KeyIds)Must(Hud.KeyName(Bindings.Single(b=>b.Id==id).Default)==Explanation.Keyed("{"+id+"}"),"Standardtaste im Wegweiser · "+id);  // ↳ Kern und Tastenübersicht nennen dieselben Standardtasten.
+        Hit("Alle Tasten");yield return 0;  // ↳ Übersicht im Spiel.
+        Hit("Taste up");yield return 0;KeyPress(Key.O);yield return 0;Hit("Taste ego");yield return 0;KeyPress(Key.P);yield return 0;  // ↳ „Kamera vor“ auf O, Ego-Ansicht auf P.
+        var ego=Explanation.All["ego"];string[] rows=Ui.GameHelp();  // ↳ Anleitung der Ego-Ansicht und Spielhilfe.
+        Must(Shortcut("up")==Key.O&&Shortcut("ego")==Key.P&&ego.Steps.StartsWith("O geht in Blickrichtung, S zurück, A und D zur Seite.")&&ego.Steps.Contains(" P oder Kamera → Ego-Ansicht ")&&  // ↳ Anleitung mit den neuen Tasten.
+            V.Possibilities().Single(e=>e.Key=="ego").Detail.StartsWith("Gehe mit O, A, S und D ")&&rows.Contains("OASD verschiebt, Rad zoomt. C öffnet Winkel und Touchpad-Hilfe.")&&  // ↳ Möglichkeiten und Spielhilfe.
+            rows.Contains("Q / E drehen, ↑ / ↓ neigen. H zum Hof, F folgen. Auftrag anklicken für Fokus."),"Hilfe nennt die belegten Tasten · "+ego.Steps[..60]+" · "+string.Join(" | ",rows));  // ↳ Unveränderte Tasten bleiben stehen.
+        Hit("Tasten schließen");yield return 0;  // ↳ Übersicht im Spiel schließen.
         Must(Panel=="","Im Spiel schließt die Übersicht ins Spiel · "+Panel);  // ↳ Kein Titelbild.
+        Desk.EgoMouse=false;KeyPress(Key.P);yield return 0;  // ↳ Ohne Mausblick über die neue Taste in die Ego-Ansicht.
+        Must(World.Ego&&Note=="Ego-Ansicht · O, A, S und D gehen, P führt zurück.","Meldung nennt die belegten Tasten · "+Note);  // ↳ Die Meldung beim Wechsel.
+        KeyPress(Key.P);yield return 0;Must(!World.Ego,"Neue Taste führt zurück");  // ↳ Zurück in die Hofansicht.
         Desk=desk;  // ↳ Bedienprofil zurück.
+        Must(Explanation.All["ego"].Steps.StartsWith("W geht in Blickrichtung")&&Ui.GameHelp().Contains("WASD verschiebt, Rad zoomt. C öffnet Winkel und Touchpad-Hilfe."),"Standardtasten nach dem Zurücksetzen");  // ↳ Mit dem alten Profil wieder W, A, S und D.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln · "+string.Join(" | ",Ui.FaceIssues.Skip(issues)));  // ↳ Keine neuen Befunde.
-        GD.Print($"OK TASTENBELEGUNG · {Bindings.Length} Tasten in zwei Spalten · aus Hauptmenü und Bedienung · belegte Taste nennt „Kamera vor“, R und Ziffern mit Grund · Esc und zweiter Klick brechen ab · Standardtasten lassen Fenster und Schrift unverändert");  // ↳ Meldet die bestandene Probe.
+        GD.Print($"OK TASTENBELEGUNG · {Bindings.Length} Tasten in zwei Spalten · aus Hauptmenü und Bedienung · belegte Taste nennt „Kamera vor“, R und Ziffern mit Grund · Esc und zweiter Klick brechen ab · Standardtasten lassen Fenster und Schrift unverändert · Anleitung, Möglichkeiten, Spielhilfe und Meldung der Ego-Ansicht nennen die belegten Tasten");  // ↳ Meldet die bestandene Probe.
     }  // ↳ Ende von KeyChecks
 }  // ↳ Ende von Main

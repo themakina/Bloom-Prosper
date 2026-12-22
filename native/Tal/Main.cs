@@ -127,6 +127,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     static Main()=>Measures.UseGerman();  // ↳ Ein englisch eingestelltes Windows zeigt sonst „9.8 h“ neben „1,07 m/s“.
     public override void _Ready(){  // ↳ Definiert die Aktion _Ready
         var args=OS.GetCmdlineUserArgs();  // ↳ Initialisiert args mit OS.GetCmdlineUserArgs()
+        Explanation.Keys=id=>Hud.KeyName(Shortcut(id));  // ↳ Anleitungen und Möglichkeiten nennen die unter F4 belegten Tasten (BP-105.07).
         profiling=args.Contains("--tal-bench");  // ↳ Setzt profiling auf args.Contains("--tal-bench")
         Testing=profiling||Filming||args.Contains("--tal-check")||args.Contains("--tal-view");  // ↳ Setzt Testing auf profiling||Filming||args.Contains…
         QaDir=Testing?System.Environment.GetEnvironmentVariable("BLOOM_TAL_QA")??"":"";  // ↳ Setzt QaDir auf je nach Testing entweder System.Environmen… oder ""

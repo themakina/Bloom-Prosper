@@ -227,7 +227,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
         // Die Ego-Ansicht hatte kein Hilfethema, F1 zeigte dort die ersten Schritte der Hofansicht (BP-136.01).
         yield return new("ego",business,"Ego-Ansicht","Aus den Augen der Hofperson gehen und arbeiten",  // ↳ Eintrag zur Ego-Ansicht (BP-100.03), Name wie im Kameramenü.
-            "Gehe mit W, A, S und D selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht.",  // ↳ Was sich ändert und was gleich bleibt.
+            Explanation.Keyed("Gehe mit {up}, {left}, {down} und {right} selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht."),  // ↳ Was sich ändert und was gleich bleibt, mit den belegten Tasten (BP-105.07).
             "","Zur Ego-Ansicht",Destination.Ego);  // ↳ Die Ansicht steht auf jedem Hof offen und gehört nicht zum Spielstand.
     }  // ↳ Ende von Entries
 

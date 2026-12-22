@@ -90,7 +90,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     {  // ↳ Beginn von EarthPanel
         Side("Hof    /    Erdarbeiten","Gelände",626);  // ↳ Ruft Side auf
         // Rückweg zur Bauplanung als Verweis rechts im Kopf statt als Platte neben dem Titel (BP-105.05).
-        string back="Zum Bauen   "+App.Shortcut("build");float reach=LinkFit(back,16);  // ↳ Beschriftung mit Taste und Breite samt Pfeil.
+        string back="Zum Bauen   "+Bound("build");float reach=LinkFit(back,16);  // ↳ Beschriftung mit der belegten Taste und Breite samt Pfeil (BP-105.07).
         LinkButton(Left+Span-reach,162,reach,36,back,()=>App.SwitchTool("build"),size:16,control:"Zum Bauen",advice:"Zurück zur Bauplanung.");  // ↳ Rechtsbündig in der Titelzeile, ← zurück.
         string mode=App.EarthMode;  // ↳ Initialisiert mode mit App.EarthMode
         string[] modes=["raise","lower","level","smooth","target","reset"];  // ↳ Initialisiert modes mit ["raise","lower","level","smooth","target"…

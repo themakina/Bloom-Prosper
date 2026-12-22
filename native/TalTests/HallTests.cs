@@ -282,7 +282,15 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         reference.StudyCourse("first",true);Check(reference.Lesson?.Topic=="garden","Lektion neu starten");  // ↳ Ruft reference.StudyCourse auf
         Invalid(reference,w=>w.S.Guide!.Help!.Steps["first"]=99);  // ↳ Ruft Invalid auf
         Invalid(reference,w=>w.S.Guide!.Help!.Read.Add("unbekannt"));  // ↳ Ruft Invalid auf
-        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt");  // ↳ Gibt $"OK WEGWEISER · {topics.Count}… aus
+        // Anleitungen nennen Tasten über Platzhalter. Ohne Spieloberfläche gelten die Standardtasten, mit ihr die belegten (BP-105.07).
+        Check(Explanation.All.Values.All(e=>!e.Steps.Contains('{')&&!e.Risk.Contains('{'))&&  // ↳ Kein Platzhalter bleibt stehen.
+            Explanation.All["ego"].Steps.StartsWith("W geht in Blickrichtung, S zurück, A und D zur Seite.",StringComparison.Ordinal)&&  // ↳ Standardtasten der Ego-Ansicht.
+            Explanation.All["crew"].Steps.EndsWith("oder mit der Taste X.",StringComparison.Ordinal),"Standardtasten in den Anleitungen");  // ↳ Taste des Personals.
+        Explanation.Keys=id=>id=="up"?"O":null;  // ↳ Wie eine Spieloberfläche mit „Kamera vor“ auf O.
+        Check(Explanation.All["ego"].Steps.StartsWith("O geht in Blickrichtung, S zurück",StringComparison.Ordinal)&&  // ↳ Die belegte Taste steht im Text.
+            reference.Possibilities().Single(e=>e.Key=="ego").Detail.StartsWith("Gehe mit O, A, S und D ",StringComparison.Ordinal),"Belegte Taste in Anleitung und Möglichkeiten");  // ↳ Auch der Eintrag unter Möglichkeiten.
+        Explanation.Keys=null;  // ↳ Wieder ohne Spieloberfläche.
+        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt · Tasten nach Belegung");  // ↳ Meldet Themen, Kurse und die Tasten aus der Belegung (BP-105.07).
         HashSet<int> rotations=[];  // ↳ Initialisiert rotations mit []
         for(uint seed=1;seed<=200&&rotations.Count<4;seed++){  // ↳ Wiederholt den Schritt, solange seed<=200&&rotations.Count<4
             var v=Valley.Create(seed);var h=v.Hall;  // ↳ Initialisiert v mit Valley.Create(seed)

@@ -1,9 +1,23 @@
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed record Explanation(string Tags,string Steps,string Risk,string First,string Second)  // ↳ Definiert den Datensatz Explanation
+public sealed record Explanation(string Tags,string Lines,string Effects,string First,string Second)  // ↳ Schritte und Folgen als Vorlage, Platzhalter wie {ego} stehen für belegbare Tasten (BP-105.07).
 {  // ↳ Beginn von Explanation
-    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Steps+" "+Risk);  // ↳ Definiert die Eigenschaft Index vom Typ string
+    // Platzhalter nennen die Taste, die der Spieler unter F4 gewählt hat. Ohne Spieloberfläche, etwa im Kernlauf, gelten die Standardtasten.
+    // Bisher nannten die Anleitungen immer W, A, S, D, Y und X, auch wenn Gehen, Ego-Ansicht oder Personal auf anderen Tasten lagen (BP-105.07).
+    static readonly Dictionary<string,string> Standard=new(){["up"]="W",["down"]="S",["left"]="A",["right"]="D",["ccw"]="Q",["cw"]="E",  // ↳ Gehen und Drehen wie in Main.Bindings.
+        ["rise"]="↑",["lower"]="↓",["ego"]="Y",["track"]="F",["overview"]="Tab",["staff"]="X"};  // ↳ Blick, Ansichten und Personal.
+    public static IEnumerable<string> KeyIds=>Standard.Keys;  // ↳ Die Spielprobe vergleicht jede Standardtaste mit der Tastenübersicht.
+    public static Func<string,string?>? Keys {get;set;}  // ↳ Die Spieloberfläche liefert hier den Namen der belegten Taste.
+    static string Fill(string text,Func<string,string> name){  // ↳ Setzt die Tasten in einen Text ein.
+        if(!text.Contains('{'))return text;  // ↳ Die meisten Texte nennen keine Taste.
+        foreach(var id in Standard.Keys)text=text.Replace("{"+id+"}",name(id));  // ↳ Jeden bekannten Platzhalter ersetzen.
+        return text;  // ↳ Text mit Tasten.
+    }  // ↳ Ende von Fill
+    public static string Keyed(string text)=>Fill(text,id=>Keys?.Invoke(id)??Standard[id]);  // ↳ Belegte Taste, ohne Spieloberfläche die Standardtaste.
+    public string Steps=>Keyed(Lines);  // ↳ Schritte mit den belegten Tasten.
+    public string Risk=>Keyed(Effects);  // ↳ Folgen mit den belegten Tasten.
+    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Fill(Lines,id=>Standard[id])+" "+Fill(Effects,id=>Standard[id]));  // ↳ Die Suche findet die Standardtasten.
     public static readonly IReadOnlyDictionary<string,Explanation> All=Read();  // ↳ Initialisiert All mit Read()
     static Dictionary<string,Explanation> Read(){  // ↳ Definiert Read mit Rückgabetyp Dictionary<string,Explanation>
         using var stream=typeof(Explanation).Assembly.GetManifestResourceStream("Wegweiser.psv")!;  // ↳ Initialisiert stream mit typeof(Explanation).Assembly…
@@ -15,6 +29,8 @@ public sealed record Explanation(string Tags,string Steps,string Risk,string Fir
             if(a.Length!=5||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||a[4].Split(',') is not [var first,var second]||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls a.Length!=5||a.Any(string…
                first==second||!entries.TryAdd(a[0],new(a[1],a[2],a[3],first,second)))  // ↳ Verknüpft die Teilausdrücke mit ==
                 throw new InvalidDataException("Wegweiser · unvollständiges oder doppeltes Thema "+a[0]);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
+            if(Fill(a[2]+" "+a[3],id=>Standard[id]).Contains('{'))  // ↳ Ein unbekannter Platzhalter stünde im Spiel als Klammer da.
+                throw new InvalidDataException("Wegweiser · unbekannte Taste bei "+a[0]);  // ↳ Lehnt den Text ab.
         }  // ↳ Ende von while-Schleife
         foreach(var (key,value) in entries)  // ↳ Setzt Read fort
             if(!entries.ContainsKey(value.First)||!entries.ContainsKey(value.Second))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls !entries.ContainsKey(value.First…

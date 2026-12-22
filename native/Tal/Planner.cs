@@ -398,7 +398,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string[] warn=ZoneWarning==""?[]:[..Rows(ZoneWarning+".",Span,15)];  // ↳ Gemeinsamer Umbruch, lange Beetlisten laufen in weitere Zeilen. Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
         int dy=warn.Length==0?0:warn.Length*20+4;  // ↳ Ohne Warnung bleibt das Fenster wie bisher, mit Warnung rücken Speichern und Aufträge je Zeile 20 Punkte tiefer.
         bool idle=beds.Length==0&&group==null;  // ↳ Neue Zone ohne markierte Beete: Aufträge, Anzeigen, Morgenrunde und Auflösen hätten noch kein Ziel (BP-105.05).
-        Side("Mehrfachauswahl    /    "+App.Shortcut("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",(idle?540:587)+dy);  // ↳ Das Fenster wächst um die Warnung, ohne Auswahl endet es unter „Alle reifen“.
+        Side("Mehrfachauswahl    /    "+Bound("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",(idle?540:587)+dy);  // ↳ Das Fenster wächst um die Warnung, ohne Auswahl endet es unter „Alle reifen“. Der Kopf nennt die belegte Taste (BP-105.07).
         if(groups.Count>0){  // ↳ Blättern gibt es erst mit gespeicherten Zonen.
             Button(Left,222,86,37,"Vorige",()=>App.SelectGroup(groups[(idx<=0?groups.Count:idx)-1]));  // ↳ Wählt die vorige gespeicherte Zone, von der ersten aus die letzte.
             Button(Left+94,222,94,37,"Nächste",()=>App.SelectGroup(groups[(idx+1)%groups.Count]));  // ↳ Wählt die nächste gespeicherte Zone, nach der letzten wieder die erste.
@@ -530,7 +530,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var lake=App.Moving==0?S.Sites.Find(x=>x.Kind=="lake"):null;  // ↳ Nur bei neuen Bauten und wenn das Tal einen Dorfsee hat.
         Side("Hof   /   Bauplanung",lake!=null?"":App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Kopf mit Ort, Titel oder Verweis und Höhe je nach Bauart.
         // Der Weg zum Gelände ist ein Verweis rechts im Kopf, wie „Zum Bauen“ zurück. Vorher stand er dort als Platte (BP-105.05).
-        string terrain="Gelände   "+App.Shortcut("terrain");float reach=LinkFit(terrain,17);  // ↳ Beschriftung mit Taste und Breite samt Pfeil.
+        string terrain="Gelände   "+Bound("terrain");float reach=LinkFit(terrain,17);  // ↳ Beschriftung mit der belegten Taste und Breite samt Pfeil (BP-105.07).
         LinkButton(Left+Span-reach,161,reach,38,terrain,()=>App.Open("terrain"),size:17,control:"Gelände",advice:"Boden anheben, abtragen, einebnen oder glätten. Die Vorschau bleibt unverbindlich.");  // ↳ Rechtsbündig in der Titelzeile, ↗ hinüber zu den Erdarbeiten.
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…
@@ -631,7 +631,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string AreaText(int area)=>Measures.Show(area,Unit.SquareMetre);  // ↳ AreaText liefert Measures.Show(area,Unit.SquareMetre)
     void PlotPanel(){  // ↳ Definiert die Aktion PlotPanel
         var p=S.Land.Find(p=>p.Key==App.PlotKey);  // ↳ Initialisiert p mit S.Land.Find(p=>p.Key==App.PlotKey)
-        Side("Grundstücke   /   "+App.Shortcut("land"),"Hof erweitern",480);  // ↳ Ruft Side auf
+        Side("Grundstücke   /   "+Bound("land"),"Hof erweitern",480);  // ↳ Fensterkopf mit der belegten Taste der Grundstücke (BP-105.07).
         int area=FarmArea;  // ↳ Initialisiert area mit FarmArea
         T(AreaText(area),Left,245,Span,32,Green,false,true);  // ↳ Ruft T auf
         T("Dein Hof   ·   "+S.Name,Left,280,Span,18,Fade);  // ↳ Ruft T auf

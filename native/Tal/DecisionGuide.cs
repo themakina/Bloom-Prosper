@@ -64,7 +64,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "construction" or "lighting"=>$"Kiesweg je m² {Euro.Show(Spec.All["path"].Price)}, Leuchte {Euro.Show(Spec.All["lamp"].Price)}. Vor dem Bau Zugang und Endpreis prüfen.",  // ↳ Ergänzt Paragraph um "construction" or…
             "inventory" or "night" or "rest"=>TermContext("stock"),  // ↳ Für "inventory" or "night" or… gilt TermContext("stock")
             "supplies" or "checkout"=>TermContext("shopping_walk"),  // ↳ Für "supplies" or "checkout" gilt TermContext("shopping_walk")
-            "camera"=>$"Zoom · {App.Shortcut("in")} / {App.Shortcut("out")}    Drehen · {App.Shortcut("ccw")} / {App.Shortcut("cw")}    Übersicht · {App.Shortcut("overview")}.",  // ↳ Für "camera" gilt $"Zoom · {App.Shortcut("in")} / {App…
+            "camera"=>$"Zoom · {Bound("in")} / {Bound("out")}    Drehen · {Bound("ccw")} / {Bound("cw")}    Übersicht · {Bound("overview")}.",  // ↳ Belegte Tasten mit den Zeichen der Tastenübersicht, etwa Bild↑ statt Pageup (BP-105.07).
             "chain"=>ChainCosts(),  // ↳ Für "chain" gilt ChainCosts()
             _=>TermContext(key)  // ↳ Für _ gilt TermContext(key)
         };  // ↳ Ende von CurrentCosts
