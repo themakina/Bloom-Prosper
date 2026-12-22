@@ -80,6 +80,8 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 | Namen zum Nachschlagen | 302 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
 
+> **In Entwicklung auf main** · Mit Rose, Lilie, Zinnie, Schmuckkörbchen, Aubergine, Lauch, Pastinake, Schwarzwurzel und Radicchio zählt das Pflanzenbuch 344 Namen, davon 335 Pflanzenbegriffe. 52 Namen haben ein eigenes Spielprofil, darunter 44 Beetkulturen und 8 Obstarten, und 292 dienen zum Nachschlagen. Über 68 Saatgutnamen gelangst du zu 27 Grundkulturen. Die Aubergine findest du auch als Melanzani, die Sorten Black Beauty und Pinstripe F1 führen zu ihrer Saat. Den Lauch findest du auch als Porree. Blaugrüner Winter führt zur Lauchsaat, Halblange Weiße zur Pastinakensaat, Einjährige Riesen zur Schwarzwurzelsaat und Di Treviso zur Radicchiosaat. Lauch und Pastinake belegt jetzt auch das Saatgut im Handel, nicht mehr nur der ursprüngliche Auftrag.
+
 Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank.
 
 **Sicherheit.** Das Pflanzenbuch ist eine Spielhilfe. Verwende es weder zur Bestimmung noch als Empfehlung zum Verzehr. Eine fehlende Warnung sagt nichts über die Sicherheit einer Art aus. Unter **Giftwarnungen** findest du beispielsweise die rohe Buschbohne, den Fliegenpilz und die Frühjahrslorchel. Isländisch Moos steht unter **Flechten**.

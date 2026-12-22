@@ -1117,6 +1117,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-obi2191116308741"></a>
 **flora:obi2191116308741** · <https://www.obi.de/p/2191116308741/duerr-samen-mini-butternut-kuerbis-tiana-f1-saatgut>
 
+<a id="flora-obi2191116308901"></a>
+**flora:obi2191116308901** · <https://www.obi.de/p/2191116308901/duerr-samen-lauch-blaugruener-winter-saatgut>
+
 <a id="flora-obi2191116309069"></a>
 **flora:obi2191116309069** · <https://www.obi.de/p/2191116309069/duerr-samen-winterrettich-runder-schwarzer-saatgut>
 
@@ -1134,6 +1137,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-obi2191116310539"></a>
 **flora:obi2191116310539** · <https://www.obi.de/p/2191116310539/duerr-samen-schalerbsen-blauschwokker-saatgut>
+
+<a id="flora-obi2191116311109"></a>
+**flora:obi2191116311109** · <https://www.obi.de/p/2191116311109/duerr-samen-pastinaken-halblange-weisse-saatgut>
 
 <a id="flora-obi2191116311987"></a>
 **flora:obi2191116311987** · <https://www.obi.de/p/2191116311987/duerr-samen-chrysanthemum-indicum-winteraster-saatgut>

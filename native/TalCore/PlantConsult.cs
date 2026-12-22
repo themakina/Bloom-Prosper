@@ -34,7 +34,10 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("potato","kartoffel"),("celery","sellerie"),("mint","minze"),  // ↳ Ergänzt das Feld Varieties
         ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne"),  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
         ("romanesco","romanesco"),("oilradish","oelrettich"),("phacelia","phacelia"),("phacelia","bienenfreund"),  // ↳ Erkennt die Kulturen zur Kohlpause in Beetfragen.
-        ("rose","rosen"),("rose","edelrose"),("lily","lilie"),("zinnia","zinnie"),("cosmos","schmuckkörbchen"),("cosmos","kosmee")  // ↳ „rosen“ statt „rose“, damit eine Salatrosette beim Salat bleibt.
+        ("rose","rosen"),("rose","edelrose"),("lily","lilie"),("zinnia","zinnie"),("cosmos","schmuckkörbchen"),("cosmos","kosmee"),  // ↳ „rosen“ statt „rose“, damit eine Salatrosette beim Salat bleibt.
+        ("aubergine","aubergin"),("aubergine","melanzan"),("aubergine","eierfrucht"),  // ↳ Aubergine heißt auch Melanzani oder Eierfrucht.
+        ("leek","lauch"),("leek","porree"),("onion","lauchzwiebel"),("parsnip","pastinak"),  // ↳ Lauch heißt auch Porree. Schnittlauch, Knoblauch und Lauchzwiebel sind länger und gehen dem Lauch vor.
+        ("scorzonera","schwarzwurzel"),("radicchio","radicchio")  // ↳ Schwarzwurzel und Radicchio haben eigene Beete.
     ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.

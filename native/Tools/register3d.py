@@ -1548,6 +1548,21 @@ PROBE_TYPES.update(Rasenkern="Kern", Rasenspiel="Spiel")  # ↳ Trennt Wiesenras
 EVIDENCE.update(Rasenkern="Grasnarbe abgetragen und nach sechs Nächten kahl, Spielrasen nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat, Keimen bis zur geschlossenen Narbe, Tritt, Licht und dunkle Stellen", Rasenspiel="Wiesenpinsel mit Abtragen und Spielrasen über Mehr → Rasen mähen, Preis vor dem Klick, nach Laden gleich")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
 
 
+# BP-035.55: Aubergine als Beetkultur. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Auberginekern="Aubergine-Linux", Auberginespiel="Aubergine-Linux")  # ↳ Beide Belege gehören zum Lauf mit der Aubergine.
+PROBE_TYPES.update(Auberginekern="Kern", Auberginespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche vom Beetbild.
+EVIDENCE.update(Auberginekern="Art, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Auberginespiel="Beetdeckung der Aubergine im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-035.56: Lauch und Pastinake als Wintergemüse. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Wintergemuesekern="Wintergemuese-Linux", Wintergemuesespiel="Wintergemuese-Linux")  # ↳ Beide Belege gehören zum Lauf mit Lauch und Pastinake.
+PROBE_TYPES.update(Wintergemuesekern="Kern", Wintergemuesespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
+EVIDENCE.update(Wintergemuesekern="Arten mit Saatgutbeleg, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Wintergemuesespiel="Beetdeckung von Lauch und Pastinake im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-035.57: Schwarzwurzel und Radicchio. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Schwarzwurzelkern="Schwarzwurzel-Linux", Schwarzwurzelspiel="Schwarzwurzel-Linux")  # ↳ Beide Belege gehören zum Lauf mit Schwarzwurzel und Radicchio.
+PROBE_TYPES.update(Schwarzwurzelkern="Kern", Schwarzwurzelspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
+EVIDENCE.update(Schwarzwurzelkern="Arten, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Schwarzwurzelspiel="Beetdeckung von Schwarzwurzel und Radicchio im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

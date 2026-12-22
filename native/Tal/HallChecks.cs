@@ -108,7 +108,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(picture!=null&&picture!=fallback&&picture.GetWidth()>0&&seen.Add(picture)&&  // ↳ Die Bilder zweier Kulturen dürfen nicht auf dieselbe Vorlage zurückfallen.
                 picture==World.Centre.PrintedSeed("bulk."+seed.Key),"Eindeutiges Saatbild für "+seed.Key);  // ↳ Einzelportion und Sechserpack müssen dagegen zusammenpassen.
         }  // ↳ Bis hierher ist kein Einkauf erfolgt.
-        Must(seen.Count>=35&&Valley.RangeGoods.ContainsKey("paprika")&&Valley.RangeGoods.ContainsKey("chili")&&Valley.RangeGoods.ContainsKey("phacelia"),"Alle 35 Kulturmotive einschließlich Paprika, Chili und der Gründüngung");  // ↳ Ein verkleinertes Sortiment darf die Prüfung nicht abkürzen.
+        Must(seen.Count>=44&&Valley.RangeGoods.ContainsKey("paprika")&&Valley.RangeGoods.ContainsKey("aubergine")&&Valley.RangeGoods.ContainsKey("radicchio")&&Valley.RangeGoods.ContainsKey("rose")&&Valley.RangeGoods.ContainsKey("phacelia"),"Alle 44 Kulturmotive einschließlich Paprika, Aubergine, Wintergemüse, Schnittblumen und Gründüngung");  // ↳ Ein verkleinertes Sortiment darf die Prüfung nicht abkürzen.
         var pea=World.Centre.PrintedSeed("pea");decimal cash=V.F.Money;  // ↳ Hält Vorlage und Hofkasse für die Rückkehr fest.
         Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Wechselt über den Handel zu den Artikeln.
         var search=Ui.Widget<LineEdit>("retail.search");  // ↳ Nutzt dieselbe Suche wie beim Einkauf.

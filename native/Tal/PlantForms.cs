@@ -534,6 +534,24 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         Stalk(bend,end,.0072f*g,.0012f*g,colour,false,2);  // ↳ Spitz zulaufender unterer Teil.
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall
+                case "leek":  // ↳ Lauch: ein dicker weißer Schaft trägt die Blätter.
+                    Stalk(p,p+Up*(.11f*g),.02f*g,.017f*g,Tint(new("e6ead0"),Rand(.95f,1.04f)),false,2);  // ↳ Weißer Schaft aus Blattscheiden.
+                    Stalk(p+Up*(.11f*g),p+Up*(.15f*g),.017f*g,.014f*g,new("8aa86a"),false,2);  // ↳ Hellgrüner Übergang zu den Blättern.
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "parsnip":Bulb(p+Up*(.006f*g),Up,.034f*g,.024f*g,new("e6d9b0"),8,4,0,.04f);break;  // ↳ Pastinake: die cremeweiße Schulter der Wurzel schaut aus dem Boden.
+                case "scorzonera":Bulb(p+Up*(.004f*g),Up,.018f*g,.016f*g,new("3b2e26"),8,4,0,.04f);break;  // ↳ Schwarzwurzel: eine schlanke, dunkle Wurzelschulter am Boden.
+                case "radicchio":Bulb(p+Up*(.035f*g),Up,.05f*g,.045f*g,Tint(new("8c2440"),Rand(.94f,1.05f)),10,5,0,.04f);break;  // ↳ Radicchio: ein fester, weinroter Kopf in der Rosette.
+                case "aubergine":  // ↳ Aubergine: zwei schwere, längliche Früchte hängen an den unteren Trieben.
+                    for(int j=0;j<2;j++){  // ↳ Je eine Frucht am ersten und dritten Trieb der Kräuterform.
+                        var shoot=Dir(angle+Step*(j*2));  // ↳ Richtung des Triebs wie in Herb.
+                        var tip=p+(Up*(.42f-.092f*j)+shoot*(.05f+.058f*j))*(s*size);  // ↳ Spitze desselben Triebs.
+                        var knot=p.Lerp(tip,.55f)+shoot*(.02f*g);  // ↳ Ansatz der Frucht am Trieb.
+                        var axis=(shoot*.3f-Up).Normalized();  // ↳ Die schwere Frucht hängt fast senkrecht.
+                        bool ripe=stage==4;  // ↳ Erst die reife Pflanze trägt glänzend violette Früchte.
+                        Bulb(knot+axis*(.008f*g),axis,.016f*g,.012f*g,new("4f7a32"),6,3,0,.06f);  // ↳ Grüner Kelch über der Frucht.
+                        Stalk(knot+axis*(.012f*g),knot+axis*(.1f*g),.022f*g,.03f*g,Tint(new(ripe?"4a2448":"6a4a78"),Rand(.92f,1.06f)),false,2);  // ↳ Länglicher Fruchtkörper, unten dicker.
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
             }  // ↳ Ende von Fallunterscheidung für key
         }  // ↳ Ende von CatalogueForm
     }  // ↳ Ende von Geometry
@@ -576,5 +594,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         if(key=="paprika"){Stroke(-1,-4,2,-11,5,"4f7a32");Dot(0,12,18,"c8321e");Dot(-7,5,6,"e8664f");}  // ↳ Eine rote Paprikafrucht vor den Blättern unterscheidet sie vom Basilikum.
         if(key=="chili")for(int k=-1;k<=1;k+=2)Stroke(11*k,-6,17*k,30,7,"b3201b");  // ↳ Zwei rote Schoten unterscheiden das Chili von Paprika und Basilikum.
+        if(key=="aubergine"){Stroke(0,-2,0,40,19,"4a2448");Dot(0,-4,8,"4f7a32");}  // ↳ Eine längliche, violette Frucht mit grünem Kelch unterscheidet die Aubergine.
+        if(key=="leek"){Stroke(0,40,0,8,15,"e6ead0");Stroke(0,8,0,-6,12,"8aa86a");}  // ↳ Ein dicker weißer Schaft unterscheidet den Lauch vom Schnittlauch.
+        if(key=="parsnip"){Stroke(0,30,0,56,13,"e6d9b0");Dot(0,32,12,"efe5c4");}  // ↳ Eine cremeweiße Wurzel unter den Blättern unterscheidet die Pastinake vom Spinat.
+        if(key=="scorzonera")Stroke(0,30,0,60,8,"3b2e26");  // ↳ Eine schlanke, dunkle Wurzel unterscheidet die Schwarzwurzel.
+        if(key=="radicchio"){Dot(0,14,24,"8c2440");Stroke(0,30,0,2,3,"eadfe2");}  // ↳ Ein weinroter Kopf mit heller Rippe unterscheidet den Radicchio.
     }  // ↳ Ende von GardenIcon
 }  // ↳ Ende von Hud

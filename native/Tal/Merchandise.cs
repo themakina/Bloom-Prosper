@@ -94,6 +94,33 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 Leaf("M34 60Q36 47 44 43Q56 43 58 33Q48 33 42 39Q44 29 52 23Q42 21 36 33L34 60Z")+Line(dark,"M32 60L32 27Q32 15 42 11Q50 9 50 17")+  // ↳ Rechts ein zweites Blatt, der Blütenstand rollt sich ein.
                 "<circle cx='32' cy='27' r='3.4' fill='#7b78d6'/><circle cx='33' cy='20' r='3.4' fill='#8f8ce0'/><circle cx='37' cy='14' r='3.4' fill='#7b78d6'/>"+  // ↳ Blauviolette Blüten entlang der Wickel.
                 "<circle cx='43' cy='11' r='3.2' fill='#8f8ce0'/><circle cx='48' cy='12' r='3' fill='#7b78d6'/><circle cx='50' cy='17' r='2.6' fill='#a9a6ec'/>",  // ↳ Die jüngsten Blüten sitzen am eingerollten Ende.
+            "aubergine"=>Line(dark,"M17 17L9 7")+Paint("3d1f4a","M20 22Q34 14 48 30Q60 48 46 56Q34 62 24 48Q14 34 20 22Z")+  // ↳ Längliche, dunkelviolette Aubergine am kurzen Stiel.
+                Paint("5b3470","M24 26Q34 20 44 32Q52 44 44 50Q36 54 28 44Z")+Line("9a7ab0","M28 30Q34 26 40 31")+  // ↳ Glanzlicht auf der glatten Schale.
+                Leaf("M13 21L21 13L31 17L27 23L19 29Z")+Line(dark,"M18 22L25 19"),  // ↳ Grüner Kelch über der Schulter der Frucht.
+            "leek"=>Leaf("M27 33L13 3L21 5L31 31Z")+Leaf("M37 33L51 3L43 5L33 31Z")+Paint(dark,"M30 33L29 1L35 3L35 33Z")+  // ↳ Breite Lauchblätter fächern sich aus dem Schaft.
+                Paint("eef0dc","M26 60L26 32L38 32L38 60Q32 63 26 60Z")+Paint("b7d08a","M26 32L38 32L38 38L26 38Z")+  // ↳ Weißer Schaft mit grünem Übergang.
+                Line("c9c7b0","M28 60L26 63M32 61L32 64M36 60L38 63"),  // ↳ Kurze Wurzeln am Fuß der Stange.
+            "parsnip"=>Leaf("M30 21Q22 9 14 6Q15 17 30 23Z")+Leaf("M34 21Q40 7 50 4Q51 17 34 23Z")+Vein("M30 21L18 9M34 21L46 8")+  // ↳ Gefiedertes Laub über der Rübe.
+                Paint("e8dcb0","M22 21Q32 16 42 21L34 58Q32 62 30 58Z")+  // ↳ Cremeweiße, spitz zulaufende Pastinake.
+                Line("b8a878","M27 30L31 31M33 38L36 38M29 44L32 45M31 51L33 52"),  // ↳ Feine Querringe auf der Schale.
+            "scorzonera"=>Leaf("M30 23L20 3L26 5L32 21Z")+Leaf("M34 23L46 5L40 5L32 21Z")+  // ↳ Schmale, grasartige Blätter.
+                Paint("2a2420","M28 23L36 23L34 60Q32 63 30 60Z")+Line("5a5048","M31 32L30 34M34 40L35 42M31 48L30 50")+  // ↳ Lange schwarze Wurzel mit feinen Rissen.
+                "<circle cx='14' cy='14' r='5.5' fill='#f2c537'/><circle cx='14' cy='14' r='2' fill='#c99a1c'/>",  // ↳ Gelbe Korbblüte der Schwarzwurzel.
+            "radicchio"=>Paint("6b1430","M10 38Q8 18 32 14Q56 18 54 38Q52 56 32 58Q12 56 10 38Z")+  // ↳ Runder, dunkelroter Kopf.
+                Paint("9a2246","M16 38Q16 24 32 20Q48 24 48 38Q46 50 32 52Q18 50 16 38Z")+  // ↳ Hellere innere Blätter.
+                Line("f2e6ea","M32 56L32 22M32 40L20 28M32 40L44 28M32 48L22 42M32 48L42 42"),  // ↳ Weiße Blattrippen kennzeichnen den Radicchio.
+            "rose"=>Line(dark,"M32 34L30 62")+Leaf("M30 50Q18 44 13 52Q22 58 30 53Z")+Leaf("M31 45Q42 38 49 44Q42 52 31 48Z")+  // ↳ Stiel mit zwei Rosenblättern.
+                Paint("a3172d","M32 6Q50 8 50 22Q50 36 32 38Q14 36 14 22Q14 8 32 6Z")+Paint("d6334a","M32 12Q44 14 44 23Q42 32 32 32Q22 32 20 23Q22 14 32 12Z")+  // ↳ Gefüllte rote Blüte.
+                Line("7a0f22","M26 20Q32 14 38 20Q36 28 30 26Q28 22 32 21"),  // ↳ Die eingerollten inneren Blütenblätter.
+            "lily"=>Line(dark,"M32 62L32 24")+Leaf("M32 52Q20 48 15 38Q26 40 32 47Z")+Leaf("M32 44Q44 40 49 30Q38 32 32 39Z")+  // ↳ Hoher Stiel mit schmalen Blättern.
+                Paint("f7f4ea","M30 26Q22 16 8 14Q14 8 24 10Q28 4 32 2Q36 4 40 10Q50 8 56 14Q42 16 34 26Z")+  // ↳ Weiße Trichterblüte der Madonnenlilie.
+                Line("d9d2bc","M32 24L32 6M30 22L16 12M34 22L48 12")+Line("e2a92a","M32 20L27 10M32 20L37 10"),  // ↳ Blütenadern und gelbe Staubgefäße.
+            "zinnia"=>Line(dark,"M32 36L32 62")+Leaf("M32 53Q20 51 15 43Q26 43 32 49Z")+  // ↳ Kräftiger Stiel mit einem Blatt.
+                Paint("e0584a","M32 6L38 14L48 10L46 20L56 24L48 30L54 38L44 38L40 48L32 42L24 48L20 38L10 38L16 30L8 24L18 20L16 10L26 14Z")+  // ↳ Äußerer Kranz der gefüllten Zinnie.
+                Paint("f08a5d","M32 14L36 20L42 18L41 24L47 27L41 30L43 35L37 34L34 40L32 36L30 40L27 34L21 35L23 30L17 27L23 24L22 18L28 20Z")+"<circle cx='32' cy='27' r='4' fill='#e9c53a'/>",  // ↳ Innerer Kranz und gelbe Mitte.
+            "cosmos"=>Line(dark,"M32 34L32 62M32 50L18 40M32 46L46 38")+Line(lime,"M20 42L16 38M24 44L22 40M44 40L48 36M40 42L42 38")+  // ↳ Fein gefiederte Blätter des Schmuckkörbchens.
+                Paint("e58bbd","M32 6Q38 14 32 26Q26 14 32 6ZM52 16Q46 24 34 27Q42 16 52 16ZM56 34Q46 36 35 30Q46 26 56 34ZM44 50Q36 42 33 31Q42 38 44 50ZM20 50Q22 38 31 31Q28 42 20 50ZM8 34Q16 26 29 30Q18 36 8 34ZM12 16Q22 16 30 27Q18 24 12 16Z")+  // ↳ Acht rosafarbene Zungenblüten.
+                "<circle cx='32' cy='28' r='4.5' fill='#e8b52c'/>",  // ↳ Gelbe Scheibe in der Blütenmitte.
             _=>""  // ↳ Neue Kulturarten brauchen eine eigene Zeichnung und fallen bei der Sortimentsprüfung auf.
         };  // ↳ Die Karten der ursprünglichen Kulturen werden separat eingelesen.
     }  // ↳ Jede Zeichnung gehört eindeutig zu einem Saatgut.
@@ -221,7 +248,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 "kale"=>"3c7357","cucumber"=>"4d7d3b","onion"=>"c79a52","garlic"=>"b9ad97","lambslettuce"=>"6c9a48",  // ↳ Für "kale" gilt "3c7357"
                 "parsley"=>"3f8a3c","fennel"=>"9fbf6b","broccoli"=>"3f6e3a","watermelon"=>"d2464f","broadbean"=>"8fa35a",  // ↳ Für "parsley" gilt "3f8a3c"
                 "potato"=>"a87f4a","celery"=>"b5b47a","mint"=>"4fa585","rose"=>"b5304b","lily"=>"d9cfae","zinnia"=>"d1314f","cosmos"=>"e27fb0",  // ↳ Für "potato" gilt "a87f4a", Schnittblumen tragen ihre Blütenfarbe
-                "paprika"=>"c8321e","chili"=>"a8231a",  // ↳ Paprika und Chili tragen ein kräftiges Rot auf der Saattüte.
+                "paprika"=>"c8321e","chili"=>"a8231a","aubergine"=>"4b2a4f",  // ↳ Paprika und Chili tragen ein kräftiges Rot, die Aubergine ein dunkles Violett auf der Saattüte.
+                "leek"=>"4f7d4a","parsnip"=>"d6c79a","scorzonera"=>"5a4a3e","radicchio"=>"8c2440",  // ↳ Lauch Blaugrün, Pastinake Creme, Schwarzwurzel Dunkelbraun, Radicchio Weinrot auf der Saattüte.
                 "romanesco"=>"8fb446","oilradish"=>"7f9c5a","phacelia"=>"6f72c4",_=>"4e984e"});  // ↳ Romanesco, Ölrettich und Phacelia bekommen eigene Tüten
             float d=bulk?.143f:.034f;  // ↳ Initialisiert d mit je nach bulk entweder .143f oder .034f
             Box(0,.133f,-d*.5f,.175f,.264f,d,bulk?new("b89363"):paper,Coat.Linen);  // ↳ Ruft Box auf

@@ -556,6 +556,61 @@ saat.chili · Saatportion · Katalogisiert · Datenstruktur vollständig · Simu
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · chili
 
+<a id="saat.aubergine"></a>
+## Aubergine · Saatgut
+
+saat.aubergine · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+15,20 € je Portion. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Aubergine](flora.md#fl-008) · [Aubergine](ware.md#ware.aubergine)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · aubergine
+
+<a id="saat.leek"></a>
+## Lauch · Saatgut
+
+saat.leek · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,80 € je Portion. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
+
+**Siehe auch** [Lauch](flora.md#fl-113) · [Lauch](ware.md#ware.leek)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · leek
+
+<a id="saat.parsnip"></a>
+## Pastinake · Saatgut
+
+saat.parsnip · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,60 € je Portion. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
+
+**Siehe auch** [Pastinake](flora.md#fl-144) · [Pastinake](ware.md#ware.parsnip)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · parsnip
+
+<a id="saat.scorzonera"></a>
+## Schwarzwurzel · Saatgut
+
+saat.scorzonera · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,20 € je Portion. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
+
+**Siehe auch** [Schwarzwurzel](flora.md#fl-178) · [Schwarzwurzel](ware.md#ware.scorzonera)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · scorzonera
+
+<a id="saat.radicchio"></a>
+## Radicchio · Saatgut
+
+saat.radicchio · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,20 € je Portion. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
+
+**Siehe auch** [Radicchio](flora.md#fl-282) · [Radicchio](ware.md#ware.radicchio)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · radicchio
+
 <a id="saat.romanesco"></a>
 ## Romanesco · Saatgut
 

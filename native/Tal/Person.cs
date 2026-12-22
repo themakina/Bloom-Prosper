@@ -501,16 +501,19 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);  // ↳ Ruft lot.Rod auf
                     if(item!="chive")lot.Dot(item=="kale"?"346346":"649240",x+t*17,y+74,z+t*8,21,34,11);  // ↳ Ruft lot.Dot auf, falls item!="chive"
                 }  // ↳ Ende von Zählschleife
-            }else if(item=="carrot"){  // ↳ Ende von Bedingung item is "chard" or "basil" or…
-                lot.Rod("df8938",new(x,y-18,z-17),new(x+12,y+64,z+26),8,22);  // ↳ Ruft lot.Rod auf
+            }else if(item is "carrot" or "parsnip" or "scorzonera"){  // ↳ Möhre, Pastinake und Schwarzwurzel liegen als Wurzel mit grünem Schopf im Korb.
+                lot.Rod(item switch{"parsnip"=>"e6d9b0","scorzonera"=>"3b2e26",_=>"df8938"},new(x,y-18,z-17),new(x+12,y+64,z+26),8,item switch{"parsnip"=>26,"scorzonera"=>14,_=>22});  // ↳ Die Pastinake ist cremeweiß und breit, die Schwarzwurzel dunkel und schlank.
                 lot.Dot("629545",x+16,y+90,z+38,21,32,14);  // ↳ Ruft lot.Dot auf
+            }else if(item=="leek"){  // ↳ Lauch liegt als Stange mit weißem Schaft und grünen Blättern im Korb.
+                lot.Rod("e9ecd6",new(x,y-18,z-17),new(x+10,y+44,z+14),13,13);  // ↳ Weißer Schaft.
+                lot.Rod("4f7d4a",new(x+10,y+44,z+14),new(x+20,y+92,z+40),12,7);  // ↳ Blaugrüne Blätter am oberen Ende.
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"
-                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",  // ↳ Gemüsepaprika liegt reif und rot im Korb.
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e","aubergine"=>"4a2448","radicchio"=>"8c2440",  // ↳ Gemüsepaprika liegt reif und rot, die Aubergine dunkelviolett im Korb.
                     "romanesco"=>"9cc04f",_=>"bf3d5a"};  // ↳ Romanesco liegt hellgrün auf dem Stand
                 float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"romanesco"=>38,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
-                    "tomato"=>37,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate.
+                    "tomato"=>37,"radicchio"=>40,"aubergine"=>36,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate, die Aubergine liegt dazwischen.
                 lot.Dot(colour,x,y,z,r,r*.91f,r);  // ↳ Ruft lot.Dot auf
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);  // ↳ Ruft lot.Dot auf
             }  // ↳ Ende von Alternativzweig

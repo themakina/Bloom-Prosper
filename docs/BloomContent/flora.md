@@ -80,13 +80,13 @@ Cynara cardunculus · Asteraceae
 <a id="fl-008"></a>
 ## Aubergine
 
-FL-008 · Art · Katalogisiert
+FL-008 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Solanum melongena · Solanaceae · Melanzani
+Solanum melongena · Solanaceae · Melanzani · Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
 
-**Siehe auch** [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
+**Siehe auch** [Aubergine](ware.md#ware.aubergine) · [Aubergine · Saatgut](saat.md#saat.aubergine) · [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · aubergine
 
 <a id="fl-009"></a>
 ## Avocado
@@ -1071,13 +1071,13 @@ Galium verum · Rubiaceae
 <a id="fl-113"></a>
 ## Lauch
 
-FL-113 · Art · Katalogisiert
+FL-113 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium ampeloprasum · Amaryllidaceae · Porree
+Allium ampeloprasum · Amaryllidaceae · Porree · Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
 
-**Siehe auch** [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
+**Siehe auch** [Lauch](ware.md#ware.leek) · [Lauch · Saatgut](saat.md#saat.leek) · [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116308901](Quellen.md#flora-obi2191116308901) · PlantBook · leek
 
 <a id="fl-114"></a>
 ## Lavendel
@@ -1360,13 +1360,13 @@ Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten 
 <a id="fl-144"></a>
 ## Pastinake
 
-FL-144 · Art · Katalogisiert
+FL-144 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Pastinaca sativa · Apiaceae
+Pastinaca sativa · Apiaceae · Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
 
-**Siehe auch** [Halblange Weiße](sort.md#sort.halblangeweisse)
+**Siehe auch** [Pastinake](ware.md#ware.parsnip) · [Pastinake · Saatgut](saat.md#saat.parsnip) · [Halblange Weiße](sort.md#sort.halblangeweisse)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116311109](Quellen.md#flora-obi2191116311109) · PlantBook · parsnip
 
 <a id="fl-145"></a>
 ## Petersilie
@@ -1696,13 +1696,13 @@ Galanthus · Amaryllidaceae · Gattung. Die Referenz beschreibt das Kleine Schne
 <a id="fl-178"></a>
 ## Schwarzwurzel
 
-FL-178 · Art · Katalogisiert
+FL-178 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Scorzonera hispanica · Asteraceae
+Scorzonera hispanica · Asteraceae · Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
 
-**Siehe auch** [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
+**Siehe auch** [Schwarzwurzel](ware.md#ware.scorzonera) · [Schwarzwurzel · Saatgut](saat.md#saat.scorzonera) · [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · scorzonera
 
 <a id="fl-179"></a>
 ## Seifenrinde
@@ -2625,13 +2625,13 @@ Zea mays · Poaceae · Popcornmais
 <a id="fl-282"></a>
 ## Radicchio
 
-FL-282 · Kulturform · Katalogisiert
+FL-282 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cichorium intybus · Asteraceae
+Cichorium intybus · Asteraceae · Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
 
-**Siehe auch** [Di Treviso](sort.md#sort.ditreviso)
+**Siehe auch** [Radicchio](ware.md#ware.radicchio) · [Radicchio · Saatgut](saat.md#saat.radicchio) · [Di Treviso](sort.md#sort.ditreviso)
 
-**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863)
+**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863) · PlantBook · radicchio
 
 <a id="fl-283"></a>
 ## Romanasalat
