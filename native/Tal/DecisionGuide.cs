@@ -9,6 +9,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int advicePage;  // ↳ Legt advicePage vom Typ int an
     bool customize;  // ↳ Legt customize vom Typ bool an
     string decision="",outcome="",remedy="",pinText="",pinKey="";  // ↳ Legt decision, outcome, remedy, pinText, pinKey vom Typ string an
+    internal string GuideOutcome=>outcome;  // ↳ Die Spielprobe liest die Folgen der offenen Hilfe unter „Kosten und Folgen“.
     float? lessonDistance,lessonYaw;  // ↳ Legt lessonDistance, lessonYaw vom Typ float? an
     void Paragraph(string text,float x,float y,float width,Color color,int max,int size=17,int step=23){  // ↳ Definiert die Aktion Paragraph
         var lines=Rows(text,width,size);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl (BP-105.06).
