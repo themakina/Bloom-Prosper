@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Seitenfenster ohne leeren Boden
+
+[Spielcode de1c120c770c](https://github.com/themakina/Bloom-Prosper/commit/de1c120c770c1704ea6af027108b9450dbbed69140306cc947e3dcf95d27e3ea) · [Prüfstand 0ba6391510c6](https://github.com/themakina/Bloom-Prosper/commit/0ba6391510c613eaa7a18508add0ac1fdf874a7a809cbd5677478a1a1e217b34) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik7-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik7-Linux.txt 'Seitenfenster ohne leeren Boden: Regel Leerer Fensterboden, Hof erweitern und Regenstation enden unter ihrem Inhalt, Bodenreserve im Beetfenster auch unter Glas und bei Regen mit Wert'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. „Hof erweitern“ ohne kaufbare Fläche endete rund 210 Punkte unter seinem Hinweis, das Beetfenster eines Gewächshausbeets zeigte „Unter Glas · kein direkter Regen“ über einem Balken ohne Zahl (BP-105.05, BP-105.06, BP-010.01).
+
+- **Neue Regel „Leerer Fensterboden“.** `FinishPanel` misst in Proben mit `PaneFloor` die Unterkante des untersten Inhalts im offenen Seitenfenster: Zeilen, Flächen und Kästen seit `StartPanel`, deren Mitte im Fenster liegt. Endet das Fenster mehr als 90 Punkte darunter, meldet `LintFaces` „Leerer Fensterboden“ mit Ansicht und Höhe. Große Fenster, eingeklappte Seitenfenster und Balken unter 16 Punkten Höhe zählen nicht.
+- **Erhebung.** Ein voller Spiellauf mit der Regel ohne Abbruch fand drei Zustände: „Hof erweitern“ ohne Auswahl und an einer Fläche ohne Verkauf mit 110 und 111 Punkten, die Regenstation ohne Station mit 132 Punkten. „Hof erweitern“ ohne freie Fläche erreicht der Lauf sonst nicht.
+- **Fensterhöhen.** „Hof erweitern“ ist ohne freie Fläche 300, ohne Auswahl und an einer Fläche ohne Verkauf 400 Punkte hoch, mit Kaufangebot wie bisher 480. Die Regenstation ohne Station ist 480 statt 582 Punkte hoch, mit Station bleibt sie bei 630. Jedes dieser Fenster endet rund 30 Punkte unter seinem Inhalt.
+- **Hof ohne freie Fläche.** `OK HOF` gibt jede freie Fläche dem Hof, ohne Buchung, und prüft, dass „Hof erweitern“ höchstens 60 Punkte unter dem Hinweis endet. `LoadWorld` stellt den Stand danach wieder her.
+- **Bodenreserve.** Über dem Balken im Beetfenster steht auch unter Glas und bei Regen ihr Wert: „Unter Glas ohne Regen · Bodenreserve 100 %“ statt „Unter Glas · kein direkter Regen“, „Regen bewässert · Bodenreserve 63 %“ statt „Durch Regen bewässert“. `WaterSource` liefert den Text, `Held` schreibt ihn nur bei neuem Wert. `OK LESBARKEIT` prüft beide Fassungen und die Breite in 16 Punkten.
+- **Gegenproben.** Mit den alten Höhen scheitert `--tal-check --tal-schalter` an „Leerer Fensterboden · land“ mit 108 bis 111 Punkten. Mit der alten Glasfassung scheitert `--tal-check --tal-lesbar` an „Wasserquelle mit Bodenreserve · Unter Glas · kein direkter Regen“. Die Erhebung mit der Regel ohne Abbruch meldete mit der alten Höhe außerdem die Regenstation ohne Station mit 132 Punkten.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik6-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK HOF` prüft zusätzlich „Hof erweitern“ ohne freie Fläche mit 31 Punkten unter dem Hinweis, `OK LESBARKEIT` die Bodenreserve unter Glas und bei Regen. Die Regelprüfung meldet in keinem Fenster einen leeren Fensterboden. `OK HILFEZIELE` und der Leerlauf im Hofalltag bleiben gleich.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Spiellogik beim Durchspielen mit Steuern in „Heute am Hof“
 
 [Spielcode f43b8f18341d](https://github.com/themakina/Bloom-Prosper/commit/f43b8f18341d94cfb247cc29e3f96a4edd5f8ad951a4001607768258e4130715) · [Prüfstand cd824d9b2ce6](https://github.com/themakina/Bloom-Prosper/commit/cd824d9b2ce61d3998efd8a37c3f9f23da4cdb329214f5ae17c505bca515f025) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik7-Linux.txt)

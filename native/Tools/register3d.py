@@ -1964,6 +1964,11 @@ LOG.update(Steuerkern="Spiellogik7-Linux", Steuerspiel="Spiellogik7-Linux")  # �
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
 
+# BP-105.05, BP-105.06 und BP-010.01: Seitenfenster enden höchstens 90 Punkte unter ihrem untersten Inhalt, die Regelprüfung
+# meldet sonst „Leerer Fensterboden“. Das Beetfenster nennt die Bodenreserve auch unter Glas und bei Regen.
+LOG.update(Schalterspiel="Fensteroptik7-Linux", Lesbarspiel="Fensteroptik7-Linux")  # ↳ Bindet Regel- und Lesbarkeitsprobe an den Lauf mit der neuen Regel.
+EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die Bodenreserve unter Glas und bei Regen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

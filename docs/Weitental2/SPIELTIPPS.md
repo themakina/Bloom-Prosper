@@ -295,6 +295,8 @@ Die Figur bleibt am Ziel stehen. Wähle einen anderen Abstand und **Weitergehen*
 
 Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freiland füllt Regen den Boden auf. Unter Glas musst du weiter von Hand oder mit der Bewässerungsstation gießen. Die [Bedarfstabelle](MASTER_CONCEPT.md#bodenfeuchte-und-wasserbedarf) zeigt, wie viel Wasser die einzelnen Kulturen verbrauchen.
 
+> **In Entwicklung auf main · Bodenreserve am Beet** · Im Fenster eines Beets steht über dem Balken der Bodenreserve jetzt auch unter Glas und bei Regen ihr Wert in Prozent, etwa „Unter Glas ohne Regen · Bodenreserve 100 %“.
+
 > **In Entwicklung nach Windows 1.5.0.0** · Bei Wind bekommt ein Beet im Regenschatten eines Gebäudes nur einen Teil des Regens und braucht trotz Regen Wasser. Wie du das misst, steht unter [Warum bleibt das Beet am Haus trocken?](#warum-bleibt-das-beet-am-haus-trocken).
 
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
