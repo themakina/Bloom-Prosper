@@ -3,7 +3,7 @@ using static Bloom.Result;  // ↳ Yes und No für Vorschau und Abrechnung.
 using System.Text.Json.Serialization;  // ↳ Das Feld der Geschichte der Region fehlt im Spielstand, bis der erste Ort entdeckt ist.
 namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 
-// BP-093.01 · Streifzug ins Umland, erste Stufe. Am Südrand des Grundstücks beginnt ein Wanderweg ins Umland. Von dort
+// BP-093.01 · Streifzug ins Umland, erste Stufe. Am Nordrand des Grundstücks beginnt ein Wanderweg ins Umland. Von dort
 // geht die Hofperson in den Talwald am Hang oder an den Talbach, der unterhalb des Hofs in den Auensee mündet. Im Wald
 // sammelt sie je nach Jahreszeit Bärlauch, Heidelbeeren, Maronenpilze oder Schlehen. Am Bach angelt sie mit der
 // eigenen Angel und einer Tageskarte Bachforellen (Schonzeit im Herbst und Winter) und Flussbarsche. Was sie heimbringt,
@@ -173,7 +173,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     // Randfelder des Grundstücksrasters. Nur dort beginnt der Wanderweg.
     static bool Rim(Cell c)=>c.Inside&&(c.X==-Cell.Half||c.X==Cell.Half-1||c.Z==-Cell.Half||c.Z==Cell.Half-1);  // ↳ Äußerster Ring der Karte.
     (WayMap Map,Cell? Cell)? trailhead;  // ↳ Letzte Wahl des Wanderwegs, gilt bis zum nächsten Umbau des Wegenetzes.
-    // Wanderweg ins Umland: der freie Randplatz, der dem Auensee im Süden am nächsten liegt und vom Landhaus aus erreichbar ist.
+    // Wanderweg ins Umland: der freie Randplatz, der dem Auensee im Norden am nächsten liegt und vom Landhaus aus erreichbar ist.
     public Cell? Trailhead(){  // ↳ Gleiches Ergebnis für Vorschau, Auftrag und Darstellung.
         if(trailhead is {} kept&&ReferenceEquals(kept.Map,Map))return kept.Cell;  // ↳ Ohne Umbau bleibt die Wahl gleich.
         Cell? found=null;  // ↳ Noch kein Platz gefunden.

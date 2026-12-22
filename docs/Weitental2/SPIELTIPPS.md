@@ -908,7 +908,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 
 > **In Entwicklung auf main** · Das Umland fehlt in Windows 1.6.0.0 noch.
 >
-> Am Südrand deines Hofs beginnt ein Wanderweg ins Umland. Ein Wegweiser mit der Aufschrift **Umland** steht am Wegbeginn. Klicke ihn an oder suche in der Hofsuche nach **Umland**, Wald, Bach oder Hang. Im Fenster **Streifzug ins Umland** führt **Wanderweg zeigen** die Kamera dorthin. Zur Wahl stehen drei Orte:
+> Am Nordrand deines Hofs beginnt ein Wanderweg ins Umland. Ein Wegweiser mit der Aufschrift **Umland** steht am Wegbeginn. Klicke ihn an oder suche in der Hofsuche nach **Umland**, Wald, Bach oder Hang. Im Fenster **Streifzug ins Umland** führt **Wanderweg zeigen** die Kamera dorthin. Zur Wahl stehen drei Orte:
 >
 > - **Talwald am Hang** · 12 Minuten Weg je Richtung und 30 Minuten Sammeln, ohne Kosten. **Losgehen · Talwald** startet den Streifzug.
 > - **Talbach am Auensee** · 8 Minuten Weg je Richtung und 40 Minuten Angeln. Du brauchst eine eigene Angel, die du wie beim [Angeln am Dorfsee](#angeln-und-fische-züchten) kaufst. **Losgehen · Talbach · 4,50 €** startet den Gang, die Tageskarte bezahlst du erst am Wasser. Sie erlaubt drei Fische am Tag.

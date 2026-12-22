@@ -421,7 +421,7 @@ Der Lauf hat 1407 OK-Zeilen, 58 mehr als die [Sammellandung 10 mit Speichern am 
 
 ### Streifzug ins Umland mit Talwald und Talbach
 
-**Katalog und Wanderweg.** Der [Kern](../../native/TalTests/OutskirtsTests.cs) prüft sechs Waren mit Wochennachfrage, Käufern, Jahreszeiten und eigener Frist, ohne Beet und mit Herkunft „Umland“ im Ressourcenregister. Ein neuer Hof hat leere Plätze für Preis, Korb und Lager, aber keinen Abschnitt für das Umland im Spielstand. Auf Hof 263 liegt der Wanderweg am Südrand bei 17/-36, frei und vom Landhaus aus erreichbar.
+**Katalog und Wanderweg.** Der [Kern](../../native/TalTests/OutskirtsTests.cs) prüft sechs Waren mit Wochennachfrage, Käufern, Jahreszeiten und eigener Frist, ohne Beet und mit Herkunft „Umland“ im Ressourcenregister. Ein neuer Hof hat leere Plätze für Preis, Korb und Lager, aber keinen Abschnitt für das Umland im Spielstand. Auf Hof 263 liegt der Wanderweg am Nordrand bei 17/-36, frei und vom Landhaus aus erreichbar.
 
 **Talwald und Talbach.** Im Frühling bietet der Talwald 3 bis 6 Bund Bärlauch ohne Kosten, die Vorschau ändert nichts. Die Figur geht zum Wanderweg, der Spielstand wird nach fünf Spielminuten draußen gespeichert und geladen. Danach liegen genau die festen Funde mit der Frist der Ware im Lager, hier 5 Bund, die Kasse bleibt gleich und Zähler und Hofchronik zählen den Fund. Ein zweiter Gang am selben Tag ist gesperrt. Ohne Angel ist der Talbach gesperrt. Mit Angel kostet die Tageskarte einmal 4,50 € als laufender Aufwand im Haushaltsbuch, gefangen werden höchstens drei Fische, hier 2.
 
