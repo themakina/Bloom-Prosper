@@ -570,6 +570,7 @@ regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REG
 menues31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE MENÜS ·|CalmMenuChecks
 fenster31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE FENSTER ·|CalmWindowChecks
 gartenfenster31|Tal/WaterRoute.cs|Tal/FaceChecks.cs|Gartenfensterspiel|OK RUHIGE FENSTER ·|CalmWindowChecks
+hilfefelder31|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensteroptikspiel|OK HILFEZIELE ·|FullHelp
 beetverweise31|Tal/Planner.cs|Tal/PremiumChecks.cs|Gartenfensterspiel|OK BLATTBILD ·|LeafGuideChecks
 baumverweise31|Tal/Planner.cs|Tal/ContentChecks.cs|Gartenfensterspiel|OK OBSTGLÄSER 3D ·|FruitGlassChecks
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
