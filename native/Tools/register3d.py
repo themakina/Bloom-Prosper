@@ -1843,14 +1843,17 @@ EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Ke
 
 # BP-105.04 bis BP-105.06, BP-036.04 und BP-052.01: Ruhige Fensterköpfe und Verweise mit Wegrichtung. Die Regel „Platte in der Kopfzeile“ gilt auch im Seitenfenster,
 # Verweise zeigen ↗ hinüber und ← zurück, Handelssorten stehen ungekürzt im Fachmarkt, Imkerei und Freunde im Dorf mit richtigen und kurzen Zeilen.
-LOG.update(Schalterspiel="Fensteroptik2-Linux", Fensteroptikspiel="Fensteroptik2-Linux", Handelssortenspiel="Fensteroptik2-Linux", Imkereispiel="Fensteroptik2-Linux", Freundschaftspiel="Fensteroptik2-Linux")  # ↳ Bindet Regel-, Fenster-, Fachmarkt-, Imkerei- und Freundschaftsproben an den Lauf mit Paket 2.
+LOG.update(Schalterspiel="Sammlung18-Linux", Fensteroptikspiel="Sammlung18-Linux", Handelssortenspiel="Sammlung18-Linux", Imkereispiel="Sammlung18-Linux", Freundschaftspiel="Sammlung18-Linux")  # ↳ Bindet Regel-, Fenster-, Fachmarkt-, Imkerei- und Freundschaftsproben an den Sammellauf 18 mit Paket 2.
 EVIDENCE.update(Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen, jede Sorte mit Kultur und Sortennamen ungekürzt in der Artikelliste des Fachmarkts im Linux-Client ohne Bildausgabe",  # ↳ Ergänzt die Artikelliste.
                 Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage",  # ↳ Ergänzt die Einzahl.
                 Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl und kurze Platzhalter auf Stufe Fremd im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Ergänzt die Platzhalter.
 
 # BP-093.04: Talhang als dritter Ort im Umland mit vier Funden, vier Gläsern der Hofküche und drei Orten der Geschichte.
-# Kern, Wildküche, Geschichte und Spielprobe des Umlands prüfen den Hang mit, darum stehen alle vier Arten auf dem Lauf des Talhangs.
-LOG.update(Umlandkern="Talhang-Linux", Wildkuechekern="Talhang-Linux", Regionkern="Talhang-Linux", Umlandspiel="Talhang-Linux")  # ↳ Ein Lauf für Funde, Gläser, Orte und Fenster.
+# Kern, Wildküche, Geschichte und Spielprobe des Umlands prüfen den Hang mit, darum stehen alle vier Arten auf dem Sammellauf 18.
+LOG.update(Umlandkern="Sammlung18-Linux", Wildkuechekern="Sammlung18-Linux", Regionkern="Sammlung18-Linux", Umlandspiel="Sammlung18-Linux")  # ↳ Ein Lauf für Funde, Gläser, Orte und Fenster.
+# Beim Zusammenführen mit der Spiellogik aus PR 243 zählt auch der Talhang im Gärtnern (BP-056.08).
+LOG.update(Fertigkeitskern="Sammlung18-Linux")  # ↳ Katalog und Streifzüge an alle drei Orte aus dem Sammellauf 18.
+EVIDENCE.update(Fertigkeitskern="Katalog mit allen Arbeiten an Offenstall und Bienenstand und Streifzügen im Fach ihres Orts, Wachstum durch eigene Arbeit, Talwald, Talbach und Talhang mit Tempo ohne Teichkunde, Kniffe, Hausrezepte, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden")  # ↳ Nennt den Talhang.
 EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach und Talhang mit Speichern unterwegs, Tageskarte im Haushaltsbuch, Verkauf am Dorfmarkt, vier Jahreszeiten an Wald und Hang, Sperren, Altstand, Preisschutz mit drei Orten und Gegenproben im Linux-Kern",  # ↳ Der Kern prüft jetzt drei Orte.
                 Wildkuechekern="Acht Gläser aus den Funden von Talwald und Talhang in vier Jahreszeiten angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Katalog, Schauklasse, Ressourcenregister, Altstand mit Tagespreisen und Testnachweis je Katalogkarte im Linux-Kern",  # ↳ Vier Gläser vom Hang kommen hinzu.
                 Regionkern="Elf Orte mit Startprüfung und Hinweisen, feste Folge von Streifzügen über alle vier Jahreszeiten mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, vier Stufen der Heimatkunde, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Drei Orte am Hang kommen hinzu.
@@ -1858,7 +1861,7 @@ EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach 
 
 # BP-105.05, BP-105.06 und BP-052.01: Wege aus Arbeitsplan, Lager und Regenstation als Verweise, die fünf Baupläne der Hofübersicht
 # gleich in zwei Zeilen und Gewichte der Imkerei auf 10 g und 100 g abgerundet.
-LOG.update(Schalterspiel="Fensteroptik3-Linux", Imkereikern="Fensteroptik3-Linux", Imkereispiel="Fensteroptik3-Linux")  # ↳ Bindet Fenster-, Imkereikern- und Imkereiproben an den Lauf mit den abgerundeten Gewichten.
+LOG.update(Schalterspiel="Sammlung18-Linux", Imkereikern="Sammlung18-Linux", Imkereispiel="Sammlung18-Linux")  # ↳ Bindet Fenster-, Imkereikern- und Imkereiproben an den Sammellauf 18 mit den abgerundeten Gewichten.
 EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Gewichte.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
