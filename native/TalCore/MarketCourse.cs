@@ -55,13 +55,17 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Final;  // ↳ Die Wahl für morgen steht fest, das Modell fragt nicht mehr nach.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool ByModel;  // ↳ Die Wahl stammt vom lokalen Modell.
     public List<int> Index=[];  // ↳ Talindex je Tagesbeginn, 1000 ist das Mittel, höchstens 28 Tage.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool WorldOn;  // ↳ Weltmarkt-Modul für diesen Hof an (BP-066.12).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WorldReading? World;  // ↳ Zuletzt übernommene Lesung öffentlicher Verbraucherpreise.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int WorldSince;  // ↳ Tag der Übernahme, ohne Lesung null.
     // Waren mit eigenem Kurs. Eingekochtes folgt dem Kurs seiner Zutat wie bisher.
     public static bool Traded(string key)=>key!=""&&Valley.Content.Goods.ContainsKey(key)&&!Valley.Content.Recipe(key);  // ↳ Nur Waren ohne Rezept.
     internal static int Level(double interest)=>Math.Clamp((int)Math.Round((interest-1)*1000,MidpointRounding.AwayFromZero),-Band,Band);  // ↳ Nachfrage als Promille-Abstand vom Mittel.
     internal static double Interest(int level)=>1+Math.Clamp(level,-Band,Band)/1000d;  // ↳ Promille zurück in die Nachfrage des Kerns.
-    // Ein Schritt des Kurses: Schwung, Rückkehr zur Mitte, Rauschen und Schub, beides begrenzt.
-    internal static (int Level,int Move) Step1(int level,int drift,int push)=>  // ↳ Dieselbe Rechnung für die Nacht und für die Vorschau.
-        Clamp(level,Math.Clamp(drift*3/5-level*10/100+push,-Step,Step));  // ↳ Drei Fünftel Schwung, ein Zehntel Rückkehr zur Mitte.
+    // Ein Schritt des Kurses: Schwung, Rückkehr zur Mitte, Rauschen und Schub, beides begrenzt. Mit dem Weltmarkt-Modul
+    // (BP-066.12) kehrt der Kurs zur Grundstimmung seiner Gruppe statt zur Mitte zurück, ohne Lesung ist sie null.
+    internal static (int Level,int Move) Step1(int level,int drift,int push,int mood=0)=>  // ↳ Dieselbe Rechnung für die Nacht und für die Vorschau.
+        Clamp(level,Math.Clamp(drift*3/5-(level-mood)*10/100+push,-Step,Step));  // ↳ Drei Fünftel Schwung, ein Zehntel Rückkehr zur Grundstimmung.
     static (int Level,int Move) Clamp(int level,int move){  // ↳ Hält den Kurs im Band und meldet die tatsächliche Bewegung.
         int next=Math.Clamp(level+move,-Band,Band);  // ↳ Begrenzt auf 0,82 bis 1,18.
         return (next,next-level);  // ↳ Am Rand zählt nur die mögliche Bewegung als Schwung.
@@ -87,6 +91,7 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
         if(Options.Count>0&&!Options.Any(n=>n.Kind==MarketNews.Calm))return false;  // ↳ Ein ruhiger Tag bleibt immer wählbar.
         if(Next==null?Final||ByModel||Options.Count>0:!Options.Any(n=>n.Id==Next))return false;  // ↳ Eine Wahl gibt es genau dann, wenn es eine Auswahl gibt.
         if(ByModel&&!Final||Paused&&Options.Count>0)return false;  // ↳ Das Modell schließt die Wahl ab, eine angehaltene Börse wählt nicht.
+        if(World==null?WorldSince!=0:!WorldOn||!World.Valid()||WorldSince<1||WorldSince>f.Day)return false;  // ↳ Eine Lesung nur mit Schalter, geprüft und mit Tag der Übernahme (BP-066.12).
         return Index.Count<=Kept&&Index.All(x=>x is >=1000-Band and <=1000+Band);  // ↳ Talindex im Band und höchstens 28 Tage.
     }  // ↳ Ende von Valid
 }  // ↳ Ende von MarketTape
@@ -184,7 +189,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
             int hash=day*104729+NameHash(key);  // ↳ Eigener Schlüssel je Tag und Ware.
             int noise=(int)(Mix(S.Seed,hash)%37)+(int)(Mix(S.Seed^0x5bd1e995u,hash)%37)-36;  // ↳ Dreieckiges Rauschen von minus bis plus 36 Promille.
             int push=t.Running.Where(n=>n.Item==key).Sum(n=>n.Impulse(day));  // ↳ Schub der laufenden Meldung dieser Ware.
-            var (level,move)=MarketTape.Step1(t.Course.GetValueOrDefault(key),t.Drift.GetValueOrDefault(key),noise+common+push);  // ↳ Ein Schritt vom gespeicherten Kurs mit Schwung und Rückkehr zur Mitte.
+            var (level,move)=MarketTape.Step1(t.Course.GetValueOrDefault(key),t.Drift.GetValueOrDefault(key),noise+common+push,WorldMood(key));  // ↳ Ein Schritt vom gespeicherten Kurs mit Schwung und Rückkehr zur Mitte oder zur Grundstimmung des Weltmarkts.
             quote.Interest=DemandOf(good,day,level,CalendarDemand(key,day));  // ↳ Neue Nachfrage für den ganzen Tag, Wochenmarktware mit ihrem Wochentag, dazu ein Dorftermin.
             if(level!=0)course[key]=level;if(move!=0)drift[key]=move;  // ↳ Mitte und Stillstand brauchen keinen Eintrag.
         }  // ↳ Ende der Kurse
@@ -224,6 +229,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         int length=Math.Max(1,F.Options.Length),season=SeasonOn(target,length),before=SeasonOn(target-1,length);  // ↳ Jahreszeit am Zieltag und am Vortag.
         bool In(string key,int s)=>Content.Goods[key].Season.Contains(s);  // ↳ Ware in dieser Jahreszeit.
         string Name(string key)=>Content.Goods[key].Name;  // ↳ Name im Spiel.
+        // Tief und hoch zählen ab der Grundstimmung des Weltmarkts (BP-066.12), sonst ab der Mitte wie bisher. So wirken
+        // Meldungen nicht gegen die Grundstimmung, und ohne Modul bleibt die Auswahl unverändert.
+        int Apart(string key)=>CourseLevel(key)-WorldMood(key);  // ↳ Abstand des Kurses von seinem Ruhepunkt.
         var traded=Content.Goods.Keys.Where(k=>MarketTape.Traded(k)&&F.Market.ContainsKey(k)).ToArray();  // ↳ Alle Waren mit eigenem Kurs.
         // Knappheit: Trockenheit, Nässe und Frost fehlen auch den anderen Höfen.
         var scarce=traded.Select(k=>(Key:k,Gap:Scarcity(k))).Where(x=>x.Gap>=10).OrderByDescending(x=>x.Gap).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Größte Lücke im Tal.
@@ -244,19 +252,19 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         var wish=traded.Where(k=>In(k,season)&&!used.Contains(k)).Select(k=>{  // ↳ Bewertet jede Saisonware.
             int fans=Buyers.Count(a=>Favorite(a.Id,k));  // ↳ Haushalte mit dieser Lieblingsware.
             var firm=Content.Buyers.Where(b=>b.Value.Wants.Contains(k)).Select(b=>b.Key).OrderBy(b=>b,StringComparer.Ordinal).ToArray();  // ↳ Betriebe, die diese Ware suchen.
-            int score=20+4*fans+4*firm.Length+(CourseLevel(k)<-50?6:0)+(int)(Mix(S.Seed,target*131+NameHash(k))%9);  // ↳ Vorlieben, Wünsche, tiefer Kurs und etwas Abwechslung.
+            int score=20+4*fans+4*firm.Length+(Apart(k)<-50?6:0)+(int)(Mix(S.Seed,target*131+NameHash(k))%9);  // ↳ Vorlieben, Wünsche, tiefer Kurs und etwas Abwechslung.
             return (Key:k,Fans:fans,Firm:firm.FirstOrDefault(),Firms:firm.Length,Score:score);  // ↳ Alles für Text und Stärke.
         }).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Wunsch.
         if(wish.Key!=null)Add("nachfrage",wish.Key,30+5*(wish.Fans+wish.Firms),3,  // ↳ Mehr Interessenten, stärkerer Schub.
             wish.Firm!=null?$"{Business(wish.Firm)} kauft {Name(wish.Key)} in größeren Mengen":wish.Fans>=2?$"Haushalte im Tal fragen {Name(wish.Key)} nach":$"Händler aus der Stadt fragen {Name(wish.Key)} nach",wish.Score);  // ↳ Nennt den Anlass.
         // Kursstand: tiefe Kurse locken Käufer an, hohe Kurse bringen Gewinnmitnahmen.
-        var low=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:CourseLevel(k))).Where(x=>x.Level<=-120).OrderBy(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Tiefster Kurs.
+        var low=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:Apart(k))).Where(x=>x.Level<=-120).OrderBy(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Tiefster Kurs.
         if(low.Key!=null)Add("erholung",low.Key,30,2,$"Schnäppchenjäger kaufen {Name(low.Key)}",32+(-low.Level-120)/2);  // ↳ Erholung vom Tief, dringender je tiefer der Kurs.
-        var high=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:CourseLevel(k))).Where(x=>x.Level>=120).OrderByDescending(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Höchster Kurs.
+        var high=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:Apart(k))).Where(x=>x.Level>=120).OrderByDescending(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Höchster Kurs.
         if(high.Key!=null)Add("gewinn",high.Key,-30,2,$"Gewinnmitnahmen bei {Name(high.Key)}",32+(high.Level-120)/2);  // ↳ Rücksetzer vom Hoch, dringender je höher der Kurs.
         // Gute Ernte im Umland: eine Saisonkultur ohne Knappheit wird reichlich angeboten, eher wenn ihr Kurs schon hoch steht.
         var plenty=traded.Where(k=>Content.Crop(k)&&In(k,season)&&!used.Contains(k)&&Scarcity(k)<10).Select(k=>(Key:k,  // ↳ Kulturen der Jahreszeit ohne Lücke im Tal.
-            Score:22+(CourseLevel(k)>40?8:0)+(int)(Mix(S.Seed,target*733+NameHash(k))%12))).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Anlass.
+            Score:22+(Apart(k)>40?8:0)+(int)(Mix(S.Seed,target*733+NameHash(k))%12))).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Anlass.
         if(plenty.Key!=null)Add("angebot",plenty.Key,-(25+(int)(Mix(S.Seed,target*389+NameHash(plenty.Key))%11)),3,$"Gute Ernte im Umland: {Name(plenty.Key)} wird reichlich angeboten",plenty.Score);  // ↳ Druck auf den Kurs.
         // Ruhiger Markttag, mal stärker, mal schwächer als schwache Anlässe.
         int calm=28+(int)(Mix(S.Seed,target*977+5)%30);  // ↳ 28 bis 57 Punkte.
@@ -268,7 +276,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
     static string Fit(string text,int length)=>text.Length<=length?text:text[..(length-1)].TrimEnd()+"…";  // ↳ Kürzt lange Namen ohne Steuerzeichen.
     // Für das Modell: Jahreszeit, Wetter, Talindex und laufende Meldungen.
     internal string MarketFacts()=>Fit($"{SeasonName} · Tag {F.Day} · {PublicWeather} · Talindex {IndexText(TalIndex)} ({Percent(TalIndexChange)})"+  // ↳ Feste Fakten des Tages.
-        (MarketToday.Count==0?" · heute keine Meldung":" · heute "+string.Join(", ",MarketToday.Select(n=>NewsKind(n.Kind)+" "+Content.Goods[n.Item].Name))),300);  // ↳ Laufende Meldungen.
+        (MarketToday.Count==0?" · heute keine Meldung":" · heute "+string.Join(", ",MarketToday.Select(n=>NewsKind(n.Kind)+" "+Content.Goods[n.Item].Name)))+WorldFacts(),300);  // ↳ Laufende Meldungen und, mit Weltmarkt-Modul, die Grundstimmung je Gruppe.
     // Die Wahl des Modells über den Fachbefehl. Nur einmal am Tag und nur aus der gespeicherten Auswahl.
     internal Result ChooseMarketNews(string id){  // ↳ Ändert die Meldung für morgen.
         if(S.Tape is not {Paused:false} t)return No("Die Börse im Tal ist aus.");  // ↳ Ohne Börse keine Wahl.

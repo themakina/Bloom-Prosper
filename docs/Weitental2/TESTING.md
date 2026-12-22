@@ -376,6 +376,16 @@ Ein gemeinsamer Lauf prüft sechs Pakete aus [#209](https://github.com/themakina
 
 Der Lauf hat 1265 OK-Zeilen, 28 mehr als die [Sammellandung 2 mit Obstbäumen, Schnittblumen, Rasen, Talgeschichte, Aubergine, Wintergemüse und Ego-Ansicht](#sammellandung-2-mit-obstbäumen-schnittblumen-rasen-talgeschichte-aubergine-wintergemüse-und-ego-ansicht) mit 1237. Neu sind die Zeilen BIENEN IM WELTMENÜ, BIENENJAHRE, BIENENKARTEN, BIENENSTAND, BIENENWINTER, BÖRSE, BÖRSE FENSTER, DAUERLAUF, ERFAHRUNGSGRENZE, FREIGABESTÄNDE, HONIGERNTE, HÜHNERALLTAG, HÜTTENTÜR, IMKEREI IM PREISSCHUTZ, IMKEREI IM SPIELSTAND, IMKEREI SPIEL, KERZEN, LAUBRAHMEN, LEBENDIG, SCHOLLEN, STEUERN BESCHEID, STEUERN BETRIEB, STEUERN FENSTER, STEUERN JAHRESLAUF, STEUERN SPIELSTAND, STEUERN TARIF, TRACHT und VOLKSABGABE. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen der neuen Waren ab.
 
+### KI-Spielleitung im Dorfkalender
+
+**Planung im Kern.** Der [Kern](../../native/TalTests/DirectorTests.cs) spielt `Tal.Tests --spielleitung` 120 Tage mit Bloom Dynamics täglich automatisch. Die Spielleitung trägt Markttage und Wanderhändler mit mindestens zwei freien Tagen zu Festen und anderen Terminen ein, der Dorfrat schweigt. Vorschläge liegen drei bis vierzehn Tage voraus, „kein neuer Termin“ ist immer dabei. Das Modell wählt einmal am Tag aus der gespeicherten Auswahl, bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel. Klassisch gibt am nächsten Morgen an den Dorfrat zurück, eingetragene Termine bleiben. Laden behält Auswahl und Verlauf, beschädigte Spielstände werden abgelehnt. Preise, Bestände und die Zufallsfolge des Hofs bleiben wie ohne Spielleitung.
+
+**Im Kalender.** Im [Spiel](../../native/Tal/DirectorChecks.cs) prüft `--tal-check --tal-spielleitung` die Fußzeile des Dorfkalenders für Dorfrat, Spielleitung und lokales Modell, den Anlass am Termintag und die Rückgabe an den Dorfrat. Alle Fassungen der Fußzeile und jeder Anlass mit jeder Ware passen ohne Kürzung. Ansehen ändert den Spielstand nicht.
+
+**Messung.** `Tal.Tests --spielleitung-messung 60 112` vergleicht 60 Welten über 112 Tage: Der Dorfrat plant je 28 Tage 2,12 Markttage und 1,53 Händler mit 7,0 Tagen Abstand und 41 % Gedränge, die Spielleitung 1,46 Markttage und 1,75 Händler mit 8,2 Tagen Abstand ohne Gedränge.
+
+Unter Windows ist dieser Stand weder gebaut noch gestartet. Der Linux-Lauf folgt mit der gesammelten Landung.
+
 ### Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0
 
 **Spielstände aus 1.3.0.0.** Drei [Spielstände](../../native/TalTests/Fixtures/Freigaben) wurden mit dem Code der Freigabe 1.3.0.0 gespeichert. In jedem wässert Enno als Aushilfe einen Apfelbaum und hält die Gießkanne, während deine Figur zum Einkochen an den Herd, zum Kompostansatz an den Komposter oder zur Wasserprobe an den Brunnen geht. 1.3.0.0 ließ das zu. Seit 1.4.0.0 lehnte das Laden diese Stände mit „Gießkanne gleichzeitig für dich und das Personal reserviert“ ab, die Wasserprobe war bisher nicht als betroffen bekannt. Jetzt nimmt das Laden den Gang deiner Figur zurück wie ein Abbruch vor dem ersten Handgriff. Die [Kernprobe](../../native/TalTests/ReleaseSaveTests.cs) vergleicht mit den Rohdaten der Datei: Ennos Gießauftrag, die Kasse, das Wasser in Kanne und Brunnen und die Ware bleiben gleich. Die Hofpost meldet „Beim Laden zurückgenommen · Einkochen. Enno hat die Gießkanne. …“ genau einmal, auch nach erneutem Speichern und Laden. Sobald Enno fertig ist, nimmt das Spiel denselben Gang wieder an und erledigt ihn. Ohne die Übernahme scheitert die Probe schon beim Laden. Die Logikprüfung lädt die drei Stände wie alle anderen Testdaten und spielt sie zufällig weiter.
@@ -475,6 +485,24 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 ```
 
 Persönliche Abnahme und die Prüfung unter Windows fehlen.
+
+### Weltmarkt-Modul
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/WorldMarketTests.cs) liest sieben gleichwertige Formen einer Eurostat-Antwort im Format JSON-stat 2.0, dünn und dicht besetzt, mit Kennungen als Liste, Schnellschätzung, Monaten als `2026M11` und allen Einheiten, und übernimmt jedes Mal den November 2026 als jüngsten vollständigen Monat. Zwölf fehlerhafte Antworten, darunter falsches Land, falsche Einheit, Teuerung über 50 %, fehlende Teuerung aller Waren und abgeschnittener Text, lehnt sie mit Grund und ohne Ausnahme ab. Der Schalter wirkt nur mit Börse, ein neuer Monat schreibt genau eine Hofpost, das Ausschalten löscht die Lesung. Sechs Zwillingspaare spielen 112 Tage bei gleichem Wetter mit und ohne Modul: Die Kurse verschieben sich je Gruppe um den halben Abstand zur Teuerung aller Waren, Schnittblumen bleiben gleich, die Nachfrage bleibt im Band 0,82 bis 1,18. Jede Ware mit Kurs hat genau eine Gruppe oder steht bewusst ohne Weltmarkt. Zwölf beschädigte Spielstände werden abgelehnt.
+
+**Kasse.** `--weltmarkt-balance 60 168` spielt den einfachen Hof der Balance-Messung in 60 Welten über drei Spieljahre mit Börse, jede Welt ohne Weltmarkt, mit der Novemberlesung und mit ihrem Spiegelbild, und vergleicht die Kasse nach einer Woche, an Tag 28 und am Ende. Das Ergebnis steht in [GAME_BALANCE.md](../../GAME_BALANCE.md) unter „Was ändert das Weltmarkt-Modul?“. Die Messung gehört nicht zum Prüflauf.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/WorldMarketChecks.cs) arbeitet mit einer Ersatzquelle und fester Uhr, ein Abruf ins Netz ist in Proben gesperrt. Sie öffnet den Weltmarkt über den Verweis in der Börse und über die Hofsuche „Inflation“, schaltet ihn ein, prüft Tabelle, Hofpost und den Zwischenspeicher `Weltmarkt.json` ohne Hofdaten, den Abruf von Hand höchstens einmal je Minute, das Verhalten bei Fehlern mit neuem Versuch nach 30 Minuten und das Ausschalten. Alle Texte passen in ihre Flächen, die Bedienregeln gelten für jede Schaltfläche.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt-balance 60 168
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weltmarkt
+```
+
+Der echte Abruf bei Eurostat, die Prüfung unter Windows und die persönliche Abnahme fehlen.
 
 ### Körpersprache der Figuren
 

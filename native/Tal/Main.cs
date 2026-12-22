@@ -462,6 +462,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(V.S.Intelligence!=null&&V.Brain.Queued!=0)V.Brain.ProcessNotices();  // ↳ Ruft V.Brain.ProcessNotices auf, falls V.S.Intelligence!=null&&V.Brain.Queued!…
         Ui.PollTalk();  // ↳ Ruft Ui.PollTalk auf
         UpdateEgoLook();  // ↳ Fängt den Zeiger im Mausblick der Ego-Ansicht oder gibt ihn frei (BP-100.04).
+        WorldTick();  // ↳ Weltmarkt-Modul (BP-066.12): beendeten Abruf übernehmen, neuere Zahlen an den Hof geben, fälligen Abruf starten.
         if(Testing){TestFrame();return;}  // ↳ Führt den Zweig aus, wenn Testing
         Meter.Frame();  // ↳ Ruft Meter.Frame auf
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);  // ↳ Initialisiert dt mit den kleineren Wert aus (.24f,(float)delta)

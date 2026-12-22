@@ -583,6 +583,8 @@ warumfragen|TalCore/FarmQuestions.cs|TalTests/QuestionTests.cs|Warumkern|OK WARU
 warumfragenspiel|Tal/QuestionsWindow.cs|Tal/QuestionChecks.cs|Warumspiel|OK WARUM IM HOFBUCH ·|QuestionChecks
 boerse|TalCore/MarketCourse.cs|TalTests/MarketTests.cs|Boersekern|OK BÖRSE ·|Run
 boersespiel|Tal/MarketBoard.cs|Tal/MarketChecks.cs|Boersespiel|OK BÖRSE FENSTER ·|MarketChecks
+weltmarkt|TalCore/WorldMarket.cs|TalTests/WorldMarketTests.cs|Weltmarktkern|OK WELTMARKT ·|Run
+weltmarktspiel|Tal/WorldBoard.cs|Tal/WorldMarketChecks.cs|Weltmarktspiel|OK WELTMARKT FENSTER ·|WorldMarketChecks
 konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK NACHBARHÖFE AM MARKT ·|Run
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
@@ -1174,6 +1176,8 @@ gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TA
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
 dorfleben31|TalCore/VillageEvents.cs|TalTests/VillageEventTests.cs|Dorflebenkern|OK DORFLEBEN ·|Run
 dorffest31|Tal/VillageCalendar.cs|Tal/VillageEventChecks.cs|Dorflebenspiel|OK DORFFEST ·|VillageEventChecks
+spielleitung|TalCore/GameDirector.cs|TalTests/DirectorTests.cs|Spielleitungkern|OK SPIELLEITUNG ·|Run
+spielleitungspiel|Tal/VillageCalendar.cs|Tal/DirectorChecks.cs|Spielleitungspiel|OK SPIELLEITUNG IM KALENDER ·|DirectorChecks
 baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
 baugebuehrspiel31|Tal/Planner.cs|Tal/BuildFeeChecks.cs|Baugebuehrspiel|OK BAUGEBÜHR IM SPIEL ·|BuildFeeChecks
 jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAHRESZEIT ·|Run
