@@ -163,7 +163,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("KASSE UND VERPFLICHTUNGEN",927,245,460,16,Mint);  // ↳ Verpflichtungen bei unverändertem Betrieb erklären.
         Paragraph(why,927,289,457,Milk,3,18,24);  // ↳ Ursache und Betrag nennen.
         if(after!=null){  // ↳ Nur für durchführbare Zahlungen konkrete Kosten nennen.
-            Paragraph($"Sieben Tage · Löhne {Euro.Show(after.Wages)}, Kredit {Euro.Show(after.Instalments+after.Interest)}, Kühlstrom {Euro.Show(after.Cooling)}, Versicherung {Euro.Show(after.Cover)}. Heutiges Strafrisiko {Euro.Show(after.MissedPickup)}.",927,387,457,Milk,5,16,21);  // ↳ Die Einzelposten sind in den Kassenständen bereits enthalten.
+            Paragraph($"Sieben Tage · Löhne {Euro.Show(after.Wages)}, Kredit {Euro.Show(after.Instalments+after.Interest)}, Kühlstrom {Euro.Show(after.Cooling)}, Versicherung {Euro.Show(after.Cover)}{(after.Taxes>0?$", Steuern {Euro.Show(after.Taxes)}":"")}. Heutiges Strafrisiko {Euro.Show(after.MissedPickup)}.",927,387,457,Milk,5,16,21);  // ↳ Die Einzelposten sind in den Kassenständen bereits enthalten, Steuern nur bei einer Zahlung an das Finanzamt (BP-071.10).
             if(after.CoolingShortDay>0)Paragraph($"Kühlung gefährdet an Tag {after.CoolingShortDay}. Prüfe die Kühltechnik.",927,510,457,Ochre,2,17,22);  // ↳ Geringere Stromkosten durch Ausfall ausdrücklich einordnen.
         }  // ↳ Ende der Kostenteile.
         string next=costReturn==7&&!nextBuildStep?"Prüfe im Bauvergleich zunächst nur den nächsten Schritt.":"Prüfe im Hofbuch die Prognose oder verschiebe den Kauf.";  // ↳ Beim Eigenbau ist eine kleinere Bestellung direkt erreichbar.

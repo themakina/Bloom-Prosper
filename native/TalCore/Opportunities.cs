@@ -8,7 +8,7 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
     ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
     ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
-    ShowLandMap,  // ↳ Die Landkarte (BP-012.01).
+    ShowLandMap,  // ↳ Danach die Landkarte (BP-012.01).
     Ego }  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string

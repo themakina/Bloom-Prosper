@@ -79,7 +79,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             // now a one-stop route. Likewise, only carry out work shown for this bed.
             var options=draft.Settings with{  // ↳ Initialisiert options mit eine Kopie von draft.Settings mit angepassten Werten
                 Water=b.Litres>0?draft.Settings.Water:CareWater.Aus,  // ↳ Setzt Water auf je nach b.Litres>0 entweder draft.Settings… oder CareWater.Aus
-                Keep=b.Litres>0?draft.Supply-b.Litres:draft.Settings.Keep,  // ↳ Setzt Keep auf je nach b.Litres>0 entweder draft.Supply-b… oder draft.Settings…
+                Keep=b.Litres>0?draft.Supply-b.Litres-draft.Trough:draft.Settings.Keep,  // ↳ Genau die Gabe dieses Beets bleibt frei, das Wasser für die Tränken bleibt wie in der ganzen Runde im Brunnen (BP-052.02).
                 Compost=b.Feed?draft.Settings.Compost:CareCompost.Aus,Weed=b.Weed,  // ↳ Setzt Compost auf je nach b.Feed entweder draft.Settings… oder CareCompost.Aus
                 Harvest=b.Picked>0?draft.Settings.Harvest:CareHarvest.Stehenlassen  // ↳ Setzt Harvest auf je nach b.Picked>0 entweder draft.Settings… oder CareHarvest…
             };  // ↳ Ende von Anfangswerte
