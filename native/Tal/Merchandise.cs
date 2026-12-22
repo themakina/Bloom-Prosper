@@ -339,6 +339,85 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case "werk.pinzette":  // ↳ Zwei lange, aufeinander zulaufende Federarme.
                     foreach(int i in new[]{-1,1}){Bar(0,24,i*23,149,10,silver);Bar(i*23,149,i*10,269,8,silver);}  // ↳ Zwei schmale Greifspitzen.
                     Pin(0,25,9,brass);return;  // ↳ Gemeinsames Ende.
+                case "werk.edelspaten":  // ↳ Edelstahl-Spaten (BP-023.10): breites, poliertes Blatt mit Trittkante und Glanzstreifen.
+                    Grip(150);Bar(-50,152,50,152,10,aluminium);  // ↳ Trittkante quer über dem Blatt.
+                    Panel(Coat.Iron,silver,Z,P(-48,152),P(48,152),P(44,262),P(-44,262));  // ↳ Rechteckiges Blatt wie beim Spaten, nur heller.
+                    Bar(-20,172,-20,248,4,paper);return;  // ↳ Ein heller Streifen zeigt die polierte Fläche.
+                case "werk.saemaschine":  // ↳ Handsämaschine (BP-023.10): Saatkasten über einem Laufrad am Schiebestiel.
+                    Grip(140);Bar(0,140,0,236,12,iron);  // ↳ Rahmen vom Stiel bis zur Radachse.
+                    Box(0,.19f,.055f,.07f,.05f,.03f,saffron,Coat.Linen);  // ↳ Saatkasten mit den Säscheiben.
+                    Turn(P(0,248,.03f),P(0,248,.075f),.032f,.032f,graphite,Coat.Iron,16);  // ↳ Laufrad zieht die Rille.
+                    Bar(-30,272,30,272,6,silver);return;  // ↳ Furchenschar hinter dem Rad.
+                case "werk.teleskop":  // ↳ Teleskop-Obstpflücker (BP-023.10): ausziehbarer Stiel mit kleinem Korb und drei Fingern.
+                    Turn(P(0,16),P(0,150),.012f,.012f,aluminium);Turn(P(0,150),P(0,206),.009f,.009f,silver);  // ↳ Zwei Rohrstufen zeigen den Auszug.
+                    Turn(P(0,148),P(0,156),.015f,.015f,saffron);  // ↳ Klemmring zwischen den Rohren.
+                    Turn(P(0,206,.061f),P(0,216,.061f),.05f,.05f,saffron);  // ↳ Schmaler Fangring des Korbs.
+                    for(int i=-1;i<=1;i++)Bar(i*20,214,i*26,254,6,saffron);return;  // ↳ Drei Finger lösen die Frucht.
+                case "werk.radhacke":  // ↳ Radhacke (BP-023.10): Laufrad vor einer queren Hackklinge am langen Stiel.
+                    Bar(-12,20,0,170,12,oak);Bar(-34,32,10,32,9,saffron);  // ↳ Schräger Stiel mit Quergriff.
+                    Bar(0,170,0,236,9,iron);Bar(-42,212,42,212,10,silver);  // ↳ Rahmen und quer liegende Hackklinge.
+                    Turn(P(0,250,.03f),P(0,250,.07f),.036f,.036f,graphite,Coat.Iron,16);return;  // ↳ Das Rad führt die Klinge.
+                case "werk.erntemesser":  // ↳ Erntemesser (BP-023.10): kurzer Holzgriff und breite, gebogene Klinge.
+                    Bar(-20,24,-4,130,30,oak);Pin(-16,52,6,brass);Pin(-7,108,6,brass);  // ↳ Genieteter Griff.
+                    Bar(-4,130,10,200,26,silver);Bar(10,200,6,250,18,silver);Bar(6,250,-14,268,9,silver);return;  // ↳ Die Klinge biegt sich zur Spitze zurück.
+                case "werk.streuschaufel":  // ↳ Streuschaufel (BP-023.10): sehr breites, leichtes Blatt mit hochgezogenen Rändern.
+                    Grip(140);Panel(Coat.Iron,aluminium,Z,P(-78,150),P(78,150),P(70,250),P(-70,250));  // ↳ Breites Aluminiumblatt.
+                    Bar(-78,150,-70,250,6,silver);Bar(78,150,70,250,6,silver);return;  // ↳ Seitenränder halten das Streugut.
+                case "werk.pflanzspaten":  // ↳ Pflanzspaten (BP-023.10): schmales, spitzes Blatt mit Trittkante.
+                    Grip(170);Bar(-32,172,32,172,8,iron);  // ↳ Schmale Trittkante.
+                    Panel(Coat.Iron,silver,Z,P(-30,172),P(30,172),P(18,250),P(-18,250));  // ↳ Blatt verjüngt sich nach unten.
+                    Panel(Coat.Iron,aluminium,Z,P(-18,250),P(18,250),P(0,282));return;  // ↳ Spitze sticht das Pflanzloch.
+                case "werk.akkuschrauber":  // ↳ Akkuschrauber (BP-023.10): Pistolengriff mit Wechselakku, Motorkopf und Bit.
+                    Bar(0,48,0,140,34,graphite);Box(0,.036f,.05f,.06f,.03f,.04f,saffron,Coat.Linen);  // ↳ Griff mit Akku am Fuß.
+                    Bar(-40,152,50,152,40,saffron);Bar(50,152,74,152,16,iron);  // ↳ Motorkopf und Bohrfutter.
+                    Bar(74,152,94,152,4,silver);Bar(-6,118,8,118,10,iron);return;  // ↳ Bit vorn und Drücker am Griff.
+                case "werk.messingbrause":  // ↳ Messingbrause (BP-023.10): langer Hals mit großer runder Brauseplatte und zwei Düsenringen.
+                    Bar(0,30,0,158,14,brass);Turn(P(0,190,.013f),P(0,190,.1f),.03f,.1f,brass);  // ↳ Hals und weite Tülle.
+                    Turn(P(0,190,.1f),P(0,190,.108f),.098f,.098f,brass,Coat.Iron,24);  // ↳ Große Brauseplatte.
+                    for(int k=0;k<12;k++){float a=k*Mathf.Pi/6;  // ↳ Zwölf Winkel für die Düsenringe.
+                        foreach(float r in new[]{40f,75f})Turn(P(r*Cos(a),190+r*Sin(a),.108f),P(r*Cos(a),190+r*Sin(a),.11f),.005f,.005f,graphite,Coat.Iron,6);  // ↳ Feine Düsen auf zwei Ringen.
+                    }return;  // ↳ Ende der Düsenringe.
+                case "werk.astschere":  // ↳ Teleskop-Astschere (BP-023.10): langer Stiel, Hakenschneide und Zugschnur.
+                    Turn(P(0,16),P(0,190),.011f,.011f,aluminium);Turn(P(0,186),P(0,194),.014f,.014f,saffron);  // ↳ Ausziehbarer Stiel mit Klemmring.
+                    Bar(0,190,-30,230,14,silver);Bar(-30,230,-10,262,10,silver);  // ↳ Gegenhaken umfasst den Ast.
+                    Bar(0,190,24,240,12,silver);Bar(8,30,24,240,2,saffron);return;  // ↳ Schneide und Zugschnur bis zum Griff.
+                case "werk.spatengabel":  // ↳ Spatengabel (BP-023.10): vier flache, breite Zinken unter einer Schulter.
+                    Grip(150);Bar(-60,152,60,152,20,silver);  // ↳ Kräftige Schulter am Schaftende.
+                    for(int i=-3;i<=3;i+=2)Bar(i*20,152,i*20,268,14,silver);return;  // ↳ Flache Zinken statt runder Spitzen.
+                case "werk.sense":  // ↳ Sense (BP-023.10): schräger Holzbaum mit zwei Griffen und langem, gebogenem Blatt.
+                    Bar(-40,20,10,256,14,oak);Bar(-62,108,-22,120,10,oak);Bar(-30,190,8,200,10,oak);  // ↳ Sensenbaum und beide Griffe.
+                    Bar(10,258,-30,250,16,silver);Bar(-30,250,-66,232,12,silver);Bar(-66,232,-88,210,8,silver);return;  // ↳ Das Blatt verjüngt sich zur Spitze.
+                case "werk.bestaeubung":  // ↳ Bestäubungsset (BP-023.10): Etui mit Pinzette, zwei Pinseln und Lupe.
+                    Box(0,.15f,.03f,.17f,.24f,.016f,saffron,Coat.Linen);  // ↳ Offenes Etui als Unterlage.
+                    Bar(-52,60,-42,240,6,silver);Bar(-32,60,-42,240,6,silver);  // ↳ Pinzette mit gemeinsamer Spitze.
+                    foreach(int x in new[]{-6,22}){Bar(x,60,x,226,8,oak);Bar(x,226,x,258,11,paper);}  // ↳ Zwei Pinsel mit hellen Borsten.
+                    Turn(P(56,200,.05f),P(56,200,.06f),.024f,.024f,silver);Bar(56,176,56,90,7,graphite);return;  // ↳ Lupe mit Stiel.
+                case "werk.saatsieb":  // ↳ Saatgutsiebe (BP-023.10): drei runde Siebe übereinander, nach oben kleiner.
+                    for(int i=0;i<3;i++){  // ↳ Drei Maschenweiten.
+                        Turn(P(0,90+i*70,.03f),P(0,90+i*70,.07f),.072f-i*.01f,.072f-i*.01f,i==1?fir:oak,Coat.Timber,20);  // ↳ Holzrahmen je Sieb.
+                        Bar(-60+i*10,90+i*70,60-i*10,90+i*70,2,silver);Bar(0,30+i*80,0,150+i*60,2,silver);  // ↳ Gespannte Drähte des Gitters.
+                    }return;  // ↳ Ende der Siebe.
+                case "werk.kopflupe":  // ↳ Kopflupe (BP-023.10): Stirnband mit vorgeklapptem Lupenglas.
+                    Vector3 band=P(70,150);  // ↳ Start rechts am Stirnband.
+                    for(int k=1;k<=12;k++){var next=P(70*Cos(k*Mathf.Pi/6),150+50*Sin(k*Mathf.Pi/6));Beam(band,next,.01f,.012f,graphite,Coat.Linen);band=next;}  // ↳ Elliptisches Kopfband aus Segmenten.
+                    Bar(0,200,0,232,8,iron);Turn(P(0,248,.05f),P(0,248,.07f),.036f,.036f,silver);  // ↳ Gelenk und Lupenfassung.
+                    Turn(P(0,248,.07f),P(0,248,.072f),.03f,.03f,paper);return;  // ↳ Helles Glas in der Fassung.
+                case "werk.rolle":  // ↳ Rollkultivator (BP-023.10): drei Sternräder auf einer Achse unter einer Gabel.
+                    Grip(150);Bar(-62,152,62,152,14,silver);  // ↳ Querjoch am Schaftende trägt beide Gabelarme.
+                    foreach(int i in new[]{-1,1})Bar(i*58,152,i*58,232,9,silver);  // ↳ Zwei Gabelarme reichen bis zur Achse.
+                    Turn(P(-58,232,.05f),P(58,232,.05f),.006f,.006f,iron);  // ↳ Durchgehende Achse der drei Räder.
+                    for(int i=-1;i<=1;i++)for(int k=0;k<6;k++){  // ↳ Jedes Rad hat sechs Zacken im gleichen Winkelabstand.
+                        float a=k*Mathf.Pi/3;Bar(i*36,232,i*36+28*Cos(a),232+28*Sin(a),7,aluminium);  // ↳ Zacken laufen vom Radmittelpunkt nach außen.
+                    }return;  // ↳ Ende der Sternräder.
+                case "werk.sauzahn":  // ↳ Sauzahn (BP-023.10): ein einzelner, nach vorn gebogener Zinken mit kleinem Gänsefuß.
+                    Grip(160);Turn(P(0,160),P(0,176),.016f,.016f,iron);  // ↳ Metallhülse verbindet Stiel und Zinken.
+                    Bar(0,176,10,214,16,silver);Bar(10,214,26,244,14,silver);Bar(26,244,30,268,12,silver);  // ↳ Drei Abschnitte biegen den Zinken nach vorn und verjüngen ihn.
+                    Panel(Coat.Iron,aluminium,Z,P(18,262),P(42,262),P(30,284));return;  // ↳ Der Gänsefuß an der Spitze bricht den Boden auf.
+                case "werk.schere":  // ↳ Bypass-Schere (BP-023.10): gebogene Schneide gleitet an einem breiten Gegenhaken vorbei.
+                    Bar(-48,22,-6,150,22,saffron);Bar(44,30,6,150,22,graphite);  // ↳ Zwei ungleiche Griffe, einer mit farbiger Hülle.
+                    Bar(-6,150,8,212,18,silver);Bar(8,212,-4,262,11,silver);  // ↳ Schlanke, gebogene Schneide.
+                    Bar(6,150,30,198,26,iron);Bar(30,198,22,232,18,iron);  // ↳ Breiter Gegenhaken neben der Schneide.
+                    Pin(0,152,14,brass);Bar(-20,96,20,100,5,aluminium);return;  // ↳ Gelenkschraube und Feder zwischen den Griffen.
                 default:Box(0,.15f,.049f,.037f,.247f,.045f,oak);return;  // ↳ Neue Werkzeuge erhalten zunächst eine neutrale Halterung.
             }  // ↳ Ende der Werkzeugauswahl.
         }  // ↳ Ende der Werkzeugkarte.
