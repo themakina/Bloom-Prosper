@@ -234,6 +234,11 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     // Nachfrage der Termine an einem Tag für die Börse (BP-066.11). Leer ohne Termin.
     public IReadOnlyList<EventPush> EventMarket(int day)=>EventOn(day) is {} e  // ↳ Liest nur, ändert nichts.
         ?e.Wares.Select(w=>new EventPush(w,e.Spec.Push,e.Start,e.End-day+1,e.Name)).ToList():[];  // ↳ Ein Schub je gefragter Ware, Restdauer einschließlich des Tages.
+    // Haken der Börse aus MarketCourse.cs: Die Börse setzt die Nachfrage jeder Ware mit Kurs in der Nacht nach EventDawn
+    // neu. Über diesen Haken rechnet sie den Schub des Termins wieder ein, so wirkt er mit und ohne Börse genau einmal.
+    partial void CalendarPush(string key,int day,ref int permille){  // ↳ Liest nur den Kalender, ändert nichts.
+        foreach(var push in EventMarket(day))if(push.Ware==key)permille+=push.Permille;  // ↳ Schub des Termins für diese Ware am Tag day, ohne Termin keiner.
+    }  // ↳ Ende von CalendarPush
 
     // Nachfrage am Termintag: Beim Tageswechsel vor jedem Termintag hebt der Kalender die Nachfrage jeder gefragten Ware
     // um ihren Schub, im Band 0,82 bis 1,18, in dem Anfragen und Lieferverträge ihren Eröffnungskurs nachrechnen.
