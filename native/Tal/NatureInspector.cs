@@ -79,7 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(PlantActive){BedWindow();return;}  // ↳ Zeigt die Frage nur für den bestätigten Standort.
             EndCounsel();  // ↳ Ohne Freigabe bleiben die normalen Standortinformationen.
         }
-        Modal(104,48,1392,800,$"Feldbeobachtung   /   {F.Stamp}   /   Tag {F.Day}","Vegetation");  // ↳ Ruft Modal auf
+        Modal(104,48,1392,800,$"Feldbeobachtung   /   {F.Stamp}   /   Tag {F.Day}","Vegetation",sectionWidth:565-134-12);  // ↳ Die Ortszeile endet zwölf Punkte vor dem ersten Reiter, auch bei 120 % Schrift (BP-105.04).
         string[] tabs=["Standort","Pflanzenverlauf","Spielregeln","Bestand"];  // ↳ Initialisiert tabs mit ["Standort","Pflanzenverlauf"…
         for(int i=0;i<tabs.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tabs.Length
             int k=i;  // ↳ Initialisiert k mit i

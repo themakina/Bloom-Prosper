@@ -102,7 +102,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Platzierung des Seitenfensters.
     bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
         if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
-        side=true;hitStart=hits.Count;deadStart=dead.Count;  // ↳ Setzt side auf true
+        side=true;hitStart=hits.Count;deadStart=dead.Count;paneInk=inked.Count;  // ↳ Ab hier zählen Treffer, Sperrflächen und Beschriftungen zum Seitenfenster.
         PositionPanel(590);  // ↳ Die Standardhöhe hält den bisherigen Rand zur Werkzeugleiste frei.
         if(folded){  // ↳ Führt den Zweig aus, wenn folded
             Card(Right,116,388,67,Pine);  // ↳ Ruft Card auf

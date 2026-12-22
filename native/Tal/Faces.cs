@@ -43,6 +43,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly Color Clear=new(0,0,0,0);  // ↳ Initialisiert Clear mit eine neue Instanz mit (0,0,0,0)
     readonly List<FaceInfo> faces=[];  // ↳ Initialisiert faces mit []
     readonly List<string> clipped=[];  // ↳ Initialisiert clipped mit []
+    // Verweise, denen für ihren Pfeil der Platz fehlt. Ohne Pfeil sieht ein Verweis aus wie Text, die Regelprüfung meldet sie (BP-105.04).
+    readonly List<string> arrowless=[];  // ↳ Wird wie clipped zu Beginn jedes Bildes und vor großen Fenstern geleert.
     readonly Dictionary<(Color fill,Color line,int radius,int weight,bool lip),StyleBoxFlat> plates=[];  // ↳ Initialisiert plates mit []
     readonly HashSet<string> attendNow=[],attendLast=[],busyNow=[],busyLast=[],freshNow=[],freshLast=[],  // ↳ Legt attendNow, attendLast, busyNow, busyLast, freshNow, freshLast, lockedNow, lockedLast, openNow, openLast vom Typ HashSet<string> an
         lockedNow=[],lockedLast=[],openNow=[],openLast=[];  // ↳ Ergänzt das Feld attendNow
@@ -95,7 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
-        faces.Clear();clipped.Clear();briefs.Clear();inked.Clear();ToastShown=false;  // ↳ Leert faces, gekürzte Texte, Kurzangaben und beschriftete Flächen
+        faces.Clear();clipped.Clear();arrowless.Clear();briefs.Clear();inked.Clear();overlayInk=int.MaxValue;paneInk=0;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte, Verweise ohne Pfeil, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
@@ -335,6 +337,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Platz hat. Sonst rückt es in die Ecke und die Beschriftung behält Größe und Mitte.
             // Ein Verweis braucht nur Platz für Pfeil und Beschriftung.
             bool room=lead==linkSign?strong.GetStringSize(title,fontSize:step).X+21<=w-4:w>84&&strong.GetStringSize(title,fontSize:step).X<=w-left-right-27;  // ↳ Initialisiert room mit je nach lead==linkSign entweder strong.GetStringS… oder w>84&&strong…
+            if(!room&&lead==linkSign)arrowless.Add(id);  // ↳ Der Verweis verliert seinen Pfeil, die Regelprüfung nennt ihn.
             if(room){  // ↳ Führt den Zweig aus, wenn room
                 // Der Pfeil eines Verweises steht direkt vor der Beschriftung, beide zusammen mittig.
                 if(lead==linkSign){  // ↳ Führt den Zweig aus, wenn lead==linkSign
@@ -474,6 +477,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Beschriftete Flächen dieses Bildes in Bildschirmkoordinaten. Die Sprechblase des Lernwegs meidet sie (BP-136.07).
     // Die Liste behält ihre Größe von Bild zu Bild, so entsteht im Leerlauf keine neue Zuweisung.
     readonly List<Rect2> inked=[];  // ↳ Wird in BeginFaces und vor großen Fenstern geleert.
+    // Anzahl der Beschriftungen vor Zeiger, Hinweis und Fokusring. Was danach kommt, liegt bewusst über dem Fenster und zählt in der Regelprüfung nicht.
+    int overlayInk=int.MaxValue;  // ↳ int.MaxValue, solange in diesem Bild noch keine Zeigerschicht begonnen hat.
+    // Erste Beschriftung des Seitenfensters. Marken der Hofansicht davor liegen unter dem Fenster und zählen in der Regelprüfung nicht.
+    int paneInk;  // ↳ Setzt StartPanel, BeginFaces stellt ihn auf null.
+    void BeginOverlay()=>overlayInk=Math.Min(overlayInk,inked.Count);  // ↳ Merkt den Beginn der Zeigerschicht einmal je Bild.
     void Inked(float x,float y,float w,int size,float width,HorizontalAlignment align){  // ↳ Merkt eine gezeichnete Zeile.
         float left=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Linker Rand der Schrift je nach Ausrichtung.
         inked.Add(ScreenRect(new Rect2(left,y-size*.5f,width,size*1.1f)));  // ↳ Höhe von Ober- bis Unterlänge um die Mittellinie y.

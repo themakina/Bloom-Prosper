@@ -50,7 +50,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         DrawLine(new(Left,316),new(Left+Span,316),Line,1);  // ↳ Trennt Zustand und Orte.
         bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
         for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],330+i*148,ref lead);  // ↳ Talwald, dann Talbach.
-        Hint("Funde kommen wie Ernte in Korb und Lager, mit Güte und Frist. Gasthaus, Café und Wochenmarkt kaufen sie.",Left,634,Span,Fade,15,20);  // ↳ Weg der Ware.
+        Hint("Funde kommen wie Ernte in Korb und Lager, mit Güte und Frist. Gasthaus, Café und Wochenmarkt kaufen sie.",Left,632,Span,Fade,15,19);  // ↳ Weg der Ware in drei Zeilen, die letzte endet über „Wanderweg zeigen“.
         LinkButton(Left,682,Span,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt.
     }  // ↳ Ende von OutskirtsPanel
     // Ein Ort mit Zeichen, Funden, Dauer, nächster Jahreszeit und Start.

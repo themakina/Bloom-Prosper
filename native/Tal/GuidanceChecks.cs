@@ -120,6 +120,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> FullHelp(){  // ↳ Definiert FullHelp mit Rückgabetyp IEnumerable<int>
         int total=0,disabled=0;  // ↳ Legt total, disabled vom Typ int an
         HashSet<string> states=[];  // ↳ Initialisiert states mit []
+        // Jede Anleitung passt in ihre Felder im Hilfefenster. Vorher lief „Folgen und Alternativen“ beim Personal mit sechs
+        // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
+        foreach(var (key,info) in Explanation.All)  // ↳ Alle Anleitungen aus Wegweiser.psv.
+            Must(Ui.HelpRows(info.Steps)<=Hud.HelpStepRows&&Ui.HelpRows(info.Risk)<=Hud.HelpRiskRows,"Anleitung zu lang "+key);  // ↳ Schritte höchstens fünf, Folgen höchstens vier Zeilen.
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
             LoadWorld(world);Open("");yield return 0;  // ↳ Ruft LoadWorld mit world auf
@@ -152,6 +156,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über new[]{false,true}
         foreach(string issue in states)GD.Print("PRÜFEN ",issue);  // ↳ Verarbeitet jedes issue aus states
         Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");  // ↳ Prüft „Unvollständige Hilfeziele“
-        GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen");  // ↳ Gibt „OK HILFEZIELE · “ aus
+        // Die Regelprüfung lief in jedem Bild mit: Keine Hilfeansicht hat in beiden Schrift- und Fenstergrößen einen Befund,
+        // auch keine Zeile in einer Schaltfläche oder über einer anderen Zeile (BP-105.04).
+        foreach(string issue in Ui.FaceIssues)GD.Print("PRÜFEN ",issue);  // ↳ Nennt jeden Befund vor dem Abbruch.
+        Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
+        GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen.
     }  // ↳ Ende von FullHelp
 }  // ↳ Ende von Main

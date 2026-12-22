@@ -40,11 +40,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von CardIndex
     // Regeln, die für jede Ansicht gelten. Die Proben sammeln sie in jedem Bild,
     // jede von einer Probe besuchte Ansicht wird so mitgeprüft.
+    // Schriftkörper einer gemerkten Zeile: Die Zeile ist 1,1 Schriftgrade hoch und hält Platz für Ober- und Unterlängen frei.
+    // Ohne je 15 % oben und unten und anderthalb Punkte seitlich bleibt der Bereich von der Oberkante der Großbuchstaben bis knapp
+    // unter die Grundlinie. So meldet die Regel sichtbare Überschneidungen und keine Zeile, die nur mit ihrem Freiraum eine Fläche streift.
+    static Rect2 InkCore(Rect2 line)=>new(line.Position.X+1.5f,line.Position.Y+line.Size.Y*.15f,line.Size.X-3,line.Size.Y*.7f);  // ↳ Für beide Textregeln.
     void LintFaces(){  // ↳ Definiert die Aktion LintFaces
         if(faces.Count==0||Sheet)return;  // ↳ Beendet den Aufruf, falls faces.Count==0||Sheet
         string view=ViewName;  // ↳ Initialisiert view mit ViewName
         seenViews.Add(view);  // ↳ Ergänzt view in seenViews
         foreach(var id in clipped)faceIssues.Add($"Gekürzt · {view} · {id}");  // ↳ Verarbeitet jedes id aus clipped
+        foreach(var id in arrowless)faceIssues.Add($"Verweis ohne Pfeil · {view} · {id}");  // ↳ Ohne Pfeil sieht ein Verweis aus wie Text (BP-105.04).
         var loud=faces.Where(f=>f.Role is FaceRole.Primary or FaceRole.Confirm&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))==0)  // ↳ Initialisiert loud mit die Auswahl nach (g=>g.Count()>1)
             .GroupBy(f=>CardIndex(f.Bounds.GetCenter())).Where(g=>g.Count()>1);  // ↳ Ergänzt die Argumente von faces.Where(f=>f.Role is…
         foreach(var card in loud)faceIssues.Add($"Mehrere Haupthandlungen · {view} · "+string.Join(" / ",card.Select(f=>f.Id).Order()));  // ↳ Verarbeitet jedes card aus loud
@@ -56,6 +61,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary&&head.HasPoint(f.Bounds.GetCenter()))  // ↳ Ergänzt $"Platte in der Kopfzeile ·… in faceIssues, falls f.Hit>=0&&f.Role is FaceRole.Secondary…
                     faceIssues.Add($"Platte in der Kopfzeile · {view} · {f.Id}");  // ↳ Ergänzt $"Platte in der Kopfzeile ·… in faceIssues
         }  // ↳ Ende von Bedingung (Explaining||sheet!=null||App…
+        // Im offenen Fenster ragt keine Beschriftung in eine Schaltfläche und keine Zeile in eine andere. Beides entsteht, wenn ein
+        // Absatz mehr Zeilen braucht als vorgesehen. Hofansicht, Weltmenü und Zeigerschicht bleiben außen vor: Namen über Figuren
+        // und Hinweise am Zeiger liegen dort bewusst über anderen Flächen. Im Seitenfenster zählen nur Zeilen und Flächen ab seinem
+        // Beginn, Marken und Schilder der Hofansicht darunter deckt das Fenster ab (BP-105.04).
+        if(App.Panel is not ("" or "context")&&(InPanel?panelRect:WindowCard()) is {} pane){  // ↳ Seitenfenster oder großes Fenster.
+            int inks=Math.Min(inked.Count,overlayInk),firstInk=InPanel?Math.Min(paneInk,inks):0,firstHit=InPanel?hitStart:0;  // ↳ Nur Beschriftungen vor der Zeigerschicht und ab dem Seitenfenster.
+            for(int i=firstInk;i<inks;i++){  // ↳ Jede Zeile des Fensters.
+                var text=InkCore(inked[i]);  // ↳ Schriftkörper der Zeile.
+                if(!text.HasArea()||!pane.HasPoint(text.GetCenter())||ToastShown&&ToastRect.Intersects(text))continue;  // ↳ Nur Text im Fenster, Meldungen prüft „Meldung verdeckt“.
+                foreach(var f in faces)  // ↳ Jede bedienbare Fläche des Fensters und der Schichten darüber.
+                    if(f.Hit>=firstHit&&f.Hit>=0&&!f.Bounds.Grow(1).Encloses(text)&&text.Intersects(f.Bounds.Grow(-1.5f)))  // ↳ Ragt nur teilweise hinein, die eigene Beschriftung liegt ganz darin.
+                        faceIssues.Add($"Text in Fläche · {view} · {f.Id} / {inked[i]}");  // ↳ Nennt Fläche und Lage der Zeile.
+                for(int j=i+1;j<inks;j++)  // ↳ Jede spätere Zeile.
+                    if(pane.HasPoint(inked[j].GetCenter())&&text.Intersects(InkCore(inked[j])))  // ↳ Die Schriftkörper zweier Zeilen überlagern sich.
+                        faceIssues.Add($"Text über Text · {view} · {inked[i]} / {inked[j]}");  // ↳ Nennt beide Lagen.
+            }  // ↳ Ende der Zeilen.
+        }  // ↳ Ende der Textregeln.
         foreach(var f in faces){  // ↳ Verarbeitet jedes f aus faces
             if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))  // ↳ Ergänzt $"Kleine Trefferfläche · {view}… in faceIssues, falls f.Hit>=0&&Math.Min(f.Bounds.Size.X,f…
                 faceIssues.Add($"Kleine Trefferfläche · {view} · {f.Id} {f.Bounds.Size}");  // ↳ Ergänzt $"Kleine Trefferfläche · {view}… in faceIssues

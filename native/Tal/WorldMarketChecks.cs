@@ -42,7 +42,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Weltmarkt-Mod
 
         // Aus: Verweis in der Börse, Ansicht mit Erklärung, kein Abruf.
         Open("boerse");yield return 0;yield return 0;  // ↳ Fenster der Börse.
-        Must(Ui.HasAction("Weltmarkt")&&Ui.HasAction("Zum Talboten")&&Ui.HasAction("Börse anhalten")&&!Ui.WorldShown,"Börse mit Verweis zum Weltmarkt");  // ↳ Unten nebeneinander.
+        Must(Ui.HasAction("Weltmarkt")&&Ui.HasAction("Zum Talboten")&&Ui.HasAction("Börse anhalten")&&!Ui.WorldShown,"Börse mit Verweis zum Weltmarkt");  // ↳ Weltmarkt unten neben den Nachbarhöfen, Rückweg oben im Kopf.
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Zwei Verweise ohne Überlagerung.
         Hit("Weltmarkt");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
         Must(Panel=="boerse"&&Ui.WorldShown&&Ui.HasAction("Weltmarkt einschalten")&&Ui.HasAction("Zur Börse")&&!Ui.Shows("Weltmarkt abrufen")&&Ui.WorldState=="Das Modul ist für diesen Hof aus.","Ansicht Weltmarkt mit Schalter");  // ↳ Noch aus.

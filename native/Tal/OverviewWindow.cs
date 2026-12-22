@@ -82,7 +82,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var line=lines[i];  // ↳ Initialisiert line mit lines[i]
             float y=192+i*62;  // ↳ Initialisiert y mit 192+i*62
             Box(263,y+5,6,48,ChainTint(line.Level),3);  // ↳ Ruft Box auf
-            if(line.Target=="deal"&&V.OnTheRoad.Count>0)LinkButton(281,y-1,205,32,"Lieferungen   ↗",()=>ShowOverview("freight"),size:16,control:"Übersicht Nachschub",advice:"Zur Nachbestellung im Fachmarkt. Zeigen öffnet die Vertragslücke.");  // ↳ Die gefährdete Hofabholung bleibt das vorrangige Ziel.
+            // Mit laufender Lieferung wird der Zeilentitel zum Verweis. Er steht auf der Höhe der anderen Titel und lässt die Stufe darunter frei (BP-105.04).
+            if(line.Target=="deal"&&V.OnTheRoad.Count>0)LinkButton(281,y-12,LinkFit(line.Title,16),28,line.Title,()=>ShowOverview("freight"),size:16,control:"Übersicht Nachschub",advice:"Zur Nachbestellung im Fachmarkt. Zeigen öffnet die Vertragslücke.");  // ↳ Die gefährdete Hofabholung bleibt das vorrangige Ziel, der Pfeil steht wie bei allen Verweisen vor dem Titel.
             else T(line.Title,283,y+2,206,19,Ink,false,true);  // ↳ Ruft T auf
             T(overviewLevels[line.Level],283,y+30,206,15,line.Level>=2?Rust:Fade);  // ↳ Ruft T auf
             float width=line.Site>0||line.Person!=""?558:688;  // ↳ Initialisiert width mit je nach line.Site>0||line.Person!… entweder 558 oder 688

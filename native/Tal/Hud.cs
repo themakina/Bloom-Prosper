@@ -267,14 +267,14 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         var previous=FocusedCareControl();  // ↳ Sichert die aktuelle Tastaturwahl vor dem Neuaufbau der Trefferflächen.
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();  // ↳ Leert paper
         if(release is {} ask){  // ↳ Vor einer konkurrierenden Entnahme ist nur die einzelne Freigabe bedienbar.
-            ShadeWorld();BeginBlock(CentreOffset);ReleaseCard(ask);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Alle darunterliegenden Tasten und Preisfelder ausblenden.
+            ShadeWorld();BeginBlock(CentreOffset);ReleaseCard(ask);EndBlock();HideUnused();BeginOverlay();HoverTip();DrawCursor();return;  // ↳ Alle darunterliegenden Tasten und Preisfelder ausblenden, der Hinweis folgt als Zeigerschicht.
         }  // ↳ Ende der isolierten Rückfrage.
         if(sheet!=null){  // ↳ Führt den Zweig aus, wenn sheet!=null
-            ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Ruft ShadeWorld auf
+            ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();BeginOverlay();HoverTip();DrawCursor();return;  // ↳ Produktansicht, danach Hinweis und Fokusring als Zeigerschicht.
         }  // ↳ Ende von Bedingung sheet!=null
         if(Explaining){  // ↳ Führt den Zweig aus, wenn Explaining
             ShadeWorld();BeginBlock(CentreOffset);GuideSheet();EndBlock();  // ↳ Ruft ShadeWorld auf
-            HideUnused();GuideTip();DrawCursor();return;  // ↳ Ruft HideUnused auf
+            HideUnused();BeginOverlay();GuideTip();DrawCursor();return;  // ↳ Blendet Unbenutztes aus, Hinweis und Fokusring folgen als Zeigerschicht.
         }  // ↳ Ende von Bedingung Explaining
         if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(App.Panel is "" or "context"||InPanel){  // ↳ Führt den Zweig aus, wenn App.Panel is "" or "context"||InPanel
@@ -322,7 +322,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits, Flächen und Beschriftungen unter dem großen Fenster
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte, Verweise ohne Pfeil und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.
@@ -346,7 +346,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){if(App.Panel!="title"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}}  // ↳ Unter Fenstern das Hinweisband, über dem Titelbild weder Band noch Begrüßung.
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
         RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
-        EgoCrosshair();StartPointer();HoverTip();DrawCursor();  // ↳ Fadenkreuz im Mausblick (BP-100.04), dann Zeiger, Hinweis und Tastaturring.
+        BeginOverlay();EgoCrosshair();StartPointer();HoverTip();DrawCursor();  // ↳ Ab hier die Zeigerschicht: Fadenkreuz im Mausblick (BP-100.04), Zeiger, Hinweis und Tastaturring.
     }  // ↳ Ende von Paint
     // Feste Texte der Folgezeilen, je Person und Aufgabe einmal gebildet statt in jedem Bild.
     static readonly Vector2[] Cross=[Vector2.Up,Vector2.Down,Vector2.Left,Vector2.Right];  // ↳ Initialisiert Cross mit [Vector2.Up,Vector2.Down,Vector2.Left…
