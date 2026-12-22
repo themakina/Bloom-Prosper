@@ -33,7 +33,7 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 # full core and client run. It was written anew with the honours for breeding and staff, because they
 # read the books of both systems and farm varieties take part in the show. Chronik-Linux.txt and
 # Dorfschau-Linux.txt stay as the records of the earlier code.
-LOG.update(Chronikkern='Sammlung3-Linux',Chronikspiel='Schwerpunkte-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Chronikkern='Dauerlauf-Ortsklima-Linux',Chronikspiel='Schwerpunkte-Linux')  # ↳ Ruft LOG.update auf.
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
 # Guided first sale, the farm build-up after it and the daily line of the running farm: the full core
@@ -99,7 +99,7 @@ EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux
 LOG.update(Logikkern='Logikszenarien-Linux')  # ↳ Ruft LOG.update auf.
 LOG.update(Logikkern='Teilschritt-Linux')  # ↳ Ruft LOG.update auf.
 LOG.update(Logikkern='Integritaet-Preiswege-Linux')  # ↳ Ruft LOG.update auf.
-LOG.update(Logikkern='Sammlung3-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Logikkern='Dauerlauf-Ortsklima-Linux')  # ↳ Ruft LOG.update auf.
 PROBE_TYPES.update(Logikkern='Kern')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')  # ↳ Ruft EVIDENCE.update auf.
 LOG.update(Preiskern='Preisbindung-Dienst-Linux')  # ↳ Ruft LOG.update auf.
@@ -247,11 +247,11 @@ for stage, log, kind in (  # ↳ Steuert die Schleife mit stage, log, kind in
     PROBE_TYPES[stage] = kind  # ↳ Setzt PROBE_TYPES[stage] auf kind
     EVIDENCE[stage] = 'Linux-Kern' if kind == 'Kern' else 'Linux-Client ohne Bildausgabe'  # ↳ Setzt EVIDENCE[stage] auf 'Linux-Kern' if kind == 'Kern'…
 
-LOG.update(Personalkern='Sammlung3-Linux',Personalspiel='Schichtende-Linux')  # ↳ Verknüpft die Proben für Überstunden vor Dienstschluss mit dem zugehörigen Linux-Lauf.
+LOG.update(Personalkern='Dauerlauf-Ortsklima-Linux',Personalspiel='Schichtende-Linux')  # ↳ Verknüpft die Proben für Überstunden vor Dienstschluss mit dem zugehörigen Linux-Lauf.
 
 LOG.update(Griffkern='Beetgriff-Linux',Griffspiel='Beetgriff-Linux')  # ↳ Verknüpft die Proben für Gießen und Saatgewinnung am Beet mit dem zugehörigen Linux-Lauf.
 
-LOG.update(Zuchtkern='Sammlung3-Linux',Zuchtspiel='Saatwahl-Linux')  # ↳ Verknüpft die Proben für Mehr Auswahl in der Saatgutbank mit dem zugehörigen Linux-Lauf.
+LOG.update(Zuchtkern='Dauerlauf-Ortsklima-Linux',Zuchtspiel='Saatwahl-Linux')  # ↳ Verknüpft die Proben für Mehr Auswahl in der Saatgutbank mit dem zugehörigen Linux-Lauf.
 
 LOG.update(Kettenkern='Frosthinweis-Linux',Kettenspiel='Frosthinweis-Linux',Einstiegkern='Frosthinweis-Linux',Einstiegspiel='Frosthinweis-Linux')  # ↳ Verknüpft die Proben für Frostwarnung in „Heute am Hof“ mit dem zugehörigen Linux-Lauf.
 
@@ -323,7 +323,7 @@ EVIDENCE.update(Betriebsplanungkern="Aufträge, Abholfolgen, Handel, Dorfbesuche
 LOG.update(Kompostwegekern="Kompostwege-Linux",Kompostwegespiel="Kompostwege-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Kompostwegekern="Kern",Kompostwegespiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Kompostwegekern="Komposter und Düngung nach Tageswechsel",Kompostwegespiel="Herstellung getrennt von Werkzeug, Rechtsklick und Inspektor")  # ↳ Beschreibt die belegten Fälle.
-LOG.update(Gartentischkern="Sammlung3-Linux",Gartentischspiel="Gartenwahl-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+LOG.update(Gartentischkern="Dauerlauf-Ortsklima-Linux",Gartentischspiel="Gartenwahl-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Gartentischkern="Kern",Gartentischspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Gartentischkern="Lasur, Chargenbindung, Vase und Weg vom Haus zum Tisch",Gartentischspiel="Gestalten am Haus, Floristik, Tisch, Rückweg und Saatabholung")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Stuhlkern="Stuhlfarben-Linux",Stuhlspiel="Stuhlfarben-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
@@ -332,7 +332,7 @@ EVIDENCE.update(Stuhlkern="Stuhlanstrich, Teilabholung und Haltbarkeit am Abhola
 LOG.update(Feldkern="Feldpflege-Linux",Feldspiel="Feldpflege-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Feldkern="Kern",Feldspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Feldkern="Beetrahmen, Erntefahrt, Gießsperre, Hofrat, Kassenbeleg und Vertragsgüte",Feldspiel="Mindestgüte, Preisvergleich, Lieferlücke und Teilernte")  # ↳ Beschreibt die belegten Fälle.
-LOG.update(Farbkern="Sammlung3-Linux",Farbspiel="Farbwahl-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+LOG.update(Farbkern="Dauerlauf-Ortsklima-Linux",Farbspiel="Farbwahl-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Farbkern="Kern",Farbspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Farbkern="Erntefrist nach Bewässerung, Schichtende, Verkaufsbelege und Vortagespreis",Farbspiel="Bezahlte Farben an Wand und Stuhl sowie erneute Sitzplatzprüfung")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Bedarfkern="Sammlung1-Linux",Bedarfspiel="Hofbedarf-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
@@ -349,7 +349,7 @@ EVIDENCE.update(Reiterspiel="Reiter für Karte, Fachmarkt, Hofkasse und Gerät, 
 LOG.update(Schirmkern="Gartenschirm-Linux",Schirmspiel="Gartenschirm-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Schirmkern="Kern",Schirmspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Schirmkern="Schirmfarben, Gießkanne, abgebrochenes Gebot und Widerruf einer Gartenberatung",Schirmspiel="Stoff und Mast an zwei Terrassen sowie Wunschpreis, Gebot und Erlös je Gespräch")  # ↳ Beschreibt die belegten Fälle.
-LOG.update(Nachpruefungkern="Sammlung3-Linux",Nachpruefungspiel="Freigabe-1.4b-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+LOG.update(Nachpruefungkern="Dauerlauf-Ortsklima-Linux",Nachpruefungspiel="Freigabe-1.4b-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Nachpruefungkern="Kern",Nachpruefungspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Nachpruefungkern="Spielstände, Schicht, Versicherung, Vertragsstrafe, Rückgabe und Modellgrenzen",Nachpruefungspiel="Kassenstand, Stornierung, Gerätewechsel und Tastaturfokus")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
@@ -442,7 +442,7 @@ PROBE_TYPES.update(Hofblicksaat="Kern", Hofblicksaatspiel="Spiel")  # ↳ Die Zi
 EVIDENCE.update(Hofblicksaat="Bestäubte Erbse nach Laden mit einer Restnacht, freier Saatwahl ohne Buchung, vollem Saatlager und vorgemerktem Auftrag")  # ↳ Der Ladevergleich gilt für die reife Mutter und den Auftrag.
 EVIDENCE.update(Hofblicksaatspiel="SeedHintKeys prüft bei 120 % Schrift, dass der trockene nachwachsende Spender der Saatreife vorgeht, dann den Hofhinweis, eine überholte Wahl, die Lagersperre ohne Schlafpfeil und den Weg mit F6, Tab und Eingabe zum Mutterbeet ohne Auftrag")  # ↳ Das Öffnen der Beetansicht löst keine Saatgewinnung aus.
 
-LOG.update(Hofblickschicht="Sammlung3-Linux")  # ↳ Die Prüfung nutzt den gesicherten Hofblick-Lauf.
+LOG.update(Hofblickschicht="Dauerlauf-Ortsklima-Linux")  # ↳ Die Prüfung nutzt den gesicherten Hofblick-Lauf.
 PROBE_TYPES.update(Hofblickschicht="Kern")  # ↳ Die Zuteilung läuft über reguläre Befehle im Spielkern.
 EVIDENCE.update(Hofblickschicht="Volle Auftragsliste, Brunnenweg und einmalige Einlagerung nach vorzeitigem Schichtende")  # ↳ Der Füllweg ist keine weitere zugeteilte Arbeit.
 
@@ -494,7 +494,7 @@ LOG.update(Pumpenstrom="Solarpumpe-Linux")  # ↳ Ordnet die Probe dem vollstän
 PROBE_TYPES.update(Pumpenstrom="Kern")  # ↳ Prüft die Reichweite und beide Verbrauchszähler.
 EVIDENCE.update(Pumpenstrom="Druckaufbau, Mindestreserve und Ladung nach der Kühlung bei drei Radieschenbeeten und zwei Kannen Wasser")  # ↳ Beschreibt die belegte Teilfunktion.
 
-LOG.update(Pumpenschutz="Sammlung3-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarpumpe zu.
+LOG.update(Pumpenschutz="Dauerlauf-Ortsklima-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarpumpe zu.
 PROBE_TYPES.update(Pumpenschutz="Kern")  # ↳ Prüft Stationsprogramm und Rückbau.
 EVIDENCE.update(Pumpenschutz="Ungültige Anschlüsse, Grenzwerte und Tageszähler, Abriss beider Anlagenteile und erneute Installation")  # ↳ Beschreibt die belegte Teilfunktion.
 
@@ -670,7 +670,7 @@ LOG.update(Stuhlbindung="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollstä
 PROBE_TYPES.update(Stuhlbindung="Kern")  # ↳ Bindet den Sitzauftrag an seinen aktuellen Gartenplatz.
 EVIDENCE.update(Stuhlbindung="Zwei Stühle mit gemeinsamem Zugang, Einzelwahl, bevorzugter Platz, Standortbindung, Abbruch und Platztausch nach dem Laden")  # ↳ Beschreibt die belegte Teilfunktion.
 
-LOG.update(Stuhlwert="Sammlung3-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+LOG.update(Stuhlwert="Dauerlauf-Ortsklima-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
 PROBE_TYPES.update(Stuhlwert="Kern")  # ↳ Prüft die Restwertbuchung am Tagesende.
 EVIDENCE.update(Stuhlwert="Abgebauter Hofstand, fremde Anlagenkennung am Stuhl gesperrt und Restwert nach dem Laden genau einmal ausgebucht")  # ↳ Beschreibt die belegte Teilfunktion.
 
@@ -758,11 +758,11 @@ LOG.update(Rueckhaltkern="Rueckhalt-Linux", Rueckhaltspiel="Rueckhalt-Linux")  #
 PROBE_TYPES.update(Rueckhaltkern="Kern", Rueckhaltspiel="Spiel")  # ↳ Die Ortsauskunft wird im Kern geprüft.
 EVIDENCE.update(Rueckhaltkern="Starthäuser, Zuzug und simulierte Antwortzeiten", Rueckhaltspiel="Gerätewahl, Pflanzenrat bei Ausfall, Ortsentwicklung und Speisekarte")  # ↳ Keine Einrichtung oder Antwort eines echten Modells voraussetzen.
 
-LOG.update(Spielgefuehlkern="Sammlung3-Linux", Spielgefuehlspiel="Spielgefuehl-Linux")  # ↳ Die fünf Prüfungen beziehen sich auf denselben Spielstand.
+LOG.update(Spielgefuehlkern="Dauerlauf-Ortsklima-Linux", Spielgefuehlspiel="Spielgefuehl-Linux")  # ↳ Die fünf Prüfungen beziehen sich auf denselben Spielstand.
 PROBE_TYPES.update(Spielgefuehlkern="Kern", Spielgefuehlspiel="Spiel")  # ↳ Die Bedienprobe läuft getrennt vom fachlichen Vergleich.
 EVIDENCE.update(Spielgefuehlkern="Kreuzung und Pflege mit zwei Schichten", Spielgefuehlspiel="Beetzeichen und simulierte Pflegewege")  # ↳ Keine persönliche Hörprobe oder Bildmessung ableiten.
 
-LOG.update(Dorfkartekern="Sammlung3-Linux", Dorfkartespiel="Dorfkarte-Linux")  # ↳ Verbindet die Dorfschau und die Speisekarte mit dem gemeinsamen Lauf.
+LOG.update(Dorfkartekern="Dauerlauf-Ortsklima-Linux", Dorfkartespiel="Dorfkarte-Linux")  # ↳ Verbindet die Dorfschau und die Speisekarte mit dem gemeinsamen Lauf.
 PROBE_TYPES.update(Dorfkartekern="Kern", Dorfkartespiel="Spiel")  # ↳ Trennt die fachlichen Prüfungen von den tatsächlichen Bedienwegen.
 EVIDENCE.update(Dorfkartekern="Dorfschau, Speisekarte, Tragkraft und Preisbindung", Dorfkartespiel="Dorfschau, Gasthausbrief, Dorfrunde und Speisekarte")  # ↳ Benennt die belegten Schritte des Dorfpakets.
 
@@ -807,7 +807,7 @@ EVIDENCE.update(Giessbereichkern="Teilmenge für direkt markierte Ziele mit Rüc
 LOG.update(Giessbereichspiel="Hofwege-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Giessbereichspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Giessbereichspiel="Freie Gießauswahl mit Abbruch und Teilmenge von 19 Litern nach Laden")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Sammellohnkern="Sammlung3-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Sammellohnkern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Sammellohnkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Sammellohnkern="Zwei Ernten mit zwei Aushilfen auf zwei Höfen, Centverteilung, Ehrung, vier Bildtakte, Laden und Tageswechsel")  # ↳ Beschreibt die belegte Wirkung.
 LOG.update(Sammellohnspiel="Hofwege-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
@@ -916,7 +916,7 @@ EVIDENCE.update(Mittelgangkern="Tatsächliche Wege im Gewächshaus, freier Halt,
 LOG.update(Mittelgangspiel="Gartenbetrieb-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Mittelgangspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Mittelgangspiel="Im bepflanzten Haus anhalten, laden, den Zielpunkt verschieben und hinausgehen")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Fristarbeitkern="Sammlung3-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Fristarbeitkern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Fristarbeitkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Fristarbeitkern="Feste Wunschzeit, zwei Anhebungen, persönliche Vorgabe, Gleichstand, Handarbeit, Laden und Tagesgrenze.")  # ↳ Beschreibt die belegte Wirkung.
 LOG.update(Fristarbeitspiel="Gartenbetrieb-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
@@ -1028,7 +1028,7 @@ EVIDENCE.update(Hausbelagkern="Wand- und Rahmenflächen, Bezahlung, alter Entwur
 LOG.update(Hausbelagspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Hausbelagspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Hausbelagspiel="Nur die Fensterrahmen der gewählten Wand ändern ihre Farbe. Salbeiputz und Fjordlack bleiben nach Laden erhalten.")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Abendvorrangkern="Sammlung3-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Abendvorrangkern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Abendvorrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Abendvorrangkern="Vorrang nur auf Wunsch, Station, Trockenstress bei Tageswechsel, Abholung und laufende Aufgabe nach Laden.")  # ↳ Beschreibt die belegte Wirkung.
 LOG.update(Abendvorrangspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
@@ -1238,7 +1238,7 @@ EVIDENCE.update(Vertragsgebotspiel="Mitgebot vor geschützter Abholmenge prüfen
 LOG.update(Chargenvorrangspiel="Einrichtung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Chargenvorrangspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Chargenvorrangspiel="Zwei Erbsen für den Abholabend behalten, Küche und Kühlung prüfen und nach Laden genau eine Dorfrunde abrechnen")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Abholvorrangpersonalkern="Sammlung3-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Abholvorrangpersonalkern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Abholvorrangpersonalkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Abholvorrangpersonalkern="Sechs Stück ohne Vorrang, sieben nach Laden vorgezogen und mit einer Strafe tatsächlich übergeben")  # ↳ Beschreibt die belegte Wirkung.
 LOG.update(Abholarbeitspiel="Einrichtung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
@@ -1251,7 +1251,7 @@ EVIDENCE.update(Astlastkern="Zwei tragende und zwei freie Zweige desselben Baums
 LOG.update(Astlastbild="Obstgarten-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Astlastbild="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Astlastbild="Sechs Ansatzpunkte, Last am Stiel, unbelasteter Stamm und unabhängige Verformung zweier Äste.")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Persoenlichefolgekern="Sammlung3-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Persoenlichefolgekern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Persoenlichefolgekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Persoenlichefolgekern="Persönliche Vergabe mit blockierter Kanne, Jäten, Freigabe, Laden und laufender Aufgabe.")  # ↳ Beschreibt die belegte Wirkung.
 LOG.update(Persoenlichefolgespiel="Obstgarten-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
@@ -1614,9 +1614,9 @@ LOG.update(Boersekern="Sammlung3-Linux", Boersespiel="Sammlung3-Linux")  # ↳ K
 PROBE_TYPES.update(Boersekern="Kern", Boersespiel="Spiel")  # ↳ Trennt die Kursrechnung im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen", Boersespiel="Talbote, Fenster mit Wochenmarkt und Meldungen, Anhalten, Fortsetzen, Hofsuche und Einschalten auf einem älteren Hof")  # ↳ Beschreibt den Umfang beider Belege.
 
-LOG.update(Dauerlaufkern="Sammlung3-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
+LOG.update(Dauerlaufkern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.
-EVIDENCE.update(Dauerlaufkern="Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag, eine erfahrene Kraft an der Erfahrungsgrenze und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
+EVIDENCE.update(Dauerlaufkern="Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Kreuzungsrangkern="Kreuzungsrang-Vlies-Linux")  # ↳ Bindet die Rangfolgeprobe an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Kreuzungsrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kreuzungsrangkern="Verderb, Gießen und Stall gehen dem Warten auf die Kreuzung vor, die Saatreife folgt nach dem Gießen. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten.")  # ↳ Beschreibt die belegte Wirkung.

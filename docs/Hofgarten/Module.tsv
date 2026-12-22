@@ -487,7 +487,7 @@ native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	48	–
 native/TalCore/LotReview.cs	Kern	BP-063	20	–
 native/TalCore/MarketCourse.cs	Kern	BP-066 BP-080 BP-086	59	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	31	–
-native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	45	–
+native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	47	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069 BP-065 BP-115 BP-066	3	–
 native/TalCore/MixedPoints.cs	Kern	BP-031	8	–
 native/TalCore/MixedSowing.cs	Kern	BP-031	4	–
@@ -638,7 +638,7 @@ native/TalTests/IntegrityTests.cs	Kerntest	BP-110	7	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	12	–
 native/TalTests/LinearBuildTests.cs	Kerntest	BP-015 BP-016 BP-134 BP-014	30	–
 native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	77	–
-native/TalTests/LogicYears.cs	Kerntest	BP-115 BP-111 BP-025 BP-121	20	–
+native/TalTests/LogicYears.cs	Kerntest	BP-115 BP-111 BP-025 BP-121	24	–
 native/TalTests/LogisticsMatrix.cs	Kerntest	BP-117	16	–
 native/TalTests/LogisticsTests.cs	Kerntest	BP-068 BP-064 BP-066 BP-115	24	–
 native/TalTests/LotChecks.cs	Kerntest	BP-063	5	–

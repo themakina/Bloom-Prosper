@@ -295,6 +295,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     ClimateGrid? climate;  // ↳ Legt climate vom Typ ClimateGrid? an
     public ClimateGrid Climate=>climate!=null&&climate.Current(this)?climate:climate=new(this);  // ↳ Climate liefert je nach climate!=null&&climate… entweder climate oder climate=new(this)
+    // Das Gitter merkt sich die Wuchshöhe jedes Beets. Ernte, Aussaat und Räumen ändern sie mitten am Tag.
+    // Ohne neues Gitter rechneten Schatten und Windschutz bis Mitternacht mit der alten Höhe, ein geladener Spielstand
+    // dagegen mit der neuen. Kältestunden der Obstbäume und die Teichwärme liefen dann je nach Speicherzeitpunkt anders (BP-046.01).
+    static (string Crop,int Age)? Growth(Tile? bed)=>bed==null?null:(bed.Crop,bed.Age);  // ↳ Kultur und Alter bestimmen die Wuchshöhe im Gitter.
+    void Reshade((string Crop,int Age)? before,Tile? bed){  // ↳ Verwirft das Gitter, wenn eine Arbeit Kultur oder Alter des Beets geändert hat.
+        if(before!=Growth(bed))climate=null;  // ↳ Die nächste Abfrage baut das Gitter mit der neuen Höhe, wie nach dem Laden.
+    }  // ↳ Ende von Reshade
     // Snow cover is continuous in farm time. Use the same daily air,
     // shelter and incident sunlight as the crop model for melt.
     ClimateGrid? coverGrid;  // ↳ Legt coverGrid vom Typ ClimateGrid? an
