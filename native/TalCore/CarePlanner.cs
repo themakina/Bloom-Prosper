@@ -77,7 +77,7 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
         if(limits!=null)options.RemoveAll(x=>!limits.Allows(x.plan));  // ↳ Gesperrte Wege auch aus der lokalen Modellanfrage entfernen.
         if(options.Count==0)return Snapshot.Refuse("Kein Weg innerhalb der Pflegegrenzen · "+limits!.Caption(),"Grenzen prüfen oder die Morgenrunde selbst planen.");  // ↳ Keine Dosis still kürzen.
         var best=whole.Overnight?options.MinBy(x=>x.note.Minutes):options[^1].note.Id=="all"?options[^1]:options[0];  // ↳ Bei ausgeschlossener Gesamtrunde zuerst das dringendste zulässige Beet vorschlagen.
-        string facts=$"{v.PublicWeather} · {whole.Supply:0.##} l verfügbar · Rücklage {whole.Settings.Keep:0.##} l · {1440-v.F.Minutes:0} Min. bis Mitternacht";  // ↳ Rücklage und Vorrat bleiben von der neuen Grenze unabhängig.
+        string facts=$"{v.PublicWeather} · {whole.Supply:0.##} l verfügbar · Rücklage {whole.Settings.Keep:0.##} l"+(whole.Trough>0?$" · Tränke {whole.Trough:0.##} l":"")+$" · {1440-v.F.Minutes:0} Min. bis Mitternacht";  // ↳ Rücklage und Vorrat bleiben von der neuen Grenze unabhängig.
         if(limits!=null)facts+=" · Pflegegrenzen "+limits.Caption();  // ↳ Bei erlaubten Wegen die aktive Grenze mit anzeigen.
         string seal=facts+string.Join("|",whole.Beds)+string.Join("/",options.Select(x=>x.note));  // ↳ Initialisiert seal mit facts+string.Join("|",whole.Beds)+string…
         return new(facts,"",seal,options.Select(x=>x.note).ToList(),best.note.Id,"Gießen und Jäten gemäß Morgenrunde.","Arbeitsweg prüfen und bestätigen.");  // ↳ Liefert eine neue Instanz mit (facts,"",seal,options.Select(x=>x.note)…

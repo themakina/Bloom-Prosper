@@ -90,6 +90,21 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Mausblick
         GetDesk(DeskSlot);Must(!Desk.EgoMouse,"Schalter bleibt im Fensterprofil");  // ↳ Neu geladenes Profil.
         Desk.EgoMouse=true;PersistDesk();UpdateEgoLook();Must(EgoLook,"Mausblick wieder an");  // ↳ Zurück zur Voreinstellung.
         Must(ValleyStore.Encode(V).SequenceEqual(saved),"Mausblick, Weltmenü und Objektkarte ändern keinen Spielstand");  // ↳ Nur Ansicht und Bedienung.
+        // F1 ohne Fenster erklärt die Ego-Ansicht selbst, vorher kamen die ersten Schritte der Hofansicht (BP-136.01).
+        KeyPress(Key.F1);yield return 0;UpdateEgoLook();  // ↳ F1 im Mausblick.
+        Must(w.Ego&&Ui.Explaining&&Ui.GuideTopic=="ego"&&!EgoLook,"F1 erklärt die Ego-Ansicht · "+Ui.GuideTopic);  // ↳ Eigenes Thema, die Hilfe gibt den Zeiger frei.
+        KeyPress(Key.Escape);yield return 0;UpdateEgoLook();  // ↳ Hilfe schließen.
+        Must(w.Ego&&!Ui.Explaining&&EgoLook,"Nach der Hilfe wieder Mausblick");  // ↳ Die Ansicht bleibt, der Zeiger wird wieder gefangen.
+        // Einsteiger sehen im Band über dem Hof weiter Rat und Warnungen. Die Anleitung der Ego-Ansicht steht nur hinter F1.
+        var guide=V.HelpState;  // ↳ Hilfeeinstellung vor der Bandprobe merken.
+        UpdateGuidance(()=>V.ConfigureGuide(guide with{Level=HelpLevel.Einsteiger,Prompt=true,Advice=true,Read=[..guide.Read,"basics"]}));  // ↳ Stufe Einsteiger mit Aufforderung und Rat. Gelesene erste Schritte lassen statt der Begrüßung das Band zu.
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Ohne Meldung zeichnet der Hof das Band neu.
+        bool band=Ui.HasAction("Lernschritt");  // ↳ Zeigt das Band gerade einen Hinweis?
+        if(band){Must(Ui.Named("Lernschritt"),"Hinweis im Band bedienbar");yield return 0;}  // ↳ Der Hinweis öffnet sein Thema.
+        Must(!band||Ui.Explaining&&Ui.GuideTopic!="ego","Band in der Ego-Ansicht zeigt Rat statt Anleitung · "+Ui.GuideTopic);  // ↳ Sonst stünde dort den ganzen Gang „W geht in Blickrichtung“.
+        if(Ui.Explaining){KeyPress(Key.Escape);yield return 0;}  // ↳ Hilfe wieder schließen.
+        UpdateGuidance(()=>V.ConfigureGuide(guide));yield return 0;UpdateEgoLook();  // ↳ Alte Hilfeeinstellung zurück.
+        Must(w.Ego&&EgoLook&&V.HelpState.Level==guide.Level,"Nach der Bandprobe wieder Mausblick und alte Stufe");  // ↳ Der Linksklick danach braucht den gefangenen Zeiger.
         // Linksklick auf freien Boden: Die Hofperson geht zum Punkt am Fadenkreuz.
         var at=V.Player.At;  // ↳ Ausgangsfeld der Hofperson.
         var free=new[]{(1,0),(-1,0),(0,1),(0,-1)}.First(d=>Enumerable.Range(1,4).All(i=>V.Map.Free(new(at.X+d.Item1*i,at.Z+d.Item2*i))));  // ↳ Vier freie Felder in gerader Linie.
@@ -100,6 +115,6 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Mausblick
         Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0] is {Tool:"walk"} walk&&walk.Goal==ground&&w.Ego,"Linksklick auf den Boden geht zum Fadenkreuz");  // ↳ Gewöhnlicher Gehbefehl.
         KeyPress(Key.Y);yield return 0;UpdateEgoLook();  // ↳ Zurück zur Hofansicht.
         Must(!w.Ego&&!EgoLook,"Rückkehr gibt den Zeiger frei");  // ↳ Außerhalb der Ego-Ansicht bleibt der Zeiger frei.
-        GD.Print("OK EGOMAUS · Taste Y fängt den Zeiger, Maus dreht und neigt, Alt gibt den Zeiger frei, Rechtsklick öffnet die Handgriffe am Fadenkreuz, Linksklick prüft dort oder geht zum Boden, Doppelklick bleibt, Fenster geben den Zeiger frei, Kameramenü mit Blickneigung und Schalter im Fensterprofil, Spielstand unverändert");  // ↳ Ergebniszeile
+        GD.Print("OK EGOMAUS · Taste Y fängt den Zeiger, Maus dreht und neigt, Alt gibt den Zeiger frei, Rechtsklick öffnet die Handgriffe am Fadenkreuz, Linksklick prüft dort oder geht zum Boden, Doppelklick bleibt, Fenster geben den Zeiger frei, Kameramenü mit Blickneigung und Schalter im Fensterprofil, Spielstand unverändert, F1 erklärt die Ego-Ansicht, das Hinweisband zeigt Einsteigern weiter den Rat");  // ↳ Ergebniszeile
     }  // ↳ Ende von EgoLookChecks
 }  // ↳ Ende von Main
