@@ -21,6 +21,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Must(string.Join(" ",kept)==spaced&&kept.Length==8&&kept[^1]=="12 €","Abstände bleiben erhalten · "+string.Join(" | ",kept));  // ↳ Neun Teile werden acht, der Text bleibt gleich.
         const string plain="Wähle ein Beet und gieße es am Abend";  // ↳ Text ohne Einheit.
         Must(Hud.Words(plain).SequenceEqual(plain.Split(' ')),"Text ohne Einheit unverändert");  // ↳ Ohne Einheit ändert sich nichts am Umbruch.
+        // Maße mit Malzeichen bleiben ganz. Folgt dem Malzeichen keine Zahl, hängt es nur an seiner Zahl.
+        var measure=Hud.Words("Jedes Beet misst 2 × 2 m. Heute 3 × zum Brunnen");  // ↳ Hinweis aus „Beete anlegen“ und eine Zählung der Gießroute.
+        Must(measure.Contains("2 × 2 m.")&&measure.Contains("3 ×")&&measure.Contains("zum"),"Maß mit Malzeichen in einem Wort · "+string.Join(" | ",measure));  // ↳ Zahl, Malzeichen, Zahl und Einheit bleiben zusammen.
 
         // 2 · Zeilen mit der Spielschrift: Passt die Zahl gerade noch, die Einheit aber nicht, rückt die Zahl mit in die nächste Zeile.
         (string Lead,string Tail)[] breaks=[("Am Abend messen wir im Tal 21","°C und morgen etwas mehr"),("Die Fahrt kostet heute 12,50","€ für Hin- und Rückweg"),  // ↳ Temperatur und Geld.
@@ -35,6 +38,12 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         const string cost="Kosten heute 12,50 € je Beet und Tag";  // ↳ Typische Kostenzeile einer Kurzangabe.
         var (first,rest)=Ui.BriefWrap(cost,Ui.TextWidth("Kosten heute 12,50",15)+1,15);  // ↳ Die Zahl passt gerade noch, das Eurozeichen nicht.
         Must(first=="Kosten heute"&&rest!=null&&rest.StartsWith("12,50 €",StringComparison.Ordinal),"Kurzangabe trennt vor der Zahl · "+first+" / "+rest);  // ↳ Betrag und Eurozeichen bleiben zusammen.
+        // Der Hinweis im Fenster „Beete anlegen“ brach bei 1280 × 720 zwischen „2 ×“ und „2 m.“ um. Jetzt beginnt das ganze Maß die zweite Zeile.
+        const string bed="Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.";  // ↳ Hinweis unter der Beetgruppe.
+        var bedRows=Ui.Rows(bed,Ui.TextWidth("Eine Fläche aufziehen. Jedes Beet misst 2 ×",16)+1,16).ToArray();  // ↳ Breite genau bis zum Malzeichen.
+        Must(bedRows.Length==2&&bedRows[1]=="2 × 2 m.","Maß bricht nicht um · "+string.Join(" / ",bedRows));  // ↳ Das Maß steht vollständig in der zweiten Zeile.
+        var (shed,size)=Ui.BriefWrap("Neuer Schuppen mit 4 × 3 m",Ui.TextWidth("Neuer Schuppen mit 4 ×",15)+1,15);  // ↳ Kurzangabe mit Maß, die Breite reicht bis zum Malzeichen.
+        Must(shed=="Neuer Schuppen mit"&&size=="4 × 3 m","Kurzangabe trennt vor dem Maß · "+shed+" / "+size);  // ↳ Auch Kurzangaben halten das Maß zusammen.
 
         // 3 · Erklärungen beim Zeigen: Mehr und Kartenansicht nennen eigene Sätze, kein Eintrag zeigt den allgemeinen Hinweis zur Auswahl.
         LoadWorld(Example());World.MorningView(V);Open("");yield return 0;yield return 0;  // ↳ Schaugarten am Landhaus, keine Fenster offen.
@@ -77,7 +86,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Must(Ui.HasAction("Mira   ·   1 Weg"),"Einzahl im Handel · Miras letzter Weg");  // ↳ Vorher „Mira · 1 Wege“ (BP-105.06).
         Open("");V.S.Shifts=shifts;V.S.Trips=trips;yield return 0;  // ↳ Fenster zu, Miras Schicht und Wege wie vorher.
         Must(Ui.FaceIssues.Count==issues,"Keine neuen Befunde der Bedienregeln · "+string.Join(" · ",Ui.FaceIssues.Skip(issues)));  // ↳ Die Regelprüfung bleibt still.
-        GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
+        GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
             $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“");  // ↳ Zweiter Teil der Zusammenfassung.
 
         // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen

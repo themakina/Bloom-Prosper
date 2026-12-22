@@ -123,6 +123,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var treeIssues=Ui.FaceIssues.ToHashSet();Ui.AuditFaces();  // ↳ Prüft alle Zeilen des Baumfensters auf überlappende Trefferflächen.
         var treeCovered=Ui.FaceIssues.Except(treeIssues).ToArray();  // ↳ Nur neue Befunde dieser Ansicht zählen.
         Must(treeCovered.Length==0,"Baumfenster ohne Überlagerung · "+string.Join(" / ",treeCovered));  // ↳ Ohne Korrektur ragen „Sorten im Hofatlas“ und „Krone & Standort“ in „Kamera zentrieren“.
+        Must(Ui.RoleOf("Sorten im Hofatlas")==FaceRole.Flat&&Ui.RoleOf("Krone & Standort")==FaceRole.Flat,  // ↳ Wege in andere Fenster ohne Platte (BP-105.05).
+            $"Hofatlas {Ui.RoleOf("Sorten im Hofatlas")} und Standort {Ui.RoleOf("Krone & Standort")} am Obstbaum als Verweise");  // ↳ Nennt die Rollen im Fehlerfall.
         Hit("Pflücken");Drain();yield return 0;  // ↳ Die Figur trägt die Granatäpfel tatsächlich ins Haus.
         var lot=V.S.Lots.Single(l=>l.K=="pomegranate");  // ↳ Nur Ware der richtigen Sorte darf im Gelee landen.
         Must(lot.N>=2&&lot.Cultivar==variety,"Sorte der Granatäpfel");  // ↳ Mindestens zwei Stück reichen für ein Glas.
@@ -157,7 +159,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zum Markt bringen");Drain();yield return 0;  // ↳ Erst die bestätigte Fahrt erzielt den Erlös.
         Must(V.FindLot(jar.Id)==null&&V.F.Money==cash+offer.Price,"Verkauf zum angebotenen Preis");  // ↳ Nach Verkauf ist keine zweite Entnahme möglich.
         Open("");Desk.Text=text;yield return 0;  // ↳ Den vorherigen Schriftgrad für die übrigen Bedienproben wiederherstellen.
-        GD.Print($"OK OBSTGLÄSER 3D · fünf Rezepte, Granatäpfel pflücken, Glas abholen, zwei Nächte mit Laden, Verkauf für {Bloom.Euro.Show(offer.Price)}, {areas} Bedienflächen bei 120 % · Baumfenster mit reifen Früchten ohne Überlagerung");  // ↳ Nur nach der tatsächlichen Übergabe melden.
+        GD.Print($"OK OBSTGLÄSER 3D · fünf Rezepte, Granatäpfel pflücken, Glas abholen, zwei Nächte mit Laden, Verkauf für {Bloom.Euro.Show(offer.Price)}, {areas} Bedienflächen bei 120 % · Baumfenster mit reifen Früchten ohne Überlagerung, Hofatlas und Standort als Verweise");  // ↳ Nur nach der tatsächlichen Übergabe melden.
     }  // ↳ Der bereits vorhandene Apfelweg bleibt eine unabhängige Probe.
     IEnumerable<int> FruitFormChecks(){  // ↳ Je ein echter Baumschulauftrag für alle weiteren Fruchtarten im selben Testhof.
         var sizes=new HashSet<(int Width,int Height)>();  // ↳ Farbänderungen allein genügen dem Formenvergleich nicht.

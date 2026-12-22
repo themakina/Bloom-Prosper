@@ -699,7 +699,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             for(int i=text.Length-1;i>0;i--){  // ↳ Wiederholt den Schritt, solange i>0
                 if(text[i]!=' '||Body.GetStringSize(text[..i],fontSize:size).X>w)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls text[i]!=' '||Body.GetStringSize(text[.…
                 int end=text.IndexOf(' ',i+1);  // ↳ Ende des Worts hinter der Trennstelle.
-                if(char.IsAsciiDigit(text[i-1])&&UnitWord(text.AsSpan(i+1,(end<0?text.Length:end)-i-1)))continue;  // ↳ Eine Einheit bleibt bei ihrer Zahl, die Trennung rückt davor (BP-105.06).
+                var next=text.AsSpan(i+1,(end<0?text.Length:end)-i-1);  // ↳ Das Wort hinter der Trennstelle.
+                if(char.IsAsciiDigit(text[i-1])&&UnitWord(next)||Times(text.AsSpan(0,i),next))continue;  // ↳ Einheit und Maß mit Malzeichen bleiben bei ihrer Zahl, die Trennung rückt davor (BP-105.06).
                 parts=(text[..i].TrimEnd(' ','·'),text[(i+1)..].TrimStart(' ','·'));break;  // ↳ Setzt parts auf (text[..i].TrimEnd(' ','·'),text[(i+1)..]…
             }  // ↳ Ende von Zählschleife
         return wraps[key]=parts;  // ↳ Liefert wraps[key]=parts

@@ -27,25 +27,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(invalid?"Menge ungültig":note,Left+13,269,Span-26,16,Ice);  // ↳ Ruft T auf
         T(invalid?"Korrigieren oder mit + / − anpassen":after,Left+13,293,Span-26,15,Sub);  // ↳ Ruft T auf
         void Legacy(int n){App.IrrigationLitres=null;App.IrrigationGoal=n;}  // ↳ Definiert die lokale Funktion Legacy
-        ChoiceButton(Left,326,166,35,"Nach Bedarf",()=>Legacy(0),!fine&&target==0,size:16);  // ↳ Ruft ChoiceButton auf
-        ChoiceButton(Left+175,326,172,35,"Voll gießen",()=>Legacy(100),!fine&&target==100,size:16);  // ↳ Ruft ChoiceButton auf
-        ChoiceButton(Left,369,166,35,"Exakt bis Bedarf",()=>App.IrrigationLitres=0,dose==0,size:16);  // ↳ Ruft ChoiceButton auf
-        ChoiceButton(Left+175,369,172,35,"Liter je Beet",()=>App.IrrigationLitres=1,dose>0,size:16);  // ↳ Ruft ChoiceButton auf
+        // Ruhiges Fenster (BP-105.05): Jede der vier Gießmengen erklärt sich beim Zeigen. Unter Regler und Mengenfeld steht
+        // keine Fußzeile mehr. Ihre Sätze stehen im Hinweis des Reglers oder Felds, sichtbar bleibt nur eine ungültige Menge.
+        ChoiceButton(Left,326,166,35,"Nach Bedarf",()=>Legacy(0),!fine&&target==0,size:16,  // ↳ Ziel 0 % gießt nur den Bedarf, in ganzen Litern.
+            advice:"Gießt jedes Beet bis zu seinem Bedarf, auf ganze Liter aufgerundet.");  // ↳ Erklärt beim Zeigen den Unterschied zur exakten Gabe.
+        ChoiceButton(Left+175,326,172,35,"Voll gießen",()=>Legacy(100),!fine&&target==100,size:16,  // ↳ Ziel 100 % füllt den Boden bis zur Sättigung.
+            advice:"Gießt jedes Beet bis 100 % Feuchte. Der Boden hält dann einen Vorrat.");  // ↳ Nennt Ziel und Zweck der vollen Gabe.
+        ChoiceButton(Left,369,166,35,"Exakt bis Bedarf",()=>App.IrrigationLitres=0,dose==0,size:16,  // ↳ Menge 0 l passt jede Gabe genau an den Bedarf an.
+            advice:"Gießt genau bis zum Bedarf, auf 0,01 l genau. Das spart Wasser.");  // ↳ Ersetzt die frühere Fußzeile „0 = Bedarf je Beet“.
+        ChoiceButton(Left+175,369,172,35,"Liter je Beet",()=>App.IrrigationLitres=1,dose>0,size:16,  // ↳ Feste Menge je Beet, zuerst 1 l.
+            advice:"Gießt die eingestellte Menge je Beet, höchstens bis 100 % Feuchte.");  // ↳ Ersetzt die frühere Fußzeile „Bis 100 % Feuchte“.
         if(fine){  // ↳ Führt den Zweig aus, wenn fine
             bool valid=MeasureField("water.litres",Left,416,Span,dose!.Value,0,10,Unit.Litre,n=>App.IrrigationLitres=n,  // ↳ Initialisiert valid mit MeasureField("water.litres",Left,416,Span…
-                "0 passt die Menge am Beet an. Maximal bis zur Sättigung.");  // ↳ Übergibt "0 passt die Menge am Beet an. Maximal bis…
-            T(!valid?"Zulässig sind 0 bis 10 l mit bis zu zwei Dezimalstellen.":dose==0?"0 = Bedarf je Beet, auf 0,01 l genau.":"Teilmengen sind möglich. Bis 100 % Feuchte.",Left,475,Span,15,valid?Green:Rust);  // ↳ Ruft T auf
+                "0 gießt genau bis zum Bedarf. Größere Werte gießen diese Menge je Beet, auch Teilmengen wie 1,5 l, höchstens bis 100 % Feuchte.");  // ↳ Die Erklärung steht im Hinweis des Felds statt darunter.
+            if(!valid)T("Zulässig sind 0 bis 10 l mit bis zu zwei Dezimalstellen.",Left,475,Span,15,Rust);  // ↳ Nur eine ungültige Menge bekommt eine sichtbare Zeile.
         }else{  // ↳ Ende von Bedingung fine
             RangeField("water.can","Ziel ab",Left,416,Span,target,0,100,Legacy,"%",  // ↳ Ruft RangeField auf
-                hint:"Gilt für neue Aufträge mit der Kanne. Bäume behalten ihre eigene Wurzelgabe.");  // ↳ Übergibt "Gilt für neue Aufträge mit der Kanne.…
-            T("0 % = Bedarf. Auf ganze Liter aufgerundet.",Left,475,Span,15,Green);  // ↳ Zeichnet den Text „0 % = Bedarf. Auf ganze Liter aufgerundet.“
+                hint:"0 % deckt nur den Bedarf, höhere Werte bilden einen Vorrat. Auf ganze Liter aufgerundet. "+  // ↳ Früher als grüne Fußzeile unter dem Regler.
+                    "Gilt für neue Aufträge mit der Kanne. Bäume behalten ihre eigene Wurzelgabe.");  // ↳ Der bisherige Hinweis bleibt erhalten.
         }  // ↳ Ende von Alternativzweig
         SwitchButton(Left,488,Span,32,App.Overlay=="water"?"Bodenfeuchte ausblenden":"Alle Beete vergleichen",()=>App.Overlay=App.Overlay=="water"?"":"water",App.Overlay=="water",size:16,control:"Gießvergleich",advice:"Zeigt Feuchte und geplante Liter je Beet. Bäume erhalten ihre eigene Wurzelgabe.");  // ↳ Ruft SwitchButton auf
         if(GardenRun.Suitable(V))Button(Left,528,Span,43,"Gartenroute prüfen",PlanGarden,true,size:17);  // ↳ Bietet „Gartenroute prüfen“ als Aktion an, falls GardenRun.Suitable(V)
         else Button(Left,528,Span,43,"Morgenrunde planen",()=>OpenMorning(),true,size:17,  // ↳ Führt den Alternativzweig aus
             advice:"Prüfe den Wasserbedarf aller Beete. Die Runde hat ein eigenes Gießziel.");  // ↳ Übergibt "Prüfe den Wasserbedarf aller Beete. Die…
         CareButton(Left,636,Span);  // ↳ Die Punktauswahl gießt im Rahmen der Morgenrunde nach Bedarf.
-        Button(Left,584,Span,43,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");  // ↳ Bietet „Wasserbuch · Mischen & Prüfen“ als Aktion an
+        // Das Wasserbuch ist ein eigenes Fenster: Verweis ohne Platte wie am Brunnen. Morgenrunde planen bleibt die Haupthandlung.
+        LinkButton(Left,584,Span,43,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");  // ↳ Öffnet das Wasserbuch, Pfeil ↗ zeigt den Weg hinüber.
     }  // ↳ Ende von WaterTool
 
     void OpenDosing(GardenRun run){  // ↳ Definiert die Aktion OpenDosing

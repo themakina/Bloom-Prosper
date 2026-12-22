@@ -1756,6 +1756,12 @@ PROBE_TYPES.update(Handelssortenkern="Kern", Handelssortenspiel="Spiel")  # ↳ 
 EVIDENCE.update(Handelssortenkern="Katalog, Kauf, Lieferung, Aussaat, Rückgabe, Vorbestellung, Sortenversuch und beschädigte Spielstände im Linux-Kern", Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 LOG.update(Nutzenkern="Sammlung9-Linux", Nutzenspiel="Sammlung9-Linux", Zuchtkern="Sammlung9-Linux")  # ↳ Grundkulturen, Sortenkarte und Sortenversuch tragen seit den Handelssorten neue Meldungen. Sortimentkern bleibt beim Lauf Sortiment-Linux, weil „OK ANBAU“ sonst zweimal aus demselben Protokoll käme.
 
+# BP-105.05 und BP-105.06: Ruhigere Fenster für Garten und Gießen. Die Gießkanne erklärt ihre vier Gießmengen beim Zeigen,
+# Wege in andere Fenster sind Verweise, Maße mit Malzeichen brechen nicht um. Die Lesbarkeitsprobe prüft das Maß mit.
+LOG.update(Gartenfensterspiel="Gartenfenster-Linux", Lesbarspiel="Gartenfenster-Linux")  # ↳ Bindet die neuen Fensterproben und die erweiterte Lesbarkeitsprobe an den Lauf.
+PROBE_TYPES.update(Gartenfensterspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Gartenfensterspiel="Gießkanne mit Erklärung je Gießmenge beim Zeigen, Rundung und Teilmengen im Hinweis von Regler und Mengenfeld, nur Morgenrunde oder Gartenroute und Punkte wählen als Platten, Wasserbuch als Verweis. Pflanzenbuch und Blattbild im Beetfenster, Sorten im Hofatlas und Krone & Standort am Obstbaum als Verweise. Gegenproben ohne Änderung scheitern, im Linux-Client ohne Bildausgabe", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

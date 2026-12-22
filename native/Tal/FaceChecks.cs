@@ -725,6 +725,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.RoleOf("Auslauf ansehen")==FaceRole.Flat,"Auslauf als Verweis");  // ↳ Prüft „Auslauf als Verweis“
         }  // ↳ Ende von Bedingung V.S.Sites.FirstOrDefault(x=>x…
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        // Gießkanne (BP-105.05): Die vier Gießmengen erklären sich beim Zeigen, Regler und Mengenfeld tragen ihre Sätze
+        // im Hinweis statt in einer Fußzeile. Platten sind nur Morgenrunde oder Gartenroute und Punkte wählen, das Wasserbuch ist ein Verweis.
+        var (goal,litres,tool)=(IrrigationGoal,IrrigationLitres,Tool);  // ↳ Gießvorgabe und Werkzeug, nach der Probe unverändert zurück.
+        SwitchTool("water");yield return 0;yield return 0;  // ↳ Öffnet das Seitenfenster der Gießkanne.
+        (string Id,string Part)[] doses=[("Nach Bedarf","ganze Liter"),("Voll gießen","100 % Feuchte"),("Exakt bis Bedarf","0,01 l"),("Liter je Beet","eingestellte Menge")];  // ↳ Jede Gießmenge mit dem Kern ihrer Erklärung.
+        Must(Panel=="waterplan"&&doses.All(d=>Ui.TipFor(d.Id).Contains(d.Part,StringComparison.Ordinal)),"Gießmengen erklären sich beim Zeigen · "+string.Join(" | ",doses.Select(d=>Ui.TipFor(d.Id))));  // ↳ Ohne Erklärung bleibt der Hinweis leer.
+        Hit("Nach Bedarf");yield return 0;  // ↳ Zielwahl mit Regler.
+        Must(Ui.Widget<HSlider>("water.can").TooltipText.Contains("Auf ganze Liter aufgerundet",StringComparison.Ordinal),"Rundung im Hinweis des Reglers · "+Ui.Widget<HSlider>("water.can").TooltipText);  // ↳ Früher die grüne Fußzeile.
+        Hit("Liter je Beet");yield return 0;  // ↳ Feste Menge mit Mengenfeld.
+        Must(Ui.Widget<LineEdit>("water.litres.number").TooltipText.Contains("Teilmengen",StringComparison.Ordinal),"Teilmengen im Hinweis des Mengenfelds");  // ↳ Früher die zweite Fußzeile.
+        var head=Ui.Faces.First(f=>f.Id=="Nach Bedarf").Bounds;var foot=Ui.Faces.First(f=>f.Id is "Pflegepunkte" or "Punkte wählen").Bounds;  // ↳ Inhalt des Fensters unter dem Fensterkopf.
+        var water=Ui.Faces.Where(f=>f.Role is FaceRole.Secondary or FaceRole.Primary&&f.Bounds.Position.X>=head.Position.X-1&&f.Bounds.Position.Y>=head.Position.Y-1&&f.Bounds.End.Y<=foot.End.Y+1).Select(f=>f.Id).ToList();  // ↳ Platten im Inhalt.
+        Must(water.Count==2&&water.All(id=>id is "Morgenrunde planen" or "Gartenroute prüfen" or "Pflegepunkte" or "Punkte wählen")&&Ui.RoleOf("Wasserbuch")==FaceRole.Flat,  // ↳ Wasserbuch ohne Platte.
+            "Gießkanne mit Platten "+string.Join(", ",water)+", Wasserbuch "+Ui.RoleOf("Wasserbuch"));  // ↳ Nennt die Platten im Fehlerfall.
+        IrrigationGoal=goal;IrrigationLitres=litres;SwitchTool(tool);Open("");yield return 0;  // ↳ Vorgabe und Werkzeug wie vor der Probe, kein Fenster offen.
         // Bild und Leistung: "Standard" nur an Werten, die vom gewählten Profil abweichen.
         Open("graphics");yield return 0;  // ↳ Ruft Open mit "graphics" auf
         int resets=0,changed=0;  // ↳ Legt resets, changed vom Typ int an
@@ -745,7 +760,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var links=Ui.Faces.Where(f=>Starts(f,"Glied ")).ToList();  // ↳ Initialisiert links mit eine Liste aus Ui.Faces.Where(f=>Starts(f,"Glied "))
         Must(links.Count>=2&&links.All(f=>f.Role==FaceRole.Flat),"Glieder der Wirkungskette als Karten");  // ↳ Prüft „Glieder der Wirkungskette als Karten“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Dorfmarkt mit {market} Platten, {follow.Count}× Folgen und Zentrieren ohne Platte, Wasserbuch und Wasserlieferung als Verweise · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");  // ↳ Gibt $"OK RUHIGE FENSTER · Handel mit… aus
+        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Dorfmarkt mit {market} Platten, {follow.Count}× Folgen und Zentrieren ohne Platte, Wasserbuch und Wasserlieferung als Verweise · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten · Gießkanne mit {water.Count} Platten, vier Gießmengen mit Erklärung beim Zeigen, Wasserbuch als Verweis");  // ↳ Gibt $"OK RUHIGE FENSTER · Handel mit… aus
     }  // ↳ Ende von CalmWindowChecks
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     IEnumerable<int> ReturnRouteChecks(){  // ↳ Wiederholt echte Abläufe aus den Fachproben mit identischen Eingaben bei großer Schrift.
