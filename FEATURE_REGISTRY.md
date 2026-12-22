@@ -4,7 +4,7 @@
 
 **124 Themen** mit 114 aktiven Umsetzungsthemen. Alle 2226 verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 
-**762 Teilfunktionen unter 93 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
+**762 Teilfunktionen unter 93 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/e50f15e417b3fe4b6c70c1785894a04dc50a75c7bc6038a9ce0f69d3f9b0e461). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 
