@@ -232,13 +232,13 @@ kuerbisdichte31|Tal/Crops.cs|Tal/ArtChecks.cs|Gartenblatt|OK BEETDECKUNG · pump
 freibeet31|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Formkern|OK FREIBEETE ·|FreeBeds
 kraut31|Core/Cultivation.cs|TalTests/HabitatTests.cs|Formkern|OK SCHNITTKRÄUTER ·|CutTests
 maehpinsel31|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHPINSEL ·|CutTests
-maehspur31|TalCore/FieldBrush.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHSPUR ·|StrokeTests
+maehspur31|TalCore/FieldBrush.cs|TalTests/HabitatTests.cs|Maehspurkern|OK MÄHSPUR ·|StrokeTests
 kontur31|Tal/FreeBeds.cs|Tal/GardenChecks.cs|Pinselspiel|OK BEETKONTUR ·|FormChecks
 pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Pinselspiel|OK PINSELWAHL ·|FormChecks
 
 malen31|TalCore/FieldBrush.cs|Tal/SketchChecks.cs|Pinselspiel|OK MALEN ·|PaintChecks
-rund31|Tal/Sketch.cs|Tal/SketchChecks.cs|Pinselspiel|OK RUNDPINSEL ·|PaintChecks
-saum31|TalCore/GroundCare.cs|Tal/SketchChecks.cs|Pinselspiel|OK BLÜHSAUM ·|PaintChecks
+rund31|Tal/Sketch.cs|Tal/SketchChecks.cs|Maehspurspiel|OK RUNDPINSEL ·|PaintChecks
+saum31|TalCore/GroundCare.cs|Tal/SketchChecks.cs|Maehspurspiel|OK BLÜHSAUM ·|PaintChecks
 
 kreis31|TalCore/CircularWalk.cs|Tal/SketchChecks.cs|Bauspiel|OK KREISWEG ·|RadiusChecks
 fein31|TalCore/Footprint.cs|Tal/SketchChecks.cs|Bauspiel|OK FEINBAU ·|LocationChecks

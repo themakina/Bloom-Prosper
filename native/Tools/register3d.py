@@ -1707,6 +1707,11 @@ LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # �
 PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verdunstung gegen einen Hof ohne Gabe, Feuchte nach gleicher Wassergabe, Laden und Gegenproben im Linux-Kern", Bentonitspiel="Fenster Bodenarten, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-046.03: Runder Mähpinsel im Zehn-Zentimeter-Raster. Kern und Pinselproben stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Maehspurkern="Maehspur-Linux", Maehspurspiel="Maehspur-Linux")  # ↳ Beide Belege gehören zum Lauf des runden Mähpinsels.
+PROBE_TYPES.update(Maehspurkern="Kern", Maehspurspiel="Spiel")  # ↳ Trennt Flächenrechnung und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Maehspurkern="Kreisflächen Ø 1 bis 9 m in Zehntelmetern, gleiche Spur in beide Richtungen, Vorschau gleich Auftrag, Anteile je Meter, Arbeitszeit aus der Fläche, ungültiger Anteil, Laden, anteiliger Schnitt und ganze Meter wie bisher im Linux-Kern", Maehspurspiel="Runder Pinsel mit Fläche neben der Pinselgröße, Radierer, Blühsaum, Rücknahme, Auftrag mit gleicher Fläche und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Proben.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

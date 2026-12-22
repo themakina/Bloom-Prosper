@@ -601,6 +601,12 @@ Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetisc
 
 ### Runder Mähpinsel mit Fläche aus Zehntelmetern
 
+[Spielcode 0ff893307ee5](https://github.com/themakina/Bloom-Prosper/commit/0ff893307ee5ec68da87c41fdf8980540ff4c94d44e97fdb6e9ac8d493501146) · [Prüfstand 34bfb01c5e78](https://github.com/themakina/Bloom-Prosper/commit/34bfb01c5e786803afdf483bd80cc4fb4bd5dfe7203851ae114522901d5794e2) · [Vollständiger Prüflauf unter Linux](Tests31/Maehspur-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Maehspur-Linux.txt 'Runder Mähpinsel im Zehn-Zentimeter-Raster: Fläche aus der überstrichenen Spur mit zwei Nachkommastellen, angeschnittene Meter anteilig gemäht, runder Umriss in Vorschau und laufender Mahd, weiche Halmhöhe im Bild (BP-046.03). Windows und persönliche Abnahme offen.'
+```
+
 **Kern.** `OK MÄHSPUR` aus dem [Kern](../../native/TalTests/HabitatTests.cs) zählt die runde Pinselspitze im Zehn-Zentimeter-Raster: Ø 1 m ergibt 0,81 m², Ø 3 m 7,09 m² und Ø 9 m 63,61 m². Ein Strich deckt in beide Richtungen dieselben Pixel, außerhalb der Karte keine. Auf hohem Gras liefern Vorschau und Auftrag für einen Klick mit Ø 3 m dieselbe Fläche. Jeder angeschnittene Meter trägt seinen Anteil in `TaskOrder.Share`, die Arbeitszeit folgt der Fläche, ein Anteil über 99 macht den Spielstand ungültig. Nach Laden und Arbeit ist die Mitte ganz gemäht, ein angeschnittener Randmeter nur anteilig, der Nachbar außerhalb unverändert. Ganze Meter ergeben dieselben Aufträge wie der bisherige Meterpinsel.
 
 **Bedienung.** `OK RUNDPINSEL` aus dem [Spiel](../../native/Tal/SketchChecks.cs) klickt mit Ø 5 m auf die Wiese und liest 19,61 m² neben der Pinselgröße. Danach radiert die Probe die Mitte mit Ø 3 m aus und mäht. Fläche und Halte stimmen mit der Vorschau überein. Nach dem Laden ist die Mitte ungeschnitten, der Ring kürzer und ein Randmeter nur anteilig. `OK BLÜHSAUM` und im vollen Clientlauf `OK PINSELWAHL` malen getrennte Striche und den Saum mit derselben runden Spur.
