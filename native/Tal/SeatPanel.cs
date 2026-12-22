@@ -120,8 +120,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 option==seat,size:16,control:"Sitzplatz "+option.Key);  // ↳ Übergibt option==seat
         }  // ↳ Ende von Schleife über designs
         int page=plan.Request.Variant;  // ↳ Initialisiert page mit plan.Request.Variant
-        PageButton(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);  // ↳ Ruft PageButton auf
-        PageButton(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);  // ↳ Ruft PageButton auf
+        PageButton(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),page>0?null:"Du siehst bereits die erste Lage.",size:16);  // ↳ Auf Lage 1 gesperrt, der Hinweis nennt den Grund (BP-136.01).
+        PageButton(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),page<2?null:"Die Beratung zeigt höchstens drei Lagen.",size:16);  // ↳ Nach Lage 3 gesperrt, ebenfalls mit Grund.
         T($"Lage {page+1}   ·   Zugänge frei   ·   {plan.Metres:0.#} m vom Haus",Left,549,Span,17,Green);  // ↳ Ruft T auf
         T($"Schatten vor Bau {plan.Shade} %   ·   {plan.Request.Budget}",Left,578,Span,16,Fade);  // ↳ Ruft T auf
         T(plan.Material,Left,606,Span,16,Ink);  // ↳ Ruft T auf

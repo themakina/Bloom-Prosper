@@ -5,7 +5,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }  // ↳ Definiert die Aufzählung GuideArea
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,  // ↳ Definiert die Aufzählung Destination
     Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise,  // ↳ Ziele der Möglichkeiten und der Hilfe, jeweils ein Fenster oder Werkzeug.
-    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts }  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
+    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
+    ShowMixed, ShowSeats }  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -188,6 +189,17 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("umland",business,"Streifzug ins Umland","Wanderweg am Grundstücksrand",  // ↳ Eintrag zum Umland (BP-093.01).
             "Je nach Ort und Jahreszeit sammelst oder angelst du. Jeden Ort besuchst du einmal am Tag, die Funde kommen mit Güte und Frist ins Lager.",  // ↳ Was ein Streifzug bringt.
             "","Umland öffnen",Destination.ShowOutskirts);  // ↳ Sperrgründe nennt das Fenster je Ort.
+        // Mischkultur und Sitzplatzberatung haben ebenfalls ein gleichnamiges Hilfethema (BP-136.01).
+        var mixable=v.F.Tiles.Where(t=>t.Crop==""&&!v.Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="sow"))  // ↳ Leere Beete ohne geplante Aussaat wie beim Aussäen.
+            .Select(t=>v.By(t.Id)).FirstOrDefault(b=>b is {Kind:"bed",Owner:0});  // ↳ Nur eigene Freilandbeete bieten im Beetfenster „Mischkultur“ an.
+        bool beds=v.S.Sites.Any(b=>b is {Kind:"bed",Owner:0});  // ↳ Unterscheidet einen Hof ohne Beet von einem mit lauter bepflanzten Beeten.
+        yield return new("mixed",garden,"Beet in Bereiche teilen","Mischkultur auf einem leeren Beet",  // ↳ Eintrag zur Mischkultur (BP-031.04).
+            "Eine gerade Linie teilt das Beet. Jeder Bereich bekommt eigene Saat, eigenes Wasser und eine eigene Ernte, der Rand bleibt gemeinsam.",  // ↳ Was die Teilung bewirkt.
+            mixable!=null?"":beds?"Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.":"Lege zuerst ein Beet an.",  // ↳ Ohne leeres Beet nennt der Eintrag den Weg dorthin.
+            mixable!=null?"Mischkultur öffnen":"Beete planen",Destination.ShowMixed,mixable?.Id??0);  // ↳ Ohne leeres Beet führt das Ziel zur Beetplanung.
+        yield return new("retreat",projects,"Sitzplatz vorschlagen lassen","Kostenlose Vorschau mit Weg und Schatten",  // ↳ Eintrag zur Sitzplatzberatung (BP-021.08).
+            "Beschreibe einen Wunsch wie „schattig bis 55 €“. Die Beratung zeigt bis zu drei Lagen mit Weg vom Haus, Schatten und Preis. Erst der Bau kostet Geld.",  // ↳ Vorschau und Bau sind getrennt.
+            "","Sitzplatz gestalten",Destination.ShowSeats);  // ↳ Ohne freie Fläche nennt das Fenster selbst den Grund.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

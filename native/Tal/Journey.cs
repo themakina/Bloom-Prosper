@@ -172,6 +172,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowExchange:App.Open("boerse");break;  // ↳ Börse im Tal wie aus dem Talboten.
             case Destination.ShowRivals:App.Open("rivals");break;  // ↳ Nachbarhöfe am Markt wie aus der Börse.
             case Destination.ShowOutskirts:App.Open("umland");break;  // ↳ Streifzug ins Umland wie über den Wegweiser am Wanderweg.
+            case Destination.ShowMixed:  // ↳ Mischkultur wie über den Knopf im Beetfenster (BP-136.01).
+                if(site is {Kind:"bed",Owner:0}&&F.Find(site.Id) is {Crop:""})OpenMixedBed(site);else App.SwitchTool("hoe");break;  // ↳ Ohne leeres eigenes Beet öffnet die Beetplanung.
+            case Destination.ShowSeats:OpenSeats();break;  // ↳ Sitzplatzberatung wie über „Sitzplatz gestalten“ in der Bauplanung der Terrasse.
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers

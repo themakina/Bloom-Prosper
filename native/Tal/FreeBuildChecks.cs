@@ -310,6 +310,10 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         foreach(string exit in new[]{"Abbrechen","ohne Vorschlag","Escape"}){  // ↳ Beide Schaltflächen und den Tastaturweg getrennt bedienen.
             Hit("Sitzplatz gestalten");yield return 0;yield return 0;  // ↳ Den bisherigen Standort vorübergehend verlassen.
             Must(Panel=="retreat"&&World.SeatModels>0&&World.Distance!=distance,"Sitzplatzvorschau aktiv");  // ↳ Ein wirkungsloser Knopf würde die Probe sonst bestehen.
+            if(exit=="Abbrechen"){  // ↳ Einmal F1 in der Beratung (BP-136.01).
+                KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="retreat","Hilfe zur Sitzplatzberatung · "+Ui.GuideTopic);  // ↳ F1 erklärt Wunsch, Lagen und Bau statt der allgemeinen Hilfe.
+                KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="retreat"&&World.SeatModels>0,"Beratung nach der Hilfe");  // ↳ Escape schließt nur die Hilfe, die Vorschau bleibt.
+            }  // ↳ Danach verlässt jeder Weg die Beratung wie bisher.
             if(exit=="ohne Vorschlag"){  // ↳ Im bearbeiteten Wunsch ist noch keine neue Variante ausgewählt.
                 var wish=Ui.Widget<LineEdit>("seat.wish");wish.Text="Schattiger Sitzplatz";wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;  // ↳ Dieselbe Texteingabe wie bei der Sitzplatzberatung.
                 Must(World.SeatModels==0,"Leere Vorschau nach Wunschänderung");  // ↳ Die alternative Schaltfläche ist jetzt erreichbar.

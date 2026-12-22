@@ -183,8 +183,19 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(ValleyStore.Encode(fresh).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
         var told=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Schaugarten029.bloomtal")));told.BeginStory();  // ↳ Laufender Hof aus einem früheren Spielstand.
         Check(!Get(told,"story").Ready&&told.Finish().Ok&&told.StoryOpened==1&&Get(told,"story").Ready,"Kapitel 1 gibt den Eintrag frei");  // ↳ Am nächsten Morgen ist die Talgeschichte offen.
-        Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland je mit Hilfethema und eigenem Ziel · "+  // ↳ Nennt die geprüften Fenster.
-            "Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz · Lesen ändert den Hof nicht");  // ↳ Voraussetzungen und Nur-Lesen.
+        // Mischkultur und Sitzplatzberatung: Die Mischkultur braucht ein leeres eigenes Beet, sonst führt der Eintrag zur Beetplanung.
+        var plain=Valley.Create(263);  // ↳ Ältere Ortsanlage noch ohne Beet.
+        Check(Explanation.All.ContainsKey("mixed")&&Explanation.All.ContainsKey("retreat")&&  // ↳ Beide Fenster haben ein gleichnamiges Thema.
+            Get(plain,"mixed") is {Go:Destination.ShowMixed,Site:0,Block:"Lege zuerst ein Beet an.",Link:"Beete planen"}&&  // ↳ Ohne Beet der Weg zum Anlegen.
+            Get(plain,"retreat") is {Go:Destination.ShowSeats,Ready:true},"Hof ohne Beet");  // ↳ Die Beratung ist kostenlos und steht jedem Hof offen.
+        Bed(plain);int bed=plain.F.Tiles.Single().Id;  // ↳ Ein frisch gegrabenes, leeres Beet.
+        Check(Get(plain,"mixed") is {Ready:true,Link:"Mischkultur öffnen"} open&&open.Site==bed,"Leeres Beet für die Mischkultur");  // ↳ Das Ziel ist genau dieses Beet.
+        foreach(string k in plain.F.Seeds.Keys.ToArray())plain.F.Seeds[k]=0;plain.F.Seeds["radish"]=1;  // ↳ Genau eine Portion für vier Quadratmeter.
+        Check(plain.Order("sow",plain.By(bed)!.At,"radish",0).Ok,"Aussaat auf dem Beet");Work(plain);  // ↳ Über den echten Arbeitsgang.
+        Check(Get(plain,"mixed") is {Ready:false,Site:0,Link:"Beete planen"} planted&&  // ↳ Ein bepflanztes Beet lässt sich nicht teilen.
+            planted.Block=="Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.","Bepflanztes Beet");  // ↳ Der Sperrgrund nennt beide Wege.
+        Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur und Sitzplatzberatung je mit Hilfethema und eigenem Ziel · "+  // ↳ Nennt die geprüften Fenster.
+            "Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet · Lesen ändert den Hof nicht");  // ↳ Voraussetzungen und Nur-Lesen.
     }  // ↳ Ende von WindowHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
         MarketPost();  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01), auch in der Qualitätsprobe.
