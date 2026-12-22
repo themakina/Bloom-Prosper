@@ -7,7 +7,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise,  // ↳ Ziele der Möglichkeiten und der Hilfe, jeweils ein Fenster oder Werkzeug.
     ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
     ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
-    ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement }  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
+    ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
+    ShowLandMap }  // ↳ Zuletzt die Landkarte (BP-012.01).
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -220,6 +221,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("farm",business,"Betrieb im Überblick","Bereiche, Tagesstand und Ausbau",  // ↳ Eintrag zur Betriebsübersicht „Dein Betrieb“, Taste K.
             "Die Übersicht zeigt Ställe, Küchen, Teiche, Bienenstände und Offenställe mit ihrem wichtigsten Hinweis, dazu was heute ansteht und den Saldo des Tages.",  // ↳ Was das Fenster zeigt.
             "","Betrieb öffnen",Destination.Farm);  // ↳ Dasselbe Ziel wie „Zum Betrieb“ beim Dorfsee, das Fenster steht jedem Hof offen.
+        yield return new("karte",business,"Gegend erkunden","Gebiete hinter dem Hofrand",  // ↳ Eintrag zur Landkarte (BP-012.01), anders benannt als der Treffer „Landkarte“ der Hofsuche.
+            "Rings um den Hof liegt die Gegend im Nebel. Jeder Gang deckt ein Gebiet am Rand des Bekannten auf, mit Landschaft, Flurnamen, Funden und manchmal einem Ort.",  // ↳ Was das Erkunden bringt.
+            "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

@@ -144,7 +144,7 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
     // Fachs macht den ganzen Gang schneller, der Kniff Teichkunde bleibt beim Angeln an Teich und Dorfsee.
     static void Forays(){  // ↳ Drei echte Gänge vom Wanderweg, nach dem ersten wird gespeichert.
         var v=Valley.Create(263);v.F.Money=400;Yes(v.BuyRod());  // ↳ Neuer Hof mit Angel und Geld für die Tageskarte.
-        var trail=v.Trailhead()!.Value;  // ↳ Wanderweg am Südrand.
+        var trail=v.Trailhead()!.Value;  // ↳ Wanderweg am Nordrand.
         double Pace(Valley x,string place)=>x.Rate(x.Player,new TaskOrder(Outskirts.Tool,trail,0,place));  // ↳ Tempo der Hofleitung für einen Streifzug an diesen Ort.
         string Points(Valley x)=>string.Join(", ",x.Skills().Select(s=>s.Points));  // ↳ Erfahrung aller Fächer für die Fehlermeldung.
         int Found(Valley x)=>x.S.Outskirts?.Found.Values.Sum()??0;  // ↳ Funde seit dem ersten Streifzug.

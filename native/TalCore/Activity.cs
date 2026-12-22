@@ -194,7 +194,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
         "bee_buy"=>"Bienenvolk einsetzen","bee_check"=>"Volk durchsehen","bee_harvest"=>"Honig ernten","bee_feed"=>"Winterfutter geben","bee_give"=>"Volk abgeben","bee_candle"=>"Kerzen ziehen",  // ↳ Namen der Imkereiarbeiten.
         "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
-        Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04).
+        Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04), auch in ein Gebiet der Landkarte (BP-012.01).
         Smokery.Tool=>"Fische räuchern",  // ↳ Gang an die Räucherkammer (BP-047.13).
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
@@ -645,7 +645,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="earth")return FinishEarth(j);  // ↳ Liefert FinishEarth(j), falls j.Tool=="earth"
         if(Pasture.Job(j.Tool))return DoPasture(actor,j);  // ↳ Arbeiten am Offenstall und die Verarbeitung im Landhaus (BP-052.02, 054.01).
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
-        if(j.Tool==Outskirts.Tool)return FinishForay(j);  // ↳ Rückkehr aus dem Umland mit Funden und Tageskarte (BP-093.01).
+        if(j.Tool==Outskirts.Tool)return FinishForay(j);  // ↳ Rückkehr aus dem Umland mit Funden und Tageskarte (BP-093.01) oder aus einem Gebiet der Landkarte (BP-012.01).
         if(j.Tool is "cook" or "jar")return DoKitchen(j);  // ↳ Liefert DoKitchen(j), falls j.Tool is "cook" or "jar"
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
         if(Apiary.Job(j.Tool))return DoBees(actor,j);  // ↳ Arbeiten am Bienenstand (BP-052.01).

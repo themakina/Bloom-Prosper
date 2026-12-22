@@ -322,7 +322,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "terrain":EarthPanel();break;  // ↳ Behandelt den Wert "terrain"
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
-            case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
+            case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":case "karte":  // ↳ Große Fenster, auch die Landkarte (BP-012.01).
                 hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
@@ -339,6 +339,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 else if(App.Panel=="farm")FarmWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="farm"
                 else if(App.Panel=="staff")StaffWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="staff"
                 else if(App.Panel=="shop")Shop();else if(App.Panel=="profiles")Profiles();else if(App.Panel=="day")Day();  // ↳ Sonst gilt die Bedingung App.Panel=="shop"
+                else if(App.Panel=="karte")LandMap();  // ↳ Landkarte mit Nebel und Erkunden (BP-012.01).
                 else if(App.Panel=="village")VillageMarket();else if(App.Panel=="ledger")Ledger();else if(App.Panel=="desk")DeskWindow();else Help();  // ↳ Sonst gilt die Bedingung App.Panel=="village"
                 if(App.NoteTime>0)WindowToast();  // ↳ Ruft WindowToast auf, falls App.NoteTime>0
                 EndBlock();  // ↳ Ruft EndBlock auf

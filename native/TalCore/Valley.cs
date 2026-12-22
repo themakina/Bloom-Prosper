@@ -170,6 +170,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HoseCart? Hose;  // ↳ Schlauchwagen am Brunnen, fehlt bei Höfen ohne Wagen (BP-042.09).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BentoniteSoil? Bentonite;  // ↳ Sandfelder mit Bentonit, fehlt bei Höfen ohne Gabe (BP-040.07).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public OutskirtsBook? Outskirts;  // ↳ Streifzüge ins Umland, fehlt bis zum ersten Streifzug (BP-093.01).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SurveyBook? Survey;  // ↳ Erkundete Gebiete der Landkarte, fehlt bis zur ersten Erkundung (BP-012.01).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

@@ -151,6 +151,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Hose==null||s.Hose.Valid(s.Farm.Day),"Schlauchwagen");  // ↳ Kauftag und Zähler des Schlauchwagens (BP-042.09).
         Require(s.Bentonite==null||s.Bentonite.Valid(s.Seed,s.Farm.Day),"Bentonit");  // ↳ Nur Sandfelder, bezahlt nach Fläche (BP-040.07).
         Require(s.Outskirts==null||s.Outskirts.Valid(s.Farm),"Streifzüge ins Umland");  // ↳ Orte, Waren, Vorräte und Besuchstage des Umlands (BP-093.01).
+        Require(valley.ValidSurvey(),"Landkarte mit erkundeten Gebieten");  // ↳ Erkundung am Rand des Bekannten, Tage, Besuche, Vorräte und Funde (BP-012.01).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate
@@ -412,7 +413,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 if(Smokery.Job(job.Tool)){  // ↳ Räuchern an der Räucherkammer (BP-047.13).
                     Require(i==0&&a.Jobs.Count==1&&v.ValidSmokeWork(job),"Räucherkammer");continue;  // ↳ Nur die Spielfigur, allein und genau in der vorgemerkten Form.
                 }  // ↳ Ende der Räucherkammer.
-                if(job.Tool==Outskirts.Tool){  // ↳ Streifzug ins Umland (BP-093.01).
+                if(job.Tool==Outskirts.Tool){  // ↳ Streifzug ins Umland (BP-093.01) oder in ein Gebiet der Landkarte (BP-012.01).
                     Require(i==0&&a.Jobs.Count==1&&v.ValidForay(job),"Streifzug ins Umland");continue;  // ↳ Nur die Spielfigur, allein und in der vorgemerkten Form.
                 }  // ↳ Ende des Streifzugs.
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){  // ↳ Führt den Zweig aus, wenn job.Tool.StartsWith("fish_"…

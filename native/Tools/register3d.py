@@ -1922,6 +1922,16 @@ PROBE_TYPES.update(Tierwertungkern="Kern", Tierwertungspiel="Spiel")  # ↳ Tren
 EVIDENCE.update(Tierwertungkern="Vier Wertungen am Ende des Katalogs mit je drei Stufen, erste Stufen aus echter Honigernte, Schur, Melkgang und Streifzug mit Tag, Beleg und Hofpost, Zeile der Hofchronik, Abgabe und Abbau ohne Rücknahme, Speichern und Laden, stiller Nachtrag für einen Stand der Fassung davor",  # ↳ Umfang der Kernprobe.
                 Tierwertungspiel="Erster Honig nach der Ernte im Linux-Client, Karte der Hofpost öffnet die Imkerei auf der zweiten Seite der Wertungen, dritte Seite mit Schafhaltung, Ziegenhaltung und Streifzügen, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
 
+# BP-012.01: Landkarte mit Nebel rings um den Hof. Gebiete zu 72 m mit fester Landschaft, Ort und Funden je Startwert, erkundet per
+# Streifzug am Rand des Bekannten. Die Fensterhilfe kennt mit der Landkarte vierzehn Fenster, Kern und Spielprobe des Umlands prüfen
+# den Wanderweg am Nordrand, das Schild am Hofrand und den Verweis zur Landkarte mit, darum stehen sie auf demselben Lauf.
+LOG.update(Landkartekern="Landkarte-Linux", Landkartespiel="Landkarte-Linux", Fensterhilfekern="Landkarte-Linux", Fensterhilfespiel="Landkarte-Linux", Umlandkern="Landkarte-Linux", Umlandspiel="Landkarte-Linux")  # ↳ Ein Lauf für Landkarte, Hilfe und Umland.
+PROBE_TYPES.update(Landkartekern="Kern", Landkartespiel="Spiel")  # ↳ Trennt Gegend, Erkunden, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, Hof, Dorf und Umland bekannt, Nebel dahinter, Gebiete am Rand mit Speichern unterwegs erkundet, ein Gang je Gebiet und Tag, Weg nach Abstand, Wiederkehr bis zum Vorrat, Tagesreichweite bis zur Dämmerung, Aussichtspunkt, neuer Vorrat je Jahreszeit, Aufträge unterwegs abgewiesen, Altstand, falsche Speicherteile und Preisschutz ohne Kosten im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Landkartespiel="Kartenmenü, Hofsuche und Umland ins Fenster, Vorschlag am Nebelrand, Zoom über sechs Stufen und Mausrad, Verschieben und Hof, Wege zu Hof, Talwald und Dorf, Nebel gesperrt, Start im Fenster, Schild am Ausgang, Figur unterwegs, Laden unterwegs, Funde zurück, Texte je Jahreszeit und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Bedienprobe.
+                Fensterhilfekern="Vierzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das vierzehnte Thema.
+                Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
@@ -2094,3 +2104,4 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
     payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive,**extra),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')  # ↳ Setzt payload auf json.dumps(dict(main=main,old=old…
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))  # ↳ Ruft write auf.
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))  # ↳ Gibt len(main),'Themen,',linked,'Quellverknüpfungen,'… aus.
+

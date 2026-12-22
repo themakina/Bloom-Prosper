@@ -127,6 +127,26 @@ In Entwicklung auf main, nicht in 1.6.0.0. In der **Mischkultur** und in der **S
 
 Windows und die persönliche Abnahme stehen aus.
 
+## Landkarte mit Nebel rings um den Hof
+
+[Spielcode a186f22a6890](https://github.com/themakina/Bloom-Prosper/commit/a186f22a68901d2091f47d1aff0cce529467ff33ec1bd2b5dad05f838bfc4f3b) · [Prüfstand f3cf1c2009e6](https://github.com/themakina/Bloom-Prosper/commit/f3cf1c2009e6b2ec7e80d090f0129598101737adcbc866887c8ac8cfc157e454) · [Vollständiger Prüflauf unter Linux](Tests31/Landkarte-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Landkarte-Linux.txt 'Landkarte mit Nebel rings um den Hof (BP-012.01): Gebiete zu 72 m mit acht Landschaften, Flurnamen, Orten und Funden je Jahreszeit fest aus Startwert und Lage, Erkunden per Streifzug am Rand des Bekannten, Zoom in sechs Stufen, F1-Hilfe zur Landkarte und Wanderweg am Nordrand, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-012.01 aus [PR 253](https://github.com/themakina/Bloom-Prosper/pull/253) auf dem Stand von `main` nach der [Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe](#sammellandung-19-mit-testnachweis-gläsern-vom-talbach-tränken-und-fensterhilfe). Er hat 1368 OK-Zeilen, drei mehr als der Sammellauf mit 1365. Neu sind `OK LANDKARTE`, `OK LANDKARTE IM PREISSCHUTZ` und `OK LANDKARTE IM SPIEL`. `OK FENSTERHILFE` prüft sieben statt sechs Fenster, `OK UMLAND` nennt den Wanderweg am Nordrand. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+Neu in BP-012.01: Rings um den Hof liegt die Gegend in Gebieten zu 72 × 72 m im Nebel. Ein Streifzug deckt ein Gebiet am Rand des Bekannten auf. Landschaft, Flurname, Ort und Funde folgen fest aus Startwert und Lage, der Spielstand hält nur das Erkundete fest.
+
+- **Gegend und Nebel.** `OK LANDKARTE` prüft acht Landschaften und 16 Orte mit fester Wahl je Startwert und Anteilen je Landschaft. Hof, Dorf und die drei Orte am Wanderweg sind von Beginn an bekannt, die Gebiete daneben zeigen ihre Landschaft, dahinter liegt Nebel.
+- **Erkunden.** Der erste Gang führt in das Gebiet −1,0 westlich des Hofs, den Heckenhang Hirschbühl, und bringt zwei Funde, mit Speichern unterwegs. Jedes Gebiet einmal am Tag, das zweite Gebiet dahinter dauert doppelt so lange, die Wiederkehr endet am Vorrat der Jahreszeit. Eine Kette nach Westen reicht 10 Gebiete weit, dann sperrt die Dämmerung. Ein Aussichtspunkt im Gebiet 3,5 überblickt drei Gebiete in jede Richtung. Unterwegs werden 10 weitere Aufträge abgewiesen, ein älterer Spielstand lädt, 15 falsche Speicherteile werden abgelehnt.
+- **Preisschutz.** `OK LANDKARTE IM PREISSCHUTZ` prüft vier Vorschauen ohne Wirkung und einen Gang ins Gebiet nach dem Laden. Der Gang kostet nichts, die Ware stammt nur aus den festen Funden, ein zweiter Gang am selben Tag wird abgewiesen.
+- **Bedienung.** `OK LANDKARTE IM SPIEL` öffnet die Landkarte über Kartenmenü, Hofsuche und Umland, zoomt über sechs Stufen und das Mausrad, verschiebt die Karte und holt sie zum Hof zurück. Hof, Talwald und Dorf führen auf ihre eigenen Wege, Gebiete im Nebel sind gesperrt. Der Gang startet im Fenster, am Ausgang steht ein Schild zur Landkarte, die Figur ist unterwegs ausgeblendet und kommt nach dem Laden mit ihren Funden zurück. 275 Bedienflächen ohne Überlagerung, die Texte passen in jeder Jahreszeit.
+- **Hilfe.** `OK FENSTERHILFE` prüft das Thema **Gegend erkunden** mit eigenem Ziel, unter **Möglichkeiten am Hof** öffnet der Eintrag die Landkarte. `OK FENSTERHILFE 3D` öffnet das Thema mit F1 im Fenster Landkarte, auf zwei Höfen mit zwei Schrift- und Fenstergrößen.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe
 
 [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160) · [Prüfstand fcaf53b44576](https://github.com/themakina/Bloom-Prosper/commit/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung19-Linux.txt)
@@ -548,7 +568,7 @@ Der Lauf hat 1407 OK-Zeilen, 58 mehr als die [Sammellandung 10 mit Speichern am 
 
 ### Streifzug ins Umland mit Talwald und Talbach
 
-**Katalog und Wanderweg.** Der [Kern](../../native/TalTests/OutskirtsTests.cs) prüft sechs Waren mit Wochennachfrage, Käufern, Jahreszeiten und eigener Frist, ohne Beet und mit Herkunft „Umland“ im Ressourcenregister. Ein neuer Hof hat leere Plätze für Preis, Korb und Lager, aber keinen Abschnitt für das Umland im Spielstand. Auf Hof 263 liegt der Wanderweg am Südrand bei 17/-36, frei und vom Landhaus aus erreichbar.
+**Katalog und Wanderweg.** Der [Kern](../../native/TalTests/OutskirtsTests.cs) prüft sechs Waren mit Wochennachfrage, Käufern, Jahreszeiten und eigener Frist, ohne Beet und mit Herkunft „Umland“ im Ressourcenregister. Ein neuer Hof hat leere Plätze für Preis, Korb und Lager, aber keinen Abschnitt für das Umland im Spielstand. Auf Hof 263 liegt der Wanderweg am Nordrand bei 17/-36, frei und vom Landhaus aus erreichbar.
 
 **Talwald und Talbach.** Im Frühling bietet der Talwald 3 bis 6 Bund Bärlauch ohne Kosten, die Vorschau ändert nichts. Die Figur geht zum Wanderweg, der Spielstand wird nach fünf Spielminuten draußen gespeichert und geladen. Danach liegen genau die festen Funde mit der Frist der Ware im Lager, hier 5 Bund, die Kasse bleibt gleich und Zähler und Hofchronik zählen den Fund. Ein zweiter Gang am selben Tag ist gesperrt. Ohne Angel ist der Talbach gesperrt. Mit Angel kostet die Tageskarte einmal 4,50 € als laufender Aufwand im Haushaltsbuch, gefangen werden höchstens drei Fische, hier 2.
 

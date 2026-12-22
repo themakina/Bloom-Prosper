@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -908,7 +908,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 
 > **In Entwicklung auf main** · Das Umland fehlt in Windows 1.6.0.0 noch.
 >
-> Am Südrand deines Hofs beginnt ein Wanderweg ins Umland. Ein Wegweiser mit der Aufschrift **Umland** steht am Wegbeginn. Klicke ihn an oder suche in der Hofsuche nach **Umland**, Wald, Bach oder Hang. Im Fenster **Streifzug ins Umland** führt **Wanderweg zeigen** die Kamera dorthin. Zur Wahl stehen drei Orte:
+> Am Nordrand deines Hofs beginnt ein Wanderweg ins Umland. Ein Wegweiser mit der Aufschrift **Umland** steht am Wegbeginn. Klicke ihn an oder suche in der Hofsuche nach **Umland**, Wald, Bach oder Hang. Im Fenster **Streifzug ins Umland** führt **Wanderweg zeigen** die Kamera dorthin. Zur Wahl stehen drei Orte:
 >
 > - **Talwald am Hang** · 12 Minuten Weg je Richtung und 30 Minuten Sammeln, ohne Kosten. **Losgehen · Talwald** startet den Streifzug.
 > - **Talbach am Auensee** · 8 Minuten Weg je Richtung und 40 Minuten Angeln. Du brauchst eine eigene Angel, die du wie beim [Angeln am Dorfsee](#angeln-und-fische-züchten) kaufst. **Losgehen · Talbach · 4,50 €** startet den Gang, die Tageskarte bezahlst du erst am Wasser. Sie erlaubt drei Fische am Tag.
@@ -949,6 +949,33 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Was erzählt das Tal?** · Auf deinen Streifzügen stößt du auf Spuren der Talgeschichte, etwa ein Flurkreuz am Waldrand, eine Hochwassermarke am Uferfels oder die Reste einer alten Mühle. Elf solche Orte gibt es, je vier im Talwald und am Talbach und drei am Talhang, darunter eine Aussichtsbank von 1902 und ein Hügelgrab. Jeder Streifzug entdeckt höchstens einen davon. Manche zeigen sich schon beim ersten oder zweiten Gang, andere erst nach vielen Streifzügen, und einige nur in bestimmten Jahreszeiten, wenn kein Laub und kein hohes Gras die Sicht nimmt oder der Bach wenig Wasser führt. Gezählt werden alle Streifzüge, egal wohin.
 >
 > Ein Ort bleibt, wo er ist, und gehört weiter seinem Eigentümer, etwa der Gemeinde oder dem Fischereiverein. Du nimmst nichts mit und verkaufst nichts. Die Rückmeldung des Streifzugs nennt den neuen Ort, die Hofpost meldet ihn mit Eigentum und Zustand, und **Zur Geschichte** führt zum Reiter **Geschichte** im Fenster **Streifzug ins Umland**. Dort wählst du einen entdeckten Ort und liest, was er über das Tal erzählt. Noch unentdeckte Orte nennen nur, wo und wann du suchen musst. **Zur Hofchronik** zeigt die Orte als Einträge **Heimatkunde**. Die gleichnamige Wertung der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringt Ansehen: **Spurensuche** für den ersten Ort, **Heimatforschung** für vier, **Ortskundig** für acht und **Chronik des Tals** für alle elf.
+>
+> **Was liegt hinter dem Wald?** · Unten im Fenster **Streifzug ins Umland** führt **Landkarte** zu den Gebieten rings um den Hof, siehe [Was liegt hinter dem Hofrand?](#was-liegt-hinter-dem-hofrand).
+
+## Was liegt hinter dem Hofrand?
+
+> **In Entwicklung auf main** · Die Landkarte fehlt in Windows 1.6.0.0 noch.
+>
+> Rings um deinen Hof liegt die Gegend in Gebieten von 72 × 72 Metern, jedes so groß wie dein Hof. Öffne die **Landkarte** über **Karte → Landkarte**, über die Hofsuche oder unten im Fenster **Streifzug ins Umland**. Norden ist oben. Mit dem Mausrad oder mit **+** und **−** zoomst du von 5 × 5 bis 81 × 81 Gebieten, die Pfeile verschieben die Karte, **Hof** holt sie zurück. Von Anfang an kennst du deinen Hof, das Dorf mit Fachmarkt und Wohnviertel und die drei Orte am Wanderweg nördlich des Hofs. Alles andere liegt im Nebel.
+>
+> **Ein Gebiet erkunden** · Gebiete neben Bekanntem, auch über Eck, zeigen schon ihre Landschaft und bleiben schraffiert, bis du dort warst. Wähle eines auf der Karte. Rechts stehen Landschaft, Funde, Richtung und Weg, etwa „Im Westen · 15 Min. hin, 30 Min. dort, 15 Min. zurück“. **Erkunden** schickt deine Figur am nächsten freien Hofrand los. Beim ersten Besuch erfährst du den Flurnamen, etwa „Hirschbühl“, und ob dort ein Ort liegt, zum Beispiel eine Quelle, eine Alte Linde, ein Biberdamm oder ein Weiler mit eigenem Namen. Danach öffnen sich die Gebiete daneben. So wächst die Karte mit jedem Gang weiter in den Nebel, bis 40 Gebiete in jede Richtung. Ein **Aussichtspunkt** auf einer Kuppe oder einem Heckenhang zeigt dir die Landschaft drei Gebiete weit.
+>
+> **Wie weit komme ich an einem Tag?** · Je weiter draußen ein Gebiet liegt, desto länger der Weg. Auf Feldwegen schafft deine Figur 2,4 Meter in der Spielminute, dazu kommen 30 Minuten im Gebiet. Ein Gebiet direkt neben dem Hof dauert so etwa eine Stunde, das nächste dahinter etwa zwei. Jedes Gebiet besuchst du einmal am Tag, und um 21 Uhr muss die Figur zurück sein. Ein Tag reicht deshalb etwa zehn Gebiete weit. Bis zur Rückkehr nimmt sie keine anderen Aufträge an. Während des Gangs steht am Hofrand ein Schild, das die Landkarte öffnet. **Wieder hingehen** führt in ein erkundetes Gebiet zurück.
+>
+> **Was finde ich dort?** · Jede Landschaft hat ihre eigenen Funde, dieselben Waren wie am Wanderweg:
+>
+> | Landschaft | Frühling | Sommer | Herbst | Winter |
+> | --- | --- | --- | --- | --- |
+> | Wiese | Löwenzahn | Holunderblüten | Holunderbeeren | – |
+> | Heckenhang | Löwenzahn | Holunderblüten | Holunderbeeren | Hagebutten |
+> | Laubwald | Bärlauch | Heidelbeeren | Maronenpilze | Schlehen |
+> | Nadelwald | – | Heidelbeeren | Maronenpilze | – |
+> | Bachaue | Bärlauch | Holunderblüten | Holunderbeeren | Schlehen |
+> | Felskuppe | – | – | – | Schlehen und Hagebutten |
+>
+> Auf Feldern und am Weiher gibt es nichts zu sammeln, dort lohnen sich die Orte. Ein Gebiet bringt je Gang weniger als die Orte am Wanderweg, meist ein bis zwei Stück einer Ware, Löwenzahn bis drei und Bärlauch bis vier Bund. Jedes Gebiet hat seinen eigenen Vorrat je Jahreszeit. Die Funde kosten nichts, kommen mit Güte und Frist ins Lager und verkaufen sich wie die Funde aus dem [Umland](#was-finde-ich-im-wald-und-am-bach).
+>
+> Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin. Land außerhalb des Hofs lässt sich noch nicht kaufen.
 
 ## Wie mache ich meinen Fang haltbar?
 
