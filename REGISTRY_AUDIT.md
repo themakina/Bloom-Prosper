@@ -7,7 +7,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 14123 |
-| Eigene Unterfunktions-IDs | 168 | 776 |
+| Eigene Unterfunktions-IDs | 168 | 783 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 

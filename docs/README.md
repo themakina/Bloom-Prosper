@@ -17,7 +17,7 @@ Lies zuerst den [Projektstand](../PROJECT_STATUS.md) und die [Projektregeln](../
 | Was suche ich? | Einstieg |
 | --- | --- |
 | Erste Änderung am Projekt | [Alle Ordner und ihre Aufgaben](Entwicklung/Einstieg.md#welcher-ordner-hat-welche-aufgabe) · [Einstieg mit Zeilenansicht](Entwicklung/Einstieg.md) · [Dateiverzeichnis](Entwicklung/Dateien.tsv) |
-| Idee und Spielregeln | [Master-Konzept](Weitental2/MASTER_CONCEPT.md) · [Spielbalance](../GAME_BALANCE.md) |
+| Idee und Spielregeln | [Master-Konzept](Weitental2/MASTER_CONCEPT.md) · [Spielbalance](../GAME_BALANCE.md) · [Spielspaß im Vergleich](Weitental2/SPIELSPASS.md) |
 | Code und Datenmodell | [Zuständigkeiten](../ARCHITECTURE.md) · [Fachmodelle](Weitental2/ARCHITECTURE.md) · [Godot-Projekt](../native/Tal/project.godot) |
 | Bedienung und Darstellung | [Oberfläche](Weitental2/UI_STANDARD.md) · [Gestaltung](Entwicklung/Gestaltung.md) · [Grafik und Messung](Weitental2/GRAFIK.md) |
 | Bauen und Alltag | [Haus, Garten und Hofleben](Entwicklung/Hofleben.md) · [Sortimentsnutzen](Entwicklung/Sortiment.md) |

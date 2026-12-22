@@ -88,6 +88,8 @@
 088.02|dynamics|Technische Anbindung|–
 088.03|dynamics|Aktion mit Modellwahl|dynamics.events
 088.04|dynamics|Kein Modellauftrag|–
+088.05|dynamics|Geplant|–
+088.06|dynamics|Geplant|–
 089|risk|Geplant|–
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
@@ -286,6 +288,7 @@
 090.02|memory|Kein Modellauftrag|–
 090.03|memory|Kein Modellauftrag|–
 090.04|memory|Kein Modellauftrag|–
+090.05|memory|Geplant|–
 091.01|risk|Teilauskunft|risk.inspect
 091.02|botany|Teilauskunft|botany.inspect
 091.04|botany|Aktion mit Modellwahl|botany.triage
@@ -453,6 +456,7 @@
 066.10|market|Kein Modellauftrag|–
 066.11|economy|Aktion mit Modellwahl|economy.course
 066.12|economy|Kein Modellauftrag|–
+066.13|households|Geplant|–
 065.24|market|Kein Modellauftrag|–
 079.02|automation|Geplant|–
 024.08|priority|Geplant|–
@@ -460,6 +464,7 @@
 080.04|analytics|Geplant|–
 082.03|validation|Technische Anbindung|–
 086.03|enterprise|Geplant|–
+086.04|enterprise|Geplant|–
 083.05|memory|Geplant|–
 071.09|finance|Kein Modellauftrag|–
 071.10|finance|Kein Modellauftrag|–
@@ -474,6 +479,7 @@
 094.08|relations|Geplant|–
 004.01|engine|Kein Modellauftrag|–
 069.01|development|Kein Modellauftrag|–
+069.02|chains|Geplant|–
 023.01|units|Kein Modellauftrag|–
 036.01|botany|Kein Modellauftrag|–
 013.02|space|Geplant|–
@@ -815,6 +821,7 @@
 044.18|networks|Geplant|–
 047.12|population|Geplant|–
 047.13|population|Kein Modellauftrag|–
+047.14|population|Geplant|–
 093.01|research|Kein Modellauftrag|–
 093.02|research|Kein Modellauftrag|–
 093.03|research|Kein Modellauftrag|–

@@ -1,6 +1,6 @@
 # Weiterentwicklung von Bloom & Prosper
 
-[Startseite](README.md) · [Projektstand](PROJECT_STATUS.md) · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Anforderungsregister](FEATURE_REGISTRY.md)
+[Startseite](README.md) · [Projektstand](PROJECT_STATUS.md) · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Anforderungsregister](FEATURE_REGISTRY.md) · [Spielspaß im Vergleich](docs/Weitental2/SPIELSPASS.md)
 
 **Grundspiel mit 1.6.0.0.** Mit der Freigabe 1.6.0.0 gilt das Grundspiel vorerst als fertig. Geprüft sind die zugesagten Spielabläufe automatisch unter Linux und mit dem Windows-Paket, die persönliche Spielabnahme steht aus. Bestehende Spielstände und offene Risiken bleiben im [Anforderungsregister](FEATURE_REGISTRY.md) erfasst. Jede offene Teilfunktion behält ihre BP-Nummer, ihre Priorität und ihren tatsächlichen Prüfstand.
 
@@ -8,7 +8,7 @@
 
 **Zuerst Preise und Belegung absichern.** Ein Hof darf Ware, Arbeitszeit und Geld jeweils nur einmal verwenden. Darauf bauen verlässliche Verträge, Aufgabenplanung und die optionale lokale KI auf. Die Fachbereiche entwickeln ihre spielbaren Abläufe parallel weiter.
 
-[Fertig-Liste](#was-fehlt-damit-das-spiel-fertig-wirkt) · [Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
+[Fertig-Liste](#was-fehlt-damit-das-spiel-fertig-wirkt) · [Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Spielspaß](#was-machen-andere-simulationen-spannender) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
 
 ## Was kann ich schon spielen?
 
@@ -42,7 +42,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 
 | Priorität | Was wirkt unfertig? | Registerpunkt | Stand |
 |---|---|---|---|
-| P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md) |
+| P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md). Als Nächstes [Dorfprojekte mit Beitrag des Hofs](#was-machen-andere-simulationen-spannender) (BP-088.05) |
 | P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02, BP-136.07 | Grafik offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl). Erledigt in 1.6.0.0: Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran |
 | P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
 | P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | Erledigt in 1.6.0.0: eigenes Startbild |
@@ -329,11 +329,27 @@ Windows und persönliche Abnahme der Landkarte sind offen.
 
 ## Was hält einen Hof auf lange Sicht spannend?
 
-Hofchronik, Ansehen, Dorfschau und Stammkundschaft (BP-090.01 bis BP-090.04 und BP-094.04 bis BP-094.06) verbinden Entscheidungen über mehrere Jahre. Bei Erweiterungen Wertungen, Medaillen, Siegel und Spezialisierungen aus den Einträgen nachvollziehbar erhalten. Nächste Ziele sind Erfolge für Vertragstreue, gemeinsame Dorfprojekte, Ereignisse mit Vorsorge und weitere Teilnehmer bei der Dorfschau. In Entwicklung auf main zählen vier neue Wertungen Honig, Wolle, Milch und Streifzüge (BP-094.16). Neue Wertungen und Stufen nur am Ende des Katalogs anhängen, damit Seiten, Auswahl und gespeicherte Einträge gleich bleiben.
+Hofchronik, Ansehen, Dorfschau und Stammkundschaft (BP-090.01 bis BP-090.04 und BP-094.04 bis BP-094.06) verbinden Entscheidungen über mehrere Jahre. Bei Erweiterungen Wertungen, Medaillen, Siegel und Spezialisierungen aus den Einträgen nachvollziehbar erhalten. Nächste Ziele sind Erfolge für Vertragstreue, gemeinsame [Dorfprojekte](#was-machen-andere-simulationen-spannender) (BP-088.05), Ereignisse mit Vorsorge und weitere Teilnehmer bei der Dorfschau. In Entwicklung auf main zählen vier neue Wertungen Honig, Wolle, Milch und Streifzüge (BP-094.16). Neue Wertungen und Stufen nur am Ende des Katalogs anhängen, damit Seiten, Auswahl und gespeicherte Einträge gleich bleiben.
 
 Die Talgeschichte (BP-094.14, in Entwicklung auf main) gibt den ersten drei Jahren einen roten Faden: zwölf Kapitel mit Briefen und 36 freiwilligen Anliegen aus dem Dorf, belohnt mit Ansehen in der Wertung Nachbarschaft. Der Meisterbrief des Tals (BP-094.15, in Entwicklung auf main) schließt diese drei Jahre mit einem Ziel ab: sechs Bedingungen mit je zwei Punkten und einer Frist nach Wahl, Gemütlich, Ausgewogen oder Experte. Nächste Schritte sind Briefe, die Freundschaftsstufen der Dorfbewohner aufgreifen, Kapitel zu Festen aus dem Dorfkalender, die Übernahme seiner Frist in gebündelte Spielprofile (BP-007.03) und ein zweiter Bogen ab dem vierten Jahr. Kapitel und Anliegen nur am Ende des Katalogs anhängen.
 
 Die Zucht von Erbse und Buschbohne verbindet Saatposten, Kreuzung, Auslese, Stammbaum und Hofsorte. Reservierte Saat schützen (BP-038.17). Neue Erbanlagen nur anhängen, ihre gespeicherte Bedeutung erhalten. Für BP-038.09 Geschmack, Seltenheit und Sortenname über Dorfrunde, Stand, Markt, Nachfrage und Prognose hinweg prüfen. Danach weitere Kulturen, Zuchtlinien und Sortentausch im Dorf ergänzen.
+
+## Was machen andere Simulationen spannender?
+
+Der [Vergleich mit 49 Hof-, Aufbau- und Wirtschaftsspielen](docs/Weitental2/SPIELSPASS.md) zeigt: In der Tiefe der Simulation liegt der Hof vorn. Dünner ist er bei gemeinsamen Zielen im Dorf, bei sichtbarer Rückmeldung, bei Profilen je Spielweise, bei Begleitern und beim Sammeln. Die Verbesserungen folgen dieser Reihenfolge:
+
+1. Dorfprojekte mit Beitrag des Hofs (BP-088.05), gegen die fehlenden Ziele ab dem zweiten Jahr (BP-094.08)
+2. Rückblick auf den Tag nach dem Aufstehen (BP-069.02)
+3. Spielprofile Gemütlich, Ausgewogen und Experte (BP-007.03)
+4. Reaktionen der Kundschaft auf den Preis (BP-066.13)
+5. Hofhund und Hofkatze (BP-052.03), mit Modellen aus der Grafik
+6. Sammelbuch in der Hofchronik (BP-090.05), zusammen mit den Fundstücken der Landkarte (BP-012.02)
+7. Mitmachen beim Jahreszeitenfest (BP-088.06)
+8. Fischarten nach Jahreszeit, Tageszeit und Wetter (BP-047.14)
+9. Höfe des Tals im Jahresvergleich (BP-086.04)
+
+Jede Stufe wird vorher und nachher mit der [Balance-Messung](GAME_BALANCE.md) verglichen. Ob das Spiel dadurch mehr Spaß macht, zeigt erst die [Spielprobe](docs/Weitental2/SPIELSPASS.md#wie-lässt-sich-der-spaß-beim-spielen-prüfen) als persönliche Abnahme.
 
 ## Mehr Vielfalt im Anbau
 

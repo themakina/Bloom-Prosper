@@ -88,6 +88,8 @@ BP-088.01	Dorfkalender mit Jahreszeitenfesten, Markttag und Wanderhändler	dynam
 BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloom Dynamics	Technische Anbindung	–
 BP-088.03	KI-Spielleitung plant Markttage und Wanderhändler	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.events
 BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.05	Dorfprojekte mit Beitrag des Hofs	dynamics	Bloom Dynamics	Geplant	–
+BP-088.06	Mitmachen beim Jahreszeitenfest	dynamics	Bloom Dynamics	Geplant	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
@@ -286,6 +288,7 @@ BP-090.01	Hofchronik mit Suche über alle Jahre	memory	Bloom Memory	Kein Modella
 BP-090.02	Jahresseiten und Hofrekorde	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.03	Chronik für ältere Spielstände	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Kein Modellauftrag	–
+BP-090.05	Sammelbuch für Ernte, Gläser, Fänge und Funde	memory	Bloom Memory	Geplant	–
 BP-091.01	Hofrat mit einstellbaren Kategorien	risk	Bloom Risk	Teilauskunft	risk.inspect
 BP-091.02	Pflanzenrat und Pflegeweg	botany	Bloom Botany	Teilauskunft	botany.inspect
 BP-091.04	Pflanzensprechstunde mit Behandlungsreihenfolge	botany	Bloom Botany	Aktion mit Modellwahl	botany.triage
@@ -453,6 +456,7 @@ BP-066.09	Haushalte planen Bedarf, Vorräte und Budget	households	Haushalte	Kein
 BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Modellauftrag	–
 BP-066.11	Börse im Tal mit Kursen, Talindex und Marktmeldungen	economy	Bloom Economy	Aktion mit Modellwahl	economy.course
 BP-066.12	Weltmarkt-Modul mit echten Verbraucherpreisen für die Börse	economy	Bloom Economy	Kein Modellauftrag	–
+BP-066.13	Reaktionen der Kundschaft auf den Preis	households	Haushalte	Geplant	–
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
 BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
@@ -460,6 +464,7 @@ BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein M
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
+BP-086.04	Höfe des Tals im Jahresvergleich	enterprise	Bloom Enterprise	Geplant	–
 BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Geplant	–
 BP-071.09	Kennzahlen und Kassenprognose in drei Szenarien	finance	Bloom Finance	Kein Modellauftrag	–
 BP-071.10	Steuern auf den Hofgewinn als freiwillige Regel	finance	Bloom Finance	Kein Modellauftrag	–
@@ -474,6 +479,7 @@ BP-065.25	Hofladen als Ausbau des Hofstands	market	Bloom Market	Geplant	–
 BP-094.08	Ausbauziele für das zweite Jahr und danach	relations	Bloom Social	Geplant	–
 BP-004.01	Längere Spieltage	engine	Bloom Engine	Kein Modellauftrag	–
 BP-069.01	Euro-Beträge unabhängig von der .NET-Version	development	Bloom Development Center	Kein Modellauftrag	–
+BP-069.02	Rückblick auf den Tag nach dem Aufstehen	chains	Wirkungsketten	Geplant	–
 BP-023.01	Gießbrause und Baumsäge einsetzen	units	Mengen und Maße	Kein Modellauftrag	–
 BP-036.01	Pflanzennamen und Handelsformen nachschlagen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-013.02	Dränschicht vom Oberboden trennen	space	Bloom Space	Geplant	–
@@ -815,6 +821,7 @@ BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
 BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
 BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
 BP-047.13	Fang in der Räucherkammer haltbar machen	population	Bloom Population	Kein Modellauftrag	–
+BP-047.14	Fischarten nach Jahreszeit, Tageszeit und Wetter	population	Bloom Population	Geplant	–
 BP-093.01	Streifzug ins Umland mit Talwald und Talbach	research	Bloom Research	Kein Modellauftrag	–
 BP-093.02	Gläser aus den Funden des Umlands in der Hofküche	research	Bloom Research	Kein Modellauftrag	–
 BP-093.03	Geschichte der Region mit elf Orten im Umland	research	Bloom Research	Kein Modellauftrag	–
