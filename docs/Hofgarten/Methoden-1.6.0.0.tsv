@@ -5925,15 +5925,15 @@ neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.ExtendStraight(CircularWalk
 neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.ExtendStroke(CircularWalk,CircularWalk,Cell)	72	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.ExtendStroke(CircularWalk,CircularWalk,Cell).Cm(Cell,FinePoint)	75	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.ExtendStroke(CircularWalk,CircularWalk,Cell).Points(CircularWalk)	76	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-geändert	native/TalCore/LinearBuild.cs	Tal.Valley.JoinedStroke(List < Cell >,bool)	native/TalCore/LinearBuild.cs	Tal.Valley.JoinedStroke(List < Cell >,bool)	246	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-geändert	native/TalCore/LinearBuild.cs	Tal.Valley.CanUndoLine.get	native/TalCore/LinearBuild.cs	Tal.Valley.CanUndoLine.get	275	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-geändert	native/TalCore/LinearBuild.cs	Tal.Valley.UndoLine()	native/TalCore/LinearBuild.cs	Tal.Valley.UndoLine()	290	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.PlanFence(CircularWalk,int,bool,outSite [  ],outdecimal,outWayMap ?)	182	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.FenceGround(IEnumerable < Site >,IEnumerable < Site >)	202	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.CheckFenceShift(Site,Cell,outSite [  ])	215	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.PlanFenceShift(Site,Cell,outSite [  ],outWayMap ?)	216	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.MoveFence(Site,Cell,IReadOnlyList < Site >)	237	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.LineMoveBlock(Site)	265	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+geändert	native/TalCore/LinearBuild.cs	Tal.Valley.JoinedStroke(List < Cell >,bool)	native/TalCore/LinearBuild.cs	Tal.Valley.JoinedStroke(List < Cell >,bool)	249	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+geändert	native/TalCore/LinearBuild.cs	Tal.Valley.CanUndoLine.get	native/TalCore/LinearBuild.cs	Tal.Valley.CanUndoLine.get	278	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+geändert	native/TalCore/LinearBuild.cs	Tal.Valley.UndoLine()	native/TalCore/LinearBuild.cs	Tal.Valley.UndoLine()	293	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.PlanFence(CircularWalk,int,bool,outSite [  ],outdecimal,outWayMap ?)	185	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.FenceGround(IEnumerable < Site >,IEnumerable < Site >)	205	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.CheckFenceShift(Site,Cell,outSite [  ])	218	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.PlanFenceShift(Site,Cell,outSite [  ],outWayMap ?)	219	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.MoveFence(Site,Cell,IReadOnlyList < Site >)	240	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalCore/LinearBuild.cs	Tal.Valley.LineMoveBlock(Site)	268	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 geändert	native/TalCore/LivingWorld.cs	Tal.VillagePlan.Valid(int)	native/TalCore/LivingWorld.cs	Tal.VillagePlan.Valid(int)	10	–	BP-080 BP-032 BP-022	Fachvergleich offen
 neu	–	–	native/TalCore/LivingWorld.cs	Tal.VillagePlan.ReviewRevision.get	9	–	BP-080 BP-032 BP-022	Fachvergleich offen
 neu	–	–	native/TalCore/LivingWorld.cs	Tal.VillagePlan.ReviewRevision.init	9	–	BP-080 BP-032 BP-022	Fachvergleich offen
@@ -8113,26 +8113,26 @@ neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathMerge()	45	
 neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathMerge().Line(int,int,int,int)	46	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathMerge().Paths(Valley)	50	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathMerge().Quote(CircularWalk,Valley,bool,decimal,paramsCell [  ])	51	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathCorner()	106	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathCorner().Path(paramsCell [  ])	107	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExtendPath()	134	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExtendPath().Straight(int,int)	135	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExtendPath().Filled(Valley,Cell,double,double)	140	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks()	187	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Accept(Result,string)	188	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Load(Valley)	189	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Finish(Valley)	190	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Split(int,int)	194	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Draft(string,int,int,int,string)	199	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Refuse(Valley,Site,string)	203	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Place(Valley,Site,int,int,int,decimal)	210	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Place(Valley,Site,int,int,int,decimal).Verify(Valley)	221	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Fresh()	246	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Line(int,int,int,int)	261	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FenceMoveChecks()	287	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FenceMoveChecks().RejectMove(Valley,bool)	295	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FenceShiftChecks()	313	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
-neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FreeFence()	357	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathCorner()	112	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.PathCorner().Path(paramsCell [  ])	113	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExtendPath()	140	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExtendPath().Straight(int,int)	141	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExtendPath().Filled(Valley,Cell,double,double)	146	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks()	193	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Accept(Result,string)	194	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Load(Valley)	195	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Finish(Valley)	196	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Split(int,int)	200	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Draft(string,int,int,int,string)	205	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Refuse(Valley,Site,string)	209	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Place(Valley,Site,int,int,int,decimal)	216	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Place(Valley,Site,int,int,int,decimal).Verify(Valley)	227	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Fresh()	252	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.ExactPlacementChecks().Line(int,int,int,int)	267	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FenceMoveChecks()	293	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FenceMoveChecks().RejectMove(Valley,bool)	301	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FenceShiftChecks()	319	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
+neu	–	–	native/TalTests/LinearBuildTests.cs	LinearBuildTests.FreeFence()	363	–	BP-015 BP-016 BP-134 BP-014	Fachvergleich offen
 neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Trial.ctor(uint,int)	12	–	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Trial.Note(string,string)	34	–	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Raw(Valley)	42	–	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Fachvergleich offen
@@ -9046,7 +9046,7 @@ Zusammengeführt	native/TalTests/WorldMindTests.cs	WorldMindTests.Reload(Valley)
 Überarbeitet	native/TalCore/LinearBuild.cs	Tal.Valley.LineSize(string,int)	native/TalCore/LinearBuild.cs	Tal.Valley.LineSize(string,int,decimal ?)	23	–	BP-015 BP-016 BP-134 BP-014	Kreiswege melden die neu belegte Teilfläche. Bestehende Wege und Zäune behalten ihre Einheiten.
 Überarbeitet	native/TalCore/LinearBuild.cs	Tal.Valley.CheckLine(string,IEnumerable < Cell >,int,bool)	native/TalCore/LinearBuild.cs	Tal.Valley.CheckLine(string,IEnumerable < Cell >,int,bool,CircularWalk ?,bool)	27	–	BP-015 BP-016 BP-134 BP-014	Die Vorschau zählt vollständige und ergänzte Flächen mit demselben Preis wie der Bau. Sie erteilt keinen Auftrag. Einmünden an gezeichneten Wegen (BP-015.01).
 Überarbeitet	native/TalCore/LinearBuild.cs	Tal.Valley.BuildLine(string,IEnumerable < Cell >,int,bool)	native/TalCore/LinearBuild.cs	Tal.Valley.BuildLine(string,IEnumerable < Cell >,int,bool,CircularWalk ?,bool)	36	–	BP-015 BP-016 BP-134 BP-014	Freie Strecke samt exakten Enden und Belegung erneut prüfen. Die tatsächlich gebuchte Summe wird bei Rücknahme vollständig erstattet. Einmünden an gezeichneten Wegen (BP-015.01).
-Überarbeitet	native/TalCore/LinearBuild.cs	Tal.Valley.PlanLine(string,IEnumerable < Cell >,int,bool,outSite [  ],outdecimal,outWayMap ?)	native/TalCore/LinearBuild.cs	Tal.Valley.PlanLine(string,IEnumerable < Cell >,int,bool,outSite [  ],outdecimal,outWayMap ?,outList < PathJoin >,CircularWalk ?,bool)	89	–	BP-015 BP-016 BP-134 BP-014	Bogen, freie Spur, Zaun und Raster prüfen Länge, Grundstück, Zugang und Belegung mit den bisherigen Anschlüssen vor der gemeinsamen Buchung. Einmünden an gezeichneten Wegen (BP-015.01).
+Überarbeitet	native/TalCore/LinearBuild.cs	Tal.Valley.PlanLine(string,IEnumerable < Cell >,int,bool,outSite [  ],outdecimal,outWayMap ?)	native/TalCore/LinearBuild.cs	Tal.Valley.PlanLine(string,IEnumerable < Cell >,int,bool,outSite [  ],outdecimal,outWayMap ?,outList < PathJoin >,CircularWalk ?,bool)	89	–	BP-015 BP-016 BP-134 BP-014	Bogen, freie Spur, Zaun und Raster prüfen Länge, Grundstück, Zugang und Belegung mit den bisherigen Anschlüssen vor der gemeinsamen Buchung. Einmünden an gezeichneten Wegen (BP-015.01). Einmünden bei anderem Belag (BP-015.01).
 Überarbeitet	native/TalCore/LocalReasoning.cs	Tal.MindService.Enqueue(ModelQuery,Guid,int,MindAnswer,CancellationToken)	native/TalCore/LocalReasoning.cs	Tal.MindService.Enqueue(ModelQuery,Guid,int,MindAnswer,CancellationToken,bool,ModelTiming ?)	201	–	BP-081 BP-084	Der optionale Benchmark überspringt den Antwortspeicher und behält die gemeinsame Warteschlange. Widerrufene Fragen geben ihren Warteplatz unmittelbar frei. Ein Widerruf bleibt vom Ablauf des Zeitlimits unterscheidbar. Die optionale Messung erfasst Einreihung, Versand und beobachtetes Ende ohne Änderung der Freigabe.
 Überarbeitet	native/TalCore/ValleyStore.cs	Tal.ValleyStore.Delete(int)	native/TalCore/ValleyStore.cs	Tal.ValleyStore.Delete(SlotPreview)	293	–	BP-111 BP-110 BP-064 BP-115	Beim Löschen müssen die Hauptdatei und ihre Sicherung noch zur angezeigten Auswahl gehören. Die Spielprobe bestätigt die Rückfrage und die Kernprobe schützt einen inzwischen ausgetauschten Hof.
 Überarbeitet	native/Core/Trading.cs	Bloom.Game.LegacyValue(string,int,int)	native/Core/Trading.cs	Bloom.Game.LegacyValue(string,int,int,bool)	148	–	BP-065 BP-050 BP-066 BP-115	Die Kennung cents entscheidet für alte Verkaufszusagen zwischen Ganzbeträgen und Centpreisen.
