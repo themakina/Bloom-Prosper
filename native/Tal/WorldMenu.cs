@@ -353,7 +353,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(villager){  // ↳ Freundschaft mit der Person (BP-058.01, 058.15).
             int id=a.Id;string meet=V.MeetBlock(id);  // ↳ Begegnung nach der Regel des Kerns.
             if(meet=="")Button(12,y,half,38,"Plaudern",()=>{OpenFriend(id);StartChat(id);},blocked:V.ChatBlock(id) is {Length:>0} chat?chat:null,size:16,  // ↳ Gespräch im Fenster der Freundschaft.
-                control:"Person Plaudern",advice:"Einmal am Tag. Danach zeigt das Fenster Stufe, Vorlieben und Geschenke.");  // ↳ Erklärt den Ablauf.
+                control:"Person Plaudern",advice:V.TaleReady(id)?$"Einmal am Tag. {a.Name} erzählt dabei das nächste Kapitel der Geschichte.":"Einmal am Tag. Danach zeigt das Fenster Stufe, Vorlieben und Geschenke.");  // ↳ Erklärt den Ablauf, mit fälligem Kapitel dieses (BP-058.19).
             else Button(12,y,half,38,"Hingehen",()=>WalkToFriend(id),blocked:V.Indoors(a)&&!V.WindowsLit(a)?meet:FriendWalkBlock(id) is {Length:>0} why?why:null,size:16,control:"Person Hingehen",  // ↳ Nachts bleibt die Haustür zu, sonst der Grund aus der Vorschau des Kerns.
                 advice:"Die Hoffigur geht zur Person. Dort öffnet sich die Freundschaft zum Plaudern.");  // ↳ Erklärt den Weg.
             Button(18+half,y,half,38,"Freundschaft",()=>OpenFriend(id),size:16,control:"Person Freundschaft",  // ↳ Öffnet die Freundschaftsseite bei dieser Person.
