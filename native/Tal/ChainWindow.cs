@@ -161,9 +161,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             advice:"Heiße Tage am Hof, Verdunstung, Bodenfeuchte, Wasserbedarf und Hitzelast der Kulturen.");  // ↳ Übergibt "Heiße Tage am Hof, Verdunstung,…
         TabButton(853,111,114,43,"Starkregen",()=>ShowChain("downpour"),downpour,size:16,control:"Kette Starkregen",  // ↳ Ruft TabButton auf
             advice:"Gewitterguss und Hagel nach heißen Tagen, Vorwarnung am Vortag, Wasser in den Beeten, Drainage und Hagelschaden.");  // ↳ Übergibt "Gewitterguss und Hagel nach heißen Tagen,…
-        LinkButton(979,111,134,43,"Zeitvergleich",()=>reviewTab=1);  // ↳ Ruft LinkButton auf
-        LinkButton(1121,111,112,43,"Tagesbuch",()=>reviewTab=0);  // ↳ Ruft LinkButton auf
-        LinkButton(1241,111,144,43,"Der Talbote",()=>App.Open("paper"));  // ↳ Ruft LinkButton auf
+        // Jeder Verweis ist so breit wie Pfeil und Beschriftung und endet weiter sechs Punkte vor dem Schließen (BP-105.04).
+        LinkButton(979,111,137,43,"Zeitvergleich",()=>reviewTab=1);  // ↳ Zeitvergleich mit Pfeil, vorher fehlten zwei Punkte.
+        LinkButton(1124,111,118,43,"Tagesbuch",()=>reviewTab=0);  // ↳ Tagesbuch mit Rückpfeil, vorher fehlten vier Punkte.
+        LinkButton(1250,111,135,43,"Der Talbote",()=>App.Open("paper"));  // ↳ Talbote mit Pfeil, endet wie bisher bei 1385.
         // Heißt die laufende Stufe wie die Kette, steht der Name nur einmal da.
         T(chain.State.StartsWith(chain.Title,StringComparison.Ordinal)?chain.State.Replace(" · ","   ·   "):chain.Title+"   ·   "+chain.State,163,198,600,23,Ink,false,true);  // ↳ Ruft T auf
         T("Jedes Glied wirkt auf das nächste. Wähle eines für Ursache und Rat.",777,198,660,16,Fade,false,false,true);  // ↳ Ruft T auf

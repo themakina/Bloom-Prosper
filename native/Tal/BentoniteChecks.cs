@@ -56,9 +56,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Bentonit.
         Must(Panel=="soil"&&plots[0].Id==sand.Id&&Ui.HasAction($"Boden Fläche {sand.Id}")&&Ui.HasAction($"Boden Fläche {loam.Id}")&&Ui.HasAction("Boden Naturregeln"),"Fenster mit beiden Teilflächen");  // ↳ Sand zuerst.
         Must(Ui.Locked("Bentonit einarbeiten")&&V.BentoniteOffer(sand.Id).Reason=="Die Naturregel „Mikroklima“ ist aus. Bentonit hätte im Beet keine Wirkung.","Gesperrt ohne Mikroklima");  // ↳ Sperrgrund aus dem Kern.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Regel.
-        foreach(var p in plots){Fits(Hud.SoilDetail(p),13,341,"Bodenzeile");Fits("› "+p.Name,15,262,"Fläche");}  // ↳ Jede Zeile passt.
-        foreach(var kind in Enum.GetValues<SoilKind>()){Fits(Hud.SoilDetail(new(999999,"",kind,99,98,97,100)),13,341,"Längste Bodenzeile "+kind);Fits(Hud.SoilDetail(new(999999,"",kind,99,99,97,100)),13,341,"Reiner Sand "+kind);}  // ↳ Große, teils behandelte Flächen.
-        Fits("› Wassermelone · Teilfläche 999999",15,262,"Längster Name");  // ↳ Lange Kultur und hohe Nummer.
+        foreach(var p in plots){Fits(Hud.SoilDetail(p),13,Hud.SoilDetailWidth,"Bodenzeile");Fits(p.Name,16,Hud.SoilNameWidth,"Fläche");}  // ↳ Jede Zeile passt in ihre Spalte der Listenzeile.
+        foreach(var kind in Enum.GetValues<SoilKind>()){Fits(Hud.SoilDetail(new(999999,"",kind,99,98,97,100)),13,Hud.SoilDetailWidth,"Längste Bodenzeile "+kind);Fits(Hud.SoilDetail(new(999999,"",kind,99,99,97,100)),13,Hud.SoilDetailWidth,"Reiner Sand "+kind);}  // ↳ Große, teils behandelte Flächen.
+        Fits("Wassermelone · Teilfläche 999999",16,Hud.SoilNameWidth,"Längster Name");  // ↳ Lange Kultur und hohe Nummer.
         Fits($"Bentonit {Measures.Show(999.5m,Unit.Kilogram)}   ·   {Euro.Show(1199.40m)}",17,320,"Schaltfläche");  // ↳ Sehr große Fläche.
         Fits("99 Sandflächen ohne Bentonit",24,347,"Zustand",true);Fits("Mikroklima ist aus",24,347,"Zustand",true);  // ↳ Beide Zustände.
         Fits($"Bentonit {Measures.Show(BentoniteSoil.Dose,Unit.Kilogram)} je m²   ·   {Euro.Show(BentoniteSoil.CellPrice)} je m²",15,347,"Preis");  // ↳ Menge und Preis.

@@ -1,5 +1,6 @@
 using Bloom;  // ↳ Waren, Euro und Ergebnisse des Spielkerns.
 using static Bloom.Result;  // ↳ Yes und No für Vorschau und Abrechnung.
+using System.Text.Json.Serialization;  // ↳ Das Feld der Geschichte der Region fehlt im Spielstand, bis der erste Ort entdeckt ist.
 namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 
 // BP-093.01 · Streifzug ins Umland, erste Stufe. Am Südrand des Grundstücks beginnt ein Wanderweg ins Umland. Von dort
@@ -45,11 +46,13 @@ public sealed class OutskirtsBook  // ↳ Zähler der Streifzüge und der Vorrä
     public Dictionary<string,int> Taken=[];  // ↳ In der Jahreszeit Term heimgebrachte Stück je Ware.
     public Dictionary<string,int> Found=[];  // ↳ Seit dem ersten Streifzug heimgebrachte Stück je Ware.
     public Dictionary<string,int> Visited=[];  // ↳ Letzter Besuchstag je Ort.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Lore;  // ↳ Entdeckte Orte der Geschichte der Region mit Tag (BP-093.03), bis zum ersten Fund leer.
     // Ladeprüfung: nur bekannte Orte und Waren, Zähler innerhalb ihrer Grenzen und nie mehr als die Hofchronik kennt.
     internal bool Valid(Farm f)=>Since>=1&&Since<=f.Day&&Trips>=1&&Trips<=Outskirts.Places.Length*(f.Day-Since+1)&&Term>=0&&  // ↳ Höchstens ein Gang je Ort und Tag.
         Taken.All(t=>Outskirts.Find(t.Key) is {} g&&t.Value>=0&&t.Value<=g.Stock&&t.Value<=Found.GetValueOrDefault(t.Key))&&  // ↳ Der Vorrat einer Jahreszeit ist begrenzt.
         Found.All(t=>Outskirts.IsGood(t.Key)&&t.Value>=1&&t.Value<=f.Collection.GetValueOrDefault(t.Key))&&  // ↳ Jeder Fund steht auch in der Hofchronik.
-        Visited.Count>=1&&Visited.All(t=>Outskirts.Place(t.Key)!=null&&t.Value>=Since&&t.Value<=f.Day);  // ↳ Besuchstage liegen zwischen erstem Streifzug und heute.
+        Visited.Count>=1&&Visited.All(t=>Outskirts.Place(t.Key)!=null&&t.Value>=Since&&t.Value<=f.Day)&&  // ↳ Besuchstage liegen zwischen erstem Streifzug und heute.
+        RegionHistory.Valid(this,f);  // ↳ Entdeckte Orte der Geschichte passen zu Streifzügen und Besuchstagen.
 }  // ↳ Ende von OutskirtsBook
 
 // Feste Daten der ersten Stufe: zwei Orte und sechs Waren.
@@ -257,6 +260,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
             parts.Add($"{n} × {g.Name} in Güte {Content.Quality[q]}");  // ↳ Menge, Ware und Güte.
         }  // ↳ Ende von Schleife über finds
         string what=parts.Count>0?string.Join(", ",parts):brook?"Heute hat kein Fisch gebissen":"Heute nichts gefunden";  // ↳ Ergebnis in Worten.
-        return Yes($"{spot.Short}   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+(cost>0?$"   ·   −{Euro.Show(cost)}":""));  // ↳ Mit Hinweis auf Zurückgelassenes und die Tageskarte.
+        string lore=Discover(book,spot.Key);  // ↳ Höchstens ein Ort aus der Geschichte der Region je Streifzug (BP-093.03).
+        return Yes($"{spot.Short}   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+(cost>0?$"   ·   −{Euro.Show(cost)}":"")+lore);  // ↳ Mit Hinweis auf Zurückgelassenes, Tageskarte und entdeckten Ort.
     }  // ↳ Ende von FinishForay
 }  // ↳ Ende von Valley

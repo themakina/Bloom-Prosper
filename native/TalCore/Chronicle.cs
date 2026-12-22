@@ -91,7 +91,9 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("arbeit","Teamarbeit","Arbeiten","Arbeit"),  // ↳ Ergänzt das Feld Tracks
         new("kurs","Fortbildungen","Fortbildungen","Fortbildung"),  // ↳ Ergänzt das Feld Tracks
         // Erfüllte Anliegen der Talgeschichte (BP-094.14). Ein Anliegen bleibt erfüllt, die Zahl wächst nur.
-        new("anliegen","Nachbarschaft","Anliegen","Anliegen")  // ↳ Zählt erfüllte Anliegen aller Kapitel.
+        new("anliegen","Nachbarschaft","Anliegen","Anliegen"),  // ↳ Zählt erfüllte Anliegen aller Kapitel.
+        // Entdeckte Orte der Geschichte der Region (BP-093.03). Ein entdeckter Ort bleibt im Buch, die Zahl wächst nur.
+        new("region","Heimatkunde","Orte","Ort")  // ↳ Zählt entdeckte Orte im Talwald und am Talbach.
     ];  // ↳ Ergänzt das Feld Tracks
     // Size of the catalogue in the versions whose saves did not record it yet.
     public const int Early=82;  // ↳ Initialisiert Early mit 82
@@ -206,6 +208,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "arbeit"=>s.Staff?.Tasks??0,  // ↳ Für "arbeit" gilt s.Staff?.Tasks oder ersatzweise 0
             "kurs"=>s.Staff?.Courses??0,  // ↳ Für "kurs" gilt s.Staff?.Courses oder ersatzweise 0
             "anliegen"=>StoryCatalogue.Fulfilled(s.Chronicle),  // ↳ Erfüllte Anliegen der Talgeschichte, ohne Geschichte 0.
+            "region"=>s.Outskirts?.Lore?.Count??0,  // ↳ Entdeckte Orte der Geschichte der Region, vor dem ersten Streifzug 0.
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)  // ↳ Für _ gilt throw new InvalidDataException("Unbekannte…
         };  // ↳ Ende von Measure
     }  // ↳ Ende von Measure
@@ -454,6 +457,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 $"{Standing(line)} · Generation {line.Generation} am Hof · Sortenstabilität {line.Stability} % · Seltenheit {RarityName(line.Rarity)}.",0));  // ↳ Übergibt $"{Standing(line)} · Generation {line…
         lines.AddRange(StoryLines(Year));  // ↳ Eine Zeile je abgeschlossenem Kapitel der Talgeschichte.
         lines.AddRange(SkillLines(Year));  // ↳ Je erreichter Fertigkeitsstufe eine Zeile mit ihrem Tag (BP-056.08).
+        lines.AddRange(RegionLines(Year));  // ↳ Je entdecktem Ort aus der Geschichte der Region eine Zeile mit Tag und Eigentümer (BP-093.03).
         var tokens=DiscoverySearch.Prepare(query);  // ↳ Initialisiert tokens mit DiscoverySearch.Prepare(query)
         return lines.Select((line,index)=>(line,index))  // ↳ Liefert ein Array aus lines.Select((line,index)=>(line,index))…
             .Where(x=>(year==0||x.line.Year==year)&&(tokens.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(x.line.Title),  // ↳ Ergänzt die Argumente von lines.Select((line,index)=>…

@@ -9,7 +9,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
     // Plaudern über die Hauptschaltfläche, die Personenkarte mit Hingehen, Plaudern und Freundschaft, ein Geschenk aus dem
     // Hoflager mit Buchung wie Eigenverbrauch, der Brief der ersten Stufe in der Hofpost mit dem Weg zur Person, die
     // Modellwahl unter erlaubten Zeilen und „Nicht warten“, zuletzt der Weg vom Talboten zur Person mit Geburtstag. Ansehen
-    // ohne Handlung ändert den Hof nicht.
+    // ohne Handlung ändert den Hof nicht. Während eines Arbeitsgangs sperren Fenster und Personenkarte „Hingehen“ schon beim
+    // Zeigen mit dem Grund aus der Vorschau des Kerns.
     IEnumerable<int> FriendChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Freundschaft";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof ohne Freundschaften.
@@ -25,6 +26,15 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
             V.Player.Jobs.Clear();V.Player.Road.Clear();V.Player.Next=null;V.Player.Alpha=0;V.Player.At=spot;  // ↳ Ohne Auftrag am Ziel.
             Must(V.MeetBlock(id)=="","Begegnung mit "+a.Name);  // ↳ Danach gilt die Begegnung.
         }  // ↳ Ende von Beside
+        // Merkt Mähen auf der ersten mähbaren Wiese um die Haustür vor. Danach lehnt der Kern jeden Gehauftrag ab (BP-058.01).
+        void Mowing(){  // ↳ Ein eigener Arbeitsgang der Hoffigur.
+            V.Cancel();  // ↳ Ein Rest des letzten Wegs würde das Mähen sonst sperren.
+            var door=V.Home.Door;  // ↳ Mitte der Suche.
+            var lawn=Enumerable.Range(-12,25).SelectMany(dx=>Enumerable.Range(-12,25).Select(dz=>new Cell(door.X+dx,door.Z+dz))).First(c=>V.CanTend("mow",c).Ok);  // ↳ Mähbare Wiese.
+            var mow=V.Order("mow",lawn);  // ↳ Über denselben Auftragsweg wie die Leiste.
+            Must(mow.Ok,"Mähen vorgemerkt · "+mow.Message);  // ↳ Nennt sonst den Grund des Kerns.
+        }  // ↳ Ende von Mowing
+        int walkLocks=0;  // ↳ Zahl der Stellen, an denen „Hingehen“ mit dem Grund des Kerns gesperrt war.
         for(int i=0;i<600&&V.F.Minutes<600;i++)V.Advance(1/Valley.ClockRate);  // ↳ Vormittag, alle Haushalte sind wach.
         var untouched=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Ansehen.
 
@@ -54,6 +64,14 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
 
+        // Ein laufender Arbeitsgang sperrt „Hingehen“ schon beim Zeigen, mit dem Grund, den der Kern sonst erst beim Klick nennt.
+        Mowing();Ui.OpenFriend(3);yield return 0;  // ↳ Fenster bei Jonas, die Hoffigur soll mähen.
+        string busy=V.MeetWalkBlock(3);  // ↳ Grund aus der Vorschau des Kerns.
+        Must(busy!=""&&Ui.Locked("Freundschaft hingehen")&&Ui.TipFor("Freundschaft hingehen")==busy&&V.Player.Jobs.Count==1,  // ↳ Gesperrt, Mähen bleibt vorgemerkt.
+            $"Hingehen während des Mähens gesperrt mit „{busy}“, angezeigt „{Ui.TipFor("Freundschaft hingehen")}“");walkLocks++;  // ↳ Nennt beide Texte.
+        Open("");V.Cancel();yield return 0;  // ↳ Mähen abbrechen.
+        Must(V.Player.Jobs.Count==0&&V.MeetWalkBlock(3)=="","Nach dem Abbrechen ist Hingehen wieder frei");  // ↳ Die Vorschau folgt der Arbeitsliste.
+
         // Hingehen: Das Fenster schließt, die Zeit läuft, bei der Person öffnet es sich wieder.
         int tries=0;  // ↳ Wege bis zur Begegnung.
         while(Panel!="friends"&&tries<3){  // ↳ Höchstens drei Wege, die Trefferquote misst die Kernprobe.
@@ -78,6 +96,14 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         var ida=V.S.People[4];  // ↳ Café.
         Meet(ida,size*.5f);yield return 0;  // ↳ Karte der Person.
         Ui.AuditPerson(ida.Name,"Person folgen","Person nah","Person Wohnhaus","Person Dorfhandel",V.MeetBlock(4)==""?"Person Plaudern":"Person Hingehen","Person Freundschaft");  // ↳ Alle Zeilen genau einmal.
+        if(V.MeetBlock(4)!=""){  // ↳ Ohne Begegnung bietet die Karte „Hingehen“.
+            Must(!Ui.Locked("Person Hingehen"),"Hingehen auf der Personenkarte frei");  // ↳ Tagsüber ohne Arbeitsgang.
+            Mowing();yield return 0;  // ↳ Die Hoffigur soll mähen, die Karte bleibt offen.
+            string cardBlock=V.MeetWalkBlock(4);  // ↳ Grund aus der Vorschau des Kerns.
+            Must(cardBlock!=""&&Ui.Locked("Person Hingehen")&&Ui.TipFor("Person Hingehen")==cardBlock,$"Personenkarte sperrt Hingehen mit „{cardBlock}“");walkLocks++;  // ↳ Derselbe Grund wie im Fenster.
+            V.Cancel();yield return 0;  // ↳ Mähen abbrechen.
+            Must(!Ui.Locked("Person Hingehen"),"Hingehen auf der Personenkarte wieder frei");  // ↳ Die Karte folgt der Arbeitsliste.
+        }  // ↳ Ende der Karte ohne Begegnung
         Hit("Person Freundschaft");yield return 0;yield return 0;  // ↳ Weg zur Freundschaftsseite.
         Must(Panel=="friends"&&Ui.FriendPick==4,"Personenkarte öffnet die Freundschaft");  // ↳ Fenster bei Ida.
         Open("");yield return 0;Beside(4);  // ↳ Die Hoffigur steht neben Ida.
@@ -148,7 +174,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         Must(Panel=="friends"&&Ui.FriendPick==2,"Talbote führt zur Person mit Geburtstag");  // ↳ Freundschaftsseite bei Hanna.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK FREUNDE IM DORF · Hofsuche, Personenkarte und Hofpost führen hinein, die Zeit steht im Fenster · Hingehen öffnet das Fenster bei der Person nach {tries} Weg"+(tries==1?"":"en")+" · "+  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK FREUNDE IM DORF · Hofsuche, Personenkarte und Hofpost führen hinein, die Zeit steht im Fenster · Hingehen öffnet das Fenster bei der Person nach {tries} Weg"+(tries==1?"":"en")+$", während des Mähens an {walkLocks} Stellen gesperrt mit dem Grund des Kerns · "+  // ↳ Meldet das Ergebnis.
             $"Plaudern im Fenster und aus der Personenkarte, Geschenk wie Eigenverbrauch mit Brief der ersten Stufe, Talbote führt zum Geburtstag · Modellwahl unter {offered} erlaubten Zeilen, Nicht warten mit der Kernregel · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von FriendChecks
 }  // ↳ Ende von Main

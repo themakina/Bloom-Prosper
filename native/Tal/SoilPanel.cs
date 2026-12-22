@@ -18,10 +18,12 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Bodenarten.
     // Zweite Zeile einer Fläche: Boden der Mitte, Sandanteil und Bentonit.
     // Bodenzeile einer Fläche: Boden und Größe, bei gemischten Flächen der Sandanteil und die Bodenart in der Mitte, dazu
     // behandelte Felder, wenn nicht schon der Bodenname das Bentonit nennt.
-    internal static string SoilDetail(SoilPlot p){  // ↳ Kurz genug für die schmale Spalte.
-        string treated=p.Treated>0&&p.Soil!="Sand mit Bentonit"?$"   ·   {p.Treated} m² mit Bentonit":"";  // ↳ Teilweise behandelt.
-        return (p.Sand==0||p.Sand==p.Area?$"{p.Soil}   ·   {p.Area} m²":$"{p.Sand} von {p.Area} m² Sand, Mitte {p.Centre}")+treated;  // ↳ Rein oder gemischt.
+    internal static string SoilDetail(SoilPlot p){  // ↳ Kurz genug für die Zeile der Liste.
+        string treated=p.Treated>0&&p.Soil!="Sand mit Bentonit"?$"  ·  {p.Treated} m² mit Bentonit":"";  // ↳ Teilweise behandelt, schmale Trenner wie in der Saatliste.
+        return (p.Sand==0||p.Sand==p.Area?$"{p.Soil}  ·  {p.Area} m²":$"{p.Sand} von {p.Area} m² Sand, Mitte {p.Centre}")+treated;  // ↳ Rein oder gemischt.
     }  // ↳ Ende von SoilDetail
+    // Spalten einer Zeile: Name und Feuchte oben, Bodenzeile darunter, innen zehn bis zwölf Punkte Rand.
+    internal const int SoilNameWidth=347-24-60,SoilDetailWidth=347-20;  // ↳ Für Zeichnung und Proben dieselben Breiten.
 
     void SoilPanel(){  // ↳ Zeichnet das Seitenfenster.
         var key=((Valley?)V,V.Revision,F.Day);  // ↳ Hofstand dieses Bildes.
@@ -47,12 +49,14 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Bodenarten.
         }  // ↳ Ende von Bedingung pages>1
         if(soilPlots.Count==0)Hint("Noch kein eigenes Beet im Freiland.",Left,484,Span,Fade,15,20);  // ↳ Ohne Beet keine Liste.
         var chosen=soilPlots.FirstOrDefault(p=>p.Id==soilPick)??soilPlots.FirstOrDefault();  // ↳ Gewählte Fläche oder die erste.
+        // Eine ruhige Zeile je Fläche: Die gewählte trägt Platte und Messingmarke wie in Saatliste und Bauplanung, nicht mehr ein Zeichen vor dem Namen (BP-105.05).
         for(int i=0;i<SoilRows&&soilPage*SoilRows+i<soilPlots.Count;i++){  // ↳ Flächen der aufgeschlagenen Seite.
             var plot=soilPlots[soilPage*SoilRows+i];float y=472+i*52;  // ↳ Fläche und Lage der Zeile.
-            LinkButton(Left,y,Span-72,30,(plot==chosen?"› ":"")+plot.Name,()=>{soilPick=plot.Id;if(V.By(plot.Id) is {} s)App.Focus(s);},size:15,  // ↳ Wählt die Fläche und zeigt sie.
-                control:$"Boden Fläche {plot.Id}",advice:"Wählt die Fläche und zeigt sie auf dem Hof. Das Fenster bleibt offen.");  // ↳ Kamera zur Fläche.
-            T($"{plot.Moisture} %",Left+Span-66,y+16,66,15,Ice,false,false,true);  // ↳ Feuchte rechtsbündig.
-            T(SoilDetail(plot),Left+6,y+44,Span-6,13,plot.Centre==SoilKind.Sand?plot.Treated==plot.Sand?Green:Rust:Fade);  // ↳ Boden, Sand und Bentonit.
+            var ink=RowCard(new(Left,y,Span,46),$"Boden Fläche {plot.Id}",()=>{soilPick=plot.Id;if(V.By(plot.Id) is {} s)App.Focus(s);},plot==chosen,  // ↳ Wählt die Fläche und zeigt sie, dieselbe Kennung wie bisher.
+                tip:"Wählt die Fläche und zeigt sie auf dem Hof. Das Fenster bleibt offen.");  // ↳ Kamera zur Fläche.
+            T(plot.Name,Left+12,y+14,SoilNameWidth,16,ink);  // ↳ Name der Fläche oben links.
+            T($"{plot.Moisture} %",Left+Span-72,y+14,60,15,Ice,false,false,true);  // ↳ Feuchte rechtsbündig in derselben Zeile.
+            T(SoilDetail(plot),Left+10,y+33,SoilDetailWidth,13,plot.Centre==SoilKind.Sand?plot.Treated==plot.Sand?Green:Rust:Fade);  // ↳ Boden, Sand und Bentonit in der zweiten Zeile.
         }  // ↳ Ende von Zählschleife
         if(chosen!=null){  // ↳ Gabe für die gewählte Fläche.
             var offer=V.BentoniteOffer(chosen.Id);  // ↳ Vorschau mit derselben Rechnung wie die Buchung.

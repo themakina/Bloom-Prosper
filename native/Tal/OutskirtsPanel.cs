@@ -6,6 +6,8 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // und dem Start des Streifzugs, dazu der Wegweiser am Wanderweg und die gezeichneten Warenzeichen. Das Fenster rechnet
 // nichts selbst. Funde, Spanne, Sperrgrund, Kosten, Rückkehr und Buchung stammen aus Outskirts.cs im Spielkern.
 // Einstiege: Wegweiser über dem Wanderweg am Grundstücksrand und Hofsuche.
+// BP-093.03 · Reiter „Geschichte“: die acht Orte aus der Geschichte der Region, entdeckte mit Tag, Eigentum, Zustand
+// und Text, offene nur mit Ziel und Jahreszeit. Einstieg auch über die Hofpost. Entdeckt wird nur im Kern beim Streifzug.
 public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Umland.
 {  // ↳ Beginn von Hud
     // Der laufende Streifzug der Hofperson oder null. Der Gang beginnt mit dem Weg zum Wanderweg.
@@ -33,29 +35,69 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     // Schaltfläche eines Orts mit Tageskarte im Titel, wenn sie anfällt.
     internal static string ForayButton(OutskirtsPlace place)=>$"Losgehen   ·   {place.Short}"+(place.Key==Outskirts.Brook?$"   ·   {Euro.Show(Outskirts.Ticket)}":"");  // ↳ Die Kosten stehen auf der Schaltfläche.
 
+    // Reiter des Fensters: false zeigt die Orte, true die Geschichte der Region. loreKey ist der gewählte Ort der Geschichte.
+    internal bool loreTab;internal string loreKey="";  // ↳ Leer wählt den zuletzt entdeckten Ort.
+    // Öffnet das Fenster auf dem Reiter „Orte“ oder „Geschichte“. Wegweiser, Hofsuche, Rezept und Hofpost nutzen diesen Weg.
+    void OpenOutskirts(bool lore=false){loreTab=lore;loreKey="";App.Open("umland");}  // ↳ Jeder Einstieg beginnt mit einer klaren Seite.
     void OutskirtsPanel(){  // ↳ Zeichnet das Seitenfenster.
         var job=Foraying;var going=job==null?null:Outskirts.Place(job.K);  // ↳ Laufender Gang und sein Ort.
         Side("Wanderweg   /   Umland","Streifzug ins Umland",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
-        T("Wald und Bach rund um den Hof",Left,238,Span,15,Sub);  // ↳ Überschrift.
+        var found=V.RegionFound();  // ↳ Entdeckte Orte der Geschichte der Region (BP-093.03).
+        TabButton(Left,222,169,34,"Orte",()=>loreTab=false,!loreTab,size:15,control:"Umland Orte",advice:"Talwald und Talbach mit den Funden dieser Jahreszeit.");  // ↳ Erster Reiter, linke Hälfte.
+        TabButton(Left+178,222,169,34,RegionTab(found.Count),()=>{loreTab=true;loreKey="";},loreTab,size:15,control:"Umland Geschichte",  // ↳ Zweiter Reiter mit Zähler, rechte Hälfte.
+            advice:"Orte aus der Geschichte des Tals. Jeder Streifzug kann einen davon entdecken.");  // ↳ Nennt den Inhalt vor dem Klick.
         if(going!=null){  // ↳ Die Hofperson ist unterwegs.
-            T(V.Roaming?$"Unterwegs {going.There}":"Unterwegs zum Wanderweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
-            T(V.ForayBack is {} back?$"Zurück am Wanderweg gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":$"Danach {going.Minutes} Min. {going.There}",Left,298,Span,15,Fade);  // ↳ Rückkehr oder Dauer.
+            T(V.Roaming?$"Unterwegs {going.There}":"Unterwegs zum Wanderweg",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
+            T(V.ForayBack is {} back?$"Zurück am Wanderweg gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":$"Danach {going.Minutes} Min. {going.There}",Left,300,Span,15,Fade);  // ↳ Rückkehr oder Dauer.
         }else if(V.Player.Jobs.Count>0&&V.Player.Jobs[0] is {Tool:"deliver"} home&&Outskirts.IsGood(home.K)){  // ↳ Heimweg mit Funden im Korb.
-            T("Auf dem Heimweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
-            T("Die Funde kommen ins Lager",Left,298,Span,15,Fade);  // ↳ Wohin die Ware geht.
+            T("Auf dem Heimweg",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
+            T("Die Funde kommen ins Lager",Left,300,Span,15,Fade);  // ↳ Wohin die Ware geht.
         }else{  // ↳ Zu Hause.
-            T(V.Trailhead()!=null?"Wanderweg am Hofrand":"Kein Weg zum Wanderweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
-            T(ForayCount(S.Outskirts?.Trips??0),Left,298,Span,15,Fade);  // ↳ Zähler seit dem ersten Gang.
+            T(V.Trailhead()!=null?"Wanderweg am Hofrand":"Kein Weg zum Wanderweg",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
+            T(ForayCount(S.Outskirts?.Trips??0),Left,300,Span,15,Fade);  // ↳ Zähler seit dem ersten Gang.
         }  // ↳ Ende von Alternativzweig
         DrawLine(new(Left,316),new(Left+Span,316),Line,1);  // ↳ Trennt Zustand und Orte.
+        // Links mehr Platz, damit der Pfeil vor „Wanderweg zeigen“ Raum hat; die rechten Verweise beginnen bei Left+188 (BP-105.04).
+        LinkButton(Left,682,180,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, links mit Pfeil, auf beiden Reitern.
+        if(loreTab){RegionPage(found);return;}  // ↳ Reiter „Geschichte“ mit eigener Liste und eigenem Verweis.
         bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
         for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],330+i*148,ref lead);  // ↳ Talwald, dann Talbach.
         Hint(OutskirtsHint,Left,634,Span,Fade,15,20);  // ↳ Weg der Ware: Lager, Abnehmer und Hofküche.
-        LinkButton(Left,682,169,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, linke Hälfte.
         var stove=S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Erste eigene Einkochküche oder null.
-        LinkButton(Left+178,682,169,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechte Hälfte.
+        LinkButton(Left+188,682,159,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechts daneben bis zum Rand.
             advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.");  // ↳ Nennt das Ziel vor dem Klick.
     }  // ↳ Ende von OutskirtsPanel
+    // Beschriftung des zweiten Reiters, etwa „Geschichte   2/8“.
+    internal static string RegionTab(int found)=>$"Geschichte   {found}/{RegionHistory.Finds.Length}";  // ↳ Zahl der entdeckten Orte.
+    // Ohne Entdeckung erklärt der untere Kasten, wie Orte gefunden werden. Die Probe misst den Umbruch.
+    internal const string RegionIntro="Jeder Streifzug kann einen Ort aus der Geschichte des Tals entdecken. Er bleibt, wo er ist, gehört weiter seinem Eigentümer und kommt in die Hofchronik.";  // ↳ Höchstens vier Zeilen.
+    // Reiter „Geschichte“: acht Zeilen, darunter der gewählte Ort mit Eigentum, Zustand und Text, unten der Weg in die Hofchronik.
+    void RegionPage(IReadOnlyList<(RegionFind Find,int Day)> found){  // ↳ Aufruf aus OutskirtsPanel.
+        var chosen=found.FirstOrDefault(e=>e.Find.Key==loreKey);  // ↳ Gewählter Ort, falls entdeckt.
+        if(chosen.Find==null&&found.Count>0)chosen=found.OrderBy(e=>e.Day).Last();  // ↳ Sonst der zuletzt entdeckte Ort.
+        for(int i=0;i<RegionHistory.Finds.Length;i++){  // ↳ Je Ort eine Zeile von 26 Punkten.
+            var r=RegionHistory.Finds[i];float y=324+i*28;  // ↳ Ort und Höhe der Zeile.
+            int day=found.FirstOrDefault(e=>e.Find==r).Day;  // ↳ Tag der Entdeckung, 0 für unentdeckt.
+            if(day>0){  // ↳ Entdeckt: wählbare Zeile mit Zeichen, Name und Tag.
+                var ink=RowCard(new(Left,y,Span,26),"Geschichte "+r.Key,()=>loreKey=r.Key,r==chosen.Find,tip:$"{r.Name}   ·   {r.Owner}",radius:8);  // ↳ Wählt den Ort für den Kasten darunter.
+                Icon(r.Place,Left+16,y+13,20);  // ↳ Wald oder Bach.
+                T(r.Name,Left+32,y+13,Span-110,15,ink,false,true);  // ↳ Name des Orts.
+                T($"Tag {day}",Left+Span-76,y+13,66,14,Green,false,false,true);  // ↳ Tag der Entdeckung, rechtsbündig.
+            }else{  // ↳ Unentdeckt: ruhige Zeile mit Ziel und Jahreszeit, ohne Namen.
+                Box(Left,y,Span,26,new Color(Deep,.5f),8);  // ↳ Blasse Platte.
+                T("?",Left+10,y+13,12,15,Sub,true);  // ↳ Platzhalter statt Zeichen.
+                T(RegionHistory.Hint(r),Left+32,y+13,Span-42,14,Fade);  // ↳ Ziel und Jahreszeit oder Erfahrung.
+            }  // ↳ Ende von Alternativzweig
+        }  // ↳ Ende von Zählschleife
+        Box(Left,556,Span,116,Deep,10);  // ↳ Kasten für den gewählten Ort.
+        if(chosen.Find is {} c){  // ↳ Ein Ort ist entdeckt.
+            T(c.Name,Left+12,575,Span-24,17,Ink,false,true);  // ↳ Name.
+            T(c.Owner,Left+12,597,Span-24,14,Green);  // ↳ Eigentum und Zustand.
+            Paragraph(c.Story,Left+12,618,Span-24,Milk,3,14,17);  // ↳ Text in höchstens drei Zeilen.
+        }else Paragraph(RegionIntro,Left+12,578,Span-24,Fade,4,15,20);  // ↳ Erklärt das Entdecken.
+        LinkButton(Left+188,682,159,34,"Zur Hofchronik",()=>{OpenChronicle(1);chronicleQuery=RegionHistory.Kind;},enabled:found.Count>0,size:15,control:"Heimatkunde in der Hofchronik",  // ↳ Chronik mit Filter Heimatkunde, rechts neben „Wanderweg zeigen“ bis zum Rand.
+            advice:found.Count>0?"Zeigt die entdeckten Orte in der Hofchronik unter Heimatkunde.":"Noch kein Ort entdeckt. Entdeckte Orte stehen danach in der Hofchronik.");  // ↳ Sperrgrund ohne Entdeckung.
+    }  // ↳ Ende von RegionPage
     // Zwei Zeilen unter den Orten: wohin die Funde gehen. Die Probe misst den Umbruch.
     internal const string OutskirtsHint="Funde lagern mit Güte und Frist. Gasthaus, Café und Markt kaufen sie frisch oder eingekocht.";  // ↳ Nennt Lager, Abnehmer und die Gläser der Hofküche.
     // Öffnet die Einkochküche auf der Seite Umland mit dem Glas der laufenden Jahreszeit. Ohne Küche beginnt die Bauplanung.
@@ -95,7 +137,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         bool reach=Touch(r);  // ↳ Nur ohne Werkzeug und anderes Fenster bedienbar.
         Box(r.Position.X,r.Position.Y,width,30,Deep,9);  // ↳ Dunkles Schild wie der Markt.
         if(reach){  // ↳ Bedienbar wie andere Schilder.
-            Face(FaceRole.Flat,r,"Wegweiser Umland",()=>App.Open("umland"),tip:"Wanderweg in den Talwald und an den Talbach. Öffnet den Streifzug ins Umland.",radius:9);  // ↳ Öffnet das Fenster.
+            Face(FaceRole.Flat,r,"Wegweiser Umland",()=>OpenOutskirts(),tip:"Wanderweg in den Talwald und an den Talbach. Öffnet den Streifzug ins Umland.",radius:9);  // ↳ Öffnet das Fenster auf dem Reiter „Orte“.
             Uncover(r);  // ↳ Keine andere Fläche liegt darüber.
             if(Hot(r))Frame(r,Edge,9);  // ↳ Rahmen beim Überfahren.
         }  // ↳ Ende von Bedingung reach

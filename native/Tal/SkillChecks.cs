@@ -21,6 +21,8 @@ public partial class Main  // ↳ Ergänzt Main um die Proben der Fertigkeiten
         Hit("Fertigkeiten");yield return 0;  // ↳ Neuer Reiter.
         Must(Panel=="ledger"&&Frozen&&Ui.ChronicleView.Tab==6&&V.S.Skills==null&&SkillBook.Unlocks.All(u=>Ui.HasAction("Freischaltung "+u.Key))&&  // ↳ Neun Zeilen.
             Ui.UnlockChoice=="schwerpunkt1"&&Ui.HasAction("Ort der Freischaltung"),"Reiter Fertigkeiten mit allen Freischaltungen");  // ↳ Erste Zeile gewählt, mit Weg.
+        var lastRow=Ui.FaceOf("Freischaltung "+SkillBook.Unlocks[^1].Key).Bounds;  // ↳ Unterste Zeile der Freischaltungen.
+        Must(lastRow.End.Y+6<=Ui.SkillFooterTop,$"Letzte Freischaltung endet über der Fußzeile · {lastRow.End.Y} / {Ui.SkillFooterTop}");  // ↳ Mit elf Freischaltungen berührte die letzte Zeile den Satz darunter (BP-105.06).
         controls+=Ui.AuditPremium();  // ↳ Reiter ohne Überlagerung.
         bool coop=V.S.Sites.Exists(b=>b.Kind=="coop"&&b.Owner==0);  // ↳ Der neue Hof hat noch keinen Stall.
         foreach(var u in SkillBook.Unlocks){  // ↳ Jede Zeile wählen und prüfen.

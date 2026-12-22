@@ -432,7 +432,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.SitePreviewPending=false;  // ↳ Ersetzt die Trefferliste aus der Bewegung durch Befehle für den sichtbaren Entwurf.
         if(App.GardenMove is {} seat){GardenMovePanel(seat.Table,seat.Number);return;}  // ↳ Keine andere Bauart und keine Preisaktion auf diesem Entwurf anbieten.
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
-        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
+        // Der Verweis zum Dorfsee steht an der Stelle des Titels. Der Titel entfällt dann, statt verdeckt unter ihm zu liegen (BP-105.04).
+        // Vorher lag die Platte „Zum Dorfsee   ↗“ über dem Titel „Bauplätze“.
+        var lake=App.Moving==0?S.Sites.Find(x=>x.Kind=="lake"):null;  // ↳ Nur bei neuen Bauten und wenn das Tal einen Dorfsee hat.
+        Side("Hof   /   Bauplanung",lake!=null?"":App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Kopf mit Ort, Titel oder Verweis und Höhe je nach Bauart.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…
@@ -445,12 +448,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Icon(Label(k),x+21,y+17,28);  // ↳ Ruft Icon auf
             T(k=="path"&&App.Pavers?"Pflasterweg":spec.Name,x+42,y+17,120,16,active?Milk:Ink);  // ↳ Ruft T auf
         }  // ↳ Ende von Schleife über Spec.Buildable
-        if(App.Moving==0&&S.Sites.Find(x=>x.Kind=="lake") is {} lake)  // ↳ Bietet „Zum Dorfsee  ↗“ als Aktion an, falls App.Moving==0&&S.Sites.Find(x=>x.Kind=…
-            Button(Left,161,166,38,"Zum Dorfsee   ↗",()=>App.Inspect(lake.Id,true),size:16,control:"Dorfsee");  // ↳ Bietet „Zum Dorfsee  ↗“ als Aktion an
+        // Verweis statt Platte im Fensterkopf. Er führt hinüber zum See und heißt deshalb ohne „Zum“: Mit „Zum“ zeigte der Pfeil
+        // zurück wie bei „Zum Brunnen“ am Schlauchwagen, hier zeigt er ↗ wie bei „Hofbuch“ im Talboten (BP-105.05).
+        if(lake!=null)  // ↳ Nur bei neuen Bauten in einem Tal mit Dorfsee.
+            LinkButton(Left,161,LinkFit("Dorfsee",17),38,"Dorfsee",()=>App.Inspect(lake.Id,true),size:17,control:"Dorfsee",advice:"Zeigt den Dorfsee und öffnet seine Karte.");  // ↳ Kamera zum See und Inspektor, Breite nach der Beschriftung samt Pfeil.
         if(App.LaneTool){LaneControls();return;}  // ↳ Führt den Zweig aus, wenn App.LaneTool
         bool placed=App.Anchor.HasValue;  // ↳ Initialisiert placed mit App.Anchor.HasValue
         decimal cost=V.BuildCost(b,App.Moving);  // ↳ Initialisiert cost mit V.BuildCost(b,App.Moving)
         var status=placed?App.SiteCheck(b):default;  // ↳ Initialisiert status mit je nach placed entweder App.SiteCheck(b) oder default
+        int turnTop=502;  // ↳ Zeile der vier Winkeltasten, unter einem dreizeiligen Hinweis zehn Punkte tiefer.
         if(b.Kind=="shed"){  // ↳ Führt den Zweig aus, wenn b.Kind=="shed"
             RangeField("bays","Breite",Left,442,Span,App.Bays,1,3,n=>{App.Bays=n;App.RefreshSite();},"× 4 m",hint:"Pro Feld 4 × 3 m, 40 Lagerplätze und 85 €. Bestand wird angerechnet.");  // ↳ Ruft RangeField auf
             RangeField("rows.shed","Tiefe",Left,482,Span,App.DepthRows,1,3,n=>{App.DepthRows=n;App.RefreshSite();},"× 3 m",hint:"Jede Reihe ergänzt alle Tore um 3 m Lagertiefe.");  // ↳ Ruft RangeField auf
@@ -473,7 +479,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int due=V.PendingPurchase is {} order?order.Slice(order.Delivered,order.Total()).Where(x=>x.Line.Key=="lamp").Sum(x=>x.Count):0;  // ↳ Initialisiert due mit je nach V.PendingPurchase is {}… entweder order.Slice(order… oder 0
             Button(Left,443,Span,42,stored>0?$"Bausatz aus Lager ({stored}) · Fachmarkt":due>0?$"Abholung · {due} bestellt":"Bausatz abholen · "+Euro.Show(V.ShelfPrice("lamp",1)),  // ↳ Bietet „Bausatz planen“ als Aktion an
                 ()=>OpenStore("lamp",1),size:17,control:"Bausatz planen");  // ↳ Übergibt ()=>OpenStore("lamp",1)
-        }else Hint(b.Kind=="path"&&App.Moving>0?"Beim Versetzen bleibt der Belag erhalten.":b.Spec.Benefit,Left,460,Span,Fade,16,19);  // ↳ Ende von Bedingung b.Kind=="lamp"&&App.Moving==0
+        }else{  // ↳ Übrige Bauten: Nutzen des Baus als Hinweis.
+            string benefit=b.Kind=="path"&&App.Moving>0?"Beim Versetzen bleibt der Belag erhalten.":b.Spec.Benefit;  // ↳ Beim Versetzen eines Wegs gilt der Hinweis zum Belag.
+            Hint(benefit,Left,460,Span,Fade,16,19);  // ↳ Zwei, beim Offenstall drei Zeilen.
+            if(Rows(benefit,Span,16,true).Count>2)turnTop=512;  // ↳ Eine dritte Zeile endet sonst in den Winkeltasten darunter (BP-105.04).
+        }  // ↳ Ende von Bedingung b.Kind=="lamp"&&App.Moving==0
         if(Site.FreePosition(b.Kind)){  // ↳ Die Position lässt sich unabhängig von den erlaubten Drehwinkeln einstellen.
             ChoiceButton(Left,682,85,36,"Raster",()=>App.Precision(false),!App.FreeLocation,size:16,advice:"Setzt die Mitte auf das Bauraster zurück.");  // ↳ Zeigt „Raster“ mit der zugehörigen Bedienaktion.
             ChoiceButton(Left+92,682,72,36,"Frei",()=>App.Precision(true),App.FreeLocation,size:16,advice:"Klicke auf die Wiese und ziehe die Grundfläche. Über dem Menü oder mit Esc brichst du den Zug ab. Strg + Pfeil bewegt um 1 cm, mit Umschalt um 10 cm.");  // ↳ Die Hilfe zur freien Platzierung bleibt auch bei fehlendem Geld erreichbar.
@@ -483,7 +493,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             RangeField("bearing","Winkel",Left,522,Span,App.Bearing,0,359,App.TurnTo,"°",hint:"Winkel eintippen, Regler oder goldenen Griff ziehen. R dreht um 90°. Esc verwirft den Drehzug.");  // ↳ Ruft RangeField auf
         }else if(App.Plan!="apple"){  // ↳ Ende von Bedingung Site.Rotatable(b.Kind)
             for(int n=0;n<4;n++){  // ↳ Wiederholt den Schritt, solange n<4
-                int turn=n;ChoiceButton(Left+n*88,502,82,35,n*90+"°",()=>App.TurnTo(turn*90),n==App.PlanTurn,size:16);  // ↳ Initialisiert turn mit n
+                int turn=n;ChoiceButton(Left+n*88,turnTop,82,35,n*90+"°",()=>App.TurnTo(turn*90),n==App.PlanTurn,size:16);  // ↳ Vier Winkel in einer Zeile unter dem Hinweis.
             }  // ↳ Ende von Zählschleife
         }else{  // ↳ Ende von Bedingung App.Plan!="apple"
             Button(Left,513,128,34,"Hofatlas",()=>OpenCatalog(App.Sapling??"sort.discovery"),size:16);  // ↳ Bietet „Hofatlas“ als Aktion an
@@ -989,8 +999,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Wurzelwasser   {t.Moisture}/4 l    ·    "+(V.Pair(b)?$"Bestäubung +{variety?.Bonus??2}":"Kein Spender"),Left,345,Span,17,Ink);  // ↳ Ruft T auf
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);  // ↳ Ruft T auf
             // Hofatlas und Standort sind eigene Fenster: Verweise ohne Platte, Pflücken und Wurzelgabe bleiben die Handlungen (BP-105.05).
-            LinkButton(Left,509,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);  // ↳ Verweis in den Hofatlas zur Sorte des Baums, endet vier Punkte über „Kamera zentrieren“.
-            LinkButton(Left+175,509,172,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Verweis zu Krone und Standort des Baums, in derselben Zeile unter der Pflückfrist.
+            LinkButton(Left,509,176,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);  // ↳ Verweis in den Hofatlas zur Sorte des Baums, endet vier Punkte über „Kamera zentrieren“. Breit genug für den Pfeil (BP-105.04).
+            LinkButton(Left+184,509,163,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Verweis zu Krone und Standort des Baums, in derselben Zeile unter der Pflückfrist.
             Deed(b,"roots",Left,404,166,45);  // ↳ Ruft Deed auf
             Deed(b,"pick",Left+175,404,172,45,true,control:"Pflücken");  // ↳ Ruft Deed auf
             if(t.Fruit>0||t.BoughMemory!=0){  // ↳ Dieselben sechs Zweige wie am Baum, in der Reihenfolge der Fruchtansätze.
@@ -1092,8 +1102,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint(control.Effect,Left,469,Span,Fade,16,20);  // ↳ Ruft Hint auf
         }  // ↳ Ende von Bedingung b.Kind=="lamp"
         else if(b.Kind=="shed"){  // ↳ Sonst gilt die Bedingung b.Kind=="shed"
-            T($"Gesamtlager   ·   {V.Stock} / {V.Capacity}",Left,319,Span,22,Ink);  // ↳ Ruft T auf
-            Hint("Verbreitere die Front oder ergänze Lagerfläche nach hinten. Ein Modul bringt 40 Plätze für 85 €.",Left,366,Span,Fade,17,22);  // ↳ Ruft Hint auf
+            T($"Gesamtlager   ·   {V.Stock} / {V.Capacity}",Left,292,Span,22,Ink);  // ↳ Bestand aller Lager direkt unter Maß und Plätzen des Schuppens.
+            Hint("Verbreitere die Front oder ergänze Lagerfläche nach hinten. Ein Modul bringt 40 Plätze für 85 €.",Left,336,Span,Fade,17,22);  // ↳ Drei Zeilen enden über „Kühlung“, vorher lief die dritte Zeile in die Schaltfläche (BP-105.06).
             if(b.Owner==0)Button(Left,414,Span,39,V.Cold(b.Id)==null?"Kühlzelle planen":$"Kühlung   ·   {V.Stored(b.Id)} / {V.RackCapacity(b.Id)}",()=>OpenFreight(1,b.Id),control:"Kühltechnik");  // ↳ Bietet „Kühltechnik“ als Aktion an, falls b.Owner==0
             if(b.Modules<9&&b.Owner==0)Button(Left,460,Span,42,"Lager ausbauen",()=>App.BeginMove(b),true);  // ↳ Bietet „Lager ausbauen“ als Aktion an, falls b.Modules<9&&b.Owner==0
         }  // ↳ Ende von Bedingung b.Kind=="shed"

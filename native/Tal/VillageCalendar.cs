@@ -34,7 +34,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
     // Breite eines Verweises, der links wie Fließtext beginnt: Pfeil, Beschriftung in der Schrift der Schaltflächen, etwas Luft.
     float LinkFit(string title,int size){  // ↳ Höchstens die Breite des Seitenfensters.
         int step=Botanical.LabelStep(size),shown=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));  // ↳ Schriftgrad wie in Label.
-        return Math.Min(Span,strong.GetStringSize(title,fontSize:shown).X+29);  // ↳ 21 für den Pfeil und 8 Luft.
+        // Bei kleinerer Schrift bleibt die Breite für den Grundgrad, denn die Schaltfläche prüft den Platz des Pfeils in diesem Grad (BP-105.04).
+        return Math.Min(Span,strong.GetStringSize(title,fontSize:Math.Max(step,shown)).X+29);  // ↳ 21 für den Pfeil und 8 Luft.
     }  // ↳ Ende von LinkFit
     // Öffnungszeit, etwa „8 bis 13 Uhr“.
     static string EventHours(VillageEventSpec s)=>$"{s.Open/60} bis {s.Close/60} Uhr";  // ↳ Alle Termine beginnen und enden zur vollen Stunde.

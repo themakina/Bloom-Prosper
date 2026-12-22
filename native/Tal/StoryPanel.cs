@@ -90,10 +90,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
         StoryRefresh(page);  // ↳ Texte zum heutigen Stand.
         Side(storyTop,"Talgeschichte",630);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
         if(storyView is {} c)StoryChapterPage(c);else if(page==StoryMasterPage)StoryMaster();else StoryList();  // ↳ Ein Kapitel, der Meisterbrief oder die Übersicht.
-        if(page!=0)LinkButton(Left,702,100,36,"Übersicht",()=>storyPage=(V,0),size:15,control:"Alle Kapitel",advice:"Alle zwölf Kapitel mit ihrem Stand.");  // ↳ Weg zur Übersicht.
-        else LinkButton(Left,702,100,36,"Meisterbrief",()=>storyPage=(V,StoryMasterPage),size:15,control:"Meisterbrief öffnen",advice:V.MasterSchedule());  // ↳ Von der Übersicht zum Ziel nach drei Jahren.
+        // Fußzeile: Verweis, Umschalter und Verweis. Jeder Verweis behält seinen Pfeil, der Umschalter seinen Schieber (BP-105.04).
+        if(page!=0)LinkButton(Left,702,117,36,"Übersicht",()=>storyPage=(V,0),size:15,control:"Alle Kapitel",advice:"Alle zwölf Kapitel mit ihrem Stand.");  // ↳ Weg zur Übersicht.
+        else LinkButton(Left,702,117,36,"Meisterbrief",()=>storyPage=(V,StoryMasterPage),size:15,control:"Meisterbrief öffnen",advice:V.MasterSchedule());  // ↳ Von der Übersicht zum Ziel nach drei Jahren, vorher fehlten 17 Punkte für den Pfeil.
         bool pinned=V.HelpState.Goal=="story";  // ↳ Die Geschichte ist das angeheftete Vorhaben.
-        SwitchButton(Left+108,702,122,36,"Anheften",()=>Prefs(V.HelpState with{Goal=pinned?null:"story",GoalHidden=false}),  // ↳ Heftet an oder löst, ohne den Hof zu verändern.
+        SwitchButton(Left+120,702,116,36,"Anheften",()=>Prefs(V.HelpState with{Goal=pinned?null:"story",GoalHidden=false}),  // ↳ Heftet an oder löst, ohne den Hof zu verändern.
             blocked:!V.StoryOn?V.StoryWaiting():pinned||!V.StoryFinished?null:"Alle Kapitel sind erzählt.",on:pinned,size:15,control:"Talgeschichte anheften",  // ↳ Ohne Geschichte oder nach dem letzten Kapitel gibt es nichts anzuheften.
             advice:pinned?"Löst das Vorhaben. Die Geschichte läuft weiter.":"Zeigt den Stand der Geschichte oben als Vorhaben.");  // ↳ Erklärt die Wirkung.
         LinkButton(Left+238,702,109,36,"Hofchronik",()=>OpenChronicle(),size:15,control:"Hofchronik öffnen",advice:"Abgeschlossene Kapitel und die Wertung Nachbarschaft.");  // ↳ Weg zur Chronik.

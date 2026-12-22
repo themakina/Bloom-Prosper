@@ -62,7 +62,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         decimal balance=Math.Abs(after-payment-tax);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag, ohne Steuerregel wie bisher.
         T($"Verfügbar   {Euro.Show(F.Money)}",768,82,306,18,Ink);  // ↳ Lässt die heutige Kasse auf allen Reitern sichtbar.
         CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
-        T(CashEstimate,1080,82,381,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt.
+        T(CashEstimate,1080,82,330,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt. Endet zehn Punkte vor dem Schließen bei 1420, lange Beträge werden kleiner statt darunter zu laufen.
         switch(financeView){  // ↳ Baut nur die sichtbare Seite auf.
             case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall,risk);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
             case FinanceView.Rules:CreditRules(bank);break;  // ↳ Zeigt Kreditregeln und Rückzahlungsbeispiel.

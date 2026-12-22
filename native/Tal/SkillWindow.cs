@@ -9,6 +9,7 @@ public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hof
 {  // ↳ Beginn von Hud
     const int SkillTab=6;  // ↳ Siebter Reiter der Hofchronik.
     int unlockChoice;  // ↳ Gewählte Zeile der Freischaltungen.
+    internal float SkillFooterTop{get;private set;}  // ↳ Für die Proben: Oberkante der Fußzeile im Bild, die Liste endet darüber.
     // Schlüssel der gewählten Freischaltung, für Proben und den Rückweg von einer Meldung.
     internal string UnlockChoice=>SkillBook.Unlocks[Math.Clamp(unlockChoice,0,SkillBook.Unlocks.Length-1)].Key;  // ↳ Liest die Auswahl innerhalb des Katalogs.
     static readonly string[] skillIcons=["hoe","hen","kitchen","basket"];  // ↳ Bild je Fach in der Reihenfolge von SkillBook.Fields.
@@ -68,7 +69,7 @@ public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hof
         T("Freischaltungen",546,468,300,19,Ink,false,true);  // ↳ Kopf der Liste.
         T(unlockCount,786,470,200,15,Green,false,false,true);  // ↳ Anzahl der offenen Freischaltungen.
         unlockChoice=Math.Clamp(unlockChoice,0,unlockRows.Length-1);  // ↳ Hält die Auswahl im Katalog.
-        int step=Math.Min(28,276/Math.Max(1,unlockRows.Length)),mid=(step-2)/2;  // ↳ Bis neun Zeilen wie bisher, mehr Zeilen rücken bis zur Fußzeile zusammen.
+        int step=Math.Min(28,264/Math.Max(1,unlockRows.Length)),mid=(step-2)/2;  // ↳ Bis neun Zeilen wie bisher, mehr Zeilen rücken zusammen und enden acht Punkte über der Fußzeile, statt sie zu berühren.
         for(int i=0;i<unlockRows.Length;i++){  // ↳ Eine Zeile je Freischaltung.
             var u=unlockRows[i];int y=486+i*step,pos=i;  // ↳ Zeile und Platz in der Liste.
             var ink=RowFace(new(546,y,440,step-2),unlockIds[i],()=>unlockChoice=pos,i==unlockChoice);  // ↳ Auswahl wie in anderen Listen, mindestens 20 Pixel hoch.
@@ -88,7 +89,7 @@ public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hof
         var (label,go,missing)=UnlockPlace(c.Def);  // ↳ Weg zum Ort der Freischaltung.
         if(go!=null)LinkButton(1026,696,392,32,label,go,size:16,control:"Ort der Freischaltung",advice:$"Zu finden unter {c.Def.Where}.");  // ↳ Führt zum Ort.
         else T(missing,1026,712,392,15,Sub);  // ↳ Fehlt der Ort, steht der Grund an seiner Stelle.
-        T(SkillFooter,546,766,894,16,Fade);  // ↳ Grenze der Regel.
+        T(SkillFooter,546,766,894,16,Fade);SkillFooterTop=inked[^1].Position.Y;  // ↳ Grenze der Regel, ihre Oberkante im Bild für die Probe.
     }  // ↳ Ende von SkillBoard
 
     // Weg zum Ort einer Freischaltung. Fehlt der Ort auf dem Hof, steht statt des Wegs der Grund.

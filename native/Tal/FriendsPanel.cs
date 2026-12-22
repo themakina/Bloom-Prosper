@@ -22,6 +22,15 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
     internal bool FriendAsking=>friendJob!=null;  // ↳ Für die Proben: Das Modell wählt gerade eine Zeile.
     internal int FriendWalk=>friendWalk;  // ↳ Für die Proben: Person, zu der die Hoffigur unterwegs ist.
     internal string FriendText=>friendText;  // ↳ Für die Proben: Rückmeldung im Fenster.
+    // Sperrgrund für „Hingehen“ aus der Vorschau des Kerns (BP-058.01). Die Vorschau sucht Wege, deshalb rechnet sie nur bei
+    // neuer Spielminute, anderer Person, anderem Hofstand oder geänderter Arbeitsliste neu. Im Fenster steht die Zeit ohnehin.
+    (Valley? World,int Person,int Revision,int Signals,int Day,int Minute,Cell At,Cell? Next,int Jobs) friendWalkKey;  // ↳ Stand der gemerkten Vorschau.
+    string friendWalkBlock="";  // ↳ Gemerkter Grund, leer, wenn der Weg beginnen kann.
+    internal string FriendWalkBlock(int id){  // ↳ Grund gegen „Hingehen“ oder leer, für Fenster, Personenkarte und Proben.
+        var key=((Valley?)V,id,V.Revision,V.Signals,F.Day,(int)F.Minutes,V.Player.At,V.Player.Next,V.Player.Jobs.Count);  // ↳ Alles, wovon Treffpunkt und Gehauftrag abhängen.
+        if(friendWalkKey!=key){friendWalkKey=key;friendWalkBlock=V.MeetWalkBlock(id);}  // ↳ Nur bei neuem Stand neu fragen.
+        return friendWalkBlock;  // ↳ Grund aus dem Kern.
+    }  // ↳ Ende von FriendWalkBlock
     internal GiftChoice? FriendGiftShown=>friendGifts.Count>0?friendGifts[Math.Clamp(friendGift,0,friendGifts.Count-1)]:null;  // ↳ Für die Proben: gezeigte Ware.
     // Für die Proben: Breite eines Textes in der Leseschrift, ohne Vergrößerung durch die Einstellungen.
     internal float FriendWidth(string text,int size)=>Body.GetStringSize(text,fontSize:size).X;  // ↳ Misst wie T bei normaler Schrift.
@@ -142,7 +151,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
         // Handlungen: hingehen, plaudern, schenken. Sperrgründe stammen aus dem Kern.
         bool walking=friendWalk==id;  // ↳ Die Hoffigur ist schon unterwegs.
         Button(Left,676,113,40,walking?"Unterwegs":"Hingehen",()=>WalkToFriend(id),  // ↳ Weg zur Person.
-            blocked:near?$"{view.Name} steht bei dir.":walking?"Die Hoffigur ist schon unterwegs.":null,size:16,control:"Freundschaft hingehen",  // ↳ Nur ohne Begegnung.
+            blocked:near?$"{view.Name} steht bei dir.":walking?"Die Hoffigur ist schon unterwegs.":FriendWalkBlock(id) is {Length:>0} why?why:null,size:16,control:"Freundschaft hingehen",  // ↳ Ohne Begegnung, gesperrt mit dem Grund, den der Kern beim Klick nennen würde.
             advice:"Die Hoffigur geht dorthin, wo die Person bei Ankunft ist. Dort öffnet sich dieses Fenster wieder.");  // ↳ Erklärt den Weg.
         if(asking)Button(Left+117,676,113,40,"Nicht warten",SettleFriend,size:16,control:"Freundschaft sofort",advice:"Die Person antwortet sofort mit der Zeile der festen Regel.");  // ↳ Beendet die Modellwahl.
         else Button(Left+117,676,113,40,"Plaudern",()=>StartChat(id),blocked:V.ChatBlock(id) is {Length:>0} chat?chat:null,primary:true,size:16,control:"Freundschaft plaudern",  // ↳ Gespräch nach der Regel des Kerns.

@@ -31,7 +31,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(place is {Kind:"bed",Owner:0})Button(1063,171,192,39,"Versetzen",()=>OpenPlantPlace(t),size:17,control:"Pflanze versetzen",advice:"Wähle eine Nummer und verschiebe die Pflanze in diesem Beet.");  // ↳ Prüft die Bedingung (place is…
         string legend=t.Crop is "bean" or "pea"?PodStatus(t)+"   ·   Wuchs %   ·   ! belastet   × tot":"Nummer und Wuchs in % des Normalwerts   ·   ! belastet    × abgestorben";  // ↳ Erklärt bei Hülsenfrüchten die zweite Ernte und behält die Zeichen für Pflanzenschäden.
         T(legend,671,228,783,17,Fade);  // ↳ Zeigt Phase und Zeichenerklärung im Bestand über der Pflanzenauswahl.
-        int across=n>42?7:layout.Across;  // ↳ Initialisiert across mit je nach n>42 entweder 7 oder layout.Across
+        // Höchstens sechs Reihen passen über die Karte der gewählten Pflanze. Ein Beet mit wenigen Spalten und vielen Pflanzen,
+        // etwa 25 Pflanzen in vier Spalten, verteilt sich deshalb auf mehr Spalten. Vorher lief die siebte Reihe in die Karte (BP-105.04).
+        int across=n>42?7:Math.Max(layout.Across,(n+5)/6);  // ↳ Wie im Beet angeordnet, solange sechs Reihen reichen.
         int width=Math.Min(168,788/across);  // ↳ Initialisiert width mit den kleineren Wert aus (168,788/across)
         int start=selectedShoot/42*42;  // ↳ Initialisiert start mit selectedShoot/42*42
         if(n>42){  // ↳ Führt den Zweig aus, wenn n>42

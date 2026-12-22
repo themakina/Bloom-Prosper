@@ -313,42 +313,65 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);  // ↳ Ruft Pager auf
         Button(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),false,size:17);  // ↳ Bietet „Lieferungen & Herkunft“ als Aktion an
     }  // ↳ Ende von Supply
-    void Paper(){  // ↳ Definiert die Aktion Paper
-        Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581);  // ↳ Ruft Side auf
-        int y=231;  // ↳ Initialisiert y mit 231
+    // Zeilen dieser Ausgabe und ihr Platz. Eine Meldung, die mehr als zwei Zeilen braucht, schiebt alles darunter nach unten,
+    // statt in den nächsten Verweis zu laufen. Das Fenster wächst dann und rückt über der Werkzeugleiste zusammen (BP-105.06).
+    readonly List<(string Line,int Rows)> paperLines=[];  // ↳ Wird in jedem Bild neu gefüllt, ohne neue Liste.
+    void Paper(){  // ↳ Zeichnet den Talboten mit Ausgabe, Hofrat und Wegen.
         string market=V.MarketLine();  // ↳ Börsenzeile, leer ohne laufende Börse (BP-066.11).
         var village=V.VillageHeadline();  // ↳ Termin im Dorf als Kopf und Ort (BP-088.01), dazu ein bekannter Geburtstag (BP-058.17), leer ohne beides.
         bool birthday=village.Panel=="friends";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag.
-        foreach(var line in V.Edition()){  // ↳ Verarbeitet jedes line aus V.Edition()
+        string villageLine=village.Head!=""?$"{village.Head} {village.Detail}":"";  // ↳ Die Zeile zum Dorfleben, wie die Ausgabe sie nennt.
+        paperLines.Clear();int end=231;  // ↳ Zeilen und Ende der Ausgabe.
+        foreach(var line in V.Edition()){  // ↳ Misst jede Meldung vor dem Zeichnen.
+            bool link=market!=""&&line==market||villageLine!=""&&line==villageLine;  // ↳ Verweis mit einer Zeile darunter.
+            int rows=link?2:Math.Max(2,Rows(line,Span,16,true).Count);  // ↳ Mindestens zwei Zeilen wie bisher, lange Meldungen mehr.
+            paperLines.Add((line,rows));end+=rows*20+9;  // ↳ Zwanzig Punkte je Zeile und neun Punkte bis zur nächsten Meldung.
+        }  // ↳ Ende der Messung
+        int lower=Math.Max(0,end-427);  // ↳ Vier Meldungen mit je zwei Zeilen enden bei 427, darüber rückt der Hofrat nach unten.
+        var tip=V.FarmAdvice();  // ↳ Vorschlag des Hofrats.
+        int advice=Math.Max(0,Rows(tip.Text,Span,17,true).Count-4)*21;  // ↳ Vier Zeilen passen über die Schaltfläche, jede weitere schiebt sie weiter.
+        var ask=F.World.Open;  // ↳ Offene Anfrage im Dorfhandel oder null.
+        int trade=ask!=null?33:0;  // ↳ Die Anfrage steht mit ihrem Betrag in einer eigenen Zeile.
+        Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581+lower+advice+trade);  // ↳ Rahmen, so hoch wie Ausgabe, Hofrat und Wege es brauchen.
+        int y=231;  // ↳ Erste Meldung.
+        foreach(var (line,rows) in paperLines){  // ↳ Zeichnet jede Meldung.
             if(market!=""&&line==market){  // ↳ Die Börsenzeile führt als Verweis zur Börse, der Anlass steht darunter.
-                LinkButton(Left,y-13,Span,27,V.MarketIndexLine,()=>App.Open("boerse"),size:16,control:"Börse im Tal",advice:"Kurse, Talindex und Marktmeldungen");  // ↳ Talindex mit Änderung zum Vortag.
+                LinkButton(Left,y-13,LinkFit(V.MarketIndexLine,16),27,V.MarketIndexLine,()=>App.Open("boerse"),size:16,control:"Börse im Tal",advice:"Kurse, Talindex und Marktmeldungen");  // ↳ Talindex mit Änderung zum Vortag, links wie die übrigen Zeilen.
                 T(V.MarketLead,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Anlass in einer Zeile, zu lange Texte werden gekürzt.
             }  // ↳ Ende der Börsenzeile
-            if(village.Head!=""&&line==$"{village.Head} {village.Detail}"){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
+            if(villageLine!=""&&line==villageLine){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
                 LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
                     control:birthday?"Talbote Geburtstag":"Dorfkalender",advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
                 T(village.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Ort und Zeiten in einer Zeile.
             }  // ↳ Ende der Zeile zum Dorfleben
-            Hint(line,Left,y,Span,Ink,16,20);y+=49;  // ↳ Ruft Hint auf
-        }  // ↳ Ende von Schleife über V.Edition()
-        T("Hofrat für heute",Left,442,Span,21,Green,false,true);  // ↳ Zeichnet den Text „Hofrat für heute“
-        var tip=V.FarmAdvice();  // ↳ Initialisiert tip mit V.FarmAdvice()
-        Hint(tip.Text,Left,468,Span,Ink,17,21);  // ↳ Ruft Hint auf
-        if(tip.Site==V.Market.Id)Button(Left,548,Span,41,"Zur Warenausgabe",()=>Launch("pickup"),true);  // ↳ Bietet „Zur Warenausgabe“ als Aktion an, falls tip.Site==V.Market.Id
-        else if(tip.Site>0)Button(Left,548,Span,41,"Zum Beet",()=>App.Inspect(tip.Site,true),true);  // ↳ Sonst gilt die Bedingung tip.Site>0
-        else if(tip.Menu=="finance")Button(Left,548,Span,41,"Hofkasse prüfen",()=>OpenFinance(),true);  // ↳ Sonst gilt die Bedingung tip.Menu=="finance"
-        else Button(Left,548,Span,41,tip.Menu=="supply"?"Vorräte prüfen":"Beet planen",()=>App.StartMenu(tip.Menu),true);  // ↳ Führt den Alternativzweig aus
+            Hint(line,Left,y,Span,Ink,16,20);y+=rows*20+9;  // ↳ Meldung mit ihren gezählten Zeilen, die nächste beginnt darunter.
+        }  // ↳ Ende von Schleife über die Meldungen
+        T("Hofrat für heute",Left,442+lower,Span,21,Green,false,true);  // ↳ Überschrift unter der Ausgabe.
+        Hint(tip.Text,Left,468+lower,Span,Ink,17,21);  // ↳ Vorschlag in so vielen Zeilen wie nötig.
+        int act=548+lower+advice;  // ↳ Lage der Schaltfläche unter dem Vorschlag.
+        if(tip.Site==V.Market.Id)Button(Left,act,Span,41,"Zur Warenausgabe",()=>Launch("pickup"),true);  // ↳ Bietet „Zur Warenausgabe“ als Aktion an, falls tip.Site==V.Market.Id
+        else if(tip.Site>0)Button(Left,act,Span,41,"Zum Beet",()=>App.Inspect(tip.Site,true),true);  // ↳ Sonst gilt die Bedingung tip.Site>0
+        else if(tip.Menu=="finance")Button(Left,act,Span,41,"Hofkasse prüfen",()=>OpenFinance(),true);  // ↳ Sonst gilt die Bedingung tip.Menu=="finance"
+        else Button(Left,act,Span,41,tip.Menu=="supply"?"Vorräte prüfen":"Beet planen",()=>App.StartMenu(tip.Menu),true);  // ↳ Führt den Alternativzweig aus
         // Hofbuch, Dorfhandel, Handel und Wirkungskette führen in andere Fenster. Als Verweise ohne Platte
-        // lassen sie den Vorschlag des Hofrats als einzige Handlung stehen. Eine offene Anfrage bleibt markiert.
-        LinkButton(Left,607,104,43,"Hofbuch",()=>App.Open("ledger"));  // ↳ Ruft LinkButton auf
-        NoticeLink(Left+104,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Ruft NoticeLink auf
-        LinkButton(Left+249,607,98,43,"Handel",()=>App.Open("shop"));  // ↳ Ruft LinkButton auf
+        // lassen sie den Vorschlag des Hofrats als einzige Handlung stehen. Eine offene Anfrage steht mit ihrem
+        // Betrag in einer eigenen Zeile, so behält jeder Verweis seinen Pfeil (BP-105.05).
+        int ways=act+59;  // ↳ Zeile der Verweise unter der Schaltfläche.
+        if(ask==null){  // ↳ Ohne Anfrage drei Verweise in einer Zeile.
+            LinkButton(Left,ways,104,43,"Hofbuch",()=>App.Open("ledger"));  // ↳ Hofbuch links.
+            NoticeLink(Left+104,ways,145,43,"Dorfhandel",()=>App.Open("village"),control:"Dorfhandel");  // ↳ Dorfhandel in der Mitte.
+            LinkButton(Left+249,ways,98,43,"Handel",()=>App.Open("shop"));  // ↳ Handel rechts.
+        }else{  // ↳ Mit Anfrage zwei Verweise und darunter die Anfrage.
+            LinkButton(Left,ways,170,40,"Hofbuch",()=>App.Open("ledger"));  // ↳ Hofbuch in der linken Hälfte.
+            LinkButton(Left+177,ways,170,40,"Handel",()=>App.Open("shop"));  // ↳ Handel in der rechten Hälfte.
+            NoticeLink(Left,ways+42,Span,37,$"Anfrage   ·   {Euro.Show(ask.Reward)}",()=>App.Open("village"),true,control:"Dorfhandel");  // ↳ Offene Anfrage mit Betrag, markiert bis zur Lieferung.
+        }  // ↳ Ende der Verweise
         // Die Schaltfläche nennt die Lage, die auch die erste Zeile des Talboten nennt.
         // Beim Spätfrost zählt auch die erwartete Nacht, die der Talbote schon am Morgen ankündigt.
         string lead=V.LeadingChain;  // ↳ Initialisiert lead mit V.LeadingChain
         int stage=lead switch{"wet"=>V.WetStage,"frost"=>Math.Max(V.FrostStage,V.FrostTonight.Stage),_=>V.DryStage};  // ↳ Initialisiert stage mit den passenden Fall für lead
         string name=lead switch{"wet"=>Valley.WetStageName(stage),"frost"=>Valley.FrostStageName(stage),_=>Valley.DryStageName(stage)};  // ↳ Initialisiert name mit den passenden Fall für lead
-        NoticeLink(Left,655,Span,37,stage>0?"Wirkungskette   ·   "+name:  // ↳ Ruft NoticeLink auf
+        NoticeLink(Left,ways+48+trade,Span,37,stage>0?"Wirkungskette   ·   "+name:  // ↳ Wirkungskette unter den Verweisen.
             V.DryAftermath||V.WetAftermath||V.FrostAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",  // ↳ Verknüpft die Teilausdrücke mit ||
             ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");  // ↳ Übergibt ()=>OpenChain()
     }  // ↳ Ende von Paper
@@ -377,6 +400,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(n.Path=="crew")Button(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14);  // ↳ Sonst gilt die Bedingung n.Path=="crew"
             else if(n.Path=="events")Button(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
             else if(n.Path=="friends")Button(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
+            else if(n.Path==RegionHistory.Path)Button(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03).
             else if(Valley.NoticeChain(n.Path) is {} chain)Button(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain
             else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);  // ↳ Sonst gilt die Bedingung n.Path!=""
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);  // ↳ Bietet „Text“ als Aktion an
