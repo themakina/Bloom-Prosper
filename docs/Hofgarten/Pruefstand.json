@@ -2007,26 +2007,34 @@
       "supplement": [
         "Sammlung9-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd",
+      "results": "21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517",
+      "supplement": [
+        "Festplatz-Linux.txt",
+        "Gartenfenster-Linux.txt",
+        "Sammlung10-Linux.txt"
+      ],
+      "parallel": {
+        "Festplatz-Linux.txt": {
+          "platform": "Linux",
+          "code": "d5acfaf88e437be7701b77871fce77a5ab711e542488eda7136da530d3f90556",
+          "results": "e2a8baafbe976ea73efb2e5ba2870c6e61321d0c1f63d401cf478c9192653b61"
+        },
+        "Gartenfenster-Linux.txt": {
+          "platform": "Linux",
+          "code": "26ac5a42e1f029d198dc268400275cbb8664b6650d73ecb934a8c7c5ef560ee0",
+          "results": "f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd",
-  "results": "21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517",
+  "code": "d2f709db2699e2f3ebf537b530495b7bcfad6d2b2ac073141087af69bce4a5cc",
+  "results": "e9751e506a5d552abb8eaeaee9b22f59fd3b262a8f62006ae6576621bfd74f04",
   "supplement": [
-    "Festplatz-Linux.txt",
-    "Gartenfenster-Linux.txt",
-    "Sammlung10-Linux.txt"
-  ],
-  "parallel": {
-    "Festplatz-Linux.txt": {
-      "platform": "Linux",
-      "code": "d5acfaf88e437be7701b77871fce77a5ab711e542488eda7136da530d3f90556",
-      "results": "e2a8baafbe976ea73efb2e5ba2870c6e61321d0c1f63d401cf478c9192653b61"
-    },
-    "Gartenfenster-Linux.txt": {
-      "platform": "Linux",
-      "code": "26ac5a42e1f029d198dc268400275cbb8664b6650d73ecb934a8c7c5ef560ee0",
-      "results": "f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736"
-    }
-  }
+    "Speicherprobe-Linux.txt"
+  ]
 }
