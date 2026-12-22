@@ -6,13 +6,13 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
-| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
+| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
 
@@ -641,6 +641,7 @@ So kommst du gut durch die Hitze:
 
 - **Vor Mitternacht gießen.** In der Nacht rechnet das Spiel Verbrauch und Verdunstung jedes Beets. Gieße so viel, dass danach der Wasserbedarf der Kultur gedeckt bleibt. Reicht der Brunnen nicht, hilft eine Wasserlieferung.
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
+  > **In Entwicklung · Schatten nach der Ernte** · In 1.6.0.0 wirft ein abgeerntetes oder geräumtes Beet bis Mitternacht noch den Schatten der alten Pflanzen. Nachbarbeete, Obstbäume und der Teich rechnen bis dahin mit diesem Schatten, nach dem Laden eines Spielstands dagegen schon ohne ihn. Ab der nächsten Ausgabe zählt nach Ernte, Aussaat und Räumen sofort die neue Höhe.
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Kühlung einplanen.** An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom, bei 30 °C ein Viertel mehr. Der Kühlraum nennt den Zuschlag. Ein Solardach deckt an sonnigen Tagen einen Teil, ein zu knappes Tageslimit stoppt die Kühlung in der Nacht.
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens. Ein offenes Dachfenster und ein Schattiergewebe halten das Haus kühler, siehe [Das Gewächshaus lüften und beschatten](#das-gewächshaus-lüften-und-beschatten).
@@ -779,6 +780,8 @@ Ab der ersten Herbstnacht ruhen deine Obstbäume. Jeder Baum zählt an seinem St
 Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. In Entwicklung auf main kommen Birne mit 1.200 und Süßkirsche mit 1.100 Kältestunden dazu. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
 
 Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
+
+> **In Entwicklung auf main** · Auch Wald und Gebüsch ums Tal ruhen über den Winter. Jede Art zählt ihre Kältestunden im Klima am Hof: Das Gebüsch wird zuerst grün, danach der Ahorn, zuletzt die Buchen und der Laubwald in der Ferne. Nach einem Schneewinter treiben die Buchen später aus.
 
 ### Was mache ich mit Fallobst?
 
@@ -1312,7 +1315,7 @@ Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann 
 
 **Absatz prüfen** · Wenn die letzte freie Ware verkauft ist, entfällt die Überschusswarnung. Der offene Teil deiner künftigen Ernte braucht weiterhin einen Käufer. Achte auch auf einen Güteverlust durch Frost und vergleiche die einzelnen Abende unter **Für Abholung**.
 
-Unter **Absatz prüfen → Nachbarhöfe** vergleichst du die Lieferpläne der drei Betriebe mit deiner ersten Ernte. Liefert ein Betrieb dieselbe Kultur, solange deine Ware im Haus frisch bleibt, kann das Angebot am Regionalmarkt steigen. Prüfe den tatsächlichen Preis am Verkaufstag. Die Nachbarhöfe planen selbst, wenn du unter **Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst.
+Unter **Absatz prüfen → Nachbarhöfe** vergleichst du die Lieferpläne der drei Betriebe mit deiner ersten Ernte. Liefert ein Betrieb dieselbe Kultur, solange deine Ware im Haus frisch bleibt, kann das Angebot am Regionalmarkt steigen. Prüfe den tatsächlichen Preis am Verkaufstag. Die Nachbarhöfe planen selbst, wenn du unter **Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst. In Entwicklung auf main planen sie auf einem neuen Hof mit Börse auch ohne diese Wahl, siehe [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt).
 
 **Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Wenn du im Fachmarkt mehrere Artikel zusammen bezahlt hast, zeigt die Ausgabe die Seite mit der gemerkten Saat. Mit **Transport planen** bleibt diese Position im Marktkorb ausgewählt, solange der Saatwunsch noch gilt. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
@@ -1747,6 +1750,63 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Meisterbrief: Was zählt nach drei Jahren?
+
+> **In Entwicklung auf main** · Der Meisterbrief fehlt im Windows-Paket 1.6.0.0.
+
+**Worum geht es?** · Mit dem ersten Brief der [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) kündigt der Dorfrat den **Meisterbrief des Tals** an. Er ist das Ziel für die ersten drei Jahre. Sechs Dinge zählen mit je bis zu zwei Punkten. Ab 7 von 12 Punkten ist der Brief verdient. Jahresergebnis und Vielfalt zählen die letzten vier Jahreszeiten.
+
+| Bedingung | 1 Punkt | 2 Punkte |
+| --- | --- | --- |
+| Ansehen | Angesehener Betrieb (60) | Musterhof (110) |
+| Nachbarschaft | 18 erfüllte Anliegen | 27 Anliegen |
+| Dorfschau | eine Medaille | eine Goldmedaille |
+| Jahresergebnis | 2.000 € | 4.000 € |
+| Hofausbau | 4 verschiedene Anlagen | 6 Anlagen |
+| Vielfalt | 8 verschiedene verkaufte Waren | 12 Waren |
+
+**Wo sehe ich meinen Stand?** · Öffne die Talgeschichte, wechsle mit **Übersicht** zu allen Kapiteln und wähle unten links **Meisterbrief**. Die Seite zeigt deine Frist, wann der Dorfrat wieder schreibt, deine Punkte von heute und für jede Bedingung, was bis zur nächsten Stufe fehlt. Auch jeder Brief des Dorfrats führt unter **N** mit **Zur Talgeschichte** dorthin.
+
+**Wie komme ich weiter?** · Fehlt bei einer Bedingung noch ein Punkt, steht daneben **Zeigen**. Es führt zur passenden Arbeit: Ansehen zur Hofchronik, Nachbarschaft zum laufenden Kapitel mit seinen Anliegen, Dorfschau zu ihrer Seite in der Hofchronik, Jahresergebnis zum Verkauf, Hofausbau zur Planung der günstigsten Anlage, die deinem Hof noch fehlt, und Vielfalt zur Aussaat. Zeigen kauft und bucht nichts.
+
+**Wann prüft der Dorfrat?** · Wenn Kapitel 4 und Kapitel 8 enden, also nach dem ersten und zweiten Jahr, schreibt er ein Zwischenzeugnis mit deinen Punkten und dem, was am meisten fehlt. Wann er prüft, bestimmt die **Frist**, die du auf der Seite wählst:
+
+- **Gemütlich** · Ohne Frist. Der Brief kommt am Morgen, nachdem du 7 Punkte erreicht hast, auch mitten im Jahr.
+- **Ausgewogen** · Die Vorgabe. Geprüft wird, wenn Kapitel 12 endet. Reicht es nicht, prüft der Dorfrat ein Jahr später wieder.
+- **Experte** · Eine einzige Prüfung, wenn Kapitel 12 endet.
+
+Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts. Danach bleibt sie fest.
+
+**Was bringt der Meisterbrief?** · Ehre: Dein Hof trägt den Titel **Meisterbetrieb des Tals**, der Brief liegt in der Hofpost und steht in der [Hofchronik](#hofchronik-ansehen-und-stammkunden). Geld, Ware oder Ansehen gibt es dafür nicht. Eine nicht bestandene Prüfung steht mit deinen Punkten in der Chronik. Dein Hof spielt in jedem Fall frei weiter.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Mit dem Dorf Freundschaft schließen
+
+> **In Entwicklung auf main** · Freunde im Dorf
+>
+> Mit den vier Menschen aus dem Dorf, anfangs Hanna, Jonas, Ida und Leon, kannst du plaudern und ihnen Geschenke machen. Öffne mit **Strg + F** die Suche und wähle **Freunde im Dorf**. Du kannst auch eine Person aus dem Dorf anklicken und **Freundschaft** wählen. Oben im Fenster wählst du die Person. Solange das Fenster offen ist, steht die Zeit still.
+>
+> **Wie treffe ich jemanden?** · Plaudern und Schenken gehen nur, wenn ihr euch begegnet. Draußen darfst du höchstens drei Meter entfernt stehen. Ist die Person zu Hause, gehst du an ihre Haustür, solange dort Licht brennt. **Hingehen** schickt deine Figur dorthin, wo die Person bei deiner Ankunft sein wird. Ist sie bis dahin schon schlafen gegangen, sagt dir das Spiel das vorher. Bist du angekommen, öffnet sich das Fenster wieder bei der Person.
+>
+> **Plaudern** · Mit jeder Person kannst du einmal am Tag plaudern. Jedes Gespräch bringt 12 Punkte. Auf einem [Jahreszeitenfest](#was-ist-im-dorf-los) zählt es doppelt, solange die Person mitfeiert. Die Person erzählt vom Wetter, von der nächsten Dorfschau, von deinen Beeten, von ihren Einkäufen bei dir oder von dem, worauf sie sich in dieser Jahreszeit freut. Das ist oft ein guter Hinweis auf ein Lieblingsgeschenk. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) wählt bei **Bloom Social** mit **Entscheidung** und **Auftrag nach Zustimmung** das Modell eine der passenden Zeilen. **Nicht warten** nimmt sofort die übliche Zeile. Die Punkte bleiben dieselben.
+>
+> **Schenken** · Unten im Fenster wählst du mit **‹** und **›** ein eigenes Erzeugnis aus dem Hoflager und dann **Schenken**. Jede Person hat fünf Lieblingsgeschenke. Ein Lieblingsgeschenk bringt 45 Punkte und je Güte 5 mehr. Verwandte Ware bringt 20 Punkte und je Güte 5 mehr, alles andere 10. Was die Person nicht mag, kostet 20 Punkte. Am Geburtstag zählt ein gutes Geschenk dreifach. Je Person geht ein Geschenk am Tag und zwei in sieben Tagen. Das Geburtstagsgeschenk zählt dabei nicht mit. Das Stück zählt in deiner Abrechnung als Eigenverbrauch, deine Kasse bleibt gleich.
+>
+> **Was bringt eine neue Stufe?** · Mit jeder neuen Stufe kommt ein Brief in die Hofpost (**N**). **Zur Freundschaft** führt dich zur Person zurück.
+>
+> | Stufe | Ab Punkten | Was du erfährst oder bekommst |
+> | --- | ---: | --- |
+> | Nachbarschaft | 60 | Lieblingsgeschenke und Geburtstag |
+> | Gute Nachbarschaft | 180 | Beim Plaudern einen Tipp, dazu alle Vorlieben |
+> | Freundschaft | 360 | Drei Saatportionen und eigene Geschichten beim Plaudern |
+> | Enge Freundschaft | 600 | Plaudern senkt deine Müdigkeit um 3 Prozentpunkte |
+> | Herzensfreundschaft | 900 | Zu jeder Jahreszeit zwei Saatportionen |
+>
+> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag, und am Geburtstag selbst nennt ihn auch **Der Talbote** (Taste **J**). Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Dorfschau und Schausiegel
 
 **Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
@@ -1875,7 +1935,7 @@ Mit aktiver Gießgrenze bleibt die bewilligte Gabe je Beet auch nach dem Laden d
 
 **Was passiert heute Nacht mit den Beeten?** · **Beetprognose prüfen** zeigt, welche Beete bis morgen früh unter ihrem Wasserbedarf bleiben. Solche Beete wachsen in der Nacht nicht. Zieht Regen auf, kannst du Wasser sparen oder reife Beete vorher ernten. Auch Nichtstun nennt seinen Preis, etwa **3 Beete wachsen heute Nacht nicht**.
 
-**Wann lohnt es sich, mit dem Verkauf zu warten?** Öffne **Esc → Bloom Intelligence → Bereiche → Bloom World**, wähle **Täglich automatisch** und aktiviere **Eigene Preisgrenzen der Nachbarhöfe**. Die Wahl gilt ab dem nächsten Anbau. Bereits geplante Lieferungen behalten ihre Bedingungen.
+**Wann lohnt es sich, mit dem Verkauf zu warten?** Öffne **Esc → Bloom Intelligence → Bereiche → Bloom World**, wähle **Täglich automatisch** und aktiviere **Eigene Preisgrenzen der Nachbarhöfe**. Die Wahl gilt ab dem nächsten Anbau. Bereits geplante Lieferungen behalten ihre Bedingungen. In Entwicklung auf main bieten die [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) auf einem neuen Hof mit Börse immer mit eigener Preisgrenze an.
 
 Unter **Talgeschehen → Preisversuche** siehst du, ob eine Partie den Mindestpreis erreicht hat. Hof Lindenau setzt auf Menge, die Gärtnerei Sonnenhang auf Premiumpreise und der Bachwiesenhof orientiert sich am Wettbewerb. Liegt das regionale Gebot unter dem verlangten Gesamtbetrag, bleibt die Ware zunächst im Lager. Dann erhöht sie das Angebot am Markt heute noch nicht. Bei durchgehendem Betrieb wird sie spätestens zwei Tage später oder am letzten haltbaren Tag abgegeben. Bleibt die Betriebsplanung länger aus, kann ein bereits gelagerter Posten verderben. Der ausgewiesene Betrag nach Saat berücksichtigt anteilige Saatkosten. Löhne und weitere Betriebskosten fehlen noch.
 
@@ -1885,7 +1945,7 @@ Unter **Talgeschehen → Preisversuche** siehst du, ob eine Partie den Mindestpr
 
 Mit **Absatz für alle drei Höfe** lässt du jeden Betrieb diese Regel ab seiner nächsten Aussaat auf seine eigenen Belege anwenden. Dafür müssen Marktpreise, eigene Preisgrenzen und die automatische Tagesplanung mit Auftragsrecht aktiv sein. Ohne diese Wahl orientiert sich der Anbau wie bisher am Vortagespreis und an der Reifezeit. Laufende Kulturen bleiben erhalten. Die Wahl ist ohne lokales Modell möglich.
 
-**Was tut das Tal von selbst?** · Wähle unter **Bereiche** bei **Bloom Economy** und **Bloom World** den Modus **Täglich automatisch**. Dann fragt das Dorf jeden Morgen eine Ware besonders nach, und drei Nachbarbetriebe bauen eigene Kulturen an. Für die gefragte Ware bieten Haushalte am Hofstand etwas mehr. Du erkennst sie am Hinweis **heute gefragt**. Liefert ein Nachbarbetrieb an den Regionalmarkt, gibt der Preis dieser Ware kurz nach. Der Talbote kündigt die Lieferung am Vortag an. Der Reiter **Talgeschehen** zeigt die gefragte Ware, die Kulturen der Nachbarn und die letzten Entscheidungen mit ihrer Quelle.
+**Was tut das Tal von selbst?** · Wähle unter **Bereiche** bei **Bloom Economy** und **Bloom World** den Modus **Täglich automatisch**. Dann fragt das Dorf jeden Morgen eine Ware besonders nach, und drei Nachbarbetriebe bauen eigene Kulturen an. Für die gefragte Ware bieten Haushalte am Hofstand etwas mehr. Du erkennst sie am Hinweis **heute gefragt**. Liefert ein Nachbarbetrieb an den Regionalmarkt, gibt der Preis dieser Ware kurz nach. Der Talbote kündigt die Lieferung am Vortag an. Der Reiter **Talgeschehen** zeigt die gefragte Ware, die Kulturen der Nachbarn und die letzten Entscheidungen mit ihrer Quelle. In Entwicklung auf main bauen die Nachbarhöfe auf einem neuen Hof mit Börse auch ohne diese Wahl an, siehe [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt).
 
 **Was merkt sich der Hof?** · Entscheidest du dich in der Tagesplanung dreimal überwiegend gleich, etwa für die schnellste Rückkehr, schlägt das Spiel diese Art künftig zuerst vor. Ablaufende Ware geht trotzdem vor. Unter **Talgeschehen → Gewohnheiten des Hofes** löschst du eine Gewohnheit mit **Vergessen**. Gemerkt wird nur die Art der Wahl, kein Betrag und keine Person.
 
@@ -1918,6 +1978,16 @@ Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stück
 > **Was bringt der Weltmarkt?** Unten im Fenster **Börse im Tal** führt **Weltmarkt** zu einem freiwilligen Zusatz. Mit **Weltmarkt einschalten** holt das Spiel über das Internet die öffentliche Teuerung der Verbraucherpreise in Deutschland von Eurostat, dem Statistikamt der EU: für Gemüse, Obst, Milch und Eier sowie Fisch im Vergleich zum Vorjahresmonat. Steigen die Preise einer Gruppe stärker als die aller Waren, neigen ihre Kurse im Tal nachts leicht nach oben, sonst nach unten, um den halben Abstand und höchstens 5 %. Die Grenzen der Börse bleiben. Eingekochtes folgt seiner Zutat, Ziegenkäse und Joghurt gehören zu Milch und Eier. Schnittblumen, Honig, Wachs, Kerzen, Wolle und Garn bleiben unberührt. Jeder neue Monat steht in der Hofpost.
 >
 > Das Spiel fragt höchstens zweimal am Tag und sendet dabei nichts über dich oder deinen Hof. Ohne Internet gelten die zuletzt geholten Zahlen, ohne Zahlen läuft die Börse wie bisher. **Jetzt abrufen** holt die Zahlen von Hand, höchstens einmal je Minute. **Weltmarkt ausschalten** löscht die Zahlen aus dem Spielstand, ab der nächsten Nacht kehren die Kurse wieder zur Mitte zurück. Die Hofsuche findet das Fenster unter „Weltmarkt“, „Inflation“ oder „Teuerung“.
+
+### Wer verkauft noch am Regionalmarkt?
+
+> **In Entwicklung auf main · Nachbarhöfe am Markt** · Mit der Börse verkaufen drei Nachbarhöfe ihre Ernte am Regionalmarkt, auch ohne Bloom World. **Hof Lindenau** setzt auf Menge und bietet 8 % unter dem Kurs bei seiner Aussaat an. Die **Gärtnerei Sonnenhang** verlangt 6 % mehr und lagert lieber, als billig zu verkaufen. Der **Bachwiesenhof** bietet knapp unter dem Kurs an. Jeder Betrieb baut nur Kulturen aus seinem eigenen Sortiment an, die gerade Saison haben. Jeden Morgen wählt ein freier Betrieb die Kultur, die nach heutigem Marktpreis, Saatgut und Anbauzeit am meisten bringt. Ist eine Ware gerade billig, weil viel davon verkauft wurde, weicht er auf eine andere aus. Das Saatgut bezahlt jeder Betrieb aus seiner eigenen Kasse aus Startkapital und Erlösen. Deine Hofkasse bleibt unberührt.
+>
+> Jede Lieferung erhöht das Angebot am Regionalmarkt und senkt dort den Preis dieser Ware, genau wie deine eigenen Verkäufe. Die Hofpost kündigt am Vortag an, wer morgen welche Ware anbietet, und nennt bei der Ankunft den Stückpreis für Güte A vorher und nachher. Lagert ein Betrieb seine Partie, weil das Gebot unter seiner Preisgrenze liegt, steht auch das in der Hofpost.
+>
+> Öffne **J → Der Talbote → Börse · Talindex** und wähle unten **Nachbarhöfe**. Die Hofsuche findet das Fenster unter „Konkurrenz“, „Nachbarhof“ oder den Namen der Betriebe. **Nachbarhöfe am Markt** zeigt je Betrieb seine Ausrichtung, seine Kasse, was auf seinem Feld wächst oder im Lager liegt, und wie stark seine nächste Partie den heutigen Marktpreis senken würde. Verkaufe eigene Ware möglichst vor einer großen Lieferung derselben Ware oder weiche auf eine andere Kultur aus.
+>
+> **Nachbarhöfe anhalten** nimmt die drei Betriebe ab morgen früh vom Markt. Felder, Lager und Kassen bleiben erhalten, **Nachbarhöfe zulassen** bringt sie zurück. Hältst du die Börse an, ruhen auch die Nachbarhöfe. Auf einem älteren Hof kommen sie mit, sobald du dort mit **Börse einschalten** die Börse startest. Ohne Börse wirtschaften sie wie bisher nur, wenn du unter **Esc → Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst.
 
 ## Lokales Sprachmodell einrichten
 
@@ -1952,7 +2022,7 @@ Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers d
 
 Unter **Bloom Advisor** kannst du mit **Vorschläge** die Hinweise des Hofrats in der Tagesplanung vergleichen. Willst du einen davon öffnen, führt **Freigabe prüfen** zur Einstellung **Hinweis nach Zustimmung öffnen**. Wähle dazu **Klassisch** oder **Entscheidung**. Das Öffnen startet keine Arbeit.
 
-**Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel.
+**Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. **In Entwicklung auf main** wählt es dort auch beim [Plaudern](#mit-dem-dorf-freundschaft-schließen) eine der erlaubten Zeilen einer Person aus dem Dorf. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel.
 
 **Wie stark verändert das Modell meinen Hof?** · Das Modell wählt unter den Möglichkeiten, die das Spiel prüft. Mit **Täglich automatisch** bei **Bloom Economy**, **Bloom World** und **Bloom Dynamics** können Lieferungen der drei Nachbarhöfe das Angebot am Regionalmarkt und deine Erlöse verändern. Eine Nachbarlieferung bringt höchstens fünf Stück.
 

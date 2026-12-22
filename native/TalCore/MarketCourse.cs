@@ -46,6 +46,7 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
     public const int Band=180,Step=60,Kept=28,MaxRunning=4,MaxOptions=6,StrongestNews=60,LongestNews=4,LongestCause=120;  // ↳ Grenzen für Kurs, Tagesbewegung, Verlauf und Meldungen.
     public int Since;  // ↳ Tag, an dem die Börse für diesen Hof begann.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Paused;  // ↳ Vom Spieler angehalten: dann gilt die frühere Nachfrageregel des Kerns.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Rivals;  // ↳ BP-086.02: Die drei Nachbarhöfe wirtschaften mit der laufenden Börse nach der Kernregel und bieten am Regionalmarkt an.
     public Dictionary<string,int> Course=[];  // ↳ Kurs je Ware in Promille vom Mittel, ohne Wochenmarkt. Fehlende Waren stehen in der Mitte.
     public Dictionary<string,int> Drift=[];  // ↳ Bewegung der letzten Nacht je Ware in Promille, der Schwung für die nächste.
     public List<MarketNews> Running=[];  // ↳ Laufende Meldungen mit Starttag.
@@ -151,7 +152,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
 
     // Neue Höfe beginnen mit der Börse. Heute bewegt sich nichts, die erste Auswahl gilt für morgen.
     internal void StartMarket(){  // ↳ Legt die Börse beim Gründen oder Einschalten an.
-        var t=S.Tape??=new(){Since=F.Day};  // ↳ Ein angehaltener Hof behält Kurse, Schwung und laufende Meldungen.
+        var t=S.Tape??=new(){Since=F.Day,Rivals=true};  // ↳ Ein angehaltener Hof behält Kurse, Schwung und laufende Meldungen. Eine neue Börse bringt die Nachbarhöfe an den Markt (BP-086.02).
         if(t.Paused||t.Index.Count==0)t.Index=[Math.Clamp(1000+TradedAverage(),1000-MarketTape.Band,1000+MarketTape.Band)];  // ↳ Der Verlauf beginnt neu, eine Lücke aus der Pause würde täuschen.
         t.Paused=false;  // ↳ Läuft ab jetzt.
         ChooseOptions(t);  // ↳ Auswahl für morgen aus dem heutigen Stand.
@@ -237,7 +238,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         if(scarce.Key!=null)Add("knapp",scarce.Key,25+scarce.Gap/2,3,$"Ernteausfälle im Tal: {Name(scarce.Key)} wird knapp",60+scarce.Gap);  // ↳ Stärker bei größerer Lücke.
         // Überangebot: viel verkaufte Ware im Tal oder eine angekündigte Lieferung eines Nachbarbetriebs.
         var glut=traded.Select(k=>(Key:k,Units:F.Market[k].Supply)).Where(x=>x.Units>=6).OrderByDescending(x=>x.Units).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Größtes Angebot nach dieser Nacht.
-        var arrival=Neighbours.Where(f=>f.Plan is {} p&&p.Due==target&&F.Market.ContainsKey(p.Crop)).OrderByDescending(f=>f.Plan!.Units).ThenBy(f=>f.Id).FirstOrDefault();  // ↳ Lieferung am Zieltag.
+        var arrival=NeighboursAct?Neighbours.Where(f=>f.Plan is {} p&&p.Due==target&&F.Market.ContainsKey(p.Crop)).OrderByDescending(f=>f.Plan!.Units).ThenBy(f=>f.Id).FirstOrDefault():null;  // ↳ Lieferung am Zieltag, nur von Betrieben, die gerade liefern dürfen (BP-086.02).
         int glutScore=glut.Key==null?0:30+2*Math.Min(glut.Units,40),arrivalScore=arrival==null?0:35+3*arrival.Plan!.Units;  // ↳ Vergleicht beide Anlässe.
         if(glut.Key!=null&&glutScore>=arrivalScore)Add("angebot",glut.Key,-(20+2*glut.Units),3,$"Viel {Name(glut.Key)} auf dem Markt, Händler halten sich zurück",glutScore);  // ↳ Mehr Ware, stärkerer Druck.
         else if(arrival!=null)Add("angebot",arrival.Plan!.Crop,-(20+5*arrival.Plan.Units),3,$"{EstateName(arrival.Id)} liefert {Name(arrival.Plan.Crop)} an den Markt",arrivalScore);  // ↳ Angekündigte Lieferung.

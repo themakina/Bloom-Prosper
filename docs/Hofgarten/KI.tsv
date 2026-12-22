@@ -424,7 +424,7 @@ BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Kein 
 BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Kein Modellauftrag	–
 BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Kein Modellauftrag	–
 BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Kein Modellauftrag	–
-BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
+BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Indirekter Bezug	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
 BP-115.05	Ressourcenregister mit Integrationsquote	development	Bloom Development Center	Kein Modellauftrag	–
 BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
@@ -818,7 +818,7 @@ BP-056.05	Eigene Wünsche für den Tag vormerken	relations	Bloom Social	Geplant	
 BP-056.06	Ein Lebensziel über mehrere Hofjahre verfolgen	relations	Bloom Social	Geplant	–
 BP-056.07	Einen Lieblingsort im Garten festlegen	relations	Bloom Social	Geplant	–
 BP-056.08	Fertigkeiten der Hofleitung	relations	Bloom Social	Kein Modellauftrag	–
-BP-058.01	Freundschaft aus gemeinsamen Erlebnissen entwickeln	households	Haushalte	Geplant	–
+BP-058.01	Freundschaft aus gemeinsamen Erlebnissen entwickeln	relations	Bloom Social	Indirekter Bezug	–
 BP-058.02	Zum privaten Gartenbesuch einladen	households	Haushalte	Geplant	–
 BP-058.03	Reservierte Plätze beim Eintreffen erneut prüfen	households	Haushalte	Geplant	–
 BP-058.04	Eine Mahlzeit mit einem Gast teilen	households	Haushalte	Geplant	–
@@ -843,6 +843,9 @@ BP-067.03	Ein eigenes Fachgeschäft betreiben	market	Bloom Market	Geplant	–
 BP-058.12	Selbstständig arbeiten und Verantwortung übergeben	households	Haushalte	Geplant	–
 BP-058.13	Wohnplätze im Marktviertel ausweisen	households	Haushalte	Indirekter Bezug	–
 BP-058.14	Namen für Ort und Bewohner vorschlagen	creative	Bloom Creative	Technische Anbindung	–
+BP-058.15	Mit Dorfbewohnern plaudern	relations	Bloom Social	Aktion mit Modellwahl	relations.chat
+BP-058.16	Dorfbewohner beschenken	relations	Bloom Social	Kein Modellauftrag	–
+BP-058.17	Briefe und Dank bei neuer Freundschaftsstufe	relations	Bloom Social	Kein Modellauftrag	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–
@@ -873,6 +876,7 @@ BP-094.13	Gäste im Tal mit steigendem Ansehen	households	Haushalte	Kein Modella
 BP-106.04	Voraussichtlichen Absatz und Überschuss im Saatplan vergleichen	space	Bloom Space	Kein Modellauftrag	–
 BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–

@@ -49,7 +49,7 @@ public static class DecisionNames  // ↳ Definiert die Klasse DecisionNames
         SiteOutlook.Key=>"Beetprognose",Reconciliation.Key=>"Aussprache",PlantTriage.Key=>"Pflanzensprechstunde",  // ↳ Für SiteOutlook.Key gilt "Beetprognose"
         SituationAdvice.Key=>"Hofrat",NeighbourBid.Key=>"Verhandlung","dynamics.outing"=>"Dorfleben","botany.route"=>"Pflegeweg",  // ↳ Für SituationAdvice.Key gilt "Hofrat"
         DirectorPulse.Key=>"Spielleitung",  // ↳ Markttage und Händler der Spielleitung (BP-088.03).
-        "botany.nurse"=>"Beetpflege",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};  // ↳ Für "botany.nurse" gilt "Beetpflege"
+        "botany.nurse"=>"Beetpflege",FriendChat.Key=>"Plaudern",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};  // ↳ Für "botany.nurse" gilt "Beetpflege", für die Gesprächszeile „Plaudern“
     public static string Kind(string action,string kind)=>action switch{  // ↳ Kind liefert den passenden Fall für action
         DispatchPlanner.Key=>DispatchPlanner.GoalName(kind),SiteOutlook.Key=>SiteOutlook.Name(kind),MarketPulse.Key=>MarketPulse.Name(kind),  // ↳ Arten der Marktmeldung mit Namen.
         DirectorPulse.Key=>DirectorPulse.Name(kind),  // ↳ Markttag, Wanderhändler oder kein neuer Termin.

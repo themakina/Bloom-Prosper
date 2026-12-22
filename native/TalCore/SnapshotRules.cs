@@ -145,6 +145,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(valley.ValidGlass(),"Lüftung, Fensteröffner oder Schattierung im Gewächshaus");  // ↳ Prüft Teile, Zustand und Tagesprotokoll je Gewächshaus (BP-045.06/07).
         Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse, Marktmeldungen oder Weltmarkt");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11) sowie die Lesung des Weltmarkts (BP-066.12).
         Require(s.Director==null||s.VillageEdition==2&&s.Director.Valid(s.Farm.Day),"Spielleitung, Vorschläge oder Verlauf");  // ↳ Nur mit Dorfleben, Vorschläge im Fenster des Dorfkalenders (BP-088.03).
+        Require(s.Friends==null||s.Friends.Valid(s.Farm.Day),"Freundschaften im Dorf");  // ↳ Prüft Punkte, Stufen, Gespräche und Geschenke der Freundschaften.
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate

@@ -73,8 +73,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         if(up.Count+down.Count==0)T("Letzte Nacht hat sich kein Kurs bewegt.",Left,584,Span,15,Fade);  // ↳ Ohne Bewegung.
         Button(Left,628,Span,40,"Börse anhalten",()=>App.Act(V.SetMarketCourses(false),true),size:16,control:"Börse anhalten",  // ↳ Schalter, die Preise von heute bleiben.
             advice:"Ab morgen gilt wieder die Nachfrage ohne Börse. Kurse und Schwung bleiben für später erhalten.");  // ↳ Erklärt die Folgen.
-        LinkButton(Left,678,170,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
-        LinkButton(Left+177,678,170,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt (BP-066.12).
+        MarketLinks();  // ↳ Wege zu den Nachbarhöfen, zum Weltmarkt und zum Talboten.
     }  // ↳ Ende von MarketBoard
     // Texte der Meldung für morgen und der Bewegungen, auch für die Breitenprobe.
     internal static string MarketTitle(MarketNews n)=>$"{Valley.Content.Goods[n.Item].Name}   ·   {Valley.NewsKind(n.Kind)}";  // ↳ Ware und Art.
@@ -92,9 +91,15 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         if(V.Tape!=null)Hint("Kurse und Schwung bleiben erhalten. Laufende Meldungen zählen ihre Tage auch in der Pause und wirken nach dem Einschalten weiter, solange sie laufen.",Left,470,Span,Fade,15,19);  // ↳ Was beim Fortsetzen gilt.
         Button(Left,628,Span,40,"Börse einschalten",()=>App.Act(V.SetMarketCourses(true),true),primary:true,size:16,control:"Börse einschalten",  // ↳ Hauptschaltfläche.
             advice:"Die Kurse bewegen sich ab morgen früh.");  // ↳ Zeitpunkt der Wirkung.
-        LinkButton(Left,678,170,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
-        LinkButton(Left+177,678,170,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt (BP-066.12).
+        MarketLinks();  // ↳ Wege zu den Nachbarhöfen, zum Weltmarkt und zum Talboten.
     }  // ↳ Ende von MarketOff
+    // Unten drei Verweise nebeneinander: zu den Nachbarhöfen am Markt (BP-086.02), zum Weltmarkt (BP-066.12) und zurück zum Talboten.
+    void MarketLinks(){  // ↳ Rückwege.
+        float third=(Span-16)/3;  // ↳ Drei gleich breite Verweise mit Abstand.
+        LinkButton(Left,678,third,36,"Nachbarhöfe",()=>App.Open("rivals"),size:15,control:"Nachbarhöfe");  // ↳ Felder, Kassen und Lieferungen der Konkurrenz.
+        LinkButton(Left+third+8,678,third,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt im selben Fenster (BP-066.12).
+        LinkButton(Left+2*(third+8),678,third,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+    }  // ↳ Ende von MarketLinks
     // Verlauf des Talindex als Linie über der Mittellinie 100.
     void MarketChart(IReadOnlyList<int> index,Rect2 box){  // ↳ Zeichnet höchstens 28 Punkte.
         float mid=box.Position.Y+box.Size.Y/2;  // ↳ Höhe der Mittellinie.

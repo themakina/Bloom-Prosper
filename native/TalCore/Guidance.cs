@@ -146,6 +146,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Vor der Jahresseite eingetragen, damit am Neujahrsmorgen zuerst die Jahresseite und danach der Frühling erscheint.
         if(newSeason)Note(SeasonNotice(),BulletinKind.Market,"season");  // ↳ Saisonware und Fachmarkt zur neuen Jahreszeit in der Hofpost.
         foreach(var progress in ProgressNews())Note(progress,BulletinKind.Honour,"skills");  // ↳ Neue Fertigkeitsstufen und Freischaltungen je einmal, ihre Karten folgen auf Rang und Auszeichnungen.
+        if(tomorrow)foreach(var birthday in FriendNews())Note(birthday.Text,BulletinKind.Farm,"friends",birthday.Site);  // ↳ Bekannte Geburtstage heute und morgen führen zur Freundschaftsseite der Person
         if(S.Chronicle is {} annals){  // ↳ Führt den Zweig aus, wenn S.Chronicle is {} annals
             foreach(var entry in annals.Judged.Skip(before.Shows))Note(ShowResult(entry),BulletinKind.Honour,"chronicle");  // ↳ Verarbeitet jedes entry aus annals.Judged.Skip(before.Shows)
             if(now.Pages>before.Pages&&annals.Years.Count>0)  // ↳ Ruft Note auf, falls now.Pages>before.Pages&&annals.Years…
