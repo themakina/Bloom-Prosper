@@ -83,8 +83,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         _=>0  // ↳ Für _ gilt 0
     };  // ↳ Ende von InitialValue
     bool Increased(string key)=>InitialValue(key)>HelpState.Progress(key).Initial;  // ↳ Increased liefert InitialValue(key)>HelpState.Progress(key)…
-    internal void RecordStep(string signal){  // ↳ Definiert die Aktion RecordStep
-        GainSkill(signal);  // ↳ Jede abgeschlossene eigene Arbeit zählt auch als Erfahrung der Hofleitung, unabhängig vom Lernpfad (BP-056.08).
+    internal void RecordStep(string signal,string place=""){  // ↳ Meldet einen abgeschlossenen Schritt, place nennt bei einem Streifzug den Ort.
+        GainSkill(signal,place);  // ↳ Jede abgeschlossene eigene Arbeit zählt auch als Erfahrung der Hofleitung, unabhängig vom Lernpfad (BP-056.08), ein Streifzug im Fach seines Orts.
         if(S.Guide?.Help is not {Course.Length:>0} h||Lesson?.Signal!=signal)return;  // ↳ Beendet den Aufruf, falls S.Guide?.Help is not {Course.Length:>0}…
         var record=h.Progress(h.Course);  // ↳ Initialisiert record mit h.Progress(h.Course)
         if(!record.Recorded)ConfigureGuide(h with{Records=new(h.Records??[]){[h.Course]=record with{Recorded=true}}});  // ↳ Ruft ConfigureGuide auf, falls !record.Recorded

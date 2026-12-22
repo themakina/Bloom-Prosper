@@ -887,7 +887,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(result.Ok){if(a==Player&&UpkeepRule)WearTool(WorkTool(j));TaskFinished(j);ReviewHonours();}  // ↳ Nur ein erfolgreicher Einsatz der eigenen Figur verbraucht das Werkzeug.
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
-        if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
+        if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool,j.K);  // ↳ Eigene Arbeit zählt für Lernpfad und Erfahrung, ein Streifzug mit seinem Ort aus K.
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();  // ↳ Leert a.Jobs, falls !result.Ok&&(WaterWork(j.Tool)||ShelfJob…
         if(Pasture.Job(j.Tool)){  // ↳ Weidetiere: Wolle und Milch gehen wie Eier im Korb zum Lager, jede Arbeit steht im Tagebuch.
             if(j.Tool is "pas_shear" or "pas_milk")AfterHarvest(j,previous,result.Ok);  // ↳ Frische Ware aus dem Stall zuerst ins Haus bringen.
