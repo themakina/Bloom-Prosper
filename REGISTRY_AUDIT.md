@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...9562ce79a52388f7d1fcb0b43c428f1915427694a1d91ef3dc77c0738c1f5a85) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/66f5b213910ffc15e750062ccfc22234b1486a1f35ab556f20ff5c2d3bba141f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11979 |
+| Roslyn-Einträge | 4231 | 11980 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7880, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7881, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1172 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2008 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2009 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer](https://github.com/themakina/Bloom-Prosper/blob/c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715/docs/Weitental2/Tests31/Kuehlprognose-Hoechstdauer-Linux.txt) · [Spielcode 2c199bfc5fbb](https://github.com/themakina/Bloom-Prosper/commit/2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840). Für spätere Nächte rechnet die Kassenprognose nur mit Ware, die dann noch Kühlung aufnimmt. Hat eine Charge ihre höchste Kühldauer erreicht oder ist sie verdorben, kostet sie in der Prognose wie am Abend keinen Kühlstrom mehr. Damit ist der offene Punkt aus dem Lauf Kuehlung-Lohn-Linux erledigt. Der im Lauf Teilernte-Versicherung-Linux offene Fall, dass der Rest nach einer Teilernte über Nacht abstirbt, kann nicht eintreten, geprüft am Code. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Einzahl und Mehrzahl in Arbeitsplan, Handel, Betriebsfenster und Spielmenü](https://github.com/themakina/Bloom-Prosper/blob/66f5b213910ffc15e750062ccfc22234b1486a1f35ab556f20ff5c2d3bba141f/docs/Weitental2/Tests31/Zaehltexte-Betrieb-Linux.txt) · [Spielcode 9562ce79a523](https://github.com/themakina/Bloom-Prosper/commit/9562ce79a52388f7d1fcb0b43c428f1915427694a1d91ef3dc77c0738c1f5a85). Zähltexte stehen bei eins in der Einzahl, etwa „Für 4 m² brauchst du 1 Portion“, „Mira · 1 Weg“, „Nur 1 Platz frei“, „Ein weiterer Posten“ oder „1 von 4 Lieferungen fehlte“. Geprüft sind die Aussaat ohne Saat, das Vertragsende und Miras letzter Weg im Handel, die übrigen Texte nutzen dieselben Helfer. Offen: Texte für das lokale Modell. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Kühlung nach den Löhnen in der Kassenprognose](https://github.com/themakina/Bloom-Prosper/blob/136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2/docs/Weitental2/Tests31/Kuehlung-Lohn-Linux.txt) · [Spielcode 1ad343ca18a9](https://github.com/themakina/Bloom-Prosper/commit/1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc). Die Kassenprognose zieht vor dem Kühlstrom des Abends die Löhne des Morgens ab, in der Reihenfolge des Schichtbeginns. Fehlt danach Geld, nennt sie den Kühlausfall und den früheren Verderb an dem Tag, an dem beides eintritt, auch für den laufenden Tag. Reicht die Kasse nicht für einen Lohn, fällt die Schicht aus und das Geld bleibt für den Kühlstrom. Offen: Erreicht eine Charge in den Folgetagen ihre höchste Kühldauer, rechnet die Prognose ihren Kühlstrom trotzdem weiter. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Ernteversicherung nach Teilernte beim Roden](https://github.com/themakina/Bloom-Prosper/blob/be86f6ba505d592dc05bf60e14b2a6ceee37a98d96969070936e991cf095308f/docs/Weitental2/Tests31/Teilernte-Versicherung-Linux.txt) · [Spielcode ae398d11f36f](https://github.com/themakina/Bloom-Prosper/commit/ae398d11f36fff6f2707212c7fd1e621c1d64d2565a734d61536b143fb729de0). „Kultur entfernen“ nach einer Teilernte rechnet die Ernteversicherung einmal für die gepflückten Stück ab, mit ihrem Güteverlust und ihrem abgerundeten Anteil an den fehlenden Stück. Ohne Ernte gibt es nichts, bei voller Ernte bleibt die Abrechnung bei der letzten Pflückung. Offen: Stirbt der Rest nach einer Teilernte über Nacht ab, entfällt die Erstattung weiterhin. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
