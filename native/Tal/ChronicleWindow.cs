@@ -597,7 +597,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(showLot!=0){ShowLotPage(chosen,day);return;}  // ↳ Für alle Chargendetails vorübergehend auch den Platz der Siegel nutzen.
         var seasonal=chosen.Items.Where(k=>ShowBook.InSeason(k,season)).Select(Product).ToArray();  // ↳ Initialisiert seasonal mit ein Array aus chosen.Items.Where(k=>ShowBook.InSeason(k…
         T(chosen.Name,1002,250,438,19,Ink,false,true);  // ↳ Ruft T auf
-        T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":$"In Saison   ·   {string.Join(", ",seasonal)}",1002,274,438,14,Fade);  // ↳ Ruft T auf
+        T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":Listed(chosen.Key,season,"In Saison   ·   ",chosen.Items,438),1002,274,438,14,Fade);  // ↳ Saisonware der Klasse, bei Enge mit „und 3 weitere“ (BP-105.05).
         if(V.EnteredToday(chosen.Key) is {} done){  // ↳ Führt den Zweig aus, wenn V.EnteredToday(chosen.Key) is {} done
             var score=V.ShowScoreOf(done);  // ↳ Initialisiert score mit V.ShowScoreOf(done)
             ShowCard(292,done.Item,score,true);  // ↳ Ruft ShowCard auf
@@ -662,7 +662,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(c.Name,x+64,y+26,w-200,17,Ink,false,true);  // ↳ Ruft T auf
             int medal=V.ClassMedal(c.Key);  // ↳ Initialisiert medal mit V.ClassMedal(c.Key)
             T(medal>0?"bisher "+ShowBook.Medals[medal]:"ohne Medaille",x+w-146,y+26,126,14,medal>0?MedalTone(medal):Fade,false,false,true);  // ↳ Ruft T auf
-            T(c.Key=="glas"?Many(c.Items.Length,"Glas","Gläser")+" aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
+            T(c.Key=="glas"?Many(c.Items.Length,"Glas","Gläser")+" aus der Hofküche":Listed(c.Key,-1,"",c.Items,w-84),x+64,y+48,w-84,13,Fade);  // ↳ Waren der Klasse, bei Enge mit „und 7 weitere“ (BP-105.05).
             var entry=V.FocusOf(c.Key);  // ↳ Initialisiert entry mit V.FocusOf(c.Key)
             string block=V.FocusBlock(c.Key),bonus=$"+{FocusBook.Bonus} %";  // ↳ Legt block, bonus vom Typ string an
             (string state,Color tone)=entry switch{  // ↳ Setzt (string state,Color tone) auf den passenden Fall für entry

@@ -79,7 +79,7 @@ tier.carp · Fisch · Katalogisiert · Datenstruktur vollständig · Simulations
 
 Cyprinus carpio · Besatz 3,20 €
 
-**Siehe auch** [Fischteich](bau.md#bau.pond) · [Karpfen](ware.md#ware.carp) · [Angel](werk.md#werk.angel)
+**Siehe auch** [Fischteich](bau.md#bau.pond) · [Karpfen](ware.md#ware.carp) · [Räucherkarpfen](ware.md#ware.raeucherkarpfen) · [Angel](werk.md#werk.angel)
 
 **Belege** [spiel](Quellen.md#spiel) · Fishery · carp · native/TalTests/FishingTests.cs · Fischteich Karpfen
 
@@ -90,7 +90,7 @@ tier.tench · Fisch · Katalogisiert · Datenstruktur vollständig · Simulation
 
 Tinca tinca · Besatz 4,45 €
 
-**Siehe auch** [Fischteich](bau.md#bau.pond) · [Schleie](ware.md#ware.tench) · [Angel](werk.md#werk.angel)
+**Siehe auch** [Fischteich](bau.md#bau.pond) · [Schleie](ware.md#ware.tench) · [Räucherschleie](ware.md#ware.raeucherschleie) · [Angel](werk.md#werk.angel)
 
 **Belege** [spiel](Quellen.md#spiel) · Fishery · tench · native/TalTests/FishingTests.cs · Fischteich Schleie
 
@@ -101,7 +101,7 @@ tier.forelle · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simu
 
 Salmo trutta fario · Wildfang im Talbach mit Tageskarte
 
-**Siehe auch** [Bachforelle](ware.md#ware.forelle)
+**Siehe auch** [Bachforelle](ware.md#ware.forelle) · [Räucherforelle](ware.md#ware.raeucherforelle)
 
 **Belege** [spiel](Quellen.md#spiel) · Outskirts · forelle · native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
 
@@ -112,6 +112,6 @@ tier.barsch · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simul
 
 Perca fluviatilis · Wildfang im Talbach mit Tageskarte
 
-**Siehe auch** [Flussbarsch](ware.md#ware.barsch)
+**Siehe auch** [Flussbarsch](ware.md#ware.barsch) · [Räucherbarsch](ware.md#ware.raeucherbarsch)
 
 **Belege** [spiel](Quellen.md#spiel) · Outskirts · barsch · native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch

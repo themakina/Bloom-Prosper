@@ -24,7 +24,84 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         for(int i=0;i<4;i++)if((edges&(1<<i))!=0)DrawLine(p[i],p[(i+1)%4],c,stroke,true);  // ↳ Wiederholt den Schritt, solange i<4
     }  // ↳ Ende von Boundary
     internal Dictionary<int,BedSigns>? DrawnBedSigns;  // ↳ Nur während der Spielprobe werden sichtbare Beetbeschriftungen nachgewiesen.
-    void Mark(Vector3 point,string title,Color background,Color fore,int width,Tile? bed=null){  // ↳ Bei Bedarf teilen sich Messwert und Beetzeichen denselben Weltpunkt.
+    // Breite eines Schilds in der Hofansicht: mindestens least, sonst so breit wie der Text in 15 Punkten mit Rand, höchstens 560 (BP-105.05).
+    int LabelFit(string title,int least)=>Math.Min(560,Math.Max(least,(int)MathF.Ceiling(Body.GetStringSize(title,fontSize:15).X)+12));  // ↳ Für Mark und HandMark.
+    // Schilder der Hofansicht im aktuellen Bild, in der Reihenfolge des Zeichnens. Namen sind Namensschilder, das Marktschild
+    // und die Marken der Handgriffe, Marken sind Messwerte und Vorschauen, Orte die Schilder Mein Hof, Dorf und Bodenpreis.
+    // Ein Namensschild rückt neben frühere Namen, ein Ortsschild weicht allen Schildern (BP-134.04).
+    internal enum PlateKind{Mark,Name,Place}  // ↳ Art eines Schilds für das Ausweichen und die Spielprobe.
+    readonly List<(Rect2 Box,PlateKind Kind,string Title)> worldPlates=[];  // ↳ Wird zu Beginn jedes Bildes in Marks geleert.
+    internal IReadOnlyList<(Rect2 Box,PlateKind Kind,string Title)> WorldPlates=>worldPlates;  // ↳ Schilder des letzten Bildes für die Spielprobe.
+    // Index des ersten Schilds, das r berührt: nur Namen oder alle Schilder.
+    int PlateHit(Rect2 r,bool names){  // ↳ Schleife statt Abfrage, denn sie läuft für jedes Schild in jedem Bild.
+        for(int i=0;i<worldPlates.Count;i++)  // ↳ Jedes frühere Schild.
+            if((!names||worldPlates[i].Kind==PlateKind.Name)&&worldPlates[i].Box.Grow(2).Intersects(r))return i;  // ↳ Zwei Punkte Abstand zählen mit.
+        return -1;  // ↳ Frei.
+    }  // ↳ Ende von Blocked
+    // Freie Lage für ein Namensschild: Berührt es einen früheren Namen, rückt es auf derselben Höhe daneben, auf die Seite
+    // näher am Anker, am Bildrand auf die andere. Nach sechs Versuchen ohne freien Platz bleibt es wie bisher über dem Anker.
+    Rect2 SettlePlate(Rect2 r,float anchor,string title){  // ↳ anchor ist die Bildschirmmitte der Figur oder des Objekts.
+        var start=r;  // ↳ Lage direkt über dem Anker.
+        for(int round=0;round<6;round++){  // ↳ Höchstens sechs Ausweichschritte.
+            int hit=PlateHit(r,true);  // ↳ Erster berührter Name.
+            if(hit<0){worldPlates.Add((r,PlateKind.Name,title));return r;}  // ↳ Frei: eintragen und verwenden.
+            var q=worldPlates[hit].Box;  // ↳ Das Hindernis.
+            float right=q.End.X+4,left=q.Position.X-r.Size.X-4;  // ↳ Rechts oder links daneben mit vier Punkten Abstand.
+            bool near=Math.Abs(right+r.Size.X/2-anchor)<=Math.Abs(left+r.Size.X/2-anchor);  // ↳ Rechts liegt näher am Anker.
+            float x=near?right:left;  // ↳ Erster Versuch auf der nahen Seite.
+            if(x<0||x+r.Size.X>ScreenSize.X)x=near?left:right;  // ↳ Am Bildrand die andere Seite.
+            r.Position=new(x,r.Position.Y);  // ↳ Gleiche Höhe, so bleibt die Verbindungslinie unter den Schildern.
+        }  // ↳ Ende der Versuche.
+        worldPlates.Add((start,PlateKind.Name,title));return start;  // ↳ Ohne freien Platz wie bisher.
+    }  // ↳ Ende von Settle
+    // Bruchteil der Strecke a→b, der im Rechteck r liegt, als (From,To), leer als (1,0). Schnitt an den vier Kanten.
+    static (float From,float To) Crossing(Vector2 a,Vector2 b,Rect2 r){  // ↳ Für die Verbindungslinien der Schilder.
+        float t0=0,t1=1;var d=b-a;  // ↳ Ganze Strecke als Ausgang.
+        bool Clip(float p,float q){  // ↳ Begrenzt die Strecke an einer Kante, false heißt ganz außen.
+            if(p==0)return q>=0;  // ↳ Parallel zur Kante: innen oder außen.
+            float t=q/p;  // ↳ Schnittpunkt mit der Kante.
+            if(p<0){if(t>t1)return false;if(t>t0)t0=t;}  // ↳ Eintritt in das Rechteck.
+            else{if(t<t0)return false;if(t<t1)t1=t;}  // ↳ Austritt aus dem Rechteck.
+            return true;  // ↳ Ein Rest liegt innen.
+        }  // ↳ Ende von Clip
+        return Clip(-d.X,a.X-r.Position.X)&&Clip(d.X,r.End.X-a.X)&&Clip(-d.Y,a.Y-r.Position.Y)&&Clip(d.Y,r.End.Y-a.Y)&&t0<t1?(t0,t1):(1,0);  // ↳ Links, rechts, oben, unten.
+    }  // ↳ Ende von Crossing
+    readonly List<(float From,float To)> leaderGaps=[];  // ↳ Abschnitte einer Verbindungslinie unter früheren Schildern, je Linie neu.
+    // Verbindungslinie vom Anker zur nahen Kante des Schilds, auch wenn es seitlich ausgewichen ist. Wo sie über ein früheres
+    // Schild liefe, setzt sie aus, damit keine Linie durch dessen Schrift geht.
+    void Leader(Vector2 anchor,Rect2 r,Color c){  // ↳ Über dem Anker zur Unterkante, darunter zur Oberkante.
+        var end=new Vector2(Math.Clamp(anchor.X,r.Position.X+8,r.End.X-8),anchor.Y<r.Position.Y?r.Position.Y+1:r.End.Y-1);  // ↳ Senkrecht, solange das Schild über dem Anker steht.
+        leaderGaps.Clear();  // ↳ Neue Linie.
+        foreach(var (box,_,_) in worldPlates)  // ↳ Jedes Schild dieses Bildes außer dem eigenen.
+            if(box!=r&&Crossing(anchor,end,box) is var (from,to)&&from<to)leaderGaps.Add((from,to));  // ↳ Abschnitt unter dem Schild.
+        leaderGaps.Sort();  // ↳ Von der Figur zum Schild.
+        float at=0;  // ↳ Bisher gezeichnet bis hier.
+        foreach(var (from,to) in leaderGaps){  // ↳ Jede Lücke.
+            if(from>at)DrawLine(anchor.Lerp(end,at),anchor.Lerp(end,from),c,2);  // ↳ Stück vor der Lücke.
+            at=Math.Max(at,to);  // ↳ Hinter der Lücke weiter.
+        }  // ↳ Ende der Lücken.
+        if(at<1)DrawLine(anchor.Lerp(end,at),end,c,2);  // ↳ Letztes Stück bis zum Schild.
+    }  // ↳ Ende von Leader
+    // Ortsschilder warten bis zum Ende von Marks und weichen dann allen Schildern dieses Bildes: zuerst unter den Anker,
+    // ist auch dort belegt, fehlt das Schild in diesem Bild. Die farbige Grenze der Fläche bleibt (BP-134.04).
+    readonly List<(Vector3 Point,string Title,Color Fore,int Width)> placeSigns=[];  // ↳ Feste Liste ohne neuen Speicher je Bild.
+    void PlaceMarks(){  // ↳ Zeichnet die gesammelten Ortsschilder.
+        foreach(var (point,title,fore,width) in placeSigns){  // ↳ Jedes Ortsschild dieses Bildes.
+            var ground=View.OnGround(point);  // ↳ Auf dem Gelände wie jede Marke.
+            if(View.Eye.IsPositionBehind(ground))continue;  // ↳ Hinter der Kamera nichts zeichnen.
+            var p=View.Eye.UnprojectPosition(ground);  // ↳ Anker im Bild.
+            if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)continue;  // ↳ Dieselben Grenzen wie in Mark.
+            var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Wie bisher über dem Anker.
+            if(PlateHit(r,false)>=0)r.Position=new(r.Position.X,p.Y+9);  // ↳ Belegt: unter den Anker.
+            if(PlateHit(r,false)>=0||r.End.Y>ScreenSize.Y-124*HudZoom)continue;  // ↳ Auch dort belegt oder an der Werkzeugleiste: entfällt.
+            worldPlates.Add((r,PlateKind.Place,title));  // ↳ Spätere Ortsschilder weichen auch diesem.
+            Box(r.Position.X,r.Position.Y,width,30,Pine,9);  // ↳ Dieselbe Platte wie jede Marke.
+            T(title,r.Position.X+5,r.Position.Y+15,width-10,15,fore,true);  // ↳ Name oder Preis in der Farbe der Fläche.
+            Leader(p,r,Pine);  // ↳ Verbindung zur Flächenmitte.
+        }  // ↳ Ende der Ortsschilder.
+        placeSigns.Clear();  // ↳ Das nächste Bild sammelt neu.
+    }  // ↳ Ende von PlaceMarks
+    void Mark(Vector3 point,string title,Color background,Color fore,int width,Tile? bed=null,bool name=false){  // ↳ Bei Bedarf teilen sich Messwert und Beetzeichen denselben Weltpunkt. name trägt das Schild als Namen ein.
         point=View.OnGround(point);  // ↳ Setzt point auf View.OnGround(point)
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
@@ -48,6 +125,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(DrawnBedSigns!=null)DrawnBedSigns[bed.Id]=water?new(false,false,signs.Dry,signs.Soggy):new(signs.Ready,signs.Cross,false,false);  // ↳ Hält nur die auf dieser Ebene dargestellten Zustände der Probe fest.
         }  // ↳ Ende der freiwilligen Beetbeschriftung.
         Box(p.X-width/2,p.Y-39,width,30,background,9);  // ↳ Der Messwert bleibt auch bei unauffälligem Beet stehen.
+        worldPlates.Add((new(p.X-width/2,p.Y-39,width,30),name?PlateKind.Name:PlateKind.Mark,title));  // ↳ Ortsschilder weichen dieser Platte, Namensschilder nur, wenn sie ein Name ist.
         if(SeedSight!=null&&(title.Contains('%')||title=="Reif"))SeedSightTrace(0,p.X-width/2,p.Y-39,width,30);  // ↳ Erfasst genau die gezeichnete Beschriftungsfläche.
         T(title,p.X-width/2+5,p.Y-24,width-10,15,fore,true);  // ↳ Ruft T auf
         DrawLine(anchor+new Vector2(0,p.Y>anchor.Y?10:-10),anchor,background,2);  // ↳ Verbindet das Beet mit der jeweils nahen Kante des Schilds.
@@ -67,10 +145,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Marks(){  // ↳ Definiert die Aktion Marks
         DrawnBedSigns?.Clear();  // ↳ Ein Ebenenwechsel darf für die Spielprobe keine alten Einträge vortäuschen.
         SeedSight?.Clear();  // ↳ Zählt ausschließlich die Zeichen des aktuellen Bildes.
+        worldPlates.Clear();placeSigns.Clear();  // ↳ Jedes Bild ordnet seine Schilder neu (BP-134.04).
         bool land=App.Panel=="land";  // ↳ Initialisiert land mit App.Panel=="land"
         SeedMarkers();  // ↳ Ruft SeedMarkers auf
-        ParcelMarkers(land);  // ↳ Ruft ParcelMarkers mit land auf
-        if(land)return;  // ↳ Beendet den Aufruf, falls land
+        ParcelMarkers(land);  // ↳ Grenzen sofort, Ortsschilder gesammelt.
+        if(land){PlaceMarks();return;}  // ↳ Beim Landkauf stehen nur Grenzen und Ortsschilder in der Welt.
         if(App.Tool=="terrain")Topography();  // ↳ Ruft Topography auf, falls App.Tool=="terrain"
         if(App.Tool==Main.HouseTool)HouseMarks();  // ↳ Raster, Zug und Ziel des Hausbaus.
         FarmMarkers();  // ↳ Ruft FarmMarkers auf
@@ -79,6 +158,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PlanMarks();  // ↳ Ruft PlanMarks auf
         TrailMark();  // ↳ Wegweiser ins Umland über dem Wanderweg (BP-093.01).
         PersonMarkers();  // ↳ Ruft PersonMarkers auf
+        PlaceMarks();  // ↳ Ortsschilder nach allen Namen und Marken, damit sie ihnen ausweichen.
         if(FenceDraft!=null)FenceMarks();  // ↳ Die Zaunvorschau liegt in der Welt hinter der Bedienfläche.
         if(App.PointSeedsActive)PointSeedMarks();  // ↳ Zeichnet die auswählbaren Nummern über den Feldbeschriftungen.
     }  // ↳ Ende von Marks
@@ -122,8 +202,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 var color=p.Owner==0?Ochre:p.Owner==1?Ice:V.Adjacent(p)?Mint:Unowned;  // ↳ Initialisiert color mit je nach p.Owner==0 entweder Ochre oder p.Owner==1?Ice:V…
                 bool pick=land&&App.PlotKey==p.Key&&p.Owner==-1;  // ↳ Initialisiert pick mit land&&App.PlotKey==p.Key&&p.Owner==-1
                 Boundary(x-12,z-12,24,24,color,land?(pick?.28f:.115f):0,pick?4:1.75f,edges:p.Owner==0?FieldEdges(p.Key):15);  // ↳ Ruft Boundary auf
-                if((land||View.Distance>=MapZoom)&&(p.Owner!=0||p.Key==default))  // ↳ Ruft Mark auf, falls (land||View.Distance>=MapZoom)&&(p…
-                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:PriceTag(V.LandPrice(p)),Pine,color,126);  // ↳ Ruft Mark auf
+                if((land||View.Distance>=MapZoom)&&(p.Owner!=0||p.Key==default)&&(land||p.Owner!=1))  // ↳ Außerhalb des Landkaufs nennt das Marktschild das Dorf, ein zweites Schild entfällt.
+                    placeSigns.Add((new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:PriceTag(V.LandPrice(p)),color,126));  // ↳ Ortsschild für PlaceMarks, das anderen Schildern ausweicht.
             }  // ↳ Ende von Schleife über S.Land
         }  // ↳ Ende von Bedingung land||App.Tool is "build" or…
     }  // ↳ Ende von ParcelMarkers
@@ -232,7 +312,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(b.Kind=="parasol")BrushRing((float)b.X,(float)b.Z,(float)Site.ParasolRadius,.14f);  // ↳ Die weiße Linie zeigt den Dachradius über dem Boden, das farbige Quadrat den Sockel.
                     ShowApproach(b);  // ↳ Ruft ShowApproach mit b auf
                     if(b.Entrance)Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.5f);  // ↳ Ruft Boundary auf, falls b.Entrance
-                    if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,334);  // ↳ Ruft Mark auf, falls !status.Ok
+                    if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,LabelFit(status.Message,334));  // ↳ Das Schild wächst mit dem Sperrgrund, damit er ganz lesbar bleibt (BP-105.05).
                 }  // ↳ Ende von Alternativzweig
             }else if(App.Tool=="hoe"){  // ↳ Ende von Bedingung App.Tool=="build"
                 SketchMarks();  // ↳ Ruft SketchMarks auf
@@ -262,7 +342,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f,pending.Raised?Architecture.FieldLift+.13f:.13f);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von PlacementMarkers
 
+    (string Key,string? Text) marketPlate;  // ↳ Text des Marktschilds, neu nur mit neuem Dorfnamen.
     void PersonMarkers(){  // ↳ Definiert die Aktion PersonMarkers
+        // Das Marktschild steht fest und kommt zuerst, die Namen der Figuren rücken daneben (BP-134.04).
+        if(View.Distance>30)Mark(WorldView.Locate(V.Market)+Vector3.Up*3.5f,Held(ref marketPlate,S.Village,static v=>v+"  ·  Markt"),Pine,Milk,157,name:true);  // ↳ Nennt Dorf und Markt, ab 30 m Abstand.
         if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route")&&(View.Distance>18||V.Busy)){  // ↳ Führt den Zweig aus, wenn !View.InCloseUp&&App.Panel is not…
             PersonMark(V.Player,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));  // ↳ Ruft PersonMark auf
             if(V.Shift)PersonMark(V.Helper,"Mira",Deep,Ochre,68);  // ↳ Ruft PersonMark auf, falls V.Shift
@@ -275,7 +358,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(!View.Tracking(resident))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !View.Tracking(resident)
             PersonMark(resident,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);  // ↳ Ruft PersonMark auf
         }  // ↳ Ende von Schleife über V.Buyers
-        if(View.Distance>30)Mark(WorldView.Locate(V.Market)+Vector3.Up*3.5f,S.Village+"  ·  Markt",Pine,Milk,157);  // ↳ Ruft Mark auf, falls View.Distance>30
     }  // ↳ Ende von PersonMarkers
     const int MapZoom=60;  // ↳ Initialisiert MapZoom mit 60
     const int Right=1186,Left=1206,Span=347;  // ↳ Legt Right, Left, Span vom Typ int an
@@ -584,8 +666,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(adjacent&&funded)?null:!adjacent?"Wähle ein angrenzendes Grundstück.":"Das Guthaben reicht für dieses Grundstück nicht aus.",primary:true);  // ↳ Übergibt (adjacent&&funded)?null:!adjacent?"Wähle…
         T(!adjacent?"Kaufe zuerst eine angrenzende Fläche.":funded?$"Restguthaben    {Euro.Show(F.Money-price)}":$"Für den Kauf fehlen {Euro.Show(price-F.Money)}.",Left,549,Span,17,adjacent&&funded?Green:Rust,true);  // ↳ Ruft T auf
         // The player sees why the price is above the parcel's own price (BP-010).
-        if(price!=p.Price)  // ↳ Ruft T auf, falls price!=p.Price
-            T($"Grundpreis {Euro.Show(p.Price)}   ·   +{Valley.LandStep*100*(S.Land.Count(q=>q.Owner==0)-1):0} % für bereits zugekaufte Flächen",Left,583,Span,17,Fade,true);  // ↳ Ruft T auf
+        if(price!=p.Price){  // ↳ Nur wenn Zukäufe den Preis heben.
+            int bought=S.Land.Count(q=>q.Owner==0)-1;  // ↳ Zugekaufte Flächen ohne den Ausgangshof.
+            T($"Grundpreis {Euro.Show(p.Price)}   ·   +{Valley.LandStep*100*bought:0} % für {Many(bought,"Zukauf","Zukäufe")}",Left,583,Span,17,Fade,true);  // ↳ Passt in eine Zeile (BP-105.05).
+        }  // ↳ Ende des Aufschlags
     }  // ↳ Ende von PlotPanel
     void FreshHarvest(Main.HarvestConsent choice){  // ↳ Der Verlust der gekreuzten Saat wird vor eigener und zugeteilter Frischernte benannt.
         Side($"Beet {choice.Site}   /   Zucht","Kreuzung aufgeben?",466);  // ↳ Die Beetnummer macht die Reichweite der Wahl eindeutig.
@@ -971,7 +1055,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             BedIcons(signs,true,Left,342,TextOn(new(Left,342),Ink));  // ↳ Trockenes Beet und Wurzelstau getrennt darstellen.
             string moisture=signs.Dry?"Wasserbedarf":signs.Soggy?"Staunässe":"Feuchte";  // ↳ Ohne Befund nur den Messwert nennen.
             T($"{moisture} {V.Game.Moisture(tile)} % · N {tile.Soil.N}  P {tile.Soil.P}  K {tile.Soil.K}",Left+waterLabel,342,Span-waterLabel,17,Ink);  // ↳ Beim Befund alle drei Nährstoffe erhalten.
-            T(tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)],Left,377,tile.Crop==""?Span:220,17,Fade);  // ↳ Bei bepflanzten Beeten bleibt neben Güte oder Unkraut der Einstieg zur Blattansicht frei.
+            string note=tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)];  // ↳ Unkraut, Rat für die Aussaat oder erwartete Güte.
+            if(tile.Crop=="")Twofold(note,Left,377,Span,17,Fade,false,18,15);  // ↳ Am freien Beet bis über „Saatgut wählen“ zwei Zeilen Platz (BP-105.05).
+            else T(note,Left,377,220,17,Fade);  // ↳ Bei bepflanzten Beeten bleibt neben Güte oder Unkraut der Einstieg zur Blattansicht frei.
             // Ruhiges Beetfenster (BP-105.05): Blattbild und Pflanzenbuch öffnen eigene Fenster und stehen deshalb als Verweise ohne Platte.
             if(tile.Crop!="")LinkButton(Left+226,359,121,37,"Blattbild",()=>{  // ↳ Verweis zur Blattansicht am Standort, funktioniert ohne Sprachmodell.
                 if(V.By(b.Id)!=b||F.Find(b.Id)!=tile||tile.Crop==""){App.Tell("Wähle das bepflanzte Beet erneut.");return;}  // ↳ Verwendet nur die noch gültige Fläche.

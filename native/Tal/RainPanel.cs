@@ -74,7 +74,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Regenmesser.
         T(pick.Detail,Left,570,Span,14,Fade);  // ↳ Lage des Platzes.
         Button(Left,586,86,37,"Vorige",()=>RainStep(-1),size:16,control:"Voriger Platz");  // ↳ Wählt den vorigen Platz.
         Button(Left+94,586,94,37,"Nächste",()=>RainStep(1),size:16,control:"Nächster Platz");  // ↳ Wählt den nächsten Platz.
-        LinkButton(Left+196,586,151,37,"Zeigen",()=>ShowRainSpot(pick),size:16,control:"Platz zeigen",advice:"Zeigt den gewählten Platz auf dem Hof.");  // ↳ Kamera zum Platz, das Fenster bleibt offen.
+        Button(Left+196,586,151,37,"Zeigen",()=>ShowRainSpot(pick),size:16,control:"Platz zeigen",advice:"Zeigt den gewählten Platz auf dem Hof.");  // ↳ Kamera zum Platz, das Fenster bleibt offen. Eine Platte wie Vorige und Nächste, denn kein Weg in ein anderes Fenster (BP-105.05).
         if(gauges==null){  // ↳ Kauf des Paars.
             var offer=V.GaugeOffer();  // ↳ Vorschau mit derselben Rechnung wie die Buchung.
             Button(Left,630,Span,46,$"Zwei Regenmesser   ·   {Euro.Show(offer.Cost)}",()=>App.Act(V.ConfirmGauges(offer),true),  // ↳ Bucht nur das gezeigte Angebot.

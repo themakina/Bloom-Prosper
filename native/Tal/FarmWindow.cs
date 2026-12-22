@@ -75,7 +75,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },false,control:"Hof erweitern");  // ↳ Ende von anonyme Funktion
         LinkButton(1010,135,155,44,"Hofbuch   J",()=>App.Open("ledger"));  // ↳ Ruft LinkButton auf
         LinkButton(1175,135,153,44,"Handel   M",()=>App.Open("shop"));  // ↳ Ruft LinkButton auf
-        var sites=S.Sites.Where(b=>b.Kind is "coop" or "kitchen" or "pond" or "hive" or Pasture.Kind).OrderBy(b=>b.Id).ToList();  // ↳ Ställe, Küchen, Teiche, Bienenstände und Offenställe in Bauordnung.
+        var sites=S.Sites.Where(b=>b.Kind is "coop" or "kitchen" or "pond" or "hive" or Pasture.Kind or Smokery.Kind).OrderBy(b=>b.Id).ToList();  // ↳ Ställe, Küchen, Teiche, Bienenstände, Offenställe und Räucherkammern in Bauordnung.
         int last=Math.Max(0,(sites.Count-1)/FacilitiesPerPage);  // ↳ Initialisiert last mit den größeren Wert aus (0,(sites.Count-1)/FacilitiesPerPage)
         farmPage=Math.Clamp(farmPage,0,last);  // ↳ Setzt farmPage auf den begrenzten Wert aus (farmPage,0,last)
         T("Betriebsbereiche",211,244,245,24,Ink,false,true);  // ↳ Zeichnet den Text „Betriebsbereiche“
@@ -106,6 +106,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var b in sites.Skip(farmPage*FacilitiesPerPage).Take(FacilitiesPerPage)){  // ↳ Verarbeitet jedes b aus sites.Skip(farmPage*FacilitiesPerPage)…
             int y=270+85*row++;  // ↳ Initialisiert y mit 270+85*row++
             if(b.Kind=="hive"){HiveRow(b,y);continue;}  // ↳ Bienenstände haben ihre eigene Zeile in ApiaryWindow.cs.
+            if(b.Kind==Smokery.Kind){SmokeRow(b,y);continue;}  // ↳ Räucherkammern haben ihre eigene Zeile in SmokehouseWindow.cs.
             var f=S.Flocks.Find(f=>f.Id==b.Id);  // ↳ Initialisiert f mit S.Flocks.Find(f=>f.Id==b.Id)
             if(b.Kind==Pasture.Kind){FoldRow(b,y);continue;}  // ↳ Offenställe haben ihre eigene Zeile in PastureWindow.cs.
             var w=V.Stove(b.Id);var pond=V.PoolAt(b.Id);  // ↳ Initialisiert w mit V.Stove(b.Id)

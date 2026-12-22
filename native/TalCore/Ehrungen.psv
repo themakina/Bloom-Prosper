@@ -124,3 +124,15 @@ region_1|region|1|1|Spurensuche|Den ersten historischen Ort im Umland entdeckt.
 region_2|region|4|2|Heimatforschung|Vier historische Orte im Umland entdeckt.
 region_3|region|8|4|Ortskundig|Acht historische Orte im Umland entdeckt.
 region_4|region|11|4|Chronik des Tals|Alle elf historischen Orte im Umland entdeckt.
+honig_1|honig|1|1|Erster Honig|Das erste Glas Honig vom eigenen Bienenstand.
+honig_2|honig|100|2|Summender Garten|100 Gläser Honig geerntet.
+honig_3|honig|600|3|Honigreich|600 Gläser Honig geerntet.
+wolle_1|wolle|1|1|Erste Schur|Die erste Portion Wolle vom eigenen Schaf.
+wolle_2|wolle|25|2|Weiche Wolle|25 Portionen Wolle geschoren.
+wolle_3|wolle|100|3|Schäferei des Tals|100 Portionen Wolle geschoren.
+milch_1|milch|1|1|Erste Milch|Der erste Liter Milch von der eigenen Ziege.
+milch_2|milch|150|2|Frisch gemolken|150 Liter Milch gemolken.
+milch_3|milch|1000|3|Ziegenhof|1000 Liter Milch gemolken.
+streifzug_1|streifzug|1|1|Aufbruch ins Umland|Der erste Streifzug in Talwald, Talbach oder Talhang.
+streifzug_2|streifzug|25|2|Wanderer im Tal|25 Streifzüge ins Umland.
+streifzug_3|streifzug|100|3|Kenner des Umlands|100 Streifzüge ins Umland.

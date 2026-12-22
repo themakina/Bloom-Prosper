@@ -95,7 +95,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         Open("");Focus(V.Market);World.Camera(V,0,true);yield return 0;yield return 0;Shot("dorffest-markttag");  // ↳ Bild wie nach „Zeigen“ zur Sichtprüfung.
         Look(WorldView.Locate(V.Market)+new Vector3(0,0,2),30,1.05f,0);yield return 0;yield return 0;Shot("dorffest-platz");  // ↳ Der ganze Platz von oben.
         Open("events");yield return 0;yield return 0;  // ↳ Kalender am Markttag.
-        Must(Ui.HasAction("Termin zeigen"),"Zeigen am heutigen Termin");  // ↳ Weg zum Ort.
+        Must(Ui.HasAction("Termin zeigen")&&Ui.Faces.Any(f=>f.Id=="Termin zeigen"&&f.Role==FaceRole.Secondary),"Zeigen am heutigen Termin als Platte");  // ↳ Kamera zum Ort, darum kein Verweis mit Pfeil (BP-105.05).
         Fits(today.Name,26,span-118,"Name heute",true);Fits($"{today.Spec.Spot}   ·   8 bis 13 Uhr"+(today.Moved?"   ·   verlegt":""),16,span,"Ort heute");Fits(today.Spec.Look,14,span,"Schmuck heute");  // ↳ Zeilen des heutigen Termins.
         Fits($"Auf dem Dorfplatz: {V.Buyers.Count()} von {V.Buyers.Count()} Haushalten",15,span,"Lage heute");  // ↳ Zeile zu den Haushalten.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit Termin.
@@ -139,7 +139,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         Open("");Focus(V.Market);World.Camera(V,0,true);yield return 0;yield return 0;Shot("dorffest-fest");  // ↳ Bild wie nach „Zeigen“ zur Sichtprüfung.
         Look(new((float)mast[0].X,0,(float)mast[0].Z),13,.3f,.9f);yield return 0;yield return 0;Shot("dorffest-mast");  // ↳ Mittelstück aus der Nähe, vom Platz her ohne Baumkrone davor.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK DORFFEST · Kalender mit kommenden Terminen, Hofpost-Karte, Posteingang, Talbote und Hofsuche führen hinein, Zeigen am Termin · "+  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK DORFFEST · Kalender mit kommenden Terminen, Hofpost-Karte, Posteingang, Talbote und Hofsuche führen hinein, Zeigen am Termin als Platte · "+  // ↳ Meldet das Ergebnis.
             (shifted?"Markttag wegen Regen verlegt mit Hofpost und Kalender · ":"")+  // ↳ Nennt den verlegten Markttag, wenn der Wetterbericht ihn brachte.
             $"Markttag mit {garlands} Girlanden und {stalls.Count} Ständen nach Uhrzeit, Planwagen über Nacht und Abbau · {fest.Name} mit Mittelstück · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt den Schmuck.
     }  // ↳ Ende von VillageEventChecks

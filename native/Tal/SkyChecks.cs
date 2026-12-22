@@ -26,6 +26,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Trefferflächen ohne Überlagerung, Beschriftung ungekürzt.
         Hit("Wetterstation");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
         Must(Panel=="sky","Wetter morgen öffnet die Wetterstation");  // ↳ Das Seitenfenster ist offen.
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="sky","Hilfe zur Wetterstation · "+Ui.GuideTopic);  // ↳ F1 erklärt Standort und Messung statt des Talboten (BP-136.01).
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="sky","Wetterstation nach der Hilfe");  // ↳ Escape schließt nur die Hilfe.
         Fits($"{Valley.Content.Weather["mist"]}   ·   -12 °C",26,span,"Talprognose",true);  // ↳ Längster Wettername mit zweistelligem Frost.
         // Ohne Station: Erklärung, Kauf gesperrt mit dem Grund aus dem Kern, Standortwahl nur bei mehreren Orten.
         var poor=V.StationOffer(V.Home.Id);  // ↳ Mit dem Startgeld reicht es nicht.
@@ -33,6 +35,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
         Must(!poor.Ok&&poor.Reason.StartsWith("Für die Wetterstation fehlen",StringComparison.Ordinal)&&Ui.Locked("Wetterstation aufstellen")&&  // ↳ Kauf ohne Geld gesperrt.
             !Ui.HasAction("Wetterstation aufstellen")&&Ui.HasAction("Standort zeigen")&&Ui.HasAction("Zum Talboten")&&  // ↳ Zeigen und Rückweg bleiben offen.
             Ui.HasAction("Nächster Standort")==several&&Ui.Locked("Nächster Standort")==!several,"Fenster ohne Station");  // ↳ Wahl nur bei mehreren Orten.
+        Must(Ui.Faces.Any(f=>f.Id=="Standort zeigen"&&f.Role==FaceRole.Secondary),"Zeigen ist eine Platte wie Vorige und Nächste");  // ↳ Nur die Kamera wandert, darum kein Verweis mit Pfeil (BP-105.05).
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Station.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(V.S.Station==null&&ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
@@ -90,6 +93,6 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK WETTERSTATION FENSTER · Hofübersicht und Hofsuche führen hinein, der Verweis zum Talboten zeigt dort die Talprognose · Kauf ohne Geld gesperrt, einmal für {Euro.Show(WeatherStation.Price)} gebucht · "+  // ↳ Meldet das Ergebnis.
-            $"Standortwahl, Zeigen und kostenloses Umstellen ans Beet · Rückschau nach zwei Messungen ohne Ortsangabe · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Standortwahl, Zeigen als Platte und kostenloses Umstellen ans Beet · Rückschau nach zwei Messungen ohne Ortsangabe · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von SkyChecks
 }  // ↳ Ende von Main

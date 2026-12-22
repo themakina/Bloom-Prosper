@@ -65,6 +65,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
                     .Select(x=>Producer(x!)).OfType<string>().Distinct().ToArray();  // ↳ Ergänzt die Argumente von c.Links.Select(l=>lib.Cards…
                 if(c.Key==Valley.Wildflower)origins=[..origins,"Wiese"];  // ↳ Wiesenblumen wachsen ohne Beet und Saat auf der eigenen Wiese (Wildflowers.cs).
                 if(Outskirts.IsGood(c.Key)&&!origins.Contains("Umland"))origins=[..origins,"Umland"];  // ↳ Wildkräuter, Beeren, Pilze und Wildfisch bringt der Streifzug aus dem Umland (Outskirts.cs).
+                if(Smokery.IsGood(c.Key))origins=["Räucherkammer"];  // ↳ Räucherfisch entsteht in der Räucherkammer (BP-047.13), der verknüpfte frische Fisch ist nur seine Zutat.
                 sinks=new[]{  // ↳ Setzt sinks auf ein Array aus new[]{ good.Base>0?"Markt":null, book…
                     good.Base>0?"Markt":null,  // ↳ Verknüpft die Teilausdrücke mit >
                     book.Buyers.Values.Any(b=>b.Wants.Contains(c.Key))?"Abnehmer":null,  // ↳ Ruft Any auf

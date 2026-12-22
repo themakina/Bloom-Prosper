@@ -169,6 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
         "wildflowers"=>2.4,  // ↳ Drei Stiele aussuchen und schneiden, BP-035.04.
         "bee_buy"=>2.4,"bee_check"=>2.2,"bee_harvest"=>4.2,"bee_feed"=>1.6,"bee_give"=>2,"bee_candle"=>6,  // ↳ Arbeiten am Bienenstand: Ableger einsetzen, durchsehen, schleudern, füttern, abgeben und Kerzen ziehen.
+        Smokery.Tool=>7,  // ↳ Fische ausnehmen, salzen, an die Stangen hängen und das Feuer richten dauert sieben Spielminuten (BP-047.13).
         "rain_gauge"=>1/ClockRate,  // ↳ Becher ablesen und ausleeren dauert eine Spielminute (BP-103.14).
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
@@ -193,7 +194,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
         "bee_buy"=>"Bienenvolk einsetzen","bee_check"=>"Volk durchsehen","bee_harvest"=>"Honig ernten","bee_feed"=>"Winterfutter geben","bee_give"=>"Volk abgeben","bee_candle"=>"Kerzen ziehen",  // ↳ Namen der Imkereiarbeiten.
         "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
-        Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04).
+        Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04), auch in ein Gebiet der Landkarte (BP-012.01).
+        Smokery.Tool=>"Fische räuchern",  // ↳ Gang an die Räucherkammer (BP-047.13).
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
@@ -205,7 +207,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
-    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"wolle"=>90,"garn"=>180,"milch"=>3,"kaese"=>8,"joghurt"=>5,"honig" or "wachs"=>112,"kerze"=>224,"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>Outskirts.Keep(crop)}; // ↳ Honig und Wachs halten zwei Spieljahre, Kerzen vier. Waren aus dem Umland mit eigener Frist, alle übrigen neun Tage. ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
+    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"wolle"=>90,"garn"=>180,"milch"=>3,"kaese"=>8,"joghurt"=>5,"honig" or "wachs"=>112,"kerze"=>224,"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>Smokery.IsGood(crop)?Smokery.Keep:Outskirts.Keep(crop)}; // ↳ Honig und Wachs halten zwei Spieljahre, Kerzen vier. Räucherfisch zehn Tage (BP-047.13), Waren aus dem Umland mit eigener Frist, alle übrigen neun Tage. ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
     public bool Shift=>S.Shifts==F.Day;  // ↳ Shift liefert S.Shifts==F.Day
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
@@ -249,7 +251,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||Pasture.Job(j.Tool)||j.Tool==Outskirts.Tool); // ↳ Einzelbesuche wie Küche, Hühnerstall, Offenstall, Teich, Bienenstand und Streifzug ins Umland lassen keine weiteren Aufträge zu, sonst wäre der Spielstand ungültig. Den Offenstall nahm die Liste bis zum 22.12. nicht auf (BP-052.02).
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||Pasture.Job(j.Tool)||j.Tool==Outskirts.Tool||Smokery.Job(j.Tool)); // ↳ Einzelbesuche wie Küche, Hühnerstall, Offenstall, Teich, Bienenstand, Räucherkammer und Streifzug ins Umland lassen keine weiteren Aufträge zu, sonst wäre der Spielstand ungültig. Den Offenstall nahm die Liste bis zum 22.12. nicht auf (BP-052.02).
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -643,10 +645,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="earth")return FinishEarth(j);  // ↳ Liefert FinishEarth(j), falls j.Tool=="earth"
         if(Pasture.Job(j.Tool))return DoPasture(actor,j);  // ↳ Arbeiten am Offenstall und die Verarbeitung im Landhaus (BP-052.02, 054.01).
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
-        if(j.Tool==Outskirts.Tool)return FinishForay(j);  // ↳ Rückkehr aus dem Umland mit Funden und Tageskarte (BP-093.01).
+        if(j.Tool==Outskirts.Tool)return FinishForay(j);  // ↳ Rückkehr aus dem Umland mit Funden und Tageskarte (BP-093.01) oder aus einem Gebiet der Landkarte (BP-012.01).
         if(j.Tool is "cook" or "jar")return DoKitchen(j);  // ↳ Liefert DoKitchen(j), falls j.Tool is "cook" or "jar"
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
         if(Apiary.Job(j.Tool))return DoBees(actor,j);  // ↳ Arbeiten am Bienenstand (BP-052.01).
+        if(Smokery.Job(j.Tool))return DoSmoke(actor,j);  // ↳ Räuchern an der Räucherkammer (BP-047.13).
         if(j.Tool=="plant")return Plant(j);  // ↳ Liefert Plant(j), falls j.Tool=="plant"
         if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
         if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"
@@ -898,7 +901,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Weidetiere.
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)  // ↳ Ruft a.Jobs.Insert auf, falls j.Tool=="sell"&&!result.Ok&&a.Dispatch!…
             a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));  // ↳ Ruft a.Jobs.Insert auf
-        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch" or "bee_harvest" or "bee_candle" or Outskirts.Tool)AfterHarvest(j,previous,result.Ok);  // ↳ Frische Ernte, Gläser, Eier, Fang, Honig, Kerzen und Funde aus dem Umland gehen im Korb zurück zum Lager. Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
+        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch" or "bee_harvest" or "bee_candle" or Outskirts.Tool or Smokery.Tool)AfterHarvest(j,previous,result.Ok);  // ↳ Frische Ernte, Gläser, Eier, Fang, Honig, Kerzen, Räucherfisch und Funde aus dem Umland gehen im Korb zurück zum Lager. Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
         if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||j.Tool==Outskirts.Tool);  // ↳ Meldet das Ergebnis; Bauen, Lieferungen, Küche, Stall, Teich, Bienenstand und Umland kommen ins Tagebuch.
     }  // ↳ Ende von Step
     public Result Finish(){  // ↳ Definiert Finish mit Rückgabetyp Result
