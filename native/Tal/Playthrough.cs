@@ -181,6 +181,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-egogleiten")){foreach(var frame in EgoSlideChecks())yield return frame;yield break;}  // ↳ Prüft nur das Gleiten an Kanten in der Ego-Ansicht (BP-100.06).
         if(OS.GetCmdlineUserArgs().Contains("--tal-egohalle")){foreach(var frame in EgoHallChecks())yield return frame;yield break;}  // ↳ Prüft nur den Fachmarkt aus der Ego-Ansicht (BP-100.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-egohof")){foreach(var frame in EgoFarmChecks())yield return frame;yield break;}  // ↳ Prüft nur den Hoftag aus der Ego-Ansicht (BP-100.03, BP-100.04).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egopad")){foreach(var frame in EgoPadChecks())yield return frame;yield break;}  // ↳ Prüft nur das Gamepad in der Ego-Ansicht (BP-100.08).
         if(OS.GetCmdlineUserArgs().Contains("--tal-egomaus")){foreach(var frame in EgoLookChecks())yield return frame;yield break;}  // ↳ Prüft nur den Mausblick der Ego-Ansicht (BP-100.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-ego")){foreach(var frame in EgoChecks())yield return frame;yield break;}  // ↳ Prüft nur die Ego-Ansicht (BP-100.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
@@ -430,6 +431,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in EgoSlideChecks())yield return frame;  // ↳ Gleiten an Kanten in der Ego-Ansicht (BP-100.06).
         foreach(int frame in EgoHallChecks())yield return frame;  // ↳ Fachmarkt aus der Ego-Ansicht (BP-100.07).
         foreach(int frame in EgoFarmChecks())yield return frame;  // ↳ Hoftag vom Beet bis zum Verkauf aus der Ego-Ansicht (BP-100.03, BP-100.04).
+        foreach(int frame in EgoPadChecks())yield return frame;  // ↳ Gamepad in der Ego-Ansicht (BP-100.08).
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
         foreach(int frame in GraphicsChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GraphicsChecks()

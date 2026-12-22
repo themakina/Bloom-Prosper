@@ -106,6 +106,7 @@
 100 024|Clienttest|native/Tal|EgoSlideChecks
 100 065|Clienttest|native/Tal|EgoHallChecks
 100 024 065|Clienttest|native/Tal|EgoFarmChecks
+100 105|Clienttest|native/Tal|EgoPadChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
 094 090 137|Clienttest|native/Tal|StoryChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
@@ -482,3 +483,4 @@
 100 024 134|Client|native/Tal|EgoView
 100 105 134|Client|native/Tal|EgoLook
 100 102|Client|native/Tal|EgoBody
+100 105|Client|native/Tal|EgoPad
