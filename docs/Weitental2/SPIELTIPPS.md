@@ -1837,6 +1837,12 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 
+### Tasten ansehen und ändern
+
+> **In Entwicklung auf main** · Unter **F4 → Alle Tasten** oder im Hauptmenü unter **Einstellungen → Tastenbelegung** stehen alle Tasten auf einer Seite, links für Menüs und Fenster, rechts für Kamera und Ansicht. Klicke auf eine Zeile und drücke die neue Taste. Belegbar sind Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 und Nummernblock +/− ohne Umschalt, Strg oder Alt. Ist die Taste schon vergeben, nennt das Spiel die Funktion, die sie hat, etwa „Kamera vor“. **R** bleibt zum Drehen beim Bauen frei. **Esc** oder ein zweiter Klick auf die Zeile bricht ab.
+>
+> Jede Änderung gilt sofort für das gewählte Profil unter **F4** und gehört zu diesem Rechner, nicht zum Spielstand. Eine geänderte Zeile nennt ihre Standardtaste. **Standardtasten** setzt nur die Tasten zurück, Schrift, Kontrast und Fenster bleiben.
+
 ### Schaltflächen lesen
 
 Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was eine Schaltfläche tut, bevor du klickst.

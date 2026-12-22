@@ -913,6 +913,8 @@ native/Tal/Joinery.cs	Quelle	Godot-Client	Client	BP-021 BP-018 BP-101 BP-134	Que
 native/Tal/Joinery.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Journey.cs	Quelle	Godot-Client	Client	BP-137 BP-136 BP-094	Quelltext	–
 native/Tal/Journey.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/KeyWindow.cs	Quelle	Godot-Client	Client	BP-105 BP-006	Quelltext	–
+native/Tal/KeyWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/KitchenPlanChecks.cs	Quelle	Godot-Client	Clienttest	BP-070 BP-034 BP-065 BP-068 BP-071	Quelltext	–
 native/Tal/KitchenPlanChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/KitchenPlanWindow.cs	Quelle	Godot-Client	Client	BP-070	Quelltext	–
@@ -1407,6 +1409,8 @@ native/Tal/Thicket.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
 native/Tal/Thicket.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TitleChecks.cs	Quelle	Godot-Client	Clienttest	BP-006 BP-105	Quelltext	–
 native/Tal/TitleChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TitlePages.cs	Quelle	Godot-Client	Client	BP-006 BP-001 BP-105 BP-136	Quelltext	–
+native/Tal/TitlePages.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TitleScreen.cs	Quelle	Godot-Client	Client	BP-006 BP-001 BP-105 BP-136	Quelltext	–
 native/Tal/TitleScreen.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TodayPanel.cs	Quelle	Godot-Client	Client	BP-024 BP-080	Quelltext	–

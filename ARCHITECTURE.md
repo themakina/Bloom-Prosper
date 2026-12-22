@@ -4,7 +4,7 @@
 
 | Verantwortungsbereich | Einstieg |
 | --- | --- |
-| 3D-Spiel, Darstellung, Menüs und Eingabe | [native/Tal](native/Tal) · [Godot-Projekt](native/Tal/project.godot) · [Titelbild beim Programmstart](native/Tal/TitleScreen.cs) · [Umbruch der Fließtexte](native/Tal/TextFlow.cs) |
+| 3D-Spiel, Darstellung, Menüs und Eingabe | [native/Tal](native/Tal) · [Godot-Projekt](native/Tal/project.godot) · [Titelbild beim Programmstart](native/Tal/TitleScreen.cs) · [Seiten des Hauptmenüs](native/Tal/TitlePages.cs) · [Tastenübersicht](native/Tal/KeyWindow.cs) · [Umbruch der Fließtexte](native/Tal/TextFlow.cs) |
 | Spielwelt, Fachbefehle und dauerhafter Hofzustand | [native/TalCore](native/TalCore) · [Valley](native/TalCore/Valley.cs) · [Speichern](native/TalCore/ValleyStore.cs) |
 | Gemeinsame Simulation | [native/Core](native/Core) · [Projektverweis](native/TalCore/Tal.Core.csproj) |
 | Fachsysteme im Kern | [Personal](native/TalCore/Workforce.cs) · [Schichten](native/TalCore/CrewWork.cs) · [Betriebsrechnung](native/TalCore/Enterprise.cs) · [Wirkungsketten](native/TalCore/DrySpell.cs) · [Züchtung](native/TalCore/Breeding.cs) · [Fachmarkt](native/TalCore/SupplyChain.cs) · [Hofchronik](native/TalCore/Chronicle.cs) · [Betriebsregeln](native/TalCore/FarmRules.cs) · [Übersicht](native/TalCore/FarmOverview.cs) · [Ursachen](native/TalCore/BedCauses.cs) · [Hofübergabe](native/TalCore/FarmTakeover.cs) · [Hofpost](native/TalCore/Guidance.cs) · [Jahreszeitenwechsel](native/TalCore/SeasonNews.cs) · [Talbote](native/TalCore/Edition.cs) · [Hühnerstall](native/TalCore/Flock.cs) mit [Ausstattung](native/TalCore/CoopGear.cs) · [Teichpflege](native/TalCore/PondCare.cs) · [Gewächshauslüftung](native/TalCore/GlassVents.cs) |

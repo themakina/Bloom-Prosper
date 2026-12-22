@@ -16,6 +16,8 @@ Entpacke den gesamten Windows-Ordner und starte `BloomAndProsper.exe`. Die PCK-D
 
 Vor dem Hof erscheint ein Titelbild mit Hauptmenü. **Weiterspielen** oder **Enter** öffnet den Hof, beim ersten Start heißt die Schaltfläche **Spiel beginnen**. Von dort erreichst du auch **Spielstände und neuer Hof** (**F2**), die **Einstellungen**, die **Spielhilfe** (**F1**) und **Spiel beenden**. Bis du weiterspielst, steht die Zeit still.
 
+**In Entwicklung auf main** · **Neues Spiel**, **Spielstand laden**, **Einstellungen** sowie **Mitwirkende und Lizenzen** öffnen im Hauptmenü je eine Seite neben der Spalte. **Spielstand laden** zeigt die drei Speicherplätze mit Hof, Tag, Uhrzeit und Kasse und speichert vor dem Wechsel den geöffneten Hof. **Neues Spiel** beginnt nur auf einem freien Platz, ein belegter Platz wird nie überschrieben. Unter **Einstellungen** regelst du Lautstärke, Musik und Grafikstufe sofort und erreichst die Fenster für Ton, Grafik, [Tastenbelegung](docs/Weitental2/SPIELTIPPS.md#tasten-ansehen-und-ändern) und Bedienung. **Mitwirkende und Lizenzen** nennt Engine, Schriften und die Urheber der Oberflächen und öffnet die Lizenztexte. **Esc** oder **×** schließt eine Seite. Ein Fenster, das du aus dem Hauptmenü öffnest, führt beim Schließen dorthin zurück.
+
 Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, den Namen deiner Figur und eine Welt. Gib einen Zahlencode als Startwert ein oder wähle **Neue Zufallswelt**. Auf einem bestehenden Hof kannst du unter **F2 → Figur anpassen** den Namen und die Auswahl zwischen Bäuerin und Bauer ändern. Mit **Übernehmen** spielst du auf demselben Hof weiter.
 
 ## Das erste Beet anlegen

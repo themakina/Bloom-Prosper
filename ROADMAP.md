@@ -45,7 +45,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
 | P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | Erledigt in 1.6.0.0: eigenes Startbild |
 | P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | Erledigt in 1.6.0.0: Hofpost und Talbote melden den Wechsel |
-| P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03 | Erledigt in 1.6.0.0: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. Eigene Zeilen für neues Spiel und Laden sowie Mitwirkende offen |
+| P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03, BP-006.04 | Erledigt in 1.6.0.0: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. In Entwicklung auf main: eigene Seiten für neues Spiel, Laden und Einstellungen mit Lautstärke und Grafikstufe |
 | P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
 | P1 | Die Sprechblase der Einführung überdeckte Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Erledigt in 1.6.0.0: die Sprechblase sucht eine Lage neben dem Ziel, die keine Schaltfläche und keine Beschriftung verdeckt |
 | P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
@@ -55,7 +55,8 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | P2 | Gelände, Hofverwaltung, Hofbuch und Bedienung unter „Mehr“ sowie Figur verfolgen und Kameramenü in der Kartenansicht zeigten beim Zeigen nur den allgemeinen Satz zur Auswahl eines Beets | BP-105.06 | Erledigt in 1.6.0.0: jeder Eintrag erklärt seinen Zweck |
 | P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-105.06 | Erledigt in 1.6.0.0: der Hinweis beim Zeigen nennt „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“ |
 | P2 | Beim Zeilenumbruch rutschte eine Einheit allein in die nächste Zeile, etwa „21“ am Ende und „°C“ am Anfang der nächsten Zeile im Talboten | BP-105.06 | Erledigt in 1.6.0.0: Zahl und Einheit bleiben in allen Fließtexten zusammen |
-| P2 | Mitwirkende und Lizenzen lassen sich im Spiel nicht aufrufen. Die Texte liegen nur dem Paket bei | BP-001 | Offen |
+| P2 | Mitwirkende und Lizenzen lassen sich im Spiel nicht aufrufen. Die Texte liegen nur dem Paket bei | BP-001, BP-006.04 | In Entwicklung auf main: Seite „Mitwirkende und Lizenzen“ im Hauptmenü, die den Ordner mit den Lizenztexten öffnet |
+| P2 | Die Tastenbelegung zeigte jede Taste nur einzeln in einer Auswahlliste, eine abgelehnte Taste hieß nur „Taste belegt oder ungültig“ | BP-105.07 | In Entwicklung auf main: alle Tasten auf einer Seite unter F4 → Alle Tasten, die Meldung nennt die belegte Funktion |
 
 ## Welche Arbeiten hängen voneinander ab?
 
