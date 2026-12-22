@@ -2774,13 +2774,13 @@ neu	–	–	native/Tal/ProductSheet.cs	Tal.Hud.InspectEvent(InputEvent)	183	–	
 geändert	native/Tal/QualityChecks.cs	Tal.Main.QualityChecks()	native/Tal/QualityChecks.cs	Tal.Main.QualityChecks()	13	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
 neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.WellDeliveryChecks()	101	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
 neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.FilterSupplyChecks()	130	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
-geändert	native/Tal/QualityChecks.cs	Tal.Main.JourneyChecks()	native/Tal/QualityChecks.cs	Tal.Main.JourneyChecks()	244	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
-geändert	native/Tal/QualityChecks.cs	Tal.Main.InspectionChecks()	native/Tal/QualityChecks.cs	Tal.Main.InspectionChecks()	310	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
+geändert	native/Tal/QualityChecks.cs	Tal.Main.JourneyChecks()	native/Tal/QualityChecks.cs	Tal.Main.JourneyChecks()	248	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
+geändert	native/Tal/QualityChecks.cs	Tal.Main.InspectionChecks()	native/Tal/QualityChecks.cs	Tal.Main.InspectionChecks()	314	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
 neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.WorkListChecks()	211	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
-geändert	native/Tal/QualityChecks.cs	Tal.Main.CreditChecks()	native/Tal/QualityChecks.cs	Tal.Main.CreditChecks()	374	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
+geändert	native/Tal/QualityChecks.cs	Tal.Main.CreditChecks()	native/Tal/QualityChecks.cs	Tal.Main.CreditChecks()	378	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
 neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.WorkListChecks().Issue(int)	231	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
-neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.BedSaleChecks()	285	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
-neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.KitchenRemovalChecks()	341	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
+neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.BedSaleChecks()	289	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
+neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.KitchenRemovalChecks()	345	–	BP-043 BP-072 BP-039 BP-007 BP-070 BP-131	Fachvergleich offen
 neu	–	–	native/Tal/QuarterPeople.cs	Tal.WorldView.WalkerView.ctor(Person)	6	–	BP-058 BP-065 BP-102	Fachvergleich offen
 neu	–	–	native/Tal/QuarterPeople.cs	Tal.WorldView.QuarterCount.get	12	–	BP-058 BP-065 BP-102	Fachvergleich offen
 neu	–	–	native/Tal/QuarterPeople.cs	Tal.WorldView.QuarterCount.set	12	–	BP-058 BP-065 BP-102	Fachvergleich offen
@@ -6415,12 +6415,15 @@ neu	–	–	native/TalCore/GroundMoisture.cs	Tal.Valley.FilmOn(Site)	186	–	BP-
 neu	–	–	native/TalCore/GroundMoisture.cs	Tal.Valley.GroundMoisture(Cell)	199	–	BP-103 BP-032 BP-106	Fachvergleich offen
 neu	–	–	native/TalCore/Guidance.cs	Tal.Bulletin.SameNotice(Bulletin)	8	–	BP-137	Fachvergleich offen
 geändert	native/TalCore/Guidance.cs	Tal.Guidance.Valid(int)	native/TalCore/Guidance.cs	Tal.Guidance.Valid(int)	22	–	BP-137	Fachvergleich offen
-geändert	native/TalCore/Guidance.cs	Tal.Valley.MilestoneState()	native/TalCore/Guidance.cs	Tal.Valley.MilestoneState()	83	–	BP-137	Fachvergleich offen
-geändert	native/TalCore/Guidance.cs	Tal.Valley.BeginObserving()	native/TalCore/Guidance.cs	Tal.Valley.BeginObserving()	86	–	BP-137	Fachvergleich offen
-geändert	native/TalCore/Guidance.cs	Tal.Valley.Observe()	native/TalCore/Guidance.cs	Tal.Valley.Observe()	98	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.RankNote(int,int)	96	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Passing(Bulletin)	171	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Settle()	173	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Guidance.cs	Tal.Valley.MilestoneState()	native/TalCore/Guidance.cs	Tal.Valley.MilestoneState()	95	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Guidance.cs	Tal.Valley.BeginObserving()	native/TalCore/Guidance.cs	Tal.Valley.BeginObserving()	98	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.OwnGood(string)	83	–	BP-137	Fachvergleich offen
+geändert	native/TalCore/Guidance.cs	Tal.Valley.Observe()	native/TalCore/Guidance.cs	Tal.Valley.Observe()	110	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Worked(Daybook,string)	86	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.MarketNotice(string,string)	89	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.RankNote(int,int)	108	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Passing(Bulletin)	183	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Settle()	185	–	BP-137	Fachvergleich offen
 geändert	native/TalCore/Habitat.cs	Tal.CareNote.Valid(int,int)	native/TalCore/Habitat.cs	Tal.CareNote.Valid(int,int)	44	–	BP-032	Fachvergleich offen
 neu	–	–	native/TalCore/Habitat.cs	Tal.PestNight.ctor(int,int,int,int,int,int)	61	–	BP-032	Fachvergleich offen
 neu	–	–	native/TalCore/Habitat.cs	Tal.PestNight.Valid(int,int)	62	–	BP-032	Fachvergleich offen
@@ -9522,11 +9525,14 @@ neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Round(Valley)	84	–	BP
 neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Announced(Valley,int,int,string)	93	–	BP-094 BP-066 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Night(Valley,int,int)	105	–	BP-094 BP-066 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/GuestTests.cs	Tal.GuestTests.Farm()	112	–	BP-094 BP-066 BP-090	Fachvergleich offen
-geändert	native/TalTests/GuideTests.cs	GuideTests.Run()	native/TalTests/GuideTests.cs	GuideTests.Run()	117	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
+geändert	native/TalTests/GuideTests.cs	GuideTests.Run()	native/TalTests/GuideTests.cs	GuideTests.Run()	171	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.SeedHints()	20	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.SeedHints().Correct(StartStep)	40	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.RowHints()	65	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.FarmGoal()	88	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
+neu	–	–	native/TalTests/GuideTests.cs	GuideTests.PostGood(Bulletin)	118	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
+neu	–	–	native/TalTests/GuideTests.cs	GuideTests.MarketPost()	128	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
+neu	–	–	native/TalTests/GuideTests.cs	GuideTests.MarketPost().Copy()	130	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 geändert	native/TalTests/HabitatTests.cs	HabitatTests.Run()	native/TalTests/HabitatTests.cs	HabitatTests.Run()	288	–	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/HabitatTests.cs	HabitatTests.CutTests()	25	–	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/HabitatTests.cs	HabitatTests.PavingMoss()	70	–	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Fachvergleich offen
@@ -10884,7 +10890,7 @@ Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)
 Überarbeitet	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2).Consider(Aabb,Cell)	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2,outfloat,outSite ?,bool).Consider(Aabb,Site)	319	–	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021 BP-014	Der Abstandstest liefert neben der Position das getroffene Objekt, damit Leuchte und freier Beetrand im selben Meter getrennt wählbar bleiben.
 Überarbeitet	native/Tal/NatureRules.cs	Tal.Hud.RulesPage().Set(HabitatSettings)	native/Tal/NatureRules.cs	Tal.Hud.RulesPage().Set(HabitatSettings,Func < Result > ?)	225	–	BP-106	Die Zeilen und Vorgaben der Spielregel-Seite stellen die Regeln Trockenperioden und Dauerregen mit. Der Kern setzt die Wetterregel zuerst. Lehnt er sie ab, bleiben auch die Vegetationsregeln stehen. Ohne die zusätzliche Angabe bleiben beide Wetterregeln unverändert.
 Überarbeitet	native/TalCore/Activity.cs	Tal.Valley.StageTask(List < TaskOrder >,string,Cell,string,int,int,decimal ?)	native/TalCore/Activity.cs	Tal.Valley.StageTask(List < TaskOrder >,string,Cell,string,int,int,decimal ?,int,IReadOnlyList < PlantOffset > ?,( Site Site , Tile Tile ) ?,bool)	253	–	BP-024 BP-032 BP-065 BP-030 BP-066 BP-115 BP-031 BP-043 BP-044 BP-068 BP-038 BP-021	Prüft die zukünftige Pflegefläche vor Freigabe der Mischkultur gemeinsam mit allen persönlichen Aufträgen. Im reinen Entwurf bleiben die Platzregeln aktiv und die Saat ungebunden. Ein Gang im Gewächshaus schließt gleichzeitige persönliche Aufträge aus. Eine Bodenmessung verlangt eine Wärmekeimer-Saat und ein freies eigenes Beet und belegt einen eigenen Arbeitsgang (BP-103.15). Wiesenblumen schneiden zielt wie der Löwenzahn auf die Wiesenstelle selbst und auf keinen Gebäudezugang (BP-035.04). Fehlt genau eine Portion, nennt die Meldung sie in der Einzahl (BP-105.06). Ein Ableseauftrag der Regenmesser bestimmt sein Ziel aus Becher und Platz und belegt einen eigenen Arbeitsgang (BP-103.14).
-Überarbeitet	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int)	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int,int,int,int,StoryMark)	80	–	BP-137	Die Hofpost vergleicht auch die Anzahl bereits gemeldeter Auszeichnungen, Jahresseiten und Einreichungen zur Dorfschau. Mit der Talgeschichte (BP-094.14) vergleicht sie zudem begonnene und abgeschlossene Kapitel und erfüllte Anliegen.
+Überarbeitet	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int)	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int,int,int,int,StoryMark)	92	–	BP-137	Die Hofpost vergleicht auch die Anzahl bereits gemeldeter Auszeichnungen, Jahresseiten und Einreichungen zur Dorfschau. Mit der Talgeschichte (BP-094.14) vergleicht sie zudem begonnene und abgeschlossene Kapitel und erfüllte Anliegen.
 Überarbeitet	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile)	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile,int)	206	–	BP-032	Die gespeicherte Kultur bindet die Saatgutlinie und bei Punktsaat die Anzahl für die Ladeprüfung. Die Kultur merkt die Lageralterung und wirksame Güte der gewählten Zuchtlinie.
 Überarbeitet	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string)	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string,string)	83	–	BP-081 BP-084	Die lokale Anweisung erhält die begrenzte Fachaufgabe zusammen mit der Aktionskennung und verlangt eine einzeilige Antwort.
 Überarbeitet	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal)	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal,string,int)	32	–	BP-065 BP-050 BP-066 BP-115	Die eine Buchungsstelle nimmt Kostenträger und Menge als optionale Angaben mit und meldet jede Buchung an den Beobachter der Betriebsrechnung. Konto, Betrag und Kasse werden wie bisher gebucht.

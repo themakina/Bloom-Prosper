@@ -1784,6 +1784,12 @@ EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwisch
 LOG.update(Bentonitspiel="Sammlung12-Linux")  # ↳ Bindet die erweiterte Spielprobe an den Lauf mit dem Weg aus dem Weltmenü.
 EVIDENCE.update(Bentonitspiel="Fenster Bodenarten, Weg aus dem Weltmenü der bepflanzten Sandfläche mit gewählter Fläche, kein Weg an der Lehmfläche, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Probe belegt.
 
+# BP-137.01: Börse, Nachbarhöfe und Tagesnachfrage zählen nur zu eigener Ware als neu. Die Kernprobe prüft die Regel und zwölf Nächte
+# eines neuen Hofs, die erweiterte Spielprobe der Hofpost den erklärenden Filter im Posteingang.
+LOG.update(Hofpostkern="Hofpost-Markt-Linux", Hofpostgruppe="Hofpost-Markt-Linux")  # ↳ Bindet die neue Kernprobe und die erweiterte Spielprobe an den Lauf der Hofpost.
+PROBE_TYPES.update(Hofpostkern="Kern")  # ↳ Ordnet die Regel der eigenen Ware dem Kern zu.
+EVIDENCE.update(Hofpostkern="Eigene Ware aus Saat, Beetplan, Beet, Lager, Obstbaum, heutigem Tag und 14 Tagen Tagesbericht, zwölf Nächte eines neuen Hofs mit Lesestand je Marktmeldung, gleiche Meldung mit eigener Saat neu, Tagesnachfrage und Laden im Linux-Kern", Hofpostgruppe="Wartende und offene Hinweise pro Ziel zählen, anderes Ziel getrennt, nach Später und Laden keine Wiederholung, Filter der Hofpost erklärt gelesene Marktmeldungen im Linux-Client")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

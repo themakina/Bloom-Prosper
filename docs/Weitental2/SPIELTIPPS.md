@@ -2143,6 +2143,8 @@ Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwis
 
 **Hinweise dosieren** · Unter **Mehr → Möglichkeiten** lässt **Ohne Vorschau** die verfügbaren und bereits bekannten Wege sichtbar. Wiederholt sich derselbe Hinweis am selben Tag für dasselbe Ziel, steigt die Zahl an der Karte. **Später** lässt sie ungelesen im Verlauf. Ein anderes Ziel kann eine eigene Karte auslösen.
 
+> **In Entwicklung auf main · Marktmeldungen zu fremder Ware** · Börse, Nachbarhöfe und die Tagesnachfrage am Hofstand melden sich weiter zu jeder Ware. Als neu zählt so eine Meldung aber nur, wenn die Ware zu deinem Hof gehört: Sie liegt im Lager, wächst auf einem Beet oder ist dort geplant, hängt an deinem Obstbaum, liegt als Saat im Haus, oder du hast sie heute oder in den letzten 14 Tagen geerntet, hergestellt oder verkauft. Alle anderen Marktmeldungen stehen gleich als gelesen unter **N → Meldungen → Handel** und erhöhen die Zahl an **Mehr** nicht.
+
 Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)

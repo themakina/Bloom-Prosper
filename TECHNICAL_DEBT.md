@@ -225,6 +225,10 @@ Der [Prüflauf für Hofplatten](docs/Weitental2/TESTING.md#hofplatten-und-wegans
 - **BP-105.07, in Entwicklung.** Die Tastenübersicht in [KeyWindow.cs](native/Tal/KeyWindow.cs) zeigt Menüs links und Kamera rechts. Ab 14 Einträgen in einer Spalte werden die Zeilen niedriger, ab 21 unterschreiten sie die kleinste erlaubte Trefferfläche. Belegbar bleiben dieselben Tasten wie vorher, `BindingProblem` nennt nur den Grund einer Ablehnung. Mausknöpfe, Gamepad, Tastenkombinationen und zwei Tasten für eine Funktion fehlen.
 - **Prüfung.** Geprüft ist alles unter Linux in der Clientprobe ohne Bild, angesehen lokal in der OpenGL-Softwaredarstellung bei 1280 × 720. Windows, ein echter Bildschirm und die persönliche Abnahme fehlen.
 
+## Wie viel meldet die Hofpost?
+
+- **BP-137.01, in Entwicklung.** Börse, Nachbarhöfe und Tagesnachfrage schreiben über `Guidance.MarketNotice` in die Hofpost. Als neu zählt eine solche Meldung nur, wenn `OwnGood` die Ware beim Hof findet: Lager oder Fracht, Beet und Beetplan, eigener Obstbaum, Saat im Haus oder Ernte, Herstellung und Verkauf heute und in den letzten 14 Tagesberichten. Ware, die der Hof erst herstellen könnte, etwa Ziegenjoghurt bei eigenen Ziegen, zählt erst nach der ersten Herstellung. Die 14 Tage sind geschätzt. Weltmarkt, Angebote des Fachmarkts, Auszeichnungen und Dorfleben zählen unverändert als neu. Beim Durchspielen standen an Tag 9 noch 22 ungelesene Meldungen, ob das stört, ist offen. Geprüft unter Linux (`Tal.Tests --hofpost`), Windows und persönliche Abnahme fehlen.
+
 ## Vor der nächsten Grafikfreigabe
 
 - **BP-021 und BP-103.** Die [Linux-Probe zu Goldlicht und Schieferdächern](docs/Weitental2/Tests31/Gartenlicht-Linux.txt) deckt den Goldanteil im Tages- und Jahreslauf, die Dachhaut und einen Darstellungslauf ohne Grafikkarte ab. Die Sichtprüfung unter Windows fehlt. Prüfen, ob der Goldton am Morgen als Farbfilter auffällt, ob Pfützen bei tiefer Sonne zu hell wirken und ob die Schieferreihen aus der Nähe zu gleichmäßig sind. Mit **Farbkorrektur → Neutral** entfällt der Goldton.

@@ -1133,6 +1133,7 @@ restposten|TalCore/Bargains.cs|TalTests/HallTests.cs|Restposten|OK RESTPOSTEN ·
 restpostenspiel|Tal/StoreWindow.cs|Tal/HallChecks.cs|Restpostenspiel|OK RESTPOSTEN 3D ·|ShelfSalePlay
 arbeitsliste3d|Tal/Operations.cs|Tal/QualityChecks.cs|Arbeitsliste|OK ARBEITSLISTE 3D ·|WorkListChecks
 hofpostgruppe|Tal/BulletinCard.cs|Tal/QualityChecks.cs|Hofpostgruppe|OK HOFPOSTGRUPPE ·|WorkListChecks
+hofpostmarkt|TalCore/Guidance.cs|TalTests/GuideTests.cs|Hofpostkern|OK HOFPOST MARKT ·|MarketPost
 kaufwoche|Tal/BuildReviewWindow.cs|Tal/BuildReviewChecks.cs|Kaufwoche|OK KAUFWOCHE ·|ExpenseChecks
 ausgabenwahl|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Ausgabenwahl|OK AUSGABENWAHL ·|ExpenseChecks
 technikweg|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Technikweg|OK TECHNIKWEG ·|ObjectAdviceChecks
