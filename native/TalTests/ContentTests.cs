@@ -38,7 +38,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Check(Reload(v).F.Money==500-item.Orchard!.Price,item.Id);  // ↳ Prüft Reload(v).F.Money==500-item…
         }  // ↳ Ende von Schleife über db.Varieties.Values
         foreach(var e in db.Recipes.Values){  // ↳ Verarbeitet jedes e aus db.Recipes.Values
-            var v=Kitchen();int stove=v.S.Workshops.Single().Id;  // ↳ Initialisiert v mit Kitchen()
+            var v=Kitchen();int stove=v.S.Workshops.Single().Id;SkillTests.Learn(v,e.Key);  // ↳ Hof mit Küche, bei einem Hausrezept mit dessen Küchenstufe (BP-070.08) wie im vollständigen Kernlauf.
             var c=e.Cooking!;string fruit=Valley.Content.Goods[e.Key].Input;  // ↳ Initialisiert c mit e.Cooking!
             v.F.Bag[fruit][1]=c.Count;  // ↳ Setzt v.F.Bag[fruit][1] auf c.Count
             v.S.Lots.Add(fruit=="apple"?new(v.F.Next++,"apple",1,c.Count,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1):  // ↳ Ergänzt fruit=="apple"?new(v.F.Next++… in v.S.Lots

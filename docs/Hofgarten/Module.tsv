@@ -133,6 +133,7 @@ native/Tal/FarmMusic.cs	Client	BP-104	24	–
 native/Tal/FarmPlaythrough.cs	Clienttest	BP-003 BP-010 BP-050 BP-065	8	–
 native/Tal/FarmReviewWindow.cs	Client	BP-071 BP-068 BP-066	7	–
 native/Tal/FarmWindow.cs	Client	BP-056	11	–
+native/Tal/FestivalDress.cs	Client	BP-088 BP-058 BP-087 BP-091	24	–
 native/Tal/FieldGuide.cs	Client	BP-138	5	–
 native/Tal/FieldMap.cs	Client	BP-106	8	–
 native/Tal/FieldMotion.cs	Client	BP-102	9	–
@@ -189,6 +190,7 @@ native/Tal/Interaction.cs	Client	BP-133 BP-134 BP-021 BP-018	17	–
 native/Tal/InteractionChecks.cs	Clienttest	BP-105 BP-134	5	–
 native/Tal/Joinery.cs	Client	BP-021 BP-018 BP-101 BP-134	27	–
 native/Tal/Journey.cs	Client	BP-137 BP-136 BP-094	20	–
+native/Tal/KeyWindow.cs	Client	BP-105 BP-006	7	–
 native/Tal/KitchenPlanChecks.cs	Clienttest	BP-070 BP-034 BP-065 BP-068 BP-071	6	–
 native/Tal/KitchenPlanWindow.cs	Client	BP-070	3	–
 native/Tal/KitchenWindow.cs	Client	BP-070	3	–
@@ -286,6 +288,8 @@ native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094 BP-038 BP-064 BP-066	9	–
 native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	55	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017 BP-030 BP-101	36	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	20	–
+native/Tal/SkillChecks.cs	Clienttest	BP-056 BP-094 BP-090	1	–
+native/Tal/SkillWindow.cs	Client	BP-056 BP-094 BP-090	8	–
 native/Tal/SkyChecks.cs	Clienttest	BP-103 BP-087 BP-105	3	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/SkyPanel.cs	Client	BP-103 BP-087 BP-105	4	–
@@ -318,8 +322,9 @@ native/Tal/TaxPage.cs	Client	BP-071 BP-072 BP-069	15	–
 native/Tal/TerrainSkin.cs	Client	BP-101 BP-011	2	–
 native/Tal/TextFlow.cs	Client	BP-105 BP-087 BP-106	4	–
 native/Tal/Thicket.cs	Client	BP-101 BP-011	4	–
-native/Tal/TitleChecks.cs	Clienttest	BP-006 BP-105	2	–
-native/Tal/TitleScreen.cs	Client	BP-006 BP-001 BP-105 BP-136	10	–
+native/Tal/TitleChecks.cs	Clienttest	BP-006 BP-105	4	–
+native/Tal/TitlePages.cs	Client	BP-006 BP-001 BP-105 BP-136	9	–
+native/Tal/TitleScreen.cs	Client	BP-006 BP-001 BP-105 BP-136	24	–
 native/Tal/TodayPanel.cs	Client	BP-024 BP-080	13	–
 native/Tal/TownDetail.cs	Client	BP-101 BP-021 BP-065	9	–
 native/Tal/TreeFinish.cs	Client	BP-034	1	–
@@ -328,7 +333,9 @@ native/Tal/ValleyPulse.cs	Client	BP-080 BP-083 BP-086	16	–
 native/Tal/ValleyScenery.cs	Client	BP-101 BP-011	11	–
 native/Tal/Venation.cs	Client	BP-035 BP-032 BP-101	7	–
 native/Tal/VillageArchitecture.cs	Client	BP-101 BP-011	13	–
+native/Tal/VillageCalendar.cs	Client	BP-088 BP-058 BP-087 BP-091	8	–
 native/Tal/VillageChecks.cs	Clienttest	BP-058	3	–
+native/Tal/VillageEventChecks.cs	Clienttest	BP-088 BP-058 BP-087	5	–
 native/Tal/VillageMarket.cs	Client	BP-065 BP-067 BP-066 BP-106 BP-115	78	–
 native/Tal/VisualBenchmark.cs	Messwerkzeug	BP-117 BP-015 BP-101	17	–
 native/Tal/VisualChecks.cs	Clienttest	BP-120 BP-006 BP-038 BP-039	5	–
@@ -545,6 +552,7 @@ native/TalCore/ShoppingRoute.cs	Kern	BP-065 BP-062 BP-066	16	–
 native/TalCore/SiteMarks.cs	Kern	BP-134 BP-138 BP-115 BP-021 BP-018	9	–
 native/TalCore/SiteOutlook.cs	Kern	BP-103 BP-032 BP-030	10	–
 native/TalCore/SituationAdvice.cs	Kern	BP-091 BP-032	7	–
+native/TalCore/Skills.cs	Kern	BP-056 BP-094 BP-025 BP-038 BP-090 BP-070	36	–
 native/TalCore/SnapshotRules.cs	Kern	BP-111 BP-110 BP-115 BP-043 BP-044 BP-018 BP-134 BP-021 BP-014 BP-034	6	–
 native/TalCore/Soundscape.cs	Kern	BP-104	60	–
 native/TalCore/Statements.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	67	–
@@ -562,8 +570,10 @@ native/TalCore/Trials.cs	Kern	BP-039 BP-038 BP-024 BP-115	28	–
 native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	29	–
 native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115 BP-021 BP-043 BP-006 BP-103 BP-018 BP-134 BP-016 BP-046 BP-034 BP-070	118	–
 native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110 BP-064 BP-115	35	–
+native/TalCore/VillageEvents.cs	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	51	–
 native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062 BP-066	9	–
 native/TalCore/VillageShow.cs	Kern	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110 BP-115	88	–
+native/TalCore/VillageStage.cs	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	18	–
 native/TalCore/Walkthrough.cs	Kern	BP-136 BP-138 BP-094	54	–
 native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	50	–
 native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	23	–
@@ -679,6 +689,7 @@ native/TalTests/SeedSoilTests.cs	Kerntest	BP-103 BP-032	11	–
 native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034 BP-115 BP-134	36	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	55	–
+native/TalTests/SkillTests.cs	Kerntest	BP-056 BP-094	25	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	15	–
 native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	22	–
 native/TalTests/StationTests.cs	Kerntest	BP-103 BP-005 BP-087	5	–
@@ -695,6 +706,7 @@ native/TalTests/TreeRestTests.cs	Kerntest	BP-103 BP-034 BP-032	20	–
 native/TalTests/TrialTests.cs	Kerntest	BP-039 BP-038	10	–
 native/TalTests/UpkeepTests.cs	Kerntest	BP-071 BP-068	6	–
 native/TalTests/VaseTests.cs	Kerntest	BP-035 BP-021 BP-115 BP-065	22	–
+native/TalTests/VillageEventTests.cs	Kerntest	BP-088 BP-058 BP-066 BP-094	31	–
 native/TalTests/VillageTests.cs	Kerntest	BP-058 BP-103 BP-110	11	–
 native/TalTests/WaterBookTests.cs	Kerntest	BP-043 BP-044 BP-068	17	–
 native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–

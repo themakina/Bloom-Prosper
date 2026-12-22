@@ -822,7 +822,6 @@ inkbeet|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Freizeichnenkern|OK BEETKON
 inkstrich|Tal/InkStroke.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK FREIER PINSEL ·|InkBrushInput
 inkhalbmond|Tal/FreeDrawing.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK HALBMOND ·|InkBedInput
 inkkontur|Tal/InkPanel.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK FREIE BEETKONTUR ·|InkBedInput
-inkerde|Tal/EarthPanel.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK ERDPINSEL · Winkel statt Diagonale und direkter Wechsel zum freien Beet|EarthBrushInput
 weganschluss|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK WEGANSCHLUSS ·|ExtendPath
 wegebogenfrei|TalCore/CircularWalk.cs|TalTests/PlacementTests.cs|Freizeichnenkern|OK WEGEBOGEN ·|QuadraticPath
 liniengrenze|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK LINIENSPEICHER ·|FreeFence
