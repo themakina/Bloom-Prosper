@@ -775,11 +775,13 @@ Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetisc
 
 ### Gras abtragen und Rasen ansäen
 
-**Abtragen.** `OK ANSAAT` aus dem [Kern](../../native/TalTests/SwardTests.cs) trägt auf einem neuen Hof neun Meter Grasnarbe ab. Die Vorschau ändert nichts und zählt doppelt übermalte Meter einmal. Danach sind Halme, Blüten, Gehölze und Moos fort, die Nachbarn unverändert, die Kasse gleich. Mähen findet dort nichts. Nach sechs Nächten mit Regen ist die Erde weiter kahl.
+[Spielcode 500ccad7cb5e](https://github.com/themakina/Bloom-Prosper/commit/500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401) · [Prüfstand 18889e09bf53](https://github.com/themakina/Bloom-Prosper/commit/18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83) · [Vollständiger Prüflauf unter Linux](Tests31/Rasenpinsel-Linux.txt)
+
+**Abtragen.** `OK ANSAAT` aus dem [Kern](../../native/TalTests/SwardTests.cs) trägt auf einem neuen Hof neun Meter Grasnarbe ab. Die Vorschau ändert nichts und zählt doppelt übermalte Meter einmal. Danach sind Halme, Blüten, Gehölze und Moos fort, die Nachbarn unverändert, die Kasse gleich. Mähen findet dort nichts. Nach sechs Nächten mit Regen ist die Erde weiter kahl. Auf einem zweiten neuen Hof malt die Probe mit dem runden Pinsel: Ein Kreis mit 1 m Durchmesser auf einer Meterecke ändert nichts, ein Kreis mit 3 m Durchmesser berührt elf Meter und trägt genau die acht ab, die er mindestens zur Hälfte deckt. Dieselbe Spur sät dort Spielrasen für 2,40 €, eine Spur über 1.024 m² wird abgewiesen.
 
 **Ansäen und Nachsäen.** Bei Schnee bleibt die Saat im Laden. Spielrasen über kahle Erde und drei Meter geschlossene Narbe kostet nur die neun kahlen Meter, ein zweiter Strich mit Schattenrasen kostet nichts. Die Saat läuft nach einer Nacht auf, bleibt bis zum Schließen ohne Blüten, schließt nach höchstens vierzehn Nächten und lässt sich dann mähen. Bei gleichem Tritt wird Wiese dünner als geschlossener Spielrasen. Im Halbschatten keimt Schattenrasen schneller als Spielrasen, in der Sonne umgekehrt. An einem dauerhaft dunklen Meter am Haus sät die Ansaat nicht. Ein Spielstand mit unbekannter Mischung wird abgewiesen. Jeder Schritt wird geladen und bytegleich wieder gespeichert. Die Probe läuft auch im Kurzlauf `--preisschutz`.
 
-**Bedienung.** `OK ANSAAT 3D` aus dem [Spiel](../../native/Tal/SwardChecks.cs) öffnet **Mehr → Rasen mähen**, wählt **Abtragen**, malt eine Spur und bestätigt mit **Jetzt abtragen**. Danach **Spielrasen** über dieselbe Spur mit Preis in der Vorschau und **Jetzt säen**. Nach dem Laden sind Narbe und Kasse gleich, der Pinsel steht wieder beim Mähen.
+**Bedienung.** `OK ANSAAT 3D` aus dem [Spiel](../../native/Tal/SwardChecks.cs) öffnet **Mehr → Rasen mähen**, wählt **Abtragen**, malt eine Spur mit dem runden Pinsel und prüft, dass sie in Zehntelmetern vorliegt und jeden abgetragenen Meter mindestens zur Hälfte deckt. Ein Wechsel zu **Mähen** und zurück behält die Spur. Dann bestätigt die Probe mit **Jetzt abtragen**. Danach **Spielrasen** über dieselbe Spur mit Preis in der Vorschau und **Jetzt säen**. Nach dem Laden sind Narbe und Kasse gleich, der Pinsel steht wieder beim Mähen.
 
 Zur gezielten Wiederholung nach den regulären Builds:
 
@@ -788,7 +790,29 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --rasen
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-rasen
 ```
 
-Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie kahle Erde und junge Saat im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Eine einmalige Sichtprüfung in der Cloud zeigte beim Abtragen den runden Umriss der Spur und danach kahle Erde aus ganzen Metern mit weichen Rändern. Wie junge Saat im laufenden Bild wirkt, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
+
+### Runder Mähpinsel mit Fläche aus Zehntelmetern
+
+[Spielcode 500ccad7cb5e](https://github.com/themakina/Bloom-Prosper/commit/500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401) · [Prüfstand 18889e09bf53](https://github.com/themakina/Bloom-Prosper/commit/18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83) · [Vollständiger Prüflauf unter Linux](Tests31/Rasenpinsel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rasenpinsel-Linux.txt 'Runder Pinsel für Mähen, Abtragen, Spielrasen und Schattenrasen (BP-046.03, BP-035.05, BP-035.18) mit Regenmorgen-Zusatzprobe; Windows-Prüfung und persönliche Abnahme offen' --tal-regen
+```
+
+**Kern.** `OK MÄHSPUR` aus dem [Kern](../../native/TalTests/HabitatTests.cs) zählt die runde Pinselspitze im Zehn-Zentimeter-Raster: Ø 1 m ergibt 0,81 m², Ø 3 m 7,09 m² und Ø 9 m 63,61 m². Ein Strich deckt in beide Richtungen dieselben Pixel, außerhalb der Karte keine. Auf hohem Gras liefern Vorschau und Auftrag für einen Klick mit Ø 3 m dieselbe Fläche. Jeder angeschnittene Meter trägt seinen Anteil in `TaskOrder.Share`, die Arbeitszeit folgt der Fläche, ein Anteil über 99 macht den Spielstand ungültig. Nach Laden und Arbeit ist die Mitte ganz gemäht, ein angeschnittener Randmeter nur anteilig, der Nachbar außerhalb unverändert. Ganze Meter ergeben dieselben Aufträge wie der bisherige Meterpinsel.
+
+**Bedienung.** `OK RUNDPINSEL` aus dem [Spiel](../../native/Tal/SketchChecks.cs) klickt mit Ø 5 m auf die Wiese und liest 19,61 m² neben der Pinselgröße. Danach radiert die Probe die Mitte mit Ø 3 m aus und mäht. Fläche und Halte stimmen mit der Vorschau überein. Nach dem Laden ist die Mitte ungeschnitten, der Ring kürzer und ein Randmeter nur anteilig. `OK BLÜHSAUM` malt den Saum mit derselben runden Spur. `OK PINSELWAHL` aus der Zusatzprobe Regenmorgen malt zwei getrennte Mähstriche über echte Mausereignisse und vergleicht Fläche und gemähte Meter mit der tatsächlichen Spur. Abtragen, Spielrasen und Schattenrasen malen mit derselben Spitze, ihre Proben stehen unter [Gras abtragen und Rasen ansäen](#gras-abtragen-und-rasen-ansäen).
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --maehspur
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-gestalten
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-bench --tal-regen
+```
+
+Eine einmalige Sichtprüfung in der Cloud zeigte Vorschau, laufende Mahd und gemähtes Gras ohne Meterquadrate, ein automatischer Bildvergleich fehlt. Unter Windows ist dieser Stand weder gebaut noch gestartet. Die persönliche Abnahme steht aus.
 
 ### Talgeschichte mit Kapiteln und Anliegen
 

@@ -33,6 +33,8 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     internal bool ValidNeedCap(Tile? bed)=>NeedCap==null||Tool=="water"&&bed!=null&&WaterTarget==null&&WaterCap==null&&  // ↳ Weder freie Zielwerte noch das Tageslimit der Betriebsregel mit dem Pflegeweg vermischen.
         NeedCap>0&&Irrigation.ValidPour(NeedCap,bed)&&(PourLeft==0?DoseLitres==0:DoseLitres==null&&NeedCap==PourLeft);  // ↳ Beim Nachfüllen ausschließlich die offene Restmenge zulassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
+    // Je Feld der Schnittmaske sieben Bit: 0 mäht den ganzen Meter wie bisher, 1 bis 99 nur so viele Hundertstel (BP-046.03).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public long Share {get;init;}  // ↳ Hält die tatsächlich überstrichenen Zehntelmeter des runden Mähpinsels je Halt fest.
     // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
     // and the bed of the pollen donor of a cross.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}  // ↳ Definiert die Eigenschaft Line vom Typ int

@@ -40,6 +40,72 @@ public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außen
     public const int FineScale=10,FineLimit=4096,MinFinePixels=FineScale*FineScale/2;  // ↳ Teilt jeden Meter in zehn Schritte und begrenzt die gespeicherte Pixelzahl.
     public static Cell Metre(Cell pixel)=>new((int)Math.Floor(pixel.X/(double)FineScale),(int)Math.Floor(pixel.Z/(double)FineScale));  // ↳ Ordnet auch negative Pixel dem darunterliegenden Meter zu.
     public static bool FineInside(Cell pixel)=>Metre(pixel).Inside;  // ↳ Hält den feinen Pinsel auf derselben Karte wie die übrigen Werkzeuge.
+    // Der runde Mähpinsel (BP-046.03) trifft Zehntelmeter statt ganzer Wiesenmeter. Sein Durchmesser bleibt
+    // bei 1, 3, 5, 7 oder 9 m, die Fläche ergibt sich aus den tatsächlich überstrichenen Pixeln.
+    public const int LawnLimit=FineScale*FineScale*1024;  // ↳ Ein Entwurf des runden Wiesenpinsels fasst höchstens 1.024 m² in Zehntelmetern.
+    public static int LawnReach(int radius)=>(2*radius+1)*FineScale/2;  // ↳ Halber Durchmesser in Pixeln: 5 Pixel für Ø 1 m bis 45 Pixel für Ø 9 m.
+    public static IEnumerable<Cell> LawnTrail(Cell a,Cell b,int radius)  // ↳ Liefert alle Pixel, deren Mitte höchstens einen Pinselradius von der Strecke a–b entfernt liegt.
+    {  // ↳ Beginn der runden Mähspur.
+        if(radius<0||radius>Limit||!FineInside(a)||!FineInside(b))yield break;  // ↳ Lehnt ungültige Größen und Punkte außerhalb der Karte vor jeder Rechnung ab.
+        long reach=LawnReach(radius),dx=b.X-a.X,dz=b.Z-a.Z,length=dx*dx+dz*dz;  // ↳ Ganze Zahlen halten die Kante in beiden Zugrichtungen gleich.
+        for(int z=Math.Min(a.Z,b.Z)-(int)reach;z<=Math.Max(a.Z,b.Z)+reach;z++)  // ↳ Durchläuft nur das umschließende Rechteck der Kapsel.
+            for(int x=Math.Min(a.X,b.X)-(int)reach;x<=Math.Max(a.X,b.X)+reach;x++){  // ↳ Prüft jedes Pixel dieses Rechtecks genau einmal.
+                long px=x-a.X,pz=z-a.Z,along=px*dx+pz*dz;  // ↳ Lage des Pixels gegenüber dem Anfang und entlang der Strecke.
+                long ex=x-b.X,ez=z-b.Z,across=px*dz-pz*dx;  // ↳ Abstand zum Ende und seitlicher Versatz als Kreuzprodukt.
+                bool near=along<=0?px*px+pz*pz<=reach*reach:  // ↳ Vor dem Anfang zählt der Abstand zum ersten Punkt.
+                    along>=length?ex*ex+ez*ez<=reach*reach:  // ↳ Hinter dem Ende zählt der Abstand zum letzten Punkt.
+                    across*across<=reach*reach*length;  // ↳ Dazwischen der senkrechte Abstand, ohne Division und Rundung.
+                if(near&&FineInside(new(x,z)))yield return new(x,z);  // ↳ Schneidet die Spur am Kartenrand ab.
+            }  // ↳ Ende der Zeile.
+    }  // ↳ Ende der runden Mähspur.
+    // Umriss einer Pixelfläche für die Vorschau: Die Linie läuft zwischen den Pixelmitten (Marching Squares).
+    // Ecken werden dabei schräg abgeschnitten, sodass Kreise rund statt treppig oder eckig erscheinen.
+    static readonly (int A,int B)[][] Edges=[[],[(3,0)],[(0,1)],[(3,1)],[(1,2)],[(3,0),(1,2)],[(0,2)],[(3,2)],  // ↳ Je Fall die Kantenpaare: 0 oben, 1 rechts, 2 unten, 3 links.
+        [(2,3)],[(0,2)],[(0,1),(2,3)],[(1,2)],[(3,1)],[(0,1)],[(3,0)],[]];  // ↳ Diagonale Fälle trennen die beiden Ecken.
+    public static List<Vector2[]> Outline(IReadOnlyCollection<Cell> pixels)  // ↳ Liefert geschlossene Linienzüge in Weltmetern.
+    {  // ↳ Beginn des Umrisses.
+        List<Vector2[]> loops=[];  // ↳ Außenränder und Löcher als eigene Züge.
+        if(pixels.Count==0)return loops;  // ↳ Ohne Spur gibt es keinen Rand.
+        int left=pixels.Min(p=>p.X)-1,top=pixels.Min(p=>p.Z)-1;  // ↳ Ein Pixel Rand, damit jede Fläche ringsum geschlossen ist.
+        int width=pixels.Max(p=>p.X)-left+2,height=pixels.Max(p=>p.Z)-top+2;  // ↳ Größe des Rasters samt Rand.
+        var set=new bool[width*height];  // ↳ Dichte Tabelle statt Hashzugriff für jeden Nachbarn.
+        foreach(var p in pixels)set[(p.Z-top)*width+p.X-left]=true;  // ↳ Markiert die gemalten Pixel.
+        Dictionary<long,List<long>> links=[];  // ↳ Jeder Kantenmittelpunkt verbindet genau zwei Teilstücke.
+        static long Key(int x,int z)=>(long)x<<32|(uint)z;  // ↳ Punkte in halben Pixeln, verlustfrei als Schlüssel.
+        void Link(long a,long b){  // ↳ Trägt ein Teilstück in beiden Richtungen ein.
+            if(!links.TryGetValue(a,out var la))links[a]=la=[];la.Add(b);  // ↳ Nachbar von a.
+            if(!links.TryGetValue(b,out var lb))links[b]=lb=[];lb.Add(a);  // ↳ Nachbar von b.
+        }  // ↳ Ende der Verknüpfung.
+        for(int z=0;z+1<height;z++)  // ↳ Jede Zelle aus vier benachbarten Pixelmitten.
+            for(int x=0;x+1<width;x++){  // ↳ Zeilenweise von West nach Ost.
+                int i=z*width+x;  // ↳ Index der linken oberen Ecke.
+                int kind=(set[i]?1:0)|(set[i+1]?2:0)|(set[i+1+width]?4:0)|(set[i+width]?8:0);  // ↳ Welche der vier Ecken zur Fläche gehören.
+                foreach(var (a,b) in Edges[kind]){  // ↳ Höchstens zwei Teilstücke je Zelle.
+                    int gx=2*(x+left)+1,gz=2*(z+top)+1;  // ↳ Linke obere Pixelmitte in halben Pixeln.
+                    long Mid(int edge)=>edge switch{0=>Key(gx+1,gz),1=>Key(gx+2,gz+1),2=>Key(gx+1,gz+2),_=>Key(gx,gz+1)};  // ↳ Mitte der jeweiligen Zellkante.
+                    Link(Mid(a),Mid(b));  // ↳ Verbindet die beiden geschnittenen Kanten.
+                }  // ↳ Ende der Teilstücke.
+            }  // ↳ Ende der Zeile.
+        while(links.Count>0){  // ↳ Folgt jedem Rand einmal ganz herum.
+            var first=links.Keys.First();var ring=new List<Vector2>();  // ↳ Beginnt an einem beliebigen offenen Punkt.
+            long previous=first,current=first;  // ↳ Merkt die Laufrichtung.
+            do{  // ↳ Geht von Punkt zu Punkt.
+                ring.Add(new((int)(current>>32)/(2f*FineScale),(int)current/(2f*FineScale)));  // ↳ Halbe Pixel in Weltmeter umrechnen.
+                var next=links[current];links.Remove(current);  // ↳ Jeder Punkt gehört genau zu einem Rand.
+                long step=next[0]!=previous||next.Count<2?next[0]:next[1];  // ↳ Nicht zurück zum vorigen Punkt.
+                if(ring.Count==1)step=next[0];  // ↳ Am Anfang ist jede Richtung recht.
+                previous=current;current=step;  // ↳ Weiter zum nächsten Kantenmittelpunkt.
+            }while(links.ContainsKey(current));  // ↳ Endet wieder am Anfang.
+            List<Vector2> simple=[];  // ↳ Lässt Punkte auf einer Geraden weg.
+            for(int k=0;k<ring.Count;k++){  // ↳ Prüft jeden Punkt mit seinen Nachbarn.
+                var a=ring[(k+ring.Count-1)%ring.Count];var b=ring[k];var c=ring[(k+1)%ring.Count];  // ↳ Vorgänger, Punkt und Nachfolger.
+                var u=b-a;var v=c-b;  // ↳ Richtung davor und danach.
+                if(MathF.Abs(u.X*v.Y-u.Y*v.X)>1e-6f)simple.Add(b);  // ↳ Nur Knicke bleiben erhalten.
+            }  // ↳ Ende der Vereinfachung.
+            if(simple.Count>=3)loops.Add(simple.ToArray());  // ↳ Ein Rand braucht mindestens drei Ecken.
+        }  // ↳ Ende der Ränder.
+        return loops;  // ↳ Fertige Linienzüge in Weltmetern.
+    }  // ↳ Ende des Umrisses.
     public static IEnumerable<Cell> Disc(Cell centre,int radius)=>Stamp(centre,radius,false);  // ↳ Behält den bisherigen Pinsel in Metern.
     public static IEnumerable<Cell> FineDisc(Cell centre,int radius)=>Stamp(centre,radius,true);  // ↳ Stempelt ein, drei oder fünf Pixel breit.
     static IEnumerable<Cell> Stamp(Cell centre,int radius,bool fine)  // ↳ Verwendet dieselbe Kreisregel auf beiden Rastern.

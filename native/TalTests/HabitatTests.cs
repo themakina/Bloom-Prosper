@@ -353,6 +353,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         var sun=SunPosition.At(1,1,14,12);  // ↳ Initialisiert sun mit SunPosition.At(1,1,14,12)
         Check(sun.Hours>SunPosition.At(3,1,14,12).Hours,"Tageslänge");  // ↳ Prüft „Tageslänge“
         LawnTests();  // ↳ Ruft LawnTests auf
+        StrokeTests();  // ↳ Runder Mähpinsel in Zehntelmetern (BP-046.03).
         var g=Valley.Create(263);  // ↳ Initialisiert g mit Valley.Create(263)
         var c=new Cell(3,3);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
         Accept(g.Order("mow",c));  // ↳ Prüft den Erfolg von g.Order("mow",c)
@@ -885,6 +886,50 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Check(one.FloraAt(new(3,3)).Height==23&&one.FloraAt(new(4,3)).Height==168,"Ein Quadratmeter");  // ↳ Prüft „Ein Quadratmeter“
         Console.WriteLine($"OK RASEN · Einzelklick und {plot.Count} m² über {n} Stopps, Beetrand, Rechte, Abbruch, Mulch, Laden und Fortsetzung");  // ↳ Gibt $"OK RASEN · Einzelklick und… aus
     }  // ↳ Ende von LawnTests
+
+    // BP-046.03: Der runde Mähpinsel malt in Zehntelmetern. Fläche, Arbeitszeit und Schnitt folgen den
+    // tatsächlich überstrichenen Pixeln, ganze Meter verhalten sich wie beim bisherigen Meterpinsel.
+    // Einzeln mit Tal.Tests --maehspur, im vollen Kernlauf über HabitatTests.Run.
+    public static void StrokeTests()  // ↳ Prüft Kreis, Fläche, Halte, Speichern und Schnitt der runden Mähspur.
+    {  // ↳ Beginn der Probe.
+        int[] lattice=[81,709,1961,3853,6361];  // ↳ Pixelmitten in Kreisen mit 5, 15, 25, 35 und 45 Zehntelmetern Radius.
+        for(int r=0;r<=FieldBrush.Limit;r++){  // ↳ Alle fünf Pinselgrößen von Ø 1 m bis Ø 9 m.
+            var tip=new Cell(205,205);var dot=FieldBrush.LawnTrail(tip,tip,r).ToArray();int reach=FieldBrush.LawnReach(r);  // ↳ Ein Abdruck mitten auf der Karte.
+            Check(dot.Length==lattice[r]&&dot.Max(p=>p.X)-dot.Min(p=>p.X)==2*reach&&dot.All(p=>(p.X-tip.X)*(p.X-tip.X)+(p.Z-tip.Z)*(p.Z-tip.Z)<=reach*reach),  // ↳ Echter Kreis statt Meterquadrate.
+                $"Kreis Ø {2*r+1} m mit {dot.Length} Pixeln");  // ↳ Nennt Größe und Pixelzahl im Fehlerfall.
+        }  // ↳ Ende der Größen.
+        Cell a=new(-31,7),b=new(48,-26);  // ↳ Eine schräge Spur über mehrere Meter.
+        Check(FieldBrush.LawnTrail(a,b,2).ToHashSet().SetEquals(FieldBrush.LawnTrail(b,a,2))&&!FieldBrush.LawnTrail(new(0,0),new(2000,0),0).Any(),  // ↳ Gleiche Spur in beiden Richtungen, nichts außerhalb der Karte.
+            "Spur unabhängig von der Zugrichtung");  // ↳ Beschreibt den Fehler.
+        var v=Valley.Create(263);  // ↳ Freier Hof ohne Aufträge.
+        bool Tall(Cell c)=>v.MeadowAllowed(c)&&v.FloraAt(c).Cuttable&&v.FloraAt(c).Height>100;  // ↳ Hohe eigene Wiese.
+        var spot=Enumerable.Range(-11,22).SelectMany(z=>Enumerable.Range(-11,22).Select(x=>new Cell(x,z)))  // ↳ Feste Suchreihenfolge.
+            .First(c=>Enumerable.Range(-3,7).All(dz=>Enumerable.Range(-3,7).All(dx=>Tall(c.Offset(dx,dz)))));  // ↳ Sieben mal sieben Meter hohes Gras.
+        var centre=new Cell(spot.X*FieldBrush.FineScale+5,spot.Z*FieldBrush.FineScale+5);  // ↳ Pixelmitte des mittleren Meters.
+        var circle=FieldBrush.LawnTrail(centre,centre,1).ToArray();  // ↳ Ø 3 m, 709 Pixel.
+        var before=Enumerable.Range(-3,7).SelectMany(dz=>Enumerable.Range(-3,7).Select(dx=>spot.Offset(dx,dz))).ToDictionary(c=>c,c=>v.FloraAt(c));  // ↳ Bewuchs vor dem Schnitt.
+        var look=v.InspectStroke(circle.Concat(circle),false,out var cut,out var spared,out int covered);  // ↳ Doppelt übermalte Pixel zählen einmal.
+        var metres=circle.Select(FieldBrush.Metre).ToHashSet();  // ↳ Alle angeschnittenen Wiesenmeter.
+        Check(look.Ok&&covered==709&&look.Message.StartsWith("7,09 m² · ")&&cut.ToHashSet().SetEquals(metres)&&spared.Count==0&&metres.Count==11,  // ↳ Fläche aus den Pixeln, nicht aus elf angeschnittenen Metern.
+            "Vorschau 7,09 m² · "+look.Message);  // ↳ Nennt die tatsächliche Meldung.
+        Accept(v.MowStroke(circle));  // ↳ Beauftragt die runde Spur.
+        var jobs=v.Player.Jobs.ToArray();  // ↳ Halte der Figur.
+        Check(jobs.Sum(Valley.MowingPixels)==709&&jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals(metres)&&jobs.Any(j=>j.Share!=0)&&  // ↳ Teilflächen stehen im Auftrag.
+            jobs.All(j=>Valley.Length(j)==.64+.295*(Valley.MowingPixels(j)/100.0)),"Halte mit Teilflächen und Arbeitszeit nach Fläche");  // ↳ Die Dauer folgt der Fläche.
+        var first=jobs[0];v.Player.Jobs[0]=first with{Share=100};bool rejected=false;  // ↳ Ein Anteil von 100 Hundertsteln ist kein gültiger Teilschnitt.
+        try{ValleyStore.Encode(v);}catch(InvalidDataException){rejected=true;}  // ↳ Der Spielstand lehnt den manipulierten Halt ab.
+        v.Player.Jobs[0]=first;Check(rejected,"Ungültiger Mähanteil");  // ↳ Stellt den echten Halt wieder her.
+        v=Reload(v);Work(v,Result.Yes(""));v=Reload(v);  // ↳ Laden mit offenen Halten, abarbeiten und erneut laden.
+        Check(v.FloraAt(spot) is {Height:23,Flowers:9}&&v.FloraAt(spot.Offset(3,0))==before[spot.Offset(3,0)],"Mitte ganz gemäht, Nachbar außerhalb unberührt");  // ↳ Der volle Meter folgt der bisherigen Regel.
+        var edge=spot.Offset(1,1);int part=circle.Count(p=>FieldBrush.Metre(p)==edge);  // ↳ Diagonaler Nachbar, nur teilweise überstrichen.
+        int expected=before[edge].Height+(int)Math.Round((23-before[edge].Height)*part/100.0,MidpointRounding.AwayFromZero);  // ↳ Mittelwert aus gemähtem und stehendem Teil.
+        Check(part is >0 and <100&&v.FloraAt(edge).Height==expected&&expected>23&&expected<before[edge].Height,$"Teilschnitt {part} % ergibt Höhe {v.FloraAt(edge).Height}");  // ↳ Weder ganzer Schnitt noch unverändert.
+        var whole=Enumerable.Range(0,3).Select(x=>spot.Offset(x-1,-3)).ToArray();  // ↳ Drei ganze Meter am Rand der Wiese.
+        var w=Valley.Create(263);var m=Valley.Create(263);  // ↳ Zwei gleiche Höfe zum Vergleich.
+        Accept(w.MowStroke(whole.SelectMany(c=>Enumerable.Range(0,100).Select(i=>new Cell(c.X*10+i%10,c.Z*10+i/10)))));Accept(m.MowBrush(whole));  // ↳ Ganze Meter über beide Wege.
+        Check(w.Player.Jobs.SequenceEqual(m.Player.Jobs)&&w.Player.Jobs.All(j=>j.Share==0),"Ganze Meter wie beim Meterpinsel");  // ↳ Gleiche Halte, keine Teilflächen.
+        Console.WriteLine($"OK MÄHSPUR · Kreise Ø 1 bis 9 m mit 0,81 bis 63,61 m², Ø 3 m = 7,09 m² über {metres.Count} angeschnittene Meter in {jobs.Length} Halten, Teilschnitt {part} %, Laden und ganze Meter wie bisher");  // ↳ Protokolliert die bestandene Probe.
+    }  // ↳ Ende der runden Mähspur.
     // The yard of the airflow readings with a fence in the open: sheds on
     // x -6..-3 and 1..4, z 2..4, the gap between them on x -2..0.
     static Valley DriftYard()  // ↳ Definiert DriftYard mit Rückgabetyp Valley

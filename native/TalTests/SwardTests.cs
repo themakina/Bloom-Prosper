@@ -71,8 +71,34 @@ static class SwardTests  // ↳ Kurzlauf Tal.Tests --rasen, auch im Kurzlauf --p
         land.Sward![spot.Index]=9;  // ↳ Unbekannte Mischung in einem veränderten Spielstand.
         Check(!land.Valid,"Unbekannte Mischung abgewiesen");  // ↳ Der Spielstand nennt nur bekannte Werte.
         land.Sward![spot.Index]=2;  // ↳ Zurück zum gültigen Stand.
+        var (touched,round,stripped)=Strokes(spot);  // ↳ Dieselben Arbeiten mit dem runden Wiesenpinsel auf einem neuen Hof.
         Console.WriteLine($"OK ANSAAT · 9 m² Grasnarbe abgetragen, kahl nach 6 Nächten · Spielrasen für {Euro.Show(2.70m)} nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat · " +  // ↳ Kennzeichnet die bestandene Probe, eindeutig neben OK RASEN der Mahd.
             $"aufgelaufen nach einer Nacht, geschlossen nach {nights} Nächten und mähbar · Spielrasen hält Tritt besser als Wiese · Schattenrasen im Halbschatten {shadeHalf} gegen {playHalf} je Nacht" +
-            (dark.Length>0?" · dunkle Stelle ohne Saat":"")+" · jeder Schritt geladen");  // ↳ Nennt den dunklen Meter nur, wenn es ihn gibt.
+            (dark.Length>0?" · dunkle Stelle ohne Saat":"")+$" · runder Pinsel Ø 3 m: {round} von {touched} berührten Metern zur Hälfte gedeckt, abgetragen und für {Euro.Show(stripped)} besät · jeder Schritt geladen");  // ↳ Nennt den dunklen Meter nur, wenn es ihn gibt.
     }  // ↳ Ende von Run
+
+    // BP-035.05 mit dem runden Wiesenpinsel: Die Spur kommt in Zehntelmetern, Narbe und Saat ändern ganze Meter. Ein Meter zählt,
+    // wenn die Spur ihn mindestens zur Hälfte deckt. Liefert berührte Meter, geänderte Meter und den Saatpreis für das Protokoll.
+    static (int touched,int round,decimal price) Strokes(Cell spot){  // ↳ Neuer Hof, damit die Probe oben unberührt bleibt.
+        var v=Valley.Create(263);v.F.Money=100;v.F.Weather="sun";decimal cash=v.F.Money;  // ↳ Derselbe Hof wie oben, die Stelle ist dort freie Wiese.
+        var centre=new Cell(spot.X*FieldBrush.FineScale+FieldBrush.FineScale/2,spot.Z*FieldBrush.FineScale+FieldBrush.FineScale/2);  // ↳ Pixel in der Mitte des Meters.
+        var corner=new Cell(spot.X*FieldBrush.FineScale,spot.Z*FieldBrush.FineScale);  // ↳ Pixel an der Ecke zwischen vier Metern.
+        var thin=v.InspectSwardStroke(FieldBrush.LawnTrail(corner,corner,0),"strip",out var none);  // ↳ Kreis mit 1 m Durchmesser auf der Ecke deckt jeden Meter nur zu einem Viertel.
+        Check(!thin.Ok&&none.Count==0&&thin.Message.Contains("zur Hälfte"),"Schmale Spur auf der Meterkante · "+thin.Message);  // ↳ Ändert nichts und nennt den Grund.
+        var trace=FieldBrush.LawnTrail(centre,centre,1).ToList();  // ↳ Ein Klick mit 3 m Durchmesser.
+        var counts=trace.GroupBy(FieldBrush.Metre).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Pixel je berührtem Meter.
+        var half=counts.Where(c=>c.Value>=FieldBrush.MinFinePixels).Select(c=>c.Key).ToHashSet();  // ↳ Meter, die die Spur zur Hälfte deckt.
+        var look=v.InspectSwardStroke(trace.Concat(trace),"strip",out var marked);  // ↳ Zweimal überstrichen zählt einmal.
+        Check(look.Ok&&marked.ToHashSet().SetEquals(half)&&half.Count<counts.Count&&half.Contains(spot)&&look.Message.StartsWith($"{half.Count} m² ")&&marked.All(p=>v.SwardAt(p)==0),  // ↳ Nur die Vorschau, der Hof bleibt gleich.
+            "Vorschau der runden Spur · "+look.Message);  // ↳ Nennt die Meldung bei Abweichung.
+        Yes(v.TendSwardStroke(trace,"strip"));v=Read(v);  // ↳ Abtragen und laden.
+        Check(half.All(p=>v.SwardAt(p)==Valley.BareSward&&v.FloraAt(p).Height==0)&&counts.Keys.Except(half).All(p=>v.SwardAt(p)==0&&v.FloraAt(p).Height>0)&&v.F.Money==cash,  // ↳ Kaum berührte Meter bleiben Wiese.
+            "Abgetragen nur zur Hälfte gedeckte Meter");  // ↳ Nennt den Schritt bei Abweichung.
+        Yes(v.TendSwardStroke(trace,"spiel"));v=Read(v);  // ↳ Dieselbe Spur besäen und laden.
+        decimal price=half.Count*Valley.LawnMixFor("spiel")!.Price;  // ↳ Saat genau für die geänderten Meter.
+        Check(half.All(p=>v.SwardAt(p)==2)&&v.F.Money==cash-price,"Runde Ansaat · "+Euro.Show(cash-v.F.Money));  // ↳ Eine Zahlung für die ganze Spur.
+        var big=Enumerable.Range(0,330).SelectMany(z=>Enumerable.Range(0,330).Select(x=>new Cell(x,z)));  // ↳ 1.089 m² in Zehntelmetern.
+        Check(v.InspectSwardStroke(big,"strip",out _).Message.Contains("1.024"),"Grenze eines Entwurfs");  // ↳ Dieselbe Grenze wie beim Mähen.
+        return (counts.Count,half.Count,price);  // ↳ Zahlen für die Protokollzeile.
+    }  // ↳ Ende von Strokes
 }  // ↳ Ende von SwardTests

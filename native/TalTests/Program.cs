@@ -24,6 +24,7 @@ if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.L
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
 if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
 if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und Rasen ansäen (BP-035.05, 035.18, 035.52, 035.53).
+if(args is ["--maehspur"]){HabitatTests.StrokeTests();return;}  // ↳ Runder Mähpinsel mit Fläche aus Zehntelmetern (BP-046.03).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();EnterpriseTests.PartialCover();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers sowie die Versicherungserstattung beim Roden nach Teilernte prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
 if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.

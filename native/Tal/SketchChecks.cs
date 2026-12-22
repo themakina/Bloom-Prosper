@@ -45,23 +45,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var f in BrushClick(mowing?"Rasen mähen":"Beete"))yield return f;  // ↳ Wählt den Pinsel über die sichtbare Oberfläche.
         if(!mowing)foreach(var f in BrushClick("Meterpinsel"))yield return f;  // ↳ Prüft getrennte Meterstücke auf dem gewählten Raster.
         var hud=Ui.ButtonCentre("Radierer");  // ↳ Überschreitet ein aktives Bedienelement ohne neuen Tastendruck.
-        BrushEvent(BrushPoint(0,0),true);yield return 0;  // ↳ Beginnt den ersten Abschnitt.
-        BrushEvent(BrushPoint(1,0));yield return 0;  // ↳ Markiert zwei benachbarte Meter.
+        Vector2 At(int x,int z)=>mowing?BrushPoint(10*x+5,10*z+5,FieldBrush.FineScale):BrushPoint(x,z);  // ↳ Der runde Mähpinsel trifft die Pixelmitte im jeweiligen Meter (BP-046.03).
+        BrushEvent(At(0,0),true);yield return 0;  // ↳ Beginnt den ersten Abschnitt.
+        BrushEvent(At(1,0));yield return 0;  // ↳ Markiert zwei benachbarte Meter.
         BrushEvent(hud);yield return 0;  // ↳ Unterbricht die Spur im Bedienfeld.
-        BrushEvent(BrushPoint(3,0));yield return 0;  // ↳ Setzt hinter einer freien Zelle wieder an.
-        BrushEvent(BrushPoint(4,0));yield return 0;  // ↳ Ergänzt den zweiten Abschnitt.
-        BrushEvent(BrushPoint(4,0),false);yield return 0;  // ↳ Beendet beide Teilstücke als einen Strich.
-        Cell[] expected=[new(0,0),new(1,0),new(3,0),new(4,0)];  // ↳ Die Mitte unter dem übersprungenen Bereich muss frei bleiben.
+        BrushEvent(At(3,0));yield return 0;  // ↳ Setzt hinter einer freien Zelle wieder an.
+        BrushEvent(At(4,0));yield return 0;  // ↳ Ergänzt den zweiten Abschnitt.
+        BrushEvent(At(4,0),false);yield return 0;  // ↳ Beendet beide Teilstücke als einen Strich.
+        Cell[] expected=mowing?FieldBrush.LawnTrail(new(5,5),new(15,5),0).Concat(FieldBrush.LawnTrail(new(35,5),new(45,5),0))  // ↳ Zwei runde Teilspuren mit Ø 1 m.
+            .Where(p=>V.MeadowAllowed(FieldBrush.Metre(p))).ToArray():[new(0,0),new(1,0),new(3,0),new(4,0)];  // ↳ Die Mitte unter dem übersprungenen Bereich muss frei bleiben.
+        Must(!mowing||!expected.Any(p=>p.X is >20 and <30),"Keine Brücke über den Meter unter dem Bedienfeld");  // ↳ Zwischen beiden Teilspuren bleibt die Wiese frei.
         bool Intact()=>Draft!=null&&Draft.ToHashSet().SetEquals(expected)&&!Eraser&&!pressWorld&&!V.Busy;  // ↳ Prüft auch versehentliches Umschalten und Buchen.
         Must(Intact(),Tool+" behält nach dem Bedienfeld beide Stücke ohne Brücke");  // ↳ Weder Verwerfen noch Durchzeichnen ist zulässig.
-        BrushEvent(BrushPoint(2,1),true);yield return 0;  // ↳ Beginnt einen weiteren Zug neben der fertigen Spur.
+        BrushEvent(At(2,1),true);yield return 0;  // ↳ Beginnt einen weiteren Zug neben der fertigen Spur.
         BrushEvent(hud);yield return 0;  // ↳ Verlässt die Welt erneut.
         BrushEvent(hud,false);yield return 0;  // ↳ Verwirft den neuen Zug beim Loslassen über dem Fenster.
         Must(Intact(),Tool+" verwirft am Bedienfeld nur den neuen Strich");  // ↳ Schützt die vorherige Auswahl.
-        BrushEvent(BrushPoint(2,1),true);yield return 0;  // ↳ Beginnt den unabhängigen Tastaturabbruch.
-        BrushEvent(BrushPoint(3,1));yield return 0;  // ↳ Zieht eine Strecke über freie Wiese.
+        BrushEvent(At(2,1),true);yield return 0;  // ↳ Beginnt den unabhängigen Tastaturabbruch.
+        BrushEvent(At(3,1));yield return 0;  // ↳ Zieht eine Strecke über freie Wiese.
         KeyPress(Key.Escape);yield return 0;  // ↳ Bricht während der gehaltenen Maustaste ab.
-        BrushEvent(BrushPoint(3,1),false);yield return 0;  // ↳ Das spätere Loslassen darf den Zug nicht reaktivieren.
+        BrushEvent(At(3,1),false);yield return 0;  // ↳ Das spätere Loslassen darf den Zug nicht reaktivieren.
         Must(Intact(),Tool+" schützt nach Escape die fertigen Teilstücke");  // ↳ Vergleicht unveränderte Zellen nach beiden Abbruchwegen.
     }  // ↳ Ende von BrushCrossing
     IEnumerable<int> BrushWidthInput(){  // ↳ Prüft die erste Weltbewegung direkt nach einer Zahleneingabe.
@@ -481,21 +484,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.GuideTopic=="nature"&&Ui.ToolHelp("nature").Risk.Contains("Blühsaum"),"F1 erklärt den Mähpinsel am Werkzeug");  // ↳ Prüft „F1 erklärt den Mähpinsel am Werkzeug“.
         KeyPress(Key.Escape);yield return 0;  // ↳ Prüft „Der Einstieg ist der freie Mähpinsel“.
         Hit("Pinsel größer");yield return 0;Hit("Pinsel größer");yield return 0;  // ↳ Wählt „Pinsel größer“ und lässt die Ansicht aktualisieren.
-        Plot(2,2);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
-        Must(Draft!=null&&Draft.ToHashSet().SetEquals(circle)&&!V.Busy,"Vorschau der runden Mähfläche");  // ↳ Prüft „Vorschau der runden Mähfläche“.
-        Hit("Pinsel kleiner");yield return 0;Hit("Pinsel kleiner");yield return 0;  // ↳ Wählt „Pinsel kleiner“ und lässt die Ansicht aktualisieren.
-        Hit("Radierer");yield return 0;Plot(2,2);yield return 0;  // ↳ Wählt „Radierer“ und lässt die Ansicht aktualisieren.
-        var spared=V.FloraAt(new(2,2));  // ↳ Ermittelt spared für PaintChecks.
+        var mid=new Cell(25,25);var tap=BrushPoint(mid.X,mid.Z,FieldBrush.FineScale);  // ↳ Pixelmitte im Meter (2,2), unabhängig von Rundungen am Metergitter.
+        BrushEvent(tap,true);yield return 0;BrushEvent(tap,false);yield return 0;  // ↳ Ein Tupfer mit Ø 5 m.
+        var disc=FieldBrush.LawnTrail(mid,mid,2).Where(p=>V.MeadowAllowed(FieldBrush.Metre(p))).ToHashSet();int full=LawnPixels;  // ↳ Echter Kreis in Zehntelmetern (BP-046.03).
+        Must(Draft!=null&&Draft.ToHashSet().SetEquals(disc)&&full==disc.Count(p=>V.FloraAt(FieldBrush.Metre(p)).Cuttable)&&full>1900&&!V.Busy,"Vorschau der runden Mähfläche · "+Valley.MownArea(full));  // ↳ Rund 19,6 m² statt 13 Meterquadraten.
+        Hit("Pinsel kleiner");yield return 0;  // ↳ Ø 3 m für den Radierer.
+        Hit("Radierer");yield return 0;BrushEvent(tap,true);yield return 0;BrushEvent(tap,false);yield return 0;  // ↳ Radiert die Mitte in derselben runden Form aus.
+        var rim=disc.Except(FieldBrush.LawnTrail(mid,mid,1)).ToHashSet();var metres=rim.Select(FieldBrush.Metre).Where(c=>V.FloraAt(c).Cuttable).ToHashSet();  // ↳ Übrig bleibt ein Ring, der Meter (2,2) ist ganz frei.
+        var spared=V.FloraAt(new(2,2));int edgeHeight=V.FloraAt(new(2,0)).Height;int area=LawnPixels;  // ↳ Bewuchs der Mitte und am Ringrand vor dem Schnitt.
+        Must(Draft!=null&&Draft.ToHashSet().SetEquals(rim)&&!metres.Contains(new(2,2))&&area<full,"Mitte ausradiert · "+Valley.MownArea(area));  // ↳ Die Fläche sinkt um die ausradierten Pixel.
         Hit("Jetzt mähen");yield return 0;  // ↳ Wählt „Jetzt mähen“ und lässt die Ansicht aktualisieren.
-        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals(circle.Except([new Cell(2,2)])),"Mähauftrag mit freiem Zentrum");  // ↳ Prüft „Mähauftrag mit freiem Zentrum“.
+        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals(metres)&&V.Player.Jobs.Sum(Valley.MowingPixels)==area,"Mähauftrag mit freiem Zentrum");  // ↳ Halte und Fläche stimmen mit der Vorschau überein.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
-        Must(V.FloraAt(new(2,2))==spared&&V.FloraAt(new(0,0)).Height>23&&V.FloraAt(new(2,0)).Height==23,"Nur der gezeichnete Ring wurde gekürzt");  // ↳ Prüft „Nur der gezeichnete Ring wurde gekürzt“.
+        Must(V.FloraAt(new(2,2))==spared&&V.FloraAt(new(0,0)).Height>23&&V.FloraAt(new(2,0)).Height<edgeHeight,"Nur der gezeichnete Ring wurde gekürzt");  // ↳ Mitte unberührt, Ringrand anteilig gekürzt.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
         Must(V.Order("hoe",new(0,0)).Ok,"Beet neben der Wiese");Drain();yield return 0;  // ↳ Prüft „Beet neben der Wiese“.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
         Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Blühsaum");yield return 0;  // ↳ Wählt „Mehr“ und lässt die Ansicht aktualisieren.
-        Plot(2,1,2,0);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
-        Must(Spared.SequenceEqual([new Cell(2,1)])&&RoadPreview.Count==2&&!V.Busy,"Goldener Rand und zwei Meter freie Wiese");  // ↳ Prüft „Goldener Rand und zwei Meter freie Wiese“.
+        BrushEvent(BrushPoint(25,15,FieldBrush.FineScale),true);yield return 0;BrushEvent(BrushPoint(45,15,FieldBrush.FineScale),false);yield return 0;  // ↳ Zieht die runde Spur von Meter (2,1) nach (4,1).
+        Must(Spared.ToHashSet().SetEquals([new Cell(2,1),new Cell(2,2)])&&RoadPreview.Contains(new(3,1))&&RoadPreview.Contains(new(4,1))&&!V.Busy,"Goldener Rand und freie Wiese daneben");  // ↳ Der Saum neben dem Beet bleibt, außen wird gemäht.
         Hit("Mähstrich zurück");yield return 0;Must(Draft==null,"Mähstrich vollständig rückgängig");  // ↳ Wählt „Mähstrich zurück“ und lässt die Ansicht aktualisieren.
         Hit("Mähstrich wiederholen");yield return 0;Hit("Jetzt mähen");Drain();yield return 0;  // ↳ Wählt „Mähstrich wiederholen“ und lässt die Ansicht aktualisieren.
         Must(V.FloraAt(new(2,1)).Flowers>46&&V.FloraAt(new(3,1)).Flowers==9,"Blühsaum bleibt am Beet erhalten");  // ↳ Prüft „Blühsaum bleibt am Beet erhalten“.
@@ -503,7 +510,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in FreeBuildChecks())yield return frame;  // ↳ Bedient die freien Baukanten und die versetzten Wegenden im Gesamtdurchlauf.
         foreach(var frame in RadiusChecks())yield return frame;  // ↳ Steuert die Schleife mit var frame in RadiusChecks())yield return frame;
         foreach(var frame in LocationChecks())yield return frame;  // ↳ Steuert die Schleife mit var frame in LocationChecks())yield return…
-        GD.Print("OK RUNDPINSEL · 13 m² Vorschau, 1 m² ausradiert, 12 m² nach Laden gemäht, Gras in der Mitte erhalten");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        GD.Print($"OK RUNDPINSEL · Ø 5 m mit {Valley.MownArea(full)} Vorschau, Mitte Ø 3 m ausradiert, {Valley.MownArea(area)} nach Laden anteilig gemäht, Gras in der Mitte erhalten");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
     }  // ↳ Ende von PaintChecks
     IEnumerable<int> RadiusChecks(){  // ↳ Prüft Kreisgeometrie, Kostengrenzen und das Ergebnis eines gebauten Bogens.
         LoadWorld(Valley.Create(263));  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
