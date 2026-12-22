@@ -79,10 +79,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Base=t.Base,Yield=6,Season=t.Season,Note=t.Note,WeeklyDemand=t.Key!="apple"}))  // ↳ Setzt Base auf t.Base
                 throw new InvalidOperationException(t.Name+" doppelt definiert");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
         Pasture.AddGoods(Content);  // ↳ Wolle, Garn, Ziegenmilch, Frischkäse und Joghurt der Weidetiere (BP-054.01), ohne Zufallszug in der Wochennachfrage.
+        Outskirts.AddGoods(Content);  // ↳ Wildkräuter, Waldfrüchte, Pilze und Bachfische aus dem Umland (BP-093.01), ohne Zufallszug in der Wochennachfrage.
         Atlas=PlantAtlas.Install(Content);  // ↳ Setzt Atlas auf PlantAtlas.Install(Content)
         Library=BloomContent.Load(Content,Atlas);  // ↳ Setzt Library auf BloomContent.Load(Content,Atlas)
     }  // ↳ Ende von Valley
-    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||Apiary.IsGood(key)||Pasture.IsGood(key)||key==Wildflower||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key);  // ↳ Hofware aus Teich, Stall, Bienenstand, Offenstall, Wiese, Obstgarten, Beet oder Küche.
+    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||Apiary.IsGood(key)||Pasture.IsGood(key)||key==Wildflower||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key)||Outskirts.IsGood(key);  // ↳ Hofware aus Teich, Stall, Bienenstand, Offenstall, Wiese, Obstgarten, Beet, Küche oder Umland.
     public FruitTree? Fruit(int id)=>S.Trees.Find(t=>t.Id==id);  // ↳ Fruit liefert S.Trees.Find(t=>t.Id==id)
     public static OrchardSpec? Variety(Site b)=>b.Cultivar is {} id?Library.Varieties[id].Orchard:null;  // ↳ Variety liefert je nach b.Cultivar is {} id entweder Library.Varieties… oder null
     public static string FruitName(string? id)=>id==null?"Apfelbaum":Library.Varieties[id].Name;  // ↳ FruitName liefert je nach id==null entweder "Apfelbaum" oder Library.Varieties…

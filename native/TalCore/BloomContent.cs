@@ -265,7 +265,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Apiary · "+k,"native/TalTests/ApiaryTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
                 continue;  // ↳ Weiter mit der nächsten Ware.
             }  // ↳ Ende der Imkereiwaren.
-            string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:k==Valley.Wildflower?["ware.bund"]:["tier."+k];  // ↳ Initialisiert links mit je nach plants.Profiles… entweder [p.Ref] oder book.Recipe(k)?…
+            string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:k==Valley.Wildflower?["ware.bund"]:Outskirts.Find(k) is {} wild?[wild.Ref]:["tier."+k];  // ↳ Waren aus dem Umland verweisen auf ihre Art im Pflanzenbuch oder auf ihre Tierkarte (BP-093.01).
             if(Pasture.IsGood(k)){  // ↳ Wolle, Garn, Milch und Käse haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
                 Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Pasture · "+k,"native/TalTests/PastureTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
                 continue;  // ↳ Weiter mit der nächsten Ware.
@@ -291,6 +291,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 "Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",[key],$"Kübel · {pot.Form} · {pot.Height} cm");  // ↳ Verweist auf die Art und beschreibt das Modell im Garten.
         }  // ↳ Ende der Kübelpflanzen.
         foreach(var p in Fishery.Species)Add("tier","tier."+p.Key,p.Name,"Fisch",p.Latin+" · Besatz "+Euro.Show(p.StockPrice),["bau.pond","ware."+p.Key],"Fishery · "+p.Key);  // ↳ Verarbeitet jedes p aus Fishery.Species
+        foreach(var w in Outskirts.Goods.Where(w=>w.Ref.StartsWith("tier.",StringComparison.Ordinal)))Add("tier",w.Ref,w.Name,"Wildfisch",w.Latin+" · Wildfang im Talbach mit Tageskarte",["ware."+w.Key],"Outskirts · "+w.Key);  // ↳ Bachforelle und Flussbarsch aus dem Umland (BP-093.01).
         foreach(var (k,v) in book.Buyers)Add("firma","firma."+k,v.Name,"Abnehmer",v.Story,v.Wants.Select(s=>"ware."+s).ToArray());  // ↳ Setzt Project fort
         foreach(var (group,id,view) in new[]{("netz","netz.pv","Refrigeration · Solardach"),("dienst","dienst.runde","Route · Transport")}){  // ↳ Setzt Project fort
             Live(Groups[group].Entries.Single(x=>x.Id==id),view);  // ↳ Ruft Live auf

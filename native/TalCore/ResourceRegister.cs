@@ -36,7 +36,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
     static string? Producer(ContentCard c)=>c.Category switch{  // ↳ Producer liefert den passenden Fall für c.Category
         "flora"=>"Anbau",  // ↳ Für "flora" gilt "Anbau"
         "rezept"=>c.Id=="rezept.kerze"?"Imkerei":"Hofküche",  // ↳ Kerzen zieht die Imkerei aus eigenem Wachs (BP-052.01), alle übrigen Rezepte gehören zur Hofküche.
-        "tier"=>c.Section switch{"Fisch"=>"Teich","Bestäuber"=>"Imkerei",_=>"Tierhaltung"},  // ↳ Fische stammen aus dem Teich, Honig und Wachs aus der Imkerei, übrige Tierwaren aus der Tierhaltung.
+        "tier"=>c.Section switch{"Fisch"=>"Teich","Wildfisch"=>"Umland","Bestäuber"=>"Imkerei",_=>"Tierhaltung"},  // ↳ Fische stammen aus dem Teich oder als Wildfang aus dem Umland (BP-093.01), Honig und Wachs aus der Imkerei, übrige Tierwaren aus der Tierhaltung.
         _=>null};  // ↳ Für _ gilt null
 
     static string Access(ContentCard card)=>card switch{  // ↳ Für Stufe acht muss die Karte eine erreichbare Aktion und einen eigenen Funktionsbeleg haben.
@@ -64,6 +64,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
                 origins=c.Links.Select(l=>lib.Cards.GetValueOrDefault(l)).Where(x=>x is {Playable:true})  // ↳ Setzt origins auf ein Array aus c.Links.Select(l=>lib.Cards…
                     .Select(x=>Producer(x!)).OfType<string>().Distinct().ToArray();  // ↳ Ergänzt die Argumente von c.Links.Select(l=>lib.Cards…
                 if(c.Key==Valley.Wildflower)origins=[..origins,"Wiese"];  // ↳ Wiesenblumen wachsen ohne Beet und Saat auf der eigenen Wiese (Wildflowers.cs).
+                if(Outskirts.IsGood(c.Key)&&!origins.Contains("Umland"))origins=[..origins,"Umland"];  // ↳ Wildkräuter, Beeren, Pilze und Wildfisch bringt der Streifzug aus dem Umland (Outskirts.cs).
                 sinks=new[]{  // ↳ Setzt sinks auf ein Array aus new[]{ good.Base>0?"Markt":null, book…
                     good.Base>0?"Markt":null,  // ↳ Verknüpft die Teilausdrücke mit >
                     book.Buyers.Values.Any(b=>b.Wants.Contains(c.Key))?"Abnehmer":null,  // ↳ Ruft Any auf

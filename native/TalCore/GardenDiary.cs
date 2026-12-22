@@ -53,6 +53,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Dasselbe gilt für die Wiesenblumen der eigenen Wiese (Wildflowers.cs), die ohne Beet und Saat wachsen.
         foreach(string key in TreeFruits.Select(t=>t.Key).Append(Wildflower)){f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);}  // ↳ Legt Preis, Tasche und Hauslager je Baumfrucht und für die Wiesenblumen an.
         StockApiary(f);  // ↳ Preis und Lagerplätze für Honig und Wachs gibt es auf jedem Hof, auch ohne Bienenstand.
+        Outskirts.Stock(f);  // ↳ Preis und Lagerplätze für die Waren aus dem Umland, auch vor dem ersten Streifzug (BP-093.01).
     }  // ↳ Ende von StartGarden
     // Crops and jars added to the catalogue after a save was written start empty in that save.
     internal static void AdoptCatalog(State state){  // ↳ Definiert die Aktion AdoptCatalog
@@ -67,6 +68,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);  // ↳ Ruft f.Market.TryAdd auf
         }  // ↳ Ende von Schleife über Atlas.Freshness.Keys.Concat…
         StockApiary(f);  // ↳ Ältere Spielstände erhalten Honig und Wachs leer und ohne Preisverlauf.
+        Outskirts.Stock(f);  // ↳ Ältere Spielstände erhalten die Waren aus dem Umland leer und ohne Preisverlauf (BP-093.01).
     }  // ↳ Ende von AdoptCatalog
     internal static void CheckDiary(State s){  // ↳ Definiert die Aktion CheckDiary
         var d=s.Diary!;  // ↳ Initialisiert d mit s.Diary!
