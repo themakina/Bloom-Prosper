@@ -209,6 +209,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Mark(WorldView.Grid(cursor)+Vector3.Up*.43f,lawn.Length>0?$"Mähen · {lawn.Length} m²":"Kein Schnitt",Pine,Milk,132);  // ↳ Ruft Mark auf
     }  // ↳ Ende von LawnMark
 
+    int traceShown=-1;List<System.Numerics.Vector2[]> traceLoops=[];HashSet<Cell> traceMetres=[];  // ↳ Umriss und Meter der beauftragten runden Mähspur.
     void PlacementMarkers(){  // ↳ Definiert die Aktion PlacementMarkers
         if(lawnKey.world!=null&&App.Tool!="mow"){lawnKey=default;lawn=[];}  // ↳ Führt den Zweig aus, wenn lawnKey.world!=null&&App.Tool!="mow"
         if(App.Drawing&&App.Draft!=null){SketchMarks();if(App.Nodes)DrawPoints();}  // ↳ Führt den Zweig aus, wenn App.Drawing&&App.Draft!=null
@@ -243,8 +244,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Outline(at,White,.08f);  // ↳ Ruft Outline auf
             }  // ↳ Ende von Bedingung V.At(c) is {} at&&at.Kind!…
         }  // ↳ Ende von Bedingung (App.Anchor!=null||!Covered…
-        if(App.Tool is "mow" or "mowbrush"&&!View.InCloseUp&&V.Player.Jobs.FirstOrDefault() is {Tool:"mow"} next)  // ↳ Führt den Zweig aus, wenn App.Tool is "mow" or "mowbrush"&&!View…
-            foreach(var p in Valley.MowingSquares(next))Boundary(p.X,p.Z,1,1,Ochre,.07f,1.4f,.12f);  // ↳ Verarbeitet jedes p aus Valley.MowingSquares(next)
+        if(App.MowTrace.Pixels.Count>0&&(App.MowTrace.Owner!=V||!V.Player.Jobs.Any(j=>j.Tool=="mow"))){App.MowTrace.Pixels.Clear();traceShown=-1;}  // ↳ Nach der letzten Mahd oder nach dem Laden gilt die gemerkte Spur nicht mehr, der Umriss entsteht beim nächsten Auftrag neu.
+        if(App.Tool is "mow" or "mowbrush"&&!View.InCloseUp&&V.Player.Jobs.FirstOrDefault() is {Tool:"mow"} next){  // ↳ Zeigt die laufende Mahd.
+            bool traced=App.MowTrace.Pixels.Count>0;  // ↳ Mindestens eine runde Spur wartet noch auf ihre Halte.
+            if(traced){  // ↳ Die ganze Spur bleibt bis zum letzten Halt als ein runder Umriss stehen, ohne gerade Schnittkanten der Halte (BP-046.03).
+                if(traceShown!=App.MowTrace.Pixels.Count){traceShown=App.MowTrace.Pixels.Count;traceLoops=FieldBrush.Outline(App.MowTrace.Pixels);traceMetres=App.MowTrace.Pixels.Select(FieldBrush.Metre).ToHashSet();}  // ↳ Die Spur wächst nur durch weitere Aufträge, daher genügt ihre Größe als Merkmal für die Neuberechnung.
+                foreach(var loop in traceLoops)GroundLoop(loop,Ochre,false);  // ↳ Schmale Linie ohne Schatten, wie bisher zurückhaltend.
+            }  // ↳ Ende der runden Spur.
+            if(!traced||!Valley.MowingSquares(next).Any(traceMetres.Contains))  // ↳ Rechteck und ältere Spielstände mähen ganze Meter.
+                foreach(var p in Valley.MowingSquares(next))Boundary(p.X,p.Z,1,1,Ochre,.07f,1.4f,.12f);  // ↳ Zeigt deren nächsten Halt wie bisher als Meterfelder.
+        }  // ↳ Ende der laufenden Mahd.
         if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("retreat" or "morning" or "route"))  // ↳ Führt den Zweig aus, wenn (App.Tool=="hoe"||App.Tool=…
             foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))  // ↳ Verarbeitet jedes pending aus V.Player.Jobs.Where(j=>j.Tool=="hoe")
                 if(pending.Form is {} form)MarkForm(form,Ochre,.18f,1.7f,pending.Raised);  // ↳ Ruft MarkForm auf, falls pending.Form is {} form

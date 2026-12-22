@@ -599,6 +599,21 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie kahle Erde und junge Saat im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
 
+### Runder Mähpinsel mit Fläche aus Zehntelmetern
+
+**Kern.** `OK MÄHSPUR` aus dem [Kern](../../native/TalTests/HabitatTests.cs) zählt die runde Pinselspitze im Zehn-Zentimeter-Raster: Ø 1 m ergibt 0,81 m², Ø 3 m 7,09 m² und Ø 9 m 63,61 m². Ein Strich deckt in beide Richtungen dieselben Pixel, außerhalb der Karte keine. Auf hohem Gras liefern Vorschau und Auftrag für einen Klick mit Ø 3 m dieselbe Fläche. Jeder angeschnittene Meter trägt seinen Anteil in `TaskOrder.Share`, die Arbeitszeit folgt der Fläche, ein Anteil über 99 macht den Spielstand ungültig. Nach Laden und Arbeit ist die Mitte ganz gemäht, ein angeschnittener Randmeter nur anteilig, der Nachbar außerhalb unverändert. Ganze Meter ergeben dieselben Aufträge wie der bisherige Meterpinsel.
+
+**Bedienung.** `OK RUNDPINSEL` aus dem [Spiel](../../native/Tal/SketchChecks.cs) klickt mit Ø 5 m auf die Wiese und liest 19,61 m² neben der Pinselgröße. Danach radiert die Probe die Mitte mit Ø 3 m aus und mäht. Fläche und Halte stimmen mit der Vorschau überein. Nach dem Laden ist die Mitte ungeschnitten, der Ring kürzer und ein Randmeter nur anteilig. `OK BLÜHSAUM` und im vollen Clientlauf `OK PINSELWAHL` malen getrennte Striche und den Saum mit derselben runden Spur.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --maehspur
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-gestalten
+```
+
+Eine einmalige Sichtprüfung in der Cloud zeigte Vorschau, laufende Mahd und gemähtes Gras ohne Meterquadrate, ein automatischer Bildvergleich fehlt. Unter Windows ist dieser Stand weder gebaut noch gestartet. Die persönliche Abnahme steht aus.
+
 ### Talgeschichte mit Kapiteln und Anliegen
 
 **Katalog.** Der [Kern](../../native/TalTests/StoryTests.cs) liest [Talgeschichte.psv](../../native/TalCore/Talgeschichte.psv) mit zwölf Kapiteln und 36 Anliegen und die Wertung Nachbarschaft mit fünf Stufen und 20 Ansehen. Die Hofchronik hat damit 122 Auszeichnungen in 34 Wertungen und höchstens 418 Ansehen. Jedes Anliegen hat einen Weg zu einem Eintrag unter „Möglichkeiten am Hof“, auf einem neuen und einem älteren Hof, ohne den Spielstand zu verändern. Ein Hof, auf dem die Geschichte nicht eingeschaltet ist, bleibt nach Speichern und Laden bytegleich. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --geschichte`.

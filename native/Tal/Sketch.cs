@@ -22,8 +22,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Draft==null)return;  // ↳ Beendet den Aufruf, falls Draft==null
         if(ShapeError!=""){Tell(ShapeError);return;}  // ↳ Führt den Zweig aus, wenn ShapeError!=""
         bool first=Tool=="hoe"&&V.F.Tiles.Count==0&&!V.Player.Jobs.Any(j=>j.Tool=="hoe");  // ↳ Vor dem Auftrag: Noch kein Beet und keines in Arbeit (BP-136.07).
-        bool ok=Tool=="mowbrush"?Act(TurfMode==""?V.MowBrush(Draft,LeaveMargin):V.TendSward(Draft,TurfMode)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
+        var trace=FineLawn?Draft:null;  // ↳ Die bestätigte Mähspur bleibt für die Anzeige der Halte erhalten.
+        bool ok=Tool=="mowbrush"?Act(FineLawn?V.MowStroke(Draft,LeaveMargin):V.TendSward(Draft,TurfMode)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
             Act(V.BuildLine(Plan,PrecisePath?[]:Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers,ArcFor(Draft),MergeOffer),true);  // ↳ Baut die Strecke, mit „Einmünden“ samt ganz belegtem gemeinsamem Feld (BP-015.01).
+        if(ok&&trace!=null){if(MowTrace.Owner!=V)MowTrace=(V,[]);MowTrace.Pixels.UnionWith(trace);}  // ↳ Laufende Halte zeigen den Umriss aller beauftragten Spuren statt ganzer Meterquadrate.
         if(ok){ResetDrawing();Eraser=false;}  // ↳ Leert nur den erfolgreich bestätigten Entwurf und beendet das Radieren.
         if(ok&&first)Ui.FirstBedOrdered();  // ↳ Der Lernweg zeigt das erste Beet aus der Nähe.
     }  // ↳ Ende von ConfirmStroke
@@ -51,6 +53,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende von FlipBend
     internal bool Drawing=>LaneTool||Tool is "hoe" or "mowbrush";  // ↳ Drawing liefert LaneTool||Tool is "hoe" or "mowbrush"
     internal bool FineBed=>Tool=="hoe"&&Layout==PlotStyle.FinePaint;  // ↳ Ein feiner Entwurf verwendet durchgehend Zehntelmeter.
+    internal bool FineLawn=>Tool=="mowbrush"&&TurfMode=="";  // ↳ Der runde Mähpinsel malt in Zehntelmetern, Abtragen und Ansaat bleiben bei ganzen Metern (BP-046.03).
+    internal bool FinePixels=>FineBed||FineLawn;  // ↳ Beide Pinsel lesen den Zeiger auf zehn Zentimeter genau.
+    internal int LawnPixels {get;private set;}  // ↳ Zehntelmeter, die der Mähauftrag tatsächlich kürzt; 100 ergeben einen Quadratmeter.
+    internal IReadOnlyList<Cell> LawnPreview {get;private set;}=[];  // ↳ Alle Pixel der sichtbaren Mähspur einschließlich bereits kurzer Stellen.
+    internal int LawnRevision {get;private set;}  // ↳ Zählt jede neue Mähspur, damit die Umrisslinie nur bei Änderungen neu entsteht.
+    void ClearLawn(){if(LawnPreview.Count==0&&LawnPixels==0)return;LawnPreview=[];LawnPixels=0;LawnRevision++;}  // ↳ Leert die Mähspur und zählt weiter, sonst bliebe der alte Umriss nach dem Auftrag stehen.
+    internal (Valley? Owner,HashSet<Cell> Pixels) MowTrace=(null,[]);  // ↳ Beauftragte Mähspuren dieses Hofs bis zum letzten Halt, nur zur Anzeige und nicht gespeichert.
     internal bool PaintBed=>Tool=="hoe"&&Layout is PlotStyle.Paint or PlotStyle.FinePaint or PlotStyle.InkBed;  // ↳ Beide Pinsel erlauben getrennte Striche und Korrekturen.
     internal int FineRadius {get;private set;}  // ↳ Radius in Zehntelmetern, unabhängig von der Mähbreite.
     internal Cell? FineHover {get;private set;}  // ↳ Der genaue Zielpunkt innerhalb der normalen Meterzelle.
@@ -82,8 +91,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal bool Eraser,LeaveMargin;  // ↳ Merkt Werkzeug und Pflanzenschutz für die nächsten Striche.
     internal string TurfMode="";  // ↳ Leer mäht, "strip" trägt die Grasnarbe ab, ein Mischungsschlüssel sät Rasen (BP-035.05).
     internal void SetTurf(string mode){  // ↳ Wechselt die Arbeit des Wiesenpinsels, der Entwurf bleibt stehen.
-        TurfMode=mode;if(mode!="")LeaveMargin=false;NoteTime=0;lastStroke=null;UpdateDraft();  // ↳ Der Blühsaum gilt nur beim Mähen, die Vorschau rechnet neu.
+        if(pressWorld)return;  // ↳ Ein laufender Strich behält sein Raster.
+        bool fine=FineLawn;TurfMode=mode;  // ↳ Merkt das bisherige Raster vor dem Wechsel.
+        if(fine!=FineLawn&&Draft!=null){  // ↳ Mähen malt in Zehntelmetern, Abtragen und Ansaat in Metern.
+            // Ein Meter gilt beim Wechsel zu Abtragen oder Ansaat als markiert, wenn die Spur mindestens die Hälfte bedeckt.
+            Draft=fine?Draft.GroupBy(FieldBrush.Metre).Where(g=>g.Count()>=FieldBrush.MinFinePixels).Select(g=>g.Key).ToList():  // ↳ Rechnet die Mähspur in ganze Meter um.
+                Draft.SelectMany(Pixels).ToList();  // ↳ Ein ganzer Meter wird zu seinen 100 Pixeln.
+            if(Draft.Count==0)Draft=null;  // ↳ Eine zu schmale Spur ergibt keinen ganzen Meter.
+            redo=null;ClearPoints();  // ↳ Rücknahmen in der anderen Einheit gelten nicht mehr.
+        }  // ↳ Ende der Umrechnung.
+        if(mode!="")LeaveMargin=false;NoteTime=0;lastStroke=null;UpdateDraft();  // ↳ Der Blühsaum gilt nur beim Mähen, die Vorschau rechnet neu.
     }  // ↳ Ende von SetTurf
+    static IEnumerable<Cell> Pixels(Cell metre){  // ↳ Alle 100 Zehntelmeter eines Wiesenmeters.
+        for(int z=0;z<FieldBrush.FineScale;z++)for(int x=0;x<FieldBrush.FineScale;x++)  // ↳ Zeilenweise innerhalb des Meters.
+            yield return new(metre.X*FieldBrush.FineScale+x,metre.Z*FieldBrush.FineScale+z);  // ↳ Gleiche Zuordnung wie FieldBrush.Metre.
+    }  // ↳ Ende der Pixelliste.
     internal List<Cell> Spared=[];  // ↳ Markiert ausgelassene Wiese am Beetrand.
     internal void ToggleMargin(){  // ↳ Definiert die Aktion ToggleMargin.
         LeaveMargin=!LeaveMargin;NoteTime=0;UpdateDraft();  // ↳ Setzt LeaveMargin auf !LeaveMargin;NoteTime=0;UpdateDraf…
@@ -129,6 +151,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
         ArcPreview=null;bendEnds=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";MergeOffer=false;MergeFields=[];  // ↳ Ein neuer Zug übernimmt weder Koordinaten noch das Angebot zum Einmünden seines Vorgängers.
+        ClearLawn();  // ↳ Auch die runde Mähspur beginnt leer.
     }  // ↳ Ende von ResetDrawing
     bool CancelDrawing()  // ↳ Definiert CancelDrawing mit Rückgabetyp bool
     {  // ↳ Beginn von CancelDrawing
@@ -165,7 +188,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     void EndEarthStroke(){  // ↳ Trennt die vorläufige Spur vom zuletzt bestätigten Entwurf.
         samples.Clear();earthTrail=null;Drag=null;pressWorld=interrupted=false;UpdateEarth(Selection);  // ↳ Kein Auftrag bei Abbruch.
     }  // ↳ Ende der Geländeauswahl.
-    IEnumerable<Cell> Stamp(Cell centre)=>FineBed?FieldBrush.FineDisc(centre,FineRadius):FieldBrush.Disc(centre,BrushRadius);  // ↳ Vorschau und Markierung nutzen dieselbe Spitze.
+    IEnumerable<Cell> Stamp(Cell centre)=>FineBed?FieldBrush.FineDisc(centre,FineRadius):FineLawn?FieldBrush.LawnTrail(centre,centre,BrushRadius):FieldBrush.Disc(centre,BrushRadius);  // ↳ Vorschau und Markierung nutzen dieselbe Spitze, beim Mähen einen echten Kreis.
     void Sample(Cell? p,bool blocked){  // ↳ Ausschließlich echte Eingabeereignisse ändern den Strich.
         if(!pressWorld)return;
         if(PrecisePath){TrackLane(blocked);return;}  // ↳ Die Strecke behält ihre genaue Lage und alle Zwischenpunkte.
@@ -176,7 +199,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             return;  // ↳ Höhen und Beeterde bleiben getrennt.
         }  // ↳ Ende des Geländepinsels.
         if((!Drawing&&Tool!="zones")||!free)return;  // ↳ Freie Formen zeichnen, feste Formen nur aufziehen.
-        if(FineBed)p=FineHover;  // ↳ Schon Bewegungen innerhalb eines Meters zählen.
+        if(FinePixels)p=FineHover;  // ↳ Schon Bewegungen innerhalb eines Meters zählen.
         if(p==null||blocked){interrupted=true;return;}  // ↳ Keine Eingabe unter einer Karte.
         bool resume=RoundBrush&&interrupted;  // ↳ Bei der Rückkehr auf die Wiese einen eigenen Abschnitt beginnen.
         if(resume){interrupted=false;lastStroke=null;}  // ↳ Die sichtbaren Abschnitte bleiben zusammen rückgängig zu machen.
@@ -184,7 +207,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(RoundBrush){  // ↳ Beet- und Mähspuren schließen Lücken bei schneller Bewegung.
             if(samples.Count==0)freshPaint.Clear();  // ↳ Ein neuer Strich beginnt unabhängig vom vorigen.
             var start=resume||samples.Count==0?p.Value:samples[^1];  // ↳ Fenster und Kartenränder nicht überbrücken.
-            foreach(var centre in FineBed?FieldBrush.FineSweep(start,p.Value):FieldBrush.Sweep(start,p.Value))  // ↳ Jeder Schritt liegt im gewählten Raster.
+            if(FineLawn)freshPaint.UnionWith(FieldBrush.LawnTrail(start,p.Value,BrushRadius));  // ↳ Der Kreis gleitet ohne Rasterstufen von Punkt zu Punkt.
+            else foreach(var centre in FineBed?FieldBrush.FineSweep(start,p.Value):FieldBrush.Sweep(start,p.Value))  // ↳ Jeder Schritt liegt im gewählten Raster.
                 freshPaint.UnionWith(Stamp(centre));  // ↳ Übermalte Pixel zählen nur einmal.
         }  // ↳ Ende des Pinselabdrucks.
         samples.Add(p.Value);  // ↳ Merkt den letzten echten Eingabepunkt.
@@ -208,7 +232,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             IEnumerable<Cell> paint=Drag==null?Stamp(here):freshPaint;  // ↳ Nach dem Ansetzen zählt nur die tatsächlich gezogene Spur.
             var marked=Draft??[];  // ↳ Ermittelt marked für Painted.
             if(Removing)return marked.Except(paint).ToList();  // ↳ Prüft die Bedingung (Removing)return marked.Except(paint).ToList();
-            if(Tool=="mowbrush")paint=paint.Where(c=>V.MeadowAllowed(c)&&(TurfMode!=""||V.FloraAt(c).Cuttable));  // ↳ Mähen nimmt nur hohes Gras, Abtragen und Ansaat jede freie Wiese, auch kahle Erde.
+            if(FineLawn){  // ↳ Die runde Mähspur bleibt auf der eigenen freien Wiese.
+                Dictionary<Cell,bool> meadow=[];  // ↳ Prüft jeden Meter nur einmal statt jedes seiner 100 Pixel.
+                paint=paint.Where(c=>{var m=FieldBrush.Metre(c);if(!meadow.TryGetValue(m,out bool ok))meadow[m]=ok=V.MeadowAllowed(m);return ok;});  // ↳ Kurzes Gras bleibt Teil der Spur, gemäht wird nur hohes (Kern zählt nach).
+            }  // ↳ Ende der Mähspur.
+            else if(Tool=="mowbrush")paint=paint.Where(c=>V.MeadowAllowed(c)&&(TurfMode!=""||V.FloraAt(c).Cuttable));  // ↳ Abtragen und Ansaat nehmen jede freie Wiese, auch kahle Erde.
             return marked.Union(paint).ToList();  // ↳ Liefert marked.Union(paint).ToList()
         }  // ↳ Ende von Painted
         var stroke=Shapes.Trail(Points(here));  // ↳ Initialisiert stroke mit Shapes.Trail(Points(here))
@@ -231,6 +259,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var old=Snapshot();  // ↳ Initialisiert old mit Snapshot()
         var next=Painted(end);  // ↳ Ermittelt next für FinishBrush.
         if(FineBed&&next.Count>FieldBrush.FineLimit){AbortBrush();Tell("Höchstens 4.096 Pixel pro Entwurf. Der letzte Strich wurde verworfen.");return;}  // ↳ Den bisherigen Entwurf behalten.
+        if(FineLawn&&next.Count>FieldBrush.LawnLimit){AbortBrush();Tell("Höchstens 1.024 m² pro Mähentwurf. Der letzte Strich wurde verworfen.");return;}  // ↳ Dieselbe Grenze wie im Kern, der bisherige Entwurf bleibt.
         bool unchanged=next.SequenceEqual(Draft??[]);  // ↳ Keine leere Änderung in die Rücknahme übernehmen.
         bool clearing=eraseStroke;  // ↳ Setzt clearing auf eraseStroke;
         pressWorld=false;Drag=null;samples.Clear();eraseStroke=false;interrupted=false;  // ↳ Setzt pressWorld auf false
@@ -269,20 +298,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Draft!=null&&Drag==null)cursor=Draft[^1];  // ↳ Nach dem Absetzen bleibt die gezeichnete Fläche sichtbar.
         if(RoundBrush&&Drag!=null&&samples.Count>0)cursor=samples[^1];  // ↳ Auch ohne schwebenden Mauszeiger die letzte echte Eingabe zeigen.
         if(!Drawing||cursor is not Cell here){  // ↳ Beim Verlassen auch den Vorschauvergleich zurücksetzen.
-            FinePreview=[];  // ↳ Entfernt nur die vorläufige Anzeige.
+            FinePreview=[];ClearLawn();  // ↳ Entfernt nur die vorläufige Anzeige.
             ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";MergeOffer=false;MergeFields=[];  // ↳ Ohne Strecke gibt es auch kein Angebot zum Einmünden, eine fertige Strecke kommt mit ihrem letzten Punkt nicht hierher.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !Drawing||cursor is not Cell…
         int people=0;  // ↳ Initialisiert people mit 0
         if(LaneTool&&Plan=="fence")  // ↳ Führt den Zweig aus, wenn LaneTool&&Plan=="fence"
             foreach(var a in V.S.People)people=HashCode.Combine(people,a.At,a.Next);  // ↳ Verarbeitet jedes a aus V.S.People
-        var cursorKey=PrecisePath&&Draft==null?InkCursor??here:here;  // ↳ Prüft die Vorschau bereits bei Bewegung innerhalb einer Meterzelle erneut.
+        var cursorKey=PrecisePath&&Draft==null?InkCursor??here:FineLawn&&Draft==null&&Drag==null?FineHover??here:here;  // ↳ Prüft die Vorschau bereits bei Bewegung innerhalb einer Meterzelle erneut.
         var key=(cursorKey,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
         if(key==lastStroke)return;  // ↳ Beendet den Aufruf, falls key==lastStroke
         lastStroke=key;  // ↳ Setzt lastStroke auf key
         MergeOffer=false;MergeFields=[];  // ↳ Angebot und Markierung gelten nur für die eben geprüfte Strecke, eine unveränderte Strecke behält beide.
         if(interrupted&&!RoundBrush){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Nur zusammenhängende Linien erfordern einen Neustart.
         if(Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn Tool=="mowbrush"
+            if(FineLawn){  // ↳ Die runde Spur misst Zehntelmeter statt Meterfelder (BP-046.03).
+                var trace=Drag==null&&Draft==null?(FineHover is Cell tip?Stamp(tip).ToList():[]):Painted(here);  // ↳ Vor dem Ansetzen zeigt die Vorschau genau den Kreis unter dem Zeiger.
+                var lawn=V.InspectStroke(trace,LeaveMargin,out RoadPreview,out Spared,out int covered);  // ↳ Dieselbe Prüfung wie beim Auftrag.
+                LawnPreview=trace;LawnPixels=covered;LawnRevision++;  // ↳ Die Fläche folgt Pixel für Pixel der Spur.
+                RoadOK=lawn.Ok;RoadHint=lawn.Message;  // ↳ Fläche und Halte oder der Sperrgrund.
+                return;  // ↳ Beendet die Vorschau der Mähspur.
+            }  // ↳ Ende der runden Mähspur.
+            ClearLawn();  // ↳ Abtragen und Ansaat zeigen ganze Meter.
             var check=TurfMode==""?V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared):V.InspectSward(Painted(here),TurfMode,out RoadPreview);  // ↳ Dieselbe Spur prüft Mähen, Abtragen oder Ansaat.
             if(TurfMode!="")Spared=[];  // ↳ Abtragen und Ansaat kennen keinen Blühsaum.
             RoadOK=check.Ok;RoadHint=check.Message;  // ↳ Setzt RoadOK auf check.Ok;RoadHint=check.Message;

@@ -447,12 +447,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Ruft World.Focus auf
         Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Mähpinsel");yield return 0;  // ↳ Löst „Mehr“ im Test aus
-        Plot(0,0,2,0);yield return 0;Plot(2,2);yield return 0;  // ↳ Ruft Plot auf
-        Must(!V.Busy&&Draft?.Count==4,"Mähvorschau");  // ↳ Prüft „Mähvorschau“
+        BrushEvent(BrushPoint(5,5,FieldBrush.FineScale),true);yield return 0;BrushEvent(BrushPoint(25,5,FieldBrush.FineScale),false);yield return 0;  // ↳ Runder Strich über die Meter (0,0) bis (2,0).
+        BrushEvent(BrushPoint(25,25,FieldBrush.FineScale),true);yield return 0;BrushEvent(BrushPoint(25,25,FieldBrush.FineScale),false);yield return 0;  // ↳ Getrennter Tupfer im Meter (2,2).
+        var lawn=FieldBrush.LawnTrail(new(5,5),new(25,5),0).Concat(FieldBrush.LawnTrail(new(25,25),new(25,25),0)).Where(p=>V.MeadowAllowed(FieldBrush.Metre(p))).ToHashSet();  // ↳ Beide Spuren in Zehntelmetern ohne Verbindung.
+        var mown=lawn.Select(FieldBrush.Metre).Where(c=>V.FloraAt(c).Cuttable).ToHashSet();int area=LawnPixels;  // ↳ Angeschnittene Meter und die tatsächlich überstrichene Fläche.
+        Must(!V.Busy&&Draft!=null&&Draft.ToHashSet().SetEquals(lawn)&&mown.IsSupersetOf([new(0,0),new(1,0),new(2,0),new(2,2)])&&!mown.Contains(new(2,1)),"Mähvorschau");  // ↳ Zwei getrennte runde Spuren.
         Hit("Jetzt mähen");yield return 0;  // ↳ Löst „Jetzt mähen“ im Test aus
-        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals([new(0,0),new(1,0),new(2,0),new(2,2)]),"Mähauftrag");  // ↳ Prüft „Mähauftrag“
+        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals(mown)&&V.Player.Jobs.Sum(Valley.MowingPixels)==area,"Mähauftrag");  // ↳ Halte und Fläche wie in der Vorschau.
         Drain();  // ↳ Ruft Drain auf
-        GD.Print("OK PINSELWAHL · zwei getrennte Striche, Abwahl, Rücknahme, drei Beete und vier markierte Quadratmeter Wiese");  // ↳ Gibt "OK PINSELWAHL · zwei getrennte… aus
+        GD.Print($"OK PINSELWAHL · zwei getrennte Striche, Abwahl, Rücknahme, drei Beete und {Valley.MownArea(area)} runde Mähspur auf der Wiese");  // ↳ Nennt die tatsächlich gemähte Fläche.
     }  // ↳ Ende von FormChecks
 
     IEnumerable<int> BedStyleChecks()  // ↳ Definiert BedStyleChecks mit Rückgabetyp IEnumerable<int>

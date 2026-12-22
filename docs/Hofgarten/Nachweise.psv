@@ -232,6 +232,7 @@ kuerbisdichte31|Tal/Crops.cs|Tal/ArtChecks.cs|Gartenblatt|OK BEETDECKUNG · pump
 freibeet31|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Formkern|OK FREIBEETE ·|FreeBeds
 kraut31|Core/Cultivation.cs|TalTests/HabitatTests.cs|Formkern|OK SCHNITTKRÄUTER ·|CutTests
 maehpinsel31|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHPINSEL ·|CutTests
+maehspur31|TalCore/FieldBrush.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHSPUR ·|StrokeTests
 kontur31|Tal/FreeBeds.cs|Tal/GardenChecks.cs|Pinselspiel|OK BEETKONTUR ·|FormChecks
 pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Pinselspiel|OK PINSELWAHL ·|FormChecks
 

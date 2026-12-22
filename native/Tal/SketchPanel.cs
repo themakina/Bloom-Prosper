@@ -39,10 +39,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.FineHover is Cell c&&!Covered(GetLocalMousePosition()))  // ↳ Über dem Fenster gibt es keinen Stempel auf der Wiese.
             PixelEdges(FieldBrush.FineDisc(c,App.FineRadius),App.Removing?Coral:Milk,true);  // ↳ Die Spitze entspricht genau der nächsten Änderung, auch am Kartenrand.
     }  // ↳ Ende von FineMarks.
+    int lawnShown=-1;List<System.Numerics.Vector2[]> lawnLoops=[],sparedLoops=[];  // ↳ Umrisse der Mähspur, nur bei einer neuen Vorschau neu berechnet.
+    void LawnMarks(){  // ↳ Zeigt die runde Mähspur als glatte Linie statt als Meterquadrate (BP-046.03).
+        if(lawnShown!=App.LawnRevision){  // ↳ Die Vorschau hat sich geändert.
+            lawnShown=App.LawnRevision;var spared=App.Spared.ToHashSet();  // ↳ Meter, die der Blühsaum stehen lässt.
+            lawnLoops=FieldBrush.Outline(App.LawnPreview.ToList());  // ↳ Die ganze gemalte Spur auf der eigenen Wiese.
+            sparedLoops=spared.Count==0?[]:FieldBrush.Outline(App.LawnPreview.Where(p=>spared.Contains(FieldBrush.Metre(p))).ToList());  // ↳ Der Teil der Spur im Blühsaum.
+        }  // ↳ Ende der Neuberechnung.
+        foreach(var loop in sparedLoops)GroundLoop(loop,Ochre);  // ↳ Gold zeigt den stehenbleibenden Saum.
+        foreach(var loop in lawnLoops)GroundLoop(loop,App.RoadOK?Mint:Coral);  // ↳ Grün mähbar, Rot gesperrt.
+        if(App.FineHover is Cell tip&&!Covered(GetLocalMousePosition()))  // ↳ Über einem Fenster gibt es keine Spitze auf der Wiese.
+            BrushRing((tip.X+.5f)/FieldBrush.FineScale,(tip.Z+.5f)/FieldBrush.FineScale,(2*App.BrushRadius+1)/2f,.22f);  // ↳ Der Ring sitzt genau am Zeiger und hat den gewählten Durchmesser.
+    }  // ↳ Ende der Mähspur.
+    void GroundLoop(System.Numerics.Vector2[] loop,Color ink,bool strong=true){  // ↳ Projiziert einen geschlossenen Linienzug auf den Boden.
+        var line=new Vector2[loop.Length+1];  // ↳ Der letzte Punkt schließt den Zug.
+        for(int i=0;i<loop.Length;i++){  // ↳ Jeder Knick des Umrisses.
+            var p=View.OnGround(new(loop[i].X,.2f,loop[i].Y));  // ↳ Folgt der Geländehöhe knapp über dem Gras.
+            if(View.Eye.IsPositionBehind(p))return;  // ↳ Hinter der Kamera nichts zeichnen.
+            line[i]=View.Eye.UnprojectPosition(p);  // ↳ Weltpunkt in Bildschirmkoordinaten.
+        }  // ↳ Ende der Punkte.
+        line[^1]=line[0];  // ↳ Schließt den Umriss.
+        if(strong)DrawPolyline(line,Pine,4,true);  // ↳ Dunkle Unterkante für hellen Boden, nur bei der Vorschau.
+        DrawPolyline(line,ink,strong?2:1.4f,true);  // ↳ Farbige Linie in Zustandsfarbe, beim laufenden Halt schmaler.
+    }  // ↳ Ende des Linienzugs.
     void SketchMarks()  // ↳ Definiert die Aktion SketchMarks
     {  // ↳ Beginn von SketchMarks
         if(App.InkBed){InkMarks();return;}  // ↳ Verwendet die Zentimeterkontur ohne überlagerte Feldgrenzen.
         if(App.FineBed){FineMarks();return;}  // ↳ Das Zehn-Zentimeter-Raster behält seine Pixelränder.
+        if(App.FineLawn){LawnMarks();return;}  // ↳ Die runde Mähspur zeigt ihren glatten Umriss.
         if(App.RoundBrush&&App.Hover is Cell centre&&!Covered(GetLocalMousePosition()))  // ↳ Zeigt die Meterbreite nur über freier Wiese.
             BrushRing(centre.X+.5f,centre.Z+.5f,App.BrushRadius+.5f,.22f);  // ↳ Der Meterpinsel und das Mähen behalten ihre bisherige Spitze.
         if(App.Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn App.Tool=="mowbrush"
