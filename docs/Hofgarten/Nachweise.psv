@@ -527,7 +527,7 @@ betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK
 betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
 betriebalt31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG ALTSTAND ·|EnterpriseChecks
 kassenprognose31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG PROGNOSE ·|Forecasts
-engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ENGPASS ·|ForecastLimits
+engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehldauerkern|OK KOSTENRECHNUNG ENGPASS ·|ForecastLimits
 vorschau31|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG VORSCHAU ·|EnterpriseChecks
 police31|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK ERNTEVERSICHERUNG ·|Cover
 policekasse31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK ERNTEVERSICHERUNG KASSE ·|EnterpriseChecks

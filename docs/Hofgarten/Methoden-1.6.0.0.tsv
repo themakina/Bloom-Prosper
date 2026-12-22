@@ -4308,23 +4308,24 @@ neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Recover(decimal,refdecimal
 neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdWait.ctor(int,int,int,decimal,int,int,string)	88	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
 neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdLife(Lot,Dictionary < int , NightQuote > [  ],int)	89	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
 neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.LimitWornCooling(Dictionary < int , NightQuote > [  ],int)	103	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingOutlook(int,decimal,outbool)	113	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterWages(decimal,int)	128	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingRisk(Dictionary < int , NightQuote > [  ],List < ForecastDay >,decimal,decimal)	133	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastPickups()	146	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Forecast(int)	162	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterExpense(decimal)	163	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal)	164	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal,outDictionary < int , NightQuote > [  ])	165	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Pieces(int)	222	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.BedCount(int)	223	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainForecast(MoneyForecast)	225	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.NoteForecast()	257	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastHistory	265	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastChecks()	267	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WeekChecks()	279	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainCheck(ForecastCheck)	286	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.SoundForecasts(CostBook,int)	299	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdStock(Dictionary < int , NightQuote > [  ],int)	115	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingOutlook(int,decimal,outbool)	129	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterWages(decimal,int)	146	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingRisk(Dictionary < int , NightQuote > [  ],List < ForecastDay >,decimal,decimal)	151	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastPickups()	164	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Forecast(int)	180	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterExpense(decimal)	181	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal)	182	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal,outDictionary < int , NightQuote > [  ])	183	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Pieces(int)	240	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.BedCount(int)	241	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainForecast(MoneyForecast)	243	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.NoteForecast()	275	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastHistory	283	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastChecks()	285	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WeekChecks()	297	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainCheck(ForecastCheck)	304	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.SoundForecasts(CostBook,int)	317	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
 neu	–	–	native/TalCore/ChairFinish.cs	Tal.ParasolStyle.ctor(ParasolPattern,int,int)	8	–	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/ChairFinish.cs	Tal.ParasolStyle.Rotation.get	10	–	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/ChairFinish.cs	Tal.ParasolStyle.Rotation.init	10	–	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	Fachvergleich offen
@@ -9766,7 +9767,7 @@ Verschiebung	native/Tal/Lanes.cs	Tal.Lanes.Rail(int,int).Span(Vector3,Vector3)	n
 Überarbeitet	native/TalCore/Midnight.cs	Tal.Valley.PrepareMidnight()	native/TalCore/Midnight.cs	Tal.Valley.PrepareMidnight(decimal ?)	7	–	BP-004 BP-069 BP-065 BP-115 BP-066	Bei gleichzeitiger Hausabholung gilt für den bereits anstehenden Verkauf der vor dem Tageswechsel ermittelte Preis. Ohne anstehende Übergabe bleibt die Preiswahl offen.
 Überarbeitet	native/TalCore/BloomContent.cs	Tal.CoolingSpec.ctor(decimal,int,decimal,decimal,decimal,decimal,decimal)	native/TalCore/BloomContent.cs	Tal.CoolingSpec.ctor(decimal,int,decimal,decimal,decimal,decimal,decimal,decimal,decimal)	13	–	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	Das gemeinsame Kühlprofil liefert auch den Kaufpreis und die nutzbare Kapazität des Speichers. Die übrigen sieben Werte bleiben erhalten.
 Überarbeitet	native/TalCore/BloomContent.cs	Tal.BloomContent.Configure(ContentGroup,ContentCard).Price(decimal)	native/TalCore/BloomContent.cs	Tal.BloomContent.Price(decimal)	165	–	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	Die ursprüngliche Preisgrenze bleibt für alle bisherigen Karten gültig. Das Kühlprofil prüft mit derselben Methode zusätzlich den Speicherpreis.
-Überarbeitet	native/TalCore/ColdChain.cs	Tal.Valley.ProjectCooling(int,int,int)	native/TalCore/ColdChain.cs	Tal.Valley.ProjectCooling(int,int,int,Lot ?,IReadOnlyDictionary < int , NightQuote > ?,CoolingBudget ?,bool,FilterPower ?)	162	–	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	Der gemeinsame Tagesplan berücksichtigt vorgemerkte Ware, Restladung und die Kasse nach einem möglichen Speicherkauf. Ein reiner Vergleich der Reserve verändert keine Einstellung. Ein eigener Filterstromanteil hält Tagesverbrauch und Nachtreserve auseinander.
+Überarbeitet	native/TalCore/ColdChain.cs	Tal.Valley.ProjectCooling(int,int,int)	native/TalCore/ColdChain.cs	Tal.Valley.ProjectCooling(int,int,int,Lot ?,IReadOnlyDictionary < int , NightQuote > ?,CoolingBudget ?,bool,FilterPower ?,IEnumerable < Lot > ?)	162	–	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	Der gemeinsame Tagesplan berücksichtigt vorgemerkte Ware, Restladung und die Kasse nach einem möglichen Speicherkauf. Ein reiner Vergleich der Reserve verändert keine Einstellung. Ein eigener Filterstromanteil hält Tagesverbrauch und Nachtreserve auseinander. Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer (BP-071.08): Bestand je geplanter Nacht als neuer Parameter stock.
 Überarbeitet	native/TalCore/Irrigation.cs	Tal.Valley.WaterAtDusk(Site)	native/TalCore/Irrigation.cs	Tal.Valley.WaterAtDusk(Site,bool)	315	–	BP-042 BP-043 BP-044 BP-068	Berücksichtigt die einmal freigegebene Pumpenleistung im Bewässerungskreis.
 Überarbeitet	native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int,bool)	native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int,bool,bool)	205	–	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115 BP-021 BP-043 BP-006 BP-103 BP-018 BP-134 BP-016 BP-046 BP-034 BP-070	Die Gründung übernimmt die gewählte Wetterregel für diesen Hof.
 Verschiebung	native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int,bool).Draw(int)	native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int,bool,bool).Draw(int)	207	–	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115 BP-021 BP-043 BP-006 BP-103 BP-018 BP-134 BP-016 BP-046 BP-034 BP-070	Die örtliche Hilfsfunktion bleibt bei der Gründung mit zusätzlicher Wetterwahl erhalten.

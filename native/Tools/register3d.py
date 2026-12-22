@@ -1679,6 +1679,10 @@ LOG.update(Egohaende="Egomaus-Linux")  # ↳ Gleicher Lauf wie der Mausblick.
 PROBE_TYPES.update(Egohaende="Spiel")  # ↳ Reine Darstellung und Blickführung im Client.
 EVIDENCE.update(Egohaende="Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-071.08: Die Kassenprognose rechnet für spätere Nächte nur Ware, die dann noch Kühlung aufnimmt. Die Engpassprobe verlangt Kühlstrom in drei von vier Nächten.
+LOG.update(Kuehldauerkern="Kuehlprognose-Hoechstdauer-Linux")  # ↳ Bindet die verschärfte Engpassprobe an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Kuehldauerkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kuehldauerkern="Karpfen in der Kühlzelle, Schleie ungekühlt: Kühlstrom 0,30 € in drei von vier Nächten, in der vierten hat der Karpfen seine höchste Kühldauer erreicht. Verderb an Tag 2 und Tag 4, der gebuchte Kühlstrom entspricht der Vorhersage vom ersten Morgen. Dazu Engpass einer Schicht an Tag 3 und Sanierung auf den Cent. Gegenprobe ohne Korrektur: Kühlstrom in allen vier Nächten.")  # ↳ Beschreibt die belegte Wirkung.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

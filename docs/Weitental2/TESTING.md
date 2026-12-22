@@ -1,5 +1,19 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer
+
+[Spielcode 2c199bfc5fbb](https://github.com/themakina/Bloom-Prosper/commit/2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840) · [Prüfstand c53c0c721b5a](https://github.com/themakina/Bloom-Prosper/commit/c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715) · [Vollständiger Prüflauf unter Linux](Tests31/Kuehlprognose-Hoechstdauer-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kuehlprognose-Hoechstdauer-Linux.txt 'Die Kassenprognose rechnet keinen Kühlstrom mehr für Ware, die ihre höchste Kühldauer erreicht hat, dazu Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus dem Lauf Kuehlung-Lohn-Linux (BP-071.08).
+
+- **Karpfen an seiner höchsten Kühldauer.** `Tal.Tests --enterprise` meldet `OK KOSTENRECHNUNG ENGPASS` mit „Kühlstrom 0,30 € in drei Nächten, in der vierten keiner“. Ein Karpfen liegt in einer Kühlzelle mit intensiver Stufe, eine Schleie bleibt ungekühlt. Die Prognose über vier Tage setzt 0,30 € Kühlstrom für drei Nächte an und keinen für die vierte, weil der Karpfen dann seine höchste Kühldauer erreicht hat. Die vier Nächte buchen zusammen genau diesen Betrag. Die Gegenprobe ohne Korrektur scheitert an „Kühlstrom und Haltbarkeit über vier Nächte“, weil die Prognose auch die vierte Nacht mit 0,30 € rechnet.
+- **Teilernte und Versicherung.** Der im Lauf Teilernte-Versicherung-Linux offen genannte Fall, dass der Rest nach einer Teilernte über Nacht abstirbt und die Erstattung entfällt, kann nicht eintreten. Ein angepflücktes Beet bleibt reif, und reife Beete verlieren keine Triebe. Geprüft am Code, ohne eigene Probe.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1209 OK-Zeilen wie der Lauf Zaehltexte-Betrieb-Linux. `OK KOSTENRECHNUNG ENGPASS` nennt die freie vierte Nacht. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
 ## Einzahl und Mehrzahl in Arbeitsplan, Handel, Betriebsfenster und Spielmenü
 
 [Spielcode 9562ce79a523](https://github.com/themakina/Bloom-Prosper/commit/9562ce79a52388f7d1fcb0b43c428f1915427694a1d91ef3dc77c0738c1f5a85) · [Prüfstand 66f5b213910f](https://github.com/themakina/Bloom-Prosper/commit/66f5b213910ffc15e750062ccfc22234b1486a1f35ab556f20ff5c2d3bba141f) · [Vollständiger Prüflauf unter Linux](Tests31/Zaehltexte-Betrieb-Linux.txt)

@@ -956,7 +956,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         var carp=v.S.Lots.Single(l=>l.K=="carp");  // ↳ Initialisiert carp mit den eindeutigen Treffer aus v.S.Lots
         var cold=v.Forecast(4);  // ↳ Initialisiert cold mit v.Forecast(4)
         decimal power=v.CoolingPlan().Single().Cost;  // ↳ Initialisiert power mit v.CoolingPlan().Single().Cost
-        Check(power>0&&cold.Days.All(d=>d.Cooling==power)&&cold.Days[0].Low==v.F.Money-power&&cold.StockUnits==2&&  // ↳ Prüft „Kühlstrom und Haltbarkeit über vier Nächte“
+        Check(power>0&&cold.Days.Select(d=>d.Cooling).SequenceEqual([power,power,power,0])&&cold.Days[0].Low==v.F.Money-power&&cold.StockUnits==2&&  // ↳ Der Karpfen erreicht nach drei Nächten seine höchste Kühldauer, die vierte Nacht kostet keinen Kühlstrom (BP-071.08).
             cold.StockCost==v.CostOf(carp)+v.CostOf(tench)&&cold.Days.Select(d=>d.Expiring).SequenceEqual([0,1,0,1])&&  // ↳ Verknüpft die Teilausdrücke mit ==
             string.Join(" ",v.ExplainForecast(cold)).Contains("läuft bei 2 Stück im Lager die Haltbarkeit ab"),"Kühlstrom und Haltbarkeit über vier Nächte");  // ↳ Sucht "läuft bei 2 Stück im Lager die… in string.Join(" ",v…
         decimal chilled=0;  // ↳ Initialisiert chilled mit 0
@@ -968,7 +968,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             chilled+=log.Log.Expense.GetValueOrDefault("Kühlstrom");  // ↳ Ergänzt chilled um log.Log.Expense…
             Check(log.Money==today.Low&&log.Log.Expense.GetValueOrDefault("Kühlstrom")==today.Cooling&&v.S.Spoiled-lost==today.Expiring,$"Nacht {night} wie vorhergesagt");  // ↳ Prüft log.Money==today.Low&&log.Log…
         }  // ↳ Ende von Zählschleife
-        Check(v.S.Lots.Count==0&&v.S.Spoiled==2&&chilled==3*power&&v.ForecastChecks().All(c=>c.Paid==c.Planned&&c.Actual==c.Low),"beide Fische verdorben wie vorhergesagt");  // ↳ Prüft „beide Fische verdorben wie vorhergesagt“
+        Check(v.S.Lots.Count==0&&v.S.Spoiled==2&&chilled==3*power&&chilled==cold.Days.Sum(d=>d.Cooling)&&v.ForecastChecks().All(c=>c.Paid==c.Planned&&c.Actual==c.Low),"beide Fische verdorben wie vorhergesagt · Kühlstrom wie am ersten Morgen für vier Nächte vorhergesagt");  // ↳ Die Vorhersage über vier Nächte trifft den gezahlten Kühlstrom auf den Cent.
 
         // A shift the till cannot pay: the forecast names the evening, the roster then really skips the shift.
         var s=Valley.Create(263);  // ↳ Initialisiert s mit Valley.Create(263)
@@ -1007,7 +1007,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             Check(r.F.Reports[^1].Money==day.Low&&r.F.Reports[^1].Log.Repaid==day.Instalment,$"Sanierungsrate an Tag {day.Day}");  // ↳ Prüft r.F.Reports[^1].Money==day…
         }  // ↳ Ende von Schleife über rescue.Days
         Check(r.Bank.Loan==null&&r.F.Money==14.75m,"Sanierung abgeschlossen wie vorhergesagt");  // ↳ Prüft „Sanierung abgeschlossen wie vorhergesagt“
-        Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} je Nacht und Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");  // ↳ Gibt $"OK KOSTENRECHNUNG ENGPASS ·… aus
+        Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} in drei Nächten, in der vierten keiner, weil der Karpfen seine höchste Kühldauer erreicht hat · Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");  // ↳ Nennt den Kühlstrom der drei bezahlten Nächte und die freie vierte Nacht (BP-071.08).
     }  // ↳ Ende von ForecastLimits
     // Kassenprognose mit Lohn und Kühlung am selben Tag. Die Schicht zahlt ihren Lohn morgens beim Antritt,
     // die Kühlzelle erst am Abend aus dem Rest. Reicht der Rest nicht, sagt die Prognose den Ausfall voraus.
