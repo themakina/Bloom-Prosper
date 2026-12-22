@@ -28,6 +28,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // Die Leisten stehen in jedem Bild. Ihre Befehle und Texte entstehen deshalb
     // einmal und werden nur bei geändertem Wert neu gebildet.
+    // Spalten der Kopfleiste für Kasse, Vorrat, Gießkanne und Brunnen (BP-105.06). Titel und Wert beginnen HeadInset Punkte hinter dem
+    // Spaltenstrich, rechts bleiben HeadPad frei. So stehen Beträge wie „35.467,45 €“ oder „99.999,99 €“, jede dreistellige Belegung des
+    // Vorrats und jeder Füllstand von Kanne und Brunnen in 22 Punkten. Früher stand nur der Brunnen sicher in voller Größe, Kasse, Vorrat
+    // und Kanne schrumpften bei üblichen Werten auf 17 bis 19 Punkte. Der erste Strich steht wie die übrigen fünf Punkte hinter der Fläche davor.
+    internal static readonly int[] HeadColumns=[399,580,741,911,1040];  // ↳ Spaltenstriche von links nach rechts, der letzte vor dem Wetter.
+    internal const int HeadInset=53,HeadPad=3;  // ↳ Zeichen mit der Mitte 29 Punkte hinter dem Strich, Titel und Wert ab 53 Punkten.
+    internal static int HeadRoom(int i)=>HeadColumns[i+1]-HeadColumns[i]-HeadInset-HeadPad;  // ↳ Breite für Titel und Wert der Spalte i.
+    internal static string StockText(int stock,int room)=>$"{stock} / {room}";  // ↳ Belegung und Plätze des Vorrats.
+    internal static string CanText(decimal can,int litres)=>$"{Measures.Number(can,Unit.Litre)} / {litres} l";  // ↳ Füllstand der Gießkanne.
     static readonly string[] InfoIds=["Info 0","Info 1","Info 2","Info 3"],SpeedIds=["II","1×","2×","4×"];  // ↳ Legt InfoIds, SpeedIds vom Typ string[] an
     static readonly int[] ToolGroup=[0,1,1,2,2,2,2,3,3,3];  // ↳ Initialisiert ToolGroup mit [0,1,1,2,2,2,2,3,3,3]
     static readonly string?[] ToolKeys=[null,null,null,null,null,null,null,"build","land","shop"];  // ↳ Initialisiert ToolKeys mit [null,null,null,null,null,null,null…
@@ -68,17 +77,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Value(int i,int start,int end,string icon,string title,string text){  // ↳ Definiert die lokale Funktion Value
             Rule(start);  // ↳ Ruft Rule mit start auf
             Face(FaceRole.Flat,new(start+5,28,end-start-10,63),InfoIds[i],infoRuns![i]);  // ↳ Ruft Face auf
-            Sign(icon,start+35,60,i==2?38:34,Mint);  // ↳ Ruft Sign auf
-            T(title,start+63,44,end-start-70,15,Sub);  // ↳ Ruft T auf
-            T(text,start+63,68,end-start-70,22,Milk,false,true);  // ↳ Ruft T auf
+            Sign(icon,start+29,60,i==2?38:34,Mint);  // ↳ Zeichen der Spalte, das der Kanne etwas größer.
+            T(title,start+HeadInset,44,end-start-HeadInset-HeadPad,15,Sub);  // ↳ Titel über dem Wert.
+            T(text,start+HeadInset,68,end-start-HeadInset-HeadPad,22,Milk,false,true);  // ↳ Wert in 22 Punkten, kleiner nur bei sehr großen Zahlen.
         }  // ↳ Ende von Value
-        Value(0,409,571,"cash","Kasse",Held(ref moneyText,F.Money,static m=>Euro.Show(m)));  // ↳ Ruft Value auf
-        Value(1,571,719,"box","Vorrat",Held(ref stockText,(V.Stock,V.Capacity),static k=>$"{k.Item1} / {k.Item2}"));  // ↳ Ruft Value auf
-        Value(2,719,885,"water","Gießkanne",Held(ref canText,(water.Can,water.LitresPerCan),static k=>$"{Measures.Number(k.Item1,Unit.Litre)} / {k.Item2} l"));  // ↳ Ruft Value auf
-        Box(782,81,82,5,new Color(Ink,.8f),2);  // ↳ Ruft Box auf
-        Box(782,81,82*Math.Clamp((float)water.Can/water.LitresPerCan,0,1),5,StylePrefs.ColourAssist?Ice:new("75d1ab"),2);  // ↳ Ruft Box auf
-        Value(3,885,1040,"well","Brunnen",Held(ref wellText,water.Well,static w=>Litres(w)));  // ↳ Ruft Value auf
-        Rule(1040);  // ↳ Ruft Rule mit 1040 auf
+        Value(0,HeadColumns[0],HeadColumns[1],"cash","Kasse",Held(ref moneyText,F.Money,static m=>Euro.Show(m)));  // ↳ Kasse, neu gebildet nur bei geändertem Betrag.
+        Value(1,HeadColumns[1],HeadColumns[2],"box","Vorrat",Held(ref stockText,(V.Stock,V.Capacity),static k=>StockText(k.Item1,k.Item2)));  // ↳ Belegung und Plätze des Vorrats.
+        Value(2,HeadColumns[2],HeadColumns[3],"water","Gießkanne",Held(ref canText,(water.Can,water.LitresPerCan),static k=>CanText(k.Item1,k.Item2)));  // ↳ Wasser in der Gießkanne.
+        Box(HeadColumns[2]+HeadInset,81,82,5,new Color(Ink,.8f),2);  // ↳ Leiste für den Füllstand unter dem Wert der Kanne.
+        Box(HeadColumns[2]+HeadInset,81,82*Math.Clamp((float)water.Can/water.LitresPerCan,0,1),5,StylePrefs.ColourAssist?Ice:new("75d1ab"),2);  // ↳ Füllung nach dem Wasser in der Kanne, mit Farbhilfe in Eisblau.
+        Value(3,HeadColumns[3],HeadColumns[4],"well","Brunnen",Held(ref wellText,water.Well,static w=>Litres(w)));  // ↳ Wasser im Brunnen.
+        Rule(HeadColumns[4]);  // ↳ Strich vor dem Wetter.
         openStation??=()=>App.StartMenu("station");  // ↳ Setzt openStation nur dann auf ()=>App.StartMenu("station"), wenn der Wert fehlt
         Face(FaceRole.Flat,new(1048,31,66,57),"Wetter",openStation);  // ↳ Ruft Face auf
         SkyIcon(new(1085,60));  // ↳ Ruft SkyIcon mit new(1085,60) auf
