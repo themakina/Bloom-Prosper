@@ -48,7 +48,12 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
     System.Threading.Tasks.Task<byte[]>? score;  // ↳ Legt score vom Typ System.Threading.Tasks.Task<byte[]>? an
     Piece? coming,playing;  // ↳ Legt coming, playing vom Typ Piece? an
     float pause=14;  // ↳ Initialisiert pause mit 14
-    uint plays;  // ↳ Legt plays vom Typ uint an
+    /// <summary>How often each mood has had its turn, day at index 0 and calm at index 1 (BP-104.01).</summary>
+    readonly uint[] turns=new uint[2];  // ↳ Die Stücke einer Stimmung wechseln sich ab, unabhängig von der anderen Stimmung.
+    /// <summary>Set while a piece of the old mood fades out after the change from day to evening or into rain.</summary>
+    bool fading;  // ↳ Das laufende Stück blendet aus.
+    /// <summary>Decibels per second while a piece fades out: from the music level to silence in eight seconds.</summary>
+    const float FadeRate=5;  // ↳ 40 dB in acht Sekunden.
     internal int Played {get;private set;}  // ↳ Definiert die Eigenschaft Played vom Typ int
     /// <summary>Stands in for a game window in the background. Checks set it, the game asks the window.</summary>
     internal bool? Away {get;set;}  // ↳ Definiert die Eigenschaft Away vom Typ bool?
@@ -119,6 +124,7 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
     void StopMusic()  // ↳ Definiert die Aktion StopMusic
     {  // ↳ Beginn von StopMusic
         if(music.Playing)music.Stop();  // ↳ Ruft music.Stop auf, falls music.Playing
+        fading=false;music.VolumeDb=MusicLevel;  // ↳ Ein abgebrochenes Ausblenden hinterlässt keinen leisen Rest.
         if(playing!=null){playing=null;music.Stream=null;}  // ↳ Führt den Zweig aus, wenn playing!=null
         if(score is {IsCompleted:true}){score=null;coming=null;}  // ↳ Führt den Zweig aus, wenn score is {IsCompleted:true}
     }  // ↳ Ende von StopMusic
@@ -148,14 +154,22 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung score!=null
         if(playing!=null){  // ↳ Führt den Zweig aus, wenn playing!=null
+            // When evening falls or rain sets in, the piece of the day fades out instead of playing on into the new mood.
+            if(music.Playing&&!fading&&scape!=null&&Calm(v,scape)!=playing.Calm)fading=true;  // ↳ Die Stimmung hat gewechselt: Ausblenden beginnt.
+            if(music.Playing&&fading){music.VolumeDb-=FadeRate*dt;if(music.VolumeDb>MusicLevel-40)return;music.Stop();}  // ↳ In acht Sekunden auf Stille, dann endet das Stück.
             if(music.Playing)return;  // ↳ Beendet den Aufruf, falls music.Playing
-            // Silence between two pieces leaves room for the valley itself.
-            playing=null;music.Stream=null;  // ↳ Setzt playing auf null
-            pause=50+(float)variation.NextDouble()*70;  // ↳ Setzt pause auf 50+(float)variation.NextDouble()*70
+            // Silence between two pieces leaves room for the valley itself. After a fade the new mood follows sooner.
+            playing=null;music.Stream=null;music.VolumeDb=MusicLevel;  // ↳ Setzt playing auf null und die Lautstärke zurück.
+            pause=fading?20+(float)variation.NextDouble()*20:50+(float)variation.NextDouble()*70;  // ↳ Nach dem Ausblenden 20 bis 40 Sekunden, sonst 50 bis 120.
+            fading=false;  // ↳ Der Übergang ist abgeschlossen.
         }  // ↳ Ende von Bedingung playing!=null
         if(Unattended||(pause-=dt)>0)return;  // ↳ Beendet den Aufruf, falls Unattended||(pause-=dt)>0
         var scene=scape??Soundscape.At(v,v.Player.X,v.Player.Z);  // ↳ Initialisiert scene mit scape oder ersatzweise Soundscape.At(v,v…
-        bool calm=scene.Daylight<.45f||v.F.Weather is "rain" or "mist" or "snow";  // ↳ Initialisiert calm mit scene.Daylight<.45f||v.F.Weather is "rain"…
-        Tune(Songbook.Choose(v.F.Season,calm),plays++);  // ↳ Ruft Tune auf
+        bool calm=Calm(v,scene);  // ↳ Abend, Nacht und trübes Wetter verlangen ein ruhiges Stück.
+        var (piece,colours)=Songbook.Next(v.F.Season,calm,turns[calm?1:0]++);  // ↳ Die Stücke der Stimmung wechseln sich ab, danach tauschen Melodie und Begleitung die Klangfarben.
+        Tune(piece,colours);  // ↳ Erzeugt das Stück in seiner Fassung.
     }  // ↳ Ende von UpdateMusic
+
+    /// <summary>Evening, night, rain, mist and snow ask for a calm piece.</summary>
+    static bool Calm(Valley v,Soundscape scene)=>scene.Daylight<.45f||v.F.Weather is "rain" or "mist" or "snow";  // ↳ Eine Regel für Wahl und Übergang.
 }  // ↳ Ende von FarmAudio

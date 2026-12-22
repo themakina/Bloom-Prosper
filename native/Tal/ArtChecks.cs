@@ -86,6 +86,68 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK GOLDLICHT · {count} Zeiten, vier Jahreszeiten, Schaugarten am Morgen und späten Nachmittag golden, Tageshöchststand, Dämmerung, Winter, Regen und Schnee neutral");  // ↳ Gibt $"OK GOLDLICHT · {count} Zeiten,… aus
     }  // ↳ Ende von GoldenLightChecks
 
+    // Abendsonne im Gegenlicht (BP-103.06): Goldton und Abenddunst der tiefen
+    // Sonne, Belichtung zur Sonne hin und neutrale Gegenproben ohne Bildausgabe.
+    IEnumerable<int> EveningLightChecks()  // ↳ Läuft in der Grafikprobe direkt nach dem Goldlicht.
+    {  // ↳ Beginn der Abendprobe.
+        int count=0;  // ↳ Zählt die geprüften Zeitpunkte.
+        foreach(int length in new[]{1,7,14,28,365})  // ↳ Alle wählbaren Kalenderlängen.
+        for(int q=0;q<4;q++){  // ↳ Frühling, Sommer, Herbst und Winter.
+            float peak=SolarCycle.At(q,1,length,12.05f).Height,evening=0;  // ↳ Tageshöchststand und stärkster Abendanteil.
+            for(int minute=0;minute<1440;minute+=3){  // ↳ Ganzer Tag in Schritten von drei Minuten.
+                var sun=SolarCycle.At(q,1,length,minute/60f);  // ↳ Sonnenstand dieses Zeitpunkts.
+                float glow=sun.Glow(peak,.06f,0);  // ↳ Anteil an einem klaren Tag ohne Schnee.
+                Must(glow is >=0 and <=1&&(glow==0||sun.Height>-.0201f&&sun.Height<.4801f)  // ↳ Nur tiefe Sonne über dem Horizont, nie zum Tageshöchststand.
+                    &&sun.Glow(peak,.7f,0)==0&&sun.Glow(peak,.06f,1)==0,"Abendgold im Tageslauf");  // ↳ Bedeckter Himmel und Schneedecke bleiben neutral.
+                if(minute>=723)evening=Math.Max(evening,glow);  // ↳ Merkt den Abend nach dem Tageshöchststand.
+                count++;  // ↳ Zählt den Zeitpunkt.
+            }  // ↳ Ende des Tageslaufs.
+            if(length>1)Must(q==3?evening==0:evening>.95f,$"Abendgold nach Jahreszeit {length} {q} {evening}");  // ↳ Der flache Winterbogen bleibt neutral. Eine eintägige Jahreszeit durchläuft ein Vierteljahr an einem Tag und zählt wie beim Goldlicht nicht.
+        }  // ↳ Ende der Jahreszeiten.
+        LoadWorld(Example());World.MorningView(V);  // ↳ Schaugarten in der üblichen Schrägsicht.
+        var start=(V.F.Minutes,V.F.Weather);  // ↳ Uhrzeit und Wetter für die Rückgabe merken.
+        // Die Uhrzeit folgt der Sonnenhöhe von etwa sieben Grad, damit die Probe
+        // für jede Kalenderlänge des Schaugartens dieselbe Lage prüft.
+        float Clock(int from,int step){  // ↳ Sucht ab einer Minute die erste Zeit mit tiefer Sonne.
+            for(int m=from;m is >0 and <1440;m+=step)  // ↳ Läuft vom Mittag zum Abend oder zum Morgen.
+                if(SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,m/60f).Height<.12f)return m;  // ↳ Erste Minute unter etwa sieben Grad.
+            return -1;  // ↳ Kein Sonnenuntergang an diesem Tag.
+        }  // ↳ Ende der Suche.
+        float dusk=Clock(723,1),dawn=Clock(723,-1);  // ↳ Abend und Morgen mit gleicher Sonnenhöhe.
+        Must(dusk>1000&&dawn is >0 and <450,$"Tiefe Sonne im Schaugarten {dusk} {dawn}");  // ↳ Sommerabend nach 16:40 Uhr, Morgen vor 7:30 Uhr.
+        (float Gold,float Haze,float Back,float Exposure) Seen()=>(World.GoldenLight,World.DuskHaze,World.Backlight,World.Exposure);  // ↳ Werte des zuletzt gezeigten Bildes.
+        IEnumerable<int> Show(float minute,string sky,float? yaw){  // ↳ Stellt Zeit, Wetter und Blickrichtung ein.
+            V.F.Minutes=minute;V.F.Weather=sky;  // ↳ Uhrzeit und Wetter des Schaugartens.
+            World.MorningView(V);  // ↳ Übliche Schrägsicht zum Gewächshaus.
+            if(yaw is float turn){World.Yaw=turn;World.Camera(V,0,true);}  // ↳ Dreht die Kamera um das gleiche Ziel.
+            for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Wolken und Licht stellen sich in vier Bildern ein.
+        }  // ↳ Ende der Einstellung.
+        var west=SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,dusk/60).Direction;  // ↳ Richtung zur Abendsonne.
+        float facing=Mathf.Atan2(-west.X,-west.Z);  // ↳ Kamerawinkel mit der Blickrichtung genau zur Sonne.
+        foreach(var step in Show(dusk,"sun",null))yield return step;  // ↳ Übliche Schrägsicht am Abend.
+        var usual=Seen();  // ↳ Abendsonne links vorn wie im Zielbild.
+        foreach(var step in Show(dusk,"sun",facing))yield return step;  // ↳ Blick genau zur Sonne.
+        var toward=Seen();  // ↳ Volles Gegenlicht.
+        foreach(var step in Show(dusk,"sun",facing+Mathf.Pi))yield return step;  // ↳ Blick von der Sonne weg.
+        var away=Seen();  // ↳ Die Sonne steht hinter der Kamera.
+        Must(toward.Gold>.75f&&toward.Haze>.25f&&toward.Back>.9f&&away.Back==0&&usual.Back>.3f,  // ↳ Goldton, Dunst und Gegenlicht am klaren Abend.
+            $"Abendsonne im Gegenlicht {toward} {usual} {away}");  // ↳ Nennt alle drei Blickrichtungen.
+        Must(toward.Exposure>away.Exposure+.26f&&usual.Exposure>away.Exposure+.09f  // ↳ Die Belichtung öffnet sich nur zur Sonne hin.
+            &&Math.Abs(toward.Gold-away.Gold)<.001f&&Math.Abs(toward.Haze-away.Haze)<.001f,  // ↳ Farbton und Dunst hängen nicht von der Blickrichtung ab.
+            $"Belichtung im Gegenlicht {toward.Exposure} {usual.Exposure} {away.Exposure}");  // ↳ Nennt die drei Belichtungen.
+        foreach(var step in Show(dusk,"rain",facing))yield return step;  // ↳ Gleicher Blick bei Regen.
+        var rain=Seen();  // ↳ Bedeckter Abend.
+        Must(rain.Gold==0&&rain.Haze==0&&rain.Back==0&&rain.Exposure<toward.Exposure,$"Regenabend neutral {rain}");  // ↳ Ohne Sonne kein Goldton, kein Abenddunst und kein Gegenlicht.
+        foreach(var step in Show(dawn,"sun",facing+Mathf.Pi))yield return step;  // ↳ Tiefe Morgensonne zum Vergleich.
+        var morning=Seen();  // ↳ Der Morgen behält seinen eigenen Dunst.
+        Must(morning.Gold>.75f&&morning.Haze==0,$"Morgensonne ohne Abenddunst {morning}");  // ↳ Goldton auch beim Aufgang, Abenddunst nur nach Mittag.
+        (V.F.Minutes,V.F.Weather)=start;  // ↳ Uhrzeit und Wetter wie vor der Probe.
+        World.MorningView(V);  // ↳ Kamera wieder in der üblichen Schrägsicht.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        string Clockface(float m)=>$"{(int)m/60}:{(int)m%60:00}";  // ↳ Uhrzeit für das Protokoll.
+        GD.Print($"OK ABENDSONNE · {count} Zeiten, vier Jahreszeiten, Goldton und Dunst der tiefen Sonne bis zum Untergang, Winter, Wolken und Schnee neutral · Schaugarten {Clockface(dusk)} Uhr: Belichtung zur Sonne {toward.Exposure.ToString("0.00",de)}, übliche Sicht {usual.Exposure.ToString("0.00",de)}, abgewandt {away.Exposure.ToString("0.00",de)} · Regen neutral · Morgen {Clockface(dawn)} Uhr ohne Abenddunst");  // ↳ Fasst die Probe zusammen.
+    }  // ↳ Ende der Abendprobe.
+
     // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
     // Red still holds the plain chain of each photographed mask, alpha the
     // compensated chain that the meadow and fern shaders test.
