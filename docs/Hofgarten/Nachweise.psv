@@ -1362,6 +1362,7 @@ steuerbescheid|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BESCH
 steuerjahr|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN JAHRESLAUF ·|Years
 steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTAND ·|Manipulated
 steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
+steuerprognose|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN PROGNOSE ·|Outlook
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks

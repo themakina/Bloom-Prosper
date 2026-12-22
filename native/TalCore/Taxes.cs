@@ -152,8 +152,13 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
     public TaxYear? LastAssessed=>S.Taxes?.Years.LastOrDefault(y=>y.Notice!=null);  // ↳ Jüngster Bescheid.
     public decimal TaxOpen=>S.Taxes?.Open.Sum(d=>d.Amount)??0;  // ↳ Alle offenen Forderungen.
     // Heute Abend fällig: offene Beträge bis heute und am ersten Tag einer Jahreszeit die Vorauszahlung.
-    public decimal TaxTonight=>S.Taxes is not {} b||FarmClosed?0:  // ↳ Ohne Steuerbuch oder nach Betriebsaufgabe nichts.
-        b.Open.Where(d=>d.Due<=F.Day).Sum(d=>d.Amount)+(F.Date==1&&Liable(b,F.Day)?b.Prepay:0);  // ↳ Fällige Posten und die heutige Vorauszahlung.
+    public decimal TaxTonight=>TaxDueOn(F.Day);  // ↳ Hofkasse und Kassenprognose lesen denselben Betrag (BP-071.10, BP-071.08).
+    // Steuern am Abend eines Tages ab heute, ohne Buchung wie in TaxEvening: heute alle fälligen Forderungen, später die an
+    // diesem Abend fälligen und am ersten Abend einer Jahreszeit die Vorauszahlung, solange die Steuerpflicht läuft.
+    // Ein Bescheid oder Säumniszuschlag, der erst an einem dieser Abende entsteht, zählt erst ab dem folgenden Morgen.
+    public decimal TaxDueOn(int day)=>S.Taxes is not {} b||FarmClosed||day<F.Day?0:  // ↳ Ohne Steuerbuch, nach Betriebsaufgabe und für vergangene Tage nichts.
+        b.Open.Where(d=>day==F.Day?d.Due<=day:d.Due==day).Sum(d=>d.Amount)+  // ↳ Rückstände zählen nur heute, damit kein Betrag zweimal erscheint.
+        ((F.Calendar+day-F.Day)%F.Options.Length==0&&Liable(b,day)?b.Prepay:0);  // ↳ Erster Tag einer Jahreszeit nach dem Kalender, wie F.Date==1 am Abend selbst.
     // Erster Abend der nächsten Jahreszeit, heute am ersten Tag einer Jahreszeit.
     public int NextPrepayDay=>F.Date==1?F.Day:F.Day+F.Options.Length-F.Date+1;  // ↳ Tag der nächsten Vorauszahlung.
     // Letzter Tag der Abgabefrist: Ende des Frühlings im Folgejahr, 0 wenn die Frist nicht mehr läuft.
