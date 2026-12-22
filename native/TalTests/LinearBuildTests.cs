@@ -69,7 +69,8 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
             var quote=v.CheckLine("path",[],pavers:paved,arc:branch,merge:true);  // ↳ Die Vorschau der Einmündung.
             Check(quote.Ok&&quote.Message.Contains("Einmündung · 1 gemeinsames Feld ganz belegt")&&quote.Message.Contains($"{area:0.##} m² neu")&&quote.Message.Contains(Euro.Show(cost))&&
                 cost>0&&cost<(decimal)branch.Layout().Length*rate+rate&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau mit Anschlussstelle, Fläche und Mehrkosten · "+quote.Message);  // ↳ Reine Vorschau ohne Buchung.
-            Check(!v.CheckLine("path",[],pavers:!paved,arc:branch,merge:true).Ok,"Einmündung nur bei gleichem Belag");  // ↳ Ein Feld trägt genau einen Belag.
+            Check(v.CheckMerge("path",[],0,paved,branch,out var marked).Message==quote.Message&&marked.SequenceEqual([joint]),"Vorschau markiert genau das gemeinsame Feld");  // ↳ Dieselbe Meldung, dazu das Feld für die Markierung.
+            Check(!v.CheckLine("path",[],pavers:!paved,arc:branch,merge:true).Ok&&!v.CheckMerge("path",[],0,!paved,branch,out var none).Ok&&none.Length==0,"Einmündung nur bei gleichem Belag");  // ↳ Ein Feld trägt genau einen Belag, ohne gültige Einmündung keine Markierung.
             Ok(v.BuildLine("path",[],pavers:paved,arc:branch,merge:true));  // ↳ Die ausdrückliche Wahl baut und bezahlt.
             foreach(var farm in new[]{v,Reload(v)}){  // ↳ Im laufenden Spiel und nach dem Laden.
                 var whole=farm.At(joint)!;  // ↳ Das gemeinsame Feld behält seine Kennung.
@@ -81,7 +82,8 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
             var cross=Line(250,150,250,-150);  // ↳ Quer durch den Weg, zwei gemeinsame Felder.
             var (over,_,spare)=Quote(cross,v,paved,rate,new(2,0),new(2,-1));  // ↳ Beide gemeinsamen Felder werden ganz belegt.
             var through=v.CheckLine("path",[],pavers:paved,arc:cross,merge:true);  // ↳ Eine Kreuzung braucht dieselbe Wahl.
-            Check(through.Ok&&through.Message.Contains("2 gemeinsame Felder")&&through.Message.Contains(Euro.Show(over)),"Kreuzung mit zwei gemeinsamen Feldern · "+through.Message);  // ↳ Strecke und Rest beider Felder.
+            Check(through.Ok&&through.Message.Contains("2 gemeinsame Felder")&&through.Message.Contains(Euro.Show(over))&&
+                v.CheckMerge("path",[],0,paved,cross,out var both).Ok&&both.ToHashSet().SetEquals([new(2,0),new(2,-1)]),"Kreuzung mit zwei gemeinsamen Feldern · "+through.Message);  // ↳ Strecke und Rest beider Felder, beide markiert.
             Ok(v.BuildLine("path",[],pavers:paved,arc:cross,merge:true));var crossed=Reload(v);  // ↳ Die Kreuzung nach dem Laden lesen.
             Check(crossed.At(new(2,0))?.Arc==null&&crossed.At(new(2,-1))?.Arc==null&&crossed.F.Money==32-6*rate-over&&Paths(crossed)==6*rate+over-spare,"Kreuzung nach Laden");  // ↳ Beide Felder ganz belegt.
             if(paved)stone=cost;else{gravel=cost;size=$"{area:0.##} m²";}  // ↳ Merkt sich die Preise der Einmündung.
@@ -91,14 +93,14 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         Ok(farm2.BuildLine("path",[],arc:bow));farm2=Reload(farm2);  // ↳ Der Bogen kommt aus einem gespeicherten Hof.
         var cut=Line(50,350,50,-250);  // ↳ Eine Gerade quer durch den Bogen.
         var crossing=cut.Layout().Tiles.Keys.Where(c=>farm2.At(c)?.Arc==bow).ToArray();  // ↳ Felder, in denen beide Wege liegen.
-        Check(crossing.Length>0&&!farm2.CheckLine("path",[],arc:cut).Ok,"Kreisbogen ohne Einmünden gesperrt");  // ↳ Auch am Bogen keine stille Kreuzung.
+        Check(crossing.Length>0&&!farm2.CheckLine("path",[],arc:cut).Ok&&farm2.CheckMerge("path",[],0,false,cut,out var bowFields).Ok&&bowFields.ToHashSet().SetEquals(crossing),"Kreisbogen ohne Einmünden gesperrt");  // ↳ Auch am Bogen keine stille Kreuzung, die Vorschau markiert jedes gemeinsame Feld.
         var (bend,_,rest)=Quote(cut,farm2,false,1,crossing);decimal ahead=farm2.F.Money;  // ↳ Erwartung aus beiden Wegflächen.
         var arcQuote=farm2.CheckLine("path",[],arc:cut,merge:true);  // ↳ Vorschau der Kreuzung am Bogen.
         Check(arcQuote.Ok&&arcQuote.Message.Contains(Euro.Show(bend)),"Kreuzung mit einem Kreisbogen · "+arcQuote.Message);  // ↳ Preis wie berechnet.
         Ok(farm2.BuildLine("path",[],arc:cut,merge:true));var bent=Reload(farm2);  // ↳ Die Kreuzung nach dem Laden lesen.
         Check(crossing.All(c=>bent.At(c)?.Arc==null)&&bent.At(cut.Layout().Tiles.Keys.First(c=>!crossing.Contains(c)))?.Arc==cut&&bent.F.Money==ahead-bend&&
             bent.S.Sites.Where(s=>s.Owner==0&&s.Kind=="path").Sum(s=>s.Price)==32-bent.F.Money-rest,"Kreisbogen nach Laden mit ganz belegten Kreuzungsfeldern");  // ↳ Bestandswert und Zahlungen stimmen bis auf nicht erstattete Rundungscents überein.
-        Console.WriteLine($"OK WEGEINMÜNDUNG · Abzweig und Kreuzung an einer freien Geraden nur mit Einmünden · {size} für Kies {Euro.Show(gravel)}, Pflaster {Euro.Show(stone)}, gemeinsames Feld ganz belegt · Kreisbogen mit {(crossing.Length==1?"1 gemeinsamen Feld":$"{crossing.Length} gemeinsamen Feldern")} für {Euro.Show(bend)} gekreuzt, {Euro.Show(rest)} Rundungsrest ohne Rückzahlung · Laden, Rücknahme, anderer Belag abgewiesen");  // ↳ Nachweis der Einmündung.
+        Console.WriteLine($"OK WEGEINMÜNDUNG · Abzweig und Kreuzung an einer freien Geraden nur mit Einmünden · {size} für Kies {Euro.Show(gravel)}, Pflaster {Euro.Show(stone)}, gemeinsames Feld ganz belegt und in der Vorschau markiert · Kreisbogen mit {(crossing.Length==1?"1 gemeinsamen Feld":$"{crossing.Length} gemeinsamen Feldern")} für {Euro.Show(bend)} gekreuzt, {Euro.Show(rest)} Rundungsrest ohne Rückzahlung · Laden, Rücknahme, anderer Belag abgewiesen");  // ↳ Nachweis der Einmündung.
     }  // ↳ Ende der Einmündungsprobe.
 
     internal static void PathCorner(){  // ↳ Dieselbe Preiskontrolle im Kurzlauf und einmal im gesamten Streckentest verwenden.
