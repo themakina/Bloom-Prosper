@@ -215,7 +215,7 @@ native/Tal/KitchenPlanChecks.cs	Clienttest	BP-070 BP-034 BP-065 BP-068 BP-071	6	
 native/Tal/KitchenPlanWindow.cs	Client	BP-070	3	–
 native/Tal/KitchenWindow.cs	Client	BP-070	3	–
 native/Tal/Knowledge.cs	Client	BP-136 BP-138	9	–
-native/Tal/LandMap.cs	Client	BP-012 BP-093 BP-105	23	–
+native/Tal/LandMap.cs	Client	BP-012 BP-093 BP-105	32	–
 native/Tal/LandMapChecks.cs	Clienttest	BP-012 BP-093 BP-105	4	–
 native/Tal/Landscape.cs	Client	BP-101 BP-011 BP-021	57	–
 native/Tal/Lanes.cs	Client	BP-015 BP-101 BP-103	31	–
@@ -289,6 +289,7 @@ native/Tal/RainPanel.cs	Client	BP-103 BP-043 BP-105	5	–
 native/Tal/RecipeWindow.cs	Client	BP-070	5	–
 native/Tal/ReferenceFarm.cs	Szenario	BP-006 BP-030 BP-038 BP-039	4	–
 native/Tal/Refrigeration.cs	Client	BP-068	3	–
+native/Tal/RelicMapChecks.cs	Clienttest	BP-012 BP-093 BP-105	4	–
 native/Tal/RenderMonitor.cs	Messwerkzeug	BP-117	14	–
 native/Tal/ResponseChecks.cs	Clienttest	BP-117 BP-032 BP-081	12	–
 native/Tal/RestWindow.cs	Client	BP-056	13	–
@@ -584,6 +585,7 @@ native/TalCore/Reconciliation.cs	Kern	BP-083 BP-085 BP-058	7	–
 native/TalCore/Recycling.cs	Kern	BP-041 BP-048 BP-066	34	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RegionHistory.cs	Kern	BP-093 BP-090 BP-094 BP-137	12	–
+native/TalCore/Relics.cs	Kern	BP-012 BP-093	31	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088 BP-066	13	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	15	–
@@ -746,6 +748,7 @@ native/TalTests/RealModelTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	26
 native/TalTests/ReasoningTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	15	–
 native/TalTests/RegionTests.cs	Kerntest	BP-093 BP-090 BP-094	8	–
 native/TalTests/ReleaseSaveTests.cs	Kerntest	BP-111 BP-025	4	–
+native/TalTests/RelicTests.cs	Kerntest	BP-012 BP-093	10	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	8	–
 native/TalTests/RivalTests.cs	Kerntest	BP-086 BP-066	11	–
 native/TalTests/RotationTests.cs	Kerntest	BP-040 BP-035 BP-036 BP-091	14	–

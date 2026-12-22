@@ -50,7 +50,7 @@ public sealed record Sight(string Key,string Name,string[] Forms,string Note);  
 public enum TractLevel{Fog,Seen,Known,Farm,Village,Outskirts}  // ↳ Nebel, überblickt, erkundet, Hof, Dorf und Ort des Umlands.
 
 // Ansicht eines Gebiets für Karte und Proben. Name, Ort und Tag stehen erst nach dem Erkunden fest.
-public sealed record TractView(Tract Tract,TractLevel Level,Landform? Form,string Name,Sight? Sight,string Mark,int Day)  // ↳ Mark ist der Name des Orts, Day der Tag der Erkundung.
+public sealed record TractView(Tract Tract,TractLevel Level,Landform? Form,string Name,Sight? Sight,string Mark,int Day,RelicSite? Site=null)  // ↳ Mark ist der Name des Orts, Day der Tag der Erkundung, Site der verlassene Ort (BP-012.02).
 {  // ↳ Beginn von TractView
     public bool Explored=>Level>=TractLevel.Known;  // ↳ Erkundet oder von Beginn an bekannt.
 }  // ↳ Ende von TractView
@@ -63,6 +63,8 @@ public sealed class SurveyBook  // ↳ Erkundete Gebiete, Besuche und Vorräte j
     public Dictionary<string,int> Visited=[];  // ↳ Letzter Besuchstag je Gebiet.
     public Dictionary<string,int> Taken=[];  // ↳ In der Jahreszeit Term heimgebrachte Stück je Gebiet und Ware, Schlüssel „x,z|ware“.
     public Dictionary<string,int> Found=[];  // ↳ Seit der ersten Erkundung aus Gebieten heimgebrachte Stück je Ware.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Searched;  // ↳ Tag, an dem ein Behältnis eines verlassenen Orts durchsucht wurde, Schlüssel „x,z|nummer“. Fehlt bis zum ersten Behältnis, so laden Bücher ohne Fundstellen unverändert (BP-012.02).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,string>? Relics;  // ↳ Gefundene Fundstücke mit dem Behältnis, aus dem sie stammen. Fehlt bis zum ersten Fundstück (BP-012.02).
 }  // ↳ Ende von SurveyBook
 
 // Feste Daten der Gegend: acht Landschaften, sechzehn Orte und die Bausteine der Flurnamen.
@@ -172,12 +174,12 @@ public static class Countryside  // ↳ Katalog und Erzeugung ohne Spielstand.
     // Waren eines Gebiets in einer Jahreszeit, in der Reihenfolge des Katalogs.
     public static IEnumerable<WildGood> GoodsAt(Landform form,int season)=>Outskirts.Goods.Where(g=>form.Goods[season].Contains(g.Key));  // ↳ Höchstens zwei Waren.
     // Gehzeit vom Ausgang am Hofrand bis zur Mitte des Gebiets in Spielminuten.
-    public static int Walk(Tract t,Cell gate){  // ↳ Gleiche Rechnung für Vorschau, Auftrag und Ladeprüfung.
+    public static int Walk(Tract t,Cell gate,bool boots=false){  // ↳ Gleiche Rechnung für Vorschau, Auftrag und Ladeprüfung.
         var m=t.Middle;double dx=m.X-gate.X,dz=m.Z-gate.Z;  // ↳ Abstand in Metern.
-        return Math.Max(1,(int)Math.Ceiling(Math.Sqrt(dx*dx+dz*dz)/Pace));  // ↳ Auf Feldwegen, mindestens eine Minute.
+        return Math.Max(1,(int)Math.Ceiling(Math.Sqrt(dx*dx+dz*dz)/(boots?Relics.BootsPace:Pace)));  // ↳ Auf Feldwegen, mit Wanderstiefeln schneller (BP-012.02), mindestens eine Minute.
     }  // ↳ Ende von Walk
     // Ganzer Gang: hin, im Gebiet und zurück zum Ausgang.
-    public static int Minutes(Tract t,Cell gate)=>2*Walk(t,gate)+Work;  // ↳ Für Länge des Auftrags und Anzeige.
+    public static int Minutes(Tract t,Cell gate,bool boots=false)=>2*Walk(t,gate,boots)+Work;  // ↳ Für Länge des Auftrags und Anzeige.
 }  // ↳ Ende von Countryside
 
 public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
@@ -227,7 +229,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
     public TractLevel LevelOf(Tract t){  // ↳ Nebel, überblickt oder erkundet.
         if(FixedTracts().TryGetValue(t,out var known))return known;  // ↳ Hof, Dorf oder Ort des Umlands.
         if(S.Survey?.Explored.ContainsKey(t.Id)==true)return TractLevel.Known;  // ↳ Schon dort gewesen.
-        if(Reachable(t)||Overlooks().Any(o=>Math.Max(Math.Abs(o.X-t.X),Math.Abs(o.Z-t.Z))<=Countryside.Lookout))return TractLevel.Seen;  // ↳ Vom Rand oder vom Aussichtspunkt überblickt.
+        if(Reachable(t)||Overlooks().Any(o=>Math.Max(Math.Abs(o.X-t.X),Math.Abs(o.Z-t.Z))<=LookoutRange))return TractLevel.Seen;  // ↳ Vom Rand oder vom Aussichtspunkt überblickt, mit dem Fernglas weiter (BP-012.02).
         return TractLevel.Fog;  // ↳ Noch im Nebel.
     }  // ↳ Ende von Level
     // Ansicht eines Gebiets für Karte und Fenster.
@@ -244,7 +246,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
         var form=Countryside.FormAt(S.Seed,t);  // ↳ Landschaft ist schon aus der Ferne zu sehen.
         if(level==TractLevel.Seen)return new(t,level,form,"",null,"",0);  // ↳ Name und Ort erst nach dem Besuch.
         var sight=Countryside.SightAt(S.Seed,t);  // ↳ Ort im Gebiet.
-        return new(t,level,form,Countryside.NameAt(S.Seed,t),sight,sight==null?"":Countryside.SightName(S.Seed,t,sight),S.Survey!.Explored[t.Id]);  // ↳ Alles bekannt.
+        return new(t,level,form,Countryside.NameAt(S.Seed,t),sight,sight==null?"":Countryside.SightName(S.Seed,t,sight),S.Survey!.Explored[t.Id],RelicSiteIn(t));  // ↳ Alles bekannt, auch ein verlassener Ort (BP-012.02).
     }  // ↳ Ende von TractInfo
     // Erkundete Gebiete mit Tag, in der Reihenfolge der Erkundung.
     public IReadOnlyList<(Tract Tract,int Day)> ExploredTracts()=>S.Survey==null?[]:  // ↳ Leer vor der ersten Erkundung.
@@ -307,7 +309,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
     // Vorschau eines Gangs in ein Gebiet. Aufruf aus PreviewForay, wenn der Ort ein Gebiet ist.
     ForayQuote PreviewTract(Tract t){  // ↳ Dieselbe Form wie das Angebot an einem Ort des Umlands.
         var gate=Gate(t);var level=LevelOf(t);  // ↳ Ausgang am Hofrand und Wissensstand.
-        var order=new TaskOrder(Outskirts.Tool,gate??default,0,t.Key);  // ↳ Auftrag am Ausgang.
+        var order=new TaskOrder(Outskirts.Tool,gate??default,0,t.Key,Units:Stride);  // ↳ Auftrag am Ausgang, mit Wanderstiefeln kürzer (BP-012.02).
         bool known=level==TractLevel.Known;var (least,most)=TractSpan(t);  // ↳ Erkundet und Spanne der Funde.
         string finds=known?string.Join(", ",Countryside.GoodsAt(Countryside.FormAt(S.Seed,t),F.Season).Where(g=>TractLeft(t,g)>0).Select(g=>g.Name)):"";  // ↳ Die Waren nennt die Karte erst nach dem Erkunden.
         string problem=  // ↳ Erster zutreffender Sperrgrund.
@@ -317,12 +319,13 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
             level==TractLevel.Outskirts?$"{PlaceIn(t)!.Short} erreichst du über den Wanderweg im Fenster Umland.":  // ↳ Die drei Orte haben ihren eigenen Gang.
             !Reachable(t)?"Erkunde zuerst ein Gebiet daneben.":  // ↳ Die Erkundung wächst nur am Rand.
             VisitedToday(t)?$"Heute warst du schon {TractThere(t)}. Morgen wieder.":  // ↳ Ein Gang je Gebiet und Tag.
-            known&&most==0?$"Im Gebiet {Countryside.NameAt(S.Seed,t)} ist in dieser Jahreszeit nichts mehr zu finden.":  // ↳ Vorrat erschöpft, Erkunden lohnt nicht mehr.
+            known&&most==0&&RelicOpen(t)==0?$"Im Gebiet {Countryside.NameAt(S.Seed,t)} ist in dieser Jahreszeit nichts mehr zu finden.":  // ↳ Vorrat erschöpft und nichts mehr zu durchsuchen (BP-012.02).
             known&&Math.Min(most,LoadLimit)>Capacity-Stock?(Math.Min(most,LoadLimit)-(Capacity-Stock)==1?"Im Lager fehlt 1 Platz für die Funde.":$"Im Lager fehlen {Math.Min(most,LoadLimit)-(Capacity-Stock)} Plätze für die Funde."):  // ↳ Wie im Umland. Beim ersten Gang zählt das Erkunden, Überzähliges bleibt draußen.
             gate==null?"Kein freier Weg zum Hofrand in dieser Richtung.":"";  // ↳ Der Rand ist in Richtung des Gebiets verbaut.
         if(problem==""&&(Player.Jobs.Count!=0||Player.Next!=null))problem="Beende zuerst die laufende Arbeit.";  // ↳ Der Streifzug ist ein eigener Gang.
-        if(problem==""&&TrailWalk(gate!.Value) is var walk&&(walk<0||F.Minutes+walk+Countryside.Minutes(t,gate.Value)/.8+.2>=Outskirts.Dusk))  // ↳ Mit dem Weg zum Ausgang vor der Dämmerung zurück.
-            problem=walk<0?"Kein freier Weg zum Hofrand in dieser Richtung.":"Vor der Dämmerung um 21 Uhr reicht die Zeit nicht mehr.";  // ↳ Nennt den Grund.
+        if(problem==""&&TrailWalk(gate!.Value) is var walk&&(walk<0||F.Minutes+walk+TractMinutes(t,gate.Value)/.8+.2>=TractDusk))  // ↳ Mit dem Weg zum Ausgang vor der Dämmerung zurück, mit Sturmlaterne bis 22 Uhr (BP-012.02).
+            problem=walk<0?"Kein freier Weg zum Hofrand in dieser Richtung.":TractDusk==Outskirts.Dusk?"Vor der Dämmerung um 21 Uhr reicht die Zeit nicht mehr.":  // ↳ Nennt den Grund.
+                "Auch mit der Sturmlaterne reicht die Zeit bis 22 Uhr nicht mehr.";  // ↳ Mit Laterne eine Stunde später.
         return new(order,0,least,most,finds,problem);  // ↳ Angebot ohne Kosten.
     }  // ↳ Ende von PreviewTract
     // Ladeprüfung eines laufenden Gangs in ein Gebiet: erreichbares Gebiet und Randfeld als Ausgang.
@@ -339,16 +342,18 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
         bool first=book.Explored.TryAdd(t.Id,F.Day);  // ↳ Erster Besuch deckt das Gebiet auf.
         book.Trips++;book.Visited[t.Id]=F.Day;  // ↳ Zählt den Gang auch ohne Fund.
         string what=StoreFinds(finds,(g,n)=>{string k=t.Id+"|"+g.Key;book.Taken[k]=book.Taken.GetValueOrDefault(k)+n;book.Found[g.Key]=book.Found.GetValueOrDefault(g.Key)+n;},out int left);  // ↳ Gemeinsamer Weg ins Lager.
+        var site=RelicSiteIn(t);string loot=SearchRelics(t,book);  // ↳ Verlassener Ort und Durchsuchen nach dem Einlagern, Fundstücke brauchen keinen Lagerplatz (BP-012.02).
         if(what=="")what=Countryside.GoodsAt(Countryside.FormAt(S.Seed,t),F.Season).Any()?"Heute nichts gefunden":"Hier wächst nichts zum Sammeln";  // ↳ Ergebnis in Worten.
         string name=Countryside.NameAt(S.Seed,t);var sight=Countryside.SightAt(S.Seed,t);  // ↳ Flurname und Ort.
-        string head=first?$"Neues Gebiet   ·   {name}, {Countryside.FormAt(S.Seed,t).Name}"+(sight==null?"":$"   ·   {Countryside.SightName(S.Seed,t,sight)} entdeckt"):name;  // ↳ Beim ersten Gang mit Landschaft und Ort.
+        string head=first?$"Neues Gebiet   ·   {name}, {Countryside.FormAt(S.Seed,t).Name}"+(sight==null?"":$"   ·   {Countryside.SightName(S.Seed,t,sight)} entdeckt")+  // ↳ Beim ersten Gang mit Landschaft und Ort.
+            (site==null?"":$"   ·   {Relics.SiteName(S.Seed,t,site)} entdeckt"):name;  // ↳ Oder mit dem verlassenen Ort.
         string view=first&&sight?.Key==Countryside.Overlook?"   ·   Die Karte zeigt die Gebiete ringsum.":"";  // ↳ Der Aussichtspunkt deckt den Nebel weiter auf.
-        Revision++;  // ↳ Karte und Fenster zeichnen neu.
-        return Yes($"{head}   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+view);  // ↳ Rückmeldung für Tagebuch und Meldung.
+        Revision++;  // ↳ Karte, Fenster und Hofchronik zeichnen neu.
+        return Yes(head+(loot==""?"":"   ·   "+loot)+$"   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+view);  // ↳ Rückmeldung für Tagebuch und Meldung, Fundstücke vorn, damit die einzeilige Meldung sie zeigt.
     }  // ↳ Ende von FinishTract
 
     // Ladeprüfung der Landkarte: nur Gebiete am Rand des Bekannten, zusammenhängend vom Hof aus erkundet, Tage, Besuche,
-    // Vorräte und Funde in ihren Grenzen und nie mehr Funde, als die Hofchronik zählt.
+    // Vorräte und Funde in ihren Grenzen, nie mehr Funde, als die Hofchronik zählt, und stimmige Fundstellen (BP-012.02).
     internal bool ValidSurvey(){  // ↳ Aufruf aus SnapshotRules.
         if(S.Survey is not {} b)return true;  // ↳ Ohne Landkarte nichts zu prüfen.
         var f=F;var fixedSet=FixedTracts();  // ↳ Hof und bekannte Gebiete.
@@ -369,6 +374,6 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
         }  // ↳ Ende von Schleife über Taken
         foreach(var (key,n) in b.Found)  // ↳ Summen je Ware.
             if(!Outskirts.IsGood(key)||n<1||n+(S.Outskirts?.Found.GetValueOrDefault(key)??0)>f.Collection.GetValueOrDefault(key))return false;  // ↳ Zusammen mit dem Umland nie mehr, als die Hofchronik zählt.
-        return true;  // ↳ Alles stimmig.
+        return ValidRelics(b);  // ↳ Durchsuchte Behältnisse und Fundstücke (BP-012.02).
     }  // ↳ Ende von ValidSurvey
 }  // ↳ Ende von Valley

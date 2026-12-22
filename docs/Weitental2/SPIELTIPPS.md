@@ -979,6 +979,32 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > Auf Feldern und am Weiher gibt es nichts zu sammeln, dort lohnen sich die Orte. Ein Gebiet bringt je Gang weniger als die Orte am Wanderweg, meist ein bis zwei Stück einer Ware, Löwenzahn bis drei und Bärlauch bis vier Bund. Jedes Gebiet hat seinen eigenen Vorrat je Jahreszeit. Die Funde kosten nichts, kommen mit Güte und Frist ins Lager und verkaufen sich wie die Funde aus dem [Umland](#was-finde-ich-im-wald-und-am-bach).
 >
+> **Was steckt in verlassenen Orten?** · In etwa jedem dritten Gebiet ohne Ort steht ein verlassener Ort. Es gibt sechzehn Arten, vom verlassenen Hof einer Familie über die alte Dorfschule und den Kramladen bis zur Glashütte im Wald und zum Burgstall auf der Kuppe. Welche Arten in einem Gebiet stehen können, hängt von der Landschaft ab:
+>
+> | Landschaft | Verlassene Orte |
+> | --- | --- |
+> | Felder | Hof, Bahnwärterhaus, Ziegelei, Dorfschule, Kramladen |
+> | Wiese | Hof, Schäferhütte, Bahnwärterhaus, Dorfschule, Kramladen, Wetterwarte, Sommervilla |
+> | Laubwald | Jagdhütte, Forsthaus, Burgstall, Glashütte, Waldschänke, Sommervilla |
+> | Nadelwald | Jagdhütte, Forsthaus, Glashütte, Waldschänke |
+> | Heckenhang | Schäferhütte, Stollen, Burgstall, Wetterwarte |
+> | Bachaue | Bahnwärterhaus, Bootshaus, Ziegelei, Kramladen, Fischerhütte |
+> | Weiher | Bootshaus, Fischerhütte, Waldschänke, Sommervilla |
+> | Felskuppe | Schäferhütte, Stollen, Burgstall, Wetterwarte |
+>
+> Jeder Ort erzählt seine Geschichte in einer von drei Fassungen, zwei Orte derselben Art klingen also meist verschieden. Du entdeckst ihn beim Erkunden, danach zeigt die Karte dort eine Kiste. Golden bedeutet, dass dort noch etwas zu ist. Wähle das Gebiet: Rechts stehen Name, Zustand und Geschichte des Orts, am Zeiger seine Behältnisse wie Küchenschrank oder Truhe auf dem Dachboden. **Hingehen und durchsuchen** öffnet die Behältnisse der Reihe nach, bis dein Rucksack mit zwei Fundstücken voll ist. Den Rest holst du an einem anderen Tag. Etwa jedes dritte Behältnis hält nur Kleinkram, oft etwas, das zum Ort passt, etwa Kreidestummel in der Dorfschule.
+>
+> **Welche Fundstücke gibt es?** · 70 Stücke in drei Seltenheiten: gewöhnlich, selten und kostbar. Weiter draußen findest du öfter seltene und kostbare Stücke. Nah am Hof ist kaum eines kostbar, ab neun Gebieten Abstand mehr als jedes vierte. Oben in der Landkarte führt **Fundstücke** zu deinen elf Sammlungen mit je sechs Stücken: Ansichtskarten aus dem Tal, Taler und Groschen, Emailleschilder, Werkzeug der Großeltern, Steine und Fossilien, Aus der Dorfschule, Altes Spielzeug, Glas und Flaschen, Angeln und Fischerei, Aus der Ritterzeit sowie Briefe und Andenken. Mit **Weiter** und **Zurück** blätterst du zwischen den beiden Seiten. Jeder Ort legt zuerst Stücke aus Sammlungen bereit, die zu ihm passen: In der Dorfschule liegen eher Schiefertafel und Fibel, am Burgstall eher Pfeilspitze und Siegelring. Am Namen einer Sammlung steht, an welchen Orten ihre Stücke am ehesten liegen, an einem Stück, was es ist oder wo du es noch suchen solltest. Dazu kommen vier Teile Ausrüstung auf der ersten Seite, die deine Gänge leichter machen:
+>
+> | Ausrüstung | Seltenheit | Wirkung |
+> | --- | --- | --- |
+> | Sturmlaterne | selten | Gänge bis 22 statt 21 Uhr |
+> | Wanderstiefel | selten | ein Viertel schneller unterwegs |
+> | Kraxe | selten | vier statt zwei Fundstücke je Gang |
+> | Fernglas | kostbar | ein Aussichtspunkt zeigt fünf statt drei Gebiete weit |
+>
+> Die Ausrüstung wirkt auf Gänge der Landkarte, nicht am Wanderweg. Fundstücke bringen kein Geld und keine Ware und brauchen keinen Platz im Lager. Jedes gibt es nur einmal. Die Wertungen **Fundstücke** und **Sammlungen** der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringen Ansehen, von **Erster Fund** bis **Heimatmuseum** für alle elf Sammlungen.
+>
 > Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin. Land außerhalb des Hofs lässt sich noch nicht kaufen.
 
 ## Wie mache ich meinen Fang haltbar?
@@ -1870,7 +1896,7 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
 
-> **In Entwicklung auf main** · **Bienen, Schafe, Ziegen und Streifzüge** · Vier weitere Wertungen stehen am Ende der Liste. **Imkerei** steht auf der zweiten Seite, mit **Wertungen weiter** kommst du zu **Schäferei**, **Ziegenhaltung** und **Streifzüge**. Sie zählen geerntete Gläser Honig, geschorene Portionen Wolle, gemolkene Liter Milch und jeden Gang ins Umland, auch ohne Fund. Damit gibt es 138 Auszeichnungen in 39 Wertungen.
+> **In Entwicklung auf main** · **Bienen, Schafe, Ziegen und Streifzüge** · Vier weitere Wertungen folgen auf die älteren. **Imkerei** steht auf der zweiten Seite, mit **Wertungen weiter** kommst du zu **Schäferei**, **Ziegenhaltung** und **Streifzüge**. Sie zählen geerntete Gläser Honig, geschorene Portionen Wolle, gemolkene Liter Milch und jeden Gang ins Umland, auch ohne Fund.
 >
 > | Wertung | +1 Ansehen | +2 Ansehen | +3 Ansehen |
 > | --- | --- | --- | --- |
@@ -1880,6 +1906,8 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 > | Streifzüge | Aufbruch ins Umland · 1 Gang | Wanderer im Tal · 25 Gänge | Kenner des Umlands · 100 Gänge |
 >
 > Ein Volk bringt in einem guten Jahr knapp 90 Gläser, vier Schafe geben knapp 27 Portionen Wolle, eine Ziege bis zu 112 Liter Milch. Gibst du Volk oder Tiere ab oder baust Stand und Stall ab, bleiben Zähler und Stufen. Lädst du einen älteren Spielstand, trägt das Spiel bereits erreichte Stufen ohne Meldung mit dem Tag des Ladens nach.
+>
+> **Fundstücke und Sammlungen** · Dahinter folgen auf der dritten Seite zwei Wertungen für die Funde aus [verlassenen Orten](#was-liegt-hinter-dem-hofrand): **Fundstücke** mit Erster Fund ab 1, Fundgrube ab 15, Spürsinn ab 40 und Volle Vitrine ab 70 Stücken, **Sammlungen** mit Erste Sammlung ab 1, Sammlerstolz ab 5 und Heimatmuseum ab 11 vollständigen Sammlungen. Damit gibt es 145 Auszeichnungen in 41 Wertungen und bis zu 467 Punkte Ansehen.
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 

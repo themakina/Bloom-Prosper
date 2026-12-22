@@ -368,6 +368,9 @@ umlandspiel31|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Umlandspiel|OK UMLAND
 landkarte31|TalCore/Tracts.cs|TalTests/TractTests.cs|Landkartekern|OK LANDKARTE ·|Run
 landkarteschutz|TalCore/Tracts.cs|TalTests/PriceGuard.cs|Landkartekern|OK LANDKARTE IM PREISSCHUTZ ·|Survey
 landkartespiel31|Tal/LandMap.cs|Tal/LandMapChecks.cs|Landkartespiel|OK LANDKARTE IM SPIEL ·|LandMapChecks
+fundstellen31|TalCore/Relics.cs|TalTests/RelicTests.cs|Fundstellenkern|OK FUNDSTELLEN ·|Run
+fundstellenschutz|TalCore/Relics.cs||Verweis|landkarteschutz|
+fundstellenspiel31|Tal/LandMap.cs|Tal/RelicMapChecks.cs|Fundstellenspiel|OK FUNDSTELLEN IM SPIEL ·|RelicMapChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters

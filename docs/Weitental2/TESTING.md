@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Fundstellen mit Beute in verlassenen Orten
+
+[Spielcode 34393cb0ff22](https://github.com/themakina/Bloom-Prosper/commit/34393cb0ff22ccef5860233836e39ac26a9a2cfe665f8ef0824b0d72744cf05d) · [Prüfstand dcc05153e867](https://github.com/themakina/Bloom-Prosper/commit/dcc05153e867bc8e7d3ea11686ce5c6a8a3d84dc40c3d50847d3dae94028e5f4) · [Vollständiger Prüflauf unter Linux](Tests31/Fundstellen-Vielfalt-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fundstellen-Vielfalt-Linux.txt 'Fundstellen mit Beute (BP-012.02): sechzehn Arten verlassener Orte mit je drei Fassungen ihrer Geschichte und eigenem Kleinkram in Gebieten der Landkarte, ein bis drei Behältnisse, 70 Fundstücke in drei Seltenheiten nach Entfernung, elf Sammlungen auf zwei Seiten und vier Teile Ausrüstung, Rucksack mit zwei Plätzen, zwei Wertungen der Hofchronik, ohne Geld und Ware, auf dem Stand nach Sammellandung 20, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-012.02 aus [PR 265](https://github.com/themakina/Bloom-Prosper/pull/265) auf dem Stand nach der [Sammellandung 20 mit Räucherkammer, Landkarte, Tierwertungen und F1 in vierzehn Fenstern](#sammellandung-20-mit-räucherkammer-landkarte-tierwertungen-und-f1-in-vierzehn-fenstern). Er hat 1379 OK-Zeilen, zwei mehr als der Sammellauf mit 1377. Neu sind `OK FUNDSTELLEN` und `OK FUNDSTELLEN IM SPIEL`. `OK LANDKARTE IM PREISSCHUTZ` durchsucht zusätzlich eine Fundstelle, `OK Auszeichnungskatalog` zählt 145 Auszeichnungen in 41 Wertungen mit höchstens 467 Punkten. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+Neu in BP-012.02: In etwa jedem dritten Gebiet ohne Ort steht einer von sechzehn Arten verlassener Orte mit ein bis drei Behältnissen. Ein Gang dorthin durchsucht sie, der Rucksack trägt zwei Fundstücke heim, der Rest wartet bis zum nächsten Tag. Lage, Art, Geschichte, Inhalt und Seltenheit folgen fest aus Startwert und Gebiet, der Spielstand hält nur Gefundenes und Durchsuchtes fest.
+
+- **Orte und Behältnisse.** `OK FUNDSTELLEN` prüft sechzehn Arten mit je drei Fassungen ihrer Geschichte und eigenem Kleinkram, 70 Stücke in elf Sammlungen und vier Teilen Ausrüstung. Auf drei Höfen stehen 339 von 1875 Gebieten mit Fundstelle, nur in Gebieten ohne Ort und passend zur Landschaft, und alle 48 Fassungen kommen vor. Ohne die jüngste Art bleiben alle übrigen Fundstellen gleich, eine neue Art verschiebt also keine alten. Nahe am Hof liegt meist Gewöhnliches, weit draußen öfter Seltenes und Kostbares, jedes dritte Behältnis hält nur Kleinkram. Jedes Stück gibt es einmal.
+- **Gänge.** Ein echter Gang füllt den Rucksack, ein Behältnis bleibt zu und öffnet sich am nächsten Tag. Ein Gang vollendet die letzte Sammlung. Sturmlaterne, Wanderstiefel, Kraxe und Fernglas ändern Dämmerung, Gehzeit, Rucksack und Aussicht. Ältere Spielstände laden unverändert, falsche Speicherteile werden abgelehnt.
+- **Preisschutz und Hofchronik.** Fundstücke bringen kein Geld und keine Ware. `OK LANDKARTE IM PREISSCHUTZ` prüft an einer Fundstelle Vorschau und Gang, auch auf geladenen Kopien, ohne Geld und mit Ware nur aus den festen Funden des Gebiets. Die Wertungen **Fundstücke** und **Sammlungen** haben sieben Stufen mit 14 Punkten Ansehen, die höchsten für alle 70 Stücke und alle elf Sammlungen.
+- **Bedienung.** `OK FUNDSTELLEN IM SPIEL` prüft die Texte aller Orte mit jeder Fassung ihrer Geschichte, aller Sammlungen und Stücke, eine Kiste erst nach dem Gang, den Gang über **Hingehen und durchsuchen** mit den Fundstücken vorn in der Meldung, die Behältnisse am Zeiger, die Übersicht **Fundstücke** über den Kopf der Landkarte und die Hofsuche mit Blättern über beide Seiten und den Orten am Namen jeder Sammlung, den Rest am nächsten Tag und das Laden, ohne Befund der Bedienregeln.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Das fünfte Jahr der Talgeschichte
 
 [Spielcode 8cef73f4dafa](https://github.com/themakina/Bloom-Prosper/commit/8cef73f4dafa08a127faf0785e3a103af187a6f9a0e07133c2ce62108db83588) · [Prüfstand ba359026124a](https://github.com/themakina/Bloom-Prosper/commit/ba359026124a2c7459e0c98a80dff54cc05f77e001db2951135bcda13372cad8) · [Vollständiger Prüflauf unter Linux](Tests31/Fuenftesjahr-Linux.txt)
