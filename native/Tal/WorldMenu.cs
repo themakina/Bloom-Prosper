@@ -295,6 +295,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         EndPopup();  // ↳ Ruft EndPopup auf
     }  // ↳ Ende von ContextMenu
 
+    internal string PersonDoingShown {get;private set;}="";  // ↳ Für Proben: Tätigkeit auf der Personenkarte, mit Dorfplatz samt nächstem Weg (BP-058.18).
     void PersonCard(Agent a){  // ↳ Definiert die Aktion PersonCard
         if(V.Crew.FirstOrDefault(w=>w.Body==a) is {} hand){CrewCard(hand);return;}  // ↳ Führt den Zweig aus, wenn V.Crew.FirstOrDefault(w=>w.Body==a) is…
         bool mine=a==V.Player,staff=a==V.Helper;  // ↳ Legt mine, staff vom Typ bool an
@@ -305,6 +306,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Valley.Label(job.Tool)+"   ·   "+(a.Next!=null?"auf dem Weg":a.Work>0?"in Arbeit":"vorbereitet")+(a.Jobs.Count>1?$"   ·   danach {a.Jobs.Count-1} weitere":"");  // ↳ Verknüpft die Teilausdrücke mit +
         // Waiting at a busy till reads like the status line of the farm.
         if(mine&&V.TillPlace(0)>0)doing=$"Kassenschlange   ·   Platz {V.TillPlace(0)+1}";  // ↳ Setzt doing auf $"Kassenschlange · Platz {V.TillPlace(0)…, falls mine&&V.TillPlace(0)>0
+        if(!mine&&!staff&&V.NextStep(a.Id) is {Length:>0} next&&Rows(doing+"   ·   dann "+next,MenuWidth-32,17).Count==1)doing+="   ·   dann "+next;  // ↳ Nächster Weg aus dem Tagesablauf, wenn er in die Zeile passt (BP-058.18).
+        if(App.Testing)PersonDoingShown=doing;  // ↳ Hält die gezeichnete Zeile für die Probe fest.
         string detail=mine?$"Hunger {S.Body.Hunger:0} %   ·   Durst {S.Body.Thirst:0} %   ·   Müdigkeit {S.Body.Fatigue:0} %":  // ↳ Initialisiert detail mit je nach mine entweder $"Hunger {S.Body… oder staff?(V…
             staff?(V.Shift?"Heute im Dienst":"Heute nicht gebucht"):$"Einkaufsetat   ·   {Euro.Show(a.Wallet)}   ·   {a.Visits} Einkäufe";  // ↳ Ergänzt den Wert für detail
         const float w=MenuWidth;  // ↳ Initialisiert w mit MenuWidth

@@ -102,9 +102,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
         int from=cold?450:360,to=cold?690:F.Weather=="rain"?630:750;  // ↳ Planzeit des Stands.
         return Around(5,from,to,90) is {} h?(h.From+DayShift(5),h.To+DayShift(5)):null;  // ↳ In Uhrzeit, mindestens anderthalb Stunden.
     }  // ↳ Ende von StallHours
-    // Idas Café hat an ihren Arbeitstagen von etwa halb acht bis fünf geöffnet. An Termintagen bleibt der längere Teil
-    // vor oder nach dem Termin, am Markttag öffnet es also erst danach.
-    public (int From,int To)? CafeHours()=>!VillageLife||OffDuty(4)||Around(4,440,1020,90) is not {} h?null:(h.From+DayShift(4),h.To+DayShift(4));  // ↳ In Uhrzeit, null am Ruhetag.
+    // Idas Café hat an ihren Arbeitstagen von etwa zwanzig vor acht bis fünf geöffnet. An Termintagen bleibt der längere
+    // Teil vor oder nach dem Termin, am Markttag öffnet es also erst danach.
+    public (int From,int To)? CafeHours()=>!VillageLife||OffDuty(4)||Around(4,460,1020,90) is not {} h?null:(h.From+DayShift(4),h.To+DayShift(4));  // ↳ In Uhrzeit, null am Ruhetag.
     // Liegt ein Abschnitt in Planzeit der Person id ganz in den Öffnungszeiten?
     bool Within(int id,int from,int to,(int From,int To)? hours)=>hours is {} h&&from+DayShift(id)>=h.From&&to+DayShift(id)<=h.To;  // ↳ Vergleicht in Uhrzeit.
 
@@ -144,8 +144,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
                     Lunch(740,800);  // ↳ Mittag als Gast im eigenen Haus.
                     break;  // ↳ Abends zu Hause.
                 }  // ↳ Ende des Ruhetags
-                Add(390,430,Within(2,390,430,stall)?AtStall(0,market,"Einkauf bei Leon"):market with{Reason="Einkauf am Markt"},Within(2,390,430,stall)?"Marktstand":"Markt");  // ↳ Früh frische Ware für die Küche.
-                Home(430,675,"In der Gasthofküche","Küche");  // ↳ Vorbereitung des Mittagstischs.
+                Add(435,475,Within(2,435,475,stall)?AtStall(0,market,"Einkauf bei Leon"):market with{Reason="Einkauf am Markt"},Within(2,435,475,stall)?"Marktstand":"Markt");  // ↳ Frische Ware für die Küche, nach dem Aufstehen um sieben sichtbar.
+                Home(475,675,"In der Gasthofküche","Küche");  // ↳ Vorbereitung des Mittagstischs.
                 Add(675,825,new(inn,"Mittagstisch am Gasthof"),"Gasthof");  // ↳ Empfängt die Mittagsgäste vor der Tür.
                 if(!wet&&evening&&Within(2,990,1030,cafe))Add(990,1030,AtCafe(0,"Kaffee bei Ida"),"Café");  // ↳ Manchmal ein Kaffee vor dem Abend.
                 if(wet)Home(1050,1215,"In der Gaststube","Gaststube");  // ↳ Bei Regen und Schnee bleiben die Gäste drinnen.
@@ -176,7 +176,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
                     Lunch(700,770);  // ↳ Mittag am Gasthof.
                     if(!wet)Walk(900);  // ↳ Nachmittags spazieren.
                 }else{  // ↳ Arbeitstag im Café.
-                    Add(380,420,Within(4,380,420,stall)?AtStall(1,market,"Einkauf bei Leon"):market with{Reason="Einkauf am Markt"},Within(4,380,420,stall)?"Marktstand":"Markt");  // ↳ Früh Obst und Milch für den Tag.
+                    Add(425,455,Within(4,425,455,stall)?AtStall(1,market,"Einkauf bei Leon"):market with{Reason="Einkauf am Markt"},Within(4,425,455,stall)?"Marktstand":"Markt");  // ↳ Obst und Milch für den Tag, vor dem Öffnen.
                     if(cafe is {} hours){  // ↳ Café offen, an Termintagen nur vor oder nach dem Termin.
                         int open=hours.From-DayShift(4),close=hours.To-DayShift(4),at=open;  // ↳ Öffnungszeit in Planzeit und Beginn des nächsten Abschnitts drinnen.
                         var outside=new Stop(CafeDoorstep,"Bedient vor dem Café");  // ↳ Stufe vor der Tür.
@@ -268,9 +268,19 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
         foreach(var s in PlanOf(a))if(time>=s.From&&time<s.To&&s.Stop.At==door)return s.Stop.Reason;  // ↳ Arbeit im Haus.
         return "Zu Hause";  // ↳ Sonst Ruhe.
     }  // ↳ Ende von IndoorWhat
-    // Trägt Jonas gerade Mehl aus? Das Bild zeigt ihn dann mit Korb. Nur Darstellung, keine Ware im Spielstand.
-    public bool CarriesFlour(Agent a)=>VillageLife&&a.Id==3&&a.Next!=null&&a.Jobs.FirstOrDefault()?.Tool=="visit"&&  // ↳ Unterwegs auf einem Besuchsweg.
-        Routine(a,F.Minutes).Reason.StartsWith("Bringt Mehl",StringComparison.Ordinal);  // ↳ Ein Abschnitt der Mehlrunde.
+    // Trägt Jonas gerade Mehl aus? Das Bild zeigt ihn dann mit Korb, unterwegs und bei der Übergabe. Nur Darstellung, keine
+    // Ware im Spielstand.
+    public bool CarriesFlour(Agent a)=>VillageLife&&a.Id==3&&a.Shopping==null&&!Indoors(a)&&GuestOf(3)==null&&  // ↳ Draußen, ohne Einkauf und Besuch im Fachmarkt.
+        (a.Jobs.Count==0||a.Jobs[0].Tool=="visit")&&Routine(a,F.Minutes).Reason.StartsWith("Bringt Mehl",StringComparison.Ordinal);  // ↳ Ein Abschnitt der Mehlrunde.
+    // Zeile „Jetzt“ für Freunde im Dorf: Tätigkeit jetzt und auf Wunsch der nächste Weg aus dem Haus, etwa „Jetzt: In der
+    // Mühle   ·   dann 8:35 Gasthof“. Nachts und ohne Dorfplatz leer.
+    public string NowLine(int id,bool next=true){  // ↳ Mit next=false nur die Tätigkeit, für schmale Zeilen.
+        if(!VillageLife||id is <2 or >5||id>=S.People.Count)return "";  // ↳ Nur im neuen Dorf.
+        var a=S.People[id];  // ↳ Die gewählte Person.
+        if(Indoors(a)&&!WindowsLit(a))return "";  // ↳ Wer schläft, hat keinen Plan für jetzt.
+        string later=next?NextStep(id):"";  // ↳ Nächster Weg aus dem Haus.
+        return $"Jetzt: {Whereabouts(a)}"+(later!=""?$"   ·   dann {later}":"");  // ↳ Auskunft wie in der Hausansicht.
+    }  // ↳ Ende von NowLine
 
     // Leons Stand im Bild: eine halbe Stunde vor dem Öffnen bis eine halbe Stunde nach dem Schließen. Nur Darstellung wie der
     // Festschmuck, ohne Wegsperre und ohne Spielstand. Null ohne Stand.

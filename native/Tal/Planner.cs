@@ -908,6 +908,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.Act(V.Dismantle(loss.Kitchen.Id,loss),true))App.Open("");  // ↳ Der Kern vergleicht alle Mengen unmittelbar vor der Entnahme.
         },blocked:check.Ok?null:check.Message,armed:true,advice:loss.Details);  // ↳ Die einzelnen Topfreste sind auch am Knopf nachlesbar.
     }  // ↳ Keine eigene Buchung für das Verwerfen.
+    internal string HousePlanShown {get;private set;}="";  // ↳ Für Proben: der Tagesablauf in der Hausansicht einer Person aus dem Dorf (BP-058.18).
     void Info(){  // ↳ Definiert die Aktion Info
         PotWarning="";  // ↳ Nur eine sichtbare Verlustfrage zählt als Warnung.
         if(!App.RemovePrompt)pendingPots=null;  // ↳ Ein erneutes Öffnen übernimmt keine alte Freigabe.
@@ -1129,12 +1130,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             LinkButton(Left+177,602,170,40,"Zum Dorfplatz",()=>App.Inspect(V.Market.Id,true),across:true);  // ↳ Öffnet den Dorfplatz, ↗ hinüber statt ← zurück (BP-105.05).
             T($"Einkaufsetat   ·   {Euro.Show(a.Wallet)}",Left,359,Span,19,Fade);  // ↳ Ruft T auf
             T($"Bisherige Einkäufe   ·   {a.Visits}",Left,391,Span,19,Fade);  // ↳ Ruft T auf
-            T("Zusatzeinkommen   /   "+Valley.Occupation(a.Id),Left,430,Span,17,Green);  // ↳ Ruft T auf
+            T("Zusatzeinkommen   /   "+Valley.Occupation(a.Id),Left,422,Span,17,Green);  // ↳ Beruf und Einkommen, etwas höher für den Tagesablauf darunter (BP-058.18).
             if(a.LastPay is {} pay){  // ↳ Führt den Zweig aus, wenn a.LastPay is {} pay
-                T($"Tag {pay.Day}   ·   Regionaler Lohn   {Euro.Show(pay.External)}",Left,461,Span,17,Ink);  // ↳ Ruft T auf
-                T($"Anteil am Hofausbau   {Euro.Show(pay.Local)}",Left,489,Span,17,Ink);  // ↳ Ruft T auf
-                T("Einkaufsetat bis 200 €   ·   zwei Ruhetage pro Woche",Left,518,Span,15,Fade);  // ↳ Zeichnet den Text „Einkaufsetat bis 200 €  ·  zwei Ruhetage pro Woche“
-            }else T("Erste Abrechnung um Mitternacht",Left,462,Span,16,Fade);  // ↳ Ende von Bedingung a.LastPay is {} pay
+                T($"Tag {pay.Day}   ·   Regionaler Lohn   {Euro.Show(pay.External)}",Left,448,Span,17,Ink);  // ↳ Lohn der letzten Abrechnung.
+                T($"Anteil am Hofausbau   {Euro.Show(pay.Local)}",Left,472,Span,17,Ink);  // ↳ Anteil aus dem Dorf.
+                T("Einkaufsetat bis 200 €   ·   zwei Ruhetage pro Woche",Left,496,Span,15,Fade);  // ↳ Zeichnet den Text „Einkaufsetat bis 200 €  ·  zwei Ruhetage pro Woche“
+            }else T("Erste Abrechnung um Mitternacht",Left,450,Span,16,Fade);  // ↳ Ende von Bedingung a.LastPay is {} pay
+            string today=V.PlanLine(a.Id);  // ↳ Heutiger Tagesablauf mit Uhrzeit und Ort, ohne Dorfplatz leer (BP-058.18).
+            if(today!="")Paragraph(today,Left,522,Span,Sub,2,14,17);  // ↳ Zwei Zeilen über „Kamera zentrieren“.
+            if(App.Testing)HousePlanShown=today;  // ↳ Hält die gezeichnete Zeile für die Probe fest.
         }  // ↳ Ende von Bedingung b.Owner>1
         // Zentrieren bewegt nur die Kamera und steht deshalb ohne Platte neben den Handlungen am Objekt.
         bool feed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0};  // ↳ Bepflanzte eigene Flächen zeigen Kompost samt möglichem Sperrgrund.
