@@ -472,7 +472,7 @@ native/TalCore/FreeTrace.cs	Kern	BP-015 BP-016 BP-017 BP-140	19	–
 native/TalCore/Freight.cs	Kern	BP-064 BP-065 BP-066 BP-094 BP-115 BP-038	55	–
 native/TalCore/Freundschaft.psv	Kern	BP-058 BP-083 BP-066 BP-025	0	–
 native/TalCore/FriendGifts.cs	Kern	BP-058 BP-083 BP-066 BP-025	13	–
-native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	59	–
+native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	60	–
 native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	61	–
 native/TalCore/GameDirector.cs	Kern	BP-088 BP-066 BP-080 BP-094	30	–
 native/TalCore/GardenDiary.cs	Kern	BP-032 BP-038 BP-136	30	–
@@ -685,7 +685,7 @@ native/TalTests/Fixtures/Schaugarten029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/FlockTests.cs	Kerntest	BP-050 BP-051 BP-053	14	–
 native/TalTests/FloristryTests.cs	Kerntest	BP-035 BP-065 BP-063 BP-115	14	–
 native/TalTests/Forward-Plus.cmd	Paketprüfung	BP-118	0	–
-native/TalTests/FriendTests.cs	Kerntest	BP-058 BP-083 BP-066	18	–
+native/TalTests/FriendTests.cs	Kerntest	BP-058 BP-083 BP-066	20	–
 native/TalTests/FrostTests.cs	Kerntest	BP-103 BP-032 BP-042 BP-066 BP-091	18	–
 native/TalTests/GardenAdviceTests.cs	Kerntest	BP-032 BP-021 BP-024 BP-080 BP-030	19	–
 native/TalTests/GardenLoopback.cs	Kerntest	BP-081 BP-032 BP-021 BP-024	2	–
@@ -750,7 +750,7 @@ native/TalTests/SeedSoilTests.cs	Kerntest	BP-103 BP-032	11	–
 native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034 BP-115 BP-134	36	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	55	–
-native/TalTests/SkillTests.cs	Kerntest	BP-056 BP-094	25	–
+native/TalTests/SkillTests.cs	Kerntest	BP-056 BP-094	29	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	15	–
 native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	22	–
 native/TalTests/StationTests.cs	Kerntest	BP-103 BP-005 BP-087	5	–
