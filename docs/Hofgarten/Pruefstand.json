@@ -2289,12 +2289,20 @@
       "supplement": [
         "Fensteroptik5-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e4ef58f38162c2f17c12e939921547c62e33b7cfaab4d24507dd3ec58196fb03",
+      "results": "4bf3ddcb5622e93db7fcdd82fe475687bd92e83b62c5e7c9f76ed148ac168996",
+      "supplement": [
+        "Fensteroptik6-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "e4ef58f38162c2f17c12e939921547c62e33b7cfaab4d24507dd3ec58196fb03",
-  "results": "4bf3ddcb5622e93db7fcdd82fe475687bd92e83b62c5e7c9f76ed148ac168996",
+  "code": "de1c120c770c1704ea6af027108b9450dbbed69140306cc947e3dcf95d27e3ea",
+  "results": "0ba6391510c613eaa7a18508add0ac1fdf874a7a809cbd5677478a1a1e217b34",
   "supplement": [
-    "Fensteroptik6-Linux.txt"
+    "Fensteroptik7-Linux.txt"
   ]
 }
