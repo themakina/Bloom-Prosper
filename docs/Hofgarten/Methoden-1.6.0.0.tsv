@@ -3496,8 +3496,8 @@ neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Words(string,bool)	23	–	BP-105 BP-0
 neu	–	–	native/Tal/TextFlow.cs	Tal.Hud.Rows(string,float,int,bool)	39	–	BP-105 BP-087 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.TitleChecks()	13	–	BP-006 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.TitleChecks().Plate(FaceInfo)	15	–	BP-006 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.MainMenuChecks()	137	–	BP-006 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.KeyChecks()	213	–	BP-006 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.MainMenuChecks()	139	–	BP-006 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/TitleChecks.cs	Tal.Main.KeyChecks()	226	–	BP-006 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/TitlePages.cs	Tal.Hud.TitleSettingsPage()	14	–	BP-006 BP-001 BP-105 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/TitlePages.cs	Tal.Hud.TitleSettingsPage().Changed(string)	18	–	BP-006 BP-001 BP-105 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/TitlePages.cs	Tal.Hud.TitleSettingsPage().Row(string,string,Action,string,string)	34	–	BP-006 BP-001 BP-105 BP-136	Fachvergleich offen
@@ -3778,7 +3778,7 @@ neu	–	–	native/Tal/Windows.cs	Tal.Hud.ShopDeal(SupplyDeal,Trade ?)	122	–	B
 geändert	native/Tal/Windows.cs	Tal.Hud.Shop().Row(Site ?,int)	native/Tal/Windows.cs	Tal.Hud.Shop().Row(Site ?,int)	312	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 geändert	native/Tal/Windows.cs	Tal.Hud.Ledger()	native/Tal/Windows.cs	Tal.Hud.Ledger()	361	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 geändert	native/Tal/Windows.cs	Tal.Hud.Profiles()	native/Tal/Windows.cs	Tal.Hud.Profiles()	523	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
-geändert	native/Tal/Windows.cs	Tal.Hud.Help()	native/Tal/Windows.cs	Tal.Hud.Help()	639	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
+geändert	native/Tal/Windows.cs	Tal.Hud.Help()	native/Tal/Windows.cs	Tal.Hud.Help()	643	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/Windows.cs	Tal.Hud.Ledger().Group(string)	376	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/Windows.cs	Tal.Hud.Ledger().Page(string,string,string,Action,bool,string ?)	377	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/Windows.cs	Tal.Hud.Ledger().Column(int)	408	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
@@ -3795,9 +3795,9 @@ neu	–	–	native/Tal/Windows.cs	Tal.Hud.ClosetPanel(Attire).Marks(bool)	488	�
 neu	–	–	native/Tal/Windows.cs	Tal.Hud.ClosetPanel(Attire).Change(Garb)	491	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/Windows.cs	Tal.Hud.ClosetPanel(Attire).Row(int,string,int,string [  ],Action < int >)	492	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/Windows.cs	Tal.Hud.ClosetPanel(Attire).Turn(float)	511	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/Windows.cs	Tal.Hud.GameMenu()	654	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/Windows.cs	Tal.Hud.GameMenu().Group(string)	659	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/Windows.cs	Tal.Hud.GameMenu().Row(string,string,string ?,Action,string ?,string ?)	662	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/Windows.cs	Tal.Hud.GameMenu()	658	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/Windows.cs	Tal.Hud.GameMenu().Group(string)	663	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/Windows.cs	Tal.Hud.GameMenu().Row(string,string,string ?,Action,string ?,string ?)	666	–	BP-139 BP-105 BP-065 BP-066 BP-006 BP-103	Fachvergleich offen
 geändert	native/Tal/WorkChecks.cs	Tal.Main.WorkChecks()	native/Tal/WorkChecks.cs	Tal.Main.WorkChecks()	6	–	BP-102	Fachvergleich offen
 neu	–	–	native/Tal/WorkChecks.cs	Tal.Main.DressChecks()	103	–	BP-102	Fachvergleich offen
 neu	–	–	native/Tal/WorkChecks.cs	Tal.Main.GradeChecks()	150	–	BP-102	Fachvergleich offen

@@ -130,6 +130,8 @@ Mit **F11** wechselst du zwischen Fenster und Vollbild. Unter **Esc → Grafik u
 
 Unter **F2** wechselst du mit **Laden** zu einem anderen belegten Platz. Speichere vorher den aktuellen Hof. **Löschen → Dauerhaft löschen** entfernt den gewählten Spielstand samt Sicherung.
 
+Mit **Hier weiterspielen** auf einem freien Platz kopierst du den laufenden Hof dorthin und spielst auf dem neuen Platz weiter. Der bisherige Platz bleibt beim letzten Speicherstand. **In Entwicklung auf main** · Die Schaltfläche nennt das beim Zeigen. In der Platzwahl ohne geöffneten Hof steht auf freien Plätzen nur **Neues Spiel**. Fehlt die Datei deines laufenden Hofs, etwa nach dem Löschen in einem zweiten Fenster, legt **Hier weiterspielen** auf seinem Platz den Hof wieder an.
+
 Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das Spiel nach. Lege vor einem Update eine Sicherung deines Spielstands an.
 
 Bei Erbse oder Buschbohne kannst du zwei verschiedene Linien derselben Art kreuzen und über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
