@@ -168,8 +168,8 @@ native/Tal/FreeDrawing.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	11	–
 native/Tal/FreeLanes.cs	Client	BP-015 BP-016 BP-017 BP-140	20	–
 native/Tal/FreightChecks.cs	Clienttest	BP-064 BP-068 BP-065 BP-136 BP-133 BP-134 BP-066 BP-038 BP-115 BP-044 BP-043 BP-071 BP-014	39	–
 native/Tal/FreightWindow.cs	Client	BP-064 BP-133 BP-134 BP-136 BP-065 BP-070 BP-094 BP-066 BP-038 BP-043 BP-044	28	–
-native/Tal/FriendChecks.cs	Clienttest	BP-058 BP-083 BP-105	3	–
-native/Tal/FriendsPanel.cs	Client	BP-058 BP-083 BP-105	16	–
+native/Tal/FriendChecks.cs	Clienttest	BP-058 BP-083 BP-105	4	–
+native/Tal/FriendsPanel.cs	Client	BP-058 BP-083 BP-105	17	–
 native/Tal/FrostChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	4	–
 native/Tal/FruitFinish.cs	Client	BP-034	4	–
 native/Tal/FruitFormChecks.cs	Clienttest	BP-034 BP-070	2	–
@@ -472,7 +472,7 @@ native/TalCore/FreeTrace.cs	Kern	BP-015 BP-016 BP-017 BP-140	19	–
 native/TalCore/Freight.cs	Kern	BP-064 BP-065 BP-066 BP-094 BP-115 BP-038	55	–
 native/TalCore/Freundschaft.psv	Kern	BP-058 BP-083 BP-066 BP-025	0	–
 native/TalCore/FriendGifts.cs	Kern	BP-058 BP-083 BP-066 BP-025	13	–
-native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	57	–
+native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	59	–
 native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	61	–
 native/TalCore/GameDirector.cs	Kern	BP-088 BP-066 BP-080 BP-094	30	–
 native/TalCore/GardenDiary.cs	Kern	BP-032 BP-038 BP-136	30	–

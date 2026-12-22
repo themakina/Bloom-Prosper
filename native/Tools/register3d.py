@@ -1673,10 +1673,11 @@ EVIDENCE.update(Kuehllohnkern="Schicht 13,60 € am Mittwochmorgen, danach fehlt
 LOG.update(Zaehlbetriebkern="Sammlung5-Linux", Lesbarspiel="Sammlung5-Linux")  # ↳ Bindet die neue Kernprobe und die erweiterte Lesbarkeitsprobe an den Lauf mit den Zähltexten.
 PROBE_TYPES.update(Zaehlbetriebkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Zaehlbetriebkern="4 m² Radieschen ohne Saat: Die Aussaat nennt „Für 4 m² brauchst du 1 Portion, 0 frei.“, mit genau einer Portion gelingt sie. Gegenprobe ohne Korrektur: „1 Portionen“.", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
-# BP-058.01, 058.15, 058.16 und 058.17: Freundschaft im Dorf. Kern und Seitenfenster stammen aus demselben Linux-Lauf.
-LOG.update(Freundschaftkern="Sammlung6-Linux", Freundschaftspiel="Sammlung6-Linux")  # ↳ Plaudern, Geschenke und Briefe je Stufe stammen aus demselben Lauf.
+# BP-058.01, 058.15, 058.16 und 058.17: Freundschaft im Dorf. Kern und Seitenfenster stammen aus demselben Linux-Lauf,
+# seit der Vorschau für „Hingehen“ aus deren eigenem Lauf.
+LOG.update(Freundschaftkern="Hingehen-Vorschau-Linux", Freundschaftspiel="Hingehen-Vorschau-Linux")  # ↳ Plaudern, Geschenke, Briefe je Stufe und die Vorschau für Hingehen stammen aus demselben Lauf.
 PROBE_TYPES.update(Freundschaftkern="Kern", Freundschaftspiel="Spiel")  # ↳ Trennt Punkte, Buchung und Modellwahl im Kern von der Bedienung im Seitenfenster.
-EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+EVIDENCE.update(Freundschaftkern="Begegnung, Vorschau für Hingehen gleich der späteren Antwort ohne Buchung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
 # BP-100.04: Mausblick mit Fadenkreuz in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 7.
 LOG.update(Egomaus="Sammlung7-Linux")  # ↳ Protokoll des Laufs mit dem Mausblick.
