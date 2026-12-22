@@ -303,6 +303,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);  // ↳ Ruft DrawLine auf
     }  // ↳ Ende von Side
     internal string ZoneWarning{get;private set;}="";  // ↳ Zuletzt im Zonenfenster gezeigte Warnung zur Kohlpause, leer ohne Warnung (BP-040.04).
+    // Erster Schritt im Zonenfenster, solange weder Beete markiert noch eine gespeicherte Zone gewählt ist (BP-105.05).
+    internal const string ZoneLead="Markiere Beete auf der Karte, einzeln per Klick oder mit der gewählten Form. Danach säst, gießt, jätest, düngst und erntest du sie hier gemeinsam.";  // ↳ Ersetzt die gesperrten Aufträge der leeren Auswahl.
     void Zones(){  // ↳ Definiert die Aktion Zones
         var groups=S.Zones;  // ↳ Initialisiert groups mit S.Zones
         int idx=groups.FindIndex(g=>g.Id==App.GroupId);  // ↳ Initialisiert idx mit groups.FindIndex(g=>g.Id==App.GroupId)
@@ -313,12 +315,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ZoneWarning=Valley.PauseWarning(V.PausedBeds(App.GroupIds,App.GroupCrop));  // ↳ Leer, solange keine Saat dieser Auswahl in eine Kohlpause fiele.
         string[] warn=ZoneWarning==""?[]:[..Rows(ZoneWarning+".",Span,15)];  // ↳ Gemeinsamer Umbruch, lange Beetlisten laufen in weitere Zeilen. Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
         int dy=warn.Length==0?0:warn.Length*20+4;  // ↳ Ohne Warnung bleibt das Fenster wie bisher, mit Warnung rücken Speichern und Aufträge je Zeile 20 Punkte tiefer.
-        Side("Mehrfachauswahl    /    "+App.Shortcut("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",587+dy);  // ↳ Das Fenster wächst um die Warnung und endet weiter über der Werkzeugleiste.
-        Button(Left,222,86,37,"Vorige",()=>App.SelectGroup(groups[(idx<=0?groups.Count:idx)-1]),  // ↳ Bietet „Vorige“ als Aktion an
-            blocked:(groups.Count>0)?null:"Ziehe zuerst einen Rahmen um mindestens ein Beet.");  // ↳ Übergibt (groups.Count>0)?null:"Ziehe zuerst einen…
-        Button(Left+94,222,94,37,"Nächste",()=>App.SelectGroup(groups[(idx+1)%groups.Count]),  // ↳ Bietet „Nächste“ als Aktion an
-            blocked:(groups.Count>0)?null:"Ziehe zuerst einen Rahmen um mindestens ein Beet.");  // ↳ Übergibt (groups.Count>0)?null:"Ziehe zuerst einen…
-        Button(Left+196,222,151,37,"Neue Zone",()=>App.SelectGroup(null));  // ↳ Bietet „Neue Zone“ als Aktion an
+        bool idle=beds.Length==0&&group==null;  // ↳ Neue Zone ohne markierte Beete: Aufträge, Anzeigen, Morgenrunde und Auflösen hätten noch kein Ziel (BP-105.05).
+        Side("Mehrfachauswahl    /    "+App.Shortcut("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",(idle?540:587)+dy);  // ↳ Das Fenster wächst um die Warnung, ohne Auswahl endet es unter „Alle reifen“.
+        if(groups.Count>0){  // ↳ Blättern gibt es erst mit gespeicherten Zonen.
+            Button(Left,222,86,37,"Vorige",()=>App.SelectGroup(groups[(idx<=0?groups.Count:idx)-1]));  // ↳ Wählt die vorige gespeicherte Zone, von der ersten aus die letzte.
+            Button(Left+94,222,94,37,"Nächste",()=>App.SelectGroup(groups[(idx+1)%groups.Count]));  // ↳ Wählt die nächste gespeicherte Zone, nach der letzten wieder die erste.
+        }else T("Keine Zone gespeichert",Left,240,188,15,Fade);  // ↳ Statt zweier gesperrter Platten ein ruhiger Satz an ihrem Platz (BP-105.05).
+        if(!idle)Button(Left+196,222,151,37,"Neue Zone",()=>App.SelectGroup(null));  // ↳ Beginnt eine neue Auswahl; in der leeren Auswahl ohne Wirkung und deshalb nicht gezeigt.
         Choice("selection",Left,267,Span,["Auswahl   ·   Rechteck","Auswahl   ·   Pinsel","Auswahl   ·   Freihand"],(int)App.ZoneShape,  // ↳ Ruft Choice auf
             i=>{App.ZoneShape=(PlotStyle)i;App.ResetDrawing();},"Ziehe über die Beete, um sie der Auswahl hinzuzufügen oder aus ihr zu entfernen.");  // ↳ Übergibt i=>{App.ZoneShape=(PlotStyle)i;App…
         T($"{Many(beds.Length,"Beet","Beete")}   ·   {beds.Count(b=>b.Ready)} reif   ·   {beds.Count(b=>!b.Ready&&b.Crop!=""&&!V.Game.Wet(b))} trocken",Left,321,Span,17,Green);  // ↳ Kopfzeile der Gruppe, „1 Beet“ statt „1 Beete“ (BP-105.06).
@@ -331,25 +334,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.Act(V.Group(App.GroupIds,App.GroupId,App.GroupCrop)))App.SelectGroup(group??groups.Last());  // ↳ Ruft App.SelectGroup mit group??groups.Last() auf, falls App.Act(V.Group(App.GroupIds,App.GroupId…
         },  // ↳ Ende von anonyme Funktion
             blocked:(!saved&&beds.Length>0)?null:saved?"Die Auswahl ist bereits gespeichert.":"Markiere Beete für die Zone.",primary:true);  // ↳ Übergibt (!saved&&beds.Length>0)?null:saved?"Die…
-        string[] tools=["sow","water","weed","feed","harvest"];  // ↳ Initialisiert tools mit ["sow","water","weed","feed","harvest"]
-        for(int i=0;i<tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tools.Length
-            string tool=tools[i];  // ↳ Initialisiert tool mit tools[i]
-            Button(Left+178*(i%2),460+dy+i/2*47,168,41,Valley.Label(tool),()=>{  // ↳ Öffnet bei Gießaufträgen zuerst die Verbrauchsvorschau für die gespeicherte Zone.
-                if(tool=="water")OpenMorning(App.GroupIds,new(CareWater.Auffüllen,Weed:false,Keep:V.MorningSettings.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ Plant nur das Gießen unter Beachtung von Rücklage und Versuchsschutz.
-                else App.Act(V.GroupOrder(App.GroupId,tool,App.Density));  // ↳ Alle anderen Gruppenaufträge behalten ihren bisherigen Bedienweg.
-            },  // ↳ Ende der Werkzeugwahl.
-                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.",control:tool=="water"?"Zone gießen":null,  // ↳ Aufträge erst nach dem Speichern, Gießen behält seine Kennung.
-                advice:tool=="sow"&&ZoneWarning!=""?ZoneWarning+".":null);  // ↳ „Aussäen“ nennt beim Zeigen dieselben Beete mit Kohlpause.
-        }  // ↳ Ende von Zählschleife
-        Button(Left+178,554+dy,168,41,"Anzeigen",()=>{  // ↳ Bietet „Anzeigen“ als Aktion an
-            View.Focus(new((float)beds.Average(t=>t.X)+1,0,(float)beds.Average(t=>t.Y)+1),31);View.Pitch=.93f;  // ↳ Ruft View.Focus auf
-        },  // ↳ Ende von anonyme Funktion
-            blocked:(beds.Length>0)?null:"Die Gruppe enthält keine Beete.");  // ↳ Übergibt (beds.Length>0)?null:"Die Gruppe enthält…
+        if(idle){  // ↳ Ohne markierte Beete erklärt ein kurzer Absatz den nächsten Schritt statt acht gesperrter Platten (BP-105.05).
+            var lead=Rows(ZoneLead,Span-28,16);  // ↳ Gemeinsamer Umbruch; T greift nicht auf den Zeilenpuffer zu.
+            Box(Left,454,Span,lead.Count*22+26,Pine,12);  // ↳ Dunkle Karte wie die Zusammenfassung der Morgenrunde, so hoch wie der Absatz.
+            for(int i=0;i<lead.Count;i++)T(lead[i],Left+14,478+22*i,Span-28,16,Milk);  // ↳ Eine Zeile je 22 Punkte.
+        }else{  // ↳ Mit Auswahl oder gespeicherter Zone stehen alle Aufträge bereit.
+            string[] tools=["sow","water","weed","feed","harvest"];  // ↳ Initialisiert tools mit ["sow","water","weed","feed","harvest"]
+            for(int i=0;i<tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tools.Length
+                string tool=tools[i];  // ↳ Initialisiert tool mit tools[i]
+                Button(Left+178*(i%2),460+dy+i/2*47,168,41,Valley.Label(tool),()=>{  // ↳ Öffnet bei Gießaufträgen zuerst die Verbrauchsvorschau für die gespeicherte Zone.
+                    if(tool=="water")OpenMorning(App.GroupIds,new(CareWater.Auffüllen,Weed:false,Keep:V.MorningSettings.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ Plant nur das Gießen unter Beachtung von Rücklage und Versuchsschutz.
+                    else App.Act(V.GroupOrder(App.GroupId,tool,App.Density));  // ↳ Alle anderen Gruppenaufträge behalten ihren bisherigen Bedienweg.
+                },  // ↳ Ende der Werkzeugwahl.
+                    blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.",control:tool=="water"?"Zone gießen":null,  // ↳ Aufträge erst nach dem Speichern, Gießen behält seine Kennung.
+                    advice:tool=="sow"&&ZoneWarning!=""?ZoneWarning+".":null);  // ↳ „Aussäen“ nennt beim Zeigen dieselben Beete mit Kohlpause.
+            }  // ↳ Ende von Zählschleife
+            Button(Left+178,554+dy,168,41,"Anzeigen",()=>{  // ↳ Bietet „Anzeigen“ als Aktion an
+                View.Focus(new((float)beds.Average(t=>t.X)+1,0,(float)beds.Average(t=>t.Y)+1),31);View.Pitch=.93f;  // ↳ Ruft View.Focus auf
+            },  // ↳ Ende von anonyme Funktion
+                blocked:(beds.Length>0)?null:"Die Gruppe enthält keine Beete.");  // ↳ Übergibt (beds.Length>0)?null:"Die Gruppe enthält…
+        }  // ↳ Ende der Aufträge
         void Pick(bool dry){  // ↳ Definiert die lokale Funktion Pick
             App.GroupIds=S.Sites.Where(b=>b.Owner==0&&b.Grows&&F.Find(b.Id) is {} t&&(dry?t.Crop!=""&&!t.Ready&&!V.Game.Wet(t):t.Ready)).Select(b=>b.Id).ToHashSet();  // ↳ Setzt App.GroupIds auf S.Sites.Where(b=>b.Owner==0&&b.Grows&&F…
         }  // ↳ Ende von Pick
         Button(Left,602+dy,168,34,"Alle reifen",()=>Pick(false),size:15);  // ↳ Bietet „Alle reifen“ als Aktion an
         Button(Left+178,602+dy,168,34,"Alle trockenen",()=>Pick(true),size:15);  // ↳ Bietet „Alle trockenen“ als Aktion an
+        if(idle)return;  // ↳ Ohne Auswahl enden die Bedienelemente mit „Alle reifen“ und „Alle trockenen“.
         Button(Left,643+dy,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),false,beds.Length>0,size:16,control:"Bereich pflegen",  // ↳ Bietet „Morgenrunde“ als Aktion an
             advice:beds.Length>0?"Nur markierte Beete prüfen. Die Zone muss nicht gespeichert sein.":"Markiere zuerst mindestens ein Beet.");  // ↳ Übergibt beds.Length>0?"Nur markierte Beete prüfen.…
         Button(Left+178,643+dy,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},  // ↳ Bietet „Gruppierung auflösen“ als Aktion an

@@ -459,7 +459,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal string? RuleWaterBlock(int cap,decimal litres,decimal planned){  // ↳ Bei der Routenvorschau zählen vorherige Gaben desselben Tages mit.
         if(!RuleBook.ValidCap(cap)||litres<=0)return "Gießmenge neu prüfen";  // ↳ Ungültige Mengen niemals als freien Rest behandeln.
         if(litres+planned>cap-S.Water.Daily)return $"Hoflimit von {cap} l reicht nicht";  // ↳ Handarbeit verbraucht Wasser, hat selbst aber kein Limit.
-        return litres+planned>S.Water.Can+S.Water.Well-MorningSettings.Keep?"Wasserrücklage zu knapp":null;  // ↳ Das bloße Füllen der Kanne zählt nicht als Verbrauch.
+        return WaterHeld(litres+planned,MorningSettings.Keep,"Wasserrücklage zu knapp");  // ↳ Rücklage und Wasser für besetzte Tränken bleiben (BP-052.02). Das bloße Füllen der Kanne zählt nicht als Verbrauch.
     }  // ↳ Für eine kleinere Gabe ist weiterhin eine ausdrückliche Wahl nötig.
     public Result SetRuleWaterCap(string id,int? cap){  // ↳ Für eine ausgewählte Feuchteregel den gesamten heutigen Verbrauch einbeziehen.
         if(S.Rules?.Rules.Find(r=>r.Id==id) is not {Trigger:"dry"} rule)return No("Wähle eine Feuchteregel.");  // ↳ Andere Regeln erwerben keine fremde Begrenzung.

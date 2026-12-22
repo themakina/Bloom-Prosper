@@ -210,7 +210,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(label=="")fits++;  // ↳ Kein Hindernis.
             string key=label==""?$"Passt zu {first}":label;  // ↳ Passende Aufgaben bilden eine eigene Zeile.
             int i=groups.FindIndex(g=>g.Label==key);  // ↳ Gleiche Gründe zusammenfassen.
-            if(i<0)groups.Add((key,1,t.Site,advice==""?(w.Auto?$"{first} übernimmt die nächste passende Arbeit bei der nächsten Prüfung, etwa {t.Title}.":  // ↳ Selbstständige Übernahme.
+            if(i<0)groups.Add((key,1,t.Kept==TroughFirst?S.Pasture!.Herds.First(h=>Lacking(h)>0).Id:t.Site,advice==""?(w.Auto?$"{first} übernimmt die nächste passende Arbeit bei der nächsten Prüfung, etwa {t.Title}.":  // ↳ Selbstständige Übernahme. Hält die Tränke das Gießen an, führt die Zeile zum Offenstall.
                 $"{first} wartet auf Zuteilung. Unter Personal, Aufgaben kannst du {t.Title} zuteilen."):advice));  // ↳ Ohne Selbstständigkeit nur von Hand.
             else groups[i]=groups[i] with{N=groups[i].N+1};  // ↳ Zählt eine weitere Aufgabe mit demselben Grund.
         }  // ↳ Ende von Schleife über open
@@ -232,6 +232,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string work=Label(t.Tool);  // ↳ Name der Tätigkeit wie in der Aufgabenliste.
         if(!t.Wanted)return ($"Zurückgehalten: {t.Kept}",t.Kept==CrossKept?"Auf dem Beet reift eine Kreuzung. Eine Ernte jetzt würde sie verwerfen, deshalb lässt das Personal sie stehen.":  // ↳ Schutz der Kreuzung.
             t.Kept=="Baum feucht genug"?"Der Baum ist feucht genug. Gießen braucht er erst, wenn er trockener wird.":  // ↳ Kein Bedarf am Baum.
+            t.Kept==TroughFirst?$"Den Tränken im Offenstall fehlen {TroughNeed} l für die Nacht. So viel Wasser lässt das Personal im Brunnen, damit du die Tränke füllen kannst. Unter Personal, Aufgaben kannst du das Gießen trotzdem zuteilen.":  // ↳ Die Tiere trinken zuerst (BP-052.02).
             "Die Einstellungen der Morgenrunde halten diese Arbeit vom Personal fern. Unter Morgenrunde, Pflege lassen sie sich ändern, unter Personal, Aufgaben kannst du einzelne Aufträge trotzdem zuteilen.");  // ↳ Vorbehalt des Pflegeplans.
         if(Array.IndexOf(StaffOrder,t.Tool)<0)return ("Nur auf deine Zuteilung",$"Diese Arbeit übernimmt das Personal nicht von selbst. Unter Personal, Aufgaben kannst du {t.Title} zuteilen.");  // ↳ Aussaat folgt nur deinem Plan.
         if(w.Load!=null&&!LoadJob(t.Tool))return ("Erst einlagern",$"{first} trägt noch Ernte und bringt sie zuerst ins Haus.");  // ↳ Mit voller Kiste nur Erntearbeit.

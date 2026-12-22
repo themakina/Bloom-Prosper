@@ -366,7 +366,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
             if (v.F.Day != day) break;  // ↳ Verlässt die Schleife, falls der Tag vorbei ist.
             switch (part)  // ↳ Wählt den Fall für part
             {  // ↳ Beginn von Fallunterscheidung für part
-                case 0: Market(run, h); break;  // ↳ Zuerst die Ware des Vortags verkaufen.
+                case 0: Troughs(run, h); if (run.V.F.Day == day) Market(run, h); break;  // ↳ Zuerst die Tränken der Weidetiere, dann die Ware des Vortags verkaufen.
                 case 1:  // ↳ Beete anlegen und pflegen.
                 {  // ↳ Beginn von Fallunterscheidung
                     int limit = 4 + 3 * v.S.Land.Count(p => p.Owner == 0);  // ↳ Mehr Land, mehr Beete.

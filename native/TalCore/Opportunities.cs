@@ -4,7 +4,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }  // ↳ Definiert die Aufzählung GuideArea
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,  // ↳ Definiert die Aufzählung Destination
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise }  // ↳ Definiert den Auswahlwert Goods
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise,  // ↳ Ziele der Möglichkeiten und der Hilfe, jeweils ein Fenster oder Werkzeug.
+    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts }  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -167,6 +168,26 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("stuhl",projects,"Stühle und Schirm gestalten","Gartenterrasse",  // ↳ Ein gemeinsamer Einstieg führt zu den Teilen der eigenen Terrasse.
             "Wähle Sitzfläche oder Gestell am Stuhl, Stoff oder Mast am Schirm. Probiere Farben vor dem Bezahlen aus.","",  // ↳ Es erfolgt keine automatische Übernahme.
             terrace==null?"Terrasse planen":"Terrasse ansehen",terrace==null?Destination.Build:Destination.Inspect,terrace?.Id??0,Plan:terrace==null?"terrace":"");  // ↳ Verweist auf das Bauwerk oder die zugehörige Planung.
+        // Fenster seit 1.6 mit eigenem Hilfethema. F1 und Hilfeband erklären dort das Fenster statt der allgemeinen Hilfe (BP-136.01).
+        // Die Titel weichen von den Treffern der Hofsuche ab, damit dort Fenster und Möglichkeit unterscheidbar bleiben.
+        yield return new("story",business,"Talgeschichte und Meisterbrief","Briefe und Anliegen aus dem Dorf",  // ↳ Eintrag zur Talgeschichte (BP-094.14) mit dem Meisterbrief (BP-094.15).
+            "Zwölf Kapitel erzählen die ersten drei Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht.
+            v.StoryOpened==0?v.StoryWaiting():"","Talgeschichte öffnen",Destination.ShowStory);  // ↳ Vor dem ersten Kapitel nennt der Kern, wann es beginnt oder dass die Geschichte aus ist.
+        yield return new("events",trade,"Feste und Markttage","Dorfkalender mit Gästen von auswärts",  // ↳ Eintrag zum Dorfkalender (BP-088.01).
+            "An Festen, Markttagen und beim Wanderhändler verdienen die Haushalte mehr. Unter „Gefragt“ stehen die Waren, die dann stärker gefragt sind.",  // ↳ Nutzen eines Termins für den Verkauf.
+            v.VillageLife?"":"Feste, Markttage und Besuche gibt es auf Höfen mit dem neuen Dorfplatz.","Dorfkalender öffnen",Destination.ShowCalendar);  // ↳ Ältere Ortsanlagen ohne Dorfplatz haben keine Termine.
+        yield return new("friends",business,"Freundschaft pflegen","Plaudern und Geschenke",  // ↳ Eintrag zu den Freunden im Dorf (BP-058.01).
+            "Mit jeder Person aus dem Dorf plauderst du einmal am Tag und schenkst ihr Erzeugnisse aus dem Hoflager. Jede neue Stufe kommt mit einem Brief.",  // ↳ Was Plaudern und Schenken bringen.
+            "","Freunde im Dorf öffnen",Destination.ShowFriends);  // ↳ Das Fenster steht jedem Hof offen.
+        yield return new("boerse",trade,"Kurse und Marktmeldungen","Börse im Tal",  // ↳ Eintrag zur Börse im Tal (BP-066.11).
+            "Jede Ware hat einen Kurs, der sich jede Nacht bewegt. Er bestimmt die Nachfrage am Markt und damit Marktpreis, Gebote am Hofstand und Anfragen.",  // ↳ Wirkung des Kurses auf die Verkaufswege.
+            "","Börse öffnen",Destination.ShowExchange);  // ↳ Auf älteren Höfen schaltet das Fenster die Börse erst ein.
+        yield return new("rivals",trade,"Konkurrenz am Regionalmarkt","Nachbarhöfe am Markt",  // ↳ Eintrag zu den Nachbarhöfen (BP-086.02).
+            "Drei Nachbarbetriebe bieten ihre Ernte am Regionalmarkt an. Jede Lieferung senkt dort den Preis dieser Ware, genau wie deine eigenen Verkäufe.",  // ↳ Wirkung der Konkurrenz auf den Marktpreis.
+            "","Nachbarhöfe öffnen",Destination.ShowRivals);  // ↳ Ohne Börse erklärt das Fenster, wie die Betriebe an den Markt kommen.
+        yield return new("umland",business,"Streifzug ins Umland","Wanderweg am Grundstücksrand",  // ↳ Eintrag zum Umland (BP-093.01).
+            "Je nach Ort und Jahreszeit sammelst oder angelst du. Jeden Ort besuchst du einmal am Tag, die Funde kommen mit Güte und Frist ins Lager.",  // ↳ Was ein Streifzug bringt.
+            "","Umland öffnen",Destination.ShowOutskirts);  // ↳ Sperrgründe nennt das Fenster je Ort.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.
