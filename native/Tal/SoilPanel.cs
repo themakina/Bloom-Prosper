@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
 // BP-040.07 · Seitenfenster „Bodenarten“: eigene Freilandflächen mit Boden in der Mitte, Sandanteil, Bentonit und Feuchte
 // zum Vergleich, dazu die Gabe von Bentonit auf die gewählte Fläche. Das Fenster rechnet nichts selbst. Bodenart, Liste,
-// Angebot, Sperrgrund und Buchung stammen aus Bentonite.cs. Einstiege: Hofsuche und Weltmenü eines Beets.
+// Angebot, Sperrgrund und Buchung stammen aus Bentonite.cs. Einstiege: Hofsuche und Weltmenü eines bepflanzten Beets mit Sand in der Mitte.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Bodenarten.
 {  // ↳ Beginn von Hud
     (Valley? World,int Revision,int Day) soilKey;  // ↳ Hofstand, zu dem die gemerkte Liste gehört.

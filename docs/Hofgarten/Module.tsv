@@ -406,7 +406,7 @@ native/TalCore/BedCauses.cs	Kern	BP-091 BP-040	18	–
 native/TalCore/BedOutline.cs	Kern	BP-030 BP-031	33	–
 native/TalCore/BedSections.cs	Kern	BP-030 BP-031 BP-134	24	–
 native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
-native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	25	–
+native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	26	–
 native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	58	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	76	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	40	–

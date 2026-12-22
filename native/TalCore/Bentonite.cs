@@ -69,6 +69,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um das Bentonit.
     // Felder einer Fläche im Tal.
     static List<Cell> PlotCells(Site s)=>s.Cells().Where(c=>c.Inside).Distinct().ToList();  // ↳ Ohne Felder außerhalb der Karte.
 
+    // Eigene Freilandfläche mit Sand in der Mitte. Das Weltmenü eines bepflanzten Beets führt dann zu den Bodenarten (BP-040.07).
+    public bool SandyPlot(int site)=>By(site) is {} s&&GroundPlot(s)&&F.Find(site)!=null&&SoilAt(CentreOf(s))==SoilKind.Sand;  // ↳ Dieselbe Mitte wie in Liste und Angebot, Hochbeete und Gewächshäuser zählen nicht.
     // Vergleichsliste für das Fenster: Flächen mit Sand in der Mitte zuerst, unbehandelte davor, dann die übrigen.
     public IReadOnlyList<SoilPlot> SoilPlots()  // ↳ Liste ohne Buchung.
     {  // ↳ Beginn von SoilPlots
