@@ -279,8 +279,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool pending=App.Chord!=null||App.Draft!=null;  // ↳ Initialisiert pending mit App.Chord!=null||App.Draft!=null
         Button(Left,678,132,42,pending?"Verwerfen":"Rücknahme",()=>{if(App.Nodes&&App.Draft!=null)App.ResetDrawing();else App.UndoDrawing();},  // ↳ Zeigt „Verwerfen“ mit der zugehörigen Bedienaktion.
             blocked:(pending||V.CanUndoLine)?null:"Es gibt keine Kurve oder neue Strecke zum Zurücknehmen.",size:16,control:pending?"Kurve abbrechen":"Bau zurücknehmen");  // ↳ Übergibt (pending||V.CanUndoLine)?null:"Es gibt…
-        Button(Left+142,678,205,42,"Strecke bauen",App.ConfirmStroke,  // ↳ Zeigt „Strecke bauen“ mit der zugehörigen Bedienaktion.
-            blocked:(App.Draft!=null&&App.RoadOK)?null:App.Draft==null?"Setze die Punkte der Strecke.":App.ShapeError!=""?App.ShapeError:"Prüfe Zugang, Guthaben und Verlauf.",primary:true,size:17);  // ↳ Übergibt (App.Draft!=null&&App.RoadOK)?null:App…
+        Button(Left+142,678,205,42,App.MergeOffer?"Einmünden":"Strecke bauen",App.ConfirmStroke,  // ↳ Trifft die Strecke einen gezeichneten Weg, heißt die Bauaktion „Einmünden“.
+            blocked:(App.Draft!=null&&App.RoadOK)?null:App.Draft==null?"Setze die Punkte der Strecke.":App.ShapeError!=""?App.ShapeError:"Prüfe Zugang, Guthaben und Verlauf.",primary:true,size:17,  // ↳ Übergibt (App.Draft!=null&&App.RoadOK)?null:App…
+            advice:App.MergeOffer?"Verbindet die Strecke mit dem vorhandenen Weg. Gemeinsame Meterfelder werden ganz belegt.":null);  // ↳ Erklärt vor der Wahl, was die Einmündung am vorhandenen Weg ändert.
     }  // ↳ Ende von LaneControls
     void SketchStatus()  // ↳ Definiert die Aktion SketchStatus
     {  // ↳ Beginn von SketchStatus
