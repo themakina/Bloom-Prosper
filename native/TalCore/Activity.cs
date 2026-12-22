@@ -332,7 +332,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                         if(points!=null||bed.SquareMetres!=4)seedUnits=portions;  // ↳ Punktsaat weist die Menge auch auf einem Vierquadratmeterbeet ausdrücklich aus.
                         if(sketch)break;  // ↳ Im Entwurf gelten weiter alle Platz- und Wegregeln. Erst die Freigabe erfordert einen verfügbaren Saatposten.
                         int free=FreeSeed(key,jobs);  // ↳ Den verfügbaren Vorrat erst für eine verbindliche Vorschau oder Bestellung ermitteln.
-                        if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {portions} Portionen, {free} frei.");  // ↳ Ruft No auf, falls free<portions
+                        if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {Count(portions,"Portion","Portionen")}, {free} frei.");  // ↳ Lehnt die Aussaat ab und nennt die nötigen Portionen in passender Einzahl, „1 Portion“ beim Standardbeet (BP-105.06).
                         var seed=Source(key,portions,jobs);  // ↳ Initialisiert seed mit Source(key,portions,jobs)
                         if(!seed.Ok)return No(seed.Reason);  // ↳ Ruft No mit seed.Reason auf, falls !seed.Ok
                         source=seed.Line;  // ↳ Setzt source auf seed.Line
@@ -734,7 +734,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             TrialPicking(S.Lots[^1] with{N=previousPicks+harvested},exposure,fed);  // ↳ Ruft TrialPicking auf
             string refund=claim!=null?SettleClaim(claim):"";  // ↳ Initialisiert refund mit je nach claim!=null entweder SettleClaim(claim… oder ""
             if(refund!="")result=Yes(result.Message+"  ·  "+refund);  // ↳ Setzt result auf Yes(result.Message+" · "+refund), falls refund!=""
-            if(j.CutBack)return Yes(result.Message+$" · treibt in {b.Definition.Regrow} Wachstumsnächten nach");  // ↳ Ruft Yes auf, falls j.CutBack
+            if(j.CutBack)return Yes(result.Message+$" · treibt in {Count(b.Definition.Regrow,"Wachstumsnacht","Wachstumsnächten")} nach");  // ↳ Meldet den Rückschnitt mit „in 1 Wachstumsnacht“ in der Einzahl (BP-105.06).
         }  // ↳ Ende von Bedingung j.Tool=="harvest"
         return result;  // ↳ Liefert result
     }  // ↳ Ende von Complete
@@ -829,7 +829,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 a.Jobs.RemoveAt(0);Revision++;  // ↳ Ruft a.Jobs.RemoveAt mit 0 auf
                 SecureLoad();  // ↳ Ruft SecureLoad auf
                 Say(units>LoadLimit?"Die Ernte passt nicht in den Korb.":  // ↳ Ruft Say auf
-                    $"Ernte bleibt stehen   ·   {units} Plätze nötig, {Capacity-Stock} frei.",true);  // ↳ Ergänzt die Argumente von Say
+                    $"Ernte bleibt stehen   ·   {Count(units,"Platz","Plätze")} nötig, {Capacity-Stock} frei.",true);  // ↳ Nennt die nötigen Lagerplätze in passender Einzahl (BP-105.06).
                 return;  // ↳ Beendet den Aufruf
             }  // ↳ Ende von Bedingung units>Capacity-Stock||units>Load…
         }  // ↳ Ende von Bedingung a==Player&&(j.Tool is "harvest"…
@@ -968,7 +968,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(cover!="")extra+="   ·   "+cover;  // ↳ Ergänzt extra um " · "+cover, falls cover!=""
         if(bank!="")extra+="   ·   "+bank;  // ↳ Ergänzt extra um " · "+bank, falls bank!=""
         else if(CreditWarning() is {} alert)extra+="   ·   "+alert;  // ↳ Sonst gilt die Bedingung CreditWarning() is {} alert
-        if(skipped>0)extra+=$"   ·   {skipped} Aufträge überholt";  // ↳ Ergänzt extra um $" · {skipped} Aufträge…, falls skipped>0
+        if(skipped>0)extra+=$"   ·   {Count(skipped,"Auftrag","Aufträge")} überholt";  // ↳ Ergänzt den Tagesbericht um überholte Aufträge in passender Einzahl (BP-105.06).
         if(F.Weather=="rain")extra+="   ·   Regen bewässert das Freiland";  // ↳ Ergänzt extra um " · Regen bewässert das…, falls F.Weather=="rain"
         return Yes($"Tag {report.Day}   ·   {report.Log.Grown} gewachsen   ·   {Euro.Show(report.Profit,true)}"+extra);  // ↳ Ruft Yes auf
     }  // ↳ Ende von CloseDate

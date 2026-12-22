@@ -1374,3 +1374,4 @@ einbauten|TalCore/Fittings.cs|TalTests/FittingTests.cs|Einbaukern|OK EINBAUTEN �
 einbauschutz|TalCore/Fittings.cs|TalTests/PriceGuard.cs|Einbaukern|OK PREISSCHUTZ ·|Outfitted
 einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM SPIEL ·|FittingChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
+zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts

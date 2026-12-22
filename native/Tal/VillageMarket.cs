@@ -82,7 +82,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void ColdWaitHint(Valley.ColdWait wait,int store){  // ↳ Wartet nur in der Rechnung, niemals durch Zeitfortschritt im Spiel.
         WaitHint=wait.Ready>0?$"Haltbarkeit reicht bei Heimfahrt ab Tag {wait.Ready} bis Tag {wait.Until}.":  // ↳ Die Fahrt selbst muss später neu geprüft werden.
             wait.Stopped>0?$"Tag {wait.Stopped} · {wait.Reason} · haltbar bis Tag {wait.Until}.":  // ↳ Tatsächliche Stromgrenze oder defekter Kühlraum.
-            $"Nach {wait.Nights} Nächten bis Tag {wait.Until} haltbar. Das reicht noch nicht.";  // ↳ Kein unbelegter Ausblick über weitere Wochen.
+            $"Nach {Many(wait.Nights,"Nacht","Nächten")} bis Tag {wait.Until} haltbar. Das reicht noch nicht.";  // ↳ Kühlfrist mit „nach 1 Nacht“ in der Einzahl (BP-105.06).
         T(WaitHint,260,631,811,17,wait.Ready>0?Green:Rust,false,true);  // ↳ Die Alternative verändert die Menge im oberen Vergleich nicht.
         string heat=wait.Heat>0?$" · Hitze +{wait.Heat} % Bedarf":"";  // ↳ Der Zuschlag ist bereits im echten Strombedarf enthalten.
         T($"Schuppen · {wait.Nights} {(wait.Nights==1?"Nacht":"Nächte")} · Strom {Euro.Show(wait.RoomCost)}{heat}",260,660,806,16,Ink);  // ↳ Kosten der ganzen Anlage statt eines fiktiven Anteils der einzelnen Charge.
@@ -522,7 +522,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Freier Markt heute   {Euro.Show(spot)}      /      Unterschied   {Cash(o.Reward-spot)}",258,460,487,17,Sub);  // ↳ Ruft T auf
         if(V.Shift){  // ↳ Führt den Zweig aus, wenn V.Shift
             ChoiceButton(235,505,246,41,"Selbst liefern",()=>App.Staff=false,!App.Staff);  // ↳ Ruft ChoiceButton auf
-            ChoiceButton(493,505,275,41,$"Mira   ·   {4-S.Trips} Wege frei",()=>App.Staff=true,  // ↳ Ruft ChoiceButton auf
+            ChoiceButton(493,505,275,41,$"Mira   ·   {Many(4-S.Trips,"Weg","Wege")} frei",()=>App.Staff=true,  // ↳ Mira mit ihren freien Wegen, „1 Weg“ in der Einzahl (BP-105.06).
                 blocked:(S.Trips<4)?null:"Mira hat ihre vier Fahrten verbraucht. Übernimm selbst oder warte auf die nächste Schicht.",selected:App.Staff,control:"Auftrag an Mira");  // ↳ Übergibt (S.Trips<4)?null:"Mira hat ihre vier…
         }else T("Selbst liefern oder Mira im Handel buchen (18 € je Schicht).",237,527,530,17,Fade);  // ↳ Ende von Bedingung V.Shift
         string info=deal!=null?$"{V.Courier(o).Name} holt am Dorfmarkt ab   ·   {Measures.Show(Decimals.From(deal.Metres),Unit.Metre)}   ·   ca. {deal.Minutes:0} min":  // ↳ Initialisiert info mit je nach deal!=null entweder $"{V.Courier(o)… oder V.Selling?"Ein…

@@ -1413,7 +1413,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             Good(v.Finish());v=Reload(v);  // ↳ Ruft Good mit v.Finish() auf
             Check(Booked(v,"Lieferungen",true)==q.Price,"Lieferung "+(week+1));  // ↳ Prüft Booked(v,"Lieferungen",true)==q…
         }  // ↳ Ende von Zählschleife
-        Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==0&&v.F.World.Memory[^1].Contains("beendet"),"Vertrag ohne Bonus beendet");  // ↳ Prüft „Vertrag ohne Bonus beendet“
+        Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==0&&v.F.World.Memory[^1].Contains("beendet, 1 von 4 Lieferungen fehlte."),"Vertrag ohne Bonus beendet · "+v.F.World.Memory[^1]);  // ↳ Prüft das Vertragsende ohne Bonus, das Verb steht bei einer fehlenden Lieferung in der Einzahl (BP-105.06).
 
         // Ein neuer Vertrag, ganz erfüllt, bringt mit der letzten Lieferung den Bonus.
         var again=v.DealQuote(k);  // ↳ Initialisiert again mit v.DealQuote(k)

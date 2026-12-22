@@ -1653,6 +1653,10 @@ EVIDENCE.update(Einbaukern="Teile aus dem Fachmarkt, Menüzeilen mit Sperrgrund,
 LOG.update(Kuehllohnkern="Kuehlung-Lohn-Linux")  # ↳ Bindet die Probe zur Kühlung nach den Morgenlöhnen an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Kuehllohnkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kuehllohnkern="Schicht 13,60 € am Mittwochmorgen, danach fehlt 1 Cent für 0,30 € Kühlstrom: Die Prognose nennt Kühlausfall und Verderb an Tag 3, auch am Morgen vor Schichtbeginn. Ohne Geld für den Lohn fällt die Schicht aus und die Kühlung läuft weiter. Gegenprobe ohne Korrektur: Tag 4.")  # ↳ Beschreibt die belegte Wirkung.
+# BP-105.06: Zähltexte in Arbeitsplan, Handel, Betriebsfenster und Spielmenü stehen bei eins in der Einzahl. Die Lesbarkeitsprobe prüft dazu Miras letzten Weg im Handel.
+LOG.update(Zaehlbetriebkern="Zaehltexte-Betrieb-Linux", Lesbarspiel="Zaehltexte-Betrieb-Linux")  # ↳ Bindet die neue Kernprobe und die erweiterte Lesbarkeitsprobe an den Lauf mit den Zähltexten.
+PROBE_TYPES.update(Zaehlbetriebkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Zaehlbetriebkern="4 m² Radieschen ohne Saat: Die Aussaat nennt „Für 4 m² brauchst du 1 Portion, 0 frei.“, mit genau einer Portion gelingt sie. Gegenprobe ohne Korrektur: „1 Portionen“.", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

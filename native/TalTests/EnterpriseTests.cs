@@ -1048,6 +1048,17 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Check(skip.F.Money==shift-.01m-power&&skip.S.Spoiled==1,"Schicht ausgefallen, Kühlung bezahlt, Verderb erst am Donnerstag");  // ↳ Der Karpfen hält mit Kühlung bis zum vierten Abend wie vorhergesagt.
         Console.WriteLine($"OK KÜHLUNG NACH LOHN · Schicht {Euro.Show(shift)} am Mittwochmorgen, danach fehlt 1 Cent für {Euro.Show(power)} Kühlstrom · Prognose nennt Kühlausfall und Verderb an Tag 3, auch am Morgen vor Schichtbeginn, wie am Abend gebucht · ohne Geld für den Lohn fällt die Schicht aus und die Kühlung läuft weiter");  // ↳ Belegt beide Fälle der Codeprüfung und den Ausfall der Schicht.
     }  // ↳ Ende von CoolingAfterWages
+    // Zähltexte im Betrieb (BP-105.06): Bei genau einem Stück steht die Einzahl, auch in Meldungen der Arbeit.
+    static void CountTexts(){  // ↳ Fertig-Liste P2: Einzahl und Mehrzahl in Arbeitsplan, Handel und Betriebsfenstern.
+        var v=Valley.Create(263);  // ↳ Frischer Prüfhof.
+        var p=new Cell(0,0);Work(v,v.Order("hoe",p));  // ↳ Ein Standardbeet von 4 m².
+        v.F.Seeds["radish"]=0;  // ↳ Ohne Radieschensaat im Regal.
+        var sow=v.Order("sow",p,"radish");  // ↳ Die Aussaat scheitert an der fehlenden Portion.
+        Check(!sow.Ok&&sow.Message=="Zu wenig Saatgut. Für 4 m² brauchst du 1 Portion, 0 frei.","Einzahl bei fehlender Saat · "+sow.Message);  // ↳ Vorher „1 Portionen“.
+        v.F.Seeds["radish"]=1;Work(v,v.Order("sow",p,"radish"));  // ↳ Mit einer Portion gelingt dieselbe Aussaat.
+        Check(v.F.Tiles.Single(t=>t.Id==v.At(p)!.Id).Crop=="radish"&&v.F.Seeds["radish"]==0,"Aussaat mit genau einer Portion");  // ↳ Die Meldung nannte die tatsächlich nötige Menge.
+        Console.WriteLine("OK ZÄHLTEXTE IM BETRIEB · Aussaat ohne Saat nennt „1 Portion“ für 4 m² Radieschen, mit genau einer Portion gelingt sie");  // ↳ Eigene Zeile für das Register.
+    }  // ↳ Ende von CountTexts
     // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
     // bed shows its drought damage, valued at the base price against the same bed without its dry nights.
     static void SplitHarvest(){  // ↳ Prüft die vollständige Ernterunde mit und ohne Stopp zwischen mehreren Körben.
@@ -1642,6 +1653,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         CoolingAfterWages();  // ↳ Prüft die Kühlung in der Kassenprognose nach dem Lohn des Tages.
+        CountTexts();  // ↳ Prüft Einzahl und Mehrzahl in Meldungen des Betriebs.
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
         PartialCover();  // ↳ Prüft die Erstattung, wenn nach einer Teilernte der Rest gerodet wird.
         FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.
