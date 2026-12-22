@@ -1828,6 +1828,13 @@ PROBE_TYPES.update(Regionkern="Kern")  # ↳ Die Orte belegt der Kernlauf, die B
 EVIDENCE.update(Regionkern="Acht Orte mit Startprüfung und Hinweisen, feste Folge von vierzehn Streifzügen über Frühling, Sommer und Herbst mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, Spurensuche, Heimatforschung und Chronik des Tals, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
                 Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Reiter Geschichte vor und nach zwei Orten mit Wahl, Hofchronik mit Filter Heimatkunde, Hofpost und Hofsuche, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Geschichte der Region.
 
+# BP-105.04 bis BP-105.06, BP-036.04 und BP-052.01: Ruhige Fensterköpfe und Verweise mit Wegrichtung. Die Regel „Platte in der Kopfzeile“ gilt auch im Seitenfenster,
+# Verweise zeigen ↗ hinüber und ← zurück, Handelssorten stehen ungekürzt im Fachmarkt, Imkerei und Freunde im Dorf mit richtigen und kurzen Zeilen.
+LOG.update(Schalterspiel="Fensteroptik2-Linux", Fensteroptikspiel="Fensteroptik2-Linux", Handelssortenspiel="Fensteroptik2-Linux", Imkereispiel="Fensteroptik2-Linux", Freundschaftspiel="Fensteroptik2-Linux")  # ↳ Bindet Regel-, Fenster-, Fachmarkt-, Imkerei- und Freundschaftsproben an den Lauf mit Paket 2.
+EVIDENCE.update(Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen, jede Sorte mit Kultur und Sortennamen ungekürzt in der Artikelliste des Fachmarkts im Linux-Client ohne Bildausgabe",  # ↳ Ergänzt die Artikelliste.
+                Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage",  # ↳ Ergänzt die Einzahl.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl und kurze Platzhalter auf Stufe Fremd im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Ergänzt die Platzhalter.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

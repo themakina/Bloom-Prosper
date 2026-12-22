@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Ruhige Fensterköpfe und Verweise mit Wegrichtung
+
+[Spielcode f3a7761e77a7](https://github.com/themakina/Bloom-Prosper/commit/f3a7761e77a7612eb0509b2a77972f9d553b0ae359c322a935506a7747e6ccb5) · [Prüfstand 1a2b7b421d95](https://github.com/themakina/Bloom-Prosper/commit/1a2b7b421d95c17b2d60c4481e3afd4ba048c687bda35a05f932b2c0c5f6cea2) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik2-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik2-Linux.txt 'Ruhige Fensterköpfe und Verweise mit Wegrichtung: Platte in der Kopfzeile auch im Seitenfenster, Verweise hinüber ↗ und zurück ←, Wege als Verweise statt Platten, Handelssorten ungekürzt, Einzahl in der Imkerei (BP-105.04, BP-105.05, BP-105.06)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Beim Durchspielen standen im Kopf mancher Seitenfenster noch Platten, Wege hinüber zeigten ← wie Rückwege, Wege in andere Fenster standen als Platten neben Handlungen, und einige Zeilen waren gekürzt oder missverständlich (BP-105.04, BP-105.05, BP-105.06, BP-036.04, BP-052.01).
+
+- **Kopf der Seitenfenster.** Die Regel „Platte in der Kopfzeile“ gilt jetzt auch im Kopf eines Seitenfensters bis zur Linie unter dem Titel. In der Bauplanung führt **Gelände**, im Gelände **Zum Bauen**, im Saatgut **Punktsaat** und **Zum Entwurf** als Verweis. Auf dem alten Stand meldet die Regel genau diese drei Seitenfenster.
+- **Pfeil nach dem Weg.** Ein Verweis hinüber zeigt ↗, auch wenn sein Name mit „Zum“ oder „Zur“ beginnt (`across`), etwa **Zum Regal** im Fachmarkt, **Zum Dorfsee** am Dorfmarkt, **Zum Dorfplatz** bei den Häusern, **Zur Hofküche** und **Zur Hofchronik** im Umland und die Wege in den Meldungen. Ein Rückweg ohne „Zum“ zeigt ← (`back`), etwa **Handel & Vorräte** im Fachmarkt. `OK RUHIGE FENSTER` liest die Pfeile über `LinkLead`, das nur in Proben mitschreibt.
+- **Verweise statt Platten.** In den Meldungen sind die Wege jeder Meldung, **Text** und **Hinweise anpassen** Verweise, nur **Gelesen** und **Alle gelesen** bleiben Platten. Die Hofchronik führt unten zu **Hofkasse** und **Haushalte**, der Bauteilverkauf mit **Ansehen** zum Aufbau. Im Landhaus sind **Figur und Spielstände**, die Kompostecke und das Marktlager Verweise, **Gestalten** bleibt die Platte für die Vorschau am Haus. `OK RUHIGE FENSTER` prüft Fachmarkt, Dorfmarkt und Landhaus.
+- **Lesbare Zeilen.** Die Artikelliste des Fachmarkts zeigt eine Handelssorte mit ihrer Kultur oben und dem Sortennamen darunter, alle 68 Namen ungekürzt, vorher waren 15 gekürzt (`OK HANDELSSORTEN 3D`). Honigernte und Kerzengang nennen ein Glas, eine Wachsplatte und eine Kerze in der Einzahl (`OK IMKEREI SPIEL`). Freunde im Dorf nennt auf Stufe Fremd Geburtstag und Lieblingsgeschenke kurz als noch unbekannt, statt dreimal „ab Nachbarschaft“ zu sagen (`OK FREUNDE IM DORF`). Die Fertigkeiten zählen „7 von 11 freigeschaltet“ statt „offen“, im Bauteilverkauf steht der Sperrgrund auf Höhe seiner Zeile.
+- **Gegenproben.** Ohne `back` an **Handel & Vorräte**, mit **Zum Dorfsee** als Platte oder mit **Figur und Spielstände** als Platte scheitert `OK RUHIGE FENSTER` an genau dieser Stelle. Mit dem alten Ernte-Text scheitert die Imkerei an „Einzahl und Mehrzahl in der Honigernte“, mit der alten Artikelzeile die Handelssortenprobe an „Sorte in der Fachmarktliste · Ackerbohne „Dreifach Weiße““, mit dem alten Platzhalter die Freundschaftsprobe an „Platzhalter in Freunde im Dorf“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Sammlung 16 mit 1359 OK-Zeilen und ohne Fehler, `OK HILFEZIELE` mit 150 Einstiegen und 75 Anleitungen ohne Regelbefund.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 16 mit Fensteroptik, Hingehen und Geschichte der Region
 
 [Spielcode cc3786d1bbf2](https://github.com/themakina/Bloom-Prosper/commit/cc3786d1bbf2b246ad97a54a8dcb413d563c3012e83076e00a836dccff0f682c) · [Prüfstand f0a6ddb44571](https://github.com/themakina/Bloom-Prosper/commit/f0a6ddb4457179ed5ee463d34fd5746018b05034e026f0b8aa8f85667baac1e2) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung16-Linux.txt)
