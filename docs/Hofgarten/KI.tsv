@@ -787,9 +787,9 @@ BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Mod
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.18	Jahreszeitenwechsel im Tal ankündigen	climate	Bloom Atmosphere	Kein Modellauftrag	–
-BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–
+BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-014.04	Beckentreppe und Rückweg vor dem Bau prüfen	objects	Bloom Objects	Geplant	–
-BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Geplant	–
+BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-018.07	Einzelne Möbelteile und Hausflächen färben	objects	Bloom Objects	Kein Modellauftrag	–
 BP-018.08	Farbtöne aufnehmen und gezielt übertragen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-018.09	Gartenbank und Liege als Ruheplätze nutzen	objects	Bloom Objects	Geplant	–
@@ -803,14 +803,27 @@ BP-018.16	Hausnummer und Hofschild lesbar anbringen	objects	Bloom Objects	Geplan
 BP-018.17	Saisonschmuck aufstellen und wiederverwenden	objects	Bloom Objects	Geplant	–
 BP-018.18	Rechteckiges Badebecken entwerfen	objects	Bloom Objects	Geplant	–
 BP-018.19	Freie Beckenformen und Abdeckung planen	objects	Bloom Objects	Geplant	–
-BP-021.25	Geschlossene Räume und gemeinsame Wände erkennen	engine	Bloom Engine	Geplant	–
-BP-021.26	Wände mit Türen und Fenstern umbauen	engine	Bloom Engine	Geplant	–
-BP-021.27	Boden, Tapete und Außenflächen getrennt gestalten	engine	Bloom Engine	Geplant	–
+BP-021.25	Geschlossene Räume und gemeinsame Wände erkennen	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.26	Wände mit Türen und Fenstern umbauen	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.27	Boden, Tapete und Außenflächen getrennt gestalten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.28	Möbel mit nutzbarer Vorderseite platzieren	engine	Bloom Engine	Geplant	–
 BP-021.29	Raumnutzung aus erreichbarer Einrichtung ableiten	engine	Bloom Engine	Geplant	–
 BP-021.30	Anbauten mit schrägen Wänden und Innenhof gestalten	engine	Bloom Engine	Geplant	–
 BP-021.31	Weitere Geschosse mit Treppe und Gaube erproben	engine	Bloom Engine	Geplant	–
 BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.33	Dachformen und Dachneigung wählen	engine	Bloom Engine	Geplant	–
+BP-021.34	Wandhöhe, Sockel und Stufen am Eigenheim	engine	Bloom Engine	Geplant	–
+BP-021.35	Keller unter dem Eigenheim	engine	Bloom Engine	Geplant	–
+BP-021.36	Einrichtung aus einem großen Katalog wählen	engine	Bloom Engine	Geplant	–
+BP-021.37	Einrichtung einlagern, umstellen und verkaufen	engine	Bloom Engine	Geplant	–
+BP-021.38	Raumwirkung aus Größe, Licht und Einrichtung	engine	Bloom Engine	Geplant	–
+BP-021.39	Licht im Haus planen	engine	Bloom Engine	Geplant	–
+BP-021.40	Räume und ganzes Haus verschieben, drehen und kopieren	engine	Bloom Engine	Geplant	–
+BP-021.41	Im Eigenheim wohnen	engine	Bloom Engine	Geplant	–
+BP-021.42	Landhaus als Grundriss umbauen	engine	Bloom Engine	Geplant	–
+BP-021.43	Tür- und Fensterformen mit Rahmenfarbe	engine	Bloom Engine	Geplant	–
+BP-018.20	Säulen, Halbwände, Geländer und Zierleisten setzen	objects	Bloom Objects	Geplant	–
+BP-071.11	Laufende Kosten des Eigenheims	finance	Bloom Finance	Geplant	–
 BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
 BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
 BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
@@ -843,8 +856,8 @@ BP-059.02	Ein Ernteessen mit dem Hofvorrat planen	relations	Bloom Social	Geplant
 BP-059.03	Einen Gartenworkshop mit Material vorbereiten	relations	Bloom Social	Geplant	–
 BP-059.04	Gartenveranstaltungen bei Regen verlegen oder absagen	relations	Bloom Social	Geplant	–
 BP-083.06	Private Begegnungen begrenzt und ohne Modell erinnern	memory	Bloom Memory	Geplant	–
-BP-100.02	Innenwände für die Raumansicht absenken	interaction	Bedienung	Geplant	–
-BP-140.01	Wand oder rechteckigen Raum nach Maß ziehen	interaction	Bedienung	Geplant	–
+BP-100.02	Innenwände für die Raumansicht absenken	interaction	Bedienung	Kein Modellauftrag	–
+BP-140.01	Wand oder rechteckigen Raum nach Maß ziehen	interaction	Bedienung	Kein Modellauftrag	–
 BP-059.05	Einen Café-Nachmittag auf dem Hof abrechnen	relations	Bloom Social	Geplant	–
 BP-059.06	Ferienwohnung nach Abreise wieder freigeben	relations	Bloom Social	Geplant	–
 BP-107.01	Ein Bild aus dem Fotomodus lokal speichern	experience	Bloom Experience	Geplant	–
