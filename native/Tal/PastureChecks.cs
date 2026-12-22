@@ -84,9 +84,45 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
             Hud.CareWarning(2,1).EndsWith("damit die Hühner Eier legen und Schafe und Ziegen gesund bleiben.",StringComparison.Ordinal),$"Leere Tränke im Stallhinweis · {cared} → {Ui.MissingCare}");  // ↳ Mit Hühnerstall nennt die Warnung beide Folgen.
         Inspect(id,false);yield return 0;Audit();Same("Zwei Tiere");  // ↳ Fenster mit zwei Tieren.
         Must(Ui.RoleOf("Weidetränke füllen")==FaceRole.Primary,$"Leere Tränke führt · {Ui.RoleOf("Weidetränke füllen")} · {V.PreviewHerding(id,"pas_water").Problem} · Tränke {Herd().Trough} l");  // ↳ Wasser zuerst.
+        // Morgenrunde und Flächengießen lassen das Wasser für die leere Tränke im Brunnen (BP-052.02, BP-024.02, BP-042.02).
+        var dry=ValleyStore.Encode(V);  // ↳ Stand mit leerer Tränke, nach dem Abstecher wieder geladen.
+        V.F.Seeds["radish"]=6;Must(V.Area("hoe",new(0,0),new(4,2)).Ok,"Beete für die Morgenrunde");Drain();  // ↳ Sechs Beete wie in der Kernprobe.
+        Must(V.Area("sow",new(0,0),new(4,2),"radish").Ok,"Radieschen für die Morgenrunde");Drain();yield return 0;  // ↳ Alle mit demselben Feuchteziel.
+        int need=V.TroughNeed;foreach(var t in V.F.Tiles)t.Soil.SetMoisture(0);V.S.Water.Can=0;V.S.Water.Well=need+11;  // ↳ Ohne die Tränke passten vier Gaben zu 4,5 l, mit ihr zwei.
+        Open("");NoteTime=0;yield return 0;Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;Audit();  // ↳ Die Morgenrunde wie im Spiel, ohne Fenster und Hofpost davor.
+        Must(need>0&&Panel=="morning"&&!Ui.HasAction("Runde starten")&&Ui.HasAction("Teilmenge prüfen")&&  // ↳ Knappes Wasser verlangt die Teilmenge.
+            Ui.TipFor("Teilmenge prüfen").Contains("Tränke",StringComparison.Ordinal),$"Morgenrunde nennt die Tränke · {need} l · {Ui.TipFor("Teilmenge prüfen")}");  // ↳ Der Grund steht am Knopf.
+        Hit("Teilmenge prüfen");yield return 0;Audit();Hit("Teilmenge starten");yield return 0;Drain();yield return 0;  // ↳ Zwei Beete gießen.
+        Must(V.S.Water.Can+V.S.Water.Well==need+2&&V.TroughNeed==need&&V.F.Tiles.Count(t=>V.Game.Wet(t))==2,  // ↳ Das Wasser für die Nacht bleibt.
+            $"Morgenrunde lässt das Tränkenwasser · {V.S.Water.Can+V.S.Water.Well} l, {V.F.Tiles.Count(t=>V.Game.Wet(t))} Beete");  // ↳ Nennt Vorrat und Beete im Fehlerfall.
+        foreach(var t in V.F.Tiles)t.Soil.SetMoisture(0);V.S.Water.Well=need+4;V.S.Water.Can=0;  // ↳ Für eine ganze Gabe fehlt nur das Tränkenwasser.
+        SwitchTool("water");yield return 0;Hit("Exakt bis Bedarf");yield return 0;  // ↳ Gießkanne mit exaktem Bedarf.
+        World.Focus(new(2,0,1),18);World.Pitch=.93f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Die Beete frei im Bild.
+        Plot(0,0,5,3);yield return 0;Audit();  // ↳ Über alle sechs Beete ziehen.
+        Must(Panel=="morning"&&Ui.Locked("Fläche gießen")&&Ui.TipFor("Fläche gießen")==Valley.TroughFirst+".",$"Flächengießen nennt die Tränke · {Ui.TipFor("Fläche gießen")}");  // ↳ Statt „Keine ganze Gabe möglich.“
+        LoadWorld(ValleyStore.Decode(dry));yield return 0;Inspect(id,false);yield return 0;  // ↳ Zurück zum Stand mit leerer Tränke und ohne Beete, das Fenster wieder offen.
         decimal cash=V.F.Money;  // ↳ Kasse vor dem Heukauf.
         Hit("Heuvorrat kaufen");yield return 0;Drain();yield return 0;  // ↳ Vier Ballen auf den Heuboden.
         Must(V.ViewFold(id)!.Usable==Pasture.MaxBales*Pasture.BaleGrams&&V.F.Money==cash-Pasture.BalePrice*Pasture.MaxBales,"Heuvorrat gekauft");  // ↳ 60 kg für 27,60 €.
+        // Heu aus der eigenen Mahd (BP-052.05): Mährechteck an einem trockenen Tag über die Leiste. Hinweis, Rückmeldung und
+        // Heuboden nennen dieselbe Menge wie der Kern. Danach kehrt das Wetter des Tages zurück.
+        string sky=V.F.Weather;V.F.Weather="sun";  // ↳ Ein trockener Tag, ein gültiger Stand.
+        var lawn=Enumerable.Range(-12,25).SelectMany(dx=>Enumerable.Range(-12,25).Select(dz=>new Cell(V.Home.Door.X+dx,V.Home.Door.Z+dz))).First(c=>V.CuttingArea(c).Count()==9);  // ↳ Neun mähbare Meter um die Haustür.
+        int mown=V.HayFromCut(V.MowingHay(lawn,511)),loft=V.ViewFold(id)!.Stored;  // ↳ Menge aus dem Kern und Heuboden vorher.
+        // Der Standort der Vegetationskarte zeigt die Vorschau in einer Zeile von 770 px. Die Kopie prüft knappen Platz, Regen und vollen Heuboden.
+        var spare=ValleyStore.Decode(ValleyStore.Encode(V));spare.StoreHay(Math.Max(0,spare.HayRoom-mown/2),"Kauf");string tight=spare.CanTend("mow",lawn).Message;  // ↳ Platz für die Hälfte: Menge und Rest, die längste Fassung.
+        spare.F.Weather="rain";string wet=spare.CanTend("mow",lawn).Message;spare.F.Weather="sun";spare.StoreHay(spare.HayRoom,"Kauf");string full=spare.CanTend("mow",lawn).Message;  // ↳ Regen und voller Boden.
+        Must(mown>0&&new[]{tight,wet,full}.All(m=>m.Contains("Humus")&&Ui.TextWidth(m,17)<=770),$"Mähvorschau am Standort in einer Zeile · {mown} g · {tight} / {wet} / {full}");  // ↳ Die Wiese gibt Heu, kein Text läuft über den Rand.
+        Open("");yield return 0;Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Mährechteck");yield return 0;  // ↳ Der Weg über die Leiste.
+        const string mowTip="Klicken oder Fläche ziehen. Mäht sofort. An trockenen Tagen wird Schnittgut Heu.";  // ↳ Hinweis der Leiste mit Offenstall.
+        Must(Tool=="mow"&&Ui.Rows(mowTip,350,15).Count<=2,"Mähhinweis mit Offenstall in zwei Zeilen");Audit();  // ↳ Der Hinweis passt in die Leiste.
+        Use(lawn.Offset(-1,-1),lawn.Offset(1,1));yield return 0;  // ↳ Ein Rechteck von 3 × 3 m.
+        Must(mown>0&&Note==$"Rasen mähen   ·   9 m²   ·   etwa {Pasture.Weight(mown)} Heu für den Heuboden.",$"Mährechteck nennt das Heu · {Note}");  // ↳ Dieselbe Menge wie im Kern.
+        Drain();yield return 0;  // ↳ Die Figur mäht.
+        Must(V.ViewFold(id)!.Stored==loft+mown&&V.S.Pasture!.Hay[^1].Origin=="Mahd"&&V.FloraAt(lawn).Height==23,$"Heu aus der Mahd auf dem Heuboden · {Pasture.Weight(V.ViewFold(id)!.Stored)}");  // ↳ Der Heuboden wächst um genau diese Menge.
+        KeyPress(Key.Escape);yield return 0;V.F.Weather=sky;  // ↳ Esc beendet das Mähwerkzeug, das Wetter des Tages kehrt zurück.
+        Must(Tool!="mow",$"Esc beendet das Mähwerkzeug · {Tool}");  // ↳ Die folgenden Klicks treffen wieder den Stall.
+        GD.Print($"OK HEU AUS DER MAHD IM SPIEL · Vorschau am Standort in einer Zeile bei knappem Platz, Regen und vollem Heuboden, Mährechteck über die Leiste mit Hinweis in zwei Zeilen, Rückmeldung mit etwa {Pasture.Weight(mown)} Heu, Heuboden um dieselbe Menge voller");  // ↳ Eigener Beleg der Mahd.
         var water=V.PreviewHerding(id,"pas_water");  // ↳ Menge der Tränke vor dem Gang.
         Inspect(id,false);yield return 0;Hit("Weidetränke füllen");yield return 0;Drain();yield return 0;  // ↳ Die Figur füllt die Tränke.
         Must(water.Ok&&Herd().Trough==water.Amount&&Herd().Trough>=Herd().Animals.Sum(a=>a.Profile.Water)&&Ui.MissingCare==cared&&!Ui.FoldAlarm(Herd()),$"Tränke gefüllt · {Herd().Trough} l · {Ui.MissingCare} Ställe ohne Versorgung · Warnung {Ui.FoldAlarm(Herd())}");  // ↳ Genug für die Nacht, Stallhinweis und Warnung in Fenster und Hofübersicht sind still.
@@ -191,7 +227,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
         GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
-            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
+            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Morgenrunde und Flächengießen lassen das Tränkenwasser, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
             $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.
     }  // ↳ Ende von PastureChecks
