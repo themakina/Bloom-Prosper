@@ -159,9 +159,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int f in PlacedTones(arrived))yield return f;  // ↳ Verarbeitet jedes f aus PlacedTones(arrived)
         Must(Mathf.Abs(arrived[0])<1&&Mathf.Abs(arrived[1])<1,$"Orte erreichen das Mischpult unverfälscht {arrived[0]:0.0}/{arrived[1]:0.0} dB");  // ↳ Prüft Mathf.Abs(arrived[0])<1&&Mathf…
         var spots=Audio.GetChildren().OfType<AudioStreamPlayer3D>().Where(spot=>!spot.Name.ToString().StartsWith("Dorfweg",StringComparison.Ordinal)).ToArray();  // ↳ Initialisiert spots mit ein Array aus Audio.GetChildren().OfType<AudioStreamPlay…
-        Must(spots.Length==15&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&  // ↳ Prüft „Alle Orte und Rufe ohne Entfernungsfilter“
+        Must(spots.Length==17&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&  // ↳ Prüft „Alle Orte und Rufe ohne Entfernungsfilter“
             spot.AttenuationModel==AudioStreamPlayer3D.AttenuationModelEnum.Disabled),"Alle Orte und Rufe ohne Entfernungsfilter");  // ↳ Verknüpft die Teilausdrücke mit ==
         GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Windpfeifen in der Düse nur bei Sturm, Brunnen nur beim Wasserholen, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen ({arrived[0]:+0.0;-0.0;0.0} und {arrived[1]:+0.0;-0.0;0.0} dB zum Soll)");  // ↳ Gibt $"OK KLANGKULISSE · Sommernacht… aus
+
+        // The wild land of the drawn landscape (BP-104.06): the forest around the farm roars in the wind, the brook
+        // babbles at the Auensee north of the farm, frogs croak at the lake, and the animals of the forest call at its edge.
+        var wilds=Landscape.WildsOf(V.S.Seed);  // ↳ Wald, See und Bach der gezeichneten Landschaft.
+        Must(wilds.Any(wild=>wild.Kind==Wild.Broadleaf)&&wilds.Any(wild=>wild.Kind==Wild.Conifer)&&wilds.Any(wild=>wild.Kind==Wild.Lake)&&wilds.Any(wild=>wild.Kind==Wild.Brook),  // ↳ Alle vier Arten von Punkten.
+            $"Landschaft liefert Wald, See und Bach ({wilds.Count} Punkte)");  // ↳ Name der Teilprobe mit Zahl der Punkte.
+        Vector3 Rim(Wild wild){float x=Mathf.Clamp(wild.X,-35,35),z=Mathf.Clamp(wild.Z,-35,35);return new(x,(float)V.Elevation(x,z),z);}  // ↳ Der Punkt am Hofrand, der einem Ort der Landschaft am nächsten liegt.
+        Wild Nearest(Func<Wild,bool> kind)=>wilds.Where(kind).MinBy(wild=>wild.X*wild.X+wild.Z*wild.Z);  // ↳ Der Punkt einer Art, der dem Hof am nächsten liegt.
+        var timber=Nearest(wild=>wild.Kind is Wild.Broadleaf or Wild.Conifer);var mouth=Nearest(wild=>wild.Kind==Wild.Brook);var lake=Nearest(wild=>wild.Kind==Wild.Lake);  // ↳ Waldrand, Bachmündung und Seeufer.
+        int season=V.F.Options.Length;  // ↳ Tage je Jahreszeit.
+        int gusty=Enumerable.Range(season+1,season).MaxBy(day=>Wind.At(V.S.Seed,day,"cloud",12).Gust);  // ↳ Der windigste bewölkte Sommertag.
+        int hush=Enumerable.Range(season+1,season).MinBy(day=>Wind.At(V.S.Seed,day,"sun",12).Gust);  // ↳ Der ruhigste Sommertag mit Sonne.
+        V.F.Day=gusty;V.F.Calendar=gusty-1;V.F.Minutes=720;V.F.Weather="cloud";ear=Rim(timber);Hear(8);  // ↳ Windiger Mittag am Hofrand vor dem Wald.
+        float roar=Audio.Level("canopy");  // ↳ Wipfelrauschen am Mischpult.
+        Must(Audio.Sounding("canopy")&&roar>.01f&&(Math.Abs(Audio.Heard!.Canopy.X)>36||Math.Abs(Audio.Heard!.Canopy.Z)>36),$"Wald rauscht im Wind ({roar:0.000})");  // ↳ Hörbar und aus dem Wald jenseits des Hofs.
+        V.F.Day=hush;V.F.Calendar=hush-1;V.F.Weather="sun";Hear(8);  // ↳ Derselbe Ort am ruhigsten Sonnentag des Sommers.
+        float hushed=Audio.Level("canopy");  // ↳ Wipfelrauschen bei schwachem Wind.
+        Must(hushed<roar*.3f,$"Wald leise bei schwachem Wind ({hushed:0.000})");  // ↳ Bei schwachem Wind weniger als ein Drittel des Rauschens.
+        Moment(0,12,"sun");ear=Rim(mouth);Hear(8);  // ↳ Frühlingsmittag am Nordrand nahe der Bachmündung.
+        Must(Audio.Sounding("brook")&&Audio.Heard!.Brook.Z<-36,$"Talbach plätschert nördlich des Hofs ({Audio.Level("brook"):0.000})");  // ↳ Plätschern vom Bach außerhalb des Hofs.
+        float babble=Audio.Level("brook");  // ↳ Pegel am Nordrand.
+        ear=new(0,(float)V.Elevation(0,30),30);Hear(8);  // ↳ Am Südrand des Hofs.
+        Must(Audio.Level("brook")<babble*.5f,"Talbach am Südrand leiser");  // ↳ Der Bach verklingt mit dem Abstand.
+        Moment(1,22.5,"sun");ear=Rim(lake);Hear(8);  // ↳ Sommernacht am Rand zum Auensee.
+        Must(Audio.Sounding("frogs")&&Audio.Heard!.Frogs.Level>0,"Frösche am Auensee");  // ↳ Frösche vom nächsten Wasser.
+        string[] animals=["woodpecker","jay","wren","kingfisher","duck","buzzard","raven","deer","fox","stag"];  // ↳ Die Tiere der Wildnis.
+        Moment(0,7,"sun");ear=Rim(timber);  // ↳ Frühlingsmorgen am Waldrand.
+        var wildBefore=animals.ToDictionary(key=>key,Audio.Count);  // ↳ Rufe vor dem Zuhören.
+        Hear(300);  // ↳ Fünf Minuten zuhören.
+        int wild=animals.Count(key=>Audio.Count(key)>wildBefore[key]),wildCalls=animals.Sum(key=>Audio.Count(key)-wildBefore[key]);  // ↳ Gehörte Arten und Rufe.
+        Must(wild>=2&&Audio.Heard!.Rate("woodpecker")>0,$"Tiere des Waldes am Waldrand {wildCalls}/{wild}");  // ↳ Mindestens zwei Arten der Wildnis.
+        GD.Print($"OK WILDNIS · {wilds.Count} Punkte der Landschaft, Wipfelrauschen am Waldrand im Wind ({roar:0.000}) und am ruhigsten Tag ({hushed:0.000}), Talbach nördlich des Hofs, Frösche am Auensee, {wildCalls} Rufe von {wild} Arten der Wildnis am Frühlingsmorgen");  // ↳ Meldet die Teilproben der Wildnis.
 
         // Work and signals.
         signals=Audio.HeardSignals;  // ↳ Setzt signals auf Audio.HeardSignals
@@ -228,8 +260,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
             mix.Tunes=true;Audio.Unattended=true;  // ↳ Setzt mix.Tunes auf true
         }  // ↳ Ende von Schleife über expected
         Must(Audio.Played==2,"Zwei Stücke");  // ↳ Prüft „Zwei Stücke“
+        // From day to evening (BP-104.01): the next piece of the day is the other one of spring. When evening falls it
+        // fades out within eight seconds, and after a short silence the next calm piece of spring follows.
+        Moment(0,10,"sun");Audio.Unattended=false;Hear(16);  // ↳ Wieder ein Frühlingsvormittag.
+        var waiting=System.Diagnostics.Stopwatch.StartNew();  // ↳ Höchstens eine Minute auf das Erzeugen warten.
+        while(Audio.NowPlaying==""&&waiting.Elapsed.TotalSeconds<60){OS.DelayMsec(25);Audio.UpdateSound(V,.02f,true,true,ear);yield return 0;}  // ↳ Bis das Stück spielt.
+        var second=Songbook.Next(0,false,1).Piece;  // ↳ Das zweite Tagesstück des Frühlings.
+        Must(Audio.NowPlaying==second.Title&&second.Title!=titles[0],"Stücke wechseln sich ab · "+Audio.NowPlaying);  // ↳ Nicht noch einmal dasselbe Stück.
+        Moment(0,22,"sun");Hear(4);  // ↳ Der Abend ist da.
+        Must(Audio.NowPlaying==second.Title&&Audio.MusicSounding,"Stück blendet zum Abend aus");  // ↳ Nach vier Sekunden noch leise hörbar.
+        Hear(5);  // ↳ Nach neun Sekunden ist das Ausblenden vorbei.
+        Must(Audio.NowPlaying==""&&!Audio.Composing,"Tagesstück zum Abend ausgeblendet");  // ↳ Stille vor dem neuen Stück.
+        Hear(45);  // ↳ Die kurze Stille nach dem Ausblenden dauert 20 bis 40 Sekunden.
+        waiting.Restart();  // ↳ Wieder höchstens eine Minute.
+        while(Audio.NowPlaying==""&&waiting.Elapsed.TotalSeconds<60){OS.DelayMsec(25);Audio.UpdateSound(V,.02f,true,true,ear);yield return 0;}  // ↳ Bis das ruhige Stück spielt.
+        var evening=Songbook.Next(0,true,1).Piece;  // ↳ Das zweite ruhige Stück des Frühlings.
+        Must(Audio.NowPlaying==evening.Title,"Ruhiges Stück nach kurzer Stille · "+Audio.NowPlaying);  // ↳ Die Abendmusik folgt.
+        mix.Tunes=false;Hear(.2f);mix.Tunes=true;Audio.Unattended=true;  // ↳ Musik aus, Prüflauf wieder ohne eigene Musik.
+        Must(Audio.Played==4,"Vier Stücke");  // ↳ Zwei weitere Stücke gespielt.
         LoadWorld(Example());yield return 0;  // ↳ Ruft LoadWorld mit Example() auf
-        GD.Print($"OK SAISONMUSIK · „{titles[0]}“ am Frühlingstag und „{titles[1]}“ am Herbstabend im Nebel erzeugt und abgespielt, Pause bei Fenster im Hintergrund, keine Musik bei ausgeschaltetem Schalter");  // ↳ Gibt $"OK SAISONMUSIK · „{titles[0]}“… aus
+        GD.Print($"OK SAISONMUSIK · „{titles[0]}“ am Frühlingstag und „{titles[1]}“ am Herbstabend im Nebel erzeugt und abgespielt, danach im Wechsel „{second.Title}“, zum Abend ausgeblendet und „{evening.Title}“ nach kurzer Stille, Pause bei Fenster im Hintergrund, keine Musik bei ausgeschaltetem Schalter");  // ↳ Gibt $"OK SAISONMUSIK · „{titles[0]}“… aus
     }  // ↳ Ende von SoundChecks
 
     // A low and a high tone go through a perch to a bus of their own. Both must arrive at the level that
