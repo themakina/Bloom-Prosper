@@ -7,16 +7,20 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Start mit dem echten Startgeld, ohne Geschenke und ohne Eingriffe in Kasse, Lager oder Uhr.
 // Die Hofperson legt Beete an, sät je Jahreszeit, pflegt, erntet und verkauft, kauft Land, baut Hofstand,
 // Schuppen, Regenstation, Gewächshaus, Hühnerstall, Küche und Teich, stellt Personal ein, kocht ein und nimmt
-// Versicherung, Regeln und Lieferverträge. Dazwischen streut der Lauf die Zufallsgriffe der Logikprüfung.
+// Versicherung, Regeln und Lieferverträge, ab dem zweiten Jahr auch Steuerpflicht und Kredit. Zum Ausbau gehört ein
+// Bienenstand mit Volk, das durchgesehen, gefüttert und geerntet wird, aus dem Wachs entstehen Kerzen. Dazwischen
+// streut der Lauf die Zufallsgriffe der Logikprüfung.
 // Geprüft wird mit denselben Regeln wie im Zufallsspiel: Kasse ohne Buchung, Ware an genau einem Ort,
 // Personal, Verträge, Regeln, Auskunft ohne Nebenwirkung. Gespeichert wird zu zufälligen Uhrzeiten, auch mitten
 // in einer Arbeit. Jeder Stand wird geladen, verglichen und zeitweise neben dem Original weitergespielt,
 // regelmäßig spielt der Lauf mit der geladenen Kopie weiter. Dazu kommen Sackgassen und hängende Aufträge.
+// Wie im Spiel beginnt jeder Hof mit der Talgeschichte samt Anliegen, und die Hofpost beobachtet den Hof nach
+// jedem Abschnitt des Tages (Main.LoadWorld, Operations).
 static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrjährigen Lauf.
 {  // ↳ Beginn von LogicAudit
     sealed class Holding  // ↳ Zähler des Dauerlaufs neben den Zählern der Logikprüfung.
     {  // ↳ Beginn von Holding
-        public int Harvests, Sown, Sold, Cooked, Visits, Built, Parcels, Hired, Shifts, Deals, Extras, Reloads, Stalled;  // ↳ Zählt nur tatsächlich angenommene Handgriffe.
+        public int Harvests, Sown, Sold, Cooked, Visits, Built, Parcels, Hired, Shifts, Deals, Extras, Reloads, Stalled, Loans, Returns;  // ↳ Zählt nur tatsächlich angenommene Handgriffe.
         public int LongestWait;  // ↳ Längste Wartezeit eines eigenen Auftrags in Spielminuten.
         public decimal Low = decimal.MaxValue;  // ↳ Niedrigster Kassenstand nach einem Tagesabschluss.
         public int Bytes;  // ↳ Größe des letzten Spielstands.
@@ -177,7 +181,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
     }  // ↳ Ende von Dig
 
     // Handgriffe an Hühnerstall, Küche, Teich, Bäumen und übrigen Anlagen, die das Spiel als bereit anbietet.
-    static readonly string[] Chores = ["hen_feed", "hen_water", "hen_collect", "hen_care", "jar", "pick", "roots", "fish_feed", "fish_filter"];  // ↳ Pflegegriffe ohne Kauf.
+    static readonly string[] Chores = ["hen_feed", "hen_water", "hen_collect", "hen_care", "jar", "pick", "roots", "fish_feed", "fish_filter", "bee_buy", "bee_check", "bee_harvest", "bee_feed", "bee_candle"];  // ↳ Pflegegriffe, an der Beute auch Kauf von Volk und Futter.
     static bool Visit(Trial run, Holding h)  // ↳ Definiert Visit mit Rückgabetyp bool
     {  // ↳ Beginn von Visit
         var v = run.V;  // ↳ Initialisiert v mit run.V
@@ -256,7 +260,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
     }  // ↳ Ende von Staffing
 
     // Ausbau: Korb, Land, Gebäude als Ziele, Komposter, Schubkarre, Versicherung, Regeln, Liefervertrag.
-    static readonly string[] Goals = ["stand", "shed", "pump", "glass", "coop", "kitchen", "pond"];  // ↳ Dieselben Ziele wie im wachsenden Hof der Balance.
+    static readonly string[] Goals = ["stand", "shed", "pump", "glass", "coop", "kitchen", "pond", "hive"];  // ↳ Die Ziele des wachsenden Hofs der Balance, dazu ein Bienenstand.
     static bool Expand(Trial run, Holding h)  // ↳ Definiert Expand mit Rückgabetyp bool
     {  // ↳ Beginn von Expand
         var v = run.V;  // ↳ Initialisiert v mit run.V
@@ -297,8 +301,30 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
                 catch (Exception e) when (e is not OutOfMemoryException) { run.Note("P0 Absturz", $"Liefervertrag: {e.GetType().Name} {e.Message}"); }  // ↳ Behandelt Exception
             }  // ↳ Ende von Bedingung grown != null
         }  // ↳ Ende von Bedingung Liefervertrag
+        Finances(run, h);  // ↳ Ab dem zweiten Jahr Steuer und Kredit über die gewöhnlichen Befehle.
         return v.F.Day == run.Day;  // ↳ Liefert v.F.Day == run.Day
     }  // ↳ Ende von Expand
+
+    // Geld und Steuern ab dem zweiten Jahr: Steuerpflicht mit Erklärung einige Tage nach dem Jahresende, ein Kreditprofil
+    // mit Stundung, Umschuldung und Sanierungsverfahren, aber ohne Betriebsaufgabe. Geliehen wird in der Kassenflaute und
+    // gelegentlich für den Ausbau, abgelöst bei voller Kasse. Manche Rate wird gestundet, manche Laufzeit verlängert.
+    static void Finances(Trial run, Holding h)  // ↳ Spielt Steuer und Kredit wie eine Person, ohne Eingriff in die Kasse.
+    {  // ↳ Beginn von Finances
+        var v = run.V;  // ↳ Der laufende Hof.
+        if (v.F.Year < 2 || v.F.Day != run.Day) return;  // ↳ Im ersten Jahr und nach dem Tageswechsel nichts davon.
+        if (v.Taxes == null && v.F.Money > 600) Do(run, h, "Steuerpflicht", () => v.SetTaxRule(true));  // ↳ Die Steuerpflicht beginnt einmal, mit etwas Rücklage.
+        if (v.PendingTaxYear != null && run.R.Next(4) == 0 && v.TaxReturn() is { } draft && Do(run, h, "Steuererklärung", () => v.FileTaxReturn(draft))) h.Returns++;  // ↳ Ohne Erklärung schätzt das Finanzamt.
+        if (v.Bank.Rules.Risk == CreditRisk.Off && v.Bank.Loan == null) Do(run, h, "Kreditprofil", () => v.SetMoneyRules(new(CreditRisk.Normal, true, true)));  // ↳ Mit Stundung und Sanierungsverfahren, ohne Betriebsaufgabe.
+        if (v.Bank.Loan is not { } loan)  // ↳ Ohne laufenden Kredit nur in der Kassenflaute leihen.
+        {  // ↳ Beginn von Bedingung ohne Kredit
+            decimal amount = Math.Floor(v.CreditLimit() / 5) * 5;  // ↳ Der volle Rahmen in Schritten von 5 €.
+            int weeks = new[] { 2, 4, 8 }[run.R.Next(3)];  // ↳ Eine der drei Laufzeiten.
+            if ((v.F.Money < 80 || run.R.Next(28) == 0) && amount >= 10 && Quote(run, "Kreditplan", () => v.FinancePlan(CreditAction.Borrow, amount, weeks)) is { Ok: true } plan && Do(run, h, "Kredit", () => v.AcceptFinance(plan))) h.Loans++;  // ↳ In der Kassenflaute oder etwa zweimal im Jahr für den Ausbau. Die Vorschau darf nichts verändern.
+            return;  // ↳ Ein neuer Kredit wird erst am nächsten Tag weiter bedient.
+        }  // ↳ Ende von Bedingung ohne Kredit
+        CreditAction? step = v.F.Money > 1500 && run.R.Next(10) == 0 ? CreditAction.Settle : loan.Due <= v.F.Day && run.R.Next(4) == 0 ? CreditAction.Defer : run.R.Next(20) == 0 ? CreditAction.Extend : null;  // ↳ Ablösen bei voller Kasse, eine fällige Rate stunden oder die Laufzeit strecken, jeweils einmal je Kredit.
+        if (step is { } action && Quote(run, "Kreditplan", () => v.FinancePlan(action)) is { Ok: true } offer) Do(run, h, "Kredit " + action, () => v.AcceptFinance(offer));  // ↳ Nur ein gültiges Angebot wird angenommen, alle übrigen Raten zieht der Abend.
+    }  // ↳ Ende von Finances
 
     // Ein Speicherstand zur zufälligen Uhrzeit, ab und zu mit einem halb erledigten Auftrag.
     static void Checkpoint(Trial run, Holding h, bool resume)  // ↳ Definiert die Aktion Checkpoint
@@ -329,6 +355,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         for (int part = 0; part < 8 && run.V.F.Day == day; part++)  // ↳ Acht Abschnitte des Tages in fester Reihenfolge.
         {  // ↳ Beginn von Zählschleife
             v = run.V;  // ↳ Nach dem Weiterspielen mit der Kopie gilt der geladene Hof.
+            v.Observe();  // ↳ Wie das Spiel nach jedem Bild: Entdeckungen, Warnungen und Hofmeldungen kommen in die Hofpost. Ein geladener Hof beginnt die Beobachtung von selbst neu.
             if (part == save) Checkpoint(run, h, resume);  // ↳ Speichern im gewählten Abschnitt.
             v = run.V;  // ↳ Setzt v auf run.V
             if (v.F.Day != day) break;  // ↳ Verlässt die Schleife, falls der Tag vorbei ist.
@@ -408,6 +435,8 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
     static (List<string> Notes, string Summary, List<string> Years, Holding Farm, Trial Run) Years(int years, uint seed, int extras = 4)  // ↳ Liefert Befunde, Zusammenfassung, Jahreszeilen, Zähler und den letzten Hof.
     {  // ↳ Beginn von Years
         var run = new Trial(seed, 0) { Day = 1 };  // ↳ Initialisiert run mit ein neues Objekt vom Typ Trial
+        run.V.BeginStory();  // ↳ Die Talgeschichte läuft wie in jedem Spiel von Anfang an mit, samt Anliegen aus dem Dorf.
+        run.V.BeginObserving();  // ↳ Die Hofpost beobachtet den Hof ab dem ersten Tag, wie es das Spiel beim Laden tut.
         run.Opening = run.V.F.Money;  // ↳ Echtes Startgeld.
         var h = new Holding();  // ↳ Initialisiert h mit ein neues Objekt vom Typ Holding
         lastGood = null;  // ↳ Jeder Hof beginnt ohne Sicherung.
@@ -424,7 +453,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
                 var fame = v.Standing();  // ↳ Tatsächliche Hofwertung.
                 h.Years.Add($"Jahr {year} · Hof {seed} · Kasse {v.F.Money} € (Tiefstand {h.Low} €) · {v.S.Land.Count(p => p.Owner == 0)} Parzellen · {v.F.Tiles.Count} Beete und Häuser · " +  // ↳ Jahreszeile mit Kennzahlen.
                     $"{v.S.Sites.Count(s => s.Owner == 0 && !s.Grows)} Anlagen · {v.Crew.Count()} Angestellte · {h.Harvests} Ernten · {h.Sold} verkauft · {h.Cooked} Ansätze · {h.Visits} Anlagengriffe · " +  // ↳ Fortsetzung der Jahreszeile.
-                    $"Rang {fame.Rank} · {run.Saves} Speicherstände, {h.Reloads} mit Kopie weiter · Spielstand {h.Bytes / 1024} KiB · {timer.Elapsed.TotalSeconds:0} s · {run.Findings.Count} Befunde");  // ↳ Fortsetzung der Jahreszeile.
+                    $"Rang {fame.Rank} · Kapitel {v.StoryOpened} · Hofpost {v.Notices.Count} · Steuer {v.Taxes?.Paid ?? 0} € · Kredit offen {v.Bank.Loan?.Balance ?? 0} € · Völker {v.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} · Honig {v.S.Apiary?.Jars ?? 0} Gläser · {run.Saves} Speicherstände, {h.Reloads} mit Kopie weiter · Spielstand {h.Bytes / 1024} KiB · {timer.Elapsed.TotalSeconds:0} s · {run.Findings.Count} Befunde");  // ↳ Fortsetzung der Jahreszeile.
                 year = v.F.Year;  // ↳ Setzt year auf v.F.Year
             }  // ↳ Ende von Bedingung run.V.F.Year != year
         }  // ↳ Ende von while-Schleife
@@ -432,7 +461,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         var notes = run.Findings.ToList();  // ↳ Initialisiert notes
         if (h.Harvests == 0 || h.Sold == 0) notes.Add($"P2 Dauerlauf · Hof {seed} ohne Ernte oder Verkauf");  // ↳ Ohne Betrieb ist der Lauf wertlos.
         string summary = $"Dauerlauf · Hof {seed} · {years} Spieljahre · {run.Done} Aufträge ausgeführt · {run.Refused} abgelehnt · {h.Extras} Zufallsgriffe · {h.Harvests} Ernten · {h.Sown} Aussaaten · {h.Sold} Stück verkauft · " +  // ↳ Zusammenfassung des Hofs.
-            $"{h.Cooked} Ansätze in der Küche · {h.Visits} Griffe an Stall, Küche, Teich und Bäumen · {h.Built} Bauten · {h.Parcels} Parzellen · {h.Hired} Einstellungen · {h.Shifts} Schichten · {h.Deals} Verträge · " +  // ↳ Fortsetzung der Zusammenfassung.
+            $"{h.Cooked} Ansätze in der Küche · {h.Visits} Griffe an Stall, Küche, Teich, Bäumen und Bienenstand · {h.Built} Bauten · {h.Parcels} Parzellen · {h.Hired} Einstellungen · {h.Shifts} Schichten · {h.Deals} Verträge · {h.Loans} Kredite · {h.Returns} Steuererklärungen · Talgeschichte bis Kapitel {run.V.StoryOpened} · " +  // ↳ Fortsetzung der Zusammenfassung.
             $"{run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter · {run.Days} Tagesabschlüsse ohne Geld ohne Buchung · längster Auftrag {h.LongestWait} Spielminuten · Tiefstand {h.Low} € · {timer.Elapsed.TotalSeconds:0} s";  // ↳ Fortsetzung der Zusammenfassung.
         return (notes, summary, h.Years, h, run);  // ↳ Liefert Befunde, Zusammenfassung, Jahreszeilen, Zähler und den letzten Hof.
     }  // ↳ Ende von Years
@@ -459,7 +488,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         var (notes, summary, _, h, run) = Years(1, 1, 4);  // ↳ Startwert 1 stellt schon im ersten Jahr eine Aushilfe ein; vier Zufallsgriffe je Tag wie im Langlauf.
         var serious = notes.Where(n => !n.StartsWith("P3")).ToList();  // ↳ P3 wird nur gezählt.
         if (serious.Count > 0) throw new InvalidOperationException("Dauerlauf · " + string.Join(" | ", serious) + " · " + summary);  // ↳ Nennt jeden Befund mit dem Stand des Hofs.
-        Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · " +  // ↳ Meldet den Umfang des Jahres.
+        Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · Talgeschichte bis Kapitel {run.V.StoryOpened} und Hofpost nach jedem Tagesabschnitt · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · Bienenstand mit {run.V.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} Volk und {run.V.S.Apiary?.Jars ?? 0} Gläsern Honig · " +  // ↳ Meldet den Umfang des Jahres.
             $"{h.Built} Bauten · {h.Parcels} Parzellen gekauft · {h.Hired}-mal Personal eingestellt · {h.Shifts} Schichten · {h.Extras} Zufallsgriffe · {run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter · Kasse an jedem Abend gegen die Buchungen geprüft · ohne Befund P0 bis P2");  // ↳ Fortsetzung der Meldung.
     }  // ↳ Ende von Yearly
 

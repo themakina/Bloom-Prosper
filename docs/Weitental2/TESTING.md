@@ -1,5 +1,33 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Dauerlauf wie im Spiel und hohe Seitenfenster über der Werkzeugleiste
+
+[Spielcode 06c7a6b242bf](https://github.com/themakina/Bloom-Prosper/commit/06c7a6b242bf02eb4c8e0f2a4102cff377aa8858c766bd325f3e9ad06bd436d2) · [Prüfstand 940f5ffd85b7](https://github.com/themakina/Bloom-Prosper/commit/940f5ffd85b79f56c439e6bbb3ad282b91baf19ad3007da0e75f34948c628c64) · [Vollständiger Prüflauf unter Linux](Tests31/Dauerlauf-Seitenfenster-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dauerlauf-Seitenfenster-Linux.txt 'Dauerlauf mit Talgeschichte, Hofpost, Steuerpflicht, Kredit und Bienenstand über mehrere Spieljahre und hohe Seitenfenster (Arbeitsplan mit Liefervertrag, Talgeschichte, Sitzplatz) über der Werkzeugleiste bei 1280 × 720 und 113 % und Obstbaumfenster ohne Überlagerung unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, die Pflichtmeldungen des Pakettests und alle Hilfeziele. Windows und die persönliche Abnahme stehen aus.
+
+**Talgeschichte, Hofpost, Steuer, Kredit und Imkerei im Dauerlauf.** Das Spiel beginnt für jeden Hof die Talgeschichte und lässt die Hofpost nach jedem Bild auf neue Möglichkeiten, Warnungen und Hofmeldungen schauen. Der [Dauerlauf](#dauerlauf-über-mehrere-spieljahre-und-spielstände-aus-1300) spielte bisher ohne beides. Jetzt beginnt er jeden Hof mit der Talgeschichte samt Anliegen aus dem Dorf und ruft die Hofpost nach jedem Abschnitt des Tages auf. Ab dem zweiten Jahr meldet der Hof die Steuerpflicht an und gibt einige Tage nach dem Jahresende die Erklärung ab. Er wählt das Kreditprofil „Normal“ mit Stundung, Umschuldung und Sanierungsverfahren, aber ohne Betriebsaufgabe. Er leiht in der Kassenflaute und gelegentlich für den Ausbau, stundet manche Rate, verlängert manche Laufzeit und löst bei voller Kasse ab. Zum Ausbau gehört jetzt ein Bienenstand. Der Hof kauft im Frühling ein Volk, sieht es durch, füttert es vor dem Winter, erntet Honig und zieht aus den Wachsplatten Kerzen. Bisher stellten weder der Dauerlauf noch das Zufallsspiel eine Beute auf, die Imkerei lief also nie über mehrere Jahre mit Speichern und Laden. Seit der Bienenstand dazugehört, erreichen auch die Zufallsgriffe die Arbeiten an der Beute. Alles läuft über die gewöhnlichen Befehle, mit Speichern und Laden an jedem Tag. Der volle Kernlauf nennt in `OK DAUERLAUF` das erreichte Kapitel. Fünf Höfe mit den Startwerten 101 und 8020 über vier, 2025 und 9944 über fünf und 5150 über sechs Spieljahre blieben mit zusammen 1.289 Speicherständen ohne Befund der Klassen P0 bis P2. Jeder Hof erreichte Kapitel 12 der Talgeschichte, nahm 2 bis 8 Kredite auf, gab 2 bis 4 Steuererklärungen ab und brachte sein Volk über jeden Winter, mit 258 bis 475 Gläsern Honig.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 101 2 6
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 5 2025 2 10
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 5150 1 8
+```
+
+**Hohe Seitenfenster über der Werkzeugleiste.** Mit einem vorübergehenden Ladeweg öffnete die Formatprüfung `--tal-schalter` alle Fenster an zwei gewachsenen Höfen, einem Hof aus 1.3.0.0 nach zwölf und einem aus 1.6.0.0 nach elf Spieljahren, je in drei Bildformaten und drei Skalierungen. Bei 1280 × 720 mit Seitenfenster 113 % und Schrift 120 % lag der Verweis „Abholungen zur Arbeit“ in Arbeitsliste und Arbeitsplan über den Schaltflächen „Handel“ und „Land“ der Werkzeugleiste, solange ein Liefervertrag lief. Eine zweite vorübergehende Probe öffnete die Fenster, die die Formatprüfung nicht kennt, an zwei Höfen nach einem weiteren Jahr mit Bienenstand, Steuer, Kredit und geteilten Beeten. Dort lagen im selben Format „Alle Kapitel“ und „Talgeschichte anheften“ im Kapitel der Talgeschichte sowie „Entwurf verwerfen“ im Fenster Sitzplatz über denselben Schaltflächen. Jedes Seitenfenster wird zuerst für die Grundhöhe von 590 Punkten gesetzt. Nur Garten, Auswahl und Regenstation rückten danach für ihre tatsächliche Höhe zusammen. Jetzt gilt das für jedes höhere Seitenfenster, es endet über der Werkzeugleiste. Arbeitsplan mit Vertrag und Sitzplatz gibt es so schon in 1.6.0.0, die Talgeschichte erst auf main. Die Probe der Abholarbeit öffnet Liste und Plan mit Vertrag, die Probe der Talgeschichte ein Kapitel, beide in diesem Format. Die Formatprüfung öffnet zusätzlich Talgeschichte und Sitzplatz in allen Formaten und Skalierungen und zählt zwei Ansichten mehr. Jede der drei Proben scheitert ohne die Korrektur. Sonst zeigten die Fenster der Höfe keine gekürzte Beschriftung, keinen zu schwachen Kontrast und nur eine weitere Überlagerung: Im Fenster eines Obstbaums ragten „Sorten im Hofatlas“ und „Krone & Standort“ vier Punkte in „Kamera zentrieren“, in jedem Format und seit 1.3.0.0. Beide Knöpfe stehen jetzt acht Punkte höher. Die Probe der Obstgläser prüft das Fenster des Baums mit reifen Früchten und scheitert ohne die Korrektur.
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-personal
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-geschichte
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schalter
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-content
+```
+
 ## Sammellandung 7 mit Regenschatten, Schlauchwagen, Bentonit, Ego-Mausblick, Kassenprognose und Einmünden an Wegen
 
 [Spielcode 9a72f1294950](https://github.com/themakina/Bloom-Prosper/commit/9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c) · [Prüfstand 83c972b9f088](https://github.com/themakina/Bloom-Prosper/commit/83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung7-Linux.txt)
@@ -394,7 +422,7 @@ Unter Windows ist dieser Stand weder gebaut noch gestartet. Der Linux-Lauf folgt
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freigabestaende
 ```
 
-**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln und Lieferverträge dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
+**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln, Lieferverträge, Steuerpflicht und ein Kreditprofil dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Zum Ausbau gehört ein Bienenstand mit Volk, Durchsicht, Fütterung, Honigernte und Kerzen. Wie im Spiel laufen die Talgeschichte und die Hofpost von Anfang an mit ([Dauerlauf wie im Spiel](#dauerlauf-wie-im-spiel-und-hohe-seitenfenster-über-der-werkzeugleiste)). Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
 
 ```bash
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
