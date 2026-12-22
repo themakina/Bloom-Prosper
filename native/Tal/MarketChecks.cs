@@ -37,7 +37,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Börse im Tal
         var traded=Valley.Content.Goods.Keys.Where(k=>MarketTape.Traded(k)&&V.F.Market.ContainsKey(k)).ToArray();  // ↳ Alle Waren mit Kurs.
         string[] kinds=["nachfrage","angebot","knapp","saison","erholung","gewinn"];  // ↳ Alle Arten mit Ware.
         foreach(var k in traded){  // ↳ Jede Ware.
-            Fits(Hud.MarketMove(k,-MarketTape.Step),15,170,"Bewegung");Fits(Hud.MarketMove(k,MarketTape.Step),15,170,"Bewegung");  // ↳ Halbe Breite reicht auch für die größte Bewegung einer Nacht.
+            foreach(int step in new[]{-MarketTape.Step,MarketTape.Step}){string move=Hud.MarketMove(k,step);Fits(move,Ui.MoveSize(move),Hud.MoveWidth,"Bewegung");}  // ↳ Halbe Breite reicht auch für die größte Bewegung einer Nacht, lange Namen in kleinerer Schrift.
             foreach(var kind in kinds){  // ↳ Jede Art.
                 var probe=new MarketNews(kind+"."+k,kind,k,-60,4,"Probe"){Day=V.F.Day};  // ↳ Stärkste Meldung als Muster.
                 var (text,value)=Hud.MarketRow(probe,-180);  // ↳ Zeile unter „Heute“ mit dem längsten Kurs.
