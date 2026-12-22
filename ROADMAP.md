@@ -262,9 +262,9 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 
 ### Wie spielt sich der Hof aus der Ego-Ansicht?
 
-**BP-100.03.** Gewünscht ist eine Ego-Perspektive, aus der sich alles im Hof machen lässt. Die erste Stufe setzt die Kamera in den Kopf der Hofperson: **Y** oder **Kamera → Ego-Ansicht**, Gehen mit W, A, S und D über den vorhandenen Gehbefehl, Handgriffe per Rechtsklick wie in der Hofansicht. Die weiteren Stufen bauen darauf auf, jede als eigener Prüflauf:
+**BP-100.03 und BP-100.04.** Gewünscht ist eine Ego-Perspektive, aus der sich alles im Hof machen lässt. Die erste Stufe setzt die Kamera in den Kopf der Hofperson: **Y** oder **Kamera → Ego-Ansicht**, Gehen mit W, A, S und D über den vorhandenen Gehbefehl, Handgriffe per Rechtsklick wie in der Hofansicht. Die zweite Stufe fängt den Mauszeiger: Die Maus lenkt den Blick, ein Fadenkreuz markiert die Bildmitte, Rechtsklick öffnet dort die Handgriffe, Linksklick prüft das Objekt oder geht zum Boden, **Alt** zeigt den Zeiger und jedes Fenster gibt ihn frei. Die weiteren Stufen bauen darauf auf, jede als eigener Prüflauf:
 
-- **Mausblick.** Zeiger auf Wunsch fangen, Fadenkreuz in der Bildmitte, Linksklick auf das Objekt unter dem Fadenkreuz öffnet dieselben Handgriffe. Drehrichtung und Tempo aus **Steuerung & Touchpad** übernehmen.
+- **Mausblick unter Windows.** Gefangenen Zeiger, **Alt**, Fensterwechsel mit **Alt + Tab** und Bildschirmränder mit Maus und Touchpad abnehmen. Bei Bedarf eine eigene Empfindlichkeit getrennt vom **Drehgefühl** der Hofansicht.
 - **Hände und Werkzeug im Bild.** Hacke, Kanne, Korb und Saattüte der laufenden Arbeit vor der Kamera zeigen, ohne die übrige Figur. Kopfbewegung beim Gehen abschaltbar unter **F4 → Weniger Bewegung**.
 - **Blick bei Handgriffen.** Seit der ersten Stufe dreht der Blick auf Wegen aus dem Menü in die Laufrichtung und bei der Arbeit zum Objekt. Offen ist ein leichtes Senken des Blicks zur Arbeit am Boden.
 - **Markthalle, Fachmarkt und Dorf.** Schritte innerhalb der Halle und an Regalen mit denselben Kassen- und Warenwegen. Türen, Tore und Treppen ohne eigene Bewegungsregel.

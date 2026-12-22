@@ -1568,6 +1568,11 @@ LOG.update(Egokern="Sammlung2-Linux", Egospiel="Sammlung2-Linux")  # ↳ Beide B
 PROBE_TYPES.update(Egokern="Kern", Egospiel="Spiel")  # ↳ Trennt den Gehbefehl im Kern von Kamera und Bedienung im Client.
 EVIDENCE.update(Egokern="Schritte in Blickrichtung über den Gehbefehl, gleiches Ziel, Richtungswechsel, Ablehnung, Laden und laufende Arbeit im Linux-Kern", Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-100.04: Mausblick mit Fadenkreuz in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egomaus="Egomaus-Linux")  # ↳ Protokoll des Laufs mit dem Mausblick.
+PROBE_TYPES.update(Egomaus="Spiel")  # ↳ Reine Bedienung im Client, der Kern bleibt unberührt.
+EVIDENCE.update(Egomaus="Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster, Kameramenü mit Schalter im Fensterprofil und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -145,7 +145,8 @@ Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bild
 
 ## Ego-Ansicht
 
-- **BP-100.03.** Die Ego-Ansicht ist eine reine Kameraart. Schritte laufen über den Gehbefehl des Kerns (`Valley.EgoStep`), der nur einen reinen Laufweg ersetzt. Geprüft sind Kern (`--handgriffe`, OK EGOSCHRITT) und Client (`--tal-ego`, OK EGOANSICHT) unter Linux ohne Bildausgabe. Offen: Windows, echte Maus und Touchpad, Bildeindruck auf einer Grafikkarte, Gehen durch die Markthalle, ein gefangener Mauszeiger und Hände im Bild.
+- **BP-100.03.** Die Ego-Ansicht ist eine reine Kameraart. Schritte laufen über den Gehbefehl des Kerns (`Valley.EgoStep`), der nur einen reinen Laufweg ersetzt. Geprüft sind Kern (`--handgriffe`, OK EGOSCHRITT) und Client (`--tal-ego`, OK EGOANSICHT) unter Linux ohne Bildausgabe. Offen: Windows, echte Maus und Touchpad, Bildeindruck auf einer Grafikkarte, Gehen durch die Markthalle und Hände im Bild.
+- **BP-100.04.** Der Mausblick fängt den Zeiger über `Input.MouseMode` und nimmt `ScreenRelative` als Mausweg. Die Linux-Probe (`--tal-egomaus`, OK EGOMAUS) läuft ohne Bildschirm und prüft Zustand, Mausweg, Alt, Klicks am Fadenkreuz und freigebende Fenster. Der tatsächlich gefangene Zeiger, das Verhalten von **Alt** und **Alt + Tab**, Fensterränder, hohe Bildschirmauflösungen und Touchpads mit eigener Beschleunigung sind unter Windows nicht abgenommen. Die Empfindlichkeit hängt am **Drehgefühl** der Hofansicht, ein eigener Regler fehlt. Ein Gamepad lenkt den Blick noch nicht.
 - Schritte folgen dem Wegeraster von 1 m. An Zäunen, Beeträndern und Pflanzen hält die Person am letzten freien Feld, ein Gleiten an Kanten fehlt. Bei Handgriffen dreht der Blick nur waagerecht mit, die Neigung bleibt.
 - Die eigene Figur ist in der Ego-Ansicht unsichtbar und wirft keinen Schatten. Ein Klick knapp vor die eigenen Füße kann die eigene Personenkarte öffnen.
 

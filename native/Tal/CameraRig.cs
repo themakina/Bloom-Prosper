@@ -418,8 +418,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
             RangeField("view-travel","Bewegen",Left,225,Span,p.Travel,30,180,n=>p.Travel=n,"%",5);  // ↳ Ruft RangeField auf
             RangeField("view-zoom","Zoomtempo",Left,270,Span,p.ZoomRate,25,200,n=>p.ZoomRate=n,"%",5);  // ↳ Ruft RangeField auf
-            Toggle("flip-x",Left,320,Span,"Drehen umkehren",p.FlipX,x=>p.FlipX=x,"Gilt für Tasten, Rad und Touchpad.");  // ↳ Ruft Toggle auf
-            Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad und Touchpad.");  // ↳ Ruft Toggle auf
+            Toggle("flip-x",Left,320,Span,"Drehen umkehren",p.FlipX,x=>p.FlipX=x,"Gilt für Tasten, Rad, Touchpad und Mausblick.");  // ↳ Ruft Toggle auf
+            Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad, Touchpad und Mausblick.");  // ↳ Ruft Toggle auf
             Toggle("flip-zoom",Left,402,Span,"Zoom umkehren",p.FlipZoom,x=>p.FlipZoom=x,"Ändert auch die Richtung der Spreizgeste.");  // ↳ Ruft Toggle auf
             Toggle("quick-ease",Left,443,Span,"Kürzer nachgleiten",p.FastEase,x=>p.FastEase=x,"Für sofortiges Umschalten im Spielmenü Kamera direkt wählen.");  // ↳ Ruft Toggle auf
             T($"Zoom   {App.Shortcut("in")} / {App.Shortcut("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Ruft T auf
