@@ -1917,6 +1917,10 @@ EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschri
 LOG.update(Lesbarspiel="Fensteroptik8-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit der Witwenregel.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die letzte Zeile ohne einzelnes Wort.
 
+# BP-105.06: Kopfleiste in 22 Punkten, lange Meldungen höchstens bis zur Größe der zweiten Zeile verkleinert und ausgewogen geteilt.
+LOG.update(Lesbarspiel="Fensteroptik9-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit Kopfleiste und Meldungen.
+EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, im Linux-Client ohne Bildausgabe")  # ↳ Nennt Kopfleiste und Meldungen in gleichbleibender Größe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

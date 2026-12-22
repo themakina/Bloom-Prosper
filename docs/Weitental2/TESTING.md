@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kopfleiste und Meldungen in gleichbleibender Größe
+
+[Spielcode 8f4c3666df75](https://github.com/themakina/Bloom-Prosper/commit/8f4c3666df75acfd7dd838ef8d5a33f0fe2702a89caaff98f300bb083b655182) · [Prüfstand dc8c4e2fb827](https://github.com/themakina/Bloom-Prosper/commit/dc8c4e2fb827a86b65a03dbd9e042f2798858ededc0a754ff380c58b77ee5d0f) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik9-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik9-Linux.txt 'Kopfleiste und Meldungen in gleichbleibender Größe: Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten, lange Meldungen in zwei ausgewogenen Zeilen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. In der Kopfleiste schrumpfte die Kasse bei vierstelligen Beträgen auf 17 bis 19 Punkte und die Gießkanne bei Füllständen wie „10,04 / 12 l“ auf 18, während der Brunnen in 22 Punkten stand. Eine Meldung, die verkleinert gerade noch in eine Zeile passte, stand in 13 Punkten, eine längere in zwei Zeilen zu 15 Punkten (BP-105.06).
+
+- **Spalten der Kopfleiste.** `HeadColumns` in [FarmHud.cs](../../native/Tal/FarmHud.cs) legt die Striche zwischen Kasse, Vorrat, Gießkanne und Brunnen fest, `HeadInset` und `HeadPad` den Platz für Titel und Wert. Der erste Strich steht nun wie die übrigen fünf Punkte hinter der Fläche davor, jedes Zeichen rückt näher an seinen Text. `HeadRoom` nennt die Breite je Spalte: 125 Punkte für die Kasse, 105 für den Vorrat, 114 für die Kanne und 73 für den Brunnen. Die Texte von Vorrat und Kanne bilden `StockText` und `CanText`, die Probe misst dieselben Texte.
+- **Meldungen in zwei Zeilen.** `Twofold` in [TextFlow.cs](../../native/Tal/TextFlow.cs) fragt `Fold`: Passt der Text in der Größe der zweiten Zeile, bleibt er einzeilig und wird höchstens bis dahin verkleinert. Sonst teilt `Folded` ihn so, dass die längere Zeile so kurz wie möglich ist. Eine Teilung an einem Trenner „·“ oder „/“ geht vor, der Trenner entfällt. Einheit, Uhrzeit und Maß bleiben bei ihrer Zahl wie in `Rows`. Passt keine Teilung, gilt wie bisher `Wrapped`. Die Teilung wird je Text, Breite und Größe gemerkt. Das betrifft die Meldungen über Hofansicht und Fenstern, den Rat am freien Beet und den Hinweis beim Ziehen eines Wegs.
+- **Erhebung.** Ein voller Spiellauf auf dem Stand der Sammlung 20 mit einer Ausgabe in `WriteSized` fand bei normaler Schriftgröße vorher 100 Texte, die kleiner als gewünscht standen: 39-mal die Kasse in 17 bis 19 Punkten, 5-mal die Gießkanne in 18 Punkten, 24 Meldungen in 13 oder 14 Punkten und 32 übrige, darunter 16 einzeilige Meldungen in 15 Punkten. Danach blieben nur diese 32, vor allem lange Sortennamen im Inspektor und dichte Zeilen einzelner Fenster.
+- **Proben.** `OK LESBARKEIT` prüft die Meldung zu Idas Geschenk mit neuer Stufe in der Breite über der Hofansicht, getrennt hinter „+50 Freundschaft“, den Rat „Familienwechsel · Knapp: Stickstoff, Phosphor, Kalium“ in der Breite des Beetfensters, getrennt hinter „Familienwechsel“, und eine kurze Meldung in einer Zeile. Die Schichtmeldung „… bis 12:00 Uhr · 15,64 € werden beim Schichtbeginn gebucht“ teilt sie bei 196 Breiten zwischen 300 und 690 Punkten, keine Teilung trennt eine Zahl von ihrer Einheit. Für die Kopfleiste misst sie 35.467,45 € und 99.999,99 €, die breiteste Belegung des Vorrats bis 999 / 999 und jeden Füllstand von Kanne und Brunnen in Schritten von 0,01 l.
+- **Gegenproben.** Mit der alten Schwelle von 13 Punkten scheitert `--tal-check --tal-lesbar` an „Meldung in zwei Zeilen“, weil die Meldung zu Idas Geschenk und der Rat am Beet einzeilig bleiben. Mit dem gierigen Umbruch endet die erste Zeile mit „Brief in“ und der Rat mit „Phosphor,“ vor „Kalium“, ohne Vorrang der Trenner endet der Rat mit „Knapp:“. Ohne die Einheitenregel trennt die Schichtmeldung bei 362 Punkten „12:00“ von „Uhr“. Mit den alten Spalten scheitert die Probe an „Kopfleiste in 22 Punkten · Spalte 0 · 124 > 92“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik8-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK LESBARKEIT` prüft zusätzlich Meldungen in zwei Zeilen und den breitesten Wert jeder Spalte der Kopfleiste. `OK HILFEZIELE` und der Leerlauf im Hofalltag mit höchstens 7320 Bytes je Bild bleiben gleich, anders sind nur die Zeitwerte in `OK KI-SKALA` und `OK Routenvergleich`.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Absätze ohne einzelnes Wort am Ende
 
 [Spielcode 1f3c0c16fdee](https://github.com/themakina/Bloom-Prosper/commit/1f3c0c16fdeed99531fb16e3d921b2015abb3bf1c7a95f3602e2aae811cd753d) · [Prüfstand b759aecc5b57](https://github.com/themakina/Bloom-Prosper/commit/b759aecc5b5751b5942646cec2fb99eef88b5324ac23698ece4bc18e346bc83a) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik8-Linux.txt)
