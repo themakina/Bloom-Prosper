@@ -433,14 +433,14 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
 
     // Wie ein Hof im Dauerlauf beginnt. Village wie „Neuer Hof“ im Spiel (Valley.NewFarm): Ortsanlage 2 mit Dorfkalender,
     // Festen, Markttag, Wanderhändler und der Börse der Nachbarhöfe. Guided ebenso, dazu entscheiden die KI-Module
-    // Wirtschaft, Welt und Dorfleben selbst. Older auf dem älteren Dorfplan ohne Dorfleben (Valley.Create), wie ältere
-    // Spielstände und das Zufallsspiel der Logikprüfung.
+    // Wirtschaft, Welt und Dorfleben selbst. Older auf dem älteren Dorfplan ohne Dorfleben (Valley.Create), wie Höfe aus
+    // frühen Versionen und das Zufallsspiel der Logikprüfung.
     enum Origin { Village, Guided, Older }  // ↳ Neuer Hof, neuer Hof mit KI, älterer Dorfplan.
     static string Describe(Origin origin) => origin switch  // ↳ Bezeichnung für Jahres- und Ergebniszeilen.
     {  // ↳ Beginn von Describe
         Origin.Village => "neuer Hof mit Dorfleben",  // ↳ Wie im Spiel.
         Origin.Guided => "neuer Hof mit Dorfleben, KI entscheidet selbst",  // ↳ Wirtschaft, Welt und Dorfleben eigenständig.
-        _ => "älterer Dorfplan ohne Dorfleben",  // ↳ Wie Höfe aus älteren Versionen.
+        _ => "älterer Dorfplan ohne Dorfleben",  // ↳ Wie Höfe aus frühen Versionen.
     };  // ↳ Ende von Describe
 
     // Der Dauerlauf über mehrere Spieljahre. extras: Zufallsgriffe je Tag, origin: Anlage des Hofs.
