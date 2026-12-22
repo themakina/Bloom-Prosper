@@ -46,12 +46,17 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         Check(SkillBook.LevelOf(0)==0&&SkillBook.LevelOf(SkillBook.Ceiling)==need.Length-1,"Ränder");  // ↳ Anfang und Obergrenze.
         // Jeder zählende Handgriff hat eine Bezeichnung im Spiel. Wege, Wasser holen, Pausen, Bauen und Käufe zählen nicht.
         string[] counted=["hoe","sow","water","weed","feed","harvest","pick","plant","roots","uproot","mow","prune","nurse","gather_fallen","sort_fallen","save_seed","cross","blend","sift","tie",  // ↳ Gärtnern, auch Fallobst auflesen und sichten.
+            "pas_compost",  // ↳ Mist zu Kompost umsetzen zählt zum Gärtnern wie Kompost ansetzen.
             "hen_feed","hen_water","hen_care","hen_collect","hen_breed","fish_filter","fish_catch","fish_stock","fish_clean","fish_feed","fish_probe","fish_skim",  // ↳ Tierhaltung, auch Wasser messen und Laub abschöpfen aus der Teichpflege.
-            "cook","jar","sell","handout","load","deliver","return","unload","packrun","vase_set","vase_collect"];  // ↳ Küche und Handel.
+            "pas_water","pas_care","pas_muck","pas_shear","pas_milk","pas_sort","pas_spin","bee_check","bee_harvest","bee_feed","bee_candle",  // ↳ Tierhaltung am Offenstall und am Bienenstand (BP-052.01, 052.02).
+            "cook","jar","pas_cheese","pas_yogurt","sell","handout","load","deliver","return","unload","packrun","vase_set","vase_collect"];  // ↳ Küche mit Frischkäse und Joghurt, Handel.
         var unnamed=counted.Where(t=>SkillBook.FieldOf(t)==null||Valley.Label(t)=="Bummeln").ToArray();  // ↳ Zählende Handgriffe ohne Fach oder ohne Bezeichnung.
         Check(unnamed.Length==0,"Zählende Handgriffe · "+string.Join(", ",unnamed));  // ↳ Jeder hat Fach und Namen.
-        string[] silent=["walk","fill","store","meal","drink","sit","meet","rest","visit","earth","mount","unbolt","hen_hen","hen_rooster","hen_give","fish_give","morning","round_started","view_rules","collect_goods","receive_goods"];  // ↳ Schritte ohne Erfahrung.
+        string[] silent=["walk","fill","store","meal","drink","sit","meet","rest","visit","earth","mount","unbolt","hen_hen","hen_rooster","hen_give","fish_give","morning","round_started","view_rules","collect_goods","receive_goods",  // ↳ Schritte ohne Erfahrung.
+            "pas_buy","pas_give","pas_hay","bee_buy","bee_give",Outskirts.Tool];  // ↳ Tiere und Völker einsetzen oder abgeben und Heu kaufen sind Käufe und Übergaben, der Streifzug zählt wie das Sammeln auf dem Hof noch nicht.
         Check(silent.All(t=>SkillBook.FieldOf(t)==null),"Nicht zählende Schritte");  // ↳ Gehen, Holen, Pausen, Käufe, Lernpfad.
+        var loose=Pasture.Tools.Concat(Apiary.Tools).Where(t=>!counted.Contains(t)&&!silent.Contains(t)).ToArray();  // ↳ Arbeiten an Offenstall und Bienenstand ohne Einordnung.
+        Check(loose.Length==0,"Arbeiten ohne Einordnung · "+string.Join(", ",loose));  // ↳ Jede neue Arbeit dieser Fenster wird zählend oder stumm eingeordnet.
         Check(fields.All(f=>counted.Count(t=>SkillBook.FieldOf(t)==f)>=2)&&SkillBook.Weight("cook")==3&&counted.Where(t=>t!="cook").All(t=>SkillBook.Weight(t)==1),"Gewicht");  // ↳ Nur Einkochen zählt dreifach.
         var all=SkillBook.Unlocks;  // ↳ Alle Freischaltungen.
         Check(all.Select(u=>u.Key).Distinct().Count()==all.Length&&all.Select(u=>u.Title).Distinct().Count()==all.Length&&  // ↳ Eindeutige Schlüssel und Titel.
