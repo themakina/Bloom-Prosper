@@ -453,6 +453,10 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         ObserveHof();  // ↳ Ruft ObserveHof auf
         if(!Testing&&(V.F.Day!=day||resting&&!V.Resting))Save(false);  // ↳ Speichert über Save, falls !Testing&&(V.F.Day!=day||resting&&!V…
     }  // ↳ Ende von Simulate
+    // Tasten, Sticks und Trigger lenken die Kamera nur ohne Ruhepause, Erklärung, gefangene Kamera, Drehgriff, Menüauswahl,
+    // Eingabefeld und ohne Fenster, das den Hof verdeckt, nie unter dem Titelbild. Ein Zug mit der Maus hält die Kamera an,
+    // ein mit A des Gamepads begonnener Zug nicht: Dort bewegt erst die Kamera das Fadenkreuz über den Boden (BP-100.08).
+    internal bool SteerFree=>!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&(!pressWorld||PadStroke)&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk" or "title");  // ↳ Während eines Gamepadzugs bleibt die Kamera beweglich, beim Mauszug nicht.
     public override void _Process(double delta){  // ↳ Definiert die Aktion _Process
         if(leaving){  // ↳ Führt den Zweig aus, wenn leaving
             FinishExit();  // ↳ Ruft FinishExit auf
@@ -467,7 +471,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Testing){TestFrame();return;}  // ↳ Führt den Zweig aus, wenn Testing
         Meter.Frame();  // ↳ Ruft Meter.Frame auf
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);  // ↳ Initialisiert dt mit den kleineren Wert aus (.24f,(float)delta)
-        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk" or "title")){  // ↳ Führt den Zweig aus, wenn !V.Resting&&!Ui.Explaining&&!Ui…, nie unter dem Titelbild.
+        if(SteerFree){  // ↳ Tasten, Sticks und Trigger lenken die Kamera nur, wenn SteerFree es zulässt.
             int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);  // ↳ Definiert die lokale Funktion Axis
             if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){  // ↳ Führt den Zweig aus, wenn !Input.IsKeyPressed(Key.Ctrl)&&!Input…
                 var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));  // ↳ Initialisiert axis mit ein neues Objekt vom Typ Vector2
@@ -485,10 +489,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
         Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
         if(!orbit&&!padDrag&&!pan){  // ↳ Wertet den Zeiger für die Umrandung nur einmal aus.
-            var pointer=EgoLook||PadAim?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick und beim Zielen mit dem Gamepad in beiden Ansichten dem Fadenkreuz.
+            var pointer=AimPoint;  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick und beim Zielen mit dem Gamepad in beiden Ansichten dem Fadenkreuz.
             if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
             else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
             if(Tool=="sow"&&!PointSeedsActive&&Drag==null&&Hover is {} meter)Hover=DirectPlot(pointer,meter);  // ↳ Zeigt die Saatvorschau am getroffenen Beet, nie an dessen Nachbarobjekt.
+            PadFollow();  // ↳ Hält A einen Zug, folgt der Strich der Bildmitte, während die Sticks die Kamera bewegen (BP-100.08).
         }  // ↳ Prüft die Bedingung (!orbit&&!padDrag&&!pan)Hover=BuildingHover(GetV…
         ShowPlan();NoteTime-=dt;if(!Frozen)WakeTime=Math.Max(0,WakeTime-dt);  // ↳ Ruft ShowPlan auf
         if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);ObserveHof();}  // ↳ Führt den Zweig aus, wenn V.Signals!=previousSignal
@@ -516,15 +521,15 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void ShowPlan(){  // ↳ Definiert die Aktion ShowPlan
         if(Tool=="terrain"){  // ↳ Führt den Zweig aus, wenn Tool=="terrain"
             EarthPlan? proposed=Selection;  // ↳ Initialisiert proposed mit Selection
-            if(Hover is Cell h&&!Ui.Covered(GetViewport().GetMousePosition())&&(Drag!=null||Selection==null))  // ↳ Setzt proposed auf MakePlan(Drag??h,h), falls Hover is Cell h&&!Ui.Covered(GetViewport…
+            if(Hover is Cell h&&!Ui.Covered(AimPoint)&&(Drag!=null||Selection==null))  // ↳ Plant die Erdarbeit nur, wenn kein Fenster über dem Zielpunkt liegt, beim Gamepad an der Bildmitte.
                 proposed=interrupted&&Drag!=null?null:MakePlan(Drag??h,Drag!=null&&EarthRadius>0&&samples.Count>0?samples[^1]:h);  // ↳ Kamerabewegungen ändern eine laufende Freihandspur nicht.
             UpdateEarth(proposed);  // ↳ Ruft UpdateEarth mit proposed auf
         }  // ↳ Ende von Bedingung Tool=="terrain"
         if(Drawing){  // ↳ Führt den Zweig aus, wenn Drawing
-            PreviewStroke(Ui.Covered(GetViewport().GetMousePosition())?null:Hover);  // ↳ Ruft PreviewStroke auf
+            PreviewStroke(Ui.Covered(AimPoint)?null:Hover);  // ↳ Zeigt die Strichvorschau nur, wenn kein Fenster über dem Zielpunkt liegt, beim Gamepad an der Bildmitte.
             World.Preview(null,false);lastPreview=null;return;  // ↳ Ruft World.Preview auf
         }  // ↳ Ende von Bedingung Drawing
-        if(Tool!="build"||placement is not Cell c||Anchor==null&&Ui.Covered(GetViewport().GetMousePosition())){  // ↳ Führt den Zweig aus, wenn Tool!="build"||placement is not Cell…
+        if(Tool!="build"||placement is not Cell c||Anchor==null&&Ui.Covered(AimPoint)){  // ↳ Ohne Bauentwurf keine Vorschau unter einem Fenster am Zielpunkt, beim Gamepad an der Bildmitte.
             World.Preview(null,false);lastPreview=null;return;  // ↳ Ruft World.Preview auf
         }  // ↳ Ende von Bedingung Tool!="build"||placement is not…
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
@@ -697,12 +702,15 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende der Fokusübergabe.
         if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;  // ↳ Beendet den Aufruf, falls e is InputEventMouseButton…
         if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}  // ↳ Führt den Zweig aus, wenn e is InputEventKey {Pressed:true…
-        if(e is InputEventMouseMotion move){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseMotion move
-            if(pressWorld&&Ui.FenceDraft!=null){Ui.AimFence(move.Position,false);return;}  // ↳ Während des Ziehens keine andere Arbeit auslösen.
-            Hover=BuildingHover(move.Position);Sample(Hover,Ui.Covered(move.Position));  // ↳ Setzt Hover auf BuildingHover(move.Position);Sampl…
-        }  // ↳ Ende von Bedingung e is InputEventMouseMotion move
+        if(e is InputEventMouseMotion move)TrackPointer(move.Position);  // ↳ Eine Mausbewegung führt Zaunziel, Vorschau und laufenden Strich an den Zeiger.
         if(e is InputEventMouseButton m)HandlePointer(m);  // ↳ Ruft HandlePointer mit m auf, falls e is InputEventMouseButton m
     }  // ↳ Ende von _Input
+    // Zeigerbewegung während eines Weltgriffs und davor: Ein Zaunentwurf zielt neu, sonst folgen Umrandung und laufender
+    // Strich derselben Stelle. Die Maus meldet sie mit jeder Bewegung, das Gamepad je Bild an der Bildmitte (PadFollow).
+    void TrackPointer(Vector2 at){  // ↳ Gemeinsamer Weg für Maus und Gamepad.
+        if(pressWorld&&Ui.FenceDraft!=null){Ui.AimFence(at,false);return;}  // ↳ Während des Ziehens keine andere Arbeit auslösen.
+        Hover=BuildingHover(at);Sample(Hover,Ui.Covered(at));  // ↳ Neues Ziel unter dem Zeiger, ein Fenster darüber unterbricht den Strich.
+    }  // ↳ Ende von TrackPointer
 
     void HandleKey(InputEventKey k){  // ↳ Definiert die Aktion HandleKey
         if(k.Keycode==Key.F6&&!Listening&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.F6&&!Listening&&Ui…
@@ -863,7 +871,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 return;  // ↳ Beendet den Aufruf
             }  // ↳ Ende von Bedingung ShiftPhase&&CanPlan
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
-            if(BeginSiteDrag(m.Position)){GetViewport().SetInputAsHandled();return;}  // ↳ Erst nach Fenster-, Drehgriff- und Vorlagenbedienung den freien Entwurf greifen.
+            if(m!=padClick&&BeginSiteDrag(m.Position)){GetViewport().SetInputAsHandled();return;}  // ↳ Erst nach Fenster-, Drehgriff- und Vorlagenbedienung den freien Entwurf greifen. A des Gamepads setzt ihn stattdessen ans Fadenkreuz, denn sein Loslassen erreicht keinen laufenden Griff.
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
             Drag=FinePixels||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle, auch beim runden Mähpinsel.
             pressedPlot=PlotTool&&Drag is {} meter?DirectPlot(m.Position,meter):null;  // ↳ Merkt das Einzelziel auch dann getrennt, wenn später über mehrere Meter gezogen wird.

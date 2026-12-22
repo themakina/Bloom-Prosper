@@ -246,6 +246,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int cursor=-1;  // ↳ Initialisiert cursor mit -1
     string keyboardMenu="";  // ↳ Initialisiert keyboardMenu mit ""
     internal bool HasCursor=>cursor>=0&&App.Panel==keyboardMenu;  // ↳ HasCursor liefert cursor>=0&&App.Panel==keyboardMenu
+    internal string FocusLabel=>HasCursor&&cursor<hits.Count?hits[cursor].label:"";  // ↳ Für Proben: Bezeichnung der Schaltfläche, die Tastatur oder Gamepad gerade gewählt haben.
     internal void ClearCursor(){pendingTab=null;cursor=reasonIndex=-1;visibleTip=null;}  // ↳ Definiert die Aktion ClearCursor
     FaceInfo? FocusedCareControl(){  // ↳ Merkt vor dem Neuzeichnen die tatsächliche Wahl statt nur ihrer Position in der Liste.
         if(!HasCursor||App.Panel is not ("info" or "context" or "garden" or "nature")&&!(DeviceHelp&&devicePerformance))return null;  // ↳ Auch im Gerätetest darf „Starten“ die Auswahl von „Abbrechen“ nicht übernehmen.

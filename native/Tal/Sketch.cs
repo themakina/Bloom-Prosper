@@ -150,7 +150,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Anchor!=null){Anchor=null;World.Preview(null,false);return true;}  // ↳ Führt den Zweig aus, wenn Anchor!=null
         if(Selection!=null){Selection=null;UpdateEarth(null);return true;}  // ↳ Führt den Zweig aus, wenn Selection!=null
         if(!Drawing||Chord==null&&Drag==null&&Draft==null)return false;  // ↳ Liefert false, falls !Drawing||Chord==null&&Drag==null&&Draft…
-        if(Draft!=null){var keep=Draft;var ends=bendEnds;ResetDrawing();redo=keep;bendEnds=ends;Tell("Entwurf zurückgenommen. Strg + Y stellt ihn wieder her.");return true;}  // ↳ Stellt beim Wiederholen auch die Zentimeter des Bogens her.
+        if(Draft!=null){var keep=Draft;var ends=bendEnds;ResetDrawing();redo=keep;bendEnds=ends;Tell(PadAim?"Entwurf zurückgenommen.":"Entwurf zurückgenommen. Strg + Y stellt ihn wieder her.");return true;}  // ↳ Merkt den Entwurf für Strg + Y, mit dem Gamepad ohne den Hinweis auf eine Taste, die es dort nicht gibt (BP-100.08).
         ResetDrawing();Tell("Entwurf verworfen.");return true;  // ↳ Ruft ResetDrawing auf
     }  // ↳ Ende von CancelDrawing
     internal void UndoDrawing()  // ↳ Definiert die Aktion UndoDrawing
