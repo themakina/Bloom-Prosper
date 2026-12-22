@@ -117,16 +117,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
-        var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
+        var r=SettlePlate(new Rect2(p.X-width/2,p.Y-39,width,30),p.X,title);  // ↳ Über der Figur oder neben einem früheren Namen (BP-134.04).
         bool reach=!V.Hall.Contains(w.Body.At)&&Touch(r);  // ↳ Initialisiert reach mit !V.Hall.Contains(w.Body.At)&&Touch(r)
         Box(r.Position.X,r.Position.Y,width,30,Deep,9);  // ↳ Ruft Box auf
-        DrawLine(p+new Vector2(0,-10),p,Deep,2);  // ↳ Ruft DrawLine auf
+        Leader(p,r,Deep);  // ↳ Linie zur Figur, auch vom ausgewichenen Schild.
         if(reach){  // ↳ Führt den Zweig aus, wenn reach
             // Das Schild ist dann eine Kontexthandlung: Hover, Druck und Fokus wie an jeder Schaltfläche.
             Face(FaceRole.Context,r,CrewPlate(key),()=>OpenStaff(0,key),tip:CrewPlateTip(w));  // ↳ Ruft Face auf
             Uncover(r);  // ↳ Ruft Uncover mit r auf
         }  // ↳ Ende von Bedingung reach
-        T(title,r.Position.X+5,p.Y-24,width-10,15,Ochre,true);  // ↳ Ruft T auf
+        T(title,r.Position.X+5,r.Position.Y+15,width-10,15,Ochre,true);  // ↳ Vorname in der Mitte des Schilds, wo es auch steht.
     }  // ↳ Ende von CrewMark
     void DismissPrompt(Worker w){  // ↳ Definiert die Aktion DismissPrompt
         string key=w.Key;  // ↳ Initialisiert key mit w.Key

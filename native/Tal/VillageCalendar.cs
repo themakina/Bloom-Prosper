@@ -60,7 +60,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
         if(calendarToday is {} e){  // ↳ Heute ist ein Termin.
             T(e.Name,Left,270,Span-118,26,Ink,false,true);  // ↳ Name des Termins.
             var site=V.EventSite(e);  // ↳ Dorfplatz oder Gasthof.
-            LinkButton(Left+Span-112,253,112,34,"Zeigen",()=>App.Focus(site),size:16,control:"Termin zeigen",advice:$"Zeigt den {e.Spec.Spot} auf der Karte.");  // ↳ Führt die Kamera zum Ort, das Fenster bleibt offen.
+            Button(Left+Span-112,253,112,34,"Zeigen",()=>App.Focus(site),size:16,control:"Termin zeigen",advice:$"Zeigt den {e.Spec.Spot} auf der Karte.");  // ↳ Führt die Kamera zum Ort, das Fenster bleibt offen. Platte ohne Pfeil, denn kein Weg in ein anderes Fenster (BP-105.05).
             string days=e.Spec.Days>1?$"   ·   Tag {F.Day-e.Start+1} von {e.Spec.Days}":"";  // ↳ Mehrtägige Termine nennen den laufenden Tag.
             T($"{e.Spec.Spot}   ·   {EventHours(e.Spec)}{days}{Moved(e)}",Left,300,Span,16,Ink);  // ↳ Ort, Zeiten und eine Verschiebung wegen Regen.
             T(EventOrigin(e),Left,322,Span,14,Fade);  // ↳ Herkunft des Termins.

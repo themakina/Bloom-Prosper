@@ -49,6 +49,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         string[] goods=[..Valley.Content.Goods.Keys.Take(12)];  // ↳ Zwölf Waren aus dem Katalog.
         string names=Ui.Listed("lesbarkeit",-1,"",goods,260);  // ↳ Schmale Zeile wie bei den Schwerpunkten der Hofchronik.
         Must(names.StartsWith(Valley.Content.Goods[goods[0]].Name,StringComparison.Ordinal)&&names.EndsWith(" weitere",StringComparison.Ordinal)&&Ui.TextWidth(names,13)<=260,"Gezählte Liste · "+names);  // ↳ Erster Name vorn, der Rest gezählt, die Zeile passt.
+        // Packungsangabe der Artikelkarte im Fachmarkt (BP-065.17): unter 1.000 in Gramm und Millilitern, genau statt auf 10 g gerundet.
+        string seedPack=Hud.PackMeasure(35,105),compostPack=Hud.PackMeasure(3200,5000);  // ↳ Saatbeutel und Kompostbeutel aus dem Sortiment.
+        Must(seedPack=="35 g   ·   105 ml je Packung"&&compostPack=="3,2 kg   ·   5,0 l je Packung","Packungsangabe · "+seedPack+" / "+compostPack);  // ↳ Früher „0,04 kg   ·   0,11 l“.
         // Der Hinweis im Fenster „Beete anlegen“ brach bei 1280 × 720 zwischen „2 ×“ und „2 m.“ um. Jetzt beginnt das ganze Maß die zweite Zeile.
         const string bed="Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.";  // ↳ Hinweis unter der Beetgruppe.
         var bedRows=Ui.Rows(bed,Ui.TextWidth("Eine Fläche aufziehen. Jedes Beet misst 2 ×",16)+1,16).ToArray();  // ↳ Breite genau bis zum Malzeichen.
@@ -99,7 +102,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Must(Ui.FaceIssues.Count==issues,"Keine neuen Befunde der Bedienregeln · "+string.Join(" · ",Ui.FaceIssues.Skip(issues)));  // ↳ Die Regelprüfung bleibt still.
         GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
             $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“ · "+  // ↳ Zweiter Teil der Zusammenfassung.
-            "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“");  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06).
+            "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“");  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06) und genaue Packungsangabe (BP-065.17).
 
         // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen
         // seit Beginn in der Hofübersicht tragen einen Tausenderpunkt. Der Linux-Lauf startet ohne deutsche Einstellung.
