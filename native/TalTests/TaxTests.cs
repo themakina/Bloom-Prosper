@@ -37,6 +37,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Outlook();  // ↳ Steuern in der Kassenprognose (BP-071.08).
         DayLine();  // ↳ Finanzamt in „Heute am Hof“ (BP-136.10).
         Budget();  // ↳ Steuern des Abends bleiben vor einem Kauf gebunden (BP-091.01, BP-131.01).
+        Evening();  // ↳ Rate vor den Steuern in „Heute am Hof“ und im Ruhefenster.
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -295,6 +296,42 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Until(v,64);v.F.Money=400;Check(v.TaxTonight==0&&v.BoundCash==0&&Hint(v,200)==null,"Nach der Zahlung frei");  // ↳ Die Steuer ist bezahlt.
         Console.WriteLine($"OK STEUERN BUDGET · Am Fälligkeitstag bindet die Nachzahlung 214,64 € wie eine Rate · Kosten und Folgen nennen „Steuern heute Abend“, der Hofrat warnt bei 200 € Kauf und 400 € Kasse, bis {Euro.Show(400-214.64m-night)} still · ohne Steuerbuch und nach der Zahlung wie bisher");  // ↳ Eigener Nachweis.
     }  // ↳ Ende von Budget
+
+    // Am Abend bucht die Bank die Rate vor dem Finanzamt (CloseCredit). „Heute am Hof“ und der Hinweis des Ruhefensters
+    // rechnen deshalb die Rate vor den Steuern: Reicht die Kasse für jede Zahlung allein, aber nicht für beide, nennen sie
+    // den Fehlbetrag. Der gespielte Abend zahlt danach die Rate und lässt die Nachzahlung offen (BP-071.10, BP-136.10).
+    static void Evening(){  // ↳ Prüft Rate und Steuern am selben Abend.
+        var v=Valley.Create(263);v.F.Money=5_000;Good(v.SetTaxRule(true));  // ↳ Derselbe Hof wie im Jahreslauf.
+        v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein laufender Hof, „Heute am Hof“ nennt den Alltag.
+        Good(v.SetMoneyRules(new(CreditRisk.Normal,true,false)));Until(v,56);Good(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)));  // ↳ Kleiner Kredit, erste Rate an Tag 63.
+        Until(v,58);var y1=v.PendingTaxYear!;y1.Revenue=6_000;y1.Sales=5_000;y1.Expenses=2_500;y1.Depreciation=400;  // ↳ 3.100 € Gewinn in Jahr 1.
+        Good(v.FileTaxReturn(v.TaxReturn()!));Until(v,61);v.F.Money=220;  // ↳ Zwei Tage vor Rate und Nachzahlung.
+        decimal rate=v.Bank.Loan!.Next.Total,both=rate+214.64m;  // ↳ Beide Zahlungen am Abend von Tag 63.
+        Check(v.Bank.Loan.Due==63&&v.RateOn(61)==0&&v.RateOn(63)==rate&&v.TaxDueOn(63)==214.64m&&rate is >5 and <20,"Rate und Nachzahlung am selben Abend · "+rate);  // ↳ Ausgangslage.
+        var step=v.NextStep();  // ↳ Jede Zahlung allein wäre gedeckt, zusammen nicht.
+        Check(step is {Stage:StartStage.Bank,Tool:"tax"}&&step.Title==$"Für die Steuern fehlen {Euro.Show(both-220)}"&&  // ↳ Fehlbetrag nach der Rate.
+            step.Detail.StartsWith($"Bis zum Abend von Tag 63 verlangt das Finanzamt 214,64 €, vorher bucht die Bank die Rate von {Euro.Show(rate)} ab. Was offen bleibt",StringComparison.Ordinal),  // ↳ Nennt die Rate davor.
+            "Rate vor den Steuern · "+step.Title+" · "+step.Detail);  // ↳ Nennt die Zeile im Fehlerfall.
+        Check(v.NightBill(0)==null,"Ruhefenster erst am Abend der Zahlung");  // ↳ Heute ist nichts fällig.
+        Until(v,63);v.F.Money=220;  // ↳ Der Abend mit beiden Zahlungen.
+        Check(v.NextStep().Title==$"Für die Steuern fehlen {Euro.Show(both-220)}"&&v.NextStep().Detail.StartsWith("Heute Abend verlangt das Finanzamt 214,64 €, vorher bucht die Bank",StringComparison.Ordinal),"Heute Abend · "+v.NextStep().Detail);  // ↳ Heute Abend.
+        Check(v.NightBill(0)==$"Heute Abend verlangen Bank und Finanzamt {Euro.Show(both)}. Es fehlen {Euro.Show(both-220)}. Verkaufe vorher Ware, sonst fällt auf die Steuern Säumniszuschlag an.","Ruhefenster · "+v.NightBill(0));  // ↳ Die Rate ist gedeckt, die Steuern nicht.
+        Check(v.NightBill(10)==$"Heute Abend verlangen Bank und Finanzamt {Euro.Show(both)}. Nach dem Kühlstrom fehlen {Euro.Show(both-210)}. Verkaufe vorher Ware, sonst fällt auf die Steuern Säumniszuschlag an.","Strom vor der Rate · "+v.NightBill(10));  // ↳ Der Strom wird zuerst gebucht.
+        v.F.Money=rate-1;  // ↳ Nicht einmal die Rate ist gedeckt.
+        Check(v.NextStep().Tool=="bank"&&v.NightBill(0)==$"Heute Abend verlangen Bank und Finanzamt {Euro.Show(both)}. Es fehlen {Euro.Show(both-rate+1)}. Verkaufe vorher Ware, sonst bleiben Rate und Steuern offen.","Beides offen · "+v.NightBill(0));  // ↳ Erst die Bank.
+        v.F.Money=both;Check(v.NightBill(0)==null&&v.NightBill(.01m)!=null&&v.NextStep().Tool is not ("tax" or "bank"),"Gedeckt still");  // ↳ Bis auf den Cent.
+        v.F.Money=220;var night=Reload(v);Until(night,64);  // ↳ Der gespielte Abend mit derselben Kasse.
+        Check(night.Bank.Loan!.Due==70&&night.Taxes!.Open.Any(d=>d is {Kind:TaxClaim.Settlement,Amount:214.64m})&&night.F.Money==220-rate,"Abend zahlt die Rate, die Nachzahlung bleibt offen");  // ↳ Reihenfolge wie angekündigt.
+        var tax=Valley.Create(263);tax.F.Money=5_000;Good(tax.SetTaxRule(true));Until(tax,58);  // ↳ Hof ohne Kredit.
+        y1=tax.PendingTaxYear!;y1.Revenue=6_000;y1.Sales=5_000;y1.Expenses=2_500;y1.Depreciation=400;Good(tax.FileTaxReturn(tax.TaxReturn()!));Until(tax,63);tax.F.Money=200;  // ↳ Nur die Nachzahlung.
+        Check(tax.NightBill(0)=="Heute Abend verlangt das Finanzamt 214,64 €. Es fehlen 14,64 €. Verkaufe vorher Ware, sonst fällt auf die Steuern Säumniszuschlag an.","Nur Steuern · "+tax.NightBill(0));  // ↳ Ohne Bank.
+        var loan=Valley.Create(263);loan.F.Money=5_000;Good(loan.SetMoneyRules(new(CreditRisk.Normal,true,false)));Until(loan,56);Good(loan.AcceptFinance(loan.FinancePlan(CreditAction.Borrow,20,2)));Until(loan,63);loan.F.Money=5;  // ↳ Nur die Rate.
+        Check(loan.NightBill(0)==$"Heute Abend bucht die Bank die Rate von {Euro.Show(loan.RateOn(63))} ab. Es fehlen {Euro.Show(loan.RateOn(63)-5)}. Verkaufe vorher Ware, sonst bleibt die Rate offen.","Nur Rate · "+loan.NightBill(0));  // ↳ Ohne Finanzamt.
+        decimal open=loan.RateOn(63);Until(loan,64);  // ↳ Die Rate bleibt offen, die Bank versucht es jeden Abend wieder.
+        Check(loan.Bank.Loan!.Due==63&&loan.F.Money==5&&loan.RateOn(64)==open&&loan.NightBill(0)!.StartsWith($"Heute Abend bucht die Bank die Rate von {Euro.Show(open)} ab.",StringComparison.Ordinal),"Überfällige Rate · "+loan.NightBill(0));  // ↳ Auch am Tag danach.
+        Check(Valley.Create(263).NightBill(0)==null,"Ohne Kredit und Steuern still");  // ↳ Neue Höfe.
+        Console.WriteLine($"OK STEUERN ABEND · Rate {Euro.Show(rate)} und Nachzahlung 214,64 € am selben Abend, 220,00 € Kasse: „Heute am Hof“ meldet zwei Tage vorher {Euro.Show(both-220)} Fehlbetrag und nennt die Rate davor, das Ruhefenster am Abend den Fehlbetrag mit und ohne Kühlstrom · ohne Geld für die Rate erst die Bank, mit {Euro.Show(both)} still · der Abend zahlt die Rate und lässt die Nachzahlung offen · nur Steuern, nur Rate auch am Tag nach der Fälligkeit und neuer Hof eigene Texte");  // ↳ Ergebnis.
+    }  // ↳ Ende von Evening
 
     // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
     static void Manipulated(){  // ↳ Prüft die Spielstandprüfung.

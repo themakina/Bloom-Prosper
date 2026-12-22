@@ -102,6 +102,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         decimal left=V.F.Money-V.ForecastNight().Cost-214.64m;  // ↳ Was nach Strom und Steuern bliebe, ohne Kredit.
         Must(Ui.GuideOutcome.EndsWith($"Nach Strom, Steuern und nächster Rate blieben {Euro.Show(left)} ohne weitere Buchungen.",StringComparison.Ordinal),"Nachtvorschau zieht die Steuern ab · "+Ui.GuideOutcome);  // ↳ Wie die Hofkasse am Abend.
         KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining,"Hilfe nach der Nachtvorschau geschlossen");  // ↳ Zurück zum Hof.
+        // Vor der Nacht nennt das Ruhefenster die Steuern des Abends, wenn die Kasse nicht reicht, und führt zur Seite Steuern.
+        V.F.Money=100;Open("day");yield return 0;Hit("Morgen");yield return 0;  // ↳ Ruhe bis morgen mit zu wenig Geld.
+        Must(Ui.RestInfo==V.NightBill(V.ForecastNight().Cost)&&Ui.RestInfo.StartsWith("Heute Abend verlangt das Finanzamt 214,64 €.",StringComparison.Ordinal)&&  // ↳ Derselbe Text wie im Kern.
+            Ui.HasAction("Hofkasse öffnen")&&!Ui.HasAction("Zurück zum Hof"),"Ruhefenster nennt die Steuern des Abends · "+Ui.RestInfo);Ui.AuditPremium();Ui.AuditFaces();  // ↳ Weg zur Hofkasse statt Heimkehr, Regelprüfung mit dem längeren Hinweis.
+        Hit("Hofkasse öffnen");yield return 0;  // ↳ Ohne Rate die Seite Steuern.
+        Must(Panel=="ledger"&&!Ui.TaxNoticeTab&&Ui.HasAction("Steuerpflicht beenden"),"Ruhefenster führt zu den Steuern");  // ↳ Überblick der Steuern.
+        V.F.Money=5_000;Open("day");yield return 0;Hit("Morgen");yield return 0;  // ↳ Mit Geld wieder das gewohnte Fenster.
+        Must(Ui.HasAction("Zurück zum Hof")&&!Ui.HasAction("Hofkasse öffnen")&&!Ui.RestInfo.Contains("Finanzamt",StringComparison.Ordinal),"Ruhefenster mit Geld wie bisher · "+Ui.RestInfo);  // ↳ Kein Hinweis.
         V.F.Money=5_000;Open("");yield return 0;Must(V.Finish().Ok,"Fälligkeitsabend");  // ↳ Mit Geld wird bezahlt.
         Must(V.TaxOpen==0&&V.Taxes!.Paid==214.64m&&V.Earnings(7).Taxes==214.64m,"Nachzahlung bezahlt");  // ↳ Über die Buchungsstelle.
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Ergebnis");yield return 0;  // ↳ Betriebsrechnung mit Steuerzeile.
@@ -124,6 +132,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Fits("Überblick mit gesperrtem Beginn");  // ↳ Gesperrte Schaltfläche mit Grund.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends, die Nachtvorschau zieht sie ab · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends, die Nachtvorschau zieht sie ab, das Ruhefenster nennt sie und führt zur Seite Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TaxChecks
 }  // ↳ Ende von Main

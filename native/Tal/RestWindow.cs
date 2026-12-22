@@ -36,6 +36,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal static string HiveWarning(int hives)=>hives==1?  // ↳ Ein Stand in der Einzahl.
         "Am Bienenstand reicht das Futter nicht für die Nacht. Gib vor Mitternacht Winterfutter, sonst verliert das Volk ein Fünftel seiner Bienen.":  // ↳ Ein Volk.
         $"An {hives} Bienenständen reicht das Futter nicht für die Nacht. Gib vor Mitternacht Winterfutter, sonst verlieren die Völker ein Fünftel ihrer Bienen.";  // ↳ Mehrere Völker.
+    internal string RestInfo{get;private set;}="";  // ↳ Zuletzt gezeigter Hinweis des Ruhefensters, für die Spielprobe.
     // Erster Bienenstand mit zu knappem Vorrat, sein Fenster öffnet „Bienenstand öffnen“ wie „Öffnen“ in der Hofübersicht.
     Site? ShortHive=>S.Sites.Where(b=>b.Kind=="hive"&&b.Owner==0).OrderBy(b=>b.Id).FirstOrDefault(b=>V.Colony(b.Id) is {} h&&V.HiveShort(h));  // ↳ Stände in Bauordnung.
     static string Clock(double minute)=>$"{(int)minute/60:00}:{(int)minute%60:00}";  // ↳ Clock liefert $"{(int)minute/60:00}:{(int)minute%60:00}"
@@ -90,18 +91,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int ready=F.Tiles.Count(t=>t.Ready),dry=F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!V.Game.Wet(t)),due=forecast.Loss;  // ↳ Legt ready, dry, due vom Typ int an
         T($"{Many(ready,"Beet","Beete")} erntereif    ·    {dry} trocken    ·    {due} gefährdet",309,518,532,18,Ink);  // ↳ Ein einzelnes Beet steht in der Einzahl.
         T($"Heute   {Cash(F.Log.Gain-F.Log.Cost)}     /     {S.Water.Daily} l Wasser     /     Morgen   {Valley.Content.Weather[F.Forecast]}",309,554,532,17,Green);  // ↳ Ruft T auf
+        string? bill=App.Tomorrow?V.NightBill(forecast.Cost):null;  // ↳ Rate und Steuern dieses Abends, nur wenn die Ruhe über den Abend geht (BP-071.10).
         string info=busy?"Warte, bis die laufenden Arbeiten abgeschlossen sind.":plan==null?  // ↳ Initialisiert info mit je nach busy entweder "Warte, bis die… oder plan==null? "Die…
             "Die Zeit reicht für den Heimweg und die Ruhe nicht aus. Wähle eine spätere Uhrzeit oder morgen.":  // ↳ Ergänzt den Wert für info
             !App.Tomorrow?"Kurze Ruhe am selben Tag. Erst um Mitternacht wachsen Pflanzen und die Tagesbilanz wird gebucht.":  // ↳ Ergänzt den Wert für info
             MissingCare>0?CareWarning(MissingCare,V.FoldsShort):  // ↳ Unversorgte Ställe mit der Folge für Hühner, Schafe und Ziegen.
             V.HivesShort>0?HiveWarning(V.HivesShort):  // ↳ Danach Bienen, deren Vorrat nicht für die Nacht reicht.
+            bill!=null?bill:  // ↳ Dann Geld, das Bank oder Finanzamt heute Abend fehlt. Bis zum 22.12. nannte das Fenster beides nicht.
             due>0?$"Bei gleichem Bestand verderben um Mitternacht {due} Stück. Davon kommen {forecast.Recovered} in die Sammelbox.":  // ↳ Verknüpft die Teilausdrücke mit >
             forecast.Saved>0?$"Die Kühlung verlängert heute die Haltbarkeit von {forecast.Saved} Stück. Stromkosten für alle Kühlorte zusammen {Euro.Show(forecast.Cost)}.":  // ↳ Verknüpft die Teilausdrücke mit >
             "Die Welt läuft weiter. Um Mitternacht wachsen versorgte Pflanzen. Wetter, Stall und Markt wechseln zum neuen Tag.";  // ↳ Ergänzt den Wert für info
-        Hint(info,309,606,524,busy||plan==null||App.Tomorrow&&(due>0||MissingCare>0||V.HivesShort>0)?Rust:Fade,18,24);  // ↳ Ruft Hint auf
+        RestInfo=info;  // ↳ Für die Spielprobe.
+        Hint(info,309,606,524,busy||plan==null||App.Tomorrow&&(due>0||MissingCare>0||V.HivesShort>0||bill!=null)?Rust:Fade,18,24);  // ↳ Warnungen in Rost, sonst blass.
         var hive=MissingCare>0?null:ShortHive;  // ↳ Ohne offene Ställe führt die Schaltfläche zum knappen Bienenstand.
-        Button(309,704,213,54,MissingCare>0?"Ställe prüfen":hive!=null?"Bienenstand öffnen":"Zurück zum Hof",()=>{  // ↳ Ställe, Bienenstand oder zurück zum Hof.
+        bool cash=MissingCare==0&&hive==null&&bill!=null;  // ↳ Danach zur Hofkasse, wenn Geld für den Abend fehlt.
+        Button(309,704,213,54,MissingCare>0?"Ställe prüfen":hive!=null?"Bienenstand öffnen":cash?"Hofkasse öffnen":"Zurück zum Hof",()=>{  // ↳ Ställe, Bienenstand, Hofkasse oder zurück zum Hof.
             if(hive!=null){App.Open("flock");App.Selected=hive.Id;return;}  // ↳ Das Fenster der Imkerei mit dem Futter.
+            if(cash){if(V.RateOn(F.Day)>0)OpenFinance();else{OpenReview(3);OpenTaxes();}return;}  // ↳ Mit Rate der Ratenplan wie in „Heute am Hof“, sonst die Seite Steuern.
             App.Open(MissingCare>0?"farm":"");  // ↳ Hofübersicht mit den Ställen oder zurück zum Hof.
         });  // ↳ Ende der Schaltfläche.
         Button(544,704,298,54,"Bis "+Clock(App.WakeMinute)+" ausruhen",App.EndDay,  // ↳ Bietet „Ruhe beginnen“ als Aktion an

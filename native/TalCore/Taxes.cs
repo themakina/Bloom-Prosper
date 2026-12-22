@@ -161,16 +161,34 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
         ((F.Calendar+day-F.Day)%F.Options.Length==0&&Liable(b,day)?b.Prepay:0);  // ↳ Erster Tag einer Jahreszeit nach dem Kalender, wie F.Date==1 am Abend selbst.
     // Erster Abend der nächsten Jahreszeit, heute am ersten Tag einer Jahreszeit.
     public int NextPrepayDay=>F.Date==1?F.Day:F.Day+F.Options.Length-F.Date+1;  // ↳ Tag der nächsten Vorauszahlung.
+    // Rate, die die Bank am Abend des Tages day vor dem Finanzamt abbucht (CloseCredit): die fällige oder überfällige Rate
+    // außerhalb der Sanierung, wie im Schritt „Für die Rate fehlen“. Sanierungsraten richten sich nach der Kasse des Abends.
+    public decimal RateOn(int day)=>Bank.Loan is {Crisis:0} loan&&loan.Due<=day?loan.Next.Total:0;  // ↳ Ohne Kredit, vor der Fälligkeit und in der Sanierung null.
+    // Hinweis im Ruhefenster vor der Nacht: Reicht die Kasse nach dem Kühlstrom nicht für Rate und Steuern dieses Abends,
+    // nennt er beide Beträge zusammen, den Fehlbetrag und die Folge in der Reihenfolge des Abends. Die Bank bucht eine Rate
+    // nur ganz, danach zahlt das Finanzamt aus dem Rest. Null, wenn alles gedeckt ist oder nichts fällig wird (BP-071.10).
+    public string? NightBill(decimal cooling){  // ↳ cooling ist der Kühlstrom der Nachtvorschau, er wird vorher gebucht.
+        decimal rate=RateOn(F.Day),tax=TaxTonight,cash=Math.Max(0,F.Money-cooling);  // ↳ Was heute Abend fällig ist und was nach dem Strom bleibt.
+        if(rate+tax<=cash)return null;  // ↳ Gedeckt oder nichts fällig.
+        bool rateOpen=rate>cash,taxOpen=tax>(rateOpen?cash:cash-rate);  // ↳ Ohne Rate bleibt dem Finanzamt die ganze Kasse.
+        string what=rate>0&&tax>0?$"Heute Abend verlangen Bank und Finanzamt {Euro.Show(rate+tax)}.":  // ↳ Beide am selben Abend.
+            rate>0?$"Heute Abend bucht die Bank die Rate von {Euro.Show(rate)} ab.":$"Heute Abend verlangt das Finanzamt {Euro.Show(tax)}.";  // ↳ Nur eine Zahlung.
+        string follow=rateOpen&&taxOpen?"bleiben Rate und Steuern offen":rateOpen?"bleibt die Rate offen":"fällt auf die Steuern Säumniszuschlag an";  // ↳ Folge wie in CloseLoan und TaxEvening.
+        return $"{what} {(cooling>0?"Nach dem Kühlstrom fehlen":"Es fehlen")} {Euro.Show(rate+tax-cash)}. Verkaufe vorher Ware, sonst {follow}.";  // ↳ Betrag, Fehlbetrag und Folge.
+    }  // ↳ Ende von NightBill
     // Für „Heute am Hof“ vor der Nacht, nach der Rate der Bank: zuerst Steuern, für die das Geld an einem der nächsten drei
     // Abende fehlt, mit derselben Vorschau wie Hofkasse und Prognose, danach eine Erklärung, deren Frist in drei Tagen endet.
+    // Eine Rate in diesen Abenden bucht die Bank vor den Steuern ab, sie zählt deshalb mit. Bis zum 22.12. verglich die
+    // Zeile nur die Steuern mit der Kasse und schwieg, wenn erst Rate und Steuern zusammen die Kasse überstiegen.
     // Ohne Steuerbuch und nach der Betriebsaufgabe bleibt die Zeile still (BP-071.10, BP-136.10).
     StartStep? TaxStep(){  // ↳ Beide Fälle führen zur Seite Steuern der Hofkasse.
         if(S.Taxes==null||FarmClosed)return null;  // ↳ Ohne Steuerbuch nichts, nach der Betriebsaufgabe lässt sich keine Erklärung mehr abgeben.
-        decimal sum=0;  // ↳ Steuern bis zum jeweiligen Abend zusammen, die Kasse zahlt sie nacheinander.
+        decimal sum=0,rate=0;  // ↳ Steuern bis zum jeweiligen Abend zusammen, die Kasse zahlt sie nacheinander, dazu die Rate davor.
         for(int day=F.Day;day<=F.Day+2;day++){  // ↳ Wie die Rate der Bank bis zu zwei Tage im Voraus.
+            if(rate==0)rate=RateOn(day);  // ↳ Die nächste Rate zählt ab ihrem Abend einmal, eine größere als die Kasse meldet schon der Schritt der Bank.
             decimal due=TaxDueOn(day);sum+=due;  // ↳ Betrag dieses Abends und Summe bis dahin.
-            if(due>0&&sum>F.Money)return new(StartStage.Bank,"tax",$"Für die Steuern fehlen {Euro.Show(sum-F.Money)}",  // ↳ Die heutige Kasse deckt die Summe nicht.
-                $"{(day==F.Day?"Heute Abend":$"Bis zum Abend von Tag {day}")} verlangt das Finanzamt {Euro.Show(sum)}. Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag. Verkaufe Ware oder öffne die Hofkasse unter Steuern.");  // ↳ Nennt Abend, Betrag und Folge.
+            if(due>0&&sum+rate>F.Money)return new(StartStage.Bank,"tax",$"Für die Steuern fehlen {Euro.Show(sum+rate-F.Money)}",  // ↳ Die heutige Kasse deckt Rate und Steuern nicht zusammen.
+                $"{(day==F.Day?"Heute Abend":$"Bis zum Abend von Tag {day}")} verlangt das Finanzamt {Euro.Show(sum)}{(rate>0?$", vorher bucht die Bank die Rate von {Euro.Show(rate)} ab":"")}. Was offen bleibt, kostet je angefangenen Monat 1 % Säumniszuschlag. Verkaufe Ware oder öffne die Hofkasse unter Steuern.");  // ↳ Nennt Abend, Betrag, die Rate davor und die Folge.
         }  // ↳ Ende der drei Abende.
         if(PendingTaxYear is {Filed:0} y&&TaxDeadline(y) is >0 and var end&&end-F.Day<=2)  // ↳ Erklärung offen und die Frist endet bald.
             return new(StartStage.Bank,"tax",$"Steuererklärung für Jahr {y.Year} abgeben",  // ↳ Benennt das Jahr.
