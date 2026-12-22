@@ -1784,6 +1784,11 @@ EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwisch
 LOG.update(Bentonitspiel="Sammlung12-Linux")  # ↳ Bindet die erweiterte Spielprobe an den Lauf mit dem Weg aus dem Weltmenü.
 EVIDENCE.update(Bentonitspiel="Fenster Bodenarten, Weg aus dem Weltmenü der bepflanzten Sandfläche mit gewählter Fläche, kein Weg an der Lehmfläche, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Probe belegt.
 
+# BP-040.04: Der gemerkte Saatplan nennt die Kohlpause vor der Freigabe. Neue Kernprobe, die Spielprobe der Kohlpause prüft das Fenster mit.
+LOG.update(Kohlpausespiel="Kohlpause-Saatplan-Linux", Kohlpausesaatplankern="Kohlpause-Saatplan-Linux")  # ↳ Bindet die erweiterte Spielprobe und die neue Kernprobe an den Lauf mit der Warnung im Saatplan.
+PROBE_TYPES.update(Kohlpausesaatplankern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Zonenfenster mit Warnung unter der Saatwahl nur für das Beet in der Pause, gemerkter Saatplan mit Warnung über der Freigabe und demselben Hinweis an Aussaat freigeben, Radieschen ohne Warnung, tiefer gerückte Schaltflächen ohne Überlagerung, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe", Kohlpausesaatplankern="Brokkoli im gemerkten Saatplan eines Beets in der Kohlpause nennt Restdauer, Gütestufe und Ausweichbeet. Radieschen, Salat und das Beet ohne Pause bleiben ohne Warnung, die Warnung übersteht das Laden, ein inzwischen belegter Bereich bleibt ohne Warnung.")  # ↳ Beschreibt, was die Proben belegen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -178,6 +178,7 @@ public static class RotationTests  // ↳ Bündelt die Proben der Kohlpause.
             $"Pausenende nach einem Spieljahr, fünfmal Laden, {spoiled} falsche Speicherstände abgelehnt");  // ↳ Speicherstand und Gegenproben.
         Rework();  // ↳ Danach Teilen und Zusammenlegen eines Beets mit Kohlpause (BP-040.06).
         ZoneSow();  // ↳ Danach die Saat über eine Zone mit einem Beet in der Kohlpause.
+        SeedPlan();  // ↳ Danach der gemerkte Saatplan mit Kohl auf einem Beet in der Kohlpause.
     }  // ↳ Ende von Run
     // BP-040.04, 040.06 · Teilen und Zusammenlegen. Romanesco wächst nur auf einer abgeteilten Fläche. Nach dem
     // Zusammenlegen steht diese Fläche im ganzen Beet, darum gilt ihre Pause für das ganze Beet. Teilen gibt sie an beide Teile weiter.
@@ -225,4 +226,23 @@ public static class RotationTests  // ↳ Bündelt die Proben der Kohlpause.
         Console.WriteLine($"OK KOHLPAUSE IN DER ZONE · Brokkoli über eine Zone auf zwei Beete gesät, Warnung vor dem Auftrag und Meldung nennen „Kohlpause auf Beet {a}, dort eine Gütestufe weniger“, "+  // ↳ Meldet das Ergebnis.
             "Salat und belegte Beete ohne Warnung · Abzug nur auf diesem Beet · Laden");  // ↳ Speicherstand nach der Saat.
     }  // ↳ Ende von ZoneSow
+    // BP-040.04 · Gemerkter Saatplan. Brokkoli auf dem Beet in der Pause nennt Restdauer, Folge und Ausweichbeet, bevor die
+    // Aussaat freigegeben wird. Radieschen, Salat und das Beet ohne Pause bleiben ohne Warnung, ein inzwischen belegter Bereich ebenso.
+    static void SeedPlan()  // ↳ Prüft die Warnung im gemerkten Saatplan.
+    {  // ↳ Beginn von SeedPlan
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=3000;v.SetDryRule(0);var g=v.Game;  // ↳ Kurze Jahreszeiten, genug Geld, keine Trockenperioden.
+        var beds=Dig(v,2);Cell hit=beds[0],calm=beds[1];  // ↳ Ein Beet bekommt eine Kohlpause, das andere nicht.
+        Sow(v,hit,"romanesco");Clear(v,hit);int a=Bed(v,hit).Id,b=Bed(v,calm).Id;  // ↳ Romanesco räumt das erste Beet.
+        string expect=$"Kohlpause noch {Game.PauseDays(g.CabbageYear)}, Brokkoli verliert eine Gütestufe  ·  Beet {b} ohne Pause";  // ↳ Restdauer, Folge und Ausweichbeet.
+        Check(v.RememberSowing(a,"broccoli",0).Ok&&v.SowingPause(v.Diary.Sowing!)==expect,"Warnung im Saatplan · "+v.SowingPause(v.Diary.Sowing!));  // ↳ Kohl auf dem Beet in der Pause.
+        foreach(var (site,crop) in new[]{(a,"radish"),(a,"lettuce"),(b,"broccoli")})  // ↳ Kein Kohl oder keine Pause.
+            Check(v.RememberSowing(site,crop,0).Ok&&v.SowingPause(v.Diary.Sowing!)=="",$"Ohne Warnung · Beet {site} · {crop}");  // ↳ Dieselbe Regel wie im Beetfenster.
+        Check(v.RememberSowing(a,"broccoli",0).Ok,"Saatplan erneut");  // ↳ Brokkoli wieder auf dem Beet in der Pause.
+        v=Reload(v);var plan=v.Diary.Sowing!;  // ↳ Der Merkzettel überdauert das Laden.
+        Check(v.SowingPause(plan)==expect,"Warnung nach dem Laden · "+v.SowingPause(plan));  // ↳ Die Pause bleibt im Boden und im Saatplan.
+        Sow(v,hit,"lettuce");  // ↳ Ein anderer Auftrag belegt den gemerkten Bereich.
+        Check(v.SowingPause(plan)=="","Belegter Bereich ohne Warnung");  // ↳ Nach einer Belegung ist eine neue Auswahl nötig.
+        Console.WriteLine($"OK KOHLPAUSE IM SAATPLAN · Brokkoli auf Beet {a} nennt vor der Freigabe „{expect}“ · "+  // ↳ Meldet das Ergebnis.
+            $"Radieschen, Salat und Beet {b} ohne Warnung · Laden · belegter Bereich ohne Warnung");  // ↳ Gegenfälle und Speicherstand.
+    }  // ↳ Ende von SeedPlan
 }  // ↳ Ende von RotationTests

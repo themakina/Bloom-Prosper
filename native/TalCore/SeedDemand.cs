@@ -131,6 +131,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var action=ActionsAt(p.Site,p.Crop,p.Density).FirstOrDefault(a=>a.Key=="sow");  // ↳ Die reguläre Auftragsprobe prüft auch Saatposten und Erreichbarkeit.
         return new(demand,demand.Preordered,action?.Reason??"Aussaat hier nicht möglich.");  // ↳ Die Vorschau löst keine Arbeit aus.
     }  // ↳ Ende der erneuten Prüfung.
+    // Warnung im Saatplan (BP-040.04): Kohl auf einem freien Bereich in laufender Kohlpause verliert eine Gütestufe. Dieselbe
+    // Regel wie der Hinweis im Beetfenster und die Warnung im Zonenfenster. Leer ohne Kohl, ohne Pause oder nach einer Änderung der Fläche.
+    public string SowingPause(SeedDraft plan)=>SowingArea(plan).Bed is {} bed&&Game.SownPause(bed,plan.Crop) is >0 and var left?  // ↳ Nur ein gültiger, freier Bereich mit Kohl in der Pause.
+        $"Kohlpause noch {Game.PauseDays(left)}, {Content.Goods[plan.Crop].Name} verliert eine Gütestufe"+  // ↳ Restdauer und Folge für die geplante Kultur.
+        (Game.PauseFree(bed) is {} free?$"  ·  Beet {free.Id} ohne Pause":""):"";  // ↳ Ausweichbeet wie im Beetfenster, sonst nur die Warnung.
     public SeedOutlet? SowingOutlet(SeedDraft plan){  // ↳ Rechnet nur den gemerkten Saatplan und nur dessen erste Ernte durch.
         if(plan==null||Diary.Sowing!=plan||SowingArea(plan).Bed is not {} empty)return null;  // ↳ Nach einem Austausch, einer Belegung oder Teilung ist eine neue Auswahl nötig.
         var preview=empty.At(empty.Pos);  // ↳ Die Beetkopie liest den Boden nur, sie wird nie dem Hof hinzugefügt.
