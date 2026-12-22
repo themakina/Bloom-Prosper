@@ -1367,6 +1367,7 @@ steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTA
 steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
 steuerprognose|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN PROGNOSE ·|Outlook
 steuertageszeile|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TAGESZEILE ·|DayLine
+steuerbudget|TalCore/Counsel.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BUDGET ·|Budget
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks

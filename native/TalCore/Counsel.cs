@@ -48,8 +48,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .OrderBy(x=>x.Urgency).ThenBy(x=>x.Group);  // ↳ Ergänzt die Argumente von Suggestions(investment)…
     }  // ↳ Ende von Counsel
     public decimal RequiredCash=>Bank.Loan?.Next.Total??0;  // ↳ RequiredCash liefert Bank.Loan?.Next… oder ersatzweise 0
+    // Geld, das vor einer Ausgabe gebunden bleibt: die nächste Rate und die Steuern des heutigen Abends, die die Hofkasse
+    // nach der Rate einzieht (BP-071.10). Hofrat, Wegweiser und Nachtvorschau rechnen damit.
+    public decimal BoundCash=>RequiredCash+TaxTonight;  // ↳ Ohne Kredit und Steuern null.
     public string Spending(decimal amount)=>$"Einmalig {Euro.Show(amount)} · danach {Euro.Show(F.Money-amount)}. "+  // ↳ Spending liefert $"Einmalig {Euro.Show(amount)} · danach…
-        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.");  // ↳ Ergänzt die Deklaration von Spending
+        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.")+  // ↳ Die Rate oder kein Kredit.
+        (TaxTonight>0?$" Steuern heute Abend · {Euro.Show(TaxTonight)}.":"");  // ↳ Mit fälligen Steuern auch deren Betrag, sonst unverändert.
     public Tile? SaltyBed()=>S.Water.Quality is {} q?F.Tiles.FirstOrDefault(t=>!t.Ready&&  // ↳ SaltyBed liefert je nach S.Water.Quality is {} q entweder F.Tiles.FirstOrDe… oder null
         WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit):null;  // ↳ Ruft WaterValues.CropLimit mit t.Crop auf
     Recommendation? WaterHint(int covered){  // ↳ Sucht einen eigenen Gießhinweis neben dem bereits sichtbaren dringenden Pflanzenfall.
@@ -72,9 +76,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(CreditWarning() is {} bill)  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus, falls CreditWarning() is {} bill
             yield return new(AdviceGroup.Geld,0,"bank","Kredit prüfen",bill,"Eine fällige Rate bindet Geld für den Betrieb.","Prüfe Fälligkeit, Rückzahlung und verfügbare Waren.","sale");  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus
         decimal spend=investment??TillQuote().Cost;  // ↳ Initialisiert spend mit investment oder ersatzweise TillQuote().Cost
-        if(spend>0&&F.Money-spend<RequiredCash+night.Cost)  // ↳ Gibt new(AdviceGroup.Geld,0,"history","Budget… als nächsten Wert aus, falls spend>0&&F.Money-spend<RequiredCash…
+        if(spend>0&&F.Money-spend<BoundCash+night.Cost)  // ↳ Warnt, wenn nach dem Kauf Rate, Steuern des Abends oder Kühlstrom nicht mehr gedeckt sind.
             yield return new(AdviceGroup.Geld,0,"history","Budget vor dem Kauf",Spending(spend),  // ↳ Gibt new(AdviceGroup.Geld,0,"history","Budget… als nächsten Wert aus
-                $"Nach der nächsten Rate und geschätztem Kühlstrom blieben {Euro.Show(F.Money-spend-RequiredCash-night.Cost)}. Weitere Umsätze sind offen.",  // ↳ Übergibt $"Nach der nächsten Rate und geschätztem…
+                $"Nach der nächsten Rate{(TaxTonight>0?", den Steuern des Abends":"")} und geschätztem Kühlstrom blieben {Euro.Show(F.Money-spend-BoundCash-night.Cost)}. Weitere Umsätze sind offen.",  // ↳ Nennt die Steuern nur, wenn heute welche fällig sind.
                 "Verkleinere den Einkauf oder verschiebe ihn bis nach dem Verkauf.","bank");  // ↳ Übergibt "Verkleinere den Einkauf oder verschiebe…
         if(night.Loss>0)  // ↳ Gibt new(AdviceGroup.Vorrat,0,"night","Verderb… als nächsten Wert aus, falls night.Loss>0
             yield return new(AdviceGroup.Vorrat,0,"night","Verderb vor Mitternacht",  // ↳ Gibt new(AdviceGroup.Vorrat,0,"night","Verderb… als nächsten Wert aus

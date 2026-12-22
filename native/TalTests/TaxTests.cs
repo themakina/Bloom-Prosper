@@ -36,6 +36,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Farm();  // ↳ Gespielter Hof über zwei Jahre.
         Outlook();  // ↳ Steuern in der Kassenprognose (BP-071.08).
         DayLine();  // ↳ Finanzamt in „Heute am Hof“ (BP-136.10).
+        Budget();  // ↳ Steuern des Abends bleiben vor einem Kauf gebunden (BP-091.01, BP-131.01).
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -274,6 +275,26 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Check(Valley.Create(263).NextStep().Tool!="tax","Ohne Steuerbuch nie");  // ↳ Höfe ohne Regel.
         Console.WriteLine($"OK STEUERN TAGESZEILE · „Heute am Hof“ nennt zwei Tage vor Fristende „Steuererklärung für Jahr 1 abgeben“ mit Frist und Schätzung, nach der Abgabe und nach Fristende nicht mehr · fehlen für die Steuern der nächsten drei Abende zusammen Mittel (Vorauszahlung 53,66 € und Nachzahlung 214,64 € bei 250 € Kasse), nennt sie Betrag, Abend und Säumniszuschlag, mit Geld wieder der Alltag · Ohne Steuerbuch nie");  // ↳ Eigener Nachweis.
     }  // ↳ Ende von DayLine
+
+    // Vor einem Kauf bleiben die Steuern des Abends gebunden wie die nächste Rate: Hofrat, Kostenhinweis und Nachtvorschau
+    // rechnen mit derselben Summe wie Hofkasse und Prognose. Ohne Steuern bleiben alle Texte wie bisher (BP-071.10).
+    static void Budget(){  // ↳ Prüft das gebundene Geld vor einer Ausgabe.
+        var v=Valley.Create(263);v.F.Money=5_000;Good(v.SetTaxRule(true));  // ↳ Derselbe Hof wie im Jahreslauf.
+        Until(v,58);var y1=v.PendingTaxYear!;y1.Revenue=6_000;y1.Sales=5_000;y1.Expenses=2_500;y1.Depreciation=400;  // ↳ 3.100 € Gewinn in Jahr 1.
+        Good(v.FileTaxReturn(v.TaxReturn()!));Until(v,63);v.F.Money=400;  // ↳ Die Nachzahlung von 214,64 € ist heute Abend fällig.
+        static Recommendation? Hint(Valley x,decimal spend)=>x.Counsel(spend).FirstOrDefault(r=>r.Title=="Budget vor dem Kauf");  // ↳ Der Hinweis des Hofrats zum Kauf.
+        decimal night=v.ForecastNight().Cost;  // ↳ Kühlstrom des Abends.
+        Check(v.TaxTonight==214.64m&&v.RequiredCash==0&&v.BoundCash==214.64m&&  // ↳ Ohne Kredit bindet nur das Finanzamt.
+            v.Spending(100)=="Einmalig 100,00 € · danach 300,00 €. Kein laufender Kredit. Steuern heute Abend · 214,64 €.","Gebundenes Geld mit Steuern · "+v.Spending(100));  // ↳ Kosten und Folgen nennen den Betrag.
+        Check(Hint(v,100)==null&&Hint(v,400-214.64m-night)==null,"Gedeckter Kauf ohne Hinweis");  // ↳ Bis zur Grenze still.
+        var warn=Hint(v,200);  // ↳ Nach dem Kauf blieben 200 € für 214,64 € Steuern.
+        Check(warn is {Group:AdviceGroup.Geld,Urgency:0}&&warn.Cause==v.Spending(200)&&  // ↳ Dringend wie die Rate.
+            warn.Effect==$"Nach der nächsten Rate, den Steuern des Abends und geschätztem Kühlstrom blieben {Euro.Show(200-214.64m-night)}. Weitere Umsätze sind offen.","Kauf gefährdet die Steuern · "+warn?.Effect);  // ↳ Nennt die Steuern als Grund.
+        var calm=Valley.Create(263);calm.F.Money=400;  // ↳ Derselbe Hof ohne Steuerbuch.
+        Check(calm.BoundCash==0&&Hint(calm,200)==null&&calm.Spending(200)=="Einmalig 200,00 € · danach 200,00 €. Kein laufender Kredit.","Ohne Steuern wie bisher · "+calm.Spending(200));  // ↳ Alte Texte unverändert.
+        Until(v,64);v.F.Money=400;Check(v.TaxTonight==0&&v.BoundCash==0&&Hint(v,200)==null,"Nach der Zahlung frei");  // ↳ Die Steuer ist bezahlt.
+        Console.WriteLine($"OK STEUERN BUDGET · Am Fälligkeitstag bindet die Nachzahlung 214,64 € wie eine Rate · Kosten und Folgen nennen „Steuern heute Abend“, der Hofrat warnt bei 200 € Kauf und 400 € Kasse, bis {Euro.Show(400-214.64m-night)} still · ohne Steuerbuch und nach der Zahlung wie bisher");  // ↳ Eigener Nachweis.
+    }  // ↳ Ende von Budget
 
     // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
     static void Manipulated(){  // ↳ Prüft die Spielstandprüfung.

@@ -86,6 +86,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Die Zeile führt zur Hofkasse.
         Must(Panel=="ledger"&&!Ui.TaxNoticeTab&&Ui.HasAction("Steuerpflicht beenden")&&Ui.TaxState=="Steuerpflicht seit Tag 1","Heute am Hof öffnet die Steuern · "+Panel+" · "+Ui.TaxState);  // ↳ Überblick der Seite Steuern mit ihrem Schalter, nicht Ratenplan oder Kreditregeln.
         Fits("Steuern aus Heute am Hof");  // ↳ Zeilen und Bedienelemente.
+        // Vor einer Ausgabe bleiben die Steuern des Abends gebunden: Der Kostenhinweis im Fensterkopf warnt vor ihnen wie
+        // vor der nächsten Rate (BP-131.01).
+        V.F.Money=5_000;Open("");World.Focus(new(0,0,3),23);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Genug Geld und Blick auf den Bauplatz wie in der Bauhilfe.
+        Hit("Bauen");yield return 0;Hit("Hofstand");yield return 0;yield return 0;  // ↳ Der Hofstand ist die Ausgabe.
+        string tip=Ui.FreightTip;int end=tip.IndexOf(" €",StringComparison.Ordinal);  // ↳ Der Betrag steht vorn im Hinweis.
+        Must(Panel=="build"&&end>0&&tip.Contains("   ·   Danach ",StringComparison.Ordinal),"Kostenhinweis mit Kasse danach · "+tip);  // ↳ Mit 5.000 € gedeckt.
+        decimal cost=decimal.Parse(tip[..end],System.Globalization.NumberStyles.Number,System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Preis des Hofstands.
+        V.F.Money=cost+100;  // ↳ Nach dem Kauf blieben 100 € für 214,64 € Steuern.
+        Must(Ui.FreightTip==$"{Euro.Show(cost)}   ·   Steuern heute Abend gefährdet   ›","Kostenhinweis warnt vor den Steuern · "+Ui.FreightTip);  // ↳ Vor der nächsten Rate.
+        V.F.Money=cost+300;  // ↳ Danach bleiben die Steuern gedeckt.
+        Must(Ui.FreightTip==$"{Euro.Show(cost)}   ·   Danach {Euro.Show(300)}   ›","Kostenhinweis bei gedeckten Steuern · "+Ui.FreightTip);  // ↳ Kasse nach dem Kauf.
+        Open("");yield return 0;  // ↳ Zurück zum Hof ohne Bauauftrag.
         V.F.Money=5_000;Open("");yield return 0;Must(V.Finish().Ok,"Fälligkeitsabend");  // ↳ Mit Geld wird bezahlt.
         Must(V.TaxOpen==0&&V.Taxes!.Paid==214.64m&&V.Earnings(7).Taxes==214.64m,"Nachzahlung bezahlt");  // ↳ Über die Buchungsstelle.
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Ergebnis");yield return 0;  // ↳ Betriebsrechnung mit Steuerzeile.
@@ -108,6 +120,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Fits("Überblick mit gesperrtem Beginn");  // ↳ Gesperrte Schaltfläche mit Grund.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Kostenhinweis vor einem Kauf warnt vor den Steuern des Abends · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TaxChecks
 }  // ↳ Ende von Main

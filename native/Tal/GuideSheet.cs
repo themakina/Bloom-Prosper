@@ -181,7 +181,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
         if(Dressing(key))return "Wähle Arbeit oder Freizeit. Anziehen merkt beide Garnituren. Esc verwirft die Anprobe.";  // ↳ Den nächsten Schritt im aktiven Fenster nennen
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
-            string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
+            decimal after=F.Money-amount;  // ↳ Kasse nach der Ausgabe.
+            string warning=after<0?"Guthaben reicht nicht":after<V.TaxTonight?"Steuern heute Abend gefährdet":after<V.BoundCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(after);  // ↳ Zuerst fehlendes Guthaben, dann die Steuern des Abends, dann die nächste Rate, sonst die Kasse danach.
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
         }  // ↳ Ende von Bedingung App.Panel is "shop" or "hall" or…
         if(key=="cool"&&App.Panel=="freight"){  // ↳ Der nächste Schritt hängt vom gewählten Schuppen und der angezeigten Seite ab.
