@@ -321,7 +321,7 @@ ware.quince · Frischware · Katalogisiert · Datenstruktur vollständig · Simu
 
 7,00 € Grundpreis. Duftende Herbstfrucht. Roh hart, gekocht für Gelee und Brot.
 
-**Siehe auch** [Quitte](flora.md#fl-156) · [Quittengelee](rezept.md#rezept.quittengelee)
+**Siehe auch** [Quitte](flora.md#fl-156) · [Quittengelee](rezept.md#rezept.quittengelee) · [Quittenbrot](rezept.md#rezept.quittenbrot)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · quince
 
@@ -332,7 +332,7 @@ ware.plum · Frischware · Katalogisiert · Datenstruktur vollständig · Simula
 
 5,00 € Grundpreis. Spätsommerfrucht für Kuchen und Mus.
 
-**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen) · [Zwetschgenröster](rezept.md#rezept.zwetschgenroester)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · plum
 
@@ -1061,3 +1061,25 @@ ware.kirschkonfituere · Küchenware · Katalogisiert · Datenstruktur vollstän
 **Siehe auch** [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 7d1a2c
+
+<a id="ware.zwetschgenroester"></a>
+## Zwetschgenröster
+
+ware.zwetschgenroester · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+25,90 € Grundpreis. 21 Tage ab Fertigstellung.
+
+**Siehe auch** [Zwetschgenröster](rezept.md#rezept.zwetschgenroester)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 6b2346
+
+<a id="ware.quittenbrot"></a>
+## Quittenbrot
+
+ware.quittenbrot · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+39,90 € Grundpreis. 60 Tage ab Fertigstellung.
+
+**Siehe auch** [Quittenbrot](rezept.md#rezept.quittenbrot)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · b5651d
