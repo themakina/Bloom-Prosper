@@ -1050,6 +1050,47 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         }  // ↳ Ende der beiden Wasserverläufe
         Console.WriteLine("OK ERNTEKÖRBE · 32 m² · 7 Stück und ein Verlust · 18,48 € einmalig · Durchlauf, Laden und Abbruch · 8 € verkauft, 24 € im Lager");  // ↳ Meldet die vollständig geprüften Varianten.
     }  // ↳ Ende von SplitHarvest
+    // Ernteversicherung nach Teilernte (Codeprüfung vom 20.12.). Wird nach einigen Körben der Rest gerodet, bleibt der
+    // Anspruch für die gepflückten Stück: ihr Güteverlust und ihr abgerundeter Anteil an den fehlenden Stück. Räumen bringt
+    // nie mehr als die volle Ernte, Räumen ohne Ernte nichts. Die Erstattung kommt einmal, auch nach dem Laden.
+    public static void PartialCover(){  // ↳ Gehört auch zum Kurzlauf --preisschutz, weil Geld über einen weiteren Handgriff den Hof erreicht.
+        var farm=Valley.Create(1);Do(farm.SetDryRule(3));Do(farm.TakeCover());  // ↳ Derselbe trockene Hof wie in SplitHarvest, Police vor der Aussaat.
+        Work(farm,farm.PrepareBeds([new(0,0),new(8,0),new(8,4),new(0,4)],PlotStyle.Polygon));  // ↳ 32 m² brauchen mehrere Körbe.
+        var site=farm.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Alle Körbe stammen aus demselben Beet.
+        Work(farm,farm.Buy("radish",8-farm.F.Seeds["radish"]));  // ↳ Saat für die ganze Fläche.
+        Work(farm,farm.Order("sow",site.At,"radish"));  // ↳ Sät die Fläche in einem Gang.
+        var tile=farm.F.Find(site.Id)!;  // ↳ Das versicherte Beet.
+        for(int i=0;i<16&&!tile.Ready;i++){  // ↳ Höchstens sechzehn Nächte bis zur Reife.
+            if(farm.History(tile)!.Thirst>=3&&!farm.Game.Wet(tile))Work(farm,farm.Order("water",site.At));  // ↳ Erst nach drei trockenen Nächten gießen.
+            Do(farm.Finish());farm.FlushNotes();  // ↳ Wetter, Wachstum und Beitrag rechnen regulär ab.
+        }  // ↳ Ende der Kultur bis zur Reife
+        var whole=farm.ClaimFor(tile);  // ↳ Der Anspruch bei voller Ernte.
+        Check(tile.Ready&&whole is {Units:7,Lost:1,From:1,To:0,Damage:26.4m,Paid:18.48m},"Trockenes Beet mit vollem Anspruch · "+whole);  // ↳ Wie in SplitHarvest.
+        var bare=Reload(farm);decimal before=bare.F.Money;  // ↳ Gegenprobe ohne jede Ernte.
+        Check(bare.ClaimFor(bare.F.Find(site.Id)!,true)==null,"Ohne Ernte kein Anspruch beim Räumen");  // ↳ Wer ohne Ernte räumt, verwirft die Kultur selbst.
+        Work(bare,bare.Order("uproot",site.At));Audit(bare);  // ↳ Rodet die volle Kultur.
+        Check(bare.F.Money==before&&bare.Cover is {Cases:0,Claims:0}&&bare.F.Find(site.Id)!.Crop=="","Roden ohne Ernte ohne Erstattung");  // ↳ Keine Buchung.
+        var paid=new List<string>();  // ↳ Sammelt die Beträge für die Meldung.
+        foreach(int loads in new[]{1,2}){  // ↳ Einmal nach dem ersten, einmal nach dem zweiten Korb roden.
+            var v=Reload(farm);decimal cash=v.F.Money;  // ↳ Jede Variante beginnt mit derselben erntereifen Fläche.
+            Do(v.Order("harvest",site.At));  // ↳ Beauftragt die Ernte im Spiel.
+            for(int i=0;i<16000&&v.Busy&&v.F.Find(site.Id)!.PickedCrop<2*loads;i++)v.Advance(.05);  // ↳ Hält nach dem gewünschten Korb an.
+            v.Cancel();Wait(v);v=Reload(v);  // ↳ Der begonnene Heimweg endet, weitere Gänge entfallen.
+            var rest=v.F.Find(site.Id)!;int picked=rest.PickedCrop;  // ↳ Der Rest steht noch im Freiland.
+            var share=v.ClaimFor(rest,true);  // ↳ Anspruch, wenn der Rest jetzt geräumt wird.
+            decimal damage=2.2m*picked,due=Euro.Round(damage*CropCover.Share);  // ↳ Güteverlust je gepflücktem Stück, das fehlende Stück liegt zu 2/7 oder 4/7 im Rest.
+            Check(picked==2*loads&&v.Stock==picked&&rest.RemainingCrop==7-picked&&v.ClaimFor(rest)==whole,$"Nach {loads} Korb: {picked} gepflückt, voller Anspruch bei voller Ernte");  // ↳ Die bisherige Rechnung bleibt.
+            Check(share is {Units:var u,Lost:0,From:1,To:0}&&u==picked&&share.Damage==damage&&share.Paid==due&&due<whole!.Paid,$"Anteil nach {loads} Korb · {share}");  // ↳ Nie mehr als bei voller Ernte.
+            Check(v.Cover is {Cases:0}&&v.F.Money==cash,"Vor dem Roden keine Erstattung");  // ↳ Die Körbe allein zahlen nichts.
+            Work(v,v.Order("uproot",site.At));Audit(v);  // ↳ Rodet den Rest über den gewöhnlichen Auftrag.
+            string note=$"Ernteversicherung · Radieschen von Beet {site.Id}: Schaden durch Trockenheit {Euro.Show(damage)}, Erstattung {Euro.Show(due)}.";  // ↳ Dieselbe Hofpost wie bei der letzten Pflückung.
+            Check(v.F.Money==cash+due&&v.Cover is {Cases:1}&&v.Cover.Claims==due&&v.Cover.Recent.Single()==share&&v.F.Log.Events.Contains(note)&&v.F.Find(site.Id)!.Crop=="",$"Erstattung beim Roden nach {loads} Korb");  // ↳ Einmal gebucht, Beet geräumt.
+            v=Reload(v);Wait(v);  // ↳ Laden zahlt nichts nach.
+            Check(v.F.Money==cash+due&&v.Cover is {Cases:1}&&v.Cover.Claims==due&&v.Balance().Unexplained==0,"Nach dem Laden keine zweite Erstattung");  // ↳ Die Buchung steht im Kassenbuch.
+            paid.Add($"nach {picked} Stück {Euro.Show(due)}");  // ↳ Für die Meldung.
+        }  // ↳ Ende der beiden Rodungszeitpunkte
+        Console.WriteLine($"OK VERSICHERUNG NACH TEILERNTE · 32 m² Radieschen, volle Ernte {Euro.Show(whole!.Paid)} · Rest gerodet {string.Join(", ",paid)}, ohne Ernte nichts · einmal gebucht, auch nach Laden");  // ↳ Meldet die geprüften Rodungen.
+    }  // ↳ Ende von PartialCover
 
     static void FrostCover(){  // ↳ Wächst bis zur Ernte über einen echten Jahreswechsel mit Spätfrost.
         var v=Valley.Create(263);  // ↳ Gleiche Periode und Lage wie in der Klima-Gegenprobe.
@@ -1562,6 +1603,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
+        PartialCover();  // ↳ Prüft die Erstattung, wenn nach einer Teilernte der Rest gerodet wird.
         FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf

@@ -133,8 +133,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Der belegte Wetterschaden, wenn das Beet jetzt geerntet würde. Fehlende Stück und Güte
     // stammen aus derselben Rechnung, die den Ertrag mindert. Verglichen wird mit derselben Ernte
     // ohne die versicherten Nächte. Hagel und sonstige Dauerschäden bleiben dabei erhalten.
-    public CoverClaim? ClaimFor(Tile t){  // ↳ Definiert ClaimFor mit Rückgabetyp CoverClaim?
+    // Mit cleared wird der Rest nach einer Teilernte geräumt statt geerntet: Dann zählen nur die schon
+    // gepflückten Stück und ihr Anteil an den fehlenden, abgerundet, nie mehr als bei voller Ernte.
+    public CoverClaim? ClaimFor(Tile t,bool cleared=false){  // ↳ Ohne cleared gilt wie bisher die ganze Kulturrunde (Codeprüfung vom 20.12.).
         if(!Covered(t)||History(t) is not {} r)return null;  // ↳ Liefert null, falls !Covered(t)||History(t) is not {} r
+        if(cleared&&t.PickedCrop<1)return null;  // ↳ Wer ohne Ernte räumt, verwirft die ganze Kultur selbst, dafür gibt es keine Erstattung.
         var dry=DryToll(t);var rot=WetToll(t);var frost=FrostToll(t);var hail=HailToll(t);  // ↳ Initialisiert dry mit DryToll(t)
         bool insuredFrost=Cover!.Frost;  // ↳ Der Tarif bleibt derselbe, auch wenn erst im Sommer geerntet wird.
         bool frozen=insuredFrost&&(frost.Missing>0||frost.Grade<0);  // ↳ Nur eine wirksame Frostfolge gehört in den Beleg.
@@ -143,6 +146,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool dried=dry.Missing>0||dry.Grade<0,rotten=rot.Missing>0||rot.Grade<0;  // ↳ Legt dried, rotten vom Typ bool an
         if(!dried&&!rotten&&!frozen)return null;  // ↳ Liefert null, falls !dried&&!rotten
         int units=t.PickedCrop+Game.HarvestUnits(t),lost=TollLoss(t,unpaid,Math.Max(frozen?frost.Missing:0,Math.Max(dry.Missing,rot.Missing))),now=Game.Grade(t);  // ↳ Die einmalige Erstattung umfasst den Güteverlust aller Ladungen derselben Ernte.
+        if(cleared){lost=lost*t.PickedCrop/units;units=t.PickedCrop;}  // ↳ Beim Räumen zählt nur der gepflückte Anteil. Ganzzahlig abgerundet, damit Räumen nie mehr bringt als Ernten.
         int sound=Game.GradeWith(t,scar<0?scar:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);  // ↳ Initialisiert sound mit Game.GradeWith(t,scar<0?scar:Nature…
         if(lost==0&&sound<=now)return null;  // ↳ Liefert null, falls lost==0&&sound<=now
         decimal full=CoverPrice(t.Crop,sound),damage=lost*full+units*(full-CoverPrice(t.Crop,now));  // ↳ Legt full, damage vom Typ decimal an

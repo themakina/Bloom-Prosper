@@ -1629,6 +1629,9 @@ LOG.update(Dorflebenkern="Dorfleben-Linux", Dorflebenspiel="Dorfleben-Linux")  #
 PROBE_TYPES.update(Dorflebenkern="Kern", Dorflebenspiel="Spiel")  # ↳ Trennt Kalender, Nachfrage und Stellplätze im Kern von der Bedienprobe mit Kalender und Festschmuck.
 EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost, Talbote, Gästetag, Haushalte auf eigenen Zellen, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen einmal verlegt mit denselben Waren, Laden bytegenau und abgewiesene Kalender im Linux-Kern", Dorflebenspiel="Dorfkalender mit Hofpost, Posteingang, Talbote und Hofsuche als Zugang, Zeigen am Termin, Stände und Planwagen nach Uhrzeit, Festschmuck mit Mittelstück, verlegter Markttag in Hofpost und Kalender und Texte ohne Kürzung im Linux-Client")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
+LOG.update(Teilerntekern="Teilernte-Versicherung-Linux")  # ↳ Bindet die Rodungsprobe der Ernteversicherung an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Teilerntekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Teilerntekern="32 m² Radieschen nach drei trockenen Nächten: volle Ernte 18,48 €, Rest nach zwei Stück gerodet 3,08 €, nach vier Stück 6,16 €, Roden ohne Ernte ohne Erstattung, nach Laden keine zweite Zahlung.")  # ↳ Beschreibt die belegte Wirkung.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

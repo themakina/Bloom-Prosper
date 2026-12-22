@@ -1343,3 +1343,4 @@ fertigkeitsfenster|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FER
 fertigkeitsspiel|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN SPIEL ·|SkillChecks
 hausrezepte|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK HAUSREZEPTE ·|HouseRecipes
 hausrezeptkueche|Tal/KitchenWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK HAUSREZEPT KÜCHE ·|SkillChecks
+teilernte|TalCore/GroundCare.cs|TalTests/EnterpriseTests.cs|Teilerntekern|OK VERSICHERUNG NACH TEILERNTE ·|PartialCover
