@@ -24,10 +24,11 @@ public sealed partial class Valley  // ↳ Ergänzt den Hof um die Winterruhe de
     public const double ChillLow=0,ChillHigh=7.2,HeatBase=4.5;  // ↳ Kältestunden zählen zwischen 0 und 7,2 °C, Wärme ab 4,5 °C.
     // Kältebedarf: untere Grenze der Spanne aus UC ANR Home Orchard (Stunden unter 7,2 °C) für übliche Sorten.
     // Wärmebedarf: an den verdichteten Frühling des Spiels angepasst, damit die Arten in der Reihenfolge Aprikose,
-    // Pfirsich, Zwetschge, Apfel, Quitte und Granatapfel austreiben. Quelle und Grenzen in Funktionen.psv, BP-103.04.
+    // Pfirsich, Kirsche, Zwetschge, Birne, Apfel, Quitte und Granatapfel austreiben. Quelle und Grenzen in Funktionen.psv, BP-103.04.
     public static readonly IReadOnlyDictionary<string,RestNeed> RestNeeds=new Dictionary<string,RestNeed>{  // ↳ Ein Eintrag je Baumfrucht.
         ["apple"]=new(1200,300),["quince"]=new(300,700),["plum"]=new(800,250),  // ↳ Apfel, Quitte und Zwetschge.
-        ["apricot"]=new(700,75),["peach"]=new(650,150),["pomegranate"]=new(200,1400)};  // ↳ Aprikose, Pfirsich und Granatapfel.
+        ["apricot"]=new(700,75),["peach"]=new(650,150),["pomegranate"]=new(200,1400),  // ↳ Aprikose, Pfirsich und Granatapfel.
+        ["cherry"]=new(1100,200),["pear"]=new(1200,275)};  // ↳ Süßkirsche und Birne: untere Grenzen der Kältespanne nach UC ANR, Wärme zwischen Pfirsich und Zwetschge bzw. Zwetschge und Apfel.
     public static RestNeed NeedOf(TreeFruit fruit)=>RestNeeds[fruit.Key];  // ↳ Jede Frucht aus TreeFruits hat einen Bedarf, siehe Prüfung im Kernlauf.
     public RestNeed NeedOf(FruitTree t)=>NeedOf(FruitOn(t));  // ↳ Bedarf nach der Frucht der gepflanzten Sorte.
     // Ein Spieljahr steht für 365,25 Tage, eine Jahreszeit für ein Viertel davon. So bleibt die Kältesumme eines

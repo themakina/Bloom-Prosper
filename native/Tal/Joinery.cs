@@ -23,19 +23,16 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     const float SeatMiddle=.439f,SeatDepth=.022f;  // ↳ Die Sitzfläche steigt zu ihren Rändern an.
     internal const float TerraceSeatTop=SeatMiddle+SeatDepth*.5f+.002f;  // ↳ Lässt zwei Millimeter Luft über der mittleren Leiste.
 
-    static ArrayMesh?[]? lavenderVases,sunflowerVases;  // ↳ Speichert nur tatsächlich benötigte Formen je Art und Restmenge.
+    static readonly Dictionary<string,ArrayMesh?[]> vases=[];  // ↳ Speichert nur tatsächlich benötigte Formen je Art und Restmenge.
     internal static void SetVase(Node3D vase,bool deck,VaseSpot spot){  // ↳ Vorschau und bestätigte Lage verwenden dieselbe lokale Tischachse.
         vase.Position=(deck?TerraceTable:Vector3.Zero)+new Vector3(spot.Xmm*.001f,TableTop,spot.Zmm*.001f);  // ↳ Auf der Terrasse liegt die Tischmitte versetzt, im Garten im Modellursprung.
         vase.RotationDegrees=new(0,-spot.Degrees,0);  // ↳ Die Blüten drehen sich mit dem Tisch und der gewählten Richtung.
     }  // ↳ Ende des örtlichen Versatzes.
     internal static MeshInstance3D TableVase(string flower,int count,bool deck,VaseSpot spot){  // ↳ Das gemeinsame Netz bekommt je Standort einen eigenen Knoten.
         if(count is <1 or >Bouquet.Size)throw new ArgumentOutOfRangeException(nameof(count));  // ↳ Ein leerer Tisch braucht keinen Vasenknoten.
-        var variants=flower switch{  // ↳ Die Keramik unterscheidet sich nach Platzbedarf der Stiele.
-            "lavender"=>lavenderVases??=new ArrayMesh?[Bouquet.Size],  // ↳ Schmale Ähren stehen im engen Hals.
-            "sunflower"=>sunflowerVases??=new ArrayMesh?[Bouquet.Size],  // ↳ Die breiten Blütenkörbe brauchen mehr Platz.
-            _=>throw new ArgumentOutOfRangeException(nameof(flower))  // ↳ Unbekannte Arten erhalten keine Ersatzblüten.
-        };  // ↳ Tischfarbe und Jahreszeit ändern das Netz nicht.
-        var mesh=variants[count-1]??=new Builder().FlowerVase(flower=="sunflower",count);  // ↳ Baut jede der sechs Formen höchstens einmal.
+        if(!Valley.CutFlower(flower))throw new ArgumentOutOfRangeException(nameof(flower));  // ↳ Unbekannte Arten erhalten keine Ersatzblüten.
+        if(!vases.TryGetValue(flower,out var variants))vases[flower]=variants=new ArrayMesh?[Bouquet.Size];  // ↳ Tischfarbe und Jahreszeit ändern das Netz nicht.
+        var mesh=variants[count-1]??=new Builder().FlowerVase(flower,count);  // ↳ Baut jede Form je Art und Restmenge höchstens einmal.
         var vase=new MeshInstance3D{Name="Vase",Mesh=mesh};SetVase(vase,deck,spot);return vase;  // ↳ Die Lage ändert keine der sechs gemeinsam verwendeten Formen.
     }  // ↳ Der Tisch nimmt den Knoten bei jeder Drehung mit.
 
@@ -207,8 +204,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Schleife über new[]{-1,1}
         }  // ↳ Ende von BistroTable
 
-        public ArrayMesh FlowerVase(bool sunflower,int count){  // ↳ Formt die Vase mit den verbliebenen Stielen.
-            float neck=sunflower?.035f:.025f;  // ↳ Der Rand bleibt bei beiden Arten frei von den drei Stielen.
+        public ArrayMesh FlowerVase(string flower,int count){  // ↳ Formt die Vase mit den verbliebenen Stielen.
+            bool sunflower=flower=="sunflower",rose=flower=="rose",lily=flower=="lily",meadow=flower==Valley.Wildflower;  // ↳ Lavendel ist der schmale Grundfall.
+            bool zinnia=flower=="zinnia",cosmos=flower=="cosmos";  // ↳ Zinnien und Schmuckkörbchen tragen Korbblüten, siehe BloomForms.cs
+            float neck=sunflower||lily?.035f:.025f;  // ↳ Breite Blüten brauchen einen weiteren Hals, der Rand bleibt frei.
             Wheel(Vector3.Zero,new("397875"),Coat.Stoneware,20,(0,.004f),(.036f,.004f),(.038f,0),(.045f,0),  // ↳ Der Boden ist innerhalb des aufliegenden Rings leicht gewölbt.
                 (.046f,.008f),(.059f,.033f),(.064f,.066f),(.057f,.104f),(neck,.136f),  // ↳ Der breite Bauch gibt dem Strauß optisch Halt.
                 (neck,.168f),(neck+.005f,.172f),(neck+.004f,.178f),(neck-.004f,.178f),  // ↳ Die Lippe läuft über die obere Kante nach innen.
@@ -220,17 +219,22 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var foot=outwards*.01f+Y*.129f;  // ↳ Der untere Abschnitt liegt innerhalb der Öffnung.
                 var bend=outwards*.013f+Y*.181f;  // ↳ Erst oberhalb der Lippe öffnet sich der Strauß.
                 var top=outwards*(sunflower?.076f:.064f)+Y*(.33f+.032f*i);  // ↳ Die vorderste Blüte bleibt etwas niedriger.
-                float r=sunflower?.005f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel.
-                var green=sunflower?new Color("60803d"):new Color("71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet.
+                float r=sunflower?.005f:rose||lily||zinnia?.003f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel, Rosen, Lilien und Zinnien mittlere.
+                var green=new Color(sunflower?"60803d":rose?"4b6b34":lily?"5f8c46":meadow?"5d8a43":zinnia?"4f7d33":cosmos?"5c8f3a":"71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet und der Wiese.
                 Turn(foot,bend,r,r,green,Coat.Linen,7,false);  // ↳ Der matte Stiel läuft bis zur Mündung.
                 Turn(bend,top,r,r*.79f,green,Coat.Linen,7,false);  // ↳ Der obere Abschnitt trägt Blätter und Blüten.
                 for(int j=0;j<(sunflower?2:4);j++){  // ↳ Unter den Blüten stehen breite oder paarweise schmale Blätter.
                     var start=bend.Lerp(top,.17f+(sunflower?j*.24f:j/2*.19f));  // ↳ Lavendel trägt gegenständige Blattpaare.
                     var side=outwards.Rotated(Y,(j%2==0?1:-1)*.99f);  // ↳ Vermeidet Überschneidungen zwischen benachbarten Stielen.
                     var end=start+side*(sunflower?.079f:.046f)+Y*(sunflower?-.019f:.037f);  // ↳ Breite Blätter hängen leicht über den Vasenrand.
-                    Lamina(start,end,Y+outwards*.28f,sunflower?.032f:.006f,Vary(green),false);  // ↳ Nutzt Blattadern und Windbewegung der Terrassenstauden.
+                    Lamina(start,end,Y+outwards*.28f,sunflower?.032f:rose||zinnia?.012f:cosmos?.003f:.006f,Vary(green),false);  // ↳ Nutzt Blattadern und Windbewegung der Terrassenstauden.
                 }  // ↳ Die Blattpaare enden unter dem Blütenstand.
                 if(sunflower)SunflowerHead(top,outwards,angle);  // ↳ Die drei Körbe zeigen nach außen und leicht nach oben.
+                else if(rose)RoseHead(top,(top-bend).Normalized(),angle);  // ↳ Rosen und Lilien, siehe BloomForms.cs
+                else if(lily)LilyHead(top,(top-bend).Normalized(),angle);  // ↳ Die Trichter setzen die Richtung ihres Stiels fort.
+                else if(meadow)MeadowHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Margerite, Wiesensalbei und Mohn, je Stiel eine Art.
+                else if(zinnia)ZinniaHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Je Stiel ein Zinnienkopf in Karmin, Orange oder Magenta.
+                else if(cosmos)CosmosHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Je Stiel eine Blüte in Rosa, Weiß oder Magenta.
                 else LavenderEar(top,(top-bend).Normalized(),angle);  // ↳ Lavendel setzt die Richtung seines Stiels fort.
             }  // ↳ Alle drei Stiele teilen die Oberflächen desselben Netzes.
             return Finish();  // ↳ Erzeugt die drei Materialflächen nur beim ersten Aufstellen je Art.

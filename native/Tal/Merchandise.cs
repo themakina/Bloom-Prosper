@@ -220,7 +220,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 "pea"=>"82ae39","lettuce"=>"7dab55","spinach"=>"457e55","chard"=>"b83f53",  // ↳ Für "pea" gilt "82ae39"
                 "kale"=>"3c7357","cucumber"=>"4d7d3b","onion"=>"c79a52","garlic"=>"b9ad97","lambslettuce"=>"6c9a48",  // ↳ Für "kale" gilt "3c7357"
                 "parsley"=>"3f8a3c","fennel"=>"9fbf6b","broccoli"=>"3f6e3a","watermelon"=>"d2464f","broadbean"=>"8fa35a",  // ↳ Für "parsley" gilt "3f8a3c"
-                "potato"=>"a87f4a","celery"=>"b5b47a","mint"=>"4fa585",  // ↳ Für "potato" gilt "a87f4a"
+                "potato"=>"a87f4a","celery"=>"b5b47a","mint"=>"4fa585","rose"=>"b5304b","lily"=>"d9cfae","zinnia"=>"d1314f","cosmos"=>"e27fb0",  // ↳ Für "potato" gilt "a87f4a", Schnittblumen tragen ihre Blütenfarbe
                 "paprika"=>"c8321e","chili"=>"a8231a",  // ↳ Paprika und Chili tragen ein kräftiges Rot auf der Saattüte.
                 "romanesco"=>"8fb446","oilradish"=>"7f9c5a","phacelia"=>"6f72c4",_=>"4e984e"});  // ↳ Romanesco, Ölrettich und Phacelia bekommen eigene Tüten
             float d=bulk?.143f:.034f;  // ↳ Initialisiert d mit je nach bulk entweder .143f oder .034f

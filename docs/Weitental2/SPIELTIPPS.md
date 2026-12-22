@@ -373,6 +373,8 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 **Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
 
+> **In Entwicklung auf main · Gras abtragen und Rasen ansäen** · Öffne **Mehr → Rasen mähen** und wähle über dem Pinsel **Abtragen**. Male über die Wiese und bestätige mit **Jetzt abtragen**. Die Grasnarbe ist dann ganz weg, die Erde bleibt kahl und wächst nicht von selbst zu. Wähle danach **Spielrasen** (0,30 € je m², keimt in der Sonne schnell und verträgt viel Tritt) oder **Schattenrasen** (0,45 € je m², wächst langsamer und schließt im Halbschatten mehr Lücken) und bestätige mit **Jetzt säen**. Bezahlt wird nur für kahle Erde und Lücken. Geschlossene Narbe, frische Saat und ein zweiter Strich über dieselbe Stelle kosten nichts, an dauerhaft dunklen Stellen säst du nicht. Nach Regen keimt die Saat schneller, im Winter und bei Schnee gar nicht. Lauf nicht über die junge Saat. Nach etwa zehn Nächten ist der Rasen geschlossen und lässt sich wieder mähen.
+
 **Einzelformen und Beetgruppen**
 
 Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
@@ -726,6 +728,9 @@ Eine frische Frucht drückt ihren Zweig am Stiel um 65 mm nach unten. Nach zwei 
 
 Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös für das Glas abzüglich Herd und Verpackung. Die bevorzugte Sorte kann die Güte verbessern. Der Preis kann sich ändern, bis du die Ware zum Markt bringst.
 
+
+> **In Entwicklung auf main · Birnen, Kirschen und weitere Gläser** · Unter **Handel → Hofatlas → Sorten** findest du auch die Birnen Williams Christ und Conference und die Süßkirschen Hedelfinger Riesenkirsche und Lapins. Williams Christ und Hedelfinger tragen mit einem zweiten Baum derselben Frucht in vier bis acht Metern deutlich mehr, Conference und Lapins kommen fast allein aus. Jede Baumfrucht hängt mit eigener Form am Baum, Kirschen paarweise am Stiel. Unter **Obsternte** kommen Birnenkompott (zwei Birnen, Weithalsglas, eine Nacht, 30 Tage), Kirschkonfitüre und Aprikosenkonfitüre (je drei Früchte, kleines Glas, eine Nacht, 40 Tage) hinzu. Hast du die Frucht noch nicht, führt **Obstsorte ansehen** im Rezept zur passenden Sorte im Hofatlas. Kirschen halten frisch nur wenige Tage, als Konfitüre 40 Tage.
+
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
 **Abfüllen mit Glasheber, Trichter und Flaschenbürste**
@@ -761,7 +766,7 @@ Wähle unter **Handel → Hofatlas** eine Karte und öffne **Integration**. Du s
 
 Ab der ersten Herbstnacht ruhen deine Obstbäume. Jeder Baum zählt an seinem Standort die Kältestunden zwischen 0 und 7,2 °C. Stunden mit Frost und milde Stunden über 7,2 °C zählen nicht. Hat ein Baum genug Kälte gesammelt, endet seine Ruhe. Dann braucht er noch Wärme über 4,5 °C, bis er austreibt. Bis dahin bleibt seine Krone kahl, danach wird sie im Lauf des Frühlings grün.
 
-Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
+Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. In Entwicklung auf main kommen Birne mit 1.200 und Süßkirsche mit 1.100 Kältestunden dazu. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
 
 Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
 
@@ -928,6 +933,12 @@ Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei *
 ### Den Gartentisch decken und das Haus gestalten
 
 **Einen Strauß binden** · Wähle im **Handel** Lavendel oder Sonnenblume im Haus und öffne **Floristik**. Drei freie Stiele derselben Güte reichen. Die Vorschau zeigt die zuerst fälligen Stiele mit Ernte und Haltbarkeit. Erst **Strauß binden** reserviert sie. Die Figur geht zum Haus und benötigt dort vier Minuten Grundzeit.
+
+> **In Entwicklung auf main · Rosen und Lilien** · Unter **Handel → Fachmarkt → Saatgut** gibt es Jungpflanzen der Gartenrose und Zwiebeln der Madonnenlilie. Die Rose ist nach fünf Tagen schnittreif und treibt danach alle zwei Tage neu aus, vier Schnitte je Pflanzung. Sie zehrt stark: Gib vor jedem Schnitt Kompost, dann bleiben alle Schnitte in Premium. Die Lilie trägt nach sechs Tagen einmal ihre weißen Trichterblüten. Rosen halten sechs Tage, Lilien acht, in der Kühlzelle länger. Am Beet siehst du, wann sich die Knospen färben und öffnen. Beide bindest du wie Lavendel und Sonnenblume zum Strauß. Lotte am Markt fragt jede Woche nach Blumen, in der Dorfschau zählen sie zu Kräutern und Blüten.
+
+> **In Entwicklung auf main · Wiesenstrauß** · Auf deiner eigenen Wiese blühen unter anderem Margeriten, Wiesensalbei und Mohn. Öffne **Karte → Ebenen → Vegetation → Standort**, klicke eine blühende freie Stelle ohne Löwenzahn an und wähle **Wiesenblumen schneiden**. Die Figur schneidet drei Stiele an den drei blühendsten Feldern in ihrer Reichweite. Der Hinweis nennt vorher die Güte: Je dichter die Wiese blüht, desto besser. Das Gras bleibt stehen, ein Drittel der Blüten auch. Bis die Stelle nach einigen Nächten nachgeblüht hat, fehlen dort Blüten für die Wildbienen. Im Winter und bei Schnee blüht nichts. Die Stiele halten vier Tage. Binde sie unter **Handel → Floristik** zum Wiesenstrauß oder bring sie zu Lotte auf den Markt. Verwelkte Stiele landen in deinem Komposter, falls du einen hast.
+
+> **In Entwicklung auf main · Zinnien und Schmuckkörbchen** · Unter **Handel → Fachmarkt → Saatgut** gibt es Saat der Zinnie und des Schmuckkörbchens. Zinnien lieben Wärme und gedeihen im Sommer am besten. Sie sind nach fünf Tagen schnittreif und blühen danach alle zwei Tage an den Seitentrieben nach, der dritte Schnitt räumt das Beet. Schmuckkörbchen wachsen über einen Meter hoch, kommen mit wenig Nährstoffen aus und tragen vier Schnitte. Jeder Schnitt bringt zwei Stiele. Zinnien blühen in Karmin, Orange und Magenta, Schmuckkörbchen in Rosa, Weiß und Magenta. Zinnien halten sieben Tage, Schmuckkörbchen fünf, in der Kühlzelle länger. Binde beide unter **Handel → Floristik** zum Strauß oder bring sie zu Lotte auf den Markt.
 
 **Am Gartentisch** · Wähle mit der rechten Maustaste deine Terrasse und dann **Strauß aufstellen**. Du kannst weiterhin am Tisch sitzen. Jeder Stiel verwelkt an seinem eigenen Tag. Mit **Strauß zurückholen** bringt deine Figur die Blumen wieder zum Haus. Bleiben weniger als drei Stiele, stehen sie dort wieder einzeln zur Verfügung. Hole die Blumen vor dem Umbau der Terrasse zurück.
 

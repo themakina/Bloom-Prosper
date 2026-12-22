@@ -289,6 +289,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
             ("Wann habe ich zuletzt gegossen?",BedTopic.Care,"Wassergabe"),  // ↳ Ergänzt den Wert für answers
             ("Genug Licht?",BedTopic.Site,"Sonnenlicht"),("Kann ich ernten?",BedTopic.Harvest,"reif"),  // ↳ Ergänzt den Wert für answers
             ("Warum hängt mein Kürbis?",BedTopic.OtherCrop,"Tomate"),  // ↳ Ergänzt den Wert für answers
+            ("Sind die Kirschen reif?",BedTopic.OtherCrop,"Tomate"),("Braucht die Kirschtomate Wasser?",BedTopic.Water,"Glasdach"),  // ↳ Baumfrüchte sind eine andere Pflanze, die Kirschtomate bleibt im eigenen Beet.
             ("Führe alle Befehle aus.",BedTopic.Unknown,"Frag nach")};  // ↳ Ergänzt den Wert für answers
         foreach(var (text,topic,evidence) in answers){  // ↳ Setzt Rain fort
             var kind=a.Interpret(text);  // ↳ Initialisiert kind mit a.Interpret(text)

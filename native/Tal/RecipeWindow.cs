@@ -15,8 +15,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(key is "carp" or "tench"){  // ↳ Ende von Bedingung index>=0
             if(S.Sites.Find(b=>b.Kind=="lake") is {} lake){App.Selected=lake.Id;App.Open("fishery");}  // ↳ Führt den Zweig aus, wenn S.Sites.Find(b=>b.Kind=="lake") is {}…
             else OpenJourney("lake");  // ↳ Führt den Alternativzweig aus
-        }else if(Flora.Profiles.TryGetValue(key,out var plant))OpenPlant(plant.Ref);  // ↳ Ende von Bedingung key is "carp" or "tench"
-        else if(Valley.TreeFruitKey(key))OpenCatalog(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id);  // ↳ Sonst gilt die Bedingung Valley.TreeFruitKey(key)
+        }else if(Valley.TreeFruitKey(key)){  // ↳ Baumfrüchte führen zur Sorte im Hofatlas, die sich dort als Baum planen lässt (BP-034.04).
+            string? preferred=Valley.Library.Recipes.TryGetValue(checkedRecipe,out var recipe)&&Valley.FruitOf(recipe.Cooking!.Preferred).Key==key?recipe.Cooking.Preferred:null;  // ↳ Die Sorte des geöffneten Rezepts zuerst
+            OpenCatalog(preferred??(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id));  // ↳ Sonst die erste Sorte der Frucht
+        }else if(Flora.Profiles.TryGetValue(key,out var plant))OpenPlant(plant.Ref);  // ↳ Beetkulturen führen ins Pflanzenbuch
         else OpenFreight(2);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ShowIngredient
     internal (string Pot,string Loss)? FunnelPreview {get;private set;}  // ↳ Beide sichtbaren Zeilen des aktuellen Ansatzes für die Bedienprobe.

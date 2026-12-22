@@ -126,7 +126,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 if(e.Playable&&Candidate==null&&e.Id is "sort.discovery" or "sort.grieve" or "sort.cox" or "sort.bramley"  // ↳ Führt den Zweig aus, wenn e.Playable&&Candidate==null&&e.Id is…
                     or "pack.klein" or "pack.weit" or "pack.saft" or "rezept.apfelmus" or "rezept.apfelsaft" or "rezept.apfelgelee" or "rezept.apfelkraut"  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
                     or "rezept.pflaumenmus" or "rezept.quittengelee"  // ↳ Auch die neuen Obstgläser durchlaufen den vollständigen Warenweg im Inhaltstest.
-                    or "rezept.pflaumenkonfituere" or "rezept.trockenpflaumen" or "rezept.aprikosenmus"  // ↳ Zwei Nutzungen der Zwetschgen und die kurze Aprikosenernte.
+                    or "rezept.pflaumenkonfituere" or "rezept.trockenpflaumen" or "rezept.aprikosenmus" or "rezept.aprikosenkonfituere"  // ↳ Zwei Nutzungen der Zwetschgen und die kurze Aprikosenernte.
                     or "rezept.pfirsichkompott" or "rezept.granatapfelgelee"){  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
                     e.Evidence="native/TalTests/ContentTests.cs · "+(e.Orchard!=null?"Wachstum und Bestäubung "+e.Key:  // ↳ Setzt e.Evidence auf "native/TalTests/ContentTests.cs · "+(e…
                         e.Container!=null?"Kauf, Verbrauch und Rückbau "+e.Key:"Ansatz bis Markt "+e.Name);  // ↳ Verknüpft die Teilausdrücke mit !=
@@ -241,7 +241,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 p==null?[]:["ware."+p.Key],p==null?"":"PlantBook · "+p.Key,string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null);  // ↳ Übergibt p==null?[]:["ware."+p.Key]
         }  // ↳ Ende von Schleife über plants.Names.Values
         foreach(var (k,v) in book.Goods){  // ↳ Setzt Project fort
-            string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:["tier."+k];  // ↳ Initialisiert links mit je nach plants.Profiles… entweder [p.Ref] oder book.Recipe(k)?…
+            string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:k==Valley.Wildflower?["ware.bund"]:["tier."+k];  // ↳ Initialisiert links mit je nach plants.Profiles… entweder [p.Ref] oder book.Recipe(k)?…
             Add("ware","ware."+k,v.Name,book.Recipe(k)?"Küchenware":"Frischware",Euro.Show(v.Base)+" Grundpreis. "+v.Note,links,"Waren · "+k);  // ↳ Ruft Add auf
             if(book.Crop(k))Add("saat","saat."+k,v.Name+" · Saatgut","Saatportion",Euro.Show(v.Seed)+" je Portion. "+p!.Guidance,[p.Ref,"ware."+k],"PlantBook · "+k);  // ↳ Ruft Add auf, falls book.Crop(k)
             if(book.Recipe(k))Add("rezept","rezept."+k,v.Name,"Grundrezept",$"{v.Count} × {v.Ingredient} + 2 l Wasser. {v.Nights} Nächte. {Euro.Show(v.Cost)}.",["bau.kitchen","ware."+v.Input],"JarIcon · "+k);  // ↳ Ruft Add auf, falls book.Recipe(k)
@@ -270,6 +270,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
+        Live(Groups["ware"].Entries.Single(e=>e.Id=="ware.bund"),"Floristry · "+Valley.Wildflower);  // ↳ Der Wiesenstrauß entsteht aus eigenen Wiesenblumen (BP-035.04, Wildflowers.cs).
     }  // ↳ Ende von Project
     public IEnumerable<string> Related(string id)=>related[id].Distinct();  // ↳ Related liefert related[id].Distinct()
     public IEnumerable<ContentCard> Search(string query,string group="",bool playable=false){  // ↳ Definiert Search mit Rückgabetyp IEnumerable<ContentCard>

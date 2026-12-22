@@ -86,13 +86,13 @@ Kleine gekühlte Chargen für die Ladentheke.
 <a id="ware.bund"></a>
 ## Wiesenstrauß
 
-ware.bund · Floristik · Katalogisiert
+ware.bund · Floristik · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen.
 
-**Siehe auch** [Streuobstwiese](stil.md#stil.wiese)
+**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Wiesenblumen](ware.md#ware.meadow)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Floristry · meadow
 
 <a id="ware.korb"></a>
 ## Weidenkorb
@@ -281,6 +281,17 @@ ware.aspic · Küchenware · Katalogisiert · Datenstruktur vollständig · Simu
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · aspic
 
+<a id="ware.meadow"></a>
+## Wiesenblumen
+
+ware.meadow · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,40 € Grundpreis. Aus der eigenen blühenden Wiese geschnitten. Hält vier Tage, in der Kühlzelle länger.
+
+**Siehe auch** [Wiesenstrauß](ware.md#ware.bund) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · meadow
+
 <a id="ware.apple"></a>
 ## Apfel
 
@@ -321,7 +332,7 @@ ware.apricot · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.
 
-**Siehe auch** [Aprikose](flora.md#fl-005) · [Aprikosenmus](rezept.md#rezept.aprikosenmus)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Aprikosenmus](rezept.md#rezept.aprikosenmus) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · apricot
 
@@ -346,6 +357,28 @@ ware.pomegranate · Frischware · Katalogisiert · Datenstruktur vollständig ·
 **Siehe auch** [Granatapfel](flora.md#fl-232) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · pomegranate
+
+<a id="ware.pear"></a>
+## Birne
+
+ware.pear · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,50 € Grundpreis. Saftige Spätsommer- und Herbstfrucht. Reift nach der Ernte nach.
+
+**Siehe auch** [Birne](flora.md#fl-017) · [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · pear
+
+<a id="ware.cherry"></a>
+## Kirsche
+
+ware.cherry · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+9,00 € Grundpreis. Kurze Frühsommerernte. Reife Kirschen platzen nach Regen leicht, deshalb rasch verkaufen.
+
+**Siehe auch** [Kirsche](flora.md#fl-099) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cherry
 
 <a id="ware.chard"></a>
 ## Mangold
@@ -754,6 +787,50 @@ ware.phacelia · Frischware · Katalogisiert · Datenstruktur vollständig · Si
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · phacelia
 
+<a id="ware.rose"></a>
+## Rose
+
+ware.rose · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,90 € Grundpreis. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
+
+**Siehe auch** [Rose](flora.md#fl-162) · [Lotte](firma.md#firma.market) · [Rose · Saatgut](saat.md#saat.rose)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · rose
+
+<a id="ware.lily"></a>
+## Lilie
+
+ware.lily · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,50 € Grundpreis. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](flora.md#fl-344) · [Lotte](firma.md#firma.market) · [Lilie · Saatgut](saat.md#saat.lily)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · lily
+
+<a id="ware.zinnia"></a>
+## Zinnie
+
+ware.zinnia · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+4,25 € Grundpreis. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
+
+**Siehe auch** [Zinnie](flora.md#fl-335) · [Lotte](firma.md#firma.market) · [Zinnie · Saatgut](saat.md#saat.zinnia)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · zinnia
+
+<a id="ware.cosmos"></a>
+## Schmuckkörbchen
+
+ware.cosmos · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+3,05 € Grundpreis. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332) · [Lotte](firma.md#firma.market) · [Schmuckkörbchen · Saatgut](saat.md#saat.cosmos)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cosmos
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 
@@ -874,3 +951,36 @@ ware.granatapfelgelee · Küchenware · Katalogisiert · Datenstruktur vollstän
 **Siehe auch** [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 9c2137
+
+<a id="ware.aprikosenkonfituere"></a>
+## Aprikosenkonfitüre
+
+ware.aprikosenkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+31,90 € Grundpreis. 40 Tage ab Fertigstellung.
+
+**Siehe auch** [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e8912e
+
+<a id="ware.birnenkompott"></a>
+## Birnenkompott
+
+ware.birnenkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+24,90 € Grundpreis. 30 Tage ab Fertigstellung.
+
+**Siehe auch** [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e2cf8a
+
+<a id="ware.kirschkonfituere"></a>
+## Kirschkonfitüre
+
+ware.kirschkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+33,90 € Grundpreis. 40 Tage ab Fertigstellung.
+
+**Siehe auch** [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 7d1a2c

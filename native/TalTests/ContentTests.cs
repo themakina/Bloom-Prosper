@@ -74,7 +74,8 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(wares.Length==book.Goods.Count&&Ware("plum").Origins.SequenceEqual(["Anbau"])&&Ware("egg").Origins.SequenceEqual(["Tierhaltung"])&&  // ↳ Prüft „Herkunft und Absatz“
             Ware("carp").Origins.SequenceEqual(["Teich"])&&Ware("apfelmus").Origins.SequenceEqual(["Hofküche"])&&  // ↳ Ruft SequenceEqual mit ["Teich"] auf
             Ware("apple").Sinks.Contains("Verarbeitung")&&Ware("apple").Sinks.Contains("Markt")&&Ware("pflaumenmus").Origins.SequenceEqual(["Hofküche"])&&  // ↳ Sucht "Verarbeitung" in Ware("apple").Sinks
-            Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung"),"Herkunft und Absatz");  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
+            Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung")&&  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
+            Ware(Valley.Wildflower).Origins.SequenceEqual(["Wiese"])&&Ware(Valley.Wildflower).Sinks.SequenceEqual(["Markt","Abnehmer"]),"Herkunft und Absatz");  // ↳ Die Wiesenblumen kommen von der eigenen Wiese und gehen an den Wochenmarkt.
         var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();  // ↳ Initialisiert only mit ein Array aus register.Where(e=>e.Group=="ware"&&e…
         Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“

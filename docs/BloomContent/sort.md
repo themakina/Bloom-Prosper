@@ -107,7 +107,7 @@ price = 34.9 · first = 11 · interval = 8 · season = 1 · alone = 4 · bonus =
 
 **Datenbezüge** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Aprikosenmus](rezept.md#rezept.aprikosenmus)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Aprikosenmus](rezept.md#rezept.aprikosenmus) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · f29a3a
 
@@ -140,6 +140,66 @@ price = 39.9 · first = 14 · interval = 10 · season = 2 · alone = 3 · bonus 
 **Siehe auch** [Granatapfel](flora.md#fl-232) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · b3202c
+
+<a id="sort.williamschrist"></a>
+## Williams Christ
+
+sort.williamschrist · Birne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Saftige Sommerbirne mit gelber Schale. Braucht einen Pollenspender und hält nur wenige Tage, daher bald verkaufen oder einkochen.
+
+price = 27.9 · first = 10 · interval = 7 · season = 1 · alone = 2 · bonus = 3 · keep = 6 · donor = True · group = 3 · color = d9c04a · crown = 0.82 · fruit = pear
+
+**Datenbezüge** [Birne](flora.md#fl-017) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Siehe auch** [Birne](flora.md#fl-017) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · d9c04a
+
+<a id="sort.conference"></a>
+## Conference
+
+sort.conference · Birne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Schlanke Herbstbirne mit berosteter Schale. Trägt auch allein und hält lange im Lager.
+
+price = 29.5 · first = 11 · interval = 8 · season = 2 · alone = 3 · bonus = 2 · keep = 18 · donor = True · group = 3 · color = a39a4c · crown = 0.78 · fruit = pear
+
+**Datenbezüge** [Birne](flora.md#fl-017) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Siehe auch** [Birne](flora.md#fl-017) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · a39a4c
+
+<a id="sort.hedelfinger"></a>
+## Hedelfinger Riesenkirsche
+
+sort.hedelfinger · Kirsche · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Alte, dunkelrote Süßkirsche mit großem Baum. Braucht einen Pollenspender und hält nur wenige Tage.
+
+price = 31.9 · first = 9 · interval = 6 · season = 1 · alone = 2 · bonus = 3 · keep = 3 · donor = True · group = 4 · color = 6e1423 · crown = 1.05 · fruit = cherry
+
+**Datenbezüge** [Kirsche](flora.md#fl-099) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Siehe auch** [Kirsche](flora.md#fl-099) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 6e1423
+
+<a id="sort.lapins"></a>
+## Lapins
+
+sort.lapins · Kirsche · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Selbstfruchtbare Süßkirsche mit festen, dunkelroten Früchten. Trägt allein und spendet Pollen für andere Kirschen.
+
+price = 33.5 · first = 10 · interval = 6 · season = 1 · alone = 4 · bonus = 1 · keep = 4 · donor = True · group = 4 · color = 9b1b2a · crown = 0.92 · fruit = cherry
+
+**Datenbezüge** [Kirsche](flora.md#fl-099) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Siehe auch** [Kirsche](flora.md#fl-099) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · OrchardTree · 9b1b2a
 
 <a id="sort.dreifachweisse"></a>
 ## Dreifach Weiße

@@ -303,11 +303,11 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 ### Welche Ressourcen brauchen eine eigene Spielfunktion?
 
 1. BP-115.05 · Lücken und Integrationsquote je Karte im Register und im Spiel zeigen. Vorhandene Mechaniken wie Blütenfrost mit der passenden Karte verbinden.
-2. BP-034.04 · Pflaumenmus und Quittengelee mit den verfügbaren Chargen abgleichen. Weitere Rezepte für Pflaume, Aprikose, Pfirsich und Granatapfel sowie Dörren als eigenen Arbeitsschritt ergänzen.
+2. BP-034.04 · Pflaumenmus, Quittengelee und die Gläser aus Zwetschge, Aprikose, Pfirsich und Granatapfel mit den verfügbaren Chargen abgleichen, dazu Aprikosenkonfitüre, Birnenkompott und Kirschkonfitüre (in Entwicklung auf main). Dörren als eigenen Arbeitsschritt ergänzen.
 3. BP-035.03 · Paprika und Cayenne-Chili als Kulturformen von *Capsicum annuum* mit Paprikagewürz und Chiliflocken sind auf main unter Linux geprüft. Als Nächstes eine eigene Blattform, eine Gewürzmischung aus mehreren Zutaten, Trocknen als eigener Arbeitsschritt, Pflücken nach Reifestand (BP-035.31) und Lose nach Schärfe (BP-035.41).
-4. Die Floristik mit Lavendel und Sonnenblumen um Rosen und Lilien mit eigenen Blütenformen erweitern (BP-035.04). Haltbarkeit pro Stiel, Kühlung und Verkauf verbinden.
+4. BP-035.04 · Rosen und Lilien wachsen in Entwicklung auf main als Schnittblumen mit eigenen Blütenformen, Kühlung, Strauß und Verkauf. Wiesenblumen aus der eigenen Wiese ergeben einen Wiesenstrauß, Zinnien und Schmuckkörbchen kommen als Sommerblumen aus Saat dazu. Offen sind weitere Farben und Sorten, Rosen als mehrjährige Pflanzung, eigene Arten der Wiesenblumen und eine Blühsaum-Aussaat für mehr Blüten.
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
-6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
+6. Gräser, Rasen und Heu (BP-035.05): Grasnarbe abtragen und Spiel- oder Schattenrasen ansäen in Entwicklung auf main, offen sind Heu aus der Mahd, Weide und Gräser als eigene Arten. Löwenzahn als Wildpflanze (BP-046.07).
 7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.
 8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).
 9. Übrige katalogisierte Pflanzen, Tiere, Pilze und Geräte nach dem Register aus Schritt 1.

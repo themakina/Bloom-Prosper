@@ -1013,6 +1013,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
                 nextMask[door]=Math.Max(nextMask[door],(byte)180);  // ↳ Setzt nextMask[door] auf den größeren Wert aus (nextMask[door],(byte)180)
             }  // ↳ Ende von Bedingung site.Entrance&&site.Solid&&site…
         }  // ↳ Ende von Schleife über valley.S.Sites
+        foreach(var soil in valley.OpenSoil())nextMask[Index(soil.X,soil.Z)+2]=byte.MaxValue;  // ↳ Abgetragene Narbe und junge Ansaat zeigen offene Erde wie ein Beet, ohne Halme und Blüten.
         bool terrainChanged=garden.Mesh==null||shown!=valley.S.Terrain;  // ↳ Initialisiert terrainChanged mit garden.Mesh==null||shown!=valley.S.Terrain
         if(terrainChanged){  // ↳ Führt den Zweig aus, wenn terrainChanged
             garden.Mesh=Garden(valley).Bake();  // ↳ Setzt garden.Mesh auf Garden(valley).Bake()

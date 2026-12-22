@@ -19,6 +19,7 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
     public byte[] Flowers=Enumerable.Repeat((byte)128,Cell.Count).ToArray();  // ↳ Initialisiert Flowers mit ein Array aus Enumerable.Repeat((byte)128,Cell.Count)
     public byte[] Wood=new byte[Cell.Count],Litter=new byte[Cell.Count],  // ↳ Legt Wood, Litter, Humus, Compaction, Tracks, Moss vom Typ byte[] an
         Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count],Moss=new byte[Cell.Count];  // ↳ Ergänzt das Feld Wood
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Sward;  // ↳ 0 Wiese, 1 abgetragen, ab 2 gesäte Mischung (Sward.cs). Erst beim ersten Abtragen oder Säen angelegt, ältere Spielstände bleiben gleich.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? OrchardWood,LeafWood;  // ↳ Abgefallene Zweige getrennt von lebendem Aufwuchs und verwehbarem Laub führen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Dandelions;  // ↳ 0 Grundwiese, 1 angeflogene Blüte, 2 Pusteblume.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SeedRoute>? Routes;  // ↳ Nur erfolgreiche Transporte der letzten Nacht, keine Langzeithistorie.
@@ -27,7 +28,7 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
             Routes.Select(r=>r.Source).Distinct().Count()==Routes.Count&&Routes.Select(r=>r.Target).Distinct().Count()==Routes.Count&&  // ↳ Kein Samen gelangt gleichzeitig an zwei Ziele.
             Routes.Where(r=>r.Bed>0).GroupBy(r=>r.Bed).All(b=>b.Count()==1))&&  // ↳ Auch mehrere Meter eines Beets erhalten nur einen Eintrag.
         (Dandelions==null||Dandelions.Length==Cell.Count&&Dandelions.All(stage=>stage<=2))&&  // ↳ Keine erfundenen Reifestufen oder Teilkarten.
-        OrchardWood is null or {Length:Cell.Count}&&LeafWood is null or {Length:Cell.Count};  // ↳ Auch optionale Lager müssen die ganze Karte abdecken.
+        OrchardWood is null or {Length:Cell.Count}&&LeafWood is null or {Length:Cell.Count}&&(Sward==null||Sward.Length==Cell.Count&&Valley.ValidSward(Sward));  // ↳ Auch optionale Lager müssen die ganze Karte abdecken.
     internal void DropBranch(int i,bool orchard){  // ↳ Der bisherige Wintereintrag stammt je Feld aus genau einer Quelle.
         var stock=orchard?(OrchardWood??=new byte[Cell.Count]):(LeafWood??=new byte[Cell.Count]);  // ↳ Die erste Beobachtung eröffnet nur den betroffenen Speicher.
         stock[i]=(byte)Min(255,stock[i]+18);  // ↳ Die bestehende winterliche Menge bleibt im begrenzten Raster.
@@ -264,6 +265,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung (mask[i]&(occupied|gate))!=0
                 bool path=(mask[i]&verge)!=0;  // ↳ Initialisiert path mit (mask[i]&verge)!=0
+                if(!path&&SwardNight(m,c,load,cold,wet))continue;  // ↳ Kahle Erde und junge Ansaat folgen ihrer eigenen Nacht.
                 int cover=m.Grass[i],litter=m.Litter[i];  // ↳ Legt cover, litter vom Typ int an
                 float roll=Wind.Noise(S.Seed,x,z,F.Day);  // ↳ Initialisiert roll mit Wind.Noise(S.Seed,x,z,F.Day)
                 bool trees=false,pond=false,animals=false;  // ↳ Legt trees, pond, animals vom Typ bool an
@@ -298,7 +300,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 }  // ↳ Ende von Bedingung litter>0&&!cold
                 if(!cold&&(m.OrchardWood?[i]>0||m.LeafWood?[i]>0))litter=m.Crumble(i,litter,wet,F.Day);  // ↳ Erst nach dem Humusumsatz frische Holzstreu eintragen.
                 m.Litter[i]=ByteRange(litter);  // ↳ Setzt m.Litter[i] auf ByteRange(litter)
-                if(load>103)cover=Max(21,cover-load/22);  // ↳ Setzt cover auf Max(21,cover-load/22), falls load>103
+                if(load>SwardWear(m,i))cover=Max(21,cover-load/22);  // ↳ Tritt über der Grenze der Narbe dünnt sie aus, Spielrasen hält mehr aus.
                 int max=path?114:Min(255,168+rules.Fallow*29);  // ↳ Initialisiert max mit je nach path entweder 114 oder Min(255,168+rules…
                 if(load<70&&cover<max&&!cold){  // ↳ Führt den Zweig aus, wenn load<70&&cover<max&&!cold
                     int growth=rate+(pond?2:0)+m.Humus[i]/70;  // ↳ Initialisiert growth mit rate+(pond?2:0)+m.Humus[i]/70

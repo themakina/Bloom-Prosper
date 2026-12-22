@@ -186,7 +186,7 @@ BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	�
 BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.04	Schnittblumen und Floristik	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
-BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
 BP-039.02	Wirkung der Wasseraufbereitung	research	Bloom Research	Kein Modellauftrag	–
 BP-040.01	Verdunstung und nasse Wurzeln	resources	Bloom Resources	Kein Modellauftrag	–
@@ -542,7 +542,7 @@ BP-035.14	Okraschoten in mehreren Durchgängen pflücken	lifecycle	Bloom Lifecyc
 BP-035.15	Palmkohl von unten abernten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.16	Erdbeerspinat als Blattgemüse oder Ziermaterial nutzen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.17	Winterportulak als Lückenfüller im Tunnel säen	lifecycle	Bloom Lifecycle	Geplant	–
-BP-035.18	Kahle Rasenstellen gezielt nachsäen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.18	Kahle Rasenstellen gezielt nachsäen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.19	Ostergras auf einen Markttermin vorziehen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.20	Bohnenkraut als Topf oder Zweige verkaufen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.21	Löwenmäulchen für hohe Gestecke sortieren	lifecycle	Bloom Lifecycle	Geplant	–
@@ -576,8 +576,8 @@ BP-035.48	Blühende Jungpflanzen für den Abholtag auswählen	lifecycle	Bloom Li
 BP-035.49	Blütenköpfe nach Durchmesser ins Gesteck setzen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.50	Schnittblumen für einen Bindetermin staffeln	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.51	Knollen und Rüben nach Durchmesser ernten	lifecycle	Bloom Lifecycle	Geplant	–
-BP-035.52	Rasen unter Baumkronen ansäen	lifecycle	Bloom Lifecycle	Geplant	–
-BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.52	Rasen unter Baumkronen ansäen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
 BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
 BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–

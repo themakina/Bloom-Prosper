@@ -13,7 +13,7 @@ saat.jungapfel · Baumschule · Katalogisiert · Datenstruktur vollständig · S
 
 Sortenecht aus der Baumschule. Die Pflanzung benötigt einen erreichbaren Standort und freien Kronenraum.
 
-**Siehe auch** [Apfel](ware.md#ware.apple) · [Blühkalender](labor.md#labor.pollen) · [Sortenschild](dekor.md#dekor.schild) · [Baumschule](firma.md#firma.schule) · [Pflanzpfahl](mittel.md#mittel.stab) · [Apfelunterlage](saat.md#saat.unterlage) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich) · [Granatapfel Provence](sort.md#sort.granatapfel) · [Streuobstwiese](stil.md#stil.wiese) · [Baum pflanzen](szene.md#szene.baum)
+**Siehe auch** [Apfel](ware.md#ware.apple) · [Blühkalender](labor.md#labor.pollen) · [Sortenschild](dekor.md#dekor.schild) · [Baumschule](firma.md#firma.schule) · [Pflanzpfahl](mittel.md#mittel.stab) · [Apfelunterlage](saat.md#saat.unterlage) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich) · [Granatapfel Provence](sort.md#sort.granatapfel) · [Williams Christ](sort.md#sort.williamschrist) · [Conference](sort.md#sort.conference) · [Hedelfinger Riesenkirsche](sort.md#sort.hedelfinger) · [Lapins](sort.md#sort.lapins) · [Streuobstwiese](stil.md#stil.wiese) · [Baum pflanzen](szene.md#szene.baum)
 
 **Belege** [bluete](Quellen.md#bluete) · OrchardTree
 
@@ -588,3 +588,47 @@ saat.phacelia · Saatportion · Katalogisiert · Datenstruktur vollständig · S
 **Siehe auch** [Rainfarn-Phacelia](flora.md#fl-311) · [Rainfarn-Phacelia](ware.md#ware.phacelia)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · phacelia
+
+<a id="saat.rose"></a>
+## Rose · Saatgut
+
+saat.rose · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+14,85 € je Portion. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
+
+**Siehe auch** [Rose](flora.md#fl-162) · [Rose](ware.md#ware.rose)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · rose
+
+<a id="saat.lily"></a>
+## Lilie · Saatgut
+
+saat.lily · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,40 € je Portion. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](flora.md#fl-344) · [Lilie](ware.md#ware.lily)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · lily
+
+<a id="saat.zinnia"></a>
+## Zinnie · Saatgut
+
+saat.zinnia · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,85 € je Portion. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
+
+**Siehe auch** [Zinnie](flora.md#fl-335) · [Zinnie](ware.md#ware.zinnia)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · zinnia
+
+<a id="saat.cosmos"></a>
+## Schmuckkörbchen · Saatgut
+
+saat.cosmos · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,45 € je Portion. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332) · [Schmuckkörbchen](ware.md#ware.cosmos)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · cosmos

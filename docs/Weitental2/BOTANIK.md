@@ -18,13 +18,15 @@ Im Hofatlas zeigt **Nur im Spiel** unter **Sorten** die neun spielbaren Obstsort
 | Vertus 2 | Im Pflanzenbuch öffnet sich Wirsing. Wirsing und Blumenkohl gehören zur Art *Brassica oleracea*. Beide haben einen eigenen Eintrag zum Nachschlagen. |
 | Delikett | Der Eintrag führt zur Zuckererbse. Die gewöhnliche Erbse hat eine andere Pflanzenkennung. Deshalb wird hier keine Ersatzsaat angeboten. |
 
+In Entwicklung auf main steht der Name **Rose** für die Gartenrose *Rosa × hybrida*, eine Hybride aus Edel-, Beet- und Strauchrosen. Die Hagebutte bleibt bei der Gattung *Rosa*. Neu ist **Lilie** für die Madonnenlilie *Lilium candidum*. Beide wachsen als [Schnittblumen](SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten) im Beet. **Löwenzahn** steht jetzt für den Gewöhnlichen Löwenzahn *Taraxacum officinale* als Art, nicht mehr für die ganze Gattung. **Zinnie** (*Zinnia elegans*) und **Schmuckkörbchen** (*Cosmos bipinnatus*) standen schon als Arten im Pflanzenbuch und wachsen jetzt als Schnittblumen im Beet.
+
 Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Entscheidend ist die genaue Zuordnung im Pflanzenbuch. Die übrigen 90 Karten dienen zum Nachschlagen. Die Saatgutnamen haben keine eigenen Anbauwerte. Mehr dazu unter [Welche Sorten kann ich anbauen?](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen).
 
 **Paprika, Chili und Peperoni** · Paprika ist im Pflanzenbuch die Art *Capsicum annuum*. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art und keine eigenen Arten. Chili steht für die scharfen Früchte mehrerer Capsicum-Arten. Dieser Eintrag dient nur zum Nachschlagen und bietet keine Saat an. Suchst du nach „Peperoni“ oder „Cayenne“, öffnet sich das Cayenne-Chili mit **Saat kaufen** und **Aussaat**. Im Hofatlas führen California Wonder, Pusztagold und Yolo Wonder B zur Paprikasaat. Damit gelangst du über 61 Saatgutnamen zu 21 Grundkulturen. Lemon Drop, Bhut Jolokia Red und Trinidad Moruga Scorpion gehören zu anderen Capsicum-Arten. Bendigo F1 und Thor F1 sind als Block- und Spitzpaprika eingetragen. Diese Karten bleiben zum Nachschlagen.
 
 ## Die Obstwiese
 
-Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel.
+Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel. In Entwicklung auf main kommen je zwei Sorten Birne (*Pyrus communis*) und Süßkirsche (*Prunus avium*) hinzu.
 
 **Beispiel Discovery.** Der Jungbaum kostet beim direkten Pflanzen 19,95 €. Er trägt im Sommer frühestens nach sieben Wachstumstagen. Bis zur nächsten Ernte braucht er mindestens fünf weitere Wachstumstage. Halte den Baum feucht. Außerhalb des Winters zählt ein Tag mit Wasser als Wachstumstag.
 

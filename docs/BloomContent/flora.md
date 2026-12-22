@@ -165,11 +165,13 @@ Symphytum · Boraginaceae · Vorsicht
 <a id="fl-017"></a>
 ## Birne
 
-FL-017 · Gattung / Gruppe · Katalogisiert
+FL-017 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Pyrus · Rosaceae
+Pyrus communis · Rosaceae · Kulturbirne,Gartenbirne · Im Baumenü pflanzen. Die meisten Birnen brauchen einen Pollenspender: Ein Birnbaum einer anderen Sorte in acht Metern hebt den Ertrag. Vier Meter Abstand halten.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Birne](ware.md#ware.pear) · [Williams Christ](sort.md#sort.williamschrist) · [Conference](sort.md#sort.conference)
+
+**Belege** [flora:gbif5362573](Quellen.md#flora-gbif5362573) · PlantBook · pear
 
 <a id="fl-018"></a>
 ## Bohne
@@ -931,11 +933,13 @@ Pinus · Pinaceae
 <a id="fl-099"></a>
 ## Kirsche
 
-FL-099 · Gattung / Gruppe · Katalogisiert
+FL-099 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Prunus · Rosaceae
+Prunus avium · Rosaceae · Süßkirsche,Vogelkirsche · Gemeint ist die Süßkirsche. Die Sauerkirsche (Prunus cerasus) ist eine eigene Art. · Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Kirsche](ware.md#ware.cherry) · [Hedelfinger Riesenkirsche](sort.md#sort.hedelfinger) · [Lapins](sort.md#sort.lapins)
+
+**Belege** [flora:gbif3020791](Quellen.md#flora-gbif3020791) · PlantBook · cherry
 
 <a id="fl-100"></a>
 ## Klee
@@ -1134,11 +1138,11 @@ Laurus nobilis · Lauraceae
 <a id="fl-120"></a>
 ## Löwenzahn
 
-FL-120 · Gattung / Gruppe · Katalogisiert
+FL-120 · Art · Katalogisiert
 
-Taraxacum · Asteraceae
+Taraxacum officinale · Asteraceae · Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume · Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:gbif5394163](Quellen.md#flora-gbif5394163)
 
 <a id="fl-121"></a>
 ## Luzerne
@@ -1536,11 +1540,13 @@ Calendula officinalis · Asteraceae
 <a id="fl-162"></a>
 ## Rose
 
-FL-162 · Gattung / Gruppe · Katalogisiert
+FL-162 · Hybride · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Rosa · Rosaceae
+Rosa × hybrida · Rosaceae · Gartenrose,Edelrose,Schnittrose · Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa. · Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Rose](ware.md#ware.rose) · [Rose · Saatgut](saat.md#saat.rose)
+
+**Belege** [flora:gbif9309744](Quellen.md#flora-gbif9309744) · PlantBook · rose
 
 <a id="fl-163"></a>
 ## Rosenkohl
@@ -3131,11 +3137,13 @@ Tropaeolum majus · Tropaeolaceae
 <a id="fl-332"></a>
 ## Schmuckkörbchen
 
-FL-332 · Art · Katalogisiert
+FL-332 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cosmos bipinnatus · Asteraceae · Kosmee
+Cosmos bipinnatus · Asteraceae · Kosmee · Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
 
-**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402)
+**Siehe auch** [Schmuckkörbchen](ware.md#ware.cosmos) · [Schmuckkörbchen · Saatgut](saat.md#saat.cosmos)
+
+**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402) · PlantBook · cosmos
 
 <a id="fl-333"></a>
 ## Sommeraster
@@ -3158,11 +3166,13 @@ Amaranthus caudatus · Amaranthaceae
 <a id="fl-335"></a>
 ## Zinnie
 
-FL-335 · Art · Katalogisiert
+FL-335 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Zinnia elegans · Asteraceae
+Zinnia elegans · Asteraceae · Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
 
-**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070)
+**Siehe auch** [Zinnie](ware.md#ware.zinnia) · [Zinnie · Saatgut](saat.md#saat.zinnia)
+
+**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070) · PlantBook · zinnia
 
 <a id="fl-336"></a>
 ## Bartnelke
@@ -3239,3 +3249,14 @@ FL-343 · Art · Katalogisiert
 Capsicum chinense · Solanaceae · Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.
 
 **Belege** [flora:ncsu029](Quellen.md#flora-ncsu029)
+
+<a id="fl-344"></a>
+## Lilie
+
+FL-344 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Lilium candidum · Liliaceae · Madonnenlilie,Weiße Lilie · Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten. · Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](ware.md#ware.lily) · [Lilie · Saatgut](saat.md#saat.lily)
+
+**Belege** [flora:gbif2753090](Quellen.md#flora-gbif2753090) · PlantBook · lily

@@ -68,7 +68,7 @@ firma.cafe · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Das Wiesencafé sucht Zutaten für den nächsten Kuchen.
 
-**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
+**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -79,7 +79,7 @@ firma.mill · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Die Mühle packt Gemüsekörbe für die Gäste.
 
-**Siehe auch** [Radieschen](ware.md#ware.radish) · [Kopfsalat](ware.md#ware.lettuce) · [Möhre](ware.md#ware.carrot) · [Kürbis](ware.md#ware.pumpkin) · [Mangold](ware.md#ware.chard) · [Rote Bete](ware.md#ware.beet) · [Kohlrabi](ware.md#ware.kohlrabi) · [Buschbohne](ware.md#ware.bean) · [Zwiebel](ware.md#ware.onion) · [Brokkoli](ware.md#ware.broccoli) · [Ackerbohne](ware.md#ware.broadbean) · [Kartoffel](ware.md#ware.potato) · [Paprika](ware.md#ware.paprika) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelkraut](rezept.md#rezept.apfelkraut) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
+**Siehe auch** [Radieschen](ware.md#ware.radish) · [Kopfsalat](ware.md#ware.lettuce) · [Möhre](ware.md#ware.carrot) · [Kürbis](ware.md#ware.pumpkin) · [Mangold](ware.md#ware.chard) · [Rote Bete](ware.md#ware.beet) · [Kohlrabi](ware.md#ware.kohlrabi) · [Buschbohne](ware.md#ware.bean) · [Zwiebel](ware.md#ware.onion) · [Brokkoli](ware.md#ware.broccoli) · [Ackerbohne](ware.md#ware.broadbean) · [Kartoffel](ware.md#ware.potato) · [Paprika](ware.md#ware.paprika) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelkraut](rezept.md#rezept.apfelkraut) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen) · [Birnenkompott](rezept.md#rezept.birnenkompott)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -101,6 +101,6 @@ firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simul
 
 Am Markt fehlen noch Blumen für einen Strauß.
 
-**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Rainfarn-Phacelia](ware.md#ware.phacelia) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
+**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Wiesenblumen](ware.md#ware.meadow) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Rainfarn-Phacelia](ware.md#ware.phacelia) · [Rose](ware.md#ware.rose) · [Lilie](ware.md#ware.lily) · [Zinnie](ware.md#ware.zinnia) · [Schmuckkörbchen](ware.md#ware.cosmos) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
 **Belege** [spiel](Quellen.md#spiel)

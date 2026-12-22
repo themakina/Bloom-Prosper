@@ -1528,6 +1528,22 @@ EVIDENCE.update(Saatrampe="Fünfter Posten nach Teilabholung und Laden, geänder
 LOG.update(Glasbelegungkern="Glasbelegung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Glasbelegungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Glasbelegungkern="Personalpflege sperrt Einbau und Bedienung von Dachfenster und Schattierung am selben Gewächshaus. Gegenrichtung, Abbruch und Laden prüfen die eindeutige Belegung.")  # ↳ Beschreibt die belegte Wirkung.
+# BP-034.03 und 034.04: Birne, Kirsche, eigene Fruchtformen und Obstgläser. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Fruchtformkern="Rasen-Linux", Fruchtformspiel="Rasen-Linux")  # ↳ Bindet Obstbaumkern, Obstgläser, Fruchtformen und Hofatlas an denselben Lauf.
+PROBE_TYPES.update(Fruchtformkern="Kern", Fruchtformspiel="Spiel")  # ↳ Trennt Ernte, Lager und Küche im Kern von Bild und Bedienung im Client.
+EVIDENCE.update(Fruchtformkern="Birne und Kirsche mit Kauf, Ernte, Lager, Pollen und Verkauf sowie fünf neue Gläser aus Baumobst", Fruchtformspiel="Fruchtformen aller Baumfrüchte am Baum, Birne und Kirsche im Hofatlas und Kirschkonfitüre ohne eigene Ernte bis zur Sorte")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
+# BP-035.04: Rose und Lilie als Schnittblumen mit eigenen Blütenformen. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Schnittblumenkern="Rasen-Linux", Schnittblumenspiel="Rasen-Linux")  # ↳ Bindet Beet, Strauß, Vase und Blütenformen an denselben Lauf.
+PROBE_TYPES.update(Schnittblumenkern="Kern", Schnittblumenspiel="Spiel")  # ↳ Trennt Anbau und Verkauf im Kern von Bild und Bedienung im Client.
+EVIDENCE.update(Schnittblumenkern="Rose und Lilie mit Art, Nachfrage, Dorfschau, Kühlung, Beet, Kompost, drei Schnitten in Premium, Strauß am Hofstand und Lilienvase, Wiesenblumen aus der eigenen Wiese bis zum verkauften Wiesenstrauß, Zinnien und Schmuckkörbchen aus Saat mit drei und vier Schnitten bis zum verkauften Zinnienstrauß", Schnittblumenspiel="Blütenformen in vier Beetvarianten, Vase und Auslage je Blumenart, Rosenstrauß über Handel und Floristik verkauft, Lilienvase über das Weltmenü, Wiesenstrauß über die Standortansicht der Wiese")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
+# BP-035.05: Grasnarbe abtragen und Rasen ansäen. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Rasenkern="Rasen-Linux", Rasenspiel="Rasen-Linux")  # ↳ Bindet Abtragen, Ansaat und Pinsel an denselben Lauf.
+PROBE_TYPES.update(Rasenkern="Kern", Rasenspiel="Spiel")  # ↳ Trennt Wiesenraster und Kasse im Kern von der Bedienung im Client.
+EVIDENCE.update(Rasenkern="Grasnarbe abgetragen und nach sechs Nächten kahl, Spielrasen nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat, Keimen bis zur geschlossenen Narbe, Tritt, Licht und dunkle Stellen", Rasenspiel="Wiesenpinsel mit Abtragen und Spielrasen über Mehr → Rasen mähen, Preis vor dem Klick, nach Laden gleich")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

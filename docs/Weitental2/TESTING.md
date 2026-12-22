@@ -451,6 +451,98 @@ bash native/Tools/einzelnachweis.sh . Abfuellen-Linux.txt 'Abfüllen mit Glasheb
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Küchenwoche mit allen drei Teilen bleibt persönlich zu prüfen.
 
+## Gras abtragen und Rasen ansäen
+
+[Spielcode 6411af227e7f](https://github.com/themakina/Bloom-Prosper/commit/6411af227e7f070360d40c3266c9c9451c9c570027ecf07318abdb74a4a640ad) · [Prüfstand d657fa7fe76c](https://github.com/themakina/Bloom-Prosper/commit/d657fa7fe76c8dfb1cb91d9c4800accd3f540fb17d6119d26e2cc6f428b209de) · [Vollständiger Prüflauf unter Linux](Tests31/Rasen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rasen-Linux.txt 'Birne, Kirsche, Obstgläser, Rosen, Lilien, Zinnien, Schmuckkörbchen, Wiesenstrauß, Löwenzahn als Art sowie Gras abtragen und Rasen ansäen unter Linux geprüft, Bild im laufenden Spiel, Windows und persönliche Abnahme offen' --preisschutz --tal-regen
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --rasen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-rasen
+```
+
+**Abtragen.** `OK ANSAAT` aus dem [Kern](../../native/TalTests/SwardTests.cs) trägt auf einem neuen Hof neun Meter Grasnarbe ab. Die Vorschau ändert nichts und zählt doppelt übermalte Meter einmal. Danach sind Halme, Blüten, Gehölze und Moos fort, die Nachbarn unverändert, die Kasse gleich. Mähen findet dort nichts. Nach sechs Nächten mit Regen ist die Erde weiter kahl.
+
+**Ansäen und Nachsäen.** Bei Schnee bleibt die Saat im Laden. Spielrasen über kahle Erde und drei Meter geschlossene Narbe kostet nur die neun kahlen Meter, ein zweiter Strich mit Schattenrasen kostet nichts. Die Saat läuft nach einer Nacht auf, bleibt bis zum Schließen ohne Blüten, schließt nach höchstens vierzehn Nächten und lässt sich dann mähen. Bei gleichem Tritt wird Wiese dünner als geschlossener Spielrasen. Im Halbschatten keimt Schattenrasen schneller als Spielrasen, in der Sonne umgekehrt. An einem dauerhaft dunklen Meter am Haus sät die Ansaat nicht. Ein Spielstand mit unbekannter Mischung wird abgewiesen. Jeder Schritt wird geladen und bytegleich wieder gespeichert. Die Probe läuft auch im Kurzlauf `--preisschutz`.
+
+**Bedienung.** `OK ANSAAT 3D` aus dem [Spiel](../../native/Tal/SwardChecks.cs) öffnet **Mehr → Rasen mähen**, wählt **Abtragen**, malt eine Spur und bestätigt mit **Jetzt abtragen**. Danach **Spielrasen** über dieselbe Spur mit Preis in der Vorschau und **Jetzt säen**. Nach dem Laden sind Narbe und Kasse gleich, der Pinsel steht wieder beim Mähen.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie kahle Erde und junge Saat im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Abtragen und Ansäen über einen Frühling bleibt persönlich zu prüfen.
+
+## Zinnien und Schmuckkörbchen als Schnittblumen
+
+[Spielcode 6411af227e7f](https://github.com/themakina/Bloom-Prosper/commit/6411af227e7f070360d40c3266c9c9451c9c570027ecf07318abdb74a4a640ad) · [Prüfstand d657fa7fe76c](https://github.com/themakina/Bloom-Prosper/commit/d657fa7fe76c8dfb1cb91d9c4800accd3f540fb17d6119d26e2cc6f428b209de) · [Vollständiger Prüflauf unter Linux](Tests31/Rasen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rasen-Linux.txt 'Birne, Kirsche, Obstgläser, Rosen, Lilien, Zinnien, Schmuckkörbchen, Wiesenstrauß, Löwenzahn als Art sowie Gras abtragen und Rasen ansäen unter Linux geprüft, Bild im laufenden Spiel, Windows und persönliche Abnahme offen' --preisschutz --tal-regen
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schnittblumen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schnittblumen
+```
+
+**Arten und Ware.** `OK SCHNITTBLUMEN` aus dem [Kern](../../native/TalTests/CutFlowerTests.cs) verlangt Zinnie (*Zinnia elegans*, FL-335) und Schmuckkörbchen (*Cosmos bipinnatus*, FL-332) als Arten mit eigenem Anbauprofil, drei und vier Schnitten, Wochennachfrage am Markt, einem Platz unter „Kräuter und Blüten“ in der Dorfschau, sieben und fünf Tagen Frist und beiden Namen im Hinweis der Floristik. Jede Kultur mit der Nutzung „Blüte“ muss sich binden lassen.
+
+**Vom Beet zum Strauß.** `OK ZINNIEN` legt auf einem neuen Hof zwei Beete an, sät Zinnien und Schmuckkörbchen und pflegt beide mit Gießen und Jäten. Die Beetberatung am Schmuckkörbchen erkennt die Zinnie als andere Pflanze, Schmuckkörbchen und Kosmee als die eigene. Die Zinnien tragen drei Schnitte zu je zwei Stielen mit sieben Tagen Frist, der dritte räumt das Beet. Drei Stiele derselben Güte gehen als Strauß an den Hofstand, mit genau einer Zahlung. Das Schmuckkörbchen bringt beim ersten Schnitt zwei Stiele mit fünf Tagen Frist und bleibt für drei weitere Schnitte stehen. Jeder Schritt wird gespeichert und geladen.
+
+**Bild.** Im [Spiel](../../native/Tal/BloomFormChecks.cs) verlangt `OK BLÜTENFORMEN` für beide Arten in vier Beetvarianten eine eigene Gestalt statt der Wuchsform von Basilikum oder Schnittlauch, keine Blüten an jungen Pflanzen, Knospen ab dem dritten Stand und mehr Blütenecken zur Ernte. Vase auf dem Gartentisch und Bund in der Auslage am Hofstand haben je Art ein eigenes Netz.
+
+**Markthalle.** Das größere Sortiment verlängert das Regal im Fachmarkt. `OK DORFALLTAG` aus den [Proben der Markthalle](../../native/TalTests/HallTests.cs) spielt deshalb mindestens 28 und höchstens 56 Tage, bis jedes Ereignis des Hallenalltags einmal vorkam.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie Zinnien und Schmuckkörbchen im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Sommer mit beiden Blumen bleibt persönlich zu prüfen.
+
+## Wiesenstrauß aus der eigenen Wiese
+
+[Spielcode 6411af227e7f](https://github.com/themakina/Bloom-Prosper/commit/6411af227e7f070360d40c3266c9c9451c9c570027ecf07318abdb74a4a640ad) · [Prüfstand d657fa7fe76c](https://github.com/themakina/Bloom-Prosper/commit/d657fa7fe76c8dfb1cb91d9c4800accd3f540fb17d6119d26e2cc6f428b209de) · [Vollständiger Prüflauf unter Linux](Tests31/Rasen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rasen-Linux.txt 'Birne, Kirsche, Obstgläser, Rosen, Lilien, Zinnien, Schmuckkörbchen, Wiesenstrauß, Löwenzahn als Art sowie Gras abtragen und Rasen ansäen unter Linux geprüft, Bild im laufenden Spiel, Windows und persönliche Abnahme offen' --preisschutz --tal-regen
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schnittblumen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schnittblumen
+```
+
+**Ware und Art.** `OK SCHNITTBLUMEN` aus dem [Kern](../../native/TalTests/CutFlowerTests.cs) verlangt die Wiesenblumen als Ware ohne Beet und Saat: drei Stiele je Schnitt, vier Tage Frist, Wochennachfrage am Markt und ein Platz unter „Kräuter und Blüten“ in der Dorfschau. Der Löwenzahn steht als Art *Taraxacum officinale* (FL-120) im Pflanzenbuch. Neue Höfe und ältere Spielstände bekommen Preis und Lager der neuen Ware, ältere Spielstände erst ab ihrem ersten Tagespreis eine Preisreihe. Das Ressourcenregister führt die eigene Wiese als Herkunft.
+
+**Von der Wiese zum Strauß.** `OK WIESENSTRAUSS` sucht auf einem neuen Hof eine Stelle ohne Löwenzahn mit neun blühenden Feldern. Die Vorschau nennt die Güte, am Hofstand gibt es nichts zu schneiden, ein zweiter Auftrag während des Gangs wird abgewiesen. Jeder Schnitt bringt eine Charge mit drei Stielen und lässt auf den drei geschnittenen Feldern ein Drittel der Blüten stehen, die Nachbarn bleiben unverändert. Nach drei Schnitten ist die Reichweite abgeblüht und der vierte gesperrt. Ein Strauß aus drei Stielen wird am Hofstand mit genau einer Zahlung verkauft, nach sechs Nächten blüht jedes geschnittene Feld wieder stärker. Nach jedem Schritt wird gespeichert und geladen. Derselbe Weg läuft im Kurzlauf `--preisschutz` als neuer Zugang von Ware mit.
+
+**Bedienung und Bild.** Im [Spiel](../../native/Tal/BloomFormChecks.cs) öffnet `OK WIESENSTRAUSS 3D` **Karte → Vegetation → Standort** an einer blühenden Stelle. Dort steht **Wiesenblumen schneiden** statt **Löwenzahn pflücken**. Die Figur schneidet nach dem Klick, die Stiele erscheinen im **Handel**, die **Floristik** bindet den Strauß und verkauft ihn am Hofstand, jeweils nach Laden. `OK BLÜTENFORMEN` verlangt für die Wiesenblumen eine eigene Vase und einen eigenen Bund in der Auslage. Beide zeigen Margerite, Wiesensalbei und Klatschmohn im Wechsel, wie sie auch auf der Wiese blühen.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie Wiesenblumen und Strauß im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Wiesenjahr mit Schnitt, Nachblühen und Wildbienen bleibt persönlich zu prüfen.
+
+## Rosen und Lilien als Schnittblumen
+
+[Spielcode 6411af227e7f](https://github.com/themakina/Bloom-Prosper/commit/6411af227e7f070360d40c3266c9c9451c9c570027ecf07318abdb74a4a640ad) · [Prüfstand d657fa7fe76c](https://github.com/themakina/Bloom-Prosper/commit/d657fa7fe76c8dfb1cb91d9c4800accd3f540fb17d6119d26e2cc6f428b209de) · [Vollständiger Prüflauf unter Linux](Tests31/Rasen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rasen-Linux.txt 'Birne, Kirsche, Obstgläser, Rosen, Lilien, Zinnien, Schmuckkörbchen, Wiesenstrauß, Löwenzahn als Art sowie Gras abtragen und Rasen ansäen unter Linux geprüft, Bild im laufenden Spiel, Windows und persönliche Abnahme offen'
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --schnittblumen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schnittblumen
+```
+
+**Arten und Nachfrage.** `OK SCHNITTBLUMEN` aus dem [Kern](../../native/TalTests/CutFlowerTests.cs) verlangt, dass jede Blütenkultur des Pflanzenbuchs auch eine Schnittblume ist. Die Rose steht als Gartenrose *Rosa × hybrida*, die Lilie als Madonnenlilie *Lilium candidum* im Pflanzenbuch, die Hagebutte bleibt bei der Gattung *Rosa*. Lotte am Markt fragt beide Blumen jede Woche nach, die Dorfschau zählt sie zu „Kräuter und Blüten“, die Kühlzelle verlängert ihre Vasenfrist wie bei Gemüse. Eine Tomate bindet keinen Strauß, der Hinweis nennt alle vier Blumen.
+
+**Vom Beet zum Strauß.** `OK ROSEN` legt ein Beet an, setzt Jungpflanzen und fragt die Beetberatung: Lilien gelten dort als andere Pflanze, Rosen und Edelrosen gehören zum Beet. Mit Kompost zu jedem Schnitt bleiben drei Schnitte in Premium mit sechs Tagen Vasenfrist, die Pflanzung treibt danach weiter. Die drei Schnitte werden zum Strauß gebunden und am Hofstand mit genau einer Zahlung verkauft. `OK LILIEN` bindet drei Lilien, stellt sie auf den Gartentisch, holt sie zurück und löst den Strauß. Nach jedem Schritt wird gespeichert und geladen, der Stand muss gleich bleiben.
+
+**Blütenformen und Bedienung.** Im [Spiel](../../native/Tal/BloomFormChecks.cs) misst `OK BLÜTENFORMEN` Rose und Lilie in vier Beetvarianten: Junge Pflanzen tragen keine Blüte, Knospen haben weniger Blütenfläche als offene Blüten, die reife Pflanze ist deutlich höher als die junge und anders geformt als Basilikum und Schnittlauch, deren Formen die übrigen Kulturen ausleihen. Jede Schnittblume hat eine eigene Vase und einen eigenen Bund in der Auslage des Hofstands. `OK ROSENSTRAUSS 3D` bindet über **Handel → Floristik** einen Rosenstrauß und verkauft ihn am Hofstand, `OK LILIENVASE 3D` stellt Lilien über das Weltmenü auf den Gartentisch und findet dort das Vasennetz der Lilie.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie Rosen und Lilien im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Rosenbeet über eine ganze Saison bleibt persönlich zu prüfen.
+
+## Birnen, Kirschen und Fruchtformen
+
+[Spielcode 6411af227e7f](https://github.com/themakina/Bloom-Prosper/commit/6411af227e7f070360d40c3266c9c9451c9c570027ecf07318abdb74a4a640ad) · [Prüfstand d657fa7fe76c](https://github.com/themakina/Bloom-Prosper/commit/d657fa7fe76c8dfb1cb91d9c4800accd3f540fb17d6119d26e2cc6f428b209de) · [Vollständiger Prüflauf unter Linux](Tests31/Rasen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Rasen-Linux.txt 'Birne, Kirsche, Obstgläser, Rosen, Lilien, Zinnien, Schmuckkörbchen, Wiesenstrauß, Löwenzahn als Art sowie Gras abtragen und Rasen ansäen unter Linux geprüft, Bild im laufenden Spiel, Windows und persönliche Abnahme offen'
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --content
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-fruchtformen
+```
+
+**Obstbäume.** Die Zeile `OK Obstbäume` aus dem [Kern](../../native/TalTests/ContentTests.cs) kauft und pflanzt jetzt auch Williams Christ, Conference, Hedelfinger Riesenkirsche und Lapins, prüft den Ertrag ohne Spender, die Zeile „Heute am Hof“, die Ernte mit Sorte und Lagerfrist, das Laden und den Verkauf. Im Pflanzenbuch stehen Birne und Kirsche als Art *Pyrus communis* und *Prunus avium* mit GBIF-Beleg (`--flora`). Die Beetberatung ordnet „Sind die Kirschen reif?“ einer anderen Kultur zu, „Braucht die Kirschtomate Wasser?“ bleibt beim Tomatenbeet.
+
+**Gläser.** `OK Baumobst in der Hofküche` kocht Aprikosenkonfitüre, Pfirsichkompott, Granatapfelgelee, Birnenkompott und Kirschkonfitüre aus der Ernte der bevorzugten Sorte, prüft das Glas mit Sorte und Güte, Laden und Verkauf und lehnt Äpfel als Ersatz ab. Die Dorfschau zählt die neuen Gläser unter Eingemachtes, die Hofchronik zählt sie zu den Erzeugnissen.
+
+**Fruchtformen und Bedienung.** Im [Spiel](../../native/Tal/FruitFormChecks.cs) misst `OK FRUCHTFORMEN` die Fruchtnetze aller Baumfrüchte: Jede Form weicht vom Apfel ab, die Birne ist mehr als 5 cm höher als der Apfel, Kirschen sind kleiner und hängen paarweise an langen Stielen. `OK BIRNE UND KIRSCHE` sucht Williams Christ und Lapins im Hofatlas und findet dort Art und „Sorte planen“, blättert in der Obsternte zu den fünf neuen Gläsern und folgt bei der Kirschkonfitüre ohne eigene Ernte „Obstsorte ansehen“ bis zur Sorte Lapins. Gebucht wird dabei nichts.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Wie die Formen im laufenden Bild wirken, ist nicht geprüft. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Obsternte mit Birne und Kirsche bleibt persönlich zu prüfen.
+
 ## Ausstattung im Hühnerstall
 
 [Spielcode 7eeced2ee90b](https://github.com/themakina/Bloom-Prosper/commit/7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b) · [Prüfstand 627a08f88779](https://github.com/themakina/Bloom-Prosper/commit/627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e) · [Vollständiger Prüflauf unter Linux](Tests31/Stallpflege-Linux.txt)

@@ -1279,6 +1279,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
             if(Valley.Content.Recipe(crop)){Preserve(crop is "jam" or "aspic" or "beetjar");return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(crop)
+            if(crop is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){CutStems(crop);return;}  // ↳ Gebundene Rosen, Lilien, Zinnien, Schmuckkörbchen oder Wiesenblumen im Korb, siehe BloomForms.cs
             if(crop is "sunflower" or "lavender" or "phacelia"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower", "lavender" or "phacelia"
                 int count=crop=="sunflower"?1:7;  // ↳ Initialisiert count mit je nach crop=="sunflower" entweder 1 oder 7
                 for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
@@ -1371,7 +1372,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static void Display(Node3D booth,bool village,int units,string crop)  // ↳ Definiert die Aktion Display
     {  // ↳ Beginn von Display
         bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop);  // ↳ Initialisiert packaged mit Fishery.IsFish(crop)||crop=="egg"||Valley…
-        if(!packaged&&crop!="apple"&&!Valley.Content.Crop(crop))return;  // ↳ Beendet den Aufruf, falls !packaged&&crop!="apple"&&!Valley…
+        if(!packaged&&crop!="apple"&&crop!=Valley.Wildflower&&!Valley.Content.Crop(crop))return;  // ↳ Zeigt Beetkulturen, Äpfel, Wiesenblumen und verpackte Ware in der Auslage.
         if(!bundles.TryGetValue(crop,out var product)){  // ↳ Führt den Zweig aus, wenn !bundles.TryGetValue(crop,out var…
             var b=new Builder();b.Produce(crop);  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder
             product=b.Finish();bundles.Add(crop,product);  // ↳ Setzt product auf b.Finish()

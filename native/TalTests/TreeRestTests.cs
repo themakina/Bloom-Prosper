@@ -69,9 +69,9 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
     static void Needs()  // ↳ Prüft die Tabelle RestNeeds.
     {  // ↳ Beginn von Needs
         Check(Valley.TreeFruits.All(f=>Valley.RestNeeds.ContainsKey(f.Key))&&Valley.RestNeeds.Count==Valley.TreeFruits.Length,"Bedarf je Baumfrucht");  // ↳ Keine Frucht ohne Bedarf, kein Bedarf ohne Frucht.
-        var chill=new Dictionary<string,int>{["apple"]=1200,["quince"]=300,["plum"]=800,["apricot"]=700,["peach"]=650,["pomegranate"]=200};  // ↳ Untere Grenzen der Quelle.
+        var chill=new Dictionary<string,int>{["apple"]=1200,["quince"]=300,["plum"]=800,["apricot"]=700,["peach"]=650,["pomegranate"]=200,["cherry"]=1100,["pear"]=1200};  // ↳ Untere Grenzen der Quelle.
         Check(chill.All(c=>Valley.RestNeeds[c.Key].Chill==c.Value),"Kältebedarf nach Quelle");  // ↳ Unveränderte Quellwerte.
-        string[] order=["apricot","peach","plum","apple","quince","pomegranate"];  // ↳ Übliche Folge des Austriebs im Hausgarten.
+        string[] order=["apricot","peach","cherry","plum","pear","apple","quince","pomegranate"];  // ↳ Übliche Folge des Austriebs im Hausgarten.
         Check(order.Zip(order.Skip(1)).All(p=>Valley.RestNeeds[p.First].Heat<Valley.RestNeeds[p.Second].Heat),"Wärmebedarf in Austriebsfolge");  // ↳ Streng steigend.
     }  // ↳ Ende von Needs
 
