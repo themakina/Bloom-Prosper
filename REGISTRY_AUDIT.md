@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2d5f436c78922770e595b97218809908eb4e1059c8f377cb375bc5d52e4c303b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/4802735c261220c18a6c1b87c197f6169a5c1a2927acba76d47d67a798547fd5) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c60e91cb862611effdd04c347a7eabf60e08758e228d0ad51d609cd6f67a9860) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/b5bf1297efad97a57ee09a58c062293061c6604fb61cd06f0308a13b4652b87b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 688 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13822 |
-| Eigene Unterfunktions-IDs | 168 | 770 |
+| Roslyn-Einträge | 4231 | 13829 |
+| Eigene Unterfunktions-IDs | 168 | 771 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1006, neu 9726, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1006, neu 9733, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1305 | 129 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1306 | 129 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2434 | 164 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 224 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Gläser aus den Funden des Umlands](https://github.com/themakina/Bloom-Prosper/blob/b5bf1297efad97a57ee09a58c062293061c6604fb61cd06f0308a13b4652b87b/docs/Weitental2/Tests31/Wildkueche-Linux.txt) · [Spielcode c60e91cb8626](https://github.com/themakina/Bloom-Prosper/commit/c60e91cb862611effdd04c347a7eabf60e08758e228d0ad51d609cd6f67a9860). Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee aus den Funden der vier Jahreszeiten in der eigenen Hofküche angesetzt, abgeholt und am Dorfmarkt verkauft, Laden zwischen allen Schritten, älterer Spielstand speicherbar. Im Spiel Hofküche planen und Zur Hofküche aus dem Umland, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland, Pesto am Herd nach dem Laden. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Bodenarten aus dem Weltmenü eines Sandbeets](https://github.com/themakina/Bloom-Prosper/blob/4802735c261220c18a6c1b87c197f6169a5c1a2927acba76d47d67a798547fd5/docs/Weitental2/Tests31/Sammlung12-Linux.txt) · [Spielcode 2d5f436c7892](https://github.com/themakina/Bloom-Prosper/commit/2d5f436c78922770e595b97218809908eb4e1059c8f377cb375bc5d52e4c303b). Das Weltmenü eines bepflanzten Beets mit Sand in der Mitte führt zu den Bodenarten, die Fläche ist dort gewählt. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Kohlpause schon im Zonenfenster](https://github.com/themakina/Bloom-Prosper/blob/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0/docs/Weitental2/Tests31/Sammlung11-Linux.txt) · [Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540). Die Mehrfachauswahl warnt vor dem Säen, wenn Kohl auf markierten Beeten in eine laufende Kohlpause fiele. Aussäen nennt die Beete beim Zeigen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Runder Pinsel für Mähen, Abtragen und Rasensaat](https://github.com/themakina/Bloom-Prosper/blob/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0/docs/Weitental2/Tests31/Sammlung11-Linux.txt) · [Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540). Kreise Ø 1 bis 9 m mit 0,81 bis 63,61 m², Vorschau gleich Auftrag, angeschnittene Meter anteilig gemäht und nach dem Laden gleich. Abtragen und Spielrasen mit derselben Spur Ø 3 m ändern 8 von 11 berührten Metern, die sie mindestens zur Hälfte decken, die Saat kostet 2,40 €. Zwei getrennte Mähstriche über echte Mausereignisse. Kahle Erde bleibt in ganzen Metern, Windows und persönliche Abnahme offen.

@@ -1784,6 +1784,13 @@ EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwisch
 LOG.update(Bentonitspiel="Sammlung12-Linux")  # ↳ Bindet die erweiterte Spielprobe an den Lauf mit dem Weg aus dem Weltmenü.
 EVIDENCE.update(Bentonitspiel="Fenster Bodenarten, Weg aus dem Weltmenü der bepflanzten Sandfläche mit gewählter Fläche, kein Weg an der Lehmfläche, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Probe belegt.
 
+# BP-093.02: Wildküche. Vier Gläser aus den Funden des Talwalds in der Hofküche mit Reiter „Umland“ und Wegen zwischen Umland und Küche.
+# Kern- und Spielprobe des Umlands prüfen die Gläser mit, darum stehen beide Umlandarten zusammen mit der neuen Art auf demselben Lauf.
+LOG.update(Wildkuechekern="Wildkueche-Linux", Umlandkern="Wildkueche-Linux", Umlandspiel="Wildkueche-Linux")  # ↳ Funde, Gläser und Fenster gehören zum Lauf der Wildküche.
+PROBE_TYPES.update(Wildkuechekern="Kern")  # ↳ Die Gläser belegt der Kernlauf, die Bedienung die erweiterte Spielprobe des Umlands.
+EVIDENCE.update(Wildkuechekern="Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee aus den Funden der vier Jahreszeiten angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Katalog, Schauklasse, Ressourcenregister, Altstand mit Tagespreisen und Testnachweis je Katalogkarte im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
+                Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Wege zur Wildküche.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

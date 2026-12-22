@@ -345,6 +345,50 @@ rezept.aspic · Grundrezept · Katalogisiert · Datenstruktur vollständig · Si
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · aspic · native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
 
+<a id="rezept.baerlauchpesto"></a>
+## Bärlauchpesto
+
+rezept.baerlauchpesto · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+3 × Bärlauch + 2 l Wasser. 1 Nacht. 3,20 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Bärlauch](ware.md#ware.baerlauch) · [Bärlauchpesto](ware.md#ware.baerlauchpesto)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · baerlauchpesto · native/TalTests/OutskirtsTests.cs · Wildküche Bärlauchpesto
+
+<a id="rezept.heidelbeerkonfituere"></a>
+## Heidelbeerkonfitüre
+
+rezept.heidelbeerkonfituere · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Heidelbeeren + 2 l Wasser. 2 Nächte. 2,60 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Heidelbeeren](ware.md#ware.heidelbeere) · [Heidelbeerkonfitüre](ware.md#ware.heidelbeerkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · heidelbeerkonfituere · native/TalTests/OutskirtsTests.cs · Wildküche Heidelbeerkonfitüre
+
+<a id="rezept.trockenpilze"></a>
+## Trockenpilze
+
+rezept.trockenpilze · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Maronenpilze + 2 l Wasser. 3 Nächte. 1,40 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Maronenpilze](ware.md#ware.marone) · [Trockenpilze](ware.md#ware.trockenpilze)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · trockenpilze · native/TalTests/OutskirtsTests.cs · Wildküche Trockenpilze
+
+<a id="rezept.schlehengelee"></a>
+## Schlehengelee
+
+rezept.schlehengelee · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Schlehen + 2 l Wasser. 2 Nächte. 2,90 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Schlehen](ware.md#ware.schlehe) · [Schlehengelee](ware.md#ware.schlehengelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · schlehengelee · native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee
+
 <a id="rezept.beetjar"></a>
 ## Bete im Glas
 

@@ -2063,26 +2063,34 @@
           "results": "9dfc1355a0350043a4c366b932cc845991fa7de5cbca32282d91f30987432423"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "2d5f436c78922770e595b97218809908eb4e1059c8f377cb375bc5d52e4c303b",
+      "results": "4802735c261220c18a6c1b87c197f6169a5c1a2927acba76d47d67a798547fd5",
+      "supplement": [
+        "Bodenarten-Weltmenue-Linux.txt",
+        "Speicherprobe-Linux.txt",
+        "Sammlung12-Linux.txt"
+      ],
+      "parallel": {
+        "Bodenarten-Weltmenue-Linux.txt": {
+          "platform": "Linux",
+          "code": "8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb",
+          "results": "dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e"
+        },
+        "Speicherprobe-Linux.txt": {
+          "platform": "Linux",
+          "code": "d2f709db2699e2f3ebf537b530495b7bcfad6d2b2ac073141087af69bce4a5cc",
+          "results": "e9751e506a5d552abb8eaeaee9b22f59fd3b262a8f62006ae6576621bfd74f04"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "2d5f436c78922770e595b97218809908eb4e1059c8f377cb375bc5d52e4c303b",
-  "results": "4802735c261220c18a6c1b87c197f6169a5c1a2927acba76d47d67a798547fd5",
+  "code": "c60e91cb862611effdd04c347a7eabf60e08758e228d0ad51d609cd6f67a9860",
+  "results": "b5bf1297efad97a57ee09a58c062293061c6604fb61cd06f0308a13b4652b87b",
   "supplement": [
-    "Bodenarten-Weltmenue-Linux.txt",
-    "Speicherprobe-Linux.txt",
-    "Sammlung12-Linux.txt"
-  ],
-  "parallel": {
-    "Bodenarten-Weltmenue-Linux.txt": {
-      "platform": "Linux",
-      "code": "8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb",
-      "results": "dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e"
-    },
-    "Speicherprobe-Linux.txt": {
-      "platform": "Linux",
-      "code": "d2f709db2699e2f3ebf537b530495b7bcfad6d2b2ac073141087af69bce4a5cc",
-      "results": "e9751e506a5d552abb8eaeaee9b22f59fd3b262a8f62006ae6576621bfd74f04"
-    }
-  }
+    "Wildkueche-Linux.txt"
+  ]
 }
