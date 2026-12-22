@@ -1787,7 +1787,7 @@ Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts
 >
 > **Wie treffe ich jemanden?** · Plaudern und Schenken gehen nur, wenn ihr euch begegnet. Draußen darfst du höchstens drei Meter entfernt stehen. Ist die Person zu Hause, gehst du an ihre Haustür, solange dort Licht brennt. **Hingehen** schickt deine Figur dorthin, wo die Person bei deiner Ankunft sein wird. Ist sie bis dahin schon schlafen gegangen, sagt dir das Spiel das vorher. Bist du angekommen, öffnet sich das Fenster wieder bei der Person.
 >
-> **Plaudern** · Mit jeder Person kannst du einmal am Tag plaudern. Jedes Gespräch bringt 12 Punkte. Die Person erzählt vom Wetter, von der nächsten Dorfschau, von deinen Beeten, von ihren Einkäufen bei dir oder von dem, worauf sie sich in dieser Jahreszeit freut. Das ist oft ein guter Hinweis auf ein Lieblingsgeschenk. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) wählt bei **Bloom Social** mit **Entscheidung** und **Auftrag nach Zustimmung** das Modell eine der passenden Zeilen. **Nicht warten** nimmt sofort die übliche Zeile. Die Punkte bleiben dieselben.
+> **Plaudern** · Mit jeder Person kannst du einmal am Tag plaudern. Jedes Gespräch bringt 12 Punkte. Auf einem [Jahreszeitenfest](#was-ist-im-dorf-los) zählt es doppelt, solange die Person mitfeiert. Die Person erzählt vom Wetter, von der nächsten Dorfschau, von deinen Beeten, von ihren Einkäufen bei dir oder von dem, worauf sie sich in dieser Jahreszeit freut. Das ist oft ein guter Hinweis auf ein Lieblingsgeschenk. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) wählt bei **Bloom Social** mit **Entscheidung** und **Auftrag nach Zustimmung** das Modell eine der passenden Zeilen. **Nicht warten** nimmt sofort die übliche Zeile. Die Punkte bleiben dieselben.
 >
 > **Schenken** · Unten im Fenster wählst du mit **‹** und **›** ein eigenes Erzeugnis aus dem Hoflager und dann **Schenken**. Jede Person hat fünf Lieblingsgeschenke. Ein Lieblingsgeschenk bringt 45 Punkte und je Güte 5 mehr. Verwandte Ware bringt 20 Punkte und je Güte 5 mehr, alles andere 10. Was die Person nicht mag, kostet 20 Punkte. Am Geburtstag zählt ein gutes Geschenk dreifach. Je Person geht ein Geschenk am Tag und zwei in sieben Tagen. Das Geburtstagsgeschenk zählt dabei nicht mit. Das Stück zählt in deiner Abrechnung als Eigenverbrauch, deine Kasse bleibt gleich.
 >
@@ -1801,7 +1801,7 @@ Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts
 > | Enge Freundschaft | 600 | Plaudern senkt deine Müdigkeit um 3 Prozentpunkte |
 > | Herzensfreundschaft | 900 | Zu jeder Jahreszeit zwei Saatportionen |
 >
-> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag. Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
+> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag, und am Geburtstag selbst nennt ihn auch **Der Talbote** (Taste **J**). Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

@@ -59,6 +59,48 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
     }  // ↳ Ende von Decisions
     static MindAnswer Ask(Valley v,BloomTicket t,Picker model)=>v.Brain.AskLocal(t,new(true),new(.1,4096,512,.1),service:new MindService(model)).GetAwaiter().GetResult();  // ↳ Fragt das künstliche Modell.
 
+    // Dorffeste und Geburtstag im Talboten (BP-058.15 und BP-058.17 mit BP-088.01) auf einem neuen Hof mit Dorfleben. Am
+    // Markttag zählt ein Gespräch einfach, am Frühlingsfest auf dem Festplatz doppelt, vor Festbeginn einfach. Ein bekannter
+    // Geburtstag steht im Talboten hinter einem Termin heute oder anstelle von Ort und Zeit eines späteren Termins.
+    static (int Feast,int Market) Festival()  // ↳ Punkte am Fest und am Markttag.
+    {  // ↳ Beginn von Festival
+        Valley Farm(int market){  // ↳ Neuer Hof mit genau einem geplanten Markttag.
+            var v=Valley.NewFarm(7,"Probe",false);v.BeginObserving();  // ↳ Dieselbe Welt wie in der Probe des Dorfkalenders.
+            Check(v.VillageLife&&v.LeadEvents(true).Ok&&v.ScheduleEvent("markttag",market).Ok,$"Markttag an Tag {market}");  // ↳ Ohne Dorfrat gilt nur dieser Termin.
+            Prime(v,2,Valley.FriendSteps[1]);  // ↳ Der Geburtstag von Haushalt 2 ist bekannt.
+            return v;  // ↳ Hof am ersten Tag.
+        }  // ↳ Ende von Farm
+        void At(Valley v,int minute){Check(v.F.Minutes<=minute,$"Uhrzeit {v.F.Minutes} nach {minute}");v.Advance((minute-v.F.Minutes)/Valley.ClockRate);}  // ↳ Zeitsprung in Spielminuten.
+        var probe=Valley.NewFarm(7,"Probe",false);var (season,date)=probe.Birthday(2);  // ↳ Geburtstag im ersten Frühling.
+        int birthday=probe.F.Day+date-probe.F.Date;  // ↳ Spieltag des Geburtstags.
+        Check(season==probe.F.Season&&birthday>=probe.F.Day+Valley.EventLead,$"Geburtstag im ersten Frühling · Tag {birthday}");  // ↳ Früh genug, um davor einen Markttag zu planen.
+        // Markttag am Geburtstag: Der Geburtstag folgt Ort und Zeit, das Gespräch am Markt zählt einfach.
+        var v=Farm(birthday);Sleep(v,birthday-v.F.Day);  // ↳ Morgen des Geburtstags.
+        string name=v.S.People[2].Name;var (head,detail)=v.EventHeadline();  // ↳ Name und Termin des Tages.
+        Check(v.BirthdayToday(2)&&v.EventToday?.Key=="markttag"&&v.VillageHeadline()==(head,$"{detail} · {name} hat Geburtstag","events")&&  // ↳ Termin heute mit Geburtstag.
+            v.Edition().Contains(v.VillageLine()),"Talbote am Markttag mit Geburtstag · "+v.VillageLine());  // ↳ Im Talboten des Kerns.
+        At(v,600);var buyer=v.Buyers.FirstOrDefault(v.AtEvent);  // ↳ Vormittags am Markt.
+        Check(buyer!=null,"Haushalt am Markttag");Meet(v,buyer!.Id);int before=v.FriendPoints(buyer.Id);  // ↳ Begegnung am Marktstand.
+        Check(!v.FeastTalk(buyer.Id)&&v.Chat(buyer.Id).Ok&&v.FriendPoints(buyer.Id)-before==Valley.FriendTalk,"Markttag zählt einfach");  // ↳ Nur Feste zählen doppelt.
+        int market=v.FriendPoints(buyer.Id)-before;  // ↳ Punkte am Markttag.
+        // Frühlingsfest am Schautag: vor Festbeginn einfach, auf dem Festplatz doppelt, mit eigener Zeile zum Fest.
+        var fest=v.NextFestival(v.F.Day);Check(fest!=null&&fest.Spec.Fixed,"Fest im Kalender");  // ↳ Das nächste Jahreszeitenfest.
+        Sleep(v,fest!.Start-v.F.Day);At(v,600);  // ↳ Vormittag des Schautags.
+        Check(v.EventToday?.Key==fest.Key&&v.Buyers.All(a=>!v.FeastTalk(a.Id)&&v.ChatGain(a.Id)==Valley.FriendTalk),"Vor Festbeginn zählt ein Gespräch einfach");  // ↳ Noch niemand auf dem Festplatz.
+        At(v,930);var guest=v.Buyers.FirstOrDefault(v.AtEvent);  // ↳ Nachmittags auf dem Fest.
+        Check(guest!=null,"Haushalt beim Fest");Meet(v,guest!.Id);before=v.FriendPoints(guest.Id);  // ↳ Begegnung auf dem Festplatz.
+        Check(v.FeastTalk(guest.Id)&&v.ChatGain(guest.Id)==2*Valley.FriendTalk&&  // ↳ Doppelte Punkte am Fest.
+            v.ChatLines(guest.Id).Any(l=>l.Id=="feast"&&l.Text==$"Schön, dass du zum {fest.Name} gekommen bist!"),"Zeile zum Fest");  // ↳ Eigene Zeile zum Fest.
+        Check(v.Chat(guest.Id) is {Ok:true} party&&party.Message.Contains($"+{2*Valley.FriendTalk} Freundschaft am Fest",StringComparison.Ordinal)&&  // ↳ Meldung nennt den Anlass.
+            v.FriendPoints(guest.Id)-before==2*Valley.FriendTalk&&v.ChatBlock(guest.Id)!="","Gespräch am Fest · "+v.Friendship(guest.Id).Line);  // ↳ Punkte gutgeschrieben.
+        int feast=v.FriendPoints(guest.Id)-before;  // ↳ Punkte am Fest.
+        // Markttag zwei Tage nach dem Geburtstag: Der Geburtstag ersetzt Ort und Zeit, der Verweis bleibt beim Kalender.
+        var later=Farm(birthday+2);Sleep(later,birthday-later.F.Day);  // ↳ Morgen des Geburtstags.
+        Check(later.EventToday==null&&later.EventHeadline().Head=="Dorfleben · In 2 Tagen Markttag"&&  // ↳ Späterer Termin.
+            later.VillageHeadline()==("Dorfleben · In 2 Tagen Markttag",$"Heute hat {name} Geburtstag","events"),"Talbote mit späterem Termin · "+later.VillageLine());  // ↳ Geburtstag statt Ort und Zeit.
+        return (feast,market);  // ↳ Zahlen für die Ergebniszeile.
+    }  // ↳ Ende von Festival
+
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
         // Datentabelle: vier vollständige Karten, verschiedene Geburtstage, Abneigungen ohne Widerspruch zu Lieblingswaren.
@@ -200,7 +242,10 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Sleep(w);  // ↳ Tag 5, der Geburtstag.
         w.Observe();  // ↳ Hofpost am Morgen.
         Check(w.Notices.Any(n=>n.Path=="friends"&&n.Text==$"Heute hat {name} Geburtstag. Ein Geschenk zählt heute dreifach.")&&w.BirthdayToday(2)&&  // ↳ Erinnerung am Tag selbst.
-            w.BirthdayChild()==w.S.People[2]&&w.BirthdayLine()==$"Heute hat {name} Geburtstag","Geburtstag in Hofpost und Talbote");  // ↳ Zeile für den Talboten.
+            w.BirthdayChild()==w.S.People[2]&&w.VillageHeadline()==($"Dorfleben · Heute hat {name} Geburtstag","Ein Geschenk zählt heute dreifach","friends")&&  // ↳ Ohne Termin steht der Geburtstag allein.
+            w.Edition().Contains(w.VillageLine()),"Geburtstag in Hofpost und Talbote");  // ↳ Dieselbe Zeile im Talboten des Kerns.
+        var stranger=Valley.Create(263);Sleep(stranger,4);  // ↳ Derselbe Geburtstag ohne jeden Kontakt.
+        Check(stranger.BirthdayToday(2)&&stranger.VillageLine()==""&&!stranger.Edition().Any(l=>l.Contains("Geburtstag",StringComparison.Ordinal)),"Unbekannter Geburtstag fehlt im Talboten");  // ↳ Erst ab Stufe 1 bekannt.
         Meet(w,2);  // ↳ Begegnung am Geburtstag.
         var egg=LotOf(w,"egg");  // ↳ Eier der Güte Premium.
         int party=(Valley.GiftLoved+2*Valley.GiftGrade)*Valley.GiftBirthday;  // ↳ Dreifache Punkte für eine Lieblingsware der besten Güte.
@@ -263,10 +308,12 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             Check(rejected,"Gegenprobe "+what);refused++;  // ↳ Die Prüfung erkennt den Fehler.
         }  // ↳ Ende der Gegenproben
         Check(FarmFixtures.Reload(Valley.Create(9)).S.Friends==null,"Hof ohne Freundschaft lädt ohne Speicherteil");  // ↳ Ältere Höfe bleiben unverändert.
+        var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
             $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked}, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
+            $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten · "+  // ↳ Feste und Talbote.
             $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt");  // ↳ Geschäft und Speicherstand.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FriendTests

@@ -317,14 +317,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581);  // ↳ Ruft Side auf
         int y=231;  // ↳ Initialisiert y mit 231
         string market=V.MarketLine();  // ↳ Börsenzeile, leer ohne laufende Börse (BP-066.11).
-        var village=V.EventHeadline();  // ↳ Termin im Dorf als Kopf und Ort, leer ohne Termin (BP-088.01).
+        var village=V.VillageHeadline();  // ↳ Termin im Dorf als Kopf und Ort (BP-088.01), dazu ein bekannter Geburtstag (BP-058.17), leer ohne beides.
+        bool birthday=village.Panel=="friends";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag.
         foreach(var line in V.Edition()){  // ↳ Verarbeitet jedes line aus V.Edition()
             if(market!=""&&line==market){  // ↳ Die Börsenzeile führt als Verweis zur Börse, der Anlass steht darunter.
                 LinkButton(Left,y-13,Span,27,V.MarketIndexLine,()=>App.Open("boerse"),size:16,control:"Börse im Tal",advice:"Kurse, Talindex und Marktmeldungen");  // ↳ Talindex mit Änderung zum Vortag.
                 T(V.MarketLead,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Anlass in einer Zeile, zu lange Texte werden gekürzt.
             }  // ↳ Ende der Börsenzeile
             if(village.Head!=""&&line==$"{village.Head} {village.Detail}"){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
-                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,()=>App.Open("events"),size:16,control:"Dorfkalender",advice:"Feste, Markttage und Besuche im Dorf");  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
+                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
+                    control:birthday?"Talbote Geburtstag":"Dorfkalender",advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
                 T(village.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Ort und Zeiten in einer Zeile.
             }  // ↳ Ende der Zeile zum Dorfleben
             Hint(line,Left,y,Span,Ink,16,20);y+=49;  // ↳ Ruft Hint auf

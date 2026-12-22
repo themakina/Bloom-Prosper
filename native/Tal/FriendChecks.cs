@@ -8,7 +8,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
     // die Wahl der Person, gesperrtes Plaudern und Schenken ohne Begegnung, „Hingehen“ mit Wiederöffnen bei der Person,
     // Plaudern über die Hauptschaltfläche, die Personenkarte mit Hingehen, Plaudern und Freundschaft, ein Geschenk aus dem
     // Hoflager mit Buchung wie Eigenverbrauch, der Brief der ersten Stufe in der Hofpost mit dem Weg zur Person, die
-    // Modellwahl unter erlaubten Zeilen und „Nicht warten“. Ansehen ohne Handlung ändert den Hof nicht.
+    // Modellwahl unter erlaubten Zeilen und „Nicht warten“, zuletzt der Weg vom Talboten zur Person mit Geburtstag. Ansehen
+    // ohne Handlung ändert den Hof nicht.
     IEnumerable<int> FriendChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Freundschaft";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof ohne Freundschaften.
@@ -133,8 +134,21 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Freundschafte
         Must(!Ui.FriendAsking&&held.Stopped&&V.TalkedToday(2)&&V.Friendship(2).Line==native?.Text&&V.FriendPoints(2)==Valley.FriendTalk,"Nicht warten nutzt die Kernregel");  // ↳ Zeile der festen Regel.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Ui.EndProbe();Must(V.ConfigureMind("relations",new(Assistance.Classic)).Ok,"Bloom Social zurück");  // ↳ Zurück zur Grundeinstellung.
+
+        // Talbote (BP-058.17): Ein bekannter Geburtstag ohne Termin im Dorfkalender steht als eigene Zeile und führt zur Person.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Frischer Hof ohne Dorfkalender.
+        V.S.Friends=new();V.S.Friends.People.Add(new Friend{Id=2,Points=Valley.FriendSteps[1],Reached=1,Contact=V.F.Day});  // ↳ Hanna auf Stufe 1, ihr Geburtstag ist bekannt.
+        for(int i=0;i<60&&!V.BirthdayToday(2);i++)Must(V.Finish().Ok,"Tagesabschluss bis zum Geburtstag");  // ↳ Bis zu Hannas Geburtstag.
+        Open("paper");yield return 0;yield return 0;  // ↳ Der Talbote.
+        var paper=V.VillageHeadline();  // ↳ Zeile zum Dorfleben aus dem Kern.
+        Must(V.BirthdayToday(2)&&paper.Panel=="friends"&&paper.Head.EndsWith(V.S.People[2].Name+" Geburtstag",StringComparison.Ordinal)&&Ui.HasAction("Talbote Geburtstag"),  // ↳ Verweis im Talboten.
+            "Talbote nennt den Geburtstag · "+paper.Head);  // ↳ Nennt die Zeile.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Talbote mit der Zeile zum Geburtstag.
+        Hit("Talbote Geburtstag");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
+        Must(Panel=="friends"&&Ui.FriendPick==2,"Talbote führt zur Person mit Geburtstag");  // ↳ Freundschaftsseite bei Hanna.
+        Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK FREUNDE IM DORF · Hofsuche, Personenkarte und Hofpost führen hinein, die Zeit steht im Fenster · Hingehen öffnet das Fenster bei der Person nach {tries} Weg"+(tries==1?"":"en")+" · "+  // ↳ Meldet das Ergebnis.
-            $"Plaudern im Fenster und aus der Personenkarte, Geschenk wie Eigenverbrauch mit Brief der ersten Stufe · Modellwahl unter {offered} erlaubten Zeilen, Nicht warten mit der Kernregel · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Plaudern im Fenster und aus der Personenkarte, Geschenk wie Eigenverbrauch mit Brief der ersten Stufe, Talbote führt zum Geburtstag · Modellwahl unter {offered} erlaubten Zeilen, Nicht warten mit der Kernregel · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von FriendChecks
 }  // ↳ Ende von Main

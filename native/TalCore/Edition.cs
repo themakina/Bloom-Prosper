@@ -7,7 +7,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IEnumerable<string> Edition(){  // ↳ Definiert Edition mit Rückgabetyp IEnumerable<string>
         string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
         string season=SeasonHeadline();  // ↳ Am ersten Tag einer Jahreszeit eine eigene Zeile unter der Wetterlage (BP-103.18).
-        string village=EventLine();  // ↳ Termin im Dorfkalender heute oder in den nächsten drei Tagen (BP-088).
+        string village=VillageLine();  // ↳ Termin im Dorfkalender heute oder in den nächsten drei Tagen (BP-088) und ein bekannter Geburtstag (BP-058.17).
         if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
         if(season!="")yield return season;  // ↳ Der Anfang der Jahreszeit steht unter einer Wetterwarnung.
         if(village!="")yield return village;  // ↳ Das Dorfleben steht unter einer Wetterwarnung.

@@ -146,7 +146,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
             advice:"Die Hoffigur geht dorthin, wo die Person bei Ankunft ist. Dort öffnet sich dieses Fenster wieder.");  // ↳ Erklärt den Weg.
         if(asking)Button(Left+117,676,113,40,"Nicht warten",SettleFriend,size:16,control:"Freundschaft sofort",advice:"Die Person antwortet sofort mit der Zeile der festen Regel.");  // ↳ Beendet die Modellwahl.
         else Button(Left+117,676,113,40,"Plaudern",()=>StartChat(id),blocked:V.ChatBlock(id) is {Length:>0} chat?chat:null,primary:true,size:16,control:"Freundschaft plaudern",  // ↳ Gespräch nach der Regel des Kerns.
-            advice:$"Einmal am Tag, {Valley.FriendTalk} Punkte. Freundschaft ändert keine Preise, Gebote oder Vertrauen.");  // ↳ Erklärt Punkte und Grenzen.
+            advice:$"Einmal am Tag, {V.ChatGain(id)} Punkte{(V.FeastTalk(id)?" am Fest":"")}. Freundschaft ändert keine Preise, Gebote oder Vertrauen.");  // ↳ Erklärt Punkte und Grenzen, am Fest doppelt.
         string? giftBlock=count==0?"Im Hoflager liegen keine eigenen Erzeugnisse.":V.GiftBlock(id) is {Length:>0} person?person:  // ↳ Erst Person, dann Ware.
             friendGifts[friendGift].Block is {Length:>0} lot?lot:null;  // ↳ Sperrgrund der Charge.
         Button(Left+234,676,113,40,"Schenken",()=>GiveFriendGift(id),blocked:giftBlock,size:16,control:"Freundschaft schenken",  // ↳ Bucht genau die gezeigte Charge.

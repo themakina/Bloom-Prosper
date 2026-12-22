@@ -141,7 +141,18 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         for(int id=2;id<=5;id++)if(BirthdayToday(id))return S.People[id];  // ↳ Höchstens eine Person je Tag
         return null;  // ↳ Heute hat niemand Geburtstag
     }  // ↳ Ende von BirthdayChild
-    public string BirthdayLine()=>BirthdayChild() is {} a?$"Heute hat {a.Name} Geburtstag":"";  // ↳ Zeile für den Talboten, leer ohne Geburtstag
+    // Zeile zum Dorfleben im Talboten (BP-058.17 mit BP-088.01): der nächste Termin aus dem Dorfkalender und ein bekannter
+    // Geburtstag. Ohne Termin steht der Geburtstag allein und führt zu den Freunden im Dorf. Mit Termin bleibt der Verweis
+    // beim Dorfkalender, der Geburtstag folgt Ort und Zeit eines Termins heute oder ersetzt sie bei einem späteren Termin.
+    public (string Head,string Detail,string Panel) VillageHeadline(){  // ↳ Kopf, zweite Zeile und Ziel des Verweises
+        var (head,detail)=EventHeadline();  // ↳ Termin heute oder in den nächsten drei Tagen, sonst leer
+        string? name=BirthdayChild() is {} a&&FriendLevel(a.Id)>=1?a.Name:null;  // ↳ Nur ein bekannter Geburtstag wie in der Hofpost
+        if(head=="")return name==null?("","",""):($"Dorfleben · Heute hat {name} Geburtstag","Ein Geschenk zählt heute dreifach","friends");  // ↳ Geburtstag allein
+        if(name==null)return (head,detail,"events");  // ↳ Termin allein
+        return (head,EventToday!=null?$"{detail} · {name} hat Geburtstag":$"Heute hat {name} Geburtstag","events");  // ↳ Termin heute mit Geburtstag dahinter, späterer Termin mit Geburtstag statt Ort
+    }  // ↳ Ende von VillageHeadline
+    // Dieselbe Zeile in einem Stück für den Talboten im Kern, "" ohne Termin und ohne bekannten Geburtstag.
+    public string VillageLine()=>VillageHeadline() is {Head.Length:>0} line?$"{line.Head} {line.Detail}":"";  // ↳ Kopf und zweite Zeile mit Leerzeichen
     // Hofpost am Morgen: bekannte Geburtstage heute und morgen. Bekannt ist ein Geburtstag ab Stufe 1.
     internal IEnumerable<(string Text,int Site)> FriendNews(){  // ↳ Meldungen zum Geburtstag für die Hofpost, mit dem Wohnhaus als Ort
         int length=F.Options.Length;  // ↳ Länge der Jahreszeit
@@ -202,6 +213,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         void Add(string key,string? text){if(text is {Length:>0 and <=FriendLineLength})lines.Add(new(key,text));}  // ↳ Nur vorhandene Zeilen passender Länge
         if(BirthdayToday(id))Add("birthday","Heute habe ich Geburtstag. Schön, dass du an mich denkst.");  // ↳ Am Geburtstag zuerst
         if(f is not {Contact:>0})Add("hello","Schön, dich kennenzulernen. "+card.Hello);  // ↳ Vorstellung beim ersten Gespräch
+        if(FeastTalk(id))Add("feast",$"Schön, dass du zum {EventToday!.Name} gekommen bist!");  // ↳ Auf dem Fest, alle vier Festnamen stehen mit „zum“
         Add("weather",WeatherTalk());  // ↳ Wetter heute und morgen
         Add("show",ShowTalk());  // ↳ Dorfschau in den nächsten Tagen
         if(PatronOf(id) is {} patron)Add("patron",PatronTalk(patron));  // ↳ Einkäufe beim Hof aus dem Kundenbuch
@@ -211,10 +223,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(level>=3)Add("story",card.Stories[Math.Min(level,5)-3]);  // ↳ Persönliche Geschichte ab Freundschaft
         return lines;  // ↳ Liefert die erlaubten Zeilen
     }  // ↳ Ende von ChatLines
-    // Kernregel: Geburtstag und Vorstellung gehen vor, sonst wechselt das Thema von Tag zu Tag fest.
+    // Kernregel: Geburtstag, Vorstellung und Fest gehen vor, sonst wechselt das Thema von Tag zu Tag fest.
     public ChatLine? NativeChat(int id,IReadOnlyList<ChatLine> lines){  // ↳ Zeile der Kernregel
         if(lines.Count==0)return null;  // ↳ Ohne Zeilen kein Gespräch
-        if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello") is {} first)return first;  // ↳ Besondere Anlässe zuerst
+        if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello" or "feast") is {} first)return first;  // ↳ Besondere Anlässe zuerst, in dieser Folge
         return lines[(int)(Mix(S.Seed,unchecked(F.Day*31+id))%(uint)lines.Count)];  // ↳ Festes Tagesthema je Person und Spielstand
     }  // ↳ Ende von NativeChat
     string WeatherTalk(){  // ↳ Wetter heute und Ansage für morgen
@@ -268,6 +280,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     }  // ↳ Ende von TipTalk
 
     // Plaudern: einmal am Tag bei echter Begegnung. Die Punkte hängen nicht von der Zeile ab, auch nicht bei einer Modellwahl.
+    // Am Jahreszeitenfest zählt ein Gespräch doppelt, solange die Person beim Fest ist (BP-058.15 mit BP-088.01).
+    public bool FeastTalk(int id)=>id is >=2 and <=5&&id<S.People.Count&&EventToday is {Spec.Fixed:true}&&AtEvent(S.People[id]);  // ↳ Nur feste Feste und nur dort, wo das Dorf feiert
+    public int ChatGain(int id)=>FeastTalk(id)?2*FriendTalk:FriendTalk;  // ↳ Punkte des nächsten Gesprächs mit dieser Person
     public string ChatBlock(int id){  // ↳ Grund gegen ein Gespräch, leer wenn möglich
         string meet=MeetBlock(id);  // ↳ Zuerst die Begegnung
         if(meet!="")return meet;  // ↳ Ohne Begegnung kein Gespräch
@@ -281,7 +296,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(said==null)return No("Diese Zeile passt gerade nicht. Bitte erneut plaudern.");  // ↳ Fremde Zeilen sind nicht erlaubt
         var f=Befriend(id);  // ↳ Speicherteil anlegen oder fortsetzen
         int before=f.Reached;  // ↳ Stufe vor dem Gespräch
-        Gain(f,FriendTalk);  // ↳ Feste Punkte je Gespräch
+        int gain=ChatGain(id);  // ↳ Feste Punkte je Gespräch, am Fest doppelt
+        Gain(f,gain);  // ↳ Schreibt die Punkte gut
         f.Talked=F.Day;f.Minute=Math.Clamp((int)(F.Minutes+1e-8),0,1439);f.Line=said.Text;  // ↳ Merkt Tag, Minute und Zeile
         string extra="";  // ↳ Weitere Folgen des Gesprächs
         if(before>=2&&TipTalk(id) is {} tip)extra+="   ·   "+tip;  // ↳ Ab Gute Nachbarschaft gibt es einen Tipp
@@ -291,7 +307,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         }  // ↳ Ende der Erholung
         extra+=Rewards(f,before)+SeasonGift(f);  // ↳ Briefe neuer Stufen und Saatgut zur Jahreszeit
         Revision++;  // ↳ Neuer Hofstand für Angebote und Anzeige
-        return Yes($"{Who(id)}: „{said.Text}“   ·   +{FriendTalk} Freundschaft"+extra);  // ↳ Meldet Zeile und Punkte
+        return Yes($"{Who(id)}: „{said.Text}“   ·   +{gain} Freundschaft"+(gain>FriendTalk?" am Fest":"")+extra);  // ↳ Meldet Zeile und Punkte, am Fest mit Anlass
     }  // ↳ Ende von Chat
     // Schreibt das Nachlassen fest, rechnet die neuen Punkte und hebt die Stufe. Liefert nichts, die Stufe steht im Eintrag.
     void Gain(Friend f,int delta){  // ↳ Gemeinsamer Punkteweg für Gespräch und Geschenk
