@@ -1707,10 +1707,13 @@ LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # �
 PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verdunstung gegen einen Hof ohne Gabe, Feuchte nach gleicher Wassergabe, Laden und Gegenproben im Linux-Kern", Bentonitspiel="Fenster Bodenarten, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
-# BP-046.03: Runder Mähpinsel im Zehn-Zentimeter-Raster. Kern und Pinselproben stammen aus demselben vollständigen Linux-Lauf.
-LOG.update(Maehspurkern="Maehspur-Linux", Maehspurspiel="Maehspur-Linux")  # ↳ Beide Belege gehören zum Lauf des runden Mähpinsels.
+# BP-046.03, BP-035.05 und BP-035.18: Runder Pinsel für Mähen, Abtragen und Rasensaat im Zehn-Zentimeter-Raster.
+# Kern, Pinselproben und die Zusatzprobe Regenmorgen stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Maehspurkern="Rasenpinsel-Linux", Maehspurspiel="Rasenpinsel-Linux")  # ↳ Beide Belege gehören zum Lauf des runden Pinsels.
+LOG.update(Rasenkern="Rasenpinsel-Linux", Rasenspiel="Rasenpinsel-Linux")  # ↳ Abtragen und Ansaat malen seit diesem Lauf mit derselben runden Spitze.
 PROBE_TYPES.update(Maehspurkern="Kern", Maehspurspiel="Spiel")  # ↳ Trennt Flächenrechnung und Speicherstand von der Bedienprobe.
-EVIDENCE.update(Maehspurkern="Kreisflächen Ø 1 bis 9 m in Zehntelmetern, gleiche Spur in beide Richtungen, Vorschau gleich Auftrag, Anteile je Meter, Arbeitszeit aus der Fläche, ungültiger Anteil, Laden, anteiliger Schnitt und ganze Meter wie bisher im Linux-Kern", Maehspurspiel="Runder Pinsel mit Fläche neben der Pinselgröße, Radierer, Blühsaum, Rücknahme, Auftrag mit gleicher Fläche und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Proben.
+EVIDENCE.update(Maehspurkern="Kreisflächen Ø 1 bis 9 m in Zehntelmetern, gleiche Spur in beide Richtungen, Vorschau gleich Auftrag, Anteile je Meter, Arbeitszeit aus der Fläche, ungültiger Anteil, Laden, anteiliger Schnitt und ganze Meter wie bisher im Linux-Kern", Maehspurspiel="Runder Pinsel mit Fläche neben der Pinselgröße, Radierer, Blühsaum, getrennte Striche über echte Mausereignisse, Rücknahme, Auftrag mit gleicher Fläche und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Proben.
+EVIDENCE.update(Rasenkern="Grasnarbe abgetragen und nach sechs Nächten kahl, Spielrasen nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat, Keimen bis zur geschlossenen Narbe, Tritt, Licht und dunkle Stellen, runde Spur Ø 3 m mit Mehrheit je Meter, Grenze 1.024 m² im Linux-Kern", Rasenspiel="Runder Wiesenpinsel mit Abtragen und Spielrasen über Mehr → Rasen mähen, Spur beim Wechsel der Betriebsart, Preis vor dem Klick, nach Laden gleich im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

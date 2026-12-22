@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...0ff893307ee5ec68da87c41fdf8980540ff4c94d44e97fdb6e9ac8d493501146) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/34bfb01c5e786803afdf483bd80cc4fb4bd5dfe7203851ae114522901d5794e2) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 664 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13505 |
+| Roslyn-Einträge | 4231 | 13510 |
 | Eigene Unterfunktions-IDs | 168 | 762 |
 | Themen mit eigener Untergliederung | 59 | 93 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 994, neu 9409, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 994, neu 9414, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,8 +20,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1287 | 127 | 123 / 249 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2371 | 160 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 219 | 25 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Valley | 551 / 2375 | 160 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Main | 113 / 218 | 25 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Runder Pinsel für Mähen, Abtragen und Rasensaat](https://github.com/themakina/Bloom-Prosper/blob/18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83/docs/Weitental2/Tests31/Rasenpinsel-Linux.txt) · [Spielcode 500ccad7cb5e](https://github.com/themakina/Bloom-Prosper/commit/500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401). Kreise Ø 1 bis 9 m mit 0,81 bis 63,61 m², Vorschau gleich Auftrag, angeschnittene Meter anteilig gemäht und nach dem Laden gleich. Abtragen und Spielrasen mit derselben Spur Ø 3 m ändern 8 von 11 berührten Metern, die sie mindestens zur Hälfte decken, die Saat kostet 2,40 €. Zwei getrennte Mähstriche über echte Mausereignisse. Kahle Erde bleibt in ganzen Metern, Windows und persönliche Abnahme offen.
 - [Mausblick, Hände und Werkzeug in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056/docs/Weitental2/Tests31/Sammlung7-Linux.txt) · [Spielcode 9a72f1294950](https://github.com/themakina/Bloom-Prosper/commit/9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c). Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster und Kameramenü mit Schalter im Fensterprofil. Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Bentonit auf sandigen Teilflächen](https://github.com/themakina/Bloom-Prosper/blob/83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056/docs/Weitental2/Tests31/Sammlung7-Linux.txt) · [Spielcode 9a72f1294950](https://github.com/themakina/Bloom-Prosper/commit/9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c). Beet über Sand und Lehm auf Hof @@HOF@@ an der Bodengrenze geteilt, Gabe ungeteilt, auf Lehm, ohne Mikroklima und ein zweites Mal gesperrt, 1 kg für 1,20 € nur auf 2 m² Sand, Verdunstung @@EV@@ statt @@CTL@@ gegenüber demselben Hof ohne Gabe, in @@B@@ von @@N@@ Nächten feuchter, Lehm unverändert, fünf abgelehnte Speicherteile. Im Spiel Fenster Bodenarten mit Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche. Ein Weg aus Inspektor oder Feuchtekarte, ein sichtbarer Boden, Windows und persönliche Abnahme bleiben offen.
 - [Schlauchwagen am Brunnen](https://github.com/themakina/Bloom-Prosper/blob/83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056/docs/Weitental2/Tests31/Sammlung7-Linux.txt) · [Spielcode 9a72f1294950](https://github.com/themakina/Bloom-Prosper/commit/9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c). Schlauchweg auf einer Prüfkarte mit 9 m freiem Weg erreichbar und 11 m Umweg bei 3 m Luftlinie nicht, schräge Schritte nur mit freien Schultern, Kauf einmal für 39 € im Anlagenbuch, auf Hof 263 zwei Beete in Reichweite und ein Beet hinter dem Landhaus mit 10,2 m Schlauchweg bei 8,6 m Luftlinie nicht, gleiches Wasser bei 3,3 m kürzerem Weg, drei Füllungen am großen Beet wie in Garten- und Morgenrunde, Speichern mitten in der Füllung, Mira ohne Schlauch, Dauerfrost und sechs abgelehnte Speicherteile. Im Spiel Brunnenkarte, Fenster mit Liste und Blättern, Kauf, Füllung am Beet, Hofsuche und Frosttag. Mira und Angestellte mit Schlauch, ein sichtbarer Schlauch, Windows und persönliche Abnahme bleiben offen.

@@ -234,7 +234,7 @@ kraut31|Core/Cultivation.cs|TalTests/HabitatTests.cs|Formkern|OK SCHNITTKRÄUTER
 maehpinsel31|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHPINSEL ·|CutTests
 maehspur31|TalCore/FieldBrush.cs|TalTests/HabitatTests.cs|Maehspurkern|OK MÄHSPUR ·|StrokeTests
 kontur31|Tal/FreeBeds.cs|Tal/GardenChecks.cs|Pinselspiel|OK BEETKONTUR ·|FormChecks
-pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Pinselspiel|OK PINSELWAHL ·|FormChecks
+pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Maehspurspiel|OK PINSELWAHL ·|FormChecks
 
 malen31|TalCore/FieldBrush.cs|Tal/SketchChecks.cs|Pinselspiel|OK MALEN ·|PaintChecks
 rund31|Tal/Sketch.cs|Tal/SketchChecks.cs|Maehspurspiel|OK RUNDPINSEL ·|PaintChecks
