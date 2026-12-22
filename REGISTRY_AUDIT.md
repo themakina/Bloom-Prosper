@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...06fe041c6fa8e9deeb10a11dac3411bd033ef6545e211908c0dd4263d233acaa) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/089652746f739fa32e5c6ccfdab845f1002da5e4cae17b20c7d79e822277b33f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 610 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 614 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 12593 |
+| Roslyn-Einträge | 4231 | 12635 |
 | Eigene Unterfunktions-IDs | 168 | 743 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 972, neu 8495, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 972, neu 8537, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1210 | 115 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2107 | 146 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1220 | 116 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2120 | 147 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 208 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Nachbarhöfe am Markt](https://github.com/themakina/Bloom-Prosper/blob/089652746f739fa32e5c6ccfdab845f1002da5e4cae17b20c7d79e822277b33f/docs/Weitental2/Tests31/Konkurrenz-Linux.txt) · [Spielcode 06fe041c6fa8](https://github.com/themakina/Bloom-Prosper/commit/06fe041c6fa8e9deeb10a11dac3411bd033ef6545e211908c0dd4263d233acaa). Im Kern drei Welten je 120 Tage neben einem Zwilling ohne Nachbarhöfe: gleiche Hofkasse, Wetter und Zufallsfolge, Saatgut aus eigener Kasse, nur Saisonkulturen des eigenen Sortiments, Lieferungen erhöhen das Marktangebot, Ausweichen vor überfüllter Ware, Lagern bei überfülltem Markt, Anhalten, Zulassen, ältere Spielstände, Bloom World und beschädigte Kassen. Im Spiel Fenster mit drei Karten, Breite aller Waren, Verweis aus der Börse, Schalter, Rückwege und Hofsuche. Keine Aussage zu Windows oder persönlicher Abnahme.
 - [Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0](https://github.com/themakina/Bloom-Prosper/blob/6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d/docs/Weitental2/Tests31/Sammlung3-Linux.txt) · [Spielcode 6cc5f3160ae4](https://github.com/themakina/Bloom-Prosper/commit/6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55). Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag ohne Befund P0 bis P2. Drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft laden wieder, der Gang ist zurückgenommen, Gießauftrag, Kasse, Wasser und Ware sind unverändert, die Hofpost meldet es einmal. Ohne die Übernahme scheitert das Laden. Ein Hof über zehn Spieljahre ließ sich im zehnten Jahr nicht mehr speichern, weil die Erfahrung einer Aushilfe über Stufe 3 ohne Grenze wuchs. Sie bleibt jetzt bei 1.000 je Fach, die Probe scheitert ohne diese Grenze. In Entwicklung auf main, Linux ohne Bildausgabe, Windows offen.
 - [Steuern auf den Hofgewinn](https://github.com/themakina/Bloom-Prosper/blob/6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d/docs/Weitental2/Tests31/Sammlung3-Linux.txt) · [Spielcode 6cc5f3160ae4](https://github.com/themakina/Bloom-Prosper/commit/6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55). Tarif 2026 mit Freibetrag, Bescheid mit Verlustvortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und ein gespielter Hof über zwei Jahre im Kern. Im Spiel Seite Steuern über Hofkasse und Hofsuche, Erklärung, Bescheid, Kassenstand, Ergebnisrechnung, Laden und Ende der Pflicht. Windows und persönliche Abnahme offen.
 - [Imkerei mit Bienenstand, Honig, Wachs und Kerzen](https://github.com/themakina/Bloom-Prosper/blob/6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d/docs/Weitental2/Tests31/Sammlung3-Linux.txt) · [Spielcode 6cc5f3160ae4](https://github.com/themakina/Bloom-Prosper/commit/6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55). Bau, Volkskauf am Stand, Durchsicht, Ernte mit Glaskosten, geteilte Tracht, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü und Kerzen aus eigenem Wachs im Kern. Im Spiel Bau über die Hofübersicht, Fenster am Stand, Weltmenü, Ernte, Kerzen ziehen, Hofsuche, Hilfe, Laden und Abgabe mit Rückfrage. Windows und persönliche Abnahme offen.

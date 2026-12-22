@@ -419,7 +419,7 @@ BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Kein 
 BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Kein Modellauftrag	–
 BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Kein Modellauftrag	–
 BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Kein Modellauftrag	–
-BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
+BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Indirekter Bezug	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
 BP-115.05	Ressourcenregister mit Integrationsquote	development	Bloom Development Center	Kein Modellauftrag	–
 BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–

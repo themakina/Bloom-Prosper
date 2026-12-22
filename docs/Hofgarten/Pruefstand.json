@@ -1880,12 +1880,20 @@
       "supplement": [
         "Sammlung2-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55",
+      "results": "6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d",
+      "supplement": [
+        "Sammlung3-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55",
-  "results": "6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d",
+  "code": "06fe041c6fa8e9deeb10a11dac3411bd033ef6545e211908c0dd4263d233acaa",
+  "results": "089652746f739fa32e5c6ccfdab845f1002da5e4cae17b20c7d79e822277b33f",
   "supplement": [
-    "Sammlung3-Linux.txt"
+    "Konkurrenz-Linux.txt"
   ]
 }
