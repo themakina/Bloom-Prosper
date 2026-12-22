@@ -198,7 +198,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-regenschatten")){foreach(var frame in RainChecks())yield return frame;yield break;}  // ↳ Prüft nur Dachmaße, Regenmesser und Regen am Ort im Hofatlas (BP-103.14).
         if(OS.GetCmdlineUserArgs().Contains("--tal-schlauchwagen")){foreach(var frame in HoseChecks())yield return frame;yield break;}  // ↳ Prüft nur Fenster, Kauf und Füllung am Beet des Schlauchwagens (BP-042.09).
         if(OS.GetCmdlineUserArgs().Contains("--tal-bentonit")){foreach(var frame in BentoniteChecks())yield return frame;yield break;}  // ↳ Prüft nur Bodenarten und Bentonit (BP-040.07).
-        if(OS.GetCmdlineUserArgs().Contains("--tal-umland")){foreach(var frame in OutskirtsChecks())yield return frame;yield break;}  // ↳ Prüft nur den Streifzug in Talwald und Talbach (BP-093.01).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-umland")){foreach(var frame in OutskirtsChecks())yield return frame;yield break;}  // ↳ Prüft nur den Streifzug in Talwald, Talbach und Talhang (BP-093.01, BP-093.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.

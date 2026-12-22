@@ -62,8 +62,8 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
 
     static void Catalogue(){  // ↳ Definiert die Aktion Catalogue
         var all=HonourBook.All;  // ↳ Initialisiert all mit HonourBook.All
-        Check(all.Count==125&&HonourBook.Tracks.Count==35&&HonourBook.Total==425&&all.Sum(h=>h.Points)==425&&  // ↳ Prüft „Umfang“ mit den Wertungen Nachbarschaft der Talgeschichte und Heimatkunde (BP-093.03).
-            all.Select(h=>h.Id).Distinct().Count()==125&&all.Select(h=>h.Title).Distinct().Count()==125,"Umfang");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(all.Count==126&&HonourBook.Tracks.Count==35&&HonourBook.Total==429&&all.Sum(h=>h.Points)==429&&  // ↳ Prüft „Umfang“ mit den Wertungen Nachbarschaft der Talgeschichte und Heimatkunde (BP-093.03, vier Stufen seit BP-093.04).
+            all.Select(h=>h.Id).Distinct().Count()==126&&all.Select(h=>h.Title).Distinct().Count()==126,"Umfang");  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var (key,tiers) in HonourBook.ByTrack){  // ↳ Setzt Catalogue fort
             Check(tiers.Length is >=2 and <=5,"Stufenzahl "+key);  // ↳ Prüft tiers.Length is >=2 and <=5
             for(int i=0;i<tiers.Length;i++)  // ↳ Wiederholt den Schritt, solange i<tiers.Length
@@ -73,7 +73,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // The highest tiers stay within what the valley really offers.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         int produce=Valley.Content.Goods.Keys.Count(k=>!Valley.Content.Recipe(k));  // ↳ Initialisiert produce mit Valley.Content.Goods.Keys.Count(k=>!Valley…
-        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==70,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie sechs Funde aus dem Umland (BP-093.01).
+        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==74,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie zehn Funde aus dem Umland (BP-093.01, vier vom Talhang seit BP-093.04).
         Check(HonourBook.ByTrack["land"][^1].Need==v.S.Land.Count(p=>p.Owner==0||p.Price>0),"Hofgröße und Flurkarte");  // ↳ Prüft „Hofgröße und Flurkarte“
         Check(HonourBook.ByTrack["stamm"][^1].Need==v.Buyers.Count()&&HonourBook.ByTrack["treue"][^1].Need==v.Buyers.Count(),"Haushalte");  // ↳ Prüft „Haushalte“
         var plants=Spec.All.Keys.Where(k=>Valley.Plannable(k)&&Chronicle.Facility(k)).ToArray();  // ↳ Planbare Anlagen der Wertung, auch Bienenstand und Offenstall außerhalb des Baumenüs.
@@ -90,11 +90,11 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // A new farm starts empty and the look into the book writes nothing.
         byte[] fresh=ValleyStore.Encode(v);  // ↳ Initialisiert fresh mit ValleyStore.Encode(v)
         var fame=v.Standing();  // ↳ Initialisiert fame mit v.Standing()
-        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:125}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
+        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:126}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
             v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&  // ↳ Ruft v.HonourTracks().All auf
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");  // ↳ Ruft v.RunningYear auf
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");  // ↳ Initialisiert way mit den eindeutigen Treffer aus v.Possibilities()
-        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 125 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
+        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 126 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
         Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne und Orte der Region geprüft");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
     }  // ↳ Ende von Catalogue
 

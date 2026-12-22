@@ -21,7 +21,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Village="native/TalTests/VillageTests.cs";  // ↳ Wohnhäuser und Gasthaus im Dorf.
     public const string Well="native/TalTests/GardenRunTests.cs";  // ↳ Brunnen als Wasserquelle der Gießrunde.
     public const string Frost="native/TalTests/FrostTests.cs";  // ↳ Blütenfrost auf blühfähigen Obstbäumen.
-    public const string Wild="native/TalTests/OutskirtsTests.cs";  // ↳ Funde aus Talwald und Talbach, Wildfische und die Gläser der Wildküche (BP-093).
+    public const string Wild="native/TalTests/OutskirtsTests.cs";  // ↳ Funde aus Talwald, Talbach und Talhang, Wildfische und die Gläser der Wildküche (BP-093).
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.

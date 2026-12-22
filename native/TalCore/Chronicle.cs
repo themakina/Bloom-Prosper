@@ -93,7 +93,7 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         // Erfüllte Anliegen der Talgeschichte (BP-094.14). Ein Anliegen bleibt erfüllt, die Zahl wächst nur.
         new("anliegen","Nachbarschaft","Anliegen","Anliegen"),  // ↳ Zählt erfüllte Anliegen aller Kapitel.
         // Entdeckte Orte der Geschichte der Region (BP-093.03). Ein entdeckter Ort bleibt im Buch, die Zahl wächst nur.
-        new("region","Heimatkunde","Orte","Ort")  // ↳ Zählt entdeckte Orte im Talwald und am Talbach.
+        new("region","Heimatkunde","Orte","Ort")  // ↳ Zählt entdeckte Orte in Talwald, Talbach und Talhang.
     ];  // ↳ Ergänzt das Feld Tracks
     // Size of the catalogue in the versions whose saves did not record it yet.
     public const int Early=82;  // ↳ Initialisiert Early mit 82

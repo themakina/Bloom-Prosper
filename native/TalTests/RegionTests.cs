@@ -1,10 +1,11 @@
 using Bloom;  // ↳ Nutzt Ergebnisse und Begriffe des Kerns.
 namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
-// BP-093.03 · Geschichte der Region. Geprüft werden der Katalog der acht Orte mit Startprüfung, Hinweisen und Wertung,
-// eine feste Folge von vierzehn Streifzügen über sechs Frühlingstage, Sommer und Herbst mit je höchstens einem Ort,
-// Jahreszeiten und Schwellen, Hofpost, Hofchronik und drei Auszeichnungen, Speichern und Laden ohne doppelte Belohnung,
+// BP-093.03 · Geschichte der Region. Geprüft werden der Katalog der elf Orte mit Startprüfung, Hinweisen und Wertung,
+// eine feste Folge von Streifzügen über sechs Frühlingstage, Sommer, Herbst und Winter mit je höchstens einem Ort,
+// Jahreszeiten und Schwellen, Hofpost, Hofchronik und vier Auszeichnungen, Speichern und Laden ohne doppelte Belohnung,
 // ältere Spielstände und falsche Speicherteile. Alle Höfe entstehen aus Seed 263 wie in der Probe des Umlands.
+// BP-093.04 · Die drei Orte am Talhang folgen im Herbst und Winter auf die acht Orte von Wald und Bach.
 public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
 {  // ↳ Beginn von RegionTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Geschichte der Region · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -21,7 +22,7 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
     }  // ↳ Ende von Season
     // Ein Streifzug wie im Spiel: Vorschau, Start, Rückkehr und Heimweg. Prüft die Vorhersage, höchstens einen neuen Ort,
     // Hofpost, Hofchronik und Laden danach. Liefert den geladenen Hof und den Schlüssel des neuen Orts oder "".
-    static (Valley V,string Key) Trip(Valley v,string place){  // ↳ place ist Talwald oder Talbach.
+    static (Valley V,string Key) Trip(Valley v,string place){  // ↳ place ist Talwald, Talbach oder Talhang.
         var quote=v.PreviewForay(place);int trip=(v.S.Outskirts?.Trips??0)+1;Check(quote.Ok,$"Streifzug {trip} · {quote.Problem}");  // ↳ Der Gang ist möglich.
         string due=v.RegionDue(place,trip)?.Key??"";var known=v.RegionFound().Select(e=>e.Find.Key).ToHashSet();  // ↳ Vorhersage und entdeckte Orte davor.
         int notes=v.Notices.Count(n=>n.Path==RegionHistory.Path);  // ↳ Meldungen zur Geschichte davor.
@@ -43,19 +44,21 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
-        // Katalog: acht Orte, je vier im Talwald und am Talbach, Schwellen steigen je Ort, Texte passen in Chronik und Fenster.
+        // Katalog: elf Orte, je vier im Talwald und am Talbach, drei am Talhang, Schwellen steigen je Ort, Texte passen in Chronik und Fenster.
         var finds=RegionHistory.Finds;  // ↳ Feste Daten.
-        Check(finds.Length==8&&finds.Count(r=>r.Place==Outskirts.Forest)==4&&finds.Count(r=>r.Place==Outskirts.Brook)==4&&finds.Select(r=>r.Key).Distinct().Count()==8&&  // ↳ Umfang.
+        Check(finds.Length==11&&finds.Count(r=>r.Place==Outskirts.Forest)==4&&finds.Count(r=>r.Place==Outskirts.Brook)==4&&finds.Count(r=>r.Place==Outskirts.Hill)==3&&  // ↳ Umfang je Ort.
+            finds.Select(r=>r.Key).Distinct().Count()==11&&  // ↳ Eindeutige Schlüssel.
             finds.All(r=>RegionHistory.Find(r.Key)==r&&r.Seasons.All(s=>s is >=0 and <=3)&&r.Brief.Length<=48&&r.Story.Length<=150&&r.Story.EndsWith('.')&&  // ↳ Zugriff und Längen.
                 $"{r.Where} · {r.Brief} · {r.Owner}.".Length<=100&&r.Owner.StartsWith("Eigentum de",StringComparison.Ordinal))&&RegionHistory.Find("mond")==null,"Katalog");  // ↳ Chronikzeile höchstens 100 Zeichen.
-        foreach(var place in new[]{Outskirts.Forest,Outskirts.Brook}){  // ↳ Je Ort steigende Schwellen.
+        foreach(var place in new[]{Outskirts.Forest,Outskirts.Brook,Outskirts.Hill}){  // ↳ Je Ort steigende Schwellen.
             var row=finds.Where(r=>r.Place==place).Select(r=>r.Trips).ToArray();  // ↳ Schwellen in Katalogfolge.
             Check(row.Zip(row.Skip(1)).All(p=>p.First<p.Second),"Schwellen "+place);  // ↳ Streng steigend.
         }  // ↳ Ende von Schleife über Orte
         Check(RegionHistory.Hint(RegionHistory.Find("grenzstein")!)=="Talwald   ·   nur im Winter und Frühling"&&RegionHistory.Hint(RegionHistory.Find("flurkreuz")!)=="Talwald   ·   bei den ersten Streifzügen"&&  // ↳ Hinweise ohne Namen.
-            RegionHistory.Hint(RegionHistory.Find("fischerhuette")!)=="Talbach   ·   nach vielen Streifzügen","Hinweise");  // ↳ Jahreszeit oder Erfahrung.
+            RegionHistory.Hint(RegionHistory.Find("fischerhuette")!)=="Talbach   ·   nach vielen Streifzügen"&&RegionHistory.Hint(RegionHistory.Find("aussichtsbank")!)=="Talhang   ·   bei den ersten Streifzügen"&&  // ↳ Jahreszeit oder Erfahrung.
+            RegionHistory.Hint(RegionHistory.Find("huegelgrab")!)=="Talhang   ·   nur im Winter und Frühling","Hinweise");  // ↳ Das Hügelgrab nur ohne hohes Gras.
         var tiers=HonourBook.ByTrack["region"];  // ↳ Wertung Heimatkunde.
-        Check(tiers.Select(t=>(int)t.Need).SequenceEqual([1,4,8])&&tiers[^1].Need==finds.Length&&tiers.Sum(t=>t.Points)==7&&tiers[0].Track.Name==RegionHistory.Kind,"Wertung Heimatkunde");  // ↳ Höchste Stufe sind alle acht Orte.
+        Check(tiers.Select(t=>(int)t.Need).SequenceEqual([1,4,8,11])&&tiers[^1].Need==finds.Length&&tiers.Sum(t=>t.Points)==11&&tiers[0].Track.Name==RegionHistory.Kind,"Wertung Heimatkunde");  // ↳ Höchste Stufe sind alle elf Orte.
 
         // Neuer Hof im Frühling: noch kein Buch, keine Zeile, keine Stufe.
         var v=Valley.Create(263);v.F.Money=400;  // ↳ Geld für Angel und Tageskarten.
@@ -83,12 +86,20 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
         (again,string none)=Trip(again,Outskirts.Brook);  // ↳ Furt erst im Sommer, sonst ist am Bach alles entdeckt.
         Check(none==""&&again.RegionFound().Count==6&&Honours(again)==2&&again.Standing().Points==points&&Lines(again)==6,"Keine doppelte Belohnung");  // ↳ Buch, Chronik und Ansehen bleiben.
 
-        // Sommer: die Furt am Talbach. Herbst: der Hohlweg im Talwald. Damit sind alle acht Orte entdeckt.
+        // Sommer: die Furt am Talbach. Herbst: der Hohlweg im Talwald. Damit sind die acht Orte von Wald und Bach entdeckt.
         Season(v,1);(v,string furt)=Trip(v,Outskirts.Brook);  // ↳ Niedriges Wasser im Sommer.
         Season(v,2);(v,string hohlweg)=Trip(v,Outskirts.Forest);  // ↳ Farn liegt im Herbst.
-        Check(furt=="furt"&&hohlweg=="hohlweg"&&v.RegionFound().Count==8&&Honours(v)==3&&v.Standing().Points==points+4&&Chronicle.Measure(v.S,"region")==8,"Alle acht Orte");  // ↳ Chronik des Tals.
+        Check(furt=="furt"&&hohlweg=="hohlweg"&&v.RegionFound().Count==8&&Honours(v)==3&&v.Standing().Points==points+4&&Chronicle.Measure(v.S,"region")==8,"Acht Orte von Wald und Bach");  // ↳ Ortskundig.
         Check(v.ChronicleLines("Flurkreuz").Any(l=>l.Kind==RegionHistory.Kind)&&v.ChronicleLines("Kirchengemeinde").Count>=1&&v.Annals.Honours.Single(h=>h.Id=="region_3").Proof==8,"Suche in der Hofchronik");  // ↳ Name und Eigentümer sind auffindbar.
-        (v,string last)=Trip(v,Outskirts.Brook);Check(last==""&&v.RegionFound().Count==8,"Nach acht Orten nichts Neues");  // ↳ Weitere Gänge bleiben Streifzüge.
+        (v,string brookDone)=Trip(v,Outskirts.Brook);Check(brookDone==""&&v.RegionFound().Count==8,"Am Bach nichts Neues");  // ↳ Weitere Gänge bleiben Streifzüge.
+
+        // Talhang (BP-093.04): im Herbst die Aussichtsbank und am nächsten Tag die Weinbergmauern, im Winter das Hügelgrab.
+        (v,string bench)=Trip(v,Outskirts.Hill);Check(v.Finish().Ok,"Tagesabschluss am Hang");(v,string walls)=Trip(v,Outskirts.Hill);  // ↳ Zwei Tage am Hang.
+        Check(v.Finish().Ok,"Tagesabschluss vor dem Winter");(v,string autumn)=Trip(v,Outskirts.Hill);  // ↳ Das Hügelgrab ist im Herbst nicht zu sehen.
+        Season(v,3);(v,string barrow)=Trip(v,Outskirts.Hill);  // ↳ Ohne hohes Gras im Winter.
+        Check(bench=="aussichtsbank"&&walls=="weinbergmauern"&&autumn==""&&barrow=="huegelgrab"&&v.RegionFound().Count==11&&Honours(v)==4&&v.Standing().Points==points+8&&  // ↳ Vierte Stufe mit dem elften Ort.
+            Chronicle.Measure(v.S,"region")==11&&v.Annals.Honours.Single(h=>h.Id=="region_4").Proof==11,"Alle elf Orte");  // ↳ Chronik des Tals.
+        (v,string last)=Trip(v,Outskirts.Forest);Check(last==""&&v.RegionFound().Count==11,"Nach elf Orten nichts Neues");  // ↳ Weitere Gänge bleiben Streifzüge, der Hang ist heute schon besucht.
 
         // Ältere Spielstände: ohne Buch des Umlands keine Geschichte, nach dem Laden weiterhin leer.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0214.bloomtal")));  // ↳ Echter Spielstand aus 0.2.0.14.
@@ -108,8 +119,9 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
         var early=FarmFixtures.Reload(v);early.S.Outskirts!.Trips=early.S.Outskirts.Lore!.Count;  // ↳ Gerade so viele Streifzüge wie Orte, die Fischerhütte verlangt aber zwölf.
         bool high=false;try{ValleyStore.Decode(ValleyStore.Encode(early));}catch(InvalidDataException){high=true;}Check(high,"Gegenprobe Schwelle nicht erreicht");spoiled++;  // ↳ Schwelle je Ort.
 
-        Console.WriteLine($"OK GESCHICHTE DER REGION · {finds.Length} Orte im Talwald und am Talbach, Schwellen je Ort steigend · {got.Count} Streifzüge im Frühling mit {got.Count(k=>k!="")} Orten, "+  // ↳ Meldet das Ergebnis.
-            $"Grenzstein nur ohne Laub, Furt im Sommer, Hohlweg im Herbst · je Ort Hofpost und Zeile in der Hofchronik mit Eigentum und Zustand · Spurensuche, Heimatforschung und Chronik des Tals mit {tiers.Sum(t=>t.Points)} Ansehen · "+  // ↳ Folge und Belohnung.
+        Console.WriteLine($"OK GESCHICHTE DER REGION · {finds.Length} Orte im Talwald, am Talbach und am Talhang, Schwellen je Ort steigend · {got.Count} Streifzüge im Frühling mit {got.Count(k=>k!="")} Orten, "+  // ↳ Meldet das Ergebnis.
+            $"Grenzstein nur ohne Laub, Furt im Sommer, Hohlweg im Herbst, Aussichtsbank und Weinbergmauern am Hang, Hügelgrab im Winter · je Ort Hofpost und Zeile in der Hofchronik mit Eigentum und Zustand · "+  // ↳ Folge der Orte.
+            $"Spurensuche, Heimatforschung, Ortskundig und Chronik des Tals mit {tiers.Sum(t=>t.Points)} Ansehen · "+  // ↳ Belohnung.
             $"Laden nach jedem Gang ohne doppelte Belohnung · älterer Spielstand ohne Geschichte · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Speicherstand und Grenzen.
     }  // ↳ Ende von Run
 }  // ↳ Ende von RegionTests

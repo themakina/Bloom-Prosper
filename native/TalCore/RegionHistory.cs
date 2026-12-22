@@ -1,18 +1,19 @@
 using Bloom;  // ↳ Nutzt Meldungen des Kerns.
 namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 
-// BP-093.03 · Geschichte der Region. Acht Orte aus der Geschichte des Tals liegen im Talwald und am Talbach. Ein
+// BP-093.03 · Geschichte der Region. Orte aus der Geschichte des Tals liegen im Talwald und am Talbach. Ein
 // Streifzug entdeckt höchstens einen davon: den ersten noch unentdeckten Ort seines Ziels, dessen Jahreszeit passt
 // und dessen Zahl an Streifzügen erreicht ist. Das folgt fest aus dem Spielstand und verbraucht keinen Zufallszug.
 // Jeder Ort bleibt, wo er ist, und gehört seinem Eigentümer: kein Lager, kein Verkauf, kein Geld. Der Spielstand
 // hält nur Schlüssel und Tag im Buch des Umlands. Die Hofchronik zeigt jeden Ort, die Wertung Heimatkunde zählt ihn.
+// BP-093.04 · Der Talhang bringt drei weitere Orte: die Aussichtsbank, die Mauern des alten Weinbergs und ein Hügelgrab.
 
 // Ein Ort aus der Geschichte der Region: Ziel des Streifzugs, Jahreszeiten, in denen er zu sehen ist, Zahl der
 // Streifzüge bis zur Entdeckung, Eigentümer im Genitiv, Zustand, Kurzfassung für die Hofchronik und Text fürs Fenster.
 public sealed record RegionFind(string Key,string Name,string Place,int[] Seasons,int Trips,string Keeper,string State,string Brief,string Story)  // ↳ Feste Angaben je Ort.
 {  // ↳ Beginn von RegionFind
     public string There=>Outskirts.Place(Place)!.There;  // ↳ „im Talwald“ oder „am Talbach“.
-    public string Where=>char.ToUpperInvariant(There[0])+There[1..];  // ↳ „Im Talwald“ oder „Am Talbach“ am Satzanfang.
+    public string Where=>Outskirts.Place(Place)!.Where;  // ↳ „Im Talwald“, „Am Talbach“ oder „Am Talhang“ am Satzanfang.
     public string Owner=>$"Eigentum {Keeper}, {State}";  // ↳ Eigentümer und Zustand in einer Angabe, etwa „Eigentum der Gemeinde, moosbewachsen“.
 }  // ↳ Ende von RegionFind
 
@@ -21,10 +22,13 @@ public static class RegionHistory  // ↳ Katalog der historischen Orte.
 {  // ↳ Beginn von RegionHistory
     public const string Kind="Heimatkunde";  // ↳ Art der Zeile in der Hofchronik, zugleich Name der Wertung.
     public const string Path="umland";  // ↳ Weg der Meldung in der Hofpost zum Fenster „Umland“.
-    public static readonly RegionFind[] Finds=[  // ↳ Vier Orte im Talwald, vier am Talbach.
+    public static readonly RegionFind[] Finds=[  // ↳ Je vier Orte im Talwald und am Talbach, drei am Talhang, nach steigender Schwelle.
         new("flurkreuz","Flurkreuz am Waldrand",Outskirts.Forest,[0,1,2,3],1,"der Kirchengemeinde","verwittert",  // ↳ Schon beim ersten Streifzug in den Wald.
             "Holzkreuz von 1911 nach einer guten Ernte",  // ↳ Kurzfassung für die Hofchronik.
             "Ein hölzernes Feldkreuz von 1911, gestiftet nach einer guten Ernte. Bis heute stellt jemand frische Blumen davor."),  // ↳ Text im Fenster.
+        new("aussichtsbank","Aussichtsbank von 1902",Outskirts.Hill,[0,1,2,3],1,"des Verschönerungsvereins","gepflegt",  // ↳ Schon beim ersten Gang auf den Hang (BP-093.04).
+            "Bank mit Blick über das ganze Tal",  // ↳ Kurzfassung für die Hofchronik.
+            "Der Verschönerungsverein stellte die Bank 1902 auf. Von hier sieht man Hof, Dorf und Auensee, bei klarer Luft bis zu den Bergen."),  // ↳ Text im Fenster.
         new("hochwassermarke","Hochwassermarke von 1909",Outskirts.Brook,[0,1,2,3],2,"des Wasserverbands","eingemeißelt",  // ↳ Ab dem zweiten Streifzug.
             "Uferfels mit dem Hochwasserpegel von 1909",  // ↳ Kurzfassung für die Hofchronik.
             "Eine Linie am Uferfels zeigt, wie hoch der Auensee im Frühjahr 1909 stand. Danach baute das Dorf seine Häuser höher am Hang."),  // ↳ Text im Fenster.
@@ -34,12 +38,18 @@ public static class RegionHistory  // ↳ Katalog der historischen Orte.
         new("muehlenstelle","Alte Mühlenstelle",Outskirts.Brook,[0,1,2,3],5,"der Gemeinde","nur Mauerreste",  // ↳ Ab dem fünften Streifzug.
             "erste Mühle des Tals vor dem Umzug ins Dorf",  // ↳ Kurzfassung für die Hofchronik.
             "Mauerreste und ein zugewachsener Graben zeigen, wo die erste Mühle des Tals stand. Später zog sie ins Dorf, wo heute Johann mahlt."),  // ↳ Text im Fenster.
+        new("weinbergmauern","Alte Weinbergmauern",Outskirts.Hill,[0,1,2,3],6,"der Gemeinde","teils eingestürzt",  // ↳ Ab dem sechsten Streifzug.
+            "Trockenmauern vom Weinbau bis 1890",  // ↳ Kurzfassung für die Hofchronik.
+            "Bis 1890 wuchs am Südhang Wein. Nach der Reblaus gaben die Winzer auf, in den Trockenmauern wohnen heute Eidechsen."),  // ↳ Text im Fenster.
         new("grenzstein","Grenzstein von 1784",Outskirts.Forest,[3,0],7,"der Gemeinde","moosbewachsen",  // ↳ Nur ohne Laub im Winter und Frühling zu sehen.
             "Grenze des Gemeindewalds seit 1784",  // ↳ Kurzfassung für die Hofchronik.
             "Ein Stein mit zwei eingehauenen Buchstaben trennt seit 1784 den Gemeindewald vom Nachbarwald. Ohne Laub ist er gut zu sehen."),  // ↳ Text im Fenster.
         new("furt","Furt mit Trittsteinen",Outskirts.Brook,[1,2],8,"der Gemeinde","meist überspült",  // ↳ Nur bei niedrigem Wasser im Sommer und Herbst.
             "alter Viehtrieb zur Sommerweide",  // ↳ Kurzfassung für die Hofchronik.
             "Bei niedrigem Wasser tauchen flache Steine auf. Über diese Furt trieben Hirten früher ihr Vieh zur Sommerweide."),  // ↳ Text im Fenster.
+        new("huegelgrab","Hügelgrab am Kamm",Outskirts.Hill,[3,0],9,"des Landes","unter Denkmalschutz",  // ↳ Nur ohne hohes Gras im Winter und Frühling zu sehen.
+            "Grabhügel aus der Bronzezeit",  // ↳ Kurzfassung für die Hofchronik.
+            "Ein flacher Hügel unter alten Eichen. Bei einer Grabung 1936 kam Bronzeschmuck zutage, er liegt heute im Museum der Kreisstadt."),  // ↳ Text im Fenster.
         new("hohlweg","Hohlweg der Salzfuhren",Outskirts.Forest,[2,3],10,"der Gemeinde","tief eingeschnitten",  // ↳ Im Herbst und Winter, wenn der Farn liegt.
             "Weg der Fuhrleute mit Salz und Leinen",  // ↳ Kurzfassung für die Hofchronik.
             "Ein alter Weg zieht tief eingeschnitten den Hang hinauf. Fuhrleute brachten hier einst Salz und Leinen über den Pass."),  // ↳ Text im Fenster.
