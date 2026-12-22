@@ -11,7 +11,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
     // Überspringen und Wiederaufnehmen, ein erfülltes Anliegen mit Dank, Lösen und Anheften, der
     // Weg zur Hofchronik, das Kapitelende nach einer Jahreszeit mit dem Brief des zweiten Kapitels und die Regeln für
     // Bedienelemente. Ansehen und Blättern ändern den Spielstand nicht. Dazu der Meisterbrief (BP-094.15): Texte der Seite
-    // mit Grenzwerten, Ankündigung auf der Karte, Wege aus Hofpost und Übersicht, Wahl der Frist ohne Buchung.
+    // mit Grenzwerten, Ankündigung auf der Karte, Wege aus Hofpost und Übersicht, Wahl der Frist ohne Buchung. Seit dem
+    // vierten Jahr (BP-094.17) zeigt die Übersicht zwei Abschnitte, die Pfeile blättern zwischen ihnen.
     IEnumerable<int> StoryChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Talgeschichte";  // ↳ Benennt Fehlermeldungen dieser Probe.
         var farm=Valley.Create(263);farm.BeginStory();LoadWorld(farm);Open("");yield return 0;  // ↳ Neuer Hof, der die Geschichte erzählt.
@@ -39,7 +40,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(letters<=7,$"Brief mit {letters} Zeilen");  // ↳ Jeder Brief passt in sieben Zeilen.
         Must(Ui.StoryRows(Hud.StoryIntro,span,14)<=4,"Einleitung der Übersicht");  // ↳ Die Einleitung passt in vier Zeilen.
         foreach(var wait in new[]{"Kapitel 1 beginnt am Morgen nach dem Hofaufbau.",  // ↳ Längste Wartetexte.
-            "Kapitel 12 beginnt im Frühling von Jahr 3.","Alle 12 Kapitel sind erzählt. Die Hofchronik bewahrt jedes Kapitel."})Must(Ui.StoryRows(wait,span,14)<=2,"Wartetext "+wait);  // ↳ Höchstens zwei Zeilen.
+            "Kapitel 12 beginnt im Frühling von Jahr 3.","Kapitel 13 beginnt im Frühling von Jahr 4.",  // ↳ Auch der Beginn des vierten Jahres.
+            $"Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt. Die Hofchronik bewahrt jedes Kapitel."})Must(Ui.StoryRows(wait,span,14)<=2,"Wartetext "+wait);  // ↳ Höchstens zwei Zeilen.
+        for(int arc=0;arc<StoryCatalogue.Arcs.Length;arc++){var (from,to)=StoryCatalogue.ArcChapters(arc);Fits($"Kapitel {from} bis {to}",19,262,"Überschrift der Übersicht",true);}  // ↳ Überschrift neben den Pfeilen.
         Fits("3 von 3 erfüllt   ·   heute letzter Tag",14,span-90,"Stand");Fits("3 von 3 erfüllt   ·   Tag 1999 bis 2026",14,span-90,"Zeitraum");  // ↳ Längste Standzeilen.
         Fits("Erfüllt · Tag 2026",14,123,"Erfüllt");Fits("3 von 3",14,56,"Übersicht");  // ↳ Vierstelliger Tag neben dem Titel, Stand in der Liste.
         // Meisterbrief: Einleitung, Fristen, Bedingungen an den Schwellen und mit großen Beträgen, Karte und Hofchronik.
@@ -112,6 +115,14 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(Ui.StoryPage==0&&Ui.HasAction("Kapitel 1 lesen")&&!Ui.HasAction("Kapitel 2 lesen"),"Übersicht mit Kapitel 1");  // ↳ Nur begonnene Kapitel lassen sich lesen.
         Shot("talgeschichte-uebersicht");  // ↳ Haltepunkt für die Sichtprüfung der Übersicht.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Übersicht mit offenem Kapitel.
+        // Das vierte Jahr (BP-094.17): Die Übersicht beginnt beim Abschnitt des offenen Kapitels, die Pfeile blättern.
+        Must(Ui.StoryArc==0&&Ui.Locked("Frühere Kapitel")&&Ui.TipFor("Frühere Kapitel")=="Das sind die ersten Kapitel."&&Ui.HasAction("Spätere Kapitel"),"Erster Abschnitt");  // ↳ Kapitel 1 bis 12.
+        Hit("Spätere Kapitel");yield return 0;yield return 0;  // ↳ Zum vierten Jahr.
+        Must(Ui.StoryPage==0&&Ui.StoryArc==1&&!Ui.HasAction($"Kapitel {StoryCatalogue.FirstArc+1} lesen")&&!Ui.HasAction("Kapitel 1 lesen")&&  // ↳ Noch nicht begonnen, ohne Kapitel 1.
+            Ui.Locked("Spätere Kapitel")&&Ui.TipFor("Spätere Kapitel")=="Weitere Kapitel gibt es noch nicht."&&Ui.HasAction("Frühere Kapitel"),"Übersicht des vierten Jahres");  // ↳ Letzter Abschnitt.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den zweiten Abschnitt.
+        Hit("Frühere Kapitel");yield return 0;yield return 0;  // ↳ Zurück zu den ersten drei Jahren.
+        Must(Ui.StoryArc==0&&Ui.HasAction("Kapitel 1 lesen"),"Zurück zum ersten Abschnitt");  // ↳ Kapitel 1 lässt sich wieder lesen.
         Hit("Kapitel 1 lesen");yield return 0;yield return 0;  // ↳ Zurück zum Kapitel.
         Must(Ui.StoryPage==1&&ValleyStore.Encode(V).SequenceEqual(seen),"Blättern ändert den Hof nicht");  // ↳ Nur das Fenster wechselt.
 
@@ -233,15 +244,19 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(Panel=="village","Weg zu den Dorfanfragen");  // ↳ Der Dorfhandel öffnet sich wie unter den Möglichkeiten am Hof.
         Ui.StoryWay(StoryCatalogue.ById["mitmachen"]);yield return 0;yield return 0;  // ↳ Weg des Anliegens zur Dorfschau aus Kapitel 3.
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==4,"Weg zur Dorfschau");  // ↳ Seite Dorfschau der Hofchronik.
+        Ui.StoryWay(StoryCatalogue.ById["aus_dem_talwald"]);yield return 0;yield return 0;  // ↳ Weg des Streifzugs aus Kapitel 13 (BP-094.17).
+        Must(Panel=="umland","Weg ins Umland");  // ↳ Dasselbe Fenster wie unter den Möglichkeiten am Hof.
         Must(V.F.Money==purse&&V.Stock==stock,"Wege ohne Buchung bis Kapitel 2");  // ↳ Auch diese Wege buchen nichts.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK TALGESCHICHTE FENSTER · {StoryCatalogue.Chapters.Count} Kapitel und {StoryCatalogue.Pleas} Anliegen passen in Fenster und Karte, Briefe in höchstens {letters} Zeilen · "+  // ↳ Meldet das Ergebnis.
             "Hofchronik, Hofpost, Vorhabenauswahl und Hofsuche führen hinein · Brief am Morgen nach dem laufenden Hof mit angeheftetem Vorhaben · Überspringen und Aufnehmen ohne Buchung · "+  // ↳ Wege und Handlungen.
-            "Zeigen führt zu Verkauf, Ernte, Dorfanfragen und Dorfschau · "+  // ↳ Die geprüften Wege der Anliegen.
+            "Zeigen führt zu Verkauf, Ernte, Dorfanfragen, Dorfschau und Umland · "+  // ↳ Die geprüften Wege der Anliegen.
             $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · {regions} Bedienflächen ohne Überlagerung · Kapitel bei 1280 × 720 und 113 % über der Werkzeugleiste · Ansehen ohne Wirkung");  // ↳ Ablauf und geprüfte Flächen.
         GD.Print($"OK MEISTERBRIEF FENSTER · Seite mit drei Fristen und sechs Bedingungen, alle Texte auch an den Schwellen und mit großen Beträgen ungekürzt · "+  // ↳ Eigener Beleg für BP-094.15.
             "Ankündigung am ersten Morgen auf der Hofpostkarte mit den Punkten von heute · Hofpost und Übersicht führen zur Seite · Wahl der Frist ohne Buchung · "+  // ↳ Wege und Handlungen.
             "Zeigen führt zu Kapitel, Dorfschau, Verkauf und fehlender Anlage · Ansehen ohne Wirkung");  // ↳ Wege der Bedingungen.
+        GD.Print($"OK VIERTES JAHR IM FENSTER · Übersicht in zwei Abschnitten, Kapitel 1 bis {StoryCatalogue.FirstArc} und {StoryCatalogue.FirstArc+1} bis {StoryCatalogue.Chapters.Count} · "+  // ↳ Eigener Beleg für BP-094.17.
+            "Pfeile blättern und sperren am Rand mit Grund · Briefe, Titel und Aufgaben des vierten Jahres passen · Zeigen führt ins Umland · Ansehen ohne Wirkung");  // ↳ Wege und Texte.
     }  // ↳ Ende von StoryChecks
 }  // ↳ Ende von Main

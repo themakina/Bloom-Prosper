@@ -9,6 +9,16 @@ public readonly record struct Source(float Level,float X,float Z);  // ↳ Defin
 public readonly record struct Caller(string Key,float PerMinute,float Level,float X,float Z);  // ↳ Definiert den Datensatz Caller
 
 /// <summary>
+/// A point of the wild land around the farm that can be heard (BP-104.06): a stand of broadleaf or conifer forest, still
+/// water or the running brook. The client knows where it draws trees and water and hands the points over. The hearing
+/// model decides what sounds there, when and how loud. The kinds use the keys of the landforms of the map where they match.
+/// </summary>
+public readonly record struct Wild(string Kind,float X,float Z)  // ↳ Art und Lage eines Punkts der Landschaft in Metern wie die Felder des Hofs.
+{  // ↳ Beginn von Wild
+    public const string Broadleaf="laubwald",Conifer="nadelwald",Lake="weiher",Brook="bach";  // ↳ Laubwald, Nadelwald, stilles Wasser und der Bach.
+}  // ↳ Ende von Wild
+
+/// <summary>
 /// What can be heard at one spot of the valley at this moment. The model only
 /// reads the world: season, hour, weather, wind, snow and what stands or lives
 /// nearby. It is the single source for the game's ambience, so the client
@@ -46,6 +56,12 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
     public Source Whistle{get;private set;}  // ↳ Ort und Stärke des Pfeifens, 0 bei ruhiger Luft oder ohne Düse in der Nähe.
     /// <summary>Pitch of the whistle against its loop: 1 at about 7 m/s in the jet, higher in a storm.</summary>
     public float WhistlePitch{get;private set;}=1;  // ↳ Wiedergabegeschwindigkeit des Pfeifens zwischen 0,9 und 1,3.
+    /// <summary>The forest at the edge of the farm roaring in the valley wind. Bare broadleaf crowns in winter only whisper.</summary>
+    public Source Canopy{get;private set;}  // ↳ Wipfelrauschen des nächsten Waldes, 0 bei Windstille oder ohne Wald in Hörweite.
+    /// <summary>Pitch of the roar: 1 for broadleaf forest, up to 1.22 where conifers hiss brighter.</summary>
+    public float CanopyPitch{get;private set;}=1;  // ↳ Je mehr Nadelwald das Rauschen trägt, desto heller.
+    /// <summary>The brook babbling where it runs into the lake, fuller in spring and after rain, quieter in the winter frost.</summary>
+    public Source Brook{get;private set;}  // ↳ Plätschern des Talbachs, 0 ohne Bach in Hörweite.
     public List<Caller> Callers{get;}=[];  // ↳ Definiert die Eigenschaft Callers vom Typ List<Caller>
 
     /// <summary>Calls per minute of one animal, summed over its perches.</summary>
@@ -72,9 +88,17 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
     static readonly Dictionary<string,float[]> seasons=new(){  // ↳ Initialisiert seasons mit eine neue Instanz mit ()
         ["finch"]=[1,.6f,.35f,0],["tit"]=[1,.6f,.6f,.45f],["chiff"]=[1,.55f,0,0],["blackbird"]=[1,.6f,.15f,0],  // ↳ Setzt ["finch"] auf [1,.6f,.35f,0]
         ["robin"]=[.2f,.15f,1,1],["pigeon"]=[.8f,1,.6f,0],["crow"]=[.15f,.15f,1,1],["owl"]=[1,.8f,1.3f,1.3f],  // ↳ Setzt ["robin"] auf [.2f,.15f,1,1]
-        ["sparrow"]=[1,1,1,.6f],["lark"]=[1,.7f,0,0]};  // ↳ Setzt ["sparrow"] auf [1,1,1,.6f]
+        ["sparrow"]=[1,1,1,.6f],["lark"]=[1,.7f,0,0],  // ↳ Setzt ["sparrow"] auf [1,1,1,.6f]
+        // Animals of forest, brook and lake. The woodpecker drums most from late winter, the jay calls most in autumn
+        // when it hides acorns, the fox on winter nights in its mating season. The red deer has its own rut below.
+        ["woodpecker"]=[1,.15f,.1f,.5f],["jay"]=[.45f,.3f,1,.6f],["wren"]=[1,.6f,.5f,.55f],["kingfisher"]=[.7f,.8f,1,.4f],  // ↳ Specht, Häher, Zaunkönig und Eisvogel.
+        ["duck"]=[1,.6f,.8f,.7f],["buzzard"]=[1,.7f,.6f,.4f],["raven"]=[.7f,.6f,.7f,1],["deer"]=[.6f,1,.6f,.35f],["fox"]=[.2f,.1f,.45f,1]};  // ↳ Stockente, Bussard, Kolkrabe, Reh und Fuchs.
 
-    public static Soundscape At(Valley v,double x,double z)  // ↳ Definiert At mit Rückgabetyp Soundscape
+    /// <summary>
+    /// What can be heard at one spot. <paramref name="wilds"/> are the points of the wild land around the farm that the
+    /// client draws. Without them the account covers the farm and the village alone, exactly as before.
+    /// </summary>
+    public static Soundscape At(Valley v,double x,double z,IReadOnlyList<Wild>? wilds=null)  // ↳ Hörpunkt mit den Punkten der Landschaft rings um den Hof.
     {  // ↳ Beginn von At
         var f=v.F;  // ↳ Initialisiert f mit v.F
         int season=Math.Clamp(f.Season,0,3),length=Math.Max(1,f.Options.Length);  // ↳ Legt season, length vom Typ int an
@@ -132,9 +156,37 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
             }  // ↳ Ende von Fallunterscheidung für site.Kind
         }  // ↳ Ende von Schleife über v.S.Sites
         static Source Place(Site? site,float level)=>site==null||level<=.001f?default:new(level,(float)site.X,(float)site.Z);  // ↳ Definiert die lokale Funktion Place
+        // The wild land around the farm: the nearest stand of each forest, the nearest still water and the nearest bit of brook.
+        const float none=float.MaxValue;  // ↳ Abstand, solange nichts dieser Art gefunden ist.
+        float leafAt=none,pineAt=none,lakeAt=none,brookAt=none;  // ↳ Abstände zum nächsten Laubwald, Nadelwald, See und Bach.
+        Wild leaf=default,pine=default,lake=default,brook=default;  // ↳ Die nächsten Punkte jeder Art.
+        int stands=0;  // ↳ Waldpunkte im Umkreis von 40 m, für die Dichte des Waldes.
+        if(wilds!=null)foreach(var wild in wilds){  // ↳ Jeder Punkt der Landschaft.
+            float dx=wild.X-(float)x,dz=wild.Z-(float)z,distance=Sqrt(dx*dx+dz*dz);  // ↳ Luftlinie zum Hörpunkt.
+            switch(wild.Kind){  // ↳ Nach der Art des Punkts.
+                case Wild.Broadleaf:if(distance<leafAt){leafAt=distance;leaf=wild;}if(distance<40)stands++;break;  // ↳ Laubwald, zählt auch zur Dichte.
+                case Wild.Conifer:if(distance<pineAt){pineAt=distance;pine=wild;}if(distance<40)stands++;break;  // ↳ Nadelwald, zählt auch zur Dichte.
+                case Wild.Lake:if(distance<lakeAt){lakeAt=distance;lake=wild;}break;  // ↳ Stilles Wasser.
+                case Wild.Brook:if(distance<brookAt){brookAt=distance;brook=wild;}break;  // ↳ Fließendes Wasser.
+            }  // ↳ Unbekannte Arten bleiben still, bis das Hörmodell sie kennt.
+        }  // ↳ Ende der Punkte der Landschaft.
+        float forestAt=Min(leafAt,pineAt);  // ↳ Abstand zum nächsten Wald gleich welcher Art.
+        Wild edge=leafAt<=pineAt?leaf:pine;  // ↳ Der nächste Punkt am Waldrand.
 
         float foliage=season switch{0=>.75f,1=>1,2=>.9f,_=>.12f};  // ↳ Initialisiert foliage mit den passenden Fall für season
         s.Leaves=Place(tree,Near(treeAt,30)*Math.Clamp(air.Speed/6.5f,.12f,1)*foliage);  // ↳ Setzt s.Leaves auf Place(tree,Near(treeAt,30)*Math.Clamp(air…
+        // The forest roars when the valley wind blows through its crowns, the gusts more than the mean wind. Conifers keep
+        // their needles all year, bare broadleaf crowns in winter only whisper. A dense forest nearby roars fuller.
+        float blow=Smooth(1.5f,8,air.Speed+.4f*Max(0,air.Gust-air.Speed));  // ↳ Wind in den Kronen: ab 1,5 m/s hörbar, ab 8 m/s voll.
+        float leafRoar=Near(leafAt,60)*(season switch{0=>.7f,1=>1,2=>.85f,_=>.35f}),pineRoar=Near(pineAt,60);  // ↳ Laub nach Jahreszeit, Nadeln immer.
+        float roar=Max(leafRoar,pineRoar)*blow*Math.Clamp(.55f+stands/12f,.55f,1);  // ↳ Der lautere Wald zählt, dichter Wald rauscht voller.
+        var crown=leafRoar>=pineRoar?leaf:pine;  // ↳ Das Rauschen kommt vom lauteren Wald.
+        s.Canopy=roar>.001f?new(roar,crown.X,crown.Z):default;  // ↳ Wipfelrauschen mit Richtung.
+        s.CanopyPitch=1+.22f*pineRoar/Max(.001f,leafRoar+pineRoar);  // ↳ Nadelwald klingt heller als Laubwald.
+        // The brook babbles all year: fullest in spring, fuller after rain, quieter under the winter frost.
+        float flow=Math.Clamp((season switch{0=>1,1=>.8f,2=>.85f,_=>.6f})*(rain?1.25f:1),0,1);  // ↳ Wasserführung des Bachs.
+        float babble=Near(brookAt,55)*flow;  // ↳ Über 55 m hinaus geht der Bach im Rauschen der Welt unter.
+        s.Brook=babble>.001f?new(babble,brook.X,brook.Z):default;  // ↳ Plätschern vom nächsten Stück Bach.
 
         bool flying=season<3&&s.Daylight>.3f&&fair;  // ↳ Initialisiert flying mit season<3&&s.Daylight>.3f&&fair
         float meadow=cell.Inside&&v.At(cell)==null&&v.FloraAt(cell).Bloom>=.7f?1:0;  // ↳ Initialisiert meadow mit je nach cell.Inside&&v.At(cell)=… entweder 1 oder 0
@@ -147,8 +199,11 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
         float night=1-Smooth(.3f,.75f,s.Daylight);  // ↳ Initialisiert night mit 1-Smooth(.3f,.75f,s.Daylight)
         float croak=season<=1?Max(night,rain||mist?.45f:0):0;  // ↳ Initialisiert croak mit je nach season<=1 entweder Max(night… oder 0
         bool reeds=water!=null&&v.S.Fishery?.Pools.Find(pool=>pool.Id==water.Id)?.Reeds==true;  // ↳ Initialisiert reeds mit water!=null&&v.S.Fishery?.Pools.Find(pool…
-        s.Frogs=Place(water,Near(waterAt,34)*croak*(reeds?1:.8f));  // ↳ Setzt s.Frogs auf Place(water,Near(waterAt,34)*croak*…
-        s.Shore=Place(water,Near(waterAt,15)*(.3f+.7f*Math.Clamp(air.Speed/9,0,1))*(season==3?.4f:1));  // ↳ Setzt s.Shore auf Place(water,Near(waterAt,15)*(.3f+.7f*Math…
+        bool wet=water!=null;float wetX=wet?(float)water!.X:0,wetZ=wet?(float)water!.Z:0;  // ↳ Lage des nächsten Wassers, zunächst Teich oder Dorfsee.
+        if(lakeAt<waterAt){wet=true;waterAt=lakeAt;wetX=lake.X;wetZ=lake.Z;reeds=true;}  // ↳ Liegt der See der Landschaft näher, quaken und plätschern die Wellen dort. Sein Ufer hat Schilf.
+        static Source Spot(bool found,float level,float px,float pz)=>!found||level<=.001f?default:new(level,px,pz);  // ↳ Wie Place, aber für einen Punkt statt eines Orts.
+        s.Frogs=Spot(wet,Near(waterAt,34)*croak*(reeds?1:.8f),wetX,wetZ);  // ↳ Frösche am nächsten Wasser, mit Schilf etwas mehr.
+        s.Shore=Spot(wet,Near(waterAt,15)*(.3f+.7f*Math.Clamp(air.Speed/9,0,1))*(season==3?.4f:1),wetX,wetZ);  // ↳ Kleine Wellen am Ufer, lauter im Wind, im Winter leise.
         s.Glass=Place(glass,Near(glassAt,18)*s.Rain);  // ↳ Setzt s.Glass auf Place(glass,Near(glassAt,18)*s.Rain)
         s.Drip=Place(roof,Near(roofAt,12)*s.Rain);  // ↳ Setzt s.Drip auf Place(roof,Near(roofAt,12)*s.Rain)
         s.Barrel=Place(barrel,Near(barrelAt,11)*s.Rain);  // ↳ Setzt s.Barrel auf Place(barrel,Near(barrelAt,11)*s.Rain)
@@ -180,22 +235,26 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
         {  // ↳ Beginn von Call
             if(perMinute>.004f&&level>.01f)s.Callers.Add(new(key,perMinute*calm,Math.Clamp(level,0,1),px,pz));  // ↳ Ergänzt new(key,perMinute*calm,Math… in s.Callers, falls perMinute>.004f&&level>.01f
         }  // ↳ Ende von Call
-        if(tree!=null){  // ↳ Führt den Zweig aus, wenn tree!=null
-            float level=Math.Clamp(1.15f-treeAt/75,.2f,1),density=Math.Clamp(trees/4f,.4f,1.5f);  // ↳ Legt level, density vom Typ float an
-            float tx=(float)tree.X,tz=(float)tree.Z;  // ↳ Legt tx, tz vom Typ float an
+        // Songbirds sing from the nearest tree of the farm or, where it is closer, from the edge of the forest around it.
+        bool fringe=forestAt<treeAt;  // ↳ Der Waldrand liegt näher als jeder Baum des Hofs.
+        if(tree!=null||fringe){  // ↳ Ohne Baum und ohne Wald singt hier kein Waldvogel.
+            float perchAt=fringe?forestAt:treeAt;  // ↳ Abstand zur Singwarte.
+            float level=Math.Clamp(1.15f-perchAt/75,.2f,1),density=Math.Clamp((trees+stands*.25f)/4f,.4f,1.5f);  // ↳ Lautstärke nach Abstand, Dichte nach Bäumen und Waldpunkten in der Nähe.
+            float tx=fringe?edge.X:(float)tree!.X,tz=fringe?edge.Z:(float)tree!.Z;  // ↳ Lage der Singwarte.
             Call("finch",.9f*Share("finch")*active*song*density,level,tx,tz);  // ↳ Ruft Call auf
             Call("tit",1.1f*Share("tit")*active*song*density,level,tx,tz);  // ↳ Ruft Call auf
             float twilight=Max(s.Dawn,s.Dusk);  // ↳ Initialisiert twilight mit Max(s.Dawn,s.Dusk)
             Call("blackbird",Share("blackbird")*(1.5f*twilight*(rain?.5f:song)+.25f*day*song),level,tx,tz);  // ↳ Ruft Call auf
             Call("robin",.8f*Share("robin")*Max(day,twilight)*(rain?.4f:snow?.7f:1),level,tx,tz);  // ↳ Ruft Call auf
-            var far=wood??tree;  // ↳ Initialisiert far mit wood oder ersatzweise tree
-            float farAt=wood!=null?woodAt:treeAt,distant=Math.Clamp(1.1f-farAt/120,.2f,.7f);  // ↳ Legt farAt, distant vom Typ float an
-            float fx=(float)far.X,fz=(float)far.Z;  // ↳ Legt fx, fz vom Typ float an
+            // Birds of the woods call from the copse of the village or from the forest, whichever lies closer.
+            bool forest=forestAt<none&&!(wood!=null&&woodAt<=forestAt);  // ↳ Der Wald ersetzt das Wäldchen, wenn es fehlt oder weiter weg liegt.
+            float farAt=forest?forestAt:wood!=null?woodAt:treeAt,distant=Math.Clamp(1.1f-farAt/120,.2f,.7f);  // ↳ Abstand und Lautstärke der fernen Rufer.
+            float fx=forest?edge.X:(float)(wood??tree)!.X,fz=forest?edge.Z:(float)(wood??tree)!.Z;  // ↳ Lage der fernen Rufer.
             Call("chiff",.8f*Share("chiff")*active*song*density,Math.Clamp(1.15f-farAt/75,.2f,1),fx,fz);  // ↳ Ruft Call auf
             Call("pigeon",.4f*Share("pigeon")*day*song,distant,fx,fz);  // ↳ Ruft Call auf
             Call("crow",.55f*Share("crow")*day*(rain?.6f:1),distant,fx,fz);  // ↳ Ruft Call auf
             Call("owl",.9f*Share("owl")*(1-Smooth(.02f,.2f,s.Daylight))*(rain?.15f:1),distant,fx,fz);  // ↳ Ruft Call auf
-            if(wood!=null){  // ↳ Führt den Zweig aus, wenn wood!=null
+            if(wood!=null||forestAt<120){  // ↳ Der Kuckuck braucht Wald, das Wäldchen im Dorf oder den Wald am Hofrand.
                 float spring=season==0?1:season==1&&part<.34f?.6f:0;  // ↳ Initialisiert spring mit je nach season==0 entweder 1 oder season==1&&part<…
                 Call("cuckoo",.45f*spring*day*song*(hour<13?1:.5f),distant*.85f,fx,fz);  // ↳ Ruft Call auf
             }  // ↳ Ende von Bedingung wood!=null
@@ -209,6 +268,28 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
         }  // ↳ Ende von Bedingung fair&&s.Daylight>.24f
         if(coop!=null)  // ↳ Ruft Call auf, falls coop!=null
             Call("rooster",(1.4f*s.Dawn+.07f*day)*(rain?.5f:1),Math.Clamp(1-coopAt/60,.1f,1),(float)coop.X,(float)coop.Z);  // ↳ Ruft Call auf
+
+        // Animals of the wild land around the farm (BP-104.06). Each calls from the kind of place it lives in.
+        float dark=Max(Max(s.Dawn,s.Dusk),.6f*night);  // ↳ Dämmerung und Nacht, wenn Reh, Fuchs und Hirsch rufen.
+        if(forestAt<none){  // ↳ Nur mit Wald in der Landschaft.
+            var timber=leafAt<none?leaf:edge;float timberAt=leafAt<none?leafAt:forestAt;  // ↳ Specht und Häher bevorzugen Laubwald.
+            var deep=pineAt<none?pine:edge;float deepAt=pineAt<none?pineAt:forestAt;  // ↳ Kolkrabe und Hirsch rufen aus dem Nadelwald, sonst aus dem Wald.
+            float drums=season==3&&part>.5f?1:Share("woodpecker");  // ↳ Im späten Winter trommelt der Specht schon voll.
+            Call("woodpecker",.5f*drums*(day+.6f*s.Dawn)*(hour<12?1:.6f)*song,Math.Clamp(1.2f-timberAt/110,.15f,1),timber.X,timber.Z);  // ↳ Trommeln trägt weit, am Vormittag am meisten.
+            Call("jay",.3f*Share("jay")*day*(rain?.4f:1)*(1-.5f*Smooth(.6f,1,s.Wind)),Math.Clamp(1.15f-timberAt/90,.15f,1),timber.X,timber.Z);  // ↳ Der Häher schreit tagsüber, im Herbst am meisten.
+            Call("raven",.12f*Share("raven")*day*(rain?.5f:1),Math.Clamp(1.1f-deepAt/140,.2f,.6f),deep.X,deep.Z);  // ↳ Selten und fern.
+            Call("deer",.22f*Share("deer")*dark*(rain?.5f:1),Math.Clamp(1.1f-forestAt/90,.15f,.8f),edge.X,edge.Z);  // ↳ Das Reh schreckt am Waldrand in Dämmerung und Nacht.
+            Call("fox",.25f*Share("fox")*night*(rain?.3f:1),Math.Clamp(1.1f-forestAt/100,.15f,.8f),edge.X,edge.Z);  // ↳ Der Fuchs bellt nachts, vor allem im Winter.
+            float rut=season==2?Math.Clamp(1.3f-part*2,0,1):0;  // ↳ Die Brunft des Rothirschs füllt die erste Hälfte des Herbsts.
+            Call("stag",.3f*rut*dark*(rain?.6f:1),Math.Clamp(1.1f-deepAt/160,.2f,.6f),deep.X,deep.Z);  // ↳ Röhren in Dämmerung und Nacht aus dem tiefen Wald.
+            if(fair&&s.Daylight>.6f)  // ↳ Der Bussard kreist an hellen Tagen in der Thermik.
+                Call("buzzard",.2f*Share("buzzard")*Bump(hour,13,5)*song,.5f,(edge.X+(float)x)/2,(edge.Z+(float)z)/2);  // ↳ Hoch über dem Land zwischen Hörpunkt und Waldrand, um Mittag am meisten.
+        }  // ↳ Ende der Tiere des Waldes.
+        float brushAt=Min(brookAt,forestAt);var brush=brookAt<=forestAt?brook:edge;  // ↳ Unterholz am Bach oder am Waldrand.
+        if(brushAt<none)Call("wren",.5f*Share("wren")*active*song,Math.Clamp(1.1f-brushAt/60,0,1),brush.X,brush.Z);  // ↳ Der Zaunkönig singt laut, aber nur bis etwa 65 m hörbar.
+        float fishAt=Min(brookAt,lakeAt);var fishing=brookAt<=lakeAt?brook:lake;  // ↳ Wasser der Landschaft, Bach oder See.
+        if(fishAt<none)Call("kingfisher",.2f*Share("kingfisher")*day*(rain?.3f:1),Math.Clamp(1.1f-fishAt/60,0,1),fishing.X,fishing.Z);  // ↳ Der Eisvogel pfeift im Flug über dem Wasser.
+        if(lakeAt<none)Call("duck",.35f*Share("duck")*(day+.4f*Max(s.Dawn,s.Dusk))*(rain?.7f:1),Math.Clamp(1.1f-lakeAt/90,0,.9f),lake.X,lake.Z);  // ↳ Stockenten auf dem See, auch im Regen.
         return s;  // ↳ Liefert s
     }  // ↳ Ende von At
 

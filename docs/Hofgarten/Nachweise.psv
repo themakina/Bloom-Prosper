@@ -434,6 +434,7 @@ angebot3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Angebotspiel|OK ANGEBOT 3D ·|H
 vorbestellung31|TalCore/Preorders.cs|TalTests/HallTests.cs|Vorbestellkern|OK VORBESTELLUNG ·|Preorders
 vorbestellung3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Vorbestellspiel|OK VORBESTELLUNG 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
+abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|EveningLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
 klangsynth31|TalCore/Klang/Foley.cs|TalTests/SoundTests.cs|Klangkern|OK Klangerzeugung ·|Clips
@@ -442,6 +443,8 @@ tonregler31|Tal/SoundWindow.cs|Tal/SoundChecks.cs|Klangspiel|OK TONREGLER ·|Sou
 klangkulisse31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK KLANGKULISSE ·|SoundChecks
 arbeitston31|Tal/FarmAudio.cs|Tal/SoundChecks.cs|Klangspiel|OK ARBEITSTON ·|SoundChecks
 saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|SoundChecks
+wildnis31|TalCore/Soundscape.cs|TalTests/SoundTests.cs|Klangkern|OK Wildnis ·|Wildland
+wildnisspiel31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK WILDNIS ·|SoundChecks
 handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
 vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
 pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
@@ -1436,6 +1439,8 @@ meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTE
 meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks
 freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK FREUNDSCHAFT ·|Run
 freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks
+tagesablauf|TalCore/VillageDays.cs|TalTests/DayRoutineTests.cs|Tagesablaufkern|OK TAGESABLAUF ·|Run
+tagesablaufspiel|Tal/FestivalDress.cs|Tal/DayRoutineChecks.cs|Tagesablaufspiel|OK TAGESABLAUF IM BILD ·|DayRoutineChecks
 wildkueche32|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK WILDKÜCHE ·|Run
 testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK TESTNACHWEIS UMLAND ·|Run
 testnachweisimkerei|TalCore/ContentProof.cs|TalTests/ApiaryTests.cs|Katalognachweis|OK TESTNACHWEIS IMKEREI ·|Run
@@ -1456,3 +1461,5 @@ raeucherschutz|TalCore/Smokery.cs|TalTests/PriceGuard.cs|Raeucherkammerkern|OK R
 raeucherspiel|Tal/SmokehouseWindow.cs|Tal/SmokeChecks.cs|Raeucherkammerspiel|OK RÄUCHERKAMMER IM SPIEL ·|SmokeChecks
 tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK WERTUNGEN FÜR TIERE UND UMLAND ·|Husbandry
 tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks
+viertesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Viertesjahrkern|OK TALGESCHICHTE VIERTES JAHR ·|FourthYear
+viertesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Viertesjahrspiel|OK VIERTES JAHR IM FENSTER ·|StoryChecks

@@ -572,6 +572,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         ShowQuarter(v);  // ↳ Das erste Bild und ein Zuzug erweitern das Viertel, sonst bleibt die Geometrie unverändert.
         if(seen!=v.Revision)Refresh(v);  // ↳ Ruft Refresh mit v auf, falls seen!=v.Revision
         ShowFestival(v);  // ↳ Festschmuck des heutigen Termins nach Uhrzeit und Wegenetz (BP-088.01).
+        ShowDailyStall(v);  // ↳ Leons Marktstand an seinen Arbeitstagen (BP-058.18).
         if(!paused){clock+=dt;GrowShoots();}  // ↳ Führt den Zweig aus, wenn !paused
         MoveHatch(v);  // ↳ Ruft MoveHatch mit v auf
         if(intakeHandle is {} valve){  // ↳ Führt den Zweig aus, wenn intakeHandle is {} valve
@@ -668,6 +669,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             if(carrying&&pose=="walk")pose="carry";  // ↳ Setzt pose auf "carry", falls carrying&&pose=="walk"
             if(carrying&&pose=="idle")pose="holding";  // ↳ Setzt pose auf "holding", falls carrying&&pose=="idle"
             if(pose=="return")pose="deliver";  // ↳ Setzt pose auf "deliver", falls pose=="return"
+            if(pose is "walk" or "idle"&&v.CarriesFlour(a))pose=pose=="walk"?"carry":"holding";  // ↳ Jonas trägt auf der Mehlrunde einen Korb, unterwegs und bei der Übergabe (BP-058.18).
             bool gathering=mine&&job?.Tool=="harvest";  // ↳ Initialisiert gathering mit mine&&job?.Tool=="harvest"
             if(incoming!=null||gathering){  // ↳ Führt den Zweig aus, wenn incoming!=null||gathering
                 if(pose=="walk")pose="carry";  // ↳ Setzt pose auf "carry", falls pose=="walk"
