@@ -66,15 +66,43 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         string pair=last+" "+lone;  // ↳ Die neue letzte Zeile.
         if(Body.GetStringSize(pair,fontSize:size).X<=width){rows[^2]=rest;rows[^1]=pair;}  // ↳ Passt sie, bleiben es gleich viele Zeilen.
     }  // ↳ Ende von Widow
-    // Eine Zeile, bei Enge zwei (UI_STANDARD): Erst wird die Schrift kleiner. Passt der Text auch in 13 Punkten nicht, bricht er
-    // einmal um. Beide Zeilen stehen um y im Abstand step in der Größe small. Die Trennstelle merkt Wrapped je Text (BP-105.06).
+    // Eine Zeile, bei Enge zwei (UI_STANDARD): Erst wird die Schrift kleiner, höchstens bis zur Größe small der zweiten Zeile. Passt der
+    // Text auch dann nicht, steht er in zwei Zeilen in der Größe small, getrennt nach Folded. Früher schrumpfte eine Meldung bis auf
+    // 13 Punkte, bevor sie umbrach, und stand dann kleiner als eine noch längere Meldung in zwei Zeilen (BP-105.06).
     void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15){  // ↳ Für Hinweise und Meldungen mit Platz für eine zweite Zeile.
-        if(Body.GetStringSize(text,fontSize:13).X<=w){T(text,x,y,w,size,c,center);return;}  // ↳ Passt verkleinert in eine Zeile wie bisher.
-        var (first,rest)=Wrapped(text,w,small);  // ↳ Gemerkte Trennstelle, Einheiten bleiben bei ihrer Zahl.
-        if(rest==null){T(first,x,y,w,size,c,center);return;}  // ↳ Ein einzelnes überlanges Wort bleibt in einer Zeile.
+        var (first,rest)=Fold(text,w,BriefSize(small));  // ↳ Zeilen in der Größe, in der T die zweite Zeile mit der gewählten Textgröße zeichnet.
+        if(rest==null){T(first,x,y,w,size,c,center);return;}  // ↳ Eine Zeile, höchstens bis small verkleinert. Ein einzelnes überlanges Wort bleibt ebenso allein.
         T(first,x,y-step*.5f,w,small,c,center);  // ↳ Erste Zeile über der Mitte.
         T(rest,x,y+step*.5f,w,small,c,center);  // ↳ Zweite Zeile darunter.
     }  // ↳ Ende von Twofold
+    // Zeilen einer Meldung: eine Zeile, wenn der Text in size passt, sonst die Teilung von Folded.
+    (string first,string? rest) Fold(string text,float w,int size)=>Body.GetStringSize(text,fontSize:size).X<=w?(text,null):Folded(text,w,size);  // ↳ Für Twofold und die Lesbarkeitsprobe.
+    // Trennstelle einer Meldung in zwei Zeilen: Beide Zeilen passen in size, die längere ist so kurz wie möglich. Ein Trenner „·“ oder „/“
+    // hat Vorrang vor einem Leerzeichen und entfällt an der Trennstelle. So endet die erste Zeile am Beet nicht mit „Knapp:“, und nach
+    // einem Geschenk steht „Brief in der Hofpost“ nicht allein in der zweiten. Einheit, Uhrzeit und Maß bleiben bei ihrer Zahl. Passt keine
+    // Teilung, gilt der Umbruch von Wrapped. Gemerkt je Text, Breite und Größe: Beim Zeichnen entsteht keine neue Zeichenkette.
+    readonly Dictionary<(string text,int width,int size),(string first,string? rest)> folds=[];  // ↳ Gemerkte Trennstellen der Meldungen.
+    (string first,string? rest) Folded(string text,float w,int size){  // ↳ Für Fold.
+        var key=(text,(int)w,size);  // ↳ Text, Breite und Größe.
+        if(folds.TryGetValue(key,out var held))return held;  // ↳ Schon gemerkt.
+        if(folds.Count>192)folds.Clear();  // ↳ Hält den Speicher klein.
+        (string first,string? rest) plain=Wrapped(text,w,size),marked=plain;  // ↳ Rückfall, wenn keine Teilung passt.
+        float plainBest=float.MaxValue,markedBest=float.MaxValue;  // ↳ Längere Zeile der besten Teilung ohne und mit Trenner.
+        for(int i=1;i<text.Length-1;i++){  // ↳ Jede Stelle im Text.
+            if(text[i]!=' ')continue;  // ↳ Getrennt wird nur an Leerzeichen.
+            string before=text[..i].TrimEnd(' '),after=text[(i+1)..].TrimStart(' ');  // ↳ Beide Teile ohne Leerzeichen am Rand.
+            string head=before.TrimEnd('·','/').TrimEnd(' '),tail=after.TrimStart('·','/').TrimStart(' ');  // ↳ Ein Trenner am Rand entfällt.
+            if(head.Length==0||tail.Length==0)continue;  // ↳ Beide Zeilen tragen Text.
+            bool mark=head.Length<before.Length||tail.Length<after.Length;  // ↳ An dieser Stelle stand ein Trenner.
+            int gap=tail.IndexOf(' ');  // ↳ Ende des ersten Worts der zweiten Zeile.
+            if(!mark&&Glued(head,gap<0?tail:tail[..gap]))continue;  // ↳ Einheit und Maß bleiben bei ihrer Zahl.
+            float longer=Math.Max(Body.GetStringSize(head,fontSize:size).X,Body.GetStringSize(tail,fontSize:size).X);  // ↳ Die längere Zeile.
+            if(longer>w)continue;  // ↳ Beide Zeilen müssen passen.
+            if(mark&&longer<markedBest){markedBest=longer;marked=(head,tail);}  // ↳ Beste Teilung an einem Trenner.
+            else if(!mark&&longer<plainBest){plainBest=longer;plain=(head,tail);}  // ↳ Beste Teilung an einem Leerzeichen.
+        }  // ↳ Ende der Stellen
+        return folds[key]=markedBest<float.MaxValue?marked:plain;  // ↳ Ein Trenner geht vor, sonst die ausgewogenste Teilung.
+    }  // ↳ Ende von Folded
     // Kurzfassung einer Zeile: Passt der Text auch in 13 Punkten nicht, endet er am letzten ganzen Satz oder vor dem letzten „ · “,
     // das noch passt. Der volle Text steht am Zeiger wie bei einer gekürzten Zeile. So endet keine Zeile mitten im Wort (BP-105.06).
     // Die Kurzfassung wird je Text und Breite gemerkt, beim Zeichnen entsteht keine neue Zeichenkette.
