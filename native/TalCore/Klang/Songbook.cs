@@ -87,6 +87,30 @@ public static class Songbook  // ↳ Definiert die Klasse Songbook
                 ['B']=new("C | G/B | Am7 | D | Em | C | Am7 | D7sus4,D7",  // ↳ Setzt ['B'] auf eine neue Instanz mit ("C | G/B | Am7 | D | Em | C | Am7 |…
                     "e6/2 c6 | d6/2 b5 | c6/2 a5 | a5/2 f#5 | g5 b5 e6 | e6/2 c6 | c6 b5 a5 | a5/3"),  // ↳ Übergibt "e6/2 c6 | d6/2 b5 | c6/2 a5 | a5/2 f#5 |…
                 ['O']=new("G | C/G | G","b5/3 | c6/2 a5 | g5/3")}},  // ↳ Setzt ['O'] auf eine neue Instanz mit ("G | C/G | G","b5/3 | c6/2 a5 | g5/3")
+        new(){Key="fruehling-feld",Title="Lerchenflug",Season=0,Home="C",Bpm=96,Bar=3,Pulse=1.5,Pattern="six",  // ↳ Zweites Frühlingsstück am Tag: steigende Lerchenfiguren im Sechsachteltakt.
+            Comp=Timbre.Piano,Lead=Timbre.Flute,Other=Timbre.Kalimba,Strings=true,  // ↳ Klavier begleitet, Flöte und Kalimba wechseln sich mit der Melodie ab, Streicher halten die Akkorde.
+            Form="I:cp A:cpl A:cplb B:cplbd A:cpabs B:cplb A:cplb O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("C | F/C | C | G"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("C | G/B | Am7 | Em | F | C/E | Dm7 | Gsus4,G",  // ↳ Hauptthema: Akkorde je Takt.
+                    "g5 e5/.5 c6/1.5 | b5 a5/.5 g5/1.5 | a5/.5 b5/.5 c6/.5 e6/1.5 | e6 d6/.5 b5/1.5 | "+  // ↳ Erste Hälfte der Melodie.
+                    "a5 c6/.5 f6/1.5 | e6/.5 d6/.5 c6/.5 g5/1.5 | f5 a5/.5 d6/.5 c6/.5 a5/.5 | c6/1.5 b5/1.5"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("Am | Em | F | C/E | Dm7 | Am7 | F | Gsus4,G",  // ↳ Mittelteil: Akkorde je Takt.
+                    "e6/1.5 c6/1.5 | b5/1.5 g5/1.5 | f5/.5 a5/.5 c6/.5 f6/1.5 | e6 d6/.5 c6/1.5 | "+  // ↳ Erste Hälfte der Melodie.
+                    "d6/1.5 f6/1.5 | e6 c6/.5 a5/1.5 | c6/.5 a5/.5 f5/.5 a5/1.5 | c6 b5/.5 d6/1.5"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("F/C | C | C","f5/1.5 a5/1.5 | g5/1.5 e5/1.5 | c5/3")}},  // ↳ Ausklang.
+        new(){Key="fruehling-regen",Title="Aprilregen",Season=0,Calm=true,Home="Bb",Bpm=72,Pattern="slow4",  // ↳ Zweites ruhiges Frühlingsstück: Abend und Regen im April, Vibraphon über dem Klavier.
+            Comp=Timbre.Piano,Lead=Timbre.Vibes,Other=Timbre.Flute,Strings=false,  // ↳ Klavier begleitet, Vibraphon und Flöte wechseln sich mit der Melodie ab.
+            Form="I:cp A:cpl A:cplb B:cpab A:cplb O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("Bb | Gm7 | Ebmaj7 | F"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("Bb | F/A | Gm7 | Ebmaj7 | Bb/D | Eb | Cm7,F7 | Bb",  // ↳ Hauptthema: Akkorde je Takt.
+                    "f5/1.5 bb5/.5 d6/2 | c6/1.5 bb5/.5 a5/2 | bb5 a5/.5 g5/.5 d6/2 | eb6/1.5 d6/.5 bb5/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "f5/1.5 bb5/.5 d6 f6 | g6/1.5 f6/.5 eb6/2 | eb6 d6/.5 c6/.5 a5/1.5 c6/.5 | bb5/4"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("Eb | Bb/D | Cm7 | Gm | Eb | Bb/D | Cm7 | F7sus4,F",  // ↳ Mittelteil: Akkorde je Takt.
+                    "g5 bb5 eb6/2 | d6/1.5 c6/.5 bb5/2 | c6 eb6 g6/2 | g6 f6 d6/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "eb6/1.5 bb5/.5 g5/2 | f5 bb5 d6/2 | eb6/1.5 d6/.5 c6/2 | c6/2 a5/2"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("Eb/Bb | Bb | Bb","g5/2 bb5/2 | f5/2 d5/2 | bb4/4")}},  // ↳ Ausklang.
         new(){Key="sommer-tag",Title="Mittagslicht",Season=1,Home="A",Bpm=92,Bar=3,Pulse=1.5,Pattern="six",  // ↳ Ergänzt das Feld All
             Comp=Timbre.Marimba,Lead=Timbre.Flute,Other=Timbre.Kalimba,Strings=true,  // ↳ Setzt Comp auf Timbre.Marimba
             Form="I:cp A:cpl A:cplb B:cplbd A:cpab B:cplbd A:cplbs O:cpl",  // ↳ Setzt Form auf "I:cp A:cpl A:cplb B:cplbd A:cpab B:cplbd…
@@ -110,6 +134,30 @@ public static class Songbook  // ↳ Definiert die Klasse Songbook
                 ['B']=new("A | E/G# | F#m7 | E | A | E/G# | F#m7,B7 | E",  // ↳ Setzt ['B'] auf eine neue Instanz mit ("A | E/G# | F#m7 | E | A | E/G# | F#m7,B7…
                     "c#6/2 e6/2 | b5/2 g#5/2 | a5 c#6 e6/2 | b5/3 - | c#6/2 e6 f#6 | g#6/2 e6/2 | c#6 a5 b5 d#6 | e6/4"),  // ↳ Übergibt "c#6/2 e6/2 | b5/2 g#5/2 | a5 c#6 e6/2 |…
                 ['O']=new("A/E | E | E","e6/2 c#6/2 | b5/2 g#5/2 | e5/4")}},  // ↳ Setzt ['O'] auf eine neue Instanz mit ("A/E | E | E","e6/2 c#6/2 | b5/2 g#5/2 |…
+        new(){Key="sommer-bach",Title="Am Bach",Season=1,Home="G",Bpm=100,Pattern="arp8",  // ↳ Zweites Sommerstück am Tag: fließende Achtel wie Wasser über Steine, Marimba vorn.
+            Comp=Timbre.Piano,Lead=Timbre.Marimba,Other=Timbre.Flute,Strings=false,  // ↳ Klavier begleitet, Marimba und Flöte wechseln sich mit der Melodie ab.
+            Form="I:cp A:cpl A:cplb B:cplbd A:cpab B:cplbd A:cplbs O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("G | D/F# | Em7 | C"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("G | D/F# | Em7 | Bm7 | C | G/B | Am7 | D7sus4,D7",  // ↳ Hauptthema: Akkorde je Takt.
+                    "d5/.5 g5/.5 b5/.5 d6/.5 b5 g5 | a5/.5 f#5/.5 d5/.5 f#5/.5 a5/2 | g5/.5 b5/.5 e6/.5 d6/.5 b5 g5 | f#5/.5 a5/.5 b5/.5 d6/.5 f#6/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "e6/1.5 d6/.5 c6 e6 | d6/1.5 c6/.5 b5/2 | a5/.5 c6/.5 e6/.5 g6/.5 e6 c6 | d6/2 c6 a5"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("Em | Bm7 | C | G/B | Am7 | Em | C | D7sus4,D7",  // ↳ Mittelteil: Akkorde je Takt.
+                    "b5/2 g5 e5 | f#5 a5 d6/2 | e6/1.5 d6/.5 c6 g5 | b5 d6 g6/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "e6 c6 a5 c6 | b5/1.5 a5/.5 g5/2 | g5/.5 a5/.5 c6/.5 e6/.5 g6 e6 | d6/1.5 c6/.5 a5/2"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("C/G | G | G","e6/2 d6/2 | b5/2 d6/2 | g5/4")}},  // ↳ Ausklang.
+        new(){Key="sommer-nacht",Title="Sternschnuppen",Season=1,Calm=true,Home="D",Bpm=66,Bar=3,Pulse=3,Pattern="lull",  // ↳ Zweites ruhiges Sommerstück: Wiegenlied für warme Nächte, Celesta über dem Klavier.
+            Comp=Timbre.Piano,Lead=Timbre.Celesta,Other=Timbre.Vibes,Strings=false,  // ↳ Klavier begleitet, Celesta und Vibraphon wechseln sich mit der Melodie ab.
+            Form="I:cp A:cpl A:cplb B:cpab A:cplb O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("D | Bm7 | G | A"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("D | A/C# | Bm7 | F#m | G | D/F# | Em7 | Asus4,A",  // ↳ Hauptthema: Akkorde je Takt.
+                    "f#5/2 a5 | e5/2 a5 | d6/2 b5 | c#6/2 a5 | "+  // ↳ Erste Hälfte der Melodie.
+                    "b5 d6 g6 | f#6/2 d6 | e6 d6 b5 | a5/3"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("G | A | F#m7 | Bm | Em7 | A | D/F#,G | A7",  // ↳ Mittelteil: Akkorde je Takt.
+                    "d6/2 b5 | c#6/2 e6 | a5/2 f#5 | b5/3 | "+  // ↳ Erste Hälfte der Melodie.
+                    "g5 b5 e6 | e6/2 c#6 | d6/1.5 b5/1.5 | c#6/2 a5"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("G/D | D | D","b5/2 a5 | f#5/2 e5 | d5/3")}},  // ↳ Ausklang.
         new(){Key="herbst-tag",Title="Erntewagen",Season=2,Home="Em",Bpm=104,Bar=3,Pulse=3,Pattern="waltz",  // ↳ Ergänzt das Feld All
             Comp=Timbre.Piano,Lead=Timbre.Flute,Other=Timbre.Piano,Sparkle=Timbre.Celesta,Strings=true,  // ↳ Setzt Comp auf Timbre.Piano
             Form="I:cp A:cpl A:cplb B:cplbd A:cpab B:cplbd A:cplb O:cpl",  // ↳ Setzt Form auf "I:cp A:cpl A:cplb B:cplbd A:cpab B:cplbd…
@@ -130,6 +178,30 @@ public static class Songbook  // ↳ Definiert die Klasse Songbook
                 ['B']=new("F | C/E | Dm7 | Am | F | C/E | Dm7 | E7",  // ↳ Setzt ['B'] auf eine neue Instanz mit ("F | C/E | Dm7 | Am | F | C/E | Dm7 | E7"…
                     "a5 c6 f6/2 | e6/2 c6/2 | d6/2 a5/2 | c6/3 - | a5 c6 f6/2 | g6/2 e6/2 | f6 e6 d6 c6 | b5/4"),  // ↳ Übergibt "a5 c6 f6/2 | e6/2 c6/2 | d6/2 a5/2 | c6/3…
                 ['O']=new("Am | Dm/A | Am","c6/2 a5/2 | f5/2 d5/2 | a4/4")}},  // ↳ Setzt ['O'] auf eine neue Instanz mit ("Am | Dm/A | Am","c6/2 a5/2 | f5/2 d5/2 |…
+        new(){Key="herbst-wind",Title="Drachenwind",Season=2,Home="Dm",Bpm=100,Pattern="arp8",  // ↳ Zweites Herbststück am Tag: Drachen im Wind über den Stoppelfeldern, in Moll mit hellem Mittelteil.
+            Comp=Timbre.Pluck,Lead=Timbre.Flute,Other=Timbre.Vibes,Strings=false,  // ↳ Zupfklang begleitet, Flöte und Vibraphon wechseln sich mit der Melodie ab.
+            Form="I:cp A:cpl A:cplb B:cplbd A:cpab B:cplbd A:cplb O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("Dm | Bb | F | C"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("Dm | Bb | F | C | Dm | Gm7 | Bb | A7",  // ↳ Hauptthema: Akkorde je Takt.
+                    "a5/.5 d6/.5 f6 d6 a5 | bb5/1.5 a5/.5 f5/2 | a5/.5 c6/.5 f6 c6 a5 | g5/1.5 f5/.5 e5/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "d6 e6 f6/1.5 e6/.5 | d6/1.5 c6/.5 bb5 g5 | f5 g5 bb5 d6 | c#6/2 a5/2"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("F | C | Gm7 | Dm | Bb | F/A | Gm7 | Asus4,A",  // ↳ Mittelteil: Akkorde je Takt.
+                    "c6/1.5 a5/.5 f5 a5 | g5 c6 e6/2 | d6/1.5 c6/.5 bb5/2 | a5 f5 d5/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "f5/.5 bb5/.5 d6 f6/2 | f6 c6 a5/2 | bb5 a5 g5 bb5 | d6/2 c#6/2"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("Gm/D | Dm | Dm","bb5/2 a5/2 | f5/2 e5/2 | d5/4")}},  // ↳ Ausklang.
+        new(){Key="herbst-zug",Title="Kranichzug",Season=2,Calm=true,Home="Eb",Bpm=63,Pattern="slow4",  // ↳ Zweites ruhiges Herbststück: Kraniche ziehen am Abend über das Tal, Flöte mit Streichern.
+            Comp=Timbre.Piano,Lead=Timbre.Flute,Other=Timbre.Celesta,Strings=true,  // ↳ Klavier begleitet, Flöte und Celesta wechseln sich mit der Melodie ab, Streicher halten die Akkorde.
+            Form="I:cp A:cpl B:cpab A:cplb O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("Eb | Cm7 | Ab | Bb"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("Eb | Bb/D | Cm7 | Gm | Ab | Eb/G | Fm7,Bb7 | Eb",  // ↳ Hauptthema: Akkorde je Takt.
+                    "g5/2 bb5 eb6 | f6/2 d6 bb5 | c6/1.5 bb5/.5 g5/2 | bb5 c6 d6/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "eb6/1.5 c6/.5 ab5/2 | g5 bb5 eb6/2 | f6 eb6 d6 c6 | eb6/4"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("Ab | Bb | Gm7 | Cm | Ab | Eb/G | Fm7 | Bb7sus4,Bb7",  // ↳ Mittelteil: Akkorde je Takt.
+                    "c6/2 eb6/2 | d6/2 f6/2 | g6/1.5 f6/.5 d6/2 | eb6 d6 c6/2 | "+  // ↳ Erste Hälfte der Melodie.
+                    "ab5 c6 eb6/2 | bb5/1.5 g5/.5 eb5/2 | f5 ab5 c6/2 | eb6/2 d6/2"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("Ab/Eb | Eb | Eb","c6/2 bb5/2 | g5/2 bb5/2 | eb5/4")}},  // ↳ Ausklang.
         new(){Key="winter-tag",Title="Stille Felder",Season=3,Home="F",Bpm=72,Pattern="arp8",  // ↳ Ergänzt das Feld All
             Comp=Timbre.Piano,Lead=Timbre.Celesta,Other=Timbre.MusicBox,Strings=true,  // ↳ Setzt Comp auf Timbre.Piano
             Form="I:cp A:cpl A:cplbs B:cpabd A:cplb O:cpl",  // ↳ Setzt Form auf "I:cp A:cpl A:cplbs B:cpabd A:cplb O:cpl"
@@ -150,19 +222,49 @@ public static class Songbook  // ↳ Definiert die Klasse Songbook
                 ['B']=new("F | C/E | Dm7 | G | Am | F | Dm7 | G7sus4,G7",  // ↳ Setzt ['B'] auf eine neue Instanz mit ("F | C/E | Dm7 | G | Am | F | Dm7 |…
                     "a5/2 c6 | g5/2 e5 | f5 a5 d6 | b5/3 | c6/2 e6 | c6/2 a5 | f5 a5 c6 | d6/1.5 b5/1.5"),  // ↳ Übergibt "a5/2 c6 | g5/2 e5 | f5 a5 d6 | b5/3 |…
                 ['O']=new("C | F/C | C","e5/2 g5 | a5/2 f5 | e5/3")}},  // ↳ Setzt ['O'] auf eine neue Instanz mit ("C | F/C | C","e5/2 g5 | a5/2 f5 | e5/3")
+        new(){Key="winter-frost",Title="Raureif",Season=3,Home="A",Bpm=88,Bar=3,Pulse=3,Pattern="waltz",  // ↳ Zweites Winterstück am Tag: glitzernder Walzer über bereiften Wiesen, Vibraphon und Spieluhr.
+            Comp=Timbre.Pluck,Lead=Timbre.Vibes,Other=Timbre.MusicBox,Strings=true,  // ↳ Zupfklang begleitet, Vibraphon und Spieluhr wechseln sich mit der Melodie ab, Streicher halten die Akkorde.
+            Form="I:cp A:cpl A:cplbs B:cpab A:cplb B:cplbd A:cplbs O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("A | F#m | D | E"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("A | C#m | D | A/C# | Bm7 | A | Bm7 | Esus4,E",  // ↳ Hauptthema: Akkorde je Takt.
+                    "e5 a5 c#6 | e6/2 c#6 | d6 e6 f#6 | e6/2 c#6 | "+  // ↳ Erste Hälfte der Melodie.
+                    "d6 b5 a5 | c#6/2 a5 | b5 c#6 d6 | b5/3"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("D | E | C#m7 | F#m | D | A/C# | Bm7 | E7",  // ↳ Mittelteil: Akkorde je Takt.
+                    "f#5 a5 d6 | e6/2 b5 | c#6 e6 g#6 | f#6/2 c#6 | "+  // ↳ Erste Hälfte der Melodie.
+                    "a5 d6 f#6 | e6/2 c#6 | d6 c#6 b5 | b5/2 g#5"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("D/A | A | A","f#5/2 d6 | c#6/2 b5 | a5/3")}},  // ↳ Ausklang.
+        new(){Key="winter-stern",Title="Sternenklar",Season=3,Calm=true,Home="Em",Bpm=60,Bar=3,Pulse=3,Pattern="lull",  // ↳ Zweites ruhiges Winterstück: klare Frostnacht in e-Moll, Flöte über leisen Streichern.
+            Comp=Timbre.Piano,Lead=Timbre.Flute,Other=Timbre.Celesta,Strings=true,  // ↳ Klavier begleitet, Flöte und Celesta wechseln sich mit der Melodie ab, Streicher halten die Akkorde.
+            Form="I:cp A:cpl A:cplb B:cpab A:cplb O:cpl",  // ↳ Reihenfolge der Teile mit ihren Stimmen.
+            Parts=new(){  // ↳ Akkorde und Melodie der Teile.
+                ['I']=new("Em | C | Am7 | B7"),  // ↳ Vorspiel ohne Melodie.
+                ['A']=new("Em | Cmaj7 | G | D/F# | Em | Am7 | Cmaj7 | B7sus4,B7",  // ↳ Hauptthema: Akkorde je Takt.
+                    "b5/2 g5 | e6/2 b5 | d6/2 b5 | a5/2 f#5 | "+  // ↳ Erste Hälfte der Melodie.
+                    "g5 b5 e6 | e6/2 c6 | c6 b5 g5 | f#5/1.5 d#5/1.5"),  // ↳ Zweite Hälfte der Melodie.
+                ['B']=new("C | G/B | Am7 | Em | C | D | Am7 | Bsus4,B",  // ↳ Mittelteil: Akkorde je Takt.
+                    "e6/2 g6 | d6/2 b5 | c6 a5 e6 | e6/2 b5 | "+  // ↳ Erste Hälfte der Melodie.
+                    "e6 g6 e6 | f#6/2 d6 | c6/2 a5 | b5/3"),  // ↳ Zweite Hälfte der Melodie.
+                ['O']=new("Am/E | Em | Em","c6/2 a5 | g5/2 f#5 | e5/3")}},  // ↳ Ausklang.
     ];  // ↳ Ergänzt das Feld All
 
-    /// <summary>The piece for a season and mood. Unknown seasons fall back to spring.</summary>
-    public static Piece Choose(int season,bool calm)  // ↳ Definiert Choose mit Rückgabetyp Piece
-    {  // ↳ Beginn von Choose
-        Piece? fallback=null;  // ↳ Initialisiert fallback mit null
-        foreach(var piece in All){  // ↳ Verarbeitet jedes piece aus All
-            if(piece.Season!=season)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls piece.Season!=season
-            if(piece.Calm==calm)return piece;  // ↳ Liefert piece, falls piece.Calm==calm
-            fallback=piece;  // ↳ Setzt fallback auf piece
-        }  // ↳ Ende von Schleife über All
-        return fallback??All[0];  // ↳ Liefert fallback oder ersatzweise All[0]
-    }  // ↳ Ende von Choose
+    /// <summary>The first piece for a season and mood. Unknown seasons fall back to spring.</summary>
+    public static Piece Choose(int season,bool calm)=>Next(season,calm,0).Piece;  // ↳ Das erste Stück der Reihe einer Stimmung.
+
+    /// <summary>
+    /// Piece and instrumentation for the n-th play of a mood (BP-104.01). The pieces of a season and mood take
+    /// turns in the order of the songbook, so the same melody never follows itself. Only after every piece of
+    /// the mood has been heard does the next round swap the colours of melody and accompaniment. A season
+    /// without a piece of the mood plays its other pieces, an unknown season the first piece of spring.
+    /// </summary>
+    public static (Piece Piece,uint Variation) Next(int season,bool calm,uint turn)  // ↳ Stück und Fassung zum n-ten Mal einer Stimmung.
+    {  // ↳ Beginn von Next
+        var mood=All.Where(piece=>piece.Season==season&&piece.Calm==calm).ToArray();  // ↳ Stücke der Jahreszeit in dieser Stimmung.
+        if(mood.Length==0)mood=All.Where(piece=>piece.Season==season).ToArray();  // ↳ Sonst die übrigen Stücke der Jahreszeit.
+        if(mood.Length==0)return (All[0],turn);  // ↳ Unbekannte Jahreszeit: das erste Frühlingsstück.
+        uint count=(uint)mood.Length;  // ↳ Länge einer Runde.
+        return (mood[turn%count],turn/count);  // ↳ Reihum das nächste Stück, die Fassung wechselt erst mit der nächsten Runde.
+    }  // ↳ Ende von Next
 
     // ---------------------------------------------------------------- notation
 

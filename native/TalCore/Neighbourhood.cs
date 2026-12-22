@@ -69,6 +69,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(GuestOf(a.Id) is {} guest)return GuestStop(a,guest);  // ↳ Liefert GuestStop(a,guest), falls GuestOf(a.Id) is {} guest
         if(a.Shopping!=null)return home;  // ↳ Liefert home, falls a.Shopping!=null
         int clock=(int)(minute+1e-8);  // ↳ Behandelt Rechenreste an vollen Minuten wie beim Tageswechsel.
+        if(VillageLife)return Planned(a,clock).Stop;  // ↳ BP-058.18 · Mit Dorfplatz folgt jede Person nach Terminen und Dorfplanung ihrem eigenen Tagesplan (VillageDays.cs), ältere Dörfer dem gemeinsamen Ablauf darunter.
         if(clock<360||clock>=1220)return home;  // ↳ Zwischen Abendruhe und Morgen bleibt der Haushalt zu Hause.
         var day=Mix(S.Seed,unchecked(1009*F.Day+a.Id));  // ↳ Initialisiert day mit Mix(S.Seed,unchecked(1009*F.Day+a.Id))
         int time=clock-(int)(day%23);  // ↳ Der persönliche Tagesplan behält seine tägliche Verschiebung.
@@ -89,9 +90,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int outing=1006+i*18+(free?-42:0);  // ↳ Initialisiert outing mit 1006+i*18+(free?-42:0)
         if(time>=outing&&time<outing+94){  // ↳ Führt den Zweig aus, wenn time>=outing&&time<outing+94
             // A short stroll visits three points and finishes near the centre of town.
-            int leg=(time-outing)/32;  // ↳ Initialisiert leg mit (time-outing)/32
-            int x=leg switch{0=>i<2?15:31,1=>i<2?30:14,_=>i<2?21:25};  // ↳ Initialisiert x mit den passenden Fall für leg
-            return new(Outside(Centre,x-i/2-MarketFrontX(),1+i%2),"Spaziergang");  // ↳ Liefert eine neue Instanz mit (Outside(Centre,x-i/2-MarketFrontX(),1+i%2…
+            return Stroll(i,(time-outing)/32);  // ↳ Punkt der Runde je 32 Minuten, dieselben Zellen wie im eigenen Tagesplan (VillageDays.cs).
         }  // ↳ Ende von Bedingung time>=outing&&time<outing+94
         if(a.Id!=2&&time>=1126&&time<1183&&day%3==0)return inn;  // ↳ Liefert inn, falls a.Id!=2&&time>=1126&&time<1183&&day%3==0
         return home;  // ↳ Liefert home
@@ -104,23 +103,30 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A greeting is possible only when both neighbours have actually arrived.
     // Sales and walking take priority. There are no simulated sales or wages for a chat.
     public Agent? Companion(Agent a){  // ↳ Definiert Companion mit Rückgabetyp Agent?
-        if(a.Id<2||a.Shopping!=null||a.Next!=null||a.Jobs.Count!=0||Indoors(a)||GuestOf(a.Id)!=null)return null;  // ↳ Liefert null, falls a.Id<2||a.Shopping!=null||a.Next!…
-        var other=S.People[a.Id^1];  // ↳ Initialisiert other mit S.People[a.Id^1]
-        if(other.Shopping!=null||other.Next!=null||other.Jobs.Count!=0||Indoors(other)||GuestOf(other.Id)!=null)return null;  // ↳ Liefert null, falls other.Shopping!=null||other.Next!…
-        var dist=(a.X-other.X)*(a.X-other.X)+(a.Z-other.Z)*(a.Z-other.Z);  // ↳ Initialisiert dist mit (a.X-other.X)*(a.X-other.X)+(a.Z-other.Z)*…
-        return dist is >=1 and <=4?other:null;  // ↳ Liefert je nach dist is >=1 and <=4 entweder other oder null
+        if(a.Id<2||!Standing(a))return null;  // ↳ Nur stehende Haushalte draußen grüßen.
+        // BP-058.18 · Mit Dorfplatz grüßt jede Person den nächsten Nachbarn in ein bis zwei Metern, etwa Hanna Leon am Stand.
+        // Ältere Dörfer behalten die festen Paare Hanna und Jonas, Ida und Leon.
+        Agent? best=null;double near=double.MaxValue;  // ↳ Nächster passender Nachbar.
+        foreach(var other in S.People.Skip(2)){  // ↳ Die vier Haushalte.
+            if(other==a||!VillageLife&&other.Id!=(a.Id^1)||!Standing(other))continue;  // ↳ Ohne Dorfplatz nur das feste Paar.
+            var dist=(a.X-other.X)*(a.X-other.X)+(a.Z-other.Z)*(a.Z-other.Z);  // ↳ Quadrat des Abstands.
+            if(dist is >=1 and <=4&&dist<near){best=other;near=dist;}  // ↳ Bei Gleichstand bleibt die kleinere Nummer.
+        }  // ↳ Ende von Schleife über Haushalte
+        return best;  // ↳ Nachbar oder null.
     }  // ↳ Ende von Companion
+    // Steht ein Haushalt draußen ohne Weg, Einkauf, Auftrag oder Besuch im Fachmarkt?
+    bool Standing(Agent a)=>a.Shopping==null&&a.Next==null&&a.Jobs.Count==0&&!Indoors(a)&&GuestOf(a.Id)==null;  // ↳ Dieselben Bedingungen wie bisher für beide Seiten.
     public string Whereabouts(Agent a){  // ↳ Definiert Whereabouts mit Rückgabetyp string
         if(a.Id<2)throw new ArgumentException("Kein Dorfhaushalt.",nameof(a));  // ↳ Lehnt die Eingabe mit ArgumentException ab, falls a.Id<2
         if(a.Jobs.FirstOrDefault()?.Tool=="meet")return a.Next==null&&a.At==a.Jobs[0].Goal?"Bei der Übergabe":"Zur Abholung";  // ↳ Liefert je nach a.Next==null&&a.At==a… entweder "Bei der… oder "Zur Abholung", falls a.Jobs.FirstOrDefault()?.Tool=="meet"
-        if(Indoors(a))return "Zu Hause";  // ↳ Liefert "Zu Hause", falls Indoors(a)
+        if(Indoors(a))return IndoorWhat(a);  // ↳ Zu Hause oder die Arbeit im Haus nach dem eigenen Tagesplan, etwa „In der Mühle“ (BP-058.18).
         if(GuestOf(a.Id) is {} guest){  // ↳ Führt den Zweig aus, wenn GuestOf(a.Id) is {} guest
             var spot=GuestStop(a,guest);  // ↳ Initialisiert spot mit GuestStop(a,guest)
             return guest.Leaving||a.Next==null&&a.At==spot.At?spot.Reason:guest.Paying?"Zur Kasse":"Zum Regal im Fachmarkt";  // ↳ Liefert je nach guest.Leaving||a.Next=… entweder spot.Reason oder guest.Paying?"Zur…
         }  // ↳ Ende von Bedingung GuestOf(a.Id) is {} guest
         if(a.Shopping!=null)return "Mit Einkauf heim";  // ↳ Liefert "Mit Einkauf heim", falls a.Shopping!=null
         var stop=Routine(a,F.Minutes);  // ↳ Die Anzeige beschreibt den gegenwärtigen Aufenthaltsort.
-        if(a.Next!=null||a.At!=stop.At)return stop.At==Residence(a.Id).Door?"Auf dem Heimweg":"Unterwegs";  // ↳ Liefert je nach stop.At==Residence(a.Id)… entweder "Auf dem Heimweg" oder "Unterwegs", falls a.Next!=null||a.At!=stop.At
+        if(a.Next!=null||a.At!=stop.At)return stop.At==Residence(a.Id).Door?"Auf dem Heimweg":CarriesFlour(a)?stop.Reason:"Unterwegs";  // ↳ Heimweg, Mehlrunde mit ihrem Ziel oder sonst unterwegs.
         return stop.Reason;  // ↳ Liefert stop.Reason
     }  // ↳ Ende von Whereabouts
     void PlanVisit(Agent a,double minute){  // ↳ Plant beim tatsächlichen Ende der Pause.
