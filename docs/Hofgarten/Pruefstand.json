@@ -2281,26 +2281,34 @@
           "results": "108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "b02ddcc013e4cd9639cedebca00e13cd825e853823e1357aabd1d1c0b7ec4082",
+      "results": "9a32a71e40d2927cd65be5e4f9ed04624024ea982e8dc58709af56e459585fdc",
+      "supplement": [
+        "Hilfe-Mischkultur-Sitzplatz-Linux.txt",
+        "Hilfe-Wetter-Boden-Viertel-Linux.txt",
+        "Bedienung-Pakete8bis11-Linux.txt"
+      ],
+      "parallel": {
+        "Hilfe-Mischkultur-Sitzplatz-Linux.txt": {
+          "platform": "Linux",
+          "code": "9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf",
+          "results": "a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a"
+        },
+        "Hilfe-Wetter-Boden-Viertel-Linux.txt": {
+          "platform": "Linux",
+          "code": "421a9858963b691aaa639fcc0c14ba50512cfd926d83aef4cb50c3e05edf6667",
+          "results": "6bc486fe61179844335ff8648bb1d12e347531fc28d454c05c8497193db8cf0a"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "b02ddcc013e4cd9639cedebca00e13cd825e853823e1357aabd1d1c0b7ec4082",
-  "results": "9a32a71e40d2927cd65be5e4f9ed04624024ea982e8dc58709af56e459585fdc",
+  "code": "2cd4bcce95648ea7a24d83f078befbdd987f89914302171673b3942e28330e0d",
+  "results": "0c3947facd6a165f96ec2b9ee0d1a67147912f0efcfab6d3868d29f4a7432580",
   "supplement": [
-    "Hilfe-Mischkultur-Sitzplatz-Linux.txt",
-    "Hilfe-Wetter-Boden-Viertel-Linux.txt",
-    "Bedienung-Pakete8bis11-Linux.txt"
-  ],
-  "parallel": {
-    "Hilfe-Mischkultur-Sitzplatz-Linux.txt": {
-      "platform": "Linux",
-      "code": "9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf",
-      "results": "a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a"
-    },
-    "Hilfe-Wetter-Boden-Viertel-Linux.txt": {
-      "platform": "Linux",
-      "code": "421a9858963b691aaa639fcc0c14ba50512cfd926d83aef4cb50c3e05edf6667",
-      "results": "6bc486fe61179844335ff8648bb1d12e347531fc28d454c05c8497193db8cf0a"
-    }
-  }
+    "Bedienung-Ego-Hilfe-Linux.txt"
+  ]
 }
