@@ -21,9 +21,9 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
     static void Night(Valley v,string what)=>Check(v.Finish().Ok,what);  // ↳ Eine Nacht ohne Spielzug.
 
     // Stand eines Hofs am Abend, damit der nächste Morgen jede Buchung einzeln nachrechnen kann.
-    sealed record Evening(int Fields,int Helpers,int Closed,int Owner,decimal Loan,decimal Earned,decimal Spent,long Units,decimal Lease,  // ↳ Felder, Personal, Aufgabe, Kredit und Summen.
+    sealed record Evening(int Fields,int Helpers,int Closed,int Owner,int Changed,decimal Loan,decimal Earned,decimal Spent,long Units,decimal Lease,  // ↳ Felder, Personal, Aufgabe, letzter Umbau, Kredit und Summen.
         decimal Wages,decimal Storage,decimal Interest,decimal Setup,decimal Borrowed,decimal Repaid,decimal Equity,FarmPlan? Plan,FarmOffer? Answer);  // ↳ Kostenarten, Feld und Lager.
-    static Evening Note(NeighbourFarm f){var x=Firm(f);return new(x.Fields,x.Helpers,x.Closed,x.Owner,x.Loan,f.Earned,f.Spent,f.Units,x.Lease,x.Wages,x.Storage,x.Interest,x.Setup,x.Borrowed,x.Repaid,x.Equity,f.Plan,f.Answer);}  // ↳ Unveränderliche Kopie.
+    static Evening Note(NeighbourFarm f){var x=Firm(f);return new(x.Fields,x.Helpers,x.Closed,x.Owner,x.Changed,x.Loan,f.Earned,f.Spent,f.Units,x.Lease,x.Wages,x.Storage,x.Interest,x.Setup,x.Borrowed,x.Repaid,x.Equity,f.Plan,f.Answer);}  // ↳ Unveränderliche Kopie.
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
@@ -53,12 +53,15 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
             Check(x.Weeks[0]==x.Years[0]&&x.Weeks[0]==new RivalMark(v.F.Day,0,0,0,0),"Stand der Anlage ohne frühere Lieferung");  // ↳ Anfangsstand.
             Check(Valley.RivalCash(f)==Valley.RivalStart(f.Id)-f.Spent,"Kasse am ersten Morgen aus Startkapital und Saatgut");  // ↳ Noch keine Kosten.
             if(f.Plan is {} p)Check(p.Units is >=3 and <=5,"Ein Feld bringt drei bis fünf Stück");  // ↳ Wie in BP-086.01.
+            Check(v.RivalBusiness(f)=="1 Feld"&&(x.Stance!=RivalStance.Calm||Valley.RivalPlan(f)==Valley.RivalStrategy(f.Id)),"Karte am ersten Morgen mit einem Feld und fester Ausrichtung");  // ↳ Noch ohne Anteil und Vorwoche.
         }  // ↳ Ende der Höfe
+        Check(v.RivalShareLine()=="Anteile am Markt zählen ab dem ersten Montag.","Vor dem ersten Montag kein Anteil");  // ↳ Zeile unter den Karten.
         Reload(v);  // ↳ Speichern und Laden mit Betriebsbüchern.
         var world=Valley.NewFarm(263);  // ↳ Hof mit Bloom World und angehaltener Börse.
         Check(world.SetMarketCourses(false).Ok&&world.ConfigureMind("world",new(Assistance.Autonomous)).Ok&&!world.RivalsOn&&world.NeighboursAct,"Bloom World ohne Börse");  // ↳ Nur der Tagesentscheid aus BP-086.01.
         for(int day=0;day<10;day++)Night(world,"Nacht unter Bloom World");  // ↳ Zehn Nächte.
         Check(world.Neighbours.Count==3&&world.Neighbours.All(f=>f.Firm==null&&(f.Plan==null||f.Plan.Units is >=3 and <=5)),"Ohne Börse kein Betriebsbuch und höchstens fünf Stück");  // ↳ BP-086.01 unverändert.
+        Check(world.Neighbours.All(f=>world.RivalBusiness(f)=="1 Feld · zahlt nur Saatgut"&&Valley.RivalPlan(f)==Valley.RivalStrategy(f.Id))&&world.RivalShareLine()=="Anteile am Markt zählen mit der Börse im Tal.","Karten unter Bloom World ohne Börse");  // ↳ Fenster wie in BP-086.02.
         Reload(world);  // ↳ Speichern und Laden ohne Betriebsbuch.
     }  // ↳ Ende von Founding
 
@@ -98,15 +101,21 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
                     Check(x.Lease-e.Lease==RivalFirm.LeaseRate*e.Fields&&x.Wages-e.Wages==RivalFirm.WageRate*e.Helpers&&x.Storage-e.Storage==storage&&x.Interest-e.Interest==interest,who+" · Pacht, Löhne, Lager und Zinsen des Vortags");  // ↳ Jede Kostenart.
                     Check(x.Helpers==x.Fields-1&&(x.Fields==e.Fields||monday&&Math.Abs(x.Fields-e.Fields)==1&&x.Changed==today),who+" · Felder ändern sich nur montags um eines");  // ↳ Umbau.
                     Check(x.Setup-e.Setup==(x.Fields>e.Fields?RivalFirm.SetupCost(x.Fields):0),who+" · Einrichtung nur für ein neues Feld");  // ↳ Neue Felder kosten einmal.
-                    if(x.Fields>e.Fields){grown++;Check(e.Loan==0&&RivalFirm.Growth(f.Id,e.Fields) is decimal need&&Valley.RivalCash(f)+x.Setup-e.Setup+seeds>=need,who+" · Wachstum nur schuldenfrei mit genug Kasse");}  // ↳ Wachstumsregel.
+                    decimal rebuilt=Valley.RivalCash(f)+x.Setup-e.Setup+seeds;  // ↳ Kasse beim Umbau: vor der Einrichtung des neuen Felds und vor der Aussaat.
+                    if(x.Fields>e.Fields){grown++;Check(x.Loan==0&&x.Borrowed==e.Borrowed&&RivalFirm.Growth(f.Id,e.Fields) is decimal need&&rebuilt>=need,who+" · Wachstum nur schuldenfrei mit genug Kasse");}  // ↳ Wachstumsregel.
                     if(x.Fields<e.Fields){shrunk++;Check(x.Weeks[^1].Result<x.Weeks[0].Result,who+" · Schrumpfen nur nach vier Wochen Verlust");}  // ↳ Schrumpfregel.
+                    if(monday&&x.Weeks.Count==RivalFirm.WeekMarks&&today-Math.Max(x.Since,e.Changed)>=RivalFirm.Review){  // ↳ Umbau fällig: unabhängig nachrechnen, ob er geschehen musste.
+                        decimal result=x.Weeks[^1].Result-x.Weeks[0].Result;  // ↳ Ergebnis der letzten vier Wochen aus den Wochenständen.
+                        if(RivalFirm.Growth(f.Id,e.Fields) is decimal need&&x.Borrowed==e.Borrowed&&x.Loan==0&&result>0&&rebuilt>=need)Check(x.Fields==e.Fields+1,who+" · wächst nach vier Wochen Gewinn");  // ↳ Alle Bedingungen erfüllt.
+                        if(e.Fields>1&&result<0)Check(x.Fields==e.Fields-1,who+" · schrumpft nach vier Wochen Verlust");  // ↳ Verlust gibt ein Feld zurück.
+                    }  // ↳ Ende des fälligen Umbaus
                     if(monday)Check(x.Weeks[^1].Day==today&&x.Weeks.Count<=RivalFirm.WeekMarks,who+" · Wochenstand am Montag");  // ↳ Stand am Ende des Sonntags.
                 }  // ↳ Ende der Höfe
                 if(day%56==0){v=Reload(v);calm=FarmFixtures.Reload(calm);}  // ↳ Speichern und Laden an jedem Jahresende.
             }  // ↳ Ende der Nächte
             Check(v.Neighbours.All(f=>Firm(f).Years.Count>=3),$"Welt {seed} · Jahresstände");  // ↳ Anlage und zwei Jahreswechsel.
         }  // ↳ Ende der Welten
-        Check(grown>=1&&lots>=1,"Mindestens ein Hof pachtet ein weiteres Feld und liefert größere Partien");  // ↳ Wachstum findet statt.
+        Check(grown>=1&&lots>=1&&shrunk>=1,"Mindestens ein Hof pachtet ein weiteres Feld, liefert größere Partien und gibt ein Feld zurück");  // ↳ Wachsen und Schrumpfen finden statt.
         return (mornings,grown,shrunk,lots);  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Ledger
 
@@ -122,6 +131,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         Check(loan>=RivalFirm.LoanStep&&loan%RivalFirm.LoanStep==0&&Valley.RivalCash(f)>=0,"Kredit in ganzen Schritten deckt die Pacht");  // ↳ Kasse nie negativ.
         Check(v.Notices.Any(n=>n.Day==v.F.Day&&n.Text.StartsWith($"{Valley.EstateName(0)} nimmt einen Kredit über",StringComparison.Ordinal)),"Hofpost meldet den Kredit");  // ↳ Sichtbar.
         Check(Valley.RivalMoney(f).Contains("Kredit "+Euro.Show(x.Loan),StringComparison.Ordinal),"Kredit in der Kassenzeile");  // ↳ Fenster und Hofsuche.
+        Check(Valley.RivalPlan(f)==$"Kredit {Euro.Show(x.Loan)} · Abverkauf zum Marktwert","Karte nennt Kredit und Abverkauf");  // ↳ Der Kredit geht der Reaktion vor.
         v=Reload(v);f=v.Neighbours[0];  // ↳ Speichern und Laden mit Kredit.
         bool offered=false;  // ↳ Angebot unter Schulden.
         for(int day=0;day<40&&!offered&&Firm(f).Loan>0;day++){  // ↳ Bis zum nächsten Angebot.
@@ -129,15 +139,28 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
             if(f.Answer is {} offer&&offer.Day==v.F.Day&&Firm(f).Loan>0){Check(offer.Left==0,"Unter Schulden verkauft der Hof zum Marktwert statt zu lagern");offered=true;}  // ↳ Kein Lager unter Kredit.
         }  // ↳ Ende des Angebots
         Check(offered||Firm(f).Loan==0,"Angebot unter Kredit oder Kredit schon getilgt");  // ↳ Eines von beiden geschieht.
-        x=Firm(f);decimal need=(x.Fields>=2?RivalFirm.SetupCost(2):0)+(x.Fields>=3?RivalFirm.SetupCost(3):0);x.Setup-=Math.Min(x.Setup-need,300);  // ↳ Als hätte der Hof gut verkauft: bis zu 300 € mehr in der Kasse.
-        bool repaid=x.Loan==0;  // ↳ Tilgung beobachtet.
-        for(int day=0;day<21&&Firm(f).Loan>0;day++){  // ↳ Höchstens drei Montage.
+        x=Firm(f);decimal need=(x.Fields>=2?RivalFirm.SetupCost(2):0)+(x.Fields>=3?RivalFirm.SetupCost(3):0);  // ↳ Einrichtung, die das Laden mindestens verlangt.
+        bool repaid=x.Loan==0,bound=false;  // ↳ Tilgung beobachtet, Rücklage hat sie einmal begrenzt.
+        for(int day=0;day<49&&Firm(f).Loan>0;day++){  // ↳ Höchstens sieben Montage.
+            x=Firm(f);  // ↳ Betriebsbuch am Abend.
+            if(Valley.Weekday(v.F.Day+1)==0){  // ↳ Sonntagabend: Kasse für den Montag setzen, als hätte der Hof so verkauft.
+                decimal due=RivalFirm.LeaseRate*x.Fields+RivalFirm.WageRate*x.Helpers+Euro.Round(x.Loan*RivalFirm.InterestRate)+(f.Answer is {Left:>0} lot?Euro.Round(RivalFirm.StorageRate*lot.Units):0);  // ↳ Kosten der Nacht.
+                decimal aim=x.Loan+(bound?RivalFirm.Reserve:60)+due;  // ↳ Erst 60 € über dem Kredit, danach genug für die volle Tilgung.
+                x.Setup=Math.Max(need,x.Setup-(aim-Valley.RivalCash(f)));  // ↳ Über die Einrichtung, nie unter das, was die Felder verlangen.
+            }  // ↳ Ende des Sonntagabends
             var e=Note(f);decimal spent=f.Spent;Night(v,"Nacht bis zur Tilgung");x=Firm(f);  // ↳ Abend und Morgen.
             if(Valley.Weekday(v.F.Day)==0)Check(x.Interest-e.Interest==Euro.Round(e.Loan*RivalFirm.InterestRate),"Montags Zinsen auf den Kredit");  // ↳ Ein Prozent je Woche.
-            if(x.Repaid==e.Repaid)continue;  // ↳ Heute keine Tilgung.
-            decimal paid=x.Repaid-e.Repaid;repaid=true;  // ↳ Heute getilgt.
+            decimal paid=x.Repaid-e.Repaid;  // ↳ Heute getilgt.
+            if(Valley.Weekday(v.F.Day)==0&&x.Borrowed==e.Borrowed){  // ↳ Montag ohne neuen Kredit: Tilgung unabhängig nachrechnen.
+                decimal before=Valley.RivalCash(f)+paid+x.Setup-e.Setup+f.Spent-spent;  // ↳ Kasse nach den Kosten, vor Tilgung, Umbau und Aussaat.
+                decimal expected=Math.Min(e.Loan,Math.Max(0,Math.Floor((before-RivalFirm.Reserve)/RivalFirm.LoanStep)*RivalFirm.LoanStep));  // ↳ So viel wie möglich, nie in die Rücklage.
+                Check(paid==expected,$"Tilgung montags in ganzen Schritten bis zur Rücklage von 100 € (Kasse {Euro.Show(before)}, Kredit {Euro.Show(e.Loan)}, getilgt {Euro.Show(paid)})");  // ↳ Genau nach der Regel.
+                if(expected<Math.Min(e.Loan,Math.Floor(before/RivalFirm.LoanStep)*RivalFirm.LoanStep))bound=true;  // ↳ Ohne Rücklage wäre mehr getilgt worden.
+            }  // ↳ Ende der nachgerechneten Tilgung
+            if(paid==0)continue;repaid=true;  // ↳ Heute keine Tilgung oder Tilgung beobachtet.
             Check(Valley.Weekday(v.F.Day)==0&&paid%RivalFirm.LoanStep==0&&paid<=e.Loan&&Valley.RivalCash(f)+(f.Spent-spent)>=RivalFirm.Reserve,"Tilgung montags in ganzen Schritten über der Rücklage");  // ↳ Tilgungsregel.
         }  // ↳ Ende der Tilgung
+        Check(bound,"An einem Montag begrenzt die Rücklage die Tilgung");  // ↳ Der Fall, in dem die Rücklage zählt.
         Check(repaid&&Firm(f).Loan==0,"Kredit vollständig getilgt");  // ↳ Schuldenfrei.
         Check(v.Notices.Any(n=>n.Text==$"{Valley.EstateName(0)} hat den Kredit vollständig getilgt."),"Hofpost meldet die Tilgung");  // ↳ Ende der Schulden.
         Reload(v);  // ↳ Speichern und Laden nach der Tilgung.
@@ -201,6 +224,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
                     var farm=twin.Neighbours[0];var x=Firm(farm);var plan=farm.Plan!;  // ↳ Betriebsbuch und neue Aussaat.
                     Check(plan.Crop==rival.Key&&x.Stance==RivalStance.Fight&&x.Target==rival.Key,"Lindenau baut deine meistverkaufte Ware an");  // ↳ Preiskampf.
                     Check(twin.Notices.Any(n=>n.Text.StartsWith($"{Valley.EstateName(0)} hält bei {Valley.Content.Goods[rival.Key].Name} dagegen",StringComparison.Ordinal)),"Hofpost meldet den Preiskampf");  // ↳ Sichtbar.
+                    Check(Valley.RivalPlan(farm)==$"Preiskampf · {Valley.Content.Goods[rival.Key].Name} 12 % unter Anbaukurs","Karte nennt den Preiskampf");  // ↳ Zeile im Fenster.
                     fight=Valley.Content.Goods[rival.Key].Name;  // ↳ Gefunden.
                     if(away==null){  // ↳ Preisgrenze bis zur Lieferung verfolgen, wenn der Zwilling nur dafür dient.
                         for(int wait=0;wait<45&&twin.F.Day<plan.Due;wait++)Night(twin,"Nacht bis zur Lieferung");  // ↳ Bis zum Angebot.
@@ -212,6 +236,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
                     var farm=twin.Neighbours[1];var x=Firm(farm);  // ↳ Betriebsbuch.
                     Check(farm.Plan is {} other&&other.Crop!=avoided&&x.Stance==RivalStance.Niche&&x.Target==avoided,"Gärtnerei weicht deiner Ware aus");  // ↳ Andere Ware gesät.
                     Check(twin.Notices.Any(n=>n.Text==$"{Valley.EstateName(1)} weicht dir bei {Valley.Content.Goods[avoided].Name} aus und baut {Valley.Content.Goods[farm.Plan!.Crop].Name} an."),"Hofpost meldet das Ausweichen");  // ↳ Sichtbar.
+                    Check(Valley.RivalPlan(farm)==$"Premium · weicht dir bei {Valley.Content.Goods[avoided].Name} aus","Karte nennt das Ausweichen");  // ↳ Zeile im Fenster.
                     dodge=$"{Valley.Content.Goods[avoided].Name} → {Valley.Content.Goods[farm.Plan!.Crop].Name}";  // ↳ Gefunden.
                 }  // ↳ Ende von Sonnenhang
             }  // ↳ Ende der Abende
@@ -222,6 +247,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
                     var (_,_,weigh)=dry.RivalReaction(farm,new Dictionary<string,int>());  // ↳ Gewichte dieses Morgens.
                     Check(farm.Plan?.Crop==x.Target&&dry.Scarcity(x.Target)>0&&weigh(x.Target)==(1m+dry.Scarcity(x.Target)/100m)*(dry.F.Market[x.Target].Interest>=1.08?1.1m:1m),"Bachwiesenhof sät knappe Ware und gewichtet sie nach der Knappheit");  // ↳ Gewicht wie beschrieben.
                     Check(dry.Notices.Any(n=>n.Text==$"{Valley.EstateName(2)} setzt auf knappe und gefragte Ware im Tal und baut {Valley.Content.Goods[x.Target].Name} an."),"Hofpost meldet die knappe Ware");  // ↳ Sichtbar.
+                    Check(Valley.RivalPlan(farm)==$"Wettbewerb · Knappheit bei {Valley.Content.Goods[x.Target].Name}","Karte nennt die knappe Ware");  // ↳ Zeile im Fenster.
                     scarce=Valley.Content.Goods[x.Target].Name;  // ↳ Gefunden.
                 }  // ↳ Ende der Knappheit
             }  // ↳ Ende von Bachwiesenhof
@@ -267,8 +293,15 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         v.F.Reports.First(r=>r.Day>=share.From&&r.Day<share.To).Log.Sales["carrot"]=10;  // ↳ Als hättest du zehn Möhren verkauft.
         var mine=v.RivalShares()!;Check(mine.Player==10&&mine.Percents().Sum()==100&&mine.Percents()[0]>0,"Deine Verkäufe zählen im selben Zeitraum");  // ↳ Dein Anteil.
         foreach(var f in v.Neighbours){var x=Firm(f);Check(Valley.RivalWeekResult(f)==x.Weeks[^1].Result-x.Weeks[^2].Result,"Wochenergebnis aus zwei Ständen");}  // ↳ Für das Fenster.
+        int[] seen=mine.Percents();  // ↳ Anteile mit deinen zehn Möhren.
+        foreach(var f in v.Neighbours){  // ↳ Karte jedes Hofs.
+            var x=Firm(f);decimal week=Valley.RivalWeekResult(f)!.Value;  // ↳ Betriebsbuch und Vorwoche.
+            string fields=x.Fields==1?"1 Feld":$"{x.Fields} Felder",helpers=x.Helpers switch{0=>"",1=>" · 1 Erntehilfe",_=>$" · {x.Helpers} Erntehilfen"};  // ↳ Unabhängig geschrieben.
+            Check(v.RivalBusiness(f)==$"{fields}{helpers} · Anteil {seen[f.Id+1]} % · Vorwoche {(week>0?"+":"")}{week.ToString("N2",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} €",$"{Valley.EstateName(f.Id)} · Karte mit Feldern, Anteil und Vorwoche");  // ↳ Zeile im Fenster.
+        }  // ↳ Ende der Karten
+        Check(v.RivalShareLine()==$"Dein Marktanteil seit Tag {mine.From}: {seen[0]} %","Dein Anteil unter den Karten");  // ↳ Dein Hof steht zuerst.
         Check(v.Neighbours.All(f=>Firm(f).Years.Count==2&&Firm(f).Years[1].Day==57),"Jahresstand am ersten Morgen des zweiten Jahres");  // ↳ Für den Jahresvergleich (BP-086.04).
-        int[] p=mine.Percents();  // ↳ Für die Ergebniszeile.
+        int[] p=seen;  // ↳ Für die Ergebniszeile.
         return $"Anteile über vier Wochen von Montag zu Montag aus den Lieferungen, Beispiel {p[0]} % / {p[1]} % / {p[2]} % / {p[3]} %, Jahresstand am Jahreswechsel";  // ↳ Dein Hof zuerst.
     }  // ↳ Ende von Shares
 
