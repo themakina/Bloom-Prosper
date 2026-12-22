@@ -95,6 +95,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SelectInn(line);  // ↳ Erst nach dem Zurücksetzen des Fensters die Linie wählen.
     }  // ↳ Ende der Rückkehr zur Einladung.
     int showLot;  // ↳ Die Wahl gilt nur im geöffneten Fenster und verweist immer auf die tatsächliche Chargen-ID.
+    internal string JuryText {get;private set;}="";  // ↳ Zuletzt gezeigtes Urteil der Jury unter der Wertung, auch für die Bedienprobe (BP-094.20).
     string chronicleQuery="";  // ↳ Initialisiert chronicleQuery mit ""
     // Read by the client probe.
     internal (int Tab,string Track,int Lines,int Year) ChronicleView=>  // ↳ ChronicleView liefert (chronicleTab,HonourBook.Tracks[Math.Clamp…
@@ -603,12 +604,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ShowCard(292,done.Item,score,true);  // ↳ Ruft ShowCard auf
             T(ShowBonus(score,done.Line!=0),1060,348,358,13,Fade);  // ↳ Ruft T auf
             T(score.Medal>0?$"Eingereicht   ·   Schausiegel ab morgen bis Tag {done.Day+4*F.Options.Length}":"Eingereicht   ·   ohne Medaille kein Schausiegel",1024,371,394,14,Green);  // ↳ Ruft T auf
-            Hint("In dieser Klasse ist heute eingereicht. Jede Klasse nimmt je Schau ein Stück an.",1002,418,438,Fade,15,21);  // ↳ Ruft Hint auf
+            // Urteile der Jury (BP-094.20): Befund und Urteil aus dem Kern, fest je Hof, Schautag und Klasse. Die Bedienprobe
+            // misst jeden möglichen Absatz, er passt in drei Zeilen über dem Gasthausbrief und den Schausiegeln.
+            JuryText=V.JuryVerdict(done);  // ↳ Liest nur, bucht nichts und zieht keine Zufallszahl.
+            if(JuryText!=""){  // ↳ Ohne bekannte Klasse und Ware bleibt der Platz leer.
+                T("Urteil der Jury",1002,412,438,18,Green,false,true);  // ↳ Überschrift wie beim Gasthausbrief darunter.
+                Paragraph("„"+JuryText+"“",1002,438,438,Ink,3,15,21);  // ↳ Höchstens drei Zeilen mit dem gemeinsamen Umbruch.
+            }  // ↳ Ende des Urteils.
             if(done.Item=="pea"&&V.InnLetter(done.Line) is {} letter){  // ↳ Nur eine wirklich eingereichte Hofsorte hat einen zugehörigen Brief.
-                T($"{Valley.Content.Buyers["inn"].Name} · Gasthaus",1002,490,438,18,Green,false,true);  // ↳ Verwendet den Betriebsnamen aus dem bestehenden Katalog.
-                Button(1002,516,438,46,letter.Pending?"Einladung prüfen":"Einladung ansehen",()=>SelectInn(done.Line),letter.Pending,control:"Einladung prüfen");  // ↳ Auch eine wiederholte Einreichung öffnet nur den vorhandenen Eintrag.
-            }  // ↳ Ende des direkten Zugangs nach der Schau.
+                T($"{Valley.Content.Buyers["inn"].Name} · Gasthaus",1002,514,438,18,Green,false,true);  // ↳ Unter dem Urteil der Jury, mit dem Betriebsnamen aus dem bestehenden Katalog.
+                Button(1002,540,438,46,letter.Pending?"Einladung prüfen":"Einladung ansehen",()=>SelectInn(done.Line),letter.Pending,control:"Einladung prüfen");  // ↳ Auch eine wiederholte Einreichung öffnet nur den vorhandenen Eintrag.
+            }else T("Jede Klasse nimmt je Schau ein Stück an.",1002,514,438,15,Fade);  // ↳ Ohne Gasthausbrief bleibt Platz für die Regel der Abgabe.
         }else{  // ↳ Ende von Bedingung V.EnteredToday(chosen.Key) is {}…
+            JuryText="";  // ↳ Ohne Abgabe in dieser Klasse gibt es kein Urteil.
             var picks=V.ShowCandidates(chosen.Key);  // ↳ Initialisiert picks mit V.ShowCandidates(chosen.Key)
             if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {ClassNames(chosen.Items)}.",1002,310,438,Fade,16,23);  // ↳ Ohne Ware nennt der Hinweis die Erzeugnisse der Klasse, lange Klassen gekürzt.
             int y=292;  // ↳ Initialisiert y mit 292

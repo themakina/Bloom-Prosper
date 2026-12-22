@@ -76,6 +76,7 @@ if(args.Contains("--fertigkeiten")){SkillTests.Run();return;}  // ↳ Fertigkeit
 if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")
 if(args is ["--geschichte"]){StoryTests.Run();return;}  // ↳ Kurzlauf der Talgeschichte mit Katalog, Ablauf, Schutz und gespielten Höfen (BP-094.14).
 if(args is ["--anlaesse"]){OccasionTests.Run();return;}  // ↳ Kurzlauf der Anlässe unter den Anfragen (BP-065.30)
+if(args is ["--jury"]){JuryTests.Run();return;}  // ↳ Kurzlauf der Urteile der Jury bei der Dorfschau (BP-094.20)
 if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args is ["--meisterbrief"]){StoryTests.MasterRun();return;}  // ↳ Kurzlauf des Meisterbriefs mit Regeln, drei Jahren nach Frist und Schutz (BP-094.15).
 if(args is ["--meisterbrief-messung",var masterWorlds,var masterDays]){StoryTests.MeasureMaster(int.Parse(masterWorlds),int.Parse(masterDays));return;}  // ↳ Misst den Meisterbrief auf durchgehend gespielten Höfen (BP-094.15).
@@ -244,6 +245,7 @@ SmokeryTests.Run();  // ↳ Räucherkammer im vollen Kernlauf nach Teich und Imk
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 SkillTests.Run();  // ↳ Fertigkeiten und Freischaltungen gehören zum Kernlauf.
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+JuryTests.Run();  // ↳ Urteile der Jury nach der Dorfschau selbst (BP-094.20)
 StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
