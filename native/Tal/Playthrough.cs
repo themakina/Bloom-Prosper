@@ -177,16 +177,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-frost")){foreach(var frame in FrostChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-austrieb")){foreach(var frame in LeafoutChecks())yield return frame;yield break;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln (BP-103.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-fallobst")){foreach(var frame in WindfallChecks())yield return frame;yield break;}  // ↳ Fallobst auflesen und sichten einzeln (BP-034.13).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-ego")){foreach(var frame in EgoChecks())yield return frame;yield break;}  // ↳ Prüft nur die Ego-Ansicht (BP-100.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
         if(OS.GetCmdlineUserArgs().Contains("--tal-saattiefe")){foreach(var frame in SoilChecks())yield return frame;yield break;}  // ↳ Prüft nur Messung und Warnung zur Bodentemperatur in Saattiefe.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-kompostecke")){foreach(var frame in CompostKitChecks())yield return frame;yield break;}  // ↳ Prüft nur Sieb und Wurmkiste in der Kompostecke.
         if(OS.GetCmdlineUserArgs().Contains("--tal-gewaechshaus")){foreach(var frame in GlassChecks())yield return frame;yield break;}  // ↳ Prüft nur Lüftung und Schattierung im Gewächshaus.
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
+            foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
+            foreach(var frame in SeedPrintChecks())yield return frame;  // ↳ Prüft die Saatmotive im echten Produktfenster.
+            foreach(var frame in DisplayGoodsChecks())yield return frame;yield break;  // ↳ Beendet die gezielte Ansicht nach den Werkzeugen und Gebinden.
+        }  // ↳ Der reguläre Fachmarktlauf bleibt unabhängig erreichbar.
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebersicht")){foreach(var frame in OverviewChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regeln")){foreach(var frame in RulesChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-ursachen")){foreach(var frame in CausesChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-kohlpause")){foreach(var frame in RotationChecks())yield return frame;yield break;}  // ↳ Prüft nur Beetfenster und Ursachen-Seite zur Kohlpause.
         if(OS.GetCmdlineUserArgs().Contains("--tal-qualitaet")){foreach(var frame in QualityChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(LiveModel() is {} live){foreach(var frame in MindLiveChecks(live.Port,live.Name))yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn LiveModel() is {} live
         if(OS.GetCmdlineUserArgs().Contains("--tal-mind")){  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -200,6 +208,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-gestalten")){foreach(var frame in PaintChecks())yield return frame;yield break;}  // ↳ Startet die Gestaltungsprobe auch einzeln mit echtem Hof und Mausereignissen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schalter")){foreach(var frame in FaceChecks())yield return frame;FaceSummary();yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-objektiv")){foreach(int frame in LensChecks())yield return frame;yield break;}  // ↳ Einzelprobe für den Bildvergleich mit derselben Kamera wie im Gesamtlauf.
         if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){foreach(var frame in GraphicsChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-freight")){foreach(var frame in FreightChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-kochplan")){  // ↳ Startet die beiden gezielten Küchenproben auf Wunsch einzeln.
@@ -207,16 +216,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Verarbeitet die eigene Zwetschgenernte in der Küche.
             yield break;  // ↳ Beendet danach den ausgewählten Prüfzweig.
         }  // ↳ Schließt den getrennten Küchenlauf ab.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-fruchtformen")){foreach(var frame in TreeFruitFormChecks())yield return frame;yield break;}  // ↳ Prüft Birne, Kirsche und die Fruchtformen einzeln (BP-034.03).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-rasen")){foreach(var frame in SwardChecks())yield return frame;yield break;}  // ↳ Grasnarbe abtragen und Rasen ansäen über den Wiesenpinsel (BP-035.05).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-schnittblumen")){foreach(var frame in CutFlowerChecks())yield return frame;yield break;}  // ↳ Prüft Rosen, Lilien und Wiesenblumen in Beet, Wiese, Vase, Auslage und Floristik einzeln (BP-035.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-jahreszeit")){foreach(var frame in SeasonChecks())yield return frame;yield break;}  // ↳ Prüft nur Karte, Talbote und Startbild (BP-103.18, BP-118.02).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-titel")){foreach(var frame in TitleChecks())yield return frame;yield break;}  // ↳ Prüft nur das Titelbild mit Hauptmenü (BP-006.03).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-lesbar")){foreach(var frame in LegibilityChecks())yield return frame;yield break;}  // ↳ Prüft nur Umbruch, Erklärungen beim Zeigen, Kompass und Zähltexte (BP-105.06).
         if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-stallpflege")){foreach(var frame in CoopGearChecks())yield return frame;yield break;}  // ↳ Prüft Futterautomat, Tanktränke, Einstreu und Brutnest im Hühnerstall einzeln
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-baugebuehr")){foreach(var frame in BuildFeeChecks())yield return frame;yield break;}  // ↳ Prüft die Baugebühr weiterer Gewächshäuser einzeln im laufenden Spiel (BP-014.06).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-zaunlinie")){foreach(var frame in FencePanelChecks())yield return frame;yield break;}  // ↳ Wiederholt die gleiche Zaunprobe isoliert.
         if(OS.GetCmdlineUserArgs().Contains("--tal-freibau")){  // ↳ Startet die drei zusammengehörenden Bauprüfungen im Spielfenster.
             foreach(var frame in FreeBuildChecks())yield return frame;  // ↳ Bedient die freien Baukanten und Wegenden.
             foreach(var frame in LocationChecks())yield return frame;  // ↳ Prüft weiterhin die vorhandenen Winkel- und Koordinatenfelder.
@@ -232,6 +249,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var frame in FishingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FishingChecks()
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-zweige")){  // ↳ Die Biegung für schnelle Bildvergleiche ohne langen Ernteweg prüfen
+            foreach(var frame in TwigChecks())yield return frame;  // ↳ Denselben Versuch wie im regulären Erntelauf benutzen
+            yield break;  // ↳ Die Probe hat einen eigenen Hof geladen
+        }  // ↳ Der vollständige Lauf bleibt unverändert
         if(OS.GetCmdlineUserArgs().Contains("--tal-ernte")){  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
             foreach(var frame in HarvestChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus HarvestChecks()
             yield break;  // ↳ Beendet die Folge
@@ -344,6 +365,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung pictures
         foreach(int frame in NewFarmChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus NewFarmChecks()
         foreach(int frame in PaintChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in PaintChecks())yield return frame;
+        foreach(int frame in SwardChecks())yield return frame;  // ↳ Abtragen und Ansaat mit demselben Pinsel wie das Mähen.
         foreach(int frame in WildBeeChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in WildBeeChecks())yield return frame;
         foreach(int frame in RepaymentChecks())yield return frame;  // ↳ Prüft die neuen Werkzeuge auch im vollständigen Ablauf.
         foreach(int frame in TakeoverChecks())yield return frame;  // ↳ Prüft die Hofübergabe im vollständigen Ablauf.
@@ -359,11 +381,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in QualityChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus QualityChecks()
         foreach(var frame in PodStageChecks())yield return frame;  // ↳ Verfolgt den Wechsel vom ersten zum zweiten Fruchtansatz im vollständigen Ablauf.
         foreach(var frame in BuildReviewChecks())yield return frame;  // ↳ Spielt den Bauvergleich bis zur letzten Montage in jedem vollständigen Spieldurchlauf.
+        foreach(var frame in BuildFeeChecks())yield return frame;  // ↳ Spielt die Baugebühr für das zweite und dritte Gewächshaus in jedem vollständigen Spieldurchlauf.
         foreach(var frame in PlantPlaceChecks())yield return frame;  // ↳ Prüft die freien Plätze auch im vollständigen Ablauf.
         foreach(var frame in ContentChecks())yield return frame;  // ↳ Prüft den Weg vom Hofatlas zur Küche.
         foreach(var frame in KitchenPlanChecks())yield return frame;  // ↳ Prüft mehrere Rezepte am selben Herd.
         foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Prüft die Verarbeitung der Zwetschgen auch im vollständigen Ablauf.
+        foreach(var frame in TreeFruitFormChecks())yield return frame;  // ↳ Prüft Fruchtformen, Birne und Kirsche auch im vollständigen Ablauf.
+        foreach(var frame in CutFlowerChecks())yield return frame;  // ↳ Prüft Rosen, Lilien und Wiesenblumen auch im vollständigen Ablauf.
         foreach(var frame in FreightChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FreightChecks()
+        foreach(var frame in CompostKitChecks())yield return frame;  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste nach dem Komposter (BP-048.05, BP-048.03).
         foreach(var frame in MindChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindChecks()
         foreach(var frame in MindDeskChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindDeskChecks()
         foreach(var frame in MorningChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MorningChecks()
@@ -381,13 +407,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ChronicleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChronicleChecks()
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
+        foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
+        foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.
+        foreach(var frame in LegibilityChecks())yield return frame;  // ↳ Prüft lesbare Texte im vollständigen Ablauf.
         foreach(var frame in EnterpriseChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus EnterpriseChecks()
         foreach(var frame in OverviewChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus OverviewChecks()
         foreach(var frame in RulesChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus RulesChecks()
         foreach(var frame in CausesChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus CausesChecks()
+        foreach(var frame in RotationChecks())yield return frame;  // ↳ Prüft die Kohlpause nach den Ursachen, weil sie dort als eigener Einfluss erscheint.
         foreach(var frame in WorldChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorldChecks()
         foreach(var frame in StaffChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StaffChecks()
+        foreach(int frame in LensChecks())yield return frame;  // ↳ Den optischen Abstand und die Bedienung auch in der Gesamtprobe prüfen.
         CameraChecks();  // ↳ Ruft CameraChecks auf
+        foreach(int frame in EgoChecks())yield return frame;  // ↳ Ego-Ansicht der Hofperson (BP-100.03).
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
         foreach(int frame in GraphicsChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GraphicsChecks()

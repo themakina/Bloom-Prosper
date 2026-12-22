@@ -80,13 +80,13 @@ Cynara cardunculus · Asteraceae
 <a id="fl-008"></a>
 ## Aubergine
 
-FL-008 · Art · Katalogisiert
+FL-008 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Solanum melongena · Solanaceae · Melanzani
+Solanum melongena · Solanaceae · Melanzani · Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
 
-**Siehe auch** [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
+**Siehe auch** [Aubergine](ware.md#ware.aubergine) · [Aubergine · Saatgut](saat.md#saat.aubergine) · [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · aubergine
 
 <a id="fl-009"></a>
 ## Avocado
@@ -100,11 +100,11 @@ Persea americana · Lauraceae
 <a id="fl-010"></a>
 ## Azalee
 
-FL-010 · Gattung / Gruppe · Katalogisiert
+FL-010 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Sammelbezeichnung innerhalb der Rhododendren. · Giftig
+Rhododendron periclymenoides · Ericaceae · Wildazalee als Beispiel für die Azaleen. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu010](Quellen.md#flora-ncsu010)
 
 <a id="fl-011"></a>
 ## Baldrian
@@ -165,11 +165,13 @@ Symphytum · Boraginaceae · Vorsicht
 <a id="fl-017"></a>
 ## Birne
 
-FL-017 · Gattung / Gruppe · Katalogisiert
+FL-017 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Pyrus · Rosaceae
+Pyrus communis · Rosaceae · Kulturbirne,Gartenbirne · Im Baumenü pflanzen. Die meisten Birnen brauchen einen Pollenspender: Ein Birnbaum einer anderen Sorte in acht Metern hebt den Ertrag. Vier Meter Abstand halten.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Birne](ware.md#ware.pear) · [Williams Christ](sort.md#sort.williamschrist) · [Conference](sort.md#sort.conference)
+
+**Belege** [flora:gbif5362573](Quellen.md#flora-gbif5362573) · PlantBook · pear
 
 <a id="fl-018"></a>
 ## Bohne
@@ -931,11 +933,13 @@ Pinus · Pinaceae
 <a id="fl-099"></a>
 ## Kirsche
 
-FL-099 · Gattung / Gruppe · Katalogisiert
+FL-099 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Prunus · Rosaceae
+Prunus avium · Rosaceae · Süßkirsche,Vogelkirsche · Gemeint ist die Süßkirsche. Die Sauerkirsche (Prunus cerasus) ist eine eigene Art. · Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Kirsche](ware.md#ware.cherry) · [Hedelfinger Riesenkirsche](sort.md#sort.hedelfinger) · [Lapins](sort.md#sort.lapins)
+
+**Belege** [flora:gbif3020791](Quellen.md#flora-gbif3020791) · PlantBook · cherry
 
 <a id="fl-100"></a>
 ## Klee
@@ -1067,13 +1071,13 @@ Galium verum · Rubiaceae
 <a id="fl-113"></a>
 ## Lauch
 
-FL-113 · Art · Katalogisiert
+FL-113 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium ampeloprasum · Amaryllidaceae · Porree
+Allium ampeloprasum · Amaryllidaceae · Porree · Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
 
-**Siehe auch** [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
+**Siehe auch** [Lauch](ware.md#ware.leek) · [Lauch · Saatgut](saat.md#saat.leek) · [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116308901](Quellen.md#flora-obi2191116308901) · PlantBook · leek
 
 <a id="fl-114"></a>
 ## Lavendel
@@ -1134,11 +1138,11 @@ Laurus nobilis · Lauraceae
 <a id="fl-120"></a>
 ## Löwenzahn
 
-FL-120 · Gattung / Gruppe · Katalogisiert
+FL-120 · Art · Katalogisiert
 
-Taraxacum · Asteraceae
+Taraxacum officinale · Asteraceae · Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume · Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:gbif5394163](Quellen.md#flora-gbif5394163)
 
 <a id="fl-121"></a>
 ## Luzerne
@@ -1351,18 +1355,18 @@ Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten 
 
 **Siehe auch** [Paprika](ware.md#ware.paprika) · [Paprika · Saatgut](saat.md#saat.paprika) · [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
 
-**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · paprika
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:vegDE](Quellen.md#flora-vegde) · [flora:ncsu143](Quellen.md#flora-ncsu143) · PlantBook · paprika
 
 <a id="fl-144"></a>
 ## Pastinake
 
-FL-144 · Art · Katalogisiert
+FL-144 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Pastinaca sativa · Apiaceae
+Pastinaca sativa · Apiaceae · Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
 
-**Siehe auch** [Halblange Weiße](sort.md#sort.halblangeweisse)
+**Siehe auch** [Pastinake](ware.md#ware.parsnip) · [Pastinake · Saatgut](saat.md#saat.parsnip) · [Halblange Weiße](sort.md#sort.halblangeweisse)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116311109](Quellen.md#flora-obi2191116311109) · PlantBook · parsnip
 
 <a id="fl-145"></a>
 ## Petersilie
@@ -1447,11 +1451,11 @@ Vaccinium vitis-idaea · Ericaceae
 <a id="fl-153"></a>
 ## Quendel
 
-FL-153 · Gattung / Gruppe · Katalogisiert
+FL-153 · Art · Katalogisiert
 
-Thymus · Lamiaceae · Wilder Thymian
+Thymus serpyllum · Lamiaceae · Wilder Thymian · Hier der Sand-Thymian.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu153](Quellen.md#flora-ncsu153)
 
 <a id="fl-154"></a>
 ## Queller
@@ -1516,11 +1520,11 @@ Rheum · Polygonaceae
 <a id="fl-160"></a>
 ## Rhododendron
 
-FL-160 · Gattung / Gruppe · Katalogisiert
+FL-160 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Alpenrose · Giftig
+Rhododendron catawbiense · Ericaceae · Alpenrose · Als Beispiel der Catawba-Rhododendron. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu160](Quellen.md#flora-ncsu160)
 
 <a id="fl-161"></a>
 ## Ringelblume
@@ -1536,11 +1540,13 @@ Calendula officinalis · Asteraceae
 <a id="fl-162"></a>
 ## Rose
 
-FL-162 · Gattung / Gruppe · Katalogisiert
+FL-162 · Hybride · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Rosa · Rosaceae
+Rosa × hybrida · Rosaceae · Gartenrose,Edelrose,Schnittrose · Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa. · Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Rose](ware.md#ware.rose) · [Rose · Saatgut](saat.md#saat.rose)
+
+**Belege** [flora:gbif9309744](Quellen.md#flora-gbif9309744) · PlantBook · rose
 
 <a id="fl-163"></a>
 ## Rosenkohl
@@ -1690,13 +1696,13 @@ Galanthus · Amaryllidaceae · Gattung. Die Referenz beschreibt das Kleine Schne
 <a id="fl-178"></a>
 ## Schwarzwurzel
 
-FL-178 · Art · Katalogisiert
+FL-178 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Scorzonera hispanica · Asteraceae
+Scorzonera hispanica · Asteraceae · Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
 
-**Siehe auch** [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
+**Siehe auch** [Schwarzwurzel](ware.md#ware.scorzonera) · [Schwarzwurzel · Saatgut](saat.md#saat.scorzonera) · [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · scorzonera
 
 <a id="fl-179"></a>
 ## Seifenrinde
@@ -1842,13 +1848,13 @@ Abies · Pinaceae
 <a id="fl-194"></a>
 ## Thymian
 
-FL-194 · Gattung / Gruppe · Katalogisiert
+FL-194 · Art · Katalogisiert
 
-Thymus · Lamiaceae
+Thymus vulgaris · Lamiaceae · Hier der Echte Thymian.
 
 **Siehe auch** [Winterkönig](sort.md#sort.winterkoenig)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu194](Quellen.md#flora-ncsu194)
 
 <a id="fl-195"></a>
 ## Tomate
@@ -2619,13 +2625,13 @@ Zea mays · Poaceae · Popcornmais
 <a id="fl-282"></a>
 ## Radicchio
 
-FL-282 · Kulturform · Katalogisiert
+FL-282 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cichorium intybus · Asteraceae
+Cichorium intybus · Asteraceae · Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
 
-**Siehe auch** [Di Treviso](sort.md#sort.ditreviso)
+**Siehe auch** [Radicchio](ware.md#ware.radicchio) · [Radicchio · Saatgut](saat.md#saat.radicchio) · [Di Treviso](sort.md#sort.ditreviso)
 
-**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863)
+**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863) · PlantBook · radicchio
 
 <a id="fl-283"></a>
 ## Romanasalat
@@ -2641,13 +2647,13 @@ Lactuca sativa · Asteraceae · Römersalat
 <a id="fl-284"></a>
 ## Romanesco
 
-FL-284 · Kulturform · Katalogisiert
+FL-284 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Brassica oleracea · Brassicaceae
+Brassica oleracea · Brassicaceae · Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
 
-**Siehe auch** [Veronica F1](sort.md#sort.veronicaf1)
+**Siehe auch** [Romanesco](ware.md#ware.romanesco) · [Romanesco · Saatgut](saat.md#saat.romanesco) · [Veronica F1](sort.md#sort.veronicaf1)
 
-**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656)
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656) · PlantBook · romanesco
 
 <a id="fl-285"></a>
 ## Rübstiel
@@ -2924,11 +2930,13 @@ Trifolium pratense · Fabaceae · Wiesenklee
 <a id="fl-311"></a>
 ## Rainfarn-Phacelia
 
-FL-311 · Art · Katalogisiert
+FL-311 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.
+Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab. · Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
 
-**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia)
+**Siehe auch** [Rainfarn-Phacelia](ware.md#ware.phacelia) · [Rainfarn-Phacelia · Saatgut](saat.md#saat.phacelia)
+
+**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia) · PlantBook · phacelia
 
 <a id="fl-312"></a>
 ## Gewöhnlicher Hornklee
@@ -3129,11 +3137,13 @@ Tropaeolum majus · Tropaeolaceae
 <a id="fl-332"></a>
 ## Schmuckkörbchen
 
-FL-332 · Art · Katalogisiert
+FL-332 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cosmos bipinnatus · Asteraceae · Kosmee
+Cosmos bipinnatus · Asteraceae · Kosmee · Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
 
-**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402)
+**Siehe auch** [Schmuckkörbchen](ware.md#ware.cosmos) · [Schmuckkörbchen · Saatgut](saat.md#saat.cosmos)
+
+**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402) · PlantBook · cosmos
 
 <a id="fl-333"></a>
 ## Sommeraster
@@ -3156,11 +3166,13 @@ Amaranthus caudatus · Amaranthaceae
 <a id="fl-335"></a>
 ## Zinnie
 
-FL-335 · Art · Katalogisiert
+FL-335 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Zinnia elegans · Asteraceae
+Zinnia elegans · Asteraceae · Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
 
-**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070)
+**Siehe auch** [Zinnie](ware.md#ware.zinnia) · [Zinnie · Saatgut](saat.md#saat.zinnia)
+
+**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070) · PlantBook · zinnia
 
 <a id="fl-336"></a>
 ## Bartnelke
@@ -3217,3 +3229,34 @@ Capsicum annuum · Solanaceae · Chili,Cayenne,Peperoni · Lange, scharfe Schote
 **Siehe auch** [Cayenne-Chili](ware.md#ware.chili) · [Cayenne-Chili · Saatgut](saat.md#saat.chili)
 
 **Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · PlantBook · chili
+
+<a id="fl-342"></a>
+## Ölrettich
+
+FL-342 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause. · Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
+
+**Siehe auch** [Ölrettich](ware.md#ware.oilradish) · [Ölrettich · Saatgut](saat.md#saat.oilradish)
+
+**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:bauhausoelrettich](Quellen.md#flora-bauhausoelrettich) · PlantBook · oilradish
+
+<a id="fl-343"></a>
+## Habanero
+
+FL-343 · Art · Katalogisiert
+
+Capsicum chinense · Solanaceae · Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.
+
+**Belege** [flora:ncsu029](Quellen.md#flora-ncsu029)
+
+<a id="fl-344"></a>
+## Lilie
+
+FL-344 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Lilium candidum · Liliaceae · Madonnenlilie,Weiße Lilie · Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten. · Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](ware.md#ware.lily) · [Lilie · Saatgut](saat.md#saat.lily)
+
+**Belege** [flora:gbif2753090](Quellen.md#flora-gbif2753090) · PlantBook · lily

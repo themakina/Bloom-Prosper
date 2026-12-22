@@ -6,6 +6,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 {  // ↳ Beginn von WorldView
     const float NearOrbit=1.15f, FarOrbit=110;  // ↳ Legt NearOrbit, FarOrbit vom Typ float an
     Vector3 focusVelocity;  // ↳ Legt focusVelocity vom Typ Vector3 an
+    float lensRange;  // ↳ Die tatsächliche Entfernung zum Ziel kann über einem Dach größer als der Zoomradius sein.
     float zoomVelocity,followHeight,clearance;  // ↳ Legt zoomVelocity, followHeight, clearance vom Typ float an
     bool flight;  // ↳ Legt flight vom Typ bool an
     float facadeHeight;  // ↳ Legt facadeHeight vom Typ float an
@@ -13,6 +14,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Focus(Vector3 point,float distance=22)  // ↳ Definiert die Aktion Focus
     {  // ↳ Beginn von Focus
+        if(Ego)LeaveEgo();  // ↳ Ein Sprung zu einem Ort beendet die Ego-Ansicht (BP-100.03).
         Follow=false;closeBed=0;  // ↳ Setzt Follow auf false
         facadeHeight=0;  // ↳ Setzt facadeHeight auf 0
         Target=new(point.X,0,point.Z);  // ↳ Setzt Target auf eine neue Instanz mit (point.X,0,point.Z)
@@ -85,6 +87,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Move(Vector2 axis,float dt)  // ↳ Definiert die Aktion Move
     {  // ↳ Beginn von Move
+        if(Ego){EgoWalk(axis,dt);return;}  // ↳ In der Ego-Ansicht gehen die Tasten mit der Hofperson statt mit der Kamera.
         if(axis.LengthSquared()<.0001f||dt<=0)return;  // ↳ Beendet den Aufruf, falls axis.LengthSquared()<.0001f||dt<=0
         Follow=flight=false;facadeHeight=0;closeBed=0;  // ↳ Setzt Follow auf flight=false
         var step=axis.Rotated(-angle)*(dt*radius*.71f);  // ↳ Initialisiert step mit axis.Rotated(-angle)*(dt*radius*.71f)
@@ -93,6 +96,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Pan(Vector2 last,Vector2 current)  // ↳ Definiert die Aktion Pan
     {  // ↳ Beginn von Pan
+        if(Ego)return;  // ↳ Verschieben gibt es nur in der Hofansicht.
         var pixels=last-current;  // ↳ Initialisiert pixels mit last-current
         if(pixels.LengthSquared()<.0001f)return;  // ↳ Beendet den Aufruf, falls pixels.LengthSquared()<.0001f
         Follow=flight=false;facadeHeight=0;closeBed=0;  // ↳ Setzt Follow auf flight=false
@@ -106,6 +110,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Zoom(Vector2 cursor,float factor)  // ↳ Definiert die Aktion Zoom
     {  // ↳ Beginn von Zoom
+        if(Ego)return;  // ↳ Die Ego-Ansicht bleibt auf Augenhöhe, Zoom gilt nur in der Hofansicht.
         if(!float.IsFinite(factor)||factor<=0)return;  // ↳ Beendet den Aufruf, falls !float.IsFinite(factor)||factor<=0
         if(closeBed==0)facadeHeight=0;  // ↳ Setzt facadeHeight auf 0, falls closeBed==0
         float next=Math.Clamp(Distance*factor,NearOrbit,FarOrbit);  // ↳ Initialisiert next mit den begrenzten Wert aus (Distance*factor,NearOrbit,FarOrbit)
@@ -146,6 +151,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Camera(Valley v,float dt,bool instant=false)  // ↳ Definiert die Aktion Camera
     {  // ↳ Beginn von Camera
+        if(Ego){EgoCamera(v,dt,instant);return;}  // ↳ Die Ego-Ansicht setzt das Auge selbst in den Kopf der Hofperson.
         if(tracked==1&&!v.HelperPresent)Follow=false;  // ↳ Setzt Follow auf false, falls tracked==1&&!v.HelperPresent
         // An employee leaves the farm at the end of the shift. The camera then stays where it is.
         if(tracked is int actor){  // ↳ Führt den Zweig aus, wenn tracked is int actor
@@ -210,7 +216,8 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         Eye.Position=eye;  // ↳ Setzt Eye.Position auf eye
         land.CullMeadow(eye);  // ↳ Ruft land.CullMeadow mit eye auf
         Eye.LookAt(aim);  // ↳ Ruft Eye.LookAt mit aim auf
-        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,eye.DistanceTo(aim)));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf
+        lensRange=eye.DistanceTo(aim);  // ↳ Erst nach Bodenfreiheit und Dachausweichbewegung messen.
+        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,lensRange));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf
         RevealPlayer(v,eye,dt,instant);  // ↳ Ruft RevealPlayer auf
     }  // ↳ Ende von Camera
 
@@ -329,10 +336,12 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         new Vector2(Eye.Position.X-Look.X,Eye.Position.Z-Look.Z).Length())));  // ↳ Übergibt new Vector2(Eye.Position.X-Look.X,Eye…
     public void Turn(float heading,float tilt){  // ↳ Definiert die Aktion Turn
         if(!float.IsFinite(heading)||!float.IsFinite(tilt))return;  // ↳ Beendet den Aufruf, falls !float.IsFinite(heading)||!float…
+        if(Ego){EgoTurn(heading,tilt);return;}  // ↳ Drehen und Neigen lenken in der Ego-Ansicht den eigenen Blick.
         Yaw=Mathf.Wrap(Yaw-Mathf.DegToRad(heading),-Mathf.Pi,Mathf.Pi);  // ↳ Setzt Yaw auf Mathf.Wrap(Yaw-Mathf.DegToRad(heading)…
         Pitch=Math.Clamp(Pitch+Mathf.DegToRad(tilt),.19f,1.53f);  // ↳ Setzt Pitch auf den begrenzten Wert aus (Pitch+Mathf.DegToRad(tilt),.19f,1.53f)
     }  // ↳ Ende von Turn
     public void Viewpoint(int degrees,float range){  // ↳ Definiert die Aktion Viewpoint
+        if(Ego)LeaveEgo();  // ↳ Eine feste Hofansicht beendet die Ego-Ansicht.
         Pitch=Mathf.DegToRad(degrees);  // ↳ Setzt Pitch auf Mathf.DegToRad(degrees)
         Distance=Math.Clamp(range,NearOrbit,FarOrbit);  // ↳ Setzt Distance auf den begrenzten Wert aus (range,NearOrbit,FarOrbit)
         flight=true;  // ↳ Setzt flight auf true
@@ -429,7 +438,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Blick   {View.Heading:000}°    ·    Neigung   {View.Tilt}°",Left,506,Span,17,Green);  // ↳ Ruft T auf
         T("Scrollen oder Finger spreizen zum Zoomen.",Left,533,Span,16,Ink);  // ↳ Zeichnet den Text „Scrollen oder Finger spreizen zum Zoomen.“
         T("Umschalt + Scrollen dreht, Alt neigt.",Left,555,Span,16,Ink);  // ↳ Zeichnet den Text „Umschalt + Scrollen dreht, Alt neigt.“
-        Button(Left,575,Span,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);  // ↳ Bietet „Steuerung & Touchpad“ als Aktion an
+        ChoiceButton(Left,575,150,38,"Ego-Ansicht",View.ToggleEgo,View.Ego,size:16,control:"Ego-Ansicht",advice:"Aus den Augen der Hofperson gehen und arbeiten. Taste "+App.Shortcut("ego")+".");  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
+        Button(Left+158,575,Span-158,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);  // ↳ Bietet „Steuerung & Touchpad“ als Aktion an
         Button(Left,624,161,42,"Nach Norden",()=>View.Yaw=0,size:16);  // ↳ Bietet „Nach Norden“ als Aktion an
         Button(1380,624,173,42,"Zum Hof",App.GoHome,true);  // ↳ Bietet „Zum Hof“ als Aktion an
     }  // ↳ Ende von CameraPanel

@@ -77,7 +77,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(F.Stamp,568,477,274,16,Green,false,false,true);  // ↳ Ruft T auf
         var forecast=nightReview??=V.ForecastNight();  // ↳ Initialisiert forecast mit nightReview??=V.ForecastNight()
         int ready=F.Tiles.Count(t=>t.Ready),dry=F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!V.Game.Wet(t)),due=forecast.Loss;  // ↳ Legt ready, dry, due vom Typ int an
-        T($"{ready} Beete erntereif    ·    {dry} trocken    ·    {due} gefährdet",309,518,532,18,Ink);  // ↳ Ruft T auf
+        T($"{Many(ready,"Beet","Beete")} erntereif    ·    {dry} trocken    ·    {due} gefährdet",309,518,532,18,Ink);  // ↳ Ein einzelnes Beet steht in der Einzahl.
         T($"Heute   {Cash(F.Log.Gain-F.Log.Cost)}     /     {S.Water.Daily} l Wasser     /     Morgen   {Valley.Content.Weather[F.Forecast]}",309,554,532,17,Green);  // ↳ Ruft T auf
         string info=busy?"Warte, bis die laufenden Arbeiten abgeschlossen sind.":plan==null?  // ↳ Initialisiert info mit je nach busy entweder "Warte, bis die… oder plan==null? "Die…
             "Die Zeit reicht für den Heimweg und die Ruhe nicht aus. Wähle eine spätere Uhrzeit oder morgen.":  // ↳ Ergänzt den Wert für info

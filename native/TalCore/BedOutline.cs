@@ -122,6 +122,19 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         Problem=ink&&Area<.5?"Jedes Beet braucht mindestens 0,50 m². Male die Spur größer.":"";  // ↳ Zeigt die Vorschau bereits unterhalb der Mindestfläche.
     }  // ↳ Ende von BedOutline
 
+    internal double MeanMoisture(Func<Cell,int> read){  // ↳ Das Gewicht schmaler Beetränder auf die tatsächlich belegte Fläche begrenzen.
+        if(Style==PlotStyle.Paint)return Cells.Average(read);  // ↳ Ganze Meter haben dasselbe Gewicht.
+        if(Style==PlotStyle.FinePaint)return points.Average(p=>read(FieldBrush.Metre(p)));  // ↳ Jeder gesetzte Zehnzentimeterpunkt zählt genau einmal.
+        if(Cells.Count==1)return read(Cells[0]);  // ↳ Innerhalb einer Zelle ist keine Teilung nötig.
+        var rim=Rim.ToArray();double sum=0,area=0;  // ↳ Den vorhandenen Umriss auch bei gebogenen Beeten verwenden.
+        foreach(var cell in Cells){  // ↳ Nur berührte Bodenfelder betrachten.
+            var part=new BedSlice(1,cell.X,cell.Z,cell.X+1,cell.Z+1);  // ↳ Dieselben Schnittkanten wie bei einer Beetaufteilung.
+            double share=Style==PlotStyle.InkBed?part.InkArea(points):Surface(part.Clip(rim));  // ↳ Freihand am Zentimeteroriginal statt am Darstellungsnetz messen.
+            sum+=share*read(cell);area+=share;  // ↳ Bewusst erst nach allen Anteilen runden.
+        }  // ↳ Ende der Feldanteile.
+        return area>0?sum/area:read(Anchor);  // ↳ Numerisch entartete Ränder erzeugen keine ungültige Reserve.
+    }  // ↳ Ende der gewichteten Bodenprobe.
+
     readonly record struct InkEdge(Cell A,Cell B){  // ↳ Verwendet dieselben ganzzahligen Kanten für Schnittprüfung und Bodenbelegung.
         public int Left=>Math.Min(A.X,B.X);  // ↳ Westlichster Punkt in Zentimetern.
         public int Right=>Math.Max(A.X,B.X);  // ↳ Östlichster Punkt in Zentimetern.

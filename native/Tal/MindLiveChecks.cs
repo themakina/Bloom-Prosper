@@ -5,6 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Stellt für die Spielprobe nur technische Merkmale der letzten Auswahl bereit
 {  // ↳ Beginn des flüchtigen Testergebnisses
+    internal string NamePreview=>nameChoice;  // ↳ Die Probe vergleicht die tatsächlich sichtbare Wahl ohne Namen zu protokollieren.
     internal readonly record struct GardenSample(string Action,int Count,ReplyKind Kind,long Elapsed,string Pick,ModelTimes Times,string Route,bool? MatchesNative);  // ↳ Speichert ausschließlich technische Merkmale
     internal GardenSample? GardenResult;  // ↳ Behält nur die letzte abgeschlossene Anfrage
     internal int GardenFinished {get;private set;}  // ↳ Erlaubt die Gegenprobe auf genau einen Abschluss pro Fensteranfrage
@@ -32,6 +33,50 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return (port,parts[1]);  // ↳ Liefert (port,parts[1])
     }  // ↳ Ende von LiveModel
 
+    IEnumerable<int> LiveNameChecks(){  // ↳ Nur auf ausdrücklichen Aufruf mit lokalem Dienst im getrennten Prüfhof starten.
+        Open("");LoadWorld(Valley.NewFarm(151));Paused=true;yield return 0;  // ↳ Auf diesem Hof können noch weitere Bewohner zuziehen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Die gespeicherte Gerätefreigabe ersetzt keine fachliche Erlaubnis.
+        foreach(int frame in Module("Bloom Creative","creative"))yield return frame;  // ↳ Den Bereich über das reguläre Suchfeld öffnen.
+        Choose("mind.mode",2);yield return 0;Choose("mind.right",0);yield return 0;  // ↳ Die Analyse allein darf keine Namensanfrage ermöglichen.
+        Must(V.Policy("creative").Permission==Authority.Read&&Ui.Widget<OptionButton>("mind.right").ItemCount==2,"Nur Lesen oder Vorschläge");  // ↳ Keine Auftragsvergabe über die Gestaltung.
+        Hit("Zum Spielmenü");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Mit gespeicherter Leseberechtigung zurückkehren.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;  // ↳ Trotz aktivem Gerät ist das Namensfenster gesperrt.
+        Must(!Ui.HasAction("Namen"),"Keine Vorschläge mit Leserecht");  // ↳ Die reine Auskunft bleibt beim Laden erhalten.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Nur der Spieler erteilt das Vorschlagsrecht.
+        foreach(int frame in Module("Bloom Creative","creative"))yield return frame;  // ↳ Auch einen bereits ausgewählten Bereich erneut aufrufen.
+        Choose("mind.right",1);yield return 0;Hit("Zum Spielmenü");yield return 0;Open("");yield return 0;  // ↳ Den regulären Rückweg nehmen.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;Hit("Namen");yield return 0;  // ↳ Zuerst die Ortswahl, dann den ersten Wohnplatz besuchen.
+        var homes=V.QuarterHomes().ToArray();string founding=V.S.Village;decimal cash=V.F.Money;  // ↳ Bindung an die ursprüngliche Adresse und ausbleibende Kosten prüfen.
+        string[] picks=new string[2];  // ↳ Die Texte bleiben ausschließlich im laufenden Prüfhof.
+        for(int i=0;i<2;i++){  // ↳ Beide Ziele müssen unabhängig voneinander bestanden sein.
+            if(i==1){Hit("Personenname");yield return 0;}  // ↳ Das Ziel wird ausdrücklich gewechselt.
+            var before=ValleyStore.Encode(V);int attempts=0;  // ↳ Kein vorgemerkter Vorschlag darf im Spielstand stehen.
+            do{  // ↳ Der Dienst darf auch einen bereits vergebenen Namen liefern.
+                Must(++attempts<=3,"Kein passender Vorschlag in drei Versuchen für Ziel "+i);  // ↳ Keine unbegrenzte Wiederholung oder feste Ersatzantwort.
+                Hit("Namen vorschlagen");yield return 0;var watch=Stopwatch.StartNew();  // ↳ Über den Knopf mit unveränderter lokaler Lastprüfung anfragen.
+                while(Ui.HasAction("Anfrage abbrechen")){  // ↳ Auf die echte Entscheidung im Fenster warten.
+                    Must(watch.Elapsed.TotalSeconds<65,"Namensanfrage hängt");OS.DelayMsec(16);yield return 0;  // ↳ Der Spielablauf bleibt zwischen den Prüfungen frei.
+                }  // ↳ Abholen und Anzeige des Ergebnisses abwarten.
+            }while(!Ui.HasAction("Namen übernehmen"));  // ↳ Nur zur Übernahme angebotene Antworten verwenden.
+            picks[i]=Ui.NamePreview;  // ↳ Dieselbe Auswahl muss später gespeichert sein.
+            Must(V.CanName(i-1,picks[i])&&before.SequenceEqual(ValleyStore.Encode(V)),"Unverbindlicher lokaler Namensvorschlag");  // ↳ Die fachliche Freigabe ist noch keine Bestätigung.
+            Hit("Namen übernehmen");yield return 0;  // ↳ Erst diese Aktion ändert den Namen.
+            Must((i==0?V.S.Village:V.QuarterHomes()[0].Name)==picks[i]&&!Ui.HasAction("Namen übernehmen"),"Einmalige bestätigte Wahl");  // ↳ Keine doppelte Übernahme gestatten.
+            GD.Print($"NAMENMODELL · {(i==0?"Ort":"Person")} · Versuche {attempts} · bestätigt");  // ↳ Weder Anfrageinhalt noch Vorschlag ausgeben.
+        }  // ↳ Beide Antworten sind nun bestätigt.
+        Must(V.F.Money==cash&&!V.Busy&&V.FoundingVillage==founding,"Kostenlose Namenswahl ohne Auftrag");  // ↳ Der Gründungsname bleibt bestehen.
+        Open("");var farm=ValleyStore.Decode(ValleyStore.Encode(V));farm.F.Money=520;  // ↳ Erst nach dem Laden die bekannten Bedingungen für Zuzug herstellen.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("pond",new(1,2)).Ok,"Ausbau des Prüfhofs");  // ↳ Diese Bauten zählen nur für die Anziehung des Ortes.
+        foreach(int x in new[]{-4,-8}){  // ↳ Zwei Apfelbäume wie beim Wachstumsnachweis pflanzen.
+            Must(farm.Build("apple",new(x,1)).Ok,"Baum für den Zuzug");farm.Advance(100/Valley.ClockRate);  // ↳ Die Bauzeit in Spielminuten verstreichen lassen.
+        }  // ↳ Die Tagesfolge läuft unabhängig von weiteren Modellaufrufen.
+        for(int d=0;d<3;d++)Must(farm.Finish().Ok,"Zuzug nach dem Laden");  // ↳ Der erste neue Wohnplatz entsteht nach drei Abschlüssen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Die Zuordnung auch nach erneutem Laden im Spiel kontrollieren.
+        var current=V.QuarterHomes();World.Display(V,0,true);  // ↳ Das Ortsbild muss beide Übernahmen widerspiegeln.
+        Must(current.Count==homes.Length+1&&current[0]==(homes[0] with{Name=picks[1]})&&current.Skip(1).Take(homes.Length-1).SequenceEqual(homes.Skip(1)),  // ↳ Bestehende Nachbarn und alle Adressen bleiben unverändert.
+            "Bestätigter Vorname bleibt am ursprünglichen Platz");  // ↳ Der zugezogene Bewohner bekommt einen eigenen Namen.
+        Must(V.S.Village==picks[0]&&World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   "+picks[0].ToUpperInvariant(),"Ortsname am Fachmarkt nach Zuzug");  // ↳ Das Schild verwendet den bestätigten Namen.
+    }  // ↳ Das aufrufende Gerätefenster nimmt die Freigabe zurück.
     IEnumerable<int> LiveGardenChecks(){  // ↳ Prüft die drei Vorschauwege im laufenden Spiel mit dem gespeicherten Testprofil
         IEnumerable<int> Ask(string action,string button,string manual){  // ↳ Verwendet die echten Fenster und ihre gemeinsame Frist
             var before=ValleyStore.Encode(V);  // ↳ Die Auswahl darf keine Hofdaten ändern
@@ -44,6 +89,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Die Auswertung ist jetzt im Fenster angekommen
             yield return 0;  // ↳ Aktualisiert die klickbaren Bedienelemente nach der Auswahl
             var result=Ui.GardenResult??throw new InvalidOperationException("Keine Gartenanfrage · "+action);  // ↳ Verhindert einen Erfolg ohne tatsächlichen Beratungsversuch
+            if(action=="botany.bed"&&result is {Kind:ReplyKind.Error,Times:{Sent:true}}){  // ↳ Die manuelle Gabe bleibt beim Ausfall am selben Beet erreichbar.
+                Must(Ui.HasAction("Rat erneut prüfen")&&!Ui.HasAction("Lokalen Rat fragen"),"Nach Dienstfehler neue Prüfung erforderlich");  // ↳ Kein offener Rat trotz des bestätigten Fehlers.
+                manual="Beet gießen";  // ↳ Die Standortkarte verwendet den Gießauftrag des Inspektors.
+            }  // ↳ Alle anderen Ergebnisse weiterhin im ursprünglichen Fenster prüfen.
             Must(Ui.GardenFinished==finished+1&&result.Action==action&&result.Count>1&&Ui.HasAction(manual)&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Verlangt genau einen Abschluss, manuelle Wahl und unveränderte Hofdaten
                 "Manuelle Hilfe ohne Buchung · "+action);  // ↳ Benennt den betroffenen Weg
             Must((result.Elapsed<DeviceBenchmark.GardenLimit(Ui.Endpoint)||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach der gespeicherten Frist darf keine Auswahl mehr übernommen werden
@@ -135,6 +184,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.BenchmarkNote!=""&&beforeProbe.SequenceEqual(ValleyStore.Encode(V)),"Geräteprobe ohne Änderung am Hof");  // ↳ Verlangt einen Befund und unveränderte Spieldaten.
             GD.Print("OK GERÄTEFENSTER · "+Ui.BenchmarkNote);  // ↳ Meldet nur die Empfehlung ohne Rohantworten.
         }  // ↳ Ende der optionalen Messung.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-namensmodell")){  // ↳ Echte Namensvorschläge getrennt von den Gartenfristen prüfen.
+            foreach(int frame in LiveNameChecks())yield return frame;  // ↳ Die beiden Ziele im regulären Fenster bedienen.
+            Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Die lokale Freigabe nach der Probe ausdrücklich zurücknehmen.
+            Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;Hit("Geräteprofil speichern");yield return 0;  // ↳ Kein Dienstzugriff nach dem Test.
+            Must(!Ui.Endpoint.Enabled,"Namensprofil zurückgenommen");  // ↳ Die Auswahl gilt nur für das getrennte Testverzeichnis.
+            GD.Print("OK NAMENSFENSTER · Ortsname und Vorname lokal, reine Lesefreigabe, zwei Bestätigungen, Laden und Zuzug");yield break;  // ↳ Keine Messwerte anderer Modellwege ableiten.
+        }  // ↳ Der normale Modelltest bleibt unabhängig.
         if(OS.GetCmdlineUserArgs().Contains("--tal-gartenmodell")){  // ↳ Trennt die drei echten Gartenfenster von der längeren Hofprüfung
             Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Verlässt die Einstellungen nach dem Speichern
             foreach(int frame in LiveGardenChecks())yield return frame;  // ↳ Verwendet ausschließlich den normalen Dienst des freigegebenen Geräts

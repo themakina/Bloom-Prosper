@@ -65,8 +65,11 @@ public sealed class Dirt  // ↳ Definiert die Klasse Dirt
     // Integer percentages still drive growth. Ten centilitres represent
     // one point. Never lose a partial point between two measured doses.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public byte Centilitres;  // ↳ Legt Centilitres vom Typ byte an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SoilLayers? Layers;  // ↳ Ohne aktive Schichtbilanz bleibt das bisherige Speicherformat erhalten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? BufferPh;  // ↳ Erst eine bekannte Wassergabe begründet einen modellierten Bodenwert.
     [JsonIgnore] public decimal ExactMoisture=>Moisture+Centilitres*.1m;  // ↳ ExactMoisture liefert Moisture+Centilitres*.1m
-    [JsonIgnore] public bool ValidMoisture=>Moisture is >=0 and <=100&&Centilitres<10&&(Moisture<100||Centilitres==0);  // ↳ ValidMoisture liefert Moisture is >=0 and <…
+    [JsonIgnore] public bool ValidMoisture=>Layers is not {Valid:false}&&(BufferPh is null or >=5.8m and <=7.7m)&&  // ↳ Der Puffer bleibt zwischen dem pH von Regen und Brunnen.
+        Moisture is >=0 and <=100&&Centilitres<10&&(Moisture<100||Centilitres==0);  // ↳ Auch der Feinrest darf die Beetkapazität nicht überschreiten.
     public void SetMoisture(decimal percent){  // ↳ Definiert die Aktion SetMoisture
         if(percent is <0 or >100||percent%.1m!=0)throw new ArgumentOutOfRangeException(nameof(percent));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls percent is <0 or >100||percent%.1m!=0
         Moisture=(int)percent;  // ↳ Setzt Moisture auf (int)percent
@@ -105,6 +108,9 @@ public sealed class Tile : Target  // ↳ Definiert die Klasse Tile mit Target
     [JsonIgnore] public Good Definition=>(LocalBook??Data.Book).Goods[Crop];  // ↳ Definition liefert (LocalBook??Data.Book).Goods[Crop]
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Exposure;  // ↳ Legt Exposure vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Ripening;  // ↳ Legt Ripening vom Typ int an
+    // Kohlpause (BP-040.04, 040.05, Regeln in CropRotation.cs). Ältere Spielstände ohne diese Felder kennen keine Pause.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int CruciferDay;  // ↳ Spieltag, an dem zuletzt ein Kreuzblütler mit langer Standzeit dieses Beet geräumt hat. Null steht für keinen bekannten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int CabbagePause;  // ↳ Offene Tage der Kohlpause bei der Aussaat der wachsenden Kohlkultur. Null außerhalb der Pause.
     public bool Ready => Crop!="" && Age>=Definition.Days;  // ↳ Ready liefert Crop!="" && Age>=Definition.Days
     public Tile At(Point p) { var copy=(Tile)MemberwiseClone(); copy.Pos=p; return copy; }  // ↳ Definiert At mit Rückgabetyp Tile
 }  // ↳ Ende von Tile

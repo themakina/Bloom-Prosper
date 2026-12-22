@@ -68,7 +68,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal due=PackQuote(id,quantity);  // ↳ Initialisiert due mit PackQuote(id,quantity)
         if(due==0)return No("Bitte ein Gebinde und eine gültige Menge wählen.");  // ↳ Meldet die Ablehnung „Bitte ein Gebinde und eine gültige Menge wählen.“, falls due==0
         if(S.Workshops.Count==0)return No("Das Gebinderegal gehört zur eigenen Einkochküche.");  // ↳ Meldet die Ablehnung „Das Gebinderegal gehört zur eigenen Einkochküche.“, falls S.Workshops.Count==0
-        if(Packs.Stored+quantity>Rack)return No($"Nur noch {Rack-Packs.Stored} Plätze im Gebinderegal.");  // ↳ Ruft No auf, falls Packs.Stored+quantity>Rack
+        if(Packs.Stored+quantity>Rack)return No(Rack-Packs.Stored==1?"Nur noch 1 Platz im Gebinderegal.":$"Nur noch {Rack-Packs.Stored} Plätze im Gebinderegal.");  // ↳ Ruft No auf, falls Packs.Stored+quantity>Rack
         if(due>F.Money)return No($"Es fehlen {Euro.Show(due-F.Money)}.");  // ↳ Ruft No auf, falls due>F.Money
         if(!Euro.Valid(Packs.Paid+due)||Packs.Bought.GetValueOrDefault(id)>100_000_000-quantity)return No("Einkaufsgrenze erreicht.");  // ↳ Meldet die Ablehnung „Einkaufsgrenze erreicht.“, falls !Euro.Valid(Packs.Paid+due)||Packs…
         Pay("Gebinde",due,id,quantity);  // ↳ Ruft Pay auf

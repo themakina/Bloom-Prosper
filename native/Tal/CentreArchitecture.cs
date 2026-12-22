@@ -83,10 +83,11 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             PrintPacket(model,Valley.SeedOf(product.Key));  // ↳ Ruft PrintPacket auf
         return assortment[bay.Product]=model;  // ↳ Liefert assortment[bay.Product]=model
     }  // ↳ Ende von DisplayProduct
+    static float FirstGate(Site site)=>-(site.Bays-1)*site.Spec.Width*.5f;  // ↳ Der Zugang am ersten Tor bleibt auch bei mehreren Modulen links.
     internal static Node3D SiteWork(Site site,ConstructionQuote plan){  // ↳ Definiert SiteWork mit Rückgabetyp Node3D
         var b=new Builder();b.Project(site,plan);  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder
         var node=new MeshInstance3D{Mesh=b.Finish(),Name="Bauplatz"};  // ↳ Initialisiert node mit ein neues Objekt vom Typ MeshInstance3D
-        Sign(node,$"{plan.Name}   {plan.Step}/{plan.Total}",new(0,.728f,(float)site.Depth*.5f+.031f),.131f,Colors.White);  // ↳ Ruft Sign auf
+        Sign(node,$"{plan.Name}   {plan.Step}/{plan.Total}",new(FirstGate(site),.728f,(float)site.Depth*.5f+.031f),.131f,Colors.White);  // ↳ Den Stand der Montage am wirklichen Zugang zeigen.
         return node;  // ↳ Liefert node
     }  // ↳ Ende von SiteWork
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
@@ -301,22 +302,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         public void StockModel(DisplayBay bay){  // ↳ Definiert die Aktion StockModel
             var p=Valley.RangeGoods[bay.Product];  // ↳ Initialisiert p mit Valley.RangeGoods[bay.Product]
             if(p.Kind==SupplyKind.Obstbäume||Valley.Potted(p.Key)){GardenStock(p.Key,1);return;}  // ↳ Führt den Zweig aus, wenn p.Kind==SupplyKind.Obstbäume||Valley…
-            if(p.Kind==SupplyKind.Werkzeuge){  // ↳ Führt den Zweig aus, wenn p.Kind==SupplyKind.Werkzeuge
-                Box(0,.162f,0,.209f,.32f,.048f,graphite,Coat.Iron);  // ↳ Ruft Box auf
-                if(p.Key=="werk.schnur"){  // ↳ Führt den Zweig aus, wenn p.Key=="werk.schnur"
-                    Turn(new(0,.135f,.04f),new(0,.135f,.179f),.084f,.087f,oak,Coat.Linen);  // ↳ Ruft Turn auf
-                }else if(p.Key=="werk.ernte"){  // ↳ Ende von Bedingung p.Key=="werk.schnur"
-                    for(int j=-1;j<=1;j+=2){  // ↳ Wiederholt den Schritt, solange j<=1
-                        Beam(new(.067f*j,.03f,.061f),new(-.052f*j,.299f,.061f),.027f,.026f,aluminium,Coat.Iron);  // ↳ Ruft Beam auf
-                        Box(.053f*j,.052f,.082f,.048f,.072f,.033f,saffron,Coat.Iron);  // ↳ Ruft Box auf
-                    }  // ↳ Ende von Zählschleife
-                }else{  // ↳ Ende von Bedingung p.Key=="werk.ernte"
-                    Box(0,.134f,.053f,.031f,.251f,.035f,oak);  // ↳ Ruft Box auf
-                    Box(0,.245f,.059f,p.Key=="werk.ratsche"?.057f:.155f,.091f,.035f,aluminium,Coat.Iron);  // ↳ Ruft Box auf
-                    Box(0,.051f,.053f,.061f,.081f,.041f,saffron,Coat.Iron);  // ↳ Ruft Box auf
-                }  // ↳ Ende von Alternativzweig
-                return;  // ↳ Beendet den Aufruf
-            }  // ↳ Ende von Bedingung p.Kind==SupplyKind.Werkzeuge
+            if(p.Kind==SupplyKind.Werkzeuge){ToolCard(p.Key);return;}  // ↳ Dieselbe Form erscheint im Regal, beim Drehen und im beladenen Wagen.
             if(p.Kind==SupplyKind.Küche){Jar(p.Key);return;}  // ↳ Führt den Zweig aus, wenn p.Kind==SupplyKind.Küche
             if(p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){Packet(p);return;}  // ↳ Führt den Zweig aus, wenn p.Kind is SupplyKind.Saatgut or…
             if(Technical(p.Key))return;  // ↳ Beendet den Aufruf, falls Technical(p.Key)
@@ -347,10 +333,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 Box(j*(w-.12f),.113f,0,.022f,.023f,d*2-.25f,saffron);  // ↳ Ruft Box auf
                 Box(0,.113f,j*(d-.12f),w*2-.25f,.023f,.022f,saffron);  // ↳ Ruft Box auf
             }  // ↳ Ende von Zählschleife
-            Box(0,.723f,d-.014f,1.65f,.276f,.059f,fir,Coat.Iron);  // ↳ Ruft Box auf
+            Box(FirstGate(b),.723f,d-.014f,1.65f,.276f,.059f,fir,Coat.Iron);  // ↳ Schild und Schrift gemeinsam am ersten Tor ausrichten.
             for(int n=0;n<Math.Min(q.Step,b.Modules);n++){  // ↳ Wiederholt den Schritt, solange n<Math.Min(q.Step,b.Modules)
                 var module=b.Spec.Width;  // ↳ Initialisiert module mit b.Spec.Width
-                float x=(n%b.Bays-(b.Bays-1)*.5f)*module,z=(n/b.Bays-(b.Rows-1)*.5f)*b.Spec.Depth;  // ↳ Legt x, z vom Typ float an
+                float x=(n%b.Bays-(b.Bays-1)*.5f)*module,z=((b.Rows-1)*.5f-n/b.Bays)*b.Spec.Depth;  // ↳ Mit der ersten Reihe direkt am Zugang beginnen.
                 Box(x,.065f,z,module-.13f,.128f,b.Spec.Depth-.13f,concrete,Coat.Mineral);  // ↳ Ruft Box auf
                 if(q.Step<=b.Modules+n)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls q.Step<=b.Modules+n
                 for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)  // ↳ Wiederholt den Schritt, solange i<=1

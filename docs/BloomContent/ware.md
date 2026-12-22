@@ -86,13 +86,13 @@ Kleine gekühlte Chargen für die Ladentheke.
 <a id="ware.bund"></a>
 ## Wiesenstrauß
 
-ware.bund · Floristik · Katalogisiert
+ware.bund · Floristik · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen.
 
-**Siehe auch** [Streuobstwiese](stil.md#stil.wiese)
+**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Wiesenblumen](ware.md#ware.meadow)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Floristry · meadow
 
 <a id="ware.korb"></a>
 ## Weidenkorb
@@ -281,6 +281,17 @@ ware.aspic · Küchenware · Katalogisiert · Datenstruktur vollständig · Simu
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · aspic
 
+<a id="ware.meadow"></a>
+## Wiesenblumen
+
+ware.meadow · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,40 € Grundpreis. Aus der eigenen blühenden Wiese geschnitten. Hält vier Tage, in der Kühlzelle länger.
+
+**Siehe auch** [Wiesenstrauß](ware.md#ware.bund) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · meadow
+
 <a id="ware.apple"></a>
 ## Apfel
 
@@ -310,7 +321,7 @@ ware.plum · Frischware · Katalogisiert · Datenstruktur vollständig · Simula
 
 5,00 € Grundpreis. Spätsommerfrucht für Kuchen und Mus.
 
-**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · plum
 
@@ -321,7 +332,7 @@ ware.apricot · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.
 
-**Siehe auch** [Aprikose](flora.md#fl-005)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Aprikosenmus](rezept.md#rezept.aprikosenmus) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · apricot
 
@@ -332,7 +343,7 @@ ware.peach · Frischware · Katalogisiert · Datenstruktur vollständig · Simul
 
 8,00 € Grundpreis. Saftige Sommerfrucht, kurz haltbar.
 
-**Siehe auch** [Pfirsich](flora.md#fl-147)
+**Siehe auch** [Pfirsich](flora.md#fl-147) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · peach
 
@@ -343,9 +354,31 @@ ware.pomegranate · Frischware · Katalogisiert · Datenstruktur vollständig ·
 
 12,00 € Grundpreis. Wärmeliebend. Braucht einen geschützten, sonnigen Platz.
 
-**Siehe auch** [Granatapfel](flora.md#fl-232)
+**Siehe auch** [Granatapfel](flora.md#fl-232) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · pomegranate
+
+<a id="ware.pear"></a>
+## Birne
+
+ware.pear · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,50 € Grundpreis. Saftige Spätsommer- und Herbstfrucht. Reift nach der Ernte nach.
+
+**Siehe auch** [Birne](flora.md#fl-017) · [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · pear
+
+<a id="ware.cherry"></a>
+## Kirsche
+
+ware.cherry · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+9,00 € Grundpreis. Kurze Frühsommerernte. Reife Kirschen platzen nach Regen leicht, deshalb rasch verkaufen.
+
+**Siehe auch** [Kirsche](flora.md#fl-099) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cherry
 
 <a id="ware.chard"></a>
 ## Mangold
@@ -721,6 +754,149 @@ ware.chiliflakes · Küchenware · Katalogisiert · Datenstruktur vollständig �
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · chiliflakes
 
+<a id="ware.aubergine"></a>
+## Aubergine
+
+ware.aubergine · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,60 € Grundpreis. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Aubergine](flora.md#fl-008) · [Emil](firma.md#firma.inn) · [Eingelegte Auberginen](rezept.md#rezept.auberjar) · [Aubergine · Saatgut](saat.md#saat.aubergine)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · aubergine
+
+<a id="ware.auberjar"></a>
+## Eingelegte Auberginen
+
+ware.auberjar · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+38,40 € Grundpreis.
+
+**Siehe auch** [Eingelegte Auberginen](rezept.md#rezept.auberjar) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · auberjar
+
+<a id="ware.leek"></a>
+## Lauch
+
+ware.leek · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,90 € Grundpreis. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
+
+**Siehe auch** [Lauch](flora.md#fl-113) · [Emil](firma.md#firma.inn) · [Lauch · Saatgut](saat.md#saat.leek)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · leek
+
+<a id="ware.parsnip"></a>
+## Pastinake
+
+ware.parsnip · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+11,20 € Grundpreis. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
+
+**Siehe auch** [Pastinake](flora.md#fl-144) · [Emil](firma.md#firma.inn) · [Pastinake · Saatgut](saat.md#saat.parsnip)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · parsnip
+
+<a id="ware.scorzonera"></a>
+## Schwarzwurzel
+
+ware.scorzonera · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,40 € Grundpreis. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
+
+**Siehe auch** [Schwarzwurzel](flora.md#fl-178) · [Emil](firma.md#firma.inn) · [Schwarzwurzel · Saatgut](saat.md#saat.scorzonera)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · scorzonera
+
+<a id="ware.radicchio"></a>
+## Radicchio
+
+ware.radicchio · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+10,80 € Grundpreis. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
+
+**Siehe auch** [Radicchio](flora.md#fl-282) · [Mila](firma.md#firma.cafe) · [Radicchio · Saatgut](saat.md#saat.radicchio)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · radicchio
+
+<a id="ware.romanesco"></a>
+## Romanesco
+
+ware.romanesco · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+17,60 € Grundpreis. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
+
+**Siehe auch** [Romanesco](flora.md#fl-284) · [Emil](firma.md#firma.inn) · [Romanesco · Saatgut](saat.md#saat.romanesco)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · romanesco
+
+<a id="ware.oilradish"></a>
+## Ölrettich
+
+ware.oilradish · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,80 € Grundpreis. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
+
+**Siehe auch** [Ölrettich](flora.md#fl-342) · [Emil](firma.md#firma.inn) · [Ölrettich · Saatgut](saat.md#saat.oilradish)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · oilradish
+
+<a id="ware.phacelia"></a>
+## Rainfarn-Phacelia
+
+ware.phacelia · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,40 € Grundpreis. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
+
+**Siehe auch** [Rainfarn-Phacelia](flora.md#fl-311) · [Lotte](firma.md#firma.market) · [Rainfarn-Phacelia · Saatgut](saat.md#saat.phacelia)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · phacelia
+
+<a id="ware.rose"></a>
+## Rose
+
+ware.rose · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,90 € Grundpreis. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
+
+**Siehe auch** [Rose](flora.md#fl-162) · [Lotte](firma.md#firma.market) · [Rose · Saatgut](saat.md#saat.rose)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · rose
+
+<a id="ware.lily"></a>
+## Lilie
+
+ware.lily · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,50 € Grundpreis. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](flora.md#fl-344) · [Lotte](firma.md#firma.market) · [Lilie · Saatgut](saat.md#saat.lily)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · lily
+
+<a id="ware.zinnia"></a>
+## Zinnie
+
+ware.zinnia · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+4,25 € Grundpreis. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
+
+**Siehe auch** [Zinnie](flora.md#fl-335) · [Lotte](firma.md#firma.market) · [Zinnie · Saatgut](saat.md#saat.zinnia)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · zinnia
+
+<a id="ware.cosmos"></a>
+## Schmuckkörbchen
+
+ware.cosmos · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+3,05 € Grundpreis. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332) · [Lotte](firma.md#firma.market) · [Schmuckkörbchen · Saatgut](saat.md#saat.cosmos)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cosmos
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 
@@ -786,3 +962,91 @@ ware.quittengelee · Küchenware · Katalogisiert · Datenstruktur vollständig 
 **Siehe auch** [Quittengelee](rezept.md#rezept.quittengelee)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f
+
+<a id="ware.pflaumenkonfituere"></a>
+## Pflaumenkonfitüre
+
+ware.pflaumenkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,75 € Grundpreis. 26 Tage ab Fertigstellung.
+
+**Siehe auch** [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 912f52
+
+<a id="ware.trockenpflaumen"></a>
+## Trockenpflaumen
+
+ware.trockenpflaumen · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+26,50 € Grundpreis. 54 Tage ab Fertigstellung.
+
+**Siehe auch** [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 4a2632
+
+<a id="ware.aprikosenmus"></a>
+## Aprikosenmus
+
+ware.aprikosenmus · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+32,50 € Grundpreis. 24 Tage ab Fertigstellung.
+
+**Siehe auch** [Aprikosenmus](rezept.md#rezept.aprikosenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e08b2c
+
+<a id="ware.pfirsichkompott"></a>
+## Pfirsichkompott
+
+ware.pfirsichkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+22,75 € Grundpreis. 28 Tage ab Fertigstellung.
+
+**Siehe auch** [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · dc785f
+
+<a id="ware.granatapfelgelee"></a>
+## Granatapfelgelee
+
+ware.granatapfelgelee · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+32,50 € Grundpreis. 45 Tage ab Fertigstellung.
+
+**Siehe auch** [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 9c2137
+
+<a id="ware.aprikosenkonfituere"></a>
+## Aprikosenkonfitüre
+
+ware.aprikosenkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+31,90 € Grundpreis. 40 Tage ab Fertigstellung.
+
+**Siehe auch** [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e8912e
+
+<a id="ware.birnenkompott"></a>
+## Birnenkompott
+
+ware.birnenkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+24,90 € Grundpreis. 30 Tage ab Fertigstellung.
+
+**Siehe auch** [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e2cf8a
+
+<a id="ware.kirschkonfituere"></a>
+## Kirschkonfitüre
+
+ware.kirschkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+33,90 € Grundpreis. 40 Tage ab Fertigstellung.
+
+**Siehe auch** [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 7d1a2c

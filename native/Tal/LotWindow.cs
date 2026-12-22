@@ -50,17 +50,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var cold=offer.Cold;  // ↳ Die Kosten beziehen sich auf den Kühlraum, nicht nur auf die Charge.
         CardFor(597,"Kühlung","cold",offer.ColdBlock,cold==null?["Keine passende Einlagerung"]:[  // ↳ Nennt nur einen konkret erreichbaren Lagerort.
             V.DepotName(cold.Route.Options.Target),  // ↳ Ziel des geprüften Transports.
-            $"{cold.Route.Count} Stück · {cold.Space} Plätze frei",  // ↳ Die freie Kapazität ist kein Kaufvorschlag.
+            $"{cold.Route.Count} Stück · {Many(cold.Space,"Platz","Plätze")} frei",  // ↳ Die freie Kapazität ist kein Kaufvorschlag.
             $"Umlagern · {Math.Ceiling(cold.Route.Minutes)} Min.",  // ↳ Zeit bis zur Einlagerung.
             $"Raumkosten nachts · {Euro.Show(cold.Night.Cost)}",  // ↳ Einschließlich anderer Ware und Dachstrom.
-            $"Fristgewinn diese Nacht · {cold.Gain} Tage"],  // ↳ Nur für die konkrete Ware berechnete Verlängerung.
+            $"Fristgewinn diese Nacht · {(cold.Gain==1?"1 Tag":$"{cold.Gain} Tage")}"],  // ↳ Nur für die konkrete Ware berechnete Verlängerung.
             "Kosten für den gesamten Kühlraum in der nächsten Nacht. Kein Verkauf.");  // ↳ Der Vergleich weist keine erfundenen Stückkosten aus.
         var cook=offer.Cook;  // ↳ Das Rezept wird aus der tatsächlich nutzbaren Ware ermittelt.
         CardFor(1023,"Küche","cook",offer.CookBlock,cook==null?["Kein passendes Rezept"]:[  // ↳ Die Küche wird nicht automatisch gebaut oder erweitert.
             Product(cook.Recipe)+" · "+Euro.Show(cook.Cost),  // ↳ Zeigt die Ausgabe am Herd ohne fiktiven Erlös.
             $"{cook.Need} gleicher Güte · {cook.Free} frei",  // ↳ Der Posten darf mit anderen passenden Zutaten ergänzt werden.
             $"Wasser {Litres(cook.WaterNeed)} · {Litres(cook.Water)} da",  // ↳ Bedarf und erreichbares Wasser.
-            $"{cook.Slots} Plätze frei · fertig Tag {cook.Ready}",  // ↳ Bezieht die Warteliste am Herd ein.
+            $"{Many(cook.Slots,"Platz","Plätze")} frei · fertig Tag {cook.Ready}",  // ↳ Bezieht die Warteliste am Herd ein.
             $"Haltbarkeit · {Valley.ShelfLife(lot.K)} auf {cook.Keep} Tage"],  // ↳ Vergleicht die Katalogfristen beider Produkte.
             cook==null?"Prüfe den Küchenbestand.":$"Küche #{cook.Kitchen} · {(cook.Nights==1?"eine Nacht":cook.Nights+" Nächte")} am Herd. Erlös noch offen.");  // ↳ Keine Zahlung aus einem bloßen Rezept.
         Box(171,646,1258,128,Pine,14);  // ↳ Hält Auswahl und verbindliche Bestätigung räumlich getrennt.
@@ -76,7 +76,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(note,193,710,842,16,Sub);  // ↳ Oben bleiben Preis und Ziel, die Karte darüber erklärt die Dauer.
             T(risk,193,744,842,17,Ochre,false,true);  // ↳ Der Termin ist sichtbar, bevor die Freigabe einen Auftrag startet.
         }else Paragraph(state.Notice!=""?state.Notice:note,193,715,842,Ochre,2,16,22);  // ↳ Eine Ablehnung erklärt die notwendige neue Auswahl.
-        ConfirmButton(1065,684,341,52,"Auftrag bestätigen",()=>ConfirmUse(state),blocked:state.Choice==""?"Wähle zuerst einen verfügbaren Weg.":null,  // ↳ Erst eine konkrete Wahl kann eine Arbeit auslösen.
+        void Decide(){  // ↳ Lieferschein und Rezept enthalten nur die für diesen Weg vorgesehenen Einheiten.
+            IEnumerable<int> items=state.Choice switch{  // ↳ Die angezeigte Ladung muss auch beim Wechsel zwischen den drei Angeboten passen.
+                "delivery"=>delivery!.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)),  // ↳ Eine Fahrt kann weniger Stücke enthalten als der Gesamtvorrat.
+                "cold"=>cold!.Route.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)),  // ↳ Nur die tatsächlich einlagerbaren Stücke fehlen im Haus.
+                "cook"=>cook!.Lots,_=>[]};  // ↳ Die Zutaten können aus mehreren Chargen stammen.
+            CheckDispatch(summary,items,()=>ConfirmUse(state));  // ↳ Nach Freigabe bleiben alle bisherigen fachlichen Prüfungen bestehen.
+        }  // ↳ Ende der Freigabe einer einzelnen Verwertungsart.
+        ConfirmButton(1065,684,341,52,"Auftrag bestätigen",Decide,blocked:state.Choice==""?"Wähle zuerst einen verfügbaren Weg.":null,  // ↳ Erst eine konkrete Wahl kann eine Arbeit auslösen.
             primary:true,dark:true,size:17,control:"Verwertung bestätigen",advice:risk==""?note:risk+" · "+note);  // ↳ Der Tastaturhinweis nennt dieselbe Auswirkung und Herkunft.
     }  // ↳ Ende des Vergleichs der Verwertungswege.
     void Logbook(){  // ↳ Definiert die Aktion Logbook

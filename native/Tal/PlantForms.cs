@@ -445,6 +445,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // A catalogue crop borrows the habit of a related form. Its own height and,
         // once grown, the harvested organ tell it apart from that form in the bed.
         void CatalogueForm(string key,V p,float s,float angle,int stage){  // ↳ Definiert die Aktion CatalogueForm
+            if(CutFlowerForm(key,p,s,angle,stage))return;  // ↳ Rosen und Lilien wachsen in eigener Gestalt, siehe BloomForms.cs
             var plant=Valley.Atlas.Profiles[key];  // ↳ Initialisiert plant mit Valley.Atlas.Profiles[key]
             string model=plant.Model;  // ↳ Initialisiert model mit plant.Model
             if(key==model){GardenForm(model,p,s,angle,stage);return;}  // ↳ Führt den Zweig aus, wenn key==model
@@ -481,6 +482,34 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         Stalk(at,at-Up*(.06f*g)+Dir(angle+i*2.1f)*(.012f*g),.008f*g,.006f*g,new("5f8a3a"),false,2);  // ↳ Ruft Stalk auf
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                case "romanesco":  // ↳ Romanesco: ein hellgrüner Mittelkegel mit sieben kleinen Kegeln in einer Spirale
+                    Bulb(p+Up*(.28f*g*size),Up,.017f*g,.032f*g,new("9cc04f"),6,4,-.55f);  // ↳ Mittelkegel, die negative Verjüngung macht die Spitze
+                    for(int i=0;i<7;i++){  // ↳ Sieben Röschen im Abstand des goldenen Winkels
+                        var side=Dir(angle+i*2.39f);  // ↳ Richtung des Röschens
+                        float r=.022f*g*(1-i*.07f);  // ↳ Weiter oben werden die Röschen kleiner
+                        Bulb(p+Up*((.235f+i*.006f)*g*size)+side*(.03f*g*(1-i*.08f)),(Up+side*.45f).Normalized(),r*.6f,r,new("9cc04f"),6,3,-.5f);  // ↳ Spitzes Röschen, leicht nach außen geneigt
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "oilradish":  // ↳ Ölrettich: vier hohe Blütentriebe mit kleinen weißlila Kreuzblüten über der Blattrosette
+                    for(int i=0;i<4;i++){  // ↳ Ein Trieb je Viertel
+                        var side=Dir(angle+i*1.57f);  // ↳ Richtung des Triebs
+                        var top=p+side*(.06f*g)+Up*(Rand(.36f,.44f)*g*size);  // ↳ Höhe der Blütentraube
+                        Stalk(p+side*(.02f*g),top,.006f*g,.004f*g,new("6f8f3f"));  // ↳ Blütentrieb
+                        Flower(top,Up,.02f*g,4,new("efe6f5"),new("d8c26a"));  // ↳ Kreuzblüte mit vier Blütenblättern
+                        Flower(top-Up*(.05f*g)+Dir(angle+i*1.57f+.8f)*(.015f*g),Up,.017f*g,4,new("e3d3ef"),new("d8c26a"));  // ↳ Zweite Blüte tiefer am Trieb
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "phacelia":  // ↳ Phacelia: drei Triebe mit eingerollten blauvioletten Blütenwickeln
+                    for(int i=0;i<3;i++){  // ↳ Drei Triebe im gleichen Abstand
+                        var side=Dir(angle+i*2.1f);  // ↳ Richtung des Triebs
+                        var top=p+side*(.035f*g)+Up*(Rand(.30f,.36f)*g*size);  // ↳ Ansatz des Blütenwickels
+                        Stalk(p+side*(.015f*g),top,.007f*g,.005f*g,new("6d8a45"));  // ↳ Trieb
+                        for(int k=0;k<5;k++){  // ↳ Fünf Knospen entlang der Windung
+                            float turn=k*.55f;  // ↳ Fortschritt auf der Windung
+                            Bulb(top+side*(Sin(turn)*.03f*g)+Up*((1-Cos(turn))*.025f*g),Up,.009f*g*(1-k*.1f),.008f*g,new("6f72c4"),6,3);  // ↳ Knospe, zur Spitze hin kleiner
+                        }  // ↳ Ende von Zählschleife
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
                 case "paprika":  // ↳ Gemüsepaprika: drei kantige Früchte hängen unter den Trieben.
                     for(int j=0;j<3;j++){  // ↳ Je eine Frucht an den drei unteren Trieben der Kräuterform.
                         var shoot=Dir(angle+Step*j);  // ↳ Richtung des Triebs wie in Herb.
@@ -503,6 +532,24 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         var colour=Tint(new(stage==4&&i!=5?"b3201b":"4a7d2e"),Rand(.9f,1.08f));  // ↳ Reif rot, eine Schote noch grün.
                         Stalk(knot,bend,.0085f*g,.0072f*g,colour,false,2);  // ↳ Oberer Teil der Schote.
                         Stalk(bend,end,.0072f*g,.0012f*g,colour,false,2);  // ↳ Spitz zulaufender unterer Teil.
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "leek":  // ↳ Lauch: ein dicker weißer Schaft trägt die Blätter.
+                    Stalk(p,p+Up*(.11f*g),.02f*g,.017f*g,Tint(new("e6ead0"),Rand(.95f,1.04f)),false,2);  // ↳ Weißer Schaft aus Blattscheiden.
+                    Stalk(p+Up*(.11f*g),p+Up*(.15f*g),.017f*g,.014f*g,new("8aa86a"),false,2);  // ↳ Hellgrüner Übergang zu den Blättern.
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "parsnip":Bulb(p+Up*(.006f*g),Up,.034f*g,.024f*g,new("e6d9b0"),8,4,0,.04f);break;  // ↳ Pastinake: die cremeweiße Schulter der Wurzel schaut aus dem Boden.
+                case "scorzonera":Bulb(p+Up*(.004f*g),Up,.018f*g,.016f*g,new("3b2e26"),8,4,0,.04f);break;  // ↳ Schwarzwurzel: eine schlanke, dunkle Wurzelschulter am Boden.
+                case "radicchio":Bulb(p+Up*(.035f*g),Up,.05f*g,.045f*g,Tint(new("8c2440"),Rand(.94f,1.05f)),10,5,0,.04f);break;  // ↳ Radicchio: ein fester, weinroter Kopf in der Rosette.
+                case "aubergine":  // ↳ Aubergine: zwei schwere, längliche Früchte hängen an den unteren Trieben.
+                    for(int j=0;j<2;j++){  // ↳ Je eine Frucht am ersten und dritten Trieb der Kräuterform.
+                        var shoot=Dir(angle+Step*(j*2));  // ↳ Richtung des Triebs wie in Herb.
+                        var tip=p+(Up*(.42f-.092f*j)+shoot*(.05f+.058f*j))*(s*size);  // ↳ Spitze desselben Triebs.
+                        var knot=p.Lerp(tip,.55f)+shoot*(.02f*g);  // ↳ Ansatz der Frucht am Trieb.
+                        var axis=(shoot*.3f-Up).Normalized();  // ↳ Die schwere Frucht hängt fast senkrecht.
+                        bool ripe=stage==4;  // ↳ Erst die reife Pflanze trägt glänzend violette Früchte.
+                        Bulb(knot+axis*(.008f*g),axis,.016f*g,.012f*g,new("4f7a32"),6,3,0,.06f);  // ↳ Grüner Kelch über der Frucht.
+                        Stalk(knot+axis*(.012f*g),knot+axis*(.1f*g),.022f*g,.03f*g,Tint(new(ripe?"4a2448":"6a4a78"),Rand(.92f,1.06f)),false,2);  // ↳ Länglicher Fruchtkörper, unten dicker.
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall
             }  // ↳ Ende von Fallunterscheidung für key
@@ -547,5 +594,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         if(key=="paprika"){Stroke(-1,-4,2,-11,5,"4f7a32");Dot(0,12,18,"c8321e");Dot(-7,5,6,"e8664f");}  // ↳ Eine rote Paprikafrucht vor den Blättern unterscheidet sie vom Basilikum.
         if(key=="chili")for(int k=-1;k<=1;k+=2)Stroke(11*k,-6,17*k,30,7,"b3201b");  // ↳ Zwei rote Schoten unterscheiden das Chili von Paprika und Basilikum.
+        if(key=="aubergine"){Stroke(0,-2,0,40,19,"4a2448");Dot(0,-4,8,"4f7a32");}  // ↳ Eine längliche, violette Frucht mit grünem Kelch unterscheidet die Aubergine.
+        if(key=="leek"){Stroke(0,40,0,8,15,"e6ead0");Stroke(0,8,0,-6,12,"8aa86a");}  // ↳ Ein dicker weißer Schaft unterscheidet den Lauch vom Schnittlauch.
+        if(key=="parsnip"){Stroke(0,30,0,56,13,"e6d9b0");Dot(0,32,12,"efe5c4");}  // ↳ Eine cremeweiße Wurzel unter den Blättern unterscheidet die Pastinake vom Spinat.
+        if(key=="scorzonera")Stroke(0,30,0,60,8,"3b2e26");  // ↳ Eine schlanke, dunkle Wurzel unterscheidet die Schwarzwurzel.
+        if(key=="radicchio"){Dot(0,14,24,"8c2440");Stroke(0,30,0,2,3,"eadfe2");}  // ↳ Ein weinroter Kopf mit heller Rippe unterscheidet den Radicchio.
     }  // ↳ Ende von GardenIcon
 }  // ↳ Ende von Hud

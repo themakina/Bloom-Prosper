@@ -1,5 +1,6 @@
 using Godot;  // ↳ Importiert Godot
 using System;  // ↳ Importiert System
+using System.Linq;  // ↳ Filtert nur die sichtbaren Geometrien unter der Baumwurzel.
 using System.Collections.Generic;  // ↳ Importiert System.Collections.Generic
 using V = Godot.Vector3;  // ↳ Verwendet V als Kürzel für Godot.Vector3
 using static System.MathF;  // ↳ Importiert System.MathF
@@ -23,7 +24,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
     {  // ↳ Beginn von Model
         int kind=(variant%5+5)%5;  // ↳ Initialisiert kind mit (variant%5+5)%5
         int stage=Math.Clamp(age,0,3);  // ↳ Initialisiert stage mit den begrenzten Wert aus (age,0,3)
-        int count=Math.Clamp(apples,0,6);  // ↳ Initialisiert count mit den begrenzten Wert aus (apples,0,6)
+        int count=Math.Clamp(apples,0,FruitTree.Spurs);  // ↳ Die Krone hat einen Ansatz pro tragendem Zweig.
         season=Math.Clamp(season,0,3);  // ↳ Setzt season auf den begrenzten Wert aus (season,0,3)
         if(!Models.TryGetValue((kind,wild),out var tree))  // ↳ Setzt Models[(kind,wild)] auf tree=new Nursery(kind,wild).Grow(), falls !Models.TryGetValue((kind,wild),out var…
             Models[(kind,wild)]=tree=new Nursery(kind,wild).Grow();  // ↳ Setzt Models[(kind,wild)] auf tree=new Nursery(kind,wild).Grow()
@@ -46,7 +47,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         if(season==0 && !wild && stage>=2 && count==0) Surface("Blüte",tree.Bloom,-2);  // ↳ Ruft Surface auf, falls season==0 && !wild && stage>=2 && count=…
         if(count>0) {  // ↳ Führt den Zweig aus, wenn count>0
             string hue=orchard?.Color??"c01c19";  // ↳ Initialisiert hue mit orchard?.Color oder ersatzweise "c01c19"
-            if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));  // ↳ Ergänzt hue in skins, falls !skins.TryGetValue(hue,out var apple)
+            var apple=HangingFruit(orchard?.Fruit??"apple",hue);  // ↳ Die Sorte bestimmt die Fruchtform auch bei gleicher Schalenfarbe.
             // The compatibility renderer packs instance colour and custom
             // data together. Without a colour of its own the fruit turns black.
             var bunch=new MultiMesh {  // ↳ Initialisiert bunch mit ein neues Objekt vom Typ MultiMesh
@@ -58,7 +59,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
                 bunch.SetInstanceColor(i,Colors.White);  // ↳ Ruft bunch.SetInstanceColor auf
                 // Height and distance from the trunk of the bough that carries the fruit.
                 bunch.SetInstanceCustomData(i,new(stem.Origin.Y/8,Wind.Noise(91,i,kind),  // ↳ Ruft bunch.SetInstanceCustomData auf
-                    Sqrt(stem.Origin.X*stem.Origin.X+stem.Origin.Z*stem.Origin.Z)/8,0));  // ↳ Übergibt Sqrt(stem.Origin.X*stem.Origin.X+stem…
+                    Sqrt(stem.Origin.X*stem.Origin.X+stem.Origin.Z*stem.Origin.Z)/8,(i+1)/8f));  // ↳ Übergibt Sqrt(stem.Origin.X*stem.Origin.X+stem…
             }  // ↳ Ende von Zählschleife
             result.AddChild(new MultiMeshInstance3D {  // ↳ Hängt new MultiMeshInstance3D { Name… in den Szenenbaum ein
                 Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f  // ↳ Setzt Name auf "Äpfel"
@@ -105,6 +106,15 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         foreach(var style in Materials.Values)style.SetShaderParameter("air",air);  // ↳ Verarbeitet jedes style aus Materials.Values
     }  // ↳ Ende von Breeze
 
+    internal static void BendBranches(Node3D model,FruitTree tree){  // ↳ Gemeinsame Kronennetze und Lacke bleiben bei verschiedenen Lastverläufen unverändert.
+        V Group(int i)=>new V(tree.ResidualBendMm(i),tree.ResidualBendMm(i+1),tree.ResidualBendMm(i+2))*.001f;  // ↳ Drei Millimeterangaben in Weltmeter umrechnen.
+        V lower=Group(0),upper=Group(3);  // ↳ Dieselbe Reihenfolge für Zweige und zugehörige Früchte.
+        foreach(var part in model.GetChildren().OfType<GeometryInstance3D>()){  // ↳ Kein Austausch von Netzen oder Material je Ast.
+            part.SetInstanceShaderParameter("lower_bend",lower);  // ↳ Gilt nur für diesen Baum.
+            part.SetInstanceShaderParameter("upper_bend",upper);  // ↳ Stiel, Blätter und Zweige erhalten dieselbe Vorgeschichte.
+        }  // ↳ Ende der Kronenteile.
+    }  // ↳ Ende der örtlichen Verformung.
+
     static ShaderMaterial Material(int season,int rings,int fruit)  // ↳ Definiert Material mit Rückgabetyp ShaderMaterial
     {  // ↳ Beginn von Material
         if(Materials.TryGetValue((season,rings,fruit),out var material))return material;  // ↳ Liefert material, falls Materials.TryGetValue((season,rings…
@@ -115,7 +125,8 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         LeafPrint.Bind(material);  // ↳ Ruft LeafPrint.Bind mit material auf
         material.SetShaderParameter("vascular",Venation.Atlas());  // ↳ Ruft material.SetShaderParameter auf
         material.SetShaderParameter("girth",Math.Clamp(rings,0,14)*.029f);  // ↳ Ruft material.SetShaderParameter auf
-        material.SetShaderParameter("load_bend",fruit*.015f);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("fruit_count",fruit);  // ↳ Die Reihenfolge der Fruchtansätze ist fest.
+        material.SetShaderParameter("load_bend",FruitTree.FreshBendMm*.001f);  // ↳ Ruft material.SetShaderParameter auf
         material.SetShaderParameter("season",season);  // ↳ Ruft material.SetShaderParameter auf
         material.SetShaderParameter("air",air);  // ↳ Ruft material.SetShaderParameter auf
         Materials[(season,rings,fruit)]=material;  // ↳ Setzt Materials[(season,rings,fruit)… auf material
@@ -149,6 +160,9 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         varying vec3 local_axis;
         uniform float girth;
         uniform float load_bend;
+        uniform int fruit_count;
+        instance uniform vec3 lower_bend = vec3(0.);
+        instance uniform vec3 upper_bend = vec3(0.);
         uniform int season;
         uniform vec4 air;
         varying float coverage;
@@ -188,7 +202,14 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
             move+=vec2(.121,.081)*zone.g*free_end*(1.-smoothstep(.97,2.38,level));
             float fall=free_end*free_end*(turn*.013*length(branch)-.039*air.y-.168*air.w);
             fall+=limb*.6*spring_back;
-            fall-=load_bend*smoothstep(.64,2.96,level);
+            // UV2 verknüpft jeden Punkt mit dem Zweig und seinem Hebel.
+            // Die vierte Komponente von INSTANCE_CUSTOM verbindet die Frucht mit diesem Zweig.
+            int spur=int(round(pendant?INSTANCE_CUSTOM.a*8.:UV2.x))-1;
+            if(spur>=0&&spur<6){
+                float memory=spur<3?lower_bend[spur]:upper_bend[spur-3];
+                float weight=spur<fruit_count?load_bend:0.;
+                fall-=(weight+memory)*(pendant?1.:UV2.y);
+            }
             if(pendant){
                 vec2 swing=branch*.134+vec2(.042,-.033)*sin(4.61*bp_wind.w+19.*INSTANCE_CUSTOM.g);
                 float lever=max(0.,-local.y);
@@ -314,6 +335,12 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
     {  // ↳ Beginn von Geometry
         public readonly List<V> Vertices=[], Normals=[];  // ↳ Legt Vertices, Normals vom Typ List<V> an
         readonly List<Color> colors=[];  // ↳ Initialisiert colors mit []
+        readonly List<(int First,int Last,int Spur,V Root,V Axis)> branches=[];  // ↳ Nur die sechs tragenden Abschnitte benötigen einen Hebel.
+        public void Bearing(int first,int spur,V root,V stem){  // ↳ Ordnet alle gerade hinzugekommenen Teilflächen einem Fruchtansatz zu.
+            if(first==Vertices.Count)return;  // ↳ Kein leeres Teilstück registrieren.
+            var axis=(stem-root) with{Y=0};  // ↳ Waagerechter Hebel vom Ansatz bis zum Stiel.
+            branches.Add((first,Vertices.Count,spur,root,axis/axis.LengthSquared()));  // ↳ Die Radialrichtung des Stiels hat immer positive Länge.
+        }  // ↳ Ende der Zuordnung.
         readonly List<Vector2> uv=[];  // ↳ Initialisiert uv mit []
         readonly List<int> indices=[], far=[];  // ↳ Legt indices, far vom Typ List<int> an
         public int Add(V p,V n,Color c,float tint=0,float edge=0)  // ↳ Definiert Add mit Rückgabetyp int
@@ -330,6 +357,13 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         public void Quad(int a,int b,int c,int d){Face(a,b,c);Face(a,c,d);}  // ↳ Definiert die Aktion Quad
         public ArrayMesh Bake(V scale)  // ↳ Definiert Bake mit Rückgabetyp ArrayMesh
         {  // ↳ Beginn von Bake
+            Vector2[]? bend=branches.Count==0?null:new Vector2[Vertices.Count];  // ↳ Waldbäume und Früchte benötigen keine weiteren Daten.
+            foreach(var arm in branches){  // ↳ Stamm und übrige Zweige bleiben auf null.
+                for(int i=arm.First;i<arm.Last;i++){  // ↳ Gleiche Gewichtung für jede Detailstufe.
+                    float u=Math.Clamp((Vertices[i]-arm.Root).Dot(arm.Axis),0f,1f);  // ↳ Die Verjüngung beginnt am Abzweig.
+                    bend![i]=new(arm.Spur+1,u*u*(3-2*u));  // ↳ Am Stamm ohne Knick, am Stiel volle Senkung.
+                }  // ↳ Ende der Punkte am Zweig.
+            }  // ↳ Ende der Fruchtzweige.
             for(int i=0;i<Vertices.Count;i++) {  // ↳ Wiederholt den Schritt, solange i<Vertices.Count
                 Vertices[i]*=scale;  // ↳ Multipliziert Vertices[i] mit scale
                 Normals[i]=(Normals[i]/scale).Normalized();  // ↳ Setzt Normals[i] auf (Normals[i]/scale).Normalized()
@@ -339,6 +373,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
             arrays[(int)Mesh.ArrayType.Vertex]=Vertices.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus Vertices
             arrays[(int)Mesh.ArrayType.Normal]=Normals.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus Normals
             arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus colors
+            if(bend!=null)arrays[(int)Mesh.ArrayType.TexUV2]=bend;  // ↳ Kennung und Hebel bleiben in allen Indexstufen erhalten.
             arrays[(int)Mesh.ArrayType.TexUV]=uv.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus uv
             arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus indices
             var mesh=new ArrayMesh();  // ↳ Initialisiert mesh mit ein neues Objekt vom Typ ArrayMesh
@@ -378,7 +413,7 @@ sealed class Nursery  // ↳ Definiert die Klasse Nursery
         readonly bool wild,birch;  // ↳ Legt wild, birch vom Typ bool an
         readonly Random rng;  // ↳ Legt rng vom Typ Random an
         readonly Geometry wood=new(),leaves=new(),bloom=new(),cuts=new();  // ↳ Legt wood, leaves, bloom, cuts vom Typ Geometry an
-        readonly V[] stems=new V[6];  // ↳ Initialisiert stems mit new V[6]
+        readonly V[] stems=new V[FruitTree.Spurs];  // ↳ Jeder Ansatz besitzt genau einen Platz am Baum.
         readonly Color bark,green;  // ↳ Legt bark, green vom Typ Color an
         float Range(float low,float high) => low+(high-low)*rng.NextSingle();  // ↳ Range liefert low+(high-low)*rng.NextSingle()
 
@@ -558,6 +593,7 @@ sealed class Nursery  // ↳ Definiert die Klasse Nursery
                 var joint=centre+outward*(radius*.52f)+tangent*Range(-.29f,.29f)+Up*Range(.23f,.58f);  // ↳ Initialisiert joint mit centre+outward*(radius*.52f)+tangent*Range…
                 var end=joint+outward*(radius*.42f)+Up*Range(.28f,.62f);  // ↳ Initialisiert end mit joint+outward*(radius*.42f)+Up*Range(.28f,…
                 float branch=width*(.64f-.4f*t);  // ↳ Initialisiert branch mit width*(.64f-.4f*t)
+                int w=wood.Vertices.Count,l=leaves.Vertices.Count,b=bloom.Vertices.Count,c=cuts.Vertices.Count;  // ↳ Punktbereiche dieses Zweigs beginnen hinter dem Stamm.
                 Branch(centre, joint,branch,branch*.63f,7);  // ↳ Ruft Branch auf
                 if(i%2==0)Cut(joint,tangent+outward*.39f+Up*.77f,branch*.52f);  // ↳ Ruft Cut auf, falls i%2==0
                 Branch(joint-outward*.041f,end,branch*.68f,branch*.38f);  // ↳ Ruft Branch auf
@@ -567,7 +603,7 @@ sealed class Nursery  // ↳ Definiert die Klasse Nursery
                     Branch(begin,sprig,branch*.47f,.019f);  // ↳ Ruft Branch auf
                     Tuft(sprig,outward,Range(.07f,.93f));  // ↳ Ruft Tuft auf
                 }  // ↳ Ende von Zählschleife
-                if(i<6){  // ↳ Führt den Zweig aus, wenn i<6
+                if(i<stems.Length){  // ↳ Die weiteren Zweige tragen Blätter ohne Fruchtansatz.
                     var stem=end+outward*.56f-Up*(i%2==0?.39f:.16f);  // ↳ Initialisiert stem mit end+outward*.56f-Up*(i%2==0?.39f:.16f)
                     Branch(end,stem,.032f,.012f,5);  // ↳ Ruft Branch auf
                     stems[i]=stem;  // ↳ Setzt stems[i] auf stem
@@ -576,7 +612,11 @@ sealed class Nursery  // ↳ Definiert die Klasse Nursery
                         var ray=Radial(j*Golden)*.216f+Up*.093f;  // ↳ Initialisiert ray mit Radial(j*Golden)*.216f+Up*.093f
                         Leaf(start,ray,outward,green,.51f);  // ↳ Ruft Leaf auf
                     }  // ↳ Ende von Zählschleife
-                }  // ↳ Ende von Bedingung i<6
+                    if(!wild){  // ↳ Waldbäume besitzen keine tragenden Obstzweige.
+                        wood.Bearing(w,i,centre,stem);leaves.Bearing(l,i,centre,stem);  // ↳ Holz und Laub bewegen sich gemeinsam.
+                        bloom.Bearing(b,i,centre,stem);cuts.Bearing(c,i,centre,stem);  // ↳ Auch Blüten und Schnittflächen bleiben am Zweig.
+                    }  // ↳ Ende der Obstbaumzuordnung.
+                }  // ↳ Ende des Fruchtansatzes.
             }  // ↳ Ende von Zählschleife
             Tuft(previous,Up,.68f);  // ↳ Ruft Tuft auf
             var tip=previous+Up*.63f;  // ↳ Initialisiert tip mit previous+Up*.63f

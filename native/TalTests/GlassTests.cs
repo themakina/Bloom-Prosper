@@ -35,8 +35,44 @@ public static class GlassTests  // ↳ Bündelt die Proben des Gewächshauses.
     static int HeatDays(Valley v,Tile t)=>v.History(t)?.Days.Count(o=>o.Causes.HasFlag(Injury.Heat))??0;  // ↳ Erfasste Hitzetage der Kultur.
     static bool Asset(Valley v,string name,decimal cost)=>v.S.Books?.Assets.Any(a=>a.Name==name&&a.Cost==cost)==true;  // ↳ Gerät steht im Anlagenbuch.
 
+    static void Occupancy()  // ↳ Prüft die gegenseitige Belegung des Gewächshauses bei allen vier Handgriffen.
+    {  // ↳ Ein einziger Sack Kompost macht eine doppelte Zuordnung sichtbar.
+        var (v,glass)=House(263);int id=glass.Id;  // ↳ Verwendet dieselbe Tür für Pflege, Lüftung und Gewebe.
+        Sow(v,glass,"radish");v.F.Items["compost"]=1;  // ↳ Auf der frischen Kultur ist Düngen möglich.
+        Check(v.Engage("tomke",Contract.Aushilfe).Ok&&v.SetDuties("tomke",0,false).Ok&&v.BookShift("tomke",v.F.Day,300,180).Ok,"Tomkes Schicht");  // ↳ Keine selbstständige Arbeit vor der Zuteilung.
+        for(int i=0;i<200&&!v.Employee("tomke")!.OnDuty;i++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet bis zum tatsächlichen Dienstbeginn.
+        void BothWays(params string[] keys)  // ↳ Prüft Menü und Ausführung mit derselben Belegung.
+        {  // ↳ Zuerst übernimmt Tomke die Pflege.
+            Check(v.AssignStaff("tomke","feed",id).Ok,"Düngung unter Glas zuteilen");  // ↳ Bindet das Haus über den echten Personalweg.
+            v=Reload(v);var before=ValleyStore.Encode(v);  // ↳ Die Bindung muss das Laden überstehen.
+            foreach(string key in keys){  // ↳ Jeder angebotene Handgriff braucht denselben Sperrgrund.
+                var action=v.ActionsAt(id).Single(a=>a.Key==key);var result=v.Perform(id,key);  // ↳ Prüft auch den direkten Befehl trotz gesperrter Vorschau.
+                Check(!action.Ready&&action.Reason.Contains("Tomke")&&!result.Ok&&result.Message.Contains("Tomke"),"Tomke belegt das Haus vor "+key);  // ↳ Nennt die zuständige Person.
+            }  // ↳ Keine Aktion darf einen zweiten Weg angelegt haben.
+            Check(!v.HandOver("tomke").Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Übergabe ohne eigenen Auftrag verändert das Haus");  // ↳ Auch der Folgeversuch bleibt ohne Wirkung.
+            Check(v.StopStaff("tomke").Ok,"Pflege abbrechen");  // ↳ Gibt Haus und Kompost wieder frei.
+            foreach(string key in keys){  // ↳ Nun wird der Handgriff zuerst eingeplant.
+                Check(v.Perform(id,key).Ok,"Handgriff nach Abbruch "+key);  // ↳ Ein leerer Auftrag darf keine Restbelegung hinterlassen.
+                v=Reload(v);before=ValleyStore.Encode(v);  // ↳ Behält den eigenen Hinweg nach dem Laden.
+                var denied=v.AssignStaff("tomke","feed",id);  // ↳ Versucht die entgegengesetzte Doppelbelegung.
+                Check(!denied.Ok&&denied.Message.Contains("selbst")&&before.SequenceEqual(ValleyStore.Encode(v)),"Eigenen Auftrag schützen "+key);  // ↳ Keine fremde Übernahme und kein Verbrauch.
+                v.Cancel();  // ↳ Auch Einbauten sind vor Ankunft noch kostenlos stornierbar.
+            }  // ↳ Das Gewächshaus ist wieder frei.
+        }  // ↳ Ende der wechselseitigen Belegung.
+        decimal cash=v.F.Money;  // ↳ Trennt den tatsächlichen Kauf vom bereits gebuchten Schichtlohn.
+        BothWays("vent_open","fit_vent","fit_shade");  // ↳ Handlüftung und beide Einbauten im unveränderten Haus.
+        Work(v,v.Perform(id,"fit_shade"));  // ↳ Nur dieses Gewebe wird wirklich angebracht.
+        BothWays("shade_half","shade_full");  // ↳ Prüft beide angebotenen Stellungen am montierten Gewebe.
+        v=Reload(v);Check(v.AssignStaff("tomke","feed",id).Ok,"Nach Abbruch wieder düngen");  // ↳ Nach dem Laden darf die Pflege beginnen.
+        for(int i=0;i<4000&&v.Employee("tomke")!.Body.Jobs.Count>0;i++)v.Advance(.05);  // ↳ Wartet auf das Ende der tatsächlichen Arbeit.
+        Work(v,v.Perform(id,"shade_half"));v=Reload(v);  // ↳ Erst nach der Pflege die Schattierung ausziehen.
+        Check(v.F.Find(id)!.Feed&&v.F.Items["compost"]==0&&v.GlassOf(id)?.Shade==GlassRoom.Half&&cash-v.F.Money==GlassRoom.ClothPrice,"Einmal düngen, einmal Gewebe bezahlen");  // ↳ Beide Arbeiten bleiben mit den richtigen Kosten erhalten.
+        Console.WriteLine("OK GLASBELEGUNG · Tomke und eigene Handgriffe · beide Richtungen · Abbruch und Laden");  // ↳ Kennzeichnet die vollständig bestandene Gegenprobe.
+    }  // ↳ Ende von Occupancy.
+
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
+        Occupancy();  // ↳ Prüft die Belegung vor der unabhängigen Klimaprobe.
         // 1 · Sommertag: geschlossenes Haus ohne Eintrag, Gewebe kaufen ändert nichts, Öffner kaufen kühlt wie angekündigt.
         var (v,glass)=House(263);  // ↳ Hof 263 wie die Gartenproben.
         while(v.F.Season!=1||v.F.Date<3)NextDay(v);  // ↳ Dritter Sommertag, sonnig.

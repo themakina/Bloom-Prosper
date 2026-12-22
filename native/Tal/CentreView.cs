@@ -123,6 +123,9 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
                 var pos=living?new Vector3(.261f+i%2*.477f,deck,.674f-i/2*.34f):  // ↳ Initialisiert pos mit je nach living entweder new Vector3(.261f… oder new Vector3(.159f…
                     new Vector3(.159f+column%4*.227f,deck,(i==0||i>1&&i%2==1)?.671f:.345f);  // ↳ Ergänzt den Wert für pos
                 if(product.Key=="werk.spaten"){pos.X=.5f;pos.Z=.257f;turn=shift=0;deck=.2055f;}  // ↳ Führt den Zweig aus, wenn product.Key=="werk.spaten"
+                else if(product.Kind==SupplyKind.Werkzeuge){  // ↳ Jedes einzeln verkaufte Handgerät steht mittig unter seinem Preisschild.
+                    pos.X=.5f;pos.Z=.668f;turn=shift=0;deck=.1825f+2*.445f;  // ↳ Das obere Brett liegt über den anderen beiden Böden und bleibt für den langen Spaten frei.
+                }  // ↳ Ende der Werkzeugaufstellung.
                 var basis=new Basis(Vector3.Up,turn*(living?4.6f:.087f));  // ↳ Initialisiert basis mit ein neues Objekt vom Typ Basis
                 if(living)basis=basis.Scaled(Vector3.One*(.932f+turn*.09f));  // ↳ Setzt basis auf basis.Scaled(Vector3.One*(.932f+turn*.09f)…, falls living
                 var extent=new Transform3D(basis,Vector3.Zero)*bounds;  // ↳ Initialisiert extent mit new Transform3D(basis,Vector3.Zero)*bounds
@@ -141,6 +144,10 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
             fixtures.AddChild(facing);stock.Add(product.Key,group);  // ↳ Hängt facing in den Szenenbaum ein
             racks.Add((origin+(living?new Vector3(.5f,1.548f,.195f):new Vector3(.5f,1.546f,.936f)),product));  // ↳ Ergänzt (origin+(living?new Vector3(.5f… in racks
         }  // ↳ Ende von Schleife über hall.Bays
+        replenishment=Board(fixtures,"",Vector3.Zero,.074f);  // ↳ Ein einziges Zusatzschild folgt dem Regal im Blick und lässt die Nachbarpreise frei.
+        replenishment.Billboard=BaseMaterial3D.BillboardModeEnum.Disabled;  // ↳ Befestigt den Hinweis parallel zum Preis am Fach.
+        replenishment.Rotation=new(-.092f,0,0);replenishment.Modulate=new Color("bff3ff");  // ↳ Die helle Zusatzfarbe trennt Erwartung und Istbestand.
+        replenishment.Visible=false;replenishment.VisibilityRangeEnd=16;  // ↳ Der Lieferhinweis gehört ausschließlich zur Nahansicht.
         for(int i=0;i<24;i++){  // ↳ Wiederholt den Schritt, solange i<24
             var label=Board(fixtures,"",Vector3.Zero,.1f);  // ↳ Initialisiert label mit Board(fixtures,"",Vector3.Zero,.1f)
             label.Visible=false;label.VisibilityRangeEnd=16;label.OutlineSize=4;  // ↳ Setzt label.Visible auf false
@@ -186,7 +193,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
     }  // ↳ Ende von Pick
 
     // One representative model per pack in small loads. Larger stocks are bounded batches.
-    void Stack(Node3D owner,IEnumerable<BasketLine> lines,Vector3 start,int columns,int rows,int limit,float scale,ref string cache){  // ↳ Definiert die Aktion Stack
+    void Stack(Node3D owner,IEnumerable<BasketLine> lines,Vector3 start,int columns,int rows,int limit,float scale,ref string cache,float layerHeight=0){  // ↳ Nur im Wagen begrenzt die Höhe der einzelnen Lage den Stapel.
         var key=columns+"_"+rows+"_"+scale.ToString(System.Globalization.CultureInfo.InvariantCulture)+"_"+string.Join(',',lines.Select(l=>l.Key+":"+l.Units));  // ↳ Initialisiert key mit columns+"_"+rows+"_"+scale.ToString(System…
         if(key==cache)return;  // ↳ Beendet den Aufruf, falls key==cache
         cache=key;  // ↳ Setzt cache auf key
@@ -202,6 +209,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
                 var bounds=models[line.Key].GetAabb();  // ↳ Initialisiert bounds mit models[line.Key].GetAabb()
                 var shape=bounds.Size;  // ↳ Initialisiert shape mit bounds.Size
                 float fit=scale*Mathf.Min(1,Mathf.Min(.232f/Mathf.Max(.001f,shape.X),.31f/Mathf.Max(.001f,shape.Z)));  // ↳ Initialisiert fit mit scale*Mathf.Min(1,Mathf.Min(.232f/Mathf…
+                if(layerHeight>0)fit=Math.Min(fit,layerHeight/Math.Max(.001f,shape.Y));  // ↳ Auch hochkant stehende Waren bleiben unter dem Griff des Wagens.
                 pos.Y+=stackHeights[slot]-bounds.Position.Y*fit;  // ↳ Ergänzt pos.Y um stackHeights[slot]-bounds…
                 pos.X-=bounds.GetCenter().X*fit;  // ↳ Zieht bounds.GetCenter().X*fit von pos.X ab
                 pos.Z-=bounds.GetCenter().Z*fit;  // ↳ Zieht bounds.GetCenter().Z*fit von pos.Z ab
@@ -220,17 +228,25 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
             if(count>shown)reserve.Add(new(key,count-shown));  // ↳ Ergänzt new(key,count-shown) in reserve, falls count>shown
         }  // ↳ Ende von Sync
         Stack(warehouse,reserve,new(45.44f,.155f,8.85f),14,5,210,1,ref reserveKey);  // ↳ Ruft Stack auf
+        InTrolley=v.Cart?.Lines.Sum(l=>l.Units)??0;  // ↳ Auch die letzte Position der Mischladung muss sichtbar sein.
+        if(v.Cart==null)cartType=null;  // ↳ Bei erneuter Ausleihe beginnt die Rollbewegung am tatsächlichen Startort.
         trolley.Visible=v.Cart!=null;  // ↳ Setzt trolley.Visible auf v.Cart!=null
         if(v.Cart is {} cart){  // ↳ Führt den Zweig aus, wenn v.Cart is {} cart
             if(cart.Size!=cartType){  // ↳ Führt den Zweig aus, wenn cart.Size!=cartType
                 cartType=cart.Size;  // ↳ Setzt cartType auf cart.Size
+                lastFrame=null;Array.Clear(spin);Array.Clear(swivel);  // ↳ Ein anderer Wagen übernimmt keine Drehung vom Vorgänger.
+                foreach(var wheel in wheels)wheel.Basis=Basis.Identity;  // ↳ Richtet auch am Stand die neuen Rollen gerade aus.
                 PositionAxles(wheels,cart.Size);  // ↳ Ruft PositionAxles auf
             }  // ↳ Ende von Bedingung cart.Size!=cartType
             frame.Mesh=frames[cart.Size];  // ↳ Setzt frame.Mesh auf frames[cart.Size]
             bool hand=cart.Size==CartSize.Handkorb;  // ↳ Initialisiert hand mit cart.Size==CartSize.Handkorb
-            Stack(trolley,cart.Lines,hand?new(-.1f,.0485f,-.066f):new(-.146f,.2285f,-.194f),3,hand?2:3,18,hand?.43f:.63f,ref loadKey);  // ↳ Ruft Stack auf
+            int columns=Math.Max(3,(int)Math.Ceiling(Math.Cbrt(InTrolley)));  // ↳ Bei großer Ladung wächst das Stellraster in allen drei Richtungen.
+            int ranks=hand?columns-1:columns;  // ↳ Der Handkorb ist kürzer als der Wagen.
+            int layers=Math.Max(1,(InTrolley+columns*ranks-1)/(columns*ranks));  // ↳ Die letzte angefangene Lage braucht ihren eigenen Platz.
+            float scale=(hand?.43f:.60f)*3/columns;  // ↳ Jede Reihe bleibt innerhalb der Korbstreben.
+            var start=new Vector3(-.116f*(columns-1)*scale,hand?.0485f:.2285f,-.155f*(ranks-1)*scale);  // ↳ Zentriert das Warenraster auch beim Wechsel zur nächsten Größe.
+            Stack(trolley,cart.Lines,start,columns,ranks,InTrolley,scale,ref loadKey,(hand?.28f:.49f)/layers);  // ↳ Alle Packungen nutzen ihre Artikelmodelle und stapeln sich vom Boden aufwärts.
         }  // ↳ Ende von Bedingung v.Cart is {} cart
-        InTrolley=v.Cart?.Lines.Sum(l=>l.Units)??0;  // ↳ Setzt InTrolley auf v.Cart?.Lines.Sum(l… oder ersatzweise 0
         var order=v.PendingPurchase;  // ↳ Initialisiert order mit v.PendingPurchase
         int offset=order==null?0:order.Delivered+order.OnBoard;  // ↳ Initialisiert offset mit je nach order==null entweder 0 oder order.Delivered…
         Packages=order is {InHall:true}?order.Total()-offset:0;  // ↳ Setzt Packages auf je nach order is {InHall:true} entweder order.Total(… oder 0
@@ -272,6 +288,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
         fixtures.Visible=!shell.Visible||target.Z<=-12&&target.Z>=v.Hall.LimitZ-1||camera.DistanceSquaredTo(new(52,1,0))<34*34;  // ↳ Setzt fixtures.Visible auf !shell.Visible||target.Z<=-12&&target.Z>=v…
         Signs(v,camera,target);  // ↳ Ruft Signs auf
         foreach(var lamp in lamps)lamp.LightEnergy=indoors?1.07f+.33f*(1-light):.31f+.99f*(1-light);  // ↳ Verarbeitet jedes lamp aus lamps
+        ShowReceiving(v,camera);  // ↳ Bezieht die Lagerarbeit auf dieselbe Halle und Kamera wie die Waren.
         ShowTill(v);  // ↳ Die Bedienzeit ändert sich auch ohne Bestandsänderung
         bool sliding=walkers;  // ↳ Auch Passanten vor der Schiebetür lösen den Sensor aus
         // The glass doors open for the farm and for every customer from the village.

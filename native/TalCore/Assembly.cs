@@ -67,9 +67,9 @@ public sealed record PartCount(string Key,int Need,int Installed,int Staged,int 
     public int Buy=>Math.Max(0,Missing-Home-Purchased);  // ↳ Buy liefert den größeren Wert aus (0,Missing-Home-Purchased)
 }  // ↳ Ende von PartCount
 public sealed record ConstructionQuote(int Id,string Name,int Step,int Total,string Phase,double Remaining,  // ↳ Definiert den Datensatz ConstructionQuote
-    decimal Materials,decimal Turnkey,PartCount[] Parts,string Block)  // ↳ Übernimmt Materials vom Typ decimal
+    decimal Materials,decimal Turnkey,PartCount[] Parts,string Block,decimal Fee=0)  // ↳ Fee ist die Baugebühr, die Auftrag und Eigenbau gleichermaßen tragen.
 {  // ↳ Beginn von ConstructionQuote
-    public decimal Saving=>Turnkey-Materials;  // ↳ Saving liefert Turnkey-Materials
+    public decimal Saving=>Turnkey-Materials-Fee;  // ↳ Der Vorteil des Eigenbaus bleibt Grundpreis minus Material, die Gebühr zahlen beide Wege.
 }  // ↳ Ende von ConstructionQuote
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
@@ -124,8 +124,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string block=missing!=null?$"Am Bau fehlen {missing.Next-missing.Staged} × {RangeGoods[missing.Key].Name}.":"";  // ↳ Initialisiert block mit je nach missing!=null entweder $"Am Bau fehlen… oder ""
         string label=next.Name+(units>1?$" · Feld {1+step%units} von {units}":"");  // ↳ Initialisiert label mit next.Name+(units>1?$" · Feld {1…
         double duration=recipe.Steps.Select((s,i)=>s.Seconds*Math.Clamp((i+1)*units-step,0,units)).Sum();  // ↳ Initialisiert duration mit die Summe für recipe.Steps.Select((s,i)=>s.Seconds*Math…
+        decimal fee=BuildFee(site.Outline,id);  // ↳ Eine Baustelle zählt sich für die Gebühr nicht selbst mit.
         return new(id,Spec.All[site.Outline].Name,step,units*recipe.Steps.Length,label,duration,  // ↳ Liefert eine neue Instanz mit (id,Spec.All[site.Outline].Name,step…
-            MaterialPrice(site),Spec.All[site.Outline].Price*units,details,block);  // ↳ Übergibt MaterialPrice(site)
+            MaterialPrice(site),Spec.All[site.Outline].Price*units+fee,details,block,fee);  // ↳ Der Auftragspreis enthält wie im Bauplan die Baugebühr.
     }  // ↳ Ende von ConstructionPlan
 
     // One reserved footprint, one durable ID. No construction income or new capacity at this point.
@@ -136,11 +137,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var check=CheckSite(design);  // ↳ Initialisiert check mit CheckSite(design)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
         if(F.Next>=999_999_999)return Result.No("Keine freien Objektnummern mehr.");  // ↳ Liefert Result.No("Keine freien Objektnummern mehr…, falls F.Next>=999_999_999
+        decimal fee=BuildFee(design.Kind);  // ↳ Vor dem Abstecken zählen nur die schon vorhandenen Häuser und Baustellen.
+        if(FeeGap(design) is {} gap)return Result.No(gap);  // ↳ Ohne Gebühr entsteht keine Baustelle, der Satz gleicht dem Bauplan.
+        if(!Euro.Valid(F.Log.Cost+fee))return Result.No("Der heutige Buchungsrahmen ist ausgeschöpft.");  // ↳ Gleiche Grenze wie beim Direktbau.
         var yard=design with{Id=F.Next++,Kind="yard",BuildAs=design.Kind,BuiltDay=ConstructionDay};  // ↳ Initialisiert yard mit eine Kopie von design mit angepassten Werten
         S.Sites.Add(yard);  // ↳ Ergänzt yard in S.Sites
         (Retail().Works??=[]).Add(yard.Id,new());  // ↳ Ergänzt yard.Id in (Retail().Works??=[])
+        Pay(ConstructionAccount,fee,design.Kind,site:yard.Id);  // ↳ Bucht die Gebühr als Anschaffung des künftigen Hauses, ohne Gebühr bucht Pay nichts.
         Rebuild();  // ↳ Ruft Rebuild auf
-        return Result.Yes($"{design.Spec.Name} abgesteckt. Noch keine Kosten. Materialbedarf auf der Baustelle ansehen.");  // ↳ Liefert Result.Yes($"{design.Spec.Name} abgesteckt…
+        return Result.Yes(fee>0?$"{design.Spec.Name} abgesteckt · Baugebühr −{Euro.Show(fee)}. Materialbedarf auf der Baustelle ansehen.":  // ↳ Nennt die bezahlte Gebühr.
+            $"{design.Spec.Name} abgesteckt. Noch keine Kosten. Materialbedarf auf der Baustelle ansehen.");  // ↳ Das erste Haus jeder Art steckt der Hof weiter kostenlos ab.
     }  // ↳ Ende von Stake
 
     static TaskOrder PartTask(Site yard,int index,bool reverse)=>  // ↳ PartTask liefert eine neue Instanz mit (reverse?"unbolt":"mount",yard.Door,yard…

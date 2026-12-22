@@ -13,6 +13,21 @@ public sealed class FruitTree  // ↳ Definiert die Klasse FruitTree
     // Fallobst unter dem Baum (BP-034.13): alle gefallenen Früchte und wie viele davon schon faulen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Ground,Rotten;  // ↳ Alte Spielstände ohne Fallobst bleiben gültig.
     public int Stage=>Days<3?0:Days<6?1:Days<9?2:3;  // ↳ Stage liefert je nach Days<3 entweder 0 oder Days<6?1:Days<9?2…
+    // Sechs feste Fruchtansätze, mit je drei Bit für bis zu sieben belastete Nächte. Kein Verlauf pro Spieltag.
+    public const int Spurs=6,FreshBendMm=65;  // ↳ Die Frucht zieht sofort am Stiel. Das Holz gibt über Nacht weiter nach.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BoughMemory;  // ↳ Alte Bäume starten ohne angenommene Vorbelastung.
+    public int BoughNights(int spur){  // ↳ Liest nur die Vorgeschichte des angesprochenen Fruchtzweigs.
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)spur,(uint)Spurs);  // ↳ Außerhalb der sechs Ansätze gibt es keine gespeicherte Last.
+        return (BoughMemory>>(3*spur))&7;  // ↳ Je Zweig ein Wert zwischen null und sieben.
+    }  // ↳ Ende der Abfrage.
+    public int ResidualBendMm(int spur)=>BoughNights(spur)*7;  // ↳ Sieben Millimeter Restbiegung je noch wirksamer Nacht.
+    public int BoughBendMm(int spur)=>ResidualBendMm(spur)+(spur<Fruit?FreshBendMm:0);  // ↳ Beim Pflücken verschwindet nur die direkte Last.
+    internal void RememberLoad(){  // ↳ Misst die eben vergangene Nacht vor Fruchtfall oder neuem Ertrag.
+        if(Fruit==0&&BoughMemory==0)return;  // ↳ Bei vollständig entspannten Zweigen ist nichts zu tun.
+        int next=0;  // ↳ Liest alle Zweige aus demselben Stand.
+        for(int i=0;i<Spurs;i++)next|=Math.Clamp(BoughNights(i)+(i<Fruit?1:-1),0,7)<<(3*i);  // ↳ Ein unbelasteter Ast erholt sich über Nacht.
+        BoughMemory=next;  // ↳ Lädt und speichert mit dem zugehörigen Baum.
+    }  // ↳ Ende des täglichen Übergangs.
 }  // ↳ Ende von FruitTree
 // Frucht eines Obstbaums. Die Sorte in Inhalte/sort.json nennt sie im Feld fruit, ohne Angabe ist es der Apfel.
 // Name, Mehrzahl, Baum und Ernte stehen hier, damit Texte und Bücher keine Apfelwörter fest einbauen.
@@ -33,6 +48,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "Saftige Sommerfrucht, kurz haltbar."),  // ↳ Übergibt "Saftige Sommerfrucht, kurz haltbar."
         new("pomegranate","Granatapfel","Granatäpfel","Granatapfelbaum","Granatapfelernte","Punica granatum","Weiderichgewächse",12,[2],true,  // ↳ Ergänzt das Feld TreeFruits
             "Wärmeliebend. Braucht einen geschützten, sonnigen Platz."),  // ↳ Übergibt "Wärmeliebend. Braucht einen geschützten,…
+        new("pear","Birne","Birnen","Birnbaum","Birnenernte","Pyrus communis","Rosengewächse",6.5m,[1,2],true,  // ↳ Birne (BP-034.03): Sommer- und Herbstsorten, meist mit Pollenspender.
+            "Saftige Spätsommer- und Herbstfrucht. Reift nach der Ernte nach."),  // ↳ Hinweis an der Ware.
+        new("cherry","Kirsche","Kirschen","Kirschbaum","Kirschernte","Prunus avium","Rosengewächse",9,[1],true,  // ↳ Süßkirsche (BP-034.03): nur im Sommer, kurz haltbar.
+            "Kurze Frühsommerernte. Reife Kirschen platzen nach Regen leicht, deshalb rasch verkaufen."),  // ↳ Hinweis an der Ware.
     ];  // ↳ Ergänzt das Feld TreeFruits
     public static bool TreeFruitKey(string key)=>Array.Exists(TreeFruits,t=>t.Key==key);  // ↳ TreeFruitKey liefert Array.Exists(TreeFruits,t=>t.Key==key)
     TreeFruit FruitOn(FruitTree t)=>FruitOf(By(t.Id)?.Cultivar);  // ↳ FruitOn liefert FruitOf(By(t.Id)?.Cultivar)
@@ -52,6 +71,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Balance for the new market without editing the original catalog on disk.
         Valley.Content.Goods["egg"].Base=7;  // ↳ Setzt Valley.Content.Goods["egg"]… auf 7
         Fishery.AddGoods(Content);  // ↳ Ruft Fishery.AddGoods mit Content auf
+        AddWildflowers(Content);  // ↳ Wiesenblumen aus der eigenen Wiese, siehe Wildflowers.cs.
         // Neue Baumfrüchte folgen der Wochennachfrage ohne Zufallszug, damit Wetter und Saatwürfe alter Höfe gleich bleiben.
         foreach(var t in TreeFruits)  // ↳ Verarbeitet jedes t aus TreeFruits
             if(!Valley.Content.Goods.TryAdd(t.Key,new Good{Name=t.Name,Latin=t.Latin,Family=t.Family,  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Valley.Content.Goods.TryAdd(t.Key,new…
@@ -60,7 +80,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Atlas=PlantAtlas.Install(Content);  // ↳ Setzt Atlas auf PlantAtlas.Install(Content)
         Library=BloomContent.Load(Content,Atlas);  // ↳ Setzt Library auf BloomContent.Load(Content,Atlas)
     }  // ↳ Ende von Valley
-    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key);  // ↳ Produce liefert Fishery.IsFish(key)||key=…
+    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||key==Wildflower||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key);  // ↳ Produce liefert Fishery.IsFish(key)||key=…
     public FruitTree? Fruit(int id)=>S.Trees.Find(t=>t.Id==id);  // ↳ Fruit liefert S.Trees.Find(t=>t.Id==id)
     public static OrchardSpec? Variety(Site b)=>b.Cultivar is {} id?Library.Varieties[id].Orchard:null;  // ↳ Variety liefert je nach b.Cultivar is {} id entweder Library.Varieties… oder null
     public static string FruitName(string? id)=>id==null?"Apfelbaum":Library.Varieties[id].Name;  // ↳ FruitName liefert je nach id==null entweder "Apfelbaum" oder Library.Varieties…

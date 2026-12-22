@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int climateTab,climateLayer;  // ↳ Legt climateTab, climateLayer vom Typ int an
     Cell sampleCell;  // ↳ Legt sampleCell vom Typ Cell an
+    internal string WoodNote {get;private set;}="";  // ↳ Sichtbare Mengen am ausgewählten Bodenpunkt für die Spielprobe.
     internal int MeasuredSite=>V.At(sampleCell)?.Id??0;  // ↳ MeasuredSite liefert V.At(sampleCell)?.Id oder ersatzweise 0
     readonly LocalClimate[] micro=new LocalClimate[24*24];  // ↳ Initialisiert micro mit new LocalClimate[24*24]
     readonly LocalWind[] air=new LocalWind[24*24];  // ↳ Initialisiert air mit new LocalWind[24*24]
@@ -19,6 +20,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // What the selected crop feels at the height of its crown: now, and at
     // the reference hour that decides about strain and storm damage.
     internal WindLoad? CropWind {get;private set;}  // ↳ Definiert die Eigenschaft CropWind vom Typ WindLoad?
+    internal WindLoad? ComparedCrown {get;private set;}  // ↳ Am gemerkten Ort dieselbe Pflanze in derselben Höhe dem dortigen Wind aussetzen.
     internal WindLoad? CropDay {get;private set;}  // ↳ Definiert die Eigenschaft CropDay vom Typ WindLoad?
     // Die Windkarte zeigt den Weg der nächsten zehn Sekunden. Derselben Strömung
     // folgen Laub und Staub im Bild sowie Laub und Samen in der Nacht.
@@ -50,6 +52,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         EndCounsel();  // ↳ Auch ein erneuter Aufruf im selben Fenster verwirft die vorherige Dienstprüfung.
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;  // ↳ Setzt sampleCell auf je nach site!=null entweder Valley.CentreOf… oder V.Player.At…
         if(site?.Form!=null&&V.At(sampleCell)?.Id!=site.Id)sampleCell=site.At;  // ↳ Bei konkaven und geteilten Beeten liegt der Anker auch dann im Beet, wenn die geometrische Mitte außerhalb liegt.
+        lossQuery=null;  // ↳ Ein neu geöffnetes Fenster beginnt ohne unbestätigte Verlustfrage.
+        pestPanel=false;leafGroup=-1;  // ↳ Jede neue Standortwahl öffnet den Verlauf zunächst mit den Tageswerten.
+        showSoil=false;  // ↳ Neue Standorte beginnen mit der vertrauten Übersicht.
+        meadowRoutePage=-1;  // ↳ Beim Ortswechsel oder erneuten Öffnen keine alte Samenseite über den Spielregeln zeigen.
         climateTab=0;  // ↳ Setzt climateTab auf 0
         windReference=null;  // ↳ Setzt windReference auf null
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
@@ -87,6 +93,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(climateTab is 1 or 3)HealthPage(place,tile);  // ↳ Sonst gilt die Bedingung climateTab is 1 or 3
         else ClimatePage(place,tile);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von NatureWindow
+
+    void CompareCrowns(Tile plant,Cell pin){  // ↳ Der Blick folgt dem gewählten Meter, auch am Rand eines großen Beets.
+        var crop=V.WindLoadOn(plant,mapWind);  // ↳ Wuchs, Feuchte, Schäden und Standfestigkeit für beide Standorte festhalten.
+        var here=crop with{Air=WindOn(sampleCell,mapWind,crop.Crown)};  // ↳ Die lokale Strömung auf Pflanzenhöhe am selben Punkt wie die Bodenmessung prüfen.
+        var there=crop with{Air=WindOn(pin,mapWind,crop.Crown)};  // ↳ Am Vergleichsort nur die Luft austauschen und den dortigen Glasschutz beachten.
+        CropWind=here;ComparedCrown=there;  // ↳ Die Vorschau lässt Kultur, Standort und Tagesabrechnung unberührt.
+        T($"Hier in {crop.Crown:0.00} m · Böe {Speed(here.Air.Gust)} · {Motion(here)}",140,733,492,16,Ink);  // ↳ Die Reaktion auf die aktuelle Böe von der Tageslast um 14 Uhr unterscheiden.
+        T($"Dort als Modell · {Speed(there.Air.Gust)} · {Motion(there)}",140,761,492,16,Fade);  // ↳ Der gemerkte Ort braucht keine eigene Bepflanzung.
+    }  // ↳ Der Vergleich löst keine Pflege aus.
 
     void ClimateMap()  // ↳ Definiert die Aktion ClimateMap
     {  // ↳ Beginn von ClimateMap
@@ -147,6 +162,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawRect(new(x,y,19,19),tint);  // ↳ Ruft DrawRect auf
             if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);  // ↳ Ruft DrawCircle auf, falls site?.Grows==true
             else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);  // ↳ Sonst gilt die Bedingung site?.Kind is "wood" or "apple"
+            if(climateLayer==5&&site?.Kind=="path"){  // ↳ Flüssigkeit und Eis auf dem Weg von der Farbe der Bodenfeuchte unterscheiden.
+                var layer=SurfaceHistory.VisibleFilm(p);  // ↳ Die Wegekarte verwendet dieselben zwei Kanäle wie das sichtbare Material.
+                if(layer.Liquid>0)DrawCircle(new(x+9,y+9),3+MathF.Sqrt(layer.Liquid)*.44f,new Color(.086f,.592f,.863f));  // ↳ Tiefe Pfützen bekommen größere blaue Punkte.
+                if(layer.Ice>0){  // ↳ Auch bei einer Mischung aus Wasser und Eis müssen beide Zeichen erkennbar sein.
+                    DrawLine(new(x+5,y+5),new(x+13,y+13),Milk,2);  // ↳ Die erste Diagonale bleibt über dem Wasser sichtbar.
+                    DrawLine(new(x+5,y+13),new(x+13,y+5),Milk,2);  // ↳ Das Kreuz hebt Eis unabhängig von der Farbwahrnehmung hervor.
+                }  // ↳ Trockene Wege haben kein Zeichen.
+            }  // ↳ Wiese und Beet behalten ihre bisherige Karte.
             if(climateLayer==3&&meadowFlowers[i]){  // ↳ Markiert nur auf der Bewuchskarte die tatsächlich vorhandenen Pflanzen.
                 DrawCircle(new(x+9,y+9),5,Pine);  // ↳ Sichert den Kontrast auch auf hellem Untergrund.
                 DrawCircle(new(x+9,y+9),3.5f,Botanical.Gold);  // ↳ Der goldene Kern bezeichnet genau eine Pflanze auf diesem Meter.
@@ -221,16 +244,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string name=occupants[i]?.Spec.Name??(meadowFlowers[i]?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
             valueAtPointer=climateLayer==1  // ↳ Setzt valueAtPointer auf je nach climateLayer==1 entweder $"{name} · aus… oder climateLayer=…
                 ? $"{name}   ·   aus {air[i].FromCompass} ({air[i].FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   {AirNote(air[i])}"  // ↳ Vervollständigt die Zuweisung an valueAtPointer
+                : climateLayer==5&&occupants[i]?.Kind=="path"?MoistureNote(hovered)  // ↳ In der Feuchtekarte die Schicht schon beim Überfahren des Weges erklären.
                 : climateLayer==5?$"{name}   ·   "+(V.GroundMoisture(hovered) is int m?$"Boden {m} % feucht":"kein offener Boden")  // ↳ Vervollständigt die Zuweisung an valueAtPointer
                 : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";  // ↳ Vervollständigt die Zuweisung an valueAtPointer
         }  // ↳ Ende von Bedingung Hot(map)
-        if(climateLayer==1){  // ↳ Führt den Zweig aus, wenn climateLayer==1
+        CropWind=ComparedCrown=null;  // ↳ Ohne aktive Gegenprobe gilt kein Messwert aus einer früheren Auswahl.
+        if(climateLayer==1&&climateTab==0&&windReference is {} other&&other!=sampleCell&&occupants[selected] is {} plot&&F.Find(plot.Id) is {Crop.Length:>0} plant){  // ↳ Erst nach Wahl eines bewachsenen Beets die Legende durch die beiden Messungen ersetzen.
+            CompareCrowns(plant,other);  // ↳ Der übliche Vergleich am Boden bleibt rechts daneben erhalten.
+        }else if(climateLayer==1){  // ↳ Auf freien Flächen und nach dem Lösen wieder die Pfeile erklären.
             T("Norden oben   ·   Pfeile folgen der Luft am Ort   ·   Gold = Düse",140,733,492,16,Ink);  // ↳ Ruft T auf
             T("Kringel = Wirbel   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung climateLayer==1
             T(climateLayer==3?"● Beet   ○ Baum   ╲ Trittspur   □ Auswahl   Gold = Löwenzahn":  // ↳ Ergänzt die Legende nur auf der Ebene Bewuchs.
                 "● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);  // ↳ Die übrigen Ebenen behalten die bisherige Legende.
-            T(climateLayer==5?"Hell trocken → blau nass    ·    Bodenfeuchte heute    ·    1 m je Feld":  // ↳ Ruft T auf
+            T(climateLayer==5?"Blau nass · Wege mit Punkt für Wasser, Kreuz für Eis":  // ↳ Wegfilm und Feuchte des offenen Bodens gesondert erklären.
                 "Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);  // ↳ Verknüpft die Teilausdrücke mit +
         }  // ↳ Ende von Alternativzweig
         int index=(district.Z+1)*3+district.X+1;  // ↳ Initialisiert index mit (district.Z+1)*3+district.X+1
@@ -252,6 +279,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // open meadow of the valley.
     internal string MoistureNote(Cell p)  // ↳ Definiert MoistureNote mit Rückgabetyp string
     {  // ↳ Beginn von MoistureNote
+        if(V.At(p) is {Kind:"path"} road){  // ↳ Die Schicht über dem Weg ist kein Wasser im Wurzelraum.
+            var film=V.FilmOn(road);var soil=V.GroundMoisture(p);  // ↳ Auch auf einem Kiesweg die getrennte Feuchte des Bodens beibehalten.
+            string ground=soil is int m?$"Boden {m} % feucht · Kies":"Pflaster · versiegelt";  // ↳ Platten bekommen keine erfundene Bodenfeuchte.
+            if(film!=default)return $"{ground} · Wasser {film.Liquid/10m:0.0} mm · Eis {film.Ice/10m:0.0} mm Wasserwert";  // ↳ Auch teilweise gefrorene Pfützen mit beiden Anteilen beziffern.
+            if(soil==null)return $"{ground} · kein stehendes Wasser oder Eis";  // ↳ Auf trockenem Kies bleibt die bisherige Erklärung des Abtrocknens erhalten.
+        }  // ↳ Alle anderen Flächen nutzen die vorhandenen Messungen.
         if(V.GroundMoisture(p) is not int wet)return "Kein offener Boden   ·   Dach, Glas, Pflaster oder Wasser";  // ↳ Liefert "Kein offener Boden · Dach, Glas, Pflaster…, falls V.GroundMoisture(p) is not int wet
         if(V.At(p) is {Kind:"bed"})return $"Beet {wet} % feucht   ·   eigener Wasserhaushalt aus Gießen und Regen   ·   offene Wiese {S.Water.OpenGround} %";  // ↳ Liefert $"Beet {wet} % feucht · eigener…, falls V.At(p) is {Kind:"bed"}
         int change=(int)MathF.Round((V.Climate.Drying(p)-1)*100);  // ↳ Initialisiert change mit (int)MathF.Round((V.Climate.Drying(p)-1…
@@ -316,6 +349,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         _=>$"Windschutz {w.Shelter:P0}"  // ↳ Für _ gilt $"Windschutz {w.Shelter:P0}"
     };  // ↳ Ende von AirNote
 
+    bool showSoil;  // ↳ Nur die Fensteransicht wechselt, kein Hofwert.
+    internal SoilLayers? DisplayedLayers {get;private set;}  // ↳ Die angezeigte Nacht für den Abgleich mit dem Beet festhalten.
+    void SoilPage(Tile bed){  // ↳ Tagesabschluss und heutige Restfeuchte getrennt zeigen.
+        var soil=bed.Soil;bool active=V.Nature.Climate>0&&F.Options.Reserve;  // ↳ Keine Schichtwerte vortäuschen, wenn der Wasserhaushalt abgeschaltet ist.
+        string ph=soil.BufferPh is decimal value?$"Modell-pH {value:0.00}":"pH offen · Wasserbuch starten und bekanntes Wasser geben";  // ↳ Unbekannte Altgaben erhalten keinen erfundenen Messwert.
+        T(ph,671,400,775,18,Green,false,true);  // ↳ Die Bodenreaktion ist keine zweite Analyse der letzten Kanne.
+        T("Der Boden puffert Gießwasser. Sand reagiert schneller als Ton.",671,432,775,17,Ink);  // ↳ Die Wirkung mehrerer Gaben erklären.
+        if(active){  // ↳ Die Schichten teilen sich dieselbe Gesamtreserve.
+            var now=Valley.LayersOf(bed);  // ↳ Neue Gaben sind bereits enthalten.
+            T($"Jetzt · oben {now.Upper/10m:0.#} von 40 · unten {now.Lower/10m:0.#} von 60 · zusammen {soil.ExactMoisture:0.#} %",671,478,775,19,Green,false,true);  // ↳ Beide Schichten in derselben Einheit darstellen.
+            if(soil.Layers is {Day:>0} a){  // ↳ Eine Anfangslage allein ist noch keine Nacht.
+                DisplayedLayers=a;  // ↳ Dieselben geprüften Werte wie beim Speichern verwenden.
+                T($"Tag {a.Day} · Bilanz in Prozentpunkten der Beetreserve",671,526,775,18,Ink,false,true);  // ↳ Die Werte sind auf die gesamte Fläche bezogen.
+                T($"Oben · Start {a.Top/10m:0.#} + Zugang {a.Inlet/10m:0.#} − Sickerung {a.Down/10m:0.#} + Aufstieg {a.Rise/10m:0.#}",671,559,775,17,Ink);  // ↳ Nur der wirksam gespeicherte Anteil erreicht den Boden.
+                T($"− Verdunstung {a.Evaporation/10m:0.#} − Wurzeln {a.Shallow/10m:0.#} = {a.Upper/10m:0.#}",671,590,775,17,Ink);  // ↳ Den oberen Rest ausweisen.
+                T($"Unten · Start {a.Deep/10m:0.#} + Sickerung {a.Down/10m:0.#} − Aufstieg {a.Rise/10m:0.#}",671,632,775,17,Ink);  // ↳ Beide Übergänge mit genau umgekehrtem Vorzeichen zeigen.
+                T($"− Wurzeln {a.Roots/10m:0.#} − Abfluss {a.Drain/10m:0.#} = {a.Lower/10m:0.#}",671,663,775,17,Ink);  // ↳ Hochbeetabfluss und Tiefenentnahme unterscheiden.
+                T($"Rest nach der Nacht {a.Rest/10m:0.#} % · danach aufgenommen {soil.ExactMoisture-a.Rest/10m:0.#} Punkte",671,713,775,18,Green);  // ↳ Regen nach dem Abschluss zählt bereits zum neuen Tag.
+            }else T("Nach der ersten Nacht siehst du hier die Wasserflüsse.",671,531,775,18,Ink);  // ↳ Keine falsche Nullbilanz.
+        }else Hint("Aktiviere Klima in den Spielregeln und die Wasserreserve für die Schichtbilanz.",671,499,775,Ink,18,26);  // ↳ Den nächsten Schritt verständlich machen.
+        Button(669,781,370,43,"Zur Standortübersicht",()=>showSoil=false);  // ↳ Ohne Ortswechsel zur Pflanzenpflege zurückkehren.
+        Button(1051,781,408,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));  // ↳ Der Spieler kann am richtigen Beet weiterarbeiten.
+    }  // ↳ Ende der Bodenbilanz.
+
     void ClimatePage(Site? site,Tile? bed)  // ↳ Definiert die Aktion ClimatePage
     {  // ↳ Beginn von ClimatePage
         bool planted=bed is {Crop.Length:>0};  // ↳ Initialisiert planted mit bed is {Crop.Length:>0}
@@ -323,13 +380,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var soil=V.FloraAt(sampleCell);  // ↳ Initialisiert soil mit V.FloraAt(sampleCell)
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);  // ↳ Initialisiert sky mit SunPosition.At(F.Season,F.Date,F.Options…
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);  // ↳ Initialisiert shade mit V.Climate.Shaded(sampleCell,sky,site?…
-        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.SeedHeadAt(sampleCell)?"Pusteblume":V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        bool canRead=climateLayer==5&&bed!=null&&bedNotice==""&&bedWorld==null;  // ↳ Laufende Modellentscheidungen behalten ihre Bedienelemente.
+        DisplayedLayers=null;  // ↳ Beim Feldwechsel keine alten Werte anzeigen.
+        if(canRead)SwitchButton(1035,168,190,41,"Bodenbilanz",()=>showSoil=!showSoil,showSoil,size:17,control:"Bodenbilanz",advice:"Wasserwege, Nachtbilanz und gepufferter pH dieses Beets.");  // ↳ In der Feuchtekarte denselben Platz wie der Windvergleich nutzen.
         bool showWind=climateLayer==1;  // ↳ Initialisiert showWind mit climateLayer==1
-        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind?355:553,25,Ink,false,true);  // ↳ Ruft T auf
+        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind||canRead?355:553,25,Ink,false,true);  // ↳ Ruft T auf
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             SwitchButton(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",  // ↳ Ruft SwitchButton auf
                 ()=>windReference=windReference.HasValue?null:sampleCell,windReference.HasValue,  // ↳ Übergibt ()=>windReference=windReference…
-                size:17,control:"Windvergleich",advice:"Merke ein Feld und wähle ein zweites. Mit den Pfeilen wechselst du die Fläche.");  // ↳ Übergibt 17
+                size:17,control:"Windvergleich",advice:"Merke einen Ort und wähle ein bepflanztes Beet. Vergleiche Böen für dieselbe Pflanze an beiden Orten. Mit den Pfeilen wechselst du die Fläche.");  // ↳ Zum Vergleich am Boden die Möglichkeit der Kronenmessung erklären.
         }  // ↳ Ende von Bedingung showWind
         Button(1236,168,221,41,"Im Hof zeigen",()=>{  // ↳ Bietet „Im Hof zeigen“ als Aktion an
             if(site!=null)App.Inspect(site.Id,true);  // ↳ Ruft App.Inspect auf, falls site!=null
@@ -348,7 +408,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Measure(3,"Verdunstung",$"{s.Evaporation:0.0} PP",$"Feuchte Luft {s.Humidity:0} %");  // ↳ Ruft Measure auf
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";  // ↳ Initialisiert light mit je nach sky.Height<0 entweder "Nacht" oder shade?"Schatten":…
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
-        CropWind=CropDay=null;  // ↳ Setzt CropWind auf CropDay=null
+        CropDay=null;  // ↳ Den neuen Tageswert getrennt vom laufenden Höhenvergleich ermitteln.
+        if(canRead&&showSoil){SoilPage(bed!);return;}  // ↳ Nur unter der gewohnten Messkarte umblättern.
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             var minutes=(int)F.Minutes;  // ↳ Initialisiert minutes mit (int)F.Minutes
             string kmh=(SelectedWind.Speed*3.6f).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Initialisiert kmh mit (SelectedWind.Speed*3.6f).ToString("0.0"…
@@ -417,15 +478,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Bewuchs und Boden",671,479,766,21,Green,false,true);  // ↳ Zeichnet den Text „Bewuchs und Boden“
             T($"Höhe {soil.Height*100/168} %   ·   Blüten {soil.Flowers*100/255} %   ·   Gehölze {soil.Shrubs*100/255} %",671,516,768,18,Ink);  // ↳ Ruft T auf
             T($"Spuren {soil.Tracks*100/255} %   ·   Humus {soil.Humus*100/255} %   ·   Verdichtung {soil.Compaction*100/255} %",671,550,768,18,Ink);  // ↳ Ruft T auf
+            var wood=V.Deadwood(sampleCell);  // ↳ Nur am angeklickten Bodenstück messen.
+            WoodNote=$"Totholz · Obst {wood.Orchard} · Laubbaum {wood.Leaf}   →   Streu {soil.Litter}   →   Humus {soil.Humus}   (0–255)";  // ↳ Alle Lager in derselben Skala statt mit vorgetäuschten Gewichten zeigen.
+            T(WoodNote,671,576,768,16,Ink);  // ↳ Die Übergänge ergänzen den vorhandenen Bodenbefund.
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
-            string why=tree?TreeNote(site!):  // ↳ Nennt zuerst Winterruhe und Austrieb, dann den Schnitt.
-                "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";  // ↳ Ergänzt den Wert für why
-            if(!tree){  // ↳ Prüft die Bedingung (!tree)
-                int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
-                why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
-            }  // ↳ Ende von Measure
+            if(site is {Kind:"kitchen",Owner:0} kitchen){LeafMeal(kitchen);return;}  // ↳ Der Küchenzugang liegt in der Standortansicht des tatsächlich gewählten Gebäudes.
+            string why;  // ↳ Der Standort bestimmt die Erläuterung über den Pflegeaktionen.
+            if(tree)why=TreeNote(site!);  // ↳ Winterruhe, Austrieb, Fallobst und Schnitt gehören zum gewählten Obstbaum.
+            else if(V.DandelionAt(sampleCell)&&V.Nature.Spread>=2)why=V.SeedHeadAt(sampleCell)?  // ↳ Reife und Tracht auch bei satter Figur erklären.
+                "Pusteblume · Bei Trockenheit fliegen Samen. Mähen oder Pflücken verhindert den Flug.":  // ↳ Vor dem Samenflug kann die Rosette noch gepflückt werden.
+                (V.F.Season==0?"Frühe Bienennahrung. ":"")+"Die Rosette bremst den Rasen. Reife Samen können Unkraut ins Beet tragen.";  // ↳ Die Konkurrenz im Rasen und am Beet ist vom Samenflug abhängig.
+            else{  // ↳ Auf der Wiese bleiben Bestäubung und die Grenzen der Mahd zusammen sichtbar.
+                int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Zählt Blütenbesuche im Umkreis des Messpunkts.
+                why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Der Blühsaum schützt Futter und Nistplätze. Mähe Gras und Jungwuchs für Humus. Stämme brauchen die Baumsäge.";  // ↳ Ausgewachsene Stämme bleiben nach dem Mähen stehen.
+            }  // ↳ Ende der standortbezogenen Hinweise.
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
-            if(site==null&&V.MeadowAllowed(sampleCell))DandelionButton(sampleCell);  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
+            if(site==null&&V.MeadowAllowed(sampleCell)){  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
+                if(V.DandelionSite(sampleCell))DandelionButton(sampleCell);  // ↳ Am Fundort des Löwenzahns bleibt das Pflücken, auch wenn er gerade fehlt.
+                else WildflowerButton(sampleCell);  // ↳ Überall sonst lassen sich Wiesenblumen für einen Strauß schneiden (BP-035.04).
+            }  // ↳ Ende des Wiesenhandgriffs
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von ClimatePage
@@ -437,8 +508,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
             if(App.Act(V.Order("dandelion",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
         },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert die Wirkung oder den konkreten Sperrgrund.
-        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
-    }  // ↳ Ende von DandelionButton.
+        if(V.FreshLeaves){  // ↳ Eine vorhandene Portion lässt sich vom Pflückort aus wiederfinden.
+            var target=V.LeafKitchen;  // ↳ Die Karte erlaubt auch die Wahl einer anderen Küche.
+            Button(920,670,213,43,"Zur Küche",()=>OpenNature(target!.At),blocked:target==null?"Keine eigene Küche.":null,size:16);  // ↳ Nur hinzeigen, noch keine Arbeit.
+            Hint("1 Portion Blätter · verdirbt am Tagesende.",1145,677,306,Green,16,20);  // ↳ Keine zweite Sammlung auf Vorrat.
+        }else if(V.DandelionAt(where)){  // ↳ Der bisherige unmittelbare Verzehr bleibt eine unabhängige Wahl.
+            var pick=V.CanTend("wildleaves",where);  // ↳ Auch ohne Hunger ist Sammeln für die Küche erlaubt.
+            Button(920,670,213,43,"Für Küche pflücken",()=>{if(App.Act(V.Order("wildleaves",where)))App.Open("");},  // ↳ Bestätigt nur die Ernte, keinen Küchenweg.
+                blocked:pick.Ok?null:pick.Message,size:16,advice:pick.Message);  // ↳ Sperre vor Auftragserteilung zeigen.
+            Hint(pick.Ok?"Blätter nur heute haltbar. Sofort essen oder mitnehmen.":pick.Message,1145,677,306,pick.Ok?Green:Rust,15,19);  // ↳ Beide Entscheidungen sind endgültig für diese Rosette.
+        }else Hint(check.Message,923,677,533,Rust,16,20);  // ↳ Auf einer leeren Fläche den Grund nennen.
+    }  // ↳ Ende der Wiesenaktionen.
+    void LeafMeal(Site kitchen){  // ↳ Frische Tagesportion an der ausgewählten eigenen Küche.
+        var ready=V.CanTend("wildmeal",kitchen.At);  // ↳ Eigene Tür, Zugang, Hunger und Portion gültig?
+        T(V.FreshLeaves?"1 Portion Löwenzahnblätter · verdirbt am Tagesende":"Keine frischen Löwenzahnblätter",671,623,766,19,Green,false,true);  // ↳ Die Menge entspricht der einzigen verfügbaren Portion.
+        Hint(ready.Ok?"Die Figur geht zur Küchentür, richtet die Blätter als Wildsalat an und isst sie. Das senkt den Hunger um bis zu 5 Punkte.":ready.Message,671,668,749,ready.Ok?Ink:Rust,18,25);  // ↳ Den Verbrauch erst bei Abschluss ankündigen.
+        Button(669,781,371,43,"Wildsalat zubereiten",()=>{if(App.Act(V.Order("wildmeal",kitchen.At)))App.Open("");},  // ↳ Nur der tatsächlich bestätigte Küchenweg führt zum Essen.
+            blocked:ready.Ok?null:ready.Message,primary:true,size:17);  // ↳ Keine zweite Mahlzeit aus derselben Portion.
+        Button(1051,781,408,43,"Regeln und Auswirkungen",()=>climateTab=2);  // ↳ Die Spielregeln bleiben am gleichen Ort erreichbar.
+    }  // ↳ Ende der Küchenansicht.
 
     // Text unter „Bewuchs und Boden“ für einen Obstbaum: Winterruhe und Austrieb aus dem Kern (BP-103.04), liegendes
     // Fallobst (BP-034.13), dann der Schnitt. Die Spielprobe liest denselben Text und prüft, dass er über der
@@ -446,6 +534,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string TreeNote(Site site)=>(V.Fruit(site.Id) is {} orchard?V.RestNote(orchard)+". "+  // ↳ Ohne Obstbaum nur der Schnitt.
         (V.WindfallNote(orchard) is {Length:>0} fallen?fallen+". ":""):"")+  // ↳ Fallobst nur, wenn welches liegt.
         "Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.";  // ↳ Bisheriger Hinweis zum Schnitt.
+    void WildflowerButton(Cell where){  // ↳ Schneidet drei Stiele aus den blühendsten Feldern in Armreichweite, siehe Wildflowers.cs.
+        var check=V.CanTend("wildflowers",where);  // ↳ Der Kern prüft Blüte, Jahreszeit, Lagerplatz und Zugang für die ausgewählte Stelle.
+        string? reason=check.Ok?null:check.Message;  // ↳ Auch laufende Arbeiten und Besuche prüft der Kern.
+        const string label="Wiesenblumen schneiden";  // ↳ Hält die Beschriftung auch bei einem gesperrten Auftrag stabil.
+        Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
+            if(App.Act(V.Order("wildflowers",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
+        },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert Güte und Nachblühen oder den konkreten Sperrgrund.
+        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Nennt Güte und Folgen schon vor dem Klick.
+    }  // ↳ Ende von WildflowerButton.
+
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton
         if(tool=="nurse"&&V.At(where) is {Owner:0,Grows:true} bed&&Handgriffe(bed).FirstOrDefault(a=>a.Key==tool) is {} care){  // ↳ Auch die Pinzette öffnet diesen Verlauf und verwendet dieselbe Auftragsprüfung.

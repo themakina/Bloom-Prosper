@@ -40,10 +40,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.S.Water.Total==4.5m&&V.F.Tiles.Single().Soil.Moisture==45,"Automatische Restgabe");  // ↳ Prüft „Automatische Restgabe“
         GD.Print("OK DOSIERUNG · 1.6 + 0,1 · Grenzwert · Entwurf · 2,3 + 2,2 l · Weltauftrag");  // ↳ Gibt "OK DOSIERUNG · 1.6 + 0,1 ·… aus
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        foreach(var frame in KitchenRemovalChecks())yield return frame;  // ↳ Prüft neben dem gewöhnlichen Verkauf die ausdrückliche Verlustfreigabe.
         foreach(var frame in CreditChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus CreditChecks()
         foreach(var frame in InspectionChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus InspectionChecks()
         foreach(var frame in JourneyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus JourneyChecks()
+        foreach(var frame in WorkListChecks())yield return frame;  // ↳ Arbeitsabläufe und gemeinsame Warnungen über echte Schaltflächen prüfen.
         foreach(var frame in MixtureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MixtureChecks()
+        foreach(var frame in FilterSupplyChecks())yield return frame;  // ↳ Die bisherige Pauschale getrennt vom neuen Anschluss prüfen.
         foreach(var frame in WellDeliveryChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WellDeliveryChecks()
         foreach(var frame in FieldChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FieldChecks()
         foreach(var frame in ShopChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShopChecks()
@@ -124,6 +127,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BRUNNENLIEFERUNG · Info am Brunnen, Dezimalgrenze, Prüfung, Abbruch, 2 l für 0,90 €, Rückkehr ohne Aktivierung der Wasserbilanz");  // ↳ Gibt "OK BRUNNENLIEFERUNG · Info am… aus
     }  // ↳ Ende von WellDeliveryChecks
 
+    IEnumerable<int> FilterSupplyChecks(){  // ↳ Vom eigenen Brunnen über die Vorschau bis zur gekühlten Charge.
+        phase="Hofstrom im Wasserbuch";var farm=Valley.Create(263);farm.F.Money=600;  // ↳ Nur der neue Prüfhof erhält zusätzliches Startgeld.
+        Must(farm.Build("shed",new(4,3)).Ok,"Schuppen am Hof");int id=farm.At(new(4,3))!.Id;  // ↳ Die Zuordnung bleibt nach dem Laden dieselbe.
+        Must(farm.Install(id).Ok&&farm.Install(id,true).Ok&&farm.ConfigureCold(id,2,200).Ok,"Kühlung und Solardach");  // ↳ Den Einbau regulär bezahlen.
+        farm.F.Forecast="cloud";Must(farm.Finish().Ok&&farm.InstallBattery(id).Ok,"Speicher am bewölkten Tag");  // ↳ Der neue Speicher ist leer.
+        farm.F.Forecast="rain";Must(farm.Finish().Ok&&farm.Cold(id)!.Battery!.Charge==1,"Eine Kilowattstunde");  // ↳ Die Produktion des Vortags zählt.
+        farm.F.Bag["apple"][1]+=12;farm.S.Lots.Add(new(farm.F.Next++,"apple",1,12,farm.F.Day,farm.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Die Ernte steht zu Beginn im Haus.
+        LoadWorld(farm);yield return 0;  // ↳ Beide Transporte über die normalen Wege ausführen.
+        for(int i=0;i<2;i++){Must(V.Send(V.PlanFreight(new(0,id,6))).Ok,"Äpfel zum Schuppen");Drain();}  // ↳ Erst die eingelagerte Ware erzeugt den Kühlbedarf.
+        Hit("Info 2");yield return 0;Hit("Wasserbuch");yield return 0;Hit("Wasserbilanz beginnen");yield return 0;  // ↳ Die Kostenrechnung benötigt eine aktivierte Bilanz.
+        var cash=V.F.Money;Ui.Widget<CheckButton>("blend.filter").ButtonPressed=true;yield return 0;  // ↳ Die mobile Umkehrosmose wählen.
+        TypeAmount("blend.well","8,5");yield return 0;Hit("Hofstrom");yield return 0;yield return 0;  // ↳ Die Stromwahl ist für diese Bestellung freiwillig.
+        Must(Ui.FilterView is {Supply:null,Price:1.27m},"Bisheriger Dienst als Vorgabe");Choose("blend.power",1);yield return 0;yield return 0;  // ↳ Kein automatischer Zugriff auf den eigenen Speicher.
+        Ui.Widget<HSlider>("blend.keep").Value=930;yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die spätere Kühlung erhält mindestens 930 Wh.
+        Must(Ui.FilterView is {Price:1.25m,Supply:{Battery:.07m,Grid:.032m,Discount:.03m,GridCost:.01m}}&&Ui.FilterNight is {Cost:.19m,Discharge:.93m},"Preis und Nachtvorschau");  // ↳ Auch der Netzrest gehört zur Dienstabrechnung.
+        Choose("blend.power",0);yield return 0;yield return 0;Must(Ui.FilterView is {Price:1.27m,Supply:null}&&Ui.FilterNight==null,"Abgewählt");  // ↳ Eine Rücknahme entfernt die Vorschau.
+        Choose("blend.power",1);yield return 0;yield return 0;Ui.Widget<HSlider>("blend.keep").Value=930;yield return 0;  // ↳ Die Zuordnung ein zweites Mal bewusst vornehmen.
+        Hit("Zur Mischung");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die Preisangabe auf dem Weg zur Bestätigung erneut prüfen.
+        Must(Ui.FilterView is {Price:1.25m,Supply.KeepWh:930}&&V.Cold(id)!.Battery!.Charge==1&&V.F.Money==cash,"Unverbindliche Rückkehr");  // ↳ Weder Geld noch Ladung bei der Auswahl verlieren.
+        Hit("Mischung beauftragen");yield return 0;Must(V.Player.Jobs.Single().Supply?.Site==id&&V.F.Money==cash,"Bestätigte Fahrt");  // ↳ Der Brunnenauftrag führt genau diesen Anschluss mit.
+        Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Den Auftrag unterwegs laden und abschließen.
+        Must(V.F.Money==cash-1.25m&&V.Cold(id)!.Battery!.Charge==.93m&&V.S.Water.Quality!.Power is {Battery:.07m,Grid:.032m},"Einmalige Gesamtbelastung");  // ↳ Die Wasserrechnung enthält den Netzrest.
+        Must(V.Finish().Ok&&V.S.Flow!.Meter[0] is {FromBattery:.93m,Cost:.19m}&&V.F.Money==cash-1.44m,"Kühlstrom am Abend");  // ↳ Nicht noch einmal auf die verbrauchten 70 Wh zugreifen.
+        GD.Print("OK FILTERSTROM 3D · Wasserbuch, Rückwahl, Netzrest und Nachtreserve, 1,25 € am Brunnen und 0,19 € Kühlstrom");  // ↳ Die beiden Zahlungen bleiben nachvollziehbar getrennt.
+    }  // ↳ Alle bisherigen Proben verwenden eigene Spielstände.
     IEnumerable<int> MixtureChecks(){  // ↳ Definiert MixtureChecks mit Rückgabetyp IEnumerable<int>
         phase="Wasserbuch";  // ↳ Setzt phase auf "Wasserbuch"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -180,6 +208,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK WASSERKARTE · Kanne und Probengefäß während der Arbeit · Salzkarte, Filter und Rückkehr zum Beet");  // ↳ Gibt "OK WASSERKARTE · Kanne und… aus
         GD.Print("OK WASSERBUCH · Profil, Sperre ohne Tonne, 4,5 l Filtrat, Neustart auf dem Weg, Labor, 0,484 g im Beet und Rücksprung");  // ↳ Gibt "OK WASSERBUCH · Profil, Sperre… aus
     }  // ↳ Ende von MixtureChecks
+    IEnumerable<int> WorkListChecks(){  // ↳ Den Profilwechsel zwischen zwei Ansichten und den Kartenverlauf erproben.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Im frischen Hof gibt es keine alten Aufträge.
+        bool previous=Desk.DetailedJobs;  // ↳ Das Testprofil nach der Probe zurücksetzen.
+        KeyPress(Key.F4);yield return 0;  // ↳ Die verknüpfte Bedienung über die Tastatur öffnen.
+        Ui.Widget<CheckButton>("work-list").ButtonPressed=true;yield return 0;  // ↳ Die neue Liste ausdrücklich aktivieren.
+        Ui.AuditPremium();Hit("Speichern und schließen");yield return 0;  // ↳ Profil und erreichbare Bedienelemente prüfen.
+        GetDesk(DeskSlot);Must(Desk.DetailedJobs,"Gespeicherte Arbeitsliste");  // ↳ Der Schalter überlebt ein erneutes Lesen des Profils.
+        foreach(var at in new Cell[]{new(0,0),new(2,0),new(4,0),new(0,2)})Must(V.Order("hoe",at).Ok,"Auftrag "+at);  // ↳ Vier Aufträge benötigen eine zweite Seite.
+        var before=ValleyStore.Encode(V);  // ↳ Die gesamte Auftragsfolge für die Gegenprobe sichern.
+        KeyPress(Key.U);yield return 0;  // ↳ Den gespeicherten Einstieg verwenden.
+        Must(Panel=="jobs"&&Ui.HasAction("Arbeitsziel 2"),"Drei Ziele der ersten Seite");  // ↳ Auch spätere Ziele stehen zur Wahl.
+        Ui.AuditPremium();Hit("Weiter");yield return 0;  // ↳ Zum letzten Auftrag blättern.
+        Must(!Ui.HasAction("Arbeitsziel 1"),"Nur ein letzter Auftrag");  // ↳ Keine unsichtbaren Klickflächen der Vorseite.
+        Hit("Arbeitsplan");yield return 0;Hit("Arbeitsliste");yield return 0;  // ↳ Abbruch und Folgeplanung bleiben erreichbar.
+        Hit("Arbeitsziel 0");yield return 0;  // ↳ Das Ziel ohne neuen Auftrag ansehen.
+        Must(Panel==""&&before.SequenceEqual(ValleyStore.Encode(V)),"Blick ohne Umbuchung");  // ↳ Reihenfolge und Vorräte bleiben gleich.
+        Desk.DetailedJobs=previous;PersistDesk();  // ↳ Die folgenden Proben verwenden ihr gewohntes Profil.
+        GD.Print("OK ARBEITSLISTE 3D · F4 und U, vier Aufträge, Rückweg und Zielblick ohne Umbuchung, Möglichkeiten ohne Vorschau");  // ↳ Nur die tatsächlich geprüften Schritte ausgeben.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Warnungen in einem unabhängigen Hof prüfen.
+        var ids=V.S.Sites.Take(2).Select(b=>b.Id).ToArray();  // ↳ Gleichlautende Meldungen an getrennten Zielen unterscheiden.
+        void Issue(int site){  // ↳ Das reale Meldungsregister mit einem gleichlautenden Anlass befüllen.
+            V.AddNotice("Auftrag prüfen",BulletinKind.Warning,site,"garden");  // ↳ Wiederholungen gehen in denselben Tageszähler ein.
+            Ui.Present(V.Notices[0]);  // ↳ Die Oberfläche erfährt von der Warnung.
+        }  // ↳ Ende des Meldeschritts.
+        Issue(ids[0]);Issue(ids[0]);yield return 0;  // ↳ Bereits vor dem ersten Anzeigen kommt ein zweiter Hinweis.
+        Must(News[0].Count==2&&Ui.HasAction("Meldung später"),"Wartende Gruppe erhalten");  // ↳ Die Karte bleibt trotz neuem Datensatz erreichbar.
+        Issue(ids[0]);yield return 0;Hit("Meldung später");yield return 0;  // ↳ Den sichtbaren Zähler fortschreiben und vertagen.
+        Issue(ids[0]);yield return 0;Must(!Ui.HasAction("Meldung später"),"Keine Wiederholung nach Später");  // ↳ Die Karte darf sich nicht erneut aufdrängen.
+        Issue(ids[1]);yield return 0;Hit("Meldung später");yield return 0;  // ↳ Ein zweites Ziel erhält seine eigene Karte.
+        V.FlushNotes();LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Nur den dauerhaften Verlauf laden.
+        Must(!Ui.HasAction("Meldung später")&&News.Count(n=>n.Text=="Auftrag prüfen"&&!n.Read)==2&&News.Single(n=>n.Site==ids[0]&&n.Text=="Auftrag prüfen").Count==4,"Zwei getrennte Ziele im Verlauf");  // ↳ Zähler und Lesestatus überleben gemeinsam.
+        GD.Print("OK HOFPOSTGRUPPE · Vier Hinweise auf ein Ziel, zweite Karte am anderen Ort, Später und Laden ohne Wiederholung");  // ↳ Keine Aussage über persönliche Wahrnehmung.
+    }  // ↳ Ende der Arbeitslistenprobe.
     IEnumerable<int> JourneyChecks(){  // ↳ Definiert JourneyChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofübersicht";  // ↳ Setzt phase auf "Hofübersicht"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -210,6 +271,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;  // ↳ Löst „Mehr“ im Test aus
         Choose("journey.filter",4);yield return 0;  // ↳ Ruft Choose auf
         Must(Ui.HasAction("Möglichkeit tractor")&&!Ui.HasAction("Möglichkeit garden"),"Studien von Freischaltungen getrennt");  // ↳ Prüft „Studien von Freischaltungen getrennt“
+        Choose("journey.filter",12);yield return 0;  // ↳ Bekannte und verfügbare Kapitel ohne Ausblick filtern.
+        Must(!Ui.HasAction("Möglichkeit tractor")&&Ui.HasAction("Möglichkeit garden"),"Ohne Vorschau bleiben bekannte Wege");  // ↳ Ein echter Eintrag bleibt erreichbar.
+        Choose("journey.filter",4);yield return 0;  // ↳ Den zuvor geprüften Filter wiederherstellen.
         Hit("Möglichkeit tractor");yield return 0;  // ↳ Löst „Möglichkeit tractor“ im Test aus
         Must(Ui.HasAction("Ziel tractor"),"Studie im gefilterten Verzeichnis öffnen");  // ↳ Prüft „Studie im gefilterten Verzeichnis öffnen“
         Hit("Hinweise anpassen");yield return 0;Ui.Widget<CheckButton>("post.Supply").ButtonPressed=false;  // ↳ Löst „Hinweise anpassen“ im Test aus
@@ -274,6 +338,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK PRÜFPLAN · Radieschen · Sammelsperre · Laden · Prüfverlauf · Freigabe · Auslieferung mit Beleg");  // ↳ Gibt "OK PRÜFPLAN · Radieschen ·… aus
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von InspectionChecks
+    IEnumerable<int> KitchenRemovalChecks(){  // ↳ Verfolgt beide Bedienwege bei großer Schrift bis zur tatsächlichen Entnahme.
+        phase="Abbau der Einkochküche";int previous=Desk.Text;Desk.Text=120;  // ↳ Mengen müssen vor dem letzten Klick lesbar bleiben.
+        var farm=Valley.Create(263);farm.F.Money=500;  // ↳ Der Testhof kann Küche und Trichter bezahlen.
+        Must(farm.Build("kitchen",new(4,3)).Ok&&farm.BuyKitchenTool(Valley.JarFunnel).Ok,"Küche mit Einmachtrichter");  // ↳ Die Ausrüstung ist auch nach dem Abbau Eigentum des Hofs.
+        var stove=farm.S.Workshops.Single();int id=stove.Id;  // ↳ Verwendet die echte Nummer des Aufbaus.
+        stove.Rest=[new(){K="apfelmus",Q=1,Ml=35},new(){K="apfelgelee",Q=2,Ml=216}];  // ↳ Ein Teilrest und genug Gelee für ein weiteres Glas.
+        var save=ValleyStore.Encode(farm);decimal cash=farm.F.Money;  // ↳ Prüft beide Zugänge unabhängig mit demselben gespeicherten Bestand.
+        LoadWorld(ValleyStore.Decode(save));yield return 0;Inspect(id,true);yield return 0;  // ↳ Öffnet die normale Objektkarte.
+        Hit("Abbauen");yield return 0;  // ↳ Die erste Wahl darf nur die Folge anzeigen.
+        Must(Ui.PotWarning=="251 ml Topfrest gehen verloren"&&Ui.ControlTip("Bestätigen").Contains("35 ml")&&  // ↳ Gesamtmenge und die erste Teilfüllung sind sichtbar.
+            Ui.ControlTip("Bestätigen").Contains("216 ml")&&V.KitchenLoss(id)?.Full==1,"Teilrest und volles Restglas getrennt");  // ↳ Auch die zweite Sorte kommt in der Warnung vor.
+        Ui.AuditPremium();Hit("Behalten");yield return 0;  // ↳ Bricht die konkrete Abbauentscheidung ab.
+        Must(!RemovePrompt&&Ui.HasAction("Abbauen")&&V.KitchenLoss(id)?.Ml==251&&V.F.Money==cash,"Behalten ohne Entnahme");  // ↳ Die Küche bleibt über die Karte bedienbar.
+        Hit("Abbauen");yield return 0;Valley.RestOf(V.Stove(id)!,"apfelmus",1)!.Ml=70;  // ↳ Die bereits gezeichnete Bestätigung passt nicht mehr.
+        Hit("Bestätigen");yield return 0;  // ↳ Der alte Klick darf die zusätzliche Menge nicht verwerfen.
+        Must(!RemovePrompt&&Ui.HasAction("Abbauen")&&V.KitchenLoss(id)?.Ml==286&&V.F.Money==cash,"Abweichung vor Klick erfordert neue Wahl");  // ↳ Der Hof hat noch beide Sorten.
+        Hit("Abbauen");yield return 0;Must(Ui.PotWarning=="286 ml Topfrest gehen verloren","Neue Menge vor dem Abbau");  // ↳ Erst die aktuelle Summe freigeben.
+        Hit("Bestätigen");yield return 0;  // ↳ Abbau ohne Bauteilverkauf.
+        Must(V.By(id)==null&&V.Stove(id)==null&&V.F.Money==cash&&V.Packs.Has(Valley.JarFunnel),"Abbau ohne Erlös");  // ↳ Der Trichter bleibt unabhängig vom Standort erhalten.
+        LoadWorld(ValleyStore.Decode(save));yield return 0;  // ↳ Zweiter Weg mit der ursprünglichen Füllung.
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Bauteilverkauf");yield return 0;  // ↳ Im Buch zur regulären Angebotsliste gehen.
+        Hit("Restwert "+id);yield return 0;  // ↳ Der angebotene Preis bleibt unverbindlich.
+        Must(Ui.PotWarning=="251 ml Topfrest gehen verloren"&&Ui.ControlTip("Abbauen und verkaufen").Contains("35 ml"),"Verlust vor dem Verkauf");  // ↳ Dasselbe Risiko gilt auch bei Auszahlung.
+        Ui.AuditPremium();Hit("Behalten");yield return 0;  // ↳ Die Ablehnung lässt das Angebot erneut aufrufen.
+        Must(V.KitchenLoss(id)?.Ml==251&&V.F.Money==cash&&!Ui.HasAction("Abbauen und verkaufen"),"Verkauf zurückgenommen");  // ↳ Keine stille Zustimmung.
+        Hit("Restwert "+id);yield return 0;Valley.RestOf(V.Stove(id)!,"apfelmus",1)!.Ml=70;yield return 0;yield return 0;  // ↳ Die neue Menge macht das Angebot vor der Bestätigung ungültig.
+        Must(!Ui.HasAction("Abbauen und verkaufen")&&V.F.Money==cash,"Veraltete Auswahl verworfen");  // ↳ Die unveränderte Summe im Geldbeutel allein genügt nicht.
+        Hit("Restwert "+id);yield return 0;Must(Ui.PotWarning=="286 ml Topfrest gehen verloren","Warnung zum erneuerten Angebot");  // ↳ Erkennt die neue Entscheidung anhand der Gesamtmenge.
+        Hit("Abbauen und verkaufen");yield return 0;  // ↳ Eine ausdrückliche Verkaufsbestätigung genügt.
+        Must(V.F.Money==cash+49.60m&&V.Stove(id)==null&&!Ui.HasAction("Abbauen und verkaufen"),"Einmaliger Verkauf nach Freigabe");  // ↳ Kein zweiter Verkauf über denselben Knopf.
+        Open("");Desk.Text=previous;yield return 0;  // ↳ Folgeproben verwenden wieder ihre bisherige Schriftgröße.
+        GD.Print("OK TOPFVERLUST 3D · Abbau und Bauteilverkauf, 251 und 286 ml, Behalten, neue Freigabe und 49,60 € nur beim Verkauf");  // ↳ Belegt die tatsächlich bedienten Wege.
+    }  // ↳ Ende der gemeinsamen Verlustprüfung.
     IEnumerable<int> CreditChecks(){  // ↳ Definiert CreditChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofkasse";  // ↳ Setzt phase auf "Hofkasse"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

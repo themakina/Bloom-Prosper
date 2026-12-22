@@ -329,7 +329,7 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
                 string planted=n>0?App.SeedCultures[0]:crop;  // ↳ Vermeidet eine ungewollte Neuberechnung mit der nächsten Kultur.
                 var current=Valley.Content.Goods[planted];  // ↳ Die offene Saatwahl kann vom bestehenden Entwurf abweichen.
                 var layout=Planting.For(current,0).On(bed.SquareMetres);  // ↳ Die reguläre Dichte bestimmt die Obergrenze.
-                T($"Beet {id}   ·   {bed.SquareMetres:0.##} m²   ·   bis {layout.Plants} Pflanzen",Left,377,Span,17,Ink);  // ↳ Die Fläche schließt ausgesparte Stellen aus.
+                T($"Beet {id}   ·   {bed.SquareMetres:0.##} m²   ·   bis {Many(layout.Plants,"Pflanze","Pflanzen")}",Left,377,Span,17,Ink);  // ↳ Die Fläche schließt ausgesparte Stellen aus.
                 if(auto){  // ↳ Blendet die Zahlenwahl erst nach der Wahl des Beets ein.
                     if(!SeedCountField(layout.Plants))distribution=blocked=$"Gib eine ganze Zahl von 1 bis {layout.Plants} ein.";  // ↳ Keine falsche Ersatzmenge eintragen.
                     else if(!App.SeedDistributed)blocked="Prüfe die Anzahl und wähle Verteilen.";  // ↳ Die Verteilung ist ein eigener Schritt.

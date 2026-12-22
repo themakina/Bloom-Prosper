@@ -15,6 +15,7 @@ public sealed partial record CircularWalk(Cell Start,Cell End,int Radius,int Wid
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PathEnds? Ends {get;init;}  // ↳ Ältere Wege beginnen und enden weiter genau in der Feldmitte.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PathBend? Bend {get;init;}  // ↳ Schreibt nur bei frei geschwungenen Wegen einen Kontrollpunkt.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FreeTrace? Ink {get;init;}  // ↳ Bewahrt nur bei freien Linien die präzise Spur auf.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Cell? FenceDelta {get;init;}  // ↳ Nur versetzte Zaunlinien speichern den gesamten Versatz in Zentimetern.
     bool Straight=>Ink==null&&Bend==null&&Radius==0&&Ends!=null&&!Reverse;  // ↳ Zwei präzise Punkte ohne Krümmung beschreiben eine freie Gerade.
     bool ValidEnds=>Start.Inside&&End.Inside&&(Ends==null||Ends.Value.Start.InCell&&Ends.Value.End.InCell);  // ↳ Verwirft unzulässige Koordinaten vor dem Rechnen.
     double Chord(){  // ↳ Berechnet den Abstand ohne Rundungsfehler an der Grenze zum Halbkreis.
@@ -23,7 +24,8 @@ public sealed partial record CircularWalk(Cell Start,Cell End,int Radius,int Wid
         return Math.Sqrt(x*x+z*z)/100;  // ↳ Wandelt erst das Ergebnis in Meter um.
     }  // ↳ Ende der Abstandsberechnung.
     [JsonIgnore] public int Minimum=>!ValidEnds?1:Math.Max(Width/2+1,(int)Math.Ceiling(Chord()*.5));  // ↳ Der Durchmesser muss die tatsächlichen Endpunkte verbinden können.
-    [JsonIgnore] public string Problem=>!ValidEnds||Ink==null&&Chord()==0?"Ziehe vom Anfang bis zum Ende des Wegs.":  // ↳ Auch zwei verschiedene Punkte derselben Zelle dürfen einen Weg bilden.
+    [JsonIgnore] public string Problem=>FenceDelta!=null?"Verschiebe den bestehenden Zaun im Inspektor.":  // ↳ Sperrt den Versatz für Neubau, Wege und Bauvorlagen.
+        !ValidEnds||Ink==null&&Chord()==0?"Ziehe vom Anfang bis zum Ende des Wegs.":  // ↳ Auch zwei verschiedene Punkte derselben Zelle dürfen einen Weg bilden.
         Width is <1 or >5?"Wähle eine Breite von 1 bis 5 m.":  // ↳ Prüft die Breite unabhängig vom gewählten Verlauf.
         Ink!=null?(Bend!=null||Radius!=0||Reverse||Ends==null?"Wähle nur eine Linienart mit zwei genauen Enden.":InkProblem()):  // ↳ Hält freie Spuren von der Einzelkurve getrennt.
         Bend is {} control?BendProblem(control):Straight?"":  // ↳ Verhindert den Rückfall einer ungültigen Kurve auf Gerade oder Kreisbogen.

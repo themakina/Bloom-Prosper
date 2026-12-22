@@ -2,7 +2,7 @@
 
 [Startseite](README.md) · [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) · [Spielumfang A–Z](SPIELUMFANG.md)
 
-Diese Anleitung gilt für [Windows 1.5.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
+Diese Anleitung gilt für [Windows 1.6.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
 
 Du startest mit 32 €, einem Haus, einem Brunnen und sechs Portionen Saatgut. Insgesamt kannst du 30 Kulturen auf Beeten anbauen. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 
@@ -14,11 +14,15 @@ Klicke ein Objekt mit der rechten Maustaste an. Vor der Arbeit siehst du Weg, Ze
 
 Entpacke den gesamten Windows-Ordner und starte `BloomAndProsper.exe`. Die PCK-Datei und der Datenordner müssen neben dem Programm bleiben. Beim ersten Start erhältst du einen Hof. Bei späteren Starts öffnet sich der zuletzt gewählte Spielstand, sofern er noch vorhanden ist.
 
+Vor dem Hof erscheint ein Titelbild mit Hauptmenü. **Weiterspielen** oder **Enter** öffnet den Hof, beim ersten Start heißt die Schaltfläche **Spiel beginnen**. Von dort erreichst du auch **Spielstände und neuer Hof** (**F2**), die **Einstellungen**, die **Spielhilfe** (**F1**) und **Spiel beenden**. Bis du weiterspielst, steht die Zeit still.
+
 Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, den Namen deiner Figur und eine Welt. Gib einen Zahlencode als Startwert ein oder wähle **Neue Zufallswelt**. Auf einem bestehenden Hof kannst du unter **F2 → Figur anpassen** den Namen und die Auswahl zwischen Bäuerin und Bauer ändern. Mit **Übernehmen** spielst du auf demselben Hof weiter.
 
 ## Das erste Beet anlegen
 
 Auf einem neuen Hof zeigt dir eine Karte den Einstieg. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
+
+Mit **Weg zeigen** fährt die Kamera nach **Beete anlegen** an dein erstes Beet heran. So siehst du aus der Nähe, wie es angelegt wird.
 
 1. Öffne **Beete**. Male mit dem [Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) eine kleine Fläche auf der freien Wiese. Für gleichmäßige Beete wechsle zu **Rechteck**. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
 2. Öffne **Saatgut** und wähle eine Kultur, für die du Saat hast. Prüfe den Bedarf für das Beet. Unter [Pflanzdichte](docs/Weitental2/SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) erfährst du, wie sich **Weit**, **Normal**, **Eng** und **Einzelexemplar** unterscheiden.
@@ -115,6 +119,8 @@ Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schl
 Bewege die Kamera mit **W, A, S, D**. Mit **Q** und **E** drehst du die Ansicht, mit den Pfeiltasten nach oben und unten änderst du die Neigung. Das Mausrad zoomt zum Zeiger. Halte es zum Drehen und Neigen gedrückt. Zentriere ein Objekt mit einem Doppelklick.
 
 Unter **C** wechselst du zwischen Bodennähe, Schrägansicht und Draufsicht. **Steuerung & Touchpad** regelt Tempo und Zoomrichtung. **F** folgt deiner Figur, **H** bringt dich zum Hof. Mit **Tab** öffnest du in der freien Ansicht die Übersicht.
+
+**In Entwicklung auf main** · Mit **Y** oder **C → Ego-Ansicht** gehst und arbeitest du [aus den Augen deiner Figur](docs/Weitental2/SPIELTIPPS.md#aus-den-augen-deiner-figur).
 
 Mit **F11** wechselst du zwischen Fenster und Vollbild. Unter **Esc → Grafik und Leistung** wählst du eines von sechs Profilen von Niedrig bis Ultra+. Setze einzelne Änderungen mit **Standard** zurück oder wähle **Profil zurücksetzen** für das gesamte Profil.
 

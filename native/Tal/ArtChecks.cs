@@ -557,6 +557,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von FoliageChecks
     }  // ↳ Ende von FoliageChecks
 
+    void BranchSockets(Node3D autumn,Node3D summer){  // ↳ Verfolgt Stiel und Zweig anhand der tatsächlich gespeicherten Zuordnung.
+        var branch=new FruitTree{Fruit=4,BoughMemory=2|(1<<9)};  // ↳ Unterschiedliche Lastdauer am ersten und vierten Ansatz.
+        OrchardTree.BendBranches(autumn,branch);  // ↳ Die Sommerkrone teilt die Geometrie, aber nicht die Belastung.
+        var wood=autumn.GetNode<MeshInstance3D>("Äste");  // ↳ Die Astspitzen tragen alle sechs möglichen Ansätze.
+        using var data=wood.Mesh.SurfaceGetArrays(0);  // ↳ Prüft die an den Grafiktreiber übergebenen Werte.
+        var arms=data[(int)Mesh.ArrayType.TexUV2].AsVector2Array();  // ↳ Nummer und Hebel der tragenden Teilfläche.
+        var points=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Unverformte Ausgangslage des Ansatzpunkts.
+        Must(arms.Length==points.Length&&arms.Any(a=>a==Vector2.Zero),"Stamm ohne Fruchtlast");  // ↳ Der Stamm darf nicht zusammen mit der Frucht einsinken.
+        var fruit=autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh;  // ↳ Diese vier Früchte hängen an den ersten vier Ästen.
+        for(int i=0;i<FruitTree.Spurs;i++){  // ↳ Einschließlich der beiden unbelasteten Zweige prüfen.
+            var origin=OrchardTree.Socket(2,i,wood.Scale).Origin;  // ↳ Die gezeigte Variante besitzt eigene Stielpunkte.
+            var set=Enumerable.Range(0,points.Length).Where(p=>arms[p].X==i+1).ToArray();  // ↳ Nur die Flächen am jeweiligen Ansatz vergleichen.
+            Must(set.Any(p=>arms[p].Y<.01f)&&set.Any(p=>arms[p].Y>.998f&&(points[p]*wood.Scale).DistanceTo(origin)<.02f),"Asthebel "+i);  // ↳ Geschlossener Ansatz und voller Ausschlag am Stiel.
+            if(i<fruit.InstanceCount&&DisplayServer.GetName()!="headless")  // ↳ Die leere Grafikausgabe speichert keine Instanzfarben.
+                Must(Mathf.RoundToInt(fruit.GetInstanceCustomData(i).A*8)==i+1,"Stiel am richtigen Zweig");  // ↳ Verhindert getrenntes Absinken von Frucht und Zweig.
+        }  // ↳ Ende der sechs Ansätze.
+        Must(branch.BoughBendMm(0)==79&&branch.BoughBendMm(3)==72&&branch.BoughBendMm(4)==0,"Nachbaräste unabhängig");  // ↳ Die beiden freien Zweige hängen nicht durch.
+        if(DisplayServer.GetName()!="headless"){  // ↳ Nur auf einem aktiven Grafikgerät die Instanzwerte lesen.
+            foreach(var part in autumn.GetChildren().OfType<GeometryInstance3D>()){  // ↳ Holz, Krone und Frucht verwenden dieselbe Restbiegung.
+                Must(part.GetInstanceShaderParameter("lower_bend").AsVector3().IsEqualApprox(new(.014f,0,0))&&  // ↳ Erster Zweig über zwei Nächte.
+                    part.GetInstanceShaderParameter("upper_bend").AsVector3().IsEqualApprox(new(.007f,0,0)),"Restbiegung am Modell");  // ↳ Vierter Zweig über eine Nacht.
+            }  // ↳ Ende der Modellteile.
+            Must(summer.GetNode<MeshInstance3D>("Äste").GetInstanceShaderParameter("lower_bend").AsVector3()==Vector3.Zero,"Zweiter Baum bleibt unbelastet");  // ↳ Keine Änderung der gemeinsamen Materialvorlage.
+        }  // ↳ Ende der zusätzlichen Grafikprobe.
+        GD.Print("OK ASTLAST 3D · Sechs feste Fruchtansätze, 79 und 72 mm an zwei tragenden Zweigen, freie Spitzen und Stamm ohne Last");  // ↳ Die zusätzliche Geräteprobe ist separat zu belegen.
+    }  // ↳ Ende der Lastprobe.
+
     void SpecimenChecks()  // ↳ Definiert die Aktion SpecimenChecks
     {  // ↳ Beginn von SpecimenChecks
         var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
@@ -639,6 +666,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             if(DisplayServer.GetName()!="headless")  // ↳ Prüft „Fruchtinstanz versetzt“, falls DisplayServer.GetName()!="headless"
                 Must(apples.GetInstanceTransform(i).IsEqualApprox(anchor),"Fruchtinstanz versetzt");  // ↳ Prüft „Fruchtinstanz versetzt“
         }  // ↳ Ende von Zählschleife
+        BranchSockets(autumn,summer);  // ↳ Erst mit fest zugeordneten Ansätzen die Biegung der Zweige prüfen.
         GD.Print("OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen");  // ↳ Gibt "OK FRUCHTANSÄTZE · Erdbeere,… aus
         Must(Wood(spring).Mesh==Wood(summer).Mesh&&Wood(spring).MaterialOverride!=Wood(summer).MaterialOverride,"Dickenwachstum");  // ↳ Prüft „Dickenwachstum“
         foreach(var tree in new[]{summer,winter,cut,spring,autumn})tree.Free();  // ↳ Verarbeitet jedes tree aus new[]{summer,winter,cut,spring,autumn}
@@ -704,7 +732,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // leaves cover a two-centimetre sample just once in either LOD.
         public (int plants,int close,int far) Coverage(){  // ↳ Definiert Coverage mit Rückgabetyp (int plants,int close,int far)
             // Chive tubes and lavender blades share the stem channel.
-            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "lavender"=>0,_=>1};  // ↳ Initialisiert tissue mit den passenden Fall für habit
+            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "leek" or "lavender"=>0,_=>1};  // ↳ Auch die Blätter des Lauchs aus der Schnittlauchform liegen im Stielkanal.
             int Covered(List<int> indices){  // ↳ Definiert die lokale Funktion Covered
                 var mask=new bool[10000];  // ↳ Initialisiert mask mit new bool[10000]
                 Vector2 Point(int index)=>new(positions[index].X*50+49.5f,positions[index].Z*50+49.5f);  // ↳ Definiert die lokale Funktion Point

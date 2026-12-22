@@ -50,7 +50,7 @@ public static class SeedSoilTests  // ↳ Bündelt die Proben der Bodentemperatu
         Check(SeedDepth.Known.Count==beds.Count&&beds.All(k=>SeedDepth.Of(k) is {} d&&d.Crop==k&&d.Depth is >=1 and <=SeedDepth.Deepest&&  // ↳ Tiefe in ganzen Zentimetern.
             d.Germ is >=SeedDepth.Coldest and <=SeedDepth.Warmest&&Valley.Atlas.Sources.ContainsKey(d.Source)&&d.Basis!="")&&  // ↳ Keimgrenze mit Beleg und Grundlage.
             SeedDepth.Of("apple")==null&&SeedDepth.Of("")==null,"Jede Beetkultur mit Tiefe, Keimgrenze und Beleg");  // ↳ Bäume und leere Wahl ohne Saattiefe.
-        Check(warm.SetEquals(["tomato","pumpkin","sunflower","bean","zucchini","basil","cucumber","watermelon","paprika","chili"])&&beds.All(k=>SeedDepth.Of(k)!.Value.Chilling==warm.Contains(k)),"Wärmekeimer");  // ↳ Genau die Sommerkulturen, seit BP-035.03 auch Paprika und Chili.
+        Check(warm.SetEquals(["tomato","pumpkin","sunflower","bean","zucchini","basil","cucumber","watermelon","paprika","chili","zinnia","aubergine"])&&beds.All(k=>SeedDepth.Of(k)!.Value.Chilling==warm.Contains(k)),"Wärmekeimer");  // ↳ Genau die Sommerkulturen, seit BP-035.03 auch Paprika und Chili, seit BP-035.04 die Zinnie und seit BP-035.55 die Aubergine.
         Check(SeedDepth.Of("tomato") is {Depth:1,Germ:10}&&SeedDepth.Of("bean") is {Depth:3,Germ:16}&&SeedDepth.Of("basil") is {Depth:1,Germ:16}&&  // ↳ Stichproben aus der Tabelle.
             SeedDepth.Of("radish") is {Depth:2,Germ:4}&&SeedDepth.Of("lettuce") is {Germ:2}&&SeedDepth.Of("garlic") is {Depth:5,Germ:0},"Werte aus der Tabelle");  // ↳ Fahrenheit-Werte der Belege in Grad Celsius.
         Check(SoilDay.Degrees(46)=="4,6 °C"&&SoilDay.Degrees(-5)=="-0,5 °C"&&SoilDay.Degrees(160)=="16,0 °C"&&SoilDay.Tenths(4.56f)==46&&SoilDay.Tenths(-.04f)==0,"Zehntelgrad");  // ↳ Anzeige mit Komma.
@@ -133,7 +133,7 @@ public static class SeedSoilTests  // ↳ Bündelt die Proben der Bodentemperatu
         v=Reload(v);  // ↳ Speicherstand mit zwei Messungen.
         Check(v.SoilLog!.Log.Count==2&&v.SoilLog.Log[0]==cold&&v.SoilLog.Log[1]==noon,"Messungen nach dem Laden");  // ↳ Einträge unverändert.
         Check(v.Finish().Ok&&Plan(v,bed,"tomato") is {Verdict:SoilVerdict.Stale,Facts:"Zuletzt an Tag 1 gemessen.",Advice:"Morgens vor 9 Uhr am Beet messen."},"Veraltete Messung");  // ↳ Neuer Tag, neue Messung.
-        Check(Plan(v,bed,"radish") is {Verdict:SoilVerdict.Hardy,Facts:"Radieschen verträgt kühlen Boden ohne Kälte.",Advice:"Keine Messung nötig.",Cold:false},"Kältefeste Kultur");  // ↳ Nur Auskunft.
+        Check(Plan(v,bed,"radish") is {Verdict:SoilVerdict.Hardy,Facts:"Radieschen verträgt kühlen Boden.",Advice:"Keine Messung nötig.",Cold:false},"Kältefeste Kultur");  // ↳ Nur Auskunft.
 
         // Gewächshaus: Glas schützt die Keimung, dort gibt es weder Messung noch Kälte durch den Boden.
         Check(v.Build("glass",new(4,4)).Ok,"Gewächshaus");Work(v,Result.Yes(""));  // ↳ Baut ein Gewächshausbeet.

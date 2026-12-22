@@ -58,6 +58,37 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return living>0;  // ↳ Liefert living>0
     }  // ↳ Ende von ValidShoots
 
+    public static bool LastShoot(PlantHistory history){  // ↳ Nur den letzten schwer verletzten Trieb für eine Ausnahme zulassen.
+        if(history.Shoots is not {} data)return false;  // ↳ Vor der ersten Beobachtung gilt immer Mindesternte.
+        int alive=0;  // ↳ Alle Pflanzstellen zählen, ohne eine weitere Liste anzulegen.
+        for(int i=0;i<data.Length/4;i++){  // ↳ Erst nach der Formprüfung des Rasters lesen.
+            var shoot=Shoot.Read(data,i);  // ↳ Dieselben Einzelwerte wie in der Bestandsansicht.
+            if(shoot.Dead)continue;  // ↳ Noch nicht zersetzte Pflanzenreste zählen nicht als lebende Pflanze.
+            if(shoot.Necrosis<90||++alive>1)return false;  // ↳ Auch eine weitere lebende Pflanze erhält den normalen Schutz.
+        }  // ↳ Tote Pflanzen haben keinen Anspruch auf eine fiktive Ernte.
+        return alive==1;  // ↳ Ein leerer Bestand erhält nie eine Freigabe.
+    }  // ↳ Ende der Prüfung auf die letzte geschädigte Pflanze.
+    public string? LossBlock(Tile bed){  // ↳ Schutzbedingungen vor der Bestätigung und noch einmal vor der Nachtabrechnung prüfen.
+        if(F.Find(bed.Id)!=bed||By(bed.Id) is not {Owner:0,Grows:true}||bed.Crop==""||bed.Ready)return "Nur eigene unreife Kulturen.";  // ↳ Keine reife Ware oder Teilernte verlieren.
+        if(Nature.Damage!=3||History(bed) is not {} history||!LastShoot(history))return "Nur bei stärksten Schäden und einer letzten Pflanze mit mindestens 90 Gewebeschaden.";  // ↳ Einzelne leichtere Schäden reichen nicht.
+        if(!DealIntact||ContractFor(bed.Crop)!=null)return "Liefervertrag schützt diese Kultur.";  // ↳ Auch zukünftige Abholungen ohne bereits reservierte Ware schützen.
+        if(Covered(bed))return "Die Ernteversicherung schützt diesen Bestand.";  // ↳ Ohne spätere Ernte darf kein versicherter Fall vorweggenommen werden.
+        if(Diary.Trials?.OpenAt(bed.Id)!=null)return "Laufenden Beetvergleich zuerst beenden.";  // ↳ Ein laufender Versuch braucht seine Ernte.
+        if(CrossProtected(bed))return "Bestäubte Mutter für die Saat erhalten.";  // ↳ Keine beauftragte Kreuzung aufgeben.
+        if(S.People.Any(a=>a.Jobs.Any(j=>j.Id==bed.Id))||AssignedWorker(bed.Id)!=null)return "Zuerst die Arbeit am Beet abschließen.";  // ↳ Auch bei einer Schicht über Mitternacht bleibt das Auftragsziel erhalten.
+        return null;  // ↳ Die tatsächliche Schädigung wird erst in der Nacht festgestellt.
+    }  // ↳ Ende der Schutzregeln.
+    public Result PermitLoss(Tile bed,PlantHistory expected,int day,bool allow){  // ↳ Freigabe ausdrücklich erteilen oder vor der Nacht zurücknehmen.
+        if(F.Find(bed.Id)!=bed||History(bed) is not {} history||history!=expected||day!=F.Day||allow==(history.LossDay!=0))return Result.No("Bitte den aktuellen Bestand erneut prüfen.");  // ↳ Keine alte Zusage nach Laden, erneutem Säen oder Tageswechsel anwenden.
+        if(allow&&LossBlock(bed) is {} reason)return Result.No(reason);  // ↳ Die Rücknahme bleibt auch bei einer neuen Zusage möglich.
+        history.LossDay=allow?day:0;Revision++;  // ↳ Noch keine Pflanze oder Ware entfernen.
+        return Result.Yes(allow?"Nur diese Nacht kann auch die letzte Pflanze absterben.":"Mindesternte wieder geschützt.");  // ↳ Die ausdrückliche Wahl bestätigen.
+    }  // ↳ Ende der einmaligen Einwilligung.
+    void GuardLastShoots(){  // ↳ Vor Schichtende und Vertragsabrechnung noch alle heutigen Bindungen berücksichtigen.
+        if(Diary.Nature is not {} book)return;  // ↳ Ältere Höfe benötigen keinen neuen Speicher.
+        foreach(var (id,r) in book.Beds)if(r.LossDay!=0&&(r.LossDay!=F.Day||F.Find(id) is not {} bed||LossBlock(bed)!=null))r.LossDay=0;  // ↳ Nachträgliche Bindung schlägt frühere Einwilligung.
+    }  // ↳ Ende der letzten Vertragsprüfung.
+
     // Snapshot the common stand before changing any cell. Material returned
     // by a dead plant is recycled at the next soil update.
     int DevelopShoots(Tile t,PlantHistory history,BedSample input,int damage)  // ↳ Definiert DevelopShoots mit Rückgabetyp int
@@ -67,6 +98,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var data=history.Shoots??=new byte[4*count];  // ↳ Initialisiert data mit history.Shoots??=new byte[4*count]
         var site=By(t.Id)!;  // ↳ Initialisiert site mit By(t.Id)!
         int hardy=Min(count-1,(int)(Wind.Noise(S.Seed,t.Id,history.Started)*count));  // ↳ Initialisiert hardy mit Min(count-1,(int)(Wind.Noise(S.Seed,t.Id…
+        if(Shoot.Read(data,hardy).Dead)hardy=Enumerable.Range(0,count).First(i=>!Shoot.Read(data,i).Dead);  // ↳ Bei einem älteren Raster mit anderer Platzfolge bleibt ein lebender Trieb geschützt.
         int added=0;  // ↳ Initialisiert added mit 0
         Dictionary<Cell,(LocalClimate air,LocalWind blow)> conditions=[];  // ↳ Initialisiert conditions mit []
         // Every plant meets the air of its own square metre at crown height.
@@ -103,16 +135,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             float target=91+19*gene+Min(6,micro.SunHours*.43f)+ground.Humus*.02f+(edge?1.7f:0)  // ↳ Initialisiert target mit 91+19*gene+Min(6,micro.SunHours*.43f)…
                 -stress*.21f-injured*.21f-.74f*pressure+(history.SeedGrade-1)*2;  // ↳ Ergänzt den Wert für target
             int growth=Clamp((int)Round(old.Height*.61f+target*.39f),42,124);  // ↳ Initialisiert growth mit Clamp((int)Round(old.Height*.61f+target*…
-            // Keep at least one productive crown. No booked fruit or seed
-            // disappears. Even the strongest rule preserves the basic harvest.
-            bool severe=Nature.Damage==3&&!t.Ready&&i!=hardy&&injured>=90&&stress>=86&&  // ↳ Initialisiert severe mit Nature.Damage==3&&!t.Ready&&i!…
+            bool severe=Nature.Damage==3&&!t.Ready&&(i!=hardy||history.LossDay==F.Day)&&injured>=90&&stress>=86&&  // ↳ Nur die bestätigte Ausnahme hebt den bisherigen Schutz des robusten Triebs auf.
                 (history.WaterDeficit>=5||history.StormDays>=3||history.Infection>=94);  // ↳ Ergänzt den Wert für severe
             if(severe){  // ↳ Führt den Zweig aus, wenn severe
                 new Shoot(growth,100,100,1).Store(data,i);  // ↳ Ruft Store auf
                 dead++;added++;  // ↳ Erhöht dead um eins
             }else new Shoot(growth,stress,injured,0).Store(data,i);  // ↳ Ende von Bedingung severe
         }  // ↳ Ende von Zählschleife
-        if(added>0)F.Log.Events.Add($"Beet {t.Id} · {added} Pflanzen abgestorben. Ursache und verbleibende Ernte unter Vegetation → Bestand.");  // ↳ Ergänzt $"Beet {t.Id} · {added} Pflanzen… in F.Log.Events, falls added>0
+        history.LossDay=0;  // ↳ Die Erlaubnis endet auch nach einer erholsamen Nacht.
+        if(dead==count){  // ↳ Ein vollständig abgestorbener Satz darf keine fiktive Mindesternte liefern.
+            for(int i=0;i<count;i++){  // ↳ Bereits abgebaute Anteile nicht erneut in den Boden eintragen.
+                var root=RootLocation(t,i);int remaining=100-Shoot.Read(data,i).Decay;  // ↳ Der Abbau folgt der tatsächlichen Pflanzstelle.
+                int at=(root.Inside?root:CentreOf(site)).Index;var land=LandMemory();  // ↳ Am selben Wurzelort bleiben die Reste liegen.
+                land.Litter[at]=ByteRange(land.Litter[at]+remaining/2);  // ↳ Frische Reste ergeben Streu und keinen sofortigen Humusbonus.
+            }  // ↳ Die Fläche bleibt als Beet erhalten.
+            F.Log.Events.Add($"Beet {t.Id} · {t.Definition.Name} vollständig abgestorben. Keine Ernte oder Saat. Das Beet ist wieder frei.");  // ↳ Auch am nächsten Morgen ist der Verlust erklärbar.
+        }else if(added>0)F.Log.Events.Add($"Beet {t.Id} · {(added==1?"1 Pflanze":$"{added} Pflanzen")} abgestorben. Ursache und verbleibende Ernte unter Vegetation → Bestand.");  // ↳ Ergänzt $"Beet {t.Id} · {added} Pflanzen… in F.Log.Events, falls added>0
         return dead;  // ↳ Liefert dead
     }  // ↳ Ende von DevelopShoots
 

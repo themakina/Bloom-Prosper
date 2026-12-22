@@ -145,6 +145,190 @@
       }
     },
     {
+      "id": "rezept.pflaumenkonfituere",
+      "name": "Pflaumenkonfitüre",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.plum",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.hauszwetschge"
+      ],
+      "source": "spiel",
+      "description": "Eine kleine Ernte Hauszwetschgen mit Fruchtstücken einkochen. Nach einer Nacht im kleinen Glas für das Café bereit.",
+      "cooking": {
+        "count": 2,
+        "nights": 1,
+        "cost": 2.25,
+        "price": 16.75,
+        "keep": 26,
+        "color": "912f52",
+        "preferred": "sort.hauszwetschge"
+      }
+    },
+    {
+      "id": "rezept.trockenpflaumen",
+      "name": "Trockenpflaumen",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.plum",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.mill",
+        "sort.hauszwetschge"
+      ],
+      "source": "spiel",
+      "description": "Zwetschgen waschen, entsteinen und drei Nächte trocknen. Im Weithalsglas bleiben sie lange für die Mühle vorrätig.",
+      "cooking": {
+        "count": 3,
+        "nights": 3,
+        "cost": 3.55,
+        "price": 26.5,
+        "keep": 54,
+        "color": "4a2632",
+        "preferred": "sort.hauszwetschge"
+      }
+    },
+    {
+      "id": "rezept.aprikosenmus",
+      "name": "Aprikosenmus",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.apricot",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.inn",
+        "sort.ungarischebeste"
+      ],
+      "source": "spiel",
+      "description": "Die kurzen Sommertage der Aprikosenernte nutzen. Reife Früchte der Ungarischen Besten zu einem Mus für das Gasthaus kochen.",
+      "cooking": {
+        "count": 3,
+        "nights": 1,
+        "cost": 2.4,
+        "price": 32.5,
+        "keep": 24,
+        "color": "e08b2c",
+        "preferred": "sort.ungarischebeste"
+      }
+    },
+    {
+      "id": "rezept.pfirsichkompott",
+      "name": "Pfirsichkompott",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.peach",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.market",
+        "sort.weinbergpfirsich"
+      ],
+      "source": "spiel",
+      "description": "Die roten Weinbergpfirsiche halbieren und im eigenen Saft einkochen. Schon zwei Früchte füllen ein Weithalsglas für den Markt.",
+      "cooking": {
+        "count": 2,
+        "nights": 1,
+        "cost": 2.25,
+        "price": 22.75,
+        "keep": 28,
+        "color": "dc785f",
+        "preferred": "sort.weinbergpfirsich"
+      }
+    },
+    {
+      "id": "rezept.granatapfelgelee",
+      "name": "Granatapfelgelee",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.pomegranate",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.granatapfel"
+      ],
+      "source": "spiel",
+      "description": "Den Saft der Granatäpfel aus den Kernen gewinnen und zwei Nächte zu rubinrotem Gelee für das Café einkochen.",
+      "cooking": {
+        "count": 2,
+        "nights": 2,
+        "cost": 3.1,
+        "price": 32.5,
+        "keep": 45,
+        "color": "9c2137",
+        "preferred": "sort.granatapfel"
+      }
+    },
+    {
+      "id": "rezept.aprikosenkonfituere",
+      "name": "Aprikosenkonfitüre",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.apricot",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.ungarischebeste"
+      ],
+      "source": "spiel",
+      "description": "Reife Aprikosen über Nacht zu leuchtender Konfitüre einkochen. Rettet die druckempfindliche Ernte, die frisch nur wenige Tage hält.",
+      "cooking": {
+        "count": 3,
+        "nights": 1,
+        "cost": 2.8,
+        "price": 31.9,
+        "keep": 40,
+        "color": "e8912e",
+        "preferred": "sort.ungarischebeste"
+      }
+    },
+    {
+      "id": "rezept.birnenkompott",
+      "name": "Birnenkompott",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.pear",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.mill",
+        "sort.williamschrist"
+      ],
+      "source": "spiel",
+      "description": "Reife Williams-Christ-Birnen schälen, vierteln und über Nacht einkochen. Rettet die saftige Sommerernte, die frisch nur wenige Tage hält.",
+      "cooking": {
+        "count": 2,
+        "nights": 1,
+        "cost": 2.1,
+        "price": 24.9,
+        "keep": 30,
+        "color": "e2cf8a",
+        "preferred": "sort.williamschrist"
+      }
+    },
+    {
+      "id": "rezept.kirschkonfituere",
+      "name": "Kirschkonfitüre",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.cherry",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.lapins"
+      ],
+      "source": "spiel",
+      "description": "Entsteinte Süßkirschen über Nacht zu dunkelroter Konfitüre einkochen. Hält die kurze Kirschernte bis in den Herbst.",
+      "cooking": {
+        "count": 3,
+        "nights": 1,
+        "cost": 2.9,
+        "price": 33.9,
+        "keep": 40,
+        "color": "7d1a2c",
+        "preferred": "sort.lapins"
+      }
+    },
+    {
       "id": "rezept.garn",
       "name": "Wolle verspinnen",
       "section": "Textil",

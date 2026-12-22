@@ -45,11 +45,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(h.Goal!=null){  // ↳ Die Auswahl lässt sich unabhängig von allen anderen Hinweisen lösen.
             Button(185,643,302,50,h.GoalHidden?"Hinweis anzeigen":"Hinweis ausblenden",()=>Prefs(V.HelpState with{GoalHidden=!h.GoalHidden}),size:17,control:"Zielhinweis wechseln");  // ↳ Der Zugriff bleibt im Menü erhalten.
             Button(503,643,292,50,"Vorhaben abwählen",()=>Prefs(V.HelpState with{Goal=null,GoalHidden=false}),size:17,control:"Ziel lösen");  // ↳ Lässt Betrieb und Anbau unberührt.
+            if(!h.GoalHidden)Button(811,643,276,50,"Frei spielen",PauseGoal,size:17,control:"Vorhaben pausieren",advice:"Blendet das Vorhaben aus und kehrt zum Hof zurück. Die Wahl bleibt gespeichert.");  // ↳ Überlässt der Person die Wahl zwischen Pause und dauerhaftem Lösen.
         }  // ↳ Ende der freiwilligen Auswahl.
         if(V.StoryOn&&(h.Goal=="story"||!V.StoryFinished))  // ↳ Die Talgeschichte steht neben den drei Karten, solange sie Kapitel hat.
-            Button(811,643,276,50,h.Goal=="story"?"Zur Talgeschichte":"Talgeschichte anheften",()=>PickGoal("story"),size:17,control:"Ziel wählen story",advice:V.StoryLine());  // ↳ Heftet an und öffnet die Kapitel.
+            Button(185,700,302,40,h.Goal=="story"?"Zur Talgeschichte":"Talgeschichte anheften",()=>PickGoal("story"),size:17,control:"Ziel wählen story",advice:V.StoryLine());  // ↳ Heftet an und öffnet die Kapitel, unter der Zeile mit „Frei spielen“.
+        if(DueToday>0){  // ↳ Der Hinweis bleibt auch beim Wechsel des Vorhabens sichtbar und berücksichtigt Küche und Stall.
+            T($"Heute fällig   ·   {DueToday} Stück",185,747,760,19,Rust,false,true);  // ↳ Zählt die Waren aus derselben Quelle wie der Betrieb.
+            Button(1103,722,312,47,"Im Betrieb prüfen",()=>App.Open("farm"),size:17,control:"Vorhaben Frist");  // ↳ Die Prüfung löst keinen Verkauf aus und ändert das Vorhaben nicht.
+        }else if(h.Goal is {} goal)T(h.GoalHidden?GoalTitle(goal)+" bleibt gespeichert. Wähle „Wieder anheften“, um weiterzumachen.":"Mit „Frei spielen“ pausierst du dein Vorhaben. Unter „Mehr → Möglichkeiten“ findest du es wieder.",185,747,1228,17,Fade);  // ↳ Zeigt den Rückweg auch nach einer längeren Pause.
         Button(1103,643,312,50,"Zurück zum Hof",()=>App.Open(""),size:17,control:"Ziele schließen");  // ↳ Freies Spielen bleibt ohne Entscheidung möglich.
     }  // ↳ Ende der Vorhabenauswahl.
+    void PauseGoal(){  // ↳ Kehrt ohne Auftrag zum freien Hof zurück, auch wenn schon vor dem Hofaufbau ein Ziel gewählt war.
+        settled=false;  // ↳ Schließt die Karte zum erfolgreichen Aufbau.
+        if(V.HelpState is {Goal:not null,GoalHidden:false} h)Prefs(h with{GoalHidden=true});  // ↳ Nur die Markierung pausiert. Lernweg, Warnungen und Hofpost bleiben erhalten.
+        App.Open("");  // ↳ Verlässt das Menü ohne Werkzeugwechsel.
+    }  // ↳ Ende der freiwilligen Pause.
     void ResetJourney(){choosingGoal=journey=noticeSettings=false;reading=null;choices=[];}  // ↳ Definiert die Aktion ResetJourney
     internal string GoalTip(string key)=>key switch{  // ↳ Die Hinweiszeile berechnet weder Lieferwege noch Versuchslisten.
         "trial" when V.Diary.Trials?.Runs.Any(IsPeaStudy)==true=>"Erbsen beobachten",  // ↳ Führt zum bereits laufenden Vergleich zurück.
@@ -236,7 +246,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);  // ↳ Sonst gilt die Bedingung note.Path!=""
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung reading is {} note
-        LinkButton(730,103,202,45,choosingGoal?"Möglichkeiten":"Eigene Vorhaben",()=>{choosingGoal=!choosingGoal;noticeSettings=false;},size:17,control:"Vorhaben wechseln");  // ↳ Die bisherige Übersicht behält ihre Auswahl beim Reiterwechsel.
+        LinkButton(730,103,202,45,choosingGoal?"Möglichkeiten":V.HelpState.GoalHidden?"Vorhaben pausiert":"Eigene Vorhaben",()=>{choosingGoal=!choosingGoal;noticeSettings=false;},size:17,control:"Vorhaben wechseln");  // ↳ Die bisherige Übersicht behält ihre Auswahl beim Reiterwechsel.
         LinkButton(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));  // ↳ Ruft LinkButton auf
         LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>{choosingGoal=false;noticeSettings=!noticeSettings;},size:17);  // ↳ Ruft LinkButton auf
         if(choosingGoal){GoalChoices();return;}  // ↳ Kein Eingabeziel der darunterliegenden Liste bleibt aktiv.
@@ -255,13 +265,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung noticeSettings
         SearchField("journey.find",178,192,456,journeyQuery,s=>{journeyQuery=s;journeyPage=0;},"Funktion, Gebäude, Voraussetzung");  // ↳ Ruft SearchField auf
         Choice("journey.area",651,193,338,groupNames,journeyGroup,n=>{journeyGroup=n;journeyPage=0;},"Nach Tätigkeit eingrenzen.");  // ↳ Ruft Choice auf
-        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu"],journeyFilter,  // ↳ Ruft Choice auf
+        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu","Ohne Vorschau"],journeyFilter,  // ↳ Ruft Choice auf
             n=>{journeyFilter=n;journeyPage=0;},"Bekannte Möglichkeiten können zeitweise gesperrt sein.");  // ↳ Übergibt n=>{journeyFilter=n;journeyPage=0;}
         var tokens=DiscoverySearch.Prepare(journeyQuery);  // ↳ Initialisiert tokens mit DiscoverySearch.Prepare(journeyQuery)
         bool Included(Opportunity e){  // ↳ Definiert die lokale Funktion Included
             if(journeyGroup!=0&&journeyGroup!=(int)e.Area+1)return false;  // ↳ Liefert false, falls journeyGroup!=0&&journeyGroup!=(int)e…
             if(tokens.Length>0&&DiscoverySearch.Rank(DiscoverySearch.Normalize(e.Title),  // ↳ Liefert false, falls tokens.Length>0&&DiscoverySearch.Rank…
                 DiscoverySearch.Normalize(e.Title+" "+e.Reason+" "+e.Detail+" "+e.Block+" "+Explanation.All[e.Key].Index+" "+Glossary.Keywords(e.Key)),tokens)<0)return false;  // ↳ Übergibt DiscoverySearch.Normalize(e.Title+" "+e…
+            if(journeyFilter==12)return !e.Planned&&(e.Ready||V.Discovery(e)!="Unbekannt");  // ↳ Vertraute Einträge bleiben auch bei zeitweiligen Sperren sichtbar.
             return journeyFilter switch{1=>e.Ready,2=>!e.Ready&&!e.Planned,3=>Unread(e.Key),4=>e.Planned,5=>!V.HelpState.Read.Contains(e.Key),6=>V.HelpState.Stars.Contains(e.Key),7=>V.HelpState.Read.Contains(e.Key),8=>V.Discovery(e)=="Unbekannt",9=>S.Guide?.Learned.Contains(e.Key)==true,10=>V.HelpState.Library?.Opened.Contains(e.Key)==true,11=>V.Discovery(e)=="Neu für dich",_=>true};  // ↳ Liefert den passenden Fall für journeyFilter
         }  // ↳ Ende von Included
         var rows=choices.Where(Included).ToArray();  // ↳ Initialisiert rows mit ein Array aus choices.Where(Included)

@@ -42,7 +42,7 @@ static class HouseFinishTests  // ↳ BP-018.07 betrifft zunächst nur die feste
         Check(SiteMark.MaxLength==24&&SiteMark.Canonical(limit)==limit,"24 Zeichen einschließlich Keimling");  // ↳ Ein gültiges Zeichenpaar am Ende nicht abschneiden.
         foreach(string input in new[]{"","   ","A|B","A\nB","A\tB","A\u2028B","A\u2029B","A\u202eB","A\u200bB","A\ud800","B\udfff",limit+"z"})  // ↳ Leere Texte, Trenner, unsichtbare Steuerung, defekte Zeichenpaare und Überlänge.
             Check(SiteMark.Canonical(input)==null&&!v.SetMark(v.Home,-1,input,0,circle,null).Ok,"Ungültiger Objektname");  // ↳ Vor dem Speichern ablehnen statt still umzudeuten.
-        foreach(var (site,part) in new[]{(v.Market,-1),(v.Market with{Owner=0},-1),(v.Home,0),(v.Well,1),(First(),-2),(First(),3)})  // ↳ Nur die eigene Terrasse hat Schirm und zwei Stühle.
+        foreach(var (site,part) in new[]{(v.Market,-1),(v.Market with{Owner=0},-1),(v.Home,0),(v.Well,1),(First(),-2),(First(),ChairFinish.Last+1)})  // ↳ Nur die eigene Terrasse hat Schirm und zwei Stühle.
             Check(!v.SetMark(site,part,"Abendrot",0,circle,null).Ok,"Fremdes oder nicht vorhandenes Ziel");  // ↳ Auch das Fälschen der übergebenen Eigentümernummer darf nicht helfen.
         Check(!v.SetMark(v.Home,-1,"Haus",-1,circle,null).Ok&&!v.SetMark(v.Home,-1,"Haus",0x1000000,circle,null).Ok&&  // ↳ Beide Grenzen des RGB-Bereichs überschreiten.
             !v.SetMark(v.Home,-1,"Haus",0,(MarkShape)99,null).Ok&&revision==v.Revision&&blank.SequenceEqual(ValleyStore.Encode(v)),"Ablehnungen ohne Wirkung");  // ↳ Eine unbekannte Form erhält kein Ersatzsymbol.
@@ -85,7 +85,28 @@ static class HouseFinishTests  // ↳ BP-018.07 betrifft zunächst nur die feste
             parts.All(m=>v.MarkOf(id,m.Part)==null)&&!v.RemoveMark(prior,-1,parts[0]).Ok,"Abgebautes Objekt samt Teilen entfernt");  // ↳ Ein alter Löschauftrag kann keine gleichnamige Nachbarterrasse treffen.
         Console.WriteLine("OK HOFKENNZEICHEN · 24 Unicode-Zeichen, alter Hof, Haus, Brunnen und zwei Terrassen · vier getrennte Ziele, Versetzen, Löschen, Abbau und Laden");  // ↳ Meldet ausschließlich bestandene Fachproben.
     }  // ↳ Ende der Prüfung von Objekt- und Teilkennzeichen.
-    public static void Run(){  // ↳ Führt Vorschau, Abrechnung und Wiederaufnahme zusammen aus.
+    static void Facade(){  // ↳ Zwei unterschiedliche Baustoffe und die Rahmen derselben Wand aus einer gemeinsamen Ausgangslage prüfen.
+        const HouseSide front=HouseSide.Eingang;  // ↳ Zwei gleich große Fenster, die Eingangstür zählt separat.
+        var v=Valley.Create(263);v.F.Money=500;int home=v.Home.Id,variant=v.AddressOf(v.Home).Finish;  // ↳ Originaltöne der bestätigten Hausvariante.
+        StainOffer Quote(FacadePart part,WoodTone tone,int? rgb=null)=>v.QuoteStain(home,front,tone,rgb,part);  // ↳ Dieselbe Preisrechnung wie im Objektfenster verwenden.
+        var before=ValleyStore.Encode(v);var trim=Quote(FacadePart.Rahmen,WoodTone.Gemischt,0x337744);  // ↳ Eine eigene Rahmenfarbe unabhängig von der Schalung wählen.
+        var plaster=Quote(FacadePart.Putz,WoodTone.Original);  // ↳ Der erste Materialwechsel schließt den Grundanstrich ein.
+        Check(trim is {Ready:true,Area:.71m,Litres:.1m,Price:1m,Cladding:0}&&plaster.Ready&&plaster.Price==12.54m+plaster.Area*4m,"Flächen des Fensterrahmens und abweichender Wandbelag");  // ↳ Die Nennfläche enthält keinen Glaspreis.
+        Check(!v.ApplyStain(plaster with{Cladding=0}).Ok&&!v.ApplyStain(trim with{Part=FacadePart.Holz}).Ok&&!Quote((FacadePart)33,WoodTone.Fjord).Ready&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau, verändertes Material und unterdrückte Kosten");  // ↳ Keine Vorabbuchung.
+        Check(v.ApplyStain(trim).Ok&&!v.ApplyStain(plaster).Ok&&!v.ApplyStain(trim).Ok,"Vorherige Wandvorschau und Doppelauftrag gesperrt");  // ↳ Die Bemusterung hat sich seit der ursprünglichen Wahl geändert.
+        v=Reload(v);Check(v.HomeFinish.Frame(front)==0x337744&&v.HomeFinish.Wall(front)==FacadePart.Holz&&v.HomeFinish.At(front)==WoodTone.Original,"Nur Metallrahmen geladen");  // ↳ Die bisherige Holzstruktur bleibt erhalten.
+        var next=Quote(FacadePart.Putz,WoodTone.Gemischt,0x8cbeae);  // ↳ Freie Farbe am Putz.
+        v.F.Money=next.Price-.01m;Check(!v.ApplyStain(next).Ok,"Kasse nach Freigabe prüfen");v.F.Money=499;  // ↳ Ein Cent reicht als Unterschied.
+        Check(v.ApplyStain(next).Ok,"Verputzen mit freiem Anstrich");v=Reload(v);  // ↳ Bezahlter Belag über den Spielstand hinweg.
+        Check(v.HomeFinish.Frame(front)==0x337744&&v.HomeFinish.Sample(front,variant)==0x8cbeae&&v.HomeFinish.Wall(front)==FacadePart.Putz&&v.F.Money==499-next.Price,"Beide Anstriche und genau eine Umkleidung");  // ↳ Der Rahmen bleibt getrennt.
+        foreach(var side in Enum.GetValues<HouseSide>().Where(s=>s!=front))Check(v.HomeFinish.Frame(side)==HouseFinish.Graphite&&v.HomeFinish.Wall(side)==FacadePart.Holz&&v.HomeFinish.At(side)==WoodTone.Original,"Nachbarseite unverändert");  // ↳ Auch die gegenüberliegende Wand bleibt unverändert.
+        Check(Quote(FacadePart.Putz,WoodTone.Kreide) is {Price:12.54m,Cladding:0}&&!Quote(FacadePart.Putz,WoodTone.Gemischt,0x8cbeae).Ready,"Reiner Anstrich ohne erneutes Verputzen");  // ↳ Körper und Material im Angebot abgleichen.
+        Invalid(v,v.HomeFinish with{Plaster=16});Invalid(v,v.HomeFinish with{LeftTrim=0x1000000});Invalid(v,v.HomeFinish with{BackTrim=HouseFinish.Graphite});  // ↳ Unzulässige Belagbits, Farbe und nichtkanonische Rahmendaten.
+        Check(v.ApplyStain(Quote(FacadePart.Holz,WoodTone.Original)).Ok&&v.HomeFinish.Frame(front)==0x337744&&v.ApplyStain(Quote(FacadePart.Rahmen,WoodTone.Original)).Ok&&Reload(v).S.Finish==null,"Zurücksetzen entfernt nur die jeweiligen Zusatzdaten");  // ↳ Die ursprüngliche Fassade braucht keine neue gespeicherte Kennung.
+        Console.WriteLine("OK HAUSTEILE · Rahmen 0,71 m² für 1,00 €, Putz, Holzwechsel, ein Cent zu wenig, alte Vorschau, drei unberührte Seiten, Ladegrenzen und Rückbau");  // ↳ Materialwechsel und Rahmen als eine zusammenhängende Abnahme.
+    }
+    public static void Run(){
+        Facade();  // ↳ Die zusätzlichen Oberflächen vor der herkömmlichen Lasur prüfen.
         ChairFinishTests.Run();  // ↳ Prüft auch die beiden Stühle im gemeinsamen Gestaltungswerkzeug.
         Transfer();  // ↳ Freie Mischungen ergänzen die bisherige Prüfung fester Farbfelder.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Nutzt einen tatsächlich früher gespeicherten Hof.

@@ -11,9 +11,13 @@ public partial class Landscape  // ↳ Die Spielwelt bestimmt die Fundorte unabh
     int flowerRevision,flowerPlots;  // ↳ Prüft die Besitzverhältnisse nur bei einer Änderung des Hofs.
     bool flowersDormant;  // ↳ Merkt sich die Winterruhe und den letzten Schneefall.
     readonly List<Transform3D> nextFlowers=[];  // ↳ Verwendet den Platz für die nächste Bodenprüfung wieder.
-    internal int DandelionCount=>rosettes?.Count??0;  // ↳ Zählt die tatsächlich freigegebenen Instanzen.
-    internal bool ShowsDandelion(Cell c)=>dandelions is {Visible:true}&&rosettes!=null&&rosettes.Poses.Any(p=>  // ↳ Vergleicht die Mittelpunkte der sichtbaren Rosetten mit dem gewählten Bodenmeter.
-        p.Origin.X==c.X+.5f&&p.Origin.Z==c.Z+.5f);  // ↳ Die Höhe des Geländes verändert die Auswahl auf der Karte nicht.
+    readonly List<Transform3D> nextHeads=[];  // ↳ Reife Köpfe nutzen eine zweite gemeinsame Geometrie statt eines Knotens pro Pflanze.
+    MultiMeshInstance3D? heads;  // ↳ Nur anlegen, wenn erstmals ein Samenstand sichtbar ist.
+    Cohort? headsBatch;  // ↳ Geometrie und Datenpuffer über die Tage behalten.
+    internal int DandelionCount=>(rosettes?.Count??0)+(headsBatch?.Count??0);  // ↳ Blüten und Samenstände nur einmal zählen.
+    internal bool ShowsHead(Cell c)=>heads is {Visible:true}&&headsBatch!=null&&headsBatch.Poses.Any(p=>p.Origin.X==c.X+.5f&&p.Origin.Z==c.Z+.5f);  // ↳ Sichtprüfung direkt am Instanzpuffer.
+    internal bool ShowsDandelion(Cell c)=>ShowsHead(c)||dandelions is {Visible:true}&&rosettes!=null&&rosettes.Poses.Any(p=>  // ↳ Beide Lebensphasen gehören zur selben Wildpflanze.
+        p.Origin.X==c.X+.5f&&p.Origin.Z==c.Z+.5f);  // ↳ Die Mitte des Wiesenmeters bleibt beim Wechsel gleich.
 
     static int OwnedPlots(Valley v){  // ↳ Beim Grundstückskauf kann eine bislang fremde Wiese ohne neuen Bewuchs zugänglich werden.
         int total=0;  // ↳ Der Hof kann zusätzliche Parzellen erwerben.
@@ -30,26 +34,29 @@ public partial class Landscape  // ↳ Die Spielwelt bestimmt die Fundorte unabh
     void RefreshDandelions(Valley v){  // ↳ Folgt dem Wechsel der Welt, den Änderungen der Erdoberfläche und der Vegetation.
         flowerMap=v.Map;flowerRevision=v.Revision;flowerPlots=OwnedPlots(v);  // ↳ Übernimmt Zugang und Grundbesitz vor dem Vergleich der Standorte.
         flowersDormant=v.F.Season==3||v.F.Weather=="snow";  // ↳ Erkennt auch das Ende der Blühpause beim nächsten Wetterwechsel.
-        nextFlowers.Clear();  // ↳ Auch die letzte geerntete Pflanze muss aus der Anzeige verschwinden.
+        nextFlowers.Clear();nextHeads.Clear();  // ↳ Auch die letzte geerntete Pflanze muss aus der Anzeige verschwinden.
         for(int z=-Border;z<Border;z++)for(int x=-Border;x<Border;x++){  // ↳ Behält beim erneuten Laden dieselbe Reihenfolge bei.
             if(!v.DandelionAt(new(x,z)))continue;  // ↳ Die einzige Auswahlregel stammt aus der Spielwelt.
             var at=new Vector3(x+.5f,(float)v.Elevation(x+.5,z+.5),z+.5f);  // ↳ Verankert den Wurzelhals auf der Geländediagonale.
             float size=.89f+.21f*Hash(x,z,v.S.Seed+413);  // ↳ Unterschiede im Wuchs bleiben über Tageswechsel erhalten.
             var basis=new Basis(Up,Tau*Hash(x,z,v.S.Seed+419)).Scaled(Vector3.One*size);  // ↳ Vermeidet gleich ausgerichtete Blütenstände.
-            nextFlowers.Add(new(basis,at));  // ↳ Mehrere Blüten gehören zu genau einer sammelbaren Pflanze.
+            (v.SeedHeadAt(new(x,z))?nextHeads:nextFlowers).Add(new(basis,at));  // ↳ Mehrere Blüten gehören zu genau einer sammelbaren Pflanze.
         }  // ↳ Alle aktuellen Standorte sind erfasst.
-        if(rosettes==null?nextFlowers.Count==0:nextFlowers.SequenceEqual(rosettes.Poses))return;  // ↳ Auch nach dem Gießen eines Nachbarbeets bleibt der Grafikpuffer unverändert.
-        if(rosettes==null){  // ↳ Erst beim ersten Fund wird die gemeinsame Geometrie benötigt.
-            var mesh=new MultiMesh{Mesh=DandelionModel().Bake(),TransformFormat=MultiMesh.TransformFormatEnum.Transform3D};  // ↳ Die Detailstufen teilen sich ihre Eckpunkte.
-            dandelions=new MultiMeshInstance3D{Name="Löwenzahn",Multimesh=mesh,MaterialOverride=layers[2].Finish,  // ↳ Das beidseitige Windmaterial erhält auch nahe der Kamera die vollständigen Blütenfarben.
-                ExtraCullMargin=.13f,CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided};  // ↳ Berücksichtigt den kleinen Ausschlag der Stiele im Wind.
-            rosettes=new(mesh);AddChild(dandelions);  // ↳ Dieser Knoten gehört zu keiner der ausgedünnten Grasgruppen.
-        }  // ↳ Beim Schnitt bleibt das Modell zur Wiederverwendung erhalten.
-        rosettes.Poses.Clear();rosettes.Poses.AddRange(nextFlowers);  // ↳ Ersetzt die bisherige Liste vollständig, auch beim letzten Schnitt.
-        rosettes.Upload();  // ↳ Lädt die neuen Positionen hoch und begrenzt die Anzeige auf die aktuelle Anzahl.
+        ShowHeads(nextFlowers,false,ref rosettes,ref dandelions);  // ↳ Blühende Rosetten gemeinsam übertragen.
+        ShowHeads(nextHeads,true,ref headsBatch,ref heads);  // ↳ Beim Mähen auch die letzte Pusteblume ausblenden.
     }  // ↳ Ende des Standortabgleichs.
-
-    static Geometry DandelionModel(){  // ↳ Bildet die gezähnten Grundblätter und blattlosen Einzelstiele einer Rosette.
+    void ShowHeads(List<Transform3D> places,bool ripe,ref Cohort? batch,ref MultiMeshInstance3D? model){  // ↳ Beide Wuchsformen teilen sich die Aktualisierungsregel.
+        if(batch==null?places.Count==0:places.SequenceEqual(batch.Poses))return;  // ↳ Keine erneute Übertragung bei gleichem Bestand.
+        if(batch==null){  // ↳ Erste sichtbare Pflanze dieser Art.
+            var mesh=new MultiMesh{Mesh=DandelionModel(ripe).Bake(),TransformFormat=MultiMesh.TransformFormatEnum.Transform3D};  // ↳ Alle Rosetten einer Phase teilen sich die Geometrie.
+            model=new MultiMeshInstance3D{Name=ripe?"Pusteblume":"Löwenzahn",Multimesh=mesh,MaterialOverride=layers[2].Finish,  // ↳ Dasselbe Pflanzenmaterial wie im Rasen.
+                ExtraCullMargin=.13f,CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided};  // ↳ Schmale Fäden auch von hinten sichtbar halten.
+            batch=new(mesh);AddChild(model);  // ↳ Puffer am bestehenden Landschaftsknoten anlegen.
+        }  // ↳ Ende der einmaligen Anlage.
+        batch.Poses.Clear();batch.Poses.AddRange(places);  // ↳ Nur die tatsächlich vorhandenen Pflanzen.
+        batch.Upload();  // ↳ Instanzzahl auch bei leerer Liste aktualisieren.
+    }  // ↳ Ende der Übertragung.
+    static Geometry DandelionModel(bool ripe){  // ↳ Blätter und Stängel bleiben in beiden Entwicklungsstufen gleich.
         var g=new Geometry();  // ↳ Blätter, Stiele, Hüllkelche und Blütenzungen teilen sich eine Oberfläche.
         ReadOnlySpan<float> widths=[.07f,.13f,.61f,.26f,.89f,.34f,1f,.42f,.92f,.51f,.82f,.48f,.05f];  // ↳ Wechselnde Breiten bilden tiefe Einschnitte und einen längeren Endlappen.
         for(int i=0;i<10;i++){  // ↳ Die inneren Blätter stehen steiler und sind kürzer.
@@ -70,11 +77,11 @@ public partial class Landscape  // ↳ Die Spielwelt bestimmt die Fundorte unabh
             int tip=g.Vertices.Count-2;  // ↳ Auf Abstand bleiben die beiden Hälften als einfache Lanzette sichtbar.
             g.Far(first+1,first+18,tip);g.Far(first+1,tip,first+20);  // ↳ Ersetzt die einzelnen Zähne in der Ferne.
         }  // ↳ Ende des Blattkranzes.
-        for(int i=0;i<3;i++)DandelionHead(g,Radial(i*2.22f)*(.049f+.037f*i)+Up*(.39f-.053f*i),.046f-.005f*i);  // ↳ Jeder Stiel trägt ein eigenes goldgelbes Körbchen.
+        for(int i=0;i<3;i++)DandelionHead(g,Radial(i*2.22f)*(.049f+.037f*i)+Up*(.39f-.053f*i),.046f-.005f*i,ripe);  // ↳ Jeder Stiel trägt zur Blüte ein Körbchen und danach einen weißen Samenstand.
         return g;  // ↳ Die Pflanze wird nur einmal aufgebaut.
     }  // ↳ Ende der Rosette.
 
-    static void DandelionHead(Geometry g,Vector3 head,float radius){  // ↳ Verbindet den grünen Schaft mit den äußeren und inneren Zungenblüten.
+    static void DandelionHead(Geometry g,Vector3 head,float radius,bool ripe){  // ↳ Verbindet den grünen Schaft mit dem jeweiligen Entwicklungsstadium.
         int stem=g.Vertices.Count;  // ↳ Jeder der acht Sektoren reicht von der Erde bis zur Hülle.
         for(int i=0;i<8;i++){  // ↳ Die Hüllblätter öffnen sich unmittelbar unter dem Blütenboden.
             var n=Radial(i*Tau/8);  // ↳ Die Oberflächennormale zeigt radial nach außen.
@@ -85,6 +92,22 @@ public partial class Landscape  // ↳ Die Spielwelt bestimmt die Fundorte unabh
             g.Quad(a,b,b+1,a+1);g.Quad(a+1,b+1,b+2,a+2);  // ↳ Lässt keinen freien Zwischenraum unter dem Blütenboden.
             g.Far(a,b,b+2);g.Far(a,b+2,a+2);  // ↳ Auch in der Fernansicht reicht der Stiel bis zur Blüte.
         }  // ↳ Ende des Schaftes.
+        if(ripe){  // ↳ Helle Schirmchen auf radialen Trägern anstelle gelber Blütenzungen.
+            var centre=head+Up*.018f;  // ↳ Die Kugel sitzt auf dem bisherigen Blütenboden.
+            for(int i=0;i<56;i++){  // ↳ Gleichmäßige Verteilung bis knapp unter den Äquator und um den Stiel.
+                float y=1-(i+.5f)*1.85f/56;  // ↳ Eine kleine Öffnung am Stiel aussparen.
+                var n=Radial(i*2.39996f)*Sqrt(1-y*y)+Up*y;  // ↳ Goldener Winkel für eine gleichmäßig lockere Kugel.
+                var side=n.Cross(Up).Normalized();var up=n.Cross(side);  // ↳ Schirmchen stehen quer zur Flugachse.
+                var tip=centre+n*radius;  // ↳ Außenring mit der bisherigen Kopfgröße.
+                var light=Tint(new Color("fffbe5"),1.1f,.15f);  // ↳ Helles Strohweiß statt deckender Vollkugel.
+                int a=g.Add(centre,n,Tint(new Color("998648"),.95f,.15f));  // ↳ Schmaler Träger am Fruchtboden.
+                g.Add(tip-side*.001f,n,light);g.Add(tip+side*.001f,n,light);g.Face(a,a+1,a+2);  // ↳ Ein dünner Faden je Samen.
+                int b=g.Add(tip+up*.009f,n,light);  // ↳ Dreieckiges Schirmchen mit Lücken zum Nachbarn.
+                g.Add(tip-up*.005f-side*.008f,n,light);g.Add(tip-up*.005f+side*.008f,n,light);  // ↳ Leicht aufgefächerte Ränder.
+                g.Face(b,b+1,b+2);g.Far(b,b+1,b+2);  // ↳ Auf Abstand nur die helle Hülle zeichnen.
+            }  // ↳ Ende der Samen.
+            return;  // ↳ Keine gleichzeitige gelbe Blüte.
+        }  // ↳ Ende der reifen Form.
         int heart=g.Add(head+Up*.018f,Up,Tint(new Color("ffac12"),1.12f,.15f));  // ↳ Oranger Mittelpunkt der noch kurzen inneren Zungen.
         for(int ring=0;ring<3;ring++){  // ↳ Die drei gegeneinander versetzten Reihen öffnen sich nach außen.
             int count=32-8*ring,first=g.Vertices.Count;  // ↳ Außen sitzen die meisten und längsten Zungenblüten.

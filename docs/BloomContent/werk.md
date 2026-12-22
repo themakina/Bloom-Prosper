@@ -30,7 +30,7 @@ action = pick · percent = 26 · price = 16.75 · grams = 1180 · millilitres = 
 
 **Siehe auch** [Belüftete Erntekiste](pack.md#pack.kiste) · [Rollsammler](werk.md#werk.roller)
 
-**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Äpfel pflücken
+**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Obst pflücken
 
 <a id="werk.schere"></a>
 ## Bypass-Schere
@@ -286,13 +286,17 @@ Flache Schale für die Aussaat. Abzugslöcher und eine Auffangschale helfen beim
 <a id="werk.sieb"></a>
 ## Durchwurfsieb
 
-werk.sieb · Bodenarbeit · Katalogisiert
+werk.sieb · Bodenarbeit · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte.
 
+price = 29.99 · mesh = 15
+
+**Datenbezüge** [Reifkompost](mittel.md#mittel.kompost)
+
 **Siehe auch** [Reifkompost](mittel.md#mittel.kompost) · [Kompostschaufel](werk.md#werk.schippe)
 
-**Belege** [handelwerksieb](Quellen.md#handelwerksieb)
+**Belege** [handelwerksieb](Quellen.md#handelwerksieb) · Recycling · Durchwurfsieb über der Schubkarre · native/TalTests/CompostKitTests.cs · Durchwurfsieb
 
 <a id="werk.regen"></a>
 ## Regenmesser

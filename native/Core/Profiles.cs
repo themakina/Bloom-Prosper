@@ -95,6 +95,7 @@ public static class Saves  // ↳ Definiert die Klasse Saves
             Check(GardenMap.Lawn(t.Pos,t.Diag));  // ↳ Prüft GardenMap.Lawn(t.Pos,t.Diag)
             Check(t.SpotCount==0||t.SpotCount>0&&t.Bed&&t.Density==0&&book.Crop(t.Crop)&&  // ↳ Im separaten Kernformat dürfen nur bepflanzte Beete eine Punktzahl tragen.
                 t.SpotCount<=Planting.For(book.Goods[t.Crop]).On(t.SquareMetres).Plants);  // ↳ Lehnt unmögliche Mengen vor der ersten Wachstumsberechnung ab.
+            Check(Game.ValidRotation(t,book,s.Day));  // ↳ Räumungstag und Kohlpause im gültigen Bereich, Pause nur an wachsendem Kohl.
             if(!t.Bed){Check(book.Decor.ContainsKey(t.Kind)&&t.Crop=="");return;}  // ↳ Führt den Zweig aus, wenn !t.Bed
             Check((t.Plan==""||book.Crop(t.Plan))&&(t.Last==""||book.Crop(t.Last)));  // ↳ Prüft (t.Plan==""||book.Crop(t.Plan)…
             Check(t.Crop==""?t.Age==0&&t.Round==0:book.Crop(t.Crop)&&t.Age>=0&&t.Age<=book.Goods[t.Crop].Days&&t.Round>=0&&t.Round<book.Goods[t.Crop].Cycles);  // ↳ Prüft t.Crop==""?t.Age==0&&t.Round=…

@@ -96,6 +96,126 @@ count = 3 · nights = 2 · cost = 3.1 · price = 28.9 · keep = 45 · color = d9
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f · native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
 
+<a id="rezept.pflaumenkonfituere"></a>
+## Pflaumenkonfitüre
+
+rezept.pflaumenkonfituere · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Eine kleine Ernte Hauszwetschgen mit Fruchtstücken einkochen. Nach einer Nacht im kleinen Glas für das Café bereit.
+
+count = 2 · nights = 1 · cost = 2.25 · price = 16.75 · keep = 26 · color = 912f52 · preferred = sort.hauszwetschge
+
+**Datenbezüge** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Hauszwetschge](sort.md#sort.hauszwetschge)
+
+**Siehe auch** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Pflaumenkonfitüre](ware.md#ware.pflaumenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 912f52 · native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
+
+<a id="rezept.trockenpflaumen"></a>
+## Trockenpflaumen
+
+rezept.trockenpflaumen · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Zwetschgen waschen, entsteinen und drei Nächte trocknen. Im Weithalsglas bleiben sie lange für die Mühle vorrätig.
+
+count = 3 · nights = 3 · cost = 3.55 · price = 26.5 · keep = 54 · color = 4a2632 · preferred = sort.hauszwetschge
+
+**Datenbezüge** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Johann](firma.md#firma.mill) · [Hauszwetschge](sort.md#sort.hauszwetschge)
+
+**Siehe auch** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Johann](firma.md#firma.mill) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Trockenpflaumen](ware.md#ware.trockenpflaumen)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 4a2632 · native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
+
+<a id="rezept.aprikosenmus"></a>
+## Aprikosenmus
+
+rezept.aprikosenmus · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Die kurzen Sommertage der Aprikosenernte nutzen. Reife Früchte der Ungarischen Besten zu einem Mus für das Gasthaus kochen.
+
+count = 3 · nights = 1 · cost = 2.4 · price = 32.5 · keep = 24 · color = e08b2c · preferred = sort.ungarischebeste
+
+**Datenbezüge** [Aprikose](ware.md#ware.apricot) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Emil](firma.md#firma.inn) · [Ungarische Beste](sort.md#sort.ungarischebeste)
+
+**Siehe auch** [Aprikose](ware.md#ware.apricot) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Emil](firma.md#firma.inn) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Aprikosenmus](ware.md#ware.aprikosenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e08b2c · native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
+
+<a id="rezept.pfirsichkompott"></a>
+## Pfirsichkompott
+
+rezept.pfirsichkompott · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Die roten Weinbergpfirsiche halbieren und im eigenen Saft einkochen. Schon zwei Früchte füllen ein Weithalsglas für den Markt.
+
+count = 2 · nights = 1 · cost = 2.25 · price = 22.75 · keep = 28 · color = dc785f · preferred = sort.weinbergpfirsich
+
+**Datenbezüge** [Pfirsich](ware.md#ware.peach) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Lotte](firma.md#firma.market) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich)
+
+**Siehe auch** [Pfirsich](ware.md#ware.peach) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Lotte](firma.md#firma.market) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich) · [Pfirsichkompott](ware.md#ware.pfirsichkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · dc785f · native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
+
+<a id="rezept.granatapfelgelee"></a>
+## Granatapfelgelee
+
+rezept.granatapfelgelee · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Den Saft der Granatäpfel aus den Kernen gewinnen und zwei Nächte zu rubinrotem Gelee für das Café einkochen.
+
+count = 2 · nights = 2 · cost = 3.1 · price = 32.5 · keep = 45 · color = 9c2137 · preferred = sort.granatapfel
+
+**Datenbezüge** [Granatapfel](ware.md#ware.pomegranate) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Granatapfel Provence](sort.md#sort.granatapfel)
+
+**Siehe auch** [Granatapfel](ware.md#ware.pomegranate) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Granatapfel Provence](sort.md#sort.granatapfel) · [Granatapfelgelee](ware.md#ware.granatapfelgelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 9c2137 · native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
+
+<a id="rezept.aprikosenkonfituere"></a>
+## Aprikosenkonfitüre
+
+rezept.aprikosenkonfituere · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Reife Aprikosen über Nacht zu leuchtender Konfitüre einkochen. Rettet die druckempfindliche Ernte, die frisch nur wenige Tage hält.
+
+count = 3 · nights = 1 · cost = 2.8 · price = 31.9 · keep = 40 · color = e8912e · preferred = sort.ungarischebeste
+
+**Datenbezüge** [Aprikose](ware.md#ware.apricot) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Ungarische Beste](sort.md#sort.ungarischebeste)
+
+**Siehe auch** [Aprikose](ware.md#ware.apricot) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Aprikosenkonfitüre](ware.md#ware.aprikosenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e8912e · native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
+
+<a id="rezept.birnenkompott"></a>
+## Birnenkompott
+
+rezept.birnenkompott · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Reife Williams-Christ-Birnen schälen, vierteln und über Nacht einkochen. Rettet die saftige Sommerernte, die frisch nur wenige Tage hält.
+
+count = 2 · nights = 1 · cost = 2.1 · price = 24.9 · keep = 30 · color = e2cf8a · preferred = sort.williamschrist
+
+**Datenbezüge** [Birne](ware.md#ware.pear) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Johann](firma.md#firma.mill) · [Williams Christ](sort.md#sort.williamschrist)
+
+**Siehe auch** [Birne](ware.md#ware.pear) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Johann](firma.md#firma.mill) · [Williams Christ](sort.md#sort.williamschrist) · [Birnenkompott](ware.md#ware.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e2cf8a
+
+<a id="rezept.kirschkonfituere"></a>
+## Kirschkonfitüre
+
+rezept.kirschkonfituere · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Entsteinte Süßkirschen über Nacht zu dunkelroter Konfitüre einkochen. Hält die kurze Kirschernte bis in den Herbst.
+
+count = 3 · nights = 1 · cost = 2.9 · price = 33.9 · keep = 40 · color = 7d1a2c · preferred = sort.lapins
+
+**Datenbezüge** [Kirsche](ware.md#ware.cherry) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Lapins](sort.md#sort.lapins)
+
+**Siehe auch** [Kirsche](ware.md#ware.cherry) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Lapins](sort.md#sort.lapins) · [Kirschkonfitüre](ware.md#ware.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 7d1a2c
+
 <a id="rezept.garn"></a>
 ## Wolle verspinnen
 
@@ -293,3 +413,14 @@ rezept.chiliflakes · Grundrezept · Katalogisiert · Datenstruktur vollständig
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Cayenne-Chili](ware.md#ware.chili) · [Chiliflocken](ware.md#ware.chiliflakes)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · chiliflakes
+
+<a id="rezept.auberjar"></a>
+## Eingelegte Auberginen
+
+rezept.auberjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2 × Aubergine + 2 l Wasser. 2 Nächte. 3,00 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Aubergine](ware.md#ware.aubergine) · [Eingelegte Auberginen](ware.md#ware.auberjar)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · auberjar

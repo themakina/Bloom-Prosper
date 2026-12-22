@@ -127,7 +127,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void FreightWindow(){  // ↳ Definiert die Aktion FreightWindow
         CheckLotOrigin();  // ↳ Zeigt bei ungültig gewordener Ladung zuerst die betroffene Charge.
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");  // ↳ Ruft Modal auf
-        if(routePage==1||routePage==2&&useView==null)ReturnButton(1081,74);  // ↳ Zeigt auch über der Kühltechnik den Rückweg zur Regenstation, wenn sie das Fenster geöffnet hat.
+        if(routePage==1||routePage==2&&useView==null||routePage==0&&detailReturn is {Label:"Zur Abholung"}&&originalLoad==null)ReturnButton(1081,74);  // ↳ Rückweg aus dem Ladeschein zur Zusage ohne Buchung.
         else if(lotOrigin is {} origin){  // ↳ Nutzt den freien Platz über den Reitern für den Rückweg.
             bool review=origin.Filter>=0,keyboard=HasCursor;  // ↳ Der Prüfplan besitzt einen eigenen Rückweg und eine andere Seitengröße.
             LinkButton(1081,74,250,32,review?"Zur Prüfung":"Zur Charge",()=>ReturnToLot(review,keyboard),size:16);  // ↳ Führt zur gewählten Ware ohne einen Transport auszulösen.
@@ -202,7 +202,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         RangeField("tour.limit","Maximal",170,374,427,draft.Limit,1,capacity,n=>draft=draft with{Limit=n},"Stk.",hint:"Verfügbare Menge, freie Plätze, Traglast und Kaufkraft begrenzen die Tour.");  // ↳ Ruft RangeField auf
         Choice("tour.rank",170,424,427,["Kürzeste Haltbarkeit zuerst","Hoher Warenwert zuerst"],draft.Revenue?1:0,n=>draft=draft with{Revenue=n==1},"Preis oder knappe Restlaufzeit priorisieren.");  // ↳ Ruft Choice auf
         if(draft.Staff||V.Shift&&S.Trips<4){  // ↳ Führt den Zweig aus, wenn draft.Staff||V.Shift&&S.Trips<4
-            Choice("tour.who",170,474,427,[S.Name,$"Mira   ·   {4-S.Trips} Wege frei"],draft.Staff?1:0,n=>SwitchCarrier(n!=0),  // ↳ Übernimmt die Menge auch bei einer derzeit gesperrten Fahrt.
+            Choice("tour.who",170,474,427,[S.Name,"Mira   ·   "+Many(4-S.Trips,"Weg","Wege")+" frei"],draft.Staff?1:0,n=>SwitchCarrier(n!=0),  // ↳ Übernimmt die Menge auch bei einer derzeit gesperrten Fahrt.
                 "Feste Mengen bleiben bis zur Traglast erhalten. Automatische Vollbeladung richtet sich nach der Tragehilfe.");  // ↳ Erklärt den Unterschied zwischen konkreter Wahl und voller Kapazität.
         }else T(!V.Shift?$"Zu Fuß mit {S.Name}   ·   Hilfe im Handel buchbar":"Miras Wege sind verbraucht.",170,494,426,17,Fade);  // ↳ Ende von Bedingung draft.Staff||V.Shift&&S.Trips<4
         if(sale){  // ↳ Führt den Zweig aus, wenn sale
@@ -281,8 +281,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Erläuterung.
         T(sale?"Abrechnung erst bei der Übergabe":"Lagerwechsel erst nach Ankunft",636,p.Remainder==null?749:754,noteWidth,p.Remainder==null?17:15,Fade);  // ↳ Die Buchung bleibt von der Vorschau getrennt.
         Button(1104,720,318,54,sale?"Dorfrunde starten":"Umlagern",()=>{  // ↳ Ruft Button auf
-            if(App.Act(repeat==null?V.Send(p):V.SendPlan(repeat.Id,p))){App.Open("");View.Track(p.Options.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(repeat==null?V.Send(p):V…
-            else quoted=null;  // ↳ Führt den Alternativzweig aus
+            string action=sale?$"Dorfrunde · {p.Count} Stück für {Euro.Show(p.Value)}":$"{p.Count} Stück nach {V.DepotName(p.Options.Target)} umlagern";  // ↳ Ein Lagerwechsel bringt kein Geld ein.
+            CheckDispatch(action,p.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)),()=>{  // ↳ Nur die tatsächlich verladenen Einheiten mit der Hausabholung vergleichen.
+                if(App.Act(repeat==null?V.Send(p):V.SendPlan(repeat.Id,p))){App.Open("");View.Track(p.Options.Staff?V.Helper:V.Player);}  // ↳ Erst nach bestätigtem Auftrag zur ausführenden Person wechseln.
+                else quoted=null;  // ↳ Bei einer inzwischen unmöglichen Fahrt den Ladeschein neu ermitteln.
+            });  // ↳ Ende der Freigabe für die angezeigte Ladung.
         },  // ↳ Ende von anonyme Funktion
             blocked:(p.CanStart)?null:p.Reason,primary:true);  // ↳ Übergibt (p.CanStart)?null:p.Reason
     }  // ↳ Ende von Tour

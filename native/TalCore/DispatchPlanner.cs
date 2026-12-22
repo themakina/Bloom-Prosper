@@ -4,6 +4,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Bloom Logistics. One comparison of all executable sales paths from the farm store, reduced
 // to the best path per goal. Every alternative is an ordinary quote that TakeSale checks again.
+public sealed record TourLimits(int Units=0,int Minutes=0,decimal Minimum=0,int Excluded=0){  // ↳ Gesonderte Freigaben nur für den Tourenvergleich in Bloom Logistics.
+    internal bool Valid()=>Units is >=0 and <=Valley.BarrowLimit&&Minutes is >=0 and <=1440&&Minimum<=99999&&Euro.Valid(Minimum)&&Excluded is >=0 and <=15;  // ↳ Unbekannte Haushalte und Bruchteile eines Cents ausschließen.
+    public bool Allows(int actor)=>actor is >=2 and <=5&&(Excluded&(1<<(actor-2)))==0;  // ↳ Nur die vier wählbaren Haushalte.
+    public TourLimits WithBuyer(int actor,bool enable){  // ↳ Keine Orts- oder Personennamen speichern.
+        if(actor is <2 or >5)throw new ArgumentOutOfRangeException(nameof(actor));  // ↳ Keine anderen Empfänger freigeben.
+        int bit=1<<(actor-2);return this with{Excluded=enable?Excluded&~bit:Excluded|bit};  // ↳ Alle anderen Haushalte unverändert lassen.
+    }  // ↳ Entwürfe werden erst über die Moduleinstellung übernommen.
+    internal bool Permits(SalePath path)=>path.Value>=Minimum&&(Minutes==0||path.Required<=Minutes)&&(Units==0||path.Count<=Units)&&  // ↳ Die vollständige Tour einschließlich Zeitreserve beurteilen.
+        path.Buyers.All(actor=>actor is <2 or >5||Allows(actor));  // ↳ Der Regionalmarkt ist kein persönlicher Käufer.
+}  // ↳ Direkte Handaufträge bleiben getrennt.
 public sealed class DispatchPlanner:IBloomAdapter  // ↳ Definiert die Klasse DispatchPlanner mit IBloomAdapter
 {  // ↳ Beginn von DispatchPlanner
     public const string Key="logistics.dispatch";  // ↳ Initialisiert Key mit "logistics.dispatch"
@@ -16,8 +26,15 @@ public sealed class DispatchPlanner:IBloomAdapter  // ↳ Definiert die Klasse D
         "Verkaufstour nach Erlös, Zeit, Weg oder Haltbarkeit planen","Zusagen gelten bis Mitternacht",  // ↳ Übergibt "Verkaufstour nach Erlös, Zeit, Weg oder…
         "CompareSales, Wegeprüfung und TakeSale",["market","households","trace","workforce","memory"],Priority:7){Own=true,  // ↳ Übergibt "CompareSales, Wegeprüfung und TakeSale"
         Brief="Plane die Verkaufstour des Hofes. Läuft Ware heute ab, geht sie vor. Sonst wäge Erlös gegen Zeit und Weg ab und beachte die Gewohnheit des Hofes."};  // ↳ Setzt Brief auf "Plane die Verkaufstour des Hofes. Läuft…
-    static IEnumerable<(OptionNote note,SalePath path)> Choices(Valley v,bool staff){  // ↳ Definiert Choices mit Rückgabetyp IEnumerable<(OptionNote note,SalePath path…
-        var study=v.CompareSales(new(0,Valley.Village,v.TransportLimit(staff),staff));  // ↳ Initialisiert study mit v.CompareSales(new(0,Valley.Village,v…
+    static SalesStudy Routes(Valley v,bool staff){  // ↳ Für Anzeige und Auftragsausführung genau dieselbe Ladungsgrenze verwenden.
+        var limits=v.Policy("logistics").Tour;int load=v.TransportLimit(staff);  // ↳ Hand, Korb oder Schubkarre sowie Schicht berücksichtigen.
+        if(limits is {Units:>0})load=Math.Min(load,limits.Units);  // ↳ Bereits passende kleinere Ladungen planen.
+        var study=v.CompareSales(new(0,Valley.Village,load,staff));  // ↳ Vorhandene Wege mit aktuellen Preisen und tatsächlichem Bestand.
+        if(limits==null||study.Options.Count==0)return study;  // ↳ Vorhandene Sperrgründe haben Vorrang.
+        var options=study.Options.Where(limits.Permits).ToArray();  // ↳ Vor der Rangfolge und der Modellanfrage filtern.
+        return new(options,options.Length==0?"Keine Tour innerhalb der Tourgrenzen.":study.Note);  // ↳ Erklärung auch bei ausgeschlossener Auswahl.
+    }  // ↳ Keine Beschränkung der manuellen Verkaufswege.
+    static IEnumerable<(OptionNote note,SalePath path)> Choices(Valley v,SalesStudy study){  // ↳ Nur bereits zugelassene Angebote weiterreichen.
         int minutes=Math.Clamp((int)(1440-v.F.Minutes)-1,1,1440);  // ↳ Initialisiert minutes mit den begrenzten Wert aus ((int)(1440-v.F.Minutes)-1,1,1440)
         var seen=new List<SalePath>();  // ↳ Initialisiert seen mit ein neues Objekt vom Typ List<SalePath>
         foreach(var (goal,id,name) in Goals){  // ↳ Setzt Choices fort
@@ -37,21 +54,21 @@ public sealed class DispatchPlanner:IBloomAdapter  // ↳ Definiert die Klasse D
         if(!v.Policy("market").CanRead||!v.Policy("households").CanRead)  // ↳ Liefert Snapshot.Refuse("Markt oder Haushalte sind…, falls !v.Policy("market").CanRead||!v.Policy…
             return Snapshot.Refuse("Markt oder Haushalte sind ausgeschaltet.","Unter Bloom Intelligence einschalten.");  // ↳ Liefert Snapshot.Refuse("Markt oder Haushalte sind…
         if(i.Helper&&!v.Shift)return Snapshot.Refuse("Mira hat heute keine Schicht.","Schicht buchen oder selbst liefern.");  // ↳ Liefert Snapshot.Refuse("Mira hat heute keine…, falls i.Helper&&!v.Shift
-        var study=v.CompareSales(new(0,Valley.Village,v.TransportLimit(i.Helper),i.Helper));  // ↳ Initialisiert study mit v.CompareSales(new(0,Valley.Village,v…
-        var options=Choices(v,i.Helper).ToList();  // ↳ Initialisiert options mit eine Liste aus Choices(v,i.Helper)
-        if(options.Count==0)return Snapshot.Refuse(study.Options.Count==0?study.Note:"Keine Tour ist vor Mitternacht zu schaffen.","Lager, Person und Uhrzeit prüfen.");  // ↳ Liefert Snapshot.Refuse(study.Options.Count=…, falls options.Count==0
+        var study=Routes(v,i.Helper);  // ↳ Gemeinsame Berechnung für Sperrgrund und Optionen.
+        var options=Choices(v,study).ToList();  // ↳ Keine zweite Routenberechnung für dieselbe Ansicht.
+        if(options.Count==0)return Snapshot.Refuse(study.Options.Count==0?study.Note:"Keine Tour ist vor Mitternacht zu schaffen.","Lager, Zeit und Tourgrenzen unter Bloom Logistics prüfen.");  // ↳ Nur zulässige Touren sind ausführbar.
         int free=v.S.Lots.Where(l=>l.Store==0).Sum(v.Uncommitted),due=v.S.Lots.Where(l=>l.Store==0&&l.Until==v.F.Day).Sum(v.Uncommitted);  // ↳ Legt free, due vom Typ int an
         string habit=v.HabitNote(Key,GoalName);  // ↳ Initialisiert habit mit v.HabitNote(Key,GoalName)
         string facts=$"{free} Stück frei im Hoflager · {due} laufen heute ab · {1440-v.F.Minutes:0} Min. bis Mitternacht · {(i.Helper?"Mira liefert":"Du lieferst selbst")}"+  // ↳ Initialisiert facts mit $"{free} Stück frei im Hoflager · {due}…
             (habit==""?"":" · "+habit);  // ↳ Ergänzt den Wert für facts
         string native=options.Any(o=>o.note.Id=="expiry")?"expiry":  // ↳ Initialisiert native mit je nach options.Any(o=>o.note.Id=… entweder "expiry" oder v.Habit(Key)?…
             v.Habit(Key)?.Preferred is {} liked&&options.Any(o=>o.note.Id==liked)?liked:options[0].note.Id;  // ↳ Verknüpft die Teilausdrücke mit &&
-        string seal=facts+"/"+string.Join("|",options.Select(o=>o.note))+"/"+string.Join(",",options.SelectMany(o=>o.path.Stock));  // ↳ Initialisiert seal mit facts+"/"+string.Join("|",options.Select(o…
+        string seal=facts+"/"+string.Join("|",options.Select(o=>o.note+"/"+string.Join(",",o.path.Stock)+"/"+string.Join(",",o.path.Buyers)));  // ↳ Auch Käufer und Chargen je Tour an die Freigabe binden.
         return new(facts,"",seal,options.Select(o=>o.note).ToList(),native,study.Note,"Tour prüfen und bestätigen."){GardenFacts=facts};  // ↳ Liefert eine neue Instanz mit (facts,"",seal,options.Select(o=>o.note)…
     }  // ↳ Ende von Read
     public Result Check(Valley v,Intention i,OptionNote o)=>i.Actor==0?Yes("Tour geprüft."):No("Hofleitung erforderlich.");  // ↳ Check liefert je nach i.Actor==0 entweder Yes("Tour geprüft… oder No("Hofleitung…
     public Result Execute(Valley v,Intention i,OptionNote o){  // ↳ Definiert Execute mit Rückgabetyp Result
-        var path=Choices(v,i.Helper).FirstOrDefault(x=>x.note==o).path;  // ↳ Initialisiert path mit Choices(v,i.Helper).FirstOrDefault(x=>x…
+        var path=Choices(v,Routes(v,i.Helper)).FirstOrDefault(x=>x.note==o).path;  // ↳ Spätere Grenzen und aktuelle Lieferfähigkeit beachten.
         return path==null?No("Die Auswahl hat sich geändert. Bitte neu vergleichen."):v.TakeSale(path);  // ↳ Liefert je nach path==null entweder No("Die Auswahl… oder v.TakeSale(path)
     }  // ↳ Ende von Execute
 }  // ↳ Ende von DispatchPlanner

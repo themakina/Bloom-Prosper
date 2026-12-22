@@ -3,6 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spielen.
 {  // ↳ Der Prüfpunkt liegt in der aktiven Schaltfläche.
+    internal NightReview? ShownNight=>reviewTab==2?nightReview:null;  // ↳ Liest genau die angezeigte Nachtvorschau ohne zweiten Rechenweg.
     internal bool RegionalQuotes(Trade? market,Trade? regional)=>market!=null&&regional!=null&&marketQuote==market&&localQuote==regional&&  // ↳ Vergleicht beide sichtbaren Angebote einschließlich Käufer und Weg.
         standBids.Count==0&&personal.Count==0&&StandAccount==null&&StandLoss==0;  // ↳ Weder alte Gebote noch eine frühere Verlustwarnung bleiben zurück.
     internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
@@ -338,6 +339,42 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Trip==null&&V.Stock==0&&V.F.Money==cash+sum,"Alle Posten nach Laden genau einmal bezahlt");  // ↳ Prüft Erlös und Restbestand gegen die Anzeige.
         GD.Print("OK LADESCHEINPREIS 3D · ",plan.Lines.Count," Posten, Auswahl nach Mengenwechsel verworfen, ",Bloom.Euro.Show(sum)," nach Laden bezahlt, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Meldet die tatsächlich gelieferten Posten.
     }  // ↳ Ende der Bedienprobe zum Ladeschein.
+    IEnumerable<int> BookParcelChecks(){  // ↳ Folgt dem ersten Stück aus der Preisansicht bis zur tatsächlichen Haustür.
+        phase="Einzelstück aus dem Haushaltsbuch";  // ↳ Verwendet den wieder geladenen Kühlhof aus der vorherigen Probe.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die Lieferwahl auch bei großer Schrift.
+        var lot=V.S.Lots.Single(l=>l.K=="apple");  // ↳ Im Haus gibt es keinen Ersatz für diese gekühlte Ware.
+        int id=V.Buyers.First(a=>V.PlanFreight(new(lot.Store,Valley.Village,1,Lot:lot.Id,Mask:1<<(a.Id-2))).CanStart).Id;  // ↳ Benötigt einen Haushalt mit echtem Bedarf und ausreichendem Etat.
+        var ask=new Shipment(lot.Store,Valley.Village,1,Lot:lot.Id,Mask:1<<(id-2));  // ↳ Das Ergebnis muss die Kühlung und genau ein Stück unmittelbar übernehmen.
+        var before=ValleyStore.Encode(V);  // ↳ Ein Preisvergleich bucht nichts.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Haushalte");yield return 0;  // ↳ Beginnt im normalen Handelsfenster.
+        Hit("Haushaltsbuch");yield return 0;Hit("Haushaltsbuch "+id);yield return 0;  // ↳ Legt den tatsächlichen Käufer fest.
+        string missing=V.VillageDemand().Take(9).First(g=>g.K!="apple").K;  // ↳ Für eine weitere Saisonware gibt es nur ein Rechenbeispiel.
+        Hit("Preis "+missing);yield return 0;yield return 0;  // ↳ Öffnet die Rechnung ohne Ladung.
+        Must(Ui.Locked("Buch liefern "+id)&&Ui.BlockReason("Buch liefern "+id).Contains("freie Ware"),"Preisbeispiel ohne Ersatzware");  // ↳ Kein Apfel darf anstelle der fehlenden Ware eingeplant werden.
+        Hit("Zurück zur Nachfrage");yield return 0;  // ↳ Die allgemeine Tourplanung bleibt getrennt von der Einzelwahl.
+        for(int page=0;page<10&&!Ui.HasAction("Preis apple");page++){  // ↳ Nachfrage und Saison bestimmen die Reihenfolge.
+            Hit("Nachfrage im Dorf heute weiter");yield return 0;  // ↳ Sucht den Apfel über die sichtbaren Seiten.
+        }  // ↳ Anschließend muss die Preiszeile erreichbar sein.
+        Hit("Preis apple");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Öffnet das erste Stück der Kühlcharge.
+        decimal price=Ui.PriceView.Sum,cash=V.F.Money,purse=V.S.People[id].Wallet;  // ↳ Hält den angezeigten Stückpreis und beide Kassen fest.
+        Must(price>0&&Ui.PriceView.Household==id&&Ui.PriceView.Good=="apple","Apfelpreis für den gewählten Haushalt");  // ↳ Schließt eine alte Preisansicht aus.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Die Preisansicht verändert den Hof nicht");  // ↳ Auch die gesperrte Beispielwahl hat keine Ware gebunden.
+        Must(V.Send(V.PlanFreight(ask with{Target=0,Limit=3})).Ok,"Kühlcharge zwischenzeitlich für das Haus gebunden");  // ↳ Eine konkurrierende Umlagerung belegt den ganzen Vorrat vor dem nächsten Bild.
+        var reserved=ValleyStore.Encode(V);Hit("Buch liefern "+id);yield return 0;yield return 0;  // ↳ Klickt noch auf das vorher gültige Angebot.
+        Must(Ui.BudgetView.Open&&Ui.Locked("Buch liefern "+id)&&reserved.SequenceEqual(ValleyStore.Encode(V)),"Keine Ersatzcharge nach Bindung");  // ↳ Der alte Klick darf weder eine zweite Fahrt noch einen Ersatzentwurf auslösen.
+        V.Cancel();yield return 0;yield return 0;  // ↳ Gibt die ungestartete Umlagerung regulär wieder frei.
+        before=ValleyStore.Encode(V);  // ↳ Erst die erneute Wahl führt zum Ladeschein.
+        Hit("Buch liefern "+id);yield return 0;yield return 0;  // ↳ Übernimmt den Vorschlag ohne Buchung.
+        Must(Ui.TourMatches(ask,1)&&Ui.Widget<OptionButton>("tour.start").Selected==1&&before.SequenceEqual(ValleyStore.Encode(V)),"Ladeschein nur für den ersten gekühlten Apfel");  // ↳ Die freie Tour hätte hier im leeren Haus begonnen.
+        Hit("Ladescheinpreis 1");yield return 0;yield return 0;  // ↳ Vergleicht den tatsächlich freizugebenden Posten.
+        Must(Ui.SlipPriceView.Sum(p=>p.Amount)==price,"Ladeschein zum ersten Stückpreis des Haushaltsbuchs");  // ↳ Keine zweite Mengenstaffel oder andere Güte.
+        Hit("Zum Ladeschein");yield return 0;Hit("Dorfrunde starten");  // ↳ Erst dieser ausdrückliche Auftrag darf die Ware binden.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Setzt den Auftrag nach dem Laden fort.
+        Must(V.Trip==null&&V.Stored(lot.Store)==2&&V.FreeForSale("apple",1)==0&&V.F.Money==cash+price&&V.S.People[id].Wallet==purse-price&&  // ↳ Bestand und Gegenkonto müssen exakt eine Übergabe zeigen.
+            V.BudgetOf(id).Last().Farm==price&&V.Pantry(id)==1,"Haushalt hat ein Stück erhalten und genau einmal bezahlt");  // ↳ Die tatsächliche Ausgabe erscheint im selben Haushaltsbuch.
+        Desk.Text=previous;  // ↳ Die nachfolgenden Preisproben laufen mit der ursprünglichen Einstellung.
+        GD.Print("OK BUCHCHARGE 3D · Beispiel ohne Ware und gebundene Charge gesperrt, erster Apfel aus der Kühlung, Stückpreis, Laden, beide Kassen und Vorräte");  // ↳ Der Marker steht erst nach der tatsächlichen Übergabe.
+    }  // ↳ Die nächste Probe legt ihren eigenen Hof an.
     IEnumerable<int> ColdHintPathChecks(){  // ↳ Verfolgt eine eigene Testcharge vom Tageshinweis bis zur unbestätigten Umlagerung.
         var farm=Valley.Create(263);farm.F.Money=520;  // ↳ Nutzt denselben Hof wie die Lagerortprobe im Kern.
         Must(farm.Build("shed",new(4,3)).Ok,"Schuppen für den Kühlweg");  // ↳ Baut einen eigenen Lagerort.
@@ -440,7 +477,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int previous=Desk.Text,controls=0;Desk.Text=120;  // ↳ Alle drei Seiten mit großer Schrift bedienen.
         try{  // ↳ Die Schriftwahl unabhängig vom Prüfergebnis bewahren.
             LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Kühlprüfung beginnt mit einem eigenen Hof.
-            V.F.Money=2*Spec.All["shed"].Price+Valley.Cooler.Price;  // ↳ Die Baukosten lassen für ein zusätzliches Solardach kein Geld übrig.
+            V.F.Money=2*Spec.All["shed"].Price+Valley.Fee("shed",1)+Valley.Cooler.Price;  // ↳ Zwei Schuppen samt Baugebühr des zweiten (BP-014.06) und eine Zelle lassen für ein Solardach kein Geld übrig.
             Cell empty=new(-6,2),room=new(1,2);  // ↳ Die zweite Zeile der Standortwahl muss auch nach einem Rückweg erhalten bleiben.
             Must(V.Build("shed",empty).Ok&&V.Build("shed",room).Ok,"Zwei Schuppen für die Kühltechnik");  // ↳ Beide Standorte tatsächlich bauen.
             int first=V.At(empty)!.Id,second=V.At(room)!.Id;  // ↳ Die Kennungen werden beim Bauen vergeben.
@@ -583,11 +620,61 @@ public partial class Main  // ↳ Definiert die Klasse Main
             V.F.Money==held.F.Money+.12m&&V.Stored(id)==6&&V.S.Lots.Where(l=>l.Store==id).All(l=>l.Cooling==1),"Gleiche Kühlung für zwölf Cent weniger Netzstrom");  // ↳ Die Äpfel haben tatsächlich Kühlzeit erhalten.
         Desk.Text=previous;GD.Print("OK SOLARRESERVE 3D · Speicher gekauft · 1,62 kWh gehalten · im Regen 0,34 kWh genutzt · 0,12 € gespart · Ladung und Zähler nach Laden");  // ↳ Meldet beide geprüften Betriebsarten.
     }  // ↳ Ende der Solarreserveprobe.
+    IEnumerable<int> StandWalletChecks(){  // ↳ Derselbe Käufer zahlt zweimal aus einem begrenzten Etat.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Eigener Vergleichshof ohne frühere Haushaltsbuchungen.
+        Must(V.Build("stand",new(0,5)).Ok,"Stand für den Etatvergleich");  // ↳ Nutzt einen begehbaren Hofstand.
+        V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Alle drei Äpfel stammen aus derselben Charge.
+        int stand=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Auf diesem Hof ist keine Standwahl nötig.
+        int buyer=V.Bids(stand,"apple",1,1,3.50m).First(b=>b.Accepts).Person;  // ↳ Nur ein Interessent mit ausreichend hoher Zahlungsbereitschaft kommt infrage.
+        V.S.People[buyer].Wallet=4.23m;decimal cash=V.F.Money;  // ↳ Vor dem ersten Bucheintrag bleiben nach dem geplanten Kauf 73 Cent für zwei Stück.
+        void Ask(string text){  // ↳ Nutzt für jeden Preis die reale Texteingabe des Handels.
+            var field=Ui.Widget<LineEdit>("bids.price");field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);  // ↳ Löst die Neuberechnung des Angebots aus.
+        }  // ↳ Ende der Preiseingabe.
+        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Öffnet die Haushalte vor der ersten Zahlung.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;Ask("3,50");yield return 0;yield return 0;  // ↳ Nur der erste Apfel wird zum eigenen Preis angeboten.
+        Hit("Gebot erklären "+buyer);yield return 0;yield return 0;  // ↳ Prüft vor der Zusage die ausgewiesene Rechnung.
+        Must(Ui.BidView.Total==3.50m&&Ui.BidView.Unit>=3.50m,"Preis vor Etatänderung");  // ↳ Die Grenze des Kunden reicht für diesen Kauf.
+        Hit("Alle Gebote");yield return 0;Hit("Zusage "+buyer);yield return 0;Drain();Open("");  // ↳ Die tatsächliche Übergabe verringert den Etat.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Alte Angebotszeilen dürfen den Hofwechsel nicht überleben.
+        Must(V.F.Money==cash+3.50m&&V.S.People[buyer].Wallet==.73m&&V.Stock==2,"Restetat nach erstem Verkauf");  // ↳ Überprüft beide Geldseiten vor der zweiten Eingabe.
+        var saved=ValleyStore.Encode(V);Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Beginnt eine zweite Verhandlung mit dem gleichen Haushalt.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;Ask("0,37");yield return 0;yield return 0;  // ↳ 74 Cent wären einen Cent zu viel.
+        Must(!Ui.HasAction("Zusage "+buyer),"Kein Verkauf über Restetat");  // ↳ Kein Abrunden des Gesamtbetrags zugunsten des Standes.
+        Hit("Gebot erklären "+buyer);yield return 0;yield return 0;  // ↳ Die Preisgrenze bleibt trotz Ablehnung einsehbar.
+        Must(Ui.BidView==(buyer,2,.36m,(decimal?)null),"Verbleibende 73 Cent begrenzen zwei Äpfel auf je 36 Cent");  // ↳ Ein nicht zahlbares Angebot zeigt keinen Erlös.
+        Ask("");yield return 0;yield return 0;  // ↳ Das automatische Angebot verwendet den höchsten bezahlbaren Stückpreis.
+        Must(Ui.BidView==(buyer,2,.36m,.72m)&&saved.SequenceEqual(ValleyStore.Encode(V)),"Automatische Rechnung ohne Buchung");  // ↳ Die Erklärung und die abgelehnte Vorgabe bleiben unverbindlich.
+        Hit("Alle Gebote");yield return 0;Hit("Zusage "+buyer);yield return 0;  // ↳ Gibt beide übrigen Äpfel ausdrücklich frei.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();Open("");  // ↳ Setzt auch die zweite Zusage nach Laden fort.
+        Must(V.Stock==0&&V.Pantry(buyer)==3&&V.F.Money==cash+4.22m&&V.S.People[buyer].Wallet==.01m,"Zweite Übergabe mit einem Cent Rest");  // ↳ Vergleicht Preiszeilen, Lager und beide Kassen.
+        GD.Print("OK RESTETAT 3D · 4,23 € Etat, 3,50 € bezahlt, zweimal 37 Cent abgelehnt, zweimal 36 Cent nach Laden gebucht, 1 Cent übrig");  // ↳ Protokolliert nur den bestätigten Ausgang.
+    }  // ↳ Ende der Etatprobe.
+    IEnumerable<int> PickupNightChecks(){  // ↳ Vergleicht den Weg über den Tagesabschluss mit der tatsächlichen Vertragsabholung.
+        phase="Abholung vor Verderb";var farm=Valley.Create(263);farm.F.Money=500;  // ↳ Genug Geld für einen Komposter am Haus.
+        Must(farm.InstallBin().Ok,"Sammelbox am Haus");  // ↳ Der verbleibende Rest hat damit einen echten Verwendungsort.
+        const string key="tomato";int until=Valley.ShelfLife(key),id=farm.F.Next;  // ↳ Tag eins ist der erste haltbare Tag der Charge.
+        farm.F.House[key][1]+=7;  // ↳ Sieben Tomaten derselben Güte am Haus.
+        foreach(int n in new[]{2,2,1,2})farm.S.Lots.Add(new(farm.F.Next++,key,1,n,1,until));  // ↳ Die letzte Ernte wird nur zum Teil abgeholt.
+        int lead=until-1;var cycle=new DealCycle(1,7){Start=lead==Valley.DealLead?null:lead};  // ↳ Abholung genau am letzten haltbaren Abend.
+        var terms=farm.DealQuote(key,cycle,quantity:6);Must(farm.SignDeal(terms).Ok,"Sechs Stück fest zugesagt");  // ↳ Das siebte Stück bleibt auf dem Hof.
+        while(farm.F.Day<until)Must(farm.Finish().Ok,"Abend vor der Abholung");  // ↳ Haltbarkeit, Kalender und Kredit bleiben regulär.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Nimmt den Vertrag am Abholtag wieder auf.
+        int previous=Desk.Text;Desk.Text=120;var before=ValleyStore.Encode(V);  // ↳ Die zweite Zeile je Charge bleibt auch in großer Schrift zugänglich.
+        Open("day");yield return 0;Hit("Nachtvorschau");yield return 0;yield return 0;  // ↳ Der übliche Weg vor dem Schlafengehen.
+        Must(Ui.ShownNight is {Pickup:6,Saved:0,Loss:1,Recovered:1,Items:[{Units:2,Pickup:1,Loss:1},..]}&&Ui.HasAction("Frist "+id),"Sechs für das Dorf und ein Rest für die Box");  // ↳ Gesamt- und Chargenansicht stimmen überein.
+        Ui.AuditPremium();Hit("Zum Ausruhen");yield return 0;Open("");Desk.Text=previous;  // ↳ Die Vorschau lässt sich ohne Übergabe verlassen.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Nachtvorschau vor der Abholung ohne Buchung");  // ↳ Keine vorgezogene Zahlung, Entnahme oder Reservierung.
+        decimal cash=V.F.Money;Must(V.Finish().Ok,"Abrechnung der Nacht");  // ↳ Erst der Abschluss übergibt die sechs Tomaten.
+        Must(V.F.Money==cash+terms.Price+terms.Bonus&&V.Stock==0&&V.S.Spoiled==1&&V.Bin!.Waiting==1,"Einmalige Auszahlung und ein Rest");  // ↳ Die verfügbare Charge ist vollständig aufgeteilt.
+        GD.Print("OK ABHOLNACHT 3D · sieben Tomaten nach Laden, sechs abgeholt, eine in der Sammelbox, Auszahlung erst zum Abschluss");  // ↳ Belegt die Anzeige am echten Bedienweg.
+    }  // ↳ Ende der Fristenprüfung.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in StandWalletChecks())yield return frame;  // ↳ Vergleicht zwei tatsächliche Zahlungen aus demselben Etat.
         foreach(int frame in ChargeReturnChecks())yield return frame;  // ↳ Prüft den Rückweg vor den weiteren Lieferproben.
         foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
+        foreach(int frame in BookParcelChecks())yield return frame;  // ↳ Nutzt die drei noch unverkauften Äpfel vom abgebrochenen Liefervergleich.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
         foreach(int frame in StandChangeChecks())yield return frame;  // ↳ Prüft die erneute Freigabe nach einem Wechsel der freien Stiele.
         foreach(int frame in StandOriginChecks())yield return frame;  // ↳ Prüft die Herkunft der tatsächlich angebotenen Stücke vor dem Marktwechsel.
@@ -596,6 +683,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         foreach(int frame in ColdTabChecks())yield return frame;  // ↳ Die Reiter getrennt von den anschließenden Käufen und Stromabrechnungen prüfen.
         foreach(int frame in SolarPumpChecks())yield return frame;  // ↳ Prüft beide Programme der Station vor der unabhängigen Kühlprobe.
+        foreach(int frame in PickupNightChecks())yield return frame;  // ↳ Prüft den Vertragsanteil der Nachtansicht vor dem Lagervergleich.
         foreach(int frame in SolarReserveChecks())yield return frame;  // ↳ Prüft den Speicher unabhängig von der anschließenden Kühltour.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)

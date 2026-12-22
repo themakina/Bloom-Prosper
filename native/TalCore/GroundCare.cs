@@ -5,18 +5,55 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "soil_probe"||WindfallWork(tool);  // ↳ Pflege, Wildsalat, Bodenmessung und Fallobst belegen jeweils einen eigenen Arbeitsgang.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe" or "wildflowers"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Wiesenblumen, Bodenarbeiten und beide Fallobstgänge.
 
-    public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
-        Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Die feste Streuung für FL-120 verwendet dieselbe Blüten- und Nachwuchsgrenze wie die Wiese.
-        MeadowAllowed(c);  // ↳ Nur freie Wiese auf eigenem Grund, abseits von Zugängen.
+    // Feste Standorte von FL-120 auf eigener freier Wiese, auch während die Rosette nach Pflücken oder Mahd nachwächst.
+    public bool DandelionSite(Cell c)=>c.Inside&&(Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&MeadowAllowed(c);  // ↳ Alte und angeflogene Fundorte, dort bietet die Standortansicht das Pflücken an, sonst den Blumenschnitt.
+    public bool DandelionAt(Cell c)=>DandelionSite(c)&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
+        FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10};  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
 
-    Result WildSalad(Cell c){  // ↳ Vor dem Losgehen und vor dem Pflücken gelten dieselben Voraussetzungen.
+    public bool SeedHeadAt(Cell c)=>c.Inside&&Diary.Nature?.Land?.Dandelions?[c.Index]==2&&DandelionAt(c);  // ↳ Nur sichtbare reife Samenstände sind Pusteblumen.
+    public bool FreshLeaves=>Diary.Nature?.Greens?.Day==F.Day;  // ↳ Die eine Portion kann nur am Tag der Ernte verbraucht werden.
+    public Site? LeafKitchen=>S.Sites.FirstOrDefault(s=>s is {Kind:"kitchen",Owner:0}&&Stove(s.Id)!=null);  // ↳ Standortvorschlag, weitere eigene Küchen bleiben frei wählbar.
+    Result PrepareLeaves(Site? kitchen){  // ↳ Derselbe Zugang gilt vor dem Auftrag und bei Ankunft.
+        if(kitchen is not {Kind:"kitchen",Owner:0}||Stove(kitchen.Id)==null)return No("Wähle eine eigene Küche.");  // ↳ Nur eine vorhandene eigene Küche ist geeignet.
+        if(!FreshLeaves)return No("Pflücke heute eine Portion Löwenzahn für die Küche.");  // ↳ Keine zweite Verwendung oder Vorrat über Nacht.
+        if(S.Body.Hunger<1)return No("Du bist noch satt. Die Blätter halten bis heute Abend.");  // ↳ Kein Verbrauch ohne Hunger.
+        return Yes("Eine Portion zubereiten und essen. Bis zu 5 Punkte weniger Hunger.");  // ↳ Derselbe Nährwert wie beim Sofortverzehr.
+    }  // ↳ Ende der Prüfung am Herd.
+    Result WildSalad(Cell c,bool collect=false){  // ↳ Vor dem Losgehen und vor dem Pflücken gelten dieselben Voraussetzungen.
         if(!DandelionAt(c))return No("Hier wächst gerade kein Löwenzahn. Nach dem Mähen müssen Gras und Blüten nachwachsen.");  // ↳ Ein entfernter Bestand kann nicht erneut geerntet werden.
+        if(collect){  // ↳ Für die eigene Küche darf auch eine satte Figur pflücken.
+            if(FreshLeaves)return No("Eine Portion wartet schon auf die Zubereitung.");  // ↳ Das Bündel niemals überschreiben.
+            if(LeafKitchen==null)return No("Baue zuerst eine eigene Küche.");  // ↳ Keine unbrauchbare Ernte auf einem Hof ohne Herd.
+            return Yes("Eine Portion für die Küche. Verdirbt beim Tageswechsel.");  // ↳ Vor dem Pflücken auf die kurze Haltbarkeit hinweisen.
+        }  // ↳ Ende der Sammelprüfung.
         if(S.Body.Hunger<1)return No("Du bist noch satt. Lass den Löwenzahn stehen.");  // ↳ Verbraucht keine Blätter ohne Hunger.
         return Yes("Junge Blätter sofort als Wildsalat essen. Bis zu 5 Punkte weniger Hunger.");  // ↳ Die Blätter gelangen nicht ins Warenlager.
     }
 
+    bool ForkSpace(Cell c,Site? site){  // ↳ Der Bodenwert gilt für den ganzen Meter, auch unter einer freien Kontur.
+        if(!c.Inside||Land(c)?.Owner!=0||!Map.Free(c))return false;  // ↳ Nur eigene begehbare Böden.
+        if(site==null)return MeadowAllowed(c);  // ↳ Keine Eingänge bearbeiten.
+        return site is {Kind:"bed",Raised:false,Owner:0}&&site.Has(c)&&!InTrial(site.Id)&&  // ↳ Kein Hochbeet oder laufender Vergleich.
+            !S.Sites.Any(s=>s.Id!=site.Id&&(s.Has(c)||s.Entrance&&s.Door==c));  // ↳ Keine fremden Randstücke oder weiteren Zugänge in demselben Bodenmeter.
+    }  // ↳ Ende der Bodengrenze.
+    public Result CheckLoosening(Cell c){  // ↳ Die Vorschau legt weder Auftrag noch Bodenänderung an.
+        if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Eigenständige Arbeit wie beim Mähen.
+        if(!c.Inside)return No("Außerhalb der Region.");  // ↳ Keine ungültige Rasteradresse lesen.
+        var site=At(c);  // ↳ Eine Freiform darf am Rand mehrere Bodenmeter berühren.
+        if(!ForkSpace(c,site))return No("Nur freie eigene Wiese oder eindeutiger Freilandbeetmeter außerhalb eines Versuchs.");  // ↳ Auch bei unklaren Grenzen sperren.
+        if(FloraAt(c).Compaction==0)return No("Hier ist der Boden bereits locker.");  // ↳ Reine Trittspuren rechtfertigen keine Bearbeitung.
+        if(InStore("werk.gabel")==0)return No("Kaufe im Fachmarkt eine Grabegabel und hole sie ab.");  // ↳ Eine reine Bestellung stellt kein Arbeitsgerät bereit.
+        if(StaffClaim("loosen_soil",site,Player.Jobs) is {} held)return No(held);  // ↳ Keine parallele Pflege desselben Beets.
+        if(Map.Find(Player.Next??Player.At,c)==null)return No("Keine Verbindung zu dieser Bodenstelle.");  // ↳ Standort vor der Bestätigung prüfen.
+        return Yes("Mit der Grabegabel nur diesen Bodenmeter lockern. Spuren und Verdichtung sinken auf null.");  // ↳ Nachbarn und Pflanzen bleiben bestehen.
+    }  // ↳ Ende der Vorschau.
+    public Result LoosenSoil(Cell c){  // ↳ Bestätigung wiederholt die aktuelle fachliche Prüfung.
+        var check=CheckLoosening(c);if(!check.Ok)return check;  // ↳ Veraltete Karte oder inzwischen belegtes Ziel abweisen.
+        Player.Jobs.Add(new("loosen_soil",c,At(c)?.Id??0));  // ↳ Der Auftrag geht zum ausgewählten Meter und reserviert gegebenenfalls das Beet.
+        Revision++;return Yes("Grabegabel · Boden lockern vorgemerkt");  // ↳ Noch keine Wirkung vor dem Weg.
+    }  // ↳ Ende der Beauftragung.
     public int SincePruning(int id)=>Diary.Nature?.Pruned.GetValueOrDefault(id) is >0 and var day?F.Day-day:-1;  // ↳ SincePruning liefert je nach Diary.Nature?.Pruned… entweder F.Day-day oder -1
 
     public Result CanTend(string tool,Cell p)  // ↳ Definiert CanTend mit Rückgabetyp Result
@@ -24,10 +61,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");  // ↳ Meldet die Ablehnung „Auf dem eigenen Grundstück arbeiten.“, falls !p.Inside||Land(p)?.Owner!=0
         if(tool=="soil_probe")return SoilProbeBlock(p);  // ↳ Bodenmessung nur an einem freien eigenen Beet (BP-103.15).
         if(WindfallWork(tool))return WindfallReady(tool,p);  // ↳ Fallobst am eigenen Obstbaum auflesen oder am Haus sichten.
-        if(tool=="dandelion"){  // ↳ Vor der Auswahl auch die Erreichbarkeit und laufende Arbeiten prüfen.
+        if(tool=="wildmeal"){  // ↳ Zubereitung als eigener Weg zu einer gewählten Küche.
+            if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Kein zweiter Verbrauch in derselben Liste.
+            var kitchen=At(p);var ready=PrepareLeaves(kitchen);  // ↳ Echte Küche am gewählten Kartenpunkt prüfen.
+            return ready.Ok&&Map.Find(Player.Next??Player.At,kitchen!.Door)==null?No("Kein Zugang zur Küche."):ready;  // ↳ Tür statt Gebäudeinnerem ansteuern.
+        }  // ↳ Ende der Wegeprüfung.
+        if(tool is "dandelion" or "wildleaves"){  // ↳ Vor der Auswahl auch die Erreichbarkeit und laufende Arbeiten prüfen.
             if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Keine zweite Pflückrunde auf Vorrat.
-            var ready=WildSalad(p);  // ↳ Prüft den aktuellen Bestand und den Hunger ohne eine Änderung.
+            var ready=WildSalad(p,tool=="wildleaves");  // ↳ Prüft den aktuellen Bestand und den Hunger ohne eine Änderung.
             return ready.Ok&&Map.Find(Player.Next??Player.At,p)==null?No("Kein Zugang zum Löwenzahn."):ready;  // ↳ Die Figur muss zur Pflanze gelangen können.
+        }
+        if(tool=="wildflowers"){  // ↳ Wiesenblumen für einen Strauß, BP-035.04 in Wildflowers.cs.
+            if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Wie beim Löwenzahn ein einzelner Gang.
+            var cut=Wildflowers(p);  // ↳ Prüft Blüte, Jahreszeit und Lager ohne eine Änderung.
+            return cut.Ok&&Map.Find(Player.Next??Player.At,p)==null?No("Kein Zugang zu dieser Stelle der Wiese."):cut;  // ↳ Die Figur muss die Stelle erreichen können.
         }
         if(tool=="mow"){  // ↳ Führt den Zweig aus, wenn tool=="mow"
             if(!MeadowAllowed(p))return No("Wähle eine freie Wiesenfläche abseits der Eingänge.");  // ↳ Meldet die Ablehnung „Wähle eine freie Wiesenfläche abseits der Eingänge.“, falls !MeadowAllowed(p)
@@ -152,8 +199,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     internal bool ValidGardenWork(TaskOrder j)  // ↳ Definiert ValidGardenWork mit Rückgabetyp bool
     {  // ↳ Beginn von ValidGardenWork
-        if(j.Tool=="dandelion")return j==new TaskOrder("dandelion",j.Goal)&&WildSalad(j.Goal).Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
+        if(j.Tool=="clear_wood")return ValidWildWood(j);  // ↳ Säge, Auftrag und Stamm am gespeicherten Standort prüfen.
+        if(j.Tool=="loosen_soil"){  // ↳ Auch nach einem Tageswechsel darf eine inzwischen lockere Stelle noch als Wegziel bestehen.
+            if(!j.Goal.Inside)return false;  // ↳ Keine manipulierte Koordinate an die Geometrie geben.
+            var site=At(j.Goal);  // ↳ Das aktuelle Beet muss weiterhin zum Auftrag gehören.
+            return InStore("werk.gabel")>0&&j==new TaskOrder("loosen_soil",j.Goal,site?.Id??0)&&ForkSpace(j.Goal,site)&&  // ↳ Keine fremde Zielnummer, Menge oder Nutzlast.
+                (site==null||AssignedWorker(site.Id)==null);  // ↳ Auch nach Laden bleibt das Ziel in einer Hand.
+        }  // ↳ Ende der Prüfung des Bodenauftrags.
+        if(j.Tool=="wildmeal")return By(j.Id) is {} kitchen&&j==new TaskOrder("wildmeal",kitchen.Door,kitchen.Id)&&PrepareLeaves(kitchen).Ok;  // ↳ Keine fremde Tür oder Mahlzeit ohne Bündel.
+        if(j.Tool is "dandelion" or "wildleaves")return j==new TaskOrder(j.Tool,j.Goal)&&WildSalad(j.Goal,j.Tool=="wildleaves").Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
         if(j.Tool=="soil_probe")return By(j.Id) is {} probe&&ValidSoilProbe(j,probe);  // ↳ Messung nur an einem weiterhin freien eigenen Beet.
+        if(j.Tool=="wildflowers")return j==new TaskOrder("wildflowers",j.Goal)&&Wildflowers(j.Goal).Ok&&Map.Free(j.Goal);  // ↳ Ein reiner Schnittauftrag an einer blühenden Stelle.
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
         if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
@@ -179,13 +235,33 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von FinishGardenWork
         if(j.Tool=="soil_probe")return FinishSoilProbe(j);  // ↳ Misst bei Ankunft, das Beet wird dort erneut geprüft.
         if(WindfallWork(j.Tool))return FinishWindfall(j);  // ↳ Fallobst prüft und bucht selbst.
-        if(j.Tool=="dandelion"){  // ↳ Bei Ankunft kann sich der Bestand seit der Vorschau geändert haben.
-            var ready=WildSalad(j.Goal);if(!ready.Ok)return ready;  // ↳ Erst nach erneuter Prüfung wird die Pflanze genutzt.
+        if(j.Tool=="clear_wood")return FinishWildWood(j);  // ↳ Reisig erst nach vollendeter Arbeit gutschreiben.
+        if(j.Tool=="loosen_soil"){  // ↳ Erst bei Abschluss die ausgewählte Zelle verändern.
+            if(!ValidGardenWork(j)||FloraAt(j.Goal).Compaction==0)return No("Diese Stelle kann nicht mehr gelockert werden.");  // ↳ Keine zweite Wirkung.
+            var ground=LandMemory();int i=j.Goal.Index;  // ↳ Oberfläche und Verdichtung gehören demselben Bodenraster an.
+            ground.Compaction[i]=ground.Tracks[i]=0;  // ↳ Keine zusätzlichen Nährstoffe, Ernte oder Bewässerung.
+            GroundRevision++;CoverRevision++;  // ↳ Raster und sichtbaren Bewuchs gemeinsam auffrischen.
+            return Yes("Ein Bodenmeter mit der Grabegabel gelockert.");  // ↳ Nur die tatsächliche Arbeit melden.
+        }  // ↳ Ende der Lockerung.
+        if(j.Tool=="wildmeal"){  // ↳ Erst beim tatsächlichen Abschluss wird das Bündel verwendet.
+            if(!ValidGardenWork(j))return No("Keine frischen Blätter oder keine passende Küche mehr.");  // ↳ Auch nach Abbruch oder Verlegung niemals unberechtigt essen.
+            Diary.Nature!.Greens=null;  // ↳ Die einzige Portion vollständig verbrauchen.
+            S.Body=S.Body with{Hunger=Math.Max(0,S.Body.Hunger-5)};  // ↳ Gleichwertig zum Essen auf der Wiese.
+            return Yes("Wildsalat in der Küche zubereitet und gegessen.");  // ↳ Kein verkäuflicher Artikel oder bezahltes Essen.
+        }  // ↳ Ende der Zubereitung.
+        if(j.Tool is "dandelion" or "wildleaves"){  // ↳ Bei Ankunft kann sich der Bestand seit der Vorschau geändert haben.
+            var ready=WildSalad(j.Goal,j.Tool=="wildleaves");if(!ready.Ok)return ready;  // ↳ Erst nach erneuter Prüfung wird die Pflanze genutzt.
+            if(LandMemory().Dandelions is {} stages)stages[j.Goal.Index]=0;  // ↳ Pflücken verhindert den nächsten Samenflug.
             LandMemory().Flowers[j.Goal.Index]=9;  // ↳ Die Rosette treibt wie nach der Mahd neu aus. Gras und Nachbarpflanzen bleiben stehen.
             GroundRevision++;CoverRevision++;  // ↳ Auch bei unverändertem Bodenbelag die sichtbaren Blüten erneuern.
+            if(j.Tool=="wildleaves"){  // ↳ Sofort essen und mitnehmen schließen einander aus.
+                EnvironmentBook().Greens=new(j.Goal,F.Day);  // ↳ Genau ein heute geerntetes Bündel.
+                return Yes("1 Portion Blätter bis Tagesende. Wähle unter Vegetation → Standort deine Küche.");  // ↳ Den Weg zur Verwendung direkt nennen.
+            }  // ↳ Ende des Sammelns.
             S.Body=S.Body with{Hunger=Math.Max(0,S.Body.Hunger-5)};  // ↳ Der kleine Salat sättigt weniger als eine Mahlzeit.
             return Yes("Löwenzahn gepflückt und die jungen Blätter als Wildsalat gegessen.");  // ↳ Meldet die tatsächliche Nutzung erst nach der Ernte.
         }
+        if(j.Tool=="wildflowers")return CutWildflowers(j.Goal);  // ↳ Prüft bei Ankunft erneut und schneidet dann.
         var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;  // ↳ Initialisiert at mit je nach j.Tool=="mow" entweder j.Goal oder By(j.Id)?.At??j…
         var check=CanTend(j.Tool,at);  // ↳ Initialisiert check mit CanTend(j.Tool,at)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
