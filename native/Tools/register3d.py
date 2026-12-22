@@ -1448,6 +1448,11 @@ LOG.update(Topfrestseiten="Topfreste-Linux")  # ↳ Bindet die Prüfung an den g
 PROBE_TYPES.update(Topfrestseiten="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Topfrestseiten="Vollständiges Geleeglas und drei größere Teilreste auf zwei Seiten, Verbrauch eines Glases und Rückkehr nach dem Laden")  # ↳ Beschreibt die belegte Wirkung.
 
+# BP-102.04 bis 102.10: Körpersprache der Figuren und Alltag der Hühner. Die Clientproben laufen im vollständigen Linux-Lauf des Pakets.
+LOG.update(Figurenspiel="Koerpersprache-Linux")  # ↳ Standbein, Gesten, Blicke, Gespräch, Wegbögen, Haltungen und der Hühneralltag stammen aus demselben Lauf.
+PROBE_TYPES.update(Figurenspiel="Spiel")  # ↳ Eine Clientprobe der Darstellung, ohne eigene Kernprobe.
+EVIDENCE.update(Figurenspiel="Standbein, Gesten nach Wetter und Arbeit, Begegnung mit Blick und Nicken, Gespräch, Wegbögen, Haltungen ohne eigene Pose, Ausweichen auf dem Weg, Scharren, Putzen, Kopfnicken und Wetterhaltung der Hühner sowie Pause im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile der Körpersprache von Menschen und Hühnern.
+
 # BP-035.03: Paprika und Cayenne-Chili als Kulturformen einer Art. Kern, Pflanzenbuch und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.
 PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.

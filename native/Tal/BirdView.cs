@@ -221,6 +221,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
             progress=0;  // ↳ Setzt progress auf 0
             wait=Roll(1.7f,4.7f);  // ↳ Setzt wait auf Roll(1.7f,4.7f)
             peckAt=clock+Roll(.36f,wait-.91f);  // ↳ Setzt peckAt auf clock+Roll(.36f,wait-.91f)
+            Plan();  // ↳ Gewohnheit für die Rast wählen: Scharren, Putzen, Flügelschlagen und mehr (HenHabits.cs)
         }  // ↳ Ende von Rest
 
         public void Update(Bird bird,bool brood,float dt,ref int occupied,Flock family,bool night,bool rain)  // ↳ Definiert die Aktion Update
@@ -238,6 +239,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
             if(dt==0&&scale==size&&brood==(spot<0))return;  // ↳ Beendet den Aufruf, falls dt==0&&scale==size&&brood==(spot<0)
             if(size!=scale){scale=size;Root.Scale=Vector3.One*size;}  // ↳ Führt den Zweig aus, wenn size!=scale
             clock+=dt;  // ↳ Ergänzt clock um dt
+            Tick(dt,night,brood);  // ↳ Wetterhaltung, Blicke, Hahnenschrei und Gewohnheit fortschreiben (HenHabits.cs)
             float walk=0;  // ↳ Initialisiert walk mit 0
             if(brood){  // ↳ Führt den Zweig aus, wenn brood
                 // Incubation reserves the nest. Its egg does not belong to the market stock.
@@ -303,27 +305,28 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
 
         void Pose(float walk,float dip,bool brood)  // ↳ Definiert die Aktion Pose
         {  // ↳ Beginn von Pose
+            walk=Math.Max(walk,gait.Shuffle);dip=Math.Max(dip,gait.Dip);  // ↳ Trippeln und Pickstöße der Gewohnheit
             float beat=step*MathF.Tau;  // ↳ Initialisiert beat mit step*MathF.Tau
             float sway=MathF.Sin(beat)*walk;  // ↳ Initialisiert sway mit MathF.Sin(beat)*walk
             float breathing=MathF.Sin(clock*3.1f);  // ↳ Initialisiert breathing mit MathF.Sin(clock*3.1f)
-            float tilt=.026f+.203f*dip+.063f*walk;  // ↳ Initialisiert tilt mit .026f+.203f*dip+.063f*walk
+            float tilt=.026f+.203f*dip+.063f*walk+gait.Tilt;  // ↳ Neigung nach vorn beim Picken, Gehen und in der Gewohnheit
             float y=brood?.153f:.216f-(variant==4?.001f:.016f)*dip;  // ↳ Initialisiert y mit je nach brood entweder .153f oder .216f-(variant=…
-            y-=.069f*repose+.009f*soaked;  // ↳ Zieht .069f*repose+.009f*soaked von y ab
-            var center=new Vector3(sway*.009f,y+.003f*breathing+.004f*MathF.Cos(beat*2)*walk,0);  // ↳ Initialisiert center mit ein neues Objekt vom Typ Vector3
+            y-=.069f*repose+.009f*soaked+gait.Lower-gait.Lift;  // ↳ Tiefer im Schlaf, nass, im Sandbad und höher beim Aufrichten
+            var center=new Vector3(sway*.009f+gait.Shift,y+.003f*breathing+.004f*MathF.Cos(beat*2)*walk,0);  // ↳ Körpermitte, auf einem Bein über das Standbein verlagert
             Root.Rotation=new(0,yaw,0);  // ↳ Setzt Root.Rotation auf eine neue Instanz mit (0,yaw,0)
-            body.Transform=new(Pitch(tilt)*new Basis(Front,sway*.045f),center);  // ↳ Setzt body.Transform auf eine neue Instanz mit (Pitch(tilt)*new Basis(Front,sway*.045f)…
+            body.Transform=new(Pitch(tilt)*new Basis(Front,sway*.045f+gait.Lean)*Fluff,center);  // ↳ Körper geneigt, zur Seite gelegt und bei Kälte aufgeplustert
             Feathers(walk,dip,brood);  // ↳ Ruft Feathers auf
             var pivot=body.Transform*new Vector3(0,.024f,.074f);  // ↳ Initialisiert pivot mit body.Transform*new Vector3(0,.024f,.074f)
-            float neckPitch=dip*(variant==4?1.72f:1.86f)+.085f*sway+.02f*breathing*(1-dip);  // ↳ Initialisiert neckPitch mit dip*(variant==4?1.72f:1.86f)+.085f*sway+…
-            var look=Yaw((.32f*MathF.Sin(2.23f*clock)+.14f*MathF.Sin(5.8f*clock))*(1-dip));  // ↳ Initialisiert look mit Yaw((.32f*MathF.Sin(2.23f*clock)+…
+            float neckPitch=dip*(variant==4?1.72f:1.86f)+.085f*sway+.02f*breathing*(1-dip)+gait.NeckPitch;  // ↳ Initialisiert neckPitch mit dip*(variant==4?1.72f:1.86f)+.085f*sway+…
+            var look=Yaw(gait.NeckYaw+glanceYaw*(1-dip)*(1-gait.Busy)*(1-repose));  // ↳ Ruckartige Blicke, außer beim Picken, in einer Gewohnheit mit dem Kopf und im Schlaf
             look=Yaw(repose*(Id%2==0?1.94f:-1.94f))*look;  // ↳ Setzt look auf Yaw(repose*(Id%2==0?1.94f:-1.94f))*look
-            var face=look*Pitch(dip*1.35f+.052f*breathing+.62f*repose)*new Basis(Front,.062f*MathF.Sin(clock*2.7f));  // ↳ Initialisiert face mit look*Pitch(dip*1.35f+.052f*breathing+…
+            var face=look*Yaw(gait.HeadYaw)*Pitch(dip*1.35f+.052f*breathing+.62f*repose+gait.FacePitch)*  // ↳ Kopf zum Boden, zum Flügel oder zum Himmel
+                new Basis(Front,cock*(1-gait.Busy)*(1-repose)+.025f*MathF.Sin(clock*2.7f)+gait.FaceRoll);  // ↳ Kopf schräg gelegt, um mit einem Auge zu schauen
             neckPitch=NeckAngle(neckPitch+repose*1.13f,pivot,face);  // ↳ Setzt neckPitch auf NeckAngle(neckPitch+repose*1.13f,pivot…
-            neck.Transform=new(look*Pitch(neckPitch),pivot);  // ↳ Setzt neck.Transform auf eine neue Instanz mit (look*Pitch(neckPitch),pivot)
-            var headAt=neck.Transform*new Vector3(0,.142f,.063f);  // ↳ Initialisiert headAt mit neck.Transform*new Vector3(0,.142f,.063f)
+            var headAt=Reach(look,neckPitch,pivot,dip);  // ↳ Hals mit Kopfnicken beim Gehen und eingezogen bei Kälte, Kopf am Halsende (HenHabits.cs)
             head.Transform=new(variant==4?face.Scaled(Vector3.One*1.37f):face,headAt);  // ↳ Setzt head.Transform auf eine neue Instanz mit (variant==4?face.Scaled(Vector3.One*1.37f…
 
-            left.Visible=right.Visible=!brood&&repose<.83f;  // ↳ Setzt left.Visible auf right.Visible=!brood&&repose<.83f
+            left.Visible=right.Visible=!brood&&repose<.83f&&gait.Lower<.055f;  // ↳ Füße verschwinden beim Brüten, im Schlaf und im Sandbad unter dem Gefieder
             if(brood)return;  // ↳ Beendet den Aufruf, falls brood
             for(int i=0;i<2;i++){  // ↳ Wiederholt den Schritt, solange i<2
                 var foot=i==0?left:right;  // ↳ Initialisiert foot mit je nach i==0 entweder left oder right
@@ -332,6 +335,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
                 float forward=cycle<=.5f?.06625f-.265f*cycle:-.06625f+.1325f*Smooth(air);  // ↳ Initialisiert forward mit je nach cycle<=.5f entweder .06625f-… oder -.06625f+…
                 foot.Transform=new(Pitch(.16f*MathF.Sin(air*MathF.Tau)*walk),  // ↳ Setzt foot.Transform auf eine neue Instanz mit (Pitch(.16f*MathF.Sin(air*MathF.Tau)*walk)…
                     new Vector3((i*2-1)*.041f,.029f*MathF.Sin(air*MathF.PI)*walk,forward*walk));  // ↳ Übergibt new Vector3((i*2-1)*.041f,.029f*MathF.Sin…
+                foot.Transform=Leg(i,foot.Transform);  // ↳ Scharren, Strecken und angezogenes Bein ersetzen den Schritt (HenHabits.cs)
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Pose
     }  // ↳ Ende von Actor
@@ -431,6 +435,8 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
             Actor? view=null;  // ↳ Initialisiert view mit null
             foreach(var item in flockView)if(item.Id==bird.Id){view=item;break;}  // ↳ Verarbeitet jedes item aus flockView
             if(view==null){view=new Actor(this,bird.Id);flockView.Add(view);}  // ↳ Führt den Zweig aus, wenn view==null
+            view.Weather=Air;  // ↳ Wetterlage für Plustern, Hitze und Sandbad
+            view.Watcher=Nearest(view.Root.Position);  // ↳ Nächster Mensch, zu dem das Huhn hinsieht (HenHabits.cs)
             view.Update(bird,flock.Broody(bird.Id),dt,ref occupied,flock,night,rain);  // ↳ Die Glucke im Brutnest sitzt wie bei der Einzelbrut auf dem Nest
         }  // ↳ Ende von Schleife über flock.Birds
     }  // ↳ Ende von Display

@@ -265,6 +265,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-lebendig")){foreach(var frame in LifeChecks())yield return frame;yield break;}  // ↳ Prüft nur die Körpersprache der Figuren
         if(pictures&&OS.GetCmdlineUserArgs().Contains("--tal-bau")){  // ↳ Führt den Zweig aus, wenn pictures&&OS.GetCmdlineUserArgs()…
             foreach(var frame in BearingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BearingChecks()
             yield break;  // ↳ Beendet die Folge
@@ -411,6 +412,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()
+        foreach(var frame in LifeChecks())yield return frame;  // ↳ Prüft Standbein, Gesten, Blicke, Gespräch und Wegbögen im vollständigen Ablauf
         foreach(var frame in ChronicleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChronicleChecks()
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.

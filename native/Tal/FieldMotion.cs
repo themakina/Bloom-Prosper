@@ -57,6 +57,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
         Stain(a.SoilMarks);  // ↳ Ruft Stain mit a.SoilMarks auf
         shopping=inHall&&a==v.Player?v.Cart?.Size:null;  // ↳ Setzt shopping auf je nach inHall&&a==v.Player entweder v.Cart?.Size oder null
         if(paused&&dt>0)return;  // ↳ In einer Pause dauert die letzte Haltung an.
+        direction=Attend(v,a,direction,dt);  // ↳ Blickziel, Begrüßung, Wetterlage und Hinwenden im Gespräch fortschreiben (BodyLanguage.cs)
         shoppingEffort=0;  // ↳ Ein verlassener Markt beeinflusst den Weg mit dem Hofkorb nicht mehr.
         if(shopping is {} kind&&v.Cart is {} purchase){  // ↳ Der Fachmarkt erfasst das Gewicht im Wagen in Gramm.
             var load=Valley.LoadOf(kind,purchase.Lines);  // ↳ Den zulässigen Wert des gewählten Wagens verwenden.

@@ -631,6 +631,8 @@ native/Tal/BloomAndProsper.csproj	Quelle	Godot-Client	–	–	Projekt-XML	–
 native/Tal/BloomAndProsper.sln	Quelle	Godot-Client	–	–	UTF-8	–
 native/Tal/BloomAtmosphere.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
 native/Tal/BloomAtmosphere.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BodyLanguage.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
+native/Tal/BodyLanguage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Botanical.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
 native/Tal/Botanical.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Botany.cs	Quelle	Godot-Client	Client	BP-101 BP-046 BP-103	Quelltext	–
@@ -917,6 +919,10 @@ native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf	Ressource	Modelle und Mate
 native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/HavenModels.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
 native/Tal/HavenModels.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HenChecks.cs	Quelle	Godot-Client	Clienttest	BP-102 BP-050	Quelltext	–
+native/Tal/HenChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HenHabits.cs	Quelle	Godot-Client	Client	BP-102 BP-050	Quelltext	–
+native/Tal/HenHabits.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Herbaceous.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
 native/Tal/Herbaceous.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HiveModel.cs	Quelle	Godot-Client	Client	BP-052 BP-046 BP-054 BP-034	Quelltext	–
@@ -973,6 +979,8 @@ native/Tal/LegibilityChecks.cs	Quelle	Godot-Client	Clienttest	BP-105 BP-106	Quel
 native/Tal/LegibilityChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LensPass.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
 native/Tal/LensPass.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LifeChecks.cs	Quelle	Godot-Client	Clienttest	BP-102	Quelltext	–
+native/Tal/LifeChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LineArt.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
 native/Tal/LineArt.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LivingAir.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–

@@ -79,13 +79,15 @@ public partial class Person  // ↳ Definiert die Klasse Person
     internal Vector3 WorkPosition(Valley v,Agent a){  // ↳ Definiert WorkPosition mit Rückgabetyp Vector3
         var at=WorldView.Locate(a);  // ↳ Initialisiert at mit WorldView.Locate(a)
         atTap=glassVisit=false;stepIn=approach=0;Fixture=null;  // ↳ Setzt atTap auf glassVisit=false
-        if(SeatStep(v,a,ref at))return at;
+        if(SeatStep(v,a,ref at))return at;  // ↳ Liefert at, falls SeatStep(v,a,ref at)
         if(a.Work>0&&a.Jobs is [{Tool:"aisle"} visit]&&v.By(visit.Id) is {} glass){  // ↳ Erst von der Wegzelle zur Mitte des Eingangs, dann gerade zwischen den Tischen.
             var front=Vector3.Back.Rotated(Up,Mathf.DegToRad(-glass.Degrees));  // ↳ Der Eingang dreht sich mit der freien Gebäudelage.
             double outside=Valley.AisleApproach(glass);  // ↳ Dieselbe Strecke wie in der Wegbilanz.
             var landing=WorldView.Locate(glass)+front*(float)Valley.GlassLanding;  // ↳ In der Mitte des Vorplatzes einbiegen.
             return a.Work<outside?at.Lerp(landing,(float)(a.Work/outside)):landing-front*(float)(a.Work-outside);  // ↳ Kein Schnitt durch die seitlichen Scheiben.
         }  // ↳ Der reguläre Gießweg benutzt weiterhin seine eigene Handbewegung.
+        at=Rounded(a,at);  // ↳ Unterwegs die Ecken des Zellenwegs zu Bögen runden (BodyLanguage.cs)
+        at=Swerved(a,at);  // ↳ Bei Gegenverkehr rechts halten, um Stehende herumgehen (BodyLanguage.cs)
         if(a.Next!=null||a.Jobs.FirstOrDefault() is not {} job||job.Tool!=a.Action||  // ↳ Liefert at, falls a.Next!=null||a.Jobs.FirstOrDefault() is…
             job.Tool is not ("water" or "fill" or "draw_well" or "purify" or "draw_tank" or "store")||  // ↳ Ergänzt die Bedingung a.Next!=null||a.Jobs.FirstOrDefault() is…
             v.By(job.Id) is not {} house||a.At!=house.Door)return at;  // ↳ Ruft v.By mit job.Id auf

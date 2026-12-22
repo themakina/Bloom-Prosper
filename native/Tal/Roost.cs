@@ -81,12 +81,13 @@ public partial class BirdView  // ↳ Definiert die Klasse BirdView
         {  // ↳ Beginn von Feathers
             float phase=(clock+Id*.923f)%(soaked>.6f?5.3f:10.6f);  // ↳ Initialisiert phase mit (clock+Id*.923f)%(soaked>.6f?5.3f:10.6f)
             float shake=Smooth(phase/.26f)*Smooth((1.38f-phase)/.36f);  // ↳ Initialisiert shake mit Smooth(phase/.26f)*Smooth((1.38f-phase)/…
-            ruffle=shake*(1-walk)*(1-dip)*(brood?0:1-repose);  // ↳ Setzt ruffle auf shake*(1-walk)*(1-dip)*(brood?0:1-repose)
+            ruffle=Math.Max(shake*(1-walk)*(1-dip)*(brood?0:1-repose),gait.Shake);  // ↳ Schütteln von Zeit zu Zeit und nach dem Sandbad
             for(int i=0;i<2;i++){  // ↳ Wiederholt den Schritt, solange i<2
                 int sign=2*i-1;  // ↳ Initialisiert sign mit 2*i-1
                 var hinge=new Vector3(.085f*sign,.052f,.048f);  // ↳ Initialisiert hinge mit ein neues Objekt vom Typ Vector3
-                float open=.047f*walk+.058f*soaked+ruffle*(.33f+.23f*Sin(clock*25+sign*.18f));  // ↳ Initialisiert open mit .047f*walk+.058f*soaked+ruffle*(.33f+…
-                var turn=new Basis(Front,sign*open)*Yaw(-sign*open*.57f);  // ↳ Initialisiert turn mit new Basis(Front,sign*open)*Yaw(-sign*open*…
+                float open=.047f*walk+.058f*soaked+ruffle*(.33f+.23f*Sin(clock*25+sign*.18f))+(i==0?gait.Open0:gait.Open1);  // ↳ Flügel beim Gehen, nass, beim Schütteln und in der Gewohnheit geöffnet
+                var turn=new Basis(Front,sign*open)*Yaw(-sign*(open*.57f+(i==0?gait.Sweep0:gait.Sweep1)));  // ↳ Anheben und nach hinten schwenken, beim Strecken weiter nach hinten
+                spread[i]=open;  // ↳ Für die Probe merken
                 wings[i].Transform=body.Transform*new Transform3D(turn,hinge-turn*hinge);  // ↳ Setzt wings[i].Transform auf body.Transform*new Transform3D(turn…
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Feathers

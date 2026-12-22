@@ -601,6 +601,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         foreach(var f in v.S.Flocks){  // ↳ Verarbeitet jedes f aus v.S.Flocks
             var birds=view[f.Id].model.GetNode<BirdView>("Flock");  // ↳ Initialisiert birds mit view[f.Id].model.GetNode<BirdView>("Flock"…
             bool damp=v.F.Weather is "rain" or "snow";  // ↳ Initialisiert damp mit v.F.Weather is "rain" or "snow"
+            birds.Air=Mood;  // ↳ Wetterlage des letzten Bilds für Plustern, Hitze und Sandbad (HenHabits.cs)
+            birds.People.Clear();foreach(var p in Bystanders)birds.People.Add(birds.ToLocal(p.GlobalPosition));  // ↳ Sichtbare Menschen in der Lage der Hühner, damit sie hinsehen und aufmerken
             birds.Display(f,paused?0:dt*(damp?.68f:1),colour<.23f,damp);  // ↳ Ruft birds.Display auf
             birds.Brush(windMap);  // ↳ Ruft birds.Brush mit windMap auf
         }  // ↳ Ende von Schleife über v.S.Flocks
@@ -610,6 +612,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             lastLit=lit;lastSwitch=v.S.Lights;lightsDirty=false;  // ↳ Setzt lastLit auf lit
         }  // ↳ Ende von Bedingung lit!=lastLit || lastSwitch!=v.S…
         var pouring=Pouring(v);  // ↳ Initialisiert pouring mit Pouring(v)
+        Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Setzt person.Visible auf (a!=v.Helper||v.HelperPresent)&&(a!=v…

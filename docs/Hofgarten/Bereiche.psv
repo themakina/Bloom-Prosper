@@ -74,9 +74,10 @@
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
 091 087 043 044 068 021 134 014 018|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish FruitForms
-102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
+102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion BodyLanguage
 102 035 030|Client|native/Tal|WorkView
 031 024 030 094 032 038 134 021 025 043 044 014 017 018 046 070 131|Client|native/Tal|Planner
+102 050|Client|native/Tal|HenHabits
 031 038 065 111|Client|native/Tal|PointSeeds
 031|Client|native/Tal|SeedDensity
 046 101|Client|native/Tal|Dandelions
@@ -120,7 +121,8 @@
 017 030 101|Clienttest|native/Tal|SketchChecks
 058|Clienttest|native/Tal|VillageChecks
 120 006 038 039|Clienttest|native/Tal|VisualChecks
-102|Clienttest|native/Tal|WorkChecks
+102|Clienttest|native/Tal|WorkChecks LifeChecks
+102 050|Clienttest|native/Tal|HenChecks
 105|Asset|native/Tal/Art|*.webp *.ttf
 118|Konfiguration|native/Tal|project.godot export_presets.cfg
 024 032 065 030 066 115 031 043 044 068 038 021|Kern|native/TalCore|Activity
