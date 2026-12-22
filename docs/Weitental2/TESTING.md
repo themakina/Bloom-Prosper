@@ -1,5 +1,27 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Abendsonne im Gegenlicht
+
+[Spielcode 16a2f74c4065](https://github.com/themakina/Bloom-Prosper/commit/16a2f74c406550e6f79c6c6685a4a5865ade670cb99714ceac6d02454b6174d8) · [Prüfstand 23693f314ff2](https://github.com/themakina/Bloom-Prosper/commit/23693f314ff26ca82d964d24c575d5af2b34a70908f42e796c0b8681920e4997) · [Vollständiger Prüflauf unter Linux](Tests31/Abendsonne-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Abendsonne-Linux.txt 'BP-103.06 und BP-103.03 · Abendsonne im Gegenlicht: Goldton bis zum Untergang, Abenddunst über trockenem Boden, Belichtung zur Sonne und Lichtbahnen in Sonnenrichtung. Grafikprobe als Zusatzlauf. Linux ohne Bildausgabe, Windows und persönliche Abnahme offen.' --tal-grafik
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Am klaren Abend steht die Sonne in der üblichen Hofansicht links vorn wie im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png). Das Bild blieb aber dunkel und ohne Dunst. Die mittlere Helligkeit der Bildmitte lag um 18:00 bei 0,24 und um 19:15 bei 0,19, im Zielbild bei 0,41 (BP-103.06, BP-103.03).
+
+- **Goldton bis zum Untergang.** `SolarCycle.Low` steigt mit dem Sonnenaufgang auf eins und fällt bis etwa 29 Grad Sonnenhöhe auf null. `SolarCycle.Glow` gibt der tiefen Sonne an klaren Tagen außerhalb des Winters bis zu 80 % des Goldtons. Wolken, Schnee und die Dämmerung bleiben neutral. Der Goldton am hellen Morgen und am späten Nachmittag bleibt wie bisher.
+- **Abenddunst.** Nach dem Tageshöchststand steigt mit dem Goldton Dunst auf, über trockenem Boden kräftiger als über nassem. Der Morgendunst bleibt beim Tau des Vormittags.
+- **Belichtung im Gegenlicht.** `WorldView.Backlight` misst, wie weit die Kamera zur tiefen Sonne blickt. Die Belichtung öffnet sich dann um bis zu 0,3. Mit der Sonne im Rücken, bei Wolken und Schnee bleibt sie wie bisher.
+- **Lichtbahnen.** Der Linsenpass verstärkt die Bahnen durch das Laub in Sonnenrichtung bis auf das 2,4-Fache. Mit der Sonne im Rücken bleibt die bisherige Stärke.
+- **Probe.** `OK ABENDSONNE` prüft den Anteil über 9.600 Zeiten in vier Jahreszeiten und fünf Kalenderlängen. Im Schaugarten prüft sie um 19:08 Goldton, Dunst und Belichtung in der üblichen Sicht, zur Sonne und von ihr weg, dazu den Regenabend und den Morgen um 4:55 ohne Abenddunst. `OK GOLDLICHT` bleibt unverändert grün.
+- **Zusatzprobe.** `einzelnachweis.sh` kennt `--tal-grafik`. Bisher wurde die Grafikprobe von Hand an einzelne Protokolle angehängt. Jetzt steht sie wie im Windows-Paketbau als Zusatzlauf im Protokoll.
+- **Bildvergleich.** Unter Linux mit OpenGL-Softwaredarstellung auf Ultra+ bei 1.672 × 941 Pixeln steigt die mittlere Helligkeit der Bildmitte um 18:00 von 0,24 auf 0,32 und um 19:15 von 0,19 auf 0,30. Die Vergleichsszene um 07:38 bleibt bei 0,41. Die Bilder liegen nicht im Repository.
+- **Gegenproben.** Ohne die geöffnete Belichtung scheitert die Probe an „Belichtung im Gegenlicht“ mit 1,16 in allen drei Blickrichtungen. Nehmen Wolken das Gegenlicht nicht zurück, scheitert sie am „Regenabend neutral“. Steigt der Abenddunst auch am Morgen auf, scheitert sie an „Morgensonne ohne Abenddunst“. Ohne Ausnahme für den flachen Winterbogen scheitert sie an „Abendgold nach Jahreszeit“ im Winter. Jede Gegenprobe lief einzeln ohne Bildausgabe auf dem Spielcode dieses Laufs.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Sammlung20-Linux mit 1377 OK-Zeilen im Kern-, Client- und Hilfelauf und ohne Fehler. Die Grafikprobe meldet 97 OK-Zeilen, 19 davon nur dort, darunter `OK GOLDLICHT` und `OK ABENDSONNE`, die übrigen 78 als Wiederholung aus dem Clientlauf.
+
+Windows, Forward+ und die persönliche Abnahme stehen aus.
+
 ## Wald, Bach und Tierstimmen am Hofrand und Musik im Wechsel
 
 [Spielcode ba5534b62d6d](https://github.com/themakina/Bloom-Prosper/commit/ba5534b62d6df8539f4dcfc8ba2d46b5ffab8d59ab37875ea3ebd71e1c7b4bdb) · [Prüfstand c16b9d62dfbb](https://github.com/themakina/Bloom-Prosper/commit/c16b9d62dfbbc7e78a2774a3c3073edefd8eb2c1cfda0e7b958f685c63d81fdf) · [Vollständiger Prüflauf unter Linux](Tests31/Wildnisklang-Linux.txt)
