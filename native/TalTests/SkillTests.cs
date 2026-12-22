@@ -53,8 +53,12 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         var unnamed=counted.Where(t=>SkillBook.FieldOf(t)==null||Valley.Label(t)=="Bummeln").ToArray();  // ↳ Zählende Handgriffe ohne Fach oder ohne Bezeichnung.
         Check(unnamed.Length==0,"Zählende Handgriffe · "+string.Join(", ",unnamed));  // ↳ Jeder hat Fach und Namen.
         string[] silent=["walk","fill","store","meal","drink","sit","meet","rest","visit","earth","mount","unbolt","hen_hen","hen_rooster","hen_give","fish_give","morning","round_started","view_rules","collect_goods","receive_goods",  // ↳ Schritte ohne Erfahrung.
-            "pas_buy","pas_give","pas_hay","bee_buy","bee_give",Outskirts.Tool];  // ↳ Tiere und Völker einsetzen oder abgeben und Heu kaufen sind Käufe und Übergaben, der Streifzug zählt wie das Sammeln auf dem Hof noch nicht.
+            "pas_buy","pas_give","pas_hay","bee_buy","bee_give"];  // ↳ Tiere und Völker einsetzen oder abgeben und Heu kaufen sind Käufe und Übergaben.
         Check(silent.All(t=>SkillBook.FieldOf(t)==null),"Nicht zählende Schritte");  // ↳ Gehen, Holen, Pausen, Käufe, Lernpfad.
+        // Ein Streifzug zählt im Fach der gleichen Arbeit auf dem Hof, ohne bekannten Ort gar nicht.
+        Check(Outskirts.Places.All(p=>SkillBook.FieldOf(Outskirts.Tool,p.Key)!=null)&&SkillBook.FieldOf(Outskirts.Tool)==null&&SkillBook.FieldOf(Outskirts.Tool,"mond")==null&&  // ↳ Jeder Ort hat ein Fach.
+            SkillBook.FieldOf(Outskirts.Tool,Outskirts.Brook)==SkillBook.FieldOf("fish_catch")&&SkillBook.FieldOf(Outskirts.Tool,Outskirts.Forest)==SkillBook.FieldOf("gather_fallen")&&  // ↳ Angeln wie am Dorfsee, Sammeln wie Fallobst.
+            SkillBook.Weight(Outskirts.Tool)==1&&SkillBook.KnackOf(Outskirts.Tool)==null,"Streifzug im Fach seines Orts");  // ↳ Ein Punkt je Gang, kein Kniff.
         var loose=Pasture.Tools.Concat(Apiary.Tools).Where(t=>!counted.Contains(t)&&!silent.Contains(t)).ToArray();  // ↳ Arbeiten an Offenstall und Bienenstand ohne Einordnung.
         Check(loose.Length==0,"Arbeiten ohne Einordnung · "+string.Join(", ",loose));  // ↳ Jede neue Arbeit dieser Fenster wird zählend oder stumm eingeordnet.
         Check(fields.All(f=>counted.Count(t=>SkillBook.FieldOf(t)==f)>=2)&&SkillBook.Weight("cook")==3&&counted.Where(t=>t!="cook").All(t=>SkillBook.Weight(t)==1),"Gewicht");  // ↳ Nur Einkochen zählt dreifach.
@@ -70,7 +74,7 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         }  // ↳ Ende der Ränge
         Check(new[]{"cook","sell","handout","load","deliver","unload","fish_catch","fish_stock","fish_clean","fish_feed"}  // ↳ Handgriffe mit Kniff.
             .All(t=>SkillBook.KnackOf(t) is {} k&&all.Any(u=>u.Key==k&&u.Field==SkillBook.FieldOf(t)!.Key&&u.Rank==0)),"Kniffe im eigenen Fach");  // ↳ Ein Kniff gehört zum Fach seines Handgriffs.
-        Console.WriteLine($"OK FERTIGKEITSKATALOG · {fields.Length} Fächer mit {need.Length-1} Stufen ab {string.Join(", ",need.Skip(1))} Erfahrung · {counted.Length} zählende Handgriffe, Wege und Pausen zählen nicht · {all.Length} Freischaltungen, {all.Count(u=>u.Field!="")} über Fertigkeiten, {all.Count(u=>u.Rank>0)} über den Rang · Rangstufen gleich mit Schwerpunkt-Plätzen und Auslese");  // ↳ Ergebnis des Katalogs.
+        Console.WriteLine($"OK FERTIGKEITSKATALOG · {fields.Length} Fächer mit {need.Length-1} Stufen ab {string.Join(", ",need.Skip(1))} Erfahrung · {counted.Length} zählende Handgriffe, Wege und Pausen zählen nicht, ein Streifzug im Fach seines Orts · {all.Length} Freischaltungen, {all.Count(u=>u.Field!="")} über Fertigkeiten, {all.Count(u=>u.Rank>0)} über den Rang · Rangstufen gleich mit Schwerpunkt-Plätzen und Auslese");  // ↳ Ergebnis des Katalogs.
     }  // ↳ Ende von Catalogue
 
     // Vom neuen Hof bis zur höchsten Stufe im Gärtnern, mit den Meldungen, die ein Spieler sähe.
@@ -133,6 +137,30 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         Console.WriteLine($"OK FERTIGKEITEN · eigene Arbeit zählt je Handgriff, Gehen nicht · Gärtnern Stufe 1 bis 5 je einmal gemeldet, die Stufe vor ihrem Kniff · Tempo 1,02 / 1,06 / 1,10 nur im eigenen Fach, Mira unverändert · Auslese 3 → 4 → 5 · {lines.Length} Chronikzeilen · Blick und Laden melden nichts nach");  // ↳ Ergebnis des Wachstums.
         return v;  // ↳ Hof für die Speicherproben.
     }  // ↳ Ende von Growth
+
+    // Streifzüge ins Umland (BP-093.01) zählen im Fach der gleichen Arbeit auf dem Hof: Sammeln im Talwald wie Fallobst
+    // auflesen im Gärtnern, Angeln am Talbach wie am Dorfsee in der Tierhaltung. Die Stufe des Fachs macht den ganzen Gang
+    // schneller, der Kniff Teichkunde bleibt beim Angeln an Teich und Dorfsee.
+    static void Forays(){  // ↳ Zwei echte Gänge vom Wanderweg mit Speichern dazwischen.
+        var v=Valley.Create(263);v.F.Money=400;Yes(v.BuyRod());  // ↳ Neuer Hof mit Angel und Geld für die Tageskarte.
+        var trail=v.Trailhead()!.Value;  // ↳ Wanderweg am Südrand.
+        double Pace(Valley x,string place)=>x.Rate(x.Player,new TaskOrder(Outskirts.Tool,trail,0,place));  // ↳ Tempo der Hofleitung für einen Streifzug an diesen Ort.
+        string Points(Valley x)=>string.Join(", ",x.Skills().Select(s=>s.Points));  // ↳ Erfahrung aller Fächer für die Fehlermeldung.
+        int Found(Valley x)=>x.S.Outskirts?.Found.Values.Sum()??0;  // ↳ Funde seit dem ersten Streifzug.
+        int haul=0;  // ↳ Heimwege mit Fund. Das Einlagern zählt wie nach jeder Ernte, jedem Fang und jedem Eiersammeln im Handel.
+        int found=Found(v);Work(v,v.Foray(v.PreviewForay(Outskirts.Forest)));if(Found(v)>found)haul++;  // ↳ Sammeln im Talwald bis zur Heimkehr.
+        Check(v.SkillPoints("garten")==1&&v.SkillPoints("tiere")==0&&v.SkillPoints("kueche")==0&&v.SkillPoints("handel")==haul,"Talwald zählt im Gärtnern · "+Points(v));  // ↳ Ein Punkt im Fach des Orts, dazu höchstens das Einlagern.
+        v=Reload(v);  // ↳ Speichern nach dem ersten Gang.
+        found=Found(v);Work(v,v.Foray(v.PreviewForay(Outskirts.Brook)));if(Found(v)>found)haul++;  // ↳ Angeln am Talbach mit Tageskarte.
+        Check(v.SkillPoints("tiere")==1&&v.SkillPoints("garten")==1&&v.SkillPoints("kueche")==0&&v.SkillPoints("handel")==haul,"Talbach zählt in der Tierhaltung · "+Points(v));  // ↳ Ein Punkt im Fach des Orts.
+        Reach(v,"garten",1,"gather_fallen");var plain=Reload(v);plain.S.Skills=null;  // ↳ Gärtnern Stufe 1 und derselbe Hof ohne Erfahrung zum Vergleich.
+        double wood=Pace(v,Outskirts.Forest)/Pace(plain,Outskirts.Forest),brook=Pace(v,Outskirts.Brook)/Pace(plain,Outskirts.Brook);  // ↳ Faktor allein aus der Stufe.
+        Check(Near(wood,1.02)&&Near(brook,1),$"Tempo nur im Fach des Orts · Talwald {wood} · Talbach {brook}");  // ↳ Gärtnern beschleunigt den Talwald, nicht den Talbach.
+        Reach(v,"tiere",5,"fish_catch");plain=Reload(v);plain.S.Skills=null;  // ↳ Tierhaltung Stufe 5 mit Teichkunde.
+        brook=Pace(v,Outskirts.Brook)/Pace(plain,Outskirts.Brook);double pond=Ratio(v,"fish_catch");  // ↳ Talbach und Teich im Vergleich.
+        Check(v.Knack("teich")&&Near(brook,1.10)&&Near(pond,1.25),$"Teichkunde nur am Teich · Talbach {brook} · Teich {pond}");  // ↳ Die Stufe gilt am Bach, der Kniff nicht.
+        Console.WriteLine($"OK FERTIGKEIT IM UMLAND · Talwald +1 Gärtnern, Talbach +1 Tierhaltung, nach dem Laden weiter, {haul} Heimwege mit Fund wie jede Ernte im Handel · Tempo 1,02 im Talwald ab Gärtnern Stufe 1, 1,10 am Talbach ab Tierhaltung Stufe 5 ohne Teichkunde, 1,25 am Teich mit ihr");  // ↳ Die Werte sind oben genau geprüft und stehen fest im deutschen Format.
+    }  // ↳ Ende von Forays
 
     // Kniffe wirken im Spiel: Hühnerpflege, Einkochen, Handel und Teich. Das Personal behält seine Werte.
     static void Knacks(){  // ↳ Prüft die Wirkung der Freischaltungen über Fertigkeiten.
@@ -289,6 +317,7 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
     public static void Run(){  // ↳ Alle Proben dieses Pakets.
         Catalogue();  // ↳ Katalog.
         Tampering(Growth());  // ↳ Wachstum, dann Fälschungen am selben Hof.
+        Forays();  // ↳ Streifzüge ins Umland im Fach ihres Orts.
         Knacks();  // ↳ Wirkung der Kniffe.
         Ranks();  // ↳ Weg über den Rang und ältere Höfe.
         HouseRecipes();  // ↳ Hausrezepte über die Küchenstufe.

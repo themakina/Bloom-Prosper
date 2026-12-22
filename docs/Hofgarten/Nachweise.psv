@@ -1377,6 +1377,7 @@ zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIE
 fertigkeitskatalog|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITSKATALOG ·|Catalogue
 fertigkeitsstufen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN ·|Growth
 fertigkeitsstand|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN IM SPIELSTAND ·|Tampering
+fertigkeitumland|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEIT IM UMLAND ·|Forays
 freischaltungen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNGEN ·|Knacks
 freischaltrang|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNG ÜBER DEN RANG ·|Ranks
 fertigkeitsfenster|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN FENSTER ·|SkillChecks

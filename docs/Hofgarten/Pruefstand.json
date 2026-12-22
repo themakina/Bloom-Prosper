@@ -2145,32 +2145,40 @@
           "results": "3a4440bc618f48620aee6c4ac321a4f9a1a196ffe99ddc596b496e60ab6deadc"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "cc3786d1bbf2b246ad97a54a8dcb413d563c3012e83076e00a836dccff0f682c",
+      "results": "f0a6ddb4457179ed5ee463d34fd5746018b05034e026f0b8aa8f85667baac1e2",
+      "supplement": [
+        "Fensteroptik-Linux.txt",
+        "Heimatkunde-Linux.txt",
+        "Hingehen-Vorschau-Linux.txt",
+        "Sammlung16-Linux.txt"
+      ],
+      "parallel": {
+        "Fensteroptik-Linux.txt": {
+          "platform": "Linux",
+          "code": "e81afec26893206454f64f73a2b5c2675dd5829277915942fdfcce40d3becf3e",
+          "results": "d289fe73357b276820ef8fa0fc41de8cd3a800be56432e3dd837e17dd7a63af8"
+        },
+        "Heimatkunde-Linux.txt": {
+          "platform": "Linux",
+          "code": "6bf59bd69c17c543ce45df0f4bf1933399982b6d595e17964c77653b58b489fd",
+          "results": "45404dac7ef8485936fe9f4916ed8b4aa5d65445be924603191ce93862053163"
+        },
+        "Hingehen-Vorschau-Linux.txt": {
+          "platform": "Linux",
+          "code": "a2715e8e12300094b6e25320965ba914ca8a2f26eafbea0c3f95d2a82d3f424c",
+          "results": "d7fd2912d76a6eb92afc754c32f8fee934467209583ae1c93d6e9371bd32be63"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "cc3786d1bbf2b246ad97a54a8dcb413d563c3012e83076e00a836dccff0f682c",
-  "results": "f0a6ddb4457179ed5ee463d34fd5746018b05034e026f0b8aa8f85667baac1e2",
+  "code": "f00ea8028a011e4ec575e484878062bbea280400f9ad1184e8dae6158f3afd08",
+  "results": "7040575394a9ea9e801387ec996cc11eca40c819a6fe1a9cb997226d6dd01870",
   "supplement": [
-    "Fensteroptik-Linux.txt",
-    "Heimatkunde-Linux.txt",
-    "Hingehen-Vorschau-Linux.txt",
-    "Sammlung16-Linux.txt"
-  ],
-  "parallel": {
-    "Fensteroptik-Linux.txt": {
-      "platform": "Linux",
-      "code": "e81afec26893206454f64f73a2b5c2675dd5829277915942fdfcce40d3becf3e",
-      "results": "d289fe73357b276820ef8fa0fc41de8cd3a800be56432e3dd837e17dd7a63af8"
-    },
-    "Heimatkunde-Linux.txt": {
-      "platform": "Linux",
-      "code": "6bf59bd69c17c543ce45df0f4bf1933399982b6d595e17964c77653b58b489fd",
-      "results": "45404dac7ef8485936fe9f4916ed8b4aa5d65445be924603191ce93862053163"
-    },
-    "Hingehen-Vorschau-Linux.txt": {
-      "platform": "Linux",
-      "code": "a2715e8e12300094b6e25320965ba914ca8a2f26eafbea0c3f95d2a82d3f424c",
-      "results": "d7fd2912d76a6eb92afc754c32f8fee934467209583ae1c93d6e9371bd32be63"
-    }
-  }
+    "Spiellogik2-Linux.txt"
+  ]
 }

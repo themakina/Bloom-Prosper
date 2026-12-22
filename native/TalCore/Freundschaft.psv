@@ -1,10 +1,10 @@
 # Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17). Felder durch | getrennt, Kommentare mit #.
 # Die Namen der Personen stehen im Spielstand und können sich ändern. Texte sprechen deshalb in der ersten Person ohne eigenen Namen.
 # person|Haushalt|Vorstellung im ersten Gespräch|Geburtstag Jahreszeit 0 bis 3|Geburtstag als Vierzehntel der Jahreszeit 1 bis 12|Abneigung (Warenschlüssel, Leerzeichen getrennt)|Grund der Abneigung|Saatgut als Gegengeschenk der Stufe 3|Tipp ab Stufe 2 (wunsch, wetter, haustuer, markt)|Lieblingsgeschenke (Warenschlüssel, Leerzeichen getrennt, drei bis sechs eigene Erzeugnisse)
-person|2|Ich führe den Gasthof am Dorfplatz.|0|5|lavender sunflower|Schnittblumen gehören für mich nicht in die Küche.|tomato|wunsch|tomato egg carp pumpkin sauce
-person|3|Ich mahle drüben in der Mühle.|1|9|jam|Eingemachtes ist mir zu süß.|carrot|wetter|potato carrot chard apfelkraut broadbean
+person|2|Ich führe den Gasthof am Dorfplatz.|0|5|lavender sunflower|Lavendel und Sonnenblumen passen nicht in meine Gaststube.|tomato|wunsch|tomato egg carp pumpkin sauce
+person|3|Ich mahle drüben in der Mühle.|1|9|jam|Erdbeerkonfitüre gibt es bei mir schon jeden Morgen.|carrot|wetter|potato carrot chard apfelkraut broadbean
 person|4|Mir gehört das kleine Café.|2|3|onion garlic|Zwiebeln und Knoblauch passen nicht ins Café.|berry|haustuer|apple berry lavender jam mintsyrup
-person|5|Ich stehe jeden Morgen am Wochenmarkt.|3|11|carp tench|Fisch hat am Markt seinen eigenen Stand.|sunflower|markt|sunflower lavender pflaumenmus quittengelee cucjar
+person|5|Ich stehe jeden Morgen am Wochenmarkt.|3|11|carp tench forelle barsch|Fisch hat am Markt seinen eigenen Stand.|sunflower|markt|sunflower lavender pflaumenmus quittengelee cucjar
 # brief|Haushalt|Stufe 1 bis 5|Brief beim Erreichen der Stufe
 brief|2|1|Schön, dass du so oft vorbeischaust. Im Gasthof erzählen die Leute schon von deinem Hof.
 brief|2|2|Du hast ein gutes Gespür für frische Ware. Komm ruhig öfter auf einen Plausch vorbei.

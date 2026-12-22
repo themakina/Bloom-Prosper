@@ -1832,6 +1832,15 @@ PROBE_TYPES.update(Regionkern="Kern")  # ↳ Die Orte belegt der Kernlauf, die B
 EVIDENCE.update(Regionkern="Acht Orte mit Startprüfung und Hinweisen, feste Folge von vierzehn Streifzügen über Frühling, Sommer und Herbst mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, Spurensuche, Heimatforschung und Chronik des Tals, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
                 Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Reiter Geschichte vor und nach zwei Orten mit Wahl, Hofchronik mit Filter Heimatkunde, Hofpost und Hofsuche, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Geschichte der Region.
 
+# Spiellogik beim Durchspielen, Paket 2: Ein fremder Geburtstag zeigt sich erst bei der Person (BP-058.01), Eingemachtes aus einer
+# Abneigung und Bachfische passen zu den Gründen der Personen (BP-058.16), jeder planbare Bau zählt im Hofausbau (BP-094.01),
+# Streifzüge ins Umland zählen Erfahrung im Fach ihres Orts (BP-056.08, BP-093.01).
+LOG.update(Freundschaftkern="Spiellogik2-Linux", Chronikkern="Spiellogik2-Linux")  # ↳ Freundschaft und Hofchronik aus dem Lauf mit beiden Proben.
+LOG.update(Fertigkeitskern="Spiellogik2-Linux", Fertigkeitsspiel="Spiellogik2-Linux")  # ↳ Erfahrung im Umland, Kern und Reiter Fertigkeiten aus demselben Lauf.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden im Linux-Kern")  # ↳ Ergänzt Geburtstag und Abneigungen.
+EVIDENCE.update(Fertigkeitskern="Katalog mit allen Arbeiten an Offenstall und Bienenstand und Streifzügen im Fach ihres Orts, Wachstum durch eigene Arbeit, Talwald und Talbach mit Tempo ohne Teichkunde, Kniffe, Hausrezepte, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden")  # ↳ Ergänzt die Erfahrung im Umland.
+EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung")  # ↳ Ergänzt die Umkehrprobe der Anlagen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

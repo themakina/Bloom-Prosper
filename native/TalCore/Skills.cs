@@ -23,16 +23,18 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
 {  // ↳ Beginn von SkillBook
     public const int Ceiling=999_999,Percent=2,Knack=15,CareJoy=8,CalmJoy=12;  // ↳ Obergrenze je Fach, Tempo je Stufe und die Werte der Kniffe.
     public static readonly SkillField[] Fields=[  // ↳ Die vier Fächer in fester Reihenfolge.
-        new("garten","Gärtnern","im Beet und im Garten"),  // ↳ Hacken, Säen, Gießen, Jäten, Düngen, Ernten, Saatgut und Kompost.
-        new("tiere","Tierhaltung","mit den Tieren"),  // ↳ Hühner, Schafe und Ziegen versorgen und pflegen, Eier, Wolle und Milch, Teich und Fische, Bienen, Honig und Kerzen. Kurz genug für zwei Zeilen der Meldekarte.
+        new("garten","Gärtnern","im Beet und im Garten"),  // ↳ Hacken, Säen, Gießen, Jäten, Düngen, Ernten, Saatgut, Kompost und Sammeln im Talwald.
+        new("tiere","Tierhaltung","mit den Tieren"),  // ↳ Hühner, Schafe und Ziegen versorgen und pflegen, Eier, Wolle und Milch, Teich, Fische und Angeln am Talbach, Bienen, Honig und Kerzen. Kurz genug für zwei Zeilen der Meldekarte.
         new("kueche","Küche","in der Hofküche"),  // ↳ Einkochen, Gläser abholen, Frischkäse und Joghurt.
         new("handel","Handel","bei Verkauf und Transport")];  // ↳ Verkaufen, Dorfrunde, Ware laden, liefern und einlagern.
     public static readonly int[] Need=[0,25,90,220,450,900];  // ↳ Erfahrung, ab der die Stufen 0 bis 5 gelten.
     public static readonly string[] Titles=["am Anfang","angelernt","geübt","erfahren","Fachkraft","meisterlich"];  // ↳ Ab Stufe 1 dieselben Wörter wie bei den Qualifikationen des Personals.
     // Nur echte Arbeit zählt. Gehen, Wasser holen, Pausen, Essen, Bauen und Käufe bringen keine Erfahrung. Tiere und
     // Völker einsetzen, abgeben und Heu kaufen sind Käufe und Übergaben. Verarbeitung zählt in der Küche, wenn Lebensmittel
-    // entstehen, sonst im Fach des Rohstoffs, wie das Straußbinden im Gärtnern.
-    public static SkillField? FieldOf(string tool)=>tool switch{  // ↳ Ordnet einen abgeschlossenen Handgriff genau einem Fach zu.
+    // entstehen, sonst im Fach des Rohstoffs, wie das Straußbinden im Gärtnern. Ein Streifzug ins Umland zählt im Fach
+    // seines Orts: Angeln am Talbach wie Angeln am Dorfsee in der Tierhaltung, Sammeln im Talwald wie Fallobst auflesen im
+    // Gärtnern (BP-093.01). Den Ort trägt der Auftrag in K, alle anderen Handgriffe brauchen ihn nicht.
+    public static SkillField? FieldOf(string tool,string place="")=>tool switch{  // ↳ Ordnet einen abgeschlossenen Handgriff genau einem Fach zu, einen Streifzug nach seinem Ort.
         "hoe" or "sow" or "water" or "weed" or "feed" or "harvest" or "pick" or "plant" or "roots" or "uproot" or "mow" or "prune" or "nurse"  // ↳ Beetarbeit und Obstbäume.
             or "gather_fallen" or "sort_fallen"  // ↳ Fallobst unter dem Baum auflesen und am Haus sichten gehört zur Obsternte (BP-034.13).
             or "save_seed" or "cross" or "blend" or "sift" or "tie"  // ↳ Saatgut, Kreuzung, Kompost und Strauß binden zählen zum Gärtnern.
@@ -44,6 +46,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
         "cook" or "jar" or "pas_cheese" or "pas_yogurt"=>Fields[2],  // ↳ Einkochen, fertige Gläser abholen, Frischkäse und Joghurt aus der eigenen Milch.
         "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport eigener Ware. Verladen und Entladen von Einkäufen zählt wie jeder Kauf nicht.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
+        Outskirts.Tool=>place switch{Outskirts.Brook=>Fields[1],Outskirts.Forest=>Fields[0],_=>null},  // ↳ Talbach zählt in der Tierhaltung, Talwald im Gärtnern, ein Streifzug ohne bekannten Ort gar nicht.
         _=>null};  // ↳ Alle übrigen Handgriffe zählen nicht.
     public static int Weight(string tool)=>tool=="cook"?3:1;  // ↳ Einkochen ist ein langer Handgriff und zählt dreifach, alle anderen einfach.
     public static int LevelOf(int points){  // ↳ Stufe, die eine Erfahrungsmenge erreicht.
@@ -120,7 +123,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }).ToArray();  // ↳ Feste Reihenfolge Gärtnern, Tierhaltung, Küche, Handel.
     // Tempo der eigenen Arbeit: 2 % je Stufe im Fach des Handgriffs, dazu ein freigeschalteter Kniff.
     internal double SkillRate(TaskOrder job){  // ↳ Wird nur für die Hofleitung in PersonalRate angewendet.
-        if(S.Skills==null||SkillBook.FieldOf(job.Tool) is not {} field)return 1;  // ↳ Ohne Erfahrung oder ohne Fach unverändert.
+        if(S.Skills==null||SkillBook.FieldOf(job.Tool,job.K) is not {} field)return 1;  // ↳ Ohne Erfahrung oder ohne Fach unverändert. Ein Streifzug geht mit der Stufe im Fach seines Orts schneller.
         int percent=SkillLevel(field.Key)*SkillBook.Percent;  // ↳ Tempo der Stufe.
         if(SkillBook.KnackOf(job.Tool) is {} knack&&Knack(knack))percent+=SkillBook.Knack;  // ↳ Ein freigeschalteter Kniff kommt hinzu.
         return 1+percent*.01;  // ↳ Faktor auf das bisherige Arbeitstempo.
@@ -137,9 +140,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Wohlbefinden, um das eine Pflege die Hühner hebt. Die Ruhige Hand wirkt nur bei eigener Pflege.
     internal int CareJoy(bool own)=>own&&Knack("ruhe")?SkillBook.CalmJoy:SkillBook.CareJoy;  // ↳ Angestellte pflegen weiter mit dem bisherigen Wert.
 
-    // Wird nach jeder abgeschlossenen eigenen Arbeit aufgerufen, auch wenn der Lernpfad schweigt.
-    internal void GainSkill(string tool){  // ↳ Zählt Erfahrung und trägt neu erreichte Stufen ein.
-        if(SkillBook.FieldOf(tool) is not {} field)return;  // ↳ Nur Handgriffe mit Fach zählen.
+    // Wird nach jeder abgeschlossenen eigenen Arbeit aufgerufen, auch wenn der Lernpfad schweigt. place ist der Ort eines Streifzugs.
+    internal void GainSkill(string tool,string place=""){  // ↳ Zählt Erfahrung und trägt neu erreichte Stufen ein.
+        if(SkillBook.FieldOf(tool,place) is not {} field)return;  // ↳ Nur Handgriffe mit Fach zählen, ein Streifzug im Fach seines Orts.
         var book=S.Skills??=new(){Since=F.Day};  // ↳ Der erste zählende Handgriff legt das Fertigkeitsbuch an.
         int after=book.Points[field.Key]=Math.Min(SkillBook.Ceiling,book.Points.GetValueOrDefault(field.Key)+SkillBook.Weight(tool));  // ↳ Erfahrung danach, nach oben begrenzt.
         var days=SkillDays(field.Key);int level=SkillBook.LevelOf(after);  // ↳ Bisher eingetragene Stufen und die Stufe nach diesem Handgriff.

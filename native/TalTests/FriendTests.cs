@@ -105,16 +105,25 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
     {  // ↳ Beginn von Run
         // Datentabelle: vier vollständige Karten, verschiedene Geburtstage, Abneigungen ohne Widerspruch zu Lieblingswaren.
         var probe=Valley.Create(263);  // ↳ Hof für Abfragen ohne Spiel.
+        static bool Fish(string k)=>Fishery.IsFish(k)||Outskirts.Find(k)?.Place==Outskirts.Brook;  // ↳ Teichfische und Fische aus dem Talbach.
         Check(FriendCards.All.Count==4&&FriendCards.All.Values.All(c=>c.Letters.Count==5&&c.Stories.Count==3),"Karten, Briefe und Geschichten");  // ↳ Vier Personen mit allen Texten.
         Check(FriendCards.All.Values.Select(c=>(c.BirthSeason,c.BirthPart)).Distinct().Count()==4,"Verschiedene Geburtstage");  // ↳ Kein Tag mit zwei Geburtstagen.
         foreach(var c in FriendCards.All.Values){  // ↳ Je Person die Vorlieben prüfen.
             Check(c.Dislikes.All(k=>!probe.Favorite(c.Id,k)&&probe.Taste(c.Id,k)==GiftTaste.Disliked),$"Abneigung von {c.Id} ist keine Lieblingsware");  // ↳ Keine widersprüchliche Vorliebe.
+            Check(Valley.Content.Goods.Keys.Where(k=>Valley.Content.Recipe(k)&&c.Dislikes.Contains(Valley.Content.Goods[k].Input)&&!probe.Favorite(c.Id,k)).All(k=>probe.Taste(c.Id,k)==GiftTaste.Disliked)&&  // ↳ Eingemachtes aus einer Abneigung, außer der Haushalt kauft es gern.
+                c.Loves.All(k=>!Valley.Content.Recipe(k)||!c.Dislikes.Contains(Valley.Content.Goods[k].Input))&&  // ↳ Kein Lieblingsglas aus einer abgelehnten Ware.
+                (!c.Dislikes.Any(Fish)||Valley.Content.Goods.Keys.Where(Fish).All(c.Dislikes.Contains)),$"Abneigung von {c.Id} gilt für Verwandtes");  // ↳ Wer einen Fisch ablehnt, lehnt auch neue Fische ab.
             Check(probe.Loved(c.Id).Order().SequenceEqual(c.Loves.Order())&&c.Loves.Count is >=3 and <=6&&probe.F.Seeds.ContainsKey(c.Seed),$"Lieblingswaren und Saatgut von {c.Id}");  // ↳ Wenige feste Lieblingswaren, Saatgut mit Lagerplatz.
             for(int length=1;length<=28;length++)Check(Valley.BirthDate(c,length) is var d&&d>=1&&d<=length&&(length==1||d<length),$"Geburtstag {c.Id} bei {length} Tagen");  // ↳ Nie auf dem Schautag am Ende der Jahreszeit.
         }  // ↳ Ende der Karten
         // „Mag es“: was der Haushalt an der Haustür bevorzugt kauft, und Waren derselben Schauklasse wie ein Lieblingsgeschenk.
         Check(probe.Favorite(4,"lambslettuce")&&probe.Taste(4,"lambslettuce")==GiftTaste.Liked&&!probe.Favorite(4,"quince")&&probe.Taste(4,"quince")==GiftTaste.Liked&&  // ↳ Feldsalat und Quitte im Café.
             probe.Taste(4,"radish")==GiftTaste.Neutral&&probe.Taste(4,"apple")==GiftTaste.Loved,"Vorlieben im Café");  // ↳ Radieschen neutral, Apfel Lieblingsgeschenk.
+        // Eingemachtes aus einer Abneigung (Fund beim Durchspielen am 22.12.2026): Vorher freute sich das Café über Eingelegten
+        // Knoblauch und Zwiebelconfit, obwohl es Knoblauch und Zwiebeln mit Grund ablehnt, und der Marktstand nahm die Bachfische neutral.
+        Check(probe.Taste(4,"garlicjar")==GiftTaste.Disliked&&probe.Taste(4,"onionjar")==GiftTaste.Disliked&&probe.Taste(4,"jam")==GiftTaste.Loved&&  // ↳ Café.
+            probe.Taste(5,"forelle")==GiftTaste.Disliked&&probe.Taste(5,"barsch")==GiftTaste.Disliked&&  // ↳ Marktstand, auch Bachfische.
+            probe.Favorite(5,"broth")&&probe.Taste(5,"broth")==GiftTaste.Liked&&probe.Taste(5,"aspic")==GiftTaste.Liked&&probe.Taste(3,"broth")==GiftTaste.Liked,"Eingemachtes aus einer Abneigung");  // ↳ Fond und Aspik verkauft der Marktstand selbst.
         // Das Gespräch zur Jahreszeit nennt zuerst ein Lieblingsgeschenk, das gerade Saison hat, und weist so auf ein passendes Geschenk hin.
         int hinted=0;  // ↳ Personen mit einem Lieblingsgeschenk der Jahreszeit.
         for(int quarter=0;quarter<4;quarter++){  // ↳ Alle vier Jahreszeiten.
@@ -260,6 +269,28 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             w.Edition().Contains(w.VillageLine()),"Geburtstag in Hofpost und Talbote");  // ↳ Dieselbe Zeile im Talboten des Kerns.
         var stranger=Valley.Create(263);Sleep(stranger,4);  // ↳ Derselbe Geburtstag ohne jeden Kontakt.
         Check(stranger.BirthdayToday(2)&&stranger.VillageLine()==""&&!stranger.Edition().Any(l=>l.Contains("Geburtstag",StringComparison.Ordinal)),"Unbekannter Geburtstag fehlt im Talboten");  // ↳ Erst ab Stufe 1 bekannt.
+        // Fremder Geburtstag im Fenster (Fund aus dem Fensterdurchgang am 22.12.2026): Aus der Ferne nennt die Seite ihn nicht,
+        // auch nicht über dreifache Punkte einer gemerkten Ware. Bei der Person erfährt die Hoffigur ihn, nach dem Gespräch
+        // bleibt er für diesen Tag bekannt. Vorher zeigte die Seite „Heute Geburtstag“ schon auf Stufe 0 aus der Ferne.
+        var guest=Valley.Create(263);  // ↳ Dieselbe Person auf Stufe 0.
+        string ware=new[]{"radish","lettuce","onion","carrot","apple","potato"}.First(k=>guest.Taste(2,k) is GiftTaste.Liked or GiftTaste.Neutral);  // ↳ Eine Ware mit wenigen Punkten.
+        int some=Valley.GiftPoints(guest.Taste(2,ware),1,false),three=Valley.GiftPoints(guest.Taste(2,ware),1,true);  // ↳ Punkte ohne und mit Geburtstag in Güte A.
+        Check(some>0&&some+Valley.FriendTalk<Valley.FriendSteps[1]&&three==some*Valley.GiftBirthday,$"Ware für die Fremde · {ware}");  // ↳ Bleibt nach Geschenk und Gespräch auf Stufe 0.
+        FarmFixtures.Stock(guest,ware,1,1);guest.Observe();Sleep(guest,2);guest.Observe();Meet(guest,2);  // ↳ Tag 3.
+        Check(guest.GiveGift(2,LotOf(guest,ware).Id).Ok&&guest.FriendLevel(2)==0&&guest.TasteKnown(2,ware),"Geschenk an eine Fremde");  // ↳ Die Wirkung der Ware ist jetzt bekannt.
+        Sleep(guest,2);guest.Observe();FarmFixtures.Stock(guest,ware,1,1);  // ↳ Tag 5, der Geburtstag, mit frischer Ware.
+        void Away(){guest.Player.Jobs.Clear();guest.Player.Road.Clear();guest.Player.Next=null;guest.Player.Alpha=0;guest.Player.At=guest.Home.Door;}  // ↳ Die Hoffigur steht an der eigenen Haustür.
+        Away();  // ↳ Aus der Ferne.
+        Check(guest.BirthdayToday(2)&&guest.MeetBlock(2)!=""&&!guest.BirthdayNoticed(2)&&guest.Friendship(2) is {BirthdayToday:false,BirthdayKnown:false,Level:0}&&  // ↳ Seite ohne Geburtstag.
+            guest.GiftChoices(2).Single(c=>c.Item==ware) is {Known:true} farChoice&&farChoice.Points==some&&guest.FriendNews().All(n=>!n.Text.Contains("Geburtstag",StringComparison.Ordinal)),"Fremder Geburtstag aus der Ferne verborgen");  // ↳ Auch die Punkte verraten ihn nicht.
+        Meet(guest,2);  // ↳ Bei der Person.
+        var near=guest.GiftChoices(2).Single(c=>c.Item==ware);  // ↳ Dieselbe Ware jetzt.
+        Check(guest.Friendship(2).BirthdayToday&&near.Points==three&&guest.GiftPreview(2,near.Lot) is {Ok:true,Birthday:true} treat&&treat.Points==three,"Am Geburtstag bei der Person");  // ↳ Wahl und Vorschau nennen dieselben Punkte.
+        Check(guest.Chat(2) is {Ok:true} told&&told.Message.Contains("Heute habe ich Geburtstag.",StringComparison.Ordinal)&&guest.FriendLevel(2)==0,"Die Fremde erzählt vom Geburtstag");  // ↳ Gespräch am Tag selbst.
+        Away();  // ↳ Wieder aus der Ferne.
+        Check(guest.Friendship(2).BirthdayToday&&guest.GiftChoices(2).Single(c=>c.Item==ware).Points==three,"Nach dem Gespräch bleibt der Geburtstag bekannt");  // ↳ Für den Rest des Tages.
+        guest=Reload(guest);Check(guest.Friendship(2).BirthdayToday,"Nach dem Laden bekannt");Sleep(guest);  // ↳ Aus dem Spielstand, am nächsten Tag vorbei.
+        Check(!guest.BirthdayToday(2)&&!guest.Friendship(2).BirthdayToday,"Am Folgetag kein Geburtstag");  // ↳ Nur am Tag selbst.
         Meet(w,2);  // ↳ Begegnung am Geburtstag.
         var egg=LotOf(w,"egg");  // ↳ Eier der Güte Premium.
         int party=(Valley.GiftLoved+2*Valley.GiftGrade)*Valley.GiftBirthday;  // ↳ Dreifache Punkte für eine Lieblingsware der besten Güte.
@@ -325,9 +356,9 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
             $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt, Vorschau gleich der Antwort in {previews} Fällen, beim Mähen „{held}“ · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
-            $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked}, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
+            $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked} auch für Eingemachtes daraus, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
-            $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten · "+  // ↳ Feste und Talbote.
+            $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste und Talbote.
             $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt");  // ↳ Geschäft und Speicherstand.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FriendTests
