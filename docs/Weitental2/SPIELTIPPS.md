@@ -275,6 +275,10 @@ Neu im **Saatgut** sind **Romanesco** sowie **Ölrettich** und **Rainfarn-Phacel
 
 Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort noch eine Pause, nennt das Beetfenster die restlichen Tage und das nächste freie Beet ohne Pause, etwa **Kohlpause noch 28 Tage · Beet 12 ohne Pause**. Säst du trotzdem, verliert der Kohl auf diesem Beet eine Gütestufe, auch bei einer zweiten Ernte. Unter **Hofbuch → Übersicht → Ursachen** steht beim Beet dann **Kohlpause** mit den Tagen, die gefehlt haben.
 
+> **In Entwicklung auf main** · **Geteilte Beete** · Teilst du ein Beet unter **Mischkultur**, behalten beide Bereiche eine laufende Pause. Vereinst du die Bereiche wieder, gilt die Pause eines Bereichs danach im ganzen Beet. Die Meldung nennt die restlichen Tage, etwa **Kohlpause noch 26 Tage**.
+
+> **In Entwicklung auf main** · **Zonen** · Säst du Kohl über eine gespeicherte Zone der **Mehrfachauswahl**, nennt die Meldung danach jedes Beet mit laufender Pause, etwa **Kohlpause auf Beet 12, dort eine Gütestufe weniger**.
+
 **Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
 ### Wie komme ich ins Gewächshaus?

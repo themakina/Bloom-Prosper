@@ -1,5 +1,36 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kohlpause beim Säen über eine Zone
+
+[Spielcode 2ec416553876](https://github.com/themakina/Bloom-Prosper/commit/2ec416553876fe52e5a190ac2ff8c4c0bc6ff7829e9af0a04e9f1004ea952ca2) · [Prüfstand d35a944c2b90](https://github.com/themakina/Bloom-Prosper/commit/d35a944c2b903b6bfd68dc497b2be1422515d62d4bbad60d746ffbb2b749db9a) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Zone-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Zone-Linux.txt 'Warnung vor der Kohlpause beim Säen über eine Zone, Kohlpause beim Vereinen geteilter Beete, Einmünden auch bei anderem Belag mit dem vorhandenen Belag im gemeinsamen Feld, Vorschau rahmt die gemeinsamen Wegfelder ein, Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus BP-040.04.
+
+- **Zone mit zwei Beeten.** `OK KOHLPAUSE IN DER ZONE` räumt Romanesco auf einem Beet und speichert es mit einem zweiten Beet ohne Pause als Zone mit Brokkoli. **Aussäen** über die Zone meldet „Aussäen · 2 von 2 Beeten · Kohlpause auf Beet 184, dort eine Gütestufe weniger“. Das zweite Beet steht nicht in der Meldung. Vorher nannte die Meldung die Pause nicht.
+- **Folge der Saat.** Nach beiden Saaten trägt nur das Beet mit Pause den Abzug, wie bei einer Saat über das Beetfenster. Danach lädt die Probe den Hof.
+- **Gegenprobe.** Ohne die Warnung scheitert die Probe an „Warnung beim Säen über die Zone“, die Meldung lautet nur „Aussäen · 2 von 2 Beeten“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1213 OK-Zeilen, eine mehr als der Lauf Kohlpause-Beetumbau-Linux. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+- **Erster Versuch.** Ein erster Lauf auf demselben Spielcode überschritt kurz vor den letzten drei Clientproben die Zeitgrenze von 900 Sekunden („ABBRUCH: Spiel --tal-check“). Alle Zeilen bis dahin waren OK. Das Protokoll stammt aus dem zweiten Lauf.
+
+## Kohlpause beim Vereinen geteilter Beete
+
+[Spielcode 3926e3bcbc15](https://github.com/themakina/Bloom-Prosper/commit/3926e3bcbc1510989f95bc7940dac4e81c995da9ec4696986ba720d794770a73) · [Prüfstand af8310b0fa22](https://github.com/themakina/Bloom-Prosper/commit/af8310b0fa222732f82459127f48dddf0a16ff91e79ed639994eff0658251ba9) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Beetumbau-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Beetumbau-Linux.txt 'Kohlpause beim Vereinen geteilter Beete, Einmünden auch bei anderem Belag mit dem vorhandenen Belag im gemeinsamen Feld, Vorschau rahmt die gemeinsamen Wegfelder ein, Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus BP-040.04, Teil von BP-040.06.
+
+- **Vereinen.** `OK KOHLPAUSE BEIM BEETUMBAU` teilt ein Beet, zieht Romanesco nur auf der abgeteilten Fläche und räumt sie. Zwei Tage später vereint **Alle Bereiche vereinen** beide Teile unter der ursprünglichen Nummer. Das ganze Beet trägt danach den Räumungstag der Romanesco-Fläche, die Meldung endet mit „Kohlpause noch 26 Tage“, und das Beetfenster warnt vor einer Kohlsaat. Vorher behielt das vereinte Beet nur den Räumungstag des Hauptteils und die Pause war verloren.
+- **Teilen.** Nach dem Laden teilt die Probe das Beet quer. Beide Teile tragen dieselbe Pause. Danach lädt sie den Hof noch einmal.
+- **Gegenprobe.** Ohne die Übernahme scheitert die Probe an „Zusammenlegen behält die Kohlpause“, die Meldung lautet nur „Die Bereiche bilden wieder eine gemeinsame Anbaufläche.“
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1212 OK-Zeilen, eine mehr als der Lauf Einmuendung-Belag-Linux. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
 ## Dauerlauf wie im Spiel und hohe Seitenfenster über der Werkzeugleiste
 
 [Spielcode 06c7a6b242bf](https://github.com/themakina/Bloom-Prosper/commit/06c7a6b242bf02eb4c8e0f2a4102cff377aa8858c766bd325f3e9ad06bd436d2) · [Prüfstand 940f5ffd85b7](https://github.com/themakina/Bloom-Prosper/commit/940f5ffd85b79f56c439e6bbb3ad282b91baf19ad3007da0e75f34948c628c64) · [Vollständiger Prüflauf unter Linux](Tests31/Dauerlauf-Seitenfenster-Linux.txt)

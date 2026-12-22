@@ -1740,6 +1740,16 @@ LOG.update(Egozeigen="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
 PROBE_TYPES.update(Egozeigen="Spiel")  # ↳ Bedienwege über Objektfenster, Taste und Minikarte im Client.
 EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-040.04, BP-040.06: Beim Vereinen geteilter Beete gilt der späteste Räumungstag eines Teils für das ganze Beet, Teilen gibt ihn an beide Teile weiter.
+LOG.update(Kohlpauseumbaukern="Kohlpause-Beetumbau-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit dem Beetumbau.
+PROBE_TYPES.update(Kohlpauseumbaukern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kohlpauseumbaukern="Romanesco auf einer abgeteilten Fläche, Vereinen unter der ursprünglichen Nummer mit Pause im ganzen Beet und Resttagen in der Meldung, Hinweis vor der Kohlsaat, erneutes Teilen mit Pause in beiden Teilen, Laden.")  # ↳ Beschreibt die belegte Wirkung.
+
+# BP-040.04: Das Zonenwerkzeug nennt nach dem Säen-Auftrag die Beete, auf denen Kohl in eine laufende Kohlpause fällt.
+LOG.update(Kohlpausezonenkern="Kohlpause-Zone-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit der Zonenwarnung.
+PROBE_TYPES.update(Kohlpausezonenkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kohlpausezonenkern="Brokkoli über eine gespeicherte Zone auf ein Beet mit und ein Beet ohne Kohlpause gesät, Meldung nennt nur das Beet mit Pause, Abzug nur dort, Laden.")  # ↳ Beschreibt die belegte Wirkung.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -1,3 +1,4 @@
+using System.Globalization;  // ↳ Beetnummern in der Kohlpausenwarnung ohne Ländereinstellung schreiben.
 using System.Text.Json.Serialization;  // ↳ Ohne eigene Stufe bleibt der gespeicherte Aufbau älterer Zonen unverändert.
 using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
@@ -49,12 +50,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(zone==null||tool is not ("sow" or "water" or "feed" or "weed" or "harvest"))return No("Bitte Gruppe und Tätigkeit wählen.");  // ↳ Meldet die Ablehnung „Bitte Gruppe und Tätigkeit wählen.“, falls zone==null||tool is not ("sow" or…
         // Snake through rows to avoid repeated crossings. Actual paths still use the weighted road map.
         var rows=zone.Beds.Select(id=>By(id)!).GroupBy(b=>b.At.Z).OrderBy(g=>g.Key).ToList();  // ↳ Initialisiert rows mit eine Liste aus zone.Beds.Select(id=>By(id)!).GroupBy(b=>b…
-        int count=0;string prompt="";  // ↳ Initialisiert count mit 0
+        int count=0;string prompt="";List<int> paused=[];  // ↳ Zählt die Aufträge und merkt sich Beete, auf denen Kohl in eine Kohlpause fiele.
         for(int i=0;i<rows.Count;i++)foreach(var b in rows[i].OrderBy(b=>i%2==0?b.At.X:-b.At.X)){  // ↳ Wiederholt den Schritt, solange i<rows.Count
+            bool pause=tool=="sow"&&F.Find(b.Id) is {Crop:""} bed&&Game.SownPause(bed,zone.Crop)>0;  // ↳ Dieselbe Prüfung wie der Hinweis im Beetfenster (BP-040.04).
             var r=Order(tool,b.At,zone.Crop,density);  // ↳ Initialisiert r mit Order(tool,b.At,zone.Crop,density)
-            if(r.Ok)count++;else prompt=r.Message;  // ↳ Erhöht count um eins, falls r.Ok
+            if(r.Ok){count++;if(pause)paused.Add(b.Id);}else prompt=r.Message;  // ↳ Nur tatsächlich beauftragte Beete zählen für die Warnung.
         }  // ↳ Ende von Schleife über rows[i].OrderBy(b=>i%2==0?b…
         if(count==0)return No(prompt);  // ↳ Ruft No mit prompt auf, falls count==0
-        return Yes($"{Label(tool)}   ·   {count} von {zone.Beds.Count} Beeten"+(count==zone.Beds.Count?"":"   ·   "+prompt));  // ↳ Ruft Yes auf
+        return Yes($"{Label(tool)}   ·   {count} von {zone.Beds.Count} Beeten"+(count==zone.Beds.Count?"":"   ·   "+prompt)+PauseNote(paused));  // ↳ Meldet den Auftrag, bei Kohl in einer Kohlpause mit den betroffenen Beeten.
     }  // ↳ Ende von GroupOrder
+    // Warnung nach dem Säen-Auftrag einer Zone: nennt die Beete, auf denen der Kohl in eine laufende Kohlpause fällt.
+    static string PauseNote(List<int> beds){  // ↳ Leer ohne betroffenes Beet.
+        if(beds.Count==0)return "";  // ↳ Ohne Kohlpause bleibt die Meldung wie bisher.
+        var ids=beds.Order().Select(id=>id.ToString(CultureInfo.InvariantCulture)).ToArray();  // ↳ Beetnummern in aufsteigender Folge.
+        string list=ids.Length==1?"Beet "+ids[0]:"den Beeten "+string.Join(", ",ids[..^1])+" und "+ids[^1];  // ↳ „Beet 3“ oder „den Beeten 3, 5 und 7“.
+        return $"   ·   Kohlpause auf {list}, dort eine Gütestufe weniger";  // ↳ Dieselbe Folge wie bei einer Saat über das Beetfenster.
+    }  // ↳ Ende von PauseNote
 }  // ↳ Ende von Valley
