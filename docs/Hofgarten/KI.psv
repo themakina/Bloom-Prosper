@@ -10,7 +10,7 @@
 009|scale|Historisch|–
 010|objects|Kein Modellauftrag|–
 011|space|Kein Modellauftrag|–
-012|space|Geplant|–
+012|space|Kein Modellauftrag|–
 013|space|Kein Modellauftrag|–
 014|objects|Teilauskunft|objects.inspect
 015|space|Kein Modellauftrag|–
@@ -139,6 +139,7 @@
 010.02|objects|Kein Modellauftrag|–
 011.01|space|Kein Modellauftrag|–
 011.02|space|Kein Modellauftrag|–
+012.01|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–

@@ -10,7 +10,7 @@ BP-008	2D als primäres Spielsystem	engine	Bloom Engine	Historisch	–
 BP-009	Frühere Desktop-Richtwerte	scale	Simulationslast	Historisch	–
 BP-010	Angrenzender Grundstückskauf	objects	Bloom Objects	Kein Modellauftrag	–
 BP-011	Prozedurale Umgebung	space	Bloom Space	Kein Modellauftrag	–
-BP-012	Wachstum am Kartenrand	space	Bloom Space	Geplant	–
+BP-012	Wachstum am Kartenrand	space	Bloom Space	Kein Modellauftrag	–
 BP-013	Geländebearbeitung	space	Bloom Space	Kein Modellauftrag	–
 BP-014	Bauten und Zugänge	objects	Bloom Objects	Teilauskunft	objects.inspect
 BP-015	Kies und Pflaster	space	Bloom Space	Kein Modellauftrag	–
@@ -139,6 +139,7 @@ BP-010.01	Nachbarfläche erwerben	objects	Bloom Objects	Kein Modellauftrag	–
 BP-010.02	Eigentumsgrenzen und Ausbauten erhalten	objects	Bloom Objects	Kein Modellauftrag	–
 BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
 BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
+BP-012.01	Landkarte mit Nebel rings um den Hof	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–

@@ -1898,6 +1898,16 @@ EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden
 EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Stallhinweis, Warnung und Misthaufen aus der Fensteroptik bleiben.
 EVIDENCE.update(Dauerlaufkern="Ein wachsender neuer Hof mit Dorfleben, Talgeschichte, Hofpost, Bienenstand, Weidetieren mit Tränken am Morgen, Streifzügen, Handelssorten, Wiesenpinsel, Gesprächen, Geschenken, Dorfanfragen und Frist des Meisterbriefs über ein Spieljahr mit Speichern und Laden an jedem Tag, mitten in Arbeiten und nach den Zufallsgriffen, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Ergänzt die Tränken am Morgen.
 
+# BP-012.01: Landkarte mit Nebel rings um den Hof. Gebiete zu 72 m mit fester Landschaft, Ort und Funden je Startwert, erkundet per
+# Streifzug am Rand des Bekannten. Die Fensterhilfe kennt mit der Landkarte sieben Fenster, Kern und Spielprobe des Umlands prüfen
+# den Wanderweg am Nordrand, das Schild am Hofrand und den Verweis zur Landkarte mit, darum stehen sie auf demselben Lauf.
+LOG.update(Landkartekern="Landkarte-Linux", Landkartespiel="Landkarte-Linux", Fensterhilfekern="Landkarte-Linux", Fensterhilfespiel="Landkarte-Linux", Umlandkern="Landkarte-Linux", Umlandspiel="Landkarte-Linux")  # ↳ Ein Lauf für Landkarte, Hilfe und Umland.
+PROBE_TYPES.update(Landkartekern="Kern", Landkartespiel="Spiel")  # ↳ Trennt Gegend, Erkunden, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, Hof, Dorf und Umland bekannt, Nebel dahinter, Gebiete am Rand mit Speichern unterwegs erkundet, ein Gang je Gebiet und Tag, Weg nach Abstand, Wiederkehr bis zum Vorrat, Tagesreichweite bis zur Dämmerung, Aussichtspunkt, neuer Vorrat je Jahreszeit, Aufträge unterwegs abgewiesen, Altstand, falsche Speicherteile und Preisschutz ohne Kosten im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Landkartespiel="Kartenmenü, Hofsuche und Umland ins Fenster, Vorschlag am Nebelrand, Zoom über sechs Stufen und Mausrad, Verschieben und Hof, Wege zu Hof, Talwald und Dorf, Nebel gesperrt, Start im Fenster, Schild am Ausgang, Figur unterwegs, Laden unterwegs, Funde zurück, Texte je Jahreszeit und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Bedienprobe.
+                Fensterhilfekern="Sieben Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das siebte Thema.
+                Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
@@ -2070,3 +2080,4 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
     payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive,**extra),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')  # ↳ Setzt payload auf json.dumps(dict(main=main,old=old…
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))  # ↳ Ruft write auf.
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))  # ↳ Gibt len(main),'Themen,',linked,'Quellverknüpfungen,'… aus.
+
