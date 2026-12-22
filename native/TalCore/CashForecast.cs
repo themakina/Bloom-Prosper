@@ -110,6 +110,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             plans[i][id]=night with{Enabled=false,Reason="Ausgefallen",Extra=0,Saved=0};  // ↳ Die Reparatur ist freiwillig und wird nicht vorweggenommen.
         }  // ↳ Ende der Kühlzimmer.
     }  // ↳ Ende der Verschleißprüfung.
+    // Bestand vor der Nacht night der Prognose: Jede Charge in einer Kühlzelle sammelt in den geplanten Nächten davor
+    // Kühlguthaben und Haltbarkeit wie in CoolAtDusk und ColdLife, bis zu ihrer höchsten Kühldauer. Verdorbene Ware fällt weg.
+    List<Lot> ColdStock(Dictionary<int,NightQuote>[] plans,int night){  // ↳ Offener Befund aus Paket 4: Kühlstrom auch für Ware, die nichts mehr aufnimmt (BP-071.08).
+        var stock=new List<Lot>(S.Lots.Count);  // ↳ Der Spielstand bleibt unverändert, die Prognose rechnet mit Kopien.
+        foreach(var lot in S.Lots){  // ↳ Jede Charge einzeln, wie die Abendbuchung.
+            if(Cold(lot.Store) is not {} room||!plans[0].ContainsKey(lot.Store)){stock.Add(lot);continue;}  // ↳ Ware außerhalb einer Kühlzelle zählt für den Kühlstrom ohnehin nicht.
+            int until=lot.Until,credit=lot.Cooling,cap=ExtraLimit(lot)*3;bool spoiled=false;  // ↳ Startwerte wie in ColdLife.
+            for(int i=0;i<night&&!spoiled;i++){  // ↳ Nur die Nächte vor der betrachteten.
+                if(until<F.Day+i){spoiled=true;break;}  // ↳ Die Charge war schon vor dieser Nacht verdorben.
+                if(!plans[i][lot.Store].Enabled||credit>=cap)continue;  // ↳ Ohne Kühlung oder an der Höchstdauer wächst nichts.
+                int next=Math.Min(credit+room.Mode,cap);until+=next/3-credit/3;credit=next;  // ↳ Dieselbe Rechnung wie AdvanceCredit und CoolAtDusk.
+            }  // ↳ Ende der Nächte davor.
+            if(!spoiled&&until>=F.Day+night)stock.Add(lot with{Cooling=credit,Until=until});  // ↳ Nur Ware, die die betrachtete Nacht erreicht, mit ihrem dann gültigen Guthaben.
+        }  // ↳ Ende der Chargen.
+        return stock;  // ↳ ProjectCooling zählt daraus nur Ware unter ihrer Höchstdauer.
+    }  // ↳ Ende von ColdStock
     Dictionary<int,NightQuote>[] CoolingOutlook(int days,decimal spend,out bool interrupted){  // ↳ Heutige Anschaffung vor der Kühlabrechnung ansetzen.
         var plans=new Dictionary<int,NightQuote>[days];  // ↳ Ablauf und Kasse lesen dieselbe unverbindliche Vorschau.
         var current=CoolingPlan();  // ↳ Zum Vergleich die tatsächlich verfügbare Kühlung vor dem Kauf lesen.
@@ -118,8 +134,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         for(int i=1;i<days;i++){  // ↳ Die Vortagsladung ist frühestens am nächsten Tag verfügbar.
             var last=plans[i-1];  // ↳ Kein Zugriff auf einen veränderten Spielstand.
             bool changed=last.Values.Any(q=>q.Recharge>0||q.Enabled&&q.Discharge>0||q.Pump>0);  // ↳ Nach einem Pumpenlauf nur die Restladung fortschreiben, keine weiteren Gaben unterstellen.
-            if(!changed){plans[i]=last;LimitWornCooling(plans,i);continue;}  // ↳ Bei gleichem Zustand bleiben die folgenden Nächte identisch, etwa auf Höfen ohne Speicher.
-            plans[i]=ProjectCooling(0,0,0,previous:last).ToDictionary(q=>q.Site);LimitWornCooling(plans,i);  // ↳ Entladene Reserven und wirksame Tageslimits auch für spätere Schuppen berücksichtigen.
+            var stock=ColdStock(plans,i);  // ↳ Ware, die in dieser Nacht noch da ist und Kühlung aufnimmt, nach den geplanten Nächten davor.
+            bool aged=last.Values.Any(q=>q.Eligible!=stock.Where(l=>l.Store==q.Site&&Chillable(l)).Sum(InRoom));  // ↳ Eine Charge hat ihre höchste Kühldauer erreicht oder ist verdorben.
+            if(!changed&&!aged){plans[i]=last;LimitWornCooling(plans,i);continue;}  // ↳ Bei gleichem Zustand bleiben die folgenden Nächte identisch, etwa auf Höfen ohne Speicher.
+            plans[i]=ProjectCooling(0,0,0,previous:last,stock:stock).ToDictionary(q=>q.Site);LimitWornCooling(plans,i);  // ↳ Entladene Reserven, wirksame Tageslimits und der kleinere Kühlbestand auch für spätere Nächte.
         }  // ↳ Ende der unverbindlichen Folge.
         return plans;  // ↳ Weder Geld noch gespeicherte Energie ändern sich.
     }  // ↳ Ende der Kühlprognose.
@@ -136,7 +154,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int day=budget[i].Day;decimal start=i==0?cash:Math.Max(0,budget[i-1].Low+delta);  // ↳ Kasse zu Tagesbeginn: heute der jetzige Stand nach dem Kauf, sonst der Vorabend ohne zusätzliche Verkäufe.
             decimal funds=AfterWages(start,day);delta+=budget[i].Wages-(start-funds);  // ↳ Die Kühlung zahlt aus dem Rest nach den Löhnen. Ein nicht gezahlter Lohn bleibt in der Kasse.
             if(first==0&&funds>=budget[i].Cooling)continue;  // ↳ Solange nichts ausfällt, gilt der normale Ladeverlauf.
-            var actual=ProjectCooling(0,0,0,previous:i==0?null:plans[i-1],budget:new(funds,(i==0?spent:0)+start-funds)).ToDictionary(q=>q.Site);  // ↳ Heute mit dem wirklichen Speicher, danach mit der ausgebliebenen Entladung der Vornacht.
+            var actual=ProjectCooling(0,0,0,previous:i==0?null:plans[i-1],budget:new(funds,(i==0?spent:0)+start-funds),stock:i==0?null:ColdStock(plans,i)).ToDictionary(q=>q.Site);  // ↳ Heute mit dem wirklichen Speicher, danach mit der ausgebliebenen Entladung der Vornacht.
             var planned=plans[i];plans[i]=actual;LimitWornCooling(plans,i);  // ↳ Auch die Rechnung bei Geldmangel muss frühere Ausfälle berücksichtigen.
             if(first==0&&planned.Values.Any(q=>q.Enabled&&!actual[q.Site].Enabled))first=day;  // ↳ Den ersten tatsächlichen Ausfall zur Erklärung der Lagerfrist merken.
             delta+=budget[i].Cooling-actual.Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Eine ausgefallene Kühlung bezahlt keinen Netzstrom.

@@ -159,9 +159,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!proposal.Ok||proposal.Supply is not {} power||PlanBlend(proposal.Recipe,power.Site,power.KeepWh)!=proposal)return null;  // ↳ Keine veraltete Zusage hochrechnen.
         return ProjectCooling(0,0,0,budget:new(F.Money-proposal.Price,F.Log.Cost+proposal.Price),treatment:power).Single(q=>q.Site==power.Site);  // ↳ Kasse und Speicher in der normalen Reihenfolge aller Kühlräume fortschreiben.
     }  // ↳ Die Messung ändert keine Bestände.
-    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null,IReadOnlyDictionary<int,NightQuote>? previous=null,CoolingBudget? budget=null,bool release=false,FilterPower? treatment=null){  // ↳ Ein vorgesehener Tagesverbrauch geht vor der Nacht ab.
+    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null,IReadOnlyDictionary<int,NightQuote>? previous=null,CoolingBudget? budget=null,bool release=false,FilterPower? treatment=null,IEnumerable<Lot>? stock=null){  // ↳ Ein vorgesehener Tagesverbrauch geht vor der Nacht ab. Für spätere Nächte der Prognose kommt der vorausgerechnete Bestand als stock.
         if(S.Flow==null||S.Flow.Rooms.Count==0)return [];  // ↳ Liefert [], falls S.Flow==null||S.Flow.Rooms.Count==0
-        IEnumerable<Lot> inventory=incoming==null?S.Lots:S.Lots.Append(incoming);  // ↳ Der geplante Teil bleibt im Haus und wird nur im Zielraum mitgerechnet.
+        IEnumerable<Lot> inventory=incoming==null?stock??S.Lots:(stock??S.Lots).Append(incoming);  // ↳ Der geplante Teil bleibt im Haus und wird nur im Zielraum mitgerechnet. Ohne stock zählt der heutige Bestand.
         var result=new List<NightQuote>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<NightQuote>
         decimal cash=budget?.Cash??F.Money,spent=budget?.Spent??F.Log.Cost,heat=1+HeatCoolingShare/100m;  // ↳ Die tatsächliche Abrechnung verwendet stets die heutigen Konten.
         foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){  // ↳ Setzt ProjectCooling fort
