@@ -130,6 +130,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Wetterstation", x => x.StationOffer(x.Home.Id)),  // ↳ Das Angebot für die Wetterstation darf beim Ansehen weder Kasse noch Standort ändern.
             ("Fensteröffner", x => x.OpenerOutlook(Glass(x))),  // ↳ Die Kaufvorschau rechnet mit einer Kopie des Gewächshauses.
             ("Gewächshausmenü", x => x.ActionsAt(Glass(x))),  // ↳ Das Rechtsklickmenü plant Lüftung und Einbau nur zur Ansicht und nimmt den Auftrag wieder heraus.
+            ("Steuererklärung", x => x.TaxReturn()),  // ↳ Die Vorschau der Steuererklärung rechnet nur und bucht nichts (BP-071.10).
+            ("Regenmesser", x => x.GaugeOffer()),  // ↳ Das Angebot für die Regenmesser darf beim Ansehen weder Kasse noch Hof ändern.
+            ("Schlauchwagen", x => x.HoseOffer()),  // ↳ Das Angebot für den Schlauchwagen darf beim Ansehen weder Kasse noch Hof ändern.
+            ("Bentonit", x => x.BentoniteOffer(x.SoilPlots().FirstOrDefault(p => p.Centre == SoilKind.Sand)?.Id ?? 0)),  // ↳ Das Angebot für Bentonit darf beim Ansehen weder Kasse noch Boden ändern.
             ("Rückkauf", x => x.Buyback(stand)),  // ↳ Fragt die Vorschau ab für „Rückkauf“.
             ("Verhandlung", x => x.Brain.Prepare(talk) is { } t ? new { t.Available, t.State.Block, t.State.Native, t.State.Options } : null),  // ↳ Fragt die Vorschau ab für „Verhandlung“.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
@@ -196,6 +200,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Wurmkiste", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuyWorms()),  // ↳ Komposter und Wurmkiste buchen auf beiden Kopien gleich.
             ("Fensteröffner", x => x.FitOpener(Glass(x))),  // ↳ Der Einbau bucht bei Ankunft auf beiden Kopien gleich.
             ("Schattiergewebe", x => x.FitCloth(Glass(x))),  // ↳ Das Gewebe bucht bei Ankunft auf beiden Kopien gleich.
+            ("Steuerpflicht", x => x.SetTaxRule(true)),  // ↳ Beginn der Steuerpflicht und die folgenden Abende verlaufen auf beiden Kopien gleich (BP-071.10).
+            ("Regenmesser", x => x.ConfirmGauges(x.GaugeOffer())),  // ↳ Der Kauf der Regenmesser bucht auf beiden Kopien gleich.
+            ("Schlauchwagen", x => x.BuyHose(x.HoseOffer())),  // ↳ Der Kauf des Schlauchwagens bucht auf beiden Kopien gleich.
+            ("Bentonit", x => x.SpreadBentonite(x.BentoniteOffer(x.SoilPlots().FirstOrDefault(p => p.Centre == SoilKind.Sand)?.Id ?? 0))),  // ↳ Die Gabe bucht auf beiden Kopien gleich.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
     }  // ↳ Ende von Decisions.
     static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.
@@ -551,6 +559,65 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (place(cell).Ok) return true;  // ↳ Beendet die Suche nach erfolgreichem Bau.
         return false;  // ↳ Meldet einen fehlenden Platz.
     }  // ↳ Ende von Spot.
+    // ---------------------------------------------------------------------------------------------------------------
+    // Weidetiere (BP-052.02, 052.04, 054.01, 048.02): Tiere und Heu kaufen, Tränke, Pflege, Ausmisten, Schur, Melken,
+    // Kompost, Abgabe sowie Spinnen, Käsen und Joghurt im Landhaus. Jede Vorschau bleibt ohne Wirkung und gleich, dieselbe
+    // Arbeit auf zwei geladenen Kopien führt zum selben Hof, Tiere, Heu, Lab und Salz sowie Kultur und Gläser werden genau
+    // einmal bezahlt. Ware entsteht nur aus Schur und Melken und wandelt sich beim Spinnen, Käsen und Joghurt im festen
+    // Verhältnis, Kompost nur aus reifem Mist. Eine Abgabe bringt kein Geld, und der Offenstall hat keinen Rückkauf.
+    static void Grazers(Probe p)  // ↳ Ein Offenstall mit Schaf und Ziege auf dem Vergleichshof.
+    {  // ↳ Beginn von Grazers.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm(day: 12);  // ↳ Der gewohnte Prüfhof mit 3.000 €, spät genug für reifen Mist.
+        if (!Spot(c => v.Build(Pasture.Kind, c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Offenstall");  // ↳ Ohne Stall keine Probe.
+        int id = v.S.Sites.Last(x => x.Kind == Pasture.Kind).Id, home = v.Home.Id;  // ↳ Offenstall und Landhaus.
+        void Run(string tool, string key = "", int grade = 0, int units = 0, int site = 0)  // ↳ Eine Arbeit über den regulären Befehl bis zum Ende.
+        {  // ↳ Beginn von Run.
+            var done = v.Herding(site == 0 ? id : site, tool, key, grade, units);  // ↳ Vormerken wie im Fenster.
+            if (!done.Ok) throw new InvalidOperationException("Preisschutz · Weidetiere · " + tool + " · " + done.Message);  // ↳ Der Aufbau muss gelingen.
+            Drain(v);  // ↳ Weg und Arbeit abschließen.
+        }  // ↳ Ende von Run.
+        Run("pas_buy", "schaf"); Run("pas_buy", "ziege"); Run("pas_hay", units: Pasture.MaxBales);  // ↳ Zwei Tiere und vier Ballen über die Arbeiten.
+        var herd = v.HerdAt(id)!; var pasture = v.S.Pasture!;  // ↳ Tiergruppe und Zähler.
+        herd.Animals[0].Wool = 1200; herd.Animals[1].Udder = 2 * Pasture.MilkUnit;  // ↳ Vlies und Euter wie nach einigen Wochen.
+        Run("pas_shear"); Run("pas_milk");  // ↳ Wolle und Milch für die Verarbeitung ins Lager.
+        herd.Animals[0].Wool = 1200; herd.Animals[1].Udder = 2 * Pasture.MilkUnit;  // ↳ Erneut volles Vlies und Euter für die Proben.
+        herd.Dung += 9000; pasture.DungMade += 9000;  // ↳ Verschmutzte Einstreu, als angefallener Mist gebucht.
+        pasture.Heap.Insert(0, new ManureLot(8000, v.F.Day - Pasture.RipeNights)); pasture.DungMade += 8000; pasture.DungMucked += 8000; pasture.HeapIn += 8000;  // ↳ Reifer Mist für zwei Kompostgaben.
+        herd.Trough = 0; v = Load(Save(v));  // ↳ Leere Tränke, danach ein gültiger geladener Spielstand.
+        int wool = v.S.Lots.Single(l => l.K == "wolle").Q, milk = v.S.Lots.Single(l => l.K == "milch").Q;  // ↳ Güte der Zutaten im Lager.
+        int goat = v.HerdAt(id)!.Animals.Single(a => a.Kind == "ziege").Id;  // ↳ Die Ziege für die Abgabe.
+        (string Name, string Tool, string Key, int Grade, int Units, int Site)[] works = [  // ↳ Alle Arbeiten mit Ziel und Angaben.
+            ("Schaf kaufen", "pas_buy", "schaf", 0, 0, id), ("Ziege kaufen", "pas_buy", "ziege", 0, 0, id), ("Heuballen", "pas_hay", "", 0, 1, id),  // ↳ Käufe.
+            ("Heuvorrat", "pas_hay", "", 0, Pasture.MaxBales, id), ("Tränke", "pas_water", "", 0, 0, id), ("Pflege", "pas_care", "", 0, 0, id),  // ↳ Versorgung.
+            ("Ausmisten", "pas_muck", "", 0, 0, id), ("Schur", "pas_shear", "", 0, 0, id), ("Melken", "pas_milk", "", 0, 0, id),  // ↳ Einstreu und Ertrag.
+            ("Kompost", "pas_compost", "", 0, 0, id), ("Abgabe", "pas_give", goat.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 0, id),  // ↳ Mist und Abgabe.
+            ("Spinnen", "pas_spin", "", wool, 1, home), ("Käsen", "pas_cheese", "", milk, 1, home), ("Joghurt", "pas_yogurt", "", milk, 1, home)];  // ↳ Verarbeitung im Landhaus.
+        Previewed(p, v, "Weidetiere", works.Select(w => (w.Name, (Func<Valley, object?>)(x => x.PreviewHerding(w.Site, w.Tool, w.Key, w.Grade, w.Units))))  // ↳ Alle Vorschauen.
+            .Append(("Stallansicht", x => x.ViewFold(id))));  // ↳ Die Ansicht im Fenster.
+        Reloaded(p, v, "Weidetiere", works.Select(w => (w.Name, (Func<Valley, Result>)(x => x.Herding(w.Site, w.Tool, w.Key, w.Grade, w.Units)))));  // ↳ Dieselben Arbeiten auf geladenen Kopien.
+        foreach (var w in works)  // ↳ Jede Arbeit auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), compost = x.F.Items["compost"], animals = x.S.Pasture!.Animals;  // ↳ Kasse, Ware, Kompost und Tiere vorher.
+            var quote = x.PreviewHerding(w.Site, w.Tool, w.Key, w.Grade, w.Units);  // ↳ Angebot der Vorschau.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (!quote.Ok || !x.Herding(w.Site, w.Tool, w.Key, w.Grade, w.Units).Ok) { p.Note("P0 Weidetiere lehnen eine gültige Arbeit ab", $"{w.Name} · {quote.Problem}"); continue; }  // ↳ Jede Arbeit ist hier zulässig.
+            Drain(x);  // ↳ Arbeit und Heimweg abschließen.
+            if (x.F.Money != cash - quote.Cost) p.Note("P0 Weidetiere buchen nicht genau den Vorschaubetrag", $"{w.Name} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Genau einmal bezahlt, die Abgabe bringt nichts.
+            int made = w.Tool switch { "pas_shear" or "pas_milk" => quote.Units, "pas_spin" or "pas_cheese" or "pas_yogurt" => quote.Units - quote.Amount, _ => 0 };  // ↳ Ware nur aus Ertrag und Verarbeitung.
+            if (Units(x) != units + made) p.Note("P0 Weidetiere vermehren oder verlieren Ware", $"{w.Name} · {units} + {made} ≠ {Units(x)}");  // ↳ Genau die angekündigte Menge.
+            int gained = w.Tool == "pas_compost" ? quote.Units : 0;  // ↳ Kompost nur aus reifem Mist.
+            if (x.F.Items["compost"] != compost + gained) p.Note("P0 Weidetiere erzeugen Kompost ohne Mist", $"{w.Name} · {compost} + {gained} ≠ {x.F.Items["compost"]}");  // ↳ Gaben wie angekündigt.
+            int moved = w.Tool switch { "pas_buy" => 1, "pas_give" => -1, _ => 0 };  // ↳ Nur Kauf und Abgabe ändern den Bestand.
+            if (x.S.Pasture!.Animals != animals + moved) p.Note("P0 Weidetiere ändern den Tierbestand", $"{w.Name} · {animals} + {moved} ≠ {x.S.Pasture.Animals}");  // ↳ Kein Tier entsteht oder verschwindet nebenbei.
+            if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware der Weidetiere ohne eindeutige Charge", $"{w.Name} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende von Schleife.
+        p.Bought++;  // ↳ Zählt den Rückkaufweg.
+        if (v.Buyback(id).Ok) p.Note("P0 Offenstall hat einen Rückkauf", "Stall mit Tieren");  // ↳ Der Stall bringt beim Abbau kein Geld.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
+    }  // ↳ Ende von Grazers.
+
     static void Fetch(Valley x)  // ↳ Holt das gekaufte Baumaterial vollständig ab.
     {  // ↳ Beginn von Fetch.
         x.CollectGoods(repeat: false);  // ↳ Beginnt mit einer einzelnen Abholung.
@@ -604,6 +671,48 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         }  // ↳ Ende von Schleife.
     }  // ↳ Ende von Salvaged.
 
+    // Einbauten (BP-021.32): Schuppen aufstellen, die Teile aller Einbauten kaufen, einbauen, ausbauen und den Schuppen
+    // zurückverkaufen. Ein- und Ausbau buchen kein Geld, ein Haus mit Einbauten ist nicht verkäuflich und Bauteile sind vom
+    // Umtausch ausgeschlossen. Der ganze Weg muss Geld kosten, auch am Tag mit dem größten Bauteilnachlass.
+    static void Outfitted(Probe p, Valley v, string where)  // ↳ Verfolgt Kauf, Einbau, Ausbau und Rückverkauf.
+    {  // ↳ Beginn von Outfitted.
+        var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
+        decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Schuppen.
+        int id = x.F.Next;  // ↳ Kennung des neuen Schuppens.
+        if (!Spot(c => x.Build("shed", c))) { p.Note("P2 Kein Bauplatz für den Schuppen mit Einbauten", where); return; }  // ↳ Stellt den Schuppen über den regulären Baubefehl auf.
+        int pump = x.Pump?.Id ?? x.F.Next;  // ↳ Vorhandene Regenstation oder die nächste Kennung.
+        if (x.Pump == null && !Spot(c => x.Build("pump", c))) { p.Note("P2 Kein Bauplatz für die Regenstation mit Zisterne", where); return; }  // ↳ Die Zisterne braucht eine Station.
+        int Host(string fit) => Valley.FittingHosts(fit).Contains("pump") ? pump : id;  // ↳ Jeder Einbau an seiner Hausart.
+        var lines = Valley.Library.Construction.Fittings.Values.SelectMany(f => f.Parts).GroupBy(e => e.Key, StringComparer.Ordinal)  // ↳ Teile aller Einbauten, je Art zusammengefasst.
+            .Select(g => new BasketLine(g.Key, g.Sum(e => e.Value))).ToList();  // ↳ Eine Zeile je Bauteil.
+        var basket = x.QuoteBasket(lines);  // ↳ Erfragt die Teile im Fachmarkt.
+        if (basket.Block != "" || !x.Checkout(basket).Ok) { p.Note("P2 Teile für Einbauten nicht kaufbar", $"{where} · {basket.Block}"); return; }  // ↳ Meldet einen gesperrten Einkauf.
+        Fetch(x);  // ↳ Holt die bezahlten Teile ab.
+        decimal paid = x.F.Money;  // ↳ Kasse nach Schuppen und Teilen.
+        foreach (var fit in Valley.FittingIds)  // ↳ Baut jeden Einbau einmal ein.
+        {  // ↳ Beginn von Schleife.
+            var r = x.Fit(Host(fit), fit);  // ↳ Plant den Einbau wie im Weltmenü.
+            if (!r.Ok) { p.Note("P2 Einbau nicht ausführbar", $"{where} · {fit} · {r.Message}"); return; }  // ↳ Meldet einen gesperrten Einbau.
+            Drain(x);  // ↳ Wartet die Montage ab.
+        }  // ↳ Ende von Schleife.
+        if (x.F.Money != paid) p.Note("P0 Einbau bucht Geld", $"{where} · {paid - x.F.Money} €");  // ↳ Der Einbau verbraucht nur Teile.
+        if (x.Buyback(id).Ok || x.Buyback(pump).Ok) p.Note("P0 Haus mit Einbauten verkäuflich", where);  // ↳ Erst ausbauen, dann verkaufen.
+        if (x.QuoteReturn(lines).Block == "") p.Note("P0 Bauteile für Einbauten zurückgebbar", where);  // ↳ Bauteile bleiben auf dem Hof.
+        foreach (var fit in Valley.FittingIds)  // ↳ Baut jeden Einbau wieder aus.
+        {  // ↳ Beginn von Schleife.
+            var r = x.Fit(Host(fit), fit, true);  // ↳ Plant den Ausbau wie im Weltmenü.
+            if (!r.Ok) { p.Note("P2 Ausbau nicht ausführbar", $"{where} · {fit} · {r.Message}"); return; }  // ↳ Meldet einen gesperrten Ausbau.
+            Drain(x);  // ↳ Wartet den Ausbau ab.
+        }  // ↳ Ende von Schleife.
+        if (x.F.Money != paid) p.Note("P0 Ausbau bucht Geld", $"{where} · {x.F.Money - paid} €");  // ↳ Die Teile kommen ohne Erlös zurück ins Hauslager.
+        var offer = x.Buyback(id);  // ↳ Holt das Rückkaufangebot des Dorfes ein.
+        var sold = x.SellParts(offer);  // ↳ Verkauft den leeren Schuppen.
+        p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+        p.Say($"{where} · Einbauten · Häuser und Teile {start - paid} € · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        if (!sold.Ok) p.Note("P2 Rückkauf nach dem Ausbau nicht ausführbar", $"{where} · {sold.Message}");  // ↳ Der leere Schuppen bleibt verkäuflich.
+        else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Einbau und Rückverkauf bringt Gewinn", $"{where} · {gain}");  // ↳ Jeder Weg muss Geld kosten.
+    }  // ↳ Ende von Outfitted.
+
     // ---------------------------------------------------------------------------------------------------------------
     // Vorgang 8 · Tageswechsel während einer Transaktion. Ein Angebot von 23:55 Uhr wird nach Mitternacht abgelehnt oder gilt
     // unverändert, und ein Verkauf, der über Mitternacht läuft, bringt genau den zugesagten Betrag. Der Verkaufsvergleich
@@ -621,6 +730,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Rückkauf", x => x.Buyback(stand), (x, q) => x.SellParts((SalvageOffer)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Rückkauf“.
             ("Wasserlieferung", x => x.WaterOffer(100), (x, q) => x.ConfirmWaterDelivery((WaterDelivery)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Wasserlieferung“.
             ("Wetterstation", x => x.StationOffer(x.Home.Id), (x, q) => x.ConfirmStation((StationOffer)q!)),  // ↳ Ein Kaufangebot vom Vorabend gilt nach Mitternacht nicht mehr.
+            ("Steuererklärung", x => x.TaxReturn(), (x, q) => x.FileTaxReturn((TaxNotice)q!)),  // ↳ Eine Erklärung vom Vorabend wird nach Mitternacht nicht abgegeben.
+            ("Regenmesser", x => x.GaugeOffer(), (x, q) => x.ConfirmGauges((GaugeOffer)q!)),  // ↳ Auch das Angebot für die Regenmesser gilt nur am Tag der Vorschau.
+            ("Schlauchwagen", x => x.HoseOffer(), (x, q) => x.BuyHose((HoseOffer)q!)),  // ↳ Auch das Angebot für den Schlauchwagen gilt nur am Tag der Vorschau.
+            ("Bentonit", x => x.BentoniteOffer(x.SoilPlots().FirstOrDefault(p => p.Centre == SoilKind.Sand)?.Id ?? 0), (x, q) => x.SpreadBentonite((BentoniteOffer)q!)),  // ↳ Auch das Angebot für Bentonit gilt nur am Tag der Vorschau.
             ("Kredit", x => x.FinancePlan(CreditAction.Borrow, 20, 4), (x, q) => x.AcceptFinance((CreditPlan)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Kredit“.
             ("Vorbestellung", x => x.QuotePreorder("carrot", 30), (x, q) => x.PlacePreorder((PreorderTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Vorbestellung“.
             ("Verhandlung", x => x.Brain.Prepare(talk), (x, q) => q is BloomTicket t ? x.Brain.Commit(t, t.Selected) : Result.No("Kein Gespräch.")),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Verhandlung“.
@@ -848,6 +961,60 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende der Gegenproben zur ersten Abholung.
 
     // ---------------------------------------------------------------------------------------------------------------
+    // Imkerei (BP-052.01): Volk kaufen, durchsehen, füttern, abgeben und Honig ernten. Jede Vorschau bleibt ohne Wirkung
+    // und gleich, dieselbe Arbeit auf zwei geladenen Kopien führt zum selben Hof, Volk, Futter und Gläser werden genau
+    // einmal bezahlt, Ware entsteht nur bei der Ernte, und der Bienenstand hat keinen Rückkauf.
+    static void Bees(Probe p)  // ↳ Drei Bienenstände auf dem Vergleichshof.
+    {  // ↳ Beginn von Bees.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof mit 3.000 €.
+        var ids = new int[3];  // ↳ Stand mit starkem Volk, leerer Stand und Stand mit schwachem Volk.
+        for (int i = 0; i < 3; i++)  // ↳ Drei Stände über den regulären Baubefehl.
+        {  // ↳ Beginn von Schleife.
+            if (!Spot(c => v.Build("hive", c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Bienenstand");  // ↳ Ohne Stand keine Probe.
+            ids[i] = v.S.Sites.Last(x => x.Kind == "hive").Id;  // ↳ Der zuletzt gebaute Stand.
+        }  // ↳ Ende von Schleife.
+        var strong = v.Colony(ids[0])!; strong.Bees = 30000; strong.Stores = 6000; strong.Honey = 3000; strong.Since = v.F.Day;  // ↳ Starkes Volk mit drei Kilo Honig.
+        var weak = v.Colony(ids[2])!; weak.Bees = 12000; weak.Stores = 6000; weak.Since = v.F.Day;  // ↳ Volk ohne erntbaren Honig, bereit für Futter.
+        v.S.Apiary!.Bought = 2; v = Load(Save(v));  // ↳ Zwei gekaufte Völker als gültiger Spielstand.
+        Stock(v, "wachs", 5); v.S.Apiary!.Plates = 5; v.F.Collection["wachs"] = 5; v = Load(Save(v));  // ↳ Fünf Wachsplatten aus früheren Ernten für die Kerzen.
+        Previewed(p, v, "Imkerei", [  // ↳ Alle Vorschauen am Bienenstand.
+            ("Volk kaufen", x => x.PreviewBees(ids[1], "bee_buy")),  // ↳ Kauf für die leere Beute.
+            ("Durchsicht", x => x.PreviewBees(ids[0], "bee_check")),  // ↳ Durchsicht des starken Volks.
+            ("Honigernte", x => x.PreviewBees(ids[0], "bee_harvest")),  // ↳ Ernte mit Glaskosten.
+            ("Winterfutter", x => x.PreviewBees(ids[2], "bee_feed")),  // ↳ Futter für das schwache Volk.
+            ("Volk abgeben", x => x.PreviewBees(ids[2], "bee_give")),  // ↳ Abgabe ohne Erlös.
+            ("Kerzen ziehen", x => x.PreviewBees(ids[1], "bee_candle")),  // ↳ Kerzen an der leeren Beute mit Dochtkosten.
+            ("Tracht", x => x.ShownForage()),  // ↳ Anzeige der Tagestracht.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Imkerei", [  // ↳ Dieselben Arbeiten auf geladenen Kopien.
+            ("Volk kaufen", x => x.Beekeeping(ids[1], "bee_buy")),  // ↳ Kauf erst am Stand.
+            ("Durchsicht", x => x.Beekeeping(ids[0], "bee_check")),  // ↳ Durchsicht ohne Kosten.
+            ("Honigernte", x => x.Beekeeping(ids[0], "bee_harvest")),  // ↳ Ernte mit Heimweg.
+            ("Winterfutter", x => x.Beekeeping(ids[2], "bee_feed")),  // ↳ Futter mit Buchung.
+            ("Kerzen ziehen", x => x.Beekeeping(ids[1], "bee_candle")),  // ↳ Dochte erst am Stand.
+        ]);  // ↳ Ende der Entscheidungen.
+        foreach (var (tool, site) in new[] { ("bee_buy", ids[1]), ("bee_check", ids[0]), ("bee_harvest", ids[0]), ("bee_feed", ids[2]), ("bee_give", ids[2]), ("bee_candle", ids[1]) })  // ↳ Jede Arbeit auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), honey = x.Colony(site)!.Honey, drip = x.S.Apiary!.Drip;  // ↳ Kasse, Ware, Honigraum und Ziehtopf vorher.
+            var quote = x.PreviewBees(site, tool);  // ↳ Angebot der Vorschau.
+            p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+            if (!quote.Ok || !x.Beekeeping(site, tool).Ok) { p.Note("P0 Imkerei lehnt eine gültige Arbeit ab", $"{tool} · {quote.Problem}"); continue; }  // ↳ Jede Arbeit ist hier zulässig.
+            Drain(x);  // ↳ Arbeit und Heimweg abschließen.
+            if (x.F.Money != cash - quote.Cost) p.Note("P0 Imkerei bucht nicht genau den Vorschaubetrag", $"{tool} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Genau einmal bezahlt.
+            int made = tool == "bee_harvest" ? quote.Units + quote.Plates : tool == "bee_candle" ? quote.Units - quote.Plates : 0;  // ↳ Die Ernte bringt Gläser und Platten, ein Gang macht Platten zu Kerzen.
+            if (Units(x) != units + made) p.Note("P0 Imkerei vermehrt oder verliert Ware", $"{tool} · {units} + {made} ≠ {Units(x)}");  // ↳ Ware genau aus der Ernte.
+            if (tool == "bee_harvest" && x.Colony(site)!.Honey != honey - quote.Units * Apiary.JarGrams) p.Note("P0 Honigernte entnimmt eine andere Menge", $"{honey} g − {quote.Units} Gläser ≠ {x.Colony(site)!.Honey} g");  // ↳ Jedes Glas leert genau 250 g aus dem Honigraum.
+            if (tool == "bee_candle" && (quote.Units == 0 || x.S.Apiary!.Drip != drip + quote.Plates * Apiary.PlateGrams - quote.Units * Apiary.CandleGrams)) p.Note("P0 Kerzen verbrauchen eine andere Wachsmenge", $"{drip} g + {quote.Plates} Platten − {quote.Units} Kerzen ≠ {x.S.Apiary!.Drip} g");  // ↳ Jede Kerze nimmt genau 40 g, der Rest bleibt im Ziehtopf.
+            if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware nach der Imkerei ohne eindeutige Charge", $"{tool} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende von Schleife.
+        p.Bought++;  // ↳ Zählt den Rückkaufweg.
+        if (v.Buyback(ids[1]).Ok) p.Note("P0 Bienenstand hat einen Rückkauf", "leerer Stand");  // ↳ Der Stand bringt beim Abbau kein Geld.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK IMKEREI IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, 5 Arbeiten nach Laden gleich, Volk, Futter, Gläser und Dochte genau einmal bezahlt, Ware nur aus der Ernte, Kerzen nur aus eigenem Wachs, kein Rückkauf des Stands");  // ↳ Eigener Nachweis im Preisschutzlauf.
+    }  // ↳ Ende von Bees.
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Für den vollen Kernlauf: alle Proben auf drei Höfen, dazu alle Gegenproben. Scheitert an jedem Befund P0 bis P2.
     // Fallobst (BP-034.13): Ware erreicht den Hof über das Sichten am Haus. Das Weltmenü an Baum und Haus bucht beim
     // Ansehen nichts, Auflesen und Sichten führen auf zwei geladenen Kopien zum selben Hof.
@@ -879,9 +1046,12 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Rückgabe", () => Returned(p, v, where));  // ↳ Prüft Abbruch und Rückgabe.
             Step(where + " Weiterverkauf", () => Resold(p, v, where));  // ↳ Stellt Einkaufs- und Rückkaufpreise gegenüber.
             Step(where + " Mitternacht", () => Overnight(p, v, where, Deals(v)));  // ↳ Prüft Angebote über die Tagesgrenze.
+            Step(where + " Freundschaft", () => { var met = FriendTests.Met(v); Previewed(p, met, where + " Freundschaft", FriendTests.Views(met)); Reloaded(p, met, where + " Freundschaft", FriendTests.Decisions(met)); });  // ↳ Geschenke und Gespräche im Dorf (BP-058) ohne Wirkung in der Vorschau und nach Laden gleich.
             Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
+            if (day > 1) Step(where + " Einbauten", () => Outfitted(p, v, where));  // ↳ Einbauten im Schuppen bei günstigsten Bauteilpreisen (BP-021.32).
         }  // ↳ Ende von Schleife.
+        Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
         Step("Teichpflege", () =>  // ↳ Teichgeräte, gemessene Futtergabe und Teichstrom auf einem Hof mit eigenem Teich.
         {  // ↳ Beginn der Teichprobe.
@@ -890,6 +1060,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Previewed(p, pond, "Teich", PondViews(id));  // ↳ Jede Vorschau dreimal ohne Wirkung.
             Reloaded(p, pond, "Teich", PondDecisions(id));  // ↳ Jede Entscheidung auf zwei geladenen Kopien gleich.
         });  // ↳ Ende der Teichprobe.
+        Step("Weidetiere", () => Grazers(p));  // ↳ Prüft Vorschau, Laden und Buchung am Offenstall und im Landhaus (BP-052.02).
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
@@ -906,7 +1077,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     // Kurzlauf für die Entwicklung: Befunde einzeln statt Abbruch.
     public static void Report()  // ↳ Startet den Kurzlauf mit ausführlichen Befunden.
     {  // ↳ Beginn von Report.
-        try { Check(true); LinearBuildTests.PathCorner(); }  // ↳ Nur im Einzelaufruf ergänzen, der Gesamtlauf prüft die Wegkosten bereits beim Streckenbau.
+        try { Check(true); LinearBuildTests.PathCorner(); LinearBuildTests.PathMerge(); }  // ↳ Nur im Einzelaufruf ergänzen, der Gesamtlauf prüft die Wegkosten bereits beim Streckenbau.
         catch (InvalidOperationException e) { foreach (var f in e.Message.Split(" | ")) Console.WriteLine("BEFUND " + f); Environment.ExitCode = 1; }  // ↳ Gibt die Befunde einzeln aus und kennzeichnet den Prozess als fehlgeschlagen.
     }  // ↳ Ende von Report.
 }  // ↳ Ende von PriceGuard.

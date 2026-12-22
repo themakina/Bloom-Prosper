@@ -362,6 +362,17 @@
       "description": "Milchcharge zu Käse und separat zu erfassender Molke verarbeiten. Kühlplatz vorab reservieren."
     },
     {
+      "id": "rezept.joghurt",
+      "name": "Joghurt ansetzen",
+      "section": "Kühlware",
+      "links": [
+        "ware.milch",
+        "ware.joghurt"
+      ],
+      "source": "spiel",
+      "description": "Ziegenmilch mit Kultur ansetzen und in Gläser abfüllen. Ein Liter ergibt zwei Gläser."
+    },
+    {
       "id": "rezept.korb",
       "name": "Korb flechten",
       "section": "Handwerk",
@@ -371,6 +382,52 @@
       ],
       "source": "spiel",
       "description": "Ruten sortieren und zu Boden, Wand und Henkel verarbeiten. Arbeitszeit statt Maschinenkapazität."
+    },
+    {
+      "id": "rezept.zwetschgenroester",
+      "name": "Zwetschgenröster",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.plum",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.inn",
+        "sort.hauszwetschge"
+      ],
+      "source": "spiel",
+      "description": "Hausrezept ab Küche Stufe 2: halbierte Zwetschgen mit wenig Zucker in einer Nacht zu Röster einkochen. Das Gasthaus reicht ihn zum Kaiserschmarrn.",
+      "cooking": {
+        "count": 3,
+        "nights": 1,
+        "cost": 2.3,
+        "price": 25.9,
+        "keep": 21,
+        "color": "6b2346",
+        "preferred": "sort.hauszwetschge"
+      }
+    },
+    {
+      "id": "rezept.quittenbrot",
+      "name": "Quittenbrot",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.quince",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.apfelquitte"
+      ],
+      "source": "spiel",
+      "description": "Hausrezept ab Küche Stufe 4: Quittenmus drei Nächte eindicken, in Stücke schneiden und im kleinen Glas schichten. Hält besonders lange.",
+      "cooking": {
+        "count": 4,
+        "nights": 3,
+        "cost": 3.4,
+        "price": 39.9,
+        "keep": 60,
+        "color": "b5651d",
+        "preferred": "sort.apfelquitte"
+      }
     }
   ]
 }

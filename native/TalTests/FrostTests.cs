@@ -251,7 +251,9 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         }  // ↳ Ende von Zählschleife
         Check(Tree(b).Fruit==4&&Tree(a).Fruit==3&&a.S.Frost!.Apples==1&&b.S.Frost!.Apples==0,$"Fruchtansatz {Tree(a).Fruit}/{Tree(b).Fruit}");  // ↳ Prüft Tree(b).Fruit==4&&Tree(a).Fruit=…
         a=Reload(a);  // ↳ Setzt a auf Reload(a)
+        Proven.Mark(ContentProof.Frost,"schaden.frost");  // ↳ BP-115.07 · Blütenfrost nur im Blühfenster, gekürzter Fruchtansatz, Glied der Kette, Laden.
         Console.WriteLine($"OK SPÄTFROST BLÜTEN · {frosts} {(frosts==1?"Nacht":"Nächte")} mit Spätfrost auf einem ausgetriebenen Apfelbaum im zweiten Frühling, {dormant} davon ohne Folgen für einen Baum in Winterruhe · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt");  // ↳ Gibt $"OK SPÄTFROST BLÜTEN · {frosts}… aus
+        Console.WriteLine($"OK TESTNACHWEIS FROST · {Proven.Settle(ContentProof.Frost)} Katalogkarte mit Blühfenster, Fruchtansatz, Wirkungskette und Laden");  // ↳ Vergleicht Nachweis und Durchlauf der Spätfrostprobe.
     }  // ↳ Ende von Blossoms
 
     // Spätfrost lässt frostempfindliche Ware im Tal knapp werden. Die Lücke teilt sich Angebot, Preise und

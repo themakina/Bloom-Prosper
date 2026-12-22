@@ -204,6 +204,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     Must(Ui.FocusName=="Nächster Schritt","Saatreifehinweis über Tab erreichbar");  // ↳ Verhindert eine Bestätigung am falschen Ziel.
                 }  // ↳ Ende der Fokuswahl.
                 string title=$"Saatreife auf Beet {crossedBed}";  // ↳ Prüft die konkrete Nummer des Mutterbeets.
+                Must(Bed(1).Crop!=""&&!Bed(1).Ready&&Ui.StartLine!=title,"Nachwachsender Spender ohne Wasser geht der Saatreife vor · "+Ui.StartLine);  // ↳ Die Kreuzung wartet, solange ein Beet Wasser braucht (Codeprüfung vom 20.12.).
+                Bed(1).Soil.Moisture=100;NoteTime=0;yield return 0;yield return 0;  // ↳ Der Spender ist gegossen, danach nennt die Zeile wieder zuerst die Kreuzung.
                 Must(!Ui.StartGuided&&Ui.StartLine==title&&Ui.TipFor("Nächster Schritt").Contains("Jetzt Saat gewinnen."),  // ↳ Liest die tatsächlich gezeichnete Zeile samt Kurzinfo.
                     "Hinweis auf die Saatreife nach Spenderernte · "+Ui.StartLine);  // ↳ Bei einem Fehler bleibt das tatsächliche Ziel erkennbar.
                 FocusHint();int seedCount=V.F.Seeds["pea"];V.F.Seeds["pea"]=100_000_000;  // ↳ Das Saatlager füllt sich nach dem Zeichnen und vor der Eingabe.

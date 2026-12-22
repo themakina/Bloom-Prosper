@@ -222,6 +222,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
         ToolService();  // ↳ Die gemeinsame Pflege bei Handarbeit und im Dienst belegen.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
+        ToolTierTests.Run();  // ↳ Prüft beide Werkzeugstufen je Handgriff mit Kauf, Abholung, Laden und Aushilfe (BP-023.10).
         Extend();  // ↳ Ruft Extend auf
         MaterialChecks();  // ↳ Ruft MaterialChecks auf
         Lessons();  // ↳ Ruft Lessons auf
@@ -337,9 +338,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");  // ↳ Prüft den Erfolg von paid.Finish()
         Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");  // ↳ Gibt "OK EINZELFAHRT · Spaten 21,50 €… aus
         CourierWindows();  // ↳ Ergänzt die unveränderte Expressfahrt um eine zeitlich festgelegte Teilmenge.
-        GardenCentre();  // ↳ Ruft GardenCentre auf
-        foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);  // ↳ Verarbeitet jedes kind aus new[]{"stand","shed","glass","coop"…
-        Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");  // ↳ Gibt "OK EIGENBAU · 6 Gebäudetypen ·… aus
+        var plans=Valley.Library.Construction.Plans;  // ↳ Alle Gebäudetypen mit Bauphasen aus Bauphasen.json.
+        foreach(var kind in plans.Keys)Make(kind);  // ↳ Baut jeden Gebäudetyp einmal vollständig im Eigenbau und meldet die Baustoffe an den Abgleich der Testnachweise.
+        GardenCentre();  // ↳ Läuft nach dem Eigenbau, weil sein Abgleich die Testnachweise der Kübel und der Baustoffe dieser Probe zugleich prüft.
+        var claimed=Valley.Library.Cards.Values.Where(e=>e.Evidence.StartsWith("native/TalTests/HallTests.cs · Eigenbau ",StringComparison.Ordinal)).ToArray();  // ↳ Baustoffe mit dem Testnachweis dieser Probe.
+        Check(claimed.Length>0&&claimed.All(e=>built.Contains(e.Id)),"Testnachweis ohne Eigenbau");  // ↳ Jeder Beleg verlangt einen Baustoff, den die Probe gekauft und verbaut hat.
+        Console.WriteLine($"OK EIGENBAU · {plans.Count} Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme · {built.Count} Baustoffe nach Bauphasen verbaut, {claimed.Length} davon mit Testnachweis aus dieser Probe");  // ↳ Meldet Umfang und belegte Baustoffe.
     }  // ↳ Ende von Run
     static void CourierWindows(){  // ↳ Der bezahlte Weg darf nur seine eigene Menge und sein eigenes Zeitfenster bedienen.
         var v=Valley.Create(37);v.F.Money=100;int seeds=v.InStore("pea");  // ↳ Keine gebuchte Schicht und ein freier Zugang.
@@ -397,9 +401,11 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
                 Accept(v.BuildSite(kit with{At=new(1,0)},id));v=Reload(v);  // ↳ Prüft den Erfolg von v.BuildSite(kit with{At=new(1,0…
             }  // ↳ Ende von Bedingung key=="FL-114"
             Accept(v.Dismantle(id));Check(v.InStore(key)==1&&v.F.Money==money,"Kübel rücklagern");  // ↳ Prüft den Erfolg von v.Dismantle(id)
+            Proven.Mark(ContentProof.Centre,"dekor."+key,key);  // ↳ Kübel und Art sind gekauft, geliefert, aufgestellt und eingelagert.
         }  // ↳ Ende von Schleife über pots
         v=Reload(v);Check(v.InStore("sort.discovery")==0&&v.F.Money==money,"Saldo");  // ↳ Setzt v auf Reload(v)
-        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte");  // ↳ Gibt $"OK GARTENCENTER · {v.Hall.Bays… aus
+        int proofs=Proven.Settle(ContentProof.Centre);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Kübeln und den Baustoffen aus Make.
+        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte · {proofs} Katalogkarten mit Testnachweis");  // ↳ Meldet Umfang und belegte Karten.
     }  // ↳ Ende von GardenCentre
     static void Lessons(){  // ↳ Definiert die Aktion Lessons
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
@@ -655,13 +661,50 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         }  // ↳ Ende der beiden Bildraten.
         Console.WriteLine("OK REGALZEIT · Regalweg, Bedienzeit, Laden an der Kasse und Rückweg bei 1/15 s und 1/60 s · genau eine Zahlung");  // ↳ Belegt die durchgehende Zeitrechnung am Fachmarkt.
     }  // ↳ Ende der Zeitprobe im Fachmarkt.
+    // Jeder neue Artikel im Fachmarkt verschiebt die Tageswünsche im Dorf. Die Probe sucht deshalb ab Tal 49 das erste Tal,
+    // in dem der erste Dorfkunde genau einen Artikel der Saison wünscht und als reichster Haushalt die Regenstation kauft.
+    // Sein Etat reicht für den Aufbruch, nach dem Bauteilkauf aber nicht mehr für den Artikel. Der Etat der Centproben
+    // bleibt unter der Obergrenze des Haushaltsbuchs, und auch mit ihm bleibt der Haushalt der reichste Bauteilkäufer.
+    // Zuletzt muss der nächste Besuch desselben Haushalts mit dem Geldeingang bezahlbar sein, sonst gilt das nächste Tal.
+    static uint ReserveValley(){  // ↳ Liefert den Startwert des Prüftals.
+        for(uint seed=49;seed<600;seed++){  // ↳ Durchsucht die Täler in fester Reihenfolge.
+            var v=Valley.Create(seed);v.F.Money=200;  // ↳ Dieselbe Ausgangslage wie in der Probe.
+            if(!v.Build("pump",new(0,0)).Ok)continue;  // ↳ Ohne Regenstation entfällt der Bauteilkauf.
+            var (who,wanted)=v.VillageVisit(0);  // ↳ Echter Tageswunsch des ersten vorgesehenen Käufers.
+            if(who<0||wanted.Length!=1||!v.InSeason(wanted[0]))continue;  // ↳ Genau ein Artikel, der heute im Regal stehen darf.
+            var a=v.S.People[who];var parts=v.Buyback(v.Pump!.Id);decimal price=v.ShelfPrice(wanted[0],1);  // ↳ Beide Angebote nach den normalen Preisregeln.
+            if(!parts.Ok||parts.Buyer!=who||parts.Price!=66m||price<=0)continue;  // ↳ Derselbe Haushalt kauft Bauteile und geht in den Fachmarkt.
+            if(a.Wallet-price<Valley.VillageReserve||a.Wallet-parts.Price-price>=Valley.VillageReserve)continue;  // ↳ Aufbruch ja, Kauf nach den Bauteilen nein.
+            if(Valley.VillageReserve+parts.Price+price>HouseholdBook.Purse)continue;  // ↳ Der Etat der Centproben bleibt im gültigen Haushaltsbuch.
+            a.Wallet=Valley.VillageReserve+parts.Price+price-.01m;  // ↳ Knappster Etat der beiden Centproben.
+            if(v.Buyback(v.Pump.Id).Buyer==who&&SecondVisit(seed))return seed;  // ↳ Auch mit diesem Etat bleibt der Haushalt der reichste Bauteilkäufer.
+        }  // ↳ Ende der Suche.
+        throw new InvalidOperationException("Kein Prüftal für die Lebensmittelreserve");  // ↳ Meldet eine Lücke, statt eine andere Lage zu prüfen.
+    }  // ↳ Ende von ReserveValley
+    // Spielt den natürlichen Fall der Probe bis zum nächsten Vormittagsbesuch desselben Haushalts vor. Neue Artikel verschieben
+    // auch diesen Wunsch. Das Tal taugt nur, wenn Ware und Geld dann für den ganzen Korb reichen, ohne die Reserve anzugreifen.
+    static bool SecondVisit(uint seed){  // ↳ Liefert true, wenn der zweite Einkauf in diesem Tal bezahlbar ist.
+        var v=Valley.Create(seed);v.F.Money=200;  // ↳ Dieselbe Ausgangslage wie in der Probe.
+        Accept(v.Build("pump",new(0,0)));int id=v.Pump!.Id;  // ↳ Die Regenstation für den Bauteilkauf.
+        var (who,wanted)=v.VillageVisit(0);  // ↳ Erster vorgesehener Käufer mit seinem Tageswunsch.
+        Accept(v.SaveBasket([new(wanted.Single(),1)]));  // ↳ Dieselbe Einkaufsliste wie in der Probe.
+        v.F.Minutes=Valley.VillageShoppingTimes[0]-.5;  // ↳ Kurz vor dem regulären Aufbruch.
+        Wait(v,()=>v.TillPlace(who)==0&&v.GuestOf(who) is {Served:>0});  // ↳ Ware an der Kasse, Zahlung offen.
+        var sale=v.Buyback(id);if(sale.Buyer!=who||!v.SellParts(sale).Ok)return false;  // ↳ Derselbe Haushalt kauft die Bauteile.
+        Wait(v,()=>v.GuestOf(who) is {Leaving:true});Wait(v,()=>v.GuestOf(who)==null);  // ↳ Kasse und Heimweg wie in der Probe.
+        do{Accept(v.Finish());}while(v.F.Day<16&&v.VillageVisit(0).Household!=who);  // ↳ Normale Tagesabschlüsse bis zum nächsten Besuch.
+        var next=v.VillageVisit(0);var basket=next.Wanted.Where(v.InSeason).ToArray();  // ↳ Der nächste Korb mit Ware der Saison.
+        decimal due=basket.Sum(k=>v.ShelfPrice(k,1));  // ↳ Regalpreise wie bei der späteren Zahlung.
+        return next.Household==who&&due>0&&v.S.People[who].Wallet-due>=Valley.VillageReserve&&basket.All(k=>v.OnShelf(k)>0);  // ↳ Dieselbe Bedingung wie die Probe.
+    }  // ↳ Ende von SecondVisit
     static void VillageFoodReserve(){  // ↳ Zwischen Regal und Kasse kann derselbe Haushalt noch Bauteile vom Hof kaufen.
+        uint seed=ReserveValley();  // ↳ Erstes passendes Tal ab 49.
         foreach(decimal? margin in new decimal?[]{0m,null,-.01m}){  // ↳ Prüft die exakte Grenze, den unveränderten Dorfetat und einen fehlenden Cent.
-            var v=Valley.Create(49);v.F.Money=200;  // ↳ Finanziert nur die reguläre Anschaffung auf dem Prüfhof.
+            var v=Valley.Create(seed);v.F.Money=200;  // ↳ Finanziert nur die reguläre Anschaffung auf dem Prüfhof.
             Accept(v.Build("pump",new(0,0)));int id=v.Pump!.Id;  // ↳ Die leere Regenstation kann der Hof über den Bauteilverkauf wieder abgeben.
             var (who,wanted)=v.VillageVisit(0);string key=wanted.Single();  // ↳ Verwendet den echten Tageswunsch des ersten vorgesehenen Käufers.
             var customer=v.S.People[who];var parts=v.Buyback(id);decimal price=v.ShelfPrice(key,1);  // ↳ Beide Angebote beruhen auf den normalen Preisregeln.
-            Check(parts.Ok&&parts.Buyer==who&&parts.Price==66m&&customer.Wallet==146m&&v.InSeason(key)&&price>0,"Bauteilkäufer und erster Fachmarktbesuch");  // ↳ Der normale Start lässt nach dem Verkauf genau achtzig Euro übrig.
+            Check(parts.Ok&&parts.Buyer==who&&parts.Price==66m&&customer.Wallet-price>=Valley.VillageReserve&&customer.Wallet-parts.Price-price<Valley.VillageReserve&&v.InSeason(key)&&price>0,"Bauteilkäufer und erster Fachmarktbesuch");  // ↳ Der normale Start reicht für den Aufbruch, nach dem Bauteilkauf aber nicht mehr für den Artikel.
             if(margin is decimal cents)customer.Wallet=Valley.VillageReserve+parts.Price+price+cents;  // ↳ Nur die beiden Centproben passen die Ausgangslage vor der ersten Buchung an.
             decimal initial=customer.Wallet;bool affordable=initial-parts.Price-price>=Valley.VillageReserve;  // ↳ Berechnet die erwartete Entscheidung unabhängig von der Kassenfunktion.
             Accept(v.SaveBasket([new(key,1)]));var shelf=v.PlanShelf(key,1);decimal capital=v.S.Retail!.Capital;  // ↳ Eine Liste ermöglicht Dorfkäufe, reserviert aber keine Packung.
@@ -2040,6 +2083,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.ConstructionPlan(v.By(id)!).Step==1&&v.F.Money==32-unit*2&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Montage und persönliche Liste");  // ↳ Prüft „Montage und persönliche Liste“
         Console.WriteLine("OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage");  // ↳ Gibt "OK MATERIALPLAN · 3.201 Budgets… aus
     }  // ↳ Ende von MaterialChecks
+    static readonly HashSet<string> built=[];  // ↳ Baustoffe, die der Eigenbau gekauft, geliefert und vollständig verbaut hat.
     static void Make(string kind){  // ↳ Definiert die Aktion Make
         var v=Valley.Create(884);int capacity=v.Capacity;  // ↳ Initialisiert v mit Valley.Create(884)
         var plan=new Site(0,kind,new(0,3),0,0);  // ↳ Initialisiert plan mit ein neues Objekt vom Typ Site
@@ -2052,6 +2096,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var budget=v.PlanMaterials(id,false,0);  // ↳ Initialisiert budget mit v.PlanMaterials(id,false,0)
         Check(budget.Covered==3&&budget.Draft==quote.Cost&&budget.Order.SequenceEqual(rows),"Gesamtbedarf "+kind);  // ↳ Prüft budget.Covered==3&&budget.Draft=…
         Check(quote.Cost==c.Materials&&rows.Length==c.Parts.Length,"Stückliste");  // ↳ Prüft „Stückliste“
+        var counts=Valley.Library.Construction.Plans[kind].Counts;  // ↳ Menge je Baustoff über alle drei Bauphasen.
+        Check(rows.Length==counts.Count&&rows.All(r=>counts.GetValueOrDefault(r.Key)==r.Units),"Stückliste nach Bauphasen "+kind);  // ↳ Jeder Baustoff steht mit seiner vollen Menge auf der Einkaufsliste.
         if(kind=="stand"){  // ↳ Führt den Zweig aus, wenn kind=="stand"
             Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Ruft Walk auf
             foreach(var l in rows){Accept(v.FetchItem(l.Key,l.Units));Drain(v);}  // ↳ Verarbeitet jedes l aus rows
@@ -2075,5 +2121,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         int completed=v.F.Day==1?0:v.F.Day;  // ↳ Initialisiert completed mit je nach v.F.Day==1 entweder 0 oder v.F.Day
         Check(v.By(id)==plan with{Id=id,BuiltDay=completed}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&  // ↳ Prüft v.By(id)==plan with{Id=id…
             (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);  // ↳ Ergänzt die Argumente von Check
+        built.UnionWith(rows.Select(r=>r.Key));  // ↳ Alle Baustoffe dieses Gebäudetyps sind gekauft, geliefert und verbaut.
+        Proven.Mark(ContentProof.Centre,[..rows.Select(r=>r.Key)]);  // ↳ Meldet dieselben Baustoffe an Proven (BP-115.07), Settle im Gartencenter verlangt für jeden Eigenbau-Nachweis diesen Durchlauf.
     }  // ↳ Ende von Make
 }  // ↳ Ende von HallTests

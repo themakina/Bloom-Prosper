@@ -18,7 +18,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
 
     // Roofs, glass and water keep the rain off or hold no soil.
     internal static bool Covered(Site site)=>site.Kind is "house" or "inn" or "hut" or "shed" or "glass"  // ↳ Covered liefert site.Kind is "house" or "inn" or "hut" or…
-        or "kitchen" or "coop" or "market" or "stand" or "terrace" or "pond" or "lake"||site.Kind=="path"&&site.Pavers;  // ↳ Ergänzt die Deklaration von Covered
+        or "kitchen" or "coop" or Pasture.Kind or "market" or "stand" or "terrace" or "pond" or "lake"||site.Kind=="path"&&site.Pavers;  // ↳ Ergänzt die Deklaration von Covered
 
     // How fast the ground of a field dries compared with the open meadow,
     // NaN where it holds no soil the rain reaches.
@@ -53,7 +53,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         else if(hollow<-Sink)reasons.Add((-hollow,"Kuppe"));  // ↳ Sonst gilt die Bedingung hollow<-Sink
         if(damp>.2f)reasons.Add((damp,"Wasser nah"));  // ↳ Ergänzt (damp,"Wasser nah") in reasons, falls damp>.2f
         if(site?.Kind=="path")reasons.Add((.6f,"Kies"));  // ↳ Ergänzt (.6f,"Kies") in reasons, falls site?.Kind=="path"
-        if(here.Ground is SoilKind.Sand)reasons.Add((.5f,"Sand"));  // ↳ Ergänzt (.5f,"Sand") in reasons, falls here.Ground is SoilKind.Sand
+        if(here.Ground is SoilKind.Sand)reasons.Add((.5f,here.SoilName));  // ↳ Sand, mit Bentonit als „Sand mit Bentonit“ (BP-040.07).
         else if(here.Ground is SoilKind.Ton)reasons.Add((.5f,"Ton"));  // ↳ Sonst gilt die Bedingung here.Ground is SoilKind.Ton
         return reasons.OrderByDescending(r=>r.Weight).Select(r=>r.Name).ToList();  // ↳ Liefert eine Liste aus reasons.OrderByDescending(r=>r.Weight)…
     }  // ↳ Ende von DryingReasons

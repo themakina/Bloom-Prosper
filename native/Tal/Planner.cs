@@ -101,7 +101,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else DrawLine(screen-new Vector2(3,0),screen+new Vector2(3,0),Coral,2);  // ↳ Führt den Alternativzweig aus
             }  // ↳ Ende von Zählschleife
             if(densityView)return;  // ↳ Der Vergleich nennt die Plätze und den Verbrauch bereits neben der Fläche.
-            Mark(WorldView.Locate(target)+Vector3.Up*(target.Raised?Architecture.FieldLift+1.1f:1.1f),enough?$"{pattern.Plants} Plätze · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);  // ↳ Ruft Mark auf
+            Mark(WorldView.Locate(target)+Vector3.Up*(target.Raised?Architecture.FieldLift+1.1f:1.1f),enough?$"{Many(pattern.Plants,"Platz","Plätze")} · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);  // ↳ Marke über dem Beet mit Plätzen in passender Einzahl, sonst der fehlende Saatgut-Hinweis (BP-105.06).
         }  // ↳ Ende von Bedingung App.Tool=="sow" && App.Hover is…
     }  // ↳ Ende von SeedMarkers
 
@@ -306,7 +306,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+196,222,151,37,"Neue Zone",()=>App.SelectGroup(null));  // ↳ Bietet „Neue Zone“ als Aktion an
         Choice("selection",Left,267,Span,["Auswahl   ·   Rechteck","Auswahl   ·   Pinsel","Auswahl   ·   Freihand"],(int)App.ZoneShape,  // ↳ Ruft Choice auf
             i=>{App.ZoneShape=(PlotStyle)i;App.ResetDrawing();},"Ziehe über die Beete, um sie der Auswahl hinzuzufügen oder aus ihr zu entfernen.");  // ↳ Übergibt i=>{App.ZoneShape=(PlotStyle)i;App…
-        T($"{beds.Length} Beete   ·   {beds.Count(b=>b.Ready)} reif   ·   {beds.Count(b=>!b.Ready&&b.Crop!=""&&!V.Game.Wet(b))} trocken",Left,321,Span,17,Green);  // ↳ Ruft T auf
+        T($"{Many(beds.Length,"Beet","Beete")}   ·   {beds.Count(b=>b.Ready)} reif   ·   {beds.Count(b=>!b.Ready&&b.Crop!=""&&!V.Game.Wet(b))} trocken",Left,321,Span,17,Green);  // ↳ Kopfzeile der Gruppe, „1 Beet“ statt „1 Beete“ (BP-105.06).
         Icon(App.GroupCrop,Left+23,361,42);  // ↳ Ruft Icon auf
         Button(Left+52,339,Span-52,42,Valley.Content.Goods[App.GroupCrop].Name+" × "+V.FreeSeed(App.GroupCrop)+"  ·  "+Planting.For(Valley.Content.Goods[App.GroupCrop],App.Density).PitchCm+" cm"+"   ›",()=>{  // ↳ Ruft Button auf
             var crops=Main.CropsList;App.GroupCrop=crops[(Array.IndexOf(crops,App.GroupCrop)+1)%crops.Length];  // ↳ Initialisiert crops mit Main.CropsList
@@ -376,7 +376,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Pflanzdichte auswählen oder die Anzahl im Beet verteilen. Wirkung zeigt alle Unterschiede.");  // ↳ Erläutert die Auswahl ohne die Liste zu überladen.
         Button(Left+209,503,138,37,"Wirkung",()=>{densitySite=seedArea;densityView=true;},size:16,control:"Dichtewirkung",  // ↳ Die Vergleichsansicht reserviert keine Saat.
             advice:"Ertrag, Güte, Verbrauch und persönliche Vorgaben vergleichen.");  // ↳ Macht den Weg zu den Voreinstellungen auffindbar.  // ↳ Ruft DensityChoice auf
-        T(area!=4?$"{area:0.##} m²   ·   {p.Plants} Pflanzplätze":Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);  // ↳ Ruft T auf
+        T(area!=4?$"{area:0.##} m²   ·   {Many(p.Plants,"Pflanzplatz","Pflanzplätze")}":Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);  // ↳ Fläche und Pflanzplätze in passender Einzahl, beim Standardbeet Name und Raster (BP-105.06).
         T(area!=4?$"{p.Portions} × Saat  ·  max. {p.Yield}  ·  voll {Math.Ceiling(area*250)/100:0.##} l":$"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);  // ↳ Ruft T auf
         // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
         var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density,area):null;  // ↳ Initialisiert lot mit je nach Valley.SeedCrop(App.Crop) entweder V.SeedPlan(App… oder null
@@ -444,7 +444,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Choice("sapling",Left,441,Span,treeChoices,App.Sapling==null?0:Array.IndexOf(treeKeys,App.Sapling)+1,  // ↳ Ruft Choice auf
                 n=>{App.Sapling=n==0?null:treeKeys[n-1];App.RefreshSite();},"Sortenpreis, Erntezeit und Lagerung im Hofatlas vergleichen.");  // ↳ Übergibt n=>{App.Sapling=n==0?null:treeKeys[n-1…
             var a=Valley.Variety(b);  // ↳ Initialisiert a mit Valley.Variety(b)
-            T($"{HarvestWindow(a)}   ·   {a?.Keep??12} Tage lagerfähig",Left,496,Span,16,Ink);  // ↳ Ruft T auf
+            T($"{HarvestWindow(a)}   ·   {Many(a?.Keep??12,"Tag","Tage")} lagerfähig",Left,496,Span,16,Ink);  // ↳ Erntefenster und Lagerdauer, „1 Tag“ in der Einzahl (BP-105.06).
         }else if(b.Kind=="terrace"&&App.Moving==0){  // ↳ Ende von Bedingung b.Kind=="apple"
             Button(Left,444,Span,46,"Sitzplatz gestalten",OpenSeats,primary:!placed,control:"Sitzplatz gestalten");  // ↳ Nach der Standortwahl ist nur der Bauauftrag hervorgehoben.
             T("Kostenlose Vorschau · mit oder ohne KI",Left,503,Span,15,Fade);  // ↳ Zeichnet den Text „Kostenlose Vorschau · mit oder ohne KI“
@@ -913,7 +913,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(b.Kind=="shed")Hint($"{b.Width} × {b.Depth} m   ·   {b.Degrees}°   ·   {40*b.Modules} Lagerplätze",Left,236,Span,Green);  // ↳ Ende von Bedingung b.Kind is "house" or "hut" or…
         else Hint(b.Pavers?"Pflaster verkürzt den Arbeitsweg. Tempo 2,85 m/s.":b.Spec.Benefit,Left,236,Span,Fade);  // ↳ Führt den Alternativzweig aus
         if(b.Grows&&tile!=null){  // ↳ Führt den Zweig aus, wenn b.Grows&&tile!=null
-            string status=tile.Crop==""?"Frei für die Aussaat":Bloom.Game.PerennialHerb(tile.Crop)&&tile.Ready? $"Schnittreif · {tile.Definition.Regrow} Nächte bis zur Ernte":tile.Round>0&&!tile.Ready?$"Austrieb · noch {tile.Definition.Days-tile.Age} Wachstumsnächte":tile.Ready?"Erntereif":$"{Flora.Profiles[tile.Crop].Stage(tile)}   ·   {tile.Age} / {tile.Definition.Days} Tage";  // ↳ Initialisiert status mit je nach tile.Crop=="" entweder "Frei für die… oder Bloom.Game…
+            string status=tile.Crop==""?"Frei für die Aussaat":Bloom.Game.PerennialHerb(tile.Crop)&&tile.Ready? $"Schnittreif · {Many(tile.Definition.Regrow,"Nacht","Nächte")} bis zur Ernte":tile.Round>0&&!tile.Ready?$"Austrieb · noch {Many(tile.Definition.Days-tile.Age,"Wachstumsnacht","Wachstumsnächte")}":tile.Ready?"Erntereif":$"{Flora.Profiles[tile.Crop].Stage(tile)}   ·   {tile.Age} / {tile.Definition.Days} Tage";  // ↳ Zustand des Beets, Nächte und Wachstumsnächte in passender Einzahl (BP-105.06).
             var signs=V.Signs(tile);InspectorSigns=(tile.Id,signs);  // ↳ Genau den gerade gezeichneten Befund an die Fläche binden.
             int labels=IconWidth(signs,false),waterLabel=IconWidth(signs,true);  // ↳ Ohne aktive Signale die volle Breite nutzen.
             if(signs.Cross)status=signs.Ready?"Erntereif · Kreuzung":$"Kreuzung · {tile.Age} / {tile.Definition.Days} Tage";  // ↳ Die Kreuzung bleibt beim Erreichen der Erntereife sichtbar.
@@ -939,7 +939,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                         Deed(b,"save_seed",Left,468,Span,37,false,15,"Saat gewinnen",  // ↳ Verwendet für die Saatgewinnung dieselben Sperrgründe und Prognosen wie im Objektmenü.
                             pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",  // ↳ Übergibt pollinated?"Statt Ernte · Kreuzungssaat…
                             (pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank.")+  // ↳ Übergibt (pollinated?"Die Saat trägt die Anlagen…
-                                (V.Selecting(tile) is {} chosen?$" Mit der Auslese auf {Genome.Traits[(int)chosen]} bleibt von {V.SelectionPool} Nachkommen der beste, dafür {V.SeedPortions(tile)} statt {V.Game.HarvestUnits(tile)} Saatportionen.":""));  // ↳ Ergänzt die Argumente von Deed
+                                (V.Selecting(tile) is {} chosen?$" Mit der Auslese auf {Genome.Traits[(int)chosen]} bleibt von {V.SelectionPool} Nachkommen der beste, dafür {V.SeedPortions(tile)} statt {Many(V.Game.HarvestUnits(tile),"Saatportion","Saatportionen")}.":""));  // ↳ Mit Auslese nennt der Hinweis die Saatportionen nach Auslese und ohne, „1 Saatportion“ in der Einzahl (BP-105.06).
                     }else T((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ripening==2
                 }else if(pollinated)T(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ready&&Valley.SeedCrop(tile…
                 else if(bredBed&&V.InBloom(tile))Button(Left,468,Span,37,"Blüht heute   ·   Kreuzung planen",()=>OpenSeedBank(bed:b.Id),size:15,control:"Kreuzung planen",  // ↳ Sonst gilt die Bedingung bredBed&&V.InBloom(tile)
@@ -980,7 +980,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(t.Fruit>0)T($"Bis Tag {t.RipeDay+6} pflücken. Frost beendet die Ernte.",Left,493,Span,16,Rust);  // ↳ Ruft T auf, falls t.Fruit>0
         }else if(b.Kind=="coop"){  // ↳ Ende von Bedingung b.Kind=="apple"&&V.Fruit(b.Id)…
             var flock=S.Flocks.Single(x=>x.Id==b.Id);  // ↳ Initialisiert flock mit den eindeutigen Treffer aus S.Flocks
-            T($"{flock.Birds.Count} / 6 Tiere   ·   {flock.Eggs.Count} Eier",Left,314,Span,22,Green,false,true);  // ↳ Ruft T auf
+            T($"{flock.Birds.Count} / 6 Tiere   ·   {Many(flock.Eggs.Count,"Ei","Eier")}",Left,314,Span,22,Green,false,true);  // ↳ Bestand und Eier im Stall, „1 Ei“ in der Einzahl (BP-105.06).
             T(FlockHint(flock),Left,356,Span,17,Ink);  // ↳ Ruft T auf
             // The daily care comes from the menu catalogue. The window stays the main action only while none of it is due.
             bool lead=Deed(b,"hen_collect",Left,384,170,40,null,16)|Deed(b,"hen_feed",Left+177,384,170,40,null,16)  // ↳ Initialisiert lead mit Deed(b,"hen_collect",Left,384,170,40,null…
@@ -1002,6 +1002,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             LinkButton(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");  // ↳ Ruft LinkButton auf
             LinkButton(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,  // ↳ Ruft LinkButton auf
                 advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");  // ↳ Übergibt "Prüfe den Morgenvorrat, die…
+            // Der Schlauchwagen steht unter dem Zuweg in der sonst freien Zeile des Brunnens (BP-042.09).
+            LinkButton(Left,602,Span,40,V.Hose==null?"Schlauchwagen":V.HoseFrozen?"Schlauchwagen · eingefroren":$"Schlauchwagen · {HoseCart.Length} m",  // ↳ Nennt Zustand und Länge.
+                ()=>App.Open("hose"),size:17,control:"Schlauchwagen",advice:"Kanne an nahen Beeten füllen statt am Brunnen.");  // ↳ Öffnet das Fenster des Wagens.
         }else if(b.Kind=="pump"){  // ↳ Ende von Bedingung b.Kind=="well"
             var w=S.Water;  // ↳ Initialisiert w mit S.Water
             T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l   ·   Heute {(PumpView is {Ok:true} pumpPlan?pumpPlan.EffectiveRadius:w.Settings().Radius)} m",Left,314,Span,20,Ink);  // ↳ Ruft T auf
@@ -1011,11 +1014,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Deed(b,"store",Left,456,Span,42);  // ↳ Ruft Deed auf
             Deed(b,"valve",Left,508,Span,37,size:16,control:"Regenzulauf");  // ↳ Ruft Deed auf
         }else if(b.Kind is "pond" or "lake"&&V.PoolAt(b.Id) is {} p){  // ↳ Ende von Bedingung b.Kind=="pump"
-            T($"{p.Adults} groß   ·   {p.Total-p.Adults} Jungfische",Left,322,Span,22,Green,false,true);  // ↳ Ruft T auf
+            T($"{p.Adults} groß   ·   {Many(p.Total-p.Adults,"Jungfisch","Jungfische")}",Left,322,Span,22,Green,false,true);  // ↳ Besatz des Teichs, „1 Jungfisch“ in der Einzahl (BP-105.06).
             T($"Wasserqualität   {p.Quality} %",Left,363,Span,17,Ink);  // ↳ Ruft T auf
             Meter(Left,384,Span,p.Quality*.01,Green);  // ↳ Ruft Meter auf
             Button(Left,414,Span,48,b.Owner==1?"Am Dorfsee angeln":"Teich bewirtschaften",()=>App.Open("fishery"),true,control:"Fischerei");  // ↳ Bietet „Fischerei“ als Aktion an
-            T(b.Owner==1?$"Heute noch {2-p.Taken} Fänge am See":p.Total>0?"Umbau erst nach Entnahme oder Abgabe.":"Ohne Besatz kannst du den Teich umbauen.",Left,500,Span,16,Fade);  // ↳ Ruft T auf
+            T(b.Owner==1?$"Heute noch {Many(2-p.Taken,"Fang","Fänge")} am See":p.Total>0?"Umbau erst nach Entnahme oder Abgabe.":"Ohne Besatz kannst du den Teich umbauen.",Left,500,Span,16,Fade);  // ↳ Verbleibende Fänge am See in passender Einzahl, sonst Hinweise zum Umbau (BP-105.06).
         }else if(b.Kind is "stand" or "market"){  // ↳ Ende von Bedingung b.Kind is "pond" or "lake"&&V…
             if(b.Kind=="stand")Button(Left,337,Span,48,"Waren anbieten",()=>{App.Open("shop");App.OfferId=b.Id;},true);  // ↳ Bietet „Waren anbieten“ als Aktion an, falls b.Kind=="stand"
             else{  // ↳ Führt den Alternativzweig aus

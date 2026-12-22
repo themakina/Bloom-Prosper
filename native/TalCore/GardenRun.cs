@@ -7,6 +7,7 @@ public sealed record GardenStop(TaskOrder Job,IReadOnlyList<Cell> Steps,int Deto
     public string? WaterBlock {get;init;}  // ↳ Die gesperrte Gabe bleibt im Entwurf erreichbar.
     public string Goods {get;init;}="";  // ↳ Definiert die Eigenschaft Goods vom Typ string
     public int Refills {get;init;}  // ↳ Definiert die Eigenschaft Refills vom Typ int
+    public int Hosed {get;init;}  // ↳ Davon am Beet aus dem Schlauch gefüllt, ohne Gang zum Brunnen (BP-042.09).
     public int Drops {get;init;}  // ↳ Definiert die Eigenschaft Drops vom Typ int
     public int Picked {get;init;}  // ↳ Definiert die Eigenschaft Picked vom Typ int
     public int LeftStanding {get;init;}  // ↳ Definiert die Eigenschaft LeftStanding vom Typ int
@@ -155,14 +156,18 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung units>free||units>limit
             decimal need=farm.WaterRequired(job),draw=0;  // ↳ Legt need, draw vom Typ decimal an
-            int detour=0,refills=0;  // ↳ Legt detour, refills vom Typ int an
+            int detour=0,refills=0,hosed=0;  // ↳ Legt detour, refills und die Füllungen am Schlauch an
+            bool hose=farm.HoseServes(farm.Player,job);  // ↳ Erreicht der Schlauchwagen dieses Beet, füllt die Figur die Kanne am Beet (BP-042.09).
             if(job.Tool=="fill"||well>0&&can<need){  // ↳ Führt den Zweig aus, wenn job.Tool=="fill"||well>0&&can<need
                 draw=Math.Min(well,farm.S.Water.LitresPerCan-can);well-=draw;can+=draw;  // ↳ Setzt draw auf den kleineren Wert aus (well,farm.S.Water.LitresPerCan-can)
                 if(draw>0)refills++;  // ↳ Erhöht refills um eins, falls draw>0
+                if(draw>0&&(hose||job.Tool=="fill"&&job.Goal!=farm.Well.Door))hosed++;  // ↳ Zählt Füllungen am Schlauch, auch einen schon eingereihten Füllauftrag am Beet.
                 if(job.Tool!="fill"){  // ↳ Führt den Zweig aus, wenn job.Tool!="fill"
-                    if(!Visit(farm.Well.Door))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)
-                    detour=path.Count;  // ↳ Setzt detour auf path.Count
-                    elapsed+=Valley.Duration("fill");  // ↳ Ergänzt elapsed um Valley.Duration("fill")
+                    if(!hose){  // ↳ Ohne Schlauch geht der Weg über den Brunnen.
+                        if(!Visit(farm.Well.Door))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)
+                        detour=path.Count;  // ↳ Setzt detour auf path.Count
+                    }  // ↳ Mit Schlauch bleibt der Weg direkt zum Beet.
+                    elapsed+=Valley.Duration("fill");  // ↳ Das Füllen dauert am Schlauch so lange wie am Brunnen.
                 }  // ↳ Ende von Bedingung job.Tool!="fill"
             }  // ↳ Ende von Bedingung job.Tool=="fill"||well>0&&can<ne…
             // Resume the exact already selected path. Re-running A* from the next
@@ -188,9 +193,9 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
             can-=give;  // ↳ Zieht give von can ab
             // Extra journeys stay attached to the same editable order.
             while(block==null&&job.Tool=="water"&&need>give&&well>0){  // ↳ Kein Nachfüllen für eine bereits abgelehnte Anschlussgabe.
-                if(!Visit(farm.Well.Door)||!Visit(job.Goal))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)||!Visit(job.Goal)
+                if(!hose&&(!Visit(farm.Well.Door)||!Visit(job.Goal)))return null;  // ↳ Ohne Schlauch zum Brunnen und zurück, mit Schlauch bleibt die Figur am Beet.
                 decimal refill=Math.Min(well,farm.S.Water.LitresPerCan);  // ↳ Initialisiert refill mit den kleineren Wert aus (well,farm.S.Water.LitresPerCan)
-                refills++;draw+=refill;well-=refill;  // ↳ Erhöht refills um eins
+                refills++;draw+=refill;well-=refill;if(hose)hosed++;  // ↳ Zählt die Füllung, am Schlauch auch gesondert.
                 decimal more=Math.Min(refill,need-give);  // ↳ Initialisiert more mit den kleineren Wert aus (refill,need-give)
                 can=refill-more;give+=more;  // ↳ Setzt can auf refill-more
                 elapsed+=Valley.Duration("fill")+Valley.Length(job)/farm.PersonalRate(job,body,++prior);  // ↳ Ergänzt elapsed um Valley.Duration("fill")+Valley…
@@ -217,7 +222,7 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
             legs.Add(new(job,path.AsReadOnly(),detour,metres,elapsed*Valley.ClockRate,draw,give,need-give){  // ↳ Ergänzt new(job,path.AsReadOnly(),detour… in legs
                 WaterBlock=block,  // ↳ Für diesen Stopp kann die angeforderte Menge von Hand angepasst werden.
                 Goods=delivery?job.K:key,Picked=units,Carrying=carrying,Tour=delivery||units>0?tour:0,  // ↳ Setzt Goods auf je nach delivery entweder job.K oder key
-                Unloaded=unloaded,Refills=refills,Drops=drops,LeftStanding=remaining  // ↳ Setzt Unloaded auf unloaded
+                Unloaded=unloaded,Refills=refills,Hosed=hosed,Drops=drops,LeftStanding=remaining  // ↳ Hält auch die Füllungen am Schlauch fest.
             });  // ↳ Ende von Anfangswerte
             load=carrying;  // ↳ Setzt load auf carrying
             if(delivery){load=0;tour++;}  // ↳ Führt den Zweig aus, wenn delivery

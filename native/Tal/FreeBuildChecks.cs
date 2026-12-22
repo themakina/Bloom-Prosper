@@ -394,6 +394,24 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         Hit("Bau zurücknehmen");yield return 0;  // ↳ Die letzte Verbindung wieder lösen.
         Must(V.At(corner)==original&&V.F.Money==cash-2,"Gerade nach Anschlussrücknahme");  // ↳ Erstattung auf den zweiten Kauf begrenzen.
         GD.Print("OK WEGECKE 3D · Gerade und Punktlinie, Vorschau, Verwerfen, Anschluss für zwei Euro, Laden und Rücknahme");  // ↳ Beide bestätigten Schenkel durch die Bauleiste prüfen.
+        foreach(var frame in FreePathStart("Gerade"))yield return frame;  // ↳ Für den Abzweig einen eigenen unveränderten Hof öffnen (BP-015.01).
+        var funds=V.F.Money;Cell meet=new(0,0);  // ↳ Das gemeinsame Feld liegt am Nullpunkt.
+        MouseAt(-3f,.3f,true);MouseAt(3f,.3f,false);yield return 0;  // ↳ Sechs Meter quer durch zwei Feldreihen, beide nur teilweise belegt.
+        Hit("Strecke bauen");yield return 0;  // ↳ Kauft den vorhandenen Weg.
+        var piece=V.At(meet)!;  // ↳ Das Teilstück im späteren gemeinsamen Feld.
+        Must(piece.Arc!=null&&piece.Area<1&&V.F.Money==funds-6,"Freie Gerade für den Abzweig");  // ↳ Sechs Quadratmeter Kies.
+        MouseAt(.5f,3.5f,true);MouseAt(.5f,.6f,false);yield return 0;Ui.AuditPremium();  // ↳ Von Süden bis in die Mitte des Wegs, die Bauleiste im Angebotszustand prüfen.
+        Must(MergeOffer&&RoadOK&&RoadHint.Contains("Einmündung · 1 gemeinsames Feld ganz belegt")&&MergeFields.SequenceEqual([meet])&&Ui.HasAction("Einmünden")&&!Ui.HasAction("Strecke bauen")&&V.F.Money==funds-6,"Einmünden vor dem Kauf · "+RoadHint);  // ↳ Die Vorschau nennt Anschlussstelle und Mehrkosten, gebucht ist nichts.
+        PreviewStroke(null);  // ↳ So rechnet jedes Bild, solange der Zeiger auf der Bauleiste ruht, die fertige Strecke zählt mit ihrem letzten Punkt.
+        Must(MergeOffer&&RoadOK&&Draft!=null&&MergeFields.SequenceEqual([meet]),"Einmünden bleibt beim Griff zur Bauleiste gewählt");  // ↳ Der Klick auf „Einmünden“ baute sonst ohne Einmündung und scheiterte.
+        Hit("Einmünden");yield return 0;  // ↳ Die ausdrückliche Wahl baut die Einmündung.
+        var merged=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Die Einmündung aus dem echten Spielstand lesen.
+        decimal paid=funds-merged.F.Money;  // ↳ Beide Käufe zusammen.
+        Must(merged.At(meet) is {Arc:null} whole&&whole.Id==piece.Id&&merged.At(new(0,1))?.Arc!=null&&paid>6&&paid<10&&!MergeOffer&&MergeFields.Length==0&&
+            merged.S.Sites.Where(s=>s.Owner==0&&s.Kind=="path").Sum(s=>s.Price)==paid,"Gemeinsames Feld nach Laden ganz belegt und einmal bezahlt");  // ↳ Bestandswert und Zahlungen stimmen überein.
+        Hit("Bau zurücknehmen");yield return 0;  // ↳ Nur die Einmündung zurücknehmen.
+        Must(V.At(meet)==piece&&V.At(new(0,1))==null&&V.F.Money==funds-6,"Rücknahme stellt das Teilstück wieder her");  // ↳ Der erste Weg bleibt unverändert.
+        GD.Print($"OK WEGEINMÜNDUNG 3D · Abzweig an einer freien Geraden nur über Einmünden, Vorschau mit markiertem gemeinsamem Feld und Mehrkosten, {Bloom.Euro.Show(paid-6)} für Abzweig und Rest des gemeinsamen Felds, Laden und Rücknahme");  // ↳ Nachweis der Einmündung im Bauen-Fenster.
         foreach(var frame in FreeCurveChecks())yield return frame;  // ↳ Prüft die selbst geformte Kurve unabhängig vom festen Radius.
         foreach(var f in FreeInkChecks("Freihand"))yield return f;  // ↳ Folgt der gezogenen Linie über mehrere Mausbewegungen.
         foreach(var f in FreeInkChecks("Punkte"))yield return f;  // ↳ Vergleicht dieselbe Lage mit einzeln gesetzten Punkten.

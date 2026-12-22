@@ -43,7 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         AvailableStock(key,grade);  // ↳ Ruft AvailableStock auf
 
     public bool IngredientHeld(string key,int grade) =>  // ↳ IngredientHeld liefert ob es einen Treffer in Player.Jobs gibt
-        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&j.Units<RestUnits&&Valley.Content.Goods.TryGetValue(j.K,out var g)&&g.Input==key||j.Tool=="snack"&&j.K==key));  // ↳ Restgläser und Bürstgänge binden keine Rohware.
+        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&j.Units<RestUnits&&Valley.Content.Goods.TryGetValue(j.K,out var g)&&g.Input==key||j.Tool=="snack"&&j.K==key||Pasture.Uses(j.Tool)==key));  // ↳ Restgläser und Bürstgänge binden keine Rohware; vorgemerktes Spinnen und Käsen sperrt Wolle oder Milch dieser Güte.
 
     public Result Prepare(int id,string recipe,int grade)  // ↳ Definiert Prepare mit Rückgabetyp Result
     {  // ↳ Beginn von Prepare
@@ -73,6 +73,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Stove(j.Id) is not {} w||By(j.Id) is not {Kind:"kitchen",Owner:0} site||  // ↳ Liefert false, falls Stove(j.Id) is not {} w||By(j.Id) is not…
             site.Door!=j.Goal||j.Buyer!=0||!Valley.Content.Recipe(j.K)&&!BottleJob(j)||j.Q is <0 or >2)return false;  // ↳ Rezept oder Flaschenbürsten in eigener Küche.
         if(BottleJob(j))return ValidBottles(j);  // ↳ Bürsten braucht weder Herd noch Rohware.
+        if(j.Tool=="cook"&&!RecipeOpen(j.K))return false;  // ↳ Ein Hausrezept lässt sich erst ab seiner Küchenstufe ansetzen. Fertige Gläser holt man immer ab.
         if(j.Tool=="jar")return w.Ready.ContainsKey(j.Units)&&Pot(j.Units) is {Left:0} b&&b.K==j.K&&j.Q==b.Q;  // ↳ Auch ein Glas auf der Abkühlfläche steht in Ready.
         var g=Valley.Content.Goods[j.K];  // ↳ Initialisiert g mit Valley.Content.Goods[j.K]
         return j.Tool=="cook"&&MissingPackage(j.K)==null&&j.Units is >=0 and <=RestUnits&&(j.Units==0||FunnelReady(j.K))&&  // ↳ Trichter und Restglas nur mit eigenem, passendem Trichter.
@@ -168,7 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(int id in k.Batches){  // ↳ Verarbeitet jedes id aus k.Batches
                 Check(id>0&&id<farm.Next&&ids.Add(id)&&jobs.ContainsKey(id));  // ↳ Prüft id>0&&id<farm.Next&&ids.Add(id…
                 Batch b=jobs[id];jobs.Remove(id);  // ↳ Initialisiert b mit jobs[id]
-                Check(Valley.Content.Recipe(b.K)&&b.Q is >=0 and <=2);  // ↳ Prüft Valley.Content.Recipe(b.K)&&b.Q…
+                Check(Valley.Content.Recipe(b.K)&&b.Q is >=0 and <=2&&SkillBook.Knows(s.Skills,b.K));  // ↳ Bekanntes Rezept, gültige Güte, ein Hausrezept nur mit seiner Küchenstufe.
                 int nights=Valley.Content.Goods[b.K].Nights;  // ↳ Initialisiert nights mit Valley.Content.Goods[b.K].Nights
                 Check(b.Left>=0&&b.Left<=nights);  // ↳ Prüft b.Left>=0&&b.Left<=nights
                 if(b.Left==0){  // ↳ Führt den Zweig aus, wenn b.Left==0

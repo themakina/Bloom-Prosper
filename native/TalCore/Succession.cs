@@ -169,7 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(s.Kind=="apple")mask[p.Index]|=orchard;  // ↳ Alle Obstbaumarten tragen zum Obstholz bei.
                 if(s.Kind=="wood")mask[p.Index]|=leaf;  // ↳ Töpfe, Hecken und junger Aufwuchs bleiben bei gewöhnlicher Streu.
                 if(s.Kind is "pond" or "lake")mask[p.Index]|=water;  // ↳ Aktualisiert mask[p.Index] über |= mit water, falls s.Kind is "pond" or "lake"
-                if(s.Kind=="coop")mask[p.Index]|=animal;  // ↳ Aktualisiert mask[p.Index] über |= mit animal, falls s.Kind=="coop"
+                if(s.Kind is "coop" or Pasture.Kind)mask[p.Index]|=animal;  // ↳ Aktualisiert mask[p.Index] über |= mit animal, falls s.Kind=="coop"
             }  // ↳ Ende von Bedingung p.Inside
             if(s.Entrance&&s.Door.Inside)mask[s.Door.Index]|=gate;  // ↳ Aktualisiert mask[s.Door.Index] über |= mit gate, falls s.Entrance&&s.Door.Inside
         }  // ↳ Ende von Schleife über S.Sites

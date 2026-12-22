@@ -29,7 +29,7 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         var v=Kitchen();int id=v.S.Workshops.Single().Id;  // ↳ Initialisiert v mit Kitchen()
         foreach(var (key,g) in Valley.Content.Goods.Where(x=>Valley.Content.Recipe(x.Key))){  // ↳ Setzt RecipeChecks fort
             for(int q=0;q<3;q++){  // ↳ Wiederholt den Schritt, solange q<3
-                var world=Reload(v);  // ↳ Initialisiert world mit Reload(v)
+                var world=Reload(v);SkillTests.Learn(world,key);  // ↳ Hof aus dem Speicher, bei einem Hausrezept mit dessen Küchenstufe (BP-070.08).
                 var before=ValleyStore.Encode(world);  // ↳ Initialisiert before mit ValleyStore.Encode(world)
                 var empty=world.CheckCooking(id,key,q);  // ↳ Initialisiert empty mit world.CheckCooking(id,key,q)
                 Check(empty.Block!=""&&empty.Free==0&&!world.Prepare(id,key,q).Ok&&before.SequenceEqual(ValleyStore.Encode(world)),"leer "+key);  // ↳ Prüft empty.Block!=""&&empty.Free=…
@@ -233,12 +233,15 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
         Do(v.Ship(offer));v.Advance(.4);v=Reload(v);Wait(v);  // ↳ Ruft Do mit v.Ship(offer) auf
         Check(v.F.Money==cash+offer.Price&&v.F.Stock("jam",1)==0,"Verkauf nach Neustart");  // ↳ Prüft „Verkauf nach Neustart“
+        Proven.Mark(ContentProof.Cook,"rezept.jam","ware.jam");  // ↳ Konfitüre vom Ansatz bis zum Verkauf nach dem Laden.
         for(int i=0;i<34;i++)Do(v.Finish());  // ↳ Wiederholt den Schritt, solange i<34
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Check(v.Stock==0&&v.F.Kitchen.Count==0&&v.S.Spoiled==5,"Verderb im Lager und in der Küche");  // ↳ Prüft „Verderb im Lager und in der Küche“
+        Proven.Mark(ContentProof.Cook,"rezept.sauce","ware.sauce");  // ↳ Soße an zwei Herden, Abholung, Lager und Verderb.
         Do(v.Dismantle(a));Check(Reload(v).F.Up["kitchen"]==0,"Abbau");  // ↳ Ruft Do mit v.Dismantle(a) auf
         ResourceConflicts();  // ↳ Ruft ResourceConflicts auf
         Console.WriteLine("OK Küche · parallele Herde, Güte, Verbrauch, Kosten, Verzögerung, Abbruch, Altdatum, Verderb und Verkauf");  // ↳ Gibt "OK Küche · parallele Herde,… aus
+        Console.WriteLine($"OK TESTNACHWEIS KÜCHE · {Proven.Settle(ContentProof.Cook)} Katalogkarten mit Ansatz, Abholung, Lager, Verkauf und Verderb");  // ↳ Vergleicht Nachweis und Durchlauf.
     }  // ↳ Ende von Run
 
     static void ResourceConflicts(){  // ↳ Definiert die Aktion ResourceConflicts

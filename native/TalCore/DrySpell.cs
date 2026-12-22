@@ -220,6 +220,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(d.Shortage>d.Limit)d.Shortage=Math.Max(d.Limit,d.Shortage-3);  // ↳ Setzt d.Shortage auf den größeren Wert aus (d.Limit,d.Shortage-3), falls d.Shortage>d.Limit
         WetDawn(report);  // ↳ Ruft WetDawn mit report auf
         FrostDawn(report);  // ↳ Ruft FrostDawn mit report auf
+        EventDawn();  // ↳ Nachfrage am Termintag des Dorfkalenders, nach der Nachfrageregel des Kerns (BP-088.01).
         // Das Vertrauen folgt der gesamten Lücke im Tal, gleich ob Trockenheit, Nässe oder Frost sie verursacht.
         bool active=ChainRules,tight=TightSupply;  // ↳ Legt active, tight vom Typ bool an
         int grudge=Grudge;  // ↳ Initialisiert grudge mit Grudge

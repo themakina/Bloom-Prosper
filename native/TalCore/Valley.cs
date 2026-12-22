@@ -24,8 +24,10 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["shed"]=new("Geräteschuppen",4,3,85,"Erweitert dein Lager um 40 Plätze."),  // ↳ Setzt ["shed"] auf eine neue Instanz mit ("Geräteschuppen",4,3,85,"Erweitert dein…
         ["pump"]=new("Regenstation",2,2,110,"Bis 6 m bewässern, mit Solarspeicher bis 9 m."),  // ↳ Setzt ["pump"] auf eine neue Instanz mit ("Regenstation",2,2,110,"Regentonne,…
         ["lake"]=new("Dorfsee",5,6,0,"Am Steg darfst du mit einer Angel bis zu zwei Fische pro Tag entnehmen."),  // ↳ Setzt ["lake"] auf eine neue Instanz mit ("Dorfsee",5,6,0,"Am Steg darfst du mit…
+        [Pasture.Kind]=new("Offenstall",5,4,148,"Raufe, Tränke und Misthaufen für bis zu vier Schafe oder Ziegen. Tiere und Heu kaufst du am Stall."),  // ↳ Weidetiere (BP-052.02): geplant über Hofrat, Katalog und Hofübersicht, nicht im Baumenü.
         ["pond"]=new("Fischteich",5,4,82.50m,"Freie Ausrichtung. Leerer Folienteich mit Erstfüllung vom Teichbauer. Besatz separat."),  // ↳ Setzt ["pond"] auf eine neue Instanz mit ("Fischteich",5,4,82.50m,"Freie…
         ["coop"]=new("Hühnerstall",6,5,96,"Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat."),  // ↳ Setzt ["coop"] auf eine neue Instanz mit ("Hühnerstall",6,5,96,"Ein Stall mit…
+        ["hive"]=new("Bienenstand",1,1,58,"Eine Magazinbeute auf einem Bock für ein Bienenvolk. Das Volk kaufst du separat."),  // ↳ Imkerei (BP-052.01): ein Volk je Stand, Honig und Wachs aus dem Honigraum.
         ["kitchen"]=new("Einkochküche",5,4,124,"Früchte, Gemüse und Fisch haltbar machen. Ein Herd mit drei Plätzen."),  // ↳ Setzt ["kitchen"] auf eine neue Instanz mit ("Einkochküche",5,4,124,"Früchte, Gemüse…
         ["terrace"]=new("Gartenterrasse",4,3,48,"Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar."),  // ↳ Setzt ["terrace"] auf eine neue Instanz mit ("Gartenterrasse",4,3,48,"Pflaster,…
         ["bistro"]=new("Gartentisch",1,1,0,"Dein Terrassentisch mit Platz für einen Strauß."),  // ↳ Der Tisch besitzt einen eigenen Zugang.
@@ -101,6 +103,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GuestDay? GuestDay;  // ↳ Gästetag für den heutigen Abend, fehlt ohne Entscheidung einer Spielleitung (BP-094.13).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public VillageEventBook? Events;  // ↳ Geplante Termine im Dorfkalender, fehlt ohne Termin und ohne Spielleitung (BP-088).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SettlementBook? Settlement;  // ↳ Bewahrt Baugrenze und belegte Einzüge ohne zusätzliche Handelshaushalte.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;  // ↳ Legt Inspections vom Typ InspectionBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;  // ↳ Legt Guide vom Typ Guidance? an
@@ -112,6 +115,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ParasolStyle? ParasolTemplate;  // ↳ Ein gemeinsamer Schirmentwurf für diesen Hof, unabhängig von vorhandenen Terrassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Takeover>? Takeovers;  // ↳ Bestätigte Hofübergaben (BP-072.04). Höfe ohne Übergabe speichern das Feld nicht.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SkillBook? Skills;  // ↳ Erfahrung der Hofleitung und Tage ihrer Stufen (BP-056.08). Das Feld entsteht mit der ersten eigenen Arbeit, die zählt.
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool SeedWeather;  // ↳ Ohne Kennzeichen behalten ältere Höfe ihre bisherige Wetterfolge.
@@ -128,6 +132,8 @@ public sealed class State  // ↳ Definiert die Klasse State
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
     // Aufgelesenes, noch nicht gesichtetes Fallobst je Baum (BP-034.13). Ohne Eintrag ist die Kiste leer.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WindfallBox>? Windfall;  // ↳ Alte Spielstände bleiben gültig.
+    // Winterruhe der Wild- und Waldbäume je Art (BP-103.04), angelegt mit dem ersten Herbst. Ohne Eintrag gilt der Kalender.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,TreeRest>? WildRest;  // ↳ Alte Spielstände bleiben gültig.
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []
@@ -139,8 +145,10 @@ public sealed class State  // ↳ Definiert die Klasse State
     public List<string> Journal=[];  // ↳ Initialisiert Journal mit []
     public List<Flock> Flocks=[];  // ↳ Initialisiert Flocks mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Fishery? Fishery;  // ↳ Legt Fishery vom Typ Fishery? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Apiary? Apiary;  // ↳ Bienenstände und Völker (BP-052.01). Höfe ohne Bienenstand speichern das Feld nicht.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GardenDiary? Diary;  // ↳ Legt Diary vom Typ GardenDiary? an
     public List<Workshop> Workshops=[];  // ↳ Initialisiert Workshops mit []
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Pasture? Pasture;  // ↳ Weidetiere mit Heuboden und Misthaufen, erst ab dem ersten Offenstall gespeichert.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Barrow;  // ↳ Legt Barrow vom Typ bool an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Payload;  // ↳ Legt Payload vom Typ List<int>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Relief? Terrain;  // ↳ Legt Terrain vom Typ Relief? an
@@ -153,6 +161,12 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WeatherStation? Station;  // ↳ Eigene Wetterstation mit Rückschau, fehlt bei Höfen ohne Station (BP-103.17).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SoilBook? Soil;  // ↳ Messungen in Saattiefe, fehlt bei Höfen ohne Messung (BP-103.15).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GlassRoom>? Glass;  // ↳ Lüftung, Fensteröffner und Schattierung je Gewächshaus (BP-045.06/07), fehlt bei unberührten Häusern.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TaxBook? Taxes;  // ↳ Steuerbuch der freiwilligen Steuerpflicht, fehlt bei Höfen ohne Steuerregel (BP-071.10).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketTape? Tape;  // ↳ Börse im Tal mit Kursen und Marktmeldungen, fehlt bei Höfen ohne Börse (BP-066.11).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FriendLedger? Friends;  // ↳ Freundschaften im Dorf, fehlt bis zum ersten Gespräch oder Geschenk (BP-058.01).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RainGauges? Gauges;  // ↳ Zwei Regenmesser mit Rückschau, fehlt bei Höfen ohne Regenmesser (BP-103.14).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HoseCart? Hose;  // ↳ Schlauchwagen am Brunnen, fehlt bei Höfen ohne Wagen (BP-042.09).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BentoniteSoil? Bentonite;  // ↳ Sandfelder mit Bentonit, fehlt bei Höfen ohne Gabe (BP-040.07).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -190,7 +204,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static Valley Create(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,1,true);  // ↳ Create liefert Populate(seed,name,male,1,true)
     public static Valley NewFarm(uint seed,string name="Mila",bool male=false)=>NewFarm(seed,name,male,true);  // ↳ Neue Höfe erhalten standardmäßig Wetter nach Weltzahl und Spieltag.
     public static Valley NewFarm(uint seed,bool seedWeather)=>NewFarm(seed,"Mila",false,seedWeather);  // ↳ Erlaubt dieselbe Wahl mit der üblichen Startfigur.
-    public static Valley NewFarm(uint seed,string name,bool male,bool seedWeather)=>Populate(seed,name,male,2,true,seedWeather);  // ↳ Die Wahl ändert weder Ortsgrundriss noch Marktstandort.
+    public static Valley NewFarm(uint seed,string name,bool male,bool seedWeather){  // ↳ Die Wahl ändert weder Ortsgrundriss noch Marktstandort.
+        var v=Populate(seed,name,male,2,true,seedWeather);  // ↳ Gründet den Hof wie bisher.
+        v.StartMarket();  // ↳ Neue Höfe beginnen mit der Börse im Tal (BP-066.11), Valley.Create für Proben bleibt ohne.
+        return v;  // ↳ Liefert den neuen Hof.
+    }  // ↳ Ende von NewFarm
     double ForecastRoll(int day)=>Wind.Noise(S.Seed^0x57455454u,0,0,day);  // ↳ Die Kennung „WETT“ trennt den Wetterwurf von Wind und Boden. Der Spieltag bleibt auch bei geänderter Saisonlänge eindeutig.
     static uint VillageDraw(uint rng)=>unchecked(rng*1664525u+1013904223u);  // ↳ VillageDraw liefert unchecked(rng*1664525u+1013904223u)
     public static int VillageTurn(uint seed)=>(int)(VillageDraw(VillageDraw(seed))>>30);  // ↳ VillageTurn liefert (int)(VillageDraw(VillageDraw(seed))>>30)
@@ -260,7 +278,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         s.Water.BedGround=id=>s.Sites.Find(b=>b.Id==id) is {} site?ClimateGrid.GroundAt(s.Seed,CentreOf(site)):null;  // ↳ Die Pufferung nutzt nach Laden und Teilung den aktuellen Beetmittelpunkt.
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
             SoilNight = CloseLayers,  // ↳ Die Bodenbilanz folgt der echten Nacht statt einer Vorschau.
-            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn,  // ↳ Regionale Wirkungsketten bleiben an denselben Tageswechsel gebunden.
+            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = Dawnbreak,  // ↳ Wirkungsketten und Börse hängen am selben Tageswechsel.
             WeatherDraw = s.SeedWeather ? ForecastRoll : null };  // ↳ Beim Laden nur die gespeicherte Regel verbinden und die angekündigte Witterung übernehmen.
         Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)
@@ -317,7 +335,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(proposed.Fence!=null)return No("Zeichne den Zaun unter Bauen → Holzzaun als ganze Linie.");  // ↳ Nur der Linienbau prüft und berechnet alle Teilstücke gemeinsam.
         if(!proposed.At.Inside||!proposed.ValidBays)return No("Ungültige Lage, Drehung oder Modulzahl.");  // ↳ Meldet die Ablehnung „Ungültige Lage, Drehung oder Modulzahl.“, falls !proposed.At.Inside||!proposed.ValidBays
         if(proposed.Kind=="pot"&&moving==0&&InStore(proposed.Display!)<1)return No("Diesen Kübel zuerst im Fachmarkt abholen.");  // ↳ Meldet die Ablehnung „Diesen Kübel zuerst im Fachmarkt abholen.“, falls proposed.Kind=="pot"&&moving==0&&InStore…
-        if(!Spec.Buildable.Contains(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Spec.Buildable.Contains(proposed.Kind…
+        if(!Plannable(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Nur Baupläne, Bienenstand, Offenstall, Beete und Kübel in gültiger Drehung. Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Plannable(proposed.Kind…
         if(moving!=0){  // ↳ Führt den Zweig aus, wenn moving!=0
             if(HoldsVase(moving))return No(VaseInUse);
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
@@ -365,7 +383,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Survey
     public Result Build(string kind,Cell at,int dir=0,int moving=0,int extension=0){  // ↳ Definiert Build mit Rückgabetyp Result
         if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
-        if(!Spec.Buildable.Contains(kind))return No("Bitte einen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen Bauplan wählen.“, falls !Spec.Buildable.Contains(kind)
+        if(!Plannable(kind))return No("Bitte einen Bauplan wählen.");  // ↳ Baupläne, Bienenstand und Offenstall. Meldet die Ablehnung „Bitte einen Bauplan wählen.“, falls !Plannable(kind)
         if(kind=="apple"){if(moving!=0)return No("Obstbäume bleiben am Pflanzort.");dir=0;}  // ↳ Führt den Zweig aus, wenn kind=="apple"
         var old=By(moving);  // ↳ Initialisiert old mit By(moving)
         if(moving!=0&&(old==null||old.Owner!=0||old.Kind!=kind))return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Meldet die Ablehnung „Dieses Objekt kannst du nicht versetzen.“, falls moving!=0&&(old==null||old.Owner!=0||old…
@@ -378,7 +396,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result BuildSite(Site design,int moving=0){  // ↳ Definiert BuildSite mit Rückgabetyp Result
         if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
         string kind=design.Kind;  // ↳ Initialisiert kind mit design.Kind
-        if(!Spec.Buildable.Contains(kind)&&kind!="pot"||design.Owner!=0||design.Arc!=null||moving==0&&design.Pavers)  // ↳ Prüft die Bedingung (!Spec.Buildable.Contains(kind)&&kind!="pot"||de…
+        if(!Plannable(kind)&&kind!="pot"||design.Owner!=0||design.Arc!=null||moving==0&&design.Pavers)  // ↳ Eigene Baupläne samt Bienenstand, Offenstall und Kübel, ohne Bogenform und ohne geschenkten Belag.
             return No("Bitte einen eigenen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen eigenen Bauplan wählen.“
         var old=By(moving);  // ↳ Initialisiert old mit By(moving)
         if(design.Chairs!=null&&design.Chairs!=old?.Chairs)return No("Ändere die Einrichtung erst an der aufgestellten Terrasse.");  // ↳ Ein Bauplan kann keinen kostenlosen Anstrich mitbringen.
@@ -408,9 +426,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void Install(Site obj,Site? old){  // ↳ Definiert die Aktion Install
         string kind=obj.Kind;  // ↳ Initialisiert kind mit obj.Kind
         S.Sites.Add(obj with{BuiltDay=old?.BuiltDay??ConstructionDay});  // ↳ Ergänzt obj with{BuiltDay=old?… in S.Sites
+        if(kind==Pasture.Kind&&old==null)InstallFold(obj);  // ↳ Ein neuer Offenstall bekommt seine Tiergruppe mit gefüllter Tränke, Versetzen behält sie.
         if(kind=="pump"&&old==null)S.Water.Program=new(ServicedAt:S.Water.Pumped);  // ↳ Setzt S.Water.Program auf eine neue Instanz mit (ServicedAt:S.Water.Pumped), falls kind=="pump"&&old==null
         if(kind=="pond"&&old==null)Waters.Pools.Add(new(){Id=obj.Id});  // ↳ Ergänzt new(){Id=obj.Id} in Waters.Pools, falls kind=="pond"&&old==null
         if(kind=="coop"&&old==null)S.Flocks.Add(new(){Id=obj.Id});  // ↳ Ergänzt new(){Id=obj.Id} in S.Flocks, falls kind=="coop"&&old==null
+        if(kind=="hive"&&old==null)InstallHive(obj);  // ↳ Ein neuer Bienenstand bringt eine leere Beute mit, beim Versetzen bleibt das Volk.
         if(kind=="kitchen"&&old==null){  // ↳ Führt den Zweig aus, wenn kind=="kitchen"&&old==null
             S.Workshops.Add(new(){Id=obj.Id});  // ↳ Ergänzt new(){Id=obj.Id} in S.Workshops
             F.Up["kitchen"]++;  // ↳ Erhöht F.Up["kitchen"] um eins
@@ -441,11 +461,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Der Stall muss vor dem Abbau leer sein.");  // ↳ Meldet die Ablehnung „Der Stall muss vor dem Abbau leer sein.“
         if(b.Kind=="kitchen"&&Stove(id)!.Batches.Count+Stove(id)!.Cooled>0)  // ↳ Auch Gläser auf der Abkühlfläche müssen vorher abgeholt sein.
             return No("Erst die Gläser fertigstellen und abholen.");  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“
+        if(FittingBlock(id) is {} fitted)return No(fitted);  // ↳ Einbauten zuerst ausbauen, ihre Teile gehen zurück ins Hauslager (BP-021.32).
         if(b.Kind=="shed"&&Cold(id)!=null)return No("Erst die Kühlzellen leeren und abbauen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzellen leeren und abbauen.“, falls b.Kind=="shed"&&Cold(id)!=null
         if(b.Kind=="shed"&&F.Free(false)<40*b.Modules)return No($"Im Haus müssen {40*b.Modules} Plätze frei sein.");  // ↳ Ruft No auf, falls b.Kind=="shed"&&F.Free(false)<40*b…
+        if(b.Kind==Pasture.Kind&&FoldBlock(id) is {} fold)return No(fold);  // ↳ Tiere und Mist bleiben nie ohne Offenstall zurück.
         if(b.Form?.Slice!=null)return No("Zuerst die leeren Bereiche unter Mischkultur vereinen.");  // ↳ Meldet die Ablehnung „Zuerst die leeren Bereiche unter Mischkultur vereinen.“, falls b.Form?.Slice!=null
         if(b.Grows&&F.Find(id)!.Crop!="")return No("Ernte zuerst die Pflanzen.");  // ↳ Meldet die Ablehnung „Ernte zuerst die Pflanzen.“, falls b.Grows&&F.Find(id)!.Crop!=""
         if(b.Kind=="pump"&&S.Water.Reserve>0)return No("Verbrauche das Wasser oder leere die Tonne an der Station.");  // ↳ Meldet die Ablehnung „Verbrauche das Wasser oder leere die Tonne an der Station.“, falls b.Kind=="pump"&&S.Water.Reserve>0
+        if(b.Kind=="hive"&&Colony(id) is {Empty:false})return No("Gib zuerst das Volk am Bienenstand ab.");  // ↳ Ein Bienenstand wird nur mit leerer Beute abgebaut.
         if(b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0)return No($"Erst die {FruitOf(b.Cultivar).Plural} abpflücken.");  // ↳ Ruft No auf, falls b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0
         if(b.Kind=="apple"&&Fruit(b.Id)!.Ground>0)return No("Wähle zuerst „Fallobst auflesen“. Die Kiste bleibt nach dem Abbau erhalten.");  // ↳ Beim Entfernen des Baums würde auch das darunter liegende Obst verschwinden.
         if(StaffSiteBlock(id) is {} reason)return No(reason);  // ↳ Schützt die zugeteilte Arbeit auch beim Abbau.
@@ -463,10 +486,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Trees.RemoveAll(t=>t.Id==id);  // ↳ Ruft S.Trees.RemoveAll mit t=>t.Id==id auf
         if(b.Kind=="pond")Waters.Pools.RemoveAll(x=>x.Id==id);  // ↳ Ruft Waters.Pools.RemoveAll mit x=>x.Id==id auf, falls b.Kind=="pond"
         if(b.Kind=="coop")S.Flocks.RemoveAll(x=>x.Id==id);  // ↳ Ruft S.Flocks.RemoveAll mit x=>x.Id==id auf, falls b.Kind=="coop"
+        if(b.Kind=="hive")S.Apiary?.Hives.RemoveAll(x=>x.Id==id);  // ↳ Die leere Beute geht mit dem Stand.
         if(b.Kind=="kitchen"){S.Workshops.RemoveAll(x=>x.Id==id);F.Up["kitchen"]--;}  // ↳ Führt den Zweig aus, wenn b.Kind=="kitchen"
         if(b.Kind=="shed")F.Up["house"]-=b.Modules;  // ↳ Zieht b.Modules von F.Up["house"] ab, falls b.Kind=="shed"
         if(b.Kind=="pump")S.Water.RemoveStation();  // ↳ Ruft S.Water.RemoveStation auf, falls b.Kind=="pump"
         if(b.Kind=="yard")S.Retail!.Works!.Remove(id);  // ↳ Entfernt id aus S.Retail!.Works!, falls b.Kind=="yard"
+        if(b.Kind==Pasture.Kind)S.Pasture?.Herds.RemoveAll(h=>h.Id==id);  // ↳ Die leere Tiergruppe geht mit dem Stall, Heuboden und Misthaufen bleiben.
         S.Disconnected?.Remove(id);  // ↳ Setzt Dismantle fort
         if(S.Glass?.RemoveAll(g=>g.Site==id)>0&&S.Glass.Count==0)S.Glass=null;  // ↳ Öffner und Gewebe gehen mit dem Gewächshaus, ohne Rest im Spielstand.
         S.Water.Quality?.Leach(id,1);  // ↳ Setzt Dismantle fort

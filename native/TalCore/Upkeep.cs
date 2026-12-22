@@ -42,7 +42,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von SetUpkeepRule
 
     public int ToolWear(string id)=>S.Upkeep?.Tools?.GetValueOrDefault(id)??0;  // ↳ Ein frisch entladenes Werkzeug hat noch keinen Einsatz.
-    public IEnumerable<ContentCard> FarmTools()=>ToolsByWork.Value.Values.Where(card=>InStore(card.Id)>0).OrderBy(card=>card.Id,StringComparer.Ordinal);  // ↳ Nur tatsächlich ausgelieferte Käufe in fester Reihenfolge anbieten.
+    public IEnumerable<ContentCard> FarmTools()=>Library.Cards.Values.Where(card=>card.Implement!=null&&InStore(card.Id)>0).OrderBy(card=>card.Id,StringComparer.Ordinal);  // ↳ Alle Werkzeugstufen (BP-023.10), nur tatsächlich ausgelieferte Käufe in fester Reihenfolge.
     bool ToolInUse(string action)=>Player.Jobs.Any(j=>j.Tool==action)||Crew.Any(w=>w.Body.Jobs.Any(j=>j.Tool==action));  // ↳ Die Wartung wartet auf alle vorgesehenen Einsätze des passenden Geräts.
     public ToolQuote ToolService(string id){  // ↳ Aus dem Grundpreis des Geräts die Kosten wie bei der Kühltechnik bestimmen.
         if(!Library.Cards.TryGetValue(id,out var card)||card.Implement is not {} tool||InStore(id)<1)return new(id,"",0,0,"Dieses Werkzeug ist nicht am Hof.");  // ↳ Der bloße Kauf an der Kasse genügt nicht.
@@ -128,7 +128,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     internal static bool ValidUpkeep(State s){  // ↳ Definiert ValidUpkeep mit Rückgabetyp bool
         if(s.Upkeep is not {} u)return true;  // ↳ Liefert true, falls s.Upkeep is not {} u
-        if(u.Tools is {} tools&&(tools.Count==0||tools.Count>ToolsByWork.Value.Count||tools.Any(pair=>pair.Value is <1 or >WearFail||  // ↳ Nur zulässigen Verschleiß bereits benutzter Geräte speichern.
+        if(u.Tools is {} tools&&(tools.Count==0||tools.Count>Library.Cards.Values.Count(c=>c.Implement!=null)||tools.Any(pair=>pair.Value is <1 or >WearFail||  // ↳ Höchstens so viele Geräte wie Werkzeugkarten aller Stufen (BP-023.10), nur zulässigen Verschleiß bereits benutzter Geräte speichern.
             !Library.Cards.TryGetValue(pair.Key,out var card)||card.Implement==null||s.Retail?.Shelves.GetValueOrDefault(pair.Key)?.Received!=1)))return false;  // ↳ Keine unbekannten Artikel, unterwegs befindlichen oder fehlenden Werkzeuge zulassen.
         if(u.Services<0||u.Repairs<0||u.Spent<0||!Euro.Valid(u.Spent))return false;  // ↳ Liefert false, falls u.Services<0||u.Repairs<0||u…
         foreach(var (id,wear) in u.Wear)  // ↳ Setzt ValidUpkeep fort

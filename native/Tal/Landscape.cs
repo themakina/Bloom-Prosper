@@ -392,6 +392,7 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         uniform bool foliage;
         uniform bool brush_arms = false;  // ↳ Nur die vier Wildformen lesen Gelenke aus dem zweiten Texturkanal
         uniform bool evergreen;
+        uniform float wild_leafout = -1.;
         uniform sampler2D twigs : repeat_enable,filter_linear_mipmap;
         uniform vec4 climate;
         varying vec3 local;
@@ -419,7 +420,8 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
             pigment=vec3(1.+hue*.14,1.+hue*.083,1.-hue*.115);
             foliage_density=1.;
             if(foliage && !evergreen){
-                vec3 phase=phenology(tree.xz);
+                // Wald und Gebüsch folgen im Frühling dem Austrieb ihrer Art (LeafoutMap.BindWild).
+                vec3 phase=wild_leafout>=0.?phenology_at(tree.xz,wild_leafout,.2):phenology(tree.xz);
                 foliage_density=phase.x;
                 vec3 copper=mix(vec3(1.75,.59,.56),vec3(1.54,.99,.51),.5+.5*hue);
                 pigment*=mix(vec3(1.),copper,phase.y);
@@ -1087,12 +1089,14 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         var fibres=vista.Grain;  // ↳ Initialisiert fibres mit vista.Grain
         sectors.Clear();  // ↳ Leert sectors
         climates.Clear();meadowFinishes.Clear();density=-1;  // ↳ Leert climates
+        LeafoutMap.ClearWild();  // ↳ Die Kronen der vorigen Landschaft lesen keinen Austrieb mehr.
         climate=default;  // ↳ Setzt climate auf default
         cuts.Clear();  // ↳ Beim Weltwechsel erhalten alle neuen Wiesenmaterialien ihre eigene Maske.
         Array.Clear(mask);  // ↳ Leert Array
         var wind=Finish(Wind,fibres);  // ↳ Initialisiert wind mit Finish(Wind,fibres)
         var leafWind=Finish(Wind,fibres);  // ↳ Initialisiert leafWind mit Finish(Wind,fibres)
         leafWind.SetShaderParameter("foliage",true);  // ↳ Ruft leafWind.SetShaderParameter auf
+        LeafoutMap.BindWild(leafWind,"shrub");  // ↳ Gebüsch und Jungwuchs treiben wie das Gebüsch aus (BP-103.04).
         var pineWind=Finish(Wind,fibres);  // ↳ Initialisiert pineWind mit Finish(Wind,fibres)
         pineWind.SetShaderParameter("foliage",true);  // ↳ Ruft pineWind.SetShaderParameter auf
         pineWind.SetShaderParameter("evergreen",true);  // ↳ Ruft pineWind.SetShaderParameter auf

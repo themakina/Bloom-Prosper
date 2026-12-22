@@ -434,7 +434,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Alternativzweig
             T(SelectedCargo is {} cargo?CargoNote(cargo,sampleCell):"Im Innenraum trägt der Wind weder Staub noch Laub weiter.",671,452,775,16,Fade);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung showWind
-            T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);  // ↳ Ruft T auf
+            float rain=site?.Kind=="glass"?0:site?.Kind=="bed"?V.RainOn(site):V.RainAt(sampleCell);  // ↳ Regen am Ort mit Regenschatten: Beet im Mittel, sonst das Feld, unter Glas nichts (BP-103.14).
+            T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);  // ↳ Licht, Boden, Regen am Ort und Gefälle.
             T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);  // ↳ Ruft T auf
             T(MoistureNote(sampleCell),671,452,775,16,Fade);  // ↳ Ruft T auf
         }  // ↳ Ende von Alternativzweig

@@ -16,6 +16,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(shop.Works!=null)  // ↳ Führt den Zweig aus, wenn shop.Works!=null
             foreach(var site in shop.Works.Values)n-=site.Delivered.GetValueOrDefault(key);  // ↳ Verarbeitet jedes site aus shop.Works.Values
         if(shop.Order is {OnBoard:>0,FromShop:false} move)n-=InShipment(move,key,move.Delivered,move.OnBoard);  // ↳ Zieht InShipment(move,key,move… von n ab, falls shop.Order is {OnBoard:>0…
+        n-=FittedParts(key);  // ↳ Eingebaute Teile und die für einen vorgemerkten Einbau zurückgelegten fehlen im Hauslager.
         return n;  // ↳ Liefert n
     }  // ↳ Ende von PartInventory
 

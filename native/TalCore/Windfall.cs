@@ -94,10 +94,11 @@ public sealed partial class Valley  // ↳ Ergänzt den Hof um Fallobst.
         if(culled>0)F.Log.Events.Add($"{culled} faule Früchte aus dem Fallobst aussortiert.");  // ↳ Verlust im Tagesabschluss.
         return Yes($"Fallobst gesichtet · {kept} gesund ins Lager, {culled} faul aussortiert");  // ↳ Ergebnis der Sichtung.
     }  // ↳ Ende von FinishWindfall
-    // Spielstandprüfung für Winterruhe und Fallobst: Ruhe in zulässiger Reihenfolge, nie mehr faule als liegende
+    // Spielstandprüfung für Winterruhe und Fallobst: Ruhe in zulässiger Reihenfolge, auch je Waldbaumart, nie mehr faule als liegende
     // Früchte, jeder Teil der Kiste mit gültiger Baumkennung, passender Frucht und Sorte, jeder Baum nur einmal.
     internal static bool OrchardValid(State s)=>  // ↳ Aus SnapshotRules.
         s.Trees.All(t=>(t.Rest?.Valid(s.Farm.Day)??true)&&t.Ground>=0&&t.Rotten>=0&&t.Rotten<=t.Ground)&&  // ↳ Zustand je Baum.
+        (s.WildRest is not {} wild||wild.Count==WildNeeds.Count&&wild.All(w=>WildNeeds.ContainsKey(w.Key)&&w.Value?.Valid(s.Farm.Day)==true))&&  // ↳ Jede Waldbaumart genau einmal.
         (s.Windfall is not {} box||box.Count>0&&box.DistinctBy(w=>w.Tree).Count()==box.Count&&  // ↳ Keine leere Kiste im Spielstand, ein Eintrag je Baum.
             box.All(w=>w is {Valid:true}&&w.Tree<s.Farm.Next&&(w.Cultivar==null?w.Fruit=="apple":  // ↳ Bäume ohne Sorte tragen Äpfel.
                 Library.Varieties.TryGetValue(w.Cultivar,out var card)&&card.Orchard?.Fruit==w.Fruit)));  // ↳ Sorte und Frucht passen zusammen.

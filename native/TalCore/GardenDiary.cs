@@ -43,6 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public GardenDiary Diary=>S.Diary!;  // ↳ Diary liefert S.Diary!
     internal static void StartGarden(State state,bool upgrade=false){  // ↳ Definiert die Aktion StartGarden
         var f=state.Farm;  // ↳ Initialisiert f mit state.Farm
+        StockPasture(f);  // ↳ Preis, Korb und Lager für Wolle, Garn, Milch und Käse auf jedem Hof, auch ohne Offenstall.
         state.Diary=new(){Since=f.Day};  // ↳ Setzt state.Diary auf eine neue Instanz mit ()
         foreach(string key in Atlas.Freshness.Keys){  // ↳ Verarbeitet jedes key aus Atlas.Freshness.Keys
             if(upgrade&&Content.Crop(key))f.Seeds.Add(key,0);  // ↳ Ergänzt key in f.Seeds, falls upgrade&&Content.Crop(key)
@@ -51,10 +52,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Den Apfel kennt jeder Hof schon.
         // Dasselbe gilt für die Wiesenblumen der eigenen Wiese (Wildflowers.cs), die ohne Beet und Saat wachsen.
         foreach(string key in TreeFruits.Select(t=>t.Key).Append(Wildflower)){f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);}  // ↳ Legt Preis, Tasche und Hauslager je Baumfrucht und für die Wiesenblumen an.
+        StockApiary(f);  // ↳ Preis und Lagerplätze für Honig und Wachs gibt es auf jedem Hof, auch ohne Bienenstand.
     }  // ↳ Ende von StartGarden
     // Crops and jars added to the catalogue after a save was written start empty in that save.
     internal static void AdoptCatalog(State state){  // ↳ Definiert die Aktion AdoptCatalog
         var f=state.Farm;  // ↳ Initialisiert f mit state.Farm
+        StockPasture(f);  // ↳ Ältere Spielstände erhalten die Waren der Weidetiere leer und ohne Preisverlauf.
         // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Dasselbe gilt für neue Gläser
         // der Hofküche (Inhalte/rezept.json), sofern der Spielstand die Küche schon kennt; sonst legt StartPacks sie an.
         // Die Wiesenblumen (Wildflowers.cs) kommen ohne Beet und Saat hinzu.
@@ -63,6 +66,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(Content.Crop(key))f.Seeds.TryAdd(key,0);  // ↳ Ruft f.Seeds.TryAdd auf, falls Content.Crop(key)
             f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);  // ↳ Ruft f.Market.TryAdd auf
         }  // ↳ Ende von Schleife über Atlas.Freshness.Keys.Concat…
+        StockApiary(f);  // ↳ Ältere Spielstände erhalten Honig und Wachs leer und ohne Preisverlauf.
     }  // ↳ Ende von AdoptCatalog
     internal static void CheckDiary(State s){  // ↳ Definiert die Aktion CheckDiary
         var d=s.Diary!;  // ↳ Initialisiert d mit s.Diary!
@@ -196,6 +200,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         t.SpotCount=0;  // ↳ Räumt beim Umbruch und bei der Saatguternte auch die frühere Punktanzahl ab.
         t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;  // ↳ Setzt t.Last auf t.Crop
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false
+        climate=null;  // ↳ Auch ein Beet, das nachts eingeht, wirft danach keinen Schatten mehr (BP-046.01).
     }  // ↳ Ende von ClearPlant
 
     Result TakeSeed(Tile t){  // ↳ Definiert TakeSeed mit Rückgabetyp Result

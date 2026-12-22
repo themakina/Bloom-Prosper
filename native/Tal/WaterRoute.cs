@@ -59,7 +59,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool one=individual||count==1;  // ↳ Initialisiert one mit individual||count==1
         Box(Left,222,Span,92,Pine,13);  // ↳ Ruft Box auf
         T($"{ready} von {count} Beeten versorgt",Left+14,244,Span-28,21,Milk);  // ↳ Ruft T auf
-        T($"{Litres(rows.Sum(s=>s.Applied))} gießen   ·   {rows.Sum(s=>s.Refills)} × zum Brunnen",Left+14,272,Span-28,16,Sub);  // ↳ Ruft T auf
+        T($"{Litres(rows.Sum(s=>s.Applied))} gießen   ·   {rows.Sum(s=>s.Refills-s.Hosed)} × zum Brunnen",Left+14,272,Span-28,16,Sub);  // ↳ Menge und Gänge zum Brunnen. Füllungen am Schlauch brauchen keinen (BP-042.09).
         T(run.WaterBlock!=null?run.WaterBlock:run.CrossesNight?"Nach Mitternacht kann der Bedarf steigen":  // ↳ Den Grund auch bei genügend Brunnenwasser anzeigen.
             run.Missing>0?$"{Litres(run.Missing)} fehlen bis zum Ziel":  // ↳ Verknüpft die Teilausdrücke mit >
             $"Noch {Litres(S.Water.Can+S.Water.Well-rows.Sum(s=>s.Applied))} übrig   ·   ca. {Math.Ceiling(run.Minutes)} min",  // ↳ Ergänzt die Argumente von T

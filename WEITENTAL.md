@@ -16,6 +16,8 @@ Entpacke den gesamten Windows-Ordner und starte `BloomAndProsper.exe`. Die PCK-D
 
 Vor dem Hof erscheint ein Titelbild mit Hauptmenü. **Weiterspielen** oder **Enter** öffnet den Hof, beim ersten Start heißt die Schaltfläche **Spiel beginnen**. Von dort erreichst du auch **Spielstände und neuer Hof** (**F2**), die **Einstellungen**, die **Spielhilfe** (**F1**) und **Spiel beenden**. Bis du weiterspielst, steht die Zeit still.
 
+**In Entwicklung auf main** · **Neues Spiel**, **Spielstand laden**, **Einstellungen** sowie **Mitwirkende und Lizenzen** öffnen im Hauptmenü je eine Seite neben der Spalte. **Spielstand laden** zeigt die drei Speicherplätze mit Hof, Tag, Uhrzeit und Kasse und speichert vor dem Wechsel den geöffneten Hof. **Neues Spiel** beginnt nur auf einem freien Platz, ein belegter Platz wird nie überschrieben. Unter **Einstellungen** regelst du Lautstärke, Musik und Grafikstufe sofort und erreichst die Fenster für Ton, Grafik, [Tastenbelegung](docs/Weitental2/SPIELTIPPS.md#tasten-ansehen-und-ändern) und Bedienung. **Mitwirkende und Lizenzen** nennt Engine, Schriften und die Urheber der Oberflächen und öffnet die Lizenztexte. **Esc** oder **×** schließt eine Seite. Ein Fenster, das du aus dem Hauptmenü öffnest, führt beim Schließen dorthin zurück.
+
 Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, den Namen deiner Figur und eine Welt. Gib einen Zahlencode als Startwert ein oder wähle **Neue Zufallswelt**. Auf einem bestehenden Hof kannst du unter **F2 → Figur anpassen** den Namen und die Auswahl zwischen Bäuerin und Bauer ändern. Mit **Übernehmen** spielst du auf demselben Hof weiter.
 
 ## Das erste Beet anlegen
@@ -89,7 +91,7 @@ Nach dem ersten Verkauf nennt dir eine Karte das nächste Ziel. Dein Hof läuft,
 
 Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
 
-**In Entwicklung auf main** · Am nächsten Morgen bringt die Hofpost den ersten Brief der Talgeschichte. Jemand aus dem Dorf bittet dich darin um drei Dinge. Alles ist freiwillig, Offenes verfällt am Ende der Jahreszeit ohne Folgen. [Was wünscht sich das Dorf?](docs/Weitental2/SPIELTIPPS.md#talgeschichte-was-wünscht-sich-das-dorf)
+**In Entwicklung auf main** · Am nächsten Morgen bringt die Hofpost den ersten Brief der Talgeschichte. Jemand aus dem Dorf bittet dich darin um drei Dinge. Alles ist freiwillig, Offenes verfällt am Ende der Jahreszeit ohne Folgen. [Was wünscht sich das Dorf?](docs/Weitental2/SPIELTIPPS.md#talgeschichte-was-wünscht-sich-das-dorf) Nach drei Jahren prüft der Dorfrat deinen Hof für den Meisterbrief des Tals. [Was zählt nach drei Jahren?](docs/Weitental2/SPIELTIPPS.md#meisterbrief-was-zählt-nach-drei-jahren)
 
 Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes ansteht, vom reifen Beet über den Stall bis zur Nachtruhe. [Was steht heute an?](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 

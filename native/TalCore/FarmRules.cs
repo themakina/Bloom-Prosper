@@ -284,7 +284,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 // Liegt inzwischen Vlies, etwa von Hand gelegt, oder ist die Nacht milder, reicht weniger. Mehr Vlies als
                 // nötig legt die Regel nicht.
                 int need=FleeceNeed();  // ↳ Initialisiert need mit FleeceNeed()
-                return need==0?"Heute Nacht fällt kein Beet ohne Vlies mehr unter seine Frostgrenze.":  // ↳ Liefert je nach need==0 entweder "Heute Nacht… oder need<o.Units?$"In…
+                return need==0?(F.Tiles.Any(t=>FrostThreat(t)&&!Fleeced(t.Id))?"Vlies bewahrt heute Nacht kein weiteres Beet mehr vor dem Erfrieren.":  // ↳ Die übrigen gefährdeten Beete erfrieren auch unter Vlies.
+                    "Heute Nacht fällt kein Beet ohne Vlies mehr unter seine Frostgrenze."):  // ↳ Alle gefährdeten Beete liegen schon unter Vlies.
                     need<o.Units?$"Inzwischen reicht Vlies über {Beds(need)}.":null;  // ↳ Verknüpft die Teilausdrücke mit <
             }  // ↳ Ende von Fallunterscheidung für o.Action
             default:return null;  // ↳ Behandelt alle übrigen Werte
@@ -356,14 +357,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             default:return null;  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für RuleBook.ActionOf(rule.Trigger)
     }  // ↳ Ende von RulePlan
-    // So viele Beete in der Reihenfolge des Vlieses von Hand, dass jedes Beet ohne Vlies darunter ist, das heute Nacht unter
-    // seine Frostgrenze fällt. Die Reihenfolge stammt aus dem Angebot der Wirkungskette (wärmeliebend zuerst).
+    // So viele Beete in der Reihenfolge des Vlieses von Hand, dass jedes Beet ohne Vlies darunter ist, das Vlies heute Nacht
+    // vor dem Erfrieren bewahrt. Die Reihenfolge stammt aus dem Angebot der Wirkungskette und nennt diese Beete zuerst.
+    // Beete, die auch unter Vlies erfrieren, und ungefährdete Beete dahinter zählen nicht mit, wie bei „Heute am Hof“.
     int FleeceNeed(){  // ↳ Definiert FleeceNeed mit Rückgabetyp int
-        if(!F.Tiles.Any(t=>FrostThreat(t)&&!Fleeced(t.Id)))return 0;  // ↳ Liefert 0, falls !F.Tiles.Any(t=>FrostThreat(t)&&!Fleeced…
+        if(!F.Tiles.Any(FleeceSaves))return 0;  // ↳ Ohne ein Beet, das Vlies rettet, kostet die Regel nichts (Codeprüfung vom 20.12.).
         var order=FleeceOffer(FrostLedger.Beds).Sites;  // ↳ Initialisiert order mit FleeceOffer(FrostLedger.Beds).Sites
         int need=0;  // ↳ Initialisiert need mit 0
         for(int i=0;i<order.Count;i++)  // ↳ Wiederholt den Schritt, solange i<order.Count
-            if(F.Find(order[i]) is {} t&&FrostThreat(t))need=i+1;  // ↳ Setzt need auf i+1, falls F.Find(order[i]) is {} t&&FrostThreat(t)
+            if(F.Find(order[i]) is {} t&&FleeceSaves(t))need=i+1;  // ↳ Zählt bis zum letzten Beet, das Vlies heute Nacht wirklich schützt.
         return need;  // ↳ Liefert need
     }  // ↳ Ende von FleeceNeed
     RuleOffer FleecePlan(FarmRule rule,int minute,int n){  // ↳ Definiert FleecePlan mit Rückgabetyp RuleOffer
@@ -388,7 +390,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     (int Kitchen,string Recipe)? CookPlan(string k,int q){  // ↳ Definiert CookPlan mit Rückgabetyp (int Kitchen,string Recipe)?
         foreach(var w in S.Workshops.OrderBy(w=>w.Id)){  // ↳ Verarbeitet jedes w aus S.Workshops.OrderBy(w=>w.Id)
             if(By(w.Id) is not {Kind:"kitchen",Owner:0})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls By(w.Id) is not {Kind:"kitchen",Owner:0}
-            foreach(var recipe in Content.Goods.Where(e=>e.Value.Count>0&&e.Value.Input==k).Select(e=>e.Key).Order(StringComparer.Ordinal)){  // ↳ Verarbeitet jedes recipe aus Content.Goods.Where(e=>e.Value.Count>0&&e…
+            foreach(var recipe in Content.Goods.Where(e=>e.Value.Count>0&&e.Value.Input==k&&RecipeOpen(e.Key)).Select(e=>e.Key).Order(StringComparer.Ordinal)){  // ↳ Nur Rezepte, die der Hof schon kann. Hausrezepte erst ab ihrer Küchenstufe (BP-070.08).
                 var g=Content.Goods[recipe];  // ↳ Initialisiert g mit Content.Goods[recipe]
                 var c=CheckCooking(w.Id,recipe,q);  // ↳ Initialisiert c mit CheckCooking(w.Id,recipe,q)
                 if(c.Slots>0&&c.Free>=g.Count&&c.Shortfall==0&&c.Water>=PotWater&&MissingPackage(recipe)==null)return (w.Id,recipe);  // ↳ Liefert (w.Id,recipe), falls c.Slots>0&&c.Free>=g.Count&&c.Shortfall=…

@@ -956,7 +956,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         var carp=v.S.Lots.Single(l=>l.K=="carp");  // ↳ Initialisiert carp mit den eindeutigen Treffer aus v.S.Lots
         var cold=v.Forecast(4);  // ↳ Initialisiert cold mit v.Forecast(4)
         decimal power=v.CoolingPlan().Single().Cost;  // ↳ Initialisiert power mit v.CoolingPlan().Single().Cost
-        Check(power>0&&cold.Days.All(d=>d.Cooling==power)&&cold.Days[0].Low==v.F.Money-power&&cold.StockUnits==2&&  // ↳ Prüft „Kühlstrom und Haltbarkeit über vier Nächte“
+        Check(power>0&&cold.Days.Select(d=>d.Cooling).SequenceEqual([power,power,power,0])&&cold.Days[0].Low==v.F.Money-power&&cold.StockUnits==2&&  // ↳ Der Karpfen erreicht nach drei Nächten seine höchste Kühldauer, die vierte Nacht kostet keinen Kühlstrom (BP-071.08).
             cold.StockCost==v.CostOf(carp)+v.CostOf(tench)&&cold.Days.Select(d=>d.Expiring).SequenceEqual([0,1,0,1])&&  // ↳ Verknüpft die Teilausdrücke mit ==
             string.Join(" ",v.ExplainForecast(cold)).Contains("läuft bei 2 Stück im Lager die Haltbarkeit ab"),"Kühlstrom und Haltbarkeit über vier Nächte");  // ↳ Sucht "läuft bei 2 Stück im Lager die… in string.Join(" ",v…
         decimal chilled=0;  // ↳ Initialisiert chilled mit 0
@@ -968,7 +968,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             chilled+=log.Log.Expense.GetValueOrDefault("Kühlstrom");  // ↳ Ergänzt chilled um log.Log.Expense…
             Check(log.Money==today.Low&&log.Log.Expense.GetValueOrDefault("Kühlstrom")==today.Cooling&&v.S.Spoiled-lost==today.Expiring,$"Nacht {night} wie vorhergesagt");  // ↳ Prüft log.Money==today.Low&&log.Log…
         }  // ↳ Ende von Zählschleife
-        Check(v.S.Lots.Count==0&&v.S.Spoiled==2&&chilled==3*power&&v.ForecastChecks().All(c=>c.Paid==c.Planned&&c.Actual==c.Low),"beide Fische verdorben wie vorhergesagt");  // ↳ Prüft „beide Fische verdorben wie vorhergesagt“
+        Check(v.S.Lots.Count==0&&v.S.Spoiled==2&&chilled==3*power&&chilled==cold.Days.Sum(d=>d.Cooling)&&v.ForecastChecks().All(c=>c.Paid==c.Planned&&c.Actual==c.Low),"beide Fische verdorben wie vorhergesagt · Kühlstrom wie am ersten Morgen für vier Nächte vorhergesagt");  // ↳ Die Vorhersage über vier Nächte trifft den gezahlten Kühlstrom auf den Cent.
 
         // A shift the till cannot pay: the forecast names the evening, the roster then really skips the shift.
         var s=Valley.Create(263);  // ↳ Initialisiert s mit Valley.Create(263)
@@ -1007,8 +1007,58 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             Check(r.F.Reports[^1].Money==day.Low&&r.F.Reports[^1].Log.Repaid==day.Instalment,$"Sanierungsrate an Tag {day.Day}");  // ↳ Prüft r.F.Reports[^1].Money==day…
         }  // ↳ Ende von Schleife über rescue.Days
         Check(r.Bank.Loan==null&&r.F.Money==14.75m,"Sanierung abgeschlossen wie vorhergesagt");  // ↳ Prüft „Sanierung abgeschlossen wie vorhergesagt“
-        Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} je Nacht und Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");  // ↳ Gibt $"OK KOSTENRECHNUNG ENGPASS ·… aus
+        Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} in drei Nächten, in der vierten keiner, weil der Karpfen seine höchste Kühldauer erreicht hat · Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");  // ↳ Nennt den Kühlstrom der drei bezahlten Nächte und die freie vierte Nacht (BP-071.08).
     }  // ↳ Ende von ForecastLimits
+    // Kassenprognose mit Lohn und Kühlung am selben Tag. Die Schicht zahlt ihren Lohn morgens beim Antritt,
+    // die Kühlzelle erst am Abend aus dem Rest. Reicht der Rest nicht, sagt die Prognose den Ausfall voraus.
+    static void CoolingAfterWages(){  // ↳ Codeprüfung vom 20.12.: Die Prognose nahm für die Kühlung den Kassenstand vom Vorabend.
+        var v=Valley.Create(263);  // ↳ Derselbe Prüfhof wie bei Kühlstrom und Dienstplan der Prognose.
+        v.F.Money=600;  // ↳ Genug für Schuppen, Kühlgerät und Angel.
+        var lake=v.S.Sites.Single(b=>b.Kind=="lake");  // ↳ Der Teich liefert einen frischen Karpfen.
+        Do(v.Build("shed",new(4,3)));  // ↳ Schuppen mit Kühlzelle wie in ForecastLimits.
+        int room=v.At(new(4,3))!.Id;  // ↳ Kennung der Kühlzelle.
+        Do(v.Install(room));Do(v.ConfigureCold(room,2,200));Do(v.BuyRod());  // ↳ Starke Kühlung mit Stromlimit von 2 €.
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","carp")));  // ↳ Ein Karpfen, der ohne Kühlung am zweiten Abend verdirbt.
+        var move=v.PlanFreight(new(0,room,1,Lot:v.S.Lots.Single(l=>l.K=="carp").Id));  // ↳ Den Fang in die Kühlzelle tragen.
+        Check(move.CanStart,move.Reason);Work(v,v.Send(move));  // ↳ Der Karpfen liegt jetzt gekühlt.
+        Do(v.Engage("tomke",Contract.Teilzeit));  // ↳ Teilzeit ab Montag, Schichten am Mittwoch und Freitag (Tag 3 und 5).
+        decimal power=v.CoolingPlan().Single().Cost,shift=Valley.ShiftWage(v.Employee("tomke")!.Rate,Valley.ShiftMinutes(Contract.Teilzeit));  // ↳ Kühlstrom je Nacht und Lohn einer Schicht.
+        var skip=Reload(v);skip.F.Money=power*2+shift-.01m;  // ↳ Zweiter Hof: Am Mittwoch fehlt ein Cent für den Lohn, die Schicht fällt aus und das Geld bleibt für die Kühlung.
+        v.F.Money=power*2+shift+power-.01m;  // ↳ Nach zwei Kühlnächten deckt die Kasse am Mittwoch den Lohn, danach fehlt ein Cent für den Kühlstrom.
+        var plan=v.Forecast(4);  // ↳ Montag bis Donnerstag.
+        Check(plan.Days[2] is {Day:3} wednesday&&wednesday.Wages==shift&&wednesday.Cooling==power&&plan.Short is {Day:3,Low:-.01m},"Lohn und Kühlstrom am Mittwoch");  // ↳ Der Finanzierungsbedarf bleibt in der Tagesliste sichtbar.
+        Check(plan.CoolingShortDay==3&&plan.Days.Select(d=>d.Expiring).SequenceEqual([0,0,1,0]),$"Kühlausfall nach dem Lohn: Tag {plan.CoolingShortDay}, Verderb {string.Join(",",plan.Days.Select(d=>d.Expiring))}");  // ↳ Ohne die dritte Kühlnacht verdirbt der Karpfen am Mittwochabend.
+        Check(string.Join(" ",v.ExplainForecast(plan)).Contains("An Tag 3 fällt Kühlung aus."),"Erklärung nennt den Kühlausfall");  // ↳ Statt nur einer möglicherweise ausfallenden Schicht.
+        Do(v.Finish());v=Reload(v);Do(v.Finish());v=Reload(v);  // ↳ Montag und Dienstag mit laufender Kühlung.
+        Check(v.F.Day==3&&v.F.Money==shift+power-.01m&&v.S.Spoiled==0,"Kasse am Mittwochmorgen");  // ↳ Zwei Nächte Kühlstrom, wie vorhergesagt.
+        var morning=v.Forecast(1);  // ↳ Vor Schichtbeginn steht der Lohn noch aus.
+        Check(morning.Days[0].Wages==shift&&morning.CoolingShortDay==3&&morning.Days[0].Expiring==1,$"Heute fällt die Kühlung nach dem Lohn aus: Tag {morning.CoolingShortDay}, Verderb {morning.Days[0].Expiring}");  // ↳ Auch für den laufenden Tag zählt der noch ausstehende Lohn.
+        Until(v,()=>v.Employee("tomke")!.Seen==3,"Schichtbeginn am Mittwoch");  // ↳ Die Schicht beginnt und zahlt ihren Lohn.
+        Check(v.F.Money==power-.01m&&v.CoolingPlan().Single() is {Enabled:false,Reason:"Kasse reicht nicht"},"Lohn bezahlt, Kühlung gesperrt");  // ↳ Genau ein Cent fehlt.
+        Do(v.Finish());v=Reload(v);  // ↳ Der Mittwochabend ohne Kühlung.
+        Check(v.S.Spoiled==1&&v.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==0&&v.F.Money==power-.01m,"Karpfen verdorben, kein Kühlstrom");  // ↳ Die Buchung bestätigt die Prognose.
+        var spared=skip.Forecast(4);  // ↳ Die Schicht ohne Deckung fällt aus, ihr Lohn bleibt in der Kasse.
+        Check(spared.Short is {Day:3}&&spared.CoolingShortDay==0&&spared.Days.Select(d=>d.Expiring).SequenceEqual([0,0,0,1]),$"Ausgefallene Schicht lässt die Kühlung laufen: Tag {spared.CoolingShortDay}");  // ↳ Der Engpass bleibt sichtbar, ein Kühlausfall folgt daraus nicht.
+        for(int night=1;night<=3;night++){  // ↳ Drei echte Nächte, die Schicht am Mittwoch beginnt ohne Lohn.
+            if(night==3)Until(skip,()=>skip.Employee("tomke")!.Seen==3,"Schichtbeginn ohne Deckung");  // ↳ Die Schicht wird angetreten und mangels Geld abgesagt.
+            Do(skip.Finish());skip=Reload(skip);  // ↳ Tagesabschluss mit Kühlung.
+            Check(skip.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==power&&spared.Days[night-1].Cooling==power,$"Kühlstrom in Nacht {night} trotz ausgefallener Schicht");  // ↳ Jede Nacht kühlt wie vorhergesagt.
+        }  // ↳ Ende der drei Nächte.
+        Do(skip.Finish());skip=Reload(skip);  // ↳ Am vierten Abend ist die Höchstdauer der Kühlung erreicht.
+        Check(skip.F.Money==shift-.01m-power&&skip.S.Spoiled==1,"Schicht ausgefallen, Kühlung bezahlt, Verderb erst am Donnerstag");  // ↳ Der Karpfen hält mit Kühlung bis zum vierten Abend wie vorhergesagt.
+        Console.WriteLine($"OK KÜHLUNG NACH LOHN · Schicht {Euro.Show(shift)} am Mittwochmorgen, danach fehlt 1 Cent für {Euro.Show(power)} Kühlstrom · Prognose nennt Kühlausfall und Verderb an Tag 3, auch am Morgen vor Schichtbeginn, wie am Abend gebucht · ohne Geld für den Lohn fällt die Schicht aus und die Kühlung läuft weiter");  // ↳ Belegt beide Fälle der Codeprüfung und den Ausfall der Schicht.
+    }  // ↳ Ende von CoolingAfterWages
+    // Zähltexte im Betrieb (BP-105.06): Bei genau einem Stück steht die Einzahl, auch in Meldungen der Arbeit.
+    static void CountTexts(){  // ↳ Fertig-Liste P2: Einzahl und Mehrzahl in Arbeitsplan, Handel und Betriebsfenstern.
+        var v=Valley.Create(263);  // ↳ Frischer Prüfhof.
+        var p=new Cell(0,0);Work(v,v.Order("hoe",p));  // ↳ Ein Standardbeet von 4 m².
+        v.F.Seeds["radish"]=0;  // ↳ Ohne Radieschensaat im Regal.
+        var sow=v.Order("sow",p,"radish");  // ↳ Die Aussaat scheitert an der fehlenden Portion.
+        Check(!sow.Ok&&sow.Message=="Zu wenig Saatgut. Für 4 m² brauchst du 1 Portion, 0 frei.","Einzahl bei fehlender Saat · "+sow.Message);  // ↳ Vorher „1 Portionen“.
+        v.F.Seeds["radish"]=1;Work(v,v.Order("sow",p,"radish"));  // ↳ Mit einer Portion gelingt dieselbe Aussaat.
+        Check(v.F.Tiles.Single(t=>t.Id==v.At(p)!.Id).Crop=="radish"&&v.F.Seeds["radish"]==0,"Aussaat mit genau einer Portion");  // ↳ Die Meldung nannte die tatsächlich nötige Menge.
+        Console.WriteLine("OK ZÄHLTEXTE IM BETRIEB · Aussaat ohne Saat nennt „1 Portion“ für 4 m² Radieschen, mit genau einer Portion gelingt sie");  // ↳ Eigene Zeile für das Register.
+    }  // ↳ Ende von CountTexts
     // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
     // bed shows its drought damage, valued at the base price against the same bed without its dry nights.
     static void SplitHarvest(){  // ↳ Prüft die vollständige Ernterunde mit und ohne Stopp zwischen mehreren Körben.
@@ -1050,6 +1100,47 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         }  // ↳ Ende der beiden Wasserverläufe
         Console.WriteLine("OK ERNTEKÖRBE · 32 m² · 7 Stück und ein Verlust · 18,48 € einmalig · Durchlauf, Laden und Abbruch · 8 € verkauft, 24 € im Lager");  // ↳ Meldet die vollständig geprüften Varianten.
     }  // ↳ Ende von SplitHarvest
+    // Ernteversicherung nach Teilernte (Codeprüfung vom 20.12.). Wird nach einigen Körben der Rest gerodet, bleibt der
+    // Anspruch für die gepflückten Stück: ihr Güteverlust und ihr abgerundeter Anteil an den fehlenden Stück. Räumen bringt
+    // nie mehr als die volle Ernte, Räumen ohne Ernte nichts. Die Erstattung kommt einmal, auch nach dem Laden.
+    public static void PartialCover(){  // ↳ Gehört auch zum Kurzlauf --preisschutz, weil Geld über einen weiteren Handgriff den Hof erreicht.
+        var farm=Valley.Create(1);Do(farm.SetDryRule(3));Do(farm.TakeCover());  // ↳ Derselbe trockene Hof wie in SplitHarvest, Police vor der Aussaat.
+        Work(farm,farm.PrepareBeds([new(0,0),new(8,0),new(8,4),new(0,4)],PlotStyle.Polygon));  // ↳ 32 m² brauchen mehrere Körbe.
+        var site=farm.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Alle Körbe stammen aus demselben Beet.
+        Work(farm,farm.Buy("radish",8-farm.F.Seeds["radish"]));  // ↳ Saat für die ganze Fläche.
+        Work(farm,farm.Order("sow",site.At,"radish"));  // ↳ Sät die Fläche in einem Gang.
+        var tile=farm.F.Find(site.Id)!;  // ↳ Das versicherte Beet.
+        for(int i=0;i<16&&!tile.Ready;i++){  // ↳ Höchstens sechzehn Nächte bis zur Reife.
+            if(farm.History(tile)!.Thirst>=3&&!farm.Game.Wet(tile))Work(farm,farm.Order("water",site.At));  // ↳ Erst nach drei trockenen Nächten gießen.
+            Do(farm.Finish());farm.FlushNotes();  // ↳ Wetter, Wachstum und Beitrag rechnen regulär ab.
+        }  // ↳ Ende der Kultur bis zur Reife
+        var whole=farm.ClaimFor(tile);  // ↳ Der Anspruch bei voller Ernte.
+        Check(tile.Ready&&whole is {Units:7,Lost:1,From:1,To:0,Damage:26.4m,Paid:18.48m},"Trockenes Beet mit vollem Anspruch · "+whole);  // ↳ Wie in SplitHarvest.
+        var bare=Reload(farm);decimal before=bare.F.Money;  // ↳ Gegenprobe ohne jede Ernte.
+        Check(bare.ClaimFor(bare.F.Find(site.Id)!,true)==null,"Ohne Ernte kein Anspruch beim Räumen");  // ↳ Wer ohne Ernte räumt, verwirft die Kultur selbst.
+        Work(bare,bare.Order("uproot",site.At));Audit(bare);  // ↳ Rodet die volle Kultur.
+        Check(bare.F.Money==before&&bare.Cover is {Cases:0,Claims:0}&&bare.F.Find(site.Id)!.Crop=="","Roden ohne Ernte ohne Erstattung");  // ↳ Keine Buchung.
+        var paid=new List<string>();  // ↳ Sammelt die Beträge für die Meldung.
+        foreach(int loads in new[]{1,2}){  // ↳ Einmal nach dem ersten, einmal nach dem zweiten Korb roden.
+            var v=Reload(farm);decimal cash=v.F.Money;  // ↳ Jede Variante beginnt mit derselben erntereifen Fläche.
+            Do(v.Order("harvest",site.At));  // ↳ Beauftragt die Ernte im Spiel.
+            for(int i=0;i<16000&&v.Busy&&v.F.Find(site.Id)!.PickedCrop<2*loads;i++)v.Advance(.05);  // ↳ Hält nach dem gewünschten Korb an.
+            v.Cancel();Wait(v);v=Reload(v);  // ↳ Der begonnene Heimweg endet, weitere Gänge entfallen.
+            var rest=v.F.Find(site.Id)!;int picked=rest.PickedCrop;  // ↳ Der Rest steht noch im Freiland.
+            var share=v.ClaimFor(rest,true);  // ↳ Anspruch, wenn der Rest jetzt geräumt wird.
+            decimal damage=2.2m*picked,due=Euro.Round(damage*CropCover.Share);  // ↳ Güteverlust je gepflücktem Stück, das fehlende Stück liegt zu 2/7 oder 4/7 im Rest.
+            Check(picked==2*loads&&v.Stock==picked&&rest.RemainingCrop==7-picked&&v.ClaimFor(rest)==whole,$"Nach {loads} Korb: {picked} gepflückt, voller Anspruch bei voller Ernte");  // ↳ Die bisherige Rechnung bleibt.
+            Check(share is {Units:var u,Lost:0,From:1,To:0}&&u==picked&&share.Damage==damage&&share.Paid==due&&due<whole!.Paid,$"Anteil nach {loads} Korb · {share}");  // ↳ Nie mehr als bei voller Ernte.
+            Check(v.Cover is {Cases:0}&&v.F.Money==cash,"Vor dem Roden keine Erstattung");  // ↳ Die Körbe allein zahlen nichts.
+            Work(v,v.Order("uproot",site.At));Audit(v);  // ↳ Rodet den Rest über den gewöhnlichen Auftrag.
+            string note=$"Ernteversicherung · Radieschen von Beet {site.Id}: Schaden durch Trockenheit {Euro.Show(damage)}, Erstattung {Euro.Show(due)}.";  // ↳ Dieselbe Hofpost wie bei der letzten Pflückung.
+            Check(v.F.Money==cash+due&&v.Cover is {Cases:1}&&v.Cover.Claims==due&&v.Cover.Recent.Single()==share&&v.F.Log.Events.Contains(note)&&v.F.Find(site.Id)!.Crop=="",$"Erstattung beim Roden nach {loads} Korb");  // ↳ Einmal gebucht, Beet geräumt.
+            v=Reload(v);Wait(v);  // ↳ Laden zahlt nichts nach.
+            Check(v.F.Money==cash+due&&v.Cover is {Cases:1}&&v.Cover.Claims==due&&v.Balance().Unexplained==0,"Nach dem Laden keine zweite Erstattung");  // ↳ Die Buchung steht im Kassenbuch.
+            paid.Add($"nach {picked} Stück {Euro.Show(due)}");  // ↳ Für die Meldung.
+        }  // ↳ Ende der beiden Rodungszeitpunkte
+        Console.WriteLine($"OK VERSICHERUNG NACH TEILERNTE · 32 m² Radieschen, volle Ernte {Euro.Show(whole!.Paid)} · Rest gerodet {string.Join(", ",paid)}, ohne Ernte nichts · einmal gebucht, auch nach Laden");  // ↳ Meldet die geprüften Rodungen.
+    }  // ↳ Ende von PartialCover
 
     static void FrostCover(){  // ↳ Wächst bis zur Ernte über einen echten Jahreswechsel mit Spätfrost.
         var v=Valley.Create(263);  // ↳ Gleiche Periode und Lage wie in der Klima-Gegenprobe.
@@ -1561,7 +1652,10 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Cycle();  // ↳ Ruft Cycle auf
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
+        CoolingAfterWages();  // ↳ Prüft die Kühlung in der Kassenprognose nach dem Lohn des Tages.
+        CountTexts();  // ↳ Prüft Einzahl und Mehrzahl in Meldungen des Betriebs.
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
+        PartialCover();  // ↳ Prüft die Erstattung, wenn nach einer Teilernte der Rest gerodet wird.
         FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf

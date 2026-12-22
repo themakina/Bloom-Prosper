@@ -21,6 +21,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…
+        if(App.Panel=="flock"&&named==Pasture.Kind)return Pasture.Kind;  // ↳ F1 erklärt am Offenstall die Weidetiere statt der Hühner (BP-052.02).
         return App.Panel switch{  // ↳ Liefert den passenden Fall für App.Panel
             "hall" when receivingView=>"supplies",  // ↳ Das Einräumen gehört zum Lieferplan, unabhängig vom zuletzt besuchten Kassenreiter.
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},  // ↳ Für "hall" gilt den passenden Fall für hallTab
@@ -32,12 +33,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "camera"=>"camera","find"=>"search","graphics"=>"graphics","options" or "desk"=>"settings",  // ↳ Für "camera" gilt "camera"
             "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},  // ↳ Für "build" gilt den passenden Fall für App.Plan
             "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",  // ↳ Für "nature" gilt "nature"
-            "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
-            "village" or "settlement"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
+            "station"=>"pump","waterplan" or "hose" or "soil"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
+            "village" or "settlement"=>"village","land"=>"land","terrain"=>"earth","flock"=>named=="hive"?"hive":"coop",  // ↳ Dorf, Land und Boden haben eigene Themen. Die Tafel flock erklärt am Bienenstand die Imkerei und sonst den Hühnerstall (BP-052.01).
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
-            "inbox"=>"post","paper" or "sky"=>"paper",  // ↳ Für "inbox" gilt "post"
+            "inbox"=>"post","paper" or "sky" or "rain"=>"paper",  // ↳ Für "inbox" gilt "post"
             "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
                 "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
@@ -161,7 +162,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(V.Cart?.Lines.Count>0)return ("checkout","Ware reserviert · Summe und Heimweg prüfen");  // ↳ Liefert ("checkout","Ware reserviert · Summe und…, falls V.Cart?.Lines.Count>0
         if(V.CreditWarning() is {} bill)return ("bank",bill);  // ↳ Liefert ("bank",bill), falls V.CreditWarning() is {} bill
         if(DueToday>0)return ("night",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");  // ↳ Liefert ("night",$"{DueToday} Stück heute fällig ·…, falls DueToday>0
-        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");  // ↳ Liefert ("inventory",$"Nur {V.Capacity-V.Stock}…, falls V.Capacity-V.Stock<=3
+        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {Many(V.Capacity-V.Stock,"Platz","Plätze")} frei · Vorräte prüfen");  // ↳ Knappes Lager mit „1 Platz“ in der Einzahl (BP-105.06).
         if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");  // ↳ Liefert ("coop","Versorgung prüfen · im Stall…, falls MissingCare>0
         var saline=V.SaltyBed();  // ↳ Initialisiert saline mit V.SaltyBed()
         if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");  // ↳ Liefert ("soil",Valley.Content.Goods[saline.Crop]…, falls saline!=null

@@ -215,6 +215,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Line("Abgang von Anlagen",e.Disposal,true,optional:true);  // ↳ Ruft Line auf
         Line("Sonstige Erträge",e.Other,optional:true);  // ↳ Ruft Line auf
         Line("Kreditzinsen",e.Interest,true,optional:true);  // ↳ Ruft Line auf
+        Line("Steuern vom Einkommen",e.Taxes,true,optional:true);  // ↳ Einkommensteuer und Zuschläge abzüglich Erstattungen, nur mit Steuerregel (BP-071.10).
         Line("Ergebnis",e.Result,strong:true);  // ↳ Ruft Line auf
         EnterpriseArea=e.ResultPerSquareMetre is {} value?  // ↳ Das Ergebnis bezieht sich auf den vollständigen Hof im gewählten Zeitraum.
             $"Ergebnis je m² · {e.FarmSquareMetres} m² Hoffläche · {value.ToString("0.00####",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} €":  // ↳ Zeigt auch Gewinne und Verluste unter einem Cent je Quadratmeter.
@@ -231,7 +232,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(rows.Length==0){T(empty,1030,ry,415,15,Fade);ry+=27;}  // ↳ Führt den Zweig aus, wenn rows.Length==0
             int shown=rows.Length>4?3:rows.Length;  // ↳ Initialisiert shown mit je nach rows.Length>4 entweder 3 oder rows.Length
             foreach(var row in rows.Take(shown))Pair(row.Name,Euro.Show(row.Amount),Ink);  // ↳ Verarbeitet jedes row aus rows.Take(shown)
-            if(rows.Length>shown)Pair($"Weitere {rows.Length-shown} Posten",Euro.Show(rows.Skip(shown).Sum(r=>r.Amount)),Ink);  // ↳ Ruft Pair auf, falls rows.Length>shown
+            if(rows.Length>shown)Pair(rows.Length-shown==1?"Ein weiterer Posten":$"Weitere {rows.Length-shown} Posten",Euro.Show(rows.Skip(shown).Sum(r=>r.Amount)),Ink);  // ↳ Summiert die nicht gezeigten Zeilen, bei genau einer „Ein weiterer Posten“ (BP-105.06).
             ry+=14;  // ↳ Ergänzt ry um 14
         }  // ↳ Ende von Block
         Block("WARENEINSATZ NACH KOSTENART",e.CostOfSales,"Im Zeitraum wurde nichts verkauft.");  // ↳ Ruft Block auf
@@ -295,7 +296,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(row.Name,x,y,270,16,Ink);T(Euro.Show(row.Amount),x+274,y,143,16,Ink,false,false,true);y+=26;  // ↳ Ruft T auf
             }  // ↳ Ende von Schleife über rows.Take(shown)
             if(rows.Count>shown){  // ↳ Führt den Zweig aus, wenn rows.Count>shown
-                T($"Weitere {rows.Count-shown} Posten",x,y,270,16,Fade);  // ↳ Ruft T auf
+                T(rows.Count-shown==1?"Ein weiterer Posten":$"Weitere {rows.Count-shown} Posten",x,y,270,16,Fade);  // ↳ Nennt die nicht gezeigten Zeilen, bei genau einer in der Einzahl (BP-105.06).
                 T(Euro.Show(rows.Skip(shown).Sum(r=>r.Amount)),x+274,y,143,16,Ink,false,false,true);  // ↳ Ruft T auf
             }  // ↳ Ende von Bedingung rows.Count>shown
         }  // ↳ Ende von List
