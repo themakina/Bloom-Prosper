@@ -3506,21 +3506,22 @@ neu	–	–	native/Tal/StoreWindow.cs	Tal.Hud.HighlightedOrder.set	419	–	BP-06
 neu	–	–	native/Tal/StoreWindow.cs	Tal.Hud.SupplyBoardView()	420	–	BP-065 BP-139 BP-058	Fachvergleich offen
 geändert	native/Tal/Storefront.cs	Tal.Person.Packages(CollectOrder,bool)	native/Tal/Storefront.cs	Tal.Person.Packages(CollectOrder,bool)	114	–	BP-065 BP-062 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/Storefront.cs	Tal.Person.MarketBasket(IReadOnlyList < string >)	127	–	BP-065 BP-062 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/StoryChecks.cs	Tal.Main.StoryChecks()	15	–	BP-094 BP-090 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryChecks.cs	Tal.Main.StoryChecks().Fits(string,int,float,string,bool)	21	–	BP-094 BP-090 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPage	23	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRows(string,float,int)	25	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWidth(string,int,bool)	26	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryCard(Bulletin)	28	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.OpenStory(int)	34	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryNoteChapter(Bulletin)	41	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRefresh(int)	51	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWayAdvice(PleaDef,Dictionary < string , Opportunity >)	75	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryTipAdvice(string,Dictionary < string , Opportunity >)	79	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWay(PleaDef)	82	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPanel()	87	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryChapterPage(StoryChapterView)	103	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryList()	132	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryChecks.cs	Tal.Main.StoryChecks()	16	–	BP-094 BP-090 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryChecks.cs	Tal.Main.StoryChecks().Fits(string,int,float,string,bool)	22	–	BP-094 BP-090 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryArc	23	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPage	27	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRows(string,float,int)	29	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWidth(string,int,bool)	30	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryCard(Bulletin)	32	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.OpenStory(int)	38	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryNoteChapter(Bulletin)	45	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryRefresh(int)	55	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWayAdvice(PleaDef,Dictionary < string , Opportunity >)	80	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryTipAdvice(string,Dictionary < string , Opportunity >)	84	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryWay(PleaDef)	87	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryPanel()	92	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryChapterPage(StoryChapterView)	108	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StoryPanel.cs	Tal.Hud.StoryList()	137	–	BP-094 BP-090 BP-092 BP-137	Fachvergleich offen
 geändert	native/Tal/StudyWindow.cs	Tal.Hud.OpenStudies(bool)	native/Tal/StudyWindow.cs	Tal.Hud.OpenStudies(bool)	13	–	BP-039 BP-038	Fachvergleich offen
 neu	–	–	native/Tal/StudyWindow.cs	Tal.Hud.TrialSpacing(Planting,int)	24	–	BP-039 BP-038	Fachvergleich offen
 geändert	native/Tal/StudyWindow.cs	Tal.Hud.StudyWindow()	native/Tal/StudyWindow.cs	Tal.Hud.StudyWindow()	40	–	BP-039 BP-038	Fachvergleich offen
@@ -7056,44 +7057,44 @@ geändert	native/TalCore/MarketHall.cs	Tal.MarketHall.Local(Cell)	native/TalCore
 geändert	native/TalCore/MarketHall.cs	Tal.MarketHall.World(int,int)	native/TalCore/MarketHall.cs	Tal.MarketHall.World(int,int)	39	–	BP-065 BP-062	Fachvergleich offen
 geändert	native/TalCore/MarketHall.cs	Tal.MarketHall.Arrange(IEnumerable < SupplyItem >)	native/TalCore/MarketHall.cs	Tal.MarketHall.Arrange(IEnumerable < SupplyItem >)	60	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/MarketHall.cs	Tal.MarketHall.ShelfSlot(int)	59	–	BP-065 BP-062	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterTrial.ctor(int,int,int [  ])	16	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterTrial.Points	18	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterPart.ctor(string,string,int,string,string)	31	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.ctor(MasterPart [  ])	34	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Points	36	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Passed	37	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Weakest	38	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Marks	39	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.ExamYear	53	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Grade(decimal,decimal,decimal)	61	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int)	64	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int).Count(decimal,string,string)	65	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int).Step(decimal,decimal,decimal,Func < decimal , string >)	66	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int).Rank(int)	67	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Summary(int [  ])	83	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Years(StoryBook,Farm)	85	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.YearEnd(StoryBook,int)	92	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Marks(int [  ] ?)	93	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Valid(MasterRecord,StoryBook,Farm,int)	98	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.Master	119	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterRule	120	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterPassed	121	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterTrials	122	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterTitle	123	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterRuleBlock()	129	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.SetMasterRule(MasterRule)	133	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterStanding()	144	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterWay(string)	160	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterSchedule()	171	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterLine()	182	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNight()	188	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNight().Now()	192	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterIntro()	203	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterAdvice(MasterStanding)	208	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterAt(int [  ])	210	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNews(int,int)	215	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNews(int,int).score(MasterTrial)	217	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
-neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterLines(Func < int , int >)	234	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterTrial.ctor(int,int,int [  ])	17	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterTrial.Points	19	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterPart.ctor(string,string,int,string,string)	32	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.ctor(MasterPart [  ])	35	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Points	37	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Passed	38	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Weakest	39	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterStanding.Marks	40	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.ExamYear	54	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Grade(decimal,decimal,decimal)	62	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int)	65	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int).Count(decimal,string,string)	66	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int).Step(decimal,decimal,decimal,Func < decimal , string >)	67	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Rate(int,int,int,decimal,int,int).Rank(int)	68	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Summary(int [  ])	84	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Years(StoryBook,Farm)	87	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.YearEnd(StoryBook,int)	94	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Marks(int [  ] ?)	95	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.MasterBook.Valid(MasterRecord,StoryBook,Farm,int)	100	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.Master	121	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterRule	122	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterPassed	123	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterTrials	124	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterTitle	125	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterRuleBlock()	131	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.SetMasterRule(MasterRule)	135	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterStanding()	146	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterWay(string)	162	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterSchedule()	173	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterLine()	184	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNight()	190	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNight().Now()	194	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterIntro()	205	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterAdvice(MasterStanding)	210	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterAt(int [  ])	212	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNews(int,int)	217	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterNews(int,int).score(MasterTrial)	219	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
+neu	–	–	native/TalCore/Mastery.cs	Tal.Valley.MasterLines(Func < int , int >)	236	–	BP-094 BP-007 BP-090 BP-092	Fachvergleich offen
 neu	–	–	native/TalCore/Microclimate.cs	Tal.Wind.FromDegrees	45	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/Microclimate.cs	Tal.Wind.FromCompass	46	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/Microclimate.cs	Tal.Wind.Compass(int)	47	–	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Fachvergleich offen
@@ -8167,54 +8168,56 @@ neu	–	–	native/TalCore/Statements.cs	Tal.Valley.SoundParts(Dictionary < stri
 neu	–	–	native/TalCore/Statements.cs	Tal.Valley.SoundLines(Dictionary < string , ProductLine > ?)	274	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.Valley.SoundPools(Dictionary < int , CostPool > ?,int)	277	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
 neu	–	–	native/TalCore/Statements.cs	Tal.Valley.ValidCostBook(State)	280	–	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPlea.ctor(string,decimal,decimal,int,bool)	16	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.ctor(int,int,int,List < StoryPlea >)	18	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.PleaDef.ctor(string,int,int,string,string,string,decimal,string,string,string,bool,bool,bool,int)	31	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.ChapterDef.ctor(int,string,string,string,PleaDef [  ])	34	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Pleas	54	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Id(string)	55	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Text(string,int,paramsstring [  ])	57	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read()	62	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read().Close()	70	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Value(State,PleaDef)	104	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Scaled(PleaDef,int)	131	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Way(PleaDef)	136	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Progress(State,PleaDef,StoryPlea)	143	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Met(State,PleaDef,StoryPlea)	144	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Fulfilled(Chronicle ?)	146	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.SeasonIndex(Farm)	148	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle)	154	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle).Pleas(List < StoryPlea >,int,int,int,bool)	160	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.ctor(PleaDef,string,string,string,string,decimal,decimal,int,bool)	187	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Open	189	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Share	190	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Amount	191	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.ctor(ChapterDef,string,string,string,int,int,int,int,StoryPleaView [  ])	195	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Open	197	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Fulfilled	198	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOn	204	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.BeginStory()	205	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.Story	211	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOpened	213	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryFinished	214	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryPerson(string)	216	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryRole(string)	219	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StorySeason(int)	221	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryText(string)	222	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryAmount(PleaDef,decimal)	223	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.PleaView(StoryPlea)	224	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryChapter(int)	230	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryWaiting()	237	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLine()	247	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.SetPleaAside(string,bool)	258	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.ReviewStory()	273	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNight()	286	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.OpenChapter(StoryBook)	299	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryMark.ctor(int,int,IReadOnlySet < string >,int,int)	312	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.MarkStory()	313	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark)	318	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark).Thanks(PleaDef)	321	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
-neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLines(Func < int , int >)	338	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPlea.ctor(string,decimal,decimal,int,bool)	17	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPage.ctor(int,int,int,List < StoryPlea >)	19	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.PleaDef.ctor(string,int,int,string,string,string,decimal,string,string,string,bool,bool,bool,int)	32	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.ChapterDef.ctor(int,string,string,string,PleaDef [  ])	35	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ArcOf(int)	44	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.ArcChapters(int)	45	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Pleas	62	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Id(string)	63	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Text(string,int,paramsstring [  ])	65	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read()	70	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Read().Close()	78	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Value(State,PleaDef)	112	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Scaled(PleaDef,int)	140	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Way(PleaDef)	145	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Progress(State,PleaDef,StoryPlea)	153	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Met(State,PleaDef,StoryPlea)	154	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Fulfilled(Chronicle ?)	156	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.SeasonIndex(Farm)	158	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle)	164	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryCatalogue.Valid(State,Chronicle).Pleas(List < StoryPlea >,int,int,int,bool)	170	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.ctor(PleaDef,string,string,string,string,decimal,decimal,int,bool)	197	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Open	199	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Share	200	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryPleaView.Amount	201	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.ctor(ChapterDef,string,string,string,int,int,int,int,StoryPleaView [  ])	205	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Open	207	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.StoryChapterView.Fulfilled	208	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOn	214	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.BeginStory()	215	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.Story	221	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryOpened	223	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryFinished	224	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryPerson(string)	226	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryRole(string)	229	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StorySeason(int)	231	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryText(string)	232	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryAmount(PleaDef,decimal)	233	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.PleaView(StoryPlea)	234	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryChapter(int)	240	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryWaiting()	247	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLine()	257	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.SetPleaAside(string,bool)	268	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.ReviewStory()	283	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNight()	296	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.OpenChapter(StoryBook)	309	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryMark.ctor(int,int,IReadOnlySet < string >,int,int)	322	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.MarkStory()	323	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark)	328	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryNews(StoryMark,StoryMark).Thanks(PleaDef)	331	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/Storybook.cs	Tal.Valley.StoryLines(Func < int , int >)	350	–	BP-094 BP-090 BP-092 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/Succession.cs	Tal.SeedRoute.ctor(Cell,Cell,SeedWay,int)	8	–	BP-032 BP-052	Fachvergleich offen
 neu	–	–	native/TalCore/Succession.cs	Tal.SeedRoute.Species	9	–	BP-032 BP-052	Fachvergleich offen
 neu	–	–	native/TalCore/Succession.cs	Tal.SeedRoute.Valid	10	–	BP-032 BP-052	Fachvergleich offen
@@ -10156,9 +10159,9 @@ neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterWays(Valley)	67	–	
 neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterWays(Valley).Kind(string)	72	–	BP-094 BP-007 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterWays(Valley).Owned(string)	73	–	BP-094 BP-007 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterFlow()	84	–	BP-094 BP-007 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterTampering(Valley,Valley,Valley)	155	–	BP-094 BP-007 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterTampering(Valley,Valley,Valley).No(Valley,string,Action < StoryBook , MasterRecord >)	157	–	BP-094 BP-007 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MeasureMaster(int,int)	190	–	BP-094 BP-007 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterTampering(Valley,Valley,Valley)	156	–	BP-094 BP-007 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MasterTampering(Valley,Valley,Valley).No(Valley,string,Action < StoryBook , MasterRecord >)	158	–	BP-094 BP-007 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/MasterTests.cs	StoryTests.MeasureMaster(int,int)	191	–	BP-094 BP-007 BP-090	Fachvergleich offen
 geändert	native/TalTests/MigrationTests.cs	MigrationTests.Edit(byte [  ],string,string,string)	native/TalTests/MigrationTests.cs	MigrationTests.Edit(byte [  ],string,string,string)	22	–	BP-111	Fachvergleich offen
 geändert	native/TalTests/MigrationTests.cs	MigrationTests.Run()	native/TalTests/MigrationTests.cs	MigrationTests.Run()	40	–	BP-111	Fachvergleich offen
 neu	–	–	native/TalTests/MorningTests.cs	MorningTests.DrawnWater()	24	–	BP-024 BP-115 BP-042	Fachvergleich offen
@@ -10730,29 +10733,33 @@ neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley)	42	–
 neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley).Require(Result)	43	–	BP-110 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley).Repeat(string,Valley,string,Func < Valley , string >)	44	–	BP-110 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/StoreTests.cs	Tal.StoreTests.SixFarms(Valley).Repeat(string,Valley,string,Func < Valley , string >).ListOf(IEnumerable < string >)	50	–	BP-110 BP-115	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Check(bool,string)	8	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Yes(Result)	9	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Until(Valley,Func < bool >)	10	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Work(Valley,Result)	14	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Reload(Valley)	15	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Reject(Valley,string,Action < Valley >)	21	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Fixture(string)	27	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Supply(Valley,string,int,int)	28	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Sell(Valley,int)	35	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Story(Valley)	44	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Night(Valley)	45	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Catalogue()	48	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Flow()	85	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Finale(Valley)	131	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Tampering(Valley)	157	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Tampering(Valley).No(string,Action < StoryBook >)	160	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Length()	186	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Older()	201	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Played()	214	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Run()	230	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int)	246	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Median(IEnumerable < decimal >)	250	–	BP-094 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Setup(Valley)	259	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Check(bool,string)	9	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Yes(Result)	10	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Until(Valley,Func < bool >)	11	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Work(Valley,Result)	15	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Reload(Valley)	16	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Reject(Valley,string,Action < Valley >)	22	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Fixture(string)	28	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Supply(Valley,string,int,int)	29	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Sell(Valley,int)	36	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Story(Valley)	45	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Night(Valley)	46	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Catalogue()	50	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Flow()	89	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Finale(Valley)	136	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.FourthYear(Valley)	173	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.FourthYear(Valley).Place(string)	182	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.FourthYear(Valley).Forays(paramsstring [  ])	187	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.FourthYear(Valley).Done(int)	188	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Tampering(Valley)	237	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Tampering(Valley).No(string,Action < StoryBook >)	240	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Length()	266	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Older()	281	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Played()	294	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Run()	310	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int)	326	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Median(IEnumerable < decimal >)	330	–	BP-094 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/StoryTests.cs	StoryTests.Measure(int,int).Setup(Valley)	339	–	BP-094 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/SwardTests.cs	SwardTests.Check(bool,string)	9	–	BP-035 BP-046	Fachvergleich offen
 neu	–	–	native/TalTests/SwardTests.cs	SwardTests.Yes(Result)	10	–	BP-035 BP-046	Fachvergleich offen
 neu	–	–	native/TalTests/SwardTests.cs	SwardTests.Read(Valley)	11	–	BP-035 BP-046	Fachvergleich offen

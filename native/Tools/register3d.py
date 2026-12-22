@@ -1979,6 +1979,17 @@ LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Li
 LOG.update(Lesbarspiel="Fensteroptik8-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit der Witwenregel.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die letzte Zeile ohne einzelnes Wort.
 
+# BP-094.17: Das vierte Jahr der Talgeschichte. Nach Kapitel 12 vier Kapitel mit Anliegen zu Bienenstand, Offenstall, Räucherkammer,
+# Streifzügen, Honig, Milch und Wolle. Katalog, Ablauf, Fenster und Meisterbrief ändern sich mit, darum ziehen Geschichtekern,
+# Geschichtespiel, Meisterkern und Meisterspiel auf denselben Lauf.
+LOG.update(Viertesjahrkern="Viertesjahr-Linux", Viertesjahrspiel="Viertesjahr-Linux", Geschichtekern="Viertesjahr-Linux", Geschichtespiel="Viertesjahr-Linux",  # ↳ Neue Arten und die Arten der Talgeschichte.
+           Meisterkern="Viertesjahr-Linux", Meisterspiel="Viertesjahr-Linux")  # ↳ Der Meisterbrief prüft weiter nach Kapitel 12, aus demselben Lauf.
+PROBE_TYPES.update(Viertesjahrkern="Kern", Viertesjahrspiel="Spiel")  # ↳ Trennt Kapitel, Zähler und Meisterbrief im Kern von der Übersicht im Fenster.
+EVIDENCE.update(Viertesjahrkern="Meldung nach Kapitel 12 mit dem Beginn von Kapitel 13, Bienenstand, Offenstall und Räucherkammer über den regulären Bau, Streifzüge, Honig, Milch und Wolle über die Zähler der Wertungen, "
+                "acht Anliegen im vierten Jahr, Schluss nach Kapitel 16 und Meisterbrief unverändert nach Kapitel 12 im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Viertesjahrspiel="Übersicht in zwei Abschnitten mit Pfeilen und Sperrgrund am Rand, Überschriften und Texte des vierten Jahres ungekürzt, Zeigen beim Streifzug ins Umland im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Geschichtekern="Katalog mit sechzehn Kapiteln und 48 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss nach dem vierten Jahr, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen")  # ↳ Nennt den neuen Umfang des Katalogs.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

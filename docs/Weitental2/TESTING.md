@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Das vierte Jahr der Talgeschichte
+
+[Spielcode cba5fa646d78](https://github.com/themakina/Bloom-Prosper/commit/cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab) · [Prüfstand ad57040606ed](https://github.com/themakina/Bloom-Prosper/commit/ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b) · [Vollständiger Prüflauf unter Linux](Tests31/Viertesjahr-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Viertesjahr-Linux.txt 'Das vierte Jahr der Talgeschichte (BP-094.17): Nach Kapitel 12 vier Kapitel mit zwölf Anliegen, darunter Bienenstand, Offenstall, Räucherkammer, Streifzüge, Honig, Milch und Wolle, Übersicht in zwei Abschnitten, der Meisterbrief prüft weiter nach Kapitel 12, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-094.17 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Heu aus der eigenen Mahd](#heu-aus-der-eigenen-mahd). Er hat 1379 OK-Zeilen, zwei mehr als der Lauf davor mit 1377. Neu sind `OK TALGESCHICHTE VIERTES JAHR` und `OK VIERTES JAHR IM FENSTER`. Die übrigen Proben bleiben grün, die Talgeschichte zählt 16 statt 12 Kapitel und 48 statt 36 Anliegen.
+
+- **Kapitel 13 bis 16.** `OK TALGESCHICHTE VIERTES JAHR` spielt nach Kapitel 12 weiter. Die Hofpost meldet das Ende der ersten drei Jahre mit dem Beginn von Kapitel 13 im Frühling von Jahr 4. In Kapitel 13 erfüllen Bienenstand und Offenstall über den regulären Bau ihr Anliegen sofort, drei Streifzüge an zwei Tagen das dritte. In Kapitel 14 bringen ein Volk mit vollem Honigraum und drei Ziegen Honig und Milch über dieselben Zähler wie die Wertungen der Hofchronik. Kapitel 15 erfüllen die Räucherkammer und die Schur eines Schafs im Herbst, Kapitel 16 drei Streifzüge im Winter, das Übrige wird übersprungen. Am Ende stehen acht Anliegen des vierten Jahres, eine Schlussmeldung und eine Chronikzeile je Kapitel.
+- **Meisterbrief.** Dieselbe Probe zeigt, dass Kapitel 13 kein neues Jahr zählt und die nächste Prüfung am ersten Morgen im Frühling von Jahr 5 bleibt. Dort schreibt der Dorfrat wie ohne viertes Jahr. `OK MEISTERBRIEF ABLAUF` prüft weiter, wenn Kapitel 12 endet, `OK MEISTERBRIEF SCHUTZ` weist ein viertes Jahr am Tag der dritten Prüfung ab.
+- **Bedienung.** `OK VIERTES JAHR IM FENSTER` blättert die Übersicht mit ‹ und › zwischen Kapitel 1 bis 12 und 13 bis 16, prüft die Sperren am Rand mit ihrem Grund und führt mit Zeigen beim Streifzug ins Umland. `OK TALGESCHICHTE FENSTER` misst alle 16 Briefe, Titel und Aufgaben mit langem Hofnamen und den Mengen der längsten Jahreszeit.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Absätze ohne einzelnes Wort am Ende
 
 [Spielcode 1f3c0c16fdee](https://github.com/themakina/Bloom-Prosper/commit/1f3c0c16fdeed99531fb16e3d921b2015abb3bf1c7a95f3602e2aae811cd753d) · [Prüfstand b759aecc5b57](https://github.com/themakina/Bloom-Prosper/commit/b759aecc5b5751b5942646cec2fb99eef88b5324ac23698ece4bc18e346bc83a) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik8-Linux.txt)
