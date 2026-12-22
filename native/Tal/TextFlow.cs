@@ -3,6 +3,7 @@ namespace Tal;  // ↳ Ordnet den Umbruch dem Tal zu.
 
 // Wortweiser Umbruch für die Fließtexte der Oberfläche (BP-105.06). Eine Einheit bleibt bei ihrer Zahl:
 // „21 °C“, „12,50 €“, „75 %“ oder „3,5 l“ stehen nie getrennt am Zeilenende und am Anfang der nächsten Zeile.
+// Ein Maß mit Malzeichen wie „2 × 2 m“ bleibt ebenso in einer Zeile.
 // Hint, Paragraph und die Zeilenzähler der Fenster nutzen dieselbe Regel, damit gezählte und gezeichnete Zeilen gleich bleiben.
 public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umbruch.
 {  // ↳ Beginn von Hud
@@ -11,8 +12,12 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         "€" or "%" or "‰" or "°C" or "°" or "ct" or "l" or "ml" or "m" or "cm" or "mm" or "km" or "m²" or "m³" or "ha"  // ↳ Geld, Anteile, Temperatur, Längen, Flächen und Mengen.
         or "m/s" or "km/h" or "l/h" or "l/m²" or "kg" or "g" or "t" or "h" or "min" or "Min" or "Std" or "s" or "kWh" or "Wh"  // ↳ Tempo, Gewichte, Zeiten und Energie.
         or "W" or "kW" or "N" or "Nm" or "Uhr" or "Stück";  // ↳ Leistung, Windkraft, Uhrzeit und Stückzahl.
-    // Eine Einheit hängt an der vorigen Zahl, wenn diese mit einer Ziffer endet: „+12 %“, „(21 °C“, „1.200 €“.
-    internal static bool Glued(string before,string word)=>before.Length>0&&char.IsAsciiDigit(before[^1])&&UnitWord(word);  // ↳ Nur direkt aufeinanderfolgende Wörter.
+    // Ein Maß wie „2 × 2 m“ oder „4 × 3“ bleibt ganz: Das Malzeichen hängt an der Zahl davor, die nächste Zahl am Malzeichen.
+    // „3 × zum Brunnen“ trennt erst hinter dem Malzeichen, weil danach keine Zahl folgt.
+    internal static bool Times(ReadOnlySpan<char> before,ReadOnlySpan<char> word)=>before.Length>0&&word.Length>0&&  // ↳ Nur direkt aufeinanderfolgende Wörter.
+        (char.IsAsciiDigit(before[^1])&&word is "×"||before[^1]=='×'&&char.IsAsciiDigit(word[0]));  // ↳ Zahl vor dem Malzeichen oder Zahl dahinter.
+    // Eine Einheit hängt an der vorigen Zahl, wenn diese mit einer Ziffer endet: „+12 %“, „(21 °C“, „1.200 €“. Dazu kommen Maße mit Malzeichen.
+    internal static bool Glued(string before,string word)=>before.Length>0&&char.IsAsciiDigit(before[^1])&&UnitWord(word)||Times(before,word);  // ↳ Nur direkt aufeinanderfolgende Wörter.
     // Teilt Text an Leerzeichen und fügt jede Einheit an ihre Zahl. Mit keepEmpty bleiben doppelte Leerzeichen erhalten,
     // etwa vor und nach „·“. Ohne Einheit hinter einer Zahl liefert die Teilung das unveränderte Feld.
     internal static string[] Words(string text,bool keepEmpty=false){  // ↳ Liefert die Wörter für den Umbruch.
