@@ -171,9 +171,9 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
     // BP-136.01 · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland haben je ein Hilfethema mit eigenem Ziel.
     // Vorher öffnete F1 in diesen Fenstern die allgemeine Hilfe. Talgeschichte und Dorfkalender nennen eine fehlende Voraussetzung.
     public static void WindowHelp(){  // ↳ Auch einzeln mit --fensterhilfe.
-        string[] keys=["story","events","friends","boerse","rivals","umland","sky","rain","settlement"];  // ↳ Hilfethemen, gleichnamig mit ihren Fenstern, seit Paket 9 auch Wetterstation, Regenmesser und Ortsentwicklung.
+        string[] keys=["story","events","friends","boerse","rivals","umland","sky","rain","settlement","farm"];  // ↳ Hilfethemen, gleichnamig mit ihren Fenstern, seit Paket 9 auch Wetterstation, Regenmesser und Ortsentwicklung, seit Paket 11 die Betriebsübersicht.
         Destination[] goals=[Destination.ShowStory,Destination.ShowCalendar,Destination.ShowFriends,Destination.ShowExchange,Destination.ShowRivals,Destination.ShowOutskirts,  // ↳ Je Thema ein eigenes Ziel.
-            Destination.ShowSky,Destination.ShowRainGauges,Destination.ShowSettlement];  // ↳ Die drei neuen Fenster stehen jedem Hof offen.
+            Destination.ShowSky,Destination.ShowRainGauges,Destination.ShowSettlement,Destination.Farm];  // ↳ Die vier neueren Fenster stehen jedem Hof offen, die Betriebsübersicht nutzt das Ziel „Zum Betrieb“ vom Dorfsee.
         static Opportunity Get(Valley v,string key)=>v.Possibilities().Single(e=>e.Key==key);  // ↳ Eintrag nach heutigem Stand des Hofs.
         var old=Valley.Create(263);var fresh=Valley.NewFarm(263);fresh.BeginStory();  // ↳ Ältere Ortsanlage ohne Dorfplatz und Geschichte, dazu ein neuer Hof wie im Spiel.
         byte[] before=ValleyStore.Encode(fresh);  // ↳ Stand vor dem Lesen.
@@ -201,8 +201,8 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(plain.Order("sow",plain.By(bed)!.At,"radish",0).Ok,"Aussaat auf dem Beet");Work(plain);  // ↳ Über den echten Arbeitsgang.
         Check(Get(plain,"mixed") is {Ready:false,Site:0,Link:"Beete planen"} planted&&  // ↳ Ein bepflanztes Beet lässt sich nicht teilen.
             planted.Block=="Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.","Bepflanztes Beet");  // ↳ Der Sperrgrund nennt beide Wege.
-        Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten "+  // ↳ Nennt die geprüften Fenster.
-            "und Ortsentwicklung je mit Hilfethema und eigenem Ziel · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
+        Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, "+  // ↳ Nennt die geprüften Fenster.
+            "Ortsentwicklung und Betrieb je mit Hilfethema und eigenem Ziel · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
             "Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
     }  // ↳ Ende von WindowHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.

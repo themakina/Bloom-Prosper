@@ -215,6 +215,10 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("settlement",business,"Zuzug ins Marktviertel","Wohnplätze, Nachfrage und Bewohner",  // ↳ Eintrag zur Ortsentwicklung (BP-058.13).
             "Drei Tagesabschlüsse in Folge mit mindestens 50 Punkten bringen ein Haus. Kulturen, Obstbäume, Teich, Terrasse und Hofkäufe zählen, die Ausweisung begrenzt den Zuzug.",  // ↳ Wie das Viertel wächst und was es begrenzt.
             "","Ortsentwicklung öffnen",Destination.ShowSettlement);  // ↳ Das Marktviertel gibt es auf jedem Hof.
+        // Die Betriebsübersicht erklärte mit F1 bisher den Arbeitsplan (BP-136.01).
+        yield return new("farm",business,"Betrieb im Überblick","Bereiche, Tagesstand und Ausbau",  // ↳ Eintrag zur Betriebsübersicht „Dein Betrieb“, Taste K.
+            "Die Übersicht zeigt Ställe, Küchen, Teiche, Bienenstände und Offenställe mit ihrem wichtigsten Hinweis, dazu was heute ansteht und den Saldo des Tages.",  // ↳ Was das Fenster zeigt.
+            "","Betrieb öffnen",Destination.Farm);  // ↳ Dasselbe Ziel wie „Zum Betrieb“ beim Dorfsee, das Fenster steht jedem Hof offen.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

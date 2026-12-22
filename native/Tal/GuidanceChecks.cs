@@ -124,7 +124,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
         foreach(var (key,info) in Explanation.All)  // ↳ Alle Anleitungen aus Wegweiser.psv.
             Must(Ui.HelpRows(info.Steps)<=Hud.HelpStepRows&&Ui.HelpRows(info.Risk)<=Hud.HelpRiskRows,"Anleitung zu lang "+key);  // ↳ Schritte höchstens fünf, Folgen höchstens vier Zeilen.
-        string[] own=["story","events","friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement"];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01). Mischkultur und Bodenarten öffnen nur mit passendem Beet.
+        string[] own=["story","events","friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement","farm"];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01), zuletzt die Betriebsübersicht. Mischkultur und Bodenarten öffnen nur mit passendem Beet.
         static string Window(string key)=>key=="bodenart"?"soil":key;  // ↳ Das Fenster der Bodenarten heißt „soil“, das gleichnamige Thema erklärt die Salzbelastung.
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
@@ -173,6 +173,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.F1);yield return 0;  // ↳ F1 im geöffneten Fenster.
         Must(Panel=="soil"&&Ui.GuideTopic=="bodenart","F1 in den Bodenarten · "+Ui.GuideTopic);  // ↳ Das Thema der Bodenarten, nicht die Salzbelastung.
         windows++;expected++;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Zählt den Aufruf und schließt Hilfe und Fenster.
+        // Der Weg der Spielenden in die Betriebsübersicht: Taste des Betriebs, dann F1. Bisher erklärte F1 dort den Arbeitsplan.
+        KeyPress(Shortcut("farm"));yield return 0;  // ↳ Standardmäßig K, wie „Betrieb“ in der Kopfzeile.
+        Must(Panel=="farm"&&Ui.HasAction("Hühnerstall planen   ·   96,00 €"),"Betrieb über die Taste");  // ↳ Das Fenster ist offen, auf dem Neustart mit den Bauplänen ohne Gebäude.
+        KeyPress(Key.F1);yield return 0;  // ↳ F1 im Fenster „Dein Betrieb“.
+        Must(Panel=="farm"&&Ui.GuideTopic=="farm"&&Ui.HasAction("Werkzeug öffnen"),"F1 im Betrieb · "+Ui.GuideTopic);  // ↳ Das Thema der Übersicht mit dem Sprung zurück ins Fenster.
+        windows++;expected++;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Zählt den Aufruf und schließt Hilfe und Fenster.
         foreach(string issue in states)GD.Print("PRÜFEN ",issue);  // ↳ Verarbeitet jedes issue aus states
         Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");  // ↳ Prüft „Unvollständige Hilfeziele“
         // Die Regelprüfung lief in jedem Bild mit: Keine Hilfeansicht hat in beiden Schrift- und Fenstergrößen einen Befund,
@@ -182,6 +188,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen.
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
         GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, ",  // ↳ Nennt die geprüften Fenster.
-            "Bodenarten und Ortsentwicklung öffnet das Thema des Fensters · ",windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet");  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
+            "Bodenarten, Ortsentwicklung und Betrieb öffnet das Thema des Fensters · ",windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet");  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
     }  // ↳ Ende von FullHelp
 }  // ↳ Ende von Main
