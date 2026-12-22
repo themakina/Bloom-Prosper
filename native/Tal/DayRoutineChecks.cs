@@ -64,7 +64,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Tagesablauf d
         Until(600,"Vormittag am Ruhetag");yield return 0;yield return 0;  // ↳ Zehn Uhr.
         Must(V.StallHours()==null&&World.DailyStallNode==null&&V.PlanLine(5).StartsWith("Heute Ruhetag",StringComparison.Ordinal),"Ruhetag ohne Stand · "+V.PlanLine(5));  // ↳ Kein Stand, Ruhetag genannt.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln im Tagesablauf · "+string.Join(" | ",Ui.FaceIssues.Skip(issues)));  // ↳ Keine neuen Befunde.
-        GD.Print($"OK TAGESABLAUF · Leons Stand {Hm(hours.From)} bis {Hm(hours.To)} im Bild und danach abgebaut, Jonas mit Korb auf der Mehlrunde, „{now}“, Personenkarte „{card}“, Hausansicht bei Leon, Jonas und Hanna, Ruhetag ohne Stand, {regions} Flächen ohne Überlagerung");  // ↳ Ergebnis der Probe.
+        GD.Print($"OK TAGESABLAUF IM BILD · Leons Stand {Hm(hours.From)} bis {Hm(hours.To)} im Bild und danach abgebaut, Jonas mit Korb auf der Mehlrunde, „{now}“, Personenkarte „{card}“, Hausansicht bei Leon, Jonas und Hanna, Ruhetag ohne Stand, {regions} Flächen ohne Überlagerung");  // ↳ Ergebnis der Probe.
         static string Hm(int minute)=>$"{minute/60}:{minute%60:00}";  // ↳ Uhrzeit wie im Spiel.
     }  // ↳ Ende von DayRoutineChecks
 }  // ↳ Ende von Main
