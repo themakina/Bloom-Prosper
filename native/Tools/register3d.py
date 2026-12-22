@@ -1711,7 +1711,7 @@ PROBE_TYPES.update(Schlauchwagenkern="Kern", Schlauchwagenspiel="Spiel")  # ↳ 
 EVIDENCE.update(Schlauchwagenkern="Schlauchweg, Kauf, Reichweite am Hof, Füllung am Beet, Garten- und Morgenrunde, Frost, Laden und Gegenproben im Linux-Kern", Schlauchwagenspiel="Brunnenkarte, Fenster, Liste, Kauf, Füllung am Beet, Hofsuche und Frosttag im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 # BP-093.01: Streifzug ins Umland. Kern, Preisschutz und Fenster stammen aus demselben vollständigen Linux-Lauf.
-LOG.update(Umlandkern="Umland-Linux", Umlandspiel="Umland-Linux")  # ↳ Beide Belegarten gehören zum Lauf des Umlands.
+LOG.update(Umlandkern="Sammlung11-Linux", Umlandspiel="Sammlung11-Linux")  # ↳ Beide Belegarten gehören zum Lauf des Umlands.
 PROBE_TYPES.update(Umlandkern="Kern", Umlandspiel="Spiel")  # ↳ Trennt Funde, Abrechnung, Preisschutz und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Umlandkern="Katalog, Wanderweg, Talwald und Talbach mit Speichern unterwegs, Tageskarte im Haushaltsbuch, Verkauf am Dorfmarkt, vier Jahreszeiten, Sperren, Altstand, Preisschutz und Gegenproben im Linux-Kern", Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte im Linux-Client")  # ↳ Beschreibt die belegte Wirkung.
 
@@ -1769,15 +1769,15 @@ EVIDENCE.update(Gartenfensterspiel="Gießkanne mit Erklärung je Gießmenge beim
 
 # BP-046.03, BP-035.05 und BP-035.18: Runder Pinsel für Mähen, Abtragen und Rasensaat im Zehn-Zentimeter-Raster.
 # Kern, Pinselproben und die Zusatzprobe Regenmorgen stammen aus demselben vollständigen Linux-Lauf.
-LOG.update(Maehspurkern="Rasenpinsel-Linux", Maehspurspiel="Rasenpinsel-Linux")  # ↳ Beide Belege gehören zum Lauf des runden Pinsels.
-LOG.update(Rasenkern="Rasenpinsel-Linux", Rasenspiel="Rasenpinsel-Linux")  # ↳ Abtragen und Ansaat malen seit diesem Lauf mit derselben runden Spitze.
+LOG.update(Maehspurkern="Sammlung11-Linux", Maehspurspiel="Sammlung11-Linux")  # ↳ Beide Belege gehören zum Lauf des runden Pinsels.
+LOG.update(Rasenkern="Sammlung11-Linux", Rasenspiel="Sammlung11-Linux")  # ↳ Abtragen und Ansaat malen seit diesem Lauf mit derselben runden Spitze.
 PROBE_TYPES.update(Maehspurkern="Kern", Maehspurspiel="Spiel")  # ↳ Trennt Flächenrechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Maehspurkern="Kreisflächen Ø 1 bis 9 m in Zehntelmetern, gleiche Spur in beide Richtungen, Vorschau gleich Auftrag, Anteile je Meter, Arbeitszeit aus der Fläche, ungültiger Anteil, Laden, anteiliger Schnitt und ganze Meter wie bisher im Linux-Kern", Maehspurspiel="Runder Pinsel mit Fläche neben der Pinselgröße, Radierer, Blühsaum, getrennte Striche über echte Mausereignisse, Rücknahme, Auftrag mit gleicher Fläche und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Proben.
 EVIDENCE.update(Rasenkern="Grasnarbe abgetragen und nach sechs Nächten kahl, Spielrasen nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat, Keimen bis zur geschlossenen Narbe, Tritt, Licht und dunkle Stellen, runde Spur Ø 3 m mit Mehrheit je Meter, Grenze 1.024 m² im Linux-Kern", Rasenspiel="Runder Wiesenpinsel mit Abtragen und Spielrasen über Mehr → Rasen mähen, Spur beim Wechsel der Betriebsart, Preis vor dem Klick, nach Laden gleich im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
 
 # BP-040.04: Das Zonenfenster warnt vor dem Säen, wenn Kohl auf Beeten der Auswahl in eine laufende Kohlpause fiele.
 # Die Spielprobe der Kohlpause prüft das Zonenfenster mit, die Kernprobe der Zone die gemeinsame Warnung vor und nach dem Auftrag.
-LOG.update(Kohlpausespiel="Kohlpause-Zonenfenster-Linux", Kohlpausezonenkern="Kohlpause-Zonenfenster-Linux")  # ↳ Bindet beide erweiterten Proben an den Lauf mit der Warnung im Zonenfenster.
+LOG.update(Kohlpausespiel="Sammlung11-Linux", Kohlpausezonenkern="Sammlung11-Linux")  # ↳ Bindet beide erweiterten Proben an den Lauf mit der Warnung im Zonenfenster.
 EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Zonenfenster mit Warnung unter der Saatwahl nur für das Beet in der Pause, tiefer gerückter Speichertaste und demselben Hinweis an Aussäen, Radieschen ohne Warnung, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe", Kohlpausezonenkern="Brokkoli über eine gespeicherte Zone auf ein Beet mit und ein Beet ohne Kohlpause gesät. Die Warnung vor dem Auftrag und die Meldung danach nennen nur das Beet mit Pause, Salat und besäte Beete bleiben ohne Warnung, Abzug nur dort, Laden.")  # ↳ Beschreibt, was die Proben belegen.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map

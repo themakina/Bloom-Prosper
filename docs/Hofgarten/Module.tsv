@@ -714,7 +714,7 @@ native/TalTests/MasterTests.cs	Kerntest	BP-094 BP-007 BP-090	13	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024 BP-115 BP-042	14	–
 native/TalTests/OrchardTests.cs	Kerntest	BP-034	7	–
-native/TalTests/OutskirtsTests.cs	Kerntest	BP-093 BP-047 BP-063 BP-066 BP-068	7	–
+native/TalTests/OutskirtsTests.cs	Kerntest	BP-093 BP-047 BP-063 BP-066 BP-068	8	–
 native/TalTests/OverviewTests.cs	Kerntest	BP-106 BP-071 BP-025	13	–
 native/TalTests/PaletteTests.cs	Kerntest	BP-130	2	–
 native/TalTests/PastureTests.cs	Kerntest	BP-052 BP-054 BP-048 BP-053	21	–
