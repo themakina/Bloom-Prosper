@@ -99,7 +99,7 @@ Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes
 
 ## Hilfe und Tastenkürzel
 
-**F1 → Begriffe** erklärt Fachwörter und führt dich über Querverweise zum passenden Menü. **In Entwicklung auf main** · F1 erklärt auch Talgeschichte, Dorfkalender, Freunde im Dorf, Börse im Tal, Nachbarhöfe am Markt und den Streifzug ins Umland mit eigener Anleitung. Im **Hofrat** siehst du, wie dringend ein Hinweis ist und was ihn ausgelöst hat. Springe von dort zum betroffenen Ziel. Du kannst einzelne Kategorien wählen und ausgeblendete Hinweise wieder anzeigen.
+**F1 → Begriffe** erklärt Fachwörter und führt dich über Querverweise zum passenden Menü. **In Entwicklung auf main** · F1 erklärt auch Talgeschichte, Dorfkalender, Freunde im Dorf, Börse im Tal, Nachbarhöfe am Markt, den Streifzug ins Umland, die Mischkultur, die Sitzplatzberatung, die Wetterstation, die Regenmesser, die Bodenarten und die Ortsentwicklung mit eigener Anleitung. Im **Hofrat** siehst du, wie dringend ein Hinweis ist und was ihn ausgelöst hat. Springe von dort zum betroffenen Ziel. Du kannst einzelne Kategorien wählen und ausgeblendete Hinweise wieder anzeigen.
 
 Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schloss kennzeichnet gesperrte Aktionen. [Schaltflächen lesen](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen)
 

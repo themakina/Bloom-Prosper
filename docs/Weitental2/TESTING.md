@@ -1,5 +1,39 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## F1 erklärt Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung
+
+[Spielcode 421a9858963b](https://github.com/themakina/Bloom-Prosper/commit/421a9858963b691aaa639fcc0c14ba50512cfd926d83aef4cb50c3e05edf6667) · [Prüfstand 6bc486fe6117](https://github.com/themakina/Bloom-Prosper/commit/6bc486fe61179844335ff8648bb1d12e347531fc28d454c05c8497193db8cf0a) · [Vollständiger Prüflauf unter Linux](Tests31/Hilfe-Wetter-Boden-Viertel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hilfe-Wetter-Boden-Viertel-Linux.txt 'F1 in Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. F1 und das Hilfeband erklärten in der **Wetterstation** und bei den **Regenmessern** bisher den Talboten, in den **Bodenarten** das Gießen und in der **Ortsentwicklung** die Dorfanfragen. Jedes der vier Fenster hat jetzt ein eigenes Thema in `Wegweiser.psv` mit den Schritten aus dem Fenster und seinen Grenzen. Unter **Möglichkeiten am Hof** öffnen **Wetter am Hof messen**, **Regenschatten messen**, **Boden der Beete vergleichen** und **Zuzug ins Marktviertel** die Fenster. Ohne eigenes Freilandbeet nennt der Eintrag der Bodenarten „Lege zuerst ein Beet im Freiland an.“ und führt wie bei der Mischkultur zur Beetplanung. Das Thema der Bodenarten heißt `bodenart`, weil `soil` im Wasserbuch die Salzbelastung erklärt.
+
+- **Kern.** `OK FENSTERHILFE` (`--fensterhilfe`) prüft Thema und Ziel von Wetterstation, Regenmessern und Ortsentwicklung auf der älteren Ortsanlage und dem neuen Hof, die Bodenarten auf einem Hof ohne Beet mit dem Sperrgrund und nach dem ersten Beet mit genau diesem Beet in der Liste. `OK WEGWEISER` (`--centre`) zählt 87 Anleitungen.
+- **Client.** `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe in alle zwölf Fenster mit eigenem Thema und drückt dort F1, auf dem Neustart führen Mischkultur und Bodenarten zur Beetplanung. Am frisch gegrabenen Beet öffnet der Eintrag die Bodenarten mit diesem Beet. `OK HILFEZIELE` zählt 174 Einstiege und 87 Anleitungen ohne Regelbefund. Die Proben der vier Fenster (`--tal-wetterstation`, `--tal-regenschatten`, `--tal-bentonit` und `--tal-halle`) drücken F1 im Fenster, das sie über ihren gewohnten Einstieg öffnen, und schließen mit Escape nur die Hilfe.
+- **Gegenproben.** Mit der alten Zuordnung in `GuideSheet.ContextTopic` scheitert `--tal-wetterstation` an „Hilfe zur Wetterstation · paper“ und `--tal-bentonit` an „Hilfe zu den Bodenarten · water“. Ohne die Sperre der Bodenarten scheitert die Kernprobe an „Bodenarten ohne Beet“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1362 OK-Zeilen mit demselben Markersatz wie [F1 erklärt Mischkultur und Sitzplatzberatung](#f1-erklärt-mischkultur-und-sitzplatzberatung) ohne dessen Zusatzprobe `--tal-regen`, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## F1 erklärt Mischkultur und Sitzplatzberatung
+
+[Spielcode 9364a26bd579](https://github.com/themakina/Bloom-Prosper/commit/9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf) · [Prüfstand a3930a5a2120](https://github.com/themakina/Bloom-Prosper/commit/a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a) · [Vollständiger Prüflauf unter Linux](Tests31/Hilfe-Mischkultur-Sitzplatz-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hilfe-Mischkultur-Sitzplatz-Linux.txt 'F1 erklärt Mischkultur und Sitzplatzberatung mit eigenem Hilfethema, Mischkultur aus der Hilfe nur mit leerem Beet, gesperrte Lagenwahl mit Grund (BP-136.01)' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. In der **Mischkultur** und in der **Sitzplatzberatung** öffneten F1 und das Hilfeband bisher die allgemeine Hilfe. Beide Fenster haben jetzt ein gleichnamiges Thema in `Wegweiser.psv` mit den Schritten aus dem Fenster und ihren Grenzen. Unter **Möglichkeiten am Hof** öffnet **Beet in Bereiche teilen** die Mischkultur am ersten leeren eigenen Beet. Ohne ein solches Beet nennt der Eintrag den Grund und führt zur Beetplanung. **Sitzplatz vorschlagen lassen** öffnet die Beratung wie **Sitzplatz gestalten** in der Bauplanung. Beim Rundgang durch die Hilfe fiel auf, dass **Vorige Lage** und **Weitere Lage** in der Beratung gesperrt ohne Grund dastanden. Jetzt nennen sie „Du siehst bereits die erste Lage.“ und „Die Beratung zeigt höchstens drei Lagen.“.
+
+- **Kern.** `OK FENSTERHILFE` (`--fensterhilfe`) prüft zusätzlich beide Themen, die Mischkultur auf einem Hof ohne Beet mit „Lege zuerst ein Beet an.“, am frisch gegrabenen Beet mit genau diesem Ziel und nach der Aussaat mit „Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.“ sowie die Sitzplatzberatung auf jedem Hof.
+- **Client.** `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe auch in die Sitzplatzberatung, auf Höfen ohne leeres Beet zur Beetplanung und an einem frisch gegrabenen Beet in die Mischkultur. F1 öffnet dort jeweils das Thema des Fensters. `OK HILFEZIELE` zählt 166 Einstiege und 83 Anleitungen ohne Regelbefund. `OK TERRASSENRÜCKWEG 3D` (`--tal-check --tal-freibau`) und `OK MISCHBEET` (`--tal-bench --tal-regen`) drücken F1 im Fenster, das sie über **Sitzplatz gestalten** und **Mischkultur** öffnen, und schließen mit Escape nur die Hilfe.
+- **Gegenproben.** Ohne die Zuordnung in `GuideSheet.ContextTopic` scheitert die Clientprobe an „F1 im Fenster retreat · basics“. Ohne die Sperre der Mischkultur scheitert die Kernprobe an „Hof ohne Beet“. Ohne Grund an den gesperrten Lagen scheitert sie an „retreat · leerer Grund · Vorige Lage“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1415 OK-Zeilen, davon 53 aus der Zusatzprobe `--tal-regen` mit `OK MISCHBEET`. Die übrigen 1362 tragen denselben Markersatz wie [Lernweg und Fensterhilfe auf dem Stand nach Sammellandung 17](#lernweg-und-fensterhilfe-auf-dem-stand-nach-sammellandung-17), sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe
 
 [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160) · [Prüfstand fcaf53b44576](https://github.com/themakina/Bloom-Prosper/commit/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung19-Linux.txt)

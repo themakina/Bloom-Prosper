@@ -65,6 +65,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um das Bentonit.
     public bool Clay(Cell p)=>p.Inside&&S.Bentonite?.Has(p.Index)==true;  // ↳ Nur behandelte Sandfelder.
     // Eigene Freilandfläche mit Gartenboden: Beet oder Teilfläche, kein Hochbeet, kein Gewächshaus.
     static bool GroundPlot(Site s)=>s is {Kind:"bed",Owner:0,Raised:false};  // ↳ Hochbeete haben eigene Erde.
+    // Gibt es mindestens eine Fläche für die Liste? Der Eintrag unter „Möglichkeiten am Hof“ führt sonst zur Beetplanung (BP-136.01).
+    public bool SoilPlotsExist=>S.Sites.Any(s=>GroundPlot(s)&&F.Find(s.Id)!=null);  // ↳ Dieselbe Auswahl wie SoilPlots, ohne Felder und Böden zu lesen.
     static string SoilWord(SoilKind k)=>k switch{SoilKind.Sand=>"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"};  // ↳ Name der Bodenart.
     // Felder einer Fläche im Tal.
     static List<Cell> PlotCells(Site s)=>s.Cells().Where(c=>c.Inside).Distinct().ToList();  // ↳ Ohne Felder außerhalb der Karte.
