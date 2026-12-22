@@ -1848,6 +1848,14 @@ EVIDENCE.update(Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl
                 Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage",  # ↳ Ergänzt die Einzahl.
                 Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl und kurze Platzhalter auf Stufe Fremd im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Ergänzt die Platzhalter.
 
+# BP-093.04: Talhang als dritter Ort im Umland mit vier Funden, vier Gläsern der Hofküche und drei Orten der Geschichte.
+# Kern, Wildküche, Geschichte und Spielprobe des Umlands prüfen den Hang mit, darum stehen alle vier Arten auf dem Lauf des Talhangs.
+LOG.update(Umlandkern="Talhang-Linux", Wildkuechekern="Talhang-Linux", Regionkern="Talhang-Linux", Umlandspiel="Talhang-Linux")  # ↳ Ein Lauf für Funde, Gläser, Orte und Fenster.
+EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach und Talhang mit Speichern unterwegs, Tageskarte im Haushaltsbuch, Verkauf am Dorfmarkt, vier Jahreszeiten an Wald und Hang, Sperren, Altstand, Preisschutz mit drei Orten und Gegenproben im Linux-Kern",  # ↳ Der Kern prüft jetzt drei Orte.
+                Wildkuechekern="Acht Gläser aus den Funden von Talwald und Talhang in vier Jahreszeiten angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Katalog, Schauklasse, Ressourcenregister, Altstand mit Tagespreisen und Testnachweis je Katalogkarte im Linux-Kern",  # ↳ Vier Gläser vom Hang kommen hinzu.
+                Regionkern="Elf Orte mit Startprüfung und Hinweisen, feste Folge von Streifzügen über alle vier Jahreszeiten mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, vier Stufen der Heimatkunde, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Drei Orte am Hang kommen hinzu.
+                Umlandspiel="Hofsuche, Fenster mit drei Orten, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Talhang mit Löwenzahn, Reiter Geschichte vor und nach drei Orten mit Wahl, Hofchronik mit Filter Heimatkunde, Hofpost und Hofsuche, Hofküche planen, Reiter Umland mit vier Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch den Hang.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

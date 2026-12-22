@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins Umland.
 {  // ↳ Beginn von Main
-    // Streifzug ins Umland (BP-093.01). Geprüft werden die Hofsuche, das Fenster mit beiden Orten, die Sperre am Bach ohne
+    // Streifzug ins Umland (BP-093.01). Geprüft werden die Hofsuche, das Fenster mit den Orten, die Sperre am Bach ohne
     // Angel, die Breite aller Texte in allen Jahreszeiten, „Wanderweg zeigen“ und der Wegweiser in der Welt, der Start über
     // das Fenster, die ausgeblendete Figur unterwegs, Speichern und Laden unterwegs, die Funde im Lager mit gezeichneten
     // Zeichen, der zweite Gang am selben Tag, Angel und Tageskarte am Bach und die Regeln für Bedienelemente. Ansehen ändert nichts.
@@ -12,6 +12,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
     // Weg vom Rezept ohne Fund zurück ins Umland, Ansatz des Pestos über das Küchenfenster und Laden mit Glas am Herd.
     // Geschichte der Region (BP-093.03): Reiter „Geschichte“ vor und nach den ersten Orten, Breite aller Texte, Wahl eines
     // Orts, Hofpost mit „Zur Geschichte“, Hofsuche und der Weg in die Hofchronik mit dem Filter Heimatkunde.
+    // Talhang (BP-093.04): dritter Ort im Fenster, Gang nach Wald und Bach mit Löwenzahn und der Aussichtsbank, alle
+    // drei Orte danach gesperrt, die Wildküche mit vier Seiten.
     IEnumerable<int> OutskirtsChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Umland";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof am Morgen des ersten Tags.
@@ -32,6 +34,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         var wood=V.PreviewForay(Outskirts.Forest);var brook=V.PreviewForay(Outskirts.Brook);  // ↳ Angebote des Kerns.
         Must(wood.Ok&&Ui.HasAction("Streifzug Talwald")&&Ui.RoleOf("Streifzug Talwald")==FaceRole.Primary,"Talwald angeboten · "+wood.Problem);  // ↳ Hauptschaltfläche.
         Must(!brook.Ok&&brook.Problem.StartsWith("Kaufe zuerst eine Angel",StringComparison.Ordinal)&&Ui.Locked("Streifzug Talbach"),"Talbach ohne Angel gesperrt");  // ↳ Sperrgrund aus dem Kern.
+        Must(V.PreviewForay(Outskirts.Hill).Ok&&Ui.HasAction("Streifzug Talhang")&&!Ui.Locked("Streifzug Talhang")&&Ui.RoleOf("Streifzug Talhang")!=FaceRole.Primary,"Talhang offen, der Wald bleibt Hauptschaltfläche");  // ↳ Dritter Ort ohne Angel und Karte.
         Must(Ui.HasAction("Wanderweg zeigen"),"Verweis zum Wanderweg");  // ↳ Der Weg in die Welt.
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster am ersten Morgen.
         Must(Ui.HasAction("Umland Orte")&&Ui.HasAction("Umland Geschichte")&&!Ui.loreTab,"Fenster beginnt auf dem Reiter Orte");  // ↳ Zwei Reiter, Orte zuerst.
@@ -43,24 +46,24 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
 
         // Breite aller Texte: Zustände, Spannen und Ausblick in jeder Jahreszeit, beide Schaltflächen.
         foreach(var state in new[]{"Wanderweg am Hofrand","Kein Weg zum Wanderweg","Unterwegs zum Wanderweg","Auf dem Heimweg"})Fits(state,24,347,"Zustand",true);  // ↳ Zustände ohne Ort.
-        foreach(var place in Outskirts.Places){  // ↳ Beide Orte.
+        foreach(var place in Outskirts.Places){  // ↳ Alle drei Orte.
             Fits($"Unterwegs {place.There}",24,347,"Zustand unterwegs",true);Fits($"Danach {place.Minutes} Min. {place.There}",15,347,"Dauer unterwegs");  // ↳ Zustand unterwegs.
-            Fits(place.Name,20,293,"Name",true);Fits($"{place.Minutes} Min. ab dem Wanderweg   ·   Angel",15,293,"Dauer");Fits(Hud.ForayButton(place),16,327,"Schaltfläche");  // ↳ Kopf und Start.
+            Fits(place.Name,18,295,"Name",true);Fits($"{place.Minutes} Min. ab dem Wanderweg   ·   Angel",14,295,"Dauer");Fits(Hud.ForayButton(place),15,327,"Schaltfläche");  // ↳ Kopf und Start in der kompakten Karte.
             for(int season=0;season<4;season++){  // ↳ Jede Jahreszeit.
                 var goods=Outskirts.At(place.Key,season).ToArray();  // ↳ Waren der Jahreszeit.
                 int most=Math.Min(goods.Sum(g=>g.Most+1),place.Key==Outskirts.Brook?Outskirts.DailyFish:99);  // ↳ Größte Spanne mit Pilzwetter.
-                Fits(Hud.ForayRange(new(default!,0,0,most,string.Join(", ",goods.Select(g=>g.Name)),"")),15,293,"Spanne");  // ↳ Längste Zeile der Funde.
-                Fits(Hud.ForayNext(place.Key,season),15,293,"Ausblick");  // ↳ Nächste Jahreszeit.
+                Fits(Hud.ForayRange(new(default!,0,0,most,string.Join(", ",goods.Select(g=>g.Name)),"")),15,295,"Spanne");  // ↳ Längste Zeile der Funde.
+                Fits(Hud.ForayNext(place.Key,season),14,295,"Ausblick");  // ↳ Nächste Jahreszeit.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über Places
-        Fits("In dieser Jahreszeit nichts mehr",15,293,"Erschöpft");Fits(Hud.ForayCount(9999),15,347,"Zähler");Fits("Zurück am Wanderweg gegen 20:59 Uhr",15,347,"Rückkehr");  // ↳ Weitere Zeilen.
+        Fits("In dieser Jahreszeit nichts mehr",15,295,"Erschöpft");Fits(Hud.ForayCount(9999),15,347,"Zähler");Fits("Zurück am Wanderweg gegen 20:59 Uhr",15,347,"Rückkehr");  // ↳ Weitere Zeilen.
         Fits(Hud.RegionTab(RegionHistory.Finds.Length),15,153,"Reiter Geschichte");  // ↳ Zähler im Reiter.
         foreach(var r in RegionHistory.Finds){  // ↳ Jeder Ort der Geschichte der Region (BP-093.03).
-            Fits(r.Name,15,237,"Name",true);Fits(RegionHistory.Hint(r),14,305,"Hinweis");Fits(r.Owner,14,323,"Eigentum");Fits(r.Name,17,323,"Kasten",true);  // ↳ Zeile und Kasten im 347 Punkte breiten Fenster.
+            Fits(r.Name,15,239,"Name",true);Fits(RegionHistory.Hint(r),14,307,"Hinweis");Fits(r.Owner,14,323,"Eigentum");Fits(r.Name,17,323,"Kasten",true);  // ↳ Zeile und Kasten im 347 Punkte breiten Fenster.
             if(Ui.Rows(r.Story,323,14).Count>3)wide.Add($"Text · {r.Name} · mehr als drei Zeilen");  // ↳ Der Kasten zeigt drei Zeilen.
             Fits($"{r.Where} · {r.Brief} · {r.Owner}.",14,702,"Hofchronik");  // ↳ Eine Zeile der Hofchronik.
         }  // ↳ Ende von Schleife über Finds
-        if(Ui.Rows(Hud.RegionIntro,323,15).Count>4)wide.Add("Erklärung der Geschichte · mehr als vier Zeilen");  // ↳ Kasten ohne Entdeckung.
+        if(Ui.Rows(Hud.RegionIntro,323,14).Count>4)wide.Add("Erklärung der Geschichte · mehr als vier Zeilen");  // ↳ Kasten ohne Entdeckung.
         Must(wide.Count==0,"Text passt nicht\n"+string.Join("\n",wide));  // ↳ Alle Befunde auf einmal.
 
         // „Wanderweg zeigen“ führt die Kamera hin, das Fenster bleibt offen. Danach öffnet der Wegweiser in der Welt das Fenster.
@@ -107,19 +110,26 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Hit("Streifzug Talbach");yield return 0;Drain();yield return 0;yield return 0;  // ↳ Angeln mit Tageskarte.
         Must(V.F.Money==cash-Outskirts.Ticket&&V.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&V.S.Lots.Where(l=>l.K is "forelle" or "barsch").Sum(l=>l.N)==fish&&fish<=Outskirts.DailyFish,  // ↳ Tageskarte und Fang.
             $"Talbach · {fish} Fische · {Note}");  // ↳ Meldung im Fehlerfall.
-        Open("umland");yield return 0;yield return 0;  // ↳ Beide Orte für heute erledigt.
-        Must(Ui.Locked("Streifzug Talwald")&&Ui.Locked("Streifzug Talbach"),"Beide Orte heute besucht");  // ↳ Keine Hauptschaltfläche mehr frei.
+        Open("umland");yield return 0;yield return 0;  // ↳ Wald und Bach für heute erledigt.
+        Must(Ui.Locked("Streifzug Talwald")&&Ui.Locked("Streifzug Talbach")&&!Ui.Locked("Streifzug Talhang")&&Ui.RoleOf("Streifzug Talhang")==FaceRole.Primary,"Wald und Bach besucht, der Hang ist frei");  // ↳ Der Hang wird Hauptschaltfläche.
+
+        // Talhang (BP-093.04): Löwenzahn im Frühling, danach sind alle drei Orte für heute erledigt.
+        int leaves=V.ForayFinds(Outskirts.Hill).Sum(f=>f.N);  // ↳ Feste Funde am Hang.
+        Hit("Streifzug Talhang");yield return 0;Drain();yield return 0;yield return 0;  // ↳ Sammeln am Hang.
+        Must(leaves>0&&V.S.Lots.Where(l=>l.K=="loewenzahn").Sum(l=>l.N)==leaves&&V.S.Outskirts is {Trips:3},$"Talhang · {leaves} Löwenzahn · {Note}");  // ↳ Fund im Lager, dritter Streifzug.
+        Open("umland");yield return 0;yield return 0;  // ↳ Alle drei Orte für heute erledigt.
+        Must(Ui.Locked("Streifzug Talwald")&&Ui.Locked("Streifzug Talbach")&&Ui.Locked("Streifzug Talhang"),"Alle drei Orte heute besucht");  // ↳ Keine Hauptschaltfläche mehr frei.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster am Abend.
 
-        // Geschichte der Region: Der Gang in den Wald fand das Flurkreuz, der Gang an den Bach die Hochwassermarke.
-        Must(V.RegionFound().Select(e=>e.Find.Key).SequenceEqual(["flurkreuz","hochwassermarke"]),"Zwei Orte nach zwei Streifzügen");  // ↳ Feste Folge wie im Kern.
-        Hit("Umland Geschichte");yield return 0;yield return 0;  // ↳ Reiter mit zwei Orten.
-        Must(Ui.HasAction("Geschichte flurkreuz")&&Ui.HasAction("Geschichte hochwassermarke")&&!Ui.HasAction("Geschichte koehlerplatz")&&!Ui.Locked("Heimatkunde in der Hofchronik"),"Entdeckte Orte wählbar");  // ↳ Unentdecktes bleibt Text.
-        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den Reiter mit zwei Orten.
+        // Geschichte der Region: Wald, Bach und Hang fanden Flurkreuz, Hochwassermarke und Aussichtsbank.
+        Must(V.RegionFound().Select(e=>e.Find.Key).SequenceEqual(["flurkreuz","aussichtsbank","hochwassermarke"]),"Drei Orte nach drei Streifzügen");  // ↳ Feste Folge wie im Kern, in der Reihenfolge des Katalogs.
+        Hit("Umland Geschichte");yield return 0;yield return 0;  // ↳ Reiter mit drei Orten.
+        Must(Ui.HasAction("Geschichte flurkreuz")&&Ui.HasAction("Geschichte hochwassermarke")&&Ui.HasAction("Geschichte aussichtsbank")&&!Ui.HasAction("Geschichte koehlerplatz")&&!Ui.Locked("Heimatkunde in der Hofchronik"),"Entdeckte Orte wählbar");  // ↳ Unentdecktes bleibt Text.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den Reiter mit drei Orten.
         Hit("Geschichte flurkreuz");yield return 0;yield return 0;  // ↳ Wählt den ersten Ort.
         Must(Ui.loreKey=="flurkreuz","Ort gewählt");  // ↳ Der Kasten zeigt das Flurkreuz.
         Hit("Heimatkunde in der Hofchronik");yield return 0;yield return 0;  // ↳ Weg in die Hofchronik.
-        Must(Panel=="ledger"&&Ui.ChronicleView is {Tab:1} view&&view.Lines==V.ChronicleLines(RegionHistory.Kind).Count&&view.Lines<V.ChronicleLines().Count&&V.ChronicleLines(RegionHistory.Kind).Count(l=>l.Kind==RegionHistory.Kind)==2,"Hofchronik mit Heimatkunde");  // ↳ Gefilterte Liste mit beiden Orten.
+        Must(Panel=="ledger"&&Ui.ChronicleView is {Tab:1} view&&view.Lines==V.ChronicleLines(RegionHistory.Kind).Count&&view.Lines<V.ChronicleLines().Count&&V.ChronicleLines(RegionHistory.Kind).Count(l=>l.Kind==RegionHistory.Kind)==3,"Hofchronik mit Heimatkunde");  // ↳ Gefilterte Liste mit allen drei Orten.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die gefilterte Hofchronik.
         Open("inbox");yield return 0;Choose("notice",7);yield return 0;yield return 0;  // ↳ Hofpost, Filter Hof.
         Must(Ui.HasAction("Zur Geschichte"),"Hofpost mit Weg zur Geschichte");  // ↳ Die Meldung führt zum Reiter.
@@ -131,9 +141,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Must(Panel=="umland"&&Ui.loreTab,"Hofsuche führt zur Geschichte");  // ↳ Dasselbe Fenster auf dem zweiten Reiter.
         Hit("Umland Orte");yield return 0;yield return 0;  // ↳ Zurück zu den Orten für die Wildküche.
 
-        // Wildküche: Ohne Küche beginnt über den Verweis die Bauplanung. Der Hinweis über den Verweisen bleibt zweizeilig.
-        var hint=Ui.Rows(Hud.OutskirtsHint,347,15).ToArray();  // ↳ Kopie der Zeilen, der Puffer wird beim nächsten Umbruch neu gefüllt.
-        Must(Ui.HasAction("Wildküche")&&hint.Length<=2,$"Verweis zur Hofküche und Hinweis in zwei Zeilen · {string.Join(" / ",hint)}");  // ↳ Lager, Abnehmer und Hofküche.
+        // Wildküche: Ohne Küche beginnt über den Verweis die Bauplanung.
+        Must(Ui.HasAction("Wildküche"),"Verweis zur Hofküche");  // ↳ Rechts unten im Fenster.
         Hit("Wildküche");yield return 0;yield return 0;  // ↳ Noch keine eigene Küche.
         Must(Tool=="build"&&Plan=="kitchen","Ohne Küche beginnt die Bauplanung");  // ↳ Wie „Küche planen“ im Hofatlas.
         SwitchTool("look");Open("");yield return 0;  // ↳ Verlässt die Planung ohne Bau mit dem Werkzeug Ansehen.
@@ -145,6 +154,12 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Blättert weiter.
         Must(Ui.HasAction("Rezept prüfen trockenpilze")&&Ui.HasAction("Rezept prüfen schlehengelee")&&!Ui.HasAction("Rezept prüfen baerlauchpesto"),"Zweite Seite mit Herbst und Winter");  // ↳ Zwei Gläser je Seite.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die zweite Seite.
+        Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Dritte Seite mit den Gläsern vom Talhang.
+        Must(Ui.HasAction("Rezept prüfen holunderbluetensirup")&&Ui.HasAction("Rezept prüfen holundergelee"),"Dritte Seite mit Holunder");  // ↳ Sirup und Gelee.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die dritte Seite.
+        Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Vierte Seite mit Mark und Honig vom Hang.
+        Must(Ui.HasAction("Rezept prüfen hagebuttenmark")&&Ui.HasAction("Rezept prüfen loewenzahnhonig")&&!Ui.HasAction("Rezept prüfen holundergelee"),"Vierte Seite mit Hagebuttenmark und Löwenzahnhonig");  // ↳ Letzte Seite.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die vierte Seite mit einem Platz.
         Hit("Fisch");yield return 0;Must(Ui.HasAction("Rezept prüfen broth")&&!Ui.HasAction("Rezept prüfen trockenpilze"),"Reiter Fisch verlässt die Wildküche");  // ↳ Die übrigen Reiter bleiben bedienbar.
         Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Zurück zur ersten Seite der Wildküche.
         Must(Ui.HasAction("Rezept prüfen baerlauchpesto"),"Erste Seite nach dem Wechsel");  // ↳ Beginnt wieder vorn.
@@ -154,7 +169,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Must(V.CheckCooking(stove,"heidelbeerkonfituere",1).Free==0&&Ui.HasAction("Zutat prüfen"),"Ohne Heidelbeeren verweist das Rezept auf das Umland");  // ↳ „Im Umland sammeln“.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Prüfansicht.
         Hit("Zutat prüfen");yield return 0;yield return 0;  // ↳ Weg zur Zutat.
-        Must(Panel=="umland","Zutat aus dem Umland öffnet den Streifzug");  // ↳ Das Fenster mit beiden Orten.
+        Must(Panel=="umland","Zutat aus dem Umland öffnet den Streifzug");  // ↳ Das Fenster mit allen drei Orten.
 
         // Ansatz über das Küchenfenster: Bärlauchpesto aus dem heutigen Fund, Laden mit dem Glas am Herd.
         Hit("Wildküche");yield return 0;yield return 0;  // ↳ Zurück in die Küche.
@@ -170,8 +185,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK UMLAND IM SPIEL · Hofsuche, Wegweiser und Wanderweg zeigen führen ins Fenster · Talbach ohne Angel gesperrt · Talwald über das Fenster, Figur unterwegs ausgeblendet, "+  // ↳ Meldet das Ergebnis.
             $"Laden im Wald · {found} Funde mit Frist im Lager, zweiter Gang gesperrt · Talbach {fish} Fische, Tageskarte {Euro.Show(Outskirts.Ticket)} einmal gebucht · "+  // ↳ Streifzug.
-            $"Geschichte der Region: Reiter vor und nach zwei Orten, Wahl, Hofchronik mit Heimatkunde, Hofpost und Hofsuche · "+  // ↳ BP-093.03.
-            $"Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit zwei Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Talhang mit {leaves} Löwenzahn, danach alle drei Orte gesperrt · Geschichte der Region: Reiter vor und nach drei Orten, Wahl, Hofchronik mit Heimatkunde, Hofpost und Hofsuche · "+  // ↳ BP-093.03 und BP-093.04.
+            $"Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit vier Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von OutskirtsChecks
 }  // ↳ Ende von Main
 

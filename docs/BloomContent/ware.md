@@ -457,6 +457,50 @@ ware.barsch · Frischware · Katalogisiert · Datenstruktur vollständig · Simu
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · barsch · native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
 
+<a id="ware.loewenzahn"></a>
+## Löwenzahn
+
+ware.loewenzahn · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2,20 € Grundpreis. Junge Blätter vom Südhang für Salat und Suppe. Im Frühling, zwei Tage frisch.
+
+**Siehe auch** [Löwenzahn](flora.md#fl-120) · [Emil](firma.md#firma.inn) · [Lotte](firma.md#firma.market) · [Löwenzahnhonig](rezept.md#rezept.loewenzahnhonig)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · loewenzahn · native/TalTests/OutskirtsTests.cs · Streifzug Löwenzahn
+
+<a id="ware.holunderbluete"></a>
+## Holunderblüten
+
+ware.holunderbluete · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+3,60 € Grundpreis. Doldenblüten vom Holunder am Heckenrand. Im Sommer, zwei Tage frisch.
+
+**Siehe auch** [Holunder](flora.md#fl-082) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market) · [Holunderblütensirup](rezept.md#rezept.holunderbluetensirup)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · holunderbluete · native/TalTests/OutskirtsTests.cs · Streifzug Holunderblüten
+
+<a id="ware.holunderbeere"></a>
+## Holunderbeeren
+
+ware.holunderbeere · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+3,90 € Grundpreis. Schwarze Beeren vom Holunder, nur gekocht genießbar. Im Herbst, drei Tage frisch.
+
+**Siehe auch** [Holunder](flora.md#fl-082) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market) · [Holundergelee](rezept.md#rezept.holundergelee)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · holunderbeere · native/TalTests/OutskirtsTests.cs · Streifzug Holunderbeeren
+
+<a id="ware.hagebutte"></a>
+## Hagebutten
+
+ware.hagebutte · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+3,20 € Grundpreis. Nach dem Frost von den Wildrosen gepflückt, weich und süßlich. Im Winter, zehn Tage haltbar.
+
+**Siehe auch** [Hagebutte](flora.md#fl-074) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market) · [Hagebuttenmark](rezept.md#rezept.hagebuttenmark)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · hagebutte · native/TalTests/OutskirtsTests.cs · Streifzug Hagebutten
+
 <a id="ware.baerlauchpesto"></a>
 ## Bärlauchpesto
 
@@ -500,6 +544,50 @@ ware.schlehengelee · Küchenware · Katalogisiert · Datenstruktur vollständig
 **Siehe auch** [Schlehengelee](rezept.md#rezept.schlehengelee) · [Lotte](firma.md#firma.market)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · schlehengelee · native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee
+
+<a id="ware.holunderbluetensirup"></a>
+## Holunderblütensirup
+
+ware.holunderbluetensirup · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+14,90 € Grundpreis. Zwei Körbchen Holunderblüten mit Zitrone und Zucker angesetzt. Zwei Monate haltbar.
+
+**Siehe auch** [Holunderblütensirup](rezept.md#rezept.holunderbluetensirup) · [Mila](firma.md#firma.cafe)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · holunderbluetensirup · native/TalTests/OutskirtsTests.cs · Wildküche Holunderblütensirup
+
+<a id="ware.holundergelee"></a>
+## Holundergelee
+
+ware.holundergelee · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+16,40 € Grundpreis. Zwei Schalen Holunderbeeren entsaftet, aufgekocht und mit Zucker geliert. Sechs Wochen haltbar.
+
+**Siehe auch** [Holundergelee](rezept.md#rezept.holundergelee) · [Johann](firma.md#firma.mill)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · holundergelee · native/TalTests/OutskirtsTests.cs · Wildküche Holundergelee
+
+<a id="ware.hagebuttenmark"></a>
+## Hagebuttenmark
+
+ware.hagebuttenmark · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+18,40 € Grundpreis. Drei Schalen Hagebutten weich gekocht und durchs Sieb gestrichen. Zwei Monate haltbar.
+
+**Siehe auch** [Hagebuttenmark](rezept.md#rezept.hagebuttenmark) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · hagebuttenmark · native/TalTests/OutskirtsTests.cs · Wildküche Hagebuttenmark
+
+<a id="ware.loewenzahnhonig"></a>
+## Löwenzahnhonig
+
+ware.loewenzahnhonig · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+15,90 € Grundpreis. Drei Bund Löwenzahn, die Blüten mit Zucker und Zitrone zu Sirup eingekocht. Zwei Monate haltbar.
+
+**Siehe auch** [Löwenzahnhonig](rezept.md#rezept.loewenzahnhonig) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · loewenzahnhonig · native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
 
 <a id="ware.chard"></a>
 ## Mangold

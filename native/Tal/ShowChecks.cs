@@ -80,10 +80,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Frozen&&Ui.ChronicleView.Tab==4,"Seite Dorfschau");  // ↳ Prüft „Seite Dorfschau“
         Must(ShowBook.Classes.All(c=>Ui.HasAction("Schauklasse "+c.Key))&&!Ui.HasAction("Einreichen radish"),"Sieben Klassen, keine Ware");  // ↳ Prüft „Sieben Klassen, keine Ware“
         Shot("dorfschau");  // ↳ Ruft Shot mit "dorfschau" auf
+        int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Regelprüfung vor den Klassen ohne Ware.
         foreach(var c in ShowBook.Classes){  // ↳ Verarbeitet jedes c aus ShowBook.Classes
             Hit("Schauklasse "+c.Key);yield return 0;  // ↳ Ruft Hit mit "Schauklasse "+c.Key auf
             Must(Ui.ShowView.Class==c.Key,"Klasse "+c.Name);controls+=Ui.AuditPremium();  // ↳ Prüft Ui.ShowView.Class==c.Key
         }  // ↳ Ende von Schleife über ShowBook.Classes
+        // Ohne Ware nennt jede Klasse ihre Erzeugnisse. Das Eingemachte hat mehr Gläser, als der Hinweis nennt, und endet
+        // trotzdem über den Schausiegeln (BP-094.04). Jede Überlagerung im Bild zählt die Regelprüfung als Befund.
+        int jars=ShowBook.Classes.First(c=>c.Key=="glas").Items.Length;  // ↳ Alle Gläser der Hofküche.
+        Must(jars>Hud.ClassNamesShown&&Ui.FaceIssues.Count==issues,$"Klassen ohne Ware ohne Überlagerung · {jars} Gläser · "+string.Join(" / ",Ui.FaceIssues));  // ↳ Gekürzte Liste ohne neuen Befund.
         Open("find");yield return 0;  // ↳ Ruft Open mit "find" auf
         var global=Ui.Widget<LineEdit>("global");  // ↳ Initialisiert global mit Ui.Widget<LineEdit>("global")
         global.GrabFocus();global.Text="Medaille";global.EmitSignal(LineEdit.SignalName.TextChanged,global.Text);yield return 0;  // ↳ Ruft global.GrabFocus auf
@@ -91,7 +96,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==4,"Hofsuche führt zur Dorfschau");  // ↳ Prüft „Hofsuche führt zur Dorfschau“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(V.ShowDate()=="Frühjahrsschau an Tag 7, in 6 Tagen."&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");  // ↳ Prüft „Lesen ändert den Hof nicht“
-        GD.Print("OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen · ",HonourBook.Tracks.Count," Wertungen auf 2 Seiten, alle ",HonourBook.All.Count," Stufen ohne gekürzten Text · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");  // ↳ Gibt "OK DORFSCHAU SEITE · Hofbuch… aus
+        GD.Print("OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen, ohne Ware nennt das Eingemachte ",Hud.ClassNamesShown," von ",jars," Gläsern · ",HonourBook.Tracks.Count," Wertungen auf 2 Seiten, alle ",HonourBook.All.Count," Stufen ohne gekürzten Text · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");  // ↳ Gibt "OK DORFSCHAU SEITE · Hofbuch… aus
 
         // Playing: sow for the show, follow the announcement, hand in one piece.
         while(V.F.Day<5)Night();  // ↳ Wiederholt den Block, solange V.F.Day<5

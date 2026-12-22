@@ -546,6 +546,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },true,size:17,control:"Schaucharge "+lot.Id);  // ↳ Eindeutiges Bedienziel für mehrere Chargen derselben Ware.
         }  // ↳ Ende der Abgabe.
     }  // ↳ Ende der Chargenauswahl.
+    // Höchstens so viele Erzeugnisse nennt der Hinweis einer Schauklasse ohne Ware (BP-094.04). Die Beetklassen und der Stall
+    // bleiben ganz. Das Eingemachte mit allen Gläsern der Hofküche endet mit „und n weitere“, damit der Hinweis über den
+    // Schausiegeln endet, auch wenn Umland und Hofküche weitere Gläser bringen (BP-093.04).
+    internal const int ClassNamesShown=16;  // ↳ Mehr als die größte Beetklasse mit 15 Erzeugnissen, rund acht Zeilen im Hinweis.
+    string ClassNames(string[] items)=>items.Length<=ClassNamesShown?string.Join(", ",items.Select(Product)):  // ↳ Kurze Klassen vollständig.
+        string.Join(", ",items.Take(ClassNamesShown).Select(Product))+$" und {items.Length-ClassNamesShown} weitere";  // ↳ Lange Klassen mit der Zahl der übrigen Erzeugnisse.
     void ShowBoard(){  // ↳ Definiert die Aktion ShowBoard
         var classes=ShowBook.Classes;  // ↳ Initialisiert classes mit ShowBook.Classes
         showChoice=Math.Clamp(showChoice,0,classes.Count-1);  // ↳ Setzt showChoice auf den begrenzten Wert aus (showChoice,0,classes.Count-1)
@@ -604,7 +610,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende des direkten Zugangs nach der Schau.
         }else{  // ↳ Ende von Bedingung V.EnteredToday(chosen.Key) is {}…
             var picks=V.ShowCandidates(chosen.Key);  // ↳ Initialisiert picks mit V.ShowCandidates(chosen.Key)
-            if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {string.Join(", ",chosen.Items.Select(Product))}.",1002,310,438,Fade,16,23);  // ↳ Ruft Hint auf, falls picks.Count==0
+            if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {ClassNames(chosen.Items)}.",1002,310,438,Fade,16,23);  // ↳ Ohne Ware nennt der Hinweis die Erzeugnisse der Klasse, lange Klassen gekürzt.
             int y=292;  // ↳ Initialisiert y mit 292
             // Das beste freie Stück trägt die Haupthandlung, weitere Erzeugnisse bleiben Nebenaktionen.
             bool lead=true;  // ↳ Initialisiert lead mit true

@@ -193,7 +193,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
         "bee_buy"=>"Bienenvolk einsetzen","bee_check"=>"Volk durchsehen","bee_harvest"=>"Honig ernten","bee_feed"=>"Winterfutter geben","bee_give"=>"Volk abgeben","bee_candle"=>"Kerzen ziehen",  // ↳ Namen der Imkereiarbeiten.
         "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
-        Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald oder Talbach (BP-093.01).
+        Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04).
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"

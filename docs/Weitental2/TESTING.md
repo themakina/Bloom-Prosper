@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Talhang als dritter Ort im Umland
+
+[Spielcode 05cb13517ec4](https://github.com/themakina/Bloom-Prosper/commit/05cb13517ec46da5ec2f4f810606ef7f13a9026bd147bdee9ef68248b1ac771a) · [Prüfstand 920df048e309](https://github.com/themakina/Bloom-Prosper/commit/920df048e309bdd7ce5eb910809b4c09e35c4d5f406cd719685c4ecaeed52d9e) · [Vollständiger Prüflauf unter Linux](Tests31/Talhang-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Talhang-Linux.txt 'Talhang (BP-093.04): dritter Ort im Umland mit vier Funden, vier Gläsern der Hofküche und drei Orten der Geschichte, die Dorfschau nennt bei leerer Klasse höchstens 16 Erzeugnisse, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-093.04 aus [PR 246](https://github.com/themakina/Bloom-Prosper/pull/246) auf dem Stand von `main` nach der [Sammellandung 16 mit Fensteroptik, Hingehen und Geschichte der Region](#sammellandung-16-mit-fensteroptik-hingehen-und-geschichte-der-region). Er hat 1359 OK-Zeilen, so viele wie der Sammellauf mit 1359. Den Hang prüfen die vorhandenen Zeilen des Umlands mit, neue Zeilen gibt es nicht. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab, etwa 118 statt 110 Erzeugnisse in der Schauordnung und 126 statt 125 Auszeichnungen in der Hofchronik.
+
+- **Funde am Hang.** `OK UMLAND` führt zehn Waren mit Nachfrage, Käufern und Frist, sammelt im Frühling am Talhang Löwenzahn und verkauft ihn mit den übrigen Funden am Dorfmarkt. Die Jahreszeiten des Hangs und die Sperre bei erschöpftem Vorrat gelten wie im Wald. `OK UMLAND IM PREISSCHUTZ` prüft sieben Vorschauen ohne Wirkung und an allen drei Orten einen Streifzug nach dem Laden.
+- **Vier Gläser.** `OK WILDKÜCHE` setzt Löwenzahnhonig, Holunderblütensirup, Holundergelee und Hagebuttenmark aus den Funden der vier Jahreszeiten in der eigenen Hofküche an, holt sie ab und verkauft sie am Dorfmarkt. `OK TESTNACHWEIS UMLAND` verbindet 28 Katalogkarten mit der Probe.
+- **Drei Orte der Geschichte.** `OK GESCHICHTE DER REGION` entdeckt am Hang die Aussichtsbank und die Alten Weinbergmauern, im Winter das Hügelgrab am Kamm. Spurensuche, Heimatforschung, Ortskundig und Chronik des Tals bringen zusammen 11 Ansehen.
+- **Bedienung.** `OK UMLAND IM SPIEL` zeigt die drei Orte untereinander mit passenden Textbreiten und Verweisen mit Pfeil, geht nach Wald und Bach an den Hang, bringt Löwenzahn heim und sperrt danach alle drei Orte für den Tag. Der Reiter **Geschichte** zeigt die Orte vor und nach drei Entdeckungen, die Hofküche hat im Reiter **Umland** vier Seiten.
+- **Dorfschau.** `OK DORFSCHAU SEITE` wählt jede Schauklasse ohne Ware. Der Hinweis nennt höchstens 16 Erzeugnisse und die Zahl der übrigen, beim Eingemachten 16 von 44 Gläsern, und die Regelprüfung findet keine Überlagerung. Vorher nannte er alle Gläser, und mit denen vom Hang lief die Liste über die Schausiegel. Das fand die Regelprüfung im vollen Clientlauf der Vorprobe.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Ruhige Fensterköpfe und Verweise mit Wegrichtung
 
 [Spielcode f3a7761e77a7](https://github.com/themakina/Bloom-Prosper/commit/f3a7761e77a7612eb0509b2a77972f9d553b0ae359c322a935506a7747e6ccb5) · [Prüfstand 1a2b7b421d95](https://github.com/themakina/Bloom-Prosper/commit/1a2b7b421d95c17b2d60c4481e3afd4ba048c687bda35a05f932b2c0c5f6cea2) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik2-Linux.txt)
