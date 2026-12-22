@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Festformen der Jahreszeitenfeste
+
+[Spielcode 837d602a517b](https://github.com/themakina/Bloom-Prosper/commit/837d602a517b43ac488b8026d25f21189e1a305bdea502f96c2b2cf7512a4be1) · [Prüfstand fdfa950aeed6](https://github.com/themakina/Bloom-Prosper/commit/fdfa950aeed6e4c0029cd4b550edaa8c175c86112e7a7cc4bd72b3096d4b8c40) · [Vollständiger Prüflauf unter Linux](Tests31/Festformen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Festformen-Linux.txt 'Festformen BP-088.07: großes Jahreszeitenfest nach reichem Verkauf der Jahreszeit mit Festtafel und dritter Ware, stilles nach Dürre, Land unter, Hagel oder Spätfrost ohne Lieferung, mit Lieferung wie gewohnt mit Dank, Ausblick und Anlass im Dorfkalender; Windows-Prüfung und persönliche Spielabnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-088.07 aus [PR 272](https://github.com/themakina/Bloom-Prosper/pull/272) auf dem Stand nach der [Sammellandung 21 mit Heu aus der Mahd, Bienenfutter, Steuern und F1 in der Ego-Ansicht](#sammellandung-21-mit-heu-aus-der-mahd-bienenfutter-steuern-und-f1-in-der-ego-ansicht). Er hat 1384 OK-Zeilen wie die Sammellandung 21. Neue Markierungen gibt es nicht, `OK DORFLEBEN` und `OK DORFFEST` prüfen die Festformen mit. Die übrigen Proben bleiben grün.
+
+- **Formen im Kern.** `OK DORFLEBEN` verkauft auf einem Hof in der Jahreszeit 60 Stück über den Markt. Am Vorabend plant der Morgen ein großes Frühlingsfest mit 140 statt 125 % Gästen, drei statt zwei Waren und einer Festtafel. Nach einer Dürre ohne Lieferung feiert das Dorf still mit 115 % Gästen und ohne Girlanden, mit 30 verkauften Stück wie gewohnt und mit Dank. Ausblick, Hofpost und Talbote nennen Form und Anlass, das Mittelstück steht in jeder Form am selben Platz. 14 manipulierte Festformen weist der Spielstand ab, das Laden ist bytegenau.
+- **Bedienung.** `OK DORFFEST` öffnet den Dorfkalender ohne Termin und findet den Ausblick auf das nächste Fest mit den noch fehlenden Stück. Am großen Fest stehen Festtafel und dritte Ware auf dem Platz, am stillen fehlen die Girlanden, der Kalender nennt Herkunft und Anlass. Alle 208 Bedienflächen bleiben ohne Überlagerung.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Anlässe der Anfragen
 
 [Spielcode 626e49942f96](https://github.com/themakina/Bloom-Prosper/commit/626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2) · [Prüfstand d4a27169dd6e](https://github.com/themakina/Bloom-Prosper/commit/d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4) · [Vollständiger Prüflauf unter Linux](Tests31/Anlaesse-Linux.txt)

@@ -562,7 +562,7 @@
 056 094 090|Client|native/Tal|SkillWindow
 056 094|Kerntest|native/TalTests|SkillTests
 056 094 090|Clienttest|native/Tal|SkillChecks
-088 058 066 087 094|Kern|native/TalCore|VillageEvents VillageStage
+088 058 066 087 094|Kern|native/TalCore|VillageEvents VillageStage VillageFeasts
 088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
 088 058 087|Clienttest|native/Tal|VillageEventChecks
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
