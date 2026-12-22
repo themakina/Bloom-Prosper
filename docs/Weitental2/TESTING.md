@@ -1,5 +1,26 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## F1 in der Ego-Ansicht
+
+[Spielcode 2cd4bcce9564](https://github.com/themakina/Bloom-Prosper/commit/2cd4bcce95648ea7a24d83f078befbdd987f89914302171673b3942e28330e0d) · [Prüfstand 0c3947facd6a](https://github.com/themakina/Bloom-Prosper/commit/0c3947facd6a165f96ec2b9ee0d1a67147912f0efcfab6d3868d29f4a7432580) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Ego-Hilfe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Ego-Hilfe-Linux.txt 'F1 in der Ego-Ansicht mit eigenem Hilfethema, Eintrag Ego-Ansicht unter Möglichkeiten, Hinweisband für Einsteiger mit Rat statt Anleitung; Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 12 der Bedienung baut auf den Paketen 8 bis 11 auf, siehe [Gamepad in Werkzeugen und Fensterhilfe auf dem Stand nach Sammellandung 19](#gamepad-in-werkzeugen-und-fensterhilfe-auf-dem-stand-nach-sammellandung-19).
+
+- **F1 in der Ego-Ansicht (BP-136.01).** Bisher öffnete F1 in der Ego-Ansicht ohne Fenster die ersten Schritte der Hofansicht. Jetzt hat die Ansicht ein eigenes Thema mit W, A, S und D, Mausblick, Q, E, ↑ und ↓, Links- und Rechtsklick am Fadenkreuz und dem Weg zurück über Y, F, Tab oder eine feste Ansicht. Werkzeuge ohne Fenster wie Jäten behalten ihr Thema.
+- **Eintrag unter Möglichkeiten (BP-100.03).** „Ego-Ansicht“ unter Möglichkeiten am Hof wechselt mit „Zur Ego-Ansicht“ wie Taste Y in die Ansicht, auf jedem Hof. Aus der Ego-Ansicht heraus schließt der Sprung nur die Hilfe.
+- **Hinweisband.** Für Einsteiger zeigt das Band über dem Hof in der Ego-Ansicht wie auf dem freien Hof Rat und Warnungen, nicht den ersten Schritt der Anleitung. Die Ego-Ansicht kann einen ganzen Spieltag dauern.
+- **Kern.** `OK FENSTERHILFE` (`--fensterhilfe`) prüft Thema, Ziel und Schaltfläche der Ego-Ansicht auf beiden Ausgangshöfen, `OK WEGWEISER` (`--centre`) zählt 89 Anleitungen.
+- **Client.** `OK EGOMAUS` (`--tal-check --tal-egomaus`) drückt F1 im Mausblick: Die Hilfe zeigt das Thema `ego` und gibt den Zeiger frei, Esc fängt ihn wieder. Auf der Stufe Einsteiger öffnet der Hinweis im Band ein Ratthema, danach gelten wieder Mausblick und alte Stufe. `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe auf beiden Höfen in die Ego-Ansicht und verlässt sie wieder.
+- **Gegenproben.** Ohne die neue Zuordnung in `ContextTopic` scheitern `--tal-egomaus` an „F1 erklärt die Ego-Ansicht · basics“ und `--tal-hilfeziele` an „Ego-Ansicht aus der Hilfe · basics“. Ohne die Ausnahme im Band scheitert `--tal-egomaus` an „Band in der Ego-Ansicht zeigt Rat statt Anleitung · ego“.
+- **Beim Zusammenführen.** Die Wegprobe (`dotnet run --project native/Tools/Wegprobe -c Release`) kennt das Thema `ego` als neu seit 0.2.0.26.
+- **Übrige Prüfzeilen.** Der Lauf hat 1365 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Seitenfenster ohne leeren Boden
 
 [Spielcode de1c120c770c](https://github.com/themakina/Bloom-Prosper/commit/de1c120c770c1704ea6af027108b9450dbbed69140306cc947e3dcf95d27e3ea) · [Prüfstand 0ba6391510c6](https://github.com/themakina/Bloom-Prosper/commit/0ba6391510c613eaa7a18508add0ac1fdf874a7a809cbd5677478a1a1e217b34) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik7-Linux.txt)
