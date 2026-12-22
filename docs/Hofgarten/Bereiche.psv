@@ -361,6 +361,10 @@
 066 080|Kerntest|native/TalTests|MarketTests MarketBalance
 066 080 087|Client|native/Tal|MarketBoard
 066 087|Clienttest|native/Tal|MarketChecks
+066 080|Kern|native/TalCore|WorldMarket
+066|Kerntest|native/TalTests|WorldMarketTests
+066 087|Client|native/Tal|WorldFeed WorldBoard
+066 087|Clienttest|native/Tal|WorldMarketChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation

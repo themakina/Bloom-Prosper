@@ -1613,6 +1613,10 @@ EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, We
 LOG.update(Boersekern="Sammlung3-Linux", Boersespiel="Sammlung3-Linux")  # ↳ Kurse, Meldungen und Fenster der Börse stammen aus demselben Lauf.
 PROBE_TYPES.update(Boersekern="Kern", Boersespiel="Spiel")  # ↳ Trennt die Kursrechnung im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen", Boersespiel="Talbote, Fenster mit Wochenmarkt und Meldungen, Anhalten, Fortsetzen, Hofsuche und Einschalten auf einem älteren Hof")  # ↳ Beschreibt den Umfang beider Belege.
+# BP-066.12: Weltmarkt-Modul der Börse. Kern und Fenster stammen aus demselben Linux-Lauf, die gesammelte Landung setzt ihren Lauf ein.
+LOG.update(Weltmarktkern="Weltmarkt-Linux", Weltmarktspiel="Weltmarkt-Linux")  # ↳ Beide Belege des Weltmarkts gehören zum selben Lauf.
+PROBE_TYPES.update(Weltmarktkern="Kern", Weltmarktspiel="Spiel")  # ↳ Trennt Lesung und Grundstimmung im Kern von Abruf und Fenster im Client.
+EVIDENCE.update(Weltmarktkern="Sieben Formen einer Eurostat-Antwort, zwölf Ablehnungen ohne Absturz, Schalter, Hofpost je Monat, sechs Zwillingspaare über 112 Tage, Ausschalten und beschädigte Spielstände", Weltmarktspiel="Verweis in der Börse, Hofsuche, Einschalten mit Ersatzquelle, Zwischenspeicher ohne Hofdaten, Abruf von Hand, Fehler und neuer Versuch, Breiten aller Texte und Bedienregeln")  # ↳ Was die beiden Proben belegen.
 
 LOG.update(Dauerlaufkern="Sammlung3-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.

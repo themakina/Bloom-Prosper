@@ -309,6 +309,21 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 
 Persönliche Abnahme und die Prüfung unter Windows fehlen.
 
+### Weltmarkt-Modul
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/WorldMarketTests.cs) liest sieben gleichwertige Formen einer Eurostat-Antwort im Format JSON-stat 2.0, dünn und dicht besetzt, mit Kennungen als Liste, Schnellschätzung, Monaten als `2026M11` und allen Einheiten, und übernimmt jedes Mal den November 2026 als jüngsten vollständigen Monat. Zwölf fehlerhafte Antworten, darunter falsches Land, falsche Einheit, Teuerung über 50 %, fehlende Teuerung aller Waren und abgeschnittener Text, lehnt sie mit Grund und ohne Ausnahme ab. Der Schalter wirkt nur mit Börse, ein neuer Monat schreibt genau eine Hofpost, das Ausschalten löscht die Lesung. Sechs Zwillingspaare spielen 112 Tage bei gleichem Wetter mit und ohne Modul: Die Kurse verschieben sich je Gruppe um den halben Abstand zur Teuerung aller Waren, Schnittblumen bleiben gleich, die Nachfrage bleibt im Band 0,82 bis 1,18. Jede Ware mit Kurs hat genau eine Gruppe oder steht bewusst ohne Weltmarkt. Zwölf beschädigte Spielstände werden abgelehnt.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/WorldMarketChecks.cs) arbeitet mit einer Ersatzquelle und fester Uhr, ein Abruf ins Netz ist in Proben gesperrt. Sie öffnet den Weltmarkt über den Verweis in der Börse und über die Hofsuche „Inflation“, schaltet ihn ein, prüft Tabelle, Hofpost und den Zwischenspeicher `Weltmarkt.json` ohne Hofdaten, den Abruf von Hand höchstens einmal je Minute, das Verhalten bei Fehlern mit neuem Versuch nach 30 Minuten und das Ausschalten. Alle Texte passen in ihre Flächen, die Bedienregeln gelten für jede Schaltfläche.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weltmarkt
+```
+
+Der echte Abruf bei Eurostat, die Prüfung unter Windows und die persönliche Abnahme fehlen.
+
 ### Körpersprache der Figuren
 
 Die [Clientprobe](../../native/Tal/LifeChecks.cs) lässt auf Hof 263 nur die Bilduhr laufen, der Hof bleibt im selben Zustand. Danach prüft die [Hühnerprobe](../../native/Tal/HenChecks.cs) eine eigene Hühneransicht ohne Spielwelt.

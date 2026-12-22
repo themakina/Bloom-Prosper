@@ -12,7 +12,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
-| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
 
@@ -1914,6 +1914,10 @@ Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stück
 > Jeden Morgen stellt die Börse bis zu fünf Meldungen für morgen zusammen, darunter immer einen **ruhigen Markttag**, und wählt die stärkste. Steht **Bloom Economy** unter **Esc → Bloom Intelligence → Bereiche** auf **Täglich automatisch** und ist ein [lokales Sprachmodell](#lokales-sprachmodell-einrichten) eingerichtet, darf es einmal am Tag eine andere Meldung aus derselben Auswahl wählen. Das Fenster zeigt dann **Morgen · Lokales Modell** statt **Morgen · Kernregel**. Antwortet das Modell nicht rechtzeitig, bleibt die Wahl der Börse.
 >
 > **Börse anhalten** stellt ab morgen die Nachfrage ohne Börse wieder her. Kurse und Schwung bleiben für später erhalten. Auf einem älteren Hof schaltest du die Börse im selben Fenster mit **Börse einschalten** ein. Die Preise von heute ändern sich in beiden Fällen nicht.
+>
+> **Was bringt der Weltmarkt?** Unten im Fenster **Börse im Tal** führt **Weltmarkt** zu einem freiwilligen Zusatz. Mit **Weltmarkt einschalten** holt das Spiel über das Internet die öffentliche Teuerung der Verbraucherpreise in Deutschland von Eurostat, dem Statistikamt der EU: für Gemüse, Obst, Milch und Eier sowie Fisch im Vergleich zum Vorjahresmonat. Steigen die Preise einer Gruppe stärker als die aller Waren, neigen ihre Kurse im Tal nachts leicht nach oben, sonst nach unten, um den halben Abstand und höchstens 5 %. Die Grenzen der Börse bleiben. Eingekochtes folgt seiner Zutat, Ziegenkäse und Joghurt gehören zu Milch und Eier. Schnittblumen, Honig, Wachs, Kerzen, Wolle und Garn bleiben unberührt. Jeder neue Monat steht in der Hofpost.
+>
+> Das Spiel fragt höchstens zweimal am Tag und sendet dabei nichts über dich oder deinen Hof. Ohne Internet gelten die zuletzt geholten Zahlen, ohne Zahlen läuft die Börse wie bisher. **Jetzt abrufen** holt die Zahlen von Hand, höchstens einmal je Minute. **Weltmarkt ausschalten** löscht die Zahlen aus dem Spielstand, ab der nächsten Nacht kehren die Kurse wieder zur Mitte zurück. Die Hofsuche findet das Fenster unter „Weltmarkt“, „Inflation“ oder „Teuerung“.
 
 ## Lokales Sprachmodell einrichten
 
