@@ -105,6 +105,7 @@
 100 102|Clienttest|native/Tal|EgoBodyChecks
 100 024|Clienttest|native/Tal|EgoSlideChecks
 100 065|Clienttest|native/Tal|EgoHallChecks
+100 024 065|Clienttest|native/Tal|EgoFarmChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
 094 090 137|Clienttest|native/Tal|StoryChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
