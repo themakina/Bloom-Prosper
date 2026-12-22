@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 700 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 703 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14123 |
-| Eigene Unterfunktions-IDs | 168 | 776 |
+| Roslyn-Einträge | 4231 | 14193 |
+| Eigene Unterfunktions-IDs | 168 | 777 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 10031, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 10101, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1363 | 131 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2498 | 167 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1363 | 131 | 123 / 255 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2524 | 168 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 229 | 27 | 45 / 130 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Eigener Tagesablauf je Person im Dorf](https://github.com/themakina/Bloom-Prosper/blob/013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90/docs/Weitental2/Tests31/Tagesablauf-Linux.txt) · [Spielcode 16b25ff92be2](https://github.com/themakina/Bloom-Prosper/commit/16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3). Vier Dörfer mit eigenem Plan je Person, Auskunft der Figuren gleich dem Plan, Regen, Schnee, Winter, Ruhetag, Markttag, Wanderhändler und Dorfplan, Speichern alle zehn Minuten im Linux-Kern. Im Spiel Leons Stand und Abbau, Jonas mit Korb, Zeilen in Freunde im Dorf, Personenkarte und Hausansicht. Windows und persönliche Abnahme offen.
 - [Schilder in der Karte ohne Überdeckung](https://github.com/themakina/Bloom-Prosper/blob/f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8/docs/Weitental2/Tests31/Sammlung20-Linux.txt) · [Spielcode 41b18e49fd97](https://github.com/themakina/Bloom-Prosper/commit/41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878). Namensschilder, Marktschild und Ortsschilder der Hofansicht überdecken einander nicht mehr. Die Packungsangabe im Fachmarkt nennt Gramm und Milliliter, **Zeigen** ohne Fensterwechsel ist eine Platte. Messwerte der Beete und Vorschauen weichen weiter nicht aus. Windows und persönliche Abnahme stehen aus.
 - [Fenster ohne abgeschnittene Zeilen](https://github.com/themakina/Bloom-Prosper/blob/f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8/docs/Weitental2/Tests31/Sammlung20-Linux.txt) · [Spielcode 41b18e49fd97](https://github.com/themakina/Bloom-Prosper/commit/41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878). Keine Zeile im Fenster oder in seiner Meldung endet mehr mit „…“, die Regelprüfung meldet „Zeile gekürzt“. Lange Zeilen stehen in zwei Zeilen, als gezählte Liste oder als Kurzfassung mit vollem Text am Zeiger, Laub am Teich ist ruhig abgerundet. Das Weltmenü kürzt Erklärungen weiter bewusst. Windows und die persönliche Abnahme stehen aus.
 - [Wertungen für Tiere und Umland](https://github.com/themakina/Bloom-Prosper/blob/f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8/docs/Weitental2/Tests31/Sammlung20-Linux.txt) · [Spielcode 41b18e49fd97](https://github.com/themakina/Bloom-Prosper/commit/41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878). Honig geerntet, Schaf geschoren, Ziege gemolken und ein Streifzug in den Talwald, vier erste Stufen mit Beleg in Hofchronik und Hofpost, Abbau nimmt nichts zurück, ältere Spielstände bekommen erreichte Stufen still nachgetragen. Im Spiel der Weg von der Hofpost zur Imkerei auf der zweiten Seite der Wertungen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
