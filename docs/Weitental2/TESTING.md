@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Schilder in der Karte ohne Überdeckung
+
+[Spielcode e4ef58f38162](https://github.com/themakina/Bloom-Prosper/commit/e4ef58f38162c2f17c12e939921547c62e33b7cfaab4d24507dd3ec58196fb03) · [Prüfstand 4bf3ddcb5622](https://github.com/themakina/Bloom-Prosper/commit/4bf3ddcb5622e93db7fcdd82fe475687bd92e83b62c5e7c9f76ed148ac168996) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik6-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik6-Linux.txt 'Schilder in der Karte: Namensschilder rücken nebeneinander, Ortsschilder weichen unter den Anker oder entfallen, Dorf nur am Marktschild, Linien ohne Strich durch fremde Schrift, Packungsangabe in g und ml, Zeigen als Platte an Regenmesser, Wetterstation und Dorfkalender'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. In der Karte lag „Auengrund · Markt“ über dem Ortsschild „Auengrund“ und der Name der Hofperson über „Mein Hof“. Die Artikelkarte im Fachmarkt rundete einen Saatbeutel auf „0,04 kg · 0,11 l“, und **Zeigen** trug an drei Fenstern den Pfeil ↗, obwohl nur die Kamera wandert (BP-134.04, BP-065.17, BP-103.14, BP-103.17, BP-088.01).
+
+- **Schilder weichen einander aus.** `Marks` leert zu Beginn jedes Bildes die Liste `worldPlates`. Marken, Namen und Ortsschilder tragen sich dort mit ihrer Fläche ein. `SettlePlate` rückt ein Namensschild, das einen früheren Namen, das Marktschild oder eine Marke der Handgriffe berührt, auf derselben Höhe daneben. `PlaceMarks` zeichnet „Mein Hof“, das Dorf und Bodenpreise zuletzt, bei Bedarf unter dem Anker, sonst nicht. Außerhalb des Landkaufs nennt nur das Marktschild das Dorf. `Leader` setzt die Linie zur Figur über fremden Schildern aus.
+- **Packungsangabe.** `PackMeasure` schreibt Mengen unter 1.000 in Gramm und Millilitern, darüber in Kilogramm und Litern wie Wagen und Korb: „35 g · 105 ml je Packung“ statt „0,04 kg · 0,11 l“. `OK LESBARKEIT` prüft Saatbeutel und Kompost.
+- **Zeigen als Platte.** An Regenmesser, Wetterstation und Dorfkalender ist **Zeigen** eine Platte wie **Vorige** und **Nächste**. `OK REGENMESSER FENSTER`, `OK WETTERSTATION FENSTER` und `OK DORFFEST` prüfen die Rolle der Fläche.
+- **Karte.** `OK PERSONEN` stellt Hofperson und Mira an die Mitte des eigenen Grundstücks, öffnet die Karte und prüft, dass sich keine zwei Namen oder Ortsschilder berühren, dass „Mein Hof“ steht, das Dorf nur am Marktschild heißt und das Schild der Hofperson über ihr bleibt.
+- **Gegenproben.** Ohne Ausweichen scheitert `--tal-check --tal-welt` an „Schilder in der Karte · Schilder überdecken sich · Mila / Mira“. Mit **Zeigen** als Verweis scheitert `--tal-check --tal-regenschatten` an „Zu den Regenmessern · Zeigen ist eine Platte wie Vorige und Nächste“. Mit der alten Packungsformel scheitert `--tal-check --tal-lesbar` an „Packungsangabe · 0,04 kg   ·   0,11 l je Packung“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik5-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK PERSONEN` zählt zusätzlich 11 Schilder in der Karte ohne Überdeckung, `OK LESBARKEIT` prüft die Packungsangabe, `OK REGENMESSER FENSTER`, `OK WETTERSTATION FENSTER` und `OK DORFFEST` nennen **Zeigen** als Platte. `OK HILFEZIELE` und der Leerlauf im Hofalltag bleiben gleich.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Fenster ohne abgeschnittene Zeilen
 
 [Spielcode 90d93b8f163f](https://github.com/themakina/Bloom-Prosper/commit/90d93b8f163f6d11d6e03de37b9350a006561e855f8872b837a96e83731113a0) · [Prüfstand a2aa27d3fdad](https://github.com/themakina/Bloom-Prosper/commit/a2aa27d3fdadada98580d459af6b2b2e3ac1dddb607f2a29606d51b5375bac95) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik5-Linux.txt)

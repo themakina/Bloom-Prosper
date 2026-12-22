@@ -574,7 +574,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         width+=18;  // ↳ Platz für Pfeil und Rand.
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
         var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
-        if(!Touch(r)){Mark(WorldView.Locate(b)+Vector3.Up*lift,title,Pine,fore,width-18);return;}  // ↳ Führt den Zweig aus, wenn !Touch(r)
+        if(!Touch(r)){Mark(WorldView.Locate(b)+Vector3.Up*lift,title,Pine,fore,width-18,name:true);return;}  // ↳ Ohne Klick eine Beschriftung, die Namensschilder wie die Schaltfläche meiden.
+        worldPlates.Add((r,PlateKind.Name,title));  // ↳ Namensschilder rücken neben die Marke (BP-134.04).
         string? tip=key==""?"Öffnet die Handgriffe an diesem Objekt.":null;  // ↳ Initialisiert tip mit je nach key=="" entweder "Öffnet die… oder null
         if(tip==null&&Hot(r)&&Handgriffe(b).FirstOrDefault(a=>a.Key==key) is {} row)tip=row.Label+"   ·   "+HandTip(row);  // ↳ Setzt tip auf row.Label+" · "+HandTip(row), falls tip==null&&Hot(r)&&Handgriffe(b)…
         tip??=key switch{  // ↳ Setzt tip nur dann auf key switch{ "pick"=>"Äpfel…, wenn der Wert fehlt
@@ -594,7 +595,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
-        var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
+        var r=SettlePlate(new Rect2(p.X-width/2,p.Y-39,width,30),p.X,title);  // ↳ Über der Figur oder neben einem früheren Namen (BP-134.04).
         bool reach=!V.Hall.Contains(a.At)&&Touch(r);  // ↳ Initialisiert reach mit !V.Hall.Contains(a.At)&&Touch(r)
         Box(r.Position.X,r.Position.Y,width,30,background,9);  // ↳ Ruft Box auf
         // Erreichbare Schilder sind Bedienelemente der gemeinsamen Gestaltung: Hover, Druck und Fokus wie überall.
@@ -603,8 +604,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Uncover(r);  // ↳ Ruft Uncover mit r auf
             if(Hot(r))Frame(r,Edge,9);  // ↳ Ruft Frame auf, falls Hot(r)
         }  // ↳ Ende von Bedingung reach
-        T(title,r.Position.X+5,p.Y-24,width-10,15,fore,true);  // ↳ Ruft T auf
-        DrawLine(p+new Vector2(0,-10),p,background,2);  // ↳ Ruft DrawLine auf
+        T(title,r.Position.X+5,r.Position.Y+15,width-10,15,fore,true);  // ↳ Name in der Mitte des Schilds, wo es auch steht.
+        Leader(p,r,background);  // ↳ Linie zur Figur, auch vom ausgewichenen Schild.
     }  // ↳ Ende von PersonMark
 }  // ↳ Ende von Hud
 
