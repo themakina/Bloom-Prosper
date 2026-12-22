@@ -84,6 +84,9 @@
 086|world|Aktion mit Modellwahl|world.season
 087|analytics|Kein Modellauftrag|–
 088|dynamics|Kein Modellauftrag|–
+088.01|dynamics|Kein Modellauftrag|–
+088.02|dynamics|Technische Anbindung|–
+088.04|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect

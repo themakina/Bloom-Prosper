@@ -109,6 +109,7 @@ if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig au
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäste im Tal und den Gästetag (BP-094.13).
 if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nur die Baugebühr für weitere Gewächshäuser und Schuppen (BP-014.06).
+if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
 if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur die Kohlpause mit Romanesco, Ölrettich und Phacelia (BP-040.04, 040.05).
@@ -213,6 +214,7 @@ ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
 StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
+VillageEventTests.Run();  // ↳ Prüft den Dorfkalender nach den Gästen im Tal, weil Feste und Markttage den Gästetag setzen.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf

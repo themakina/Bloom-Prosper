@@ -296,6 +296,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "route":GardenRoute();break;  // ↳ Behandelt den Wert "route"
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
+            case "events":VillageCalendar();break;  // ↳ Dorfkalender mit Festen, Markttagen und Besuchen (BP-088.01).
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
             case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
             case "boerse":MarketBoard();break;  // ↳ Börse im Tal mit Kursen und Marktmeldungen (BP-066.11).

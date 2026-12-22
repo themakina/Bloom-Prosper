@@ -141,6 +141,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow)foreach(var held in PreorderNews())Note(held,BulletinKind.Market,"supplies",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow)foreach(var last in ReturnNews())Note(last,BulletinKind.Market,"receipt",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");  // ↳ Ruft Note auf, falls tomorrow&&CreditWarning() is {} credit
+        if(tomorrow&&EventNotice() is {} village)Note(village,BulletinKind.Market,"events");  // ↳ Markttag und Wanderhändler am Vortag und am ersten Tag (BP-088).
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf, falls tomorrow&&ShowNotice() is {} show
         // Vor der Jahresseite eingetragen, damit am Neujahrsmorgen zuerst die Jahresseite und danach der Frühling erscheint.
         if(newSeason)Note(SeasonNotice(),BulletinKind.Market,"season");  // ↳ Saisonware und Fachmarkt zur neuen Jahreszeit in der Hofpost.
