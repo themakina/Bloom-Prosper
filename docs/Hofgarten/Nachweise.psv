@@ -1271,3 +1271,5 @@ saatrampe183|Tal/SeedShopping.cs|Tal/HallChecks.cs|Saatrampe|OK SAATRAMPE 3D ·|
 glasbelegung183|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glasbelegungkern|OK GLASBELEGUNG ·|Occupancy
 kreuzungwartet|TalCore/FarmDay.cs|TalTests/BreedingTests.cs|Kreuzungsrangkern|OK KREUZUNG WARTET ·|CrossUrgency
 froststreng|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Froststrengkern|OK FROSTREGEL STRENG ·|SevereFrost
+zahlendeutsch|Core/Measures.cs|TalTests/DecimalTests.cs|Zahlenkern|OK ZAHLEN DEUTSCH ·|GermanNumbers
+zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIEL ·|LegibilityChecks

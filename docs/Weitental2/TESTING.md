@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Zahlen mit Komma und Tausenderpunkt auf jedem Rechner
+
+[Spielcode 3646e5e441a2](https://github.com/themakina/Bloom-Prosper/commit/3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06) · [Prüfstand 7e1c5cfa67e1](https://github.com/themakina/Bloom-Prosper/commit/7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29) · [Vollständiger Prüflauf unter Linux](Tests31/Zahlen-Deutsch-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Zahlen-Deutsch-Linux.txt 'Das Spiel schreibt Zahlen unabhängig von der Spracheinstellung deutsch mit Komma, Summen über Jahre mit Tausenderpunkt, dazu Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Punkt P2 der [Fertig-Liste](../../ROADMAP.md#was-fehlt-damit-das-spiel-fertig-wirkt) ist umgesetzt (BP-105.06).
+
+- **Zahlenformat unabhängig vom Rechner.** `Tal.Tests --quality` meldet `OK ZAHLEN DEUTSCH`. Die Probe stellt den Prozess wie ein englisch eingestelltes Windows auf en-US, die Gegenprobe ohne Umstellung schreibt „9.8 h“. Nach `Measures.UseGerman` stehen „9,8 h“ und „1,07 m/s“, auch in einer Hintergrundaufgabe. `Measures.Count` setzt den Tausenderpunkt, die Jahresseite der Hofchronik beginnt mit „12.345 Stück geerntet · 10.777 verkauft“.
+- **Im laufenden Spiel.** Die Clientprobe `--tal-lesbar` meldet `OK ZAHLEN IM SPIEL`. Das Spiel rechnet mit deutschem Zahlenformat, die Hofübersicht zeigt „1.234 verkauft“ und „10.777 m zu Fuß“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1206 OK-Zeilen, zwei mehr als der Lauf Kreuzungsrang-Vlies-Linux. Alle übrigen Zeilen sind dieselben, Dezimalzahlen darin stehen jetzt mit Komma, etwa „38,38 EUR Höchsterlös“.
+
+Windows mit englischer Spracheinstellung und die persönliche Abnahme stehen aus.
+
 ## Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies
 
 [Spielcode b0c90c571fae](https://github.com/themakina/Bloom-Prosper/commit/b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362) · [Prüfstand 82fd07c15a24](https://github.com/themakina/Bloom-Prosper/commit/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3) · [Vollständiger Prüflauf unter Linux](Tests31/Kreuzungsrang-Vlies-Linux.txt)

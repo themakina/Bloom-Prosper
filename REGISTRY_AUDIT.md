@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11968 |
+| Roslyn-Einträge | 4231 | 11975 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 954, neu 7869, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7876, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1171 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1172 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2007 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Zahlen mit Komma und Tausenderpunkt auf jedem Rechner](https://github.com/themakina/Bloom-Prosper/blob/7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29/docs/Weitental2/Tests31/Zahlen-Deutsch-Linux.txt) · [Spielcode 3646e5e441a2](https://github.com/themakina/Bloom-Prosper/commit/3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06). Spiel und Kernproben stellen beim Start das Zahlenformat auf Deutsch. Auf einem englisch eingestellten Rechner steht „9,8 h“ statt „9.8 h“, Summen in Hofübersicht, Lagerverlauf und Hofchronik tragen einen Tausenderpunkt. Nur unter Linux mit simuliertem englischem Rechner geprüft, Windows und persönliche Abnahme offen.
 - [Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies](https://github.com/themakina/Bloom-Prosper/blob/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3/docs/Weitental2/Tests31/Kreuzungsrang-Vlies-Linux.txt) · [Spielcode b0c90c571fae](https://github.com/themakina/Bloom-Prosper/commit/b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362). „Heute am Hof“ nennt Verderb, Gießen, Stall und Unkraut vor dem Warten auf eine Kreuzung, vor dem ersten Verkauf wartet sie nur hinter trockenen Beeten. Die Frostregel legt Vlies nur über Beete, die es rettet, bei −6 °C für 3 € statt 12 €. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - **Freigabe 1.6.0.0** · [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a/docs/Weitental2/Tests31/Freigabe-1.6-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50696667052). Der Freigabelauf belegt den Stand nach der Sammellandung mit der Versionsnummer 1.6.0.0 mit 1202 Erfolgsmeldungen. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
 
