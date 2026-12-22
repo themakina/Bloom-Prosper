@@ -1707,7 +1707,7 @@ LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # �
 PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verdunstung gegen einen Hof ohne Gabe, Feuchte nach gleicher Wassergabe, Laden und Gegenproben im Linux-Kern", Bentonitspiel="Fenster Bodenarten, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
-# BP-036.02, 036.04, 038.01 und 038.13: Handelssorten aus sort.json im Fachmarkt, in der Saatgutbank und im Hofatlas. Kern und Client stammen aus demselben vollständigen Linux-Lauf Handelssorten-Linux.txt, der erst im Merge-Slot entsteht.
+# BP-036.02, 036.04, 038.01 und 038.13: Handelssorten aus sort.json im Fachmarkt, in der Saatgutbank und im Hofatlas. Kern und Client stammen aus demselben vollständigen Linux-Lauf, der erst bei der Landung entsteht. Eine Sammellandung stellt die Belegarten mit logsetzen.py auf ihr Protokoll um.
 LOG.update(Handelssortenkern="Handelssorten-Linux", Handelssortenspiel="Handelssorten-Linux")  # ↳ Beide neuen Belegarten gehören zum Lauf der Handelssorten.
 PROBE_TYPES.update(Handelssortenkern="Kern", Handelssortenspiel="Spiel")  # ↳ Trennt Kauf, Lieferung und Aussaat im Kern von der Bedienprobe in der Saatgutbank.
 EVIDENCE.update(Handelssortenkern="Katalog, Kauf, Lieferung, Aussaat, Rückgabe, Vorbestellung, Sortenversuch und beschädigte Spielstände im Linux-Kern", Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
