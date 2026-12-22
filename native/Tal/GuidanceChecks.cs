@@ -118,8 +118,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     IEnumerable<int> FullHelp(){  // ↳ Definiert FullHelp mit Rückgabetyp IEnumerable<int>
-        int total=0,disabled=0;  // ↳ Legt total, disabled vom Typ int an
+        int total=0,disabled=0,windows=0;  // ↳ Zählt Einstiege, gesperrte Schaltflächen und Fenster mit eigenem Hilfethema.
         HashSet<string> states=[];  // ↳ Initialisiert states mit []
+        string[] own=["story","events","friends","boerse","rivals","umland"];  // ↳ Fenster seit 1.6, deren Hilfethema wie das Fenster heißt (BP-136.01).
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
             LoadWorld(world);Open("");yield return 0;  // ↳ Ruft LoadWorld mit world auf
@@ -135,6 +136,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 disabled+=Ui.AuditLive(states);  // ↳ Ergänzt disabled um Ui.AuditLive(states)
                 KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
                 Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);  // ↳ Prüft Ui.Explaining&&Explanation.All…
+                if(own.Contains(key)){Must(Panel==key&&Ui.GuideTopic==key,"F1 im Fenster "+key+" · "+Ui.GuideTopic);windows++;}  // ↳ F1 erklärt das geöffnete Fenster statt der allgemeinen Hilfe.
                 Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;  // ↳ Ruft Ui.AuditSheet auf
                 total++;  // ↳ Erhöht total um eins
             }  // ↳ Ende von Schleife über Explanation.All.Keys
@@ -153,5 +155,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(string issue in states)GD.Print("PRÜFEN ",issue);  // ↳ Verarbeitet jedes issue aus states
         Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");  // ↳ Prüft „Unvollständige Hilfeziele“
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen");  // ↳ Gibt „OK HILFEZIELE · “ aus
+        Must(windows==own.Length*2,"Fenster mit eigenem Hilfethema");  // ↳ Jedes der sechs Fenster auf beiden Höfen.
+        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland öffnet das Thema des Fensters · ",  // ↳ Nennt die geprüften Fenster.
+            windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen");  // ↳ Neustart und Schaugarten.
     }  // ↳ Ende von FullHelp
 }  // ↳ Ende von Main
