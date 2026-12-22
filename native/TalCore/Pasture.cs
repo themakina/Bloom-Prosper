@@ -55,6 +55,7 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public const string Kind="weidestall";  // ↳ Bauart des Offenstalls, gleich der Katalogkarte bau.weidestall.
     public const int Places=4,TroughLitres=24,RainLitres=8;  // ↳ Plätze je Stall, Fassung der Tränke und Regenwasser je Regentag.
     public const int BaleGrams=15000,LoftGrams=120000,HayKeep=42,MaxBales=4;  // ↳ Ein Ballen wiegt 15 kg, ein Heuboden fasst 120 kg, Heu hält 42 Tage, höchstens vier Ballen je Kauf.
+    public const int HayLots=256;  // ↳ Höchstens so viele Heupartien liegen im Spielstand, auch wenn jeden Tag gemäht wird (BP-052.05).
     public const decimal BalePrice=6.90m,CheeseCost=.40m,YogurtCost=.30m;  // ↳ Preis eines Heuballens, Lab mit Salz je Frischkäse sowie Kultur und Glas je Joghurt.
     public const int GrassGrams=4,GrassFloor=40,Radius=6;  // ↳ Ein Graspunkt sind 4 g Futter (Trockenmasse wie Heu), unter 40 Punkten bleibt die Grasnarbe stehen, Weide bis 6 m um den Stall.
     public const int HumusGrams=250,DirtyGrams=4000,MuckMin=500,HeapLimit=400_000;  // ↳ Weidemist je Humuspunkt, Grenze für verschmutzte Einstreu je Tier, kleinste Mistmenge, größter Misthaufen.
@@ -231,7 +232,12 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         int stored=Math.Min(grams,Math.Max(0,p.Loft-p.Stored));  // ↳ Nur bis zur Fassung der Heuböden.
         if(stored==0)return 0;  // ↳ Voller Boden.
         if(p.Hay.Count>0&&p.Hay[^1] is var last&&last.Day==F.Day&&last.Origin==origin)p.Hay[^1]=last with{Grams=last.Grams+stored};  // ↳ Gleiche Herkunft am selben Tag bildet eine Partie.
-        else p.Hay.Add(new(stored,F.Day,origin));  // ↳ Sonst eine neue Partie am Ende der Liste.
+        else{  // ↳ Sonst eine neue Partie am Ende der Liste.
+            // Wer täglich mäht und verdorbenes Heu nie aussortiert, sammelt viele kleine Partien. An der Grenze fassen die beiden
+            // ältesten Partien mit dem älteren Tag zusammen: kein Gramm geht verloren, und kein Heu wird dadurch jünger.
+            if(p.Hay.Count>=Pasture.HayLots){p.Hay[0]=p.Hay[0] with{Grams=p.Hay[0].Grams+p.Hay[1].Grams};p.Hay.RemoveAt(1);}  // ↳ Hält den Spielstand unter der Grenze der Prüfung.
+            p.Hay.Add(new(stored,F.Day,origin));  // ↳ Die neue Partie behält ihren Einlagerungstag.
+        }  // ↳ Ende der neuen Partie.
         p.HayIn+=stored;Revision++;  // ↳ Zählt für die Heubilanz.
         return stored;  // ↳ Eingelagerte Menge.
     }  // ↳ Ende von StoreHay
@@ -645,7 +651,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
                 Check(a.Kind=="schaf"?a.Udder==0&&a.Wool is >=0 and <=Pasture.FleeceMax:a.Wool==0&&a.Udder>=0&&a.Udder<=2*a.Profile.Daily);  // ↳ Vlies nur am Schaf, Milch nur im Euter der Ziege.
             }  // ↳ Ende der Tiere.
         }  // ↳ Ende der Gruppen.
-        Check(p.Hay.Count<=256&&p.Hay.All(h=>h.Grams>0&&h.Day>=1&&h.Day<=f.Day&&h.Origin.Length is >0 and <=24)&&p.Hay.Zip(p.Hay.Skip(1)).All(x=>x.First.Day<=x.Second.Day));  // ↳ Heupartien in Tagesfolge.
+        Check(p.Hay.Count<=Pasture.HayLots&&p.Hay.All(h=>h.Grams>0&&h.Day>=1&&h.Day<=f.Day&&h.Origin.Length is >0 and <=24)&&p.Hay.Zip(p.Hay.Skip(1)).All(x=>x.First.Day<=x.Second.Day));  // ↳ Heupartien in Tagesfolge.
         Check(p.Heap.Count<=256&&p.Heap.All(m=>m.Grams>0&&m.Day>=1&&m.Day<=f.Day)&&p.Heap.Zip(p.Heap.Skip(1)).All(x=>x.First.Day<=x.Second.Day));  // ↳ Mistlagen in Tagesfolge.
         Check(p.HayIn==p.Stored+p.HayFed+p.HayWaste);  // ↳ Jedes Gramm Heu liegt, wurde gefressen oder aussortiert.
         Check(p.DungMade==p.Herds.Sum(h=>(long)h.Dung)+p.DungField+p.DungMucked);  // ↳ Jedes Gramm Mist liegt im Stall, auf der Weide oder kam auf den Haufen.

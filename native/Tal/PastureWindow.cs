@@ -176,6 +176,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
             F.Season>=2&&view.HayDays is >=0 and <7?"Im Winter wächst kein Gras. Lege rechtzeitig Heu auf den Heuboden.":  // ↳ Wintervorrat.
             h.Dirty?"Verschmutzte Einstreu drückt das Wohlbefinden. Miste aus, der Mist reift auf dem Haufen zu Kompost.":  // ↳ Schmutz.
             h.Joy<45?"Pflege hebt das Wohlbefinden und damit die Güte von Wolle und Milch.":  // ↳ Wohlbefinden.
+            F.Season<=1&&view.Stored<view.Loft/2?"Mähe die Wiese an trockenen Tagen. Das Schnittgut kommt als Heu auf den Heuboden.":  // ↳ Frühling und Sommer mit halb leerem Heuboden: eigenes Heu statt Ballen (BP-052.05).
             "Die Tiere fressen zuerst Gras im Umkreis von sechs Metern und danach Heu.";  // ↳ Allgemeiner Hinweis.
         Box(168,618,657,80,new("e4eee6"),11);  // ↳ Hinweisfeld.
         Hint(tip,185,645,620,Ink,17,23);  // ↳ Hinweistext.

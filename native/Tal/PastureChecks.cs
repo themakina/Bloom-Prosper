@@ -87,6 +87,25 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         decimal cash=V.F.Money;  // ↳ Kasse vor dem Heukauf.
         Hit("Heuvorrat kaufen");yield return 0;Drain();yield return 0;  // ↳ Vier Ballen auf den Heuboden.
         Must(V.ViewFold(id)!.Usable==Pasture.MaxBales*Pasture.BaleGrams&&V.F.Money==cash-Pasture.BalePrice*Pasture.MaxBales,"Heuvorrat gekauft");  // ↳ 60 kg für 27,60 €.
+        // Heu aus der eigenen Mahd (BP-052.05): Mährechteck an einem trockenen Tag über die Leiste. Hinweis, Rückmeldung und
+        // Heuboden nennen dieselbe Menge wie der Kern. Danach kehrt das Wetter des Tages zurück.
+        string sky=V.F.Weather;V.F.Weather="sun";  // ↳ Ein trockener Tag, ein gültiger Stand.
+        var lawn=Enumerable.Range(-12,25).SelectMany(dx=>Enumerable.Range(-12,25).Select(dz=>new Cell(V.Home.Door.X+dx,V.Home.Door.Z+dz))).First(c=>V.CuttingArea(c).Count()==9);  // ↳ Neun mähbare Meter um die Haustür.
+        int mown=V.HayFromCut(V.MowingHay(lawn,511)),loft=V.ViewFold(id)!.Stored;  // ↳ Menge aus dem Kern und Heuboden vorher.
+        // Der Standort der Vegetationskarte zeigt die Vorschau in einer Zeile von 770 px. Die Kopie prüft knappen Platz, Regen und vollen Heuboden.
+        var spare=ValleyStore.Decode(ValleyStore.Encode(V));spare.StoreHay(Math.Max(0,spare.HayRoom-mown/2),"Kauf");string tight=spare.CanTend("mow",lawn).Message;  // ↳ Platz für die Hälfte: Menge und Rest, die längste Fassung.
+        spare.F.Weather="rain";string wet=spare.CanTend("mow",lawn).Message;spare.F.Weather="sun";spare.StoreHay(spare.HayRoom,"Kauf");string full=spare.CanTend("mow",lawn).Message;  // ↳ Regen und voller Boden.
+        Must(mown>0&&new[]{tight,wet,full}.All(m=>m.Contains("Humus")&&Ui.TextWidth(m,17)<=770),$"Mähvorschau am Standort in einer Zeile · {mown} g · {tight} / {wet} / {full}");  // ↳ Die Wiese gibt Heu, kein Text läuft über den Rand.
+        Open("");yield return 0;Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Mährechteck");yield return 0;  // ↳ Der Weg über die Leiste.
+        const string mowTip="Klicken oder Fläche ziehen. Mäht sofort. An trockenen Tagen wird Schnittgut Heu.";  // ↳ Hinweis der Leiste mit Offenstall.
+        Must(Tool=="mow"&&Ui.Rows(mowTip,350,15).Count<=2,"Mähhinweis mit Offenstall in zwei Zeilen");Audit();  // ↳ Der Hinweis passt in die Leiste.
+        Use(lawn.Offset(-1,-1),lawn.Offset(1,1));yield return 0;  // ↳ Ein Rechteck von 3 × 3 m.
+        Must(mown>0&&Note==$"Rasen mähen   ·   9 m²   ·   etwa {Pasture.Weight(mown)} Heu für den Heuboden.",$"Mährechteck nennt das Heu · {Note}");  // ↳ Dieselbe Menge wie im Kern.
+        Drain();yield return 0;  // ↳ Die Figur mäht.
+        Must(V.ViewFold(id)!.Stored==loft+mown&&V.S.Pasture!.Hay[^1].Origin=="Mahd"&&V.FloraAt(lawn).Height==23,$"Heu aus der Mahd auf dem Heuboden · {Pasture.Weight(V.ViewFold(id)!.Stored)}");  // ↳ Der Heuboden wächst um genau diese Menge.
+        KeyPress(Key.Escape);yield return 0;V.F.Weather=sky;  // ↳ Esc beendet das Mähwerkzeug, das Wetter des Tages kehrt zurück.
+        Must(Tool!="mow",$"Esc beendet das Mähwerkzeug · {Tool}");  // ↳ Die folgenden Klicks treffen wieder den Stall.
+        GD.Print($"OK HEU AUS DER MAHD IM SPIEL · Vorschau am Standort in einer Zeile bei knappem Platz, Regen und vollem Heuboden, Mährechteck über die Leiste mit Hinweis in zwei Zeilen, Rückmeldung mit etwa {Pasture.Weight(mown)} Heu, Heuboden um dieselbe Menge voller");  // ↳ Eigener Beleg der Mahd.
         var water=V.PreviewHerding(id,"pas_water");  // ↳ Menge der Tränke vor dem Gang.
         Inspect(id,false);yield return 0;Hit("Weidetränke füllen");yield return 0;Drain();yield return 0;  // ↳ Die Figur füllt die Tränke.
         Must(water.Ok&&Herd().Trough==water.Amount&&Herd().Trough>=Herd().Animals.Sum(a=>a.Profile.Water)&&Ui.MissingCare==cared&&!Ui.FoldAlarm(Herd()),$"Tränke gefüllt · {Herd().Trough} l · {Ui.MissingCare} Ställe ohne Versorgung · Warnung {Ui.FoldAlarm(Herd())}");  // ↳ Genug für die Nacht, Stallhinweis und Warnung in Fenster und Hofübersicht sind still.
