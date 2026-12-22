@@ -61,6 +61,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary&&head.HasPoint(f.Bounds.GetCenter()))  // ↳ Ergänzt $"Platte in der Kopfzeile ·… in faceIssues, falls f.Hit>=0&&f.Role is FaceRole.Secondary…
                     faceIssues.Add($"Platte in der Kopfzeile · {view} · {f.Id}");  // ↳ Ergänzt $"Platte in der Kopfzeile ·… in faceIssues
         }  // ↳ Ende von Bedingung (Explaining||sheet!=null||App…
+        // Dasselbe gilt im Kopf eines Seitenfensters, von der Oberkante bis zur Linie unter dem Titel. Zählen nur Flächen
+        // ab dem Beginn des Fensters, Schaltflächen der Hofansicht darunter nicht. Ein eingeklapptes Fenster hat keinen Kopf (BP-105.05).
+        if(InPanel&&!folded){  // ↳ Offenes Seitenfenster.
+            var head=Project(new Rect2(Right,116,388,SideHeadBand));  // ↳ Kopf im Bild, wo das Fenster gerade steht.
+            foreach(var f in faces)  // ↳ Jede Fläche des Bildes.
+                if(f.Hit>=hitStart&&f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary&&head.HasPoint(f.Bounds.GetCenter()))  // ↳ Bedienbare Platte des Seitenfensters mit Mitte im Kopf.
+                    faceIssues.Add($"Platte in der Kopfzeile · {view} · {f.Id}");  // ↳ Dieselbe Meldung wie im großen Fenster.
+        }  // ↳ Ende des Seitenfensters.
         // Im offenen Fenster ragt keine Beschriftung in eine Schaltfläche und keine Zeile in eine andere. Beides entsteht, wenn ein
         // Absatz mehr Zeilen braucht als vorgesehen. Hofansicht, Weltmenü und Zeigerschicht bleiben außen vor: Namen über Figuren
         // und Hinweise am Zeiger liegen dort bewusst über anderen Flächen. Im Seitenfenster zählen nur Zeilen und Flächen ab seinem
@@ -88,6 +96,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von LintFaces
     // Höhe der Kopfzeile eines Fensters bis zur Trennlinie unter dem Titel.
     const float HeadBand=104;  // ↳ Initialisiert HeadBand mit 104
+    const float SideHeadBand=94;  // ↳ Kopf eines Seitenfensters von der Oberkante bei 116 bis zur Linie unter dem Titel bei 210.
     // Das Fenster einer Ansicht: die größte Karte unterhalb der Abdunklung der Welt.
     Rect2? WindowCard(){  // ↳ Definiert WindowCard mit Rückgabetyp Rect2?
         Rect2? best=null;float area=0,screen=ScreenSize.X*ScreenSize.Y*.97f;  // ↳ Initialisiert best mit null
@@ -723,9 +732,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Fachmarkt und Hofübersicht: Rückweg und Wege in andere Ansichten ohne Platte.
         Hit("Fachmarkt");yield return 0;yield return 0;  // ↳ Löst „Fachmarkt“ im Test aus
         Must(Ui.RoleOf("Handel & Vorräte")==FaceRole.Flat,"Rückweg aus dem Fachmarkt als Verweis");  // ↳ Prüft „Rückweg aus dem Fachmarkt als Verweis“
+        string? shelf=Ui.LinkLead("Zum Regal"),trade=Ui.LinkLead("Handel & Vorräte");  // ↳ Pfeile vor den beiden Verweisen im Kopf des Fachmarkts.
+        Must(shelf=="open"&&trade=="arrowleft",$"Fachmarkt mit Zum Regal ↗ hinüber und Handel & Vorräte ← zurück · {shelf} / {trade}");  // ↳ Der Pfeil folgt dem Weg, nicht dem Anfang der Beschriftung (BP-105.05).
         Hit("Handel & Vorräte");yield return 0;  // ↳ Löst „Handel & Vorräte“ im Test aus
         Open("farm");yield return 0;yield return 0;  // ↳ Ruft Open mit "farm" auf
         Must(new[]{"Bewässerung","Reife anzeigen","Personal öffnen"}.All(id=>Ui.RoleOf(id)==FaceRole.Flat),"Hofübersicht mit Verweisen");  // ↳ Prüft „Hofübersicht mit Verweisen“
+        // Baupläne der Hofübersicht: alle fünf mit Name und Preis gleich groß in zwei Zeilen (BP-105.06).
+        string[] plans=["Hühnerstall planen   ·   96,00 €","Einkochküche   ·   124,00 €","Teich planen","Bienenstand planen","Offenstall planen"];  // ↳ Kennungen der fünf Baupläne.
+        int[] sizes=[..plans.Select(id=>Ui.SplitLines.TryGetValue(id,out int size)?size:0)];  // ↳ Schriftgrad in zwei Zeilen, 0 für eine Zeile.
+        Must(sizes.All(s=>s>0&&s==sizes[0]),"Baupläne der Hofübersicht gleich in zwei Zeilen · "+string.Join(", ",sizes));  // ↳ Vorher standen Küche und Teich größer in einer Zeile.
         // Der Talbote: Neben dem Vorschlag des Hofrats führen nur Verweise in andere Fenster.
         Open("paper");yield return 0;yield return 0;  // ↳ Ruft Open mit "paper" auf
         Must(new[]{"Hofbuch","Dorfhandel","Wirkungskette"}.All(id=>Ui.RoleOf(id)==FaceRole.Flat)&&Ui.Faces.Any(f=>f.Id=="Handel"&&f.Role==FaceRole.Flat),"Talbote mit Verweisen");  // ↳ Prüft „Talbote mit Verweisen“
@@ -736,6 +751,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Inspect(V.Market.Id,false);yield return 0;yield return 0;  // ↳ Ruft Inspect auf
         var follow=Ui.Faces.Where(f=>Starts(f,"Besuch ")&&f.Id!="Besuch starten").ToList();  // ↳ Initialisiert follow mit eine Liste aus Ui.Faces.Where(f=>Starts(f,"Besuch ")&&f…
         Must(follow.Count>=1&&follow.All(f=>f.Role==FaceRole.Flat)&&Ui.RoleOf("Kamera zentrieren")==FaceRole.Flat,"Folgen und Kamera im Dorfmarkt ohne Platte");  // ↳ Prüft „Folgen und Kamera im Dorfmarkt ohne Platte“
+        bool lake=V.S.Sites.Any(x=>x.Kind=="lake");  // ↳ Den Weg zum Dorfsee gibt es nur in einem Tal mit See.
+        Must(!lake||Ui.RoleOf("Zum Dorfsee")==FaceRole.Flat&&Ui.LinkLead("Zum Dorfsee")=="open",$"Weg zum Dorfsee als Verweis ↗ · {Ui.RoleOf("Zum Dorfsee")} {Ui.LinkLead("Zum Dorfsee")}");  // ↳ Vorher eine Platte, obwohl er nur in ein anderes Objektfenster führt.
         float side=Ui.Faces.First(f=>f.Id=="Waren anbieten").Bounds.Position.X;  // ↳ Initialisiert side mit Ui.Faces.First(f=>f.Id=="Waren anbieten")…
         int market=Ui.Faces.Count(f=>Plate(f)&&f.Bounds.Position.X>=side-1&&f.Bounds.Position.Y>=200&&f.Bounds.End.Y<=700);  // ↳ Initialisiert market mit Ui.Faces.Count(f=>Plate(f)&&f.Bounds…
         var well=V.S.Sites.FirstOrDefault(x=>x.Kind=="well"&&x.Owner==0);  // ↳ Initialisiert well mit den ersten Treffer oder den Standardwert aus V.S.Sites
@@ -746,6 +763,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Inspect(coop.Id,false);yield return 0;yield return 0;  // ↳ Ruft Inspect auf
             Must(Ui.RoleOf("Auslauf ansehen")==FaceRole.Flat,"Auslauf als Verweis");  // ↳ Prüft „Auslauf als Verweis“
         }  // ↳ Ende von Bedingung V.S.Sites.FirstOrDefault(x=>x…
+        // Landhaus: Figur und Spielstände, Kompostecke und Marktlager sind Verweise, Gestalten bleibt die Platte für die Vorschau am Haus.
+        Inspect(V.Home.Id,false);yield return 0;yield return 0;  // ↳ Objektfenster des Landhauses.
+        string[] house=["Figur und Spielstände","Komposter am Haus","Marktlager"];  // ↳ Kennungen der drei Wege.
+        Must(house.All(id=>Ui.RoleOf(id)==FaceRole.Flat&&Ui.LinkLead(id)=="open")&&Ui.RoleOf("Haus gestalten")==FaceRole.Secondary,  // ↳ Drei Verweise ↗ und eine Platte.
+            "Landhaus mit Wegen als Verweise und Gestalten als Platte · "+string.Join(", ",house.Select(id=>$"{id} {Ui.RoleOf(id)} {Ui.LinkLead(id)}")));  // ↳ Nennt Rolle und Pfeil im Fehlerfall.
+        // Arbeitsplan und Lager: Wege zu Zonen, Personal, Hofbuch und Lieferungen sind Verweise ↗, die Runde bleibt die Platte (BP-105.05).
+        Open("jobs");yield return 0;yield return 0;  // ↳ Seitenfenster Arbeitsplan.
+        string beds=Ui.Shows("Beete planen")?"Beete planen":"Beete gemeinsam planen";  // ↳ Mit Gartenroute heißt der Weg „Beete planen“.
+        var ways=Ui.Faces.Where(f=>f.Id==beds||f.Id is "Hilfe und Lohn prüfen" or "Personal Aufgaben zeigen"||Starts(f,"Hofbuch   ·   heute")).ToList();  // ↳ Wege zu Zonen, Personal und Hofbuch.
+        Must(ways.Count>=2&&ways.All(f=>f.Role==FaceRole.Flat&&Ui.LinkLead(f.Id)=="open"),"Arbeitsplan mit Wegen als Verweise ↗ · "+string.Join(", ",ways.Select(f=>$"{f.Id} {f.Role} {Ui.LinkLead(f.Id)}")));  // ↳ Vorher bis zu drei Platten neben der Runde.
+        Open("supply");yield return 0;yield return 0;  // ↳ Seitenfenster Lager.
+        Must(Ui.RoleOf("Lieferungen & Herkunft")==FaceRole.Flat&&Ui.LinkLead("Lieferungen & Herkunft")=="open",$"Lager mit Lieferungen & Herkunft als Verweis ↗ · {Ui.RoleOf("Lieferungen & Herkunft")} {Ui.LinkLead("Lieferungen & Herkunft")}");  // ↳ Vorher eine Platte über die ganze Breite.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         // Gießkanne (BP-105.05): Die vier Gießmengen erklären sich beim Zeigen, Regler und Mengenfeld tragen ihre Sätze
         // im Hinweis statt in einer Fußzeile. Platten sind nur Morgenrunde oder Gartenroute und Punkte wählen, das Wasserbuch ist ein Verweis.
@@ -782,7 +811,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var links=Ui.Faces.Where(f=>Starts(f,"Glied ")).ToList();  // ↳ Initialisiert links mit eine Liste aus Ui.Faces.Where(f=>Starts(f,"Glied "))
         Must(links.Count>=2&&links.All(f=>f.Role==FaceRole.Flat),"Glieder der Wirkungskette als Karten");  // ↳ Prüft „Glieder der Wirkungskette als Karten“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Dorfmarkt mit {market} Platten, {follow.Count}× Folgen und Zentrieren ohne Platte, Wasserbuch und Wasserlieferung als Verweise · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten · Gießkanne mit {water.Count} Platten, vier Gießmengen mit Erklärung beim Zeigen, Wasserbuch als Verweis");  // ↳ Gibt $"OK RUHIGE FENSTER · Handel mit… aus
+        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise, fünf Baupläne gleich in zwei Zeilen · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Fachmarkt mit Zum Regal ↗ und Handel & Vorräte ← · Dorfmarkt mit {market} Platten, {follow.Count}× Folgen und Zentrieren ohne Platte{(lake?", Zum Dorfsee ↗":"")}, Wasserbuch und Wasserlieferung als Verweise · Landhaus mit drei Verweisen und Gestalten als Platte · Arbeitsplan mit {ways.Count} Wegen als Verweisen ↗, Lager mit Lieferungen & Herkunft ↗ · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten · Gießkanne mit {water.Count} Platten, vier Gießmengen mit Erklärung beim Zeigen, Wasserbuch als Verweis");  // ↳ Gibt $"OK RUHIGE FENSTER · Handel mit… aus
     }  // ↳ Ende von CalmWindowChecks
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     IEnumerable<int> ReturnRouteChecks(){  // ↳ Wiederholt echte Abläufe aus den Fachproben mit identischen Eingaben bei großer Schrift.

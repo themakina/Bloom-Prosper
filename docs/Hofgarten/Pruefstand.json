@@ -2173,32 +2173,60 @@
           "results": "d7fd2912d76a6eb92afc754c32f8fee934467209583ae1c93d6e9371bd32be63"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "38ab3be13fab928388dc77893ea0f7c66b6cdf40149125c2eae602ab02c4d59a",
+      "results": "917d3c12e47eb61aefdf8dd35278b41c5a0055155c799fb7ca304e091b1bdae0",
+      "supplement": [
+        "Spiellogik2-Linux.txt",
+        "Spielstaende-Kopie-Linux.txt",
+        "Teilmeter-Erde-Linux.txt",
+        "Sammlung17-Linux.txt"
+      ],
+      "parallel": {
+        "Spiellogik2-Linux.txt": {
+          "platform": "Linux",
+          "code": "f00ea8028a011e4ec575e484878062bbea280400f9ad1184e8dae6158f3afd08",
+          "results": "7040575394a9ea9e801387ec996cc11eca40c819a6fe1a9cb997226d6dd01870"
+        },
+        "Spielstaende-Kopie-Linux.txt": {
+          "platform": "Linux",
+          "code": "2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e",
+          "results": "9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d"
+        },
+        "Teilmeter-Erde-Linux.txt": {
+          "platform": "Linux",
+          "code": "1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e",
+          "results": "42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "38ab3be13fab928388dc77893ea0f7c66b6cdf40149125c2eae602ab02c4d59a",
-  "results": "917d3c12e47eb61aefdf8dd35278b41c5a0055155c799fb7ca304e091b1bdae0",
+  "code": "af54d331e0a63e4f1fb03fc3693184ebbb27e4a91e86b9d47dcbbb9c1ab87bf2",
+  "results": "224530dc707c9d94a8d99a8c7025d004833638ec9c753e7c274af0e716763dd4",
   "supplement": [
-    "Spiellogik2-Linux.txt",
-    "Spielstaende-Kopie-Linux.txt",
-    "Teilmeter-Erde-Linux.txt",
-    "Sammlung17-Linux.txt"
+    "Fensteroptik2-Linux.txt",
+    "Fensteroptik3-Linux.txt",
+    "Talhang-Linux.txt",
+    "Sammlung18-Linux.txt"
   ],
   "parallel": {
-    "Spiellogik2-Linux.txt": {
+    "Fensteroptik2-Linux.txt": {
       "platform": "Linux",
-      "code": "f00ea8028a011e4ec575e484878062bbea280400f9ad1184e8dae6158f3afd08",
-      "results": "7040575394a9ea9e801387ec996cc11eca40c819a6fe1a9cb997226d6dd01870"
+      "code": "f3a7761e77a7612eb0509b2a77972f9d553b0ae359c322a935506a7747e6ccb5",
+      "results": "1a2b7b421d95c17b2d60c4481e3afd4ba048c687bda35a05f932b2c0c5f6cea2"
     },
-    "Spielstaende-Kopie-Linux.txt": {
+    "Fensteroptik3-Linux.txt": {
       "platform": "Linux",
-      "code": "2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e",
-      "results": "9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d"
+      "code": "19bbb6801357818405c9cc89b73d23675e75f610dba7e15ec8e93b18cb3ca19f",
+      "results": "04075708a96ef80200464cf58f72205bdad396ec43361bc43922494262412382"
     },
-    "Teilmeter-Erde-Linux.txt": {
+    "Talhang-Linux.txt": {
       "platform": "Linux",
-      "code": "1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e",
-      "results": "42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a"
+      "code": "05cb13517ec46da5ec2f4f810606ef7f13a9026bd147bdee9ef68248b1ac771a",
+      "results": "920df048e309bdd7ce5eb910809b4c09e35c4d5f406cd719685c4ecaeed52d9e"
     }
   }
 }

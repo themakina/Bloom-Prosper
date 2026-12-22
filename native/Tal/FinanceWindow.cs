@@ -294,8 +294,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var offer=V.Buyback(b.Id);  // ↳ Initialisiert offer mit V.Buyback(b.Id)
             if(offer.Ok&&chosenOffer==offer)current=true;  // ↳ Vergleicht Preis, Kasse, Käufer und jede betroffene Restmenge.
             T(b.Spec.Name+"  № "+b.Id,546,y+22,243,18,Ink);  // ↳ Ruft T auf
-            Button(797,y,138,41,"Ansehen",()=>App.Inspect(b.Id,true),size:16,control:"Aufbau "+b.Id);  // ↳ Bietet „Ansehen“ als Aktion an
-            if(!offer.Ok)Hint(offer.Reason,950,y+10,455,Rust,16,19);  // ↳ Ruft Hint auf, falls !offer.Ok
+            LinkButton(797,y,138,41,"Ansehen",()=>App.Inspect(b.Id,true),size:16,control:"Aufbau "+b.Id);  // ↳ Verweis zum Aufbau wie „Ansehen“ in Hofübersicht und Tierhaltung, die Platte daneben bleibt der Verkauf (BP-105.05).
+            if(!offer.Ok){  // ↳ Ohne Angebot steht der Grund, warum der Aufbau nicht verkauft werden kann.
+                var lines=Rows(offer.Reason,455,16,true);  // ↳ Gemeinsamer Umbruch wie bei Hint.
+                float top=y+22-(lines.Count-1)*19/2f;  // ↳ Mitte des Grunds auf der Mitte der Zeile, eine Zeile steht so auf Höhe des Namens statt zwölf Pixel darüber (BP-105.06).
+                for(int i=0;i<lines.Count;i++)T(lines[i],950,top+i*19,455,16,Rust);  // ↳ Zeichnet jede Zeile mit 19 Pixeln Abstand.
+            }  // ↳ Ende des Grunds.
             else ChoiceButton(949,y,461,41,$"{V.Owner(offer.Buyer)} bietet {Euro.Show(offer.Price)}",()=>chosenOffer=offer,  // ↳ Führt den Alternativzweig aus
                 chosenOffer==offer,size:17,control:"Restwert "+b.Id);  // ↳ Übergibt chosenOffer==offer
             y+=54;  // ↳ Ergänzt y um 54

@@ -93,6 +93,9 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         var apiary=V.S.Apiary!;var lot=V.S.Lots.Single(l=>l.K=="honig");  // ↳ Zähler und die neue Charge.
         Must(lot.N==harvest.Units&&lot.Q==2&&lot.Source==stand.Id&&apiary.Jars==harvest.Units&&apiary.Plates==harvest.Plates&&V.F.Money==cash-harvest.Cost,  // ↳ Gläser wie angekündigt, Kosten genau einmal.
             $"Ernte · {lot.N} von {harvest.Units} Gläsern, {V.F.Money} statt {cash-harvest.Cost}");  // ↳ Nennt die Abweichung im Fehlerfall.
+        // Die Zeile der Ernte nennt ein Glas und eine Wachsplatte in der Einzahl (BP-105.06).
+        Must(Hud.HarvestText(harvest with{Units=1,Plates=1}).StartsWith("1 Glas   ·   1 Wachsplatte   ·   Güte ",StringComparison.Ordinal)&&  // ↳ Einzahl.
+            Hud.HarvestText(harvest with{Units=8,Plates=2}).StartsWith("8 Gläser   ·   2 Wachsplatten   ·   ",StringComparison.Ordinal),"Einzahl und Mehrzahl in der Honigernte");  // ↳ Mehrzahl bleibt.
 
         // Kerzen im Fenster: Die Platten der Ernte gehen in den Ziehrahmen, die Kerzen auf dem Heimweg ins Lager.
         Inspect(stand.Id,false);yield return 0;Audit();  // ↳ Fenster mit der Zeile „Kerzen ziehen“.

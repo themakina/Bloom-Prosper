@@ -89,7 +89,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
         if(Valley.IsTradeVariety(key))key=Valley.SeedOf(key);  // ↳ Handelssorten zeigen das Bild ihrer Grundkultur (BP-036.04).
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
-        if(Outskirts.IsGood(key)||key is Outskirts.Forest or Outskirts.Brook){WildIcon(key,x,y,size);return;}  // ↳ Funde aus dem Umland und seine Orte sind gezeichnet, siehe OutskirtsPanel.cs.
+        if(Outskirts.IsGood(key)||key is Outskirts.Forest or Outskirts.Brook or Outskirts.Hill){WildIcon(key,x,y,size);return;}  // ↳ Funde aus dem Umland und seine drei Orte sind gezeichnet, siehe OutskirtsPanel.cs.
         if(key=="hive"||Apiary.IsGood(key)){BeeIcon(key,x,y,size);return;}  // ↳ Bienenstand, Honig, Wachs und Kerzen sind gezeichnet, siehe ApiaryWindow.cs.
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
@@ -307,7 +307,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "rivals":RivalBoard();break;  // ↳ Nachbarhöfe am Markt mit Feldern, Kassen und Preiswirkung (BP-086.02).
             case "rain":RainPanel();break;  // ↳ Regenmesser und Regenschatten am Hof (BP-103.14).
             case "hose":HosePanel();break;  // ↳ Schlauchwagen am Brunnen (BP-042.09).
-            case "umland":OutskirtsPanel();break;  // ↳ Streifzug in Talwald und Talbach (BP-093.01).
+            case "umland":OutskirtsPanel();break;  // ↳ Streifzug in Talwald, Talbach und Talhang (BP-093.01, BP-093.04).
             case "soil":SoilPanel();break;  // ↳ Bodenarten und Bentonit (BP-040.07).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
@@ -322,7 +322,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte, Verweise ohne Pfeil und Beschriftungen unter dem großen Fenster.
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.

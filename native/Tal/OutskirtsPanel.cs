@@ -2,12 +2,13 @@ using Godot;  // ↳ Nutzt Linien, Flächen und Farben von Godot.
 using Bloom;  // ↳ Nutzt Euro und Ergebnisse des Kerns.
 namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
-// BP-093.01 · Seitenfenster „Umland“: die zwei Orte der ersten Stufe mit den Funden dieser Jahreszeit, Dauer, Tageskarte
+// BP-093.01 · Seitenfenster „Umland“: die Orte mit den Funden dieser Jahreszeit, Dauer, Tageskarte
 // und dem Start des Streifzugs, dazu der Wegweiser am Wanderweg und die gezeichneten Warenzeichen. Das Fenster rechnet
 // nichts selbst. Funde, Spanne, Sperrgrund, Kosten, Rückkehr und Buchung stammen aus Outskirts.cs im Spielkern.
 // Einstiege: Wegweiser über dem Wanderweg am Grundstücksrand und Hofsuche.
-// BP-093.03 · Reiter „Geschichte“: die acht Orte aus der Geschichte der Region, entdeckte mit Tag, Eigentum, Zustand
+// BP-093.03 · Reiter „Geschichte“: die Orte aus der Geschichte der Region, entdeckte mit Tag, Eigentum, Zustand
 // und Text, offene nur mit Ziel und Jahreszeit. Einstieg auch über die Hofpost. Entdeckt wird nur im Kern beim Streifzug.
+// BP-093.04 · Drei Orte: Talwald, Talbach und Talhang stehen kompakt untereinander, die Geschichte hat elf Zeilen.
 public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Umland.
 {  // ↳ Beginn von Hud
     // Der laufende Streifzug der Hofperson oder null. Der Gang beginnt mit dem Weg zum Wanderweg.
@@ -43,7 +44,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         var job=Foraying;var going=job==null?null:Outskirts.Place(job.K);  // ↳ Laufender Gang und sein Ort.
         Side("Wanderweg   /   Umland","Streifzug ins Umland",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
         var found=V.RegionFound();  // ↳ Entdeckte Orte der Geschichte der Region (BP-093.03).
-        TabButton(Left,222,169,34,"Orte",()=>loreTab=false,!loreTab,size:15,control:"Umland Orte",advice:"Talwald und Talbach mit den Funden dieser Jahreszeit.");  // ↳ Erster Reiter, linke Hälfte.
+        TabButton(Left,222,169,34,"Orte",()=>loreTab=false,!loreTab,size:15,control:"Umland Orte",advice:"Talwald, Talbach und Talhang mit den Funden dieser Jahreszeit.");  // ↳ Erster Reiter, linke Hälfte.
         TabButton(Left+178,222,169,34,RegionTab(found.Count),()=>{loreTab=true;loreKey="";},loreTab,size:15,control:"Umland Geschichte",  // ↳ Zweiter Reiter mit Zähler, rechte Hälfte.
             advice:"Orte aus der Geschichte des Tals. Jeder Streifzug kann einen davon entdecken.");  // ↳ Nennt den Inhalt vor dem Klick.
         if(going!=null){  // ↳ Die Hofperson ist unterwegs.
@@ -61,45 +62,42 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         LinkButton(Left,682,180,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, links mit Pfeil, auf beiden Reitern.
         if(loreTab){RegionPage(found);return;}  // ↳ Reiter „Geschichte“ mit eigener Liste und eigenem Verweis.
         bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
-        for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],330+i*148,ref lead);  // ↳ Talwald, dann Talbach.
-        Hint(OutskirtsHint,Left,634,Span,Fade,15,20);  // ↳ Weg der Ware: Lager, Abnehmer und Hofküche.
+        for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],326+i*114,ref lead);  // ↳ Talwald, Talbach und Talhang untereinander.
         var stove=S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Erste eigene Einkochküche oder null.
         LinkButton(Left+188,682,159,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechts daneben bis zum Rand.
-            advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.");  // ↳ Nennt das Ziel vor dem Klick.
+            advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.",across:true);  // ↳ Nennt das Ziel vor dem Klick, ↗ hinüber in die Küche statt ←.
     }  // ↳ Ende von OutskirtsPanel
     // Beschriftung des zweiten Reiters, etwa „Geschichte   2/8“.
     internal static string RegionTab(int found)=>$"Geschichte   {found}/{RegionHistory.Finds.Length}";  // ↳ Zahl der entdeckten Orte.
     // Ohne Entdeckung erklärt der untere Kasten, wie Orte gefunden werden. Die Probe misst den Umbruch.
     internal const string RegionIntro="Jeder Streifzug kann einen Ort aus der Geschichte des Tals entdecken. Er bleibt, wo er ist, gehört weiter seinem Eigentümer und kommt in die Hofchronik.";  // ↳ Höchstens vier Zeilen.
-    // Reiter „Geschichte“: acht Zeilen, darunter der gewählte Ort mit Eigentum, Zustand und Text, unten der Weg in die Hofchronik.
+    // Reiter „Geschichte“: elf Zeilen, darunter der gewählte Ort mit Eigentum, Zustand und Text, unten der Weg in die Hofchronik.
     void RegionPage(IReadOnlyList<(RegionFind Find,int Day)> found){  // ↳ Aufruf aus OutskirtsPanel.
         var chosen=found.FirstOrDefault(e=>e.Find.Key==loreKey);  // ↳ Gewählter Ort, falls entdeckt.
         if(chosen.Find==null&&found.Count>0)chosen=found.OrderBy(e=>e.Day).Last();  // ↳ Sonst der zuletzt entdeckte Ort.
-        for(int i=0;i<RegionHistory.Finds.Length;i++){  // ↳ Je Ort eine Zeile von 26 Punkten.
-            var r=RegionHistory.Finds[i];float y=324+i*28;  // ↳ Ort und Höhe der Zeile.
+        for(int i=0;i<RegionHistory.Finds.Length;i++){  // ↳ Je Ort eine Zeile von 20 Punkten mit 2 Punkten Abstand.
+            var r=RegionHistory.Finds[i];float y=324+i*22;  // ↳ Ort und Höhe der Zeile.
             int day=found.FirstOrDefault(e=>e.Find==r).Day;  // ↳ Tag der Entdeckung, 0 für unentdeckt.
             if(day>0){  // ↳ Entdeckt: wählbare Zeile mit Zeichen, Name und Tag.
-                var ink=RowCard(new(Left,y,Span,26),"Geschichte "+r.Key,()=>loreKey=r.Key,r==chosen.Find,tip:$"{r.Name}   ·   {r.Owner}",radius:8);  // ↳ Wählt den Ort für den Kasten darunter.
-                Icon(r.Place,Left+16,y+13,20);  // ↳ Wald oder Bach.
-                T(r.Name,Left+32,y+13,Span-110,15,ink,false,true);  // ↳ Name des Orts.
-                T($"Tag {day}",Left+Span-76,y+13,66,14,Green,false,false,true);  // ↳ Tag der Entdeckung, rechtsbündig.
+                var ink=RowCard(new(Left,y,Span,20),"Geschichte "+r.Key,()=>loreKey=r.Key,r==chosen.Find,tip:$"{r.Name}   ·   {r.Owner}",radius:7);  // ↳ Wählt den Ort für den Kasten darunter.
+                Icon(r.Place,Left+15,y+10,17);  // ↳ Wald, Bach oder Hang.
+                T(r.Name,Left+30,y+10,Span-108,15,ink,false,true);  // ↳ Name des Orts.
+                T($"Tag {day}",Left+Span-76,y+10,66,14,Green,false,false,true);  // ↳ Tag der Entdeckung, rechtsbündig.
             }else{  // ↳ Unentdeckt: ruhige Zeile mit Ziel und Jahreszeit, ohne Namen.
-                Box(Left,y,Span,26,new Color(Deep,.5f),8);  // ↳ Blasse Platte.
-                T("?",Left+10,y+13,12,15,Sub,true);  // ↳ Platzhalter statt Zeichen.
-                T(RegionHistory.Hint(r),Left+32,y+13,Span-42,14,Fade);  // ↳ Ziel und Jahreszeit oder Erfahrung.
+                Box(Left,y,Span,20,new Color(Deep,.5f),7);  // ↳ Blasse Platte.
+                T("?",Left+9,y+10,12,14,Sub,true);  // ↳ Platzhalter statt Zeichen.
+                T(RegionHistory.Hint(r),Left+30,y+10,Span-40,14,Fade);  // ↳ Ziel und Jahreszeit oder Erfahrung.
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Zählschleife
-        Box(Left,556,Span,116,Deep,10);  // ↳ Kasten für den gewählten Ort.
+        Box(Left,572,Span,102,Deep,10);  // ↳ Kasten für den gewählten Ort unter der elften Zeile.
         if(chosen.Find is {} c){  // ↳ Ein Ort ist entdeckt.
-            T(c.Name,Left+12,575,Span-24,17,Ink,false,true);  // ↳ Name.
-            T(c.Owner,Left+12,597,Span-24,14,Green);  // ↳ Eigentum und Zustand.
-            Paragraph(c.Story,Left+12,618,Span-24,Milk,3,14,17);  // ↳ Text in höchstens drei Zeilen.
-        }else Paragraph(RegionIntro,Left+12,578,Span-24,Fade,4,15,20);  // ↳ Erklärt das Entdecken.
+            T(c.Name,Left+12,588,Span-24,17,Ink,false,true);  // ↳ Name.
+            T(c.Owner,Left+12,608,Span-24,14,Green);  // ↳ Eigentum und Zustand.
+            Paragraph(c.Story,Left+12,627,Span-24,Milk,3,14,16);  // ↳ Text in höchstens drei Zeilen.
+        }else Paragraph(RegionIntro,Left+12,590,Span-24,Fade,4,14,18);  // ↳ Erklärt das Entdecken.
         LinkButton(Left+188,682,159,34,"Zur Hofchronik",()=>{OpenChronicle(1);chronicleQuery=RegionHistory.Kind;},enabled:found.Count>0,size:15,control:"Heimatkunde in der Hofchronik",  // ↳ Chronik mit Filter Heimatkunde, rechts neben „Wanderweg zeigen“ bis zum Rand.
-            advice:found.Count>0?"Zeigt die entdeckten Orte in der Hofchronik unter Heimatkunde.":"Noch kein Ort entdeckt. Entdeckte Orte stehen danach in der Hofchronik.");  // ↳ Sperrgrund ohne Entdeckung.
+            advice:found.Count>0?"Zeigt die entdeckten Orte in der Hofchronik unter Heimatkunde.":"Noch kein Ort entdeckt. Entdeckte Orte stehen danach in der Hofchronik.",across:true);  // ↳ Sperrgrund ohne Entdeckung, ↗ hinüber in die Hofchronik statt ←.
     }  // ↳ Ende von RegionPage
-    // Zwei Zeilen unter den Orten: wohin die Funde gehen. Die Probe misst den Umbruch.
-    internal const string OutskirtsHint="Funde lagern mit Güte und Frist. Gasthaus, Café und Markt kaufen sie frisch oder eingekocht.";  // ↳ Nennt Lager, Abnehmer und die Gläser der Hofküche.
     // Öffnet die Einkochküche auf der Seite Umland mit dem Glas der laufenden Jahreszeit. Ohne Küche beginnt die Bauplanung.
     void WildKitchen(Site? stove){  // ↳ Aufruf aus dem Fenster „Umland“.
         if(stove==null){App.StartBuilding("kitchen");App.RefreshSite();return;}  // ↳ Wie „Küche planen“ im Hofatlas.
@@ -107,18 +105,18 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         checkedRecipe="";showCookingList=showFilling=false;applePage=-1;  // ↳ Die Küche zeigt die Rezeptliste, nicht Prüfung, Kochplan oder Zubehör.
         wildPage=dish==null?0:Array.IndexOf(Outskirts.Dishes,dish)/2;BackToStove(stove.Id);  // ↳ Seite mit dem Glas der Jahreszeit.
     }  // ↳ Ende von WildKitchen
-    // Ein Ort mit Zeichen, Funden, Dauer, nächster Jahreszeit und Start.
-    void RoamPlace(OutskirtsPlace place,float y,ref bool lead){  // ↳ Höhe 148 Punkte.
+    // Ein Ort mit Zeichen, Funden, Dauer, nächster Jahreszeit und Start auf 112 Punkten Höhe.
+    void RoamPlace(OutskirtsPlace place,float y,ref bool lead){  // ↳ Drei Orte passen zwischen Trennlinie und Fußleiste.
         var quote=RoamQuote(place.Key);  // ↳ Dieselbe Vorschau wie beim Start.
         var first=Outskirts.At(place.Key,F.Season).FirstOrDefault();  // ↳ Ware dieser Jahreszeit für das Zeichen.
-        Icon(first?.Key??place.Key,Left+22,y+24,44);  // ↳ Zeichen der Ware oder des Orts.
-        T(place.Name,Left+54,y+14,Span-54,20,Ink,false,true);  // ↳ Name des Orts.
-        T(ForayRange(quote),Left+54,y+40,Span-54,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
-        T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key==Outskirts.Brook?"   ·   Angel":""),Left+54,y+62,Span-54,15,Fade);  // ↳ Dauer und Voraussetzung.
-        T(ForayNext(place.Key,F.Season),Left+54,y+84,Span-54,15,Fade);  // ↳ Ausblick auf die nächste Jahreszeit.
+        Icon(first?.Key??place.Key,Left+22,y+26,40);  // ↳ Zeichen der Ware oder des Orts.
+        T(place.Name,Left+52,y+12,Span-52,18,Ink,false,true);  // ↳ Name des Orts.
+        T(ForayRange(quote),Left+52,y+34,Span-52,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
+        T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key==Outskirts.Brook?"   ·   Angel":""),Left+52,y+54,Span-52,14,Fade);  // ↳ Dauer und Voraussetzung.
+        T(ForayNext(place.Key,F.Season),Left+52,y+72,Span-52,14,Fade);  // ↳ Ausblick auf die nächste Jahreszeit.
         bool primary=quote.Ok&&!lead;lead|=quote.Ok;  // ↳ Erster freier Ort als Hauptschaltfläche.
-        Button(Left,y+98,Span,40,ForayButton(place),()=>{if(App.Act(V.Foray(quote),true))App.Open("");},  // ↳ Startet genau das gezeigte Angebot und gibt den Blick frei.
-            blocked:quote.Ok?null:quote.Problem,primary:primary,size:16,control:$"Streifzug {place.Short}",advice:place.Note);  // ↳ Sperrgrund aus dem Kern.
+        Button(Left,y+82,Span,30,ForayButton(place),()=>{if(App.Act(V.Foray(quote),true))App.Open("");},  // ↳ Startet genau das gezeigte Angebot und gibt den Blick frei.
+            blocked:quote.Ok?null:quote.Problem,primary:primary,size:15,control:$"Streifzug {place.Short}",advice:place.Note);  // ↳ Sperrgrund aus dem Kern.
     }  // ↳ Ende von RoamPlace
     // Führt die Kamera zum Wanderweg. Das Fenster bleibt offen.
     void ShowTrail(){if(V.Trailhead() is {} t){View.Focus(WorldView.Grid(t),20);View.Pitch=Math.Min(View.Pitch,.9f);}}  // ↳ Mittlere Höhe über dem Randfeld.
@@ -137,14 +135,14 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         bool reach=Touch(r);  // ↳ Nur ohne Werkzeug und anderes Fenster bedienbar.
         Box(r.Position.X,r.Position.Y,width,30,Deep,9);  // ↳ Dunkles Schild wie der Markt.
         if(reach){  // ↳ Bedienbar wie andere Schilder.
-            Face(FaceRole.Flat,r,"Wegweiser Umland",()=>OpenOutskirts(),tip:"Wanderweg in den Talwald und an den Talbach. Öffnet den Streifzug ins Umland.",radius:9);  // ↳ Öffnet das Fenster auf dem Reiter „Orte“.
+            Face(FaceRole.Flat,r,"Wegweiser Umland",()=>OpenOutskirts(),tip:"Wanderweg in den Talwald, an den Talbach und auf den Talhang. Öffnet den Streifzug ins Umland.",radius:9);  // ↳ Öffnet das Fenster auf dem Reiter „Orte“.
             Uncover(r);  // ↳ Keine andere Fläche liegt darüber.
             if(Hot(r))Frame(r,Edge,9);  // ↳ Rahmen beim Überfahren.
         }  // ↳ Ende von Bedingung reach
         T(text,r.Position.X+4,p.Y,width-8,15,Ochre,true);  // ↳ Beschriftung.
     }  // ↳ Ende von TrailMark
 
-    // Gezeichnete Zeichen der Waren aus dem Umland und der beiden Orte, im Stil der Fische am Teich.
+    // Gezeichnete Zeichen der Waren aus dem Umland und der drei Orte, im Stil der Fische am Teich.
     void WildIcon(string key,float x,float y,float size){  // ↳ Aufruf aus Icon.
         float s=size*.01f;  // ↳ Maßstab: −50 bis 50 füllt das Zeichen.
         Vector2 At(float u,float v)=>new(x+s*u,y+s*v);  // ↳ Punkt im Zeichen.
@@ -162,6 +160,39 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
                 }  // ↳ Ende von Schleife
                 return;  // ↳ Fertig.
             case Outskirts.Brook:FishIcon("pond",x,y,size);return;  // ↳ Wasser mit Schilf wie am Teich.
+            case Outskirts.Hill:  // ↳ Sonniger Hang mit Bank und Wildrose (BP-093.04).
+                DrawColoredPolygon([At(-48,40),At(48,40),At(48,-8),At(12,-20),At(-48,16)],new("8f9d55"));  // ↳ Hang, nach rechts ansteigend.
+                DrawLine(At(-48,16),At(12,-20),new("b3bd72"),3*s,true);DrawLine(At(12,-20),At(48,-8),new("b3bd72"),3*s,true);  // ↳ Heller Grat im Sonnenlicht.
+                DrawLine(At(18,-30),At(40,-26),new("7a5230"),4*s,true);DrawLine(At(18,-38),At(40,-34),new("7a5230"),3*s,true);  // ↳ Sitz und Lehne der Bank.
+                foreach(float u in new[]{20f,38f})DrawLine(At(u,-30),At(u,-21),new("5c3d22"),2.5f*s,true);  // ↳ Zwei Beine der Bank.
+                foreach(var (u,v) in new[]{(-30f,10f),(-20f,4f),(-24f,18f),(-12f,14f)})DrawCircle(At(u,v),8*s,new("4f6f3a"));  // ↳ Rosenstrauch am Hang.
+                foreach(var (u,v) in new[]{(-28f,6f),(-16f,12f),(-22f,18f)})DrawCircle(At(u,v),3.2f*s,new("c8402a"));  // ↳ Rote Hagebutten im Strauch.
+                return;  // ↳ Fertig.
+            case "loewenzahn":  // ↳ Gezackte Blätter und eine gelbe Blüte.
+                Blade(0,42,-38,-2,8,new("5a8f3a"));Blade(2,42,38,0,8,new("4f8434"));Blade(0,42,-16,-20,7,new("62973f"));  // ↳ Blattrosette.
+                foreach(var (u,v) in new[]{(-26f,12f),(-14f,22f),(26f,14f),(14f,24f)})DrawLine(At(u,v),At(u*1.25f,v-7),new("5a8f3a"),3*s,true);  // ↳ Zacken der Blätter.
+                DrawLine(At(4,42),At(12,-24),new("8fae5a"),3*s,true);  // ↳ Hohler Blütenstiel.
+                for(int k=0;k<14;k++){float a=k*Mathf.Tau/14;DrawLine(At(12,-30),At(12+17*Mathf.Cos(a),-30+17*Mathf.Sin(a)),new("f2c230"),3.4f*s,true);}  // ↳ Strahlenblüten.
+                DrawCircle(At(12,-30),8*s,new("f6d23c"));DrawCircle(At(12,-30),3.5f*s,new("dca21c"));  // ↳ Blütenkorb.
+                return;  // ↳ Fertig.
+            case "holunderbluete":  // ↳ Flache weiße Dolde über zwei Blättern.
+                Blade(-2,42,-38,12,9,new("4d7a35"));Blade(2,42,36,14,9,new("55853b"));  // ↳ Gefiederte Blätter.
+                for(int k=0;k<7;k++){float u=-30+k*10;DrawLine(At(0,34),At(u,-8-8*Mathf.Sin(Mathf.Pi*k/6)),new("8fa15a"),1.6f*s,true);}  // ↳ Doldenstiele.
+                for(int k=0;k<19;k++){float u=-34+k*3.8f,v=-10-12*Mathf.Sin(Mathf.Pi*k/18)+(k%3-1)*4;DrawCircle(At(u,v),5*s,new("f4eed4"));DrawCircle(At(u,v),1.6f*s,new("d8c86a"));}  // ↳ Kleine Blüten mit gelber Mitte.
+                return;  // ↳ Fertig.
+            case "holunderbeere":  // ↳ Hängende Dolde mit schwarzen Beeren.
+                DrawLine(At(0,-42),At(0,-26),new("6a2f3c"),3*s,true);  // ↳ Hauptstiel.
+                for(int k=0;k<7;k++){float u=-30+k*10;DrawLine(At(0,-26),At(u,6+8*Mathf.Sin(Mathf.Pi*k/6)),new("8a3a4a"),1.8f*s,true);}  // ↳ Rötliche Doldenstiele.
+                for(int k=0;k<17;k++){float u=-32+k*4,v=10+12*Mathf.Sin(Mathf.Pi*k/16)+(k%3-1)*5;var c=At(u,v);DrawCircle(c,5.6f*s,new("2b1a33"));DrawCircle(c+new Vector2(-1.6f,-1.8f)*s,1.7f*s,new("7a5a8a"));}  // ↳ Beeren mit Glanz.
+                return;  // ↳ Fertig.
+            case "hagebutte":  // ↳ Zweig mit länglichen roten Früchten.
+                DrawLine(At(-44,30),At(42,-28),new("5b4030"),4*s,true);  // ↳ Zweig der Wildrose.
+                foreach(var (u,v,t) in new[]{(-22f,22f,1f),(0f,6f,-1f),(20f,-8f,1f)}){  // ↳ Drei Früchte an kurzen Stielen.
+                    var c=At(u+6*t,v+12);var pts=new List<Vector2>();for(int k=0;k<16;k++){float a=k*Mathf.Tau/16;pts.Add(c+new Vector2(8*Mathf.Cos(a),12*Mathf.Sin(a))*s);}  // ↳ Ovale Frucht.
+                    DrawLine(At(u,v),c-new Vector2(0,10)*s,new("5b4030"),2*s,true);DrawColoredPolygon([..pts],new("c8402a"));  // ↳ Stiel und Frucht.
+                    DrawCircle(c+new Vector2(-2.5f,-3)*s,2.6f*s,new("e88a6a"));DrawCircle(c+new Vector2(0,12)*s,2.4f*s,new("3a2a20"));  // ↳ Glanz und dunkler Kelchrest.
+                }  // ↳ Ende von Schleife
+                return;  // ↳ Fertig.
             case "baerlauch":  // ↳ Zwei breite Blätter und eine weiße Dolde.
                 Blade(-6,42,-34,-20,10,new("4f8a3c"));Blade(4,42,30,-26,11,new("5f9a45"));  // ↳ Breite Blätter.
                 DrawLine(At(0,42),At(2,-18),new("7fa860"),3*s,true);  // ↳ Blütenstiel.

@@ -41,6 +41,15 @@ public partial class Main  // ↳ Ergänzt die Klasse Main
         Must(V.StrainOf(bed).Variety==harz,"Beet trägt die Sorte");  // ↳ Die Aussaat nimmt die gewählte Sorte.
         Inspect(bed.Id,false);yield return 0;yield return 0;  // ↳ Öffnet den Beetinspektor.
         Must(Ui.HasAction("Zuchtbuch")&&!Ui.Shows("Kreuzung planen"),"Beetinspektor nennt die Sorte ohne Kreuzung");  // ↳ Der Weg zur Saatgutbank ohne Zuchtangebot.
-        GD.Print("OK HANDELSSORTEN 3D · Saxa und Harzfeuer F1 geliefert und für die Aussaat gewählt, Tomate mit Sorte in der Kulturwahl, Sortenname aus dem Handel, ohne Auslese und Kreuzung, Hof unverändert · Saatplan und Beetinspektor nennen die Sorte");  // ↳ Meldet die geprüften Bedienwege.
+        // Fachmarktliste (BP-105.05): Jede Sorte steht mit Kultur in der ersten und Sortennamen in der zweiten Zeile.
+        // Die Kultur passt in ihrem Grad, der Sortenname spätestens im kleinsten Grad 13, also ohne „…“.
+        int sorts=0;  // ↳ Zahl der geprüften Sorten.
+        foreach(var item in Valley.RangeGoods.Values.Where(i=>Valley.IsTradeVariety(i.Key))){  // ↳ Jede kaufbare Sorte des Sortiments.
+            var (name,note)=Hud.StoreRowLines(item);sorts++;  // ↳ Dieselben Zeilen wie in der Artikelliste.
+            Must(!name.Contains('„')&&note.StartsWith('„')&&Ui.TextWidth(name,16,true)<=Hud.StoreNameWidth&&Ui.TextWidth(note,13)<=Hud.StoreNameWidth,  // ↳ Kultur oben, Sorte darunter, beide ungekürzt.
+                $"Sorte in der Fachmarktliste · {name} / {note}");  // ↳ Nennt die Zeile, die nicht passt.
+        }  // ↳ Ende der Sorten.
+        GD.Print("OK HANDELSSORTEN 3D · Saxa und Harzfeuer F1 geliefert und für die Aussaat gewählt, Tomate mit Sorte in der Kulturwahl, Sortenname aus dem Handel, ohne Auslese und Kreuzung, Hof unverändert · Saatplan und Beetinspektor nennen die Sorte"+  // ↳ Meldet die geprüften Bedienwege.
+            $" · {sorts} Sorten mit Kultur und Sortennamen ungekürzt in der Fachmarktliste");  // ↳ Zahl der Sorten in der Fachmarktliste.
     }  // ↳ Ende von TradeSeedChecks
 }  // ↳ Ende von Main

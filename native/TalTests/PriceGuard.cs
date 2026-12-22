@@ -1045,8 +1045,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Previewed(p, v, "Fallobsthof", [("Fallobst am Baum", x => x.ActionsAt(donor)), ("Fallobst am Haus", x => x.ActionsAt(x.Home.Id))]);  // ↳ Weltmenü ohne Wirkung.
         Reloaded(p, v, "Fallobsthof", [("Fallobst auflesen", x => x.Perform(donor, Valley.GatherWork)), ("Fallobst sichten", x => x.Perform(x.Home.Id, Valley.SortWork))]);  // ↳ Gleiche Buchung auf zwei Kopien.
     }  // ↳ Ende von Windfall.
-    // Streifzug ins Umland (BP-093.01): Ware erreicht den Hof aus Talwald und Talbach, Geld verlässt ihn nur über die
-    // Tageskarte. Vorschau, Funde und Wanderweg ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben
+    // Streifzug ins Umland (BP-093.01): Ware erreicht den Hof aus Talwald, Talbach und Talhang (BP-093.04), Geld
+    // verlässt ihn nur über die Tageskarte. Vorschau, Funde und Wanderweg ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben
     // Hof, die Kasse sinkt genau um den Vorschaubetrag und die Ware wächst genau um die festen Funde.
     static void Roam(Probe p)  // ↳ Vergleichshof mit Angel.
     {  // ↳ Beginn von Roam.
@@ -1057,15 +1057,18 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Previewed(p, v, "Umland", [  // ↳ Alle Vorschauen des Umlands.
             ("Talwald", x => x.PreviewForay(Outskirts.Forest)),  // ↳ Angebot im Wald.
             ("Talbach", x => x.PreviewForay(Outskirts.Brook)),  // ↳ Angebot am Bach mit Tageskarte.
+            ("Talhang", x => x.PreviewForay(Outskirts.Hill)),  // ↳ Angebot am Hang ohne Kosten.
             ("Funde im Talwald", x => x.ForayFinds(Outskirts.Forest).Select(f => $"{f.Good.Key} {f.N} {f.Q}").ToArray()),  // ↳ Feste Funde ohne Zufallszug.
             ("Funde am Talbach", x => x.ForayFinds(Outskirts.Brook).Select(f => $"{f.Good.Key} {f.N} {f.Q}").ToArray()),  // ↳ Fester Fang ohne Zufallszug.
+            ("Funde am Talhang", x => x.ForayFinds(Outskirts.Hill).Select(f => $"{f.Good.Key} {f.N} {f.Q}").ToArray()),  // ↳ Feste Funde am Hang ohne Zufallszug.
             ("Wanderweg", x => x.Trailhead()),  // ↳ Wahl des Randfelds.
         ]);  // ↳ Ende der Vorschauen.
         Reloaded(p, v, "Umland", [  // ↳ Dieselben Gänge auf geladenen Kopien.
             ("Talwald", x => x.Foray(x.PreviewForay(Outskirts.Forest))),  // ↳ Sammeln im Wald.
             ("Talbach", x => x.Foray(x.PreviewForay(Outskirts.Brook))),  // ↳ Angeln mit Tageskarte.
+            ("Talhang", x => x.Foray(x.PreviewForay(Outskirts.Hill))),  // ↳ Sammeln am Hang.
         ]);  // ↳ Ende der Entscheidungen.
-        foreach (var place in new[] { Outskirts.Forest, Outskirts.Brook })  // ↳ Jeder Ort auf eigener Kopie.
+        foreach (var place in Outskirts.Places.Select(o => o.Key))  // ↳ Jeder der drei Orte auf eigener Kopie.
         {  // ↳ Beginn von Schleife.
             var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x);  // ↳ Kasse und Ware vorher.
             var quote = x.PreviewForay(place); int found = x.ForayFinds(place).Sum(f => f.N);  // ↳ Angebot und feste Funde.
@@ -1078,7 +1081,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware aus dem Umland ohne eindeutige Charge", $"{place} · {broken}");  // ↳ Chargen und Lager stimmen.
         }  // ↳ Ende von Schleife.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
-            Console.WriteLine("OK UMLAND IM PREISSCHUTZ · 5 Vorschauen ohne Wirkung, 2 Streifzüge nach Laden gleich, Tageskarte genau einmal bezahlt, Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
+            Console.WriteLine("OK UMLAND IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, 3 Streifzüge nach Laden gleich, Tageskarte genau einmal bezahlt, Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
     }  // ↳ Ende von Roam.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.

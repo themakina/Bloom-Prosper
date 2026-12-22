@@ -570,7 +570,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var view=DutyPreview;  // ↳ Die erste Sperre und das tatsächlich freie Ziel gehören zum selben Vergleich.
         Box(530,542,915,167,StaffRow,13);  // ↳ Die bisherige allgemeine Erklärung um den konkreten Plan ergänzen.
         T(person.Auto?"NÄCHSTE VERGABE   ·   JETZIGER STAND":"VORSCHAU   ·   AUTOMATIK AUS",546,566,620,15,Fade);  // ↳ Ausgeschaltet bleibt es bei einer unverbindlichen Vorschau.
-        LinkButton(1200,550,228,36,"Zur Zuständigkeit",()=>{OpenStaff(0,person.Key);teamPart=1;},size:16,control:"Vorrang Zuständigkeit");  // ↳ Die Bereiche derselben Person ohne Umweg prüfen.
+        LinkButton(1200,550,228,36,"Zur Zuständigkeit",()=>{OpenStaff(0,person.Key);teamPart=1;},size:16,control:"Vorrang Zuständigkeit",across:true);  // ↳ Die Bereiche derselben Person ohne Umweg prüfen, ↗ hinüber (BP-105.05).
         if(view.Next is {} next)T($"{next.Title}   ·   {Valley.RankNames[view.Rank]}   ·   {view.Why}",546,607,875,18,Green,false,true);  // ↳ Die wirksame persönliche Stufe und ihre Herkunft zusammen zeigen.
         else T(view.Skipped!=null?"Noch keine passende Aufgabe":view.Block,546,607,875,18,Ink,false,true);  // ↳ Bei laufender Arbeit oder fehlender Schicht keine neue Vergabe vortäuschen.
         if(view.Skipped is {} skip)Hint($"Übersprungen · {skip.Title} · {view.Block}",546,645,875,Rust,16,22);  // ↳ Die erste höher gereihte Blockade stammt aus der echten Prüfung.

@@ -15,12 +15,17 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // Frühling, Heidelbeerkonfitüre im Sommer, Trockenpilze im Herbst und Schlehengelee im Winter. Die Gläser laufen über
 // den vorhandenen Herd (Workshop.cs) mit Güte, Nächten, Abholung und Frist wie Fond und Aspik vom Teich. Ihre
 // Nachfrage folgt der Zutat und verbraucht keinen Zufallszug. Ältere Spielstände erhalten leere Plätze für die Gläser.
+// BP-093.04 · Talhang mit Aussicht als dritter Ort. Am Südhang über dem Tal wachsen im Frühling Löwenzahn, im Sommer
+// Holunderblüten, im Herbst Holunderbeeren und im Winter Hagebutten. Daraus kocht die Hofküche Löwenzahnhonig,
+// Holunderblütensirup, Holundergelee und Hagebuttenmark, also auch am Hang ein Glas je Jahreszeit. Die neuen Waren und
+// Gläser stehen hinter den bisherigen im Katalog, damit die festen Funde von Talwald und Talbach je Tag gleich bleiben.
 
 // Ein Ort im Umland mit Gehzeit vom Wanderweg je Richtung und Zeit vor Ort, beides in Spielminuten.
 public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk,int Work,string Note)  // ↳ Feste Angaben je Ort.
 {  // ↳ Beginn von OutskirtsPlace
     public int Minutes=>2*Walk+Work;  // ↳ Hinweg, Arbeit vor Ort und Rückweg zum Wanderweg.
-    public string There=>(Key==Outskirts.Forest?"im ":"am ")+Short;  // ↳ „im Talwald“, „am Talbach“ für Sätze in Fenster und Meldungen.
+    public string There=>(Key==Outskirts.Forest?"im ":"am ")+Short;  // ↳ „im Talwald“, „am Talbach“, „am Talhang“ für Sätze in Fenster und Meldungen.
+    public string Where=>char.ToUpperInvariant(There[0])+There[1..];  // ↳ „Im Talwald“ oder „Am Talhang“ am Satzanfang.
 }  // ↳ Ende von OutskirtsPlace
 
 // Eine Ware aus dem Umland: Ort, Jahreszeiten, Grundpreis, Frist in Tagen, Menge je Gang, Vorrat je Jahreszeit und die
@@ -55,11 +60,11 @@ public sealed class OutskirtsBook  // ↳ Zähler der Streifzüge und der Vorrä
         RegionHistory.Valid(this,f);  // ↳ Entdeckte Orte der Geschichte passen zu Streifzügen und Besuchstagen.
 }  // ↳ Ende von OutskirtsBook
 
-// Feste Daten der ersten Stufe: zwei Orte und sechs Waren.
+// Feste Daten: drei Orte, zehn Waren und acht Gläser der Hofküche.
 public static class Outskirts  // ↳ Katalog des Umlands.
 {  // ↳ Beginn von Outskirts
     public const string Tool="foray";  // ↳ Kürzel des Auftrags im Spielstand.
-    public const string Forest="talwald",Brook="talbach";  // ↳ Die zwei Orte der ersten Stufe.
+    public const string Forest="talwald",Brook="talbach",Hill="talhang";  // ↳ Wald und Bach der ersten Stufe, der Hang seit BP-093.04.
     public const string Account="Tageskarte";  // ↳ Konto der Tageskarte im Haushaltsbuch, laufender Aufwand.
     public const decimal Ticket=4.50m;  // ↳ Tageskarte für den Talbach, bezahlt am Wasser.
     public const int DailyFish=3;  // ↳ Die Tageskarte erlaubt drei Fische am Tag.
@@ -67,8 +72,9 @@ public static class Outskirts  // ↳ Katalog des Umlands.
     public static readonly OutskirtsPlace[] Places=[  // ↳ Orte in der Reihenfolge des Fensters.
         new(Forest,"Talwald am Hang","Talwald",12,30,"Laubwald und Hecken am Hang über dem Hof. Je Jahreszeit wächst dort etwas anderes."),  // ↳ Wald zum Sammeln, 54 Spielminuten ab dem Wanderweg.
         new(Brook,"Talbach am Auensee","Talbach",8,40,"Der Bach mündet unterhalb des Hofs in den Auensee. Angeln mit eigener Angel und Tageskarte."),  // ↳ Bach zum Angeln, 56 Spielminuten ab dem Wanderweg.
+        new(Hill,"Talhang mit Aussicht","Talhang",15,30,"Trockenrasen, Hecken und Wildrosen am Südhang. Oben steht eine Bank mit Blick über das Tal."),  // ↳ Hang zum Sammeln, 60 Spielminuten ab dem Wanderweg (BP-093.04).
     ];  // ↳ Ende von Places
-    public static readonly WildGood[] Goods=[  // ↳ Je Jahreszeit eine Ware im Wald, zwei Fischarten am Bach.
+    public static readonly WildGood[] Goods=[  // ↳ Je Jahreszeit eine Ware im Wald und am Hang, zwei Fischarten am Bach. Neue Waren nur hinten anfügen.
         new("baerlauch","Bärlauch","Allium ursinum","Wildkräuter",Forest,[0],2.90m,3,3,6,28,["inn","market"],"FL-012",  // ↳ Frühling, Bund zu 2,90 €, Bärlauch im Pflanzenbuch.
             "Junge Blätter aus dem Auwald am Hang. Nur im Frühling, drei Tage frisch."),  // ↳ Hinweis für Katalog und Lager.
         new("heidelbeere","Heidelbeeren","Vaccinium myrtillus","Waldfrüchte",Forest,[1],4.60m,3,2,4,16,["cafe","market"],"FL-078",  // ↳ Sommer, Schale zu 4,60 €, Heidelbeere im Pflanzenbuch.
@@ -81,10 +87,18 @@ public static class Outskirts  // ↳ Katalog des Umlands.
             "Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
         new("barsch","Flussbarsch","Perca fluviatilis","Bachfische",Brook,[0,1,2,3],6.80m,2,1,3,18,["inn"],"tier.barsch",  // ↳ Ganzjährig, im Winter einer weniger, eigene Tierkarte.
             "Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
+        new("loewenzahn","Löwenzahn","Taraxacum officinale","Wildkräuter",Hill,[0],2.20m,2,3,5,24,["inn","market"],"FL-120",  // ↳ Frühling am Hang, Bund zu 2,20 €, Löwenzahn im Pflanzenbuch (BP-093.04).
+            "Junge Blätter vom Südhang für Salat und Suppe. Im Frühling, zwei Tage frisch."),  // ↳ Hinweis für Katalog und Lager.
+        new("holunderbluete","Holunderblüten","Sambucus nigra","Wildblüten",Hill,[1],3.60m,2,2,4,16,["cafe","market"],"FL-082",  // ↳ Sommer am Hang, Körbchen zu 3,60 €, Holunder im Pflanzenbuch.
+            "Doldenblüten vom Holunder am Heckenrand. Im Sommer, zwei Tage frisch."),  // ↳ Hinweis für Katalog und Lager.
+        new("holunderbeere","Holunderbeeren","Sambucus nigra","Wildfrüchte",Hill,[2],3.90m,3,2,4,16,["cafe","market"],"FL-082",  // ↳ Herbst am Hang, Schale zu 3,90 €, dieselbe Art wie die Blüten.
+            "Schwarze Beeren vom Holunder, nur gekocht genießbar. Im Herbst, drei Tage frisch."),  // ↳ Roh verträgt man sie nicht, deshalb der Hinweis.
+        new("hagebutte","Hagebutten","Rosa canina","Wildfrüchte",Hill,[3],3.20m,10,2,4,14,["market","cafe"],"FL-074",  // ↳ Winter am Hang, Schale zu 3,20 €, Hagebutte im Pflanzenbuch.
+            "Nach dem Frost von den Wildrosen gepflückt, weich und süßlich. Im Winter, zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
     ];  // ↳ Ende von Goods
-    // Wildküche (BP-093.02): je Ware des Talwalds ein Glas, in der Reihenfolge der Jahreszeiten. Die Fische vom Bach
-    // brauchen eine Räucherkammer und bleiben Frischware.
-    public static readonly WildDish[] Dishes=[  // ↳ Ein Rezept je Jahreszeit.
+    // Wildküche (BP-093.02): je Ware des Talwalds ein Glas, in der Reihenfolge der Jahreszeiten, danach die Gläser vom
+    // Talhang (BP-093.04), zuletzt der Löwenzahnhonig. Die Fische vom Bach bleiben Frischware.
+    public static readonly WildDish[] Dishes=[  // ↳ Ein Rezept je Jahreszeit im Wald und am Hang.
         new("baerlauchpesto","Bärlauchpesto","baerlauch",3,3.20m,1,18.90m,21,"inn","5d8a2e",  // ↳ Frühling: drei Bund, eine Nacht, das Gasthaus nimmt es ab.
             "Drei Bund Bärlauch mit Öl, Nüssen und Hartkäse püriert. Drei Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
         new("heidelbeerkonfituere","Heidelbeerkonfitüre","heidelbeere",2,2.60m,2,17.90m,42,"cafe","3d3f73",  // ↳ Sommer: zwei Schalen, zwei Nächte, für das Café.
@@ -93,6 +107,14 @@ public static class Outskirts  // ↳ Katalog des Umlands.
             "Zwei Körbchen Maronenpilze in Scheiben über dem Herd gedörrt. Drei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
         new("schlehengelee","Schlehengelee","schlehe",2,2.90m,2,16.90m,45,"market","5b2747",  // ↳ Winter: zwei Schalen, zwei Nächte, für den Wochenmarkt.
             "Zwei Schalen Schlehen nach dem Frost entsaftet und mit Zucker geliert. Sechs Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("holunderbluetensirup","Holunderblütensirup","holunderbluete",2,1.80m,1,14.90m,60,"cafe","e3d58c",  // ↳ Sommer am Hang: zwei Körbchen, eine Nacht, für das Café.
+            "Zwei Körbchen Holunderblüten mit Zitrone und Zucker angesetzt. Zwei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("holundergelee","Holundergelee","holunderbeere",2,2.40m,2,16.40m,45,"mill","3b2036",  // ↳ Herbst am Hang: zwei Schalen, zwei Nächte, für den Mühlenladen.
+            "Zwei Schalen Holunderbeeren entsaftet, aufgekocht und mit Zucker geliert. Sechs Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("hagebuttenmark","Hagebuttenmark","hagebutte",3,2.60m,2,18.40m,60,"market","b8452c",  // ↳ Winter am Hang: drei Schalen, zwei Nächte, für den Wochenmarkt.
+            "Drei Schalen Hagebutten weich gekocht und durchs Sieb gestrichen. Zwei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("loewenzahnhonig","Löwenzahnhonig","loewenzahn",3,2.40m,2,15.90m,60,"inn","e0a526",  // ↳ Frühling am Hang: drei Bund, zwei Nächte, für das Gasthaus. Hinten angefügt wie die Waren des Hangs.
+            "Drei Bund Löwenzahn, die Blüten mit Zucker und Zitrone zu Sirup eingekocht. Zwei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
     ];  // ↳ Ende von Dishes
     static readonly Dictionary<string,WildGood> byKey=Goods.ToDictionary(g=>g.Key);  // ↳ Schneller Zugriff für Lager, Frist und Ladeprüfung.
     static readonly Dictionary<string,WildDish> dishByKey=Dishes.ToDictionary(d=>d.Key);  // ↳ Gläser der Wildküche nach Schlüssel.
@@ -105,8 +127,8 @@ public static class Outskirts  // ↳ Katalog des Umlands.
     public static int Keep(string key)=>Find(key)?.Keep??Dish(key)?.Keep??9;  // ↳ Frist der Ware oder des Glases, sonst die bisherige Vorgabe von neun Tagen.
     // Waren eines Orts in einer Jahreszeit, in der Reihenfolge des Katalogs.
     public static IEnumerable<WildGood> At(string place,int season)=>Goods.Where(g=>g.Place==place&&g.Seasons.Contains(season));  // ↳ Im Wald eine, am Bach eine oder zwei.
-    // Gruppe im Weltmarkt (Eurostat, ECOICOP 2): Bachfische unter Fisch, Waldfrüchte unter Obst, Bärlauch und Pilze unter Gemüse.
-    public static string? WorldGroup(string key)=>Find(key) is not {} g?null:g.Place==Brook?"fisch":g.Family=="Waldfrüchte"?"obst":"gemuese";  // ↳ Null für jede andere Ware.
+    // Gruppe im Weltmarkt (Eurostat, ECOICOP 2): Bachfische unter Fisch, Wald- und Wildfrüchte unter Obst, Kräuter, Blüten und Pilze unter Gemüse.
+    public static string? WorldGroup(string key)=>Find(key) is not {} g?null:g.Place==Brook?"fisch":g.Family is "Waldfrüchte" or "Wildfrüchte"?"obst":"gemuese";  // ↳ Null für jede andere Ware.
 
     // Einmal beim Start: Ware, Käufer und Saison. Wochennachfrage ohne Zufallszug, damit Wetter und Saat alter Höfe gleich bleiben.
     internal static void AddGoods(Catalog c){  // ↳ Aufruf im statischen Aufbau des Tals nach den Weidetieren.
@@ -212,7 +234,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
             VisitedToday(place)?$"Heute warst du schon {spot.There}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.
             brook&&!Waters.Rod?"Kaufe zuerst eine Angel. Es gibt sie am Teich oder am Dorfsee.":  // ↳ Ohne Angel kein Fang.
             most==0?(brook?"Am Talbach beißt in dieser Jahreszeit nichts mehr. Ab der nächsten Jahreszeit wieder.":  // ↳ Vorrat der Fische erschöpft.
-                $"Im {spot.Short} ist in dieser Jahreszeit nichts mehr zu finden. Ab der nächsten Jahreszeit wächst Neues."):  // ↳ Vorrat des Waldes erschöpft.
+                $"{spot.Where} ist in dieser Jahreszeit nichts mehr zu finden. Ab der nächsten Jahreszeit wächst Neues."):  // ↳ Vorrat von Wald oder Hang erschöpft, etwa „Am Talhang ist …“.
             Math.Min(most,LoadLimit)>Capacity-Stock?(Math.Min(most,LoadLimit)-(Capacity-Stock)==1?"Im Lager fehlt 1 Platz für die Funde.":$"Im Lager fehlen {Math.Min(most,LoadLimit)-(Capacity-Stock)} Plätze für die Funde."):  // ↳ Platz für den größten möglichen Fund.
             trail==null?"Kein freier Weg zum Wanderweg am Grundstücksrand.":  // ↳ Der ganze Rand ist verbaut.
             cost>F.Money?$"Für die Tageskarte fehlen {Euro.Show(cost-F.Money)}.":  // ↳ Die Tageskarte wird am Wasser bezahlt.

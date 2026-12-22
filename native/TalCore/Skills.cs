@@ -23,7 +23,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
 {  // ↳ Beginn von SkillBook
     public const int Ceiling=999_999,Percent=2,Knack=15,CareJoy=8,CalmJoy=12;  // ↳ Obergrenze je Fach, Tempo je Stufe und die Werte der Kniffe.
     public static readonly SkillField[] Fields=[  // ↳ Die vier Fächer in fester Reihenfolge.
-        new("garten","Gärtnern","im Beet und im Garten"),  // ↳ Hacken, Säen, Gießen, Jäten, Düngen, Ernten, Saatgut, Kompost und Sammeln im Talwald.
+        new("garten","Gärtnern","im Beet und im Garten"),  // ↳ Hacken, Säen, Gießen, Jäten, Düngen, Ernten, Saatgut, Kompost und Sammeln im Talwald und am Talhang.
         new("tiere","Tierhaltung","mit den Tieren"),  // ↳ Hühner, Schafe und Ziegen versorgen und pflegen, Eier, Wolle und Milch, Teich, Fische und Angeln am Talbach, Bienen, Honig und Kerzen. Kurz genug für zwei Zeilen der Meldekarte.
         new("kueche","Küche","in der Hofküche"),  // ↳ Einkochen, Gläser abholen, Frischkäse und Joghurt.
         new("handel","Handel","bei Verkauf und Transport")];  // ↳ Verkaufen, Dorfrunde, Ware laden, liefern und einlagern.
@@ -32,8 +32,8 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
     // Nur echte Arbeit zählt. Gehen, Wasser holen, Pausen, Essen, Bauen und Käufe bringen keine Erfahrung. Tiere und
     // Völker einsetzen, abgeben und Heu kaufen sind Käufe und Übergaben. Verarbeitung zählt in der Küche, wenn Lebensmittel
     // entstehen, sonst im Fach des Rohstoffs, wie das Straußbinden im Gärtnern. Ein Streifzug ins Umland zählt im Fach
-    // seines Orts: Angeln am Talbach wie Angeln am Dorfsee in der Tierhaltung, Sammeln im Talwald wie Fallobst auflesen im
-    // Gärtnern (BP-093.01). Den Ort trägt der Auftrag in K, alle anderen Handgriffe brauchen ihn nicht.
+    // seines Orts: Angeln am Talbach wie Angeln am Dorfsee in der Tierhaltung, Sammeln im Talwald und am Talhang wie Fallobst
+    // auflesen im Gärtnern (BP-093.01, BP-093.04). Den Ort trägt der Auftrag in K, alle anderen Handgriffe brauchen ihn nicht.
     public static SkillField? FieldOf(string tool,string place="")=>tool switch{  // ↳ Ordnet einen abgeschlossenen Handgriff genau einem Fach zu, einen Streifzug nach seinem Ort.
         "hoe" or "sow" or "water" or "weed" or "feed" or "harvest" or "pick" or "plant" or "roots" or "uproot" or "mow" or "prune" or "nurse"  // ↳ Beetarbeit und Obstbäume.
             or "gather_fallen" or "sort_fallen"  // ↳ Fallobst unter dem Baum auflesen und am Haus sichten gehört zur Obsternte (BP-034.13).
@@ -46,7 +46,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
         "cook" or "jar" or "pas_cheese" or "pas_yogurt"=>Fields[2],  // ↳ Einkochen, fertige Gläser abholen, Frischkäse und Joghurt aus der eigenen Milch.
         "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport eigener Ware. Verladen und Entladen von Einkäufen zählt wie jeder Kauf nicht.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
-        Outskirts.Tool=>place switch{Outskirts.Brook=>Fields[1],Outskirts.Forest=>Fields[0],_=>null},  // ↳ Talbach zählt in der Tierhaltung, Talwald im Gärtnern, ein Streifzug ohne bekannten Ort gar nicht.
+        Outskirts.Tool=>place switch{Outskirts.Brook=>Fields[1],Outskirts.Forest or Outskirts.Hill=>Fields[0],_=>null},  // ↳ Talbach zählt in der Tierhaltung, Talwald und Talhang im Gärtnern, ein Streifzug ohne bekannten Ort gar nicht.
         _=>null};  // ↳ Alle übrigen Handgriffe zählen nicht.
     public static int Weight(string tool)=>tool=="cook"?3:1;  // ↳ Einkochen ist ein langer Handgriff und zählt dreifach, alle anderen einfach.
     public static int LevelOf(int points){  // ↳ Stufe, die eine Erfahrungsmenge erreicht.

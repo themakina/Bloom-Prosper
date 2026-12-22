@@ -96,7 +96,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else if(line.Person!=""){  // ↳ Ende von Bedingung line.Site>0
                 string key=line.Person;  // ↳ Initialisiert key mit line.Person
                 LinkButton(1067,y+7,130,44,"Zur Person",()=>OpenStaff(0,key),size:16,control:"Übersicht Person "+line.Title,  // ↳ Ruft LinkButton auf
-                    advice:"Öffnet diese Person im Fenster Personal.");  // ↳ Übergibt "Öffnet diese Person im Fenster Personal."
+                    advice:"Öffnet diese Person im Fenster Personal.",across:true);  // ↳ ↗ hinüber wie der Verweis zum Ort darüber (BP-105.05).
             }  // ↳ Ende von Bedingung line.Person!=""
             string target=line.Target;  // ↳ Initialisiert target mit line.Target
             Button(1207,y+7,130,44,"Zeigen",()=>ShowOverview(target),size:16,control:"Übersicht "+line.Title,  // ↳ Bietet „Zeigen“ als Aktion an

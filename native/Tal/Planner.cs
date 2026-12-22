@@ -364,12 +364,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             seedArea=0;App.Tell("Der Bereich ist geändert oder belegt. Wähle ein freies Beet neu.");  // ↳ Löst nur die örtliche Auswahl und behält den gespeicherten Saatplan.
         }  // ↳ Ende der Zielprüfung.
         Side(App.HasWaitingPoints?"":"Garten   /   Aussaat","Saatgut",614);  // ↳ Zeigt die normale Auswahl der Beetkulturen.
-        if(App.HasWaitingPoints)Button(Left,127,178,32,"Zum Entwurf",App.ResumePoints,size:15,control:"Punktentwurf öffnen",  // ↳ Den Rückweg getrennt vom gespeicherten flächigen Saatplan anbieten.
+        // Kopf mit Rückweg zum Punktentwurf und Weg zur Punktsaat als Verweise, Platten stehen erst im Inhalt (BP-105.05).
+        if(App.HasWaitingPoints)LinkButton(Left,127,LinkFit("Zum Entwurf",15),32,"Zum Entwurf",App.ResumePoints,size:15,control:"Punktentwurf öffnen",  // ↳ Den Rückweg getrennt vom gespeicherten flächigen Saatplan anbieten.
             advice:"Die vor dem Fachmarktbesuch gemerkten Punkte prüfen und weiterbearbeiten.");  // ↳ Nur die Vorschau wieder öffnen.
         int row=0;  // ↳ Initialisiert row mit 0
-        Button(Left+133,169,106,34,"Punktsaat",()=>App.BeginPointSeeds(seedArea),size:15,  // ↳ Startet ohne Saatverbrauch und übernimmt ein gezielt aufgerufenes Beet.
-            blocked:seedArea!=0&&V.By(seedArea) is not {Kind:"bed",Owner:0}?"Wähle ein eigenes Freilandbeet.":null,  // ↳ Gewächshäuser behalten ihr bestehendes Saatmuster.
-            advice:"Erst die Kultur wählen, dann jede Pflanze einzeln im Beet setzen.");  // ↳ Nennt die Reihenfolge bereits in der normalen Saatliste.
+        string? pointBlock=seedArea!=0&&V.By(seedArea) is not {Kind:"bed",Owner:0}?"Wähle ein eigenes Freilandbeet.":null;  // ↳ Gewächshäuser behalten ihr bestehendes Saatmuster.
+        LinkButton(Left+133,169,106,34,"Punktsaat",()=>App.BeginPointSeeds(seedArea),enabled:pointBlock==null,size:15,  // ↳ Startet ohne Saatverbrauch und übernimmt ein gezielt aufgerufenes Beet.
+            advice:pointBlock??"Erst die Kultur wählen, dann jede Pflanze einzeln im Beet setzen.");  // ↳ Gesperrt nennt der Hinweis den Grund, sonst die Reihenfolge.
         Button(Left+244,169,38,34,"‹",()=>seedPage--,  // ↳ Hält den bisherigen Rückweg neben der Punktsaat bereit.
             blocked:seedPage>0?null:"Du bist am Anfang der Liste.",size:23,control:"Saat zurück");  // ↳ Sperrt den Anfang der Liste.
         PageButton(Left+287,169,60,34,$"{seedPage+1}/{(Main.CropsList.Length+SeedRows-1)/SeedRows} ›",()=>seedPage++,  // ↳ Zeigt Seitennummer und Seitenzahl im verbleibenden Platz.
@@ -436,7 +437,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // Vorher lag die Platte „Zum Dorfsee   ↗“ über dem Titel „Bauplätze“.
         var lake=App.Moving==0?S.Sites.Find(x=>x.Kind=="lake"):null;  // ↳ Nur bei neuen Bauten und wenn das Tal einen Dorfsee hat.
         Side("Hof   /   Bauplanung",lake!=null?"":App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Kopf mit Ort, Titel oder Verweis und Höhe je nach Bauart.
-        Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
+        // Der Weg zum Gelände ist ein Verweis rechts im Kopf, wie „Zum Bauen“ zurück. Vorher stand er dort als Platte (BP-105.05).
+        string terrain="Gelände   "+App.Shortcut("terrain");float reach=LinkFit(terrain,17);  // ↳ Beschriftung mit Taste und Breite samt Pfeil.
+        LinkButton(Left+Span-reach,161,reach,38,terrain,()=>App.Open("terrain"),size:17,control:"Gelände",advice:"Boden anheben, abtragen, einebnen oder glätten. Die Vorschau bleibt unverbindlich.");  // ↳ Rechtsbündig in der Titelzeile, ↗ hinüber zu den Erdarbeiten.
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…
         if(App.Moving!=0&&V.By(App.Moving) is {Kind:"shed"} depot)StoreOptions(depot,b);  // ↳ Ruft StoreOptions auf, falls App.Moving!=0&&V.By(App.Moving) is…
@@ -1066,15 +1069,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     FaceButton(FaceRole.Flat,new(Left+260,y,87,36),"Folgen",()=>{App.Open("");View.Track(guest);},false,true,15,"Besuch "+guest.Name,null);  // ↳ Ruft FaceButton auf
                     y+=43;  // ↳ Ergänzt y um 43
                 }  // ↳ Ende von Schleife über V.Buyers
-                if(S.Sites.Find(x=>x.Kind=="lake") is {} lake)  // ↳ Bietet „Zum Dorfsee“ als Aktion an, falls S.Sites.Find(x=>x.Kind=="lake") is {}…
-                    Button(Left,602,Span,40,"Zum Dorfsee",()=>App.Inspect(lake.Id,true));  // ↳ Bietet „Zum Dorfsee“ als Aktion an
+                if(S.Sites.Find(x=>x.Kind=="lake") is {} lake)  // ↳ Weg zum Dorfsee, falls das Tal einen hat.
+                    LinkButton(Left,602,Span,40,"Zum Dorfsee",()=>App.Inspect(lake.Id,true),across:true);  // ↳ Öffnet das Fenster des Sees als Verweis ↗ hinüber, wie „Zum Dorfplatz“ bei den Häusern (BP-105.05).
                 else T("Name öffnet das Haus und den Einkaufsetat.",Left,619,Span,15,Fade);  // ↳ Führt den Alternativzweig aus
             }  // ↳ Ende von Alternativzweig
         }else if(b.Display is {} label){  // ↳ Ende von Bedingung b.Kind is "stand" or "market"
             var pot=Valley.Pots[label];  // ↳ Initialisiert pot mit Valley.Pots[label]
             T(Valley.Atlas.Names[label].Taxon.Latin,Left,320,Span,20,Green);  // ↳ Ruft T auf
             T($"{pot.Section}   ·   {pot.Height} cm   ·   {V.InStore(label)} im Lager",Left,355,Span,17,Ink);  // ↳ Ruft T auf
-            Button(Left,390,Span,42,"Im Pflanzenbuch nachsehen",()=>OpenPlant(label));  // ↳ Bietet „Im Pflanzenbuch nachsehen“ als Aktion an
+            LinkButton(Left,390,Span,42,"Im Pflanzenbuch nachsehen",()=>OpenPlant(label));  // ↳ Verweis ↗ ins Pflanzenbuch, eine Platte trägt nur den Gang ins Gartencenter.
             Button(Left,443,Span,42,"Zum Gartencenter",()=>EnterHall(label));  // ↳ Bietet „Zum Gartencenter“ als Aktion an
         }else if(b.Kind=="hut"){  // ↳ Ende von Bedingung b.Display is {} label
             int ware=S.Lots.Sum(V.FreeForSale);  // ↳ Kühlraum, laufende Aufträge und gesperrte Chargen nicht als verkaufsbereit zählen.
@@ -1082,10 +1085,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,602,169,40,"Ausruhen",()=>App.Open("day"),size:16,control:"Haus Ausruhen",advice:"Aufstehzeit wählen. Über Nacht wachsen versorgte Pflanzen.");  // ↳ Bietet „Ausruhen“ als Aktion an
             Button(Left+177,602,170,40,"Ernte verkaufen",()=>App.Open("shop"),  // ↳ Bietet „Ernte verkaufen“ als Aktion an
                 blocked:ware>0?null:S.Lots.Count==0?"Im Haus liegt noch keine Ernte. Ernte zuerst ein reifes Beet.":"Im Haus ist keine Ware frei. Prüfe Lagerort, Reservierungen und Sperren.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");  // ↳ Übergibt ware>0?null:"Im Haus liegt noch keine…
-            Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);  // ↳ Bietet „Figur und Spielstände“ als Aktion an
-            Button(Left,459,Span,43,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");  // ↳ Bietet „Marktlager“ als Aktion an
-            Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Bietet „Komposter am Haus“ als Aktion an
-            Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
+            // Wege in andere Fenster sind Verweise ↗ in gleichen Abständen, Platten tragen nur Handlungen am Haus (BP-105.05).
+            LinkButton(Left,340,Span,40,"Figur und Spielstände",()=>App.Open("profiles"));  // ↳ Verweis zu Figur und Spielständen.
+            LinkButton(Left,384,Span,40,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Verweis zur Kompostecke, die Beschriftung nennt, was dort ansteht.
+            LinkButton(Left,428,Span,40,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},control:"Marktlager");  // ↳ Verweis zum Marktlager, bei offenem Einkauf oder Rückgabe mit deren Namen.
+            Button(Left,486,Span,42,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Platte, weil sie die unverbindliche Vorschau am echten Haus startet, mit Abstand zu den Verweisen darüber.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
             T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.
@@ -1112,7 +1116,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var note=V.Companion(a) is {} neighbour?"Im Gespräch mit "+neighbour.Name:V.Whereabouts(a);  // ↳ Initialisiert note mit je nach V.Companion(a) is {}… entweder "Im Gespräch mit… oder V.Whereabouts(a)
             T(a.Name+"   ·   "+note,Left,316,Span,20,Ink);  // ↳ Ruft T auf
             Button(Left,602,169,40,a.Name+" folgen",()=>{App.Open("");View.Track(a);},true);  // ↳ Ruft Button auf
-            LinkButton(Left+177,602,170,40,"Zum Dorfplatz",()=>App.Inspect(V.Market.Id,true));  // ↳ Ruft LinkButton auf
+            LinkButton(Left+177,602,170,40,"Zum Dorfplatz",()=>App.Inspect(V.Market.Id,true),across:true);  // ↳ Öffnet den Dorfplatz, ↗ hinüber statt ← zurück (BP-105.05).
             T($"Einkaufsetat   ·   {Euro.Show(a.Wallet)}",Left,359,Span,19,Fade);  // ↳ Ruft T auf
             T($"Bisherige Einkäufe   ·   {a.Visits}",Left,391,Span,19,Fade);  // ↳ Ruft T auf
             T("Zusatzeinkommen   /   "+Valley.Occupation(a.Id),Left,430,Span,17,Green);  // ↳ Ruft T auf

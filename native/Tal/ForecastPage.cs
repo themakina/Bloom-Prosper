@@ -100,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(item.Wear==0?"Frisch gewartet":$"Preis heute · {Euro.Show(item.Price)}",1028,480,395,17,Ink);  // ↳ Frühe freiwillige Wartung bleibt aus der Fälligkeitssumme heraus.
         T($"Morgen fällig · {Euro.Show(item.Later)}",1028,520,395,17,Ink);  // ↳ Bei 99 % ersetzt der Reparaturpreis den bisherigen Wartungspreis.
         Hint(item.Reason!=""?item.Reason:item.Site>0?"Die ganze Anlage im Schuppen zählt einmal. Nach Reparatur kann wieder Kühlstrom anfallen.":"Erst ein abgeschlossener Einsatz erhöht den Verschleiß. Bei Ausfall entfällt der Zeitvorteil.",1028,571,396,Fade,16,22);  // ↳ Weder eine gesperrte Zahlung noch eine künftige Nutzung versprechen.
-        LinkButton(1028,715,397,46,item.Site>0?"Zur Kühlanlage":"Zu den Werkzeugen",()=>CheckMaintenance(item));  // ↳ Die gewohnte Buchungsstelle verlangt die ausdrückliche Zahlung.
+        LinkButton(1028,715,397,46,item.Site>0?"Zur Kühlanlage":"Zu den Werkzeugen",()=>CheckMaintenance(item),across:true);  // ↳ Die gewohnte Buchungsstelle verlangt die ausdrückliche Zahlung, beide Ziele ↗ hinüber (BP-105.05).
     }  // ↳ Ende des Kostenvergleichs.
     void ForecastPage(){  // ↳ Definiert die Aktion ForecastPage
         var f=ShownForecast();  // ↳ Initialisiert f mit ShownForecast()

@@ -54,7 +54,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         TabButton(181,199,116,40,"Klassiker",()=>{recipePage=0;applePage=wildPage=-1;},basic&&recipePage==0,control:"Obst und Gemüse");  // ↳ Konfitüre und Soße der Ursprungsküche.
         TabButton(306,199,80,40,"Fisch",()=>{recipePage=1;applePage=wildPage=-1;},basic&&recipePage==1);  // ↳ Fond und Aspik vom Teich.
         int wp=(Outskirts.Dishes.Length+1)/2;  // ↳ Zwei Gläser der Wildküche je Seite (BP-093.02).
-        TabButton(395,199,130,40,wildPage<0?"Umland  ›":$"Umland  {wildPage+1} / {wp}  ›",()=>{applePage=-1;wildPage=(wildPage+1)%wp;},wildPage>=0,control:"Umlandrezepte",advice:"Gläser aus den Funden im Talwald, je Jahreszeit eines.");  // ↳ Blättert durch die Gläser aus Bärlauch, Heidelbeeren, Pilzen und Schlehen.
+        TabButton(395,199,130,40,wildPage<0?"Umland  ›":$"Umland  {wildPage+1} / {wp}  ›",()=>{applePage=-1;wildPage=(wildPage+1)%wp;},wildPage>=0,control:"Umlandrezepte",advice:"Gläser aus den Funden von Talwald und Talhang.");  // ↳ Blättert durch die Gläser aus Bärlauch, Heidelbeeren, Pilzen, Schlehen, Holunder und Hagebutten (BP-093.04).
         var fresh=Flora.Profiles.Values.Where(p=>p.Process!=null).Select(p=>p.Process!.Key).ToArray();  // ↳ Gläser der Beetkulturen aus Kulturen.json.
         int pages=(fresh.Length+1)/2;  // ↳ Zwei Gläser der Gartenernte je Seite.
         TabButton(534,199,148,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=wildPage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},basic&&recipePage>=2,control:"Gartenrezepte");  // ↳ Blättert durch die Gartenernte.

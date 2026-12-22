@@ -760,6 +760,8 @@ FL-074 · Frucht · Katalogisiert
 
 Rosa · Rosaceae · Rosenfrucht · Frucht verschiedener Rosen. Kein eigenständiger Artname.
 
+**Siehe auch** [Hagebutten](ware.md#ware.hagebutte)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-075"></a>
@@ -841,6 +843,8 @@ Rubus idaeus · Rosaceae · Kübelpflanze im Gartencenter
 FL-082 · Gattung / Gruppe · Katalogisiert
 
 Sambucus · Viburnaceae · Gattung. Der Warnhinweis bezieht sich auf Schwarzen Holunder. · Vorsicht
+
+**Siehe auch** [Holunderblüten](ware.md#ware.holunderbluete) · [Holunderbeeren](ware.md#ware.holunderbeere)
 
 **Belege** [flora:gifts](Quellen.md#flora-gifts)
 
@@ -1235,6 +1239,8 @@ Laurus nobilis · Lauraceae · Kübelpflanze im Gartencenter
 FL-120 · Art · Katalogisiert
 
 Taraxacum officinale · Asteraceae · Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume · Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.
+
+**Siehe auch** [Löwenzahn](ware.md#ware.loewenzahn)
 
 **Belege** [flora:gbif5394163](Quellen.md#flora-gbif5394163)
 

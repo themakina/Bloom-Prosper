@@ -45,6 +45,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly List<string> clipped=[];  // ↳ Initialisiert clipped mit []
     // Verweise, denen für ihren Pfeil der Platz fehlt. Ohne Pfeil sieht ein Verweis aus wie Text, die Regelprüfung meldet sie (BP-105.04).
     readonly List<string> arrowless=[];  // ↳ Wird wie clipped zu Beginn jedes Bildes und vor großen Fenstern geleert.
+    // Pfeil jedes Verweises, nur in Proben gesammelt. So prüfen sie ↗ hinüber und ← zurück an den Aufrufen selbst (BP-105.05).
+    readonly List<(string Id,string Sign)> linkLeads=[];  // ↳ Wird wie arrowless geleert, nach dem ersten Bild ohne neue Speicheranforderung.
+    internal string? LinkLead(string id){foreach(var (key,sign) in linkLeads)if(key==id)return sign;return null;}  // ↳ "open" für ↗, "arrowleft" für ←, null ohne gezeichneten Pfeil.
     readonly Dictionary<(Color fill,Color line,int radius,int weight,bool lip),StyleBoxFlat> plates=[];  // ↳ Initialisiert plates mit []
     readonly HashSet<string> attendNow=[],attendLast=[],busyNow=[],busyLast=[],freshNow=[],freshLast=[],  // ↳ Legt attendNow, attendLast, busyNow, busyLast, freshNow, freshLast, lockedNow, lockedLast, openNow, openLast vom Typ HashSet<string> an
         lockedNow=[],lockedLast=[],openNow=[],openLast=[];  // ↳ Ergänzt das Feld attendNow
@@ -97,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
-        faces.Clear();clipped.Clear();arrowless.Clear();briefs.Clear();inked.Clear();overlayInk=int.MaxValue;paneInk=0;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte, Verweise ohne Pfeil, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
+        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();overlayInk=int.MaxValue;paneInk=0;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
@@ -343,6 +346,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(lead==linkSign){  // ↳ Führt den Zweig aus, wenn lead==linkSign
                     float span=21+strong.GetStringSize(title,fontSize:Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f))).X;  // ↳ Initialisiert span mit 21+strong.GetStringSize(title…
                     left=Math.Max(left,(w-span)*.5f);align=HorizontalAlignment.Left;  // ↳ Setzt left auf den größeren Wert aus (left,(w-span)*.5f)
+                    if(App is {Testing:true})linkLeads.Add((id,lead));  // ↳ Merkt für die Proben, welcher Pfeil vor diesem Verweis steht.
                 }  // ↳ Ende von Bedingung lead==linkSign
                 if(lead=="busy"&&!StylePrefs.Still)Spin("busy",x+left+9,y,17,fg,clock*5.2f);  // ↳ Ruft Spin auf, falls lead=="busy"&&!StylePrefs.Still
                 else Sign(lead,x+left+9,y,17,fg);  // ↳ Führt den Alternativzweig aus
@@ -392,7 +396,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(Widest(small)<=w){  // ↳ Führt den Zweig aus, wenn Widest(small)<=w
                     float lower=y+small*.58f;  // ↳ Initialisiert lower mit y+small*.58f
                     WriteSized(strong,split.First,x,y-small*.58f,w,small,c,align,true);  // ↳ Ruft WriteSized auf
-                    if(split.Key.Length==0){WriteSized(strong,split.Second,x,lower,w,small,c,align,true);return;}  // ↳ Führt den Zweig aus, wenn split.Key.Length==0
+                    if(split.Key.Length==0){  // ↳ Zwei Zeilen ohne Kürzel.
+                        WriteSized(strong,split.Second,x,lower,w,small,c,align,true);  // ↳ Zweite Zeile der Beschriftung.
+                        if(App is {Testing:true}){if(SplitLines.Count>256)SplitLines.Clear();SplitLines[id]=small;}  // ↳ Nur in Proben: Kennung und Schriftgrad merken.
+                        return;  // ↳ Beendet den Aufruf
+                    }  // ↳ Ende der zweizeiligen Beschriftung ohne Kürzel.
                     float second=strong.GetStringSize(split.Second,fontSize:small).X,full=second+Tail(small);  // ↳ Legt second, full vom Typ float an
                     float start=align==HorizontalAlignment.Left?x:align==HorizontalAlignment.Right?x+w-full:x+(w-full)*.5f;  // ↳ Initialisiert start mit je nach align==HorizontalAlignmen… entweder x oder align==Horizontal…
                     WriteSized(strong,split.Second,start,lower,second+2,small,c,HorizontalAlignment.Left,true);  // ↳ Ruft WriteSized auf
@@ -416,6 +424,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Color KeyTone(Color c)=>StylePrefs.Contrast?c:new Color(c,c.A*(c.Luminance>.5f?.78f:.9f));  // ↳ KeyTone liefert je nach StylePrefs.Contrast entweder c oder new Color(c,c.A*…
     // Beschriftungen, deren Kürzel in zwei Zeilen abgesetzt stand. Die Formatprobe zählt sie.
     internal readonly HashSet<string> KeyedLines=[];  // ↳ Initialisiert KeyedLines mit []
+    // Beschriftungen in zwei Zeilen ohne Kürzel mit ihrem Schriftgrad. Die Proben vergleichen so gleichartige Schaltflächen (BP-105.06).
+    internal readonly Dictionary<string,int> SplitLines=[];  // ↳ Wird nur bei laufender Probe gefüllt.
 
     // Zwei Zeilen einer Beschriftung, je Text gemerkt: Handlung und Kürzel getrennt sowie
     // eine Teilung am Leerzeichen nahe der Mitte der Handlung, die nie in das Kürzel fällt.
@@ -596,8 +606,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string? linkSign;  // ↳ Legt linkSign vom Typ string? an
     static string? LinkSign(string title)=>title.AsSpan().IndexOfAny(PenMarks)>=0?null:  // ↳ LinkSign liefert je nach title.AsSpan().IndexOfAny… entweder null oder title.StartsWith…
         title.StartsWith("Zum ",StringComparison.Ordinal)||title.StartsWith("Zur ",StringComparison.Ordinal)||title.StartsWith("Zurück",StringComparison.Ordinal)||title=="Tagesbuch"?"arrowleft":"open";  // ↳ Verknüpft die Teilausdrücke mit ||
-    void LinkButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=17,string? control=null,string? advice=null){  // ↳ Definiert die Aktion LinkButton
+    // across: Ein Weg hinüber, dessen eingeführter Name mit „Zum“ oder „Zur“ beginnt, etwa „Zum Regal“, zeigt ↗ statt ← (BP-105.05).
+    // back: Ein Rückweg, dessen Name nicht mit „Zum“, „Zur“ oder „Zurück“ beginnt, etwa „Handel & Vorräte“ im Fachmarkt, zeigt ← statt ↗.
+    void LinkButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=17,string? control=null,string? advice=null,bool across=false,bool back=false){  // ↳ Definiert die Aktion LinkButton
         linkSign=LinkSign(control is {} id&&id.StartsWith("Zum ",StringComparison.Ordinal)?id:title);  // ↳ Setzt linkSign auf LinkSign(control is {} id&&id.StartsWith…
+        if(across&&linkSign!=null)linkSign="open";  // ↳ Ausdrücklich hinüber; eine Beschriftung mit eigenem Zeichen bleibt ohne Pfeil.
+        if(back&&linkSign!=null)linkSign="arrowleft";  // ↳ Ausdrücklich zurück, ebenfalls nur mit Pfeil vor der Beschriftung.
         FaceButton(FaceRole.Flat,new(x,y,w,h),title,handler,false,enabled,size,control,advice);  // ↳ Ruft FaceButton auf
         linkSign=null;  // ↳ Setzt linkSign auf null
     }  // ↳ Ende von LinkButton
