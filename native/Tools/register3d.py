@@ -1777,12 +1777,12 @@ EVIDENCE.update(Maehspurkern="Kreisflächen Ø 1 bis 9 m in Zehntelmetern, gleic
 EVIDENCE.update(Rasenkern="Grasnarbe abgetragen und nach sechs Nächten kahl, Spielrasen nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat, Keimen bis zur geschlossenen Narbe, Tritt, Licht und dunkle Stellen, runde Spur Ø 3 m mit Mehrheit je Meter, Grenze 1.024 m² im Linux-Kern", Rasenspiel="Runder Wiesenpinsel mit Abtragen und Spielrasen über Mehr → Rasen mähen, Spur beim Wechsel der Betriebsart, Preis vor dem Klick, nach Laden gleich im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
 
 # BP-136.01: F1 und Hilfeband erklären Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland mit eigenem Thema.
-LOG.update(Fensterhilfekern="Fensterhilfe-Linux", Fensterhilfespiel="Fensterhilfe-Linux")  # ↳ Kern und Client der Fensterhilfe stammen aus dem Lauf des Pakets.
+LOG.update(Fensterhilfekern="Bedienung-Pakete67-Linux", Fensterhilfespiel="Bedienung-Pakete67-Linux")  # ↳ Kern und Client der Fensterhilfe aus dem gemeinsamen Lauf der Pakete 6 und 7 auf main, der Einzellauf Fensterhilfe-Linux ist parallel.
 PROBE_TYPES.update(Fensterhilfekern="Kern", Fensterhilfespiel="Spiel")  # ↳ Trennt Einträge und Voraussetzungen im Kern von F1 im Fenster.
 EVIDENCE.update(Fensterhilfekern="Sechs Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Lesen ohne Wirkung auf den Hof im Linux-Kern", Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt die belegte Wirkung.
 
 # BP-136.09: Der Lernweg Dein Hof wächst zählt bestellte Beete wie die Zeile und geht mit dem Zeiger zur Aussaat.
-LOG.update(Einstiegkern="Lernweg-Beete-Linux", Einstiegspiel="Lernweg-Beete-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag in Kern und Client stammen aus dem Lauf des Pakets.
+LOG.update(Einstiegkern="Bedienung-Pakete67-Linux", Einstiegspiel="Bedienung-Pakete67-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag aus dem gemeinsamen Lauf der Pakete 6 und 7 auf main, der Einzellauf Lernweg-Beete-Linux ist parallel.
 EVIDENCE.update(Einstiegspiel="Erster Verkauf, Hofaufbau mit Lernweg und Hofalltag über markierte Ziele im Linux-Client ohne Bildausgabe")  # ↳ Die drei Clientproben des Einstiegs tragen jetzt diese Art statt der Pinselprobe.
 
 # BP-046.03 und BP-035.05: Kahle Erde und Saat auf den Zehntelmeter genau mit Teilmetern im Spielstand und Bodenmaske im Bild.
