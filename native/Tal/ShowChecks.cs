@@ -62,19 +62,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.ChronicleView.Tab==0&&HonourBook.Tracks.Take(18).All(t=>Ui.HasAction("Wertung "+t.Key))&&  // ↳ Prüft „Erste Seite der Wertungen“
             !Ui.HasAction("Wertung schau")&&Ui.HasAction("Wertungen weiter"),"Erste Seite der Wertungen");  // ↳ Ergänzt die Argumente von Must
         int controls=Ui.AuditPremium();  // ↳ Initialisiert controls mit Ui.AuditPremium()
-        Hit("Wertungen weiter");yield return 0;  // ↳ Löst „Wertungen weiter“ im Test aus
-        Must(Ui.ShowView.Page==1&&HonourBook.Tracks.Skip(18).All(t=>Ui.HasAction("Wertung "+t.Key))&&!Ui.HasAction("Wertung ernte"),"Zweite Seite der Wertungen");  // ↳ Prüft „Zweite Seite der Wertungen“
-        foreach(string key in HonourBook.Tracks.Skip(18).Select(t=>t.Key)){  // ↳ Verarbeitet jedes key aus HonourBook.Tracks.Skip(18).Select(t=>t.Key…
-            Hit("Wertung "+key);yield return 0;  // ↳ Ruft Hit mit "Wertung "+key auf
-            Must(Ui.ChronicleView.Track==key,"Wertung "+key);controls+=Ui.AuditPremium();  // ↳ Prüft Ui.ChronicleView.Track==key
-        }  // ↳ Ende von Schleife über HonourBook.Tracks.Skip(18)…
+        // Seit den Wertungen für Tiere und Umland (BP-094.16) füllen 39 Wertungen drei Seiten zu je 18.
+        int pages=(HonourBook.Tracks.Count+17)/18;string[] ordinal=["Erste","Zweite","Dritte","Vierte","Fünfte"];  // ↳ Zahl der Seiten und ihre Namen in den Meldungen der Probe.
+        for(int page=1;page<pages;page++){  // ↳ Blättert jede weitere Seite einmal auf.
+            Hit("Wertungen weiter");yield return 0;  // ↳ Löst „Wertungen weiter“ im Test aus
+            var shown=HonourBook.Tracks.Skip(18*page).Take(18).Select(t=>t.Key).ToArray();  // ↳ Die Wertungen dieser Seite in Katalogordnung.
+            Must(Ui.ShowView.Page==page&&shown.All(k=>Ui.HasAction("Wertung "+k))&&!Ui.HasAction("Wertung ernte")&&  // ↳ Prüft die Seite ohne Wertungen der ersten Seite.
+                Ui.HasAction("Wertungen weiter")==(page<pages-1),ordinal[page]+" Seite der Wertungen");  // ↳ Nur vor der letzten Seite geht es weiter.
+            foreach(string key in shown){  // ↳ Wählt jede Wertung der Seite einmal.
+                Hit("Wertung "+key);yield return 0;  // ↳ Ruft Hit mit "Wertung "+key auf
+                Must(Ui.ChronicleView.Track==key&&Ui.ShowView.Page==page,"Wertung "+key);controls+=Ui.AuditPremium();  // ↳ Die Wahl bleibt auf ihrer Seite, die Regeln gelten für jede Ansicht.
+            }  // ↳ Ende der Wertungen dieser Seite.
+        }  // ↳ Ende der Seiten.
         // No name, title or text of the catalogue has to be shrunk or cut on this page.
         Must(Ui.HonourMisfit()=="","Text der Wertungen passt nicht · "+Ui.HonourMisfit());  // ↳ Prüft Ui.HonourMisfit()==""
         // Gäste im Tal (BP-094.13): Satz der Hofchronik und Meldung zum neuen Rang je Rang (in HonourMisfit), dazu die
         // Erklärung im Haushaltsbuch mit Gästetag, jeweils mit den Schriften und Breiten des Fensters gemessen.
         Must(Ui.BudgetMisfit()=="","Erklärung im Haushaltsbuch passt nicht · "+Ui.BudgetMisfit());  // ↳ Höchstens drei Zeilen über dem Aufschlag an der Haustür.
         GD.Print("OK GÄSTE IM TAL SEITE · ",HonourBook.Ranks.Length," Ränge mit Satz zu den Gästen in der Hofchronik und Meldung zum neuen Rang ohne gekürzten Text · Erklärung im Haushaltsbuch mit Gästetag in drei Zeilen");  // ↳ Clientnachweis für BP-094.13.
-        Hit("Wertungen zurück");yield return 0;  // ↳ Löst „Wertungen zurück“ im Test aus
+        for(int page=pages-1;page>0;page--){Hit("Wertungen zurück");yield return 0;}  // ↳ Blättert Seite für Seite bis zur ersten zurück.
         Must(Ui.ShowView.Page==0&&Ui.HasAction("Wertung ernte"),"Zurück zur ersten Seite");  // ↳ Prüft „Zurück zur ersten Seite“
         Hit("Dorfschau");yield return 0;  // ↳ Löst „Dorfschau“ im Test aus
         Must(Panel=="ledger"&&Frozen&&Ui.ChronicleView.Tab==4,"Seite Dorfschau");  // ↳ Prüft „Seite Dorfschau“
@@ -96,7 +102,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==4,"Hofsuche führt zur Dorfschau");  // ↳ Prüft „Hofsuche führt zur Dorfschau“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(V.ShowDate()=="Frühjahrsschau an Tag 7, in 6 Tagen."&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");  // ↳ Prüft „Lesen ändert den Hof nicht“
-        GD.Print("OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen, ohne Ware nennt das Eingemachte ",Hud.ClassNamesShown," von ",jars," Gläsern · ",HonourBook.Tracks.Count," Wertungen auf 2 Seiten, alle ",HonourBook.All.Count," Stufen ohne gekürzten Text · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");  // ↳ Gibt "OK DORFSCHAU SEITE · Hofbuch… aus
+        GD.Print("OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen, ohne Ware nennt das Eingemachte ",Hud.ClassNamesShown," von ",jars," Gläsern · ",HonourBook.Tracks.Count," Wertungen auf ",pages," Seiten, alle ",HonourBook.All.Count," Stufen ohne gekürzten Text · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");  // ↳ Nennt die tatsächlich geblätterten Seiten der Wertungen. Gibt "OK DORFSCHAU SEITE · Hofbuch… aus
 
         // Playing: sow for the show, follow the announcement, hand in one piece.
         while(V.F.Day<5)Night();  // ↳ Wiederholt den Block, solange V.F.Day<5
