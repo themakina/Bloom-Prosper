@@ -3,7 +3,7 @@ using Tal;  // ↳ Tal mit Talgeschichte, Chronik und Hofpost.
 
 // Talgeschichte (BP-094.14): zwölf Kapitel mit je drei Anliegen der Dorfbewohner für die ersten drei Hofjahre.
 // Jeder Ablauf nutzt die öffentlichen Befehle des Hofs. Nur Ware für Verkäufe liegt wie in den Chronikproben direkt im Lager.
-static class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte.
+static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte, der Meisterbrief steht in MasterTests.cs.
 {  // ↳ Beginn von StoryTests
     static void Check(bool ok,string text){if(!ok)throw new InvalidOperationException("Talgeschichte · "+text);}  // ↳ Bricht mit dem Namen der Prüfung ab.
     static void Yes(Result r)=>Check(r.Ok,r.Message);  // ↳ Ein Befehl muss gelingen.
@@ -95,7 +95,8 @@ static class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte.
         v=Reload(v);v.BeginObserving();Night(v);  // ↳ Laden und eine Nacht.
         var first=v.StoryChapter(1)!;  // ↳ Das erste Kapitel.
         Check(first is {Open:true,Season:0,Def.Title:"Ein neuer Hof im Tal"}&&first.Opened==v.F.Day&&first.Sender==v.StoryPerson("hanna")&&first.Pleas.All(p=>p.Open&&p.Progress==0),"Kapitel 1 am Morgen");  // ↳ Beginn mit Ausgangswerten.
-        var letter=Story(v).Single();  // ↳ Genau ein Brief.
+        var letter=Story(v)[0];  // ↳ Obenauf der Brief des Kapitels.
+        Check(Story(v).Length==2&&Story(v)[1].Text.StartsWith("Meisterbrief · Ein Ziel für drei Jahre · "),"Darunter die Ankündigung des Meisterbriefs");  // ↳ Zwei Briefe am ersten Morgen (BP-094.15).
         Check(letter.Kind==BulletinKind.Honour&&!letter.Read&&letter.Text.StartsWith($"Talgeschichte · Ein neuer Hof im Tal · Kapitel 1 von 12. {first.Sender} schreibt: Hallo {v.S.Name}, in {v.S.Village} reden")&&  // ↳ Brief mit Name und Dorf.
             !letter.Text.Contains('{')&&letter.Text.Length<=512,"Brief zum ersten Kapitel");  // ↳ Ohne Platzhalter, passend für die Hofpost.
         Check(v.HelpState.Goal=="story"&&v.StoryLine()=="Kapitel 1   ·   0 von 3 Anliegen"&&v.StoryWaiting()=="","Vorhaben angeheftet");  // ↳ Ohne eigenes Vorhaben heftet das Kapitel die Geschichte an.
@@ -234,6 +235,7 @@ static class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte.
         Length();  // ↳ Kurze und lange Jahreszeiten.
         Older();  // ↳ Ältere Höfe.
         Played();  // ↳ Gespielte Höfe.
+        MasterRun();  // ↳ Meisterbrief des Tals (BP-094.15).
     }  // ↳ Ende von Run
 
     // Messung --geschichte-messung <Welten> <Tage>: Wie schnell erfüllt ein gewöhnlich gespielter Hof jedes Anliegen, ohne
@@ -281,26 +283,4 @@ static class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte.
             Console.WriteLine($"OK TALGESCHICHTE MESSUNG · {variant} · {worlds} {(worlds==1?"Welt":"Welten")} · {days} Tage · {easy} von {StoryCatalogue.Pleas} Anliegen in mindestens der Hälfte der Höfe innerhalb ihres Kapitels erfüllt, ohne sie gezielt anzugehen");  // ↳ Zusammenfassung.
         }  // ↳ Ende der Varianten.
     }  // ↳ Ende von Measure
-    // Meisterbrief (BP-094.15): spielt Höfe mit eingeschalteter Geschichte durchgehend und meldet die Briefe des Dorfrats
-    // zum Ende jedes Jahres der Geschichte samt Punkten je Bedingung. Die Messhöfe nehmen nicht an der Dorfschau teil,
-    // deshalb nennt die Zeile auch, wie viele Höfe mit einer Medaille bestanden hätten.
-    public static void MeasureMaster(int worlds,int days){  // ↳ Grundlage für die Schwellen in MasterBook.
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(worlds);  // ↳ Mindestens eine Welt.
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(days);  // ↳ Mindestens ein Tag.
-        foreach(var (variant,grow,expand,careless) in new[]{("Wachstum",true,true,false),("Grundhof",false,false,false),("Nachlässig",false,false,true)}){  // ↳ Hof mit Ausbau, ohne Ausbau und mit nachlässiger Pflege.
-            int passed=0,medal=0,exams=0;  // ↳ Bestandene Prüfungen, mit einer Medaille bestanden, geprüfte Höfe.
-            for(int w=0;w<worlds;w++){  // ↳ Jede Welt.
-                uint seed=unchecked(263u+2654435761u*(uint)w);  // ↳ Dieselbe Weltfolge wie die Balanceprobe.
-                Valley? farm=null;  // ↳ Gespielter Hof.
-                BalanceTrials.Play(seed,days,8,v=>{v.BeginStory();farm=v;},expand:expand,careless:careless,grow:grow);  // ↳ Durchgehend mit Talgeschichte und Vorgabe Ausgewogen.
-                var f=farm!;var m=f.MasterStanding();  // ↳ Heutiger Stand.
-                var exam=f.MasterTrials.FirstOrDefault(t=>t.Year==MasterBook.ExamYear);  // ↳ Die erste Prüfung, falls schon geschrieben.
-                if(exam!=null){exams++;if(exam.Points>=MasterBook.Pass)passed++;else if(exam.Points+1>=MasterBook.Pass&&exam.Parts[2]==0)medal++;}  // ↳ Zählt Ausgang und knappe Fälle.
-                Console.WriteLine($"MEISTERBRIEF {variant} · Welt {seed} · Tag {f.F.Day} · {f.StoryOpened} Kapitel · Briefe "+  // ↳ Briefe je Jahr.
-                    (f.MasterTrials.Count==0?"keine":string.Join(", ",f.MasterTrials.Select(t=>$"Jahr {t.Year} {t.Points} ({string.Join("",t.Parts)})")))+  // ↳ Punkte je Brief und Bedingung.
-                    $" · heute {m.Points} von {MasterBook.Max} · "+string.Join(" · ",m.Parts.Select(p=>$"{p.Name} {p.Points} ({p.Now})")));  // ↳ Stand je Bedingung.
-            }  // ↳ Ende der Welten.
-            Console.WriteLine($"OK MEISTERBRIEF MESSUNG · {variant} · {worlds} Welten · {days} Tage · {exams} geprüft · {passed} bestanden · {medal} mit einer Medaille");  // ↳ Zusammenfassung je Variante.
-        }  // ↳ Ende der Varianten.
-    }  // ↳ Ende von MeasureMaster
 }  // ↳ Ende von StoryTests

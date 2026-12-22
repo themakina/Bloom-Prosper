@@ -151,12 +151,15 @@ public sealed partial class Valley  // ↳ Meisterbrief im Hof.
         if(Story is not {} b)return StoryWaiting();  // ↳ Ohne Geschichte derselbe Hinweis wie im Fenster.
         if(Master is {Passed:>0} m)return $"Verdient an Tag {m.Passed} mit {m.Parts!.Sum()} von {MasterBook.Max} Punkten.";  // ↳ Der Brief ist verdient.
         int last=MasterTrials.LastOrDefault()?.Year??0,exam=MasterBook.ExamYear,chapter=StoryCatalogue.Chapters.Count;  // ↳ Letzter Brief, Prüfjahr und letztes Kapitel.
-        return MasterRule switch{  // ↳ Je nach Frist.
-            MasterRule.Gemuetlich=>$"Ohne Frist: Der Brief kommt am Morgen, nachdem {MasterBook.Pass} Punkte erreicht sind.",  // ↳ Jederzeit.
-            MasterRule.Experte=>last>=exam?"Die einzige Prüfung ist vorbei. Dein Hof spielt frei weiter.":$"Die einzige Prüfung folgt, wenn Kapitel {chapter} endet.",  // ↳ Einmal.
-            _=>last<exam?$"Die Prüfung folgt, wenn Kapitel {chapter} endet, danach jedes Jahr wieder.":  // ↳ Erste Prüfung.
-                $"Nächste Prüfung zu Beginn von {StorySeason(MasterBook.YearEnd(b,last+1))}."};  // ↳ Ein Jahr nach der letzten.
+        if(MasterRule==MasterRule.Gemuetlich)return $"Ohne Frist: Der Brief kommt am Morgen, nachdem {MasterBook.Pass} Punkte erreicht sind.";  // ↳ Jederzeit.
+        if(MasterRule==MasterRule.Experte)return last>=exam?"Die einzige Prüfung ist vorbei. Dein Hof spielt frei weiter.":$"Die einzige Prüfung folgt, wenn Kapitel {chapter} endet.";  // ↳ Einmal.
+        if(last<exam)return $"Die Prüfung folgt, wenn Kapitel {chapter} endet, danach jedes Jahr wieder.";  // ↳ Ausgewogen vor der ersten Prüfung.
+        int end=MasterBook.YearEnd(b,last+1);  // ↳ Jahreszeit, mit der das nächste Jahr nach dem letzten Kapitel endet.
+        return $"Die nächste Prüfung folgt am ersten Morgen im {Content.Seasons[end%4]} von Jahr {end/4+1}.";  // ↳ Benannt wie der Beginn der Kapitel.
     }  // ↳ Ende von MasterSchedule
+    // Kurzer Stand für Karten der Hofpost: der Titel nach dem verdienten Brief, sonst die heutigen Punkte.
+    public string MasterLine()=>MasterPassed>0?$"{MasterTitle}   ·   seit Tag {MasterPassed}":  // ↳ Verdient.
+        $"Heute {MasterStanding().Points} von {MasterBook.Max} Punkten   ·   verdient ab {MasterBook.Pass}";  // ↳ Stand nach der heutigen Auswertung.
 
     // In der Nacht nach den Kapiteln: Brief zum Ende eines Jahres der Geschichte, Prüfung ab dem dritten Jahr und bei
     // Gemütlich der Brief, sobald alles erfüllt ist. Ein älterer Hof mit schon erzählten Jahren bekommt nur den Brief
