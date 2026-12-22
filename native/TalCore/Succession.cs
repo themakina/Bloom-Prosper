@@ -125,12 +125,34 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von CuttingArea
 
     internal Result CutGrass(Cell c)=>CutSelection(c,511);  // ↳ CutGrass liefert CutSelection(c,511)
+    // Heu aus der eigenen Mahd (BP-052.05): An einem Tag ohne Regen und Schnee trocknet das gemähte Gras auf der Wiese
+    // und kommt als Heu auf den Heuboden der Offenställe, soweit dort Platz ist. Morgennebel löst sich bis zum Wenden auf.
+    // Ohne Offenstall, bei nassem Wetter und auf vollem Heuboden bleibt das Schnittgut wie bisher als Mulch liegen.
+    public bool HayWeather=>F.Weather is not ("rain" or "snow");  // ↳ Sonnig, bewölkt oder Morgennebel trocknen das Schnittgut zu Heu.
+    public int HayRoom=>S.Pasture is {} p?Max(0,p.Loft-p.Stored):0;  // ↳ Freier Platz aller Heuböden in Gramm, ohne Offenstall 0.
+    static int CutHeight(int grass,int part)=>part<100?Toward(grass,23,part):23;  // ↳ Grashöhe nach dem Schnitt, ein Teilmeter nähert sich nach seinem Anteil.
+    Cell[] MowingCells(Cell c,int mask)=>CuttingArea(c).Where(p=>(mask&CutBit(c,p))!=0).ToArray();  // ↳ Die markierten Felder eines Halts, einmal vor dem Schnitt bestimmt.
+    // Gramm Heu aus dem Gras über der Schnitthöhe eines Halts, vor der Grenze des Heubodens. Ein Graspunkt sind wie beim
+    // Weiden 4 g Trockenmasse (Pasture.GrassGrams), eine volle Wiese gibt damit gut 0,5 kg Heu je m².
+    public int MowingHay(Cell c,int mask,long share=0){  // ↳ Für Vorschau am Standort, Pinsel, Spielprobe und Schnitt dieselbe Rechnung.
+        var order=new TaskOrder("mow",c){Cut=mask,Share=share};int grams=0;  // ↳ Auftragsform und Summe. Nur lesen, eine Vorschau legt keine Wiese an.
+        foreach(var p in MowingCells(c,mask)){  // ↳ Jedes markierte Feld mit hohem Gras.
+            int g=FloraAt(p).Height;grams+=Max(0,g-CutHeight(g,MowingPart(order,CutSlot(c,p))))*Pasture.GrassGrams;  // ↳ Nur der abgeschnittene Teil zählt.
+        }  // ↳ Ende der Felder.
+        return grams;  // ↳ Gramm Heu, bevor der Heuboden begrenzt.
+    }  // ↳ Ende von MowingHay
+    // Heu, das ein Schnitt heute auf den Heuboden bringen würde: trockenes Wetter und freier Platz vorausgesetzt.
+    public int HayFromCut(int grams)=>HayWeather?Min(grams,HayRoom):0;  // ↳ Vorschau ohne Änderung, StoreHay rechnet beim Schnitt genauso.
+    // Mulch aus dem Gras eines Feldes: das Gras im Heu fehlt dem Boden, der Rest bleibt liegen. Ohne Heu genau wie bisher g/8.
+    static int GrassMulch(int grass,int cut,int hay)=>cut<=0||hay<=0?grass/8:(int)((long)(grass/8)*(cut-hay)/cut);  // ↳ Anteil des Schnittguts, der nicht auf den Heuboden kam.
     Result CutSelection(Cell c,int mask,long share=0)  // ↳ Mäht die markierten Felder, bei einer runden Pinselspur nur zu ihrem Anteil.
     {  // ↳ Beginn von CutSelection
         if(!MeadowAllowed(c))return Result.No("Nur die freie eigene Wiese mähen. Ein- und Ausgänge bleiben frei.");  // ↳ Liefert Result.No("Nur die freie eigene Wiese…, falls !MeadowAllowed(c)
+        var cells=MowingCells(c,mask);  // ↳ Dieselben Felder für Heu und Schnitt.
+        int cut=MowingHay(c,mask,share);  // ↳ Schnittgut aller Felder in Gramm Heu.
+        int hay=cells.Length>0&&HayFromCut(cut)>0?StoreHay(cut,"Mahd"):0;  // ↳ Was auf die Heuböden passt, wird eine Partie mit Herkunft Mahd (BP-052.05).
         int count=0,pixels=0;  // ↳ Zählt gemähte Felder und ihre Fläche in Zehntelmetern.
-        foreach(var p in CuttingArea(c)){  // ↳ Verarbeitet jedes p aus CuttingArea(c)
-            if((mask&CutBit(c,p))==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls (mask&CutBit(c,p))==0
+        foreach(var p in cells){  // ↳ Verarbeitet jedes markierte Feld mit hohem Gras.
             var m=LandMemory();  // ↳ Initialisiert m mit LandMemory()
             int i=p.Index;  // ↳ Initialisiert i mit p.Index
             int part=MowingPart(new TaskOrder("mow",c){Cut=mask,Share=share},CutSlot(c,p));  // ↳ Anteil dieses Feldes in Hundertsteln, 100 ohne Eintrag.
@@ -138,21 +160,26 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(part<100){  // ↳ Die Spur hat den Meter nur angeschnitten (BP-046.03).
                 // Der Meter ist ein Mittelwert: Der gemähte Teil wird kurz, der Rest bleibt stehen.
                 int g=m.Grass[i],f=m.Flowers[i],w=m.Wood[i];  // ↳ Werte vor dem Schnitt.
-                m.Litter[i]=ByteRange(m.Litter[i]+Toward(0,g/8+w/3,part));  // ↳ Nur das abgeschnittene Gras und Holz bleibt als Mulch liegen.
+                m.Litter[i]=ByteRange(m.Litter[i]+Toward(0,GrassMulch(g,cut,hay)+w/3,part));  // ↳ Nur abgeschnittenes Gras und Holz bleibt als Mulch liegen, Gras im Heu nicht.
                 if(m.Dandelions!=null&&part>=50)m.Dandelions[i]=0;  // ↳ Der überwiegend gemähte Meter verliert seine Rosette.
                 m.Grass[i]=(byte)Toward(g,23,part);m.Flowers[i]=(byte)Toward(f,9,part);m.Wood[i]=(byte)Toward(w,0,part);  // ↳ Höhe, Blüten und Gehölz nähern sich dem gemähten Zustand nach Flächenanteil.
                 MowSeedlings(m,p,part);  // ↳ Junge Saat im angeschnittenen Meter folgt demselben Anteil.
                 continue;  // ↳ Ein ganzer Meter folgt der bisherigen Regel.
             }  // ↳ Ende des Teilschnitts.
-            m.Litter[i]=ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood[i]/3);  // ↳ Setzt m.Litter[i] auf ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood…
+            m.Litter[i]=ByteRange(m.Litter[i]+GrassMulch(m.Grass[i],cut,hay)+m.Wood[i]/3);  // ↳ Mulch aus Gras, soweit es nicht Heu wurde, und aus Holz.
             if(m.Dandelions!=null)m.Dandelions[i]=0;  // ↳ Die Mahd entfernt auch angeflogene Rosetten und reife Samen.
             m.Grass[i]=23;m.Flowers[i]=9;m.Wood[i]=0;  // ↳ Setzt m.Grass[i] auf 23
             MowSeedlings(m,p,100);  // ↳ Auch junge Saat im Teilmeter wird auf Schnitthöhe gekürzt.
-        }  // ↳ Ende von Schleife über CuttingArea(c)
+        }  // ↳ Ende der Felder.
         if(count==0)return Result.No("Hier ist die Wiese bereits kurz.");  // ↳ Liefert Result.No("Hier ist die Wiese bereits kurz…, falls count==0
         GroundRevision++;CoverRevision++;climate=null;Revision++;  // ↳ Erhöht GroundRevision um eins
-        return Result.Yes((share==0?$"{count} m²":MownArea(pixels))+" gemäht · Schnittgut bleibt als Mulch liegen.");  // ↳ Ein Teilschnitt nennt die tatsächliche Fläche.
+        return Result.Yes((share==0?$"{count} m²":MownArea(pixels))+" gemäht · "+MowingNote(cut,hay)+".");  // ↳ Ein Teilschnitt nennt die tatsächliche Fläche, dazu der Verbleib des Schnittguts.
     }  // ↳ Ende von CutSelection
+    // Verbleib des Schnittguts in einem Satz. Ohne Offenstall bleibt der bisherige Wortlaut.
+    internal string MowingNote(int cut,int hay)=>  // ↳ cut ist das Schnittgut in Gramm Heu, hay der Teil auf dem Heuboden.
+        hay>0?$"{Pasture.Weight(hay)} Heu auf dem Heuboden"+(hay<cut?", der Rest bleibt als Mulch liegen":""):  // ↳ Heu mit Menge, Überschuss als Mulch.
+        S.Pasture==null||cut<=0?"Schnittgut bleibt als Mulch liegen":  // ↳ Ohne Offenstall wie bisher.
+        !HayWeather?"bei nassem Wetter bleibt das Schnittgut als Mulch liegen":"der Heuboden ist voll, das Schnittgut bleibt als Mulch liegen";  // ↳ Grund, warum kein Heu entstand.
     static int Toward(int from,int to,int part)=>from+(int)Math.Round((to-from)*part/100.0,MidpointRounding.AwayFromZero);  // ↳ Verschiebt einen Wert um part Hundertstel zum Ziel, stets gleich gerundet.
 
     public IReadOnlyList<SeedRoute> LastSeedRoutes=>Diary.Nature?.Land?.Routes??[];  // ↳ Standortkarte und Nachtabschluss lesen dieselbe kurze Liste.

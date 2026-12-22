@@ -323,6 +323,7 @@ BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience
 BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.06	Wildnis am Hofrand: Wald, Auensee und Talbach	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
 BP-106.01	Sechs Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
@@ -889,6 +890,7 @@ BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	
 BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.17	Das vierte Jahr der Talgeschichte	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–
@@ -901,3 +903,4 @@ BP-100.06	Gleiten an Kanten beim Gehen in der Ego-Ansicht	interaction	Bedienung	
 BP-100.07	Fachmarkt und Fensteraufträge in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.08	Gamepad in Hofansicht und Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.09	Zeigen aus der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
+BP-052.05	Heu aus der eigenen Mahd	population	Bloom Population	Kein Modellauftrag	–

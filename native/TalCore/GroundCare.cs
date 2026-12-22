@@ -80,7 +80,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!MeadowAllowed(p))return No("Wähle eine freie Wiesenfläche abseits der Eingänge.");  // ↳ Meldet die Ablehnung „Wähle eine freie Wiesenfläche abseits der Eingänge.“, falls !MeadowAllowed(p)
             int area=CuttingArea(p).Count();  // ↳ Initialisiert area mit CuttingArea(p).Count()
             return area==0?No("Die Wiese ist schon kurz. Einige Tage nachwachsen lassen."):  // ↳ Liefert je nach area==0 entweder No("Die Wiese ist… oder Yes($"{area} m²…
-                Yes($"{area} m² kürzen. Blüten fallen aus, Schnittgut wird zu Humus.");  // ↳ Ruft Yes auf
+                Yes($"{area} m² kürzen. Blüten fallen aus, {HayPreview(MowingHay(p,511))}.");  // ↳ Mit Offenstall nennt die Vorschau das Heu für den Heuboden (BP-052.05).
         }  // ↳ Ende von Bedingung tool=="mow"
         var site=At(p);  // ↳ Initialisiert site mit At(p)
         if(site==null||site.Owner!=0)return No("Wähle einen eigenen Baum oder ein bepflanztes Beet.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Baum oder ein bepflanztes Beet.“, falls site==null||site.Owner!=0
@@ -102,6 +102,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Keine Belastung oder befallenen Blätter gefunden.");  // ↳ Meldet die Ablehnung „Keine Belastung oder befallenen Blätter gefunden.“
         return Yes("Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von CanTend
+
+    // Verbleib des Schnittguts in der Vorschau eines Halts: ohne Offenstall wie bisher Humus, sonst Heu oder der Grund dagegen.
+    string HayPreview(int grams)=>S.Pasture==null||grams<=0?"Schnittgut wird zu Humus":  // ↳ Höfe ohne Offenstall behalten den alten Satz.
+        HayFromCut(grams) is var hay&&hay>0?$"etwa {Pasture.Weight(hay)} Heu für den Heuboden"+(hay<grams?", der Rest wird zu Humus":""):  // ↳ Heu mit Menge, Überschuss als Humus.
+        !HayWeather?"bei nassem Wetter wird das Schnittgut zu Humus":"der Heuboden ist voll, das Schnittgut wird zu Humus";  // ↳ Grund, warum kein Heu entsteht.
 
     // A bit represents one square metre within arm's reach. Zero is reserved
     // for the original single mowing job from the vegetation inspector.
@@ -225,10 +230,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von while-Schleife
         }  // ↳ Ende von Schleife über blocks
         string area=shares==null?$"{squares.Length} m²":MownArea(squares.Sum(p=>shares[p]));  // ↳ Die runde Spur nennt die tatsächlich überstrichene Fläche, Rechteck und Meterauswahl ganze Meter.
-        if(!apply)return Yes($"{area} · {pending.Count} "+(pending.Count==1?"Halt":"Halte"));  // ↳ Die Vorschau endet vor der ersten Änderung am Hof.
+        int hay=S.Pasture==null?0:HayFromCut(pending.Sum(t=>MowingHay(t.Goal,t.Cut,t.Share)));  // ↳ Heu aller Halte bei heutigem Wetter und freiem Heuboden (BP-052.05).
+        if(!apply)return Yes($"{area} · {pending.Count} "+(pending.Count==1?"Halt":"Halte")+(hay>0?$" · etwa {Pasture.Weight(hay)} Heu":""));  // ↳ Die Vorschau endet vor der ersten Änderung am Hof.
         Player.Jobs.AddRange(pending);  // ↳ Ruft Player.Jobs.AddRange mit pending auf
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes($"Rasen mähen   ·   {area}   ·   Schnittgut bleibt als Mulch liegen.");  // ↳ Meldet dieselbe Fläche wie die Vorschau.
+        return Yes($"Rasen mähen   ·   {area}   ·   "+(hay>0?$"etwa {Pasture.Weight(hay)} Heu für den Heuboden.":"Schnittgut bleibt als Mulch liegen."));  // ↳ Meldet dieselbe Fläche wie die Vorschau und das erwartete Heu.
     }  // ↳ Ende von MowMarked
 
     internal bool ValidMowing(IReadOnlyList<TaskOrder> jobs){  // ↳ Definiert ValidMowing mit Rückgabetyp bool

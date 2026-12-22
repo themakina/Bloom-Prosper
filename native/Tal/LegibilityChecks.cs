@@ -52,10 +52,26 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         // Packungsangabe der Artikelkarte im Fachmarkt (BP-065.17): unter 1.000 in Gramm und Millilitern, genau statt auf 10 g gerundet.
         string seedPack=Hud.PackMeasure(35,105),compostPack=Hud.PackMeasure(3200,5000);  // ↳ Saatbeutel und Kompostbeutel aus dem Sortiment.
         Must(seedPack=="35 g   ·   105 ml je Packung"&&compostPack=="3,2 kg   ·   5,0 l je Packung","Packungsangabe · "+seedPack+" / "+compostPack);  // ↳ Früher „0,04 kg   ·   0,11 l“.
+        // Über dem Balken der Bodenreserve im Beetfenster steht auch unter Glas und bei Regen ihr Wert, in 16 Punkten in einer Zeile (BP-105.06).
+        string glassSource=Hud.WaterSource(true,false,100),rainSource=Hud.WaterSource(false,true,63);  // ↳ Gewächshausbeet mit vollem Boden, Freiland bei Regen.
+        Must(glassSource=="Unter Glas ohne Regen  ·  Bodenreserve 100 %"&&rainSource=="Regen bewässert   ·   Bodenreserve 63 %"&&Ui.TextWidth(glassSource,16)<=347,  // ↳ Früher „Unter Glas   ·   kein direkter Regen“ ohne Zahl.
+            "Wasserquelle mit Bodenreserve · "+glassSource+" / "+rainSource);  // ↳ Nennt beide Fassungen im Fehlerfall.
         // Der Hinweis im Fenster „Beete anlegen“ brach bei 1280 × 720 zwischen „2 ×“ und „2 m.“ um. Jetzt beginnt das ganze Maß die zweite Zeile.
         const string bed="Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.";  // ↳ Hinweis unter der Beetgruppe.
         var bedRows=Ui.Rows(bed,Ui.TextWidth("Eine Fläche aufziehen. Jedes Beet misst 2 ×",16)+1,16).ToArray();  // ↳ Breite genau bis zum Malzeichen.
         Must(bedRows.Length==2&&bedRows[1]=="2 × 2 m.","Maß bricht nicht um · "+string.Join(" / ",bedRows));  // ↳ Das Maß steht vollständig in der zweiten Zeile.
+        // Letzte Zeile ohne einzelnes Wort (BP-105.06): Im Fachmarkt stand bei jedem Saatgut „Bedarf“ allein in der zweiten Zeile,
+        // im Talboten die Temperatur von morgen, in der Freundschaft „Freundschaft“ hinter „+12“.
+        var portionRows=Ui.Rows("Saatportion · Pflanzabstand bestimmt den Bedarf",346,17,true).ToArray();  // ↳ Verwendung jedes Saatguts in der Artikelkarte.
+        var weatherRows=Ui.Rows("Wetter · Sonnig 12\u00A0°C   /   Morgen · Sonnig 12\u00A0°C",347,16,true).ToArray();  // ↳ Wetterzeile im Talboten.
+        var friendRows=Ui.Rows("Leon: „Mittags treffe ich Ida oft am Gasthof.“   ·   +12 Freundschaft",347,15).ToArray();  // ↳ Begegnung im Fenster Freundschaft.
+        var shortRows=Ui.Rows("Kompost hilft",Ui.TextWidth("Kompost hilft",16)-1,16,true).ToArray();  // ↳ Zwei Wörter: Das erste bleibt allein, nichts rückt nach.
+        Must(portionRows is ["Saatportion · Pflanzabstand bestimmt","den Bedarf"]&&weatherRows is ["Wetter · Sonnig 12\u00A0°C","Morgen · Sonnig 12\u00A0°C"]&&  // ↳ Früher „Bedarf“ und „12 °C“ allein.
+            friendRows is ["Leon: „Mittags treffe ich Ida oft am Gasthof.“","+12 Freundschaft"]&&shortRows is ["Kompost","hilft"],  // ↳ Der Trenner „·“ entfällt am Zeilenende.
+            "Letzte Zeile mit mehr als einem Wort · "+string.Join(" / ",portionRows)+" · "+string.Join(" / ",weatherRows)+" · "+string.Join(" / ",friendRows)+" · "+string.Join(" / ",shortRows));  // ↳ Nennt die Zeilen im Fehlerfall.
+        int widows=0;  // ↳ Artikelkarten, deren Verwendung noch mit einem einzelnen Wort endet.
+        foreach(var item in Valley.RangeGoods.Values){var r=Ui.Rows(item.Use,346,17,true);if(r.Count>1&&!r[^1].Contains(' ')&&r[^2].Count(c=>c==' ')>=2)widows++;}  // ↳ Alle Artikel des Fachmarkts.
+        Must(widows==0,$"Fachmarkt ohne einzelnes Wort in der letzten Zeile · {widows} Artikel");  // ↳ Wo ein Wort nachrücken kann, ist es nachgerückt.
         var (shed,size)=Ui.BriefWrap("Neuer Schuppen mit 4 × 3 m",Ui.TextWidth("Neuer Schuppen mit 4 ×",15)+1,15);  // ↳ Kurzangabe mit Maß, die Breite reicht bis zum Malzeichen.
         Must(shed=="Neuer Schuppen mit"&&size=="4 × 3 m","Kurzangabe trennt vor dem Maß · "+shed+" / "+size);  // ↳ Auch Kurzangaben halten das Maß zusammen.
 
@@ -102,7 +118,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Must(Ui.FaceIssues.Count==issues,"Keine neuen Befunde der Bedienregeln · "+string.Join(" · ",Ui.FaceIssues.Skip(issues)));  // ↳ Die Regelprüfung bleibt still.
         GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
             $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“ · "+  // ↳ Zweiter Teil der Zusammenfassung.
-            "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“");  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06) und genaue Packungsangabe (BP-065.17).
+            "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“ · "+  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06) und genaue Packungsangabe (BP-065.17).
+            "Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt");  // ↳ Wasserquelle im Beetfenster und Witwenregel im Umbruch (BP-105.06).
 
         // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen
         // seit Beginn in der Hofübersicht tragen einen Tausenderpunkt. Der Linux-Lauf startet ohne deutsche Einstellung.

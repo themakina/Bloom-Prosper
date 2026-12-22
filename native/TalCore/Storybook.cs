@@ -4,7 +4,8 @@ using Bloom;  // ↳ Nutzt Euro und Ergebnisse des Kerns.
 using static Bloom.Result;  // ↳ Kurze Rückmeldungen mit Yes und No.
 namespace Tal;  // ↳ Ordnet die Talgeschichte dem Tal zu.
 
-// BP-094.14 · Talgeschichte: zwölf Kapitel für die ersten drei Hofjahre, höchstens eines je Jahreszeit. Jedes Kapitel
+// BP-094.14 · Talgeschichte: zwölf Kapitel für die ersten drei Hofjahre, höchstens eines je Jahreszeit. Seit BP-094.17
+// folgen vier Kapitel für das vierte Jahr mit Anliegen zu Bienen, Weidetieren, Umland und Räucherkammer. Jedes Kapitel
 // bringt einen Brief und drei Anliegen von Dorfbewohnern und gilt eine Jahreszeitlänge lang. Ein Anliegen misst nur, was
 // der Hof ohnehin bucht, und belohnt allein mit Dank und Ansehen über die Wertung „Nachbarschaft“: kein Geld, keine Ware,
 // keine Strafe. Was am Ende eines Kapitels offen ist, bleibt ohne Folgen liegen, und das nächste Kapitel beginnt.
@@ -36,6 +37,12 @@ public sealed record ChapterDef(int Number,string Title,string Sender,string Let
 public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talgeschichte.
 {  // ↳ Beginn von StoryCatalogue
     public const int PerChapter=3;  // ↳ Jedes Kapitel hat genau drei Anliegen.
+    // Die ersten drei Jahre enden mit Kapitel 12. Nach ihm prüft der Dorfrat den Meisterbrief (BP-094.15), auch wenn
+    // danach das vierte Jahr erzählt wird (BP-094.17). Weitere Kapitel kommen nur hinter dem letzten dazu.
+    public const int FirstArc=12;  // ↳ Kapitel der ersten drei Jahre.
+    public static readonly string[] Arcs=["Drei Jahre im Tal","Das vierte Jahr"];  // ↳ Namen der Abschnitte für Übersicht und Hofpost.
+    public static int ArcOf(int chapter)=>chapter>FirstArc?1:0;  // ↳ Abschnitt eines Kapitels, 0 für die ersten drei Jahre.
+    public static (int First,int Last) ArcChapters(int arc)=>arc<=0?(1,FirstArc):(FirstArc+1,Chapters.Count);  // ↳ Erstes und letztes Kapitel eines Abschnitts.
     // Jahreszeitlängen, die Farm.SetLength erlaubt. Der Katalog nennt seine Mengen für die übliche Länge.
     public const int Shortest=7,Standard=14,Longest=28;  // ↳ Kürzeste, übliche und längste Jahreszeit in Tagen.
     // Haushalte im Dorf mit ihrer Kennung im Spielstand. Mira hilft auf dem Hof, die Küche gehört zum Gasthaus.
@@ -48,7 +55,8 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
         ["erzeugnisse"]=(true,false,false),["premium"]=(true,false,true),["eier"]=(true,false,true),["glaeser"]=(true,false,true),  // ↳ Vielfalt, Güte Premium, Eier und Gläser.
         ["saat"]=(true,false,true),["kreuzung"]=(true,false,false),["fische"]=(true,false,true),["einstellung"]=(true,false,false),  // ↳ Eigene Saat, Kreuzungen, Fische und Einstellungen.
         ["teilnahme"]=(true,false,false),["medaille"]=(true,false,false),["land"]=(true,false,false),["ansehen"]=(true,false,true),  // ↳ Dorfschau, Medaillen, Flurstücke und Ansehen.
-        ["haushalt"]=(true,false,true),["stamm"]=(false,false,false),["treue"]=(false,false,false),["anlage"]=(false,false,false)};  // ↳ Einkäufe eines Haushalts, Stammkunden und Anlagen.
+        ["haushalt"]=(true,false,true),["stamm"]=(false,false,false),["treue"]=(false,false,false),["anlage"]=(false,false,false),  // ↳ Einkäufe eines Haushalts, Stammkunden und Anlagen.
+        ["honig"]=(true,false,true),["milch"]=(true,false,true),["wolle"]=(true,false,true),["streifzug"]=(true,false,true)};  // ↳ Viertes Jahr (BP-094.17): Honig, Milch, Wolle und Streifzüge wachsen nur.
     public static readonly IReadOnlyList<ChapterDef> Chapters=Read();  // ↳ Alle Kapitel in ihrer Reihenfolge.
     public static readonly IReadOnlyDictionary<string,PleaDef> ById=Chapters.SelectMany(c=>c.Pleas).ToDictionary(p=>p.Id);  // ↳ Anliegen nach Kennung.
     public static int Pleas=>ById.Count;  // ↳ Anzahl aller Anliegen der Geschichte.
@@ -124,6 +132,7 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
             "stamm"=>Chronicle.Measure(s,"stamm"),  // ↳ Haushalte, die heute Stammkunden sind.
             "treue"=>Chronicle.Measure(s,"treue"),  // ↳ Haushalte, die heute treue Stammkunden sind.
             "anlage"=>s.Sites.Any(b=>b.Owner==0&&b.Kind==d.Param)?1:0,  // ↳ Die Anlage steht auf dem eigenen Hof.
+            "honig" or "milch" or "wolle" or "streifzug"=>Chronicle.Measure(s,d.Measure),  // ↳ Dieselben lebenslangen Zähler wie die Wertungen für Tiere und Umland (BP-094.16).
             _=>throw new InvalidDataException("Unbekanntes Maß "+d.Measure)  // ↳ Der Katalog kennt nur geprüfte Maße.
         };  // ↳ Ende der Messgrößen.
     }  // ↳ Ende von Value
@@ -137,7 +146,8 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
         "geerntet" or "premium"=>"harvest","verkauft" or "umsatz"=>"sale","anfragen"=>"village","erzeugnisse"=>"sow",  // ↳ Ernte, Verkauf, Dorfanfragen und neue Kulturen.
         "eier"=>"coop","glaeser"=>"kitchen","saat"=>"seed","kreuzung"=>"breeding","fische"=>"lake","einstellung"=>"crew",  // ↳ Stall, Küche, Saatgut, Zuchtbuch, See und Personal.
         "teilnahme" or "medaille" or "ansehen"=>"chronicle","land"=>"land","haushalt" or "stamm" or "treue"=>"buyers",  // ↳ Hofchronik, Grundstücke und Haushalte.
-        "anlage"=>d.Param,_=>""  // ↳ Hofstand, Hühnerstall und Einkochküche über ihren eigenen Eintrag.
+        "honig"=>"hive","milch" or "wolle"=>Pasture.Kind,"streifzug"=>"umland",  // ↳ Bienenstand, Offenstall und Wanderweg, ohne Anlage jeweils der Weg zum Bau.
+        "anlage"=>d.Param,_=>""  // ↳ Hofstand, Hühnerstall, Einkochküche, Bienenstand, Offenstall und Räucherkammer über ihren eigenen Eintrag.
     };  // ↳ Ende der Wege.
     // Fortschritt eines Anliegens: bei dauerhaften Maßen seit dem Kapitelbeginn, bei Zuständen der heutige Stand.
     internal static decimal Progress(State s,PleaDef d,StoryPlea p)=>Value(s,d)-(d.Lasting?p.Base:0);  // ↳ Vergleichswert zum Bedarf.
@@ -323,7 +333,9 @@ public sealed partial class Valley  // ↳ Talgeschichte im Hof.
         if(now.Closed>before.Closed&&b.Pages.Count>=now.Closed){  // ↳ Ein Kapitel ist zu Ende.
             int done=StoryCatalogue.Fulfilled(S.Chronicle);  // ↳ Erfüllte Anliegen insgesamt.
             var page=b.Pages[now.Closed-1];int fulfilled=page.Pleas.Count(p=>p.Done>0);  // ↳ Das abgeschlossene Kapitel.
-            if(now.Closed==StoryCatalogue.Chapters.Count)yield return $"Talgeschichte · Drei Jahre im Tal · Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt. {done} von {StoryCatalogue.Pleas} Anliegen hast du erfüllt. Jedes Kapitel steht in der Hofchronik.";  // ↳ Abschluss der Geschichte.
+            if(now.Closed==StoryCatalogue.Chapters.Count)yield return $"Talgeschichte · {StoryCatalogue.Arcs[^1]} · Alle {StoryCatalogue.Chapters.Count} Kapitel sind erzählt. {done} von {StoryCatalogue.Pleas} Anliegen hast du erfüllt. Jedes Kapitel steht in der Hofchronik.";  // ↳ Abschluss der Geschichte nach dem vierten Jahr.
+            else if(now.Closed==StoryCatalogue.FirstArc)yield return $"Talgeschichte · {StoryCatalogue.Arcs[0]} · Die ersten {StoryCatalogue.FirstArc} Kapitel sind erzählt. {done} von {StoryCatalogue.FirstArc*StoryCatalogue.PerChapter} Anliegen hast du erfüllt. "+  // ↳ Abschluss der ersten drei Jahre (BP-094.17).
+                (now.Opened==now.Closed?StoryWaiting():"Das vierte Jahr beginnt.");  // ↳ Nennt den Beginn von Kapitel 13 oder kündigt seinen Brief an.
             else yield return $"Talgeschichte · Kapitel {now.Closed} abgeschlossen · {fulfilled} von {page.Pleas.Count} Anliegen erfüllt."+  // ↳ Ausgang des Kapitels.
                 (now.Opened==now.Closed?" "+StoryWaiting():"");  // ↳ Ohne neues Kapitel nennt die Meldung dessen Beginn, sonst folgt gleich der Brief.
         }  // ↳ Ende des Kapitelschlusses.

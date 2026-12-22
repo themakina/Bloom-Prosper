@@ -74,6 +74,9 @@ public sealed class Apiary  // ↳ Alle Bienenstände des Hofs mit gemeinsamer T
     public static int Need(int bees,int season)=>bees*(season switch{2=>12,3=>35,_=>18})/1000;  // ↳ Gramm je 1 000 Bienen und Nacht.
     // Sammelleistung an einem sonnigen Flugtag.
     public static int Reach(int bees)=>bees*60/1000;  // ↳ 60 g je 1 000 Bienen, ein starkes Volk trägt bis 2,4 kg ein.
+    // Anteil eines Volks an der Tracht des Tages. Reicht sie nicht für alle, teilen die Völker sie nach ihrer Sammelleistung.
+    // Nachtlauf und Warnung vor knappem Futter rechnen mit derselben Regel (BP-052.01).
+    public static int Share(int pool,long demand,int reach)=>demand<=pool?reach:(int)(pool*(long)reach/Math.Max(1,demand));  // ↳ Volle Leistung oder anteilig nach Stärke.
     static readonly int[][] Flow=[[3000,12000,9000],[10000,6000,2000],[2000,1000,0],[0,0,0]];  // ↳ Tracht im Tal je Drittel der Jahreszeit in Gramm.
     // Gemeinsame Tracht der Umgebung: Weide und Löwenzahn, Obst- und Rapsblüte, Linde und Klee, Spätsommer, Efeu.
     public static int ValleyFlow(int season,int third)=>Flow[Math.Clamp(season,0,3)][Math.Clamp(third,0,2)];  // ↳ Alle Völker des Hofs teilen diese Menge.
@@ -99,6 +102,37 @@ public sealed record HiveQuote(TaskOrder Order,decimal Cost,int Units,int Plates
 public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
 {  // ↳ Beginn von Valley
     public Colony? Colony(int id)=>S.Apiary?.Hives.Find(h=>h.Id==id);  // ↳ Das Volk in der Beute eines Bienenstands.
+    // Zehrung der kommenden Nacht nach Stärke und Jahreszeit, wie sie HiveNight abzieht (BP-052.01). Die Nacht legt
+    // zuerst die Tracht des Tages dazu, bei Regen, Nebel und im Winter tragen die Bienen nichts ein. Die Warnung zählt
+    // die Tracht so, wie sie jetzt im Fenster steht. So hungert kein Volk, ohne dass Hofzeile, Fenster und Ruhefenster
+    // es vorher nennen, und an einem guten Flugtag warnt nichts, nur weil der Stock gerade leer ist.
+    public int HiveNeed(Colony h)=>h.Empty?0:Apiary.Need(h.Bees,F.Season);  // ↳ Gramm, die das Volk heute Nacht zehrt, eine leere Beute zehrt nichts.
+    public int HiveGain(Colony h){  // ↳ Tracht, die das Volk heute Nacht einträgt, nach dem Stand der Anzeige.
+        if(h.Empty||S.Apiary is not {} a)return 0;  // ↳ Eine leere Beute sammelt nichts.
+        int pool=ShownForage().Total;if(pool==0)return 0;  // ↳ Kein Flugtag, nichts einzutragen.
+        return Apiary.Share(pool,a.Hives.Where(x=>!x.Empty).Sum(x=>(long)Apiary.Reach(x.Bees)),Apiary.Reach(h.Bees));  // ↳ Derselbe Anteil wie im Nachtlauf.
+    }  // ↳ Ende von HiveGain
+    public bool HiveShort(Colony h)=>!h.Empty&&h.Food<HiveNeed(h)&&h.Food+HiveGain(h)<HiveNeed(h);  // ↳ Vorrat und Tracht zusammen reichen nicht, die Tracht wird nur bei knappem Vorrat gezählt.
+    public int HivesShort=>S.Apiary?.Hives.Count(HiveShort)??0;  // ↳ Völker mit zu knappem Vorrat, für Ruhefenster und Proben.
+    // „Heute am Hof“ nennt nach dem Offenstall und vor den Beeten einen Bienenstand, dessen Vorrat nicht für die Nacht
+    // reicht (BP-136.10). Bis zum 22.12. stand Hunger erst nach der ersten Hungernacht im Tagesbuch, und ein spät im
+    // Herbst gekauftes Volk verhungerte im Winter, ohne dass Hofzeile oder Ruhefenster davor warnten. Genannt wird nur
+    // ein Stand, den die Hofperson heute füttern kann.
+    internal StartStep? HiveStep(){  // ↳ Aufruf aus DayStep in FarmDay.cs.
+        if(S.Apiary is not {} a)return null;  // ↳ Höfe ohne Bienenstand.
+        foreach(var h in a.Hives){  // ↳ Stände in Bauordnung.
+            if(!HiveShort(h)||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==h.Id&&Apiary.Job(j.Tool)))continue;  // ↳ Genug Vorrat oder schon eine Arbeit am Stand vorgemerkt.
+            if(BeeProblem("bee_feed",h,Apiary.FeedPrice,true)!="")continue;  // ↳ Heute nicht zu füttern, etwa schon gefüttert oder ohne Geld.
+            string need=Apiary.Weight(HiveNeed(h));int gain=HiveGain(h);  // ↳ Zehrung der Nacht in der Schreibweise des Fensters und die Tracht von heute.
+            return new(StartStage.Coop,"hive",h.Hungry>0?"Die Bienen hungern":"Den Bienen fehlt Futter für die Nacht",  // ↳ Der Weg öffnet das Fenster des Bienenstands.
+                (h.Hungry>0?(h.Hungry==1?"Das Futter reichte eine Nacht nicht. ":$"Das Futter reichte {h.Hungry} Nächte nicht. ")+$"Heute Nacht zehrt das Volk etwa {need}. ":  // ↳ Bisherige Hungernächte und Bedarf.
+                    $"Das Volk zehrt heute Nacht etwa {need}, im Stock liegen {Apiary.Weight(h.Food)}. ")+  // ↳ Bedarf und Vorrat.
+                (gain>0?$"Die Tracht von heute bringt nur etwa {Apiary.Weight(gain)}. ":"")+  // ↳ An einem schwachen Flugtag reicht auch die Tracht nicht.
+                (h.Hungry>=2?"Ohne Futter überlebt es die Nacht nicht. ":"Jede Hungernacht kostet ein Fünftel der Bienen, die dritte in Folge überlebt das Volk nicht. ")+  // ↳ Folge nach der Nachtregel.
+                "Öffne den Bienenstand und gib Winterfutter.",h.Id);  // ↳ Weg und Handgriff.
+        }  // ↳ Ende der Stände.
+        return null;  // ↳ Alle Völker kommen durch die Nacht.
+    }  // ↳ Ende von HiveStep
     // Baupläne, die der Spieler aufstellen kann. Der Bienenstand steht nicht in Spec.Buildable, damit Bauraster,
     // Bauvorrat und Bauprüfungen anderer Pläne unverändert bleiben. Er wird über das Hofmenü geplant.
     // Planbar sind die Baupläne aus Spec.Buildable, der Bienenstand (BP-052.01), der Offenstall der Weidetiere (BP-052.02)
@@ -218,7 +252,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
             case "bee_feed":  // ↳ Futter geben.
                 if(h.Empty)return "Die Beute ist leer.";  // ↳ Ohne Volk kein Futter.
                 if(h.Fed)return "Heute schon gefüttert.";  // ↳ Eine Gabe am Tag.
-                if(h.Honey>=Apiary.JarGrams)return "Erst den Honig ernten. Futter darf nicht in den Honig.";  // ↳ Zuckerlösung nur ohne erntbaren Honig.
+                if(h.Honey>=Apiary.JarGrams&&!HiveShort(h))return "Erst den Honig ernten. Futter darf nicht in den Honig.";  // ↳ Zuckerlösung nur ohne erntbaren Honig. Reicht der Vorrat nicht für die Nacht, geht die Notfütterung vor: Unter 1 kg Honig und im Winter lässt sich nicht ernten, bis zum 22.12. blieb das Volk dann ohne Futter.
                 if(h.Food>Apiary.StoreTarget-Apiary.FeedGrams)return "Der Wintervorrat ist voll.";  // ↳ Kein Futter über den Vorrat hinaus.
                 break;  // ↳ Weiter mit der Kasse.
             case "bee_give":  // ↳ Volk abgeben.
@@ -270,7 +304,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
             if(!checkFirst)yield return Check(false);  // ↳ Sonst steht die Durchsicht hinter der Ernte.
             yield return new("bee_feed",Label("bee_feed"),()=>Beekeeping(b.Id,"bee_feed"),  // ↳ Winterfutter.
                 ()=>$"Vorrat {Apiary.Weight(h.Stores)} → {Apiary.Weight(h.Stores+h.Honey+Apiary.FeedGrams)}"){  // ↳ Neuer Vorrat nach der Gabe.
-                Needs=Euro.Show(Apiary.FeedPrice),Money=Apiary.FeedPrice,Lead=F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams};  // ↳ Im Herbst ist Füttern die Hauptarbeit.
+                Needs=Euro.Show(Apiary.FeedPrice),Money=Apiary.FeedPrice,Lead=F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams||HiveShort(h)};  // ↳ Im Herbst und bei knappem Vorrat ist Füttern die Hauptarbeit, auch vor den Kerzen im Winter.
         }  // ↳ Ende der Arbeiten am Volk.
         if(F.Stock("wachs",1)==0&&(S.Apiary?.Drip??0)<Apiary.CandleGrams)yield break;  // ↳ Kerzen erscheinen erst, wenn Wachs im Haus oder im Ziehtopf ist.
         var candle=PreviewBees(b.Id,"bee_candle");  // ↳ Kerzen, Platten und Dochtkosten des nächsten Gangs.
@@ -352,7 +386,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
         int lost=0,hungry=0;  // ↳ Ereignisse der Nacht.
         foreach(var h in living){  // ↳ Jedes Volk für sich.
             int reach=Apiary.Reach(h.Bees);  // ↳ Eigene Sammelleistung.
-            int gain=demand<=pool?reach:(int)(pool*(long)reach/Math.Max(1,demand));  // ↳ Bei knapper Tracht anteilig nach Stärke.
+            int gain=Apiary.Share(pool,demand,reach);  // ↳ Bei knapper Tracht anteilig nach Stärke.
             h.Gain=gain;h.Stores+=gain;  // ↳ Zuerst in den Brutraum.
             if(h.Stores>Apiary.StoreTarget){  // ↳ Der Wintervorrat ist voll.
                 h.Honey=Math.Min(Apiary.SuperLimit,h.Honey+h.Stores-Apiary.StoreTarget);h.Stores=Apiary.StoreTarget;  // ↳ Nur der Überschuss geht in den Honigraum.

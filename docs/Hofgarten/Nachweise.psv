@@ -254,6 +254,7 @@ bienenstand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENSTAND
 honigernte|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK HONIGERNTE ·|Harvest
 bienentracht|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK TRACHT ·|Forage
 bienenwinter|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENWINTER ·|Winter
+bienenhunger|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENHUNGER ·|Hunger
 volksabgabe|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK VOLKSABGABE ·|Give
 imkereistand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK IMKEREI IM SPIELSTAND ·|Rules
 bienenkarten|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENKARTEN ·|Catalog
@@ -433,6 +434,7 @@ angebot3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Angebotspiel|OK ANGEBOT 3D ·|H
 vorbestellung31|TalCore/Preorders.cs|TalTests/HallTests.cs|Vorbestellkern|OK VORBESTELLUNG ·|Preorders
 vorbestellung3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Vorbestellspiel|OK VORBESTELLUNG 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
+abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|EveningLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
 klangsynth31|TalCore/Klang/Foley.cs|TalTests/SoundTests.cs|Klangkern|OK Klangerzeugung ·|Clips
@@ -441,6 +443,8 @@ tonregler31|Tal/SoundWindow.cs|Tal/SoundChecks.cs|Klangspiel|OK TONREGLER ·|Sou
 klangkulisse31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK KLANGKULISSE ·|SoundChecks
 arbeitston31|Tal/FarmAudio.cs|Tal/SoundChecks.cs|Klangspiel|OK ARBEITSTON ·|SoundChecks
 saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|SoundChecks
+wildnis31|TalCore/Soundscape.cs|TalTests/SoundTests.cs|Klangkern|OK Wildnis ·|Wildland
+wildnisspiel31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK WILDNIS ·|SoundChecks
 handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
 vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
 pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
@@ -1364,6 +1368,8 @@ steuerbescheid|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BESCH
 steuerjahr|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN JAHRESLAUF ·|Years
 steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTAND ·|Manipulated
 steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
+steuerprognose|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN PROGNOSE ·|Outlook
+steuertageszeile|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TAGESZEILE ·|DayLine
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
@@ -1399,8 +1405,12 @@ weidemangel|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere 
 weidestand|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Art, Euter|Tampered
 weidekanne|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Gießkanne beim Personal|Can
 weidevorrang|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Tränke vor den Beeten|Reserve
+weiderunde|TalCore/MorningRound.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Morgenrunde lässt Tränkenwasser|Round
 weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
 weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks
+heumahd|TalCore/Succession.cs|TalTests/PastureTests.cs|Heumahdkern|OK HEU AUS DER MAHD ·|Mowing
+heumahdschutz|TalCore/Succession.cs|TalTests/PriceGuard.cs|Heumahdkern|OK HEU AUS DER MAHD IM PREISSCHUTZ ·|Mown
+heumahdspiel|Tal/Hud.cs|Tal/PastureChecks.cs|Heumahdspiel|OK HEU AUS DER MAHD IM SPIEL ·|PastureChecks
 testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BEET ·|Run
 grundbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK GRUNDKULTUREN IM BEET ·|Run
 testnachweisobst|TalCore/ContentProof.cs|TalTests/ContentTests.cs|Inhaltsnachweis|OK TESTNACHWEIS OBST ·|Run
@@ -1451,3 +1461,5 @@ raeucherschutz|TalCore/Smokery.cs|TalTests/PriceGuard.cs|Raeucherkammerkern|OK R
 raeucherspiel|Tal/SmokehouseWindow.cs|Tal/SmokeChecks.cs|Raeucherkammerspiel|OK RÄUCHERKAMMER IM SPIEL ·|SmokeChecks
 tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK WERTUNGEN FÜR TIERE UND UMLAND ·|Husbandry
 tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks
+viertesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Viertesjahrkern|OK TALGESCHICHTE VIERTES JAHR ·|FourthYear
+viertesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Viertesjahrspiel|OK VIERTES JAHR IM FENSTER ·|StoryChecks

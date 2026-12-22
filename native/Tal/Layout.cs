@@ -105,7 +105,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Platzierung des Seitenfensters.
     bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
         if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
-        side=true;hitStart=hits.Count;deadStart=dead.Count;paneInk=inked.Count;  // ↳ Ab hier zählen Treffer, Sperrflächen und Beschriftungen zum Seitenfenster.
+        side=true;hitStart=hits.Count;deadStart=dead.Count;paneInk=inked.Count;paneFace=faces.Count;panePaper=paper.Count;  // ↳ Ab hier zählen Treffer, Sperrflächen, Beschriftungen, Flächen und Kästen zum Seitenfenster.
         PositionPanel(590);  // ↳ Die Standardhöhe hält den bisherigen Rand zur Werkzeugleiste frei.
         if(folded){  // ↳ Führt den Zweig aus, wenn folded
             Card(Right,116,388,67,Pine);  // ↳ Ruft Card auf
@@ -133,6 +133,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(dead.Count>deadStart){  // ↳ Führt den Zweig aus, wenn dead.Count>deadStart
             panelRect=Project(dead[deadStart]);  // ↳ Setzt panelRect auf Project(dead[deadStart])
             if(!folded){  // ↳ Führt den Zweig aus, wenn !folded
+                if(App.Testing)paneFloor=PaneFloor();  // ↳ Nur Proben messen den Boden des offenen Fensters, vor Griffecke und Einblendung (BP-105.05).
                 var corner=dead[deadStart].End;  // ↳ Initialisiert corner mit dead[deadStart].End
                 for(int i=6;i<18;i+=5)DrawLine(corner-new Vector2(i+6,6),corner-new Vector2(6,i+6),Fade,1.6f,true);  // ↳ Wiederholt den Schritt, solange i<18
                 if(fade<1)Box(Right,116,388,dead[deadStart].Size.Y,new Color(Ink,(1-fade)*.34f),15);  // ↳ Ruft Box auf, falls fade<1

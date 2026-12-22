@@ -34,7 +34,7 @@ shift 3
 declare -A requested=()
 for probe in "$@"; do
   case "$probe" in
-    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--habitat-replay|--weltvergleich|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--habitat-replay|--weltvergleich|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--tal-grafik|--balance-bilanz|--balance-wirkung|--wege) ;;  # ↳ Bekannte Zusatzproben. --tal-grafik prüft Licht, Dächer und Grafikprofile ohne Bildausgabe wie der Windows-Paketbau.
     *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
   esac
   [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }

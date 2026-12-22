@@ -33,4 +33,13 @@ internal readonly record struct SolarCycle(Vector3 Angles, float Height, float D
     internal float Golden(float peak,float overcast,float snow)  // ↳ Golden liefert Mathf.SmoothStep(.26f,.5f,Height)*(1-Mathf…
         =>Mathf.SmoothStep(.26f,.5f,Height)*(1-Mathf.SmoothStep(.62f,.9f,Height/Max(.05f,peak)))  // ↳ Bestimmt das Ergebnis aus Mathf.SmoothStep(.26f,.5f,Height)*(1-Mathf…
             *(1-Mathf.SmoothStep(.06f,.7f,overcast))*(1-Math.Clamp(snow,0,1));
+    // Tiefe Sonne kurz nach dem Aufgang und vor dem Untergang. Unter dem
+    // Horizont und ab etwa 29 Grad Sonnenhöhe ist der Anteil null (BP-103.06).
+    internal float Low=>Mathf.SmoothStep(-.02f,.07f,Height)*(1-Mathf.SmoothStep(.22f,.48f,Height));  // ↳ Steigt mit dem Aufgang auf eins und fällt zur höheren Sonne wieder ab.
+    // Goldton der tiefen Sonne an klaren Tagen. Er schließt an den Goldton
+    // des späten Nachmittags an und endet mit dem Untergang. Der flache
+    // Winterbogen, Wolken und Schnee lassen das Licht neutral.
+    internal float Glow(float peak,float overcast,float snow)  // ↳ Liefert den Anteil von null bis eins für Farbton und Abenddunst.
+        =>Low*Mathf.SmoothStep(.4f,.62f,peak)  // ↳ Der Tageshöchststand trennt Frühling, Sommer und Herbst vom Winter.
+            *(1-Mathf.SmoothStep(.06f,.7f,overcast))*(1-Math.Clamp(snow,0,1));  // ↳ Bewölkung und Schneedecke nehmen den Goldton wie beim Nachmittag zurück.
 }  // ↳ Ende von SolarCycle

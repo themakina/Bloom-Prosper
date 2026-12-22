@@ -8,7 +8,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
     ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
     ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
-    ShowLandMap }  // ↳ Zuletzt die Landkarte (BP-012.01).
+    ShowLandMap,  // ↳ Danach die Landkarte (BP-012.01).
+    Ego }  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -175,7 +176,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         // Fenster seit 1.6 mit eigenem Hilfethema. F1 und Hilfeband erklären dort das Fenster statt der allgemeinen Hilfe (BP-136.01).
         // Die Titel weichen von den Treffern der Hofsuche ab, damit dort Fenster und Möglichkeit unterscheidbar bleiben.
         yield return new("story",business,"Talgeschichte und Meisterbrief","Briefe und Anliegen aus dem Dorf",  // ↳ Eintrag zur Talgeschichte (BP-094.14) mit dem Meisterbrief (BP-094.15).
-            "Zwölf Kapitel erzählen die ersten drei Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht.
+            "Sechzehn Kapitel erzählen die ersten vier Jahre. Jeder Brief nennt drei Anliegen. Lesen, Zeigen und Überspringen kosten nichts.",  // ↳ Was das Fenster bietet und dass es nichts bucht, seit BP-094.17 mit dem vierten Jahr.
             v.StoryOpened==0?v.StoryWaiting():"","Talgeschichte öffnen",Destination.ShowStory);  // ↳ Vor dem ersten Kapitel nennt der Kern, wann es beginnt oder dass die Geschichte aus ist.
         yield return new("events",trade,"Feste und Markttage","Dorfkalender mit Gästen von auswärts",  // ↳ Eintrag zum Dorfkalender (BP-088.01).
             "An Festen, Markttagen und beim Wanderhändler verdienen die Haushalte mehr. Unter „Gefragt“ stehen die Waren, die dann stärker gefragt sind.",  // ↳ Nutzen eines Termins für den Verkauf.
@@ -224,6 +225,10 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("karte",business,"Gegend erkunden","Gebiete hinter dem Hofrand",  // ↳ Eintrag zur Landkarte (BP-012.01), anders benannt als der Treffer „Landkarte“ der Hofsuche.
             "Rings um den Hof liegt die Gegend im Nebel. Jeder Gang deckt ein Gebiet am Rand des Bekannten auf, mit Landschaft, Flurnamen, Funden und manchmal einem Ort.",  // ↳ Was das Erkunden bringt.
             "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
+        // Die Ego-Ansicht hatte kein Hilfethema, F1 zeigte dort die ersten Schritte der Hofansicht (BP-136.01).
+        yield return new("ego",business,"Ego-Ansicht","Aus den Augen der Hofperson gehen und arbeiten",  // ↳ Eintrag zur Ego-Ansicht (BP-100.03), Name wie im Kameramenü.
+            "Gehe mit W, A, S und D selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht.",  // ↳ Was sich ändert und was gleich bleibt.
+            "","Zur Ego-Ansicht",Destination.Ego);  // ↳ Die Ansicht steht auf jedem Hof offen und gehört nicht zum Spielstand.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

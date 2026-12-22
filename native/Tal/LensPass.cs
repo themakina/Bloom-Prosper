@@ -23,6 +23,7 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
     }  // ↳ Ende von Air
     // Share of the golden grade for bright mornings and late afternoons.
     // Noon, dusk, overcast skies and snow stay neutral.
+    // Die tiefe Sonne vor dem Untergang erhält ebenfalls einen Goldton (BP-103.06).
     float golden=-1;  // ↳ Initialisiert golden mit -1
     public void Golden(float amount){  // ↳ Definiert die Aktion Golden
         if(material==null||Mathf.Abs(amount-golden)<.002f)return;  // ↳ Beendet den Aufruf, falls material==null||Mathf.Abs(amount-golden…
@@ -359,7 +360,9 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
                     +sunbreak(eye,ray,reach,crown_c,side,cosine,denom)
                     +sunbreak(eye,ray,reach,crown_d,side,cosine,denom);
                 float sun_fraction=smoothstep(.06,.68,sunlit/max(.03,fog));
-                float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*3.11);
+                // Vorwärtsstreuung: Gegen die Sonne treten die Bahnen deutlicher hervor, mit der Sonne im Rücken bleiben sie wie bisher.
+                float forward=smoothstep(-.1,.7,cosine);  // ↳ Null bei abgewandtem Blick, eins nahe der Sonnenrichtung (BP-103.06).
+                float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*mix(3.11,7.4,forward));  // ↳ Strahlen durch das Laub zeichnen sich im Gegenlicht deutlich ab, die Sättigung begrenzt helle Bündel (BP-103.06).
                 c+=vec3(1.,.739,.273)*glow*gain*(OUTPUT_IS_SRGB?.56:.494);
             }
                 float scatter=(.17*sunlit+.94*filtered+2.37*columns)*len*(.014+.128*shafts);

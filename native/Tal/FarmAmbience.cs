@@ -14,7 +14,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
 {  // ↳ Beginn von FarmAudio
     internal const string MusicBus="Musik",NatureBus="Umgebung",WorkBus="Arbeit",SignalBus="Hinweise";  // ↳ Legt MusicBus, NatureBus, WorkBus, SignalBus vom Typ string an
-    static readonly string[] placed=["rustle","bees","frogs","shore","pane","drip","barrel","murmur","fan","whistle","spout"];  // ↳ Elf Orte mit eigenem Strahler, zuletzt Windpfeifen in der Düse und Wasser am Brunnenrohr.
+    static readonly string[] placed=["rustle","bees","frogs","shore","pane","drip","barrel","murmur","fan","whistle","spout","canopy","brook"];  // ↳ Dreizehn Orte mit eigenem Strahler, zuletzt Wipfelrauschen des Waldes und der Talbach.
     /// <summary>
     /// A placed source is shared between both ears at equal power, 3 dB below a plain player on each side.
     /// The levels are mixed for the plain case, so a place gets that much back.
@@ -124,7 +124,7 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
     Soundscape Listen(Valley v,Vector3 ear,float dt)  // ↳ Definiert Listen mit Rückgabetyp Soundscape
     {  // ↳ Beginn von Listen
         scapeAge+=dt;  // ↳ Ergänzt scapeAge um dt
-        if(scape==null||scapeAge>=.25f){scape=Soundscape.At(v,ear.X,ear.Z);scapeAge=0;}  // ↳ Führt den Zweig aus, wenn scape==null||scapeAge>=.25f
+        if(scape==null||scapeAge>=.25f){scape=Soundscape.At(v,ear.X,ear.Z,Landscape.WildsOf(v.S.Seed));scapeAge=0;}  // ↳ Hört auch Wald, See und Bach der gezeichneten Landschaft.
         return scape;  // ↳ Liefert scape
     }  // ↳ Ende von Listen
 
@@ -147,7 +147,10 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
     // of the first version. Blackbird and rooster may stand out a little, swifts stay faint.
     static float CallLevel(string key)=>key switch{  // ↳ CallLevel liefert den passenden Fall für key
         "tit"=>.036f,"chiff"=>.04f,"blackbird"=>.033f,"robin"=>.034f,"cuckoo"=>.068f,"pigeon"=>.05f,  // ↳ Für "tit" gilt .036f
-        "crow"=>.15f,"owl"=>.045f,"sparrow"=>.034f,"swift"=>.03f,"rooster"=>.075f,_=>.044f};  // ↳ Für "crow" gilt .15f
+        "crow"=>.15f,"owl"=>.045f,"sparrow"=>.034f,"swift"=>.03f,"rooster"=>.075f,  // ↳ Für "crow" gilt .15f
+        // Animals of the wild land, measured the same way. Jay, deer and stag stand out a little, the kingfisher stays thin.
+        "woodpecker"=>.18f,"jay"=>.127f,"wren"=>.039f,"kingfisher"=>.027f,"duck"=>.148f,"buzzard"=>.03f,"raven"=>.174f,  // ↳ Specht bis Kolkrabe.
+        "deer"=>.21f,"fox"=>.153f,"stag"=>.285f,_=>.044f};  // ↳ Reh, Fuchs und Rothirsch; die alten Lieder Fink und Lerche behalten den Grundwert.
 
     bool Call(Caller caller,Vector3 ear,float open)  // ↳ Definiert Call mit Rückgabetyp bool
     {  // ↳ Beginn von Call
@@ -209,6 +212,10 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
         whistle.PitchScale=Mathf.MoveToward(whistle.PitchScale,scene.WhistlePitch,dt*.05f);  // ↳ Die Tonhöhe gleitet mit dem Wind, höchstens 5 % je Sekunde, damit kein Sprung zu hören ist.
         // Filling a can takes one game minute. The well is asked every frame so the splash starts and stops with the stream.
         Place("spout",Soundscape.WellAt(v,ear.X,ear.Z),.09f*open,dt,ear,rise:1.2f,fall:.6f);  // ↳ Setzt in knapp einer Zehntelsekunde ein und klingt in gut einer Zehntelsekunde aus.
+        Place("canopy",scene.Canopy,.13f*open,dt,ear);  // ↳ Der Wald am Hofrand rauscht im Wind, an der Waldkante so laut wie das Laub eines Hofbaums.
+        var canopy=places["canopy"];  // ↳ Strahler des Wipfelrauschens.
+        canopy.PitchScale=Mathf.MoveToward(canopy.PitchScale,scene.CanopyPitch,dt*.05f);  // ↳ Nadelwald klingt heller, der Wechsel gleitet ohne Sprung.
+        Place("brook",scene.Brook,.08f*open,dt,ear);  // ↳ Der Talbach plätschert am Nordufer des Auensees.
         Atmosphere(crickets,ref chirping,frozen?0:.1f*scene.Crickets*(scene.Indoors?.22f:1),dt);  // ↳ Ruft Atmosphere auf
         if(frozen){  // ↳ Führt den Zweig aus, wenn frozen
             foreach(var perch in perches)if(perch.Playing)perch.Stop();  // ↳ Verarbeitet jedes perch aus perches

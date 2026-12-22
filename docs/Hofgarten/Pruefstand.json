@@ -2339,20 +2339,62 @@
           "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4"
         }
       }
-    },
-    {
-      "platform": "Linux",
-      "code": "16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3",
-      "results": "013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90",
-      "supplement": [
-        "Tagesablauf-Linux.txt"
-      ]
     }
   ],
   "platform": "Linux",
-  "code": "4a9d32cde7409098f62401b380897b88927169bac55615618c1e70bd680f81e6",
-  "results": "127e76aa79fee2ec68baefbef98cca3b6b16e891e503c83b51d1ca446122ff19",
+  "code": "76f7cf0b8d077d01aa7e2b066e4c15ad0c7f6921e8b3b50c888c19b5854bed1f",
+  "results": "f9097286e5f4680ea4834558b8da97f39a802450d15cd1b5d21c9bd2af4b685f",
   "supplement": [
-    "Dorfgeschichten-Linux.txt"
-  ]
+    "Bedienung-Ego-Hilfe-Linux.txt",
+    "Bedienung-Ego-Hilfe-S20-Linux.txt",
+    "Fensteroptik7-Linux.txt",
+    "Heumahd-Linux.txt",
+    "Spiellogik4-Linux.txt",
+    "Spiellogik5-Linux.txt",
+    "Spiellogik6-Linux.txt",
+    "Spiellogik7-Linux.txt",
+    "Sammlung21-Linux.txt"
+  ],
+  "parallel": {
+    "Bedienung-Ego-Hilfe-Linux.txt": {
+      "platform": "Linux",
+      "code": "2cd4bcce95648ea7a24d83f078befbdd987f89914302171673b3942e28330e0d",
+      "results": "0c3947facd6a165f96ec2b9ee0d1a67147912f0efcfab6d3868d29f4a7432580"
+    },
+    "Bedienung-Ego-Hilfe-S20-Linux.txt": {
+      "platform": "Linux",
+      "code": "d9133a2832e7ac2f82ccad0dde6a1551a775768ddb6df6b77de2312173f09ce2",
+      "results": "813972c9ae6c7ac018a94b9946c67d1ba5f796643389c6cf004526706732467b"
+    },
+    "Fensteroptik7-Linux.txt": {
+      "platform": "Linux",
+      "code": "de1c120c770c1704ea6af027108b9450dbbed69140306cc947e3dcf95d27e3ea",
+      "results": "0ba6391510c613eaa7a18508add0ac1fdf874a7a809cbd5677478a1a1e217b34"
+    },
+    "Heumahd-Linux.txt": {
+      "platform": "Linux",
+      "code": "b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069",
+      "results": "85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94"
+    },
+    "Spiellogik4-Linux.txt": {
+      "platform": "Linux",
+      "code": "bbec3388b05bccfa428d175dd73ce3fed4721e490948f2db8593c9084cf9d542",
+      "results": "e53306185306042bbaa8947d311c91933e6b4c2457a9cd2b80ced44eecad08b8"
+    },
+    "Spiellogik5-Linux.txt": {
+      "platform": "Linux",
+      "code": "b90e46357480fdfebc99500f11ef8fa48cf8ea2dce47ffb8f66430317f72cac0",
+      "results": "e757ee16b7b4194a1c489d131559e514f0b9ce720511d89ad65b1096b5a69251"
+    },
+    "Spiellogik6-Linux.txt": {
+      "platform": "Linux",
+      "code": "995c75ff1e587e79a1a2a3f891663e54c91c302fcf2a0223a8e404f46fd7a256",
+      "results": "91af105f4c854e743dd2df33e7c1be5217b3daa921c7037e5f497e9a75293cfa"
+    },
+    "Spiellogik7-Linux.txt": {
+      "platform": "Linux",
+      "code": "f43b8f18341d94cfb247cc29e3f96a4edd5f8ad951a4001607768258e4130715",
+      "results": "cd824d9b2ce61d3998efd8a37c3f9f23da4cdb329214f5ae17c505bca515f025"
+    }
+  }
 }

@@ -31,6 +31,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Bis zum 22.12. nannte das Fenster nur die Eier, obwohl der Stallhinweis auch Offenställe zählt.
     internal static string CareWarning(int stalls,int folds)=>(stalls==1?"In einem Stall":$"In {stalls} Ställen")+" fehlt Futter oder Wasser. Vor Mitternacht versorgen, "+  // ↳ Anzahl der Ställe, ein einzelner in der Einzahl.
         (folds<=0?"damit die Hühner Eier legen.":folds>=stalls?"sonst verlieren Schafe und Ziegen Gesundheit.":"damit die Hühner Eier legen und Schafe und Ziegen gesund bleiben.");  // ↳ Folge je nachdem, ob Hühnerställe, Offenställe oder beide betroffen sind.
+    // Warnung vor der Nacht für Bienenstände, deren Vorrat nicht für die Zehrung reicht (BP-052.01). Bis zum 22.12. nannte
+    // das Fenster hungernde Bienen nicht, ein spät im Herbst gekauftes Volk verhungerte so im Winter ohne Hinweis.
+    internal static string HiveWarning(int hives)=>hives==1?  // ↳ Ein Stand in der Einzahl.
+        "Am Bienenstand reicht das Futter nicht für die Nacht. Gib vor Mitternacht Winterfutter, sonst verliert das Volk ein Fünftel seiner Bienen.":  // ↳ Ein Volk.
+        $"An {hives} Bienenständen reicht das Futter nicht für die Nacht. Gib vor Mitternacht Winterfutter, sonst verlieren die Völker ein Fünftel ihrer Bienen.";  // ↳ Mehrere Völker.
+    // Erster Bienenstand mit zu knappem Vorrat, sein Fenster öffnet „Bienenstand öffnen“ wie „Öffnen“ in der Hofübersicht.
+    Site? ShortHive=>S.Sites.Where(b=>b.Kind=="hive"&&b.Owner==0).OrderBy(b=>b.Id).FirstOrDefault(b=>V.Colony(b.Id) is {} h&&V.HiveShort(h));  // ↳ Stände in Bauordnung.
     static string Clock(double minute)=>$"{(int)minute/60:00}:{(int)minute%60:00}";  // ↳ Clock liefert $"{(int)minute/60:00}:{(int)minute%60:00}"
     static string Period(double minutes){  // ↳ Definiert Period mit Rückgabetyp string
         int n=(int)Math.Round(minutes);  // ↳ Initialisiert n mit (int)Math.Round(minutes)
@@ -87,11 +94,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Die Zeit reicht für den Heimweg und die Ruhe nicht aus. Wähle eine spätere Uhrzeit oder morgen.":  // ↳ Ergänzt den Wert für info
             !App.Tomorrow?"Kurze Ruhe am selben Tag. Erst um Mitternacht wachsen Pflanzen und die Tagesbilanz wird gebucht.":  // ↳ Ergänzt den Wert für info
             MissingCare>0?CareWarning(MissingCare,V.FoldsShort):  // ↳ Unversorgte Ställe mit der Folge für Hühner, Schafe und Ziegen.
+            V.HivesShort>0?HiveWarning(V.HivesShort):  // ↳ Danach Bienen, deren Vorrat nicht für die Nacht reicht.
             due>0?$"Bei gleichem Bestand verderben um Mitternacht {due} Stück. Davon kommen {forecast.Recovered} in die Sammelbox.":  // ↳ Verknüpft die Teilausdrücke mit >
             forecast.Saved>0?$"Die Kühlung verlängert heute die Haltbarkeit von {forecast.Saved} Stück. Stromkosten für alle Kühlorte zusammen {Euro.Show(forecast.Cost)}.":  // ↳ Verknüpft die Teilausdrücke mit >
             "Die Welt läuft weiter. Um Mitternacht wachsen versorgte Pflanzen. Wetter, Stall und Markt wechseln zum neuen Tag.";  // ↳ Ergänzt den Wert für info
-        Hint(info,309,606,524,busy||plan==null||App.Tomorrow&&(due>0||MissingCare>0)?Rust:Fade,18,24);  // ↳ Ruft Hint auf
-        Button(309,704,213,54,MissingCare>0?"Ställe prüfen":"Zurück zum Hof",()=>App.Open(MissingCare>0?"farm":""));  // ↳ Ruft Button auf
+        Hint(info,309,606,524,busy||plan==null||App.Tomorrow&&(due>0||MissingCare>0||V.HivesShort>0)?Rust:Fade,18,24);  // ↳ Ruft Hint auf
+        var hive=MissingCare>0?null:ShortHive;  // ↳ Ohne offene Ställe führt die Schaltfläche zum knappen Bienenstand.
+        Button(309,704,213,54,MissingCare>0?"Ställe prüfen":hive!=null?"Bienenstand öffnen":"Zurück zum Hof",()=>{  // ↳ Ställe, Bienenstand oder zurück zum Hof.
+            if(hive!=null){App.Open("flock");App.Selected=hive.Id;return;}  // ↳ Das Fenster der Imkerei mit dem Futter.
+            App.Open(MissingCare>0?"farm":"");  // ↳ Hofübersicht mit den Ställen oder zurück zum Hof.
+        });  // ↳ Ende der Schaltfläche.
         Button(544,704,298,54,"Bis "+Clock(App.WakeMinute)+" ausruhen",App.EndDay,  // ↳ Bietet „Ruhe beginnen“ als Aktion an
             blocked:(plan!=null)?null:info,primary:true,control:"Ruhe beginnen");  // ↳ Übergibt (plan!=null)?null:info
         DrawLine(new(879,213),new(879,763),Line,1.4f);  // ↳ Ruft DrawLine auf

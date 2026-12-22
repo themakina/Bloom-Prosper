@@ -631,11 +631,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string AreaText(int area)=>Measures.Show(area,Unit.SquareMetre);  // ↳ AreaText liefert Measures.Show(area,Unit.SquareMetre)
     void PlotPanel(){  // ↳ Definiert die Aktion PlotPanel
         var p=S.Land.Find(p=>p.Key==App.PlotKey);  // ↳ Initialisiert p mit S.Land.Find(p=>p.Key==App.PlotKey)
-        Side("Grundstücke   /   "+App.Shortcut("land"),"Hof erweitern",480);  // ↳ Ruft Side auf
+        var offers=S.Land.Where(q=>q.Owner==-1&&V.Adjacent(q)).ToList();  // ↳ Angrenzende freie Flächen, vor dem Fenster gezählt, weil sie seine Höhe bestimmen.
+        // Das Fenster endet rund 30 Punkte unter seinem untersten Inhalt (BP-105.05): ohne freie Fläche unter dem Hinweis statt über 210 leeren
+        // Punkten, ohne Auswahl und an einer Fläche ohne Verkauf unter der Hoffläche danach. Nur der Kauf braucht die volle Höhe.
+        Side("Grundstücke   /   "+App.Shortcut("land"),"Hof erweitern",offers.Count==0?300:p==null||p.Owner!=-1?400:480);  // ↳ Mit Kaufangebot so hoch wie bisher.
         int area=FarmArea;  // ↳ Initialisiert area mit FarmArea
         T(AreaText(area),Left,245,Span,32,Green,false,true);  // ↳ Ruft T auf
         T("Dein Hof   ·   "+S.Name,Left,280,Span,18,Fade);  // ↳ Ruft T auf
-        var offers=S.Land.Where(q=>q.Owner==-1&&V.Adjacent(q)).ToList();  // ↳ Initialisiert offers mit eine Liste aus S.Land.Where(q=>q.Owner==-1&&V.Adjacent(q)…
         if(offers.Count==0){  // ↳ Führt den Zweig aus, wenn offers.Count==0
             Hint("Alle verfügbaren Flächen gehören jetzt zu deinem Hof. Das Dorf bleibt im Besitz der Gemeinde.",Left,325,Span,Green,18,26);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
@@ -675,6 +677,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,462,Span,44,"Kreuzung behalten",()=>App.DecideFresh(choice,false),true,size:17);  // ↳ Bricht ohne Entnahme von Saat oder Ware ab.
         RiskButton(Left,516,Span,44,"Kreuzung aufgeben und ernten",()=>App.DecideFresh(choice,true),armed:true,size:16);  // ↳ Abgesetzte Taste verhindert unmittelbares Durchklicken beim Ernten.
     }  // ↳ Ende der Entscheidung am Beet.
+    // Woher das Beet sein Wasser bekommt, über dem Balken der Bodenreserve. Jede Fassung nennt den Wert des Balkens, auch unter Glas
+    // und bei Regen. Früher stand dort „Unter Glas   ·   kein direkter Regen“ über einem Balken ohne Zahl (BP-105.06).
+    internal static string WaterSource(bool glass,bool rain,int reserve)=>glass?$"Unter Glas ohne Regen  ·  Bodenreserve {reserve} %":  // ↳ Engere Abstände, damit die Zeile in 16 Punkten passt.
+        rain?$"Regen bewässert   ·   Bodenreserve {reserve} %":$"Freiland   ·   Bodenreserve {reserve} %";  // ↳ Für das Beetfenster und die Lesbarkeitsprobe.
+    ((bool,bool,int) Key,string? Text) waterSource;  // ↳ Text über dem Balken, neu nur bei anderem Ort, Wetter oder Wert.
     internal (int Id,BedSigns Signs) InspectorSigns;  // ↳ Der zuletzt gezeichnete Befund gehört genau zur ausgewählten Fläche.
     static int IconWidth(BedSigns state,bool water)=>20*(water?(state.Dry||state.Soggy?1:0):(state.Ready?1:0)+(state.Cross?1:0));  // ↳ Für jedes sichtbare Zeichen einen eigenen Platz vorsehen.
     void BedIcons(BedSigns state,bool water,float x,float y,Color color){  // ↳ Feste Linien in derselben Skalierung wie die Schrift, auch bei reduzierter Bewegung.
@@ -1057,7 +1064,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(V.By(b.Id)!=b||F.Find(b.Id)!=tile||tile.Crop==""){App.Tell("Wähle das bepflanzte Beet erneut.");return;}  // ↳ Verwendet nur die noch gültige Fläche.
                 OpenNature(b);climateTab=1;ShowLeafGuide(tile);  // ↳ Ermittelt auch bei einer freien Kontur den tatsächlichen Messpunkt.
             },size:16,control:"Blattbild",advice:"Vergleiche Blattform, aktuelle Belastung und ältere Spuren auf diesem Beet.");  // ↳ Eine Sichtprüfung verbraucht keine Vorräte, Pfeil ↗ zeigt den Weg hinüber.
-            string source=b.Kind=="glass"?"Unter Glas   ·   kein direkter Regen":F.Weather=="rain"?"Durch Regen bewässert":$"Freiland   ·   Bodenreserve {tile.Soil.Moisture} %";  // ↳ Initialisiert source mit je nach b.Kind=="glass" entweder "Unter Glas ·… oder F.Weather=…
+            string source=Held(ref waterSource,(b.Kind=="glass",F.Weather=="rain",tile.Soil.Moisture),static k=>WaterSource(k.Item1,k.Item2,k.Item3));  // ↳ Wasserquelle mit dem Wert des Balkens darunter, neu nur bei neuem Wert.
             if(tile.Crop!=""){  // ↳ Führt den Zweig aus, wenn tile.Crop!=""
                 LinkButton(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Verweis ins Pflanzenbuch der Kultur, ohne Platte.
                 bool pollinated=bredBed&&signs.Cross;  // ↳ Kreuzungsschutz und Hinweis folgen derselben Mutterpflanze.
