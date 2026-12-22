@@ -137,6 +137,11 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     public (int Season,int Date) Birthday(int id)=>(FriendCards.Card(id).BirthSeason,BirthDate(FriendCards.Card(id),F.Options.Length));  // ↳ Jahreszeit und Tag des Geburtstags
     public string BirthdayText(int id)=>Birthday(id) is var b?$"{Content.Seasons[b.Season]} {b.Date}":"";  // ↳ Geburtstag wie im Kalender, etwa „Frühling 5“
     public bool BirthdayToday(int id)=>id is >=2 and <=5&&Birthday(id) is var b&&b.Season==F.Season&&b.Date==F.Date;  // ↳ Hat die Person heute Geburtstag
+    // Weiß die Hoffigur heute vom Geburtstag? Ab Nachbarschaft immer, wie Hofpost und Talbote. Davor erst am Tag selbst bei
+    // der Person: solange ihr euch begegnet und nach einem Gespräch oder Geschenk an diesem Tag. So nennt das Fenster einen
+    // fremden Geburtstag nicht aus der Ferne. Die dreifachen Punkte eines Geschenks gelten unabhängig davon.
+    public bool BirthdayNoticed(int id)=>BirthdayToday(id)&&(FriendLevel(id)>=1||MeetBlock(id)==""||  // ↳ Bekannt oder gerade beisammen.
+        FriendOf(id) is {} f&&(f.Talked==F.Day||f.BirthdayGift==F.Day||f.Gifts.Contains(F.Day)));  // ↳ Heute schon geplaudert oder beschenkt, auch danach aus der Ferne.
     public Agent? BirthdayChild(){  // ↳ Die Person mit Geburtstag heute, für den Talboten
         for(int id=2;id<=5;id++)if(BirthdayToday(id))return S.People[id];  // ↳ Höchstens eine Person je Tag
         return null;  // ↳ Heute hat niemand Geburtstag
@@ -394,7 +399,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         var f=FriendOf(id);int points=f==null?0:Current(f,F.Day),level=f?.Reached??0;  // ↳ Heutige Punkte und Stufe
         int week=f?.Gifts.Count(d=>d>F.Day-7)??0;  // ↳ Gewöhnliche Geschenke der letzten sieben Tage
         return new(id,Who(id),points,level,FriendNames[level],FriendSteps[level],level<5?FriendSteps[level+1]:FriendMax,f?.Talked==F.Day,f?.Line??"",  // ↳ Punkte, Stufe und Gespräch
-            week,f!=null&&(f.Gifts.Contains(F.Day)||f.BirthdayGift==F.Day),level>=1,level>=1?BirthdayText(id):"",BirthdayToday(id),MeetBlock(id),  // ↳ Geschenke, Geburtstag und Begegnung
+            week,f!=null&&(f.Gifts.Contains(F.Day)||f.BirthdayGift==F.Day),level>=1,level>=1?BirthdayText(id):"",BirthdayNoticed(id),MeetBlock(id),  // ↳ Geschenke, Geburtstag nur so weit bekannt und Begegnung
             f is {Contact:>0}?F.Day-f.Contact:-1);  // ↳ Tage seit dem letzten Kontakt, −1 für noch nie
     }  // ↳ Ende von Friendship
 }  // ↳ Ende von Valley

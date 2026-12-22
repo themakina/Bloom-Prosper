@@ -1887,7 +1887,7 @@ Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts
 > | Enge Freundschaft | 600 | Plaudern senkt deine Müdigkeit um 3 Prozentpunkte |
 > | Herzensfreundschaft | 900 | Zu jeder Jahreszeit zwei Saatportionen |
 >
-> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag, und am Geburtstag selbst nennt ihn auch **Der Talbote** (Taste **J**). Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
+> Ab Nachbarschaft erinnert dich die Hofpost am Tag vor dem Geburtstag, und am Geburtstag selbst nennt ihn auch **Der Talbote** (Taste **J**). Vorher erfährst du einen Geburtstag erst am Tag selbst, wenn du bei der Person bist. Nach einem Gespräch oder Geschenk an diesem Tag zeigt das Fenster ihn für den Rest des Tages auch aus der Ferne. Meldest du dich eine Woche lang nicht, verlierst du danach jeden Tag 3 Punkte. Eine erreichte Stufe geht nicht verloren. Freundschaft ändert keine Preise und keine Gebote. Dafür sind die [Stammkunden](#hofchronik-ansehen-und-stammkunden) da.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

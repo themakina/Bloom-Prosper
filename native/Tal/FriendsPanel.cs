@@ -10,7 +10,7 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
 {  // ↳ Beginn von Hud
     int friendPick=2,friendGift;  // ↳ Gewählte Person und Stelle in der Geschenkliste.
-    (Valley? World,int Revision,int Signals,int Day,int Person,int Lots,int Next) friendKey;  // ↳ Hofstand und Lager, zu denen die gemerkte Geschenkliste gehört.
+    (Valley? World,int Revision,int Signals,int Day,int Person,int Lots,int Next,bool Birthday) friendKey;  // ↳ Hofstand, Lager und bekannter Geburtstag, zu denen die gemerkte Geschenkliste gehört.
     IReadOnlyList<GiftChoice> friendGifts=[];  // ↳ Geschenkliste der gewählten Person.
     BloomTicket? friendTicket;  // ↳ Vorbereitetes Gespräch, solange das lokale Modell eine Zeile wählt.
     Task<MindAnswer>? friendJob;  // ↳ Laufende Modellanfrage.
@@ -107,7 +107,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
     void FriendsPanel(){  // ↳ Zeichnet das Seitenfenster.
         if(friendPick is <2 or >5||friendPick>=S.People.Count)friendPick=2;  // ↳ Beginnt bei der ersten Person.
         int id=friendPick;var view=V.Friendship(id);  // ↳ Stand der Freundschaft aus dem Kern.
-        var key=((Valley?)V,V.Revision,V.Signals,F.Day,id,S.Lots.Count,F.Next);  // ↳ Hofstand und Lager dieses Bildes, neue oder fehlende Chargen zählen mit.
+        var key=((Valley?)V,V.Revision,V.Signals,F.Day,id,S.Lots.Count,F.Next,view.BirthdayToday);  // ↳ Hofstand und Lager dieses Bildes, neue oder fehlende Chargen zählen mit. Erfährt die Hoffigur bei der Person vom Geburtstag, gelten die dreifachen Punkte.
         if(friendKey!=key){friendKey=key;friendGifts=V.GiftChoices(id);}  // ↳ Rechnet die Geschenkliste nur bei neuem Hofstand.
         Side("Dorf   /   Freundschaften","Freunde im Dorf",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
         for(int i=0;i<4&&i+2<S.People.Count;i++){  // ↳ Die vier Dorfhaushalte nebeneinander.

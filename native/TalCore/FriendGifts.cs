@@ -77,7 +77,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Geschenke
     // Alle Hoferzeugnisse im Hoflager, die als Geschenk in Frage kommen, mit Vorliebe soweit bekannt.
     public IReadOnlyList<GiftChoice> GiftChoices(int id){  // ↳ Auswahlliste für die Freundschaftsseite
         if(id is <2 or >5||id>=S.People.Count)return [];  // ↳ Nur die vier Dorfhaushalte
-        bool birthday=BirthdayToday(id);  // ↳ Geburtstag heute
+        bool birthday=BirthdayNoticed(id);  // ↳ Dreifache Punkte nur bei bekanntem Geburtstag, sonst verriete die Liste einen fremden Geburtstag aus der Ferne. Bei Begegnung gleich der Vorschau.
         return S.Lots.Where(l=>Produce(l.K)&&l.Store==0&&l.Until>=F.Day&&l.HeldSince==0&&Content.Goods.ContainsKey(l.K))  // ↳ Frische Erzeugnisse im Hoflager
             .Select(l=>(l,taste:Taste(id,l.K),known:TasteKnown(id,l.K)))  // ↳ Vorliebe je Charge
             .Select(x=>new GiftChoice(x.l.Id,x.l.K,Content.Goods[x.l.K].Name,x.l.Q,Math.Max(0,Uncommitted(x.l)),x.l.Until,  // ↳ Ware, Güte, freie Menge und Haltbarkeit
