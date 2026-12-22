@@ -455,10 +455,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Geld, das der heutige Abend in der Reihenfolge von CloseDate verlangt: offene Löhne, Kühlstrom der Nachtvorschau,
     // Police, Rate und Steuern, wie Ruhefenster und Kassenprognose sie rechnen (BP-071.10). What nennt die Posten über null.
     (decimal Need,string What) EveningNeed(){  // ↳ Betrag und Posten des Abends.
-        decimal wages=WagesOn(F.Day),cooling=ForecastNight().Cost,cover=CoverOn(F.Day),rate=RateOn(F.Day),tax=TaxTonight;  // ↳ Dieselben Beträge wie im Ruhefenster.
-        string[] parts=[..new[]{(wages,"Löhne"),(cooling,"Kühlstrom"),(cover,"Police"),(rate,"Rate"),(tax,"Steuern")}.Where(x=>x.Item1>0).Select(x=>x.Item2)];  // ↳ Nur fällige Posten.
-        string what=parts.Length<2?string.Concat(parts):string.Join(", ",parts[..^1])+" und "+parts[^1];  // ↳ Aufzählung wie „Löhne, Rate und Steuern“.
-        return (wages+cooling+cover+rate+tax,what);  // ↳ Summe und Posten.
+        (decimal Amount,string Name)[] parts=[..AheadOfCredit(),(RateOn(F.Day),"Rate"),(TaxTonight,"Steuern")];  // ↳ Dieselben Posten wie im Ruhefenster und in „Heute am Hof“.
+        return (parts.Sum(p=>p.Amount),Named(parts));  // ↳ Summe und Aufzählung der fälligen Posten.
     }  // ↳ Ende von EveningNeed
     // Eine Regel, die selbst handelt, gibt nur aus, was nach dem Geld des Abends übrig ist. Sonst nennt die Meldung Betrag,
     // Posten und Fehlbetrag, und der Auftrag wird ein Vorschlag, den der Spieler trotzdem bestätigen kann (BP-079.01).

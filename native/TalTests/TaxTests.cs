@@ -17,6 +17,9 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         catch(InvalidDataException){}  // ↳ Die Spielstandprüfung lehnt ab.
     }  // ↳ Ende von Reject
     static void Until(Valley v,int day){while(v.F.Day<day)Good(v.Finish());}  // ↳ Beendet Tage bis zum gewünschten Tag.
+    // Lässt den Tag bis Mitternacht laufen wie die Ruhe im Spiel: Schichten am Abend beginnen und buchen ihren Lohn, bevor
+    // der Tageswechsel Rate und Steuern abrechnet. Finish schließt den Tag dagegen sofort, eine spätere Schicht entfällt.
+    static void Dusk(Valley v){int day=v.F.Day;for(int i=0;i<48&&v.F.Day==day;i++)v.Advance(60/Valley.ClockRate);Check(v.F.Day==day+1,"Mitternacht nicht erreicht");}  // ↳ In Schritten von 60 Spielminuten.
     static void Work(Valley v,Result r){  // ↳ Nimmt einen Auftrag an und spielt ihn mit Heimweg zu Ende.
         Good(r);for(int i=0;i<9000&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(1/Valley.ClockRate);  // ↳ Höchstens 9.000 Spielminuten in Schritten von einer Minute.
         Check(!v.Busy&&v.Player.Next==null&&v.Helper.Next==null,"Arbeit hängt · "+v.Message);  // ↳ Der Auftrag ist erledigt.
@@ -42,6 +45,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         DayLine();  // ↳ Finanzamt in „Heute am Hof“ (BP-136.10).
         Budget();  // ↳ Steuern des Abends bleiben vor einem Kauf gebunden (BP-091.01, BP-131.01).
         Evening();  // ↳ Rate vor den Steuern in „Heute am Hof“ und im Ruhefenster.
+        Ahead();  // ↳ Löhne des Abends vor Rate und Steuern in „Heute am Hof“ und in der Kreditwarnung.
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -349,6 +353,54 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         cover.F.Money+=.01m;Check(cover.NightBill(0)==null,"Lohn, Police und Rate gedeckt");  // ↳ Bis auf den Cent.
         Console.WriteLine($"OK STEUERN ABEND · Rate {Euro.Show(rate)} und Nachzahlung 214,64 € am selben Abend, 220,00 € Kasse: „Heute am Hof“ meldet zwei Tage vorher {Euro.Show(both-220)} Fehlbetrag und nennt die Rate davor, das Ruhefenster am Abend den Fehlbetrag mit und ohne Kühlstrom davor · ohne Geld für die Rate erst die Bank, mit {Euro.Show(both)} still · der Abend zahlt die Rate und lässt die Nachzahlung offen · nur Steuern, nur Rate auch am Tag nach der Fälligkeit und neuer Hof eigene Texte · Police eines versicherten Beets ({Euro.Show(premium)}) und Lohn einer Abendschicht ({Euro.Show(wage)}) gehen wie in der Prognose vor die Rate");  // ↳ Ergebnis.
     }  // ↳ Ende von Evening
+
+    // Vor Rate und Steuern bucht der Abend offene Löhne, Kühlstrom und Police (CloseDate). „Heute am Hof“, Kreditwarnung und
+    // Ruhefenster nennen deshalb denselben Fehlbetrag, und der gespielte Abend bestätigt ihn: Einen Cent darunter bleibt die
+    // Rate oder die Steuer offen, genau darauf ist sie bezahlt. Vor einer Rate am nächsten Tag zählen auch die Steuern von
+    // heute. Bis zum 23.12. verglichen Zeile und Kreditwarnung nur Rate und Steuern mit der Kasse (BP-071.10, BP-136.10).
+    static void Ahead(){  // ↳ Prüft Ennos Lohn vor Rate und Steuern.
+        var v=Valley.Create(263);v.F.Money=5_000;Good(v.SetTaxRule(true));  // ↳ Derselbe Hof wie in der Abendprobe.
+        v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein laufender Hof, „Heute am Hof“ nennt den Alltag.
+        Good(v.SetMoneyRules(new(CreditRisk.Normal,true,false)));Until(v,57);var plain=ValleyStore.Encode(v);  // ↳ Kreditregeln ohne Sanierung, Stand ohne Kredit für die Steuerprobe.
+        Good(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)));Until(v,58);  // ↳ Kleiner Kredit, erste Rate an Tag 64.
+        static void File(Valley x){var y=x.PendingTaxYear!;y.Revenue=6_000;y.Sales=5_000;y.Expenses=2_500;y.Depreciation=400;Good(x.FileTaxReturn(x.TaxReturn()!));}  // ↳ Jahr 1 mit 3.100 € Gewinn, Nachzahlung an Tag 63.
+        File(v);Until(v,63);Good(v.Engage("enno",Contract.Aushilfe));Good(v.BookShift("enno",63,1200,120));  // ↳ Enno arbeitet heute von 20 bis 22 Uhr.
+        decimal rate=v.Bank.Loan!.Next.Total,wage=Valley.ShiftWage(v.Employee("enno")!.Rate,120);  // ↳ Rate morgen, Lohn heute Abend.
+        Check(v.Bank.Loan.Due==64&&v.TaxTonight==214.64m&&v.RateOn(63)==0&&wage>0&&v.ForecastNight().Cost==0&&v.F.Tiles.All(t=>!v.Covered(t)),  // ↳ Ohne Kühlstrom und Police.
+            $"Ausgangslage · Rate an Tag {v.Bank.Loan.Due} · Steuern {v.TaxTonight} · Lohn {wage}");  // ↳ Nennt die Lage im Fehlerfall.
+        string later=$"Rate {Euro.Show(rate)} an Tag 64 fällig.",today=$"Rate {Euro.Show(rate)} heute fällig.";  // ↳ Anfang der Kreditwarnung vor und an der Fälligkeit.
+        // Am Vortag: Lohn und Steuern von heute Abend gehen vor der Rate ab, die Kasse reicht für alles bis auf einen Cent.
+        v.F.Money=rate+wage+214.64m-.01m;var step=v.NextStep();  // ↳ Ohne Lohn und Steuern reichte sie für die Rate.
+        Check(step is {Stage:StartStage.Bank,Tool:"bank",Title:"Für die Rate fehlen 0,01 €"}&&v.CreditWarning(true)==later+" Nach den Zahlungen von heute Abend fehlen 0,01 €."&&  // ↳ Zeile und Warnung nennen denselben Cent.
+            step.Detail.StartsWith(v.CreditWarning(true)!,StringComparison.Ordinal)&&v.NightBill(0)==null,  // ↳ Heute Abend sind Lohn und Steuern selbst gedeckt.
+            "Rate morgen nach Lohn und Steuern · "+step.Title+" · "+v.CreditWarning(true));  // ↳ Nennt Zeile und Warnung im Fehlerfall.
+        var poor=Reload(v);Dusk(poor);  // ↳ Der gespielte Abend: Lohn und Steuern gehen ab, für die Rate bleibt ein Cent zu wenig.
+        Check(poor.F.Money==rate-.01m&&poor.Taxes!.Open.Count==0&&poor.NextStep().Title=="Für die Rate fehlen 0,01 €"&&  // ↳ Am Tag der Rate derselbe Cent.
+            poor.CreditWarning(true)==today+" Es fehlen 0,01 €.","Am Tag der Rate · "+poor.CreditWarning(true));  // ↳ Ohne Zahlungen davor der bisherige Satz.
+        Until(poor,65);Check(poor.Bank.Loan!.Due==64&&poor.F.Money==rate-.01m,"Rate bleibt offen");  // ↳ Die Bank bucht nur die ganze Rate.
+        v.F.Money=rate+wage+214.64m;Check(v.NextStep().Tool is not ("bank" or "tax")&&v.CreditWarning(true)==later,"Genau gedeckt still · "+v.CreditWarning(true));  // ↳ Mit dem Cent kein Fehlbetrag.
+        Dusk(v);Check(v.F.Money==rate&&v.Taxes!.Open.Count==0,"Lohn und Steuern bezahlt, die Rate bleibt in der Kasse");  // ↳ Die Rate folgt am Abend von Tag 64.
+        // Am Tag der Rate: Enno arbeitet wieder abends, sein Lohn geht vor der Rate ab. Zeile, Warnung und Ruhefenster gleich.
+        v.F.Money=5_000;Good(v.BookShift("enno",64,1200,120));v.F.Money=rate+wage-.01m;  // ↳ Buchen verlangt den Lohn in der Kasse, danach reicht sie ohne den Lohn genau.
+        string night=$"Heute Abend bucht die Bank die Rate von {Euro.Show(rate)} ab. Nach den übrigen Zahlungen des Abends fehlen 0,01 €. Verkaufe vorher Ware, sonst bleibt die Rate offen.";  // ↳ Ruhefenster.
+        Check(v.NextStep().Title=="Für die Rate fehlen 0,01 €"&&v.NightBill(v.ForecastNight().Cost)==night&&  // ↳ Zeile und Ruhefenster.
+            v.CreditWarning(true)==today+" Nach den übrigen Zahlungen des Abends fehlen 0,01 €.",  // ↳ Dieselben Worte wie im Ruhefenster.
+            "Lohn vor der Rate · "+v.NextStep().Title+" · "+v.CreditWarning(true));  // ↳ Nennt Zeile und Warnung im Fehlerfall.
+        var late=Reload(v);Dusk(late);Check(late.Bank.Loan!.Due==64&&late.F.Money==rate-.01m,"Nach dem Lohn bleibt die Rate offen");  // ↳ Wie angekündigt.
+        v.F.Money=rate+wage;Check(v.NextStep().Tool!="bank"&&v.CreditWarning(true)==today&&v.NightBill(0)==null,"Lohn und Rate gedeckt");  // ↳ Bis auf den Cent.
+        Dusk(v);Check(v.Bank.Loan!.Due==71&&v.F.Money==0,"Lohn und Rate bezahlt");  // ↳ Die nächste Rate eine Woche später.
+        // Steuern ohne Kredit: Der Lohn geht vor dem Finanzamt ab, die Zeile nennt ihn mit Betrag.
+        var t=ValleyStore.Decode(plain);Until(t,58);File(t);Until(t,63);Good(t.Engage("enno",Contract.Aushilfe));Good(t.BookShift("enno",63,1200,120));  // ↳ Derselbe Hof ohne Kredit.
+        t.F.Money=214.64m+wage-.01m;step=t.NextStep();  // ↳ Ohne den Lohn reichte die Kasse für die Nachzahlung.
+        Check(step is {Stage:StartStage.Bank,Tool:"tax",Title:"Für die Steuern fehlen 0,01 €"}&&  // ↳ Fehlbetrag nach dem Lohn.
+            step.Detail.StartsWith($"Heute Abend verlangt das Finanzamt 214,64 €. Davor gehen heute Abend {Euro.Show(wage)} für Löhne ab. Was offen bleibt",StringComparison.Ordinal)&&  // ↳ Nennt Betrag und Posten.
+            t.NightBill(0)=="Heute Abend verlangt das Finanzamt 214,64 €. Nach den übrigen Zahlungen des Abends fehlen 0,01 €. Verkaufe vorher Ware, sonst fällt auf die Steuern Säumniszuschlag an.",  // ↳ Wie das Ruhefenster.
+            "Steuern nach dem Lohn · "+step.Title+" · "+step.Detail);  // ↳ Nennt die Zeile im Fehlerfall.
+        var owed=Reload(t);Dusk(owed);Check(owed.Taxes!.Open.Any(d=>d is {Kind:TaxClaim.Settlement,Amount:214.64m})&&owed.F.Money==214.64m-.01m,"Nachzahlung bleibt offen");  // ↳ Das Finanzamt nimmt nur den ganzen Betrag.
+        t.F.Money=214.64m+wage;Check(t.NextStep().Tool!="tax"&&t.NightBill(0)==null,"Lohn und Steuern gedeckt");Dusk(t);Check(t.Taxes!.Open.Count==0&&t.F.Money==0,"Lohn und Steuern bezahlt");  // ↳ Bis auf den Cent.
+        Console.WriteLine($"OK STEUERN ABENDFOLGE · Am Vortag der Rate zählt „Heute am Hof“ Ennos Lohn von {Euro.Show(wage)} und die Nachzahlung von 214,64 € vor der Rate von {Euro.Show(rate)}, ein Cent darunter „Für die Rate fehlen 0,01 €“ wie die Kreditwarnung, der gespielte Abend lässt die Rate offen, genau darauf bezahlt · "+  // ↳ Ergebnis der Probe.
+            "am Tag der Rate nennen Zeile, Kreditwarnung und Ruhefenster nach dem Lohn denselben Cent · Steuern ohne Kredit ebenso, mit „Davor gehen heute Abend … für Löhne ab“");  // ↳ Fortsetzung.
+    }  // ↳ Ende von Ahead
 
     // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
     static void Manipulated(){  // ↳ Prüft die Spielstandprüfung.
