@@ -1596,7 +1596,7 @@ EVIDENCE.update(Egohof="Schritte mit W weg und zurück, Beet anlegen, säen und 
 # BP-100.08: Gamepad in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
 LOG.update(Egopad="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
 PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks und Knöpfe im Client.
-EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, ohne Mausblick zeigen Stick und A das Fadenkreuz und die Maus nimmt es weg, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 # BP-100.09: Zeigen aus der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
 LOG.update(Egozeigen="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.

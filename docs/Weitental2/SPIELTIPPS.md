@@ -1936,7 +1936,7 @@ Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst
 
 **Werkzeuge** · **Beete**, **Saatgut** und **Gießen** öffnen ihr Fenster und geben den Mauszeiger frei. Du klickst wie gewohnt auf die Wiese oder das Beet vor dir. **Jäten**, **Düngen** und **Ernten** haben kein Fenster, dann zielst du mit dem Fadenkreuz auf das Beet und klickst. So kannst du einen ganzen Hoftag vom Beet bis zum Verkauf aus ihren Augen spielen.
 
-**Mit dem Gamepad** · Der linke Stick lässt deine Bäuerin gehen, der rechte lenkt den Blick. **A** wirkt wie ein Linksklick am Fadenkreuz, **X** öffnet dort die Handgriffe, **B** schließt das Menü wieder. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** gelten auch für den Stick.
+**Mit dem Gamepad** · Der linke Stick lässt deine Bäuerin gehen, der rechte lenkt den Blick. **A** wirkt wie ein Linksklick am Fadenkreuz, **X** öffnet dort die Handgriffe, **B** schließt das Menü wieder. Auch ohne Mausblick zeigt dir das Fadenkreuz, wohin **A** und **X** wirken, sobald du das Gamepad benutzt. Bewegst du die Maus, verschwindet es wieder. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** gelten auch für den Stick.
 
 **Im Fachmarkt** · Mit **Markt** in der Seitenleiste geht deine Bäuerin in die Markthalle zur Wagenstation, und du bleibst in ihrem Kopf. Wagen, Regale, Kasse und Wareneingang wählst du im Fenster wie gewohnt, der Blick springt dabei nicht. Bei **Einpacken** geht sie selbst zum Regal. Auch andere Fenster, die ihr nach einem Auftrag folgen, etwa beim Kompost oder beim Verkauf, lassen dich in ihren Augen. Folgst du Mira oder wählst du die **Nahansicht**, wechselst du in die Hofansicht.
 
