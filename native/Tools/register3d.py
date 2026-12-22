@@ -840,9 +840,9 @@ EVIDENCE.update(Wagenrollen="Schwenkrollen, Handkorb und volle Mischladung mit G
 LOG.update(Pavillon="Hofwege-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Pavillon="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Pavillon="Obstbäume vom Außengang über die Rampe zum Hof und gestaffelter Nachschub nach Laden")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Saatbilder="Obsthain-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Saatbilder="Handelssorten-Linux")  # ↳ Bindet die Prüfung an den Lauf, der seit BP-036.04 auch die Handelssorten mit dem Motiv ihrer Kultur prüft.
 PROBE_TYPES.update(Saatbilder="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
-EVIDENCE.update(Saatbilder="32 Kulturmotive auf Einzel- und Großpackungen, drehbare Produktansicht und Laden ohne Kauf")  # ↳ Beschreibt die belegte Wirkung.
+EVIDENCE.update(Saatbilder="Eigene Kulturmotive auf Einzel- und Großpackungen, Handelssorten mit dem Motiv ihrer Kultur, drehbare Produktansicht und Laden ohne Kauf")  # ↳ Beschreibt die belegte Wirkung, seit BP-036.04 mit den Handelssorten.
 LOG.update(Buchcharge="Hofwege-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Buchcharge="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Buchcharge="Erster Stückpreis, fehlende oder gebundene Ware, Kühlcharge und beide Kassen nach dem Laden")  # ↳ Beschreibt die belegte Wirkung.
@@ -1711,8 +1711,7 @@ EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verduns
 LOG.update(Handelssortenkern="Handelssorten-Linux", Handelssortenspiel="Handelssorten-Linux")  # ↳ Beide neuen Belegarten gehören zum Lauf der Handelssorten.
 PROBE_TYPES.update(Handelssortenkern="Kern", Handelssortenspiel="Spiel")  # ↳ Trennt Kauf, Lieferung und Aussaat im Kern von der Bedienprobe in der Saatgutbank.
 EVIDENCE.update(Handelssortenkern="Katalog, Kauf, Lieferung, Aussaat, Rückgabe, Vorbestellung, Sortenversuch und beschädigte Spielstände im Linux-Kern", Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
-LOG.update(Nutzenkern="Handelssorten-Linux", Nutzenspiel="Handelssorten-Linux", Zuchtkern="Handelssorten-Linux", Saatbilder="Handelssorten-Linux")  # ↳ Grundkulturen, Sortenkarte und Sortenversuch tragen seit den Handelssorten neue Meldungen. Sortimentkern bleibt beim Lauf Sortiment-Linux, weil „OK ANBAU“ sonst zweimal aus demselben Protokoll käme. Die Saatbilder prüfen seit BP-036.04 auch die Handelssorten.
-EVIDENCE.update(Saatbilder="Eigene Kulturmotive auf Einzel- und Großpackungen, Handelssorten mit dem Motiv ihrer Kultur, drehbare Produktansicht und Laden ohne Kauf")  # ↳ Beschreibt die belegte Wirkung nach der Erweiterung um die Handelssorten.
+LOG.update(Nutzenkern="Handelssorten-Linux", Nutzenspiel="Handelssorten-Linux", Zuchtkern="Handelssorten-Linux")  # ↳ Grundkulturen, Sortenkarte und Sortenversuch tragen seit den Handelssorten neue Meldungen. Sortimentkern bleibt beim Lauf Sortiment-Linux, weil „OK ANBAU“ sonst zweimal aus demselben Protokoll käme.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
