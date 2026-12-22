@@ -76,7 +76,7 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
         throw new InvalidDataException($"Falsche Reichweite der Regenstation bei {name}.");  // ↳ Benennt den betroffenen Hof.
     var known = actions  // ↳ Projiziert nur die historische Ansicht. Die aktuellen Einträge bleiben unverändert.
         .Select(x => x.Key == "pump" ? x with { Detail = oldRange + x.Detail[range.Length..] } : x)  // ↳ Vergleicht Preis, Ziel und Reihenfolge unverändert mit beiden Ständen.
-        .Where(x => x.Key is not ("nature" or "breeding" or "crew" or "chain" or "chronicle" or "enterprise" or "lasur" or "stuhl" or "hive"))  // ↳ Diese Bereiche kamen nach den beiden Referenzen hinzu, zuletzt der Bienenstand der Imkerei (BP-052.01).
+        .Where(x => x.Key is not ("nature" or "breeding" or "crew" or "chain" or "chronicle" or "enterprise" or "lasur" or "stuhl" or "hive" or "weidestall"))  // ↳ Diese Bereiche kamen nach den beiden Referenzen hinzu, zuletzt Bienenstand (BP-052.01) und Offenstall der Weidetiere (BP-052.02).
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.
             : x)  // ↳ Alle anderen Texte und Direktziele müssen unverändert übereinstimmen.
