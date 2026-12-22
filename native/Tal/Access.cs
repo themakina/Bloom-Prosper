@@ -218,6 +218,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Börse im Tal","Kurse, Talindex und Marktmeldungen","Börse Kurs Kurse Aktie Aktien Marktkurs Talindex Marktmeldung Index Kursverlauf",1,()=>App.Open("boerse")));  // ↳ Führt zur Börse im Tal (BP-066.11).
             index.Add(new("Nachbarhöfe am Markt","Felder, Kassen und Lieferungen der Konkurrenz","Nachbar Nachbarhof Nachbarhöfe Konkurrenz Konkurrent Mitbewerber Wettbewerb Regionalmarkt Lindenau Sonnenhang Bachwiesenhof",1,()=>App.Open("rivals")));  // ↳ Führt zu den Nachbarhöfen am Markt (BP-086.02).
             index.Add(new("Regenmesser","Regen am Hof und im Regenschatten","Regen Regenmesser Niederschlag Dach Traufe Regenschatten Windschatten Messbecher Millimeter",1,()=>App.Open("rain")));  // ↳ Führt zu den Regenmessern (BP-103.14).
+            index.Add(new("Schlauchwagen","Kanne am Beet füllen statt am Brunnen","Schlauch Gartenschlauch Wagen Brunnen Kanne Gießkanne Gießen Wasser Wege Reichweite",1,()=>App.Open("hose")));  // ↳ Führt zum Schlauchwagen (BP-042.09).
             index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));  // ↳ Ergänzt new("Hofrat","Handgriffe für… in index
             index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));  // ↳ Ergänzt new("Fotomodus","Ohne… in index
             index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));  // ↳ Ergänzt new("Spielhilfe","Bedienung ·… in index

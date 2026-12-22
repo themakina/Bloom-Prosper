@@ -1002,6 +1002,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             LinkButton(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");  // ↳ Ruft LinkButton auf
             LinkButton(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,  // ↳ Ruft LinkButton auf
                 advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");  // ↳ Übergibt "Prüfe den Morgenvorrat, die…
+            // Der Schlauchwagen steht unter dem Zuweg in der sonst freien Zeile des Brunnens (BP-042.09).
+            LinkButton(Left,602,Span,40,V.Hose==null?"Schlauchwagen":V.HoseFrozen?"Schlauchwagen · eingefroren":$"Schlauchwagen · {HoseCart.Length} m",  // ↳ Nennt Zustand und Länge.
+                ()=>App.Open("hose"),size:17,control:"Schlauchwagen",advice:"Kanne an nahen Beeten füllen statt am Brunnen.");  // ↳ Öffnet das Fenster des Wagens.
         }else if(b.Kind=="pump"){  // ↳ Ende von Bedingung b.Kind=="well"
             var w=S.Water;  // ↳ Initialisiert w mit S.Water
             T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l   ·   Heute {(PumpView is {Ok:true} pumpPlan?pumpPlan.EffectiveRadius:w.Settings().Radius)} m",Left,314,Span,20,Ink);  // ↳ Ruft T auf

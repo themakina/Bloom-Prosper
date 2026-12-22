@@ -132,6 +132,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Gewächshausmenü", x => x.ActionsAt(Glass(x))),  // ↳ Das Rechtsklickmenü plant Lüftung und Einbau nur zur Ansicht und nimmt den Auftrag wieder heraus.
             ("Steuererklärung", x => x.TaxReturn()),  // ↳ Die Vorschau der Steuererklärung rechnet nur und bucht nichts (BP-071.10).
             ("Regenmesser", x => x.GaugeOffer()),  // ↳ Das Angebot für die Regenmesser darf beim Ansehen weder Kasse noch Hof ändern.
+            ("Schlauchwagen", x => x.HoseOffer()),  // ↳ Das Angebot für den Schlauchwagen darf beim Ansehen weder Kasse noch Hof ändern.
             ("Rückkauf", x => x.Buyback(stand)),  // ↳ Fragt die Vorschau ab für „Rückkauf“.
             ("Verhandlung", x => x.Brain.Prepare(talk) is { } t ? new { t.Available, t.State.Block, t.State.Native, t.State.Options } : null),  // ↳ Fragt die Vorschau ab für „Verhandlung“.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
@@ -200,6 +201,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Schattiergewebe", x => x.FitCloth(Glass(x))),  // ↳ Das Gewebe bucht bei Ankunft auf beiden Kopien gleich.
             ("Steuerpflicht", x => x.SetTaxRule(true)),  // ↳ Beginn der Steuerpflicht und die folgenden Abende verlaufen auf beiden Kopien gleich (BP-071.10).
             ("Regenmesser", x => x.ConfirmGauges(x.GaugeOffer())),  // ↳ Der Kauf der Regenmesser bucht auf beiden Kopien gleich.
+            ("Schlauchwagen", x => x.BuyHose(x.HoseOffer())),  // ↳ Der Kauf des Schlauchwagens bucht auf beiden Kopien gleich.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
     }  // ↳ Ende von Decisions.
     static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.
@@ -728,6 +730,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Wetterstation", x => x.StationOffer(x.Home.Id), (x, q) => x.ConfirmStation((StationOffer)q!)),  // ↳ Ein Kaufangebot vom Vorabend gilt nach Mitternacht nicht mehr.
             ("Steuererklärung", x => x.TaxReturn(), (x, q) => x.FileTaxReturn((TaxNotice)q!)),  // ↳ Eine Erklärung vom Vorabend wird nach Mitternacht nicht abgegeben.
             ("Regenmesser", x => x.GaugeOffer(), (x, q) => x.ConfirmGauges((GaugeOffer)q!)),  // ↳ Auch das Angebot für die Regenmesser gilt nur am Tag der Vorschau.
+            ("Schlauchwagen", x => x.HoseOffer(), (x, q) => x.BuyHose((HoseOffer)q!)),  // ↳ Auch das Angebot für den Schlauchwagen gilt nur am Tag der Vorschau.
             ("Kredit", x => x.FinancePlan(CreditAction.Borrow, 20, 4), (x, q) => x.AcceptFinance((CreditPlan)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Kredit“.
             ("Vorbestellung", x => x.QuotePreorder("carrot", 30), (x, q) => x.PlacePreorder((PreorderTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Vorbestellung“.
             ("Verhandlung", x => x.Brain.Prepare(talk), (x, q) => q is BloomTicket t ? x.Brain.Commit(t, t.Selected) : Result.No("Kein Gespräch.")),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Verhandlung“.
