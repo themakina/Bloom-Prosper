@@ -10,7 +10,7 @@
 009|scale|Historisch|–
 010|objects|Kein Modellauftrag|–
 011|space|Kein Modellauftrag|–
-012|space|Geplant|–
+012|space|Kein Modellauftrag|–
 013|space|Kein Modellauftrag|–
 014|objects|Teilauskunft|objects.inspect
 015|space|Kein Modellauftrag|–
@@ -139,6 +139,7 @@
 010.02|objects|Kein Modellauftrag|–
 011.01|space|Kein Modellauftrag|–
 011.02|space|Kein Modellauftrag|–
+012.01|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–
@@ -813,6 +814,7 @@
 044.17|networks|Geplant|–
 044.18|networks|Geplant|–
 047.12|population|Geplant|–
+047.13|population|Kein Modellauftrag|–
 093.01|research|Kein Modellauftrag|–
 093.02|research|Kein Modellauftrag|–
 093.03|research|Kein Modellauftrag|–
@@ -885,6 +887,7 @@
 014.05|objects|Kein Modellauftrag|–
 094.14|relations|Kein Modellauftrag|–
 094.15|relations|Kein Modellauftrag|–
+094.16|relations|Kein Modellauftrag|–
 014.06|objects|Kein Modellauftrag|–
 100.03|interaction|Kein Modellauftrag|–
 115.07|content|Kein Modellauftrag|–

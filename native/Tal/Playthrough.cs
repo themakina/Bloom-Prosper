@@ -199,6 +199,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-schlauchwagen")){foreach(var frame in HoseChecks())yield return frame;yield break;}  // ↳ Prüft nur Fenster, Kauf und Füllung am Beet des Schlauchwagens (BP-042.09).
         if(OS.GetCmdlineUserArgs().Contains("--tal-bentonit")){foreach(var frame in BentoniteChecks())yield return frame;yield break;}  // ↳ Prüft nur Bodenarten und Bentonit (BP-040.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-umland")){foreach(var frame in OutskirtsChecks())yield return frame;yield break;}  // ↳ Prüft nur den Streifzug in Talwald, Talbach und Talhang (BP-093.01, BP-093.04).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-landkarte")){foreach(var frame in LandMapChecks())yield return frame;yield break;}  // ↳ Prüft nur die Landkarte mit Nebel und Erkunden (BP-012.01).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -226,6 +227,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-steuern")){foreach(var frame in TaxChecks())yield return frame;yield break;}  // ↳ Prüft die Steuern in der Hofkasse einzeln (BP-071.10).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wildbienen")){foreach(var frame in WildBeeChecks())yield return frame;yield break;}  // ↳ Prüft die Bedingung (OS.GetCmdlineUserArgs().Contains("--tal-wildbie…
         if(OS.GetCmdlineUserArgs().Contains("--tal-imkerei")){foreach(var frame in ApiaryChecks())yield return frame;yield break;}  // ↳ Prüft die Imkerei am Bienenstand einzeln (BP-052.01).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-raeucherkammer")){foreach(var frame in SmokeChecks())yield return frame;yield break;}  // ↳ Prüft die Räucherkammer einzeln (BP-047.13).
         if(OS.GetCmdlineUserArgs().Contains("--tal-gestalten")){foreach(var frame in PaintChecks())yield return frame;yield break;}  // ↳ Startet die Gestaltungsprobe auch einzeln mit echtem Hof und Mausereignissen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schalter")){foreach(var frame in FaceChecks())yield return frame;FaceSummary();yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -393,6 +395,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in SwardChecks())yield return frame;  // ↳ Abtragen und Ansaat mit demselben Pinsel wie das Mähen.
         foreach(int frame in WildBeeChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in WildBeeChecks())yield return frame;
         foreach(int frame in ApiaryChecks())yield return frame;  // ↳ Prüft die Imkerei im vollständigen Ablauf.
+        foreach(int frame in SmokeChecks())yield return frame;  // ↳ Prüft die Räucherkammer im vollständigen Ablauf nach der Imkerei (BP-047.13).
         foreach(int frame in RepaymentChecks())yield return frame;  // ↳ Prüft die neuen Werkzeuge auch im vollständigen Ablauf.
         foreach(int frame in TakeoverChecks())yield return frame;  // ↳ Prüft die Hofübergabe im vollständigen Ablauf.
         foreach(int frame in TaxChecks())yield return frame;  // ↳ Prüft die Steuern im vollständigen Ablauf nach der Hofübergabe (BP-071.10).
@@ -439,6 +442,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in HoseChecks())yield return frame;  // ↳ Prüft den Schlauchwagen am Brunnen nach den Regenmessern (BP-042.09).
         foreach(var frame in BentoniteChecks())yield return frame;  // ↳ Prüft Bodenarten und Bentonit nach dem Schlauchwagen (BP-040.07).
         foreach(var frame in OutskirtsChecks())yield return frame;  // ↳ Prüft den Streifzug ins Umland nach den Bodenarten (BP-093.01).
+        foreach(var frame in LandMapChecks())yield return frame;  // ↳ Prüft die Landkarte nach dem Umland, aus dem ihr Verweis führt (BP-012.01).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()

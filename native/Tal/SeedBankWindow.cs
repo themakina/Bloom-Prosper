@@ -171,7 +171,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool breeds=Valley.SeedCrop(bankCrop);  // ↳ Nur Erbse und Buschbohne geben Saat und damit Anlagen weiter.
         bankCaption=!breeds?"ERBANLAGEN   ·   AUS DEM HANDEL":selection is {} chosen?$"ERBANLAGEN   ·   AUSLESE {Valley.TraitShort(chosen).ToUpperInvariant()}":"ERBANLAGEN   ·   WERDEN VERERBT";  // ↳ Ohne Saatgewinnung gibt es keine Auslese.
         T(bankCaption,645,402,330,15,Green);  // ↳ Ruft T auf
-        T("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,false,false,true);  // ↳ Ruft T auf
+        Gist("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,true);  // ↳ Viele Besonderheiten enden vor einem „ · “, der volle Text steht am Zeiger (BP-105.05).
         int row=0;  // ↳ Initialisiert row mit 0
         foreach(var trait in Enum.GetValues<Trait>()){  // ↳ Verarbeitet jedes trait aus Enum.GetValues<Trait>()
             int y=418+row++*36,score=line.Score(trait);  // ↳ Legt y, score vom Typ int an

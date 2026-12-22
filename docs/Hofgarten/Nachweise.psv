@@ -364,6 +364,9 @@ schlauchwagenspiel31|Tal/HosePanel.cs|Tal/HoseChecks.cs|Schlauchwagenspiel|OK SC
 umland31|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Umlandkern|OK UMLAND ·|Run
 umlandschutz|TalCore/Outskirts.cs|TalTests/PriceGuard.cs|Umlandkern|OK UMLAND IM PREISSCHUTZ ·|Roam
 umlandspiel31|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Umlandspiel|OK UMLAND IM SPIEL ·|OutskirtsChecks
+landkarte31|TalCore/Tracts.cs|TalTests/TractTests.cs|Landkartekern|OK LANDKARTE ·|Run
+landkarteschutz|TalCore/Tracts.cs|TalTests/PriceGuard.cs|Landkartekern|OK LANDKARTE IM PREISSCHUTZ ·|Survey
+landkartespiel31|Tal/LandMap.cs|Tal/LandMapChecks.cs|Landkartespiel|OK LANDKARTE IM SPIEL ·|LandMapChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -1437,3 +1440,12 @@ talhang34|TalCore/Outskirts.cs||Verweis|umland31|
 talhangspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|
 fensterhilfe|TalCore/Opportunities.cs|TalTests/GuideTests.cs|Fensterhilfekern|OK FENSTERHILFE ·|WindowHelp
 fensterhilfe3d|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensterhilfespiel|OK FENSTERHILFE 3D ·|FullHelp
+raeuchergang|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERGANG ·|Start
+raeucherwaren|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERWAREN ·|Kinds
+raeucherstand|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM SPIELSTAND ·|Rules
+raeucherkarten|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERKARTEN ·|Catalog
+testnachweisraeucher|TalCore/ContentProof.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK TESTNACHWEIS RÄUCHERKAMMER ·|Run
+raeucherschutz|TalCore/Smokery.cs|TalTests/PriceGuard.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM PREISSCHUTZ ·|Smoked
+raeucherspiel|Tal/SmokehouseWindow.cs|Tal/SmokeChecks.cs|Raeucherkammerspiel|OK RÄUCHERKAMMER IM SPIEL ·|SmokeChecks
+tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK WERTUNGEN FÜR TIERE UND UMLAND ·|Husbandry
+tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks

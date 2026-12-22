@@ -222,6 +222,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Pasture.Kind=>FoldLink,  // ↳ Weg ins Fenster der Weidetiere (BP-052.02).
             "pump"=>"Bewässerung planen","coop"=>"Hühner versorgen","kitchen"=>"Einkochen","hut" or "shed"=>"Vorräte ansehen",  // ↳ Für "pump" gilt "Bewässerung planen"
             "hive"=>"Bienen versorgen",  // ↳ Weg ins Fenster der Imkerei.
+            Smokery.Kind=>"Räucherkammer öffnen",  // ↳ Weg ins Fenster der Räucherkammer (BP-047.13).
             "well"=>WellLink,  // ↳ Für "well" gilt WellLink
             _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:V.SandyPlot(b.Id)?SoilLink:null,  // ↳ Leeres Beet zur Saatwahl, sonst zur Kreuzung, ein bepflanztes Beet mit Sand in der Mitte zu den Bodenarten (BP-040.07).
             _=>V.Player.Jobs.Count>0?"Arbeitsplan öffnen":null  // ↳ Für _ gilt je nach V.Player.Jobs.Count>0 entweder "Arbeitsplan… oder null
@@ -278,6 +279,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "pump"=>()=>App.Open("station"),"coop"=>()=>App.Open("flock"),"kitchen"=>()=>App.Open("preserves"),  // ↳ Für "pump" gilt ()=>App.Open("station")
                 "hut" or "shed"=>()=>App.Open("supply"),  // ↳ Für "hut" or "shed" gilt ()=>App.Open("supply")
                 "hive"=>()=>App.Open("flock"),  // ↳ Die Tierhaltung zeigt am Bienenstand die Imkerei.
+                Smokery.Kind=>()=>App.Open("fishery"),  // ↳ Die Fischerei zeigt an der Räucherkammer deren Fenster.
                 "well"=>OpenWellSupply,  // ↳ Für "well" gilt OpenWellSupply
                 _ when cross=>()=>OpenSeedBank(bed:b.Id),  // ↳ Für _ gilt ()=>OpenSeedBank(bed:b.Id)
                 _ when link==SoilLink=>()=>OpenSoil(b.Id),  // ↳ Öffnet die Bodenarten mit diesem Beet als gewählter Fläche.
@@ -571,10 +573,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var point=View.OnGround(WorldView.Locate(b)+Vector3.Up*lift);  // ↳ Initialisiert point mit View.OnGround(WorldView.Locate(b)+Vector3…
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
-        width+=18;  // ↳ Ergänzt width um 18
+        width=LabelFit(title,width);  // ↳ Mindestens die vorgesehene Breite, sonst so breit wie der Text (BP-105.05).
+        width+=18;  // ↳ Platz für Pfeil und Rand.
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
         var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
-        if(!Touch(r)){Mark(WorldView.Locate(b)+Vector3.Up*lift,title,Pine,fore,width-18);return;}  // ↳ Führt den Zweig aus, wenn !Touch(r)
+        if(!Touch(r)){Mark(WorldView.Locate(b)+Vector3.Up*lift,title,Pine,fore,width-18,name:true);return;}  // ↳ Ohne Klick eine Beschriftung, die Namensschilder wie die Schaltfläche meiden.
+        worldPlates.Add((r,PlateKind.Name,title));  // ↳ Namensschilder rücken neben die Marke (BP-134.04).
         string? tip=key==""?"Öffnet die Handgriffe an diesem Objekt.":null;  // ↳ Initialisiert tip mit je nach key=="" entweder "Öffnet die… oder null
         if(tip==null&&Hot(r)&&Handgriffe(b).FirstOrDefault(a=>a.Key==key) is {} row)tip=row.Label+"   ·   "+HandTip(row);  // ↳ Setzt tip auf row.Label+" · "+HandTip(row), falls tip==null&&Hot(r)&&Handgriffe(b)…
         tip??=key switch{  // ↳ Setzt tip nur dann auf key switch{ "pick"=>"Äpfel…, wenn der Wert fehlt
@@ -594,7 +598,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
-        var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
+        var r=SettlePlate(new Rect2(p.X-width/2,p.Y-39,width,30),p.X,title);  // ↳ Über der Figur oder neben einem früheren Namen (BP-134.04).
         bool reach=!V.Hall.Contains(a.At)&&Touch(r);  // ↳ Initialisiert reach mit !V.Hall.Contains(a.At)&&Touch(r)
         Box(r.Position.X,r.Position.Y,width,30,background,9);  // ↳ Ruft Box auf
         // Erreichbare Schilder sind Bedienelemente der gemeinsamen Gestaltung: Hover, Druck und Fokus wie überall.
@@ -603,8 +607,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Uncover(r);  // ↳ Ruft Uncover mit r auf
             if(Hot(r))Frame(r,Edge,9);  // ↳ Ruft Frame auf, falls Hot(r)
         }  // ↳ Ende von Bedingung reach
-        T(title,r.Position.X+5,p.Y-24,width-10,15,fore,true);  // ↳ Ruft T auf
-        DrawLine(p+new Vector2(0,-10),p,background,2);  // ↳ Ruft DrawLine auf
+        T(title,r.Position.X+5,r.Position.Y+15,width-10,15,fore,true);  // ↳ Name in der Mitte des Schilds, wo es auch steht.
+        Leader(p,r,background);  // ↳ Linie zur Figur, auch vom ausgewichenen Schild.
     }  // ↳ Ende von PersonMark
 }  // ↳ Ende von Hud
 

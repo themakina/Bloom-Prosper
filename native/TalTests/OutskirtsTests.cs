@@ -2,7 +2,7 @@ using Bloom;  // ↳ Nutzt Euro, Ergebnisse und Begriffe des Kerns.
 namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 // BP-093.01 · Streifzug ins Umland. Geprüft werden der Katalog der sechs Waren mit Käufern, Frist und Jahreszeiten, der
-// Wanderweg am Südrand, ein Gang in den Talwald mit Speichern mitten im Streifzug und festen Funden, der zweite Gang am
+// Wanderweg am Nordrand, ein Gang in den Talwald mit Speichern mitten im Streifzug und festen Funden, der zweite Gang am
 // selben Tag, der Talbach mit Angel und Tageskarte über das Haushaltsbuch, die Waren aller vier Jahreszeiten samt
 // Schonzeit der Forelle, Vorrat je Jahreszeit, volles Lager, Dämmerung, laufende Arbeit, abgewiesene Aufträge während des
 // Streifzugs, ältere Spielstände ohne Umland und falsche Speicherteile. Alle Höfe entstehen aus Seed 263.
@@ -115,11 +115,11 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
             Check(Outskirts.At(Outskirts.Forest,s).Count()==1&&Outskirts.At(Outskirts.Hill,s).Count()==1&&Outskirts.At(Outskirts.Brook,s).Any(g=>g.Key=="barsch")&&  // ↳ Im Wald und am Hang je eine Ware, der Barsch immer.
                 Outskirts.At(Outskirts.Brook,s).Any(g=>g.Key=="forelle")==(s<2),$"Jahreszeit {s}");  // ↳ Schonzeit der Forelle im Herbst und Winter.
 
-        // Neuer Hof: Waren mit Preis und Lager, aber noch kein Abschnitt im Spielstand. Der Wanderweg liegt am Südrand.
+        // Neuer Hof: Waren mit Preis und Lager, aber noch kein Abschnitt im Spielstand. Der Wanderweg liegt am Nordrand, Norden ist −Z.
         var v=Valley.Create(263);v.F.Money=400;  // ↳ Geld für Angel, Tageskarte und die Hofküche der Wildküche.
         Check(v.S.Outskirts==null&&Outskirts.Goods.Select(g=>g.Key).Concat(Outskirts.Dishes.Select(d=>d.Key)).All(k=>v.F.Market.ContainsKey(k)&&v.F.Bag.ContainsKey(k)&&v.F.House.ContainsKey(k)),"Neuer Hof ohne Umland im Spielstand");  // ↳ Leere Plätze für Funde und Gläser.
         var trail=v.Trailhead();  // ↳ Wanderweg.
-        Check(trail is {Z:-Cell.Half} t&&v.Map.Free(t)&&v.Map.Find(v.Home.Door,t)!=null,$"Wanderweg am Südrand · {trail}");  // ↳ Frei und erreichbar.
+        Check(trail is {Z:-Cell.Half} t&&v.Map.Free(t)&&v.Map.Find(v.Home.Door,t)!=null,$"Wanderweg am Nordrand · {trail}");  // ↳ Frei und erreichbar.
         Check(v.F.Season==0,"Der Hof beginnt im Frühling");  // ↳ Die folgenden Erwartungen setzen den Frühling voraus.
         var forest=v.PreviewForay(Outskirts.Forest);  // ↳ Angebot im Wald.
         Check(forest.Ok&&forest.Cost==0&&forest.Finds=="Bärlauch"&&forest.Least==3&&forest.Most==6&&forest.Order.Goal==trail,$"Talwald im Frühling · {forest.Problem}");  // ↳ Bärlauch, drei bis sechs Bund.
@@ -235,7 +235,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         var valid=FarmFixtures.Reload(full);valid.Player.Jobs.Add(new(Outskirts.Tool,rim,0,Outskirts.Forest));  // ↳ Gültiger Auftrag zum Vergleich.
         Check(ValleyStore.Decode(ValleyStore.Encode(valid)).Player.Jobs.Count==1,"Gültiger Streifzug lädt");  // ↳ Die Gegenprobe prüft nur die Fehler.
 
-        Console.WriteLine($"OK UMLAND · {Outskirts.Goods.Length} Waren mit Wochennachfrage, Käufern und eigener Frist · Wanderweg am Südrand {rim.X}/{rim.Z} · Talwald {herbs} × Bärlauch mit Speichern unterwegs, ein Gang je Ort und Tag · "+  // ↳ Meldet das Ergebnis.
+        Console.WriteLine($"OK UMLAND · {Outskirts.Goods.Length} Waren mit Wochennachfrage, Käufern und eigener Frist · Wanderweg am Nordrand {rim.X}/{rim.Z} · Talwald {herbs} × Bärlauch mit Speichern unterwegs, ein Gang je Ort und Tag · "+  // ↳ Meldet das Ergebnis.
             $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch und in der Wertung Fischerei · Talhang {leaves} × Löwenzahn · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
             $"volles Lager, Dämmerung, laufende Arbeit und erschöpfter Vorrat gesperrt · {refused} Aufträge während der Streifzüge abgewiesen, Spielstand speicherbar · "+  // ↳ Einzelbesuch wie am Teich.
             $"älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.

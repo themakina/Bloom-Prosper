@@ -75,7 +75,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "rain" or "hose" or "umland" or "soil" or "friends" or "boerse" or "rivals" or "story" or "events" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement"; // ↳ IsSide liefert panel is "retreat" or "morning" or "hall"…
+    internal static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "rain" or "hose" or "umland" or "soil" or "friends" or "boerse" or "rivals" or "story" or "events" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement"; // ↳ Seitenfenster neben dem Hof, auch für das Gamepad: Daneben klickt A am Fadenkreuz in die Welt (BP-100.08).
     bool side,folded,grab,resize;  // ↳ Legt side, folded, grab, resize vom Typ bool an
     internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();  // ↳ CameraCaptured liefert grab||resize||GetViewport()…
     Rect2 panelRect;  // ↳ Legt panelRect vom Typ Rect2 an

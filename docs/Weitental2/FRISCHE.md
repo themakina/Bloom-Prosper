@@ -62,6 +62,8 @@ Unter **Ausruhen → Nachtvorschau** siehst du den heutigen Ablauf, die Wirkung 
 
 Stelle die Leistung und das Tageslimit am Schuppen ein. Drei Kühlpunkte bringen einen weiteren Tag. Die sparsame Stufe gibt einen Punkt je aktiver Nacht, die intensive zwei. Die Verlängerung ist auf die anfängliche Lagerdauer und höchstens zehn Tage begrenzt. Ohne genügende Kasse oder über dem Limit bleibt die Zelle für diesen Tag aus. Für Küche und Stand bringst du Vorräte wieder ins Haus. Eine Tour zu den Haushalten kann direkt am Schuppen starten.
 
+> **In Entwicklung auf main · Räucherkammer** · Frischer Fisch hält nur bis zum Ende des Folgetags. In einer eigenen [Räucherkammer](SPIELTIPPS.md#wie-mache-ich-meinen-fang-haltbar) wird er für 0,45 € Buchenspäne je Fisch zu Räucherfisch derselben Güte, der zehn Tage hält.
+
 Die Sammelbox fasst 16 ausgeschiedene Portionen. Je vier Reste und zwei Liter Wasser ergeben nach Reifung und Sieben eine Portion Kompost. Bei gleichbleibender Saison dauert es zwei Sommernächte, drei Frühlings- oder Herbstnächte und sechs Winternächte. Der Verlust bleibt als Verlust gebucht. Eier, Fisch und Fertigprodukte zählen nicht als pflanzliche Reste. Eine automatische Abholung am Schuppen gibt es nicht.
 
 ## Kühlstufen vergleichen und Platz schaffen

@@ -26,7 +26,7 @@ if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
 if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und Rasen ansäen (BP-035.05, 035.18, 035.52, 035.53).
 if(args is ["--maehspur"]){HabitatTests.StrokeTests();return;}  // ↳ Runder Mähpinsel mit Fläche aus Zehntelmetern (BP-046.03).
 if(args is ["--hofpost"]){GuideTests.MarketPost();return;}  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01).
-if(args is ["--fensterhilfe"]){GuideTests.WindowHelp();return;}  // ↳ Hilfethemen von Talgeschichte, Dorfkalender, Freunden, Börse, Nachbarhöfen und Umland (BP-136.01).
+if(args is ["--fensterhilfe"]){GuideTests.WindowHelp();return;}  // ↳ Hilfethemen der Fenster seit 1.6, von der Talgeschichte bis zur Betriebsübersicht (BP-136.01).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();EnterpriseTests.PartialCover();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers sowie die Versicherungserstattung beim Roden nach Teilernte prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
 if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.
@@ -109,6 +109,7 @@ if(args.Contains("--abfuellen")){WorkshopTests.Run();FillingTests.Run();return;}
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
 if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chain")
 if(args.Contains("--imkerei")){ApiaryTests.Run();return;}  // ↳ Kurzlauf der Imkerei mit Bienenstand, Honig und Wachs (BP-052.01).
+if(args.Contains("--raeucherkammer")){SmokeryTests.Run();return;}  // ↳ Kurzlauf der Räucherkammer vom Fang bis zum verkauften Räucherfisch (BP-047.13).
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
 if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
@@ -138,6 +139,7 @@ if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft
 if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prüft nur Dachformen, Regenschatten an Beeten und die zwei Regenmesser (BP-103.14).
 if(args.Contains("--schlauchwagen")){HoseTests.Run();return;}  // ↳ Prüft nur Schlauchweg, Kauf, Füllen am Beet, Planung, Frost und Speicherstand des Schlauchwagens (BP-042.09).
 if(args.Contains("--bentonit")){BentoniteTests.Run();return;}  // ↳ Prüft nur Bentonit auf sandigen Teilflächen: Sperren, Gabe, Verdunstung, Feuchte und Speicherstand (BP-040.07).
+if(args.Contains("--landkarte")){TractTests.Run();return;}  // ↳ Prüft nur die Landkarte mit Nebel: Gebiete, Erkunden per Streifzug, Reichweite, Aussichtspunkt und Speicherstand (BP-012.01).
 if(args.Contains("--umland")){OutskirtsTests.Run();RegionTests.Run();return;}  // ↳ Prüft nur den Streifzug ins Umland: Katalog, Wanderweg, Talwald, Talbach, Jahreszeiten, Sperren und Speicherstand (BP-093.01).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
@@ -204,6 +206,7 @@ RainShadowTests.Run();  // ↳ Prüft den Regenschatten nach der Bodentemperatur
 HoseTests.Run();  // ↳ Prüft den Schlauchwagen nach dem Regenschatten, beide betreffen das Wasser an den Beeten.
 BentoniteTests.Run();  // ↳ Prüft Bentonit im Sand nach dem Schlauchwagen, beide betreffen das Wasser im Beet.
 OutskirtsTests.Run();  // ↳ Prüft den Streifzug ins Umland nach den Arbeiten am Hof (BP-093.01).
+TractTests.Run();  // ↳ Prüft die Landkarte mit Nebel und das Erkunden der Gebiete nach dem Umland (BP-012.01).
 RegionTests.Run();  // ↳ Prüft die Geschichte der Region mit acht Orten, Hofchronik und Auszeichnungen (BP-093.03).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
@@ -238,6 +241,7 @@ DispatchTests.Run();  // ↳ Ruft DispatchTests.Run auf
 RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ApiaryTests.Run();  // ↳ Imkerei im vollen Kernlauf direkt nach dem Teich.
+SmokeryTests.Run();  // ↳ Räucherkammer im vollen Kernlauf nach Teich und Imkerei (BP-047.13).
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 SkillTests.Run();  // ↳ Fertigkeiten und Freischaltungen gehören zum Kernlauf.
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf

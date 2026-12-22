@@ -335,12 +335,16 @@
 040 103|Kerntest|native/TalTests|BentoniteTests
 040 105|Client|native/Tal|SoilPanel
 040 105|Clienttest|native/Tal|BentoniteChecks
-093 047 060 063 066 068 071|Kern|native/TalCore|Outskirts
+093 012 047 060 063 066 068 071|Kern|native/TalCore|Outskirts
 093 090 094 137|Kern|native/TalCore|RegionHistory
 093 047 063 066 068|Kerntest|native/TalTests|OutskirtsTests
 093 090 094|Kerntest|native/TalTests|RegionTests
-093 047 105|Client|native/Tal|OutskirtsPanel
+093 012 047 105|Client|native/Tal|OutskirtsPanel
 093 047 105|Clienttest|native/Tal|OutskirtsChecks
+012 011 063 068 093|Kern|native/TalCore|Tracts
+012 063 068 093|Kerntest|native/TalTests|TractTests
+012 093 105|Client|native/Tal|LandMap
+012 093 105|Clienttest|native/Tal|LandMapChecks
 048 041 063|Kern|native/TalCore|WormBin
 048 041 061 068|Kerntest|native/TalTests|CompostKitTests
 048 041 061|Clienttest|native/Tal|CompostKitChecks
@@ -571,3 +575,7 @@
 100 102|Client|native/Tal|EgoBody
 100 105|Client|native/Tal|EgoPad
 100 105 134|Client|native/Tal|EgoShow
+047 054 063 066 068 071 093 094|Kern|native/TalCore|Smokery
+047 063 066 068|Kerntest|native/TalTests|SmokeryTests
+047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
+047 105|Clienttest|native/Tal|SmokeChecks
