@@ -5,9 +5,9 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 public partial class Main  // ↳ Ergänzt die Clientproben um das Bentonit.
 {  // ↳ Beginn von Main
     // Bentonit auf sandigen Teilflächen (BP-040.07). Geprüft werden das Fenster „Bodenarten“ mit einem Beet über Sand und
-    // Lehm nach der Teilung, die Sperre bei ausgeschaltetem Mikroklima, die Wahl der Lehmfläche mit ihrem Sperrgrund, die
-    // Gabe auf die Sandfläche mit einer Buchung, die Liste danach, der Weg zu den Naturregeln, die Hofsuche, die Breite
-    // aller Texte und die Regeln für Bedienelemente. Das Ansehen ohne Gabe ändert nichts.
+    // Lehm nach der Teilung, der Weg aus dem Weltmenü der Sandfläche, die Sperre bei ausgeschaltetem Mikroklima, die Wahl
+    // der Lehmfläche mit ihrem Sperrgrund, die Gabe auf die Sandfläche mit einer Buchung, die Liste danach, der Weg zu den
+    // Naturregeln, die Hofsuche, die Breite aller Texte und die Regeln für Bedienelemente. Das Ansehen ohne Gabe ändert nichts.
     IEnumerable<int> BentoniteChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Bentonit";  // ↳ Benennt Fehlermeldungen dieser Probe.
         // Ein Beet über einer Bodengrenze wie in der Kernprobe: Gesucht wird ohne Bild auf dem eigenen Land ab Seed 263,
@@ -31,17 +31,31 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Bentonit.
         var sand=V.By(bed!.Id)!;var loam=V.S.Sites.Single(s=>s.Kind=="bed"&&s.Id!=sand.Id&&s.BedNumber==sand.Id);  // ↳ Beide Teilflächen.
         foreach(var plot in new[]{sand,loam}){Must(V.Order("sow",plot.At,"carrot").Ok,"Aussaat");Drain();}  // ↳ Gleiche Kultur.
         Open("");yield return 0;  // ↳ Ruhiger Hof.
-        int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Bedienregeln vor dieser Probe.
+        int issues=Ui.FaceIssues.Count,regions=0;  // ↳ Befunde der Bedienregeln vor dieser Probe, geprüfte Bedienflächen.
         var untouched=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Ansehen.
         void Fits(string text,int size,float width,string where,bool serif=false)=>  // ↳ Misst einen Text in der Schrift des Fensters.
             Must(Ui.SkyWidth(text,size,serif)<=width,$"Text passt nicht · {where} · {text} · {Ui.SkyWidth(text,size,serif):0} px");  // ↳ Nennt Ort, Text und Breite.
+
+        // Weltmenü: Die bepflanzte Sandfläche führt zu den Bodenarten, die Lehmfläche nicht (BP-040.07).
+        var middle=GetViewport().GetVisibleRect().Size*.5f;  // ↳ Mitte des Fensters.
+        Context(loam,middle);yield return 0;yield return 0;  // ↳ Rechtsklick auf die Lehmfläche.
+        Must(Panel=="context"&&!V.SandyPlot(loam.Id)&&!Ui.HasAction(Hud.SoilLink),"Lehmfläche ohne Weg zu den Bodenarten");  // ↳ Lehm in der Mitte.
+        Context(sand,middle);yield return 0;yield return 0;  // ↳ Rechtsklick auf die Sandfläche.
+        Must(Panel=="context"&&V.SandyPlot(sand.Id)&&Ui.HasAction(Hud.SoilLink)&&Ui.TipFor(Hud.SoilLink).StartsWith("Sand trocknet schneller",StringComparison.Ordinal),  // ↳ Sand in der Mitte, Grund beim Zeigen.
+            "Weg zu den Bodenarten im Weltmenü · "+Ui.TipFor(Hud.SoilLink));  // ↳ Nennt den Hinweis im Fehlerfall.
+        Ui.AuditWorldMenu(V.ActionsAt(sand.Id,Crop,Density),"Weltmenü der Sandfläche");  // ↳ Zeilen, Sperren und Karte wie im Katalog, mit dem zusätzlichen Weg.
+        Hit(Hud.SoilLink);yield return 0;yield return 0;  // ↳ Öffnet die Bodenarten.
+        Must(Panel=="soil"&&Ui.SoilPick==sand.Id,$"Bodenarten mit der Sandfläche · {Panel} · {Ui.SoilPick}");  // ↳ Die Fläche aus dem Weltmenü ist gewählt.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster nach dem Weg aus dem Weltmenü.
+        Open("");yield return 0;  // ↳ Schließt das Fenster.
+        Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Weltmenü ändert den Hof nicht");  // ↳ Weg und Fenster legen nichts an.
 
         // Mikroklima aus: Das Fenster vergleicht die Böden, die Gabe ist mit dem Grund aus dem Kern gesperrt.
         Open("soil");yield return 0;yield return 0;  // ↳ Öffnet die Bodenarten.
         var plots=V.SoilPlots();  // ↳ Liste des Kerns.
         Must(Panel=="soil"&&plots[0].Id==sand.Id&&Ui.HasAction($"Boden Fläche {sand.Id}")&&Ui.HasAction($"Boden Fläche {loam.Id}")&&Ui.HasAction("Boden Naturregeln"),"Fenster mit beiden Teilflächen");  // ↳ Sand zuerst.
         Must(Ui.Locked("Bentonit einarbeiten")&&V.BentoniteOffer(sand.Id).Reason=="Die Naturregel „Mikroklima“ ist aus. Bentonit hätte im Beet keine Wirkung.","Gesperrt ohne Mikroklima");  // ↳ Sperrgrund aus dem Kern.
-        int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Regel.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Regel.
         foreach(var p in plots){Fits(Hud.SoilDetail(p),13,341,"Bodenzeile");Fits("› "+p.Name,15,262,"Fläche");}  // ↳ Jede Zeile passt.
         foreach(var kind in Enum.GetValues<SoilKind>()){Fits(Hud.SoilDetail(new(999999,"",kind,99,98,97,100)),13,341,"Längste Bodenzeile "+kind);Fits(Hud.SoilDetail(new(999999,"",kind,99,99,97,100)),13,341,"Reiner Sand "+kind);}  // ↳ Große, teils behandelte Flächen.
         Fits("› Wassermelone · Teilfläche 999999",15,262,"Längster Name");  // ↳ Lange Kultur und hohe Nummer.
@@ -77,7 +91,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Bentonit.
         Must(Panel=="soil","Hofsuche führt zu den Bodenarten");  // ↳ Das Fenster ist offen.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK BENTONIT IM SPIEL · Hofsuche führt zu den Bodenarten · Beet über Sand und Lehm geteilt, Gabe ohne Mikroklima gesperrt, Lehm gesperrt, "+  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK BENTONIT IM SPIEL · Hofsuche führt zu den Bodenarten · Weltmenü der bepflanzten Sandfläche führt zu den Bodenarten, die Lehmfläche nicht · Beet über Sand und Lehm geteilt, Gabe ohne Mikroklima gesperrt, Lehm gesperrt, "+  // ↳ Meldet das Ergebnis.
             $"Sand mit 1 kg für 1,20 € behandelt · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von BentoniteChecks
 }  // ↳ Ende von Main
