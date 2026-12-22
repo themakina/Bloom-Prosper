@@ -267,10 +267,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var t=F.Find(j.Id)!;  // ↳ Initialisiert t mit F.Find(j.Id)!
             if(t.Crop!=j.K)return No("Die Kultur hat sich geändert.");  // ↳ Meldet die Ablehnung „Die Kultur hat sich geändert.“, falls t.Crop!=j.K
             var name=t.Definition.Name;  // ↳ Initialisiert name mit t.Definition.Name
+            var claim=ClaimFor(t,true);  // ↳ Nach einer Teilernte bleibt der Anspruch für die schon gepflückten Stück bestehen (Codeprüfung vom 20.12.).
             ClearPlant(t);  // ↳ Ruft ClearPlant mit t auf
             Stubble(t);  // ↳ Ruft Stubble mit t auf
             climate=null;  // ↳ Setzt climate auf null
-            return Yes($"{name} entfernt. Das Beet ist frei für die Aussaat.");  // ↳ Ruft Yes auf
+            string refund=claim!=null?SettleClaim(claim):"";  // ↳ Bucht die Erstattung über denselben Weg wie die letzte Pflückung, einmal je Kulturrunde.
+            return Yes($"{name} entfernt. Das Beet ist frei für die Aussaat."+(refund!=""?"  ·  "+refund:""));  // ↳ Nennt die Erstattung wie bei der Ernte hinter der Meldung.
         }  // ↳ Ende von Bedingung j.Tool=="uproot"
         var r=History(F.Find(j.Id)!)!;  // ↳ Initialisiert r mit History(F.Find(j.Id)!)!
         r.Record(new(F.Day,"nurse"));  // ↳ Ruft r.Record mit new(F.Day,"nurse") auf
