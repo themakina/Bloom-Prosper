@@ -100,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
-        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();overlayInk=int.MaxValue;paneInk=0;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
+        faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();overlayInk=int.MaxValue;paneInk=0;paneFloor=-1;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
@@ -496,6 +496,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int overlayInk=int.MaxValue;  // ↳ int.MaxValue, solange in diesem Bild noch keine Zeigerschicht begonnen hat.
     // Erste Beschriftung des Seitenfensters. Marken der Hofansicht davor liegen unter dem Fenster und zählen in der Regelprüfung nicht.
     int paneInk;  // ↳ Setzt StartPanel, BeginFaces stellt ihn auf null.
+    // Erste Fläche und erster Kasten des Seitenfensters und die Unterkante seines untersten Inhalts für die Regel „Leerer Fensterboden“.
+    int paneFace,panePaper;float paneFloor=-1;  // ↳ Setzen StartPanel und FinishPanel in Proben, BeginFaces stellt die Unterkante zurück.
     void BeginOverlay()=>overlayInk=Math.Min(overlayInk,inked.Count);  // ↳ Merkt den Beginn der Zeigerschicht einmal je Bild.
     void Inked(float x,float y,float w,int size,float width,HorizontalAlignment align){  // ↳ Merkt eine gezeichnete Zeile.
         float left=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Linker Rand der Schrift je nach Ausrichtung.

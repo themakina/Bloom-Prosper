@@ -69,6 +69,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
     string HiveHint(Colony? h){  // ↳ Ein Satz je Volk.
         if(h is not {Empty:false})return F.Season==3?"Beute leer   ·   Ableger ab Frühling":"Beute leer   ·   Platz für ein Volk";  // ↳ Leere Beute.
         if(h.Hungry>0)return h.Hungry==1?"Das Futter reichte 1 Nacht nicht":$"Das Futter reichte {h.Hungry} Nächte nicht";  // ↳ Hunger zuerst.
+        if(V.HiveShort(h))return $"Futter knapp   ·   {Apiary.Weight(h.Food)} für {Apiary.Weight(V.HiveNeed(h))} Zehrung";  // ↳ Der Vorrat reicht nicht für die Nacht, auch in der Winterruhe (BP-052.01).
         if(F.Season==3)return $"Winterruhe   ·   Vorrat {Apiary.Weight(h.Stores)}";  // ↳ Im Winter zählt nur der Vorrat.
         if(h.Honey>=Apiary.MinHarvest)return $"Erntereif   ·   {h.Honey/Apiary.JarGrams} Gläser im Honigraum";  // ↳ Ernte möglich.
         if(F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams)return $"Wintervorrat {Apiary.Weight(h.Food)} von {Apiary.Weight(Apiary.StoreTarget)}";  // ↳ Herbst: Vorrat auffüllen.
@@ -78,7 +79,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
     // Zeile eines Bienenstands in der Hofübersicht, gleich aufgebaut wie Stall, Küche und Teich.
     void HiveRow(Site b,int y){  // ↳ Aufruf aus FarmWindow.
         var h=V.Colony(b.Id);  // ↳ Das Volk dieses Stands.
-        bool warning=h is {Empty:false,Hungry:>0};  // ↳ Nur ein hungerndes Volk ist dringend.
+        bool warning=h is {Empty:false}&&(h.Hungry>0||V.HiveShort(h));  // ↳ Dringend ist ein hungerndes Volk und eines, dessen Vorrat nicht für die Nacht reicht.
         Box(208,y,751,76,warning?new("fce8d3"):new("edf0e7"),13);  // ↳ Hintergrund der Zeile.
         Icon("hive",248,y+38,53);  // ↳ Gezeichneter Bienenstand.
         string summary=h is {Empty:false}?$"{Apiary.Count(h.Bees)} Bienen  ·  {Apiary.Weight(h.Honey)} Honig":"ohne Volk";  // ↳ Bestand in Kurzform.
@@ -156,6 +157,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
         string tip=!free?"Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.":  // ↳ Ein Hinweis nach Dringlichkeit.
             h.Empty?(F.Season==3?"Im Winter gibt es keine Ableger. Setze im Frühling ein Volk ein.":$"Das Volk kostet {Euro.Show(Apiary.ColonyPrice)}. Du zahlst erst am Bienenstand."):  // ↳ Leere Beute.
             h.Hungry>0?"Das Volk hungert. Gib heute Winterfutter, nach der dritten Hungernacht in Folge stirbt es.":  // ↳ Hunger: ohne Futter stirbt das Volk in der dritten Hungernacht (HiveNight).
+            V.HiveShort(h)?"Der Vorrat im Stock reicht nicht für die Nacht. Gib heute Winterfutter, sonst verliert das Volk ein Fünftel seiner Bienen.":  // ↳ Vor der ersten Hungernacht, auch im Winter (BP-052.01).
             F.Season==3&&candle.Ok?"Winterruhe. Die Beute bleibt geschlossen, jetzt ist Zeit, aus deinen Wachsplatten Kerzen zu ziehen.":  // ↳ Winter mit Wachs im Haus.
             F.Season==3?"Winterruhe. Die Bienen zehren vom Vorrat im Brutraum, die Beute bleibt geschlossen.":  // ↳ Winter.
             harvest.Ok&&harvest.Grade<2?"Sieh das Volk vor der Ernte durch. Bis drei Tage danach bekommt der Honig die beste Güte.":  // ↳ Durchsicht vor der Ernte, sie gilt am selben und an den drei folgenden Tagen (Apiary.Ripe).
@@ -164,8 +166,9 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
             "Blühende Wiesen, Beete und Obstbäume bringen mehr Tracht. Völker ab 8.000 Bienen bestäuben auch deine Beete.";  // ↳ Allgemeiner Hinweis, die Schwelle ist Apiary.Pollinators.
         Box(168,628,657,70,new("e4eee6"),11);  // ↳ Hinweisfeld.
         Hint(tip,185,651,620,Ink,17,23);  // ↳ Hinweistext.
-        // Eine Haupthandlung je Fenster: zuerst einsetzen, dann durchsehen und ernten, im Herbst füttern.
-        string lead=h.Empty?(buy.Ok?"bee_buy":""):harvest.Ok&&harvest.Grade==2?"bee_harvest":harvest.Ok&&check.Ok?"bee_check":harvest.Ok?"bee_harvest":  // ↳ Dringlichste Arbeit.
+        // Eine Haupthandlung je Fenster: zuerst einsetzen, bei knappem Vorrat füttern, dann durchsehen und ernten, im Herbst füttern.
+        string lead=h.Empty?(buy.Ok?"bee_buy":""):feed.Ok&&V.HiveShort(h)?"bee_feed":  // ↳ Reicht der Vorrat nicht für die Nacht, geht das Futter vor. Bis zum 22.12. stand im Winter das Kerzenziehen vorn, während das Volk hungerte.
+            harvest.Ok&&harvest.Grade==2?"bee_harvest":harvest.Ok&&check.Ok?"bee_check":harvest.Ok?"bee_harvest":  // ↳ Dringlichste Arbeit.
             feed.Ok&&F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams?"bee_feed":"";  // ↳ Herbstfütterung als letzte Haupthandlung.
         if(lead==""&&candle.Ok&&F.Season==3)lead="bee_candle";  // ↳ Im Winter ist Kerzenziehen die Hauptarbeit, wie im Weltmenü.
         Button(168,712,322,54,$"Volk einsetzen   ·   {Euro.Show(Apiary.ColonyPrice)}",()=>Work("bee_buy"),  // ↳ Ableger kaufen und einsetzen.
@@ -178,7 +181,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
         // Rechte Karte: die Arbeiten am Stand.
         Box(851,188,581,578,Pine,18);  // ↳ Dunkle Karte wie im Hühnerstall.
         T("Am Stand",876,222,302,26,Milk,false,true);  // ↳ Überschrift.
-        T(!free?"Figur unterwegs":h.Empty?"Beute leer":HiveHint(h).Split("   ·   ")[0],1186,222,221,18,h.Hungry>0?Ochre:Mint,right:true);  // ↳ Kurzer Zustand.
+        T(!free?"Figur unterwegs":h.Empty?"Beute leer":HiveHint(h).Split("   ·   ")[0],1186,222,221,18,h.Hungry>0||V.HiveShort(h)?Ochre:Mint,right:true);  // ↳ Kurzer Zustand, Hunger und knappes Futter in Ocker.
         Icon("hive",900,281,48);  // ↳ Durchsicht.
         T("Durchsicht",937,269,251,19,Milk);  // ↳ Bezeichnung.
         T(h.Checked==F.Day?"Heute schon durchgesehen":"Brut, Vorrat und Reife prüfen",937,294,258,16,Sub);  // ↳ Wirkung.

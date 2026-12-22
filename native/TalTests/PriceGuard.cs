@@ -1152,6 +1152,32 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine($"OK LANDKARTE IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, ein Gang ins Gebiet {t.Id} nach Laden gleich, ohne Kosten, {found} Stück Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Survey.
+    // Heu aus der eigenen Mahd (BP-052.05): Heu erreicht den Heuboden ohne Geld. Mähvorschau und Heumenge ändern nichts,
+    // derselbe Schnitt führt auf zwei geladenen Kopien zum selben Hof, und genau die angekündigte Menge kommt auf den Boden,
+    // ohne Kasse oder Lager zu bewegen. Bei Regen bleibt der Heuboden unberührt.
+    static void Mown(Probe p)  // ↳ Vergleichshof mit Offenstall und halb leerem Heuboden.
+    {  // ↳ Beginn von Mown.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof mit 3.000 €.
+        if (!Spot(c => v.Build(Pasture.Kind, c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Offenstall");  // ↳ Ohne Stall kein Heuboden.
+        v.StoreHay(Pasture.LoftGrams / 2, "Kauf"); v.F.Weather = "sun"; v = Load(Save(v));  // ↳ 60 kg Platz an einem trockenen Tag als gültiger Spielstand.
+        var lawn = (from x in Enumerable.Range(-12, 25) from z in Enumerable.Range(-12, 25) select new Cell(v.Home.Door.X + x, v.Home.Door.Z + z))  // ↳ Felder um die Haustür.
+            .First(c => v.CanTend("mow", c).Ok && v.CuttingArea(c).Count() == 9);  // ↳ Ein ganzer Halt auf der eigenen Wiese.
+        Previewed(p, v, "Heu aus der Mahd", [("Mähvorschau", x => x.CanTend("mow", lawn)), ("Heumenge", x => x.HayFromCut(x.MowingHay(lawn, 511))),  // ↳ Vorschau am Standort der Vegetationskarte und Menge.
+            ("Flächenvorschau", x => x.InspectMowing(x.CuttingArea(lawn), false, out _, out _))]);  // ↳ Wiesenpinsel ohne Auftrag.
+        Reloaded(p, v, "Heu aus der Mahd", [("Mähen", x => x.Order("mow", lawn)), ("Wiesenpinsel", x => x.MowBrush(x.CuttingArea(lawn)))]);  // ↳ Derselbe Schnitt auf geladenen Kopien.
+        foreach (string sky in new[] { "sun", "rain" })  // ↳ Ein trockener und ein nasser Tag.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); x.F.Weather = sky; decimal cash = x.F.Money; int units = Units(x), stored = x.S.Pasture!.Stored, hay = x.HayFromCut(x.MowingHay(lawn, 511));  // ↳ Kasse, Ware, Heuboden und Vorschau vorher.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if ((hay > 0) != (sky == "sun") || !x.Order("mow", lawn).Ok) { p.Note("P0 Mahd bringt Heu gegen das Wetter", $"{sky} · {hay} g · {x.CanTend("mow", lawn).Message}"); continue; }  // ↳ Nur ein trockener Tag bringt Heu.
+            Drain(x);  // ↳ Weg und Schnitt abschließen.
+            if (x.F.Money != cash || Units(x) != units || x.S.Pasture!.Stored != stored + hay)  // ↳ Genau die angekündigte Menge, ohne Geld und Ware.
+                p.Note("P0 Heu aus der Mahd weicht von der Vorschau ab", $"{sky} · {stored} g + {hay} g ≠ {x.S.Pasture!.Stored} g · {cash} € → {x.F.Money} € · {units} → {Units(x)} Stück");  // ↳ Nennt Heu, Kasse und Ware.
+        }  // ↳ Ende von Schleife.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK HEU AUS DER MAHD IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach Laden gleich, Heu nur an einem trockenen Tag in der angekündigten Menge, ohne Geld und Ware");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
+    }  // ↳ Ende von Mown.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -1194,6 +1220,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Umland", () => Roam(p));  // ↳ Funde aus Talwald und Talbach erreichen das Lager, die Tageskarte verlässt die Kasse (BP-093.01).
         Step("Räucherkammer", () => Smoked(p));  // ↳ Aus frischem Fisch wird Räucherfisch, die Späne verlassen die Kasse (BP-047.13).
         Step("Landkarte", () => Survey(p));  // ↳ Funde aus einem Gebiet der Gegend erreichen das Lager ohne Kosten (BP-012.01).
+        Step("Heu aus der Mahd", () => Mown(p));  // ↳ Heu aus der eigenen Mahd erreicht den Heuboden ohne Geld (BP-052.05).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.

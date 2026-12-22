@@ -774,6 +774,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "water" or "harvest" or "weed"=>V.Order(step.Tool,V.By(step.Site)!.At),  // ↳ Für "water" or "harvest" or… gilt V.Order(step.Tool,V.By(step.Site)!.At)
             "rest"=>V.Finish(),  // ↳ Für "rest" gilt V.Finish()
             "coop"=>Care(),  // ↳ Für "coop" gilt Care()
+            "hive"=>V.Beekeeping(step.Site,"bee_feed"),  // ↳ Am Bienenstand mit knappem Vorrat gibt die Probe Winterfutter (BP-052.01).
             "shop" when step.Stage==StartStage.Stock=>V.Ship(Sale()),  // ↳ Für "shop" gilt V.Ship(Sale())
             "shop" when step.Stage==StartStage.Pickup=>V.CollectGoods(),  // ↳ Für "shop" gilt V.CollectGoods()
             "shop" when step.Item!=""=>V.Checkout(V.QuoteBasket([new(step.Item,step.Units)])),  // ↳ Für "shop" gilt V.Checkout(V.QuoteBasket([new(step.Item…
