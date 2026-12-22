@@ -102,11 +102,11 @@ public partial class Hud  // ↳ Ergänzt Hud um die Ausstattung des Hühnerstal
             bool soaked=i==0&&litter is {Soaked:true},dirty=dung>=Flock.SoilLimit;  // ↳ Nur Feld 1 liegt unter der Tränke
             Box(x,524,128,88,soaked||dirty?new("5a3a26"):Slate,10);  // ↳ Dunkles Feld, bei Nässe oder Schmutz bräunlich
             T($"Feld {i+1}",x+12,548,104,16,Milk);  // ↳ Ruft T auf
-            T(litter==null?"leer":Valley.ShowGrams(dung)+" Kot",x+12,573,104,15,Sub);  // ↳ Ausscheidungen auf diesem Feld
+            T(litter==null?"leer":Measures.Weight(dung)+" Kot",x+12,573,104,15,Sub);  // ↳ Ausscheidungen auf diesem Feld, ruhig abgerundet (BP-105.06)
             T(i>0?(dirty?"verschmutzt":"trocken"):litter==null?"unter der Tränke":litter.Wet==0?"Tränke · trocken":litter.Wet==1?"Tränke · 1 Nacht nass":$"Tränke · {litter.Wet} Nächte nass",  // ↳ Feld 1 zählt die nassen Nächte
                 x+12,596,110,14,soaked||dirty?Ochre:Sub);  // ↳ Übergibt Lage, Größe und Farbe
         }  // ↳ Ende von Zählschleife
-        T($"Mist {Valley.ShowGrams(litter?.Manure??0)}   ·   je Feld 1 kg Stroh",876,640,531,16,Sub);  // ↳ Gesammelter Mist und Strohmenge
+        T($"Mist {Measures.Weight(litter?.Manure??0)}   ·   je Feld 1 kg Stroh",876,640,531,16,Sub);  // ↳ Gesammelter Mist ruhig abgerundet und Strohmenge; Futtermengen bleiben grammgenau.
         Hint("Nasse oder verschmutzte Einstreu senkt das Wohlbefinden. Nur das nasse Feld zu erneuern kostet ein Viertel.",877,664,528,Sub,16,21);  // ↳ Erklärt Wirkung und Preis
         Button(876,712,257,49,$"Einstreuen   ·   {Euro.Show(Flock.BedPrice)}",()=>Work("care","bed"),blocked:Check("care","bed"),primary:lead=="Einstreuen",dark:true,size:17,  // ↳ Bietet „Einstreuen“ als Aktion an
             control:"Einstreuen",advice:"Ersetzt das Stroh aller vier Felder. Die alte Einstreu kommt auf den Mist.");  // ↳ Übergibt die Kennung und die Erklärung

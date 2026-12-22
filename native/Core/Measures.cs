@@ -41,6 +41,9 @@ public static class Measures  // ↳ Definiert die Klasse Measures
             .ToString("#,##0."+new string('#',digits),German);  // ↳ Ergänzt die Argumente von decimal.Round(value,digits…
     }  // ↳ Ende von Number
     public static string Show(decimal value,Unit unit)=>Number(value,unit)+" "+Scale(unit).Suffix;  // ↳ Show liefert Number(value,unit)+" "+Scale(unit).Suffix
+    // Gewicht ruhig lesbar (BP-105.06): unter einem Kilogramm in zehn Gramm, darüber in hundert Gramm. Abgerundet,
+    // damit eine Anzeige nie mehr verspricht als vorhanden ist. Bienenstand, Weidetiere und Hühnerstall schreiben so.
+    public static string Weight(long grams)=>grams==0?"0 kg":Math.Abs(grams)<1000?$"{grams/10*10} g":Show(grams/100/10m,Unit.Kilogram);  // ↳ Etwa 370 g, 2,1 kg und 1.234,5 kg statt drei Nachkommastellen.
     public static bool TryRead(string input,Unit unit,out decimal amount){  // ↳ Definiert TryRead mit Rückgabetyp bool
         amount=0;  // ↳ Setzt amount auf 0
         var s=input.Trim().Replace('.',',');  // ↳ Initialisiert s mit input.Trim().Replace('.',',')

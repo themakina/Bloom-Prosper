@@ -134,7 +134,8 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         int day0=v.F.Day;int stored=p.Stored;  // ↳ Mahdheu über die Schnittstelle des Gräser-Pakets.
         Check(v.StoreHay(3000,"Mahd")==Math.Min(3000,p.Loft-stored)&&p.Hay[^1].Origin=="Mahd"&&p.Hay[^1].Day==day0,"Heu aus der Mahd");  // ↳ Eigene Partie mit Herkunft und Tag.
         v=CheckedReload(v,Check);  // ↳ Auch mit der Mahdpartie gültig.
-        Console.WriteLine($"OK Weidetiere · Weide vor Heu, {need} g Tagesbedarf, Heuboden 120 kg, Mahdheu, Weidemist, 21 Nächte gesund, Heu verfüttert {v.S.Pasture!.HayFed} g");  // ↳ Teilergebnis.
+        Check(Pasture.Weight(0)=="0 kg"&&Pasture.Weight(420)=="420 g"&&Pasture.Weight(37_850)=="37,8 kg"&&Pasture.Weight(1_234_567)=="1.234,5 kg"&&Pasture.Weight(Pasture.CompostGrams)=="4 kg","Gewicht ruhig und abgerundet");  // ↳ Dieselbe Schreibweise wie im Bienenstand, nie mehr als vorhanden (BP-105.06).
+        Console.WriteLine($"OK Weidetiere · Weide vor Heu, {need} g Tagesbedarf, Heuboden 120 kg, Mahdheu, Weidemist, 21 Nächte gesund, Heu verfüttert {v.S.Pasture!.HayFed} g, Gewichte auf 10 g und 100 g abgerundet");  // ↳ Teilergebnis.
     }  // ↳ Ende von Grazing
 
     // BP-052.04 · Heu hält 42 Tage. Danach zählt es nicht mehr zum Vorrat und geht beim Aussortieren auf den Misthaufen.
