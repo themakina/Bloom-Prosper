@@ -268,6 +268,7 @@ docs/Weitental2/Tests31/Betriebsplanung-Linux.txt	Referenz	Prüfprotokoll und Me
 docs/Weitental2/Tests31/Betriebsprognose-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Betriebsregeln-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Betriebsuebersicht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bewerbungen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bodenarten-Weltmenue-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bodenfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1861,6 +1862,7 @@ native/TalCore/NeighbourBid.cs	Quelle	Hofsimulation	Kern	BP-085 BP-065	Quelltext
 native/TalCore/NeighbourFarms.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065 BP-066	Quelltext	–
 native/TalCore/NeighbourRivals.cs	Quelle	Hofsimulation	Kern	BP-086 BP-066 BP-065	Quelltext	–
 native/TalCore/Neighbourhood.cs	Quelle	Hofsimulation	Kern	BP-058 BP-080	Quelltext	–
+native/TalCore/Newcomers.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/Nursery.cs	Quelle	Hofsimulation	Kern	BP-018 BP-065	Quelltext	–
 native/TalCore/Opportunities.cs	Quelle	Hofsimulation	Kern	BP-137	Quelltext	–
 native/TalCore/Orchard.cs	Quelle	Hofsimulation	Kern	BP-034	Quelltext	–
