@@ -1680,7 +1680,7 @@ PROBE_TYPES.update(Freundschaftkern="Kern", Freundschaftspiel="Spiel")  # ↳ Tr
 EVIDENCE.update(Freundschaftkern="Begegnung, Vorschau für Hingehen gleich der späteren Antwort ohne Buchung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
 # BP-100.04 und BP-136.01: Mausblick mit Fadenkreuz in der Ego-Ansicht. Seit Paket 12 der Bedienung prüft die Probe auch F1 und das Hinweisband für Einsteiger, der Clientbeleg stammt aus diesem Lauf.
-LOG.update(Egomaus="Bedienung-Ego-Hilfe-Linux")  # ↳ Lauf mit dem Mausblick und der Hilfe in der Ego-Ansicht.
+LOG.update(Egomaus="Sammlung21-Linux")  # ↳ Lauf mit dem Mausblick und der Hilfe in der Ego-Ansicht.
 PROBE_TYPES.update(Egomaus="Spiel")  # ↳ Reine Bedienung im Client, der Kern bleibt unberührt.
 EVIDENCE.update(Egomaus="Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster, Kameramenü mit Schalter im Fensterprofil, unveränderter Spielstand, F1 mit eigenem Thema und Hinweisband für Einsteiger mit Rat statt Anleitung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
@@ -1925,7 +1925,7 @@ EVIDENCE.update(Tierwertungkern="Vier Wertungen am Ende des Katalogs mit je drei
 # BP-052.05: Heu aus der eigenen Mahd. Mit Offenstall kommt gemähtes Gras an trockenen Tagen als Heu auf den Heuboden, Regen,
 # Schnee und ein voller Heuboden lassen es als Mulch liegen. Weidekern und Weidespiel ziehen mit auf diesen Lauf, weil StoreHay
 # jetzt die Zahl der Heupartien begrenzt und die Spielprobe am Offenstall vor der Tränke mäht.
-LOG.update(Heumahdkern="Heumahd-Linux", Heumahdspiel="Heumahd-Linux", Weidekern="Heumahd-Linux", Weidespiel="Heumahd-Linux")  # ↳ Mahd, Heuboden und Offenstall aus demselben Lauf.
+LOG.update(Heumahdkern="Sammlung21-Linux", Heumahdspiel="Sammlung21-Linux", Weidekern="Sammlung21-Linux", Weidespiel="Sammlung21-Linux")  # ↳ Mahd, Heuboden und Offenstall aus demselben Lauf.
 PROBE_TYPES.update(Heumahdkern="Kern", Heumahdspiel="Spiel")  # ↳ Trennt Menge, Mulch, Wetter und Preisschutz im Kern von der Bedienung über die Leiste.
 EVIDENCE.update(Heumahdkern="5,2 kg Heu von neun vollen Wiesenmetern an einem trockenen Tag über den regulären Mähauftrag, Standort der Vegetationskarte und Pinselvorschau mit derselben Menge, Gras im Heu fehlt dem Mulch, Regen und voller Heuboden lassen Mulch, bei knappem Platz bleibt der Rest liegen, Morgennebel trocknet, ohne Offenstall alter Wortlaut und alte Mulchregel, höchstens 256 Heupartien mit Zusammenfassen der beiden ältesten, Preisschutz mit drei Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach Laden gleich, Heu nur an trockenen Tagen in der angekündigten Menge ohne Geld und Ware",  # ↳ Umfang der Kernprobe.
                 Heumahdspiel="Mährechteck über Mehr und Rasen mähen mit Hinweis auf das Heu in zwei Zeilen, Rückmeldung mit etwa 5,2 kg Heu, die Figur mäht, der Heuboden wächst um dieselbe Menge, Esc beendet das Werkzeug, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
@@ -1942,32 +1942,38 @@ EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, 
 
 # Spiellogik beim Durchspielen, Paket 4: „Heute am Hof“, Ruhefenster, Fenster und Weltmenü warnen vor einem Bienenvolk, dessen
 # Vorrat mit der Tracht des Tages nicht für die Nacht reicht, Winterfutter geht dann auch mit Honig (BP-052.01, BP-136.10).
-LOG.update(Imkereikern="Spiellogik4-Linux", Imkereispiel="Spiellogik4-Linux")  # ↳ Bienenhunger in Kern und Client aus einem Lauf.
-EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz, Warnung vor knappem Futter in Heute am Hof mit Tracht des Tages und Notfütterung trotz Honig im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik4-Linux.
-EVIDENCE.update(Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage, knappes Futter über Heute am Hof und Ruhefenster bis zur Gabe")  # ↳ Ergänzt den Nachweis aus Spiellogik4-Linux.
+LOG.update(Imkereikern="Sammlung21-Linux", Imkereispiel="Sammlung21-Linux")  # ↳ Bienenhunger in Kern und Client aus einem Lauf.
+EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz, Warnung vor knappem Futter in Heute am Hof mit Tracht des Tages und Notfütterung trotz Honig im Linux-Kern")  # ↳ Ergänzt den Nachweis um Paket 4 der Spiellogik.
+EVIDENCE.update(Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage, knappes Futter über Heute am Hof und Ruhefenster bis zur Gabe")  # ↳ Ergänzt den Nachweis um Paket 4 der Spiellogik.
 
 # Spiellogik beim Durchspielen, Paket 5: Morgenrunde, Pflegeweg der Tagesplanung und Flächengießen lassen das Wasser, das den
 # Tränken der Offenställe für die Nacht fehlt, im Brunnen (BP-052.02, BP-024.02, BP-042.02).
-LOG.update(Weidekern="Spiellogik5-Linux", Weidespiel="Spiellogik5-Linux")  # ↳ Tränkenwasser der Morgenrunde in Kern und Client aus einem Lauf.
-EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz, Morgenrunde, Ideen und Flächengießen lassen das Tränkenwasser im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
-EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe, Morgenrunde und Flächengießen mit leerer Tränke im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
+LOG.update(Weidekern="Sammlung21-Linux", Weidespiel="Sammlung21-Linux")  # ↳ Tränkenwasser der Morgenrunde in Kern und Client aus einem Lauf.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz, Morgenrunde, Ideen und Flächengießen lassen das Tränkenwasser im Linux-Kern")  # ↳ Ergänzt den Nachweis um Paket 5 der Spiellogik.
+EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe, Morgenrunde und Flächengießen mit leerer Tränke im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis um Paket 5 der Spiellogik.
 
 # Spiellogik beim Durchspielen, Paket 6: Die Siebentageprognose rechnet Vorauszahlung, Nachzahlung und Zuschläge des Finanzamts
 # an ihrem Abend ein wie die Hofkasse (BP-071.10, BP-071.08, BP-131.01).
-LOG.update(Steuerkern="Spiellogik6-Linux", Steuerspiel="Spiellogik6-Linux")  # ↳ Steuern in der Kassenprognose in Kern und Client aus einem Lauf.
-EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
-EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
+LOG.update(Steuerkern="Sammlung21-Linux", Steuerspiel="Sammlung21-Linux")  # ↳ Steuern in der Kassenprognose in Kern und Client aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose im Linux-Kern")  # ↳ Ergänzt den Nachweis um Paket 6 der Spiellogik.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis um Paket 6 der Spiellogik.
 
 # Spiellogik beim Durchspielen, Paket 7: „Heute am Hof“ nennt Steuern ohne Deckung und die Frist der Steuererklärung und
 # öffnet die Seite Steuern der Hofkasse (BP-071.10, BP-136.10).
-LOG.update(Steuerkern="Spiellogik7-Linux", Steuerspiel="Spiellogik7-Linux")  # ↳ Steuern in Heute am Hof in Kern und Client aus einem Lauf.
-EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
-EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
+LOG.update(Steuerkern="Sammlung21-Linux", Steuerspiel="Sammlung21-Linux")  # ↳ Steuern in Heute am Hof in Kern und Client aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis um Paket 7 der Spiellogik.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis um Paket 7 der Spiellogik.
 
 # BP-105.05, BP-105.06 und BP-010.01: Seitenfenster enden höchstens 90 Punkte unter ihrem untersten Inhalt, die Regelprüfung
 # meldet sonst „Leerer Fensterboden“. Das Beetfenster nennt die Bodenreserve auch unter Glas und bei Regen.
-LOG.update(Schalterspiel="Fensteroptik7-Linux", Lesbarspiel="Fensteroptik7-Linux")  # ↳ Bindet Regel- und Lesbarkeitsprobe an den Lauf mit der neuen Regel.
+LOG.update(Schalterspiel="Sammlung21-Linux", Lesbarspiel="Sammlung21-Linux")  # ↳ Bindet Regel- und Lesbarkeitsprobe an den Lauf mit der neuen Regel.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die Bodenreserve unter Glas und bei Regen.
+
+# Sammellandung 21: Mit der Ego-Ansicht aus Paket 12 der Bedienung erklärt F1 vierzehn Fenster und die Ego-Ansicht.
+# Kern und Client der Fensterhilfe stehen darum auf dem Sammellauf 21, die Läufe der Landkarte und der Bedienung
+# sind parallel.
+LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Linux")  # ↳ Fensterhilfe mit Landkarte und Ego-Ansicht aus einem Lauf.
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
