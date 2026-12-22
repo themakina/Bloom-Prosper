@@ -214,7 +214,7 @@ native/Tal/KitchenPlanChecks.cs	Clienttest	BP-070 BP-034 BP-065 BP-068 BP-071	6	
 native/Tal/KitchenPlanWindow.cs	Client	BP-070	3	–
 native/Tal/KitchenWindow.cs	Client	BP-070	3	–
 native/Tal/Knowledge.cs	Client	BP-136 BP-138	9	–
-native/Tal/LandMap.cs	Client	BP-012 BP-093 BP-105	29	–
+native/Tal/LandMap.cs	Client	BP-012 BP-093 BP-105	32	–
 native/Tal/LandMapChecks.cs	Clienttest	BP-012 BP-093 BP-105	4	–
 native/Tal/Landscape.cs	Client	BP-101 BP-011 BP-021	57	–
 native/Tal/Lanes.cs	Client	BP-015 BP-101 BP-103	31	–
@@ -584,7 +584,7 @@ native/TalCore/Reconciliation.cs	Kern	BP-083 BP-085 BP-058	7	–
 native/TalCore/Recycling.cs	Kern	BP-041 BP-048 BP-066	34	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RegionHistory.cs	Kern	BP-093 BP-090 BP-094 BP-137	12	–
-native/TalCore/Relics.cs	Kern	BP-012 BP-093	27	–
+native/TalCore/Relics.cs	Kern	BP-012 BP-093	31	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088 BP-066	13	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	15	–

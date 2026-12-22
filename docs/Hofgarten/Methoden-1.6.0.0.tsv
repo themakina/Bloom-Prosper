@@ -2043,35 +2043,38 @@ geändert	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	native/Tal/Kit
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Readings()	native/Tal/Knowledge.cs	Tal.Hud.Readings()	24	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	74	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Knowledge(GuidanceOptions)	native/Tal/Knowledge.cs	Tal.Hud.Knowledge(GuidanceOptions)	80	–	BP-136 BP-138	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.OpenLandMap(Tract ?,bool)	26	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandSuggest()	33	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.ClampLand(Tract,int)	45	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandTractAt(Rect2,Vector2,Tract,int)	47	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.ZoomLand(InputEventMouseButton)	53	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandScale(int)	62	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandNext(Landform,int)	64	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandBearing(Tract)	69	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandRing(Tract)	71	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandGrid(int)	77	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandTint(TractView)	89	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandMap()	95	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandCanvas(int,( TractView View , Color Tint ) [  ])	113	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandCanvas(int,( TractView View , Color Tint ) [  ]).Corner(int)	117	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandCanvas(int,( TractView View , Color Tint ) [  ]).Area(Tract)	135	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandSight(Vector2,float)	145	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandRelic(Vector2,float,bool)	150	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandHover(TractView)	156	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandControls(int)	163	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandControls(int).Move(int,int)	164	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandControls(int).Edge(int,int)	165	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandLegend()	186	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandLegend().Chip(Color,string,bool,bool,bool)	188	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandChoice(TractView)	206	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandBoxes(int,int)	255	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.RarityTint(Rarity)	257	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandFinds()	259	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandChip(Relic,float,float,float)	279	–	BP-012 BP-093 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandRelicTip(Relic,bool)	286	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.OpenLandMap(Tract ?,bool)	28	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandSuggest()	35	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.ClampLand(Tract,int)	47	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandTractAt(Rect2,Vector2,Tract,int)	49	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.ZoomLand(InputEventMouseButton)	55	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandScale(int)	64	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandNext(Landform,int)	66	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandBearing(Tract)	71	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandRing(Tract)	73	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandGrid(int)	79	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandTint(TractView)	91	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandMap()	97	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandCanvas(int,( TractView View , Color Tint ) [  ])	115	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandCanvas(int,( TractView View , Color Tint ) [  ]).Corner(int)	119	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandCanvas(int,( TractView View , Color Tint ) [  ]).Area(Tract)	137	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandSight(Vector2,float)	147	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandRelic(Vector2,float,bool)	152	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandHover(TractView)	158	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandControls(int)	165	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandControls(int).Move(int,int)	166	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandControls(int).Edge(int,int)	167	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandLegend()	188	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandLegend().Chip(Color,string,bool,bool,bool)	190	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandChoice(TractView)	208	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandBoxes(int,int)	257	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.RarityTint(Rarity)	259	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandShelf(int)	261	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandShelves	262	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandFinds()	265	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandSetTip(RelicSet,int,int)	294	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandChip(Relic,float,float,float)	300	–	BP-012 BP-093 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/LandMap.cs	Tal.Hud.LandRelicTip(Relic,bool)	307	–	BP-012 BP-093 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/LandMapChecks.cs	Tal.Main.LandMapChecks()	12	–	BP-012 BP-093 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/LandMapChecks.cs	Tal.Main.LandMapChecks().Fits(string,int,float,string,bool)	18	–	BP-012 BP-093 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/LandMapChecks.cs	Tal.Main.LandMapChecks().Lines(string,int,float,int,string)	21	–	BP-012 BP-093 BP-105	Fachvergleich offen
@@ -7734,33 +7737,37 @@ neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.RegionFound()	83	–	BP-0
 neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.RegionDue(string,int)	86	–	BP-093 BP-090 BP-094 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.Discover(OutskirtsBook,string)	89	–	BP-093 BP-090 BP-094 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.RegionLines(Func < int , int >)	97	–	BP-093 BP-090 BP-094 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.RelicSet.ctor(string,string,bool)	19	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relic.ctor(string,string,Rarity,string,string,string,string)	22	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.RelicSite.ctor(string,string,string [  ],string [  ],string [  ],string)	25	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Find(string)	95	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Set(string)	96	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.In(RelicSet)	97	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Collections	99	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.RarityName(Rarity)	101	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Odds(int)	103	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.SiteAt(uint,Tract)	105	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Relics.SiteName(uint,Tract,RelicSite)	112	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.HasRelic(string)	118	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicCount	119	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.SetsComplete	121	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.PackSize	123	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.TractDusk	125	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.LookoutRange	127	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.Stride	129	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.TractWalk(Tract,Cell)	131	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.TractMinutes(Tract,Cell)	132	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicSiteIn(Tract)	135	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicBoxes(Tract)	137	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicOpen(Tract)	143	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicRoll(Tract,int,int)	146	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicIn(Tract,int,RelicSite,Func < string , bool >)	150	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.SearchRelics(Tract,SurveyBook)	165	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/Relics.cs	Tal.Valley.ValidRelics(SurveyBook)	188	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.RelicSet.ctor(string,string,bool)	20	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relic.ctor(string,string,Rarity,string,string,string,string)	23	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.RelicSite.ctor(string,string,string [  ],string [  ],string [  ],string [  ],string [  ])	27	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Find(string)	207	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Set(string)	208	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.In(RelicSet)	209	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Collections	211	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.RarityName(Rarity)	213	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Odds(int)	215	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.SiteAt(uint,Tract)	219	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.SiteAt(uint,Tract,int)	221	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.SiteName(uint,Tract,RelicSite)	232	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.SiteStory(uint,Tract,RelicSite)	238	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.LitterAt(RelicSite,uint)	240	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Relics.Pick(string [  ],uint,Tract,int)	241	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.HasRelic(string)	247	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicCount	248	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.SetsComplete	250	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.PackSize	252	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.TractDusk	254	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.LookoutRange	256	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.Stride	258	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.TractWalk(Tract,Cell)	260	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.TractMinutes(Tract,Cell)	261	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicSiteIn(Tract)	264	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicBoxes(Tract)	266	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicOpen(Tract)	272	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicRoll(Tract,int,int)	275	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.RelicIn(Tract,int,RelicSite,Func < string , bool >)	279	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.SearchRelics(Tract,SurveyBook)	294	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/Relics.cs	Tal.Valley.ValidRelics(SurveyBook)	317	–	BP-012 BP-093	Fachvergleich offen
 geändert	native/TalCore/RepeatedRoutes.cs	Tal.Valley.SendPlan(int,Manifest)	native/TalCore/RepeatedRoutes.cs	Tal.Valley.SendPlan(int,Manifest)	57	–	BP-024 BP-042	Fachvergleich offen
 geändert	native/TalCore/Requests.cs	Tal.Valley.RequestQuote(bool)	native/TalCore/Requests.cs	Tal.Valley.RequestQuote(bool)	36	–	BP-067 BP-088 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/Requests.cs	Tal.Valley.RequestTerms.ctor(int,string,string,int,int,int,bool,decimal,decimal ?)	27	–	BP-067 BP-088 BP-066	Fachvergleich offen
@@ -10461,16 +10468,16 @@ neu	–	–	native/TalTests/ReleaseSaveTests.cs	ReleaseSaveTests.Check(bool,stri
 neu	–	–	native/TalTests/ReleaseSaveTests.cs	ReleaseSaveTests.World(byte [  ])	16	–	BP-111 BP-025	Fachvergleich offen
 neu	–	–	native/TalTests/ReleaseSaveTests.cs	ReleaseSaveTests.Drain(Valley)	23	–	BP-111 BP-025	Fachvergleich offen
 neu	–	–	native/TalTests/ReleaseSaveTests.cs	ReleaseSaveTests.Run()	28	–	BP-111 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Check(bool,string)	11	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Reload(Valley)	12	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Goods(Valley)	13	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Sites(Valley,int)	15	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Predict(Valley,Tract)	18	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Book(Valley)	29	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Give(Valley,Tract ?,paramsstring [  ])	31	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Latest(Valley,Tract)	48	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Run()	50	–	BP-012 BP-093	Fachvergleich offen
-neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Run().Precious(int)	90	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Check(bool,string)	12	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Reload(Valley)	13	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Goods(Valley)	14	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Sites(Valley,int)	16	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Predict(Valley,Tract)	19	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Book(Valley)	30	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Give(Valley,Tract ?,paramsstring [  ])	32	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Latest(Valley,Tract)	49	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Run()	51	–	BP-012 BP-093	Fachvergleich offen
+neu	–	–	native/TalTests/RelicTests.cs	Tal.RelicTests.Run().Precious(int)	100	–	BP-012 BP-093	Fachvergleich offen
 geändert	native/TalTests/RequestTests.cs	RequestTests.RecurringTrade()	native/TalTests/RequestTests.cs	RequestTests.RecurringTrade()	42	–	BP-067	Fachvergleich offen
 geändert	native/TalTests/RequestTests.cs	RequestTests.Run()	native/TalTests/RequestTests.cs	RequestTests.Run()	67	–	BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/RivalTests.cs	Tal.RivalTests.Check(bool,string)	12	–	BP-086 BP-066	Fachvergleich offen
