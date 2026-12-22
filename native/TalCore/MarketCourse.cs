@@ -92,7 +92,6 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
 
 public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
 {  // ↳ Beginn von Valley
-    static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsches Komma für Prozente und Index.
     // Die Börse läuft, wenn der Hof sie hat und nicht angehalten ist.
     public bool MarketOn=>S.Tape is {Paused:false};  // ↳ Grundlage für Anzeige, Talboten und Tagesentscheidung.
     public MarketTape? Tape=>S.Tape;  // ↳ Lesezugriff für Fenster und Proben.
