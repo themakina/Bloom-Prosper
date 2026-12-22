@@ -68,6 +68,8 @@ Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Frag
 
 **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
 
+> **In Entwicklung auf main** · Zeigst du an der Gießkanne auf **Nach Bedarf**, **Voll gießen**, **Exakt bis Bedarf** oder **Liter je Beet**, erklärt ein Hinweis die Gabe. Wie der Regler rundet und welche Teilmengen das Mengenfeld annimmt, zeigt der Hinweis des Felds. **Wasserbuch**, **Pflanzenbuch** und **Blattbild** öffnest du über Verweise mit Pfeil ↗.
+
 Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
 Klicke auf eine wachsende Pflanze. **Gießen** plant die fehlende Menge wie im Rechtsklickmenü. Ist die Kanne für eine andere Arbeit reserviert, prüfe [Gießauftrag und Restbedarf](#vergebene-beete-pflegen). Die Schaltfläche ist hervorgehoben, wenn die Pflanze Wasser braucht und genug bereitsteht. Im **Pflanzenrat** kannst du die Dosis selbst wählen oder fragen „Warum hängt meine Tomate?“ und „Wann habe ich zuletzt gegossen?“. Mit **Pflanze ansehen** kommst du bis ans Beet. Störende Scheiben und Rahmen geben beim Heranzoomen die Sicht frei.

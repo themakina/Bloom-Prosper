@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Ruhigere Fenster für Garten und Gießen
+
+[Spielcode 26ac5a42e1f0](https://github.com/themakina/Bloom-Prosper/commit/26ac5a42e1f029d198dc268400275cbb8664b6650d73ecb934a8c7c5ef560ee0) · [Prüfstand f42b7073c1c1](https://github.com/themakina/Bloom-Prosper/commit/f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736) · [Vollständiger Prüflauf unter Linux](Tests31/Gartenfenster-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gartenfenster-Linux.txt 'Ruhigere Fenster für Garten und Gießen: Gießkanne erklärt ihre vier Gießmengen beim Zeigen, Wasserbuch, Pflanzenbuch, Blattbild, Hofatlas und Standort als Verweise, Maße mit Malzeichen ohne Umbruch, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Punkt der Fertig-Liste „Die Fenster für Garten und Gießen sind sehr dicht beschrieben“ (BP-105.05) und lesbare Maße (BP-105.06).
+
+- **Gießkanne.** `OK RUHIGE FENSTER` öffnet die Gießkanne. **Nach Bedarf**, **Voll gießen**, **Exakt bis Bedarf** und **Liter je Beet** nennen beim Zeigen ihre Gabe, etwa „Gießt genau bis zum Bedarf, auf 0,01 l genau. Das spart Wasser.“ Der Hinweis des Reglers **Ziel ab** nennt die Rundung auf ganze Liter, der des Mengenfelds die Teilmengen. Die grünen Fußzeilen darunter entfallen, eine ungültige Menge steht weiter rot im Fenster. Platten sind nur **Morgenrunde planen** oder **Gartenroute prüfen** und **Punkte wählen**. Das **Wasserbuch** ist wie am Brunnen ein Verweis.
+- **Beet und Obstbaum.** `OK BLATTBILD` prüft im Beetfenster **Pflanzenbuch** und **Blattbild** als Verweise, `OK OBSTGLÄSER 3D` am Granatapfelbaum **Sorten im Hofatlas** und **Krone & Standort**. Ziele, Hinweise und Klickflächen bleiben gleich.
+- **Maß ohne Umbruch.** `OK LESBARKEIT` hält „2 × 2 m.“ als ein Wort zusammen, „3 ×“ hängt an seiner Zahl. Reicht die Breite bis zum Malzeichen, beginnt das ganze Maß in „Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.“ die zweite Zeile. Auch eine Kurzangabe trennt vor „4 × 3 m“. Vorher brach der Hinweis unter **Beete anlegen** bei 1280 × 720 zwischen „2 ×“ und „2 m.“ um.
+- **Gegenproben.** Ohne die Änderungen scheitern die Proben an „Gießmengen erklären sich beim Zeigen“, „Maß mit Malzeichen in einem Wort“, „Blattbild Secondary und Pflanzenbuch Secondary im Beetfenster als Verweise“ und „Hofatlas Secondary und Standort Secondary am Obstbaum als Verweise“. Steht nur das Wasserbuch wieder als Platte im Fenster, scheitert die Probe an „Gießkanne mit Platten Morgenrunde planen, Pflegepunkte, Wasserbuch“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1343 OK-Zeilen. Gegenüber dem Lauf der Sammellandung 8 stehen dieselben OK-Zeilen im Protokoll. Erweitert sind `OK RUHIGE FENSTER`, `OK BLATTBILD`, `OK OBSTGLÄSER 3D` und `OK LESBARKEIT`, sonst weichen nur gemessene Zeiten ab.
+
 ## Sammellandung 8 mit Weltmarkt, KI-Spielleitung, Dauerlauf, Ego-Ansicht und Kohlpause
 
 [Spielcode 8876bc23c58d](https://github.com/themakina/Bloom-Prosper/commit/8876bc23c58db5fe754cc9af94c50f379ced6f438834bd560a783cbe1f0cbbb2) · [Prüfstand 220fc68dbbfc](https://github.com/themakina/Bloom-Prosper/commit/220fc68dbbfca496338fae2506d001d03c959226db8b832cbde724414971ba53) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung8-Linux.txt)

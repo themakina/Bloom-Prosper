@@ -1750,6 +1750,12 @@ LOG.update(Kohlpausezonenkern="Sammlung8-Linux")  # ↳ Bindet die Kernprobe an 
 PROBE_TYPES.update(Kohlpausezonenkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kohlpausezonenkern="Brokkoli über eine gespeicherte Zone auf ein Beet mit und ein Beet ohne Kohlpause gesät, Meldung nennt nur das Beet mit Pause, Abzug nur dort, Laden.")  # ↳ Beschreibt die belegte Wirkung.
 
+# BP-105.05 und BP-105.06: Ruhigere Fenster für Garten und Gießen. Die Gießkanne erklärt ihre vier Gießmengen beim Zeigen,
+# Wege in andere Fenster sind Verweise, Maße mit Malzeichen brechen nicht um. Die Lesbarkeitsprobe prüft das Maß mit.
+LOG.update(Gartenfensterspiel="Gartenfenster-Linux", Lesbarspiel="Gartenfenster-Linux")  # ↳ Bindet die neuen Fensterproben und die erweiterte Lesbarkeitsprobe an den Lauf.
+PROBE_TYPES.update(Gartenfensterspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Gartenfensterspiel="Gießkanne mit Erklärung je Gießmenge beim Zeigen, Rundung und Teilmengen im Hinweis von Regler und Mengenfeld, nur Morgenrunde oder Gartenroute und Punkte wählen als Platten, Wasserbuch als Verweis. Pflanzenbuch und Blattbild im Beetfenster, Sorten im Hofatlas und Krone & Standort am Obstbaum als Verweise. Gegenproben ohne Änderung scheitern, im Linux-Client ohne Bildausgabe", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
