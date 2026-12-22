@@ -918,25 +918,26 @@ neu	–	–	native/Tal/Daylight.cs	Tal.WorldView.GoldenLight.get	13	–	BP-103	F
 neu	–	–	native/Tal/Daylight.cs	Tal.WorldView.GoldenLight.set	13	–	BP-103	Fachvergleich offen
 geändert	native/Tal/Daylight.cs	Tal.WorldView.ApplyVisuals(VisualSettings)	native/Tal/Daylight.cs	Tal.WorldView.ApplyVisuals(VisualSettings)	23	–	BP-103	Fachvergleich offen
 geändert	native/Tal/Daylight.cs	Tal.WorldView.Illuminate(Valley,float,float)	native/Tal/Daylight.cs	Tal.WorldView.Illuminate(Valley,float,float)	98	–	BP-103	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Paragraph(string,float,float,float,Color,int,int,int)	native/Tal/DecisionGuide.cs	Tal.Hud.Paragraph(string,float,float,float,Color,int,int,int)	13	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectState(Site)	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectState(Site)	20	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Investment()	native/Tal/DecisionGuide.cs	Tal.Hud.Investment()	31	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.CurrentCosts(string)	native/Tal/DecisionGuide.cs	Tal.Hud.CurrentCosts(string)	42	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Projection(string)	native/Tal/DecisionGuide.cs	Tal.Hud.Projection(string)	79	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ChainCosts()	72	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.DecisionCard(Opportunity)	native/Tal/DecisionGuide.cs	Tal.Hud.DecisionCard(Opportunity)	226	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-geändert	native/Tal/DecisionGuide.cs	Tal.Hud.AdviceBoard(GuidanceOptions)	native/Tal/DecisionGuide.cs	Tal.Hud.AdviceBoard(GuidanceOptions)	256	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ExpenseEntry()	127	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.AfterPurchase.get	141	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.AfterPurchase.set	141	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShowExpense(decimal,string)	142	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ExpenseWindow()	147	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShowObjectAdvice(Site)	179	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectAdvice()	184	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectAdvice().Go(Action)	197	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShedAdvice(Site)	209	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShedAdvice(Site).Item(int,string,decimal,string,string ?,string)	213	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShedAdvice(Site).OpenRoom(int)	222	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.GuideOutcome	12	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Paragraph(string,float,float,float,Color,int,int,int)	native/Tal/DecisionGuide.cs	Tal.Hud.Paragraph(string,float,float,float,Color,int,int,int)	14	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectState(Site)	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectState(Site)	21	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Investment()	native/Tal/DecisionGuide.cs	Tal.Hud.Investment()	32	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.CurrentCosts(string)	native/Tal/DecisionGuide.cs	Tal.Hud.CurrentCosts(string)	43	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Projection(string)	native/Tal/DecisionGuide.cs	Tal.Hud.Projection(string)	80	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ChainCosts()	73	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.DecisionCard(Opportunity)	native/Tal/DecisionGuide.cs	Tal.Hud.DecisionCard(Opportunity)	227	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+geändert	native/Tal/DecisionGuide.cs	Tal.Hud.AdviceBoard(GuidanceOptions)	native/Tal/DecisionGuide.cs	Tal.Hud.AdviceBoard(GuidanceOptions)	257	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ExpenseEntry()	128	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.AfterPurchase.get	142	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.AfterPurchase.set	142	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShowExpense(decimal,string)	143	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ExpenseWindow()	148	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShowObjectAdvice(Site)	180	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectAdvice()	185	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ObjectAdvice().Go(Action)	198	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShedAdvice(Site)	210	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShedAdvice(Site).Item(int,string,decimal,string,string ?,string)	214	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ShedAdvice(Site).OpenRoom(int)	223	–	BP-136 BP-138 BP-043 BP-018 BP-021	Fachvergleich offen
 geändert	native/Tal/DetailReturn.cs	Tal.Hud.ReturnButton(int,int)	native/Tal/DetailReturn.cs	Tal.Hud.ReturnButton(int,int)	8	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/DetailReturn.cs	Tal.Hud.FromRecipe(Action)	native/Tal/DetailReturn.cs	Tal.Hud.FromRecipe(Action)	12	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/DetailReturn.cs	Tal.Hud.FromFreight(Action)	native/Tal/DetailReturn.cs	Tal.Hud.FromFreight(Action)	34	–	BP-136 BP-138	Fachvergleich offen
@@ -1758,16 +1759,16 @@ geändert	native/Tal/GuideSheet.cs	Tal.Hud.GoToTopic(string)	native/Tal/GuideShe
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideInput(InputEvent)	native/Tal/GuideSheet.cs	Tal.Hud.GuideInput(InputEvent)	93	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.Advice()	native/Tal/GuideSheet.cs	Tal.Hud.Advice()	157	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.ShortContext(string)	native/Tal/GuideSheet.cs	Tal.Hud.ShortContext(string)	180	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	199	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	200	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.Dressing(string)	179	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon().Strip(float,float,string,Action,string,int)	206	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	273	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	374	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	429	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.ToolHelp(string)	297	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	457	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	465	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.HelpRows(string)	373	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon().Strip(float,float,string,Action,string,int)	207	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	274	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	375	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	430	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.ToolHelp(string)	298	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	458	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	466	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.HelpRows(string)	374	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/HallChecks.cs	Tal.Main.PressObject(Cell,float)	native/Tal/HallChecks.cs	Tal.Main.PressObject(Cell,float)	37	–	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/HallChecks.cs	Tal.Hud.TownBoardFits()	8	–	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/HallChecks.cs	Tal.Hud.DisableNameProbe()	11	–	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	Fachvergleich offen
@@ -2921,8 +2922,10 @@ geändert	native/Tal/ResponseChecks.cs	Tal.Main.ResponseChecks()	native/Tal/Resp
 geändert	native/Tal/ResponseChecks.cs	Tal.Main.ResponseChecks().Ask()	native/Tal/ResponseChecks.cs	Tal.Main.ResponseChecks().Ask()	70	–	BP-117 BP-032 BP-081	Fachvergleich offen
 neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.CareWarning(int,int)	32	–	BP-056	Fachvergleich offen
 neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.HiveWarning(int)	36	–	BP-056	Fachvergleich offen
-neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.ShortHive	40	–	BP-056	Fachvergleich offen
-geändert	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	74	–	BP-056	Fachvergleich offen
+neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.RestInfo.get	39	–	BP-056	Fachvergleich offen
+neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.RestInfo.set	39	–	BP-056	Fachvergleich offen
+neu	–	–	native/Tal/RestWindow.cs	Tal.Hud.ShortHive	41	–	BP-056	Fachvergleich offen
+geändert	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	75	–	BP-056	Fachvergleich offen
 geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	29	–	BP-103 BP-101	Fachvergleich offen
 geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	79	–	BP-103 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.OverRun(Transform3D)	70	–	BP-103 BP-101	Fachvergleich offen
@@ -4831,30 +4834,32 @@ neu	–	–	native/TalCore/CashForecast.cs	Tal.WeekCheck.ctor(int,int,decimal,de
 neu	–	–	native/TalCore/CashForecast.cs	Tal.WeekCheck.Verdict	53	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
 neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.RipeDay(Tile)	64	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
 neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WageDue(Worker,int)	66	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.MarketWorth(Dictionary < string , int >,string,int,int)	76	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Recover(decimal,refdecimal,refdecimal)	85	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdWait.ctor(int,int,int,decimal,int,int,string)	92	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdLife(Lot,Dictionary < int , NightQuote > [  ],int)	93	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.LimitWornCooling(Dictionary < int , NightQuote > [  ],int)	107	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdStock(Dictionary < int , NightQuote > [  ],int)	119	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingOutlook(int,decimal,outbool)	133	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterWages(decimal,int)	150	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingRisk(Dictionary < int , NightQuote > [  ],List < ForecastDay >,decimal,decimal)	155	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastPickups()	168	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Forecast(int)	184	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterExpense(decimal)	185	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal)	186	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal,outDictionary < int , NightQuote > [  ])	187	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Pieces(int)	246	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ShortFollows(MoneyForecast)	248	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.BedCount(int)	254	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainForecast(MoneyForecast)	256	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.NoteForecast()	289	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastHistory	297	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastChecks()	299	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WeekChecks()	311	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainCheck(ForecastCheck)	318	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.SoundForecasts(CostBook,int)	331	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WagesOn(int)	76	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoverOn(int)	78	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.MarketWorth(Dictionary < string , int >,string,int,int)	81	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Recover(decimal,refdecimal,refdecimal)	90	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdWait.ctor(int,int,int,decimal,int,int,string)	97	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdLife(Lot,Dictionary < int , NightQuote > [  ],int)	98	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.LimitWornCooling(Dictionary < int , NightQuote > [  ],int)	112	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ColdStock(Dictionary < int , NightQuote > [  ],int)	124	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingOutlook(int,decimal,outbool)	138	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterWages(decimal,int)	155	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CoolingRisk(Dictionary < int , NightQuote > [  ],List < ForecastDay >,decimal,decimal)	160	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastPickups()	173	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Forecast(int)	189	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.AfterExpense(decimal)	190	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal)	191	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.CashPlan(int,decimal,outDictionary < int , NightQuote > [  ])	192	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Pieces(int)	249	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ShortFollows(MoneyForecast)	251	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.BedCount(int)	257	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainForecast(MoneyForecast)	259	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.NoteForecast()	292	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastHistory	300	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastChecks()	302	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WeekChecks()	314	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainCheck(ForecastCheck)	321	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.SoundForecasts(CostBook,int)	334	–	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-043	Fachvergleich offen
 neu	–	–	native/TalCore/ChairFinish.cs	Tal.ParasolStyle.ctor(ParasolPattern,int,int)	8	–	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/ChairFinish.cs	Tal.ParasolStyle.Rotation.get	10	–	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/ChairFinish.cs	Tal.ParasolStyle.Rotation.init	10	–	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046 BP-103	Fachvergleich offen
@@ -5177,8 +5182,10 @@ neu	–	–	native/TalCore/CoopGear.cs	Tal.Valley.DoGear(TaskOrder,Flock)	149	�
 neu	–	–	native/TalCore/CoopGear.cs	Tal.Valley.GearNight(Flock,bool,bool)	229	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/TalCore/CoopGear.cs	Tal.Valley.HatchNest(Flock,bool)	251	–	BP-050 BP-051 BP-053	Fachvergleich offen
 neu	–	–	native/TalCore/CoopGear.cs	Tal.Valley.ValidGear(Flock)	269	–	BP-050 BP-051 BP-053	Fachvergleich offen
-geändert	native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	70	–	BP-137 BP-136	Fachvergleich offen
-neu	–	–	native/TalCore/Counsel.cs	Tal.Valley.WaterHint(int)	55	–	BP-137 BP-136	Fachvergleich offen
+geändert	native/TalCore/Counsel.cs	Tal.Valley.Spending(decimal)	native/TalCore/Counsel.cs	Tal.Valley.Spending(decimal)	54	–	BP-137 BP-136	Fachvergleich offen
+neu	–	–	native/TalCore/Counsel.cs	Tal.Valley.BoundCash	53	–	BP-137 BP-136	Fachvergleich offen
+geändert	native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	74	–	BP-137 BP-136	Fachvergleich offen
+neu	–	–	native/TalCore/Counsel.cs	Tal.Valley.WaterHint(int)	59	–	BP-137 BP-136	Fachvergleich offen
 neu	–	–	native/TalCore/CrewWork.cs	Tal.DutyView.ctor(StaffTask ?,int,string,StaffTask ?,string)	6	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
 neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ctor(string,int,string,int,string)	7	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
 neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Kept.get	9	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
@@ -8355,22 +8362,24 @@ neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxOpen	153	–	BP-071 BP-072 BP-
 neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxTonight	155	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxDueOn(int)	159	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.NextPrepayDay	163	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxStep()	167	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxDeadline(TaxYear)	181	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxLate(TaxYear)	182	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.FlatVatIn(decimal,TaxTariff)	184	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxRuleBlock(bool)	186	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.SetTaxRule(bool)	193	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.Assess(TaxYear,decimal,TaxTariff,bool)	207	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxReturn()	221	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxReturnBlock()	223	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.FileTaxReturn(TaxNotice)	228	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.ProposeTaxTariff(TaxTariff,string)	238	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.YearRow(TaxBook,int)	248	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxNote(string,BulletinKind)	256	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxEvening()	264	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.AddDue(TaxBook,TaxDue)	332	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.ClaimName(TaxClaim)	338	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.RateOn(int)	166	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.NightBill(decimal)	172	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxStep()	187	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxDeadline(TaxYear)	202	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxLate(TaxYear)	203	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.FlatVatIn(decimal,TaxTariff)	205	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxRuleBlock(bool)	207	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.SetTaxRule(bool)	214	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.Assess(TaxYear,decimal,TaxTariff,bool)	228	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxReturn()	242	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxReturnBlock()	244	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.FileTaxReturn(TaxNotice)	249	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.ProposeTaxTariff(TaxTariff,string)	259	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.YearRow(TaxBook,int)	269	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxNote(string,BulletinKind)	277	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.TaxEvening()	285	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.AddDue(TaxBook,TaxDue)	353	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/Taxes.cs	Tal.Valley.ClaimName(TaxClaim)	359	–	BP-071 BP-072 BP-069 BP-122 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/Terrain.cs	Tal.EarthPlan.Stroke.get	69	–	BP-013	Fachvergleich offen
 neu	–	–	native/TalCore/Terrain.cs	Tal.EarthPlan.Stroke.init	69	–	BP-013	Fachvergleich offen
 neu	–	–	native/TalCore/Terrain.cs	Tal.EarthPlan.ValidStroke()	70	–	BP-013	Fachvergleich offen
@@ -10779,20 +10788,24 @@ neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Good(Result)	13	–	BP-071 
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Refused(Result,string,string)	14	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Reject(Valley,string)	15	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Until(Valley,int)	19	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Reload(Valley)	20	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Booked(Valley,string,bool)	22	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Noted(Valley,string)	24	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Logged(Valley,string)	25	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Year(Valley,int)	26	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Sample(int,decimal,decimal,decimal,decimal)	28	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Run()	31	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Tariff()	42	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Notice()	62	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Years()	93	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Outlook()	205	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.DayLine()	252	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Manipulated()	279	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
-neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Farm()	314	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Work(Valley,Result)	20	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Reload(Valley)	24	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Booked(Valley,string,bool)	26	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Noted(Valley,string)	28	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Logged(Valley,string)	29	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Year(Valley,int)	30	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Sample(int,decimal,decimal,decimal,decimal)	32	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Run()	35	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Tariff()	48	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Notice()	68	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Years()	99	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Outlook()	211	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.DayLine()	258	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Budget()	286	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Budget().Hint(Valley,decimal)	290	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Evening()	307	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Manipulated()	354	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
+neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Farm()	389	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 geändert	native/TalTests/TerrainTests.cs	TerrainTests.Run()	native/TalTests/TerrainTests.cs	TerrainTests.Run()	48	–	BP-013	Fachvergleich offen
 neu	–	–	native/TalTests/TerrainTests.cs	TerrainTests.BrushStroke()	17	–	BP-013	Fachvergleich offen
 neu	–	–	native/TalTests/ToolTierTests.cs	ToolTierTests.Check(bool,string)	10	–	BP-023 BP-065 BP-025	Fachvergleich offen
