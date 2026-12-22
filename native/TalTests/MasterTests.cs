@@ -184,17 +184,19 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
     }  // ↳ Ende von MasterTampering
 
     // Meisterbrief (BP-094.15): spielt Höfe mit eingeschalteter Geschichte durchgehend und meldet die Briefe des Dorfrats
-    // zum Ende jedes Jahres der Geschichte samt Punkten je Bedingung. Die Messhöfe nehmen nicht an der Dorfschau teil,
-    // deshalb nennt die Zeile auch, wie viele Höfe mit einer Medaille bestanden hätten.
+    // zum Ende jedes Jahres der Geschichte samt Punkten je Bedingung. Jede Spielweise läuft einmal ohne und einmal mit
+    // Dorfschau, bei der der Hof am Schautag je Klasse seine beste Charge einreicht. Ohne Dorfschau nennt die Zeile auch,
+    // wie viele Höfe mit einer Medaille bestanden hätten.
     public static void MeasureMaster(int worlds,int days){  // ↳ Grundlage für die Schwellen in MasterBook.
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(worlds);  // ↳ Mindestens eine Welt.
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(days);  // ↳ Mindestens ein Tag.
-        foreach(var (variant,grow,expand,careless) in new[]{("Wachstum",true,true,false),("Grundhof",false,false,false),("Nachlässig",false,false,true)}){  // ↳ Hof mit Ausbau, ohne Ausbau und mit nachlässiger Pflege.
+        foreach(var (way,grow,expand,careless) in new[]{("Wachstum",true,true,false),("Grundhof",false,false,false),("Nachlässig",false,false,true)})  // ↳ Hof mit Ausbau, ohne Ausbau und mit nachlässiger Pflege.
+        foreach(bool show in new[]{false,true}){string variant=show?way+" mit Dorfschau":way;  // ↳ Erst ohne, dann mit Dorfschau.
             int passed=0,medal=0,exams=0;  // ↳ Bestandene Prüfungen, mit einer Medaille bestanden, geprüfte Höfe.
             for(int w=0;w<worlds;w++){  // ↳ Jede Welt.
                 uint seed=unchecked(263u+2654435761u*(uint)w);  // ↳ Dieselbe Weltfolge wie die Balanceprobe.
                 Valley? farm=null;  // ↳ Gespielter Hof.
-                BalanceTrials.Play(seed,days,8,v=>{v.BeginStory();farm=v;},expand:expand,careless:careless,grow:grow);  // ↳ Durchgehend mit Talgeschichte und Vorgabe Ausgewogen.
+                BalanceTrials.Play(seed,days,8,v=>{v.BeginStory();farm=v;},expand:expand,careless:careless,grow:grow,show:show);  // ↳ Durchgehend mit Talgeschichte und Vorgabe Ausgewogen.
                 var f=farm!;var m=f.MasterStanding();  // ↳ Heutiger Stand.
                 var exam=f.MasterTrials.FirstOrDefault(t=>t.Year==MasterBook.ExamYear);  // ↳ Die erste Prüfung, falls schon geschrieben.
                 if(exam!=null){exams++;if(exam.Points>=MasterBook.Pass)passed++;else if(exam.Points+1>=MasterBook.Pass&&exam.Parts[2]==0)medal++;}  // ↳ Zählt Ausgang und knappe Fälle.

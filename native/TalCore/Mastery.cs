@@ -42,9 +42,9 @@ public sealed record MasterStanding(MasterPart[] Parts)  // ↳ Ergebnis der Aus
 public static class MasterBook  // ↳ Feste Schwellen, Namen und Prüfregeln des Meisterbriefs.
 {  // ↳ Beginn von MasterBook
     public const int Pass=7,Max=12,PerYear=4;  // ↳ Verdient ab 7 von 12 Punkten, vier Kapitel oder Jahreszeiten je Jahr.
-    // Schwellen nach der Messung mit drei Spielweisen über drei Jahre (Tal.Tests --meisterbrief-messung 6 185): Ein Hof mit
-    // Ausbau kommt in der ersten Prüfung auf 6 Punkte und besteht mit einer Medaille der Dorfschau knapp, ein Hof ohne
-    // Ausbau kommt auf 4, ein nachlässiger auf 2 Punkte. Die Messhöfe nehmen nicht an der Dorfschau teil.
+    // Schwellen nach der Messung mit drei Spielweisen über drei Jahre, je ohne und mit Dorfschau (Tal.Tests
+    // --meisterbrief-messung 6 185): In der ersten Prüfung kommt ein Hof mit Ausbau auf 6 Punkte, mit Dorfschau auf 8 bis
+    // 10 und besteht. Ein Hof ohne Ausbau kommt auf 4, mit Dorfschau auf 6, ein nachlässiger auf 2 oder 3 Punkte.
     public const int RankOne=60,RankTwo=110;  // ↳ Ränge Angesehener Betrieb und Musterhof.
     public const int PleaOne=18,PleaTwo=27;  // ↳ Die Hälfte und drei Viertel der 36 Anliegen.
     public const decimal ResultOne=2000m,ResultTwo=4000m;  // ↳ Jahresergebnis der letzten vier Jahreszeiten in Euro.

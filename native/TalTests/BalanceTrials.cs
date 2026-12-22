@@ -35,9 +35,10 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
 
     // expand: the player also buys the cheapest adjacent parcel whenever 40 € stay in the till afterwards.
     // careless: the player waters only every second day and never weeds or feeds the beds.
-    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false,bool glass=false,bool allowParts=false)=>  // ↳ Erhält Schnittstelle und Vorgaben des bisherigen Versuchs.
-        Simulate(seed,days,maxBeds,setup,expand,careless,world,grow,glass,allowParts,null);  // ↳ Die bisherigen Ausgaben erhalten keine zusätzlichen Messungen.
-    static Pace Simulate(uint seed,int days,int maxBeds,Action<Valley>? setup,bool expand,bool careless,int world,bool grow,bool glass,bool allowParts,TrialBook? meter){  // ↳ Alle Varianten folgen denselben Ausbauentscheidungen.
+    // show: Am Schautag reicht der Hof vor dem Verkauf je Schauklasse seine beste Charge ein (Messung des Meisterbriefs, BP-094.15).
+    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false,bool glass=false,bool allowParts=false,bool show=false)=>  // ↳ Erhält Schnittstelle und Vorgaben des bisherigen Versuchs.
+        Simulate(seed,days,maxBeds,setup,expand,careless,world,grow,glass,allowParts,null,show);  // ↳ Die bisherigen Ausgaben erhalten keine zusätzlichen Messungen.
+    static Pace Simulate(uint seed,int days,int maxBeds,Action<Valley>? setup,bool expand,bool careless,int world,bool grow,bool glass,bool allowParts,TrialBook? meter,bool show=false){  // ↳ Alle Varianten folgen denselben Ausbauentscheidungen.
         grow|=glass;expand|=grow;  // ↳ Ausbau schließt Wachstum und den Kauf angrenzender Parzellen ein.
         var v=meter?.World??Valley.Create(seed);  // ↳ Der Bilanzlauf verwendet eine eigene geladene Kopie jedes Startstands.
         setup?.Invoke(v);  // ↳ Setzt Play fort
@@ -153,6 +154,9 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
                 for(int i=0;i<houses.Count&&v.F.Day==day;i++)Tend(v.By(houses[i])!.At,houses[i],i,any);  // ↳ Berücksichtigt den Tageswechsel auch unter Glas.
             }  // ↳ Ende von Zählschleife
             if(meter!=null&&v.F.Day==day&&meter.Rule!=null)meter.Decide(days,Try);  // ↳ Erst nach der Pflege vor der täglichen Marktrunde vergleichen.
+            if(show&&v.F.Day==day&&v.ShowToday)foreach(var c in ShowBook.Classes)  // ↳ Am Schautag jede Klasse einmal, bevor die Ware verkauft wird.
+                foreach(var lot in v.S.Lots.Where(l=>c.Items.Contains(l.K)).OrderByDescending(l=>l.Q).ToArray())  // ↳ Chargen der Klasse, beste Güte zuerst.
+                    if(v.EnterShow(c.Key,lot.Id).Ok)break;  // ↳ Ein Stück je Klasse, abgelehnte Chargen überspringen.
             foreach(var lot in v.S.Lots.ToArray()){  // ↳ Verarbeitet jedes lot aus v.S.Lots.ToArray()
                 if(meter!=null&&v.F.Day!=day)break;  // ↳ Nur Ware aus der noch aktuellen Tagesplanung anbieten.
                 if(meter?.Rule is "wege" or "kontrolle"&&meter.Bundle(lot,Try))continue;  // ↳ Die kombinierte Regel und die Kontrolle bündeln gleiche Ware auf dem Marktweg.
