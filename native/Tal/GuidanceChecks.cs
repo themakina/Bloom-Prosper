@@ -124,7 +124,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
         foreach(var (key,info) in Explanation.All)  // ↳ Alle Anleitungen aus Wegweiser.psv.
             Must(Ui.HelpRows(info.Steps)<=Hud.HelpStepRows&&Ui.HelpRows(info.Risk)<=Hud.HelpRiskRows,"Anleitung zu lang "+key);  // ↳ Schritte höchstens fünf, Folgen höchstens vier Zeilen.
-        string[] own=["story","events","friends","boerse","rivals","umland"];  // ↳ Fenster seit 1.6, deren Hilfethema wie das Fenster heißt (BP-136.01).
+        string[] own=["story","events","friends","boerse","rivals","umland","karte"];  // ↳ Fenster seit 1.6, deren Hilfethema wie das Fenster heißt (BP-136.01), zuletzt die Landkarte (BP-012.01).
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
             LoadWorld(world);Open("");yield return 0;  // ↳ Ruft LoadWorld mit world auf
@@ -163,8 +163,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(string issue in Ui.FaceIssues)GD.Print("PRÜFEN ",issue);  // ↳ Nennt jeden Befund vor dem Abbruch.
         Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen.
-        Must(windows==own.Length*2,"Fenster mit eigenem Hilfethema");  // ↳ Jedes der sechs Fenster auf beiden Höfen.
-        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland öffnet das Thema des Fensters · ",  // ↳ Nennt die geprüften Fenster.
+        Must(windows==own.Length*2,"Fenster mit eigenem Hilfethema");  // ↳ Jedes der sieben Fenster auf beiden Höfen.
+        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland und Landkarte öffnet das Thema des Fensters · ",  // ↳ Nennt die geprüften Fenster.
             windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen");  // ↳ Neustart und Schaugarten.
     }  // ↳ Ende von FullHelp
 }  // ↳ Ende von Main

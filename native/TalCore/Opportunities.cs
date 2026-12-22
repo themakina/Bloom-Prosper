@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }  // ↳ Definiert die Aufzählung GuideArea
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,  // ↳ Definiert die Aufzählung Destination
     Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise,  // ↳ Ziele der Möglichkeiten und der Hilfe, jeweils ein Fenster oder Werkzeug.
-    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts }  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
+    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts, ShowLandMap }  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01), zuletzt die Landkarte (BP-012.01).
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -188,6 +188,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("umland",business,"Streifzug ins Umland","Wanderweg am Grundstücksrand",  // ↳ Eintrag zum Umland (BP-093.01).
             "Je nach Ort und Jahreszeit sammelst oder angelst du. Jeden Ort besuchst du einmal am Tag, die Funde kommen mit Güte und Frist ins Lager.",  // ↳ Was ein Streifzug bringt.
             "","Umland öffnen",Destination.ShowOutskirts);  // ↳ Sperrgründe nennt das Fenster je Ort.
+        yield return new("karte",business,"Gegend erkunden","Gebiete hinter dem Hofrand",  // ↳ Eintrag zur Landkarte (BP-012.01), anders benannt als der Treffer „Landkarte“ der Hofsuche.
+            "Rings um den Hof liegt die Gegend im Nebel. Jeder Gang deckt ein Gebiet am Rand des Bekannten auf, mit Landschaft, Flurnamen, Funden und manchmal einem Ort.",  // ↳ Was das Erkunden bringt.
+            "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

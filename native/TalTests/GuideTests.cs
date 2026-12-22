@@ -168,11 +168,12 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Console.WriteLine($"OK HOFPOST MARKT · Hof 4711 · 12 Nächte ohne Spielzug · {total} Meldungen zu einzelnen Waren, {fresh} neu zu eigener Ware, {heard.Count} gelesen im Verlauf · "+  // ↳ Zählt die Meldungen des Laufs.
             "Saat, Beetplan, Beet, Lager, Obstbaum, heute und 14 Tage zurück · gleiche Meldung mit eigener Saat neu · Tagesnachfrage · Laden");  // ↳ Nennt die geprüften Regeln.
     }  // ↳ Ende von MarketPost
-    // BP-136.01 · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland haben je ein Hilfethema mit eigenem Ziel.
+    // BP-136.01 · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland haben je ein Hilfethema mit eigenem Ziel,
+    // seit BP-012.01 auch die Landkarte.
     // Vorher öffnete F1 in diesen Fenstern die allgemeine Hilfe. Talgeschichte und Dorfkalender nennen eine fehlende Voraussetzung.
     public static void WindowHelp(){  // ↳ Auch einzeln mit --fensterhilfe.
-        string[] keys=["story","events","friends","boerse","rivals","umland"];  // ↳ Hilfethemen, gleichnamig mit ihren Fenstern.
-        Destination[] goals=[Destination.ShowStory,Destination.ShowCalendar,Destination.ShowFriends,Destination.ShowExchange,Destination.ShowRivals,Destination.ShowOutskirts];  // ↳ Je Thema ein eigenes Ziel.
+        string[] keys=["story","events","friends","boerse","rivals","umland","karte"];  // ↳ Hilfethemen, gleichnamig mit ihren Fenstern, zuletzt die Landkarte.
+        Destination[] goals=[Destination.ShowStory,Destination.ShowCalendar,Destination.ShowFriends,Destination.ShowExchange,Destination.ShowRivals,Destination.ShowOutskirts,Destination.ShowLandMap];  // ↳ Je Thema ein eigenes Ziel.
         static Opportunity Get(Valley v,string key)=>v.Possibilities().Single(e=>e.Key==key);  // ↳ Eintrag nach heutigem Stand des Hofs.
         var old=Valley.Create(263);var fresh=Valley.NewFarm(263);fresh.BeginStory();  // ↳ Ältere Ortsanlage ohne Dorfplatz und Geschichte, dazu ein neuer Hof wie im Spiel.
         byte[] before=ValleyStore.Encode(fresh);  // ↳ Stand vor dem Lesen.
@@ -185,7 +186,7 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(ValleyStore.Encode(fresh).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
         var told=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Schaugarten029.bloomtal")));told.BeginStory();  // ↳ Laufender Hof aus einem früheren Spielstand.
         Check(!Get(told,"story").Ready&&told.Finish().Ok&&told.StoryOpened==1&&Get(told,"story").Ready,"Kapitel 1 gibt den Eintrag frei");  // ↳ Am nächsten Morgen ist die Talgeschichte offen.
-        Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland je mit Hilfethema und eigenem Ziel · "+  // ↳ Nennt die geprüften Fenster.
+        Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland und Landkarte je mit Hilfethema und eigenem Ziel · "+  // ↳ Nennt die geprüften Fenster.
             "Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz · Lesen ändert den Hof nicht");  // ↳ Voraussetzungen und Nur-Lesen.
     }  // ↳ Ende von WindowHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
