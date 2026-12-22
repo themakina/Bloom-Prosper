@@ -85,7 +85,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var saved=ValleyStore.Encode(farm);  // ↳ Vor jeder Aktion gilt derselbe gültige Ausgangszustand.
         var entries=ResourceRegister.Entries(Valley.Library,Valley.Content);  // ↳ Bestimmt die Prüfliste aus den tatsächlichen Karten.
         int actions=0;  // ↳ Zählt erst nach dem Wechsel zum passenden Ziel.
-        foreach(var entry in entries.Where(e=>e.Level==8||e.Id=="tier.ziege")){  // ↳ Eine reine Katalogkarte bildet die Gegenprobe.
+        foreach(var entry in entries.Where(e=>e.Level==8||e.Id=="tier.rind")){  // ↳ Eine reine Katalogkarte bildet die Gegenprobe, seit den Weidetieren (BP-052.02) das Rind statt der Ziege.
             LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Verhindert Übernahmen aus dem vorherigen Entwurf.
             Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet die normale Spielansicht aus dem Handel.
             Hit("Alle Kataloge");yield return 0;  // ↳ Sucht auch Karten ohne ausführbare Spielmechanik.
