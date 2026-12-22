@@ -214,8 +214,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
             Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
         }else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
-        Button(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Bietet „Hofkasse“ als Aktion an
-        Button(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Bietet „Haushalte“ als Aktion an
+        // Wege zu Hofkasse und Haushalten sind Verweise ↗ wie im übrigen Hofbuch, keine Platten (BP-105.05).
+        LinkButton(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Verweis zur Hofkasse.
+        LinkButton(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Verweis zu den Haushalten im Dorf.
         switch(chronicleTab){  // ↳ Wählt den Fall für chronicleTab
             case 1:ChronicleList();break;  // ↳ Behandelt den Wert 1
             case 2:YearBook(book);break;  // ↳ Behandelt den Wert 2

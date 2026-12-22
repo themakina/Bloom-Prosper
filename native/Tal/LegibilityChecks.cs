@@ -103,7 +103,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
 
 public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeiger.
 {  // ↳ Beginn von Hud
-    internal float TextWidth(string text,int size)=>Body.GetStringSize(text,fontSize:size).X;  // ↳ Breite mit der Schrift der Fließtexte.
+    internal float TextWidth(string text,int size,bool serif=false)=>(serif?display:Body).GetStringSize(text,fontSize:size).X;  // ↳ Breite mit der Schrift der Fließtexte, mit serif in der Schrift der Namen wie bei T.
     internal (string first,string? rest) BriefWrap(string text,float w,int size)=>Wrapped(text,w,size);  // ↳ Umbruch der Kurzangaben im Hinweis.
     internal string ContextFallback()=>Explanation.All[ContextTopic()].Steps.Split(". ")[0]+".";  // ↳ Derselbe Satz wie der letzte Fall von FallbackTip.
     internal void OpenFlyout(string page,bool view){CloseList();OpenList(page);mapView=view;}  // ↳ Öffnet Mehr oder Karte, bei der Karte wahlweise die Ansicht.

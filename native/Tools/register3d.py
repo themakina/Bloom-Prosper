@@ -1841,6 +1841,13 @@ EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubte
 EVIDENCE.update(Fertigkeitskern="Katalog mit allen Arbeiten an Offenstall und Bienenstand und Streifzügen im Fach ihres Orts, Wachstum durch eigene Arbeit, Talwald und Talbach mit Tempo ohne Teichkunde, Kniffe, Hausrezepte, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden")  # ↳ Ergänzt die Erfahrung im Umland.
 EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung")  # ↳ Ergänzt die Umkehrprobe der Anlagen.
 
+# BP-105.04 bis BP-105.06, BP-036.04 und BP-052.01: Ruhige Fensterköpfe und Verweise mit Wegrichtung. Die Regel „Platte in der Kopfzeile“ gilt auch im Seitenfenster,
+# Verweise zeigen ↗ hinüber und ← zurück, Handelssorten stehen ungekürzt im Fachmarkt, Imkerei und Freunde im Dorf mit richtigen und kurzen Zeilen.
+LOG.update(Schalterspiel="Fensteroptik2-Linux", Fensteroptikspiel="Fensteroptik2-Linux", Handelssortenspiel="Fensteroptik2-Linux", Imkereispiel="Fensteroptik2-Linux", Freundschaftspiel="Fensteroptik2-Linux")  # ↳ Bindet Regel-, Fenster-, Fachmarkt-, Imkerei- und Freundschaftsproben an den Lauf mit Paket 2.
+EVIDENCE.update(Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen, jede Sorte mit Kultur und Sortennamen ungekürzt in der Artikelliste des Fachmarkts im Linux-Client ohne Bildausgabe",  # ↳ Ergänzt die Artikelliste.
+                Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage",  # ↳ Ergänzt die Einzahl.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl und kurze Platzhalter auf Stufe Fremd im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Ergänzt die Platzhalter.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
