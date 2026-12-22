@@ -9,6 +9,8 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // BP-093.03 · Reiter „Geschichte“: die Orte aus der Geschichte der Region, entdeckte mit Tag, Eigentum, Zustand
 // und Text, offene nur mit Ziel und Jahreszeit. Einstieg auch über die Hofpost. Entdeckt wird nur im Kern beim Streifzug.
 // BP-093.04 · Drei Orte: Talwald, Talbach und Talhang stehen kompakt untereinander, die Geschichte hat elf Zeilen.
+// BP-012.01 · Unten führt „Landkarte“ zu den Gebieten rings um den Hof. Ein Gang dorthin ist derselbe Streifzug, er
+// beginnt am Hofrand in Richtung des Gebiets. Das Fenster nennt ihn, und dort steht ein eigenes Schild.
 public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Umland.
 {  // ↳ Beginn von Hud
     // Der laufende Streifzug der Hofperson oder null. Der Gang beginnt mit dem Weg zum Wanderweg.
@@ -41,8 +43,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     // Öffnet das Fenster auf dem Reiter „Orte“ oder „Geschichte“. Wegweiser, Hofsuche, Rezept und Hofpost nutzen diesen Weg.
     void OpenOutskirts(bool lore=false){loreTab=lore;loreKey="";App.Open("umland");}  // ↳ Jeder Einstieg beginnt mit einer klaren Seite.
     void OutskirtsPanel(){  // ↳ Zeichnet das Seitenfenster.
-        var job=Foraying;var going=job==null?null:Outskirts.Place(job.K);  // ↳ Laufender Gang und sein Ort.
-        Side("Wanderweg   /   Umland","Streifzug ins Umland",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
+        var job=Foraying;var going=job==null?null:Outskirts.Place(job.K);var area=job==null?null:Tract.FromKey(job.K);  // ↳ Laufender Gang, sein Ort oder sein Gebiet der Landkarte.
+        Side("Wanderweg   /   Umland","Streifzug ins Umland",652);  // ↳ Rahmen mit Titel und Schließen, unten Platz für den Verweis zur Landkarte, endet über der Werkzeugleiste.
         var found=V.RegionFound();  // ↳ Entdeckte Orte der Geschichte der Region (BP-093.03).
         TabButton(Left,222,169,34,"Orte",()=>loreTab=false,!loreTab,size:15,control:"Umland Orte",advice:"Talwald, Talbach und Talhang mit den Funden dieser Jahreszeit.");  // ↳ Erster Reiter, linke Hälfte.
         TabButton(Left+178,222,169,34,RegionTab(found.Count),()=>{loreTab=true;loreKey="";},loreTab,size:15,control:"Umland Geschichte",  // ↳ Zweiter Reiter mit Zähler, rechte Hälfte.
@@ -50,6 +52,9 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         if(going!=null){  // ↳ Die Hofperson ist unterwegs.
             T(V.Roaming?$"Unterwegs {going.There}":"Unterwegs zum Wanderweg",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
             T(V.ForayBack is {} back?$"Zurück am Wanderweg gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":$"Danach {going.Minutes} Min. {going.There}",Left,300,Span,15,Fade);  // ↳ Rückkehr oder Dauer.
+        }else if(area!=null&&job!=null){  // ↳ Gang in ein Gebiet der Landkarte (BP-012.01).
+            T(V.Roaming?"Unterwegs im Gebiet":"Unterwegs zum Hofrand",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
+            T(V.ForayName(job.K)+(V.ForayBack is {} back?$"   ·   zurück gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":""),Left,300,Span,15,Fade);  // ↳ Flurname oder „Unerkundetes Gebiet“, unterwegs mit Rückkehr.
         }else if(V.Player.Jobs.Count>0&&V.Player.Jobs[0] is {Tool:"deliver"} home&&Outskirts.IsGood(home.K)){  // ↳ Heimweg mit Funden im Korb.
             T("Auf dem Heimweg",Left,274,Span,24,Ink,false,true);  // ↳ Zustand unter den Reitern.
             T("Die Funde kommen ins Lager",Left,300,Span,15,Fade);  // ↳ Wohin die Ware geht.
@@ -60,6 +65,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         DrawLine(new(Left,316),new(Left+Span,316),Line,1);  // ↳ Trennt Zustand und Orte.
         // Links mehr Platz, damit der Pfeil vor „Wanderweg zeigen“ Raum hat; die rechten Verweise beginnen bei Left+188 (BP-105.04).
         LinkButton(Left,682,180,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, links mit Pfeil, auf beiden Reitern.
+        DrawLine(new(Left,722),new(Left+Span,722),Line,1);  // ↳ Trennt die Wege des Umlands von der Landkarte (BP-012.01).
+        float map=LinkFit("Landkarte",15);  // ↳ Breite des Verweises mit Pfeil.
+        LinkButton(Left,730,map,34,"Landkarte",()=>OpenLandMap(),size:15,control:"Landkarte",advice:"Gebiete rings um den Hof erkunden. Was du noch nicht kennst, liegt im Nebel.",across:true);  // ↳ Auf beiden Reitern, ↗ hinüber in das große Fenster.
+        int seen=S.Survey?.Explored.Count??0;  // ↳ Erkundete Gebiete.
+        T(seen==0?"Weitere Gebiete im Nebel":seen==1?"1 Gebiet erkundet":$"{seen} Gebiete erkundet",Left+map+12,747,Span-map-12,15,Fade);  // ↳ Stand neben dem Verweis.
         if(loreTab){RegionPage(found);return;}  // ↳ Reiter „Geschichte“ mit eigener Liste und eigenem Verweis.
         bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
         for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],326+i*114,ref lead);  // ↳ Talwald, Talbach und Talhang untereinander.
@@ -122,25 +132,42 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     void ShowTrail(){if(V.Trailhead() is {} t){View.Focus(WorldView.Grid(t),20);View.Pitch=Math.Min(View.Pitch,.9f);}}  // ↳ Mittlere Höhe über dem Randfeld.
 
     // Wegweiser in der Welt über dem Wanderweg. Wie jedes Schild ist er nur ohne Werkzeug und ohne anderes Fenster
-    // ein Bedienelement und öffnet dann das Fenster. Unterwegs nennt er den Ort des Gangs.
+    // ein Bedienelement und öffnet dann das Fenster. Unterwegs nennt er den Ort des Gangs. Geht die Hofperson in ein
+    // Gebiet der Landkarte, steht am Ausgang ein zweites Schild mit dem Gebiet, das die Landkarte öffnet (BP-012.01).
+    // Liegen beide Schilder übereinander, bleibt nur das des laufenden Gangs.
     void TrailMark(){  // ↳ Aufruf aus Marks.
-        if(View.InCloseUp||App.Panel is "retreat" or "morning" or "route"||V.Trailhead() is not {} t)return;  // ↳ Nicht in der Nahansicht und ohne Weg.
-        var point=View.OnGround(WorldView.Grid(t)+Vector3.Up*.5f);  // ↳ Knapp über dem Boden, unter dem Namensschild der Figur.
-        if(View.Eye.IsPositionBehind(point))return;  // ↳ Hinter der Kamera nichts zeichnen.
-        var p=View.Eye.UnprojectPosition(point);  // ↳ Bildpunkt des Wegweisers.
-        string text=Foraying is {} job&&Outskirts.Place(job.K) is {} going?"Umland   ·   "+going.Short:"Umland";  // ↳ Unterwegs mit Ort.
+        if(View.InCloseUp||App.Panel is "retreat" or "morning" or "route")return;  // ↳ Nicht in der Nahansicht und nicht in Sitzplatz, Morgenrunde und Gartenroute.
+        Rect2? gate=null;  // ↳ Schild am Ausgang eines Gangs in ein Gebiet, sonst null.
+        if(Foraying is {} job&&Tract.FromKey(job.K) is {} area){  // ↳ Gang in ein Gebiet der Landkarte.
+            string name="Landkarte   ·   "+V.ForayName(job.K);  // ↳ Flurname oder „Unerkundetes Gebiet“.
+            gate=RimSign(job.Goal,name);  // ↳ Lage am Ausgang.
+            if(gate is {} r)DrawRimSign(r,name,"Wegweiser Landkarte","Ausgang zum Gebiet. Öffnet die Landkarte mit dem Ziel des Gangs.",()=>OpenLandMap(area));  // ↳ Öffnet die Karte mit dem Gebiet.
+        }  // ↳ Ende des Gangs in ein Gebiet
+        if(V.Trailhead() is not {} t)return;  // ↳ Ohne Wanderweg kein Wegweiser.
+        string text=Foraying is {} trip&&Outskirts.Place(trip.K) is {} going?"Umland   ·   "+going.Short:"Umland";  // ↳ Unterwegs mit Ort.
+        if(RimSign(t,text) is {} sign&&(gate is not {} other||!sign.Intersects(other)))  // ↳ Nur ohne Überdeckung des Schilds am Ausgang.
+            DrawRimSign(sign,text,"Wegweiser Umland","Wanderweg in den Talwald, an den Talbach und auf den Talhang. Öffnet den Streifzug ins Umland.",()=>OpenOutskirts());  // ↳ Öffnet das Fenster auf dem Reiter „Orte“.
+    }  // ↳ Ende von TrailMark
+    // Fläche eines Schilds über einem Randfeld im Bild oder null, wenn es hinter der Kamera oder unter den Leisten läge.
+    Rect2? RimSign(Cell at,string text){  // ↳ Für Wanderweg und Ausgang.
+        var point=View.OnGround(WorldView.Grid(at)+Vector3.Up*.5f);  // ↳ Knapp über dem Boden, unter dem Namensschild der Figur.
+        if(View.Eye.IsPositionBehind(point))return null;  // ↳ Hinter der Kamera nichts zeichnen.
+        var p=View.Eye.UnprojectPosition(point);  // ↳ Bildpunkt des Schilds.
         float width=Math.Max(86,24+SkyWidth(text,15));  // ↳ Breite nach Text.
-        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Nicht unter den Leisten.
-        var r=new Rect2(p.X-width/2,p.Y-15,width,30);  // ↳ Fläche des Schilds.
+        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return null;  // ↳ Nicht unter den Leisten.
+        return new Rect2(p.X-width/2,p.Y-15,width,30);  // ↳ Fläche des Schilds.
+    }  // ↳ Ende von RimSign
+    // Zeichnet ein Schild am Hofrand. Bedienbar ist es nur ohne Werkzeug und anderes Fenster.
+    void DrawRimSign(Rect2 r,string text,string id,string tip,Action open){  // ↳ Für Wanderweg und Ausgang.
         bool reach=Touch(r);  // ↳ Nur ohne Werkzeug und anderes Fenster bedienbar.
-        Box(r.Position.X,r.Position.Y,width,30,Deep,9);  // ↳ Dunkles Schild wie der Markt.
+        Box(r.Position.X,r.Position.Y,r.Size.X,30,Deep,9);  // ↳ Dunkles Schild wie der Markt.
         if(reach){  // ↳ Bedienbar wie andere Schilder.
-            Face(FaceRole.Flat,r,"Wegweiser Umland",()=>OpenOutskirts(),tip:"Wanderweg in den Talwald, an den Talbach und auf den Talhang. Öffnet den Streifzug ins Umland.",radius:9);  // ↳ Öffnet das Fenster auf dem Reiter „Orte“.
+            Face(FaceRole.Flat,r,id,open,tip:tip,radius:9);  // ↳ Öffnet das zugehörige Fenster.
             Uncover(r);  // ↳ Keine andere Fläche liegt darüber.
             if(Hot(r))Frame(r,Edge,9);  // ↳ Rahmen beim Überfahren.
         }  // ↳ Ende von Bedingung reach
-        T(text,r.Position.X+4,p.Y,width-8,15,Ochre,true);  // ↳ Beschriftung.
-    }  // ↳ Ende von TrailMark
+        T(text,r.Position.X+4,r.Position.Y+15,r.Size.X-8,15,Ochre,true);  // ↳ Beschriftung in der Mitte des Schilds.
+    }  // ↳ Ende von DrawRimSign
 
     // Gezeichnete Zeichen der Waren aus dem Umland und der drei Orte, im Stil der Fische am Teich.
     void WildIcon(string key,float x,float y,float size){  // ↳ Aufruf aus Icon.

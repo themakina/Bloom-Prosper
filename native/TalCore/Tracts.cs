@@ -88,7 +88,7 @@ public static class Countryside  // ↳ Katalog und Erzeugung ohne Spielstand.
         new("aue","Bachaue","74ad86",[["baerlauch"],["holunderbluete"],["holunderbeere"],["schlehe"]],  // ↳ Auwald am Bach.
             "Ein Bach mit Erlen und Auwald. Bärlauch im Frühling, Holunder im Sommer und Herbst, Schlehen nach dem Frost."),  // ↳ Hinweis im Fenster.
         new("weiher","Weiher","6b9cc0",[[],[],[],[]],  // ↳ Stilles Wasser, nichts zum Sammeln.
-            "Ein stiller Weiher mit Schilf. Fische und Ufer bleiben für spätere Stufen, heute gibt es hier nur etwas zu entdecken."),  // ↳ Hinweis im Fenster.
+            "Ein stiller Weiher mit Schilf. Zum Sammeln gibt es hier nichts, aber am Ufer liegt oft ein Ort zum Entdecken."),  // ↳ Hinweis im Fenster, ohne Funde.
         new("fels","Felskuppe","a8a08e",[[],[],[],["schlehe","hagebutte"]],  // ↳ Kahle Kuppe mit Hecken.
             "Kahle Kuppen mit Schlehen und Wildrosen. Erst nach dem Frost lohnt der Weg für Schlehen und Hagebutten."),  // ↳ Hinweis im Fenster.
     ];  // ↳ Ende von Landforms

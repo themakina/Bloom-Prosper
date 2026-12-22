@@ -18,7 +18,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void CloseList(){flyout="";enterList=false;menuArea=default;}  // ↳ Definiert die Aktion CloseList
     internal bool NavigationEvent(InputEvent input){  // ↳ Definiert NavigationEvent mit Rückgabetyp bool
         if(input is InputEventMouseButton {Pressed:true} wheel&&  // ↳ Liefert true, falls input is InputEventMouseButton…
-            wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown&&ZoomAtlas(wheel))return true;  // ↳ Ergänzt die Bedingung input is InputEventMouseButton…
+            wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown&&(ZoomAtlas(wheel)||ZoomLand(wheel)))return true;  // ↳ Das Rad zoomt die Minikarte oder über der offenen Landkarte deren Ausschnitt (BP-012.01).
         if(flyout=="")return false;  // ↳ Liefert false, falls flyout==""
         if(input is InputEventKey{Pressed:true,Keycode:Key.Escape}){  // ↳ Führt den Zweig aus, wenn input is InputEventKey{Pressed:true…
             CloseList();ClearCursor();QueueRedraw();return true;  // ↳ Ruft CloseList auf
@@ -78,7 +78,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
         float x=navArea.End.X/HudZoom+11;  // ↳ Initialisiert x mit navArea.End.X/HudZoom+11
         bool map=flyout=="map";  // ↳ Initialisiert map mit flyout=="map"
-        int h=map?330:502;  // ↳ Vier Einträge und eine Reiterzeile lassen die Legende unter dem Menü frei.
+        int h=map?374:502;  // ↳ Reiterzeile, vier Einträge je Reiter und drei gemeinsame. Die Schrift der Legende darunter bleibt links frei.
         int top=map?158:180;  // ↳ Initialisiert top mit je nach map entweder 158 oder 180
         var start=new Vector2(x,top)*z;  // ↳ Initialisiert start mit new Vector2(x,top)*z
         if(InPanel&&panelRect.Intersects(new(start,new Vector2(296,h)*z)))  // ↳ Setzt start.X auf den kleineren Wert aus (ScreenSize.X-303*z,panelRect.End.X+10), falls InPanel&&panelRect.Intersects(new(start…
@@ -115,6 +115,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Link("camera","Kamera","Kameramenü",()=>App.StartMenu("camera"),App.Panel=="camera","camera",  // ↳ Ruft Link auf
                     "Drehen, Neigung und Verfolgerkamera einstellen.");  // ↳ Eigene Erklärung statt des Hinweises zur Auswahl (BP-105.06).
             }  // ↳ Ende der Kartenansicht.
+            Link("map","Landkarte","Landkarte",()=>OpenLandMap(),App.Panel=="karte",help:"Gebiete rings um den Hof erkunden. Was du noch nicht kennst, liegt im Nebel.");  // ↳ Auf beiden Reitern erreichbar (BP-012.01).
             Link("shop","Fachmarkt zeigen","Fachmarkt zeigen",()=>View.ShelfView(V.Hall.Entrance),help:"Zum Eingang schauen, ohne die Figur zu bewegen.");  // ↳ Der Kartensprung ist auch mit der Tastatur erreichbar.
             Link("home","Ortsentwicklung","Ortsentwicklung",OpenSettlement,App.Panel=="settlement",help:"Wohnplätze ausweisen, die Nachfrage prüfen und Nachbarn besuchen.");  // ↳ Beide Kartenreiter führen ins Marktviertel.
         }else{  // ↳ Ende von Bedingung map
