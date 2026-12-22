@@ -1932,43 +1932,71 @@
           "results": "dd5e6b774f5a32c8121465e029a1eeda41ae723e0461aa749e3cd75b9f28d82d"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "e50f15e417b3fe4b6c70c1785894a04dc50a75c7bc6038a9ce0f69d3f9b0e461",
+      "results": "49e523b1e3761e1e0861c945e42a23bd02934657c925e723d9acc5c9c4f4980b",
+      "supplement": [
+        "Einmuendung-Belag-Linux.txt",
+        "Kuehlprognose-Hoechstdauer-Linux.txt",
+        "Wegeinmuendung-Linux.txt",
+        "Wegfelder-Vorschau-Linux.txt",
+        "Sammlung7-Linux.txt"
+      ],
+      "parallel": {
+        "Einmuendung-Belag-Linux.txt": {
+          "platform": "Linux",
+          "code": "2e0b78c10108f6f4ef316b498a3ed0f4fbc29fa4879ec9daa687fb7945c49981",
+          "results": "3a5a29af23d544e7e6a3438cd4fab0d0c7c4cb7d6ad01d31a71d92e32a9c1a8c"
+        },
+        "Kuehlprognose-Hoechstdauer-Linux.txt": {
+          "platform": "Linux",
+          "code": "2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840",
+          "results": "c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715"
+        },
+        "Wegeinmuendung-Linux.txt": {
+          "platform": "Linux",
+          "code": "448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1",
+          "results": "b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f"
+        },
+        "Wegfelder-Vorschau-Linux.txt": {
+          "platform": "Linux",
+          "code": "4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994",
+          "results": "a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413"
+        },
+        "Sammlung7-Linux.txt": {
+          "platform": "Linux",
+          "code": "9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c",
+          "results": "83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "e50f15e417b3fe4b6c70c1785894a04dc50a75c7bc6038a9ce0f69d3f9b0e461",
-  "results": "49e523b1e3761e1e0861c945e42a23bd02934657c925e723d9acc5c9c4f4980b",
+  "code": "8876bc23c58db5fe754cc9af94c50f379ced6f438834bd560a783cbe1f0cbbb2",
+  "results": "220fc68dbbfca496338fae2506d001d03c959226db8b832cbde724414971ba53",
   "supplement": [
-    "Einmuendung-Belag-Linux.txt",
-    "Kuehlprognose-Hoechstdauer-Linux.txt",
-    "Wegeinmuendung-Linux.txt",
-    "Wegfelder-Vorschau-Linux.txt",
-    "Sammlung7-Linux.txt"
+    "Dauerlauf-Seitenfenster-Linux.txt",
+    "Kohlpause-Beetumbau-Linux.txt",
+    "Kohlpause-Zone-Linux.txt",
+    "Sammlung8-Linux.txt"
   ],
   "parallel": {
-    "Einmuendung-Belag-Linux.txt": {
+    "Dauerlauf-Seitenfenster-Linux.txt": {
       "platform": "Linux",
-      "code": "2e0b78c10108f6f4ef316b498a3ed0f4fbc29fa4879ec9daa687fb7945c49981",
-      "results": "3a5a29af23d544e7e6a3438cd4fab0d0c7c4cb7d6ad01d31a71d92e32a9c1a8c"
+      "code": "06c7a6b242bf02eb4c8e0f2a4102cff377aa8858c766bd325f3e9ad06bd436d2",
+      "results": "940f5ffd85b79f56c439e6bbb3ad282b91baf19ad3007da0e75f34948c628c64"
     },
-    "Kuehlprognose-Hoechstdauer-Linux.txt": {
+    "Kohlpause-Beetumbau-Linux.txt": {
       "platform": "Linux",
-      "code": "2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840",
-      "results": "c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715"
+      "code": "3926e3bcbc1510989f95bc7940dac4e81c995da9ec4696986ba720d794770a73",
+      "results": "af8310b0fa222732f82459127f48dddf0a16ff91e79ed639994eff0658251ba9"
     },
-    "Wegeinmuendung-Linux.txt": {
+    "Kohlpause-Zone-Linux.txt": {
       "platform": "Linux",
-      "code": "448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1",
-      "results": "b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f"
-    },
-    "Wegfelder-Vorschau-Linux.txt": {
-      "platform": "Linux",
-      "code": "4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994",
-      "results": "a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413"
-    },
-    "Sammlung7-Linux.txt": {
-      "platform": "Linux",
-      "code": "9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c",
-      "results": "83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056"
+      "code": "2ec416553876fe52e5a190ac2ff8c4c0bc6ff7829e9af0a04e9f1004ea952ca2",
+      "results": "d35a944c2b903b6bfd68dc497b2be1422515d62d4bbad60d746ffbb2b749db9a"
     }
   }
 }
