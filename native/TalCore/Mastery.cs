@@ -59,6 +59,28 @@ public static class MasterBook  // ↳ Feste Schwellen, Namen und Prüfregeln de
         "Prüfung nach dem dritten Jahr der Talgeschichte, danach jedes Jahr wieder.",  // ↳ Ausgewogen
         "Eine einzige Prüfung nach dem dritten Jahr der Talgeschichte."];  // ↳ Experte
     internal static int Grade(decimal value,decimal one,decimal two)=>value>=two?2:value>=one?1:0;  // ↳ Zwei Punkte ab der hohen, einen ab der niedrigen Schwelle.
+    // Punkte und Texte der sechs Bedingungen aus den Kennzahlen eines Tages. Hof, Fenster, Briefe und Proben nutzen
+    // dieselbe Rechnung, die Proben auch mit erdachten Grenzwerten.
+    public static MasterStanding Rate(int fame,int pleas,int medal,decimal result,int built,int kinds){  // ↳ Ansehen, Anliegen, Medaille 0 bis 2, Euro, Anlagen, Waren.
+        static string Count(decimal n,string one,string many)=>n==1?$"1 {one}":$"{n:0} {many}";  // ↳ Einzahl nur bei genau eins.
+        static string Step(decimal value,decimal one,decimal two,Func<decimal,string> rest)=>value>=two?"erfüllt":rest(value>=one?two-value:one-value);  // ↳ Abstand zur nächsten Stufe.
+        static string Rank(int need)=>HonourBook.Ranks.First(r=>r.Points==need).Title;  // ↳ Name des Rangs an der Schwelle.
+        return new([  // ↳ Feste Folge wie Keys.
+            new("ansehen","Ansehen",Grade(fame,RankOne,RankTwo),$"{fame} Ansehen",  // ↳ Rang Angesehener Betrieb oder Musterhof.
+                Step(fame,RankOne,RankTwo,n=>$"noch {n:0} bis {Rank(fame>=RankOne?RankTwo:RankOne)}")),  // ↳ Abstand zum nächsten Rang.
+            new("anliegen","Nachbarschaft",Grade(pleas,PleaOne,PleaTwo),$"{Count(pleas,"Anliegen","Anliegen")} erfüllt",  // ↳ Anliegen aus der Talgeschichte.
+                Step(pleas,PleaOne,PleaTwo,n=>"noch "+Count(n,"Anliegen","Anliegen"))),  // ↳ Abstand in erfüllten Anliegen.
+            new("schau","Dorfschau",Math.Clamp(medal,0,2),medal>=2?"Goldmedaille":medal==1?"Medaille":"keine Medaille",  // ↳ Beste Medaille an der Dorfschau.
+                medal>=2?"erfüllt":medal==1?"noch eine Goldmedaille":"noch eine Medaille"),  // ↳ Nächster Schritt an der Schau.
+            new("ergebnis","Jahresergebnis",Grade(result,ResultOne,ResultTwo),$"{Euro.Show(result)} in vier Jahreszeiten",  // ↳ Ergebnis des letzten Jahres.
+                Step(result,ResultOne,ResultTwo,n=>"noch "+Euro.Show(n))),  // ↳ Abstand in Euro.
+            new("ausbau","Hofausbau",Grade(built,BuildOne,BuildTwo),Count(built,"Anlage","verschiedene Anlagen"),  // ↳ Hofstand, Stall, Küche und weitere Anlagen.
+                Step(built,BuildOne,BuildTwo,n=>"noch "+Count(n,"Anlage","Anlagen"))),  // ↳ Abstand in Anlagen.
+            new("vielfalt","Vielfalt",Grade(kinds,KindsOne,KindsTwo),Count(kinds,"Ware","Waren")+" verkauft",  // ↳ Verschiedene verkaufte Waren im letzten Jahr.
+                Step(kinds,KindsOne,KindsTwo,n=>"noch "+Count(n,"Ware","Waren")))]);  // ↳ Abstand in verschiedenen Waren.
+    }  // ↳ Ende von Rate
+    // Punkte je Bedingung in einer Zeile, etwa für die Hofchronik.
+    public static string Summary(int[] parts)=>string.Join(", ",parts.Select((p,i)=>$"{Names[i]} {p}"));  // ↳ „Ansehen 1, Nachbarschaft 2, …“
     // Abgeschlossene Jahre der Talgeschichte: je vier erzählte Kapitel, nach dem letzten Kapitel je vier Jahreszeiten.
     internal static int Years(StoryBook b,Farm f){  // ↳ Zählt nur, was Kapitel und Kalender belegen.
         int told=b.Pages.Count,all=StoryCatalogue.Chapters.Count;  // ↳ Erzählte und alle Kapitel.
@@ -129,21 +151,7 @@ public sealed partial class Valley  // ↳ Meisterbrief im Hof.
         decimal result=Chronicle.Sum(F.Year,days.Select(r=>(r.Log,r.Plus,r.Minus))).Result;  // ↳ Einnahmen minus Ausgaben wie auf der Jahresseite.
         int built=(int)Chronicle.Measure(S,"ausbau");  // ↳ Verschiedene Anlagen wie in der Wertung Ausbau.
         int kinds=days.SelectMany(r=>r.Log.Sales.Where(e=>e.Value>0).Select(e=>e.Key)).Distinct().Count();  // ↳ Verschiedene Waren mit mindestens einem Verkauf.
-        string Rank(int need)=>HonourBook.Ranks.First(r=>r.Points==need).Title;  // ↳ Name des Rangs an der Schwelle.
-        string Step(decimal value,decimal one,decimal two,Func<decimal,string> rest)=>value>=two?"erfüllt":rest(value>=one?two-value:one-value);  // ↳ Abstand zur nächsten Stufe.
-        return new([  // ↳ Feste Folge wie MasterBook.Keys.
-            new("ansehen","Ansehen",MasterBook.Grade(points,MasterBook.RankOne,MasterBook.RankTwo),$"{points} Ansehen",  // ↳ Rang Angesehener Betrieb oder Musterhof.
-                Step(points,MasterBook.RankOne,MasterBook.RankTwo,n=>$"noch {n:0} bis {Rank(points>=MasterBook.RankOne?MasterBook.RankTwo:MasterBook.RankOne)}")),  // ↳ Abstand zum Rang.
-            new("anliegen","Nachbarschaft",MasterBook.Grade(pleas,MasterBook.PleaOne,MasterBook.PleaTwo),$"{pleas} Anliegen erfüllt",  // ↳ Anliegen aus der Talgeschichte.
-                Step(pleas,MasterBook.PleaOne,MasterBook.PleaTwo,n=>$"noch {n:0} Anliegen")),  // ↳ Abstand in erfüllten Anliegen.
-            new("schau","Dorfschau",medal,medal switch{2=>"Goldmedaille",1=>"Medaille",_=>"noch keine Medaille"},  // ↳ Beste Medaille an der Dorfschau.
-                medal switch{2=>"erfüllt",1=>"eine Goldmedaille",_=>"eine Medaille"}),  // ↳ Nächster Schritt an der Schau.
-            new("ergebnis","Jahresergebnis",MasterBook.Grade(result,MasterBook.ResultOne,MasterBook.ResultTwo),$"{Euro.Show(result)} in vier Jahreszeiten",  // ↳ Ergebnis des letzten Jahres.
-                Step(result,MasterBook.ResultOne,MasterBook.ResultTwo,n=>$"noch {Euro.Show(n)}")),  // ↳ Abstand in Euro.
-            new("ausbau","Hofausbau",MasterBook.Grade(built,MasterBook.BuildOne,MasterBook.BuildTwo),$"{built} verschiedene Anlagen",  // ↳ Hofstand, Stall, Küche und weitere Anlagen.
-                Step(built,MasterBook.BuildOne,MasterBook.BuildTwo,n=>$"noch {n:0} Anlagen")),  // ↳ Abstand in Anlagen.
-            new("vielfalt","Vielfalt",MasterBook.Grade(kinds,MasterBook.KindsOne,MasterBook.KindsTwo),$"{kinds} Waren verkauft",  // ↳ Verschiedene verkaufte Waren im letzten Jahr.
-                Step(kinds,MasterBook.KindsOne,MasterBook.KindsTwo,n=>$"noch {n:0} Waren"))]);  // ↳ Abstand in verschiedenen Waren.
+        return MasterBook.Rate(points,pleas,medal,result,built,kinds);  // ↳ Punkte und Texte aus denselben Schwellen.
     }  // ↳ Ende von MasterStanding
 
     // Wann der Dorfrat wieder schreibt, als kurzer Satz für Fenster und Briefe.
@@ -212,10 +220,9 @@ public sealed partial class Valley  // ↳ Meisterbrief im Hof.
     // Einträge der Hofchronik: jede Prüfung und der verdiente Brief.
     IEnumerable<ChronicleLine> MasterLines(Func<int,int> year){  // ↳ Dauerhafte Einträge, aus dem Spielstand abgeleitet.
         if(Master is not {} m)yield break;  // ↳ Ohne Spielstandfeld keine Einträge.
-        string list(int[] parts)=>string.Join(", ",parts.Select((p,i)=>$"{MasterBook.Names[i]} {p}"));  // ↳ Punkte je Bedingung.
         foreach(var t in m.Trials.Where(t=>t.Year>=MasterBook.ExamYear&&m.Rule!=MasterRule.Gemuetlich&&t.Day!=m.Passed))  // ↳ Nicht bestandene Prüfungen.
-            yield return new(t.Day,year(t.Day),"Meisterbrief",$"Meisterprüfung nach Jahr {t.Year}",$"Nicht bestanden mit {t.Points} von {MasterBook.Max} Punkten · {list(t.Parts)}",0);  // ↳ Ergebnis mit Punkten.
+            yield return new(t.Day,year(t.Day),"Meisterbrief",$"Meisterprüfung nach Jahr {t.Year} nicht bestanden",$"{t.Points} von {MasterBook.Max} Punkten · {MasterBook.Summary(t.Parts)}",0);  // ↳ Ausgang im Titel, damit die Punkte je Bedingung in eine Zeile passen.
         if(m.Passed>0)  // ↳ Der verdiente Brief.
-            yield return new(m.Passed,year(m.Passed),"Meisterbrief","Meisterbrief des Tals",$"Verdient mit {m.Parts!.Sum()} von {MasterBook.Max} Punkten · {list(m.Parts)}",0);  // ↳ Titel und Punkte.
+            yield return new(m.Passed,year(m.Passed),"Meisterbrief","Meisterbrief des Tals",$"{m.Parts!.Sum()} von {MasterBook.Max} Punkten · {MasterBook.Summary(m.Parts!)}",0);  // ↳ Titel und Punkte.
     }  // ↳ Ende von MasterLines
 }  // ↳ Ende von Valley

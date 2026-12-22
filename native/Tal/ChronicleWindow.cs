@@ -134,7 +134,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Headline, title and body of a chronicle notice. The catalogue guarantees titles without separators.
     static (string Head,string Title,string Body) HonourNote(Bulletin note){  // ↳ Definiert HonourNote mit Rückgabetyp (string Head,string Title,string Body)
         var part=note.Text.Split(" · ",3);  // ↳ Initialisiert part mit note.Text.Split(" · ",3)
-        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte" or "Talgeschichte" or "Anliegen erfüllt")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen. Talgeschichte und Dank halten Kapitel oder Anliegen getrennt vom Text.
+        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte" or "Talgeschichte" or "Anliegen erfüllt" or "Meisterbrief")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen. Talgeschichte, Dank und Meisterbrief halten Kapitel, Anliegen oder Brief getrennt vom Text.
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);  // ↳ Liefert je nach part.Length>1 entweder ("Hofchronik"… oder ("Hofchronik"…
     }  // ↳ Ende von HonourNote
     // What a chronicle card shows below its title: the entry and where the farm stands with it.
@@ -146,6 +146,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return (entry.Body,fame.Ceiling==0?"Höchster Rang im Tal":$"Nächster Rang   ·   {fame.Next} ab {fame.Ceiling} Ansehen");  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…
         if(entry.Head=="Speisekarte")return (entry.Body,"Die Speisekarte führt zum Brief und zur Sorte im Zuchtbuch.");  // ↳ Der Gruß enthält keine neue Auszeichnung oder Zahlung.
         if(entry.Head is "Talgeschichte" or "Anliegen erfüllt")return (entry.Body,V.StoryLine());  // ↳ Brief, Dank oder Kapitelende mit dem heutigen Stand der Geschichte.
+        if(entry.Head=="Meisterbrief")return (entry.Body,V.MasterLine());  // ↳ Brief des Dorfrats mit den Punkten von heute oder dem Titel (BP-094.15).
         if(entry.Head=="Dorfschau")  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…, falls entry.Head=="Dorfschau"
             return (entry.Body,V.ShowMedals() is {Entries:>0} won?$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze":"Bronze ab 55, Silber ab 70, Gold ab 85 Punkten");  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…
         if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…, falls entry.Title.Split(' ') is ["Jahr",var…
@@ -301,7 +302,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(546,y,894,62,Leaf,12);  // ↳ Ruft Box auf
             T($"Tag {line.Day}",568,y+21,96,17,Ink,false,true);  // ↳ Ruft T auf
             T($"Jahr {line.Year}",568,y+44,96,14,Fade);  // ↳ Ruft T auf
-            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);  // ↳ Ruft Sign auf
+            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau" or "Meisterbrief"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);  // ↳ Ruft Sign auf
             T(line.Title,718,y+21,470,17,Ink,false,true);  // ↳ Ruft T auf
             T(line.Text,718,y+44,702,14,Fade);  // ↳ Ruft T auf
             T(line.Points>0?$"{line.Kind}   ·   +{line.Points} Ansehen":line.Kind,1196,y+21,224,14,Green,false,false,true);  // ↳ Ruft T auf

@@ -10,7 +10,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
     // Blättern und Übersicht, die Wege „Zeigen“ zu Verkauf, Ernte, Dorfanfragen und Dorfschau ohne Buchung,
     // Überspringen und Wiederaufnehmen, ein erfülltes Anliegen mit Dank, Lösen und Anheften, der
     // Weg zur Hofchronik, das Kapitelende nach einer Jahreszeit mit dem Brief des zweiten Kapitels und die Regeln für
-    // Bedienelemente. Ansehen und Blättern ändern den Spielstand nicht.
+    // Bedienelemente. Ansehen und Blättern ändern den Spielstand nicht. Dazu der Meisterbrief (BP-094.15): Texte der Seite
+    // mit Grenzwerten, Ankündigung auf der Karte, Wege aus Hofpost und Übersicht, Wahl der Frist ohne Buchung.
     IEnumerable<int> StoryChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Talgeschichte";  // ↳ Benennt Fehlermeldungen dieser Probe.
         var farm=Valley.Create(263);farm.BeginStory();LoadWorld(farm);Open("");yield return 0;  // ↳ Neuer Hof, der die Geschichte erzählt.
@@ -41,6 +42,20 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
             "Kapitel 12 beginnt im Frühling von Jahr 3.","Alle 12 Kapitel sind erzählt. Die Hofchronik bewahrt jedes Kapitel."})Must(Ui.StoryRows(wait,span,14)<=2,"Wartetext "+wait);  // ↳ Höchstens zwei Zeilen.
         Fits("3 von 3 erfüllt   ·   heute letzter Tag",14,span-90,"Stand");Fits("3 von 3 erfüllt   ·   Tag 1999 bis 2026",14,span-90,"Zeitraum");  // ↳ Längste Standzeilen.
         Fits("Erfüllt · Tag 2026",14,123,"Erfüllt");Fits("3 von 3",14,56,"Übersicht");  // ↳ Vierstelliger Tag neben dem Titel, Stand in der Liste.
+        // Meisterbrief: Einleitung, Fristen, Bedingungen an den Schwellen und mit großen Beträgen, Karte und Hofchronik.
+        Must(Ui.StoryRows(Hud.StoryMasterIntro,span,14)<=3,"Einleitung des Meisterbriefs");  // ↳ Höchstens drei Zeilen.
+        foreach(var plan in new[]{"Die Prüfung folgt, wenn Kapitel 12 endet, danach jedes Jahr wieder.","Die einzige Prüfung folgt, wenn Kapitel 12 endet.",  // ↳ Alle Fristtexte.
+            "Die einzige Prüfung ist vorbei. Dein Hof spielt frei weiter.",$"Ohne Frist: Der Brief kommt am Morgen, nachdem {MasterBook.Pass} Punkte erreicht sind.",  // ↳ Experte und Gemütlich.
+            "Die nächste Prüfung folgt am ersten Morgen im Frühling von Jahr 99.","Verdient an Tag 2026 mit 12 von 12 Punkten."})Must(Ui.StoryRows(plan,span,14)<=2,"Frist "+plan);  // ↳ Höchstens zwei Zeilen.
+        foreach(var rule in MasterBook.RuleNames)Fits(rule,15,95,"Frist");  // ↳ Stufe auf ihrer Schaltfläche.
+        foreach(var rate in new[]{MasterBook.Rate(0,0,0,-12345.67m,0,0),MasterBook.Rate(59,17,0,1999.99m,3,7),MasterBook.Rate(109,26,1,3999.99m,5,11),  // ↳ Leer, knapp unter den Schwellen, große Verluste.
+            MasterBook.Rate(MasterBook.RankOne,MasterBook.PleaOne,1,MasterBook.ResultOne,MasterBook.BuildOne,MasterBook.KindsOne),MasterBook.Rate(418,36,2,123456.78m,9,60)})  // ↳ Untere Schwelle und alles erfüllt.
+            foreach(var part in rate.Parts){Fits(part.Name,16,220,"Bedingung",true);Fits($"{part.Now}   ·   {part.Next}",13,span,"Stand der Bedingung");}  // ↳ Name und Zeile darunter.
+        Fits("BEDINGUNGEN",14,Hud.StoryMasterLabel,"Überschrift");Fits("12 von 12 Punkten   ·   verdient ab 7",14,span-Hud.StoryMasterLabel,"Summe");Fits("2 Punkte",14,123,"Punkte");  // ↳ Kopfzeile der Bedingungen.
+        Fits($"Heute 12 von {MasterBook.Max} Punkten   ·   verdient ab {MasterBook.Pass}",15,368,"Kartenzeile Meisterbrief");Fits("Meisterbetrieb des Tals   ·   seit Tag 2026",15,368,"Kartenzeile verdient");  // ↳ Zeile der Hofpostkarte.
+        foreach(var title in new[]{"Ein Ziel für drei Jahre","Zwischenzeugnis nach Jahr 2","Stand nach Jahr 12","Prüfung nicht bestanden","Meisterbetrieb des Tals"})Fits(title,21,325,"Kartentitel",true);  // ↳ Titel der Briefe auf der Karte.
+        Fits("Meisterprüfung nach Jahr 12 nicht bestanden",17,470,"Chroniktitel",true);  // ↳ Titel der Zeile in der Hofchronik.
+        Fits($"12 von 12 Punkten · {MasterBook.Summary([2,2,2,2,2,2])}",14,702,"Chronikzeile");  // ↳ Längster Text der Hofchronik.
 
         // Vor dem ersten Kapitel: Die Hofchronik führt in die Übersicht. Alle Kapitel folgen noch, Anheften ist möglich.
         Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;yield return 0;  // ↳ Hofbuch, dann Hofchronik.
@@ -49,7 +64,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Keine Überlagerung in der Chronik.
         Hit("Talgeschichte");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
         Must(Panel=="story"&&Ui.StoryPage==0&&!Ui.HasAction("Kapitel 1 lesen")&&!Ui.HasAction("Alle Kapitel")&&  // ↳ Übersicht ohne begonnenes Kapitel.
-            Ui.HasAction("Talgeschichte anheften")&&Ui.HasAction("Hofchronik öffnen"),"Übersicht vor dem ersten Kapitel");  // ↳ Anheften und Rückweg stehen offen.
+            Ui.HasAction("Talgeschichte anheften")&&Ui.HasAction("Hofchronik öffnen")&&Ui.HasAction("Meisterbrief öffnen"),"Übersicht vor dem ersten Kapitel");  // ↳ Anheften, Rückweg und Meisterbrief stehen offen.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Übersicht.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
@@ -60,7 +75,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         var first=StoryCatalogue.Chapters[0];  // ↳ Katalog des ersten Kapitels.
         Must(V.StoryOpened==1&&V.StoryChapter(1) is {Open:true} opened&&opened.Opened==V.F.Day&&V.HelpState.Goal=="story"&&  // ↳ Offen seit heute und angeheftet.
             Ui.GoalTip("story")==V.StoryLine(),"Kapitel 1 am Morgen");  // ↳ Das Vorhaben zeigt den Stand der Geschichte.
-        var letter=News.Single(n=>n.Path=="story");  // ↳ Der Brief ist die einzige Meldung der Geschichte.
+        var letter=News.Single(n=>n.Path=="story"&&n.Text.StartsWith("Talgeschichte · ",StringComparison.Ordinal));  // ↳ Der Brief des Kapitels, daneben nur die Ankündigung des Meisterbriefs.
+        Must(News.Count(n=>n.Path=="story")==2,"Brief und Ankündigung");  // ↳ Zwei Meldungen der Geschichte am ersten Morgen.
         var card=Ui.StoryCard(letter);  // ↳ So zeigt die Karte den Brief.
         Must(card.Head=="Talgeschichte"&&card.Title==first.Title&&  // ↳ Kopf und Titel.
             card.Body.StartsWith($"Kapitel 1 von {StoryCatalogue.Chapters.Count}. {V.StoryPerson(first.Sender)} schreibt: ",StringComparison.Ordinal)&&  // ↳ Brief mit Absender.
@@ -71,8 +87,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Open("inbox");yield return 0;Choose("notice",8);yield return 0;  // ↳ Nur Chronik und Geschichte.
         Must(Ui.HasAction("Zur Talgeschichte"),"Hofpost bietet den Weg zur Talgeschichte");  // ↳ Statt „Zur Hofchronik“.
         regions+=Ui.AuditPremium();  // ↳ Die Hofpost bleibt ohne Überlagerung.
-        Hit("Zur Talgeschichte");yield return 0;yield return 0;  // ↳ Folgt dem Weg.
-        Must(Panel=="story"&&Ui.StoryPage==1&&News.Single(n=>n.Path=="story").Read,"Hofpost öffnet Kapitel 1");  // ↳ Der Brief gilt als gelesen.
+        var intro=News.Single(n=>n.Path=="story"&&n.Text.StartsWith("Meisterbrief · ",StringComparison.Ordinal));  // ↳ Die Ankündigung des Dorfrats in der Zeile unter dem Brief.
+        Hit("Zur Talgeschichte");yield return 0;yield return 0;  // ↳ Folgt dem Weg der unteren Zeile.
+        Must(Panel=="story"&&Ui.StoryPage==Hud.StoryMasterPage&&News.Single(n=>n.Text==intro.Text).Read,"Hofpost öffnet den Meisterbrief");  // ↳ Die Ankündigung gilt als gelesen.
+        Ui.OpenChronicle(letter);yield return 0;yield return 0;  // ↳ Wie „Ansehen“ auf der Karte des Briefs.
+        Must(Panel=="story"&&Ui.StoryPage==1,"Brief öffnet Kapitel 1");  // ↳ Der Brief führt zu seinem Kapitel.
         var view=V.StoryChapter(1)!;  // ↳ Das offene Kapitel aus dem Kern.
         Must(view.Pleas.All(p=>p.Open&&Ui.HasAction("Überspringen "+p.Def.Title))&&Ui.Locked("Voriges Kapitel")&&Ui.Locked("Nächstes Kapitel")&&  // ↳ Drei offene Anliegen, Blättern gesperrt.
             Ui.HasAction("Alle Kapitel")&&Ui.HasAction("Talgeschichte anheften")&&Ui.HasAction("Hofchronik öffnen"),"Kapitel 1 im Fenster");  // ↳ Übersicht, Anheften und Chronik stehen offen.
@@ -86,6 +105,29 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Übersicht mit offenem Kapitel.
         Hit("Kapitel 1 lesen");yield return 0;yield return 0;  // ↳ Zurück zum Kapitel.
         Must(Ui.StoryPage==1&&ValleyStore.Encode(V).SequenceEqual(seen),"Blättern ändert den Hof nicht");  // ↳ Nur das Fenster wechselt.
+
+        // Meisterbrief: Die Ankündigung führt wie „Ansehen“ auf der Karte zur Seite Meisterbrief. Die Frist lässt sich bis
+        // zur ersten Prüfung wählen und bucht nichts. Die Übersicht führt hin und zurück.
+        var notice=Ui.StoryCard(intro);  // ↳ So zeigt die Karte die Ankündigung.
+        Must(notice.Head=="Meisterbrief"&&notice.Title=="Ein Ziel für drei Jahre"&&notice.Body.StartsWith($"Der Dorfrat von {V.S.Village} schreibt: ",StringComparison.Ordinal)&&  // ↳ Kopf, Titel und Absender.
+            notice.Line==V.MasterLine()&&Hud.StoryNoteChapter(intro)==Hud.StoryMasterPage,"Ankündigung auf der Karte");  // ↳ Punkte von heute, Ziel ist die Seite Meisterbrief.
+        Fits(notice.Line,15,368,"Kartenzeile Meisterbrief");  // ↳ Die Zeile der Karte reicht.
+        Ui.OpenChronicle(intro);yield return 0;yield return 0;  // ↳ Wie „Ansehen“ auf der Karte.
+        Must(Panel=="story"&&Ui.StoryPage==Hud.StoryMasterPage&&MasterBook.RuleNames.All(r=>Ui.HasAction("Frist "+r))&&Ui.HasAction("Alle Kapitel")&&  // ↳ Drei Fristen und der Weg zur Übersicht.
+            !Ui.HasAction("Meisterbrief öffnen")&&Ui.TipFor("Frist Experte")==MasterBook.RuleTexts[2],"Seite Meisterbrief");  // ↳ Hinweis mit der Wirkung.
+        Shot("talgeschichte-meisterbrief");  // ↳ Haltepunkt für die Sichtprüfung der Seite.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Seite Meisterbrief.
+        Must(ValleyStore.Encode(V).SequenceEqual(seen),"Seite Meisterbrief ohne Wirkung");  // ↳ Ansehen ändert den Hof nicht.
+        decimal purse0=V.F.Money;  // ↳ Kasse vor der Wahl.
+        Hit("Frist Experte");yield return 0;yield return 0;  // ↳ Wählt Experte.
+        Must(V.MasterRule==MasterRule.Experte&&Note.Contains("Experte",StringComparison.Ordinal)&&V.F.Money==purse0&&Ui.StoryPage==Hud.StoryMasterPage,"Frist Experte");  // ↳ Gewählt, ohne Buchung.
+        Hit("Frist Ausgewogen");yield return 0;yield return 0;  // ↳ Zurück zur Vorgabe.
+        Must(V.MasterRule==MasterRule.Ausgewogen&&V.F.Money==purse0,"Frist Ausgewogen");  // ↳ Beliebig oft bis zur ersten Prüfung.
+        Hit("Alle Kapitel");yield return 0;yield return 0;  // ↳ Zur Übersicht.
+        Must(Ui.StoryPage==0&&Ui.HasAction("Meisterbrief öffnen")&&Ui.TipFor("Meisterbrief öffnen")==V.MasterSchedule(),"Übersicht mit Meisterbrief");  // ↳ Der Weg nennt die Frist.
+        Hit("Meisterbrief öffnen");yield return 0;yield return 0;  // ↳ Wieder zur Seite.
+        Must(Ui.StoryPage==Hud.StoryMasterPage,"Übersicht führt zum Meisterbrief");  // ↳ Hin und zurück.
+        Ui.OpenStory(1);yield return 0;yield return 0;  // ↳ Zurück zum offenen Kapitel.
 
         // Wege: Jedes offene Anliegen bietet „Zeigen“. Der Weg folgt dem Eintrag unter „Möglichkeiten am Hof“ und bucht nichts.
         Must(view.Pleas.All(p=>Ui.HasAction("Weg zu "+p.Def.Title)&&Ui.TipFor("Weg zu "+p.Def.Title).StartsWith("Zeigt „",StringComparison.Ordinal)),"Wege der offenen Anliegen");  // ↳ Drei Wege mit Ziel im Hinweis.
@@ -169,6 +211,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         GD.Print($"OK TALGESCHICHTE FENSTER · {StoryCatalogue.Chapters.Count} Kapitel und {StoryCatalogue.Pleas} Anliegen passen in Fenster und Karte, Briefe in höchstens {letters} Zeilen · "+  // ↳ Meldet das Ergebnis.
             "Hofchronik, Hofpost, Vorhabenauswahl und Hofsuche führen hinein · Brief am Morgen nach dem laufenden Hof mit angeheftetem Vorhaben · Überspringen und Aufnehmen ohne Buchung · "+  // ↳ Wege und Handlungen.
             "Zeigen führt zu Verkauf, Ernte, Dorfanfragen und Dorfschau · "+  // ↳ Die geprüften Wege der Anliegen.
-            $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Ablauf und geprüfte Flächen.
+            $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · Meisterbrief mit Ankündigung, Seite und Frist ohne Buchung · "+  // ↳ Ablauf und Meisterbrief.
+            $"{regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Geprüfte Flächen.
     }  // ↳ Ende von StoryChecks
 }  // ↳ Ende von Main

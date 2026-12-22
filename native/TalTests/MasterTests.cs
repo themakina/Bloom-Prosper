@@ -30,6 +30,13 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
         Check(MasterBook.ExamYear==3&&MasterBook.Keys.Length==6&&MasterBook.Names.Length==6&&MasterBook.Max==2*MasterBook.Keys.Length&&  // ↳ Sechs Bedingungen mit je zwei Punkten, Prüfung nach drei Jahren.
             MasterBook.Pass is >0 and <=MasterBook.Max&&MasterBook.PleaTwo<=StoryCatalogue.Pleas&&MasterBook.RuleNames.Length==3&&MasterBook.RuleTexts.Length==3&&  // ↳ Erreichbare Schwellen, drei Stufen.
             HonourBook.Ranks.Any(r=>r.Points==MasterBook.RankOne)&&HonourBook.Ranks.Any(r=>r.Points==MasterBook.RankTwo),"Schwellen und Namen");  // ↳ Beide Ränge gibt es in der Hofchronik.
+        var low=MasterBook.Rate(MasterBook.RankOne-1,MasterBook.PleaOne-1,0,MasterBook.ResultOne-.01m,MasterBook.BuildOne-1,MasterBook.KindsOne-1);  // ↳ Knapp unter jeder Schwelle.
+        var mid=MasterBook.Rate(MasterBook.RankOne,MasterBook.PleaOne,1,MasterBook.ResultOne,MasterBook.BuildOne,MasterBook.KindsOne);  // ↳ Genau an der unteren Schwelle.
+        var top=MasterBook.Rate(MasterBook.RankTwo,MasterBook.PleaTwo,2,MasterBook.ResultTwo,MasterBook.BuildTwo,MasterBook.KindsTwo);  // ↳ Genau an der oberen Schwelle.
+        Check(low.Points==0&&mid.Points==6&&!mid.Passed&&top.Points==12&&top.Passed&&top.Parts.All(p=>p.Next=="erfüllt"),"Punkte an den Schwellen");  // ↳ Die Grenze gehört zur höheren Stufe.
+        Check(low.Parts.Select(p=>p.Next).SequenceEqual(["noch 1 bis Angesehener Betrieb","noch 1 Anliegen","noch eine Medaille","noch 0,01 €","noch 1 Anlage","noch 1 Ware"])&&  // ↳ Abstand zur unteren Stufe in der Einzahl.
+            mid.Parts.Select(p=>p.Next).SequenceEqual([$"noch {MasterBook.RankTwo-MasterBook.RankOne} bis Musterhof","noch 9 Anliegen","noch eine Goldmedaille","noch 2.000,00 €","noch 2 Anlagen","noch 4 Waren"]),  // ↳ Abstand zur oberen Stufe.
+            "Nächste Schritte");  // ↳ Texte der Seite Meisterbrief.
         var bare=Valley.Create(263);byte[] raw=ValleyStore.Encode(bare);  // ↳ Hof ohne Geschichte.
         var s=bare.MasterStanding();  // ↳ Auswertung ohne Chronik.
         Check(s.Parts.Select(p=>p.Key).SequenceEqual(MasterBook.Keys)&&s.Parts.Select(p=>p.Name).SequenceEqual(MasterBook.Names)&&  // ↳ Feste Folge und Namen.
@@ -84,8 +91,8 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
             v.MasterRuleBlock()=="Seit dem Ende des dritten Jahres gilt die gewählte Frist."&&!v.SetMasterRule(MasterRule.Gemuetlich).Ok,"Prüfung nach Jahr 3, Frist fest");  // ↳ Kein Wechsel nach der Prüfung.
         Check(Council(v)[0].Text.StartsWith("Meisterbrief · Prüfung nicht bestanden · Der Dorfrat hat deinen Hof nach Jahr 3 geprüft: 6 von 12 Punkten, verdient ab 7. Am meisten fehlt bei Ansehen: ")&&  // ↳ Ergebnis und Rat.
             Council(v)[0].Text.EndsWith("Die nächste Prüfung ist in einem Jahr."),"Brief zur Prüfung");  // ↳ Wie es weitergeht.
-        Check(v.ChronicleLines().Single(l=>l.Kind=="Meisterbrief") is {Title:"Meisterprüfung nach Jahr 3",  // ↳ Eintrag in der Hofchronik.
-            Text:"Nicht bestanden mit 6 von 12 Punkten · Ansehen 1, Nachbarschaft 1, Dorfschau 1, Jahresergebnis 1, Hofausbau 1, Vielfalt 1"},"Chronik der Prüfung");  // ↳ Mit Punkten je Bedingung.
+        Check(v.ChronicleLines().Single(l=>l.Kind=="Meisterbrief") is {Title:"Meisterprüfung nach Jahr 3 nicht bestanden",Points:0,  // ↳ Eintrag in der Hofchronik ohne Ansehen.
+            Text:"6 von 12 Punkten · Ansehen 1, Nachbarschaft 1, Dorfschau 1, Jahresergebnis 1, Hofausbau 1, Vielfalt 1"},"Chronik der Prüfung");  // ↳ Mit Punkten je Bedingung.
         int end=MasterBook.YearEnd(v.Annals.Story!,4);  // ↳ Jahreszeit der nächsten Prüfung.
         Check(end==v.Annals.Story!.Pages[^1].Season+5&&v.MasterSchedule()==$"Die nächste Prüfung folgt am ersten Morgen im {Valley.Content.Seasons[end%4]} von Jahr {end/4+1}.","Termin der nächsten Prüfung");  // ↳ Vier Jahreszeiten nach Kapitel 12.
         v.MasterProbe=Points(2,1,1,1,1,1);  // ↳ Sieben Punkte zwischen den Prüfungen.
@@ -94,8 +101,8 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
             v.StoryLine()=="Alle Kapitel erzählt   ·   Meisterbrief verdient"&&v.MasterLine()==$"Meisterbetrieb des Tals   ·   seit Tag {v.F.Day}","Bestanden nach Jahr 4");  // ↳ Titel und Zeilen.
         Check(Council(v)[0].Text==$"Meisterbrief · Meisterbetrieb des Tals · Der Dorfrat von {v.S.Village} schreibt: {v.S.Name}, mit 7 von 12 Punkten ist dein Hof ein Meisterbetrieb des Tals. "+  // ↳ Glückwunsch.
             "Der Meisterbrief steht ab heute in der Hofchronik. Das Spiel geht frei weiter.","Verdienter Brief");  // ↳ Kein Ende des Spiels.
-        Check(v.ChronicleLines().Where(l=>l.Kind=="Meisterbrief").Select(l=>l.Title).Order().SequenceEqual(["Meisterbrief des Tals","Meisterprüfung nach Jahr 3"])&&  // ↳ Die gescheiterte Prüfung und der Brief.
-            v.ChronicleLines().Single(l=>l.Title=="Meisterbrief des Tals").Text=="Verdient mit 7 von 12 Punkten · Ansehen 2, Nachbarschaft 1, Dorfschau 1, Jahresergebnis 1, Hofausbau 1, Vielfalt 1","Chronik mit Brief");  // ↳ Punkte des Tages.
+        Check(v.ChronicleLines().Where(l=>l.Kind=="Meisterbrief").Select(l=>l.Title).Order().SequenceEqual(["Meisterbrief des Tals","Meisterprüfung nach Jahr 3 nicht bestanden"])&&  // ↳ Die gescheiterte Prüfung und der Brief.
+            v.ChronicleLines().Single(l=>l.Title=="Meisterbrief des Tals").Text=="7 von 12 Punkten · Ansehen 2, Nachbarschaft 1, Dorfschau 1, Jahresergebnis 1, Hofausbau 1, Vielfalt 1","Chronik mit Brief");  // ↳ Punkte des Tages.
         int trials=v.MasterTrials.Count,passed=v.MasterPassed;v.MasterProbe=Points(0,0,0,0,0,0);  // ↳ Danach zählt nichts mehr.
         for(int i=0;i<10;i++)Night(v);  // ↳ Zehn weitere Tage.
         v=Reload(v);  // ↳ Der Stand bleibt gültig.
