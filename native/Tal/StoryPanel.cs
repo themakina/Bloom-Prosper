@@ -1,13 +1,13 @@
 using Godot;  // ↳ Nutzt Farben, Zeichenflächen und den Bildzähler von Godot.
 namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
-// BP-094.14 · Seitenfenster „Talgeschichte“: zwölf Kapitel für die ersten drei Hofjahre und vier für das vierte Jahr
-// (BP-094.17), je Kapitel ein Brief aus dem Dorf und drei Anliegen. Die Übersicht zeigt je Abschnitt eine Seite, zwei
-// Pfeile blättern zwischen ihnen. Das Fenster rechnet nichts selbst. Kapitel, Fortschritt, Fristen und Texte stammen aus
-// TalCore/Storybook.cs. Einstiege: Hofpost (Brief, Dank, Kapitelende), Hofchronik, das angeheftete Vorhaben, die
-// Vorhabenauswahl und die Hofsuche. Überspringen und Wiederaufnehmen sind die einzigen Handlungen am Hof. Anheften
-// ändert nur die Hilfeeinstellung. „Zeigen“ führt von einem offenen Anliegen über denselben Weg wie die Möglichkeiten
-// am Hof zur passenden Arbeit und bucht dabei nichts.
+// BP-094.14 · Seitenfenster „Talgeschichte“: zwölf Kapitel für die ersten drei Hofjahre und je vier für das vierte und
+// fünfte Jahr (BP-094.17, BP-094.18), je Kapitel ein Brief aus dem Dorf und drei Anliegen. Die Übersicht zeigt je
+// Abschnitt eine Seite, zwei Pfeile blättern zwischen ihnen. Das Fenster rechnet nichts selbst. Kapitel, Fortschritt,
+// Fristen und Texte stammen aus TalCore/Storybook.cs. Einstiege: Hofpost (Brief, Dank, Kapitelende), Hofchronik, das
+// angeheftete Vorhaben, die Vorhabenauswahl und die Hofsuche. Überspringen und Wiederaufnehmen sind die einzigen
+// Handlungen am Hof. Anheften ändert nur die Hilfeeinstellung. „Zeigen“ führt von einem offenen Anliegen über denselben
+// Weg wie die Möglichkeiten am Hof zur passenden Arbeit und bucht dabei nichts.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
 {  // ↳ Beginn von Hud
     const int StoryLetterRows=7,StoryTaskRows=2,StoryIntroRows=4,StoryRowStep=84,StoryListStep=26;  // ↳ Zeilen für Brief, Aufgabe und Einleitung, Abstand der Anliegen und der Kapitelliste.
@@ -18,7 +18,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
     // Gemerkte Ansicht: Kapitel und Texte entstehen nur bei neuem Hof, neuer Seite, neuem Hofstand oder neuem Tag und
     // sonst alle zwanzig Bilder. So folgt der Fortschritt der Arbeit auf dem Hof, ohne in jedem Bild neu zu rechnen.
     (Valley? World,int Page,int Arc,int Revision,int Day,ulong Tick) storyKey;  // ↳ Stand, zu dem die gemerkten Texte gehören.
-    // Abschnitt der Übersicht: 0 für die ersten drei Jahre, 1 für das vierte Jahr, -1 folgt dem offenen oder letzten Kapitel.
+    // Abschnitt der Übersicht: 0 für die ersten drei Jahre, danach eines je späterem Jahr, -1 folgt dem offenen oder letzten Kapitel.
     int storyArc=-1;  // ↳ Die Pfeile der Übersicht setzen ihn, jeder andere Weg zur Übersicht beginnt beim laufenden Abschnitt.
     internal int StoryArc=>storyArc>=0?storyArc:StoryCatalogue.ArcOf(Math.Max(1,V.StoryOpened));  // ↳ Für Fenster und Proben: der gezeigte Abschnitt.
     StoryChapterView? storyView;  // ↳ Gemerktes Kapitel oder null für die Übersicht.
@@ -56,7 +56,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
         var key=((Valley?)V,page,StoryArc,V.Revision,F.Day,Engine.GetProcessFrames()/20);  // ↳ Stand dieses Bildes, auch der Abschnitt der Übersicht.
         if(storyKey==key)return;  // ↳ Alles ist schon gemerkt.
         storyKey=key;storyView=V.StoryChapter(page);  // ↳ Kapitel aus dem Kern oder null für die Übersicht.
-        int count=StoryCatalogue.Chapters.Count;  // ↳ Sechzehn Kapitel im Katalog.
+        int count=StoryCatalogue.Chapters.Count;  // ↳ Alle Kapitel im Katalog, seit BP-094.18 zwanzig.
         if(storyView is {} c){  // ↳ Ein begonnenes Kapitel.
             storyTop=$"Kapitel {page} von {count}";  // ↳ Kopfzeile über dem Titel.
             int left=c.Until-F.Day+1;  // ↳ Verbleibende Tage einschließlich heute.
@@ -134,13 +134,19 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
         }  // ↳ Ende der Anliegen.
     }  // ↳ Ende von StoryChapterPage
 
+    // Hinweis zu einem Abschnitt der Übersicht, etwa „Kapitel 13 bis 16: Das vierte Jahr.“ Vor dem ersten und hinter dem
+    // letzten Abschnitt nennt er den Grund der Sperre.
+    internal static string StoryArcAdvice(int arc){  // ↳ Für Pfeile und Proben.
+        if(arc<0)return "Das sind die ersten Kapitel.";if(arc>=StoryCatalogue.Arcs.Length)return "Weitere Kapitel gibt es noch nicht.";  // ↳ Rand der Übersicht.
+        var (first,last)=StoryCatalogue.ArcChapters(arc);return $"Kapitel {first} bis {last}: {StoryCatalogue.Arcs[arc]}.";  // ↳ Kapitel und Name des Abschnitts.
+    }  // ↳ Ende von StoryArcAdvice
     void StoryList(){  // ↳ Alle Kapitel eines Abschnitts mit ihrem Stand.
         int arc=StoryArc;var (first,last)=StoryCatalogue.ArcChapters(arc);  // ↳ Gezeigter Abschnitt und seine Kapitel.
         T($"Kapitel {first} bis {last}",Left,238,262,19,Ink,false,true);  // ↳ Überschrift der Übersicht neben den Pfeilen.
-        Button(Left+269,223,36,30,"‹",()=>storyArc=arc-1,blocked:arc>0?null:"Das sind die ersten Kapitel.",control:"Frühere Kapitel",  // ↳ Blättert zu den ersten drei Jahren.
-            advice:$"Kapitel 1 bis {StoryCatalogue.FirstArc} der ersten drei Jahre.");  // ↳ Erklärt das Ziel.
-        Button(Left+311,223,36,30,"›",()=>storyArc=arc+1,blocked:arc<StoryCatalogue.Arcs.Length-1?null:"Weitere Kapitel gibt es noch nicht.",control:"Spätere Kapitel",  // ↳ Blättert zum vierten Jahr.
-            advice:$"Kapitel {StoryCatalogue.FirstArc+1} bis {StoryCatalogue.Chapters.Count} für das vierte Jahr.");  // ↳ Erklärt das Ziel.
+        Button(Left+269,223,36,30,"‹",()=>storyArc=arc-1,blocked:arc>0?null:StoryArcAdvice(-1),control:"Frühere Kapitel",  // ↳ Blättert einen Abschnitt zurück.
+            advice:StoryArcAdvice(arc-1));  // ↳ Nennt Kapitel und Namen des Ziels.
+        Button(Left+311,223,36,30,"›",()=>storyArc=arc+1,blocked:arc<StoryCatalogue.Arcs.Length-1?null:StoryArcAdvice(StoryCatalogue.Arcs.Length),control:"Spätere Kapitel",  // ↳ Blättert einen Abschnitt weiter.
+            advice:StoryArcAdvice(arc+1));  // ↳ Nennt Kapitel und Namen des Ziels.
         Paragraph(StoryIntro,Left,266,Span,Sub,StoryIntroRows,14,18);  // ↳ Ablauf und Belohnung.
         if(storyNext!="")Paragraph(storyNext,Left,346,Span,Ochre,2,14,18);  // ↳ Wann es weitergeht.
         for(int i=0;i<storyRows.Length&&first+i<=last;i++){  // ↳ Eine Zeile je Kapitel des Abschnitts.

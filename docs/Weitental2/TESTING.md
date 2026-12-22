@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Das fünfte Jahr der Talgeschichte
+
+[Spielcode 8cef73f4dafa](https://github.com/themakina/Bloom-Prosper/commit/8cef73f4dafa08a127faf0785e3a103af187a6f9a0e07133c2ce62108db83588) · [Prüfstand ba359026124a](https://github.com/themakina/Bloom-Prosper/commit/ba359026124a2c7459e0c98a80dff54cc05f77e001db2951135bcda13372cad8) · [Vollständiger Prüflauf unter Linux](Tests31/Fuenftesjahr-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fuenftesjahr-Linux.txt 'Das fünfte Jahr der Talgeschichte (BP-094.18): Nach Kapitel 16 vier Kapitel mit zwölf Anliegen, darunter vier Orte der Region und vier Freundschaften im Dorf, Übersicht in drei Abschnitten, Meldung am Ende jedes späteren Jahres, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-094.18 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Das vierte Jahr der Talgeschichte](#das-vierte-jahr-der-talgeschichte). Er hat 1381 OK-Zeilen, zwei mehr als der Lauf davor mit 1379. Neu sind `OK TALGESCHICHTE FÜNFTES JAHR` und `OK FÜNFTES JAHR IM FENSTER`. Die übrigen Proben bleiben grün, die Talgeschichte zählt 20 statt 16 Kapitel und 60 statt 48 Anliegen.
+
+- **Kapitel 17 bis 20.** `OK TALGESCHICHTE FÜNFTES JAHR` spielt nach Kapitel 16 weiter. Die Hofpost meldet das Ende des vierten Jahres mit acht von zwölf Anliegen und dem Beginn von Kapitel 17 im Frühling von Jahr 5. Am Talbach zeigt der erste Streifzug die Hochwassermarke, der zweite am nächsten Tag die alte Mühlenstelle. Der Talhang zeigt die alten Weinbergmauern, der Köhlerplatz aus dem vierten Jahr erfüllt sein Anliegen mit dem Brief, und die Reste der Fischerhütte findet der zwölfte Streifzug. Die Freundschaften mit Ida, Hanna, Jonas und Leon stehen wie nach Wochen im Dorf eine Plauderei vor der verlangten Stufe, ein echtes Gespräch hebt sie, der Stand nennt die Stufe. Eier, Kreuzungen, Ernte und Stammkundschaft werden übersprungen. Am Ende stehen acht Anliegen des fünften Jahres und eine Schlussmeldung.
+- **Katalog und Meisterbrief.** `OK TALGESCHICHTE KATALOG` prüft 20 Kapitel in drei Abschnitten und je Kapitel des fünften Jahres einen Ort, den Streifzüge in jeder Jahreszeit finden, und eine Freundschaft mit Name und Stufe in Worten. `OK MEISTERBRIEF ABLAUF` besteht nach Jahr 4 am Morgen, an dem Kapitel 17 beginnt.
+- **Bedienung.** `OK FÜNFTES JAHR IM FENSTER` misst Briefe, Titel und Aufgaben des fünften Jahres und den Wartetext vor Kapitel 17, führt mit Zeigen bei einem Ort ins Umland und bei einer Freundschaft zu den Freunden im Dorf und blättert bis zum dritten Abschnitt mit Sperre am Rand. `OK TALGESCHICHTE FENSTER` misst alle 20 Briefe, Titel und Aufgaben mit langem Hofnamen und den Mengen der längsten Jahreszeit.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Kopfleiste und Meldungen in gleichbleibender Größe
 
 [Spielcode 8f4c3666df75](https://github.com/themakina/Bloom-Prosper/commit/8f4c3666df75acfd7dd838ef8d5a33f0fe2702a89caaff98f300bb083b655182) · [Prüfstand dc8c4e2fb827](https://github.com/themakina/Bloom-Prosper/commit/dc8c4e2fb827a86b65a03dbd9e042f2798858ededc0a754ff380c58b77ee5d0f) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik9-Linux.txt)
