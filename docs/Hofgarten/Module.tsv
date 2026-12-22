@@ -180,7 +180,7 @@ native/Tal/GeometryBudget.cs	Clienttest	BP-101 BP-103 BP-120	3	–
 native/Tal/GlassChecks.cs	Clienttest	BP-045 BP-103 BP-021	5	–
 native/Tal/GroundContact.cs	Client	BP-021 BP-101 BP-103	10	–
 native/Tal/GroundMoistureChecks.cs	Clienttest	BP-103 BP-106	6	–
-native/Tal/GuidanceChecks.cs	Clienttest	BP-136 BP-137	8	–
+native/Tal/GuidanceChecks.cs	Clienttest	BP-136 BP-137	9	–
 native/Tal/GuideSheet.cs	Client	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	24	–
 native/Tal/HallChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	35	–
 native/Tal/HandContact.cs	Client	BP-102	11	–
@@ -406,7 +406,7 @@ native/TalCore/BedCauses.cs	Kern	BP-091 BP-040	18	–
 native/TalCore/BedOutline.cs	Kern	BP-030 BP-031	33	–
 native/TalCore/BedSections.cs	Kern	BP-030 BP-031 BP-134	24	–
 native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
-native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	26	–
+native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	27	–
 native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	58	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	76	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	40	–
