@@ -728,6 +728,8 @@ native/Tal/EgoBody.cs	Quelle	Godot-Client	Client	BP-100 BP-102	Quelltext	–
 native/Tal/EgoBody.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoBodyChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-102	Quelltext	–
 native/Tal/EgoBodyChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoHallChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-065	Quelltext	–
+native/Tal/EgoHallChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoLook.cs	Quelle	Godot-Client	Client	BP-100 BP-105 BP-134	Quelltext	–
 native/Tal/EgoLook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoLookChecks.cs	Quelle	Godot-Client	Clienttest	BP-100	Quelltext	–

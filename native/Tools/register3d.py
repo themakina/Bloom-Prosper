@@ -1583,6 +1583,11 @@ LOG.update(Egogleiten="Egogleiten-Linux")  # ↳ Protokoll des Laufs mit dem Gle
 PROBE_TYPES.update(Egogleiten="Spiel")  # ↳ Schrittwahl im Client, der Gehbefehl des Kerns bleibt unverändert.
 EVIDENCE.update(Egogleiten="Gleiten schräg gegen eine dünne Kante in beide Richtungen, Halt gerade und flach dagegen ohne Umweg, schräger Schritt weg von der Kante, Halt vor einer Hauswand ohne nahe Tür und Anhalten beim Loslassen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-100.07: Fachmarkt und Fensteraufträge in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egohalle="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egohalle="Spiel")  # ↳ Kameraführung im Client, Einkauf und Kasse bleiben unverändert.
+EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur bleibt, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

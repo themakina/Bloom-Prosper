@@ -48,6 +48,7 @@ egoansicht31|Tal/EgoView.cs|Tal/CameraChecks.cs|Egospiel|OK EGOANSICHT ·|EgoChe
 egomaus31|Tal/EgoLook.cs|Tal/EgoLookChecks.cs|Egomaus|OK EGOMAUS ·|EgoLookChecks
 egohaende31|Tal/EgoBody.cs|Tal/EgoBodyChecks.cs|Egohaende|OK EGOHÄNDE ·|EgoBodyChecks
 egogleiten31|Tal/EgoView.cs|Tal/EgoSlideChecks.cs|Egogleiten|OK EGOGLEITEN ·|EgoSlideChecks
+egohalle31|Tal/CentrePanel.cs|Tal/EgoHallChecks.cs|Egohalle|OK EGOHALLE ·|EgoHallChecks
 landscape|Tal/VillageArchitecture.cs|Tal/CameraChecks.cs|Spiel|OK Landhaus ·|CameraChecks
 motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·|WorkChecks
 weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·|Run
