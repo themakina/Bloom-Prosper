@@ -283,7 +283,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(pending||V.CanUndoLine)?null:"Es gibt keine Kurve oder neue Strecke zum Zurücknehmen.",size:16,control:pending?"Kurve abbrechen":"Bau zurücknehmen");  // ↳ Übergibt (pending||V.CanUndoLine)?null:"Es gibt…
         Button(Left+142,678,205,42,App.MergeOffer?"Einmünden":"Strecke bauen",App.ConfirmStroke,  // ↳ Trifft die Strecke einen gezeichneten Weg, heißt die Bauaktion „Einmünden“.
             blocked:(App.Draft!=null&&App.RoadOK)?null:App.Draft==null?"Setze die Punkte der Strecke.":App.ShapeError!=""?App.ShapeError:"Prüfe Zugang, Guthaben und Verlauf.",primary:true,size:17,  // ↳ Übergibt (App.Draft!=null&&App.RoadOK)?null:App…
-            advice:App.MergeOffer?"Verbindet die Strecke mit dem vorhandenen Weg. Die markierten gemeinsamen Meterfelder werden ganz belegt.":null);  // ↳ Erklärt vor der Wahl, was die Einmündung am vorhandenen Weg ändert.
+            advice:App.MergeOffer?"Verbindet die Strecke mit dem vorhandenen Weg. Die markierten gemeinsamen Meterfelder werden ganz belegt, im Belag des vorhandenen Wegs.":null);  // ↳ Erklärt vor der Wahl, was die Einmündung am vorhandenen Weg ändert.
     }  // ↳ Ende von LaneControls
     void SketchStatus()  // ↳ Definiert die Aktion SketchStatus
     {  // ↳ Beginn von SketchStatus

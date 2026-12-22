@@ -120,19 +120,21 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (stroke.Count == 0) return No("Wähle eine Strecke.");  // ↳ Meldet die Ablehnung „Wähle eine Strecke.“, falls stroke.Count == 0
         bool fence = kind == "fence";  // ↳ Initialisiert fence mit kind == "fence"
         HashSet<Cell> shared=[];  // ↳ Diese Zellen enthalten neue Fläche, benötigen aber keine zweite Standortkennung.
-        HashSet<Cell> merged=[];decimal topUp=0,topArea=0;  // ↳ Einmündungsfelder zahlen nur den Rest bis zum ganzen Feld (BP-015.01).
+        HashSet<Cell> merged=[];decimal topUp=0,topArea=0;int kept=0;  // ↳ Einmündungsfelder zahlen nur den Rest bis zum ganzen Feld im vorhandenen Belag (BP-015.01).
         for(int index=0;index<S.Sites.Count;index++){
             var b=S.Sites[index];
             if(b.Kind==kind&&b.Owner==0&&b.Fence==null){
                 if(!fresh.Contains(b.At))continue;
                 if(b.Arc==null||b.Arc==arc){fresh.Remove(b.At);continue;}  // ↳ Volle Rasterkreuzungen und identische Spuren bleiben kostenfrei.
                 if(arc==null||b.Pavers!=pavers||ExtendStroke(b.Arc,arc,b.At) is not {} longer){  // ↳ Unvereinbare Teilflächen weder umdeuten noch verkaufen.
-                    if(kind!="path"||b.Pavers!=pavers)return No("Teilweise belegte Wegfläche. Gleicher Belag und Breite. Gerade weiter oder bei 1 m Breite in Feldmitte rechtwinklig abbiegen.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
-                    if(!merge)return No("Teilweise belegte Wegfläche. Gerade weiter, bei 1 m Breite in Feldmitte rechtwinklig abbiegen oder einmünden.");  // ↳ Ohne ausdrückliche Wahl kein stiller Wechsel auf das ganze Feld.
+                    if(kind!="path")return No("Teilweise belegte Wegfläche. Gleicher Belag und Breite. Gerade weiter oder bei 1 m Breite in Feldmitte rechtwinklig abbiegen.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
+                    if(!merge)return No(b.Pavers!=pavers?"Teilweise belegte Wegfläche mit anderem Belag. Einmünden belegt das gemeinsame Feld ganz im vorhandenen Belag.":  // ↳ Anderer Belag geht nur über Einmünden, eine gerade Fortsetzung bräuchte denselben Belag.
+                        "Teilweise belegte Wegfläche. Gerade weiter, bei 1 m Breite in Feldmitte rechtwinklig abbiegen oder einmünden.");  // ↳ Ohne ausdrückliche Wahl kein stiller Wechsel auf das ganze Feld.
+                    if(b.Pavers!=pavers)kept++;  // ↳ Das gemeinsame Feld behält den Belag des vorhandenen Wegs, gezählt für die Meldung.
                     var whole=b with{Arc=null};  // ↳ Das gemeinsame Feld wird ein ganzes Wegfeld mit Kennung, Baujahr und Belag des vorhandenen Stücks.
                     if(S.Sites.FirstOrDefault(other=>other.Id!=b.Id&&other.Has(b.At)) is {} wall)return No($"Im Weg steht ein Objekt   ·   {wall.Spec.Name}");  // ↳ Ein Kurvenrand neben Wand, Beet oder Zaun bleibt Teilfläche.
                     joins.Add(new(index,b,whole));shared.Add(b.At);merged.Add(b.At);  // ↳ Die Rücknahme stellt das alte Teilstück wieder her.
-                    topUp+=Math.Max(0,whole.Price-b.Price);topArea+=Topping(b);  // ↳ Bezahlt wird nur der fehlende Rest bis zum ganzen Feld, nie weniger als nichts.
+                    topUp+=Math.Max(0,whole.Price-b.Price);topArea+=Topping(b);  // ↳ Bezahlt wird nur der fehlende Rest bis zum ganzen Feld zum Satz des vorhandenen Belags, nie weniger als nichts.
                     continue;  // ↳ Für dieses Feld entsteht kein zweiter Standort.
                 }
                 var layout=longer.Layout();
@@ -174,7 +176,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(walkable.Count==0||!Map.Connected(Home.Door,walkable))return No("Ein Teil des Wegs ist nicht erreichbar.");  // ↳ Vollständig versperrte Wege bleiben unzulässig.
         }  // ↳ Ende der Wegprüfung vor der Buchung.
         if (F.Money < price) return No($"{LineSize(kind,fresh.Count,area)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Prüft die Bedingung (F.Money < price) return…
-        if(merged.Count>0)return Yes($"Einmündung · {(merged.Count==1?"1 gemeinsames Feld":$"{merged.Count} gemeinsame Felder")} ganz belegt · {LineSize(kind,fresh.Count,area)} neu · {Euro.Show(price)}");  // ↳ Nennt vor der Wahl Anschlussstelle, neue Fläche und Mehrkosten.
+        if(merged.Count>0)return Yes($"Einmündung · {(merged.Count==1?"1 gemeinsames Feld":$"{merged.Count} gemeinsame Felder")} ganz belegt"+  // ↳ Nennt vor der Wahl Anschlussstelle, neue Fläche und Mehrkosten.
+            (kept==0?"":merged.Count==1?$", im vorhandenen {(pavers?"Kies":"Pflaster")}":", im jeweils vorhandenen Belag")+$" · {LineSize(kind,fresh.Count,area)} neu · {Euro.Show(price)}");  // ↳ Bei anderem Belag nennt ein einzelnes Feld seinen Belag, mehrere Felder behalten jeweils ihren.
         if(joins.Count>0)return Yes($"Anschluss · {LineSize(kind,fresh.Count,area)} neu · {Euro.Show(price)}");  // ↳ Den Ankauf am alten Ende vor der Bestätigung kenntlich machen.
         return Yes($"{LineSize(kind, fresh.Count,area)} neu   ·   {Euro.Show(price)}");  // ↳ Liefert Yes($"{LineSize(kind, fresh.Count,area)} neu ·…
     }  // ↳ Ende von PlanLine
