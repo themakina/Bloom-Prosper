@@ -284,6 +284,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void Tell(string value){NoteFailed=false;NoteSerial++;Note=value.Replace("Münzen","€");NoteTime=4.3f;}  // ↳ Definiert die Aktion Tell
     internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);NoteFailed=!r.Ok;Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}  // ↳ Definiert Act mit Rückgabetyp bool
     internal void Focus(Site b){  // ↳ Definiert die Aktion Focus
+        if(World.EgoFace(b)){Selected=b.Id;return;}  // ↳ In der Ego-Ansicht dreht sich der Blick zum Objekt in Sichtweite, ausgewählt wird es wie nach dem Sprung (BP-100.09).
         if(b.Kind is "pond" or "lake"){  // ↳ Führt den Zweig aus, wenn b.Kind is "pond" or "lake"
             World.Focus(WorldView.Locate(b),Math.Max(10,b.Width*1.65f));World.Pitch=.87f;  // ↳ Ruft World.Focus auf
             World.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;  // ↳ Setzt World.Yaw auf -Mathf.DegToRad(b.Degrees)+.35f
@@ -292,7 +293,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         else {World.Focus(WorldView.Locate(b),17);World.Pitch=Math.Min(World.Pitch,.84f);}  // ↳ Führt den Alternativzweig aus
         Selected=b.Id;  // ↳ Setzt Selected auf b.Id
     }  // ↳ Ende von Focus
-    internal void GoHome(){World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}  // ↳ Definiert die Aktion GoHome
+    internal void GoHome(){if(World.EgoFace(V.Home))return;World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}  // ↳ Zeigt den Hof, in der Ego-Ansicht dreht sich nur der Blick zum Wohnhaus in Sichtweite (BP-100.09).
     internal void Overview(){World.Focus(Vector3.Zero,98);World.Pitch=1.42f;World.Yaw=0;}  // ↳ Definiert die Aktion Overview
     internal void SpeedMode(int n){if(Panel is "retreat" or "route" or "morning")return;Paused=n==0;if(n>0)Speed=n;}  // ↳ Definiert die Aktion SpeedMode
     internal void EndDay(){  // ↳ Definiert die Aktion EndDay

@@ -393,7 +393,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung showWind
         Button(1236,168,221,41,"Im Hof zeigen",()=>{  // ↳ Bietet „Im Hof zeigen“ als Aktion an
             if(site!=null)App.Inspect(site.Id,true);  // ↳ Ruft App.Inspect auf, falls site!=null
-            else{App.Open("");View.Focus(new(sampleCell.X+.5f,0,sampleCell.Z+.5f),9);}  // ↳ Führt den Alternativzweig aus
+            else{App.Open("");View.Show(new(sampleCell.X+.5f,0,sampleCell.Z+.5f),9,.1f);}  // ↳ Zeigt die Probestelle, in der Ego-Ansicht dreht sich der Blick dorthin (BP-100.09).
         },size:17);  // ↳ Ende von anonyme Funktion
         Card(666,225,795,147,Pine,15);  // ↳ Ruft Card auf
         void Measure(int i,string title,string figure,string note){  // ↳ Definiert die lokale Funktion Measure

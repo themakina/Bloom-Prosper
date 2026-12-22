@@ -186,7 +186,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Step(int direction){  // ↳ Definiert die lokale Funktion Step
             int index=(careIndex+direction+p.Beds.Count)%p.Beds.Count;  // ↳ Initialisiert index mit (careIndex+direction+p.Beds.Count)%p.Beds…
             ShowMorningBed(p.Beds[index].Id);  // ↳ Ruft ShowMorningBed mit p.Beds[index].Id auf
-            if(V.By(p.Beds[index].Id) is {} plot)View.Focus(WorldView.Locate(plot),17);  // ↳ Ruft View.Focus auf, falls V.By(p.Beds[index].Id) is {} plot
+            if(V.By(p.Beds[index].Id) is {} plot)View.Show(WorldView.Locate(plot),17,.3f);  // ↳ Zeigt das vorhandene Beet, in der Ego-Ansicht dreht sich der Blick dorthin (BP-100.09).
         }  // ↳ Ende von Step
         Button(Left,370,42,36,"‹",()=>Step(-1),enabled:p.Beds.Count>1,control:"Pflege zurück",advice:"Vorheriges Beet dieser Auswahl.");  // ↳ Bietet „‹“ als Aktion an
         Button(Left+305,370,42,36,"›",()=>Step(1),enabled:p.Beds.Count>1,control:"Pflege weiter",advice:"Nächstes Beet dieser Auswahl.");  // ↳ Bietet „›“ als Aktion an
