@@ -63,6 +63,8 @@ if(args.Contains("--ursachen")){CauseTests.Run();return;}  // ↳ Führt den Zwe
 if(args.Contains("--centre")){HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--centre")
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chronicle")
 if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")
+if(args is ["--geschichte"]){StoryTests.Run();return;}  // ↳ Kurzlauf der Talgeschichte mit Katalog, Ablauf, Schutz und gespielten Höfen (BP-094.14).
+if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--market-run")
 if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--quality")
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--logistics")
@@ -187,6 +189,7 @@ RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf

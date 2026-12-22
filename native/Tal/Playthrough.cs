@@ -222,6 +222,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14).
         if(OS.GetCmdlineUserArgs().Contains("--tal-jahreszeit")){foreach(var frame in SeasonChecks())yield return frame;yield break;}  // ↳ Prüft nur Karte, Talbote und Startbild (BP-103.18, BP-118.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-titel")){foreach(var frame in TitleChecks())yield return frame;yield break;}  // ↳ Prüft nur das Titelbild mit Hauptmenü (BP-006.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-lesbar")){foreach(var frame in LegibilityChecks())yield return frame;yield break;}  // ↳ Prüft nur Umbruch, Erklärungen beim Zeigen, Kompass und Zähltexte (BP-105.06).
@@ -404,6 +405,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()
         foreach(var frame in ChronicleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChronicleChecks()
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
+        foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
         foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.
         foreach(var frame in LegibilityChecks())yield return frame;  // ↳ Prüft lesbare Texte im vollständigen Ablauf.

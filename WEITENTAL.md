@@ -89,6 +89,8 @@ Nach dem ersten Verkauf nennt dir eine Karte das nächste Ziel. Dein Hof läuft,
 
 Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
 
+**In Entwicklung auf main** · Am nächsten Morgen bringt die Hofpost den ersten Brief der Talgeschichte. Jemand aus dem Dorf bittet dich darin um drei Dinge. Alles ist freiwillig, Offenes verfällt am Ende der Jahreszeit ohne Folgen. [Was wünscht sich das Dorf?](docs/Weitental2/SPIELTIPPS.md#talgeschichte-was-wünscht-sich-das-dorf)
+
 Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes ansteht, vom reifen Beet über den Stall bis zur Nachtruhe. [Was steht heute an?](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)

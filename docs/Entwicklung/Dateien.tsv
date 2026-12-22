@@ -1131,6 +1131,10 @@ native/Tal/StoreWindow.cs	Quelle	Godot-Client	Client	BP-065 BP-139 BP-058	Quellt
 native/Tal/StoreWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Storefront.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
 native/Tal/Storefront.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StoryChecks.cs	Quelle	Godot-Client	Clienttest	BP-094 BP-090 BP-137	Quelltext	–
+native/Tal/StoryChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StoryPanel.cs	Quelle	Godot-Client	Client	BP-094 BP-090 BP-092 BP-137	Quelltext	–
+native/Tal/StoryPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/StudyWindow.cs	Quelle	Godot-Client	Client	BP-039 BP-038	Quelltext	–
 native/Tal/StudyWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SurfaceHistory.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
@@ -1669,9 +1673,11 @@ native/TalCore/SituationAdvice.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quellt
 native/TalCore/SnapshotRules.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110 BP-115 BP-043 BP-044 BP-018 BP-134 BP-021 BP-014 BP-034	Quelltext	–
 native/TalCore/Soundscape.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Statements.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Quelltext	–
+native/TalCore/Storybook.cs	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	Quelltext	–
 native/TalCore/Succession.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/SupplyChain.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/Tal.Core.csproj	Quelle	Hofsimulation	–	–	Projekt-XML	–
+native/TalCore/Talgeschichte.psv	Quelle	Hofsimulation	Kern	BP-094 BP-090 BP-092 BP-058	UTF-8	–
 native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
 native/TalCore/TreeRest.cs	Quelle	Hofsimulation	Kern	BP-103 BP-034 BP-032	Quelltext	–
@@ -1797,6 +1803,7 @@ native/TalTests/StartTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-13
 native/TalTests/Startprofil-Test.ps1	Quelle	Kernproben und Windows-Paket	–	–	Quelltext	–
 native/TalTests/StationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-005 BP-087	Quelltext	–
 native/TalTests/StoreTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110 BP-115	Quelltext	–
+native/TalTests/StoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-090	Quelltext	–
 native/TalTests/TakeoverTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-090	Quelltext	–
 native/TalTests/Tal.Tests.csproj	Quelle	Kernproben und Windows-Paket	–	–	Projekt-XML	–
 native/TalTests/TerrainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-013	Quelltext	–
