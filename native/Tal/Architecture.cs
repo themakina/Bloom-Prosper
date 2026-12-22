@@ -45,6 +45,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
                 case "coop": b.Coop();break;  // ↳ Behandelt den Wert "coop"
                 case "hive": b.Hive();break;  // ↳ Bienenstand der Imkerei aus HiveModel.cs.
+                case Smokery.Kind: b.Smokehouse();break;  // ↳ Räucherkammer aus SmokeModel.cs (BP-047.13).
                 case "kitchen": b.PreservingHouse();break;  // ↳ Behandelt den Wert "kitchen"
                 case "well": b.Well();break;  // ↳ Behandelt den Wert "well"
                 case Pasture.Kind: b.Fold(variation/5,variation%5);break;  // ↳ Offenstall mit seinen Tieren aus FoldModel.cs.
@@ -1279,6 +1280,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             var green=new Color("6d8935");  // ↳ Initialisiert green mit ein neues Objekt vom Typ Color
             var light=new Color("98af49");  // ↳ Initialisiert light mit ein neues Objekt vom Typ Color
             if(Pasture.IsGood(crop)){FoldGoods(crop);return;}  // ↳ Milch, Käse, Wolle und Garn aus FoldModel.cs.
+            if(Smokery.IsGood(crop)){SmokedGoods(crop);return;}  // ↳ Räucherfische aus SmokeModel.cs (BP-047.13).
             if(Fishery.IsFish(crop)){FishBody(crop);return;}  // ↳ Führt den Zweig aus, wenn Fishery.IsFish(crop)
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
@@ -1396,7 +1398,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static readonly Dictionary<string,ArrayMesh> bundles=[];  // ↳ Initialisiert bundles mit []
     static void Display(Node3D booth,bool village,int units,string crop)  // ↳ Definiert die Aktion Display
     {  // ↳ Beginn von Display
-        bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop)||Apiary.IsGood(crop)||Pasture.IsGood(crop);  // ↳ Verpackte Waren stehen auf dem Tisch, auch Honig und Wachs der Imkerei sowie Milch, Käse, Wolle und Garn der Weidetiere.
+        bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop)||Apiary.IsGood(crop)||Pasture.IsGood(crop)||Smokery.IsGood(crop);  // ↳ Verpackte Waren stehen auf dem Tisch, auch Honig und Wachs der Imkerei, Milch, Käse, Wolle und Garn der Weidetiere und Räucherfisch.
         if(!packaged&&crop!="apple"&&crop!=Valley.Wildflower&&!Valley.Content.Crop(crop))return;  // ↳ Zeigt Beetkulturen, Äpfel, Wiesenblumen und verpackte Ware in der Auslage.
         if(!bundles.TryGetValue(crop,out var product)){  // ↳ Führt den Zweig aus, wenn !bundles.TryGetValue(crop,out var…
             var b=new Builder();b.Produce(crop);  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder
@@ -1413,7 +1415,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             float dx=shelf==4?0:shelf%2==0?-.134f:.134f;  // ↳ Initialisiert dx mit je nach shelf==4 entweder 0 oder shelf%2==0?-…
             float dz=shelf==4?0:shelf<2?.13f:-.13f;  // ↳ Initialisiert dz mit je nach shelf==4 entweder 0 oder shelf<2?.13f:-…
             var p=new Vector3(x+dx,shelf==4&&!packaged?1.09f:.995f,zTable+dz);  // ↳ Initialisiert p mit ein neues Objekt vom Typ Vector3
-            if(Fishery.IsFish(crop)){dx=0;dz=.186f-shelf*.107f;p=new(x,.996f,zTable+dz);}  // ↳ Führt den Zweig aus, wenn Fishery.IsFish(crop)
+            if(Fishery.IsFish(crop)||Smokery.IsGood(crop)){dx=0;dz=.186f-shelf*.107f;p=new(x,.996f,zTable+dz);}  // ↳ Frischer und geräucherter Fisch liegen in Reihen hintereinander.
             float turn=crop=="apple"?j*2.39f:Mathf.Sin(j*1.6f)*.218f;  // ↳ Initialisiert turn mit je nach crop=="apple" entweder j*2.39f oder Mathf.Sin(j*1.6f…
             group.SetInstanceTransform(j,new Transform3D(new Basis(Y,turn),p));  // ↳ Ruft group.SetInstanceTransform auf
         }  // ↳ Ende von Zählschleife

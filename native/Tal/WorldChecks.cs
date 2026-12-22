@@ -44,7 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");  // ↳ Ruft Refuse auf, falls inside.Count(h=>h.label==part)!=1
         inside.RemoveAll(h=>h.label==FoldLink);  // ↳ Der Weg ins Fenster der Weidetiere ist ein bekannter Verweis der Karte (BP-052.02).
         if(inside.Count!=expected.Count+4+inside.Count(h=>h.label is "Markt besuchen" or "Fachmarkt und Abholung" or "Verkauf vorbereiten" or "Fischerei öffnen"  // ↳ Ruft Refuse auf, falls inside.Count!=expected.Count+4+inside…
-            or "Bewässerung planen" or "Hühner versorgen" or "Bienen versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink or SoilLink))  // ↳ Bekannte Verweise der Karte, seit BP-052.01 auch der Weg ins Fenster der Imkerei, seit BP-040.07 der Weg zu den Bodenarten.
+            or "Bewässerung planen" or "Hühner versorgen" or "Bienen versorgen" or "Räucherkammer öffnen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink or SoilLink))  // ↳ Bekannte Verweise der Karte, seit BP-052.01 auch der Weg ins Fenster der Imkerei, seit BP-040.07 der Weg zu den Bodenarten, seit BP-047.13 der Weg ins Fenster der Räucherkammer.
             Refuse(name,"enthält unbekannte Schaltflächen");  // ↳ Ruft Refuse auf
     }  // ↳ Ende von AuditWorldMenu
     // The inspector button of a handgriff. A tool of the same name, such as "Ernten", keeps its own role.
