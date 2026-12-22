@@ -353,7 +353,7 @@ native/Tal/TalkWindow.cs	Client	BP-085 BP-065 BP-080 BP-066	20	–
 native/Tal/TaxChecks.cs	Clienttest	BP-071 BP-072 BP-069	3	–
 native/Tal/TaxPage.cs	Client	BP-071 BP-072 BP-069	15	–
 native/Tal/TerrainSkin.cs	Client	BP-101 BP-011	2	–
-native/Tal/TextFlow.cs	Client	BP-105 BP-087 BP-106	10	–
+native/Tal/TextFlow.cs	Client	BP-105 BP-087 BP-106	11	–
 native/Tal/Thicket.cs	Client	BP-101 BP-011	4	–
 native/Tal/TitleChecks.cs	Clienttest	BP-006 BP-105	4	–
 native/Tal/TitlePages.cs	Client	BP-006 BP-001 BP-105 BP-136	9	–

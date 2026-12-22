@@ -1975,6 +1975,10 @@ EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschri
 LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Linux")  # ↳ Fensterhilfe mit Landkarte und Ego-Ansicht aus einem Lauf.
 
 
+# BP-105.06: Steht in der letzten Zeile eines Absatzes nur ein Wort, rückt der gemeinsame Umbruch ein Stück der vorigen Zeile nach.
+LOG.update(Lesbarspiel="Fensteroptik8-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit der Witwenregel.
+EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die letzte Zeile ohne einzelnes Wort.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
