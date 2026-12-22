@@ -87,6 +87,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(!StylePrefs.Contrast&&h>=40&&w>2*corner+8)DrawLine(new(x+corner,y+1.5f),new(x+w-corner,y+1.5f),new Color(1,1,1,.055f),1);  // ↳ Ruft DrawLine auf, falls !StylePrefs.Contrast&&h>=40&&w>2*corner…
     }  // ↳ Ende von Card
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
+        if(Valley.IsTradeVariety(key))key=Valley.SeedOf(key);  // ↳ Handelssorten zeigen das Bild ihrer Grundkultur (BP-036.04).
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
         if(key=="hive"||Apiary.IsGood(key)){BeeIcon(key,x,y,size);return;}  // ↳ Bienenstand, Honig, Wachs und Kerzen sind gezeichnet, siehe ApiaryWindow.cs.
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs

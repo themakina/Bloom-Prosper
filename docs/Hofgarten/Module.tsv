@@ -301,7 +301,7 @@ native/Tal/Schaugarten.bloomtal	Szenario	BP-006	0	–
 native/Tal/SeasonChecks.cs	Clienttest	BP-103 BP-137 BP-087 BP-118	4	–
 native/Tal/SeatMotion.cs	Client	BP-021 BP-102 BP-134 BP-014	17	–
 native/Tal/SeatPanel.cs	Client	BP-021 BP-080 BP-101 BP-014 BP-017	10	–
-native/Tal/SeedBankWindow.cs	Client	BP-038 BP-032 BP-094	30	–
+native/Tal/SeedBankWindow.cs	Client	BP-038 BP-032 BP-094	32	–
 native/Tal/SeedDensity.cs	Client	BP-031	5	–
 native/Tal/SeedInput.cs	Client	BP-006 BP-011 BP-110	3	–
 native/Tal/SeedShopping.cs	Client	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	29	–
@@ -353,6 +353,7 @@ native/Tal/TitlePages.cs	Client	BP-006 BP-001 BP-105 BP-136	9	–
 native/Tal/TitleScreen.cs	Client	BP-006 BP-001 BP-105 BP-136	24	–
 native/Tal/TodayPanel.cs	Client	BP-024 BP-080	13	–
 native/Tal/TownDetail.cs	Client	BP-101 BP-021 BP-065	9	–
+native/Tal/TradeSeedChecks.cs	Clienttest	BP-036 BP-038 BP-065	1	–
 native/Tal/TreeFinish.cs	Client	BP-034	1	–
 native/Tal/TrialView.cs	Client	BP-039	4	–
 native/Tal/ValleyPulse.cs	Client	BP-080 BP-083 BP-086	16	–
@@ -404,11 +405,11 @@ native/TalCore/BedOutline.cs	Kern	BP-030 BP-031	33	–
 native/TalCore/BedSections.cs	Kern	BP-030 BP-031 BP-134	24	–
 native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
 native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	25	–
-native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	53	–
+native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	58	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	76	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	40	–
 native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	38	–
-native/TalCore/Breeding.cs	Kern	BP-038 BP-032 BP-060 BP-024 BP-136	176	–
+native/TalCore/Breeding.cs	Kern	BP-038 BP-032 BP-060 BP-024 BP-136	177	–
 native/TalCore/BuildFees.cs	Kern	BP-014 BP-094 BP-045 BP-068	8	–
 native/TalCore/BuildReview.cs	Kern	BP-017 BP-021 BP-131 BP-134	8	–
 native/TalCore/BuildingSupply.cs	Kern	BP-021 BP-017	20	–
@@ -606,6 +607,7 @@ native/TalCore/Taxes.cs	Kern	BP-071 BP-072 BP-069 BP-122 BP-066	42	–
 native/TalCore/Terrain.cs	Kern	BP-013	27	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062 BP-066 BP-115	30	–
 native/TalCore/ToolTiers.cs	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	2	–
+native/TalCore/TradeVarieties.cs	Kern	BP-036 BP-065 BP-038 BP-032 BP-034	19	–
 native/TalCore/TreeRest.cs	Kern	BP-103 BP-034 BP-032	19	–
 native/TalCore/Trials.cs	Kern	BP-039 BP-038 BP-024 BP-115	28	–
 native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	29	–
@@ -754,6 +756,7 @@ native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
 native/TalTests/ToolTierTests.cs	Kerntest	BP-023 BP-065 BP-025	12	–
 native/TalTests/TradeLinkTests.cs	Kerntest	BP-065 BP-066 BP-064 BP-094	4	–
+native/TalTests/TradeSeedTests.cs	Kerntest	BP-036 BP-065 BP-038 BP-032	18	–
 native/TalTests/TreeRestTests.cs	Kerntest	BP-103 BP-034 BP-032	23	–
 native/TalTests/TrialTests.cs	Kerntest	BP-039 BP-038	10	–
 native/TalTests/UpkeepTests.cs	Kerntest	BP-071 BP-068	6	–

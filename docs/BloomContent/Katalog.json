@@ -18337,15 +18337,30 @@
           ],
           "source": "obisort7742141",
           "description": "Saatgut für Puffbohne „Dreifach Weiße“ (Vicia faba).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · broadbean",
+          "dependencies": [
+            "FL-001"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Dreifach Weiße",
+          "playable": true,
           "key": "dreifachweisse"
         },
         {
@@ -18357,15 +18372,30 @@
           ],
           "source": "obisort2191116306822",
           "description": "Saatgut für Puffbohne „Grüne Hangdown“ (Vicia faba).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · broadbean",
+          "dependencies": [
+            "FL-001"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Grüne Hangdown",
+          "playable": true,
           "key": "gruenehangdown"
         },
         {
@@ -18397,15 +18427,30 @@
           ],
           "source": "obisort2191116310089",
           "description": "Saatgut für Aubergine „Black Beauty“ (Solanum melongena).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · aubergine",
+          "dependencies": [
+            "FL-008"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Black Beauty",
+          "playable": true,
           "key": "blackbeauty"
         },
         {
@@ -18417,15 +18462,30 @@
           ],
           "source": "obisort2191116310348",
           "description": "Saatgut für Aubergine „Pinstripe F1“ (Solanum melongena). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · aubergine",
+          "dependencies": [
+            "FL-008"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Pinstripe F1",
+          "playable": true,
           "key": "pinstripef1"
         },
         {
@@ -18437,15 +18497,30 @@
           ],
           "source": "obisort9303678",
           "description": "Bio-Saatgut für Basilikum „Großer Grüner Genoveser“ (Ocimum basilicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · basil",
+          "dependencies": [
+            "FL-013"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Großer Grüner Genoveser",
+          "playable": true,
           "key": "grossergruenergenoveser"
         },
         {
@@ -18457,15 +18532,30 @@
           ],
           "source": "obisort2191098418179",
           "description": "Saatgut für Basilikum „Opal“ (Ocimum basilicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · basil",
+          "dependencies": [
+            "FL-013"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Opal",
+          "playable": true,
           "key": "opal"
         },
         {
@@ -18477,15 +18567,30 @@
           ],
           "source": "obisort2191116305023",
           "description": "Saatgut für Basilikum „Piccolino“ (Ocimum basilicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · basil",
+          "dependencies": [
+            "FL-013"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Piccolino",
+          "playable": true,
           "key": "piccolino"
         },
         {
@@ -18497,15 +18602,30 @@
           ],
           "source": "obisort2191116303906",
           "description": "Saatgut für Buschbohne „Golden Teepee“ (Phaseolus vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · bean",
+          "dependencies": [
+            "FL-025"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Golden Teepee",
+          "playable": true,
           "key": "goldenteepee"
         },
         {
@@ -18517,15 +18637,30 @@
           ],
           "source": "obisort2191116309021",
           "description": "Saatgut für Buschbohne „Maxi“ (Phaseolus vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · bean",
+          "dependencies": [
+            "FL-025"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Maxi",
+          "playable": true,
           "key": "maxi"
         },
         {
@@ -18537,15 +18672,30 @@
           ],
           "source": "obisort2191098419473",
           "description": "Saatgut für Buschbohne „Saxa“ (Phaseolus vulgaris). Im Handel als sehr frühe Sorte geführt.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 5,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": "Sehr frühe Sorte laut Angebot"
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · bean",
+          "dependencies": [
+            "FL-025"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Saxa",
+          "playable": true,
           "key": "saxa"
         },
         {
@@ -18557,15 +18707,30 @@
           ],
           "source": "obisort2191098418582",
           "description": "Saatgut für Buschbohne „Scuba“ (Phaseolus vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · bean",
+          "dependencies": [
+            "FL-025"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Scuba",
+          "playable": true,
           "key": "scuba"
         },
         {
@@ -18677,15 +18842,30 @@
           ],
           "source": "obisort2191116305436",
           "description": "Saatgut für Feldsalat „Elan“ (Valerianella locusta).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · lambslettuce",
+          "dependencies": [
+            "FL-053"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Elan",
+          "playable": true,
           "key": "elan"
         },
         {
@@ -18697,15 +18877,30 @@
           ],
           "source": "obisort2191185144615",
           "description": "Saatgut für Feldsalat „Vit“ (Valerianella locusta).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · lambslettuce",
+          "dependencies": [
+            "FL-053"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vit",
+          "playable": true,
           "key": "vit"
         },
         {
@@ -18717,15 +18912,30 @@
           ],
           "source": "obisort2191098419954",
           "description": "Saatgut für Grünkohl „Halbhoher Grüner Krauser“ (Brassica oleracea).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · kale",
+          "dependencies": [
+            "FL-069"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Halbhoher Grüner Krauser",
+          "playable": true,
           "key": "halbhohergruenerkrauser"
         },
         {
@@ -18737,15 +18947,30 @@
           ],
           "source": "obisort4238788",
           "description": "Saatgut für Gurke „Marketmore“ (Cucumis sativus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · cucumber",
+          "dependencies": [
+            "FL-071"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Marketmore",
+          "playable": true,
           "key": "marketmore"
         },
         {
@@ -18757,15 +18982,30 @@
           ],
           "source": "obisort4576138",
           "description": "Saatgut für Gurke „Picolino“ (Cucumis sativus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · cucumber",
+          "dependencies": [
+            "FL-071"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Picolino",
+          "playable": true,
           "key": "picolino"
         },
         {
@@ -18777,15 +19017,30 @@
           ],
           "source": "obisort2191098391250",
           "description": "Saatgut für Möhre „Bolero F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · carrot",
+          "dependencies": [
+            "FL-095"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Bolero F1",
+          "playable": true,
           "key": "bolerof1"
         },
         {
@@ -18797,15 +19052,30 @@
           ],
           "source": "obisort2191116306716",
           "description": "Saatband für Möhre „Hilmar“ (Daucus carota).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · carrot",
+          "dependencies": [
+            "FL-095"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hilmar",
+          "playable": true,
           "key": "hilmar"
         },
         {
@@ -18817,15 +19087,30 @@
           ],
           "source": "obisort2191150688403",
           "description": "Saatgut für Möhre „Nantaise 2“ (Daucus carota).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · carrot",
+          "dependencies": [
+            "FL-095"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Nantaise 2",
+          "playable": true,
           "key": "nantaise2"
         },
         {
@@ -18837,15 +19122,30 @@
           ],
           "source": "obisort2191116310713",
           "description": "Saatgut für Möhre „Purple Haze F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · carrot",
+          "dependencies": [
+            "FL-095"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Purple Haze F1",
+          "playable": true,
           "key": "purplehazef1"
         },
         {
@@ -18857,15 +19157,30 @@
           ],
           "source": "obisort2295186",
           "description": "Saatgut für Möhre „Rote Riesen 2“ (Daucus carota).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · carrot",
+          "dependencies": [
+            "FL-095"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Rote Riesen 2",
+          "playable": true,
           "key": "roteriesen2"
         },
         {
@@ -18877,15 +19192,30 @@
           ],
           "source": "obisort7744659",
           "description": "Saatgut für Möhre „Vollenda“ (Daucus carota).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · carrot",
+          "dependencies": [
+            "FL-095"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vollenda",
+          "playable": true,
           "key": "vollenda"
         },
         {
@@ -18897,15 +19227,30 @@
           ],
           "source": "obisort2191150688373",
           "description": "Saatgut für Kohlrabi „Delikateß blauer“ (Brassica oleracea).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · kohlrabi",
+          "dependencies": [
+            "FL-103"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Delikateß blauer",
+          "playable": true,
           "key": "delikatessblauer"
         },
         {
@@ -18917,15 +19262,30 @@
           ],
           "source": "obisort2191116305993",
           "description": "Saatgut für Kohlrabi „Lanro“ (Brassica oleracea).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · kohlrabi",
+          "dependencies": [
+            "FL-103"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Lanro",
+          "playable": true,
           "key": "lanro"
         },
         {
@@ -18937,15 +19297,30 @@
           ],
           "source": "obisort2191098391014",
           "description": "Saatgut für Kohlrabi „Superschmelz“ (Brassica oleracea). Im Handel als späte Sorte mit großen Knollen geführt.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 1,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": "Späte Sorte laut Angebot"
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · kohlrabi",
+          "dependencies": [
+            "FL-103"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Superschmelz",
+          "playable": true,
           "key": "superschmelz"
         },
         {
@@ -19017,15 +19392,30 @@
           ],
           "source": "obisort2191116308901",
           "description": "Saatgut für Lauch „Blaugrüner Winter“ (Allium ampeloprasum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · leek",
+          "dependencies": [
+            "FL-113"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Blaugrüner Winter",
+          "playable": true,
           "key": "blaugruenerwinter"
         },
         {
@@ -19037,15 +19427,30 @@
           ],
           "source": "obisort2191116306754",
           "description": "Saatgut für Mangold „Bright Lights“ (Beta vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · chard",
+          "dependencies": [
+            "FL-126"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Bright Lights",
+          "playable": true,
           "key": "brightlights"
         },
         {
@@ -19057,15 +19462,30 @@
           ],
           "source": "obisort2191116307386",
           "description": "Saatgut für Mangold „Feurio“ (Beta vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · chard",
+          "dependencies": [
+            "FL-126"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Feurio",
+          "playable": true,
           "key": "feurio"
         },
         {
@@ -19097,15 +19517,30 @@
           ],
           "source": "obisort2191116314407",
           "description": "Saatgut für Paprika „California Wonder“ (Capsicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · paprika",
+          "dependencies": [
+            "FL-143"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat California Wonder",
+          "playable": true,
           "key": "californiawonder"
         },
         {
@@ -19117,15 +19552,30 @@
           ],
           "source": "obisort2191116307737",
           "description": "Saatgut für Paprika „Pusztagold“ (Capsicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · paprika",
+          "dependencies": [
+            "FL-143"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Pusztagold",
+          "playable": true,
           "key": "pusztagold"
         },
         {
@@ -19137,15 +19587,30 @@
           ],
           "source": "obisort2294882",
           "description": "Saatgut für Paprika „Yolo Wonder B“ (Capsicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · paprika",
+          "dependencies": [
+            "FL-143"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Yolo Wonder B",
+          "playable": true,
           "key": "yolowonderb"
         },
         {
@@ -19157,15 +19622,30 @@
           ],
           "source": "obisort2191116311109",
           "description": "Saatgut für Pastinake „Halblange Weiße“ (Pastinaca sativa).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · parsnip",
+          "dependencies": [
+            "FL-144"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Halblange Weiße",
+          "playable": true,
           "key": "halblangeweisse"
         },
         {
@@ -19177,15 +19657,30 @@
           ],
           "source": "obisort7744816",
           "description": "Saatgut für Petersilie „Afrodite“ (Petroselinum crispum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · parsley",
+          "dependencies": [
+            "FL-145"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Afrodite",
+          "playable": true,
           "key": "afrodite"
         },
         {
@@ -19197,15 +19692,30 @@
           ],
           "source": "obisort2191116306747",
           "description": "Saatgut für Petersilie „Einfache Schnitt 2“ (Petroselinum crispum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · parsley",
+          "dependencies": [
+            "FL-145"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Einfache Schnitt 2",
+          "playable": true,
           "key": "einfacheschnitt2"
         },
         {
@@ -19217,15 +19727,30 @@
           ],
           "source": "obisort2191098423494",
           "description": "Saatgut für Petersilie „Grüne Perle“ (Petroselinum crispum). Im Handel als gekrauste Petersilie geführt.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · parsley",
+          "dependencies": [
+            "FL-145"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Grüne Perle",
+          "playable": true,
           "key": "grueneperle"
         },
         {
@@ -19237,15 +19762,30 @@
           ],
           "source": "obisort8651911",
           "description": "Saatgut für Petersilie „Laura“ (Petroselinum crispum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · parsley",
+          "dependencies": [
+            "FL-145"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Laura",
+          "playable": true,
           "key": "laura"
         },
         {
@@ -19257,15 +19797,30 @@
           ],
           "source": "obisort2305688",
           "description": "Saatgut für Radieschen „Parat“ (Raphanus sativus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · radish",
+          "dependencies": [
+            "FL-157"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Parat",
+          "playable": true,
           "key": "parat"
         },
         {
@@ -19277,15 +19832,30 @@
           ],
           "source": "obisort1195213",
           "description": "Saatgut für Radieschen „Riesenbutter“ (Raphanus sativus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · radish",
+          "dependencies": [
+            "FL-157"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Riesenbutter",
+          "playable": true,
           "key": "riesenbutter"
         },
         {
@@ -19297,15 +19867,30 @@
           ],
           "source": "obisort2191116309472",
           "description": "Saatgut für Radieschen „Sora“ (Raphanus sativus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · radish",
+          "dependencies": [
+            "FL-157"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sora",
+          "playable": true,
           "key": "sora"
         },
         {
@@ -19317,15 +19902,30 @@
           ],
           "source": "obisort1928068",
           "description": "Saatband für Radieschen „Vitessa“ (Raphanus sativus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · radish",
+          "dependencies": [
+            "FL-157"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vitessa",
+          "playable": true,
           "key": "vitessa"
         },
         {
@@ -19357,15 +19957,30 @@
           ],
           "source": "obisort2191098423616",
           "description": "Saatgut für Rote Rübe „Cylindra“ (Beta vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · beet",
+          "dependencies": [
+            "FL-165"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Cylindra",
+          "playable": true,
           "key": "cylindra"
         },
         {
@@ -19377,15 +19992,30 @@
           ],
           "source": "obisort2191098419770",
           "description": "Saatgut für Rote Rübe „Rote Kugel 2“ (Beta vulgaris).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · beet",
+          "dependencies": [
+            "FL-165"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Rote Kugel 2",
+          "playable": true,
           "key": "rotekugel2"
         },
         {
@@ -19417,15 +20047,30 @@
           ],
           "source": "obisort5859947",
           "description": "Saatband für Kopfsalat „Analena“ (Lactuca sativa).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · lettuce",
+          "dependencies": [
+            "FL-168"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Analena",
+          "playable": true,
           "key": "analena"
         },
         {
@@ -19436,16 +20081,31 @@
             "FL-168"
           ],
           "source": "obisort2191098419251",
-          "description": "Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa).",
+          "description": "Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa). Im Handel als frühe, treibfähige Sorte geführt.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 5,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": "Frühe Sorte laut Angebot"
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · lettuce",
+          "dependencies": [
+            "FL-168"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Meikoningin",
+          "playable": true,
           "key": "meikoningin"
         },
         {
@@ -19477,15 +20137,30 @@
           ],
           "source": "obisort2191116306501",
           "description": "Saatscheiben für Schnittlauch „Miro“ (Allium schoenoprasum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · chive",
+          "dependencies": [
+            "FL-176"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Miro",
+          "playable": true,
           "key": "miro"
         },
         {
@@ -19497,15 +20172,30 @@
           ],
           "source": "obisort2295780",
           "description": "Saatgut für Schnittlauch „Nelly“ (Allium schoenoprasum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · chive",
+          "dependencies": [
+            "FL-176"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Nelly",
+          "playable": true,
           "key": "nelly"
         },
         {
@@ -19517,15 +20207,30 @@
           ],
           "source": "obisort5857487",
           "description": "Saatgut für Schnittlauch „Staro“ (Allium schoenoprasum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · chive",
+          "dependencies": [
+            "FL-176"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Staro",
+          "playable": true,
           "key": "staro"
         },
         {
@@ -19537,15 +20242,30 @@
           ],
           "source": "obisort2191116312427",
           "description": "Saatgut für Schwarzwurzel „Einjährige Riesen“ (Scorzonera hispanica).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · scorzonera",
+          "dependencies": [
+            "FL-178"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Einjährige Riesen",
+          "playable": true,
           "key": "einjaehrigeriesen"
         },
         {
@@ -19557,15 +20277,30 @@
           ],
           "source": "obisort9290628",
           "description": "Saatgut für Sonnenblume „Gummy Bear“ (Helianthus annuus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · sunflower",
+          "dependencies": [
+            "FL-183"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gummy Bear",
+          "playable": true,
           "key": "gummybear"
         },
         {
@@ -19577,15 +20312,30 @@
           ],
           "source": "obisort2191178755873",
           "description": "Saatgut für Sonnenblume „Herbstschönheit“ (Helianthus annuus). Die Blüten werden als orange-rot beschrieben.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · sunflower",
+          "dependencies": [
+            "FL-183"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Herbstschönheit",
+          "playable": true,
           "key": "herbstschoenheit"
         },
         {
@@ -19597,15 +20347,30 @@
           ],
           "source": "obisort7742547",
           "description": "Saatgut für Sonnenblume „Hohe Riesen“ (Helianthus annuus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · sunflower",
+          "dependencies": [
+            "FL-183"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hohe Riesen",
+          "playable": true,
           "key": "hoheriesen"
         },
         {
@@ -19617,15 +20382,30 @@
           ],
           "source": "obisort2191178758287",
           "description": "Saatgut für Sonnenblume „Sunstar“ (Helianthus annuus). Das Angebot nennt gelbe Blüten.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · sunflower",
+          "dependencies": [
+            "FL-183"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sunstar",
+          "playable": true,
           "key": "sunstar"
         },
         {
@@ -19637,15 +20417,30 @@
           ],
           "source": "obisort9285669",
           "description": "Saatband für Spinat „Helios F1“ (Spinacia oleracea). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · spinach",
+          "dependencies": [
+            "FL-184"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Helios F1",
+          "playable": true,
           "key": "heliosf1"
         },
         {
@@ -19657,15 +20452,30 @@
           ],
           "source": "obisort2191116306488",
           "description": "Saatgut für Spinat „Matador“ (Spinacia oleracea).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · spinach",
+          "dependencies": [
+            "FL-184"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Matador",
+          "playable": true,
           "key": "matador"
         },
         {
@@ -19697,15 +20507,30 @@
           ],
           "source": "obisort2191098417837",
           "description": "Saatgut für Tomate „Gartenperle“ (Solanum lycopersicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gartenperle",
+          "playable": true,
           "key": "gartenperle"
         },
         {
@@ -19717,15 +20542,30 @@
           ],
           "source": "obisort2300168",
           "description": "Saatgut für Tomate „Harzfeuer F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Harzfeuer F1",
+          "playable": true,
           "key": "harzfeuerf1"
         },
         {
@@ -19737,15 +20577,30 @@
           ],
           "source": "obisort2191116306921",
           "description": "Saatgut für Tomate „Hellfrucht“ (Solanum lycopersicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hellfrucht",
+          "playable": true,
           "key": "hellfrucht"
         },
         {
@@ -19757,15 +20612,30 @@
           ],
           "source": "obisort2191116310027",
           "description": "Saatgut für Tomate „Hilds Matina“ (Solanum lycopersicum).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hilds Matina",
+          "playable": true,
           "key": "hildsmatina"
         },
         {
@@ -19777,15 +20647,30 @@
           ],
           "source": "obisort2191116305795",
           "description": "Saatgut für Tomate „Phantasia F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Phantasia F1",
+          "playable": true,
           "key": "phantasiaf1"
         },
         {
@@ -19797,15 +20682,30 @@
           ],
           "source": "obisort2191116304163",
           "description": "Saatgut für Tomate „Sacher F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sacher F1",
+          "playable": true,
           "key": "sacherf1"
         },
         {
@@ -19817,15 +20717,30 @@
           ],
           "source": "obisort2191116305870",
           "description": "Saatgut für Tomate „Sparta F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · tomato",
+          "dependencies": [
+            "FL-195"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sparta F1",
+          "playable": true,
           "key": "spartaf1"
         },
         {
@@ -19837,15 +20752,30 @@
           ],
           "source": "obisort2191116309618",
           "description": "Saatgut für Wassermelone „Crimson Sweet“ (Citrullus lanatus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · watermelon",
+          "dependencies": [
+            "FL-201"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Crimson Sweet",
+          "playable": true,
           "key": "crimsonsweet"
         },
         {
@@ -19856,16 +20786,31 @@
             "FL-201"
           ],
           "source": "obisort2191098391380",
-          "description": "Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt kleine Früchte.",
+          "description": "Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt eine frühe Sorte mit kleinen Früchten.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 5,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": "Frühe Sorte laut Angebot"
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · watermelon",
+          "dependencies": [
+            "FL-201"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sugar Baby",
+          "playable": true,
           "key": "sugarbaby"
         },
         {
@@ -19917,15 +20862,30 @@
           ],
           "source": "obisort7742281",
           "description": "Saatgut für Zucchini „Coucourzelle“ (Cucurbita pepo).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · zucchini",
+          "dependencies": [
+            "FL-219"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Coucourzelle",
+          "playable": true,
           "key": "coucourzelle"
         },
         {
@@ -19937,15 +20897,30 @@
           ],
           "source": "obisort2191116314018",
           "description": "Saatgut für Zucchini „Gold Rush F1“ (Cucurbita pepo). F1 bezeichnet die erste Generation einer Kreuzung.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · zucchini",
+          "dependencies": [
+            "FL-219"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gold Rush F1",
+          "playable": true,
           "key": "goldrushf1"
         },
         {
@@ -19977,15 +20952,30 @@
           ],
           "source": "obisort2191116311390",
           "description": "Saatgut für Sommerzwiebel „Stuttgarter Riesen“ (Allium cepa).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · onion",
+          "dependencies": [
+            "FL-222"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Stuttgarter Riesen",
+          "playable": true,
           "key": "stuttgarterriesen"
         },
         {
@@ -20637,15 +21627,30 @@
           ],
           "source": "flora:obi2191116305863",
           "description": "Saatgut für Radicchio „Di Treviso“ (Cichorium intybus).",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": false,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · radicchio",
+          "dependencies": [
+            "FL-282"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Di Treviso",
+          "playable": true,
           "key": "ditreviso"
         },
         {
@@ -21217,15 +22222,30 @@
           ],
           "source": "sortveronicaf1",
           "description": "Saatgut für Romanesco „Veronica F1“. Im Handel als F1-Hybride geführt.",
+          "seed": {
+            "yield": 3,
+            "taste": 3,
+            "pace": 3,
+            "hardiness": 3,
+            "hybrid": true,
+            "basis": ""
+          },
           "category": "sort",
-          "visual": "",
-          "dependencies": [],
+          "visual": "PlantBook · romanesco",
+          "dependencies": [
+            "FL-284"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Veronica F1",
+          "playable": true,
           "key": "veronicaf1"
         },
         {

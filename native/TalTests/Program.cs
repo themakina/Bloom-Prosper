@@ -97,6 +97,7 @@ if(args.Contains("--wintergemuese")){WinterVegTests.Run();return;}  // ↳ Prüf
 if(args.Contains("--schwarzwurzel")){ScorzoneraTests.Run();return;}  // ↳ Prüft nur Schwarzwurzel und Radicchio (BP-035.57).
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
 if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
+if(args.Contains("--handelssorten")){TradeSeedTests.Run();return;}  // ↳ Handelssorten aus dem Fachmarkt (BP-036.04) allein prüfen.
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
 if(args.Contains("--weidetiere")){PastureTests.Run();return;}  // ↳ Offenstall mit Schafen und Ziegen, Weide, Heuboden, Mist, Wolle, Garn, Milch und Frischkäse allein prüfen
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
@@ -171,6 +172,7 @@ WinterVegTests.Run();  // ↳ Prüft Lauch und Pastinake nach der Aubergine.
 ScorzoneraTests.Run();  // ↳ Prüft Schwarzwurzel und Radicchio nach Lauch und Pastinake.
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
 PollinationTests.Run();  // ↳ Prüft Kürbissaat je Frucht und Blühplan direkt nach der Züchtung, auf deren Saatgutbank beide bauen.
+TradeSeedTests.Run();  // ↳ Handelssorten nach der Züchtung, weil sie deren Saatgutbank nutzen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
 VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
 PriceTests.Run();  // ↳ Ruft PriceTests.Run auf

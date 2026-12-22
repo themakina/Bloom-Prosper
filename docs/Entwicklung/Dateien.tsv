@@ -446,6 +446,7 @@ docs/Weitental2/Tests31/Sammlung5-Linux.txt	Referenz	Prüfprotokoll und Messdate
 docs/Weitental2/Tests31/Sammlung6-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung7-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sammlung8-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sammlung9-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Schalter-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Schichtende-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1556,6 +1557,8 @@ native/Tal/TodayPanel.cs	Quelle	Godot-Client	Client	BP-024 BP-080	Quelltext	–
 native/Tal/TodayPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TownDetail.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
 native/Tal/TownDetail.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TradeSeedChecks.cs	Quelle	Godot-Client	Clienttest	BP-036 BP-038 BP-065	Quelltext	–
+native/Tal/TradeSeedChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TreeFinish.cs	Quelle	Godot-Client	Client	BP-034	Quelltext	–
 native/Tal/TreeFinish.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TrialView.cs	Quelle	Godot-Client	Client	BP-039	Quelltext	–
@@ -1849,6 +1852,7 @@ native/TalCore/Taxes.cs	Quelle	Hofsimulation	Kern	BP-071 BP-072 BP-069 BP-122 BP
 native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
 native/TalCore/ToolTiers.cs	Quelle	Hofsimulation	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	Quelltext	–
+native/TalCore/TradeVarieties.cs	Quelle	Hofsimulation	Kern	BP-036 BP-065 BP-038 BP-032 BP-034	Quelltext	–
 native/TalCore/TreeRest.cs	Quelle	Hofsimulation	Kern	BP-103 BP-034 BP-032	Quelltext	–
 native/TalCore/Trials.cs	Quelle	Hofsimulation	Kern	BP-039 BP-038 BP-024 BP-115	Quelltext	–
 native/TalCore/Upkeep.cs	Quelle	Hofsimulation	Kern	BP-071 BP-068	Quelltext	–
@@ -2008,6 +2012,7 @@ native/TalTests/TerrainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/Test-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
 native/TalTests/ToolTierTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-023 BP-065 BP-025	Quelltext	–
 native/TalTests/TradeLinkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-066 BP-064 BP-094	Quelltext	–
+native/TalTests/TradeSeedTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-036 BP-065 BP-038 BP-032	Quelltext	–
 native/TalTests/TreeRestTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-034 BP-032	Quelltext	–
 native/TalTests/TrialTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-039 BP-038	Quelltext	–
 native/TalTests/UpkeepTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-068	Quelltext	–

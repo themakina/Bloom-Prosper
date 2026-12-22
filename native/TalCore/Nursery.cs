@@ -45,7 +45,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var times=OfferSeasons(kind).Select(i=>Content.Seasons[i]).ToArray();  // ↳ Jahreszeiten aus dem Spielkalender, in denen die Abteilung anbietet.
         return times.Length==4?"ganzjährig":"im "+string.Join(", ",times[..^1])+" und "+times[^1];  // ↳ Etwa „im Frühling, Sommer und Herbst“.
     }  // ↳ Ende von OfferTime
-    public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:key;  // ↳ SeedOf liefert je nach key.StartsWith("bulk."… entweder key[5..] oder key
+    public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:TradeVarietyOf(key)?.Crop??key;  // ↳ Großpackung und Handelssorte (BP-036.04) führen zur Kultur, sonst bleibt die Kennung.
     public string ShopTerms(SupplyItem p)=>(Potted(p.Key)?Atlas.Names[p.Key].Terms:  // ↳ ShopTerms liefert (Potted(p.Key)?Atlas.Names[p.Key].Terms: p…
         p.Kind==SupplyKind.Obstbäume?$"{FruitOf(p.Key).Tree} Obstbaum Baumschule {FruitOf(p.Key).Name} "+Library.Cards[p.Key].Description:  // ↳ Verknüpft die Teilausdrücke mit ==
         p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen?Content.Goods[SeedOf(p.Key)].Latin:"")+OfferTerms(p.Key);  // ↳ Ergänzt die Deklaration von ShopTerms

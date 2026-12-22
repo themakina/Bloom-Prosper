@@ -9,6 +9,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     static readonly string[] seedCrops=Main.CropsList.Where(Valley.SeedCrop).ToArray();  // ↳ Initialisiert seedCrops mit ein Array aus Main.CropsList.Where(Valley.SeedCrop)
+    // Kulturen der Saatgutbank: Erbse und Buschbohne immer, andere Kulturen ab der ersten gelieferten Handelssorte (BP-036.04).
+    string[] BankCrops()=>[..seedCrops,..Main.CropsList.Where(k=>!Valley.SeedCrop(k)&&V.BankCrop(k))];  // ↳ Dieselbe Regel wie Saatplan und Beetinspektor. Eine Kultur bleibt in der Liste, auch wenn ihre Sorte aufgebraucht ist.
+    static string SortCount(int n)=>n==1?"1 Handelssorte":$"{n} Handelssorten";  // ↳ Zählt gekaufte Sorten getrennt von eigenen Linien.
     static readonly string[] bankFilters=["Alle Linien","Mit Saat im Vorrat","Benannte Sorten","Zurzeit auf einem Beet"];  // ↳ Initialisiert bankFilters mit ["Alle Linien","Mit Saat im Vorrat"…
     static readonly string[] bankTabs=["Merkmale","Stammbaum","Zuchthistorie","Kreuzen"];  // ↳ Initialisiert bankTabs mit ["Merkmale","Stammbaum","Zuchthistorie"…
     static readonly Color bankRow=new("edf2ec");  // ↳ Initialisiert bankRow mit eine neue Instanz mit ("edf2ec")
@@ -25,13 +28,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void OpenSeedBank(string? crop=null,int line=0,int bed=0,int tab=-1){  // ↳ Definiert die Aktion OpenSeedBank
         App.Open("seedbank");  // ↳ Ruft App.Open mit "seedbank" auf
         ResetSeedBank();  // ↳ Ruft ResetSeedBank auf
-        if(bed!=0&&F.Find(bed) is {Crop.Length:>0} t&&Valley.SeedCrop(t.Crop)&&V.By(bed) is {Grows:true,Owner:0}){  // ↳ Führt den Zweig aus, wenn bed!=0&&F.Find(bed) is {Crop.Length:>0}…
+        if(bed!=0&&F.Find(bed) is {Crop.Length:>0} t&&Valley.LineCrop(t.Crop)&&V.By(bed) is {Grows:true,Owner:0}){  // ↳ Auch Beete mit einer Handelssorte öffnen ihre Saat.
             var strain=V.StrainOf(t);  // ↳ Initialisiert strain mit V.StrainOf(t)
             crop=t.Crop;line=strain.Trade?0:strain.Id;bankMother=bed;  // ↳ Setzt crop auf t.Crop
-            if(tab<0&&V.InBloom(t))tab=3;  // ↳ Setzt tab auf 3, falls tab<0&&V.InBloom(t)
+            if(tab<0&&Valley.SeedCrop(t.Crop)&&V.InBloom(t))tab=3;  // ↳ Zum Kreuzen nur bei Erbse und Buschbohne.
         }  // ↳ Ende von Bedingung bed!=0&&F.Find(bed) is {Crop…
         if(line!=0&&V.Line(line) is {Founder:false} known)crop=known.Crop;else line=0;  // ↳ Setzt crop auf known.Crop, falls line!=0&&V.Line(line) is {Founder:false}…
-        bankCrop=crop!=null&&Valley.SeedCrop(crop)?crop:seedCrops.FirstOrDefault(k=>V.SeedLines(k).Any())??seedCrops[0];  // ↳ Setzt bankCrop auf je nach crop!=null&&Valley… entweder crop oder seedCrops…
+        bankCrop=crop!=null&&BankCrops().Contains(crop)?crop:seedCrops.FirstOrDefault(k=>V.SeedLines(k).Any())??seedCrops[0];  // ↳ Kulturen ohne Linie und ohne gelieferte Sorte öffnen bei der ersten Kultur mit Linien.
         bankLine=line;bankTab=Math.Clamp(tab,0,bankTabs.Length-1);  // ↳ Setzt bankLine auf line
         bankPage=Math.Max(0,BankList().FindIndex(l=>!l.Trade&&l.Id==bankLine))/BankRows;  // ↳ Setzt bankPage auf Math.Max(0,BankList().FindIndex(l=>!l…
     }  // ↳ Ende von OpenSeedBank
@@ -61,13 +64,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;bankDiscard=false;}  // ↳ Definiert die Aktion SelectLine
     static string Portions(int n)=>n==1?"1 Portion":$"{n} Portionen";  // ↳ Portions liefert je nach n==1 entweder "1 Portion" oder $"{n} Portionen"
     // What a lot has done so far. These are counts of the lot, not traits of the line.
-    static string Tally(Strain line,bool brief=false)=>brief?$"Gewonnen {line.Saved}   ·   Aussaaten {line.Sown}   ·   Ernte {line.Picked} Stück":  // ↳ Tally liefert je nach brief entweder $"Gewonnen {line… oder $"{Portions(line…
-        $"{Portions(line.Saved)} gewonnen   ·   {(line.Sown==1?"1 Aussaat":line.Sown+" Aussaaten")}   ·   Ernte {line.Picked} Stück";  // ↳ Ergänzt die Deklaration von Tally
+    static string Tally(Strain line,bool brief=false)=>brief?$"{(line.Variety!=null?"Erhalten":"Gewonnen")} {line.Saved}   ·   Aussaaten {line.Sown}   ·   Ernte {line.Picked} Stück":  // ↳ Eine Handelssorte zählt gelieferte und nachgezogene Portionen.
+        $"{Portions(line.Saved)} {(line.Variety!=null?"erhalten":"gewonnen")}   ·   {(line.Sown==1?"1 Aussaat":line.Sown+" Aussaaten")}   ·   Ernte {line.Picked} Stück";  // ↳ Ergänzt die Deklaration von Tally
     static string Spacing(int density)=>density switch{-2=>"Einzelpflanze",-1=>"weit",1=>"eng",_=>"normal"};  // ↳ Spacing liefert den passenden Fall für density
 
     // Trade seed first: it is the start of every line and always available as a choice.
     List<Strain> BankList(){  // ↳ Definiert BankList mit Rückgabetyp List<Strain>
-        var own=V.SeedLines(bankCrop);  // ↳ Initialisiert own mit V.SeedLines(bankCrop)
+        IEnumerable<Strain> own=[..V.SortLines(bankCrop),..V.SeedLines(bankCrop)];  // ↳ Gekaufte Handelssorten stehen mit den eigenen Linien in der Liste.
         own=bankFilter switch{  // ↳ Setzt own auf den passenden Fall für bankFilter
             1=>own.Where(l=>l.Seeds>0),2=>own.Where(l=>l.Name!=null),3=>own.Where(l=>V.BedsOf(bankCrop,l.Id).Any()),_=>own  // ↳ Für 1 gilt die Auswahl nach (l=>l.Seeds>0)
         };  // ↳ Ende von BankList
@@ -75,28 +78,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             1=>own.OrderByDescending(l=>l.Seeds).ThenByDescending(l=>l.Id),  // ↳ Für 1 gilt own.OrderByDescending(l=>l.Seeds)…
             2=>own.OrderByDescending(l=>l.Stability).ThenByDescending(l=>l.Id),  // ↳ Für 2 gilt own.OrderByDescending(l=>l.Stability)…
             3=>own.OrderByDescending(l=>l.Rarity).ThenByDescending(l=>l.Id),  // ↳ Für 3 gilt own.OrderByDescending(l=>l.Rarity)…
-            _=>own  // ↳ Für _ gilt own
+            _=>own.OrderByDescending(l=>l.Id)  // ↳ Neueste zuerst, Sorten nach ihrer ersten Lieferung.
         };  // ↳ Ende von BankList
         return [V.TradeSeed(bankCrop),..own];  // ↳ Liefert [V.TradeSeed(bankCrop),..own]
     }  // ↳ Ende von BankList
 
     void SeedBankWindow(){  // ↳ Definiert die Aktion SeedBankWindow
-        if(!Valley.SeedCrop(bankCrop))bankCrop=seedCrops[0];  // ↳ Setzt bankCrop auf seedCrops[0], falls !Valley.SeedCrop(bankCrop)
+        var bankCrops=BankCrops();  // ↳ Erbse, Buschbohne und Kulturen mit gelieferten Handelssorten.
+        if(!bankCrops.Contains(bankCrop))bankCrop=seedCrops[0];  // ↳ Eine unbekannte Kultur fällt auf die erste Saatkultur zurück.
         var book=V.BreedingRecord();  // ↳ Initialisiert book mit V.BreedingRecord()
         Modal(139,65,1322,745,$"Zuchtbuch    /    {F.Stamp}    /    {book.Lines} Linien   ·   {book.Named} Hofsorten","Saatgutbank");  // ↳ Ruft Modal auf
         LinkButton(1037,104,150,43,"Aussaat",()=>{App.Crop=bankCrop;App.SwitchTool("sow");},size:17,control:"Zur Aussaat",  // ↳ Ruft LinkButton auf
             advice:"Öffnet das Saatmenü mit dieser Kultur. Der gewählte Saatposten gilt für das nächste Beet.");  // ↳ Übergibt "Öffnet das Saatmenü mit dieser Kultur.…
         LinkButton(1197,104,151,43,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[bankCrop].Ref),size:17);  // ↳ Ruft LinkButton auf
-        var crops=seedCrops.Select(k=>{  // ↳ Initialisiert crops mit ein Array aus seedCrops.Select(k=>{ int n=V.SeedLines(k)…
-            int n=V.SeedLines(k).Count();  // ↳ Initialisiert n mit V.SeedLines(k).Count()
-            return Valley.Content.Goods[k].Name+(n==0?"":n==1?"   ·   1 Linie":$"   ·   {n} Linien");  // ↳ Liefert Valley.Content.Goods[k].Name+(n==0?"":n=…
+        var crops=bankCrops.Select(k=>{  // ↳ Beschriftet jede Kultur mit ihren Linien und Sorten.
+            int n=V.SeedLines(k).Count(),m=V.SortLines(k).Count();  // ↳ Eigene Linien und gekaufte Sorten getrennt zählen.
+            string lines=n==0?"":n==1?"1 Linie":$"{n} Linien",sorts=m==0?"":m==1?"1 Sorte":$"{m} Sorten";  // ↳ Leere Teile entfallen.
+            return Valley.Content.Goods[k].Name+(n+m==0?"":"   ·   "+string.Join(", ",new[]{lines,sorts}.Where(x=>x!="")));  // ↳ Ohne Linie und Sorte nur der Name.
         }).ToArray();  // ↳ Ende von anonyme Funktion
-        Choice("seedbank.crop",169,187,213,crops,Math.Max(0,Array.IndexOf(seedCrops,bankCrop)),i=>{  // ↳ Ruft Choice auf
-            bankCrop=seedCrops[i];bankPage=bankMother=bankFather=bankMotherPage=bankFatherPage=0;SelectLine(0);  // ↳ Setzt bankCrop auf seedCrops[i]
-        },"Kultur wählen. Züchten lassen sich bisher Erbse und Buschbohne.");  // ↳ Ende von anonyme Funktion
+        Choice("seedbank.crop",169,187,213,crops,Math.Max(0,Array.IndexOf(bankCrops,bankCrop)),i=>{  // ↳ Ruft Choice auf
+            bankCrop=bankCrops[i];bankPage=bankMother=bankFather=bankMotherPage=bankFatherPage=0;SelectLine(0);  // ↳ Wechselt die Kultur und beginnt bei der Handelssaat.
+        },"Kultur wählen. Züchten lassen sich bisher Erbse und Buschbohne. Gekaufte Handelssorten stehen bei ihrer Kultur.");  // ↳ Ende von anonyme Funktion
         Choice("seedbank.filter",392,187,215,bankFilters,bankFilter,i=>{bankFilter=i;bankPage=0;},"Linien eingrenzen. Handelssaat bleibt immer sichtbar.");  // ↳ Ruft Choice auf
         var rows=BankList();  // ↳ Initialisiert rows mit BankList()
-        Choice("seedbank.order",169,233,438,[$"{rows.Count-1} eigene Linien   ·   neueste zuerst","Größter Vorrat zuerst","Höchste Stabilität zuerst","Seltenste zuerst"],  // ↳ Ruft Choice auf
+        int sortRows=rows.Count(l=>l.Variety!=null);  // ↳ Gekaufte Sorten in der Liste.
+        string listed=Valley.SeedCrop(bankCrop)?$"{rows.Count-1-sortRows} eigene Linien"+(sortRows==0?"":", "+SortCount(sortRows)):SortCount(sortRows);  // ↳ Ohne Saatgewinnung gibt es keine eigenen Linien.
+        Choice("seedbank.order",169,233,438,[$"{listed}   ·   neueste zuerst","Größter Vorrat zuerst","Höchste Stabilität zuerst","Seltenste zuerst"],  // ↳ Ruft Choice auf
             bankOrder,i=>{bankOrder=i;bankPage=0;},"Liste der eigenen Linien sortieren.");  // ↳ Übergibt bankOrder
         var line=bankLine!=0&&V.Line(bankLine) is {Founder:false} own&&own.Crop==bankCrop?own:V.TradeSeed(bankCrop);  // ↳ Initialisiert line mit je nach bankLine!=0&&V.Line… entweder own oder V.TradeSeed…
         if(line.Trade)bankLine=0;  // ↳ Setzt bankLine auf 0, falls line.Trade
@@ -122,16 +129,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(639,187,788,137,Pine,19);  // ↳ Ruft Box auf
         Icon(bankCrop,701,254,89);  // ↳ Ruft Icon auf
         T(V.StrainTitle(line),760,222,430,30,Milk,false,true);  // ↳ Ruft T auf
-        T(Valley.Standing(line)+(line.Trade?"":$"   ·   Generation {line.Generation}")+$"   ·   F{line.Filial}   ·   {line.Stability} % stabil",760,258,430,18,Sub);  // ↳ Ruft T auf
+        T(Valley.Standing(line)+(line.Trade||line.Variety!=null?"":$"   ·   Generation {line.Generation}")+(line.Variety!=null?"":$"   ·   F{line.Filial}")+$"   ·   {line.Stability} % stabil",760,258,430,18,Sub);  // ↳ Eine Handelssorte hat am Hof keine Generationen.
         T("Herkunft   ·   "+V.Origin(line),760,293,641,15,Ochre);  // ↳ Ruft T auf
         bool active=chosen==bankLine;  // ↳ Initialisiert active mit chosen==bankLine
         int free=V.FreeOf(bankCrop,bankLine);  // ↳ Initialisiert free mit V.FreeOf(bankCrop,bankLine)
         // Der gewählte Saatposten ist eine dauerhafte Auswahl und trägt deshalb die Auswahlmarke, nicht die Farbe der Haupthandlung.
         ChoiceButton(1204,205,197,40,active?(line.Trade?"Aussaat nach Vorrat":"Für Aussaat gewählt"):line.Trade?"Nach Vorrat säen":"Für Aussaat wählen",  // ↳ Ruft ChoiceButton auf
             ()=>App.Act(V.ChooseSeed(bankCrop,active?0:bankLine)),  // ↳ Übergibt ()=>App.Act(V.ChooseSeed(bankCrop…
-            blocked:!line.Trade&&line.Seeds==0?$"Von {V.StrainName(line)} liegt keine Saat in der Saatgutbank. Saat gewinnst du an einem samenreifen Beet dieser Linie.":null,  // ↳ Übergibt !line.Trade&&line.Seeds==0?$"Von {V…
+            blocked:!line.Trade&&line.Seeds==0?$"Von {V.StrainName(line)} liegt keine Saat in der Saatgutbank. "+(line.Variety==null?"Saat gewinnst du an einem samenreifen Beet dieser Linie.":  // ↳ Eigene Linien wachsen nur am Beet nach.
+                Valley.SeedCrop(bankCrop)?"Neue Saat gibt es im Fachmarkt oder an einem samenreifen Beet dieser Sorte.":"Neue Saat dieser Sorte gibt es im Fachmarkt."):null,  // ↳ Handelssorten kommen aus dem Fachmarkt.
             selected:active,dark:true,size:16,control:"Saat wählen",  // ↳ Übergibt active
-            advice:line.Trade?"Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Saatposten.":  // ↳ Übergibt line.Trade?"Ohne Wahl nimmt die Aussaat…
+            advice:line.Trade?(!Valley.SeedCrop(bankCrop)?"Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach gekaufte Sorten.":  // ↳ Ohne Saatgewinnung gibt es keine eigenen Posten.
+                V.SortLines(bankCrop).Any()?"Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach gekaufte Sorten, dann eigene Saatposten.":  // ↳ Reihenfolge wie im Kern.
+                "Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Saatposten."):  // ↳ Übergibt line.Trade?"Ohne Wahl nimmt die Aussaat…
                 active?"Ein weiterer Klick hebt die Wahl auf. Dann folgt die Aussaat wieder dem Vorrat.":"Das nächste Beet dieser Kultur wird mit diesem Saatposten bestellt.");  // ↳ Ergänzt die Argumente von ChoiceButton
         if(line.Trade)T(Portions(free)+" frei",1204,262,197,15,Sub,true);  // ↳ Ruft T auf, falls line.Trade
         else{  // ↳ Führt den Alternativzweig aus
@@ -158,7 +168,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void TraitsTab(Strain line,int free){  // ↳ Definiert die Aktion TraitsTab
         bankNote="";  // ↳ Setzt bankNote auf ""
         var selection=V.Selection(bankCrop);  // ↳ Initialisiert selection mit V.Selection(bankCrop)
-        bankCaption=selection is {} chosen?$"ERBANLAGEN   ·   AUSLESE {Valley.TraitShort(chosen).ToUpperInvariant()}":"ERBANLAGEN   ·   WERDEN VERERBT";  // ↳ Setzt bankCaption auf je nach selection is {} chosen entweder $"ERBANLAGEN ·… oder "ERBANLAGEN ·…
+        bool breeds=Valley.SeedCrop(bankCrop);  // ↳ Nur Erbse und Buschbohne geben Saat und damit Anlagen weiter.
+        bankCaption=!breeds?"ERBANLAGEN   ·   AUS DEM HANDEL":selection is {} chosen?$"ERBANLAGEN   ·   AUSLESE {Valley.TraitShort(chosen).ToUpperInvariant()}":"ERBANLAGEN   ·   WERDEN VERERBT";  // ↳ Ohne Saatgewinnung gibt es keine Auslese.
         T(bankCaption,645,402,330,15,Green);  // ↳ Ruft T auf
         T("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,false,false,true);  // ↳ Ruft T auf
         int row=0;  // ↳ Initialisiert row mit 0
@@ -167,7 +178,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // A row chooses the trait the seed of this crop is selected on when it is saved. A second click lifts it.
             bool on=selection==trait;  // ↳ Initialisiert on mit selection==trait
             var pick=trait;  // ↳ Initialisiert pick mit trait
-            RowCard(new Rect2(639,y,788,32),"Auslese "+Genome.Traits[(int)trait],()=>App.Act(V.SetSelection(bankCrop,on?null:pick)),selected:on,  // ↳ Ruft RowCard auf
+            if(!breeds)Box(639,y,788,32,bankRow,8);  // ↳ Ohne Saatgewinnung ist die Zeile nur eine Anzeige.
+            else RowCard(new Rect2(639,y,788,32),"Auslese "+Genome.Traits[(int)trait],()=>App.Act(V.SetSelection(bankCrop,on?null:pick)),selected:on,  // ↳ Ruft RowCard auf
                 tip:on?$"Auslese auf {Genome.Traits[(int)trait]} aufheben. Jede Saatgewinnung bringt dann wieder die volle Saat.":  // ↳ Übergibt on?$"Auslese auf {Genome.Traits[(int)trait…
                     SelectionTip(bankCrop,trait),radius:8);  // ↳ Ruft SelectionTip auf
             T(Genome.Traits[(int)trait],653,y+16,146,17,Ink,false,true);  // ↳ Ruft T auf
@@ -180,15 +192,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Aussehen   ·   "+Valley.Looks(line),653,580,762,15,Ink);  // ↳ Ruft T auf
         int pure=Enumerable.Range(0,Genome.Loci).Count(i=>Genome.At(line.Genes,i)!=1);  // ↳ Initialisiert pure mit Enumerable.Range(0,Genome.Loci).Count(i…
         bool nameable=line.Stability>=SeedBank.NameStability;  // ↳ Initialisiert nameable mit line.Stability>=SeedBank.NameStability
-        T($"Sortenstabilität {line.Stability} %   ·   {pure} von {Genome.Loci} Anlagen reinerbig"+(nameable||line.Trade?"":$"   ·   Sortenname ab {SeedBank.NameStability} %"),653,601,520,15,Ink);  // ↳ Ruft T auf
+        T($"Sortenstabilität {line.Stability} %   ·   {pure} von {Genome.Loci} Anlagen reinerbig"+(nameable||line.Trade||line.Variety!=null?"":$"   ·   Sortenname ab {SeedBank.NameStability} %"),653,601,520,15,Ink);  // ↳ Handelssorten tragen ihren Namen bereits.
         Meter(1187,598,228,line.Stability*.01,nameable?Positive:Ochre,true);  // ↳ Ruft Meter auf
-        T((line.Stability==100?"Nachbau sortenecht":"Nachbau ohne Kreuzung")+"   ·   "+Valley.Prospect(line,line)+"   (von 5)",653,622,762,14,line.Stability==100?Green:Fade);  // ↳ Ruft T auf
+        if(!breeds)T("Kein Nachbau   ·   Saat dieser Kultur gibt es nur im Fachmarkt",653,622,762,14,Fade);  // ↳ Ohne Saatgewinnung gibt es keine Nachkommen.
+        else T((line.Stability==100?"Nachbau sortenecht":"Nachbau ohne Kreuzung")+"   ·   "+Valley.Prospect(line,line)+"   (von 5)",653,622,762,14,line.Stability==100?Green:Fade);  // ↳ Ruft T auf
 
         T("SAATPOSTEN   ·   ZUSTAND DER SAAT, NICHT VERERBT",645,656,378,14,Green);  // ↳ Zeichnet den Text „SAATPOSTEN  ·  ZUSTAND DER SAAT, NICHT VERERBT“
         if(line.Trade){  // ↳ Führt den Zweig aus, wenn line.Trade
             T($"Vorrat   {Portions(V.TradeStock(bankCrop))}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[V.SeedGrade(bankCrop)]}",645,680,378,15,Ink);  // ↳ Ruft T auf
             T("Zugekauft im Fachmarkt oder als Geschenk im Handel.",645,702,378,14,Fade);  // ↳ Zeichnet den Text „Zugekauft im Fachmarkt oder als Geschenk im Handel.“
-            SeedCondition="Jede eigene Saatgewinnung beginnt eine neue Linie.";  // ↳ Handelssaat trägt keine Lagerzeit einer eigenen Linie.
+            SeedCondition=breeds?"Jede eigene Saatgewinnung beginnt eine neue Linie.":"Von dieser Kultur gewinnst du keine eigene Saat.";  // ↳ Handelssaat trägt keine Lagerzeit einer eigenen Linie. Nur züchtbare Kulturen beginnen eigene Linien.
+        }else if(line.Variety!=null){  // ↳ Gekaufte Handelssorte (BP-036.04).
+            T($"Vorrat   {Portions(line.Seeds)}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[line.SeedGrade]}",645,680,378,15,Ink);  // ↳ Vorrat dieser Sorte im Saatlager.
+            T(Tally(line,true),645,702,378,14,Fade);  // ↳ Gelieferte und nachgezogene Portionen.
+            SeedCondition=breeds?"Gekauft im Fachmarkt, eigene Saat bleibt hier.":"Gekauft im Fachmarkt, wie Handelssaat gelagert.";  // ↳ Nennt, woher Nachschub kommt. Wie Handelssaat ohne Lagerzeit.
         }else{  // ↳ Ende von Bedingung line.Trade
             T($"Vorrat   {Portions(line.Seeds)}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[line.SeedGrade]}",645,680,378,15,Ink);  // ↳ Ruft T auf
             T(Tally(line,true),645,702,378,14,Fade);  // ↳ Ruft T auf
@@ -277,11 +294,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Node(sire,s.Sire,depth+1,from+cut,span-cut,2);  // ↳ Ruft Node auf
         }  // ↳ Ende von Node
         Node(line,line.Id,0,top,height,0);  // ↳ Ruft Node auf
+        bool breeds=Valley.SeedCrop(line.Crop);  // ↳ Nur Erbse und Buschbohne geben Saat weiter.
         if(line.Trade){  // ↳ Führt den Zweig aus, wenn line.Trade
             T("Handelssaat hat am Hof keinen Stammbaum",860,548,560,22,Ink,false,true);  // ↳ Zeichnet den Text „Handelssaat hat am Hof keinen Stammbaum“
-            Hint("Sie ist eine Hybridsaat aus zwei reinen Elternlinien des Züchters. Mit der ersten eigenen Saat beginnt dein Zuchtbuch: Jede Linie merkt sich Mutter, Vater, Beet und Tag.",860,586,540,Fade,16,23);  // ↳ Ruft Hint auf
+            Hint("Sie ist eine Hybridsaat aus zwei reinen Elternlinien des Züchters. "+(breeds?"Mit der ersten eigenen Saat beginnt dein Zuchtbuch: Jede Linie merkt sich Mutter, Vater, Beet und Tag.":"Eigene Saat gewinnst du von dieser Kultur nicht."),860,586,540,Fade,16,23);  // ↳ Ohne Saatgewinnung gibt es kein eigenes Zuchtbuch.
+        }else if(line.Variety!=null){  // ↳ Gekaufte Handelssorte (BP-036.04).
+            T("Handelssorten haben am Hof keinen Stammbaum",860,548,560,22,Ink,false,true);  // ↳ Die Sorte kommt fertig vom Züchter.
+            Hint("Der Züchter hält die Sorte rein und liefert sie mit festen Erbanlagen in den Fachmarkt. "+(!breeds?"Saat dieser Kultur gibt es nur dort.":  // ↳ Ohne Saatgewinnung bleibt nur der Nachkauf.
+                line.Stability==100?"Eigene Saat bleibt in dieser Linie.":"Eigene Saat beginnt eine neue Linie mit dieser Sorte als Mutter."),860,586,540,Fade,16,23);  // ↳ Samenfeste Sorten bleiben sortenecht, Hybriden spalten auf.
         }  // ↳ Ende von Bedingung line.Trade
         T(line.Trade?"F1-Hybride aus dem Handel   ·   die Nachkommen spalten in allen vier Merkmalen auf":  // ↳ Ruft T auf
+            line.Variety!=null?(line.Stability==100?"Samenfeste Sorte aus dem Handel   ·   alle Anlagen reinerbig":"F1-Hybride aus dem Handel   ·   die Nachkommen spalten in allen vier Merkmalen auf"):  // ↳ Beschreibt die Handelssorte ohne Generationen am Hof.
             lost?"Ausgetragene Vorfahren stehen nicht mehr im Zuchtbuch. Ihr Platz im Stammbaum bleibt erhalten.":  // ↳ Ergänzt die Argumente von T
             $"Generation {line.Generation} am Hof   ·   F{line.Filial} nach der letzten Kreuzung   ·   ein Klick auf einen Vorfahren öffnet dessen Linie",645,762,776,15,Fade);  // ↳ Ergänzt die Argumente von T
     }  // ↳ Ende von PedigreeTab
@@ -323,6 +346,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void CrossTab(){  // ↳ Definiert die Aktion CrossTab
         string name=Valley.Content.Goods[bankCrop].Name;  // ↳ Initialisiert name mit Valley.Content.Goods[bankCrop].Name
         T("KREUZEN   ·   AM BLÜHTAG, EINEN TAG VOR DER REIFE",645,402,470,15,Green);  // ↳ Zeichnet den Text „KREUZEN  ·  AM BLÜHTAG, EINEN TAG VOR DER REIFE“
+        if(!Valley.SeedCrop(bankCrop)){  // ↳ Kulturen mit Handelssorten, aber ohne Saatgewinnung (BP-036.04).
+            T($"{name} lässt sich nicht kreuzen",645,548,776,24,Ink,true,true);  // ↳ Nennt die Grenze statt leerer Listen.
+            Hint("Kreuzen und eigene Saat gelingen bisher mit Erbse und Buschbohne. Sorten dieser Kultur kaufst du im Fachmarkt.",795,590,480,Fade,17,24);  // ↳ Zeigt den Weg zu anderen Sorten.
+            Button(1217,741,210,42,"Blüten kreuzen",()=>{},blocked:$"{name} lässt sich noch nicht züchten. Bisher gelingt das mit Erbse und Buschbohne.",primary:true,size:17,control:"Kreuzen");  // ↳ Derselbe Grund wie im Kern.
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende der Grenze für Kulturen ohne Saatgewinnung.
         var mothers=F.Tiles.Where(t=>t.Crop==bankCrop&&V.By(t.Id) is {Grows:true,Owner:0})  // ↳ Initialisiert mothers mit eine Liste aus F.Tiles.Where(t=>t.Crop==bankCrop&&V.By(t…
             .OrderBy(t=>V.InBloom(t)?0:t.Ready?2:1).ThenBy(t=>t.Definition.Days-t.Age).ThenBy(t=>t.Id).ToList();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Crop=…
         if(mothers.Count==0){  // ↳ Führt den Zweig aus, wenn mothers.Count==0

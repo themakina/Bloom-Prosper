@@ -36,7 +36,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FocusProduct(id);App.Open("catalog");  // ↳ Ruft FocusProduct mit id auf
         atlasDraft=keep;  // ↳ Erhält die Herkunft des Entwurfs ausschließlich für diesen Atlasbesuch.
     }  // ↳ Ende von OpenCatalog
-    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zum Artikel im Fachmarkt (Saat der Grundkultur oder Kübel), ohne eine Menge in die Einkaufsliste einzutragen.
+    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zum Artikel im Fachmarkt (Saat der Grundkultur, Handelssorte oder Kübel), ohne eine Menge in die Einkaufsliste einzutragen.
         if(atlasDraft){  // ↳ Der direkte Rückweg soll auch noch ungespeicherte Mengen erhalten.
             App.Open("shop");shopping=true;  // ↳ Behält den Entwurf für den Wechsel über ShowProduct zur Grundkultur.
             RefreshCart();  // ↳ Berechnet das Angebot für den unveränderten Entwurf erneut.
@@ -206,8 +206,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },true,control:"Sorte planen");  // ↳ Ende von anonyme Funktion
             Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});  // ↳ Bietet „Alle Obstrezepte“ als Aktion an
         }else if(card.Category=="sort"&&card.Links.FirstOrDefault(Flora.Names.ContainsKey) is {} plant){  // ↳ Zeigt Sorten ohne eigenes Anbauprofil als reine Katalogeinträge.
-            T("Pflanze   ·   "+Flora.Names[plant].Name,663,439,722,20,Green,false,true);  // ↳ Trennt den Pflanzennamen von der Sortenbezeichnung.
-            if(card.Links.Count(Flora.Names.ContainsKey)==1&&Flora.ByName.TryGetValue(plant,out var profile)&&Valley.Content.Crop(profile.Key)){  // ↳ Verlangt genau einen direkten Pflanzenverweis mit eigenem Saatprofil.
+            var sort=Valley.TradeVarietyOf(card.Id);  // ↳ Handelssorte mit eigenem Saatartikel (BP-036.04) oder reiner Katalogeintrag.
+            T("Pflanze   ·   "+Flora.Names[plant].Name+(sort==null?"":"   ·   "+(sort.Spec.Hybrid?"F1-Hybride":"Samenfest")),663,439,722,20,Green,false,true);  // ↳ Trennt den Pflanzennamen von der Sortenbezeichnung.
+            if(sort!=null){  // ↳ Die Sorte ist im Fachmarkt kaufbar und auf dem Beet säbar.
+                T(Valley.VarietyLevels(sort),663,472,722,17,Ink);  // ↳ Erbanlagen der Sorte in vier Stufen.
+                Hint(Valley.VarietyNote(sort),663,503,704,Fade,16,22);  // ↳ Beleg, Preis und Nachbau in höchstens zwei Zeilen.
+                var item=Valley.RangeGoods[sort.Id];  // ↳ Der Saatartikel trägt die Kennung der Karte.
+                Button(1044,548,355,49,"Sorte im Fachmarkt",()=>ShowBaseSeed(item),true,size:17,control:"Sorte im Fachmarkt",  // ↳ Öffnet den Artikel der Sorte ohne automatische Bestellung.
+                    advice:"Zeigt die Sorte im Fachmarkt. Die Einkaufsliste und dein Geld bleiben unverändert.");  // ↳ Beschreibt die Wirkung vor dem Wechsel.
+            }else if(card.Links.Count(Flora.Names.ContainsKey)==1&&Flora.ByName.TryGetValue(plant,out var profile)&&Valley.Content.Crop(profile.Key)){  // ↳ Verlangt genau einen direkten Pflanzenverweis mit eigenem Saatprofil.
                 var seed=Valley.RangeGoods[profile.Key];  // ↳ Wählt nur das Saatgut der exakt verknüpften Grundkultur aus.
                 Hint($"Im Fachmarkt findest du Saatgut für die Grundkultur {seed.Name}. Diese Sorte lässt sich noch nicht kaufen oder anbauen.",663,484,704,Fade);  // ↳ Trennt die angebotene Grundkultur von der Sorte im Katalog.
                 Button(1044,548,355,49,"Saatgut der Grundkultur",()=>ShowBaseSeed(seed),true,size:17,control:"Grundkultur im Fachmarkt",  // ↳ Öffnet den passenden Artikel ohne automatische Bestellung.

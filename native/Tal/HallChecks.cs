@@ -103,11 +103,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         phase="Saatbilder";  // ↳ Ordnet fehlende Bilder dem Katalog zu.
         var seen=new HashSet<Texture2D>();  // ↳ Jede Kultur braucht eine eigene Druckvorlage.
         var fallback=GD.Load<Texture2D>("res://Art/seed.webp");  // ↳ Das allgemeine Saatsymbol reicht als Sortenbild nicht aus.
-        foreach(var seed in Valley.RangeGoods.Values.Where(item=>item.Kind==SupplyKind.Saatgut)){  // ↳ Berücksichtigt auch künftig hinzukommende Saatarten.
+        foreach(var seed in Valley.RangeGoods.Values.Where(item=>item.Kind==SupplyKind.Saatgut&&!Valley.IsTradeVariety(item.Key))){  // ↳ Berücksichtigt auch künftig hinzukommende Saatarten. Handelssorten folgen nach der Schleife.
             var picture=World.Centre.PrintedSeed(seed.Key);  // ↳ Prüft die Bindung des Materials im Verkaufsraum.
             Must(picture!=null&&picture!=fallback&&picture.GetWidth()>0&&seen.Add(picture)&&  // ↳ Die Bilder zweier Kulturen dürfen nicht auf dieselbe Vorlage zurückfallen.
                 picture==World.Centre.PrintedSeed("bulk."+seed.Key),"Eindeutiges Saatbild für "+seed.Key);  // ↳ Einzelportion und Sechserpack müssen dagegen zusammenpassen.
         }  // ↳ Bis hierher ist kein Einkauf erfolgt.
+        int sorts=0;  // ↳ Zählt die Handelssorten im Sortiment (BP-036.04).
+        foreach(var sort in Valley.RangeGoods.Values.Where(item=>Valley.IsTradeVariety(item.Key))){  // ↳ Eine Handelssorte ist keine eigene Kultur und hat keine Großpackung.
+            Must(World.Centre.PrintedSeed(sort.Key) is {} print&&print==World.Centre.PrintedSeed(Valley.SeedOf(sort.Key)),"Saatbild der Kultur für "+sort.Key);  // ↳ Die Packung der Sorte zeigt das Motiv ihrer Kultur.
+            sorts++;  // ↳ Für die Meldung.
+        }  // ↳ Ende der Handelssorten.
         Must(seen.Count>=44&&Valley.RangeGoods.ContainsKey("paprika")&&Valley.RangeGoods.ContainsKey("aubergine")&&Valley.RangeGoods.ContainsKey("radicchio")&&Valley.RangeGoods.ContainsKey("rose")&&Valley.RangeGoods.ContainsKey("phacelia"),"Alle 44 Kulturmotive einschließlich Paprika, Aubergine, Wintergemüse, Schnittblumen und Gründüngung");  // ↳ Ein verkleinertes Sortiment darf die Prüfung nicht abkürzen.
         var pea=World.Centre.PrintedSeed("pea");decimal cash=V.F.Money;  // ↳ Hält Vorlage und Hofkasse für die Rückkehr fest.
         Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Wechselt über den Handel zu den Artikeln.
@@ -120,7 +125,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Vorschau schließen");yield return 0;  // ↳ Die Ansicht legt nichts auf die Liste.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Prüft die Wiederverwendung nach dem Laden.
         Must(pea==World.Centre.PrintedSeed("bulk.pea")&&V.F.Money==cash&&V.PendingPurchase==null&&V.Cart==null,"Saatansicht ohne Kauf");  // ↳ Ein Modellwechsel darf keinen zweiten Druck oder Auftrag verursachen.
-        GD.Print($"OK SAATBILDER 3D · {seen.Count} eigene Motive für Einzel- und Großpackungen, vergrößern, drehen und laden ohne Kauf");  // ↳ Erfasst das gesamte Saatangebot des geprüften Markts.
+        GD.Print($"OK SAATBILDER 3D · {seen.Count} eigene Motive für Einzel- und Großpackungen, {sorts} Handelssorten mit dem Motiv ihrer Kultur, vergrößern, drehen und laden ohne Kauf");  // ↳ Erfasst das gesamte Saatangebot des geprüften Markts.
     }  // ↳ Der folgende Hallenweg beginnt mit leerem Wagen.
     IEnumerable<int> CartMotionChecks(){  // ↳ Folgt der echten Einkaufsfahrt bis knapp unter die Traggrenze.
         phase="Wagen und Mischladung";  // ↳ Trennt Fehler beim Einkauf von der späteren Abholung.

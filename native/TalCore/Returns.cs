@@ -72,6 +72,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Für vorgemerkte Arbeiten benötigte Ware muss bleiben. Bei Saat sind das eigene Züchtungen
     // und reservierte Portionen, bei Gläsern und Kompost die bereits verplanten Mengen.
     int Spare(string key)=>RangeGoods[key].Kind switch{  // ↳ Spare liefert den passenden Fall für RangeGoods[key].Kind
+        SupplyKind.Saatgut when IsTradeVariety(key)=>VarietyFree(key),  // ↳ Von einer Handelssorte geht nur ihre eigene, nicht vorgemerkte Saat zurück.
         SupplyKind.Saatgut=>FreeOf(key,0),  // ↳ Für SupplyKind.Saatgut gilt FreeOf(key,0)
         SupplyKind.Großpackungen=>FreeOf(SeedOf(key),0)/6,  // ↳ Für SupplyKind.Großpackungen gilt FreeOf(SeedOf(key),0)/6
         SupplyKind.Küche=>Packs.Left(key)-S.People.Sum(a=>a.Jobs.Count(j=>j.Tool=="cook"&&Library.Recipes.TryGetValue(j.K,out var r)&&r.Pack==key)),  // ↳ Für SupplyKind.Küche gilt Packs.Left(key)-S.People.Sum(a=>a.Jobs…
@@ -83,12 +84,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Dictionary<string,int> seed=[];  // ↳ Initialisiert seed mit []
         foreach(var row in rows){  // ↳ Verarbeitet jedes row aus rows
             var item=RangeGoods[row.Key];  // ↳ Initialisiert item mit RangeGoods[row.Key]
-            if(item.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){  // ↳ Führt den Zweig aus, wenn item.Kind is SupplyKind.Saatgut or…
+            if(item.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen&&!IsTradeVariety(row.Key)){  // ↳ Handelssaat und Großpackungen teilen den Saatposten der Kultur, Sorten prüfen ihre eigene Linie.
                 string crop=SeedOf(row.Key);  // ↳ Initialisiert crop mit SeedOf(row.Key)
                 seed[crop]=seed.GetValueOrDefault(crop)+row.Units*(item.Kind==SupplyKind.Saatgut?1:6);  // ↳ Setzt seed[crop] auf seed.GetValueOrDefault(crop)+row.Units*…
             }else if(row.Units>Spare(row.Key)){  // ↳ Ende von Bedingung item.Kind is SupplyKind.Saatgut…
                 int spare=Math.Max(0,Spare(row.Key));  // ↳ Initialisiert spare mit den größeren Wert aus (0,Spare(row.Key))
                 return item.Kind==SupplyKind.Küche?$"{item.Name} · nur {spare} leere Gläser sind frei.":  // ↳ Liefert je nach item.Kind==SupplyKind… entweder $"{item.Name} ·… oder $"{item.Name} ·…
+                    IsTradeVariety(row.Key)?$"{item.Name} · nur {Portions(spare)} dieser Sorte {(spare==1?"ist":"sind")} frei. Vorgemerkte Aussaat bleibt am Hof.":  // ↳ Nennt bei Sorten die freie Saat der Linie.
                     $"{item.Name} · nur {spare} Stück liegen unverbraucht und frei im Hauslager.";  // ↳ Vervollständigt den Rückgabewert von Shortfall
             }  // ↳ Ende von Bedingung row.Units>Spare(row.Key)
         }  // ↳ Ende von Schleife über rows
@@ -160,6 +162,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int before=Supply(input);  // ↳ Initialisiert before mit Supply(input)
             decimal refund=Unwind(l.Key,l.Units,true);  // ↳ Initialisiert refund mit Unwind(l.Key,l.Units,true)
             switch(kind){  // ↳ Wählt den Fall für kind
+                case SupplyKind.Saatgut when IsTradeVariety(l.Key):ReturnVariety(l.Key,l.Units);break;  // ↳ Nimmt die Saat aus der Linie der Sorte und aus dem Saatlager der Kultur.
                 case SupplyKind.Saatgut:F.Seeds[input]-=l.Units;break;  // ↳ Behandelt den Wert SupplyKind.Saatgut
                 case SupplyKind.Großpackungen:F.Seeds[input]-=l.Units*6;break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
                 case SupplyKind.Küche:  // ↳ Behandelt den Wert SupplyKind.Küche
