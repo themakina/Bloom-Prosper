@@ -1,5 +1,42 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0
+
+[Spielcode 50d1aaecd49e](https://github.com/themakina/Bloom-Prosper/commit/50d1aaecd49e177a9093b2cef045e9998fcdc42323b675f60f86f46c074b65e3) · [Prüfstand f21cf2ba36fb](https://github.com/themakina/Bloom-Prosper/commit/f21cf2ba36fb02aa694d4c05ae91750a6f1838fd1a89664ad011ee08149cd9cc) · [Vollständiger Prüflauf unter Linux](Tests31/Dauerlauf-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dauerlauf-Linux.txt 'Dauerlauf eines wachsenden Hofs über ein Spieljahr, Erfahrungsgrenze des Personals und Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main nach 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, die Pflichtmeldungen des Pakettests und alle Hilfeziele. Windows und die persönliche Abnahme stehen aus.
+
+**Spielstände aus 1.3.0.0.** Drei [Spielstände](../../native/TalTests/Fixtures/Freigaben) wurden mit dem Code der Freigabe 1.3.0.0 gespeichert. In jedem wässert Enno als Aushilfe einen Apfelbaum und hält die Gießkanne, während deine Figur zum Einkochen an den Herd, zum Kompostansatz an den Komposter oder zur Wasserprobe an den Brunnen geht. 1.3.0.0 ließ das zu. Seit 1.4.0.0 lehnte das Laden diese Stände mit „Gießkanne gleichzeitig für dich und das Personal reserviert“ ab, die Wasserprobe war bisher nicht als betroffen bekannt. Jetzt nimmt das Laden den Gang deiner Figur zurück wie ein Abbruch vor dem ersten Handgriff. Die [Kernprobe](../../native/TalTests/ReleaseSaveTests.cs) vergleicht mit den Rohdaten der Datei: Ennos Gießauftrag, die Kasse, das Wasser in Kanne und Brunnen und die Ware bleiben gleich. Die Hofpost meldet „Beim Laden zurückgenommen · Einkochen. Enno hat die Gießkanne. …“ genau einmal, auch nach erneutem Speichern und Laden. Sobald Enno fertig ist, nimmt das Spiel denselben Gang wieder an und erledigt ihn. Ohne die Übernahme scheitert die Probe schon beim Laden. Die Logikprüfung lädt die drei Stände wie alle anderen Testdaten und spielt sie zufällig weiter.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freigabestaende
+```
+
+**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln und Lieferverträge dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 101 3 4
+```
+
+**Erfahrung des Personals.** Ein Hof über zehn Spieljahre ließ sich im zehnten Jahr nicht mehr speichern: „Ungültiger Tal-Spielstand (Personal, Schicht oder Lohnzettel)“. Die Aushilfe Tomke war seit 86 Spieltagen angestellt und hatte 1.002 Punkte Erfahrung in Gartenpflege gesammelt. Über Stufe 3 führt Erfahrung zu keiner weiteren Stufe, sie zählte aber ohne Grenze weiter, während die Ladeprüfung höchstens 1.000 je Fach annimmt. Ausgeschiedene Kräfte bleiben mit ihrer Erfahrung im Personalbuch, eine Kündigung half daher nicht. Das betrifft alle Freigaben bis 1.6.0.0. Jetzt bleibt die Erfahrung an dieser Grenze stehen. Die [Probe](../../native/TalTests/LogicYears.cs) lässt Tomke mit 998 Punkten eine Schicht arbeiten: Die Erfahrung endet bei 1.000, der Hof lässt sich speichern und lädt unverändert. Ohne die Grenze endet sie bei 1.010 und das Speichern scheitert. In 1.6.0.0 setzt eine Fortbildung im betroffenen Fach die Erfahrung nach dem Kurs auf null, danach lässt sich der Hof wieder speichern.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --erfahrungsgrenze
+```
+
+**Längere Läufe.** Mit dem Spielcode von 1.6.0.0 blieben drei Höfe über je sechs Spieljahre (Startwerte 101, 8020 und 15939, 964 Speicherstände, zusammen knapp acht Minuten) ohne Befund der Klassen P0 bis P2, ebenso drei Höfe über je vier Spieljahre mit zwölf Zufallsgriffen je Tag (Startwerte 500, 8419 und 16338, 617 Speicherstände). Der Hof 900 über zehn Spieljahre mit sechs Zufallsgriffen je Tag ließ sich an Tag 549 nicht mehr speichern, das ist der Fehler bei der Erfahrung. Mit der Korrektur spielt derselbe Hof alle zehn Jahre ohne Befund: 2141 Ernten, 3832 Stück verkauft, 29 Einstellungen, 80 Schichten, 523 Speicherstände, Rang 5, rund sechs Minuten. Ein Hof über zwanzig Spieljahre (Startwert 77) blieb mit der Korrektur ebenfalls ohne Befund: 5215 Ernten, 10046 Stück verkauft, 101 Beete und Häuser, 875 Speicherstände, rund elf Minuten.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 500 3 12
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 10 900 1 6
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 20 77 1 6
+```
+
 ## Freigabelauf für 1.6.0.0
 
 [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Prüfstand 00c184c3374a](https://github.com/themakina/Bloom-Prosper/commit/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a) · [Vollständiger Prüflauf unter Linux](Tests31/Freigabe-1.6-Linux.txt) · [Windows-Paket](#veröffentlichte-windows-version)
@@ -12,7 +49,7 @@ Der Spielcode ist der Stand nach der [Sammellandung](#sammellandung-mit-kohlpaus
 
 Das Windows-Paket entstand aus demselben Spielcode auf einem Windows-Rechner von GitHub ([Nachweis](#veröffentlichte-windows-version)). Alle Neuerungen seit 1.5.0.0 sind damit nur automatisch geprüft: unter Linux vollständig, unter Windows mit Export, Archivprüfung und Spielstart samt Referenzprüfung ohne Grafikkarte. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Spielabnahme stehen aus.
 
-**Bekannte Grenze.** Spielstände bis 1.3.0.0, die gespeichert wurden, während deine Figur kochte oder Kompost mischte und gleichzeitig eine Hilfskraft die Gießkanne hielt, lehnt das Laden wie seit 1.4.0.0 ab ([offene Übergaben](../../TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)).
+**Bekannte Grenze.** Spielstände bis 1.3.0.0, die gespeichert wurden, während deine Figur kochte oder Kompost mischte und gleichzeitig eine Hilfskraft die Gießkanne hielt, lehnt 1.6.0.0 wie seit 1.4.0.0 ab. Auf main lädt das Spiel sie wieder und nimmt den Gang deiner Figur zurück ([Spielstände aus 1.3.0.0](#dauerlauf-über-mehrere-spieljahre-und-spielstände-aus-1300)).
 
 ## Sammellandung mit Kohlpause, Gästen im Tal, Baugebühr, Spielersicht, Kompostecke und Korrekturen aus der Codeprüfung
 
