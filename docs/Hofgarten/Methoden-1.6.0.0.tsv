@@ -2514,7 +2514,7 @@ geändert	native/Tal/OrchardTree.cs	Tal.OrchardTree.Nursery.Spray(V,V,float)	nat
 geändert	native/Tal/OrchardTree.cs	Tal.OrchardTree.Nursery.Grow()	native/Tal/OrchardTree.cs	Tal.OrchardTree.Nursery.Grow()	578	–	BP-034	Fachvergleich offen
 neu	–	–	native/Tal/OutskirtsChecks.cs	Tal.Main.OutskirtsChecks()	17	–	BP-093 BP-047 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/OutskirtsChecks.cs	Tal.Main.OutskirtsChecks().Fits(string,int,float,string,bool)	24	–	BP-093 BP-047 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/OutskirtsChecks.cs	Tal.WorldView.FigureShown(int)	195	–	BP-093 BP-047 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/OutskirtsChecks.cs	Tal.WorldView.FigureShown(int)	198	–	BP-093 BP-047 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/OutskirtsPanel.cs	Tal.Hud.Foraying	15	–	BP-093 BP-047 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/OutskirtsPanel.cs	Tal.Hud.ForayCount(int)	17	–	BP-093 BP-047 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/OutskirtsPanel.cs	Tal.Hud.ForayRange(ForayQuote)	19	–	BP-093 BP-047 BP-105	Fachvergleich offen
@@ -7177,42 +7177,42 @@ neu	–	–	native/TalCore/Orchard.cs	Tal.Valley.SameFruit(Site,Site)	91	–	BP-
 geändert	native/TalCore/Orchard.cs	Tal.Valley.Pick(int)	native/TalCore/Orchard.cs	Tal.Valley.Pick(int)	159	–	BP-034	Fachvergleich offen
 neu	–	–	native/TalCore/Orchard.cs	Tal.Valley.TreeDistanceSquared(Site,Site)	92	–	BP-034	Fachvergleich offen
 geändert	native/TalCore/Orchard.cs	Tal.Valley.FruitNight()	native/TalCore/Orchard.cs	Tal.Valley.FruitNight()	172	–	BP-034	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.ctor(string,string,string,int,int,string)	24	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.Minutes	26	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.There	27	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.Where	28	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.WildGood.ctor(string,string,string,string,string,int [  ],decimal,int,int,int,int,string [  ],string,string)	33	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.WildDish.ctor(string,string,string,int,decimal,int,decimal,int,string,string,string)	38	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.ForayQuote.ctor(TaskOrder,decimal,int,int,string,string)	42	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.ForayQuote.Ok	44	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsBook.Valid(Farm)	56	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.IsGood(string)	121	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Find(string)	122	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.IsDish(string)	123	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Dish(string)	124	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.DishOf(string)	125	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Place(string)	126	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Keep(string)	127	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.At(string,int)	129	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.WorldGroup(string)	131	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.AddGoods(Catalog)	134	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Stock(Farm)	150	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.WildTerm	157	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.WildLeft(WildGood)	159	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.VisitedToday(string)	161	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Roaming	163	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForayBack	165	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Rim(Cell)	168	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Trailhead()	171	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.TrailWalk(Cell)	182	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForayLength(TaskOrder)	191	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.WildRoll(int,int)	194	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForayFinds(string)	196	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForaySpan(string)	214	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.PreviewForay(string)	225	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Foray(ForayQuote)	248	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ValidForay(TaskOrder)	256	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.FinishForay(TaskOrder)	259	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.ctor(string,string,string,int,int,string)	26	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.Minutes	28	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.There	29	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsPlace.Where	30	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.WildGood.ctor(string,string,string,string,string,int [  ],decimal,int,int,int,int,string [  ],string,string)	35	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.WildDish.ctor(string,string,string,int,decimal,int,decimal,int,string,string,string)	40	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.ForayQuote.ctor(TaskOrder,decimal,int,int,string,string)	44	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.ForayQuote.Ok	46	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.OutskirtsBook.Valid(Farm)	58	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.IsGood(string)	127	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Find(string)	128	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.IsDish(string)	129	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Dish(string)	130	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.DishOf(string)	131	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Place(string)	132	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Keep(string)	133	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.At(string,int)	135	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.WorldGroup(string)	137	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.AddGoods(Catalog)	140	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Outskirts.Stock(Farm)	156	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.WildTerm	163	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.WildLeft(WildGood)	165	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.VisitedToday(string)	167	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Roaming	169	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForayBack	171	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Rim(Cell)	174	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Trailhead()	177	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.TrailWalk(Cell)	188	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForayLength(TaskOrder)	197	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.WildRoll(int,int)	200	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForayFinds(string)	202	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ForaySpan(string)	220	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.PreviewForay(string)	231	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.Foray(ForayQuote)	254	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.ValidForay(TaskOrder)	262	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/Outskirts.cs	Tal.Valley.FinishForay(TaskOrder)	265	–	BP-093 BP-047 BP-060 BP-063 BP-066 BP-068 BP-071	Fachvergleich offen
 geändert	native/TalCore/Packaging.cs	Tal.ContainerStock.Stored	native/TalCore/Packaging.cs	Tal.ContainerStock.Stored	20	–	BP-073	Fachvergleich offen
 neu	–	–	native/TalCore/Packaging.cs	Tal.ContainerStock.Clean(string)	18	–	BP-073	Fachvergleich offen
 neu	–	–	native/TalCore/Packaging.cs	Tal.ContainerStock.Empty(string)	19	–	BP-073	Fachvergleich offen

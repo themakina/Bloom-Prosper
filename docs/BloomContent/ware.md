@@ -442,7 +442,7 @@ ware.forelle · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 9,40 € Grundpreis. Fang aus dem Talbach. Schonzeit im Herbst und Winter. Am folgenden Tag zuletzt verkäuflich.
 
-**Siehe auch** [Bachforelle](tier.md#tier.forelle) · [Emil](firma.md#firma.inn)
+**Siehe auch** [Bachforelle](tier.md#tier.forelle) · [Emil](firma.md#firma.inn) · [Forellencreme](rezept.md#rezept.forellencreme)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · forelle · native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
 
@@ -453,7 +453,7 @@ ware.barsch · Frischware · Katalogisiert · Datenstruktur vollständig · Simu
 
 6,80 € Grundpreis. Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich.
 
-**Siehe auch** [Flussbarsch](tier.md#tier.barsch) · [Emil](firma.md#firma.inn)
+**Siehe auch** [Flussbarsch](tier.md#tier.barsch) · [Emil](firma.md#firma.inn) · [Saurer Barsch](rezept.md#rezept.saurerbarsch)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · barsch · native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
 
@@ -588,6 +588,28 @@ ware.loewenzahnhonig · Küchenware · Katalogisiert · Datenstruktur vollständ
 **Siehe auch** [Löwenzahnhonig](rezept.md#rezept.loewenzahnhonig) · [Emil](firma.md#firma.inn)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · loewenzahnhonig · native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
+
+<a id="ware.forellencreme"></a>
+## Forellencreme
+
+ware.forellencreme · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+15,90 € Grundpreis. Eine Bachforelle über Buchenspänen geräuchert und mit Frischkäse zu Creme gerührt. Zehn Tage haltbar.
+
+**Siehe auch** [Forellencreme](rezept.md#rezept.forellencreme) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · forellencreme · native/TalTests/OutskirtsTests.cs · Wildküche Forellencreme
+
+<a id="ware.saurerbarsch"></a>
+## Saurer Barsch
+
+ware.saurerbarsch · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+17,90 € Grundpreis. Zwei Flussbarsche gebraten und mit Zwiebeln in Essigsud eingelegt. Drei Wochen haltbar.
+
+**Siehe auch** [Saurer Barsch](rezept.md#rezept.saurerbarsch) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · saurerbarsch · native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch
 
 <a id="ware.chard"></a>
 ## Mangold

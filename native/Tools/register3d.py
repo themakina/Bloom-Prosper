@@ -1843,6 +1843,11 @@ PROBE_TYPES.update(Katalognachweis="Kern")  # ↳ Die Rückmeldung an den Katalo
 EVIDENCE.update(Katalognachweis="Bienenstand und Bienenvolk nach Bau, Kauf und Laden, Honig und Wachs nach Ernte, Heimweg mit Laden und Angebot am Dorfmarkt, Stabkerze und Kerzenrezept nach Ziehen, Laden und Verkauf, Wiesenblumen und Wiesenstrauß vom Schnitt bis zum Verkauf am Hofstand, Angel mit Einmalkauf und Fang am Dorfsee, alle Karten der drei Proben in beiden Richtungen verglichen",
                 Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst-, Gartencenter-, Stellplatz-, Hühner-, Küchen-, Anfrage-, Hof-, Dorf-, Gieß- und Spätfrostprobe in beiden Richtungen verglichen")  # ↳ Die Teichprobe steht seit dem Katalognachweis bei der neuen Art, die übrigen Proben bleiben beim Sammellauf 5.
 
+# BP-093.02: Gläser aus den Fischen vom Talbach. Forellencreme und saurer Barsch laufen über die Wildküche, die Kern- und
+# die Spielprobe des Umlands prüfen sie mit, darum stehen alle drei Umlandarten auf dem Lauf der Talbachküche.
+LOG.update(Wildkuechekern="Talbachkueche-Linux", Umlandkern="Talbachkueche-Linux", Umlandspiel="Talbachkueche-Linux")  # ↳ Funde, Gläser vom Bach und Fenster gehören zum Lauf der Talbachküche.
+EVIDENCE.update(Wildkuechekern="Zehn Gläser aus den Funden von Talwald, Talhang und Talbach, je Jahreszeit eines aus Wald und Hang, Forellencreme im Sommer und saurer Barsch im Herbst mit Angel und Tageskarte, jedes angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Testnachweis der Umlandkarten in beiden Richtungen")  # ↳ Umfang der Wildküche mit den Gläsern vom Bach.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

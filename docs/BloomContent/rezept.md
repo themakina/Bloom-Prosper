@@ -433,6 +433,28 @@ rezept.loewenzahnhonig · Grundrezept · Katalogisiert · Datenstruktur vollstä
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · loewenzahnhonig · native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
 
+<a id="rezept.forellencreme"></a>
+## Forellencreme
+
+rezept.forellencreme · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+1 × Bachforelle + 2 l Wasser. 1 Nacht. 1,30 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Bachforelle](ware.md#ware.forelle) · [Forellencreme](ware.md#ware.forellencreme)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · forellencreme · native/TalTests/OutskirtsTests.cs · Wildküche Forellencreme
+
+<a id="rezept.saurerbarsch"></a>
+## Saurer Barsch
+
+rezept.saurerbarsch · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Flussbarsch + 2 l Wasser. 2 Nächte. 1,20 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Flussbarsch](ware.md#ware.barsch) · [Saurer Barsch](ware.md#ware.saurerbarsch)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · saurerbarsch · native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch
+
 <a id="rezept.beetjar"></a>
 ## Bete im Glas
 
