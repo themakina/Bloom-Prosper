@@ -180,8 +180,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){  // ↳ Liefert eine neue Instanz mit (id,bed.Crop,stamp,facts+"\n"+observation…
             LastWater=lastWater,Trend=trend,  // ↳ Setzt LastWater auf lastWater
             FollowUp=work,  // ↳ Übernimmt genau die zuvor geprüfte Arbeit mit ihrem Sperrgrund
-            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?  // ↳ Setzt Outlook auf $"Morgen voraussichtlich {Content.Weather…
-                "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),  // ↳ Vervollständigt den Rückgabewert von ConsultBed
+            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+RainOutlook(place),  // ↳ Wetter von morgen und was davon am Beet ankommt (BP-103.14).
             Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+  // ↳ Setzt Exposure auf $"Sonnenlicht {sun} h, Bedarf {sample…
                 (flags.HasFlag(Injury.Heat)?"Hitzestress ist möglich.":flags.HasFlag(Injury.Frost)?"Die Kultur ist kälteempfindlich.":  // ↳ Vervollständigt den Rückgabewert von ConsultBed
                 flags.HasFlag(Injury.Shade)?"Der Bestand bekommt zu wenig Licht.":"Aktuell kein Hinweis auf Licht- oder Temperaturstress."),  // ↳ Ruft flags.HasFlag mit Injury.Shade auf

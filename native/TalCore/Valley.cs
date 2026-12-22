@@ -164,6 +164,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TaxBook? Taxes;  // ↳ Steuerbuch der freiwilligen Steuerpflicht, fehlt bei Höfen ohne Steuerregel (BP-071.10).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketTape? Tape;  // ↳ Börse im Tal mit Kursen und Marktmeldungen, fehlt bei Höfen ohne Börse (BP-066.11).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FriendLedger? Friends;  // ↳ Freundschaften im Dorf, fehlt bis zum ersten Gespräch oder Geschenk (BP-058.01).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RainGauges? Gauges;  // ↳ Zwei Regenmesser mit Rückschau, fehlt bei Höfen ohne Regenmesser (BP-103.14).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

@@ -303,6 +303,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
             case "boerse":MarketBoard();break;  // ↳ Börse im Tal mit Kursen und Marktmeldungen (BP-066.11).
             case "rivals":RivalBoard();break;  // ↳ Nachbarhöfe am Markt mit Feldern, Kassen und Preiswirkung (BP-086.02).
+            case "rain":RainPanel();break;  // ↳ Regenmesser und Regenschatten am Hof (BP-103.14).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"

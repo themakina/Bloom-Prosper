@@ -271,7 +271,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         float flux=Flux(f.Weather);  // ↳ Anteil der Sonnenstrahlung beim heutigen Wetter, wie in der Talprognose.
         var room=glass?farm.GlassAirOf(ignore):Valley.GlassAir.Closed;  // ↳ Lüftung und Schattierung des Gewächshauses (BP-045.06/07), geschlossen ohne Gewebe alles 1.
         float light=flux*hours*(glass?.87f*room.Light:1f);  // ↳ Glas lässt 87 % durch, ausgezogenes Gewebe nimmt den überspannten Reihen Licht.
-        float rain=f.Weather=="rain"?4+16*Wind.Noise(seed,day,87):0;  // ↳ Initialisiert rain mit je nach f.Weather=="rain" entweder 4+16*Wind.Noise… oder 0
+        float rain=RainAmount(seed,day,f.Weather);  // ↳ Tagesmenge im offenen Tal, dieselbe Rechnung wie für Regenmesser und Beete (BP-103.14).
         float breeze=wind.Speed;  // ↳ Initialisiert breeze mit wind.Speed
         float air=ValleyAir(seed,day,noon.Year,flux)  // ↳ Beginnt mit der Luft des offenen Tals, die auch die Talprognose ansagt.
             -.11f*h+1.84f*paving-1.61f*damp-2.12f*shade;  // ↳ Ergänzt Höhe, Pflaster, Wassernähe und Schatten des Felds.

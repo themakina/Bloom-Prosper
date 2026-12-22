@@ -38,7 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
-            "inbox"=>"post","paper" or "sky"=>"paper",  // ↳ Für "inbox" gilt "post"
+            "inbox"=>"post","paper" or "sky" or "rain"=>"paper",  // ↳ Für "inbox" gilt "post"
             "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
                 "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
