@@ -87,23 +87,14 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(!StylePrefs.Contrast&&h>=40&&w>2*corner+8)DrawLine(new(x+corner,y+1.5f),new(x+w-corner,y+1.5f),new Color(1,1,1,.055f),1);  // ↳ Ruft DrawLine auf, falls !StylePrefs.Contrast&&h>=40&&w>2*corner…
     }  // ↳ Ende von Card
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
-        if(Valley.IsTradeVariety(key))key=Valley.SeedOf(key);  // ↳ Handelssorten zeigen das Bild ihrer Grundkultur (BP-036.03).
+        if(Valley.IsTradeVariety(key))key=Valley.SeedOf(key);  // ↳ Handelssorten zeigen das Bild ihrer Grundkultur (BP-036.04).
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
+        if(key=="hive"||Apiary.IsGood(key)){BeeIcon(key,x,y,size);return;}  // ↳ Bienenstand, Honig, Wachs und Kerzen sind gezeichnet, siehe ApiaryWindow.cs.
+        if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
-        if(Valley.TreeFruitKey(key)){  // ↳ Führt den Zweig aus, wenn Valley.TreeFruitKey(key)
-            // Baumfrüchte zeigen das Apfelzeichen in der Farbe ihrer ersten Sorte, der Apfel bleibt rot.
-            string? hue=key=="apple"?null:Valley.Library.Varieties.Values.Select(c=>c.Orchard!).FirstOrDefault(o=>o.Fruit==key)?.Color;  // ↳ Initialisiert hue mit je nach key=="apple" entweder null oder Valley.Library…
-            Color shade=hue==null?new("b12e27"):new Color(hue).Darkened(.2f),body=hue==null?new("d64430"):new Color(hue),  // ↳ Legt shade, body, shine vom Typ Color an
-                shine=hue==null?new("ed6644"):new Color(hue).Lightened(.25f);  // ↳ Ergänzt den Wert für shade
-            float s=size*.5f;  // ↳ Initialisiert s mit size*.5f
-            DrawLine(new(x,y-s*.28f),new(x+s*.18f,y-s*.91f),new("62311a"),s*.14f,true);  // ↳ Ruft DrawLine auf
-            DrawCircle(new(x-s*.22f,y+s*.12f),s*.61f,shade);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x+s*.22f,y+s*.07f),s*.61f,body);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x-s*.27f,y-s*.05f),s*.3f,shine);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x-s*.35f,y-s*.13f),s*.12f,Milk);  // ↳ Ruft DrawCircle auf
-            DrawLine(new(x,y-s*.58f),new(x-s*.43f,y-s*.79f),new("639534"),s*.24f,true);return;  // ↳ Ruft DrawLine auf
-        }  // ↳ Ende von Bedingung Valley.TreeFruitKey(key)
+        if(Pasture.IsGood(key)||key is Pasture.Kind or "schaf" or "ziege" or "heu"){FoldIcon(key,x,y,size);return;}  // ↳ Weidetiere, Heu, Offenstall und ihre Erzeugnisse haben eigene Zeichen.
+        if(Valley.TreeFruitKey(key)){FruitIcon(key,x,y,size);return;}  // ↳ Baumfrüchte mit eigenem Umriss, siehe FruitForms.cs
         if(!art.TryGetValue(key,out var t))art[key]=t=GD.Load<Texture2D>($"res://Art/{key}.webp");  // ↳ Setzt art[key] auf t=GD.Load<Texture2D>($"res://Art/{key}…, falls !art.TryGetValue(key,out var t)
         var dims=t.GetSize();var rect=dims*(size/Math.Max(dims.X,dims.Y));  // ↳ Initialisiert dims mit t.GetSize()
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);  // ↳ Ruft DrawTextureRect auf
@@ -117,11 +108,8 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         Write(serif?display:Body,text,x,y,w,size,c,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left);  // ↳ Gibt serif?display:Body aus
     }  // ↳ Ende von T
     void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24){  // ↳ Definiert die Aktion Hint
-        string s="";foreach(var part in text.Split(' ')){  // ↳ Initialisiert s mit ""
-            string next=s==""?part:s+" "+part;  // ↳ Initialisiert next mit je nach s=="" entweder part oder s+" "+part
-            if(Body.GetStringSize(next,fontSize:size).X>width&&s!=""){T(s,x,y,width,size,c);y+=line;s=part;}  // ↳ Führt den Zweig aus, wenn Body.GetStringSize(next,fontSize:size)…
-            else s=next;  // ↳ Führt den Alternativzweig aus
-        }T(s,x,y,width,size,c);  // ↳ Ende von Schleife über text.Split(' ')
+        var lines=Rows(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, doppelte Leerzeichen bleiben (BP-105.06).
+        for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,size,c);y+=line;}  // ↳ Zeichnet jede Zeile und rückt um den Zeilenabstand weiter.
     }  // ↳ Ende von Hint
     bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(MouseAt);  // ↳ Hot liefert ScreenRect(r).HasPoint(MouseAt)
     // A single condition controls availability and the explanation, including keyboard navigation.
@@ -175,6 +163,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                         status=$"{(int)(100*done)} %   ·   "+quantity;  // ↳ Setzt status auf $"{(int)(100*done)} % · "+quantity
                     }  // ↳ Ende von Bedingung units==0
                 }  // ↳ Ende von Bedingung a.Work>0&&Valley.Length(j)>0
+                if(j.Tool=="aisle"&&V.By(j.Id) is {} house){  // ↳ Dieser freiwillige Aufenthalt hat kein festes Zeitende.
+                    double left=Math.Abs(Valley.AisleDistance(house,j.Units)-a.Work);  // ↳ Nur die noch fehlende Gangstrecke anzeigen.
+                    status=j.Units==0?"Gang · zum Ausgang":left<1e-6?$"Im Gang · {j.Units} cm":$"Ziel im Gang · {j.Units} cm";  // ↳ Unterwegs, am Ziel und auf dem Rückweg unterscheiden.
+                }  // ↳ Wasser- und Erntemengen bleiben unverändert.
                 if(j.Tool=="mow"&&j.Cut>0){  // ↳ Führt den Zweig aus, wenn j.Tool=="mow"&&j.Cut>0
                     int left=a.Jobs.Sum(task=>System.Numerics.BitOperations.PopCount((uint)task.Cut));  // ↳ Initialisiert left mit die Summe für a.Jobs
                     status=$"Noch {left} m²   ·   "+(a.Work>0?$"{100*a.Work/Valley.Length(j):0} %":"unterwegs");  // ↳ Setzt status auf $"Noch {left} m² · "+(a.Work>0?$"{100*a…
@@ -199,7 +191,13 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 T($"Ø {2*App.BrushRadius+1} m · {App.RoadPreview.Count} m²",815,710,179,16,Milk,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
-                SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
+                Card(416,563,753,56,Pine,14);  // ↳ Wahl der Arbeit auf der Wiese, BP-035.05.
+                ChoiceButton(426,572,104,38,"Mähen",()=>App.SetTurf(""),App.TurfMode=="",dark:true,size:16,control:"Wiese mähen",advice:"Gras kürzen. Es wächst über Nacht nach.");  // ↳ Bisheriger Mähpinsel.
+                ChoiceButton(536,572,118,38,"Abtragen",()=>App.SetTurf("strip"),App.TurfMode=="strip",dark:true,size:16,control:"Grasnarbe abtragen",advice:"Grasnarbe ganz entfernen. Die Erde bleibt kahl, bis du Rasen säst.");  // ↳ Kahle Erde ohne Kosten.
+                ChoiceButton(660,572,132,38,"Spielrasen",()=>App.SetTurf("spiel"),App.TurfMode=="spiel",dark:true,size:16,control:"Spielrasen säen",advice:"0,30 € je m². Keimt in der Sonne schnell und verträgt viel Tritt.");  // ↳ Mischung für sonnige Wege und Spielflächen.
+                ChoiceButton(798,572,150,38,"Schattenrasen",()=>App.SetTurf("schatten"),App.TurfMode=="schatten",dark:true,size:16,control:"Schattenrasen säen",advice:"0,45 € je m². Wächst langsamer, schließt im Halbschatten mehr Lücken.");  // ↳ Mischung für Flächen unter Kronen.
+                T(App.TurfMode switch{""=>"Wächst nach","strip"=>"Bleibt kahl",_=>"Nur Lücken"},958,584,201,15,Sub,true);  // ↳ Nennt die Folge der gewählten Arbeit.
+                if(App.TurfMode=="")SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
                 string guide=App.Draft==null?"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung.
                 if(App.Draft!=null&&App.RoadOK){  // ↳ Prüft die Bedingung (App.Draft!=null&&App.RoadOK)
                     int left=V.NestCount(App.Spared),hit=V.NestCount(App.RoadPreview);  // ↳ Unterscheidet betroffene und durch den Blühsaum erhaltene Nistplätze.
@@ -212,8 +210,8 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 Button(1041,634,53,38,"↶",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",dark:true,size:20,control:"Mähstrich zurück",advice:"Letzten Strich zurücknehmen · Strg + Z");  // ↳ Zeigt „↶“ mit der zugehörigen Bedienaktion.
                 Button(1100,634,54,38,"↷",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",dark:true,size:20,control:"Mähstrich wiederholen",advice:"Strich wiederholen · Strg + Y");  // ↳ Zeigt „↷“ mit der zugehörigen Bedienaktion.
             }else Hint("Klicken oder Fläche ziehen. Mäht sofort. Schnittgut bleibt als Mulch.",635,703,350,Milk,15,19);  // ↳ Wechselt zum Alternativzweig.
-            if(brush)Button(1000,700,156,43,"Jetzt mähen",App.ConfirmStroke,  // ↳ Bietet „Jetzt mähen“ als Aktion an, falls brush
-                blocked:App.Draft==null?"Markiere zuerst hohes Gras.":!App.RoadOK?App.RoadHint:V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Legt den Eintrag blocked fest.
+            if(brush)Button(1000,700,156,43,App.TurfMode switch{""=>"Jetzt mähen","strip"=>"Jetzt abtragen",_=>"Jetzt säen"},App.ConfirmStroke,  // ↳ Bestätigt Mähen, Abtragen oder Ansaat.
+                blocked:App.Draft==null?(App.TurfMode==""?"Markiere zuerst hohes Gras.":"Markiere zuerst die Fläche."):!App.RoadOK?App.RoadHint:V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Legt den Eintrag blocked fest.
             else T("Esc beendet",1000,725,156,16,Sub,true);  // ↳ Führt den Alternativzweig aus
         }else if(App.NoteTime>0&&App.Note!=""){  // ↳ Ende von Bedingung App.Tool is "mow" or "mowbrush"
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;  // ↳ Initialisiert top mit je nach View.InCloseUp&&ScreenSiz… entweder 116 oder 704
@@ -239,7 +237,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 "harvest" or "weed" or "feed"=>"Einzelnes Beet anklicken oder über mehrere Beete ziehen",  // ↳ Für "harvest" or "weed" or… gilt "Einzelnes Beet anklicken oder über…
                 _ when S.Body.WorkRate<1=>"Ausruhen   ·   Müdigkeit, Hunger und Durst beeinflussen dein Arbeitstempo.",  // ↳ Für _ gilt "Ausruhen · Müdigkeit, Hunger und Durst…
                 _ when missing>0=>Held(ref careTip,(int)App.Shortcut("farm"),static k=>(Key)k+"   ·   Im Stall fehlt noch Futter oder Wasser."),  // ↳ Für _ gilt Held(ref careTip,(int)App.Shortcut("farm")…
-                _ when due>0=>Held(ref dueTip,due,static n=>$"Heute fällig   ·   {n} Waren   ·   Im Betrieb prüfen oder verkaufen."),  // ↳ Für _ gilt Held(ref dueTip,due,static n=>$"Heute…
+                _ when due>0=>Held(ref dueTip,due,static n=>$"Heute fällig   ·   {Many(n,"Ware","Waren")}   ·   Im Betrieb prüfen oder verkaufen."),  // ↳ Heute fällige Ware, „1 Ware“ in Einzahl (BP-105.06).
                 _ when S.Workshops.Any(w=>w.Ready.Count>0)=>App.Shortcut("farm")+"   ·   Frische Gläser in der Einkochküche abholen.",  // ↳ Für _ gilt App.Shortcut("farm")+" · Frische Gläser in…
                 _ when S.Flocks.Any(f=>f.Eggs.Count>0)=>App.Shortcut("farm")+"   ·   Die Hühner haben Eier gelegt.",  // ↳ Für _ gilt App.Shortcut("farm")+" · Die Hühner haben…
                 _ when App.Panel=="info"&&App.Target is {Kind:"market"}=>"Wähle einen Namen für das Wohnhaus oder begleite jemanden mit „Folgen“.",  // ↳ Für _ gilt "Wähle einen Namen für das Wohnhaus oder…
@@ -267,6 +265,9 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App==null||App.V==null||Body==null)return;  // ↳ Beendet den Aufruf, falls App==null||App.V==null||Body==null
         var previous=FocusedCareControl();  // ↳ Sichert die aktuelle Tastaturwahl vor dem Neuaufbau der Trefferflächen.
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();  // ↳ Leert paper
+        if(release is {} ask){  // ↳ Vor einer konkurrierenden Entnahme ist nur die einzelne Freigabe bedienbar.
+            ShadeWorld();BeginBlock(CentreOffset);ReleaseCard(ask);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Alle darunterliegenden Tasten und Preisfelder ausblenden.
+        }  // ↳ Ende der isolierten Rückfrage.
         if(sheet!=null){  // ↳ Führt den Zweig aus, wenn sheet!=null
             ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Ruft ShadeWorld auf
         }  // ↳ Ende von Bedingung sheet!=null
@@ -292,11 +293,20 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "jobs":WorkPlan();break;  // ↳ Behandelt den Wert "jobs"
             case "retreat":SeatPanel();break;  // ↳ Behandelt den Wert "retreat"
             case "settlement":SettlementPanel();break;  // ↳ Verbindet Kartenansicht und Wachstumsplanung.
+            case "story":StoryPanel();break;  // ↳ Talgeschichte mit Kapiteln, Briefen und Anliegen (BP-094.14).
             case "morning":MorningPanel();break;  // ↳ Behandelt den Wert "morning"
             case "route":GardenRoute();break;  // ↳ Behandelt den Wert "route"
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
+            case "friends":FriendsPanel();break;  // ↳ Freunde im Dorf mit Plaudern und Geschenken (BP-058.01, 058.15 bis 058.17).
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
+            case "events":VillageCalendar();break;  // ↳ Dorfkalender mit Festen, Markttagen und Besuchen (BP-088.01).
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
+            case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
+            case "boerse":MarketBoard();break;  // ↳ Börse im Tal mit Kursen und Marktmeldungen (BP-066.11).
+            case "rivals":RivalBoard();break;  // ↳ Nachbarhöfe am Markt mit Feldern, Kassen und Preiswirkung (BP-086.02).
+            case "rain":RainPanel();break;  // ↳ Regenmesser und Regenschatten am Hof (BP-103.14).
+            case "hose":HosePanel();break;  // ↳ Schlauchwagen am Brunnen (BP-042.09).
+            case "soil":SoilPanel();break;  // ↳ Bodenarten und Bentonit (BP-040.07).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"
@@ -310,11 +320,13 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits, Flächen und Beschriftungen unter dem großen Fenster
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
+                else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);  // ↳ Sonst gilt die Bedingung App.Panel=="fishery"&&App.Target is…
                 else if(App.Panel=="flock"&&App.Target is {Kind:"coop"} flock)PoultryWindow(flock);  // ↳ Sonst gilt die Bedingung App.Panel=="flock"&&App.Target is…
+                else if(App.Panel=="flock"&&App.Target is {Kind:"hive"} hive)ApiaryWindow(hive);  // ↳ Die Tierhaltung zeigt am Bienenstand das Fenster der Imkerei.
                 else if(App.Panel=="preserves"&&App.Target is {Kind:"kitchen"} kitchen)KitchenWindow(kitchen);  // ↳ Sonst gilt die Bedingung App.Panel=="preserves"&&App.Target is…
                 else if(App.Panel=="flora")PlantBook();  // ↳ Sonst gilt die Bedingung App.Panel=="flora"
                 else if(App.Panel=="seedbank")SeedBankWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="seedbank"
@@ -329,10 +341,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
         }  // ↳ Ende von Fallunterscheidung für App.Panel
         FinishPanel();HideUnused();LiveMeter();  // ↳ Ruft FinishPanel auf
-        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}  // ↳ Führt den Zweig aus, wenn App.Panel!=""&&!InPanel&&App.Panel!…
+        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){if(App.Panel!="title"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}}  // ↳ Unter Fenstern das Hinweisband, über dem Titelbild weder Band noch Begrüßung.
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
         RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
-        StartPointer();HoverTip();DrawCursor();  // ↳ Ruft StartPointer auf
+        EgoCrosshair();StartPointer();HoverTip();DrawCursor();  // ↳ Fadenkreuz im Mausblick (BP-100.04), dann Zeiger, Hinweis und Tastaturring.
     }  // ↳ Ende von Paint
     // Feste Texte der Folgezeilen, je Person und Aufgabe einmal gebildet statt in jedem Bild.
     static readonly Vector2[] Cross=[Vector2.Up,Vector2.Down,Vector2.Left,Vector2.Right];  // ↳ Initialisiert Cross mit [Vector2.Up,Vector2.Down,Vector2.Left…

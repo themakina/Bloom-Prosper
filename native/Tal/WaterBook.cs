@@ -13,12 +13,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int waterPage,readingPage,rootPage,samplePlace;  // ↳ Legt waterPage, readingPage, rootPage, samplePlace vom Typ int an
     bool lab;  // ↳ Legt lab vom Typ bool an
     WaterRecipe formula=new(4.5m,0,false);  // ↳ Initialisiert formula mit eine neue Instanz mit (4.5m,0,false)
+    int blendSite,blendKeep;  // ↳ Nur der aktuelle Auftrag kann am Hofnetz angeschlossen werden.
+    NightQuote? blendNight,blendBefore;  // ↳ Die Vergleichsnacht erst bei einer Änderung der Mischung neu rechnen.
+    internal BlendPlan? FilterView=>waterQuote;  // ↳ Spielprobe und Kostenhilfe sehen dieselbe Ausgabe wie die Beauftragung.
+    internal NightQuote? FilterNight=>blendNight;  // ↳ Den angezeigten Abendwert mit der späteren Nacht vergleichen.
     BlendPlan? waterQuote;  // ↳ Legt waterQuote vom Typ BlendPlan? an
     (Tile plot,decimal EC,decimal? limit)[] saltRows=[];  // ↳ Initialisiert saltRows mit []
 
     void OpenWater(int tab=0,int focus=0){  // ↳ Definiert die Aktion OpenWater
         App.Open("help");journey=false;waterBook=true;readingPage=samplePlace=0;lab=false;  // ↳ Ruft App.Open mit "help" auf
         var w=S.Water;  // ↳ Initialisiert w mit S.Water
+        blendSite=blendKeep=0;  // ↳ Ein gespeichertes Mischprofil ist keine Dauervollmacht für den Speicher.
         formula=w.Quality?.Favourite??new(Math.Min(Math.Max(0,12-w.Can),4.5m),0,false);  // ↳ Setzt formula auf w.Quality?.Favourite oder ersatzweise new(Math.Min(Math…
         WaterPage(tab,focus);  // ↳ Ruft WaterPage auf
     }  // ↳ Ende von OpenWater
@@ -48,8 +53,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(V.Busy)T("Zuerst laufende Aufträge beenden.",743,754,618,16,Rust);  // ↳ Zeichnet den Text „Zuerst laufende Aufträge beenden.“, falls V.Busy
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung w.Quality is not {} q
-        void Tab(int x,int n,string name)=>TabButton(x,94,186,45,name,()=>WaterPage(n),waterPage==n,size:17);  // ↳ Definiert die lokale Funktion Tab
-        Tab(543,0,"Mischen");Tab(741,1,"Proben");Tab(939,2,"Boden");Tab(1137,3,"Bilanz");  // ↳ Ruft Tab auf
+        void Tab(int x,int n,string name)=>TabButton(x,94,160,45,name,()=>WaterPage(n),waterPage==n,size:17);  // ↳ Alle fünf Seiten passen neben die Schließen-Taste.
+        Tab(543,0,"Mischen");Tab(713,1,"Proben");Tab(883,2,"Boden");Tab(1053,3,"Bilanz");Tab(1223,5,"Hofstrom");  // ↳ Die bestehende Kennung vier gehört der gesonderten Wasserlieferung.
         Box(155,182,345,551,Pine,17);  // ↳ Ruft Box auf
         T("VORRÄTE",181,217,291,16,Sub);  // ↳ Zeichnet den Text „VORRÄTE“
         void StockLine(int y,string name,decimal litres,decimal capacity){  // ↳ Definiert die lokale Funktion StockLine
@@ -67,9 +72,45 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(waterPage==0)MixPage(q);  // ↳ Ruft MixPage mit q auf, falls waterPage==0
         else if(waterPage==1)SamplePage(q);  // ↳ Sonst gilt die Bedingung waterPage==1
         else if(waterPage==2)SoilPage();  // ↳ Sonst gilt die Bedingung waterPage==2
+        else if(waterPage==5)FilterPage(q);  // ↳ Die Wahl ändert lediglich den laufenden Entwurf.
         else BalancePage(q);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von WaterWindow
 
+    BlendPlan FilterQuote(){  // ↳ Den Tagesbezug und dieselbe Kühlung vor und nach der Wahl vergleichen.
+        if(waterQuote!=null&&waterQuote.Recipe==formula&&waterQuote.Revision==V.Revision&&waterQuote.Money==F.Money&&waterQuote.Day==F.Day)return waterQuote;  // ↳ Kein erneuter Wegvergleich in jedem Bild.
+        waterQuote=V.PlanBlend(formula,blendSite,blendKeep);  // ↳ Der Auftrag bewahrt die Wahl bis zum Brunnen.
+        blendNight=V.AfterBlend(waterQuote);  // ↳ Den geschützten Nachtvorrat und die verbleibende Kasse berücksichtigen.
+        blendBefore=blendNight==null?null:V.CoolingPlan().Single(row=>row.Site==blendSite);  // ↳ Die gleiche Zelle ohne die geplante Wasserentnahme zeigen.
+        return waterQuote;  // ↳ Zum Bestätigen gilt nur dieses Angebot.
+    }  // ↳ Eine geänderte Eingabe entwertet den Entwurf.
+    static string FilterWh(decimal kwh)=>(kwh*1000).ToString("0.#",WaterFormat)+" Wh";  // ↳ Den Netzrest von Zehntelwattstunden nicht auf ganze Kilowattstunden runden.
+    void FilterPage(WaterLedger ledger){  // ↳ Über den Netzanschluss entscheidet der Spieler je Aufbereitung neu.
+        T("Strom für die Umkehrosmose",543,205,838,26,Ink,false,true);  // ↳ Die Wahl betrifft ausschließlich die mobile Wasseraufbereitung.
+        var ids=S.Sites.Where(s=>s.Owner==0&&s.Kind=="shed"&&V.Cold(s.Id)?.Battery!=null).Select(s=>s.Id).Order().Prepend(0).ToList();  // ↳ Nur gekaufte eigene Speicher aufführen.
+        if(!ids.Contains(blendSite))ids.Add(blendSite);  // ↳ Bei einem verschwundenen Speicher kein anderes Gerät einsetzen.
+        string Label(int id)=>id==0?"Dienst inklusive Strom":V.Cold(id)?.Battery is {} battery?  // ↳ Ohne Anschluss gilt der bisherige Festpreis.
+            $"{V.DepotName(id)} · {FilterWh(battery.Charge)}"+(battery.Hold?" · gesperrt":""):$"Speicher #{id} fehlt";  // ↳ Eine Sperre verhindert jede Entnahme, nicht den Netzbezug.
+        if(formula.Filter){  // ↳ Erst bei tatsächlicher Umkehrosmose eine Auswahl anbieten.
+            Choice("blend.power",545,242,865,ids.Select(Label).ToArray(),ids.IndexOf(blendSite),n=>{blendSite=ids[n];blendKeep=0;waterQuote=null;},  // ↳ Die erste Auswahl schließt die Entnahme aus.
+                "Wähle einen Speicher für diese Mischung. Die Energie im Pauschalpreis entfällt, der übrige Strom kommt aus dem Netz.");  // ↳ Kosten erst am Brunnen.
+            if(blendSite!=0)RangeField("blend.keep","Rest halten",545,303,865,blendKeep,0,(int)(Valley.Cooler.Capacity*1000),  // ↳ Für die Nacht eine Untergrenze wählen.
+                n=>{blendKeep=n;waterQuote=null;},"Wh",step:10,hint:"So viel lässt die Aufbereitung im Speicher. Für die nächtliche Kühlung darf die Reserve verwendet werden.");  // ↳ Die Regel der Regenstation bleibt unabhängig.
+        }else Hint("Wähle unter Mischen die mobile Umkehrosmose für den Brunnenanteil.",545,260,851,Ink,18);  // ↳ Normales Mischen verbraucht keinen Strom.
+        var plan=FilterQuote();  // ↳ Die sichtbare Vorschau ist zugleich Grundlage für den Rückweg.
+        Box(544,360,868,257,new("e4eee8"),15);  // ↳ Verbrauch, Rabatt und Nachtkosten gemeinsam darstellen.
+        if(plan.Supply is {} supply&&blendNight is {} after&&blendBefore is {} before){  // ↳ Die Vergleichswerte gehören zum gleichen Standort.
+            T($"{FilterWh(formula.Energy)} Bedarf   ·   Akku {FilterWh(supply.Battery)}   ·   Netz {FilterWh(supply.Grid)} für {Euro.Show(supply.GridCost)}",565,393,824,18,Ink);  // ↳ Auch den kleinsten Netzrest anzeigen.
+            T($"Pauschale {Euro.Show(formula.Price)}   −   Nachlass {Euro.Show(supply.Discount)}   +   Netz {Euro.Show(supply.GridCost)}   =   {Euro.Show(plan.Price)}",565,432,824,18,Green,false,true);  // ↳ Den Netzpreis genau einmal in den Auftrag einrechnen.
+            T($"Nach dem Filtern {FilterWh(supply.Charge-supply.Battery)} im Akku   ·   Dienst spart {Euro.Show(supply.Saving)}",565,471,824,17,Ink);  // ↳ Keine garantierte Ersparnis für den ganzen Tag versprechen.
+            string State(NightQuote night)=>night.Enabled?$"{FilterWh(night.Grid)} für {Euro.Show(night.Cost)}":night.Reason;  // ↳ Bei Ausfall keinen erfolgreichen Betrieb behaupten.
+            T($"Kühlung heute Nacht   ·   jetzt {State(before)}   →   mit Auftrag {State(after)}",565,510,824,17,after.Enabled||!before.Enabled?Ink:Rust);  // ↳ Den Mehrbezug bei derselben Zelleneinstellung ausweisen.
+            Hint(supply.Held?"Der Speicher ist gesperrt. Der gesamte Bedarf kommt aus dem Netz.":"Der Dienst nutzt nur volle 10 Wh aus dem Akku. Die Nachtprognose gilt für die heutige Belegung und eine Entnahme vor Mitternacht.",565,552,824,Fade,16,23);  // ↳ Eine spätere Sperre löst keinen ungefragten Mehrbezug aus.
+        }else Hint(!formula.Filter?"Ohne Aufbereitung brauchst du keinen Anschluss.":!plan.Ok?plan.Error:ids.Count==1?  // ↳ Den fehlenden Schritt direkt nennen.
+            "Im Schuppen brauchst du eine Kühlzelle, ein Solardach und einen Speicher. Ohne Anschluss gilt der Pauschalpreis.":  // ↳ Bisheriger Dienst bleibt nutzbar.
+            $"Strom für {FilterWh(formula.Energy)} ist in {Euro.Show(formula.Price)} enthalten. Wähle oben einen Speicher für den Vergleich.",565,413,824,Ink,18,26);  // ↳ Eine Auswahl allein bucht nichts.
+        if(ledger.Power is {} meter)Hint($"Bisher mit Hofstrom   ·   Akku {FilterWh(meter.Battery)}   ·   Netz {FilterWh(meter.Grid)} für {Euro.Show(meter.GridCost)}   ·   gespart {Euro.Show(meter.Saved)}",545,646,856,Green,16,21);  // ↳ Die bezahlten früheren Entnahmen getrennt vom neuen Entwurf zeigen.
+        Button(544,695,365,51,"Zur Mischung",()=>WaterPage(0),true,size:17);  // ↳ Erst auf der Mischseite kann der Spieler den Auftrag erteilen.
+    }  // ↳ Die Verbindung endet mit diesem Wasserauftrag.
     void MixPage(WaterLedger q){  // ↳ Definiert die Aktion MixPage
         T("Gießwasser zusammenstellen",543,205,838,26,Ink,false,true);  // ↳ Zeichnet den Text „Gießwasser zusammenstellen“
         T("Brunnen · gewünschte Füllmenge",545,259,437,17,Green);  // ↳ Zeichnet den Text „Brunnen · gewünschte Füllmenge“
@@ -79,25 +120,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         valid&=MeasureField("blend.tank",1010,285,403,formula.Barrel,0,12,Unit.Litre,  // ↳ Aktualisiert valid über &= mit MeasureField("blend.tank",1010…
             n=>formula=formula with{Barrel=n},"Tatsächliche Mischung aus der Tonne. Maximal 12 l insgesamt.",.1m);  // ↳ Übergibt n=>formula=formula with{Barrel=n}
         Toggle("blend.filter",545,341,561,"Mobile Umkehrosmose für den Brunnenanteil",formula.Filter,  // ↳ Ruft Toggle auf
-            on=>formula=formula with{Filter=on},"Mobiler Dienst. Zwei Liter Brunnenwasser pro Liter in der Kanne. Energie im Preis enthalten.");  // ↳ Übergibt on=>formula=formula with{Filter=on}
+            on=>{formula=formula with{Filter=on};blendSite=blendKeep=0;waterQuote=null;},"Zwei Liter Brunnenwasser pro Liter in der Kanne. Unter Hofstrom kannst du den Anschluss für diesen Auftrag wählen.");  // ↳ Ein erneutes Einschalten startet ohne Entnahmefreigabe.
         void Apply(WaterRecipe recipe){  // ↳ Definiert die lokale Funktion Apply
             DismissEdit();invalidMeasures.Remove("blend.well");invalidMeasures.Remove("blend.tank");formula=recipe;  // ↳ Ruft DismissEdit auf
+            blendSite=blendKeep=0;waterQuote=null;  // ↳ Beim Wechsel des Rezepts die Stromwahl erneut bestätigen lassen.
         }  // ↳ Ende von Apply
         Button(1117,339,139,38,"Merken",()=>App.Act(V.SaveRecipe(formula)),  // ↳ Bietet „Merken“ als Aktion an
             blocked:(valid&&formula.Valid)?null:"Gib eine gültige Mischung in Litern ein. Nutze höchstens eine Nachkommastelle.",size:16);  // ↳ Übergibt (valid&&formula.Valid)?null:"Gib eine…
         Button(1267,339,145,38,"Mein Profil",()=>Apply(q.Favourite!),  // ↳ Bietet „Mein Profil“ als Aktion an
             blocked:(q.Favourite!=null)?null:"Speichere zuerst eine gültige Mischung mit Merken.",size:16);  // ↳ Übergibt (q.Favourite!=null)?null:"Speichere zuerst…
-        if(waterQuote==null||waterQuote.Recipe!=formula||waterQuote.Revision!=V.Revision||waterQuote.Money!=F.Money)waterQuote=V.PlanBlend(formula);  // ↳ Setzt waterQuote auf V.PlanBlend(formula), falls waterQuote==null||waterQuote.Recipe!…
-        var p=waterQuote;  // ↳ Initialisiert p mit waterQuote
+        var p=FilterQuote();  // ↳ Beim Rückweg aus der Stromwahl die neue Gesamtsumme verwenden.
         Box(544,403,868,218,new("e4eee8"),15);  // ↳ Ruft Box auf
         if(!valid||!p.Ok){  // ↳ Führt den Zweig aus, wenn !valid||!p.Ok
             T("Mischung prüfen",567,439,816,22,Rust,false,true);  // ↳ Zeichnet den Text „Mischung prüfen“
             Hint(!valid?"Bitte beide Mengen in Litern eingeben. Eine Stelle nach Komma oder Punkt ist möglich.":p.Error,567,492,803,Rust,19,26);  // ↳ Ruft Hint auf
             T("Deine Bestände bleiben unverändert.",567,582,814,16,Fade);  // ↳ Zeichnet den Text „Deine Bestände bleiben unverändert.“
         }else{  // ↳ Ende von Bedingung !valid||!p.Ok
-            T($"Danach in der Kanne    {Litres(p.After.Litres)}    ·    {Euro.Show(formula.Price)}    ·    ca. {Math.Ceiling(p.Minutes)} Min.",567,437,811,21,Green,false,true);  // ↳ Ruft T auf
+            T($"Danach in der Kanne    {Litres(p.After.Litres)}    ·    {Euro.Show(p.Price)}    ·    ca. {Math.Ceiling(p.Minutes)} Min.",567,437,811,21,Green,false,true);  // ↳ Ruft T auf
             T($"Brunnen  −{Litres(formula.Input)}    ·    Tonne  −{Litres(formula.Barrel)}    ·    Weg  {Measures.Show(Decimals.From(p.Metres),Unit.Metre)}",567,479,808,17,Ink);  // ↳ Ruft T auf
-            T(formula.Filter?$"Konzentrat  {Litres(formula.Brine)}    ·    Energie  {Measures.Show(formula.Energy,Unit.KilowattHour)}    ·    Dienst im Preis enthalten":  // ↳ Ruft T auf
+            T(p.Supply is {} power?$"Konzentrat {Litres(formula.Brine)}   ·   Akku {FilterWh(power.Battery)}   ·   Netz {FilterWh(power.Grid)}   ·   Nachlass {Euro.Show(power.Discount)}":  // ↳ Vor der Bestätigung die gewählte Aufteilung erneut anzeigen.
+                formula.Filter?$"Konzentrat  {Litres(formula.Brine)}    ·    Energie  {FilterWh(formula.Energy)}    ·    Dienst im Preis enthalten":  // ↳ Der herkömmliche Preis enthält die mobile Versorgung.
                 "Ohne Aufbereitung. Ein Teil der Salze kann sich im Beet anreichern.",567,514,819,16,Ink);  // ↳ Ergänzt die Argumente von T
             if(WaterValues.Mix(p.After,S.Seed) is {} values){  // ↳ Führt den Zweig aus, wenn WaterValues.Mix(p.After,S.Seed) is {}…
                 T($"Schätzung    pH {Ph(values.Ph)}    ·    EC {Fixed(values.Ec)} mS/cm    ·    {Fixed(values.Salt*p.After.Litres)} g Salze",567,556,814,17,Ink);  // ↳ Ruft T auf

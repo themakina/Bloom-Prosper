@@ -4,6 +4,27 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> TasteAtStand(byte[] source){  // ↳ Prüft eine echte Mischladung mit einer Erbse aus eigener Sorte und einer aus Handelssaat.
+        int text=Desk.Text;Desk.Text=120;  // ↳ Das Gebot muss auch bei großer Schrift lesbar sein.
+        LoadWorld(ValleyStore.Decode(source));Open("");yield return 0;  // ↳ Der ursprüngliche Hof bleibt für die unabhängige Dorfrunde erhalten.
+        V.F.Money=300;Must(V.Build("stand",new(0,5)).Ok,"Verkaufsstand für eigene Erbsen");Drain();  // ↳ Eine eigene zugängliche Verkaufsstelle errichten.
+        int stall=V.S.Sites.Single(t=>t.Kind=="stand").Id;  // ↳ Das Gebot muss an diesem Verkaufsort gelten.
+        var pair=V.CompareStand(stall,"pea",1,2,false,0);  // ↳ Der Preisweg liefert die erlaubte Auswahl und den Endbetrag.
+        var buyer=pair.Deals.First().Key;var sale=pair.Deals[buyer];  // ↳ Einen Käufer wählen, der beide Stücke bezahlen kann.
+        Must(pair.Bids.Single(b=>b.Person==buyer).Taste==5,"Mittel der zwei Erbsen");  // ↳ Die Handelsware erhält für sich keinen Zuschlag.
+        var saved=ValleyStore.Encode(V);  // ↳ Das reine Vergleichen darf den Hof nicht ändern.
+        Open("shop");yield return 0;Hit("Charge pea 1");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Vom echten Lagerposten zu den Standpreisen wechseln.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Die zwei Chargen in einem persönlichen Gebot kombinieren.
+        Hit("Gebot erklären "+buyer);yield return 0;yield return 0;  // ↳ Tatsächlich gezeichnete Preisbestandteile prüfen.
+        int areas=Ui.AuditPremium();  // ↳ Alle sichtbaren Bedienelemente müssen getrennt erreichbar bleiben.
+        Must(Ui.BidTasteShown&&Ui.BidView==(buyer,2,sale.UnitPrice,sale.Price),"Geschmack und Gesamtpreis für beide Chargen");  // ↳ Der Beleg darf keine zweite Rundung auslösen.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;  // ↳ Der zuerst entnommene Posten stammt aus der eigenen Sorte.
+        var single=V.Bids(stall,"pea",1,1,0).Single(b=>b.Person==buyer);  // ↳ Die geänderte Auswahl muss tatsächlich neu berechnet sein.
+        Must(single.Taste==10&&Ui.BidTasteShown&&Ui.BidView.Unit==single.Limit,"Einzelpreis derselben Sorte");  // ↳ Die Einzelware darf keinen alten Mittelwert übernehmen.
+        Hit("Alle Gebote");yield return 0;Must(saved.SequenceEqual(ValleyStore.Encode(V)),"Preisvergleich bleibt ohne Verkauf");  // ↳ Der Rückweg beendet die Prüfung ohne Zusage.
+        Desk.Text=text;LoadWorld(ValleyStore.Decode(source));Open("");yield return 0;  // ↳ Die nächste Prüfung beginnt wieder beim ursprünglichen Hof.
+        GD.Print("OK STANDGESCHMACK 3D · Kundengebot, Mischung und Einzelpreis, Rückweg, Laden, ",areas," Bedienflächen bei 120 %");  // ↳ Der Kernlauf prüft zusätzlich den Geldtransfer.
+    }  // ↳ Der bestehende Ladeschein bleibt eine eigenständige Gegenprobe.
     void GrowTestDay(Action<Result> work){  // ↳ Zucht und Handgriffe teilen sich einen vollständigen Pflegetag im Testhof.
         foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){  // ↳ Lässt freie und erntereife Beete aus.
             var c=V.By(t.Id)!.At;  // ↳ Ermittelt die zum Beet gehörende Stelle im Hof.
@@ -101,6 +122,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // The slower line is sown first, so that both flower on the same day.
         var mother=lines.OrderByDescending(Nights).ThenBy(l=>l.Id).First();  // ↳ Initialisiert mother mit lines.OrderByDescending(Nights).ThenBy(l…
         var father=lines.Single(l=>l!=mother);  // ↳ Initialisiert father mit den eindeutigen Treffer aus lines
+        byte[] freshSeed=ValleyStore.Encode(V);  // ↳ Den echten Saatgewinn vor dem Wiederanbau getrennt für die Lagerprobe sichern.
         int stock=mother.Seeds;  // ↳ Initialisiert stock mit mother.Seeds
         foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
         Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
@@ -182,6 +204,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     Must(Ui.FocusName=="Nächster Schritt","Saatreifehinweis über Tab erreichbar");  // ↳ Verhindert eine Bestätigung am falschen Ziel.
                 }  // ↳ Ende der Fokuswahl.
                 string title=$"Saatreife auf Beet {crossedBed}";  // ↳ Prüft die konkrete Nummer des Mutterbeets.
+                Must(Bed(1).Crop!=""&&!Bed(1).Ready&&Ui.StartLine!=title,"Nachwachsender Spender ohne Wasser geht der Saatreife vor · "+Ui.StartLine);  // ↳ Die Kreuzung wartet, solange ein Beet Wasser braucht (Codeprüfung vom 20.12.).
+                Bed(1).Soil.Moisture=100;NoteTime=0;yield return 0;yield return 0;  // ↳ Der Spender ist gegossen, danach nennt die Zeile wieder zuerst die Kreuzung.
                 Must(!Ui.StartGuided&&Ui.StartLine==title&&Ui.TipFor("Nächster Schritt").Contains("Jetzt Saat gewinnen."),  // ↳ Liest die tatsächlich gezeichnete Zeile samt Kurzinfo.
                     "Hinweis auf die Saatreife nach Spenderernte · "+Ui.StartLine);  // ↳ Bei einem Fehler bleibt das tatsächliche Ziel erkennbar.
                 FocusHint();int seedCount=V.F.Seeds["pea"];V.F.Seeds["pea"]=100_000_000;  // ↳ Das Saatlager füllt sich nach dem Zeichnen und vor der Eingabe.
@@ -481,6 +505,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.S.Lots.Add(new(own,"pea",1,1,V.F.Day,keep){Line=tasty.Id});  // ↳ Ergänzt new(own,"pea",1,1,V.F.Day,keep… in V.S.Lots
         V.S.Lots.Add(new(trade,"pea",1,1,V.F.Day,keep));  // ↳ Ergänzt new(trade,"pea",1,1,V.F.Day,keep… in V.S.Lots
         Must(tasty.Score(Trait.Taste)==4&&V.TastePercent(V.FindLot(own)!)==10&&V.TastePercent(V.FindLot(trade)!)==0,"Vorbereitete Linie mit feinem Geschmack");  // ↳ Prüft „Vorbereitete Linie mit feinem Geschmack“
+        foreach(var frame in TasteAtStand(ValleyStore.Encode(V)))yield return frame;  // ↳ Dieselbe Lagerlage getrennt für Stand und Dorfrunde prüfen.
         Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf
         Must(Panel=="freight"&&Ui.SlipNotes.Contains("Geschmack +10 %")&&Ui.SlipNotes.Contains($"#{trade}   ·   bis Tag {keep}")&&Ui.SlipNotesFit,  // ↳ Prüft Panel=="freight"&&Ui.SlipNotes…
             "Ladeschein nennt den Geschmack · "+string.Join(" | ",Ui.SlipNotes));  // ↳ Übergibt "Ladeschein nennt den Geschmack · "+string…
@@ -522,6 +547,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         phase="Ansehen";  // ↳ Setzt phase auf "Ansehen"
         // Nach mehreren Zuchtjahren steigen Ansehen und Auswahl auf vier Nachkommen ab dem Rang Geschätzter Hof.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        int oldText=Desk.Text;Desk.Text=120;  // ↳ Die zusätzliche Zeile neben dem Rang muss auch bei großer Schrift passen.
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;  // ↳ Maßstab ist der sichtbare Rang eines neuen Hofes.
+        Must(Ui.ChronicleSelection=="1 von 3"&&V.SelectionPool==3,"Erste Auslese neben dem Rang");  // ↳ Der Einstieg braucht keine Auszeichnung.
+        Ui.AuditPremium();Open("");yield return 0;Desk.Text=oldText;  // ↳ Den bestehenden Langzeitfall unverändert vorbereiten.
         var lineage=V.Diary.Bank??=new();  // ↳ Initialisiert lineage mit V.Diary.Bank??=new()
         lineage.Bred=60;lineage.Crossed=50;lineage.Named=8;lineage.Stable=10;lineage.Top=10;lineage.Rare=8;lineage.Mutations=3;  // ↳ Setzt lineage.Bred auf 60
         GrowDay();yield return 0;  // ↳ Ruft GrowDay auf
@@ -536,8 +565,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         regions=Ui.AuditPremium();  // ↳ Setzt regions auf Ui.AuditPremium()
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.SelectionPool==pool&&V.Selection("pea")==Trait.Yield,"Nach dem Laden gleich");  // ↳ Prüft „Nach dem Laden gleich“
+        var savedFame=ValleyStore.Encode(V);Desk.Text=120;  // ↳ Geprüft wird ein höherer Rang nach dem Laden.
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;  // ↳ Vom Hofbuch führt ein Klick zur Auslese des eigenen Rangs.
+        Must(Ui.ChronicleSelection==$"1 von {pool}"&&savedFame.SequenceEqual(ValleyStore.Encode(V)),"Auslese der Saatgutbank auch in der Chronik");  // ↳ Die Anzeige verändert weder Ansehen noch Zuchtwahl.
+        Ui.AuditPremium();Open("");yield return 0;Desk.Text=oldText;  // ↳ Die weiteren Prüfungen erhalten ihren bisherigen Schriftgrad.
+        GD.Print($"OK RANGAUSLESE · Hofchronik und Saatgutbank, 1 von 3 bis 1 von {pool}, nach Laden bei 120 %");  // ↳ Beide tatsächlich geprüften Stufen nennen.
         GD.Print("OK ANSEHEN 3D · Rang ",V.Standing().Title," nach Jahren der Zucht, Saatgutbank nennt die Auslese aus ",pool," Nachkommen",  // ↳ Gibt „OK ANSEHEN 3D · Rang “ aus
             pool<5?" und den Rang für 5":"",", Hinweis passt in eine Zeile, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt pool<5?" und den Rang für 5":""
+        var saved=ValleyStore.Decode(freshSeed);  // ↳ Vom unverbrauchten Mutterposten ausgehen.
+        for(int n=0;n<4*saved.F.Options.Length;n++){var day=saved.Finish();Must(day.Ok,day.Message);}  // ↳ Dieselben Portionen vier volle Jahreszeiten lagern.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(saved)));yield return 0;  // ↳ Die gealterte Saat erneut laden.
+        foreach(var f in SeedMenu())yield return f;  // ↳ Über die normale Saatpalette zur Erbse wechseln.
+        Hit("Saatgutbank");yield return 0;  // ↳ Die Lagerung vor der Aussaat ansehen.
+        Hit("Saatposten "+motherId);yield return 0;  // ↳ Die eigene Linie statt der Handelssaat ansehen.
+        Must(Ui.SeedCondition.Contains("Keimkraft reduziert")&&V.Line(motherId)!.Seeds==stock,"Saatlager · "+Ui.SeedCondition);  // ↳ Kein Verbrauch durch die Vorschau.
+        Hit("Saat wählen");yield return 0;  // ↳ Auch ältere Saat lässt sich gezielt auswählen.
+        Must(V.ChosenSeed("pea")==motherId&&V.Line(motherId)!.Seeds==stock,"Wahl erhält Vorrat");  // ↳ Wählen verbraucht keine Portion.
+        GD.Print("OK SAATLAGER · vier Jahreszeiten, geladene Saatgutbank, verminderte Keimkraft und Wahl ohne Verbrauch");  // ↳ Prüft den Spielerweg bis zur Postenwahl.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von BreedingChecks
 }  // ↳ Ende von Main

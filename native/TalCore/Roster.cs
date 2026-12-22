@@ -2,6 +2,7 @@ using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public readonly record struct CareShift(ShiftPlan? Plan,bool Water,bool Weed);  // ↳ Zeigt Zuständigkeiten ohne Vormerkung für Beet, Werkzeug oder Wasser.
 public sealed record ShiftPlan(int Start,int Minutes,string Kind);  // ↳ Definiert den Datensatz ShiftPlan
 // Someone on call who stands in for a missed shift, booked like any shift on call. Why is Krank, Urlaub or Fortbildung.
 public sealed record CoverPlan(string Key,string Name,int Day,int Start,int Minutes,decimal Cost,string Why);  // ↳ Definiert den Datensatz CoverPlan
@@ -18,6 +19,30 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(day<=w.Since||(w.Days>>Weekday(day)&1)==0||w.Study is {} c&&day<=c.Until)return null;  // ↳ Liefert null, falls day<=w.Since||(w.Days>>Weekday(day)&1)=…
         return new(w.Start,ShiftMinutes(w.Kind),day<=w.Sick?"Krank":w.Off?.Contains(day)==true?"Urlaub":"Schicht");  // ↳ Liefert eine neue Instanz mit (w.Start,ShiftMinutes(w.Kind),day<=w…
     }  // ↳ Ende von PlannedShift
+    public sealed record HarvestShift(string Key,string Name,string State,int Start,int End,bool Skilled,bool Automatic,CoverPlan? Cover){  // ↳ Reine Schichtauskunft zum einzelnen Abholabend.
+        public int Minutes=>Skilled&&State is "Schicht" or "Im Dienst"?Math.Max(0,End-Start):0;  // ↳ Nur geplante oder noch laufende Zeiten fachkundiger Kräfte zählen.
+    }  // ↳ Weder eine neue Buchung noch eine Verpflichtung zur Ernte.
+    public IReadOnlyList<HarvestShift> HarvestRoster(int day){  // ↳ Dieselben Buchungen und Ausfälle wie bei der wirklichen Schichtvergabe verwenden.
+        if(day<F.Day||(long)day>F.Day+(long)DealHorizon)return [];  // ↳ Nur noch mögliche Vertragsabende betrachten.
+        var rows=new List<HarvestShift>();var demand=Demand("harvest");  // ↳ Qualifikation für die Beeternte, nicht für den Obstbaum.
+        foreach(var w in Crew){  // ↳ Eine gebuchte Aushilfe erscheint genau einmal, auch bei mehreren Ausfällen.
+            var missed=MissedShift(w,day);var plan=missed??PlannedShift(w,day);  // ↳ Die Fortbildung ist ein eigener Ausfall und kein freier Tag.
+            int start=plan?.Start??0,end=start+(plan?.Minutes??0);string state=plan?.Kind??"Keine Schicht";  // ↳ Ohne Dienstplan keine Arbeitszeit annehmen.
+            if(day==F.Day&&w.OnDuty){start=(int)Math.Ceiling(F.Minutes);end=w.Until;state=start<end?"Im Dienst":"Dienstende";}  // ↳ Begonnene Arbeit nach Schichtende gibt keine neue Erntezeit frei.
+            else if(day==F.Day&&missed==null&&w.Seen==day){start=end=0;state="Kein Restdienst";}  // ↳ Beendete oder ausgefallene Dienste nicht erneut einplanen.
+            else if(day==F.Day&&state=="Schicht")start=Math.Max(start,(int)Math.Ceiling(F.Minutes));  // ↳ Keine verstrichene Zeit in der heutigen Vorschau.
+            if(start>=end&&end>0){start=end=0;state="Dienstende";}  // ↳ Rückweg oder verspäteter Dienst ohne verbleibendes Zeitfenster.
+            var cover=missed!=null&&day-F.Day<=1&&CoverFor(w) is {} next&&next.Day==day?next:null;  // ↳ Nur den im Personalfenster tatsächlich angebotenen Ersatz zeigen.
+            rows.Add(new(w.Key,w.Name,state,start,end,Level(w,demand.Field)>=demand.Level,w.Auto&&Duty(w,"harvest"),cover));  // ↳ Die Erlaubnis zur automatischen Ernte bleibt von der Eignung getrennt.
+        }  // ↳ Ende der Personenliste.
+        return rows;  // ↳ Offene Arbeit, Wegzeit und Lohnzahlung sind nicht vorweggenommen.
+    }  // ↳ Ende der Auskunft für den gewählten Termin.
+    public CareShift PlannedCare(Worker w,int day){  // ↳ Ermittelt den voraussichtlichen Pflegedienst aus dem echten Dienstplan.
+        if(day<=F.Day||day>F.Day+3||Employee(w.Key)!=w)return default;  // ↳ Vorschau nur für das aktuelle Team und die drei folgenden Tage.
+        var plan=PlannedShift(w,day)??MissedShift(w,day);  // ↳ Auch Fortbildung und bezahlte Ausfälle werden sichtbar.
+        bool active=w.Auto&&plan is {Kind:"Schicht"};  // ↳ Keine selbstständige Pflege an freien Tagen oder bei manueller Zuteilung.
+        return new(plan,active&&Duty(w,"water")&&MorningSettings.Water!=CareWater.Aus,active&&Duty(w,"weed"));  // ↳ Wie im Dienst zählt beim Jäten die persönliche Aufgabe, beim Gießen auch die Morgenregel.
+    }  // ↳ Ende der Pflegevorschau.
     // A contract shift the person misses: sick, on leave or at a course.
     public ShiftPlan? MissedShift(Worker w,int day){  // ↳ Definiert MissedShift mit Rückgabetyp ShiftPlan?
         if(w.Left||w.Kind==Contract.Aushilfe||day<=w.Since||(w.Days>>Weekday(day)&1)==0)return null;  // ↳ Liefert null, falls w.Left||w.Kind==Contract.Aushilfe||day<…
@@ -174,6 +199,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Runs before the day closes. Nobody works across the night.
     void StaffNight(){  // ↳ Definiert die Aktion StaffNight
         if(S.Staff is not {} book)return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book
+        book.Deadlines=null;  // ↳ Die Tagesfristen dürfen nicht auf neu anfallende Aufgaben des Folgetags übergehen.
         int day=F.Day,next=day+1;  // ↳ Legt day, next vom Typ int an
         bool wet=F.Weather is "rain" or "snow";  // ↳ Initialisiert wet mit F.Weather is "rain" or "snow"
         foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew

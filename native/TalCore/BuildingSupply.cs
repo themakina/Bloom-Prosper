@@ -7,6 +7,7 @@ public enum CargoLeg { Shopping, Direct, FromHome, ToHome, Back }  // ↳ Defini
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public static int BarrowGrams=>Dimensions(BarrowLimit).Kg*1000;  // ↳ Die gleiche Gewichtsgrenze wie für die Packfolge am Fachmarkt verwenden
     internal int PartInventory(string key){  // ↳ Definiert PartInventory mit Rückgabetyp int
         if(S.Retail is not {} shop)return 0;  // ↳ Liefert 0, falls S.Retail is not {} shop
         int n=shop.Shelves.GetValueOrDefault(key)?.Received??0;  // ↳ Initialisiert n mit shop.Shelves… oder ersatzweise 0
@@ -15,6 +16,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(shop.Works!=null)  // ↳ Führt den Zweig aus, wenn shop.Works!=null
             foreach(var site in shop.Works.Values)n-=site.Delivered.GetValueOrDefault(key);  // ↳ Verarbeitet jedes site aus shop.Works.Values
         if(shop.Order is {OnBoard:>0,FromShop:false} move)n-=InShipment(move,key,move.Delivered,move.OnBoard);  // ↳ Zieht InShipment(move,key,move… von n ab, falls shop.Order is {OnBoard:>0…
+        n-=FittedParts(key);  // ↳ Eingebaute Teile und die für einen vorgemerkten Einbau zurückgelegten fehlen im Hauslager.
         return n;  // ↳ Liefert n
     }  // ↳ Ende von PartInventory
 

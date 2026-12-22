@@ -5,6 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record SalvageOffer(int Site,int Day,int Buyer,decimal Price,decimal Wallet,decimal Cash,  // ↳ Definiert den Datensatz SalvageOffer
     Site? Asset,string Reason)  // ↳ Übernimmt Asset vom Typ Site?
 {  // ↳ Beginn von SalvageOffer
+    public PotLoss? Loss{get;init;}  // ↳ Zum angezeigten Erlös gehört auch der beim Abbau entstehende Verlust.
     public bool Ok=>Reason=="";  // ↳ Ok liefert Reason==""
 }  // ↳ Ende von SalvageOffer
 
@@ -28,7 +29,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var buyer=Buyers.Where(a=>a.Wallet>=price).OrderByDescending(a=>a.Wallet).ThenBy(a=>a.Id).FirstOrDefault();  // ↳ Initialisiert buyer mit den ersten Treffer oder den Standardwert aus Buyers.Where(a=>a…
         if(buyer==null)return Closed("Im Dorf fehlt zurzeit das Geld für diese Bauteile.");  // ↳ Liefert Closed("Im Dorf fehlt zurzeit das Geld für…, falls buyer==null
         if(!Euro.Valid(F.Money+price)||!Euro.Valid(F.Log.Gain+price))return Closed("Die Kasse ist voll.");  // ↳ Liefert Closed("Die Kasse ist voll."), falls !Euro.Valid(F.Money+price)||!Euro.Valid…
-        return new(id,F.Day,buyer.Id,price,buyer.Wallet,F.Money,b,"");  // ↳ Liefert eine neue Instanz mit (id,F.Day,buyer.Id,price,buyer.Wallet,F…
+        return new(id,F.Day,buyer.Id,price,buyer.Wallet,F.Money,b,""){Loss=b.Kind=="kitchen"?KitchenLoss(id):null};  // ↳ Ein geänderter Topf macht auch ein preisgleiches Angebot ungültig.
     }  // ↳ Ende von Buyback
     public Result SellParts(SalvageOffer offer){  // ↳ Definiert SellParts mit Rückgabetyp Result
         if(offer==null||!offer.Ok)return No(offer?.Reason??"Angebot fehlt.");  // ↳ Ruft No auf, falls offer==null||!offer.Ok
@@ -36,7 +37,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!actual.Ok)return No(actual.Reason);  // ↳ Ruft No mit actual.Reason auf, falls !actual.Ok
         if(offer!=actual)return No("Das Angebot hat sich geändert. Erneut prüfen.");  // ↳ Meldet die Ablehnung „Das Angebot hat sich geändert. Erneut prüfen.“, falls offer!=actual
         var buyer=S.People[actual.Buyer];  // ↳ Initialisiert buyer mit S.People[actual.Buyer]
-        var result=Dismantle(actual.Site);  // ↳ Initialisiert result mit Dismantle(actual.Site)
+        var result=Dismantle(actual.Site,actual.Loss);  // ↳ Die bestätigten Reste nur zusammen mit dem geprüften Aufbau entfernen.
         if(!result.Ok)return result;  // ↳ Liefert result, falls !result.Ok
         Spend(buyer,actual.Price);  // ↳ Ruft Spend auf
         Game.BookMoney("Bauteilverkauf",actual.Price);  // ↳ Ruft Game.BookMoney auf

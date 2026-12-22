@@ -27,10 +27,13 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         ExtendPath();  // ↳ Kontrolliert die gemeinsame Anschlusszelle einschließlich der gezeichneten Geometrie.
+        PathCorner();  // ↳ Den Richtungswechsel nach dem bisherigen geraden Anschluss prüfen.
+        PathMerge();  // ↳ Abzweig und Kreuzung an einem gezeichneten Weg nur auf ausdrückliche Wahl (BP-015.01).
         Console.WriteLine("OK WEGKENNZEICHEN · gleicher Name auf zwei Wegen, Rücknahme auf Erde und Pflaster erhält nur den bestehenden Anschluss nach Laden");  // ↳ Meldet die geprüften Beläge erst nach beiden Durchläufen.
         FreeFence();  // ↳ Prüft die freie Linie und ihre tatsächliche Sperrwirkung.
         ExactPlacementChecks();  // ↳ Erfasst neu hinzukommende Katalogtypen und unterschrittene Abstände.
         FenceMoveChecks();  // ↳ Der Einzelbau darf eine frei gezeichnete Strebe weder ersetzen noch einzeln erzeugen.
+        FenceShiftChecks();  // ↳ Prüft Gesamtumzug und Pfosten nach einem Teilabbau.
         Crossings();  // ↳ Ruft Crossings auf
         Boundaries();  // ↳ Ruft Boundaries auf
         Access();  // ↳ Ruft Access auf
@@ -39,6 +42,101 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         Console.WriteLine("OK Streckenbau · 276 Zellen, Kreuzungen, Budget, Flächenrecht, Zugänge, Schrittprüfung und einmalige Rücknahme");  // ↳ Gibt "OK Streckenbau · 276 Zellen,… aus
     }  // ↳ Ende von Run
 
+    internal static void PathMerge(){  // ↳ Einmündung und Kreuzung an einer freien Geraden, auch im Kurzlauf --preisschutz.
+        static CircularWalk Line(int ax,int az,int bx,int bz){  // ↳ Zentimeter wie beim Zeichnen, 1 m breit.
+            var a=FinePoint.Split(ax,az);var b=FinePoint.Split(bx,bz);  // ↳ Feld und Lage im Feld getrennt halten.
+            return new(a.Cell,b.Cell,0,1,false){Ends=new(a.Point,b.Point)};  // ↳ Eine Gerade ohne Punktfolge.
+        }  // ↳ Ende der Testzeichnung.
+        static decimal Paths(Valley farm)=>farm.S.Sites.Where(s=>s.Owner==0&&s.Kind=="path").Sum(s=>s.Price);  // ↳ Bestandswert aller eigenen Wegstücke.
+        static (decimal cost,decimal area,decimal kept) Quote(CircularWalk line,Valley farm,bool paved,decimal rate,params Cell[] joints){  // ↳ Erwarteter Preis aus Wegfläche und Rest der gemeinsamen Felder.
+            var shape=line.Layout();var own=shape.Tiles.Keys.Where(c=>!joints.Contains(c)).ToArray();  // ↳ Nur Felder ohne vorhandenes Wegstück bekommen einen neuen Standort.
+            return (own.Sum(c=>shape.Price(c,paved))+joints.Sum(c=>Math.Max(0,rate-farm.At(c)!.Price)),  // ↳ Neue Strecke plus Rest bis zum ganzen Feld.
+                own.Sum(c=>shape.Area(c))+joints.Sum(c=>Math.Max(0,1-farm.At(c)!.Arc!.Layout().Area(c))),  // ↳ Dieselbe Fläche wie in der Vorschau.
+                joints.Sum(c=>Math.Max(0,farm.At(c)!.Price-rate)));  // ↳ Ein Rundungscent über dem ganzen Feld wird nicht zurückgezahlt und fehlt danach im Bestandswert.
+        }  // ↳ Ende der Erwartung.
+        decimal gravel=0,stone=0,blend=0;string size="";  // ↳ Werte für die Abschlusszeile.
+        foreach(bool paved in new[]{false,true}){  // ↳ Kies und Pflaster mit ihrem eigenen Preis je Quadratmeter.
+            var v=Valley.Create(17);decimal rate=paved?3:1;Cell joint=new(0,0);  // ↳ Das gemeinsame Feld liegt am Nullpunkt.
+            var main=Line(-300,30,300,30);  // ↳ Sechs Meter quer durch zwei Feldreihen, beide nur teilweise belegt.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:main));v=Reload(v);  // ↳ Der vorhandene Weg kommt aus einem gespeicherten Hof.
+            var old=v.At(joint)!;var before=ValleyStore.Encode(v);  // ↳ Das Teilstück im gemeinsamen Feld.
+            Check(old.Arc==main&&old.Area<1&&v.F.Money==32-6*rate&&Paths(v)==6*rate,"Freie Gerade mit Teilfeld");  // ↳ Ausgangslage für den Abzweig.
+            var branch=Line(50,350,50,60);  // ↳ Von Süden bis in die Mitte des vorhandenen Wegs.
+            var plain=v.CheckLine("path",[],pavers:paved,arc:branch);  // ↳ Ohne ausdrückliche Wahl.
+            Check(!plain.Ok&&plain.Message.Contains("Teilweise belegte Wegfläche")&&plain.Message.Contains("einmünden")&&!v.BuildLine("path",[],pavers:paved,arc:branch).Ok&&
+                before.SequenceEqual(ValleyStore.Encode(v)),"Ohne Einmünden kein stiller Wechsel auf das ganze Feld · "+plain.Message);  // ↳ Der Bestand bleibt unverändert.
+            var (cost,area,kept)=Quote(branch,v,paved,rate,joint);  // ↳ Erwartung aus den Flächen beider Wege.
+            var quote=v.CheckLine("path",[],pavers:paved,arc:branch,merge:true);  // ↳ Die Vorschau der Einmündung.
+            Check(quote.Ok&&quote.Message.Contains("Einmündung · 1 gemeinsames Feld ganz belegt")&&quote.Message.Contains($"{area:0.##} m² neu")&&quote.Message.Contains(Euro.Show(cost))&&
+                cost>0&&cost<(decimal)branch.Layout().Length*rate+rate&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau mit Anschlussstelle, Fläche und Mehrkosten · "+quote.Message);  // ↳ Reine Vorschau ohne Buchung.
+            Check(v.CheckMerge("path",[],0,paved,branch,out var marked).Message==quote.Message&&marked.SequenceEqual([joint]),"Vorschau markiert genau das gemeinsame Feld");  // ↳ Dieselbe Meldung, dazu das Feld für die Markierung.
+            var (mixed,_,spared)=Quote(branch,v,!paved,rate,joint);var other=v.CheckMerge("path",[],0,!paved,branch,out var keptFields);  // ↳ Anderer Belag: neue Strecke zu ihrem Satz, Rest des Felds zum Satz des vorhandenen Wegs.
+            Check(v.CheckLine("path",[],pavers:!paved,arc:branch) is {Ok:false} refused&&refused.Message.Contains("anderem Belag")&&other.Ok&&other.Message.Contains(paved?"im vorhandenen Pflaster":"im vorhandenen Kies")&&other.Message.Contains(Euro.Show(mixed))&&
+                keptFields.SequenceEqual([joint])&&before.SequenceEqual(ValleyStore.Encode(v)),"Einmündung mit anderem Belag · "+other.Message);  // ↳ Auch hier erst nach ausdrücklicher Wahl, die Vorschau bucht nichts.
+            var mix=Reload(v);Ok(mix.BuildLine("path",[],pavers:!paved,arc:branch,merge:true));mix=Reload(mix);  // ↳ Auf einer Kopie des Hofs bauen und laden.
+            Check(mix.At(joint) is {Arc:null} field&&field.Pavers==paved&&field.Id==old.Id&&mix.At(new(0,1))?.Pavers==!paved&&mix.F.Money==32-6*rate-mixed&&
+                Paths(mix)==6*rate+mixed-spared,"Gemeinsames Feld behält den vorhandenen Belag");  // ↳ Ein Feld trägt genau einen Belag, Zahlung und Bestandswert stimmen.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:branch,merge:true));  // ↳ Die ausdrückliche Wahl baut und bezahlt.
+            foreach(var farm in new[]{v,Reload(v)}){  // ↳ Im laufenden Spiel und nach dem Laden.
+                var whole=farm.At(joint)!;  // ↳ Das gemeinsame Feld behält seine Kennung.
+                Check(whole.Id==old.Id&&whole.Arc==null&&whole.Pavers==paved&&Math.Abs(whole.Area-1)<.0001&&whole.Price==rate&&farm.At(new(0,1))?.Arc==branch&&farm.At(new(1,0))?.Arc==main&&
+                    farm.F.Money==32-6*rate-cost&&farm.F.Log.Expense["Hofausbau"]==6*rate+cost&&Paths(farm)==6*rate+cost-kept,"Gemeinsames Feld ganz belegt und einmal bezahlt");  // ↳ Bestandswert und Zahlungen stimmen überein.
+            }  // ↳ Beide Stände geprüft.
+            Ok(v.UndoLine());  // ↳ Die Rücknahme am selben Tag.
+            Check(v.At(joint)==old&&v.At(new(0,1))==null&&v.F.Money==32-6*rate&&Paths(v)==6*rate,"Rücknahme stellt das Teilstück wieder her");  // ↳ Erstattet nur die Einmündung.
+            var cross=Line(250,150,250,-150);  // ↳ Quer durch den Weg, zwei gemeinsame Felder.
+            var (over,_,spare)=Quote(cross,v,paved,rate,new(2,0),new(2,-1));  // ↳ Beide gemeinsamen Felder werden ganz belegt.
+            var through=v.CheckLine("path",[],pavers:paved,arc:cross,merge:true);  // ↳ Eine Kreuzung braucht dieselbe Wahl.
+            Check(through.Ok&&through.Message.Contains("2 gemeinsame Felder")&&through.Message.Contains(Euro.Show(over))&&
+                v.CheckMerge("path",[],0,paved,cross,out var both).Ok&&both.ToHashSet().SetEquals([new(2,0),new(2,-1)])&&
+                v.CheckMerge("path",[],0,!paved,cross,out _).Message.Contains("2 gemeinsame Felder ganz belegt, im jeweils vorhandenen Belag"),"Kreuzung mit zwei gemeinsamen Feldern · "+through.Message);  // ↳ Strecke und Rest beider Felder, beide markiert, bei anderem Belag jeweils im vorhandenen.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:cross,merge:true));var crossed=Reload(v);  // ↳ Die Kreuzung nach dem Laden lesen.
+            Check(crossed.At(new(2,0))?.Arc==null&&crossed.At(new(2,-1))?.Arc==null&&crossed.F.Money==32-6*rate-over&&Paths(crossed)==6*rate+over-spare,"Kreuzung nach Laden");  // ↳ Beide Felder ganz belegt.
+            if(paved){stone=cost;blend=mixed;}else{gravel=cost;size=$"{area:0.##} m²";}  // ↳ Merkt sich die Preise der Einmündung, dazu den Kiesabzweig am Pflasterweg.
+        }  // ↳ Kies und Pflaster geprüft.
+        var farm2=Valley.Create(17);var (from,to)=(FinePoint.Split(-300,30),FinePoint.Split(300,30));  // ↳ Ein Kreisbogen mit denselben Enden wie die Gerade.
+        var bow=new CircularWalk(from.Cell,to.Cell,6,1,false){Ends=new(from.Point,to.Point)};  // ↳ 6 m Radius, 1 m breit.
+        Ok(farm2.BuildLine("path",[],arc:bow));farm2=Reload(farm2);  // ↳ Der Bogen kommt aus einem gespeicherten Hof.
+        var cut=Line(50,350,50,-250);  // ↳ Eine Gerade quer durch den Bogen.
+        var crossing=cut.Layout().Tiles.Keys.Where(c=>farm2.At(c)?.Arc==bow).ToArray();  // ↳ Felder, in denen beide Wege liegen.
+        Check(crossing.Length>0&&!farm2.CheckLine("path",[],arc:cut).Ok&&farm2.CheckMerge("path",[],0,false,cut,out var bowFields).Ok&&bowFields.ToHashSet().SetEquals(crossing),"Kreisbogen ohne Einmünden gesperrt");  // ↳ Auch am Bogen keine stille Kreuzung, die Vorschau markiert jedes gemeinsame Feld.
+        var (bend,_,rest)=Quote(cut,farm2,false,1,crossing);decimal ahead=farm2.F.Money;  // ↳ Erwartung aus beiden Wegflächen.
+        var arcQuote=farm2.CheckLine("path",[],arc:cut,merge:true);  // ↳ Vorschau der Kreuzung am Bogen.
+        Check(arcQuote.Ok&&arcQuote.Message.Contains(Euro.Show(bend)),"Kreuzung mit einem Kreisbogen · "+arcQuote.Message);  // ↳ Preis wie berechnet.
+        Ok(farm2.BuildLine("path",[],arc:cut,merge:true));var bent=Reload(farm2);  // ↳ Die Kreuzung nach dem Laden lesen.
+        Check(crossing.All(c=>bent.At(c)?.Arc==null)&&bent.At(cut.Layout().Tiles.Keys.First(c=>!crossing.Contains(c)))?.Arc==cut&&bent.F.Money==ahead-bend&&
+            bent.S.Sites.Where(s=>s.Owner==0&&s.Kind=="path").Sum(s=>s.Price)==32-bent.F.Money-rest,"Kreisbogen nach Laden mit ganz belegten Kreuzungsfeldern");  // ↳ Bestandswert und Zahlungen stimmen bis auf nicht erstattete Rundungscents überein.
+        Console.WriteLine($"OK WEGEINMÜNDUNG · Abzweig und Kreuzung an einer freien Geraden nur mit Einmünden · {size} für Kies {Euro.Show(gravel)}, Pflaster {Euro.Show(stone)}, gemeinsames Feld ganz belegt und in der Vorschau markiert · Kreisbogen mit {(crossing.Length==1?"1 gemeinsamen Feld":$"{crossing.Length} gemeinsamen Feldern")} für {Euro.Show(bend)} gekreuzt, {Euro.Show(rest)} Rundungsrest ohne Rückzahlung · Kiesabzweig am Pflasterweg {Euro.Show(blend)} im vorhandenen Pflaster · Laden und Rücknahme");  // ↳ Nachweis der Einmündung.
+    }  // ↳ Ende der Einmündungsprobe.
+
+    internal static void PathCorner(){  // ↳ Dieselbe Preiskontrolle im Kurzlauf und einmal im gesamten Streckentest verwenden.
+        static CircularWalk Path(params Cell[] cm){  // ↳ Wie beim Zeichnen alle Koordinaten in Zentimetern übergeben.
+            var a=FinePoint.Split(cm[0].X,cm[0].Z);var b=FinePoint.Split(cm[^1].X,cm[^1].Z);  // ↳ Negative Meter und Lage im Feld getrennt halten.
+            return new(a.Cell,b.Cell,0,1,false){Ends=new(a.Point,b.Point),Ink=cm.Length>2?new(cm):null};  // ↳ Zwei Punkte bilden hier eine Gerade.
+        }  // ↳ Ende der Testzeichnung.
+        foreach(bool paved in new[]{false,true}){  // ↳ Auch bei umgekehrter Zeichenrichtung und Pflaster dieselbe Ecke erhalten.
+            var v=Valley.Create(17);decimal rate=paved?3:1;Cell c=new(-2,0);  // ↳ Anschluss in der Mitte des negativen Meterfelds.
+            var first=Path(new(-350,50),new(-150,50));  // ↳ Die erste Gerade kostet zwei Quadratmeter.
+            var next=paved?Path(new(-150,250),new(-150,50)):Path(new(-150,50),new(-150,250));  // ↳ Vom alten Ende aus oder darauf zu zeichnen.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:first));v=Reload(v);  // ↳ Den ersten Kauf wie einen alten Bestand behandeln.
+            var old=v.At(c)!;int nextId=v.F.Next;var before=ValleyStore.Encode(v);  // ↳ Die Ecke gehört genau einem Wegstück.
+            var proposal=v.CheckLine("path",[],pavers:paved,arc:next);Ok(proposal);  // ↳ Den neuen Abschnitt vor der Zahlung prüfen.
+            Check(proposal.Message.Contains("Anschluss")&&proposal.Message.Contains(Euro.Show(rate*2))&&before.SequenceEqual(ValleyStore.Encode(v)),"Verbindliche Fläche erst nach Kauf");  // ↳ Reine Vorschau und Preis.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:next));  // ↳ Beide Halbfelder am Eck zusammenführen.
+            var saved=Reload(v);var joined=saved.At(c)!;  // ↳ Die neu geschnittene Geometrie muss speicherbar sein.
+            Check(joined.Id==old.Id&&joined.Arc?.Ink?.Points.Length==3&&Math.Abs(joined.Area-1)<.0001&&saved.F.Next==nextId+2,"Eine volle Anschlussfläche und zwei neue Standorte");  // ↳ Kein Loch und keine doppelte Ecke.
+            Check(saved.F.Money==32-4*rate&&saved.S.Sites.Where(s=>s.Owner==0&&s.Kind=="path").Sum(s=>s.Price)==4*rate,"Bestand und Zahlung für vier Meter");  // ↳ Rückbauwert und tatsächlich abgezogene Beträge müssen zusammenpassen.
+            var built=ValleyStore.Encode(saved);  // ↳ Denselben zweiten Schenkel erneut zeichnen.
+            Check(!saved.BuildLine("path",[],pavers:paved,arc:next).Ok&&built.SequenceEqual(ValleyStore.Encode(saved)),"Kein Doppelkauf nach Laden");  // ↳ Die Wiederholung verändert auch die Kennungen nicht.
+            var more=Path(new(-150,250),new(-150,350),new(50,350));  // ↳ Ein Folgestück beginnt in gleicher Richtung und biegt danach ab.
+            Ok(saved.BuildLine("path",[],pavers:paved,arc:more));saved=Reload(saved);  // ↳ Eine Punktlinie führt die freie Gerade weiter.
+            Check(saved.F.Money==32-7*rate&&saved.At(new(-2,2))?.Arc?.Ink!=null,"Punktlinie ohne verlorenen Anschluss");  // ↳ Drei neue Quadratmeter gehören zum weiteren Ausbau.
+            Ok(v.UndoLine());Check(v.At(c)==old&&v.F.Money==32-2*rate&&v.F.Next==nextId+2,"Rücknahme stellt die Gerade wieder her, Kennungen bleiben verbraucht");  // ↳ Nur die letzte Erweiterung zurücknehmen.
+            var skew=Path(new(-150,50),new(-149,250));  // ↳ Die diagonale Abweichung würde auch außerhalb der Mitte neu schneiden.
+            Check(!v.BuildLine("path",[],pavers:paved,arc:skew).Ok&&v.F.Money==32-2*rate,"Keine ungeprüfte Gehrung");  // ↳ Kein heimlicher Wechsel auf ein gröberes Raster.
+        }  // ↳ Beide Beläge sind geprüft.
+        Console.WriteLine("OK WEGECKE · Kies und Pflaster, beide Zugrichtungen, vier bezahlte Meter, Punktlinie, Laden und Rücknahme");  // ↳ Nachweis zur gemeinsamen Ecke.
+    }  // ↳ Ende der Anschlussprobe.
     static void ExtendPath(){  // ↳ Das erste Ende belegt erst zehn Zentimeter der zweiten Zelle.
         static CircularWalk Straight(int a,int b){
             var start=FinePoint.Split(a,50);var end=FinePoint.Split(b,50);  // ↳ Beide Richtungen in Weltzentimetern.
@@ -164,6 +262,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
             int edge=587-width*50;  // ↳ Die Ostkante des Bauvorhabens soll genau dort enden.
             Refuse(v,Draft(kind,edge+1,433,0,pot),kind+" 1 cm Überlappung");  // ↳ Ein Zentimeter genügt für die Sperre.
             Place(v,Draft(kind,edge,433,0,pot),edge,433,0,price);  // ↳ Gemeinsame Kante in derselben Meterzelle bleibt nutzbar.
+            Proven.Mark(ContentProof.Build,BloomContent.SpecCard(kind));  // ↳ Bau, Preis, Lage und Laden dieses Typs sind durchgespielt.
         }  // ↳ Ende der Einzelobjekte.
 
         static CircularWalk Line(int x,int z,int dx,int dz){  // ↳ Für Weg und Zaun zählen die beiden freien Endpunkte.
@@ -188,8 +287,10 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
                     Check(parts.Sum(s=>s.Price)==rate*m&&farm.F.Money==cash-rate*m&&farm.F.Log.Cost==spent+rate*m,where+" Abrechnung");  // ↳ Abrechnung anhand der Länge statt der Rasterzellen.
                 }  // ↳ Ende der Belegprüfung.
             }  // ↳ Ende der drei Verläufe.
+            Proven.Mark(ContentProof.Build,BloomContent.SpecCard(kind));  // ↳ Weg oder Zaun mit Streckenpreis und Laden durchgespielt.
         }  // ↳ Ende der Linienbauprobe.
         Console.WriteLine($"OK STELLPLÄTZE · {kinds.Length} Objekttypen mit je {places.Length} Lagen, Haus, 1 cm Überschneidung, Kantenkontakt und neun Strecken mit Preis und Laden");  // ↳ Erst nach den echten Buchungen melden.
+        Console.WriteLine($"OK TESTNACHWEIS BAUTEN · {Proven.Settle(ContentProof.Build)} Katalogkarten mit Bau, Preis, Lage und Laden");  // ↳ Vergleicht Nachweis und Durchlauf je Bautyp.
     }  // ↳ Ende der gemeinsamen Probe.
 
     static void FenceMoveChecks(){  // ↳ Ein bezahltes Teilstück mit Bruchteilpreis würde beim Versetzen zum ganzen Rasterfeld.
@@ -217,6 +318,50 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         Check(Reload(v).By(id) is {Fence:null} placed&&placed.At==target.At&&v.F.Money==30,"Rasterzaun ohne Aufpreis versetzt");  // ↳ Identität und ursprünglicher Preis bleiben erhalten.
         Console.WriteLine("OK ZAUNFORM · freie Strebe, Gehweg und anteiliger Preis geschützt, Rücknahme, Laden und Rasterumzug");  // ↳ Meldet nur die tatsächlich durchlaufenen Fälle.
     }  // ↳ Ende der Gegenprobe zum Einzelbau.
+
+    static void FenceShiftChecks(){  // ↳ Zwei Varianten teilen sich den gleichen Zuschnitt und die gleiche Feldgrenze.
+        var line=new CircularWalk(new(0,1),new(2,1),0,1,false){Ends=new(new(20,0),new(80,0))};  // ↳ Drei Teilstücke, vier Pfosten.
+        foreach(bool gap in new[]{false,true}){  // ↳ Auch ein fehlendes Mittelstück verändert den Restwert beim Umzug nicht.
+            var v=Valley.Create(17);Ok(v.BuildLine("fence",[],arc:line));  // ↳ Der einzige Kauf in dieser Probe.
+            var first=v.S.Sites.First(s=>s.Fence==line);var middle=v.S.Sites.Single(s=>s.Fence==line&&s.At.X==1);  // ↳ Eine äußere Strebe als Griff wählen.
+            Cell shift=new(-20,100);var bytes=ValleyStore.Encode(v);  // ↳ Ein Endpfosten ragt nachher ins Nachbarfeld.
+            Ok(v.CheckFenceShift(first,shift,out var shown));  // ↳ Vor dem Teilabbau sind alle Streben sichtbar.
+            Check(v.CanUndoLine&&ValleyStore.Encode(v).SequenceEqual(bytes),"Keine Änderung in der Vorschau");  // ↳ Der ursprüngliche Auftrag bleibt erstattbar.
+            if(gap){  // ↳ Zwischen Vorschau und Bestätigung nur das mittlere Stück entfernen.
+                Ok(v.Dismantle(middle.Id));Check(!v.MoveFence(first,shift,shown).Ok,"Alte Vorschau nach Teilabbau");  // ↳ Die alte Linie darf nicht wiederhergestellt werden.
+            }  // ↳ Ende der Variante mit Lücke.
+            v=Reload(v);first=v.By(first.Id)!;  // ↳ Laufzeitbeleg und Objektreferenzen müssen entbehrlich sein.
+            var from=v.S.Sites.Where(s=>s.Fence==line).ToArray();var money=v.F.Money;int next=v.F.Next;  // ↳ Vergleich bezieht sich nur auf vorhandene Stücke.
+            bytes=ValleyStore.Encode(v);var oldMap=v.Map;  // ↳ Ein ungültiges Ziel darf keine Wegesperre ändern.
+            var door=v.Home.Door;Cell across=new(door.X*100-100,door.Z*100-50);  // ↳ Lege die erste Strebe auf den Hauseingang.
+            foreach(var target in new[]{across,new Cell(int.MaxValue,10),new Cell(3300,2000),default}){  // ↳ Tür, ungültige Koordinate, fremde Fläche und Nullbewegung.
+                Check(!v.CheckFenceShift(first,target,out var blocked).Ok&&!v.MoveFence(first,target,blocked).Ok,"Ungültiger Umzug "+target);  // ↳ Prüfe Vorschau und Wirkweg.
+            }  // ↳ Ende der ungültigen Ziele.
+            Check(v.Map==oldMap&&bytes.SequenceEqual(ValleyStore.Encode(v)),"Keine Teiländerung am schlechten Ziel");  // ↳ Sperren lassen den Hof unangetastet.
+            Ok(v.CheckFenceShift(first,shift,out var moved));Ok(v.MoveFence(first,shift,moved));  // ↳ Freigabe an der neuen Kante.
+            Check(!v.MoveFence(first,shift,moved).Ok&&!v.UndoLine().Ok,"Weder doppelte Verschiebung noch Erstattung");  // ↳ Der alte Griff ist erledigt.
+            v=Reload(v);var now=v.S.Sites.Where(s=>s.Fence!=null).ToArray();  // ↳ Der neue Zuschnitt muss nach dem Laden vollständig sein.
+            Check(now.SequenceEqual(moved)&&v.F.Next==next&&v.F.Money==money&&v.F.Log.Cost==6,"Umzug ohne Buchung");  // ↳ Weder Neukauf noch neue Nummern.
+            Check(from.SelectMany(s=>s.Cells()).Distinct().Count()!=now.SelectMany(s=>s.Cells()).Distinct().Count(),"Veränderte Feldzahl");  // ↳ Tatsächlich über eine Zellgrenze versetzt.
+            foreach(var piece in from){  // ↳ Preise und alle Teilgeometrien vergleichen.
+                var old=FenceTrace.For(line)[piece.At];var current=v.By(piece.Id)!;var part=FenceTrace.For(current.Fence!)[current.At];  // ↳ Dieselbe ID bezeichnet dieselbe Strebe.
+                var d=new System.Numerics.Vector2(-.2f,1);  // ↳ Entspricht dem angeforderten Versatz in Metern.
+                Check(current.Price==piece.Price&&old.Spans.Select(r=>(r.A+d,r.B+d)).SequenceEqual(part.Spans)&&old.Posts.Select(p=>p+d).SequenceEqual(part.Posts),"Gleiche Streben und Pfosten");  // ↳ Keine Neuberechnung von Länge, Pfostenposition oder Anteilen.
+            }  // ↳ Ende des Geometrievergleichs.
+            foreach(int x in new[]{0,1,2}){  // ↳ Alte Kante frei, neue Streben nur an den erhaltenen Stellen.
+                Cell a=new(x,0),b=new(x,1),c=new(x,2);bool open=gap&&x==1;  // ↳ Ein fehlendes Stück ist von beiden Seiten nutzbar.
+                Check(v.Map.Edge(a,b)&&v.Map.Edge(b,a)&&v.Map.Edge(b,c)==open&&v.Map.Edge(c,b)==open,"Durchgang "+x+" mit Lücke "+gap);  // ↳ Keine einseitigen Sperren.
+            }  // ↳ Ende der Wegeprobe.
+            Check(!v.CheckLine("path",[],arc:now[0].Fence).Ok&&!v.CheckLine("fence",[],arc:now[0].Fence).Ok,"Keine verschobene Kaufvorlage");  // ↳ Die Verschiebung ist nur für bestehende Linien zulässig.
+            var altered=Reload(v);int slot=altered.S.Sites.FindIndex(s=>s.Id==first.Id);  // ↳ Eine abweichende Lage der ersten Strebe isoliert prüfen.
+            altered.S.Sites[slot]=from[0];  // ↳ Das Stück ist einzeln zulässig, aber von den übrigen Teilen getrennt.
+            bool rejected=false;try{ValleyStore.Encode(altered);}catch(InvalidDataException){rejected=true;}  // ↳ Dieselben Bestandsregeln gelten beim Speichern und Laden.
+            Check(rejected,"Einzelne zurückversetzte Strebe im gemeinsamen Auftrag abgewiesen");  // ↳ Das Entfernen eines Stücks bleibt erlaubt.
+            Ok(v.CheckFenceShift(now[0],new(20,-100),out var back));Ok(v.MoveFence(now[0],new(20,-100),back));  // ↳ Rückweg ohne Rundungsfehler.
+            Check(Reload(v).S.Sites.Where(s=>s.Fence!=null).SequenceEqual(from),"Ursprüngliche Form und Werte");  // ↳ Auch die alte Speicherform ist wiederhergestellt.
+        }  // ↳ Ende der parallelen Varianten.
+        Console.WriteLine("OK ZAUNUMZUG · andere Feldzahl, Pfosten und Anteile erhalten, Lücke beidseitig, Eingang, Rückweg und Laden ohne Kauf");  // ↳ Erst nach beiden Durchläufen ausgeben.
+    }  // ↳ Ende von FenceShiftChecks.
 
     static void FreeFence(){  // ↳ Die Zaunbreite darf keine zusätzlichen Meterfelder in Rechnung stellen.
         var v=Valley.Create(17);

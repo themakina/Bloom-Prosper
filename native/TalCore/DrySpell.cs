@@ -220,6 +220,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(d.Shortage>d.Limit)d.Shortage=Math.Max(d.Limit,d.Shortage-3);  // ↳ Setzt d.Shortage auf den größeren Wert aus (d.Limit,d.Shortage-3), falls d.Shortage>d.Limit
         WetDawn(report);  // ↳ Ruft WetDawn mit report auf
         FrostDawn(report);  // ↳ Ruft FrostDawn mit report auf
+        EventDawn();  // ↳ Nachfrage am Termintag des Dorfkalenders, nach der Nachfrageregel des Kerns (BP-088.01).
         // Das Vertrauen folgt der gesamten Lücke im Tal, gleich ob Trockenheit, Nässe oder Frost sie verursacht.
         bool active=ChainRules,tight=TightSupply;  // ↳ Legt active, tight vom Typ bool an
         int grudge=Grudge;  // ↳ Initialisiert grudge mit Grudge
@@ -373,7 +374,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         links.Add(new("yield","Geringere Erntemenge",  // ↳ Ergänzt new("yield","Geringere… in links
             (paused==0?"Kein Wachstumstag verloren":paused==1?"1 Wachstumstag verloren":$"{paused} Wachstumstage verloren")+(fewer>0?$" · {fewer} Stück weniger erwartet":"")+(d is {Lost:>0}?$" · bisher {d.Lost} Stück eingebüßt":""),  // ↳ Übergibt (paused==0?"Kein Wachstumstag…
             !on?0:fewer>0?3:paused>0?2:0,  // ↳ Übergibt !on?0:fewer>0?3:paused>0?2:0
-            on?$"Ein Beet unter seinem Wasserbedarf wächst in dieser Nacht nicht. Jede Stressnacht verschiebt die Ernte um einen Tag. Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?5:rule==2?3:2)} Stresstagen zusätzlich einzelne Stück. Ein Stück bleibt immer erhalten."+  // ↳ Übergibt on?$"Ein Beet unter seinem Wasserbedarf…
+            on?$"Ein Beet unter seinem Wasserbedarf wächst in dieser Nacht nicht. Jede Stressnacht verschiebt die Ernte um einen Tag. Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?5:rule==2?3:2)} Stresstagen zusätzlich einzelne Stück. Bei lebenden Pflanzen bleibt ein Stück."+  // ↳ Ein vollständiger Verlust ist nur nach ausdrücklicher Freigabe am letzten Trieb möglich.
                 (LinesDiffer?" Bei eigenen Linien verschiebt die Widerstandskraft auch diese Schwelle.":""):off,  // ↳ Ergänzt die Argumente von links.Add
             "Reicht das Wasser nicht für alle, versorge wenige Beete vollständig statt alle nur halb.",  // ↳ Übergibt "Reicht das Wasser nicht für alle,…
             "nature",fewer>0?$"−{fewer} Stück":paused==1?"1 Tag":$"{paused} Tage"));  // ↳ Übergibt "nature"

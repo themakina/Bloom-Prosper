@@ -48,7 +48,14 @@
         "saat.reis"
       ],
       "source": "spiel",
-      "description": "Gezielte Pflege junger Triebe. Aufwand nach der Zahl der Schnitte vergleichen."
+      "description": "Gezielte Pflege junger Triebe. Du pflegst schneller als mit der Pinzette, die Kopflupe bleibt schneller. Alte Blattschäden bleiben bestehen.",
+      "implement": {
+        "action": "nurse",
+        "percent": 18,
+        "price": 12.9,
+        "grams": 230,
+        "millilitres": 420
+      }
     },
     {
       "id": "werk.leiter",
@@ -254,7 +261,14 @@
         "werk.gabel"
       ],
       "source": "handelwerksauzahn",
-      "description": "Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen."
+      "description": "Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen. Du lockerst schneller als mit dem Rollkultivator, der Grabespaten bleibt schneller.",
+      "implement": {
+        "action": "hoe",
+        "percent": 20,
+        "price": 14.9,
+        "grams": 690,
+        "millilitres": 2900
+      }
     },
     {
       "id": "werk.zwiebel",
@@ -333,7 +347,11 @@
         "werk.schippe"
       ],
       "source": "handelwerksieb",
-      "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte."
+      "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte.",
+      "sieve": {
+        "price": 29.99,
+        "mesh": 15
+      }
     },
     {
       "id": "werk.regen",
@@ -383,7 +401,14 @@
         "werk.sauzahn"
       ],
       "source": "handelwerkrolle",
-      "description": "Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite."
+      "description": "Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite. Beim Bodenlockern bist du etwas schneller als ohne Werkzeug, Sauzahn und Grabespaten lockern schneller.",
+      "implement": {
+        "action": "hoe",
+        "percent": 16,
+        "price": 12.9,
+        "grams": 820,
+        "millilitres": 6400
+      }
     },
     {
       "id": "werk.bodentest",
@@ -493,6 +518,270 @@
         "price": 4.5,
         "grams": 36,
         "millilitres": 65
+      }
+    },
+    {
+      "id": "werk.edelspaten",
+      "name": "Edelstahl-Spaten",
+      "section": "Bodenbearbeitung",
+      "links": [
+        "werk.spaten"
+      ],
+      "source": "spiel",
+      "description": "Das polierte Edelstahlblatt gleitet leichter durch schweren Boden und bleibt kaum kleben. Du legst ein neues Beet schneller an als mit dem Grabespaten, Form und Größe des Beets bleiben gleich.",
+      "implement": {
+        "action": "hoe",
+        "percent": 34,
+        "price": 44.9,
+        "grams": 1950,
+        "millilitres": 4300
+      }
+    },
+    {
+      "id": "werk.saemaschine",
+      "name": "Handsämaschine",
+      "section": "Aussaat",
+      "links": [
+        "werk.schnur"
+      ],
+      "source": "spiel",
+      "description": "Ein Rad zieht die Rille, Säscheiben legen die Körner in gleichmäßigem Abstand hinein. Du säst schneller als mit Schnur und Hand, Saatgut und Beetform bleiben gleich.",
+      "implement": {
+        "action": "sow",
+        "percent": 26,
+        "price": 69.9,
+        "grams": 3100,
+        "millilitres": 9200
+      }
+    },
+    {
+      "id": "werk.teleskop",
+      "name": "Teleskop-Obstpflücker",
+      "section": "Handernte",
+      "links": [
+        "werk.pflueck",
+        "FL-004"
+      ],
+      "source": "spiel",
+      "description": "Der ausziehbare Stiel erreicht auch die obersten Äste, ohne dass du den Standort wechselst. Du pflückst schneller als mit dem einfachen Obstpflücker, die Zahl der reifen Früchte bleibt gleich.",
+      "implement": {
+        "action": "pick",
+        "percent": 34,
+        "price": 36.9,
+        "grams": 1650,
+        "millilitres": 5200
+      }
+    },
+    {
+      "id": "werk.radhacke",
+      "name": "Radhacke",
+      "section": "Bodenbearbeitung",
+      "links": [
+        "werk.pendel",
+        "werk.sauzahn"
+      ],
+      "source": "spiel",
+      "description": "Das Rad führt die Hackklinge gleichmäßig zwischen den Reihen, du schiebst sie im Gehen. Du jätest schneller als mit dem Pendeljäther, neues Unkraut wächst danach wie gewohnt nach.",
+      "implement": {
+        "action": "weed",
+        "percent": 44,
+        "price": 109,
+        "grams": 5400,
+        "millilitres": 9600
+      }
+    },
+    {
+      "id": "werk.erntemesser",
+      "name": "Erntemesser",
+      "section": "Handernte",
+      "links": [
+        "werk.ernte"
+      ],
+      "source": "spiel",
+      "description": "Die gebogene Klinge trennt Köpfe, Stiele und Bunde mit einem Schnitt. Du erntest schneller als mit der Ernteschere, Erntemenge und Güte bleiben gleich.",
+      "implement": {
+        "action": "harvest",
+        "percent": 26,
+        "price": 18.9,
+        "grams": 160,
+        "millilitres": 380
+      }
+    },
+    {
+      "id": "werk.streuschaufel",
+      "name": "Streuschaufel",
+      "section": "Bodenbearbeitung",
+      "links": [
+        "werk.schippe",
+        "mittel.kompost"
+      ],
+      "source": "spiel",
+      "description": "Das breite Blatt aus Aluminium ist leicht und verteilt eine Kompostgabe mit wenigen Würfen. Du düngst schneller als mit der Kompostschaufel, die Gabe je Beet bleibt gleich.",
+      "implement": {
+        "action": "feed",
+        "percent": 29,
+        "price": 27.9,
+        "grams": 920,
+        "millilitres": 5600
+      }
+    },
+    {
+      "id": "werk.pflanzspaten",
+      "name": "Pflanzspaten",
+      "section": "Pflanzung",
+      "links": [
+        "werk.pflanz",
+        "FL-004"
+      ],
+      "source": "spiel",
+      "description": "Das schmale, spitze Blatt sticht ein tiefes Pflanzloch mit wenigen Stichen aus. Du pflanzt einen Jungbaum schneller als mit der Pflanzschaufel, Standort und Pflege bleiben entscheidend.",
+      "implement": {
+        "action": "plant",
+        "percent": 26,
+        "price": 32.9,
+        "grams": 1480,
+        "millilitres": 3300
+      }
+    },
+    {
+      "id": "werk.akkuschrauber",
+      "name": "Akkuschrauber",
+      "section": "Montage",
+      "links": [
+        "werk.ratsche",
+        "stoff.stahl"
+      ],
+      "source": "spiel",
+      "description": "Er dreht Schrauben und Muttern beim Eigenbau in einem Zug ein, ein Wechselakku reicht für einen Arbeitstag. Du montierst schneller als mit der Ratsche, Bauteile und Bauplan bleiben dieselben.",
+      "implement": {
+        "action": "mount",
+        "percent": 40,
+        "price": 89,
+        "grams": 1380,
+        "millilitres": 2700
+      }
+    },
+    {
+      "id": "werk.messingbrause",
+      "name": "Messingbrause",
+      "section": "Bewässerung",
+      "links": [
+        "werk.brause"
+      ],
+      "source": "spiel",
+      "description": "Viele feine Messingdüsen lassen mehr Wasser in gleichmäßigem Regen austreten. Du gießt die Beete schneller als mit der feinen Gießbrause, Dosierung und Fassungsvermögen der Kanne bleiben gleich.",
+      "implement": {
+        "action": "water",
+        "percent": 23,
+        "price": 16.9,
+        "grams": 145,
+        "millilitres": 330
+      }
+    },
+    {
+      "id": "werk.astschere",
+      "name": "Teleskop-Astschere",
+      "section": "Schnitt",
+      "links": [
+        "werk.baumsaege",
+        "FL-004"
+      ],
+      "source": "spiel",
+      "description": "Der ausziehbare Stiel bringt die Schneide ohne Leiter an Äste in der Krone. Du lichtest schneller aus als mit der Baumsäge, zwischen zwei Schnitten liegen weiterhin sechs Tage.",
+      "implement": {
+        "action": "prune",
+        "percent": 33,
+        "price": 54.9,
+        "grams": 1900,
+        "millilitres": 6800
+      }
+    },
+    {
+      "id": "werk.spatengabel",
+      "name": "Spatengabel",
+      "section": "Bodenarbeit",
+      "links": [
+        "werk.gabel",
+        "werk.spaten"
+      ],
+      "source": "spiel",
+      "description": "Vier kräftige, flache Zinken hebeln auch dicht verwurzelte Pflanzen aus dem Beet. Beim Räumen löst du die Wurzeln schneller als mit der Grabegabel, erhältst aber weiterhin weder Ernte noch Saat.",
+      "implement": {
+        "action": "uproot",
+        "percent": 30,
+        "price": 34.9,
+        "grams": 1950,
+        "millilitres": 4600
+      }
+    },
+    {
+      "id": "werk.sense",
+      "name": "Sense",
+      "section": "Wiesenpflege",
+      "links": [
+        "werk.sichel"
+      ],
+      "source": "spiel",
+      "description": "Das lange Sensenblatt schneidet Gras in breiten, gleichmäßigen Zügen. Du mähst schneller als mit der Rundsichel. Welche Flächen du schneiden darfst, hängt weiterhin von Bewuchs und Besitz ab.",
+      "implement": {
+        "action": "mow",
+        "percent": 36,
+        "price": 94,
+        "grams": 2350,
+        "millilitres": 9800
+      }
+    },
+    {
+      "id": "werk.bestaeubung",
+      "name": "Bestäubungsset",
+      "section": "Saatgutgewinnung",
+      "links": [
+        "werk.pinsel",
+        "FL-047"
+      ],
+      "source": "spiel",
+      "description": "Pinzette, Lupe und zwei Pinsel liegen griffbereit im Etui. Du kreuzt Blüten schneller als mit dem einzelnen Pinsel, Blütezeit und Wahl der Vaterpflanze bleiben entscheidend.",
+      "implement": {
+        "action": "cross",
+        "percent": 25,
+        "price": 12.9,
+        "grams": 95,
+        "millilitres": 260
+      }
+    },
+    {
+      "id": "werk.saatsieb",
+      "name": "Saatgutsiebe",
+      "section": "Saatgutgewinnung",
+      "links": [
+        "werk.hippe",
+        "FL-047"
+      ],
+      "source": "spiel",
+      "description": "Drei Maschenweiten trennen Samen von Hülsen und Spreu. Du gewinnst Saatgut schneller als mit dem Gärtnermesser, die gewonnene Saatmenge bleibt gleich.",
+      "implement": {
+        "action": "save_seed",
+        "percent": 27,
+        "price": 24.9,
+        "grams": 640,
+        "millilitres": 4100
+      }
+    },
+    {
+      "id": "werk.kopflupe",
+      "name": "Kopflupe",
+      "section": "Pflanzenpflege",
+      "links": [
+        "werk.pinzette"
+      ],
+      "source": "spiel",
+      "description": "Die Lupe vor den Augen lässt beide Hände frei und zeigt auch kleine Schädlinge auf der Blattunterseite. Du pflegst schneller als mit der Pinzette, alte Blattschäden bleiben bestehen.",
+      "implement": {
+        "action": "nurse",
+        "percent": 22,
+        "price": 19.9,
+        "grams": 175,
+        "millilitres": 900
       }
     }
   ]

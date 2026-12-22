@@ -40,7 +40,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         View.Track(V.Player);View.Distance=10;View.Pitch=1.03f;View.Yaw=-V.Hall.Turn*Mathf.Pi*.5f;  // ↳ Ruft View.Track mit V.Player auf
     }  // ↳ Ende von WalkShop
     void SelectHall(int tab){  // ↳ Definiert die Aktion SelectHall
-        editLimit=null;hallTab=tab;cartPage=0;markStop=null;  // ↳ Setzt editLimit auf null
+        dockSeed=null;  // ↳ Wer die Hallenseite selbst wechselt, verlässt die Vorauswahl des Saatplans.
+        courierOrder=null;editLimit=null;hallTab=tab;cartPage=0;markStop=null;  // ↳ Setzt editLimit auf null
         if(tab==4){ShowTour();return;}  // ↳ Führt den Zweig aus, wenn tab==4
         var point=tab switch{0=>V.Hall.Service,1=>V.Hall.Bay(rackKey).Access,2=>V.Hall.Checkout,_=>V.Hall.Dock};  // ↳ Initialisiert point mit den passenden Fall für tab
         View.ShelfView(point);  // ↳ Ruft View.ShelfView mit point auf
@@ -54,6 +55,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ShowBay
     internal void MarketObject(Cell c,bool inspect=false){  // ↳ Definiert die Aktion MarketObject
         BeginVisit();  // ↳ Ruft BeginVisit auf
+        receivingView=false;  // ↳ Ein direkt angeklicktes Regal öffnet wieder die reguläre Objektseite.
         var h=V.Hall;var q=h.Local(c);  // ↳ Initialisiert h mit V.Hall
         if(App.Panel!="hall"){App.Open("hall");hallTab=0;}  // ↳ Führt den Zweig aus, wenn App.Panel!="hall"
         if(h.Bay(c) is {} bay)ShowBay(bay.Product);  // ↳ Ruft ShowBay mit bay.Product auf, falls h.Bay(c) is {} bay
@@ -69,8 +71,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(!Walking)WalkShop(c);  // ↳ Sonst gilt die Bedingung !Walking
         else App.Tell("Noch unterwegs. Bei Bedarf den Weg im Arbeitsplan stoppen.");  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von MarketObject
+    bool receivingView;  // ↳ Nur ein bewusster Wechsel vom Lieferplan führt in die Lageransicht.
+    void OpenReceiving(){  // ↳ Richtet die Ansicht auf den rückwärtigen Gang, ohne eine Fahrt zu starten.
+        App.Open("hall");receivingView=true;View.Centre.Mark(V.Hall,null,"");  // ↳ Die Einkaufsliste bleibt als unbestätigter Entwurf im Katalog.
+        View.ShelfView(V.Hall.World(46,8));View.Distance=6.1f;View.Pitch=.91f;View.Yaw+=Mathf.Pi;  // ↳ Gegenüber der Trennwand bleiben Annahme und Lager gleichzeitig im Bild.
+    }  // ↳ Ende des Kamerawechsels.
+    void ReceivingPanel(){  // ↳ Die Anzeige unterscheidet die tatsächlichen Liefervorgänge von der Einräumbewegung.
+        Side("Fachmarkt   /   "+S.Village,"Wareneingang",577);  // ↳ Ein schmaler Streifen lässt die Lagerarbeit sichtbar.
+        var key=CentreView.ReceivingSupplier(V);  // ↳ Anzeige und Person beziehen sich auf denselben Lieferanten.
+        T("Heute geliefert",Left,237,Span,18,Green,false,true);  // ↳ Nur die eingelaufenen Wagen zählen.
+        int y=269;  // ↳ Bis zu sieben echte Lieferanten passen untereinander.
+        foreach(var source in V.Deliveries){  // ↳ Keine Prognose und keine Bestellungen für morgen einblenden.
+            bool active=source.Key==key;  // ↳ Auch ohne Farberkennung steht ein Pfeil vor dem aktuellen Namen.
+            T((active?"→ ":"")+source.Name,Left,y,Span,17,active?Green:Ink,false,active);y+=26;  // ↳ Namen und aktive Zuordnung bleiben erhalten.
+        }  // ↳ Ende der Lieferliste.
+        if(y==269)T("Bisher keine Lieferung",Left,y,Span,17,Ink);  // ↳ Nach einem Tageswechsel kann die Liste leer werden.
+        Hint(key==null?"Einräumen an Liefertagen von 7 bis 10.30 Uhr.":"Der Pfeil zeigt, welche Lieferung gerade eingeräumt wird.",Left,460,Span,Green,16,20);  // ↳ Erklärt auch die Zeit außerhalb der Schicht.
+        Hint("Die Ware zählt schon bei der Ankunft. Vorbestellungen liegen gesondert an der Ausgabe.",Left,522,Span,Ink,16,20);  // ↳ Keine zusätzliche Wartezeit für den Hof.
+        Button(Left,616,Span,44,"Zurück zum Lieferplan",()=>{  // ↳ Die Rückkehr öffnet keine zweite Bestellung.
+            App.Open("shop");shopping=true;SelectStorePane(StorePane.Supply);RefreshCart();  // ↳ Rechnet nach verstrichener Zeit die Vorschau zum neuen Tagespreis.
+        },size:17,control:"Zurück zum Lieferplan");  // ↳ Ein stabiler Zugriff für die Bedienprobe.
+    }  // ↳ Ende der Lageransicht.
     void HallPanel(){  // ↳ Definiert die Aktion HallPanel
         BeginVisit();  // ↳ Ruft BeginVisit auf
+        if(receivingView){ReceivingPanel();return;}  // ↳ Keine verdeckten Schaltflächen der übrigen Hallenwege.
         if(cartTarget!=0&&V.By(cartTarget)?.Kind!="yard"){cartTarget=0;tourPhase=false;}  // ↳ Führt den Zweig aus, wenn cartTarget!=0&&V.By(cartTarget)?.Kind!…
         var cart=V.Cart;  // ↳ Initialisiert cart mit V.Cart
         bool atHall=V.Hall.Indoors(V.Player.At);  // ↳ Initialisiert atHall mit V.Hall.Indoors(V.Player.At)
@@ -236,6 +260,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int now=o.OnBoard>0?o.OnBoard:carrier.Jobs[0].Units;  // ↳ Vor dem Verladen gilt die bestätigte Menge des Abholauftrags.
         int left=o.Total()-o.Delivered-now;  // ↳ Die erste oder laufende Fahrt nicht noch einmal zum Rest zählen.
         string next=left==0?"":o.Repeat&&(o.Carrier==0||S.Trips<4)?$" Rest {left} · Weiterfahrt geplant.":$" Rest {left} an der Ausgabe.";  // ↳ Keine Folgefahrt über Miras Schichtgrenze hinaus versprechen.
+        if(o.Slot is {} slot)return $"Mira · {now} Stück · {slot.Label()} · bezahlt."+next;  // ↳ Auch nach dem Laden bleiben Termin und wartender Rest sichtbar.
         if(o.Courier)return $"Mira · {now} Stück · Einzelfahrt bezahlt ({Euro.Show(Valley.CourierFee)})."+next;  // ↳ Den gesonderten Lieferpreis vom schon bezahlten Warenwert trennen.
         string who=o.Carrier==0?"Du holst":carrier.Name+" holt";  // ↳ Die Zuständigkeit nach einer Übergabe oder einem Neustart neu anzeigen.
         return $"{who} {now} Stück."+next+(o.OnBoard==0?" Vor Verladung wechselbar.":"");  // ↳ Die Zuständigkeit lässt sich nur vor dem Verladen ändern.
@@ -257,7 +282,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(pickup!=null){  // ↳ Gemischte Bestellungen dürfen keine bereits entladenen Stücke als offen zeigen.
                 var (ready,moving,done)=DockAmounts(pickup,l);  // ↳ Bei jedem Bild nach der aktuellen Ladung aufteilen.
                 string article=$"{l.Units} × {Valley.RangeGoods[l.Key].Name}";  // ↳ Die ursprüngliche Kaufmenge bleibt sichtbar.
-                ChoiceButton(Left,y,width-148,33,article,()=>ShowBay(l.Key),size:15,control:"Wagenposten "+l.Key,  // ↳ Der direkte Weg zum Regal bleibt erhalten.
+                bool marked=done<l.Units&&dockSeed is {} pick&&pick.Order==pickup&&pick.Key==l.Key&&ReferenceEquals(pick.Plan,V.Diary.Sowing);  // ↳ Nur die offene Position des aktuellen Saatwunsches hervorheben.
+                ChoiceButton(Left,y,width-148,33,article,()=>ShowBay(l.Key),selected:marked,size:15,control:"Wagenposten "+l.Key,  // ↳ Der direkte Weg zum Regal bleibt erhalten.
                     advice:$"{article} · {Euro.Show(l.Price)} bezahlt. {ready} bereit, {moving} unterwegs, {done} entladen. Zum Regal.");  // ↳ Ganzer Artikelname und Positionspreis bleiben abrufbar.
                 T(ready.ToString(),col,y+17,48,16,Ink,true);  // ↳ Wartende Stücke dieser Ware.
                 T(moving.ToString(),col+48,y+17,48,16,Ink,true);  // ↳ Nur die aktuelle Ladung dieser Ware.
@@ -279,6 +305,41 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 blocked:(cartPage+1<pages)?null:"Es gibt keine weiteren Einträge.");  // ↳ Übergibt (cartPage+1<pages)?null:"Es gibt keine…
         }  // ↳ Ende von Bedingung pages>1
     }  // ↳ Ende von LinesPanel
+    CollectOrder? courierOrder;  // ↳ Der Entwurf gehört nur zu dieser noch nicht verladenen Bestellung.
+    CourierSlot courierSlot;  // ↳ Die bloße Wahl ist keine Buchung und reserviert noch keine Aushilfe.
+    int courierDelivered,courierMinutes;  // ↳ Erneut prüfen, wenn zwischenzeitlich eine andere Fahrt ankommt.
+    static readonly int[] courierStarts=[0,540,780,1020];  // ↳ Zuerst die bisherige Sofortfahrt, dann drei Lieferfenster am heutigen Tag.
+    static readonly string[] courierHours=courierStarts.Select(t=>new CourierSlot(1,t,1).Label()).ToArray();  // ↳ Einheitliche Uhrzeiten vor und nach der Freigabe.
+    string[] courierSizes=[];  // ↳ Nur tragbare Mengen anbieten.
+    string courierCargo="";  // ↳ Ladung aus der tatsächlich vereinbarten Reihenfolge.
+    Result courierCheck;  // ↳ Angebot der im selben Bild sichtbaren Fahrt.
+    (CollectOrder Order,int Revision,CourierSlot Slot,decimal Money,bool Past)? courierStamp;  // ↳ Die Wegsuche nur bei Änderungen wiederholen.
+    void CourierPanel(CollectOrder order,int maximum){  // ↳ Macht eine kostenpflichtige Teilzustellung an der Warenausgabe ausdrücklich wählbar.
+        var slot=courierSlot;int delivered=order.Delivered;  // ↳ Bindet die Bestätigung an genau die sichtbare Fahrt.
+        var key=(order,V.Revision,slot,F.Money,slot.Start>0&&F.Minutes>slot.Start);  // ↳ Am Fensterbeginn kann die Wahl auch ohne andere Hofänderung verfallen.
+        if(courierStamp!=key){  // ↳ Beim Wechsel von Zeit oder Menge Preise und Wege neu prüfen.
+            courierStamp=key;courierCheck=V.QuoteCourier(order,delivered,slot,out courierMinutes);  // ↳ Nur die fachliche Prüfung bestimmt die Freigabe.
+            courierCargo=string.Join(" · ",order.Slice(delivered,slot.Units).Select(l=>$"{l.Count} × {Valley.RangeGoods[l.Line.Key].Name}"));  // ↳ Die Bestellung wird in ihrer ursprünglichen Reihenfolge geteilt.
+        }  // ↳ Ende der Wegprüfung.
+        T("Mira · eine Fahrt heute",Left,282,Span,20,Ink,false,true);  // ↳ Keine gebuchte Schicht und keine weitere automatische Fahrt.
+        T("Lieferfenster",Left,324,184,16,Fade);T("Ladung",Left+198,324,Span-198,16,Fade);  // ↳ Zeit und Umfang werden unabhängig gewählt.
+        Choice("courier.start",Left,343,188,courierHours,Array.IndexOf(courierStarts,slot.Start),i=>courierSlot=courierSlot with{Start=courierStarts[i]},  // ↳ Sofort oder ein späterer Start am heutigen Tag.
+            "Mira ist ab der Buchung reserviert. Das Laden beginnt zu Beginn des Fensters. Die Ankunft hängt vom Weg ab.");  // ↳ Keine garantierte Ankunft bei späteren Änderungen vortäuschen.
+        if(courierSizes.Length!=maximum)courierSizes=Enumerable.Range(1,maximum).Select(n=>$"{n} Stück").ToArray();  // ↳ Die volle Handladung bleibt die Vorgabe.
+        Choice("courier.units",Left+198,343,Span-198,courierSizes,slot.Units-1,i=>courierSlot=courierSlot with{Units=i+1},  // ↳ Auch eine Teilmenge kostet eine vollständige Fahrt.
+            "Die ersten Stücke laut Ausgabe. Den Rest später selbst abholen oder gesondert zustellen lassen.");  // ↳ Den Unterschied zur automatischen Weiterfahrt erklären.
+        T(courierCargo,Left,409,Span,16,Ink,false,true);  // ↳ Den Anfang des Ladungsverzeichnisses anzeigen.
+        T($"An der Ausgabe bleiben {order.Total()-delivered-slot.Units} Stück",Left,437,Span,16,Ink);  // ↳ Keine weitere Fahrt wird stillschweigend gebucht.
+        if(courierCheck.Ok){  // ↳ Nur gültige Fahrten erhalten eine Zeitprognose.
+            T($"Ab Verladung ca. {courierMinutes} Min.",Left,475,Span,17,Green);  // ↳ Anfahrt von der Ausgabe und Entladung sind enthalten.
+            Hint("Mira ist ab Buchung belegt. Die Fahrt lässt sich nicht abbrechen.",Left,507,Span,Fade,16,20);  // ↳ Die Reservierung und Zahlung erfolgen sofort.
+        }else Hint(courierCheck.Message,Left,475,Span,Rust,16,20);  // ↳ Abgelaufene Fenster und fehlende Mittel direkt erläutern.
+        Button(Left,551,Span,42,$"Zustellen · {Euro.Show(Valley.CourierFee)}",()=>{  // ↳ Nur dieser zweite Klick darf kostenpflichtig werden.
+            if(courierOrder!=order||courierSlot!=slot||courierDelivered!=delivered){App.Tell("Prüfe die geänderte Fahrt erneut.");return;}  // ↳ Keine Bestätigung aus einem alten Bild übernehmen.
+            if(App.Act(V.BookCourier(order,delivered,slot),true)){courierOrder=null;View.Track(V.Helper);}  // ↳ Der Kern prüft auch den neuen Zeitpunkt und die noch freie Menge.
+        },primary:true,blocked:courierCheck.Ok?null:courierCheck.Message,size:17,control:"Zustellung buchen",advice:courierCargo);  // ↳ Vollständige Ladung auch bei langen Artikelnamen lesbar lassen.
+        Button(Left,600,Span,37,"Zur Ausgabe",()=>courierOrder=null,size:16,control:"Zustellung abbrechen");  // ↳ Vorher jederzeit kostenfrei zur Selbstabholung zurück.
+    }  // ↳ Ende der freiwilligen Fahrtauswahl.
     void DockPanel(){  // ↳ Definiert die Aktion DockPanel
         var o=V.PendingPurchase;  // ↳ Initialisiert o mit V.PendingPurchase
         if(o==null){  // ↳ Führt den Zweig aus, wenn o==null
@@ -307,6 +368,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else Hint("Hier werden bezahlte Einkäufe verladen. Nimm dir zuerst einen Wagen am Eingang.",Left,303,Span,Fade);  // ↳ Ende von Bedingung S.Retail?.LastSlip is {} r
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung o==null
+        int n=V.CourierUnits;  // ↳ Ein belegter Träger oder ein Rücktransport erlaubt keine zweite Zustellung.
+        if(courierOrder==o&&o.Delivered==courierDelivered&&courierSlot.Day==F.Day&&courierSlot.Units<=n){CourierPanel(o,n);return;}  // ↳ Einen fremden oder erledigten Entwurf nicht auf den Rest übertragen.
+        courierOrder=null;  // ↳ Die Ausgabe bleibt bei geänderter Belegung erreichbar.
         bool giving=o.Leg==CargoLeg.Back;  // ↳ Initialisiert giving mit o.Leg==CargoLeg.Back
         T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);  // ↳ Ruft T auf
         T(giving?$"Rückgabe · Tag {o.Day} · "+(o.OnBoard>0?Euro.Show(V.RefundOnBoard)+" bei Abgabe":"Geld bei Abgabe"):  // ↳ Ruft T auf
@@ -344,11 +408,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:multiple?null:"Kein weiterer Weg zur Auswahl.",on:singleJourney,size:16);  // ↳ Den Schalter nur für eine echte Folgefahrt freigeben.
         if(giving)CancelButton(Left+177,543,170,37,"Rückgabe beenden",()=>App.Act(V.EndTransfer()),size:16,control:"Rückgabe beenden",  // ↳ Ruft CancelButton auf, falls giving
             advice:"Die restlichen Wege entfallen. Was noch im Hauslager liegt, bleibt dort und kann später wieder zurückgehen.");  // ↳ Übergibt "Die restlichen Wege entfallen. Was noch…
-        else Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);  // ↳ Führt den Alternativzweig aus
-        int n=V.CourierUnits;  // ↳ Initialisiert n mit V.CourierUnits
-        if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{  // ↳ Bietet „Einzellieferung“ als Aktion an, falls n>0
-            if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.BookCourier(o,delivered),true)
-        },false,F.Money>=Valley.CourierFee,size:15,control:"Einzellieferung",advice:F.Money<Valley.CourierFee?"Das Geld für die Einzelfahrt fehlt. Selbst abholen kostet nichts.":"Mira liefert eine Handladung. Restmengen bleiben abholbereit.");  // ↳ Ende von anonyme Funktion
+        else Button(Left+177,543,170,37,"Transport planen",()=>OpenPickupPlan(o),size:16,  // ↳ Übernimmt den gemerkten Saatposten bei diesem Hallenkauf.
+            advice:dockSeed?.Order==o?"Öffnet den bezahlten Einkauf. Über die Saat gelangst du zur Aussaat und zum Bedarf.":null);  // ↳ Die Warenübergabe braucht eine eigene Bestätigung.
+        if(n>0)Button(Left+172,590,175,42,"Mira · 3,50 €  ›",()=>{  // ↳ Zuerst das Lieferfenster mit der möglichen Handladung anzeigen.
+            courierOrder=o;courierDelivered=delivered;courierSlot=new(F.Day,0,n);courierStamp=null;  // ↳ Nur eine ausdrückliche Bestätigung reserviert die Fahrt.
+        },size:15,control:"Einzellieferung",advice:"Menge und Lieferfenster wählen. Jede bestätigte Fahrt kostet 3,50 €.");  // ↳ Bei Geldmangel erklärt die nächste Ansicht die gesperrte Buchung.
         else if(V.Shift){  // ↳ Sonst gilt die Bedingung V.Shift
             int trips=singleJourney?1:Math.Min(freeTrips,need);  // ↳ Nur die tatsächlich beauftragbaren Wege anzeigen.
             string label=need==0?"Mira · belegt":$"Mira · {Many(trips,"Fahrt","Fahrten")}";  // ↳ Die Anzahl passt auch bei schmaler Seitenleiste in die bisherige Schaltfläche.
@@ -415,7 +479,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool crew=V.Shift;  // ↳ Initialisiert crew mit V.Shift
         if(crew){  // ↳ Führt den Zweig aus, wenn crew
             bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;  // ↳ Initialisiert free mit S.Trips<4&&V.Helper.Jobs.Count==0&&V…
-            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{  // ↳ Bietet „Rückgabe mit Mira“ als Aktion an
+            Button(Left+172,590,175,42,"Mira · "+Many(4-S.Trips,"Weg","Wege"),()=>{  // ↳ Bietet „Rückgabe mit Mira“ als Aktion an
                 if(App.Act(V.StartReturn(offer!,true),true)){returnDesk=false;returnPick.Clear();View.Track(V.Helper);}  // ↳ Führt den Zweig aus, wenn App.Act(V.StartReturn(offer!,true),true)
             },false,free&&offer is {Block:""},size:15,control:"Rückgabe mit Mira",  // ↳ Ende von anonyme Funktion
                 advice:offer is not {Block:""}?block:free?"Mira bringt die Ware in der gebuchten Schicht zum Markt.":"Kein Weg in dieser Schicht frei.");  // ↳ Übergibt offer is not {Block:""}?block:free?"Mira…

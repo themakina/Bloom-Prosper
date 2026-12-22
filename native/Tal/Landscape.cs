@@ -110,6 +110,10 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
                 while(meadowUV.Count<Vertices.Count)meadowUV.Add(Vector2.Zero);  // ↳ Wiederholt den Block, solange meadowUV.Count<Vertices.Count
                 arrays[(int)Mesh.ArrayType.TexUV]=meadowUV.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus meadowUV
             }  // ↳ Ende von Bedingung meadowUV!=null
+            if(hinges!=null){  // ↳ Dieselben Gelenke für alle Pflanzen dieser Wuchsform verwenden
+                while(hinges.Count<Vertices.Count)hinges.Add(Vector2.Zero);  // ↳ Unmarkierte Kronenspitzen bleiben am Stamm
+                arrays[(int)Mesh.ArrayType.TexUV2]=hinges.ToArray();  // ↳ Nummer und Richtung des Zweigs im Netz mitgeben
+            }  // ↳ Übrige Netze brauchen keine zusätzliche Texturkoordinate
             var mesh = new ArrayMesh();  // ↳ Initialisiert mesh mit ein neues Objekt vom Typ ArrayMesh
             using var lods=new Godot.Collections.Dictionary();  // ↳ Initialisiert lods mit ein neues Objekt vom Typ Godot.Collections.Dictionary
             if(distant.Count>0)lods[sward?.023f:.012f]=distant.ToArray();  // ↳ Setzt lods[sward?.023f:.012f] auf ein Array aus distant, falls distant.Count>0
@@ -386,7 +390,9 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         uniform sampler2D fibres: repeat_enable,filter_linear_mipmap;
         """+WindField.Code+"\n"+TreeFinish.Code+"""
         uniform bool foliage;
+        uniform bool brush_arms = false;  // ↳ Nur die vier Wildformen lesen Gelenke aus dem zweiten Texturkanal
         uniform bool evergreen;
+        uniform float wild_leafout = -1.;
         uniform sampler2D twigs : repeat_enable,filter_linear_mipmap;
         uniform vec4 climate;
         varying vec3 local;
@@ -395,6 +401,18 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         varying vec3 local_axis;
         varying float foliage_density;
         void vertex(){
+            if(brush_arms&&UV2.x>.5&&UV2.x<7.5){  // ↳ Die Hauptkrone und der Stamm bleiben im gewöhnlichen Windmodell
+                int arm=int(UV2.x+.5)-1;  // ↳ Die Zweige sind im Netz ab eins durchnummeriert
+                float pair=floor(INSTANCE_CUSTOM[arm/2]*255.+.5);  // ↳ Einen Kanal auf acht Bit zurückführen
+                float strength=mod(floor(pair/((arm%2)==0?1.:16.)),16.);  // ↳ Die zwei Halbbytes des Kanals einzeln auswerten
+                float turn=strength*.024;  // ↳ Höchstens rund 21 Grad zum Stamm drehen
+                vec3 axis=vec3(-sin(UV2.y),0.,cos(UV2.y));  // ↳ Die Drehachse steht quer zur Zweigrichtung
+                vec3 base=vec3(UV,0.);  // ↳ Der Ansatz liegt auf der Stammachse
+                vec3 q=VERTEX-base;  // ↳ Um den Ansatz statt um die Wurzel drehen
+                float a=sin(turn),b=cos(turn);  // ↳ Dieselbe Drehung für Blatt und Normale
+                VERTEX=base+b*q+a*cross(axis,q)+(1.-b)*dot(axis,q)*axis;  // ↳ Die Länge des Zweigs und die Blattabstände bleiben erhalten
+                NORMAL=b*NORMAL+a*cross(axis,NORMAL)+(1.-b)*dot(axis,NORMAL)*axis;  // ↳ Die Beleuchtung folgt dem ausgelenkten Blatt
+            }  // ↳ Das gewöhnliche Windspiel folgt der Ausweichbewegung
             local = VERTEX;
             local_axis=NORMAL;
             vec3 tree = MODEL_MATRIX[3].xyz;
@@ -402,7 +420,8 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
             pigment=vec3(1.+hue*.14,1.+hue*.083,1.-hue*.115);
             foliage_density=1.;
             if(foliage && !evergreen){
-                vec3 phase=phenology(tree.xz);
+                // Wald und Gebüsch folgen im Frühling dem Austrieb ihrer Art (LeafoutMap.BindWild).
+                vec3 phase=wild_leafout>=0.?phenology_at(tree.xz,wild_leafout,.2):phenology(tree.xz);
                 foliage_density=phase.x;
                 vec3 copper=mix(vec3(1.75,.59,.56),vec3(1.54,.99,.51),.5+.5*hue);
                 pigment*=mix(vec3(1.),copper,phase.y);
@@ -427,7 +446,8 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
                 float centre=1.-smoothstep(1.85+.071*depth,2.52+.103*depth,lateral);
                 vec3 trunk=tree-eye;
                 trunk.y=max(abs(trunk.y+5.)-5.,0.);
-                coverage=min(smoothstep(6.,6.45,length(trunk)),1.-along*centre);
+                float clearance=brush_arms?min(6.,length(MODEL_MATRIX[1].xyz)*.65):6.;  // ↳ Niedrige Hecken in der Nahansicht bis kurz vor der Kamera zeigen
+                coverage=min(smoothstep(clearance,clearance+.45,length(trunk)),1.-along*centre);  // ↳ Die Sicht auf die aktive Figur weiterhin freihalten
             }
         }
         void fragment(){
@@ -990,11 +1010,12 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
                 nextMask[i+channel]=drawn?Math.Max(ContourOnly,nextMask[i+channel]):byte.MaxValue;  // ↳ Eine volle Nachbarfläche oder Tür behält ihren Abdruck.
                 if(site.Grows)nextMask[i+3]=(byte)(moisture*255/100);  // ↳ Setzt nextMask[i+3] auf (byte)(moisture*255/100), falls site.Grows
             }  // ↳ Ende von Schleife über site.Cells()
-            if(site.Kind!="chair"&&site.Entrance&&site.Solid&&site.Door.Inside){  // ↳ Der freie Zustieg zum Stuhl bleibt Wiese und erhält keinen metergroßen Türschwellenabdruck.
+            if(!ChairFinish.Linked(site.Kind)&&site.Entrance&&site.Solid&&site.Door.Inside){  // ↳ Der freie Zustieg zum Stuhl bleibt Wiese und erhält keinen metergroßen Türschwellenabdruck.
                 int door=Index(site.Door.X,site.Door.Z);  // ↳ Initialisiert door mit Index(site.Door.X,site.Door.Z)
                 nextMask[door]=Math.Max(nextMask[door],(byte)180);  // ↳ Setzt nextMask[door] auf den größeren Wert aus (nextMask[door],(byte)180)
             }  // ↳ Ende von Bedingung site.Entrance&&site.Solid&&site…
         }  // ↳ Ende von Schleife über valley.S.Sites
+        foreach(var soil in valley.OpenSoil())nextMask[Index(soil.X,soil.Z)+2]=byte.MaxValue;  // ↳ Abgetragene Narbe und junge Ansaat zeigen offene Erde wie ein Beet, ohne Halme und Blüten.
         bool terrainChanged=garden.Mesh==null||shown!=valley.S.Terrain;  // ↳ Initialisiert terrainChanged mit garden.Mesh==null||shown!=valley.S.Terrain
         if(terrainChanged){  // ↳ Führt den Zweig aus, wenn terrainChanged
             garden.Mesh=Garden(valley).Bake();  // ↳ Setzt garden.Mesh auf Garden(valley).Bake()
@@ -1068,12 +1089,14 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         var fibres=vista.Grain;  // ↳ Initialisiert fibres mit vista.Grain
         sectors.Clear();  // ↳ Leert sectors
         climates.Clear();meadowFinishes.Clear();density=-1;  // ↳ Leert climates
+        LeafoutMap.ClearWild();  // ↳ Die Kronen der vorigen Landschaft lesen keinen Austrieb mehr.
         climate=default;  // ↳ Setzt climate auf default
         cuts.Clear();  // ↳ Beim Weltwechsel erhalten alle neuen Wiesenmaterialien ihre eigene Maske.
         Array.Clear(mask);  // ↳ Leert Array
         var wind=Finish(Wind,fibres);  // ↳ Initialisiert wind mit Finish(Wind,fibres)
         var leafWind=Finish(Wind,fibres);  // ↳ Initialisiert leafWind mit Finish(Wind,fibres)
         leafWind.SetShaderParameter("foliage",true);  // ↳ Ruft leafWind.SetShaderParameter auf
+        LeafoutMap.BindWild(leafWind,"shrub");  // ↳ Gebüsch und Jungwuchs treiben wie das Gebüsch aus (BP-103.04).
         var pineWind=Finish(Wind,fibres);  // ↳ Initialisiert pineWind mit Finish(Wind,fibres)
         pineWind.SetShaderParameter("foliage",true);  // ↳ Ruft pineWind.SetShaderParameter auf
         pineWind.SetShaderParameter("evergreen",true);  // ↳ Ruft pineWind.SetShaderParameter auf
@@ -1083,8 +1106,10 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         cover=ImageTexture.CreateFromImage(empty);  // ↳ Setzt cover auf ImageTexture.CreateFromImage(empty)
         soil.SetShaderParameter("cover",cover);  // ↳ Ruft soil.SetShaderParameter auf
         soil.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Ruft soil.SetShaderParameter auf
-        GrowWild(seed,leafWind,wind);  // ↳ Ruft GrowWild auf
-        climates.AddRange([wind,leafWind,pineWind,soil]);  // ↳ Ruft climates.AddRange auf
+        var brushWind=Finish(Wind,fibres);  // ↳ Die gewöhnlichen Baum- und Fernmodelle behalten ihr bisheriges Material
+        brushWind.SetShaderParameter("foliage",true);brushWind.SetShaderParameter("brush_arms",true);  // ↳ Gemeinsamen Wind mit lokaler Zweigbewegung verbinden
+        GrowWild(seed,brushWind,wind);  // ↳ Ruft GrowWild auf
+        climates.AddRange([wind,leafWind,pineWind,brushWind,soil]);  // ↳ Ruft climates.AddRange auf
         MeadowLayer(seed+43,false);  // ↳ Ruft MeadowLayer auf
         MeadowLayer(seed+102,true);  // ↳ Ruft MeadowLayer auf
         SodLayer(seed+371);  // ↳ Ruft SodLayer mit seed+371 auf

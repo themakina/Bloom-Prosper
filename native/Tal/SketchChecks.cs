@@ -254,8 +254,73 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 area+=Math.Abs((double)a.X*b.Z-(double)b.X*a.Z)*.5;  // ↳ Addiert die projizierte Dreiecksfläche.
             }  // ↳ Ende der Flächenprobe.
             Must(Math.Abs(area-form.Area)<.001,"Vollständige Krume trotz begrenzter Unterteilung");  // ↳ Ein fehlender Steg von 16 mal 2 Zentimetern überschreitet die Toleranz.
+            var loose=(ArrayMesh)model.GetNode<MeshInstance3D>("Krume").Mesh;  // ↳ Liest auch die Schollen des Großbeets.
+            Must(loose.GetSurfaceCount()==2&&loose.SurfaceGetArrayLen(1)<=3200*13,"Großbeet begrenzt die Zahl der Schollen");  // ↳ Höchstens 3.200 Schollen mit je bis zu 13 Punkten.
         }finally{model.Free();}  // ↳ Gibt auch bei einer fehlgeschlagenen Probe die große Krume frei.
     }  // ↳ Ende der Prüfung der schmalen Bucht.
+    void ClodChecks(Site loaded){  // ↳ Prüft Schollen, Krümel und Stechkante an echten Beetmodellen und am geladenen Beet.
+        var ring=Enumerable.Range(0,32).Select(i=>new Cell((int)MathF.Round(250+50*MathF.Cos(i*MathF.Tau/32)),(int)MathF.Round(250+50*MathF.Sin(i*MathF.Tau/32)))).ToArray();  // ↳ Entspricht einem Pinselklick mit einem Meter Breite.
+        var form=new BedOutline(PlotStyle.InkBed,ring);  // ↳ Nutzt die reguläre freie Beetform.
+        Must(form.Problem=="","Rundbeet für die Schollenprobe");  // ↳ Prüft die Form wie beim Zeichnen.
+        var dug=Crops.FreeBed(form,"",0,false,3,0,false);  // ↳ Unbestelltes Beet direkt nach dem Umgraben.
+        var again=Crops.FreeBed(form,"",0,false,3,0,false);  // ↳ Zweiter Aufbau mit derselben Variante.
+        var sown=Crops.FreeBed(form,"radish",0,false,3,0,false);  // ↳ Frisch gesätes Beet ohne sichtbare Keimlinge.
+        var raised=Crops.FreeBed(form,"",0,false,3,0,true);  // ↳ Unbestelltes Hochbeet mit Brettrahmen aus derselben Kontur.
+        try{  // ↳ Gibt die Probemodelle in jedem Fall frei.
+            ArrayMesh Earth(Node3D bed)=>(ArrayMesh)bed.GetNode<MeshInstance3D>("Krume").Mesh;  // ↳ Liest die echte Krume des Modells.
+            // Every lump ends with its peak, the only point whose normal points straight up.
+            List<(float Rise,float Reach,float Sink)> Lumps(ArrayMesh mesh){  // ↳ Zerlegt die zweite Oberfläche in einzelne Schollen.
+                using var data=mesh.SurfaceGetArrays(1);  // ↳ Liest Schollen und Krümel.
+                var points=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Lage aller Punkte.
+                var normals=data[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Unterscheidet Fuß, Schulter und Kuppe.
+                using var soil=mesh.SurfaceGetArrays(0);  // ↳ Liest die Krume als Auflage.
+                var ground=soil[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Punkte der Krume.
+                var faces=soil[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Sichtbare Dreiecke der Krume.
+                float Floor(Vector3 p){  // ↳ Bestimmt die Höhe der Krume unter einem Punkt.
+                    for(int f=0;f<faces.Length;f+=3){  // ↳ Durchsucht alle Dreiecke der Krume.
+                        var a=ground[faces[f]];var u=ground[faces[f+1]]-a;var v=ground[faces[f+2]]-a;  // ↳ Spannt das Dreieck auf.
+                        float den=u.X*v.Z-v.X*u.Z;  // ↳ Grundfläche für die baryzentrische Lage.
+                        if(MathF.Abs(den)<1e-12f)continue;  // ↳ Überspringt entartete Dreiecke.
+                        float s=((p.X-a.X)*v.Z-(p.Z-a.Z)*v.X)/den,t=((p.Z-a.Z)*u.X-(p.X-a.X)*u.Z)/den;  // ↳ Anteile beider Kanten.
+                        if(s>=-1e-5f&&t>=-1e-5f&&s+t<=1.00001f)return a.Y+u.Y*s+v.Y*t;  // ↳ Höhe der Krume an dieser Stelle.
+                    }  // ↳ Ende der Suche.
+                    return float.NaN;  // ↳ Ohne Krume darunter schlägt jeder Vergleich fehl.
+                }  // ↳ Ende der Höhenprobe.
+                var result=new List<(float,float,float)>();int first=0;  // ↳ Sammelt die Maße jeder Scholle.
+                for(int i=0;i<points.Length;i++){  // ↳ Geht die Punkte in Bauordnung durch.
+                    if(normals[i].Y<.99f)continue;  // ↳ Fuß und Schulter liegen schräg, nur die Kuppe zeigt nach oben.
+                    var feet=Enumerable.Range(first,i-first).Where(j=>(j-first)%2==0).Select(j=>points[j]).ToArray();  // ↳ Jeder zweite Punkt ab dem ersten ist ein Fuß.
+                    float sink=feet.Max(p=>p.Y-Floor(p));  // ↳ Negativ, solange alle Füße in der Krume stecken.
+                    var middle=new Vector2(feet.Average(p=>p.X),feet.Average(p=>p.Z));  // ↳ Mitte des Fußes unabhängig von der versetzten Kuppe.
+                    result.Add((points[i].Y-feet.Average(p=>p.Y),feet.Max(p=>new Vector2(p.X,p.Z).DistanceTo(middle)),float.IsNaN(sink)?1:sink));  // ↳ Höhe, halbe Breite und Eintauchtiefe.
+                    first=i+1;  // ↳ Beginnt die nächste Scholle.
+                }  // ↳ Ende der Zerlegung.
+                return result;  // ↳ Liefert alle Schollen.
+            }  // ↳ Ende der Zerlegung.
+            var coarse=Lumps(Earth(dug));var fine=Lumps(Earth(sown));  // ↳ Misst beide Zustände.
+            Must(Earth(dug).GetSurfaceCount()==2&&Earth(sown).GetSurfaceCount()==2&&Earth(dug).SurfaceGetMaterial(1)==Earth(dug).SurfaceGetMaterial(0),"Schollen als zweite Oberfläche mit dem Material der Krume");  // ↳ Die Feuchteanzeige gilt damit für beide.
+            Must(coarse.Count>=form.Area*300&&fine.Count>=form.Area*100&&fine.Count<coarse.Count,"Dichte Schollen nach dem Umgraben, weniger Krümel nach der Saat · "+coarse.Count+" / "+fine.Count);  // ↳ Ein Meter Rundbeet trägt rund 280 Schollen.
+            Must(coarse.Average(c=>c.Rise)>2*fine.Average(c=>c.Rise)&&coarse.Max(c=>c.Reach)>.03f&&fine.Max(c=>c.Reach)<.02f,"Grobe Schollen und feine Krümel");  // ↳ Vergleicht Höhe und Breite der Stücke.
+            Must(coarse.Concat(fine).All(c=>c.Sink<-.003f),"Alle Füße stecken in der Krume");  // ↳ Keine Scholle schwebt über einer gröberen Innenfläche.
+            using var lumps=Earth(dug).SurfaceGetArrays(1);  // ↳ Liest die Punkte für die Randprobe.
+            var placed=lumps[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Alle Punkte der Schollen.
+            Must(placed.All(p=>form.Contains(p.X+form.Centre.X,p.Z+form.Centre.Y)&&form.DistanceToRim(p.X+form.Centre.X,p.Z+form.Centre.Y)>=.01f),"Schollen bleiben innerhalb der Stechkante");  // ↳ Kein Brocken ragt ins Gras.
+            using var twice=Earth(again).SurfaceGetArrays(1);  // ↳ Liest den zweiten Aufbau.
+            Must(twice[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(placed),"Gleiche Variante ergibt dieselben Schollen");  // ↳ Kein Flackern beim Neuaufbau eines Beets.
+            using var soil=Earth(dug).SurfaceGetArrays(0);  // ↳ Liest die Krume samt Farben.
+            var ground=soil[(int)Mesh.ArrayType.Vertex].AsVector3Array();var tones=soil[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Lage und Farbe jedes Punkts.
+            float Bright(Func<float,bool> where)=>Enumerable.Range(0,ground.Length).Where(i=>where(form.DistanceToRim(ground[i].X+form.Centre.X,ground[i].Z+form.Centre.Y))).Average(i=>tones[i].Luminance);  // ↳ Mittlere Helligkeit nach Randabstand.
+            float edge=Bright(d=>d<.006f)/Bright(d=>d>.15f);  // ↳ Vergleicht den Fuß der Stechkante mit der Beetmitte.
+            Must(edge<.5f,"Dunkle Stechkante · "+edge);  // ↳ Ohne Abdunklung lag das Verhältnis bei etwa 0,7.
+            var high=Lumps(Earth(raised));  // ↳ Misst die Schollen im Hochbeet.
+            using var framed=Earth(raised).SurfaceGetArrays(1);  // ↳ Liest ihre Punkte für den Abstand zu den Brettern.
+            var boxed=framed[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Alle Punkte der Schollen im Hochbeet.
+            float gap=boxed.Min(p=>form.DistanceToRim(p.X+form.Centre.X,p.Z+form.Centre.Y));  // ↳ Kleinster Abstand zum Umriss, auf dem Bretter und Pfosten stehen.
+            Must(Earth(raised).GetSurfaceCount()==2&&high.Count>=form.Area*200&&high.All(c=>c.Sink<-.003f)&&boxed.All(p=>form.Contains(p.X+form.Centre.X,p.Z+form.Centre.Y))&&gap>=Crops.BoardInset+.008f,"Schollen im Hochbeet mit Abstand zu den Brettern · "+high.Count+" / "+gap);  // ↳ Bretter und Pfosten ragen höchstens 4,4 cm nach innen, kein Brocken steckt im Holz.
+            Must(World.LooseSoil(loaded.Id) is {} built&&built.GetSurfaceCount()==2&&World.SoilMaterial(loaded.Id) is ShaderMaterial,"Krümel unter der Feuchteanzeige des geladenen Beets");  // ↳ Das Feuchtematerial überdeckt alle Oberflächen der Krume.
+            GD.Print($"OK SCHOLLEN · {coarse.Count} Schollen bis {coarse.Max(c=>c.Reach)*200:0.0} cm breit nach dem Umgraben, {fine.Count} Krümel nach der Saat, Stechkante {edge:0.00} der Beetmitte, Hochbeet {high.Count} Schollen ab {gap*100:0.0} cm vom Rand, Füße in der Krume, gleiche Variante, Großbeet begrenzt, geladenes Beet mit Feuchteanzeige");  // ↳ Geometrienachweis ohne Bildvergleich.
+        }finally{dug.Free();again.Free();sown.Free();raised.Free();}  // ↳ Gibt die Probemodelle frei.
+    }  // ↳ Ende der Schollenprobe.
     void GrassEdgeChecks(Site bed){  // ↳ Das freihändig gezeichnete und wieder geladene S enthält zwei konkave Buchten.
         var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Den wirklichen Wiesenknoten der Szene verwenden.
         var outer=bed.Form!;land.Sync(V);  // ↳ Prüft die neue Fläche nach dem Laden einschließlich ihrer Grasnarbe.
@@ -273,6 +338,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(land.GrassEdgeMatches(null),"Wiese nach Abriss vollständig");  // ↳ Auch das letzte leere Stück darf nicht in der Maske bleiben.
         land.Sync(V);  // ↳ Die tatsächliche Ansicht wiederherstellen.
         NarrowBankChecks();  // ↳ Prüft die Verfeinerung einer sehr großen Kontur mit schmaler Bucht.
+        ClodChecks(bed);  // ↳ Prüft Schollen, Krümel und Stechkante auch am geladenen Beet.
         GD.Print("OK GRASKANTE · beide Buchten, Erdsaum, vier Dichten, geladenes S, Konturwechsel im selben Meter und Abriss");  // ↳ Geometrienachweis, unabhängig von der zusätzlichen Sichtprüfung.
     }  // ↳ Ende der Konturprobe.
     IEnumerable<int> InkBedInput(bool moon){  // ↳ Verfolgt einen gezeichneten Beetrand vom Weltklick bis zum fertigen Boden.

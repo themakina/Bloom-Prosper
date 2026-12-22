@@ -73,7 +73,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{t.Age} Wachstumstage  ·  {TrialSpacing(pattern,t.SpotCount)}  ·  {pattern.Portions} × Saat",x+23,489,563,18,Ink);  // ↳ Zeigt vor dem Start nur die wirklich belegten Plätze und verbrauchten Portionen.
             T($"Feuchte {t.Soil.Moisture} %   ·   N {t.Soil.N}   ·   P {t.Soil.P}   ·   K {t.Soil.K}",x+23,533,562,17,Ink);  // ↳ Ruft T auf
             // Since lines differ in yield and pace, every comparison names the seed of its beds.
-            if(Valley.LineCrop(t.Crop)){  // ↳ Nennt die Saat auch bei Kulturen, deren Beete eine Handelssorte tragen können (BP-036.03).
+            if(Valley.LineCrop(t.Crop)){  // ↳ Nennt die Saat auch bei Kulturen, deren Beete eine Handelssorte tragen können (BP-036.04).
                 var seed=V.StrainOf(t);  // ↳ Initialisiert seed mit V.StrainOf(t)
                 T($"Saat   ·   {V.StrainName(seed)}   ·   {Valley.Standing(seed)}",x+23,570,562,16,question==3?Ink:Fade);  // ↳ Ruft T auf
             }  // ↳ Ende von Bedingung Valley.LineCrop(t.Crop)
@@ -134,7 +134,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string seed=V.TrialSeed(trial,r);  // ↳ Initialisiert seed mit V.TrialSeed(trial,r)
             T($"{heading}   /   Beet {r.Id}   ·   "+(r.Roof?"unter Glas":"Freiland")+(seed==""?"":"   ·   "+seed),x+22,280,562,21,Milk,false,true);  // ↳ Ruft T auf
             T($"{r.SquareMetres:0.##} m²  ·  Start {r.Age} Tage  ·  {r.StartMoisture} % feucht  ·  {TrialSpacing(pattern,r.SpotCount)}",x+22,320,565,16,Sub);  // ↳ Nennt bei abweichenden Beetgrößen beide beobachteten Flächen.
-            T($"{pattern.Portions} × Saat    ·    N {r.N}   P {r.P}   K {r.K}    ·    "+(r.Fed?"gedüngt":"ohne Dünger"),x+22,351,561,17,Sub);  // ↳ Ruft T auf
+            string age=r.SeedWear switch{1=>" · Keimkraft reduziert",2=>" · Keimkraft schwach",_=>""};  // ↳ Für beide Vergleichsbeete nur den Lagerverlust zum Zeitpunkt der Aussaat melden.
+            T($"{pattern.Portions} × Saat · N {r.N} P {r.P} K {r.K} · "+(r.Fed?"gedüngt":"ohne Dünger")+age,x+22,351,561,17,Sub);  // ↳ Frühere Versuche ohne Altersangabe behalten die bekannten Startdaten.
             T($"{Litres(r.Water)} gegossen   ·   davon {Litres(r.Automatic)} automatisch",x+22,388,564,18,Milk);  // ↳ Ruft T auf
             T(r.Untraced>0?$"{Litres(r.Untraced)} ohne Herkunft · Salzfracht unvollständig":$"{Fixed(r.Salt,3)} g Salze aus Gießwasser",x+22,417,564,16,Ice);  // ↳ Ruft T auf
             T($"{r.Nights} Nächte   ·   {r.RainDays} Regen   ·   {r.DryDays} trocken   ·   {r.StressDays} belastet"+(r.Ripe>0?$"   ·   reif nach {r.Ripe}":""),x+22,447,565,16,Sub);  // ↳ Ruft T auf

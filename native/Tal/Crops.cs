@@ -254,9 +254,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             }  // ↳ Ende von Zählschleife
             return bytes;  // ↳ Liefert bytes
         }  // ↳ Ende von PivotBuffer
-        ArrayMesh Bake(Material material)  // ↳ Definiert Bake mit Rückgabetyp ArrayMesh
+        ArrayMesh Bake(Material material,ArrayMesh? into=null)  // ↳ Hängt bei Bedarf eine weitere Oberfläche an ein vorhandenes Netz an.
         {  // ↳ Beginn von Bake
-            var mesh=new ArrayMesh();  // ↳ Initialisiert mesh mit ein neues Objekt vom Typ ArrayMesh
+            var mesh=into??new ArrayMesh();  // ↳ Ohne Vorgabe entsteht wie bisher ein neues Netz.
             using var arrays=new Godot.Collections.Array();  // ↳ Initialisiert arrays mit ein neues Objekt vom Typ Godot.Collections.Array
             arrays.Resize((int)Mesh.ArrayType.Max);  // ↳ Ruft arrays.Resize auf
             arrays[(int)Mesh.ArrayType.Vertex]=positions.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus positions
@@ -292,7 +292,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             using var lods=new Godot.Collections.Dictionary();  // ↳ Initialisiert lods mit ein neues Objekt vom Typ Godot.Collections.Dictionary
             if(distant.Count>0 && distant.Count<near.Count)lods[.026f]=distant.ToArray();  // ↳ Setzt lods[.026f] auf ein Array aus distant, falls distant.Count>0 && distant.Count<near…
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods,format);  // ↳ Ruft mesh.AddSurfaceFromArrays auf
-            mesh.SurfaceSetMaterial(0,material);  // ↳ Ruft mesh.SurfaceSetMaterial auf
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount()-1,material);  // ↳ Belegt immer die soeben angefügte Oberfläche, bei neuen Netzen also die erste.
             return mesh;  // ↳ Liefert mesh
         }  // ↳ Ende von Bake
 

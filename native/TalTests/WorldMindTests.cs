@@ -27,7 +27,53 @@ internal static class WorldMindTests  // ↳ Definiert die Klasse WorldMindTests
             Console.WriteLine($"OK LOKALE PLANUNG · {device.Name} · {action} · {t.Pick!.Label} · {timer.Elapsed.TotalSeconds:0.00} s");  // ↳ Gibt $"OK LOKALE PLANUNG · {device… aus
         }  // ↳ Ende von Schleife über new[]{"botany.route"…
     }  // ↳ Ende von Model
+    static void TeamTraffic(){  // ↳ Zwei gleichzeitige Arbeitswege teilen sich Teile der Pflegewege.
+        var v=Garden();Require(v.Order("walk",v.Home.Door).Ok,"Am Haus beginnen");Drain(v);  // ↳ Wie die beiden Aushilfen zu Fuß vom Haus aufbrechen.
+        foreach(var name in new[]{"tomke","enno"})Require(v.Engage(name,Contract.Aushilfe).Ok&&v.SetDuties(name,0,false).Ok&&v.BookShift(name,v.F.Day,300,240).Ok,"Schicht für den Wegeabgleich");  // ↳ Die Aufgaben erst nach Beginn einzeln vergeben.
+        for(int i=0;i<500&&v.Crew.Any(w=>!w.OnDuty);i++)v.Advance(.05);  // ↳ Auf beide regulären Dienstantritte warten.
+        foreach(var t in v.F.Tiles)t.Weed=true;  // ↳ Jäten ohne gebundene Gießkanne erlauben.
+        Require(v.AssignStaff("tomke","weed",v.F.Tiles[1].Id).Ok&&v.AssignStaff("enno","weed",v.F.Tiles[2].Id).Ok,"Zwei getrennte Beetziele");  // ↳ Nur die Wege dürfen sich überschneiden.
+        var personal=v.Crew.SelectMany(w=>v.Map.Find(w.Body.At,w.Body.Jobs.Single().Goal)!).ToHashSet();  // ↳ Beide bestätigten Ziele noch vor dem ersten Schritt auswerten.
+        int overlap=v.PlanMorning(v.MorningSettings).Stops.SelectMany(s=>s.Steps).Intersect(personal).Count();  // ↳ Gemeinsame Felder der beiden Schichten nur einmal zählen.
+        var planned=v.Brain.Prepare(new("botany.route",0))!.State.Options.Single(o=>o.Id=="all");  // ↳ Mit der vollständigen eigenen Runde vergleichen.
+        Require(overlap>0&&planned.Reason?.Contains($"Spätere Felder · Fracht 0 · Team {overlap}.")==true&&planned.Label.EndsWith("Team 0 · mehrfach 0"),"Erst beauftragt, noch kein laufender Teamweg");  // ↳ Vor der Bewegung nichts doppelt zählen.
+        v.Advance(.02);v=Reload(v);  // ↳ Beide angebrochenen Schritte und Restwege aus dem Spielstand nehmen.
+        var paths=v.Crew.Select(w=>w.Way.Append(w.Body.Next!.Value).ToHashSet()).ToArray();  // ↳ Jede fremde Person pro Feld nur einmal zählen.
+        var fields=v.PlanMorning(v.MorningSettings).Stops.SelectMany(s=>s.Steps).ToHashSet();  // ↳ Die eigenen mehrfach betretenen Felder zusammenfassen.
+        int team=fields.Count(p=>paths.Any(path=>path.Contains(p))),busy=fields.Count(p=>paths.All(path=>path.Contains(p)));  // ↳ Unabhängig über alle Schichtwege nachrechnen.
+        var active=v.Brain.Prepare(new("botany.route",0))!;  // ↳ Die erste Freigabe kennt die Teamwege.
+        Require(busy>0&&active.State.Options.Single(o=>o.Id=="all").Label.EndsWith($"Team {team} · mehrfach {busy}"),"Gemeinsame Felder des Teams");  // ↳ Die Wege vor dem ersten Arbeitsschritt vergleichen.
+        Require(v.ConfigureMind("workforce",new(Assistance.Off)).Ok&&!v.Brain.Commit(active,active.Selected).Ok,"Entzogene Freigabe verwerfen");  // ↳ Eine alte Auswahl darf keine Teamdaten weiter verwenden.
+        var hidden=v.Brain.Prepare(new("botany.route",0))!;  // ↳ Pflege bleibt auch ohne den Personalbereich erreichbar.
+        Require(hidden.Available&&hidden.State.Options.All(o=>!o.Label.Contains("Team ")),"Teamwege bleiben privat");  // ↳ Die Fracht ist bei diesem Hof ebenfalls nicht unterwegs.
+    }  // ↳ Ende der Gegenprobe der Mehrfachbelegung.
+    static void SharedRoute(){  // ↳ Beim eigenen Pflegeweg eine echte Lieferung berücksichtigen.
+        var v=Garden();Require(v.Order("walk",v.Market.Door).Ok,"Bis zur Warenausgabe gehen");Drain(v);  // ↳ Die Spielerfigur geht auf demselben Weg zum Hof wie die bezahlte Lieferung.
+        int stock=v.InStore("compost");  // ↳ Nur das tatsächlich gelieferte Stück zählt.
+        Require(v.Checkout(v.QuoteBasket([new("compost",1)])).Ok&&v.BookCourier(v.PendingPurchase!,0).Ok,"Eine Handladung bestellen");  // ↳ Der bezahlte Weg bleibt ein eigener Auftrag.
+        decimal cash=v.F.Money;var old=v.Brain.Prepare(new("botany.route",0))!;  // ↳ Die Ladephase hat noch keine begonnene Strecke.
+        Require(old.Available&&v.Brain.Choose(old,"urgent").Ok,"Dringendes Beet selbst wählen");  // ↳ Eine eigene Entscheidung muss ausdrücklich wählbar sein.
+        var early=old.State.Options.Single(o=>o.Id=="all");var round=v.PlanMorning(v.MorningSettings);  // ↳ Bevor sich Mira bewegt, ist die Lieferung bereits fest gebucht.
+        int pending=round.Stops.SelectMany(s=>s.Steps).Intersect(v.Map.Find(v.Helper.Jobs[0].Goal,v.Helper.Jobs[1].Goal)!).Count();  // ↳ Den tatsächlichen Weg von der Abholung zum Haus vergleichen.
+        Require(pending>0&&early.Reason?.Contains($"Spätere Felder · Fracht {pending} ·")==true&&early.Label.Contains("Fracht 0 ·")&&early.Minutes==round.Minutes,"Beladen und anschließende Zustellung ohne Wegaufschlag");  // ↳ Vorgemerkte Wege getrennt anzeigen.
+        for(int i=0;i<500&&v.Helper.Next==null;i++)v.Advance(.02);  // ↳ Die erste angebrochene Wegkante abwarten.
+        Require(v.Helper.Next!=null&&v.Helper.Road.Count>0&&!v.Brain.Commit(old,"urgent").Ok,"Veraltete Auswahl nicht starten");  // ↳ Für den aktiven Weg neu vergleichen.
+        v=Reload(v);var saved=ValleyStore.Encode(v);var live=v.Brain.Prepare(new("botany.route",0))!;  // ↳ Der Weg muss aus den geladenen Zielpunkten entstehen.
+        var traffic=v.Helper.Road.Append(v.Helper.Next!.Value).ToHashSet();  // ↳ Den laufenden Schritt und die noch ausstehenden Felder je einmal zählen.
+        var all=v.PlanMorning(v.MorningSettings);int shared=all.Stops.SelectMany(s=>s.Steps).Intersect(traffic).Count();  // ↳ Mehrere Brunnenwege zählen ein gemeinsames Feld nur einmal.
+        var full=live.State.Options.Single(o=>o.Id=="all");  // ↳ Die unveränderte ganze Runde bildet den Maßstab.
+        Require(shared>0&&full.Label.Contains($"Fracht {shared} ·")&&full.Minutes==all.Minutes,"Gemeinsame Felder ohne erfundene Wartezeit");  // ↳ Keine Zeitstrafe ohne tatsächlichen Halt.
+        Require(full.Reason?.Contains("Spätere Felder")==false,"Laufende Zustellung bleibt kein Folgeweg");  // ↳ Nach dem Laden ist dieselbe Strecke nicht mehr vorgemerkt.
+        Require(v.Brain.Choose(live,"urgent").Ok&&saved.SequenceEqual(ValleyStore.Encode(v)),"Wahl ohne Auftrag und Buchung");  // ↳ Die Vorschau lässt beide Wege unberührt.
+        Require(!v.Brain.Commit(live,"all").Ok&&v.Brain.Commit(live,"urgent").Ok&&!v.Brain.Commit(live,"urgent").Ok,"Nur die gewählte Runde einmal");  // ↳ Keine stillschweigende Änderung der Auswahl.
+        v=Reload(v);Drain(v);  // ↳ Beide Aufträge nach dem gemeinsamen Laden zu Ende führen.
+        Require(v.F.Tiles.Count(v.Game.Wet)==1&&v.InStore("compost")==stock+1&&v.F.Money==cash,"Teilpflege mit genau einer Zustellung");  // ↳ Weder weitere Gaben noch zusätzliche Kosten.
+        Console.WriteLine($"OK PFLEGEVERKEHR · {shared} gemeinsame Felder, eigene Auswahl, ein Beet und eine Lieferung nach Laden");  // ↳ Der belegte Durchlauf bleibt im Prüfprotokoll.
+        Console.WriteLine($"OK FOLGEWEGE · {pending} gemeinsame Felder vor Zustellung, Team vor Antritt, keine doppelte Anrechnung");  // ↳ Nachweis nach Abschluss beider Wege.
+    }  // ↳ Ende der Gegenprobe für Pflege und Lieferung.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        TeamTraffic();  // ↳ Überschneidungen und das Abschalten des Personalbereichs gesondert prüfen.
+        SharedRoute();  // ↳ Den Tagesplan unabhängig von einer Modellantwort prüfen.
         var v=Garden();  // ↳ Initialisiert v mit Garden()
         var farm=ValleyStore.Encode(v);  // ↳ Initialisiert farm mit ValleyStore.Encode(v)
         var ticket=v.Brain.Prepare(new("botany.route",0))!;  // ↳ Initialisiert ticket mit v.Brain.Prepare(new("botany.route",0))!

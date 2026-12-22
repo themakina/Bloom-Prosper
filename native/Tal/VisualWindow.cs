@@ -64,9 +64,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         TabButton(904,127,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");  // ↳ Ruft TabButton auf
         TabButton(1107,127,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");  // ↳ Ruft TabButton auf
         if(picturePage==2){  // ↳ Führt den Zweig aus, wenn picturePage==2
-            Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,277,476,Ink,3,18);  // ↳ Ruft Paragraph auf
-            Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,361,476,Fade,4);  // ↳ Ruft Paragraph auf
-            Paragraph(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?"Ultra+ nutzt 100 % für Bodenkontakt, Licht zwischen Blättern und den Tiefenpuffer.":"Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,481,476,Fade,4);  // ↳ Ruft Paragraph auf
+            Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,333,476,Ink,3,18);  // ↳ Beginnt unter der Wahl „Laubrahmen“, die oben in der rechten Spalte steht
+            Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,411,476,Fade,3);  // ↳ Ruft Paragraph auf
+            Paragraph(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?"Ultra+ nutzt 100 % für Bodenkontakt, Licht zwischen Blättern und den Tiefenpuffer.":"Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,489,476,Fade,4);  // ↳ Ruft Paragraph auf
         }  // ↳ Ende von Bedingung picturePage==2
         for(int i=picturePage*12;i<Math.Min(VisualSettings.Choices.Length,(picturePage+1)*12);i++)  // ↳ Wiederholt den Schritt, solange i<Math.Min(VisualSettings.Choices.Length,…
         {  // ↳ Beginn von Zählschleife
@@ -94,6 +94,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(1051,666,264,44,"Profil zurücksetzen",()=>{cfg.Preset(cfg.Profile);App.ApplyGraphics();});  // ↳ Bietet „Profil zurücksetzen“ als Aktion an
         T(cfg.ScaledGl?"Für Tiefenschärfe und zusätzliche Kontaktschatten 100 % 3D-Auflösung wählen.":  // ↳ Ruft T auf
             "Die Änderungen gelten sofort und bleiben nach dem Neustart erhalten.",282,761,746,17,Fade);  // ↳ Ergänzt die Argumente von T
-        Button(1064,736,251,49,"Zurück zum Spiel",()=>App.Open(""),true);  // ↳ Bietet „Zurück zum Spiel“ als Aktion an
+        Button(1064,736,251,49,App.TitleWaiting?"Zurück zum Hauptmenü":"Zurück zum Spiel",()=>App.Open(""),true,control:"Zurück zum Spiel");  // ↳ Aus dem Hauptmenü geöffnet führt der Weg dorthin zurück (BP-006.04).
     }  // ↳ Ende von VisualWindow
 }  // ↳ Ende von Hud

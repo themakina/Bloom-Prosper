@@ -224,6 +224,14 @@ Am natürlich eingetretenen Regentag 37 zeigt die Anzeige „Wasser“ sowohl au
 - Die Freigabe mit dem aktuellen Spielstand vergleichen. Veraltete Angebote erklären. Abbruch, Doppelklick und Rückkehr dürfen keine zweite Buchung oder verdeckte Aktion auslösen. Nach der Ausführung die tatsächliche Wirkung am Ziel kontrollieren. Gültige Auswahl, Filter, Scrollposition, Fokus, Kamera und Spieltempo beim Rückweg erhalten. Bei einem inzwischen entfernten Ziel den Weg erklären.
 - Maus und Tastatur, vergrößerte Schrift, enge und breite Ansichten am selben Fall vergleichen. Die vollständige Folge einschließlich einer gesperrten Aktion und der Rückkehr spielen. Verdeckungen, nötige Wechsel und Neuberechnungen mit vielen Einträgen untersuchen und im selben Paket verbessern. Offene Geräteproben, Spielerbeobachtungen und Messgrenzen klar kennzeichnen.
 
+### Texte, Einheiten und Zähltexte
+
+- Fließtexte mit `Hint`, `Paragraph` oder `Rows` aus [TextFlow.cs](../../native/Tal/TextFlow.cs) umbrechen und keinen eigenen Umbruch schreiben. Zahl und Einheit bleiben dort zusammen, „21 °C“ oder „12,50 €“ stehen nie getrennt auf zwei Zeilen. Eine neue Einheit gehört in `UnitWord`. Wer Zeilen zählt, um eine Karte zu bemessen, zählt mit derselben Funktion.
+- Zahlen ohne eigene Kultur schreiben deutsch, denn Spiel und Kernproben stellen beim Start mit `Measures.UseGerman` aus [Measures.cs](../../native/Core/Measures.cs) das Zahlenformat auf Deutsch, unabhängig von der Spracheinstellung des Rechners. Summen, die über Jahre wachsen, etwa verkaufte Stück oder Meter zu Fuß, mit `Measures.Count` und Tausenderpunkt zeigen. Gespeichert und eingelesen wird weiter mit `InvariantCulture` (BP-105.06).
+- Zähltexte im Client mit `Many(n,"Beet","Beete")` bilden, im Kern mit einer Bedingung wie `n==1?"1 Beet":$"{n} Beete"`. Bei eins steht die Einzahl, auch in Meldungen, Hinweisen und Kurzangaben.
+- Jeder Eintrag in der Navigation, unter „Mehr“ und in der Karte erklärt beim Zeigen seinen Zweck mit einem eigenen Satz (`help` in `Link`). Ohne ihn erscheint der allgemeine Satz zur Auswahl eines Beets, und die Clientprobe `--tal-lesbar` schlägt fehl.
+- Texte über `T`, `Hint` oder `Paragraph` zeichnen und nicht direkt mit `DrawString`. Nur so kennt die Sprechblase des Lernwegs die beschriftete Fläche und legt sich nicht darüber (BP-136.07).
+
 ### Zuordnung der Bedienaufträge
 
 Der erste Bedienauftrag wird mit D01–D13, die Ergänzung mit A01–A17 bezeichnet. Diese Kürzel sind Quellabschnitte. Der Status steht ausschließlich bei den BP-Kennungen im [Register](../../FEATURE_REGISTRY.md).

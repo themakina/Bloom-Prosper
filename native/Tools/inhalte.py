@@ -103,7 +103,7 @@ def documents(data,update):  # ↳ Definiert die Funktion documents
         for e in g['entries']:  # ↳ Steuert die Schleife mit e in g['entries']
             eid=e['id']  # ↳ Setzt eid auf e['id']
             lines.extend([f'<a id="{eid.lower()}"></a>',f"## {e['name']}",'',f"{eid} · {e['section']} · "+' · '.join(e['status']),'',e['description'].rstrip(),''])  # ↳ Ruft lines.extend auf.
-            for spec in ['orchard','container','cooking','machine','attachment','cooling','recycling','component','implement','seed']:  # ↳ Jede Fachangabe einer Karte, auch die Erbanlagen der Handelssorten (BP-036.03).
+            for spec in ['orchard','container','cooking','machine','attachment','cooling','recycling','component','implement','sieve','worms','seed']:  # ↳ Zeigt jedes Spielprofil der Karte, auch Sieb, Wurmkiste und die Erbanlagen der Handelssorten (BP-036.04).
                 if spec in e:  # ↳ Prüft die Bedingung spec in e
                     lines.extend([' · '.join(str(a)+' = '+str(b) for a,b in e[spec].items()),''])  # ↳ Ruft lines.extend auf.
             def refs(ids):  # ↳ Definiert die Funktion refs
@@ -207,7 +207,10 @@ def main():  # ↳ Definiert die Funktion main
               'Nur import --altkuehlung mit eigenem --input und neuem --out verwenden.')  # ↳ Die eingebetteten Daten bleiben vollständig ausgeschlossen.
     if a.mode in ('build','check'):  # ↳ Prüft die Bedingung a.mode in ('build','check')
         check(a.input==SRC,'Nur der eingebettete Stand erzeugt verbindliche Kataloge.')  # ↳ Prüft die Voraussetzung a.input==SRC,'Nur der eingebettete Stand…
-        documents(trial(),a.mode=='build');return  # ↳ Ruft documents auf.
+        documents(trial(),a.mode=='build')  # ↳ Prüft zuerst alle Kataloge gegen den eingebetteten Spielstand.
+        flags=[] if a.mode=='build' else ['--check']  # ↳ Im Prüfmodus darf auch die Tabelle unverändert bleiben.
+        subprocess.run(['dotnet',str(DLL),'--ressourcen',*flags],cwd=ROOT,check=True)  # ↳ Erzeugt oder vergleicht dieselben Einträge wie im Hofatlas.
+        return  # ↳ Beendet den Vergleich ohne Import oder Bearbeitung.
     pack=source(a.input)  # ↳ Setzt pack auf source(a.input)
     if a.altkuehlung:upgrade_cooling(pack)  # ↳ Erst nach der regulären Paketprüfung und vor dem unveränderten Kerntest ergänzen.
     if a.mode=='compare':  # ↳ Prüft die Bedingung a.mode=='compare'

@@ -88,10 +88,37 @@ jobs:
           $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
           pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
           if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
-      - name: An den Release hängen
+      - name: Windows-Anhänge prüfen oder erstmals hochladen
         shell: pwsh
         run: |
-          $name=Split-Path $env:ZIP -Leaf
-          $h=(Get-FileHash -LiteralPath $env:ZIP -Algorithm SHA256).Hash.ToLower()
-          [IO.File]::WriteAllText("$env:GITHUB_WORKSPACE/SHA256SUMS.txt", "$h  $name`n")
-          gh release upload $env:TAG $env:ZIP "$env:GITHUB_WORKSPACE/SHA256SUMS.txt" --clobber --repo $env:GITHUB_REPOSITORY
+          $ErrorActionPreference='Stop'  # ↳ Ein nicht lesbarer Beleg darf keinen Upload auslösen.
+          $name=Split-Path $env:ZIP -Leaf  # ↳ Verwendet genau den geprüften Archivnamen.
+          if ($env:TAG -notmatch '^release-(\d+(?:\.\d+){3})$') { throw 'Unerwarteter Release-Tag' }  # ↳ Nur vierteilige Versionen sind als Paketziele zulässig.
+          $version=$Matches[1]  # ↳ Hält die Version vor weiteren Mustertests fest.
+          if ($name -cne "Bloom-Prosper-$version-Windows-x64.zip") { throw 'Paketname und Tag weichen ab' }  # ↳ Kein Ablageort für eine fremde Fassung.
+          $report="src/docs/Weitental2/Freigaben/Windows-$version.txt"  # ↳ Nur das Protokoll des ausgecheckten Tags kann ein bereits geprüftes Paket binden.
+          $proof=$null  # ↳ Vor der ersten Abnahme gibt es noch keine festgeschriebene Summe.
+          if (Test-Path -LiteralPath $report) {  # ↳ Erlaubt genau einen unveränderten Einzelbeleg.
+            $rows=@(Get-Content -LiteralPath $report | Where-Object { $_ -cmatch '^SHA256 ' })  # ↳ Mehrdeutige Einträge werden zurückgewiesen.
+            if ($rows.Count -ne 1 -or $rows[0] -cnotmatch ('^SHA256 ([0-9a-f]{64}) '+[regex]::Escape($name)+'$')) { throw 'Paketnachweis prüfen' }  # ↳ Die Summe gehört zur selben Datei.
+            $proof=$Matches[1]  # ↳ Hält die geprüfte Prüfsumme als verbindliche Referenz fest.
+          }  # ↳ Ende der lokalen Belegprüfung.
+          $release=gh release view $env:TAG --json assets,tagName --repo $env:GITHUB_REPOSITORY | ConvertFrom-Json  # ↳ Liest den aktuellen Bestand vor jeder Änderung.
+          if ($LASTEXITCODE -ne 0 -or $release.tagName -cne $env:TAG -or $null -eq $release.assets) { throw 'Release nicht lesbar' }  # ↳ Ein Abfragefehler gilt nie als leere Freigabe.
+          $files=@($release.assets | Where-Object { $_.name -in $name,'SHA256SUMS.txt' })  # ↳ Beachtet auch einen abgebrochenen früheren Upload.
+          if ($files.Count -gt 0) {  # ↳ Ein vorhandenes Paket bleibt unverändert, auch wenn der Neubau andere Bytes hat.
+            if ($files.Count -ne 2 -or !$proof) { throw 'Vorhandene Anhänge getrennt prüfen. Kein Ersatz.' }  # ↳ Eine Hälfte oder ein fehlender Beleg erfordert eine ausdrückliche Nachprüfung.
+            $sum=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes("$proof  $name`n"))).ToLowerInvariant()  # ↳ Prüft auch die erwarteten Bytes der Summendatei.
+            $expected=@{$name=$proof;'SHA256SUMS.txt'=$sum}  # ↳ Ordnet beiden Dateien ihre jeweilige GitHub-Prüfsumme zu.
+            foreach ($key in $expected.Keys) {  # ↳ Verlangt zwei unterschiedliche vollständige Uploads.
+              $asset=@($files | Where-Object { $_.name -ceq $key })  # ↳ Vermeidet unklare Zuordnung bei abweichender Schreibweise.
+              if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded' -or $asset[0].digest -cne "sha256:$($expected[$key])") { throw "Abweichender Anhang $key" }  # ↳ Ein Widerspruch beendet den Lauf ohne Schreibzugriff.
+            }  # ↳ Ende der Prüfung vorhandener Anhänge.
+            'Windows-Paket und Summendatei bereits geprüft. Kein Upload.'  # ↳ Kennzeichnet einen erneuten Lauf mit vorhandener Freigabe.
+          } else {  # ↳ Nur ein bisher unbestücktes Ziel darf beide Anhänge erhalten.
+            $h=(Get-FileHash -LiteralPath $env:ZIP -Algorithm SHA256).Hash.ToLowerInvariant()  # ↳ Berechnet die Summe des wirklich geprüften Neubaus.
+            if ($proof -and $proof -cne $h) { throw 'Neubau weicht vom Windows-Nachweis ab' }  # ↳ Schützt den belegten Stand auch bei gelöschten Anhängen.
+            [IO.File]::WriteAllText("$env:GITHUB_WORKSPACE/SHA256SUMS.txt", "$h  $name`n")  # ↳ Schreibt die kanonische Zeile in UTF-8 mit einfachem Zeilenende.
+            gh release upload $env:TAG $env:ZIP "$env:GITHUB_WORKSPACE/SHA256SUMS.txt" --repo $env:GITHUB_REPOSITORY  # ↳ Verzichtet auch bei zeitgleichen Läufen auf das Ersetzen fremder Uploads.
+            if ($LASTEXITCODE -ne 0) { throw 'Upload nicht vollständig' }  # ↳ Ein fehlgeschlagener Upload wird nicht als Freigabe gemeldet.
+          }  # ↳ Ende der geschützten Auslieferung.

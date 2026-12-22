@@ -2,7 +2,7 @@ using Bloom;  // ↳ Importiert Bloom
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Handelssorten aus dem Fachmarkt (BP-036.03). Jede Sorte aus sort.json mit genau einer Pflanzenkennung einer
+// Handelssorten aus dem Fachmarkt (BP-036.04). Jede Sorte aus sort.json mit genau einer Pflanzenkennung einer
 // Beetkultur ist ein eigener Saatartikel unter ihrer Kartenkennung, zum Saatpreis der Grundkultur. Die gelieferte
 // Saat liegt als eigene Linie mit festen Erbanlagen in der Saatgutbank, die Gesamtmenge bleibt im Saatlager der
 // Kultur (F.Seeds). Handelssaat ohne Sorte bleibt Linie 0. Gesät, geerntet und verkauft wird wie bei eigenen Linien.

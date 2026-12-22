@@ -45,12 +45,12 @@ public sealed record Decision(int Day,int Minute,string Action,string Native,str
 public static class DecisionNames  // ↳ Definiert die Klasse DecisionNames
 {  // ↳ Beginn von DecisionNames
     public static string Title(string action)=>action switch{  // ↳ Title liefert den passenden Fall für action
-        DemandPulse.Key=>"Tagesnachfrage",NeighbourSeason.Key=>"Nachbarbetrieb",DispatchPlanner.Key=>"Verkaufstour",  // ↳ Für DemandPulse.Key gilt "Tagesnachfrage"
+        DemandPulse.Key=>"Tagesnachfrage",MarketPulse.Key=>"Marktmeldung",NeighbourSeason.Key=>"Nachbarbetrieb",DispatchPlanner.Key=>"Verkaufstour",  // ↳ Die Marktmeldung der Börse steht neben der Tagesnachfrage.
         SiteOutlook.Key=>"Beetprognose",Reconciliation.Key=>"Aussprache",PlantTriage.Key=>"Pflanzensprechstunde",  // ↳ Für SiteOutlook.Key gilt "Beetprognose"
         SituationAdvice.Key=>"Hofrat",NeighbourBid.Key=>"Verhandlung","dynamics.outing"=>"Dorfleben","botany.route"=>"Pflegeweg",  // ↳ Für SituationAdvice.Key gilt "Hofrat"
-        "botany.nurse"=>"Beetpflege",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};  // ↳ Für "botany.nurse" gilt "Beetpflege"
+        "botany.nurse"=>"Beetpflege",FriendChat.Key=>"Plaudern",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};  // ↳ Für "botany.nurse" gilt "Beetpflege", für die Gesprächszeile „Plaudern“
     public static string Kind(string action,string kind)=>action switch{  // ↳ Kind liefert den passenden Fall für action
-        DispatchPlanner.Key=>DispatchPlanner.GoalName(kind),SiteOutlook.Key=>SiteOutlook.Name(kind),  // ↳ Für DispatchPlanner.Key gilt DispatchPlanner.GoalName(kind)
+        DispatchPlanner.Key=>DispatchPlanner.GoalName(kind),SiteOutlook.Key=>SiteOutlook.Name(kind),MarketPulse.Key=>MarketPulse.Name(kind),  // ↳ Arten der Marktmeldung mit Namen.
         PlantTriage.Key=>PlantTriage.Name(kind),SituationAdvice.Key=>SituationAdvice.Name(kind),_=>kind};  // ↳ Für PlantTriage.Key gilt PlantTriage.Name(kind)
     public static string Source(Decision d)=>d.Changed?"Eigene Wahl":d.Source is ReplyKind.Local or ReplyKind.Cached?"Lokales Modell":"Kernregel";  // ↳ Source liefert je nach d.Changed entweder "Eigene Wahl" oder d.Source is…
 }  // ↳ Ende von DecisionNames
@@ -86,6 +86,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             S.Intelligence.Demand=demand with{Final=true};  // ↳ Behält Ware und Begründung der Kernregel bei
         else if(action==NeighbourSeason.Key&&Planner is {Plan:{Final:false} plan} farm&&plan.Sown==F.Day&&plan.Crop==choice)  // ↳ Prüft die noch offene Aussaat des heutigen Betriebs
             farm.Plan=plan with{Final=true};  // ↳ Behält Kultur, Menge und Liefertermin der Kernregel bei
+        else if(action==MarketPulse.Key&&FinalizeMarket(choice)){}  // ↳ Die Marktmeldung der Kernregel bleibt für morgen bestehen
         else return false;  // ↳ Andere oder bereits abgeschlossene Entscheidungen bleiben unangetastet
         Revision++;  // ↳ Kennzeichnet die geänderte Abschlussmarkierung für den Spielstand
         return true;  // ↳ Der Tagesentscheid bleibt auch nach dem Laden abgeschlossen
@@ -115,7 +116,8 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         foreach(var spec in catalog.Daily){  // ↳ Verarbeitet jedes spec aus catalog.Daily
             if(world.Policy(spec.Module) is not {Mode:Assistance.Autonomous,CanOrder:true})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls world.Policy(spec.Module) is not…
             var ticket=Prepare(new(spec.Id,0));  // ↳ Initialisiert ticket mit Prepare(new(spec.Id,0))
-            if(ticket is {Available:true,State.Settled:false})Commit(ticket,ticket.Selected);  // ↳ Ruft Commit auf, falls ticket is {Available:true,State…
+            if(ticket is not {Available:true,State.Settled:false}||!Commit(ticket,ticket.Selected).Ok)continue;  // ↳ Nur einen tatsächlich übernommenen Morgenplan nachprüfen.
+            if(spec.Id==VillageDay.Key&&ticket.State.Options.Count>1)world.OfferVillageReview();  // ↳ Nur die automatische Dorfwahl mit Alternativen bleibt für eine Rückfrage offen.
         }  // ↳ Ende von Schleife über catalog.Daily
     }  // ↳ Ende von Dawn
     // Later the client may ask a local model once per decision and day, while the game goes on.
@@ -123,6 +125,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         foreach(var spec in catalog.Daily){  // ↳ Verarbeitet jedes spec aus catalog.Daily
             if(world.Policy(spec.Module) is not {Mode:Assistance.Autonomous,CanOrder:true,Permission:Authority.Dispatch}||  // ↳ Wechselt zum nächsten Durchlauf, falls world.Policy(spec.Module) is not…
                 consulted.Contains((world.F.Day,spec.Id)))continue;  // ↳ Sucht (world.F.Day,spec.Id) in consulted
+            if(spec.Id==VillageDay.Key&&!world.VillagePending)continue;  // ↳ Manuelle, ältere und bereits angefragte Dorfpläne auch nach dem Laden schützen.
             consulted.Add((world.F.Day,spec.Id));  // ↳ Ergänzt (world.F.Day,spec.Id) in consulted
             var ticket=Prepare(new(spec.Id,0));  // ↳ Initialisiert ticket mit Prepare(new(spec.Id,0))
             if(ticket is not {Available:true,State.Settled:true,State.Options.Count:>1})continue;  // ↳ Fragt nur bei bestehender Entscheidung mit Alternativen nach
@@ -138,7 +141,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         if(!status.Ok)return status;  // ↳ Fremde und veraltete Antworten bleiben wirkungslos
         if(answer.FromModel)return Commit(ticket,ticket.Selected);  // ↳ Nur eine geprüfte Modellwahl durchläuft erneut den Fachbefehl
         if(answer.Kind is not (ReplyKind.TimedOut or ReplyKind.Error or ReplyKind.Invalid)||  // ↳ Ein ausgeschaltetes oder gar nicht angefragtes Modell schließt nichts ab
-            ticket.Spec.Id is not (DemandPulse.Key or NeighbourSeason.Key))return status;  // ↳ Der Dorfplan hat keine dauerhafte Abschlussmarkierung
+            ticket.Spec.Id is not (DemandPulse.Key or NeighbourSeason.Key or MarketPulse.Key))return status;  // ↳ Der Dorfplan hat keine dauerhafte Abschlussmarkierung
         if(!world.FinalizeDaily(ticket.Spec.Id,ticket.State.Native))return Result.No("Die Tagesentscheidung hat sich geändert.");  // ↳ Markiert nur den bereits bestehenden Kernentscheid
         ticket.Consumed=true;  // ↳ Sperrt den abgeschlossenen Auftrag gegen Wiederholung
         valid.Remove(ticket.Code);  // ↳ Entfernt den Auftrag aus den gültigen Anfragen

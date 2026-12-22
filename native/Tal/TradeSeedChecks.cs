@@ -2,7 +2,7 @@ using Godot;  // ↳ Importiert Godot
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Handelssorten im Spiel (BP-036.03): Zwei gekaufte Sorten kommen in die Saatgutbank und gelten für die nächste
+// Handelssorten im Spiel (BP-036.04): Zwei gekaufte Sorten kommen in die Saatgutbank und gelten für die nächste
 // Aussaat. Die Kulturwahl zeigt die Tomate mit ihrer Sorte, die Sortenseite nennt die Grenzen bei Name, Auslese
 // und Kreuzung, ohne den Hof zu verändern. Danach nennen Saatplan und Beetinspektor die gesäte Sorte.
 public partial class Main  // ↳ Ergänzt die Klasse Main

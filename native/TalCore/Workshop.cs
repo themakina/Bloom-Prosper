@@ -21,17 +21,29 @@ public sealed class Workshop  // ↳ Definiert die Klasse Workshop
 // Rest einer Sorte im Topf: Rezept, Güte der Rohware und gesparte Milliliter.
 public sealed class PotRest{public string K="";public int Q,Ml;}  // ↳ Wird beim Restglas wieder abgezogen.
 
+public sealed record PotLoss(Site Kitchen,int Ml,int Full,string Contents,string Details)  // ↳ Hält die betroffene Küche und alle Restmengen ohne Verweis auf veränderliche Töpfe fest.
+{  // ↳ Beide Abbauwege zeigen denselben Warenverlust.
+    public string Warning=>$"{Ml} ml Topfrest gehen verloren";  // ↳ Auch eine Teilfüllung hat einen Wert für die nächste Charge.
+    public string Yield=>Full switch{0=>"Noch kein volles Restglas",1=>"Reicht für 1 Restglas",_=>$"Reicht für {Full} Restgläser"};  // ↳ Nur einzeln ausreichende Mengen zählen.
+}  // ↳ Die Vorschau ist kein Teil des Spielstands.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int PotWater = 2;  // ↳ Initialisiert PotWater mit 2
     public Workshop? Stove(int id) => S.Workshops.Find(k => k.Id==id);  // ↳ Stove liefert S.Workshops.Find(k => k.Id==id)
+    public PotLoss? KitchenLoss(int id){  // ↳ Vergleicht vor der Freigabe auch bei gleicher Summe die einzelnen Rezepte und Güten.
+        if(By(id) is not {Kind:"kitchen",Owner:0} kitchen||Stove(id)?.Rest is not {Count:>0} rest)return null;  // ↳ Leere Küchen bleiben ohne weitere Bedingung abbaubar.
+        var items=rest.OrderBy(r=>r.K,StringComparer.Ordinal).ThenBy(r=>r.Q).ToArray();  // ↳ Die Reihenfolge der Töpfe selbst spielt keine Rolle.
+        string contents=string.Join("|",items.Select(r=>$"{r.K}:{r.Q}:{r.Ml}"));  // ↳ Interne Schlüssel trennen auch gleich benannte Rezeptvarianten.
+        string details=string.Join(" · ",items.Select(r=>$"{Content.Goods[r.K].Name} {Content.Quality[r.Q]} {r.Ml} ml"));  // ↳ Für die Anzeige gelten die Namen aus der Küche.
+        return new(kitchen,items.Sum(r=>r.Ml),items.Count(r=>r.Ml>=RestNeed(r.K)),contents,details);  // ↳ Keine Mischung zwischen verschiedenen Güten oder Rezepten.
+    }  // ↳ Die Abfrage entnimmt weder Wasser noch Ware.
     public Batch? Pot(int id) => F.Kitchen.Find(k => k.Id==id);  // ↳ Pot liefert F.Kitchen.Find(k => k.Id==id)
 
     public int FreeIngredient(string key,int grade) =>  // ↳ FreeIngredient liefert AvailableStock(key,grade)
         AvailableStock(key,grade);  // ↳ Ruft AvailableStock auf
 
     public bool IngredientHeld(string key,int grade) =>  // ↳ IngredientHeld liefert ob es einen Treffer in Player.Jobs gibt
-        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&j.Units<RestUnits&&Valley.Content.Goods.TryGetValue(j.K,out var g)&&g.Input==key||j.Tool=="snack"&&j.K==key));  // ↳ Restgläser und Bürstgänge binden keine Rohware.
+        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&j.Units<RestUnits&&Valley.Content.Goods.TryGetValue(j.K,out var g)&&g.Input==key||j.Tool=="snack"&&j.K==key||Pasture.Uses(j.Tool)==key));  // ↳ Restgläser und Bürstgänge binden keine Rohware; vorgemerktes Spinnen und Käsen sperrt Wolle oder Milch dieser Güte.
 
     public Result Prepare(int id,string recipe,int grade)  // ↳ Definiert Prepare mit Rückgabetyp Result
     {  // ↳ Beginn von Prepare
@@ -39,7 +51,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(check.Block!="")return No(check.Block);  // ↳ Ruft No mit check.Block auf, falls check.Block!=""
         var site=By(id)!;  // ↳ Initialisiert site mit By(id)!
         var g=Content.Goods[recipe];  // ↳ Initialisiert g mit Content.Goods[recipe]
-        bool funnel=FunnelReady(recipe);  // ↳ Mit eigenem Einmachtrichter füllt die Figur Gläser damit ab.
+        bool funnel=BatchWater(FunnelReady(recipe),check.Water)>PotWater;  // ↳ Bei zu wenig Spülwasser entfällt der zusätzliche Gang zum Brunnen.
         if(S.Water.Can<PotWater+(funnel?RinseWater:0))Player.Jobs.Add(new("fill",Well.Door,Well.Id));  // ↳ Holt Wasser für Wasserbad und Spülen des Trichters.
         Player.Jobs.Add(new("cook",site.Door,id,recipe,grade,funnel?FunnelUnits:0));  // ↳ Die Kennung im Auftrag merkt sich den Trichter.
         return Yes($"{g.Name} vorgemerkt. Zutaten und Kosten fallen am Herd an.");  // ↳ Ruft Yes auf
@@ -61,6 +73,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Stove(j.Id) is not {} w||By(j.Id) is not {Kind:"kitchen",Owner:0} site||  // ↳ Liefert false, falls Stove(j.Id) is not {} w||By(j.Id) is not…
             site.Door!=j.Goal||j.Buyer!=0||!Valley.Content.Recipe(j.K)&&!BottleJob(j)||j.Q is <0 or >2)return false;  // ↳ Rezept oder Flaschenbürsten in eigener Küche.
         if(BottleJob(j))return ValidBottles(j);  // ↳ Bürsten braucht weder Herd noch Rohware.
+        if(j.Tool=="cook"&&!RecipeOpen(j.K))return false;  // ↳ Ein Hausrezept lässt sich erst ab seiner Küchenstufe ansetzen. Fertige Gläser holt man immer ab.
         if(j.Tool=="jar")return w.Ready.ContainsKey(j.Units)&&Pot(j.Units) is {Left:0} b&&b.K==j.K&&j.Q==b.Q;  // ↳ Auch ein Glas auf der Abkühlfläche steht in Ready.
         var g=Valley.Content.Goods[j.K];  // ↳ Initialisiert g mit Valley.Content.Goods[j.K]
         return j.Tool=="cook"&&MissingPackage(j.K)==null&&j.Units is >=0 and <=RestUnits&&(j.Units==0||FunnelReady(j.K))&&  // ↳ Trichter und Restglas nur mit eigenem, passendem Trichter.
@@ -77,7 +90,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var g=Valley.Content.Goods[j.K];  // ↳ Initialisiert g mit Valley.Content.Goods[j.K]
             bool rest=j.Units==RestUnits;  // ↳ Ein Restglas kommt aus dem Topfrest.
             if(S.Water.Can<PotWater+(rest?RinseWater:0))return No("Es fehlt Wasser in der Kanne.");  // ↳ Ein Restglas braucht auch Spülwasser.
-            bool funnel=j.Units>0&&S.Water.Can>=PotWater+RinseWater;  // ↳ Ohne Spülwasser füllt die Figur ohne Trichter ab.
+            bool funnel=BatchWater(j.Units>0,S.Water.Can)>PotWater;  // ↳ Ohne Spülwasser füllt die Figur ohne Trichter ab.
             bool lift=w.Batches.Count>=Workshop.Slots;  // ↳ Am vollen Herd setzt der Glasheber ein fertiges Glas ab.
             var plan=g.RequiresContainer&&!rest?ForecastBatch(j.K,j.Q):null;  // ↳ Herkunft und Sortenvorteil nur bei frischer Ware.
             var inputs=rest?null:Ingredients(g.Input,j.Q,g.Count);  // ↳ Ein Restglas hat keine eigenen Chargen.
@@ -136,7 +149,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Schleife über w.Batches.ToArray()
             lost+=SpoilBoard(w,jobs);  // ↳ Dasselbe gilt auf der Abkühlfläche.
         }  // ↳ Ende von Schleife über S.Workshops
-        if(lost>0)report.Log.Events.Add($"In den Küchen sind {lost} Gläser verdorben.");  // ↳ Ergänzt $"In den Küchen sind {lost}… in report.Log.Events, falls lost>0
+        if(lost>0)report.Log.Events.Add(lost==1?"In den Küchen ist 1 Glas verdorben.":$"In den Küchen sind {lost} Gläser verdorben.");  // ↳ Meldet verdorbene Gläser mit passender Einzahl (BP-105.06).
         BottlesBack(report);  // ↳ Leere Saftflaschen vom Vortag kommen in die Leergutkiste.
         return lost;  // ↳ Liefert lost
     }  // ↳ Ende von FinishKitchen
@@ -156,7 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(int id in k.Batches){  // ↳ Verarbeitet jedes id aus k.Batches
                 Check(id>0&&id<farm.Next&&ids.Add(id)&&jobs.ContainsKey(id));  // ↳ Prüft id>0&&id<farm.Next&&ids.Add(id…
                 Batch b=jobs[id];jobs.Remove(id);  // ↳ Initialisiert b mit jobs[id]
-                Check(Valley.Content.Recipe(b.K)&&b.Q is >=0 and <=2);  // ↳ Prüft Valley.Content.Recipe(b.K)&&b.Q…
+                Check(Valley.Content.Recipe(b.K)&&b.Q is >=0 and <=2&&SkillBook.Knows(s.Skills,b.K));  // ↳ Bekanntes Rezept, gültige Güte, ein Hausrezept nur mit seiner Küchenstufe.
                 int nights=Valley.Content.Goods[b.K].Nights;  // ↳ Initialisiert nights mit Valley.Content.Goods[b.K].Nights
                 Check(b.Left>=0&&b.Left<=nights);  // ↳ Prüft b.Left>=0&&b.Left<=nights
                 if(b.Left==0){  // ↳ Führt den Zweig aus, wenn b.Left==0

@@ -25,6 +25,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A plain walk is not work. A direct action at an object replaces it.
     bool Strolling=>Player.Jobs.Count>0&&Player.Jobs.TrueForAll(j=>j.Tool=="walk");  // ↳ Strolling liefert Player.Jobs.Count>0&&Player.Jobs…
 
+    // Ego-Ansicht (BP-100.03): Ein Schritt in Blickrichtung ersetzt nur einen reinen Laufweg, nie begonnene Arbeit.
+    public Result EgoStep(Cell goal)  // ↳ Lenkt die Hofperson in der Ego-Ansicht über denselben Gehbefehl wie „Hingehen“.
+    {  // ↳ Beginn von EgoStep
+        if(Player.Jobs.Count>0&&!Strolling)return No("Erst den laufenden Auftrag abschließen.");  // ↳ Aufträge mit Arbeit, Ware oder Geld bleiben unangetastet.
+        if(Player.Jobs.Count==1&&Player.Jobs[0].Goal==goal)return Yes("");  // ↳ Dasselbe Ziel erneut zu setzen ändert weder Weg noch Revision.
+        var kept=Player.Jobs.ToArray();  // ↳ Merkt sich den bisherigen Laufweg für eine Ablehnung.
+        Player.Jobs.Clear();  // ↳ Der neue Schritt ersetzt den alten Laufweg vollständig.
+        var result=Order("walk",goal);  // ↳ Dieselbe Prüfung auf Region, freien Platz und Besuch wie beim Gehbefehl.
+        if(!result.Ok){Player.Jobs.AddRange(kept);return result;}  // ↳ Ein blockiertes Feld lässt den vorigen Weg unverändert weiterlaufen.
+        if(kept.Length>0){Player.Road.Clear();Player.Work=0;Revision++;}  // ↳ Wie bei einem Handgriff endet nur der begonnene Fußschritt, der Rest des alten Wegs entfällt.
+        return result;  // ↳ Meldet den angenommenen Gehbefehl.
+    }  // ↳ Ende von EgoStep
+
     public IReadOnlyList<WorldAction> ActionsAt(int site,string seed="",int density=0)  // ↳ Definiert ActionsAt mit Rückgabetyp IReadOnlyList<WorldAction>
     {  // ↳ Beginn von ActionsAt
         if(By(site) is not {} b)return [];  // ↳ Liefert [], falls By(site) is not {} b
@@ -104,7 +117,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung job.Tool=="fill"
             do{  // ↳ Durchläuft den Block mindestens einmal
             if(well>0&&can<need&&job.Tool is "water" or "roots"){  // ↳ Führt den Zweig aus, wenn well>0&&can<need&&job.Tool is "water" or…
-                Walk(Well.Door);seconds+=Duration("fill");  // ↳ Ruft Walk mit Well.Door auf
+                Walk(HoseServes(Player,job)?job.Goal:Well.Door);seconds+=Duration("fill");  // ↳ Füllt am Brunnen, mit Schlauchwagen am Beet (BP-042.09).
                 decimal drawn=Math.Min(well,S.Water.LitresPerCan-can);can+=drawn;well-=drawn;  // ↳ Initialisiert drawn mit den kleineren Wert aus (well,S.Water.LitresPerCan-can)
             }  // ↳ Ende von Bedingung well>0&&can<need&&job.Tool is…
             Walk(job.Goal);  // ↳ Ruft Walk mit job.Goal auf
@@ -125,6 +138,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Owner==0){  // ↳ Führt den Zweig aus, wenn b.Owner==0
             if(b.Grows&&F.Find(b.Id) is {} bed){  // ↳ Führt den Zweig aus, wenn b.Grows&&F.Find(b.Id) is {} bed
                 foreach(var handle in BedHandles(b,bed,seed,density))yield return handle;  // ↳ Verarbeitet jedes handle aus BedHandles(b,bed,seed,density)
+                if(b.Kind=="glass")foreach(var handle in GlassHandles(b))yield return handle;  // ↳ Danach Lüftung, Fensteröffner und Schattierung (BP-045.06/07).
             }else if(b.Kind=="apple"&&Fruit(b.Id) is {} tree){  // ↳ Ende von Bedingung b.Grows&&F.Find(b.Id) is {} bed
                 yield return new("pick",Label("pick"),()=>Order("pick",b.At),()=>$"+{tree.Fruit} {FruitOn(tree).Plural}"){  // ↳ Gibt new("pick",Label("pick"),()=>Order("pick"… als nächsten Wert aus
                     Guard=()=>tree.Fruit>0?Room(tree.Fruit):null,Lead=true};  // ↳ Setzt Guard auf ()=>tree.Fruit>0?Room(tree.Fruit):null
@@ -154,11 +168,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 yield return new("hen_water",Label("hen_water"),()=>Poultry(b.Id,"water"),  // ↳ Gibt new("hen_water",Label("hen_water"),()… als nächsten Wert aus
                     ()=>"Die Tränke reicht danach für heute."){Lead=true};  // ↳ Übergibt ()=>"Die Tränke reicht danach für heute."
                 yield return new("hen_care",Label("hen_care"),()=>Poultry(b.Id,"care"),  // ↳ Gibt new("hen_care",Label("hen_care"),()… als nächsten Wert aus
-                    ()=>$"Wohlbefinden {flock.Joy} → {Math.Min(100,flock.Joy+8)} %");  // ↳ Übergibt ()=>$"Wohlbefinden {flock.Joy} → {Math.Min…
+                    ()=>$"Wohlbefinden {flock.Joy} → {Math.Min(100,flock.Joy+CareJoy(true))} %");  // ↳ Die Vorschau nennt denselben Wert wie die eigene Pflege, mit oder ohne Ruhige Hand.
             }else if(b.Kind=="kitchen"&&Stove(b.Id) is {} stove){  // ↳ Ende von Bedingung b.Kind=="coop"&&S.Flocks.Find(f…
                 int batch=stove.Ready.Count>0?stove.Ready.Keys.Min():0;  // ↳ Initialisiert batch mit je nach stove.Ready.Count>0 entweder stove.Ready.Keys… oder 0
                 yield return new("jar",Label("jar"),()=>FetchJar(b.Id,batch),  // ↳ Gibt new("jar",Label("jar"),()=>FetchJar(b.Id… als nächsten Wert aus
                     ()=>$"1 × {Content.Goods[Pot(batch)!.K].Name} · haltbar ab Tag {stove.Ready[batch]}"){Lead=true};  // ↳ Übergibt ()=>$"1 × {Content.Goods[Pot(batch)!.K]…
+            }else if(b.Kind=="hive"&&Colony(b.Id) is {} colony){  // ↳ Handgriffe am Bienenstand aus Apiary.cs.
+                foreach(var handle in BeeHandles(b,colony))yield return handle;  // ↳ Dieselben Arbeiten wie im Fenster der Imkerei.
             }else if(b.Kind=="hut"){  // ↳ Ende von Bedingung b.Kind=="kitchen"&&Stove(b.Id)…
                 if(S.Windfall is {Count:>0})yield return new(SortWork,Label(SortWork),()=>Order(SortWork,b.At),()=>CanTend(SortWork,b.At).Message){Lead=true};  // ↳ Nur mit gefüllter Fallobstkiste.
                 yield return new("snack",Label("snack"),()=>Refresh("snack"),  // ↳ Gibt new("snack",Label("snack"),()=>Refresh… als nächsten Wert aus
@@ -175,6 +191,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(S.Bouquet?.Phase==BouquetPhase.Vase&&HoldsVase(b.Id))
                     yield return new("vase_collect",Label("vase_collect"),()=>CollectBouquet(b.Id),()=>"Die frischen Stiele kommen zurück ins Haus.");
             }  // ↳ Ende von Bedingung b.Kind=="terrace"
+            foreach(var handle in FittingHandles(b))yield return handle;  // ↳ Einbauten wie Kistenregal und Traufrinne an passenden eigenen Häusern (BP-021.32).
         }  // ↳ Ende von Bedingung b.Owner==0
         yield return new("walk","Hingehen",()=>Approach(b) is {} goal?Order("walk",goal):No("Kein freier Platz am Objekt."),  // ↳ Gibt new("walk","Hingehen",()=>Approach(b) is… als nächsten Wert aus
             ()=>b.Entrance&&b.Solid?"Zum Eingang gehen.":"Direkt dorthin gehen."){  // ↳ Übergibt ()=>b.Entrance&&b.Solid?"Zum Eingang gehen…
@@ -191,6 +208,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     ()=>(pattern.Plants==1?"1 Platz":$"{pattern.Plants} Plätze")+$" · reif nach {good.Days} Tagen"){  // ↳ Übergibt ()=>(pattern.Plants==1?"1…
                     Needs=source.Line>0?$"{pattern.Portions} × {source.Name}":$"{pattern.Portions} × Saat",Lead=true};  // ↳ Setzt Needs auf je nach source.Line>0 entweder $"{pattern… oder $"{pattern…
             }  // ↳ Ende von Bedingung Content.Crop(seed)&&Planting…
+            if(b.Kind=="bed"&&SoilProbeCrop(b.Id,seed) is {} probe)  // ↳ Freilandbeet mit gewählter oder geplanter Kultur (BP-103.15).
+                yield return new("soil_probe",Label("soil_probe"),()=>Order("soil_probe",b.At,probe.Crop),()=>SoilProbeEffect(b.Id,probe));  // ↳ Misst in der Saattiefe dieser Kultur.
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung bed.Crop==""
         string name=Content.Goods[bed.Crop].Name;  // ↳ Initialisiert name mit Content.Goods[bed.Crop].Name
@@ -241,6 +260,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string RestEffect()=>$"Müdigkeit −{Percent(Math.Min(S.Body.Fatigue,PauseRelief))} % nach {PauseMinutes} Minuten";  // ↳ Die gleiche Erholung gilt am Tisch und auf der Wiese.
     static int PauseNumber(Site table,int? chosen)=>chosen??(table.ChairColours.SecondChair==true?2:1);  // ↳ Aufträge ohne Einzelwahl verwenden weiter den gespeicherten Lieblingsplatz.
     Cell? PauseDoor(Site table,int number){  // ↳ Ein Auftrag behält seine Tischkennung, aber der Weg endet am tatsächlichen Standort.
+        if(table.ChairColours.InStore(number))return null;  // ↳ Eine gespeicherte Vorliebe ersetzt keinen Sitzplatz.
         if(table.ChairColours.Garden(number) is not int id)return table.Door;  // ↳ Auch ältere, fest am Tisch stehende Stühle behalten ihren Zugang.
         var place=FurnitureLocation(table,number);  // ↳ Eine fehlende Verknüpfung darf den Weg nicht still an die Terrasse umleiten.
         if(place is not {Kind:"chair",Owner:0,Pivot:not null}||place.Id!=id||FurnitureOwner(id) is not {} owner||  // ↳ Prüft beide Richtungen der Zuordnung.
@@ -256,7 +276,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? PauseHereBlock(Site seat,int number,out Cell door){  // ↳ Übergibt nur den in diesem Aufruf geprüften Zugang.
         door=default;  // ↳ Bei Ablehnung entsteht kein Auftrag.
         if(seat is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(seat.Id),seat))return "Wähle deine Gartenterrasse.";  // ↳ Eine alte Objektkarte darf nicht den nächsten Tisch auswählen.
-        if(number is not (1 or 2))return "Klicke auf einen Stuhl.";  // ↳ Der Schirm hat keinen Sitzplatz.
+        if(number is not (1 or 2))return "Klicke auf einen Stuhl.";  // ↳ Nur ein Stuhl kann eine Pause aufnehmen.
+        if(seat.ChairColours.InStore(number))return "Stelle den Stuhl über die Hofsuche wieder auf.";  // ↳ Der Schirm hat keinen Sitzplatz.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Erst die aktuelle Arbeit beenden.";  // ↳ Ein anderer Weg wird nicht stillschweigend abgebrochen.
         if(F.Weather is "rain" or "snow")return F.Weather=="rain"?"Bei Regen bleibt der Sitzplatz nass.":"Bei Schnee bleibt der Sitzplatz frei.";  // ↳ Nur trockenes Wetter erlaubt die Pause.
         if(S.Body.Fatigue<1)return "Du bist ausgeruht.";  // ↳ Die Erholung setzt Müdigkeit voraus.

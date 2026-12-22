@@ -5,7 +5,7 @@ public static class PlantGuidance  // ↳ Definiert die Klasse PlantGuidance
 {  // ↳ Beginn von PlantGuidance
     static readonly (Injury Cause,string Name,string Aid)[] symptoms=[  // ↳ Initialisiert symptoms mit [ (Injury.Drought,"Trockenstress","Mit der…
         (Injury.Drought,"Trockenstress","Mit der Kanne bis zum Mindestwert gießen. Eine trockene Pflanze wächst heute nicht."),  // ↳ Ergänzt das Feld symptoms
-        (Injury.Frost,"Kälte","Wärmeliebende Arten später oder unter Glas säen."),  // ↳ Ergänzt das Feld symptoms
+        (Injury.Frost,"Kälte","Wärmeliebende Arten erst bei warmem Boden in Saattiefe oder unter Glas säen."),  // ↳ Gilt für kalte Luft und für kalte Saattiefe (BP-103.15).
         (Injury.Heat,"Hitze","Mehr Schatten für kühle Kulturen wählen und den Wasservorrat sichern."),  // ↳ Ergänzt das Feld symptoms
         (Injury.Salt,"Erhöhte Salzfracht","Im Wasserbuch die Wurzelzone prüfen und mineralarmes Wasser mischen."),  // ↳ Ergänzt das Feld symptoms
         (Injury.Insects,"Fraßspuren","Schädlinge ablesen und Unkraut entfernen."),  // ↳ Ergänzt das Feld symptoms

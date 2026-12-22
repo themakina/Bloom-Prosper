@@ -9,7 +9,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     {  // ↳ Beginn von JarIcon
         float s=size/100;  // ↳ Initialisiert s mit size/100
         Color red=new(key switch{"broth"=>"b57223","aspic"=>"557977","sauce"=>"c44623","peasoup"=>"779a35","beanjar"=>"487d3c","zucjar"=>"b9a03b",  // ↳ Initialisiert red mit eine neue Instanz mit (key switch{"broth"=>"b57223","aspic"…
-            "paprikaspice"=>"b8481e","chiliflakes"=>"a3261c",_=>"932046"});  // ↳ Paprikagewürz ziegelrot, Chiliflocken tiefrot.
+            "paprikaspice"=>"b8481e","chiliflakes"=>"a3261c","auberjar"=>"5c2f4f",  // ↳ Paprikagewürz ziegelrot, Chiliflocken tiefrot, eingelegte Auberginen dunkelviolett.
+            "pesto"=>"4f7a2a","kalejar"=>"3c5a2a","brocsoup"=>"7a9a3a","celerysalad"=>"cdbf7a","garlicjar"=>"d9cfa6",_=>"932046"});  // ↳ Grün für Pesto, Grünkohl und Brokkolisuppe, Hell für Sellerie und Knoblauch.
         void Part(float a,float b,float w,float h,string html,int corners=8)=>  // ↳ Definiert die lokale Funktion Part
             Box(x+a*s,y+b*s,w*s,h*s,new Color(html),Math.Max(1,(int)(s*corners)));  // ↳ Ruft Box auf
         if(Valley.Library.Recipes.TryGetValue(key,out var product))red=new(product.Cooking!.Color);  // ↳ Setzt red auf eine neue Instanz mit (product.Cooking!.Color), falls Valley.Library.Recipes.TryGetValue(key…
@@ -85,7 +86,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(can)Button(x,y+156,198,39,"Ansetzen",()=>{  // ↳ Bietet „Ansetzen“ als Aktion an, falls can
                     if(App.Act(V.Prepare(kitchen.Id,key,quality)))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Prepare(kitchen.Id,key,quality…
                 },false,true,false,17,"Kochen "+key+" "+q);  // ↳ Ende von anonyme Funktion
-                else Button(x,y+156,198,39,quote?.NeedPurchase==true?"Gebinde prüfen":enough?"Grund prüfen":"Zutat prüfen",()=>{  // ↳ Führt den Alternativzweig aus
+                else Button(x,y+156,198,39,!V.RecipeOpen(key)?$"Ab Küche Stufe {SkillBook.RecipeLock(key)!.Level}":quote?.NeedPurchase==true?"Gebinde prüfen":enough?"Grund prüfen":"Zutat prüfen",()=>{  // ↳ Ein Hausrezept nennt seine Küchenstufe (BP-070.08), sonst der bisherige Grund.
                     checkedRecipe=key;checkedGrade=quality;  // ↳ Setzt checkedRecipe auf key
                 },size:17,control:"Sperre "+key+" "+q,advice:check.Block);  // ↳ Ende von anonyme Funktion
             }  // ↳ Ende von Zählschleife

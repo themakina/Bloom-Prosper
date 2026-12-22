@@ -6,6 +6,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu.
 // Abkühlfläche, Topfreste oder Leergutkiste dieser Küche mit der jeweils nächsten Handlung.
 public partial class Hud  // ↳ Ergänzt das Küchenfenster um das Abfüllen.
 {  // ↳ Beginn von FillingWindow
+    int restPage;  // ↳ Seitennummer der Topfreste beim aktuellen Küchenbesuch.
     bool showFilling;  // ↳ Zeigt statt der Rezepte das Zubehör der Küche.
 
     void FillingWindow(Site kitchen){  // ↳ Drei Karten nebeneinander, je eine für Glasheber, Einmachtrichter und Flaschenbürste.
@@ -62,11 +63,14 @@ public partial class Hud  // ↳ Ergänzt das Küchenfenster um das Abfüllen.
     // BP-070.05: Ein voller Topfrest ergibt ein Restglas ohne frische Ware.
     void FunnelCard(Site kitchen,Workshop w,int x,int y){  // ↳ Zeigt die Topfreste dieser Küche.
         T("Topfreste in dieser Küche",x+24,y+262,358,18,Ink,false,true);  // ↳ Überschrift der Liste.
-        var rests=w.Rest?.OrderByDescending(r=>r.Ml).ThenBy(r=>r.K,StringComparer.Ordinal).ThenBy(r=>r.Q).ToList()??[];  // ↳ Volle Reste zuerst, sonst feste Reihenfolge.
+        const int rows=3;  // ↳ Pro Seite bleiben drei Rezeptzeilen mit eigener Aktion lesbar.
+        var rests=w.Rest?.OrderByDescending(r=>r.Ml>=Valley.RestNeed(r.K)).ThenByDescending(r=>r.Ml).ThenBy(r=>r.K,StringComparer.Ordinal).ThenBy(r=>r.Q).ToList()??[];  // ↳ Erst abfüllbare Gläser, auch bei unterschiedlicher Größe der Gebinde.
+        int last=Math.Max(0,(rests.Count-1)/rows);  // ↳ Auch eine leere Liste hat eine gültige Anfangsseite.
+        restPage=Math.Clamp(restPage,0,last);  // ↳ Nach dem Abfüllen eines Glases kann die letzte Seite entfallen.
         if(rests.Count==0)Hint("Noch kein Rest. Mit Trichter bleibt je Füllung etwas im Topf. Es sammelt sich je Rezept und Güte, bis es für ein volles Glas reicht.",x+24,y+300,358,Fade,16,22);  // ↳ Erklärt den Topfrest.
         bool lead=true;  // ↳ Nur das erste mögliche Restglas ist die Haupthandlung.
-        for(int i=0;i<Math.Min(3,rests.Count);i++){  // ↳ Höchstens drei Zeilen.
-            var r=rests[i];var g=Valley.Content.Goods[r.K];int ry=y+290+i*62,need=Valley.RestNeed(r.K);  // ↳ Rest, Rezept und Bedarf für ein Glas.
+        for(int i=0;i<Math.Min(rows,rests.Count-restPage*rows);i++){  // ↳ Höchstens drei Zeilen.
+            var r=rests[restPage*rows+i];var g=Valley.Content.Goods[r.K];int ry=y+290+i*62,need=Valley.RestNeed(r.K);  // ↳ Rest, Rezept und Bedarf für ein Glas.
             Icon(r.K,x+46,ry+26,36);  // ↳ Bild des Produkts.
             T($"{g.Name}   ·   {Valley.Content.Quality[r.Q]}",x+74,ry+18,186,16,Ink,false,true);  // ↳ Rezept und Güte der Rohware.
             T($"{r.Ml} / {need} ml",x+74,ry+42,186,15,r.Ml>=need?Green:Fade);  // ↳ Füllstand gegen ein volles Glas.
@@ -77,7 +81,11 @@ public partial class Hud  // ↳ Ergänzt das Küchenfenster um das Abfüllen.
             },block==""?null:block,lead&&block=="",false,16,$"Restglas {r.K} {r.Q}","Ein volles Glas aus dem Topfrest. Ohne frische Ware und ohne Kochkosten.");  // ↳ Sperrgrund aus dem Kern.
             if(block=="")lead=false;  // ↳ Weitere Restgläser sind Nebenhandlungen.
         }  // ↳ Ende der Reste
-        if(rests.Count>3)T($"und {rests.Count-3} weitere Reste",x+24,y+484,358,15,Fade);  // ↳ Hält die Karte ruhig.
+        if(last>0){  // ↳ Jede weitere Güte oder Rezeptart bleibt erreichbar.
+            PageButton(x+24,y+474,113,42,"Zurück",()=>restPage--,blocked:restPage>0?null:"Du siehst die ersten Topfreste.",size:16,control:"Topfreste zurück");  // ↳ Blättert zur vorherigen Seite, ohne einen Auftrag zu erteilen.
+            T($"{restPage+1} / {last+1}",x+139,y+495,128,16,Ink,true);  // ↳ Aktuelle Seite und Zahl aller Seiten.
+            PageButton(x+269,y+474,113,42,"Weiter",()=>restPage++,blocked:restPage<last?null:"Du siehst die letzten Topfreste.",size:16,control:"Topfreste weiter");  // ↳ Blättert bis zum letzten vorhandenen Rest.
+        }  // ↳ Ende der Seitenwahl
         else T($"Spülwasser je Füllung {Litres(Valley.RinseWater)}",x+24,y+490,358,16,Fade);  // ↳ Was der Trichter kostet.
     }  // ↳ Ende von FunnelCard
 

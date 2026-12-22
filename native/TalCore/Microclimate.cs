@@ -55,9 +55,9 @@ public enum SoilKind { Lehm, Sand, Humus, Ton }  // ↳ Definiert die Aufzählun
 
 public readonly record struct LocalClimate(float SunHours,float DayLength,float Temperature,float GroundTemperature,  // ↳ Definiert den Datensatz LocalClimate
     float Humidity,float Evaporation,float Breeze,float Gust,float Shelter,float Slope,  // ↳ Übernimmt Humidity vom Typ float
-    bool Glass,SoilKind Ground,float Shade,float Rain,float Height,float ToLightX,float ToLightZ)  // ↳ Übernimmt Glass vom Typ bool
+    bool Glass,SoilKind Ground,float Shade,float Rain,float Height,float ToLightX,float ToLightZ,bool Bentonite=false)  // ↳ Bentonite: Sand dieses Felds mit Bentonit (BP-040.07).
 {  // ↳ Beginn von LocalClimate
-    public string SoilName=>Ground switch{SoilKind.Sand=>"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"};  // ↳ SoilName liefert den passenden Fall für Ground
+    public string SoilName=>Ground switch{SoilKind.Sand=>Bentonite?"Sand mit Bentonit":"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"};  // ↳ Behandelter Sand trägt den Zusatz „mit Bentonit“ (BP-040.07).
 }  // ↳ Ende von LocalClimate
 
 // The scene, the field inspector and the daily simulation sample one and the
@@ -103,7 +103,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 owner[i]=-1;dense[i]=Brush;  // ↳ Setzt owner[i] auf -1
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Bedingung v.Diary.Nature?.Land is {} cover
-        foreach(var table in v.S.Sites)if(table.Chairs is {Folded:true} finish)  // ↳ Auch nach Versetzen der Terrasse kann der freie Schirm vor seinem Tisch gespeichert sein.
+        foreach(var table in v.S.Sites)if(table.Chairs is {Folded:true} finish&&!finish.InStore(ChairFinish.Parasol))  // ↳ Auch nach Versetzen der Terrasse kann der freie Schirm vor seinem Tisch gespeichert sein.
             (foldedMasts??=[]).Add(finish.Garden(0)??table.Id);  // ↳ Der Stoff liegt entweder am Tisch oder auf der Wiese, nie an beiden Orten.
         var crops=v.F.Tiles.ToDictionary(t=>t.Id);  // ↳ Initialisiert crops mit v.F.Tiles.ToDictionary(t=>t.Id)
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
@@ -118,8 +118,9 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 "wood"=>6.15f,"apple"=>1.18f+(v.Fruit(site.Id)?.Stage??0)*1.19f,  // ↳ Für "wood" gilt 6.15f
                 "house"=>5.28f,"inn"=>6.72f,"hut"=>3.68f,"shed"=>3.13f,  // ↳ Für "house" gilt 5.28f
                 "glass"=>2.51f,"kitchen"=>3.36f,"coop"=>1.97f,"fence"=>1.27f,  // ↳ Für "glass" gilt 2.51f
-                "terrace"=>folded||site.ChairColours.Garden(0)!=null?.96f:Site.CanopyHeight,  // ↳ Nur der offene Schirm am Tisch behält die frühere gemeinsame Höhe.
+                "terrace"=>folded||!site.ChairColours.OnDeck(ChairFinish.Parasol)?.96f:Site.CanopyHeight,  // ↳ Nur der offene Schirm am Tisch behält die frühere gemeinsame Höhe.
                 "pump"=>1.63f,"market"=>3.05f,"stand"=>2.26f,"border"=>.85f,  // ↳ Unveränderte Höhen der übrigen Objekte.
+                Pasture.Kind=>2.42f,  // ↳ Pultdach des Offenstalls.
                 "yard"=>1.04f,"pot"=>.68f,"well"=>.94f,_=>0  // ↳ Für "yard" gilt 1.04f
             };  // ↳ Ende von Schleife über v.S.Sites
             if(site.Kind=="apple"&&v.SincePruning(site.Id) is >=0 and <6 and var after)  // ↳ Multipliziert h mit .78f+after*.036f, falls site.Kind=="apple"&&v.SincePruning(site…
@@ -268,24 +269,26 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         }  // ↳ Ende von Schleife über sunlight
         float shade=1-hours/noon.Hours;  // ↳ Initialisiert shade mit 1-hours/noon.Hours
         float flux=Flux(f.Weather);  // ↳ Anteil der Sonnenstrahlung beim heutigen Wetter, wie in der Talprognose.
-        float light=flux*hours*(glass?.87f:1f);  // ↳ Initialisiert light mit flux*hours*(glass?.87f:1f)
-        float rain=f.Weather=="rain"?4+16*Wind.Noise(seed,day,87):0;  // ↳ Initialisiert rain mit je nach f.Weather=="rain" entweder 4+16*Wind.Noise… oder 0
+        var room=glass?farm.GlassAirOf(ignore):Valley.GlassAir.Closed;  // ↳ Lüftung und Schattierung des Gewächshauses (BP-045.06/07), geschlossen ohne Gewebe alles 1.
+        float light=flux*hours*(glass?.87f*room.Light:1f);  // ↳ Glas lässt 87 % durch, ausgezogenes Gewebe nimmt den überspannten Reihen Licht.
+        float rain=RainAmount(seed,day,f.Weather);  // ↳ Tagesmenge im offenen Tal, dieselbe Rechnung wie für Regenmesser und Beete (BP-103.14).
         float breeze=wind.Speed;  // ↳ Initialisiert breeze mit wind.Speed
         float air=ValleyAir(seed,day,noon.Year,flux)  // ↳ Beginnt mit der Luft des offenen Tals, die auch die Talprognose ansagt.
             -.11f*h+1.84f*paving-1.61f*damp-2.12f*shade;  // ↳ Ergänzt Höhe, Pflaster, Wassernähe und Schatten des Felds.
         if(f.Weather=="snow")air=Min(-1,air);  // ↳ Setzt air auf Min(-1,air), falls f.Weather=="snow"
-        if(glass)air+=4.6f+light*.28f;  // ↳ Ergänzt air um 4.6f+light*.28f, falls glass
-        float humidity=Math.Clamp(61+15*damp+10*shade+24*(1-flux)-.94f*(air-13)-1.3f*breeze+(glass?9:0),22,99);  // ↳ Initialisiert humidity mit den begrenzten Wert aus (61+15*damp+10*shade+24*(1-flux)-.94f*…
+        if(glass)air+=(4.6f+light*.28f)*room.Keep;  // ↳ Glasüberschuss, offene Lüftung führt einen Teil davon ab.
+        float humidity=Math.Clamp(61+15*damp+10*shade+24*(1-flux)-.94f*(air-13)-1.3f*breeze+(glass?9*room.Damp:0),22,99);  // ↳ Feuchte aus Wasser, Schatten, Wolken, Luft und Wind, unter Glas 9 Punkte mehr, offene Lüftung nimmt sie mit.
         // During sustained precipitation the wet canopy limits drying even
         // at an exposed site. The greenhouse has its own humidity balance.
         if(!glass&&rain>0)humidity=Max(humidity,73+rain*.89f);  // ↳ Setzt humidity auf Max(humidity,73+rain*.89f), falls !glass&&rain>0
         if(!glass&&f.Weather=="mist")humidity=Max(humidity,88);  // ↳ Setzt humidity auf Max(humidity,88), falls !glass&&f.Weather=="mist"
         var soil=GroundAt(seed,p);  // ↳ Initialisiert soil mit GroundAt(seed,p)
+        bool clay=soil==SoilKind.Sand&&Clay(p.Index);  // ↳ Bentonit im Sand dieses Felds (BP-040.07).
         float ground=air*.81f+1.2f+light*.32f+1.1f*paving-1.84f*damp;  // ↳ Initialisiert ground mit air*.81f+1.2f+light*.32f+1.1f*paving-1…
         float evaporation=Math.Clamp((light*.54f+Max(0,air)*.32f+breeze*.72f)*(1.23f-humidity*.01f)  // ↳ Initialisiert evaporation mit den begrenzten Wert aus ((light*.54f+Max(0,air)*.32f+breeze*.72f)*…
-            *(soil==SoilKind.Sand?1.33f:soil==SoilKind.Ton?.73f:1)*(1+.21f*incline),0,28);
+            *(soil==SoilKind.Sand?clay?BentoniteSoil.SandFactor:1.33f:soil==SoilKind.Ton?.73f:1)*(1+.21f*incline),0,28);  // ↳ Behandelter Sand verdunstet weniger, Lehm, Humus und Ton bleiben gleich.
         return new(light,noon.Hours,air,ground,humidity,evaporation,breeze,wind.Gust,  // ↳ Liefert eine neue Instanz mit (light,noon.Hours,air,ground,humidity…
-            wind.Shelter,incline,glass,soil,Math.Clamp(shade,0,1),glass?0:rain,h,xLight,zLight);  // ↳ Übergibt wind.Shelter
+            wind.Shelter,incline,glass,soil,Math.Clamp(room.Light<1?1-(1-shade)*room.Light:shade,0,1),glass?0:rain,h,xLight,zLight,clay);  // ↳ Übergibt Windschutz, Neigung, Glas, Boden, Schatten samt ausgezogenem Gewebe, Regen, Höhe und ob Bentonit im Sand liegt.
     }  // ↳ Ende von At
 }  // ↳ Ende von ClimateGrid
 
@@ -293,6 +296,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     ClimateGrid? climate;  // ↳ Legt climate vom Typ ClimateGrid? an
     public ClimateGrid Climate=>climate!=null&&climate.Current(this)?climate:climate=new(this);  // ↳ Climate liefert je nach climate!=null&&climate… entweder climate oder climate=new(this)
+    // Das Gitter merkt sich die Wuchshöhe jedes Beets. Ernte, Aussaat und Räumen ändern sie mitten am Tag.
+    // Ohne neues Gitter rechneten Schatten und Windschutz bis Mitternacht mit der alten Höhe, ein geladener Spielstand
+    // dagegen mit der neuen. Kältestunden der Obstbäume und die Teichwärme liefen dann je nach Speicherzeitpunkt anders (BP-046.01).
+    static (string Crop,int Age)? Growth(Tile? bed)=>bed==null?null:(bed.Crop,bed.Age);  // ↳ Kultur und Alter bestimmen die Wuchshöhe im Gitter.
+    void Reshade((string Crop,int Age)? before,Tile? bed){  // ↳ Verwirft das Gitter, wenn eine Arbeit Kultur oder Alter des Beets geändert hat.
+        if(before!=Growth(bed))climate=null;  // ↳ Die nächste Abfrage baut das Gitter mit der neuen Höhe, wie nach dem Laden.
+    }  // ↳ Ende von Reshade
     // Snow cover is continuous in farm time. Use the same daily air,
     // shelter and incident sunlight as the crop model for melt.
     ClimateGrid? coverGrid;  // ↳ Legt coverGrid vom Typ ClimateGrid? an

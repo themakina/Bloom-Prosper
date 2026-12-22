@@ -282,6 +282,7 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
             }  // ↳ Ende von Bedingung seed%8==0
         }  // ↳ Ende von Zählschleife
         Check(layouts.Count==20&&shifts.SetEquals([-8,-4,0,4,8])&&sizes.SetEquals([3,6,9])&&turns.Count==4,"Größen und Richtungen des Marktviertels");  // ↳ Prüft die vollständige Streuung der 128 Startorte.
+        Proven.Mark(ContentProof.Village,"bau.inn");  // ↳ BP-115.07 · In allen 128 Orten treffen sich die vier Stammgäste mittags am Gasthof.
         Console.WriteLine($"OK Wohnviertel · 128 Orte, {layouts.Count} Kombinationen aus {shifts.Count} Marktlagen und {turns.Count} Drehungen, {sizes.Min()} bis {sizes.Max()} Wohnhäuser und zusammenhängende Wege zum Markt");  // ↳ Meldet die gemessenen Grenzen.
         static void RejectTown(Valley town){  // ↳ Fordert eine Ablehnung bei widersprüchlichen Standortdaten.
             try{ValleyStore.Encode(town);Check(false,"Falsche Marktlage akzeptiert");}  // ↳ Wertet nur eine echte Ablehnung des Spielstands als Erfolg.
@@ -347,6 +348,9 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
             shop.S.People[buyer].Visits==1,"Genau eine Zahlung");  // ↳ Verknüpft die Teilausdrücke mit ==
         shop.Advance(30);  // ↳ Rückt die Simulation um 30 vor
         Check(shop.Indoors(shop.S.People[buyer])&&shop.S.People[buyer].Shopping==null,"Rückkehr in den Tagesablauf");  // ↳ Prüft „Rückkehr in den Tagesablauf“
+        Check(shop.AddressOf(buyer).Kind=="house","Einkauf aus einem Wohnhaus");  // ↳ Die Käuferin oder der Käufer wohnt in einem Wohnhaus und kehrt dorthin zurück.
+        Proven.Mark(ContentProof.Village,"bau.house");  // ↳ BP-115.07 · Haustür mit Weg zum Markt, Einkauf mit genau einer Zahlung und Heimkehr.
         Console.WriteLine("OK Tageswege · Regen, Heimkehr, Fenster, Nacht, Laden unterwegs, Marktübergabe und genau eine Zahlung");  // ↳ Gibt "OK Tageswege · Regen, Heimkehr,… aus
+        Console.WriteLine($"OK TESTNACHWEIS DORF · {Proven.Settle(ContentProof.Village)} Katalogkarten mit Treffpunkt, Haustür, Marktweg, Einkauf und Laden");  // ↳ Vergleicht Nachweise und Durchläufe der Dorfprobe.
     }  // ↳ Ende von Run
 }  // ↳ Ende von VillageTests

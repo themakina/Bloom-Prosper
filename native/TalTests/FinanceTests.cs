@@ -125,8 +125,18 @@ static class FinanceTests  // ↳ Definiert die Klasse FinanceTests
         var lamps=Lamps(v);  // ↳ Initialisiert lamps mit Lamps(v)
         Until(v,16);  // ↳ Ruft Until auf
         Check(v.Bank.Loan is {Crisis:15}&&v.ClosingDay()==43&&v.CreditWarning(true)?.Contains("Abend von Tag 43")==true,"Frist ab Sanierung");  // ↳ Prüft „Frist ab Sanierung“
+        Check(v.Restructuring()==null&&v.FinalStatement()==null,"Kein vorzeitiges Ende im ersten Sanierungsmonat");  // ↳ Die Freiwilligkeit bleibt wirksam.
+        Until(v,36);Check(v.Restructuring()==null,"Noch acht Abende");  // ↳ Die Eingriffsfrist beginnt am folgenden Tag.
+        Until(v,37);Check(v.Restructuring() is {Deadline:43,Payment:0,Shortfall:>0}&&keep.Restructuring()==null,"Nur die vereinbarte letzte Woche");  // ↳ Die andere Betriebsregel bleibt unverändert.
+        var cent=Reload(v);cent.F.Money=Financing.ProtectedCash+.01m;  // ↳ Der kleinste Überschuss ergibt einen vollen Cent Rate.
+        Check(cent.Restructuring() is {Payment:.01m,Shortfall:0,NewDeadline:44},"Rundung an der Rücklage");  // ↳ Derselbe Abend wie in der Ausführung.
+        Good(cent.Finish());Check(cent.ClosingDay()==44&&cent.F.Money==Financing.ProtectedCash,"Rücklage und neuer Termin nach Einzug");  // ↳ Kein vorweggenommener oder doppelter Abzug.
         Until(v,40);  // ↳ Ruft Until auf
-        Good(v.SellParts(v.Buyback(lamps[0].Id)));  // ↳ Ruft Good auf
+        var offer=v.Buyback(lamps[0].Id);var draft=ValleyStore.Encode(v);  // ↳ Genau ein überflüssiger Aufbau für einen kaufbereiten Haushalt.
+        var stage=v.Restructuring(offer);  // ↳ Der tatsächliche Preis wird erst bei Freigabe wirksam.
+        Check(stage is {Deadline:43,NewDeadline:47,Payment:>0,Shortfall:0}&&v.Restructuring(offer with{Price=offer.Price+1})==null&&draft.SequenceEqual(ValleyStore.Encode(v)),"Vorschau, veraltetes Angebot und Tagesgrenze");  // ↳ Keine verschwundene Lampe im Entwurf.
+        Good(v.SellParts(offer));  // ↳ Ausschließlich der normale Bauteilverkauf löst die Zahlung aus.
+        Check(v.Restructuring()==stage&&v.Restructuring(offer)==null,"Abendvorschau nach Verkauf und keine zweite Einnahme");  // ↳ Ruft Good auf
         int last=0;bool warned=false;decimal paid=v.Bank.Repaid+v.Bank.Interest;  // ↳ Initialisiert last mit 0
         while(!v.FarmClosed&&v.F.Day<90){  // ↳ Wiederholt den Block, solange !v.FarmClosed&&v.F.Day<90
             int day=v.F.Day;  // ↳ Initialisiert day mit v.F.Day
@@ -137,6 +147,11 @@ static class FinanceTests  // ↳ Definiert die Klasse FinanceTests
         }  // ↳ Ende von while-Schleife
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Check(v.FarmClosed&&last>40&&v.Bank.Closed==last+Financing.Silence&&warned,"Ende eine Woche nach der letzten Rate");  // ↳ Prüft „Ende eine Woche nach der letzten Rate“
+        var frozen=ValleyStore.Encode(v);var final=v.FinalStatement()!;var actual=v.F.Reports.Single(r=>r.Day==v.Bank.Closed);  // ↳ Nur der abgeschlossene Tag ist maßgeblich.
+        Check(final.Day==last+7&&final.Since==15&&final.Cash==actual.Money&&final.Revenue==actual.Plus&&final.Expense==actual.Minus,"Abschlusswerte aus dem Tagesbericht");  // ↳ Keine Werte des ungespielten Folgetags.
+        Check(final.History.Count>0&&final.History.All(l=>l.Day<=final.Day)&&final.Balance.Debt+final.Interest==v.Bank.Loan!.Balance&&  // ↳ Zinsen gehören nicht doppelt in die Bilanz.
+            final.Balance.Total-final.Balance.Debt==final.Balance.Equity&&frozen.SequenceEqual(ValleyStore.Encode(v)),"Belegte Chronik und Bilanz ohne Wirkung");  // ↳ Lesen darf den Hof nicht verändern.
+        Console.WriteLine("OK SCHLUSSBILANZ · sieben Abende, Mindestzahlung, Rücknahme, neue Frist, Chronik und Bericht zum Aufgabetag nach Laden");  // ↳ Die Meldung folgt erst auf den gesamten Ablauf.
         int closed=v.F.Day;double minutes=v.F.Minutes;v.Advance(600);  // ↳ Initialisiert closed mit v.F.Day
         Check(!v.Finish().Ok&&v.F.Day==closed&&v.F.Minutes==minutes&&v.ClosingDay()==0&&  // ↳ Prüft „Stillstand nach der Aufgabe“
             v.CreditWarning()?.StartsWith($"Betriebsaufgabe an Tag {v.Bank.Closed}")==true,"Stillstand nach der Aufgabe");  // ↳ Verknüpft die Teilausdrücke mit ==

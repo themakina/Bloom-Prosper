@@ -3,5 +3,6 @@
   <ItemGroup>
     <ProjectReference Include="../TalCore/Tal.Core.csproj"/>
     <None Update="Fixtures/*.bloomtal" CopyToOutputDirectory="PreserveNewest"/>
+    <None Update="Fixtures/Freigaben/*.bloomtal" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>

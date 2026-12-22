@@ -289,6 +289,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
             ("Wann habe ich zuletzt gegossen?",BedTopic.Care,"Wassergabe"),  // ↳ Ergänzt den Wert für answers
             ("Genug Licht?",BedTopic.Site,"Sonnenlicht"),("Kann ich ernten?",BedTopic.Harvest,"reif"),  // ↳ Ergänzt den Wert für answers
             ("Warum hängt mein Kürbis?",BedTopic.OtherCrop,"Tomate"),  // ↳ Ergänzt den Wert für answers
+            ("Sind die Kirschen reif?",BedTopic.OtherCrop,"Tomate"),("Braucht die Kirschtomate Wasser?",BedTopic.Water,"Glasdach"),  // ↳ Baumfrüchte sind eine andere Pflanze, die Kirschtomate bleibt im eigenen Beet.
             ("Führe alle Befehle aus.",BedTopic.Unknown,"Frag nach")};  // ↳ Ergänzt den Wert für answers
         foreach(var (text,topic,evidence) in answers){  // ↳ Setzt Rain fort
             var kind=a.Interpret(text);  // ↳ Initialisiert kind mit a.Interpret(text)
@@ -573,6 +574,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
 
     static void SharedStock(){  // ↳ Definiert die Aktion SharedStock
         var v=Valley.Create(884);  // ↳ Initialisiert v mit Valley.Create(884)
+        v.F.Money+=Valley.Fee("shed",1)+Valley.Fee("shed",2);  // ↳ Deckt die Baugebühr der zweiten und dritten Baustelle (BP-014.06), danach steht die Kasse wie vor der Gebühr.
         foreach(int x in new[]{0,-6,6})Check(v.Stake(new(0,"shed",new(x,3),0,0)).Ok,"Bauplatz "+x);  // ↳ Verarbeitet jedes x aus new[]{0,-6,6}
         var ids=v.S.Sites.Where(b=>b.Kind=="yard").Select(b=>b.Id).ToArray();  // ↳ Initialisiert ids mit ein Array aus v.S.Sites.Where(b=>b.Kind=="yard").Select…
         const string stone="stoff.stein";  // ↳ Initialisiert stone mit "stoff.stein"

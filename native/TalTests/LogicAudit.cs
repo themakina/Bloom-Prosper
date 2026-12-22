@@ -7,7 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Cross-system logic audit. Random but legal play through the ordinary commands of the core.
 // No second simulation: every step is the game itself, every save passes SnapshotRules.Validate,
 // and the checks here only compare the game with itself (refusals, previews, books, reloads, frame sizes).
-static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
+static partial class LogicAudit  // ↳ Definiert die Klasse LogicAudit, der Dauerlauf steht in LogicYears.cs
 {  // ↳ Beginn von LogicAudit
     sealed class Trial(uint seed, int steps)  // ↳ Definiert die Klasse Trial
     {  // ↳ Beginn von Trial
@@ -24,7 +24,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         public int Variant;  // ↳ Legt Variant vom Typ int an
         public string Last = "";  // ↳ Initialisiert Last mit ""
         // Own tally of the integrity rules (BP-115.03), independent of the bounded histories of the game.
-        public (int Signed, (string, string, int, int, decimal, decimal, decimal, DealCycle, DealRate?, bool) Terms, int Settled)? Deal;  // ↳ Hält auch Terminfolge und Preisbeleg bis zum Ende der Zusage fest.
+        public readonly Dictionary<(int Signed,int First),((string,string,int,int,decimal,decimal,decimal,DealCycle,DealRate?,bool) Terms,int Settled,int Last)> Deals=[];  // ↳ Verschiedene Verträge desselben Tages bleiben auch nach Wechsel der Reihenfolge getrennt.
         public readonly HashSet<(int, int, string, string, int, string?, decimal)> RuleSeen = [];  // ↳ Initialisiert RuleSeen mit []
         public readonly Dictionary<(int Day, string Rule), (int Count, decimal Spent)> RuleDay = [];  // ↳ Initialisiert RuleDay mit []
         public readonly Dictionary<(int Day, string Rule), (int Daily, int Budget)> RuleLimit = [];  // ↳ Initialisiert RuleLimit mit []
@@ -1015,11 +1015,14 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Goods(run);  // ↳ Ruft Goods mit run auf
         Duties(run);  // ↳ Ruft Duties mit run auf
         Reservations(run);  // ↳ Zählt alle wirksamen Belegungen nach diesem Schritt.
-        if (v.S.Deal is { } d)  // ↳ Führt den Zweig aus, wenn v.S.Deal is { } d
-        {  // ↳ Beginn von Bedingung v.S.Deal is { } d
+        HashSet<int> dates=[];  // ↳ Ein Hausbeleg darf nicht gleichzeitig zwei Zusagen gehören.
+        foreach (var d in v.Contracts)  // ↳ Auch spätere Verträge gehören zur unabhängigen Prüfung.
+        {  // ↳ Beginn der Vertragsprüfung.
+            var identity=(d.Signed,d.Signed+(d.Schedule.Start??3));  // ↳ Der erste feste Abholabend bleibt über Teilzahlungen hinweg eindeutig.
+            for(int slot=0;slot<d.Schedule.Count-(d.Notice?.Released??0);slot++)if(!dates.Add(identity.Item2+slot*d.Schedule.Every))run.Note("P0 Doppelte Hausabholung",d.K);  // ↳ Prüft jeden Abend aller noch wirksamen Zusagen.
             var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus, d.Schedule, d.Rate, d.AllowPartial);  // ↳ Vergleicht Laufzeit und Preisgrundlage über alle Prüfungsschritte hinweg.
             int settled = d.Done + d.Missed;  // ↳ Initialisiert settled mit d.Done + d.Missed
-            if (run.Deal is { } seen && seen.Signed == d.Signed)  // ↳ Führt den Zweig aus, wenn run.Deal is { } seen && seen.Signed == d…
+            if (run.Deals.TryGetValue(identity,out var seen))  // ↳ Vergleicht dieselbe Vereinbarung auch nach einer zwischenzeitlichen Fremdabholung.
             {  // ↳ Beginn von Bedingung run.Deal is { } seen && seen…
                 if (seen.Terms != terms) run.Note("P0 Vertragsbedingungen verändert", $"{seen.Terms} → {terms}");  // ↳ Ruft run.Note auf, falls seen.Terms != terms
                 if (settled < seen.Settled) run.Note("P0 Vertragslieferung zurückgesetzt", $"{seen.Settled} → {settled}");  // ↳ Ruft run.Note auf, falls settled < seen.Settled
@@ -1036,17 +1039,23 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                     var slip=d.Pickups![i];int date=first+i*d.Schedule.Every;  // ↳ Jeden Teilbeleg vom ersten vereinbarten Abend aus nachzählen.
                     if (slip.Day!=date||slip.Before is not {} start) { run.Note("P0 Teilbeleg ohne Ausgangslage", d.K);continue; }  // ↳ Ein fehlender oder vertauschter Termin ist kein regulärer Ausfall.
                     bool blocked=d.LimitedDays?.Contains(date)==true;  // ↳ Technische Ausfälle kosten keine Strafe.
-                    int quantity=blocked?0:start.Offered;  // ↳ Ohne Buchungsgrenze gilt die vorbereitete Menge.
+                    int quantity=blocked||start.Offered<(d.Schedule.PartialFrom??1)?0:start.Offered;  // ↳ Unterhalb der vereinbarten Schwelle bleibt alles im Haus, auch bei freier Kasse.
                     decimal fee=blocked||quantity==d.Units?0:Math.Min(start.Cash,d.Penalty);  // ↳ Vom neu gebuchten Erlös darf keine Strafe abgehen.
                     if (quantity==d.Units) filled++;  // ↳ Jede vollständig versorgte Abholung zählt einmal.
-                    if (quantity<0||quantity>d.Units||slip.Units!=quantity||slip.Paid!=d.Price/d.Units*quantity||slip.Fee!=fee)  // ↳ Aus dem Gesamtpreis den einzelnen Stückpreis zurückrechnen.
+                    decimal agreed=d.Price/d.Units;  // ↳ Für einen Festpreis bleibt die unterschriebene Einheit maßgeblich.
+                    if (d.Schedule.Spot&&slip.Spot is {} spot)agreed=ValleyDirector.RewardFor(Math.Max(.01m,Euro.Round(spot.Basis*(d.Grade==0?.8m:d.Grade==1?1m:1.35m))),1,Valley.Content.Buyers[d.Buyer],d.Rate!.Relations);  // ↳ Bei Tagespreis aus dem damaligen Kurs neu ermitteln.
+                    if (d.Schedule.Spot!=(slip.Spot!=null))run.Note("P0 Tagespreisbeleg",d.K);  // ↳ Festpreis und Tagespreis nie vertauschen.
+                    if (start.Offered<0||start.Offered>d.Units||blocked&&start.Offered<(d.Schedule.PartialFrom??1)||slip.Units!=quantity||slip.Paid!=agreed*quantity||slip.Fee!=fee)  // ↳ Auch eine erfundene Buchungssperre bei zu wenig Ware ist unzulässig.
                         run.Note("P0 Unstimmige Teilabholung", $"Tag {date}, {quantity} von {d.Units}");  // ↳ Betrag, Stück und Fehlmenge gemeinsam abgleichen.
                 }  // ↳ Ende der einzelnen Prüfung.
                 if (filled!=d.Done) run.Note("P0 Teilmengen als Vollerfolg", d.K);  // ↳ Nur die unabhängige Anzahl voller Abende darf den Bonus bestimmen.
             }  // ↳ Ende der Zusatzprüfung bei ausdrücklicher Teilklausel.
-            run.Deal = (d.Signed, terms, settled);  // ↳ Setzt run.Deal auf (d.Signed, terms, settled)
-        }  // ↳ Ende von Bedingung v.S.Deal is { } d
-        else run.Deal = null;  // ↳ Führt den Alternativzweig aus
+            run.Deals[identity]=(terms,settled,d.Notice?.LastDay??identity.Item2+d.Schedule.Span);  // ↳ Erst nach allen Gegenprüfungen den neuen Fortschritt merken.
+        }  // ↳ Ende der einzelnen Verträge.
+        foreach(var pair in run.Deals.Keys.Where(k=>!dates.Contains(k.First)).ToArray()){  // ↳ Beendete Verträge benötigen keinen dauerhaften Verlauf.
+            if(run.Deals[pair].Last>=v.F.Day)run.Note("P0 Vertrag vor der letzten Abholung verloren",pair.First.ToString());  // ↳ Ein neuer Entwurf darf keine laufende Zusage verdrängen.
+            run.Deals.Remove(pair);  // ↳ Eine beendete Vereinbarung erscheint beim nächsten Schritt nicht erneut.
+        }  // ↳ Ende der Vertragsbereinigung.
         if (v.S.Rules is { } book)  // ↳ Führt den Zweig aus, wenn v.S.Rules is { } book
         {  // ↳ Beginn von Bedingung v.S.Rules is { } book
             // A step may change a rule and cross midnight: the limits in force were those before or after the step.
@@ -1166,11 +1175,18 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
     static string Hard(Valley v)  // ↳ Definiert Hard mit Rückgabetyp string
     {  // ↳ Beginn von Hard
         static string Stock(Dictionary<string, int[]> d) => string.Join(" ", d.Where(e => e.Value.Sum() > 0).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + ":" + string.Join(",", e.Value)));  // ↳ Definiert die lokale Funktion Stock
-        return $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus {Stock(v.F.House)} · Korb {Stock(v.F.Bag)} · Saat {string.Join(" ", v.F.Seeds.Where(e => e.Value > 0).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + ":" + e.Value))} · Posten {string.Join(" ", v.S.Lots.GroupBy(l => l.K).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + ":" + g.Sum(l => l.N)))}";  // ↳ Liefert $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus…
+        static string Pay(Dictionary<int,CostPool> entries)=>string.Join(" ",entries.Where(p=>p.Value.Parts.ContainsKey(Valley.LabourPart))  // ↳ Nur echte Zuordnungen in die Prüfung aufnehmen.
+            .OrderBy(p=>p.Key).Select(p=>$"{p.Key}={p.Value.Parts[Valley.LabourPart]:0.00}"));  // ↳ Auftragsorte und Chargen unabhängig von der Reihenfolge vergleichen.
+        string honours=string.Join(" ",v.Annals.Honours.OrderBy(h=>h.Id,StringComparer.Ordinal).Select(h=>$"{h.Id}={h.Day}/{h.Proof:G29}"));  // ↳ Tag und Nachweis jeder Ehrung müssen übereinstimmen.
+        string wages=string.Join(" ",v.Books.Days.Where(d=>d.Labour>0).Select(d=>$"{d.Day}={d.Labour:0.00}"));  // ↳ Auch nach Auslagerung den Tag der Zuordnung prüfen.
+        string sold=string.Join(" ",v.Books.Totals.Where(p=>p.Value.Parts.ContainsKey(Valley.LabourPart)).OrderBy(p=>p.Key,StringComparer.Ordinal)  // ↳ Herstelllohn in verkauften Produkten weiterverfolgen.
+            .Select(p=>$"{p.Key}={p.Value.Parts[Valley.LabourPart]:0.00}"));  // ↳ Jedes Produkt einzeln mit dem Ausgangslauf vergleichen.
+        string costs=$" · Tageslöhne {wages} · Lohn am Ort {Pay(v.Books.Centres)} · Lohn in Ware {Pay(v.Books.Lots)} · verkauft {sold} · Ehrungen {honours}";  // ↳ Auch bei gleicher Kasse die Verteilung und den Zeitpunkt vergleichen.
+        return $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus {Stock(v.F.House)} · Korb {Stock(v.F.Bag)} · Saat {string.Join(" ", v.F.Seeds.Where(e => e.Value > 0).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + ":" + e.Value))} · Posten {string.Join(" ", v.S.Lots.GroupBy(l => l.K).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + ":" + g.Sum(l => l.N)))}"+costs;  // ↳ Liefert $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus…
     }  // ↳ Ende von Hard
 
     // Same farm, same commands, different frame sizes: cash and goods must agree exactly.
-    // Remaining differences (rest timers of villagers, cents of the cost accounting) are reported as P3.
+    // ↳ Restzeiten und weitere Nebenwerte ohne eigene harte Kontrolle bleiben als P3 sichtbar.
     static List<string> Pace(uint seed, double horizon = 600, int warmup = 400)  // ↳ Definiert Pace mit Rückgabetyp List<string>
     {  // ↳ Beginn von Pace
         var notes = new List<string>();  // ↳ Initialisiert notes mit ein neues Objekt vom Typ List<string>
@@ -1190,7 +1206,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             v.FlushNotes();  // ↳ Ruft v.FlushNotes auf
             string raw = Raw(v), hard = Hard(v);  // ↳ Legt raw, hard vom Typ string an
             if (reference == null) { reference = raw; firm = hard; continue; }  // ↳ Führt den Zweig aus, wenn reference == null
-            if (hard != firm) notes.Add($"P1 Bildrate verändert Kasse oder Bestand · Seed {seed} · {horizon:0} s · Schritt {frame:0.###} s · {firm} → {hard}");  // ↳ Ergänzt $"P1 Bildrate verändert Kasse… in notes, falls hard != firm
+            if (hard != firm) notes.Add($"P1 Bildrate verändert Kasse, Bestand, Arbeitslohn oder Ehrung · Seed {seed} · {horizon:0} s · Schritt {frame:0.###} s · {firm} → {hard}");  // ↳ Ergänzt $"P1 Bildrate verändert Kasse… in notes, falls hard != firm
             else if (Diff(reference, raw, 3, 1e-6) is var d && d != "gleich") notes.Add($"P3 Bildrate verändert Nebenwerte · Seed {seed} · {horizon:0} s · Schritt {frame:0.###} s · {d}");  // ↳ Sonst gilt die Bedingung Diff(reference, raw, 3, 1e-6) is var d &&…
         }  // ↳ Ende von Schleife über new[] { 600.0, 1.0, 1 / 15.0…
         return notes;  // ↳ Liefert notes
@@ -1484,7 +1500,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
     {  // ↳ Beginn von Legacy
         var notes = new List<string>();  // ↳ Initialisiert notes mit ein neues Objekt vom Typ List<string>
         int files = 0, done = 0, saves = 0, days = 0;  // ↳ Legt files, done, saves, days vom Typ int an
-        foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.bloomtal").Order(StringComparer.Ordinal))  // ↳ Verarbeitet jedes path aus Directory.GetFiles(Path.Combine(AppContext…
+        foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.bloomtal", SearchOption.AllDirectories).Order(StringComparer.Ordinal))  // ↳ Alle Vorab- und Freigabestände, auch aus dem Unterordner Freigaben.
         {  // ↳ Beginn von Schleife über Directory.GetFiles(Path…
             string name = Path.GetFileName(path);  // ↳ Initialisiert name mit Path.GetFileName(path)
             Valley old;  // ↳ Legt old vom Typ Valley an

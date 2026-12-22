@@ -4,8 +4,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record GardenStop(TaskOrder Job,IReadOnlyList<Cell> Steps,int Detour,  // ↳ Definiert den Datensatz GardenStop
     double Metres,double Minutes,decimal Draw,decimal Applied,decimal Missing)  // ↳ Übernimmt Metres vom Typ double
 {  // ↳ Beginn von GardenStop
+    public string? WaterBlock {get;init;}  // ↳ Die gesperrte Gabe bleibt im Entwurf erreichbar.
     public string Goods {get;init;}="";  // ↳ Definiert die Eigenschaft Goods vom Typ string
     public int Refills {get;init;}  // ↳ Definiert die Eigenschaft Refills vom Typ int
+    public int Hosed {get;init;}  // ↳ Davon am Beet aus dem Schlauch gefüllt, ohne Gang zum Brunnen (BP-042.09).
     public int Drops {get;init;}  // ↳ Definiert die Eigenschaft Drops vom Typ int
     public int Picked {get;init;}  // ↳ Definiert die Eigenschaft Picked vom Typ int
     public int LeftStanding {get;init;}  // ↳ Definiert die Eigenschaft LeftStanding vom Typ int
@@ -40,6 +42,7 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
     public double Metres=>Stops.Sum(x=>x.Metres);  // ↳ Metres liefert die Summe für Stops
     public double Minutes=>Stops.Sum(x=>x.Minutes);  // ↳ Minutes liefert die Summe für Stops
     public double InitialMinutes {get;}  // ↳ Definiert die Eigenschaft InitialMinutes vom Typ double
+    public string? WaterBlock=>Stops.FirstOrDefault(s=>s.WaterBlock!=null)?.WaterBlock;  // ↳ In beiden Ansichten dieselbe erste Grenze zeigen.
     public decimal Missing=>Stops.Sum(x=>x.Missing);  // ↳ Missing liefert die Summe für Stops
     public bool Changed=>!plan.SequenceEqual(original);  // ↳ Changed liefert !plan.SequenceEqual(original)
     public bool CrossesNight=>stamp.minute+Minutes>=1440;  // ↳ CrossesNight liefert stamp.minute+Minutes>=1440
@@ -56,8 +59,8 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
         var run=new GardenRun(v);  // ↳ Initialisiert run mit ein neues Objekt vom Typ GardenRun
         return run.Stops.Count==run.plan.Count?run:null;  // ↳ Liefert je nach run.Stops.Count==run.plan… entweder run oder null
     }  // ↳ Ende von Begin
-    internal static IReadOnlyList<GardenStop>? Preview(Valley v,List<TaskOrder> draft){  // ↳ Definiert Preview mit Rückgabetyp IReadOnlyList<GardenStop>?
-        if(v.Player.Jobs.Count!=0||v.Player.Next!=null)return null;  // ↳ Liefert null, falls v.Player.Jobs.Count!=0||v.Player.Next!…
+    internal static IReadOnlyList<GardenStop>? Preview(Valley v,List<TaskOrder> draft,bool finishStep=false){  // ↳ Nur der direkte Gießweg berücksichtigt einen beim Abbruch angefangenen Schritt.
+        if(v.Player.Jobs.Count!=0||v.Player.Next!=null&&!finishStep)return null;  // ↳ Keine belegte Liste ersetzen. Project plant den verbleibenden Weg bis zur nächsten Zelle ein.
         return new GardenRun(v,draft).Stops is {} stops&&stops.Count==draft.Count?stops:null;  // ↳ Liefert je nach new GardenRun(v,draft)… entweder stops oder null
     }  // ↳ Ende von Preview
     GardenRun(Valley v,List<TaskOrder>? draft=null){  // ↳ Initialisiert eine Instanz von GardenRun
@@ -90,6 +93,7 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
     List<GardenStop>? Project(List<TaskOrder> draft,bool choose,int limit,int storage){  // ↳ Definiert Project mit Rückgabetyp List<GardenStop>?
         List<GardenStop> legs=[];  // ↳ Initialisiert legs mit []
         var here=stamp.at;  // ↳ Initialisiert here mit stamp.at
+        decimal planned=0;  // ↳ Nur tatsächlich mögliche Gaben auf den heutigen Verbrauch anrechnen.
         decimal can=stamp.can,well=stamp.well;  // ↳ Legt can, well vom Typ decimal an
         int load=farm.InHand,free=storage-farm.Stock,tour=1;  // ↳ Legt load, free, tour vom Typ int an
         double minutes=0;  // ↳ Initialisiert minutes mit 0
@@ -107,6 +111,7 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
             minutes+=t*Valley.ClockRate;load=0;tour++;  // ↳ Ergänzt minutes um t*Valley.ClockRate
             return true;  // ↳ Liefert true
         }  // ↳ Ende von Drop
+        Dictionary<string,int>? uses=farm.UpkeepRule?[]:null;  // ↳ Nur für die freiwillige Wartung die Einsätze der geplanten Arbeitsfolge mitzählen.
         for(int i=0;i<draft.Count;i++){  // ↳ Wiederholt den Schritt, solange i<draft.Count
             List<Cell> path=[];  // ↳ Initialisiert path mit []
             double elapsed=0,metres=0;  // ↳ Legt elapsed, metres vom Typ double an
@@ -151,14 +156,18 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung units>free||units>limit
             decimal need=farm.WaterRequired(job),draw=0;  // ↳ Legt need, draw vom Typ decimal an
-            int detour=0,refills=0;  // ↳ Legt detour, refills vom Typ int an
+            int detour=0,refills=0,hosed=0;  // ↳ Legt detour, refills und die Füllungen am Schlauch an
+            bool hose=farm.HoseServes(farm.Player,job);  // ↳ Erreicht der Schlauchwagen dieses Beet, füllt die Figur die Kanne am Beet (BP-042.09).
             if(job.Tool=="fill"||well>0&&can<need){  // ↳ Führt den Zweig aus, wenn job.Tool=="fill"||well>0&&can<need
                 draw=Math.Min(well,farm.S.Water.LitresPerCan-can);well-=draw;can+=draw;  // ↳ Setzt draw auf den kleineren Wert aus (well,farm.S.Water.LitresPerCan-can)
                 if(draw>0)refills++;  // ↳ Erhöht refills um eins, falls draw>0
+                if(draw>0&&(hose||job.Tool=="fill"&&job.Goal!=farm.Well.Door))hosed++;  // ↳ Zählt Füllungen am Schlauch, auch einen schon eingereihten Füllauftrag am Beet.
                 if(job.Tool!="fill"){  // ↳ Führt den Zweig aus, wenn job.Tool!="fill"
-                    if(!Visit(farm.Well.Door))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)
-                    detour=path.Count;  // ↳ Setzt detour auf path.Count
-                    elapsed+=Valley.Duration("fill");  // ↳ Ergänzt elapsed um Valley.Duration("fill")
+                    if(!hose){  // ↳ Ohne Schlauch geht der Weg über den Brunnen.
+                        if(!Visit(farm.Well.Door))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)
+                        detour=path.Count;  // ↳ Setzt detour auf path.Count
+                    }  // ↳ Mit Schlauch bleibt der Weg direkt zum Beet.
+                    elapsed+=Valley.Duration("fill");  // ↳ Das Füllen dauert am Schlauch so lange wie am Brunnen.
                 }  // ↳ Ende von Bedingung job.Tool!="fill"
             }  // ↳ Ende von Bedingung job.Tool=="fill"||well>0&&can<ne…
             // Resume the exact already selected path. Re-running A* from the next
@@ -170,24 +179,29 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
                 }  // ↳ Ende von Schleife über farm.Player.Road
                 if(here!=job.Goal)return null;  // ↳ Liefert null, falls here!=job.Goal
             }else if(!Visit(job.Goal))return null;  // ↳ Ende von Bedingung i==0&&farm.Player.Road.Count>0
-            decimal give=Math.Min(need,can);  // ↳ Initialisiert give mit den kleineren Wert aus (need,can)
-            if(job.Tool=="roots")give=decimal.Floor(give);  // ↳ Setzt give auf den abgerundeten Wert aus (give), falls job.Tool=="roots"
-            can-=give;  // ↳ Zieht give von can ab
             // The work rate changes as the day progresses. Use the same need
             // curves as Advance evaluated halfway through the remaining work.
             double work=Valley.Length(job)-(i==0?stamp.work:0);  // ↳ Initialisiert work mit Valley.Length(job)-(i==0?stamp.work:0)
             var body=farm.S.Body.After(minutes+elapsed*Valley.ClockRate,false);  // ↳ Initialisiert body mit farm.S.Body.After(minutes+elapsed*Valley…
-            double half=work*.5*Valley.ClockRate/farm.PersonalRate(job,body);  // ↳ Initialisiert half mit work*.5*Valley.ClockRate/farm.PersonalRate…
-            elapsed+=work/farm.PersonalRate(job,body.After(half,false));  // ↳ Ergänzt elapsed um work/farm.PersonalRate(job…
+            int prior=uses?.GetValueOrDefault(job.Tool)??0;  // ↳ Geplante frühere Aufträge berücksichtigen, ohne ein Gerät zu verändern.
+            double half=work*.5*Valley.ClockRate/farm.PersonalRate(job,body,prior);  // ↳ Bei der letzten Nutzung gilt der Bonus noch.
+            elapsed+=work/farm.PersonalRate(job,body.After(half,false),prior);  // ↳ Ergänzt elapsed um work/farm.PersonalRate(job…
+            string? block=job.WaterCap is int cap&&stamp.minute+(minutes+elapsed*Valley.ClockRate)<1440?  // ↳ Nach Mitternacht prüft der Hof den dann gültigen Tagesbedarf erneut.
+                farm.RuleWaterBlock(cap,need,planned):null;  // ↳ Eine volle Kanne allein ist noch keine Freigabe.
+            decimal give=block==null?Math.Min(need,can):0;  // ↳ Eine gesperrte Regel gießt auch in der Vorschau keinen Teil.
+            if(job.Tool=="roots")give=decimal.Floor(give);  // ↳ Setzt give auf den abgerundeten Wert aus (give), falls job.Tool=="roots"
+            can-=give;  // ↳ Zieht give von can ab
             // Extra journeys stay attached to the same editable order.
-            while(job.Tool=="water"&&need>give&&well>0){  // ↳ Wiederholt den Block, solange job.Tool=="water"&&need>give&&well>0
-                if(!Visit(farm.Well.Door)||!Visit(job.Goal))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)||!Visit(job.Goal)
+            while(block==null&&job.Tool=="water"&&need>give&&well>0){  // ↳ Kein Nachfüllen für eine bereits abgelehnte Anschlussgabe.
+                if(!hose&&(!Visit(farm.Well.Door)||!Visit(job.Goal)))return null;  // ↳ Ohne Schlauch zum Brunnen und zurück, mit Schlauch bleibt die Figur am Beet.
                 decimal refill=Math.Min(well,farm.S.Water.LitresPerCan);  // ↳ Initialisiert refill mit den kleineren Wert aus (well,farm.S.Water.LitresPerCan)
-                refills++;draw+=refill;well-=refill;  // ↳ Erhöht refills um eins
+                refills++;draw+=refill;well-=refill;if(hose)hosed++;  // ↳ Zählt die Füllung, am Schlauch auch gesondert.
                 decimal more=Math.Min(refill,need-give);  // ↳ Initialisiert more mit den kleineren Wert aus (refill,need-give)
                 can=refill-more;give+=more;  // ↳ Setzt can auf refill-more
-                elapsed+=Valley.Duration("fill")+Valley.Length(job)/farm.PersonalRate(job,body);  // ↳ Ergänzt elapsed um Valley.Duration("fill")+Valley…
+                elapsed+=Valley.Duration("fill")+Valley.Length(job)/farm.PersonalRate(job,body,++prior);  // ↳ Ergänzt elapsed um Valley.Duration("fill")+Valley…
             }  // ↳ Ende von while-Schleife
+            if(uses!=null)uses[job.Tool]=prior+1;  // ↳ Für jede tatsächlich geplante Gabe einen weiteren Einsatz zählen.
+            planned+=give;  // ↳ Jede Gabe nur einmal einschließlich aller Nachfüllwege zählen.
             int unloaded=delivery?load:0,drops=delivery?1:0,carrying=load+units;  // ↳ Legt unloaded, drops, carrying vom Typ int an
             free-=units;  // ↳ Zieht units von free ab
             int remaining=job.Tool=="harvest"&&farm.F.Find(job.Id) is {SquareMetres:>4,Ready:true} t?  // ↳ Initialisiert remaining mit je nach job.Tool=="harvest"&&farm… entweder farm.Game… oder 0
@@ -201,12 +215,14 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
                     unloaded+=carrying;carrying=0;tour++;drops++;elapsed+=Valley.Duration("deliver");  // ↳ Ergänzt unloaded um carrying
                 }  // ↳ Ende von Bedingung carrying+more>limit
                 carrying+=more;units+=more;free-=more;remaining-=more;  // ↳ Ergänzt carrying um more
-                elapsed+=Valley.Length(job)/farm.PersonalRate(job,body);  // ↳ Ergänzt elapsed um Valley.Length(job)/farm…
+                elapsed+=Valley.Length(job)/farm.PersonalRate(job,body,++prior);  // ↳ Ergänzt elapsed um Valley.Length(job)/farm…
+                if(uses!=null)uses[job.Tool]=prior+1;  // ↳ Eine zweite Ernte nach dem Abladen beansprucht das Werkzeug erneut.
             }  // ↳ Ende von while-Schleife
             minutes+=elapsed*Valley.ClockRate;  // ↳ Ergänzt minutes um elapsed*Valley.ClockRate
             legs.Add(new(job,path.AsReadOnly(),detour,metres,elapsed*Valley.ClockRate,draw,give,need-give){  // ↳ Ergänzt new(job,path.AsReadOnly(),detour… in legs
+                WaterBlock=block,  // ↳ Für diesen Stopp kann die angeforderte Menge von Hand angepasst werden.
                 Goods=delivery?job.K:key,Picked=units,Carrying=carrying,Tour=delivery||units>0?tour:0,  // ↳ Setzt Goods auf je nach delivery entweder job.K oder key
-                Unloaded=unloaded,Refills=refills,Drops=drops,LeftStanding=remaining  // ↳ Setzt Unloaded auf unloaded
+                Unloaded=unloaded,Refills=refills,Hosed=hosed,Drops=drops,LeftStanding=remaining  // ↳ Hält auch die Füllungen am Schlauch fest.
             });  // ↳ Ende von Anfangswerte
             load=carrying;  // ↳ Setzt load auf carrying
             if(delivery){load=0;tour++;}  // ↳ Führt den Zweig aus, wenn delivery
@@ -231,16 +247,17 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
     public bool SetWaterTarget(int target,int? index=null){  // ↳ Definiert SetWaterTarget mit Rückgabetyp bool
         if(target is <0 or >100||!HasWatering||index is int at&&!CanDose(at))return false;  // ↳ Liefert false, falls target is <0 or >100||!HasWatering||inde…
         int? desired=target==100?null:target;  // ↳ Initialisiert desired mit je nach target==100 entweder null oder target
-        var next=plan.Select((j,i)=>CanDose(i)&&(index==null||index==i)?j with{WaterTarget=desired,DoseLitres=null}:j).ToList();  // ↳ Initialisiert next mit eine Liste aus plan.Select((j,i)=>CanDose(i)&&(index=…
+        var next=plan.Select((j,i)=>CanDose(i)&&(index==null||index==i)?j with{WaterTarget=desired,DoseLitres=null,NeedCap=null}:j).ToList();  // ↳ Eine ausdrücklich neu gewählte Zielmenge ersetzt die alte Pflegevorgabe.
         return Replace(next);  // ↳ Liefert Replace(next)
     }  // ↳ Ende von SetWaterTarget
     public bool SetLitres(decimal dose,int? index=null){  // ↳ Definiert SetLitres mit Rückgabetyp bool
         if(!Irrigation.ValidDose(dose)||!HasWatering||index is int at&&!CanDose(at))return false;  // ↳ Liefert false, falls !Irrigation.ValidDose(dose…
         return Replace(plan.Select((j,i)=>CanDose(i)&&(index==null||index==i)?  // ↳ Liefert Replace(plan.Select((j,i)=>CanDose(i)&&…
-            j with{WaterTarget=null,DoseLitres=dose}:j).ToList());  // ↳ Ergänzt die Argumente von plan.Select
+            j with{WaterTarget=null,DoseLitres=dose,NeedCap=null}:j).ToList());  // ↳ Nur bewusst manuell geänderte Einzelgaben von der früheren Freigabe lösen.
     }  // ↳ Ende von SetLitres
     static TaskOrder Minimum(TaskOrder j)=>j.DoseLitres==null?j with{WaterTarget=0}:j with{DoseLitres=0};  // ↳ Minimum liefert je nach j.DoseLitres==null entweder j with{WaterTarge… oder j with{DoseLitres…
-    public decimal MinimumLitres(int i)=>farm.WaterRequired(plan[i].Tool=="water"?Minimum(plan[i]):plan[i]);  // ↳ MinimumLitres liefert farm.WaterRequired(plan[i].Tool=…
+    public decimal MinimumLitres(int i)=>plan[i].NeedCap!=null&&farm.F.Find(plan[i].Id) is {} bed?Irrigation.Missing(bed):  // ↳ Bei knapper Freigabe die volle Bedarfsmenge zeigen.
+        farm.WaterRequired(plan[i].Tool=="water"?Minimum(plan[i]):plan[i]);  // ↳ Die genehmigte Teilgabe allein ist noch keine vollständige Versorgung.
     public int Supplied=>Stops.Where((s,i)=>s.Job.Tool=="water"&&s.Applied>=MinimumLitres(i)).Count();  // ↳ Supplied liefert Stops.Where((s,i)=>s.Job.Tool=="water"&&s…
     // In a pure, same-day watering round all beds are equally valuable by default.
     // Pick a maximum count of complete doses. Keep the player's order on ties AND on the walk.
@@ -276,10 +293,11 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
     }  // ↳ Ende von Omit
     public Result Apply(Valley target){  // ↳ Definiert Apply mit Rückgabetyp Result
         if(!Changed)return Result.No("Die Reihenfolge ist unverändert.");  // ↳ Liefert Result.No("Die Reihenfolge ist unverändert…, falls !Changed
-        if(!Current(target)||Trace(plan,false)==null)return Result.No("Die Planung ist überholt. Bitte den Arbeitsplan neu öffnen.");  // ↳ Liefert Result.No("Die Planung ist überholt. Bitte…, falls !Current(target)||Trace(plan,false)=…
+        if(!Current(target)||Trace(plan,false) is not {} preview)return Result.No("Die Planung ist überholt. Bitte den Arbeitsplan neu öffnen.");  // ↳ Vor Übernahme gegen den aktuellen Hof prüfen.
+        if(preview.FirstOrDefault(s=>s.WaterBlock!=null)?.WaterBlock is {} block)return Result.No(block+". Menge oder Reihenfolge ändern.");  // ↳ Eine unmögliche Gabe darf keinen wirksamen Auftrag ersetzen.
         // No assignment to Work, Next, Alpha or Road. An active head cannot have moved.
         target.SetGardenRoute(plan);  // ↳ Ruft target.SetGardenRoute mit plan auf
-        return Result.Yes(plan.Count==0?"Offene Gartenarbeiten verworfen.":$"Gartenarbeit geplant   ·   {plan.Count} Aufträge");  // ↳ Liefert Result.Yes(plan.Count==0?"Offene…
+        return Result.Yes(plan.Count==0?"Offene Gartenarbeiten verworfen.":$"Gartenarbeit geplant   ·   {(plan.Count==1?"1 Auftrag":$"{plan.Count} Aufträge")}");  // ↳ Liefert Result.Yes(plan.Count==0?"Offene…
     }  // ↳ Ende von Apply
 }  // ↳ Ende von GardenRun
 

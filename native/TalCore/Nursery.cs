@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed record PotItem(string Plant,SupplyKind Section,string Form,int Height,string Blossom,decimal Price)  // ↳ Definiert den Datensatz PotItem
 {  // ↳ Beginn von PotItem
+    public int Litres=>Height switch{<45=>2,<85=>4,_=>6};  // ↳ Kübelgröße nach Wuchshöhe. Fachmarkt, Lieferung und Hofatlas nennen dieselbe Literzahl.
     internal sealed record Row(string Plant,string Section,string Form,int Height,string Blossom,decimal Price);  // ↳ Definiert den Datensatz Row
     internal static Dictionary<string,PotItem> Load(){  // ↳ Definiert Load mit Rückgabetyp Dictionary<string,PotItem>
         using var file=typeof(PotItem).Assembly.GetManifestResourceStream("Gartencenter.json")!;  // ↳ Initialisiert file mit typeof(PotItem).Assembly…
@@ -34,13 +35,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             yield return new("bulk."+id,g.Name+" · 6er",SupplyKind.Großpackungen,218,650,8,2,"Sechs Saatportionen. Beim Entladen automatisch aufgeteilt.");  // ↳ Gibt new("bulk."+id,g.Name+" · 6er",SupplyKind… als nächsten Wert aus
         foreach(var (key,p) in Pots){  // ↳ Setzt GardenGoods fort
             var f=Atlas.Names[key];  // ↳ Initialisiert f mit Atlas.Names[key]
-            int litres=p.Height switch{<45=>2,<85=>4,_=>6};  // ↳ Initialisiert litres mit den passenden Fall für p.Height
+            int litres=p.Litres;  // ↳ Übernimmt die gemeinsame Kübelgröße der Topfpflanze.
             yield return new(key,f.Name,p.Section,litres*720,litres*1300,2,1,  // ↳ Gibt new(key,f.Name,p.Section,litres*720… als nächsten Wert aus
                 $"{p.Height} cm · {litres} l Topf · zur Gestaltung. Nach Abholung aufstellbar, keine Ernte.");  // ↳ Übergibt $"{p.Height} cm · {litres} l Topf · zur…
         }  // ↳ Ende von GardenGoods
     }  // ↳ Ende von GardenGoods
     public static bool Potted(string key)=>Pots.ContainsKey(key);  // ↳ Potted liefert Pots.ContainsKey(key)
-    public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:TradeVarietyOf(key)?.Crop??key;  // ↳ Großpackung und Handelssorte (BP-036.03) führen zur Kultur, sonst bleibt die Kennung.
+    public static string OfferTime(SupplyKind kind){  // ↳ Verkaufszeit einer Abteilung als Satzteil, gemeinsam für Katalogkarte und Hofatlas.
+        var times=OfferSeasons(kind).Select(i=>Content.Seasons[i]).ToArray();  // ↳ Jahreszeiten aus dem Spielkalender, in denen die Abteilung anbietet.
+        return times.Length==4?"ganzjährig":"im "+string.Join(", ",times[..^1])+" und "+times[^1];  // ↳ Etwa „im Frühling, Sommer und Herbst“.
+    }  // ↳ Ende von OfferTime
+    public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:TradeVarietyOf(key)?.Crop??key;  // ↳ Großpackung und Handelssorte (BP-036.04) führen zur Kultur, sonst bleibt die Kennung.
     public string ShopTerms(SupplyItem p)=>(Potted(p.Key)?Atlas.Names[p.Key].Terms:  // ↳ ShopTerms liefert (Potted(p.Key)?Atlas.Names[p.Key].Terms: p…
         p.Kind==SupplyKind.Obstbäume?$"{FruitOf(p.Key).Tree} Obstbaum Baumschule {FruitOf(p.Key).Name} "+Library.Cards[p.Key].Description:  // ↳ Verknüpft die Teilausdrücke mit ==
         p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen?Content.Goods[SeedOf(p.Key)].Latin:"")+OfferTerms(p.Key);  // ↳ Ergänzt die Deklaration von ShopTerms

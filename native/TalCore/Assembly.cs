@@ -12,11 +12,13 @@ public sealed record BuildingPack(string Label,int Grams,int Millilitres,decimal
 }  // ↳ Ende von BuildingPack
 
 internal sealed record ConstructionStage(string Name,double Seconds,Dictionary<string,int> Parts);  // ↳ Definiert den Datensatz ConstructionStage
-internal sealed record PhaseLibrary(int Schema,Dictionary<string,ConstructionStage[]> Plans);  // ↳ Definiert den Datensatz PhaseLibrary
+internal sealed record PhaseLibrary(int Schema,Dictionary<string,ConstructionStage[]> Plans,  // ↳ Definiert den Datensatz PhaseLibrary
+    Dictionary<string,FittingPlan>? Fittings=null);  // ↳ Einbauten an fertigen Häusern (BP-021.32), Schlüssel ist die Katalogkarte des Einbaus.
 internal sealed class BuildBook  // ↳ Definiert die Klasse BuildBook
 {  // ↳ Beginn von BuildBook
     internal sealed record Recipe(Spec Outline,ConstructionStage[] Steps,Dictionary<string,int> Counts,decimal UnitPrice);  // ↳ Definiert den Datensatz Recipe
     internal readonly Dictionary<string,Recipe> Plans=[];  // ↳ Initialisiert Plans mit []
+    internal readonly Dictionary<string,FittingPlan> Fittings=[];  // ↳ Geprüfte Einbauten, gleiche Reihenfolge wie in Bauphasen.json.
     internal static BuildBook Read(Dictionary<string,ContentCard> cards){  // ↳ Definiert Read mit Rückgabetyp BuildBook
         using var file=typeof(BuildBook).Assembly.GetManifestResourceStream("Bauphasen.json")  // ↳ Initialisiert file mit typeof(BuildBook)… oder ersatzweise throw new InvalidDat…
             ??throw new InvalidDataException("Bauphasen fehlen.");  // ↳ Ergänzt den Wert für file
@@ -49,6 +51,10 @@ internal sealed class BuildBook  // ↳ Definiert die Klasse BuildBook
             book.Plans.Add(kind,new(spec with{Name="Baustelle · "+spec.Name,Price=0,  // ↳ Ergänzt kind in book.Plans
                 Benefit="Die Einrichtung wird erst nach der letzten Bauphase nutzbar."},phases,counts,price));  // ↳ Setzt Benefit auf "Die Einrichtung wird erst nach der…
         }  // ↳ Ende von Read
+        foreach(var (id,fit) in library.Fittings??[]){  // ↳ Prüft jeden Einbau gegen Katalog, Baubuch und Fachmarktgebinde.
+            fit.Check(id,cards,book.Plans.Keys);  // ↳ Wirft bei ungültigen Daten mit der Kennung des Einbaus.
+            linked.UnionWith(fit.Parts.Keys);book.Fittings.Add(id,fit);  // ↳ Auch Bauteile nur für Einbauten haben damit einen Verwendungszweck.
+        }  // ↳ Ende der Einbauten.
         if(cards.Values.Any(c=>c.Component!=null&&!linked.Contains(c.Id)))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls cards.Values.Any(c=>c.Component!…
             throw new InvalidDataException("Baustoff ohne Verwendungszweck.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
         return book;  // ↳ Liefert book
@@ -67,9 +73,9 @@ public sealed record PartCount(string Key,int Need,int Installed,int Staged,int 
     public int Buy=>Math.Max(0,Missing-Home-Purchased);  // ↳ Buy liefert den größeren Wert aus (0,Missing-Home-Purchased)
 }  // ↳ Ende von PartCount
 public sealed record ConstructionQuote(int Id,string Name,int Step,int Total,string Phase,double Remaining,  // ↳ Definiert den Datensatz ConstructionQuote
-    decimal Materials,decimal Turnkey,PartCount[] Parts,string Block)  // ↳ Übernimmt Materials vom Typ decimal
+    decimal Materials,decimal Turnkey,PartCount[] Parts,string Block,decimal Fee=0)  // ↳ Fee ist die Baugebühr, die Auftrag und Eigenbau gleichermaßen tragen.
 {  // ↳ Beginn von ConstructionQuote
-    public decimal Saving=>Turnkey-Materials;  // ↳ Saving liefert Turnkey-Materials
+    public decimal Saving=>Turnkey-Materials-Fee;  // ↳ Der Vorteil des Eigenbaus bleibt Grundpreis minus Material, die Gebühr zahlen beide Wege.
 }  // ↳ Ende von ConstructionQuote
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
@@ -80,9 +86,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal AssemblyState? WorkAt(int site)=>S.Retail?.Works?.GetValueOrDefault(site);  // ↳ WorkAt liefert S.Retail?.Works?.GetValueOrDefault(site)
     public static decimal MaterialPrice(Site b)=>Buildings[b.Outline].UnitPrice*b.Modules;  // ↳ MaterialPrice liefert Buildings[b.Outline].UnitPrice*b.Modules
     internal static bool AssemblyJob(string action)=>action is "mount" or "unbolt";  // ↳ AssemblyJob liefert action is "mount" or "unbolt"
-    internal static double AssemblySeconds(TaskOrder j)=>  // ↳ AssemblySeconds liefert je nach Buildings.TryGetValue(j.K… entweder plan.Steps[j.Q]… oder 0
+    internal static double AssemblySeconds(TaskOrder j)=>  // ↳ AssemblySeconds liefert je nach Buildings.TryGetValue(j.K… entweder plan.Steps[j.Q]… oder die Dauer eines Einbaus
         Buildings.TryGetValue(j.K,out var plan)&&j.Q is >=0 and <3  // ↳ Verknüpft die Teilausdrücke mit &&
-            ?plan.Steps[j.Q].Seconds*(j.Tool=="unbolt"?.65:1):0;  // ↳ Ergänzt die Deklaration von AssemblySeconds
+            ?plan.Steps[j.Q].Seconds*(j.Tool=="unbolt"?.65:1):FittingSeconds(j);  // ↳ Ein Einbau trägt statt der Hausart die Karte des Einbaus in K.
 
     static int Fitted(Site b,string key,int steps){  // ↳ Definiert Fitted mit Rückgabetyp int
         int total=0;  // ↳ Initialisiert total mit 0
@@ -124,8 +130,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string block=missing!=null?$"Am Bau fehlen {missing.Next-missing.Staged} × {RangeGoods[missing.Key].Name}.":"";  // ↳ Initialisiert block mit je nach missing!=null entweder $"Am Bau fehlen… oder ""
         string label=next.Name+(units>1?$" · Feld {1+step%units} von {units}":"");  // ↳ Initialisiert label mit next.Name+(units>1?$" · Feld {1…
         double duration=recipe.Steps.Select((s,i)=>s.Seconds*Math.Clamp((i+1)*units-step,0,units)).Sum();  // ↳ Initialisiert duration mit die Summe für recipe.Steps.Select((s,i)=>s.Seconds*Math…
+        decimal fee=BuildFee(site.Outline,id);  // ↳ Eine Baustelle zählt sich für die Gebühr nicht selbst mit.
         return new(id,Spec.All[site.Outline].Name,step,units*recipe.Steps.Length,label,duration,  // ↳ Liefert eine neue Instanz mit (id,Spec.All[site.Outline].Name,step…
-            MaterialPrice(site),Spec.All[site.Outline].Price*units,details,block);  // ↳ Übergibt MaterialPrice(site)
+            MaterialPrice(site),Spec.All[site.Outline].Price*units+fee,details,block,fee);  // ↳ Der Auftragspreis enthält wie im Bauplan die Baugebühr.
     }  // ↳ Ende von ConstructionPlan
 
     // One reserved footprint, one durable ID. No construction income or new capacity at this point.
@@ -136,16 +143,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var check=CheckSite(design);  // ↳ Initialisiert check mit CheckSite(design)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
         if(F.Next>=999_999_999)return Result.No("Keine freien Objektnummern mehr.");  // ↳ Liefert Result.No("Keine freien Objektnummern mehr…, falls F.Next>=999_999_999
+        decimal fee=BuildFee(design.Kind);  // ↳ Vor dem Abstecken zählen nur die schon vorhandenen Häuser und Baustellen.
+        if(FeeGap(design) is {} gap)return Result.No(gap);  // ↳ Ohne Gebühr entsteht keine Baustelle, der Satz gleicht dem Bauplan.
+        if(!Euro.Valid(F.Log.Cost+fee))return Result.No("Der heutige Buchungsrahmen ist ausgeschöpft.");  // ↳ Gleiche Grenze wie beim Direktbau.
         var yard=design with{Id=F.Next++,Kind="yard",BuildAs=design.Kind,BuiltDay=ConstructionDay};  // ↳ Initialisiert yard mit eine Kopie von design mit angepassten Werten
         S.Sites.Add(yard);  // ↳ Ergänzt yard in S.Sites
         (Retail().Works??=[]).Add(yard.Id,new());  // ↳ Ergänzt yard.Id in (Retail().Works??=[])
+        Pay(ConstructionAccount,fee,design.Kind,site:yard.Id);  // ↳ Bucht die Gebühr als Anschaffung des künftigen Hauses, ohne Gebühr bucht Pay nichts.
         Rebuild();  // ↳ Ruft Rebuild auf
-        return Result.Yes($"{design.Spec.Name} abgesteckt. Noch keine Kosten. Materialbedarf auf der Baustelle ansehen.");  // ↳ Liefert Result.Yes($"{design.Spec.Name} abgesteckt…
+        return Result.Yes(fee>0?$"{design.Spec.Name} abgesteckt · Baugebühr −{Euro.Show(fee)}. Materialbedarf auf der Baustelle ansehen.":  // ↳ Nennt die bezahlte Gebühr.
+            $"{design.Spec.Name} abgesteckt. Noch keine Kosten. Materialbedarf auf der Baustelle ansehen.");  // ↳ Das erste Haus jeder Art steckt der Hof weiter kostenlos ab.
     }  // ↳ Ende von Stake
 
     static TaskOrder PartTask(Site yard,int index,bool reverse)=>  // ↳ PartTask liefert eine neue Instanz mit (reverse?"unbolt":"mount",yard.Door,yard…
         new(reverse?"unbolt":"mount",yard.Door,yard.Id,yard.BuildAs!,index/yard.Modules,index+1);  // ↳ Ergänzt die Deklaration von PartTask
     internal bool ValidAssembly(IReadOnlyList<TaskOrder> jobs){  // ↳ Definiert ValidAssembly mit Rückgabetyp bool
+        if(jobs.Count>0&&FittingJob(jobs[0]))return ValidFitting(jobs);  // ↳ Einbauten am fertigen Haus folgen eigenen Regeln, Ladeprüfung und Ankunft bleiben gemeinsam.
         if(jobs.Count==0||By(jobs[0].Id) is not {Kind:"yard"} yard||WorkAt(yard.Id) is not {} state||  // ↳ Liefert false, falls jobs.Count==0||By(jobs[0].Id) is not…
            Player.Dispatch!=null||Trip?.Actor==0||S.Payload!=null||PendingPurchase?.Yard==yard.Id)return false;  // ↳ Verknüpft die Teilausdrücke mit !=
         int n=state.Steps;  // ↳ Initialisiert n mit state.Steps
@@ -181,6 +194,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Assemble
 
     Result CompleteAssembly(Agent a,TaskOrder j){  // ↳ Definiert CompleteAssembly mit Rückgabetyp Result
+        if(FittingJob(j))return CompleteFitting(a,j);  // ↳ Einbau oder Ausbau an einem fertigen Haus statt eines Bauschritts.
         if(a!=Player||a.At!=j.Goal||!ValidAssembly(a.Jobs))  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls a!=Player||a.At!=j.Goal||!ValidAssembly…
             throw new InvalidOperationException("Bauauftrag passt nicht zum Materialbestand.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
         var yard=By(j.Id)!;  // ↳ Initialisiert yard mit By(j.Id)!

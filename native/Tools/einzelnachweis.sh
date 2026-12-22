@@ -48,7 +48,7 @@ clean(){ ! grep -E '^[[:space:]]*(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)
 build(){ dotnet build "$@" > "$W/build.txt" 2>&1 || { cat "$W/build.txt"; fail "Build $*"; }; grep -E '^\s+[0-9]+ (Warning|Error)\(s\)' "$W/build.txt"; }  # ↳ Ruft build auf.
 kern(){ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll "$@" > "$W/kern.txt" 2>&1 || { tail -20 "$W/kern.txt"; fail "Kern $*"; }; clean "$W/kern.txt"; grep '^OK ' "$W/kern.txt"; }  # ↳ Ruft kern auf.
 abhaengig(){ python3 -B native/Tools/abhaengigkeiten.py > "$W/abh.txt" 2>&1 || { cat "$W/abh.txt" >&2; fail "Abhängigkeiten"; }; cat "$W/abh.txt"; }  # ↳ Ruft abhaengig auf.
-spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 900 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "$@" > "$W/spiel.txt" 2>&1 || { tail -20 "$W/spiel.txt"; fail "Spiel $*"; }; clean "$W/spiel.txt"; grep -E '^(Godot Engine|OK )' "$W/spiel.txt"; }  # ↳ Ruft spiel auf.
+spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 1800 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "$@" > "$W/spiel.txt" 2>&1 || { tail -20 "$W/spiel.txt"; fail "Spiel $*"; }; clean "$W/spiel.txt"; grep -E '^(Godot Engine|OK )' "$W/spiel.txt"; }  # ↳ Startet den Client mit 30 Minuten Grenze: Der volle Clientlauf braucht auf vier Kernen inzwischen knapp 15 Minuten, die Pipeline auf GitHub behält ihre 900 Sekunden.
 # Jede Zusatzprobe nutzt denselben Build und muss für sich fehlerfrei sein.
 extra(){
   local task="$1"

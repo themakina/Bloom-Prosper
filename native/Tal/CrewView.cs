@@ -42,8 +42,6 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             bool loaded=pose is "carry" or "deliver" or "holding";  // ↳ Initialisiert loaded mit pose is "carry" or "deliver" or "holding"
             bool pushing=w.Wheel&&(loaded||gathering);  // ↳ Initialisiert pushing mit w.Wheel&&(loaded||gathering)
             person.gatherAtBed=gathering&&pose=="harvest";  // ↳ Setzt person.gatherAtBed auf gathering&&pose=="harvest"
-            windMap.Touch(person.Position,.83f);  // ↳ Ruft windMap.Touch auf
-            if(pushing)windMap.Touch(person.Position+person.Basis.Z*.86f,1);  // ↳ Ruft windMap.Touch auf, falls pushing
             person.Barrow(pushing,v.Map);  // ↳ Ruft person.Barrow auf
             if(units>0||gathering)person.MixedCargo(v,w.Load,pushing||Valley.StaffHand(w)>Valley.HandLimit);  // ↳ Ruft person.MixedCargo auf, falls units>0||gathering
             double length=job==null?0:Valley.Length(job);  // ↳ Initialisiert length mit je nach job==null entweder 0 oder Valley.Length(job…
@@ -54,6 +52,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             if(carryCan)pose=pose=="walk"?"carry_can":"hold_can";  // ↳ Setzt pose auf je nach pose=="walk" entweder "carry_can" oder "hold_can", falls carryCan
             person.WaterMotion(v,job,carryCan);  // ↳ Ruft person.WaterMotion auf
             person.Pose(clock,(float)a.Metres,pose,length>0?(float)(a.Work/length):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");  // ↳ Ruft person.Pose auf
+            person.PressGrass(windMap);  // ↳ Erst nach Ausweichdrehung, Beladung und Absenken den Reifenkontakt setzen
             if(w==pouring)ShowPour(person,job!.Id);  // ↳ Ruft ShowPour auf, falls w==pouring
         }  // ↳ Ende von Schleife über v.Crew
         // The wet patch of an employee soaks away even while the owner is indoors.

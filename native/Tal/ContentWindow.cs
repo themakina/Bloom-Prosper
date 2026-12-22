@@ -13,12 +13,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string productId="",atlasQuery="",lastLookup="";  // ↳ Legt productId, atlasQuery, lastLookup vom Typ string an
     int groupIndex,pageIndex,linkPage,fromStove,packs=1,energyCents=175;  // ↳ Legt groupIndex, pageIndex, linkPage, fromStove, packs, energyCents vom Typ int an
     int atlasBed;  // ↳ Merkt sich beim Kartenwechsel die Kennung des gewählten eigenen Freilandbeets.
+    static readonly Lazy<Dictionary<string,ResourceEntry>> atlasEntries=new(()=>ResourceRegister.Entries(Db,Valley.Content).ToDictionary(e=>e.Id));  // ↳ Baut die Bestandsübersicht erst beim ersten Aufruf aus dem eingebetteten Katalog auf.
+    static readonly Lazy<Dictionary<string,ResourceQuota>> atlasQuotas=new(()=>ResourceRegister.Quota(atlasEntries.Value.Values,Db).ToDictionary(q=>q.Group));  // ↳ Suche und Seitenwechsel verändern die Grundgesamtheit nicht.
+    bool showIntegration;  // ↳ Die Auswahl bleibt beim Wechsel zwischen Nachweis und Benutzung bestehen.
     bool availableOnly;  // ↳ Legt availableOnly vom Typ bool an
     string[] links=[];  // ↳ Initialisiert links mit []
     ContentCard[] results=[];  // ↳ Initialisiert results mit []
     readonly Stack<string> atlasTrail=[];  // ↳ Initialisiert atlasTrail mit []
     const int PageSize=7;  // ↳ Initialisiert PageSize mit 7
     internal void ResetCatalog(){  // ↳ Definiert die Aktion ResetCatalog
+        showIntegration=false;  // ↳ Ein anderer Hof beginnt mit der üblichen Kartenansicht.
         pinnedItem="";atlasOrder=plantOrder=storeOrder=0;  // ↳ Setzt pinnedItem auf ""
         atlasBed=0;  // ↳ Beginnt nach einem Hofwechsel wieder am eigenen Standort.
         materialSite=0;checkedRecipe="";justPhase=false;showPart="";  // ↳ Setzt materialSite auf 0
@@ -32,7 +36,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FocusProduct(id);App.Open("catalog");  // ↳ Ruft FocusProduct mit id auf
         atlasDraft=keep;  // ↳ Erhält die Herkunft des Entwurfs ausschließlich für diesen Atlasbesuch.
     }  // ↳ Ende von OpenCatalog
-    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zur Saat der Grundkultur oder einer Handelssorte im Fachmarkt, ohne eine Menge in die Einkaufsliste einzutragen.
+    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zum Artikel im Fachmarkt (Saat der Grundkultur, Handelssorte oder Kübel), ohne eine Menge in die Einkaufsliste einzutragen.
         if(atlasDraft){  // ↳ Der direkte Rückweg soll auch noch ungespeicherte Mengen erhalten.
             App.Open("shop");shopping=true;  // ↳ Behält den Entwurf für den Wechsel über ShowProduct zur Grundkultur.
             RefreshCart();  // ↳ Berechnet das Angebot für den unveränderten Entwurf erneut.
@@ -47,6 +51,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         MarkProduct(id);  // ↳ Ruft MarkProduct mit id auf
     }  // ↳ Ende von FocusProduct
     void MarkProduct(string id){  // ↳ Definiert die Aktion MarkProduct
+        showIntegration=false;  // ↳ Bei einer neuen Auswahl sind die eigentlichen Handgriffe wieder erreichbar.
         productId=id;linkPage=0;packs=1;  // ↳ Setzt productId auf id
         links=id==""?[]:Db.Related(id).ToArray();  // ↳ Setzt links auf je nach id=="" entweder [] oder Db.Related(id)…
         if(id!=""&&Db.Cards[id].Machine is {} m)energyCents=m.Drive=="Diesel"?175:32;  // ↳ Setzt energyCents auf je nach m.Drive=="Diesel" entweder 175 oder 32, falls id!=""&&Db.Cards[id].Machine is {} m
@@ -110,7 +115,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung productId==""
         var card=Db.Cards[productId];  // ↳ Initialisiert card mit Db.Cards[productId]
         Box(636,184,793,594,new("edf1e8"),17);  // ↳ Ruft Box auf
-        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,382,16,Green);  // ↳ Ruft T auf
+        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,229,16,Green);  // ↳ Ruft T auf
+        Button(901,199,145,35,showIntegration?"Zur Karte":"Integration",()=>showIntegration=!showIntegration,size:16);  // ↳ Öffnet die Quote ohne Suchbegriff, Warenkorb oder Hof zu ändern.
         Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");  // ↳ Bietet „Produktansicht“ als Aktion an
         Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),  // ↳ Bietet „‹  Verlauf“ als Aktion an
             blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);  // ↳ Übergibt (atlasTrail.Count>0)?null:"Noch kein…
@@ -123,7 +129,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(HasSiteReading(card.Id)?"Katalog   ·   Standortwerte im Spiel einsehen":card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
         Paragraph(card.Description,663,324,731,Ink,4,17,22);  // ↳ Hält längere Sortenbeschreibungen oberhalb der Detailzeilen.
         DrawLine(new(662,407),new(1402,407),Line,1);  // ↳ Ruft DrawLine auf
-        Detail(card);  // ↳ Ruft Detail mit card auf
+        if(showIntegration)IntegrationDetail(atlasEntries.Value[card.Id]);  // ↳ Die Kennzahlen ersetzen nur die mittlere Detailfläche.
+        else Detail(card);  // ↳ Ruft Detail mit card auf
         int n=(links.Length+3)/4;  // ↳ Initialisiert n mit (links.Length+3)/4
         T("Verknüpfungen   ·   "+links.Length,663,637,377,18,Green,false,true);  // ↳ Ruft T auf
         if(n>1){  // ↳ Führt den Zweig aus, wenn n>1
@@ -144,8 +151,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string SiteReading(string id,Cell at){  // ↳ Liest dieselben Standortwerte wie die Vegetationskarte ohne eine Geräteaktion auszulösen.
         if(V.GroundMoisture(at) is not int wet)return "Kein offener Boden";  // ↳ Vermeidet scheinbare Freilandwerte unter Dächern und auf Wasser.
         if(id=="werk.messer")return $"Bodenfeuchte   {wet} %";  // ↳ Nutzt bei Beeten den eigenen Wasserhaushalt.
+        if(id=="werk.regen")return $"Regen heute   {(V.At(at) is {Kind:"bed"} bed?V.RainOn(bed):V.RainAt(at)):0.0} mm";  // ↳ Regen am Ort: im Beet das Mittel über das Beet, sonst in der Feldmitte, im Regenschatten weniger (BP-103.14).
         var climate=V.Climate.At(at,V.At(at)?.Id??0);  // ↳ Berechnet das Freilandklima am ausgewählten Feld ohne Eigenbeschattung.
-        return id=="werk.regen"?$"Regen heute   {climate.Rain:0.0} mm":$"Boden   {climate.GroundTemperature:0.0} °C";  // ↳ Zeigt die Regenmenge oder die Bodentemperatur aus dem Tagesmodell.
+        return $"Boden   {climate.GroundTemperature:0.0} °C";  // ↳ Zeigt die Bodentemperatur aus dem Tagesmodell.
     }  // ↳ Ende der Standortanzeige.
     void SiteReadingDetail(string id){  // ↳ Verbindet die Gerätebeschreibung mit der frei zugänglichen Standortkarte.
         var beds=S.Sites.Where(s=>s.Owner==0&&s.Kind=="bed").OrderBy(s=>s.Id).ToArray();  // ↳ Bietet nur eigene Freilandbeete als direkte Sprungziele an.
@@ -157,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         AtlasReading=SiteReading(id,at);  // ↳ Liest den Wert für den aktuell gewählten Ort bei jeder Anzeige neu.
         T(AtlasReading,1010,444,389,20,Green,false,true);  // ↳ Zeigt den aktuellen Modellwert direkt an der Auswahl.
         string guide=id switch{  // ↳ Erklärt den Unterschied zwischen Modellwert und dem beschriebenen Messgerät.
-            "werk.regen"=>"Die Tagesmenge gilt im ganzen Freiland. Unter Glas hält das Dach den Regen ab.",  // ↳ Beschreibt die räumliche Grenze des Niederschlagsmodells.
+            "werk.regen"=>"Bei Wind kommt im Windschatten von Gebäuden und unter Dachüberständen nur ein Teil des Regens an. Unter Glas hält das Dach den Regen ab.",  // ↳ Beschreibt Regenschatten und Glasdach (BP-103.14).
             "werk.thermometer"=>"Die Karte färbt die Lufttemperatur ein. Den Bodenwert findest du unter „Luft“.",  // ↳ Trennt die Farbe der Karte vom Zahlenwert für den Boden.
             _=>"Die Karte zeigt die Feuchte des offenen Bodens. Beete haben einen eigenen Wasserhaushalt."  // ↳ Beschreibt die Feuchtekarte.
         };  // ↳ Ende der Anzeigehinweise.
@@ -166,10 +174,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             OpenNature(at);  // ↳ Springt genau zum gewählten Feld.
             climateLayer=id switch{"werk.messer"=>5,"werk.thermometer"=>2,_=>0};  // ↳ Wählt Feuchte, Wärme oder die Standardansicht mit Regenmenge.
         },true,control:"Atlas Standortkarte");  // ↳ Kennzeichnet die Aktion für die Bedienprobe.
-        T("Modellwerte   ·   kein Gerätekauf",1021,574,376,17,Fade);  // ↳ Trennt die Beobachtung ausdrücklich vom Erwerb des Geräts.
+        if(id=="werk.regen")LinkButton(1021,550,376,48,"Eigene Regenmesser am Hof",()=>App.Open("rain"),size:17,control:"Atlas Regenmesser",  // ↳ Führt zu den zwei Regenmessern des Hofs (BP-103.14).
+            advice:"Zwei Messbecher für Freiland und Dachüberstand. Gekauft wird im Fenster „Regenmesser“.");  // ↳ Nennt den Ort des Kaufs.
+        else T("Modellwerte   ·   kein Gerätekauf",1021,574,376,17,Fade);  // ↳ Trennt die Beobachtung ausdrücklich vom Erwerb des Geräts.
     }  // ↳ Ende der Auswahl eines Messorts.
+    void IntegrationDetail(ResourceEntry entry){  // ↳ Vergleicht die gewählte Karte mit allen Einträgen ihres Katalogs.
+        var group=atlasQuotas.Value[entry.Group];  // ↳ Auch ausgeblendete oder nur vorgemerkte Karten zählen mit.
+        T($"{group.Name}   ·   {group.Cards} Karten",663,433,732,18,Green,false,true);  // ↳ Nennt den Nenner beider Quoten.
+        T($"Spielbar   {group.Playable} ({group.Share(group.Playable)})      Vollständig integriert   {group.Complete} ({group.Share(group.Complete)})",663,466,730,17,Ink);  // ↳ Trennt Spielbezug und vollständigen Nachweis.
+        T($"Diese Karte   ·   {entry.Level} von 8   ·   {entry.State}",663,504,732,19,Green,false,true);  // ↳ Die Stufe bezieht sich auf den Eintrag, nicht auf den persönlichen Spielfortschritt.
+        string detail=entry.Gaps.Length==0?"Geprüfter Zugang   ·   "+entry.Access:"Offen   ·   "+string.Join(", ",entry.Gaps);  // ↳ Ohne Beleg wird keine vollständige Integration zugesagt.
+        Paragraph(detail,663,529,730,Ink,2,17,22);  // ↳ Gibt auch mehrere offene Punkte lesbar aus.
+        if(entry.Origins.Length>0)T(string.Join(", ",entry.Origins)+"    →    "+string.Join(", ",entry.Sinks),663,589,730,17,Green);  // ↳ Nennt für Waren die tatsächlichen Erzeuger und Absatzwege.
+        else T("Die Quote gilt für den gesamten Katalog, auch bei aktiver Suche.",663,589,730,16,Fade);  // ↳ Erklärt die Bezugsgröße auch bei einem einzigen Treffer.
+    }  // ↳ Ende der Kartenübersicht.
     void Detail(ContentCard card){  // ↳ Definiert die Aktion Detail
-        if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
+        if(card.Id=="schaden.frost"){  // ↳ Verknüpft das Schadensbild mit der vorhandenen Spätfrostkette.
+            var blossom=V.FrostChain().Links.Single(l=>l.Key=="blossom");  // ↳ Nutzt dieselben Auswirkungen wie die Hofauswertung.
+            Paragraph(blossom.Value,663,438,730,Ink,3,18,22);  // ↳ Zeigt auch einen Hof ohne betroffene Apfelblüten.
+            Button(663,536,365,49,"Blüten prüfen",()=>OpenChain("blossom","frost"),true);  // ↳ Öffnet unmittelbar das passende Kettenglied.
+        }else if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
             SiteReadingDetail(card.Id);  // ↳ Zeigt die Freilandwerte ohne zusätzliche Freischaltung.
         }else if(card.Id=="werk.bodentest"){  // ↳ Hält den Boden-pH-Test von der vorhandenen Wasseranalyse getrennt.
             Hint("Für den Boden liegt kein pH-Wert vor. Die Wasseranalyse zeigt den pH-Wert des Gießwassers.",663,484,704,Fade);  // ↳ Vermeidet einen Rückschluss vom Gießwasser auf den Boden.
@@ -182,7 +206,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },true,control:"Sorte planen");  // ↳ Ende von anonyme Funktion
             Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});  // ↳ Bietet „Alle Obstrezepte“ als Aktion an
         }else if(card.Category=="sort"&&card.Links.FirstOrDefault(Flora.Names.ContainsKey) is {} plant){  // ↳ Zeigt Sorten ohne eigenes Anbauprofil als reine Katalogeinträge.
-            var sort=Valley.TradeVarietyOf(card.Id);  // ↳ Handelssorte mit eigenem Saatartikel (BP-036.03) oder reiner Katalogeintrag.
+            var sort=Valley.TradeVarietyOf(card.Id);  // ↳ Handelssorte mit eigenem Saatartikel (BP-036.04) oder reiner Katalogeintrag.
             T("Pflanze   ·   "+Flora.Names[plant].Name+(sort==null?"":"   ·   "+(sort.Spec.Hybrid?"F1-Hybride":"Samenfest")),663,439,722,20,Green,false,true);  // ↳ Trennt den Pflanzennamen von der Sortenbezeichnung.
             if(sort!=null){  // ↳ Die Sorte ist im Fachmarkt kaufbar und auf dem Beet säbar.
                 T(Valley.VarietyLevels(sort),663,472,722,17,Ink);  // ↳ Erbanlagen der Sorte in vier Stufen.
@@ -203,7 +227,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             decimal total=Valley.PackQuote(card.Id,packs);  // ↳ Initialisiert total mit Valley.PackQuote(card.Id,packs)
             string warning=S.Workshops.Count==0?"Das Regal ist mit einer Küche nutzbar. Beim Rückbau bleibt der Vorrat.":packs+V.Packs.Stored>Valley.Rack?"Zu wenig Platz im Regal. Menge reduzieren.":total>F.Money?"Zu wenig Guthaben.":"Im Fachmarkt abholen. Ab 6 Stück gibt es 10 % Rabatt.";  // ↳ Initialisiert warning mit je nach S.Workshops.Count==0 entweder "Das Regal ist… oder packs+V.Packs…
             Button(1083,460,315,49,"Kaufen   ·   "+Euro.Show(total),()=>OpenStore(card.Id,packs),  // ↳ Bietet „Gebinde kaufen“ als Aktion an
-                blocked:(S.Workshops.Count>0&&packs+V.Packs.Stored<=Valley.Rack&&F.Money>=total)?null:S.Workshops.Count==0?"Baue zuerst eine Einkochküche.":$"Es sind nur noch {Valley.Rack-V.Packs.Stored} Plätze für leere Gebinde frei.",primary:true,control:"Gebinde kaufen");  // ↳ Übergibt (S.Workshops.Count>0&&packs+V.Packs…
+                blocked:(S.Workshops.Count>0&&packs+V.Packs.Stored<=Valley.Rack&&F.Money>=total)?null:S.Workshops.Count==0?"Baue zuerst eine Einkochküche.":Valley.Rack-V.Packs.Stored==1?"Es ist nur noch 1 Platz für leere Gebinde frei.":$"Es sind nur noch {Valley.Rack-V.Packs.Stored} Plätze für leere Gebinde frei.",primary:true,control:"Gebinde kaufen");  // ↳ Sperrgrund ohne Küche, ohne Regalplatz oder ohne Geld, „1 Platz“ in Einzahl (BP-105.06).
             T(warning,663,545,732,17,Ink);  // ↳ Ruft T auf
             T($"{V.Packs.Used.GetValueOrDefault(card.Id)} verbraucht   ·   Alle Gebindekäufe bisher {Euro.Show(V.Packs.Paid)}",663,580,732,17,Fade);  // ↳ Ruft T auf
         }else if(card.Cooking is {} c){  // ↳ Ende von Bedingung card.Container is {} p
@@ -236,6 +260,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int section=card.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1};  // ↳ Initialisiert section mit den passenden Fall für card.Id
             string label=section switch{5=>"Zum Komposter",0=>"Dorfrunde planen",_=>"Zur Kühltechnik"};  // ↳ Initialisiert label mit den passenden Fall für section
             Button(663,520,397,54,label,()=>OpenFreight(section),true);  // ↳ Ruft Button auf
+        }else if(card.Category=="dekor"&&Valley.Pots.TryGetValue(card.Key,out var pot)){  // ↳ Kübelpflanzen aus dem Gartencenter (BP-018, BP-036.03).
+            int stored=V.InStore(card.Key),shown=S.Sites.Count(b=>b.Kind=="pot"&&b.Display==card.Key);  // ↳ Freie Kübel im Hauslager und aufgestellte Kübel dieser Art.
+            T($"{pot.Height} cm   ·   {pot.Litres}-l-Kübel   ·   Grundpreis {Euro.Show(pot.Price)}",663,439,722,20,Green,false,true);  // ↳ Dieselben Werte wie der Artikel im Fachmarkt.
+            T($"{stored} im Lager   ·   {shown} im Garten aufgestellt",663,472,722,18,Ink);  // ↳ Zeigt den eigenen Bestand vor dem Aufstellen.
+            Hint(V.InSeason(card.Key)?$"Das Gartencenter führt diesen Kübel {Valley.OfferTime(pot.Section)}. Nach dem Abladen stellst du ihn im Garten auf und holst ihn bei Bedarf ins Lager zurück.":V.SeasonBlock(card.Key),663,505,704,Fade);  // ↳ Trennt das heutige Angebot vom Saisonwechsel.
+            Button(663,562,236,46,"Pflanze im Buch ansehen",()=>OpenPlant(card.Key),size:16);  // ↳ Wechselt ohne Kauf zur Art im Pflanzenbuch.
+            Button(909,562,236,46,"Im Gartencenter ansehen",()=>ShowBaseSeed(Valley.RangeGoods[card.Key]),size:16,control:"Kübel im Gartencenter",  // ↳ Öffnet den Artikel ohne Kauf.
+                advice:"Zeigt den Kübel im Fachmarkt. Die Einkaufsliste und dein Geld bleiben unverändert.");  // ↳ Beschreibt die Wirkung vor dem Wechsel.
+            Button(1155,562,236,46,"Kübel aufstellen",()=>PlantFromShelf(card.Key),stored>0?null:"Erst einen Kübel im Gartencenter kaufen und am Haus abladen.",primary:true,size:16,control:"Kübel aufstellen");  // ↳ Derselbe Weg wie am Artikel im Fachmarkt.
         }else if(card.Id.StartsWith("FL-")){  // ↳ Ende von Bedingung card.Id is "mittel.kompost" or…
             Button(663,520,397,54,"Eintrag im Pflanzenbuch öffnen",()=>OpenPlant(card.Id),true);  // ↳ Bietet „Eintrag im Pflanzenbuch öffnen“ als Aktion an
         }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){  // ↳ Ende von Bedingung card.Id.StartsWith("FL-")
@@ -246,7 +279,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 foreach(var lot in batches){T($"{Valley.FruitName(lot.Cultivar)}   ·   {lot.N} Stück   ·   bis Tag {lot.Until}",663,y,718,17,Ink);y+=29;}  // ↳ Verarbeitet jedes lot aus batches
             }  // ↳ Ende von Bedingung card.Key=="apple"
             Button(1108,548,290,43,"Handel öffnen",()=>App.Open("shop"),true);  // ↳ Bietet „Handel öffnen“ als Aktion an
-        }else if(card.Playable&&Spec.Buildable.Contains(card.Key)&&card.Category is "bau" or "dekor" or "netz"){  // ↳ Ende von Bedingung card.Category=="ware"&&Valley…
+        }else if(card.Playable&&Valley.Plannable(card.Key)&&card.Category is "bau" or "dekor" or "netz"){  // ↳ Baumenü, Bienenstand und Offenstall teilen sich die Freigabe aus dem Kern.
             Button(663,505,389,51,"Standort planen",()=>{App.StartBuilding(card.Key);App.Bays=App.DepthRows=1;App.Sapling=null;App.RefreshSite();},true);  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
         }else{  // ↳ Ende von Bedingung card.Playable&&Spec.Buildable…
             T(card.Playable?"Im Spiel verfügbar":"Katalogstudie",663,439,722,20,Green,false,true);  // ↳ Ruft T auf

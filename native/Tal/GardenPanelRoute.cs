@@ -31,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von FrameStops
 
     void DrawGardenRun(){  // ↳ Definiert die Aktion DrawGardenRun
+        if(App.Panel=="morning"&&waterArea is {} area){DrawStops(area.Stops,null,false);return;}  // ↳ Nur die vollständigen Gaben des Flächenvorschlags auf der Karte markieren.
         if(App.Panel=="morning"&&morning is {} preview){  // ↳ Führt den Zweig aus, wenn App.Panel=="morning"&&morning is {}…
             if(PickingCare){CareMarks();return;}  // ↳ In der Auswahl nur die Zielbereiche markieren.
             if(careTab==3){  // ↳ Führt den Zweig aus, wenn careTab==3
@@ -98,7 +99,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int delivered=singleTour&&trip>0?stops.First(x=>x.Tour==trip&&x.Unloaded>0).Unloaded:estimate.Quantity;  // ↳ Initialisiert delivered mit je nach singleTour&&trip>0 entweder stops.First(x=>x… oder estimate.Quantity
             Mark(WorldView.Locate(V.Home)+Vector3.Up*2.7f,$"Haus   +{delivered} Stück",Pine,Ice,147);  // ↳ Ruft Mark auf
         }  // ↳ Ende von Bedingung estimate is {Trips:>0}
-        if(stops.Any(s=>s.Draw>0))Mark(WorldView.Locate(V.Well)+Vector3.Up*1.65f,"Brunnen  +"+stops.Sum(x=>x.Draw)+" l",Pine,Ice,138);  // ↳ Ruft Mark auf, falls stops.Any(s=>s.Draw>0)
+        if(stops.Any(s=>s.Draw>0&&s.Hosed==0))Mark(WorldView.Locate(V.Well)+Vector3.Up*1.65f,"Brunnen  +"+stops.Where(x=>x.Hosed==0).Sum(x=>x.Draw)+" l",Pine,Ice,138);  // ↳ Marke am Brunnen nur für Füllungen dort, nicht für Füllungen am Schlauch (BP-042.09).
         // Keep the selected stop on top if several jobs use the same bed.
         for(int n=stops.Count;n>0;n--){  // ↳ Wiederholt den Schritt, solange n>0
             int i=(n+stop)%stops.Count;  // ↳ Initialisiert i mit (n+stop)%stops.Count
@@ -130,7 +131,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             info=$"{estimate.Quantity} Stück   ·   "+(estimate.Trips==1?"1 Tour":$"{estimate.Trips} Touren")+  // ↳ Setzt info auf $"{estimate.Quantity} Stück · "+(estimate…
                 (litres>0?$"   ·   {litres} l":"   ·   inkl. Einlagern");  // ↳ Vervollständigt die Zuweisung an info
         T(info,Left+14,272,Span-28,16,Sub);  // ↳ Ruft T auf
-        string impact=estimate is {Standing:>0}?$"{estimate.Standing} Stück passen nicht ins Lager":  // ↳ Initialisiert impact mit je nach estimate is {Standing:>0} entweder $"{estimate… oder F.Minutes+time>…
+        string impact=run.WaterBlock!=null?run.WaterBlock:estimate is {Standing:>0}?$"{estimate.Standing} Stück passen nicht ins Lager":  // ↳ Einen absehbaren Abbruch der Regel vor der Übernahme nennen.
             F.Minutes+time>=1440?"Über Mitternacht · neuer Bedarf möglich":  // ↳ Verknüpft die Teilausdrücke mit >=
             readOnly?"Nur Vorschau   ·   kein Kauf":run.Missing>0?$"{run.Missing} l fehlen bis zum Gießziel":  // ↳ Ergänzt den Wert für impact
             !run.Changed?"Arbeitstempo und Wege eingerechnet":Math.Abs(gain)<.5?"Änderung unter einer Minute":  // ↳ Ergänzt den Wert für impact
@@ -150,10 +151,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(leg.Picked>0?Valley.Content.Goods[leg.Goods].Name+$"   +{leg.Picked} Stück":leg.LeftStanding>0?"Bleibt stehen   ·   "+Valley.Content.Goods[leg.Goods].Name:  // ↳ Ruft T auf
                 Valley.Label(j.Tool)+(j.Tool=="sow"?"  ·  "+Valley.Content.Goods[j.K].Name:""),Left+50,384,287,18,Ink);  // ↳ Verknüpft die Teilausdrücke mit +
             T(Meters(leg.Metres)+$"   ·   ca. {Math.Ceiling(leg.Minutes)} min"+(leg.Applied>0?$"   ·   {leg.Applied} l":""),Left+50,409,290,16,Green);  // ↳ Ruft T auf
-            T(leg.LeftStanding>0?$"Kein Platz für {leg.LeftStanding} Stück im Lager":  // ↳ Ruft T auf
+            T(leg.WaterBlock!=null?"Gabe oder Reihenfolge ändern":leg.LeftStanding>0?$"Kein Platz für {leg.LeftStanding} Stück im Lager":  // ↳ Den betroffenen Stopp trotz Sperre bearbeiten lassen.
                 leg.Tour>0?$"Tour {leg.Tour}   ·   {leg.Carrying} / {estimate!.Limit} Stück"+(leg.Unloaded>0?"   ·   zum Haus":"   ·   weiter"):  // ↳ Verknüpft die Teilausdrücke mit >
                 !run.CanChange(stop)?"Gebunden   ·   bleibt an dieser Stelle":  // ↳ Ergänzt die Argumente von T
-                leg.Draw>0?$"Zuerst am Brunnen {leg.Draw} l nachfüllen":$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left,437,Span,16,Ink);  // ↳ Verknüpft die Teilausdrücke mit >
+                leg.Draw>0?(leg.Hosed>0?$"Am Beet aus dem Schlauch {leg.Draw} l nachfüllen":$"Zuerst am Brunnen {leg.Draw} l nachfüllen"):$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left,437,Span,16,Ink);  // ↳ Nennt den Ort der Füllung: Schlauch am Beet oder Brunnen.
             void MoveStop(int to){  // ↳ Definiert die lokale Funktion MoveStop
                 if(run.Swap(stop,to)){stop=to;PickEstimate(0);}  // ↳ Führt den Zweig aus, wenn run.Swap(stop,to)
             }  // ↳ Ende von MoveStop
@@ -186,6 +187,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ConfirmButton(Left+143,641,204,44,"Übernehmen",()=>{  // ↳ Ruft ConfirmButton auf
             if(App.Act(run.Apply(V)))App.Open("jobs");  // ↳ Ruft App.Open mit "jobs" auf, falls App.Act(run.Apply(V))
         },  // ↳ Ende von anonyme Funktion
-            blocked:(!readOnly&&run.Changed)?null:readOnly?"Im Ausrüstungsvergleich sind Änderungen gesperrt.":"Ändere zuerst den Entwurf.",primary:true);  // ↳ Übergibt (!readOnly&&run.Changed)?null:readOnly?"Im…
+            blocked:readOnly?"Im Ausrüstungsvergleich sind Änderungen gesperrt.":run.WaterBlock??(run.Changed?null:"Ändere zuerst den Entwurf."),primary:true);  // ↳ Ein erkannter Konflikt führt zurück zur bearbeitbaren Menge.
     }  // ↳ Ende von GardenRoute
 }  // ↳ Ende von Hud

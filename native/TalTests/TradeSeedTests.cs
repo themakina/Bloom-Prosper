@@ -2,7 +2,7 @@ using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für 
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
-// Handelssorten aus dem Fachmarkt (BP-036.03): Katalog, Kauf, Lieferung, Aussaat, Wirkung der festen Erbanlagen,
+// Handelssorten aus dem Fachmarkt (BP-036.04): Katalog, Kauf, Lieferung, Aussaat, Wirkung der festen Erbanlagen,
 // Nachbau, Sortenversuch, Rückgabe, Vorbestellung und Speicherstand. Jeder Schritt lädt den Hof über das echte
 // Speicherformat neu, damit jeder Zwischenstand die Prüfungen des Spielstands durchläuft.
 static class TradeSeedTests  // ↳ Definiert die Klasse TradeSeedTests

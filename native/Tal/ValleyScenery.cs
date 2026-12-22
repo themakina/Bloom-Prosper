@@ -39,8 +39,20 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
     void Mount(Vista vista,ShaderMaterial soil,ShaderMaterial deciduous,ShaderMaterial pine,ShaderMaterial plants)  // ↳ Definiert die Aktion Mount
     {  // ↳ Beginn von Mount
         var stone=Finish(Rock,vista.Grain);  // ↳ Initialisiert stone mit Finish(Rock,vista.Grain)
+        var crowns=new Dictionary<string,ShaderMaterial>();  // ↳ Ein Laubmaterial je Waldbaumart (BP-103.04).
+        // Buchen und der ferne Laubwald treiben als Buche aus, Ahorn als Ahorn, Gebüsch mit dem Jungwuchs.
+        ShaderMaterial Crown(string name)  // ↳ Material nach dem Namen der Gruppe.
+        {  // ↳ Beginn von Crown
+            string kind=name.StartsWith("Buchen",StringComparison.Ordinal)||name.StartsWith("Laubwald",StringComparison.Ordinal)?"beech":  // ↳ Buche und Laubwald.
+                name.StartsWith("Ahorn",StringComparison.Ordinal)?"maple":"shrub";  // ↳ Ahorn, sonst Gebüsch.
+            if(kind=="shrub")return deciduous;  // ↳ Gebüsch teilt das Material mit dem Jungwuchs.
+            if(crowns.TryGetValue(kind,out var crown))return crown;  // ↳ Ein Material je Art.
+            crown=(ShaderMaterial)deciduous.Duplicate();finishes.Add(crown);climates.Add(crown);  // ↳ Gleiche Einstellungen, eigener Austrieb.
+            LeafoutMap.BindWild(crown,kind);  // ↳ Liest den Austrieb dieser Art aus dem Kern.
+            return crowns[kind]=crown;  // ↳ Merkt das Material für weitere Gruppen.
+        }  // ↳ Ende von Crown
         foreach(var group in vista.Groups){  // ↳ Verarbeitet jedes group aus vista.Groups
-            var material=group.Type switch{Layer.Stones=>stone,Layer.Pines=>pine,Layer.Plants=>plants,_=>deciduous};  // ↳ Initialisiert material mit den passenden Fall für group.Type
+            var material=group.Type switch{Layer.Stones=>stone,Layer.Pines=>pine,Layer.Plants=>plants,_=>Crown(group.Name)};  // ↳ Laubbäume und Gebüsch nach ihrer Art.
             AddChild(new MultiMeshInstance3D{  // ↳ Hängt new MultiMeshInstance3D{ Name… in den Szenenbaum ein
                 Name=group.Name,Multimesh=group.Mesh,MaterialOverride=material,  // ↳ Setzt Name auf group.Name
                 CastShadow=group.Shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off  // ↳ Setzt CastShadow auf je nach group.Shadows entweder GeometryInstance3… oder GeometryInstance3…

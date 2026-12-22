@@ -5,6 +5,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record BlendPlan(WaterRecipe Recipe,int Day,int Revision,decimal Money,decimal Well,Blend Can,  // ↳ Definiert den Datensatz BlendPlan
     Blend Tank,Blend After,double Metres,double Minutes,string Error)  // ↳ Übernimmt Tank vom Typ Blend
 {  // ↳ Beginn von BlendPlan
+    public FilterPower? Supply {get;init;}  // ↳ Ohne Anschluss bleibt der mobile Dienst für die Energie zuständig.
+    public decimal Price=>Supply?.Total??Recipe.Price;  // ↳ Genau diesen Betrag wird die Hofkasse später zahlen.
     public bool Ok=>Error=="";  // ↳ Ok liefert Error==""
 }  // ↳ Ende von BlendPlan
 
@@ -29,22 +31,29 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes("Mischung gespeichert. Mengen werden beim nächsten Auftrag erneut geprüft.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von SaveRecipe
 
-    public BlendPlan PlanBlend(WaterRecipe recipe){  // ↳ Definiert PlanBlend mit Rückgabetyp BlendPlan
+    public BlendPlan PlanBlend(WaterRecipe recipe)=>PlanBlend(recipe,0,0);  // ↳ Ältere Mischungen enthalten keine Freigabe für einen Hofakku.
+    public BlendPlan PlanBlend(WaterRecipe recipe,int site,int keepWh){  // ↳ Die Abzweigung gilt nur für den aktuell bestätigten Dienst.
+        FilterPower? supply=null;  // ↳ Jeder neue Entwurf beginnt ohne Buchung.
         var w=S.Water;  // ↳ Initialisiert w mit S.Water
         var q=w.Quality;  // ↳ Initialisiert q mit w.Quality
         double metres=0,minutes=0;  // ↳ Legt metres, minutes vom Typ double an
         var can=q?.Can??default;  // ↳ Initialisiert can mit q?.Can oder ersatzweise default
         var tank=q?.Tank??default;  // ↳ Initialisiert tank mit q?.Tank oder ersatzweise default
-        BlendPlan Quote(string error,Blend after=default)=>new(recipe,F.Day,Revision,F.Money,w.Well,can,tank,after,metres,minutes,error);  // ↳ Definiert die lokale Funktion Quote
+        BlendPlan Quote(string error,Blend after=default)=>new(recipe,F.Day,Revision,F.Money,w.Well,can,tank,after,metres,minutes,error){Supply=supply};  // ↳ Die Preisbasis auch gegen eine Änderung zwischen Ansicht und Klick schützen.
         if(q==null)return Quote("Beginne zuerst mit der Wasserbilanz.");  // ↳ Liefert Quote("Beginne zuerst mit der Wasserbilanz…, falls q==null
         if(recipe is not {Valid:true})return Quote("Zusammen 0,1 bis 12 l. Aufbereitung benötigt Brunnenwasser.");  // ↳ Liefert Quote("Zusammen 0,1 bis 12 l. Aufbereitung…, falls recipe is not {Valid:true}
+        if(site!=0||keepWh!=0){  // ↳ Ein ausdrücklicher Anschluss braucht den eigenen, ausgebauten Schuppen.
+            if(!recipe.Filter||site<=0||Depot(site)==null||Cold(site) is not {Solar:true,Battery:{} battery})return Quote("Wähle einen eigenen Speicher für die Aufbereitung.");  // ↳ Kein Ersatzakku bei fehlendem Anschluss.
+            supply=new(site,keepWh,recipe.Well,battery.Charge,battery.Hold);  // ↳ Nur bereits geladene Energie verwenden.
+            if(!supply.Valid)return Quote("Wähle die Reserve in Schritten von 10 Wh innerhalb der Speicherkapazität.");  // ↳ Keine stillschweigende Rundung des Spielerwunsches.
+        }  // ↳ Ohne Anschluss gilt weiterhin der bisherige Preis.
         if(!WaterIdle)return Quote("Schließe deine laufende Arbeit oder den letzten Schritt ab.");  // ↳ Liefert Quote("Schließe deine laufende Arbeit oder…, falls !WaterIdle
         if(StaffCanBlock is {} reason)return Quote(reason);  // ↳ Keine Mischung mit einer bereits vergebenen Kanne einplanen.
         if(w.Can+recipe.Well+recipe.Barrel>w.LitresPerCan)return Quote("Die Kanne fasst 12 l. Weniger beimischen oder zuerst gießen.");  // ↳ Liefert Quote("Die Kanne fasst 12 l. Weniger…, falls w.Can+recipe.Well+recipe.Barrel>w…
         if(w.Well<recipe.Input)return Quote("Zu wenig Brunnenwasser. Die Quelle füllt sich über Nacht.");  // ↳ Liefert Quote("Zu wenig Brunnenwasser. Die Quelle…, falls w.Well<recipe.Input
         if(recipe.Barrel>0&&Pump==null)return Quote("Für aufgefangenes Wasser brauchst du eine Regenstation.");  // ↳ Liefert Quote("Für aufgefangenes Wasser brauchst…, falls recipe.Barrel>0&&Pump==null
         if(w.Reserve<recipe.Barrel)return Quote("Tonne zu leer. Warte auf Regen oder wähle weniger.");  // ↳ Liefert Quote("Tonne zu leer. Warte auf Regen oder…, falls w.Reserve<recipe.Barrel
-        if(!WaterBudget(recipe.Price))return Quote("Die Aufbereitung übersteigt dein verfügbares Budget.");  // ↳ Liefert Quote("Die Aufbereitung übersteigt dein…, falls !WaterBudget(recipe.Price)
+        if(!WaterBudget(supply?.Total??recipe.Price))return Quote("Die Aufbereitung übersteigt dein verfügbares Budget.");  // ↳ Nur den vollständigen Endbetrag verlangen.
         var point=Player.At;  // ↳ Initialisiert point mit Player.At
         foreach(var job in BlendJobs(recipe)){  // ↳ Verarbeitet jedes job aus BlendJobs(recipe)
             var path=Map.Find(point,job.Goal);  // ↳ Initialisiert path mit Map.Find(point,job.Goal)
@@ -58,16 +67,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Quote("",can+fresh+tank.Portion(recipe.Barrel));  // ↳ Liefert Quote("",can+fresh+tank.Portion(recipe…
     }  // ↳ Ende von PlanBlend
 
-    IEnumerable<TaskOrder> BlendJobs(WaterRecipe r){  // ↳ Definiert BlendJobs mit Rückgabetyp IEnumerable<TaskOrder>
-        if(r.Well>0)yield return new(r.Filter?"purify":"draw_well",Well.Door,Well.Id,Units:(int)(r.Well*10));  // ↳ Gibt new(r.Filter?"purify":"draw_well",Well… als nächsten Wert aus, falls r.Well>0
+    IEnumerable<TaskOrder> BlendJobs(WaterRecipe r,FilterPower? supply=null){  // ↳ Die Stromzusage gehört nur zum Filtern, nie zur zweiten Entnahme.
+        if(r.Well>0)yield return new TaskOrder(r.Filter?"purify":"draw_well",Well.Door,Well.Id,Units:(int)(r.Well*10)){Supply=supply};  // ↳ Die bestätigte Aufteilung bis zum Brunnen mitführen.
         if(r.Barrel>0&&Pump is {} pump)yield return new("draw_tank",pump.Door,pump.Id,Units:(int)(r.Barrel*10));  // ↳ Gibt new("draw_tank",pump.Door,pump.Id,Units:… als nächsten Wert aus, falls r.Barrel>0&&Pump is {} pump
     }  // ↳ Ende von BlendJobs
     bool WaterIdle=>!Busy&&Player.Next==null&&S.Payload==null&&Trip==null;  // ↳ WaterIdle liefert !Busy&&Player.Next==null&&S.Payload=…
     bool WaterBudget(decimal price)=>F.Money>=price&&Euro.Valid(F.Log.Cost+price);  // ↳ WaterBudget liefert F.Money>=price&&Euro.Valid(F.Log.Cost…
     public Result CommissionBlend(BlendPlan proposal){  // ↳ Definiert CommissionBlend mit Rückgabetyp Result
-        if(proposal is not {Ok:true}||PlanBlend(proposal.Recipe)!=proposal)  // ↳ Ruft No auf, falls proposal is not {Ok:true}||PlanBlend…
+        if(proposal is not {Ok:true}||PlanBlend(proposal.Recipe,proposal.Supply?.Site??0,proposal.Supply?.KeepWh??0)!=proposal)  // ↳ Geänderte Ladung, Reserve und Kosten erneut bestätigen lassen.
             return No("Der Entwurf ist nicht mehr aktuell. Mengen, Kosten und Weg neu prüfen.");  // ↳ Ruft No auf
-        Player.Jobs.AddRange(BlendJobs(proposal.Recipe));Revision++;  // ↳ Ruft Player.Jobs.AddRange auf
+        Player.Jobs.AddRange(BlendJobs(proposal.Recipe,proposal.Supply));Revision++;  // ↳ Beim Antritt noch keinen Strom entnehmen.
         return Yes("Mischung beauftragt. Jede Entnahme wird erst vor Ort gebucht.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von CommissionBlend
 
@@ -112,7 +121,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung first.Tool=="water_sample"
         var recipe=new WaterRecipe(first.Tool=="draw_tank"?0:first.Units/10m,  // ↳ Initialisiert recipe mit ein neues Objekt vom Typ WaterRecipe
             jobs[^1].Tool=="draw_tank"?jobs[^1].Units/10m:0,first.Tool=="purify");  // ↳ Übergibt jobs[^1].Tool=="draw_tank"?jobs[^1]…
-        return recipe.Valid&&recipe.Well+recipe.Barrel+S.Water.Can<=12&&jobs.SequenceEqual(BlendJobs(recipe));  // ↳ Liefert recipe.Valid&&recipe.Well+recipe.Barrel+S…
+        if(first.Supply is {} supply&&(!recipe.Filter||!supply.Valid||supply.Well!=recipe.Well||Depot(supply.Site)==null||  // ↳ Keine fremde Menge und kein losgelöster Schuppen.
+            Cold(supply.Site) is not {Solar:true,Battery:not null}))return false;  // ↳ Eine über Nacht geänderte Ladung ist zulässig und wird am Ziel erneut geprüft.
+        return recipe.Valid&&recipe.Well+recipe.Barrel+S.Water.Can<=12&&jobs.SequenceEqual(BlendJobs(recipe,first.Supply));  // ↳ Insbesondere die zweite Entnahme aus der Tonne bleibt stromfrei.
     }  // ↳ Ende von ValidWaterJobs
 
     Result CompleteWater(TaskOrder job){  // ↳ Definiert CompleteWater mit Rückgabetyp Result
@@ -141,10 +152,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             q.Move(litres,false);w.Reserve-=litres;w.Can+=litres;  // ↳ Ruft q.Move auf
         }else{  // ↳ Ende von Bedingung job.Tool=="draw_tank"
             var draw=new WaterRecipe(litres,0,job.Tool=="purify");  // ↳ Initialisiert draw mit ein neues Objekt vom Typ WaterRecipe
-            if(w.Well<draw.Input||!WaterBudget(draw.Price))return No("Wasser oder Budget fehlt. Folgeweg entfällt.");  // ↳ Meldet die Ablehnung „Wasser oder Budget fehlt. Folgeweg entfällt.“, falls w.Well<draw.Input||!WaterBudget(draw…
-            q.Fill(litres,draw.Filter);w.Well-=draw.Input;w.Can+=litres;  // ↳ Ruft q.Fill auf
+            var supply=job.Supply;decimal price=supply?.Total??draw.Price;  // ↳ Nur den vorab bestätigten Dienst samt tatsächlichem Netzrest belasten.
+            if(w.Well<draw.Input||!WaterBudget(price))return No("Wasser oder Budget fehlt. Folgeweg entfällt.");  // ↳ Vor jeder Veränderung erneut prüfen.
+            if(supply is {Battery:>0}){  // ↳ Ohne Entnahme darf die Versorgung aus dem Netz bestehen bleiben.
+                var battery=Cold(supply.Site)!.Battery!;  // ↳ Die Bindung an einen aktiven Speicher hat der Auftrag bereits nachgewiesen.
+                if(battery.Hold||battery.Charge<supply.KeepWh/1000m+supply.Battery)return No("Speicher gesperrt oder Nachtreserve zu knapp. Mischung erneut prüfen.");  // ↳ Keinen unbestätigten Mehrbezug aus dem Netz auslösen.
+                battery.Charge-=supply.Battery;  // ↳ Nur am Ziel einmal entladen, noch vor dem nächsten Kühlbedarf.
+            }  // ↳ Alle nötigen Mittel sind vorhanden.
+            q.Fill(litres,draw.Filter,supply);w.Well-=draw.Input;w.Can+=litres;  // ↳ Wasser und Strom durch dieselbe Entnahme erfassen.
             w.Total+=draw.Brine;w.Daily+=draw.Brine;  // ↳ Ergänzt w.Total um draw.Brine
-            Pay("Wasseraufbereitung",draw.Price);  // ↳ Ruft Pay auf
+            Pay("Wasseraufbereitung",price);  // ↳ Die Stromkosten sind bereits enthalten und werden nachts nicht erneut bezahlt.
         }  // ↳ Ende von Alternativzweig
         return Yes($"{Measures.Show(litres,Unit.Litre)} entnommen · jetzt {Measures.Show(w.Can,Unit.Litre)} in der Kanne.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von CompleteWater

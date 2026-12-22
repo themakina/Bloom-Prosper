@@ -12,6 +12,7 @@ public sealed class TrialRow  // ↳ Definiert die Klasse TrialRow
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SpotCount;  // ↳ Alte Versuche ohne Punktzahl behalten ihre Reihensaat.
     public Planting Layout(string crop)=>Planting.For(Valley.Content.Goods[crop],Density).On(SquareMetres).WithSpots(SpotCount);  // ↳ Das Archiv nutzt die damalige Fläche und die tatsächlich ausgesäte Pflanzenzahl.
     public bool Roof,Fed;  // ↳ Legt Roof, Fed vom Typ bool an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SeedWear;  // ↳ Der Keimkraftverlust am Saattag bleibt auch nach der Ernte erhalten.
     public int Nights,DryDays,RainDays,StressDays;  // ↳ Legt Nights, DryDays, RainDays, StressDays vom Typ int an
     // Seed line of the bed (0 = trade seed), the day of age a quick line brought along and
     // the nights until the stand was ripe (-1 while it grows). Trials of older saves carry none of them.
@@ -29,6 +30,7 @@ public sealed class TrialRow  // ↳ Definiert die Klasse TrialRow
             Water<0||Water>144m*farm.Day||Water%.01m!=0||Automatic<0||Automatic>Water||Automatic%.01m!=0||  // ↳ Verknüpft die Teilausdrücke mit <
             !Euro.Valid(SeedReplacement)||Treatment<0||Treatment>Water*2.7m||  // ↳ Ergänzt die Bedingung !double.IsFinite(SquareMetres…
             Untraced<0||Untraced>Water||Salt<0||Salt>Water*1.1m||  // ↳ Verknüpft die Teilausdrücke mit <
+            SeedWear is <0 or >2||SeedWear>0&&Line==0||  // ↳ Handelssaat kann keine bekannte eigene Lagerzeit tragen.
             Line<0||Lead is <0 or >1||Lead>Age||Lead>0&&Line==0||Ripe<-1||Ripe>Nights||Ripe<0&&Harvest!=null)return false;  // ↳ Verknüpft die Teilausdrücke mit <
         if(SpotCount!=0&&(SpotCount<0||Roof||Density!=0||SpotCount>Planting.For(Valley.Content.Goods[key]).On(SquareMetres).Plants))return false;  // ↳ Freie Punkte sind nur im Freiland innerhalb der regulären Kapazität möglich.
         int last=ended==0?farm.Day:ended;  // ↳ Initialisiert last mit je nach ended==0 entweder farm.Day oder ended
@@ -148,6 +150,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Find(first) is not {} a||F.Find(second) is not {} b||a.Crop==""||a.Ready||b.Ready||a.Crop!=b.Crop||  // ↳ Liefert "Die beiden Beete brauchen dieselbe…, falls F.Find(first) is not {} a||F.Find(second…
             By(first)?.Owner!=0||By(second)?.Owner!=0)return "Die beiden Beete brauchen dieselbe wachsende Kultur.";  // ↳ Verknüpft die Teilausdrücke mit !=
         if(Diary.Trials?.OpenAt(first)!=null||Diary.Trials?.OpenAt(second)!=null)return "Eines der Beete wird schon beobachtet.";  // ↳ Liefert "Eines der Beete wird schon beobachtet.", falls Diary.Trials?.OpenAt(first)!=null||Diary…
+        if(Player.Jobs.Any(j=>j.Tool=="loosen_soil"&&(j.Id==first||j.Id==second)))  // ↳ Der Schutz einer Versuchsfläche darf eine zugesagte Lockerung nicht nachträglich sperren.
+            return "Zuerst die Bodenlockerung abschließen oder abbrechen.";  // ↳ Auch bei einem Weg zum Rand der freien Kontur.
         if(Player.Jobs.Any(j=>j.Tool=="uproot"&&(j.Id==first||j.Id==second)))  // ↳ Ein gestarteter Vergleich würde die bereits geplante Entfernung bei Ankunft verhindern.
             return "Du möchtest hier Pflanzen entfernen. Schließe den Auftrag zuerst ab oder brich ihn ab.";  // ↳ Andere eigene Pflege ist mit der Beobachtung vereinbar.
         foreach(int id in new[]{first,second}){  // ↳ Sowohl die Referenz als auch die Variante erhalten Versuchsschutz.
@@ -168,6 +172,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var error=StudyBlock(first,second,question);  // ↳ Initialisiert error mit StudyBlock(first,second,question)
         if(error!="")return No(error);  // ↳ Ruft No mit error auf, falls error!=""
         TrialRow Start(Tile t)=>new(){Id=t.Id,SquareMetres=t.SquareMetres,Density=t.Density,SpotCount=t.SpotCount,  // ↳ Hält die Belegung vor der Ernte fest, auch wenn das Beet später anders bepflanzt wird.
+            SeedWear=History(t)?.SeedWear??0,  // ↳ Ein späterer Nachbau derselben Linie darf den Versuch nicht verändern.
             Age=t.Age,Round=t.Round,StartMoisture=t.Soil.Moisture,  // ↳ Erfasst das Alter und die Bodenfeuchte bei Beobachtungsbeginn.
             N=t.Soil.N,P=t.Soil.P,K=t.Soil.K,Fed=t.Feed,Roof=By(t.Id)!.Kind=="glass",Line=LineOf(t),Lead=Lead(t),Ripe=-1,  // ↳ Setzt N auf t.Soil.N
             SeedReplacement=t.Round==0?Game.PurchasePrice(t.Crop,Planting.For(t).Portions):0};  // ↳ Setzt SeedReplacement auf je nach t.Round==0 entweder Game.PurchasePric… oder 0

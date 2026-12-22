@@ -1,0 +1,1127 @@
+Gruppe	Karten	Spielbar	Spielbar in %	Vollständig	Integriert in %	ID	Karte	Stufe	Zustand	Offen	Herkunft	Absatz	Bedienweg	Beleg
+Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.gehoer	Gehörschutz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.riemen	Ersatzriemen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.schuerze	Waschschürze	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.schuh	Arbeitsstiefel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.sieb	Filtereinsatz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.apple	Apfelbaum	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Apfelbaum
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.back	Dorfbackstube	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.bed	Gartenbeet	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkulturen Gartenbeet
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.coop	Hühnerstall	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Hühnerstall
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.folie	Folientunnel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.glass	Gewächshaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Gewächshaus
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.halle	Maschinenhalle	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.hive	Bienenstand	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.house	Wohnhaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/VillageTests.cs · Einkauf aus dem Wohnhaus
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.hut	Landhaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/ExpansionTests.cs · Hoferweiterung vom Landhaus
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.inn	Gasthaus	7	Funktional geprüft	Bedienweg offen				native/TalTests/VillageTests.cs · Treffpunkt am Gasthof
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.kitchen	Einkochküche	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Einkochküche
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.kuehl	Kühlhaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.lake	Dorfsee	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Angeln am Dorfsee
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.market	Dorfmarkt	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkulturen Dorfmarkt
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.pond	Fischteich	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Fischteich
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.pot	Pflanzkübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Pflanzkübel
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.presse	Mosterei	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.rathaus	Rathaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.shed	Geräteschuppen	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Geräteschuppen
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.stand	Hofstand	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Hofstand
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.weidestall	Offenstall	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Offenstall
+Gebäudetypen	23	16	69,6 %	0	0,0 %	bau.werk	Landwerkstatt	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.fahrt	Auslieferungsfahrer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.halter	Tierwirtin	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.handel	Einkäuferin	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.labor	Laborantin	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.mechanik	Landmaschinenmechatroniker	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.obst	Obstgärtner	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-002	Alant im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Alant
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-005	Aprikose im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Aprikose
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-006	Aronia im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Aronia
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-007	Artischocke im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Artischocke
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-011	Baldrian im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Baldrian
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-015	Beifuß im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Beifuß
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-017	Birne im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Birne
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-023	Brombeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Brombeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-032	Currykraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Currykraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-033	Dattelpalme im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Dattelpalme
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-034	Dill im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Dill
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-038	Eberesche im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eberesche
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-039	Eberraute im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eberraute
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-040	Echtes Eisenkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Echtes Eisenkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-042	Eibisch im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eibisch
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-043	Eiche im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eiche
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-046	Enzian im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Enzian
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-050	Estragon im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Estragon
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-051	Farn im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Farn
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-052	Feige im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Feige
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-054	Felsenbirne im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Felsenbirne
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-055	Fenchel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fenchel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-056	Fichte im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fichte
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-058	Fingerkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fingerkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-059	Flieder im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Flieder
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-060	Forsythie im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Forsythie
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-061	Frauenmantel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Frauenmantel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-062	Fuchsie im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fuchsie
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-063	Gänseblümchen im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Gänseblümchen
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-064	Gänsefingerkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Gänsefingerkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-068	Goldrute im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Goldrute
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-075	Hainbuche im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Hainbuche
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-077	Haselnuss im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Haselnuss
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-078	Heidelbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Heidelbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-079	Heiligenkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Heiligenkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-081	Himbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Himbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-086	Indianernessel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Indianernessel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-087	Ingwer im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Ingwer
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-088	Rote Johannisbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rote Johannisbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-089	Schwarze Johannisbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schwarze Johannisbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-090	Johanniskraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Johanniskraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-091	Jostabeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Jostabeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-093	Kamille im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kamille
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-094	Kapuzinerkresse im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kapuzinerkresse
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-098	Kiefer im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kiefer
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-099	Kirsche im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kirsche
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-104	Koriander im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Koriander
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-105	Kornblume im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kornblume
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-109	Kümmel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kümmel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-111	Kurkuma im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kurkuma
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-114	Lavendel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Lavendel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-115	Lein im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Lein
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-116	Liebstöckel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Liebstöckel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-117	Linde im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Linde
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-119	Lorbeer im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Lorbeer
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-122	Mädesüß im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Mädesüß
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-125	Malve im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Malve
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-127	Maulbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Maulbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-129	Melisse im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Melisse
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-131	Minze im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Minze
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-132	Mispel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Mispel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-136	Nelkenwurz im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Nelkenwurz
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-139	Olive im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Olive
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-141	Oregano im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Oregano
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-145	Petersilie im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Petersilie
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-146	Pfefferminze im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Pfefferminze
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-147	Pfirsich im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Pfirsich
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-148	Pflaume im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Pflaume
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-149	Phacelia im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Phacelia
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-152	Preiselbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Preiselbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-153	Quendel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Quendel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-156	Quitte im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Quitte
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-161	Ringelblume im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Ringelblume
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-162	Rose im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rose
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-164	Rosmarin im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rosmarin
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-169	Salbei im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Salbei
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-170	Sanddorn im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sanddorn
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-172	Schafgarbe im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schafgarbe
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-175	Schlehe im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schlehe
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-183	Sonnenblume im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sonnenblume
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-186	Stachelbeere im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Stachelbeere
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-192	Tagetes im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Tagetes
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-193	Tanne im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Tanne
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-194	Thymian im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Thymian
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-197	Veilchen im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Veilchen
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-200	Walnuss im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Walnuss
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-202	Wasserminze im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wasserminze
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-203	Weide im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Weide
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-205	Weißdorn im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Weißdorn
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-208	Wermut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wermut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-210	Wilde Malve im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wilde Malve
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-211	Wilde Möhre im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wilde Möhre
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-212	Wiesensalbei im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wiesensalbei
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-215	Ysop im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Ysop
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-217	Zitrone im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Zitrone
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-218	Zitronengras im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Zitronengras
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-234	Anis im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Anis
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-235	Bergbohnenkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Bergbohnenkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-241	Einjähriges Bohnenkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Einjähriges Bohnenkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-244	Kerbel im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kerbel
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-247	Majoran im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Majoran
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-249	Muskateller-Salbei im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Muskateller-Salbei
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-253	Perilla im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Perilla
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-256	Schnittknoblauch im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schnittknoblauch
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-258	Stevia im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Stevia
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-313	Großblütige Königskerze im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Großblütige Königskerze
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-315	Echte Schlüsselblume im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Echte Schlüsselblume
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-317	Gewöhnlicher Natternkopf im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Gewöhnlicher Natternkopf
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-320	Großes Löwenmäulchen im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Großes Löwenmäulchen
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-321	Purpur-Sonnenhut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Purpur-Sonnenhut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-322	Rauer Sonnenhut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rauer Sonnenhut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-323	Feuersalbei im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Feuersalbei
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-324	Wald-Vergissmeinnicht im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wald-Vergissmeinnicht
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-326	Garten-Stiefmütterchen im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Garten-Stiefmütterchen
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-327	Winteraster im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Winteraster
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-328	Sommer-Phlox im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sommer-Phlox
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-332	Schmuckkörbchen im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schmuckkörbchen
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-333	Sommeraster im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sommeraster
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-334	Garten-Fuchsschwanz im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Garten-Fuchsschwanz
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-335	Zinnie im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Zinnie
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-336	Bartnelke im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Bartnelke
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-337	Einjähriges Schleierkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Einjähriges Schleierkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-339	Löffelkraut im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Löffelkraut
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.FL-340	Pimpinelle im Kübel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Pimpinelle
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.border	Gemeindebeet	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.fence	Holzzaun	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Holzzaun
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.hecke	Feldhecke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.kasten	Starenkasten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.lamp	Hofleuchte	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Hofleuchte
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.nist	Nisthilfe für Wildbienen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.pergola	Pergola	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.schild	Sortenschild	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.stein	Trockenmauer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.terrace	Gartenterrasse	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Gartenterrasse
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.topf	Pflanzkübel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dekoration und Landschaft	136	128	94,1 %	0	0,0 %	dekor.wood	Laubbaum	7	Funktional geprüft	Bedienweg offen				native/TalTests/ExpansionTests.cs · Laubbaum auf eigenem Grund
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.anhaenger	Planenanhänger mieten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.boden	Bodenanalyse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.erdbohrer	Erdbohrer mieten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.haecksler	Holzhäcksler mieten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.liefer	Abnahme nach Lieferfenster	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.markt	Standplatzmiete	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.pruef	Herkunftsprüfung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.rueck	Leergutrücknahme	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.ruettel	Rüttelplatte mieten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.runde	Dorfrunde	8	Vollständig integriert				Dorfrunde planen	native/TalTests/LogisticsTests.cs · Dorfrunde
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.soden	Sodenschneider mieten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Dienstleistungen und Verträge	12	1	8,3 %	1	8,3 %	dienst.tauchpumpe	Tauchpumpe mieten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.ausfall	Verspätete Abholung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.fest	Apfeltag	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.frost	Spätfrostwarnung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.leer	Engpass bei Leergut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.lehre	Ausbildung im Dorf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.nachbar	Gemeinsame Ernte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ereignisbausteine	7	0	0,0 %	0	0,0 %	ereignis.versuch	Auswertung im Labor	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.back	Bäckerei	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.cafe	Mila	7	Funktional geprüft	Bedienweg offen				native/TalTests/RequestTests.cs · Dorfanfrage Mila
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.inn	Emil	7	Funktional geprüft	Bedienweg offen				native/TalTests/RequestTests.cs · Dorfanfrage Emil
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.kurier	Kühlspedition	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.labor	Agrarlabor	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.market	Lotte	7	Funktional geprüft	Bedienweg offen				native/TalTests/RequestTests.cs · Dorfanfrage Lotte
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.mill	Johann	7	Funktional geprüft	Bedienweg offen				native/TalTests/RequestTests.cs · Dorfanfrage Johann
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.schule	Baumschule	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Unternehmenstypen	9	4	44,4 %	0	0,0 %	firma.service	Regionaler Maschinendienst	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Flechten	1	0	0,0 %	0	0,0 %	FL-231	Isländisch Moos	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-001	Ackerbohne	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Ackerbohne
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-002	Alant	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Alant
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-003	Amaranth	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-004	Apfel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Handstart Discovery
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-005	Aprikose	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Ungarische Beste
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-006	Aronia	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Aronia
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-007	Artischocke	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Artischocke
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-008	Aubergine	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Aubergine
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-009	Avocado	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-010	Azalee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-011	Baldrian	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Baldrian
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-012	Bärlauch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-013	Basilikum	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Basilikum
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-014	Baumspinat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-015	Beifuß	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Beifuß
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-016	Beinwell	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-017	Birne	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Williams Christ
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-018	Bohne	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-019	Borretsch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-020	Breitwegerich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-021	Brennnessel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-022	Brokkoli	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-023	Brombeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Brombeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-024	Buchweizen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-025	Buschbohne	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Buschbohne
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-026	Butterkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-027	Chayote	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-028	Chicorée	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-029	Chili	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-030	Chinakohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-031	Chinarinde	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-032	Currykraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Currykraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-033	Dattelpalme	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Dattelpalme
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-034	Dill	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Dill
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-035	Dinkel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-036	Diptam	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-037	Distel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-038	Eberesche	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eberesche
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-039	Eberraute	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eberraute
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-040	Echtes Eisenkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Echtes Eisenkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-041	Efeu	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-042	Eibisch	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eibisch
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-043	Eiche	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Eiche
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-044	Eisbergsalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-045	Endivie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-046	Enzian	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Enzian
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-047	Erbse	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Erbse
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-048	Erdbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Erdbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-049	Erdnuss	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-050	Estragon	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Estragon
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-051	Farn	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Farn
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-052	Feige	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Feige
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-053	Feldsalat	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Feldsalat
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-054	Felsenbirne	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Felsenbirne
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-055	Fenchel	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Fenchel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-056	Fichte	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fichte
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-057	Fingerhut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-058	Fingerkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fingerkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-059	Flieder	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Flieder
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-060	Forsythie	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Forsythie
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-061	Frauenmantel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Frauenmantel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-062	Fuchsie	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Fuchsie
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-063	Gänseblümchen	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Gänseblümchen
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-064	Gänsefingerkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Gänsefingerkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-065	Giersch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-066	Giftlattich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-067	Ginseng	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-068	Goldrute	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Goldrute
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-069	Grünkohl	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-070	Gundermann	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-071	Gurke	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Gurke
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-072	Hafer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-073	Haferwurzel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-074	Hagebutte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-075	Hainbuche	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Hainbuche
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-076	Hanf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-077	Haselnuss	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Haselnuss
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-078	Heidelbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Heidelbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-079	Heiligenkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Heiligenkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-080	Herbstzeitlose	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-081	Himbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Himbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-082	Holunder	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-083	Hopfen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-084	Huflattich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-085	Hundspetersilie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-086	Indianernessel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Indianernessel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-087	Ingwer	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Ingwer
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-088	Rote Johannisbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rote Johannisbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-089	Schwarze Johannisbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schwarze Johannisbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-090	Johanniskraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Johanniskraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-091	Jostabeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Jostabeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-092	Kaiserkrone	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-093	Kamille	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kamille
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-094	Kapuzinerkresse	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kapuzinerkresse
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-095	Karotte	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Karotte
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-096	Kartoffel	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Kartoffel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-097	Kichererbse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-098	Kiefer	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kiefer
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-099	Kirsche	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-100	Klee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-101	Klettenlabkraut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-102	Knoblauch	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-103	Kohlrabi	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Kohlrabi
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-104	Koriander	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Koriander
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-105	Kornblume	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kornblume
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-106	Kresse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-107	Kreuzblättrige Wolfsmilch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-108	Kreuzkümmel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-109	Kümmel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kümmel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-110	Kürbis	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Kürbis
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-111	Kurkuma	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kurkuma
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-112	Echtes Labkraut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-113	Lauch	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Lauch
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-114	Lavendel	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Lavendel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-115	Lein	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Lein
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-116	Liebstöckel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Liebstöckel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-117	Linde	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Linde
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-118	Linse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-119	Lorbeer	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Lorbeer
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-120	Löwenzahn	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-121	Luzerne	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-122	Mädesüß	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Mädesüß
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-123	Maiglöckchen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-124	Mais	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-125	Malve	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Malve
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-126	Mangold	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Mangold
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-127	Maulbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Maulbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-128	Meerrettich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-129	Melisse	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Melisse
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-130	Melone	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-131	Minze	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Minze
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-132	Mispel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Mispel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-133	Mistel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-134	Mizuna	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-135	Mohn	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-136	Nelkenwurz	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Nelkenwurz
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-137	Nussbaum	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-138	Odermennig	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-139	Olive	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Olive
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-140	Orange	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-141	Oregano	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Oregano
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-142	Pak Choi	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-143	Paprika	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Paprika
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-144	Pastinake	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Pastinake
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-145	Petersilie	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Petersilie
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-146	Pfefferminze	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-147	Pfirsich	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Roter Weinbergpfirsich
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-148	Pflaume	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-149	Phacelia	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Phacelia
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-150	Physalis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-151	Portulak	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-152	Preiselbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Preiselbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-153	Quendel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Quendel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-154	Queller	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-155	Quinoa	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-156	Quitte	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-157	Radieschen	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Radieschen
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-158	Rettich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-159	Rhabarber	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-160	Rhododendron	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-161	Ringelblume	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Ringelblume
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-162	Rose	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Rose
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-163	Rosenkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-164	Rosmarin	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rosmarin
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-165	Rote Bete	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Rote Bete
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-166	Rotkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-167	Rucola	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-168	Salat	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Salat
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-169	Salbei	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Salbei
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-170	Sanddorn	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sanddorn
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-171	Sauerampfer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-172	Schafgarbe	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schafgarbe
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-173	Scharbockskraut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-174	Schierling	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-175	Schlehe	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schlehe
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-176	Schnittlauch	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Schnittlauch
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-177	Schneeglöckchen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-178	Schwarzwurzel	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Schwarzwurzel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-179	Seifenrinde	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-180	Sellerie	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-181	Senf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-182	Soja	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-183	Sonnenblume	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Sonnenblume
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-184	Spinat	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Spinat
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-185	Spitzwegerich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-186	Stachelbeere	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Stachelbeere
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-187	Steckrübe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-188	Stoppelrübe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-189	Süßholz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-190	Süßkartoffel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-191	Tabak	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-192	Tagetes	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Tagetes
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-193	Tanne	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Tanne
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-194	Thymian	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Thymian
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-195	Tomate	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Tomate
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-196	Topinambur	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-197	Veilchen	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Veilchen
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-198	Vogelmiere	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-199	Waldmeister	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-200	Walnuss	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Walnuss
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-201	Wassermelone	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Wassermelone
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-202	Wasserminze	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wasserminze
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-203	Weide	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Weide
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-204	Weinrebe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-205	Weißdorn	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Weißdorn
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-206	Weißkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-207	Weizen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-208	Wermut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wermut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-209	Wilde Karde	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-210	Wilde Malve	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wilde Malve
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-211	Wilde Möhre	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wilde Möhre
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-212	Wiesensalbei	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wiesensalbei
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-213	Winterheckenzwiebel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-214	Wurzelpetersilie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-215	Ysop	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Ysop
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-216	Zichorie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-217	Zitrone	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Zitrone
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-218	Zitronengras	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Zitronengras
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-219	Zucchini	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Zucchini
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-220	Zuckermais	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-221	Zuckerrübe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-222	Zwiebel	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Zwiebel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-232	Granatapfel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Obstbäume Granatapfel Provence
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-233	Andenbeere	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-234	Anis	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Anis
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-235	Bergbohnenkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Bergbohnenkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-236	Birnenmelone	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-237	Blutampfer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-238	Bockshornklee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-239	Brunnenkresse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-240	Butternut-Kürbis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-241	Einjähriges Bohnenkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Einjähriges Bohnenkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-242	Feuerbohne	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-243	Hokkaido-Kürbis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-244	Kerbel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Kerbel
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-245	Kiwano	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-246	Knoblauchrauke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-247	Majoran	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Majoran
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-248	Mexikanische Minigurke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-249	Muskateller-Salbei	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Muskateller-Salbei
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-250	Muskatkürbis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-251	Neuseeländer Spinat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-252	Okra	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-253	Perilla	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Perilla
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-254	Rote Gartenmelde	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-255	Salatrauke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-256	Schnittknoblauch	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Schnittknoblauch
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-257	Spargel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-258	Stevia	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Stevia
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-259	Tomatillo	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-260	Wilde Rauke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-261	Winterkresse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-262	Winterportulak	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-263	Balkontomate	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-264	Bleichspargel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-265	Blockpaprika	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-266	Blumenkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-267	Buschtomate	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-268	Daikon-Rettich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-269	Eichblattsalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-270	Einlegegurke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-271	Fleischtomate	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-272	Gewürzfenchel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-273	Kirschtomate	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-274	Kletterzucchini	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-275	Knollenfenchel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-276	Knollensellerie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-277	Mairübe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-278	Markerbse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-279	Palmkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-280	Pflücksalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-281	Popkornmais	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-282	Radicchio	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Radicchio
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-283	Romanasalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-284	Romanesco	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Romanesco
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-285	Rübstiel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-286	Salatgurke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-287	Schalerbse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-288	Schnittsalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-289	Schnittsellerie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-290	Schälgurke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-291	Snackgurke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-292	Spaghettikürbis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-293	Spargelsalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-294	Spitzkohl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-295	Spitzpaprika	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-296	Stabtomate	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-297	Stangenbohne	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-298	Staudensellerie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-299	Winterrettich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-300	Wirsing	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-301	Zichoriensalat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-302	Zitronengurke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-303	Zuckererbse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-304	Ölkürbis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-305	Serradella	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-306	Schmalblättrige Lupine	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-307	Gelbsenf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-308	Inkarnatklee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-309	Perserklee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-310	Rotklee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-311	Rainfarn-Phacelia	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Rainfarn-Phacelia
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-312	Gewöhnlicher Hornklee	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-313	Großblütige Königskerze	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Großblütige Königskerze
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-314	Zottiger Klappertopf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-315	Echte Schlüsselblume	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Echte Schlüsselblume
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-316	Färber-Resede	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-317	Gewöhnlicher Natternkopf	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Gewöhnlicher Natternkopf
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-318	Gewöhnliche Schafgarbe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-319	Echtes Johanniskraut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-320	Großes Löwenmäulchen	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Großes Löwenmäulchen
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-321	Purpur-Sonnenhut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Purpur-Sonnenhut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-322	Rauer Sonnenhut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Rauer Sonnenhut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-323	Feuersalbei	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Feuersalbei
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-324	Wald-Vergissmeinnicht	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Wald-Vergissmeinnicht
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-325	Vielblättrige Lupine	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-326	Garten-Stiefmütterchen	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Garten-Stiefmütterchen
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-327	Winteraster	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Winteraster
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-328	Sommer-Phlox	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sommer-Phlox
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-329	Duftwicke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-330	Kleine Kapuzinerkresse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-331	Große Kapuzinerkresse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-332	Schmuckkörbchen	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Schmuckkörbchen
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-333	Sommeraster	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Sommeraster
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-334	Garten-Fuchsschwanz	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Garten-Fuchsschwanz
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-335	Zinnie	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Zinnie
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-336	Bartnelke	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Bartnelke
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-337	Einjähriges Schleierkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Einjähriges Schleierkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-338	Erdbeerspinat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-339	Löffelkraut	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Löffelkraut
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-340	Pimpinelle	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Gartencenter Pimpinelle
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-341	Cayenne-Chili	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Cayenne-Chili
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-342	Ölrettich	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Ölrettich
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-343	Habanero	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzenarten	335	162	48,4 %	0	0,0 %	FL-344	Lilie	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Lilie
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.futter	Geflügelfutterautomat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.grubber	Tiefengrubber	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.hack	Reihenhacke	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.kuehl	Kühlaufsatz	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.maeh	Sichelmäher	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.mulch	Schlegelmulcher	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.presse	Obstpresse mit Korb	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.saat	Drillmaschine	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.schlamm	Teichschlammsauger	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Anbaugeräte und Zubehör	10	0	0,0 %	0	0,0 %	geraet.traenke	Geflügeltränke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.bank	Werkbank	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.kuehlung	Kühltheke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.labor	Probentisch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.pc	Büroarbeitsplatz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.regal	Kistenregal	7	Funktional geprüft	Bedienweg offen				native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.sitz	Sitzbank	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.theke	Verkaufstheke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Möbel und Innenausstattung	8	1	12,5 %	0	0,0 %	innen.tisch	Sortiertisch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.auto	Reihenerkennung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.boden	Wasserspeicher im Beet	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.huhn	Auslaufnutzung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.last	Lastprofil	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.marge	Deckungsbeitrag je Herdnacht	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.pollen	Blühkalender	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.regel	Feuchtegeführte Bewässerung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.safta	Saftausbeute	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.schorf	Blattnässeprotokoll	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.strom	Eigenverbrauch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.wasser	Verteilgleichmäßigkeit	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Forschung	12	0	0,0 %	0	0,0 %	labor.zucht	Sortenvergleich	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.bentonit	Bentonit	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.bims	Bimsgranulat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.binder	Pflanzenbinder	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.blaehton	Blähton	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.diesel	Diesel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.heu	Wiesenheu	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Heuboden
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.horn	Hornspäne	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.kalk	Gartenkalk	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.kompost	Reifkompost	8	Vollständig integriert				Zum Komposter	native/TalTests/LogisticsTests.cs · Reifkompost
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.lasur	Holzschutzlasur	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.leim	Leimring	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.mineral	Mineralischer Mehrnährstoffdünger	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.mulch	Holzhäcksel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.perlit	Perlit	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.quell	Kokos-Quelltabletten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.stab	Pflanzpfahl	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.substrat	Anzuchtsubstrat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Betriebsmittel	18	2	11,1 %	1	5,6 %	mittel.tafel	Gelbtafel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.beetkante	Verzinkte Beetkante	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.dach	Pultdach	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Pultdach
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.fassade	Hinterlüftete Holzfassade	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.fenster	Automatischer Fensteröffner	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.fledermaus	Fledermauskasten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.frueh	Frühbeetaufsatz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.haube	Anzuchthaube	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.heizmatte	Anzuchtheizmatte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.igelhaus	Igelhaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.kalt	Kühlzelle	8	Vollständig integriert				Zur Kühltechnik	native/TalTests/LogisticsTests.cs · Kühlzelle
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.kulturnetz	Kulturschutznetz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.luft	Lüftungsflügel	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Eigenbau Gewächshaus · Bauteil Lüftungsflügel
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.rampe	Laderampe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.schnecke	Schneckenzaun	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.sockel	Streifenfundament	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.tor	Sektionaltor	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Eigenbau Geräteschuppen · Bauteil Sektionaltor
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.trauf	Traufrinne	7	Funktional geprüft	Bedienweg offen				native/TalTests/FittingTests.cs · Traufrinne ein- und ausbauen
+Gebäudemodule	18	6	33,3 %	1	5,6 %	modul.wurm	Wurmkiste	7	Funktional geprüft	Bedienweg offen				native/TalTests/CompostKitTests.cs · Wurmkiste
+Maschinen und Fahrzeuge	6	0	0,0 %	0	0,0 %	motor.a24	Wiesental A24	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Maschinen und Fahrzeuge	6	0	0,0 %	0	0,0 %	motor.a42	Wiesental A42	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Maschinen und Fahrzeuge	6	0	0,0 %	0	0,0 %	motor.b115	Riedwerk B115	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Maschinen und Fahrzeuge	6	0	0,0 %	0	0,0 %	motor.b88	Riedwerk B88	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Maschinen und Fahrzeuge	6	0	0,0 %	0	0,0 %	motor.e32	Wiesental E32	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Maschinen und Fahrzeuge	6	0	0,0 %	0	0,0 %	motor.t50	Moorlauf T50	3	Datenstruktur vollständig	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.akku	Batteriespeicher	8	Vollständig integriert				Zur Kühltechnik	native/TalTests/CoolingTrials.cs · Batteriespeicher
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.baumsack	Bewässerungssack	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.eisfrei	Eisfreihalter	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.fasspumpe	Regenfasspumpe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.filter	Siebfilter	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.fuehler	Bodenfühler	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.ladung	Ladepunkt	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.lantern	Straßenleuchte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.path	Kiesweg	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Kiesweg
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.pump	Regenstation	7	Funktional geprüft	Bedienweg offen				native/TalTests/LinearBuildTests.cs · Stellplatz Regenstation
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.pv	Solarmodul	8	Vollständig integriert				Zur Kühltechnik	native/TalTests/LogisticsTests.cs · Solarmodul
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.richter	Wechselrichter	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.sammler	Regensammler	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.schacht	Versickerungsschacht	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.sickerrohr	Dränrohr	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.speicher	Regenzisterne	7	Funktional geprüft	Bedienweg offen				native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.teichluft	Teichbelüfter	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.trog	Weidetränke	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.tropf	Tropfschlauch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.ventil	Zonenventil	7	Funktional geprüft	Bedienweg offen				native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen · Bauteil Zonenventil
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.verteiler	Wasserverteiler	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.well	Brunnen	7	Funktional geprüft	Bedienweg offen				native/TalTests/GardenRunTests.cs · Gießkanne am Brunnen
+Infrastruktur	23	7	30,4 %	2	8,7 %	netz.zaehler	Verbrauchszähler	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.geschenk	Geschenkbanderole	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.karton	Versandkarton mit Gefachen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.kiste	Belüftete Erntekiste	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.klein	Sturzglas	8	Vollständig integriert				Gebinde kaufen	native/TalTests/ContentTests.cs · Kauf, Verbrauch und Rückbau klein
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.pool	Mehrwegflasche im Pool	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.sack	Kartoffelsack	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.saft	Saftflasche	8	Vollständig integriert				Gebinde kaufen	native/TalTests/ContentTests.cs · Kauf, Verbrauch und Rückbau saft
+Verpackungen	8	3	37,5 %	3	37,5 %	pack.weit	Weithalsglas	8	Vollständig integriert				Gebinde kaufen	native/TalTests/ContentTests.cs · Kauf, Verbrauch und Rückbau weit
+Personen und Rollen	4	0	0,0 %	0	0,0 %	person.gaertner	Aylin Roth	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Personen und Rollen	4	0	0,0 %	0	0,0 %	person.handel	Falk Jansen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Personen und Rollen	4	0	0,0 %	0	0,0 %	person.hirte	Malte Becker	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Personen und Rollen	4	0	0,0 %	0	0,0 %	person.mechaniker	Jule Weber	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-223	Austernseitling	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-224	Shiitake	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-225	Steinpilz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-226	Maronenröhrling	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-227	Morchel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-228	Frühjahrslorchel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-229	Mairitterling	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pilze	8	0	0,0 %	0	0,0 %	FL-230	Fliegenpilz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Tierrassen	4	0	0,0 %	0	0,0 %	rasse.hoehe	Rotes Höhenvieh	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Tierrassen	4	0	0,0 %	0	0,0 %	rasse.sundheim	Sundheimer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Tierrassen	4	0	0,0 %	0	0,0 %	rasse.vorwerk	Vorwerkhuhn	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Tierrassen	4	0	0,0 %	0	0,0 %	rasse.wald	Thüringer Waldziege	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.alp	Alpental	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.huegel	Mitteleuropäisches Hügelland	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.insel	Subtropische Insel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.kueste	Atlantische Marsch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.nord	Nordische Seenplatte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.sued	Mediterrane Terrassen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.apfelgelee	Apfelgelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelgelee
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.apfelkraut	Apfelkraut	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.apfelmus	Apfelmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelmus
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.apfelsaft	Apfelsaft	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelsaft
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.aprikosenkonfituere	Aprikosenkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.aprikosenmus	Aprikosenmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.aspic	Schleie in Aspik	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.auberjar	Eingelegte Auberginen	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Eingelegte Auberginen
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.beanjar	Bohnen im Glas	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Bohnen im Glas
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.beetjar	Bete im Glas	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Bete im Glas
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.birnenkompott	Birnenkompott	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Birnenkompott
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.brocsoup	Brokkolisuppe	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.broth	Karpfenfond	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Karpfenfond
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.celerysalad	Selleriesalat	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Selleriesalat
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.chiliflakes	Chiliflocken	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Chiliflocken
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.cucjar	Gewürzgurken	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Gewürzgurken
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.garlicjar	Eingelegter Knoblauch	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.garn	Wolle verspinnen	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Wolle spinnen
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.granatapfelgelee	Granatapfelgelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.jam	Erdbeerkonfitüre	7	Funktional geprüft	Bedienweg offen				native/TalTests/WorkshopTests.cs · Einkochküche Erdbeerkonfitüre
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.joghurt	Joghurt ansetzen	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Joghurt ansetzen
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.kaese	Frischkäse herstellen	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Frischkäse herstellen
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.kalejar	Grünkohl im Glas	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.kerze	Kerze ziehen	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Kerzen ziehen
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.kirschkonfituere	Kirschkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Kirschkonfitüre
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.korb	Korb flechten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.mintsyrup	Minzsirup	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Minzsirup
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.onionjar	Zwiebelconfit	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Zwiebelconfit
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.paprikaspice	Paprikagewürz	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Paprikagewürz
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.peasoup	Erbsensuppe	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Erbsensuppe
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.pesto	Basilikumpesto	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.pfirsichkompott	Pfirsichkompott	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.pflaumenkonfituere	Pflaumenkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.pflaumenmus	Pflaumenmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.potsalad	Kartoffelsalat	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.quittenbrot	Quittenbrot	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Quittenbrot
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.quittengelee	Quittengelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.sauce	Tomatensoße	7	Funktional geprüft	Bedienweg offen				native/TalTests/WorkshopTests.cs · Einkochküche Tomatensoße
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.trockenpflaumen	Trockenpflaumen	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.zucjar	Zucchinirelish	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
+Rezepte	41	40	97,6 %	16	39,0 %	rezept.zwetschgenroester	Zwetschgenröster	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.aubergine	Aubergine · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Aubergine
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.band	Saatband	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.basil	Basilikum · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Basilikum
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.bean	Buschbohne · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Buschbohne
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.beet	Rote Bete · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Rote Bete
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.berry	Erdbeere · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Erdbeere
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.broadbean	Ackerbohne · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Ackerbohne
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.broccoli	Brokkoli · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.brut	Pilzbrut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.carrot	Möhre · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Karotte
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.celery	Sellerie · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.chard	Mangold · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Mangold
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.chili	Cayenne-Chili · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Cayenne-Chili
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.chive	Schnittlauch · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Schnittlauch
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.cosmos	Schmuckkörbchen · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Schmuckkörbchen
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.cucumber	Gurke · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Gurke
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.falter	Schmetterlingswiese	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.fennel	Fenchel · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Fenchel
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.garlic	Knoblauch · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.inkarnat	Inkarnatklee zur Gründüngung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.jungapfel	Veredelter Jungbaum	7	Funktional geprüft	Bedienweg offen				native/TalTests/ContentTests.cs · Handstart Discovery
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.kale	Grünkohl · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.knolle	Pflanzkartoffel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.kohlrabi	Kohlrabi · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Kohlrabi
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.lambslettuce	Feldsalat · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Feldsalat
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.lavender	Lavendel · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Lavendel
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.leek	Lauch · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Lauch
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.lettuce	Kopfsalat · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Salat
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.lily	Lilie · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Lilie
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.lupine	Lupinen-Wicken-Mischung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.micro	Microgreens-Mischung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.mint	Pfefferminze · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.misch	Blühsaum-Mischung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.nachsaat	Rasennachsaat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.oel	Ölrettich zur Gründüngung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.oilradish	Ölrettich · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Ölrettich
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.onion	Zwiebel · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Zwiebel
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.paprika	Paprika · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Paprika
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.parsley	Petersilie · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Petersilie
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.parsnip	Pastinake · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Pastinake
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.pea	Erbse · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Erbse
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.phacelia	Rainfarn-Phacelia · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Rainfarn-Phacelia
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.potato	Kartoffel · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Kartoffel
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.pumpkin	Kürbis · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Kürbis
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.radicchio	Radicchio · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Radicchio
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.radish	Radieschen · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Radieschen
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.reis	Edelreis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.romanesco	Romanesco · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Romanesco
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.rose	Rose · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Rose
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.schatten	Schattenrasen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.scorzonera	Schwarzwurzel · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Schwarzwurzel
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.spinach	Spinat · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Spinat
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.sport	Spielrasen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.steck	Beerensteckling	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.sunflower	Sonnenblume · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Sonnenblume
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.tomato	Tomate · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Grundkultur Tomate
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.topf	Jungpflanze im Erdballen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.unterlage	Apfelunterlage	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.watermelon	Wassermelone · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Wassermelone
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.zinnia	Zinnie · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Zinnie
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.zucchini	Zucchini · Saatgut	7	Funktional geprüft	Bedienweg offen				native/TalTests/BotanyTests.cs · Kulturfolge Zucchini
+Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.zwiebel	Blumenzwiebel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Krankheiten und Schädlinge	5	1	20,0 %	1	20,0 %	schaden.druck	Druckstellen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Krankheiten und Schädlinge	5	1	20,0 %	1	20,0 %	schaden.frost	Blütenfrost	8	Vollständig integriert				Blüten prüfen	native/TalTests/FrostTests.cs · Blossoms
+Krankheiten und Schädlinge	5	1	20,0 %	1	20,0 %	schaden.laus	Blattlausbefall	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Krankheiten und Schädlinge	5	1	20,0 %	1	20,0 %	schaden.schorf	Apfelschorf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Krankheiten und Schädlinge	5	1	20,0 %	1	20,0 %	schaden.wickler	Apfelwickler	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.afrodite	Afrodite	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Afrodite
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.amarylla	Amarylla	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.analena	Analena	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Analena
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.apfelquitte	Konstantinopeler Apfelquitte	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.arat	Arat	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.balkonzauber	Balkonzauber	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.bendigof1	Bendigo F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.bethalpha	Beth Alpha	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.bhutjolokiared	Bhut Jolokia Red	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.blackbeauty	Black Beauty	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Black Beauty
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.blackcherry	Black Cherry	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.blauerjunge	Blauer Junge	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.blaugruenerwinter	Blaugrüner Winter	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Blaugrüner Winter
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.blauschwokker	Blauschwokker	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.boladeneve	Bola de Neve	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.bolerof1	Bolero F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Bolero F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.bramley	Bramley’s Seedling	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Wachstum und Bestäubung bramley
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.brightlights	Bright Lights	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Bright Lights
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.buffalosteakf1	Buffalo Steak F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.burplesstastygreenf1	Burpless Tasty Green F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.californiawonder	California Wonder	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat California Wonder
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.caraflexf1	Caraflex F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.chineseslangen	Chinese Slangen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.chinesischekeule	Chinesische Keule	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.clemsonspineless	Clemson Spineless	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.coeurdeboeuf	Coeur de Boeuf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.conference	Conference	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Conference
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.coucourzelle	Coucourzelle	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Coucourzelle
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.countrytastef1	Country Taste F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.cox	Cox’s Orange Pippin	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Wachstum und Bestäubung cox
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.crimsonsweet	Crimson Sweet	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Crimson Sweet
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.cylindra	Cylindra	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Cylindra
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.debelleville	De Belleville	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.delikatessblauer	Delikateß blauer	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Delikateß blauer
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.delikett	Delikett	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.denverdaisy	Denver Daisy	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.discovery	Discovery	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Wachstum und Bestäubung discovery
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.ditreviso	Di Treviso	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Di Treviso
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.dreifachweisse	Dreifach Weiße	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Dreifach Weiße
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.einfacheschnitt2	Einfache Schnitt 2	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Einfache Schnitt 2
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.einjaehrigeriesen	Einjährige Riesen	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Einjährige Riesen
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.elan	Elan	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Elan
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.elephant	Elephant	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.erfurt	Erfurt	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.eva	Eva	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.fatum	Fatum	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.feurio	Feurio	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Feurio
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.fiestagitana	Fiesta Gitana	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.fignekrul	Figne Krul	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.freddy	Freddy	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.froschkoenig	Froschkönig	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.gartenperle	Gartenperle	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gartenperle
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.gartenzwerg	Garten-zwerg	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.gewonesnij	Gewone Snij	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.goldenbantam	Golden Bantam	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.goldenteepee	Golden Teepee	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Golden Teepee
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.goldrushf1	Gold Rush F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gold Rush F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.goliath	Goliath	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.granatapfel	Granatapfel Provence	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Granatapfel Provence
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.greenglobe	Green Globe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.grieve	James Grieve	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Wachstum und Bestäubung grieve
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.grossergruenergenoveser	Großer Grüner Genoveser	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Großer Grüner Genoveser
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.gruenehangdown	Grüne Hangdown	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Grüne Hangdown
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.grueneperle	Grüne Perle	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Grüne Perle
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.gummybear	Gummy Bear	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gummy Bear
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.halbhohergruenerkrauser	Halbhoher Grüner Krauser	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Halbhoher Grüner Krauser
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.halblangeweisse	Halblange Weiße	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Halblange Weiße
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.harzfeuerf1	Harzfeuer F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Harzfeuer F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.hauszwetschge	Hauszwetschge	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.hedelfinger	Hedelfinger Riesenkirsche	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.heliosf1	Helios F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Helios F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.hellfrucht	Hellfrucht	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hellfrucht
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.herakles	Herakles	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.herbstschoenheit	Herbstschönheit	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Herbstschönheit
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.hildsmatina	Hilds Matina	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hilds Matina
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.hilmar	Hilmar	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hilmar
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.hoheriesen	Hohe Riesen	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hohe Riesen
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.ibis	Ibis	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.indigocompacta	Indigo Compacta	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.joichoif1	Joi Choi F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.jumbo	Jumbo	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.lanro	Lanro	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Lanro
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.lapins	Lapins	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Lapins
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.laura	Laura	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Laura
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.lemon	Lemon	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.lemondrop	Lemon Drop	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.lollorossa	Lollo Rossa	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.marino	Marino	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.marketmore	Marketmore	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Marketmore
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.matador	Matador	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Matador
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.maxi	Maxi	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Maxi
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.maximef1	Maxime F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.meikoningin	Meikoningin	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Meikoningin
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.miro	Miro	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Miro
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.moneymaker	Moneymaker	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.muscadedeprovence	Muscade de Provence	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.namenia	Namenia	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.nantaise2	Nantaise 2	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Nantaise 2
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.navara	Navara	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.nelly	Nelly	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Nelly
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.neroditoscana	Nero di Toscana	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.nightday	Night & Day	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.olaescaladora	Ola Escaladora	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.opal	Opal	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Opal
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.parat	Parat	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Parat
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.parkinf1	Parkin F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.phantasiaf1	Phantasia F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Phantasia F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.piccolino	Piccolino	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Piccolino
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.picolino	Picolino	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Picolino
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.pinstripef1	Pinstripe F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Pinstripe F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.preisgewinner	Preisgewinner	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.purple	Purple	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.purplehazef1	Purple Haze F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Purple Haze F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.pusztagold	Pusztagold	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Pusztagold
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.riesenbutter	Riesenbutter	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Riesenbutter
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.roodkop	Roodkop	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.rotekugel2	Rote Kugel 2	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Rote Kugel 2
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.roteriesen2	Rote Riesen 2	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Rote Riesen 2
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.ruhmvonbraunschweig	Ruhm von Braunschweig	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.runderschwarzer	Runder Schwarzer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sacherf1	Sacher F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sacher F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.saxa	Saxa	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Saxa
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.schweizerriesen	Schweizer Riesen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.scuba	Scuba	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Scuba
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.snowball	Snowball	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sora	Sora	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sora
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.spartaf1	Sparta F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sparta F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sperlisblackbeauty	Sperli's Black Beauty	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sperliscarabiniere	Sperli's Carabiniere	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sperlisclio	Sperli's Clio	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sperlisgartenjuwel	Sperli's Gartenjuwel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.staro	Staro	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Staro
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.stuttgarterriesen	Stuttgarter Riesen	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Stuttgarter Riesen
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sugarbaby	Sugar Baby	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sugar Baby
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sunstar	Sunstar	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sunstar
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.superschmelz	Superschmelz	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Superschmelz
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.supersweet100f1	Supersweet 100 F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.sweetmillionf1	Sweet Million F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.tango	Tango	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.thorf1	Thor F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.tianaf1	Tiana F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.totemf1	Totem F1	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.trinidadmorugascorpion	Trinidad Moruga Scorpion	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.uchikikuri	Uchiki Kuri	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.ungarischebeste	Ungarische Beste	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Ungarische Beste
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vegetablespaghetti	Vegetable Spaghetti	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.veronicaf1	Veronica F1	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Veronica F1
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vertus2	Vertus 2	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vit	Vit	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vit
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vitessa	Vitessa	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vitessa
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vittoria	Vittoria	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vollenda	Vollenda	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vollenda
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vorbote	Vorbote	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.vorgebirgstrauben	Vorgebirgstrauben	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.weinbergpfirsich	Roter Weinbergpfirsich	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Roter Weinbergpfirsich
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.williamschrist	Williams Christ	8	Vollständig integriert				Sorte planen	native/TalTests/ContentTests.cs · Obstbäume Williams Christ
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.winterkoenig	Winterkönig	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.xanadu	Xanadu	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.yolowonderb	Yolo Wonder B	7	Funktional geprüft	Bedienweg offen				native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Yolo Wonder B
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.zefafino	Zefa-Fino	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Pflanzensorten	161	81	50,3 %	13	8,1 %	sort.zuckerhut	Zuckerhut	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gartenstile	5	0	0,0 %	0	0,0 %	stil.hof	Küchengarten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gartenstile	5	0	0,0 %	0	0,0 %	stil.stauden	Staudenhof	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gartenstile	5	0	0,0 %	0	0,0 %	stil.teich	Naturteichgarten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gartenstile	5	0	0,0 %	0	0,0 %	stil.terrasse	Terrassengarten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gartenstile	5	0	0,0 %	0	0,0 %	stil.wiese	Streuobstwiese	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.beton	Ortbeton	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.boeschung	Böschungsmatte aus Jute	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.folie	Mulchfolie	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.gewebe	Sackleinen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.glas	Behälterglas	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.holz	Lärchenholz	7	Funktional geprüft	Bedienweg offen				native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Lärchenholz
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.jute	Winterschutzjute	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.karton	Wellpappe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.klinker	Klinker	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.kokos	Kokos-Mulchscheibe	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.lehm	Lehmputz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.matte	Kapillarmatte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.maus	Wühlmausgitter	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.rasengitter	Rasengitterplatte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.schindel	Bitumenschindel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.sperre	Wurzelsperre	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.stahl	Verzinktes Stahlblech	7	Funktional geprüft	Bedienweg offen				native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Verzinktes Stahlblech
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.steg	Stegplatte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.stein	Granit	7	Funktional geprüft	Bedienweg offen				native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Granit
+Materialien und Oberflächen	20	3	15,0 %	0	0,0 %	stoff.teichvlies	Teichvlies	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ton und Animation	4	0	0,0 %	0	0,0 %	szene.baum	Baum pflanzen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ton und Animation	4	0	0,0 %	0	0,0 %	szene.glas	Gebinde abstellen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ton und Animation	4	0	0,0 %	0	0,0 %	szene.hof	Morgendämmerung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Ton und Animation	4	0	0,0 %	0	0,0 %	szene.obst	Apfelernte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.biene	Honigbiene	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Bienenvolk
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.carp	Karpfen	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Karpfen
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.huhn	Haushuhn	7	Funktional geprüft	Bedienweg offen				native/TalTests/FlockTests.cs · Hühnerstall Haushuhn
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.hund	Hofhund	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.rind	Hausrind	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.schaf	Hausschaf	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Hausschaf
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.tench	Schleie	7	Funktional geprüft	Bedienweg offen				native/TalTests/FishingTests.cs · Fischteich Schleie
+Nutz- und Haustiere	8	6	75,0 %	0	0,0 %	tier.ziege	Hausziege	7	Funktional geprüft	Bedienweg offen				native/TalTests/PastureTests.cs · Hausziege
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.apfelgelee	Apfelgelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelgelee
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.apfelkraut	Apfelkraut	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.apfelmus	Apfelmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelmus
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.apfelsaft	Apfelsaft	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelsaft
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.apple	Apfel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Handstart Discovery
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.apricot	Aprikose	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Ungarische Beste
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.aprikosenkonfituere	Aprikosenkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.aprikosenmus	Aprikosenmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.aspic	Schleie in Aspik	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Schleie in Aspik
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.aubergine	Aubergine	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Aubergine
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.auberjar	Eingelegte Auberginen	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Eingelegte Auberginen
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.basil	Basilikum	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Basilikum
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.bean	Buschbohne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Buschbohne
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.beanjar	Bohnen im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Bohnen im Glas
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.beet	Rote Bete	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Rote Bete
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.beetjar	Bete im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Bete im Glas
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.berry	Erdbeere	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Grundkultur Erdbeere
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.birnenkompott	Birnenkompott	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Birnenkompott
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.broadbean	Ackerbohne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Ackerbohne
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.broccoli	Brokkoli	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.brocsoup	Brokkolisuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.broth	Karpfenfond	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/FishingTests.cs · Fischteich Karpfenfond
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.bund	Wiesenstrauß	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.carp	Karpfen	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Karpfen
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.carrot	Möhre	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Karotte
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.celery	Sellerie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.celerysalad	Selleriesalat	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Selleriesalat
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.chard	Mangold	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Mangold
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.cherry	Kirsche	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Hedelfinger Riesenkirsche
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.chili	Cayenne-Chili	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Cayenne-Chili
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.chiliflakes	Chiliflocken	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Chiliflocken
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.chive	Schnittlauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schnittlauch
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.cosmos	Schmuckkörbchen	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schmuckkörbchen
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.cucjar	Gewürzgurken	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Gewürzgurken
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.cucumber	Gurke	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Gurke
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.egg	Hühnerei	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/FlockTests.cs · Hühnerstall Hühnerei
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.fennel	Fenchel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Fenchel
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.garlic	Knoblauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.garlicjar	Eingelegter Knoblauch	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.garn	Wollgarn	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Wollgarn
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.granatapfelgelee	Granatapfelgelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.honig	Blütenhonig	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Blütenhonig
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.jam	Erdbeerkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/WorkshopTests.cs · Einkochküche Erdbeerkonfitüre
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.joghurt	Ziegenjoghurt	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenjoghurt
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.kaese	Ziegenfrischkäse	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenfrischkäse
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.kale	Grünkohl	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.kalejar	Grünkohl im Glas	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.kerze	Stabkerze	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Stabkerze
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.kirschkonfituere	Kirschkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Kirschkonfitüre
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.kohlrabi	Kohlrabi	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Kohlrabi
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.korb	Weidenkorb	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.lambslettuce	Feldsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Feldsalat
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.lavender	Lavendel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Lavendel
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.leek	Lauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lauch
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.lettuce	Kopfsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Salat
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.lily	Lilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lilie
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.meadow	Wiesenblumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Wiese	Markt, Abnehmer		–
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.milch	Ziegenmilch	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenmilch
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.mint	Pfefferminze	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.mintsyrup	Minzsirup	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Minzsirup
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.oilradish	Ölrettich	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Ölrettich
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.onion	Zwiebel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Zwiebel
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.onionjar	Zwiebelconfit	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zwiebelconfit
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.paprika	Paprika	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Paprika
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.paprikaspice	Paprikagewürz	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Paprikagewürz
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.parsley	Petersilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Petersilie
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.parsnip	Pastinake	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Pastinake
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pea	Erbse	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Erbse
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.peach	Pfirsich	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Roter Weinbergpfirsich
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pear	Birne	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Williams Christ
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.peasoup	Erbsensuppe	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Erbsensuppe
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pesto	Basilikumpesto	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pfirsichkompott	Pfirsichkompott	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pflaumenkonfituere	Pflaumenkonfitüre	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pflaumenmus	Pflaumenmus	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.phacelia	Rainfarn-Phacelia	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Rainfarn-Phacelia
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.plum	Zwetschge	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pomegranate	Granatapfel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Granatapfel Provence
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.potato	Kartoffel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Kartoffel
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.potsalad	Kartoffelsalat	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.pumpkin	Kürbis	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Kürbis
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.quince	Quitte	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Verarbeitung		native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.quittenbrot	Quittenbrot	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Quittenbrot
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.quittengelee	Quittengelee	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.radicchio	Radicchio	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Radicchio
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.radish	Radieschen	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Radieschen
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.romanesco	Romanesco	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Romanesco
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.rose	Rose	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Rose
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.rute	Weidenruten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.sauce	Tomatensoße	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/WorkshopTests.cs · Einkochküche Tomatensoße
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.scorzonera	Schwarzwurzel	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Schwarzwurzel
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.spinach	Spinat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Spinat
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.sunflower	Sonnenblume	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Sonnenblume
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.tench	Schleie	7	Funktional geprüft	Bedienweg offen	Teich	Markt, Abnehmer, Verarbeitung		native/TalTests/FishingTests.cs · Fischteich Schleie
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.tomato	Tomate	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Grundkultur Tomate
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.trockenpflaumen	Trockenpflaumen	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.wachs	Bienenwachs	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Bienenwachs
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.watermelon	Wassermelone	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Wassermelone
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.wolle	Schurwolle	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Schurwolle
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.zinnia	Zinnie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Zinnie
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.zucchini	Zucchini	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Zucchini
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.zucjar	Zucchinirelish	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
+Waren und Produkte	103	101	98,1 %	0	0,0 %	ware.zwetschgenroester	Zwetschgenröster	7	Funktional geprüft	Bedienweg offen	Hofküche	Markt, Abnehmer		native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.akkuschrauber	Akkuschrauber	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Akkuschrauber
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.angel	Angel	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.anzuchtschale	Anzuchtschale	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.astschere	Teleskop-Astschere	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Teleskop-Astschere
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.baumsaege	Baumsäge	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Baumsäge
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.bestaeubung	Bestäubungsset	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Bestäubungsset
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.bodentest	Boden-pH-Test	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.brause	Feine Gießbrause	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Feine Gießbrause
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.dorn	Pflanzholz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.edelspaten	Edelstahl-Spaten	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Edelstahl-Spaten
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.ernte	Ernteschere	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Ernteschere
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.erntemesser	Erntemesser	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Erntemesser
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.fuge	Fugenkratzer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.gabel	Grabegabel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Grabegabel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.hippe	Gärtnermesser	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Gärtnermesser
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.karre	Treppensackkarre	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.kescher	Teichkescher	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.kopflupe	Kopflupe	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Kopflupe
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.laub	Laubbesen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.leiter	Obstbaumleiter	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.messer	Bodenfeuchtemesser	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.messingbrause	Messingbrause	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Messingbrause
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pendel	Pendeljäther	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pendeljäther
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pflanz	Pflanzschaufel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pflanzschaufel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pflanzspaten	Pflanzspaten	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pflanzspaten
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pflueck	Obstpflücker	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Obstpflücker
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pikier	Pikierstab	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pinsel	Bestäubungspinsel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Bestäubungspinsel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.pinzette	Pflegepinzette	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pflegepinzette
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.radhacke	Radhacke	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Radhacke
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.ratsche	Montageratsche	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Montageratsche
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.regen	Regenmesser	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.rolle	Rollkultivator	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Rollkultivator
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.roller	Rollsammler	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Rollsammler
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.saatsieb	Saatgutsiebe	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Saatgutsiebe
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.saemaschine	Handsämaschine	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Handsämaschine
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.sauzahn	Sauzahn	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Sauzahn
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.schere	Bypass-Schere	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Bypass-Schere
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.schippe	Kompostschaufel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Kompostschaufel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.schleifstein	Schärfstein	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.schnur	Gartenschnur	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Gartenschnur
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.sense	Sense	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Sense
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.sichel	Rundsichel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Rundsichel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.sieb	Durchwurfsieb	7	Funktional geprüft	Bedienweg offen				native/TalTests/CompostKitTests.cs · Durchwurfsieb
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.spaten	Grabespaten	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Grabespaten
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.spatengabel	Spatengabel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Spatengabel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.stecher	Unkrautstecher	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.streuschaufel	Streuschaufel	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Streuschaufel
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.teleskop	Teleskop-Obstpflücker	7	Funktional geprüft	Bedienweg offen				native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Teleskop-Obstpflücker
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.thermometer	Bodenthermometer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.waage	Plattformwaage	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Handwerkzeuge und Geräte	52	36	69,2 %	0	0,0 %	werk.zwiebel	Blumenzwiebelpflanzer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Wildtiere und Bodenleben	6	0	0,0 %	0	0,0 %	wild.echse	Zauneidechse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Wildtiere und Bodenleben	6	0	0,0 %	0	0,0 %	wild.frosch	Europäischer Laubfrosch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Wildtiere und Bodenleben	6	0	0,0 %	0	0,0 %	wild.igel	Braunbrustigel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Wildtiere und Bodenleben	6	0	0,0 %	0	0,0 %	wild.mauer	Mauerbienen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Wildtiere und Bodenleben	6	0	0,0 %	0	0,0 %	wild.star	Star	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Wildtiere und Bodenleben	6	0	0,0 %	0	0,0 %	wild.wurm	Regenwürmer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–

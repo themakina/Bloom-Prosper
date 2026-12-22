@@ -4,9 +4,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Macht die tatsächliche Auswahl für die Bedienprobe lesbar.
 {  // ↳ Beginn des Lesezugriffs.
     internal bool SeedOfferMatches(string key,params BasketLine[] lines)=>shopping&&product==key&&shoppingList.SequenceEqual(lines);  // ↳ Prüft die tatsächliche Artikelauswahl und jede offene Listenposition.
+    internal int AtlasFreightPage=>routePage;  // ↳ Prüft den tatsächlich erreichten Logistikreiter nach dem Verlassen der Karte.
     internal string MeasuredLayer=>layers[climateLayer];  // ↳ Meldet die tatsächlich angezeigte Ebene der Standortkarte.
     internal string SelectedPlantEntry=>activeEntry;  // ↳ Liefert die gewählte Karte unabhängig von den anderen sichtbaren Treffern.
+    internal string SheetStock=>sheet?.Stock??"";  // ↳ Bestandszeile der geöffneten Produktansicht.
 }  // ↳ Ende des Lesezugriffs.
+
+public partial class WorldView  // ↳ Kontrolliert das in der Spielwelt aufgebaute Modell statt einer zweiten Beispielkrone.
+{  // ↳ Im Test ist der Baum über seine gespeicherte Standortkennung eindeutig.
+    internal MultiMesh? CropOnTree(int id)=>view[id].model.GetNodeOrNull<MultiMeshInstance3D>("Äpfel")?.Multimesh;  // ↳ Der gemeinsame Fruchtknoten behält seinen technischen Namen auch bei einer anderen Sorte.
+}  // ↳ Ende des rein lesenden Zugriffs auf den Behang.
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
@@ -23,7 +30,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var (id,layer,expected) in new[]{  // ↳ Vergleicht die Anzeigen mit den tatsächlichen Werten des Beets.
             ("werk.messer","Feuchte",$"Bodenfeuchte   {V.Game.Moisture(V.F.Find(bed.Id)!)} %"),  // ↳ Prüft den Wasserhaushalt des Beets.
             ("werk.thermometer","Wärme",$"Boden   {climate.GroundTemperature:0.0} °C"),  // ↳ Verlangt die Bodentemperatur statt der Lufttemperatur.
-            ("werk.regen","Sonne",$"Regen heute   {climate.Rain:0.0} mm"),  // ↳ Prüft den Regen in der normalen Standortansicht.
+            ("werk.regen","Sonne",$"Regen heute   {V.RainOn(bed):0.0} mm"),  // ↳ Prüft den Regen am Beet mit seinem Anteil im Regenschatten (BP-103.14).
             ("werk.bodentest","","")}){  // ↳ Prüft, dass der Wasserwert keinen Bodenwert vortäuscht.
             Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet den Katalog wie im Handel.
             Hit("Alle Kataloge");yield return 0;  // ↳ Entfernt den vorherigen Gruppenfilter.
@@ -46,7 +53,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(save.SequenceEqual(ValleyStore.Encode(V)),"Standortansicht ändert den Hof");  // ↳ Verlangt einen unveränderten Spielstand.
         GD.Print("OK MESSHILFEN · zwei Beete, Bodenfeuchte, Bodentemperatur, Regen, Standortwechsel, kein Boden-pH aus Gießwasser, Spielstand unverändert");  // ↳ Meldet die überprüften Bedienwege.
     }  // ↳ Ende der Standortprobe.
-    IEnumerable<int> BaseSeedChecks(){  // ↳ Prüft den Weg einer Sortenkarte zu ihrer Handelssorte im Fachmarkt und die Abgrenzung zur reinen Katalogsorte (BP-036.03).
+    IEnumerable<int> BaseSeedChecks(){  // ↳ Prüft den Weg einer Sortenkarte zu ihrer Handelssorte im Fachmarkt und die Abgrenzung zur reinen Katalogsorte (BP-036.04).
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Isoliert die Einkaufsprobe vom übrigen Hofatlas.
         Must(V.SaveBasket([new("tomato",3),new("radish",2)]).Ok,"Gespeicherte Einkaufsliste");  // ↳ Bereitet die Grundkultur und einen weiteren Artikel mit abweichenden Mengen vor.
         Open("shop");yield return 0;  // ↳ Pausiert den Hof vor dem Vergleich.
@@ -72,9 +79,155 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende beider Einkaufsproben.
         GD.Print("OK SORTENKARTE 3D · Harzfeuer F1 öffnet die eigene Sorte im Fachmarkt, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
     }  // ↳ Ende der Sortenprobe.
-    IEnumerable<int> ContentChecks(){  // ↳ Definiert ContentChecks mit Rückgabetyp IEnumerable<int>
+    IEnumerable<int> ResourceChecks(){  // ↳ Ruft für jede vollständig integrierte Karte die belegte Aktion am geladenen Hof auf.
+        phase="Hofatlas und Integration";  // ↳ Ordnet auch einen fehlenden Treffer der richtigen Probe zu.
+        var farm=Valley.Create(263);farm.F.Money+=200;  // ↳ Der Prüfhof benötigt eine Küche und Platz für leere Gefäße.
+        Must(farm.Build("kitchen",new(4,3)).Ok,"Küche für die Integrationsprobe");  // ↳ Durchläuft die normale Bauprüfung.
+        var saved=ValleyStore.Encode(farm);  // ↳ Vor jeder Aktion gilt derselbe gültige Ausgangszustand.
+        var entries=ResourceRegister.Entries(Valley.Library,Valley.Content);  // ↳ Bestimmt die Prüfliste aus den tatsächlichen Karten.
+        int actions=0;  // ↳ Zählt erst nach dem Wechsel zum passenden Ziel.
+        foreach(var entry in entries.Where(e=>e.Level==8||e.Id=="tier.rind")){  // ↳ Eine reine Katalogkarte bildet die Gegenprobe, seit den Weidetieren (BP-052.02) das Rind statt der Ziege.
+            LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Verhindert Übernahmen aus dem vorherigen Entwurf.
+            Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet die normale Spielansicht aus dem Handel.
+            Hit("Alle Kataloge");yield return 0;  // ↳ Sucht auch Karten ohne ausführbare Spielmechanik.
+            var query=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet das echte Suchfeld und die unveränderliche Kennung.
+            query.Text=entry.Id;query.EmitSignal(LineEdit.SignalName.TextChanged,entry.Id);yield return 0;  // ↳ Stößt die Suche wie bei einer Eingabe an.
+            Hit("Eintrag "+entry.Id);yield return 0;Hit("Integration");yield return 0;  // ↳ Öffnet die Einzelansicht nach der Suche.
+            Must(Ui.HasAction("Zur Karte")&&!Ui.HasAction(entry.Access)&&query.Text==entry.Id,"Integrationsansicht "+entry.Id);  // ↳ Die verdeckte Aktion darf keinen Klick abfangen.
+            Hit("Zur Karte");yield return 0;  // ↳ Kehrt mit der bisherigen Auswahl zur Bedienung zurück.
+            Must(saved.SequenceEqual(ValleyStore.Encode(V))&&query.Text==entry.Id,"Lesen ohne Buchung "+entry.Id);  // ↳ Prüft auch den aktuellen Suchbegriff.
+            if(entry.Level<8){Must(entry.Access==""&&entry.Gaps.Contains("ohne Spielfunktion"),"Katalog bleibt gesperrt");continue;}  // ↳ Aus einem Eintrag entsteht kein Tierkauf.
+            Hit(entry.Access);yield return 0;  // ↳ Ruft die echte Schaltfläche über ihren angegebenen Zugang auf.
+            bool target=entry.Group switch{  // ↳ Prüft das erreichte Ziel unabhängig vom Text der Aktion.
+                "sort"=>Proposed(new(1,1)).Cultivar==entry.Id,  // ↳ Der Pflanzentwurf muss die gewählte Sorte tragen.
+                "pack"=>Panel=="shop"&&Ui.SeedOfferMatches(entry.Id,new BasketLine(entry.Id,1)),  // ↳ Der Fachmarkt erhält das Gebinde als Entwurf.
+                "rezept"=>Panel=="preserves"&&Selected==V.S.Workshops.Single().Id,  // ↳ Öffnet die vorhandene Küche.
+                "schaden"=>Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="blossom",  // ↳ Das richtige Kettenglied bleibt auch ohne betroffenen Baum erreichbar.
+                _=>Panel=="freight"&&Ui.AtlasFreightPage==(entry.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1})};  // ↳ Komposter, Kühltechnik und Fahrt gehören zur Logistik.
+            Must(target&&saved.SequenceEqual(ValleyStore.Encode(V)),"Ziel ohne Buchung "+entry.Id);actions++;  // ↳ Die Vorschau allein darf nichts abbuchen.
+        }  // ↳ Ende der belegten Einzelwege.
+        GD.Print($"OK RESSOURCENWEGE · {actions} Karten nach Laden · Filter, Kataloggrenze und Blütenfrost");  // ↳ Nennt die tatsächlich geprüften Fälle.
+    }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> FruitGlassChecks(){  // ↳ Die letzte Seite der Obsternte mit eigenem Baum und echtem Gebindekauf durchspielen.
+        phase="Obstgläser";int text=Desk.Text;Desk.Text=120;  // ↳ Alle Beschriftungen bei großer Schrift auf erreichbare Bedienelemente prüfen.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Der Test beginnt ohne Früchte, Glas oder vorbereitete Küche.
+        const string key="granatapfelgelee",variety="sort.granatapfel";  // ↳ Der Granatapfel steht auf der letzten der neuen Rezeptseiten.
+        V.F.Money=500;  // ↳ Die Prüfung finanziert Baum und Küche ohne eine Kreditsituation zu erzeugen.
+        Must(V.Build("kitchen",new(4,3)).Ok&&V.BuildSite(new(0,"apple",new(-4,1),0,0){Cultivar=variety}).Ok,"Küche und Granatapfelbaum");Drain();  // ↳ Der Kern verwendet dieselbe Baumfamilie wie die Baumschule.
+        int stove=V.S.Workshops.Single().Id;var tree=V.By(V.S.Trees.Single().Id)!;  // ↳ Baum und Herd werden nach ihren tatsächlichen Kennungen bedient.
+        for(int i=0;i<160&&V.S.Trees.Single().Fruit==0;i++){  // ↳ Die Erntezeit und der tatsächliche Fruchtansatz bestimmen das Ende.
+            if(V.F.Weather!="rain"&&V.S.Trees.Single().Moisture<4){Must(V.Order("water",tree.At).Ok,"Baum gießen");Drain();}  // ↳ Trockenheit im normalen Pflegeweg behandeln.
+            Must(V.Finish().Ok,"Früchte reifen lassen");  // ↳ Kein Überspringen der jahreszeitlichen Baumregeln.
+        }  // ↳ Die folgenden Klicks gelten der eigenen Ernte.
+        Inspect(tree.Id,false);yield return 0;Hit("Pflücken");Drain();yield return 0;  // ↳ Die Figur trägt die Granatäpfel tatsächlich ins Haus.
+        var lot=V.S.Lots.Single(l=>l.K=="pomegranate");  // ↳ Nur Ware der richtigen Sorte darf im Gelee landen.
+        Must(lot.N>=2&&lot.Cultivar==variety,"Sorte der Granatäpfel");  // ↳ Mindestens zwei Stück reichen für ein Glas.
+        Open("preserves");Selected=stove;yield return 0;Hit("Obst und Gemüse");yield return 0;  // ↳ Auch nach einer alten Rezeptwahl mit der ersten Seite starten.
+        var snapshot=ValleyStore.Encode(V);int areas=0;  // ↳ Ein Blick in die Küche darf keine Früchte beanspruchen.
+        string[] keys=["pflaumenkonfituere","trockenpflaumen","aprikosenmus","pfirsichkompott",key];  // ↳ Auch die übrigen neuen Rezepte müssen zugänglich sein.
+        var seen=new HashSet<string>();  // ↳ Die Registerkarte blättert stets um zwei Rezepte.
+        for(int page=0;page<(Valley.Library.Recipes.Count+1)/2;page++){  // ↳ Keine feste Zahl an vorhandenen Rezeptseiten voraussetzen.
+            Hit("Apfelrezepte");yield return 0;yield return 0;areas+=Ui.AuditPremium();  // ↳ Bestehende Bedienkennung der Registerkarte Obsternte.
+            foreach(string item in keys)if(Ui.HasAction("Rezept prüfen "+item))seen.Add(item);  // ↳ Prüfen bleibt auch bei fehlender Zutat möglich.
+        }  // ↳ Alle Seiten wurden tatsächlich gezeichnet.
+        Must(seen.SetEquals(keys)&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Alle fünf Rezepte lesen ohne Verbrauch");  // ↳ Kein Rezept ist hinter dem Seitenende verborgen.
+        IEnumerable<int> ChooseFruit(){  // ↳ Auch nach dem Einkauf zum richtigen Rezept zurückfinden.
+            for(int i=0;i<(Valley.Library.Recipes.Count+1)/2&&!Ui.HasAction("Rezept prüfen "+key);i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Den zuletzt sichtbaren Abschnitt berücksichtigen.
+            Hit("Rezept prüfen "+key);yield return 0;Hit("Rezeptgüte "+lot.Q);yield return 0;  // ↳ Die wirklich geerntete Güte verwenden.
+        }  // ↳ Noch keine Freigabe zum Kochen.
+        foreach(var frame in ChooseFruit())yield return frame;  // ↳ Fehlendes Gebinde nachvollziehbar sperren.
+        Must(!Ui.HasAction("Rezept ansetzen")&&V.Packs.Stored==0,"Gelee ohne Glas gesperrt");  // ↳ Die Frucht allein reicht nicht für einen Ansatz.
+        Hit("Gebinde prüfen");yield return 0;Ui.Widget<HSlider>("pack.count").Value=1;yield return 0;  // ↳ Ein kleines Glas ist für diesen Auftrag ausreichend.
+        Hit("Gebinde kaufen");yield return 0;foreach(var frame in SettleAndCarry("catalog"))yield return frame;  // ↳ Erst bezahlen und am Markt abholen.
+        Hit("Zur Küche");yield return 0;foreach(var frame in ChooseFruit())yield return frame;  // ↳ Die gelieferte Verpackung muss am richtigen Herd verfügbar sein.
+        int stock=V.F.Amount(lot.K);decimal cash=V.F.Money;areas+=Ui.AuditPremium();  // ↳ Einkauf und Herdkosten getrennt prüfen.
+        Hit("Rezept ansetzen");Drain();yield return 0;  // ↳ Die Wahl bindet genau zwei Granatäpfel und ein kleines Glas.
+        Must(V.F.Amount(lot.K)==stock-2&&V.F.Money==cash-3.10m&&V.Packs.Stored==0&&V.F.Kitchen.Single().K==key,"Einsatz und Gebinde stimmen");  // ↳ Keine zweite Abrechnung der Verpackung.
+        Must(V.Finish().Ok,"Erste Nacht");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das noch nicht fertige Glas mit seiner Sorte speichern.
+        Must(V.Finish().Ok,"Zweite Nacht");Open("preserves");Selected=stove;yield return 0;  // ↳ Nach dem Laden zum selben Herd gehen.
+        Hit("Abholen "+V.F.Kitchen.Single().Id);Drain();yield return 0;  // ↳ Die Spielerfigur holt das fertige Gelee ab.
+        var jar=V.S.Lots.Single(l=>l.K==key);  // ↳ Der Ursprung des Glases muss dem Baum entsprechen.
+        Must(jar.Cultivar==variety&&jar.Q==Math.Min(2,lot.Q+1)&&jar.Until==V.F.Day+44,"Sorte, Güte und 45 Tage Haltbarkeit");  // ↳ Der Abholtag zählt als erster Tag.
+        Open("shop");yield return 0;Hit("Charge "+key+" "+jar.Q);yield return 0;yield return 0;  // ↳ Das fertige Glas im regulären Handel auswählen.
+        var offer=V.Offer(V.Market.Id,key,jar.Q,1)!;cash=V.F.Money;  // ↳ Maßstab ist das heutige Angebot einschließlich Güte und Nachfrage.
+        Hit("Zum Markt bringen");Drain();yield return 0;  // ↳ Erst die bestätigte Fahrt erzielt den Erlös.
+        Must(V.FindLot(jar.Id)==null&&V.F.Money==cash+offer.Price,"Verkauf zum angebotenen Preis");  // ↳ Nach Verkauf ist keine zweite Entnahme möglich.
+        Open("");Desk.Text=text;yield return 0;  // ↳ Den vorherigen Schriftgrad für die übrigen Bedienproben wiederherstellen.
+        GD.Print($"OK OBSTGLÄSER 3D · fünf Rezepte, Granatäpfel pflücken, Glas abholen, zwei Nächte mit Laden, Verkauf für {Bloom.Euro.Show(offer.Price)}, {areas} Bedienflächen bei 120 %");  // ↳ Nur nach der tatsächlichen Übergabe melden.
+    }  // ↳ Der bereits vorhandene Apfelweg bleibt eine unabhängige Probe.
+    IEnumerable<int> FruitFormChecks(){  // ↳ Je ein echter Baumschulauftrag für alle weiteren Fruchtarten im selben Testhof.
+        var sizes=new HashSet<(int Width,int Height)>();  // ↳ Farbänderungen allein genügen dem Formenvergleich nicht.
+        foreach(string key in new[]{"quince","plum","apricot","peach","pomegranate"}){  // ↳ Für jeden Baum gelten seine eigenen Reife- und Haltbarkeitsregeln.
+            var card=Valley.Library.Varieties.Values.First(c=>c.Orchard?.Fruit==key);  // ↳ Die Zuordnung kommt aus dem Katalog der Baumschule.
+            phase="Baumfrucht "+card.Name;LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Der frische Hof isoliert Ertrag und Ausgaben der gewählten Sorte.
+            V.F.Money=500;var place=new Cell(-4,1);  // ↳ Gleiche Lage und ausreichender Etat unabhängig vom Preis der Jungpflanze.
+            Must(Act(V.BuildSite(new Site(0,"apple",place,0,0){Cultivar=card.Id})),"Baum pflanzen");Drain();  // ↳ Der reguläre Auftrag muss vor dem ersten Tageswechsel fertig sein.
+            int id=V.S.Trees.Single().Id;var spec=card.Orchard!;  // ↳ Die gespeicherte Baumkennung bleibt auch nach dem Laden bestehen.
+            Must(V.F.Money==500-spec.Price&&V.By(id)!.Cultivar==card.Id,"Sortenpreis und Standort");  // ↳ Keine zweite Zahlung für die Fruchtform.
+            for(int i=0;i<160&&V.Fruit(id)!.Fruit==0;i++){  // ↳ Die Probe wartet auf den eigenen Ansatz der Sorte, ohne eine Ernte einzusetzen.
+                if(V.F.Weather!="rain"&&V.Fruit(id)!.Moisture<4){Must(V.Order("water",place).Ok,"Bewässern");Drain();}  // ↳ Ein einzelner gut versorgter Baum muss ohne fremde Früchte auskommen.
+                Must(V.Finish().Ok,"Reifetag");  // ↳ Wetter und Reife aus dem normalen Tagesabschluss übernehmen.
+            }  // ↳ Ende der Pflege bis zur ersten Ernte.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Die Ansicht entsteht aus den tatsächlich geladenen Sorten- und Ertragsdaten.
+            int count=V.Fruit(id)!.Fruit;var site=V.By(id)!;  // ↳ Die neu geladene Instanz liefert die maßgeblichen Werte.
+            World.Focus(WorldView.Locate(site),6);World.Yaw=0;World.Pitch=.41f;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Spielerperspektive im freien Kameramodus.
+            var fruit=World.CropOnTree(id)??throw new InvalidOperationException(phase+" · Fruchtknoten fehlt");  // ↳ Ein leerer Baum trotz vorhandener Ernte ist ein Darstellungsfehler.
+            Must(count==spec.Alone&&fruit.InstanceCount==count&&fruit.UseCustomData,"Reife Stückzahl und Windanbindung");  // ↳ Die Instanzzahl im Bild folgt dem Ertrag des echten Baums.
+            using var arrays=fruit.Mesh.SurfaceGetArrays(0);  // ↳ Vergleich direkt aus den Oberflächen der gezeichneten Früchte.
+            var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Auf den Fruchtkörper unterhalb des Stielblatts beschränken.
+            var body=points.Where(p=>p.Y<-.085f).ToArray();  // ↳ Stiel und Blatt dürfen die Breitenmessung nicht verfälschen.
+            int width=Mathf.RoundToInt((body.Max(p=>p.Z)-body.Min(p=>p.Z))*1000),height=Mathf.RoundToInt(-body.Min(p=>p.Y)*1000);  // ↳ Maße in Millimetern reichen für den Formenvergleich.
+            Must(sizes.Add((width,height))&&arrays[(int)Mesh.ArrayType.Normal].AsVector3Array().All(n=>n.IsFinite()&&n.LengthSquared()>.98f),"Eigene Kontur und gültige Lichtnormalen");  // ↳ Kein zweites bloß umgefärbtes Modell zulassen.
+            Must(key switch{"quince"=>width>210&&height>270,"plum"=>width<125&&height>200,"apricot"=>width is >130 and <150,"peach"=>width is >175 and <210,"pomegranate"=>height>300,_=>false},"Fruchtmaße "+width+" × "+height);  // ↳ Verwechselte Arten erkennen, auch wenn ihre Formen untereinander verschieden sind.
+            Shot("obst-"+key);Inspect(id,false);yield return 0;Hit("Pflücken");Drain();yield return 0;yield return 0;  // ↳ Der sichtbare Baum führt über seine Karte zum tatsächlichen Ernteauftrag.
+            var lot=V.S.Lots.Single(l=>l.K==key);  // ↳ Nur die richtige Frucht darf das Haus erreichen.
+            Must(lot.N==count&&lot.Cultivar==card.Id&&V.Fruit(id)!.Fruit==0&&World.CropOnTree(id)==null,"Sorte im Haus und abgepflückte Krone");  // ↳ Die 3D-Ansicht darf nach der Entnahme keinen zweiten Behang vortäuschen.
+        }  // ↳ Ende der fünf getrennten Aufträge.
+        GD.Print("OK FRUCHTFORMEN 3D · Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel, Kaufpreis, Reife, Laden, Kontur, Pflücken und leere Krone");  // ↳ Marker erst nach allen Pflanzen und zugehörigen Chargen ausgeben.
+    }  // ↳ Ende des Baumvergleichs der Baumschule.
+    IEnumerable<int> PotChecks(){  // ↳ Prüft den Weg von der Kübelkarte im Hofatlas zum Gartencenter und zum Aufstellen (BP-018, BP-036.03).
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Eigener Testhof im Frühling, Kräuter sind im Angebot.
+        const string key="FL-032";  // ↳ Currykraut aus der Abteilung Kräuter. Die Vorgabe des Kübelplans ist Lavendel, so zählt nur die Übernahme aus dem Atlas.
+        var card=Valley.Library.Cards["dekor."+key];  // ↳ Die Karte aus dem Katalog, nicht die Pflanzenart.
+        Must(card.Playable&&card.Status.Contains(BloomContent.Stages[7])&&card.Links.Contains(key),"Kübelkarte spielbar, getestet und mit Art verknüpft");  // ↳ Verlangt den Beleg aus der Gartencenterprobe des Kerns.
+        byte[] before=ValleyStore.Encode(V);  // ↳ Schützt Geld, Lager und Einkaufsliste.
+        for(int round=0;round<2;round++){  // ↳ Zuerst ohne Kübel im Lager, danach mit einem abgeladenen Kübel.
+            Open("");yield return 0;Open("shop");yield return 0;  // ↳ Beginnt im Handel statt in der Artikelansicht des Fachmarkts.
+            Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet den Katalog aus dem Handel.
+            Hit("Alle Kataloge");yield return 0;  // ↳ Entfernt einen vorherigen Gruppenfilter.
+            var search=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet das sichtbare Suchfeld.
+            search.Text=card.Name;search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht die Karte über ihren Namen „Currykraut im Kübel“.
+            Hit("Eintrag "+card.Id);yield return 0;yield return 0;  // ↳ Öffnet die Kübelkarte.
+            Must(Ui.HasAction("Pflanze im Buch ansehen")&&Ui.HasAction("Kübel im Gartencenter"),"Wege zur Art und zum Artikel");  // ↳ Beide Wege stehen ohne Kauf offen.
+            if(round==0){  // ↳ Ohne Vorrat bleibt das Aufstellen gesperrt und der Fachmarkt führt zum Artikel.
+                Must(Ui.Shows("Kübel aufstellen")&&!Ui.HasAction("Kübel aufstellen"),"Aufstellen ohne Kübel im Lager gesperrt");  // ↳ Die Sperre nennt den fehlenden Kauf.
+                Shot("atlas-kuebel");  // ↳ Ermöglicht die Sichtprüfung der Kübelkarte.
+                Hit("Kübel im Gartencenter");yield return 0;yield return 0;  // ↳ Öffnet den Artikel ohne Kauf.
+                Must(Panel=="shop"&&Ui.SeedOfferMatches(key)&&Ui.Shows("Gartenplatz")&&before.SequenceEqual(ValleyStore.Encode(V)),"Kübel im Gartencenter ohne Kauf");  // ↳ Prüft Artikel, leere Liste und den ganzen Spielstand.
+                Must(V.Checkout(V.QuoteBasket([new(key,1)])).Ok&&V.CollectGoods().Ok,"Kübel bezahlt und Abholung geplant");  // ↳ Kauft über denselben Weg wie die Ausgabe im Fachmarkt.
+                for(int i=0;i<5000&&V.Busy;i++)V.Advance(1);  // ↳ Die Hofperson holt den Kübel und lädt ihn am Haus ab.
+                Must(!V.Busy&&V.InStore(key)==1,"Kübel am Haus abgeladen");  // ↳ Erst jetzt ist ein Kübel frei.
+                before=ValleyStore.Encode(V);  // ↳ Neuer Vergleichsstand nach dem Kauf.
+                continue;  // ↳ Wiederholt den Weg mit Kübel im Lager.
+            }  // ↳ Ende des ersten Durchgangs.
+            Hit("Atlasvorschau");yield return 0;yield return 0;  // ↳ Öffnet die Produktansicht der Kübelkarte.
+            Must(Ui.Examining&&Ui.HasPreview&&Ui.SheetStock=="1 im Lager","Produktansicht mit Modell aus dem Gartencenter und Vorrat");  // ↳ Dasselbe Modell wie im Regal und der freie Kübel am Haus.
+            KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Produktansicht.
+            Must(!Ui.Examining&&Panel=="catalog","Produktansicht geschlossen, Hofatlas offen");  // ↳ Der Rückweg führt in den Hofatlas.
+            Hit("Eintrag "+card.Id);yield return 0;yield return 0;  // ↳ Die Trefferliste beginnt nach der Produktansicht wieder beim ersten Treffer, daher die Kübelkarte erneut wählen.
+            before=ValleyStore.Encode(V);  // ↳ Die Ansicht merkt sich nur das zuletzt geöffnete Produkt im Wissen.
+            Hit("Kübel aufstellen");yield return 0;yield return 0;  // ↳ Wechselt in die Platzierung wie am Artikel im Fachmarkt.
+            Must(Panel=="build"&&Plan=="pot"&&PotKey==key&&V.InStore(key)==1&&before.SequenceEqual(ValleyStore.Encode(V)),"Kübel in der Platzierung, Lager unverändert");  // ↳ Erst der Klick im Garten stellt den Kübel auf.
+        }  // ↳ Ende beider Durchgänge.
+        Open("");yield return 0;  // ↳ Beendet die Platzierung ohne Bau.
+        GD.Print("OK KÜBEL 3D · Currykraut im Kübel: Art im Pflanzenbuch, Artikel im Gartencenter ohne Kauf, Produktansicht mit Modell und Vorrat, Aufstellen erst nach dem Abladen, Spielstand unverändert");  // ↳ Bestätigt die geprüften Wege der Kübelkarte.
+    }  // ↳ Ende der Kübelprobe.
+    IEnumerable<int> ContentChecks(){  // ↳ Bündelt die Bedienproben des Hofatlas.
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        foreach(var frame in FruitFormChecks())yield return frame;  // ↳ Beginnt die Sichtprüfung mit den Obstformen nach Freigabe des Testhofs.
+        foreach(var frame in ResourceChecks())yield return frame;  // ↳ Prüft die erreichbaren Karten erst nach dem Schutz des Testhofs.
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
+        foreach(var frame in PotChecks())yield return frame;  // ↳ Prüft die Wege der Kübelkarten.
         foreach(var frame in TradeSeedChecks())yield return frame;  // ↳ Prüft Saatgutbank und Kulturwahl mit gelieferten Handelssorten.
         foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.
         phase="Hofatlas";  // ↳ Setzt phase auf "Hofatlas"
@@ -164,5 +317,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("preserves");Selected=stove;yield return 0;Hit("Abholen "+V.F.Kitchen.Single().Id);Drain();yield return 0;  // ↳ Ruft Open mit "preserves" auf
         Must(V.F.Amount("apfelmus")==1&&V.Packs.Stored==5,"Laden und Abholung");  // ↳ Prüft „Laden und Abholung“
         Open("");GD.Print("OK HOFATLAS · Suche, Hauszwetschge im Pflanzenbuch, Gerätevergleich, Sortenwahl, 3D-Auftrag, Ernte, fehlendes Glas, 6 × Rabatt, Küche, Laden und Abholung");  // ↳ Ruft Open mit "" auf
+        foreach(var frame in FruitGlassChecks())yield return frame;  // ↳ Nach dem Apfelweg die weiteren Obstrezepte im Spiel prüfen.
     }  // ↳ Ende von ContentChecks
 }  // ↳ Ende von Main

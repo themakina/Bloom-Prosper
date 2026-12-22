@@ -40,20 +40,39 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         product=d.Target[0].Key;storeQty=d.Target[0].Units;basketPage=(shoppingList.Count-d.Target.Length)/4;  // ↳ Setzt product auf d.Target[0].Key
         RefreshCart();  // ↳ Ruft RefreshCart auf
     }  // ↳ Ende der Übernahme.
+    (CollectOrder Order,SeedDraft? Plan,string Crop,string Key)? dockSeed;  // ↳ Nur beim direkten Weg vom Saatbedarf zur Ausgabe gilt diese Vorauswahl.
+    static int OpenSeedLine(CollectOrder order,string crop)=>order.Lines.FindIndex(line=>  // ↳ Beide Einkaufswege prüfen denselben noch offenen Belegposten.
+        Valley.SeedOf(line.Key)==crop&&DockAmounts(order,line).Done<line.Units);  // ↳ Eine entladene Einzelportion verdeckt keine ausstehende Großpackung.
     void SeedPickup(string crop){  // ↳ Behält beim Weg vom Saatbedarf zum Transport die passende Packung im Blick.
         Launch("pickup");  // ↳ Der bisherige Weg entscheidet zwischen Hallenausgabe und Fachmarkt.
-        if(!shopping||V.PendingPurchase is not {FromShop:true,InHall:false} order)return;  // ↳ Lässt Halleneinkäufe, Baustofftransporte und Rückgaben unverändert.
-        int index=order.Lines.FindIndex(line=>Valley.SeedOf(line.Key)==crop&&DockAmounts(order,line).Done<line.Units);  // ↳ Überspringt vollständig ausgeladene Posten derselben Kultur.
-        if(index<0)return;  // ↳ Fremde Restlieferungen ändern die Artikelauswahl nicht.
-        product=order.Lines[index].Key;basketPage=index/4;  // ↳ Zeigt die offene Belegzeile und den passenden Rückweg zur Saat.
-        storeQty=shoppingList.Find(line=>line.Key==product)?.Units??1;  // ↳ Übernimmt nur die bereits gemerkte Einkaufsmenge und löst keinen Nachkauf aus.
+        if(V.PendingPurchase is not {FromShop:true} order)return;  // ↳ Rückgaben und Hoftransporte behalten ihre eigenen Wege.
+        int index=OpenSeedLine(order,crop);  // ↳ Eine laufende Fahrt zählt erst nach dem Entladen als erledigt.
+        if(index<0){App.Tell("Für diese Kultur ist keine Saat mehr unterwegs. Prüfe die übrige Lieferung.");return;}  // ↳ Andere Artikel nicht als passende Saat kennzeichnen.
+        if(order.InHall&&App.Panel=="hall"){  // ↳ Die Kasse führt zuerst an die Rampe.
+            dockSeed=(order,V.Diary.Sowing,crop,order.Lines[index].Key);cartPage=index/3;  // ↳ In der Halle stehen drei Positionen auf jeder Seite.
+        }else if(shopping)ShowPickupLine(order,index);  // ↳ Der Fachmarkt öffnet den Marktkorb unmittelbar.
     }  // ↳ Ende der Artikelauswahl für die Abholung.
+    void ShowPickupLine(CollectOrder order,int index){  // ↳ Nur eine Belegposition hervorheben, niemals einen Artikel nachbestellen.
+        product=order.Lines[index].Key;basketPage=index/4;  // ↳ Im Marktkorb stehen vier Positionen auf jeder Seite.
+        storeQty=shoppingList.Find(line=>line.Key==product)?.Units??1;  // ↳ Übernimmt nur die bereits gemerkte Einkaufsmenge und löst keinen Nachkauf aus.
+    }  // ↳ Ende der Belegauswahl.
+    void OpenPickupPlan(CollectOrder order){  // ↳ An der Rampe kann sich die Ladung seit der ersten Anzeige geändert haben.
+        if(V.PendingPurchase!=order){App.Tell("Die Abholung hat sich geändert. Prüfe die Ausgabe erneut.");return;}  // ↳ Kein Wechsel auf eine fremde oder abgeschlossene Bestellung.
+        var target=dockSeed;OpenStore();  // ↳ Alle bisherigen Wege ohne Saatwunsch öffnen weiterhin den normalen Transportplan.
+        if(target is not {} pick||pick.Order!=order)return;  // ↳ Keine Übernahme von einem anderen Auftrag oder Hof.
+        int index=ReferenceEquals(pick.Plan,V.Diary.Sowing)?OpenSeedLine(order,pick.Crop):-1;  // ↳ Nur den noch gültigen Wunsch weiterverfolgen.
+        if(index<0){  // ↳ Ist diese Saat schon angekommen, bleibt die tatsächlich offene Ware im Blick.
+            index=order.Lines.FindIndex(line=>DockAmounts(order,line).Done<line.Units);  // ↳ Die erste noch nicht entladene Position ist der Ersatzweg.
+            App.Tell("Die Auswahl hat sich geändert. Prüfe die restliche Lieferung.");  // ↳ Die Änderung ausdrücklich nennen.
+        }  // ↳ Ende der Ersatzwahl.
+        if(index>=0)ShowPickupLine(order,index);  // ↳ Ohne Geld-, Waren- oder Auftragsbuchung zum passenden Nutzungslink.
+    }  // ↳ Ende der Rückkehr in den Marktkorb.
     void SeedSupply(string crop){  // ↳ Wählt eine offene Saatbestellung oder den Nachschub der gesuchten Kultur.
         var request=V.Preorders.FirstOrDefault(p=>Valley.SeedOf(p.Key)==crop);  // ↳ Berücksichtigt Einzelportionen und Großpackungen.
         OpenStore(pane:request==null?StorePane.Supply:StorePane.Preorders);  // ↳ Bereitet die Sichtprüfung vor, ohne die Einkaufsliste zu ergänzen.
         product=request?.Key??crop;storeQty=request?.Units??1;  // ↳ Zeigt Menge und Packung der Zusage am richtigen Artikel.
     }  // ↳ Weder Vorbestellung noch Zahlung erfolgen automatisch.
-    enum OutletPage {Closed,Overview,Harvest,Stock,Pickup,Market}  // ↳ Die Absatzseiten sind nur Ansicht und gehören nicht in den Spielstand.
+    enum OutletPage {Closed,Overview,Harvest,Stock,Pickup,Market,Farms}  // ↳ Die Absatzseiten sind nur Ansicht und gehören nicht in den Spielstand.
     OutletPage seedOutlet;  // ↳ Die bestehende Saatplanung bleibt auch beim Lesen geöffnet.
     int pickupIndex;  // ↳ Nur der ausgewählte Abend wird gemerkt, keine Zahlen aus einer veralteten Vorschau.
     SeedOutlet? shownSeedMarket;  // ↳ Nur die Bedienprobe liest die gerade gezeichnete Prognose.
@@ -62,7 +81,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         seedOutlet=seedOutlet==OutletPage.Overview?OutletPage.Closed:OutletPage.Overview;  // ↳ Die Rückkehr ändert weder Aussaat noch Einkauf.
     }  // ↳ Ende des Rückwegs.
     void SeedOutletPanel(SeedDraft plan){  // ↳ Alle Zahlen aus derselben aktuellen Berechnung für genau diesen Bereich lesen.
-        Side("Saatplan   /   Absatz",seedOutlet switch{OutletPage.Harvest=>"Erste Ernte",OutletPage.Stock=>"Lager und Beete",OutletPage.Pickup=>"Abholung",OutletPage.Market=>"Verkaufswege",_=>"Absatz prüfen"},608);  // ↳ Gleiche Position und Größe wie beim Saatplan.
+        Side("Saatplan   /   Absatz",seedOutlet switch{OutletPage.Harvest=>"Erste Ernte",OutletPage.Stock=>"Lager und Beete",OutletPage.Pickup=>"Abholung",OutletPage.Market=>"Verkaufswege",OutletPage.Farms=>"Nachbarhöfe",_=>"Absatz prüfen"},608);  // ↳ Gleiche Position und Größe wie beim Saatplan.
         T($"{Valley.Content.Goods[plan.Crop].Name}   ·   Bereich {plan.Site}",Left,238,Span,18,Green,false,true);  // ↳ Die ausgewählte Teilfläche bleibt erkennbar.
         if(App.Testing){shownSeedMarket=null;DisplayedSeedFit="";}  // ↳ Auch bei inzwischen belegtem Beet keine veralteten Angaben melden.
         if(V.SowingOutlet(plan) is not {} p){  // ↳ Ein belegtes oder verändertes Ziel zeigt keine alten Zahlen.
@@ -73,12 +92,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(Left,260,Span,70,Pine,12);  // ↳ Menge und Bedeutung gemeinsam hervorheben.
             T($"{p.Unsecured} von {p.Units} Stück",Left+14,281,Span-28,22,Milk,false,true);  // ↳ Auch bei vollständig zuordenbarer Ernte bleibt der Bezugswert sichtbar.
             T("ohne feste Abnahme",Left+14,311,Span-28,17,Milk);  // ↳ Ein Absatzrisiko ist kein sicherer Verderb.
-            Button(Left,340,Span,40,$"Erste Ernte · {p.Units} Stück  ›",()=>seedOutlet=OutletPage.Harvest,size:17,control:"Absatz Ernte");  // ↳ Die Quelle erläutert Saatbeginn, Güte und Frische.
-            Button(Left,387,Span,40,$"Lager heute · {p.Storage} frei  ›",()=>seedOutlet=OutletPage.Stock,size:17,control:"Absatz Lager");  // ↳ Freie Plätze und verfügbare Ware auseinanderhalten.
-            Button(Left,434,Span,40,p.Pickups.Count==0?"Kein Vertrag dafür  ›":$"Für Abholung · bis zu {p.Allocated}  ›",()=>seedOutlet=OutletPage.Pickup,size:17,control:"Absatz Abholung");  // ↳ Die Zuordnung hängt von Frist und Güte ab.
-            Button(Left,481,Span,40,"Verkaufswege  ›",()=>seedOutlet=OutletPage.Market,size:17,control:"Verkaufswege",advice:"Heutigen Preis, freie Vorräte und Kaufanfragen mit der geplanten Ernte vergleichen.");  // ↳ Auch bei vollständig zugeteilter Ernte lässt sich der Markt prüfen.
-            Hint(p.Reason,Left,545,Span,p.Frost?Rust:Ink,16,22);  // ↳ Die Fachlogik liefert die konkrete Einschränkung dieses Plans.
+            Button(Left,336,Span,39,$"Erste Ernte · {p.Units} Stück  ›",()=>seedOutlet=OutletPage.Harvest,size:17,control:"Absatz Ernte");  // ↳ Die Quelle erläutert Saatbeginn, Güte und Frische.
+            Button(Left,379,Span,39,$"Lager heute · {p.Storage} frei  ›",()=>seedOutlet=OutletPage.Stock,size:17,control:"Absatz Lager");  // ↳ Freie Plätze und verfügbare Ware auseinanderhalten.
+            Button(Left,422,Span,39,p.Pickups.Count==0?"Kein Vertrag dafür  ›":$"Für Abholung · bis zu {p.Allocated}  ›",()=>seedOutlet=OutletPage.Pickup,size:17,control:"Absatz Abholung");  // ↳ Die Zuordnung hängt von Frist und Güte ab.
+            Button(Left,465,Span,39,"Verkaufswege  ›",()=>seedOutlet=OutletPage.Market,size:17,control:"Verkaufswege",advice:"Heutigen Preis, freie Vorräte und Kaufanfragen mit der geplanten Ernte vergleichen.");  // ↳ Auch bei vollständig zugeteilter Ernte lässt sich der Markt prüfen.
+            Button(Left,508,Span,39,"Nachbarhöfe  ›",()=>seedOutlet=OutletPage.Farms,size:17,control:"Nachbarhöfe",advice:"Geplante Lieferungen derselben Kultur am Regionalmarkt mit deiner ersten Ernte vergleichen.");  // ↳ Erschließt die freiwillige Planung ohne Eingriff in die Betriebsführung.
+            Hint(p.Reason,Left,565,Span,p.Frost?Rust:Ink,16,22);  // ↳ Die Fachlogik liefert die konkrete Einschränkung dieses Plans.
             T("Schätzung   ·   keine Reservierung",Left,634,Span,15,Fade);  // ↳ Die Ansicht gibt weder Ware noch Geld frei.
+        }else if(seedOutlet==OutletPage.Farms){  // ↳ Zeigt auch beim Wechsel der Freigabe immer den aktuellen Plan.
+            NeighbourOutlet(plan.Crop,p);  // ↳ Die Ernte stammt aus demselben Entwurf wie bei den Vertragsabholungen.
         }else if(seedOutlet==OutletPage.Market){  // ↳ Dieselbe Saatprognose liefert die derzeitigen Marktdaten.
             SeedMarketPanel(p);  // ↳ Der gemeinsame Rückweg führt wieder zur Absatzübersicht.
         }else if(seedOutlet==OutletPage.Harvest){  // ↳ Zeigt die Annahmen der ersten Ernte und den Rechenweg für den offenen Rest.
@@ -114,12 +136,47 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Aus dem Plan passend   ·   {pick.PlanReady}",Left,440,Span,16,Ink);  // ↳ Zeigt auch passende Stücke, die für eine volle Übergabe nicht reichen.
             T($"Davon zur Abholung   ·   {pick.Planned}",Left,472,Span,17,Green,false,true);  // ↳ Nennt nur den voraussichtlich abgeholten Anteil aus dem Plan.
             T($"Zur Vollmenge fehlen   ·   {pick.Missing}",Left,504,Span,16,pick.Missing>0?Rust:Ink);  // ↳ Vergleicht die geforderte Menge mit allen passenden Quellen vor der Abholung.
-            T(pick.Partial?"Teilabholung vereinbart":"Nur vollständige Abholung",Left,536,Span,16,Ink,false,true);  // ↳ Erklärt, warum ein Rest am Folgeabend wieder verfügbar sein kann.
+            T(pick.PartialFrom is int threshold?$"Teilabholung ab {threshold} Stück":pick.Partial?"Teilabholung vereinbart":"Nur vollständige Abholung",Left,536,Span,16,Ink,false,true);  // ↳ Der Plan nennt die tatsächliche Mindestzahl am Abholtag.
             Hint("Nur frische Ware ab Mindestgüte zählt. Das Dorfbudget sichert keinen späteren Verkauf.",Left,565,Span,Fade,15,20);  // ↳ Unterscheidet die feste Abnahme von ungesicherter Nachfrage im Dorf.
         }  // ↳ Ende der Quellansichten.
         Button(Left,655,Span,44,seedOutlet==OutletPage.Overview?"Zum Saatplan":"Zur Absatzübersicht",BackFromOutlet,true);  // ↳ Kein möglicher Direktkauf und keine Aussaat auf der Vorschauseite.
     }  // ↳ Ende der Absatzvorschau.
     internal string DisplayedSeedFit {get;private set;}="";  // ↳ Die Bedienprobe liest den tatsächlich gezeichneten Hinweis.
+    internal string ShownNeighbourTiming {get;private set;}="";  // ↳ Die Probe liest den tatsächlich angezeigten Zeitvergleich.
+    internal string ShownNeighbourAdvice {get;private set;}="";  // ↳ Hält nur den sichtbaren Hinweis fest, keine eigene Marktprognose.
+    void NeighbourOutlet(string crop,SeedOutlet plan){  // ↳ Vergleicht die öffentlichen Betriebspläne mit der ersten Ernte einer einzigen Kultur.
+        ShownNeighbourTiming="";  // ↳ Ein Wechsel von Kultur oder Freigabe darf keine alte Warnung zeigen.
+        T($"Ernte ab Tag {plan.Earliest} · {plan.Unsecured} Stück offen",Left,278,Span,17,Green,false,true);  // ↳ Berücksichtigt die voraussichtliche Deckung des Hausvertrags.
+        T($"Im Haus bis Tag {plan.Until} ohne Kühlung",Left,305,Span,16,Ink);  // ↳ Die Zeitspanne gilt für sofortiges Ernten und Einlagern.
+        bool active=V.NeighboursAct;  // ↳ Verwendet dieselbe Freigabe wie die Lieferungen beim Tageswechsel: Bloom World im Modus Täglich automatisch oder die Nachbarhöfe am Markt der Börse (BP-086.02).
+        int y=344,overlap=0;  // ↳ Drei öffentliche Betriebe teilen sich den freien Kartenbereich.
+        if(active)foreach(var farm in V.Neighbours){  // ↳ Jeder Betrieb erscheint einmal, auch bei ruhender Fläche.
+            var delivery=farm.Plan;  // ↳ Ein Lieferentwurf kann sich bis zum Tageswechsel noch ändern.
+            bool same=delivery?.Crop==crop;  // ↳ Nur dieselbe Ware erhöht an diesem Markt das eigene Angebotsvolumen.
+            T(Valley.EstateName(farm.Id),Left,y,Span,17,same?Green:Ink,false,true);  // ↳ Nennt die Quelle der Information.
+            string line="Keine Lieferung geplant";  // ↳ Ein fehlender Anbauplan ist keine Zusage eines leeren Marktes.
+            if(delivery!=null){  // ↳ Der Talbote kann den vorläufigen Plan erst kurz vor der Ankunft bestätigen.
+                int due=Math.Max(F.Day+1,delivery.Due);  // ↳ Nach einer Pause ist eine überfällige Sendung frühestens morgen möglich.
+                string item=Valley.Content.Goods[delivery.Crop].Name;  // ↳ Verwendet die vertraute Kulturbezeichnung aus dem Katalog.
+                line=$"{item} · {delivery.Units} Stück · Tag {due}";  // ↳ Ein Liefertermin gehört zum fremden Betrieb, nicht zum Hofvertrag.
+                if(same){  // ↳ Nur beim passenden Artikel den Vergleich zur eigenen Ernte ergänzen.
+                    ShownNeighbourTiming=due<plan.Earliest?"Vor Ernte":due>plan.Until?"Nach Lagerfrist":"In Verkaufszeit";  // ↳ Beide Tage an den Rändern gehören zur Haltbarkeit.
+                    if(due>=plan.Earliest&&due<=plan.Until)overlap+=delivery.Units;  // ↳ Geschätzter Zufluss am Regionalmarkt ohne Abzug von freier Ernte.
+                    line=$"{ShownNeighbourTiming} · {delivery.Units} St. · Tag {due}";  // ↳ Die gewählte Kultur steht im Kopf der Seite.
+                }  // ↳ Abweichende Kulturen behalten ihren Namen.
+            }  // ↳ Auch eine Ruhephase bleibt sichtbar.
+            T(line,Left,y+25,Span,15,same?Green:Ink);y+=62;  // ↳ Pro Betrieb zwei Zeilen bei vergrößerter Schrift reservieren.
+        }  // ↳ Die Marktregeln gelten für alle drei Betriebe gemeinsam.
+        ShownNeighbourAdvice=!active?(V.Tape!=null?"Planung aus. Die Nachbarhöfe ruhen. Zulassen im Talboten unter Börse im Tal → Nachbarhöfe.":  // ↳ Mit Börse führt der Weg über deren Fenster (BP-086.02).
+            "Planung aus. Unter Bloom Intelligence → Bereiche → Bloom World kannst du Täglich automatisch wählen."):  // ↳ Die Freigabe bleibt freiwillig.
+            V.Neighbours.Count==0?"Noch keine Anbaupläne. Prüfe nach dem Tageswechsel erneut.":  // ↳ Beim ersten Start liegt noch keine Betriebsentscheidung vor.
+            !F.Options.Market?"Die Marktregel ist aus. Fremde Lieferungen ändern den Preis nicht.":  // ↳ Bei festen Preisen ist kein Knappheitseffekt zu erwarten.
+            overlap==0?"Keine passende Lieferung in dieser Zeit geplant. Der Preis kann sich trotzdem ändern.":  // ↳ Auch Haushalte und andere Ereignisse beeinflussen den Markt.
+            plan.Unsecured==0?"Deine Ernte ist für Abholungen geplant. Prüfe die Vertragsfristen.":  // ↳ Eine mögliche Vertragsdeckung ist kein Verkauf.
+            $"{overlap} Stück mehr am Markt möglich. Prüfe den Tagespreis vor dem Verkauf.";  // ↳ Kein fiktiver Preis für einen künftigen Tag.
+        Hint(ShownNeighbourAdvice,Left,y,Span,Ink,16,22);  // ↳ Der Vergleich bleibt auch ohne aktive Nachbarhöfe verständlich.
+        T("Planung · kein Preisversprechen",Left,634,Span,15,Fade);  // ↳ Die lokale Modellwahl kann sich am Saatabend noch ändern.
+    }  // ↳ Eine reine Vorschau lässt freie Ware, Preise und Zusagen unangetastet.
     void SeedMarketPanel(SeedOutlet plan){  // ↳ Heute bekannte Werte für genau die geplante Kultur zeigen.
         if(App.Testing)shownSeedMarket=plan;  // ↳ Auf dieselbe Anzeige greifen die Bedienproben nach jeder Änderung zu.
         var m=plan.Market;  // ↳ Preise und Bestände nicht im Fenster nachrechnen.
@@ -180,10 +237,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },advice:"Kultur und Abstand bleiben gewählt. Erst Bedarf & Einkauf merkt die neue Fläche.");  // ↳ Ein bloßer Wechsel der Ansicht ersetzt den Saatplan nicht.
             if(ordered>0)Pickup();  // ↳ Keine fremde Restlieferung als offene Saat anzeigen.
         }  // ↳ Ende der Bedarfsvorschau.
-        Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
+        var soil=review.Block==""?V.SowingSoil(plan):null;  // ↳ Bodenwärme in Saattiefe nur für eine freie, gültige Fläche (BP-103.15).
+        if(soil!=null)SoilLines(plan,soil);  // ↳ Messung, Tagesmittel und Warnung ersetzen den allgemeinen Hinweis.
+        else Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
         Button(Left,560,Span,42,"Aussaat freigeben",()=>{  // ↳ Trennt die eigentliche Freigabe von der Rückkehr zur Fläche.
             if(App.Act(V.FinishSeedDraft(plan,true)))App.Open("");  // ↳ Schließt erst nach erfolgreicher Planung.
-        },primary:true,blocked:review.Block==""?null:review.Block,control:"Aussaat freigeben");  // ↳ Dieselbe Sperre gilt für Tastatur und Maus.
+        },primary:true,blocked:review.Block==""?null:review.Block,control:"Aussaat freigeben",  // ↳ Dieselbe Sperre gilt für Tastatur und Maus.
+            advice:soil?.Cold==true?"Der Boden ist zu kalt, die Saat bekäme Kälte. Die Freigabe bleibt möglich.":"Erst die Freigabe beauftragt die Aussaat.");  // ↳ Warnt, ohne die Entscheidung abzunehmen.
         Button(Left,614,168,38,"Zur Saatwahl",()=>BackFromSeedDemand(),size:16);  // ↳ Erhält den bisherigen direkten Rückweg.
         Button(Left+177,614,170,38,"Absatz prüfen",()=>{seedOutlet=OutletPage.Overview;pickupIndex=0;},  // ↳ Der konkrete Saatplan liefert Kultur, Beet und Dichte.
             blocked:review.Demand==null?"Wähle zuerst ein freies Beet.":null,size:16,advice:"Erste Ernte, freie Lagerplätze und Abholungen prüfen. Es wird nichts reserviert.");  // ↳ Fehlende Saat sperrt die Vorschau nicht.
@@ -194,6 +254,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             cursor=hits.FindLastIndex(h=>h.label=="Saatliste prüfen");keyboardMenu=App.Panel;refocusSeed=false;  // ↳ Fehlt die Einkaufstaste, bleibt auch die Freigabe ohne Fokus.
         }  // ↳ Ende der einmaligen Rückkehrmarkierung.
     }  // ↳ Ende der flächenbezogenen Saatplanung.
+    internal SowingSoil? DisplayedSoil {get;private set;}  // ↳ Die Bedienprobe liest die tatsächlich gezeichneten Zeilen.
+    // BP-103.15: Drei Zeilen zur Bodenwärme in Saattiefe und daneben der Handgriff aus dem Weltmenü. Die Texte stammen aus
+    // dem Kern, Verfügbarkeit, Sperrgrund und Dauer aus demselben Eintrag wie beim Rechtsklick aufs Beet.
+    void SoilLines(SeedDraft plan,SowingSoil soil){  // ↳ Zeichnet Messung, Tagesmittel und Warnung.
+        if(App.Testing)DisplayedSoil=soil;  // ↳ Hält fest, was gezeichnet wurde.
+        bool measure=soil.Verdict is not (SoilVerdict.Sheltered or SoilVerdict.Hardy)&&(SeedDepth.Of(App.Crop) is not {} chosen||chosen.Crop==plan.Crop);  // ↳ Nur für Wärmekeimer im Freiland und in der Tiefe der geplanten Kultur.
+        T(soil.Headline,Left,434,measure?Span-SoilButton-8:Span,16,Ink);  // ↳ Tiefe, Uhrzeit und Messwert oder die Keimgrenze.
+        T(soil.Facts,Left,461,Span,15,Ink);  // ↳ Tagesmittel und Oberfläche am Nachmittag neben dem Messwert.
+        T(soil.Advice,Left,484,Span,15,soil.Cold?Rust:soil.Verdict==SoilVerdict.Warm?Green:Ink);  // ↳ Warnung, Freigabe oder der nächste Schritt.
+        if(measure&&V.By(plan.Site) is {} site)Deed(site,"soil_probe",Left+Span-SoilButton,417,SoilButton,32,false,15,control:"Bodentemperatur messen",label:"Messen");  // ↳ Derselbe Handgriff wie im Weltmenü.
+    }  // ↳ Ende der Bodenzeilen.
+    const float SoilButton=96;  // ↳ Breite der Messtaste neben der ersten Bodenzeile.
     void SeedDemandPanel(){  // ↳ Definiert die Aktion SeedDemandPanel
         if(seedArea!=0&&V.Diary.Sowing is {} plan&&plan.Site==seedArea){SeedDraftPanel(plan);return;}  // ↳ Ein gemerkter Bereich hat seine eigene Bedarfsrechnung.
         string key=App.Crop;  // ↳ Initialisiert key mit App.Crop

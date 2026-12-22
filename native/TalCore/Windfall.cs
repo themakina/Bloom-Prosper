@@ -75,12 +75,13 @@ public sealed partial class Valley  // ↳ Ergänzt den Hof um Fallobst.
         // Gesunde Früchte kommen in Güte B ins Lager und halten wie gepflückte Früchte derselben Sorte. Eine kürzere
         // Frist bräuchte ein eigenes Merkmal der Charge, die Güte allein unterscheidet Fallobst nicht von anderer Ware.
         int kept=0,culled=0;  // ↳ Gesunde und faule Früchte der ganzen Kiste.
+        HashSet<string> sorted=[];  // ↳ Ein Sichtgang kann gesunde Früchte derselben Art von mehreren Bäumen enthalten.
         foreach(var w in S.Windfall!){  // ↳ Jeder Baum für sich, mit eigener Sorte.
             culled+=w.Rotten;  // ↳ Faule Früchte kommen nicht ins Lager.
             if(w.Sound==0)continue;  // ↳ Alles verdorben.
             int bag=Math.Min(w.Sound,F.Free(true));F.Bag[w.Fruit][0]+=bag;F.House[w.Fruit][0]+=w.Sound-bag;  // ↳ Erst in den Korb, der Rest ins Hauslager, einfache Güte.
             F.Collection[w.Fruit]=F.Collection.GetValueOrDefault(w.Fruit)+w.Sound;  // ↳ Zählt wie eine Ernte.
-            RecordHarvest(w.Fruit,0,w.Sound,false);  // ↳ Menge im Gartentagebuch ohne neuen Erntegang.
+            RecordHarvest(w.Fruit,0,w.Sound,sorted.Add(w.Fruit));  // ↳ Je Fruchtart alle Mengen buchen und nur beim ersten gesunden Anteil einen Erntegang zählen.
             F.Log.Harvest[w.Fruit]=F.Log.Harvest.GetValueOrDefault(w.Fruit)+w.Sound;F.Log.Grades[0]+=w.Sound;  // ↳ Tagesbilanz der Ernte.
             int most=Math.Max(1,Content.Goods[w.Fruit].Yield);  // ↳ Eine Charge fasst höchstens eine volle Baumernte.
             for(int left=w.Sound;left>0;left-=most){  // ↳ Mehrfach aufgelesenes Obst eines Baums verteilt sich auf mehrere Chargen.
@@ -93,10 +94,11 @@ public sealed partial class Valley  // ↳ Ergänzt den Hof um Fallobst.
         if(culled>0)F.Log.Events.Add($"{culled} faule Früchte aus dem Fallobst aussortiert.");  // ↳ Verlust im Tagesabschluss.
         return Yes($"Fallobst gesichtet · {kept} gesund ins Lager, {culled} faul aussortiert");  // ↳ Ergebnis der Sichtung.
     }  // ↳ Ende von FinishWindfall
-    // Spielstandprüfung für Winterruhe und Fallobst: Ruhe in zulässiger Reihenfolge, nie mehr faule als liegende
+    // Spielstandprüfung für Winterruhe und Fallobst: Ruhe in zulässiger Reihenfolge, auch je Waldbaumart, nie mehr faule als liegende
     // Früchte, jeder Teil der Kiste mit gültiger Baumkennung, passender Frucht und Sorte, jeder Baum nur einmal.
     internal static bool OrchardValid(State s)=>  // ↳ Aus SnapshotRules.
         s.Trees.All(t=>(t.Rest?.Valid(s.Farm.Day)??true)&&t.Ground>=0&&t.Rotten>=0&&t.Rotten<=t.Ground)&&  // ↳ Zustand je Baum.
+        (s.WildRest is not {} wild||wild.Count==WildNeeds.Count&&wild.All(w=>WildNeeds.ContainsKey(w.Key)&&w.Value?.Valid(s.Farm.Day)==true))&&  // ↳ Jede Waldbaumart genau einmal.
         (s.Windfall is not {} box||box.Count>0&&box.DistinctBy(w=>w.Tree).Count()==box.Count&&  // ↳ Keine leere Kiste im Spielstand, ein Eintrag je Baum.
             box.All(w=>w is {Valid:true}&&w.Tree<s.Farm.Next&&(w.Cultivar==null?w.Fruit=="apple":  // ↳ Bäume ohne Sorte tragen Äpfel.
                 Library.Varieties.TryGetValue(w.Cultivar,out var card)&&card.Orchard?.Fruit==w.Fruit)));  // ↳ Sorte und Frucht passen zusammen.

@@ -63,7 +63,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 foreach(var cell in road){cost+=Map.Distance(at,cell);at=cell;}  // ↳ Verarbeitet jedes cell aus road
                 return true;  // ↳ Liefert true
             }  // ↳ Ende von AddWalk
-            if(b.Litres>S.Water.Can&&!AddWalk(Well.Door))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls b.Litres>S.Water.Can&&!AddWalk(Well.Door…
+            if(b.Litres>S.Water.Can&&!HoseReaches(plot.Door)&&!AddWalk(Well.Door))continue;  // ↳ Rechnet den Weg zum Brunnen nur ohne erreichbaren Schlauch ein (BP-042.09).
             if(!AddWalk(plot.Door))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !AddWalk(plot.Door)
             // Each offered harvest is a separate visit. Include unloading
             // before pruning to three candidates, as in GardenRun.Drop.

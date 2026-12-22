@@ -102,7 +102,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool FrostCounts=>FrostRule>0&&!FrostGrace;  // ↳ FrostCounts liefert FrostRule>0&&!FrostGrace
 
     // Die Nacht nach einem Tag: Klarer Himmel strahlt die meiste Wärme ab, Wolken, Regen und Dunst halten sie.
-    public static int NightLow(float day,string weather)=>(int)Math.Floor(day-weather switch{"sun"=>9f,"cloud"=>5f,_=>3f});  // ↳ NightLow liefert (int)Math.Floor(day-weather switch{"sun"…
+    public static int NightLow(float day,string weather)=>(int)Math.Floor(day-NightDrop(weather));  // ↳ Tageswert minus nächtliche Abkühlung, abgerundet.
+    public static float NightDrop(string weather)=>weather switch{"sun"=>9f,"cloud"=>5f,_=>3f};  // ↳ Abkühlung bis zum Morgen, auch für den Tageslauf im Gewächshaus (BP-045.06).
     // Grenze der Kultur für die Nacht: Abgehärtete Kulturen erfrieren erst ab Severe, übliche ab Common,
     // wärmeliebende schon in der ersten Frostnacht. Eine Nacht unter der Grenze erfriert die Kultur.
     public static int FrostLimit(PlantRange range)=>range.Low<0?FrostLedger.Severe+1:range.Low>0?FrostLedger.Tender:FrostLedger.Common+1;  // ↳ FrostLimit liefert je nach range.Low<0 entweder FrostLedger… oder range.Low>0?Frost…
@@ -383,7 +384,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         links.Add(new("yield","Geringere Erntemenge",  // ↳ Ergänzt new("yield","Geringere… in links
             (fewer>0?$"{fewer} Stück weniger erwartet":"Keine Einbuße erwartet")+(f is {Lost:>0}?$" · bisher {f.Lost} Stück erfroren":""),  // ↳ Übergibt (fewer>0?$"{fewer} Stück weniger…
             !on?0:fewer>0?3:worse>0?1:0,  // ↳ Übergibt !on?0:fewer>0?3:worse>0?1:0
-            on?$"Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==3?"einer Frostnacht":"2 Frostnächten")} einzelne Stück. Ein Stück bleibt immer erhalten. Trockenstress, Fäulnis und Frost treffen dieselbe Ernte nicht doppelt, es gilt die größere Einbuße."+  // ↳ Übergibt on?$"Kulturen mit mehreren Stück je Ernte…
+            on?$"Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==3?"einer Frostnacht":"2 Frostnächten")} einzelne Stück. Bei lebenden Pflanzen bleibt ein Stück. Trockenstress, Fäulnis und Frost treffen dieselbe Ernte nicht doppelt, es gilt die größere Einbuße."+  // ↳ Ein vollständiger Verlust ist nur nach ausdrücklicher Freigabe am letzten Trieb möglich.
                 (LinesDiffer?" Bei eigenen Linien verschiebt die Widerstandskraft auch diese Schwelle.":""):off,  // ↳ Ergänzt die Argumente von links.Add
             "Eine neue Aussaat nach den Frostnächten beginnt ohne Einbuße.",  // ↳ Übergibt "Eine neue Aussaat nach den Frostnächten…
             "harvest",fewer>0?$"−{fewer} Stück":"ohne Einbuße"));  // ↳ Übergibt "harvest"

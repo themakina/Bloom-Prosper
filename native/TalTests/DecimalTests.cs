@@ -82,5 +82,27 @@ static class DecimalTests  // ↳ Definiert die Klasse DecimalTests
         Check(direct.Count==0,"direkte Umrechnung statt Decimals.From in "+string.Join(", ",direct.Distinct()));  // ↳ Prüft direct.Count==0
         Check(methods>1000,"zu wenige Methoden durchsucht");  // ↳ Prüft „zu wenige Methoden durchsucht“
         Console.WriteLine($"OK Dezimalumrechnung · wie bis .NET 10 auf 15 Stellen, 0,955 bleibt 0,955 und ergibt 0,96 €, keine direkte Umrechnung in Kern und Spielregeln ({methods} Methoden)");  // ↳ Gibt $"OK Dezimalumrechnung · wie bis… aus
+        GermanNumbers();  // ↳ Zahlenformat unabhängig von der Spracheinstellung des Rechners (BP-105).
     }  // ↳ Ende von Run
+
+    // Befund der Fertig-Liste (BP-105): Auf Rechnern ohne deutsche Spracheinstellung standen Zahlen ohne ausdrückliche Kultur
+    // mit Punkt, etwa „9.8 h“ neben „1,07 m/s“, und große Summen ohne Tausenderpunkt, etwa „10777 m zu Fuß“. Measures.UseGerman
+    // stellt das Spiel beim Start auf Deutsch, Measures.Count setzt den Tausenderpunkt in Summen über Jahre.
+    static void GermanNumbers(){  // ↳ Simuliert einen englisch eingestellten Rechner und stellt danach den Spielstart nach.
+        var game=CultureInfo.CurrentCulture;var others=CultureInfo.DefaultThreadCurrentCulture;  // ↳ Stand der Kernproben vor der Probe.
+        try{  // ↳ Die übrigen Proben laufen danach mit demselben Format weiter.
+            var english=CultureInfo.GetCultureInfo("en-US");  // ↳ Ein englisch eingestelltes Windows.
+            CultureInfo.CurrentCulture=english;CultureInfo.DefaultThreadCurrentCulture=english;  // ↳ So startet der Prozess dort.
+            Check($"{9.8:0.0} h"=="9.8 h","Gegenprobe: englische Einstellung schreibt einen Punkt");  // ↳ Ohne Umstellung bliebe der Befund bestehen.
+            Measures.UseGerman();  // ↳ Derselbe Aufruf wie beim Start von Spiel und Proben.
+            Check(CultureInfo.CurrentCulture.Name=="de-DE"&&$"{9.8:0.0} h"=="9,8 h"&&$"{1.07:0.00} m/s"=="1,07 m/s","Komma auch ohne ausdrückliche Kultur · "+$"{9.8:0.0} h");  // ↳ Wie „1,07 m/s“ aus Measures.
+            string later=Task.Run(()=>$"{2.5:0.0} l").GetAwaiter().GetResult();  // ↳ Hintergrundaufgaben, etwa die lokale KI, formatieren ebenso.
+            Check(later=="2,5 l","Komma auch in Hintergrundaufgaben · "+later);  // ↳ DefaultThreadCurrentCulture gilt für neue Threads.
+            Check(Measures.Count(10777.4)=="10.777"&&Measures.Count(12)=="12"&&Measures.Count(1_234_567)=="1.234.567","Tausenderpunkt · "+Measures.Count(10777.4));  // ↳ Gerundet wie bisher mit „0“.
+            var page=new YearPage(3,12345,10777,25000m,12000m,0,"pea",1500,0m);  // ↳ Ein starkes Jahr mit großen Summen.
+            string text=Valley.PageText(page);  // ↳ Die Jahresseite der Hofchronik.
+            Check(text.StartsWith("12.345 Stück geerntet · 10.777 verkauft · Ergebnis +13.000,00 €",StringComparison.Ordinal)&&text.EndsWith("mit 1.500 Stück.",StringComparison.Ordinal),"Jahresseite · "+text);  // ↳ Vorher „12345 Stück geerntet“.
+            Console.WriteLine($"OK ZAHLEN DEUTSCH · englischer Rechner schreibt nach dem Start 9,8 h und 1,07 m/s, auch in Hintergrundaufgaben · Summen mit Tausenderpunkt, 10.777 m und „{text[..text.IndexOf(" ·",StringComparison.Ordinal)]}“");  // ↳ Meldet die geprüften Schreibweisen.
+        }finally{CultureInfo.CurrentCulture=game;CultureInfo.DefaultThreadCurrentCulture=others;}  // ↳ Stellt den Stand der Kernproben wieder her.
+    }  // ↳ Ende der Probe zum Zahlenformat
 }  // ↳ Ende von DecimalTests

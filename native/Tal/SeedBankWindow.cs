@@ -9,7 +9,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     static readonly string[] seedCrops=Main.CropsList.Where(Valley.SeedCrop).ToArray();  // ↳ Initialisiert seedCrops mit ein Array aus Main.CropsList.Where(Valley.SeedCrop)
-    // Kulturen der Saatgutbank: Erbse und Buschbohne immer, andere Kulturen ab der ersten gelieferten Handelssorte (BP-036.03).
+    // Kulturen der Saatgutbank: Erbse und Buschbohne immer, andere Kulturen ab der ersten gelieferten Handelssorte (BP-036.04).
     string[] BankCrops()=>[..seedCrops,..Main.CropsList.Where(k=>!Valley.SeedCrop(k)&&V.BankCrop(k))];  // ↳ Dieselbe Regel wie Saatplan und Beetinspektor. Eine Kultur bleibt in der Liste, auch wenn ihre Sorte aufgebraucht ist.
     static string SortCount(int n)=>n==1?"1 Handelssorte":$"{n} Handelssorten";  // ↳ Zählt gekaufte Sorten getrennt von eigenen Linien.
     static readonly string[] bankFilters=["Alle Linien","Mit Saat im Vorrat","Benannte Sorten","Zurzeit auf einem Beet"];  // ↳ Initialisiert bankFilters mit ["Alle Linien","Mit Saat im Vorrat"…
@@ -40,6 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenSeedBank
     internal (string Crop,int Line,int Tab,int Mother,int Father) SeedBankView=>(bankCrop,bankLine,bankTab,bankMother,bankFather);  // ↳ SeedBankView liefert (bankCrop,bankLine,bankTab,bankMother…
     // The weather stress line of the care block as drawn, and whether it fits its place without being cut.
+    internal string SeedCondition {get;private set;}="";  // ↳ Sichtbaren Keimkrafthinweis der ausgewählten Linie für die Bedienprobe festhalten.
     internal string SeedBankNote=>bankNote;  // ↳ SeedBankNote liefert bankNote
     internal bool SeedBankNoteFits=>Body.GetStringSize(bankNote,fontSize:13).X<=378;  // ↳ SeedBankNoteFits liefert Body.GetStringSize(bankNote,fontSize:13)…
     // Effects of trait levels that would not fit the column of the traits page at full size, with their width.
@@ -200,16 +201,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(line.Trade){  // ↳ Führt den Zweig aus, wenn line.Trade
             T($"Vorrat   {Portions(V.TradeStock(bankCrop))}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[V.SeedGrade(bankCrop)]}",645,680,378,15,Ink);  // ↳ Ruft T auf
             T("Zugekauft im Fachmarkt oder als Geschenk im Handel.",645,702,378,14,Fade);  // ↳ Zeichnet den Text „Zugekauft im Fachmarkt oder als Geschenk im Handel.“
-            T(breeds?"Jede eigene Saatgewinnung beginnt eine neue Linie.":"Von dieser Kultur gewinnst du keine eigene Saat.",645,722,378,14,Fade);  // ↳ Nur Erbse und Buschbohne beginnen eigene Linien.
-        }else if(line.Variety!=null){  // ↳ Gekaufte Handelssorte (BP-036.03).
+            SeedCondition=breeds?"Jede eigene Saatgewinnung beginnt eine neue Linie.":"Von dieser Kultur gewinnst du keine eigene Saat.";  // ↳ Handelssaat trägt keine Lagerzeit einer eigenen Linie. Nur züchtbare Kulturen beginnen eigene Linien.
+        }else if(line.Variety!=null){  // ↳ Gekaufte Handelssorte (BP-036.04).
             T($"Vorrat   {Portions(line.Seeds)}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[line.SeedGrade]}",645,680,378,15,Ink);  // ↳ Vorrat dieser Sorte im Saatlager.
             T(Tally(line,true),645,702,378,14,Fade);  // ↳ Gelieferte und nachgezogene Portionen.
-            T(breeds?"Gekauft im Fachmarkt, eigene Saat bleibt hier.":"Gekauft im Fachmarkt, wie Handelssaat gelagert.",645,722,378,14,Fade);  // ↳ Nennt, woher Nachschub kommt.
+            SeedCondition=breeds?"Gekauft im Fachmarkt, eigene Saat bleibt hier.":"Gekauft im Fachmarkt, wie Handelssaat gelagert.";  // ↳ Nennt, woher Nachschub kommt. Wie Handelssaat ohne Lagerzeit.
         }else{  // ↳ Ende von Bedingung line.Trade
             T($"Vorrat   {Portions(line.Seeds)}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[line.SeedGrade]}",645,680,378,15,Ink);  // ↳ Ruft T auf
             T(Tally(line,true),645,702,378,14,Fade);  // ↳ Ruft T auf
-            T("Die Saatgüte folgt der Pflege der Mutterpflanze.",645,722,378,14,Fade);  // ↳ Zeichnet den Text „Die Saatgüte folgt der Pflege der Mutterpflanze.“
+            SeedCondition=line.Seeds==0?"Keine Portion auf Lager":$"Ø {line.StoredSeasons} Saisons · Keimkraft {line.Wear switch{0=>"voll",1=>"reduziert",_=>"schwach"}} · Saat {Valley.Content.Quality[line.SowingGrade]}";  // ↳ Vorratsalter und wirksame Güte vor dem Wählen nennen.
         }  // ↳ Ende von Alternativzweig
+        T(SeedCondition,645,722,378,14,Fade);  // ↳ Die ursprüngliche Güte bleibt zwei Zeilen darüber sichtbar.
         T("PFLEGE, ANBAU, ERNTEGÜTE   ·   NICHT VERERBT",1049,656,378,14,Green);  // ↳ Zeichnet den Text „PFLEGE, ANBAU, ERNTEGÜTE  ·  NICHT VERERBT“
         var beds=V.BedsOf(bankCrop,bankLine).OrderBy(t=>t.Id).ToList();  // ↳ Initialisiert beds mit eine Liste aus V.BedsOf(bankCrop,bankLine).OrderBy(t=>t…
         if(beds.Count==0){  // ↳ Führt den Zweig aus, wenn beds.Count==0
@@ -296,7 +298,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(line.Trade){  // ↳ Führt den Zweig aus, wenn line.Trade
             T("Handelssaat hat am Hof keinen Stammbaum",860,548,560,22,Ink,false,true);  // ↳ Zeichnet den Text „Handelssaat hat am Hof keinen Stammbaum“
             Hint("Sie ist eine Hybridsaat aus zwei reinen Elternlinien des Züchters. "+(breeds?"Mit der ersten eigenen Saat beginnt dein Zuchtbuch: Jede Linie merkt sich Mutter, Vater, Beet und Tag.":"Eigene Saat gewinnst du von dieser Kultur nicht."),860,586,540,Fade,16,23);  // ↳ Ohne Saatgewinnung gibt es kein eigenes Zuchtbuch.
-        }else if(line.Variety!=null){  // ↳ Gekaufte Handelssorte (BP-036.03).
+        }else if(line.Variety!=null){  // ↳ Gekaufte Handelssorte (BP-036.04).
             T("Handelssorten haben am Hof keinen Stammbaum",860,548,560,22,Ink,false,true);  // ↳ Die Sorte kommt fertig vom Züchter.
             Hint("Der Züchter hält die Sorte rein und liefert sie mit festen Erbanlagen in den Fachmarkt. "+(!breeds?"Saat dieser Kultur gibt es nur dort.":  // ↳ Ohne Saatgewinnung bleibt nur der Nachkauf.
                 line.Stability==100?"Eigene Saat bleibt in dieser Linie.":"Eigene Saat beginnt eine neue Linie mit dieser Sorte als Mutter."),860,586,540,Fade,16,23);  // ↳ Samenfeste Sorten bleiben sortenecht, Hybriden spalten auf.
@@ -344,7 +346,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void CrossTab(){  // ↳ Definiert die Aktion CrossTab
         string name=Valley.Content.Goods[bankCrop].Name;  // ↳ Initialisiert name mit Valley.Content.Goods[bankCrop].Name
         T("KREUZEN   ·   AM BLÜHTAG, EINEN TAG VOR DER REIFE",645,402,470,15,Green);  // ↳ Zeichnet den Text „KREUZEN  ·  AM BLÜHTAG, EINEN TAG VOR DER REIFE“
-        if(!Valley.SeedCrop(bankCrop)){  // ↳ Kulturen mit Handelssorten, aber ohne Saatgewinnung (BP-036.03).
+        if(!Valley.SeedCrop(bankCrop)){  // ↳ Kulturen mit Handelssorten, aber ohne Saatgewinnung (BP-036.04).
             T($"{name} lässt sich nicht kreuzen",645,548,776,24,Ink,true,true);  // ↳ Nennt die Grenze statt leerer Listen.
             Hint("Kreuzen und eigene Saat gelingen bisher mit Erbse und Buschbohne. Sorten dieser Kultur kaufst du im Fachmarkt.",795,590,480,Fade,17,24);  // ↳ Zeigt den Weg zu anderen Sorten.
             Button(1217,741,210,42,"Blüten kreuzen",()=>{},blocked:$"{name} lässt sich noch nicht züchten. Bisher gelingt das mit Erbse und Buschbohne.",primary:true,size:17,control:"Kreuzen");  // ↳ Derselbe Grund wie im Kern.

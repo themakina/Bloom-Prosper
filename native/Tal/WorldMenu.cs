@@ -126,17 +126,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ?new(Cost:(a.Money>0?Euro.Show(a.Money)+"   ·   ":"")+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":""),  // ↳ Ergänzt die Deklaration von DeedBrief
             Effect:a.Effect==""?null:a.Effect,Needs:a.Needs==""?null:a.Needs)  // ↳ Übergibt a.Effect==""?null:a.Effect
         :new(Block:a.Reason);  // ↳ Ergänzt die Deklaration von DeedBrief
-    int Wrapped(string text,float width,int size,int max){  // ↳ Definiert Wrapped mit Rückgabetyp int
-        int lines=1;string line="";  // ↳ Initialisiert lines mit 1
-        foreach(var word in text.Split(' ',StringSplitOptions.RemoveEmptyEntries)){  // ↳ Verarbeitet jedes word aus text.Split(' ',StringSplitOptions…
-            string next=line==""?word:line+" "+word;  // ↳ Initialisiert next mit je nach line=="" entweder word oder line+" "+word
-            if(line!=""&&Body.GetStringSize(next,fontSize:size).X>width){  // ↳ Führt den Zweig aus, wenn line!=""&&Body.GetStringSize(next…
-                if(lines==max)return max;  // ↳ Liefert max, falls lines==max
-                lines++;line=word;  // ↳ Erhöht lines um eins
-            }else line=next;  // ↳ Ende von Bedingung line!=""&&Body.GetStringSize…
-        }  // ↳ Ende von Schleife über text.Split(' '…
-        return lines;  // ↳ Liefert lines
-    }  // ↳ Ende von Wrapped
+    int Wrapped(string text,float width,int size,int max)=>Math.Min(max,Rows(text,width,size).Count);  // ↳ Zeilen wie Paragraph, höchstens max (BP-105.06).
     // Opens beside the pointer between status bar and tools, flips at the right edge and shrinks on small windows.
     void BeginPopup(float w,float h){  // ↳ Definiert die Aktion BeginPopup
         float z=HudZoom,top=105*z,bottom=ScreenSize.Y-138*z;  // ↳ Legt z, top, bottom vom Typ float an
@@ -229,7 +219,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? link=b.Kind switch{  // ↳ Initialisiert link mit den passenden Fall für b.Kind
             "market"=>"Markt besuchen","stand"=>"Verkauf vorbereiten","pond" or "lake"=>"Fischerei öffnen",  // ↳ Für "market" gilt "Markt besuchen"
             _ when b.Owner!=0=>null,  // ↳ Für _ gilt null
+            Pasture.Kind=>FoldLink,  // ↳ Weg ins Fenster der Weidetiere (BP-052.02).
             "pump"=>"Bewässerung planen","coop"=>"Hühner versorgen","kitchen"=>"Einkochen","hut" or "shed"=>"Vorräte ansehen",  // ↳ Für "pump" gilt "Bewässerung planen"
+            "hive"=>"Bienen versorgen",  // ↳ Weg ins Fenster der Imkerei.
             "well"=>WellLink,  // ↳ Für "well" gilt WellLink
             _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:null,  // ↳ Für _ gilt je nach F.Find(b.Id) is {Crop:""} entweder "Saatgut… oder cross?CrossLink:n…
             _=>V.Player.Jobs.Count>0?"Arbeitsplan öffnen":null  // ↳ Für _ gilt je nach V.Player.Jobs.Count>0 entweder "Arbeitsplan… oder null
@@ -282,8 +274,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else Button(12,y,w-24,38,link+"   ›",b.Kind switch{  // ↳ Ende von Bedingung b.Kind=="market"
                 "stand"=>()=>{App.Open("shop");App.OfferId=b.Id;},  // ↳ Für "stand" gilt ()=>{App.Open("shop");App.OfferId=b.Id;}
                 "pond" or "lake"=>()=>App.Open("fishery"),  // ↳ Für "pond" or "lake" gilt ()=>App.Open("fishery")
+                Pasture.Kind=>()=>App.Open("flock"),  // ↳ Die Tierhaltung zeigt am Offenstall Schafe und Ziegen.
                 "pump"=>()=>App.Open("station"),"coop"=>()=>App.Open("flock"),"kitchen"=>()=>App.Open("preserves"),  // ↳ Für "pump" gilt ()=>App.Open("station")
                 "hut" or "shed"=>()=>App.Open("supply"),  // ↳ Für "hut" or "shed" gilt ()=>App.Open("supply")
+                "hive"=>()=>App.Open("flock"),  // ↳ Die Tierhaltung zeigt am Bienenstand die Imkerei.
                 "well"=>OpenWellSupply,  // ↳ Für "well" gilt OpenWellSupply
                 _ when cross=>()=>OpenSeedBank(bed:b.Id),  // ↳ Für _ gilt ()=>OpenSeedBank(bed:b.Id)
                 _ when b.Grows=>()=>ChooseSeedsAt(b),  // ↳ Nimmt die gewählte Teilfläche in die Saatwahl mit.
@@ -313,7 +307,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             staff?(V.Shift?"Heute im Dienst":"Heute nicht gebucht"):$"Einkaufsetat   ·   {Euro.Show(a.Wallet)}   ·   {a.Visits} Einkäufe";  // ↳ Ergänzt den Wert für detail
         const float w=MenuWidth;  // ↳ Initialisiert w mit MenuWidth
         bool stoppable=(mine||staff)&&job!=null&&(a.Jobs.Count>1||job.Tool is not ("deliver" or "return"));  // ↳ Initialisiert stoppable mit (mine||staff)&&job!=null&&(a.Jobs…
-        float h=132+44+44+((mine||staff)&&job!=null?44:0)+8;  // ↳ Initialisiert h mit 132+44+44+((mine||staff)&&job!=null?44:0)…
+        bool villager=!mine&&!staff&&a.Id is >=2 and <=5;  // ↳ Eine Person aus den vier Dorfhaushalten hat eine Freundschaftszeile.
+        float h=132+44+44+((mine||staff)&&job!=null?44:0)+(villager?44:0)+8;  // ↳ Höhe nach Zeilen: Kamera, Rolle, Abbruch und Freundschaft.
         BeginPopup(w,h);  // ↳ Ruft BeginPopup auf
         Card(0,0,w,h,Milk);  // ↳ Ruft Card auf
         Sign("people",30,30,30,Mint);  // ↳ Ruft Sign auf
@@ -348,6 +343,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 advice:"Anfragen aus dem Dorf und Preisverlauf prüfen.");  // ↳ Übergibt "Anfragen aus dem Dorf und Preisverlauf…
         }  // ↳ Ende von Alternativzweig
         y+=44;  // ↳ Ergänzt y um 44
+        if(villager){  // ↳ Freundschaft mit der Person (BP-058.01, 058.15).
+            int id=a.Id;string meet=V.MeetBlock(id);  // ↳ Begegnung nach der Regel des Kerns.
+            if(meet=="")Button(12,y,half,38,"Plaudern",()=>{OpenFriend(id);StartChat(id);},blocked:V.ChatBlock(id) is {Length:>0} chat?chat:null,size:16,  // ↳ Gespräch im Fenster der Freundschaft.
+                control:"Person Plaudern",advice:"Einmal am Tag. Danach zeigt das Fenster Stufe, Vorlieben und Geschenke.");  // ↳ Erklärt den Ablauf.
+            else Button(12,y,half,38,"Hingehen",()=>WalkToFriend(id),blocked:V.Indoors(a)&&!V.WindowsLit(a)?meet:null,size:16,control:"Person Hingehen",  // ↳ Nachts bleibt die Haustür zu.
+                advice:"Die Hoffigur geht zur Person. Dort öffnet sich die Freundschaft zum Plaudern.");  // ↳ Erklärt den Weg.
+            Button(18+half,y,half,38,"Freundschaft",()=>OpenFriend(id),size:16,control:"Person Freundschaft",  // ↳ Öffnet die Freundschaftsseite bei dieser Person.
+                advice:"Stufe, Geburtstag, Vorlieben und Geschenke.");  // ↳ Nennt den Inhalt.
+            y+=44;  // ↳ Nächste Zeile.
+        }  // ↳ Ende der Freundschaftszeile
         if((mine||staff)&&job!=null)  // ↳ Ruft CancelButton auf, falls (mine||staff)&&job!=null
             CancelButton(12,y,w-24,38,"Arbeit abbrechen",()=>{V.Cancel(staff);App.Open("");},  // ↳ Ruft CancelButton auf
                 blocked:stoppable?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",size:16,control:"Person Stopp");  // ↳ Übergibt stoppable?null:"Hier gibt es keine…
@@ -568,7 +573,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? tip=key==""?"Öffnet die Handgriffe an diesem Objekt.":null;  // ↳ Initialisiert tip mit je nach key=="" entweder "Öffnet die… oder null
         if(tip==null&&Hot(r)&&Handgriffe(b).FirstOrDefault(a=>a.Key==key) is {} row)tip=row.Label+"   ·   "+HandTip(row);  // ↳ Setzt tip auf row.Label+" · "+HandTip(row), falls tip==null&&Hot(r)&&Handgriffe(b)…
         tip??=key switch{  // ↳ Setzt tip nur dann auf key switch{ "pick"=>"Äpfel…, wenn der Wert fehlt
-            "pick"=>"Äpfel pflücken. Die Figur geht zum Baum und bringt die Ernte ins Lager.",  // ↳ Für "pick" gilt "Äpfel pflücken. Die Figur geht zum Baum…
+            "pick"=>"Obst pflücken. Die Figur geht zum Baum und bringt die Ernte ins Lager.",  // ↳ Für "pick" gilt "Obst pflücken. Die Figur geht zum Baum…
             "hen_collect"=>"Eier sammeln. Die Figur geht zum Stall und legt die Eier ins Lager.",  // ↳ Für "hen_collect" gilt "Eier sammeln. Die Figur geht zum Stall…
             "jar"=>"Fertige Gläser abholen und einlagern.",_=>"Öffnet die Handgriffe an diesem Objekt."  // ↳ Für "jar" gilt "Fertige Gläser abholen und einlagern."
         };  // ↳ Ende von HandMark

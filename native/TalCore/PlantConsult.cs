@@ -26,11 +26,18 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("spinach","spinat"),("kale","gruenkohl"),("kohlrabi","kohlrabi"),("pea","erbse"),  // ↳ Ergänzt das Feld Varieties
         ("bean","bohn"),("zucchini","zucchin"),("basil","basilikum"),("chive","schnittlauch"),  // ↳ Ergänzt das Feld Varieties
         ("apple","apfel"),("apple","aepfel"),  // ↳ Ergänzt das Feld Varieties
+        ("pear","birne"),("cherry","kirsche"),("quince","quitte"),("plum","zwetschg"),("plum","pflaume"),  // ↳ Baumfrüchte (BP-034.03) wachsen nicht im Beet, eine Frage nach ihnen gilt einer anderen Pflanze.
+        ("apricot","aprikose"),("peach","pfirsich"),("pomegranate","granata"),  // ↳ „kirsche“ statt „kirsch“, damit die Kirschtomate beim Tomatenbeet bleibt.
         ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),  // ↳ Ergänzt das Feld Varieties
         ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),  // ↳ Ergänzt das Feld Varieties
         ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),  // ↳ Ergänzt das Feld Varieties
         ("potato","kartoffel"),("celery","sellerie"),("mint","minze"),  // ↳ Ergänzt das Feld Varieties
-        ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne")  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
+        ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne"),  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
+        ("romanesco","romanesco"),("oilradish","oelrettich"),("phacelia","phacelia"),("phacelia","bienenfreund"),  // ↳ Erkennt die Kulturen zur Kohlpause in Beetfragen.
+        ("rose","rosen"),("rose","edelrose"),("lily","lilie"),("zinnia","zinnie"),("cosmos","schmuckkörbchen"),("cosmos","kosmee"),  // ↳ „rosen“ statt „rose“, damit eine Salatrosette beim Salat bleibt.
+        ("aubergine","aubergin"),("aubergine","melanzan"),("aubergine","eierfrucht"),  // ↳ Aubergine heißt auch Melanzani oder Eierfrucht.
+        ("leek","lauch"),("leek","porree"),("onion","lauchzwiebel"),("parsnip","pastinak"),  // ↳ Lauch heißt auch Porree. Schnittlauch, Knoblauch und Lauchzwiebel sind länger und gehen dem Lauch vor.
+        ("scorzonera","schwarzwurzel"),("radicchio","radicchio")  // ↳ Schwarzwurzel und Radicchio haben eigene Beete.
     ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.
@@ -173,8 +180,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){  // ↳ Liefert eine neue Instanz mit (id,bed.Crop,stamp,facts+"\n"+observation…
             LastWater=lastWater,Trend=trend,  // ↳ Setzt LastWater auf lastWater
             FollowUp=work,  // ↳ Übernimmt genau die zuvor geprüfte Arbeit mit ihrem Sperrgrund
-            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?  // ↳ Setzt Outlook auf $"Morgen voraussichtlich {Content.Weather…
-                "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),  // ↳ Vervollständigt den Rückgabewert von ConsultBed
+            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+RainOutlook(place),  // ↳ Wetter von morgen und was davon am Beet ankommt (BP-103.14).
             Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+  // ↳ Setzt Exposure auf $"Sonnenlicht {sun} h, Bedarf {sample…
                 (flags.HasFlag(Injury.Heat)?"Hitzestress ist möglich.":flags.HasFlag(Injury.Frost)?"Die Kultur ist kälteempfindlich.":  // ↳ Vervollständigt den Rückgabewert von ConsultBed
                 flags.HasFlag(Injury.Shade)?"Der Bestand bekommt zu wenig Licht.":"Aktuell kein Hinweis auf Licht- oder Temperaturstress."),  // ↳ Ruft flags.HasFlag mit Injury.Shade auf
@@ -239,10 +245,16 @@ internal sealed class PlantConsult:IBloomAdapter  // ↳ Definiert die Klasse Pl
             return Snapshot.Refuse("Kein bepflanztes Beet gewählt.","Pflanze untersuchen.");  // ↳ Liefert Snapshot.Refuse("Kein bepflanztes Beet…
         List<OptionNote> steps=[];  // ↳ Initialisiert steps mit []
         if(a.CanPour)steps.Add(new("water","Wurzeln gießen · "+Measures.Show(a.Dose,Unit.Litre)));  // ↳ Ergänzt new("water","Wurzeln gießen · "… in steps, falls a.CanPour
-        if(a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));  // ↳ Ergänzt new(work.Tool,Valley.Label(work… in steps, falls a.FollowUp is {Block:""} work
+        bool health=v.Policy("health").CanRead;  // ↳ Bei gesperrter Diagnose bleibt die Standortberatung erhalten.
+        if(health&&a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));  // ↳ Eine abgeleitete Pflege würde sonst den Befund verraten.
         steps.Add(new("history","Verlauf und letzte Pflege prüfen"));  // ↳ Ergänzt new("history","Verlauf und… in steps
         steps.Add(new("site","Licht, Temperatur und Boden prüfen"));  // ↳ Ergänzt new("site","Licht, Temperatur… in steps
         var topic=(BedTopic)i.Grade;  // ↳ Initialisiert topic mit (BedTopic)i.Grade
+        if(!health){  // ↳ Nur ausdrücklich freigegebene Standortdaten für den lokalen Einzelrat zusammenstellen.
+            string basic=$"{a.Observation} · Bedarf {Measures.Show(a.Missing,Unit.Litre)} · Vorrat {Measures.Show(v.S.Water.Can+v.S.Water.Well,Unit.Litre)}";  // ↳ Keine letzten Arbeiten, Symptome oder Ursachen übertragen.
+            string safe=topic==BedTopic.Site?"site":topic==BedTopic.Care?"history":steps[0].Id;  // ↳ Nur bereits geprüfte Handlungsziele zulassen.
+            return new(basic,"",a.Stamp+basic,steps,safe,"Standort und Wasser ohne Diagnose.","Bei Bedarf den Verlauf selbst prüfen."){GardenFacts=basic};  // ↳ Die vollständige Zustandskennung bleibt allein im Spiel.
+        }  // ↳ Bei erteilter Diagnosefreigabe gilt der ausführliche Befund.
         var response=a.Explain(topic);  // ↳ Initialisiert response mit a.Explain(topic)
         string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";  // ↳ Initialisiert facts mit $"{response.Heading} · {Valley.Content…
         if(a.FollowUp is {} alt)facts+=" "+alt.Description+" "+alt.Block;  // ↳ Ergänzt facts um " "+alt.Description+" "+alt…, falls a.FollowUp is {} alt
