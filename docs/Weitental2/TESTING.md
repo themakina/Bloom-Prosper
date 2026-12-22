@@ -1,5 +1,87 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit Steuern in „Heute am Hof“
+
+[Spielcode f43b8f18341d](https://github.com/themakina/Bloom-Prosper/commit/f43b8f18341d94cfb247cc29e3f96a4edd5f8ad951a4001607768258e4130715) · [Prüfstand cd824d9b2ce6](https://github.com/themakina/Bloom-Prosper/commit/cd824d9b2ce61d3998efd8a37c3f9f23da4cdb329214f5ae17c505bca515f025) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik7-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik7-Linux.txt 'Spiellogik beim Durchspielen: Heute am Hof nennt mit Steuerpflicht vor der Nacht Steuern der nächsten drei Abende, die die Kasse zusammen nicht deckt, und die offene Steuererklärung in den letzten drei Tagen ihrer Frist und öffnet die Seite Steuern der Hofkasse, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1369 OK-Zeilen, eine mehr als die [Spiellogik beim Durchspielen mit Steuern in der Kassenprognose](#spiellogik-beim-durchspielen-mit-steuern-in-der-kassenprognose) mit 1368. `OK STEUERN TAGESZEILE` ist neu, `OK STEUERN FENSTER` prüft und nennt mehr. Windows und die persönliche Abnahme stehen aus.
+
+### „Heute am Hof“ schweigt zum Finanzamt
+
+**Befund (BP-071.10, BP-136.10).** Für eine Kreditrate ohne Deckung führt „Heute am Hof“ zwei Tage vorher in die Hofkasse. Für die Steuern nannte die Zeile nichts: Fehlte das Geld für eine Nachzahlung oder Vorauszahlung, kam der Säumniszuschlag ohne Hinweis vor der Nacht, und eine offene Steuererklärung blieb bis zum Fristende unerwähnt. Danach schätzt das Finanzamt mit 10 % Aufschlag und Verspätungszuschlag.
+
+Jetzt nennt die Zeile nach der Kreditrate und vor der Nachtruhe zuerst Steuern der nächsten drei Abende, die die Kasse zusammen nicht deckt, mit Betrag, Abend und Säumniszuschlag, und danach die offene Erklärung in den letzten drei Tagen ihrer Frist. Die Beträge kommen aus `Valley.TaxDueOn` wie in Hofkasse und Prognose. Die Schaltfläche öffnet die Seite **Steuern** der Hofkasse, mit offener Erklärung deren Reiter. Nach der Abgabe, nach Fristende, mit genug Geld, ohne Steuerbuch und nach der Betriebsaufgabe bleibt die Zeile beim Alltag. Die Probe spielt den Hof aus dem Steuerjahreslauf: zwölf Tage vor Fristende still, zwei Tage vorher „Steuererklärung für Jahr 1 abgeben“ mit „bis Tag 70“, am letzten Tag „heute“, nach Fristende und nach der Abgabe still. Mit 250 € deckt die Kasse die Vorauszahlung von 53,66 € und die Nachzahlung von 214,64 € einzeln, zusammen fehlen 18,30 €. Am Fälligkeitstag mit 100 € fehlen 114,64 €, nach dem Ende der Steuerpflicht bleiben offene Beträge in der Zeile. Ohne den Schritt in „Heute am Hof“ und ohne den Fristhinweis scheitert sie an „Frist der Erklärung“, mit Beträgen je Abend statt der Summe an „Vorauszahlung und Nachzahlung zusammen“, mit zwölf statt drei Tagen an „Frist noch weit“ und ohne die Prüfung der Abgabe an „Nach der Abgabe still“. Im Client folgt `OK STEUERN FENSTER` der Zeile am Fälligkeitstag bis zur Seite Steuern. Öffnet die Zeile nur die Hofkasse, scheitert er an „Heute am Hof öffnet die Steuern“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-steuern
+```
+## Spiellogik beim Durchspielen mit Steuern in der Kassenprognose
+
+[Spielcode 995c75ff1e58](https://github.com/themakina/Bloom-Prosper/commit/995c75ff1e587e79a1a2a3f891663e54c91c302fcf2a0223a8e404f46fd7a256) · [Prüfstand 91af105f4c85](https://github.com/themakina/Bloom-Prosper/commit/91af105f4c854e743dd2df33e7c1be5217b3daa921c7037e5f497e9a75293cfa) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik6-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik6-Linux.txt 'Spiellogik beim Durchspielen: Die Siebentageprognose rechnet mit Steuerpflicht Vorauszahlung, Nachzahlung und Zuschläge des Finanzamts an ihrem Abend ein wie die Hofkasse, mit Engpass, Ergebnis nach Steuern, Betriebsübersicht, Wochenansicht vor einer Ausgabe und Abgleich, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1368 OK-Zeilen, eine mehr als die [Spiellogik beim Durchspielen mit Tränkenwasser in der Morgenrunde](#spiellogik-beim-durchspielen-mit-tränkenwasser-in-der-morgenrunde) mit 1367. `OK STEUERN PROGNOSE` ist neu, `OK STEUERN FENSTER` prüft und nennt mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Die Prognose übersieht das Finanzamt
+
+**Befund (BP-071.10, BP-071.08, BP-131.01).** Mit Steuerpflicht rechneten Kopf und Kassenstand der Hofkasse die Steuern des Abends ein, die Siebentageprognose im Hofbuch dagegen nicht. Nach dem Bescheid für Jahr 1 mit 214,64 € Nachzahlung an Tag 63 und 100 € in der Kasse nannte die Hofkasse einen Fehlbetrag, Prognose, Betriebsübersicht und die Wochenansicht unter **F1 → Kosten und Folgen** sahen die Kasse im Plus. Der Abgleich am nächsten Morgen zählte die gezahlte Steuer als ungeplante Ausgabe.
+
+Jetzt lesen Hofkasse und Prognose denselben Betrag aus `Valley.TaxDueOn`: am ersten Abend jeder Jahreszeit die Vorauszahlung, solange die Steuerpflicht läuft, an ihrem Abend fällige Nachzahlungen und Zuschläge, Rückstände nur am laufenden Tag. Die Prognose führt sie unter den festen Zahlungen, zieht sie in beiden Kassenverläufen ab, nennt das Ergebnis nach Steuern wie die Betriebsrechnung und bei einem Engpass den Säumniszuschlag als Folge. Betriebsübersicht, Wochenansicht vor einer Ausgabe und Bauvergleich rechnen damit, der Abgleich zählt gezahlte Steuern zu den festen Zahlungen. Ein Bescheid oder Säumniszuschlag, der erst an einem Abend der Woche entsteht, zählt ab dem folgenden Morgen. Die Probe spielt den Hof aus dem Steuerjahreslauf: Nachzahlung an Tag 63, Fehlbetrag wie in der Hofkasse, Vorauszahlung am ersten Sommerabend, Ende der Steuerpflicht auf einer Kopie und ein Rückstand mit Zuschlag. Ohne den Steuerbetrag scheitert sie an „Nachzahlung an Tag 63“, ohne den Abzug oder das Ergebnis nach Steuern an „Kasse ohne und mit Verkauf, Ergebnis nach Steuern“, ohne die Steuerkonten im Abgleich an „Abgleich zählt die Steuer zu den festen Zahlungen“, mit dem Rückstand an jedem Tag an einer zweiten Nachzahlung, ohne die Prüfung der Steuerpflicht an „Ohne Steuerpflicht keine Vorauszahlung“ und ohne die neue Folge an „Engpass nennt den Säumniszuschlag“. Im Client öffnet `OK STEUERN FENSTER` am Fälligkeitstag die Prognose. Ohne die Steuern in der Kachel **Feste Zahlungen** scheitert er an „Prognose mit Steuern“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --steuern
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-steuern
+```
+## Spiellogik beim Durchspielen mit Tränkenwasser in der Morgenrunde
+
+[Spielcode b90e46357480](https://github.com/themakina/Bloom-Prosper/commit/b90e46357480fdfebc99500f11ef8fa48cf8ea2dce47ffb8f66430317f72cac0) · [Prüfstand e757ee16b7b4](https://github.com/themakina/Bloom-Prosper/commit/e757ee16b7b4194a1c489d131559e514f0b9ce720511d89ad65b1096b5a69251) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik5-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik5-Linux.txt 'Spiellogik beim Durchspielen: Morgenrunde, Pflegeweg der Tagesplanung und Flächengießen lassen das Wasser, das den Tränken der Offenställe für die Nacht fehlt, im Brunnen und nennen die Tränke als Grund, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1367 OK-Zeilen, eine mehr als die [Spiellogik beim Durchspielen mit Futter für die Bienen](#spiellogik-beim-durchspielen-mit-futter-für-die-bienen) mit 1366. `OK Weidetiere · Morgenrunde lässt Tränkenwasser` ist neu, `OK WEIDETIERE SPIEL` prüft und nennt mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Morgenrunde leert den Brunnen vor der Tränke
+
+**Befund (BP-052.02, BP-024.02, BP-042.02).** Gießschichten des Personals und Feuchteregeln lassen das Wasser, das den Tränken der Offenställe für die Nacht fehlt, im Brunnen. Morgenrunde, Pflegeweg der Tagesplanung und das Gießen über eine gezogene Fläche verteilten dagegen alles über der Rücklage. Mit sechs trockenen Beeten, Schaf und Ziege, leerer Tränke und 20 l im Brunnen gab die Morgenrunde 18 l auf vier Beete, für die Tränke blieben 2 von 9 l.
+
+Jetzt lassen Morgenrunde, Pflegeweg und Flächengießen dieses Wasser zusätzlich zur Rücklage im Brunnen. Beete, die nur deshalb trocken bleiben, nennen „Wasser bleibt für die Tränke“, **Teilmenge prüfen** rät, zuerst die Tränke zu füllen, die Wasserbilanz zeigt die Tränke neben der Rücklage, und das Flächengießen nennt „Wasser bleibt für die Tränke.“, wenn ohne dieses Wasser eine ganze Gabe passte. Gießideen der Tagesplanung behalten ihre Gabe. Mit voller Tränke bleibt die Runde, wie sie war. Einzelne Gaben der Hofperson und die Sparrunde der Gießroute bleiben frei. Die Probe spielt denselben Hof durch: Runde, Ideen, Flächengießen, Tränkengang und eine Nacht ohne Durst. Ohne das Zurückhalten scheitert sie an „Runde lässt das Tränkenwasser“, ohne den Abzug in den Ideen an „Ideen behalten ihre Gabe“, ohne den Abzug beim Flächengießen an „Flächengießen lässt das Tränkenwasser“, ohne den Grund an „Flächengießen nennt die Tränke als Grund“. Im Client führt `OK WEIDETIERE SPIEL` Morgenrunde und Flächengießen mit leerer Tränke durch. Ohne den Rat an **Teilmenge prüfen** scheitert er an „Morgenrunde nennt die Tränke“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weidetiere
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weide
+```
+
+## Spiellogik beim Durchspielen mit Futter für die Bienen
+
+[Spielcode bbec3388b05b](https://github.com/themakina/Bloom-Prosper/commit/bbec3388b05bccfa428d175dd73ce3fed4721e490948f2db8593c9084cf9d542) · [Prüfstand e53306185306](https://github.com/themakina/Bloom-Prosper/commit/e53306185306042bbaa8947d311c91933e6b4c2457a9cd2b80ced44eecad08b8) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik4-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik4-Linux.txt 'Spiellogik beim Durchspielen: Heute am Hof, Ruhefenster, Fenster und Weltmenü warnen vor einem Bienenvolk, dessen Vorrat mit der Tracht des Tages nicht für die Nacht reicht, und Winterfutter geht dann auch mit Honig im Honigraum, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1366 OK-Zeilen, eine mehr als die [Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe](#sammellandung-19-mit-testnachweis-gläsern-vom-talbach-tränken-und-fensterhilfe) mit 1365. `OK BIENENHUNGER` ist neu, `OK IMKEREI SPIEL` prüft und nennt mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Bienen verhungern ohne Warnung
+
+**Befund (BP-052.01, BP-136.10).** Ein Volk zehrt in der Nacht je 1.000 Bienen 18 g, im Herbst 12 g und im Winter 35 g. Reichte der Vorrat im Stock nicht, stand erst am nächsten Morgen eine Zeile im Tagesbuch, und die Hofübersicht färbte den Stand. **Heute am Hof** und das Ruhefenster schwiegen, im Fenster und im Weltmenü führte die Ernte vor dem Füttern, und mit Honig im Honigraum ließ sich nicht füttern („Erst den Honig ernten“). Wer den Bienenstand nicht jeden Tag öffnete, verlor ein Fünftel der Bienen je Hungernacht und nach drei Nächten das Volk. Am häufigsten trifft es Völker, die im Spätherbst einziehen.
+
+Jetzt rechnet der Hof wie die Nacht: die Zehrung gegen den Vorrat im Stock und die Tracht, die die Blüten des Tages bringen, geteilt unter allen Völkern. Reicht beides nicht, nennt **Heute am Hof** den Bienenstand vor den Beeten mit Zehrung und Vorrat, das Ruhefenster warnt und öffnet ihn mit **Bienenstand öffnen**, Fenster und Weltmenü stellen **Füttern** vorn, und Winterfutter geht dann auch mit Honig im Honigraum. Nach einer Hungernacht nennt die Zeile die Zahl der Hungernächte, vor der dritten, dass das Volk die Nacht ohne Futter nicht überlebt. An einem Flugtag mit genug Tracht bleibt alles still. Die Probe spielt ein Volk mit 12.000 Bienen und 100 g im Stock an einem Sonnentag, einem Regentag und im Winter durch, mit und ohne Futter. Ohne den Bienenstand in **Heute am Hof** scheitert sie an „Regentag mit Warnung“, ohne die Notfütterung an „Notfütterung trotz Honig“, ohne die Tracht des Tages an „Flugtag ohne Warnung“, ohne den Vorrang im Weltmenü an „Füttern führt im Weltmenü“. Im Client scheitert `OK IMKEREI SPIEL` ohne den Weg aus der Zeile ins Fenster und ohne den Vorrang im Fenster an „Füttern führt im Fenster“, ohne das Ruhefenster an „Ruhefenster nennt den Bienenstand“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --imkerei
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-imkerei
+```
+
 ## Heu aus der eigenen Mahd
 
 [Spielcode b4f7ebe4abf4](https://github.com/themakina/Bloom-Prosper/commit/b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069) · [Prüfstand 85fb547867ce](https://github.com/themakina/Bloom-Prosper/commit/85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94) · [Vollständiger Prüflauf unter Linux](Tests31/Heumahd-Linux.txt)

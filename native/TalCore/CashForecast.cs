@@ -3,13 +3,15 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Prognose der Betriebsrechnung. A forecast reads the farm and never books, plans or reserves.
 // Fixed payments are what the farm has already decided: planned shifts, loan instalments, the
-// cooling of the store and the nightly premium of a crop insurance. The harvest is what each bed may bring at the earliest, valued at
+// cooling of the store, the nightly premium of a crop insurance and the taxes the Finanzamt collects
+// after the instalment (BP-071.10). The harvest is what each bed may bring at the earliest, valued at
 // today's market price. Low assumes that nothing is sold, High that store and harvest are.
 public sealed record PickupBudget(SupplyDeal Contract,DealWeek Deadline,int Units,decimal Sales,decimal Bonus,decimal FeeLimit);  // ↳ Ein alternatives Szenario neben dem freien Verkauf, keine zusätzliche Einnahme.
 public sealed record ForecastDay(int Day,decimal Wages,decimal Instalment,decimal Interest,decimal Cooling,decimal Cover,  // ↳ Definiert den Datensatz ForecastDay
     int Beds,int Units,decimal Harvest,decimal HarvestCost,int Expiring,decimal Depreciation,decimal Low,decimal High)  // ↳ Übernimmt Beds vom Typ int
 {  // ↳ Beginn von ForecastDay
-    public decimal Fixed=>Wages+Instalment+Interest+Cooling+Cover;  // ↳ Fixed liefert Wages+Instalment+Interest+Cooling+Cover
+    public decimal Tax {get;init;}  // ↳ Vorauszahlung, Nachzahlung und Zuschläge dieses Abends wie TaxTonight (BP-071.10).
+    public decimal Fixed=>Wages+Instalment+Interest+Cooling+Cover+Tax;  // ↳ Alle festen Zahlungen des Tages, die Steuern eingeschlossen.
 }  // ↳ Ende von ForecastDay
 public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal Stock,decimal StockCost,bool Recovery,  // ↳ Definiert den Datensatz MoneyForecast
     IReadOnlyList<ForecastDay> Days)  // ↳ Übernimmt Days vom Typ IReadOnlyList<ForecastDay>
@@ -23,6 +25,7 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
     public decimal Interest=>Days.Sum(d=>d.Interest);  // ↳ Interest liefert die Summe für Days
     public decimal Cooling=>Days.Sum(d=>d.Cooling);  // ↳ Cooling liefert die Summe für Days
     public decimal Cover=>Days.Sum(d=>d.Cover);  // ↳ Cover liefert die Summe für Days
+    public decimal Taxes=>Days.Sum(d=>d.Tax);  // ↳ Steuern aller Abende der Prognose.
     public decimal Fixed=>Days.Sum(d=>d.Fixed);  // ↳ Fixed liefert die Summe für Days
     public int Beds=>Days.Sum(d=>d.Beds);  // ↳ Beds liefert die Summe für Days
     public int Units=>Days.Sum(d=>d.Units);  // ↳ Units liefert die Summe für Days
@@ -34,8 +37,8 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
     public decimal High=>Days[^1].High;  // ↳ High liefert Days[^1].High
     // The first evening on which the planned payments exceed the cash if nothing is sold until then.
     public ForecastDay? Short=>Days.FirstOrDefault(d=>d.Low<0);  // ↳ Short liefert den ersten Treffer oder den Standardwert aus Days
-    // Result of the period if store and harvest sell at today's market price.
-    public decimal Result=>Stock-StockCost+Harvest-HarvestCost-Wages-Cooling-Cover-Interest-Depreciation-MissedAfterSale;  // ↳ Result liefert Stock-StockCost+Harvest-HarvestCost-Wages-…
+    // Result of the period if store and harvest sell at today's market price, after taxes like the Betriebsrechnung.
+    public decimal Result=>Stock-StockCost+Harvest-HarvestCost-Wages-Cooling-Cover-Interest-Depreciation-MissedAfterSale-Taxes;  // ↳ Ergebnis nach Steuern wie Statements.Result.
 }  // ↳ Ende von MoneyForecast
 // What a night expected of the evening of the day it opened, and of the evening six days later.
 public sealed record ForecastNote(int Day,decimal Low,decimal High,decimal Fixed,decimal WeekLow,decimal WeekHigh);  // ↳ Definiert den Datensatz ForecastNote
@@ -54,7 +57,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int ForecastDays=7,ForecastNotes=14;  // ↳ Legt ForecastDays, ForecastNotes vom Typ int an
     // Mira on her standing days is a fixed payment as well. A day booked by hand counts here too.
-    static readonly string[] FixedAccounts=["Löhne","Aushilfe","Kühlstrom","Kreditzinsen",CropCover.Premium];  // ↳ Initialisiert FixedAccounts mit ["Löhne","Aushilfe","Kühlstrom"…
+    // Steuern und Zuschläge des Finanzamts sind ebenfalls fest, eine Erstattung bleibt Einnahme (BP-071.10).
+    static readonly string[] FixedAccounts=["Löhne","Aushilfe","Kühlstrom","Kreditzinsen",CropCover.Premium,TaxBook.Tax,TaxBook.Charges];  // ↳ Der Abgleich zählt gezahlte Steuern zu den geplanten Zahlungen.
 
     // The earliest day a bed can be harvested: every missing night of growth still has to come.
     public int RipeDay(Tile bed)=>F.Day+Math.Max(0,bed.Definition.Days-bed.Age);  // ↳ RipeDay liefert F.Day+Math.Max(0,bed.Definition.Days-bed…
@@ -222,7 +226,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 (Principal:dues.Where(d=>d.Day==day).Sum(d=>d.Principal),Interest:dues.Where(d=>d.Day==day).Sum(d=>d.Interest));  // ↳ Ergänzt den Wert für due
             var top=recovery?Recover(high,ref highCarry,ref highDebt):due;  // ↳ Initialisiert top mit je nach recovery entweder Recover(high,ref… oder due
             low-=due.Principal+due.Interest;high-=top.Principal+top.Interest;  // ↳ Zieht due.Principal+due.Interest von low ab
-            list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,0,wear,low,high));  // ↳ Ergänzt new(day,wages,due.Principal,due… in list
+            decimal tax=TaxDueOn(day);  // ↳ Das Finanzamt kommt nach der Rate wie in CloseCredit, mit demselben Betrag wie in der Hofkasse (BP-071.10).
+            low-=tax;high-=tax;  // ↳ Beide Verläufe zahlen dieselben Steuern, ein Verkauf ändert sie nicht.
+            list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,0,wear,low,high){Tax=tax});  // ↳ Der Tag führt die Steuern als feste Zahlung.
         }  // ↳ Ende von Zählschleife
         int coolingShort=CoolingRisk(cooling,list,F.Money-spend,F.Log.Cost+spend);  // ↳ Unterdeckung sichtbar lassen und den stillstehenden Schuppen bei der Haltbarkeit beachten.
         int[] expiring=new int[days];  // ↳ Initialisiert expiring mit new int[days]
@@ -238,6 +244,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Forecast
 
     static string Pieces(int n)=>$"{n} Stück";  // ↳ Pieces liefert $"{n} Stück"
+    // Folgen eines Engpasses in der Reihenfolge des Abends: Schicht, Rate, Police, Finanzamt. Zwei Folgen verbindet „oder“.
+    static string ShortFollows(MoneyForecast f){  // ↳ Wie bisher für Schicht und Rate, Police und Steuern nur, wenn sie in der Woche anfallen.
+        List<string> follows=["fällt eine Schicht aus","eine Rate bleibt offen"];  // ↳ Die bisherigen Folgen bleiben wörtlich erhalten.
+        if(f.Cover>0)follows.Add("die Ernteversicherung endet");  // ↳ Ein ungedeckter Beitrag beendet die Police.
+        if(f.Taxes>0)follows.Add("das Finanzamt erhebt Säumniszuschlag");  // ↳ Eine offene Steuer kostet je angefangenen Monat 1 % (BP-071.10).
+        return string.Join(", ",follows[..^1])+" oder "+follows[^1];  // ↳ „A oder B“, „A, B oder C“.
+    }  // ↳ Ende von ShortFollows
     static string BedCount(int n)=>n==1?"1 Beet":$"{n} Beete";  // ↳ BedCount liefert je nach n==1 entweder "1 Beet" oder $"{n} Beete"
     // The forecast in sentences. Every figure is one of the forecast itself.
     public IReadOnlyList<string> ExplainForecast(MoneyForecast f){  // ↳ Definiert ExplainForecast mit Rückgabetyp IReadOnlyList<string>
@@ -253,11 +266,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(f.Instalments+f.Interest>0)parts.Add($"Kredit {Euro.Show(f.Instalments+f.Interest)}"+(f.Interest>0?$", davon {Euro.Show(f.Interest)} Zinsen":""));  // ↳ Ergänzt $"Kredit {Euro.Show(f… in parts, falls f.Instalments+f.Interest>0
             if(f.Cooling>0)parts.Add($"Kühlstrom {Euro.Show(f.Cooling)}");  // ↳ Ergänzt $"Kühlstrom {Euro.Show(f.Cooling… in parts, falls f.Cooling>0
             if(f.Cover>0)parts.Add($"Ernteversicherung {Euro.Show(f.Cover)}");  // ↳ Ergänzt $"Ernteversicherung {Euro.Show(f… in parts, falls f.Cover>0
+            if(f.Taxes>0)parts.Add($"Steuern {Euro.Show(f.Taxes)}");  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Finanzamts (BP-071.10).
             text.Add($"Bis {until} stehen feste Zahlungen von {Euro.Show(f.Fixed)} an: {string.Join(" · ",parts)}.");  // ↳ Ergänzt $"Bis {until} stehen feste… in text
         }  // ↳ Ende von Alternativzweig
         if(f.CoolingShortDay>0&&f.Short is {} shortage)text.Add($"Ohne Verkäufe fehlen an Tag {shortage.Day} {Euro.Show(-shortage.Low)}. An Tag {f.CoolingShortDay} fällt Kühlung aus. Die Haltbarkeit berücksichtigt den Ausfall.");  // ↳ Den ungedeckten Betrag und die Folge für die gelagerte Ware nennen.
         else  // ↳ Ohne zusätzlichen Kühlausfall gilt der allgemeine Hinweis auf fällige Zahlungen.
-            text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann fällt eine Schicht aus"+(f.Cover>0?", eine Rate bleibt offen oder die Ernteversicherung endet.":" oder eine Rate bleibt offen."):  // ↳ Ergänzt f.Short is {} gap?$"Ohne… in text
+            text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann "+ShortFollows(f)+".":  // ↳ Nennt nur Folgen der Zahlungen, die in der Woche anstehen können.
             $"Ohne Verkäufe bleiben am Abend von {until} {Euro.Show(f.Low)} in der Kasse.");  // ↳ Ergänzt die Argumente von text.Add
         if(f.StockUnits>0)text.Add($"Im Lager liegen {Pieces(f.StockUnits)}. Zum heutigen Marktpreis sind das {Euro.Show(f.Stock)} bei {Euro.Show(f.StockCost)} Herstellkosten.");  // ↳ Ergänzt $"Im Lager liegen {Pieces(f… in text, falls f.StockUnits>0
         text.Add(f.Units>0?$"Bis {until} {(f.Beds==1?"kann":"können")} frühestens {BedCount(f.Beds)} reif werden: {Pieces(f.Units)}, zum heutigen Marktpreis {Euro.Show(f.Harvest)} bei bisher {Euro.Show(f.HarvestCost)} Herstellkosten.":  // ↳ Ergänzt f.Units>0?$"Bis {until} {(f.Beds… in text

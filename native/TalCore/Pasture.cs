@@ -152,8 +152,9 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
     public Herd? HerdAt(int id)=>S.Pasture?.Herds.Find(h=>h.Id==id);  // ↳ Die Tiergruppe eines Offenstalls.
     // Liter, die den Tränken der Offenställe für die nächste Nacht fehlen. Die Tränke füllt nur die Hofperson aus Kanne und
     // Brunnen. Damit Gießschichten des Personals und Feuchteregeln den Brunnen nicht vorher leeren, gießen sie Beete
-    // nur so weit, dass dieses Wasser zusätzlich zur Rücklage des Pflegeplans bleibt (BP-052.02). Eigenes Gießen der
-    // Hofperson bleibt frei, der Brunnen füllt sich jede Nacht neu.
+    // nur so weit, dass dieses Wasser zusätzlich zur Rücklage des Pflegeplans bleibt (BP-052.02). Morgenrunde, Pflegeweg
+    // der Tagesplanung und Flächengießen lassen es ebenso. Eine einzelne Gabe der Hofperson bleibt frei, der Brunnen
+    // füllt sich jede Nacht neu.
     public int TroughNeed=>S.Pasture?.Herds.Sum(Lacking)??0;  // ↳ Leere Ställe brauchen kein Wasser, ohne Offenstall null.
     // Wasser, das ein Stall heute Nacht höchstens trinkt: ohne Weidegras und wie im Nachtlauf an sonnigen Sommertagen
     // einen Liter mehr je Tier. Wetter und Jahreszeit des laufenden Tages gelten für die kommende Nacht.

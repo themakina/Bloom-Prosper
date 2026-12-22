@@ -1940,6 +1940,30 @@ EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, 
                 Fensterhilfekern="Vierzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das vierzehnte Thema.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
 
+# Spiellogik beim Durchspielen, Paket 4: „Heute am Hof“, Ruhefenster, Fenster und Weltmenü warnen vor einem Bienenvolk, dessen
+# Vorrat mit der Tracht des Tages nicht für die Nacht reicht, Winterfutter geht dann auch mit Honig (BP-052.01, BP-136.10).
+LOG.update(Imkereikern="Spiellogik4-Linux", Imkereispiel="Spiellogik4-Linux")  # ↳ Bienenhunger in Kern und Client aus einem Lauf.
+EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz, Warnung vor knappem Futter in Heute am Hof mit Tracht des Tages und Notfütterung trotz Honig im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik4-Linux.
+EVIDENCE.update(Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte mit Glas und Wachsplatte in der Einzahl, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage, knappes Futter über Heute am Hof und Ruhefenster bis zur Gabe")  # ↳ Ergänzt den Nachweis aus Spiellogik4-Linux.
+
+# Spiellogik beim Durchspielen, Paket 5: Morgenrunde, Pflegeweg der Tagesplanung und Flächengießen lassen das Wasser, das den
+# Tränken der Offenställe für die Nacht fehlt, im Brunnen (BP-052.02, BP-024.02, BP-042.02).
+LOG.update(Weidekern="Spiellogik5-Linux", Weidespiel="Spiellogik5-Linux")  # ↳ Tränkenwasser der Morgenrunde in Kern und Client aus einem Lauf.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Tränke vor den Beeten mit Personal, Feuchteregel, Zuteilung und Stallgang als Einzelbesuch, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz, Morgenrunde, Ideen und Flächengießen lassen das Tränkenwasser im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
+EVIDENCE.update(Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe, Morgenrunde und Flächengießen mit leerer Tränke im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik5-Linux.
+
+# Spiellogik beim Durchspielen, Paket 6: Die Siebentageprognose rechnet Vorauszahlung, Nachzahlung und Zuschläge des Finanzamts
+# an ihrem Abend ein wie die Hofkasse (BP-071.10, BP-071.08, BP-131.01).
+LOG.update(Steuerkern="Spiellogik6-Linux", Steuerspiel="Spiellogik6-Linux")  # ↳ Steuern in der Kassenprognose in Kern und Client aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
+
+# Spiellogik beim Durchspielen, Paket 7: „Heute am Hof“ nennt Steuern ohne Deckung und die Frist der Steuererklärung und
+# öffnet die Seite Steuern der Hofkasse (BP-071.10, BP-136.10).
+LOG.update(Steuerkern="Spiellogik7-Linux", Steuerspiel="Spiellogik7-Linux")  # ↳ Steuern in Heute am Hof in Kern und Client aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
