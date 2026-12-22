@@ -1551,13 +1551,13 @@ EVIDENCE.update(Zaehlbetriebkern="4 m² Radieschen ohne Saat: Die Aussaat nennt 
 LOG.update(Kuehldauerkern="Kuehlprognose-Hoechstdauer-Linux")  # ↳ Bindet die verschärfte Engpassprobe an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Kuehldauerkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kuehldauerkern="Karpfen in der Kühlzelle, Schleie ungekühlt: Kühlstrom 0,30 € in drei von vier Nächten, in der vierten hat der Karpfen seine höchste Kühldauer erreicht. Verderb an Tag 2 und Tag 4, der gebuchte Kühlstrom entspricht der Vorhersage vom ersten Morgen. Dazu Engpass einer Schicht an Tag 3 und Sanierung auf den Cent. Gegenprobe ohne Korrektur: Kühlstrom in allen vier Nächten.")  # ↳ Beschreibt die belegte Wirkung.
-# BP-015.01: Abzweig und Kreuzung an gezeichneten Wegen nur über die ausdrückliche Wahl Einmünden, das gemeinsame Meterfeld wird ganz belegt.
-LOG.update(Wegeinmuendungkern="Wegeinmuendung-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit dem Einmünden.
+# BP-015.01: Abzweig und Kreuzung an gezeichneten Wegen nur über die ausdrückliche Wahl Einmünden, das gemeinsame Meterfeld wird ganz belegt und in der Vorschau eingerahmt.
+LOG.update(Wegeinmuendungkern="Wegfelder-Vorschau-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit dem Einmünden.
 PROBE_TYPES.update(Wegeinmuendungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
-EVIDENCE.update(Wegeinmuendungkern="Abzweig und Kreuzung an einer freien Geraden in Kies und Pflaster, Kreuzung mit einem Kreisbogen, Ablehnung ohne Wahl und bei anderem Belag, Vorschau ohne Buchung, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Wegeinmuendungspiel="Wegeinmuendung-Linux")  # ↳ Bindet die Clientprobe an denselben Lauf.
+EVIDENCE.update(Wegeinmuendungkern="Abzweig und Kreuzung an einer freien Geraden in Kies und Pflaster, Kreuzung mit einem Kreisbogen, Ablehnung ohne Wahl und bei anderem Belag, Vorschau ohne Buchung mit genau den gemeinsamen Feldern, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Wegeinmuendungspiel="Wegfelder-Vorschau-Linux")  # ↳ Bindet die Clientprobe an denselben Lauf.
 PROBE_TYPES.update(Wegeinmuendungspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
-EVIDENCE.update(Wegeinmuendungspiel="Bauleiste mit Einmünden statt Strecke bauen, Vorschau mit Mehrkosten, Wahl bleibt beim Griff zur Bauleiste, Bau, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
+EVIDENCE.update(Wegeinmuendungspiel="Bauleiste mit Einmünden statt Strecke bauen, Vorschau mit eingerahmtem gemeinsamem Feld und Mehrkosten, Wahl bleibt beim Griff zur Bauleiste, Bau, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

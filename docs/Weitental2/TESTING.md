@@ -1,5 +1,19 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Gemeinsame Wegfelder beim Einmünden einrahmen
+
+[Spielcode 4ffada957669](https://github.com/themakina/Bloom-Prosper/commit/4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994) · [Prüfstand a10babc8952b](https://github.com/themakina/Bloom-Prosper/commit/a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413) · [Vollständiger Prüflauf unter Linux](Tests31/Wegfelder-Vorschau-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Wegfelder-Vorschau-Linux.txt 'Vorschau rahmt beim Einmünden die gemeinsamen Wegfelder ein, dazu Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus dem Lauf Wegeinmuendung-Linux (BP-015.01).
+
+- **Kern.** `CheckMerge` liefert dieselbe Meldung wie die Vorschau mit Einmünden und dazu die Meterfelder, die ganz belegt werden. `OK WEGEINMÜNDUNG` verlangt beim Abzweig genau das gemeinsame Feld, bei der Kreuzung beide gemeinsamen Felder und am Kreisbogen jedes Feld, in dem beide Wege liegen. Bei anderem Belag gibt es weder Einmündung noch Markierung.
+- **Im Bauen-Fenster.** `OK WEGEINMÜNDUNG 3D` verlangt im Angebotszustand das gemeinsame Feld in der Vorschau, auch wenn der Zeiger auf der Bauleiste ruht, und nach dem Bau keine Markierung mehr. Die Vorschau rahmt das Feld als ganzes Meterfeld ein, die Erklärung an **Einmünden** nennt die markierten Felder. Das Bild wurde einmal unter Linux mit Software-Rendering angesehen und nicht gespeichert.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1211 OK-Zeilen wie der Lauf Wegeinmuendung-Linux. `OK WEGEINMÜNDUNG` und `OK WEGEINMÜNDUNG 3D` nennen die Markierung. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
 ## Abzweig und Kreuzung an gezeichneten Wegen mit Einmünden
 
 [Spielcode 448e31403a39](https://github.com/themakina/Bloom-Prosper/commit/448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1) · [Prüfstand b13640ac5716](https://github.com/themakina/Bloom-Prosper/commit/b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f) · [Vollständiger Prüflauf unter Linux](Tests31/Wegeinmuendung-Linux.txt)

@@ -267,7 +267,7 @@ native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
 native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094 BP-038 BP-064 BP-066	9	–
 native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	54	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017 BP-030 BP-101	31	–
-native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	20	–
+native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	21	–
 native/Tal/SkyChecks.cs	Clienttest	BP-103 BP-087 BP-105	3	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/SkyPanel.cs	Client	BP-103 BP-087 BP-105	4	–
@@ -458,7 +458,7 @@ native/TalCore/KitchenPlan.cs	Kern	BP-070 BP-065 BP-068 BP-071	23	–
 native/TalCore/Klang/Foley.cs	Kern	BP-104	20	–
 native/TalCore/Klang/Songbook.cs	Kern	BP-104	71	–
 native/TalCore/Klang/Synth.cs	Kern	BP-104	31	–
-native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016 BP-134 BP-014	23	–
+native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016 BP-134 BP-014	24	–
 native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	19	–
 native/TalCore/LocalNames.cs	Kern	BP-058 BP-081 BP-082 BP-084	5	–
 native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	48	–

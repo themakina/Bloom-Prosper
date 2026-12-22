@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11985 |
+| Roslyn-Einträge | 4231 | 11987 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7886, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7888, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1172 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2010 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1173 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2011 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Gemeinsame Wegfelder beim Einmünden einrahmen](https://github.com/themakina/Bloom-Prosper/blob/a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413/docs/Weitental2/Tests31/Wegfelder-Vorschau-Linux.txt) · [Spielcode 4ffada957669](https://github.com/themakina/Bloom-Prosper/commit/4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994). Die Vorschau rahmt jedes gemeinsame Meterfeld ein, das Einmünden ganz mit Weg belegt. Geprüft im Kern an Abzweig, Kreuzung und Kreisbogen sowie im Bauen-Fenster. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Abzweig und Kreuzung an gezeichneten Wegen mit Einmünden](https://github.com/themakina/Bloom-Prosper/blob/b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f/docs/Weitental2/Tests31/Wegeinmuendung-Linux.txt) · [Spielcode 448e31403a39](https://github.com/themakina/Bloom-Prosper/commit/448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1). Trifft eine neue Strecke ein Feld eines frei gezeichneten Wegs, das sich nicht gerade fortsetzen lässt, baut erst die ausdrückliche Wahl Einmünden. Jedes gemeinsame Meterfeld wird ganz belegt, bezahlt wird nur der Rest bis zum ganzen Feld. Geprüft an einer freien Geraden in Kies und Pflaster, an einer Kreuzung und an einem Kreisbogen, im Kern und im Bauen-Fenster, mit Laden und Rücknahme. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer](https://github.com/themakina/Bloom-Prosper/blob/c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715/docs/Weitental2/Tests31/Kuehlprognose-Hoechstdauer-Linux.txt) · [Spielcode 2c199bfc5fbb](https://github.com/themakina/Bloom-Prosper/commit/2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840). Für spätere Nächte rechnet die Kassenprognose nur mit Ware, die dann noch Kühlung aufnimmt. Hat eine Charge ihre höchste Kühldauer erreicht oder ist sie verdorben, kostet sie in der Prognose wie am Abend keinen Kühlstrom mehr. Damit ist der offene Punkt aus dem Lauf Kuehlung-Lohn-Linux erledigt. Der im Lauf Teilernte-Versicherung-Linux offene Fall, dass der Rest nach einer Teilernte über Nacht abstirbt, kann nicht eintreten, geprüft am Code. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Einzahl und Mehrzahl in Arbeitsplan, Handel, Betriebsfenster und Spielmenü](https://github.com/themakina/Bloom-Prosper/blob/66f5b213910ffc15e750062ccfc22234b1486a1f35ab556f20ff5c2d3bba141f/docs/Weitental2/Tests31/Zaehltexte-Betrieb-Linux.txt) · [Spielcode 9562ce79a523](https://github.com/themakina/Bloom-Prosper/commit/9562ce79a52388f7d1fcb0b43c428f1915427694a1d91ef3dc77c0738c1f5a85). Zähltexte stehen bei eins in der Einzahl, etwa „Für 4 m² brauchst du 1 Portion“, „Mira · 1 Weg“, „Nur 1 Platz frei“, „Ein weiterer Posten“ oder „1 von 4 Lieferungen fehlte“. Geprüft sind die Aussaat ohne Saat, das Vertragsende und Miras letzter Weg im Handel, die übrigen Texte nutzen dieselben Helfer. Offen: Texte für das lokale Modell. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
