@@ -8,7 +8,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
     ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
     ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
-    ShowLandMap }  // ↳ Zuletzt die Landkarte (BP-012.01).
+    ShowLandMap,  // ↳ Die Landkarte (BP-012.01).
+    ShowHouseBuild }  // ↳ Zuletzt der Hausbau für das Eigenheim (BP-021.25).
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -168,6 +169,10 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("lasur",projects,"Haus gestalten","Eigenes Landhaus",  // ↳ Führt zur vorhandenen Hausinstanz des aktuellen Hofs.
             "Drehe die Ansicht zur gewählten Hausseite und vergleiche die Holzfarben. Ein Seitenwechsel verwirft den Entwurf.",  // ↳ Die Anleitung trennt Vorschau und Kauf.
             "","Landhaus ansehen",Destination.Inspect,v.Home.Id);  // ↳ Öffnet das eigene Haus.
+        yield return new("hausbau",projects,"Eigenheim bauen","Haus nach eigenem Grundriss",  // ↳ Eintrag zum Hausbau (BP-021.25), anders benannt als der Treffer „Hausbau“ der Hofsuche.
+            v.OwnHouse is {House:{} home}?$"Dein Eigenheim hat {(home.RoomCount==1?"1 Raum":$"{home.RoomCount} Räume")} auf {home.Cells.Count} m². Beim Umbau kostet nur Neues.":  // ↳ Stand des gebauten Hauses.
+                $"Wände kosten {Euro.Show(HouseCatalog.WallPrice)} je Meter mit Grundputz, Türen {Euro.Show(HouseCatalog.DoorPrice)}, Fenster {Euro.Show(HouseCatalog.WindowPrice)}. Böden, Beläge und Dach kosten je m².",  // ↳ Preise vor dem ersten Bau.
+            "",v.OwnHouse==null?"Hausbau öffnen":"Eigenheim umbauen",Destination.ShowHouseBuild);  // ↳ Planen ist immer möglich, Sperrgründe nennt der Voranschlag.
         var terrace=v.S.Sites.FirstOrDefault(b=>b.Kind=="terrace"&&b.Owner==0);  // ↳ Bietet auch vor dem ersten Bau einen echten Einstieg.
         yield return new("stuhl",projects,"Stühle und Schirm gestalten","Gartenterrasse",  // ↳ Ein gemeinsamer Einstieg führt zu den Teilen der eigenen Terrasse.
             "Wähle Sitzfläche oder Gestell am Stuhl, Stoff oder Mast am Schirm. Probiere Farben vor dem Bezahlen aus.","",  // ↳ Es erfolgt keine automatische Übernahme.

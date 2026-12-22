@@ -31,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
         if(App.Panel=="land"&&S.Land.Find(p=>p.Key==App.PlotKey) is {Owner:-1} parcel&&V.Adjacent(parcel))return V.LandPrice(parcel);  // ↳ Nur das ausgewählte angrenzende Grundstück bewerten.
         if(App.Panel=="terrain"&&App.EarthQuote is {} earth)return earth.Price;  // ↳ Bei Erdarbeiten zählt der ausgewiesene Zukauf.
+        if(App.Panel==Main.HouseTool&&App.HouseChanged)return App.HouseQuote.Cost;  // ↳ Im Hausbau zählt der Voranschlag des offenen Entwurfs (BP-021.25).
         if(stain is {} wall)return V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price;  // ↳ Den Preis der konkreten Hausseite übernehmen.
         if(chairPaint is {} finish)return finish.Price;  // ↳ Nur die tatsächlich gewählten Bauteile vergleichen.
         if(App.Panel=="build"&&!App.LaneTool&&App.GardenMove==null)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Für das vorhandene Möbel ist keine Investition zu planen.

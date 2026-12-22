@@ -51,6 +51,11 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
         if(V.OwnHouse is {} home)World.Focus(WorldView.Locate(home),Math.Max(14,Math.Max(home.Width,home.Depth)*1.7f));  // ↳ Kamera zum bestehenden Haus.
         World.Pitch=Math.Max(World.Pitch,.95f);  // ↳ Steiler Blick von oben in die Räume.
     }  // ↳ Ende von OpenHouse
+    internal void ForgetHouse(){  // ↳ Ein geladener oder neuer Hof beginnt ohne Entwurf, Zug und Voranschlag des vorigen Hofs.
+        HouseDraft=HousePlan.Empty;houseBase="";houseUndo.Clear();houseRedo.Clear();houseQuote=null;houseGhost=null;  // ↳ Entwurf und Rücknahme leeren.
+        HouseMode="raum";HouseFloor=HouseCatalog.Floor;HouseCover="creme";HouseFacade=HouseCatalog.Outer;HouseRoof=HouseCatalog.Roof;HouseWhole=true;HouseLow=false;  // ↳ Werkzeug und Beläge wie beim ersten Öffnen.
+        HouseFrom=HouseCorner=null;HouseCellFrom=HouseCell=null;HouseAim=null;  // ↳ Kein Ziel aus dem vorigen Hof.
+    }  // ↳ Ende von ForgetHouse
     internal void CloseHouse(){HouseFrom=null;HouseCellFrom=null;HouseAim=null;World.ShowHomeDraft(null,HouseView.Full);}  // ↳ Zeigt wieder das gebaute Haus.
     internal void SetHouseMode(string mode){HouseMode=mode;HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt das Werkzeug und verwirft einen halben Zug.
     internal void SetHouseRoof(string id){HouseRoof=id;EditHouse(HouseDraft.WithRoof(id));}  // ↳ Die Deckung gilt sofort für das ganze Dach.

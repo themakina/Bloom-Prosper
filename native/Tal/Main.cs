@@ -179,6 +179,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void LoadWorld(Valley v){  // ↳ Lädt den ausgewählten Hof.
         Ui.CloseStatement();  // ↳ Definiert die Aktion LoadWorld
         GardenMove=null;tableReturn=null;SitePreviewPending=false;  // ↳ Beim Hofwechsel weder Stellvorschau noch alte Rückkehrprüfung weiterverwenden.
+        ForgetHouse();  // ↳ Ein Hausentwurf gehört nur zum Hof, auf dem er entstand (BP-021.25).
         if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
         waitingPoints=null;  // ↳ Entwürfe im Fachmarkt dürfen nie in einen geladenen oder neuen Hof gelangen.
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.

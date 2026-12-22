@@ -81,6 +81,7 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
             or "mixed" or "retreat" or "sky" or "rain" or "bodenart" or "settlement"  // ↳ Danach Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung mit eigenem Hilfethema (BP-136.01).
             or "farm"  // ↳ Dazu die Betriebsübersicht, deren F1 bis dahin den Arbeitsplan erklärte (BP-136.01).
             or "karte"  // ↳ Dazu die Landkarte (BP-012.01).
+            or "hausbau"  // ↳ Dazu der Hausbau für das Eigenheim (BP-021.25).
             or "smoke"))  // ↳ Zuletzt die Räucherkammer (BP-047.13), eine Anlage wie Bienenstand und Offenstall, die keine der beiden Referenzen kennt.
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.

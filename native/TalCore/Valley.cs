@@ -50,7 +50,7 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Pavers {get;init;}  // ↳ Definiert die Eigenschaft Pavers vom Typ bool
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}  // ↳ Definiert die Eigenschaft Raised vom Typ bool
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedOutline? Form {get;init;}  // ↳ Definiert die Eigenschaft Form vom Typ BedOutline?
-    [JsonIgnore] public double Area=>Arc!=null?(double)Arc.Layout().Area(At):Form?.Area??W*D;  // ↳ Ergänzt StandingDays um [JsonIgnore] public double…
+    [JsonIgnore] public double Area=>House!=null?House.Cells.Count:Arc!=null?(double)Arc.Layout().Area(At):Form?.Area??W*D;  // ↳ Grundfläche: beim Eigenheim die Wohnfläche ohne freie Ecken des Rechtecks, sonst Bogenbeet, Beetkontur oder Rechteck.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}  // ↳ Definiert die Eigenschaft Cultivar vom Typ string?
     public int Bays=>1+Extension;  // ↳ Bays liefert 1+Extension
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Basin {get;init;}  // ↳ Definiert die Eigenschaft Basin vom Typ int

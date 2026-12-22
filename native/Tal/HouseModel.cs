@@ -216,6 +216,7 @@ public partial class WorldView  // ↳ Zeigt Entwurf und gebautes Eigenheim in d
     string homeDraftKey="";  // ↳ Signatur und Ansicht des gezeigten Entwurfs, leer ohne Entwurf.
     internal bool HomeDrafting=>homeDraftKey!="";  // ↳ Solange ein Entwurf läuft, bleibt das gebaute Haus verborgen.
     internal MeshInstance3D? HomeDraftModel=>homeDraft;  // ↳ Für Proben: das gerade gezeigte Entwurfsmodell.
+    internal Node3D? HomeModel=>valley.OwnHouse is {} built&&view.TryGetValue(built.Id,out var shown)?shown.model:null;  // ↳ Für Proben: das Modell des gebauten Hauses, ein Umbau ersetzt es samt Namen.
     internal void ShowHomeDraft(HousePlan? plan,HouseView mode){  // ↳ Tauscht das Entwurfsmodell nur bei geändertem Entwurf oder Ansicht.
         string key=plan==null?"":plan.Signature+"@"+mode;  // ↳ Gleicher Entwurf, gleiche Ansicht, kein Neuaufbau.
         if(key==homeDraftKey)return;  // ↳ Nichts geändert.
