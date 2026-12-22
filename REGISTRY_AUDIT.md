@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...ae398d11f36fff6f2707212c7fd1e621c1d64d2565a734d61536b143fb729de0) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/be86f6ba505d592dc05bf60e14b2a6ceee37a98d96969070936e991cf095308f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11976 |
+| Roslyn-Einträge | 4231 | 11978 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7877, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7879, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1172 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2007 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2008 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kühlung nach den Löhnen in der Kassenprognose](https://github.com/themakina/Bloom-Prosper/blob/136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2/docs/Weitental2/Tests31/Kuehlung-Lohn-Linux.txt) · [Spielcode 1ad343ca18a9](https://github.com/themakina/Bloom-Prosper/commit/1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc). Die Kassenprognose zieht vor dem Kühlstrom des Abends die Löhne des Morgens ab, in der Reihenfolge des Schichtbeginns. Fehlt danach Geld, nennt sie den Kühlausfall und den früheren Verderb an dem Tag, an dem beides eintritt, auch für den laufenden Tag. Reicht die Kasse nicht für einen Lohn, fällt die Schicht aus und das Geld bleibt für den Kühlstrom. Offen: Erreicht eine Charge in den Folgetagen ihre höchste Kühldauer, rechnet die Prognose ihren Kühlstrom trotzdem weiter. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Ernteversicherung nach Teilernte beim Roden](https://github.com/themakina/Bloom-Prosper/blob/be86f6ba505d592dc05bf60e14b2a6ceee37a98d96969070936e991cf095308f/docs/Weitental2/Tests31/Teilernte-Versicherung-Linux.txt) · [Spielcode ae398d11f36f](https://github.com/themakina/Bloom-Prosper/commit/ae398d11f36fff6f2707212c7fd1e621c1d64d2565a734d61536b143fb729de0). „Kultur entfernen“ nach einer Teilernte rechnet die Ernteversicherung einmal für die gepflückten Stück ab, mit ihrem Güteverlust und ihrem abgerundeten Anteil an den fehlenden Stück. Ohne Ernte gibt es nichts, bei voller Ernte bleibt die Abrechnung bei der letzten Pflückung. Offen: Stirbt der Rest nach einer Teilernte über Nacht ab, entfällt die Erstattung weiterhin. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Zahlen mit Komma und Tausenderpunkt auf jedem Rechner](https://github.com/themakina/Bloom-Prosper/blob/7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29/docs/Weitental2/Tests31/Zahlen-Deutsch-Linux.txt) · [Spielcode 3646e5e441a2](https://github.com/themakina/Bloom-Prosper/commit/3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06). Spiel und Kernproben stellen beim Start das Zahlenformat auf Deutsch. Auf einem englisch eingestellten Rechner steht „9,8 h“ statt „9.8 h“, Summen in Hofübersicht, Lagerverlauf und Hofchronik tragen einen Tausenderpunkt. Nur unter Linux mit simuliertem englischem Rechner geprüft, Windows und persönliche Abnahme offen.
 - [Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies](https://github.com/themakina/Bloom-Prosper/blob/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3/docs/Weitental2/Tests31/Kreuzungsrang-Vlies-Linux.txt) · [Spielcode b0c90c571fae](https://github.com/themakina/Bloom-Prosper/commit/b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362). „Heute am Hof“ nennt Verderb, Gießen, Stall und Unkraut vor dem Warten auf eine Kreuzung, vor dem ersten Verkauf wartet sie nur hinter trockenen Beeten. Die Frostregel legt Vlies nur über Beete, die es rettet, bei −6 °C für 3 € statt 12 €. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
