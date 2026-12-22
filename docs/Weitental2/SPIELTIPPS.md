@@ -1372,6 +1372,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wo sehe ich meinen Stand?** · Öffne die Talgeschichte, wechsle mit **Übersicht** zu allen Kapiteln und wähle unten links **Meisterbrief**. Die Seite zeigt deine Frist, wann der Dorfrat wieder schreibt, deine Punkte von heute und für jede Bedingung, was bis zur nächsten Stufe fehlt. Auch jeder Brief des Dorfrats führt unter **N** mit **Zur Talgeschichte** dorthin.
 
+**Wie komme ich weiter?** · Fehlt bei einer Bedingung noch ein Punkt, steht daneben **Zeigen**. Es führt zur passenden Arbeit: Ansehen zur Hofchronik, Nachbarschaft zum laufenden Kapitel mit seinen Anliegen, Dorfschau zu ihrer Seite in der Hofchronik, Jahresergebnis zum Verkauf, Hofausbau zur Planung der günstigsten Anlage, die deinem Hof noch fehlt, und Vielfalt zur Aussaat. Zeigen kauft und bucht nichts.
+
 **Wann prüft der Dorfrat?** · Wenn Kapitel 4 und Kapitel 8 enden, also nach dem ersten und zweiten Jahr, schreibt er ein Zwischenzeugnis mit deinen Punkten und dem, was am meisten fehlt. Wann er prüft, bestimmt die **Frist**, die du auf der Seite wählst:
 
 - **Gemütlich** · Ohne Frist. Der Brief kommt am Morgen, nachdem du 7 Punkte erreicht hast, auch mitten im Jahr.

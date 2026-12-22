@@ -154,6 +154,19 @@ public sealed partial class Valley  // ↳ Meisterbrief im Hof.
         return MasterBook.Rate(points,pleas,medal,result,built,kinds);  // ↳ Punkte und Texte aus denselben Schwellen.
     }  // ↳ Ende von MasterStanding
 
+    // Weg „Zeigen“ einer Bedingung als Schlüssel unter „Möglichkeiten am Hof“. Nachbarschaft und Dorfschau öffnet die Seite
+    // selbst im laufenden Kapitel und in der Hofchronik, sie haben keinen eigenen Eintrag. Beim Hofausbau führt der Weg zur
+    // günstigsten Anlage, die dem Hof noch fehlt, die Terrasse plant der Eintrag „stuhl“.
+    public string MasterWay(string key)=>key switch{  // ↳ Bucht nichts, liest nur den Hof.
+        "ansehen"=>"chronicle",  // ↳ Auszeichnungen und Ansehen in der Hofchronik.
+        "ergebnis"=>"sale",  // ↳ Verkauf bringt das Geld des Jahres.
+        "vielfalt"=>"sow",  // ↳ Jede neue Ware beginnt mit einer Aussaat.
+        "ausbau"=>Spec.All.Where(e=>Chronicle.Facility(e.Key)&&!S.Sites.Any(b=>b.Owner==0&&b.Kind==e.Key))  // ↳ Anlagen der Wertung Hofausbau, die noch fehlen.
+            .OrderBy(e=>e.Value.Price).ThenBy(e=>e.Key,StringComparer.Ordinal)  // ↳ Die günstigste zuerst, bei gleichem Preis fest geordnet.
+            .Select(e=>e.Key=="terrace"?"stuhl":e.Key).FirstOrDefault()??"construction",  // ↳ Sonst Bauen mit Materialliste.
+        _=>""  // ↳ Nachbarschaft und Dorfschau.
+    };  // ↳ Ende von MasterWay
+
     // Wann der Dorfrat wieder schreibt, als kurzer Satz für Fenster und Briefe.
     public string MasterSchedule(){  // ↳ Folgt der gewählten Frist.
         if(Story is not {} b)return StoryWaiting();  // ↳ Ohne Geschichte derselbe Hinweis wie im Fenster.

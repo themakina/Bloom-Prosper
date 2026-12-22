@@ -55,9 +55,29 @@ static partial class StoryTests  // ↳ Zweiter Teil der Kernprobe der Talgeschi
             v.MasterSchedule()=="Die einzige Prüfung folgt, wenn Kapitel 12 endet.","Experte gespeichert");  // ↳ Frist im Fenster.
         Yes(v.SetMasterRule(MasterRule.Gemuetlich));v=Reload(v);  // ↳ Beliebig oft bis zur ersten Prüfung.
         Check(v.MasterRule==MasterRule.Gemuetlich&&v.MasterSchedule()==$"Ohne Frist: Der Brief kommt am Morgen, nachdem {MasterBook.Pass} Punkte erreicht sind.","Gemütlich gespeichert");  // ↳ Ohne Frist.
+        MasterWays(v);  // ↳ Wege „Zeigen“ der Bedingungen.
         Console.WriteLine($"OK MEISTERBRIEF REGELN · sechs Bedingungen mit je zwei Punkten, verdient ab {MasterBook.Pass} von {MasterBook.Max} · Prüfung nach Jahr {MasterBook.ExamYear} · "+  // ↳ Ergebnis.
-            "Frist Gemütlich, Ausgewogen oder Experte ohne Buchung wählbar, die Vorgabe ohne Spielstandfeld, ohne Geschichte keine Wahl");  // ↳ Was geprüft wurde.
+            "Frist Gemütlich, Ausgewogen oder Experte ohne Buchung wählbar, die Vorgabe ohne Spielstandfeld, ohne Geschichte keine Wahl · "+  // ↳ Was geprüft wurde.
+            "Zeigen führt zu Hofchronik, Verkauf, Aussaat und zur günstigsten fehlenden Anlage");  // ↳ Wege der Bedingungen.
     }  // ↳ Ende von MasterRules
+
+    // Wege „Zeigen“ der Bedingungen (BP-094.15): Ansehen, Jahresergebnis, Hofausbau und Vielfalt führen zu einem Eintrag
+    // unter „Möglichkeiten am Hof“, Nachbarschaft und Dorfschau öffnet die Seite selbst. Der Hofausbau nennt die günstigste
+    // fehlende Anlage und nach ihrem Bau die nächste. Lesen ändert den Hof nicht.
+    static void MasterWays(Valley v){  // ↳ Hof mit Geschichte.
+        byte[] before=ValleyStore.Encode(v);  // ↳ Stand vor dem Lesen.
+        var tips=v.Possibilities().Select(o=>o.Key).ToHashSet();  // ↳ Einträge nach heutigem Stand.
+        Check(MasterBook.Keys.All(k=>k is "anliegen" or "schau"?v.MasterWay(k)=="":tips.Contains(v.MasterWay(k)))&&  // ↳ Jeder Weg hat ein Ziel.
+            v.MasterWay("ansehen")=="chronicle"&&v.MasterWay("ergebnis")=="sale"&&v.MasterWay("vielfalt")=="sow","Wege zu den Bedingungen");  // ↳ Hofchronik, Verkauf und Aussaat.
+        string Kind(string way)=>way=="stuhl"?"terrace":way;  // ↳ Die Terrasse plant der Eintrag „stuhl“.
+        bool Owned(string kind)=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind==kind);  // ↳ Anlage des eigenen Hofs.
+        string first=v.MasterWay("ausbau");  // ↳ Günstigste fehlende Anlage.
+        Check(Chronicle.Facility(Kind(first))&&!Owned(Kind(first))&&  // ↳ Eine Anlage der Wertung, die fehlt.
+            Spec.All.Where(e=>Chronicle.Facility(e.Key)&&e.Value.Price<Spec.All[Kind(first)].Price).All(e=>Owned(e.Key)),"Günstigste fehlende Anlage");  // ↳ Alle günstigeren stehen schon.
+        Check(ValleyStore.Encode(v).SequenceEqual(before),"Wege ohne Wirkung");  // ↳ Nur gelesen.
+        Work(v,v.Build(Kind(first),new(-4,1)));  // ↳ Baut die genannte Anlage auf einem freien Feld.
+        Check(first=="apple"&&Owned("apple")&&v.MasterWay("ausbau")=="stuhl"&&v.MasterStanding().Parts[4].Now=="1 Anlage","Nächste Anlage nach dem Bau");  // ↳ Erst der Apfelbaum, dann die Terrasse.
+    }  // ↳ Ende von MasterWays
 
     // Drei Jahre der Geschichte mit Jahreszeiten von sieben Tagen: Ankündigung, Zwischenzeugnisse, Prüfung nach Frist, der
     // verdiente Brief und danach Ruhe. Vom Morgen des zwölften Kapitels an spielen drei Höfe je eine Frist.

@@ -811,7 +811,7 @@ EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Abl
 # BP-094.15: Meisterbrief des Tals als Ziel nach drei Jahren. Kern und Seite stammen aus demselben Linux-Lauf.
 LOG.update(Meisterkern="Meisterbrief-Linux", Meisterspiel="Meisterbrief-Linux")  # ↳ Regeln, Ablauf, Schutz und Seite stammen aus demselben Lauf.
 PROBE_TYPES.update(Meisterkern="Kern", Meisterspiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung auf der Seite.
-EVIDENCE.update(Meisterkern="Schwellen und Texte, Frist ohne Buchung, drei Jahre je Frist mit Zwischenzeugnis, Prüfung und verdientem Brief, Hofchronik, Speichern und 24 abgewiesene veränderte Spielstände", Meisterspiel="Seite Meisterbrief mit drei Fristen und sechs Bedingungen, Ankündigung auf der Hofpostkarte, Wege aus Hofpost und Übersicht und Wahl ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+EVIDENCE.update(Meisterkern="Schwellen und Texte, Frist ohne Buchung, Wege der Bedingungen, drei Jahre je Frist mit Zwischenzeugnis, Prüfung und verdientem Brief, Hofchronik, Speichern und 24 abgewiesene veränderte Spielstände", Meisterspiel="Seite Meisterbrief mit drei Fristen und sechs Bedingungen, Ankündigung auf der Hofpostkarte, Wege aus Hofpost und Übersicht, Zeigen zu Kapitel, Dorfschau, Verkauf und fehlender Anlage und Wahl ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 # BP-103.04 und BP-034.13: Winterruhe der Obstbäume und Fallobst. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Obstruhekern="Obstwinter-Linux", Obstruhespiel="Obstwinter-Linux", Fallobstkern="Obstwinter-Linux", Fallobstspiel="Obstwinter-Linux")  # ↳ Alle vier Belege gehören zum Lauf Obstwinter.

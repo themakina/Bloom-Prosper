@@ -73,7 +73,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
 
     // Erklärt den Weg eines Anliegens: Ziel unter den Möglichkeiten am Hof, dessen Schaltfläche und ein Sperrgrund.
     static string StoryWayAdvice(PleaDef d,Dictionary<string,Opportunity> tips)=>d.Measure is "teilnahme" or "medaille"?  // ↳ Dorfschau und Medaille.
-        "Öffnet die Dorfschau in der Hofchronik.":tips.TryGetValue(StoryCatalogue.Way(d),out var o)?  // ↳ Sonst der Eintrag zum Maß.
+        StoryShowAdvice:StoryTipAdvice(StoryCatalogue.Way(d),tips);  // ↳ Sonst der Eintrag zum Maß.
+    const string StoryShowAdvice="Öffnet die Dorfschau in der Hofchronik.";  // ↳ Hinweis der Wege zur Dorfschau, auch beim Meisterbrief.
+    // Hinweis zu einem Eintrag unter „Möglichkeiten am Hof“ für Anliegen und Bedingungen des Meisterbriefs.
+    static string StoryTipAdvice(string key,Dictionary<string,Opportunity> tips)=>tips.TryGetValue(key,out var o)?  // ↳ Eintrag nach heutigem Stand.
         $"Zeigt „{o.Title}“ ({o.Link}).{(o.Block.Length>0?" "+o.Block:"")}":"Öffnet die Möglichkeiten am Hof.";  // ↳ Nennt einen Sperrgrund, ohne den Weg zu sperren.
     // Folgt dem Weg eines Anliegens. Die Dorfschau liegt in der Hofchronik, alles andere öffnet Launch wie die Möglichkeiten.
     internal void StoryWay(PleaDef d){  // ↳ Bucht nichts und verändert nur Fenster, Werkzeug und Blick.

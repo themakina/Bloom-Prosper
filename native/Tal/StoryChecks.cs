@@ -50,8 +50,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         foreach(var rule in MasterBook.RuleNames)Fits(rule,15,95,"Frist");  // ↳ Stufe auf ihrer Schaltfläche.
         foreach(var rate in new[]{MasterBook.Rate(0,0,0,-12345.67m,0,0),MasterBook.Rate(59,17,0,1999.99m,3,7),MasterBook.Rate(109,26,1,3999.99m,5,11),  // ↳ Leer, knapp unter den Schwellen, große Verluste.
             MasterBook.Rate(MasterBook.RankOne,MasterBook.PleaOne,1,MasterBook.ResultOne,MasterBook.BuildOne,MasterBook.KindsOne),MasterBook.Rate(418,36,2,123456.78m,9,60)})  // ↳ Untere Schwelle und alles erfüllt.
-            foreach(var part in rate.Parts){Fits(part.Name,16,220,"Bedingung",true);Fits($"{part.Now}   ·   {part.Next}",13,span,"Stand der Bedingung");}  // ↳ Name und Zeile darunter.
-        Fits("BEDINGUNGEN",14,Hud.StoryMasterLabel,"Überschrift");Fits("12 von 12 Punkten   ·   verdient ab 7",14,span-Hud.StoryMasterLabel,"Summe");Fits("2 Punkte",14,123,"Punkte");  // ↳ Kopfzeile der Bedingungen.
+            foreach(var part in rate.Parts){Fits(part.Name,16,Hud.StoryMasterName,"Bedingung",true);Fits($"{part.Now}   ·   {part.Next}",13,span,"Stand der Bedingung");}  // ↳ Name vor Punkten und Weg, Zeile darunter.
+        Fits("BEDINGUNGEN",14,Hud.StoryMasterLabel,"Überschrift");Fits("12 von 12 Punkten   ·   verdient ab 7",14,span-Hud.StoryMasterLabel,"Summe");Fits("2 Punkte",14,Hud.StoryMasterPoints,"Punkte");  // ↳ Kopfzeile der Bedingungen, Punkte vor dem Weg.
         Fits($"Heute 12 von {MasterBook.Max} Punkten   ·   verdient ab {MasterBook.Pass}",15,368,"Kartenzeile Meisterbrief");Fits("Meisterbetrieb des Tals   ·   seit Tag 2026",15,368,"Kartenzeile verdient");  // ↳ Zeile der Hofpostkarte.
         foreach(var title in new[]{"Ein Ziel für drei Jahre","Zwischenzeugnis nach Jahr 2","Stand nach Jahr 12","Prüfung nicht bestanden","Meisterbetrieb des Tals"})Fits(title,21,325,"Kartentitel",true);  // ↳ Titel der Briefe auf der Karte.
         Fits("Meisterprüfung nach Jahr 12 nicht bestanden",17,470,"Chroniktitel",true);  // ↳ Titel der Zeile in der Hofchronik.
@@ -127,6 +127,25 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(Ui.StoryPage==0&&Ui.HasAction("Meisterbrief öffnen")&&Ui.TipFor("Meisterbrief öffnen")==V.MasterSchedule(),"Übersicht mit Meisterbrief");  // ↳ Der Weg nennt die Frist.
         Hit("Meisterbrief öffnen");yield return 0;yield return 0;  // ↳ Wieder zur Seite.
         Must(Ui.StoryPage==Hud.StoryMasterPage,"Übersicht führt zum Meisterbrief");  // ↳ Hin und zurück.
+        // Wege der Bedingungen: „Zeigen“ steht bei jeder Bedingung mit offenem Punkt, die Nachbarschaft im laufenden Kapitel.
+        // Die Wege führen zum Kapitel, zur Dorfschau, zum Verkauf und zur günstigsten fehlenden Anlage und buchen nichts.
+        var standing=V.MasterStanding();decimal purse1=V.F.Money;int stock1=V.Stock;  // ↳ Punkte von heute, Kasse und Lager davor.
+        Must(V.StoryChapter(1) is {Open:true}&&standing.Parts.All(p=>Ui.HasAction("Weg zu "+p.Name)==p.Points<2)&&standing.Parts.Any(p=>p.Points<2)&&  // ↳ Weg nur mit offenem Punkt.
+            Ui.TipFor("Weg zu Dorfschau")=="Öffnet die Dorfschau in der Hofchronik."&&Ui.TipFor("Weg zu Jahresergebnis").StartsWith("Zeigt „Ernte verkaufen“",StringComparison.Ordinal),"Wege der Bedingungen");  // ↳ Hinweise nennen das Ziel.
+        Hit("Weg zu Nachbarschaft");yield return 0;yield return 0;  // ↳ Zum laufenden Kapitel.
+        Must(Panel=="story"&&Ui.StoryPage==1&&Ui.HasAction("Weg zu "+view.Pleas[0].Def.Title),"Weg zur Nachbarschaft");  // ↳ Das Kapitel zeigt die Anliegen mit ihren Wegen.
+        Ui.OpenStory(Hud.StoryMasterPage);yield return 0;yield return 0;  // ↳ Zurück zum Meisterbrief.
+        Hit("Weg zu Dorfschau");yield return 0;yield return 0;  // ↳ Zur Dorfschau.
+        Must(Panel=="ledger"&&Ui.ChronicleView.Tab==4,"Weg zur Dorfschau aus dem Meisterbrief");  // ↳ Seite Dorfschau der Hofchronik.
+        Ui.OpenStory(Hud.StoryMasterPage);yield return 0;yield return 0;  // ↳ Zurück zum Meisterbrief.
+        Hit("Weg zu Jahresergebnis");yield return 0;yield return 0;  // ↳ Zum Verkauf.
+        Must(Panel=="shop","Weg zum Jahresergebnis");  // ↳ Der Handel öffnet sich wie unter den Möglichkeiten am Hof.
+        Ui.OpenStory(Hud.StoryMasterPage);yield return 0;yield return 0;  // ↳ Zurück zum Meisterbrief.
+        string way=V.MasterWay("ausbau"),facility=way=="stuhl"?"terrace":way;  // ↳ Günstigste fehlende Anlage, die Terrasse plant „stuhl“.
+        Hit("Weg zu Hofausbau");yield return 0;yield return 0;  // ↳ Zur Planung der Anlage.
+        Must(way!="construction"&&Tool=="build"&&Panel=="build"&&Plan==facility,"Weg zur fehlenden Anlage "+facility);  // ↳ Bauplanung ohne Kauf.
+        SwitchTool("look");Ui.OpenStory(Hud.StoryMasterPage);yield return 0;yield return 0;  // ↳ Planung verlassen, zurück zum Meisterbrief.
+        Must(Panel=="story"&&Ui.StoryPage==Hud.StoryMasterPage&&V.F.Money==purse1&&V.Stock==stock1,"Wege der Bedingungen ohne Buchung");  // ↳ Kasse und Lager unverändert.
         Ui.OpenStory(1);yield return 0;yield return 0;  // ↳ Zurück zum offenen Kapitel.
 
         // Wege: Jedes offene Anliegen bietet „Zeigen“. Der Weg folgt dem Eintrag unter „Möglichkeiten am Hof“ und bucht nichts.
@@ -213,6 +232,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
             "Zeigen führt zu Verkauf, Ernte, Dorfanfragen und Dorfschau · "+  // ↳ Die geprüften Wege der Anliegen.
             $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Ablauf und geprüfte Flächen.
         GD.Print($"OK MEISTERBRIEF FENSTER · Seite mit drei Fristen und sechs Bedingungen, alle Texte auch an den Schwellen und mit großen Beträgen ungekürzt · "+  // ↳ Eigener Beleg für BP-094.15.
-            "Ankündigung am ersten Morgen auf der Hofpostkarte mit den Punkten von heute · Hofpost und Übersicht führen zur Seite · Wahl der Frist ohne Buchung · Ansehen ohne Wirkung");  // ↳ Wege und Handlungen.
+            "Ankündigung am ersten Morgen auf der Hofpostkarte mit den Punkten von heute · Hofpost und Übersicht führen zur Seite · Wahl der Frist ohne Buchung · "+  // ↳ Wege und Handlungen.
+            "Zeigen führt zu Kapitel, Dorfschau, Verkauf und fehlender Anlage · Ansehen ohne Wirkung");  // ↳ Wege der Bedingungen.
     }  // ↳ Ende von StoryChecks
 }  // ↳ Ende von Main
