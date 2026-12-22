@@ -55,6 +55,8 @@ Maßgeblich sind [Prüfbericht](docs/Hofgarten/Pruefbericht.md), [Windows-Export
 
 ## Wo weiterarbeiten?
 
+**Zuerst die Prüfung von main reparieren.** Seit der Sammellandung 6 scheitert der Projektstandvergleich im Push-Lauf auf `main`. Ursache und Lösungsweg stehen unter [Warum ist die Prüfung von main rot?](TECHNICAL_DEBT.md#warum-ist-die-prüfung-von-main-seit-der-sammellandung-6-rot)
+
 **Vorrang haben BP-115.03 und BP-066.07.** Bei gleichzeitigen Aufträgen und Teilübergaben vor und nach dem Laden Menge, Ort, Eigentümer, Gegenkonto und freie Mittel vergleichen. Prüfen, welche gemeinsamen Änderungen beider Preisbelege bei fehlenden Ursprungsdaten erkennbar sind. Gültige Festpreise und Zusagen bestehender Höfe erhalten. Die [Abhängigkeiten](ROADMAP.md#welche-arbeiten-hängen-voneinander-ab) und die [zehn priorisierten Spielproben](docs/Hofgarten/Prioritaeten.psv) bestimmen die Reihenfolge.
 
 | Bereich | Aktuelle Aufgabe | Nachweis oder Arbeitsgrundlage |

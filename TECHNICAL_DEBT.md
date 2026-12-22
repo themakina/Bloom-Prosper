@@ -67,6 +67,22 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Warum ist die Prüfung von main seit der Sammellandung 6 rot?
+
+Seit dem Merge der [Sammellandung 6](https://github.com/themakina/Bloom-Prosper/pull/216) am 22.12. scheitert der Push-Lauf der [Prüfung](.github/workflows/pruefung.yml) auf `main` im Linux-Job am Projektstandvergleich `python3 -B native/Tools/projektstand.py`. Auf `main` bricht dort jeder Befund ab, in Pull Requests wird er nur ausgegeben. Deshalb waren die Prüfungen der Sammellandungen 6 und 7 grün. Spielcode, Kernlauf, Clientlauf, Register und Windows-Paket sind nicht betroffen.
+
+- `304999fdb826 ist kein Vorfahr von 9a72f1294950`: Der [Lauf der Sammellandung 7](docs/Weitental2/Tests31/Sammlung7-Linux.txt) begann auf dem Spielcode der Sammellandung 6, bevor deren Ergebnis-Commit `304999fd` bestand. Erst danach kam die Landung 6 hinzu (`e50f15e4`, ohne Unterschied in Spiel- und Testdateien) und darauf das Protokoll (`83c972b9`).
+- `Abweichung zwischen ergänzenden Proben und ursprünglichen Nachweisen`, zweimal: Mit den gelandeten PRs kamen ihre Einzelprotokolle in den Spielcode, in Sammlung 6 `Dauerlauf-Ortsklima`, `Konkurrenz` und `Waldaustrieb`, in Sammlung 7 `Einmuendung-Belag`, `Kuehlprognose-Hoechstdauer`, `Wegeinmuendung` und `Wegfelder-Vorschau`. Im [Prüfstand](docs/Hofgarten/Pruefstand.json) steht je Lauf aber nur das Sammelprotokoll. In den Sammlungen 3 bis 5 enthielt der Spielcode-Commit keine Einzelprotokolle.
+- `Nachweise seit dem Ergebnis-Commit geändert`: Die Landung entfernte die Einzelprotokolle erst nach dem Ergebnis-Commit.
+
+Nach der Regel „ein Protokoll gehört zu genau einem Lauf und bleibt im Arbeitsbaum“ lassen sich die Einzelprotokolle der Sammlung 6 nicht mehr nachträglich zuordnen, ohne Archiveinträge umzuschreiben. Vorschlag für die Reparatur in einem eigenen PR:
+
+1. `projektstand.py` und `pruefstand_eintragen.py` lernen ersetzte Einzelprotokolle: Ein Lauf nennt sie als `parallel` mit Spielcode und Ergebnis ihres eigenen Laufs. Entfernt ein späterer Ergebnis-Commit sie, weil ein Sammelprotokoll denselben Code abdeckt, muss das Protokoll im Ergebnis-Commit seines Laufs vorhanden sein statt im Arbeitsbaum. Gegenproben für beide Fälle in `check_registry.py` ergänzen.
+2. Sammlung 7 als Lauf auf einem Nachbarzweig eintragen: `Sammlung7-Linux.txt` als `parallel` mit Spielcode `9a72f129` und Ergebnis `83c972b9`, als Spielcode des Laufs `e50f15e4`.
+3. Die Prüfung von `main` nach dem Merge abwarten. Bis dahin nichts weiter nach `main` zusammenführen, sonst lässt sich ein neuer Befund nicht vom bekannten unterscheiden.
+
+Künftige Sammellandungen entfernen die Einzelprotokolle vor dem Spielcode-Commit und beginnen den nächsten Lauf erst auf dem Ergebnis-Commit der vorigen Landung.
+
 ## Welche Befunde aus der Codeprüfung vom 20.12. sind noch offen?
 
 Am 20.12.2026 wurden die Änderungen auf `main` seit dem 18.12. (Commits `a52a0a86` bis `f3b6d6ce`, ChatGPT-PRs 110 bis 158 und die Claude-PRs davor) Abschnitt für Abschnitt durchgesehen, ohne die erklärenden `↳`-Kommentare. Voller Kernlauf (502 OK), voller Clientlauf (413 OK), Hilfeziele (146 Einstiege), drei zusätzliche Logikprüfungen mit neuen Startwerten (39.000 Zufallsschritte, 1.574 Speicherstände, 0 Befunde) und die zehn Altspielstände liefen auf `f3b6d6ce` grün. Danach folgten auf dieselbe Weise die PRs 155 bis 167, 171, 176 und 197 bis `7282f631`. Die folgenden Stellen fand die Durchsicht. Was eine Kernprobe schon bestätigt oder widerlegt hat, steht am Eintrag. Alle übrigen sind **noch nicht mit einer Probe bestätigt**. Vor einer Korrektur zuerst mit einer Kernprobe nachstellen.
