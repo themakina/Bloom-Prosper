@@ -2015,12 +2015,20 @@
       "supplement": [
         "Kohlpause-Zonenfenster-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb",
+      "results": "dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e",
+      "supplement": [
+        "Bodenarten-Weltmenue-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb",
-  "results": "dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e",
+  "code": "f1e9d544df65717adf002c66c34fb3f063deb2e0e40555a3524fecbc4bceb650",
+  "results": "1b6b10dd7cedcfec4b401b42499d5095b8919c9de1a7ef45b98b0681f03178d8",
   "supplement": [
-    "Bodenarten-Weltmenue-Linux.txt"
+    "Kohlpause-Saatplan-Linux.txt"
   ]
 }

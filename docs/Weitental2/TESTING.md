@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kohlpause im Saatplan
+
+[Spielcode f1e9d544df65](https://github.com/themakina/Bloom-Prosper/commit/f1e9d544df65717adf002c66c34fb3f063deb2e0e40555a3524fecbc4bceb650) · [Prüfstand 1b6b10dd7ced](https://github.com/themakina/Bloom-Prosper/commit/1b6b10dd7cedcfec4b401b42499d5095b8919c9de1a7ef45b98b0681f03178d8) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Saatplan-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Saatplan-Linux.txt 'Kohlpause im Saatplan: Der gemerkte Saatplan nennt Kohl auf einem Beet in laufender Kohlpause vor der Freigabe, Aussaat freigeben nennt die Warnung beim Zeigen, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt von BP-040.04: Der gemerkte Saatplan aus **Bedarf & Einkauf** nannte die Kohlpause nicht.
+
+- **Kern.** `OK KOHLPAUSE IM SAATPLAN` merkt Brokkoli für ein Beet, das Romanesco gerade geräumt hat. `Valley.SowingPause` nennt „Kohlpause noch 28 Tage, Brokkoli verliert eine Gütestufe · Beet … ohne Pause“, mit derselben Regel wie Beetfenster und Zonenfenster. Radieschen, Salat und das Beet ohne Pause bleiben ohne Warnung. Die Warnung übersteht das Laden, nach einer anderen Aussaat auf dem Bereich entfällt sie.
+- **Fenster.** `OK KOHLPAUSE IM SPIEL` öffnet den Saatplan über **Zum Saatplan** erst mit Radieschen, dann mit Brokkoli. Mit Brokkoli steht die Warnung in Rostrot über den Bodenzeilen, **Aussaat freigeben** nennt sie beim Zeigen zuerst und rückt mit allen Schaltflächen darunter tiefer. Die Bedienregeln finden keine Überlagerung. **Saatplan verwerfen** entfernt den Merkzettel wieder.
+- **Gegenproben.** Liefert `SowingPause` keine Warnung, scheitern der Kern an „Warnung im Saatplan“ und der Client an „Warnung im Saatplan“. Rücken die Schaltflächen nicht nach unten, scheitert der Client an der Lage der Freigabe.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1344 OK-Zeilen. Gegenüber Bodenarten-Weltmenue-Linux kommt die neue Kernprobe `OK KOHLPAUSE IM SAATPLAN` hinzu, erweitert ist `OK KOHLPAUSE IM SPIEL`, die Dezimalprobe zählt eine Methode mehr (`Valley.SowingPause`), sonst weichen nur gemessene Zeiten ab.
+
 ## Bodenarten aus dem Weltmenü eines Sandbeets
 
 [Spielcode 8995be44cd5e](https://github.com/themakina/Bloom-Prosper/commit/8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb) · [Prüfstand dc10b57802b2](https://github.com/themakina/Bloom-Prosper/commit/dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e) · [Vollständiger Prüflauf unter Linux](Tests31/Bodenarten-Weltmenue-Linux.txt)

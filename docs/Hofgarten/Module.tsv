@@ -304,7 +304,7 @@ native/Tal/SeatPanel.cs	Client	BP-021 BP-080 BP-101 BP-014 BP-017	10	–
 native/Tal/SeedBankWindow.cs	Client	BP-038 BP-032 BP-094	30	–
 native/Tal/SeedDensity.cs	Client	BP-031	5	–
 native/Tal/SeedInput.cs	Client	BP-006 BP-011 BP-110	3	–
-native/Tal/SeedShopping.cs	Client	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	29	–
+native/Tal/SeedShopping.cs	Client	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091 BP-111	31	–
 native/Tal/SettlementPanel.cs	Client	BP-058 BP-106 BP-100 BP-081 BP-084	17	–
 native/Tal/ShedFittings.cs	Client	BP-021 BP-068	6	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-031 BP-106 BP-066	38	–
@@ -584,7 +584,7 @@ native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SaveTakeover.cs	Kern	BP-111 BP-025	1	–
 native/TalCore/SeasonNews.cs	Kern	BP-103 BP-137 BP-087 BP-065 BP-066	9	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
-native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	37	–
+native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	38	–
 native/TalCore/SeedSoil.cs	Kern	BP-103 BP-032 BP-036 BP-040	31	–
 native/TalCore/Settlement.cs	Kern	BP-058 BP-065 BP-110	16	–
 native/TalCore/Shapes.cs	Kern	BP-030	17	–
@@ -729,7 +729,7 @@ native/TalTests/ReasoningTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP
 native/TalTests/ReleaseSaveTests.cs	Kerntest	BP-111 BP-025	4	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	8	–
 native/TalTests/RivalTests.cs	Kerntest	BP-086 BP-066	11	–
-native/TalTests/RotationTests.cs	Kerntest	BP-040 BP-035 BP-036 BP-091	13	–
+native/TalTests/RotationTests.cs	Kerntest	BP-040 BP-035 BP-036 BP-091	14	–
 native/TalTests/RouteTrials.cs	Kerntest	BP-060 BP-061	11	–
 native/TalTests/RuleTests.cs	Kerntest	BP-079 BP-066	22	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–

@@ -1182,6 +1182,7 @@ kohlpause|Core/CropRotation.cs|TalTests/RotationTests.cs|Kohlpausekern|OK KOHLPA
 kohlpausespiel|TalCore/BedCauses.cs|Tal/RotationChecks.cs|Kohlpausespiel|OK KOHLPAUSE IM SPIEL ·|RotationChecks
 kohlpauseumbau|TalCore/BedSections.cs|TalTests/RotationTests.cs|Kohlpauseumbaukern|OK KOHLPAUSE BEIM BEETUMBAU ·|Rework
 kohlpausezone|TalCore/Zone.cs|TalTests/RotationTests.cs|Kohlpausezonenkern|OK KOHLPAUSE IN DER ZONE ·|ZoneSow
+kohlpausesaatplan|TalCore/SeedDemand.cs|TalTests/RotationTests.cs|Kohlpausesaatplankern|OK KOHLPAUSE IM SAATPLAN ·|SeedPlan
 gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TAL ·|Run
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
 dorfleben31|TalCore/VillageEvents.cs|TalTests/VillageEventTests.cs|Dorflebenkern|OK DORFLEBEN ·|Run
