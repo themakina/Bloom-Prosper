@@ -197,6 +197,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     internal static double ForayLength(TaskOrder j)=>Outskirts.Place(j.K) is {} p?p.Minutes/ClockRate:  // ↳ Hin, vor Ort und zurück.
         Tract.FromKey(j.K) is {} t?Countryside.Minutes(t,j.Goal)/ClockRate:1;  // ↳ Gebiet der Landkarte: Gehzeit ab dem Ausgang am Hofrand (BP-012.01).
 
+    // Fische je Tag auf der Tageskarte: drei, mit dem eingeweihten Steg am Talbach (BP-088.05) einer mehr.
+    public int FishLimit=>Outskirts.DailyFish+ProjectEffect("fisch");  // ↳ Ohne Dorfleben immer drei.
     // Fester Wurf zu Tag, Ort und Ware aus dem Startwert. Kein Zufallszug des Hofs.
     uint WildRoll(int good,int salt)=>Mix(Mix(S.Seed,F.Day*131+good*17+5003),salt);  // ↳ Gleich bei Vorschau, Laden und Abrechnung.
     // Funde eines Gangs an diesem Ort, heute und bei diesem Wetter. Platz im Lager begrenzt erst die Abrechnung.
@@ -208,7 +210,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
             int n=g.Least+(int)(WildRoll(i,1)%(uint)(g.Most-g.Least+1));  // ↳ Menge innerhalb der Spanne.
             if(g.Key=="marone"&&F.Weather is "rain" or "mist")n++;  // ↳ Nach Regen und bei Nebel stehen mehr Pilze.
             if(g.Key=="barsch"&&season==3)n--;  // ↳ Im kalten Wasser beißt der Barsch seltener.
-            if(place==Outskirts.Brook)n=Math.Min(n,Outskirts.DailyFish-fish);  // ↳ Höchstens drei Fische auf die Tageskarte.
+            if(place==Outskirts.Brook)n=Math.Min(n,FishLimit-fish);  // ↳ Höchstens drei Fische auf die Tageskarte, mit dem Steg vier.
             n=Math.Clamp(n,0,WildLeft(g));  // ↳ Nicht mehr als der Vorrat der Jahreszeit.
             if(n==0)continue;  // ↳ Heute nichts von dieser Ware.
             uint r=WildRoll(i,2)%1000;int q=r<150?2:r<700?1:0;  // ↳ Premium zu 15 %, A zu 55 %, B zu 30 %.
@@ -224,7 +226,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
             int left=WildLeft(g),low=g.Least-(g.Key=="barsch"&&season==3?1:0),high=g.Most+(g.Key=="marone"&&F.Weather is "rain" or "mist"?1:0);  // ↳ Dieselben Zu- und Abschläge wie beim Fund.
             least+=Math.Clamp(low,0,left);most+=Math.Clamp(high,0,left);  // ↳ Höchstens der Vorrat.
         }  // ↳ Ende von Schleife über Outskirts.At
-        if(place==Outskirts.Brook){least=Math.Min(least,Outskirts.DailyFish);most=Math.Min(most,Outskirts.DailyFish);}  // ↳ Die Tageskarte begrenzt den Fang.
+        if(place==Outskirts.Brook){least=Math.Min(least,FishLimit);most=Math.Min(most,FishLimit);}  // ↳ Die Tageskarte begrenzt den Fang.
         return (least,most);  // ↳ Spanne des Gangs.
     }  // ↳ Ende von ForaySpan
 

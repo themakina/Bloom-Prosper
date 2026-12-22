@@ -108,6 +108,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 t.SpotCount<=Planting.For(Valley.Content.Goods[t.Crop]).On(t.SquareMetres).Plants&&  // ↳ Ermittelt die Höchstzahl vor der Bindung des geladenen Hofkatalogs.
                 s.Diary?.Nature?.Beds.GetValueOrDefault(t.Id)?.Positions?.Count==t.SpotCount,"Punktsaat im Beet");  // ↳ Jeder gesetzte Punkt braucht einen gespeicherten Wurzelort.
         }  // ↳ Anschließend können auch die Pflanzenchroniken sicher geprüft werden.
+        Require(s.Projects==null||s.VillageEdition==2&&Valley.ValidProjects(s.Projects,s.Farm.Day),"Dorfprojekte");  // ↳ Gaben nur mit Dorfleben, in der Folge des Katalogs und in ihren Grenzen; vor Hofchronik und Lohnzetteln, die die Wirkungen lesen (BP-088.05).
         ValidateFarm(f, s, sites);  // ↳ Ruft ValidateFarm auf
 
         var valley = new Valley(s, applyWeather: loading);  // ↳ Initialisiert valley mit ein neues Objekt vom Typ Valley
@@ -295,7 +296,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         TaskOrder? sale = null;  // ↳ Initialisiert sale mit null
         HashSet<Cell> prepared = [];  // ↳ Initialisiert prepared mit []
         // Ansehen sinkt nie, deshalb begrenzt der belegte Rang den Gästeanteil jedes geladenen Lohnzettels (BP-094.13).
-        int guestCeiling = Valley.GuestCeiling(Valley.ProvenRank(v.S));  // ↳ Die Hofchronik ist zu diesem Zeitpunkt schon geprüft.
+        int guestCeiling = Valley.GuestCeiling(Valley.ProvenRank(v.S)) + Valley.ProjectEffect(v.S, "gaeste");  // ↳ Die Hofchronik ist zu diesem Zeitpunkt schon geprüft, die Gästezimmer (BP-088.05) erlauben zehn Punkte mehr.
         for (int i = 0; i < v.S.People.Count; i++)  // ↳ Wiederholt den Schritt, solange i < v.S.People.Count
         {  // ↳ Beginn von Zählschleife
             Agent a = v.S.People[i];  // ↳ Initialisiert a mit v.S.People[i]

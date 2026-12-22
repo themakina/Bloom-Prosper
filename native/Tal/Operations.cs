@@ -320,7 +320,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Paper(){  // ↳ Zeichnet den Talboten mit Ausgabe, Hofrat und Wegen.
         string market=V.MarketLine();  // ↳ Börsenzeile, leer ohne laufende Börse (BP-066.11).
         var village=V.VillageHeadline();  // ↳ Termin im Dorf als Kopf und Ort (BP-088.01), dazu ein bekannter Geburtstag (BP-058.17), leer ohne beides.
-        bool birthday=village.Panel=="friends";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag.
+        bool birthday=village.Panel=="friends",project=village.Panel=="projekt";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag, ohne beides zum Dorfprojekt (BP-088.05).
         string villageLine=village.Head!=""?$"{village.Head} {village.Detail}":"";  // ↳ Die Zeile zum Dorfleben, wie die Ausgabe sie nennt.
         paperLines.Clear();int end=231;  // ↳ Zeilen und Ende der Ausgabe.
         foreach(var line in V.Edition()){  // ↳ Misst jede Meldung vor dem Zeichnen.
@@ -341,8 +341,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(V.MarketLead,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Anlass in einer Zeile, zu lange Texte werden gekürzt.
             }  // ↳ Ende der Börsenzeile
             if(villageLine!=""&&line==villageLine){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
-                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
-                    control:birthday?"Talbote Geburtstag":"Dorfkalender",advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
+                LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):project?()=>OpenProject():()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
+                    control:birthday?"Talbote Geburtstag":project?"Talbote Dorfprojekt":"Dorfkalender",  // ↳ Ziel des Verweises für Proben und Gamepad.
+                    advice:birthday?"Freunde im Dorf mit Plaudern und Geschenken":project?"Vorhaben des Dorfrats mit Gaben vom Hof":"Feste, Markttage und Besuche im Dorf");  // ↳ Ziel des Verweises nennt Fenster und Zweck.
                 T(village.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Ort und Zeiten in einer Zeile.
             }  // ↳ Ende der Zeile zum Dorfleben
             Hint(line,Left,y,Span,Ink,16,20);y+=rows*20+9;  // ↳ Meldung mit ihren gezählten Zeilen, die nächste beginnt darunter.
@@ -401,6 +402,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(n.Kind==BulletinKind.Honour)LinkButton(Left+114,y+68,151,27,n.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14,across:true);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.
             else if(n.Path=="crew")LinkButton(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14,across:true);  // ↳ Personalmeldungen führen ins Fenster Personal.
             else if(n.Path=="events")LinkButton(Left+114,y+68,151,27,"Zum Kalender",()=>{Read();App.Open("events");},size:14,across:true);  // ↳ Dorfleben führt in den Dorfkalender (BP-088.01).
+            else if(n.Path=="projekt")LinkButton(Left+114,y+68,151,27,"Zum Vorhaben",()=>{Read();OpenProject();},size:14,across:true);  // ↳ Dorfprojekte führen ins Fenster „Dorfprojekt“ (BP-088.05).
             else if(n.Path=="friends")LinkButton(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14,across:true);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
             else if(n.Path==RegionHistory.Path)LinkButton(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14,across:true);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03), ↗ hinüber wie die übrigen Wege.
             else if(Valley.NoticeChain(n.Path) is {} chain)LinkButton(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14,across:true);  // ↳ Meldungen einer Wirkungskette führen zu ihrer Kette.

@@ -56,7 +56,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             LinkButton(Left,676,Span,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Talboten.
             return;  // ↳ Mehr gibt es auf diesem Hof nicht.
         }  // ↳ Ende von Bedingung !V.VillageLife
-        T("Heute",Left,238,Span,15,Sub);  // ↳ Überschrift des heutigen Tages.
+        T("Heute",Left,238,Span-140,15,Sub);  // ↳ Überschrift des heutigen Tages, rechts daneben der Weg zum Dorfprojekt.
+        float project=LinkFit("Dorfprojekt",14);  // ↳ Breite des Verweises mit Pfeil.
+        LinkButton(Left+Span-project,219,project,28,"Dorfprojekt",()=>OpenProject(),size:14,control:"Zum Dorfprojekt",  // ↳ Weg zu den Vorhaben des Dorfrats (BP-088.05), rechts über „Zeigen“.
+            advice:V.ProjectNow is {} p?$"{p.Spec.Name}: {(p.Phase=="sammelt"?"Gaben vom Hof gesucht":p.Phase=="baut"?$"Einweihung an Tag {p.Ready}":$"Aufruf an Tag {p.Opens}")}":"Alle Vorhaben des Dorfrats sind eingeweiht.",across:true);  // ↳ Stand des Vorhabens vor dem Klick, ↗ hinüber.
         if(calendarToday is {} e){  // ↳ Heute ist ein Termin.
             T(e.Name,Left,270,Span-118,26,Ink,false,true);  // ↳ Name des Termins.
             var site=V.EventSite(e);  // ↳ Dorfplatz oder Gasthof.
@@ -65,11 +68,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             T($"{e.Spec.Spot}   ·   {EventHours(e.Spec)}{days}{Moved(e)}",Left,300,Span,16,Ink);  // ↳ Ort, Zeiten und eine Verschiebung wegen Regen.
             T(EventOrigin(e),Left,322,Span,14,Fade);  // ↳ Herkunft des Termins.
             string wares=e.Wares.Count==0?"":$" Gefragt {(e.Wares.Count==1?"ist":"sind")} {Valley.WareList(e.Wares)}, Nachfrage {Valley.PushText(e.Spec.Push)}.";  // ↳ Gefragte Waren mit ihrem Schub.
-            Paragraph($"Gäste von auswärts: Die Haushalte verdienen heute Abend {e.Spec.Guests-100} % mehr.{wares}",Left,350,Span,Ink,3,15,20);  // ↳ Wirkung auf Lohn und Nachfrage in höchstens drei Zeilen.
+            Paragraph($"Gäste von auswärts: Die Haushalte verdienen heute Abend {V.EventGuests(e.Spec)-100} % mehr.{wares}",Left,350,Span,Ink,3,15,20);  // ↳ Wirkung auf Lohn und Nachfrage in höchstens drei Zeilen, mit Blumenschmuck und Lichterketten der Dorfprojekte (BP-088.05).
             int minute=(int)F.Minutes;  // ↳ Uhrzeit für die Zeile zu den Gästen.
             string here=minute<e.Spec.Open?$"Die Haushalte kommen ab {e.Spec.Open/60} Uhr.":  // ↳ Vor Beginn.
                 minute>=e.Spec.Close?"Für heute ist Schluss."+(F.Day<e.End?$" Morgen wieder ab {e.Spec.Open/60} Uhr.":""):  // ↳ Nach dem Ende, mehrtägige Termine nennen den nächsten Tag.
-                $"{(F.Weather=="rain"?"Wegen Regen im Gasthof":e.Spec.Place=="inn"?"Am Gasthof":"Auf dem Dorfplatz")}: {calendarGuests} von {V.Buyers.Count()} Haushalten";  // ↳ Wer gerade da ist.
+                $"{(F.Weather!="rain"?e.Spec.Place=="inn"?"Am Gasthof":"Auf dem Dorfplatz":V.Sheltered(e.Spec)?"Unter den Markthütten":"Wegen Regen im Gasthof")}: {calendarGuests} von {V.Buyers.Count()} Haushalten";  // ↳ Wer gerade da ist, bei Regen unter den Markthütten der Dorfprojekte statt im Gasthof (BP-088.05).
             T(here,Left,412,Span,15,Green);  // ↳ Laufende Lage beim Termin.
             T(EventNote(e),Left,432,Span,14,Fade);  // ↳ Schmuck und Stände, die man im Dorf sieht, oder der Anlass der Spielleitung.
         }else{  // ↳ Heute ist kein Termin.

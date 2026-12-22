@@ -17,14 +17,17 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
 
     // Girlanden eines Termins auf dem Dorfplatz: Paare benachbarter Dorflaternen, der Reihe nach entlang der Front des
     // Fachmarkts. Termine am Gasthof und Höfe ohne Dorfleben haben keine.
-    public IReadOnlyList<(Site From,Site To)> EventGarlands(ValleyEventDate e){  // ↳ Laternenpaare von links nach rechts.
-        if(!VillageLife||e.Spec.Place!="square")return [];  // ↳ Nur der Dorfplatz wird geschmückt.
+    public IReadOnlyList<(Site From,Site To)> EventGarlands(ValleyEventDate e)=>  // ↳ Laternenpaare von links nach rechts.
+        !VillageLife||e.Spec.Place!="square"?[]:LanternPairs();  // ↳ Nur der Dorfplatz wird geschmückt.
+    // Paare benachbarter Dorflaternen entlang der Front des Fachmarkts, höchstens 14 Meter auseinander. Girlanden der
+    // Feste und die Lichterketten der Dorfprojekte (BP-088.05) hängen zwischen denselben Laternen.
+    IReadOnlyList<(Site From,Site To)> LanternPairs(){  // ↳ Laternenpaare von links nach rechts.
         var lamps=S.Sites.Where(s=>s.Owner==1&&s.Kind=="lantern").OrderBy(s=>Frame(Centre,s.At).Along).ThenBy(s=>s.Id).ToArray();  // ↳ Dorflaternen nach ihrer Lage an der Front.
         var pairs=new List<(Site,Site)>();  // ↳ Gefundene Paare.
         for(int i=1;i<lamps.Length;i++)  // ↳ Je zwei benachbarte Laternen.
             if(Math.Sqrt(Square(lamps[i].X-lamps[i-1].X)+Square(lamps[i].Z-lamps[i-1].Z))<=14)pairs.Add((lamps[i-1],lamps[i]));  // ↳ Höchstens 14 Meter Spannweite.
         return pairs;  // ↳ Paare für das Bild.
-    }  // ↳ Ende von EventGarlands
+    }  // ↳ Ende von LanternPairs
 
     // Stellplätze eines Termins. Feste bekommen ein Mittelstück in einem Pflanzbeet des Platzes, der Markttag bis zu
     // drei Stände auf Rasen neben einem Weg, der Wanderhändler einen Wagen auf drei Rasenzellen vor dem Gasthof.
@@ -36,7 +39,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
         var blocked=StageBlocked(anchor);  // ↳ Türen und Plätze der Haushalte.
         if(e.Spec.Fixed)return Mast(sites,blocked,EventGarlands(e));  // ↳ Mittelstück eines Festes.
         return e.Key switch{  // ↳ Wählbare Termine nach Art.
-            "markttag"=>Stalls(anchor,sites,blocked,EventGarlands(e)),  // ↳ Marktstände.
+            "markttag"=>ProjectOpened("marktdach")?[]:Stalls(anchor,sites,blocked,EventGarlands(e)),  // ↳ Marktstände, nach dem Dorfprojekt verkaufen die Markthütten an ihrer Stelle (BP-088.05).
             "haendler"=>Wagon(anchor,sites,blocked),  // ↳ Planwagen.
             _=>[]  // ↳ Unbekannte Arten zeigen nichts.
         };  // ↳ Ende der Auswahl

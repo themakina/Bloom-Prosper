@@ -572,6 +572,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         ShowQuarter(v);  // ↳ Das erste Bild und ein Zuzug erweitern das Viertel, sonst bleibt die Geometrie unverändert.
         if(seen!=v.Revision)Refresh(v);  // ↳ Ruft Refresh mit v auf, falls seen!=v.Revision
         ShowFestival(v);  // ↳ Festschmuck des heutigen Termins nach Uhrzeit und Wegenetz (BP-088.01).
+        ShowProjects(v);  // ↳ Bauten der eingeweihten Dorfprojekte, am Markttag mit Ware in den Markthütten (BP-088.05).
         if(!paused){clock+=dt;GrowShoots();}  // ↳ Führt den Zweig aus, wenn !paused
         MoveHatch(v);  // ↳ Ruft MoveHatch mit v auf
         if(intakeHandle is {} valve){  // ↳ Führt den Zweig aus, wenn intakeHandle is {} valve

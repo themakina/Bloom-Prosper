@@ -124,7 +124,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
         foreach(var (key,info) in Explanation.All)  // ↳ Alle Anleitungen aus Wegweiser.psv.
             Must(Ui.HelpRows(info.Steps)<=Hud.HelpStepRows&&Ui.HelpRows(info.Risk)<=Hud.HelpRiskRows,"Anleitung zu lang "+key);  // ↳ Schritte höchstens fünf, Folgen höchstens vier Zeilen.
-        string[] own=["story","events","friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement","farm","karte"];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01), dazu die Betriebsübersicht und zuletzt die Landkarte (BP-012.01). Mischkultur und Bodenarten öffnen nur mit passendem Beet.
+        string[] own=["story","events","projekt","friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement","farm","karte"];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01), dazu die Betriebsübersicht und zuletzt die Landkarte (BP-012.01). Mischkultur und Bodenarten öffnen nur mit passendem Beet.
         static string Window(string key)=>key=="bodenart"?"soil":key;  // ↳ Das Fenster der Bodenarten heißt „soil“, das gleichnamige Thema erklärt die Salzbelastung.
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…

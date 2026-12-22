@@ -136,3 +136,7 @@ milch_3|milch|1000|3|Ziegenhof|1000 Liter Milch gemolken.
 streifzug_1|streifzug|1|1|Aufbruch ins Umland|Der erste Streifzug in Talwald, Talbach oder Talhang.
 streifzug_2|streifzug|25|2|Wanderer im Tal|25 Streifzüge ins Umland.
 streifzug_3|streifzug|100|3|Kenner des Umlands|100 Streifzüge ins Umland.
+dorf_1|dorf|1|2|Helfende Hand|Das erste Dorfprojekt mit Geld und Ware vom Hof eingeweiht.
+dorf_2|dorf|3|3|Mit angepackt|Drei Dorfprojekte mit Geld und Ware vom Hof eingeweiht.
+dorf_3|dorf|5|5|Baumeister im Tal|Fünf Dorfprojekte mit Geld und Ware vom Hof eingeweiht.
+dorf_4|dorf|7|8|Seele des Dorfes|Alle sieben Vorhaben des Dorfrats eingeweiht.
