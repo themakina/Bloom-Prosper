@@ -620,7 +620,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
-            person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Setzt person.Visible auf (a!=v.Helper||v.HelperPresent)&&(a!=v…
+            person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping&&!v.Roaming)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Mira nur im Dienst, die Hofperson nicht im Schlaf und nicht auf dem Streifzug im Umland (BP-093.01), niemand im Haus.
             person.Place(this,person.WorkPosition(v,a));  // ↳ Ruft person.Place auf
             var companion=v.Companion(a);  // ↳ Initialisiert companion mit v.Companion(a)
             // A household in the garden centre looks at its rack, at the till or at the customer ahead.

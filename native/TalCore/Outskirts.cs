@@ -15,6 +15,7 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk,int Work,string Note)  // ↳ Feste Angaben je Ort.
 {  // ↳ Beginn von OutskirtsPlace
     public int Minutes=>2*Walk+Work;  // ↳ Hinweg, Arbeit vor Ort und Rückweg zum Wanderweg.
+    public string There=>(Key==Outskirts.Forest?"im ":"am ")+Short;  // ↳ „im Talwald“, „am Talbach“ für Sätze in Fenster und Meldungen.
 }  // ↳ Ende von OutskirtsPlace
 
 // Eine Ware aus dem Umland: Ort, Jahreszeiten, Grundpreis, Frist in Tagen, Menge je Gang, Vorrat je Jahreszeit und die
@@ -100,6 +101,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     public bool VisitedToday(string place)=>S.Outskirts?.Visited.GetValueOrDefault(place)==F.Day;  // ↳ Ein Gang je Ort und Tag.
     // Die Hofperson ist draußen im Umland: Sie steht am Wanderweg und arbeitet am Streifzug.
     public bool Roaming=>Player.Jobs.Count>0&&Player.Jobs[0].Tool==Outskirts.Tool&&Player.At==Player.Jobs[0].Goal&&Player.Next==null;  // ↳ Die Darstellung blendet die Figur dann aus.
+    // Spielminute, zu der die Hofperson unterwegs zurück am Wanderweg ist, mit ihrem heutigen Arbeitstempo. Sonst null.
+    public int? ForayBack=>Roaming?(int)Math.Ceiling(F.Minutes+Math.Max(0,Length(Player.Jobs[0])-Player.Work)*ClockRate/Math.Max(.05,Rate(Player,Player.Jobs[0]))):null;  // ↳ Für das Fenster „Umland“.
 
     // Randfelder des Grundstücksrasters. Nur dort beginnt der Wanderweg.
     static bool Rim(Cell c)=>c.Inside&&(c.X==-Cell.Half||c.X==Cell.Half-1||c.Z==-Cell.Half||c.Z==Cell.Half-1);  // ↳ Äußerster Ring der Karte.
@@ -168,7 +171,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         string finds=string.Join(", ",Outskirts.At(place,F.Season).Where(g=>WildLeft(g)>0).Select(g=>g.Name));  // ↳ Was es heute dort geben kann.
         string problem=  // ↳ Erster zutreffender Sperrgrund.
             FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Ohne Hof kein Streifzug.
-            VisitedToday(place)?$"Heute warst du schon am {spot.Short}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.
+            VisitedToday(place)?$"Heute warst du schon {spot.There}. Morgen wieder.":  // ↳ Ein Gang je Ort und Tag.
             brook&&!Waters.Rod?"Kaufe zuerst eine Angel. Es gibt sie am Teich oder am Dorfsee.":  // ↳ Ohne Angel kein Fang.
             most==0?(brook?"Am Talbach beißt in dieser Jahreszeit nichts mehr. Ab der nächsten Jahreszeit wieder.":  // ↳ Vorrat der Fische erschöpft.
                 $"Im {spot.Short} ist in dieser Jahreszeit nichts mehr zu finden. Ab der nächsten Jahreszeit wächst Neues."):  // ↳ Vorrat des Waldes erschöpft.
@@ -197,7 +200,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         var spot=Outskirts.Place(j.K);  // ↳ Ort des Gangs.
         if(spot==null||Player.At!=j.Goal)return No("Wanderweg nicht erreicht.");  // ↳ Nur die eigene Figur am Wanderweg.
         bool brook=spot.Key==Outskirts.Brook;decimal cost=brook?Outskirts.Ticket:0;  // ↳ Tageskarte nur am Bach.
-        if(VisitedToday(spot.Key))return No($"Heute warst du schon am {spot.Short}.");  // ↳ Doppelte Gänge zählen nicht.
+        if(VisitedToday(spot.Key))return No($"Heute warst du schon {spot.There}.");  // ↳ Doppelte Gänge zählen nicht.
         if(brook&&!Waters.Rod)return No("Ohne Angel kein Fang am Talbach.");  // ↳ Die Angel gehört zum Hof.
         if(cost>F.Money)return No($"Für die Tageskarte fehlen {Euro.Show(cost-F.Money)}.");  // ↳ Kein Fang ohne Karte.
         if(!Euro.Valid(F.Log.Cost+cost))return No("Heutiger Buchungsrahmen ausgeschöpft.");  // ↳ Wie bei jeder Buchung.

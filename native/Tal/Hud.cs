@@ -88,6 +88,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     }  // ↳ Ende von Card
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
+        if(Outskirts.IsGood(key)||key is Outskirts.Forest or Outskirts.Brook){WildIcon(key,x,y,size);return;}  // ↳ Funde aus dem Umland und seine Orte sind gezeichnet, siehe OutskirtsPanel.cs.
         if(key=="hive"||Apiary.IsGood(key)){BeeIcon(key,x,y,size);return;}  // ↳ Bienenstand, Honig, Wachs und Kerzen sind gezeichnet, siehe ApiaryWindow.cs.
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
@@ -305,6 +306,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "rivals":RivalBoard();break;  // ↳ Nachbarhöfe am Markt mit Feldern, Kassen und Preiswirkung (BP-086.02).
             case "rain":RainPanel();break;  // ↳ Regenmesser und Regenschatten am Hof (BP-103.14).
             case "hose":HosePanel();break;  // ↳ Schlauchwagen am Brunnen (BP-042.09).
+            case "umland":OutskirtsPanel();break;  // ↳ Streifzug in Talwald und Talbach (BP-093.01).
             case "soil":SoilPanel();break;  // ↳ Bodenarten und Bentonit (BP-040.07).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
