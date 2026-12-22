@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Heu aus der eigenen Mahd
+
+[Spielcode b4f7ebe4abf4](https://github.com/themakina/Bloom-Prosper/commit/b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069) · [Prüfstand 85fb547867ce](https://github.com/themakina/Bloom-Prosper/commit/85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94) · [Vollständiger Prüflauf unter Linux](Tests31/Heumahd-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Heumahd-Linux.txt 'Heu aus der eigenen Mahd (BP-052.05): Mit Offenstall kommt gemähtes Gras an Tagen ohne Regen und Schnee als Heu auf den Heuboden, 5,2 kg von neun vollen Wiesenmetern, Regen und voller Heuboden lassen Mulch, Standort, Pinsel und Mährechteck nennen die Menge, höchstens 256 Heupartien, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-052.05 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Wertungen für Tiere und Umland](#wertungen-für-tiere-und-umland). Er hat 1377 OK-Zeilen, drei mehr als der Lauf davor mit 1374. Neu sind `OK HEU AUS DER MAHD`, `OK HEU AUS DER MAHD IM PREISSCHUTZ` und `OK HEU AUS DER MAHD IM SPIEL`. Die übrigen Proben bleiben grün, der Preisschutz zählt 471 statt 462 Vorschauen, 102 statt 100 Entscheidungen und 124 statt 122 Kauf- und Rückkaufwege.
+
+- **Heu aus der Mahd.** `OK HEU AUS DER MAHD` mäht auf einem Hof mit Offenstall an einem sonnigen Tag neun volle Wiesenmeter über den regulären Auftrag. 5,2 kg Heu kommen als Partie mit der Herkunft Mahd auf den Heuboden, das Gras im Heu fehlt dem Mulch. Bei Regen und auf vollem Heuboden bleibt das Schnittgut liegen, bei knappem Platz der Rest. Ein Hof ohne Offenstall mäht mit altem Wortlaut und alter Mulchregel. 300 Partien im Wechsel von Kauf und Mahd ergeben 256 Partien in einem gültigen Spielstand.
+- **Preisschutz.** `OK HEU AUS DER MAHD IM PREISSCHUTZ` prüft drei Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach dem Laden gleich und genau die angekündigte Menge ohne Geld und Ware, an einem Regentag kein Heu.
+- **Bedienung.** `OK HEU AUS DER MAHD IM SPIEL` prüft die Vorschau am Standort der Vegetationskarte in einer Zeile, öffnet über Mehr → Rasen mähen das Mährechteck und findet nach der Rückmeldung mit etwa 5,2 kg Heu dieselbe Menge auf dem Heuboden, ohne Befund der Bedienregeln.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 20 mit Räucherkammer, Landkarte, Tierwertungen und F1 in vierzehn Fenstern
 
 [Spielcode 41b18e49fd97](https://github.com/themakina/Bloom-Prosper/commit/41b18e49fd97d8c78e7a75e1a435c826c498933fe83b6128b772c5f349823878) · [Prüfstand f94908fcf71b](https://github.com/themakina/Bloom-Prosper/commit/f94908fcf71b255f072e016b55c3c431a57e6e7bc140ec7cb95e3d699184ced8) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung20-Linux.txt)
