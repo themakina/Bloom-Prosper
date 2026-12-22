@@ -797,6 +797,7 @@ PROBE_TYPES.update(Imkereikern="Kern", Imkereispiel="Spiel")  # ↳ Trennt Volk,
 EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht, Ernte mit Glaskosten, geteilte Tracht, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern", Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Sammlung4-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
+LOG.update(Klangkern="Wildnisklang-Linux", Klangspiel="Wildnisklang-Linux")  # ↳ Wald, Bach und Tierstimmen am Hofrand und die Musik im Wechsel kamen mit dem Lauf Wildnisklang dazu (BP-104.06, BP-104.01).
 
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.

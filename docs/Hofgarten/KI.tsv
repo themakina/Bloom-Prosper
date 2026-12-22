@@ -323,6 +323,7 @@ BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience
 BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.06	Wildnis am Hofrand: Wald, Auensee und Talbach	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
 BP-106.01	Sechs Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
