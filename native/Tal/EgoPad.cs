@@ -5,7 +5,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Gamepad in Hofansicht und Ego-Ansicht (BP-100.08). In der Hofansicht schiebt der linke Stick die Kamera wie W, A, S
 // und D, der rechte dreht und neigt wie das Ziehen mit der Maus, die Trigger zoomen. In der Ego-Ansicht geht der linke
 // Stick, der rechte lenkt den Blick. A und X wirken ohne offenes Fenster am Fadenkreuz in der Bildmitte, das erscheint,
-// sobald das Gamepad benutzt wird. Y wechselt die Ansicht, Zurück führt zum Hof, beides über dieselben Befehle wie die Tasten.
+// sobald das Gamepad benutzt wird. Neben dem Seitenfenster eines Werkzeugs klickt A dort ebenfalls, gehalten zieht es wie
+// die Maustaste, während die Sticks die Kamera weiterbewegen. LB dreht wie R, RB bestätigt wie Enter (Navigation.PadKey).
+// Y wechselt die Ansicht, Zurück führt zum Hof, beides über dieselben Befehle wie die Tasten.
 public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamepads
 {  // ↳ Beginn von Main
     const float PadDead=.22f;  // ↳ Totzone der Sticks: Kleine Ruhewerte abgenutzter Sticks bewegen nichts.
@@ -17,8 +19,25 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
 
     // Ohne Mausblick zielt das Gamepad auf die Bildmitte: Sticks, Trigger, A und X schalten Fadenkreuz und Zeigerauswahl
     // dorthin, in der Hofansicht wie in der Ego-Ansicht. Mausbewegung und Mausklick schalten zurück zum Zeiger.
-    // Mit offenem Fenster oder Menü gilt immer der Zeiger.
-    internal bool PadAim=>padAim&&World!=null&&!EgoLook&&Panel==""&&Ui!=null&&!Ui.HasCursor;  // ↳ Fadenkreuz ohne Mausblick (BP-100.08).
+    // Mit offenem Fenster oder Menü gilt der Zeiger, außer neben dem Seitenfenster eines Werkzeugs bei freier Bildmitte.
+    internal bool PadAim=>padAim&&World!=null&&!EgoLook&&Ui!=null&&!Ui.HasCursor&&PadWorld;  // ↳ Fadenkreuz ohne Mausblick (BP-100.08), auch neben Beeten, Saatgut, Gießen und Bauen.
+
+    // Werkzeuge mit eigenem Seitenfenster wie Beete, Saatgut, Gießen, Bauen, Gelände, Zonen und Land nehmen wie mit der
+    // Maus Klicks in die Welt an, solange ihr Fenster die Bildmitte frei lässt. Jedes andere Fenster und das Weltmenü
+    // bedienen die Knöpfe wie bisher. Open setzt das Werkzeug bei allen übrigen Fenstern auf „look“ zurück.
+    internal bool PadWorld=>Panel==""||Tool!="look"&&Hud.IsSide(Panel)&&!Ui.Covered(EgoCentre);  // ↳ Ohne Fenster wie bisher, sonst nur ein Werkzeug, dessen Fenster die Bildmitte nicht verdeckt.
+
+    // Stelle, auf die Umrandung, Vorschau und Fensterprüfung zielen: im Mausblick und beim Zielen mit dem Gamepad die
+    // Bildmitte, sonst der Mauszeiger.
+    internal Vector2 AimPoint=>EgoLook||PadAim?EgoCentre:GetViewport().GetMousePosition();  // ↳ Ein Zielpunkt für Hover, ShowPlan und die Prüfung auf ein Fenster darüber.
+
+    // Ein mit A begonnener Weltgriff. Solange A gehalten wird, nehmen Kamera und Ego-Ansicht die Sticks weiter an und der
+    // Griff folgt dem Fadenkreuz, so zieht das Gamepad Beete, Flächen und Wege wie die gehaltene Maustaste.
+    internal bool PadStroke=>pressWorld&&padHeld.Contains(JoyButton.A);  // ↳ Der laufende Griff begann mit A, das noch nicht losgelassen ist.
+
+    // Je Bild während eines Gamepadgriffs dieselbe Spur wie bei einer Mausbewegung, nur an der Bildmitte. Ein Fenster
+    // über der Bildmitte unterbricht den Strich wie bei der Maus.
+    internal void PadFollow(){if(PadStroke)TrackPointer(EgoCentre);}  // ↳ Ohne Mausmeldung tastet die Bildmitte die Welt unter der bewegten Kamera ab.
 
     // Stärkste Auslenkung eines Sticks über alle verbundenen Gamepads. Ohne gemeldetes Gamepad gilt Gerät 0.
     static Vector2 PadStick(JoyAxis x,JoyAxis y){  // ↳ Liefert die Auslenkung nach der Totzone, höchstens 1.
@@ -76,12 +95,13 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
 
     // Knöpfe ohne offenes Fenster: A wirkt wie ein Linksklick, X wie ein Rechtsklick am Fadenkreuz. In der Hofansicht gilt A
     // erst nach Sticks oder Triggern als Klick, vorher wählt es wie bisher die Leiste. X öffnet die Handgriffe immer.
+    // Im Seitenfenster eines Werkzeugs klickt A ebenso am Fadenkreuz und zieht gehalten, X bleibt dort ohne Wirkung.
     // Das Loslassen folgt immer dem Drücken, auch wenn sich inzwischen ein Fenster oder das Weltmenü geöffnet hat.
     readonly HashSet<JoyButton> padHeld=[];  // ↳ Knöpfe, deren Drücken als Mausklick weitergegeben wurde.
     bool EgoPadButton(InputEvent e){  // ↳ Wird vor der Menüsteuerung der Knöpfe gefragt.
         if(e is InputEventMouseMotion{Relative:var moved}&&moved!=Vector2.Zero||e is InputEventMouseButton mouse&&mouse!=padClick)padAim=false;  // ↳ Wer die Maus bewegt oder klickt, zielt wieder mit dem Zeiger.
         if(e is not InputEventJoypadButton pad||pad.ButtonIndex is not (JoyButton.A or JoyButton.X))return false;  // ↳ Nur A und X.
-        if(pad.Pressed&&(World==null||Panel!=""||Ui.HasCursor||Ui.Editing||V.Resting||Photo))return false;  // ↳ Mit Fenster oder Menü bedienen die Knöpfe wie bisher die Menüs.
+        if(pad.Pressed&&(World==null||Ui.HasCursor||Ui.Editing||V.Resting||Photo||(pad.ButtonIndex==JoyButton.X?Panel!="":!PadWorld)))return false;  // ↳ Mit Fenster oder Menü bedienen die Knöpfe wie bisher die Menüs, A klickt auch neben dem Seitenfenster eines Werkzeugs.
         if(pad.Pressed&&pad.ButtonIndex==JoyButton.A&&!World.Ego&&!padAim)return false;  // ↳ In der Hofansicht ohne Fadenkreuz wählt A die Leiste.
         if(!pad.Pressed&&!padHeld.Remove(pad.ButtonIndex))return false;  // ↳ Loslassen nur nach einem weitergegebenen Drücken.
         if(pad.Pressed&&!padHeld.Add(pad.ButtonIndex))return true;  // ↳ Ein wiederholtes Drücken ohne Loslassen zählt nicht doppelt.

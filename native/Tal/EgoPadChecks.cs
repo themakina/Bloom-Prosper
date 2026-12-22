@@ -135,7 +135,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Gamepad
         // Gamepadseite in der Tastenübersicht: Belegung, Stick-Tempo am Regler, im Fensterprofil gespeichert, Standardtempo.
         Ui.OpenKeys();yield return 0;yield return 0;  // ↳ F4 → Alle Tasten.
         Hit("Gamepad");yield return 0;yield return 0;  // ↳ Verweis im Fensterkopf.
-        Must(Ui.PadView&&Ui.ShowsField("pad-rate")&&Hud.PadRows.Length==9,"Gamepadseite mit Belegung und Stick-Tempo");  // ↳ Neun Zeilen und der Regler.
+        Must(Ui.PadView&&Ui.ShowsField("pad-rate")&&Hud.PadRows.Length==11,"Gamepadseite mit Belegung und Stick-Tempo");  // ↳ Elf Zeilen mit „A halten“ und RB, darunter der Regler.
         Ui.Widget<HSlider>("pad-rate").Value=150;yield return 0;  // ↳ Regler auf 150 Prozent.
         Must(Desk.PadRate==150,$"Stick-Tempo am Regler, {Desk.PadRate} Prozent");  // ↳ Gilt sofort.
         Hit("Tasten schließen");yield return 0;GetDesk(DeskSlot);  // ↳ Schließen speichert das Fensterprofil, danach neu laden.
@@ -150,7 +150,56 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Gamepad
         var high=new Desk{PadRate=999};high.Clamp();var low=new Desk{PadRate=5};low.Clamp();  // ↳ Werte außerhalb des Reglers.
         var older=System.Text.Json.JsonSerializer.Deserialize<Desk>("{\"Travel\":120}")!;older.Clamp();  // ↳ Profil von vor dem Stick-Tempo.
         Must(high.PadRate==Desk.PadFast&&low.PadRate==Desk.PadSlow&&older.PadRate==100,"Stick-Tempo begrenzt, ältere Profile mit 100 Prozent");  // ↳ Laden bleibt sicher.
+        // Werkzeug mit Seitenfenster nur mit dem Gamepad: Start und Steuerkreuz wählen „Beete“, der Stick zeigt das Fadenkreuz
+        // neben dem Fenster, gehaltenes A malt mit der bewegten Kamera, RB legt das Beet an, B verwirft einen neuen Entwurf.
+        phase="Egopad Beetwerkzeug";LoadWorld(Valley.Create(263));yield return 0;w=World;  // ↳ Eigener Name in Fehlermeldungen, frische Wiese ohne Aufträge für das Beet.
+        Open("");Paused=false;Rest();Mouse();  // ↳ Ohne Fenster und ohne Fadenkreuz beginnen.
+        w.Focus(new(2.2f,0,3.05f),15);w.Pitch=1.23f;w.Yaw=0;w.Camera(V,h,true);yield return 0;  // ↳ Dieselbe freie Wiese wie die Probe der freien Beetkontur.
+        decimal purse=V.F.Money;  // ↳ Ein ebenerdiges Beet kostet nur Handarbeit.
+        Pad(JoyButton.Start,true);Pad(JoyButton.Start,false);yield return 0;  // ↳ Start wählt die Leiste.
+        int presses=0;  // ↳ Zählt die Schritte mit dem Steuerkreuz.
+        for(;presses<200&&Ui.HasCursor&&Ui.FocusLabel!="Beete";presses++){Pad(JoyButton.DpadDown,true);Pad(JoyButton.DpadDown,false);yield return 0;}  // ↳ Mit dem Steuerkreuz bis „Beete“.
+        Must(Ui.FocusLabel=="Beete",$"Start und Steuerkreuz erreichen „Beete“, gewählt ist „{Ui.FocusLabel}“");  // ↳ Dieselbe Schaltfläche wie mit der Maus.
+        Pad(JoyButton.A,true);Pad(JoyButton.A,false);yield return 0;yield return 0;  // ↳ A bestätigt die gewählte Schaltfläche.
+        Must(Panel=="garden"&&Tool=="hoe"&&InkBed&&!Ui.HasCursor&&!PadAim,$"A öffnet das Beetwerkzeug noch ohne Fadenkreuz, offen ist „{Panel}“");  // ↳ Wie „Beete“ mit der Maus.
+        Stick(JoyAxis.LeftX,.6f);Look();Rest();yield return 0;  // ↳ Kurz mit dem Stick zielen.
+        Must(PadAim&&Ui.CrosshairShown&&!Ui.Covered(EgoCentre),"Neben dem Beetfenster zeigt der Stick das Fadenkreuz");  // ↳ Die Bildmitte liegt frei.
+        var aimed=w.Target;  // ↳ Kameraziel zu Beginn des Strichs.
+        Pad(JoyButton.A,true);yield return 0;  // ↳ A drücken und halten.
+        Must(PadStroke&&SteerFree&&pressWorld,"Gehaltenes A beginnt am Fadenkreuz einen Strich, die Kamera bleibt beweglich");  // ↳ Anders als beim Ziehen mit der Maus.
+        Stick(JoyAxis.LeftX,.6f);for(int i=0;i<40;i++){Look();PadFollow();yield return 0;}Rest();  // ↳ Halb nach rechts, der Strich folgt der Bildmitte.
+        float drawn=(w.Target-aimed).Length();  // ↳ Weg der Kamera während des Strichs.
+        float stroke=inkSamples.Count<2?0:new Vector2(inkSamples[^1].X-inkSamples[0].X,inkSamples[^1].Z-inkSamples[0].Z).Length()/100;  // ↳ Länge des Strichs in Metern zwischen erstem und letztem Punkt.
+        Must(drawn>1&&Math.Abs(stroke-drawn)<.25f,$"Der Strich folgt dem Fadenkreuz, {stroke:0.00} m Strich bei {drawn:0.00} m Kamerafahrt");  // ↳ Die Bildmitte tastet den Boden unter der bewegten Kamera ab.
+        Pad(JoyButton.A,false);yield return 0;yield return 0;  // ↳ Loslassen beendet den Strich am Fadenkreuz.
+        Must(!pressWorld&&Draft!=null&&BedPreview is {Ready.Count:1,Skipped.Count:0,Painted.Length:1}&&BedPreview.Area>1.6&&Ui.HasAction("Beete anlegen")&&V.F.Money==purse&&!V.Busy,  // ↳ Ein zusammenhängendes Beet, länger als ein einzelner Abdruck.
+            $"Mit A und Stick gemaltes Beet, {stroke:0.0} m Strich, {BedPreview?.Area:0.00} m² · {BedPreview?.Hint}");  // ↳ Nennt bei einer Sperre die Ursache.
+        double painted=BedPreview!.Area;  // ↳ Fläche vor der Bestätigung.
+        Pad(JoyButton.RightShoulder,true);Pad(JoyButton.RightShoulder,false);yield return 0;  // ↳ RB wie Enter.
+        Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0].Form is {Style:PlotStyle.InkBed} dug&&Math.Abs(dug.Area-painted)<.0001&&V.F.Money==purse,"RB legt das gemalte Beet an wie Enter");  // ↳ Derselbe Auftrag wie „Beete anlegen“.
+        Stick(JoyAxis.LeftY,1);for(int i=0;i<30;i++)Look();Rest();  // ↳ Ein Stück weiter auf die freie Wiese.
+        Pad(JoyButton.A,true);Stick(JoyAxis.LeftX,-1);for(int i=0;i<20;i++){Look();PadFollow();yield return 0;}Rest();Pad(JoyButton.A,false);yield return 0;  // ↳ Ein zweiter Strich.
+        Must(Draft!=null&&Panel=="garden","Zweiter Strich als Entwurf");  // ↳ Noch nicht bestätigt.
+        Pad(JoyButton.B,true);Pad(JoyButton.B,false);yield return 0;  // ↳ B wie Esc.
+        Must(Draft==null&&Panel=="garden"&&V.Player.Jobs.Count==1&&Note=="Entwurf zurückgenommen.",$"B verwirft den Entwurf, das Beetfenster bleibt offen, Meldung „{Note}“");  // ↳ Der angelegte Auftrag bleibt, die Meldung nennt keine Taste.
+        var tools=new List<string>();  // ↳ Werkzeugfenster, neben denen das Fadenkreuz erscheint.
+        foreach(var (tool,label) in new[]{("sow","Saatgut"),("water","Gießen"),("build","Bauen")}){  // ↳ Saatgut, Gießen und Bauen wie die Beete.
+            SwitchTool(tool);yield return 0;yield return 0;Stick(JoyAxis.LeftX,.6f);Look();Rest();  // ↳ Werkzeug wählen und kurz zielen.
+            Must(PadAim&&Ui.CrosshairShown&&!Ui.Covered(EgoCentre),$"Neben dem Fenster „{Panel}“ zeigt der Stick das Fadenkreuz");  // ↳ Das Fenster lässt die Bildmitte frei.
+            if(tool=="build"){  // ↳ Beim Bauen dreht LB den Entwurf wie R.
+                int turn=PlanTurn;Pad(JoyButton.LeftShoulder,true);Pad(JoyButton.LeftShoulder,false);yield return 0;  // ↳ LB drücken und loslassen.
+                Must(PlanTurn==(turn+1)%4&&Panel=="build","LB dreht den Bauentwurf wie R");  // ↳ Eine Vierteldrehung, das Bauen bleibt offen.
+            }  // ↳ Ende der Drehprobe.
+            tools.Add(label);  // ↳ Name des Werkzeugs für die Ergebniszeile.
+        }  // ↳ Ende der Werkzeugfenster.
+        // Ein Fenster ohne Werkzeug bedient A wie bisher: Der Stick zeigt dort kein Fadenkreuz, A wählt die Schaltflächen.
+        Open("paper");yield return 0;yield return 0;Stick(JoyAxis.LeftX,.6f);Look();Rest();  // ↳ Talbote neben dem Hof.
+        Must(!PadAim&&!Ui.CrosshairShown,"Neben einem Fenster ohne Werkzeug bleibt der Zeiger");  // ↳ Lesen statt Klicken in die Welt.
+        Pad(JoyButton.A,true);Pad(JoyButton.A,false);yield return 0;  // ↳ A wie bisher.
+        Must(Panel=="paper"&&Ui.HasCursor&&V.Player.Jobs.Count==1,"Neben einem Fenster ohne Werkzeug wählt A die Schaltflächen");  // ↳ Kein Klick in die Welt.
+        for(int i=0;i<3&&(Ui.HasCursor||Panel!="");i++){Pad(JoyButton.B,true);Pad(JoyButton.B,false);yield return 0;}  // ↳ B verlässt Auswahl und Fenster.
+        Must(!Ui.HasCursor&&Panel=="","B schließt den Talboten");  // ↳ Zurück zum Hof.
         Mouse();Must(!PadAim&&!Ui.CrosshairShown,"Mausbewegung schaltet in der Hofansicht zurück zum Zeiger");  // ↳ Die folgenden Proben beginnen mit der Maus.
-        GD.Print($"OK EGOPAD · Hofansicht: linker Stick schiebt wie W {byStick.Length():0.0} m, halber Ausschlag {half:0.00}, rechter Stick dreht {hofTurned:0} Grad und blickt {steeper:0} Grad steiler, RT zoomt auf {zoomed:0.00} und LT zurück, Spielstand unverändert, Fadenkreuz, X öffnet die Handgriffe am Wohnhaus, A wirkt wie ein Linksklick, ohne Fadenkreuz wählt A die Leiste, Y wechselt die Ansicht, Zurück führt zum Hof, Stick-Tempo 200 Prozent dreht {fast:0} Grad, Gamepadseite mit Stick-Tempo im Fensterprofil · Ego-Ansicht: Totzone, linker Stick geht {walked.Length():0} Felder in Blickrichtung und hält beim Loslassen, rechter Stick dreht {turned:0} Grad nach rechts und senkt den Blick um {lowered:0} Grad, Neigen umkehren gilt, Spielstand unverändert, A geht zum Boden am Fadenkreuz, X öffnet dort das Weltmenü, B schließt es, ohne Mausblick zeigen Stick und A das Fadenkreuz, die Maus nimmt es weg");  // ↳ Ergebnis der Probe.
+        GD.Print($"OK EGOPAD · Hofansicht: linker Stick schiebt wie W {byStick.Length():0.0} m, halber Ausschlag {half:0.00}, rechter Stick dreht {hofTurned:0} Grad und blickt {steeper:0} Grad steiler, RT zoomt auf {zoomed:0.00} und LT zurück, Spielstand unverändert, Fadenkreuz, X öffnet die Handgriffe am Wohnhaus, A wirkt wie ein Linksklick, ohne Fadenkreuz wählt A die Leiste, Y wechselt die Ansicht, Zurück führt zum Hof, Stick-Tempo 200 Prozent dreht {fast:0} Grad, Gamepadseite mit Stick-Tempo im Fensterprofil · Ego-Ansicht: Totzone, linker Stick geht {walked.Length():0} Felder in Blickrichtung und hält beim Loslassen, rechter Stick dreht {turned:0} Grad nach rechts und senkt den Blick um {lowered:0} Grad, Neigen umkehren gilt, Spielstand unverändert, A geht zum Boden am Fadenkreuz, X öffnet dort das Weltmenü, B schließt es, ohne Mausblick zeigen Stick und A das Fadenkreuz, die Maus nimmt es weg · Beetwerkzeug: Start und {presses} Schritte mit dem Steuerkreuz bis „Beete“, Fadenkreuz neben dem Fenster, gehaltenes A malt bei {drawn:0.0} m Kamerafahrt einen Strich von {stroke:0.0} m und {painted:0.00} m², RB legt das Beet an, B verwirft einen neuen Entwurf, Fadenkreuz auch neben {string.Join(", ",tools)}, LB dreht den Bauentwurf, neben dem Talboten wählt A die Schaltflächen");  // ↳ Ergebnis der Probe, auch für Werkzeuge mit Seitenfenster.
     }  // ↳ Ende von EgoPadChecks
 }  // ↳ Ende von Main

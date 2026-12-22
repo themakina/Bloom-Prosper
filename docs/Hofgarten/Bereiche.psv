@@ -575,3 +575,7 @@
 100 102|Client|native/Tal|EgoBody
 100 105|Client|native/Tal|EgoPad
 100 105 134|Client|native/Tal|EgoShow
+047 054 063 066 068 071 093 094|Kern|native/TalCore|Smokery
+047 063 066 068|Kerntest|native/TalTests|SmokeryTests
+047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
+047 105|Clienttest|native/Tal|SmokeChecks

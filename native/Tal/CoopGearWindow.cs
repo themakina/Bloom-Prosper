@@ -101,9 +101,9 @@ public partial class Hud  // ↳ Ergänzt Hud um die Ausstattung des Hühnerstal
             float x=876+i*134;int dung=litter?.Dung[i]??0;  // ↳ Legt x und dung an
             bool soaked=i==0&&litter is {Soaked:true},dirty=dung>=Flock.SoilLimit;  // ↳ Nur Feld 1 liegt unter der Tränke
             Box(x,524,128,88,soaked||dirty?new("5a3a26"):Slate,10);  // ↳ Dunkles Feld, bei Nässe oder Schmutz bräunlich
-            T($"Feld {i+1}",x+12,548,104,16,Milk);  // ↳ Ruft T auf
+            T(i==0?"Feld 1 · Tränke":$"Feld {i+1}",x+12,548,104,16,Milk);  // ↳ Feld 1 liegt unter der Tränke.
             T(litter==null?"leer":Measures.Weight(dung)+" Kot",x+12,573,104,15,Sub);  // ↳ Ausscheidungen auf diesem Feld, ruhig abgerundet (BP-105.06)
-            T(i>0?(dirty?"verschmutzt":"trocken"):litter==null?"unter der Tränke":litter.Wet==0?"Tränke · trocken":litter.Wet==1?"Tränke · 1 Nacht nass":$"Tränke · {litter.Wet} Nächte nass",  // ↳ Feld 1 zählt die nassen Nächte
+            T(i>0?(dirty?"verschmutzt":"trocken"):litter==null||litter.Wet==0?"trocken":litter.Wet==1?"1 Nacht nass":$"{litter.Wet} Nächte nass",  // ↳ Feld 1 zählt die nassen Nächte, die Tränke steht im Namen (BP-105.05).
                 x+12,596,110,14,soaked||dirty?Ochre:Sub);  // ↳ Übergibt Lage, Größe und Farbe
         }  // ↳ Ende von Zählschleife
         T($"Mist {Measures.Weight(litter?.Manure??0)}   ·   je Feld 1 kg Stroh",876,640,531,16,Sub);  // ↳ Gesammelter Mist ruhig abgerundet und Strohmenge; Futtermengen bleiben grammgenau.

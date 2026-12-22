@@ -26,6 +26,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     IReadOnlyList<SeatDesign> designs=[];  // ↳ Initialisiert designs mit []
     SeatDesign? seat;  // ↳ Legt seat vom Typ SeatDesign? an
     string seatRequest="",seatHint="";  // ↳ Legt seatRequest, seatHint vom Typ string an
+    (string Hint,int Rows) seatNote=("",0);  // ↳ Zuletzt gezählter Hinweis und seine Zeilen in 18 Punkten.
     void ChangeSeatWish(string text){  // ↳ Definiert die Aktion ChangeSeatWish
         ForgetOpinion();  // ↳ Ruft ForgetOpinion auf
         seatRequest=text;  // ↳ Setzt seatRequest auf text
@@ -96,7 +97,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.52f);  // ↳ Ruft Boundary auf
     }  // ↳ Ende von DrawSeatAccess
     void SeatPanel(){  // ↳ Definiert die Aktion SeatPanel
-        Side("Kostenlose Vorschau","Sitzplatz",657);  // ↳ Ruft Side auf
+        // Ohne Vorschlag stehen die Tasten direkt unter dem Hinweis und das Fenster endet darunter. So bleibt keine leere Fläche (BP-105.05).
+        if(seatNote.Hint!=seatHint)seatNote=(seatHint,seatHint==""?0:Rows(seatHint,Span,18,true).Count);  // ↳ Zählt die Zeilen des Hinweises nur bei neuem Text, nicht in jedem Bild.
+        int note=seat==null?seatNote.Rows:0,pick=note==0?368:402+note*24;  // ↳ Zeilen des Hinweises und Lage der ersten Taste.
+        Side("Kostenlose Vorschau","Sitzplatz",seat==null?pick+12:657);  // ↳ Ohne Vorschlag endet das Fenster 30 Pixel unter „Abbrechen“, mit Vorschlag wie bisher.
         SearchField("seat.wish",Left,223,Span,seatRequest,ChangeSeatWish,  // ↳ Ruft SearchField auf
             "z. B. Schatten bis 55,50 €");  // ↳ Übergibt "z. B. Schatten bis 55,50 €"
         Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true,seat?.Request.Variant??0),enabled:opinionJob==null,  // ↳ Prüft die sichtbare Lage erneut. Erst ein neuer Wunsch beginnt wieder bei Lage eins.
@@ -109,8 +113,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Left,335,Span,16,Fade);  // ↳ Übergibt Left
         if(seat is not {} plan){  // ↳ Führt den Zweig aus, wenn seat is not {} plan
             Hint(seatHint,Left,396,Span,Ink);  // ↳ Ruft Hint auf
-            Button(Left,598,Span,42,"Pflegeleicht vorschlagen",()=>{seatRequest="Pflegeleichter Sitzplatz";SeatSearch(false);});  // ↳ Bietet „Pflegeleicht vorschlagen“ als Aktion an
-            CancelButton(Left,698,Span,42,"Abbrechen",CancelSeats,control:"Entwurf verwerfen");return;  // ↳ Auch bei einem unerfüllbaren Wunsch zum eigenen Bauplatz zurückkehren.
+            Button(Left,pick,Span,42,"Pflegeleicht vorschlagen",()=>{seatRequest="Pflegeleichter Sitzplatz";SeatSearch(false);});  // ↳ Direkt unter dem Hinweis.
+            CancelButton(Left,pick+56,Span,42,"Abbrechen",CancelSeats,control:"Entwurf verwerfen");return;  // ↳ Auch bei einem unerfüllbaren Wunsch zum eigenen Bauplatz zurückkehren.
         }  // ↳ Ende von Bedingung seat is not {} plan
         int i=0;  // ↳ Initialisiert i mit 0
         foreach(var option in designs){  // ↳ Verarbeitet jedes option aus designs
@@ -120,8 +124,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 option==seat,size:16,control:"Sitzplatz "+option.Key);  // ↳ Übergibt option==seat
         }  // ↳ Ende von Schleife über designs
         int page=plan.Request.Variant;  // ↳ Initialisiert page mit plan.Request.Variant
-        PageButton(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);  // ↳ Ruft PageButton auf
-        PageButton(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);  // ↳ Ruft PageButton auf
+        PageButton(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),page>0?null:"Du siehst bereits die erste Lage.",size:16);  // ↳ Auf Lage 1 gesperrt, der Hinweis nennt den Grund (BP-136.01).
+        PageButton(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),page<2?null:"Die Beratung zeigt höchstens drei Lagen.",size:16);  // ↳ Nach Lage 3 gesperrt, ebenfalls mit Grund.
         T($"Lage {page+1}   ·   Zugänge frei   ·   {plan.Metres:0.#} m vom Haus",Left,549,Span,17,Green);  // ↳ Ruft T auf
         T($"Schatten vor Bau {plan.Shade} %   ·   {plan.Request.Budget}",Left,578,Span,16,Fade);  // ↳ Ruft T auf
         T(plan.Material,Left,606,Span,16,Ink);  // ↳ Ruft T auf

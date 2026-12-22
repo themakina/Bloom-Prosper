@@ -73,7 +73,7 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("glas","Einkochküche","Gläser","Glas"),  // ↳ Ergänzt das Feld Tracks
         new("saat","Eigenes Saatgut","Portionen","Portion"),  // ↳ Ergänzt das Feld Tracks
         new("tilgung","Kredit getilgt","€",Money:true),  // ↳ Ergänzt das Feld Tracks
-        new("ausbau","Hofausbau","Anlagen","Anlage",Limit:11),  // ↳ Höchstens elf verschiedene Anlagen, Bienenstand und Offenstall eingeschlossen.
+        new("ausbau","Hofausbau","Anlagen","Anlage",Limit:12),  // ↳ Höchstens zwölf verschiedene Anlagen, Bienenstand, Offenstall und Räucherkammer (BP-047.13) eingeschlossen.
         new("schau","Dorfschau","Medaillen","Medaille"),  // ↳ Ergänzt das Feld Tracks
         new("gold","Goldmedaillen","Goldmedaillen","Goldmedaille"),  // ↳ Ergänzt das Feld Tracks
         new("klassen","Klassen mit Gold","Klassen mit Gold","Klasse mit Gold"),  // ↳ Ergänzt das Feld Tracks
@@ -94,6 +94,12 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("anliegen","Nachbarschaft","Anliegen","Anliegen"),  // ↳ Zählt erfüllte Anliegen aller Kapitel.
         // Entdeckte Orte der Geschichte der Region (BP-093.03). Ein entdeckter Ort bleibt im Buch, die Zahl wächst nur.
         new("region","Heimatkunde","Orte","Ort"),  // ↳ Zählt entdeckte Orte in Talwald, Talbach und Talhang.
+        // Lebenslange Zähler der Tierhaltung und des Umlands (BP-094.16). Sie wachsen nur, auch nach Abgabe der Tiere,
+        // Abbau der Anlage oder einer Pause. Neue Wertungen stehen immer am Ende, so bleiben Seiten und Auswahl gleich.
+        new("honig","Imkerei","Gläser Honig","Glas Honig"),  // ↳ Geerntete Gläser Honig aller Bienenstände (BP-052.01).
+        new("wolle","Schäferei","Portionen Wolle","Portion Wolle"),  // ↳ Geschorene Portionen Schurwolle der Schafe (BP-052.02). Der kurze Name hält „100 / 100 Portionen Wolle“ in der Zielzeile.
+        new("milch","Ziegenhaltung","Liter Milch","Liter Milch"),  // ↳ Gemolkene Liter Ziegenmilch (BP-052.02).
+        new("streifzug","Streifzüge","Streifzüge","Streifzug"),  // ↳ Streifzüge in Talwald, Talbach und Talhang (BP-093.01), auch ohne Fund.
         // Fundstücke aus verlassenen Orten der Landkarte (BP-012.02). Ein Fundstück bleibt im Besitz, die Zahlen wachsen nur.
         new("fund","Fundstücke","Fundstücke","Fundstück"),  // ↳ Zählt gefundene Stücke samt Ausrüstung.
         new("sammlung","Sammlungen","Sammlungen","Sammlung")  // ↳ Vollständige Sammlungen ohne die Ausrüstung, sie bleiben vollständig.
@@ -170,8 +176,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     static decimal Daily(string key,Report r)=>key switch{  // ↳ Daily liefert den passenden Fall für key
         "gewinn"=>r.Profit,"ernte"=>r.Log.Harvest.Values.Sum(),"absatz"=>r.Log.Sales.Values.Sum(),_=>r.Money};  // ↳ Für "gewinn" gilt r.Profit
     // Anlagen der Wertung Hofausbau und des Meisterbriefs: alle planbaren Bauten außer Weg, Zaun und Leuchte, seit dem
-    // 22.12.2026 auch Bienenstand (BP-052.01) und Offenstall (BP-052.02), die neben dem Baumenü geplant werden.
-    internal static bool Facility(string kind)=>kind is "stand" or "shed" or "pump" or "glass" or "apple" or "coop" or "kitchen" or "pond" or "terrace" or "hive" or Pasture.Kind;  // ↳ Elf Arten, jede zählt einmal.
+    // 22.12.2026 auch Bienenstand (BP-052.01), Offenstall (BP-052.02) und Räucherkammer (BP-047.13), die neben dem Baumenü geplant werden.
+    internal static bool Facility(string kind)=>kind is "stand" or "shed" or "pump" or "glass" or "apple" or "coop" or "kitchen" or "pond" or "terrace" or "hive" or Pasture.Kind or Smokery.Kind;  // ↳ Zwölf Arten, jede zählt einmal.
     internal static int YearOf(Farm f,int day)=>(day-1)/(4*f.Options.Length)+1;  // ↳ YearOf liefert (day-1)/(4*f.Options.Length)+1
 
     internal static decimal Measure(State s,string track){  // ↳ Definiert Measure mit Rückgabetyp decimal
@@ -212,6 +218,10 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "kurs"=>s.Staff?.Courses??0,  // ↳ Für "kurs" gilt s.Staff?.Courses oder ersatzweise 0
             "anliegen"=>StoryCatalogue.Fulfilled(s.Chronicle),  // ↳ Erfüllte Anliegen der Talgeschichte, ohne Geschichte 0.
             "region"=>s.Outskirts?.Lore?.Count??0,  // ↳ Entdeckte Orte der Geschichte der Region, vor dem ersten Streifzug 0.
+            "honig"=>s.Apiary?.Jars??0,  // ↳ Insgesamt geerntete Gläser Honig, ohne Bienenstand 0 (BP-094.16).
+            "wolle"=>s.Pasture?.Wool??0,  // ↳ Insgesamt geschorene Portionen Wolle, ohne Offenstall 0.
+            "milch"=>s.Pasture?.Milk??0,  // ↳ Insgesamt gemolkene Liter Ziegenmilch, ohne Offenstall 0.
+            "streifzug"=>s.Outskirts?.Trips??0,  // ↳ Zahl der Streifzüge ins Umland, vor dem ersten 0.
             "fund"=>s.Survey?.Relics?.Count??0,  // ↳ Gefundene Fundstücke, vor dem ersten Fund 0 (BP-012.02).
             "sammlung"=>s.Survey?.Relics is {} owned?Relics.Sets.Count(set=>!set.Gear&&Relics.In(set).All(i=>owned.ContainsKey(i.Key))):0,  // ↳ Vollständige Sammlungen.
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)  // ↳ Für _ gilt throw new InvalidDataException("Unbekannte…

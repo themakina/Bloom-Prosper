@@ -26,7 +26,7 @@ if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
 if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und Rasen ansäen (BP-035.05, 035.18, 035.52, 035.53).
 if(args is ["--maehspur"]){HabitatTests.StrokeTests();return;}  // ↳ Runder Mähpinsel mit Fläche aus Zehntelmetern (BP-046.03).
 if(args is ["--hofpost"]){GuideTests.MarketPost();return;}  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01).
-if(args is ["--fensterhilfe"]){GuideTests.WindowHelp();return;}  // ↳ Hilfethemen von Talgeschichte, Dorfkalender, Freunden, Börse, Nachbarhöfen und Umland (BP-136.01).
+if(args is ["--fensterhilfe"]){GuideTests.WindowHelp();return;}  // ↳ Hilfethemen der Fenster seit 1.6, von der Talgeschichte bis zur Betriebsübersicht (BP-136.01).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();EnterpriseTests.PartialCover();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers sowie die Versicherungserstattung beim Roden nach Teilernte prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
 if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.
@@ -109,6 +109,7 @@ if(args.Contains("--abfuellen")){WorkshopTests.Run();FillingTests.Run();return;}
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
 if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chain")
 if(args.Contains("--imkerei")){ApiaryTests.Run();return;}  // ↳ Kurzlauf der Imkerei mit Bienenstand, Honig und Wachs (BP-052.01).
+if(args.Contains("--raeucherkammer")){SmokeryTests.Run();return;}  // ↳ Kurzlauf der Räucherkammer vom Fang bis zum verkauften Räucherfisch (BP-047.13).
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
 if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
@@ -240,6 +241,7 @@ DispatchTests.Run();  // ↳ Ruft DispatchTests.Run auf
 RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ApiaryTests.Run();  // ↳ Imkerei im vollen Kernlauf direkt nach dem Teich.
+SmokeryTests.Run();  // ↳ Räucherkammer im vollen Kernlauf nach Teich und Imkerei (BP-047.13).
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 SkillTests.Run();  // ↳ Fertigkeiten und Freischaltungen gehören zum Kernlauf.
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf

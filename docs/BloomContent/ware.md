@@ -611,6 +611,50 @@ ware.saurerbarsch · Küchenware · Katalogisiert · Datenstruktur vollständig 
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · saurerbarsch · native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch
 
+<a id="ware.raeucherkarpfen"></a>
+## Räucherkarpfen
+
+ware.raeucherkarpfen · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+13,40 € Grundpreis. Karpfen aus Teich oder Dorfsee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Karpfen](tier.md#tier.carp) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherkarpfen · native/TalTests/SmokeryTests.cs · Räuchern Räucherkarpfen
+
+<a id="ware.raeucherschleie"></a>
+## Räucherschleie
+
+ware.raeucherschleie · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+16,40 € Grundpreis. Schleie aus Teich oder Dorfsee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Schleie](tier.md#tier.tench) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherschleie · native/TalTests/SmokeryTests.cs · Räuchern Räucherschleie
+
+<a id="ware.raeucherforelle"></a>
+## Räucherforelle
+
+ware.raeucherforelle · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+14,40 € Grundpreis. Bachforelle aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Bachforelle](tier.md#tier.forelle) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherforelle · native/TalTests/SmokeryTests.cs · Räuchern Räucherforelle
+
+<a id="ware.raeucherbarsch"></a>
+## Räucherbarsch
+
+ware.raeucherbarsch · Räucherware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+10,40 € Grundpreis. Flussbarsch aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.
+
+**Siehe auch** [Räucherkammer](bau.md#bau.smoke) · [Flussbarsch](tier.md#tier.barsch) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Smokery · raeucherbarsch · native/TalTests/SmokeryTests.cs · Räuchern Räucherbarsch
+
 <a id="ware.chard"></a>
 ## Mangold
 

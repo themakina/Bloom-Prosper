@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
@@ -944,6 +944,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > So hält die Ernte von Wald, Hang und Bach über ihre Jahreszeit hinaus: Bärlauch bleibt drei Tage frisch, als Pesto drei Wochen, Löwenzahn zwei Tage, als Honig zwei Monate, eine Forelle zwei Tage, als Creme aus dem Räucherkasten zehn Tage. Der Tagespreis am Markt schwankt wie bei allen Gläsern mit der Nachfrage. In der Dorfschau zählen die zehn Gläser zum **Eingemachten**. Den sauren Barsch setzt du das ganze Jahr an, die Forellencreme nur im Frühling und Sommer, solange Forellen beißen.
 >
+> **Was zählt in der Hofchronik?** · Jeder Streifzug zählt für die Wertung **Streifzüge**, auch ohne Fund, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
+>
 > **Was erzählt das Tal?** · Auf deinen Streifzügen stößt du auf Spuren der Talgeschichte, etwa ein Flurkreuz am Waldrand, eine Hochwassermarke am Uferfels oder die Reste einer alten Mühle. Elf solche Orte gibt es, je vier im Talwald und am Talbach und drei am Talhang, darunter eine Aussichtsbank von 1902 und ein Hügelgrab. Jeder Streifzug entdeckt höchstens einen davon. Manche zeigen sich schon beim ersten oder zweiten Gang, andere erst nach vielen Streifzügen, und einige nur in bestimmten Jahreszeiten, wenn kein Laub und kein hohes Gras die Sicht nimmt oder der Bach wenig Wasser führt. Gezählt werden alle Streifzüge, egal wohin.
 >
 > Ein Ort bleibt, wo er ist, und gehört weiter seinem Eigentümer, etwa der Gemeinde oder dem Fischereiverein. Du nimmst nichts mit und verkaufst nichts. Die Rückmeldung des Streifzugs nennt den neuen Ort, die Hofpost meldet ihn mit Eigentum und Zustand, und **Zur Geschichte** führt zum Reiter **Geschichte** im Fenster **Streifzug ins Umland**. Dort wählst du einen entdeckten Ort und liest, was er über das Tal erzählt. Noch unentdeckte Orte nennen nur, wo und wann du suchen musst. **Zur Hofchronik** zeigt die Orte als Einträge **Heimatkunde**. Die gleichnamige Wertung der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringt Ansehen: **Spurensuche** für den ersten Ort, **Heimatforschung** für vier, **Ortskundig** für acht und **Chronik des Tals** für alle elf.
@@ -988,6 +990,27 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > Wählst du auf der Karte deinen Hof, das Dorf oder einen Ort am Wanderweg, führt dich **Grundstücke**, **Zum Marktplatz** oder **Zum Umland** dorthin. Land außerhalb des Hofs lässt sich noch nicht kaufen.
 
+## Wie mache ich meinen Fang haltbar?
+
+> **In Entwicklung auf main** · Die Räucherkammer fehlt in Windows 1.6.0.0 noch.
+>
+> Frischer Fisch hält nur bis zum Ende des Folgetags. In einer eigenen **Räucherkammer** wird daraus Räucherfisch, der zehn Tage hält.
+>
+> 1. Öffne **Mehr → Möglichkeiten**, wähle **Fisch räuchern** und dann **Standort planen**. Du kannst auch in der Hofsuche nach **Räucherkammer** suchen. Setze die Kammer auf eine freie Fläche von zwei mal zwei Metern und bestätige mit **Platzieren**. Sie kostet 145,00 €, ihr Fenster öffnet sich gleich.
+> 2. Hole frischen Fisch ins Haus: Karpfen und Schleien vom [Dorfsee](#angeln-und-fische-züchten) oder aus deinem Teich, Bachforellen und Flussbarsche vom [Talbach](#was-finde-ich-im-wald-und-am-bach). Ohne Fisch führt dich das Fenster mit **Zum Dorfsee** oder **Ins Umland** dorthin.
+> 3. Wähle links die Fischart, rechts die Güte und mit dem Regler bis zu sechs Fische. Das Fenster nennt Späne, Ertrag und Marktwert. **Fische räuchern** schickt deine Figur zur Kammer. Die Buchenspäne kosten 0,45 € je Fisch, bezahlt wird erst an der Kammer. Nach sieben Minuten liegt der Räucherfisch in deinem Korb, was nicht hineinpasst, steht im Haus.
+>
+> Schneller geht es mit einem Rechtsklick auf die Kammer. Für jede Fischart im Haus steht dort eine Zeile wie **Karpfen räuchern**, vorgewählt ist die Güte, von der du die meisten Fische hast.
+>
+> | Räucherware | Aus | Grundpreis | Gefragt | Abnehmer |
+> | --- | --- | ---: | --- | --- |
+> | Räucherkarpfen | Karpfen | 13,40 € | Herbst und Winter | Lotte am Markt |
+> | Räucherschleie | Schleie | 16,40 € | Herbst und Winter | Emil im Gasthaus |
+> | Räucherforelle | Bachforelle | 14,40 € | Frühling und Sommer | Emil im Gasthaus |
+> | Räucherbarsch | Flussbarsch | 10,40 € | Herbst und Winter | Lotte am Markt |
+>
+> Jeder Räucherfisch behält die Güte seines Fischs. Verkaufe ihn am Hofstand, auf der Dorfrunde oder über **M** auf dem Dorfmarkt. In der Dorfschau zeigst du ihn in der Klasse **Stall, Teich und Bienen**. Räuchern bringt Erfahrung im Fach **Küche**, und die Kammer zählt als Anlage im Hofausbau und für den [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren). Solange deine Figur räuchert, nimmt sie keine anderen Aufträge an. Abbauen kannst du die Kammer erst danach.
+
 ## Bienen halten und Honig ernten
 
 > **In Entwicklung auf main** · Die Imkerei fehlt in Windows 1.6.0.0 noch.
@@ -1002,6 +1025,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Wie kommt das Volk durch den Winter?** · Im Herbst braucht das Volk etwa 14 kg Vorrat im Brutraum. Wähle nach der letzten Ernte **Füttern**: 3 kg Zuckerlösung für 4,50 €. Reicht der Vorrat nicht, warnt das Tagesbuch und die Zeile des Stands in der Hofübersicht färbt sich. In der dritten Hungernacht in Folge stirbt das Volk.
 >
 > **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Aus den Wachsplatten ziehst du im Fenster des Stands unter **Kerzen ziehen** oder im Rechtsklickmenü Stabkerzen, auch ohne Volk und im Winter, wenn die Beute ruht. Ein Gang ergibt bis zu acht Kerzen, jede braucht 40 g Wachs und einen Docht für 0,25 €. Was übrig bleibt, wartet im Ziehtopf auf den nächsten Gang. Kerzen halten 224 Tage. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig, Wachs und Kerzen zur Klasse **Stall, Teich und Bienen**.
+>
+> **Was zählt in der Hofchronik?** · Jedes geerntete Glas Honig zählt für die Wertung **Imkerei**, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
 >
 > **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“, „Honig“ oder „Kerzen“.
 
@@ -1021,6 +1046,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
 >
 > **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
+>
+> **Was zählt in der Hofchronik?** · Geschorene Wolle zählt für die Wertung **Schäferei**, gemolkene Milch für **Ziegenhaltung**, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
 >
 > **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht. Beim Gießen lassen sie aber so viel Wasser im Brunnen, wie der Tränke für die Nacht fehlt. In der Aufgabenliste steht dann **Wasser bleibt für die Tränke**. Teilst du ihnen ein Beet direkt zu, gießen sie trotzdem.
 
@@ -1850,6 +1877,17 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
 
+> **In Entwicklung auf main** · **Bienen, Schafe, Ziegen und Streifzüge** · Vier weitere Wertungen stehen am Ende der Liste. **Imkerei** steht auf der zweiten Seite, mit **Wertungen weiter** kommst du zu **Schäferei**, **Ziegenhaltung** und **Streifzüge**. Sie zählen geerntete Gläser Honig, geschorene Portionen Wolle, gemolkene Liter Milch und jeden Gang ins Umland, auch ohne Fund. Damit gibt es 138 Auszeichnungen in 39 Wertungen.
+>
+> | Wertung | +1 Ansehen | +2 Ansehen | +3 Ansehen |
+> | --- | --- | --- | --- |
+> | Imkerei | Erster Honig · 1 Glas | Summender Garten · 100 Gläser | Honigreich · 600 Gläser |
+> | Schäferei | Erste Schur · 1 Portion | Weiche Wolle · 25 Portionen | Schäferei des Tals · 100 Portionen |
+> | Ziegenhaltung | Erste Milch · 1 Liter | Frisch gemolken · 150 Liter | Ziegenhof · 1000 Liter |
+> | Streifzüge | Aufbruch ins Umland · 1 Gang | Wanderer im Tal · 25 Gänge | Kenner des Umlands · 100 Gänge |
+>
+> Ein Volk bringt in einem guten Jahr knapp 90 Gläser, vier Schafe geben knapp 27 Portionen Wolle, eine Ziege bis zu 112 Liter Milch. Gibst du Volk oder Tiere ab oder baust Stand und Stall ab, bleiben Zähler und Stufen. Lädst du einen älteren Spielstand, trägt das Spiel bereits erreichte Stufen ohne Meldung mit dem Tag des Ladens nach.
+
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
 **Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Dort steht auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
@@ -1895,7 +1933,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 | Hofausbau | 4 verschiedene Anlagen | 6 Anlagen |
 | Vielfalt | 8 verschiedene verkaufte Waren | 12 Waren |
 
-**Was zählt als Anlage?** · Jede Bauart zählt einmal: Hofstand, Geräteschuppen, Regenstation, Gewächshaus, Apfelbaum, Hühnerstall, Einkochküche, Fischteich, Gartenterrasse, Bienenstand und Offenstall. Wege, Zäune und Leuchten zählen nicht. Dieselben elf Anlagen zählen in der Hofchronik für die Wertung **Hofausbau**.
+**Was zählt als Anlage?** · Jede Bauart zählt einmal: Hofstand, Geräteschuppen, Regenstation, Gewächshaus, Apfelbaum, Hühnerstall, Einkochküche, Fischteich, Gartenterrasse, Bienenstand, Offenstall und, in Entwicklung auf main, die [Räucherkammer](#wie-mache-ich-meinen-fang-haltbar). Wege, Zäune und Leuchten zählen nicht. Dieselben zwölf Anlagen zählen in der Hofchronik für die Wertung **Hofausbau**.
 
 **Wo sehe ich meinen Stand?** · Öffne die Talgeschichte, wechsle mit **Übersicht** zu allen Kapiteln und wähle unten links **Meisterbrief**. Die Seite zeigt deine Frist, wann der Dorfrat wieder schreibt, deine Punkte von heute und für jede Bedingung, was bis zur nächsten Stufe fehlt. Auch jeder Brief des Dorfrats führt unter **N** mit **Zur Talgeschichte** dorthin.
 
@@ -2234,6 +2272,8 @@ Arbeit, die Mira oder Angestellte im Dienst schon übernehmen, lässt sie aus, e
 
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
+> **In Entwicklung auf main · Lange Zeilen ganz lesen** · Passt eine Zeile nicht in ihr Fenster, steht sie in zwei Zeilen oder endet am letzten ganzen Satz. Halte den Zeiger darauf, dann zeigt die Kurzinfo den vollen Text. Lange Warenlisten nennen die ersten Namen und zählen den Rest, etwa „und 7 weitere“.
+
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 
 ### Tasten ansehen und ändern
@@ -2248,7 +2288,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 >
 > Sobald du Sticks oder Trigger benutzt, zeigt ein kleiner Kreis in der Bildmitte, wohin **A** und **X** wirken. **A** wirkt dort wie ein Linksklick, **X** öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Mitte. **B** schließt Fenster und Menüs wie **Esc**. **Y** wechselt in die [Ego-Ansicht](#aus-den-augen-deiner-figur) und zurück, **Zurück** bringt dich zum eigenen Hof. Mit **Start** oder dem Steuerkreuz wählst du die Leiste und Fenster, **A** bestätigt. Solange kein Kreis zu sehen ist, wählt auch **A** die Leiste. Bewegst du die Maus, verschwindet der Kreis wieder.
 >
-> Werkzeuge mit eigenem Fenster wie **Beete**, **Saatgut** und **Gießen** sowie das Aufziehen von Flächen bedienst du weiter mit der Maus. Unter **F4 → Alle Tasten → Gamepad** steht die ganze Belegung. Dort stellst du mit **Stick-Tempo** ein, wie schnell der rechte Stick dreht und neigt. **Drehgefühl**, **Bewegen**, **Zoomtempo** und das Umkehren unter **Kamera → Steuerung & Touchpad** gelten auch für das Gamepad.
+> Auch neben dem Fenster eines Werkzeugs wie **Beete**, **Saatgut**, **Gießen** oder **Bauen** zeigt der Kreis, wohin **A** wirkt. Halte **A** gedrückt und bewege die Kamera mit dem Stick, dann ziehst du wie mit gedrückter Maustaste Beete, Flächen und Wege. **RB** bestätigt wie **Enter**, etwa **Beete anlegen**, **LB** dreht wie **R** und **B** verwirft den Entwurf. Unter **F4 → Alle Tasten → Gamepad** steht die ganze Belegung. Dort stellst du mit **Stick-Tempo** ein, wie schnell der rechte Stick dreht und neigt. **Drehgefühl**, **Bewegen**, **Zoomtempo** und das Umkehren unter **Kamera → Steuerung & Touchpad** gelten auch für das Gamepad.
 
 ### Schaltflächen lesen
 
@@ -2291,6 +2331,8 @@ Ist das Werkzeug **Auswahl** aktiv, zeigt ein Rechtsklick auf ein eigenes Objekt
 - Manche Objekte führen von dort in ihr eigenes Fenster. Am eigenen Brunnen öffnet **Wasserlieferung** das Fenster mit Morgenvorrat und [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet). Blüht ein Erbsen- oder Bohnenbeet, öffnet **Kreuzung planen** die Saatgutbank mit diesem Beet als Mutter. Die Zeile steht nur am Blühtag im Menü und fehlt, sobald das Beet bestäubt ist. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
 Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. Auch Angestellte im Dienst lassen sich anklicken. Ihre Karte nennt den Auftrag, das Schichtende, Motivation und Zufriedenheit und führt zu **Folgen**, **Nahansicht**, **Personal** und **Aufgaben**. **Aufträge stoppen** gibt Gießkanne und Schubkarre sofort frei. Hast du selbst Arbeiten eingeplant, die Angestellte übernehmen können, gibst du sie dort mit **Meine Aufträge übergeben** ab, wie im Fenster Personal. Endet die Schicht, schließt sich die Karte und die Kamera bleibt stehen. Das Namensschild einer Angestellten öffnet weiterhin direkt das Fenster Personal. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
+
+> **In Entwicklung auf main · Schilder in der Karte** · Stehen Figuren dicht beieinander, rücken ihre Namensschilder nebeneinander, die Linie führt weiter zur Figur. In der Karte steht „Mein Hof“ bei Bedarf unter der Hofmitte, der Name des Dorfs steht am Marktschild.
 
 **Nahansicht** · Klicke während der Arbeit unten links auf den Namen. Drehe mit Q und E und sieh zu, wie die Figur den Boden lockert, sät oder gießt. Mit **F** kehrst du zur vorherigen Perspektive zurück. Die Belegung lässt sich unter F4 ändern.
 

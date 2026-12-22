@@ -46,12 +46,12 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         T("Talindex",Left,238,170,15,Sub);  // ↳ Beschriftung.
         T(Valley.IndexText(V.TalIndex),Left,268,110,26,Ink,false,true);  // ↳ Heutiger Stand groß.
         int change=V.TalIndexChange;  // ↳ Änderung zum Vortag in Promillepunkten.
-        T(tape.Index.Count>1?$"{Valley.Percent(change)} zum Vortag":"Der Verlauf beginnt nach der ersten Nacht.",Left+116,270,Span-116,15,change<0?Rust:Green);  // ↳ Richtung in Farbe.
+        T(tape.Index.Count>1?$"{Valley.Percent(change)} zum Vortag":"Verlauf ab der ersten Nacht",Left+116,270,Span-116,15,change<0?Rust:Green);  // ↳ Richtung in Farbe.
         MarketChart(tape.Index,new(Left,290,Span,46));  // ↳ Verlauf der letzten bis zu 28 Tage.
         // Heute laufende Meldungen.
         T("Heute",Left,356,MarketText,15,Sub);T("Kurs",Left+MarketText,356,Span-MarketText,15,Sub,false,false,true);  // ↳ Überschrift und Spaltenkopf.
         var rows=MarketRows;  // ↳ Höchstens drei Zeilen.
-        if(rows.Count==0)T("Heute läuft keine Marktmeldung. Die Kurse folgen Schwung und Zufall.",Left,378,Span,15,Fade);  // ↳ Ruhiger Markt.
+        if(rows.Count==0){T("Heute läuft keine Marktmeldung.",Left,378,Span,15,Fade);T("Die Kurse folgen Schwung und Zufall.",Left,400,Span,15,Fade);}  // ↳ Ruhiger Markt in zwei Zeilen der Meldungsliste (BP-105.05).
         for(int i=0;i<rows.Count;i++){  // ↳ Eine Zeile je Wochenmarkt oder Meldung.
             T(rows[i].Text,Left,378+22*i,MarketText,15,Ink);  // ↳ Wochenmarkt oder Ware und Art.
             T(rows[i].Value,Left+MarketText,378+22*i,Span-MarketText,15,rows[i].Level<0?Rust:Green,false,false,true);  // ↳ Wirkung oder Kurs rechtsbündig.

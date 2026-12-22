@@ -145,7 +145,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(detail=="")T(head,670,y+(step-6)*.5f,580,17,pick?Milk:Ink);  // ↳ Ruft T auf, falls detail==""
             else{  // ↳ Führt den Alternativzweig aus
                 T(head,670,y+16,580,17,pick?Milk:Ink);  // ↳ Ruft T auf
-                T(detail,670,y+37,580,14,pick?Sub:Fade);  // ↳ Ruft T auf
+                Gist(detail,670,y+37,580,14,pick?Sub:Fade);  // ↳ Lange Begründungen enden am Satzende, der volle Text steht am Zeiger (BP-105.05).
             }  // ↳ Ende von Alternativzweig
             if(own)Button(1262,y+6,160,step-18,option.Id==planAnswer?"Modellrat wählen":"Wählen",()=>{  // ↳ Ruft Button auf, falls own
                 var chosen=V.Brain.Choose(t,option.Id);  // ↳ Initialisiert chosen mit V.Brain.Choose(t,option.Id)

@@ -814,6 +814,7 @@ BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom
 BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
 BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
 BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
+BP-047.13	Fang in der Räucherkammer haltbar machen	population	Bloom Population	Kein Modellauftrag	–
 BP-093.01	Streifzug ins Umland mit Talwald und Talbach	research	Bloom Research	Kein Modellauftrag	–
 BP-093.02	Gläser aus den Funden des Umlands in der Hofküche	research	Bloom Research	Kein Modellauftrag	–
 BP-093.03	Geschichte der Region mit elf Orten im Umland	research	Bloom Research	Kein Modellauftrag	–
@@ -885,6 +886,7 @@ BP-106.04	Voraussichtlichen Absatz und Überschuss im Saatplan vergleichen	space
 BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.15	Meisterbrief des Tals als Ziel nach drei Jahren	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.16	Wertungen für Imkerei, Schafe, Ziegen und Streifzüge	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
 BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–
 BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Content	Kein Modellauftrag	–

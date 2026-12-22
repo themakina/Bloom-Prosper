@@ -398,7 +398,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.PrepareBeds([new(0,0),new(3,3)],PlotStyle.Oval,raised:true).Ok,"Rundes Mischbeet");Drain();yield return 0;  // ↳ Prüft „Rundes Mischbeet“
         var circle=V.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Initialisiert circle mit den eindeutigen Treffer aus V.S.Sites
         Inspect(circle.Id,true);yield return 0;  // ↳ Ruft Inspect auf
-        Hit("Mischkultur");yield return 0;Hit("Bereich teilen");yield return 0;  // ↳ Löst „Mischkultur“ im Test aus
+        Hit("Mischkultur");yield return 0;  // ↳ Öffnet die Mischkultur über den Knopf im Beetfenster.
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="mixed","Hilfe zur Mischkultur · "+Ui.GuideTopic);  // ↳ F1 erklärt das Teilen statt der allgemeinen Hilfe (BP-136.01).
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="mixed","Mischkultur nach der Hilfe");  // ↳ Escape schließt nur die Hilfe, die Teilung bleibt offen.
+        Hit("Bereich teilen");yield return 0;  // ↳ Teilt das runde Beet in zwei Halbkreise.
         var one=V.At(new(0,1))!;var two=V.At(new(3,1))!;  // ↳ Initialisiert one mit V.At(new(0,1))!
         Must(one.Id!=two.Id&&one.BedNumber==two.BedNumber&&Math.Abs(one.Area+two.Area-4*Math.PI)<1e-5,"Flächen der Halbkreise");  // ↳ Prüft „Flächen der Halbkreise“
         Must(V.Order("sow",one.At,"radish").Ok&&V.Buy("chive",2).Ok&&V.Order("sow",two.At,"chive").Ok,"Zwei Kulturen");Drain();  // ↳ Prüft „Zwei Kulturen“

@@ -43,7 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         AvailableStock(key,grade);  // ↳ Ruft AvailableStock auf
 
     public bool IngredientHeld(string key,int grade) =>  // ↳ IngredientHeld liefert ob es einen Treffer in Player.Jobs gibt
-        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&j.Units<RestUnits&&Valley.Content.Goods.TryGetValue(j.K,out var g)&&g.Input==key||j.Tool=="snack"&&j.K==key||Pasture.Uses(j.Tool)==key));  // ↳ Restgläser und Bürstgänge binden keine Rohware; vorgemerktes Spinnen und Käsen sperrt Wolle oder Milch dieser Güte.
+        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&j.Units<RestUnits&&Valley.Content.Goods.TryGetValue(j.K,out var g)&&g.Input==key||j.Tool=="snack"&&j.K==key||Pasture.Uses(j.Tool)==key||Smokery.Job(j.Tool)&&j.K==key));  // ↳ Restgläser und Bürstgänge binden keine Rohware; vorgemerktes Spinnen und Käsen sperrt Wolle oder Milch, ein vorgemerkter Räuchergang die Fische dieser Güte.
 
     public Result Prepare(int id,string recipe,int grade)  // ↳ Definiert Prepare mit Rückgabetyp Result
     {  // ↳ Beginn von Prepare

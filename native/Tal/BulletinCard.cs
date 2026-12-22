@@ -10,6 +10,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Bulletin? announcement;  // ↳ Legt announcement vom Typ Bulletin? an
     Opportunity? unlocked;  // ↳ Legt unlocked vom Typ Opportunity? an
     float cardAge;  // ↳ Legt cardAge vom Typ float an
+    (string key,string? text) whyLead;  // ↳ Erster Satz der Zusatzzeile, nur bei neuem Text geteilt.
     (Valley? world,int day,int revision,int signals,int jobs) cardStamp;  // ↳ Legt cardStamp vom Typ (Valley? world,int day,int revision,int… an
     internal void ForgetAnnouncements(){  // ↳ Definiert die Aktion ForgetAnnouncements
         pendingCards.Clear();presented.Clear();announcement=null;unlocked=null;  // ↳ Leert pendingCards
@@ -74,7 +75,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(announcement is not {} n)return;  // ↳ Beendet den Aufruf, falls announcement is not {} n
         bool fresh=n.Kind==BulletinKind.Discovery,honour=n.Kind==BulletinKind.Honour,staff=n.Path=="crew";  // ↳ Legt fresh, honour, staff vom Typ bool an
         bool season=n.Kind==BulletinKind.Market&&n.Path=="season";  // ↳ Karte zur neuen Jahreszeit mit eigenem Titel und Weg zum Talboten.
-        int tall=season?214:192,row=season?164:142;  // ↳ Die Jahreszeit braucht vier Textzeilen, die Schaltflächen rücken dafür nach unten.
+        var entry=honour?HonourNote(n):default;  // ↳ Initialisiert entry mit je nach honour entweder HonourNote(n) oder default
+        var page=honour?HonourCard(entry):default;  // ↳ Initialisiert page mit je nach honour entweder HonourCard(entry) oder default
+        string why=honour?page.Line:staff?"Im Fenster Personal siehst du Schichten, Urlaub und Löhne.":unlocked?.Detail??"";  // ↳ Initialisiert why mit je nach honour entweder page.Line oder staff?"Im Fenster…
+        string lead=Held(ref whyLead,why,static w=>w.Split(". ")[0]);  // ↳ Erster Satz der Zusatzzeile.
+        var (whyFirst,whyRest)=season||Body.GetStringSize(lead,fontSize:13).X<=368?(lead,null):Wrapped(lead,368,15);  // ↳ Passt er auch klein nicht, steht er in zwei Zeilen (BP-105.05).
+        int extra=whyRest!=null?19:0;  // ↳ Höhe der zweiten Zeile.
+        int tall=(season?214:192)+extra,row=(season?164:142)+extra;  // ↳ Die Jahreszeit braucht vier Textzeilen, eine lange Zusatzzeile eine weitere. Die Schaltflächen rücken dafür nach unten.
         float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
         var origin=new Vector2(ScreenSize.X-429*z,114*z);  // ↳ Initialisiert origin mit ein neues Objekt vom Typ Vector2
         var bounds=new Rect2(origin,new Vector2(411,tall)*z);  // ↳ Fläche der Karte einschließlich ihrer Schaltflächen.
@@ -87,17 +94,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(fresh&&!StylePrefs.Still&&cardAge<Botanical.UnlockTime)  // ↳ Ruft Frame auf, falls fresh&&!StylePrefs.Still&&cardAge<Botani…
             Frame(new(0,0,411,tall),new Color(Ochre,Mathf.Sin(Mathf.Pi*cardAge/Botanical.UnlockTime)),18,3);  // ↳ Rahmt die Karte in ihrer Höhe.
         Sign(NoticeSymbol(n),34,39,37,tone);  // ↳ Ruft Sign auf
-        var entry=honour?HonourNote(n):default;  // ↳ Initialisiert entry mit je nach honour entweder HonourNote(n) oder default
         var turn=season?SeasonNote(n):default;  // ↳ Titel und Text der Jahreszeit stehen vor und hinter „ · “.
         T((fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():season?"JAHRESZEIT":"NACHRICHT")+(n.Count>1?" × "+n.Count:""),64,21,317,14,tone);  // ↳ Jahreszeit mit eigenem Kopf, gleichlautende Hinweise als einmalige Karte mit Anzahl.
         T(honour?entry.Title:staff?"Personal":season?turn.Title:unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Ruft T auf
-        var page=honour?HonourCard(entry):default;  // ↳ Initialisiert page mit je nach honour entweder HonourCard(entry) oder default
         string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:season?turn.Body:n.Text;  // ↳ Initialisiert reason mit je nach fresh&&unlocked!=null entweder unlocked.Reason oder honour?page…
-        string why=honour?page.Line:staff?"Im Fenster Personal siehst du Schichten, Urlaub und Löhne.":unlocked?.Detail??"";  // ↳ Initialisiert why mit je nach honour entweder page.Line oder staff?"Im Fenster…
         if(season)Paragraph(reason,21,78,368,Milk,4,15,19);  // ↳ Saisonware und Fachmarkt bekommen vier Zeilen, eine Zusatzzeile entfällt.
         else{  // ↳ Alle übrigen Karten behalten ihre zwei Zeilen und die Zusatzzeile.
             Paragraph(reason,21,80,368,Milk,2,16,19);  // ↳ Ruft Paragraph auf
-            T(why.Split(". ")[0],21,121,368,15,Sub);  // ↳ Ruft T auf
+            T(whyFirst,21,121,368,15,Sub);  // ↳ Erster Satz der Zusatzzeile.
+            if(whyRest!=null)T(whyRest,21,140,368,15,Sub);  // ↳ Sein Rest in der zweiten Zeile.
         }  // ↳ Ende der Textzeilen
         Button(20,row,221,36,"Ansehen",()=>{  // ↳ Bietet „Ansehen“ als Aktion an
             announcement=null;  // ↳ Setzt announcement auf null

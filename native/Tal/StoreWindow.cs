@@ -203,6 +203,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PageButton(990,731,95,41,"Weiter",()=>storePage++,  // ↳ Blättert zur nächsten Trefferseite.
             blocked:(storePage+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);  // ↳ Übergibt (storePage+1<pages)?null:"Es gibt keine…
     }  // ↳ Beendet die Artikelliste vor der gemeinsam genutzten Mengenkarte.
+    // Gewicht und Volumen einer Packung genau: unter einem Kilogramm in Gramm, unter einem Liter in Millilitern. Ein Saatbeutel
+    // heißt so „35 g   ·   105 ml je Packung“ statt gerundet „0,04 kg   ·   0,11 l“, Kompost „3,2 kg   ·   5,0 l“ (BP-065.17).
+    internal static string PackMeasure(int grams,int millilitres)=>$"{Amount(grams,"g","kg")}   ·   {Amount(millilitres,"ml","l")} je Packung";  // ↳ Für die Artikelkarte und die Lesbarkeitsprobe.
+    static string Amount(int small,string unit,string large)=>small<1000?$"{small} {unit}":$"{Metric(small/1000d)} {large}";  // ↳ Ab 1.000 in der großen Einheit wie Wagen und Korb.
+    (string Key,string? Text) packText;  // ↳ Packungsangabe der gewählten Ware, neu nur beim Wechsel.
     void StoreItem(bool paid,int dx){  // ↳ Verschiebt alle Schaltflächen und Mengenfelder gemeinsam mit der Karte.
         var item=Valley.RangeGoods[product];  // ↳ Initialisiert item mit Valley.RangeGoods[product]
         Box(dx+630,232,396,466,Pine,19);  // ↳ Ordnet den dunklen Kartenhintergrund der sichtbaren Spalte zu.
@@ -221,7 +226,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             OfferPill(tag,dx+743,239,Math.Min(267,Body.GetStringSize(tag,fontSize:13).X+30));  // ↳ Belässt den Angebotszeitraum über dem Artikelnamen.
         }  // ↳ Ende von Bedingung onOffer
         Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),dx+654,350,346,Milk,17,23);  // ↳ Erklärt Verwendung oder saisonale Einschränkung.
-        T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",dx+654,425,355,17,Sub);  // ↳ Nennt Gewicht und Volumen für die Transportplanung.
+        T(Held(ref packText,product,static k=>PackMeasure(Valley.RangeGoods[k].Grams,Valley.RangeGoods[k].Millilitres)),dx+654,425,355,17,Sub);  // ↳ Nennt Gewicht und Volumen für die Transportplanung, genau statt gerundet.
         // BP-065.22 · The rack holds item.Shelf. More than that comes as a pre-order from the supplier.
         int most=deliverySite==0?Math.Max(item.Shelf,Valley.PreorderLimit(item)):item.Shelf;  // ↳ Initialisiert most mit je nach deliverySite==0 entweder Math.Max(item… oder item.Shelf
         storeQty=Math.Min(storeQty,most);  // ↳ Setzt storeQty auf den kleineren Wert aus (storeQty,most)

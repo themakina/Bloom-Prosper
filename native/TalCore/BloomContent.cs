@@ -292,6 +292,10 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Pasture · "+k,"native/TalTests/PastureTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
                 continue;  // ↳ Weiter mit der nächsten Ware.
             }  // ↳ Ende der Waren der Weidetiere.
+            if(Smokery.Find(k) is {} smoked){  // ↳ Räucherfisch aus der Räucherkammer (BP-047.13) verweist auf den Bau und den frischen Fisch.
+                Add("ware","ware."+k,v.Name,"Räucherware",Euro.Show(v.Base)+" Grundpreis. "+v.Note,["bau."+Smokery.Kind,"tier."+smoked.Fish],"Smokery · "+k);  // ↳ Eigene Rubrik statt Frischware.
+                continue;  // ↳ Weder Saatgut noch Rezept.
+            }  // ↳ Ende der Räucherware.
             Add("ware","ware."+k,v.Name,book.Recipe(k)?"Küchenware":"Frischware",Euro.Show(v.Base)+" Grundpreis. "+v.Note,links,"Waren · "+k);  // ↳ Ruft Add auf
             if(book.Crop(k))Add("saat","saat."+k,v.Name+" · Saatgut","Saatportion",Euro.Show(v.Seed)+" je Portion. "+p!.Guidance,[p.Ref,"ware."+k],"PlantBook · "+k);  // ↳ Ruft Add auf, falls book.Crop(k)
             if(book.Recipe(k))Add("rezept","rezept."+k,v.Name,"Grundrezept",$"{v.Count} × {v.Ingredient} + 2 l Wasser. {v.Nights} {(v.Nights==1?"Nacht":"Nächte")}. {Euro.Show(v.Cost)}.",["bau.kitchen","ware."+v.Input],"JarIcon · "+k);  // ↳ Grundrezept der Hofküche mit Zutat, Wasser, Nächten in Einzahl oder Mehrzahl und Kosten.
@@ -303,7 +307,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             if(k==Pasture.Kind){Live(Groups["bau"].Entries.Single(e=>e.Id=="bau."+k),"WorldView · "+k,"native/TalTests/PastureTests.cs · Offenstall");continue;}  // ↳ Die vorhandene Karte Offenstall wird spielbar, keine zweite Bauplankarte.
             string id=SpecCard(k),g=id[..id.IndexOf('.')];  // ↳ Kartenkennung und Gruppe aus derselben Zuordnung wie im Testnachweis.
             Add(g,id,v.Name,Valley.Plannable(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Baupläne, Bienenstand und Offenstall gelten als planbar, übrige Bauten als Weltobjekt.
-                k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
+                k=="apple"?["FL-004"]:k==Smokery.Kind?[..Smokery.Goods.Select(g=>"ware."+g.Key)]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Der Apfelbaum verweist auf seine Art, die Räucherkammer auf ihre vier Räucherwaren (BP-047.13).
         }  // ↳ Ende von Project
         // Kübelpflanzen aus dem Gartencenter (Gartencenter.json, BP-018): Jede Pflanze ist eine eigene Dekorkarte mit Verweis
         // auf ihre Art. Größe, Kübel, Grundpreis und Verkaufszeit stammen aus denselben Daten wie das Angebot im Fachmarkt.

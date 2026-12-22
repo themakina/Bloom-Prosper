@@ -420,7 +420,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(604,552),new(1256,552),Line,1.5f);  // ↳ Ruft DrawLine auf
         T("Letzte Ereignisse",604,582,300,16,Green);  // ↳ Zeichnet den Text „Letzte Ereignisse“
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);  // ↳ Zeichnet den Text „Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.“, falls S.Journal.Count==0
-        int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);  // ↳ Initialisiert n mit 0
+        int n=0;foreach(string text in S.Journal.Take(6))Gist(text,604,610+25*n++,652,16,Fade);  // ↳ Je Ereignis eine Zeile, lange Einträge enden am Satzende, der volle Text steht am Zeiger (BP-105.05).
     }  // ↳ Ende von Ledger
     ClosingStatement? finalReport;  // ↳ Beim Öffnen einmal aus dem eingefrorenen Hof berechnen.
     int closingTab,closingPage;  // ↳ Bilanz und Chronik haben getrennte Bedienwege.

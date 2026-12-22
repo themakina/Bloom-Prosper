@@ -364,7 +364,8 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
         a.LeafIn++;Reject(v);a.LeafIn--;  // ↳ Gegenprobe: Laubbilanz ohne Herkunft.
         a.Opening=50;a.Ice=10;Reject(v);a.Opening=0;a.Ice=0;  // ↳ Gegenprobe: offene Stelle ohne Eisfreihalter.
         v=Reload(v);  // ↳ Schlamm und Laubbilanz überstehen Speichern und Laden.
-        Console.WriteLine($"OK TEICHLAUB · {PondCare.Kilos(landed)} Laub mit einer Böe aus Norden am Südufer · abgeschöpft und am Ufer abgelegt · {PondCare.Kilos(80)} am Nordufer außer Reichweite · Schlamm {PondCare.Kilos(80)} statt {PondCare.Kilos(landed+80)} · Gegenproben und Laden");  // ↳ Meldet die Probe.
+        Check(PondCare.Kilos(0)=="0 kg"&&PondCare.Kilos(35)=="350 g"&&PondCare.Kilos(80)=="800 g"&&PondCare.Kilos(123)=="1,2 kg","Laubgewicht ruhig wie in den Ställen");  // ↳ Zehn Gramm je Einheit, ab einem Kilogramm auf hundert Gramm abgerundet (BP-105.06).
+        Console.WriteLine($"OK TEICHLAUB · {PondCare.Kilos(landed)} Laub mit einer Böe aus Norden am Südufer · abgeschöpft und am Ufer abgelegt · {PondCare.Kilos(80)} am Nordufer außer Reichweite · Schlamm {PondCare.Kilos(80)} statt {PondCare.Kilos(landed+80)} · Gegenproben und Laden · Gewichte auf 10 g und 100 g abgerundet");  // ↳ Meldet die Probe.
     }  // ↳ Ende von Leaves
     // Schleie vom Dorfsee als Aspik (BP-115.07): Fang am Steg, Ansatz in der Hofküche, eine Nacht am Herd, Abholung,
     // Verkauf am Dorfmarkt mit Gegenkonto und Laden zwischen den Schritten. Bisher prüfte keine Probe dieses Glas.

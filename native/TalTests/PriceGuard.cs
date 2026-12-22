@@ -1083,6 +1083,44 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine("OK UMLAND IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, 3 Streifzüge nach Laden gleich, Tageskarte genau einmal bezahlt, Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
     }  // ↳ Ende von Roam.
+    // Räucherkammer (BP-047.13): Geld verlässt den Hof nur für die Späne, Ware entsteht nur aus eigenen frischen Fischen.
+    // Vorschau und Weltmenü ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben Hof, die Kasse sinkt
+    // genau um den Vorschaubetrag und jeder Fisch wird genau ein Räucherfisch derselben Güte.
+    static void Smoked(Probe p)  // ↳ Vergleichshof mit Räucherkammer, Karpfen und Bachforellen.
+    {  // ↳ Beginn von Smoked.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof mit 3.000 €.
+        if (!Spot(c => v.Build(Smokery.Kind, c))) throw new InvalidOperationException("Preisschutz · kein Platz für die Räucherkammer");  // ↳ Ohne Räucherhaus keine Probe.
+        int id = v.S.Sites.Last(x => x.Kind == Smokery.Kind).Id;  // ↳ Die gerade gebaute Räucherkammer.
+        Stock(v, "carp", 4); Stock(v, "forelle", 2); v = Load(Save(v));  // ↳ Frischer Fang aus Teich und Talbach als gültiger Spielstand.
+        Previewed(p, v, "Räucherkammer", [  // ↳ Alle Vorschauen an der Räucherkammer.
+            ("Karpfen räuchern", x => x.PreviewSmoke(id, "carp", 1, 4)),  // ↳ Vier Karpfen mit Spänen.
+            ("Forellen räuchern", x => x.PreviewSmoke(id, "forelle", 1, 2)),  // ↳ Zwei Bachforellen mit Spänen.
+            ("Vorschlag", x => x.SmokeChoice("carp")),  // ↳ Güte und Menge des Vorschlags.
+            ("Weltmenü", x => x.ActionsAt(id)),  // ↳ Handgriffe an der Räucherkammer.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Räucherkammer", [  // ↳ Dieselben Gänge auf geladenen Kopien.
+            ("Karpfen räuchern", x => x.Smoke(id, "carp", 1, 4)),  // ↳ Späne erst an der Räucherkammer.
+            ("Forellen räuchern", x => x.Smoke(id, "forelle", 1, 2)),  // ↳ Ebenso für den Fang vom Talbach.
+            ("Weltmenü", x => x.Perform(id, Smokery.Tool + ".carp")),  // ↳ Derselbe Gang über das Weltmenü.
+        ]);  // ↳ Ende der Entscheidungen.
+        foreach (var (fish, n) in new[] { ("carp", 4), ("forelle", 2) })  // ↳ Jeder Gang auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), raw = x.AvailableStock(fish, 1);  // ↳ Kasse, Ware und frischer Fisch vorher.
+            var quote = x.PreviewSmoke(id, fish, 1, n);  // ↳ Angebot der Vorschau.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (!quote.Ok || !x.Smoke(id, fish, 1, n).Ok) { p.Note("P0 Räucherkammer lehnt einen gültigen Gang ab", $"{fish} · {quote.Problem}"); continue; }  // ↳ Beide Gänge sind hier zulässig.
+            Drain(x);  // ↳ Gang und Heimweg abschließen.
+            if (x.F.Money != cash - quote.Cost) p.Note("P0 Räucherkammer bucht nicht genau den Vorschaubetrag", $"{fish} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Späne genau einmal.
+            if (Units(x) != units || x.AvailableStock(fish, 1) != raw - n || x.AvailableStock(quote.Product!.Key, 1) != n)  // ↳ Jeder Fisch wird genau ein Räucherfisch.
+                p.Note("P0 Räucherkammer vermehrt oder verliert Ware", $"{fish} · {units} Stück, {raw} − {n} frisch ≠ {x.AvailableStock(fish, 1)}");  // ↳ Nennt Fisch und Menge.
+            if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Räucherfisch ohne eindeutige Charge", $"{fish} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende von Schleife.
+        p.Bought++;  // ↳ Zählt den Rückkaufweg.
+        if (v.Buyback(id).Ok) p.Note("P0 Räucherkammer hat einen Rückkauf", "leeres Räucherhaus");  // ↳ Das Räucherhaus bringt beim Abbau kein Geld.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK RÄUCHERKAMMER IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, 3 Gänge nach Laden gleich, Späne genau einmal bezahlt, jeder Fisch genau ein Räucherfisch, kein Rückkauf der Räucherkammer");  // ↳ Nachweis im Kernlauf und im Kurzlauf.
+    }  // ↳ Ende von Smoked.
     // Landkarte (BP-012.01): Ware erreicht den Hof aus einem Gebiet der Gegend, Geld verlässt ihn dabei nicht. Vorschau,
     // Funde, Ausgang und Ansicht ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben Hof, die Kasse
     // bleibt gleich und die Ware wächst genau um die festen Funde des Gebiets. Ein Gang zu einer Fundstelle (BP-012.02)
@@ -1173,6 +1211,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
         Step("Umland", () => Roam(p));  // ↳ Funde aus Talwald und Talbach erreichen das Lager, die Tageskarte verlässt die Kasse (BP-093.01).
+        Step("Räucherkammer", () => Smoked(p));  // ↳ Aus frischem Fisch wird Räucherfisch, die Späne verlassen die Kasse (BP-047.13).
         Step("Landkarte", () => Survey(p));  // ↳ Funde aus einem Gebiet der Gegend erreichen das Lager ohne Kosten (BP-012.01).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
