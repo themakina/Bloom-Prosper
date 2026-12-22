@@ -86,10 +86,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int parcels=S.Land.Count(p=>p.Owner==0),beds=F.Tiles.Count;  // ↳ Eigene Flurstücke und Beete.
         int built=S.Sites.Count(x=>x.Owner==0&&!x.Grows&&x.Kind is not ("path" or "apple" or "chair" or "parasol"));  // ↳ Gebäude und Anlagen ohne Wege, Bäume und frei gestellte Terrassenmöbel.
         int birds=S.Flocks.Sum(f=>f.Birds.Count),fish=S.Fishery?.Pools.Where(p=>By(p.Id) is {Kind:"pond",Owner:0}).Sum(p=>p.Total)??0;  // ↳ Tiere im Stall und im eigenen Teich.
+        // Weidetiere im Offenstall und Bienenvölker gehören wie die Hühner zum Hof (BP-052.02, BP-052.01). Bis zum 22.12.
+        // fehlten sie in dieser Zeile, obwohl die Übergabe sie wie alle Tiere beim Hof lässt.
+        int sheep=S.Pasture?.Herds.Sum(h=>h.Animals.Count(a=>a.Kind=="schaf"))??0,goats=S.Pasture?.Herds.Sum(h=>h.Animals.Count(a=>a.Kind=="ziege"))??0;  // ↳ Nach Art wie im Fenster am Offenstall.
+        int colonies=S.Apiary?.Hives.Count(h=>!h.Empty)??0;  // ↳ Nur Beuten mit Volk, eine leere Beute zählt beim Bau.
         var parts=new List<string>{$"{parcels} {(parcels==1?"Flurstück":"Flurstücke")} mit {parcels*ParcelArea} m²"};  // ↳ Die Fläche in denselben Metermaßen wie beim Landkauf.
         void Add(int n,string one,string many){if(n>0)parts.Add($"{n} {(n==1?one:many)}");}  // ↳ Nennt nur Vorhandenes.
         Add(beds,"Beet","Beete");Add(built,"Bau","Bauten");Add(S.Trees.Count,"Obstbaum","Obstbäume");  // ↳ Beete, Bauten und Bäume.
-        Add(birds,"Huhn","Hühner");Add(fish,"Teichfisch","Teichfische");Add(Stock,"Stück Ware","Stück Ware");  // ↳ Tiere und Lager.
+        Add(birds,"Huhn","Hühner");Add(sheep,"Schaf","Schafe");Add(goats,"Ziege","Ziegen");Add(colonies,"Bienenvolk","Bienenvölker");  // ↳ Tiere in Stall, Offenstall und Beute.
+        Add(fish,"Teichfisch","Teichfische");Add(Stock,"Stück Ware","Stück Ware");  // ↳ Fische und Lager.
         return string.Join(" · ",parts);  // ↳ Eine Zeile je Hof.
     }  // ↳ Ende von Holdings
 
@@ -103,6 +108,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Preorders.Count>0)parts.Add($"{Preorders.Count} {(Preorders.Count==1?"Vorbestellung":"Vorbestellungen")} im Fachmarkt");  // ↳ Zahlbar bei Abholung zum Preis des Bestelltags.
         if(PendingPurchase!=null)parts.Add("Einkauf unterwegs zum Hof");  // ↳ Die laufende Lieferung aus dem Fachmarkt.
         if(Insured)parts.Add("Ernteversicherung");  // ↳ Die Police gilt für den Hof weiter.
+        if(TaxDuty() is {} tax)parts.Add(tax);  // ↳ Steuerpflicht, offene Forderungen und Erklärung bleiben beim Hof.
         int crew=Crew.Count();  // ↳ Laufende Arbeitsverträge ohne ausgeschiedene Personen.
         var staff=new List<string>();  // ↳ Arbeitsverträge und die feste Buchung von Mira.
         if(crew>0)staff.Add($"{crew} {(crew==1?"Arbeitsvertrag":"Arbeitsverträge")}");  // ↳ Angestellte mit laufendem Vertrag.
@@ -110,6 +116,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(staff.Count>0)parts.Add($"{string.Join(" und ",staff)}, Löhne {Euro.Show(Forecast().Days.Sum(d=>d.Wages))} in {ForecastDays} Tagen");  // ↳ Dieselbe Lohnsumme wie in der Prognose.
         return parts.Count==0?NoDuties:string.Join(" · ",parts);  // ↳ Nennt alle Verpflichtungen in einer Zeile.
     }  // ↳ Ende von Duties
+
+    // Steuern als Verpflichtung des Hofs (BP-071.10): die laufende Pflicht, offene Forderungen mit dem frühesten Termin
+    // und eine Erklärung, die noch abzugeben ist oder heute Abend beschieden wird, nach dem Ende der Pflicht auch die
+    // Erklärung für die gezählten Tage des laufenden Jahres. Ohne Steuerbuch, oder wenn nach dem Ende nichts mehr offen
+    // ist, nichts. Bis zum 22.12. fehlten die Steuern in der Gegenüberstellung.
+    string? TaxDuty(){  // ↳ Eine Angabe in der Zeile der Verpflichtungen.
+        if(S.Taxes is not {} b)return null;  // ↳ Ohne Regel nichts.
+        var bits=new List<string>();  // ↳ Forderungen und Erklärung.
+        if(b.Open.Count>0){  // ↳ Offene Forderungen des Finanzamts.
+            int first=b.Open.Min(d=>d.Due);  // ↳ Der früheste Termin aller Forderungen.
+            bits.Add($"{Euro.Show(TaxOpen)} {(first<F.Day?$"fällig seit Tag {first}":first==F.Day?"heute fällig":$"fällig an Tag {first}")}");  // ↳ Summe und Termin, kurz für die Karte.
+        }  // ↳ Ende der Forderungen
+        if(PendingTaxYear is {} y)bits.Add(y.Filed>0?$"Bescheid für Jahr {y.Year} heute Abend":  // ↳ Abgegeben, der Bescheid folgt am Abend.
+            TaxDeadline(y) is >0 and var end?$"Erklärung für Jahr {y.Year} bis Tag {end}":$"Schätzung für Jahr {y.Year} heute Abend");  // ↳ Frist oder Schätzung wie auf der Seite Steuern.
+        else if(!b.Running&&b.Years.Find(x=>!x.Closed&&(x.Days>0||x.Prepaid>0)) is {} last)bits.Add($"Erklärung für Jahr {last.Year} nach dem Jahresende");  // ↳ Nach dem Ende bleibt die Erklärung für die gezählten Tage.
+        if(!b.Running&&bits.Count==0)return null;  // ↳ Beendete Pflicht ohne Rest.
+        return (b.Running?"Steuerpflicht beim Finanzamt":"Steuern beim Finanzamt")+(bits.Count>0?", "+string.Join(", ",bits):"");  // ↳ Gläubiger und Termine wie beim Kredit.
+    }  // ↳ Ende von TaxDuty
 
     string Charge(string leader){  // ↳ Wer welche Aufgabe am Hof verantwortet.
         string plan=Foreman is {} lead?$"Tagesplanung {lead.Name}":"Tagesplanung bei der Hofleitung";  // ↳ Die bestimmte Vorarbeit behält ihre Aufgabe.

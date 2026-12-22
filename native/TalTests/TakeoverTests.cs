@@ -33,6 +33,8 @@ static class TakeoverTests  // ↳ Bündelt die Kernproben der Hofübergabe.
         Confirm();  // ↳ Bestätigung, Chronik, Rückgabe und Laden.
         Manipulated();  // ↳ Manipulierte Spielstände.
         Whole();  // ↳ Ausgebauter Hof bleibt gleich und läuft gleich weiter.
+        Animals();  // ↳ Weidetiere und Bienenvölker im Eigentum.
+        Taxes();  // ↳ Steuern unter den Verpflichtungen.
     }  // ↳ Ende von Run
 
     static void Blocks(){  // ↳ Jede Sperre nennt ihren Grund und ändert nichts.
@@ -157,4 +159,54 @@ static class TakeoverTests  // ↳ Bündelt die Kernproben der Hofübergabe.
         Check(v.S.Name=="Jale"&&v.S.Male&&v.Takeovers.Count==1&&v.Bank.Loan!=null&&v.S.Deal!=null&&v.Foreman?.Name==lead,"Nach dem Laden");  // ↳ Kredit, Vertrag und Vorarbeit bestehen weiter.
         Console.WriteLine($"OK HOFUEBERGABE BETRIEB · Kredit, Liefervertrag, Police, Teilzeitkraft mit Tagesplanung, Mira, Regel, Stall und Lager gehen unverändert an Jale · Spielstand außer Name und Figur gleich · Zwilling ohne Übergabe nach drei Tagen gleich");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von Whole
+
+    // Weidetiere im Offenstall und Bienenvölker stehen wie die Hühner unter Eigentum (BP-052.02, BP-052.01). Eine leere
+    // Beute zählt nur als Bau. Die Übergabe lässt Tiere und Volk unverändert beim Hof.
+    static void Animals(){  // ↳ Offenstall mit zwei Schafen und einer Ziege, Bienenstand mit Volk.
+        var v=Valley.Create(61);v.F.Money=3_000;  // ↳ Der Hof der Imkereiprobe mit Geld für Stall, Tiere, Stand und Volk.
+        int stall=0,stand=0;  // ↳ Offenstall und Bienenstand.
+        foreach(var c in new Cell[]{new(-8,6),new(-8,-7),new(6,7),new(7,-7),new(-6,8),new(5,8)})  // ↳ Feste Plätze wie in der Weidetierprobe.
+            if(v.Build(Pasture.Kind,c).Ok){stall=v.S.Sites.Single(b=>b.Kind==Pasture.Kind).Id;break;}  // ↳ Der erste freie Platz.
+        foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Suchordnung der Imkereiprobe.
+            if(v.Build("hive",c).Ok){stand=v.At(c)!.Id;break;}  // ↳ Der erste freie Platz.
+        Check(stall!=0&&stand!=0,"Platz für Offenstall und Bienenstand");  // ↳ Beide Bauten stehen.
+        string empty=v.TakeoverPlan("Jale",true).Lines[1].Before;  // ↳ Eigentum vor dem Einzug der Tiere.
+        Check(!empty.Contains("Schaf")&&!empty.Contains("Ziege")&&!empty.Contains("Bienenvol"),"Leere Ställe und Beute · "+empty);  // ↳ Bauten ohne Tiere.
+        foreach(var kind in new[]{"schaf","schaf","ziege"}){Good(v.Herding(stall,"pas_buy",kind));Drain(v);}  // ↳ Zwei Schafe und eine Ziege ziehen ein.
+        Good(v.Beekeeping(stand,"bee_buy"));Drain(v);  // ↳ Ein Volk zieht in die Beute.
+        var plan=v.TakeoverPlan("Jale",true);string owns=plan.Lines[1].Before;  // ↳ Vorschau mit Tieren.
+        Check(plan.Ok&&owns.Contains(" · 2 Schafe · 1 Ziege · 1 Bienenvolk"),"Eigentum mit Weidetieren und Volk · "+owns);  // ↳ Art und Zahl wie im Fenster.
+        string rest=Rest(v);Good(v.ConfirmTakeover(plan));  // ↳ Übergabe an Jale.
+        Check(Rest(v)==rest,"Tiere verändert · "+LogicAudit.Diff(rest,Rest(v)));  // ↳ Nur die Leitung wechselt.
+        v=CheckedReload(v,Check);  // ↳ Laden nach der Übergabe.
+        Check(v.S.Pasture!.Animals==3&&v.Colony(stand) is {Empty:false},"Tiere nach dem Laden");  // ↳ Stall und Beute bleiben belegt.
+        Good(v.Beekeeping(stand,"bee_give"));Drain(v);  // ↳ Das Volk geht an den Imkerverein.
+        string after=v.TakeoverPlan("Mina",false).Lines[1].Before;  // ↳ Eigentum mit leerer Beute.
+        Check(after.Contains(" · 2 Schafe · 1 Ziege")&&!after.Contains("Bienenvol"),"Leere Beute ohne Volk · "+after);  // ↳ Nur Beuten mit Volk zählen.
+        Console.WriteLine($"OK HOFUEBERGABE TIERE · Eigentum nennt 2 Schafe, 1 Ziege und 1 Bienenvolk, leere Ställe und eine leere Beute keine Tiere · die Übergabe lässt Tiere und Volk beim Hof, auch nach dem Laden");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Animals
+
+    // Steuern stehen unter den Verpflichtungen (BP-071.10): die laufende Pflicht, die Erklärung mit Frist, der Bescheid am
+    // Abend der Abgabe, offene Beträge mit ihrem frühesten Termin und nach dem Ende der Pflicht die Erklärung für das Jahr.
+    static void Taxes(){  // ↳ Ein Steuerjahr auf dem Hof der Steuerprobe.
+        var v=Valley.Create(263);v.F.Money=5_000;  // ↳ Derselbe Hof wie im Steuerjahreslauf.
+        string Duty()=>v.TakeoverPlan("Jale",true).Lines[3].Before;  // ↳ Zeile der Verpflichtungen.
+        Check(Duty()=="Keine offenen Verpflichtungen.","Ohne Steuerbuch · "+Duty());  // ↳ Neuer Hof ohne Pflicht.
+        Good(v.SetTaxRule(true));Check(Duty()=="Steuerpflicht beim Finanzamt","Laufende Pflicht · "+Duty());  // ↳ Die Pflicht allein.
+        Until(v,58);var y1=v.PendingTaxYear!;  // ↳ Jahr 1 ist abgeschlossen, die Frist läuft bis Ende Frühling.
+        Check(Duty()=="Steuerpflicht beim Finanzamt, Erklärung für Jahr 1 bis Tag 70","Erklärung mit Frist · "+Duty());  // ↳ Wie auf der Seite Steuern.
+        y1.Revenue=6_000;y1.Sales=5_000;y1.Expenses=2_500;y1.Depreciation=400;Good(v.FileTaxReturn(v.TaxReturn()!));  // ↳ 3.100 € Gewinn wie in der Steuerprobe.
+        Check(Duty()=="Steuerpflicht beim Finanzamt, Bescheid für Jahr 1 heute Abend","Bescheid am Abend · "+Duty());  // ↳ Nach der Abgabe.
+        Until(v,59);Check(Duty()=="Steuerpflicht beim Finanzamt, 214,64 € fällig an Tag 63","Nachzahlung mit Termin · "+Duty());  // ↳ Ein Monat Frist.
+        Until(v,63);Check(Duty()=="Steuerpflicht beim Finanzamt, 214,64 € heute fällig","Heute fällig · "+Duty());  // ↳ Der Fälligkeitsabend.
+        v.F.Money=100;Until(v,64);decimal open=v.TaxOpen;  // ↳ Die Kasse reicht nicht, die Forderung bleibt offen.
+        Check(open>=214.64m&&Duty()==$"Steuerpflicht beim Finanzamt, {Euro.Show(open)} fällig seit Tag 63","Überfällig · "+Duty());  // ↳ Betrag mit allen Zuschlägen bis heute.
+        Good(v.SetTaxRule(false));  // ↳ Ende der Pflicht mit gezählten Tagen in Jahr 2.
+        Check(Duty()==$"Steuern beim Finanzamt, {Euro.Show(open)} fällig seit Tag 63, Erklärung für Jahr 2 nach dem Jahresende","Nach dem Ende · "+Duty());  // ↳ Forderung und Erklärung bleiben.
+        var plan=v.TakeoverPlan("Jale",true);  // ↳ Die Übergabe nennt die Verpflichtung für beide Seiten.
+        Check(plan.Lines[3].After=="Gehen unverändert an Jale, mit denselben Terminen, Raten und Preisen.","Steuern gehen an die neue Leitung");  // ↳ Kein „Keine.“.
+        var fresh=Valley.Create(263);Good(fresh.SetTaxRule(true));Good(fresh.SetTaxRule(false));  // ↳ Beginn und Ende am selben Tag ohne gezählten Tag.
+        Check(fresh.TakeoverPlan("Jale",true).Lines[3].Before=="Keine offenen Verpflichtungen.","Beendete Pflicht ohne Rest · "+fresh.TakeoverPlan("Jale",true).Lines[3].Before);  // ↳ Nichts mehr zu tun.
+        Console.WriteLine($"OK HOFUEBERGABE STEUERN · Verpflichtungen nennen Steuerpflicht, Erklärung bis Tag 70, Bescheid am Abend, 214,64 € fällig an Tag 63, heute fällig und {Euro.Show(open)} seit Tag 63 · nach dem Ende Forderung und Erklärung für Jahr 2, ohne Rest nichts");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Taxes
 }  // ↳ Ende von TakeoverTests
