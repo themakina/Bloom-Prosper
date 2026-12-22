@@ -21,6 +21,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     const int FacilitiesPerPage=5;  // ↳ Initialisiert FacilitiesPerPage mit 5
     void Visit(Site b){  // ↳ Definiert die Aktion Visit
         App.Open("");  // ↳ Ruft App.Open mit "" auf
+        if(View.EgoFace(b))return;  // ↳ In der Ego-Ansicht dreht sich der Blick zum Stall in Sichtweite, statt von außen zu rahmen (BP-100.09).
         bool birds=b.Kind=="coop";  // ↳ Initialisiert birds mit b.Kind=="coop"
         var front=Vector3.Back.Rotated(Vector3.Up,-Mathf.DegToRad(b.Degrees));  // ↳ Initialisiert front mit Vector3.Back.Rotated(Vector3.Up,-Mathf…
         View.Focus(WorldView.Locate(b)+front*(birds?1f:0f),birds?7.2f:12.4f);  // ↳ Ruft View.Focus auf

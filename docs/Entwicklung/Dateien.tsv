@@ -750,10 +750,24 @@ native/Tal/EgoBody.cs	Quelle	Godot-Client	Client	BP-100 BP-102	Quelltext	–
 native/Tal/EgoBody.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoBodyChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-102	Quelltext	–
 native/Tal/EgoBodyChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoFarmChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-024 BP-065	Quelltext	–
+native/Tal/EgoFarmChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoHallChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-065	Quelltext	–
+native/Tal/EgoHallChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoLook.cs	Quelle	Godot-Client	Client	BP-100 BP-105 BP-134	Quelltext	–
 native/Tal/EgoLook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoLookChecks.cs	Quelle	Godot-Client	Clienttest	BP-100	Quelltext	–
 native/Tal/EgoLookChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoPad.cs	Quelle	Godot-Client	Client	BP-100 BP-105	Quelltext	–
+native/Tal/EgoPad.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoPadChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-105	Quelltext	–
+native/Tal/EgoPadChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoShow.cs	Quelle	Godot-Client	Client	BP-100 BP-105 BP-134	Quelltext	–
+native/Tal/EgoShow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoShowChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-105 BP-134	Quelltext	–
+native/Tal/EgoShowChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoSlideChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-024	Quelltext	–
+native/Tal/EgoSlideChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoView.cs	Quelle	Godot-Client	Client	BP-100 BP-024 BP-134	Quelltext	–
 native/Tal/EgoView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EnterpriseChecks.cs	Quelle	Godot-Client	Clienttest	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Quelltext	–

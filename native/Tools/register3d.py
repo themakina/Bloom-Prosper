@@ -1715,6 +1715,31 @@ LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # �
 PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verdunstung gegen einen Hof ohne Gabe, Feuchte nach gleicher Wassergabe, Laden und Gegenproben im Linux-Kern", Bentonitspiel="Fenster Bodenarten, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-100.06: Gleiten an Kanten beim Gehen in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egogleiten="Egogleiten-Linux")  # ↳ Protokoll des Laufs mit dem Gleiten.
+PROBE_TYPES.update(Egogleiten="Spiel")  # ↳ Schrittwahl im Client, der Gehbefehl des Kerns bleibt unverändert.
+EVIDENCE.update(Egogleiten="Gleiten schräg gegen eine dünne Kante in beide Richtungen, Halt gerade und flach dagegen ohne Umweg, schräger Schritt weg von der Kante, Halt vor einer Hauswand ohne nahe Tür und Anhalten beim Loslassen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.07: Fachmarkt und Fensteraufträge in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egohalle="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egohalle="Spiel")  # ↳ Kameraführung im Client, Einkauf und Kasse bleiben unverändert.
+EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur bleibt, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.03: Hoftag aus der Ego-Ansicht als Verhaltensprobe. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egohof="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egohof="Spiel")  # ↳ Bedienung über Werkzeuge, Fenster und Fadenkreuz im Client.
+EVIDENCE.update(Egohof="Schritte mit W weg und zurück, Beet anlegen, säen und gießen mit freiem Zeiger im Werkzeugfenster, Ruhe bis zur Reife, Ernten am Fadenkreuz und Verkauf auf dem Marktweg, durchgehend in der Ego-Ansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.08: Gamepad in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egopad="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks und Knöpfe im Client.
+EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, ohne Mausblick zeigen Stick und A das Fadenkreuz und die Maus nimmt es weg, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.09: Zeigen aus der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egozeigen="Egogleiten-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egozeigen="Spiel")  # ↳ Bedienwege über Objektfenster, Taste und Minikarte im Client.
+EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

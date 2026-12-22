@@ -2197,7 +2197,7 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 ### Aus den Augen deiner Figur
 
-> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Läufst du schräg gegen einen Zaun, eine Hecke oder ein Beet, geht sie daran entlang. Gerade dagegen bleibt sie stehen und nimmt keinen Umweg. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
 
 **Klicken am Fadenkreuz** · Ein Rechtsklick öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Bildmitte. Ein Linksklick zeigt seine Karte oder schickt deine Bäuerin zu der Stelle am Boden, auf die du schaust. Solange ein Fenster oder Menü offen ist, siehst du den Mauszeiger wie gewohnt. Halte **Alt**, um ihn auch sonst zu sehen.
 
@@ -2205,9 +2205,17 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit dorthin, wo sie arbeitet. Drehst du selbst, hat das Vorrang.
 
+**Werkzeuge** · **Beete**, **Saatgut** und **Gießen** öffnen ihr Fenster und geben den Mauszeiger frei. Du klickst wie gewohnt auf die Wiese oder das Beet vor dir. **Jäten**, **Düngen** und **Ernten** haben kein Fenster, dann zielst du mit dem Fadenkreuz auf das Beet und klickst. So kannst du einen ganzen Hoftag vom Beet bis zum Verkauf aus ihren Augen spielen.
+
+**Mit dem Gamepad** · Der linke Stick lässt deine Bäuerin gehen, der rechte lenkt den Blick. **A** wirkt wie ein Linksklick am Fadenkreuz, **X** öffnet dort die Handgriffe, **B** schließt das Menü wieder. Auch ohne Mausblick zeigt dir das Fadenkreuz, wohin **A** und **X** wirken, sobald du das Gamepad benutzt. Bewegst du die Maus, verschwindet es wieder. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** gelten auch für den Stick.
+
+**Im Fachmarkt** · Mit **Markt** in der Seitenleiste geht deine Bäuerin in die Markthalle zur Wagenstation, und du bleibst in ihrem Kopf. Wagen, Regale, Kasse und Wareneingang wählst du im Fenster wie gewohnt, der Blick springt dabei nicht. Bei **Einpacken** geht sie selbst zum Regal. Auch andere Fenster, die ihr nach einem Auftrag folgen, etwa beim Kompost oder beim Verkauf, lassen dich in ihren Augen. Folgst du Mira oder wählst du die **Nahansicht**, wechselst du in die Hofansicht.
+
 **Hände und Werkzeug** · Schaust du nach unten, siehst du die Hände deiner Bäuerin. Bei der Arbeit senkt sich der Blick zu Händen und Gerät, etwa zur Hacke oder zur Gießkanne, und hebt sich danach wieder. Bewegst du währenddessen selbst die Maus, bleibt dein Blick, wo du ihn hinlenkst. Mit **F4 → Weniger Bewegung** oder **Kamera direkt** im Spielmenü wippt der Blick beim Gehen kaum, bei der Arbeit springt er einmal zu den Händen und bleibt dann ruhig. Ihr Schatten fällt wie in der Hofansicht. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
 
-**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **H**, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
+**Zeigen** · **Zentrieren** im Objektfenster, **Zeigen** unter den Möglichkeiten am Hof oder in der Talgeschichte, **Beet zeigen** der Einstiegshilfe, **H** für den Hof und ein Klick auf die Minikarte drehen deinen Blick zum Ziel, solange es höchstens 40 Meter entfernt ist. Mit **W** gehst du dann direkt darauf zu. Weiter entfernte Ziele, etwa den Fachmarkt vom Hof aus, zeigt die Hofansicht von oben. Steht eine Wand oder Hecke dazwischen, zeigt dir der Blick nur die Richtung.
+
+**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls, **H** nur, wenn das Wohnhaus weiter als 40 Meter entfernt ist. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
 
 ## Weitere Spielhilfen
 
