@@ -7,6 +7,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     readonly CentreView centre=new();  // ↳ Initialisiert centre mit eine neue Instanz mit ()
     internal CentreView Centre=>centre;  // ↳ Centre liefert centre
     internal void ShelfView(Cell cell){  // ↳ Definiert die Aktion ShelfView
+        if(Ego)return;  // ↳ In der Ego-Ansicht bleibt der Blick bei der Hofperson, sie geht selbst zum Regal (BP-100.07).
         var target=Grid(cell);  // ↳ Initialisiert target mit Grid(cell)
         Focus(new(target.X,0,target.Z),6.36f);  // ↳ Ruft Focus auf
         facadeHeight=.89f;  // ↳ Setzt facadeHeight auf .89f
@@ -86,9 +87,10 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
         Board(shell,"AUSGABE   01",new(43.14f,4.14f,9.34f),.37f,true);  // ↳ Ruft Board auf
         Board(this,"EINGANG",new(43.37f,2.77f,2),.193f);  // ↳ Ruft Board auf
         tillSign=Board(fixtures,"KASSE",new(45.46f,1.77f,4.7f),.185f);  // ↳ Status auch von der Eingangsseite aus lesbar machen
+        tillSign.VisibilityRangeBegin=1.6f;  // ↳ Direkt am Kassenplatz in Augenhöhe der Ego-Ansicht ausgeblendet, der Bildschirm zeigt den Status (BP-100.07).
         tillScreen=Board(fixtures,"",new(45.36f,1.29f,4.6f),.065f,true);  // ↳ Schrift knapp vor der Monitorfläche
         tillScreen.Rotation=new(0,Mathf.Pi*.5f,0);tillScreen.VisibilityRangeEnd=10;  // ↳ Bildschirm zum Kassenplatz ausrichten
-        Board(fixtures,"WAGEN",new(44.51f,1.44f,-.5f),.196f);  // ↳ Ruft Board auf
+        Board(fixtures,"WAGEN",new(44.51f,1.44f,-.5f),.196f).VisibilityRangeBegin=1.6f;  // ↳ Schild am Wagenplatz, aus der Ego-Ansicht direkt davor ausgeblendet statt bildfüllend (BP-100.07).
         release=Board(this,"ABHOLUNG",new(42.97f,2.49f,9.45f),.205f);  // ↳ Setzt release auf Board(this,"ABHOLUNG",new(42.97f,2.49f,9…
         var glass=Architecture.CentreMesh("door",hall);  // ↳ Initialisiert glass mit Architecture.CentreMesh("door",hall)
         foreach(var door in doors){door.Mesh=glass;AddChild(door);}  // ↳ Verarbeitet jedes door aus doors
