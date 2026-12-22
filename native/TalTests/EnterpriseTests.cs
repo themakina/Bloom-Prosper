@@ -1009,6 +1009,45 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Check(r.Bank.Loan==null&&r.F.Money==14.75m,"Sanierung abgeschlossen wie vorhergesagt");  // ↳ Prüft „Sanierung abgeschlossen wie vorhergesagt“
         Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} je Nacht und Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");  // ↳ Gibt $"OK KOSTENRECHNUNG ENGPASS ·… aus
     }  // ↳ Ende von ForecastLimits
+    // Kassenprognose mit Lohn und Kühlung am selben Tag. Die Schicht zahlt ihren Lohn morgens beim Antritt,
+    // die Kühlzelle erst am Abend aus dem Rest. Reicht der Rest nicht, sagt die Prognose den Ausfall voraus.
+    static void CoolingAfterWages(){  // ↳ Codeprüfung vom 20.12.: Die Prognose nahm für die Kühlung den Kassenstand vom Vorabend.
+        var v=Valley.Create(263);  // ↳ Derselbe Prüfhof wie bei Kühlstrom und Dienstplan der Prognose.
+        v.F.Money=600;  // ↳ Genug für Schuppen, Kühlgerät und Angel.
+        var lake=v.S.Sites.Single(b=>b.Kind=="lake");  // ↳ Der Teich liefert einen frischen Karpfen.
+        Do(v.Build("shed",new(4,3)));  // ↳ Schuppen mit Kühlzelle wie in ForecastLimits.
+        int room=v.At(new(4,3))!.Id;  // ↳ Kennung der Kühlzelle.
+        Do(v.Install(room));Do(v.ConfigureCold(room,2,200));Do(v.BuyRod());  // ↳ Starke Kühlung mit Stromlimit von 2 €.
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","carp")));  // ↳ Ein Karpfen, der ohne Kühlung am zweiten Abend verdirbt.
+        var move=v.PlanFreight(new(0,room,1,Lot:v.S.Lots.Single(l=>l.K=="carp").Id));  // ↳ Den Fang in die Kühlzelle tragen.
+        Check(move.CanStart,move.Reason);Work(v,v.Send(move));  // ↳ Der Karpfen liegt jetzt gekühlt.
+        Do(v.Engage("tomke",Contract.Teilzeit));  // ↳ Teilzeit ab Montag, Schichten am Mittwoch und Freitag (Tag 3 und 5).
+        decimal power=v.CoolingPlan().Single().Cost,shift=Valley.ShiftWage(v.Employee("tomke")!.Rate,Valley.ShiftMinutes(Contract.Teilzeit));  // ↳ Kühlstrom je Nacht und Lohn einer Schicht.
+        var skip=Reload(v);skip.F.Money=power*2+shift-.01m;  // ↳ Zweiter Hof: Am Mittwoch fehlt ein Cent für den Lohn, die Schicht fällt aus und das Geld bleibt für die Kühlung.
+        v.F.Money=power*2+shift+power-.01m;  // ↳ Nach zwei Kühlnächten deckt die Kasse am Mittwoch den Lohn, danach fehlt ein Cent für den Kühlstrom.
+        var plan=v.Forecast(4);  // ↳ Montag bis Donnerstag.
+        Check(plan.Days[2] is {Day:3} wednesday&&wednesday.Wages==shift&&wednesday.Cooling==power&&plan.Short is {Day:3,Low:-.01m},"Lohn und Kühlstrom am Mittwoch");  // ↳ Der Finanzierungsbedarf bleibt in der Tagesliste sichtbar.
+        Check(plan.CoolingShortDay==3&&plan.Days.Select(d=>d.Expiring).SequenceEqual([0,0,1,0]),$"Kühlausfall nach dem Lohn: Tag {plan.CoolingShortDay}, Verderb {string.Join(",",plan.Days.Select(d=>d.Expiring))}");  // ↳ Ohne die dritte Kühlnacht verdirbt der Karpfen am Mittwochabend.
+        Check(string.Join(" ",v.ExplainForecast(plan)).Contains("An Tag 3 fällt Kühlung aus."),"Erklärung nennt den Kühlausfall");  // ↳ Statt nur einer möglicherweise ausfallenden Schicht.
+        Do(v.Finish());v=Reload(v);Do(v.Finish());v=Reload(v);  // ↳ Montag und Dienstag mit laufender Kühlung.
+        Check(v.F.Day==3&&v.F.Money==shift+power-.01m&&v.S.Spoiled==0,"Kasse am Mittwochmorgen");  // ↳ Zwei Nächte Kühlstrom, wie vorhergesagt.
+        var morning=v.Forecast(1);  // ↳ Vor Schichtbeginn steht der Lohn noch aus.
+        Check(morning.Days[0].Wages==shift&&morning.CoolingShortDay==3&&morning.Days[0].Expiring==1,$"Heute fällt die Kühlung nach dem Lohn aus: Tag {morning.CoolingShortDay}, Verderb {morning.Days[0].Expiring}");  // ↳ Auch für den laufenden Tag zählt der noch ausstehende Lohn.
+        Until(v,()=>v.Employee("tomke")!.Seen==3,"Schichtbeginn am Mittwoch");  // ↳ Die Schicht beginnt und zahlt ihren Lohn.
+        Check(v.F.Money==power-.01m&&v.CoolingPlan().Single() is {Enabled:false,Reason:"Kasse reicht nicht"},"Lohn bezahlt, Kühlung gesperrt");  // ↳ Genau ein Cent fehlt.
+        Do(v.Finish());v=Reload(v);  // ↳ Der Mittwochabend ohne Kühlung.
+        Check(v.S.Spoiled==1&&v.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==0&&v.F.Money==power-.01m,"Karpfen verdorben, kein Kühlstrom");  // ↳ Die Buchung bestätigt die Prognose.
+        var spared=skip.Forecast(4);  // ↳ Die Schicht ohne Deckung fällt aus, ihr Lohn bleibt in der Kasse.
+        Check(spared.Short is {Day:3}&&spared.CoolingShortDay==0&&spared.Days.Select(d=>d.Expiring).SequenceEqual([0,0,0,1]),$"Ausgefallene Schicht lässt die Kühlung laufen: Tag {spared.CoolingShortDay}");  // ↳ Der Engpass bleibt sichtbar, ein Kühlausfall folgt daraus nicht.
+        for(int night=1;night<=3;night++){  // ↳ Drei echte Nächte, die Schicht am Mittwoch beginnt ohne Lohn.
+            if(night==3)Until(skip,()=>skip.Employee("tomke")!.Seen==3,"Schichtbeginn ohne Deckung");  // ↳ Die Schicht wird angetreten und mangels Geld abgesagt.
+            Do(skip.Finish());skip=Reload(skip);  // ↳ Tagesabschluss mit Kühlung.
+            Check(skip.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==power&&spared.Days[night-1].Cooling==power,$"Kühlstrom in Nacht {night} trotz ausgefallener Schicht");  // ↳ Jede Nacht kühlt wie vorhergesagt.
+        }  // ↳ Ende der drei Nächte.
+        Do(skip.Finish());skip=Reload(skip);  // ↳ Am vierten Abend ist die Höchstdauer der Kühlung erreicht.
+        Check(skip.F.Money==shift-.01m-power&&skip.S.Spoiled==1,"Schicht ausgefallen, Kühlung bezahlt, Verderb erst am Donnerstag");  // ↳ Der Karpfen hält mit Kühlung bis zum vierten Abend wie vorhergesagt.
+        Console.WriteLine($"OK KÜHLUNG NACH LOHN · Schicht {Euro.Show(shift)} am Mittwochmorgen, danach fehlt 1 Cent für {Euro.Show(power)} Kühlstrom · Prognose nennt Kühlausfall und Verderb an Tag 3, auch am Morgen vor Schichtbeginn, wie am Abend gebucht · ohne Geld für den Lohn fällt die Schicht aus und die Kühlung läuft weiter");  // ↳ Belegt beide Fälle der Codeprüfung und den Ausfall der Schicht.
+    }  // ↳ Ende von CoolingAfterWages
     // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
     // bed shows its drought damage, valued at the base price against the same bed without its dry nights.
     static void SplitHarvest(){  // ↳ Prüft die vollständige Ernterunde mit und ohne Stopp zwischen mehreren Körben.
@@ -1602,6 +1641,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Cycle();  // ↳ Ruft Cycle auf
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
+        CoolingAfterWages();  // ↳ Prüft die Kühlung in der Kassenprognose nach dem Lohn des Tages.
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
         PartialCover();  // ↳ Prüft die Erstattung, wenn nach einer Teilernte der Rest gerodet wird.
         FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.
