@@ -77,7 +77,7 @@ price = 32.5 · first = 12 · interval = 9 · season = 2 · alone = 4 · bonus =
 
 **Datenbezüge** [Quitte](flora.md#fl-156) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Quitte](flora.md#fl-156) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Quittengelee](rezept.md#rezept.quittengelee)
+**Siehe auch** [Quitte](flora.md#fl-156) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Quittengelee](rezept.md#rezept.quittengelee) · [Quittenbrot](rezept.md#rezept.quittenbrot)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · e9c93a · native/TalTests/ContentTests.cs · Obstbäume Konstantinopeler Apfelquitte
 
@@ -92,7 +92,7 @@ price = 26.9 · first = 10 · interval = 6 · season = 0 · alone = 4 · bonus =
 
 **Datenbezüge** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen) · [Zwetschgenröster](rezept.md#rezept.zwetschgenroester)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · 4a3a7a · native/TalTests/ContentTests.cs · Obstbäume Hauszwetschge
 
