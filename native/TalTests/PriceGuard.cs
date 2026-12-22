@@ -1083,6 +1083,37 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine("OK UMLAND IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, 3 Streifzüge nach Laden gleich, Tageskarte genau einmal bezahlt, Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
     }  // ↳ Ende von Roam.
+    // Landkarte (BP-012.01): Ware erreicht den Hof aus einem Gebiet der Gegend, Geld verlässt ihn dabei nicht. Vorschau,
+    // Funde, Ausgang und Ansicht ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben Hof, die Kasse
+    // bleibt gleich und die Ware wächst genau um die festen Funde des Gebiets.
+    static void Survey(Probe p)  // ↳ Vergleichshof mit einem Nachbargebiet, in dem im Frühling etwas wächst.
+    {  // ↳ Beginn von Survey.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof mit 3.000 €.
+        var t = Enumerable.Range(0, 9).Select(i => new Tract(i % 3 - 1, i / 3 - 1)).Where(a => v.LevelOf(a) == TractLevel.Seen)  // ↳ Nachbargebiete des Hofs im Nebelrand.
+            .OrderByDescending(a => v.TractFinds(a).Sum(f => f.N)).ThenBy(a => a.X).ThenBy(a => a.Z).First();  // ↳ Das ergiebigste zuerst, damit Ware ins Lager kommt.
+        Previewed(p, v, "Landkarte", [  // ↳ Alle Vorschauen der Landkarte.
+            ("Gebiet", x => x.PreviewForay(t.Key)),  // ↳ Angebot für den Gang.
+            ("Funde im Gebiet", x => x.TractFinds(t).Select(f => $"{f.Good.Key} {f.N} {f.Q}").ToArray()),  // ↳ Feste Funde ohne Zufallszug.
+            ("Ausgang", x => x.Gate(t)),  // ↳ Wahl des Randfelds.
+            ("Ansicht", x => x.TractInfo(t)),  // ↳ Wissensstand der Karte.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Landkarte", [("Gebiet erkunden", x => x.Foray(x.PreviewForay(t.Key)))]);  // ↳ Derselbe Gang auf geladenen Kopien.
+        var y = Load(Save(v)); decimal cash = y.F.Money; int units = Units(y);  // ↳ Kasse und Ware vorher.
+        var quote = y.PreviewForay(t.Key); int found = y.TractFinds(t).Sum(f => f.N);  // ↳ Angebot und feste Funde.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!quote.Ok || !y.Foray(quote).Ok) p.Note("P0 Landkarte lehnt einen gültigen Gang ab", $"{t.Id} · {quote.Problem}");  // ↳ Der Gang ist hier zulässig.
+        else  // ↳ Gang bis zum Ende.
+        {  // ↳ Beginn des Gangs.
+            Drain(y);  // ↳ Gang und Heimweg abschließen.
+            if (y.F.Money != cash || quote.Cost != 0) p.Note("P0 Landkarte bucht Geld", $"{t.Id} · {cash} € ≠ {y.F.Money} €");  // ↳ Erkunden kostet nichts.
+            if (Units(y) != units + found) p.Note("P0 Landkarte vermehrt oder verliert Ware", $"{t.Id} · {units} + {found} ≠ {Units(y)}");  // ↳ Ware genau aus den Funden.
+            if (y.PreviewForay(t.Key).Ok || y.Foray(quote).Ok) p.Note("P0 Landkarte erlaubt einen zweiten Gang am selben Tag", t.Id);  // ↳ Ein Gang je Gebiet und Tag.
+            if (Consistent(y) is { Length: > 0 } broken) p.Note("P0 Ware aus einem Gebiet ohne eindeutige Charge", $"{t.Id} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende des Gangs.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK LANDKARTE IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, ein Gang ins Gebiet {t.Id} nach Laden gleich, ohne Kosten, {found} Stück Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf.
+    }  // ↳ Ende von Survey.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -1123,6 +1154,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
         Step("Umland", () => Roam(p));  // ↳ Funde aus Talwald und Talbach erreichen das Lager, die Tageskarte verlässt die Kasse (BP-093.01).
+        Step("Landkarte", () => Survey(p));  // ↳ Funde aus einem Gebiet der Gegend erreichen das Lager ohne Kosten (BP-012.01).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.

@@ -188,7 +188,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
     }  // ↳ Ende von TrailWalk
 
     // Länge der Arbeit am Wanderweg in Sekunden bei einfacher Geschwindigkeit, fest je Ort.
-    internal static double ForayLength(TaskOrder j)=>Outskirts.Place(j.K) is {} p?p.Minutes/ClockRate:1;  // ↳ Hin, vor Ort und zurück.
+    internal static double ForayLength(TaskOrder j)=>Outskirts.Place(j.K) is {} p?p.Minutes/ClockRate:  // ↳ Hin, vor Ort und zurück.
+        Tract.FromKey(j.K) is {} t?Countryside.Minutes(t,j.Goal)/ClockRate:1;  // ↳ Gebiet der Landkarte: Gehzeit ab dem Ausgang am Hofrand (BP-012.01).
 
     // Fester Wurf zu Tag, Ort und Ware aus dem Startwert. Kein Zufallszug des Hofs.
     uint WildRoll(int good,int salt)=>Mix(Mix(S.Seed,F.Day*131+good*17+5003),salt);  // ↳ Gleich bei Vorschau, Laden und Abrechnung.
@@ -223,6 +224,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
 
     // Vorschau für Fenster, Start und Proben. Sie ändert nichts am Hof.
     public ForayQuote PreviewForay(string place){  // ↳ Gemeinsame Rechnung für Anzeige und Start.
+        if(Tract.FromKey(place) is {} area)return PreviewTract(area);  // ↳ Ein Gebiet der Landkarte statt eines Orts des Umlands (BP-012.01).
         var spot=Outskirts.Place(place);var trail=Trailhead();  // ↳ Ort und Wanderweg.
         var order=new TaskOrder(Outskirts.Tool,trail??default,0,place);  // ↳ Auftrag am Wanderweg.
         if(spot==null)return new(order,0,0,0,"","Wähle einen Ort im Umland.");  // ↳ Unbekannter Ort.
@@ -250,13 +252,14 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         if(!live.Ok)return No(live.Problem);  // ↳ Inzwischen gesperrt.
         if(plan!=live)return No("Das Angebot hat sich geändert. Prüfe Ort und Funde erneut.");  // ↳ Nur das gezeigte Angebot gilt.
         Player.Jobs.Add(live.Order);Revision++;  // ↳ Die Hofperson geht zum Wanderweg.
-        return Yes($"{Label(Outskirts.Tool)}   ·   {Outskirts.Place(live.Order.K)!.Name}"+(live.Cost>0?"   ·   Tageskarte erst am Wasser.":""));  // ↳ Bestätigt Ort und Zahlweise.
+        return Yes($"{Label(Outskirts.Tool)}   ·   {Outskirts.Place(live.Order.K)?.Name??ForayName(live.Order.K)}"+(live.Cost>0?"   ·   Tageskarte erst am Wasser.":""));  // ↳ Bestätigt Ort oder Gebiet und Zahlweise.
     }  // ↳ Ende von Foray
     // Ladeprüfung eines laufenden Streifzugs: genau die Form des Auftrags und ein Randfeld als Ziel.
-    internal bool ValidForay(TaskOrder j)=>Outskirts.Place(j.K)!=null&&Rim(j.Goal)&&j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K);  // ↳ Geld, Vorrat und Besuch prüft erst die Ankunft.
+    internal bool ValidForay(TaskOrder j)=>(Outskirts.Place(j.K)!=null&&Rim(j.Goal)||ValidTractOrder(j))&&j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K);  // ↳ Ort des Umlands oder erreichbares Gebiet. Geld, Vorrat und Besuch prüft erst die Ankunft.
 
     // Rückkehr zum Wanderweg: Tageskarte bezahlen, Funde einlagern, Zähler fortschreiben.
     Result FinishForay(TaskOrder j){  // ↳ Aufruf aus Complete.
+        if(Tract.FromKey(j.K) is {} area)return FinishTract(j,area);  // ↳ Rückkehr aus einem Gebiet der Landkarte (BP-012.01).
         var spot=Outskirts.Place(j.K);  // ↳ Ort des Gangs.
         if(spot==null||Player.At!=j.Goal)return No("Wanderweg nicht erreicht.");  // ↳ Nur die eigene Figur am Wanderweg.
         bool brook=spot.Key==Outskirts.Brook;decimal cost=brook?Outskirts.Ticket:0;  // ↳ Tageskarte nur am Bach.
@@ -269,7 +272,16 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         var book=S.Outskirts??=new(){Since=F.Day,Term=WildTerm};  // ↳ Der erste Streifzug legt das Buch an.
         if(book.Term!=WildTerm){book.Term=WildTerm;book.Taken.Clear();}  // ↳ Neue Jahreszeit, neuer Vorrat.
         book.Trips++;book.Visited[spot.Key]=F.Day;  // ↳ Zählt den Gang auch ohne Fund.
-        int room=Math.Max(0,Math.Min(LoadLimit,Capacity-Stock)),left=0;  // ↳ Was Korb und Lager jetzt fassen.
+        string what=StoreFinds(finds,(g,n)=>{book.Taken[g.Key]=book.Taken.GetValueOrDefault(g.Key)+n;book.Found[g.Key]=book.Found.GetValueOrDefault(g.Key)+n;},out int left);  // ↳ Vorrat der Jahreszeit und Summe seit Beginn im Buch des Umlands.
+        if(what=="")what=brook?"Heute hat kein Fisch gebissen":"Heute nichts gefunden";  // ↳ Ergebnis in Worten.
+        string lore=Discover(book,spot.Key);  // ↳ Höchstens ein Ort aus der Geschichte der Region je Streifzug (BP-093.03).
+        return Yes($"{spot.Short}   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+(cost>0?$"   ·   −{Euro.Show(cost)}":"")+lore);  // ↳ Mit Hinweis auf Zurückgelassenes, Tageskarte und entdeckten Ort.
+    }  // ↳ Ende von FinishForay
+    // Funde einlagern wie Obst und Fang: je Ware eine Charge mit Frist ab heute, erst der Korb, dann das Haus, Hofchronik
+    // und Tagesbericht zählen mit. count schreibt das Buch des Umlands oder der Landkarte fort (BP-012.01). Liefert die
+    // Teile der Rückmeldung, left zählt, was mangels Platz draußen bleibt. Ein Weg für Orte und Gebiete.
+    string StoreFinds(IEnumerable<(WildGood Good,int N,int Q)> finds,Action<WildGood,int> count,out int left){  // ↳ Aufruf aus FinishForay und FinishTract.
+        int room=Math.Max(0,Math.Min(LoadLimit,Capacity-Stock));left=0;  // ↳ Was Korb und Lager jetzt fassen.
         var parts=new List<string>();  // ↳ Teile der Rückmeldung.
         foreach(var (g,found,q) in finds){  // ↳ Je Ware eine Charge.
             int n=Math.Min(found,room);room-=n;left+=found-n;  // ↳ Was nicht passt, bleibt draußen.
@@ -278,11 +290,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
             F.Collection[g.Key]=F.Collection.GetValueOrDefault(g.Key)+n;  // ↳ Zählt für die Hofchronik.
             F.Log.Harvest[g.Key]=F.Log.Harvest.GetValueOrDefault(g.Key)+n;F.Log.Grades[q]+=n;  // ↳ Tagesbericht und Güteverteilung.
             S.Lots.Add(new(F.Next++,g.Key,q,n,F.Day,F.Day+ShelfLife(g.Key)-1));  // ↳ Eine Charge mit der Frist ab heute.
-            book.Taken[g.Key]=book.Taken.GetValueOrDefault(g.Key)+n;book.Found[g.Key]=book.Found.GetValueOrDefault(g.Key)+n;  // ↳ Vorrat der Jahreszeit und Summe seit Beginn.
+            count(g,n);  // ↳ Vorrat und Summe im passenden Buch.
             parts.Add($"{n} × {g.Name} in Güte {Content.Quality[q]}");  // ↳ Menge, Ware und Güte.
         }  // ↳ Ende von Schleife über finds
-        string what=parts.Count>0?string.Join(", ",parts):brook?"Heute hat kein Fisch gebissen":"Heute nichts gefunden";  // ↳ Ergebnis in Worten.
-        string lore=Discover(book,spot.Key);  // ↳ Höchstens ein Ort aus der Geschichte der Region je Streifzug (BP-093.03).
-        return Yes($"{spot.Short}   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+(cost>0?$"   ·   −{Euro.Show(cost)}":"")+lore);  // ↳ Mit Hinweis auf Zurückgelassenes, Tageskarte und entdeckten Ort.
-    }  // ↳ Ende von FinishForay
+        return string.Join(", ",parts);  // ↳ Leer, wenn nichts heimkam.
+    }  // ↳ Ende von StoreFinds
 }  // ↳ Ende von Valley
