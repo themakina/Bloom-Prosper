@@ -1,5 +1,18 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kühlung nach den Löhnen in der Kassenprognose
+
+[Spielcode 1ad343ca18a9](https://github.com/themakina/Bloom-Prosper/commit/1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc) · [Prüfstand 136f9e4ff1b1](https://github.com/themakina/Bloom-Prosper/commit/136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2) · [Vollständiger Prüflauf unter Linux](Tests31/Kuehlung-Lohn-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kuehlung-Lohn-Linux.txt 'Die Kassenprognose zieht vor dem Kühlstrom die Löhne des Morgens ab und nennt einen Kühlausfall am richtigen Tag, dazu Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Ein Befund der Codeprüfung vom 20.12. ist bestätigt und behoben (BP-071.08).
+
+- **Kühlstrom nach dem Lohn.** `Tal.Tests --enterprise` meldet `OK KÜHLUNG NACH LOHN`. Ein Karpfen liegt in der Kühlzelle, der Kühlstrom kostet 0,30 € je Nacht. Eine Teilzeitkraft erhält am Mittwochmorgen 13,60 € Lohn, danach fehlt ein Cent für den Kühlstrom. Die Kassenprognose nennt den Kühlausfall und den Verderb an Tag 3, auch am Morgen vor Schichtbeginn, so wie der Abend es bucht. Reicht die Kasse nicht für den Lohn, fällt die Schicht aus und die Kühlung läuft weiter. Die Gegenproben ohne die Korrektur scheitern an „Kühlausfall nach dem Lohn: Tag 4, Verderb 0,0,0,1“ und an „Ausgefallene Schicht lässt die Kühlung laufen: Tag 4“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1208 OK-Zeilen, eine mehr als der Lauf Teilernte-Versicherung-Linux. Alle übrigen Zeilen sind dieselben.
+
 ## Ernteversicherung nach Teilernte beim Roden
 
 [Spielcode ae398d11f36f](https://github.com/themakina/Bloom-Prosper/commit/ae398d11f36fff6f2707212c7fd1e621c1d64d2565a734d61536b143fb729de0) · [Prüfstand be86f6ba505d](https://github.com/themakina/Bloom-Prosper/commit/be86f6ba505d592dc05bf60e14b2a6ceee37a98d96969070936e991cf095308f) · [Vollständiger Prüflauf unter Linux](Tests31/Teilernte-Versicherung-Linux.txt)

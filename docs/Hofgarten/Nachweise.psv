@@ -1344,3 +1344,4 @@ fertigkeitsspiel|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTI
 hausrezepte|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK HAUSREZEPTE ·|HouseRecipes
 hausrezeptkueche|Tal/KitchenWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK HAUSREZEPT KÜCHE ·|SkillChecks
 teilernte|TalCore/GroundCare.cs|TalTests/EnterpriseTests.cs|Teilerntekern|OK VERSICHERUNG NACH TEILERNTE ·|PartialCover
+kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages

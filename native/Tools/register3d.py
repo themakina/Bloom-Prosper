@@ -1632,6 +1632,9 @@ EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleit
 LOG.update(Teilerntekern="Teilernte-Versicherung-Linux")  # ↳ Bindet die Rodungsprobe der Ernteversicherung an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Teilerntekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Teilerntekern="32 m² Radieschen nach drei trockenen Nächten: volle Ernte 18,48 €, Rest nach zwei Stück gerodet 3,08 €, nach vier Stück 6,16 €, Roden ohne Ernte ohne Erstattung, nach Laden keine zweite Zahlung.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Kuehllohnkern="Kuehlung-Lohn-Linux")  # ↳ Bindet die Probe zur Kühlung nach den Morgenlöhnen an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Kuehllohnkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kuehllohnkern="Schicht 13,60 € am Mittwochmorgen, danach fehlt 1 Cent für 0,30 € Kühlstrom: Die Prognose nennt Kühlausfall und Verderb an Tag 3, auch am Morgen vor Schichtbeginn. Ohne Geld für den Lohn fällt die Schicht aus und die Kühlung läuft weiter. Gegenprobe ohne Korrektur: Tag 4.")  # ↳ Beschreibt die belegte Wirkung.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

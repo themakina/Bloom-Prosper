@@ -123,14 +123,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der unverbindlichen Folge.
         return plans;  // ↳ Weder Geld noch gespeicherte Energie ändern sich.
     }  // ↳ Ende der Kühlprognose.
-    int CoolingRisk(Dictionary<int,NightQuote>[] plans,List<ForecastDay> budget){  // ↳ Den finanziellen Bedarf im Plan stehen lassen, bei der Haltbarkeit aber nur erreichbare Kühlung anrechnen.
-        decimal delta=0;int first=0;  // ↳ Ausgefallene Netzzahlungen lassen mehr Geld für Folgetage übrig.
-        for(int i=1;i<plans.Length;i++){  // ↳ Der heutige Abend hat bereits mit der tatsächlichen Kasse gerechnet.
-            decimal funds=Math.Max(0,budget[i-1].Low+delta);  // ↳ Bis zum Vortag alle geplanten Zahlungen ohne zusätzliche Verkäufe berücksichtigen.
+    // Die Kasse nach den Löhnen eines Tages. Mira und jede Schicht zahlen beim Antritt, in der Reihenfolge ihres
+    // Beginns wie in StepCrew. Reicht die Kasse für einen Lohn nicht, fällt die Schicht aus und das Geld bleibt.
+    decimal AfterWages(decimal cash,int day){  // ↳ Codeprüfung vom 20.12.: Die Löhne gehen morgens ab, die Kühlung zahlt erst am Abend.
+        var due=Crew.Select(w=>(Start:PlannedShift(w,day)?.Start??0,Wage:WageDue(w,day))).Prepend((Start:MiraMorning,Wage:MiraDue(day)));  // ↳ Mira tritt um 6 Uhr an, die Angestellten zu ihrer geplanten Minute.
+        foreach(var (_,wage) in due.Where(x=>x.Wage>0).OrderBy(x=>x.Start))if(cash>=wage)cash-=wage;  // ↳ Dieselbe Deckungsprüfung wie BeginShift und Hire, Gleichstand in der Reihenfolge von StepCrew.
+        return cash;  // ↳ Was am Abend für Kühlung, Abholung, Police und Kredit bleibt.
+    }  // ↳ Ende der Lohnfolge.
+    int CoolingRisk(Dictionary<int,NightQuote>[] plans,List<ForecastDay> budget,decimal cash,decimal spent){  // ↳ Den finanziellen Bedarf im Plan stehen lassen, bei der Haltbarkeit aber nur erreichbare Kühlung anrechnen.
+        decimal delta=0;int first=0;  // ↳ Ausgefallene Schichten und Netzzahlungen lassen mehr Geld für Folgetage übrig.
+        for(int i=0;i<plans.Length;i++){  // ↳ Auch heute gehen noch ausstehende Löhne vor der Kühlung am Abend ab.
+            int day=budget[i].Day;decimal start=i==0?cash:Math.Max(0,budget[i-1].Low+delta);  // ↳ Kasse zu Tagesbeginn: heute der jetzige Stand nach dem Kauf, sonst der Vorabend ohne zusätzliche Verkäufe.
+            decimal funds=AfterWages(start,day);delta+=budget[i].Wages-(start-funds);  // ↳ Die Kühlung zahlt aus dem Rest nach den Löhnen. Ein nicht gezahlter Lohn bleibt in der Kasse.
             if(first==0&&funds>=budget[i].Cooling)continue;  // ↳ Solange nichts ausfällt, gilt der normale Ladeverlauf.
-            var actual=ProjectCooling(0,0,0,previous:plans[i-1],budget:new(funds,0)).ToDictionary(q=>q.Site);  // ↳ Nach dem ersten Engpass auch die ausgebliebene Entladung weitertragen.
+            var actual=ProjectCooling(0,0,0,previous:i==0?null:plans[i-1],budget:new(funds,(i==0?spent:0)+start-funds)).ToDictionary(q=>q.Site);  // ↳ Heute mit dem wirklichen Speicher, danach mit der ausgebliebenen Entladung der Vornacht.
             var planned=plans[i];plans[i]=actual;LimitWornCooling(plans,i);  // ↳ Auch die Rechnung bei Geldmangel muss frühere Ausfälle berücksichtigen.
-            if(first==0&&planned.Values.Any(q=>q.Enabled&&!actual[q.Site].Enabled))first=budget[i].Day;  // ↳ Den ersten tatsächlichen Ausfall zur Erklärung der Lagerfrist merken.
+            if(first==0&&planned.Values.Any(q=>q.Enabled&&!actual[q.Site].Enabled))first=day;  // ↳ Den ersten tatsächlichen Ausfall zur Erklärung der Lagerfrist merken.
             delta+=budget[i].Cooling-actual.Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Eine ausgefallene Kühlung bezahlt keinen Netzstrom.
         }  // ↳ Ende des Verlaufs mit begrenzten Mitteln.
         return first;  // ↳ Null steht für keinen zusätzlichen Ausfall.
@@ -198,7 +206,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             low-=due.Principal+due.Interest;high-=top.Principal+top.Interest;  // ↳ Zieht due.Principal+due.Interest von low ab
             list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,0,wear,low,high));  // ↳ Ergänzt new(day,wages,due.Principal,due… in list
         }  // ↳ Ende von Zählschleife
-        int coolingShort=CoolingRisk(cooling,list);  // ↳ Unterdeckung sichtbar lassen und den stillstehenden Schuppen bei der Haltbarkeit beachten.
+        int coolingShort=CoolingRisk(cooling,list,F.Money-spend,F.Log.Cost+spend);  // ↳ Unterdeckung sichtbar lassen und den stillstehenden Schuppen bei der Haltbarkeit beachten.
         int[] expiring=new int[days];  // ↳ Initialisiert expiring mit new int[days]
         foreach(var l in S.Lots){  // ↳ Verarbeitet jedes l aus S.Lots
             int inside=cooling[0].ContainsKey(l.Store)?InRoom(l):0;  // ↳ Eine heute gesperrte Zelle kann nach dem Laden am nächsten Tag wieder laufen.
