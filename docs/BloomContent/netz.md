@@ -20,7 +20,7 @@ Anschlussleistung und verfügbare Zeit begrenzen den Ladefortschritt.
 <a id="netz.speicher"></a>
 ## Regenzisterne
 
-netz.speicher · Wasser · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+netz.speicher · Wasser · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Zulauf, Entnahme und Überlauf in Litern bilanzieren.
 
@@ -28,7 +28,7 @@ label = Faltspeicher · grams = 6000 · millilitres = 9800 · price = 29 · shel
 
 **Siehe auch** [Siebfilter](netz.md#netz.filter) · [Traufrinne](modul.md#modul.trauf) · [Regensammler](netz.md#netz.sammler) · [Regenfasspumpe](netz.md#netz.fasspumpe) · [Subtropische Insel](region.md#region.insel)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Faltspeicher
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Einbau an der Regenstation · Faltspeicher · native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen
 
 <a id="netz.filter"></a>
 ## Siebfilter
@@ -55,7 +55,7 @@ Abstand der Auslässe und Länge bestimmen Bedarf und benetzte Reihen.
 <a id="netz.ventil"></a>
 ## Zonenventil
 
-netz.ventil · Steuerung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+netz.ventil · Steuerung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Nur aus verfügbarer Versorgung zuteilen. Auch manuell schaltbar.
 
@@ -63,7 +63,7 @@ label = Ventilsatz · grams = 1300 · millilitres = 1500 · price = 12 · shelf 
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Tropfschlauch](netz.md#netz.tropf) · [Verbrauchszähler](netz.md#netz.zaehler) · [Weidetränke](netz.md#netz.trog) · [Wasserverteiler](netz.md#netz.verteiler)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Ventilsatz
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Ventilsatz · native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen · Bauteil Zonenventil
 
 <a id="netz.fuehler"></a>
 ## Bodenfühler
@@ -258,5 +258,7 @@ netz.path · Planbar · Katalogisiert · Datenstruktur vollständig · Simulatio
 netz.pump · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Bis 6 m bewässern, mit Solarspeicher bis 9 m. Grundpreis 110,00 €
+
+**Siehe auch** [Traufrinne](modul.md#modul.trauf)
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · pump · native/TalTests/LinearBuildTests.cs · Stellplatz Regenstation

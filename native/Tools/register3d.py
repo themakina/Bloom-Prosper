@@ -361,7 +361,7 @@ EVIDENCE.update(Hofkern="Belegungen, Preise, Fristen, Aussaat, Blattbefund und f
 LOG.update(Nutzenkern="Sortimentsnutzen-Linux",Nutzenspiel="Sortimentsnutzen-Linux")  # ↳ Sichert den gemeinsamen Stand von Geräten, Saatzugang und Messwerten.
 PROBE_TYPES.update(Nutzenkern="Kern",Nutzenspiel="Spiel")  # ↳ Trennt die Arbeitsraten von den Bedienwegen.
 EVIDENCE.update(Nutzenkern="Fünf Feldwerkzeuge, feste Regalorte und Saatzugänge",Nutzenspiel="Hofatlas mit Standortwerten und Saatkauf im Fachmarkt")  # ↳ Benennt die Reichweite der beiden Proben.
-LOG.update(Werkzeugstufenkern="Werkzeugstufen-Katalog-Linux")  # ↳ Bindet die Werkzeugstufen je Handgriff an ihren eigenen Linux-Lauf (BP-023.10).
+LOG.update(Werkzeugstufenkern="Sammlung5-Linux")  # ↳ Bindet die Werkzeugstufen je Handgriff an ihren eigenen Linux-Lauf (BP-023.10).
 PROBE_TYPES.update(Werkzeugstufenkern="Kern")  # ↳ Kauf, Abholung, Arbeitsrate und Aushilfe prüft der Spielkern.
 EVIDENCE.update(Werkzeugstufenkern="Vierunddreißig Werkzeuge in bis zu vier Stufen, schnellstes Werkzeug ohne Doppelbonus, Laden, Doppelkauf und Aushilfe")  # ↳ Beschreibt den Umfang der Stufenprobe.
 LOG.update(Geraetekern="Geraeteprofil-Linux",Geraetespiel="Geraeteprofil-Linux")  # ↳ Ordnet beide Geräteproben demselben Linux-Lauf zu.
@@ -1644,17 +1644,17 @@ PROBE_TYPES.update(Teilerntekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Teilerntekern="32 m² Radieschen nach drei trockenen Nächten: volle Ernte 18,48 €, Rest nach zwei Stück gerodet 3,08 €, nach vier Stück 6,16 €, Roden ohne Ernte ohne Erstattung, nach Laden keine zweite Zahlung.")  # ↳ Beschreibt die belegte Wirkung.
 
 # BP-052.02, 052.04, 054.01 und 048.02: Weidetiere im Offenstall. Kern, Preisschutz und Fenster stammen aus demselben Linux-Lauf.
-LOG.update(Weidekern="Weidetiere-Linux", Weidespiel="Weidetiere-Linux")  # ↳ Kernproben, Preisschutz und Bedienprobe der Weidetiere gehören zu einem Lauf.
+LOG.update(Weidekern="Sammlung5-Linux", Weidespiel="Sammlung5-Linux")  # ↳ Kernproben, Preisschutz und Bedienprobe der Weidetiere gehören zu einem Lauf.
 PROBE_TYPES.update(Weidekern="Kern", Weidespiel="Spiel")  # ↳ Trennt Weide, Heu, Mist und Erzeugnisse im Kern von der Bedienung am Offenstall.
 EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Hunger, manipulierte Spielstände und Preisschutz im Linux-Kern", Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten und Abgabe im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
 # BP-115.07 und BP-036.03: Testnachweise je Katalogkarte und Kübelkarten im Hofatlas. Kern und Hofatlas aus demselben Linux-Lauf.
-LOG.update(Inhaltsnachweis="Inhaltsnachweis-Linux", Kuebelspiel="Inhaltsnachweis-Linux")  # ↳ Pflanzen-, Inhalts- und Gartencenterprobe sowie die Kübelprobe im Hofatlas stammen aus demselben Lauf.
+LOG.update(Inhaltsnachweis="Sammlung5-Linux", Kuebelspiel="Sammlung5-Linux")  # ↳ Pflanzen-, Inhalts- und Gartencenterprobe sowie die Kübelprobe im Hofatlas stammen aus demselben Lauf.
 PROBE_TYPES.update(Inhaltsnachweis="Kern", Kuebelspiel="Spiel")  # ↳ Trennt die Rückmeldung der Kernproben von der Bedienung im Hofatlas.
 EVIDENCE.update(Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst-, Gartencenter-, Stellplatz-, Teich-, Hühner-, Küchen-, Anfrage-, Hof-, Dorf-, Gieß- und Spätfrostprobe in beiden Richtungen verglichen", Kuebelspiel="Kübelkarte im Hofatlas mit Pflanzenbuch, Gartencenter ohne Kauf, Produktansicht und Aufstellen nach dem Abladen")  # ↳ Nennt den Umfang beider Prüfarten ohne Windows-Lauf oder persönliche Abnahme.
 
 # BP-021.32: Einbauten am Geräteschuppen (Kistenregal, Traufrinne) und an der Regenstation (Regenzisterne). Kern, Preisschutz und Weltmenü stammen aus demselben Linux-Lauf.
-LOG.update(Einbaukern="Einbauten-Linux", Einbauspiel="Einbauten-Linux")  # ↳ Beide Belege gehören zum Lauf der Einbauten.
+LOG.update(Einbaukern="Sammlung5-Linux", Einbauspiel="Sammlung5-Linux")  # ↳ Beide Belege gehören zum Lauf der Einbauten.
 PROBE_TYPES.update(Einbaukern="Kern", Einbauspiel="Spiel")  # ↳ Trennt Einbauregeln und Preisschutz im Kern von der Bedienung über das Weltmenü.
 EVIDENCE.update(Einbaukern="Teile aus dem Fachmarkt, Menüzeilen mit Sperrgrund, Dauer, Reservierung, Lagerplätze, Regenwasser bis zur vollen Tonne, Regenzisterne mit größerer Tonne und Ausbausperre bei voller Tonne, Ausbau, Abbausperre, Versetzen, zehn gefälschte Spielstände und Preisschutz im Linux-Kern", Einbauspiel="Rechtsklick auf den Schuppen, gesperrte Zeile mit Erklärung, Einbau und Ausbau per Menüklick, Regal und Rinne im Modell, Regenzisterne an der Regenstation, Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
@@ -1662,7 +1662,7 @@ LOG.update(Kuehllohnkern="Sammlung4-Linux")  # ↳ Bindet die Probe zur Kühlung
 PROBE_TYPES.update(Kuehllohnkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kuehllohnkern="Schicht 13,60 € am Mittwochmorgen, danach fehlt 1 Cent für 0,30 € Kühlstrom: Die Prognose nennt Kühlausfall und Verderb an Tag 3, auch am Morgen vor Schichtbeginn. Ohne Geld für den Lohn fällt die Schicht aus und die Kühlung läuft weiter. Gegenprobe ohne Korrektur: Tag 4.")  # ↳ Beschreibt die belegte Wirkung.
 # BP-105.06: Zähltexte in Arbeitsplan, Handel, Betriebsfenster und Spielmenü stehen bei eins in der Einzahl. Die Lesbarkeitsprobe prüft dazu Miras letzten Weg im Handel.
-LOG.update(Zaehlbetriebkern="Zaehltexte-Betrieb-Linux", Lesbarspiel="Zaehltexte-Betrieb-Linux")  # ↳ Bindet die neue Kernprobe und die erweiterte Lesbarkeitsprobe an den Lauf mit den Zähltexten.
+LOG.update(Zaehlbetriebkern="Sammlung5-Linux", Lesbarspiel="Sammlung5-Linux")  # ↳ Bindet die neue Kernprobe und die erweiterte Lesbarkeitsprobe an den Lauf mit den Zähltexten.
 PROBE_TYPES.update(Zaehlbetriebkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Zaehlbetriebkern="4 m² Radieschen ohne Saat: Die Aussaat nennt „Für 4 m² brauchst du 1 Portion, 0 frei.“, mit genau einer Portion gelingt sie. Gegenprobe ohne Korrektur: „1 Portionen“.", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
 # BP-058.01, 058.15, 058.16 und 058.17: Freundschaft im Dorf. Kern und Seitenfenster stammen aus demselben Linux-Lauf.
