@@ -167,6 +167,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
         "wildflowers"=>2.4,  // ↳ Drei Stiele aussuchen und schneiden, BP-035.04.
         "bee_buy"=>2.4,"bee_check"=>2.2,"bee_harvest"=>4.2,"bee_feed"=>1.6,"bee_give"=>2,"bee_candle"=>6,  // ↳ Arbeiten am Bienenstand: Ableger einsetzen, durchsehen, schleudern, füttern, abgeben und Kerzen ziehen.
+        "rain_gauge"=>1/ClockRate,  // ↳ Becher ablesen und ausleeren dauert eine Spielminute (BP-103.14).
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
@@ -189,6 +190,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
         "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
         "bee_buy"=>"Bienenvolk einsetzen","bee_check"=>"Volk durchsehen","bee_harvest"=>"Honig ernten","bee_feed"=>"Winterfutter geben","bee_give"=>"Volk abgeben","bee_candle"=>"Kerzen ziehen",  // ↳ Namen der Imkereiarbeiten.
+        "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
@@ -252,6 +254,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(ExclusiveVisit(jobs))
             return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");  // ↳ Meldet die Ablehnung „Erst die Auftragsliste abarbeiten.“, falls jobs.Count>=WorkLimit
+        if(tool=="rain_gauge")return StageGaugeReading(jobs,key);  // ↳ Becher und Platz bestimmen das Ziel, nicht der angeklickte Ort (BP-103.14).
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");  // ↳ Meldet die Ablehnung „Außerhalb der Region.“, falls !at.Inside&&(tool!="walk"||!Hall…
         var obj=section?.Site??At(at);  // ↳ Prüft bei der Mischsaat den künftigen Anker, sonst das tatsächlich angeklickte Objekt.
         bool cutBack=tool=="cutback";  // ↳ Initialisiert cutBack mit tool=="cutback"
@@ -834,7 +837,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung units>Capacity-Stock||units>Load…
         }  // ↳ Ende von Bedingung a==Player&&(j.Tool is "harvest"…
         if(S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,WaterRequired(j))){  // ↳ Führt den Zweig aus, wenn S.Water.Well>0&&S.Water.Can<Math.Min(S…
-            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));a.Road.Clear();a.Work=0;return;  // ↳ Ruft a.Jobs.Insert auf
+            a.Jobs.Insert(0,new("fill",HoseDoor(a,j)??Well.Door,Well.Id));a.Road.Clear();a.Work=0;return;  // ↳ Füllt die Kanne am Brunnen, mit Schlauchwagen am erreichbaren Beet (BP-042.09).
         }  // ↳ Ende von Bedingung S.Water.Well>0&&S.Water.Can<Math…
         // At a busy till the walk ends at the free place of the line.
         bool lining=a==Player&&TillWalk(j);  // ↳ Initialisiert lining mit a==Player&&TillWalk(j)

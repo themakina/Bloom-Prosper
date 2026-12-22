@@ -1670,6 +1670,43 @@ LOG.update(Freundschaftkern="Sammlung6-Linux", Freundschaftspiel="Sammlung6-Linu
 PROBE_TYPES.update(Freundschaftkern="Kern", Freundschaftspiel="Spiel")  # ↳ Trennt Punkte, Buchung und Modellwahl im Kern von der Bedienung im Seitenfenster.
 EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
+# BP-100.04: Mausblick mit Fadenkreuz in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egomaus="Sammlung7-Linux")  # ↳ Protokoll des Laufs mit dem Mausblick.
+PROBE_TYPES.update(Egomaus="Spiel")  # ↳ Reine Bedienung im Client, der Kern bleibt unberührt.
+EVIDENCE.update(Egomaus="Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster, Kameramenü mit Schalter im Fensterprofil und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.05: Hände und Werkzeug im Bild der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egohaende="Sammlung7-Linux")  # ↳ Gleicher Lauf wie der Mausblick.
+PROBE_TYPES.update(Egohaende="Spiel")  # ↳ Reine Darstellung und Blickführung im Client.
+EVIDENCE.update(Egohaende="Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-071.08: Die Kassenprognose rechnet für spätere Nächte nur Ware, die dann noch Kühlung aufnimmt. Die Engpassprobe verlangt Kühlstrom in drei von vier Nächten.
+LOG.update(Kuehldauerkern="Sammlung7-Linux")  # ↳ Bindet die verschärfte Engpassprobe an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Kuehldauerkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kuehldauerkern="Karpfen in der Kühlzelle, Schleie ungekühlt: Kühlstrom 0,30 € in drei von vier Nächten, in der vierten hat der Karpfen seine höchste Kühldauer erreicht. Verderb an Tag 2 und Tag 4, der gebuchte Kühlstrom entspricht der Vorhersage vom ersten Morgen. Dazu Engpass einer Schicht an Tag 3 und Sanierung auf den Cent. Gegenprobe ohne Korrektur: Kühlstrom in allen vier Nächten.")  # ↳ Beschreibt die belegte Wirkung.
+# BP-015.01: Abzweig und Kreuzung an gezeichneten Wegen nur über die ausdrückliche Wahl Einmünden, das gemeinsame Meterfeld wird ganz belegt und in der Vorschau eingerahmt.
+LOG.update(Wegeinmuendungkern="Sammlung7-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit dem Einmünden.
+PROBE_TYPES.update(Wegeinmuendungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Wegeinmuendungkern="Abzweig und Kreuzung an einer freien Geraden in Kies und Pflaster, Kreuzung mit einem Kreisbogen, Ablehnung ohne Wahl, Kiesabzweig am Pflasterweg mit gemeinsamem Feld im vorhandenen Pflaster, Vorschau ohne Buchung mit genau den gemeinsamen Feldern, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Wegeinmuendungspiel="Sammlung7-Linux")  # ↳ Bindet die Clientprobe an denselben Lauf.
+PROBE_TYPES.update(Wegeinmuendungspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Wegeinmuendungspiel="Bauleiste mit Einmünden statt Strecke bauen, Vorschau mit eingerahmtem gemeinsamem Feld und Mehrkosten, Wahl bleibt beim Griff zur Bauleiste, Bau, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
+
+# BP-103.14: Regenschatten am Gebäude. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Regenschattenkern="Sammlung7-Linux", Regenschattenspiel="Sammlung7-Linux")  # ↳ Beide Belege gehören zum Lauf des Regenschattens.
+PROBE_TYPES.update(Regenschattenkern="Kern", Regenschattenspiel="Spiel")  # ↳ Trennt Dachrechnung, Beete und Regenmesser von der Bedienprobe.
+EVIDENCE.update(Regenschattenkern="Dachformen, Tropfenbahn, gedrehte Gebäude, Beete im Regenschatten, Regenmesser, Laden und Gegenproben im Linux-Kern", Regenschattenspiel="Dachmaße der Modelle, Fenster, Kauf, Platzwahl, Tauschen, Ablesen, Hofatlas und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-042.09: Schlauchwagen am Brunnen. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Schlauchwagenkern="Sammlung7-Linux", Schlauchwagenspiel="Sammlung7-Linux")  # ↳ Beide Belege gehören zum Lauf des Schlauchwagens.
+PROBE_TYPES.update(Schlauchwagenkern="Kern", Schlauchwagenspiel="Spiel")  # ↳ Trennt Schlauchweg, Füllung und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Schlauchwagenkern="Schlauchweg, Kauf, Reichweite am Hof, Füllung am Beet, Garten- und Morgenrunde, Frost, Laden und Gegenproben im Linux-Kern", Schlauchwagenspiel="Brunnenkarte, Fenster, Liste, Kauf, Füllung am Beet, Hofsuche und Frosttag im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-040.07: Bentonit auf sandigen Teilflächen. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # ↳ Beide Belege gehören zum Lauf des Bentonits.
+PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verdunstung gegen einen Hof ohne Gabe, Feuchte nach gleicher Wassergabe, Laden und Gegenproben im Linux-Kern", Bentonitspiel="Fenster Bodenarten, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -60,6 +60,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string t when Pasture.Job(t)=>true,  // ↳ Arbeiten bei den Weidetieren gelten nur am geplanten Tag.
             "dandelion" or "wildleaves" or "wildmeal" or "wildflowers"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
             "soil_probe"=>!ValidGardenWork(j),  // ↳ Ein inzwischen bepflanztes Beet braucht keine Messung mehr.
+            "rain_gauge"=>!ValidGardenWork(j),  // ↳ Ein umgestellter Regenmesser wird am alten Platz nicht mehr abgelesen.
             GatherWork=>Fruit(j.Id) is not {Ground:>0},SortWork=>S.Windfall is not {Count:>0},  // ↳ Ganz zerfallenes Fallobst oder eine leere Kiste.
             "snack"=>!ValidBreak(j),  // ↳ Für "snack" gilt !ValidBreak(j)
             _=>j.Tool.StartsWith("fish_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)&&!ValidPoultry(j)  // ↳ Teich- und Imkereiarbeiten gelten nur am geplanten Tag, Stallarbeiten solange sie gültig sind.

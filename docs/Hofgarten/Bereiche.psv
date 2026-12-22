@@ -105,6 +105,8 @@
 014 017 094|Clienttest|native/Tal|BuildFeeChecks
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
+100|Clienttest|native/Tal|EgoLookChecks
+100 102|Clienttest|native/Tal|EgoBodyChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
 094 090 137|Clienttest|native/Tal|StoryChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
@@ -313,6 +315,19 @@
 103 032 036 040|Kern|native/TalCore|SeedSoil
 103 032|Kerntest|native/TalTests|SeedSoilTests
 103 032 105|Clienttest|native/Tal|SoilChecks
+103 021 043 046|Kern|native/TalCore|RainShadow
+103 043 105|Kern|native/TalCore|RainGauges
+103 021 043|Kerntest|native/TalTests|RainShadowTests
+103 043 105|Client|native/Tal|RainPanel
+103 021 105|Clienttest|native/Tal|RainChecks
+042 022 023 024|Kern|native/TalCore|HoseCart
+042 022 024|Kerntest|native/TalTests|HoseTests
+042 105|Client|native/Tal|HosePanel
+042 024 105|Clienttest|native/Tal|HoseChecks
+040 039 042 103|Kern|native/TalCore|Bentonite
+040 103|Kerntest|native/TalTests|BentoniteTests
+040 105|Client|native/Tal|SoilPanel
+040 105|Clienttest|native/Tal|BentoniteChecks
 048 041 063|Kern|native/TalCore|WormBin
 048 041 061 068|Kerntest|native/TalTests|CompostKitTests
 048 041 061|Clienttest|native/Tal|CompostKitChecks
@@ -527,3 +542,5 @@
 058 083 066|Kerntest|native/TalTests|FriendTests
 058 083 105|Client|native/Tal|FriendsPanel
 058 083 105|Clienttest|native/Tal|FriendChecks
+100 105 134|Client|native/Tal|EgoLook
+100 102|Client|native/Tal|EgoBody

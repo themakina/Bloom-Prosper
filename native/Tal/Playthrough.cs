@@ -177,6 +177,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-frost")){foreach(var frame in FrostChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-austrieb")){foreach(var frame in LeafoutChecks())yield return frame;yield break;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln (BP-103.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-fallobst")){foreach(var frame in WindfallChecks())yield return frame;yield break;}  // ↳ Fallobst auflesen und sichten einzeln (BP-034.13).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egohaende")){foreach(var frame in EgoBodyChecks())yield return frame;yield break;}  // ↳ Prüft nur Hände und Werkzeug im Bild der Ego-Ansicht (BP-100.05).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egomaus")){foreach(var frame in EgoLookChecks())yield return frame;yield break;}  // ↳ Prüft nur den Mausblick der Ego-Ansicht (BP-100.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-ego")){foreach(var frame in EgoChecks())yield return frame;yield break;}  // ↳ Prüft nur die Ego-Ansicht (BP-100.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
         if(OS.GetCmdlineUserArgs().Contains("--tal-saattiefe")){foreach(var frame in SoilChecks())yield return frame;yield break;}  // ↳ Prüft nur Messung und Warnung zur Bodentemperatur in Saattiefe.
@@ -186,6 +188,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-boerse")){foreach(var frame in MarketChecks())yield return frame;yield break;}  // ↳ Prüft nur die Börse im Tal (BP-066.11).
         if(OS.GetCmdlineUserArgs().Contains("--tal-konkurrenz")){foreach(var frame in RivalChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Nachbarhöfe am Markt (BP-086.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-freunde")){foreach(var frame in FriendChecks())yield return frame;yield break;}  // ↳ Prüft nur die Freundschaften im Dorf (BP-058.01).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-regenschatten")){foreach(var frame in RainChecks())yield return frame;yield break;}  // ↳ Prüft nur Dachmaße, Regenmesser und Regen am Ort im Hofatlas (BP-103.14).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-schlauchwagen")){foreach(var frame in HoseChecks())yield return frame;yield break;}  // ↳ Prüft nur Fenster, Kauf und Füllung am Beet des Schlauchwagens (BP-042.09).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-bentonit")){foreach(var frame in BentoniteChecks())yield return frame;yield break;}  // ↳ Prüft nur Bodenarten und Bentonit (BP-040.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -419,6 +424,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in MarketChecks())yield return frame;  // ↳ Prüft die Börse im Tal nach dem Talboten der Wetterstation.
         foreach(var frame in RivalChecks())yield return frame;  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, aus der ihr Verweis führt.
         foreach(var frame in FriendChecks())yield return frame;  // ↳ Prüft Plaudern, Geschenke und Briefe aus dem Dorf (BP-058.01, 058.15 bis 058.17).
+        foreach(var frame in RainChecks())yield return frame;  // ↳ Prüft Dachmaße, Regenmesser und Regen am Ort nach der Bodentemperatur (BP-103.14).
+        foreach(var frame in HoseChecks())yield return frame;  // ↳ Prüft den Schlauchwagen am Brunnen nach den Regenmessern (BP-042.09).
+        foreach(var frame in BentoniteChecks())yield return frame;  // ↳ Prüft Bodenarten und Bentonit nach dem Schlauchwagen (BP-040.07).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()
@@ -441,6 +449,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in LensChecks())yield return frame;  // ↳ Den optischen Abstand und die Bedienung auch in der Gesamtprobe prüfen.
         CameraChecks();  // ↳ Ruft CameraChecks auf
         foreach(int frame in EgoChecks())yield return frame;  // ↳ Ego-Ansicht der Hofperson (BP-100.03).
+        foreach(int frame in EgoLookChecks())yield return frame;  // ↳ Mausblick mit Fadenkreuz in der Ego-Ansicht (BP-100.04).
+        foreach(int frame in EgoBodyChecks())yield return frame;  // ↳ Hände und Werkzeug im Bild der Ego-Ansicht (BP-100.05).
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
         foreach(int frame in GraphicsChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GraphicsChecks()

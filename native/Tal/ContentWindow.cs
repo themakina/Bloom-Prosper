@@ -151,8 +151,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string SiteReading(string id,Cell at){  // ↳ Liest dieselben Standortwerte wie die Vegetationskarte ohne eine Geräteaktion auszulösen.
         if(V.GroundMoisture(at) is not int wet)return "Kein offener Boden";  // ↳ Vermeidet scheinbare Freilandwerte unter Dächern und auf Wasser.
         if(id=="werk.messer")return $"Bodenfeuchte   {wet} %";  // ↳ Nutzt bei Beeten den eigenen Wasserhaushalt.
+        if(id=="werk.regen")return $"Regen heute   {(V.At(at) is {Kind:"bed"} bed?V.RainOn(bed):V.RainAt(at)):0.0} mm";  // ↳ Regen am Ort: im Beet das Mittel über das Beet, sonst in der Feldmitte, im Regenschatten weniger (BP-103.14).
         var climate=V.Climate.At(at,V.At(at)?.Id??0);  // ↳ Berechnet das Freilandklima am ausgewählten Feld ohne Eigenbeschattung.
-        return id=="werk.regen"?$"Regen heute   {climate.Rain:0.0} mm":$"Boden   {climate.GroundTemperature:0.0} °C";  // ↳ Zeigt die Regenmenge oder die Bodentemperatur aus dem Tagesmodell.
+        return $"Boden   {climate.GroundTemperature:0.0} °C";  // ↳ Zeigt die Bodentemperatur aus dem Tagesmodell.
     }  // ↳ Ende der Standortanzeige.
     void SiteReadingDetail(string id){  // ↳ Verbindet die Gerätebeschreibung mit der frei zugänglichen Standortkarte.
         var beds=S.Sites.Where(s=>s.Owner==0&&s.Kind=="bed").OrderBy(s=>s.Id).ToArray();  // ↳ Bietet nur eigene Freilandbeete als direkte Sprungziele an.
@@ -164,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         AtlasReading=SiteReading(id,at);  // ↳ Liest den Wert für den aktuell gewählten Ort bei jeder Anzeige neu.
         T(AtlasReading,1010,444,389,20,Green,false,true);  // ↳ Zeigt den aktuellen Modellwert direkt an der Auswahl.
         string guide=id switch{  // ↳ Erklärt den Unterschied zwischen Modellwert und dem beschriebenen Messgerät.
-            "werk.regen"=>"Die Tagesmenge gilt im ganzen Freiland. Unter Glas hält das Dach den Regen ab.",  // ↳ Beschreibt die räumliche Grenze des Niederschlagsmodells.
+            "werk.regen"=>"Bei Wind kommt im Windschatten von Gebäuden und unter Dachüberständen nur ein Teil des Regens an. Unter Glas hält das Dach den Regen ab.",  // ↳ Beschreibt Regenschatten und Glasdach (BP-103.14).
             "werk.thermometer"=>"Die Karte färbt die Lufttemperatur ein. Den Bodenwert findest du unter „Luft“.",  // ↳ Trennt die Farbe der Karte vom Zahlenwert für den Boden.
             _=>"Die Karte zeigt die Feuchte des offenen Bodens. Beete haben einen eigenen Wasserhaushalt."  // ↳ Beschreibt die Feuchtekarte.
         };  // ↳ Ende der Anzeigehinweise.
@@ -173,7 +174,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             OpenNature(at);  // ↳ Springt genau zum gewählten Feld.
             climateLayer=id switch{"werk.messer"=>5,"werk.thermometer"=>2,_=>0};  // ↳ Wählt Feuchte, Wärme oder die Standardansicht mit Regenmenge.
         },true,control:"Atlas Standortkarte");  // ↳ Kennzeichnet die Aktion für die Bedienprobe.
-        T("Modellwerte   ·   kein Gerätekauf",1021,574,376,17,Fade);  // ↳ Trennt die Beobachtung ausdrücklich vom Erwerb des Geräts.
+        if(id=="werk.regen")LinkButton(1021,550,376,48,"Eigene Regenmesser am Hof",()=>App.Open("rain"),size:17,control:"Atlas Regenmesser",  // ↳ Führt zu den zwei Regenmessern des Hofs (BP-103.14).
+            advice:"Zwei Messbecher für Freiland und Dachüberstand. Gekauft wird im Fenster „Regenmesser“.");  // ↳ Nennt den Ort des Kaufs.
+        else T("Modellwerte   ·   kein Gerätekauf",1021,574,376,17,Fade);  // ↳ Trennt die Beobachtung ausdrücklich vom Erwerb des Geräts.
     }  // ↳ Ende der Auswahl eines Messorts.
     void IntegrationDetail(ResourceEntry entry){  // ↳ Vergleicht die gewählte Karte mit allen Einträgen ihres Katalogs.
         var group=atlasQuotas.Value[entry.Group];  // ↳ Auch ausgeblendete oder nur vorgemerkte Karten zählen mit.

@@ -24,14 +24,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         area.HasValue?$"{area:0.##} m²":  // ↳ Ergänzt LinearBuild um area.HasValue?$"{area:0.##} m²":
         kind == "path" ? $"{count} m²" : count == 1 ? "1 Segment" : $"{count} Segmente";  // ↳ Verknüpft die Teilausdrücke mit ==
 
-    public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null)  // ↳ Definiert die Aktion CheckLine.
-        => PlanLine(kind, cells, dir, pavers, out _, out _, out _,out _,arc);  // ↳ Ergänzt CheckLine um => PlanLine(kind, cells, dir…
+    public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null,bool merge=false)  // ↳ Mit merge prüft die Vorschau eine ausdrücklich gewählte Einmündung in einen gezeichneten Weg (BP-015.01).
+        => PlanLine(kind, cells, dir, pavers, out _, out _, out _,out _,arc,merge);  // ↳ Vorschau und Bau rechnen mit derselben Prüfung.
 
-    public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null)  // ↳ Definiert die Aktion BuildLine.
+    public Result CheckMerge(string kind,IEnumerable<Cell> cells,int dir,bool pavers,CircularWalk? arc,out Cell[] whole){  // ↳ Vorschau einer Einmündung samt der gemeinsamen Felder, die ganz belegt werden (BP-015.01).
+        var result=PlanLine(kind,cells,dir,pavers,out _,out _,out _,out var joins,arc,true);  // ↳ Dieselbe Prüfung wie beim Bau mit Einmünden.
+        whole=result.Ok?[..joins.Where(j=>j.After.Arc==null).Select(j=>j.Before.At)]:[];  // ↳ Nur eine gültige Einmündung nennt Felder für die Markierung.
+        return result;  // ↳ Dieselbe Meldung wie CheckLine mit merge.
+    }  // ↳ Ende der Einmündungsvorschau.
+
+    public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null,bool merge=false)  // ↳ Ohne merge bleibt ein teilweise belegtes Wegfeld wie bisher gesperrt.
     {  // ↳ Beginn von BuildLine
         // Recompute the entire proposal on release. The preview may have been drawn
         // before a purchase, movement, or a change to the surrounding buildings.
-        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap,out var joins,arc);  // ↳ Ermittelt result für BuildLine.
+        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap,out var joins,arc,merge);  // ↳ Prüft Strecke und gewählte Einmündung beim Loslassen erneut.
         if (!result.Ok) return result;  // ↳ Liefert result, falls !result.Ok
         decimal previous = F.Log.Expense.GetValueOrDefault(ConstructionAccount);  // ↳ Initialisiert previous mit F.Log.Expense.GetValueOrDefault…
         int count=kind=="fence"&&arc!=null?FenceTrace.For(arc).Segments:added.Length+joins.Count;  // ↳ Die Anzahl gekaufter Zaunteile folgt der Länge.
@@ -41,9 +47,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         F.Next += added.Length;  // ↳ Ergänzt F.Next um added.Length
         Rebuild(checkedMap);  // ↳ Ruft Rebuild mit checkedMap auf
         lastLine = new(added, joins, Map, F.Log, F.Day, F.Next, F.Money, F.Log.Cost, F.Log.Gain, previous, price);  // ↳ Setzt lastLine auf eine neue Instanz mit (added, Map, F.Log, F.Day, F.Next, F.Money…
-        decimal? area=arc==null||kind=="fence"?null:added.Sum(p=>arc.Layout().Area(p.At))+joins.Sum(j=>arc.Layout().Area(j.Before.At));  // ↳ Auch eine reine Verlängerung innerhalb derselben Zelle hat eine neue Fläche.
-        return Yes($"{(pavers?"Pflasterweg":Spec.All[kind].Name)}   ·   {LineSize(kind,count,area)} neu   ·   −{Euro.Show(price)}");  // ↳ Liefert Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)…
+        bool merged=joins.Any(j=>j.After.Arc==null);  // ↳ Eine Einmündung belegt das gemeinsame Feld ganz.
+        decimal? area=kind=="fence"||arc==null&&!merged?null:(arc==null?added.Length:added.Sum(p=>arc.Layout().Area(p.At)))+joins.Sum(j=>j.After.Arc==null?Topping(j.Before):arc!.Layout().Area(j.Before.At));  // ↳ Auch eine reine Verlängerung innerhalb derselben Zelle hat eine neue Fläche, eine Einmündung den Rest bis zum ganzen Feld.
+        return Yes($"{(pavers?"Pflasterweg":Spec.All[kind].Name)}{(merged?"   ·   Einmündung":"")}   ·   {LineSize(kind,count,area)} neu   ·   −{Euro.Show(price)}");  // ↳ Meldet Belag, eine Einmündung, die neue Fläche und den gebuchten Betrag.
     }  // ↳ Ende von BuildLine
+
+    static decimal Topping(Site piece)=>Math.Max(0,1-piece.Arc!.Layout().Area(piece.At));  // ↳ Fehlende Fläche eines gezeichneten Wegstücks bis zum ganzen Meterfeld.
 
     static CircularWalk? ExtendStraight(CircularWalk old,CircularWalk next){  // ↳ Zwei bündige Enden gleicher Breite ergeben in der gemeinsamen Zelle ein einziges Modell.
         if(old.Width!=next.Width||old.Radius!=0||next.Radius!=0||old.Bend!=null||next.Bend!=null||
@@ -78,7 +87,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return line.Problem==""?line:null;  // ↳ Zu kurze Innenseiten und sich schneidende Ränder abweisen.
     }  // ↳ Ende der Prüfung des Anschlusses.
     Result PlanLine(string kind, IEnumerable<Cell> cells, int dir,bool pavers,  // ↳ Definiert PlanLine mit Rückgabetyp Result
-        out Site[] added, out decimal price, out WayMap? checkedMap,out List<PathJoin> joins,CircularWalk? arc)  // ↳ Ergänzt PlanLine um out Site[] added, out decimal…
+        out Site[] added, out decimal price, out WayMap? checkedMap,out List<PathJoin> joins,CircularWalk? arc,bool merge=false)  // ↳ merge belegt teilweise belegte Felder eines gezeichneten Wegs ganz, nur auf ausdrückliche Wahl.
     {  // ↳ Beginn von PlanLine
         joins=[];  // ↳ Die Vorschau sammelt Änderungen, ohne den Hof zu verändern.
         added = [];  // ↳ Setzt added auf []
@@ -111,13 +120,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (stroke.Count == 0) return No("Wähle eine Strecke.");  // ↳ Meldet die Ablehnung „Wähle eine Strecke.“, falls stroke.Count == 0
         bool fence = kind == "fence";  // ↳ Initialisiert fence mit kind == "fence"
         HashSet<Cell> shared=[];  // ↳ Diese Zellen enthalten neue Fläche, benötigen aber keine zweite Standortkennung.
+        HashSet<Cell> merged=[];decimal topUp=0,topArea=0;int kept=0;  // ↳ Einmündungsfelder zahlen nur den Rest bis zum ganzen Feld im vorhandenen Belag (BP-015.01).
         for(int index=0;index<S.Sites.Count;index++){
             var b=S.Sites[index];
             if(b.Kind==kind&&b.Owner==0&&b.Fence==null){
                 if(!fresh.Contains(b.At))continue;
                 if(b.Arc==null||b.Arc==arc){fresh.Remove(b.At);continue;}  // ↳ Volle Rasterkreuzungen und identische Spuren bleiben kostenfrei.
-                if(arc==null||b.Pavers!=pavers||ExtendStroke(b.Arc,arc,b.At) is not {} longer)  // ↳ Unvereinbare Teilflächen weder umdeuten noch verkaufen.
-                    return No("Teilweise belegte Wegfläche. Gleicher Belag und Breite. Gerade weiter oder bei 1 m Breite in Feldmitte rechtwinklig abbiegen.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
+                if(arc==null||b.Pavers!=pavers||ExtendStroke(b.Arc,arc,b.At) is not {} longer){  // ↳ Unvereinbare Teilflächen weder umdeuten noch verkaufen.
+                    if(kind!="path")return No("Teilweise belegte Wegfläche. Gleicher Belag und Breite. Gerade weiter oder bei 1 m Breite in Feldmitte rechtwinklig abbiegen.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
+                    if(!merge)return No(b.Pavers!=pavers?"Teilweise belegte Wegfläche mit anderem Belag. Einmünden belegt das gemeinsame Feld ganz im vorhandenen Belag.":  // ↳ Anderer Belag geht nur über Einmünden, eine gerade Fortsetzung bräuchte denselben Belag.
+                        "Teilweise belegte Wegfläche. Gerade weiter, bei 1 m Breite in Feldmitte rechtwinklig abbiegen oder einmünden.");  // ↳ Ohne ausdrückliche Wahl kein stiller Wechsel auf das ganze Feld.
+                    if(b.Pavers!=pavers)kept++;  // ↳ Das gemeinsame Feld behält den Belag des vorhandenen Wegs, gezählt für die Meldung.
+                    var whole=b with{Arc=null};  // ↳ Das gemeinsame Feld wird ein ganzes Wegfeld mit Kennung, Baujahr und Belag des vorhandenen Stücks.
+                    if(S.Sites.FirstOrDefault(other=>other.Id!=b.Id&&other.Has(b.At)) is {} wall)return No($"Im Weg steht ein Objekt   ·   {wall.Spec.Name}");  // ↳ Ein Kurvenrand neben Wand, Beet oder Zaun bleibt Teilfläche.
+                    joins.Add(new(index,b,whole));shared.Add(b.At);merged.Add(b.At);  // ↳ Die Rücknahme stellt das alte Teilstück wieder her.
+                    topUp+=Math.Max(0,whole.Price-b.Price);topArea+=Topping(b);  // ↳ Bezahlt wird nur der fehlende Rest bis zum ganzen Feld zum Satz des vorhandenen Belags, nie weniger als nichts.
+                    continue;  // ↳ Für dieses Feld entsteht kein zweiter Standort.
+                }
                 var layout=longer.Layout();
                 if(!layout.Inside||!layout.Tiles.ContainsKey(b.At)||layout.Price(b.At,pavers)!=b.Price+arc.Layout().Price(b.At,pavers))
                     return No("Der Anschluss lässt sich nicht centgenau aufteilen. Zeichne die Strecke in einem Zug.");  // ↳ Der Wert des gemeinsamen Stücks muss beiden Zahlungen entsprechen.
@@ -135,8 +154,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
         if (!JoinedStroke(stroke,fence||arc!=null)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Schmale Randstücke bilden eine zusammenhängende Fläche auch neben einer gesperrten Feldmitte.
         if (F.Next < 1 || (long)F.Next + fresh.Count - shared.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
-        decimal? area=arc==null?null:fresh.Sum(p=>arc.Layout().Area(p));  // ↳ Ergänzt PlanLine um decimal?…
-        price = arc==null?fresh.Count*(pavers?3:Spec.All[kind].Price):fresh.Sum(p=>arc.Layout().Price(p,pavers));  // ↳ Setzt price auf arc==null?fresh.Count*(pavers?3:Sp…
+        var own=fresh.Where(p=>!merged.Contains(p)).ToList();  // ↳ Einmündungsfelder sind mit ihrem Rest schon berechnet.
+        decimal? area=arc==null&&merged.Count==0?null:(arc==null?own.Count:own.Sum(p=>arc.Layout().Area(p)))+topArea;  // ↳ Neue Fläche der Strecke samt Rest der Einmündungsfelder.
+        price = (arc==null?own.Count*(pavers?3:Spec.All[kind].Price):own.Sum(p=>arc.Layout().Price(p,pavers)))+topUp;  // ↳ Freie Strecken nach Fläche, Rasterfelder je Meter, Einmündungen mit ihrem Rest.
 
         if (!Euro.Valid(F.Log.Cost + price)) return No("Der heutige Buchungsrahmen ist ausgeschöpft.");  // ↳ Meldet die Ablehnung „Der heutige Buchungsrahmen ist ausgeschöpft.“, falls !Euro.Valid(F.Log.Cost + price)
 
@@ -156,6 +176,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(walkable.Count==0||!Map.Connected(Home.Door,walkable))return No("Ein Teil des Wegs ist nicht erreichbar.");  // ↳ Vollständig versperrte Wege bleiben unzulässig.
         }  // ↳ Ende der Wegprüfung vor der Buchung.
         if (F.Money < price) return No($"{LineSize(kind,fresh.Count,area)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Prüft die Bedingung (F.Money < price) return…
+        if(merged.Count>0)return Yes($"Einmündung · {(merged.Count==1?"1 gemeinsames Feld":$"{merged.Count} gemeinsame Felder")} ganz belegt"+  // ↳ Nennt vor der Wahl Anschlussstelle, neue Fläche und Mehrkosten.
+            (kept==0?"":merged.Count==1?$", im vorhandenen {(pavers?"Kies":"Pflaster")}":", im jeweils vorhandenen Belag")+$" · {LineSize(kind,fresh.Count,area)} neu · {Euro.Show(price)}");  // ↳ Bei anderem Belag nennt ein einzelnes Feld seinen Belag, mehrere Felder behalten jeweils ihren.
         if(joins.Count>0)return Yes($"Anschluss · {LineSize(kind,fresh.Count,area)} neu · {Euro.Show(price)}");  // ↳ Den Ankauf am alten Ende vor der Bestätigung kenntlich machen.
         return Yes($"{LineSize(kind, fresh.Count,area)} neu   ·   {Euro.Show(price)}");  // ↳ Liefert Yes($"{LineSize(kind, fresh.Count,area)} neu ·…
     }  // ↳ Ende von PlanLine

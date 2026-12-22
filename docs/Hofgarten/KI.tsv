@@ -614,7 +614,7 @@ BP-040.03	Freilandwerte im Hofatlas vergleichen	resources	Bloom Resources	Kein M
 BP-040.04	Romanesco in die Kohlpause einrechnen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-040.05	Ölrettich vor einer Kohlkultur ersetzen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-040.06	Kohlpausen nach Beetumbau erhalten	resources	Bloom Resources	Geplant	–
-BP-040.07	Bentonit auf sandige Teilflächen begrenzen	resources	Bloom Resources	Geplant	–
+BP-040.07	Bentonit auf sandige Teilflächen begrenzen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-040.08	Bodenkruste nach der Reihenbreite bearbeiten	resources	Bloom Resources	Geplant	–
 BP-040.09	Bodenproben zu einer Messfläche zusammenfassen	resources	Bloom Resources	Geplant	–
 BP-040.10	Kalkbedarf nach Folgekultur abgrenzen	resources	Bloom Resources	Geplant	–
@@ -629,7 +629,7 @@ BP-041.08	Leguminosen vor der Einarbeitung auf Knöllchen prüfen	resources	Bloo
 BP-041.09	Stickstoff aus Hornspänen zeitversetzt einplanen	resources	Bloom Resources	Geplant	–
 BP-042.07	Kübelfeuchte unter der Kokosscheibe prüfen	resources	Bloom Resources	Geplant	–
 BP-042.08	Wasser und Nährlösung in Hydrokultur getrennt ergänzen	resources	Bloom Resources	Geplant	–
-BP-042.09	Schlauchwagen am Brunnen	resources	Bloom Resources	Geplant	–
+BP-042.09	Schlauchwagen am Brunnen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-042.10	Brause ohne Wasserverlust wechseln	resources	Bloom Resources	Geplant	–
 BP-042.11	Jungbäume langsam versorgen	resources	Bloom Resources	Geplant	–
 BP-043.06	Beregnungsbreite am Beet einstellen	resources	Bloom Resources	Geplant	–
@@ -778,7 +778,7 @@ BP-089.01	Verladebereich absperren	risk	Bloom Risk	Geplant	–
 BP-089.02	Gehörschutz für das Häckselteam	risk	Bloom Risk	Geplant	–
 BP-089.03	Warnwesten für die Dämmerung	risk	Bloom Risk	Geplant	–
 BP-089.04	Feuerlöscher im Fahrzeug mitführen	risk	Bloom Risk	Geplant	–
-BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
+BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
@@ -883,3 +883,5 @@ BP-115.07	Testnachweis je Katalogkarte aus den Einzelproben	content	Bloom Conten
 BP-036.03	Kübelpflanzen im Hofatlas finden und aufstellen	content	Bloom Content	Kein Modellauftrag	–
 BP-070.07	Gläser aus Basilikum, Knoblauch, Sellerie, Grünkohl und Brokkoli	production	Bloom Production	Kein Modellauftrag	–
 BP-065.29	28 weitere Kübelpflanzen aus belegten Namen	market	Bloom Market	Kein Modellauftrag	–
+BP-100.04	Mausblick mit Fadenkreuz in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
+BP-100.05	Hände und Werkzeug im Bild der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–

@@ -28,6 +28,10 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     public int SnowAtDawn;  // ↳ Ergänzt das Feld SnowAtDawn
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]  // ↳ Alte und vollständig trockene Höfe behalten ihre bisherige Darstellung im Spielstand.
     public RoadFilm? RoadAtDawn;  // ↳ Regionaler Oberflächenfilm in Zehntelmillimetern, nie entnehmbares Gießwasser.
+    // Tag, an dem Beete im Regenschatten ihren Teil des Regens bekommen haben (BP-103.14). Lädt ein Spielstand an einem
+    // Regentag, bekommen sie ihn nicht ein zweites Mal.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Fehlt in Spielständen ohne Regenschatten.
+    public int Soaked;  // ↳ Tag der letzten Teilgabe aus Regen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WaterLedger? Quality;  // ↳ Legt Quality vom Typ WaterLedger? an
     public decimal Can, Well = Quota;  // ↳ Legt Can, Well vom Typ decimal an
     public decimal Reserve;  // ↳ Legt Reserve vom Typ decimal an
@@ -237,6 +241,7 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         if(RoadAtDawn is {} film&&(film.Liquid is <0 or >RoadFilm.Limit||film.Ice is <0 or >RoadFilm.Limit||  // ↳ Beide Anteile vor dem Addieren begrenzen.
             film.Liquid+film.Ice is 0 or >RoadFilm.Limit))throw new InvalidDataException("Wasserfilm und Wegeseis außerhalb der gemeinsamen Kapazität.");  // ↳ Trockene Flächen haben keinen eigenen Eintrag.
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls OpenGround is < 0 or > 100
+        if (Soaked < 0)throw new InvalidDataException("Tag des Regens im Boden ungültig.");  // ↳ Kein Tag vor Spielbeginn.
         if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Can%.01m!=0||Well%.01m!=0||Reserve%.01m!…
             throw new InvalidDataException("Wasser in Schritten von 0,01 l messen.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
         if (Can < 0 || Can > LitresPerCan || Well < 0 || Well > WellCapacity ||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Can < 0 || Can > LitresPerCan || Well <…
@@ -285,14 +290,24 @@ public sealed record StationEstimate(bool Ok,string Message,int Covered=0,decima
 }  // ↳ Ende der Abendvorschau.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    // One sustained rainy day saturates the topsoil (10 l available per 4 m²).
-    // Only the daily change collects roof water. Reapplying saturation when a
-    // rainy save is loaded cannot create another tank fill or alter water usage.
+    // One sustained rainy day saturates the topsoil (10 l available per 4 m²) where the rain arrives in full. In the
+    // lee of a roof a bed gets only its share of the day's rain (BP-103.14): 1 mm adds 40 points, at most up to 100 %.
+    // Only the daily change collects roof water. Reapplying saturation when a rainy save is loaded cannot create another
+    // tank fill or alter water usage, and a partial share is given once a day (Water.Soaked).
     internal void RainOnSoil(){  // ↳ Definiert die Aktion RainOnSoil
         if(F.Weather!="rain")return;  // ↳ Beendet den Aufruf, falls F.Weather!="rain"
         S.Water.OpenGround=100;  // ↳ Setzt S.Water.OpenGround auf 100
-        var roofs=S.Sites.Where(b=>b.Kind=="glass").Select(b=>b.Id).ToHashSet();  // ↳ Initialisiert roofs mit S.Sites.Where(b=>b.Kind=="glass").Select(b…
-        foreach(var bed in F.Tiles)if(!roofs.Contains(bed.Id))bed.Soil.SetMoisture(100);  // ↳ Verarbeitet jedes bed aus F.Tiles
+        float rain=RainToday;bool given=S.Water.Soaked==F.Day;  // ↳ Tagesmenge und ob die Teilgaben heute schon verteilt sind.
+        foreach(var bed in F.Tiles){  // ↳ Jede Pflanzfläche.
+            var site=By(bed.Id);  // ↳ Ort der Fläche.
+            if(site?.Kind=="glass")continue;  // ↳ Unter Glas kommt kein Regen an.
+            float share=site==null?1:RainShareOf(site);  // ↳ Anteil des Regens auf dieser Fläche.
+            if(share>=1){bed.Soil.SetMoisture(100);continue;}  // ↳ Voller Regen sättigt den Boden wie bisher.
+            if(given)continue;  // ↳ Teilgaben nur einmal am Tag.
+            int tenths=(int)MathF.Round(rain*share*400);  // ↳ 40 Punkte je Millimeter, in Zehntelpunkten.
+            bed.Soil.SetMoisture(Math.Min(100m,bed.Soil.ExactMoisture+tenths*.1m));  // ↳ Im Regenschatten nur der eigene Teil.
+        }  // ↳ Ende von Schleife über F.Tiles
+        S.Water.Soaked=F.Day;  // ↳ Merkt den Tag der Teilgaben.
         foreach(var tree in S.Trees)tree.Moisture=4;  // ↳ Verarbeitet jedes tree aus S.Trees
     }  // ↳ Ende von RainOnSoil
     void NewMorning(){  // ↳ Definiert die Aktion NewMorning
@@ -302,11 +317,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var worker in S.People)worker.SoilMarks=worker.StoredMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
         if(rain){  // ↳ Führt den Zweig aus, wenn rain
             RainOnSoil();  // ↳ Ruft RainOnSoil auf
+            GaugesAtDawn();  // ↳ Die Regenmesser sammeln denselben Anteil wie der Boden an ihrem Platz (BP-103.14).
             if(S.Water.Quality is {} q){  // ↳ Führt den Zweig aus, wenn S.Water.Quality is {} q
                 foreach(var b in S.Sites)if(b.Kind=="bed")q.Leach(b.Id,.55m);  // ↳ Verarbeitet jedes b aus S.Sites
             }  // ↳ Ende von Bedingung S.Water.Quality is {} q
         }  // ↳ Ende von Bedingung rain
-        else S.Water.OpenGround=Math.Max(0,S.Water.OpenGround-25-(DryRule>0?5*DryStage:0));  // ↳ Führt den Alternativzweig aus
+        else{  // ↳ Ohne Regen trocknet die Freifläche.
+            S.Water.OpenGround=Math.Max(0,S.Water.OpenGround-25-(DryRule>0?5*DryStage:0));  // ↳ Führt den Alternativzweig aus
+            GaugesAtDawn();  // ↳ Verschwundene Plätze werden auch an trockenen Tagen geräumt.
+        }  // ↳ Ende des Alternativzweigs
     }  // ↳ Ende von NewMorning
     public const decimal ServiceFee=8;  // ↳ Initialisiert ServiceFee mit 8
     public const int BaseReach=6,SolarReach=9;  // ↳ Nur mit Strom aus dem gewählten Schuppen lässt sich der Radius erweitern.
@@ -351,7 +370,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(powered&&By(bed.Id) is {} site&&Range(site,plant)>BaseReach)distant++;  // ↳ Die Randlinie bei genau sechs Metern bleibt stromfrei.
         });  // ↳ Ohne Ausführung bleiben Wasser und Filter unverändert.
         bool rain=F.Weather=="rain";  // ↳ Unter Glas kann auch bei Regen eine Dosis nötig sein.
-        string why=!plan.Auto?"Automatik aus":rain&&litres>0?"Nur unter Glas bewässern":rain?"Freiland durch Regen versorgt":w.Reserve==0?"Tonne leer":  // ↳ Erkläre ausbleibende oder eingeschränkte Bewässerung.
+        string why=!plan.Auto?"Automatik aus":rain&&litres>0?"Unter Glas und im Regenschatten bewässern":rain?"Freiland durch Regen versorgt":w.Reserve==0?"Tonne leer":  // ↳ Erkläre ausbleibende oder eingeschränkte Bewässerung.
             tiles.Count==0?"Keine Beete in Reichweite":litres==0?"Keine passende Dosis":"Verteilung um Mitternacht";  // ↳ Fehlender Bedarf und ungeeignete Standorte bleiben unterscheidbar.
         string power=!extend?"Bis 6 m ohne Strom":battery!.Hold?"Reserve am Speicher gehalten":left<PumpKwh?"Nach Kühlung fehlen 10 Wh":  // ↳ Ein Haltebefehl wirkt auch bei vollem Speicher.
             !powered?"Rücklage schützt die Ladung":distant==0?"Kein Fernbeet bewässert":"10 Wh für den Druckaufbau";  // ↳ Nur eine echte zusätzliche Wassergabe löst eine Entnahme aus.

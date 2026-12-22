@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe" or "wildflowers"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Wiesenblumen, Bodenarbeiten und beide Fallobstgänge.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe" or "wildflowers" or "rain_gauge"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Wiesenblumen, Bodenarbeiten, Regenmesser und beide Fallobstgänge.
 
     // Feste Standorte von FL-120 auf eigener freier Wiese, auch während die Rosette nach Pflücken oder Mahd nachwächst.
     public bool DandelionSite(Cell c)=>c.Inside&&(Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&MeadowAllowed(c);  // ↳ Alte und angeflogene Fundorte, dort bietet die Standortansicht das Pflücken an, sonst den Blumenschnitt.
@@ -210,6 +210,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool is "dandelion" or "wildleaves")return j==new TaskOrder(j.Tool,j.Goal)&&WildSalad(j.Goal,j.Tool=="wildleaves").Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
         if(j.Tool=="soil_probe")return By(j.Id) is {} probe&&ValidSoilProbe(j,probe);  // ↳ Messung nur an einem weiterhin freien eigenen Beet.
         if(j.Tool=="wildflowers")return j==new TaskOrder("wildflowers",j.Goal)&&Wildflowers(j.Goal).Ok&&Map.Free(j.Goal);  // ↳ Ein reiner Schnittauftrag an einer blühenden Stelle.
+        if(j.Tool=="rain_gauge")return ValidGaugeReading(j);  // ↳ Ablesen nur, solange der Regenmesser am Platz des Auftrags steht (BP-103.14).
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
         if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
@@ -234,6 +235,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
         if(j.Tool=="soil_probe")return FinishSoilProbe(j);  // ↳ Misst bei Ankunft, das Beet wird dort erneut geprüft.
+        if(j.Tool=="rain_gauge")return FinishRainGauge(j);  // ↳ Liest bei Ankunft ab und leert den Becher.
         if(WindfallWork(j.Tool))return FinishWindfall(j);  // ↳ Fallobst prüft und bucht selbst.
         if(j.Tool=="clear_wood")return FinishWildWood(j);  // ↳ Reisig erst nach vollendeter Arbeit gutschreiben.
         if(j.Tool=="loosen_soil"){  // ↳ Erst bei Abschluss die ausgewählte Zelle verändern.

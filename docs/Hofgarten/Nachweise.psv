@@ -45,6 +45,8 @@ spacing|Core/Planting.cs|TalTests/ContinuityTests.cs|Kern|OK Platzbedarf|Run
 events|TalCore/Requests.cs|TalTests/RequestTests.cs|Kern|OK Dorfanfragen|Run
 camera|Tal/CameraRig.cs|Tal/CameraChecks.cs|Spiel|OK Orbit|CameraChecks
 egoansicht31|Tal/EgoView.cs|Tal/CameraChecks.cs|Egospiel|OK EGOANSICHT ·|EgoChecks
+egomaus31|Tal/EgoLook.cs|Tal/EgoLookChecks.cs|Egomaus|OK EGOMAUS ·|EgoLookChecks
+egohaende31|Tal/EgoBody.cs|Tal/EgoBodyChecks.cs|Egohaende|OK EGOHÄNDE ·|EgoBodyChecks
 landscape|Tal/VillageArchitecture.cs|Tal/CameraChecks.cs|Spiel|OK Landhaus ·|CameraChecks
 motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·|WorkChecks
 weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·|Run
@@ -349,6 +351,12 @@ wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstation
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
 saattiefe31|TalCore/SeedSoil.cs|TalTests/SeedSoilTests.cs|Saattiefekern|OK SAATTIEFE ·|Run
 saattiefespiel31|Tal/SeedShopping.cs|Tal/SoilChecks.cs|Saattiefespiel|OK SAATTIEFE IM SPIEL ·|SoilChecks
+regenschatten31|TalCore/RainShadow.cs|TalTests/RainShadowTests.cs|Regenschattenkern|OK REGENSCHATTEN ·|Run
+regenschattenspiel31|Tal/RainPanel.cs|Tal/RainChecks.cs|Regenschattenspiel|OK REGENMESSER FENSTER ·|RainChecks
+schlauchwagen31|TalCore/HoseCart.cs|TalTests/HoseTests.cs|Schlauchwagenkern|OK SCHLAUCHWAGEN ·|Run
+schlauchwagenspiel31|Tal/HosePanel.cs|Tal/HoseChecks.cs|Schlauchwagenspiel|OK SCHLAUCHWAGEN IM SPIEL ·|HoseChecks
+bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
+bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
 waldaustrieb31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WALDAUSTRIEB ·|Winters
 winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
@@ -525,7 +533,7 @@ betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK
 betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
 betriebalt31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG ALTSTAND ·|EnterpriseChecks
 kassenprognose31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG PROGNOSE ·|Forecasts
-engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ENGPASS ·|ForecastLimits
+engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehldauerkern|OK KOSTENRECHNUNG ENGPASS ·|ForecastLimits
 vorschau31|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG VORSCHAU ·|EnterpriseChecks
 police31|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK ERNTEVERSICHERUNG ·|Cover
 policekasse31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK ERNTEVERSICHERUNG KASSE ·|EnterpriseChecks
@@ -1222,6 +1230,8 @@ folgewege|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Folgewegekern|OK FOL
 folgewege3d|Tal/DayPlanner.cs|Tal/MorningChecks.cs|Folgewegespiel|OK FOLGEWEGE 3D ·|CareTrafficChecks
 wegecke94|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Wegeckekern|OK WEGECKE ·|PathCorner
 wegecke3d94|TalCore/LinearBuild.cs|Tal/FreeBuildChecks.cs|Wegeckespiel|OK WEGECKE 3D ·|FreeBuildChecks
+wegeinmuendung|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Wegeinmuendungkern|OK WEGEINMÜNDUNG ·|PathMerge
+wegeinmuendung3d|TalCore/LinearBuild.cs|Tal/FreeBuildChecks.cs|Wegeinmuendungspiel|OK WEGEINMÜNDUNG 3D ·|FreeBuildChecks
 baurueckkehr94|Tal/Interaction.cs|Tal/FreeBuildChecks.cs|Baurueckkehrspiel|OK BAURÜCKKEHR 3D ·|DirectSiteChecks
 montageplan94|Tal/BuildReviewWindow.cs|Tal/BuildReviewChecks.cs|Montageplanspiel|OK MONTAGEPLAN 3D ·|MontageChecks
 kuebelfrei94|TalCore/ChairPlacement.cs|TalTests/ChairFinishTests.cs|Kuebelfreikern|OK KÜBELABSTAND ·|PatioClearance

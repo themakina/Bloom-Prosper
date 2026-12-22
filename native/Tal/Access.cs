@@ -39,7 +39,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("track")
         if(k.Keycode==Shortcut("overview")){Overview();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("overview")
         foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}  // ↳ Verarbeitet jedes a aus Actions
-        if(k.Keycode==Shortcut("ego")){World.ToggleEgo();return true;}  // ↳ Wechselt zwischen Hofansicht und Ego-Ansicht.
+        if(k.Keycode==Shortcut("ego")){ToggleEgo();return true;}  // ↳ Wechselt zwischen Hofansicht und Ego-Ansicht.
         return false;  // ↳ Liefert false
     }  // ↳ Ende von ShortcutEvent
 }  // ↳ Ende von Main
@@ -217,6 +217,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Wetterstation","Talprognose und eigene Messung","Wetter Temperatur Prognose Vorhersage Thermometer Messung Abweichung Grad",1,()=>App.Open("sky")));  // ↳ Führt zur Wetterstation (BP-103.17).
             index.Add(new("Börse im Tal","Kurse, Talindex und Marktmeldungen","Börse Kurs Kurse Aktie Aktien Marktkurs Talindex Marktmeldung Index Kursverlauf",1,()=>App.Open("boerse")));  // ↳ Führt zur Börse im Tal (BP-066.11).
             index.Add(new("Nachbarhöfe am Markt","Felder, Kassen und Lieferungen der Konkurrenz","Nachbar Nachbarhof Nachbarhöfe Konkurrenz Konkurrent Mitbewerber Wettbewerb Regionalmarkt Lindenau Sonnenhang Bachwiesenhof",1,()=>App.Open("rivals")));  // ↳ Führt zu den Nachbarhöfen am Markt (BP-086.02).
+            index.Add(new("Regenmesser","Regen am Hof und im Regenschatten","Regen Regenmesser Niederschlag Dach Traufe Regenschatten Windschatten Messbecher Millimeter",1,()=>App.Open("rain")));  // ↳ Führt zu den Regenmessern (BP-103.14).
+            index.Add(new("Schlauchwagen","Kanne am Beet füllen statt am Brunnen","Schlauch Gartenschlauch Wagen Brunnen Kanne Gießkanne Gießen Wasser Wege Reichweite",1,()=>App.Open("hose")));  // ↳ Führt zum Schlauchwagen (BP-042.09).
+            index.Add(new("Bodenarten","Sand, Lehm und Bentonit vergleichen","Boden Bodenart Sand Lehm Ton Humus Bentonit Tonmineral Bodenverbesserung Feuchte Verdunstung austrocknen",1,()=>App.Open("soil")));  // ↳ Führt zu den Bodenarten (BP-040.07).
             index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));  // ↳ Ergänzt new("Hofrat","Handgriffe für… in index
             index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));  // ↳ Ergänzt new("Fotomodus","Ohne… in index
             index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));  // ↳ Ergänzt new("Spielhilfe","Bedienung ·… in index

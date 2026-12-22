@@ -122,7 +122,7 @@ Bewege die Kamera mit **W, A, S, D**. Mit **Q** und **E** drehst du die Ansicht,
 
 Unter **C** wechselst du zwischen Bodennähe, Schrägansicht und Draufsicht. **Steuerung & Touchpad** regelt Tempo und Zoomrichtung. **F** folgt deiner Figur, **H** bringt dich zum Hof. Mit **Tab** öffnest du in der freien Ansicht die Übersicht.
 
-**In Entwicklung auf main** · Mit **Y** oder **C → Ego-Ansicht** gehst und arbeitest du [aus den Augen deiner Figur](docs/Weitental2/SPIELTIPPS.md#aus-den-augen-deiner-figur).
+**In Entwicklung auf main** · Mit **Y** oder **C → Ego-Ansicht** gehst und arbeitest du [aus den Augen deiner Figur](docs/Weitental2/SPIELTIPPS.md#aus-den-augen-deiner-figur). Die Maus lenkt dort den Blick, Klicks wirken am Fadenkreuz, und bei der Arbeit siehst du die Hände deiner Figur.
 
 Mit **F11** wechselst du zwischen Fenster und Vollbild. Unter **Esc → Grafik und Leistung** wählst du eines von sechs Profilen von Niedrig bis Ultra+. Setze einzelne Änderungen mit **Standard** zurück oder wähle **Profil zurücksetzen** für das gesamte Profil.
 
