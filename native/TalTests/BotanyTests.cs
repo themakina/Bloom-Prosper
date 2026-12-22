@@ -60,7 +60,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         Check(Hit("Lauchzwiebel","FL-213")&&Hit("Lauchzwiebel","FL-222")&&Hit("Rucola","FL-255")&&Hit("Rucola","FL-260"),"Mehrdeutige Handelsnamen");  // ↳ Hält beide möglichen Arten unter jedem Handelsnamen auffindbar.
         Check(Hit("Waldknoblauch","FL-012")&&Hit("Inkapflaume","FL-233")&&Hit("Gypsophila elegans","FL-337")&&Hit("Chenopodium foliosum","FL-338"),"Weitere Suchnamen");  // ↳ Prüft die Suche über alte und neue Einträge hinweg.
         var v=Valley.Create(61);  // ↳ Initialisiert v mit Valley.Create(61)
-        Check(v.F.Seeds.Count==35&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&  // ↳ Prüft „Handstart“
+        Check(v.F.Seeds.Count==44&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&  // ↳ Prüft „Handstart“
             v.Diary.Picks.Count==0&&!Data.Book.Crop("pea")&&v.S.Sites.Count(s=>s.Owner==0)==2,"Handstart");  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var e in all.Where(x=>!a.ByName.ContainsKey(x.Id)))  // ↳ Verarbeitet jedes e aus all.Where(x=>!a.ByName.ContainsKey(x.Id))
             Check(!v.Buy(e.Id).Ok&&!v.Buy(e.Name).Ok&&!v.Order("sow",new(0,0),e.Id).Ok,"keine Lizenz durch Lexikon");  // ↳ Prüft „keine Lizenz durch Lexikon“

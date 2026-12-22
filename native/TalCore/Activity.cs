@@ -165,6 +165,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "wildmeal"=>2,  // ↳ Frische Blätter werden in einem eigenen Arbeitsgang verarbeitet.
         "dandelion" or "wildleaves"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
+        "wildflowers"=>2.4,  // ↳ Drei Stiele aussuchen und schneiden, BP-035.04.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
@@ -184,6 +185,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "wildleaves"=>"Für die Küche pflücken","wildmeal"=>"Wildsalat zubereiten",  // ↳ Die zwei Wege zur Küchenportion getrennt darstellen.
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
+        "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
@@ -193,7 +195,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
-    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
+    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
     public bool Shift=>S.Shifts==F.Day;  // ↳ Shift liefert S.Shifts==F.Day
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
@@ -258,7 +260,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         TaskOrder job;  // ↳ Legt job vom Typ TaskOrder an
         switch(tool){  // ↳ Wählt den Fall für tool
             case "wildmeal":case "wildleaves":  // ↳ Vor dem Einreihen beide Ziele wie beim direkten Pflücken prüfen.
-            case "dandelion":  // ↳ Das Ziel ist die Pflanze selbst und kein Gebäudezugang.
+            case "dandelion":case "wildflowers":  // ↳ Das Ziel ist die Pflanze oder Wiesenstelle selbst und kein Gebäudezugang.
                 var salad=CanTend(tool,at);if(!salad.Ok)return salad;  // ↳ Prüft Weg, Hunger, Besitz, Bewuchs und laufende Arbeit.
                 if(jobs.Count!=0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Auch eine vorläufige Auftragsliste muss leer sein.
                 jobs.Add(tool=="wildmeal"?new(tool,obj!.Door,obj.Id):new(tool,at));  // ↳ Zum Herd über die Tür, auf der Wiese direkt zur Blüte.

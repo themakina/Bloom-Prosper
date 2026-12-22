@@ -44,6 +44,7 @@ feed|TalCore/Flock.cs||Verweis|young|
 spacing|Core/Planting.cs|TalTests/ContinuityTests.cs|Kern|OK Platzbedarf|Run
 events|TalCore/Requests.cs|TalTests/RequestTests.cs|Kern|OK Dorfanfragen|Run
 camera|Tal/CameraRig.cs|Tal/CameraChecks.cs|Spiel|OK Orbit|CameraChecks
+egoansicht31|Tal/EgoView.cs|Tal/CameraChecks.cs|Egospiel|OK EGOANSICHT ·|EgoChecks
 landscape|Tal/VillageArchitecture.cs|Tal/CameraChecks.cs|Spiel|OK Landhaus ·|CameraChecks
 motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·|WorkChecks
 weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·|Run
@@ -410,6 +411,7 @@ saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|S
 handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
 vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
 pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
+egoschritt31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Egokern|OK EGOSCHRITT ·|Ego
 weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|AuditWorldMenu
 weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
@@ -566,6 +568,14 @@ paprika31|TalCore/Flora/Kulturen.json|TalTests/CapsicumTests.cs|Paprikakern|OK P
 paprikabuch31|TalCore/Flora/Namen.psv|Tal/BotanyChecks.cs|Paprikaspiel|OK PFLANZENBUCH ·|BotanyChecks
 paprikabeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · paprika ·|CoverageChecks
 chilibeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · chili ·|CoverageChecks
+aubergine31|TalCore/Flora/Kulturen.json|TalTests/AubergineTests.cs|Auberginekern|OK AUBERGINE ·|Run
+auberginebeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Auberginespiel|OK BEETDECKUNG · aubergine ·|CoverageChecks
+lauch31|TalCore/Flora/Kulturen.json|TalTests/WinterVegTests.cs|Wintergemuesekern|OK LAUCH UND PASTINAKE ·|Run
+lauchbeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Wintergemuesespiel|OK BEETDECKUNG · leek ·|CoverageChecks
+pastinakebeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Wintergemuesespiel|OK BEETDECKUNG · parsnip ·|CoverageChecks
+schwarzwurzel31|TalCore/Flora/Kulturen.json|TalTests/ScorzoneraTests.cs|Schwarzwurzelkern|OK SCHWARZWURZEL UND RADICCHIO ·|Run
+schwarzwurzelbeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDECKUNG · scorzonera ·|CoverageChecks
+radicchiobeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDECKUNG · radicchio ·|CoverageChecks
 landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof ·|Run
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
@@ -1253,6 +1263,10 @@ spuelwasser94|TalCore/KitchenPlan.cs|TalTests/FillingTests.cs|Spuelwasser|OK SP�
 topfreste94|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Topfrestseiten|OK TOPFRESTE ·|FillingChecks
 glaslueftung31|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glaslueftungkern|OK GEWÄCHSHAUS ·|Run
 glaslueftungspiel31|Tal/Conservatory.cs|Tal/GlassChecks.cs|Glaslueftungspiel|OK GEWÄCHSHAUS IM SPIEL ·|GlassChecks
+geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE KATALOG ·|Catalogue
+geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
+geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
+geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks
 fallobstschutz183|TalCore/Valley.cs|TalTests/WindfallTests.cs|Fallobstschutzkern|OK FALLOBST SCHUTZ ·|Protection
 tassengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Tassengriffspiel|OK TASSENGRIFF 3D ·|CupPlaceChecks
 topfgewinn183|TalCore/Filling.cs|TalTests/FillingTests.cs|Topfgewinn|OK TOPFGEWINN ·|RestLimit
@@ -1269,3 +1283,18 @@ abholnacht3d183|Tal/FarmReviewWindow.cs|Tal/FreightChecks.cs|Abholnachtspiel|OK 
 vasengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Vasengriffspiel|OK VASENGRIFF 3D ·|VasePlaceChecks
 saatrampe183|Tal/SeedShopping.cs|Tal/HallChecks.cs|Saatrampe|OK SAATRAMPE 3D ·|SeedDockChecks
 glasbelegung183|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glasbelegungkern|OK GLASBELEGUNG ·|Occupancy
+obstbaum34|TalCore/Orchard.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Obstbäume ·|Run
+obstglas34|TalCore/Packaging.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Baumobst in der Hofküche ·|Run
+fruchtform34|Tal/FruitForms.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK FRUCHTFORMEN ·|TreeFruitFormChecks
+birnekirsche34|Tal/RecipeWindow.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK BIRNE UND KIRSCHE ·|TreeFruitFormChecks
+schnittblumen35|TalCore/PlantAtlas.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK SCHNITTBLUMEN ·|Run
+rosen35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ROSEN ·|Roses
+lilien35|TalCore/Floristry.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK LILIEN ·|Lilies
+bluetenform35|Tal/BloomForms.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK BLÜTENFORMEN ·|CutFlowerChecks
+rosenstrauss35|Tal/FloristryWindow.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK ROSENSTRAUSS 3D ·|CutFlowerChecks
+lilienvase35|Tal/Joinery.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK LILIENVASE 3D ·|CutFlowerChecks
+wiesenstrauss35|TalCore/Wildflowers.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK WIESENSTRAUSS ·|Meadow
+wiesenstrauss3d35|Tal/NatureInspector.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK WIESENSTRAUSS 3D ·|CutFlowerChecks
+zinnien35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ZINNIEN ·|SummerFlowers
+ansaat35|TalCore/Sward.cs|TalTests/SwardTests.cs|Rasenkern|OK ANSAAT ·|Run
+ansaat3d35|TalCore/Sward.cs|Tal/SwardChecks.cs|Rasenspiel|OK ANSAAT 3D ·|SwardChecks

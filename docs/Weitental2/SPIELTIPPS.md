@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
@@ -373,6 +373,8 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 **Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
 
+> **In Entwicklung auf main · Gras abtragen und Rasen ansäen** · Öffne **Mehr → Rasen mähen** und wähle über dem Pinsel **Abtragen**. Male über die Wiese und bestätige mit **Jetzt abtragen**. Die Grasnarbe ist dann ganz weg, die Erde bleibt kahl und wächst nicht von selbst zu. Wähle danach **Spielrasen** (0,30 € je m², keimt in der Sonne schnell und verträgt viel Tritt) oder **Schattenrasen** (0,45 € je m², wächst langsamer und schließt im Halbschatten mehr Lücken) und bestätige mit **Jetzt säen**. Bezahlt wird nur für kahle Erde und Lücken. Geschlossene Narbe, frische Saat und ein zweiter Strich über dieselbe Stelle kosten nichts, an dauerhaft dunklen Stellen säst du nicht. Nach Regen keimt die Saat schneller, im Winter und bei Schnee gar nicht. Lauf nicht über die junge Saat. Nach etwa zehn Nächten ist der Rasen geschlossen und lässt sich wieder mähen.
+
 **Einzelformen und Beetgruppen**
 
 Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
@@ -726,6 +728,9 @@ Eine frische Frucht drückt ihren Zweig am Stiel um 65 mm nach unten. Nach zwei 
 
 Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös für das Glas abzüglich Herd und Verpackung. Die bevorzugte Sorte kann die Güte verbessern. Der Preis kann sich ändern, bis du die Ware zum Markt bringst.
 
+
+> **In Entwicklung auf main · Birnen, Kirschen und weitere Gläser** · Unter **Handel → Hofatlas → Sorten** findest du auch die Birnen Williams Christ und Conference und die Süßkirschen Hedelfinger Riesenkirsche und Lapins. Williams Christ und Hedelfinger tragen mit einem zweiten Baum derselben Frucht in vier bis acht Metern deutlich mehr, Conference und Lapins kommen fast allein aus. Jede Baumfrucht hängt mit eigener Form am Baum, Kirschen paarweise am Stiel. Unter **Obsternte** kommen Birnenkompott (zwei Birnen, Weithalsglas, eine Nacht, 30 Tage), Kirschkonfitüre und Aprikosenkonfitüre (je drei Früchte, kleines Glas, eine Nacht, 40 Tage) hinzu. Hast du die Frucht noch nicht, führt **Obstsorte ansehen** im Rezept zur passenden Sorte im Hofatlas. Kirschen halten frisch nur wenige Tage, als Konfitüre 40 Tage.
+
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
 **Abfüllen mit Glasheber, Trichter und Flaschenbürste**
@@ -761,7 +766,7 @@ Wähle unter **Handel → Hofatlas** eine Karte und öffne **Integration**. Du s
 
 Ab der ersten Herbstnacht ruhen deine Obstbäume. Jeder Baum zählt an seinem Standort die Kältestunden zwischen 0 und 7,2 °C. Stunden mit Frost und milde Stunden über 7,2 °C zählen nicht. Hat ein Baum genug Kälte gesammelt, endet seine Ruhe. Dann braucht er noch Wärme über 4,5 °C, bis er austreibt. Bis dahin bleibt seine Krone kahl, danach wird sie im Lauf des Frühlings grün.
 
-Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
+Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. In Entwicklung auf main kommen Birne mit 1.200 und Süßkirsche mit 1.100 Kältestunden dazu. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
 
 Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
 
@@ -786,6 +791,10 @@ Bei 58 Saatgutkarten führt **Saatgut der Grundkultur** zu einer von 20 anbaubar
 Im Beet kannst du 30 Kulturen anbauen. **Saatgut → Pflanzenbuch → Im Spiel** hilft dir bei der Auswahl.
 
 Paprika und Cayenne-Chili kommen als Beetkulturen hinzu, dann sind es 32. Beide wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz und aus zwei Schoten ein Glas Chiliflocken. [Paprika, Chili und Peperoni im Pflanzenbuch](BOTANIK.md#arten-kulturformen-und-sorten)
+
+> **In Entwicklung auf main** · Die Aubergine kommt als Beetkultur hinzu. Sie wächst nur im Sommer gut und ist frostempfindlich wie die Tomate. Nach Tomate, Kartoffel, Paprika oder Chili bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Auberginen ein Glas eingelegte Auberginen. Frische Auberginen nimmt das Gasthaus, roh isst sie niemand.
+
+> **In Entwicklung auf main** · Lauch und Pastinake kommen als Wintergemüse hinzu. Beide vertragen Frost wie Grünkohl, ihre Saison sind Herbst und Winter. Lauch bringt nach Zwiebel, Knoblauch oder Schnittlauch keinen Vorteil im Fruchtwechsel, die Pastinake nicht nach Möhre, Sellerie, Petersilie oder Fenchel. Nacheinander angebaut wechseln sie sich gut ab. Das Gasthaus nimmt beide frisch ab, Lauch hält 14 Tage und Pastinake 21 Tage. Schwarzwurzel und Radicchio kommen ebenfalls für Herbst und Winter hinzu. Beide sind Korbblütler wie der Salat, nach Salat oder einander bringt der Fruchtwechsel keinen Vorteil. Die Schwarzwurzel nimmt das Gasthaus, den Radicchio das Café. Mit der Aubergine, diesen vier Wintergemüsen und den Schnittblumen Rose, Lilie, Zinnie und Schmuckkörbchen sind es 44 Beetkulturen.
 
 ### Reichen die Äpfel für Mus und Saft?
 
@@ -928,6 +937,12 @@ Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei *
 ### Den Gartentisch decken und das Haus gestalten
 
 **Einen Strauß binden** · Wähle im **Handel** Lavendel oder Sonnenblume im Haus und öffne **Floristik**. Drei freie Stiele derselben Güte reichen. Die Vorschau zeigt die zuerst fälligen Stiele mit Ernte und Haltbarkeit. Erst **Strauß binden** reserviert sie. Die Figur geht zum Haus und benötigt dort vier Minuten Grundzeit.
+
+> **In Entwicklung auf main · Rosen und Lilien** · Unter **Handel → Fachmarkt → Saatgut** gibt es Jungpflanzen der Gartenrose und Zwiebeln der Madonnenlilie. Die Rose ist nach fünf Tagen schnittreif und treibt danach alle zwei Tage neu aus, vier Schnitte je Pflanzung. Sie zehrt stark: Gib vor jedem Schnitt Kompost, dann bleiben alle Schnitte in Premium. Die Lilie trägt nach sechs Tagen einmal ihre weißen Trichterblüten. Rosen halten sechs Tage, Lilien acht, in der Kühlzelle länger. Am Beet siehst du, wann sich die Knospen färben und öffnen. Beide bindest du wie Lavendel und Sonnenblume zum Strauß. Lotte am Markt fragt jede Woche nach Blumen, in der Dorfschau zählen sie zu Kräutern und Blüten.
+
+> **In Entwicklung auf main · Wiesenstrauß** · Auf deiner eigenen Wiese blühen unter anderem Margeriten, Wiesensalbei und Mohn. Öffne **Karte → Ebenen → Vegetation → Standort**, klicke eine blühende freie Stelle ohne Löwenzahn an und wähle **Wiesenblumen schneiden**. Die Figur schneidet drei Stiele an den drei blühendsten Feldern in ihrer Reichweite. Der Hinweis nennt vorher die Güte: Je dichter die Wiese blüht, desto besser. Das Gras bleibt stehen, ein Drittel der Blüten auch. Bis die Stelle nach einigen Nächten nachgeblüht hat, fehlen dort Blüten für die Wildbienen. Im Winter und bei Schnee blüht nichts. Die Stiele halten vier Tage. Binde sie unter **Handel → Floristik** zum Wiesenstrauß oder bring sie zu Lotte auf den Markt. Verwelkte Stiele landen in deinem Komposter, falls du einen hast.
+
+> **In Entwicklung auf main · Zinnien und Schmuckkörbchen** · Unter **Handel → Fachmarkt → Saatgut** gibt es Saat der Zinnie und des Schmuckkörbchens. Zinnien lieben Wärme und gedeihen im Sommer am besten. Sie sind nach fünf Tagen schnittreif und blühen danach alle zwei Tage an den Seitentrieben nach, der dritte Schnitt räumt das Beet. Schmuckkörbchen wachsen über einen Meter hoch, kommen mit wenig Nährstoffen aus und tragen vier Schnitte. Jeder Schnitt bringt zwei Stiele. Zinnien blühen in Karmin, Orange und Magenta, Schmuckkörbchen in Rosa, Weiß und Magenta. Zinnien halten sieben Tage, Schmuckkörbchen fünf, in der Kühlzelle länger. Binde beide unter **Handel → Floristik** zum Strauß oder bring sie zu Lotte auf den Markt.
 
 **Am Gartentisch** · Wähle mit der rechten Maustaste deine Terrasse und dann **Strauß aufstellen**. Du kannst weiterhin am Tisch sitzen. Jeder Stiel verwelkt an seinem eigenen Tag. Mit **Strauß zurückholen** bringt deine Figur die Blumen wieder zum Haus. Bleiben weniger als drei Stiele, stehen sie dort wieder einzeln zur Verfügung. Hole die Blumen vor dem Umbau der Terrasse zurück.
 
@@ -1620,6 +1635,24 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Talgeschichte: Was wünscht sich das Dorf?
+
+> **In Entwicklung auf main** · Die Talgeschichte fehlt in Windows 1.6.0.0 noch.
+
+**Wann beginnt sie?** · Am Morgen, nachdem [dein Hof läuft](../../WEITENTAL.md#nach-dem-ersten-verkauf), liegt der erste Brief in der Hofpost. Danach schreibt dir höchstens einmal je Jahreszeit jemand aus dem Dorf: Mira, die Küche des Gasthauses oder einer der vier Haushalte. So erzählen zwölf Kapitel die ersten drei Jahre deines Hofs.
+
+**Worum wirst du gebeten?** · Jeder Brief nennt drei Anliegen, die zu deinem Hof passen, zum Beispiel 20 Stück ernten, sechs Stück an Ida verkaufen, einen Hühnerstall bauen oder bei der [Dorfschau](#dorfschau-und-schausiegel) mitmachen. Es zählt, was du ab dem Brief tust. Steht der Stall schon, ist dieses Anliegen sofort erfüllt. Mengen wie Ernte, Verkauf oder Umsatz gelten für Jahreszeiten mit 14 Tagen. Bei 7 Tagen halbiert, bei 28 Tagen verdoppelt das Spiel sie.
+
+**Wo finde ich die Briefe?** · Öffne **J → Hofchronik**. In der linken Spalte steht neben **Ansehen** die Schaltfläche **Talgeschichte**. Das Fenster zeigt das offene Kapitel mit dem Brief, den drei Anliegen, ihrem Fortschritt und dem letzten Tag. **Übersicht** listet alle zwölf Kapitel, **Lesen** öffnet ein früheres. **Zeigen** neben einem offenen Anliegen führt dorthin, wo du es erledigst, etwa zur Ernte, in den Handel, zu den Dorfanfragen, zum Bauplatz für den Hühnerstall oder zur Dorfschau. Dabei wird nichts gekauft oder gebucht. Unter **N** führt **Zur Talgeschichte** von jedem Brief und jedem Dank zum passenden Kapitel. Die Hofsuche findet das Fenster unter „Anliegen“.
+
+**Muss ich alles erfüllen?** · Nein. Ein Kapitel bleibt eine Jahreszeit lang offen. Was du bis dahin nicht schaffst, verfällt ohne Folgen. Das nächste Kapitel beginnt frühestens mit der nächsten Jahreszeit. Mit **Überspringen** legst du ein Anliegen beiseite, **Aufnehmen** holt es bis zum Ende des Kapitels zurück. Beides kostet nichts. Sind alle drei Anliegen erfüllt oder übersprungen, schließt das Kapitel in der Nacht.
+
+**Was bringt es dir?** · Für jedes erfüllte Anliegen bedankt sich die Person in der Hofpost. Die Wertung **Nachbarschaft** in der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählt deine erfüllten Anliegen: fünf Auszeichnungen bei 3, 9, 18, 27 und 36 Anliegen mit zusammen 20 Ansehen. Mit ihr hat die Hofchronik 122 Auszeichnungen in 34 Wertungen. Geld oder Ware gibt es für Anliegen nicht. Abgeschlossene Kapitel stehen mit ihrem Ergebnis in der **Chronik**.
+
+**Als Vorhaben anheften** · Hast du noch kein Vorhaben gewählt, heftet das erste Kapitel die Talgeschichte an. Solange kein Fenster offen ist, steht dann oben die Zeile **Talgeschichte** mit Kapitel und erfüllten Anliegen. Ein Klick öffnet das Kapitel, **×** blendet die Zeile aus. Im Fenster schaltest du **Anheften** ein oder aus. Unter **Möglichkeiten am Hof → Eigene Vorhaben** wählst du ein anderes Vorhaben.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Dorfschau und Schausiegel
 
 **Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
@@ -1890,6 +1923,14 @@ Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Büge
 Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
 
 Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
+
+### Aus den Augen deiner Figur
+
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Den Blick drehst du mit **Q** und **E**, **↑** hebt ihn und **↓** senkt ihn. Mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen geht es auch mit Maus und Touchpad.
+
+Ein Rechtsklick auf ein Objekt öffnet wie gewohnt die [Handgriffe](#handgriffe-am-objekt). Deine Bäuerin geht hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit zum Objekt. Drehst du selbst, hat das Vorrang. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
+
+**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **H**, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
 
 ## Weitere Spielhilfen
 

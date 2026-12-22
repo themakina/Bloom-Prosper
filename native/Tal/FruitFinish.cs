@@ -40,7 +40,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
     static ArrayMesh HangingFruit(string kind,string hue){  // ↳ Dieselbe Baumfrucht erscheint in der Baumschule und am lebenden Baum.
         string key=kind=="apple"?hue:kind+"/"+hue;  // ↳ Apfelsorten behalten den vorhandenen Schlüssel und ihr gewohntes Modell.
         if(skins.TryGetValue(key,out var mesh))return mesh;  // ↳ Alle Früchte der Sorte teilen die fertigen Flächen auch nach einem Kamerawechsel.
-        return skins[key]=kind=="apple"?Fruit(hue):FruitBody(kind,hue);  // ↳ Die Kontur wird nur beim ersten Einsatz berechnet.
+        return skins[key]=kind=="apple"?Fruit(hue):FruitShapes.ContainsKey(kind)?FruitMesh(kind,hue):FruitBody(kind,hue);  // ↳ Die Kontur wird nur beim ersten Einsatz berechnet, Birne und Kirsche aus FruitForms.cs.
     }  // ↳ Ende der gemeinsamen Ablage für Fruchtschalen.
     static ArrayMesh FruitBody(string kind,string hue){  // ↳ Die fünf Formen wachsen vom gemeinsamen Stielansatz nach unten.
         var m=new Geometry();const int sides=24,rows=14;  // ↳ Ausreichend Winkel für die feine Naht von Steinobst und den sechsteiligen Kelch.

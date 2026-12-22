@@ -39,7 +39,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public static CompostSpec Composting=>Library.Cards["mittel.kompost"].Recycling!;  // ↳ Composting liefert Library.Cards["mittel.kompost"].Recycling!
     public CompostBin? Bin=>S.Flow?.Bin;  // ↳ Bin liefert S.Flow?.Bin
-    public static bool Vegetable(string key)=>TreeFruitKey(key)||Content.Crop(key);  // ↳ Vegetable liefert TreeFruitKey(key)||Content.Crop(key)
+    public static bool Vegetable(string key)=>TreeFruitKey(key)||Content.Crop(key)||key==Wildflower;  // ↳ Grünabfall sind Beetkulturen, Baumfrüchte und verwelkte Wiesenblumen der eigenen Wiese.
     public Result InstallBin(){  // ↳ Definiert InstallBin mit Rückgabetyp Result
         if(Bin!=null)return No("Am Haus steht bereits ein Komposter.");  // ↳ Meldet die Ablehnung „Am Haus steht bereits ein Komposter.“, falls Bin!=null
         if(Busy)return No("Erst die laufende Arbeit abschließen.");  // ↳ Meldet die Ablehnung „Erst die laufende Arbeit abschließen.“, falls Busy

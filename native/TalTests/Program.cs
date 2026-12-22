@@ -22,7 +22,9 @@ if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-alt",..var oldRest]
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
 if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
-if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();EnterpriseTests.BatteryAssets();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen.
+if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und Rasen ansäen (BP-035.05, 035.18, 035.52, 035.53).
+if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
+if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
@@ -61,6 +63,8 @@ if(args.Contains("--ursachen")){CauseTests.Run();return;}  // ↳ Führt den Zwe
 if(args.Contains("--centre")){HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--centre")
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chronicle")
 if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")
+if(args is ["--geschichte"]){StoryTests.Run();return;}  // ↳ Kurzlauf der Talgeschichte mit Katalog, Ablauf, Schutz und gespielten Höfen (BP-094.14).
+if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--market-run")
 if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--quality")
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--logistics")
@@ -78,6 +82,9 @@ if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zw
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
 if(args.Contains("--paprika")){CapsicumTests.Run();return;}  // ↳ Prüft nur Paprika und Chili als Kulturformen einer Art (BP-035.03).
+if(args.Contains("--aubergine")){AubergineTests.Run();return;}  // ↳ Prüft nur die Aubergine als Beetkultur (BP-035.55).
+if(args.Contains("--wintergemuese")){WinterVegTests.Run();return;}  // ↳ Prüft nur Lauch und Pastinake als Wintergemüse (BP-035.56).
+if(args.Contains("--schwarzwurzel")){ScorzoneraTests.Run();return;}  // ↳ Prüft nur Schwarzwurzel und Radicchio (BP-035.57).
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
 if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
@@ -133,6 +140,9 @@ LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
 ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
 BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
 CapsicumTests.Run();  // ↳ Prüft Paprika und Chili nach der Kulturfolge aller Beetkulturen.
+AubergineTests.Run();  // ↳ Prüft die Aubergine nach Paprika und Chili.
+WinterVegTests.Run();  // ↳ Prüft Lauch und Pastinake nach der Aubergine.
+ScorzoneraTests.Run();  // ↳ Prüft Schwarzwurzel und Radicchio nach Lauch und Pastinake.
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
 PollinationTests.Run();  // ↳ Prüft Kürbissaat je Frucht und Blühplan direkt nach der Züchtung, auf deren Saatgutbank beide bauen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
@@ -185,6 +195,7 @@ RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
@@ -196,4 +207,6 @@ RotationTests.Run();  // ↳ Prüft die Kohlpause nach den Ursachen, weil sie do
 LogicAudit.Check();  // ↳ Prüft
 FloristryTests.Run();
 VaseTests.Run();
+CutFlowerTests.Run();  // ↳ Rosen und Lilien in Floristik, Hofstand und Vase.
+SwardTests.Run();  // ↳ Grasnarbe abtragen, Rasen ansäen und Lücken nachsäen.
 PriceGuard.Check();  // ↳ Lässt den Kernlauf bei schweren Befunden der Preisprüfung scheitern.

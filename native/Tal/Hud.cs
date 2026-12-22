@@ -88,21 +88,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     }  // ↳ Ende von Card
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
+        if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
-        if(Valley.TreeFruitKey(key)){  // ↳ Führt den Zweig aus, wenn Valley.TreeFruitKey(key)
-            // Baumfrüchte zeigen das Apfelzeichen in der Farbe ihrer ersten Sorte, der Apfel bleibt rot.
-            string? hue=key=="apple"?null:Valley.Library.Varieties.Values.Select(c=>c.Orchard!).FirstOrDefault(o=>o.Fruit==key)?.Color;  // ↳ Initialisiert hue mit je nach key=="apple" entweder null oder Valley.Library…
-            Color shade=hue==null?new("b12e27"):new Color(hue).Darkened(.2f),body=hue==null?new("d64430"):new Color(hue),  // ↳ Legt shade, body, shine vom Typ Color an
-                shine=hue==null?new("ed6644"):new Color(hue).Lightened(.25f);  // ↳ Ergänzt den Wert für shade
-            float s=size*.5f;  // ↳ Initialisiert s mit size*.5f
-            DrawLine(new(x,y-s*.28f),new(x+s*.18f,y-s*.91f),new("62311a"),s*.14f,true);  // ↳ Ruft DrawLine auf
-            DrawCircle(new(x-s*.22f,y+s*.12f),s*.61f,shade);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x+s*.22f,y+s*.07f),s*.61f,body);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x-s*.27f,y-s*.05f),s*.3f,shine);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x-s*.35f,y-s*.13f),s*.12f,Milk);  // ↳ Ruft DrawCircle auf
-            DrawLine(new(x,y-s*.58f),new(x-s*.43f,y-s*.79f),new("639534"),s*.24f,true);return;  // ↳ Ruft DrawLine auf
-        }  // ↳ Ende von Bedingung Valley.TreeFruitKey(key)
+        if(Valley.TreeFruitKey(key)){FruitIcon(key,x,y,size);return;}  // ↳ Baumfrüchte mit eigenem Umriss, siehe FruitForms.cs
         if(!art.TryGetValue(key,out var t))art[key]=t=GD.Load<Texture2D>($"res://Art/{key}.webp");  // ↳ Setzt art[key] auf t=GD.Load<Texture2D>($"res://Art/{key}…, falls !art.TryGetValue(key,out var t)
         var dims=t.GetSize();var rect=dims*(size/Math.Max(dims.X,dims.Y));  // ↳ Initialisiert dims mit t.GetSize()
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);  // ↳ Ruft DrawTextureRect auf
@@ -199,7 +188,13 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 T($"Ø {2*App.BrushRadius+1} m · {App.RoadPreview.Count} m²",815,710,179,16,Milk,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
-                SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
+                Card(416,563,753,56,Pine,14);  // ↳ Wahl der Arbeit auf der Wiese, BP-035.05.
+                ChoiceButton(426,572,104,38,"Mähen",()=>App.SetTurf(""),App.TurfMode=="",dark:true,size:16,control:"Wiese mähen",advice:"Gras kürzen. Es wächst über Nacht nach.");  // ↳ Bisheriger Mähpinsel.
+                ChoiceButton(536,572,118,38,"Abtragen",()=>App.SetTurf("strip"),App.TurfMode=="strip",dark:true,size:16,control:"Grasnarbe abtragen",advice:"Grasnarbe ganz entfernen. Die Erde bleibt kahl, bis du Rasen säst.");  // ↳ Kahle Erde ohne Kosten.
+                ChoiceButton(660,572,132,38,"Spielrasen",()=>App.SetTurf("spiel"),App.TurfMode=="spiel",dark:true,size:16,control:"Spielrasen säen",advice:"0,30 € je m². Keimt in der Sonne schnell und verträgt viel Tritt.");  // ↳ Mischung für sonnige Wege und Spielflächen.
+                ChoiceButton(798,572,150,38,"Schattenrasen",()=>App.SetTurf("schatten"),App.TurfMode=="schatten",dark:true,size:16,control:"Schattenrasen säen",advice:"0,45 € je m². Wächst langsamer, schließt im Halbschatten mehr Lücken.");  // ↳ Mischung für Flächen unter Kronen.
+                T(App.TurfMode switch{""=>"Wächst nach","strip"=>"Bleibt kahl",_=>"Nur Lücken"},958,584,201,15,Sub,true);  // ↳ Nennt die Folge der gewählten Arbeit.
+                if(App.TurfMode=="")SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
                 string guide=App.Draft==null?"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung.
                 if(App.Draft!=null&&App.RoadOK){  // ↳ Prüft die Bedingung (App.Draft!=null&&App.RoadOK)
                     int left=V.NestCount(App.Spared),hit=V.NestCount(App.RoadPreview);  // ↳ Unterscheidet betroffene und durch den Blühsaum erhaltene Nistplätze.
@@ -212,8 +207,8 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 Button(1041,634,53,38,"↶",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",dark:true,size:20,control:"Mähstrich zurück",advice:"Letzten Strich zurücknehmen · Strg + Z");  // ↳ Zeigt „↶“ mit der zugehörigen Bedienaktion.
                 Button(1100,634,54,38,"↷",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",dark:true,size:20,control:"Mähstrich wiederholen",advice:"Strich wiederholen · Strg + Y");  // ↳ Zeigt „↷“ mit der zugehörigen Bedienaktion.
             }else Hint("Klicken oder Fläche ziehen. Mäht sofort. Schnittgut bleibt als Mulch.",635,703,350,Milk,15,19);  // ↳ Wechselt zum Alternativzweig.
-            if(brush)Button(1000,700,156,43,"Jetzt mähen",App.ConfirmStroke,  // ↳ Bietet „Jetzt mähen“ als Aktion an, falls brush
-                blocked:App.Draft==null?"Markiere zuerst hohes Gras.":!App.RoadOK?App.RoadHint:V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Legt den Eintrag blocked fest.
+            if(brush)Button(1000,700,156,43,App.TurfMode switch{""=>"Jetzt mähen","strip"=>"Jetzt abtragen",_=>"Jetzt säen"},App.ConfirmStroke,  // ↳ Bestätigt Mähen, Abtragen oder Ansaat.
+                blocked:App.Draft==null?(App.TurfMode==""?"Markiere zuerst hohes Gras.":"Markiere zuerst die Fläche."):!App.RoadOK?App.RoadHint:V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Legt den Eintrag blocked fest.
             else T("Esc beendet",1000,725,156,16,Sub,true);  // ↳ Führt den Alternativzweig aus
         }else if(App.NoteTime>0&&App.Note!=""){  // ↳ Ende von Bedingung App.Tool is "mow" or "mowbrush"
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;  // ↳ Initialisiert top mit je nach View.InCloseUp&&ScreenSiz… entweder 116 oder 704
@@ -295,6 +290,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "jobs":WorkPlan();break;  // ↳ Behandelt den Wert "jobs"
             case "retreat":SeatPanel();break;  // ↳ Behandelt den Wert "retreat"
             case "settlement":SettlementPanel();break;  // ↳ Verbindet Kartenansicht und Wachstumsplanung.
+            case "story":StoryPanel();break;  // ↳ Talgeschichte mit Kapiteln, Briefen und Anliegen (BP-094.14).
             case "morning":MorningPanel();break;  // ↳ Behandelt den Wert "morning"
             case "route":GardenRoute();break;  // ↳ Behandelt den Wert "route"
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"

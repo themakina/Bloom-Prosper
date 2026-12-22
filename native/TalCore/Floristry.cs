@@ -26,14 +26,17 @@ public sealed record Bouquet(string K,int Q,int Day,int A,int B,int C,BouquetPha
 
 public sealed partial class Valley
 {
-    public static bool CutFlower(string key)=>key is "lavender" or "sunflower";
+    // Schnittblumen mit eigener Blütenform in Beet, Vase, Korb und Hofstand. Eine neue Art braucht diese Formen,
+    // bevor sie hier steht (BP-035.04). Die Probe --schnittblumen gleicht die Liste mit den Blütenkulturen im Atlas ab.
+    public static readonly string[] CutFlowers=["lavender","sunflower","rose","lily","zinnia","cosmos",Wildflower];  // ↳ Sechs Beetkulturen und die Wiesenblumen der eigenen Wiese.
+    public static bool CutFlower(string key)=>Array.IndexOf(CutFlowers,key)>=0;  // ↳ Nur diese Blumen lassen sich zu einem Strauß binden, die Wiesenblumen kommen aus Wildflowers.cs.
     const string FlowerHold="Für den Strauß gebunden. Unter Handel → Floristik prüfen.";
     int BoundStems(int id)=>S.Bouquet is {Phase:not BouquetPhase.Transit} b?b.Count(id):0;
     TaskOrder Binding(Bouquet b)=>new("tie",Home.Door,Home.Id,b.K,b.Q,Bouquet.Size);
 
     public Bouquet? PlanBouquet(string key,int grade,out string reason){
         reason=S.Bouquet!=null?"Prüfe den vorhandenen Strauß in der Floristik.":
-            !CutFlower(key)||grade is <0 or >2?"Wähle Lavendel oder Sonnenblumen aus dem Hauslager.":
+            !CutFlower(key)||grade is <0 or >2?"Wähle Rosen, Lilien, Zinnien, Schmuckkörbchen, Lavendel, Sonnenblumen oder Wiesenblumen aus dem Hauslager.":
             FarmClosed||Player.Jobs.Count>0||Player.Next!=null||S.Earth!=null||S.Payload!=null?"Beende zuerst die laufende Arbeit.":
             FreeForSale(key,grade)<Bouquet.Size?"Drei freie Stiele derselben Güte im Haus werden gebraucht.":
             Map.Find(Player.At,Home.Door)==null?"Der Weg zum Haus ist gesperrt. Mache den Eingang frei.":"";

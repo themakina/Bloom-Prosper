@@ -14,7 +14,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ("up","Kamera vor",Key.W),("down","Kamera zurück",Key.S),("left","Kamera links",Key.A),("right","Kamera rechts",Key.D),  // ↳ Ergänzt das Feld Bindings
         ("ccw","Ansicht drehen +",Key.Q),("cw","Ansicht drehen −",Key.E),("rise","Steiler blicken",Key.Up),  // ↳ Ergänzt das Feld Bindings
         ("lower","Flacher blicken",Key.Down),("in","Heranzoomen",Key.Pageup),("out","Herauszoomen",Key.Pagedown),  // ↳ Ergänzt das Feld Bindings
-        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab)];  // ↳ Ergänzt das Feld Bindings
+        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab),  // ↳ Ergänzt das Feld Bindings
+        ("ego","Ego-Ansicht",Key.Y)];  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
     static readonly Dictionary<string,Key> Defaults=Bindings.ToDictionary(b=>b.Id,b=>b.Default);  // ↳ Initialisiert Defaults mit Bindings.ToDictionary(b=>b.Id,b=>b.Default…
     internal Key Shortcut(string id){  // ↳ Definiert Shortcut mit Rückgabetyp Key
         var key=Defaults[id];  // ↳ Initialisiert key mit Defaults[id]
@@ -43,6 +44,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("track")
         if(k.Keycode==Shortcut("overview")){Overview();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("overview")
         foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}  // ↳ Verarbeitet jedes a aus Actions
+        if(k.Keycode==Shortcut("ego")){World.ToggleEgo();return true;}  // ↳ Wechselt zwischen Hofansicht und Ego-Ansicht.
         return false;  // ↳ Liefert false
     }  // ↳ Ende von ShortcutEvent
 }  // ↳ Ende von Main
@@ -187,6 +189,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Zeitvergleich","Abgeschlossene Tage im Hofbuch","Betrieb Kasse Finanzen Analyse Einnahmen Ausgaben Umsatz Kosten",1,()=>OpenReview(1)));  // ↳ Ergänzt new("Zeitvergleich"… in index
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));  // ↳ Ergänzt new("Heute Nacht","Haltbarkeit… in index
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));  // ↳ Ergänzt new("Hofchronik","Auszeichnungen… in index
+            if(V.StoryOn)index.Add(new("Talgeschichte","Kapitel, Briefe und Anliegen aus dem Dorf","Geschichte Kapitel Brief Briefe Anliegen Dorfbewohner Wünsche Aufgaben Quest Nachbarschaft Ziele Jahr",1,()=>OpenStory()));  // ↳ Führt zur Talgeschichte, wenn der Hof sie erzählt.
             index.Add(new("Haushaltsbuch","Lohn, Ausgaben und Etat je Haushalt","Etat Kaufkraft Geldbörse Lohn Einkommen Ausgaben Budget Haushalte Nachfrage Dorf Grenzpreis Einkauf",1,()=>OpenBudget()));  // ↳ Ergänzt new("Haushaltsbuch","Lohn,… in index
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));  // ↳ Ergänzt new("Stammkunden","Vertrauen und… in index
             index.Add(new("Schwerpunkte","Schauklassen mit Aufschlag am Hofstand","Spezialisierung Schwerpunkt Ausrichtung Betriebszweig Profil Gemüsebau Obstbau Tierhaltung Kräuteranbau Feinkost Eingemachtes Aufschlag Rang Platz",1,()=>OpenChronicle(5)));  // ↳ Ergänzt new("Schwerpunkte","Schauklassen… in index

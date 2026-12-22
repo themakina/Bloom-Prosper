@@ -89,6 +89,8 @@ Nach dem ersten Verkauf nennt dir eine Karte das nächste Ziel. Dein Hof läuft,
 
 Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
 
+**In Entwicklung auf main** · Am nächsten Morgen bringt die Hofpost den ersten Brief der Talgeschichte. Jemand aus dem Dorf bittet dich darin um drei Dinge. Alles ist freiwillig, Offenes verfällt am Ende der Jahreszeit ohne Folgen. [Was wünscht sich das Dorf?](docs/Weitental2/SPIELTIPPS.md#talgeschichte-was-wünscht-sich-das-dorf)
+
 Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes ansteht, vom reifen Beet über den Stall bis zur Nachtruhe. [Was steht heute an?](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
@@ -117,6 +119,8 @@ Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schl
 Bewege die Kamera mit **W, A, S, D**. Mit **Q** und **E** drehst du die Ansicht, mit den Pfeiltasten nach oben und unten änderst du die Neigung. Das Mausrad zoomt zum Zeiger. Halte es zum Drehen und Neigen gedrückt. Zentriere ein Objekt mit einem Doppelklick.
 
 Unter **C** wechselst du zwischen Bodennähe, Schrägansicht und Draufsicht. **Steuerung & Touchpad** regelt Tempo und Zoomrichtung. **F** folgt deiner Figur, **H** bringt dich zum Hof. Mit **Tab** öffnest du in der freien Ansicht die Übersicht.
+
+**In Entwicklung auf main** · Mit **Y** oder **C → Ego-Ansicht** gehst und arbeitest du [aus den Augen deiner Figur](docs/Weitental2/SPIELTIPPS.md#aus-den-augen-deiner-figur).
 
 Mit **F11** wechselst du zwischen Fenster und Vollbild. Unter **Esc → Grafik und Leistung** wählst du eines von sechs Profilen von Niedrig bis Ultra+. Setze einzelne Änderungen mit **Standard** zurück oder wähle **Profil zurücksetzen** für das gesamte Profil.
 

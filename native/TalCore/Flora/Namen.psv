@@ -15,7 +15,7 @@ FL-013|Basilikum|ocimum-basilicum|Art|Königskraut|||bas2
 FL-014|Baumspinat|offen-14|Sammelbegriff||Mehrdeutige Bezeichnung. Artzuordnung bleibt offen.||auftrag
 FL-015|Beifuß|artemisia-vulgaris|Art||||auftrag
 FL-016|Beinwell|symphytum|Gattung / Gruppe|||Vorsicht|auftrag
-FL-017|Birne|pyrus|Gattung / Gruppe||||auftrag
+FL-017|Birne|pyrus-communis|Art|Kulturbirne,Gartenbirne|||gbif5362573
 FL-018|Bohne|offen-18|Sammelbegriff||Überbegriff. Im Garten ist die Buschbohne als eigene Kultur wählbar.||auftrag
 FL-019|Borretsch|borago-officinalis|Art|Gurkenkraut,Boretsch||Vorsicht|auftrag,obi2191116305603
 FL-020|Breitwegerich|plantago-major|Art||||auftrag
@@ -97,7 +97,7 @@ FL-095|Karotte|daucus-carota|Kulturform|Möhre,Mohrrübe,Gelbe Rübe,Rüebli,Spe
 FL-096|Kartoffel|solanum-tuberosum|Art|Erdapfel||Vorsicht|vegDE
 FL-097|Kichererbse|cicer-arietinum|Art||||auftrag
 FL-098|Kiefer|pinus|Gattung / Gruppe||||auftrag
-FL-099|Kirsche|prunus|Gattung / Gruppe||||auftrag
+FL-099|Kirsche|prunus-avium|Art|Süßkirsche,Vogelkirsche|Gemeint ist die Süßkirsche. Die Sauerkirsche (Prunus cerasus) ist eine eigene Art.||gbif3020791
 FL-100|Klee|trifolium|Gattung / Gruppe||||auftrag
 FL-101|Klettenlabkraut|galium-aparine|Art||||auftrag
 FL-102|Knoblauch|allium-sativum|Art||||vegDE
@@ -111,14 +111,14 @@ FL-109|Kümmel|carum-carvi|Art||||auftrag
 FL-110|Kürbis|cucurbita-pepo|Auswahl im Spiel|Gartenkürbis|||zuc2
 FL-111|Kurkuma|curcuma-longa|Art|Gelbwurz|||auftrag
 FL-112|Echtes Labkraut|galium-verum|Art||||auftrag
-FL-113|Lauch|allium-ampeloprasum|Art|Porree|||auftrag
+FL-113|Lauch|allium-ampeloprasum|Art|Porree|||auftrag,obi2191116308901
 FL-114|Lavendel|lavandula-angustifolia|Art|Echter Lavendel|||lav
 FL-115|Lein|linum-usitatissimum|Art|Flachs|||vegDE
 FL-116|Liebstöckel|levisticum-officinale|Art|Maggikraut|||auftrag
 FL-117|Linde|tilia|Gattung / Gruppe||||auftrag
 FL-118|Linse|lens-culinaris|Art||||auftrag
 FL-119|Lorbeer|laurus-nobilis|Art||||auftrag
-FL-120|Löwenzahn|taraxacum|Gattung / Gruppe||||auftrag
+FL-120|Löwenzahn|taraxacum-officinale|Art|Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume|Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.||gbif5394163
 FL-121|Luzerne|medicago-sativa|Art|Alfalfa|||vegDE
 FL-122|Mädesüß|filipendula|Gattung / Gruppe||||auftrag
 FL-123|Maiglöckchen|convallaria-majalis|Art|||Giftig|haz,gifts
@@ -142,7 +142,7 @@ FL-140|Orange|citrus|Gattung / Gruppe|Apfelsine|||auftrag
 FL-141|Oregano|origanum-vulgare|Art|Dost|||auftrag
 FL-142|Pak Choi|brassica-rapa|Kulturform|Pakchoi,Bok Choy|||auftrag
 FL-143|Paprika|capsicum-annuum|Art|Gemüsepaprika,Spanischer Pfeffer|Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art.||gbif2932944,vegDE,ncsu143
-FL-144|Pastinake|pastinaca-sativa|Art||||auftrag
+FL-144|Pastinake|pastinaca-sativa|Art||||auftrag,obi2191116311109
 FL-145|Petersilie|petroselinum-crispum|Kulturform|Blattpetersilie|||vegDE
 FL-146|Pfefferminze|mentha-x-piperita|Hybride|Pfefferminz|Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten.||mint
 FL-147|Pfirsich|prunus-persica|Art||||vegDE
@@ -160,7 +160,7 @@ FL-158|Rettich|raphanus-sativus|Kulturform|Radi|||vegDE
 FL-159|Rhabarber|rheum|Gattung / Gruppe||||auftrag
 FL-160|Rhododendron|rhododendron-catawbiense|Art|Alpenrose|Als Beispiel der Catawba-Rhododendron.|Giftig|gifts,ncsu160
 FL-161|Ringelblume|calendula-officinalis|Art||||auftrag
-FL-162|Rose|rosa|Gattung / Gruppe||||auftrag
+FL-162|Rose|rosa-x-hybrida|Hybride|Gartenrose,Edelrose,Schnittrose|Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa.||gbif9309744
 FL-163|Rosenkohl|brassica-oleracea|Kulturform|Kohlsprossen|||kol2,vegDE
 FL-164|Rosmarin|salvia-rosmarinus|Art|Rosmarinus officinalis|||auftrag
 FL-165|Rote Bete|beta-vulgaris|Kulturform|Rote Rübe,Rande,Rote Beete|||w1,vegDE
@@ -342,3 +342,4 @@ FL-340|Pimpinelle|sanguisorba-minor|Art|Kleiner Wiesenknopf,Poterium sanguisorba
 FL-341|Cayenne-Chili|capsicum-annuum|Kulturform|Chili,Cayenne,Peperoni|Lange, scharfe Schoten, die sich gut trocknen lassen. Dieselbe Art wie die Paprika.||gbif2932944
 FL-342|Ölrettich|raphanus-sativus|Kulturform|Gründüngungsrettich|Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause.||gbif7678610,bauhausoelrettich
 FL-343|Habanero|capsicum-chinense|Art||Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.||ncsu029
+FL-344|Lilie|lilium-candidum|Art|Madonnenlilie,Weiße Lilie|Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten.||gbif2753090

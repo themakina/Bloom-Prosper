@@ -5,11 +5,12 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Bodenarbeiten und beide Fallobstgänge.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe" or "wildflowers"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Wiesenblumen, Bodenarbeiten und beide Fallobstgänge.
 
-    public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
-        (Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
-        MeadowAllowed(c);  // ↳ Nur freie Wiese auf eigenem Grund, abseits von Zugängen.
+    // Feste Standorte von FL-120 auf eigener freier Wiese, auch während die Rosette nach Pflücken oder Mahd nachwächst.
+    public bool DandelionSite(Cell c)=>c.Inside&&(Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&MeadowAllowed(c);  // ↳ Alte und angeflogene Fundorte, dort bietet die Standortansicht das Pflücken an, sonst den Blumenschnitt.
+    public bool DandelionAt(Cell c)=>DandelionSite(c)&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
+        FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10};  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
 
     public bool SeedHeadAt(Cell c)=>c.Inside&&Diary.Nature?.Land?.Dandelions?[c.Index]==2&&DandelionAt(c);  // ↳ Nur sichtbare reife Samenstände sind Pusteblumen.
     public bool FreshLeaves=>Diary.Nature?.Greens?.Day==F.Day;  // ↳ Die eine Portion kann nur am Tag der Ernte verbraucht werden.
@@ -69,6 +70,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Keine zweite Pflückrunde auf Vorrat.
             var ready=WildSalad(p,tool=="wildleaves");  // ↳ Prüft den aktuellen Bestand und den Hunger ohne eine Änderung.
             return ready.Ok&&Map.Find(Player.Next??Player.At,p)==null?No("Kein Zugang zum Löwenzahn."):ready;  // ↳ Die Figur muss zur Pflanze gelangen können.
+        }
+        if(tool=="wildflowers"){  // ↳ Wiesenblumen für einen Strauß, BP-035.04 in Wildflowers.cs.
+            if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Wie beim Löwenzahn ein einzelner Gang.
+            var cut=Wildflowers(p);  // ↳ Prüft Blüte, Jahreszeit und Lager ohne eine Änderung.
+            return cut.Ok&&Map.Find(Player.Next??Player.At,p)==null?No("Kein Zugang zu dieser Stelle der Wiese."):cut;  // ↳ Die Figur muss die Stelle erreichen können.
         }
         if(tool=="mow"){  // ↳ Führt den Zweig aus, wenn tool=="mow"
             if(!MeadowAllowed(p))return No("Wähle eine freie Wiesenfläche abseits der Eingänge.");  // ↳ Meldet die Ablehnung „Wähle eine freie Wiesenfläche abseits der Eingänge.“, falls !MeadowAllowed(p)
@@ -203,6 +209,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="wildmeal")return By(j.Id) is {} kitchen&&j==new TaskOrder("wildmeal",kitchen.Door,kitchen.Id)&&PrepareLeaves(kitchen).Ok;  // ↳ Keine fremde Tür oder Mahlzeit ohne Bündel.
         if(j.Tool is "dandelion" or "wildleaves")return j==new TaskOrder(j.Tool,j.Goal)&&WildSalad(j.Goal,j.Tool=="wildleaves").Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
         if(j.Tool=="soil_probe")return By(j.Id) is {} probe&&ValidSoilProbe(j,probe);  // ↳ Messung nur an einem weiterhin freien eigenen Beet.
+        if(j.Tool=="wildflowers")return j==new TaskOrder("wildflowers",j.Goal)&&Wildflowers(j.Goal).Ok&&Map.Free(j.Goal);  // ↳ Ein reiner Schnittauftrag an einer blühenden Stelle.
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
         if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
@@ -254,6 +261,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             S.Body=S.Body with{Hunger=Math.Max(0,S.Body.Hunger-5)};  // ↳ Der kleine Salat sättigt weniger als eine Mahlzeit.
             return Yes("Löwenzahn gepflückt und die jungen Blätter als Wildsalat gegessen.");  // ↳ Meldet die tatsächliche Nutzung erst nach der Ernte.
         }
+        if(j.Tool=="wildflowers")return CutWildflowers(j.Goal);  // ↳ Prüft bei Ankunft erneut und schneidet dann.
         var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;  // ↳ Initialisiert at mit je nach j.Tool=="mow" entweder j.Goal oder By(j.Id)?.At??j…
         var check=CanTend(j.Tool,at);  // ↳ Initialisiert check mit CanTend(j.Tool,at)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok

@@ -1518,7 +1518,8 @@
             "ware.watermelon",
             "ware.potsalad",
             "ware.mint",
-            "ware.mintsyrup"
+            "ware.mintsyrup",
+            "ware.radicchio"
           ],
           "source": "spiel",
           "description": "Das Wiesencafé sucht Zutaten für den nächsten Kuchen.",
@@ -1594,6 +1595,10 @@
             "ware.celery",
             "ware.paprikaspice",
             "ware.chili",
+            "ware.aubergine",
+            "ware.leek",
+            "ware.parsnip",
+            "ware.scorzonera",
             "ware.romanesco",
             "ware.oilradish"
           ],
@@ -1622,11 +1627,17 @@
             "ware.sunflower",
             "ware.broth",
             "ware.aspic",
+            "ware.meadow",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
             "ware.chiliflakes",
-            "ware.phacelia"
+            "ware.auberjar",
+            "ware.phacelia",
+            "ware.rose",
+            "ware.lily",
+            "ware.zinnia",
+            "ware.cosmos"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -1830,18 +1841,24 @@
           "id": "FL-008",
           "name": "Aubergine",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.aubergine"
+          ],
           "source": "flora:vegDE",
-          "description": "Solanum melongena · Solanaceae · Melanzani",
+          "description": "Solanum melongena · Solanaceae · Melanzani · Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · aubergine",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-008"
         },
         {
@@ -1997,19 +2014,25 @@
         {
           "id": "FL-017",
           "name": "Birne",
-          "section": "Gattung / Gruppe",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Pyrus · Rosaceae",
+          "section": "Art",
+          "links": [
+            "ware.pear"
+          ],
+          "source": "flora:gbif5362573",
+          "description": "Pyrus communis · Rosaceae · Kulturbirne,Gartenbirne · Im Baumenü pflanzen. Die meisten Birnen brauchen einen Pollenspender: Ein Birnbaum einer anderen Sorte in acht Metern hebt den Ertrag. Vier Meter Abstand halten.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · pear",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-017"
         },
         {
@@ -3533,19 +3556,25 @@
         {
           "id": "FL-099",
           "name": "Kirsche",
-          "section": "Gattung / Gruppe",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Prunus · Rosaceae",
+          "section": "Art",
+          "links": [
+            "ware.cherry"
+          ],
+          "source": "flora:gbif3020791",
+          "description": "Prunus avium · Rosaceae · Süßkirsche,Vogelkirsche · Gemeint ist die Süßkirsche. Die Sauerkirsche (Prunus cerasus) ist eine eigene Art. · Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · cherry",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-099"
         },
         {
@@ -3804,18 +3833,24 @@
           "id": "FL-113",
           "name": "Lauch",
           "section": "Art",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Allium ampeloprasum · Amaryllidaceae · Porree",
+          "links": [
+            "ware.leek"
+          ],
+          "source": "flora:auftrag,flora:obi2191116308901",
+          "description": "Allium ampeloprasum · Amaryllidaceae · Porree · Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · leek",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-113"
         },
         {
@@ -3935,10 +3970,10 @@
         {
           "id": "FL-120",
           "name": "Löwenzahn",
-          "section": "Gattung / Gruppe",
+          "section": "Art",
           "links": [],
-          "source": "flora:auftrag",
-          "description": "Taraxacum · Asteraceae",
+          "source": "flora:gbif5394163",
+          "description": "Taraxacum officinale · Asteraceae · Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume · Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -4380,18 +4415,24 @@
           "id": "FL-144",
           "name": "Pastinake",
           "section": "Art",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Pastinaca sativa · Apiaceae",
+          "links": [
+            "ware.parsnip"
+          ],
+          "source": "flora:auftrag,flora:obi2191116311109",
+          "description": "Pastinaca sativa · Apiaceae · Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · parsnip",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-144"
         },
         {
@@ -4739,19 +4780,25 @@
         {
           "id": "FL-162",
           "name": "Rose",
-          "section": "Gattung / Gruppe",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Rosa · Rosaceae",
+          "section": "Hybride",
+          "links": [
+            "ware.rose"
+          ],
+          "source": "flora:gbif9309744",
+          "description": "Rosa × hybrida · Rosaceae · Gartenrose,Edelrose,Schnittrose · Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa. · Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · rose",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-162"
         },
         {
@@ -5046,18 +5093,24 @@
           "id": "FL-178",
           "name": "Schwarzwurzel",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.scorzonera"
+          ],
           "source": "flora:vegDE",
-          "description": "Scorzonera hispanica · Asteraceae",
+          "description": "Scorzonera hispanica · Asteraceae · Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · scorzonera",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-178"
         },
         {
@@ -6804,18 +6857,24 @@
           "id": "FL-282",
           "name": "Radicchio",
           "section": "Kulturform",
-          "links": [],
+          "links": [
+            "ware.radicchio"
+          ],
           "source": "flora:gbif5392252,flora:obi2191116305863",
-          "description": "Cichorium intybus · Asteraceae",
+          "description": "Cichorium intybus · Asteraceae · Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · radicchio",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-282"
         },
         {
@@ -7716,18 +7775,24 @@
           "id": "FL-332",
           "name": "Schmuckkörbchen",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.cosmos"
+          ],
           "source": "flora:gbif3098912,flora:obi9291402",
-          "description": "Cosmos bipinnatus · Asteraceae · Kosmee",
+          "description": "Cosmos bipinnatus · Asteraceae · Kosmee · Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · cosmos",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-332"
         },
         {
@@ -7770,18 +7835,24 @@
           "id": "FL-335",
           "name": "Zinnie",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.zinnia"
+          ],
           "source": "flora:gbif3111754,flora:obi9282070",
-          "description": "Zinnia elegans · Asteraceae",
+          "description": "Zinnia elegans · Asteraceae · Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · zinnia",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-335"
         },
         {
@@ -7939,6 +8010,30 @@
           "evidence": "",
           "playable": false,
           "key": "FL-343"
+        },
+        {
+          "id": "FL-344",
+          "name": "Lilie",
+          "section": "Art",
+          "links": [
+            "ware.lily"
+          ],
+          "source": "flora:gbif2753090",
+          "description": "Lilium candidum · Liliaceae · Madonnenlilie,Weiße Lilie · Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten. · Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+          "category": "flora",
+          "visual": "PlantBook · lily",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "FL-344"
         }
       ]
     },
@@ -11355,6 +11450,136 @@
           "key": "granatapfelgelee"
         },
         {
+          "id": "rezept.aprikosenkonfituere",
+          "name": "Aprikosenkonfitüre",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.apricot",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.ungarischebeste"
+          ],
+          "source": "spiel",
+          "description": "Reife Aprikosen über Nacht zu leuchtender Konfitüre einkochen. Rettet die druckempfindliche Ernte, die frisch nur wenige Tage hält.",
+          "cooking": {
+            "count": 3,
+            "nights": 1,
+            "cost": 2.8,
+            "price": 31.9,
+            "keep": 40,
+            "color": "e8912e",
+            "preferred": "sort.ungarischebeste"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · e8912e",
+          "dependencies": [
+            "ware.apricot",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.ungarischebeste"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre",
+          "playable": true,
+          "key": "aprikosenkonfituere"
+        },
+        {
+          "id": "rezept.birnenkompott",
+          "name": "Birnenkompott",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.pear",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.mill",
+            "sort.williamschrist"
+          ],
+          "source": "spiel",
+          "description": "Reife Williams-Christ-Birnen schälen, vierteln und über Nacht einkochen. Rettet die saftige Sommerernte, die frisch nur wenige Tage hält.",
+          "cooking": {
+            "count": 2,
+            "nights": 1,
+            "cost": 2.1,
+            "price": 24.9,
+            "keep": 30,
+            "color": "e2cf8a",
+            "preferred": "sort.williamschrist"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · e2cf8a",
+          "dependencies": [
+            "ware.pear",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.mill",
+            "sort.williamschrist"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "birnenkompott"
+        },
+        {
+          "id": "rezept.kirschkonfituere",
+          "name": "Kirschkonfitüre",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.cherry",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.lapins"
+          ],
+          "source": "spiel",
+          "description": "Entsteinte Süßkirschen über Nacht zu dunkelroter Konfitüre einkochen. Hält die kurze Kirschernte bis in den Herbst.",
+          "cooking": {
+            "count": 3,
+            "nights": 1,
+            "cost": 2.9,
+            "price": 33.9,
+            "keep": 40,
+            "color": "7d1a2c",
+            "preferred": "sort.lapins"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 7d1a2c",
+          "dependencies": [
+            "ware.cherry",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.lapins"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "kirschkonfituere"
+        },
+        {
           "id": "rezept.garn",
           "name": "Wolle verspinnen",
           "section": "Textil",
@@ -11787,6 +12012,31 @@
           "evidence": "",
           "playable": true,
           "key": "chiliflakes"
+        },
+        {
+          "id": "rezept.auberjar",
+          "name": "Eingelegte Auberginen",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.aubergine"
+          ],
+          "source": "spiel",
+          "description": "2 × Aubergine + 2 l Wasser. 2 Nächte. 3,00 €.",
+          "category": "rezept",
+          "visual": "JarIcon · auberjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "auberjar"
         }
       ]
     },
@@ -12965,6 +13215,131 @@
           "key": "chili"
         },
         {
+          "id": "saat.aubergine",
+          "name": "Aubergine · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-008",
+            "ware.aubergine"
+          ],
+          "source": "spiel",
+          "description": "15,20 € je Portion. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
+          "category": "saat",
+          "visual": "PlantBook · aubergine",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aubergine"
+        },
+        {
+          "id": "saat.leek",
+          "name": "Lauch · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-113",
+            "ware.leek"
+          ],
+          "source": "spiel",
+          "description": "7,80 € je Portion. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.",
+          "category": "saat",
+          "visual": "PlantBook · leek",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "leek"
+        },
+        {
+          "id": "saat.parsnip",
+          "name": "Pastinake · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-144",
+            "ware.parsnip"
+          ],
+          "source": "spiel",
+          "description": "6,60 € je Portion. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.",
+          "category": "saat",
+          "visual": "PlantBook · parsnip",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "parsnip"
+        },
+        {
+          "id": "saat.scorzonera",
+          "name": "Schwarzwurzel · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-178",
+            "ware.scorzonera"
+          ],
+          "source": "spiel",
+          "description": "7,20 € je Portion. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
+          "category": "saat",
+          "visual": "PlantBook · scorzonera",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "scorzonera"
+        },
+        {
+          "id": "saat.radicchio",
+          "name": "Radicchio · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-282",
+            "ware.radicchio"
+          ],
+          "source": "spiel",
+          "description": "6,20 € je Portion. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
+          "category": "saat",
+          "visual": "PlantBook · radicchio",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "radicchio"
+        },
+        {
           "id": "saat.romanesco",
           "name": "Romanesco · Saatgut",
           "section": "Saatportion",
@@ -13038,6 +13413,106 @@
           "evidence": "",
           "playable": true,
           "key": "phacelia"
+        },
+        {
+          "id": "saat.rose",
+          "name": "Rose · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-162",
+            "ware.rose"
+          ],
+          "source": "spiel",
+          "description": "14,85 € je Portion. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
+          "category": "saat",
+          "visual": "PlantBook · rose",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "rose"
+        },
+        {
+          "id": "saat.lily",
+          "name": "Lilie · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-344",
+            "ware.lily"
+          ],
+          "source": "spiel",
+          "description": "12,40 € je Portion. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+          "category": "saat",
+          "visual": "PlantBook · lily",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lily"
+        },
+        {
+          "id": "saat.zinnia",
+          "name": "Zinnie · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-335",
+            "ware.zinnia"
+          ],
+          "source": "spiel",
+          "description": "7,85 € je Portion. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
+          "category": "saat",
+          "visual": "PlantBook · zinnia",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "zinnia"
+        },
+        {
+          "id": "saat.cosmos",
+          "name": "Schmuckkörbchen · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-332",
+            "ware.cosmos"
+          ],
+          "source": "spiel",
+          "description": "7,45 € je Portion. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
+          "category": "saat",
+          "visual": "PlantBook · cosmos",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cosmos"
         }
       ]
     },
@@ -13550,6 +14025,174 @@
           "evidence": "",
           "playable": true,
           "key": "granatapfel"
+        },
+        {
+          "id": "sort.williamschrist",
+          "name": "Williams Christ",
+          "section": "Birne",
+          "links": [
+            "FL-017",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Saftige Sommerbirne mit gelber Schale. Braucht einen Pollenspender und hält nur wenige Tage, daher bald verkaufen oder einkochen.",
+          "orchard": {
+            "price": 27.9,
+            "first": 10,
+            "interval": 7,
+            "season": 1,
+            "alone": 2,
+            "bonus": 3,
+            "keep": 6,
+            "donor": true,
+            "group": 3,
+            "color": "d9c04a",
+            "crown": 0.82,
+            "fruit": "pear"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · d9c04a",
+          "dependencies": [
+            "FL-017",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "williamschrist"
+        },
+        {
+          "id": "sort.conference",
+          "name": "Conference",
+          "section": "Birne",
+          "links": [
+            "FL-017",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Schlanke Herbstbirne mit berosteter Schale. Trägt auch allein und hält lange im Lager.",
+          "orchard": {
+            "price": 29.5,
+            "first": 11,
+            "interval": 8,
+            "season": 2,
+            "alone": 3,
+            "bonus": 2,
+            "keep": 18,
+            "donor": true,
+            "group": 3,
+            "color": "a39a4c",
+            "crown": 0.78,
+            "fruit": "pear"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · a39a4c",
+          "dependencies": [
+            "FL-017",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "conference"
+        },
+        {
+          "id": "sort.hedelfinger",
+          "name": "Hedelfinger Riesenkirsche",
+          "section": "Kirsche",
+          "links": [
+            "FL-099",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Alte, dunkelrote Süßkirsche mit großem Baum. Braucht einen Pollenspender und hält nur wenige Tage.",
+          "orchard": {
+            "price": 31.9,
+            "first": 9,
+            "interval": 6,
+            "season": 1,
+            "alone": 2,
+            "bonus": 3,
+            "keep": 3,
+            "donor": true,
+            "group": 4,
+            "color": "6e1423",
+            "crown": 1.05,
+            "fruit": "cherry"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · 6e1423",
+          "dependencies": [
+            "FL-099",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "hedelfinger"
+        },
+        {
+          "id": "sort.lapins",
+          "name": "Lapins",
+          "section": "Kirsche",
+          "links": [
+            "FL-099",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Selbstfruchtbare Süßkirsche mit festen, dunkelroten Früchten. Trägt allein und spendet Pollen für andere Kirschen.",
+          "orchard": {
+            "price": 33.5,
+            "first": 10,
+            "interval": 6,
+            "season": 1,
+            "alone": 4,
+            "bonus": 1,
+            "keep": 4,
+            "donor": true,
+            "group": 4,
+            "color": "9b1b2a",
+            "crown": 0.92,
+            "fruit": "cherry"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · 9b1b2a",
+          "dependencies": [
+            "FL-099",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lapins"
         },
         {
           "id": "sort.dreifachweisse",
@@ -17513,14 +18156,18 @@
           "source": "spiel",
           "description": "Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen.",
           "category": "ware",
-          "visual": "",
+          "visual": "Floristry · meadow",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "bund"
         },
         {
@@ -17924,6 +18571,30 @@
           "key": "aspic"
         },
         {
+          "id": "ware.meadow",
+          "name": "Wiesenblumen",
+          "section": "Frischware",
+          "links": [
+            "ware.bund"
+          ],
+          "source": "spiel",
+          "description": "6,40 € Grundpreis. Aus der eigenen blühenden Wiese geschnitten. Hält vier Tage, in der Kühlzelle länger.",
+          "category": "ware",
+          "visual": "Waren · meadow",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "meadow"
+        },
+        {
           "id": "ware.apple",
           "name": "Apfel",
           "section": "Frischware",
@@ -18066,6 +18737,54 @@
           "evidence": "",
           "playable": true,
           "key": "pomegranate"
+        },
+        {
+          "id": "ware.pear",
+          "name": "Birne",
+          "section": "Frischware",
+          "links": [
+            "FL-017"
+          ],
+          "source": "spiel",
+          "description": "6,50 € Grundpreis. Saftige Spätsommer- und Herbstfrucht. Reift nach der Ernte nach.",
+          "category": "ware",
+          "visual": "Waren · pear",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pear"
+        },
+        {
+          "id": "ware.cherry",
+          "name": "Kirsche",
+          "section": "Frischware",
+          "links": [
+            "FL-099"
+          ],
+          "source": "spiel",
+          "description": "9,00 € Grundpreis. Kurze Frühsommerernte. Reife Kirschen platzen nach Regen leicht, deshalb rasch verkaufen.",
+          "category": "ware",
+          "visual": "Waren · cherry",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cherry"
         },
         {
           "id": "ware.chard",
@@ -18884,6 +19603,150 @@
           "key": "chiliflakes"
         },
         {
+          "id": "ware.aubergine",
+          "name": "Aubergine",
+          "section": "Frischware",
+          "links": [
+            "FL-008"
+          ],
+          "source": "spiel",
+          "description": "13,60 € Grundpreis. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
+          "category": "ware",
+          "visual": "Waren · aubergine",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aubergine"
+        },
+        {
+          "id": "ware.auberjar",
+          "name": "Eingelegte Auberginen",
+          "section": "Küchenware",
+          "links": [
+            "rezept.auberjar"
+          ],
+          "source": "spiel",
+          "description": "38,40 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · auberjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "auberjar"
+        },
+        {
+          "id": "ware.leek",
+          "name": "Lauch",
+          "section": "Frischware",
+          "links": [
+            "FL-113"
+          ],
+          "source": "spiel",
+          "description": "12,90 € Grundpreis. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.",
+          "category": "ware",
+          "visual": "Waren · leek",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "leek"
+        },
+        {
+          "id": "ware.parsnip",
+          "name": "Pastinake",
+          "section": "Frischware",
+          "links": [
+            "FL-144"
+          ],
+          "source": "spiel",
+          "description": "11,20 € Grundpreis. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.",
+          "category": "ware",
+          "visual": "Waren · parsnip",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "parsnip"
+        },
+        {
+          "id": "ware.scorzonera",
+          "name": "Schwarzwurzel",
+          "section": "Frischware",
+          "links": [
+            "FL-178"
+          ],
+          "source": "spiel",
+          "description": "13,40 € Grundpreis. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
+          "category": "ware",
+          "visual": "Waren · scorzonera",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "scorzonera"
+        },
+        {
+          "id": "ware.radicchio",
+          "name": "Radicchio",
+          "section": "Frischware",
+          "links": [
+            "FL-282"
+          ],
+          "source": "spiel",
+          "description": "10,80 € Grundpreis. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
+          "category": "ware",
+          "visual": "Waren · radicchio",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "radicchio"
+        },
+        {
           "id": "ware.romanesco",
           "name": "Romanesco",
           "section": "Frischware",
@@ -18954,6 +19817,102 @@
           "evidence": "",
           "playable": true,
           "key": "phacelia"
+        },
+        {
+          "id": "ware.rose",
+          "name": "Rose",
+          "section": "Frischware",
+          "links": [
+            "FL-162"
+          ],
+          "source": "spiel",
+          "description": "13,90 € Grundpreis. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
+          "category": "ware",
+          "visual": "Waren · rose",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "rose"
+        },
+        {
+          "id": "ware.lily",
+          "name": "Lilie",
+          "section": "Frischware",
+          "links": [
+            "FL-344"
+          ],
+          "source": "spiel",
+          "description": "16,50 € Grundpreis. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+          "category": "ware",
+          "visual": "Waren · lily",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lily"
+        },
+        {
+          "id": "ware.zinnia",
+          "name": "Zinnie",
+          "section": "Frischware",
+          "links": [
+            "FL-335"
+          ],
+          "source": "spiel",
+          "description": "4,25 € Grundpreis. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
+          "category": "ware",
+          "visual": "Waren · zinnia",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "zinnia"
+        },
+        {
+          "id": "ware.cosmos",
+          "name": "Schmuckkörbchen",
+          "section": "Frischware",
+          "links": [
+            "FL-332"
+          ],
+          "source": "spiel",
+          "description": "3,05 € Grundpreis. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
+          "category": "ware",
+          "visual": "Waren · cosmos",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cosmos"
         },
         {
           "id": "ware.apfelmus",
@@ -19218,6 +20177,78 @@
           "evidence": "",
           "playable": true,
           "key": "granatapfelgelee"
+        },
+        {
+          "id": "ware.aprikosenkonfituere",
+          "name": "Aprikosenkonfitüre",
+          "section": "Küchenware",
+          "links": [
+            "rezept.aprikosenkonfituere"
+          ],
+          "source": "spiel",
+          "description": "31,90 € Grundpreis. 40 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · e8912e",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aprikosenkonfituere"
+        },
+        {
+          "id": "ware.birnenkompott",
+          "name": "Birnenkompott",
+          "section": "Küchenware",
+          "links": [
+            "rezept.birnenkompott"
+          ],
+          "source": "spiel",
+          "description": "24,90 € Grundpreis. 30 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · e2cf8a",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "birnenkompott"
+        },
+        {
+          "id": "ware.kirschkonfituere",
+          "name": "Kirschkonfitüre",
+          "section": "Küchenware",
+          "links": [
+            "rezept.kirschkonfituere"
+          ],
+          "source": "spiel",
+          "description": "33,90 € Grundpreis. 40 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 7d1a2c",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "kirschkonfituere"
         }
       ]
     },
@@ -20517,6 +21548,7 @@
     "flora:classic": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/harvesting-and-storing-home-garden-vegetables",
     "flora:cover": "https://extension.psu.edu/inoculation-of-forage-and-grain-legumes",
     "flora:frag": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/",
+    "flora:gbif2753090": "https://www.gbif.org/species/2753090",
     "flora:gbif2768885": "https://www.gbif.org/species/2768885",
     "flora:gbif2856297": "https://www.gbif.org/species/2856297",
     "flora:gbif2874508": "https://www.gbif.org/species/2874508",
@@ -20537,6 +21569,7 @@
     "flora:gbif2932944": "https://www.gbif.org/species/2932944",
     "flora:gbif2964025": "https://www.gbif.org/species/2964025",
     "flora:gbif2964355": "https://www.gbif.org/species/2964355",
+    "flora:gbif3020791": "https://www.gbif.org/species/3020791",
     "flora:gbif3029430": "https://www.gbif.org/species/3029430",
     "flora:gbif3034922": "https://www.gbif.org/species/3034922",
     "flora:gbif3040251": "https://www.gbif.org/species/3040251",
@@ -20573,6 +21606,7 @@
     "flora:gbif5359175": "https://www.gbif.org/species/5359175",
     "flora:gbif5359378": "https://www.gbif.org/species/5359378",
     "flora:gbif5360475": "https://www.gbif.org/species/5360475",
+    "flora:gbif5362573": "https://www.gbif.org/species/5362573",
     "flora:gbif5371746": "https://www.gbif.org/species/5371746",
     "flora:gbif5371879": "https://www.gbif.org/species/5371879",
     "flora:gbif5373276": "https://www.gbif.org/species/5373276",
@@ -20583,6 +21617,7 @@
     "flora:gbif5384307": "https://www.gbif.org/species/5384307",
     "flora:gbif5384466": "https://www.gbif.org/species/5384466",
     "flora:gbif5392252": "https://www.gbif.org/species/5392252",
+    "flora:gbif5394163": "https://www.gbif.org/species/5394163",
     "flora:gbif5708780": "https://www.gbif.org/species/5708780",
     "flora:gbif6109611": "https://www.gbif.org/species/6109611",
     "flora:gbif7393329": "https://www.gbif.org/species/7393329",
@@ -20597,6 +21632,7 @@
     "flora:gbif8350997": "https://www.gbif.org/species/8350997",
     "flora:gbif8377689": "https://www.gbif.org/species/8377689",
     "flora:gbif8969026": "https://www.gbif.org/species/8969026",
+    "flora:gbif9309744": "https://www.gbif.org/species/9309744",
     "flora:gen": "https://powo.science.kew.org/",
     "flora:gifts": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf%3Finline#page=3",
     "flora:haz": "https://www.bfr.bund.de/fragen-und-antworten/thema/giftpflanzen-wie-kann-man-sich-schuetzen-und-was-ist-bei-einer-vergiftung-zu-tun/",
@@ -20671,12 +21707,14 @@
     "flora:obi2191116308451": "https://www.obi.de/p/2191116308451/duerr-samen-lauchzwiebeln-winterhecke-saatgut",
     "flora:obi2191116308598": "https://www.obi.de/p/2191116308598/duerr-samen-knollenfenchel-zefa-fino-saatgut",
     "flora:obi2191116308741": "https://www.obi.de/p/2191116308741/duerr-samen-mini-butternut-kuerbis-tiana-f1-saatgut",
+    "flora:obi2191116308901": "https://www.obi.de/p/2191116308901/duerr-samen-lauch-blaugruener-winter-saatgut",
     "flora:obi2191116309069": "https://www.obi.de/p/2191116309069/duerr-samen-winterrettich-runder-schwarzer-saatgut",
     "flora:obi2191116309458": "https://www.obi.de/p/2191116309458/duerr-samen-knoblauchrauke-saatgut",
     "flora:obi2191116309656": "https://www.obi.de/p/2191116309656/duerr-samen-brokkoli-romanesco-saatgut",
     "flora:obi2191116309960": "https://www.obi.de/p/2191116309960/duerr-samen-prunkbohnen-preisgewinner-saatgut",
     "flora:obi2191116310362": "https://www.obi.de/p/2191116310362/duerr-samen-tomatillo-purple-saatgut",
     "flora:obi2191116310539": "https://www.obi.de/p/2191116310539/duerr-samen-schalerbsen-blauschwokker-saatgut",
+    "flora:obi2191116311109": "https://www.obi.de/p/2191116311109/duerr-samen-pastinaken-halblange-weisse-saatgut",
     "flora:obi2191116311987": "https://www.obi.de/p/2191116311987/duerr-samen-chrysanthemum-indicum-winteraster-saatgut",
     "flora:obi2191116312489": "https://www.obi.de/p/2191116312489/deine-gartenwelt-erdbeerspinat-strawberry-spinach-samen",
     "flora:obi2191116313080": "https://www.obi.de/p/2191116313080/deine-gartenwelt-mini-romanasalat-xanadu-samen",

@@ -13,7 +13,7 @@ saat.jungapfel · Baumschule · Katalogisiert · Datenstruktur vollständig · S
 
 Sortenecht aus der Baumschule. Die Pflanzung benötigt einen erreichbaren Standort und freien Kronenraum.
 
-**Siehe auch** [Apfel](ware.md#ware.apple) · [Blühkalender](labor.md#labor.pollen) · [Sortenschild](dekor.md#dekor.schild) · [Baumschule](firma.md#firma.schule) · [Pflanzpfahl](mittel.md#mittel.stab) · [Apfelunterlage](saat.md#saat.unterlage) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich) · [Granatapfel Provence](sort.md#sort.granatapfel) · [Streuobstwiese](stil.md#stil.wiese) · [Baum pflanzen](szene.md#szene.baum)
+**Siehe auch** [Apfel](ware.md#ware.apple) · [Blühkalender](labor.md#labor.pollen) · [Sortenschild](dekor.md#dekor.schild) · [Baumschule](firma.md#firma.schule) · [Pflanzpfahl](mittel.md#mittel.stab) · [Apfelunterlage](saat.md#saat.unterlage) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich) · [Granatapfel Provence](sort.md#sort.granatapfel) · [Williams Christ](sort.md#sort.williamschrist) · [Conference](sort.md#sort.conference) · [Hedelfinger Riesenkirsche](sort.md#sort.hedelfinger) · [Lapins](sort.md#sort.lapins) · [Streuobstwiese](stil.md#stil.wiese) · [Baum pflanzen](szene.md#szene.baum)
 
 **Belege** [bluete](Quellen.md#bluete) · OrchardTree
 
@@ -556,6 +556,61 @@ saat.chili · Saatportion · Katalogisiert · Datenstruktur vollständig · Simu
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · chili
 
+<a id="saat.aubergine"></a>
+## Aubergine · Saatgut
+
+saat.aubergine · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+15,20 € je Portion. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Aubergine](flora.md#fl-008) · [Aubergine](ware.md#ware.aubergine)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · aubergine
+
+<a id="saat.leek"></a>
+## Lauch · Saatgut
+
+saat.leek · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,80 € je Portion. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
+
+**Siehe auch** [Lauch](flora.md#fl-113) · [Lauch](ware.md#ware.leek)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · leek
+
+<a id="saat.parsnip"></a>
+## Pastinake · Saatgut
+
+saat.parsnip · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,60 € je Portion. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
+
+**Siehe auch** [Pastinake](flora.md#fl-144) · [Pastinake](ware.md#ware.parsnip)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · parsnip
+
+<a id="saat.scorzonera"></a>
+## Schwarzwurzel · Saatgut
+
+saat.scorzonera · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,20 € je Portion. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
+
+**Siehe auch** [Schwarzwurzel](flora.md#fl-178) · [Schwarzwurzel](ware.md#ware.scorzonera)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · scorzonera
+
+<a id="saat.radicchio"></a>
+## Radicchio · Saatgut
+
+saat.radicchio · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,20 € je Portion. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
+
+**Siehe auch** [Radicchio](flora.md#fl-282) · [Radicchio](ware.md#ware.radicchio)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · radicchio
+
 <a id="saat.romanesco"></a>
 ## Romanesco · Saatgut
 
@@ -588,3 +643,47 @@ saat.phacelia · Saatportion · Katalogisiert · Datenstruktur vollständig · S
 **Siehe auch** [Rainfarn-Phacelia](flora.md#fl-311) · [Rainfarn-Phacelia](ware.md#ware.phacelia)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · phacelia
+
+<a id="saat.rose"></a>
+## Rose · Saatgut
+
+saat.rose · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+14,85 € je Portion. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
+
+**Siehe auch** [Rose](flora.md#fl-162) · [Rose](ware.md#ware.rose)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · rose
+
+<a id="saat.lily"></a>
+## Lilie · Saatgut
+
+saat.lily · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,40 € je Portion. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](flora.md#fl-344) · [Lilie](ware.md#ware.lily)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · lily
+
+<a id="saat.zinnia"></a>
+## Zinnie · Saatgut
+
+saat.zinnia · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,85 € je Portion. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
+
+**Siehe auch** [Zinnie](flora.md#fl-335) · [Zinnie](ware.md#ware.zinnia)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · zinnia
+
+<a id="saat.cosmos"></a>
+## Schmuckkörbchen · Saatgut
+
+saat.cosmos · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,45 € je Portion. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332) · [Schmuckkörbchen](ware.md#ware.cosmos)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · cosmos

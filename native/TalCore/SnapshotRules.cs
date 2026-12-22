@@ -263,7 +263,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 // Products added after the recorded day had no price on that day.
                 Require((r.Day < s.Packs!.Since || !priced.Contains(key)) && Valley.Library.Recipes.ContainsKey(key) ||  // ↳ Prüft „Fehlender Tagespreis“
                         r.Day < s.Fishery!.Since && Fishery.IsProduct(key) ||  // ↳ Verknüpft die Teilausdrücke mit &&
-                        (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key)), "Fehlender Tagespreis");  // ↳ Verknüpft die Teilausdrücke mit &&
+                        (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key) || key == Valley.Wildflower), "Fehlender Tagespreis");  // ↳ Beetkulturen, Baumfrüchte und Wiesenblumen eines älteren Spielstands haben erst ab ihrem ersten Tagespreis eine Preisreihe.
             }  // ↳ Ende von Schleife über book.Goods.Keys
         }  // ↳ Ende von Schleife über f.Reports
     }  // ↳ Ende von ValidateBooks

@@ -26,12 +26,18 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("spinach","spinat"),("kale","gruenkohl"),("kohlrabi","kohlrabi"),("pea","erbse"),  // ↳ Ergänzt das Feld Varieties
         ("bean","bohn"),("zucchini","zucchin"),("basil","basilikum"),("chive","schnittlauch"),  // ↳ Ergänzt das Feld Varieties
         ("apple","apfel"),("apple","aepfel"),  // ↳ Ergänzt das Feld Varieties
+        ("pear","birne"),("cherry","kirsche"),("quince","quitte"),("plum","zwetschg"),("plum","pflaume"),  // ↳ Baumfrüchte (BP-034.03) wachsen nicht im Beet, eine Frage nach ihnen gilt einer anderen Pflanze.
+        ("apricot","aprikose"),("peach","pfirsich"),("pomegranate","granata"),  // ↳ „kirsche“ statt „kirsch“, damit die Kirschtomate beim Tomatenbeet bleibt.
         ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),  // ↳ Ergänzt das Feld Varieties
         ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),  // ↳ Ergänzt das Feld Varieties
         ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),  // ↳ Ergänzt das Feld Varieties
         ("potato","kartoffel"),("celery","sellerie"),("mint","minze"),  // ↳ Ergänzt das Feld Varieties
         ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne"),  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
-        ("romanesco","romanesco"),("oilradish","oelrettich"),("phacelia","phacelia"),("phacelia","bienenfreund")  // ↳ Erkennt die Kulturen zur Kohlpause in Beetfragen.
+        ("romanesco","romanesco"),("oilradish","oelrettich"),("phacelia","phacelia"),("phacelia","bienenfreund"),  // ↳ Erkennt die Kulturen zur Kohlpause in Beetfragen.
+        ("rose","rosen"),("rose","edelrose"),("lily","lilie"),("zinnia","zinnie"),("cosmos","schmuckkörbchen"),("cosmos","kosmee"),  // ↳ „rosen“ statt „rose“, damit eine Salatrosette beim Salat bleibt.
+        ("aubergine","aubergin"),("aubergine","melanzan"),("aubergine","eierfrucht"),  // ↳ Aubergine heißt auch Melanzani oder Eierfrucht.
+        ("leek","lauch"),("leek","porree"),("onion","lauchzwiebel"),("parsnip","pastinak"),  // ↳ Lauch heißt auch Porree. Schnittlauch, Knoblauch und Lauchzwiebel sind länger und gehen dem Lauch vor.
+        ("scorzonera","schwarzwurzel"),("radicchio","radicchio")  // ↳ Schwarzwurzel und Radicchio haben eigene Beete.
     ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.

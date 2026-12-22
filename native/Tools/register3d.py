@@ -1448,6 +1448,10 @@ EVIDENCE.update(Topfrestseiten="Vollständiges Geleeglas und drei größere Teil
 LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.
 PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
 EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+# BP-094.14: Talgeschichte mit Kapiteln, Briefen und Anliegen. Kern und Fenster stammen aus demselben Linux-Lauf.
+LOG.update(Geschichtekern="Sammlung2-Linux", Geschichtespiel="Sammlung2-Linux")  # ↳ Katalog, Ablauf, Schutz und Fenster stammen aus demselben Lauf.
+PROBE_TYPES.update(Geschichtekern="Kern", Geschichtespiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung im Fenster.
+EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen", Geschichtespiel="Fenster, Hofpost, Hofchronik, Vorhaben und Hofsuche mit allen Texten ungekürzt, Zeigen zu Verkauf, Ernte, Dorfanfragen und Dorfschau, Überspringen ohne Buchung und Kapitelende nach einer Jahreszeit")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
 # BP-103.18, BP-118.02, BP-006.03, BP-105.06 und BP-136.07: Jahreszeitenwechsel in Hofpost und Talbote, Startbild und Titelbild beim Programmstart, lesbare Texte, freie Sprechblase und erstes Beet aus der Nähe im Lernweg. Ein Lauf für alle sieben Belege.
 LOG.update(Jahreszeitkern="Sammlung1-Linux", Jahreszeitspiel="Sammlung1-Linux", Startbildspiel="Sammlung1-Linux", Titelspiel="Sammlung1-Linux", Lesbarspiel="Sammlung1-Linux", Sprechblasespiel="Sammlung1-Linux", Erstesbeetspiel="Sammlung1-Linux")  # ↳ Kern, Karte, Startbild, Titelbild, Lesbarkeit und Sprechblase gehören zum selben Lauf.
@@ -1528,6 +1532,42 @@ EVIDENCE.update(Saatrampe="Fünfter Posten nach Teilabholung und Laden, geänder
 LOG.update(Glasbelegungkern="Glasbelegung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Glasbelegungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Glasbelegungkern="Personalpflege sperrt Einbau und Bedienung von Dachfenster und Schattierung am selben Gewächshaus. Gegenrichtung, Abbruch und Laden prüfen die eindeutige Belegung.")  # ↳ Beschreibt die belegte Wirkung.
+# BP-034.03 und 034.04: Birne, Kirsche, eigene Fruchtformen und Obstgläser. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Fruchtformkern="Sammlung2-Linux", Fruchtformspiel="Sammlung2-Linux")  # ↳ Bindet Obstbaumkern, Obstgläser, Fruchtformen und Hofatlas an denselben Lauf.
+PROBE_TYPES.update(Fruchtformkern="Kern", Fruchtformspiel="Spiel")  # ↳ Trennt Ernte, Lager und Küche im Kern von Bild und Bedienung im Client.
+EVIDENCE.update(Fruchtformkern="Birne und Kirsche mit Kauf, Ernte, Lager, Pollen und Verkauf sowie fünf neue Gläser aus Baumobst", Fruchtformspiel="Fruchtformen aller Baumfrüchte am Baum, Birne und Kirsche im Hofatlas und Kirschkonfitüre ohne eigene Ernte bis zur Sorte")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
+# BP-035.04: Rose und Lilie als Schnittblumen mit eigenen Blütenformen. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Schnittblumenkern="Sammlung2-Linux", Schnittblumenspiel="Sammlung2-Linux")  # ↳ Bindet Beet, Strauß, Vase und Blütenformen an denselben Lauf.
+PROBE_TYPES.update(Schnittblumenkern="Kern", Schnittblumenspiel="Spiel")  # ↳ Trennt Anbau und Verkauf im Kern von Bild und Bedienung im Client.
+EVIDENCE.update(Schnittblumenkern="Rose und Lilie mit Art, Nachfrage, Dorfschau, Kühlung, Beet, Kompost, drei Schnitten in Premium, Strauß am Hofstand und Lilienvase, Wiesenblumen aus der eigenen Wiese bis zum verkauften Wiesenstrauß, Zinnien und Schmuckkörbchen aus Saat mit drei und vier Schnitten bis zum verkauften Zinnienstrauß", Schnittblumenspiel="Blütenformen in vier Beetvarianten, Vase und Auslage je Blumenart, Rosenstrauß über Handel und Floristik verkauft, Lilienvase über das Weltmenü, Wiesenstrauß über die Standortansicht der Wiese")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
+# BP-035.05: Grasnarbe abtragen und Rasen ansäen. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Rasenkern="Sammlung2-Linux", Rasenspiel="Sammlung2-Linux")  # ↳ Bindet Abtragen, Ansaat und Pinsel an denselben Lauf.
+PROBE_TYPES.update(Rasenkern="Kern", Rasenspiel="Spiel")  # ↳ Trennt Wiesenraster und Kasse im Kern von der Bedienung im Client.
+EVIDENCE.update(Rasenkern="Grasnarbe abgetragen und nach sechs Nächten kahl, Spielrasen nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat, Keimen bis zur geschlossenen Narbe, Tritt, Licht und dunkle Stellen", Rasenspiel="Wiesenpinsel mit Abtragen und Spielrasen über Mehr → Rasen mähen, Preis vor dem Klick, nach Laden gleich")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
+
+# BP-035.55: Aubergine als Beetkultur. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Auberginekern="Sammlung2-Linux", Auberginespiel="Sammlung2-Linux")  # ↳ Beide Belege gehören zum Lauf mit der Aubergine.
+PROBE_TYPES.update(Auberginekern="Kern", Auberginespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche vom Beetbild.
+EVIDENCE.update(Auberginekern="Art, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Auberginespiel="Beetdeckung der Aubergine im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-035.56: Lauch und Pastinake als Wintergemüse. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Wintergemuesekern="Sammlung2-Linux", Wintergemuesespiel="Sammlung2-Linux")  # ↳ Beide Belege gehören zum Lauf mit Lauch und Pastinake.
+PROBE_TYPES.update(Wintergemuesekern="Kern", Wintergemuesespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
+EVIDENCE.update(Wintergemuesekern="Arten mit Saatgutbeleg, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Wintergemuesespiel="Beetdeckung von Lauch und Pastinake im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-035.57: Schwarzwurzel und Radicchio. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Schwarzwurzelkern="Sammlung2-Linux", Schwarzwurzelspiel="Sammlung2-Linux")  # ↳ Beide Belege gehören zum Lauf mit Schwarzwurzel und Radicchio.
+PROBE_TYPES.update(Schwarzwurzelkern="Kern", Schwarzwurzelspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
+EVIDENCE.update(Schwarzwurzelkern="Arten, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Schwarzwurzelspiel="Beetdeckung von Schwarzwurzel und Radicchio im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-100.03: Ego-Ansicht der Hofperson. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Egokern="Sammlung2-Linux", Egospiel="Sammlung2-Linux")  # ↳ Beide Belege gehören zum Lauf Egoansicht.
+PROBE_TYPES.update(Egokern="Kern", Egospiel="Spiel")  # ↳ Trennt den Gehbefehl im Kern von Kamera und Bedienung im Client.
+EVIDENCE.update(Egokern="Schritte in Blickrichtung über den Gehbefehl, gleiches Ziel, Richtungswechsel, Ablehnung, Laden und laufende Arbeit im Linux-Kern", Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

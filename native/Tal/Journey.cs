@@ -18,7 +18,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         OpenJourney();choosingGoal=true;  // ↳ Öffnet die Auswahl auch bei einem ausgeblendeten Vorhaben.
     }  // ↳ Ende des Zugangs über das Hilfeangebot.
     static string GoalTitle(string key)=>key switch{  // ↳ Bezeichnet die drei freiwilligen Wege in gleicher Form auf Karte und Hinweis.
-        "trial"=>"Meine Sorte","dispatch"=>"Das Dorf versorgen","balance"=>"Weniger Gießgänge",_=>"Frei spielen"  // ↳ Freies Spiel benötigt keine hinterlegte Kennung.
+        "trial"=>"Meine Sorte","dispatch"=>"Das Dorf versorgen","balance"=>"Weniger Gießgänge","story"=>"Talgeschichte",_=>"Frei spielen"  // ↳ Freies Spiel benötigt keine hinterlegte Kennung, die Talgeschichte ist das vierte Vorhaben.
     };  // ↳ Ende der Namen.
     void PickGoal(string key){  // ↳ Nur die Wahl überlebt eine Rückkehr, kein alter Auftrag.
         settled=false;  // ↳ Nimmt die einmalige Aufbaukarte zurück.
@@ -28,7 +28,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void GoalChoices(){  // ↳ Ein Vorhaben und die Möglichkeit, einfach weiterzuspielen.
         var h=V.HelpState;  // ↳ Alle drei Felder lesen dieselbe aktuelle Wahl.
         T("Was möchtest du als Nächstes tun?",185,221,1200,26,Ink,false,true);  // ↳ Die Entscheidung bleibt ausdrücklich beim Spieler.
-        T("Wähle ein Vorhaben aus. Du kannst es wechseln oder ausblenden. Der Hof arbeitet wie bisher weiter.",185,257,1190,18,Fade);  // ↳ Eine Wahl ist kein Auftrag.
+        T(h.Goal=="story"?"Angeheftet ist die Talgeschichte. Du kannst ein anderes Vorhaben wählen oder sie ausblenden. Der Hof arbeitet wie bisher weiter.":  // ↳ Nennt das angeheftete Vorhaben, das keine eigene Karte hat.
+            "Wähle ein Vorhaben aus. Du kannst es wechseln oder ausblenden. Der Hof arbeitet wie bisher weiter.",185,257,1190,18,Fade);  // ↳ Eine Wahl ist kein Auftrag.
         void ShowGoal(string key,int x,string text){  // ↳ Liefert für jeden Weg eine Beschreibung und den konkreten nächsten Schritt.
             bool chosen=h.Goal==key;  // ↳ Betont nur den gespeicherten Weg.
             Card(x,293,396,297,chosen?Pine:Milk,18);  // ↳ Aktive Wahl und Alternativen haben gleich viel Platz.
@@ -46,6 +47,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(503,643,292,50,"Vorhaben abwählen",()=>Prefs(V.HelpState with{Goal=null,GoalHidden=false}),size:17,control:"Ziel lösen");  // ↳ Lässt Betrieb und Anbau unberührt.
             if(!h.GoalHidden)Button(811,643,276,50,"Frei spielen",PauseGoal,size:17,control:"Vorhaben pausieren",advice:"Blendet das Vorhaben aus und kehrt zum Hof zurück. Die Wahl bleibt gespeichert.");  // ↳ Überlässt der Person die Wahl zwischen Pause und dauerhaftem Lösen.
         }  // ↳ Ende der freiwilligen Auswahl.
+        if(V.StoryOn&&(h.Goal=="story"||!V.StoryFinished))  // ↳ Die Talgeschichte steht neben den drei Karten, solange sie Kapitel hat.
+            Button(185,700,302,40,h.Goal=="story"?"Zur Talgeschichte":"Talgeschichte anheften",()=>PickGoal("story"),size:17,control:"Ziel wählen story",advice:V.StoryLine());  // ↳ Heftet an und öffnet die Kapitel, unter der Zeile mit „Frei spielen“.
         if(DueToday>0){  // ↳ Der Hinweis bleibt auch beim Wechsel des Vorhabens sichtbar und berücksichtigt Küche und Stall.
             T($"Heute fällig   ·   {DueToday} Stück",185,747,760,19,Rust,false,true);  // ↳ Zählt die Waren aus derselben Quelle wie der Betrieb.
             Button(1103,722,312,47,"Im Betrieb prüfen",()=>App.Open("farm"),size:17,control:"Vorhaben Frist");  // ↳ Die Prüfung löst keinen Verkauf aus und ändert das Vorhaben nicht.
@@ -65,6 +68,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "dispatch" when S.Lots.Count==0=>"Ernte einlagern",  // ↳ Vermeidet eine Zusage ohne Ware.
         "dispatch"=>"Absatz prüfen",  // ↳ Die Auswahl eines Abnehmers bleibt freiwillig.
         "balance"=>S.Water.Quality==null?"Wasserbilanz ansehen":"Wasserbilanz prüfen",  // ↳ Startet das Wasserbuch niemals im Hintergrund.
+        "story"=>V.StoryLine(),  // ↳ Kapitel und erfüllte Anliegen oder der Beginn des nächsten Kapitels.
         _=>""  // ↳ Freies Spielen braucht keinen Ersatzhinweis.
     };  // ↳ Ende der kurzen Zieltexte.
     internal void ContinueGoal(string key){  // ↳ Ermittelt beim Öffnen den nächsten erreichbaren Schritt erneut.
@@ -72,6 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case "trial":ContinuePeas();break;  // ↳ Die Bestätigung erfolgt erst im Beetvergleich.
             case "dispatch":ContinueDelivery();break;  // ↳ Der Absatzvergleich vergibt noch keinen Auftrag.
             case "balance":OpenWater(3);break;  // ↳ Verwendet auch vor der ersten Messung den vorhandenen Einstieg.
+            case "story":OpenStory();break;  // ↳ Öffnet das offene oder zuletzt erzählte Kapitel.
         }  // ↳ Unbekannte Ziele lösen keine Aktion aus.
     }  // ↳ Ende der Zielwahl.
     static bool IsPeaStudy(FieldTrial run)=>run.Running&&run.Crop=="pea"&&run.Question==TrialQuestion.Variety;  // ↳ Andere Kulturen und Fragen bleiben eigenständige Versuche.
@@ -237,7 +242,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint(note.Text,208,295,1100,Ink,22,32);  // ↳ Ruft Hint auf
             Button(208,674,288,54,"Zurück zur Post",()=>App.Open("inbox"));  // ↳ Bietet „Zurück zur Post“ als Aktion an
             if(note.Site>0&&V.By(note.Site)!=null)Button(518,674,266,54,"Zum Ort",()=>App.Inspect(note.Site,true));  // ↳ Bietet „Zum Ort“ als Aktion an, falls note.Site>0&&V.By(note.Site)!=null
-            if(note.Kind==BulletinKind.Honour)Button(810,674,300,54,"Zur Hofchronik",()=>OpenChronicle(note),true);  // ↳ Bietet „Zur Hofchronik“ als Aktion an, falls note.Kind==BulletinKind.Honour
+            if(note.Kind==BulletinKind.Honour)Button(810,674,300,54,note.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>OpenChronicle(note),true);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.
             else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);  // ↳ Sonst gilt die Bedingung note.Path!=""
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung reading is {} note

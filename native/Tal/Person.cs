@@ -478,9 +478,14 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             float x=148*ring*MathF.Sin(angle),z=99*ring*MathF.Cos(angle);  // ↳ Legt x, z vom Typ float an
             float y=(units<4?12:38)+(i>=9?55:0);  // ↳ Initialisiert y mit (units<4?12:38)+(i>=9?55:0)
             if(item=="apple")lot.Apple(x,y,z,i);  // ↳ Ruft lot.Apple auf, falls item=="apple"
-            else if(item is "lavender" or "sunflower" or "phacelia"){  // ↳ Sonst gilt die Bedingung item is "lavender", "sunflower" or "phacelia"
+            else if(item is "lavender" or "sunflower" or "phacelia" or "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){  // ↳ Schnittblumen und Phacelia tragen Stiel und Blüte.
                 lot.Rod("497241",new(x,y,z),new(x+28,y+142,z),7);  // ↳ Ruft lot.Rod auf
                 if(item is "lavender" or "phacelia")lot.Dot(item=="phacelia"?"6f72c4":"9866ad",x+26,y+143,z,22,57,24);  // ↳ Setzt die Blütenähre, Phacelia blauviolett
+                else if(item=="rose"){lot.Dot("a8233b",x+26,y+146,z,29,27,29);lot.Dot("7a1428",x+26,y+158,z,13,12,13);}  // ↳ Rote Rosenblüte mit dunklem Herz
+                else if(item=="lily"){lot.Dot("f3eedd",x+26,y+150,z,40,24,40);lot.Dot("e0bf4c",x+26,y+156,z,12,10,12);}  // ↳ Weißer Trichter mit gelbem Schlund
+                else if(item=="zinnia"){lot.Dot("d1314f",x+26,y+148,z,31,20,31);lot.Dot("e3b52a",x+26,y+156,z,9,8,9);}  // ↳ Flacher karminroter Zinnienkopf mit gelber Mitte
+                else if(item=="cosmos"){lot.Dot("e98bbd",x+26,y+150,z,35,12,35);lot.Dot("e2b324",x+26,y+154,z,11,9,11);}  // ↳ Offene rosa Blüte mit gelber Scheibe
+                else if(item==Valley.Wildflower){lot.Dot("f4f1e6",x+18,y+146,z,20,10,20);lot.Dot("7a4fae",x+32,y+152,z+9,11,20,11);lot.Dot("d8261c",x+27,y+153,z-9,17,10,17);}  // ↳ Margerite, Wiesensalbei und Mohn
                 else {  // ↳ Führt den Alternativzweig aus
                     lot.Dot("eab337",x+26,y+142,z,47,49,26);  // ↳ Ruft lot.Dot auf
                     lot.Dot("744627",x+26,y+142,z+17,30,30,16);  // ↳ Ruft lot.Dot auf
@@ -496,16 +501,19 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);  // ↳ Ruft lot.Rod auf
                     if(item!="chive")lot.Dot(item=="kale"?"346346":"649240",x+t*17,y+74,z+t*8,21,34,11);  // ↳ Ruft lot.Dot auf, falls item!="chive"
                 }  // ↳ Ende von Zählschleife
-            }else if(item=="carrot"){  // ↳ Ende von Bedingung item is "chard" or "basil" or…
-                lot.Rod("df8938",new(x,y-18,z-17),new(x+12,y+64,z+26),8,22);  // ↳ Ruft lot.Rod auf
+            }else if(item is "carrot" or "parsnip" or "scorzonera"){  // ↳ Möhre, Pastinake und Schwarzwurzel liegen als Wurzel mit grünem Schopf im Korb.
+                lot.Rod(item switch{"parsnip"=>"e6d9b0","scorzonera"=>"3b2e26",_=>"df8938"},new(x,y-18,z-17),new(x+12,y+64,z+26),8,item switch{"parsnip"=>26,"scorzonera"=>14,_=>22});  // ↳ Die Pastinake ist cremeweiß und breit, die Schwarzwurzel dunkel und schlank.
                 lot.Dot("629545",x+16,y+90,z+38,21,32,14);  // ↳ Ruft lot.Dot auf
+            }else if(item=="leek"){  // ↳ Lauch liegt als Stange mit weißem Schaft und grünen Blättern im Korb.
+                lot.Rod("e9ecd6",new(x,y-18,z-17),new(x+10,y+44,z+14),13,13);  // ↳ Weißer Schaft.
+                lot.Rod("4f7d4a",new(x+10,y+44,z+14),new(x+20,y+92,z+40),12,7);  // ↳ Blaugrüne Blätter am oberen Ende.
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"
-                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",  // ↳ Gemüsepaprika liegt reif und rot im Korb.
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e","aubergine"=>"4a2448","radicchio"=>"8c2440",  // ↳ Gemüsepaprika liegt reif und rot, die Aubergine dunkelviolett im Korb.
                     "romanesco"=>"9cc04f",_=>"bf3d5a"};  // ↳ Romanesco liegt hellgrün auf dem Stand
                 float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"romanesco"=>38,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
-                    "tomato"=>37,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate.
+                    "tomato"=>37,"radicchio"=>40,"aubergine"=>36,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate, die Aubergine liegt dazwischen.
                 lot.Dot(colour,x,y,z,r,r*.91f,r);  // ↳ Ruft lot.Dot auf
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);  // ↳ Ruft lot.Dot auf
             }  // ↳ Ende von Alternativzweig

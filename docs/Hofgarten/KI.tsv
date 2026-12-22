@@ -185,8 +185,11 @@ BP-034.05	Cranberry im Moorbeet	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.55	Aubergine als Beetkultur	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.56	Lauch und Pastinake als Wintergemüse	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.57	Schwarzwurzel und Radicchio für Herbst und Winter	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.04	Schnittblumen und Floristik	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
-BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
 BP-039.02	Wirkung der Wasseraufbereitung	research	Bloom Research	Kein Modellauftrag	–
 BP-040.01	Verdunstung und nasse Wurzeln	resources	Bloom Resources	Kein Modellauftrag	–
@@ -542,7 +545,7 @@ BP-035.14	Okraschoten in mehreren Durchgängen pflücken	lifecycle	Bloom Lifecyc
 BP-035.15	Palmkohl von unten abernten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.16	Erdbeerspinat als Blattgemüse oder Ziermaterial nutzen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.17	Winterportulak als Lückenfüller im Tunnel säen	lifecycle	Bloom Lifecycle	Geplant	–
-BP-035.18	Kahle Rasenstellen gezielt nachsäen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.18	Kahle Rasenstellen gezielt nachsäen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.19	Ostergras auf einen Markttermin vorziehen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.20	Bohnenkraut als Topf oder Zweige verkaufen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.21	Löwenmäulchen für hohe Gestecke sortieren	lifecycle	Bloom Lifecycle	Geplant	–
@@ -576,8 +579,8 @@ BP-035.48	Blühende Jungpflanzen für den Abholtag auswählen	lifecycle	Bloom Li
 BP-035.49	Blütenköpfe nach Durchmesser ins Gesteck setzen	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.50	Schnittblumen für einen Bindetermin staffeln	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.51	Knollen und Rüben nach Durchmesser ernten	lifecycle	Bloom Lifecycle	Geplant	–
-BP-035.52	Rasen unter Baumkronen ansäen	lifecycle	Bloom Lifecycle	Geplant	–
-BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.52	Rasen unter Baumkronen ansäen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
 BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
 BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–
@@ -850,4 +853,6 @@ BP-094.12	Eigene Sorte auf der Speisekarte und in der Hofchronik erhalten	relati
 BP-094.13	Gäste im Tal mit steigendem Ansehen	households	Haushalte	Kein Modellauftrag	–
 BP-106.04	Voraussichtlichen Absatz und Überschuss im Saatplan vergleichen	space	Bloom Space	Kein Modellauftrag	–
 BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	Bloom Objects	Kein Modellauftrag	–
+BP-094.14	Talgeschichte mit Briefen und Anliegen aus dem Dorf	relations	Bloom Social	Kein Modellauftrag	–
 BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–
+BP-100.03	Ego-Ansicht der Hofperson	interaction	Bedienung	Kein Modellauftrag	–

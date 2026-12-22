@@ -133,6 +133,7 @@ lavandula-angustifolia|Pflanze|Lamiaceae|Lavandula angustifolia
 lens-culinaris|Pflanze|Fabaceae|Lens culinaris
 lentinula-edodes|Pilz|Omphalotaceae|Lentinula edodes
 levisticum-officinale|Pflanze|Apiaceae|Levisticum officinale
+lilium-candidum|Pflanze|Liliaceae|Lilium candidum
 linum-usitatissimum|Pflanze|Linaceae|Linum usitatissimum
 lotus-corniculatus|Pflanze|Fabaceae|Lotus corniculatus
 lupinus-angustifolius|Pflanze|Fabaceae|Lupinus angustifolius
@@ -193,13 +194,13 @@ pleurotus-ostreatus|Pilz|Pleurotaceae|Pleurotus ostreatus
 portulaca-oleracea|Pflanze|Portulacaceae|Portulaca oleracea
 potentilla|Pflanze|Rosaceae|Potentilla
 primula-veris|Pflanze|Primulaceae|Primula veris
-prunus|Pflanze|Rosaceae|Prunus
 prunus-armeniaca|Pflanze|Rosaceae|Prunus armeniaca
+prunus-avium|Pflanze|Rosaceae|Prunus avium
 prunus-domestica|Pflanze|Rosaceae|Prunus domestica
 prunus-persica|Pflanze|Rosaceae|Prunus persica
 prunus-spinosa|Pflanze|Rosaceae|Prunus spinosa
 punica-granatum|Pflanze|Lythraceae|Punica granatum
-pyrus|Pflanze|Rosaceae|Pyrus
+pyrus-communis|Pflanze|Rosaceae|Pyrus communis
 quercus|Pflanze|Fagaceae|Quercus
 quillaja-saponaria|Pflanze|Quillajaceae|Quillaja saponaria
 raphanus-sativus|Pflanze|Brassicaceae|Raphanus sativus
@@ -211,6 +212,7 @@ ribes-nigrum|Pflanze|Grossulariaceae|Ribes nigrum
 ribes-rubrum|Pflanze|Grossulariaceae|Ribes rubrum
 ribes-uva-crispa|Pflanze|Grossulariaceae|Ribes uva-crispa
 rosa|Pflanze|Rosaceae|Rosa
+rosa-x-hybrida|Pflanze|Rosaceae|Rosa × hybrida
 rubus|Pflanze|Rosaceae|Rubus
 rubus-idaeus|Pflanze|Rosaceae|Rubus idaeus
 rudbeckia-hirta|Pflanze|Asteraceae|Rudbeckia hirta
@@ -243,7 +245,7 @@ stevia-rebaudiana|Pflanze|Asteraceae|Stevia rebaudiana
 symphytum|Pflanze|Boraginaceae|Symphytum
 syringa|Pflanze|Oleaceae|Syringa
 tagetes|Pflanze|Asteraceae|Tagetes
-taraxacum|Pflanze|Asteraceae|Taraxacum
+taraxacum-officinale|Pflanze|Asteraceae|Taraxacum officinale
 tetragonia-tetragonioides|Pflanze|Aizoaceae|Tetragonia tetragonioides
 tilia|Pflanze|Malvaceae|Tilia
 tragopogon-porrifolius|Pflanze|Asteraceae|Tragopogon porrifolius
