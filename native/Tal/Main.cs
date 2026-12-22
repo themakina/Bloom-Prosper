@@ -466,7 +466,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){  // ↳ Führt den Zweig aus, wenn !Input.IsKeyPressed(Key.Ctrl)&&!Input…
                 var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));  // ↳ Initialisiert axis mit ein neues Objekt vom Typ Vector2
                 World.Move(axis.Normalized(),dt*Desk.Travel*.01f);  // ↳ Ruft World.Move auf
-                RotateInput(Axis(Shortcut("ccw"),Shortcut("cw"))*dt*92,Axis(Shortcut("rise"),Shortcut("lower"))*dt*57);  // ↳ Ruft RotateInput auf
+                if(World.EgoNote!=""){Tell(World.EgoNote);World.EgoNote="";}  // ↳ Nennt einmal den Grund, wenn die Ego-Ansicht keinen Schritt annimmt (BP-100.03).
+                RotateInput(Axis(Shortcut("ccw"),Shortcut("cw"))*dt*92,Axis(Shortcut("rise"),Shortcut("lower"))*dt*57*(World.Ego?-1:1));  // ↳ In der Ego-Ansicht hebt Pfeil oben den Blick wie bei einem eigenen Kopf.
                 int zoom=Axis(Shortcut("in"),Shortcut("out"));  // ↳ Initialisiert zoom mit Axis(Shortcut("in"),Shortcut("out"))
                 if(zoom!=0)World.Zoom(GetViewport().GetVisibleRect().Size*.5f,MathF.Exp(-dt*zoom*ZoomScale*1.65f));  // ↳ Ruft World.Zoom auf, falls zoom!=0
             }  // ↳ Ende von Bedingung !Input.IsKeyPressed(Key.Ctrl…

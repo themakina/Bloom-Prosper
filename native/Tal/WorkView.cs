@@ -108,6 +108,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         }  // ↳ Ende von Schleife über new[]{-1.11f,1.11f,-1.73f,1…
     }  // ↳ Ende von CloseUp
     internal void ToggleFollow(){  // ↳ Definiert die Aktion ToggleFollow
+        if(Ego){LeaveEgo();Follow=true;return;}  // ↳ Aus der Ego-Ansicht führt „Folgen“ direkt hinter die eigene Figur (BP-100.03).
         /* ↳ Beendet zuerst die Nahansicht. */ if(InCloseUp)StopCloseUp();
         else Follow=!Follow;  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ToggleFollow

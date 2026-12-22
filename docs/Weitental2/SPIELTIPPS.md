@@ -1924,6 +1924,14 @@ Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **
 
 Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
 
+### Aus den Augen deiner Figur
+
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Den Blick drehst du mit **Q** und **E**, **↑** hebt ihn und **↓** senkt ihn. Mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen geht es auch mit Maus und Touchpad.
+
+Ein Rechtsklick auf ein Objekt öffnet wie gewohnt die [Handgriffe](#handgriffe-am-objekt). Deine Bäuerin geht hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit zum Objekt. Drehst du selbst, hat das Vorrang. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
+
+**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **H**, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
+
 ## Weitere Spielhilfen
 
 Hier findest du die einzelnen Arbeitsschritte nach Thema.

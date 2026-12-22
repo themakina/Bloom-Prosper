@@ -177,6 +177,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-frost")){foreach(var frame in FrostChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-austrieb")){foreach(var frame in LeafoutChecks())yield return frame;yield break;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln (BP-103.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-fallobst")){foreach(var frame in WindfallChecks())yield return frame;yield break;}  // ↳ Fallobst auflesen und sichten einzeln (BP-034.13).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-ego")){foreach(var frame in EgoChecks())yield return frame;yield break;}  // ↳ Prüft nur die Ego-Ansicht (BP-100.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
         if(OS.GetCmdlineUserArgs().Contains("--tal-saattiefe")){foreach(var frame in SoilChecks())yield return frame;yield break;}  // ↳ Prüft nur Messung und Warnung zur Bodentemperatur in Saattiefe.
         if(OS.GetCmdlineUserArgs().Contains("--tal-kompostecke")){foreach(var frame in CompostKitChecks())yield return frame;yield break;}  // ↳ Prüft nur Sieb und Wurmkiste in der Kompostecke.
@@ -418,6 +419,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in StaffChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StaffChecks()
         foreach(int frame in LensChecks())yield return frame;  // ↳ Den optischen Abstand und die Bedienung auch in der Gesamtprobe prüfen.
         CameraChecks();  // ↳ Ruft CameraChecks auf
+        foreach(int frame in EgoChecks())yield return frame;  // ↳ Ego-Ansicht der Hofperson (BP-100.03).
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
         foreach(int frame in GraphicsChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GraphicsChecks()

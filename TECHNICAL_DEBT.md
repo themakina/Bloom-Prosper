@@ -143,6 +143,12 @@ Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bild
 
 - **BP-035.03.** Die [Linux-Probe von Paprika und Chili](docs/Weitental2/Tests31/Capsicum-Linux.txt) prüft Namen, Suche, Wärme, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, zwei ältere Spielstände und die Regalplätze im Kern, dazu Pflanzenbuch und Beetdeckung im Client ohne Bildausgabe. Beide Kulturen wachsen in der Blattform des Basilikums mit eigener Höhe, Paprikafrüchten und Chilischoten. Im laufenden Bild und unter Windows sind sie nicht angesehen. Paprikagewürz und Chiliflocken entstehen am Herd wie die übrigen Gläser, ein Trocknen als eigener Arbeitsschritt fehlt. Eine Gewürzmischung aus mehreren Zutaten setzt Rezepte mit mehr als einer Zutat voraus. Schärfe, Reifestand und weitere Capsicum-Arten wie Habanero oder Lemon Drop haben keinen Anbau (BP-035.31, BP-035.41). Wärme, Wasser, Nährstoffe und Preise sind an Tomate und Basilikum angelehnt und nicht mit der Balance-Messung über ein Jahr abgeglichen. Die Zufallsläufe von Logikprüfung, Dorfalltag und Wochenvergleich kaufen mit den neuen Waren anders ein, ihre Regeln bleiben erfüllt.
 
+## Ego-Ansicht
+
+- **BP-100.03.** Die Ego-Ansicht ist eine reine Kameraart. Schritte laufen über den Gehbefehl des Kerns (`Valley.EgoStep`), der nur einen reinen Laufweg ersetzt. Geprüft sind Kern (`--handgriffe`, OK EGOSCHRITT) und Client (`--tal-ego`, OK EGOANSICHT) unter Linux ohne Bildausgabe. Offen: Windows, echte Maus und Touchpad, Bildeindruck auf einer Grafikkarte, Gehen durch die Markthalle, ein gefangener Mauszeiger und Hände im Bild.
+- Schritte folgen dem Wegeraster von 1 m. An Zäunen, Beeträndern und Pflanzen hält die Person am letzten freien Feld, ein Gleiten an Kanten fehlt. Bei Handgriffen dreht der Blick nur waagerecht mit, die Neigung bleibt.
+- Die eigene Figur ist in der Ego-Ansicht unsichtbar und wirft keinen Schatten. Ein Klick knapp vor die eigenen Füße kann die eigene Personenkarte öffnen.
+
 ## Wie wirken Hochbeete im Spiel?
 
 Die Linux-Proben prüfen die Modellgeometrie, die Höhe beim Gehen und die Zeigerauswahl ohne Bildausgabe. Offen bleiben der Vergleich der Holzrahmen im Schaugarten mit dem Zielbild, sichtbare Fußkontakte an den Ecken, Lesbarkeit der Beetauswahl bei verschiedenen Fenstergrößen und der Aufwand auf der Grafikkarte. Bei einem Vergleich über mehrere Anbauzyklen die eingesparten Jätgänge und den zusätzlichen Wasserbedarf je Kultur festhalten. Der kostenlose Umbau ist eine erste Balanceentscheidung.

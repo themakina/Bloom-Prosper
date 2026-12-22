@@ -14,7 +14,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ("up","Kamera vor",Key.W),("down","Kamera zurück",Key.S),("left","Kamera links",Key.A),("right","Kamera rechts",Key.D),  // ↳ Ergänzt das Feld Bindings
         ("ccw","Ansicht drehen +",Key.Q),("cw","Ansicht drehen −",Key.E),("rise","Steiler blicken",Key.Up),  // ↳ Ergänzt das Feld Bindings
         ("lower","Flacher blicken",Key.Down),("in","Heranzoomen",Key.Pageup),("out","Herauszoomen",Key.Pagedown),  // ↳ Ergänzt das Feld Bindings
-        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab)];  // ↳ Ergänzt das Feld Bindings
+        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab),  // ↳ Ergänzt das Feld Bindings
+        ("ego","Ego-Ansicht",Key.Y)];  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
     static readonly Dictionary<string,Key> Defaults=Bindings.ToDictionary(b=>b.Id,b=>b.Default);  // ↳ Initialisiert Defaults mit Bindings.ToDictionary(b=>b.Id,b=>b.Default…
     internal Key Shortcut(string id){  // ↳ Definiert Shortcut mit Rückgabetyp Key
         var key=Defaults[id];  // ↳ Initialisiert key mit Defaults[id]
@@ -43,6 +44,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("track")
         if(k.Keycode==Shortcut("overview")){Overview();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("overview")
         foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}  // ↳ Verarbeitet jedes a aus Actions
+        if(k.Keycode==Shortcut("ego")){World.ToggleEgo();return true;}  // ↳ Wechselt zwischen Hofansicht und Ego-Ansicht.
         return false;  // ↳ Liefert false
     }  // ↳ Ende von ShortcutEvent
 }  // ↳ Ende von Main

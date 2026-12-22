@@ -1563,6 +1563,11 @@ LOG.update(Schwarzwurzelkern="Schwarzwurzel-Linux", Schwarzwurzelspiel="Schwarzw
 PROBE_TYPES.update(Schwarzwurzelkern="Kern", Schwarzwurzelspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
 EVIDENCE.update(Schwarzwurzelkern="Arten, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Schwarzwurzelspiel="Beetdeckung von Schwarzwurzel und Radicchio im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-100.03: Ego-Ansicht der Hofperson. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Egokern="Egoansicht-Linux", Egospiel="Egoansicht-Linux")  # ↳ Beide Belege gehören zum Lauf Egoansicht.
+PROBE_TYPES.update(Egokern="Kern", Egospiel="Spiel")  # ↳ Trennt den Gehbefehl im Kern von Kamera und Bedienung im Client.
+EVIDENCE.update(Egokern="Schritte in Blickrichtung über den Gehbefehl, gleiches Ziel, Richtungswechsel, Ablehnung, Laden und laufende Arbeit im Linux-Kern", Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
