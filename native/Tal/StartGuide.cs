@@ -191,7 +191,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von LineArea
     bool InView(Vector2 p)=>p.X>50&&p.X<ScreenSize.X-50&&p.Y>240*HudZoom&&p.Y<ScreenSize.Y-150*HudZoom&&  // ↳ InView liefert p.X>50&&p.X<ScreenSize.X-50&&p…
         !(InPanel&&!folded&&panelRect.Grow(14).HasPoint(p))&&!LineArea.Grow(22).HasPoint(p);  // ↳ Ergänzt die Deklaration von InView
-    Vector3 AimPoint=>aim.Kind==AimKind.Bed&&V.By(aim.Site) is {} bed?WorldView.Locate(bed):new(aim.Spot.X+(App.PaintBed?.5f:1),0,aim.Spot.Z+(App.PaintBed?.5f:1));  // ↳ Zeigt auf die Mitte der jeweils angebotenen Fläche.
+    internal Vector3 AimPoint=>aim.Kind==AimKind.Bed&&V.By(aim.Site) is {} bed?WorldView.Locate(bed):new(aim.Spot.X+(App.PaintBed?.5f:1),0,aim.Spot.Z+(App.PaintBed?.5f:1));  // ↳ Zeigt auf die Mitte der jeweils angebotenen Fläche.
 
     // Ziele in der Welt liegen unter der Oberfläche, damit kein Fenster verdeckt wird.
     void StartMarks(){  // ↳ Definiert die Aktion StartMarks
@@ -232,7 +232,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool idle=App.Tool=="look"&&App.Panel=="";  // ↳ Initialisiert idle mit App.Tool=="look"&&App.Panel==""
         if(guided){  // ↳ Führt den Zweig aus, wenn guided
             if(aimHidden){  // ↳ Führt den Zweig aus, wenn aimHidden
-                NextLine(step,aim.Kind==AimKind.Meadow?"Wiese zeigen":"Beet zeigen",()=>View.Focus(AimPoint,20),"Ziel zeigen");  // ↳ Ruft NextLine auf
+                NextLine(step,aim.Kind==AimKind.Meadow?"Wiese zeigen":"Beet zeigen",()=>View.Show(AimPoint,20,.3f),"Ziel zeigen");  // ↳ Zeigt das verdeckte Ziel, in der Ego-Ansicht dreht sich der Blick dorthin (BP-100.09).
                 return true;  // ↳ Liefert true
             }  // ↳ Ende von Bedingung aimHidden
             if(step.Tool=="inspect"&&idle){NextLine(step);return true;}  // ↳ Auch im Lernweg öffnet die Hinweiszeile nur das Mutterbeet.
