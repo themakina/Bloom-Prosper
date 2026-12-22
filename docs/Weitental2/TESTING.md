@@ -1,5 +1,64 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kohlpause beim Säen über eine Zone
+
+[Spielcode 2ec416553876](https://github.com/themakina/Bloom-Prosper/commit/2ec416553876fe52e5a190ac2ff8c4c0bc6ff7829e9af0a04e9f1004ea952ca2) · [Prüfstand d35a944c2b90](https://github.com/themakina/Bloom-Prosper/commit/d35a944c2b903b6bfd68dc497b2be1422515d62d4bbad60d746ffbb2b749db9a) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Zone-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Zone-Linux.txt 'Warnung vor der Kohlpause beim Säen über eine Zone, Kohlpause beim Vereinen geteilter Beete, Einmünden auch bei anderem Belag mit dem vorhandenen Belag im gemeinsamen Feld, Vorschau rahmt die gemeinsamen Wegfelder ein, Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus BP-040.04.
+
+- **Zone mit zwei Beeten.** `OK KOHLPAUSE IN DER ZONE` räumt Romanesco auf einem Beet und speichert es mit einem zweiten Beet ohne Pause als Zone mit Brokkoli. **Aussäen** über die Zone meldet „Aussäen · 2 von 2 Beeten · Kohlpause auf Beet 184, dort eine Gütestufe weniger“. Das zweite Beet steht nicht in der Meldung. Vorher nannte die Meldung die Pause nicht.
+- **Folge der Saat.** Nach beiden Saaten trägt nur das Beet mit Pause den Abzug, wie bei einer Saat über das Beetfenster. Danach lädt die Probe den Hof.
+- **Gegenprobe.** Ohne die Warnung scheitert die Probe an „Warnung beim Säen über die Zone“, die Meldung lautet nur „Aussäen · 2 von 2 Beeten“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1213 OK-Zeilen, eine mehr als der Lauf Kohlpause-Beetumbau-Linux. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+- **Erster Versuch.** Ein erster Lauf auf demselben Spielcode überschritt kurz vor den letzten drei Clientproben die Zeitgrenze von 900 Sekunden („ABBRUCH: Spiel --tal-check“). Alle Zeilen bis dahin waren OK. Das Protokoll stammt aus dem zweiten Lauf.
+
+## Kohlpause beim Vereinen geteilter Beete
+
+[Spielcode 3926e3bcbc15](https://github.com/themakina/Bloom-Prosper/commit/3926e3bcbc1510989f95bc7940dac4e81c995da9ec4696986ba720d794770a73) · [Prüfstand af8310b0fa22](https://github.com/themakina/Bloom-Prosper/commit/af8310b0fa222732f82459127f48dddf0a16ff91e79ed639994eff0658251ba9) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Beetumbau-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Beetumbau-Linux.txt 'Kohlpause beim Vereinen geteilter Beete, Einmünden auch bei anderem Belag mit dem vorhandenen Belag im gemeinsamen Feld, Vorschau rahmt die gemeinsamen Wegfelder ein, Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus BP-040.04, Teil von BP-040.06.
+
+- **Vereinen.** `OK KOHLPAUSE BEIM BEETUMBAU` teilt ein Beet, zieht Romanesco nur auf der abgeteilten Fläche und räumt sie. Zwei Tage später vereint **Alle Bereiche vereinen** beide Teile unter der ursprünglichen Nummer. Das ganze Beet trägt danach den Räumungstag der Romanesco-Fläche, die Meldung endet mit „Kohlpause noch 26 Tage“, und das Beetfenster warnt vor einer Kohlsaat. Vorher behielt das vereinte Beet nur den Räumungstag des Hauptteils und die Pause war verloren.
+- **Teilen.** Nach dem Laden teilt die Probe das Beet quer. Beide Teile tragen dieselbe Pause. Danach lädt sie den Hof noch einmal.
+- **Gegenprobe.** Ohne die Übernahme scheitert die Probe an „Zusammenlegen behält die Kohlpause“, die Meldung lautet nur „Die Bereiche bilden wieder eine gemeinsame Anbaufläche.“
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1212 OK-Zeilen, eine mehr als der Lauf Einmuendung-Belag-Linux. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
+## Dauerlauf wie im Spiel und hohe Seitenfenster über der Werkzeugleiste
+
+[Spielcode 06c7a6b242bf](https://github.com/themakina/Bloom-Prosper/commit/06c7a6b242bf02eb4c8e0f2a4102cff377aa8858c766bd325f3e9ad06bd436d2) · [Prüfstand 940f5ffd85b7](https://github.com/themakina/Bloom-Prosper/commit/940f5ffd85b79f56c439e6bbb3ad282b91baf19ad3007da0e75f34948c628c64) · [Vollständiger Prüflauf unter Linux](Tests31/Dauerlauf-Seitenfenster-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dauerlauf-Seitenfenster-Linux.txt 'Dauerlauf mit Talgeschichte, Hofpost, Steuerpflicht, Kredit und Bienenstand über mehrere Spieljahre und hohe Seitenfenster (Arbeitsplan mit Liefervertrag, Talgeschichte, Sitzplatz) über der Werkzeugleiste bei 1280 × 720 und 113 % und Obstbaumfenster ohne Überlagerung unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, die Pflichtmeldungen des Pakettests und alle Hilfeziele. Windows und die persönliche Abnahme stehen aus.
+
+**Talgeschichte, Hofpost, Steuer, Kredit und Imkerei im Dauerlauf.** Das Spiel beginnt für jeden Hof die Talgeschichte und lässt die Hofpost nach jedem Bild auf neue Möglichkeiten, Warnungen und Hofmeldungen schauen. Der [Dauerlauf](#dauerlauf-über-mehrere-spieljahre-und-spielstände-aus-1300) spielte bisher ohne beides. Jetzt beginnt er jeden Hof mit der Talgeschichte samt Anliegen aus dem Dorf und ruft die Hofpost nach jedem Abschnitt des Tages auf. Ab dem zweiten Jahr meldet der Hof die Steuerpflicht an und gibt einige Tage nach dem Jahresende die Erklärung ab. Er wählt das Kreditprofil „Normal“ mit Stundung, Umschuldung und Sanierungsverfahren, aber ohne Betriebsaufgabe. Er leiht in der Kassenflaute und gelegentlich für den Ausbau, stundet manche Rate, verlängert manche Laufzeit und löst bei voller Kasse ab. Zum Ausbau gehört jetzt ein Bienenstand. Der Hof kauft im Frühling ein Volk, sieht es durch, füttert es vor dem Winter, erntet Honig und zieht aus den Wachsplatten Kerzen. Bisher stellten weder der Dauerlauf noch das Zufallsspiel eine Beute auf, die Imkerei lief also nie über mehrere Jahre mit Speichern und Laden. Seit der Bienenstand dazugehört, erreichen auch die Zufallsgriffe die Arbeiten an der Beute. Alles läuft über die gewöhnlichen Befehle, mit Speichern und Laden an jedem Tag. Der volle Kernlauf nennt in `OK DAUERLAUF` das erreichte Kapitel. Fünf Höfe mit den Startwerten 101 und 8020 über vier, 2025 und 9944 über fünf und 5150 über sechs Spieljahre blieben mit zusammen 1.289 Speicherständen ohne Befund der Klassen P0 bis P2. Jeder Hof erreichte Kapitel 12 der Talgeschichte, nahm 2 bis 8 Kredite auf, gab 2 bis 4 Steuererklärungen ab und brachte sein Volk über jeden Winter, mit 258 bis 475 Gläsern Honig.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 101 2 6
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 5 2025 2 10
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 5150 1 8
+```
+
+**Hohe Seitenfenster über der Werkzeugleiste.** Mit einem vorübergehenden Ladeweg öffnete die Formatprüfung `--tal-schalter` alle Fenster an zwei gewachsenen Höfen, einem Hof aus 1.3.0.0 nach zwölf und einem aus 1.6.0.0 nach elf Spieljahren, je in drei Bildformaten und drei Skalierungen. Bei 1280 × 720 mit Seitenfenster 113 % und Schrift 120 % lag der Verweis „Abholungen zur Arbeit“ in Arbeitsliste und Arbeitsplan über den Schaltflächen „Handel“ und „Land“ der Werkzeugleiste, solange ein Liefervertrag lief. Eine zweite vorübergehende Probe öffnete die Fenster, die die Formatprüfung nicht kennt, an zwei Höfen nach einem weiteren Jahr mit Bienenstand, Steuer, Kredit und geteilten Beeten. Dort lagen im selben Format „Alle Kapitel“ und „Talgeschichte anheften“ im Kapitel der Talgeschichte sowie „Entwurf verwerfen“ im Fenster Sitzplatz über denselben Schaltflächen. Jedes Seitenfenster wird zuerst für die Grundhöhe von 590 Punkten gesetzt. Nur Garten, Auswahl und Regenstation rückten danach für ihre tatsächliche Höhe zusammen. Jetzt gilt das für jedes höhere Seitenfenster, es endet über der Werkzeugleiste. Arbeitsplan mit Vertrag und Sitzplatz gibt es so schon in 1.6.0.0, die Talgeschichte erst auf main. Die Probe der Abholarbeit öffnet Liste und Plan mit Vertrag, die Probe der Talgeschichte ein Kapitel, beide in diesem Format. Die Formatprüfung öffnet zusätzlich Talgeschichte und Sitzplatz in allen Formaten und Skalierungen und zählt zwei Ansichten mehr. Jede der drei Proben scheitert ohne die Korrektur. Sonst zeigten die Fenster der Höfe keine gekürzte Beschriftung, keinen zu schwachen Kontrast und nur eine weitere Überlagerung: Im Fenster eines Obstbaums ragten „Sorten im Hofatlas“ und „Krone & Standort“ vier Punkte in „Kamera zentrieren“, in jedem Format und seit 1.3.0.0. Beide Knöpfe stehen jetzt acht Punkte höher. Die Probe der Obstgläser prüft das Fenster des Baums mit reifen Früchten und scheitert ohne die Korrektur.
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-personal
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-geschichte
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-schalter
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-content
+```
+
 ## Sammellandung 7 mit Regenschatten, Schlauchwagen, Bentonit, Ego-Mausblick, Kassenprognose und Einmünden an Wegen
 
 [Spielcode 9a72f1294950](https://github.com/themakina/Bloom-Prosper/commit/9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c) · [Prüfstand 83c972b9f088](https://github.com/themakina/Bloom-Prosper/commit/83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung7-Linux.txt)
@@ -376,6 +435,16 @@ Ein gemeinsamer Lauf prüft sechs Pakete aus [#209](https://github.com/themakina
 
 Der Lauf hat 1265 OK-Zeilen, 28 mehr als die [Sammellandung 2 mit Obstbäumen, Schnittblumen, Rasen, Talgeschichte, Aubergine, Wintergemüse und Ego-Ansicht](#sammellandung-2-mit-obstbäumen-schnittblumen-rasen-talgeschichte-aubergine-wintergemüse-und-ego-ansicht) mit 1237. Neu sind die Zeilen BIENEN IM WELTMENÜ, BIENENJAHRE, BIENENKARTEN, BIENENSTAND, BIENENWINTER, BÖRSE, BÖRSE FENSTER, DAUERLAUF, ERFAHRUNGSGRENZE, FREIGABESTÄNDE, HONIGERNTE, HÜHNERALLTAG, HÜTTENTÜR, IMKEREI IM PREISSCHUTZ, IMKEREI IM SPIELSTAND, IMKEREI SPIEL, KERZEN, LAUBRAHMEN, LEBENDIG, SCHOLLEN, STEUERN BESCHEID, STEUERN BETRIEB, STEUERN FENSTER, STEUERN JAHRESLAUF, STEUERN SPIELSTAND, STEUERN TARIF, TRACHT und VOLKSABGABE. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen der neuen Waren ab.
 
+### KI-Spielleitung im Dorfkalender
+
+**Planung im Kern.** Der [Kern](../../native/TalTests/DirectorTests.cs) spielt `Tal.Tests --spielleitung` 120 Tage mit Bloom Dynamics täglich automatisch. Die Spielleitung trägt Markttage und Wanderhändler mit mindestens zwei freien Tagen zu Festen und anderen Terminen ein, der Dorfrat schweigt. Vorschläge liegen drei bis vierzehn Tage voraus, „kein neuer Termin“ ist immer dabei. Das Modell wählt einmal am Tag aus der gespeicherten Auswahl, bei Zeitlimit, Dienstfehler und ungültiger Antwort bleibt die Kernregel. Klassisch gibt am nächsten Morgen an den Dorfrat zurück, eingetragene Termine bleiben. Laden behält Auswahl und Verlauf, beschädigte Spielstände werden abgelehnt. Preise, Bestände und die Zufallsfolge des Hofs bleiben wie ohne Spielleitung.
+
+**Im Kalender.** Im [Spiel](../../native/Tal/DirectorChecks.cs) prüft `--tal-check --tal-spielleitung` die Fußzeile des Dorfkalenders für Dorfrat, Spielleitung und lokales Modell, den Anlass am Termintag und die Rückgabe an den Dorfrat. Alle Fassungen der Fußzeile und jeder Anlass mit jeder Ware passen ohne Kürzung. Ansehen ändert den Spielstand nicht.
+
+**Messung.** `Tal.Tests --spielleitung-messung 60 112` vergleicht 60 Welten über 112 Tage: Der Dorfrat plant je 28 Tage 2,12 Markttage und 1,53 Händler mit 7,0 Tagen Abstand und 41 % Gedränge, die Spielleitung 1,46 Markttage und 1,75 Händler mit 8,2 Tagen Abstand ohne Gedränge.
+
+Unter Windows ist dieser Stand weder gebaut noch gestartet. Der Linux-Lauf folgt mit der gesammelten Landung.
+
 ### Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0
 
 **Spielstände aus 1.3.0.0.** Drei [Spielstände](../../native/TalTests/Fixtures/Freigaben) wurden mit dem Code der Freigabe 1.3.0.0 gespeichert. In jedem wässert Enno als Aushilfe einen Apfelbaum und hält die Gießkanne, während deine Figur zum Einkochen an den Herd, zum Kompostansatz an den Komposter oder zur Wasserprobe an den Brunnen geht. 1.3.0.0 ließ das zu. Seit 1.4.0.0 lehnte das Laden diese Stände mit „Gießkanne gleichzeitig für dich und das Personal reserviert“ ab, die Wasserprobe war bisher nicht als betroffen bekannt. Jetzt nimmt das Laden den Gang deiner Figur zurück wie ein Abbruch vor dem ersten Handgriff. Die [Kernprobe](../../native/TalTests/ReleaseSaveTests.cs) vergleicht mit den Rohdaten der Datei: Ennos Gießauftrag, die Kasse, das Wasser in Kanne und Brunnen und die Ware bleiben gleich. Die Hofpost meldet „Beim Laden zurückgenommen · Einkochen. Enno hat die Gießkanne. …“ genau einmal, auch nach erneutem Speichern und Laden. Sobald Enno fertig ist, nimmt das Spiel denselben Gang wieder an und erledigt ihn. Ohne die Übernahme scheitert die Probe schon beim Laden. Die Logikprüfung lädt die drei Stände wie alle anderen Testdaten und spielt sie zufällig weiter.
@@ -384,7 +453,7 @@ Der Lauf hat 1265 OK-Zeilen, 28 mehr als die [Sammellandung 2 mit Obstbäumen, S
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freigabestaende
 ```
 
-**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln und Lieferverträge dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
+**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln, Lieferverträge, Steuerpflicht und ein Kreditprofil dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Zum Ausbau gehört ein Bienenstand mit Volk, Durchsicht, Fütterung, Honigernte und Kerzen. Wie im Spiel laufen die Talgeschichte und die Hofpost von Anfang an mit ([Dauerlauf wie im Spiel](#dauerlauf-wie-im-spiel-und-hohe-seitenfenster-über-der-werkzeugleiste)). Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
 
 ```bash
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
@@ -475,6 +544,24 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 ```
 
 Persönliche Abnahme und die Prüfung unter Windows fehlen.
+
+### Weltmarkt-Modul
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/WorldMarketTests.cs) liest sieben gleichwertige Formen einer Eurostat-Antwort im Format JSON-stat 2.0, dünn und dicht besetzt, mit Kennungen als Liste, Schnellschätzung, Monaten als `2026M11` und allen Einheiten, und übernimmt jedes Mal den November 2026 als jüngsten vollständigen Monat. Zwölf fehlerhafte Antworten, darunter falsches Land, falsche Einheit, Teuerung über 50 %, fehlende Teuerung aller Waren und abgeschnittener Text, lehnt sie mit Grund und ohne Ausnahme ab. Der Schalter wirkt nur mit Börse, ein neuer Monat schreibt genau eine Hofpost, das Ausschalten löscht die Lesung. Sechs Zwillingspaare spielen 112 Tage bei gleichem Wetter mit und ohne Modul: Die Kurse verschieben sich je Gruppe um den halben Abstand zur Teuerung aller Waren, Schnittblumen bleiben gleich, die Nachfrage bleibt im Band 0,82 bis 1,18. Jede Ware mit Kurs hat genau eine Gruppe oder steht bewusst ohne Weltmarkt. Zwölf beschädigte Spielstände werden abgelehnt.
+
+**Kasse.** `--weltmarkt-balance 60 168` spielt den einfachen Hof der Balance-Messung in 60 Welten über drei Spieljahre mit Börse, jede Welt ohne Weltmarkt, mit der Novemberlesung und mit ihrem Spiegelbild, und vergleicht die Kasse nach einer Woche, an Tag 28 und am Ende. Das Ergebnis steht in [GAME_BALANCE.md](../../GAME_BALANCE.md) unter „Was ändert das Weltmarkt-Modul?“. Die Messung gehört nicht zum Prüflauf.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/WorldMarketChecks.cs) arbeitet mit einer Ersatzquelle und fester Uhr, ein Abruf ins Netz ist in Proben gesperrt. Sie öffnet den Weltmarkt über den Verweis in der Börse und über die Hofsuche „Inflation“, schaltet ihn ein, prüft Tabelle, Hofpost und den Zwischenspeicher `Weltmarkt.json` ohne Hofdaten, den Abruf von Hand höchstens einmal je Minute, das Verhalten bei Fehlern mit neuem Versuch nach 30 Minuten und das Ausschalten. Alle Texte passen in ihre Flächen, die Bedienregeln gelten für jede Schaltfläche.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weltmarkt-balance 60 168
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-weltmarkt
+```
+
+Der echte Abruf bei Eurostat, die Prüfung unter Windows und die persönliche Abnahme fehlen.
 
 ### Körpersprache der Figuren
 

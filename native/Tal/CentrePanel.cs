@@ -37,6 +37,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von EnterHall
     void WalkShop(Cell goal){  // ↳ Definiert die Aktion WalkShop
         if(!App.Act(V.Order("walk",goal)))return;  // ↳ Beendet den Aufruf, falls !App.Act(V.Order("walk",goal))
+        if(View.Ego)return;  // ↳ In der Ego-Ansicht folgt der Blick dem Weg aus den Augen der Hofperson (BP-100.07).
         View.Track(V.Player);View.Distance=10;View.Pitch=1.03f;View.Yaw=-V.Hall.Turn*Mathf.Pi*.5f;  // ↳ Ruft View.Track mit V.Player auf
     }  // ↳ Ende von WalkShop
     void SelectHall(int tab){  // ↳ Definiert die Aktion SelectHall
@@ -72,8 +73,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else App.Tell("Noch unterwegs. Bei Bedarf den Weg im Arbeitsplan stoppen.");  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von MarketObject
     bool receivingView;  // ↳ Nur ein bewusster Wechsel vom Lieferplan führt in die Lageransicht.
-    void OpenReceiving(){  // ↳ Richtet die Ansicht auf den rückwärtigen Gang, ohne eine Fahrt zu starten.
+    internal void OpenReceiving(){  // ↳ Richtet die Ansicht auf den rückwärtigen Gang, ohne eine Fahrt zu starten.
         App.Open("hall");receivingView=true;View.Centre.Mark(V.Hall,null,"");  // ↳ Die Einkaufsliste bleibt als unbestätigter Entwurf im Katalog.
+        if(View.Ego)return;  // ↳ Die Ego-Ansicht behält Ort und Blick, auch keine halbe Drehung (BP-100.07).
         View.ShelfView(V.Hall.World(46,8));View.Distance=6.1f;View.Pitch=.91f;View.Yaw+=Mathf.Pi;  // ↳ Gegenüber der Trennwand bleiben Annahme und Lager gleichzeitig im Bild.
     }  // ↳ Ende des Kamerawechsels.
     void ReceivingPanel(){  // ↳ Die Anzeige unterscheidet die tatsächlichen Liefervorgänge von der Einräumbewegung.

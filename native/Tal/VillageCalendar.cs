@@ -17,6 +17,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
 
     // Herkunft eines Termins in Worten.
     string EventOrigin(ValleyEventDate e)=>e.By switch{"fest"=>"Jahreszeitenfest zur "+V.ShowName(e.Start),"leitung"=>"Geplant von der Spielleitung",_=>"Geplant vom Dorfrat"};  // ↳ Fest, Spielleitung oder Dorfrat.
+    // BP-088.03 · Ein Termin der KI-Spielleitung nennt in der letzten Zeile ihren Anlass aus dem Verlauf statt des Schmucks.
+    internal string EventNote(ValleyEventDate e)=>e.By=="leitung"&&V.DirectorPlanned(e.Key,e.Start) is {} plan?"Anlass: "+plan.Reason:e.Spec.Look;  // ↳ Ohne Eintrag, etwa nach einer älteren Planung, bleibt der Schmuck.
+    // BP-088.03 · Fußzeile: wer plant und, bei der Spielleitung, was sie morgen früh einträgt.
+    internal string CalendarPlanner(){  // ↳ Eine Zeile über den Rückwegen.
+        if(!V.EventsLed)return $"Es plant der Dorfrat, jeden Morgen für {Valley.EventPlanAhead} Tage später.";  // ↳ Wie bisher.
+        if(!V.DirectorOn||V.DirectorNext is not {} next)return "Es plant die Spielleitung.";  // ↳ Noch ohne Auswahl oder von außen geführt.
+        string who=V.Director is {ByModel:true}?"Das lokale Modell":"Die Spielleitung";  // ↳ Nennt das Modell, wenn es die Kernwahl geändert hat.
+        return next.Key==DirectorOption.None?who+" plant gerade keinen Termin.":  // ↳ Die Ruhe ist auch eine Wahl.
+            $"{who} plant: {Valley.EventSpec(next.Key)!.Name} an Tag {next.Start}";  // ↳ Wahl des Tages, morgen früh im Kalender; das Modell darf sie bis dahin einmal ändern.
+    }  // ↳ Ende von CalendarPlanner
     // Wochentag und Tag, etwa „Fr, Tag 19“.
     static string EventDay(int day)=>$"{dayShort[Valley.Weekday(day)]}, Tag {day}";  // ↳ Wochentag nach derselben Regel wie das Personal.
     // Zeitraum in Worten: „heute“, „morgen“, „in 3 Tagen“.
@@ -60,7 +70,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
                 minute>=e.Spec.Close?"Für heute ist Schluss."+(F.Day<e.End?$" Morgen wieder ab {e.Spec.Open/60} Uhr.":""):  // ↳ Nach dem Ende, mehrtägige Termine nennen den nächsten Tag.
                 $"{(F.Weather=="rain"?"Wegen Regen im Gasthof":e.Spec.Place=="inn"?"Am Gasthof":"Auf dem Dorfplatz")}: {calendarGuests} von {V.Buyers.Count()} Haushalten";  // ↳ Wer gerade da ist.
             T(here,Left,412,Span,15,Green);  // ↳ Laufende Lage beim Termin.
-            T(e.Spec.Look,Left,432,Span,14,Fade);  // ↳ Schmuck und Stände, die man im Dorf sieht.
+            T(EventNote(e),Left,432,Span,14,Fade);  // ↳ Schmuck und Stände, die man im Dorf sieht, oder der Anlass der Spielleitung.
         }else{  // ↳ Heute ist kein Termin.
             T("Heute ist kein Termin im Dorf.",Left,270,Span,19,Ink,false,true);  // ↳ Klare Auskunft.
             Hint("Feste, Markttage und Besuche bringen Gäste von auswärts ins Dorf. Die Haushalte verdienen dann mehr und fragen bestimmte Waren stärker nach.",Left,304,Span,Fade,15,20);  // ↳ Erklärt den Nutzen.
@@ -76,7 +86,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             y+=40;  // ↳ Nächste Zeile.
         }  // ↳ Ende von Schleife über calendarAhead
         if(calendarAhead.Count==0)Hint("In den nächsten zwei Wochen ist nichts geplant.",Left,y,Span,Fade,15,20);  // ↳ Leere Liste.
-        T(V.EventsLed?"Es plant die Spielleitung.":$"Es plant der Dorfrat, jeden Morgen für {Valley.EventPlanAhead} Tage später.",Left,660,Span,14,Fade);  // ↳ Wer die wählbaren Termine plant.
+        T(CalendarPlanner(),Left,660,Span,14,Fade);  // ↳ Wer die wählbaren Termine plant und was als Nächstes kommt.
         LinkButton(Left,676,170,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zu Talbote und Marktbericht.
         LinkButton(Left+177,676,170,34,"Dorfschau",()=>OpenChronicle(4),size:15,control:"Dorfschau",advice:"Jedes Jahreszeitenfest beginnt mit der Dorfschau.");  // ↳ Weg zur Dorfschau in der Hofchronik.
     }  // ↳ Ende von VillageCalendar
