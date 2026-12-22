@@ -15,12 +15,21 @@ public sealed record ContainerSpec(int Ml,decimal Price,bool Bottle);  // ↳ De
 public sealed record CookingSpec(int Count,int Nights,decimal Cost,decimal Price,int Keep,string Color,string Preferred);  // ↳ Definiert den Datensatz CookingSpec
 public sealed record MachineSpec(int Year,int Kw,string Drive,int Capacity,double Rate,int Interval,decimal Price,string Hitch,double Width);  // ↳ Definiert den Datensatz MachineSpec
 public sealed record AttachmentSpec(string Hitch,double Width,int Kw,decimal Price);  // ↳ Definiert den Datensatz AttachmentSpec
+// Handelssorte mit festen Erbanlagen (BP-036.04): Stufen 1 bis 5 wie in der Saatgutbank, F1-Hybride oder samenfest.
+// Basis nennt den Beleg einer abweichenden Stufe und bleibt leer, wenn alle Stufen in der Mitte liegen.
+public sealed record SeedSpec(int Yield,int Taste,int Pace,int Hardiness,bool Hybrid,string Basis);  // ↳ Ertrag, Geschmack, Wuchstempo und Widerstandskraft in der Reihenfolge der Merkmale.
+// Eine kaufbare Sorte mit der Beetkultur ihrer einzigen Pflanzenkennung.
+public sealed record TradeVariety(string Id,string Name,string Crop,SeedSpec Spec)  // ↳ Verbindet Kartenkennung, Sortenname und Grundkultur.
+{  // ↳ Beginn von TradeVariety
+    public int[] Levels=>[Spec.Yield,Spec.Taste,Spec.Pace,Spec.Hardiness];  // ↳ Liefert die vier Stufen in der Reihenfolge von Trait.
+}  // ↳ Ende von TradeVariety
 public sealed record ContentCard(string Id,string Name,string Section,string[] Links,string Source,string Description,  // ↳ Definiert den Datensatz ContentCard
     OrchardSpec? Orchard=null,ContainerSpec? Container=null,CookingSpec? Cooking=null,  // ↳ Übernimmt Orchard vom Typ OrchardSpec?
     MachineSpec? Machine=null,AttachmentSpec? Attachment=null,CoolingSpec? Cooling=null,CompostSpec? Recycling=null)  // ↳ Übernimmt Machine vom Typ MachineSpec?
 {  // ↳ Beginn von ContentCard
     public ImplementSpec? Implement {get;init;}  // ↳ Definiert die Eigenschaft Implement vom Typ ImplementSpec?
     public BuildingPack? Component {get;init;}  // ↳ Definiert die Eigenschaft Component vom Typ BuildingPack?
+    public SeedSpec? Seed {get;init;}  // ↳ Feste Erbanlagen einer kaufbaren Handelssorte (BP-036.04).
     public SieveSpec? Sieve {get;init;}  // ↳ Durchwurfsieb über der Schubkarre, nur werk.sieb (BP-048.05)
     public WormSpec? Worms {get;init;}  // ↳ Wurmkiste am Komposter, nur modul.wurm (BP-048.03)
     public string Category {get;internal set;}="";  // ↳ Definiert die Eigenschaft Category vom Typ string
@@ -44,6 +53,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         "Simulationslogik integriert","Grafisch umgesetzt","Spielerisch nutzbar","Getestet","Ausbalanciert","Freigegeben"];  // ↳ Ergänzt das Feld Stages
     public readonly Dictionary<string,ContentGroup> Groups=[];  // ↳ Initialisiert Groups mit []
     public readonly Dictionary<string,ContentCard> Cards=[],Varieties=[],Packaging=[],Recipes=[];  // ↳ Legt Cards, Varieties, Packaging, Recipes vom Typ Dictionary<string,ContentCard> an
+    public readonly Dictionary<string,TradeVariety> TradeVarieties=[];  // ↳ Kaufbare Saatgutsorten nach Kartenkennung (BP-036.04).
     public readonly Dictionary<string,string> Sources=[];  // ↳ Initialisiert Sources mit []
     internal BuildBook Construction {get;private set;}=null!;  // ↳ Definiert die Eigenschaft Construction vom Typ BuildBook
     readonly Dictionary<string,List<string>> related=[];  // ↳ Initialisiert related mit []
@@ -186,7 +196,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
     void Configure(ContentGroup g,ContentCard e){  // ↳ Definiert die Aktion Configure
         bool Hue(string s)=>Regex.IsMatch(s,"^[a-f0-9]{6}$");  // ↳ Definiert die lokale Funktion Hue
         bool Port(string t)=>t is "Kat1" or "Kat2" or "Pritsche";  // ↳ Definiert die lokale Funktion Port
-        Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement,e.Sieve,e.Worms}.Count(p=>p!=null)<=1,e.Id);  // ↳ Höchstens ein Spielprofil je Karte, auch für Sieb und Wurmkiste.
+        Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement,e.Sieve,e.Worms,e.Seed}.Count(p=>p!=null)<=1,e.Id);  // ↳ Höchstens ein Spielprofil je Karte, auch für Sieb, Wurmkiste und Handelssorte.
         if(e.Implement is {} tool){  // ↳ Führt den Zweig aus, wenn e.Implement is {} tool
             Check(g.Id=="werk"&&Price(tool.Price)&&tool.Grams is >0 and <7000&&tool.Millilitres is >0 and <10000&&  // ↳ Prüft g.Id=="werk"&&Price(tool.Price…
                 tool.Percent is >0 and <=75&&tool.Action is "hoe" or "pick" or "sow" or "weed" or "harvest" or "feed" or "plant" or "mount" or "water" or "prune"  // ↳ Bisherige Handgriffe.
@@ -198,6 +208,18 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             Check(g.Id is "stoff" or "netz" or "modul"&&part.Valid,"Fachmarktgebinde "+e.Id);  // ↳ Prüft g.Id is "stoff" or "netz" or…
             Live(e,"Baustelle · "+part.Label);  // ↳ Ruft Live auf
         }  // ↳ Ende von Bedingung e.Component is {} part
+        if(e.Seed is {} seed){  // ↳ Handelssorte mit festen Erbanlagen (BP-036.04).
+            // Nur eine Sorte mit genau einem Verweis auf die Pflanze einer Beetkultur wird kaufbar. Ersatzsaat über
+            // eine verwandte Art gibt es nicht (BP-036.02). Samenfeste Sorten sind reinerbig und kennen nur die Stufen 1, 3 und 5.
+            string plant=e.Links.Length==1?e.Links[0]:"";  // ↳ Die Sorte verweist ausschließlich auf ihre Pflanze.
+            string crop=Valley.Atlas.ByName.TryGetValue(plant,out var profile)&&profile.Ref==plant&&Valley.Content.Crop(profile.Key)?profile.Key:"";  // ↳ Nur Pflanzen mit eigenem Saatprofil im Fachmarkt.
+            int[] levels=[seed.Yield,seed.Taste,seed.Pace,seed.Hardiness];  // ↳ Stufen in der Reihenfolge der Merkmale.
+            Check(g.Id=="sort"&&crop!=""&&levels.All(x=>x is >=1 and <=5)&&seed.Hybrid==e.Name.EndsWith(" F1",StringComparison.Ordinal)&&  // ↳ F1 im Namen kennzeichnet genau die Hybriden.
+                (seed.Hybrid||levels.All(x=>x%2==1))&&(seed.Basis!="")==levels.Any(x=>x!=3)&&seed.Basis.Length<=120&&  // ↳ Jede Abweichung von der Mitte braucht einen Beleg.
+                TradeVarieties.TryAdd(e.Id,new(e.Id,e.Name,crop,seed)),e.Id);  // ↳ Jede Sorte erscheint genau einmal.
+            e.Dependencies=[plant];  // ↳ Die Saat gehört zur Grundkultur der verknüpften Pflanze.
+            Live(e,"PlantBook · "+crop,Candidate==null?"native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat "+e.Name:"");  // ↳ Spielbar mit dem Bild der Grundkultur. Nur eingebettete Daten tragen den Testbeleg.
+        }  // ↳ Ende der Handelssorte.
         if(e.Recycling is {} bin){  // ↳ Führt den Zweig aus, wenn e.Recycling is {} bin
             Check(e.Id=="mittel.kompost"&&Price(bin.Price)&&bin.Portions is >=2 and <=8&&bin.Capacity>=bin.Portions&&  // ↳ Prüft e.Id=="mittel.kompost"&&Price…
                 bin.Capacity<=32&&bin.Water is >=1 and <=8&&bin.Maturity is >=2 and <=28&&  // ↳ Verknüpft die Teilausdrücke mit <=

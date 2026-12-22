@@ -53,30 +53,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(save.SequenceEqual(ValleyStore.Encode(V)),"Standortansicht ändert den Hof");  // ↳ Verlangt einen unveränderten Spielstand.
         GD.Print("OK MESSHILFEN · zwei Beete, Bodenfeuchte, Bodentemperatur, Regen, Standortwechsel, kein Boden-pH aus Gießwasser, Spielstand unverändert");  // ↳ Meldet die überprüften Bedienwege.
     }  // ↳ Ende der Standortprobe.
-    IEnumerable<int> BaseSeedChecks(){  // ↳ Prüft den Weg von zwei Sortenkarten in den Fachmarkt und die Abgrenzung zur reinen Katalogsorte.
+    IEnumerable<int> BaseSeedChecks(){  // ↳ Prüft den Weg einer Sortenkarte zu ihrer Handelssorte im Fachmarkt und die Abgrenzung zur reinen Katalogsorte (BP-036.04).
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Isoliert die Einkaufsprobe vom übrigen Hofatlas.
-        Must(V.SaveBasket([new("tomato",3),new("radish",2)]).Ok,"Gespeicherte Einkaufsliste");  // ↳ Bereitet die Zielkultur und einen weiteren Artikel mit abweichenden Mengen vor.
+        Must(V.SaveBasket([new("tomato",3),new("radish",2)]).Ok,"Gespeicherte Einkaufsliste");  // ↳ Bereitet die Grundkultur und einen weiteren Artikel mit abweichenden Mengen vor.
         Open("shop");yield return 0;  // ↳ Pausiert den Hof vor dem Vergleich.
         byte[] before=ValleyStore.Encode(V);  // ↳ Schützt unter anderem Geld, Saatvorrat und gespeicherte Liste.
-        foreach(int count in new[]{3,5}){  // ↳ Prüft die gespeicherte und anschließend eine noch ungespeicherte Menge.
+        foreach(int count in new[]{1,5}){  // ↳ Prüft die Sorte zuerst ohne Listeneintrag, danach mit einer noch ungespeicherten Menge.
             Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet die Sorten aus dem Handel.
             var search=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet die echte Sortensuche.
             search.Text="sort.delikett";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht eine Zuckererbse ohne eigenes Anbauprofil.
             Hit("Eintrag sort.delikett");yield return 0;  // ↳ Wählt die Sorte ausdrücklich aus.
-            Must(!Ui.Shows("Grundkultur im Fachmarkt")&&Ui.HasAction("Pflanze im Buch ansehen"),"Delikett ohne Erbsenersatz");  // ↳ Verhindert den Verkauf verwandter Erbsen.
+            Must(!Ui.Shows("Sorte im Fachmarkt")&&!Ui.Shows("Grundkultur im Fachmarkt")&&Ui.HasAction("Pflanze im Buch ansehen"),"Delikett ohne Erbsenersatz");  // ↳ Verhindert den Verkauf verwandter Erbsen.
             search.Text="sort.harzfeuerf1";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht die Tomatensorte über ihre Kennung.
             Hit("Eintrag sort.harzfeuerf1");yield return 0;yield return 0;  // ↳ Öffnet den Sorteneintrag.
-            Must(!Ui.Shows("Sorte planen")&&Ui.HasAction("Pflanze im Buch ansehen"),"Keine Sortenfreigabe");  // ↳ Verlangt den bisherigen Weg zum Pflanzenbuch.
-            if(count==3)Shot("atlas-grundkultur");  // ↳ Ermöglicht die Sichtprüfung beider Schaltflächen.
-            Hit("Grundkultur im Fachmarkt");yield return 0;yield return 0;  // ↳ Öffnet den Artikel ohne Kauf oder Mengenänderung.
-            Must(Panel=="shop"&&Ui.HasAction("Nutzung tomato")&&Ui.SeedOfferMatches("tomato",new("tomato",count),new("radish",2))&&  // ↳ Prüft die aktive Tomatensaat und beide Listenpositionen.
-                Ui.Widget<HSlider>("retail.count").Value==count&&before.SequenceEqual(ValleyStore.Encode(V)),"Grundkultur mit unveränderter Einkaufsliste und Kasse");  // ↳ Prüft die übernommene Stückzahl und den gesamten Spielstand.
-            if(count==3){  // ↳ Erzeugt beim ersten Besuch eine Änderung, ohne die Liste zu speichern.
+            Must(!Ui.Shows("Sorte planen")&&!Ui.Shows("Grundkultur im Fachmarkt")&&Ui.HasAction("Pflanze im Buch ansehen")&&Ui.HasAction("Sorte im Fachmarkt"),"Handelssorte statt Grundkultur");  // ↳ Die Karte führt zur eigenen Saat der Sorte.
+            if(count==1)Shot("atlas-handelssorte");  // ↳ Ermöglicht die Sichtprüfung beider Schaltflächen.
+            Hit("Sorte im Fachmarkt");yield return 0;yield return 0;  // ↳ Öffnet den Artikel ohne Kauf oder Mengenänderung.
+            BasketLine[] lines=count==1?[new("tomato",3),new("radish",2)]:[new("tomato",3),new("radish",2),new("sort.harzfeuerf1",5)];  // ↳ Der zweite Durchgang trägt die Sorte im Entwurf.
+            Must(Panel=="shop"&&Ui.HasAction("Nutzung sort.harzfeuerf1")&&Ui.SeedOfferMatches("sort.harzfeuerf1",lines)&&  // ↳ Prüft den Artikel der Sorte und alle Listenpositionen.
+                Ui.Widget<HSlider>("retail.count").Value==count&&before.SequenceEqual(ValleyStore.Encode(V)),"Handelssorte mit unveränderter Einkaufsliste und Kasse");  // ↳ Prüft die übernommene Stückzahl und den gesamten Spielstand.
+            if(count==1){  // ↳ Erzeugt beim ersten Besuch eine Änderung, ohne die Liste zu speichern.
                 Ui.Widget<HSlider>("retail.count").Value=5;yield return 0;Hit("Auf die Liste");yield return 0;  // ↳ Ändert nur den Einkaufsentwurf.
                 Hit("Handel & Vorräte");yield return 0;  // ↳ Geht vom Fachmarkt direkt zurück zum Handel.
             }  // ↳ Ende der Vorbereitung des zweiten Durchgangs.
         }  // ↳ Ende beider Einkaufsproben.
-        GD.Print("OK GRUNDKULTUR 3D · Harzfeuer F1 öffnet Tomatensaat, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
+        GD.Print("OK SORTENKARTE 3D · Harzfeuer F1 öffnet die eigene Sorte im Fachmarkt, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
     }  // ↳ Ende der Sortenprobe.
     IEnumerable<int> ResourceChecks(){  // ↳ Ruft für jede vollständig integrierte Karte die belegte Aktion am geladenen Hof auf.
         phase="Hofatlas und Integration";  // ↳ Ordnet auch einen fehlenden Treffer der richtigen Probe zu.
@@ -231,6 +232,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ResourceChecks())yield return frame;  // ↳ Prüft die erreichbaren Karten erst nach dem Schutz des Testhofs.
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
         foreach(var frame in PotChecks())yield return frame;  // ↳ Prüft die Wege der Kübelkarten.
+        foreach(var frame in TradeSeedChecks())yield return frame;  // ↳ Prüft Saatgutbank und Kulturwahl mit gelieferten Handelssorten.
         foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.
         phase="Hofatlas";  // ↳ Setzt phase auf "Hofatlas"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
