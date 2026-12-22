@@ -30,7 +30,7 @@ public static class RivalTests  // ↳ Bündelt die Proben der Nachbarhöfe am M
         Broken();  // ↳ Beschädigte Kassen.
         Console.WriteLine($"OK NACHBARHÖFE AM MARKT · Valley.Create unverändert ohne Betriebe · neuer Hof: {planted} von 3 Betrieben säen am ersten Morgen nach der Kernregel, Saatgut aus eigener Kasse, Hofkasse, Wetter und Zufallsfolge unberührt · "+  // ↳ Gründung.
             $"{Seeds.Length} Welten je 120 Tage: {deliveries} Lieferungen mit {units} Stück erhöhen das Marktangebot, {stored} Partien zurückgehalten, nur Saisonkulturen des eigenen Sortiments, {idle} Betriebstage ohne lohnende Kultur, Kassen nie negativ · "+  // ↳ Saison und Markt.
-            $"{dodge} · Premiumgärtnerei lagert bei überfülltem Markt · Anhalten und Zulassen ab morgen früh, unter Bloom World plant der Tagesentscheid · {rejected} beschädigte Spielstände abgelehnt");  // ↳ Schalter und Ladeprüfung.
+            $"{dodge} · Premiumgärtnerei lagert bei überfülltem Markt · Anhalten und Zulassen ab morgen früh, ältere Spielstände mit Börse beginnen angehalten, unter Bloom World plant der Tagesentscheid · {rejected} beschädigte Spielstände abgelehnt");  // ↳ Schalter und Ladeprüfung.
     }  // ↳ Ende von Run
 
     // Valley.Create bleibt ohne Betriebe, ein neuer Hof bekommt sie am ersten Morgen.
@@ -130,6 +130,8 @@ public static class RivalTests  // ↳ Bündelt die Proben der Nachbarhöfe am M
         Check(v.SetRivals(true).Ok&&v.RivalsOn,"Zulassen");  // ↳ Wieder am Markt.
         Check(v.RivalArrivals().All(a=>a.Day>v.F.Day),"Überfällige Partien frühestens morgen");  // ↳ Nach der Pause.
         Check(v.Finish().Ok&&v.Neighbours.Any(f=>f.Deliveries>0||f.Answer!=null),"Nach dem Zulassen wird angeboten");  // ↳ Die Partien kommen an den Markt.
+        var older=Valley.NewFarm(9331);older.S.Tape!.Rivals=false;older=Reload(older);  // ↳ Spielstand mit Börse aus der Zeit vor den Nachbarhöfen, das Feld fehlt in der Datei.
+        Check(!older.RivalsOn&&older.Finish().Ok&&older.Neighbours.Count==0&&older.SetRivals(true).Ok&&older.Finish().Ok&&older.Neighbours.Count==3,"Älterer Spielstand mit Börse beginnt angehalten und lässt sich zulassen");  // ↳ Keine Überraschung beim Laden.
         var paused=Valley.NewFarm(9331);Check(paused.SetMarketCourses(false).Ok&&!paused.RivalsOn&&paused.Finish().Ok&&paused.Neighbours.Count==0,"Angehaltene Börse ohne Nachbarhöfe");  // ↳ Die Konkurrenz gehört zur Börse.
         var world=Valley.NewFarm(9331);Check(world.ConfigureMind("world",new(Assistance.Autonomous)).Ok&&!world.RivalRule&&world.NeighboursAct,"Bloom World führt");  // ↳ Tagesentscheid statt Kernregel.
         Check(world.Finish().Ok&&world.Neighbours.Count(f=>f.Plan!=null)==1,"Unter Bloom World plant der Tagesentscheid einen Betrieb je Morgen");  // ↳ Wie in BP-086.01.

@@ -51,7 +51,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Nachbarhöfe am M
         Hint("Hof Lindenau, Gärtnerei Sonnenhang und Bachwiesenhof säen nach Jahreszeit und Marktpreis, zahlen Saatgut aus eigener Kasse und bieten ihre Ernte am Regionalmarkt an. "+  // ↳ Was die Betriebe tun.
             "Jede Lieferung senkt dort den Preis ihrer Ware wie eigene Verkäufe.",Left,270,Span,Ink,16,21);  // ↳ Wirkung auf den Spieler.
         if(V.NeighboursAct)Hint("Am ersten Morgen säen die drei Betriebe ihre erste Saisonkultur. Ihre Ernte kommt nach einigen Tagen an den Markt.",Left,470,Span,Fade,15,19);  // ↳ Gründungstag.
-        else if(V.Tape==null)Hint("Neue Höfe beginnen mit Börse und Nachbarhöfen. Unter Bereiche → Bloom World im Modus Täglich automatisch wirtschaften die Betriebe auch ohne Börse.",Left,470,Span,Fade,15,19);  // ↳ Weg für ältere Höfe.
+        else if(V.Tape==null)Hint("Mit der Börse kommen die Nachbarhöfe an den Markt. Schalte sie im Fenster Börse im Tal ein. Im Modus Täglich automatisch von Bloom World wirtschaften die Betriebe auch ohne Börse.",Left,470,Span,Fade,15,19);  // ↳ Wege für ältere Höfe.
         else if(V.Tape.Paused)Hint("Die Nachbarhöfe ruhen mit der Börse. Felder, Lager und Kassen bleiben erhalten, bis die Börse wieder läuft.",Left,470,Span,Fade,15,19);  // ↳ Schalter in der Börse.
         else if(V.Tape.Rivals)Hint("Mit festen Preisen gibt es keinen Regionalmarkt, an dem die Nachbarhöfe anbieten könnten.",Left,470,Span,Fade,15,19);  // ↳ Feste Preise.
         else{  // ↳ Angehalten, zulassen möglich.
