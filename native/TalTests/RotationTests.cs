@@ -176,5 +176,29 @@ public static class RotationTests  // ↳ Bündelt die Proben der Kohlpause.
             $"Güte {Valley.Content.Quality[with]} statt {Valley.Content.Quality[without]}, Ursache Kohlpause · "+  // ↳ BP-040.04, Abzug und Ursachen-Seite.
             $"Ölrettich verschiebt den Beginn um {catchDay-kohl} Tage, Phacelia lässt die Pause laufen, Entfernen räumt wie Ernte · "+  // ↳ BP-040.05.
             $"Pausenende nach einem Spieljahr, fünfmal Laden, {spoiled} falsche Speicherstände abgelehnt");  // ↳ Speicherstand und Gegenproben.
+        Rework();  // ↳ Danach Teilen und Zusammenlegen eines Beets mit Kohlpause (BP-040.06).
     }  // ↳ Ende von Run
+    // BP-040.04, 040.06 · Teilen und Zusammenlegen. Romanesco wächst nur auf einer abgeteilten Fläche. Nach dem
+    // Zusammenlegen steht diese Fläche im ganzen Beet, darum gilt ihre Pause für das ganze Beet. Teilen gibt sie an beide Teile weiter.
+    static void Rework()  // ↳ Prüft die Kohlpause beim Umbau eines Beets.
+    {  // ↳ Beginn von Rework
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=3000;v.SetDryRule(0);var g=v.Game;  // ↳ Kurze Jahreszeiten, genug Geld, keine Trockenperioden.
+        var plot=Dig(v,1)[0];int main=Bed(v,plot).Id;var before=v.F.Tiles.Select(t=>t.Id).ToHashSet();  // ↳ Ein Beet, das gleich geteilt wird.
+        Check(v.SplitBed(main,false,1).Ok,"Beet geteilt");  // ↳ Zwei Teilflächen, die zweite mit neuer Kennung.
+        var part=v.By(v.F.Tiles.Single(t=>!before.Contains(t.Id)).Id)!.At;  // ↳ Stelle der abgeteilten Fläche.
+        Sow(v,part,"romanesco");Clear(v,part);int cleared=v.F.Day;  // ↳ Romanesco nur auf der abgeteilten Fläche, bis zur Räumung.
+        Check(Bed(v,part).CruciferDay==cleared&&v.F.Find(main)!.CruciferDay==0,"Pause nur auf der Teilfläche");  // ↳ Auf dem Hauptteil stand kein Kohl.
+        Days(v,2);  // ↳ Zwei Tage bis zum Umbau.
+        var joined=v.JoinBed(main);var whole=v.F.Find(main)!;int left=g.PauseLeft(whole);  // ↳ Zusammenlegen unter der ursprünglichen Nummer.
+        Check(joined.Ok&&v.F.Find(Bed(v,part).Id)==whole&&whole.CruciferDay==cleared&&left==g.CabbageYear-2&&  // ↳ Der späteste Räumungstag gilt für das ganze Beet.
+            joined.Message.EndsWith($"Kohlpause noch {Game.PauseDays(left)}.",StringComparison.Ordinal),"Zusammenlegen behält die Kohlpause · "+joined.Message);  // ↳ Die Meldung nennt die Resttage.
+        string advice=g.Advice(whole,"broccoli",0);  // ↳ Hinweis vor einer Kohlsaat auf dem ganzen Beet.
+        Check(advice.StartsWith($"Kohlpause noch {Game.PauseDays(left)}",StringComparison.Ordinal),"Hinweis nach dem Zusammenlegen · "+advice);  // ↳ Dieselbe Warnung wie auf jedem Beet mit Pause.
+        v=Reload(v);g=v.Game;var halves=v.F.Tiles.Select(t=>t.Id).ToHashSet();  // ↳ Speicherstand nach dem Zusammenlegen.
+        Check(v.SplitBed(main,true,1).Ok&&v.F.Tiles.Count==halves.Count+1&&v.F.Tiles.Where(t=>t.Id==main||!halves.Contains(t.Id)).All(t=>t.CruciferDay==cleared&&g.PauseLeft(t)==left),  // ↳ Beide neuen Teile tragen die Pause.
+            "Teilen gibt die Pause an beide Teile weiter");  // ↳ Quer zur ersten Teilung.
+        v=Reload(v);  // ↳ Speicherstand nach dem zweiten Teilen.
+        Console.WriteLine($"OK KOHLPAUSE BEIM BEETUMBAU · Romanesco auf einer abgeteilten Fläche, nach dem Zusammenlegen gilt die Pause im ganzen Beet, Meldung „Kohlpause noch {Game.PauseDays(left)}“ · "+  // ↳ Meldet das Ergebnis.
+            "erneutes Teilen gibt sie an beide Teile weiter · Laden");  // ↳ Speicherstände nach beiden Schritten.
+    }  // ↳ Ende von Rework
 }  // ↳ Ende von RotationTests
