@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...50d1aaecd49e177a9093b2cef045e9998fcdc42323b675f60f86f46c074b65e3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f21cf2ba36fb02aa694d4c05ae91750a6f1838fd1a89664ad011ee08149cd9cc) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5fd9bed686c87c2aa5c467d15ab50eda5cc74aa27aa0fe30bbc745e26763ce12) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d1e47bd2955be6ec2d65d294e154b421ee53e4502177d87765aa5f67416255e1) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 573 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11991 |
+| Roslyn-Einträge | 4231 | 11997 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 954, neu 7892, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 954, neu 7898, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1171 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2008 | 140 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2010 | 140 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,7 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
-- [Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0](https://github.com/themakina/Bloom-Prosper/blob/f21cf2ba36fb02aa694d4c05ae91750a6f1838fd1a89664ad011ee08149cd9cc/docs/Weitental2/Tests31/Dauerlauf-Linux.txt) · [Spielcode 50d1aaecd49e](https://github.com/themakina/Bloom-Prosper/commit/50d1aaecd49e177a9093b2cef045e9998fcdc42323b675f60f86f46c074b65e3). Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag ohne Befund P0 bis P2. Drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft laden wieder, der Gang ist zurückgenommen, Gießauftrag, Kasse, Wasser und Ware sind unverändert, die Hofpost meldet es einmal. Ohne die Übernahme scheitert das Laden. Ein Hof über zehn Spieljahre ließ sich im zehnten Jahr nicht mehr speichern, weil die Erfahrung einer Aushilfe über Stufe 3 ohne Grenze wuchs. Sie bleibt jetzt bei 1.000 je Fach, die Probe scheitert ohne diese Grenze. In Entwicklung auf main, Linux ohne Bildausgabe, Windows offen.
+- [Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0](https://github.com/themakina/Bloom-Prosper/blob/d1e47bd2955be6ec2d65d294e154b421ee53e4502177d87765aa5f67416255e1/docs/Weitental2/Tests31/Dauerlauf-Ortsklima-Linux.txt) · [Spielcode 5fd9bed686c8](https://github.com/themakina/Bloom-Prosper/commit/5fd9bed686c87c2aa5c467d15ab50eda5cc74aa27aa0fe30bbc745e26763ce12). Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag ohne Befund P0 bis P2. Drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft laden wieder, der Gang ist zurückgenommen, Gießauftrag, Kasse, Wasser und Ware sind unverändert, die Hofpost meldet es einmal. Ohne die Übernahme scheitert das Laden. Ein Hof über zehn Spieljahre ließ sich im zehnten Jahr nicht mehr speichern, weil die Erfahrung einer Aushilfe über Stufe 3 ohne Grenze wuchs. Sie bleibt jetzt bei 1.000 je Fach, die Probe scheitert ohne diese Grenze. Nach einer Ernte rechnet das Ortsklima des Nachbarbeets sofort und nach dem Laden gleich mit der neuen Wuchshöhe, die Probe scheitert ohne die Korrektur. In Entwicklung auf main, Linux ohne Bildausgabe, Windows offen.
 
 - **Freigabe 1.6.0.0** · [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a/docs/Weitental2/Tests31/Freigabe-1.6-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50696667052). Der Freigabelauf belegt den Stand nach der Sammellandung mit der Versionsnummer 1.6.0.0 mit 1202 Erfolgsmeldungen. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
 

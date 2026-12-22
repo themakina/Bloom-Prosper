@@ -2,10 +2,10 @@
 
 ## Dauerlauf über mehrere Spieljahre und Spielstände aus 1.3.0.0
 
-[Spielcode 50d1aaecd49e](https://github.com/themakina/Bloom-Prosper/commit/50d1aaecd49e177a9093b2cef045e9998fcdc42323b675f60f86f46c074b65e3) · [Prüfstand f21cf2ba36fb](https://github.com/themakina/Bloom-Prosper/commit/f21cf2ba36fb02aa694d4c05ae91750a6f1838fd1a89664ad011ee08149cd9cc) · [Vollständiger Prüflauf unter Linux](Tests31/Dauerlauf-Linux.txt)
+[Spielcode 5fd9bed686c8](https://github.com/themakina/Bloom-Prosper/commit/5fd9bed686c87c2aa5c467d15ab50eda5cc74aa27aa0fe30bbc745e26763ce12) · [Prüfstand d1e47bd2955b](https://github.com/themakina/Bloom-Prosper/commit/d1e47bd2955be6ec2d65d294e154b421ee53e4502177d87765aa5f67416255e1) · [Vollständiger Prüflauf unter Linux](Tests31/Dauerlauf-Ortsklima-Linux.txt)
 
 ```bash
-bash native/Tools/einzelnachweis.sh . Dauerlauf-Linux.txt 'Dauerlauf eines wachsenden Hofs über ein Spieljahr, Erfahrungsgrenze des Personals und Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft unter Linux. Windows und persönliche Abnahme offen.'
+bash native/Tools/einzelnachweis.sh . Dauerlauf-Ortsklima-Linux.txt 'Dauerlauf eines wachsenden Hofs über ein Spieljahr, Erfahrungsgrenze des Personals, Ortsklima nach einer Ernte und Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft unter Linux. Windows und persönliche Abnahme offen.'
 ```
 
 In Entwicklung auf main nach 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe, die Pflichtmeldungen des Pakettests und alle Hilfeziele. Windows und die persönliche Abnahme stehen aus.
@@ -29,12 +29,20 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 101 3 4
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --erfahrungsgrenze
 ```
 
-**Längere Läufe.** Mit dem Spielcode von 1.6.0.0 blieben drei Höfe über je sechs Spieljahre (Startwerte 101, 8020 und 15939, 964 Speicherstände, zusammen knapp acht Minuten) ohne Befund der Klassen P0 bis P2, ebenso drei Höfe über je vier Spieljahre mit zwölf Zufallsgriffen je Tag (Startwerte 500, 8419 und 16338, 617 Speicherstände). Der Hof 900 über zehn Spieljahre mit sechs Zufallsgriffen je Tag ließ sich an Tag 549 nicht mehr speichern, das ist der Fehler bei der Erfahrung. Mit der Korrektur spielt derselbe Hof alle zehn Jahre ohne Befund: 2141 Ernten, 3832 Stück verkauft, 29 Einstellungen, 80 Schichten, 523 Speicherstände, Rang 5, rund sechs Minuten. Ein Hof über zwanzig Spieljahre (Startwert 77) blieb mit der Korrektur ebenfalls ohne Befund: 5215 Ernten, 10046 Stück verkauft, 101 Beete und Häuser, 875 Speicherstände, rund elf Minuten.
+**Ortsklima nach einer Ernte.** Zwei Höfe über zehn und fünfzehn Spieljahre mit zwölf und acht Zufallsgriffen je Tag meldeten nach einzelnen Speicherständen „Spielverlauf nach Laden abweichend“: Die Kältestunden der Obstbäume und die Wassertemperatur im Teich liefen nach dem Laden um wenige Zehntel anders weiter als im laufenden Hof. Ursache war das Gitter des Ortsklimas. Es merkt sich die Wuchshöhe jedes Beets und entstand nur bei neuen Bauten, am Tageswechsel und nach Lockern, Auslichten, Roden und Mähen neu. Nach einer Ernte, einer Aussaat oder dem Räumen eines Beets rechneten Schatten und Windschutz im laufenden Hof bis Mitternacht mit der alten Höhe, ein geladener Spielstand dagegen schon mit der neuen. Das betrifft alle Freigaben bis 1.6.0.0. Jetzt entsteht das Gitter nach jeder Arbeit neu, die Kultur oder Alter eines Beets ändert, ebenso wenn ein Beet nachts eingeht. Die [Probe](../../native/TalTests/LogicYears.cs) erntet reife Sonnenblumen neben einem Spinatbeet: Das Nachbarbeet bekommt danach sofort 12,6 statt 11,2 Sonnenstunden, im laufenden wie im geladenen Hof, und beide rechnen bis zum nächsten Morgen gleich weiter. Ohne die Korrektur bleibt der laufende Hof bei 11,2 Sonnenstunden. Dieselben Läufe meldeten außerdem „Baum gießen“ als Abweichung zwischen Vorschau und Ausführung. Das lag am Dauerlauf selbst, der die Vorschau vor einem ersten Handgriff mit der Ausführung nach diesem Griff verglich, als die Wurzeln nach Regen schon feucht waren. Er vergleicht jetzt die Vorschau unmittelbar vor jeder Ausführung und nennt bei einer Ablehnung die Begründung.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --ortsklima
+```
+
+**Längere Läufe.** Mit dem Spielcode von 1.6.0.0 blieben drei Höfe über je sechs Spieljahre (Startwerte 101, 8020 und 15939, 964 Speicherstände, zusammen knapp acht Minuten) ohne Befund der Klassen P0 bis P2, ebenso drei Höfe über je vier Spieljahre mit zwölf Zufallsgriffen je Tag (Startwerte 500, 8419 und 16338, 617 Speicherstände). Der Hof 900 über zehn Spieljahre mit sechs Zufallsgriffen je Tag ließ sich an Tag 549 nicht mehr speichern, das ist der Fehler bei der Erfahrung. Mit der Korrektur spielt derselbe Hof alle zehn Jahre ohne Befund: 2141 Ernten, 3832 Stück verkauft, 29 Einstellungen, 80 Schichten, 523 Speicherstände, Rang 5, rund sechs Minuten. Ein Hof über zwanzig Spieljahre (Startwert 77) blieb mit der Korrektur ebenfalls ohne Befund: 5215 Ernten, 10046 Stück verkauft, 101 Beete und Häuser, 875 Speicherstände, rund elf Minuten. Mit der Korrektur des Ortsklimas spielen Hof 3000 über zehn Spieljahre mit zwölf Zufallsgriffen je Tag (481 Speicherstände, 2155 Ernten, rund sechseinhalb Minuten) und Hof 5000 über fünfzehn Spieljahre mit acht Zufallsgriffen je Tag (633 Speicherstände, 3544 Ernten, rund siebeneinhalb Minuten) ohne Befund, ebenso die Höfe 101, 8020 und 15939 über je acht Spieljahre mit sechs Zufallsgriffen je Tag auf dem Stand nach der Sammellandung 2. Ohne die Korrektur meldeten Hof 3000 zwei, Hof 5000 drei und Hof 8020 drei Abweichungen nach dem Laden.
 
 ```bash
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 500 3 12
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 10 900 1 6
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 20 77 1 6
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 10 3000 1 12
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 15 5000 1 8
 ```
 
 ## Freigabelauf für 1.6.0.0

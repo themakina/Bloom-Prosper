@@ -1872,12 +1872,20 @@
       "supplement": [
         "Freigabe-1.6-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "50d1aaecd49e177a9093b2cef045e9998fcdc42323b675f60f86f46c074b65e3",
+      "results": "f21cf2ba36fb02aa694d4c05ae91750a6f1838fd1a89664ad011ee08149cd9cc",
+      "supplement": [
+        "Dauerlauf-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "50d1aaecd49e177a9093b2cef045e9998fcdc42323b675f60f86f46c074b65e3",
-  "results": "f21cf2ba36fb02aa694d4c05ae91750a6f1838fd1a89664ad011ee08149cd9cc",
+  "code": "5fd9bed686c87c2aa5c467d15ab50eda5cc74aa27aa0fe30bbc745e26763ce12",
+  "results": "d1e47bd2955be6ec2d65d294e154b421ee53e4502177d87765aa5f67416255e1",
   "supplement": [
-    "Dauerlauf-Linux.txt"
+    "Dauerlauf-Ortsklima-Linux.txt"
   ]
 }
