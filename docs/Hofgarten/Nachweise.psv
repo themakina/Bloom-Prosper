@@ -595,6 +595,7 @@ lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜB
 
 erntekalender31|TalCore/FarmOverview.cs|Tal/HarvestCalendarChecks.cs|Erntekalender|OK ERNTEPLAN ·|HarvestCalendarChecks
 betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEBSREGELN ·|Run
+regelabend|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK REGELABEND ·|Evening
 betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
 ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·|Run
 ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks
