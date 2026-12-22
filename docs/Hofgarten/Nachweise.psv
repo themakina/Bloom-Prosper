@@ -1373,3 +1373,4 @@ kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D �
 einbauten|TalCore/Fittings.cs|TalTests/FittingTests.cs|Einbaukern|OK EINBAUTEN ·|Run
 einbauschutz|TalCore/Fittings.cs|TalTests/PriceGuard.cs|Einbaukern|OK PREISSCHUTZ ·|Outfitted
 einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM SPIEL ·|FittingChecks
+kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages

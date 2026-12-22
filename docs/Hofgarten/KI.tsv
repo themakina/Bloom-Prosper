@@ -47,7 +47,7 @@ BP-047	Gewässer und Angeln	population	Bloom Population	Kein Modellauftrag	–
 BP-048	Futterwirtschaft und Reststoffe	recycling	Reststoffe	Teilauskunft	recycling.inspect
 BP-050	Hühnerhaltung	population	Bloom Population	Teilauskunft	population.inspect
 BP-051	Fortpflanzung	population	Bloom Population	Kein Modellauftrag	–
-BP-052	Weitere Tierarten	population	Bloom Population	Geplant	–
+BP-052	Weitere Tierarten	population	Bloom Population	Kein Modellauftrag	–
 BP-053	Tiergesundheit	quality	Bloom Quality	Kein Modellauftrag	–
 BP-054	Tierprodukte und Handwerk	production	Bloom Production	Geplant	–
 BP-055	Figur gestalten	relations	Bloom Social	Kein Modellauftrag	–
@@ -217,7 +217,7 @@ BP-050.01	Stall und Erstbesatz	population	Bloom Population	Kein Modellauftrag	�
 BP-050.02	Futter, Tränke und Eier	population	Bloom Population	Kein Modellauftrag	–
 BP-050.03	Trogkontakt, Trinken und Schlaf	population	Bloom Population	Kein Modellauftrag	–
 BP-051.01	Nachzucht im Hühnerstall	population	Bloom Population	Kein Modellauftrag	–
-BP-052.01	Imkerei mit Bienenvölkern	population	Bloom Population	Geplant	–
+BP-052.01	Imkerei mit Bienenvölkern	population	Bloom Population	Kein Modellauftrag	–
 BP-052.02	Weidetiere mit allgemeinem Tierprofil	population	Bloom Population	Geplant	–
 BP-052.03	Hofhund und Hofkatze	population	Bloom Population	Geplant	–
 BP-054.01	Milch, Käse, Joghurt, Butter, Wolle und Garn	production	Bloom Production	Geplant	–
@@ -298,6 +298,13 @@ BP-101.03	Individuelle Pflanzen auf der GPU	experience	Bloom Experience	Kein Mod
 BP-101.04	Grafikprofile und Einzelwerte	experience	Bloom Experience	Kein Modellauftrag	–
 BP-102.01	Griff am Werkzeug	experience	Bloom Experience	Kein Modellauftrag	–
 BP-102.02	Stand, Last und Arbeitsschritt	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.04	Standbein und Gesten im Stand	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.05	Blicke, Nicken und Gespräch	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.06	Bögen an Wegecken	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.07	Haltungen für Tätigkeiten ohne eigene Pose	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.08	Scharren, Putzen und Strecken im Auslauf	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.09	Hühner nach Wetter und Tageszeit	experience	Bloom Experience	Kein Modellauftrag	–
+BP-102.10	Ausweichen auf dem Weg	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.01	Sonnenbahn und Jahreslicht	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.02	Windwellen und räumliche Böen	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.03	Wetter, Niederschlag und Beleuchtung	climate	Bloom Atmosphere	Indirekter Bezug	–
@@ -447,6 +454,7 @@ BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validatio
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
 BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Geplant	–
 BP-071.09	Kennzahlen und Kassenprognose in drei Szenarien	finance	Bloom Finance	Kein Modellauftrag	–
+BP-071.10	Steuern auf den Hofgewinn als freiwillige Regel	finance	Bloom Finance	Kein Modellauftrag	–
 BP-062.05	Gebündelte Wege und Fahrten	logistics	Bloom Logistics	Geplant	–
 BP-115.04	Schlanke automatische Prüfung auf GitHub	development	Bloom Development Center	Kein Modellauftrag	–
 BP-115.06	Abhängigkeitsregister mit Sperrdateien	development	Bloom Development Center	Kein Modellauftrag	–

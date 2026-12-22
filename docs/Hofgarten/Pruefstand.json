@@ -1872,12 +1872,20 @@
       "supplement": [
         "Freigabe-1.6-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a00f64b027eba18908c059b57907176c80ee92a5fe6643331d25e5ecdbbd45bb",
+      "results": "1d9a6e933f8785599e1101950bb8fd6471a11ad03f72b55c98a89a7b5214ac94",
+      "supplement": [
+        "Sammlung2-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a00f64b027eba18908c059b57907176c80ee92a5fe6643331d25e5ecdbbd45bb",
-  "results": "1d9a6e933f8785599e1101950bb8fd6471a11ad03f72b55c98a89a7b5214ac94",
+  "code": "6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55",
+  "results": "6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d",
   "supplement": [
-    "Sammlung2-Linux.txt"
+    "Sammlung3-Linux.txt"
   ]
 }

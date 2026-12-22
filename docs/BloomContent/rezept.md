@@ -230,13 +230,13 @@ Vlies sortieren, kardieren und verspinnen. Garn nach Abzug der Ausschussmenge er
 <a id="rezept.kerze"></a>
 ## Kerze ziehen
 
-rezept.kerze · Handwerk · Katalogisiert
+rezept.kerze · Handwerk · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Wachs und Docht pro Stück bereitstellen. Rückstände im Materialbestand behalten.
 
 **Siehe auch** [Bienenwachs](ware.md#ware.wachs) · [Werkbank](innen.md#innen.bank) · [Stabkerze](ware.md#ware.kerze)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Apiary · bee_candle · native/TalTests/ApiaryTests.cs · Kerzen ziehen
 
 <a id="rezept.kaese"></a>
 ## Frischkäse herstellen

@@ -64,13 +64,13 @@ Zeit für Bindung und Bewegung. Ein Hüteauftrag setzt Training voraus.
 <a id="tier.biene"></a>
 ## Honigbiene
 
-tier.biene · Bestäuber · Katalogisiert
+tier.biene · Bestäuber · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Völker am Blütenangebot ausrichten. Tracht und Vorräte gemeinsam betrachten.
 
 **Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Blütenhonig](ware.md#ware.honig) · [Schmetterlingswiese](saat.md#saat.falter) · [Inkarnatklee zur Gründüngung](saat.md#saat.inkarnat) · [Bienenwachs](ware.md#ware.wachs)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Apiary · hive · native/TalTests/ApiaryTests.cs · Bienenvolk
 
 <a id="tier.carp"></a>
 ## Karpfen

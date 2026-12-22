@@ -31,35 +31,35 @@ Garn in Strängen für regionale Handarbeit und Direktverkauf.
 <a id="ware.honig"></a>
 ## Blütenhonig
 
-ware.honig · Lebensmittel · Katalogisiert
+ware.honig · Lebensmittel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Ernte als Los mit Trachtgebiet. Abfüllung und Etikett dem Los zuordnen.
 
-**Siehe auch** [Sturzglas](pack.md#pack.klein) · [Geschenkbanderole](pack.md#pack.geschenk) · [Honigbiene](tier.md#tier.biene)
+**Siehe auch** [Sturzglas](pack.md#pack.klein) · [Honigbiene](tier.md#tier.biene) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market) · [Geschenkbanderole](pack.md#pack.geschenk)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Apiary · honig · native/TalTests/ApiaryTests.cs · Blütenhonig
 
 <a id="ware.wachs"></a>
 ## Bienenwachs
 
-ware.wachs · Naturmaterial · Katalogisiert
+ware.wachs · Naturmaterial · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Separates Nebenprodukt für Kerzen. Keine doppelte Honigbuchung.
 
-**Siehe auch** [Honigbiene](tier.md#tier.biene) · [Kerze ziehen](rezept.md#rezept.kerze)
+**Siehe auch** [Honigbiene](tier.md#tier.biene) · [Lotte](firma.md#firma.market) · [Kerze ziehen](rezept.md#rezept.kerze)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Apiary · wachs · native/TalTests/ApiaryTests.cs · Bienenwachs
 
 <a id="ware.kerze"></a>
 ## Stabkerze
 
-ware.kerze · Handwerk · Katalogisiert
+ware.kerze · Handwerk · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Hofgeschenk aus Wachs. Materialverluste von verkaufsfähiger Ware trennen.
 
-**Siehe auch** [Kerze ziehen](rezept.md#rezept.kerze) · [Geschenkbanderole](pack.md#pack.geschenk)
+**Siehe auch** [Kerze ziehen](rezept.md#rezept.kerze) · [Lotte](firma.md#firma.market) · [Geschenkbanderole](pack.md#pack.geschenk)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Apiary · kerze · native/TalTests/ApiaryTests.cs · Stabkerze
 
 <a id="ware.milch"></a>
 ## Ziegenmilch
