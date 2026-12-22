@@ -380,7 +380,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Card(Right,116,388,height,Milk);  // ↳ Ruft Card auf
         T(SideHead(top),Left,149,179,15,Green);  // ↳ Ruft T auf
         if(site is {Owner:0})MarkHeading(site,title);  // ↳ Lässt die Bedienelemente rechts oben frei.
-        else T(title,Left,181,300,29,Ink,false,true);  // ↳ Fremde Stücke und Fachansichten zeigen wie bisher nur die Bezeichnung.
+        else PanelTitle(title,Left,181,300,29,20,Ink);  // ↳ Fremde Stücke und Fachansichten zeigen nur die Bezeichnung, eine sehr lange in zwei Zeilen.
         Button(1516,127,38,32,"×",()=>{if(App.Panel=="retreat")CancelSeats();else App.Open("");},size:23);  // ↳ Auch das Schließkreuz erhält bei der Sitzplatzberatung den eigenen Bauplatz.
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);  // ↳ Ruft DrawLine auf
     }  // ↳ Ende von Side

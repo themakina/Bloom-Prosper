@@ -75,34 +75,63 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
         T(first,x,y-step*.5f,w,small,c,center);  // ↳ Erste Zeile über der Mitte.
         T(rest,x,y+step*.5f,w,small,c,center);  // ↳ Zweite Zeile darunter.
     }  // ↳ Ende von Twofold
-    // Zeilen einer Meldung: eine Zeile, wenn der Text in size passt, sonst die Teilung von Folded.
-    (string first,string? rest) Fold(string text,float w,int size)=>Body.GetStringSize(text,fontSize:size).X<=w?(text,null):Folded(text,w,size);  // ↳ Für Twofold und die Lesbarkeitsprobe.
-    // Trennstelle einer Meldung in zwei Zeilen: Beide Zeilen passen in size, die längere ist so kurz wie möglich. Ein Trenner „·“ oder „/“
-    // hat Vorrang vor einem Leerzeichen und entfällt an der Trennstelle. So endet die erste Zeile am Beet nicht mit „Knapp:“, und nach
-    // einem Geschenk steht „Brief in der Hofpost“ nicht allein in der zweiten. Einheit, Uhrzeit und Maß bleiben bei ihrer Zahl. Passt keine
-    // Teilung, gilt der Umbruch von Wrapped. Gemerkt je Text, Breite und Größe: Beim Zeichnen entsteht keine neue Zeichenkette.
-    readonly Dictionary<(string text,int width,int size),(string first,string? rest)> folds=[];  // ↳ Gemerkte Trennstellen der Meldungen.
-    (string first,string? rest) Folded(string text,float w,int size){  // ↳ Für Fold.
-        var key=(text,(int)w,size);  // ↳ Text, Breite und Größe.
+    // Titel eines Seitenfensters in der Schrift der Namen (BP-105.06): eine Zeile, höchstens bis small verkleinert. Ist er auch dann zu
+    // lang, etwa „Konstantinopeler Apfelquitte“, steht er in zwei Zeilen in small, getrennt nach Folded. Früher schrumpfte ein langer
+    // Sortenname im Inspektor bis auf 15 Punkte und stand kaum größer als die Zeile darüber.
+    void PanelTitle(string title,float x,float y,float w,int size,int small,Color c){  // ↳ Für MarkSide und MarkHeading.
+        int real=BriefSize(small);  // ↳ Größe der Titelzeilen mit der gewählten Textgröße, wie T sie zeichnet.
+        var (first,rest)=Fold(title,w,real,true);  // ↳ Eine Zeile oder die gemerkte Teilung.
+        if(rest==null){T(first,x,y,w,size,c,false,true);return;}  // ↳ Eine Zeile, höchstens bis small verkleinert.
+        T(first,x,y-(real+2)*.5f,w,small,c,false,true);  // ↳ Erste Zeile über der Mitte.
+        T(rest,x,y+(real+2)*.5f,w,small,c,false,true);  // ↳ Zweite Zeile darunter.
+    }  // ↳ Ende von PanelTitle
+    // Zeilen einer Meldung oder eines Titels: eine Zeile, wenn der Text in size passt, sonst die Teilung von Folded. Mit serif misst sie
+    // in der Schrift der Namen wie bei einem Titel.
+    (string first,string? rest) Fold(string text,float w,int size,bool serif=false)=>(serif?display:Body).GetStringSize(text,fontSize:size).X<=w?(text,null):Folded(text,w,size,serif);  // ↳ Für Twofold, PanelTitle und die Lesbarkeitsprobe.
+    // Trennstelle einer Meldung oder eines Titels in zwei Zeilen: Beide Zeilen passen in size, die längere ist so kurz wie möglich. Ein
+    // Trenner „·“ oder „/“ hat Vorrang vor einem Leerzeichen und entfällt an der Trennstelle. So endet die erste Zeile am Beet nicht mit
+    // „Knapp:“, und nach einem Geschenk steht „Brief in der Hofpost“ nicht allein in der zweiten. Einheit, Uhrzeit und Maß bleiben bei
+    // ihrer Zahl, ein Bruch wie „0 / 3“ bleibt ganz. Ein Wort mit Bindestrich wie „Garten-Stiefmütterchen“ teilt sich nach dem
+    // Bindestrich, wenn an keinem Leerzeichen beide Zeilen passen. Passt keine Teilung, gilt für Meldungen der Umbruch von Wrapped, ein
+    // Titel bleibt einzeilig. Gemerkt je Text, Breite, Größe und Schrift: Beim Zeichnen entsteht keine neue Zeichenkette.
+    readonly Dictionary<(string text,int width,int size,bool serif),(string first,string? rest)> folds=[];  // ↳ Gemerkte Trennstellen der Meldungen und Titel.
+    (string first,string? rest) Folded(string text,float w,int size,bool serif=false){  // ↳ Für Fold.
+        var key=(text,(int)w,size,serif);  // ↳ Text, Breite, Größe und Schrift.
         if(folds.TryGetValue(key,out var held))return held;  // ↳ Schon gemerkt.
         if(folds.Count>192)folds.Clear();  // ↳ Hält den Speicher klein.
-        (string first,string? rest) plain=Wrapped(text,w,size),marked=plain;  // ↳ Rückfall, wenn keine Teilung passt.
-        float plainBest=float.MaxValue,markedBest=float.MaxValue;  // ↳ Längere Zeile der besten Teilung ohne und mit Trenner.
+        var font=serif?display:Body;  // ↳ Titel in der Schrift der Namen, Meldungen in der Fließschrift.
+        (string first,string? rest) fallback=serif?(text,null):Wrapped(text,w,size),plain=fallback,marked=fallback,hyphen=fallback;  // ↳ Rückfall, wenn keine Teilung passt.
+        float plainBest=float.MaxValue,markedBest=float.MaxValue,hyphenBest=float.MaxValue;  // ↳ Längere Zeile der besten Teilung ohne Trenner, mit Trenner und am Bindestrich.
         for(int i=1;i<text.Length-1;i++){  // ↳ Jede Stelle im Text.
-            if(text[i]!=' ')continue;  // ↳ Getrennt wird nur an Leerzeichen.
+            if(text[i]=='-'&&char.IsLetter(text[i-1])&&char.IsLetter(text[i+1])){  // ↳ Bindestrich in einem Wort wie „Wald-Vergissmeinnicht“.
+                float joined=Math.Max(font.GetStringSize(text[..(i+1)],fontSize:size).X,font.GetStringSize(text[(i+1)..],fontSize:size).X);  // ↳ Der Bindestrich bleibt am Ende der ersten Zeile.
+                if(joined<=w&&joined<hyphenBest){hyphenBest=joined;hyphen=(text[..(i+1)],text[(i+1)..]);}  // ↳ Beste Teilung an einem Bindestrich.
+                continue;  // ↳ Weiter mit der nächsten Stelle.
+            }  // ↳ Ende des Bindestrichs
+            if(text[i]!=' ')continue;  // ↳ Sonst wird nur an Leerzeichen getrennt.
             string before=text[..i].TrimEnd(' '),after=text[(i+1)..].TrimStart(' ');  // ↳ Beide Teile ohne Leerzeichen am Rand.
+            if(FractionSlash(text,before.Length-1)||FractionSlash(text,text.Length-after.Length))continue;  // ↳ Neben einem Bruchstrich wie in „0 / 3“ wird nicht getrennt.
             string head=before.TrimEnd('·','/').TrimEnd(' '),tail=after.TrimStart('·','/').TrimStart(' ');  // ↳ Ein Trenner am Rand entfällt.
             if(head.Length==0||tail.Length==0)continue;  // ↳ Beide Zeilen tragen Text.
             bool mark=head.Length<before.Length||tail.Length<after.Length;  // ↳ An dieser Stelle stand ein Trenner.
             int gap=tail.IndexOf(' ');  // ↳ Ende des ersten Worts der zweiten Zeile.
             if(!mark&&Glued(head,gap<0?tail:tail[..gap]))continue;  // ↳ Einheit und Maß bleiben bei ihrer Zahl.
-            float longer=Math.Max(Body.GetStringSize(head,fontSize:size).X,Body.GetStringSize(tail,fontSize:size).X);  // ↳ Die längere Zeile.
+            float longer=Math.Max(font.GetStringSize(head,fontSize:size).X,font.GetStringSize(tail,fontSize:size).X);  // ↳ Die längere Zeile.
             if(longer>w)continue;  // ↳ Beide Zeilen müssen passen.
             if(mark&&longer<markedBest){markedBest=longer;marked=(head,tail);}  // ↳ Beste Teilung an einem Trenner.
             else if(!mark&&longer<plainBest){plainBest=longer;plain=(head,tail);}  // ↳ Beste Teilung an einem Leerzeichen.
         }  // ↳ Ende der Stellen
-        return folds[key]=markedBest<float.MaxValue?marked:plain;  // ↳ Ein Trenner geht vor, sonst die ausgewogenste Teilung.
+        return folds[key]=markedBest<float.MaxValue?marked:plainBest<float.MaxValue?plain:hyphen;  // ↳ Ein Trenner geht vor, dann die ausgewogenste Teilung an einem Leerzeichen, zuletzt ein Bindestrich.
     }  // ↳ Ende von Folded
+    // Ein Schrägstrich mit höchstens einem Leerzeichen auf einer Seite verbindet wie in „0 / 3“ oder „0,32 € / kWh“. Als Trenner steht er
+    // zwischen mehreren Leerzeichen wie in „Garten   /   Aussaat“.
+    static bool FractionSlash(string text,int at){  // ↳ Für Folded.
+        if(at<0||at>=text.Length||text[at]!='/')return false;  // ↳ An dieser Stelle steht kein Schrägstrich.
+        int left=0,right=0;  // ↳ Leerzeichen davor und dahinter.
+        while(at-left>0&&text[at-left-1]==' ')left++;  // ↳ Zählt nach links.
+        while(at+right+1<text.Length&&text[at+right+1]==' ')right++;  // ↳ Zählt nach rechts.
+        return left<2||right<2;  // ↳ Mit weniger als zwei Leerzeichen auf einer Seite ist er ein Bruchstrich.
+    }  // ↳ Ende von FractionSlash
     // Kurzfassung einer Zeile: Passt der Text auch in 13 Punkten nicht, endet er am letzten ganzen Satz oder vor dem letzten „ · “,
     // das noch passt. Der volle Text steht am Zeiger wie bei einer gekürzten Zeile. So endet keine Zeile mitten im Wort (BP-105.06).
     // Die Kurzfassung wird je Text und Breite gemerkt, beim Zeichnen entsteht keine neue Zeichenkette.
