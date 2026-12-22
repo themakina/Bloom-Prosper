@@ -1447,3 +1447,5 @@ raeucherschutz|TalCore/Smokery.cs|TalTests/PriceGuard.cs|Raeucherkammerkern|OK R
 raeucherspiel|Tal/SmokehouseWindow.cs|Tal/SmokeChecks.cs|Raeucherkammerspiel|OK RÄUCHERKAMMER IM SPIEL ·|SmokeChecks
 tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK WERTUNGEN FÜR TIERE UND UMLAND ·|Husbandry
 tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks
+gedaechtnis|TalCore/PeopleMemory.cs|TalTests/MemoryTests.cs|Gedaechtniskern|OK GEDÄCHTNIS ·|Run
+gedaechtnisspiel|Tal/MemoryBoard.cs|Tal/MemoryChecks.cs|Gedaechtnisspiel|OK ERINNERUNGEN FENSTER ·|MemoryChecks
