@@ -1,5 +1,26 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Fenster ohne abgeschnittene Zeilen
+
+[Spielcode 90d93b8f163f](https://github.com/themakina/Bloom-Prosper/commit/90d93b8f163f6d11d6e03de37b9350a006561e855f8872b837a96e83731113a0) · [Prüfstand a2aa27d3fdad](https://github.com/themakina/Bloom-Prosper/commit/a2aa27d3fdadada98580d459af6b2b2e3ac1dddb607f2a29606d51b5375bac95) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik5-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik5-Linux.txt 'Fenster ohne abgeschnittene Zeilen: Regel Zeile gekürzt für Fenster und Meldungen, Hilfen Twofold, Listed und Gist, 20 Fensterstellen, zweizeilige Meldungen und Hofpost, Schilder so breit wie ihr Text, Sitzplatz ohne Leerfläche, Laub am Teich ruhig abgerundet'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Beim Durchspielen endeten Zeilen in vielen Fenstern mit „…“. Ein voller Spiellauf mit Aufrufort fand 20 Stellen in elf Ansichten, 14 gekürzte Meldungen, die Hofpost-Karte und Schilder an Handgriffen (BP-105.05, BP-105.06, BP-047.06).
+
+- **Neue Regel „Zeile gekürzt“.** `Write` merkt jede Zeile von `T`, die auch in 13 Punkten nicht passt und mit „…“ endet. `LintFaces` meldet sie im offenen Fenster und in seiner Meldung mit Ansicht und vollem Text. Hofansicht, Weltmenü und Zeigerschicht bleiben wie bei den übrigen Textregeln außen vor.
+- **Drei Hilfen in `TextFlow.cs`.** `Twofold` schreibt eine Zeile und bricht erst um, wenn der Text auch in 13 Punkten nicht passt. `Listed` nennt so viele Namen, wie in die Zeile passen, und zählt den Rest, etwa „und 7 weitere“. `Gist` endet am letzten ganzen Satz oder vor dem letzten „·“ und zeigt den vollen Text am Zeiger. Beide merken ihr Ergebnis je Text und Breite, im Zeichenweg entsteht kein neuer Speicher.
+- **Fensterstellen.** Land kaufen nennt „+50 % für 1 Zukauf“. Schilder an Bauplatz und Handgriffen wachsen mit ihrem Text bis 560 Pixel. Der Rat am freien Beet und der Hinweis zum Weg nutzen bei Enge zwei Zeilen. Hofbuch, Ortskarte, Saatgutbank, Hofatlas, Talpuls, Tagesplan und lange Treffer der Hofsuche zeigen eine Kurzfassung, Dorfschau und Schwerpunkte zählen weitere Waren. Die Hofsuche hat kürzere Unterzeilen, entfallene Wörter stehen bei den Suchbegriffen, die Treffer bleiben gleich. Börse und Personal schreiben ihren Leerlauf in zwei Zeilen. Der Hühnerstall nennt „Feld 1 · Tränke“, die Ortskarte Gemeindeland kurz „Gemeinde“, eine lernfreudige Person „Doppelte Erfahrung, Fortbildung einen Tag kürzer.“
+- **Meldungen, Hofpost und Sitzplatz.** Lange Meldungen stehen in zwei Zeilen. Die Hofpost-Karte bricht einen langen Grund um und wächst dafür um eine Zeile. Der Sitzplatz ohne Vorschlag zeigt **Pflegeleicht vorschlagen** und **Abbrechen** direkt unter dem Hinweis und endet darunter statt über einer leeren Fläche.
+- **Laub am Teich.** `PondCare.Kilos` schreibt über `Measures.Weight` wie die Ställe: „350 g“ statt „0,35 kg“, „1,2 kg“ statt „1,23 kg“. `OK TEICHLAUB` prüft vier Werte.
+- **Lesbarkeit.** `OK LESBARKEIT` prüft die Kurzfassung am Satzende und vor dem Trenner sowie eine Namensliste mit gezähltem Rest.
+- **Gegenproben.** Mit der Regel und ohne die Behebungen scheitert `--tal-check --tal-schalter` an elf gekürzten Zeilen im Hofatlas, in den Schwerpunkten der Hofchronik und im Personal. Mit einzeiliger Meldung scheitert der volle Clientlauf in der Steuerprobe an „Zeile gekürzt · ledger · Steuerpflicht beendet …“. Mit dem alten `PondCare.Kilos` scheitert die Teichprobe an „Laubgewicht ruhig wie in den Ställen“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Sammlung19-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK LESBARKEIT` prüft zusätzlich Kurzfassung und gezählte Liste, `OK TEICHLAUB` die abgerundeten Gewichte. `OK HILFEZIELE` zählt wie dort 162 Einstiege und 81 Anleitungen ohne Regelbefund. Der Leerlauf im Hofalltag braucht höchstens 7320 statt 7352 Bytes je Bild.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe
 
 [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160) · [Prüfstand fcaf53b44576](https://github.com/themakina/Bloom-Prosper/commit/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung19-Linux.txt)
