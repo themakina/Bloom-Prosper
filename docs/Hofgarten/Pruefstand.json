@@ -1896,12 +1896,20 @@
       "supplement": [
         "Sammlung4-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ae23d19d748a2fee6d18dfe680a01e99a7cea157a39b659ab8cf6c3bbf137368",
+      "results": "d8b11884de9f4515103c6a9222e69faa345956dc94bad130478b1553e8bfc847",
+      "supplement": [
+        "Sammlung5-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "ae23d19d748a2fee6d18dfe680a01e99a7cea157a39b659ab8cf6c3bbf137368",
-  "results": "d8b11884de9f4515103c6a9222e69faa345956dc94bad130478b1553e8bfc847",
+  "code": "edbba3f1befd87cdb970ac5b19ce9fcab4b44562a465b5f771fbbe9e95d8de48",
+  "results": "304999fdb8260c20e6ac45d21f49e45108c10a28d0e257dda3302fe6e0a86c25",
   "supplement": [
-    "Sammlung5-Linux.txt"
+    "Sammlung6-Linux.txt"
   ]
 }
