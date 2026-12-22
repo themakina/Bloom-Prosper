@@ -465,7 +465,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(open.Count==0){  // ↳ Führt den Zweig aus, wenn open.Count==0
             Box(530,194,915,486,Leaf,18);  // ↳ Ruft Box auf
             T("Keine offene Hofarbeit",561,400,853,28,Ink,true,true);  // ↳ Zeichnet den Text „Keine offene Hofarbeit“
-            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht. Deine geplante Aussaat steht hier zur Übergabe.",561,444,853,17,Fade,true);  // ↳ Ruft T auf
+            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht.",561,444,853,17,Fade,true);  // ↳ Wann Arbeit erscheint.
+            T("Deine geplante Aussaat steht hier zur Übergabe.",561,470,853,17,Fade,true);  // ↳ Zweiter Satz in eigener Zeile statt mit „…“ (BP-105.05).
         }  // ↳ Ende von Bedingung open.Count==0
         int y=194,n=0;  // ↳ Legt y, n vom Typ int an
         foreach(var (task,quotes) in taskRows){  // ↳ Setzt StaffTasks fort
@@ -476,7 +477,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool ranked=task.Holder==""&&task.Wanted&&crew.Any(w=>w.Auto)&&(task.Rank!=Valley.NormalRank||task.Why!="");  // ↳ Initialisiert ranked mit task.Holder==""&&task.Wanted&&crew.Any(w…
             T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(task.Holder=="Du"?"von dir eingeplant":task.Holder!=""?"vom Personal übernommen":  // ↳ Ruft T auf
                 !task.Wanted?task.Kept+"   ·   zuteilbar":ranked?$"Stufe {Valley.RankNames[task.Rank]}"+(task.Why==Valley.AreaName(Valley.AreaOf(task.Tool))?"":"   ·   "+task.Why):  // ↳ Ergänzt die Argumente von T
-                crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,ranked&&task.Rank<Valley.NormalRank?Green:Fade);  // ↳ Ruft crew.Any mit w=>w.Auto auf
+                crew.Any(w=>w.Auto)?"übernimmt das Personal":"wartet auf Zuteilung"),546,y+37,246,14,ranked&&task.Rank<Valley.NormalRank?Green:Fade);  // ↳ Ruft crew.Any mit w=>w.Auto auf
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);  // ↳ Ruft T auf, falls task.Holder!=""
             else if(site!=null){  // ↳ Sonst gilt die Bedingung site!=null
                 Button(800,y+7,60,36,"Selbst",()=>{if(!App.ProtectCross(task.Site,task.Tool,""))App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):  // ↳ Bietet „Selbst“ als Aktion an

@@ -568,7 +568,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var point=View.OnGround(WorldView.Locate(b)+Vector3.Up*lift);  // ↳ Initialisiert point mit View.OnGround(WorldView.Locate(b)+Vector3…
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
-        width+=18;  // ↳ Ergänzt width um 18
+        width=LabelFit(title,width);  // ↳ Mindestens die vorgesehene Breite, sonst so breit wie der Text (BP-105.05).
+        width+=18;  // ↳ Platz für Pfeil und Rand.
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
         var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
         if(!Touch(r)){Mark(WorldView.Locate(b)+Vector3.Up*lift,title,Pine,fore,width-18);return;}  // ↳ Führt den Zweig aus, wenn !Touch(r)

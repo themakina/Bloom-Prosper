@@ -24,6 +24,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         for(int i=0;i<4;i++)if((edges&(1<<i))!=0)DrawLine(p[i],p[(i+1)%4],c,stroke,true);  // ↳ Wiederholt den Schritt, solange i<4
     }  // ↳ Ende von Boundary
     internal Dictionary<int,BedSigns>? DrawnBedSigns;  // ↳ Nur während der Spielprobe werden sichtbare Beetbeschriftungen nachgewiesen.
+    // Breite eines Schilds in der Hofansicht: mindestens least, sonst so breit wie der Text in 15 Punkten mit Rand, höchstens 560 (BP-105.05).
+    int LabelFit(string title,int least)=>Math.Min(560,Math.Max(least,(int)MathF.Ceiling(Body.GetStringSize(title,fontSize:15).X)+12));  // ↳ Für Mark und HandMark.
     void Mark(Vector3 point,string title,Color background,Color fore,int width,Tile? bed=null){  // ↳ Bei Bedarf teilen sich Messwert und Beetzeichen denselben Weltpunkt.
         point=View.OnGround(point);  // ↳ Setzt point auf View.OnGround(point)
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
@@ -231,7 +233,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(b.Kind=="parasol")BrushRing((float)b.X,(float)b.Z,(float)Site.ParasolRadius,.14f);  // ↳ Die weiße Linie zeigt den Dachradius über dem Boden, das farbige Quadrat den Sockel.
                     ShowApproach(b);  // ↳ Ruft ShowApproach mit b auf
                     if(b.Entrance)Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.5f);  // ↳ Ruft Boundary auf, falls b.Entrance
-                    if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,334);  // ↳ Ruft Mark auf, falls !status.Ok
+                    if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,LabelFit(status.Message,334));  // ↳ Das Schild wächst mit dem Sperrgrund, damit er ganz lesbar bleibt (BP-105.05).
                 }  // ↳ Ende von Alternativzweig
             }else if(App.Tool=="hoe"){  // ↳ Ende von Bedingung App.Tool=="build"
                 SketchMarks();  // ↳ Ruft SketchMarks auf
@@ -577,8 +579,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(adjacent&&funded)?null:!adjacent?"Wähle ein angrenzendes Grundstück.":"Das Guthaben reicht für dieses Grundstück nicht aus.",primary:true);  // ↳ Übergibt (adjacent&&funded)?null:!adjacent?"Wähle…
         T(!adjacent?"Kaufe zuerst eine angrenzende Fläche.":funded?$"Restguthaben    {Euro.Show(F.Money-price)}":$"Für den Kauf fehlen {Euro.Show(price-F.Money)}.",Left,549,Span,17,adjacent&&funded?Green:Rust,true);  // ↳ Ruft T auf
         // The player sees why the price is above the parcel's own price (BP-010).
-        if(price!=p.Price)  // ↳ Ruft T auf, falls price!=p.Price
-            T($"Grundpreis {Euro.Show(p.Price)}   ·   +{Valley.LandStep*100*(S.Land.Count(q=>q.Owner==0)-1):0} % für bereits zugekaufte Flächen",Left,583,Span,17,Fade,true);  // ↳ Ruft T auf
+        if(price!=p.Price){  // ↳ Nur wenn Zukäufe den Preis heben.
+            int bought=S.Land.Count(q=>q.Owner==0)-1;  // ↳ Zugekaufte Flächen ohne den Ausgangshof.
+            T($"Grundpreis {Euro.Show(p.Price)}   ·   +{Valley.LandStep*100*bought:0} % für {Many(bought,"Zukauf","Zukäufe")}",Left,583,Span,17,Fade,true);  // ↳ Passt in eine Zeile (BP-105.05).
+        }  // ↳ Ende des Aufschlags
     }  // ↳ Ende von PlotPanel
     void FreshHarvest(Main.HarvestConsent choice){  // ↳ Der Verlust der gekreuzten Saat wird vor eigener und zugeteilter Frischernte benannt.
         Side($"Beet {choice.Site}   /   Zucht","Kreuzung aufgeben?",466);  // ↳ Die Beetnummer macht die Reichweite der Wahl eindeutig.
@@ -964,7 +968,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             BedIcons(signs,true,Left,342,TextOn(new(Left,342),Ink));  // ↳ Trockenes Beet und Wurzelstau getrennt darstellen.
             string moisture=signs.Dry?"Wasserbedarf":signs.Soggy?"Staunässe":"Feuchte";  // ↳ Ohne Befund nur den Messwert nennen.
             T($"{moisture} {V.Game.Moisture(tile)} % · N {tile.Soil.N}  P {tile.Soil.P}  K {tile.Soil.K}",Left+waterLabel,342,Span-waterLabel,17,Ink);  // ↳ Beim Befund alle drei Nährstoffe erhalten.
-            T(tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)],Left,377,tile.Crop==""?Span:220,17,Fade);  // ↳ Bei bepflanzten Beeten bleibt neben Güte oder Unkraut der Einstieg zur Blattansicht frei.
+            string note=tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)];  // ↳ Unkraut, Rat für die Aussaat oder erwartete Güte.
+            if(tile.Crop=="")Twofold(note,Left,377,Span,17,Fade,false,18,15);  // ↳ Am freien Beet bis über „Saatgut wählen“ zwei Zeilen Platz (BP-105.05).
+            else T(note,Left,377,220,17,Fade);  // ↳ Bei bepflanzten Beeten bleibt neben Güte oder Unkraut der Einstieg zur Blattansicht frei.
             // Ruhiges Beetfenster (BP-105.05): Blattbild und Pflanzenbuch öffnen eigene Fenster und stehen deshalb als Verweise ohne Platte.
             if(tile.Crop!="")LinkButton(Left+226,359,121,37,"Blattbild",()=>{  // ↳ Verweis zur Blattansicht am Standort, funktioniert ohne Sprachmodell.
                 if(V.By(b.Id)!=b||F.Find(b.Id)!=tile||tile.Crop==""){App.Tell("Wähle das bepflanzte Beet erneut.");return;}  // ↳ Verwendet nur die noch gültige Fläche.

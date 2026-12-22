@@ -120,12 +120,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "pump"=>"Vorrat   "+Litres(S.Water.Reserve),  // ↳ Für "pump" gilt "Vorrat "+Litres(S.Water.Reserve)
             "well"=>"Vorrat   "+Litres(S.Water.Well),  // ↳ Für "well" gilt "Vorrat "+Litres(S.Water.Well)
             "shed"=>Many(V.Capacity-V.Stock,"Platz","Plätze")+" frei",  // ↳ Freie Lagerplätze am Hof mit passender Einzahl (BP-105.06).
-            _=>$"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m"  // ↳ Für _ gilt $"{V.Owner(b.Owner)} · {b.Width} × {b…
+            _=>$"{(b.Owner==1?"Gemeinde":V.Owner(b.Owner))} · {b.Width} × {b.Depth} m"  // ↳ Besitz und Größe. Gemeindeland ohne Ortsnamen, damit beides in die Karte passt (BP-105.05).
         });  // ↳ Ende von Bedingung siteLine.text==null||siteLine…
         Sign(b.Kind switch{"well"=>"well","pump"=>"rain","shed"=>"supply",_=>"pin"},33,36,35,Mint);  // ↳ Ruft Sign auf
         int part=CurrentPiece(b);  // ↳ Hält Details und Kennzeichen beim gleichen Ziel.
         T(part>=0?PieceKind(part):b.Pavers?"Pflasterweg":b.Spec.Name,61,21,240,20,Milk,false,true);  // ↳ Ein Stuhl wird als eigenes Möbel vorgestellt.
-        T(part>=0&&ReadingSite!=b.Id?"Im Garten":part>=0?TableSide(part):siteLine.text!,62,50,151,16,Milk);  // ↳ Zeigt die Lage am Tisch statt der Größe der ganzen Terrasse.
+        Gist(part>=0&&ReadingSite!=b.Id?"Im Garten":part>=0?TableSide(part):siteLine.text!,62,50,151,16,Milk);  // ↳ Zeigt die Lage am Tisch statt der Größe der ganzen Terrasse.
         readingSite=b;  // ↳ Merkt das gerade betrachtete Objekt.
         inspectReading??=()=>{  // ↳ Die Detailaktion bleibt beim gewählten Einzelstück.
             if(readingSite is not {} site)return;  // ↳ Eine geschlossene Karte hat kein Ziel.
