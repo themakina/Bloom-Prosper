@@ -1761,6 +1761,10 @@ EVIDENCE.update(Gartenfensterspiel="Gießkanne mit Erklärung je Gießmenge beim
 LOG.update(Kohlpausespiel="Kohlpause-Zonenfenster-Linux", Kohlpausezonenkern="Kohlpause-Zonenfenster-Linux")  # ↳ Bindet beide erweiterten Proben an den Lauf mit der Warnung im Zonenfenster.
 EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Zonenfenster mit Warnung unter der Saatwahl nur für das Beet in der Pause, tiefer gerückter Speichertaste und demselben Hinweis an Aussäen, Radieschen ohne Warnung, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe", Kohlpausezonenkern="Brokkoli über eine gespeicherte Zone auf ein Beet mit und ein Beet ohne Kohlpause gesät. Die Warnung vor dem Auftrag und die Meldung danach nennen nur das Beet mit Pause, Salat und besäte Beete bleiben ohne Warnung, Abzug nur dort, Laden.")  # ↳ Beschreibt, was die Proben belegen.
 
+# BP-040.07: Das Weltmenü eines bepflanzten Beets mit Sand in der Mitte führt zu den Bodenarten. Die Spielprobe des Bentonits prüft den Weg mit.
+LOG.update(Bentonitspiel="Bodenarten-Weltmenue-Linux")  # ↳ Bindet die erweiterte Spielprobe an den Lauf mit dem Weg aus dem Weltmenü.
+EVIDENCE.update(Bentonitspiel="Fenster Bodenarten, Weg aus dem Weltmenü der bepflanzten Sandfläche mit gewählter Fläche, kein Weg an der Lehmfläche, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Probe belegt.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

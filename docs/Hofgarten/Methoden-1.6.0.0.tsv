@@ -3882,25 +3882,25 @@ neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.KeepCovers()	175	–	BP-134 BP-133 B
 neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Uncover(Rect2)	181	–	BP-134 BP-133 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.EndPopup()	199	–	BP-134 BP-133 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrossOpen(Site)	207	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonCard(Agent)	296	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewCard(Worker)	364	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanMarks()	428	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewPlans()	435	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.SamePlan()	440	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Unchanged(List < TaskOrder >,refint)	448	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan()	454	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan().Place(List < TaskOrder >,string,string,Action,string,string ?)	466	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanBadge(Vector3,bool,string,string,string,Action,bool)	488	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Touch(Rect2)	516	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Racks(Vector2)	524	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline()	534	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline().Add(Vector3)	549	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HandMark(Site,float,string,string,Color,int)	565	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonMark(Agent,string,Color,Color,int)	587	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.Someone(Valley,int)	609	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.FigureOf(Valley,Agent)	610	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2)	616	–	BP-134 BP-133 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2).Consider(Agent,Person)	621	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonCard(Agent)	298	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewCard(Worker)	366	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanMarks()	430	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewPlans()	437	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.SamePlan()	442	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Unchanged(List < TaskOrder >,refint)	450	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan()	456	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan().Place(List < TaskOrder >,string,string,Action,string,string ?)	468	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanBadge(Vector3,bool,string,string,string,Action,bool)	490	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Touch(Rect2)	518	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Racks(Vector2)	526	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline()	536	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline().Add(Vector3)	551	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HandMark(Site,float,string,string,Color,int)	567	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonMark(Agent,string,Color,Color,int)	589	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.Someone(Valley,int)	611	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.FigureOf(Valley,Agent)	612	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2)	618	–	BP-134 BP-133 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2).Consider(Agent,Person)	623	–	BP-134 BP-133 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/WorldView.cs	Tal.WorldView.ModelShape.ctor(Cell,int,int,FinePoint ?,int,int,bool,CircularWalk ?,bool,int,BedSlice ?,double ?)	7	–	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021 BP-014	Fachvergleich offen
 neu	–	–	native/Tal/WorldView.cs	Tal.WorldView.ModelGrowth.ctor(string ?,int ?,int,bool ?,int,string ?,int ?,int ?,int,int,int,int,int)	9	–	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021 BP-014	Fachvergleich offen
 neu	–	–	native/Tal/WorldView.cs	Tal.WorldView.SeatSurface.ctor(int,int,ChairPose ?)	11	–	BP-101 BP-011 BP-030 BP-058 BP-134 BP-018 BP-021 BP-014	Fachvergleich offen
@@ -4276,10 +4276,11 @@ neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.Clay(Cell)	65	–	BP-040 BP-0
 neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.GroundPlot(Site)	67	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.SoilWord(SoilKind)	68	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.PlotCells(Site)	70	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.SoilPlots()	73	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.BentoniteOffer(int)	88	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.BentoniteOffer(int).Quote(int,string)	90	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.SpreadBentonite(BentoniteOffer)	110	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.SandyPlot(int)	73	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.SoilPlots()	75	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.BentoniteOffer(int)	90	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.BentoniteOffer(int).Quote(int,string)	92	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/Bentonite.cs	Tal.Valley.SpreadBentonite(BentoniteOffer)	112	–	BP-040 BP-039 BP-042 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/BloomContent.cs	Tal.ContentCard.Sieve.get	24	–	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalCore/BloomContent.cs	Tal.ContentCard.Sieve.init	24	–	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalCore/BloomContent.cs	Tal.ContentCard.Worms.get	25	–	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	Fachvergleich offen

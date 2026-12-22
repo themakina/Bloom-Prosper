@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Bodenarten aus dem Weltmenü eines Sandbeets
+
+[Spielcode 8995be44cd5e](https://github.com/themakina/Bloom-Prosper/commit/8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb) · [Prüfstand dc10b57802b2](https://github.com/themakina/Bloom-Prosper/commit/dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e) · [Vollständiger Prüflauf unter Linux](Tests31/Bodenarten-Weltmenue-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bodenarten-Weltmenue-Linux.txt 'Bodenarten aus dem Weltmenü: Der Rechtsklick auf ein bepflanztes Beet mit Sand in der Mitte führt zu den Bodenarten mit dieser Fläche, dazu die Warnung zur Kohlpause im Zonenfenster, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt von BP-040.07: Das Fenster **Bodenarten** war nur über die Hofsuche erreichbar.
+
+- **Weltmenü.** `OK BENTONIT IM SPIEL` teilt ein Beet an der Grenze von Sand und Lehm und sät auf beide Teile Möhren. Der Rechtsklick auf die Lehmfläche zeigt keinen Weg zu den Bodenarten. Der Rechtsklick auf die Sandfläche zeigt **Bodenarten ›**, beim Zeigen mit dem Grund „Sand trocknet schneller als Lehm …“. Zeilen, Sperren und Karte entsprechen dem Katalog. Der Klick öffnet die Bodenarten mit der Sandfläche als gewählter Fläche, Ansehen und Weg ändern den Hof nicht.
+- **Reihenfolge im Weltmenü.** Ein leeres Beet führt weiter zur Saatwahl, ein Beet mit möglicher Kreuzung zur Kreuzung. Nur bepflanzte Beete mit Sand in der Mitte bekommen den neuen Weg, Hochbeete und Gewächshäuser nicht. `Valley.SandyPlot` nutzt dieselbe Mitte wie Liste und Angebot des Fensters. Die Prüfung aller Weltmenüs kennt **Bodenarten** als bekannten Verweis.
+- **Gegenprobe.** Ohne den Weg im Weltmenü scheitert die Probe an „Weg zu den Bodenarten im Weltmenü“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1343 OK-Zeilen. Gegenüber Kohlpause-Zonenfenster-Linux sind dieselben Prüfzeilen vorhanden. Erweitert ist die Probe zum Bentonit, die Beetfokusprobe zählt ein Ziel mehr (der neue Weg im Weltmenü eines Sandbeets), die Dezimalprobe eine Methode mehr (`Valley.SandyPlot`), sonst weichen nur gemessene Zeiten ab.
+
 ## Kohlpause schon im Zonenfenster
 
 [Spielcode 44f174e18a9b](https://github.com/themakina/Bloom-Prosper/commit/44f174e18a9be6ee0a875fded920670e5918ef48f21d9cc41cdeb15060b571bc) · [Prüfstand b76294ea695e](https://github.com/themakina/Bloom-Prosper/commit/b76294ea695edce250816f66e8a6ce769903b5d9523cd91f653e990ce1adef74) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Zonenfenster-Linux.txt)
