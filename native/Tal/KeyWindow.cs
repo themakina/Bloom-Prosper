@@ -58,7 +58,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Übersicht der 
         ("LT und RT","Heraus- und heranzoomen","Ohne Wirkung"),  // ↳ PadZoom
         ("A","Klick am Fadenkreuz, sonst Leiste wählen","Klick am Fadenkreuz"),  // ↳ EgoPadButton, ohne Fadenkreuz PadKey wie F6
         ("A halten","Im Werkzeug ziehen, die Sticks führen den Strich",""),  // ↳ PadStroke, SteerFree und PadFollow
-        ("X","Handgriffe am Fadenkreuz",""),  // ↳ EgoPadButton
+        ("X","Handgriffe am Fadenkreuz, im Werkzeug zurücknehmen",""),  // ↳ EgoPadButton, neben einem Werkzeug PadKey wie Strg + Z
         ("LB und RB","LB dreht wie R, RB bestätigt wie Enter, etwa „Beete anlegen“",""),  // ↳ PadKey wie R und Enter
         ("Y","Zur Ego-Ansicht","Zurück zur Hofansicht"),  // ↳ PadKey wie die Taste der Ego-Ansicht
         ("Zurück","Zum eigenen Hof","Blick zum Hof"),  // ↳ PadKey wie die Taste „Zum eigenen Hof“

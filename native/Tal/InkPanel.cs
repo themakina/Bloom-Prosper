@@ -68,7 +68,7 @@ public partial class Hud  // ↳ Verbindet die freie Form mit dem vorhandenen Ga
     string InkHint(){  // ↳ Erklärt nur die aktuell mögliche Handlung.
         if(App.BedPreview is {Hint.Length:>0} plan&&(App.Draft!=null||App.Drag!=null))return plan.Hint;  // ↳ Nennt bei einer Sperre zuerst die konkrete Ursache.
         if(App.Eraser)return "Ziehe über die Markierung. Mit Malen zeichnest du weiter.";  // ↳ Zeigt den Rückweg aus dem Radierer.
-        if(App.PadAim)return App.InkMode=="Kontur"?"A halten und den Rand mit dem Stick ziehen. RB legt an.":"Mit A und Stick malen, verbundene Enden füllen. RB legt an.";  // ↳ Mit dem Gamepad zeichnet der gehaltene Knopf A über die bewegte Kamera, RB bestätigt (BP-100.08).
+        if(App.PadAim)return App.InkMode=="Kontur"?"A halten und den Rand mit dem Stick ziehen. RB legt an, X nimmt zurück.":"Mit A und Stick malen, verbundene Enden füllen. RB legt an, X nimmt zurück.";  // ↳ Mit dem Gamepad zeichnet der gehaltene Knopf A über die bewegte Kamera, RB bestätigt, X nimmt den letzten Strich zurück (BP-100.08).
         return App.InkMode switch{  // ↳ Die Außenform und die Pinselspur erfordern verschiedene Mausgesten.
             "Kontur"=>"Zeichne den Rand. Beim Loslassen schließt sich das Beet.",  // ↳ Erklärt die automatisch geschlossene Kante.
             _=>"Verbinde die Enden zum Füllen. Strg + Mausrad ändert die Breite."  // ↳ Erklärt den freien Standard und die Mindestfläche.
