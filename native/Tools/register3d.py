@@ -797,6 +797,7 @@ PROBE_TYPES.update(Imkereikern="Kern", Imkereispiel="Spiel")  # ↳ Trennt Volk,
 EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht, Ernte mit Glaskosten, geteilte Tracht, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern", Imkereispiel="Hofübersicht, Bau, Fenster am Bienenstand, Weltmenü, Hofsuche, Hilfe, Ernte, Kerzen ziehen, Speichern und Laden und Abgabe mit Rückfrage")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Sammlung4-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
+LOG.update(Klangkern="Sammlung22-Linux", Klangspiel="Sammlung22-Linux")  # ↳ Wald, Bach und Tierstimmen am Hofrand und die Musik im Wechsel kamen mit #264 dazu und stehen auf dem Sammellauf 22 (BP-104.06, BP-104.01).
 
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
@@ -1628,6 +1629,10 @@ EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nac
 LOG.update(Dauerlaufkern="Sammlung12-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.
 EVIDENCE.update(Dauerlaufkern="Ein wachsender neuer Hof mit Dorfleben, Talgeschichte, Hofpost und Bienenstand über ein Spieljahr mit Speichern und Laden an jedem Tag und einer Speicherprobe nach den Zufallsgriffen, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Tagesablaufkern="Sammlung22-Linux", Tagesablaufspiel="Sammlung22-Linux")  # ↳ Eigener Tagesablauf je Person aus dem Sammellauf 22 (BP-058.18).
+PROBE_TYPES.update(Tagesablaufkern="Kern", Tagesablaufspiel="Spiel")  # ↳ Trennt Pläne, Auskunft und Speicherstände im Kern von Stand, Korb und Fensterzeilen im Client.
+EVIDENCE.update(Tagesablaufkern="Vier Dörfer mit eigenem Plan je Person, Leon am Stand mit Hanna als Kundin, Mehlrunde mit Korb, Café mit Bedienung vor der Tür, Auskunft der Figuren gleich dem angezeigten Plan, Regen, Schnee, Winter, Ruhetag, Markttag und Wanderhändler mit eigener Zeile, Vorrang der Dorfplanung, ältere Dörfer ohne Plan, Speichern alle zehn Minuten und gleiche Pläne nach dem Laden",
+                Tagesablaufspiel="Leons Stand im Bild und nach Ladenschluss abgebaut, Jonas mit Korb, Zeile Jetzt in Freunde im Dorf, Tagesablauf in drei Hausansichten, nächster Weg auf der Personenkarte, Ruhetag ohne Stand, Flächen ohne Überlagerung und Ansehen ohne Änderung am Spielstand")  # ↳ Was die beiden Proben belegen.
 LOG.update(Kreuzungsrangkern="Sammlung4-Linux")  # ↳ Bindet die Rangfolgeprobe an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Kreuzungsrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kreuzungsrangkern="Verderb, Gießen und Stall gehen dem Warten auf die Kreuzung vor, die Saatreife folgt nach dem Gießen. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten.")  # ↳ Beschreibt die belegte Wirkung.
@@ -1975,6 +1980,25 @@ EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschri
 LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Linux")  # ↳ Fensterhilfe mit Landkarte und Ego-Ansicht aus einem Lauf.
 
 
+# BP-105.06: Steht in der letzten Zeile eines Absatzes nur ein Wort, rückt der gemeinsame Umbruch ein Stück der vorigen Zeile nach.
+LOG.update(Lesbarspiel="Sammlung22-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit der Witwenregel.
+EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die letzte Zeile ohne einzelnes Wort.
+
+# BP-094.17: Das vierte Jahr der Talgeschichte. Nach Kapitel 12 vier Kapitel mit Anliegen zu Bienenstand, Offenstall, Räucherkammer,
+# Streifzügen, Honig, Milch und Wolle. Katalog, Ablauf, Fenster und Meisterbrief ändern sich mit, darum ziehen Geschichtekern,
+# Geschichtespiel, Meisterkern und Meisterspiel auf denselben Lauf.
+LOG.update(Viertesjahrkern="Sammlung22-Linux", Viertesjahrspiel="Sammlung22-Linux", Geschichtekern="Sammlung22-Linux", Geschichtespiel="Sammlung22-Linux",  # ↳ Neue Arten und die Arten der Talgeschichte.
+           Meisterkern="Sammlung22-Linux", Meisterspiel="Sammlung22-Linux")  # ↳ Der Meisterbrief prüft weiter nach Kapitel 12, aus demselben Lauf.
+PROBE_TYPES.update(Viertesjahrkern="Kern", Viertesjahrspiel="Spiel")  # ↳ Trennt Kapitel, Zähler und Meisterbrief im Kern von der Übersicht im Fenster.
+EVIDENCE.update(Viertesjahrkern="Meldung nach Kapitel 12 mit dem Beginn von Kapitel 13, Bienenstand, Offenstall und Räucherkammer über den regulären Bau, Streifzüge, Honig, Milch und Wolle über die Zähler der Wertungen, "
+                "acht Anliegen im vierten Jahr, Schluss nach Kapitel 16 und Meisterbrief unverändert nach Kapitel 12 im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Viertesjahrspiel="Übersicht in zwei Abschnitten mit Pfeilen und Sperrgrund am Rand, Überschriften und Texte des vierten Jahres ungekürzt, Zeigen beim Streifzug ins Umland im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Geschichtekern="Katalog mit sechzehn Kapiteln und 48 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss nach dem vierten Jahr, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen")  # ↳ Nennt den neuen Umfang des Katalogs.
+
+# Abendsonne im Gegenlicht: Goldton, Abenddunst und Belichtung bis zum Untergang (BP-103.06, BP-103.03).
+LOG.update(Lichtspiel="Sammlung22-Linux")  # ↳ Goldlicht, Dachhaut und Abendsonne aus der Grafikprobe, die der Sammellauf 22 als Zusatzlauf anhängt.
+EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
+
 # BP-088.05: Dorfprojekte mit Beitrag des Hofs. Sieben Vorhaben des Dorfrats über drei Jahre, Gaben aus Hofkasse und Hoflager,
 # Bau, Einweihung und dauerhafte Wirkung über Markttag, Feste, Gäste, Angeln, Wanderhändler und Freundschaft.
 LOG.update(Dorfprojektkern="Dorfprojekte-Linux", Dorfprojektspiel="Dorfprojekte-Linux")  # ↳ Kern, Preisschutz und Fenster der Dorfprojekte aus einem Lauf.
@@ -2154,4 +2178,3 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
     payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive,**extra),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')  # ↳ Setzt payload auf json.dumps(dict(main=main,old=old…
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))  # ↳ Ruft write auf.
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))  # ↳ Gibt len(main),'Themen,',linked,'Quellverknüpfungen,'… aus.
-

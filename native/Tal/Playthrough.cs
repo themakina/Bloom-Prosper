@@ -209,6 +209,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorffest")){foreach(var frame in VillageEventChecks())yield return frame;yield break;}  // ↳ Prüft Dorfkalender und Festschmuck einzeln (BP-088.01).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-tagesablauf")){foreach(var frame in DayRoutineChecks())yield return frame;yield break;}  // ↳ Prüft den Tagesablauf der Dorfbewohner einzeln (BP-058.18).
         if(OS.GetCmdlineUserArgs().Contains("--tal-dorfprojekt")){foreach(var frame in ProjectChecks())yield return frame;yield break;}  // ↳ Prüft Fenster, Gaben und Bauten der Dorfprojekte einzeln (BP-088.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebersicht")){foreach(var frame in OverviewChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -452,6 +453,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
         foreach(var frame in VillageEventChecks())yield return frame;  // ↳ Dorfkalender und Festschmuck nach der Dorfschau (BP-088.01).
+        foreach(var frame in DayRoutineChecks())yield return frame;  // ↳ Tagesablauf der Dorfbewohner nach dem Dorfkalender (BP-058.18).
         foreach(var frame in ProjectChecks())yield return frame;  // ↳ Dorfprojekte nach dem Dorfkalender (BP-088.05).
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.
         foreach(var frame in TitleChecks())yield return frame;  // ↳ Prüft das Titelbild mit Hauptmenü im vollständigen Ablauf.

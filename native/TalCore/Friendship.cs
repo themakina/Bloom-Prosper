@@ -281,7 +281,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(ripe>0)return ripe==1?"Bei dir ist ein Beet erntereif. Das sieht man schon von der Straße.":$"Bei dir sind {ripe} Beete erntereif. Das sieht man schon von der Straße.";  // ↳ Erntereife zuerst
         return growing>0?$"Auf deinem Hof stehen gerade {growing} Beete in Kultur.":null;  // ↳ Sonst die bestellten Beete
     }  // ↳ Ende von FarmTalk
-    string NeighbourTalk(int id)=>id==2?$"Mittags kommen {Who(3)}, {Who(4)} und {Who(5)} gern zu mir in den Gasthof.":  // ↳ Im Gasthof sieht man alle beim Mittag
+    string NeighbourTalk(int id)=>VillageLife&&DayTalk(id) is {} day?day:  // ↳ Mit Dorfplatz erzählt die Person von ihrem heutigen Tag (BP-058.18).
+        id==2?$"Mittags kommen {Who(3)}, {Who(4)} und {Who(5)} gern zu mir in den Gasthof.":  // ↳ Im Gasthof sieht man alle beim Mittag
         $"Mittags treffe ich {Who(id^1)} oft am Gasthof.";  // ↳ Die Nachbarn treffen sich mittags am Gasthof
     // Tipp ab Stufe 2. Er nennt nur Angaben, die der Spielstand gerade enthält.
     internal string? TipTalk(int id){  // ↳ Hilfreiche Auskunft der Person
