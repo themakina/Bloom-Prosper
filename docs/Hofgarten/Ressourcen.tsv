@@ -4,28 +4,29 @@ Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.riemen	Ersatzriemen	1	K
 Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.schuerze	Waschschürze	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.schuh	Arbeitsstiefel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Arbeitskleidung und Ersatzteile	5	0	0,0 %	0	0,0 %	arbeit.sieb	Filtereinsatz	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.apple	Apfelbaum	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.back	Dorfbackstube	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.bed	Gartenbeet	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.coop	Hühnerstall	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.folie	Folientunnel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.glass	Gewächshaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.halle	Maschinenhalle	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.house	Wohnhaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.hut	Landhaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.inn	Gasthaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.kitchen	Einkochküche	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.kuehl	Kühlhaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.lake	Dorfsee	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.market	Dorfmarkt	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.pond	Fischteich	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.pot	Pflanzkübel	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.presse	Mosterei	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.rathaus	Rathaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.shed	Geräteschuppen	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.stand	Hofstand	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.weidestall	Offenstall	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Gebäudetypen	22	14	63,6 %	0	0,0 %	bau.werk	Landwerkstatt	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.apple	Apfelbaum	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.back	Dorfbackstube	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.bed	Gartenbeet	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.coop	Hühnerstall	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.folie	Folientunnel	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.glass	Gewächshaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.halle	Maschinenhalle	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.hive	Bienenstand	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.house	Wohnhaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.hut	Landhaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.inn	Gasthaus	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.kitchen	Einkochküche	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.kuehl	Kühlhaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.lake	Dorfsee	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.market	Dorfmarkt	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.pond	Fischteich	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.pot	Pflanzkübel	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.presse	Mosterei	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.rathaus	Rathaus	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.shed	Geräteschuppen	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.stand	Hofstand	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.weidestall	Offenstall	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Gebäudetypen	23	15	65,2 %	0	0,0 %	bau.werk	Landwerkstatt	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.fahrt	Auslieferungsfahrer	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.halter	Tierwirtin	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Berufsprofile	6	0	0,0 %	0	0,0 %	beruf.handel	Einkäuferin	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
@@ -533,39 +534,39 @@ Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.insel	Subtropische Insel	1	Ka
 Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.kueste	Atlantische Marsch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.nord	Nordische Seenplatte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Regionen und Klimaprofile	6	0	0,0 %	0	0,0 %	region.sued	Mediterrane Terrassen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.apfelgelee	Apfelgelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelgelee
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.apfelkraut	Apfelkraut	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.apfelmus	Apfelmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelmus
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.apfelsaft	Apfelsaft	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelsaft
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.aprikosenkonfituere	Aprikosenkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.aprikosenmus	Aprikosenmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.aspic	Schleie in Aspik	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.auberjar	Eingelegte Auberginen	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.beanjar	Bohnen im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.beetjar	Bete im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.birnenkompott	Birnenkompott	6	Spielerisch nutzbar	Funktionsbeleg fehlt			An der Küche ansehen	–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.broth	Karpfenfond	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.chiliflakes	Chiliflocken	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.cucjar	Gewürzgurken	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.garn	Wolle verspinnen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.granatapfelgelee	Granatapfelgelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.jam	Erdbeerkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.kaese	Frischkäse herstellen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.kerze	Kerze ziehen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.kirschkonfituere	Kirschkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt			An der Küche ansehen	–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.korb	Korb flechten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.mintsyrup	Minzsirup	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.onionjar	Zwiebelconfit	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.paprikaspice	Paprikagewürz	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.peasoup	Erbsensuppe	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.pfirsichkompott	Pfirsichkompott	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.pflaumenkonfituere	Pflaumenkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.pflaumenmus	Pflaumenmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.potsalad	Kartoffelsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.quittengelee	Quittengelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.sauce	Tomatensoße	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.trockenpflaumen	Trockenpflaumen	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
-Rezepte	33	29	87,9 %	12	36,4 %	rezept.zucjar	Zucchinirelish	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.apfelgelee	Apfelgelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelgelee
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.apfelkraut	Apfelkraut	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.apfelmus	Apfelmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelmus
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.apfelsaft	Apfelsaft	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelsaft
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.aprikosenkonfituere	Aprikosenkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenkonfitüre
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.aprikosenmus	Aprikosenmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.aspic	Schleie in Aspik	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.auberjar	Eingelegte Auberginen	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.beanjar	Bohnen im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.beetjar	Bete im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.birnenkompott	Birnenkompott	6	Spielerisch nutzbar	Funktionsbeleg fehlt			An der Küche ansehen	–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.broth	Karpfenfond	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.chiliflakes	Chiliflocken	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.cucjar	Gewürzgurken	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.garn	Wolle verspinnen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.granatapfelgelee	Granatapfelgelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.jam	Erdbeerkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.kaese	Frischkäse herstellen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.kerze	Kerze ziehen	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Kerzen ziehen
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.kirschkonfituere	Kirschkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt			An der Küche ansehen	–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.korb	Korb flechten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.mintsyrup	Minzsirup	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.onionjar	Zwiebelconfit	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.paprikaspice	Paprikagewürz	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.peasoup	Erbsensuppe	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.pfirsichkompott	Pfirsichkompott	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.pflaumenkonfituere	Pflaumenkonfitüre	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.pflaumenmus	Pflaumenmus	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.potsalad	Kartoffelsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.quittengelee	Quittengelee	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.sauce	Tomatensoße	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.trockenpflaumen	Trockenpflaumen	8	Vollständig integriert				An der Küche ansehen	native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen
+Rezepte	33	30	90,9 %	12	36,4 %	rezept.zucjar	Zucchinirelish	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
 Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.aubergine	Aubergine · Saatgut	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
 Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.band	Saatband	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Saatgut und Pflanzmaterial	62	45	72,6 %	0	0,0 %	saat.basil	Basilikum · Saatgut	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
@@ -823,109 +824,109 @@ Ton und Animation	4	0	0,0 %	0	0,0 %	szene.baum	Baum pflanzen	1	Katalogisiert	ohn
 Ton und Animation	4	0	0,0 %	0	0,0 %	szene.glas	Gebinde abstellen	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Ton und Animation	4	0	0,0 %	0	0,0 %	szene.hof	Morgendämmerung	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Ton und Animation	4	0	0,0 %	0	0,0 %	szene.obst	Apfelernte	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.biene	Honigbiene	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.carp	Karpfen	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.huhn	Haushuhn	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.hund	Hofhund	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.rind	Hausrind	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.schaf	Hausschaf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.tench	Schleie	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Nutz- und Haustiere	8	3	37,5 %	0	0,0 %	tier.ziege	Hausziege	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.apfelgelee	Apfelgelee	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.apfelkraut	Apfelkraut	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.apfelmus	Apfelmus	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.apfelsaft	Apfelsaft	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.apple	Apfel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.apricot	Aprikose	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.aprikosenkonfituere	Aprikosenkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.aprikosenmus	Aprikosenmus	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.aspic	Schleie in Aspik	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.aubergine	Aubergine	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.auberjar	Eingelegte Auberginen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.basil	Basilikum	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.bean	Buschbohne	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.beanjar	Bohnen im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.beet	Rote Bete	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.beetjar	Bete im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.berry	Erdbeere	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.birnenkompott	Birnenkompott	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.broadbean	Ackerbohne	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.broccoli	Brokkoli	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.broth	Karpfenfond	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.bund	Wiesenstrauß	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.carp	Karpfen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Teich	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.carrot	Möhre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.celery	Sellerie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.chard	Mangold	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.cherry	Kirsche	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.chili	Cayenne-Chili	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.chiliflakes	Chiliflocken	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.chive	Schnittlauch	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.cosmos	Schmuckkörbchen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.cucjar	Gewürzgurken	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.cucumber	Gurke	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.egg	Hühnerei	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Tierhaltung	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.fennel	Fenchel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.garlic	Knoblauch	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.garn	Wollgarn	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.granatapfelgelee	Granatapfelgelee	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.honig	Blütenhonig	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.jam	Erdbeerkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.kaese	Ziegenfrischkäse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.kale	Grünkohl	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.kerze	Stabkerze	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.kirschkonfituere	Kirschkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.kohlrabi	Kohlrabi	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.korb	Weidenkorb	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.lambslettuce	Feldsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.lavender	Lavendel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.leek	Lauch	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.lettuce	Kopfsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.lily	Lilie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.meadow	Wiesenblumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Wiese	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.milch	Ziegenmilch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.mint	Pfefferminze	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.mintsyrup	Minzsirup	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.oilradish	Ölrettich	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.onion	Zwiebel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.onionjar	Zwiebelconfit	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.paprika	Paprika	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.paprikaspice	Paprikagewürz	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.parsley	Petersilie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.parsnip	Pastinake	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pea	Erbse	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.peach	Pfirsich	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pear	Birne	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.peasoup	Erbsensuppe	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pfirsichkompott	Pfirsichkompott	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pflaumenkonfituere	Pflaumenkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pflaumenmus	Pflaumenmus	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.phacelia	Rainfarn-Phacelia	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.plum	Zwetschge	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pomegranate	Granatapfel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.potato	Kartoffel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.potsalad	Kartoffelsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.pumpkin	Kürbis	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.quince	Quitte	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.quittengelee	Quittengelee	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.radicchio	Radicchio	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.radish	Radieschen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.romanesco	Romanesco	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.rose	Rose	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.rute	Weidenruten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.sauce	Tomatensoße	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.scorzonera	Schwarzwurzel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.spinach	Spinat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.sunflower	Sonnenblume	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.tench	Schleie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Teich	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.tomato	Tomate	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.trockenpflaumen	Trockenpflaumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.wachs	Bienenwachs	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.watermelon	Wassermelone	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.wolle	Schurwolle	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.zinnia	Zinnie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.zucchini	Zucchini	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
-Waren und Produkte	95	86	90,5 %	0	0,0 %	ware.zucjar	Zucchinirelish	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.biene	Honigbiene	7	Funktional geprüft	Bedienweg offen				native/TalTests/ApiaryTests.cs · Bienenvolk
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.carp	Karpfen	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.huhn	Haushuhn	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.hund	Hofhund	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.rind	Hausrind	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.schaf	Hausschaf	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.tench	Schleie	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Nutz- und Haustiere	8	4	50,0 %	0	0,0 %	tier.ziege	Hausziege	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.apfelgelee	Apfelgelee	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.apfelkraut	Apfelkraut	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.apfelmus	Apfelmus	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.apfelsaft	Apfelsaft	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.apple	Apfel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.apricot	Aprikose	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.aprikosenkonfituere	Aprikosenkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.aprikosenmus	Aprikosenmus	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.aspic	Schleie in Aspik	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.aubergine	Aubergine	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.auberjar	Eingelegte Auberginen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.basil	Basilikum	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.bean	Buschbohne	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.beanjar	Bohnen im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.beet	Rote Bete	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.beetjar	Bete im Glas	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.berry	Erdbeere	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.birnenkompott	Birnenkompott	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.broadbean	Ackerbohne	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.broccoli	Brokkoli	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.broth	Karpfenfond	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.bund	Wiesenstrauß	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.carp	Karpfen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Teich	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.carrot	Möhre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.celery	Sellerie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.chard	Mangold	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.cherry	Kirsche	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.chili	Cayenne-Chili	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.chiliflakes	Chiliflocken	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.chive	Schnittlauch	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.cosmos	Schmuckkörbchen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.cucjar	Gewürzgurken	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.cucumber	Gurke	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.egg	Hühnerei	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Tierhaltung	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.fennel	Fenchel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.garlic	Knoblauch	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.garn	Wollgarn	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.granatapfelgelee	Granatapfelgelee	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.honig	Blütenhonig	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Blütenhonig
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.jam	Erdbeerkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.kaese	Ziegenfrischkäse	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.kale	Grünkohl	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.kerze	Stabkerze	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Stabkerze
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.kirschkonfituere	Kirschkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.kohlrabi	Kohlrabi	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.korb	Weidenkorb	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.lambslettuce	Feldsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.lavender	Lavendel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.leek	Lauch	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.lettuce	Kopfsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.lily	Lilie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.meadow	Wiesenblumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Wiese	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.milch	Ziegenmilch	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.mint	Pfefferminze	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.mintsyrup	Minzsirup	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.oilradish	Ölrettich	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.onion	Zwiebel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.onionjar	Zwiebelconfit	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.paprika	Paprika	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.paprikaspice	Paprikagewürz	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.parsley	Petersilie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.parsnip	Pastinake	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pea	Erbse	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.peach	Pfirsich	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pear	Birne	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.peasoup	Erbsensuppe	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pfirsichkompott	Pfirsichkompott	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pflaumenkonfituere	Pflaumenkonfitüre	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pflaumenmus	Pflaumenmus	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.phacelia	Rainfarn-Phacelia	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.plum	Zwetschge	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pomegranate	Granatapfel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.potato	Kartoffel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.potsalad	Kartoffelsalat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.pumpkin	Kürbis	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.quince	Quitte	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.quittengelee	Quittengelee	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.radicchio	Radicchio	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.radish	Radieschen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.romanesco	Romanesco	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.rose	Rose	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.rute	Weidenruten	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.sauce	Tomatensoße	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.scorzonera	Schwarzwurzel	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.spinach	Spinat	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.sunflower	Sonnenblume	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.tench	Schleie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Teich	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.tomato	Tomate	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.trockenpflaumen	Trockenpflaumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.wachs	Bienenwachs	7	Funktional geprüft	Bedienweg offen	Imkerei	Markt, Abnehmer		native/TalTests/ApiaryTests.cs · Bienenwachs
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.watermelon	Wassermelone	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.wolle	Schurwolle	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.zinnia	Zinnie	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.zucchini	Zucchini	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Anbau	Markt, Abnehmer, Verarbeitung		–
+Waren und Produkte	95	89	93,7 %	0	0,0 %	ware.zucjar	Zucchinirelish	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Hofküche	Markt, Abnehmer		–
 Handwerkzeuge und Geräte	37	18	48,6 %	0	0,0 %	werk.angel	Angel	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
 Handwerkzeuge und Geräte	37	18	48,6 %	0	0,0 %	werk.anzuchtschale	Anzuchtschale	1	Katalogisiert	ohne Spielfunktion, Funktionsbeleg fehlt				–
 Handwerkzeuge und Geräte	37	18	48,6 %	0	0,0 %	werk.baumsaege	Baumsäge	6	Spielerisch nutzbar	Funktionsbeleg fehlt				–
