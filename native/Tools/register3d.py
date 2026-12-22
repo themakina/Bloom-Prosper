@@ -1617,6 +1617,9 @@ EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, We
 LOG.update(Boersekern="Sammlung3-Linux", Boersespiel="Sammlung3-Linux")  # ↳ Kurse, Meldungen und Fenster der Börse stammen aus demselben Lauf.
 PROBE_TYPES.update(Boersekern="Kern", Boersespiel="Spiel")  # ↳ Trennt die Kursrechnung im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen", Boersespiel="Talbote, Fenster mit Wochenmarkt und Meldungen, Anhalten, Fortsetzen, Hofsuche und Einschalten auf einem älteren Hof")  # ↳ Beschreibt den Umfang beider Belege.
+LOG.update(Konkurrenzkern="Konkurrenz-Linux", Konkurrenzspiel="Konkurrenz-Linux")  # ↳ Kernregel, Kassen und Fenster der Nachbarhöfe am Markt stammen aus demselben Lauf.
+PROBE_TYPES.update(Konkurrenzkern="Kern", Konkurrenzspiel="Spiel")  # ↳ Trennt die Wirtschaft der Betriebe im Kern von der Bedienung im Fenster.
+EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nachbarhöfe, Saatgut aus eigener Kasse, Lieferungen ins Marktangebot, Ausweichen, Lagern, Schalter, Bloom World und beschädigte Kassen", Konkurrenzspiel="Gründungstag, Verweis aus der Börse, drei Karten mit Kasse, Feld und Preiswirkung, Breite aller Waren, Anhalten, Zulassen, Rückwege, Hofsuche und älterer Hof ohne Börse")  # ↳ Beschreibt den Umfang beider Belege.
 
 LOG.update(Dauerlaufkern="Dauerlauf-Ortsklima-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.

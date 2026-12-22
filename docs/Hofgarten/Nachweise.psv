@@ -575,6 +575,8 @@ warumfragen|TalCore/FarmQuestions.cs|TalTests/QuestionTests.cs|Warumkern|OK WARU
 warumfragenspiel|Tal/QuestionsWindow.cs|Tal/QuestionChecks.cs|Warumspiel|OK WARUM IM HOFBUCH ·|QuestionChecks
 boerse|TalCore/MarketCourse.cs|TalTests/MarketTests.cs|Boersekern|OK BÖRSE ·|Run
 boersespiel|Tal/MarketBoard.cs|Tal/MarketChecks.cs|Boersespiel|OK BÖRSE FENSTER ·|MarketChecks
+konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK NACHBARHÖFE AM MARKT ·|Run
+konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks

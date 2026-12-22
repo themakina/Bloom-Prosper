@@ -22,7 +22,7 @@ public sealed record FarmOffer(string Crop,int Harvest,int Day,int Units,decimal
     [JsonIgnore] public int Left=>Sold||Lost?0:Units;  // ↳ Kein erfundener Bestand nach Lieferung oder Verderb.
     [JsonIgnore] public int Rejected=>Attempts-(Sold?1:0);  // ↳ Vergebliche Anfragen getrennt vom tatsächlichen Absatz.
     [JsonIgnore] public decimal Proceeds=>Sold?Offered:0;  // ↳ Der Regionalmarkt zahlt seine gebundene Staffelung.
-    [JsonIgnore] public decimal Seeds=>Euro.Round(Valley.Content.Goods[Crop].Seed*Units/Math.Max(1,Valley.Content.Goods[Crop].Yield));  // ↳ Vergleichbare Saatkosten zum Katalogpreis anteilig nach Erntemenge.
+    [JsonIgnore] public decimal Seeds=>Valley.SeedCost(Crop,Units);  // ↳ Vergleichbare Saatkosten zum Katalogpreis anteilig nach Erntemenge, dieselbe Rechnung wie die Kasse des Betriebs.
     internal bool Valid(int today,NeighbourFarm farm)=>Crop!=null&&Valley.Content.Crop(Crop)&&Harvest>=2&&Harvest<=Day&&Day<=today&&  // ↳ Keine künftigen Verkäufe.
         Units is >=1 and <=NeighbourFarm.MaxUnits&&Attempts is >=1 and <=3&&Attempts<=Day-Harvest+1&&  // ↳ Maximal ein Versuch täglich, kein erneutes Anbieten nach Ablauf.
         Euro.Valid(Before)&&Before is >0 and <=500&&Euro.Valid(Ask)&&Ask is >0 and <=500&&Euro.Valid(Offered)&&Offered<=Units*500&&  // ↳ Sichere Preisgrenzen und Centbeträge.
@@ -71,6 +71,8 @@ public sealed class NeighbourFarm  // ↳ Definiert die Klasse NeighbourFarm
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rest;  // ↳ Legt Rest vom Typ int an
     public long Units;  // ↳ Legt Units vom Typ long an
     public decimal Earned;  // ↳ Legt Earned vom Typ decimal an
+    // BP-086.02: Saatgut, das der Betrieb bei jeder Aussaat aus seiner eigenen Kasse bezahlt. Fehlt bei älteren Höfen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Spent;  // ↳ Kasse des Betriebs = Startkapital + Erlös − Saatgut, ohne Zugriff auf die Hofkasse.
     public string Last="";  // ↳ Initialisiert Last mit ""
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FarmPlan? Plan;  // ↳ Legt Plan vom Typ FarmPlan? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FarmOffer? Answer;  // ↳ Keine neuen Pflichtfelder für bisherige Höfe.
@@ -81,7 +83,7 @@ public sealed class NeighbourFarm  // ↳ Definiert die Klasse NeighbourFarm
     // A delivery is booked at dawn before any decision, so a rest on that day came after it.
     [JsonIgnore] public bool Rested=>Rest>0&&Rest>=LastDay;  // ↳ Rested liefert Rest>0&&Rest>=LastDay
     bool Check(int day)=>(Book==null||Book.Valid(this))&&(Answer==null||Answer.Valid(day,this))&&(Plan==null||Plan.Valid(day)&&Plan.Sown>Rest)&&Rest>=0&&Rest<=day&&Deliveries is >=0 and <=1_000_000&&Units>=Deliveries&&Units<=(long)Deliveries*MaxUnits&&  // ↳ Die Einzelbelege nur bei vorhandenem Verkaufsbuch verlangen.
-        Euro.Valid(Earned)&&Earned>=0&&Earned<=Units*500&&Last!=null&&(Deliveries==0?Last==""&&LastDay==0:Valley.Content.Crop(Last)&&LastDay>=2&&LastDay<=day);  // ↳ Ruft Euro.Valid mit Earned auf
+        Euro.Valid(Earned)&&Earned>=0&&Earned<=Units*500&&Euro.Valid(Spent)&&Spent>=0&&Spent<=Valley.RivalStart(Id)+Earned&&Last!=null&&(Deliveries==0?Last==""&&LastDay==0:Valley.Content.Crop(Last)&&LastDay>=2&&LastDay<=day);  // ↳ Ruft Euro.Valid mit Earned auf
 }  // ↳ Ende von NeighbourFarm
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
@@ -96,12 +98,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // The farm that decides today: an idle one, or the one whose decision of this morning may still be revised.
     internal NeighbourFarm? Planner=>S.Intelligence?.Farms is {} farms?  // ↳ Planner liefert je nach S.Intelligence?.Farms is… entweder farms.FirstOrDefa… oder null
         farms.FirstOrDefault(f=>f.Plan is {Final:false} p&&p.Sown==F.Day)??farms.FirstOrDefault(f=>f.Plan==null&&f.Answer is not {Left:>0}&&f.Rest!=F.Day):null;  // ↳ Keine neue Aussaat, bevor der Lagerrest geklärt ist.
-    bool UsesSales(NeighbourFarm farm)=>farm.Plan?.SalesSignals??(Policy("world") is {PricePlans:true,SalesSignals:true}&&F.Options.Market);  // ↳ Keine bestehende Aussaat auf eine neue Strategie umstellen.
+    bool UsesSales(NeighbourFarm farm)=>farm.Plan?.SalesSignals??((RivalRule||Policy("world") is {PricePlans:true,SalesSignals:true})&&F.Options.Market);  // ↳ Keine bestehende Aussaat auf eine neue Strategie umstellen. Die Kernregel der Nachbarhöfe am Markt vergleicht immer mit dem heutigen Markt (BP-086.02).
     public IReadOnlyList<RegionalChoice> RegionalChoices(int id)=>id>=0&&id<Neighbours.Count?SeasonChoices(Neighbours[id],true):[];  // ↳ Heutiger Vergleich auf Wunsch, ohne Anbau oder Verkauf.
     internal IReadOnlyList<RegionalChoice> SeasonChoices(NeighbourFarm farm,bool compare=false){  // ↳ Nur die bekannten Saisonkulturen des eigenen Betriebs zulassen.
         var taken=Neighbours.Where(f=>f!=farm&&f.Plan!=null).Select(f=>f.Plan!.Crop).ToHashSet();  // ↳ Laufende Planungen der Nachbarbetriebe nicht verdoppeln.
         bool signals=F.Options.Market&&(compare||UsesSales(farm));  // ↳ Bei festen Preisen keine Marktnachfrage unterstellen.
-        decimal outlook=!(compare||farm.Plan?.OwnPrice==true||farm.Plan==null&&Policy("world").PricePlans)||farm.Answer is not {} prior ? .85m : prior.Lost||prior.Proceeds<prior.Seeds ? .60m :  // ↳ Bisherigen Abschlag für die Wiederholung beibehalten.
+        decimal outlook=!(compare||farm.Plan?.OwnPrice==true||farm.Plan==null&&(RivalRule||Policy("world").PricePlans))||farm.Answer is not {} prior ? .85m : prior.Lost||prior.Proceeds<prior.Seeds ? .60m :  // ↳ Bisherigen Abschlag für die Wiederholung beibehalten.
             Math.Max(.60m,.85m-prior.Rejected*.08m);  // ↳ Abgelehnte Versuche bleiben ein eigenes Risiko.
         int units=HarvestUnits(farm);  // ↳ Für alle Alternativen gilt dieselbe heutige Partiemenge.
         RegionalChoice Rate(string k){  // ↳ Bezahlte Abnahmen getrennt von der heutigen Prognose betrachten.
@@ -122,17 +124,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool again=farm.Plan is {} old&&old.Sown==F.Day;  // ↳ Initialisiert again mit farm.Plan is {} old&&old.Sown==F.Day
         if(farm.Plan!=null&&(!again||farm.Plan.Final))return No("Dieser Betrieb hat bereits entschieden.");  // ↳ Meldet die Ablehnung „Dieser Betrieb hat bereits entschieden.“, falls farm.Plan!=null&&(!again||farm.Plan…
         if(farm.Rest==F.Day)return No("Dieser Betrieb ruht heute.");  // ↳ Meldet die Ablehnung „Dieser Betrieb ruht heute.“, falls farm.Rest==F.Day
+        decimal refund=again?SeedCost(farm.Plan!.Crop,farm.Plan.Units):0;  // ↳ Eine Tageskorrektur gibt das Saatgut der ersetzten Wahl an die Kasse des Betriebs zurück (BP-086.02).
         if(crop==NeighbourSeason.Fallow){  // ↳ Führt den Zweig aus, wenn crop==NeighbourSeason.Fallow
             if(farm.Rested)return No("Nach einem Ruhetag wird bis zur nächsten Lieferung angebaut.");  // ↳ Ruft No auf, falls farm.Rested
             Revision++;  // ↳ Erhöht Revision um eins
+            farm.Spent=Math.Max(0,farm.Spent-refund);  // ↳ Ohne Aussaat kein Saatgut, ältere Pläne ohne gebuchtes Saatgut machen die Kasse nicht größer.
             farm.Plan=null;farm.Rest=F.Day;  // ↳ Setzt farm.Plan auf null
             return Yes($"{EstateName(farm.Id)} lässt die Fläche heute ruhen.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung crop==NeighbourSeason.Fallow
         Revision++;  // ↳ Erhöht Revision um eins
         var pick=SeasonChoices(farm).FirstOrDefault(x=>x.Key==crop);  // ↳ Initialisiert pick mit den ersten Treffer oder den Standardwert aus SeasonChoices(farm)
         if(pick==null)return No("Diese Kultur passt nicht mehr zur Saison.");  // ↳ Nur Kandidaten des aktuellen Betriebs übernehmen.
-        bool prices=farm.Plan?.OwnPrice??Policy("world").PricePlans;  // ↳ Die vereinbarte Betriebsweise bei einer Tageskorrektur erhalten.
-        farm.Plan=new(crop,F.Day,F.Day+pick.Days,HarvestUnits(farm),again){Opening=prices?Math.Min(500m,Game.Price(crop)):0,SalesSignals=UsesSales(farm)};  // ↳ Das gewählte Verfahren über den Modellabgleich und das Laden erhalten.
+        int units=HarvestUnits(farm);decimal seeds=SeedCost(crop,units);  // ↳ Partiemenge und Saatgut der neuen Wahl.
+        if(RivalCash(farm)+refund<seeds)return No($"{EstateName(farm.Id)} fehlt das Geld für das Saatgut.");  // ↳ Der Betrieb sät nur, was seine eigene Kasse bezahlen kann (BP-086.02).
+        bool prices=farm.Plan?.OwnPrice??(RivalRule||Policy("world").PricePlans);  // ↳ Die vereinbarte Betriebsweise bei einer Tageskorrektur erhalten. Am Markt der Börse bietet jeder Betrieb mit eigener Preisgrenze an (BP-086.02).
+        farm.Spent=Math.Max(0,farm.Spent-refund)+seeds;  // ↳ Bucht das Saatgut einmal je gültiger Aussaat aus der Kasse des Betriebs, nie aus der Hofkasse.
+        farm.Plan=new(crop,F.Day,F.Day+pick.Days,units,again){Opening=prices?Math.Min(500m,Game.Price(crop)):0,SalesSignals=UsesSales(farm)};  // ↳ Das gewählte Verfahren über den Modellabgleich und das Laden erhalten.
         return Yes($"{EstateName(farm.Id)} baut {Content.Goods[crop].Name} an. {(farm.Plan.OwnPrice?"Angebot":"Lieferung")} an Tag {farm.Plan.Due}.");  // ↳ Preisgebundene Ernte und sichere Lieferung unterscheiden.
     }  // ↳ Ende von PlanNeighbour
     // Arrivals only add regional supply after the day's opening prices and requests are fixed.
@@ -153,7 +160,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return new(crop,harvest,F.Day,units,prior,ask,total,(rest?.Attempts??0)+1);  // ↳ Die eigentliche Zahlung bleibt an die Lieferung gebunden.
     }  // ↳ Das veröffentlichte Gebot entscheidet über die tatsächliche Lieferung.
     void NeighbourDawn(){  // ↳ Definiert die Aktion NeighbourDawn
-        if(S.Intelligence?.Farms is not {} farms||Policy("world") is not {Mode:Assistance.Autonomous,CanOrder:true})return;  // ↳ Beendet den Aufruf, falls S.Intelligence?.Farms is not {}…
+        if(S.Intelligence?.Farms is not {} farms||!NeighboursAct)return;  // ↳ Liefern nur mit Bloom World im Modus Täglich automatisch oder mit den Nachbarhöfen am Markt der Börse (BP-086.02).
         foreach(var farm in farms){  // ↳ Verarbeitet jedes farm aus farms
             var rest=farm.Answer is {Left:>0} previous?previous:null;  // ↳ Bei Ablehnung nur die bestehende Partie erneut anbieten.
             if(rest?.Day==F.Day)continue;  // ↳ Keine doppelte Preisprüfung nach dem Laden.

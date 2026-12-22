@@ -148,7 +148,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ShownNeighbourTiming="";  // ↳ Ein Wechsel von Kultur oder Freigabe darf keine alte Warnung zeigen.
         T($"Ernte ab Tag {plan.Earliest} · {plan.Unsecured} Stück offen",Left,278,Span,17,Green,false,true);  // ↳ Berücksichtigt die voraussichtliche Deckung des Hausvertrags.
         T($"Im Haus bis Tag {plan.Until} ohne Kühlung",Left,305,Span,16,Ink);  // ↳ Die Zeitspanne gilt für sofortiges Ernten und Einlagern.
-        bool active=V.Policy("world") is {Mode:Assistance.Autonomous,CanOrder:true};  // ↳ Verwendet dieselbe Freigabe wie die Lieferungen beim Tageswechsel.
+        bool active=V.NeighboursAct;  // ↳ Verwendet dieselbe Freigabe wie die Lieferungen beim Tageswechsel: Bloom World im Modus Täglich automatisch oder die Nachbarhöfe am Markt der Börse (BP-086.02).
         int y=344,overlap=0;  // ↳ Drei öffentliche Betriebe teilen sich den freien Kartenbereich.
         if(active)foreach(var farm in V.Neighbours){  // ↳ Jeder Betrieb erscheint einmal, auch bei ruhender Fläche.
             var delivery=farm.Plan;  // ↳ Ein Lieferentwurf kann sich bis zum Tageswechsel noch ändern.
@@ -167,7 +167,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Auch eine Ruhephase bleibt sichtbar.
             T(line,Left,y+25,Span,15,same?Green:Ink);y+=62;  // ↳ Pro Betrieb zwei Zeilen bei vergrößerter Schrift reservieren.
         }  // ↳ Die Marktregeln gelten für alle drei Betriebe gemeinsam.
-        ShownNeighbourAdvice=!active?"Planung aus. Unter Bloom Intelligence → Bereiche → Bloom World kannst du Täglich automatisch wählen.":  // ↳ Die Freigabe bleibt freiwillig.
+        ShownNeighbourAdvice=!active?(V.Tape!=null?"Planung aus. Die Nachbarhöfe ruhen. Zulassen im Talboten unter Börse im Tal → Nachbarhöfe.":  // ↳ Mit Börse führt der Weg über deren Fenster (BP-086.02).
+            "Planung aus. Unter Bloom Intelligence → Bereiche → Bloom World kannst du Täglich automatisch wählen."):  // ↳ Die Freigabe bleibt freiwillig.
             V.Neighbours.Count==0?"Noch keine Anbaupläne. Prüfe nach dem Tageswechsel erneut.":  // ↳ Beim ersten Start liegt noch keine Betriebsentscheidung vor.
             !F.Options.Market?"Die Marktregel ist aus. Fremde Lieferungen ändern den Preis nicht.":  // ↳ Bei festen Preisen ist kein Knappheitseffekt zu erwarten.
             overlap==0?"Keine passende Lieferung in dieser Zeit geplant. Der Preis kann sich trotzdem ändern.":  // ↳ Auch Haushalte und andere Ereignisse beeinflussen den Markt.

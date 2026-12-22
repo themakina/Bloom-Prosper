@@ -71,7 +71,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         if(up.Count+down.Count==0)T("Letzte Nacht hat sich kein Kurs bewegt.",Left,584,Span,15,Fade);  // ↳ Ohne Bewegung.
         Button(Left,628,Span,40,"Börse anhalten",()=>App.Act(V.SetMarketCourses(false),true),size:16,control:"Börse anhalten",  // ↳ Schalter, die Preise von heute bleiben.
             advice:"Ab morgen gilt wieder die Nachfrage ohne Börse. Kurse und Schwung bleiben für später erhalten.");  // ↳ Erklärt die Folgen.
-        LinkButton(Left,678,Span,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+        MarketLinks();  // ↳ Wege zu den Nachbarhöfen und zum Talboten.
     }  // ↳ Ende von MarketBoard
     // Texte der Meldung für morgen und der Bewegungen, auch für die Breitenprobe.
     internal static string MarketTitle(MarketNews n)=>$"{Valley.Content.Goods[n.Item].Name}   ·   {Valley.NewsKind(n.Kind)}";  // ↳ Ware und Art.
@@ -89,8 +89,14 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         if(V.Tape!=null)Hint("Kurse und Schwung bleiben erhalten. Laufende Meldungen zählen ihre Tage auch in der Pause und wirken nach dem Einschalten weiter, solange sie laufen.",Left,470,Span,Fade,15,19);  // ↳ Was beim Fortsetzen gilt.
         Button(Left,628,Span,40,"Börse einschalten",()=>App.Act(V.SetMarketCourses(true),true),primary:true,size:16,control:"Börse einschalten",  // ↳ Hauptschaltfläche.
             advice:"Die Kurse bewegen sich ab morgen früh.");  // ↳ Zeitpunkt der Wirkung.
-        LinkButton(Left,678,Span,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+        MarketLinks();  // ↳ Wege zu den Nachbarhöfen und zum Talboten.
     }  // ↳ Ende von MarketOff
+    // Unten zwei Verweise nebeneinander: zu den Nachbarhöfen am Markt (BP-086.02) und zurück zum Talboten.
+    void MarketLinks(){  // ↳ Rückwege.
+        float half=(Span-8)/2;  // ↳ Zwei gleich breite Verweise mit Abstand.
+        LinkButton(Left,678,half,36,"Nachbarhöfe",()=>App.Open("rivals"),size:15,control:"Nachbarhöfe");  // ↳ Felder, Kassen und Lieferungen der Konkurrenz.
+        LinkButton(Left+half+8,678,half,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+    }  // ↳ Ende von MarketLinks
     // Verlauf des Talindex als Linie über der Mittellinie 100.
     void MarketChart(IReadOnlyList<int> index,Rect2 box){  // ↳ Zeichnet höchstens 28 Punkte.
         float mid=box.Position.Y+box.Size.Y/2;  // ↳ Höhe der Mittellinie.

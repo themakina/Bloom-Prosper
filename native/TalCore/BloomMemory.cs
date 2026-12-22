@@ -311,12 +311,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von RecordOutcome
     void NewDayInMind(){  // ↳ Definiert die Aktion NewDayInMind
         VillageMorning();  // ↳ Dorfkalender und Gästetag laufen auch ohne Bloom Intelligence (BP-088).
-        if(S.Intelligence==null){MarketMorning();return;}  // ↳ Ohne Bloom Intelligence läuft am Morgen nur die Börse im Tal (BP-066.11).
+        OpenRivals();  // ↳ Mit der Börse kommen die drei Nachbarhöfe beim ersten Morgen an den Markt (BP-086.02).
+        if(S.Intelligence==null){MarketMorning();return;}  // ↳ Ohne Bloom Intelligence und ohne Nachbarhöfe läuft am Morgen nur die Börse im Tal (BP-066.11).
         S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();  // ↳ Setzt S.Intelligence.Village auf null
         // Arrivals first, so that the decisions of the new day already know them.
         NeighbourDawn();  // ↳ Ruft NeighbourDawn auf
         MarketMorning();  // ↳ Die Börse kennt die Lieferungen der Nachbarbetriebe, bevor die Tagesentscheidungen fallen (BP-066.11).
         Brain.Dawn();  // ↳ Ruft Brain.Dawn auf
+        RivalMorning();  // ↳ Ohne Bloom World im Modus Täglich automatisch säen freie Nachbarhöfe nach der Kernregel (BP-086.02).
         Brain.Publish(new(Pulse.NewDay,0,0,F.Day,-(long)F.Day));  // ↳ Ruft Brain.Publish auf
     }  // ↳ Ende von NewDayInMind
 }  // ↳ Ende von Valley
