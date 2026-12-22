@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3926e3bcbc1510989f95bc7940dac4e81c995da9ec4696986ba720d794770a73) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/af8310b0fa222732f82459127f48dddf0a16ff91e79ed639994eff0658251ba9) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2ec416553876fe52e5a190ac2ff8c4c0bc6ff7829e9af0a04e9f1004ea952ca2) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d35a944c2b903b6bfd68dc497b2be1422515d62d4bbad60d746ffbb2b749db9a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11988 |
+| Roslyn-Einträge | 4231 | 11990 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 955, neu 7889, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 956, neu 7891, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1173 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2011 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2012 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kohlpause beim Säen über eine Zone](https://github.com/themakina/Bloom-Prosper/blob/d35a944c2b903b6bfd68dc497b2be1422515d62d4bbad60d746ffbb2b749db9a/docs/Weitental2/Tests31/Kohlpause-Zone-Linux.txt) · [Spielcode 2ec416553876](https://github.com/themakina/Bloom-Prosper/commit/2ec416553876fe52e5a190ac2ff8c4c0bc6ff7829e9af0a04e9f1004ea952ca2). Das Zonenwerkzeug nennt nach dem Säen-Auftrag die Beete, auf denen Kohl in eine laufende Kohlpause fällt. Geprüft im Kern mit Laden. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Kohlpause beim Vereinen geteilter Beete](https://github.com/themakina/Bloom-Prosper/blob/af8310b0fa222732f82459127f48dddf0a16ff91e79ed639994eff0658251ba9/docs/Weitental2/Tests31/Kohlpause-Beetumbau-Linux.txt) · [Spielcode 3926e3bcbc15](https://github.com/themakina/Bloom-Prosper/commit/3926e3bcbc1510989f95bc7940dac4e81c995da9ec4696986ba720d794770a73). Vereinte Bereiche eines geteilten Beets behalten die späteste Kohlpause im ganzen Beet, Teilen gibt sie an beide Teile weiter. Geprüft im Kern mit Laden. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Einmünden bei anderem Belag](https://github.com/themakina/Bloom-Prosper/blob/3a5a29af23d544e7e6a3438cd4fab0d0c7c4cb7d6ad01d31a71d92e32a9c1a8c/docs/Weitental2/Tests31/Einmuendung-Belag-Linux.txt) · [Spielcode 2e0b78c10108](https://github.com/themakina/Bloom-Prosper/commit/2e0b78c10108f6f4ef316b498a3ed0f4fbc29fa4879ec9daa687fb7945c49981). Ein Weg kann auch in einen Weg mit anderem Belag münden. Das gemeinsame Meterfeld behält den Belag des vorhandenen Wegs, der Rest des Felds kostet dessen Satz. Geprüft im Kern mit Bau und Laden. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Gemeinsame Wegfelder beim Einmünden einrahmen](https://github.com/themakina/Bloom-Prosper/blob/a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413/docs/Weitental2/Tests31/Wegfelder-Vorschau-Linux.txt) · [Spielcode 4ffada957669](https://github.com/themakina/Bloom-Prosper/commit/4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994). Die Vorschau rahmt jedes gemeinsame Meterfeld ein, das Einmünden ganz mit Weg belegt. Geprüft im Kern an Abzweig, Kreuzung und Kreisbogen sowie im Bauen-Fenster. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

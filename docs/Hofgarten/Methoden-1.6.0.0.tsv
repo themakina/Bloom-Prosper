@@ -7370,9 +7370,11 @@ neu	–	–	native/TalCore/WormBin.cs	Tal.Valley.WormWork(string)	50	–	BP-048 
 neu	–	–	native/TalCore/WormBin.cs	Tal.Valley.WorkWorms(CompostBin,TaskOrder)	57	–	BP-048 BP-041 BP-063	Fachvergleich offen
 neu	–	–	native/TalCore/WormBin.cs	Tal.Valley.WormNight(CompostBin,int)	81	–	BP-048 BP-041 BP-063	Fachvergleich offen
 neu	–	–	native/TalCore/WormBin.cs	Tal.Valley.ValidWorms(State,CompostBin,WormBox)	89	–	BP-048 BP-041 BP-063	Fachvergleich offen
-geändert	native/TalCore/Zone.cs	Tal.Valley.Group(IEnumerable < int >,int,string)	native/TalCore/Zone.cs	Tal.Valley.Group(IEnumerable < int >,int,string)	31	–	BP-033	Fachvergleich offen
-neu	–	–	native/TalCore/Zone.cs	Tal.Valley.SetZoneRank(int,int)	15	–	BP-033	Fachvergleich offen
-neu	–	–	native/TalCore/Zone.cs	Tal.Valley.ZoneRanks()	22	–	BP-033	Fachvergleich offen
+geändert	native/TalCore/Zone.cs	Tal.Valley.Group(IEnumerable < int >,int,string)	native/TalCore/Zone.cs	Tal.Valley.Group(IEnumerable < int >,int,string)	32	–	BP-033	Fachvergleich offen
+neu	–	–	native/TalCore/Zone.cs	Tal.Valley.SetZoneRank(int,int)	16	–	BP-033	Fachvergleich offen
+neu	–	–	native/TalCore/Zone.cs	Tal.Valley.ZoneRanks()	23	–	BP-033	Fachvergleich offen
+geändert	native/TalCore/Zone.cs	Tal.Valley.GroupOrder(int,string,int)	native/TalCore/Zone.cs	Tal.Valley.GroupOrder(int,string,int)	48	–	BP-033	Fachvergleich offen
+neu	–	–	native/TalCore/Zone.cs	Tal.Valley.PauseNote(List < int >)	63	–	BP-033	Fachvergleich offen
 neu	–	–	native/TalTests/BalanceTrials.cs	BalanceTrials.Pace.ctor(uint,int,decimal,decimal,decimal,decimal,int,int,int,int,int,int,decimal,decimal,decimal,int,int,int,decimal,int,int,long,int,int,int,int,decimal,decimal [  ] ?,int,int,int,int,decimal,int,int,int,decimal,int,int)	13	–	BP-117 BP-071 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/BalanceTrials.cs	BalanceTrials.Spite.ctor(Valley)	22	–	BP-117 BP-071 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/BalanceTrials.cs	BalanceTrials.Spite.Complete(ModelQuery,CancellationToken)	24	–	BP-117 BP-071 BP-094	Fachvergleich offen
@@ -8478,7 +8480,8 @@ neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Clear(Valley,para
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Days(Valley,int)	67	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Refused(Valley,Action < Valley >)	68	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Run()	75	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
-neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Rework()	183	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Rework()	184	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.ZoneSow()	207	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Check(bool,string)	10	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Work(Valley,Result)	11	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.WaterLimit()	17	–	BP-079 BP-066	Fachvergleich offen
