@@ -146,6 +146,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse, Marktmeldungen oder Weltmarkt");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11) sowie die Lesung des Weltmarkts (BP-066.12).
         Require(s.Director==null||s.VillageEdition==2&&s.Director.Valid(s.Farm.Day),"Spielleitung, Vorschläge oder Verlauf");  // ↳ Nur mit Dorfleben, Vorschläge im Fenster des Dorfkalenders (BP-088.03).
         Require(s.Friends==null||s.Friends.Valid(s.Farm.Day),"Freundschaften im Dorf");  // ↳ Prüft Punkte, Stufen, Gespräche und Geschenke der Freundschaften.
+        Require(valley.ValidMemory(),"Erinnerungen im Tal");  // ↳ Prüft Kreise, Personen, Arten, Gewichte, Tage und Obergrenzen der Erinnerungen (BP-083.05).
         Require(s.Gauges==null||s.Gauges.Valid(s.Farm.Day,s.Farm.Next),"Regenmesser, Plätze oder Ablesungen");  // ↳ Prüft Plätze, Inhalt und Rückschau der Regenmesser (BP-103.14).
         Require(s.Water.Soaked<=s.Farm.Day,"Regen im Boden");  // ↳ Die Teilgabe aus Regen liegt nicht in der Zukunft.
         Require(s.Hose==null||s.Hose.Valid(s.Farm.Day),"Schlauchwagen");  // ↳ Kauftag und Zähler des Schlauchwagens (BP-042.09).

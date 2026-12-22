@@ -944,6 +944,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         SettleFilm();  // ↳ Den Film vor dem Wechsel der morgendlichen Schneedecke einmal bis Mitternacht fortschreiben.
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
+        MemoryNight();  // ↳ Nach allen Geschäften des Tages schwache Erinnerungen vergessen und Abwendungen melden (BP-083.05).
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
         var report=Game.Finish(false,ActiveBatches(),seeds);  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
         if(Diary.Bank is {} stock)foreach(var line in stock.Lines)line.Storage+=(28/F.Options.Length)*(long)line.Seeds;  // ↳ Nur gelagerte Portionen altern, exakt ein Jahr nach vier Spieljahreszeiten.
