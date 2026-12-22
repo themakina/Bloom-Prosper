@@ -149,8 +149,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(entry.Head=="Dorfschau")  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…, falls entry.Head=="Dorfschau"
             return (entry.Body,V.ShowMedals() is {Entries:>0} won?$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze":"Bronze ab 55, Silber ab 70, Gold ab 85 Punkten");  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…
         if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…, falls entry.Title.Split(' ') is ["Jahr",var…
-            return ($"{p.Harvest} Stück geerntet   ·   {p.Sold} verkauft   ·   Ergebnis {Cash(p.Result)}",  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…
-                p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {p.CropUnits} Stück");  // ↳ Übergibt p.Crop==""?"Die Jahresseite steht in der…
+            return ($"{Measures.Count(p.Harvest)} Stück geerntet   ·   {Measures.Count(p.Sold)} verkauft   ·   Ergebnis {Cash(p.Result)}",  // ↳ Jahressummen mit Tausenderpunkt (BP-105).
+                p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {Measures.Count(p.CropUnits)} Stück");  // ↳ Übergibt p.Crop==""?"Die Jahresseite steht in der…
         return (entry.Body,$"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}");  // ↳ Liefert (entry.Body,$"{fame.Title} · Ansehen {fame…
     }  // ↳ Ende von HonourCard
     const int ChronicleRows=7;  // ↳ Anzeige, Seitenwechsel und Rückkehr haben dieselbe Seitengröße.
@@ -328,8 +328,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Line(int y,string label,string value,Color? tone=null){  // ↳ Definiert die lokale Funktion Line
             T(label,568,y,190,17,Fade);T(value,740,y,216,17,tone??Ink,false,true,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Line
-        Line(288,"Geerntet",$"{now.Harvest} Stück");  // ↳ Ruft Line auf
-        Line(320,"Verkauft",$"{now.Sold} Stück");  // ↳ Ruft Line auf
+        Line(288,"Geerntet",$"{Measures.Count(now.Harvest)} Stück");  // ↳ Jahressumme mit Tausenderpunkt (BP-105).
+        Line(320,"Verkauft",$"{Measures.Count(now.Sold)} Stück");  // ↳ Jahressumme mit Tausenderpunkt.
         Line(352,"Einnahmen",Euro.Show(now.Income));  // ↳ Ruft Line auf
         Line(384,"Ausgaben",Euro.Show(now.Cost));  // ↳ Ruft Line auf
         Line(416,"Ergebnis",Cash(now.Result),now.Result<0?Rust:Green);  // ↳ Ruft Line auf

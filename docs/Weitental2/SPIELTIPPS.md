@@ -262,6 +262,8 @@ Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **
 
 Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
 
+> **In Entwicklung auf main** · Während die Kreuzung reift, nennt **Heute am Hof** zuerst Ware, die heute Nacht verdirbt, trockene Beete, den Stall und Unkraut. Erst danach erinnert die Zeile an die Kreuzung, die keine Frist hat. Vor deinem ersten Verkauf wartet der Hinweis nur, solange ein Beet Wasser braucht. In 1.6.0.0 riet die Zeile über mehrere Nächte nur zum Stehenlassen.
+
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
 
 ### Wann darf wieder Kohl ins Beet?
@@ -614,6 +616,8 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 Öffne **Hofbuch → Übersicht → Regeln**, wähle **Frost** und stelle ein, ab wie vielen gefährdeten Freilandbeeten du eine Meldung möchtest. Im ersten Frühling bleibt dein Hof verschont. Ab dem zweiten Frühling zählt die Temperatur am jeweiligen Beet zusammen mit der Frostgrenze seiner Kultur.
 
 Mit **Vorschlagen** entscheidest du vor dem Kauf. Mit **Selbst** schützt der Hof nach derselben Reihenfolge wie beim manuellen Auflegen. Ein Beet kostet 3 €. Bei 5 € Tagesbudget reicht das für ein Beet. Falls weitere Beete Schutz brauchen, kannst du über den Rest selbst entscheiden. Auch bei nur einer täglichen Meldung findest du den Rest unter **Vorschläge**, sofern dort noch Platz ist. Legst du inzwischen selbst Vlies auf, prüft das Spiel den Bedarf vor der Freigabe erneut.
+
+> **In Entwicklung auf main** · **Vorschlagen** und **Selbst** legen Vlies nur über Beete, die es heute Nacht vor dem Erfrieren bewahrt. Erfriert ein Beet bei strengem Frost auch unter Vlies, bekommt es keins und du zahlst dafür nichts. In 1.6.0.0 kaufte die Regel auch für solche Beete Vlies.
 
 ## Was tun bei Hitze im Sommer?
 

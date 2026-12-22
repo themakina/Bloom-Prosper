@@ -75,6 +75,16 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Must(Ui.FaceIssues.Count==issues,"Keine neuen Befunde der Bedienregeln · "+string.Join(" · ",Ui.FaceIssues.Skip(issues)));  // ↳ Die Regelprüfung bleibt still.
         GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
             $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltext „1 Beet“");  // ↳ Zweiter Teil der Zusammenfassung.
+
+        // 6 · Zahlen (BP-105): Das laufende Spiel schreibt Zahlen deutsch, auch wenn der Rechner anders eingestellt ist. Die Summen
+        // seit Beginn in der Hofübersicht tragen einen Tausenderpunkt. Der Linux-Lauf startet ohne deutsche Einstellung.
+        Must(System.Globalization.CultureInfo.CurrentCulture.Name=="de-DE"&&$"{9.8:0.0} h"=="9,8 h","Deutsches Zahlenformat im Spiel · "+System.Globalization.CultureInfo.CurrentCulture.Name);  // ↳ Main stellt das Format vor dem ersten Bild ein.
+        decimal sold=V.F.Stats.GetValueOrDefault("sold");double walked=V.S.Distance;  // ↳ Echte Summen des Schaugartens vor der Probe.
+        V.F.Stats["sold"]=1234;V.S.Distance=10777.4;  // ↳ Summen nach einigen Jahren Hofleben.
+        string since=Ui.SinceStart();  // ↳ Dieselbe Zeile, die die Hofübersicht zeichnet.
+        V.F.Stats["sold"]=sold;V.S.Distance=walked;  // ↳ Der Schaugarten bleibt unverändert.
+        Must(since.Contains("1.234 verkauft",StringComparison.Ordinal)&&since.EndsWith("10.777 m zu Fuß",StringComparison.Ordinal),"Tausenderpunkt in der Hofübersicht · "+since);  // ↳ Vorher „10777 m zu Fuß“.
+        GD.Print("OK ZAHLEN IM SPIEL · deutsches Zahlenformat unabhängig vom Rechner, 9,8 h · Hofübersicht mit 1.234 verkauft und 10.777 m zu Fuß");  // ↳ Eigene Zeile für das Register.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 

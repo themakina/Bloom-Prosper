@@ -434,10 +434,10 @@ LOG.update(Hofblickhandel="Hofblick-Linux", Hofblickverkauf="Hofblick-Linux")  #
 PROBE_TYPES.update(Hofblickhandel="Kern", Hofblickverkauf="Spiel")  # ↳ Die Preisbindung wird im Kern und der Terminhinweis im Handelsfenster geprüft.
 EVIDENCE.update(Hofblickhandel="Preisbindung über Mitternacht bei gleichzeitiger Vertragsabholung derselben Ware", Hofblickverkauf="Markt und Hofstand, Voll- und Teilabholung, erneute Prüfung von Kürzung und Vertragslücke")  # ↳ Die Vorschau bucht keinen Verkauf.
 
-LOG.update(Hofblicksaat="Hofblick-Linux", Hofblicksaatspiel="Hofblick-Linux")  # ↳ Der gesicherte Hofblick-Lauf enthält die Saatreifeprobe.
+LOG.update(Hofblicksaat="Hofblick-Linux", Hofblicksaatspiel="Kreuzungsrang-Vlies-Linux")  # ↳ Die Kernprobe bleibt im Hofblick-Lauf, die Clientprobe gießt seit Kreuzungsrang-Vlies zuerst den Spender.
 PROBE_TYPES.update(Hofblicksaat="Kern", Hofblicksaatspiel="Spiel")  # ↳ Die Zielauswahl im Kern und die Tastatureingaben im Spiel sind getrennte Nachweise.
 EVIDENCE.update(Hofblicksaat="Bestäubte Erbse nach Laden mit einer Restnacht, freier Saatwahl ohne Buchung, vollem Saatlager und vorgemerktem Auftrag")  # ↳ Der Ladevergleich gilt für die reife Mutter und den Auftrag.
-EVIDENCE.update(Hofblicksaatspiel="SeedHintKeys prüft bei 120 % Schrift den Hofhinweis, eine überholte Wahl, die Lagersperre ohne Schlafpfeil und den Weg mit F6, Tab und Eingabe zum Mutterbeet ohne Auftrag")  # ↳ Das Öffnen der Beetansicht löst keine Saatgewinnung aus.
+EVIDENCE.update(Hofblicksaatspiel="SeedHintKeys prüft bei 120 % Schrift, dass der trockene nachwachsende Spender der Saatreife vorgeht, dann den Hofhinweis, eine überholte Wahl, die Lagersperre ohne Schlafpfeil und den Weg mit F6, Tab und Eingabe zum Mutterbeet ohne Auftrag")  # ↳ Das Öffnen der Beetansicht löst keine Saatgewinnung aus.
 
 LOG.update(Hofblickschicht="Dauerlauf-Linux")  # ↳ Die Prüfung nutzt den gesicherten Hofblick-Lauf.
 PROBE_TYPES.update(Hofblickschicht="Kern")  # ↳ Die Zuteilung läuft über reguläre Befehle im Spielkern.
@@ -1605,6 +1605,15 @@ EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Ban
 LOG.update(Dauerlaufkern="Dauerlauf-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.
 EVIDENCE.update(Dauerlaufkern="Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag, eine erfahrene Kraft an der Erfahrungsgrenze und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Kreuzungsrangkern="Kreuzungsrang-Vlies-Linux")  # ↳ Bindet die Rangfolgeprobe an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Kreuzungsrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kreuzungsrangkern="Verderb, Gießen und Stall gehen dem Warten auf die Kreuzung vor, die Saatreife folgt nach dem Gießen. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Froststrengkern="Kreuzungsrang-Vlies-Linux")  # ↳ Bindet die strenge Frostnacht an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Froststrengkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Froststrengkern="Bei −6 °C sind vier Beete gefährdet, Vlies rettet eines. Vorschlag und Selbstmodus legen 3 € Vlies statt 12 €, nach Laden gleich.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Zahlenkern="Zahlen-Deutsch-Linux", Zahlenspiel="Zahlen-Deutsch-Linux")  # ↳ Kern- und Spielprobe zum deutschen Zahlenformat gehören zum selben Lauf.
+PROBE_TYPES.update(Zahlenkern="Kern", Zahlenspiel="Spiel")  # ↳ Trennt Rechenkern mit simuliertem englischem Rechner und laufendes Spiel.
+EVIDENCE.update(Zahlenkern="Ein englisch eingestellter Rechner schreibt nach dem Start 9,8 h und 1,07 m/s, auch in Hintergrundaufgaben, Summen stehen mit Tausenderpunkt wie 10.777 m und 12.345 Stück geerntet, Gegenprobe ohne Umstellung 9.8 h.", Zahlenspiel="Das laufende Spiel rechnet mit deutschem Zahlenformat, die Hofübersicht zeigt 1.234 verkauft und 10.777 m zu Fuß.")  # ↳ Beschreibt die belegte Wirkung.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

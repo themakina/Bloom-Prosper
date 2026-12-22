@@ -1326,3 +1326,7 @@ huehneralltag|Tal/HenHabits.cs|Tal/HenChecks.cs|Figurenspiel|OK HÜHNERALLTAG ·
 freigabe13|TalCore/SaveTakeover.cs|TalTests/ReleaseSaveTests.cs|Dauerlaufkern|OK FREIGABESTÄNDE ·|Run
 dauerlauf|TalTests/LogicYears.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK DAUERLAUF ·|Yearly
 erfahrungsgrenze|TalCore/CrewWork.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ERFAHRUNGSGRENZE ·|Veteran
+kreuzungwartet|TalCore/FarmDay.cs|TalTests/BreedingTests.cs|Kreuzungsrangkern|OK KREUZUNG WARTET ·|CrossUrgency
+froststreng|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Froststrengkern|OK FROSTREGEL STRENG ·|SevereFrost
+zahlendeutsch|Core/Measures.cs|TalTests/DecimalTests.cs|Zahlenkern|OK ZAHLEN DEUTSCH ·|GermanNumbers
+zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIEL ·|LegibilityChecks
