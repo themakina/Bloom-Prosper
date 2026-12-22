@@ -9,25 +9,25 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // Dorfkalender, Hofsuche und Hilfe.
 public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfprojekt“.
 {  // ↳ Beginn von Hud
-    internal const decimal ProjectStep=50;  // ↳ Kleine Geldgabe in Euro, der Rest geht mit „Rest“.
     bool projectDone;  // ↳ Reiter „Eingeweiht“ statt des laufenden Vorhabens.
     string projectPick="";  // ↳ Gewähltes eingeweihtes Vorhaben, leer für das zuletzt eingeweihte.
     // Gemerkte freie Ware je Schauklasse. Sie gilt je Hof, Hofstand, Tag und zehn Spielminuten wie im Dorfkalender, jede Gabe erhöht den Hofstand.
     (Valley? World,int Revision,int Day,int Slot) projectKey;  // ↳ Hofstand, zu dem die gemerkten Werte gehören.
     readonly Dictionary<string,int> projectFree=[];  // ↳ Freie Stück je Schauklasse, wie eine Gabe sie nehmen würde.
+    bool projectLead;  // ↳ Die Hauptgabe des Bildes ist schon vergeben, jedes Fenster hat höchstens eine Haupthandlung.
     internal bool ProjectDoneTab=>projectDone;  // ↳ Für Proben: Reiter „Eingeweiht“ ist offen.
 
     // Öffnet das Fenster. Jeder Einstieg beginnt mit dem laufenden Vorhaben, die Hilfe und der Reiter selbst können „Eingeweiht“ wählen.
     internal void OpenProject(bool done=false){projectDone=done;projectPick="";App.Open("projekt");}  // ↳ Klare erste Seite.
 
-    // Kopfzeile des Reiters „Vorhaben“ je Phase, etwa „Aufruf des Dorfrats   ·   Vorhaben 2 von 7“.
-    internal static string ProjectPhase(VillageProjectState p)=>(p.Phase switch{"sammelt"=>"Aufruf des Dorfrats","baut"=>"Das Dorf baut","wartet"=>"Nächstes Vorhaben",_=>"Eingeweiht"})+  // ↳ Phase in Worten.
-        $"   ·   Vorhaben {p.Index+1} von {Valley.ProjectCatalog.Count}";  // ↳ Stelle in der Folge des Dorfrats.
-    // Ort, Wunsch und Tag in einer Zeile, etwa „Dorfplatz   ·   Wunsch von Leon   ·   seit Tag 15“.
-    string ProjectWhere(VillageProjectState p)=>$"{p.Spec.Spot}   ·   Wunsch von {V.ProjectText(p.Spec,"{wer}")}   ·   "+p.Phase switch{  // ↳ Ort und Haushalt.
-        "sammelt"=>$"seit Tag {p.Opens}",  // ↳ Aufruf schon erfolgt.
-        "baut"=>$"Einweihung {EventWhen(p.Ready)}",  // ↳ Morgen oder übermorgen.
-        _=>$"Aufruf {EventWhen(p.Opens)}"};  // ↳ Noch nicht ausgerufen.
+    // Kopfzeile des Reiters „Vorhaben“ mit Phase und Tag, etwa „Aufruf des Dorfrats   ·   seit Tag 15“.
+    internal string ProjectPhase(VillageProjectState p)=>p.Phase switch{  // ↳ Phase in Worten.
+        "sammelt"=>$"Aufruf des Dorfrats   ·   seit Tag {p.Opens}",  // ↳ Gaben gehen.
+        "baut"=>$"Das Dorf baut   ·   Einweihung {EventWhen(p.Ready)}",  // ↳ Morgen oder in zwei Tagen.
+        "wartet"=>$"Nächstes Vorhaben   ·   Aufruf {EventWhen(p.Opens)}",  // ↳ Noch nicht ausgerufen.
+        _=>"Eingeweiht"};  // ↳ Fertig.
+    // Ort und Haushalt in einer Zeile, etwa „Dorfplatz   ·   Wunsch von Leon“.
+    string ProjectWhere(VillageProjectState p)=>$"{p.Spec.Spot}   ·   Wunsch von {V.ProjectText(p.Spec,"{wer}")}";  // ↳ Name des Haushalts von heute.
 
     void ProjectWindow(){  // ↳ Zeichnet das Seitenfenster.
         var now=V.ProjectNow;var done=V.ProjectsDone;  // ↳ Laufendes Vorhaben und eingeweihte.
@@ -55,11 +55,11 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfpr
     // Reiter „Vorhaben“: Phase, Name, Ort, Aufruf oder Bau, Wirkung und die Zeilen für Geld und Körbe.
     void ProjectNowPage(VillageProjectState now){  // ↳ Aufruf aus ProjectWindow.
         var spec=now.Spec;  // ↳ Feste Angaben des Vorhabens.
-        T(ProjectPhase(now),Left,272,Span,15,Sub);  // ↳ Phase und Stelle in der Folge.
+        T(ProjectPhase(now),Left,272,Span,15,Sub);  // ↳ Phase mit Tag des Aufrufs oder der Einweihung.
         T(spec.Name,Left,304,Span-118,26,Ink,false,true);  // ↳ Name des Vorhabens.
         if(V.ProjectSite(spec) is {} site)Button(Left+Span-112,287,112,34,"Zeigen",()=>App.Focus(site),size:16,control:"Dorfprojekt zeigen",advice:$"Zeigt den Ort {spec.Where} auf der Karte.");  // ↳ Führt die Kamera zum Ort, das Fenster bleibt offen.
         else LinkButton(Left+Span-112,287,112,34,"Umland",()=>OpenOutskirts(),size:15,control:"Dorfprojekt Umland",advice:"Der Talbach liegt im Umland am Wanderweg.",across:true);  // ↳ Der Steg liegt außerhalb des Hofs, ↗ hinüber ins Umland.
-        T(ProjectWhere(now),Left,332,Span,15,Ink);  // ↳ Ort, Haushalt und Tag.
+        T(ProjectWhere(now),Left,332,Span,15,Ink);  // ↳ Ort und Haushalt.
         Paragraph(V.ProjectText(spec,now.Phase=="baut"?spec.Work+" Alles ist beisammen, danke für deine Gaben.":spec.Call),Left,356,Span,Ink,3,15,20);  // ↳ Aufruf oder Bau in höchstens drei Zeilen.
         Paragraph("Wirkung: "+spec.Benefit,Left,420,Span,Green,2,14,18);  // ↳ Bleibende Wirkung nach der Einweihung.
         DrawLine(new(Left,456),new(Left+Span,456),Line,1);  // ↳ Trennt das Vorhaben von den Gaben.
@@ -70,16 +70,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfpr
             projectKey=key;projectFree.Clear();  // ↳ Alte Zahlen verwerfen.
             foreach(var b in spec.Baskets)projectFree[b.Class]=V.ProjectAvailable(b.Class);  // ↳ Dieselbe Wahl wie bei der Gabe.
         }  // ↳ Ende von Bedingung projectKey!=key
-        int y=504;  // ↳ Erste Zeile.
+        int y=504;projectLead=false;  // ↳ Erste Zeile, die Hauptgabe ist noch frei.
         decimal money=now.MoneyLeft;  // ↳ Fehlendes Geld.
-        ProjectRow(y,"Geld",now.Phase switch{"sammelt" when money>0=>$"noch {Euro.Show(money)} von {Euro.Show(spec.Money)}","wartet"=>Euro.Show(spec.Money),_=>$"{Euro.Show(spec.Money)} beisammen"},  // ↳ Stand des Geldes.
-            now,money>ProjectStep?("50 €",ProjectStep):null,money>0?("Rest",money):null,  // ↳ Kleine Gabe nur, wenn mehr als 50 € fehlen.
+        ProjectRow(y,"Geld",now.Phase switch{"sammelt" when money>0=>$"noch {Euro.Show(money)}","wartet"=>Euro.Show(spec.Money),_=>$"{Euro.Show(spec.Money)} beisammen"},  // ↳ Stand des Geldes.
+            now,money>Valley.ProjectStep?($"{Valley.ProjectStep:0} €",Valley.ProjectStep):null,money>0?("Rest",money):null,  // ↳ Kleine Gabe nur, wenn mehr als ihr Betrag fehlt.
             amount=>V.ProjectMoneyBlock(amount),amount=>App.Act(V.GiveProjectMoney(amount),true),  // ↳ Prüfung und Buchung des Kerns.
             amount=>amount==money?$"Gibt die fehlenden {Euro.Show(money)} aus der Hofkasse.":$"Gibt {Euro.Show(amount)} aus der Hofkasse. Teilgaben zählen.");  // ↳ Was der Klick bucht.
         foreach(var b in spec.Baskets){  // ↳ Je Schauklasse eine Zeile.
             y+=40;int left=now.Left(b.Class),free=projectFree.GetValueOrDefault(b.Class),rest=Math.Min(left,free);  // ↳ Zeile, Rest und freie Ware.
             string name=ShowBook.Class(b.Class)!.Name;  // ↳ Name der Schauklasse.
-            ProjectRow(y,name,now.Phase switch{"sammelt" when left>0=>$"noch {left} von {b.Count}   ·   {free} frei im Lager","wartet"=>$"{b.Count} Stück   ·   {free} frei im Lager",_=>$"{b.Count} Stück beisammen"},  // ↳ Rest und freier Bestand.
+            ProjectRow(y,name,now.Phase switch{"sammelt" when left>0=>$"noch {left} von {b.Count}   ·   {free} frei","wartet"=>$"{b.Count} Stück   ·   {free} frei",_=>$"{b.Count} Stück beisammen"},  // ↳ Rest und freier Bestand im Hoflager.
                 now,left>1?("1 Stück",1m):null,left>0?(rest>0&&rest<left?$"{rest} Stück":"Rest",(decimal)(rest>0?rest:left)):null,  // ↳ Ein Stück oder was fehlt, bei knapper Ware so viel wie frei ist.
                 count=>V.ProjectGoodsBlock(b.Class,(int)count),count=>App.Act(V.GiveProjectGoods(b.Class,(int)count),true),  // ↳ Prüfung und Buchung des Kerns.
                 count=>$"Gibt {(int)count} × {name} aus dem Hoflager: {Valley.ProjectWares(V.ProjectPick(b.Class,(int)count))}. Zuerst die kürzeste Frist.");  // ↳ Nennt die Ware vor dem Klick.
@@ -89,8 +89,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfpr
     // Eine Zeile mit Bezeichnung, Stand und bis zu zwei Gaben rechts. Ohne Sammeln stehen dort Tag oder Haken.
     void ProjectRow(int y,string label,string state,VillageProjectState now,(string Title,decimal Amount)? small,(string Title,decimal Amount)? all,  // ↳ Höhe, Text und Gaben.
         Func<decimal,string> block,Action<decimal> give,Func<decimal,string> advice){  // ↳ Prüfung, Buchung und Erklärung je Betrag.
-        T(label,Left,y,Span-176,15,Ink);  // ↳ Geld oder Schauklasse.
-        T(state,Left,y+18,Span-176,13,Fade);  // ↳ Rest und freier Bestand.
+        T(label,Left,y,Span-160,15,Ink);  // ↳ Geld oder Schauklasse.
+        T(state,Left,y+18,Span-160,13,Fade);  // ↳ Rest und freier Bestand.
         if(now.Phase!="sammelt"){  // ↳ Vor dem Aufruf und beim Bau keine Gaben.
             T(now.Phase=="wartet"?$"ab Tag {now.Opens}":"beisammen",Left+Span-170,y+9,170,14,now.Phase=="wartet"?Fade:Green,right:true);  // ↳ Wann Gaben gehen oder dass alles da ist.
             return;  // ↳ Keine Schaltflächen.
@@ -99,7 +99,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfpr
         for(int k=0;k<2;k++){  // ↳ Kleine Gabe links, Rest rechts.
             if((k==0?small:all) is not {} g)continue;  // ↳ Die kleine Gabe fehlt, wenn sie den Rest erreicht.
             string why=block(g.Amount);  // ↳ Grund gegen diese Gabe, leer wenn sie geht.
-            Button(Left+Span-(k==0?166:80),y-9,80,32,g.Title,()=>give(g.Amount),blocked:why==""?null:why,primary:k==1&&why=="",size:15,  // ↳ Der Rest ist die Hauptgabe der Zeile.
+            bool lead=k==1&&why==""&&!projectLead;projectLead|=lead;  // ↳ Nur der erste mögliche Rest von oben ist die Hauptgabe des Fensters.
+            Button(Left+Span-(k==0?154:74),y-9,74,32,g.Title,()=>give(g.Amount),blocked:why==""?null:why,primary:lead,size:15,  // ↳ Hauptgabe hervorgehoben, die übrigen als ruhige Platten.
                 control:$"Dorfprojekt {label} {g.Title}",advice:advice(g.Amount));  // ↳ Sperrgrund aus dem Kern, Erklärung nennt Betrag oder Ware.
         }  // ↳ Ende von Schleife über Gaben
     }  // ↳ Ende von ProjectRow

@@ -99,9 +99,9 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Night(v);  // ↳ Tag 15, Aufruf.
         var call=Notes(v,"Dorfprojekt · Markthütten auf dem Dorfplatz: ");  // ↳ Hofpost des Morgens.
         Check(call.Length==1&&call[0].Text==$"Dorfprojekt · Markthütten auf dem Dorfplatz: {who} möchte drei feste Markthütten mit Schindeldach auf dem Dorfplatz bauen. Dann muss der Markttag bei Regen nicht mehr ausweichen. Gebraucht werden 300,00 € und 6 × Wurzeln und Knollen und 6 × Blattgemüse. Teilgaben zählen."&&  // ↳ Aufruf mit Bedarf.
-            call[0].Path=="projekt"&&call[0].Kind==BulletinKind.Farm,"Aufruf in der Hofpost · "+string.Join(" | ",Notes(v,"Dorfprojekt").Select(n=>n.Text)));  // ↳ Führt ins Fenster.
-        Check(v.ProjectHeadline()==("Dorfprojekt · Markthütten auf dem Dorfplatz","Gebraucht werden 300,00 € und 12 Stück Hofware")&&  // ↳ Talbote am Tag des Aufrufs.
-            v.VillageHeadline()==("Dorfprojekt · Markthütten auf dem Dorfplatz","Gebraucht werden 300,00 € und 12 Stück Hofware","projekt")&&v.Edition().Contains(v.VillageLine()),"Talbote · "+v.VillageLine());  // ↳ Ohne Termin steht das Projekt in der Zeile zum Dorfleben.
+            call[0].Path=="projekt"&&call[0].Kind==BulletinKind.Market&&v.StillCurrent(call[0]),"Aufruf in der Hofpost · "+string.Join(" | ",Notes(v,"Dorfprojekt").Select(n=>n.Text)));  // ↳ Führt ins Fenster, die Karte gilt heute.
+        Check(v.ProjectHeadline()==("Dorfprojekt · Aufruf Markthütten","Gesucht: 300,00 € und 12 Stück Hofware")&&  // ↳ Talbote am Tag des Aufrufs.
+            v.VillageHeadline()==("Dorfprojekt · Aufruf Markthütten","Gesucht: 300,00 € und 12 Stück Hofware","projekt")&&v.Edition().Contains(v.VillageLine()),"Talbote · "+v.VillageLine());  // ↳ Ohne Termin steht das Projekt in der Zeile zum Dorfleben.
         Check(v.ProjectTalk(spec.Person)=="Fürs Dorfprojekt „Markthütten“ fehlen noch 300,00 € und 12 Stück Hofware. Jede Gabe hilft."&&v.ChatLines(spec.Person).Any(l=>l.Id=="project")&&  // ↳ Gesprächszeile des bittenden Haushalts.
             v.ProjectTalk(2)==null&&v.ChatLines(2).All(l=>l.Id!="project"),"Gesprächszeile · "+v.ProjectTalk(spec.Person));  // ↳ Andere Haushalte schweigen dazu.
         Reload(v);Check(v.S.Projects==null,"Ansehen ändert nichts");  // ↳ Bis zur ersten Gabe kein Speicherteil.
@@ -133,7 +133,7 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Check(v.ProjectTalk(spec.Person)=="Bald ist Einweihung. Helfer aus dem Dorf zimmern die Markthütten.","Gesprächszeile während des Baus");  // ↳ Der Haushalt erzählt vom Bau.
         Night(v);  // ↳ Tag 16, letzter Bautag.
         Check(Notes(v,"Dorfprojekt · Markthütten: ") is [{Text:"Dorfprojekt · Markthütten: Helfer aus dem Dorf zimmern die Markthütten. Einweihung morgen."}]&&  // ↳ Hofpost am Vortag.
-            v.ProjectHeadline()==("Dorfprojekt · Das Dorf baut Markthütten","Einweihung morgen")&&!v.ProjectOpened("marktdach"),"Bautag");  // ↳ Talbote während des Baus.
+            v.ProjectHeadline()==("Dorfprojekt · Markthütten im Bau","Einweihung morgen")&&!v.ProjectOpened("marktdach")&&!v.StillCurrent(call[0]),"Bautag");  // ↳ Talbote während des Baus, die Karte des Aufrufs ist vorbei.
         v=Loaded(v);int points=v.FriendPoints(spec.Person);  // ↳ Laden während des Baus, Freundschaft vorher.
         Night(v);  // ↳ Tag 17, Einweihung.
         var opening=Notes(v,"Dorfprojekt · Einweihung: ");  // ↳ Hofpost der Einweihung.
@@ -141,7 +141,7 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
             "Einweihung in der Hofpost · "+string.Join(" | ",Notes(v,"Dorfprojekt").Select(n=>n.Text)));  // ↳ Nennt die Meldungen.
         Check(v.ProjectOpened("marktdach")&&v.FriendPoints(spec.Person)==points+Valley.ProjectThanks&&v.GuestDayTonight>=Valley.ProjectGuestDay&&  // ↳ Dank und Gäste zur Einweihung.
             v.S.GuestDay is {Cause:Valley.ProjectCause}&&v.Annals.Honours.Any(h=>h.Id=="dorf_1")&&Notes(v,"Auszeichnung").Any(n=>n.Text.Contains("Helfende Hand",StringComparison.Ordinal))&&  // ↳ Hofchronik mit erster Stufe.
-            v.ProjectHeadline().Head=="Dorfprojekt · Einweihung Markthütten"&&v.ProjectNow is {Spec.Key:"blumen",Phase:"wartet",Opens:29},  // ↳ Talbote und nächstes Vorhaben.
+            v.ProjectHeadline()==("Dorfprojekt · Einweihung Markthütten","Markttag auch bei Regen auf dem Dorfplatz")&&v.ProjectNow is {Spec.Key:"blumen",Phase:"wartet",Opens:29},  // ↳ Talbote und nächstes Vorhaben.
             $"Einweihung · {v.FriendPoints(spec.Person)} · {v.GuestDayTonight} · {string.Join(" ",v.Annals.Honours.Select(h=>h.Id))}");  // ↳ Nennt Freundschaft, Gästetag und Auszeichnungen.
         Check(v.ProjectTalk(spec.Person)=="Hast du es schon gesehen? Die Markthütten auf dem Dorfplatz stehen."&&v.ProjectsDone.Count==1,"Gesprächszeile nach der Einweihung");  // ↳ Eine Woche lang.
         v=Loaded(v);  // ↳ Nach der Einweihung bytegenau.

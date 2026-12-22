@@ -18,7 +18,7 @@ namespace Tal;  // ↳ Ordnet die Dorfprojekte dem Tal zu.
 // das Bild im Dorf. Die Texte enthalten {wer} für den heutigen Namen des Haushalts Person. Row ist die Folge im Spiel.
 public sealed record VillageProjectSpec(string Key,string Name,string Place,int Person,int Opens,decimal Money,  // ↳ Feste Angaben je Vorhaben.
     IReadOnlyList<(string Class,int Count)> Baskets,string Effect,int Amount,string Look,  // ↳ Körbe, Wirkung und Bild.
-    string Call,string Work,string Opening,string Thanks,string Benefit,int Row)  // ↳ Texte für Aufruf, Bau, Einweihung, Dank und Wirkung.
+    string Call,string Work,string Opening,string Thanks,string Benefit,string Short,int Row)  // ↳ Texte für Aufruf, Bau, Einweihung, Dank und Wirkung, dazu die Wirkung in einer Zeile.
 {  // ↳ Beginn von VillageProjectSpec
     public int Pieces=>Baskets.Sum(b=>b.Count);  // ↳ Stück Hofware insgesamt.
     public int Need(string cls)=>Baskets.FirstOrDefault(b=>b.Class==cls).Count;  // ↳ Stückzahl einer Schauklasse, 0 wenn sie nicht gefragt ist.
@@ -53,6 +53,7 @@ public sealed class VillageProjectBook  // ↳ Speicherteil „Projects“.
 public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
 {  // ↳ Beginn von Valley
     public const int ProjectBuildDays=2,ProjectThanks=30,ProjectGuestDay=115;  // ↳ Bautage, Freundschaft zum Dank und Gästetag zur Einweihung.
+    public const decimal ProjectStep=50;  // ↳ Kleine Geldgabe des Fensters in Euro, der Rest geht mit „Rest“. Preisschutz und Clientprobe nutzen denselben Wert.
     public const string ProjectAccount="Dorfprojekte";  // ↳ Konto der Geldgaben im Haushaltsbuch, laufender Aufwand.
     public const string ProjectCause="Einweihung";  // ↳ Anlass des Gästetags, kurz genug für das Haushaltsbuch.
     static readonly string[] ProjectEffects=["regenfest","markttag","fisch","haendler","feste","plaudern","gaeste"];  // ↳ Bekannte Wirkungen, je höchstens einmal im Katalog.
@@ -70,7 +71,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
         while(file.ReadLine() is {} raw){  // ↳ Jede Zeile der Tabelle.
             var line=raw.Trim();if(line.Length==0||line[0]=='#')continue;  // ↳ Leerzeilen und Erläuterungen überspringen.
             var a=line.Split('|');  // ↳ Felder der Zeile.
-            if(a.Length!=15||a.Any(string.IsNullOrWhiteSpace))throw new InvalidDataException("Dorfprojekte · unvollständige Zeile "+a[0]);  // ↳ Alle Felder gefüllt.
+            if(a.Length!=16||a.Any(string.IsNullOrWhiteSpace))throw new InvalidDataException("Dorfprojekte · unvollständige Zeile "+a[0]);  // ↳ Alle Felder gefüllt.
             var baskets=new List<(string,int)>();  // ↳ Körbe der Zeile.
             foreach(var part in a[6].Split(' ',StringSplitOptions.RemoveEmptyEntries)){  // ↳ Etwa „wurzel:6“.
                 var b=part.Split(':');  // ↳ Klasse und Stückzahl.
@@ -84,9 +85,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
                !int.TryParse(a[8],NumberStyles.None,CultureInfo.InvariantCulture,out int amount)||amount is <1 or >50||  // ↳ Stärke der Wirkung.
                a[2] is not ("square" or "inn" or "cafe" or "brook")||!ProjectEffects.Contains(a[7])||!effects.Add(a[7])||!ProjectLooks.Contains(a[9])||  // ↳ Ort, Wirkung und Bild aus den bekannten Werten.
                baskets.Count is <1 or >4||list.Any(p=>p.Key==a[0]||p.Name==a[1])||list.Count>0&&opens<list[^1].Opens||  // ↳ Ein bis vier Körbe, eindeutige Schlüssel und Namen, frühester Tag steigt.
-               a[1].Length>24||a.Skip(10).Any(t=>t.Length>220||t.Contains('·')||t.Contains('|')))  // ↳ Kurze Namen, Texte ohne Trennzeichen der Meldungen.
+               a[1].Length>24||a[15].Length>46||a.Skip(10).Any(t=>t.Length>220||t.Contains('·')||t.Contains('|')))  // ↳ Kurze Namen und Zeilen, Texte ohne Trennzeichen der Meldungen.
                 throw new InvalidDataException("Dorfprojekte · ungültige Angaben bei "+a[0]);  // ↳ Nennt das Vorhaben.
-            list.Add(new(a[0],a[1],a[2],person,opens,money,baskets,a[7],amount,a[9],a[10],a[11],a[12],a[13],a[14],list.Count));  // ↳ Übernimmt das Vorhaben.
+            list.Add(new(a[0],a[1],a[2],person,opens,money,baskets,a[7],amount,a[9],a[10],a[11],a[12],a[13],a[14],a[15],list.Count));  // ↳ Übernimmt das Vorhaben.
         }  // ↳ Ende der Zeilen
         if(list.Count==0)throw new InvalidDataException("Dorfprojekte · leerer Katalog");  // ↳ Mindestens ein Vorhaben.
         return list;  // ↳ Geprüfter Katalog.
@@ -270,10 +271,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
     // Zeile des Talboten am Tag des Aufrufs und am Tag danach, an den Bautagen und am Tag der Einweihung, sonst leer.
     // Kopf und Ort getrennt wie beim Dorfkalender, der Talbote zeigt den Kopf als Verweis zum Fenster „Dorfprojekt“.
     public (string Head,string Detail) ProjectHeadline(){  // ↳ Liest nur.
-        if(ProjectOpenedToday() is {} spec)return ($"Dorfprojekt · Einweihung {spec.Name}",spec.Benefit);  // ↳ Einweihung mit Wirkung.
+        if(ProjectOpenedToday() is {} spec)return ($"Dorfprojekt · Einweihung {spec.Name}",spec.Short);  // ↳ Einweihung mit Wirkung in einer Zeile.
         if(ProjectNow is not {} now)return ("","");  // ↳ Alles fertig.
-        if(now.Phase=="baut")return ($"Dorfprojekt · Das Dorf baut {now.Spec.Name}",now.Ready==F.Day+1?"Einweihung morgen":"Einweihung übermorgen");  // ↳ Bautage.
-        if(now.Phase=="sammelt"&&F.Day-now.Opens is 0 or 1)return ($"Dorfprojekt · {now.Spec.Name} {now.Spec.Where}",$"Gebraucht werden {Euro.Show(now.Spec.Money)} und {now.Spec.Pieces} Stück Hofware");  // ↳ Aufruf.
+        if(now.Phase=="baut")return ($"Dorfprojekt · {now.Spec.Name} im Bau",now.Ready==F.Day+1?"Einweihung morgen":"Einweihung übermorgen");  // ↳ Bautage.
+        if(now.Phase=="sammelt"&&F.Day-now.Opens is 0 or 1)return ($"Dorfprojekt · Aufruf {now.Spec.Name}",$"Gesucht: {Euro.Show(now.Spec.Money)} und {now.Spec.Pieces} Stück Hofware");  // ↳ Aufruf, der Ort steht in Hofpost und Fenster.
         return ("","");  // ↳ An anderen Tagen bleibt der Platz den Meldungen.
     }  // ↳ Ende von ProjectHeadline
 

@@ -1178,6 +1178,62 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine("OK HEU AUS DER MAHD IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach Laden gleich, Heu nur an einem trockenen Tag in der angekündigten Menge, ohne Geld und Ware");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
     }  // ↳ Ende von Mown.
+    // Dorfprojekte (BP-088.05): Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück. Bedarf,
+    // freie Ware, Wahl, Sperrgründe, Talbote und Hofpost ändern nichts, dieselben Gaben führen auf zwei geladenen Kopien
+    // zum selben Hof, die Kasse sinkt genau um die Geldgabe und das Lager genau um die gegebenen Stück. Gaben über den
+    // Rest, aus einer fremden Klasse, ohne freien Vorrat, ohne Betrag oder mit negativer Menge buchen nichts.
+    static void Donated(Probe p)  // ↳ Neuer Hof mit Dorfplatz am Tag des ersten Aufrufs.
+    {  // ↳ Beginn von Donated.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Valley.NewFarm(263, "Probe", false); v.BeginObserving();  // ↳ Hof mit Dorfplatz, Gasthof und Café.
+        if (!v.LeadEvents(true).Ok) throw new InvalidOperationException("Preisschutz · Spielleitung für den Dorfkalender");  // ↳ Kein Termin des Dorfrats stört die Probe.
+        var first = Valley.ProjectCatalog[0];  // ↳ Die Markthütten mit Wurzeln und Blättern.
+        for (int i = 0; i < 40 && v.F.Day < first.Opens; i++) { if (!v.Finish().Ok) throw new InvalidOperationException("Preisschutz · Tageswechsel vor dem Aufruf"); v.Observe(); }  // ↳ Bis zum Morgen des Aufrufs.
+        string root = ProjectTests.Ware("wurzel"), leaf = ProjectTests.Ware("blatt");  // ↳ Eigene Hofware der beiden Klassen.
+        v.F.Money = 3000; Stock(v, root, 4); Stock(v, leaf, first.Need("blatt")); v = Load(Save(v));  // ↳ Weniger Wurzeln, als fehlen, alle Blätter, als gültiger Spielstand.
+        if (v.ProjectNow is not { Phase: "sammelt", Index: 0 }) throw new InvalidOperationException("Preisschutz · kein Aufruf an Tag " + first.Opens);  // ↳ Der Dorfrat sammelt.
+        Previewed(p, v, "Dorfprojekte", [  // ↳ Alles, was Fenster, Talbote und Hofpost lesen.
+            ("Vorhaben", x => x.ProjectNow),  // ↳ Phase, Gaben und Tage.
+            ("Bedarf", x => Valley.ProjectNeeds(x.ProjectNow!.Spec)),  // ↳ Geld und Körbe in Worten.
+            ("Freie Ware", x => x.ProjectAvailable("wurzel")),  // ↳ Freie Stück, wie die Gabe sie nimmt.
+            ("Wahl", x => x.ProjectPick("wurzel", 3).Select(t => $"{t.Lot.Id}:{t.N}").ToArray()),  // ↳ Dieselben Chargen bei jedem Blick.
+            ("Sperrgrund Geld", x => x.ProjectMoneyBlock(5000)),  // ↳ Zu viel Geld.
+            ("Sperrgrund Ware", x => x.ProjectGoodsBlock("wurzel", 6)),  // ↳ Zu wenig Vorrat.
+            ("Talbote", x => x.VillageLine()),  // ↳ Zeile im Talboten.
+            ("Hofpost", x => x.ProjectNotice()),  // ↳ Text des Aufrufs.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Dorfprojekte", [  // ↳ Dieselben Gaben auf geladenen Kopien.
+            ("Geldgabe", x => x.GiveProjectMoney(Valley.ProjectStep)),  // ↳ Die kleine Gabe des Fensters.
+            ("Restgeld", x => x.GiveProjectMoney(x.ProjectNow!.MoneyLeft)),  // ↳ Der ganze Rest.
+            ("Warengabe", x => x.GiveProjectGoods("wurzel", 3)),  // ↳ Ein Teil aus dem Hoflager.
+            ("Korb voll", x => x.GiveProjectGoods("blatt", first.Need("blatt"))),  // ↳ Ein ganzer Korb.
+        ]);  // ↳ Ende der Entscheidungen.
+        var y = Load(Save(v)); decimal cash = y.F.Money, spent = y.F.Log.Expense.GetValueOrDefault(Valley.ProjectAccount); int units = Units(y);  // ↳ Kasse, Konto und Ware vorher.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!y.GiveProjectMoney(Valley.ProjectStep).Ok || !y.GiveProjectGoods("wurzel", 3).Ok) p.Note("P0 Dorfprojekt lehnt eine gültige Gabe ab", $"{y.ProjectMoneyBlock(Valley.ProjectStep)} {y.ProjectGoodsBlock("wurzel", 3)}");  // ↳ Beide Gaben sind hier zulässig.
+        else  // ↳ Gaben gebucht.
+        {  // ↳ Beginn der Buchungsprüfung.
+            if (y.F.Money != cash - Valley.ProjectStep || y.F.Log.Expense.GetValueOrDefault(Valley.ProjectAccount) != spent + Valley.ProjectStep)  // ↳ Genau die Geldgabe, auf dem Konto „Dorfprojekte“.
+                p.Note("P0 Dorfprojekt bucht nicht genau die Geldgabe", $"{cash} € − {Valley.ProjectStep} € ≠ {y.F.Money} €");  // ↳ Nennt die Kasse.
+            if (Units(y) != units - 3 || y.ProjectNow is not { Paid: Valley.ProjectStep } now || now.Given.GetValueOrDefault("wurzel") != 3)  // ↳ Genau drei Stück verlassen das Lager und zählen beim Vorhaben.
+                p.Note("P0 Dorfprojekt vermehrt oder verliert Ware", $"{units} − 3 ≠ {Units(y)}");  // ↳ Nennt den Bestand.
+            if (Consistent(y) is { Length: > 0 } broken) p.Note("P0 Gabe an den Dorfrat ohne eindeutige Charge", broken);  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende der Buchungsprüfung.
+        foreach (var (name, act) in new (string, Func<Valley, Result>)[] {  // ↳ Ungültige Gaben auf je eigener Kopie.
+            ("Geld über den Rest", x => x.GiveProjectMoney(x.ProjectNow!.MoneyLeft + .01m)),  // ↳ Ein Cent zu viel.
+            ("Geld ohne Betrag", x => x.GiveProjectMoney(0)), ("negatives Geld", x => x.GiveProjectMoney(-50)),  // ↳ Kein oder negativer Betrag.
+            ("Ware über den Rest", x => x.GiveProjectGoods("blatt", first.Need("blatt") + 1)),  // ↳ Mehr Blätter, als fehlen.
+            ("fremde Klasse", x => x.GiveProjectGoods("obst", 1)), ("unbekannte Klasse", x => x.GiveProjectGoods("gold", 1)),  // ↳ Klassen ohne Bedarf.
+            ("ohne freien Vorrat", x => x.GiveProjectGoods("wurzel", 3)), ("negative Ware", x => x.GiveProjectGoods("wurzel", -1)),  // ↳ Nur noch ein Stück im Lager, negative Menge.
+        })  // ↳ Ende der Liste.
+        {  // ↳ Beginn von Schleife.
+            var z = Load(Save(y)); string before = State(z);  // ↳ Kopie nach den gültigen Gaben.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (act(z).Ok || State(z) != before) p.Note("P0 Dorfprojekt nimmt eine ungültige Gabe", name);  // ↳ Abgelehnt und ohne Spur.
+        }  // ↳ Ende von Schleife.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK DORFPROJEKTE IM PREISSCHUTZ · 8 Vorschauen ohne Wirkung, 4 Gaben nach Laden gleich, Geld genau einmal auf dem Konto „Dorfprojekte“, Ware genau einmal aus dem Hoflager, 8 ungültige Gaben ohne Buchung, keine Rückzahlung");  // ↳ Nachweis im Kernlauf und im Kurzlauf --preisschutz.
+    }  // ↳ Ende von Donated.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -1221,6 +1277,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Räucherkammer", () => Smoked(p));  // ↳ Aus frischem Fisch wird Räucherfisch, die Späne verlassen die Kasse (BP-047.13).
         Step("Landkarte", () => Survey(p));  // ↳ Funde aus einem Gebiet der Gegend erreichen das Lager ohne Kosten (BP-012.01).
         Step("Heu aus der Mahd", () => Mown(p));  // ↳ Heu aus der eigenen Mahd erreicht den Heuboden ohne Geld (BP-052.05).
+        Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
