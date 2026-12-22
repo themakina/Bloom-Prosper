@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Eigener Tagesablauf je Person im Dorf
+
+[Spielcode e539edea17be](https://github.com/themakina/Bloom-Prosper/commit/e539edea17be13dd27518de28cfffaacf6b2c45321a22c6b96a33295b6e0145d) · [Prüfstand c8caa6d9556a](https://github.com/themakina/Bloom-Prosper/commit/c8caa6d9556aa17bb1b1f78fc0af317276db9659bcbabb8a7ea87254e9743ae1) · [Vollständiger Prüflauf unter Linux](Tests31/Tagesablauf-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Tagesablauf-Linux.txt 'Eigener Tagesablauf je Dorfbewohner (BP-058.18) mit Leons Marktstand, Hannas Gasthof, der Mehlrunde von Jonas und Idas Café, Ruhetagen, Wetter, Winter, Markttag, Wanderhändler und Dorfplanung, angezeigt in Hausansicht, Freunde im Dorf und Personenkarte, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.18 aus [PR 263](https://github.com/themakina/Bloom-Prosper/pull/263) auf dem Stand von `main` nach der [Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe](#sammellandung-19-mit-testnachweis-gläsern-vom-talbach-tränken-und-fensterhilfe). Er hat 1367 OK-Zeilen, zwei mehr als die Sammellandung 19 mit 1365. Neu sind `OK TAGESABLAUF` und `OK TAGESABLAUF IM BILD`. `OK DAUERLAUF` verläuft anders, weil die Dorfbewohner jetzt anderen Wegen folgen und der Lauf seine Zufallsgriffe aus dem Spielzustand wählt: 9 statt 7 Gespräche, 6 statt 4 Geschenke, 4 statt 2 Dorfanfragen, 82 statt 95 Ernten und 233 statt 216 verkaufte Stück, weiterhin ohne Befund P0 bis P2. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+### Tagesablauf der vier Personen
+
+Neu in BP-058.18: Auf einem neuen Hof mit Dorfplatz folgt jede Person ihrem eigenen Tagesplan. Figuren, Hausansicht, **Freunde im Dorf**, Personenkarte und die Gesprächszeile über die Nachbarn lesen dieselbe Zielwahl.
+
+- **Kern.** Die [Kernprobe](../../native/TalTests/DayRoutineTests.cs) (`--tagesablauf`) spielt Arbeitstage in vier Dörfern mit je anderer Lage des Dorfplatzes. Leon steht in seinen Standzeiten am Stand, Hanna und Ida kaufen dort ein, Hanna trifft Leon am Stand in allen vier Dörfern, Jonas trägt auf der Mehlrunde den Korb, Ida bedient zweimal vor dem Café. Was die Figur über sich sagt, folgt in 720 von 722 Blicken dem angezeigten Plan, die Probe verlangt mindestens neun von zehn. Alle zehn Spielminuten speichert die Probe den Hof, und nach dem Laden sind die Pläne gleich. Regen kürzt den Stand auf viereinhalb Stunden und holt Ida und Hanna nach drinnen, Schnee und Winter auf vier Stunden, im Winter schnitzt Jonas Löffel. Am Ruhetag gibt es keinen Stand. Am Markttag bleibt der Stand weg, alle vier gehen zum Markt, das Café öffnet erst danach und Jonas bringt sein Mehl vorher. Am Tag des Wanderhändlers schließen Stand und Café, wenn Leon und Ida zum Händler gehen. Ein Dorfplan „Treffen am Gasthof“ geht dem eigenen Plan vor. Ältere Dörfer ohne Dorfplatz haben keinen Plan und keine Zeile. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --tagesablauf`.
+- **Spiel.** Die [Clientprobe](../../native/Tal/DayRoutineChecks.cs) zeigt Leons Stand während seiner Standzeit und baut ihn danach ab, Jonas trägt auf der Mehlrunde den Korb. **Freunde im Dorf** zeigt unter der Begegnung „Jetzt: Am Marktstand · dann …“, die Personenkarte den nächsten Weg, die Hausansicht von Leon, Jonas und Hanna den Tagesablauf in höchstens zwei Zeilen. Am Ruhetag steht kein Stand. Alle Texte passen in ihre Felder, die Flächen überlagern sich nicht, und das Ansehen ändert den Spielstand nicht. Kurzlauf: `--tal-check --tal-tagesablauf`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ein Spieltag im Dorf mit Stand, Mehlrunde und Café bleibt persönlich zu prüfen.
+
 ## Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe
 
 [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160) · [Prüfstand fcaf53b44576](https://github.com/themakina/Bloom-Prosper/commit/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung19-Linux.txt)
