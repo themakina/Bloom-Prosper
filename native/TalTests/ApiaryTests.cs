@@ -57,6 +57,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         h=v.Colony(id)!;  // ↳ Das eingesetzte Volk.
         Check(v.F.Money==322&&h.Bees==Apiary.StartBees&&h.Stores==Apiary.StartStores&&h.Honey==0&&h.Since==v.F.Day&&a.Bought==1,"Volk eingesetzt");  // ↳ 120 € für Ableger mit Futter.
         Check(v.PreviewBees(id,"bee_buy").Problem=="In der Beute lebt bereits ein Volk."&&!v.Dismantle(id).Ok,"Ein Volk je Beute und Bestandsschutz");  // ↳ Kein zweiter Kauf, kein Abriss mit Volk.
+        Proven.Mark(ContentProof.Apiary,"bau.hive","tier.biene");  // ↳ Stand gebaut, Volk gekauft und nach dem Laden gleich (BP-115.07).
         Check(v.PreviewBees(id,"bee_harvest").Problem=="Erst ab 1 kg im Honigraum ernten.","Noch kein Honig");  // ↳ Der Honigraum ist leer.
         int animals=v.SkillPoints("tiere");  // ↳ Tierhaltung nach dem Kauf: Einsetzen ist ein Kauf und zählt nicht (BP-056.08).
         Work(v,id,"bee_check");  // ↳ Erste Durchsicht.
@@ -102,6 +103,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
             Check(t.Price>0&&v.S.People.Sum(p=>p.Wallet)==wallets-t.Price&&v.F.Money==before+t.Price,"Gegenkonto "+l.K);  // ↳ Geld wechselt genau einmal.
         }  // ↳ Ende des Verkaufs.
         Check(sold>0&&earned>0,"Honig am Dorfmarkt");  // ↳ Der Dorfmarkt nimmt Honig.
+        Proven.Mark(ContentProof.Apiary,"ware.honig","ware.wachs");  // ↳ Honig und Wachsplatte geerntet, heimgebracht und angeboten (BP-115.07).
         EnterpriseTests.Audit(v,paid);  // ↳ Hofbuch und Kasse stimmen bis auf die Einlage der Probe überein.
         h.Honey=4000;h.Checked=0;  // ↳ Neuer Honig, keine frische Durchsicht.
         v.F.House["carrot"][0]+=v.Capacity-v.Stock;  // ↳ Das Lager ist voll.
@@ -271,6 +273,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         foreach(var l in v.S.Lots.Where(l=>l.K=="kerze").ToArray())  // ↳ Kerzen anbieten.
             if(Sell(v,l) is {} t){earned+=t.Price;sold+=t.Units;}  // ↳ Verkauf mit Weg.
         Check(sold>0&&earned>0,"Kerzen am Dorfmarkt");  // ↳ Der Wochenmarkt nimmt Kerzen.
+        Proven.Mark(ContentProof.Apiary,"rezept.kerze","ware.kerze");  // ↳ Kerzen gezogen, geladen und verkauft (BP-115.07).
         EnterpriseTests.Audit(v,paid);  // ↳ Hofbuch und Kasse stimmen bis auf die Einlage der Probe überein.
         Console.WriteLine($"OK KERZEN · {first.Units} Kerzen aus {first.Plates} Wachsplatten für {Euro.Show(first.Cost)} Dochte, 80 g Restwachs im Ziehtopf, zweiter Gang {second.Units} Kerzen aus {second.Plates} Platten ohne Rest an leerer Beute, im Winter vorn im Weltmenü, volles Lager gesperrt, Heimweg nach Laden gleich, 4 Eingriffe abgelehnt, {sold} Kerzen für {Euro.Show(earned)} am Dorfmarkt");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Candles
@@ -333,5 +336,6 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
 
     internal static void Run(){  // ↳ Alle Proben in fester Reihenfolge.
         Start();Harvest();Forage();Winter();Give();Rules();Catalog();Handles();Candles();Year();  // ↳ Vom ersten Stand über das Weltmenü und die Kerzen bis zum ganzen Jahr.
+        Console.WriteLine($"OK TESTNACHWEIS IMKEREI · {Proven.Settle(ContentProof.Apiary)} Katalogkarten mit Bienenstand, Volk, Honig, Wachs, Kerzen, Verkauf und Laden");  // ↳ Vergleicht Nachweis und Durchlauf der Imkerei (BP-115.07).
     }  // ↳ Ende von Run
 }  // ↳ Ende von ApiaryTests

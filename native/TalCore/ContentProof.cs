@@ -22,6 +22,8 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Well="native/TalTests/GardenRunTests.cs";  // ↳ Brunnen als Wasserquelle der Gießrunde.
     public const string Frost="native/TalTests/FrostTests.cs";  // ↳ Blütenfrost auf blühfähigen Obstbäumen.
     public const string Wild="native/TalTests/OutskirtsTests.cs";  // ↳ Funde aus Talwald, Talbach und Talhang, Wildfische und die Gläser der Wildküche (BP-093).
+    public const string Apiary="native/TalTests/ApiaryTests.cs";  // ↳ Bienenstand mit Volk, Honig, Wachs und Kerzen der Imkerei (BP-052.01).
+    public const string Flowers="native/TalTests/CutFlowerTests.cs";  // ↳ Wiesenblumen und Wiesenstrauß von der eigenen Wiese (BP-035.04).
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -56,6 +58,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
             foreach(var id in new[]{"tier."+fish.Key,"ware."+fish.Key,"rezept."+fish.Jar,"ware."+fish.Jar})  // ↳ Besatz, Fang, Rezept und Glas.
                 yield return (id,Pond,"Fischteich "+db.Cards[id].Name);  // ↳ Besatz und Entwicklung im Teich, Fang, Küche und Verkauf.
         yield return ("bau.lake",Pond,"Angeln am Dorfsee");  // ↳ Angel, Tageskarte, Fang am Steg und Verkauf am Markt.
+        yield return ("werk.angel",Pond,"Angel kaufen und am Dorfsee angeln");  // ↳ Einmalkauf ohne Gratisangel, danach Fang mit Laden unterwegs.
         foreach(var id in new[]{"tier.huhn","ware.egg"})yield return (id,Coop,"Hühnerstall "+db.Cards[id].Name);  // ↳ Huhn, Versorgung, Ei und Verkauf.
         foreach(var id in new[]{"rezept.sauce","ware.sauce","rezept.jam","ware.jam"})  // ↳ Die beiden Rezepte der Ursprungsküche.
             yield return (id,Cook,"Einkochküche "+db.Cards[id].Name);  // ↳ Ansatz, Nächte am Herd, Abholung, Lager, Verkauf oder Verderb.
@@ -72,6 +75,8 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
                 yield return (id,Wild,"Streifzug "+w.Name);  // ↳ Gang zum Wanderweg, Fund oder Fang, Einlagern und Laden.
         foreach(var d in Outskirts.Dishes)  // ↳ Jedes Glas der Wildküche (BP-093.02).
             foreach(var id in new[]{"rezept."+d.Key,"ware."+d.Key})yield return (id,Wild,"Wildküche "+d.Name);  // ↳ Ansatz aus dem Fund, Nächte am Herd, Abholung und Verkauf.
+        yield return ("bau.hive",Apiary,"Bienenstand mit Volk");  // ↳ Bau, Kauf des Volks und Laden. Honig, Wachs, Kerze und Biene tragen ihren Beleg schon aus BloomContent.
+        foreach(var id in new[]{"ware.meadow","ware.bund"})yield return (id,Flowers,"Wiesenstrauß von der eigenen Wiese");  // ↳ Schnitt, Binden, Verkauf am Hofstand und Laden.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.
