@@ -202,7 +202,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von EndPopup
     const int MenuWidth=348;  // ↳ Initialisiert MenuWidth mit 348
     // Windows that belong to one object and came with the drought chain and the seed bank.
-    internal const string WellLink="Wasserlieferung",CrossLink="Kreuzung planen";  // ↳ Legt WellLink, CrossLink vom Typ string an
+    internal const string WellLink="Wasserlieferung",CrossLink="Kreuzung planen",SoilLink="Bodenarten";  // ↳ Beschriftungen der Wege zu Wasserlieferung, Saatgutbank und Bodenarten.
     // The seed parent of a cross: the rule of the core, the same day the details offer it.
     internal bool CrossOpen(Site b)=>b is {Grows:true,Owner:0}&&F.Find(b.Id) is {Crop.Length:>0} bed&&V.CanMother(bed).Ok;  // ↳ CrossOpen liefert b is {Grows:true,Owner:0}&&F.Find(b.Id) is…
     void ContextMenu(){  // ↳ Definiert die Aktion ContextMenu
@@ -223,7 +223,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "pump"=>"Bewässerung planen","coop"=>"Hühner versorgen","kitchen"=>"Einkochen","hut" or "shed"=>"Vorräte ansehen",  // ↳ Für "pump" gilt "Bewässerung planen"
             "hive"=>"Bienen versorgen",  // ↳ Weg ins Fenster der Imkerei.
             "well"=>WellLink,  // ↳ Für "well" gilt WellLink
-            _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:null,  // ↳ Für _ gilt je nach F.Find(b.Id) is {Crop:""} entweder "Saatgut… oder cross?CrossLink:n…
+            _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:V.SandyPlot(b.Id)?SoilLink:null,  // ↳ Leeres Beet zur Saatwahl, sonst zur Kreuzung, ein bepflanztes Beet mit Sand in der Mitte zu den Bodenarten (BP-040.07).
             _=>V.Player.Jobs.Count>0?"Arbeitsplan öffnen":null  // ↳ Für _ gilt je nach V.Player.Jobs.Count>0 entweder "Arbeitsplan… oder null
         };  // ↳ Ende von ContextMenu
         const float w=MenuWidth;  // ↳ Initialisiert w mit MenuWidth
@@ -280,11 +280,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "hive"=>()=>App.Open("flock"),  // ↳ Die Tierhaltung zeigt am Bienenstand die Imkerei.
                 "well"=>OpenWellSupply,  // ↳ Für "well" gilt OpenWellSupply
                 _ when cross=>()=>OpenSeedBank(bed:b.Id),  // ↳ Für _ gilt ()=>OpenSeedBank(bed:b.Id)
+                _ when link==SoilLink=>()=>OpenSoil(b.Id),  // ↳ Öffnet die Bodenarten mit diesem Beet als gewählter Fläche.
                 _ when b.Grows=>()=>ChooseSeedsAt(b),  // ↳ Nimmt die gewählte Teilfläche in die Saatwahl mit.
                 _=>()=>App.Open("jobs")  // ↳ Für _ gilt ()=>App.Open("jobs")
             },size:16,control:link,advice:link switch{  // ↳ Ende von Alternativzweig
                 WellLink=>"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.",  // ↳ Für WellLink gilt "Prüfe den Morgenvorrat, die…
                 CrossLink=>"Öffnet die Saatgutbank mit diesem Beet als Mutter. Dort wählst du den Pollenspender.",  // ↳ Für CrossLink gilt "Öffnet die Saatgutbank mit diesem Beet…
+                SoilLink=>"Sand trocknet schneller als Lehm. Vergleiche die Böden deiner Beete und gib Bentonit auf diese Fläche.",  // ↳ Nennt den Grund für den Weg.
                 _=>null  // ↳ Für _ gilt null
             });  // ↳ Ende von Alternativzweig
             y+=44;  // ↳ Ergänzt y um 44

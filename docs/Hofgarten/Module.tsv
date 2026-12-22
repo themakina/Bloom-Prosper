@@ -406,7 +406,7 @@ native/TalCore/BedCauses.cs	Kern	BP-091 BP-040	18	–
 native/TalCore/BedOutline.cs	Kern	BP-030 BP-031	33	–
 native/TalCore/BedSections.cs	Kern	BP-030 BP-031 BP-134	24	–
 native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
-native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	25	–
+native/TalCore/Bentonite.cs	Kern	BP-040 BP-039 BP-042 BP-103	26	–
 native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	58	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	76	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	40	–
@@ -704,7 +704,7 @@ native/TalTests/IntegrityTests.cs	Kerntest	BP-110	7	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	12	–
 native/TalTests/LinearBuildTests.cs	Kerntest	BP-015 BP-016 BP-134 BP-014	34	–
 native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	77	–
-native/TalTests/LogicYears.cs	Kerntest	BP-115 BP-111 BP-025 BP-121	26	–
+native/TalTests/LogicYears.cs	Kerntest	BP-115 BP-111 BP-025 BP-121	28	–
 native/TalTests/LogisticsMatrix.cs	Kerntest	BP-117	16	–
 native/TalTests/LogisticsTests.cs	Kerntest	BP-068 BP-064 BP-066 BP-115	24	–
 native/TalTests/LotChecks.cs	Kerntest	BP-063	5	–

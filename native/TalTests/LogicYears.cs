@@ -13,7 +13,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Geprüft wird mit denselben Regeln wie im Zufallsspiel: Kasse ohne Buchung, Ware an genau einem Ort,
 // Personal, Verträge, Regeln, Auskunft ohne Nebenwirkung. Gespeichert wird zu zufälligen Uhrzeiten, auch mitten
 // in einer Arbeit. Jeder Stand wird geladen, verglichen und zeitweise neben dem Original weitergespielt,
-// regelmäßig spielt der Lauf mit der geladenen Kopie weiter. Dazu kommen Sackgassen und hängende Aufträge.
+// regelmäßig spielt der Lauf mit der geladenen Kopie weiter. Nach den Zufallsgriffen jedes Tages muss der Hof
+// ebenfalls speicherbar sein, auch wenn Besuche, Gänge und neue Aufträge noch laufen. Dazu kommen Sackgassen und
+// hängende Aufträge. Höfe, auf denen die KI selbst entscheidet, spielen mit dem Weltmarkt-Modul und einer neuen
+// Lesung je Spieljahr (BP-066.12).
 // Wie im Spiel beginnt jeder Hof mit der Talgeschichte samt Anliegen, und die Hofpost beobachtet den Hof nach
 // jedem Abschnitt des Tages (Main.LoadWorld, Operations).
 static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrjährigen Lauf.
@@ -21,6 +24,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
     sealed class Holding  // ↳ Zähler des Dauerlaufs neben den Zählern der Logikprüfung.
     {  // ↳ Beginn von Holding
         public int Harvests, Sown, Sold, Cooked, Visits, Built, Parcels, Hired, Shifts, Deals, Extras, Reloads, Stalled, Loans, Returns;  // ↳ Zählt nur tatsächlich angenommene Handgriffe.
+        public int Probes, Readings;  // ↳ Speicherproben nach den Zufallsgriffen und übernommene Weltmarktlesungen.
         public int LongestWait;  // ↳ Längste Wartezeit eines eigenen Auftrags in Spielminuten.
         public decimal Low = decimal.MaxValue;  // ↳ Niedrigster Kassenstand nach einem Tagesabschluss.
         public int Bytes;  // ↳ Größe des letzten Spielstands.
@@ -401,6 +405,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
             Twice(run);  // ↳ Ruft Twice mit run auf
         }  // ↳ Ende von Zählschleife
         v = run.V;  // ↳ Setzt v auf run.V
+        if (v.F.Day == day) Saveable(run, h);  // ↳ Nach den Zufallsgriffen speichern, solange ihre Aufträge noch laufen.
         if (v.F.Day == day)  // ↳ Tag noch offen: Arbeit beenden und schlafen gehen.
         {  // ↳ Beginn von Bedingung v.F.Day == day
             run.Last = "Feierabend";  // ↳ Setzt run.Last auf "Feierabend"
@@ -431,15 +436,39 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
             run.Note("P2 Sackgasse ohne Saat, Ware und Geld", $"Kasse {v.F.Money} €, billigste Saat {cheapest} €");  // ↳ Ruft run.Note auf
     }  // ↳ Ende von PlayDay
 
+    // Speicherprobe nach den Zufallsgriffen. Die Griffe hängen oft Aufträge an laufende Besuche und Gänge, das Spiel
+    // speichert aber jederzeit. Befund vom 22.12.: Während eines Streifzugs ins Umland nahm die Hofperson weitere
+    // Aufträge an, danach war der Stand nicht speicherbar. Die Probe zieht keine Zufallszahl, der Hof verläuft gleich.
+    static void Saveable(Trial run, Holding h)  // ↳ Dieselbe Prüfung wie beim Speichern im Spiel.
+    {  // ↳ Beginn von Saveable
+        h.Probes++;  // ↳ Zählt die Probe auch bei einem Befund.
+        try { ValleyStore.Encode(run.V); }  // ↳ Prüft den ganzen Stand wie beim Speichern, ohne ihn zu laden.
+        catch (InvalidDataException e) { run.Note("P0 Spielstand nach Zufallsgriffen nicht speicherbar", (e.InnerException ?? e).Message); }  // ↳ Nennt die verletzte Regel wie Checkpoint.
+    }  // ↳ Ende von Saveable
+
+    // Weltmarkt-Modul (BP-066.12) auf KI-Höfen: einschalten und je Spieljahr eine neue Lesung übernehmen, wie sie der
+    // Client abruft. Die Werte sind erfunden, aber gültig und folgen festen Formeln. Jedes vierte Jahr liegen Gemüse
+    // und Fisch an der Grenze von ±48 %, damit die Grundstimmung auch ihre Kappung bei ±5 % erreicht.
+    static void WorldYear(Trial run, Holding h, int n)  // ↳ n zählt die Lesungen eines Hofs ab null.
+    {  // ↳ Beginn von WorldYear
+        var v = run.V;  // ↳ Laufender Hof.
+        if (!v.WorldOn && v.SetWorldMarket(true) is { Ok: false } off) { run.Note("P2 Weltmarkt nicht einschaltbar", off.Message); return; }  // ↳ Schalter wie im Fenster „Börse im Tal“.
+        bool edge = n % 4 == 3;  // ↳ Jedes vierte Jahr eine Lesung an der Grenze.
+        var rates = new Dictionary<string, int> { ["gemuese"] = edge ? 480 : n * 53 % 121 - 40, ["obst"] = n * 29 % 101 - 30, ["milch"] = n * 17 % 61 - 10, ["fisch"] = edge ? -480 : -(n * 11 % 51) };  // ↳ Promille zum Vorjahr je Gruppe.
+        var reading = new WorldReading(WorldReading.Eurostat, $"{2025 + n}-{n * 5 % 12 + 1:00}", n * 37 % 81 - 20, rates);  // ↳ Jedes Jahr ein anderer Monat.
+        if (v.LinkWorld(reading) is { Ok: false } refused) run.Note("P2 Weltmarktlesung abgelehnt", refused.Message);  // ↳ Eine gültige neue Lesung muss gelten.
+        else h.Readings++;  // ↳ Zählt die übernommenen Lesungen.
+    }  // ↳ Ende von WorldYear
+
     // Wie ein Hof im Dauerlauf beginnt. Village wie „Neuer Hof“ im Spiel (Valley.NewFarm): Ortsanlage 2 mit Dorfkalender,
     // Festen, Markttag, Wanderhändler und der Börse der Nachbarhöfe. Guided ebenso, dazu entscheiden die KI-Module
-    // Wirtschaft, Welt und Dorfleben selbst. Older auf dem älteren Dorfplan ohne Dorfleben (Valley.Create), wie Höfe aus
-    // frühen Versionen und das Zufallsspiel der Logikprüfung.
+    // Wirtschaft, Welt und Dorfleben selbst, und das Weltmarkt-Modul ist an. Older auf dem älteren Dorfplan ohne
+    // Dorfleben (Valley.Create), wie Höfe aus frühen Versionen und das Zufallsspiel der Logikprüfung.
     enum Origin { Village, Guided, Older }  // ↳ Neuer Hof, neuer Hof mit KI, älterer Dorfplan.
     static string Describe(Origin origin) => origin switch  // ↳ Bezeichnung für Jahres- und Ergebniszeilen.
     {  // ↳ Beginn von Describe
         Origin.Village => "neuer Hof mit Dorfleben",  // ↳ Wie im Spiel.
-        Origin.Guided => "neuer Hof mit Dorfleben, KI entscheidet selbst",  // ↳ Wirtschaft, Welt und Dorfleben eigenständig.
+        Origin.Guided => "neuer Hof mit Dorfleben, KI entscheidet selbst, Weltmarkt-Modul an",  // ↳ Wirtschaft, Welt und Dorfleben eigenständig, Börse mit Weltmarkt.
         _ => "älterer Dorfplan ohne Dorfleben",  // ↳ Wie Höfe aus frühen Versionen.
     };  // ↳ Ende von Describe
 
@@ -456,6 +485,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         run.V.BeginObserving();  // ↳ Die Hofpost beobachtet den Hof ab dem ersten Tag, wie es das Spiel beim Laden tut.
         run.Opening = run.V.F.Money;  // ↳ Echtes Startgeld.
         var h = new Holding();  // ↳ Initialisiert h mit ein neues Objekt vom Typ Holding
+        if (origin == Origin.Guided) WorldYear(run, h, 0);  // ↳ KI-Höfe beginnen mit eingeschaltetem Weltmarkt und erster Lesung.
         lastGood = null;  // ↳ Jeder Hof beginnt ohne Sicherung.
         var timer = Stopwatch.StartNew();  // ↳ Initialisiert timer
         int year = run.V.F.Year;  // ↳ Initialisiert year mit run.V.F.Year
@@ -472,6 +502,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
                     $"{v.S.Sites.Count(s => s.Owner == 0 && !s.Grows)} Anlagen · {v.Crew.Count()} Angestellte · {h.Harvests} Ernten · {h.Sold} verkauft · {h.Cooked} Ansätze · {h.Visits} Anlagengriffe · " +  // ↳ Fortsetzung der Jahreszeile.
                     $"Rang {fame.Rank} · Kapitel {v.StoryOpened} · Hofpost {v.Notices.Count} · Steuer {v.Taxes?.Paid ?? 0} € · Kredit offen {v.Bank.Loan?.Balance ?? 0} € · Völker {v.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} · Honig {v.S.Apiary?.Jars ?? 0} Gläser · {run.Saves} Speicherstände, {h.Reloads} mit Kopie weiter · Spielstand {h.Bytes / 1024} KiB · {timer.Elapsed.TotalSeconds:0} s · {run.Findings.Count} Befunde");  // ↳ Fortsetzung der Jahreszeile.
                 year = v.F.Year;  // ↳ Setzt year auf v.F.Year
+                if (v.WorldOn) WorldYear(run, h, year - 1);  // ↳ Neues Spieljahr, neue Lesung; der Schalter steht im Spielstand.
             }  // ↳ Ende von Bedingung run.V.F.Year != year
         }  // ↳ Ende von while-Schleife
         Persist(run, true);  // ↳ Letzter Speicherstand mit Weiterspielen beider Kopien.
@@ -479,7 +510,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         if (h.Harvests == 0 || h.Sold == 0) notes.Add($"P2 Dauerlauf · Hof {seed} ohne Ernte oder Verkauf");  // ↳ Ohne Betrieb ist der Lauf wertlos.
         string summary = $"Dauerlauf · Hof {seed} · {years} Spieljahre · {run.Done} Aufträge ausgeführt · {run.Refused} abgelehnt · {h.Extras} Zufallsgriffe · {h.Harvests} Ernten · {h.Sown} Aussaaten · {h.Sold} Stück verkauft · " +  // ↳ Zusammenfassung des Hofs.
             $"{h.Cooked} Ansätze in der Küche · {h.Visits} Griffe an Stall, Küche, Teich, Bäumen und Bienenstand · {h.Built} Bauten · {h.Parcels} Parzellen · {h.Hired} Einstellungen · {h.Shifts} Schichten · {h.Deals} Verträge · {h.Loans} Kredite · {h.Returns} Steuererklärungen · Talgeschichte bis Kapitel {run.V.StoryOpened} · " +  // ↳ Fortsetzung der Zusammenfassung.
-            $"{run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter · {run.Days} Tagesabschlüsse ohne Geld ohne Buchung · längster Auftrag {h.LongestWait} Spielminuten · Tiefstand {h.Low} € · {timer.Elapsed.TotalSeconds:0} s";  // ↳ Fortsetzung der Zusammenfassung.
+            $"{run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter, {h.Probes} Speicherproben nach den Zufallsgriffen" + (h.Readings > 0 ? $" · {h.Readings} Weltmarktlesungen" : "") + $" · {run.Days} Tagesabschlüsse ohne Geld ohne Buchung · längster Auftrag {h.LongestWait} Spielminuten · Tiefstand {h.Low} € · {timer.Elapsed.TotalSeconds:0} s";  // ↳ Fortsetzung der Zusammenfassung.
         return (notes, summary, h.Years, h, run);  // ↳ Liefert Befunde, Zusammenfassung, Jahreszeilen, Zähler und den letzten Hof.
     }  // ↳ Ende von Years
 
@@ -508,7 +539,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         var serious = notes.Where(n => !n.StartsWith("P3")).ToList();  // ↳ P3 wird nur gezählt.
         if (serious.Count > 0) throw new InvalidOperationException("Dauerlauf · " + string.Join(" | ", serious) + " · " + summary);  // ↳ Nennt jeden Befund mit dem Stand des Hofs.
         Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · Talgeschichte bis Kapitel {run.V.StoryOpened} und Hofpost nach jedem Tagesabschnitt · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · Bienenstand mit {run.V.S.Apiary?.Hives.Count(c => !c.Empty) ?? 0} Volk und {run.V.S.Apiary?.Jars ?? 0} Gläsern Honig · " +  // ↳ Meldet den Umfang des Jahres.
-            $"{h.Built} Bauten · {h.Parcels} Parzellen gekauft · {h.Hired}-mal Personal eingestellt · {h.Shifts} Schichten · {h.Extras} Zufallsgriffe · {run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter · Kasse an jedem Abend gegen die Buchungen geprüft · ohne Befund P0 bis P2");  // ↳ Fortsetzung der Meldung.
+            $"{h.Built} Bauten · {h.Parcels} Parzellen gekauft · {h.Hired}-mal Personal eingestellt · {h.Shifts} Schichten · {h.Extras} Zufallsgriffe · {run.Saves} Speicherstände, {h.Reloads} mit der geladenen Kopie weiter, {h.Probes} Speicherproben nach den Zufallsgriffen · Kasse an jedem Abend gegen die Buchungen geprüft · ohne Befund P0 bis P2");  // ↳ Fortsetzung der Meldung.
     }  // ↳ Ende von Yearly
 
     // Befund aus dem Dauerlauf (Hof 900, zehntes Jahr): Erfahrung zählte über „erfahren“ hinaus ohne Grenze weiter.

@@ -2029,38 +2029,60 @@
           "results": "f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540",
+      "results": "7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0",
+      "supplement": [
+        "Kohlpause-Zonenfenster-Linux.txt",
+        "Maehspur-Linux.txt",
+        "Rasenpinsel-Linux.txt",
+        "Umland-Linux.txt",
+        "Sammlung11-Linux.txt"
+      ],
+      "parallel": {
+        "Kohlpause-Zonenfenster-Linux.txt": {
+          "platform": "Linux",
+          "code": "44f174e18a9be6ee0a875fded920670e5918ef48f21d9cc41cdeb15060b571bc",
+          "results": "b76294ea695edce250816f66e8a6ce769903b5d9523cd91f653e990ce1adef74"
+        },
+        "Maehspur-Linux.txt": {
+          "platform": "Linux",
+          "code": "0ff893307ee5ec68da87c41fdf8980540ff4c94d44e97fdb6e9ac8d493501146",
+          "results": "34bfb01c5e786803afdf483bd80cc4fb4bd5dfe7203851ae114522901d5794e2"
+        },
+        "Rasenpinsel-Linux.txt": {
+          "platform": "Linux",
+          "code": "500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401",
+          "results": "18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83"
+        },
+        "Umland-Linux.txt": {
+          "platform": "Linux",
+          "code": "2a19d30fe77371d569c621a3e4bd247f040ddc6d62bc3f8d5229dcbc95712550",
+          "results": "9dfc1355a0350043a4c366b932cc845991fa7de5cbca32282d91f30987432423"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540",
-  "results": "7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0",
+  "code": "2d5f436c78922770e595b97218809908eb4e1059c8f377cb375bc5d52e4c303b",
+  "results": "4802735c261220c18a6c1b87c197f6169a5c1a2927acba76d47d67a798547fd5",
   "supplement": [
-    "Kohlpause-Zonenfenster-Linux.txt",
-    "Maehspur-Linux.txt",
-    "Rasenpinsel-Linux.txt",
-    "Umland-Linux.txt",
-    "Sammlung11-Linux.txt"
+    "Bodenarten-Weltmenue-Linux.txt",
+    "Speicherprobe-Linux.txt",
+    "Sammlung12-Linux.txt"
   ],
   "parallel": {
-    "Kohlpause-Zonenfenster-Linux.txt": {
+    "Bodenarten-Weltmenue-Linux.txt": {
       "platform": "Linux",
-      "code": "44f174e18a9be6ee0a875fded920670e5918ef48f21d9cc41cdeb15060b571bc",
-      "results": "b76294ea695edce250816f66e8a6ce769903b5d9523cd91f653e990ce1adef74"
+      "code": "8995be44cd5e7e1b95df5209cff4e273a7c2e0d7877c45e8f8fbdc4e85b38beb",
+      "results": "dc10b57802b20b3dd01d05d60a77818747f45f9e202389a5b10e28039610953e"
     },
-    "Maehspur-Linux.txt": {
+    "Speicherprobe-Linux.txt": {
       "platform": "Linux",
-      "code": "0ff893307ee5ec68da87c41fdf8980540ff4c94d44e97fdb6e9ac8d493501146",
-      "results": "34bfb01c5e786803afdf483bd80cc4fb4bd5dfe7203851ae114522901d5794e2"
-    },
-    "Rasenpinsel-Linux.txt": {
-      "platform": "Linux",
-      "code": "500ccad7cb5ed7d9a77da21226b2d4677ebf14bbb3af2c411b4e9aa083d54401",
-      "results": "18889e09bf5350d717384406a1a400fa02d71f70c0ad5dd25027299d73815f83"
-    },
-    "Umland-Linux.txt": {
-      "platform": "Linux",
-      "code": "2a19d30fe77371d569c621a3e4bd247f040ddc6d62bc3f8d5229dcbc95712550",
-      "results": "9dfc1355a0350043a4c366b932cc845991fa7de5cbca32282d91f30987432423"
+      "code": "d2f709db2699e2f3ebf537b530495b7bcfad6d2b2ac073141087af69bce4a5cc",
+      "results": "e9751e506a5d552abb8eaeaee9b22f59fd3b262a8f62006ae6576621bfd74f04"
     }
   }
 }
