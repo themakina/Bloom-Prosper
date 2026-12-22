@@ -95,7 +95,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
             T(c.Owner,Left+12,597,Span-24,14,Green);  // ↳ Eigentum und Zustand.
             Paragraph(c.Story,Left+12,618,Span-24,Milk,3,14,17);  // ↳ Text in höchstens drei Zeilen.
         }else Paragraph(RegionIntro,Left+12,578,Span-24,Fade,4,15,20);  // ↳ Erklärt das Entdecken.
-        LinkButton(Left+178,682,169,34,"Zur Hofchronik",()=>{OpenChronicle(1);chronicleQuery=RegionHistory.Kind;},enabled:found.Count>0,size:15,control:"Heimatkunde in der Hofchronik",  // ↳ Chronik mit Filter Heimatkunde, rechte Hälfte.
+        LinkButton(Left+188,682,159,34,"Zur Hofchronik",()=>{OpenChronicle(1);chronicleQuery=RegionHistory.Kind;},enabled:found.Count>0,size:15,control:"Heimatkunde in der Hofchronik",  // ↳ Chronik mit Filter Heimatkunde, rechts neben „Wanderweg zeigen“ bis zum Rand.
             advice:found.Count>0?"Zeigt die entdeckten Orte in der Hofchronik unter Heimatkunde.":"Noch kein Ort entdeckt. Entdeckte Orte stehen danach in der Hofchronik.");  // ↳ Sperrgrund ohne Entdeckung.
     }  // ↳ Ende von RegionPage
     // Zwei Zeilen unter den Orten: wohin die Funde gehen. Die Probe misst den Umbruch.
