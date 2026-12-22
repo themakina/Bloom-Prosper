@@ -44,6 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
                 _ when named!=null&&Explanation.All.ContainsKey(named)=>named,_=>"basics"},  // ↳ Für _ gilt named
+            "" when View.Ego&&App.Tool=="look"=>"ego",  // ↳ Ohne Fenster und Werkzeug erklärt F1 die Ego-Ansicht statt der ersten Schritte. Werkzeuge ohne Fenster wie Jäten behalten ihr Thema.
             _=>App.Tool switch{"hoe"=>"garden","mow" or "mowbrush"=>"nature","feed" or "sow" or "weed" or "harvest" or "water"=>App.Tool,_=>"basics"}  // ↳ Ergänzt GuideSheet um _=>App.Tool…
         };  // ↳ Ende von ContextTopic
     }  // ↳ Ende von ContextTopic
@@ -245,7 +246,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             key=ContextTopic();  // ↳ Setzt key auf ContextTopic()
             string title=App.Panel=="inbox"?"Hofrat   ·   Dringlichkeit und Lösungen":App.Panel=="info"?"Objekthilfe   ·   Zustand und nächste Schritte":ShortContext(key);  // ↳ Initialisiert title mit je nach App.Panel=="inbox" entweder "Hofrat ·… oder App.Panel=…
             Button(577,118,553,45,"?   "+title+"    F1",()=>Explain(key,App.Panel=="inbox"?5:App.Panel is "info" or "build"||App.Panel=="hall"&&hallTab==2?6:0),false,true,true,16,"Kontexthilfe");return;  // ↳ Bietet „Kontexthilfe“ als Aktion an
-        }else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic()!="basics"){  // ↳ Ende von Bedingung InPanel&&!App.Drawing&&h…
+        }else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic() is not ("basics" or "ego")){  // ↳ Kontext für Werkzeuge und Fenster. Auf dem freien Hof und in der Ego-Ansicht bleiben Rat und Warnungen.
             key=ContextTopic();caption=Explanation.All[key].Steps.Split(". ")[0]+" ›";  // ↳ Setzt key auf ContextTopic()
         }else if(h.Advice&&(h.Level==HelpLevel.Einsteiger||V.CreditWarning()!=null||V.PendingPurchase!=null||V.Stock>=V.Capacity-3||DueToday>0)){  // ↳ Ende von Bedingung h.Prompt&&h.Level==HelpLevel…
             (key,caption)=Advice();  // ↳ Setzt (key,caption) auf Advice()

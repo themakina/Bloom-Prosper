@@ -183,6 +183,8 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(Get(old,"story").Block=="Die Talgeschichte ist auf diesem Hof nicht eingeschaltet."&&Get(old,"events").Block!=""&&  // ↳ Ohne Geschichte und Dorfplatz fehlt eine Voraussetzung.
             keys.Skip(2).All(k=>Get(old,k).Ready),"Ältere Ortsanlage");  // ↳ Freunde, Börse, Nachbarhöfe und Umland stehen auch dort offen.
         Check(Get(fresh,"story").Block=="Kapitel 1 beginnt am Morgen nach dem Hofaufbau."&&keys.Skip(1).All(k=>Get(fresh,k).Ready),"Neuer Hof vor dem Hofaufbau");  // ↳ Nur die Geschichte wartet auf den laufenden Hof.
+        // Die Ego-Ansicht ist kein Fenster, hat aber ein eigenes Thema und einen Eintrag, der in die Ansicht wechselt.
+        Check(Explanation.All.ContainsKey("ego")&&Get(fresh,"ego") is {Go:Destination.Ego,Ready:true,Link:"Zur Ego-Ansicht"}&&Get(old,"ego").Ready,"Ego-Ansicht mit eigenem Thema");  // ↳ Auf beiden Höfen offen.
         Check(ValleyStore.Encode(fresh).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
         var told=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Schaugarten029.bloomtal")));told.BeginStory();  // ↳ Laufender Hof aus einem früheren Spielstand.
         Check(!Get(told,"story").Ready&&told.Finish().Ok&&told.StoryOpened==1&&Get(told,"story").Ready,"Kapitel 1 gibt den Eintrag frei");  // ↳ Am nächsten Morgen ist die Talgeschichte offen.
@@ -202,7 +204,7 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(Get(plain,"mixed") is {Ready:false,Site:0,Link:"Beete planen"} planted&&  // ↳ Ein bepflanztes Beet lässt sich nicht teilen.
             planted.Block=="Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.","Bepflanztes Beet");  // ↳ Der Sperrgrund nennt beide Wege.
         Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, "+  // ↳ Nennt die geprüften Fenster.
-            "Ortsentwicklung und Betrieb je mit Hilfethema und eigenem Ziel · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
+            "Ortsentwicklung und Betrieb je mit Hilfethema und eigenem Ziel, dazu die Ego-Ansicht · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
             "Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
     }  // ↳ Ende von WindowHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
