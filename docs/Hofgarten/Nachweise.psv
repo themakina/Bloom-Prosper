@@ -254,6 +254,7 @@ bienenstand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENSTAND
 honigernte|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK HONIGERNTE ·|Harvest
 bienentracht|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK TRACHT ·|Forage
 bienenwinter|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENWINTER ·|Winter
+bienenhunger|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENHUNGER ·|Hunger
 volksabgabe|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK VOLKSABGABE ·|Give
 imkereistand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK IMKEREI IM SPIELSTAND ·|Rules
 bienenkarten|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENKARTEN ·|Catalog

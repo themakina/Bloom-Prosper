@@ -127,6 +127,30 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         Must(V!=old&&ValleyStore.Encode(V).SequenceEqual(saved)&&V.Colony(stand.Id) is {Empty:false,Checked:>0}&&V.S.Apiary?.Jars==harvest.Units&&V.S.Apiary.Candles==candle.Units,"Imkerei nach dem Laden");  // ↳ Der geladene Hof gleicht dem gespeicherten.
         stand=V.By(stand.Id)!;  // ↳ Der Stand des geladenen Hofs.
 
+        // Knappes Futter vor der Nacht (BP-052.01, BP-136.10): An einem Regentag reicht der fast leere Stock nicht. „Heute am Hof“
+        // führt zum Bienenstand, dort führt „Füttern“, das Ruhefenster warnt und öffnet den Stand, nach der Gabe ist alles ruhig.
+        var spare=ValleyStore.Encode(V);var hive=V.Colony(stand.Id)!;  // ↳ Stand vor der Probe, danach geht es damit weiter.
+        hive.Bees=12000;hive.Stores=100;hive.Honey=0;V.F.Weather="rain";V.F.Money=Math.Max(V.F.Money,50);  // ↳ 100 g für 216 g Zehrung, kein Flug.
+        V.F.Stats["revenue"]=Math.Max(V.F.Stats.GetValueOrDefault("revenue"),90);V.F.Stats["sold"]=Math.Max(V.F.Stats.GetValueOrDefault("sold"),Valley.SeasonedSales);  // ↳ Ein laufender Hof.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;stand=V.By(stand.Id)!;  // ↳ Über das Speicherformat, die Tracht wird neu gezählt.
+        var hungry=V.NextStep();  // ↳ Was „Heute am Hof“ nennt.
+        Must(V.HivesShort==1&&hungry is {Tool:"hive",Title:"Den Bienen fehlt Futter für die Nacht"}&&hungry.Site==stand.Id&&  // ↳ Der Bienenstand vor allem anderen.
+            Hud.HiveWarning(1).StartsWith("Am Bienenstand reicht das Futter nicht für die Nacht.",StringComparison.Ordinal)&&Hud.HiveWarning(2).StartsWith("An 2 Bienenständen",StringComparison.Ordinal),  // ↳ Einzahl und Mehrzahl im Ruhefenster.
+            "Knappes Futter in der Auskunft · "+hungry.Title);  // ↳ Nennt den Hinweis.
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Freie Ansicht mit der Zeile, ohne Meldung darüber.
+        Must(Ui.StartHead=="HEUTE AM HOF"&&Ui.StartLine==hungry.Title&&Ui.TipFor("Nächster Schritt")==hungry.Detail,"Heute am Hof nennt den Bienenstand · "+Ui.StartLine);Audit();  // ↳ Titel und Kurzinfo.
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Die Zeile führt zum Stand.
+        Must(Panel=="flock"&&Target==stand&&Ui.RoleOf("Winterfutter geben")==FaceRole.Primary&&Ui.DeedReady("Winterfutter geben")==true,"Füttern führt im Fenster · "+Ui.RoleOf("Winterfutter geben"));Audit();  // ↳ Haupthandlung am Stand.
+        Open("day");yield return 0;Hit("Morgen");yield return 0;  // ↳ Ruhefenster bis morgen.
+        Must(Ui.HasAction("Bienenstand öffnen")&&!Ui.HasAction("Zurück zum Hof"),"Ruhefenster nennt den Bienenstand");Audit();  // ↳ Weg statt Heimkehr.
+        Hit("Bienenstand öffnen");yield return 0;  // ↳ Zurück zum Stand.
+        Must(Panel=="flock"&&Target==stand,"Ruhefenster öffnet den Bienenstand");  // ↳ Dasselbe Fenster.
+        Hit("Winterfutter geben");yield return 0;Drain();yield return 0;  // ↳ Die Figur füttert am Stand.
+        Must(V.HivesShort==0&&V.NextStep().Tool!="hive"&&V.Colony(stand.Id)!.Fed,"Nach der Gabe versorgt · "+V.NextStep().Title);  // ↳ Vorrat über der Zehrung.
+        Open("day");yield return 0;  // ↳ Ruhefenster nach der Gabe.
+        Must(Ui.HasAction("Zurück zum Hof")&&!Ui.HasAction("Bienenstand öffnen"),"Ruhefenster nach der Gabe");  // ↳ Wieder der gewöhnliche Weg.
+        Open("");LoadWorld(ValleyStore.Decode(spare));yield return 0;stand=V.By(stand.Id)!;  // ↳ Weiter mit dem gespeicherten Hof.
+
         // Abgabe mit Rückfrage: der erste Klick fragt nach, erst die Bestätigung merkt die Arbeit vor.
         Inspect(stand.Id,false);yield return 0;  // ↳ Fenster am Stand.
         Hit("Volk abgeben");yield return 0;  // ↳ Erster Klick.
@@ -141,6 +165,6 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
 
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK IMKEREI SPIEL · Modell im Feld und Auslage für Honig, Wachs und Kerzen · Bau über die Hofübersicht für {Euro.Show(Spec.All["hive"].Price)}, Volk für {Euro.Show(Apiary.ColonyPrice)} erst am Stand · Durchsicht über das Weltmenü, Ernte von {harvest.Units} Gläsern in Güte {Valley.Content.Quality[2]} im Fenster · {candle.Units} Kerzen aus {candle.Plates} Wachsplatten für {Euro.Show(candle.Cost)} Dochte · Hofübersicht, Hofsuche, Hilfe, Speichern und Laden · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK IMKEREI SPIEL · Modell im Feld und Auslage für Honig, Wachs und Kerzen · Bau über die Hofübersicht für {Euro.Show(Spec.All["hive"].Price)}, Volk für {Euro.Show(Apiary.ColonyPrice)} erst am Stand · Durchsicht über das Weltmenü, Ernte von {harvest.Units} Gläsern in Güte {Valley.Content.Quality[2]} im Fenster · {candle.Units} Kerzen aus {candle.Plates} Wachsplatten für {Euro.Show(candle.Cost)} Dochte · Hofübersicht, Hofsuche, Hilfe, Speichern und Laden · knappes Futter über Heute am Hof und Ruhefenster bis zur Gabe · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von ApiaryChecks
 }  // ↳ Ende von Main

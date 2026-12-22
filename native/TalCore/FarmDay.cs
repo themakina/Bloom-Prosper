@@ -75,6 +75,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!own)return fold;  // ↳ Mit freier Figur geht der Offenstall vor.
             after??="Sobald die Arbeit fertig ist, versorgst du den Offenstall.";  // ↳ Stallarbeit nimmt der Hof erst mit freier Figur an.
         }  // ↳ Ende des Offenstalls.
+        // Bienen vor den Beeten: Reicht der Vorrat im Stock nicht für die Nacht, verliert das Volk ein Fünftel (BP-052.01).
+        if(HiveStep() is {} hive){  // ↳ Vorrat unter der Zehrung der Nacht und heute zu füttern.
+            if(!own)return hive;  // ↳ Mit freier Figur geht der Bienenstand vor.
+            after??="Sobald die Arbeit fertig ist, fütterst du die Bienen.";  // ↳ Die Beute wird allein besucht.
+        }  // ↳ Ende des Bienenstands.
         // Durst: Die Kanne gibt es einmal. Hält sie jemand vom Personal oder ist der Brunnen leer, geht es mit anderer Arbeit weiter.
         StartStep? later=null;  // ↳ Initialisiert later mit null
         var sprinkled=Sprinkled();  // ↳ Initialisiert sprinkled mit Sprinkled()
