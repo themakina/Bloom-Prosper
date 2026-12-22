@@ -1,4 +1,5 @@
 using Tal;  // ↳ Importiert Tal
+Bloom.Measures.UseGerman();  // ↳ Die Proben rechnen und schreiben Zahlen wie das Spiel, unabhängig von der Spracheinstellung des Rechners (BP-105).
 if(args is ["--lasur"]){HouseFinishTests.Run();return;}  // ↳ Prüft die Holzlasur getrennt von den übrigen Bauaufträgen.
 if(args is ["--zaunlinie"]){LinearBuildTests.Run();return;}  // ↳ Prüft freie und gerasterte Linien auch einzeln mit denselben Tests wie im Gesamtlauf.
 if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezielten Grenztest für Baukanten und präzise Wegenden.

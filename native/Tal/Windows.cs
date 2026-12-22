@@ -4,6 +4,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    // Die Summen seit Beginn wachsen über Jahre in die Tausende. Measures.Count setzt den Tausenderpunkt (BP-105).
+    internal string SinceStart()=>$"Seit Beginn    ·    {Measures.Count(F.Stats["sold"])} verkauft    ·    {Measures.Count(S.Spoiled)} verdorben    ·    "+  // ↳ Verkauf und Verderb als Zählwerte.
+        $"{Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {Measures.Count(S.Distance)} m zu Fuß";  // ↳ Wasser hat schon Tausenderpunkt, der Weg rundet wie bisher auf ganze Meter.
     int lotPage,purchaseCount=1;  // ↳ Legt lotPage, purchaseCount vom Typ int an
     string chosen="";  // ↳ Initialisiert chosen mit ""
     int grade;  // ↳ Legt grade vom Typ int an
@@ -413,7 +416,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             for(int k=0;k<5;k++)T(values[k],Column(k),y0,k==0?92:130,19,i==0?Green:Ink,k>0);  // ↳ Wiederholt den Schritt, solange k<5
         }  // ↳ Ende von Zählschleife
         if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",604,496,652,16,Green);  // ↳ Ruft T auf, falls V.Bank.Drawn>0
-        T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",604,524,652,17,Green);  // ↳ Ruft T auf
+        T(SinceStart(),604,524,652,17,Green);  // ↳ Summen seit Beginn mit Tausenderpunkt, etwa „10.777 m zu Fuß“.
         DrawLine(new(604,552),new(1256,552),Line,1.5f);  // ↳ Ruft DrawLine auf
         T("Letzte Ereignisse",604,582,300,16,Green);  // ↳ Zeichnet den Text „Letzte Ereignisse“
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);  // ↳ Zeichnet den Text „Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.“, falls S.Journal.Count==0

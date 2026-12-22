@@ -123,6 +123,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal static string[] CropsList=>cropKeys;  // ↳ CropsList liefert cropKeys
     static readonly string[] cropKeys=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).ToArray();  // ↳ Initialisiert cropKeys mit ein Array aus Valley.Content.Goods.Keys.Where(Valley…
     internal static uint RandomSeed()=>BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));  // ↳ RandomSeed liefert BitConverter.ToUInt32(System.Security…
+    // Läuft vor dem ersten Bild und vor jedem Text: Zahlen stehen auf jedem Rechner deutsch, etwa „9,8 h“ (BP-105).
+    static Main()=>Measures.UseGerman();  // ↳ Ein englisch eingestelltes Windows zeigt sonst „9.8 h“ neben „1,07 m/s“.
     public override void _Ready(){  // ↳ Definiert die Aktion _Ready
         var args=OS.GetCmdlineUserArgs();  // ↳ Initialisiert args mit OS.GetCmdlineUserArgs()
         profiling=args.Contains("--tal-bench");  // ↳ Setzt profiling auf args.Contains("--tal-bench")
