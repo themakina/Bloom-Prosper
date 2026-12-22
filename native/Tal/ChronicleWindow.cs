@@ -125,7 +125,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenChronicle
     // A notice leads to the page that holds its entry.
     internal void OpenChronicle(Bulletin note){  // ↳ Definiert die Aktion OpenChronicle
-        if(note.Path=="story"&&V.StoryOn){OpenStory(StoryNoteChapter(note));return;}  // ↳ Brief, Dank und Kapitelende der Talgeschichte führen zu ihrem Kapitel.
+        if(note.Path=="story"&&V.StoryOn){OpenStory(StoryNoteChapter(note,V));return;}  // ↳ Brief, Dank und Kapitelende der Talgeschichte führen zu ihrem Kapitel, an seiner Stelle in der Folge dieses Hofs.
         var (head,title,_)=HonourNote(note);  // ↳ Setzt var (head,title,_) auf HonourNote(note)
         if(head=="Speisekarte"&&title.StartsWith("Linie ")&&int.TryParse(title.AsSpan(6),out int line)&&V.InnLetter(line)?.FinishedName!=null){OpenInnMenu(line);return;}  // ↳ Der Frühlingsgruß öffnet die zugehörige Karte, auch bei umbenannter Sorte.
         if(head is "Fertigkeit" or "Freigeschaltet"){OpenSkills(title);return;}  // ↳ Stufen und Freischaltungen führen zum Reiter Fertigkeiten mit ihrer Zeile.

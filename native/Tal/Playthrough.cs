@@ -247,7 +247,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-fertigkeiten")){foreach(var frame in SkillChecks())yield return frame;yield break;}  // ↳ Fertigkeiten und Freischaltungen einzeln prüfen (BP-056.08, BP-094.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
-        if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks().Concat(StoryOrderChecks()))yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14) und ihre Folge nach dem Hof (BP-094.19).
         if(OS.GetCmdlineUserArgs().Contains("--tal-jahreszeit")){foreach(var frame in SeasonChecks())yield return frame;yield break;}  // ↳ Prüft nur Karte, Talbote und Startbild (BP-103.18, BP-118.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-titel")){foreach(var frame in TitleChecks())yield return frame;yield break;}  // ↳ Prüft nur das Titelbild mit Hauptmenü (BP-006.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-lesbar")){foreach(var frame in LegibilityChecks())yield return frame;yield break;}  // ↳ Prüft nur Umbruch, Erklärungen beim Zeigen, Kompass und Zähltexte (BP-105.06).
@@ -451,6 +451,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in SkillChecks())yield return frame;  // ↳ Fertigkeiten und Freischaltungen gehören zum vollen Lauf.
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
+        foreach(var frame in StoryOrderChecks())yield return frame;  // ↳ Folge der Talgeschichte nach dem Hof (BP-094.19).
         foreach(var frame in VillageEventChecks())yield return frame;  // ↳ Dorfkalender und Festschmuck nach der Dorfschau (BP-088.01).
         foreach(var frame in DayRoutineChecks())yield return frame;  // ↳ Tagesablauf der Dorfbewohner nach dem Dorfkalender (BP-058.18).
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.

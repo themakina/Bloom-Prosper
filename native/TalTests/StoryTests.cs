@@ -315,6 +315,7 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
         Length();  // ↳ Kurze und lange Jahreszeiten.
         Older();  // ↳ Ältere Höfe.
         Played();  // ↳ Gespielte Höfe.
+        Order();  // ↳ Kapitelfolge, Fassungen und Bezüge nach dem Hof (BP-094.19).
         MasterRun();  // ↳ Meisterbrief des Tals (BP-094.15).
     }  // ↳ Ende von Run
 
@@ -337,7 +338,7 @@ static partial class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte,
                 for(int k=1;k<=chapters.Count&&(k-1)*length<days;k++){  // ↳ Jedes Kapitel im Messzeitraum in einem eigenen Lauf.
                     Valley? farm=null;  // ↳ Gespielter Hof.
                     void Setup(Valley v){  // ↳ Schaltet die Geschichte ein und stellt frühere Kapitel zurück.
-                        v.BeginStory();farm=v;var book=v.Annals.Story!;  // ↳ Geschichte des Hofs.
+                        v.BeginStory();farm=v;var book=v.Annals.Story!;v.StoryInCatalogueOrder=true;  // ↳ Geschichte des Hofs, Kapitel k an seiner Katalogstelle (BP-094.19).
                         for(int i=0;i<k-1;i++)book.Pages.Add(new(i,1,1,[..chapters[i].Pleas.Select(d=>new StoryPlea(d.Id,0,d.Need,0,true))]));  // ↳ Zurückgestellte Kapitel.
                     }  // ↳ Ende von Setup
                     BalanceTrials.Play(seed,Math.Min(days,(k==1?2:k)*length),8,Setup,expand:expand,grow:grow);  // ↳ Bis zum Ablauf des Kapitels.
