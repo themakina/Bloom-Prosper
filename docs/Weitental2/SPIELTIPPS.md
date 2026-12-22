@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Fenster wechseln und den Hof im Blick behalten
@@ -1352,6 +1352,35 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 **Was bringt es dir?** · Für jedes erfüllte Anliegen bedankt sich die Person in der Hofpost. Die Wertung **Nachbarschaft** in der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählt deine erfüllten Anliegen: fünf Auszeichnungen bei 3, 9, 18, 27 und 36 Anliegen mit zusammen 20 Ansehen. Mit ihr hat die Hofchronik 122 Auszeichnungen in 34 Wertungen. Geld oder Ware gibt es für Anliegen nicht. Abgeschlossene Kapitel stehen mit ihrem Ergebnis in der **Chronik**.
 
 **Als Vorhaben anheften** · Hast du noch kein Vorhaben gewählt, heftet das erste Kapitel die Talgeschichte an. Solange kein Fenster offen ist, steht dann oben die Zeile **Talgeschichte** mit Kapitel und erfüllten Anliegen. Ein Klick öffnet das Kapitel, **×** blendet die Zeile aus. Im Fenster schaltest du **Anheften** ein oder aus. Unter **Möglichkeiten am Hof → Eigene Vorhaben** wählst du ein anderes Vorhaben.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Meisterbrief: Was zählt nach drei Jahren?
+
+> **In Entwicklung auf main** · Der Meisterbrief fehlt im Windows-Paket 1.6.0.0.
+
+**Worum geht es?** · Mit dem ersten Brief der [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) kündigt der Dorfrat den **Meisterbrief des Tals** an. Er ist das Ziel für die ersten drei Jahre. Sechs Dinge zählen mit je bis zu zwei Punkten. Ab 7 von 12 Punkten ist der Brief verdient. Jahresergebnis und Vielfalt zählen die letzten vier Jahreszeiten.
+
+| Bedingung | 1 Punkt | 2 Punkte |
+| --- | --- | --- |
+| Ansehen | Angesehener Betrieb (60) | Musterhof (110) |
+| Nachbarschaft | 18 erfüllte Anliegen | 27 Anliegen |
+| Dorfschau | eine Medaille | eine Goldmedaille |
+| Jahresergebnis | 2.000 € | 4.000 € |
+| Hofausbau | 4 verschiedene Anlagen | 6 Anlagen |
+| Vielfalt | 8 verschiedene verkaufte Waren | 12 Waren |
+
+**Wo sehe ich meinen Stand?** · Öffne die Talgeschichte, wechsle mit **Übersicht** zu allen Kapiteln und wähle unten links **Meisterbrief**. Die Seite zeigt deine Frist, wann der Dorfrat wieder schreibt, deine Punkte von heute und für jede Bedingung, was bis zur nächsten Stufe fehlt. Auch jeder Brief des Dorfrats führt unter **N** mit **Zur Talgeschichte** dorthin.
+
+**Wann prüft der Dorfrat?** · Wenn Kapitel 4 und Kapitel 8 enden, also nach dem ersten und zweiten Jahr, schreibt er ein Zwischenzeugnis mit deinen Punkten und dem, was am meisten fehlt. Wann er prüft, bestimmt die **Frist**, die du auf der Seite wählst:
+
+- **Gemütlich** · Ohne Frist. Der Brief kommt am Morgen, nachdem du 7 Punkte erreicht hast, auch mitten im Jahr.
+- **Ausgewogen** · Die Vorgabe. Geprüft wird, wenn Kapitel 12 endet. Reicht es nicht, prüft der Dorfrat ein Jahr später wieder.
+- **Experte** · Eine einzige Prüfung, wenn Kapitel 12 endet.
+
+Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts. Danach bleibt sie fest.
+
+**Was bringt der Meisterbrief?** · Ehre: Dein Hof trägt den Titel **Meisterbetrieb des Tals**, der Brief liegt in der Hofpost und steht in der [Hofchronik](#hofchronik-ansehen-und-stammkunden). Geld, Ware oder Ansehen gibt es dafür nicht. Eine nicht bestandene Prüfung steht mit deinen Punkten in der Chronik. Dein Hof spielt in jedem Fall frei weiter.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
