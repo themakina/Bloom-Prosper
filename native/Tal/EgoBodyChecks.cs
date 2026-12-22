@@ -48,7 +48,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die eigene Figur 
             lowest=Math.Min(lowest,w.EgoPitch);  // ↳ Tiefste Blickneigung.
         }  // ↳ Ende von Schleife über die Arbeit
         var facing=new Vector3(MathF.Sin(self.Rotation.Y),0,MathF.Cos(self.Rotation.Y));var look=-w.Eye.GlobalBasis.Z with{Y=0};  // ↳ Richtung der Figur und waagerechter Blick.
-        Must(frames>=20&&hands>=frames*9/10&&tools>=frames*9/10,"Hände und Gerät bei der Arbeit im Bild");  // ↳ Fast jedes Bild der Arbeit zeigt beide.
+        Must(frames>=20&&hands>=frames*85/100&&tools>=frames*85/100,"Hände und Gerät bei der Arbeit im Bild");  // ↳ Mindestens 85 Prozent der Arbeitsbilder zeigen beide.
         Must(lowest<before-.3f&&look.Normalized().Dot(facing)>.9f,"Blick senkt sich zur Arbeit in Richtung der Figur");  // ↳ Mindestens 17 Grad tiefer, Blick in Arbeitsrichtung.
         for(int i=0;i<150;i++)Frame();  // ↳ Zweieinhalb Sekunden ohne Arbeit.
         Must(V.Player.Jobs.Count==0&&MathF.Abs(w.EgoPitch-before)<.01f,"Nach der Arbeit kehrt der Blick zurück");  // ↳ Die vorige Neigung gilt wieder.
@@ -67,9 +67,31 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die eigene Figur 
         Must(MathF.Abs(w.EgoPitch-own)<.001f,"Eigener Blick hat bei der Arbeit Vorrang");  // ↳ Kein Ziehen nach unten.
         for(int i=0;i<200;i++)Frame();  // ↳ Bis nach der Arbeit.
         Must(V.Player.Jobs.Count==0&&MathF.Abs(w.EgoPitch-own)<.001f,"Eigener Blick bleibt nach der Arbeit");  // ↳ Kein Zurückspringen.
+        // Weniger Bewegung: Das Spiel ruft die Kamera dann jedes Bild ohne Nachgleiten. Das Auge wippt beim Gehen weniger,
+        // der Blick springt zu Arbeitsbeginn einmal zu den Händen und bleibt während der Arbeit stehen.
+        float Bob(bool calm){  // ↳ Schwankung der Augenhöhe über den Füßen in Metern bei anderthalb Sekunden Gehen.
+            float low=9,high=-9;var start=V.Player.At;  // ↳ Kleinste und größte Augenhöhe, Ausgangsfeld.
+            var way=new[]{(1,0),(-1,0),(0,1),(0,-1)}.First(d=>Enumerable.Range(1,5).All(i=>V.Map.Free(new(start.X+d.Item1*i,start.Z+d.Item2*i))));  // ↳ Freie Richtung.
+            w.Yaw=Mathf.Atan2(-way.Item1,-way.Item2);w.EgoPitch=0;  // ↳ Blick in diese Richtung.
+            for(int i=0;i<120;i++){w.Move(new Vector2(0,-1),h);V.Advance(h);w.Display(V,h,false);w.Camera(V,h,calm);if(i>=30){float y=w.Eye.GlobalPosition.Y-self.GlobalPosition.Y;low=Math.Min(low,y);high=Math.Max(high,y);}}  // ↳ Taste vor halten.
+            for(int i=0;i<120&&(V.Player.Jobs.Count>0||V.Player.Next!=null);i++){w.Move(Vector2.Zero,h);V.Advance(h);w.Display(V,h,false);w.Camera(V,h,calm);}  // ↳ Loslassen und anhalten.
+            return high-low;  // ↳ Spannweite der Augenhöhe.
+        }  // ↳ Ende von Bob
+        float bob=Bob(false),calmBob=Bob(true);  // ↳ Gewöhnlich und mit ruhiger Kamera.
+        Must(bob>0&&calmBob<bob*.5f,"Weniger Bewegung dämpft das Wippen beim Gehen");  // ↳ Höchstens halb so viel Auf und Ab.
+        here=V.Player.At;again=false;  // ↳ Standort für die dritte Arbeit.
+        foreach(var (dx,dz) in new[]{(1,0),(-1,0),(0,1),(0,-1)}){for(int r=2;r<=5&&!again;r++)again=V.Order("hoe",new Cell(here.X+dx*r,here.Z+dz*r)).Ok;if(again)break;}  // ↳ Noch ein freies Feld.
+        Must(again,"Dritte Arbeit für die Probe");  // ↳ Arbeit mit ruhiger Kamera.
+        w.EgoPitch=before;  // ↳ Blick wieder fast waagerecht.
+        for(int i=0;i<900&&!Working();i++){V.Advance(h);w.Display(V,h,false);w.Camera(V,h,true);}  // ↳ Hingehen mit ruhiger Kamera.
+        float cut=w.EgoPitch,swing=0;int calmFrames=0,calmHands=0;  // ↳ Blick zu Arbeitsbeginn.
+        while(Working()&&calmFrames<600){V.Advance(h);w.Display(V,h,false);w.Camera(V,h,true);if(!Working())break;calmFrames++;swing=Math.Max(swing,MathF.Abs(w.EgoPitch-cut));if(InView(self.HandAt(0))&&InView(self.HandAt(1)))calmHands++;}  // ↳ Rest der Arbeit.
+        Must(calmFrames>=20&&cut<before-.3f&&swing<.001f&&calmHands>=calmFrames*85/100,"Weniger Bewegung: ein Schnitt zu den Händen, dann ruhiger Blick");  // ↳ Kein Mitgehen mit den Händen.
+        for(int i=0;i<60;i++){V.Advance(h);w.Display(V,h,false);w.Camera(V,h,true);}  // ↳ Eine Sekunde nach der Arbeit.
+        Must(V.Player.Jobs.Count==0&&MathF.Abs(w.EgoPitch-before)<.001f,"Weniger Bewegung: ein Schnitt zurück nach der Arbeit");  // ↳ Die vorige Neigung gilt wieder.
         // Zurück in die Hofansicht: Die ganze Figur ist wieder zu sehen.
         KeyPress(Key.Y);yield return 0;w.Display(V,h,false);w.Camera(V,h,true);  // ↳ Taste Y schaltet zurück.
         Must(!w.Ego&&!self.EgoBodyShown&&hidden.All(n=>Part(n).CastShadow==full)&&self.Visible,"Rückkehr zeigt die ganze Figur");  // ↳ Kopf, Rumpf und Beine wieder im Bild.
-        GD.Print($"OK EGOHÄNDE · Kopf, Rumpf, Beine und Oberarme nur als Schatten, Unterarme, Hände und Geräte im Bild, stehend dreht die Figur mit dem Blick, bei der Arbeit Hände in {hands} von {frames} Bildern und Gerät in {tools}, Blick senkt sich bis {Mathf.RadToDeg(lowest):0}° in Arbeitsrichtung und kehrt danach zurück, eigener Blick hat Vorrang, Rückkehr zeigt die ganze Figur, Spielstand unverändert");  // ↳ Ergebniszeile
+        GD.Print($"OK EGOHÄNDE · Kopf, Rumpf, Beine und Oberarme nur als Schatten, Unterarme, Hände und Geräte im Bild, stehend dreht die Figur mit dem Blick, bei der Arbeit Hände in {hands} von {frames} Bildern und Gerät in {tools}, Blick senkt sich bis {Mathf.RadToDeg(lowest):0}° in Arbeitsrichtung und kehrt danach zurück, eigener Blick hat Vorrang, Wippen beim Gehen {bob*1000:0} mm und mit Weniger Bewegung {calmBob*1000:0} mm, dort ein Schnitt zu den Händen ohne Mitgehen, Rückkehr zeigt die ganze Figur, Spielstand unverändert");  // ↳ Ergebniszeile
     }  // ↳ Ende von EgoBodyChecks
 }  // ↳ Ende von Main

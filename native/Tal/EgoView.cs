@@ -86,7 +86,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         float head=drawn?figure!.HeadHeight:1.55f;  // ↳ Augenhöhe der jeweiligen Figur.
         FollowPath(v,self,feet,dt,instant);  // ↳ Bei Wegen aus dem Menü und bei der Arbeit dreht der Blick mit.
         var forward=new Vector3(-MathF.Sin(Yaw),0,-MathF.Cos(Yaw));  // ↳ Blickrichtung auf dem Boden.
-        var eye=feet+EgoLean(drawn?figure:null,dt,instant)+Vector3.Up*(head-.05f)+forward*.04f;  // ↳ Auge vor dem Kopfansatz, beim Bücken wandert es mit dem Kopf nach vorn, die Hände liegen davor.
+        var eye=feet+EgoLean(drawn?figure:null,head-.05f,dt,instant)+forward*.04f;  // ↳ Auge vor dem Kopfansatz, beim Bücken wandert es mit dem Kopf nach vorn, die Hände liegen davor.
         EgoGaze(self,drawn?figure:null,eye,dt,instant);  // ↳ Bei der Arbeit senkt sich der Blick zu den Händen (BP-100.05).
         var gaze=(forward*MathF.Cos(EgoPitch)+Vector3.Up*MathF.Sin(EgoPitch)).Normalized();  // ↳ Blickrichtung mit Neigung.
         if(drawn)figure!.EgoBody(true);  // ↳ Kopf, Rumpf und Beine nur als Schatten, Arme und Geräte bleiben im Bild.

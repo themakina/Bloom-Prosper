@@ -33,7 +33,8 @@ public partial class Person  // ↳ Ergänzt die Figur um die Darstellung aus de
 
 public partial class WorldView  // ↳ Ergänzt die Ego-Ansicht um Kopfhaltung und Blick zur Arbeit
 {  // ↳ Beginn von WorldView
-    Vector3 egoLean;  // ↳ Geglätteter waagerechter Versatz des Kopfes gegenüber den Füßen.
+    Vector3 egoLean;  // ↳ Geglätteter Versatz des Auges gegenüber den Füßen, waagerecht mit dem Kopf und in Augenhöhe.
+    bool egoLeanSet;  // ↳ Der Versatz gilt schon, sonst übernimmt das erste Bild ihn ohne Glätten.
     (int Id,string Tool)? egoWork;  // ↳ Arbeit, für die der Blick zuletzt gesenkt wurde.
     float? egoPitchBefore;  // ↳ Blickneigung vor dem Senken, sie kehrt nach der Arbeit zurück.
     bool egoOwnGaze;  // ↳ Die spielende Person hat während dieser Arbeit selbst geblickt.
@@ -43,12 +44,14 @@ public partial class WorldView  // ↳ Ergänzt die Ego-Ansicht um Kopfhaltung u
 
     internal Vector3 EgoFacing=>new(-MathF.Sin(Yaw),0,-MathF.Cos(Yaw));  // ↳ Waagerechte Blickrichtung, nach ihr richtet sich die stehende Figur.
 
-    void ResetEgoGaze(){egoWork=null;egoPitchBefore=null;egoOwnGaze=false;egoTouch=egoIdle=0;egoHands=null;egoLean=Vector3.Zero;}  // ↳ Frischer Zustand beim Wechsel in die Ego-Ansicht.
+    void ResetEgoGaze(){egoWork=null;egoPitchBefore=null;egoOwnGaze=false;egoTouch=egoIdle=0;egoHands=null;egoLeanSet=false;}  // ↳ Frischer Zustand beim Wechsel in die Ego-Ansicht.
 
-    // Das Auge folgt dem Kopf, wenn die Figur sich bückt. Kurze Schwankungen beim Gehen werden geglättet.
-    Vector3 EgoLean(Person? figure,float dt,bool instant){  // ↳ Waagerechter Versatz des Auges über den Füßen.
-        var lean=figure!=null?(figure.HeadAt-figure.GlobalPosition) with{Y=0}:Vector3.Zero;  // ↳ Wo der Kopf gerade über dem Boden steht.
-        egoLean=instant?lean:egoLean.Lerp(lean,1-MathF.Exp(-8*dt));  // ↳ Nach etwa einer Achtelsekunde zu zwei Dritteln angepasst.
+    // Das Auge folgt dem Kopf, wenn die Figur sich bückt oder setzt. Das Wippen beim Gehen wird geglättet, mit
+    // „Weniger Bewegung“ oder „Kamera direkt“ (dann ruft das Spiel die Kamera jedes Bild ohne Nachgleiten) stärker.
+    Vector3 EgoLean(Person? figure,float eyeHeight,float dt,bool instant){  // ↳ Versatz des Auges über den Füßen.
+        var lean=(figure!=null?(figure.HeadAt-figure.GlobalPosition) with{Y=0}:Vector3.Zero)+Vector3.Up*eyeHeight;  // ↳ Wo der Kopf gerade steht, in Augenhöhe.
+        egoLean=egoLeanSet?egoLean.Lerp(lean,1-MathF.Exp(-(instant?3:8)*dt)):lean;  // ↳ Normal nach einer Achtelsekunde zu zwei Dritteln angepasst, ruhig nach einer Drittelsekunde.
+        egoLeanSet=true;  // ↳ Ab dem zweiten Bild wird geglättet.
         return egoLean;  // ↳ Liefert den geglätteten Versatz.
     }  // ↳ Ende von EgoLean
 
@@ -62,19 +65,24 @@ public partial class WorldView  // ↳ Ergänzt die Ego-Ansicht um Kopfhaltung u
             egoIdle=0;  // ↳ Die Pause beginnt erst nach der Arbeit.
             if(egoOwnGaze)return;  // ↳ Der eigene Blick bleibt, wo er ist.
             var hands=(figure!.HandAt(0)+figure.HandAt(1))*.5f;  // ↳ Mitte zwischen beiden Händen.
-            egoHands=instant||egoHands==null?hands:egoHands.Value.Lerp(hands,1-MathF.Exp(-2.5f*dt));  // ↳ Schnelle Schläge mit der Hacke wackeln nicht im Bild.
-            var to=egoHands.Value-eye;  // ↳ Richtung vom Auge zu den Händen.
-            float goal=Math.Clamp(MathF.Atan2(to.Y,new Vector2(to.X,to.Z).Length()),-EgoWorkLimit,.6f);  // ↳ Zu den Händen, höchstens 57 Grad nach unten, damit die Umgebung im Bild bleibt.
-            EgoPitch=instant?goal:Mathf.Lerp(EgoPitch,goal,1-MathF.Exp(-4*dt));  // ↳ Sanftes Senken ohne Sprung.
+            if(instant){  // ↳ Mit „Weniger Bewegung“ oder „Kamera direkt“ ein Schnitt zu Arbeitsbeginn, danach kein Mitgehen.
+                if(egoHands==null){egoHands=hands;EgoPitch=HandPitch(hands,eye);}  // ↳ Einmal je Arbeit zu den Händen.
+                return;  // ↳ Der Blick bleibt während der Arbeit stehen.
+            }  // ↳ Ende von Bedingung ruhige Kamera
+            egoHands=egoHands==null?hands:egoHands.Value.Lerp(hands,1-MathF.Exp(-2.5f*dt));  // ↳ Schnelle Schläge mit der Hacke wackeln nicht im Bild.
+            EgoPitch=Mathf.Lerp(EgoPitch,HandPitch(egoHands.Value,eye),1-MathF.Exp(-4*dt));  // ↳ Sanftes Senken ohne Sprung.
             return;  // ↳ Fertig für dieses Bild.
         }  // ↳ Ende von Bedingung während der Arbeit
         if(egoPitchBefore is not float before){egoTouch=0;return;}  // ↳ Ohne gesenkten Blick gibt es nichts zurückzuführen.
         if(egoTouch>EgoTouchLimit)egoOwnGaze=true;  // ↳ Wer in der Pause oder beim Heben selbst blickt, behält den eigenen Blick.
         egoIdle+=dt;  // ↳ Zählt die Zeit ohne Arbeit.
-        if(egoIdle<EgoRest&&!instant)return;  // ↳ Zwischen zwei kurzen Arbeiten bleibt der Blick unten.
+        if(egoIdle<EgoRest)return;  // ↳ Zwischen zwei kurzen Arbeiten bleibt der Blick unten.
         egoWork=null;egoHands=null;  // ↳ Die Arbeit ist vorbei.
         if(egoOwnGaze){egoPitchBefore=null;egoOwnGaze=false;return;}  // ↳ Wer selbst geblickt hat, behält diesen Blick.
         EgoPitch=instant?before:Mathf.Lerp(EgoPitch,before,1-MathF.Exp(-4*dt));  // ↳ Hebt den Blick sanft zurück.
         if(MathF.Abs(EgoPitch-before)<.005f){EgoPitch=before;egoPitchBefore=null;}  // ↳ Angekommen, der gemerkte Wert gilt nicht mehr.
     }  // ↳ Ende von EgoGaze
+
+    // Neigung vom Auge zu den Händen, höchstens 57 Grad nach unten, damit die Umgebung im Bild bleibt.
+    static float HandPitch(Vector3 hands,Vector3 eye){var to=hands-eye;return Math.Clamp(MathF.Atan2(to.Y,new Vector2(to.X,to.Z).Length()),-EgoWorkLimit,.6f);}  // ↳ Über Kopfhöhe höchstens 34 Grad nach oben.
 }  // ↳ Ende von WorldView
