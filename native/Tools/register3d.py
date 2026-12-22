@@ -1796,6 +1796,13 @@ PROBE_TYPES.update(Wildkuechekern="Kern")  # ↳ Die Gläser belegt der Kernlauf
 EVIDENCE.update(Wildkuechekern="Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee aus den Funden der vier Jahreszeiten angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Katalog, Schauklasse, Ressourcenregister, Altstand mit Tagespreisen und Testnachweis je Katalogkarte im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
                 Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Wege zur Wildküche.
 
+# BP-093.03: Geschichte der Region. Acht Orte im Talwald und am Talbach, je Streifzug höchstens einer, mit Hofpost, Hofchronik und Wertung Heimatkunde.
+# Die erweiterte Spielprobe des Umlands prüft auch den Reiter „Geschichte“, darum steht die Spielart des Umlands mit der neuen Kernart auf demselben Lauf.
+LOG.update(Regionkern="Heimatkunde-Linux", Umlandspiel="Heimatkunde-Linux")  # ↳ Orte, Chronik und Fenster gehören zum Lauf der Heimatkunde.
+PROBE_TYPES.update(Regionkern="Kern")  # ↳ Die Orte belegt der Kernlauf, die Bedienung die erweiterte Spielprobe des Umlands.
+EVIDENCE.update(Regionkern="Acht Orte mit Startprüfung und Hinweisen, feste Folge von vierzehn Streifzügen über Frühling, Sommer und Herbst mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, Spurensuche, Heimatforschung und Chronik des Tals, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Beschreibt die belegte Wirkung der Kernprobe.
+                Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Reiter Geschichte vor und nach zwei Orten mit Wahl, Hofchronik mit Filter Heimatkunde, Hofpost und Hofsuche, Hofküche planen, Reiter Umland mit zwei Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch die Geschichte der Region.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

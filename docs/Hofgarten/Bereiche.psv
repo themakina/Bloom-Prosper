@@ -335,7 +335,9 @@
 040 105|Client|native/Tal|SoilPanel
 040 105|Clienttest|native/Tal|BentoniteChecks
 093 047 060 063 066 068 071|Kern|native/TalCore|Outskirts
+093 090 094 137|Kern|native/TalCore|RegionHistory
 093 047 063 066 068|Kerntest|native/TalTests|OutskirtsTests
+093 090 094|Kerntest|native/TalTests|RegionTests
 093 047 105|Client|native/Tal|OutskirtsPanel
 093 047 105|Clienttest|native/Tal|OutskirtsChecks
 048 041 063|Kern|native/TalCore|WormBin

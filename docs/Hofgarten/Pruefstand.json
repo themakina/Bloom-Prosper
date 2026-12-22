@@ -2101,20 +2101,28 @@
           "results": "1b6b10dd7cedcfec4b401b42499d5095b8919c9de1a7ef45b98b0681f03178d8"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "dd027762133a2d29e310608b5c798d82fd2b252fa9282adebb049da09ca6bcb9",
+      "results": "7f7f4af7f6301b16603f493317be30f54c80750490b4d24782d4da8da37a7647",
+      "supplement": [
+        "Wildkueche-Linux.txt",
+        "Sammlung14-Linux.txt"
+      ],
+      "parallel": {
+        "Wildkueche-Linux.txt": {
+          "platform": "Linux",
+          "code": "c60e91cb862611effdd04c347a7eabf60e08758e228d0ad51d609cd6f67a9860",
+          "results": "b5bf1297efad97a57ee09a58c062293061c6604fb61cd06f0308a13b4652b87b"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "dd027762133a2d29e310608b5c798d82fd2b252fa9282adebb049da09ca6bcb9",
-  "results": "7f7f4af7f6301b16603f493317be30f54c80750490b4d24782d4da8da37a7647",
+  "code": "6bf59bd69c17c543ce45df0f4bf1933399982b6d595e17964c77653b58b489fd",
+  "results": "45404dac7ef8485936fe9f4916ed8b4aa5d65445be924603191ce93862053163",
   "supplement": [
-    "Wildkueche-Linux.txt",
-    "Sammlung14-Linux.txt"
-  ],
-  "parallel": {
-    "Wildkueche-Linux.txt": {
-      "platform": "Linux",
-      "code": "c60e91cb862611effdd04c347a7eabf60e08758e228d0ad51d609cd6f67a9860",
-      "results": "b5bf1297efad97a57ee09a58c062293061c6604fb61cd06f0308a13b4652b87b"
-    }
-  }
+    "Heimatkunde-Linux.txt"
+  ]
 }
