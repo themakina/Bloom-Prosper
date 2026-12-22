@@ -11,6 +11,11 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     internal float Haze=>lens.Density;  // ↳ Haze liefert lens.Density
     // Share of the golden grade that the last frame handed to the lens.
     internal float GoldenLight {get;private set;}  // ↳ Definiert die Eigenschaft GoldenLight vom Typ float
+    // Anteil des Gegenlichts, um den sich die Belichtung zuletzt geöffnet hat (BP-103.06).
+    internal float Backlight {get;private set;}  // ↳ Null bei abgewandter Kamera, hoher Sonne, Wolken oder Schnee.
+    // Belichtung und Abenddunst des letzten Bildes für die Proben.
+    internal float Exposure=>env.TonemapExposure;  // ↳ Liest den zuletzt gesetzten Wert der Tonwertkurve.
+    internal float DuskHaze {get;private set;}  // ↳ Abenddunst vor der Übergabe an den Linsenpass.
     float overcast=-1;  // ↳ Initialisiert overcast mit -1
     float mist;  // ↳ Legt mist vom Typ float an
     int lightQuality=1;  // ↳ Initialisiert lightQuality mit 1
@@ -113,11 +118,24 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         float evaporation=Math.Max(air.W,Mathf.SmoothStep(.47f,.9f,moisture))*Mathf.SmoothStep(4.5f,6.8f,hour)*  // ↳ Initialisiert evaporation mit Math.Max(air.W,Mathf.SmoothStep(.47f,.9f…
             (1-Mathf.SmoothStep(7.5f,10f,hour))*(v.F.Season==3?0:1);  // ↳ Ergänzt den Wert für evaporation
         float haze=Math.Max(sky.Morning*(.19f+.32f*moisture+.49f*air.W),evaporation*.76f)*(1-overcast);  // ↳ Initialisiert haze mit Math.Max(sky.Morning*(.19f+.32f*moisture+…
+        float peak=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,12.05f).Height;  // ↳ Tageshöchststand für Goldton und Abenddunst.
+        float glow=sky.Glow(peak,overcast,v.SnowCover);  // ↳ Anteil der tiefen Sonne an einem klaren Tag außerhalb des Winters.
+        // Abenddunst: Über trockenem Boden streuen Staub und Blütenstaub die
+        // tiefe Abendsonne. Der Morgendunst bleibt beim Tau des Vormittags.
+        DuskHaze=hour>12.05f?glow*(.26f+.18f*(1-moisture)):0;  // ↳ Trockener Boden verstärkt den Dunst, nasser Boden schwächt ihn.
+        haze=Math.Max(haze,DuskHaze);  // ↳ Dunst und Lichtstrahlen im Linsenpass übernehmen den stärkeren Anteil.
+        // Gegenlicht: Blickt die Kamera zur tiefen Sonne, zeigen die sichtbaren
+        // Flächen ihre Schattenseite. Die Belichtung öffnet sich wie das Auge.
+        var ahead=-Eye.GlobalBasis.Z;  // ↳ Blickrichtung der Spielkamera.
+        var level=new Vector2(ahead.X,ahead.Z).Normalized();  // ↳ Blickrichtung ohne Neigung, damit die Schrägsicht zählt wie die flache Sicht.
+        var toward=new Vector2(sky.Direction.X,sky.Direction.Z).Normalized();  // ↳ Himmelsrichtung der Sonne ohne ihre Höhe.
+        Backlight=sky.Low*Mathf.SmoothStep(.15f,.85f,level.Dot(toward))  // ↳ Voll ab etwa 30 Grad Abstand zur Sonne, null ab etwa 80 Grad zur Seite.
+            *(1-Mathf.SmoothStep(.06f,.7f,overcast))*(1-Math.Clamp(v.SnowCover,0,1));  // ↳ Wolken und Schneedecke hellen die Schattenseiten selbst auf.
         // Exposure is driven by the same sky as the lights. Keep windows and
         // wet reflections from blooming while retaining a cool fill at dusk.
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;  // ↳ Setzt env.TonemapMode auf Godot.Environment.ToneMapper.Filmic
         env.TonemapWhite=4.4f;  // ↳ Setzt env.TonemapWhite auf 4.4f
-        env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;  // ↳ Setzt env.TonemapExposure auf 1.085f+.137f*overcast+.113f*sky.BlueHour+…
+        env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold+.3f*Backlight;  // ↳ Im Gegenlicht öffnet sich die Belichtung um bis zu 0,3.
         sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(1.068f+.458f*gold)*day*(1-overcast));  // ↳ Setzt sun.LightEnergy auf sky.Beam(overcast)*(1-.1f*haze)*(1+(1.068f…
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffc278"),gold)  // ↳ Setzt sun.LightColor auf new Color("ffefd8").Lerp(new Color…
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);  // ↳ Ergänzt die Argumente von new Color("ffefd8").Lerp(new…
@@ -154,8 +172,8 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         // The golden grade extends the warm light of a low sun into the bright
         // morning and late afternoon. It fades towards the day's highest sun and
         // leaves dusk, a low winter arc, overcast skies and snow as they are.
-        float peak=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,12.05f).Height;  // ↳ Initialisiert peak mit SunPosition.At(v.F.Season,v.F.Date,v.F…
-        GoldenLight=sky.Golden(peak,overcast,v.SnowCover);  // ↳ Setzt GoldenLight auf sky.Golden(peak,overcast,v.SnowCover)
+        // Der Goldton der tiefen Sonne setzt ihn bis zum Untergang fort.
+        GoldenLight=Math.Max(sky.Golden(peak,overcast,v.SnowCover),.8f*glow);  // ↳ Tiefe Sonne erhält höchstens 80 Prozent des Goldtons, die Dämmerung bleibt neutral.
         lens.Golden(GoldenLight);  // ↳ Ruft lens.Golden mit GoldenLight auf
         lens.Sunbreaks(Mirrors,Eye,d);  // ↳ Ruft lens.Sunbreaks auf
         lens.Frame(Eye,lensRange,Photograph,dt);  // ↳ Aufnahme und Weltmaterialien verwenden dieselbe Schärfeebene.

@@ -570,6 +570,9 @@
 058 083 066|Kerntest|native/TalTests|FriendTests
 058 083 105|Client|native/Tal|FriendsPanel
 058 083 105|Clienttest|native/Tal|FriendChecks
+058 088 080 103|Kern|native/TalCore|VillageDays
+058 088 103|Kerntest|native/TalTests|DayRoutineTests
+058 088 134|Clienttest|native/Tal|DayRoutineChecks
 100 105 134|Client|native/Tal|EgoLook
 100 102|Client|native/Tal|EgoBody
 100 105|Client|native/Tal|EgoPad
