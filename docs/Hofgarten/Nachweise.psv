@@ -170,7 +170,7 @@ menu26|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Spiel|OK ANLEITUNGEN 3D ·|Gui
 knowledge26|Tal/Knowledge.cs|Tal/GuidanceChecks.cs|Spiel|OK WISSEN 3D ·|GuidanceChecks
 blocked26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK SPERRGRÜNDE 3D ·|GuidanceChecks
 lesson26|TalCore/Walkthrough.cs|Tal/GuidanceChecks.cs|Spiel|OK EINSTIEG 3D ·|GuidanceChecks
-nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK HILFEZIELE ·|FullHelp
+nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Hilfezielspiel|OK HILFEZIELE ·|FullHelp
 bids28|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Kern|OK VERHANDLUNG ·|Run
 gate28|TalCore/BloomFramework.cs|TalTests/IntelligenceTests.cs|Kern|OK BLOOM VALIDATION ·|Run
 mind28|TalCore/FieldAdvisor.cs|TalTests/IntelligenceTests.cs|Kern|OK MODULREGISTER ·|Run

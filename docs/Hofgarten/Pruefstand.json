@@ -2363,12 +2363,20 @@
       "supplement": [
         "Bedienung-Gamepad-Zurueck-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
+      "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b",
+      "supplement": [
+        "Bedienung-Lernweg-Stopp-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
-  "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b",
+  "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
+  "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65",
   "supplement": [
-    "Bedienung-Lernweg-Stopp-Linux.txt"
+    "Bedienung-Hilfe-Ruecksprung-Linux.txt"
   ]
 }

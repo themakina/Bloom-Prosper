@@ -101,6 +101,8 @@ Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes
 
 **F1 → Begriffe** erklärt Fachwörter und führt dich über Querverweise zum passenden Menü. **In Entwicklung auf main** · F1 erklärt auch Talgeschichte, Dorfkalender, Freunde im Dorf, Börse im Tal, Nachbarhöfe am Markt, den Streifzug ins Umland, die Mischkultur, die Sitzplatzberatung, die Wetterstation, die Regenmesser, die Bodenarten, die Ortsentwicklung, die Betriebsübersicht, die Landkarte und die Ego-Ansicht mit eigener Anleitung. Im **Hofrat** siehst du, wie dringend ein Hinweis ist und was ihn ausgelöst hat. Springe von dort zum betroffenen Ziel. Du kannst einzelne Kategorien wählen und ausgeblendete Hinweise wieder anzeigen.
 
+**In Entwicklung auf main** · Führt dich eine Anleitung mit ihrer Schaltfläche, etwa **Zone auswählen** oder **Bedarf prüfen**, in ein Fenster oder Werkzeug, das schon offen ist, schließt sich nur die Hilfe. Auswahl, Filter, Kamera und die Einstellungen des Werkzeugs bleiben erhalten.
+
 Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schloss kennzeichnet gesperrte Aktionen. [Schaltflächen lesen](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen)
 
 | Taste | Was du damit tun kannst |

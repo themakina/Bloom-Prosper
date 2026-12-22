@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 700 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14126 |
+| Roslyn-Einträge | 4231 | 14131 |
 | Eigene Unterfunktions-IDs | 168 | 776 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10034, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1008, neu 10039, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Sprung aus der Hilfe ins offene Fenster](https://github.com/themakina/Bloom-Prosper/blob/24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65/docs/Weitental2/Tests31/Bedienung-Hilfe-Ruecksprung-Linux.txt) · [Spielcode 9e2c935f0afc](https://github.com/themakina/Bloom-Prosper/commit/9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803). F1, Querverweis, „Voriges Thema“ und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in sieben schon offene Ziele schließt nur die Hilfe, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Lernweg nach „Stopp“ zurück zu den Beeten](https://github.com/themakina/Bloom-Prosper/blob/59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b/docs/Weitental2/Tests31/Bedienung-Lernweg-Stopp-Linux.txt) · [Spielcode fb66c768ec1e](https://github.com/themakina/Bloom-Prosper/commit/fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b). Bestellte Beete nach dem ersten Verkauf mit „Stopp“ abgebrochen, Lernweg, Zeile und Zeiger wieder beim Beetschritt, im Kern und im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Gamepad nimmt im Werkzeug zurück](https://github.com/themakina/Bloom-Prosper/blob/9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397/docs/Weitental2/Tests31/Bedienung-Gamepad-Zurueck-Linux.txt) · [Spielcode 25ad69a416ab](https://github.com/themakina/Bloom-Prosper/commit/25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7). Dritter Strich im Beetwerkzeug mit X zurückgenommen, Hinweis mit X ohne Regelbefund, im Linux-Client ohne Gamepad und Bildausgabe. Windows und persönliche Abnahme offen.
 - [F1 in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/813972c9ae6c7ac018a94b9946c67d1ba5f796643389c6cf004526706732467b/docs/Weitental2/Tests31/Bedienung-Ego-Hilfe-S20-Linux.txt) · [Spielcode d9133a2832e7](https://github.com/themakina/Bloom-Prosper/commit/d9133a2832e7ac2f82ccad0dde6a1551a775768ddb6df6b77de2312173f09ce2). F1 im Mausblick mit eigenem Thema, Sprung aus der Hilfe in die Ego-Ansicht auf zwei Höfen und Hinweisband für Einsteiger mit Rat statt Anleitung, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.

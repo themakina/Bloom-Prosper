@@ -1744,8 +1744,13 @@ neu	–	–	native/Tal/GroundMoistureChecks.cs	Tal.Main.RoadPictureChecks()	175	
 neu	–	–	native/Tal/GroundMoistureChecks.cs	Tal.Main.JointChecks()	218	–	BP-103 BP-106	Fachvergleich offen
 geändert	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditSheet()	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditSheet()	6	–	BP-136 BP-137	Fachvergleich offen
 geändert	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditLive(HashSet < string >)	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditLive(HashSet < string >)	103	–	BP-136 BP-137	Fachvergleich offen
-geändert	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	120	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Window(string)	128	–	BP-136 BP-137	Fachvergleich offen
+geändert	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	133	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.ViewState()	121	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Window(string)	141	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Write(string,string)	202	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Ready(Action)	225	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Zones()	226	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().SeedPlan()	232	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.GuideTerrace	14	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.ContextTopic()	native/Tal/GuideSheet.cs	Tal.Hud.ContextTopic()	18	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.ResetGuide()	native/Tal/GuideSheet.cs	Tal.Hud.ResetGuide()	51	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
@@ -2016,9 +2021,9 @@ neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinueGoal(string)	74	–	BP-137 BP-
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.IsPeaStudy(FieldTrial)	82	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinuePeas()	83	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinuePeas().Demand()	105	–	BP-137 BP-136 BP-094	Fachvergleich offen
-geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	252	–	BP-137 BP-136 BP-094	Fachvergleich offen
+geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	254	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/Journey.cs	Tal.Hud.ContinueDelivery()	121	–	BP-137 BP-136 BP-094	Fachvergleich offen
-geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	286	–	BP-137 BP-136 BP-094	Fachvergleich offen
+geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	native/Tal/Journey.cs	Tal.Hud.JourneyWindow().Included(Opportunity)	288	–	BP-137 BP-136 BP-094	Fachvergleich offen
 neu	–	–	native/Tal/KeyWindow.cs	Tal.Hud.KeysOpen	14	–	BP-105 BP-006	Fachvergleich offen
 neu	–	–	native/Tal/KeyWindow.cs	Tal.Hud.PadView	18	–	BP-105 BP-006	Fachvergleich offen
 neu	–	–	native/Tal/KeyWindow.cs	Tal.Hud.OpenKeys()	20	–	BP-105 BP-006	Fachvergleich offen

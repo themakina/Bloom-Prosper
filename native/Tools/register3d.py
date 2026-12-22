@@ -1931,6 +1931,12 @@ EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, 
                 Landkartespiel="Kartenmenü, Hofsuche und Umland ins Fenster, Vorschlag am Nebelrand, Zoom über sechs Stufen und Mausrad, Verschieben und Hof, Wege zu Hof, Talwald und Dorf, Nebel gesperrt, Start im Fenster, Schild am Ausgang, Figur unterwegs, Laden unterwegs, Funde zurück, Texte je Jahreszeit und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Bedienprobe.
                 Fensterhilfekern="Vierzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, dazu die Ego-Ansicht mit eigenem Thema auf beiden Höfen, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das vierzehnte Thema.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste, Sprung aus der Hilfe in die Ego-Ansicht mit eigenem Thema auf beiden Höfen im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
+# Sprung aus der Hilfe ins offene Fenster (BP-136.03). Die Hilfeziele hatten bisher die allgemeine Belegart Spiel. Mit dem
+# Vergleich vor und nach der Hilfe in 42 Fenstern und sieben offenen Zielen stehen sie auf dem Lauf dieses Pakets.
+LOG.update(Hilfezielspiel="Bedienung-Hilfe-Ruecksprung-Linux")  # ↳ Einstiege, Sperrgründe und Rückwege der Hilfe aus dem Lauf mit dem Sprung ins offene Ziel.
+PROBE_TYPES.update(Hilfezielspiel="Spiel")  # ↳ Clientprobe ohne Bildausgabe.
+EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, im Linux-Client ohne Bildausgabe")  # ↳ Text im Register.
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
