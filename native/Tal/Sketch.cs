@@ -303,7 +303,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var trace=Drag==null&&Draft==null?(FineHover is Cell tip?Stamp(tip).ToList():[]):Painted(here);  // ↳ Vor dem Ansetzen zeigt die Vorschau genau den Kreis unter dem Zeiger.
             int covered;Result lawn;  // ↳ Fläche in Zehntelmetern und das Ergebnis der Prüfung.
             if(TurfMode==""){lawn=V.InspectStroke(trace,LeaveMargin,out RoadPreview,out Spared,out covered);}  // ↳ Mähen zählt jedes Pixel und kürzt angeschnittene Meter anteilig.
-            else{lawn=V.InspectSwardStroke(trace,TurfMode,out RoadPreview);Spared=[];covered=RoadPreview.Count*FieldBrush.FineScale*FieldBrush.FineScale;}  // ↳ Narbe und Saat ändern ganze Meter, die Fläche nennt genau diese Meter, ohne Blühsaum.
+            else{lawn=V.InspectSwardStroke(trace,TurfMode,out var turned);RoadPreview=turned.Select(FieldBrush.Metre).Distinct().ToList();Spared=[];covered=turned.Count;}  // ↳ Narbe und Saat ändern genau die Zehntelmeter der Spur, die Fläche zählt sie ohne Blühsaum, RoadPreview nennt die berührten Meter.
             LawnPreview=trace;LawnPixels=covered;LawnRevision++;  // ↳ Umriss und Fläche folgen der Spur.
             RoadOK=lawn.Ok;RoadHint=lawn.Message;  // ↳ Fläche, Halte oder Preis, sonst der Sperrgrund.
             return;  // ↳ Beendet die Vorschau der Wiesenspur.

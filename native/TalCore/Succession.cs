@@ -20,6 +20,7 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
     public byte[] Wood=new byte[Cell.Count],Litter=new byte[Cell.Count],  // ↳ Legt Wood, Litter, Humus, Compaction, Tracks, Moss vom Typ byte[] an
         Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count],Moss=new byte[Cell.Count];  // ↳ Ergänzt das Feld Wood
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Sward;  // ↳ 0 Wiese, 1 abgetragen, ab 2 gesäte Mischung (Sward.cs). Erst beim ersten Abtragen oder Säen angelegt, ältere Spielstände bleiben gleich.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SwardPart>? SwardParts;  // ↳ Angeschnittene Meter mit Narbe und Keimhöhe je Zehntelmeter (Sward.cs), nach Meterindex sortiert, erst beim ersten Teilstrich angelegt.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? OrchardWood,LeafWood;  // ↳ Abgefallene Zweige getrennt von lebendem Aufwuchs und verwehbarem Laub führen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Dandelions;  // ↳ 0 Grundwiese, 1 angeflogene Blüte, 2 Pusteblume.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SeedRoute>? Routes;  // ↳ Nur erfolgreiche Transporte der letzten Nacht, keine Langzeithistorie.
@@ -28,7 +29,8 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
             Routes.Select(r=>r.Source).Distinct().Count()==Routes.Count&&Routes.Select(r=>r.Target).Distinct().Count()==Routes.Count&&  // ↳ Kein Samen gelangt gleichzeitig an zwei Ziele.
             Routes.Where(r=>r.Bed>0).GroupBy(r=>r.Bed).All(b=>b.Count()==1))&&  // ↳ Auch mehrere Meter eines Beets erhalten nur einen Eintrag.
         (Dandelions==null||Dandelions.Length==Cell.Count&&Dandelions.All(stage=>stage<=2))&&  // ↳ Keine erfundenen Reifestufen oder Teilkarten.
-        OrchardWood is null or {Length:Cell.Count}&&LeafWood is null or {Length:Cell.Count}&&(Sward==null||Sward.Length==Cell.Count&&Valley.ValidSward(Sward));  // ↳ Auch optionale Lager müssen die ganze Karte abdecken.
+        OrchardWood is null or {Length:Cell.Count}&&LeafWood is null or {Length:Cell.Count}&&(Sward==null||Sward.Length==Cell.Count&&Valley.ValidSward(Sward))&&  // ↳ Auch optionale Lager müssen die ganze Karte abdecken.
+        (SwardParts==null||Valley.ValidSwardParts(SwardParts,Sward));  // ↳ Teilmeter nur sortiert, mit bekannten Werten und über einem Wiesenmeter der Narbenkarte.
     internal void DropBranch(int i,bool orchard){  // ↳ Der bisherige Wintereintrag stammt je Feld aus genau einer Quelle.
         var stock=orchard?(OrchardWood??=new byte[Cell.Count]):(LeafWood??=new byte[Cell.Count]);  // ↳ Die erste Beobachtung eröffnet nur den betroffenen Speicher.
         stock[i]=(byte)Min(255,stock[i]+18);  // ↳ Die bestehende winterliche Menge bleibt im begrenzten Raster.
@@ -139,11 +141,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 m.Litter[i]=ByteRange(m.Litter[i]+Toward(0,g/8+w/3,part));  // ↳ Nur das abgeschnittene Gras und Holz bleibt als Mulch liegen.
                 if(m.Dandelions!=null&&part>=50)m.Dandelions[i]=0;  // ↳ Der überwiegend gemähte Meter verliert seine Rosette.
                 m.Grass[i]=(byte)Toward(g,23,part);m.Flowers[i]=(byte)Toward(f,9,part);m.Wood[i]=(byte)Toward(w,0,part);  // ↳ Höhe, Blüten und Gehölz nähern sich dem gemähten Zustand nach Flächenanteil.
+                MowSeedlings(m,p,part);  // ↳ Junge Saat im angeschnittenen Meter folgt demselben Anteil.
                 continue;  // ↳ Ein ganzer Meter folgt der bisherigen Regel.
             }  // ↳ Ende des Teilschnitts.
             m.Litter[i]=ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood[i]/3);  // ↳ Setzt m.Litter[i] auf ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood…
             if(m.Dandelions!=null)m.Dandelions[i]=0;  // ↳ Die Mahd entfernt auch angeflogene Rosetten und reife Samen.
             m.Grass[i]=23;m.Flowers[i]=9;m.Wood[i]=0;  // ↳ Setzt m.Grass[i] auf 23
+            MowSeedlings(m,p,100);  // ↳ Auch junge Saat im Teilmeter wird auf Schnitthöhe gekürzt.
         }  // ↳ Ende von Schleife über CuttingArea(c)
         if(count==0)return Result.No("Hier ist die Wiese bereits kurz.");  // ↳ Liefert Result.No("Hier ist die Wiese bereits kurz…, falls count==0
         GroundRevision++;CoverRevision++;climate=null;Revision++;  // ↳ Erhöht GroundRevision um eins

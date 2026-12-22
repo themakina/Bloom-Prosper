@@ -3,6 +3,7 @@ using Tal;  // ↳ Abtragen und Ansaat laufen im selben Wiesenraster wie Mähen 
 
 // BP-035.05, 035.18, 035.52, 035.53: Grasnarbe abtragen, Rasen ansäen und Lücken nachsäen. Kahle Erde bleibt ohne
 // Ansaat kahl, Saat wird nur für kahle Stellen und Lücken bezahlt, junge Halme keimen nach Licht, Feuchte und Tritt.
+// BP-046.03: Der runde Wiesenpinsel trifft dabei genau die Zehntelmeter seiner Spur, angeschnittene Meter stehen als Teilmeter.
 static class SwardTests  // ↳ Kurzlauf Tal.Tests --rasen, auch im Kurzlauf --preisschutz als neuer Weg, auf dem Geld den Hof verlässt.
 {  // ↳ Jede Probe beginnt mit einem eigenen Hof.
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Rasen · "+detail);}  // ↳ Ordnet einen Fehler dem geprüften Schritt zu.
@@ -71,34 +72,86 @@ static class SwardTests  // ↳ Kurzlauf Tal.Tests --rasen, auch im Kurzlauf --p
         land.Sward![spot.Index]=9;  // ↳ Unbekannte Mischung in einem veränderten Spielstand.
         Check(!land.Valid,"Unbekannte Mischung abgewiesen");  // ↳ Der Spielstand nennt nur bekannte Werte.
         land.Sward![spot.Index]=2;  // ↳ Zurück zum gültigen Stand.
-        var (touched,round,stripped)=Strokes(spot);  // ↳ Dieselben Arbeiten mit dem runden Wiesenpinsel auf einem neuen Hof.
+        var (touched,parts,pixels,sown,nights2)=Strokes(spot);  // ↳ Dieselben Arbeiten mit dem runden Wiesenpinsel auf einem neuen Hof.
         Console.WriteLine($"OK ANSAAT · 9 m² Grasnarbe abgetragen, kahl nach 6 Nächten · Spielrasen für {Euro.Show(2.70m)} nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat · " +  // ↳ Kennzeichnet die bestandene Probe, eindeutig neben OK RASEN der Mahd.
             $"aufgelaufen nach einer Nacht, geschlossen nach {nights} Nächten und mähbar · Spielrasen hält Tritt besser als Wiese · Schattenrasen im Halbschatten {shadeHalf} gegen {playHalf} je Nacht" +
-            (dark.Length>0?" · dunkle Stelle ohne Saat":"")+$" · runder Pinsel Ø 3 m: {round} von {touched} berührten Metern zur Hälfte gedeckt, abgetragen und für {Euro.Show(stripped)} besät · jeder Schritt geladen");  // ↳ Nennt den dunklen Meter nur, wenn es ihn gibt.
+            (dark.Length>0?" · dunkle Stelle ohne Saat":"")+$" · runder Pinsel Ø 3 m: {Valley.MownArea(pixels)} in {touched} Metern auf den Zehntelmeter genau abgetragen, davon {parts} angeschnitten, Löwenzahn nur mit Wiese in der Metermitte, " +  // ↳ Nennt den dunklen Meter nur, wenn es ihn gibt.
+            $"Spielrasen nur auf der kahlen Erde für {Euro.Show(sown)}, nach {nights2} Nächten geschlossen und neben Wiese Teil der Wiese, Mahd kürzt junge Saat im Teilmeter, " +  // ↳ Fläche, Teilmeter, Preis und Keimdauer der runden Spur.
+            "Abtragen am Rand lässt den Rest Spielrasen · fehlerhafte Teilmeter abgewiesen · jeder Schritt geladen");  // ↳ Rasenrand und Prüfregel des Spielstands.
     }  // ↳ Ende von Run
 
-    // BP-035.05 mit dem runden Wiesenpinsel: Die Spur kommt in Zehntelmetern, Narbe und Saat ändern ganze Meter. Ein Meter zählt,
-    // wenn die Spur ihn mindestens zur Hälfte deckt. Liefert berührte Meter, geänderte Meter und den Saatpreis für das Protokoll.
-    static (int touched,int round,decimal price) Strokes(Cell spot){  // ↳ Neuer Hof, damit die Probe oben unberührt bleibt.
+    static IEnumerable<Cell> PixelsOf(Cell c)=>Enumerable.Range(0,100).Select(p=>new Cell(c.X*FieldBrush.FineScale+p%10,c.Z*FieldBrush.FineScale+p/10));  // ↳ Alle Zehntelmeter eines Meters.
+    static bool Young(Valley v,Cell p){  // ↳ Keimt an diesem Zehntelmeter noch junge Saat?
+        var c=FieldBrush.Metre(p);  // ↳ Meter des Pixels.
+        return v.SwardPartAt(c) is {} part?part.Codes[(p.X%10+10)%10+10*((p.Z%10+10)%10)]>=2:v.SwardAt(c)>=2&&v.FloraAt(c).Height<Valley.ClosedSward;  // ↳ Im Teilmeter je Pixel, sonst der ganze Meter.
+    }  // ↳ Ende von Young
+
+    // BP-035.05 und BP-046.03 mit dem runden Wiesenpinsel: Abtragen und Ansaat treffen genau die Zehntelmeter der Spur. Ganz
+    // gedeckte Meter stehen im Meterraster, angeschnittene als Teilmeter mit Wiese, Erde und Saat je Zehntelmeter. Liefert
+    // berührte Meter, Teilmeter, abgetragene Zehntelmeter, Saatpreis und Keimnächte für das Protokoll.
+    static (int touched,int parts,int pixels,decimal price,int nights) Strokes(Cell spot){  // ↳ Neuer Hof, damit die Probe oben unberührt bleibt.
         var v=Valley.Create(263);v.F.Money=100;v.F.Weather="sun";decimal cash=v.F.Money;  // ↳ Derselbe Hof wie oben, die Stelle ist dort freie Wiese.
         var centre=new Cell(spot.X*FieldBrush.FineScale+FieldBrush.FineScale/2,spot.Z*FieldBrush.FineScale+FieldBrush.FineScale/2);  // ↳ Pixel in der Mitte des Meters.
         var corner=new Cell(spot.X*FieldBrush.FineScale,spot.Z*FieldBrush.FineScale);  // ↳ Pixel an der Ecke zwischen vier Metern.
-        var thin=v.InspectSwardStroke(FieldBrush.LawnTrail(corner,corner,0),"strip",out var none);  // ↳ Kreis mit 1 m Durchmesser auf der Ecke deckt jeden Meter nur zu einem Viertel.
-        Check(!thin.Ok&&none.Count==0&&thin.Message.Contains("zur Hälfte"),"Schmale Spur auf der Meterkante · "+thin.Message);  // ↳ Ändert nichts und nennt den Grund.
+        var dot=FieldBrush.LawnTrail(corner,corner,0).ToList();  // ↳ Kreis mit 1 m Durchmesser auf der Ecke, jeder der vier Meter nur zu einem Viertel.
+        var small=v.InspectSwardStroke(dot.Concat(dot),"strip",out var none);  // ↳ Zweimal überstrichen zählt einmal.
+        Check(small.Ok&&none.ToHashSet().SetEquals(dot)&&small.Message.StartsWith(Valley.MownArea(dot.Count)+" ")&&dot.All(p=>v.SwardPixelAt(p)==0),  // ↳ Früher lehnte die Mehrheitsregel diesen Kreis ab.
+            "Kleiner Kreis auf der Meterkante · "+small.Message);  // ↳ Nur die Vorschau, der Hof bleibt gleich.
         var trace=FieldBrush.LawnTrail(centre,centre,1).ToList();  // ↳ Ein Klick mit 3 m Durchmesser.
         var counts=trace.GroupBy(FieldBrush.Metre).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Pixel je berührtem Meter.
-        var half=counts.Where(c=>c.Value>=FieldBrush.MinFinePixels).Select(c=>c.Key).ToHashSet();  // ↳ Meter, die die Spur zur Hälfte deckt.
-        var look=v.InspectSwardStroke(trace.Concat(trace),"strip",out var marked);  // ↳ Zweimal überstrichen zählt einmal.
-        Check(look.Ok&&marked.ToHashSet().SetEquals(half)&&half.Count<counts.Count&&half.Contains(spot)&&look.Message.StartsWith($"{half.Count} m² ")&&marked.All(p=>v.SwardAt(p)==0),  // ↳ Nur die Vorschau, der Hof bleibt gleich.
-            "Vorschau der runden Spur · "+look.Message);  // ↳ Nennt die Meldung bei Abweichung.
+        var full=counts.Where(c=>c.Value==100).Select(c=>c.Key).ToHashSet();var cut=counts.Keys.Except(full).ToHashSet();  // ↳ Ganz und teilweise gedeckte Meter.
+        var rosettes=(v.Diary.Nature??=new()).Land??=new();rosettes.Dandelions??=new byte[Cell.Count];  // ↳ Bodengedächtnis wie beim ersten Eingriff des Spiels, mit gleichen Startwerten.
+        foreach(var c in counts.Keys)rosettes.Dandelions[c.Index]=1;  // ↳ Angeflogene Rosetten in jedem Meter der Spur.
+        var look=v.InspectSwardStroke(trace,"strip",out var marked);  // ↳ Vorschau der runden Spur.
+        Check(look.Ok&&marked.Count==trace.Count&&look.Message.StartsWith(Valley.MownArea(trace.Count)+" ")&&full.Count>0&&cut.Count>0,"Vorschau der runden Spur · "+look.Message);  // ↳ Fläche auf Hundertstel genau.
         Yes(v.TendSwardStroke(trace,"strip"));v=Read(v);  // ↳ Abtragen und laden.
-        Check(half.All(p=>v.SwardAt(p)==Valley.BareSward&&v.FloraAt(p).Height==0)&&counts.Keys.Except(half).All(p=>v.SwardAt(p)==0&&v.FloraAt(p).Height>0)&&v.F.Money==cash,  // ↳ Kaum berührte Meter bleiben Wiese.
-            "Abgetragen nur zur Hälfte gedeckte Meter");  // ↳ Nennt den Schritt bei Abweichung.
-        Yes(v.TendSwardStroke(trace,"spiel"));v=Read(v);  // ↳ Dieselbe Spur besäen und laden.
-        decimal price=half.Count*Valley.LawnMixFor("spiel")!.Price;  // ↳ Saat genau für die geänderten Meter.
-        Check(half.All(p=>v.SwardAt(p)==2)&&v.F.Money==cash-price,"Runde Ansaat · "+Euro.Show(cash-v.F.Money));  // ↳ Eine Zahlung für die ganze Spur.
+        Check(full.All(p=>v.SwardAt(p)==Valley.BareSward&&v.FloraAt(p).Height==0)&&cut.All(p=>v.SwardAt(p)==0&&v.FloraAt(p).Height>0)&&  // ↳ Ganze Meter kahl, angeschnittene behalten ihren Wiesenteil.
+            trace.All(p=>v.SwardPixelAt(p)==Valley.BareSward)&&cut.SelectMany(PixelsOf).Except(trace).All(p=>v.SwardPixelAt(p)==0)&&v.F.Money==cash,  // ↳ Genau die Spur ist kahl.
+            "Abgetragen genau die Spur");  // ↳ Nennt den Schritt bei Abweichung.
+        static bool Hollow(SwardPart part)=>new[]{44,45,54,55}.Any(p=>part.Codes[p]!=0);  // ↳ Ist ein mittlerer Zehntelmeter keine Wiese?
+        var hollow=cut.Where(c=>Hollow(v.SwardPartAt(c)!)).ToList();var kept=cut.Except(hollow).ToList();  // ↳ Teilmeter mit kahler und mit bewachsener Mitte.
+        Check(hollow.Count>0&&kept.Count>0&&hollow.All(c=>v.Diary.Nature!.Land!.Dandelions![c.Index]==0&&!v.DandelionSite(c))&&kept.All(c=>v.Diary.Nature!.Land!.Dandelions![c.Index]==1&&v.DandelionSite(c))&&  // ↳ Die Rosette steht in der Metermitte.
+            full.All(c=>v.Diary.Nature!.Land!.Dandelions![c.Index]==0),$"Rosette geht mit der Metermitte · {hollow.Count} kahl, {kept.Count} bewachsen");  // ↳ Ganz kahle Meter verlieren sie ebenfalls.
+        Check(v.OpenSoilPixels().Count()+full.Count*100==trace.Count&&v.SwardName(cut.First()).Contains(" Wiese · ")&&v.SwardName(cut.First()).Contains("kahle Erde"),  // ↳ Bild und Standortname lesen dieselben Zehntelmeter.
+            "Offene Erde je Zehntelmeter · "+v.SwardName(cut.First()));  // ↳ Nennt den Namen des Teilmeters.
+        for(int n=0;n<4;n++){v.F.Weather=n%2==0?"rain":"sun";v.LandscapeNight();}  // ↳ Vier Nächte, in denen eine Wiese sonst nachwächst.
+        v=Read(v);  // ↳ Laden nach den Nächten.
+        Check(trace.All(p=>v.SwardPixelAt(p)==Valley.BareSward)&&cut.All(p=>v.FloraAt(p).Height>=Valley.ClosedSward),"Kahle Zehntelmeter bleiben kahl, der Wiesenteil bleibt geschlossen");  // ↳ Beide Regeln im selben Meter.
+
+        var east=centre.Offset(FieldBrush.FineScale/2,0);var sowTrace=FieldBrush.LawnTrail(east,east,1).ToList();  // ↳ Einen halben Meter weiter östlich: fast ganz kahle Erde, am Ostrand geschlossene Wiese.
+        var bareSown=sowTrace.Where(p=>v.SwardPixelAt(p)==Valley.BareSward).ToHashSet();  // ↳ Nur hier fällt Saat.
+        decimal price=Math.Ceiling(bareSown.Count*Valley.LawnMixFor("spiel")!.Price)/100;  // ↳ Preis je Quadratmeter für die Zehntelmeter, angefangene Cent aufgerundet.
+        var sow=v.InspectSwardStroke(sowTrace,"spiel",out var seeded);  // ↳ Vorschau der Ansaat.
+        Check(sow.Ok&&seeded.ToHashSet().SetEquals(bareSown)&&bareSown.Count<sowTrace.Count&&sow.Message.Contains(Euro.Show(price))&&sow.Message.Contains("geschlossen"),  // ↳ Saat nur auf der Erde, die Wiese daneben gilt als geschlossen.
+            "Vorschau der Ansaat auf den Zehntelmeter · "+sow.Message);  // ↳ Nennt die Meldung bei Abweichung.
+        Yes(v.TendSwardStroke(sowTrace,"spiel"));v=Read(v);  // ↳ Säen und laden.
+        Check(v.F.Money==cash-price&&bareSown.All(p=>v.SwardPixelAt(p)==2)&&trace.Except(bareSown).All(p=>v.SwardPixelAt(p)==Valley.BareSward),"Spielrasen genau auf der kahlen Erde · "+Euro.Show(cash-v.F.Money));  // ↳ Der Rest der Spur bleibt kahl.
+        var both=cut.Where(c=>PixelsOf(c).Any(bareSown.Contains)&&PixelsOf(c).Any(p=>v.SwardPixelAt(p)==0)).OrderBy(c=>c.Z).ThenBy(c=>c.X).ToList();  // ↳ Teilmeter mit Wiese und junger Saat.
+        Check(both.Count>0,"Teilmeter mit Wiese und junger Saat");var mixed=both[0];  // ↳ Den ersten in fester Reihenfolge.
+        int nights=0;  // ↳ Zählt die Keimnächte.
+        for(;nights<3;nights++){v.F.Weather="rain";v.LandscapeNight();}  // ↳ Drei feuchte Nächte lassen die Saat über die Schnitthöhe wachsen.
+        var young=v.SwardPartAt(mixed)!;int tall=young.Heights.Where((h,p)=>young.Codes[p]>=2).Max();  // ↳ Höchster Keimling im Teilmeter.
+        Check(tall>23,"Junge Saat über der Schnitthöhe · "+tall);  // ↳ Sonst prüft die Mahd nichts.
+        Yes(v.CutGrass(mixed));  // ↳ Mäht den Teilmeter und seine Nachbarn.
+        var mown=v.SwardPartAt(mixed)!;  // ↳ Stand nach der Mahd.
+        Check(mown.Heights.Where((h,p)=>mown.Codes[p]>=2).All(h=>h<=23)&&v.FloraAt(mixed).Height==23,"Mahd kürzt junge Saat im Teilmeter");  // ↳ Wie ein ganz gesäter Meter.
+        while(bareSown.Any(p=>Young(v,p))&&nights<30){v.F.Weather=nights%3==2?"sun":"rain";v.LandscapeNight();nights++;}  // ↳ Zwei feuchte, eine trockene Nacht.
+        v.F.Weather="sun";v=Read(v);  // ↳ Laden mit geschlossener Saat, das Wetter wie am gespeicherten Morgen.
+        var joined=PixelsOf(mixed).Where(bareSown.Contains).ToList();  // ↳ Saat im Teilmeter neben der Wiese.
+        Check(nights<=20&&!bareSown.Any(p=>Young(v,p))&&joined.All(p=>v.SwardPixelAt(p)==0)&&v.SwardAt(spot)==2&&v.FloraAt(spot).Height>=Valley.ClosedSward&&  // ↳ Neben Wiese wird Saat Wiese, ein ganz gesäter Meter bleibt Spielrasen.
+            trace.Except(bareSown).All(p=>v.SwardPixelAt(p)==Valley.BareSward),$"Saat nach {nights} Nächten geschlossen, der Rest kahl");  // ↳ Nicht gesäte Erde bleibt kahl.
+        Yes(v.TendSwardStroke(dot,"strip"));v=Read(v);  // ↳ Kleiner Kreis am Rand des geschlossenen Spielrasens.
+        Check(v.SwardPartAt(spot) is {} nick&&nick.Codes.Count(k=>k==Valley.BareSward)==dot.Count(p=>FieldBrush.Metre(p)==spot)&&v.SwardAt(spot)==2&&  // ↳ Genau die Spur ist kahl, der Rest bleibt Spielrasen.
+            v.SwardName(spot).Contains(" Spielrasen · ")&&v.SwardName(spot).EndsWith(" kahle Erde"),"Abtragen am Rand eines Rasens · "+v.SwardName(spot));  // ↳ Standortname nennt beide Teile.
+
+        var land=v.Diary.Nature!.Land!;var part=land.SwardParts!.First(p=>p.Codes.Contains((byte)Valley.BareSward));int bare=Array.IndexOf(part.Codes,(byte)Valley.BareSward);  // ↳ Ein gespeicherter Teilmeter mit kahler Erde.
+        Check(land.Valid,"Teilmeter gültig");var kind=land.Sward![part.Field];  // ↳ Ausgangslage der Gegenprobe und Art des Wiesenteils.
+        part.Heights[bare]=5;Check(!land.Valid,"Keimhöhe auf kahler Erde abgewiesen");part.Heights[bare]=0;  // ↳ Nur Saat hat eine Keimhöhe.
+        land.Sward[part.Field]=Valley.BareSward;Check(!land.Valid,"Teilmeter über kahlem Meter abgewiesen");land.Sward[part.Field]=kind;  // ↳ Im Meterraster steht die Art des Wiesenteils.
+        land.SwardParts.Add(part);Check(!land.Valid,"Doppelter Teilmeter abgewiesen");land.SwardParts.RemoveAt(land.SwardParts.Count-1);  // ↳ Jeder Meter höchstens einmal.
+        Check(land.Valid,"Nach den Gegenproben wieder gültig");  // ↳ Die Probe hinterlässt keinen kaputten Stand.
         var big=Enumerable.Range(0,330).SelectMany(z=>Enumerable.Range(0,330).Select(x=>new Cell(x,z)));  // ↳ 1.089 m² in Zehntelmetern.
         Check(v.InspectSwardStroke(big,"strip",out _).Message.Contains("1.024"),"Grenze eines Entwurfs");  // ↳ Dieselbe Grenze wie beim Mähen.
-        return (counts.Count,half.Count,price);  // ↳ Zahlen für die Protokollzeile.
+        return (counts.Count,cut.Count,trace.Count,price,nights);  // ↳ Zahlen für die Protokollzeile.
     }  // ↳ Ende von Strokes
 }  // ↳ Ende von SwardTests
