@@ -139,7 +139,11 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         string far=v.MeetBlock(3);int revision=v.Revision;  // ↳ Sperrgrund aus der Ferne.
         Check(far!=""&&v.Chat(3) is {Ok:false} distant&&distant.Message==far&&v.S.Friends==null&&v.Revision==revision,"Plaudern aus der Ferne gesperrt");  // ↳ Nennt den Weg und bucht nichts.
         Check(v.GiveGift(3,0) is {Ok:false}&&v.S.Friends==null,"Geschenk aus der Ferne gesperrt");  // ↳ Auch ein Geschenk braucht die Begegnung.
+        var walkState=ValleyStore.Encode(v);  // ↳ Spielstand vor der Vorschau.
+        Check(v.MeetWalkBlock(3)==""&&v.Player.Jobs.Count==0&&ValleyStore.Encode(v).SequenceEqual(walkState),"Vorschau für Hingehen bucht nichts");  // ↳ Frei, ohne Auftrag und ohne Änderung (BP-058.01).
         Check(v.GoMeet(3) is {Ok:true} going&&going.Message.StartsWith("Unterwegs zu ",StringComparison.Ordinal),"Hingehen");  // ↳ Ein gewöhnlicher Gehauftrag.
+        string queued=v.MeetWalkBlock(3);  // ↳ Vorschau mit vorgemerktem Weg.
+        Check(queued!=""&&v.GoMeet(3) is {Ok:false} second&&second.Message==queued&&v.Player.Jobs.Count==1,$"Zweites Hingehen wie die Vorschau: {queued}");  // ↳ Derselbe Weg ist schon vorgemerkt.
         for(int i=0;v.Busy;i++){Check(i<20000,"Weg zur Person endet nicht");v.Advance(.2/Valley.ClockRate);}  // ↳ Die Hoffigur geht den Weg.
         Check(v.MeetBlock(3)=="","Hingehen trifft die Person am Morgen");  // ↳ Der Treffpunkt folgt dem Tagesplan bei Ankunft.
         string business=Business(v);  // ↳ Geschäftswerte vor dem Plaudern.
@@ -156,13 +160,15 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Check(v.ChatPartner(v.Player)==null,"Geste endet");  // ↳ Danach geht jeder seiner Wege.
 
         // Hingehen zu verschiedenen Tageszeiten: Der Treffpunkt folgt dem Tagesplan bei Ankunft, nachts kein vergeblicher Weg.
-        int tries=0,met=0,night=0;  // ↳ Wege, Treffer und abgelehnte Nachtwege.
+        int tries=0,met=0,night=0,previews=0;  // ↳ Wege, Treffer, abgelehnte Nachtwege und verglichene Vorschauen.
         foreach(uint seed in new uint[]{263,1}){  // ↳ Zwei Welten.
             foreach(int start in new[]{0,120,330,480,600,900}){  // ↳ Vom Morgen bis in die Nacht.
                 for(int id=2;id<=5;id++){  // ↳ Alle vier Haushalte.
                     var walk=Valley.Create(seed);walk.Advance(start/Valley.ClockRate);  // ↳ Frischer Hof zur gewählten Zeit.
                     if(walk.MeetBlock(id)=="")continue;  // ↳ Schon nah genug.
+                    string preview=walk.MeetWalkBlock(id);  // ↳ Vorschau vor dem Klick.
                     var go=walk.GoMeet(id);  // ↳ Hingehen.
+                    Check(preview==(go.Ok?"":go.Message),$"Vorschau „{preview}“ statt „{go.Message}“");previews++;  // ↳ Die Sperre nennt genau die spätere Ablehnung.
                     if(!go.Ok){Check(go.Message.StartsWith("Bis du dort bist, schläft ",StringComparison.Ordinal)&&walk.F.Minutes>=1200,$"Welt {seed} · {walk.F.Minutes} · {go.Message}");night++;continue;}  // ↳ Nur nachts abgelehnt.
                     for(int i=0;walk.Busy;i++){Check(i<20000,"Weg endet nicht");walk.Advance(.2/Valley.ClockRate);}  // ↳ Die Hoffigur geht den Weg.
                     tries++;if(walk.MeetBlock(id)=="")met++;  // ↳ Zählt die Treffer.
@@ -170,6 +176,14 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             }  // ↳ Ende der Tageszeiten
         }  // ↳ Ende der Welten
         Check(tries>=30&&met*10>=tries*9&&night>0,$"Hingehen trifft nur {met} von {tries}");  // ↳ Mindestens neun von zehn Wegen treffen beim ersten Versuch.
+        // Ein laufender Besuch sperrt den Gehauftrag. Die Vorschau nennt den Grund, ohne den Besuch zu stören.
+        var busy=Valley.Create(263);busy.Advance(120/Valley.ClockRate);  // ↳ Vormittag, alle Haushalte sind wach.
+        var lawn=Enumerable.Range(-12,25).SelectMany(dx=>Enumerable.Range(-12,25).Select(dz=>new Cell(busy.Home.Door.X+dx,busy.Home.Door.Z+dz)))  // ↳ Felder um die Haustür.
+            .First(c=>busy.CanTend("mow",c).Ok);  // ↳ Erste Wiese, die sich mähen lässt.
+        Check(busy.MeetBlock(3)!=""&&busy.Order("mow",lawn).Ok,"Mähen vor dem Hingehen");  // ↳ Ein eigener Arbeitsgang ist vorgemerkt.
+        var mowing=ValleyStore.Encode(busy);string held=busy.MeetWalkBlock(3);  // ↳ Stand und Vorschau während des Besuchs.
+        Check(held!=""&&ValleyStore.Encode(busy).SequenceEqual(mowing)&&busy.GoMeet(3) is {Ok:false} declined&&declined.Message==held&&busy.Player.Jobs.Count==1,  // ↳ Gleicher Grund, Mähen bleibt.
+            $"Vorschau während des Mähens: {held}");previews++;  // ↳ Nennt den Grund.
 
         // Lokales Modell: Es wählt eine erlaubte Zeile, die Punkte bleiben gleich. Eine erfundene Zeile fällt auf die Kernregel zurück.
         Sleep(v);Meet(v,3);  // ↳ Neuer Tag, neue Begegnung.
@@ -310,7 +324,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Check(FarmFixtures.Reload(Valley.Create(9)).S.Friends==null,"Hof ohne Freundschaft lädt ohne Speicherteil");  // ↳ Ältere Höfe bleiben unverändert.
         var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
-            $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
+            $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt, Vorschau gleich der Antwort in {previews} Fällen, beim Mähen „{held}“ · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked}, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
             $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten · "+  // ↳ Feste und Talbote.

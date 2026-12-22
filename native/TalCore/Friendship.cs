@@ -198,12 +198,29 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     public Result GoMeet(int id){  // ↳ Schickt die Hoffigur zur Person
         if(id is <2 or >5||id>=S.People.Count)return No("Wähle eine Person aus dem Dorf.");  // ↳ Nur die vier Dorfhaushalte
         if(MeetBlock(id)=="")return Yes($"{Who(id)} steht schon bei dir.");  // ↳ Kein Weg nötig
-        var a=S.People[id];var goal=MeetingPoint(id);  // ↳ Person und Treffpunkt bei Ankunft
-        if(goal==Residence(id).Door&&!AwakeAt(a,F.Minutes+WalkMinutes(goal)))  // ↳ Zu Hause zählt das Licht bei Ankunft
-            return No($"Bis du dort bist, schläft {a.Name}. Morgen bist du an der Haustür wieder willkommen.");  // ↳ Kein vergeblicher Weg in der Nacht
+        var goal=MeetingPoint(id);  // ↳ Treffpunkt bei Ankunft
+        if(MeetAsleep(id,goal) is {} asleep)return No(asleep);  // ↳ Kein vergeblicher Weg in der Nacht
         var walk=Order("walk",goal);  // ↳ Gewöhnlicher Gehauftrag über den vorhandenen Weg
         return walk.Ok?Yes($"Unterwegs zu {Who(id)}"):walk;  // ↳ Meldet Weg oder Sperrgrund
     }  // ↳ Ende von GoMeet
+    // Zu Hause zählt das Licht bei Ankunft. GoMeet und die Vorschau nennen denselben Grund.
+    string? MeetAsleep(int id,Cell goal){  // ↳ Grund gegen einen Weg zu einer schlafenden Person, sonst null.
+        var a=S.People[id];  // ↳ Die gewählte Person.
+        return goal==Residence(id).Door&&!AwakeAt(a,F.Minutes+WalkMinutes(goal))?  // ↳ Wach bei Ankunft an der Haustür?
+            $"Bis du dort bist, schläft {a.Name}. Morgen bist du an der Haustür wieder willkommen.":null;  // ↳ Wortgleich mit der bisherigen Ablehnung.
+    }  // ↳ Ende von MeetAsleep
+    // Vorschau für „Hingehen“ ohne Wirkung: derselbe Grund, mit dem GoMeet ablehnen würde, leer, wenn der Weg beginnen
+    // kann oder die Person schon bei der Hoffigur steht. So sperren Fenster und Personenkarte vor dem Klick (BP-058.01).
+    public string MeetWalkBlock(int id){  // ↳ Grund gegen „Hingehen“ oder leer.
+        if(id is <2 or >5||id>=S.People.Count)return "Wähle eine Person aus dem Dorf.";  // ↳ Nur die vier Dorfhaushalte.
+        if(MeetBlock(id)=="")return "";  // ↳ Schon beisammen, kein Weg nötig.
+        var goal=MeetingPoint(id);  // ↳ Derselbe Treffpunkt wie bei GoMeet.
+        if(MeetAsleep(id,goal) is {} asleep)return asleep;  // ↳ Schlaf bei Ankunft.
+        List<TaskOrder> draft=[..Player.Jobs];  // ↳ Kopie der Arbeitsliste, die eigene bleibt unberührt.
+        var walk=StageTask(draft,"walk",goal,"",0,100,null);  // ↳ Dieselben Prüfungen wie der Gehauftrag, etwa ein laufender Besuch.
+        if(!walk.Ok)return walk.Message;  // ↳ Grund des Gehauftrags.
+        return Map.Find(Player.Next??Player.At,draft[^1].Goal)==null?"Kein Zugang zu diesem Ziel.":"";  // ↳ Den Weg prüft der Gehauftrag nur in der eigenen Liste, hier eigens.
+    }  // ↳ Ende von MeetWalkBlock
 
     // Gesprächszeilen aus dem tatsächlichen Spielstand. Das lokale Modell darf nur unter diesen Zeilen wählen.
     public IReadOnlyList<ChatLine> ChatLines(int id){  // ↳ Alle heute erlaubten Zeilen einer Person

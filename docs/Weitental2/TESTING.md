@@ -1,5 +1,22 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Hingehen nennt den Grund schon beim Zeigen
+
+[Spielcode a2715e8e1230](https://github.com/themakina/Bloom-Prosper/commit/a2715e8e12300094b6e25320965ba914ca8a2f26eafbea0c3f95d2a82d3f424c) · [Prüfstand d7fd2912d76a](https://github.com/themakina/Bloom-Prosper/commit/d7fd2912d76a6eb92afc754c32f8fee934467209583ae1c93d6e9371bd32be63) · [Vollständiger Prüflauf unter Linux](Tests31/Hingehen-Vorschau-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hingehen-Vorschau-Linux.txt 'Freunde im Dorf: Hingehen nennt Schlaf bei Ankunft und abgelehnte Gehaufträge schon beim Zeigen in Fenster und Personenkarte (BP-058.01) unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt von BP-058.01: Im Fenster „Freunde im Dorf“ war **Hingehen** nur gesperrt, wenn die Person schon bei der Hoffigur stand oder die Figur unterwegs war. Schlief die Person bei Ankunft schon oder lehnte der Gehauftrag ab, etwa während einer anderen Arbeit, meldete erst der Klick den Grund in der Statuszeile. Jetzt prüft `Valley.MeetWalkBlock` dasselbe ohne Wirkung, und Fenster wie Personenkarte sperren **Hingehen** vorher mit diesem Grund.
+
+- **Kern.** `OK FREUNDSCHAFT` (`Tal.Tests --freundschaft`) vergleicht die Vorschau in 49 Fällen mit der Antwort von `GoMeet`: frei vor dem ersten Weg ohne Änderung am Spielstand, „Schon vorgemerkt.“ beim zweiten Weg, 6 Nachtwege mit „Bis du dort bist, schläft …“ in zwei Welten zu sechs Tageszeiten und während des Mähens „Erst den aktuellen Besuch abschließen.“, ohne dass das Mähen verschwindet. Die Trefferquote von **Hingehen** bleibt bei 40 von 42 Wegen.
+- **Client.** `OK FREUNDE IM DORF` (`--tal-check --tal-freunde`) merkt Mähen vor und findet **Hingehen** im Seitenfenster und auf der Personenkarte gesperrt, beim Zeigen mit genau dem Grund des Kerns (2 Stellen). Nach dem Abbrechen ist **Hingehen** wieder frei.
+- **Gegenproben.** Ohne die Prüfung des Gehauftrags in `MeetWalkBlock` scheitert die Kernprobe an „Zweites Hingehen wie die Vorschau“, weil die Vorschau frei meldet, während `GoMeet` „Schon vorgemerkt.“ antwortet. Ohne `FriendWalkBlock` am Knopf scheitert die Clientprobe an „Hingehen während des Mähens gesperrt mit „Erst den aktuellen Besuch abschließen.““, weil das Fenster nur den allgemeinen Hinweis zum Hingehen zeigt.
+- **Übrige Prüfzeilen.** Der Lauf hat 1354 OK-Zeilen wie [Gamepad in der Hofansicht](#gamepad-in-der-hofansicht) mit 1354. Neu ist keine Zeile, `OK FREUNDSCHAFT` und `OK FREUNDE IM DORF` sind erweitert, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Fenster ohne überlappende Zeilen und Verweise mit Pfeil
 
 [Spielcode e81afec26893](https://github.com/themakina/Bloom-Prosper/commit/e81afec26893206454f64f73a2b5c2675dd5829277915942fdfcce40d3becf3e) · [Prüfstand d289fe73357b](https://github.com/themakina/Bloom-Prosper/commit/d289fe73357b276820ef8fa0fc41de8cd3a800be56432e3dd837e17dd7a63af8) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik-Linux.txt)
