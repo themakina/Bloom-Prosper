@@ -1,5 +1,31 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Speichern am Dorftermin und Dauerlauf mit Dorfleben
+
+[Spielcode d5acfaf88e43](https://github.com/themakina/Bloom-Prosper/commit/d5acfaf88e437be7701b77871fce77a5ab711e542488eda7136da530d3f90556) · [Prüfstand e2a8baafbe97](https://github.com/themakina/Bloom-Prosper/commit/e2a8baafbe976ea73efb2e5ba2870c6e61321d0c1f63d401cf478c9192653b61) · [Vollständiger Prüflauf unter Linux](Tests31/Festplatz-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Festplatz-Linux.txt 'Festplätze am Dorftermin je Haushalt fest vergeben und beim Speichern anerkannt, Dauerlauf mit neuen Höfen wie im Spiel, reihum mit KI und älterem Dorfplan, auf main mit der Sammellandung 9 unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Windows und die persönliche Abnahme stehen aus.
+
+**Speichern während eines Dorftermins.** An einem Termin im [Dorfkalender](#feste-markttag-und-wanderhändler-im-dorf) gehen die Haushalte zu Plätzen vor dem Gasthof oder dem Fachmarkt. Lag ein solcher Platz auf Rasen statt auf einem Gemeindeweg, lehnte das Speichern den Hof mit „Ungültiger Tal-Spielstand (Besuchsziel)“ ab. Außerdem vergab das Spiel die Plätze in der Reihenfolge der Anfragen und merkte sie nur im Speicher. Nach dem Laden konnte ein Haushalt zuerst fragen und den Platz eines Nachbarn bekommen, dann lief der geladene Hof anders weiter. Jetzt vergibt der Kern die Plätze aller vier Haushalte je Tag in fester Reihenfolge, und die Ladeprüfung erkennt die Plätze an, die der heutige Termin dem Haushalt anbietet. Die Probe `--dorfleben` speichert, während ein Haushalt zu einem Platz auf dem Rasen geht, lädt und spielt beide Höfe eine Spielstunde Minute für Minute gleich weiter. Ohne die Korrektur scheitert sie mit „Besuchsziel“.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dorfleben
+```
+
+**Dauerlauf mit Dorfleben.** Bisher legte der [Dauerlauf](#dauerlauf-über-mehrere-spieljahre-und-spielstände-aus-1300) jeden Hof auf dem älteren Dorfplan ohne Dorfleben an. Jetzt beginnt er wie das Spiel mit Dorfkalender, Festen, Markttag, Wanderhändler und der Börse der Nachbarhöfe. Im Mehrhoflauf folgen reihum ein Hof, auf dem die KI-Module Wirtschaft, Welt und Dorfleben selbst entscheiden, und einer auf dem älteren Dorfplan. Die Kurzform im vollen Kernlauf spielt ein Jahr auf einem neuen Hof. Vor der Korrektur ließ sich Hof 1234 am Tag 24 und Hof 777 mit KI am Tag 163 nicht speichern, Hof 4242 mit KI lief nach dem Laden am Tag 217 anders weiter. Mit der Korrektur blieben diese drei und zehn weitere Höfe ohne Befund der Klassen P0 bis P2, zusammen 72 Spieljahre mit 3.819 Speicherständen, darunter ein Hof über zehn Jahre und drei Höfe mit 20 Zufallsgriffen je Tag.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 31337 3 8
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 2026 3 12
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 9001 3 20
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 10 555 1 8
+```
+
 ## Sammellandung 8 mit Weltmarkt, KI-Spielleitung, Dauerlauf, Ego-Ansicht und Kohlpause
 
 [Spielcode 8876bc23c58d](https://github.com/themakina/Bloom-Prosper/commit/8876bc23c58db5fe754cc9af94c50f379ced6f438834bd560a783cbe1f0cbbb2) · [Prüfstand 220fc68dbbfc](https://github.com/themakina/Bloom-Prosper/commit/220fc68dbbfca496338fae2506d001d03c959226db8b832cbde724414971ba53) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung8-Linux.txt)
@@ -486,7 +512,7 @@ Der Lauf hat 1265 OK-Zeilen, 28 mehr als die [Sammellandung 2 mit Obstbäumen, S
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freigabestaende
 ```
 
-**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet einen Hof mit 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln, Lieferverträge, Steuerpflicht und ein Kreditprofil dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Zum Ausbau gehört ein Bienenstand mit Volk, Durchsicht, Fütterung, Honigernte und Kerzen. Wie im Spiel laufen die Talgeschichte und die Hofpost von Anfang an mit ([Dauerlauf wie im Spiel](#dauerlauf-wie-im-spiel-und-hohe-seitenfenster-über-der-werkzeugleiste)). Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
+**Ein Spieljahr am Stück.** Der [Dauerlauf](../../native/TalTests/LogicYears.cs) gründet wie das Spiel einen Hof mit Dorfleben und 32 € und spielt nur über die gewöhnlichen Befehle: Beete anlegen, säen, gießen, jäten, düngen und ernten, verkaufen, einkochen, Stall, Teich und Bäume versorgen, Parzellen kaufen, Häuser und Anlagen bauen, Aushilfe und Teilzeitkraft einstellen und Schichten buchen. Ab dem zweiten Jahr kommen Ernteversicherung, Betriebsregeln, Lieferverträge, Steuerpflicht und ein Kreditprofil dazu, an jedem Tag Zufallsgriffe aus der Logikprüfung. Zum Ausbau gehört ein Bienenstand mit Volk, Durchsicht, Fütterung, Honigernte und Kerzen. Wie im Spiel laufen die Talgeschichte und die Hofpost von Anfang an mit ([Dauerlauf wie im Spiel](#dauerlauf-wie-im-spiel-und-hohe-seitenfenster-über-der-werkzeugleiste)). Nach jedem Teil des Tages gelten die Integritätsregeln für Ware, Dienste und Reservierungen, jeden Abend stimmt die Kasse mit den Buchungen. Einmal am Tag speichert der Lauf, lädt, vergleicht beide Kopien und spielt sie gleich weiter, jeden fünften Tag geht es mit der geladenen Kopie weiter. Ein Hof ohne Saat, Ware und Geld gilt als Sackgasse. Der volle Kernlauf spielt ein Jahr mit Startwert 1 und meldet `OK DAUERLAUF`.
 
 ```bash
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf-kurz
