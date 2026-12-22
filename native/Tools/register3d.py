@@ -2105,3 +2105,6 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))  # ↳ Ruft write auf.
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))  # ↳ Gibt len(main),'Themen,',linked,'Quellverknüpfungen,'… aus.
 
+# Abendsonne im Gegenlicht: Goldton, Abenddunst und Belichtung bis zum Untergang (BP-103.06, BP-103.03).
+LOG.update(Lichtspiel="Abendsonne-Linux")  # ↳ Goldlicht, Dachhaut und Abendsonne aus der Grafikprobe des Einzelnachweises.
+EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
