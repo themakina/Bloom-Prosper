@@ -13,9 +13,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string Cash(decimal x)=>Euro.Show(x,true);  // ↳ Cash liefert Euro.Show(x,true)
     string asking="";  // ↳ Initialisiert asking mit ""
     (Valley valley,int id,string item,int q)? askFor;  // ↳ Legt askFor vom Typ (Valley valley,int id,string item,int q)? an
-    void Modal(float x,float y,float w,float h,string section,string title,bool close=true){  // ↳ Definiert die Aktion Modal
+    void Modal(float x,float y,float w,float h,string section,string title,bool close=true,float sectionWidth=0){  // ↳ Rahmen, Ortszeile, Titel, Schließen und Trennlinie eines großen Fensters.
         Card(x,y,w,h,Milk,22);  // ↳ Ruft Card auf
-        T(section.ToUpperInvariant(),x+30,y+32,w-110,15,Green);  // ↳ Ruft T auf
+        T(section.ToUpperInvariant(),x+30,y+32,sectionWidth>0?sectionWidth:w-110,15,Green);  // ↳ Ortszeile, bei Reitern in derselben Höhe nur bis vor den ersten Reiter, sie wird dann kleiner statt hineinzulaufen.
         T(title,x+30,y+72,w-115,33,Ink,false,true);  // ↳ Ruft T auf
         if(close)Button(x+w-76,y+26,48,46,"×",()=>App.Open(""),size:25);  // ↳ Bietet „×“ als Aktion an, falls close
         DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);  // ↳ Ruft DrawLine auf

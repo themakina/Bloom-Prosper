@@ -365,6 +365,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Hilfe für drehbare Objekte.
         return (info.Steps,info.Risk);  // ↳ Liefert (info.Steps,info.Risk)
     }  // ↳ Ende von GuideSheet
+    // Felder der Anleitung im Hilfefenster: „So geht’s“ hat Platz für fünf Zeilen bis zur nächsten Überschrift, „Folgen und
+    // Alternativen“ für vier bis zur Zeile mit dem Hofrat. Die Hilfeprobe misst jede Anleitung aus Wegweiser.psv daran (BP-105.04).
+    internal const int HelpTextWidth=699,HelpTextSize=18,HelpStepRows=5,HelpRiskRows=4;  // ↳ Breite, Schriftgrad und Zeilen der beiden Felder.
+    internal int HelpRows(string text)=>Rows(text,HelpTextWidth,HelpTextSize,true).Count;  // ↳ Zeilen eines Absatzes im gemeinsamen Umbruch.
     void GuideArticle(Opportunity e,GuidanceOptions h){  // ↳ Definiert die Aktion GuideArticle
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
         bool closet=Dressing(e.Key);  // ↳ Das F2-Thema in der geöffneten Garderobe präzisieren
@@ -389,9 +393,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(e.Detail,185,313,699,Ink,18,24);  // ↳ Ruft Hint auf
         T("SO GEHT’S",185,410,699,16,Green);  // ↳ Zeichnet den Text „SO GEHT’S“
         var help=ToolHelp(e.Key);  // ↳ Ermittelt help für GuideArticle.
-        Hint(help.Steps,185,446,699,Ink,18,23);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        Hint(help.Steps,185,446,HelpTextWidth,Ink,HelpTextSize,23);  // ↳ Zeigt die Schritte, höchstens fünf Zeilen.
         T("FOLGEN UND ALTERNATIVEN",185,558,699,16,Green);  // ↳ Zeichnet den Text „FOLGEN UND ALTERNATIVEN“
-        Hint(help.Risk,185,594,699,Ink,18,23);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        Hint(help.Risk,185,594,HelpTextWidth,Ink,HelpTextSize,23);  // ↳ Zeigt Folgen und Alternativen, höchstens vier Zeilen über der Zeile mit dem Hofrat.
         var a=Advice();  // ↳ Initialisiert a mit Advice()
         Box(928,206,488,466,Pine,18);  // ↳ Ruft Box auf
         T("DEIN HOF     ·     "+Euro.Show(F.Money),954,241,436,16,Mint);  // ↳ Ruft T auf

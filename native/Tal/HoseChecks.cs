@@ -35,8 +35,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Schlauchwagen
         Must(Ui.HasAction("Zum Brunnen")&&Ui.HasAction($"Schlauch Beet {beds[0].Id}")&&Ui.HasAction($"Schlauch Beet {beds[3].Id}")&&  // ↳ Erste Seite mit vier Zeilen.
             !Ui.HasAction($"Schlauch Beet {beds[4].Id}")&&Ui.HasAction("Schlauch weitere Beete")&&Ui.Locked("Schlauch vorige Beete"),"Erste Seite der Liste");  // ↳ Weiterblättern möglich, zurück nicht.
         Must(Ui.HasAction("Schlauchwagen kaufen")&&Ui.RoleOf("Schlauchwagen kaufen")==FaceRole.Primary,"Kauf angeboten");  // ↳ Die Hauptschaltfläche ist frei.
-        foreach(var bed in beds)Fits(Hud.HoseReach(bed),15,125,"Schlauchweg");  // ↳ Jede Länge passt in ihre Spalte.
-        Fits("99,9 m · zu weit",15,125,"Längster Schlauchweg");  // ↳ Auch drei Stellen passen.
+        foreach(var bed in beds){Fits(Hud.HoseReach(bed),15,Hud.HoseReachWidth,"Schlauchweg");Fits(bed.Name,16,Hud.HoseNameWidth,"Beetname");}  // ↳ Länge und Name passen in ihre Spalten der Listenzeile.
+        Fits("99,9 m · zu weit",15,Hud.HoseReachWidth,"Längster Schlauchweg");  // ↳ Auch drei Stellen passen.
+        Must(Ui.HoseNoteRows is >0 and <=4,$"Erklärung vor dem Kauf in höchstens vier Zeilen · {Ui.HoseNoteRows}");  // ↳ Sie endet über dem Kopf der Liste und den Blättertasten.
         Fits("Noch kein Schlauchwagen",24,347,"Zustand",true);Fits($"{HoseCart.Length} m Schlauch am Brunnen",24,347,"Zustand",true);Fits("Heute eingefroren",24,347,"Zustand",true);  // ↳ Alle Zustände.
         Fits($"Wagen mit {HoseCart.Length} m Schlauch   ·   {Euro.Show(HoseCart.Price)}",15,347,"Preis");  // ↳ Länge und Preis.
         Fits($"9999 × am Beet gefüllt   ·   {Hud.HoseSaved(99999)} Weg gespart",15,347,"Nutzen");  // ↳ Größte Zähler.
@@ -65,6 +66,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Schlauchwagen
             V.F.Log.Expense["Ausrüstung"]==kit+HoseCart.Price&&Note.StartsWith("Schlauchwagen am Brunnen",StringComparison.Ordinal),"Kauf über das Fenster · "+Note);  // ↳ Hauptbuch und Meldung.
         Must(!Ui.HasAction("Schlauchwagen kaufen")&&!Ui.Locked("Schlauchwagen kaufen")&&V.HoseBeds().Count(b=>b.Reached)==within&&V.HosedBed(near.Id)&&!V.HosedBed(far.Id),  // ↳ Kein zweiter Kauf, Reichweite wie angekündigt.
             "Fenster mit Wagen");  // ↳ Die Liste gilt jetzt.
+        Must(Ui.HoseNoteRows is >0 and <=4,$"Erklärung mit Wagen in höchstens vier Zeilen · {Ui.HoseNoteRows}");  // ↳ Auch nach dem Kauf frei über der Liste.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit Wagen.
 
         // Gießen mit leerer Kanne: Am nahen Beet füllt die Figur die Kanne aus dem Schlauch, das ferne gießt sie über den Brunnen.
@@ -102,7 +104,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Schlauchwagen
         Inspect(V.Well.Id,false);yield return 0;yield return 0;  // ↳ Die Brunnenkarte am Frosttag.
         Must(Ui.HasAction("Schlauchwagen"),"Verweis am Frosttag");  // ↳ Der Weg bleibt offen.
         Hit("Schlauchwagen");yield return 0;yield return 0;  // ↳ Das Fenster am Frosttag.
-        Must(Panel=="hose"&&!Ui.HasAction("Schlauchwagen kaufen"),"Fenster am Frosttag");  // ↳ Kein Kauf, nur Zustand und Liste.
+        Must(Panel=="hose"&&!Ui.HasAction("Schlauchwagen kaufen")&&Ui.HoseNoteRows is >0 and <=4,$"Fenster am Frosttag · {Ui.HoseNoteRows} Zeilen Erklärung");  // ↳ Kein Kauf, nur Zustand und Liste, die Erklärung endet über der Liste.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster am Frosttag.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.

@@ -93,12 +93,14 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
             advice:"Die Kurse bewegen sich ab morgen früh.");  // ↳ Zeitpunkt der Wirkung.
         MarketLinks();  // ↳ Wege zu den Nachbarhöfen, zum Weltmarkt und zum Talboten.
     }  // ↳ Ende von MarketOff
-    // Unten drei Verweise nebeneinander: zu den Nachbarhöfen am Markt (BP-086.02), zum Weltmarkt (BP-066.12) und zurück zum Talboten.
-    void MarketLinks(){  // ↳ Rückwege.
-        float third=(Span-16)/3;  // ↳ Drei gleich breite Verweise mit Abstand.
-        LinkButton(Left,678,third,36,"Nachbarhöfe",()=>App.Open("rivals"),size:15,control:"Nachbarhöfe");  // ↳ Felder, Kassen und Lieferungen der Konkurrenz.
-        LinkButton(Left+third+8,678,third,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt im selben Fenster (BP-066.12).
-        LinkButton(Left+2*(third+8),678,third,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+    // Unten zwei Verweise nebeneinander, zu den Nachbarhöfen am Markt (BP-086.02) und zum Weltmarkt (BP-066.12). Oben im Kopf der Rückweg zum Talboten.
+    void MarketLinks(){  // ↳ Wege in andere Ansichten unten, der Rückweg oben im Kopf.
+        // Drei Verweise passen mit ihren Pfeilen nicht in eine Zeile. Der Rückweg steht deshalb wie vom Standard vorgesehen im Fensterkopf
+        // rechts neben dem Titel, die beiden Wege hinüber teilen sich unten die Breite wie bei den Nachbarhöfen (BP-105.04).
+        float back=LinkFit("Zum Talboten",15),half=(Span-8)/2;  // ↳ Breite des Rückwegs samt Pfeil, halbe Breite unten.
+        LinkButton(Left+Span-back,161,back,38,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht, rechtsbündig in der Titelzeile.
+        LinkButton(Left,678,half,36,"Nachbarhöfe",()=>App.Open("rivals"),size:15,control:"Nachbarhöfe");  // ↳ Felder, Kassen und Lieferungen der Konkurrenz.
+        LinkButton(Left+half+8,678,half,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt im selben Fenster (BP-066.12).
     }  // ↳ Ende von MarketLinks
     // Verlauf des Talindex als Linie über der Mittellinie 100.
     void MarketChart(IReadOnlyList<int> index,Rect2 box){  // ↳ Zeichnet höchstens 28 Punkte.

@@ -184,7 +184,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int tab=i;  // ↳ Initialisiert tab mit i
             TabButton(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);  // ↳ Ruft TabButton auf
         }  // ↳ Ende von Zählschleife
-        LinkButton(1243,96,138,42,"Zum Hofbuch",()=>OpenReview(0),size:17);  // ↳ Rückweg rechts neben den Reitern, mit Abstand zum Schließen.
+        LinkButton(1239,96,146,42,"Zum Hofbuch",()=>OpenReview(0),size:17);  // ↳ Rückweg rechts neben den Reitern, breit genug für den Rückpfeil, 16 Punkte vor dem Schließen (BP-105.04).
         Box(155,183,347,537,Pine,18);  // ↳ Ruft Box auf
         T("ANSEHEN",178,217,294,16,Sub);  // ↳ Zeichnet den Text „ANSEHEN“
         if(V.StoryOn)LinkButton(338,200,142,34,"Talgeschichte",()=>OpenStory(),dark:true,size:15,control:"Talgeschichte",advice:V.StoryLine());  // ↳ Weg zu Kapiteln und Anliegen, deren Erfüllung Ansehen bringt.

@@ -139,40 +139,48 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Trigger(870,244,"dry","Feuchte");Trigger(989,244,"seeds","Saatvorrat");Trigger(1108,244,"ripe","Ernte");Trigger(1227,244,"well","Brunnen");  // ↳ Ruft Trigger auf
         Trigger(870,294,"store","Lager");Trigger(989,294,"cash","Kasse");Trigger(1108,294,"absent","Ausfall");Trigger(1227,294,"deal","Vertrag");  // ↳ Ruft Trigger auf
         Trigger(870,344,"frost","Frost");  // ↳ Ruft Trigger auf
-        Hint(RuleNote(ruleTrigger),870,412,467,Fade,15,21);  // ↳ Ruft Hint auf
+        // Braucht eine Erklärung eine dritte Zeile, etwa bei Frost oder beim Lager mit Vorschlag, rücken die Zeilen darunter um eine
+        // Zeile nach unten. Vorher lief die dritte Zeile in die Minustaste der Grenze oder in „Regel anlegen“ (BP-105.04).
+        string note=RuleNote(ruleTrigger);  // ↳ Erklärung des gewählten Auslösers.
+        float dy=Math.Max(0,Rows(note,467,15,true).Count-2)*21;  // ↳ Jede Zeile über zwei schiebt um einen Zeilenabstand.
+        Hint(note,870,412,467,Fade,15,21);  // ↳ Zeigt die Erklärung unter den Auslösern.
         var (min,max)=RuleBook.Range(ruleTrigger);  // ↳ Setzt var (min,max) auf RuleBook.Range(ruleTrigger)
         ruleLimit=Math.Clamp(ruleLimit,min,max);  // ↳ Setzt ruleLimit auf den begrenzten Wert aus (ruleLimit,min,max)
-        T("Grenze",870,472,150,17,Ink);  // ↳ Zeichnet den Text „Grenze“
-        Button(1030,450,44,44,"−",()=>ruleLimit=Math.Max(min,ruleLimit-RuleStep(ruleTrigger)),  // ↳ Bietet „−“ als Aktion an
+        T("Grenze",870,472+dy,150,17,Ink);  // ↳ Zeichnet den Text „Grenze“
+        Button(1030,450+dy,44,44,"−",()=>ruleLimit=Math.Max(min,ruleLimit-RuleStep(ruleTrigger)),  // ↳ Bietet „−“ als Aktion an
             blocked:ruleLimit>min?null:"Kleiner geht die Grenze nicht.",size:20,control:"Regel Grenze kleiner");  // ↳ Übergibt ruleLimit>min?null:"Kleiner geht die…
-        T(RuleValue(ruleTrigger,ruleLimit),1080,472,180,19,Ink,true);  // ↳ Ruft T auf
-        Button(1266,450,44,44,"+",()=>ruleLimit=Math.Min(max,ruleLimit+RuleStep(ruleTrigger)),  // ↳ Bietet „+“ als Aktion an
+        T(RuleValue(ruleTrigger,ruleLimit),1080,472+dy,180,19,Ink,true);  // ↳ Ruft T auf
+        Button(1266,450+dy,44,44,"+",()=>ruleLimit=Math.Min(max,ruleLimit+RuleStep(ruleTrigger)),  // ↳ Bietet „+“ als Aktion an
             blocked:ruleLimit<max?null:"Größer geht die Grenze nicht.",size:20,control:"Regel Grenze größer");  // ↳ Übergibt ruleLimit<max?null:"Größer geht die Grenze…
-        T("Je Tag höchstens",870,524,150,17,Ink);  // ↳ Zeichnet den Text „Je Tag höchstens“
-        Button(1030,502,44,44,"−",()=>ruleDaily=Math.Max(1,ruleDaily-1),blocked:ruleDaily>1?null:"Mindestens eine Meldung am Tag.",size:20,control:"Regel Tag weniger");  // ↳ Bietet „−“ als Aktion an
-        T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,524,180,19,Ink,true);  // ↳ Ruft T auf
-        Button(1266,502,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");  // ↳ Bietet „+“ als Aktion an
+        T("Je Tag höchstens",870,524+dy,150,17,Ink);  // ↳ Zeichnet den Text „Je Tag höchstens“
+        Button(1030,502+dy,44,44,"−",()=>ruleDaily=Math.Max(1,ruleDaily-1),blocked:ruleDaily>1?null:"Mindestens eine Meldung am Tag.",size:20,control:"Regel Tag weniger");  // ↳ Bietet „−“ als Aktion an
+        T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,524+dy,180,19,Ink,true);  // ↳ Ruft T auf
+        Button(1266,502+dy,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");  // ↳ Bietet „+“ als Aktion an
 
         // Arbeitsweise. Kasse und Vertrag melden nur, das Lager schlägt nur vor.
         string? none=RuleBook.ActionOf(ruleTrigger)==null?"Für diesen Auslöser gibt es noch keine Handlung. Die Regel meldet sich nur.":null;  // ↳ Initialisiert none mit je nach RuleBook.ActionOf… entweder "Für diesen… oder null
         string? self=none??(RuleBook.AskOnly(ruleTrigger)?AskOnlyNote:null);  // ↳ Initialisiert self mit none oder ersatzweise (RuleBook.AskOnly…
         if(none!=null)ruleMode=null;  // ↳ Setzt ruleMode auf null, falls none!=null
         else if(self!=null&&ruleMode=="auto")ruleMode="ask";  // ↳ Sonst gilt die Bedingung self!=null&&ruleMode=="auto"
-        ChoiceButton(870,556,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");  // ↳ Ruft ChoiceButton auf
-        ChoiceButton(1028,556,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");  // ↳ Ruft ChoiceButton auf
-        ChoiceButton(1186,556,150,44,"Selbst",()=>ruleMode="auto",self,ruleMode=="auto",size:17,control:"Regel Selbst");  // ↳ Ruft ChoiceButton auf
+        ChoiceButton(870,556+dy,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");  // ↳ Ruft ChoiceButton auf
+        ChoiceButton(1028,556+dy,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");  // ↳ Ruft ChoiceButton auf
+        ChoiceButton(1186,556+dy,150,44,"Selbst",()=>ruleMode="auto",self,ruleMode=="auto",size:17,control:"Regel Selbst");  // ↳ Ruft ChoiceButton auf
         bool paid=ruleMode=="auto"&&RuleBook.Paid(ruleTrigger);  // ↳ Initialisiert paid mit ruleMode=="auto"&&RuleBook.Paid…
         if(paid){  // ↳ Führt den Zweig aus, wenn paid
-            T("Kosten je Tag",870,632,150,17,Ink);  // ↳ Zeichnet den Text „Kosten je Tag“
-            Button(1030,610,44,44,"−",()=>ruleBudget=Math.Max(0,ruleBudget-5),blocked:ruleBudget>0?null:"Kleiner geht das Kostenlimit nicht.",size:20,control:"Regel Kosten kleiner");  // ↳ Bietet „−“ als Aktion an
-            T($"bis {ruleBudget} €",1080,632,180,19,Ink,true);  // ↳ Ruft T auf
-            Button(1266,610,44,44,"+",()=>ruleBudget=Math.Min(RuleBook.MaxBudget,ruleBudget+5),  // ↳ Bietet „+“ als Aktion an
+            T("Kosten je Tag",870,632+dy,150,17,Ink);  // ↳ Zeichnet den Text „Kosten je Tag“
+            Button(1030,610+dy,44,44,"−",()=>ruleBudget=Math.Max(0,ruleBudget-5),blocked:ruleBudget>0?null:"Kleiner geht das Kostenlimit nicht.",size:20,control:"Regel Kosten kleiner");  // ↳ Bietet „−“ als Aktion an
+            T($"bis {ruleBudget} €",1080,632+dy,180,19,Ink,true);  // ↳ Ruft T auf
+            Button(1266,610+dy,44,44,"+",()=>ruleBudget=Math.Min(RuleBook.MaxBudget,ruleBudget+5),  // ↳ Bietet „+“ als Aktion an
                 blocked:ruleBudget<RuleBook.MaxBudget?null:"Höher geht das Kostenlimit nicht.",size:20,control:"Regel Kosten größer");  // ↳ Übergibt ruleBudget<RuleBook.MaxBudget?null:"Höher…
         }  // ↳ Ende von Bedingung paid
-        else Hint(ModeNote(ruleTrigger,ruleMode),870,624,467,Fade,15,21);  // ↳ Führt den Alternativzweig aus
+        else{  // ↳ Ohne Kostenlimit erklärt ein Satz die Arbeitsweise.
+            string mode=ModeNote(ruleTrigger,ruleMode);  // ↳ Erklärung der gewählten Arbeitsweise.
+            Hint(mode,870,624+dy,467,Fade,15,21);  // ↳ Zeigt die Erklärung unter der Arbeitsweise.
+            dy+=Math.Max(0,Rows(mode,467,15,true).Count-2)*21;  // ↳ Eine dritte Zeile, etwa beim Lager mit Vorschlag, schiebt „Regel anlegen“ nach unten.
+        }  // ↳ Ende der Erklärung zur Arbeitsweise.
         string? why=rules.Count>=RuleBook.MaxRules?$"Der Hof führt höchstens {RuleBook.MaxRules} Regeln.":  // ↳ Initialisiert why mit je nach rules.Count>=RuleBook… entweder $"Der Hof führt… oder rules.Any(r=>r…
             rules.Any(r=>r.Trigger==ruleTrigger&&r.Limit==ruleLimit)?"Diese Regel gibt es schon.":null;  // ↳ Ruft rules.Any auf
-        Button(870,670,440,46,"Regel anlegen",()=>App.Act(V.AddRule(ruleTrigger,ruleLimit,ruleDaily,ruleMode,paid?ruleBudget:0),true),why,true,size:18,control:"Regel anlegen",  // ↳ Bietet „Regel anlegen“ als Aktion an
+        Button(870,670+dy,440,46,"Regel anlegen",()=>App.Act(V.AddRule(ruleTrigger,ruleLimit,ruleDaily,ruleMode,paid?ruleBudget:0),true),why,true,size:18,control:"Regel anlegen",  // ↳ Bietet „Regel anlegen“ als Aktion an
             advice:ruleMode==null?"Die Regel prüft zu jeder vollen Stunde und meldet sich in der Hofpost.":  // ↳ Übergibt ruleMode==null?"Die Regel prüft zu jeder…
                 "Die Regel prüft zu jeder vollen Stunde. Was sie tut, steht im Verlauf.");  // ↳ Ergänzt die Argumente von Button
     }  // ↳ Ende von NewRulePane

@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Fenster ohne überlappende Zeilen und Verweise mit Pfeil
+
+[Spielcode e81afec26893](https://github.com/themakina/Bloom-Prosper/commit/e81afec26893206454f64f73a2b5c2675dd5829277915942fdfcce40d3becf3e) · [Prüfstand d289fe73357b](https://github.com/themakina/Bloom-Prosper/commit/d289fe73357b276820ef8fa0fc41de8cd3a800be56432e3dd837e17dd7a63af8) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik-Linux.txt 'Fenster ohne überlappende Zeilen und Verweise mit Pfeil: Regelprüfung mit Text in Fläche, Text über Text und Verweis ohne Pfeil, Hilfeprobe misst alle Anleitungen (BP-105.04, BP-105.05)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Beim Durchspielen liefen in mehreren Fenstern Zeilen in Schaltflächen oder in andere Zeilen, und Verweise verloren bei wenig Platz ihren Pfeil (BP-105.04, BP-105.05, BP-105.06).
+
+- **Drei neue Regeln.** Die Regelprüfung in jeder Clientprobe meldet in Seitenfenstern und großen Fenstern „Text in Fläche“, wenn der Schriftkörper einer Zeile teilweise in eine bedienbare Fläche ragt, „Text über Text“, wenn sich zwei Zeilen überlagern, und „Verweis ohne Pfeil“, wenn einem Verweis der Platz für seinen Pfeil fehlt. Hofansicht, Weltmenü und Zeigerschicht bleiben außen vor. In einem Seitenfenster zählen nur Zeilen und Flächen ab seinem Beginn, Marken der Hofansicht darunter nicht. `OK SCHALTFLÄCHEN FORMAT` und `OK SCHALTFLÄCHEN REGELN` prüfen so alle Ansichten in drei Bildformaten mit je drei Skalierungen.
+- **Behobene Stellen.** Im Talboten schieben lange Meldungen Hofrat und Wege nach unten, eine offene Anfrage steht in eigener Zeile. Die Börse führt oben im Kopf **Zum Talboten**, unten zu **Nachbarhöfe** und **Weltmarkt**. In der Bauplanung ist **Dorfsee** ein Verweis mit ↗ an der Stelle des Titels, vorher lag die Platte **Zum Dorfsee** über dem Titel, unter dem dreizeiligen Hinweis des Offenstalls rücken die Winkeltasten tiefer. Nachgezogen sind außerdem die Verweise im Kopf von Hofbuch, Hofchronik und Talgeschichte, Obstbaum, Schuppen, Fertigkeiten, Dorfkalender bei kleiner Schrift, Vegetation, Umland, Hofkasse, **Preise** neben dem Warenkorb im Fachmarkt bei 120 % Schrift, **Lieferungen** in der Betriebsübersicht, die Betriebsregeln mit dreizeiligen Erklärungen und Pflanzplätze mit höchstens sechs Reihen.
+- **Ruhige Listen.** Schlauchwagen und Bodenarten zeigen Beete und Flächen als Zeilen mit Name links und Wert rechts. `OK SCHLAUCHWAGEN IM SPIEL` verlangt die Erklärung in höchstens vier Zeilen vor und nach dem Kauf und am Frosttag und misst Name und Schlauchweg in ihren Spalten. `OK BENTONIT IM SPIEL` misst Name und Bodenzeile in den Spalten der Listenzeile. `OK FERTIGKEITEN FENSTER` verlangt, dass die letzte Freischaltung sechs Punkte über der Fußzeile endet.
+- **Hilfe.** `OK HILFEZIELE` misst alle Anleitungen aus `Wegweiser.psv` an ihren Feldern, „So geht’s“ mit höchstens fünf und „Folgen und Alternativen“ mit höchstens vier Zeilen, und verlangt alle Hilfeansichten in zwei Schrift- und Fenstergrößen ohne Regelbefund. Zwei Sätze der Anleitung zum Personal stehen jetzt bei Ernte und Hühnerstall.
+- **Gegenproben.** Die Formatprüfung meldet auf dem alten Stand zehn Befunde, der volle Clientlauf vor den letzten Korrekturen sechzehn. Mit der alten Anleitung zum Personal scheitert die Hilfeprobe an „Anleitung zu lang crew“, ohne diese Messung an „Regelbefunde in der Hilfe“ (Text in Fläche · Hofrat im Wegweiser).
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1354 OK-Zeilen, so viele wie die [Sammellandung 13](#sammellandung-13-mit-kohlpause-im-saatplan). `OK HILFEZIELE` nennt jetzt die 75 gemessenen Anleitungen und keinen Regelbefund. Die neuen Regeln laufen in allen Clientproben mit, ohne eine Prüfzeile zu ändern, sonst weichen nur gemessene Zeiten ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 15 mit Spiellogik, Hofpost und Gamepad beim Durchspielen
 
 [Spielcode 28415dc51da4](https://github.com/themakina/Bloom-Prosper/commit/28415dc51da461058cfd96923eba3d896295292321ee4b62bac8a919023d52d9) · [Prüfstand 5db534e5ad72](https://github.com/themakina/Bloom-Prosper/commit/5db534e5ad721a989afaa51473f2fd23b22d12a38e93b86375aefdec4f69cf45) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung15-Linux.txt)

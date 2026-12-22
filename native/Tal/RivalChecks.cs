@@ -26,7 +26,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbarhöfe 
 
         // Börse: unten der Verweis zu den Nachbarhöfen neben dem Rückweg zum Talboten.
         Open("boerse");yield return 0;yield return 0;  // ↳ Öffnet die Börse.
-        Must(Panel=="boerse"&&Ui.HasAction("Nachbarhöfe")&&Ui.HasAction("Zum Talboten"),"Börse mit Verweis zu den Nachbarhöfen");  // ↳ Zwei Verweise nebeneinander.
+        Must(Panel=="boerse"&&Ui.HasAction("Nachbarhöfe")&&Ui.HasAction("Zum Talboten"),"Börse mit Verweis zu den Nachbarhöfen");  // ↳ Unten der Weg zu den Nachbarhöfen, oben im Kopf der Rückweg zum Talboten.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Die geteilte Zeile ohne Überlagerung.
         Hit("Nachbarhöfe");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
         Must(Panel=="rivals"&&Ui.HasAction("Nachbarhöfe anhalten")&&!Ui.HasAction("Nachbarhöfe zulassen"),"Verweis öffnet die Nachbarhöfe mit Schalter");  // ↳ Fenster offen.

@@ -465,7 +465,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         basketPage=Math.Min(basketPage,pages-1);  // ↳ Setzt basketPage auf den kleineren Wert aus (basketPage,pages-1)
         T(giving?"RÜCKGABE   /   ZUM MARKT":paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);  // ↳ Ruft T auf
         if(!paid&&checkout is {Block:"",Lines.Length:>0} quote)  // ↳ Nur eine aktuell bestellbare Liste hat eine überprüfbare Rechnung.
-            LinkButton(1183,170,111,36,"Preise",()=>ExplainBasket(quote),size:16,control:"Warenkorbpreise",advice:"Zeigt je Listenposition den Einzelpreis, den Mengenrabatt und das wirksame Angebot.");  // ↳ Der Verweis neben der Überschrift gilt für die übernommenen Mengen.
+            LinkButton(1191,170,103,36,"Preise",()=>ExplainBasket(quote),size:16,control:"Warenkorbpreise",advice:"Zeigt je Listenposition den Einzelpreis, den Mengenrabatt und das wirksame Angebot.");  // ↳ Der Verweis neben der Überschrift gilt für die übernommenen Mengen. Er beginnt erst hinter „WARENKORB“, auch bei 120 % Schrift.
         Button(1301,170,69,36,"‹",()=>basketPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(basketPage>0)?null:"Du bist am Anfang der Liste.");  // ↳ Übergibt (basketPage>0)?null:"Du bist am Anfang der…
         Button(1381,170,69,36,"›",()=>basketPage++,  // ↳ Bietet „›“ als Aktion an
