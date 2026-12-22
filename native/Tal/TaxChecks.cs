@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Spielprobe der Steuern (BP-071.10). Sie nimmt den Weg Hofbuch → Hofkasse → Kassenstand → Steuern und die Hofsuche
 // „Steuererklärung“, beginnt die Steuerpflicht über die Seite, gibt die Erklärung für Jahr 1 ab, liest den Bescheid am
-// nächsten Tag, prüft Kassenstand, Betriebsrechnung, Speichern, Laden und das Ende der Pflicht. Jede Zeile der Seite muss in ihren Platz passen,
+// nächsten Tag, prüft Kassenstand, Prognose, „Heute am Hof“, Betriebsrechnung, Speichern, Laden und das Ende der Pflicht. Jede Zeile der Seite muss in ihren Platz passen,
 // die Regelprüfung der Bedienelemente läuft auf jeder besuchten Ansicht mit.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
@@ -69,6 +69,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.F.Money=100;foreach(var f in Page())yield return f;Hit("Kassenstand");yield return 0;  // ↳ Zu wenig Geld für die Nachzahlung.
         Must(V.TaxTonight==214.64m&&Ui.CashEstimate==$"Fehlbetrag geschätzt   {Euro.Show(214.64m-100+V.ForecastNight().Cost)}","Fehlbetrag durch Steuern");  // ↳ Die Steuern stehen in der Abendrechnung.
         Fits("Kassenstand mit Steuern");  // ↳ Vierte Zeile ohne Überlagerung.
+        // Dieselben Steuern in der Prognose: Die festen Zahlungen nennen sie, der Engpass liegt am Fälligkeitsabend und fehlt
+        // mit demselben Betrag wie im Kopf der Hofkasse (BP-071.08).
+        Open("");yield return 0;Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Prognose");yield return 0;  // ↳ Hofbuch frisch öffnen, dann Betrieb → Prognose.
+        var outlook=V.Forecast();  // ↳ Dieselbe Rechnung wie auf der Seite.
+        Must(Ui.EnterpriseView.Tab==4&&Ui.FixedShown==$"Steuern {Euro.Show(214.64m)}"&&outlook.Short is {Day:63} gap&&Ui.CashEstimate==$"Fehlbetrag geschätzt   {Euro.Show(-gap.Low)}"&&  // ↳ Kachel und Fehlbetrag.
+            Ui.ForecastView.Sentences==V.ExplainForecast(outlook).Count,$"Prognose mit Steuern · {Ui.FixedShown} · {outlook.Short?.Low}");  // ↳ Alle Sätze stehen auf der Seite.
+        Ui.AuditPremium();Ui.AuditFaces();views++;  // ↳ Bedienelemente der Prognose nach den Regeln.
+        // „Heute am Hof“ nennt das Finanzamt vor der Nacht und führt zur Seite Steuern (BP-136.10).
+        V.F.Stats["revenue"]=Math.Max(V.F.Stats.GetValueOrDefault("revenue"),90);V.F.Stats["sold"]=Math.Max(V.F.Stats.GetValueOrDefault("sold"),Valley.SeasonedSales);  // ↳ Ein laufender Hof.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Über das Speicherformat, damit die Zeile den laufenden Hof neu liest.
+        var taxStep=V.NextStep();  // ↳ Was „Heute am Hof“ nennt.
+        Must(taxStep is {Tool:"tax",Title:"Für die Steuern fehlen 114,64 €"}&&taxStep.Detail.StartsWith("Heute Abend verlangt das Finanzamt 214,64 €.",StringComparison.Ordinal),"Finanzamt in der Auskunft · "+taxStep.Title);  // ↳ Betrag und Abend.
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Freie Ansicht mit der Zeile, ohne Meldung darüber.
+        Must(Ui.StartHead=="HEUTE AM HOF"&&Ui.StartLine==taxStep.Title&&Ui.TipFor("Nächster Schritt")==taxStep.Detail,"Heute am Hof nennt die Steuern · "+Ui.StartLine);  // ↳ Titel und Kurzinfo.
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Die Zeile führt zur Hofkasse.
+        Must(Panel=="ledger"&&!Ui.TaxNoticeTab&&Ui.HasAction("Steuerpflicht beenden")&&Ui.TaxState=="Steuerpflicht seit Tag 1","Heute am Hof öffnet die Steuern · "+Panel+" · "+Ui.TaxState);  // ↳ Überblick der Seite Steuern mit ihrem Schalter, nicht Ratenplan oder Kreditregeln.
+        Fits("Steuern aus Heute am Hof");  // ↳ Zeilen und Bedienelemente.
         V.F.Money=5_000;Open("");yield return 0;Must(V.Finish().Ok,"Fälligkeitsabend");  // ↳ Mit Geld wird bezahlt.
         Must(V.TaxOpen==0&&V.Taxes!.Paid==214.64m&&V.Earnings(7).Taxes==214.64m,"Nachzahlung bezahlt");  // ↳ Über die Buchungsstelle.
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Ergebnis");yield return 0;  // ↳ Betriebsrechnung mit Steuerzeile.
@@ -91,6 +108,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Fits("Überblick mit gesperrtem Beginn");  // ↳ Gesperrte Schaltfläche mit Grund.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand und gleich in der Prognose · Heute am Hof führt zu den Steuern · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TaxChecks
 }  // ↳ Ende von Main

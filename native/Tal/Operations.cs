@@ -149,7 +149,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{Kwh(Valley.PumpKwh)} je Abend mit Wasser über {Valley.BaseReach} m",Left,495,Span,16,Fade);  // ↳ Ein Abend mit mehreren entfernten Beeten zählt nur einmal.
     }  // ↳ Ende der Speicherwahl.
     void StationPanel(){  // ↳ Definiert die Aktion StationPanel
-        Side("Technik   /   Wasser","Regenstation",App.Station==null?582:630);  // ↳ Der eingebaute Regler erhält zwei Seiten mit gemeinsamer Vorschau.
+        // Ohne Station endet das Fenster rund 30 Punkte unter Kanne und Brunnen statt über 130 leeren Punkten (BP-105.05).
+        Side("Technik   /   Wasser","Regenstation",V.Pump is {} built&&App.Station is {} program&&built.Id==program.Site?630:480);  // ↳ Der eingebaute Regler erhält zwei Seiten mit gemeinsamer Vorschau.
         if(V.Pump is not {} pump||App.Station is not {} plan||pump.Id!=plan.Site){  // ↳ Führt den Zweig aus, wenn V.Pump is not {} pump||App.Station is…
             Icon("sprinkler",Left+44,277,80);  // ↳ Ruft Icon auf
             T("Noch keine Station",Left+96,261,249,21,Ink);  // ↳ Zeichnet den Text „Noch keine Station“

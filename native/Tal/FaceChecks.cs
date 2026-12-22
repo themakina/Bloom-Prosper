@@ -69,6 +69,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(f.Hit>=hitStart&&f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary&&head.HasPoint(f.Bounds.GetCenter()))  // ↳ Bedienbare Platte des Seitenfensters mit Mitte im Kopf.
                     faceIssues.Add($"Platte in der Kopfzeile · {view} · {f.Id}");  // ↳ Dieselbe Meldung wie im großen Fenster.
         }  // ↳ Ende des Seitenfensters.
+        // Regel „Leerer Fensterboden“: Ein offenes Seitenfenster endet höchstens 90 Punkte unter seinem untersten Inhalt. Sonst bleibt
+        // unten eine leere Fläche, wie früher beim Sitzplatz ohne Vorschlag. Die Höhe folgt dann dem Inhalt (BP-105.05).
+        if(InPanel&&!folded&&paneFloor>=0&&panelRect.End.Y-paneFloor>FloorGap*panelScale)  // ↳ Gemessen in diesem Bild.
+            faceIssues.Add($"Leerer Fensterboden · {view} · {(panelRect.End.Y-paneFloor)/panelScale:0} Punkte");  // ↳ Nennt Ansicht und Höhe der leeren Fläche.
         // Im offenen Fenster ragt keine Beschriftung in eine Schaltfläche und keine Zeile in eine andere. Beides entsteht, wenn ein
         // Absatz mehr Zeilen braucht als vorgesehen. Hofansicht, Weltmenü und Zeigerschicht bleiben außen vor: Namen über Figuren
         // und Hinweise am Zeiger liegen dort bewusst über anderen Flächen. Im Seitenfenster zählen nur Zeilen und Flächen ab seinem
@@ -102,6 +106,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von LintFaces
     // Höhe der Kopfzeile eines Fensters bis zur Trennlinie unter dem Titel.
     const float HeadBand=104;  // ↳ Initialisiert HeadBand mit 104
+    // Größter Abstand vom untersten Inhalt eines Seitenfensters bis zu seinem Rand, rund drei Zeilen.
+    const float FloorGap=90;  // ↳ Für die Regel „Leerer Fensterboden“ (BP-105.05).
+    internal float PaneGap=>paneFloor<0?-1:(panelRect.End.Y-paneFloor)/panelScale;  // ↳ Leere Fläche unter dem Inhalt des offenen Seitenfensters in Punkten, -1 ohne Messung.
+    // Unterkante des untersten Inhalts im offenen Seitenfenster: Zeilen, Flächen und Kästen seit StartPanel, deren Mitte im Fenster
+    // liegt. Der Kasten des Fensters selbst zählt nicht. Linien, Balken und Zeichen stehen über, unter oder neben einer Zeile.
+    float PaneFloor(){  // ↳ Unterkante in Bildpunkten, ohne Inhalt die Oberkante des Fensters.
+        float floor=panelRect.Position.Y;  // ↳ Beginnt an der Oberkante.
+        for(int i=paneInk;i<inked.Count;i++)if(panelRect.HasPoint(inked[i].GetCenter()))floor=Math.Max(floor,InkCore(inked[i]).End.Y);  // ↳ Schriftkörper jeder Zeile im Fenster.
+        for(int i=paneFace;i<faces.Count;i++)if(panelRect.HasPoint(faces[i].Bounds.GetCenter()))floor=Math.Max(floor,faces[i].Bounds.End.Y);  // ↳ Schaltflächen, Felder und Regler.
+        for(int i=panePaper;i<paper.Count;i++)  // ↳ Kästen im Fenster.
+            if(paper[i].rect.Size.Y<panelRect.Size.Y*.8f&&panelRect.HasPoint(paper[i].rect.GetCenter()))floor=Math.Max(floor,paper[i].rect.End.Y);  // ↳ Nicht der Kasten des Fensters selbst.
+        return floor;  // ↳ Liefert die Unterkante.
+    }  // ↳ Ende von PaneFloor
     const float SideHeadBand=94;  // ↳ Kopf eines Seitenfensters von der Oberkante bei 116 bis zur Linie unter dem Titel bei 210.
     // Das Fenster einer Ansicht: die größte Karte unterhalb der Abdunklung der Welt.
     Rect2? WindowCard(){  // ↳ Definiert WindowCard mit Rückgabetyp Rect2?

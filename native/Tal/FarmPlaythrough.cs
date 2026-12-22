@@ -60,7 +60,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 "Zweiter Zukauf mit Aufschlag im Planer");  // ↳ Übergibt "Zweiter Zukauf mit Aufschlag im Planer"
             GD.Print($"OK LANDPREIS · zweiter Zukauf {Euro.Show(V.LandPrice(next))} statt {Euro.Show(next.Price)} · Preis und Grund im Planer");  // ↳ Gibt $"OK LANDPREIS · zweiter Zukauf… aus
         }  // ↳ Ende von Bedingung V.S.Land.Where(p=>p.Owner==-1&&V…
-        GD.Print("OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben");  // ↳ Gibt "OK HOF · 576 → 1152 m² ·… aus
+        // Ohne freie Fläche endet „Hof erweitern“ rund 30 Punkte unter seinem Hinweis. Die Probe gibt dafür jede freie Fläche dem Hof,
+        // ohne Buchung. LoadWorld stellt den Stand danach wieder her. Die Regel „Leerer Fensterboden“ prüft das Fenster zusätzlich (BP-105.05).
+        for(int i=0;i<V.S.Land.Count;i++)if(V.S.Land[i].Owner==-1)V.S.Land[i]=V.S.Land[i] with {Owner=0};  // ↳ Das Dorf bleibt Gemeindeland.
+        yield return 0;yield return 0;  // ↳ Das Fenster zeichnet den Hinweis statt der Angebote.
+        float floorGap=Ui.PaneGap;  // ↳ Leere Fläche unter dem Hinweis.
+        Must(Panel=="land"&&floorGap is >0 and <=60,$"Hof erweitern ohne freie Fläche endet unter dem Hinweis · {floorGap:0} Punkte");  // ↳ Früher rund 210 Punkte.
+        GD.Print($"OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben · ohne freie Fläche endet „Hof erweitern“ {floorGap:0} Punkte unter dem Hinweis");  // ↳ Gibt "OK HOF · 576 → 1152 m² ·… aus
         LoadWorld(ValleyStore.Decode(checkpoint));yield return 0;  // ↳ Ruft LoadWorld auf
         // Grow three or more berries of equal grade. No money or produce is injected.
         Hit("Handel");yield return 0;  // ↳ Löst „Handel“ im Test aus

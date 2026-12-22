@@ -170,6 +170,52 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Console.WriteLine($"OK BIENENWINTER · 1 kg Vorrat reicht eine Winternacht, nach zwei Warnungen Tod in der dritten Hungernacht ({nights} Nächte), Winterfutter rettet dasselbe Volk, Kauf erst im Frühling");  // ↳ Nachweis im Kernlauf mit der Zählweise des Spiels.
     }  // ↳ Ende von Winter
 
+    // Knappes Futter vor der Nacht (BP-052.01, BP-136.10). Bis zum 22.12. stand Hunger erst nach der ersten Hungernacht im
+    // Tagesbuch, ein spät im Herbst gekauftes Volk verhungerte so im Winter ohne Hinweis. Jetzt nennt „Heute am Hof“ den
+    // Stand vor den Beeten, sobald Vorrat und Tracht des Tages nicht für die Zehrung reichen. Füttern führt im Weltmenü,
+    // die Notfütterung geht auch mit Honig im Honigraum, und nach der Gabe sind Hinweis und Hungernacht weg.
+    static void Hunger(){  // ↳ Ein Volk mit leerem Stock im Frühling und im Winter.
+        var v=Valley.Create(61);v.F.Money=800;  // ↳ Genug Geld für Stand, Volk und Futter.
+        int id=Stand(v);Work(v,id,"bee_buy");  // ↳ Volk am ersten Frühlingstag.
+        v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein laufender Hof, „Heute am Hof“ nennt den Alltag.
+        Valley Empty(string weather){  // ↳ Kopie mit 100 g im Stock an einem Tag mit diesem Wetter.
+            var copy=Reload(v);var c=copy.Colony(id)!;c.Bees=12000;c.Stores=100;c.Honey=0;copy.F.Weather=weather;return copy;  // ↳ Frische Kopie, die Tracht wird neu gezählt.
+        }  // ↳ Ende von Empty
+        var sun=Empty("sun");var sunny=sun.Colony(id)!;int gain=sun.HiveGain(sunny);  // ↳ Ein Flugtag im Frühling.
+        Check(sun.HiveNeed(sunny)==Apiary.Need(12000,0)&&gain==Apiary.Reach(12000)&&!sun.HiveShort(sunny)&&sun.NextStep().Tool!="hive",  // ↳ Die Tracht deckt die Zehrung.
+            $"Flugtag ohne Warnung · {sun.HiveNeed(sunny)} g Zehrung, {gain} g Tracht, {sun.NextStep().Title}");  // ↳ Nennt die Abweichung.
+        var rain=Empty("rain");var wet=rain.Colony(id)!;  // ↳ Derselbe Stock an einem Regentag.
+        Check(rain.HiveGain(wet)==0&&rain.HiveShort(wet)&&rain.HivesShort==1&&rain.NextStep() is {Stage:StartStage.Coop,Tool:"hive"} wetStep&&wetStep.Site==id,  // ↳ Ohne Flug reicht der Vorrat nicht.
+            "Regentag mit Warnung · "+rain.NextStep().Title);  // ↳ Nennt den Hinweis.
+        while(v.F.Season!=3)Do(v.Finish());  // ↳ Echte Tage bis zum ersten Wintertag mit dem gekauften Volk.
+        var h=v.Colony(id)!;h.Bees=12000;h.Stores=300;h.Honey=0;h.Hungry=0;  // ↳ Ein Volk wie nach einem späten Kauf, ein gültiger Spielstand.
+        v=Reload(v);h=v.Colony(id)!;  // ↳ Über das Speicherformat.
+        int need=v.HiveNeed(h);var step=v.NextStep();  // ↳ Zehrung der Winternacht und „Heute am Hof“.
+        Check(need==Apiary.Need(12000,3)&&v.HiveGain(h)==0&&v.HiveShort(h)&&step is {Stage:StartStage.Coop,Tool:"hive",Title:"Den Bienen fehlt Futter für die Nacht"}&&step.Site==id&&  // ↳ Im Winter fliegt keine Biene.
+            step.Detail==$"Das Volk zehrt heute Nacht etwa {Apiary.Weight(need)}, im Stock liegen {Apiary.Weight(300)}. Jede Hungernacht kostet ein Fünftel der Bienen, die dritte in Folge überlebt das Volk nicht. Öffne den Bienenstand und gib Winterfutter.",  // ↳ Bedarf, Vorrat, Folge und Weg.
+            $"Winterhinweis · {step.Title} · {step.Detail}");  // ↳ Nennt den Hinweis.
+        Check(v.ActionsAt(id).SingleOrDefault(a=>a.Primary)?.Key=="bee_feed","Füttern führt im Weltmenü");  // ↳ Wie die Haupthandlung im Fenster.
+        var honey=Reload(v);var full=honey.Colony(id)!;full.Stores=100;full.Honey=300;  // ↳ 400 g mit Honig im Honigraum, weniger als die Zehrung.
+        Check(honey.HiveShort(full)&&honey.PreviewBees(id,"bee_feed").Ok,"Notfütterung trotz Honig · "+honey.PreviewBees(id,"bee_feed").Problem);  // ↳ Vor dem 22.12. sperrte der Honig die Gabe.
+        full.Stores=300;  // ↳ 600 g reichen für die Nacht.
+        Check(!honey.HiveShort(full)&&honey.PreviewBees(id,"bee_feed").Problem=="Erst den Honig ernten. Futter darf nicht in den Honig.","Sonst kein Futter in den Honig");  // ↳ Die Regel bleibt für satte Völker.
+        var starve=Reload(v);var events=new List<string>();  // ↳ Kopie ohne Futter.
+        Do(starve.Finish());events.AddRange(starve.F.Reports[^1].Log.Events);var thin=starve.Colony(id)!;  // ↳ Erste Hungernacht.
+        var after=starve.NextStep();  // ↳ „Heute am Hof“ am Morgen danach.
+        Check(thin is {Hungry:1,Bees:9600}&&events.Contains("Bienen ohne Futter   ·   Gib Winterfutter am Bienenstand.")&&after is {Tool:"hive",Title:"Die Bienen hungern"}&&  // ↳ Die Nacht kam wie angekündigt.
+            after.Detail.StartsWith($"Das Futter reichte eine Nacht nicht. Heute Nacht zehrt das Volk etwa {Apiary.Weight(Apiary.Need(9600,3))}. Jede Hungernacht",StringComparison.Ordinal),  // ↳ Bisherige Nacht und neuer Bedarf.
+            $"Hungernacht wie angekündigt · {thin.Hungry} Nächte, {thin.Bees} Bienen, {after.Title}");  // ↳ Nennt den Stand.
+        Do(starve.Finish());  // ↳ Zweite Hungernacht.
+        Check(starve.NextStep() is {Tool:"hive"} last&&last.Detail.Contains("Ohne Futter überlebt es die Nacht nicht.",StringComparison.Ordinal),"Letzte Warnung vor dem Tod");  // ↳ Die dritte Nacht überlebt das Volk nicht.
+        Do(v.Beekeeping(id,"bee_feed"));  // ↳ Die Gabe ist vorgemerkt.
+        Check(v.NextStep().Tool!="hive","Vorgemerkte Gabe ohne zweiten Hinweis");  // ↳ Der Hinweis wiederholt sich nicht.
+        Done(v);decimal paid=v.F.Log.Cost;  // ↳ Die Figur füttert am Stand.
+        Check(v.HivesShort==0&&v.NextStep().Tool!="hive"&&v.PreviewBees(id,"bee_feed").Problem=="Heute schon gefüttert."&&paid>=Apiary.FeedPrice,"Nach der Gabe versorgt");  // ↳ Vorrat über der Zehrung.
+        Do(v.Finish());h=v.Colony(id)!;  // ↳ Die Winternacht nach der Gabe.
+        Check(h.Hungry==0&&h.Bees>=11800&&v.F.Reports[^1].Log.Events.All(e=>!e.StartsWith("Bienen",StringComparison.Ordinal)&&!e.Contains("verhungert")),"Winternacht ohne Hunger");  // ↳ Höchstens 200 alte Bienen weniger.
+        Console.WriteLine($"OK BIENENHUNGER · Flugtag mit {Apiary.Weight(gain)} Tracht ohne Warnung, Regentag und Winter mit {Apiary.Weight(300)} für {Apiary.Weight(need)} Zehrung in „Heute am Hof“ vor den Beeten, Füttern führt im Weltmenü, Notfütterung trotz Honig, nach der Gabe keine Hungernacht, ohne Gabe nennt die Zeile die Hungernächte");  // ↳ Nachweis im Kernlauf.
+    }  // ↳ Ende von Hunger
+
     // Abgabe und Rückbau: Das Volk geht ohne Erlös an den Imkerverein, die leere Beute lässt sich abbauen, und ein
     // neuer Stand beginnt wieder leer.
     static void Give(){  // ↳ Volk abgeben und Stand abbauen.
@@ -336,7 +382,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
     }  // ↳ Ende von Handles
 
     internal static void Run(){  // ↳ Alle Proben in fester Reihenfolge.
-        Start();Harvest();Forage();Winter();Give();Rules();Catalog();Handles();Candles();Year();  // ↳ Vom ersten Stand über das Weltmenü und die Kerzen bis zum ganzen Jahr.
+        Start();Harvest();Forage();Winter();Hunger();Give();Rules();Catalog();Handles();Candles();Year();  // ↳ Vom ersten Stand über das Weltmenü und die Kerzen bis zum ganzen Jahr.
         Console.WriteLine($"OK TESTNACHWEIS IMKEREI · {Proven.Settle(ContentProof.Apiary)} Katalogkarten mit Bienenstand, Volk, Honig, Wachs, Kerzen, Verkauf und Laden");  // ↳ Vergleicht Nachweis und Durchlauf der Imkerei (BP-115.07).
     }  // ↳ Ende von Run
 }  // ↳ Ende von ApiaryTests
