@@ -2339,20 +2339,28 @@
           "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "d9133a2832e7ac2f82ccad0dde6a1551a775768ddb6df6b77de2312173f09ce2",
+      "results": "813972c9ae6c7ac018a94b9946c67d1ba5f796643389c6cf004526706732467b",
+      "supplement": [
+        "Bedienung-Ego-Hilfe-Linux.txt",
+        "Bedienung-Ego-Hilfe-S20-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Ego-Hilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "2cd4bcce95648ea7a24d83f078befbdd987f89914302171673b3942e28330e0d",
+          "results": "0c3947facd6a165f96ec2b9ee0d1a67147912f0efcfab6d3868d29f4a7432580"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "d9133a2832e7ac2f82ccad0dde6a1551a775768ddb6df6b77de2312173f09ce2",
-  "results": "813972c9ae6c7ac018a94b9946c67d1ba5f796643389c6cf004526706732467b",
+  "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
+  "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397",
   "supplement": [
-    "Bedienung-Ego-Hilfe-Linux.txt",
-    "Bedienung-Ego-Hilfe-S20-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Ego-Hilfe-Linux.txt": {
-      "platform": "Linux",
-      "code": "2cd4bcce95648ea7a24d83f078befbdd987f89914302171673b3942e28330e0d",
-      "results": "0c3947facd6a165f96ec2b9ee0d1a67147912f0efcfab6d3868d29f4a7432580"
-    }
-  }
+    "Bedienung-Gamepad-Zurueck-Linux.txt"
+  ]
 }

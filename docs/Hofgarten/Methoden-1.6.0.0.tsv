@@ -1035,7 +1035,7 @@ neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadDevices()	62	–	BP-100 BP-105	Fach
 neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadMove(Vector2)	70	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadLook(float)	79	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadZoom(float)	89	–	BP-100 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/EgoPad.cs	Tal.Main.EgoPadButton(InputEvent)	101	–	BP-100 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/EgoPad.cs	Tal.Main.EgoPadButton(InputEvent)	102	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks()	11	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Stick(JoyAxis,float)	18	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Rest()	19	–	BP-100 BP-105	Fachvergleich offen
@@ -1923,7 +1923,7 @@ verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Dock()	native/Tal/FarmHud.cs	
 verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Mini()	native/Tal/Atlas.cs	Tal.Hud.Mini()	27	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
 verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Mini().P(double,double)	native/Tal/Atlas.cs	Tal.Hud.Mini().P(double,double)	55	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
 verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Mini().Segment(Cell)	native/Tal/Atlas.cs	Tal.Hud.Mini().Segment(Cell)	155	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
-verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Navigation()	native/Tal/Navigation.cs	Tal.Hud.Navigation()	48	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
+verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Navigation()	native/Tal/Navigation.cs	Tal.Hud.Navigation()	49	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
 geändert	native/Tal/Hud.cs	Tal.Hud.Status()	native/Tal/Hud.cs	Tal.Hud.Status()	125	–	BP-105 BP-132	Fachvergleich offen
 neu	–	–	native/Tal/Hud.cs	Tal.Hud.Paint()	266	–	BP-105 BP-132	Fachvergleich offen
 geändert	native/Tal/Hud.cs	Tal.Hud._Draw()	native/Tal/Hud.cs	Tal.Hud._Draw()	260	–	BP-105 BP-132	Fachvergleich offen
@@ -2500,11 +2500,11 @@ neu	–	–	native/Tal/Navigation.cs	Tal.Hud.CloseList()	18	–	BP-105 BP-106 BP
 neu	–	–	native/Tal/Navigation.cs	Tal.Hud.NavigationEvent(InputEvent)	19	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/Navigation.cs	Tal.Hud.VisitMarket()	32	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/Navigation.cs	Tal.Hud.PadKey(InputEventJoypadButton)	33	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/Navigation.cs	Tal.Hud.Navigation().Row(int,string,string,Key,string,Action,bool,bool,string ?)	53	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation().Link(string,string,string,Action,bool,string,string ?)	93	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation().Layer(string)	101	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation().SwitchPage(bool)	103	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/Navigation.cs	Tal.Hud.MapLegend()	147	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/Navigation.cs	Tal.Hud.Navigation().Row(int,string,string,Key,string,Action,bool,bool,string ?)	54	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation().Link(string,string,string,Action,bool,string,string ?)	94	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation().Layer(string)	102	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation().SwitchPage(bool)	104	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/Navigation.cs	Tal.Hud.MapLegend()	148	–	BP-105 BP-106 BP-130 BP-134 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/ObjectCard.cs	Tal.Hud.Blocker(Vector2)	10	–	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/ObjectCard.cs	Tal.Hud.ActionArea(string)	12	–	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/ObjectCard.cs	Tal.Hud.Crowded(Rect2)	16	–	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Fachvergleich offen
@@ -11172,7 +11172,7 @@ Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel.Pieces(Node)	�
 Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel._Ready()	–	–	49	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/PreviewModel.cs
 Vorschau-Archiv	vorschau/export/WebText.cs	Tal.WebText.Nfkc(string)	–	–	5	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/WebText.cs
 Vorschau-Archiv	vorschau/export/WebText.cs	Tal.WebText.Native(string)	–	–	6	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/WebText.cs
-Überarbeitet	native/Tal/Access.cs	Tal.Hud.QuickBar()	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation()	77	–	BP-105 BP-106 BP-130 BP-134 BP-032	Mehr und die Werkzeugleiste öffnen den Rundpinsel. Der Rechteckmodus bleibt wählbar. Karte trennt Ebenen und Ansicht, behält die acht Ziele und führt den Tastaturfokus zur gewählten Liste. Seit BP-012.01 führt die Karte auf beiden Reitern auch zur Landkarte, das Kartenmenü ist dafür höher.
+Überarbeitet	native/Tal/Access.cs	Tal.Hud.QuickBar()	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation()	78	–	BP-105 BP-106 BP-130 BP-134 BP-032	Mehr und die Werkzeugleiste öffnen den Rundpinsel. Der Rechteckmodus bleibt wählbar. Karte trennt Ebenen und Ansicht, behält die acht Ziele und führt den Tastaturfokus zur gewählten Liste. Seit BP-012.01 führt die Karte auf beiden Reitern auch zur Landkarte, das Kartenmenü ist dafür höher.
 Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int)	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int,bool)	754	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042 BP-081 BP-084	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
 Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool)	781	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042 BP-081 BP-084	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
 Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int).Count(List < int >)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool).Count(List < int >)	785	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042 BP-081 BP-084	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
