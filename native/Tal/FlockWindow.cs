@@ -7,7 +7,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     // Confirmation belongs to this visit, never to the saved flock.
     int rehomeId;  // ↳ Legt rehomeId vom Typ int an
-    internal void ResetPoultry(){rehomeId=0;coopGear=false;coopHen=0;}  // ↳ Jeder Besuch beginnt auf der Seite „Hühner“ ohne gewählte Glucke
+    internal void ResetPoultry(){rehomeId=0;coopGear=false;coopBreeds=false;coopHen=0;}  // ↳ Jeder Besuch beginnt auf der Seite „Hühner“ ohne gewählte Glucke, die gewählte Rasse bleibt
 
     void PoultryWindow(Site coop)  // ↳ Definiert die Aktion PoultryWindow
     {  // ↳ Beginn von PoultryWindow
@@ -51,12 +51,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Metric(942,"WEIZEN",wheat==1?"1 Portion":$"{wheat} Portionen");  // ↳ Ruft Metric auf
         Metric(1089,"KANNE",$"{water.Can} / {water.LitresPerCan} l");  // ↳ Ruft Metric auf
         Metric(1236,"BRUNNEN",$"{water.Well} l");  // ↳ Ruft Metric auf
-        // Zwei Seiten: Tiere und tägliche Versorgung, daneben die Ausstattung mit Futterautomat, Tränke, Einstreu und Brutnest.
-        TabButton(413,111,120,43,"Hühner",()=>coopGear=false,!coopGear,size:16,control:"Seite Hühner",  // ↳ Wechselt zur Seite „Hühner“
+        // Drei Seiten: Tiere und tägliche Versorgung, die Ausstattung mit Futterautomat, Tränke, Einstreu und Brutnest sowie die Rassen (BP-051.03).
+        TabButton(413,111,112,43,"Hühner",()=>{coopGear=false;coopBreeds=false;},!coopGear&&!coopBreeds,size:16,control:"Seite Hühner",  // ↳ Wechselt zur Seite „Hühner“
             advice:"Tiere, Versorgung für die Nacht, Nest und Brut.");  // ↳ Übergibt die Erklärung
-        TabButton(539,111,150,43,"Ausstattung",()=>coopGear=true,coopGear,size:16,control:"Seite Ausstattung",  // ↳ Wechselt zur Seite „Ausstattung“
+        TabButton(531,111,142,43,"Ausstattung",()=>{coopGear=true;coopBreeds=false;},coopGear,size:16,control:"Seite Ausstattung",  // ↳ Wechselt zur Seite „Ausstattung“
             advice:"Futterautomat, Tanktränke, Einstreu und Brutnest.");  // ↳ Übergibt die Erklärung
+        TabButton(679,111,94,43,"Rassen",()=>{coopBreeds=true;coopGear=false;},coopBreeds,size:16,control:"Seite Rassen",  // ↳ Wechselt zur Seite „Rassen“
+            advice:"Haushuhn und Hühnerrassen im Vergleich, Herkunft und Kauf.");  // ↳ Übergibt die Erklärung
         if(coopGear){CoopGearPage(coop,f);return;}  // ↳ Zeichnet statt der Tiere die Ausstattung
+        if(coopBreeds){CoopBreedPage(coop,f);return;}  // ↳ Zeichnet statt der Tiere die Rassen
 
         // A hatching egg occupies a place even while the chick is still in the nest.
         T("Bestand",168,215,132,26,Ink,false,true);  // ↳ Zeichnet den Text „Bestand“
@@ -75,6 +78,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Eine Henne legt auch ohne Hahn Eier.",199,510,594,20,Green,true);  // ↳ Zeichnet den Text „Eine Henne legt auch ohne Hahn Eier.“
             T("Für Nachwuchs brauchst du beide und einen freien Platz.",199,543,594,18,Fade,true);  // ↳ Zeichnet den Text „Für Nachwuchs brauchst du beide und einen freien Platz.“
         }  // ↳ Ende von Bedingung n==0
+        bool bred=f.Birds.Any(b=>b.Breed!=null);  // ↳ Lebt eine Rasse im Stall, nennt jede Zeile die Rasse ihres Tiers (BP-051.03)
         for(int i=0;i<n;i++){  // ↳ Wiederholt den Schritt, solange i<n
             var bird=f.Birds[i];  // ↳ Initialisiert bird mit f.Birds[i]
             int y=256+i*(n==Flock.Capacity?52:62);  // ↳ Initialisiert y mit 256+i*(n==Flock.Capacity?52:62)
@@ -83,7 +87,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(BirdName(bird),236,y+15,160,18,Ink);  // ↳ Ruft T auf
             string sex=bird.Adult?bird.Male?"Hahn":"Henne":bird.Male?"Küken · männlich":"Küken · weiblich";  // ↳ Initialisiert sex mit je nach bird.Adult entweder bird.Male?"Hahn":… oder bird.Male?"Küken…
             T(sex,236,y+36,160,15,Fade);  // ↳ Ruft T auf
-            T(bird.Age==1?"1 Tag":$"{bird.Age} Tage",410,y+25,94,17,Ink);  // ↳ Ruft T auf
+            if(bred){T(bird.Age==1?"1 Tag":$"{bird.Age} Tage",410,y+15,94,17,Ink);T(bird.Profile.Short,410,y+36,94,15,Fade);}  // ↳ Mit Rassen im Stall steht die Rasse unter dem Alter
+            else T(bird.Age==1?"1 Tag":$"{bird.Age} Tage",410,y+25,94,17,Ink);  // ↳ Nur Haushühner: Alter wie bisher in der Mitte
             int left=Bird.Mature-bird.Growth;  // ↳ Initialisiert left mit Bird.Mature-bird.Growth
             bool brooding=f.Broody(bird.Id);  // ↳ Brütet einzeln oder sitzt als Glucke auf dem Brutnest
             string state=!bird.Adult?(left==1?"Noch 1 Nacht":$"Noch {left} Nächte"):  // ↳ Initialisiert state mit je nach !bird.Adult entweder (left==1?"Noch 1… oder brooding?"Brütet"…
@@ -116,12 +121,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             feedDue>wheat?$"Kaufe noch {feedDue-wheat} × Weizen für die heutige Fütterung.":  // ↳ Verknüpft die Teilausdrücke mit >
             !supplied?"Erst mit Futter und Wasser wachsen Küken und legen Hennen Eier.":  // ↳ Ergänzt den Wert für tip
             !space?$"Für alle Eier fehlen {V.Stock+eggs-V.Capacity} freie Plätze im Lager.":  // ↳ Ergänzt den Wert für tip
-            n==0?"Pro Nacht brauchen je zwei Tiere eine Portion Weizen und einen Liter Wasser.":  // ↳ Verknüpft die Teilausdrücke mit ==
+            n==0?"Je zwei Haushühner brauchen pro Nacht eine Portion Weizen und einen Liter Wasser. Rassen vergleichst du unter Rassen.":  // ↳ Leerer Stall: Bedarf der Hofform und Weg zu den Rassen (BP-051.03)
             eggs==Flock.NestCapacity?"Das Nest ist voll. Sammle Eier ein, damit die Hennen weiterlegen können.":  // ↳ Verknüpft die Teilausdrücke mit ==
             f.Joy<30?"Die Hennen legen erst ab 30 % Wohlbefinden. Versorgung und Pflege helfen.":  // ↳ Verknüpft die Teilausdrücke mit <
             f.Brood>0||f.Nest!=null?"Die brütende Henne macht bis zum Schlüpfen eine Legepause.":  // ↳ Gilt für Einzelbrut und Glucke im Brutnest
             !hasRoom?"Alle Plätze sind belegt. Für Nachwuchs braucht es einen freien Platz.":  // ↳ Ergänzt den Wert für tip
-            "Nach drei Eiern macht eine Henne eine Nacht Pause. Gute Pflege erhöht die Qualität.";  // ↳ Ergänzt den Wert für tip
+            bred?"Jede Rasse legt in ihrem eigenen Takt, das Haushuhn nach drei Eiern mit einer Nacht Pause. Gute Pflege erhöht die Qualität.":  // ↳ Mit Rassen im Stall verweist der Hinweis auf den Takt der Rasse
+            "Nach drei Eiern macht eine Henne eine Nacht Pause. Gute Pflege erhöht die Qualität.";  // ↳ Nur Haushühner: Hinweis wie bisher
         Box(168,632,657,66,new("e4eee6"),11);  // ↳ Ruft Box auf
         Hint(tip,185,653,620,Ink,17,23);  // ↳ Ruft Hint auf
         // Eine Haupthandlung nach Dringlichkeit. Was sonst noch offen ist, zeigen die Mengen in Ocker.
@@ -178,7 +184,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 expires==0?Coral:Mint,right:true);  // ↳ Übergibt expires==0?Coral:Mint
         string nest=f.Nest!=null?(f.Clutch==1?"Im Brutnest liegt ein Brutei.":$"Im Brutnest liegen {f.Clutch} Bruteier.")+" Weitere markierst du unter Ausstattung.":  // ↳ Das Brutnest ersetzt solange die Einzelbrut
             f.Brood>0?(f.Brood==1?"Das Küken schlüpft nach einer versorgten Nacht.":  // ↳ Initialisiert nest mit je nach f.Brood>0 entweder (f.Brood==1?"Das… oder f.CanBreed?$"Ein…
-            $"Das Küken schlüpft nach {f.Brood} versorgten Nächten."):  // ↳ Ergänzt den Wert für nest
+            $"Das Küken schlüpft nach {f.Brood} versorgten Nächten.")+(f.BroodBreed is {} line?$" Es wird ein {Flock.Hen(line).Name}.":""):  // ↳ Reinrassige Einzelbrut nennt ihre Rasse (BP-051.03)
             f.CanBreed?$"Ein befruchtetes Ei wird zum Brutei. Das Küken schlüpft nach {Flock.BroodDays} versorgten Nächten."+  // ↳ Ergänzt den Wert für nest
                 (V.Crew.Any(w=>(w.Duties>>Array.IndexOf(Valley.StaffTools,"hen_collect")&1)==1)?" Das Personal lässt es dafür im Nest.":""):  // ↳ Ergänzt den Wert für nest
             !hasRoom?"Für die Brut ist kein Platz frei.":  // ↳ Ergänzt den Wert für nest
@@ -196,7 +202,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         hits.Clear();  // ↳ Leert hits
         DrawRect(new(0,0,1600,900),new Color(.01f,.06f,.06f,.62f));  // ↳ Ruft DrawRect auf
         Modal(448,290,704,320,"Tierhaltung",BirdName(leaving)+" abgeben?",false);  // ↳ Ruft Modal auf
-        bool discard=f.Feed>n/2||f.Water>n/2;  // ↳ Initialisiert discard mit f.Feed>n/2||f.Water>n/2
+        int after=f.NeedWithout(leaving.Id);  // ↳ Bedarf ohne das abgegebene Tier, mit den Rationen der Rassen wie im Kern
+        bool discard=f.Feed>after||f.Water>after;  // ↳ Was danach über dem Bedarf im Trog oder in der Rinne liegt, entfällt
         Hint("Das Tier zieht dauerhaft auf einen anderen Hof. Du erhältst dafür kein Geld."+  // ↳ Ruft Hint auf
             (discard?" Überschüssige Rationen entfallen.":""),482,428,631,Ink,20,27);  // ↳ Ergänzt die Argumente von Hint
         CancelButton(482,520,277,54,"Abbrechen",ResetPoultry,control:"Abgabe abbrechen");  // ↳ Ruft CancelButton auf

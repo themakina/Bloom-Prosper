@@ -11,19 +11,23 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // Alle Werte sind ganze Zahlen ohne Zufallszug. Höfe ohne Offenstall bleiben dadurch bytegleich.
 
 // Gemeinsames Tierprofil der Weidetiere. Futter und Mist in Gramm, Wasser in Litern, Erzeugnis je Tag in Gramm Wolle
-// oder Millilitern Milch. Die Hühner behalten vorerst ihr eigenes Modell im Hühnerstall.
-public sealed record AnimalProfile(string Key,string Name,string Female,decimal Price,int Feed,int Water,int Dung,string Product,int Daily,string Card);  // ↳ Key ist der Schlüssel im Spielstand, Card die Katalogkarte.
+// oder Millilitern Milch. Winter ist der Anteil der Milch in Prozent im Winter. Ruhe, Härte und Nässe in Punkten wirken
+// wie im Hühnerstall auf das Wohlbefinden. Rassen aus rasse.json tragen ihren Schlüssel in Breed (BP-051.03).
+// Die Hühner behalten ihr eigenes Profil im Hühnerstall (HenProfile).
+public sealed record AnimalProfile(string Key,string Name,string Female,decimal Price,int Feed,int Water,int Dung,string Product,int Daily,string Card,  // ↳ Key ist der Schlüssel der Art im Spielstand, Card die Katalogkarte.
+    int Winter=100,int Calm=0,int Hardy=0,int Wet=0,string? Breed=null);  // ↳ Hausschaf und Hausziege ohne Rasse und ohne Wesenswerte.
 
 public sealed class Grazer  // ↳ Ein Weidetier im Offenstall.
 {  // ↳ Beginn von Grazer
     public int Id;  // ↳ Laufende Nummer des Hofs, eindeutig wie Bauten und Chargen.
     public string Kind="";  // ↳ schaf oder ziege, Schlüssel des Tierprofils.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Breed;  // ↳ Rasse nach rasse.json, etwa „wald“. Hausschaf und Hausziege bleiben ohne Eintrag (BP-051.03).
     public int Since;  // ↳ Tag des Einzugs.
     public int Health=100;  // ↳ Gesundheit in Prozent. Bei 0 stirbt das Tier.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Wool;  // ↳ Vlies auf dem Schaf in Gramm, bei Ziegen immer 0.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Udder;  // ↳ Milch im Euter der Ziege in Millilitern, bei Schafen immer 0.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Hungry;  // ↳ Nächte in Folge mit zu wenig Futter.
-    [JsonIgnore] public AnimalProfile Profile=>Pasture.Profile(Kind);  // ↳ Tierprofil der Art.
+    [JsonIgnore] public AnimalProfile Profile=>Pasture.Profile(Kind,Breed);  // ↳ Tierprofil der Art oder der Rasse.
     [JsonIgnore] public string Name=>Pasture.Names[Id%Pasture.Names.Length];  // ↳ Rufname aus der festen Namensliste, über Speichern und Laden gleich.
     [JsonIgnore] public string Title=>$"{Profile.Female} {Name}";  // ↳ Anzeige wie „Mutterschaf Flocke“.
 }  // ↳ Ende von Grazer
@@ -45,6 +49,13 @@ public sealed class Herd  // ↳ Die Tiere eines Offenstalls mit Tränke, Einstr
     [JsonIgnore] public int Drink{get{int n=0;foreach(var a in Animals)n+=a.Profile.Water;return n;}}  // ↳ Wasserbedarf der nächsten Nacht ohne Weidegras in Litern. Eine Schleife, weil die Statuszeile ihn in jedem Bild liest.
     [JsonIgnore] public bool Dirty=>Animals.Count>0&&Dung>Pasture.DirtyGrams*Animals.Count;  // ↳ Verschmutzte Einstreu drückt das Wohlbefinden.
     [JsonIgnore] public int Grade=>Joy>=75?2:Joy>=45?1:0;  // ↳ Güte von Wolle und Milch nach dem Wohlbefinden.
+    // Wesen der Gruppe wie im Hühnerstall: die unruhigste, empfindlichste und nässeanfälligste Rasse zählt (BP-051.03).
+    [JsonIgnore] public (int Calm,int Hardy,int Wet) Temper{get{  // ↳ Eine Schleife ohne Zwischenlisten.
+        if(Animals.Count==0)return (0,0,0);  // ↳ Ein leerer Stall hat kein Wesen.
+        int calm=10,hardy=10,wet=0;  // ↳ Beginnt an den Grenzen der Katalogwerte.
+        foreach(var a in Animals){var p=a.Profile;calm=Math.Min(calm,p.Calm);hardy=Math.Min(hardy,p.Hardy);wet=Math.Max(wet,p.Wet);}  // ↳ Jedes Tier zählt.
+        return (calm,hardy,wet);}}  // ↳ Liefert die drei Werte.
+    [JsonIgnore] public int Cap=>Cared?100:Flock.PlainCap+Temper.Calm;  // ↳ Obergrenze des Wohlbefindens heute: mit Pflege 100, sonst 80 plus Ruhe.
 }  // ↳ Ende von Herd
 
 public sealed record HayLot(int Grams,int Day,string Origin);  // ↳ Eine Heupartie auf dem Heuboden mit Einlagerungstag und Herkunft (Kauf oder Mahd).
@@ -78,9 +89,26 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
 
     public static readonly AnimalProfile[] Profiles=[  // ↳ Schaf für Wolle, Ziege für Milch.
         new("schaf","Hausschaf","Mutterschaf",95m,2000,4,1500,"wolle",60,"tier.schaf"),  // ↳ 2 kg Futter, 4 l Wasser, 1,5 kg Mist und 60 g Wolle am Tag.
-        new("ziege","Hausziege","Milchziege",120m,2200,5,1200,"milch",2000,"tier.ziege")];  // ↳ 2,2 kg Futter, 5 l Wasser, 1,2 kg Mist und bis 2 l Milch am Tag.
+        new("ziege","Hausziege","Milchziege",120m,2200,5,1200,"milch",2000,"tier.ziege",Winter:50)];  // ↳ 2,2 kg Futter, 5 l Wasser, 1,2 kg Mist und bis 2 l Milch am Tag, im Winter die Hälfte.
     public static AnimalProfile Profile(string key)=>Array.Find(Profiles,p=>p.Key==key)??throw new InvalidDataException("Unbekanntes Weidetier.");  // ↳ Nur bekannte Arten.
     public static bool Breed(string key)=>Array.Exists(Profiles,p=>p.Key==key);  // ↳ Prüft einen Artschlüssel ohne Ausnahme.
+    static AnimalProfile[]? offers;  // ↳ Wird beim ersten Zugriff aus dem Katalog gebildet.
+    // Kaufbare Weidetiere: Hausschaf und Hausziege, danach die Schaf- und Ziegenrassen aus rasse.json in Katalogfolge (BP-051.03).
+    // Eine Rasse übernimmt das Erzeugnis ihrer Art und trägt eigene Preise, Mengen, Wintermilch und Wesenswerte.
+    public static AnimalProfile[] Offers=>offers??=[..Profiles,..Valley.Library.Breeds.Values.Where(b=>Breed(b.Species)).Select(b=>  // ↳ Nur Rassen mit Verweis auf tier.schaf oder tier.ziege.
+        new AnimalProfile(b.Species,b.Name,b.Spec.Short,b.Spec.Price,b.Spec.Ration,b.Spec.Water,b.Spec.Dung,Profile(b.Species).Product,b.Spec.Daily,b.Card,  // ↳ Art, Namen, Preis und Mengen der Rasse.
+            b.Spec.Winter,b.Spec.Calm,b.Spec.Hardy,b.Spec.Wet,b.Key))];  // ↳ Wintermilch, Wesen und Rassenschlüssel.
+    // Profil eines Tiers im Stall: ohne Rasse das der Art, sonst das der Rasse derselben Art.
+    public static AnimalProfile Profile(string kind,string? breed){  // ↳ Wirft bei unbekannten Schlüsseln wie Profile(kind).
+        if(breed==null)return Profile(kind);  // ↳ Hausschaf und Hausziege wie bisher.
+        foreach(var p in Offers)if(p.Breed==breed&&p.Key==kind)return p;  // ↳ Eine Schleife ohne Zwischenobjekte, die Statuszeile liest den Bedarf in jedem Bild.
+        throw new InvalidDataException("Unbekanntes Weidetier.");  // ↳ Rasse und Art müssen zusammenpassen.
+    }  // ↳ Ende von Profile
+    // Kaufschlüssel am Offenstall: „schaf“ und „ziege“ für die Art, sonst der Schlüssel einer Rasse wie „wald“.
+    public static AnimalProfile? Offer(string key){  // ↳ Liefert null für unbekannte Schlüssel.
+        foreach(var p in Offers)if(p.Breed==null?p.Key==key:p.Breed==key)return p;  // ↳ Arten stehen vorn, Rassenschlüssel unterscheiden sich von Artschlüsseln.
+        return null;  // ↳ Weder Art noch Rasse.
+    }  // ↳ Ende von Offer
     public static readonly string[] Names=["Flocke","Wolke","Lotte","Bella","Hanni","Resi","Paula","Mona","Frieda","Liesel","Nelli","Wilma"];  // ↳ Rufnamen nach Tiernummer.
     public static readonly string[] Goods=["wolle","garn","milch","kaese","joghurt"];  // ↳ Waren der Weidetiere, Schlüssel wie die Karten ware.wolle bis ware.joghurt.
     public static bool IsGood(string key)=>key is "wolle" or "garn" or "milch" or "kaese" or "joghurt";  // ↳ Diese Waren entstehen nur bei den Weidetieren.
@@ -258,7 +286,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
     (decimal Cost,int Units,int Grade,int Amount) HerdTerms(TaskOrder j,Herd? h){  // ↳ Gemeinsame Rechnung.
         var p=S.Pasture;  // ↳ Weidetiere des Hofs.
         switch(j.Tool){  // ↳ Je Arbeit eigene Rechnung.
-            case "pas_buy":return Pasture.Breed(j.K)?(Pasture.Profile(j.K).Price,1,0,0):(0,0,0,0);  // ↳ Ein Tier zum Preis seiner Art.
+            case "pas_buy":return Pasture.Offer(j.K) is {} offer?(offer.Price,1,0,0):(0,0,0,0);  // ↳ Ein Tier zum Preis seiner Art oder Rasse.
             case "pas_hay":return (Pasture.BalePrice*j.Units,j.Units,0,j.Units*Pasture.BaleGrams);  // ↳ Ballen zu je 15 kg.
             case "pas_water":return (0,0,0,h==null?0:(int)Math.Min(h.Missing,S.Water.Can));  // ↳ Was aus der Kanne in die Tränke passt.
             case "pas_muck":return (0,0,0,h?.Dung??0);  // ↳ Die ganze Einstreu kommt auf den Misthaufen.
@@ -296,7 +324,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         if(!Pasture.AtHome(j.Tool)&&h==null)return "Wähle einen eigenen Offenstall.";  // ↳ Stallarbeiten nur am eigenen Stall.
         switch(j.Tool){  // ↳ Je Arbeit eigene Bedingungen.
             case "pas_buy":  // ↳ Ein Tier kaufen.
-                if(!Pasture.Breed(j.K))return "Unbekanntes Weidetier.";  // ↳ Nur Schaf und Ziege.
+                if(Pasture.Offer(j.K)==null)return "Unbekanntes Weidetier.";  // ↳ Nur Schaf, Ziege und ihre Rassen aus rasse.json.
                 if(h!.Animals.Count>=Pasture.Places)return $"Im Offenstall ist Platz für {Pasture.Places} Tiere.";  // ↳ Höchstens vier Tiere.
                 break;  // ↳ Weiter mit der Kasse.
             case "pas_give":  // ↳ Ein Tier abgeben.
@@ -410,9 +438,9 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         if(problem!="")return No(problem);  // ↳ Ohne Buchung abbrechen.
         switch(j.Tool){  // ↳ Je Arbeit die Wirkung.
             case "pas_buy":{  // ↳ Tier einziehen lassen.
-                var profile=Pasture.Profile(j.K);  // ↳ Tierprofil der Art.
+                var profile=Pasture.Offer(j.K)!;  // ↳ Tierprofil der Art oder Rasse, HerdProblem hat den Schlüssel geprüft.
                 Pay("Tierkauf",cost);  // ↳ Wie Hühner als Tier im Anlagevermögen.
-                var animal=new Grazer{Id=F.Next++,Kind=j.K,Since=F.Day};  // ↳ Erwachsenes Tier mit voller Gesundheit.
+                var animal=new Grazer{Id=F.Next++,Kind=profile.Key,Breed=profile.Breed,Since=F.Day};  // ↳ Erwachsenes Tier mit voller Gesundheit, Art und Rasse.
                 h!.Animals.Add(animal);p.Bought++;Revision++;  // ↳ Zählt für die Bestandsbilanz.
                 return Yes($"{animal.Title} ist eingezogen   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Kosten.
             }  // ↳ Ende des Kaufs.
@@ -523,6 +551,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         var log=report.Log;  // ↳ Meldungen gehören zum abgelaufenen Tag wie bei den Hühnern.
         bool rain=weather=="rain",snow=season==3||weather=="snow";  // ↳ Regen füllt die Tränken, im Winter und bei Schnee gibt es kein Weidegras.
         bool heat=season==1&&weather=="sun";  // ↳ An sonnigen Sommertagen trinken die Tiere mehr.
+        bool soaking=weather is "rain" or "snow";  // ↳ Regen und Schnee drücken nässeempfindliche Rassen wie im Hühnerstall (BP-051.03).
         var living=p.Herds.Where(h=>h.Animals.Count>0).ToList();  // ↳ Nur besetzte Ställe fressen.
         foreach(var h in p.Herds){h.Grazed=h.Fed=h.Short=h.Thirst=0;if(rain)h.Trough=Math.Min(Pasture.TroughLitres,h.Trough+Pasture.RainLitres);}  // ↳ Tageswerte neu beginnen, Regen füllt jede Tränke.
         if(living.Count==0){foreach(var h in p.Herds)h.Cared=false;return;}  // ↳ Ohne Tiere keine weitere Rechnung.
@@ -550,9 +579,11 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
             bool fedWell=h.Short==0,watered=h.Thirst==0;  // ↳ Versorgung der Nacht.
             bool udders=h.Animals.Any(a=>a.Kind=="ziege"&&a.Udder>=2*a.Profile.Daily);  // ↳ Volle Euter drücken.
             bool fleece=season==1&&h.Animals.Any(a=>a.Kind=="schaf"&&a.Wool>=2000);  // ↳ Dickes Vlies im Sommer.
-            if(!fedWell||!watered)h.Joy=Math.Max(0,h.Joy-12);  // ↳ Hunger oder Durst.
-            else if(!h.Cared&&h.Joy>80)h.Joy=Math.Max(80,h.Joy-2);  // ↳ Ohne Pflege sinkt sehr hohes Wohlbefinden langsam.
-            else h.Joy=Math.Min(h.Cared?100:80,h.Joy+4);  // ↳ Versorgt und gepflegt steigt es.
+            var temper=h.Temper;int cap=h.Cap;  // ↳ Wesen der Rassen in der Gruppe, beim Hausschaf und bei der Hausziege überall null.
+            if(!fedWell||!watered)h.Joy=Math.Max(0,h.Joy-(Flock.LackLoss-temper.Hardy));  // ↳ Hunger oder Durst, harte Rassen verlieren weniger.
+            else if(!h.Cared&&h.Joy>cap)h.Joy=Math.Max(cap,h.Joy-2);  // ↳ Ohne Pflege sinkt sehr hohes Wohlbefinden langsam bis zur Grenze.
+            else h.Joy=Math.Min(cap,h.Joy+4);  // ↳ Versorgt und gepflegt steigt es bis zur Grenze.
+            if(soaking)h.Joy=Math.Max(0,h.Joy-temper.Wet);  // ↳ Nasse Tage für nässeempfindliche Rassen.
             if(h.Dirty)h.Joy=Math.Max(0,h.Joy-6);  // ↳ Nasse, verschmutzte Einstreu.
             if(udders)h.Joy=Math.Max(0,h.Joy-4);  // ↳ Ungemolkene Ziegen.
             if(fleece)h.Joy=Math.Max(0,h.Joy-4);  // ↳ Ungeschorene Schafe in der Hitze.
@@ -567,7 +598,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
                 int part=fedWell?100:50;  // ↳ Hungrige Tiere geben die Hälfte.
                 if(a.Kind=="schaf")a.Wool=Math.Min(Pasture.FleeceMax,a.Wool+a.Profile.Daily*part/100);  // ↳ Das Vlies wächst bis 3 kg.
                 else{  // ↳ Ziegen geben Milch.
-                    int milk=a.Profile.Daily*(50+h.Joy/2)/100*part/100*(season==3?1:2)/2;  // ↳ Wohlbefinden und Hunger bestimmen die Menge, im Winter die Hälfte.
+                    int milk=a.Profile.Daily*(50+h.Joy/2)/100*part/100*(season==3?a.Profile.Winter:100)/100;  // ↳ Wohlbefinden und Hunger bestimmen die Menge, im Winter der Anteil der Rasse (Hausziege die Hälfte).
                     a.Udder=Math.Min(2*a.Profile.Daily,a.Udder+milk);  // ↳ Höchstens zwei Tagesmengen im Euter.
                 }  // ↳ Ende der Ziegen.
             }  // ↳ Ende der Tiere.
@@ -649,6 +680,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
             Check(h.Grazed is >=0 and <=100_000&&h.Fed is >=0 and <=100_000&&h.Short is >=0 and <=100_000&&h.Thirst is >=0 and <=1000);  // ↳ Nachtwerte im Rahmen. Der Bedarf kann sich seit der Nacht durch Kauf oder Abgabe geändert haben.
             foreach(var a in h.Animals){  // ↳ Jedes Tier.
                 Check(a.Id>0&&a.Id<f.Next&&ids.Add(a.Id)&&Pasture.Breed(a.Kind)&&a.Since>=p.Since&&a.Since<=f.Day&&a.Health is >=1 and <=100&&a.Hungry is >=0 and <=30);  // ↳ Nummer, Art, Tage und Gesundheit.
+                Check(a.Breed==null||Pasture.Offers.Any(o=>o.Breed==a.Breed&&o.Key==a.Kind));  // ↳ Eine Rasse gehört zur Art des Tiers (BP-051.03).
                 Check(a.Kind=="schaf"?a.Udder==0&&a.Wool is >=0 and <=Pasture.FleeceMax:a.Wool==0&&a.Udder>=0&&a.Udder<=2*a.Profile.Daily);  // ↳ Vlies nur am Schaf, Milch nur im Euter der Ziege.
             }  // ↳ Ende der Tiere.
         }  // ↳ Ende der Gruppen.

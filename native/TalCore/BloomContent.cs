@@ -23,6 +23,13 @@ public sealed record TradeVariety(string Id,string Name,string Crop,SeedSpec Spe
 {  // ↳ Beginn von TradeVariety
     public int[] Levels=>[Spec.Yield,Spec.Taste,Spec.Pace,Spec.Hardiness];  // ↳ Liefert die vier Stufen in der Reihenfolge von Trait.
 }  // ↳ Ende von TradeVariety
+// Rassenprofil einer Karte aus rasse.json (BP-051.03). Herkunft, Abstammung, Wesen, Klima und Leistungsspanne stehen als
+// belegte Kurztexte getrennt nebeneinander, die Spielwerte als ganze Zahlen. Hühner nutzen Hahnpreis, Ration, Lege- und
+// Pausennächte, Weidetiere Futter, Wasser, Mist, Tagesmenge und Winteranteil. Ruhe, Härte und Nässe gelten für beide Arten.
+public sealed record BreedSpec(string Short,string Origin,string Lineage,string Temper,string Climate,string Range,  // ↳ Kurzname im Stall und die fünf Kurztexte des Porträts.
+    decimal Price,decimal Male,int Ration,int Water,int Dung,int Daily,int Lay,int Rest,int Winter,int Calm,int Hardy,int Wet);  // ↳ Preise in Euro, Mengen in Gramm, Litern oder Millilitern, Nächte und Punkte.
+// Eine spielbare Rasse mit Kartenkennung, Schlüssel im Spielstand, Namen und der Tierart ihres einzigen Tierverweises.
+public sealed record AnimalBreed(string Card,string Key,string Name,string Species,BreedSpec Spec);  // ↳ Species ist huhn, schaf oder ziege.
 public sealed record ContentCard(string Id,string Name,string Section,string[] Links,string Source,string Description,  // ↳ Definiert den Datensatz ContentCard
     OrchardSpec? Orchard=null,ContainerSpec? Container=null,CookingSpec? Cooking=null,  // ↳ Übernimmt Orchard vom Typ OrchardSpec?
     MachineSpec? Machine=null,AttachmentSpec? Attachment=null,CoolingSpec? Cooling=null,CompostSpec? Recycling=null)  // ↳ Übernimmt Machine vom Typ MachineSpec?
@@ -32,6 +39,7 @@ public sealed record ContentCard(string Id,string Name,string Section,string[] L
     public SeedSpec? Seed {get;init;}  // ↳ Feste Erbanlagen einer kaufbaren Handelssorte (BP-036.04).
     public SieveSpec? Sieve {get;init;}  // ↳ Durchwurfsieb über der Schubkarre, nur werk.sieb (BP-048.05)
     public WormSpec? Worms {get;init;}  // ↳ Wurmkiste am Komposter, nur modul.wurm (BP-048.03)
+    public BreedSpec? Breed {get;init;}  // ↳ Rassenprofil einer Tierrasse, nur in rasse.json (BP-051.03).
     public string Category {get;internal set;}="";  // ↳ Definiert die Eigenschaft Category vom Typ string
     public string Visual {get;internal set;}="";  // ↳ Definiert die Eigenschaft Visual vom Typ string
     public string[] Dependencies {get;internal set;}=[];  // ↳ Definiert die Eigenschaft Dependencies vom Typ string[]
@@ -54,6 +62,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
     public readonly Dictionary<string,ContentGroup> Groups=[];  // ↳ Initialisiert Groups mit []
     public readonly Dictionary<string,ContentCard> Cards=[],Varieties=[],Packaging=[],Recipes=[];  // ↳ Legt Cards, Varieties, Packaging, Recipes vom Typ Dictionary<string,ContentCard> an
     public readonly Dictionary<string,TradeVariety> TradeVarieties=[];  // ↳ Kaufbare Saatgutsorten nach Kartenkennung (BP-036.04).
+    public readonly Dictionary<string,AnimalBreed> Breeds=[];  // ↳ Spielbare Tierrassen nach Schlüssel im Spielstand, etwa „vorwerk“, in der Reihenfolge von rasse.json (BP-051.03).
     public readonly Dictionary<string,string> Sources=[];  // ↳ Initialisiert Sources mit []
     internal BuildBook Construction {get;private set;}=null!;  // ↳ Definiert die Eigenschaft Construction vom Typ BuildBook
     readonly Dictionary<string,List<string>> related=[];  // ↳ Initialisiert related mit []
@@ -193,10 +202,21 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Price(unit.Price)&&Price(unit.Solar)&&Price(unit.Battery)&&unit.Slots is >=4 and <=40&&  // ↳ Jeder Ausbau benötigt einen eigenen positiven Preis in ganzen Cent.
         Price(unit.Tariff)&&unit.Tariff<=2&&Price(unit.Idle)&&unit.Idle<=4&&Price(unit.Load)&&unit.Load<=1&&  // ↳ Die bisherigen Grenzen für Tarif und Verbrauch bleiben erhalten.
         Price(unit.Peak)&&unit.Peak<=10&&unit.Capacity is >0 and <=10&&unit.Capacity==decimal.Round(unit.Capacity,2);  // ↳ Wie beim Tagesertrag sind bis zu zehn kWh in Hundertsteln zulässig.
+    // Prüft ein Rassenprofil beim Laden und bei der Gegenprobe mit veränderten Werten (BP-051.03). Die Kurztexte bleiben einzeln
+    // abnehmbar, darum hat jeder eine Mindestlänge. Werte, die eine Art nicht nutzt, sind null.
+    internal static bool ValidBreed(string species,BreedSpec breed){  // ↳ species ist huhn, schaf oder ziege.
+        bool texts=new[]{breed.Origin,breed.Lineage,breed.Temper,breed.Climate,breed.Range}.All(t=>t.Trim()==t&&t.Length is >=12 and <=90)&&  // ↳ Fünf getrennte Kurztexte des Porträts.
+            Regex.IsMatch(breed.Short,"^[A-ZÄÖÜ][a-zäöüß]{3,15}$");  // ↳ Ein Wort als Kurzname im Stall, etwa „Waldziege“.
+        bool hen=species=="huhn"&&Price(breed.Male)&&breed.Ration is >=100 and <=750&&breed.Ration%25==0&&breed.Lay is >=1 and <=6&&  // ↳ Henne mit Hahnpreis, Ration im 25-g-Raster und Legetakt.
+            breed.Rest is >=1 and <=4&&breed.Water==0&&breed.Dung==0&&breed.Daily==0&&breed.Winter==0;  // ↳ Wasser folgt beim Huhn den Portionen, Mist und Wintermilch gibt es nicht.
+        bool grazer=species is "schaf" or "ziege"&&breed.Male==0&&breed.Ration is >=500 and <=6000&&breed.Water is >=1 and <=12&&  // ↳ Weidetier mit Futter und Wasser je Tag.
+            breed.Dung is >=100 and <=5000&&breed.Daily is >=10 and <=4000&&breed.Lay==0&&breed.Rest==0&&breed.Winter is >=1 and <=100;  // ↳ Mist, Tagesmenge und Winteranteil in Prozent.
+        return texts&&(hen||grazer)&&Price(breed.Price)&&breed.Calm is >=0 and <=10&&breed.Hardy is >=0 and <=10&&breed.Wet is >=0 and <=10;  // ↳ Preis bis 200 € und Wesenswerte bis zehn Punkte.
+    }  // ↳ Ende von ValidBreed
     void Configure(ContentGroup g,ContentCard e){  // ↳ Definiert die Aktion Configure
         bool Hue(string s)=>Regex.IsMatch(s,"^[a-f0-9]{6}$");  // ↳ Definiert die lokale Funktion Hue
         bool Port(string t)=>t is "Kat1" or "Kat2" or "Pritsche";  // ↳ Definiert die lokale Funktion Port
-        Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement,e.Sieve,e.Worms,e.Seed}.Count(p=>p!=null)<=1,e.Id);  // ↳ Höchstens ein Spielprofil je Karte, auch für Sieb, Wurmkiste und Handelssorte.
+        Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement,e.Sieve,e.Worms,e.Seed,e.Breed}.Count(p=>p!=null)<=1,e.Id);  // ↳ Höchstens ein Spielprofil je Karte, auch für Sieb, Wurmkiste, Handelssorte und Tierrasse.
         if(e.Implement is {} tool){  // ↳ Führt den Zweig aus, wenn e.Implement is {} tool
             Check(g.Id=="werk"&&Price(tool.Price)&&tool.Grams is >0 and <7000&&tool.Millilitres is >0 and <10000&&  // ↳ Prüft g.Id=="werk"&&Price(tool.Price…
                 tool.Percent is >0 and <=75&&tool.Action is "hoe" or "pick" or "sow" or "weed" or "harvest" or "feed" or "plant" or "mount" or "water" or "prune"  // ↳ Bisherige Handgriffe.
@@ -220,6 +240,15 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             e.Dependencies=[plant];  // ↳ Die Saat gehört zur Grundkultur der verknüpften Pflanze.
             Live(e,"PlantBook · "+crop,Candidate==null?"native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat "+e.Name:"");  // ↳ Spielbar mit dem Bild der Grundkultur. Nur eingebettete Daten tragen den Testbeleg.
         }  // ↳ Ende der Handelssorte.
+        if(e.Breed is {} breed){  // ↳ Tierrasse mit eigenem Profil (BP-051.03).
+            // Eine Rasse verweist auf genau eine Tierart mit Spielprofil: das Huhn im Hühnerstall, Schaf oder Ziege im Offenstall.
+            string[] kinds=e.Links.Where(l=>l.StartsWith("tier.",StringComparison.Ordinal)).ToArray();  // ↳ Verweise auf Tierkarten.
+            string species=kinds.Length==1?kinds[0][5..]:"";  // ↳ Art der Rasse aus ihrem einzigen Tierverweis.
+            Check(g.Id=="rasse"&&ValidBreed(species,breed)&&!Pasture.Breed(e.Key)&&  // ↳ Profil im Rahmen, Schlüssel nie gleich einer Tierart.
+                Breeds.TryAdd(e.Key,new(e.Id,e.Key,e.Name,species,breed)),e.Id);  // ↳ Jede Rasse erscheint genau einmal.
+            e.Dependencies=[kinds[0],"bau."+(species=="huhn"?"coop":Pasture.Kind)];  // ↳ Hühner leben im Hühnerstall, Schafe und Ziegen im Offenstall.
+            Live(e,(species=="huhn"?"Flock · ":"Pasture · ")+e.Key);  // ↳ Spielbar im Stall. Den Testbeleg vergibt ContentProof nach der Rassenprobe.
+        }  // ↳ Ende der Tierrasse.
         if(e.Recycling is {} bin){  // ↳ Führt den Zweig aus, wenn e.Recycling is {} bin
             Check(e.Id=="mittel.kompost"&&Price(bin.Price)&&bin.Portions is >=2 and <=8&&bin.Capacity>=bin.Portions&&  // ↳ Prüft e.Id=="mittel.kompost"&&Price…
                 bin.Capacity<=32&&bin.Water is >=1 and <=8&&bin.Maturity is >=2 and <=28&&  // ↳ Verknüpft die Teilausdrücke mit <=

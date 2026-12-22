@@ -609,7 +609,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         int wool = v.S.Lots.Single(l => l.K == "wolle").Q, milk = v.S.Lots.Single(l => l.K == "milch").Q;  // ↳ Güte der Zutaten im Lager.
         int goat = v.HerdAt(id)!.Animals.Single(a => a.Kind == "ziege").Id;  // ↳ Die Ziege für die Abgabe.
         (string Name, string Tool, string Key, int Grade, int Units, int Site)[] works = [  // ↳ Alle Arbeiten mit Ziel und Angaben.
-            ("Schaf kaufen", "pas_buy", "schaf", 0, 0, id), ("Ziege kaufen", "pas_buy", "ziege", 0, 0, id), ("Heuballen", "pas_hay", "", 0, 1, id),  // ↳ Käufe.
+            ("Schaf kaufen", "pas_buy", "schaf", 0, 0, id), ("Ziege kaufen", "pas_buy", "ziege", 0, 0, id), ("Waldziege kaufen", "pas_buy", "wald", 0, 0, id),  // ↳ Tierkäufe, auch die Rasse aus rasse.json (BP-051.03).
+            ("Heuballen", "pas_hay", "", 0, 1, id),  // ↳ Heukauf.
             ("Heuvorrat", "pas_hay", "", 0, Pasture.MaxBales, id), ("Tränke", "pas_water", "", 0, 0, id), ("Pflege", "pas_care", "", 0, 0, id),  // ↳ Versorgung.
             ("Ausmisten", "pas_muck", "", 0, 0, id), ("Schur", "pas_shear", "", 0, 0, id), ("Melken", "pas_milk", "", 0, 0, id),  // ↳ Einstreu und Ertrag.
             ("Kompost", "pas_compost", "", 0, 0, id), ("Abgabe", "pas_give", goat.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 0, id),  // ↳ Mist und Abgabe.
@@ -638,6 +639,34 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
             Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
     }  // ↳ Ende von Grazers.
+
+    // Hühnerstall mit Haushuhn und Hühnerrassen (BP-051.03): Jeder Tierkauf läuft über den regulären Stallgang, bucht genau den
+    // Preis der Rasse, bleibt nach Laden gleich und bringt genau ein Tier der gewählten Rasse. Fremde Schlüssel kaufen nichts.
+    static void Hens(Probe p)  // ↳ Ein Hühnerstall auf dem Vergleichshof.
+    {  // ↳ Beginn von Hens.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof.
+        if (!Spot(c => v.Build("coop", c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Hühnerstall");  // ↳ Ohne Stall keine Probe.
+        int id = v.S.Sites.Last(x => x.Kind == "coop").Id;  // ↳ Der neue Stall.
+        var works = Flock.Hens.SelectMany(h => new[] { (Name: h.Name + " Henne", Action: "hen", h.Key, Price: h.Price), (Name: h.Name + " Hahn", Action: "rooster", h.Key, Price: h.Male) }).ToArray();  // ↳ Henne und Hahn je Rasse.
+        Reloaded(p, v, "Hühnerstall", works.Select(w => (w.Name, (Func<Valley, Result>)(x => x.Poultry(id, w.Action, w.Key)))));  // ↳ Dieselben Käufe auf zwei geladenen Kopien.
+        foreach (var w in works)  // ↳ Jeder Kauf auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; var flock = x.S.Flocks.Single(c => c.Id == id); int birds = flock.Birds.Count;  // ↳ Kasse und Tiere vorher.
+            p.Bought++;  // ↳ Zählt den geprüften Weg.
+            if (!x.Poultry(id, w.Action, w.Key).Ok) { p.Note("P0 Hühnerstall lehnt einen gültigen Tierkauf ab", w.Name); continue; }  // ↳ Jeder Kauf ist hier zulässig.
+            Drain(x);  // ↳ Weg und Kauf abschließen.
+            if (x.F.Money != cash - w.Price) p.Note("P0 Hühnerstall bucht nicht genau den Tierpreis", $"{w.Name} · {cash} € − {w.Price} € ≠ {x.F.Money} €");  // ↳ Genau einmal der Preis der Rasse.
+            if (flock.Birds.Count != birds + 1 || flock.Birds[^1].Breed != (w.Key == "" ? null : w.Key)) p.Note("P0 Hühnerstall ändert den Tierbestand", w.Name);  // ↳ Genau ein Tier der gewählten Rasse.
+        }  // ↳ Ende von Schleife.
+        foreach (var key in new[] { "hoehe", "wald", "huhn", "Vorwerk" })  // ↳ Rind, Ziege, Tierart und falsche Schreibweise.
+        {  // ↳ Beginn von Schleife.
+            p.Bought++;  // ↳ Zählt den Gegenweg.
+            if (v.PoultryCheck(id, "hen", key).Ok) p.Note("P0 Hühnerstall kauft ein fremdes Tier", key);  // ↳ Nur bekannte Hühnerrassen.
+        }  // ↳ Ende von Schleife.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK HÜHNERRASSEN IM PREISSCHUTZ · {works.Length} Tierkäufe nach Laden gleich und genau zum Preis der Rasse gebucht, je ein Tier der gewählten Rasse, 4 fremde Schlüssel abgelehnt");  // ↳ Eigener Nachweis im Preisschutzlauf.
+    }  // ↳ Ende von Hens.
 
     static void Fetch(Valley x)  // ↳ Holt das gekaufte Baumaterial vollständig ab.
     {  // ↳ Beginn von Fetch.
@@ -1214,6 +1243,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Previewed(p, pond, "Teich", PondViews(id));  // ↳ Jede Vorschau dreimal ohne Wirkung.
             Reloaded(p, pond, "Teich", PondDecisions(id));  // ↳ Jede Entscheidung auf zwei geladenen Kopien gleich.
         });  // ↳ Ende der Teichprobe.
+        Step("Hühnerrassen", () => Hens(p));  // ↳ Prüft Laden und Buchung der Tierkäufe im Hühnerstall, auch der Rassen (BP-051.03).
         Step("Weidetiere", () => Grazers(p));  // ↳ Prüft Vorschau, Laden und Buchung am Offenstall und im Landhaus (BP-052.02).
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.

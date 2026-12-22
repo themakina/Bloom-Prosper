@@ -46,7 +46,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.
         flowers=null;
         cookingList.Clear();showCookingList=false;showFilling=false;restPage=0;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche und bei den Rezepten.
-        foldGive=0;foldProducts=false;  // ↳ Jeder Besuch am Offenstall beginnt bei den Tieren ohne offene Abgabe.
+        foldGive=0;foldProducts=false;foldBreeds=false;  // ↳ Jeder Besuch am Offenstall beginnt bei den Tieren ohne offene Abgabe, die gewählte Rasse bleibt.
         if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=keysOpen=padView=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();  // ↳ Schließt die vorigen Hilfen, Tonfenster und Tastenübersicht, verwirft Auswahlen und stellt den Zeiger zurück.
     }  // ↳ Ende von OnMenuChanged
     bool themeContrast;  // ↳ Legt themeContrast vom Typ bool an
