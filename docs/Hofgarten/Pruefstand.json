@@ -1896,12 +1896,20 @@
       "supplement": [
         "Teilernte-Versicherung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc",
+      "results": "136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2",
+      "supplement": [
+        "Kuehlung-Lohn-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc",
-  "results": "136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2",
+  "code": "9562ce79a52388f7d1fcb0b43c428f1915427694a1d91ef3dc77c0738c1f5a85",
+  "results": "66f5b213910ffc15e750062ccfc22234b1486a1f35ab556f20ff5c2d3bba141f",
   "supplement": [
-    "Kuehlung-Lohn-Linux.txt"
+    "Zaehltexte-Betrieb-Linux.txt"
   ]
 }

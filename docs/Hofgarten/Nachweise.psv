@@ -1275,3 +1275,4 @@ zahlendeutsch|Core/Measures.cs|TalTests/DecimalTests.cs|Zahlenkern|OK ZAHLEN DEU
 zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIEL ·|LegibilityChecks
 teilernte|TalCore/GroundCare.cs|TalTests/EnterpriseTests.cs|Teilerntekern|OK VERSICHERUNG NACH TEILERNTE ·|PartialCover
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
+zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts

@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Einzahl und Mehrzahl in Arbeitsplan, Handel, Betriebsfenster und Spielmenü
+
+[Spielcode 9562ce79a523](https://github.com/themakina/Bloom-Prosper/commit/9562ce79a52388f7d1fcb0b43c428f1915427694a1d91ef3dc77c0738c1f5a85) · [Prüfstand 66f5b213910f](https://github.com/themakina/Bloom-Prosper/commit/66f5b213910ffc15e750062ccfc22234b1486a1f35ab556f20ff5c2d3bba141f) · [Vollständiger Prüflauf unter Linux](Tests31/Zaehltexte-Betrieb-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Zaehltexte-Betrieb-Linux.txt 'Zähltexte in Arbeitsplan, Handel, Betriebsfenster und Spielmenü stehen bei eins in der Einzahl, dazu Kassenprognose mit Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Punkt P2 der Fertig-Liste in [ROADMAP.md](../../ROADMAP.md) (BP-105.06).
+
+- **Meldungen im Betrieb.** `Tal.Tests --enterprise` meldet `OK ZÄHLTEXTE IM BETRIEB`. Ohne Radieschensaat lehnt ein Standardbeet von 4 m² die Aussaat mit „Zu wenig Saatgut. Für 4 m² brauchst du 1 Portion, 0 frei.“ ab, mit genau einer Portion gelingt sie. `OK LIEFERVERTRAG` verlangt beim Vertragsende ohne Bonus „1 von 4 Lieferungen fehlte.“. Die Gegenproben ohne Korrektur scheitern an „1 Portionen“ und an „1 von 4 Lieferungen fehlten“.
+- **Handel im Spiel.** `--tal-check --tal-lesbar` meldet `OK LESBARKEIT` jetzt mit „Mira · 1 Weg“: Hat Mira drei ihrer vier Wege hinter sich, steht im Handel „Mira · 1 Weg“. Die Gegenprobe ohne Korrektur scheitert an „Einzahl im Handel · Miras letzter Weg“.
+- **Weitere Texte ohne eigene Probe.** Arbeitsplan (Plätze, Beete, Pflanzplätze, Lagertage, Nächte bis zur Ernte, Saatportionen, Eier, Jungfische, Fänge), Kühlfrist am Dorfmarkt, Abholwege im Fachmarkt, knappes Lager in der Spielhilfe, offene Arbeitsschritte, Rückschnitt, Lagerplätze, überholte Aufträge, weitere Posten im Betriebsfenster und bezahlbare Pläne im Spielmenü nutzen dieselben Helfer `Many` im Client und `Count` im Kern.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1209 OK-Zeilen, eine mehr als der Lauf Kuehlung-Lohn-Linux. `OK LESBARKEIT` nennt zusätzlich „Mira · 1 Weg“, alle übrigen Zeilen sind dieselben.
+
 ## Kühlung nach den Löhnen in der Kassenprognose
 
 [Spielcode 1ad343ca18a9](https://github.com/themakina/Bloom-Prosper/commit/1ad343ca18a9ea2db138b6d8d1831df8c5e4599b9d58c9cd027195c83cdef2cc) · [Prüfstand 136f9e4ff1b1](https://github.com/themakina/Bloom-Prosper/commit/136f9e4ff1b1721c7f112ba431efb95bd3fca6b084a024f3d07d829a4d3cd2d2) · [Vollständiger Prüflauf unter Linux](Tests31/Kuehlung-Lohn-Linux.txt)
