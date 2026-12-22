@@ -598,6 +598,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.S.Retail==null&&purses.Length==4&&offer is {Baskets:0,Cart:0,Available:>0}&&price>0,"Unbenutzter Markt vor dem Rundgang");  // ↳ Ein früherer Kauf oder eine vorhandene Liste würde die Gegenprobe entwerten.
         Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;  // ↳ Öffnet die Ausweisung über die Karte.
         Must(Panel=="settlement"&&V.Settlement().Zoned==Valley.HomeLimit,"Ausgangslage der Ausweisung");  // ↳ Prüft Menü und verfügbare Plätze.
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="settlement","Hilfe zur Ortsentwicklung · "+Ui.GuideTopic);  // ↳ F1 erklärt Wohnplätze und Zuzug statt der Dorfanfragen (BP-136.01).
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="settlement","Ortsentwicklung nach der Hilfe");  // ↳ Escape schließt nur die Hilfe.
         Hit("Wohnplätze sperren");yield return 0;  // ↳ Schlägt den heutigen Bestand als Obergrenze vor.
         Must(V.Settlement().Zoned==Valley.HomeLimit,"Baustopp ohne Bestätigung");  // ↳ Die Vorschau darf den Ortsplan noch nicht verändern.
         Hit("Ausweisung bestätigen");yield return 0;Hit("Ganzes Viertel");yield return 0;  // ↳ Bestätigt den Baustopp und plant die erneute Freigabe.

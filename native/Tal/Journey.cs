@@ -175,6 +175,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowMixed:  // ↳ Mischkultur wie über den Knopf im Beetfenster (BP-136.01).
                 if(site is {Kind:"bed",Owner:0}&&F.Find(site.Id) is {Crop:""})OpenMixedBed(site);else App.SwitchTool("hoe");break;  // ↳ Ohne leeres eigenes Beet öffnet die Beetplanung.
             case Destination.ShowSeats:OpenSeats();break;  // ↳ Sitzplatzberatung wie über „Sitzplatz gestalten“ in der Bauplanung der Terrasse.
+            case Destination.ShowSky:App.Open("sky");break;  // ↳ Wetterstation wie über „Wetter morgen“ in der Hofübersicht (BP-136.01).
+            case Destination.ShowRainGauges:App.Open("rain");break;  // ↳ Regenmesser wie über den Verweis in der Wetterstation.
+            case Destination.ShowSoilTypes:if(V.SoilPlotsExist)App.Open("soil");else App.SwitchTool("hoe");break;  // ↳ Bodenarten wie aus der Hofsuche, ohne Freilandbeet die Beetplanung.
+            case Destination.ShowSettlement:OpenSettlement();break;  // ↳ Ortsentwicklung wie über Karte und Hofsuche, beginnt mit einer frischen Auswahl.
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers

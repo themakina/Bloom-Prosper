@@ -6,7 +6,8 @@ public enum GuideArea { Garten, Handel, Ausbau, Betrieb }  // ↳ Definiert die 
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,  // ↳ Definiert die Aufzählung Destination
     Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise,  // ↳ Ziele der Möglichkeiten und der Hilfe, jeweils ein Fenster oder Werkzeug.
     ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
-    ShowMixed, ShowSeats }  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
+    ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
+    ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement }  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -200,6 +201,20 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("retreat",projects,"Sitzplatz vorschlagen lassen","Kostenlose Vorschau mit Weg und Schatten",  // ↳ Eintrag zur Sitzplatzberatung (BP-021.08).
             "Beschreibe einen Wunsch wie „schattig bis 55 €“. Die Beratung zeigt bis zu drei Lagen mit Weg vom Haus, Schatten und Preis. Erst der Bau kostet Geld.",  // ↳ Vorschau und Bau sind getrennt.
             "","Sitzplatz gestalten",Destination.ShowSeats);  // ↳ Ohne freie Fläche nennt das Fenster selbst den Grund.
+        // Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung erklärten mit F1 bisher Talbote, Gießen oder Dorfanfragen (BP-136.01).
+        yield return new("sky",garden,"Wetter am Hof messen","Eigene Station neben der Talprognose",  // ↳ Eintrag zur Wetterstation (BP-103.17).
+            $"Der Talbote sagt das Wetter für das ganze Tal an. Eine Station für {Euro.Show(WeatherStation.Price)} misst jeden Abend am gewählten Standort und zeigt, wie stark die Ansage dort abweicht.",  // ↳ Was die eigene Messung bringt, Preis aus dem Kern.
+            "","Wetterstation öffnen",Destination.ShowSky);  // ↳ Die Talprognose steht jedem Hof offen, Kauf und Umstellen nennen ihre Sperrgründe im Fenster.
+        yield return new("rain",garden,"Regenschatten messen","Zwei Becher für Freiland und Traufe",  // ↳ Eintrag zu den Regenmessern (BP-103.14).
+            $"Unter Dachüberständen und hinter Häusern kommt bei Wind nur ein Teil des Regens an. Zwei Regenmesser für {Euro.Show(RainGauges.Price)} zeigen den Unterschied, auch an einem Beet.",  // ↳ Was der Vergleich zeigt, Preis aus dem Kern.
+            "","Regenmesser öffnen",Destination.ShowRainGauges);  // ↳ Kauf, Umstellen und Ablesen nennen ihre Sperrgründe im Fenster.
+        bool ground=v.SoilPlotsExist;  // ↳ Eigene Freilandbeete wie in der Liste der Bodenarten, ohne Hochbeete.
+        yield return new("bodenart",garden,"Boden der Beete vergleichen","Sandflächen mit Bentonit verbessern",  // ↳ Eintrag zu den Bodenarten (BP-040.07). Das Thema „soil“ erklärt die Salzbelastung.
+            $"Sand trocknet schneller als Lehm. Bentonit für {Euro.Show(BentoniteSoil.CellPrice)} je m² wirkt nur auf die Sandfelder der gewählten Fläche und bleibt im Boden.",  // ↳ Wirkung, Preis und Grenze der Gabe.
+            ground?"":"Lege zuerst ein Beet im Freiland an.",ground?"Bodenarten öffnen":"Beete planen",Destination.ShowSoilTypes);  // ↳ Ohne Freilandbeet führt das Ziel wie bei der Mischkultur zur Beetplanung.
+        yield return new("settlement",business,"Zuzug ins Marktviertel","Wohnplätze, Nachfrage und Bewohner",  // ↳ Eintrag zur Ortsentwicklung (BP-058.13).
+            "Drei Tagesabschlüsse in Folge mit mindestens 50 Punkten bringen ein Haus. Kulturen, Obstbäume, Teich, Terrasse und Hofkäufe zählen, die Ausweisung begrenzt den Zuzug.",  // ↳ Wie das Viertel wächst und was es begrenzt.
+            "","Ortsentwicklung öffnen",Destination.ShowSettlement);  // ↳ Das Marktviertel gibt es auf jedem Hof.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

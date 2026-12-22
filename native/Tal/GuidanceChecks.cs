@@ -124,14 +124,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
         foreach(var (key,info) in Explanation.All)  // ↳ Alle Anleitungen aus Wegweiser.psv.
             Must(Ui.HelpRows(info.Steps)<=Hud.HelpStepRows&&Ui.HelpRows(info.Risk)<=Hud.HelpRiskRows,"Anleitung zu lang "+key);  // ↳ Schritte höchstens fünf, Folgen höchstens vier Zeilen.
-        string[] own=["story","events","friends","boerse","rivals","umland","mixed","retreat"];  // ↳ Fenster, deren Hilfethema wie das Fenster heißt (BP-136.01). Die Mischkultur öffnet nur mit leerem eigenem Beet.
+        string[] own=["story","events","friends","boerse","rivals","umland","mixed","retreat","sky","rain","bodenart","settlement"];  // ↳ Fenster mit eigenem Hilfethema (BP-136.01). Mischkultur und Bodenarten öffnen nur mit passendem Beet.
+        static string Window(string key)=>key=="bodenart"?"soil":key;  // ↳ Das Fenster der Bodenarten heißt „soil“, das gleichnamige Thema erklärt die Salzbelastung.
         foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
             var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
             LoadWorld(world);Open("");yield return 0;  // ↳ Ruft LoadWorld mit world auf
             int day=V.F.Day;decimal money=V.F.Money;  // ↳ Initialisiert day mit V.F.Day
             Desk.Text=developed?120:90;Desk.Size=developed?113:80;Desk.Contrast=developed;  // ↳ Setzt Desk.Text auf je nach developed entweder 120 oder 90
-            bool mixable=V.Possibilities().Any(e=>e.Key=="mixed"&&e.Ready);  // ↳ Ohne leeres Beet führt der Eintrag zur Beetplanung statt in die Mischkultur.
-            expected+=mixable?own.Length:own.Length-1;  // ↳ Je Hof alle Fenster, die Mischkultur nur mit leerem Beet.
+            bool mixable=V.Possibilities().Any(e=>e.Key=="mixed"&&e.Ready),ground=V.SoilPlotsExist;  // ↳ Ohne leeres Beet oder Freilandbeet führen die Einträge zur Beetplanung.
+            expected+=own.Length-(mixable?0:1)-(ground?0:1);  // ↳ Je Hof alle Fenster, Mischkultur und Bodenarten nur mit passendem Beet.
             foreach(var key in Explanation.All.Keys){  // ↳ Verarbeitet jedes key aus Explanation.All.Keys
                 Open("");yield return 0;  // ↳ Ruft Open mit "" auf
                 phase="Hilfe "+key;  // ↳ Setzt phase auf "Hilfe "+key
@@ -142,8 +143,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 disabled+=Ui.AuditLive(states);  // ↳ Ergänzt disabled um Ui.AuditLive(states)
                 KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
                 Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);  // ↳ Prüft Ui.Explaining&&Explanation.All…
-                if(own.Contains(key)&&(key!="mixed"||mixable)){Must(Panel==key&&Ui.GuideTopic==key,"F1 im Fenster "+key+" · "+Ui.GuideTopic);windows++;}  // ↳ F1 erklärt das geöffnete Fenster statt der allgemeinen Hilfe.
-                else if(key=="mixed")Must(Tool=="hoe"&&Ui.GuideTopic=="garden","Ohne leeres Beet zur Beetplanung · "+Ui.GuideTopic);  // ↳ Der Sperrgrund nennt den Weg, F1 erklärt dort das Anlegen.
+                if(own.Contains(key)&&(key!="mixed"||mixable)&&(key!="bodenart"||ground)){Must(Panel==Window(key)&&Ui.GuideTopic==key,"F1 im Fenster "+key+" · "+Ui.GuideTopic);windows++;}  // ↳ F1 erklärt das geöffnete Fenster statt der allgemeinen Hilfe.
+                else if(key is "mixed" or "bodenart")Must(Tool=="hoe"&&Ui.GuideTopic=="garden","Ohne passendes Beet zur Beetplanung · "+key+" · "+Ui.GuideTopic);  // ↳ Der Sperrgrund nennt den Weg, F1 erklärt dort das Anlegen.
                 Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;  // ↳ Ruft Ui.AuditSheet auf
                 total++;  // ↳ Erhöht total um eins
             }  // ↳ Ende von Schleife über Explanation.All.Keys
@@ -166,6 +167,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.F1);yield return 0;  // ↳ F1 im geöffneten Fenster.
         Must(Panel=="mixed"&&Ui.GuideTopic=="mixed"&&Selected==V.F.Tiles.Single().Id,"Mischkultur aus der Hilfe · "+Ui.GuideTopic);  // ↳ Das Fenster gehört zum leeren Beet.
         windows++;expected++;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Zählt den Aufruf und schließt Hilfe und Fenster.
+        // Auf demselben Neustart öffnet der Eintrag der Bodenarten ab dem ersten Beet die Liste statt der Beetplanung.
+        Ui.Explain("bodenart");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;yield return 0;  // ↳ Derselbe Weg wie bei jedem Thema.
+        Must(Panel=="soil"&&Ui.HasAction($"Boden Fläche {V.F.Tiles.Single().Id}"),"Bodenarten aus der Hilfe mit dem neuen Beet");  // ↳ Die Liste zeigt das neue Beet, solange keine Hilfe darüber liegt.
+        KeyPress(Key.F1);yield return 0;  // ↳ F1 im geöffneten Fenster.
+        Must(Panel=="soil"&&Ui.GuideTopic=="bodenart","F1 in den Bodenarten · "+Ui.GuideTopic);  // ↳ Das Thema der Bodenarten, nicht die Salzbelastung.
+        windows++;expected++;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Zählt den Aufruf und schließt Hilfe und Fenster.
         foreach(string issue in states)GD.Print("PRÜFEN ",issue);  // ↳ Verarbeitet jedes issue aus states
         Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");  // ↳ Prüft „Unvollständige Hilfeziele“
         // Die Regelprüfung lief in jedem Bild mit: Keine Hilfeansicht hat in beiden Schrift- und Fenstergrößen einen Befund,
@@ -174,7 +181,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen.
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
-        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur und Sitzplatzberatung öffnet das Thema des Fensters · ",  // ↳ Nennt die geprüften Fenster.
-            windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem leeren Beet");  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
+        GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, ",  // ↳ Nennt die geprüften Fenster.
+            "Bodenarten und Ortsentwicklung öffnet das Thema des Fensters · ",windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet");  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
     }  // ↳ Ende von FullHelp
 }  // ↳ Ende von Main
