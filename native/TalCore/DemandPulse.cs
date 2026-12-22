@@ -55,7 +55,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Revision++;  // ↳ Erhöht Revision um eins
         if(item==DemandFocus.None)return Yes("Heute ohne besondere Nachfrage.");  // ↳ Meldet den Erfolg „Heute ohne besondere Nachfrage.“, falls item==DemandFocus.None
         string name=Content.Goods[item].Name;  // ↳ Initialisiert name mit Content.Goods[item].Name
-        if(!same)AddNotice($"Heute gefragt · {name}. {cause}. Haushalte bieten am Hofstand heute mehr dafür.",BulletinKind.Market);  // ↳ Ruft AddNotice auf, falls !same
+        if(!same)MarketNotice($"Heute gefragt · {name}. {cause}. Haushalte bieten am Hofstand heute mehr dafür.",item);  // ↳ Neue Ware des Tages in der Hofpost, neu nur zu eigener Ware (BP-137.01).
         return Yes($"Heute gefragt · {name}. {cause}.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von SetDemand
 }  // ↳ Ende von Valley

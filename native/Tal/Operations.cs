@@ -354,7 +354,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Paper
     void Inbox(){  // ↳ Definiert die Aktion Inbox
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);  // ↳ Ruft Side auf
-        Choice("notice",Left,226,Span,["Alle Meldungen","Ungelesen","Neu entdeckt","Ernte","Versorgung","Handel","Rückfragen und Fehler","Hof","Auszeichnungen"],notices,n=>{notices=n;newsPage=0;},"Gleichartige Ereignisse eines Tages werden zusammengefasst.");  // ↳ Ruft Choice auf
+        Choice("notice",Left,226,Span,["Alle Meldungen","Ungelesen","Neu entdeckt","Ernte","Versorgung","Handel","Rückfragen und Fehler","Hof","Auszeichnungen"],notices,n=>{notices=n;newsPage=0;},"Gleichartige Ereignisse eines Tages werden zusammengefasst. Börse, Nachbarhöfe und Tagesnachfrage zu Waren, die dein Hof gerade nicht führt, stehen gelesen unter Handel.");  // ↳ Filter der Hofpost mit Erklärung, warum fremde Marktmeldungen nicht als neu zählen (BP-137.01).
         var feed=App.News.Where(n=>notices switch{  // ↳ Initialisiert feed mit eine Liste aus App.News.Where(n=>notices switch{ 0=>true…
             0=>true,1=>!n.Read,2=>n.Kind==BulletinKind.Discovery,3=>n.Kind==BulletinKind.Harvest,  // ↳ Für 0 gilt true
             4=>n.Kind==BulletinKind.Supply,5=>n.Kind==BulletinKind.Market,6=>n.Kind==BulletinKind.Warning,7=>n.Kind==BulletinKind.Farm,_=>n.Kind==BulletinKind.Honour  // ↳ Für 4 gilt n.Kind==BulletinKind.Supply

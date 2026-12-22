@@ -75,6 +75,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(notes.Count>Guidance.Limit)notes.RemoveAt(notes.Count-1);  // ↳ Ruft notes.RemoveAt mit notes.Count-1 auf, falls notes.Count>Guidance.Limit
         return idx<0;  // ↳ Liefert idx<0
     }  // ↳ Ende von AddNotice
+    // BP-137.01 · Börse, Nachbarhöfe und Tagesnachfrage melden sich weiter zu jeder Ware. Neu zählt eine solche
+    // Marktmeldung aber nur zu eigener Ware, sonst steht sie gelesen im Verlauf unter „Handel“.
+    public const int OwnGoodDays=14;  // ↳ So viele Tage gilt eine geerntete, hergestellte oder verkaufte Ware noch als eigene.
+    // Eigene Ware liegt im Lager oder ist unterwegs, wächst auf einem Beet oder ist dort geplant, hängt an einem eigenen
+    // Obstbaum, liegt als Saat im Haus oder wurde heute oder in den letzten 14 Tagen geerntet, hergestellt oder verkauft.
+    public bool OwnGood(string good)=>S.Lots.Any(l=>l.K==good&&l.N>0)||F.Tiles.Any(t=>t.Crop==good||t.Plan==good)||  // ↳ Vorrat, Beet und Beetplan zuerst, das sind die häufigsten Fälle.
+        S.Trees.Any(t=>FruitOn(t).Key==good)||F.Seeds.GetValueOrDefault(good)>0||Worked(F.Log,good)||  // ↳ Obstbaum, Saat im Haus und der laufende Tag.
+        F.Reports.Skip(Math.Max(0,F.Reports.Count-OwnGoodDays)).Any(r=>r.Day>=F.Day-OwnGoodDays&&Worked(r.Log,good));  // ↳ Nur die Tagesberichte der letzten 14 Tage, ältere Verkäufe zählen nicht mehr.
+    static bool Worked(Daybook log,string good)=>  // ↳ Ernte, Küche und Verkauf eines Tages mit dieser Ware.
+        log.Harvest.GetValueOrDefault(good)>0||log.Made.GetValueOrDefault(good)>0||log.Sales.GetValueOrDefault(good)>0;  // ↳ Liest nur den Tagesbericht und ändert nichts.
+    // Marktmeldung zu einer Ware: zu eigener Ware neu, zu fremder Ware gelesen im Verlauf. Die Meldung selbst bleibt gleich.
+    bool MarketNotice(string text,string good)=>AddNotice(text,BulletinKind.Market,read:!OwnGood(good));  // ↳ Derselbe Weg in die Hofpost wie bisher, nur mit Lesestand.
 
     // Only first access is celebrated. Losing a building or spending stock never grants an entitlement.
     sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages,int Shows,StoryMark Story);  // ↳ Vergleichsstand der Hofpost, mit Talgeschichte.

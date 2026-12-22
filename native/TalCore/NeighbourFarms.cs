@@ -167,16 +167,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(farm.Plan==null&&rest==null)continue;  // ↳ Weder Anbau noch Lagerrest.
             var plan=farm.Plan is {} field?(field.Crop,field.Units,field.Due,field.OwnPrice):(Crop:rest!.Crop,Units:rest.Units,Due:rest.Harvest,OwnPrice:true);  // ↳ Den selben Abnahmeweg für die gelagerte Menge nutzen.
             string good=Content.Goods[plan.Crop].Name;  // ↳ Die Meldung nennt stets die tatsächlich angebotene Ware.
-            if(plan.Due==F.Day+1)AddNotice(plan.OwnPrice?$"Morgen bietet {EstateName(farm.Id)} {plan.Units} × {good} am Regionalmarkt an.":  // ↳ Keine Lieferung versprechen, bevor der Preis feststeht.
-                $"Morgen liefert {EstateName(farm.Id)} {plan.Units} × {good} an den Regionalmarkt.",BulletinKind.Market);  // ↳ Bereits vereinbarte Lieferungen bleiben unverändert.
+            if(plan.Due==F.Day+1)MarketNotice(plan.OwnPrice?$"Morgen bietet {EstateName(farm.Id)} {plan.Units} × {good} am Regionalmarkt an.":  // ↳ Keine Lieferung versprechen, bevor der Preis feststeht.
+                $"Morgen liefert {EstateName(farm.Id)} {plan.Units} × {good} an den Regionalmarkt.",plan.Crop);  // ↳ Bereits vereinbarte Lieferungen bleiben unverändert, neu nur zu eigener Ware (BP-137.01).
             if(plan.Due>F.Day)continue;  // ↳ Noch kein Marktangebot.
             decimal before=Game.Price(plan.Crop);  // ↳ Unveränderter öffentlicher Kurs vor der Lieferung.
             var offer=plan.OwnPrice?NeighbourPrice(farm,plan.Crop,plan.Units,rest):null;  // ↳ Den bisherigen Zuschlag erst nach geprüfter Zahlung ersetzen.
             if(offer is {Sold:false} rejected){  // ↳ Ein zurückgewiesenes Angebot ist noch keine Abnahme.
                 farm.Answer=offer;  // ↳ Nur die offene oder verdorbene Partie für den nächsten Morgen behalten.
                 farm.Plan=null;  // ↳ Bis zur Klärung sperrt der Restbestand den nächsten Anbau.
-                AddNotice(rejected.Lost?$"{EstateName(farm.Id)} · {plan.Units} × {good} nach der Pause verdorben.":  // ↳ Überlagerte Ernte ohne Lieferung abschließen.
-                    $"{EstateName(farm.Id)} lagert {plan.Units} × {good}. Marktgebot unter {Euro.Show(rejected.Ask)} je Stück.",BulletinKind.Market);  // ↳ Sichtbare Begründung für fehlenden Zufluss.
+                MarketNotice(rejected.Lost?$"{EstateName(farm.Id)} · {plan.Units} × {good} nach der Pause verdorben.":  // ↳ Überlagerte Ernte ohne Lieferung abschließen.
+                    $"{EstateName(farm.Id)} lagert {plan.Units} × {good}. Marktgebot unter {Euro.Show(rejected.Ask)} je Stück.",plan.Crop);  // ↳ Sichtbare Begründung für fehlenden Zufluss, neu nur zu eigener Ware (BP-137.01).
                 continue;  // ↳ Keine Preiswirkung auf den Regionalmarkt.
             }  // ↳ Ein angenommenes Gebot nutzt den normalen Buchungsweg.
             decimal value=offer?.Offered??Math.Min(plan.Units*500m,Game.Value(plan.Crop,1,plan.Units));  // ↳ Einmaliger tatsächlich abgenommener Gesamtbetrag.
@@ -190,7 +190,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             farm.Earned+=value;  // ↳ Der geprüfte Eingang erhöht ausschließlich das Nachbarkonto.
             decimal after=Game.Price(plan.Crop);  // ↳ Die tatsächliche Änderung auf den Cent prüfen, auch an der Preisuntergrenze.
             string effect=before==after?$"unverändert {Euro.Show(after)}":$"von {Euro.Show(before)} auf {Euro.Show(after)}";  // ↳ Nur die Wirkung dieser Lieferung nennen, nicht die Änderung zum Vortag.
-            AddNotice($"{EstateName(farm.Id)} liefert {plan.Units} × {good} an den Regionalmarkt. Stückpreis für Güte {Content.Quality[1]} {effect}.",BulletinKind.Market);  // ↳ Bei festen Preisen keinen Preisrückgang melden.
+            MarketNotice($"{EstateName(farm.Id)} liefert {plan.Units} × {good} an den Regionalmarkt. Stückpreis für Güte {Content.Quality[1]} {effect}.",plan.Crop);  // ↳ Bei festen Preisen keinen Preisrückgang melden. Neu nur zu eigener Ware (BP-137.01).
         }  // ↳ Ende von Schleife über farms
     }  // ↳ Ende von NeighbourDawn
 }  // ↳ Ende von Valley

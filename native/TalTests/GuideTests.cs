@@ -114,7 +114,62 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(before.SequenceEqual(ValleyStore.Encode(v)),"Wahl, Wechsel und Laden ohne sonstige Änderung");  // ↳ Jede weitere gespeicherte Wirkung würde den Ausgangsstand verändern.
         Console.WriteLine("OK HOFVORHABEN · drei Ziele, Wechsel, Ausblenden und Laden ohne Buchung, ungültige Wahl gesperrt");  // ↳ Meldet nur die geprüfte Kernfunktion.
     }  // ↳ Ende der Prüfung der Hofvorhaben.
+    // BP-137.01 · Ware einer Marktmeldung aus ihrem festen Satzbau. Meldungen mit Ziel und ohne einzelne Ware liefern null.
+    static string? PostGood(Bulletin b){  // ↳ Börse, Nachbarhof und Tagesnachfrage nennen die Ware an fester Stelle.
+        if(b.Kind!=BulletinKind.Market||b.Path!="")return null;  // ↳ Fachmarkt, Rückgabe, Lager und Dorfkalender haben ein Ziel und eigene Regeln.
+        var keys=Valley.Content.Goods.Where(g=>b.Text.StartsWith("Börse · ",StringComparison.Ordinal)&&b.Text.Contains($". Kurs {g.Value.Name} ",StringComparison.Ordinal)||  // ↳ Börse: „Kurs Möhre −14,3 %“.
+            b.Text.Contains($" × {g.Value.Name} ",StringComparison.Ordinal)||b.Text.Contains($" × {g.Value.Name}.",StringComparison.Ordinal)||  // ↳ Nachbarhof: „4 × Möhre an den Regionalmarkt“ oder „3 × Kopfsalat.“.
+            b.Text.StartsWith($"Heute gefragt · {g.Value.Name}. ",StringComparison.Ordinal)).Select(g=>g.Key).ToArray();  // ↳ Tagesnachfrage am Hofstand.
+        Check(keys.Length<=1,"Ware der Meldung eindeutig · "+b.Text);  // ↳ Zwei gleichnamige Waren würden die Probe verfälschen.
+        return keys.FirstOrDefault();  // ↳ Weltmarkt und Dorfleben nennen keine einzelne Ware.
+    }  // ↳ Ende von PostGood
+    // BP-137.01 · Börse, Nachbarhöfe und Tagesnachfrage melden sich zu jeder Ware, neu zählt die Meldung nur zu eigener Ware.
+    // Ein neuer Hof wie im Spiel ruht zwölf Nächte ohne Spielzug. Er hat nur Saat für Radieschen und Möhre im Haus.
+    public static void MarketPost(){  // ↳ Hofpost ohne Marktrauschen, auch einzeln mit --hofpost.
+        var v=Valley.NewFarm(4711);v.BeginObserving();  // ↳ Dieselbe Welt wie beim Durchspielen, mit Börse, Nachbarhöfen und Dorfleben.
+        Valley Copy()=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Jede Regelprobe ändert genau eine Sache an einer Kopie.
+        Check(v.OwnGood("radish")&&v.OwnGood("carrot")&&!v.OwnGood("lettuce")&&!v.OwnGood("apple"),"Startsaat ist eigene Ware, Kopfsalat und Apfel nicht");  // ↳ Ausgangslage des neuen Hofs.
+        var c=Copy();c.F.Seeds["lettuce"]=1;Check(c.OwnGood("lettuce"),"Saat im Haus");  // ↳ Eine Portion genügt.
+        c=Copy();c.F.Tiles.Add(new Bloom.Tile{Plan="lettuce"});Check(c.OwnGood("lettuce"),"Geplantes Beet");  // ↳ Der Beetplan zählt schon vor der Aussaat.
+        c=Copy();c.F.Tiles.Add(new Bloom.Tile{Crop="lettuce"});Check(c.OwnGood("lettuce"),"Wachsendes Beet");  // ↳ Die gesäte Kultur zählt bis zur Ernte.
+        c=Copy();c.S.Lots.Add(new Lot(1,"lettuce",1,0,c.F.Day,c.F.Day+3));Check(!c.OwnGood("lettuce"),"Leere Charge");  // ↳ Ein leerer Posten ist keine Ware.
+        c.S.Lots[^1]=c.S.Lots[^1] with{N=2};Check(c.OwnGood("lettuce"),"Ware im Lager");  // ↳ Zwei Stück im Lager.
+        c=Copy();c.S.Trees.Add(new FruitTree{Id=1});Check(c.OwnGood("apple"),"Eigener Obstbaum");  // ↳ Ein Baum ohne Sorte trägt Äpfel.
+        c=Copy();c.F.Log.Made["lettuce"]=1;Check(c.OwnGood("lettuce"),"Heute hergestellt");  // ↳ Der laufende Tag zählt mit.
+        c=Copy();c.F.Reports.Add(new Bloom.Report{Day=c.F.Day-Valley.OwnGoodDays,Log=new Bloom.Daybook{Sales={["lettuce"]=2}}});  // ↳ Verkauf genau vor 14 Tagen.
+        Check(c.OwnGood("lettuce"),"Verkauf vor 14 Tagen");  // ↳ Die Grenze gehört noch dazu.
+        c=Copy();c.F.Reports.Add(new Bloom.Report{Day=c.F.Day-Valley.OwnGoodDays-1,Log=new Bloom.Daybook{Harvest={["lettuce"]=2}}});  // ↳ Ernte vor 15 Tagen.
+        Check(!c.OwnGood("lettuce"),"Ernte vor 15 Tagen");  // ↳ Ältere Tage zählen nicht mehr.
+        // Zwölf Nächte ohne Spielzug. Jede Marktmeldung zu einer Ware steht im Verlauf, neu nur zu eigener Ware.
+        int total=0,fresh=0;var states=new Dictionary<int,byte[]>();var heard=new List<(int Day,string Good,string Text)>();  // ↳ Zähler, Stände vor jeder Nacht und gelesene Meldungen.
+        for(int night=0;night<12;night++){  // ↳ Zwölf Nächte, so lange wie der Lernweg bis zum laufenden Hof.
+            states[v.F.Day+1]=ValleyStore.Encode(v);  // ↳ Stand vor der Nacht für die Gegenprobe.
+            Check(v.Finish().Ok,"Nacht "+night);v.Observe();  // ↳ Tagesabschluss wie mit „Ausruhen“, danach die Hofpost wie im Spiel.
+            foreach(var b in v.Notices.Where(n=>n.Day==v.F.Day)){  // ↳ Alle Meldungen des neuen Morgens.
+                if(PostGood(b) is not {} good)continue;  // ↳ Nur Meldungen zu einer einzelnen Ware.
+                total++;if(b.Read)heard.Add((v.F.Day,good,b.Text));else fresh++;  // ↳ Zählt neue und gelesene Meldungen.
+                Check(b.Read==!v.OwnGood(good),$"Tag {v.F.Day} · {(b.Read?"gelesen":"neu")} · {b.Text}");  // ↳ Lesestand folgt allein der eigenen Ware.
+            }  // ↳ Ende der Meldungen des Morgens.
+        }  // ↳ Ende der Nächte.
+        Check(heard.Count>0&&v.Notices.Count(n=>n.Kind==BulletinKind.Market&&!n.Read&&PostGood(n) is {} g&&!v.OwnGood(g))==0,"Fremde Ware nicht als neu");  // ↳ Keine einzige neue Meldung zu fremder Ware.
+        // Gegenprobe: derselbe Morgen mit einer Portion Saat der gemeldeten Kultur. Die gleiche Meldung zählt dann als neu.
+        var probe=heard.FirstOrDefault(h=>Valley.Content.Crop(h.Good)&&h.Text.Contains(" × ",StringComparison.Ordinal));  // ↳ Bevorzugt eine Lieferung eines Nachbarhofs.
+        if(probe.Text==null)probe=heard.FirstOrDefault(h=>Valley.Content.Crop(h.Good));  // ↳ Sonst eine Börsenmeldung zu einer Beetkultur.
+        Check(probe.Text!=null,"Gelesene Meldung zu einer Beetkultur");  // ↳ Ohne Kultur gäbe es keine Saat für die Gegenprobe.
+        var again=ValleyStore.Decode(states[probe.Day]);again.F.Seeds[probe.Good]=1;  // ↳ Einzige Änderung am Stand vor der Nacht.
+        Check(again.Finish().Ok&&again.Notices.Any(n=>n.Day==probe.Day&&n.Text==probe.Text&&!n.Read)&&!again.Notices.Any(n=>n.Day==probe.Day&&n.Text==probe.Text&&n.Read),  // ↳ Gleiche Meldung, jetzt neu.
+            "Gleiche Meldung mit eigener Saat neu · "+probe.Text);  // ↳ Nennt die Meldung bei einem Fehler.
+        // Tagesnachfrage am Hofstand: fremde Ware gelesen, eigene Ware neu.
+        c=Copy();  // ↳ Hof nach zwölf Nächten.
+        Check(c.SetDemand("lettuce","Probe").Ok&&c.Notices[0] is {Kind:BulletinKind.Market,Read:true}&&c.Notices[0].Text.StartsWith("Heute gefragt · Kopfsalat. ",StringComparison.Ordinal),"Tagesnachfrage zu fremder Ware");  // ↳ Steht gelesen im Verlauf.
+        Check(c.SetDemand("carrot","Probe").Ok&&c.Notices[0] is {Kind:BulletinKind.Market,Read:false}&&c.Notices[0].Text.StartsWith("Heute gefragt · Möhre. ",StringComparison.Ordinal),"Tagesnachfrage zu eigener Ware");  // ↳ Zählt als neu.
+        var back=FarmFixtures.CheckedReload(v,Check);  // ↳ Lesestand übersteht Speichern und Laden bytegenau.
+        Check(back.Notices.Count(n=>!n.Read)==v.Notices.Count(n=>!n.Read),"Ungelesene nach dem Laden");  // ↳ Gleicher Zähler auf „Mehr“ nach dem Laden.
+        Console.WriteLine($"OK HOFPOST MARKT · Hof 4711 · 12 Nächte ohne Spielzug · {total} Meldungen zu einzelnen Waren, {fresh} neu zu eigener Ware, {heard.Count} gelesen im Verlauf · "+  // ↳ Zählt die Meldungen des Laufs.
+            "Saat, Beetplan, Beet, Lager, Obstbaum, heute und 14 Tage zurück · gleiche Meldung mit eigener Saat neu · Tagesnachfrage · Laden");  // ↳ Nennt die geprüften Regeln.
+    }  // ↳ Ende von MarketPost
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
+        MarketPost();  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01), auch in der Qualitätsprobe.
         FarmGoal();  // ↳ Prüft die Vorhaben in der Qualitätsprobe und im vollständigen Kernlauf.
         RowHints();  // ↳ Prüft Änderungen neben einer gemerkten Reihe getrennt von der Mengenmatrix.
         SeedHints();  // ↳ Prüft die Saatempfehlungen vor der bestehenden Entdeckungsprobe.
