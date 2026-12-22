@@ -74,7 +74,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var tint=App.RoadOK?Mint:Coral;  // ↳ Initialisiert tint mit je nach App.RoadOK entweder Mint oder Coral
         var existing=S.Sites.Where(b=>b.Owner==0&&b.Kind==App.Plan).Select(b=>b.At).ToHashSet();  // ↳ Initialisiert existing mit S.Sites.Where(b=>b.Owner==0&&b.Kind==App…
         if(App.PrecisePath&&App.ArcPreview is {} arc){  // ↳ Prüft die Bedingung (App.Radial&&App.ArcPreview is {} arc)
-            ArcMarks(arc,existing,tint);  // ↳ Ruft ArcMarks auf.
+            ArcMarks(arc,existing,tint);MergeMarks();  // ↳ Zeigt die neue Wegfläche und die Felder, die „Einmünden“ ganz belegt.
             return;  // ↳ Beendet den Aufruf.
         }  // ↳ Ende von SketchMarks
         foreach(var p in stroke){  // ↳ Verarbeitet jedes p aus stroke
@@ -84,6 +84,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.Plan=="path"&&App.Pavers&&!existing.Contains(p)&&View.Distance<48)  // ↳ Ruft Boundary auf, falls App.Plan=="path"&&App.Pavers&&!existing…
                 Boundary(p.X+.1f,p.Z+.14f,.8f,.72f,Pine,.06f,1.1f);  // ↳ Ruft Boundary auf
         }  // ↳ Ende von Schleife über stroke
+        MergeMarks();  // ↳ Auch eine Rasterstrecke kann in einen gezeichneten Weg münden.
         if(App.Chord is {} bend&&App.Hover is Cell hand){  // ↳ Führt den Zweig aus, wenn App.Chord is {} bend&&App.Hover is Cell…
             Vector3 a=WorldView.Grid(bend.a),b=WorldView.Grid(bend.b),control=WorldView.Grid(hand);  // ↳ Legt a, b, control vom Typ Vector3 an
             a=View.OnGround(a);b=View.OnGround(b);control=View.OnGround(control);  // ↳ Setzt a auf View.OnGround(a)
@@ -206,6 +207,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:stop?plan!.Hint:(App.Draft!=null&&nBeds>0)?null:"Markiere einen freien Platz auf deiner Wiese.",primary:true);  // ↳ Legt den Eintrag blocked fest.
     }  // ↳ Ende von GardenPanel
 
+    void MergeMarks(){foreach(var p in App.MergeFields)Boundary(p.X,p.Z,1,1,Ochre,.3f,2.4f);}  // ↳ Rahmt jedes gemeinsame Meterfeld ganz ein, das „Einmünden“ vollständig mit Weg belegt (BP-015.01).
     void ArcMarks(CircularWalk arc,HashSet<Cell> existing,Color tint){  // ↳ Projiziert die tatsächlichen Wegflächen, die Mittellinie und die beiden Enden.
         var shape=arc.Layout();  // ↳ Ermittelt shape für ArcMarks.
         if(App.Chord!=null&&arc.Bend is {} control)CurveHandles(arc,control);  // ↳ Verbindet die festen Enden mit dem aktuellen Kontrollpunkt.
@@ -281,7 +283,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(pending||V.CanUndoLine)?null:"Es gibt keine Kurve oder neue Strecke zum Zurücknehmen.",size:16,control:pending?"Kurve abbrechen":"Bau zurücknehmen");  // ↳ Übergibt (pending||V.CanUndoLine)?null:"Es gibt…
         Button(Left+142,678,205,42,App.MergeOffer?"Einmünden":"Strecke bauen",App.ConfirmStroke,  // ↳ Trifft die Strecke einen gezeichneten Weg, heißt die Bauaktion „Einmünden“.
             blocked:(App.Draft!=null&&App.RoadOK)?null:App.Draft==null?"Setze die Punkte der Strecke.":App.ShapeError!=""?App.ShapeError:"Prüfe Zugang, Guthaben und Verlauf.",primary:true,size:17,  // ↳ Übergibt (App.Draft!=null&&App.RoadOK)?null:App…
-            advice:App.MergeOffer?"Verbindet die Strecke mit dem vorhandenen Weg. Gemeinsame Meterfelder werden ganz belegt.":null);  // ↳ Erklärt vor der Wahl, was die Einmündung am vorhandenen Weg ändert.
+            advice:App.MergeOffer?"Verbindet die Strecke mit dem vorhandenen Weg. Die markierten gemeinsamen Meterfelder werden ganz belegt.":null);  // ↳ Erklärt vor der Wahl, was die Einmündung am vorhandenen Weg ändert.
     }  // ↳ Ende von LaneControls
     void SketchStatus()  // ↳ Definiert die Aktion SketchStatus
     {  // ↳ Beginn von SketchStatus

@@ -27,6 +27,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null,bool merge=false)  // ↳ Mit merge prüft die Vorschau eine ausdrücklich gewählte Einmündung in einen gezeichneten Weg (BP-015.01).
         => PlanLine(kind, cells, dir, pavers, out _, out _, out _,out _,arc,merge);  // ↳ Vorschau und Bau rechnen mit derselben Prüfung.
 
+    public Result CheckMerge(string kind,IEnumerable<Cell> cells,int dir,bool pavers,CircularWalk? arc,out Cell[] whole){  // ↳ Vorschau einer Einmündung samt der gemeinsamen Felder, die ganz belegt werden (BP-015.01).
+        var result=PlanLine(kind,cells,dir,pavers,out _,out _,out _,out var joins,arc,true);  // ↳ Dieselbe Prüfung wie beim Bau mit Einmünden.
+        whole=result.Ok?[..joins.Where(j=>j.After.Arc==null).Select(j=>j.Before.At)]:[];  // ↳ Nur eine gültige Einmündung nennt Felder für die Markierung.
+        return result;  // ↳ Dieselbe Meldung wie CheckLine mit merge.
+    }  // ↳ Ende der Einmündungsvorschau.
+
     public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null,bool merge=false)  // ↳ Ohne merge bleibt ein teilweise belegtes Wegfeld wie bisher gesperrt.
     {  // ↳ Beginn von BuildLine
         // Recompute the entire proposal on release. The preview may have been drawn
