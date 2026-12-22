@@ -761,6 +761,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Sale
         // Im Stall erledigt der Spieler den einen Handgriff, den das Fenster hervorhebt. Der Stall nimmt je Gang eine Arbeit an.
         Bloom.Result Care(){  // ↳ Definiert die lokale Funktion Care
+            if(V.HerdAt(step.Site) is {} herd)return V.Lacking(herd)>0?V.Herding(herd.Id,"pas_water"):V.Herding(herd.Id,"pas_hay",units:1);  // ↳ Im Offenstall zuerst die Tränke, sonst ein Heuballen (BP-052.02).
             var flock=V.S.Flocks.Single(f=>f.Id==step.Site);  // ↳ Initialisiert flock mit den eindeutigen Treffer aus V.S.Flocks
             if(step.Stage==StartStage.Eggs)return V.Poultry(flock.Id,"collect");  // ↳ Liefert V.Poultry(flock.Id,"collect"), falls step.Stage==StartStage.Eggs
             if(flock.Feed<flock.Need&&V.F.Items["wheat"]>=flock.Need-flock.Feed)return V.Poultry(flock.Id,"feed");  // ↳ Liefert V.Poultry(flock.Id,"feed"), falls flock.Feed<flock.Need&&V.F.Items["wheat"…

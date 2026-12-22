@@ -1395,6 +1395,7 @@ weidemist|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere ·
 weidemangel|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · ohne Versorgung|Neglect
 weidestand|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Art, Euter|Tampered
 weidekanne|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Gießkanne beim Personal|Can
+weidevorrang|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Tränke vor den Beeten|Reserve
 weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
 weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks
 testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BEET ·|Run

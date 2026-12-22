@@ -107,7 +107,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(1097,743,240,44,"Ernteplan",OpenHarvestCalendar,size:17,control:"Ernteplan",advice:"Vergleiche früheste Reife, Güte und Ertrag für jedes Beet.");  // ↳ Öffnet die Tagesgruppen direkt in der pausierten Übersicht.
     }  // ↳ Ende von OverviewWindow
 
-    string PlaceLabel(int site)=>V.By(site)?.Kind switch{"apple"=>"Zum Baum","coop"=>"Zum Stall",_=>"Zum Beet"};  // ↳ PlaceLabel liefert den passenden Fall für V.By(site)?.Kind
+    string PlaceLabel(int site)=>V.By(site)?.Kind switch{"apple"=>"Zum Baum","coop" or Pasture.Kind=>"Zum Stall",_=>"Zum Beet"};  // ↳ Hühnerstall und Offenstall heißen beide Stall, alles Übrige ist ein Beet.
 
     static string OverviewAdvice(string target)=>target switch{  // ↳ OverviewAdvice liefert den passenden Fall für target
         "finance"=>"Öffnet die Hofkasse mit Kassenprognose.",  // ↳ Für "finance" gilt "Öffnet die Hofkasse mit Kassenprognose."
