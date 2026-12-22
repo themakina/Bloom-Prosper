@@ -1936,6 +1936,13 @@ EVIDENCE.update(Landkartekern="Acht Landschaften und 16 Orte fest je Startwert, 
                 Fensterhilfekern="Vierzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Die Landkarte ist das vierzehnte Thema.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb und Landkarte nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste im Linux-Client ohne Bildausgabe")  # ↳ F1 auch auf der Landkarte.
 
+# BP-058.19: Geschichten der Dorfbewohner in 15 Kapiteln je Person, mit Fassungen nach den Entscheidungen des Hofs und Bitten.
+# Freundschaft und Freunde im Dorf prüfen die Kapitelzeile beim Plaudern und den Umschalter mit, darum stehen sie auf demselben Lauf.
+LOG.update(Dorfgeschichtenkern="Dorfgeschichten-Linux", Dorfgeschichtenspiel="Dorfgeschichten-Linux", Freundschaftkern="Dorfgeschichten-Linux", Freundschaftspiel="Dorfgeschichten-Linux")  # ↳ Geschichten, Gespräch und Fenster aus einem Lauf.
+PROBE_TYPES.update(Dorfgeschichtenkern="Kern", Dorfgeschichtenspiel="Spiel")  # ↳ Trennt Tabelle, Bedingungen und Speicherstand im Kern von der Seite Geschichte im Client.
+EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 137 Fassungen und 44 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, 16 Bedingungen aus dem Spielstand, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 60 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe.
+                Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

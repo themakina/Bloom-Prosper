@@ -1429,6 +1429,8 @@ freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK F
 freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks
 tagesablauf|TalCore/VillageDays.cs|TalTests/DayRoutineTests.cs|Tagesablaufkern|OK TAGESABLAUF ·|Run
 tagesablaufspiel|Tal/FestivalDress.cs|Tal/DayRoutineChecks.cs|Tagesablaufspiel|OK TAGESABLAUF IM BILD ·|DayRoutineChecks
+dorfgeschichten|TalCore/VillageTales.cs|TalTests/TaleTests.cs|Dorfgeschichtenkern|OK DORFGESCHICHTEN ·|Run
+dorfgeschichtenspiel|Tal/FriendsPanel.cs|Tal/TaleChecks.cs|Dorfgeschichtenspiel|OK DORFGESCHICHTEN IM FENSTER ·|TaleChecks
 wildkueche32|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK WILDKÜCHE ·|Run
 testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK TESTNACHWEIS UMLAND ·|Run
 testnachweisimkerei|TalCore/ContentProof.cs|TalTests/ApiaryTests.cs|Katalognachweis|OK TESTNACHWEIS IMKEREI ·|Run

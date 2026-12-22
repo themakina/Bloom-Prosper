@@ -571,6 +571,9 @@
 058 088 080 103|Kern|native/TalCore|VillageDays
 058 088 103|Kerntest|native/TalTests|DayRoutineTests
 058 088 134|Clienttest|native/Tal|DayRoutineChecks
+058 094 080 093|Kern|native/TalCore|VillageTales
+058 094|Kerntest|native/TalTests|TaleTests
+058 105 134|Clienttest|native/Tal|TaleChecks
 100 105 134|Client|native/Tal|EgoLook
 100 102|Client|native/Tal|EgoBody
 100 105|Client|native/Tal|EgoPad

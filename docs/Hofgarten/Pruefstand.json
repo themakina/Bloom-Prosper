@@ -2339,12 +2339,20 @@
           "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3",
+      "results": "013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90",
+      "supplement": [
+        "Tagesablauf-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "16b25ff92be243ff5e9bd96b6df87959ed34dcac693483ac62f5e9a9b76c08e3",
-  "results": "013e4d248e392d602f9c155ce3c5072a7e39836c8d3cb3511108b85b1fcc1a90",
+  "code": "4a9d32cde7409098f62401b380897b88927169bac55615618c1e70bd680f81e6",
+  "results": "127e76aa79fee2ec68baefbef98cca3b6b16e891e503c83b51d1ca446122ff19",
   "supplement": [
-    "Tagesablauf-Linux.txt"
+    "Dorfgeschichten-Linux.txt"
   ]
 }
