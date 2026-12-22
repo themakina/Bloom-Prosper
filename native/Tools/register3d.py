@@ -1856,6 +1856,11 @@ EVIDENCE.update(Umlandkern="Katalog mit zehn Waren, Wanderweg, Talwald, Talbach 
                 Regionkern="Elf Orte mit Startprüfung und Hinweisen, feste Folge von Streifzügen über alle vier Jahreszeiten mit höchstens einem Ort je Gang, Hofpost und Hofchronik je Ort, vier Stufen der Heimatkunde, Laden nach jedem Gang ohne doppelte Belohnung, Altstand und acht Gegenproben im Linux-Kern",  # ↳ Drei Orte am Hang kommen hinzu.
                 Umlandspiel="Hofsuche, Fenster mit drei Orten, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte, Talhang mit Löwenzahn, Reiter Geschichte vor und nach drei Orten mit Wahl, Hofchronik mit Filter Heimatkunde, Hofpost und Hofsuche, Hofküche planen, Reiter Umland mit vier Seiten, Rezept ohne Fund zurück ins Umland und Bärlauchpesto am Herd nach Laden im Linux-Client")  # ↳ Die Spielprobe des Umlands prüft jetzt auch den Hang.
 
+# BP-105.05, BP-105.06 und BP-052.01: Wege aus Arbeitsplan, Lager und Regenstation als Verweise, die fünf Baupläne der Hofübersicht
+# gleich in zwei Zeilen und Gewichte der Imkerei auf 10 g und 100 g abgerundet.
+LOG.update(Schalterspiel="Fensteroptik3-Linux", Imkereikern="Fensteroptik3-Linux", Imkereispiel="Fensteroptik3-Linux")  # ↳ Bindet Fenster-, Imkereikern- und Imkereiproben an den Lauf mit den abgerundeten Gewichten.
+EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Gewichte auf 10 g und 100 g abgerundet, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Gewichte.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

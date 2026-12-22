@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Verweise im Arbeitsplan, Baupläne in zwei Zeilen und ruhige Gewichte
+
+[Spielcode 19bbb6801357](https://github.com/themakina/Bloom-Prosper/commit/19bbb6801357818405c9cc89b73d23675e75f610dba7e15ec8e93b18cb3ca19f) · [Prüfstand 04075708a96e](https://github.com/themakina/Bloom-Prosper/commit/04075708a96ef80200464cf58f72205bdad396ec43361bc43922494262412382) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik3-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik3-Linux.txt 'Verweise im Arbeitsplan, Baupläne in zwei Zeilen und ruhige Gewichte: Wege aus Arbeitsplan, Lager und Regenstation als Verweise, alle fünf Baupläne der Hofübersicht gleich in zwei Zeilen, Gewichte der Imkerei auf 10 g und 100 g abgerundet (BP-105.05, BP-105.06, BP-052.01)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Beim Durchspielen standen im Arbeitsplan, im Lager und an der Regenstation Wege in andere Fenster noch als Platten, in der Hofübersicht standen zwei der fünf Baupläne größer in einer Zeile, und die Imkerei zeigte Gewichte mit drei Nachkommastellen (BP-105.05, BP-105.06, BP-052.01).
+
+- **Wege als Verweise.** Im Arbeitsplan führen **Hilfe und Lohn prüfen**, **Aufgaben und Kosten zeigen**, **Beete planen** oder **Beete gruppieren** und **Hofbuch · heute …** als Verweise ↗ in ihr Fenster, in der ausführlichen Arbeitsliste auch **Meldungen** und **Hofbuch**. Im Lager ist **Lieferungen & Herkunft** ein Verweis, an der Regenstation zeigt **Zum Gerät** mit ↗ hinüber zur Pumpe. Morgenrunde oder Gartenroute bleibt die einzige Platte ihrer Zeile. `OK RUHIGE FENSTER` prüft Arbeitsplan und Lager, der Clientablauf prüft **Zum Gerät** nach „Programm übernehmen“ an der neu gebauten Pumpe.
+- **Baupläne in zwei Zeilen.** Die Hofübersicht nennt **Einkochküche · 124,00 €** und **Fischteich · ab 82,50 €** wie die Liste darüber. So stehen alle fünf Baupläne mit Name und Preis gleich groß in zwei Zeilen. `OK RUHIGE FENSTER` vergleicht dazu Kennung und Schriftgrad aus `Ui.SplitLines`.
+- **Ruhige Gewichte.** `Apiary.Weight` zeigt unter einem Kilogramm zehn Gramm, darüber hundert Gramm, und rundet ab. So verspricht keine Anzeige mehr als vorhanden ist, etwa vor „Ernte ab 1 kg“. Aus „2,186 kg“ wird „2,1 kg“, aus „−0,379 kg Zehrung“ wird „−370 g“. `OK TRACHT` prüft 0, 379, 999, 1.999 und 14.000 Gramm.
+- **Gegenproben.** Ohne Verweis an Beete gruppieren scheitert OK RUHIGE FENSTER an „Arbeitsplan mit Wegen als Verweise ↗“, mit Lieferungen & Herkunft als Platte am Lager, mit der alten Teichbeschriftung an „Baupläne der Hofübersicht gleich in zwei Zeilen · 14, 14, 0, 14, 14“; mit dem alten Gewichtsformat scheitert die Imkereiprobe an „Gewicht ruhig und abgerundet“ und mit Zum Gerät als Platte der Clientablauf an „Weg von der Regenstation zur Pumpe als Verweis ↗“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik2-Linux mit 1359 OK-Zeilen und ohne Fehler, `OK HILFEZIELE` mit 150 Einstiegen und 75 Anleitungen ohne Regelbefund.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Talhang als dritter Ort im Umland
 
 [Spielcode 05cb13517ec4](https://github.com/themakina/Bloom-Prosper/commit/05cb13517ec46da5ec2f4f810606ef7f13a9026bd147bdee9ef68248b1ac771a) · [Prüfstand 920df048e309](https://github.com/themakina/Bloom-Prosper/commit/920df048e309bdd7ce5eb910809b4c09e35c4d5f406cd719685c4ecaeed52d9e) · [Vollständiger Prüflauf unter Linux](Tests31/Talhang-Linux.txt)
