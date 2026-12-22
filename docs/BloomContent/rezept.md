@@ -389,6 +389,50 @@ rezept.schlehengelee · Grundrezept · Katalogisiert · Datenstruktur vollständ
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · schlehengelee · native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee
 
+<a id="rezept.holunderbluetensirup"></a>
+## Holunderblütensirup
+
+rezept.holunderbluetensirup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Holunderblüten + 2 l Wasser. 1 Nacht. 1,80 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Holunderblüten](ware.md#ware.holunderbluete) · [Holunderblütensirup](ware.md#ware.holunderbluetensirup)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · holunderbluetensirup · native/TalTests/OutskirtsTests.cs · Wildküche Holunderblütensirup
+
+<a id="rezept.holundergelee"></a>
+## Holundergelee
+
+rezept.holundergelee · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Holunderbeeren + 2 l Wasser. 2 Nächte. 2,40 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Holunderbeeren](ware.md#ware.holunderbeere) · [Holundergelee](ware.md#ware.holundergelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · holundergelee · native/TalTests/OutskirtsTests.cs · Wildküche Holundergelee
+
+<a id="rezept.hagebuttenmark"></a>
+## Hagebuttenmark
+
+rezept.hagebuttenmark · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+3 × Hagebutten + 2 l Wasser. 2 Nächte. 2,60 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Hagebutten](ware.md#ware.hagebutte) · [Hagebuttenmark](ware.md#ware.hagebuttenmark)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · hagebuttenmark · native/TalTests/OutskirtsTests.cs · Wildküche Hagebuttenmark
+
+<a id="rezept.loewenzahnhonig"></a>
+## Löwenzahnhonig
+
+rezept.loewenzahnhonig · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+3 × Löwenzahn + 2 l Wasser. 2 Nächte. 2,40 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Löwenzahn](ware.md#ware.loewenzahn) · [Löwenzahnhonig](ware.md#ware.loewenzahnhonig)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · loewenzahnhonig · native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig
+
 <a id="rezept.beetjar"></a>
 ## Bete im Glas
 

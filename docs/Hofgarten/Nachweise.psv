@@ -1427,3 +1427,5 @@ testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkueche
 wildkuechespiel|Tal/KitchenWindow.cs||Verweis|umlandspiel31|
 region33|TalCore/RegionHistory.cs|TalTests/RegionTests.cs|Regionkern|OK GESCHICHTE DER REGION ·|Run
 regionspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|
+talhang34|TalCore/Outskirts.cs||Verweis|umland31|
+talhangspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|

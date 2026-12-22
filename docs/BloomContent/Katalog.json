@@ -4660,7 +4660,11 @@
             "ware.milch",
             "ware.joghurt",
             "ware.heidelbeere",
+            "ware.holunderbluete",
+            "ware.holunderbeere",
+            "ware.hagebutte",
             "ware.heidelbeerkonfituere",
+            "ware.holunderbluetensirup",
             "ware.basil",
             "ware.pesto",
             "ware.chive",
@@ -4699,6 +4703,7 @@
             "ware.carrot",
             "ware.pumpkin",
             "ware.trockenpilze",
+            "ware.holundergelee",
             "ware.chard",
             "ware.beet",
             "ware.kohlrabi",
@@ -4741,7 +4746,9 @@
             "ware.marone",
             "ware.forelle",
             "ware.barsch",
+            "ware.loewenzahn",
             "ware.baerlauchpesto",
+            "ware.loewenzahnhonig",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -4803,7 +4810,12 @@
             "ware.heidelbeere",
             "ware.marone",
             "ware.schlehe",
+            "ware.loewenzahn",
+            "ware.holunderbluete",
+            "ware.holunderbeere",
+            "ware.hagebutte",
             "ware.schlehengelee",
+            "ware.hagebuttenmark",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -15820,6 +15832,110 @@
           "key": "schlehengelee"
         },
         {
+          "id": "rezept.holunderbluetensirup",
+          "name": "Holunderblütensirup",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.holunderbluete"
+          ],
+          "source": "spiel",
+          "description": "2 × Holunderblüten + 2 l Wasser. 1 Nacht. 1,80 €.",
+          "category": "rezept",
+          "visual": "JarIcon · holunderbluetensirup",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Holunderblütensirup",
+          "playable": true,
+          "key": "holunderbluetensirup"
+        },
+        {
+          "id": "rezept.holundergelee",
+          "name": "Holundergelee",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.holunderbeere"
+          ],
+          "source": "spiel",
+          "description": "2 × Holunderbeeren + 2 l Wasser. 2 Nächte. 2,40 €.",
+          "category": "rezept",
+          "visual": "JarIcon · holundergelee",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Holundergelee",
+          "playable": true,
+          "key": "holundergelee"
+        },
+        {
+          "id": "rezept.hagebuttenmark",
+          "name": "Hagebuttenmark",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.hagebutte"
+          ],
+          "source": "spiel",
+          "description": "3 × Hagebutten + 2 l Wasser. 2 Nächte. 2,60 €.",
+          "category": "rezept",
+          "visual": "JarIcon · hagebuttenmark",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Hagebuttenmark",
+          "playable": true,
+          "key": "hagebuttenmark"
+        },
+        {
+          "id": "rezept.loewenzahnhonig",
+          "name": "Löwenzahnhonig",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.loewenzahn"
+          ],
+          "source": "spiel",
+          "description": "3 × Löwenzahn + 2 l Wasser. 2 Nächte. 2,40 €.",
+          "category": "rezept",
+          "visual": "JarIcon · loewenzahnhonig",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig",
+          "playable": true,
+          "key": "loewenzahnhonig"
+        },
+        {
           "id": "rezept.beetjar",
           "name": "Bete im Glas",
           "section": "Grundrezept",
@@ -24363,6 +24479,106 @@
           "key": "barsch"
         },
         {
+          "id": "ware.loewenzahn",
+          "name": "Löwenzahn",
+          "section": "Frischware",
+          "links": [
+            "FL-120"
+          ],
+          "source": "spiel",
+          "description": "2,20 € Grundpreis. Junge Blätter vom Südhang für Salat und Suppe. Im Frühling, zwei Tage frisch.",
+          "category": "ware",
+          "visual": "Waren · loewenzahn",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Löwenzahn",
+          "playable": true,
+          "key": "loewenzahn"
+        },
+        {
+          "id": "ware.holunderbluete",
+          "name": "Holunderblüten",
+          "section": "Frischware",
+          "links": [
+            "FL-082"
+          ],
+          "source": "spiel",
+          "description": "3,60 € Grundpreis. Doldenblüten vom Holunder am Heckenrand. Im Sommer, zwei Tage frisch.",
+          "category": "ware",
+          "visual": "Waren · holunderbluete",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Holunderblüten",
+          "playable": true,
+          "key": "holunderbluete"
+        },
+        {
+          "id": "ware.holunderbeere",
+          "name": "Holunderbeeren",
+          "section": "Frischware",
+          "links": [
+            "FL-082"
+          ],
+          "source": "spiel",
+          "description": "3,90 € Grundpreis. Schwarze Beeren vom Holunder, nur gekocht genießbar. Im Herbst, drei Tage frisch.",
+          "category": "ware",
+          "visual": "Waren · holunderbeere",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Holunderbeeren",
+          "playable": true,
+          "key": "holunderbeere"
+        },
+        {
+          "id": "ware.hagebutte",
+          "name": "Hagebutten",
+          "section": "Frischware",
+          "links": [
+            "FL-074"
+          ],
+          "source": "spiel",
+          "description": "3,20 € Grundpreis. Nach dem Frost von den Wildrosen gepflückt, weich und süßlich. Im Winter, zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Waren · hagebutte",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Hagebutten",
+          "playable": true,
+          "key": "hagebutte"
+        },
+        {
           "id": "ware.baerlauchpesto",
           "name": "Bärlauchpesto",
           "section": "Küchenware",
@@ -24461,6 +24677,106 @@
           "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee",
           "playable": true,
           "key": "schlehengelee"
+        },
+        {
+          "id": "ware.holunderbluetensirup",
+          "name": "Holunderblütensirup",
+          "section": "Küchenware",
+          "links": [
+            "rezept.holunderbluetensirup"
+          ],
+          "source": "spiel",
+          "description": "14,90 € Grundpreis. Zwei Körbchen Holunderblüten mit Zitrone und Zucker angesetzt. Zwei Monate haltbar.",
+          "category": "ware",
+          "visual": "Waren · holunderbluetensirup",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Holunderblütensirup",
+          "playable": true,
+          "key": "holunderbluetensirup"
+        },
+        {
+          "id": "ware.holundergelee",
+          "name": "Holundergelee",
+          "section": "Küchenware",
+          "links": [
+            "rezept.holundergelee"
+          ],
+          "source": "spiel",
+          "description": "16,40 € Grundpreis. Zwei Schalen Holunderbeeren entsaftet, aufgekocht und mit Zucker geliert. Sechs Wochen haltbar.",
+          "category": "ware",
+          "visual": "Waren · holundergelee",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Holundergelee",
+          "playable": true,
+          "key": "holundergelee"
+        },
+        {
+          "id": "ware.hagebuttenmark",
+          "name": "Hagebuttenmark",
+          "section": "Küchenware",
+          "links": [
+            "rezept.hagebuttenmark"
+          ],
+          "source": "spiel",
+          "description": "18,40 € Grundpreis. Drei Schalen Hagebutten weich gekocht und durchs Sieb gestrichen. Zwei Monate haltbar.",
+          "category": "ware",
+          "visual": "Waren · hagebuttenmark",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Hagebuttenmark",
+          "playable": true,
+          "key": "hagebuttenmark"
+        },
+        {
+          "id": "ware.loewenzahnhonig",
+          "name": "Löwenzahnhonig",
+          "section": "Küchenware",
+          "links": [
+            "rezept.loewenzahnhonig"
+          ],
+          "source": "spiel",
+          "description": "15,90 € Grundpreis. Drei Bund Löwenzahn, die Blüten mit Zucker und Zitrone zu Sirup eingekocht. Zwei Monate haltbar.",
+          "category": "ware",
+          "visual": "Waren · loewenzahnhonig",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig",
+          "playable": true,
+          "key": "loewenzahnhonig"
         },
         {
           "id": "ware.chard",
