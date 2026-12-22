@@ -168,12 +168,13 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Console.WriteLine($"OK HOFPOST MARKT · Hof 4711 · 12 Nächte ohne Spielzug · {total} Meldungen zu einzelnen Waren, {fresh} neu zu eigener Ware, {heard.Count} gelesen im Verlauf · "+  // ↳ Zählt die Meldungen des Laufs.
             "Saat, Beetplan, Beet, Lager, Obstbaum, heute und 14 Tage zurück · gleiche Meldung mit eigener Saat neu · Tagesnachfrage · Laden");  // ↳ Nennt die geprüften Regeln.
     }  // ↳ Ende von MarketPost
-    // BP-136.01 · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland haben je ein Hilfethema mit eigenem Ziel.
+    // BP-136.01 · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland haben je ein Hilfethema mit eigenem Ziel,
+    // seit BP-012.01 auch die Landkarte.
     // Vorher öffnete F1 in diesen Fenstern die allgemeine Hilfe. Talgeschichte und Dorfkalender nennen eine fehlende Voraussetzung.
     public static void WindowHelp(){  // ↳ Auch einzeln mit --fensterhilfe.
-        string[] keys=["story","events","friends","boerse","rivals","umland","sky","rain","settlement","farm"];  // ↳ Hilfethemen, gleichnamig mit ihren Fenstern, seit Paket 9 auch Wetterstation, Regenmesser und Ortsentwicklung, seit Paket 11 die Betriebsübersicht.
+        string[] keys=["story","events","friends","boerse","rivals","umland","sky","rain","settlement","farm","karte"];  // ↳ Hilfethemen, gleichnamig mit ihren Fenstern, seit Paket 9 auch Wetterstation, Regenmesser und Ortsentwicklung, seit Paket 11 die Betriebsübersicht, zuletzt die Landkarte (BP-012.01).
         Destination[] goals=[Destination.ShowStory,Destination.ShowCalendar,Destination.ShowFriends,Destination.ShowExchange,Destination.ShowRivals,Destination.ShowOutskirts,  // ↳ Je Thema ein eigenes Ziel.
-            Destination.ShowSky,Destination.ShowRainGauges,Destination.ShowSettlement,Destination.Farm];  // ↳ Die vier neueren Fenster stehen jedem Hof offen, die Betriebsübersicht nutzt das Ziel „Zum Betrieb“ vom Dorfsee.
+            Destination.ShowSky,Destination.ShowRainGauges,Destination.ShowSettlement,Destination.Farm,Destination.ShowLandMap];  // ↳ Die vier neueren Fenster stehen jedem Hof offen, die Betriebsübersicht nutzt das Ziel „Zum Betrieb“ vom Dorfsee, die Landkarte ihr eigenes.
         static Opportunity Get(Valley v,string key)=>v.Possibilities().Single(e=>e.Key==key);  // ↳ Eintrag nach heutigem Stand des Hofs.
         var old=Valley.Create(263);var fresh=Valley.NewFarm(263);fresh.BeginStory();  // ↳ Ältere Ortsanlage ohne Dorfplatz und Geschichte, dazu ein neuer Hof wie im Spiel.
         byte[] before=ValleyStore.Encode(fresh);  // ↳ Stand vor dem Lesen.
@@ -204,7 +205,7 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(Get(plain,"mixed") is {Ready:false,Site:0,Link:"Beete planen"} planted&&  // ↳ Ein bepflanztes Beet lässt sich nicht teilen.
             planted.Block=="Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.","Bepflanztes Beet");  // ↳ Der Sperrgrund nennt beide Wege.
         Console.WriteLine("OK FENSTERHILFE · Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, "+  // ↳ Nennt die geprüften Fenster.
-            "Ortsentwicklung und Betrieb je mit Hilfethema und eigenem Ziel, dazu die Ego-Ansicht · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
+            "Ortsentwicklung, Betrieb und Landkarte je mit Hilfethema und eigenem Ziel, dazu die Ego-Ansicht · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
             "Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
     }  // ↳ Ende von WindowHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.

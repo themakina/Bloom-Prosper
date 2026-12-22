@@ -91,6 +91,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
         if(Outskirts.IsGood(key)||key is Outskirts.Forest or Outskirts.Brook or Outskirts.Hill){WildIcon(key,x,y,size);return;}  // ↳ Funde aus dem Umland und seine drei Orte sind gezeichnet, siehe OutskirtsPanel.cs.
         if(key=="hive"||Apiary.IsGood(key)){BeeIcon(key,x,y,size);return;}  // ↳ Bienenstand, Honig, Wachs und Kerzen sind gezeichnet, siehe ApiaryWindow.cs.
+        if(key==Smokery.Kind||Smokery.IsGood(key)){SmokeIcon(key,x,y,size);return;}  // ↳ Räucherkammer und Räucherfische sind gezeichnet, siehe SmokehouseWindow.cs (BP-047.13).
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
@@ -321,12 +322,13 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "terrain":EarthPanel();break;  // ↳ Behandelt den Wert "terrain"
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
-            case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
+            case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":case "karte":  // ↳ Große Fenster, auch die Landkarte (BP-012.01).
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();inked.Clear();cutInk.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert Treffer, Flächen, gekürzte Texte und Zeilen, Verweise ohne Pfeil, Pfeile der Verweise und Beschriftungen unter dem großen Fenster.
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="flock"&&App.Target is {Kind:Pasture.Kind} fold)PastureWindow(fold);  // ↳ Der Offenstall teilt sich die Tierhaltung mit dem Hühnerstall.
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);  // ↳ Sonst gilt die Bedingung App.Panel=="fishery"&&App.Target is…
+                else if(App.Panel=="fishery"&&App.Target is {Kind:Smokery.Kind,Owner:0} smoke)SmokehouseWindow(smoke);  // ↳ Die Fischerei zeigt an der eigenen Räucherkammer deren Fenster (BP-047.13).
                 else if(App.Panel=="flock"&&App.Target is {Kind:"coop"} flock)PoultryWindow(flock);  // ↳ Sonst gilt die Bedingung App.Panel=="flock"&&App.Target is…
                 else if(App.Panel=="flock"&&App.Target is {Kind:"hive"} hive)ApiaryWindow(hive);  // ↳ Die Tierhaltung zeigt am Bienenstand das Fenster der Imkerei.
                 else if(App.Panel=="preserves"&&App.Target is {Kind:"kitchen"} kitchen)KitchenWindow(kitchen);  // ↳ Sonst gilt die Bedingung App.Panel=="preserves"&&App.Target is…
@@ -337,6 +339,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 else if(App.Panel=="farm")FarmWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="farm"
                 else if(App.Panel=="staff")StaffWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="staff"
                 else if(App.Panel=="shop")Shop();else if(App.Panel=="profiles")Profiles();else if(App.Panel=="day")Day();  // ↳ Sonst gilt die Bedingung App.Panel=="shop"
+                else if(App.Panel=="karte")LandMap();  // ↳ Landkarte mit Nebel und Erkunden (BP-012.01).
                 else if(App.Panel=="village")VillageMarket();else if(App.Panel=="ledger")Ledger();else if(App.Panel=="desk")DeskWindow();else Help();  // ↳ Sonst gilt die Bedingung App.Panel=="village"
                 if(App.NoteTime>0)WindowToast();  // ↳ Ruft WindowToast auf, falls App.NoteTime>0
                 EndBlock();  // ↳ Ruft EndBlock auf

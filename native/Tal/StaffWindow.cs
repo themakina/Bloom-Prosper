@@ -117,16 +117,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
-        var r=new Rect2(p.X-width/2,p.Y-39,width,30);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
+        var r=SettlePlate(new Rect2(p.X-width/2,p.Y-39,width,30),p.X,title);  // ↳ Über der Figur oder neben einem früheren Namen (BP-134.04).
         bool reach=!V.Hall.Contains(w.Body.At)&&Touch(r);  // ↳ Initialisiert reach mit !V.Hall.Contains(w.Body.At)&&Touch(r)
         Box(r.Position.X,r.Position.Y,width,30,Deep,9);  // ↳ Ruft Box auf
-        DrawLine(p+new Vector2(0,-10),p,Deep,2);  // ↳ Ruft DrawLine auf
+        Leader(p,r,Deep);  // ↳ Linie zur Figur, auch vom ausgewichenen Schild.
         if(reach){  // ↳ Führt den Zweig aus, wenn reach
             // Das Schild ist dann eine Kontexthandlung: Hover, Druck und Fokus wie an jeder Schaltfläche.
             Face(FaceRole.Context,r,CrewPlate(key),()=>OpenStaff(0,key),tip:CrewPlateTip(w));  // ↳ Ruft Face auf
             Uncover(r);  // ↳ Ruft Uncover mit r auf
         }  // ↳ Ende von Bedingung reach
-        T(title,r.Position.X+5,p.Y-24,width-10,15,Ochre,true);  // ↳ Ruft T auf
+        T(title,r.Position.X+5,r.Position.Y+15,width-10,15,Ochre,true);  // ↳ Vorname in der Mitte des Schilds, wo es auch steht.
     }  // ↳ Ende von CrewMark
     void DismissPrompt(Worker w){  // ↳ Definiert die Aktion DismissPrompt
         string key=w.Key;  // ↳ Initialisiert key mit w.Key
@@ -465,7 +465,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(open.Count==0){  // ↳ Führt den Zweig aus, wenn open.Count==0
             Box(530,194,915,486,Leaf,18);  // ↳ Ruft Box auf
             T("Keine offene Hofarbeit",561,400,853,28,Ink,true,true);  // ↳ Zeichnet den Text „Keine offene Hofarbeit“
-            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht. Deine geplante Aussaat steht hier zur Übergabe.",561,444,853,17,Fade,true);  // ↳ Ruft T auf
+            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht.",561,444,853,17,Fade,true);  // ↳ Wann Arbeit erscheint.
+            T("Deine geplante Aussaat steht hier zur Übergabe.",561,470,853,17,Fade,true);  // ↳ Zweiter Satz in eigener Zeile statt mit „…“ (BP-105.05).
         }  // ↳ Ende von Bedingung open.Count==0
         int y=194,n=0;  // ↳ Legt y, n vom Typ int an
         foreach(var (task,quotes) in taskRows){  // ↳ Setzt StaffTasks fort
@@ -476,7 +477,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool ranked=task.Holder==""&&task.Wanted&&crew.Any(w=>w.Auto)&&(task.Rank!=Valley.NormalRank||task.Why!="");  // ↳ Initialisiert ranked mit task.Holder==""&&task.Wanted&&crew.Any(w…
             T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(task.Holder=="Du"?"von dir eingeplant":task.Holder!=""?"vom Personal übernommen":  // ↳ Ruft T auf
                 !task.Wanted?task.Kept+"   ·   zuteilbar":ranked?$"Stufe {Valley.RankNames[task.Rank]}"+(task.Why==Valley.AreaName(Valley.AreaOf(task.Tool))?"":"   ·   "+task.Why):  // ↳ Ergänzt die Argumente von T
-                crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,ranked&&task.Rank<Valley.NormalRank?Green:Fade);  // ↳ Ruft crew.Any mit w=>w.Auto auf
+                crew.Any(w=>w.Auto)?"übernimmt das Personal":"wartet auf Zuteilung"),546,y+37,246,14,ranked&&task.Rank<Valley.NormalRank?Green:Fade);  // ↳ Ruft crew.Any mit w=>w.Auto auf
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);  // ↳ Ruft T auf, falls task.Holder!=""
             else if(site!=null){  // ↳ Sonst gilt die Bedingung site!=null
                 Button(800,y+7,60,36,"Selbst",()=>{if(!App.ProtectCross(task.Site,task.Tool,""))App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):  // ↳ Bietet „Selbst“ als Aktion an

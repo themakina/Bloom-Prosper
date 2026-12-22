@@ -225,6 +225,17 @@ Eine Magazinbeute auf einem Bock für ein Bienenvolk. Das Volk kaufst du separat
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · hive · native/TalTests/ApiaryTests.cs · Bienenstand mit Volk
 
+<a id="bau.smoke"></a>
+## Räucherkammer
+
+bau.smoke · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Fische aus Teich, Dorfsee und Talbach heiß räuchern. Bis zu sechs je Gang, zehn Tage haltbar. Grundpreis 145,00 €
+
+**Siehe auch** [Räucherkarpfen](ware.md#ware.raeucherkarpfen) · [Räucherschleie](ware.md#ware.raeucherschleie) · [Räucherforelle](ware.md#ware.raeucherforelle) · [Räucherbarsch](ware.md#ware.raeucherbarsch)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · smoke · native/TalTests/SmokeryTests.cs · Räucherkammer bauen und räuchern
+
 <a id="bau.kitchen"></a>
 ## Einkochküche
 

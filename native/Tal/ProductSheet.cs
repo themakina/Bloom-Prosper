@@ -44,6 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "terrace" or "border" or "well" or "lantern" or "hive"=>()=>Architecture.Model(key),  // ↳ Auch der Bienenstand zeigt sein Modell im Produktblatt.
         "apple"=>()=>OrchardTree.Model(1,3,7,1,false),  // ↳ Für "apple" gilt ()=>OrchardTree.Model(1,3,7,1,false)
         Pasture.Kind=>()=>Architecture.Model(Pasture.Kind),  // ↳ Auch der Offenstall zeigt sein Modell im Produktblatt, noch ohne Tiere.
+        Smokery.Kind=>()=>Architecture.Model(Smokery.Kind),  // ↳ Die Räucherkammer zeigt ihr Modell im Produktblatt (BP-047.13).
         _=>null  // ↳ Für _ gilt null
     };  // ↳ Ende von PlanModel
     ProductSheet? Describe(string id){  // ↳ Definiert Describe mit Rückgabetyp ProductSheet?

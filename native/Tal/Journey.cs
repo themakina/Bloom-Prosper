@@ -179,6 +179,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowRainGauges:App.Open("rain");break;  // ↳ Regenmesser wie über den Verweis in der Wetterstation.
             case Destination.ShowSoilTypes:if(V.SoilPlotsExist)App.Open("soil");else App.SwitchTool("hoe");break;  // ↳ Bodenarten wie aus der Hofsuche, ohne Freilandbeet die Beetplanung.
             case Destination.ShowSettlement:OpenSettlement();break;  // ↳ Ortsentwicklung wie über Karte und Hofsuche, beginnt mit einer frischen Auswahl.
+            case Destination.ShowLandMap:OpenLandMap();break;  // ↳ Landkarte mit dem vorgeschlagenen Gebiet am Nebelrand wie aus dem Kartenmenü (BP-012.01).
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers

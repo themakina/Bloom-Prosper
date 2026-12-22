@@ -8,6 +8,7 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
     ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
     ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
+    ShowLandMap,  // ↳ Die Landkarte (BP-012.01).
     Ego }  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
@@ -74,6 +75,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return Facility(v,Pasture.Kind,"Schafe und Ziegen halten",Destination.Flock,"Offenstall öffnen");  // ↳ Weidetiere (BP-052.02): ohne Offenstall führt der Weg zum Bau, sonst in die Tierhaltung.
         yield return Facility(v,"pond","Teich bewirtschaften",Destination.Fish,"Teich öffnen");  // ↳ Gibt Facility(v,"pond","Teich bewirtschaften"… als nächsten Wert aus
         yield return Facility(v,"hive","Bienen halten",Destination.Flock,"Bienenstand öffnen");  // ↳ Imkerei (BP-052.01): ohne Stand führt der Weg zum Bau, sonst ins Fenster am Bienenstand.
+        yield return Facility(v,Smokery.Kind,"Fisch räuchern",Destination.Fish,"Räucherkammer öffnen");  // ↳ Räucherkammer (BP-047.13): ohne Bau führt der Weg zur Planung, sonst ins Fenster der Räucherkammer.
         yield return Cooling(v);  // ↳ Gibt Cooling(v) als nächsten Wert aus
         yield return Fishing(v);  // ↳ Gibt Fishing(v) als nächsten Wert aus
         yield return new("recycle",business,"Kompost gewinnen","Sammelbox am Haus",  // ↳ Gibt new("recycle",business,"Kompost gewinnen"… als nächsten Wert aus
@@ -220,6 +222,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("farm",business,"Betrieb im Überblick","Bereiche, Tagesstand und Ausbau",  // ↳ Eintrag zur Betriebsübersicht „Dein Betrieb“, Taste K.
             "Die Übersicht zeigt Ställe, Küchen, Teiche, Bienenstände und Offenställe mit ihrem wichtigsten Hinweis, dazu was heute ansteht und den Saldo des Tages.",  // ↳ Was das Fenster zeigt.
             "","Betrieb öffnen",Destination.Farm);  // ↳ Dasselbe Ziel wie „Zum Betrieb“ beim Dorfsee, das Fenster steht jedem Hof offen.
+        yield return new("karte",business,"Gegend erkunden","Gebiete hinter dem Hofrand",  // ↳ Eintrag zur Landkarte (BP-012.01), anders benannt als der Treffer „Landkarte“ der Hofsuche.
+            "Rings um den Hof liegt die Gegend im Nebel. Jeder Gang deckt ein Gebiet am Rand des Bekannten auf, mit Landschaft, Flurnamen, Funden und manchmal einem Ort.",  // ↳ Was das Erkunden bringt.
+            "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
         // Die Ego-Ansicht hatte kein Hilfethema, F1 zeigte dort die ersten Schritte der Hofansicht (BP-136.01).
         yield return new("ego",business,"Ego-Ansicht","Aus den Augen der Hofperson gehen und arbeiten",  // ↳ Eintrag zur Ego-Ansicht (BP-100.03), Name wie im Kameramenü.
             "Gehe mit W, A, S und D selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht.",  // ↳ Was sich ändert und was gleich bleibt.

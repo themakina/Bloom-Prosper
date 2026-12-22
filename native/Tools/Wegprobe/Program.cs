@@ -79,7 +79,10 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
         .Where(x => x.Key is not ("nature" or "breeding" or "crew" or "chain" or "chronicle" or "enterprise" or "lasur" or "stuhl" or "hive" or "weidestall"  // ↳ Diese Bereiche kamen nach den beiden Referenzen hinzu, darunter Bienenstand (BP-052.01) und Offenstall der Weidetiere (BP-052.02).
             or "story" or "events" or "friends" or "boerse" or "rivals" or "umland"  // ↳ Die sechs Fenster mit eigenem Hilfethema seit 1.6 (BP-136.01), sie stehen hinter allen älteren Einträgen.
             or "mixed" or "retreat" or "sky" or "rain" or "bodenart" or "settlement"  // ↳ Danach Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung mit eigenem Hilfethema (BP-136.01).
-            or "farm" or "ego"))  // ↳ Zuletzt die Betriebsübersicht, deren F1 bis dahin den Arbeitsplan erklärte, und die Ego-Ansicht (BP-136.01).
+            or "farm"  // ↳ Dazu die Betriebsübersicht, deren F1 bis dahin den Arbeitsplan erklärte (BP-136.01).
+            or "karte"  // ↳ Dazu die Landkarte (BP-012.01).
+            or "smoke"  // ↳ Dazu die Räucherkammer (BP-047.13), eine Anlage wie Bienenstand und Offenstall, die keine der beiden Referenzen kennt.
+            or "ego"))  // ↳ Zuletzt die Ego-Ansicht, deren F1 bis dahin die ersten Schritte der Hofansicht zeigte (BP-136.01).
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.
             : x)  // ↳ Alle anderen Texte und Direktziele müssen unverändert übereinstimmen.

@@ -7,7 +7,7 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | Katalog | Thema | Ziel | Karten | Spielbezug | Test | Vollprüfung |
 |---|---|---:|---:|---:|---:|---:|
 | [Arbeitskleidung und Ersatzteile](arbeit.md) | BP-076 | offen | 5 | 0 | 0 | 0 |
-| [Gebäudetypen](bau.md) | BP-014 | 200–400 | 23 | 16 | 16 | 0 |
+| [Gebäudetypen](bau.md) | BP-014 | 200–400 | 24 | 17 | 17 | 0 |
 | [Berufsprofile](beruf.md) | BP-025 | 100–200 | 6 | 0 | 0 | 0 |
 | [Dekoration und Landschaft](dekor.md) | BP-018 | 3.000–6.000 | 136 | 128 | 128 | 0 |
 | [Dienstleistungen und Verträge](dienst.md) | BP-074 | offen | 12 | 1 | 1 | 0 |
@@ -35,9 +35,9 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Materialien und Oberflächen](stoff.md) | BP-021 | 300–600 | 20 | 3 | 3 | 0 |
 | [Ton und Animation](szene.md) | BP-104 | offen | 4 | 0 | 0 | 0 |
 | [Nutz- und Haustiere](tier.md) | BP-052 | 20–30 | 10 | 8 | 8 | 0 |
-| [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 123 | 121 | 121 | 0 |
+| [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 127 | 125 | 125 | 0 |
 | [Handwerkzeuge und Geräte](werk.md) | BP-023 | 150–300 | 52 | 36 | 36 | 0 |
 | [Wildtiere und Bodenleben](wild.md) | BP-046 | 100–250 | 6 | 0 | 0 | 0 |
-| **Gesamt** | | | 1158 | 675 | 675 | 0 |
+| **Gesamt** | | | 1163 | 680 | 680 | 0 |
 
 Die Tiersortierung trennt Nutzung und Wildvorkommen. Saatgut, Ware und Anbauprofil zählen getrennt. Das Spiel führt die 231 Namen des Pflanzenauftrags weiter. Sammelbezeichnungen sind keine zusätzlichen Arten. Der Hofatlas lädt bei der Suche keine 3D-Modelle.

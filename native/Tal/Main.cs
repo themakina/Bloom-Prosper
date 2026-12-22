@@ -256,7 +256,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         EmptyPrompt=false;UprootTarget=0;  // ↳ Setzt EmptyPrompt auf false
         if(which=="shop"&&Panel!="shop")Ui.SelectHarvest(Panel is "info" or "context"?Selected:0);  // ↳ Die Beetkultur vor dem Zurücksetzen der Auswahl an den Handel übergeben.
         if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;StationPower=false;}else Station=null;  // ↳ Eine neu geöffnete Regenstation beginnt beim bestätigten Wasserprogramm.
-        Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;  // ↳ Setzt Selection auf null
+        Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Ui.ResetSmoke();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;  // ↳ Setzt Selection auf null
         ResetDrawing();padDrag=orbit=pan=false;  // ↳ Ruft ResetDrawing auf
         TerracePart=-1;  // ↳ Jede neue Objektansicht beginnt beim Ganzen, bis ausdrücklich ein Teil gewählt wird.
         if(which!="build")Moving=0;  // ↳ Setzt Moving auf 0, falls which!="build"
@@ -608,6 +608,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Anchor=null;  // ↳ Setzt Anchor auf null
         if(Plan==Pasture.Kind&&Moving==0){Open("flock");Selected=V.At(b.At)!.Id;return;}  // ↳ Ein neuer Offenstall öffnet gleich sein Fenster mit dem Tierkauf.
         if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
+        else if(Plan==Smokery.Kind&&Moving==0){Open("fishery");Selected=V.At(b.At)!.Id;}  // ↳ Eine neue Räucherkammer öffnet gleich ihr Fenster (BP-047.13).
         else if(Plan=="hive"&&Moving==0){Open("flock");Selected=V.At(b.At)!.Id;}  // ↳ Ein neuer Bienenstand öffnet gleich sein Fenster mit dem Volkskauf.
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place

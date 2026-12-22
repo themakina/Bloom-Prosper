@@ -115,7 +115,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung productId==""
         var card=Db.Cards[productId];  // ↳ Initialisiert card mit Db.Cards[productId]
         Box(636,184,793,594,new("edf1e8"),17);  // ↳ Ruft Box auf
-        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,229,16,Green);  // ↳ Ruft T auf
+        T(Db.Groups[card.Category].Name,663,213,229,16,Green);  // ↳ Katalog über der Karte. Die Kennung steht in der Statuszeile, wo sie Platz hat (BP-105.05).
         Button(901,199,145,35,showIntegration?"Zur Karte":"Integration",()=>showIntegration=!showIntegration,size:16);  // ↳ Öffnet die Quote ohne Suchbegriff, Warenkorb oder Hof zu ändern.
         Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");  // ↳ Bietet „Produktansicht“ als Aktion an
         Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),  // ↳ Bietet „‹  Verlauf“ als Aktion an
@@ -126,7 +126,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else Sign(CategoryIcon(card),697,268,54,Mint);  // ↳ Führt den Alternativzweig aus
         SheetLink(new(657,232,78,76),"atlas/"+card.Id);  // ↳ Ruft SheetLink auf
         T(card.Name,744,255,620,27,Ink,false,true);  // ↳ Ruft T auf
-        T(HasSiteReading(card.Id)?"Katalog   ·   Standortwerte im Spiel einsehen":card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
+        Gist((HasSiteReading(card.Id)?"Katalog   ·   Standortwerte im Spiel einsehen":card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion")+"   ·   "+card.Id,745,287,625,17,card.Playable?Green:Rust);  // ↳ Stand und Kennung der Karte. Wird die Zeile zu lang, entfällt zuerst die Kennung und steht am Zeiger (BP-105.05).
         Paragraph(card.Description,663,324,731,Ink,4,17,22);  // ↳ Hält längere Sortenbeschreibungen oberhalb der Detailzeilen.
         DrawLine(new(662,407),new(1402,407),Line,1);  // ↳ Ruft DrawLine auf
         if(showIntegration)IntegrationDetail(atlasEntries.Value[card.Id]);  // ↳ Die Kennzahlen ersetzen nur die mittlere Detailfläche.

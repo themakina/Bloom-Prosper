@@ -23,10 +23,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     }  // ↳ Ende von SwimMesh
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
-        public void FishBody(string key){  // ↳ Definiert die Aktion FishBody
-            var back=key=="carp"?new Color("97734a"):new Color("48654b");  // ↳ Initialisiert back mit je nach key=="carp" entweder new Color… oder new Color…
-            var fin=key=="carp"?new Color("bc7339"):new Color("65754f");  // ↳ Initialisiert fin mit je nach key=="carp" entweder new Color… oder new Color…
-            var belly=new Color("cec6a4");  // ↳ Initialisiert belly mit ein neues Objekt vom Typ Color
+        public void FishBody(string key,bool smoked=false){  // ↳ Frischer Fisch, mit smoked goldbraun aus der Räucherkammer (BP-047.13).
+            var back=smoked?new Color("7a4a22"):key=="carp"?new Color("97734a"):new Color("48654b");  // ↳ Rücken: geräuchert dunkles Gold, sonst Karpfen braun und Schleie grün.
+            var fin=smoked?new Color("5c3417"):key=="carp"?new Color("bc7339"):new Color("65754f");  // ↳ Flossen: geräuchert fast schwarzbraun, sonst nach Art.
+            var belly=smoked?new Color("c78d3e"):new Color("cec6a4");  // ↳ Bauch: geräuchert golden, frisch silbrig hell.
             // Nose to caudal peduncle. One continuous elliptical section per station.
             float[] length=[.172f,.14f,.092f,.04f,-.044f,-.108f,-.15f];  // ↳ Initialisiert length mit [.172f,.14f,.092f,.04f,-.044f,-.108f,-.15f…
             float[] radius=[.003f,.019f,.031f,.036f,.03f,.014f,.009f];  // ↳ Initialisiert radius mit [.003f,.019f,.031f,.036f,.03f,.014f,.009f]
