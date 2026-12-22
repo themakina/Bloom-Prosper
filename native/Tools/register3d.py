@@ -1916,6 +1916,12 @@ LOG.update(Steuerkern="Spiellogik6-Linux", Steuerspiel="Spiellogik6-Linux")  # �
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik6-Linux.
 
+# Spiellogik beim Durchspielen, Paket 7: „Heute am Hof“ nennt Steuern ohne Deckung und die Frist der Steuererklärung und
+# öffnet die Seite Steuern der Hofkasse (BP-071.10, BP-136.10).
+LOG.update(Steuerkern="Spiellogik7-Linux", Steuerspiel="Spiellogik7-Linux")  # ↳ Steuern in Heute am Hof in Kern und Client aus einem Lauf.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
+EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik7-Linux.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
