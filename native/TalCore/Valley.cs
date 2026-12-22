@@ -34,7 +34,8 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["planter"]=new("Pflanzkübel",1,1,0,"Ein bepflanzter Kübel deiner Terrasse."),  // ↳ Die Bepflanzung gehört zum Stück.
         ["chair"]=new("Gartenstuhl",1,1,0,"Gehört zur Terrasse. Stelle ihn einzeln in den Garten oder wieder an den Tisch."),  // ↳ Kein eigener Kauf und kein zusätzlicher Verkaufswert.
         ["parasol"]=new("Sonnenschirm",1,1,0,"Gehört zur Terrasse. Stelle den Fuß frei auf oder bringe den Schirm an den Tisch zurück."),  // ↳ Kein eigener Kauf und keine zusätzliche Anlage.
-        ["glass"]=new("Gewächshaus",5,4,138,"Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig.")  // ↳ Setzt ["glass"] auf eine neue Instanz mit ("Gewächshaus",5,4,138,"Ein Tag Vorsprung.…
+        ["glass"]=new("Gewächshaus",5,4,138,"Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig."),  // ↳ Setzt ["glass"] auf eine neue Instanz mit ("Gewächshaus",5,4,138,"Ein Tag Vorsprung.…
+        [Valley.HouseKind]=new("Eigenheim",1,1,0,"Wohnhaus nach eigenem Grundriss. Räume, Türen, Fenster, Böden, Wände und Dach gestaltest du im Hausbau.")  // ↳ Maße und Preis folgen aus dem Grundriss (BP-021.25), nicht aus dieser Zeile.
     };  // ↳ Ende von Anfangswerte
     public static readonly string[] Buildable=["path","fence","lamp","stand","shed","pump","glass","apple","coop","kitchen","pond","terrace"];  // ↳ Initialisiert Buildable mit ["path","fence","lamp","stand","shed"…
 }  // ↳ Ende von Spec
@@ -55,7 +56,7 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? BuildAs {get;init;}  // ↳ Definiert die Eigenschaft BuildAs vom Typ string?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Display {get;init;}  // ↳ Definiert die Eigenschaft Display vom Typ string?
     [JsonIgnore] internal string Outline=>BuildAs??Kind;  // ↳ Outline liefert BuildAs oder ersatzweise Kind
-    public bool ValidBays=>(Chairs==null||Kind=="terrace"&&Owner==0&&Chairs.Saved(Id))&&ValidArc&&ValidFence&&(Pivot==null||Owner==0&&Pivot.Value.ValidFor(Outline))&&(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);  // ↳ Prüft Bauform und zulässige Farben einschließlich der ursprünglichen Schirmvariante dieser Terrasse.
+    public bool ValidBays=>(Chairs==null||Kind=="terrace"&&Owner==0&&Chairs.Saved(Id))&&ValidArc&&ValidFence&&(Pivot==null||Owner==0&&Pivot.Value.ValidFor(Outline))&&(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2)&&ValidHouse;  // ↳ Prüft Bauform und zulässige Farben einschließlich der ursprünglichen Schirmvariante dieser Terrasse, dazu den Grundriss des Eigenheims.
     public decimal Price=>Fence!=null?FencePart.Price:Arc!=null?Arc.Layout().Price(At,Pavers):Cultivar is {} key&&Valley.Library.Varieties.TryGetValue(key,out var card)?card.Orchard!.Price:Pavers?3:Spec.Price*Modules;  // ↳ Ermittelt Price für die aktuelle Auswahl.
     public Spec Spec=>Display!=null?Spec.All["pot"] with{Name=Valley.Atlas.Names[Display].Name}:BuildAs==null?Spec.All[Kind]:Valley.SiteSpec(BuildAs);  // ↳ Spec liefert je nach Display!=null entweder Spec.All["pot"]… oder BuildAs=…
     public int W=>Dir%2==0?Width:Depth;  // ↳ W liefert je nach Dir%2==0 entweder Width oder Depth
@@ -65,16 +66,17 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     public bool Solid=>Kind is not ("path" or "bed");  // ↳ Solid liefert Kind is not ("path" or "bed")
     public bool Grows=>Kind is "bed" or "glass";  // ↳ Grows liefert Kind is "bed" or "glass"
     public bool Entrance=>Kind is not ("path" or "fence" or "lamp" or "wood" or "border" or "lantern" or "parasol" or "planter");  // ↳ Der Schirmfuß braucht keinen Eingang und ist kein Sitzplatz.
-    public Cell Door=>!Solid?At:Angled?Shape.Approach(Kind=="pond"?0:-Extension*Spec.Width*.5):Extension==0||Kind=="pond"?Dir switch {  // ↳ Door liefert je nach !Solid entweder At oder Angled?Shape…
+    public Cell Door=>House!=null?House.Door:!Solid?At:Angled?Shape.Approach(Kind=="pond"?0:-Extension*Spec.Width*.5):Extension==0||Kind=="pond"?Dir switch {  // ↳ Door liefert je nach !Solid entweder At oder Angled?Shape…
         0=>At.Offset(W/2,D),1=>At.Offset(-1,D/2),2=>At.Offset(W/2,-1),_=>At.Offset(W,D/2)}:Dir switch {  // ↳ Für 0 gilt At.Offset(W/2,D)
         0=>At.Offset(Spec.Width/2,D),1=>At.Offset(-1,Spec.Width/2),2=>At.Offset(W-Spec.Width/2-1,-1),_=>At.Offset(W,D-Spec.Width/2-1)};  // ↳ Für 0 gilt At.Offset(Spec.Width/2,D)
     public IEnumerable<Cell> Cells(){  // ↳ Definiert Cells mit Rückgabetyp IEnumerable<Cell>
+        if(House!=null){foreach(var c in House.Cells)yield return c;yield break;}  // ↳ Das Eigenheim belegt genau seine Wohnfläche, auch bei L-förmigem Grundriss.
         if(Fence!=null){foreach(var c in FencePart.Touched)yield return c;yield break;}  // ↳ Prüft die Holzbreite auch an Besitzgrenzen.
         if(Form!=null){foreach(var c in Form.Cells)yield return c;yield break;}  // ↳ Führt den Zweig aus, wenn Form!=null
         if(Angled){foreach(var cell in Shape.Touched())yield return cell;yield break;}  // ↳ Führt den Zweig aus, wenn Angled
         for(int z=0;z<D;z++)for(int x=0;x<W;x++)yield return At.Offset(x,z);  // ↳ Wiederholt den Schritt, solange z<D
     }  // ↳ Ende von Cells
-    public bool Has(Cell c)=>Fence!=null?FencePart.Touched.Contains(c):Form!=null?Form.Cells.Contains(c):Angled?Shape.Overlaps(c):c.X>=At.X&&c.Z>=At.Z&&c.X<At.X+W&&c.Z<At.Z+D;  // ↳ Has liefert je nach Form!=null entweder Form.Cells… oder Angled?Shape…
+    public bool Has(Cell c)=>House!=null?House.Inside(c):Fence!=null?FencePart.Touched.Contains(c):Form!=null?Form.Cells.Contains(c):Angled?Shape.Overlaps(c):c.X>=At.X&&c.Z>=At.Z&&c.X<At.X+W&&c.Z<At.Z+D;  // ↳ Has liefert je nach Form!=null entweder Form.Cells… oder Angled?Shape…
 }  // ↳ Ende von Site
 public sealed record Parcel(Cell Key,decimal Price,int Owner);  // ↳ Definiert den Datensatz Parcel
 public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){  // ↳ Definiert den Datensatz Lot
@@ -199,7 +201,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     const int ParcelSide=24,ParcelArea=ParcelSide*ParcelSide;  // ↳ Grundstücksgrenzen, Kauf und Betriebsrechnung nutzen dieselben Metermaße.
     public static Cell Plot(Cell c)=>new((c.X+36)/ParcelSide-1,(c.Z+36)/ParcelSide-1);  // ↳ Ordnet jede Meterzelle ihrer Parzelle zu.
     public Parcel? Land(Cell c)=>c.Inside?S.Land.Find(p=>p.Key==Plot(c)):null;  // ↳ Land liefert je nach c.Inside entweder S.Land.Find(p=>p… oder null
-    public Site? At(Cell c)=>S.Sites.Find(x=>x.At==c&&x.Kind!="path"&&(x.Fence==null||x.Has(c)))??S.Sites.Find(x=>x.Has(c));  // ↳ Ein angeklickter Objektanker hat Vorrang vor fremden Randstücken.
+    public Site? At(Cell c)=>S.Sites.Find(x=>x.At==c&&x.Kind!="path"&&(x.Fence==null&&x.House==null||x.Has(c)))??S.Sites.Find(x=>x.Has(c));  // ↳ Ein angeklickter Objektanker hat Vorrang vor fremden Randstücken. Beim Eigenheim zählt die Ecke nur, wenn sie zum Haus gehört.
     public Site? By(int id)=>S.Sites.Find(x=>x.Id==id);  // ↳ By liefert S.Sites.Find(x=>x.Id==id)
     public string Owner(int who)=>who switch{0=>S.Name, -1=>"Zu verkaufen", 1=>"Gemeinde "+S.Village,_=>Buyers.First(a=>a.Id==who).Name};  // ↳ Owner liefert den passenden Fall für who
     public static double Range(Site a,Site b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Z-b.Z,2));  // ↳ Range liefert Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a…
