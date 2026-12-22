@@ -2176,9 +2176,29 @@
     }
   ],
   "platform": "Linux",
-  "code": "f00ea8028a011e4ec575e484878062bbea280400f9ad1184e8dae6158f3afd08",
-  "results": "7040575394a9ea9e801387ec996cc11eca40c819a6fe1a9cb997226d6dd01870",
+  "code": "38ab3be13fab928388dc77893ea0f7c66b6cdf40149125c2eae602ab02c4d59a",
+  "results": "917d3c12e47eb61aefdf8dd35278b41c5a0055155c799fb7ca304e091b1bdae0",
   "supplement": [
-    "Spiellogik2-Linux.txt"
-  ]
+    "Spiellogik2-Linux.txt",
+    "Spielstaende-Kopie-Linux.txt",
+    "Teilmeter-Erde-Linux.txt",
+    "Sammlung17-Linux.txt"
+  ],
+  "parallel": {
+    "Spiellogik2-Linux.txt": {
+      "platform": "Linux",
+      "code": "f00ea8028a011e4ec575e484878062bbea280400f9ad1184e8dae6158f3afd08",
+      "results": "7040575394a9ea9e801387ec996cc11eca40c819a6fe1a9cb997226d6dd01870"
+    },
+    "Spielstaende-Kopie-Linux.txt": {
+      "platform": "Linux",
+      "code": "2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e",
+      "results": "9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d"
+    },
+    "Teilmeter-Erde-Linux.txt": {
+      "platform": "Linux",
+      "code": "1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e",
+      "results": "42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a"
+    }
+  }
 }
