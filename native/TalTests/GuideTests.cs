@@ -177,6 +177,8 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         var old=Valley.Create(263);var fresh=Valley.NewFarm(263);fresh.BeginStory();  // ↳ Ältere Ortsanlage ohne Dorfplatz und Geschichte, dazu ein neuer Hof wie im Spiel.
         byte[] before=ValleyStore.Encode(fresh);  // ↳ Stand vor dem Lesen.
         Check(keys.Select((k,i)=>Explanation.All.ContainsKey(k)&&Get(fresh,k).Go==goals[i]&&Get(old,k).Go==goals[i]).All(x=>x),"Hilfethema und Ziel je Fenster");  // ↳ Thema und Fenster gehören auf beiden Höfen zusammen.
+        // Die Umland-Hilfe findet jeden Ort am Wanderweg, auch den Talhang (BP-093.04), der neben diesem Paket entstand.
+        Check(new[]{"Wald","Bach","Hang"}.All(w=>Explanation.All["umland"].Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal)),"Umland-Hilfe kennt Wald, Bach und Hang");  // ↳ Die Hilfesuche nach „Hang“ führt zum Umland.
         Check(Get(old,"story").Block=="Die Talgeschichte ist auf diesem Hof nicht eingeschaltet."&&Get(old,"events").Block!=""&&  // ↳ Ohne Geschichte und Dorfplatz fehlt eine Voraussetzung.
             keys.Skip(2).All(k=>Get(old,k).Ready),"Ältere Ortsanlage");  // ↳ Freunde, Börse, Nachbarhöfe und Umland stehen auch dort offen.
         Check(Get(fresh,"story").Block=="Kapitel 1 beginnt am Morgen nach dem Hofaufbau."&&keys.Skip(1).All(k=>Get(fresh,k).Ready),"Neuer Hof vor dem Hofaufbau");  // ↳ Nur die Geschichte wartet auf den laufenden Hof.
