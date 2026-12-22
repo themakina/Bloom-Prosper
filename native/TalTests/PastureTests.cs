@@ -63,6 +63,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Tampered();  // ↳ Verfälschte Spielstände werden abgelehnt.
         Can();  // ↳ Weidetränke und die eine Gießkanne beim Personal.
         Reserve();  // ↳ Tränke vor den Beeten in „Heute am Hof“, beim Personal und in der Feuchteregel.
+        Round();  // ↳ Morgenrunde, ihre Ideen und Flächengießen lassen das Tränkenwasser.
         Console.WriteLine("OK WEIDETIERE · Offenstall, Schaf und Ziege, Weide und Heuboden, Tränke, Wohlbefinden, Schur und Garn, Melken und Frischkäse, Misthaufen und Kompost, Hunger und Tod, Spielstand");  // ↳ Ergebniszeile des Kernlaufs.
     }  // ↳ Ende von Run
 
@@ -405,6 +406,37 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Check(bare.TroughNeed==0&&bare.FoldsShort==0&&bare.FoldStep()==null&&empty.TroughNeed==0&&empty.FoldsShort==0&&empty.FoldStep()==null,"Ohne Tiere keine Tränke");  // ↳ Höfe ohne Weidetiere bleiben unverändert.
         Console.WriteLine("OK Weidetiere · Tränke vor den Beeten: Heute am Hof und Stallhinweis nennen den Offenstall, Personal und Feuchteregel lassen das Wasser für die Nacht, Zuteilung geht vor, kein Auftrag hinter dem Stallgang, Heu nach knapper Nacht, Sommerhitze und Regen wie in der Nacht");  // ↳ Teilergebnis.
     }  // ↳ Ende von Reserve
+
+    // Morgenrunde, Pflegeweg der Tagesplanung und Flächengießen lassen das Wasser, das den Tränken für die Nacht fehlt, im
+    // Brunnen wie Gießschichten und Feuchteregeln (BP-052.02, BP-024.02, BP-042.02). Bis zum 22.12. verteilte die Runde den
+    // ganzen Vorrat über der Rücklage, und die Tiere blieben ohne Wasser. Mit voller Tränke bleibt die Runde, wie sie war.
+    static void Round(){  // ↳ Sechs trockene Beete, ein Offenstall mit leerer Tränke und 20 l im Brunnen.
+        var (v,id)=Farm(263);Work(v,id,"pas_buy","schaf");Work(v,id,"pas_buy","ziege");  // ↳ Offenstall mit Schaf und Ziege.
+        v.F.Seeds["radish"]=6;Do(v.Area("hoe",new(0,0),new(4,2)));Done(v);Do(v.Area("sow",new(0,0),new(4,2),"radish"));Done(v);  // ↳ Sechs Vierquadratmeterbeete mit Radieschen.
+        foreach(var b in v.F.Tiles)b.Soil.SetMoisture(0);  // ↳ Alle Beete ganz trocken, je 4,5 l nach Bedarf.
+        var herd=v.HerdAt(id)!;herd.Trough=0;v.S.Water.Can=0;v.S.Water.Well=20;  // ↳ Den Tränken fehlen 9 l.
+        var care=new CareSettings(CareWater.Bedarf,Weed:false);  // ↳ Gießen nach Bedarf ohne Rücklage.
+        var plan=v.PlanMorning(care);var notes=plan.Beds.Where(b=>b.WaterPending).Select(b=>b.Note).ToList();  // ↳ Die Runde über alle Beete und die Gründe der offenen.
+        Check(v.TroughNeed==9&&plan.Trough==9&&plan.Block==""&&plan.Water==9&&plan.Beds.Count(b=>b.Litres>0)==2&&  // ↳ Zwei ganze Gaben, 11 l bleiben.
+            notes.Count(n=>n==Valley.TroughFirst)==2&&notes.Count(n=>n=="Wasser nach Rücklage zu knapp")==2,$"Runde lässt das Tränkenwasser · {plan.Water} l · {string.Join(", ",notes)}");  // ↳ Zwei Beete hält nur die Tränke auf.
+        var full=Reload(v);full.HerdAt(id)!.Trough=Pasture.TroughLitres;var whole=full.PlanMorning(care);  // ↳ Derselbe Hof mit voller Tränke.
+        Check(full.TroughNeed==0&&whole.Trough==0&&whole.Water==18&&whole.Beds.Count(b=>b.Litres>0)==4,$"Volle Tränke, die Runde verteilt wie bisher · {whole.Water} l");  // ↳ Ohne Bedarf der Tiere unverändert.
+        var ideas=v.MorningIdeas(plan,MorningPriority.Near);  // ↳ Einzelbesuche aus derselben Runde.
+        Check(ideas.Count>0&&ideas.All(i=>i.Care?.Water==4.5m&&i.Reason.Contains("gießen",StringComparison.Ordinal)),"Ideen behalten ihre Gabe · "+string.Join(" | ",ideas.Select(i=>i.Reason)));  // ↳ Vorher fiel jede Gießidee weg.
+        var area=Reload(v);var offer=area.PlanWaterArea(new(0,0),new(4,2),100,0);  // ↳ Dieselben Beete mit dem Gießwerkzeug markiert, exakter Bedarf.
+        Check(offer is {Trough:9,Available:11,Block:""}&&offer.Goals.Count==6&&offer.Stops.Count==2,$"Flächengießen lässt das Tränkenwasser · {offer?.Available} l frei, {offer?.Stops.Count} Gaben");  // ↳ Zwei ganze Gaben.
+        Do(area.StartWaterArea(offer!));Done(area);  // ↳ Die Teilmenge gießen.
+        Check(area.S.Water.Can+area.S.Water.Well==11&&area.TroughNeed==9,"Nach dem Flächengießen bleibt das Wasser für die Nacht");  // ↳ 9 l für die Tränke und 2 l Rest.
+        var tight=Reload(v);tight.S.Water.Well=12;  // ↳ 12 l, ohne die Tränke passte eine ganze Gabe.
+        Check(tight.PlanWaterArea(new(0,0),new(4,2),100,0) is {Block:"Wasser bleibt für die Tränke.",Stops.Count:0},"Flächengießen nennt die Tränke als Grund");  // ↳ Statt „Keine ganze Gabe möglich.“
+        Do(v.StartMorning(plan));Done(v);  // ↳ Die Hofperson gießt zwei Beete.
+        Check(v.S.Water.Can+v.S.Water.Well==11&&v.F.Tiles.Count(t=>t.Soil.Moisture>0)==2&&v.TroughNeed==9,$"Runde gegossen · {v.S.Water.Can+v.S.Water.Well} l übrig");  // ↳ Genug Wasser für die Nacht.
+        Work(v,id,"pas_water");  // ↳ Danach füllt sie die Tränke.
+        Check(herd.Trough==11&&v.TroughNeed==0&&v.FoldsShort==0,$"Tränke nach der Runde gefüllt · {herd.Trough} l");  // ↳ Die Tiere kommen durch die Nacht.
+        v=CheckedReload(v,Check);Night(v);  // ↳ Laden und die Nacht.
+        Check(v.HerdAt(id)!.Thirst==0,$"Nacht ohne Durst · {v.HerdAt(id)!.Thirst} l");  // ↳ Kein Tier hat gedurstet.
+        Console.WriteLine("OK Weidetiere · Morgenrunde lässt Tränkenwasser: Runde, ihre Ideen und Flächengießen lassen die 9 l für die Nacht im Brunnen, zwei Beete nennen die Tränke, mit voller Tränke verteilt die Runde wie bisher");  // ↳ Nachweis im Kernlauf.
+    }  // ↳ Ende von Round
     // Inhalt eines Spielstands als Text, ohne Kopf, Länge und Prüfsumme.
     static string Text(byte[] save){  // ↳ Entpackt die Brotli-Daten.
         using var source=new MemoryStream(save,12,save.Length-44);  // ↳ Kopf und Prüfsumme auslassen.
