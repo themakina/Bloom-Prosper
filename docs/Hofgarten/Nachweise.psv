@@ -1323,3 +1323,6 @@ schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodCh
 huettentuer|Tal/HavenModels.cs|Tal/ArtChecks.cs|Tuerspiel|OK HÜTTENTÜR ·|DoorstepChecks
 lebendig|Tal/BodyLanguage.cs|Tal/LifeChecks.cs|Figurenspiel|OK LEBENDIG ·|LifeChecks
 huehneralltag|Tal/HenHabits.cs|Tal/HenChecks.cs|Figurenspiel|OK HÜHNERALLTAG ·|HenChecks
+freigabe13|TalCore/SaveTakeover.cs|TalTests/ReleaseSaveTests.cs|Dauerlaufkern|OK FREIGABESTÄNDE ·|Run
+dauerlauf|TalTests/LogicYears.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK DAUERLAUF ·|Yearly
+erfahrungsgrenze|TalCore/CrewWork.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ERFAHRUNGSGRENZE ·|Veteran

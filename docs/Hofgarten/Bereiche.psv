@@ -150,6 +150,7 @@
 047|Kern|native/TalCore|Fishing
 047 044 048 068 103|Kern|native/TalCore|PondCare
 044 134|Kern|native/TalCore|Fixtures
+111 025|Kern|native/TalCore|SaveTakeover
 050 051 053|Kern|native/TalCore|Flock CoopGear
 052 046 054 034 067|Kern|native/TalCore|Apiary
 064 065 066 094 115 038|Kern|native/TalCore|Freight
@@ -214,6 +215,7 @@
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
+111 025|Kerntest|native/TalTests|ReleaseSaveTests
 030 031 042|Kerntest|native/TalTests|ContourTests
 030 031 042 017 034 115 134|Kerntest|native/TalTests|ShapeTests
 064|Kerntest|native/TalTests|DispatchTests
@@ -235,6 +237,7 @@
 060 061|Kerntest|native/TalTests|RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial
 121 110 025 065 115 066|Kerntest|native/TalTests|LogicAudit
+115 111 025 121|Kerntest|native/TalTests|LogicYears
 122 115 065 069 072 066 106|Kerntest|native/TalTests|PriceGuard
 015 016 134 014|Kerntest|native/TalTests|LinearBuildTests
 068 064 066 115|Kerntest|native/TalTests|LogisticsTests
@@ -376,6 +379,7 @@
 117 032 081|Clienttest|native/Tal|ResponseChecks
 081 032 021 024|Kerntest|native/TalTests|GardenLoopback
 111 118|Kerntest|native/TalTests/Fixtures|Markt029.bloomtal Schaugarten029.bloomtal
+111 025|Kerntest|native/TalTests/Fixtures/Freigaben|Freigabe13-Kueche.bloomtal Freigabe13-Kompost.bloomtal Freigabe13-Wasserprobe.bloomtal
 035 032 101|Client|native/Tal|Venation LeafPrint
 101 021 065|Client|native/Tal|Haven HavenModels SurfaceHistory TownDetail
 103 101|Client|native/Tal|Panorama

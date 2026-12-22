@@ -2,7 +2,7 @@
 
 [Startseite](../../README.md) · [Schritt für Schritt zum ersten Verkauf](../../WEITENTAL.md) · [Spielumfang A–Z](../../SPIELUMFANG.md)
 
-Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
+Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Abschnitte mit **In Entwicklung** beschreiben Änderungen nach dieser Freigabe. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
@@ -1315,12 +1315,15 @@ Auf der Seite **Team** zeigt die rechte Spalte einen Bereich zur Zeit. Unter **S
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
 
 - **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
+  > **In Entwicklung · Ältere Spielstände mit belegter Kanne** · Hast du mit 1.3.0.0 gespeichert, während deine Figur zum Herd, zum Komposter oder zur Wasserprobe unterwegs war und eine Hilfskraft die Gießkanne hielt, lädt der Hof ab der nächsten Ausgabe wieder. Dein Gang ist dann zurückgenommen, die **Hofpost** nennt den Grund. Zutaten, Wasser und Geld sind unverändert. Gib den Auftrag neu auf, sobald die Kanne frei ist.
 - **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost, Aussaat und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
 - **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
 - **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
 - **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
 
 **Besser werden** · Erledigte Arbeiten bringen Erfahrung bis zur Stufe 3. Darüber und für den ersten Schritt aus „ungelernt“ hilft **Fortbilden**. Ein Kurs kostet 18 € je Zielstufe und dauert ein bis drei Tage ohne Schicht und ohne Lohn. Ab Stufe 3 macht **Spezialisieren** die Person in ihrem Fach 20 % schneller und hebt den Stundenlohn um 0,40 €. Mit jeder gewonnenen Stufe steigt die Lohnerwartung um 0,15 €.
+
+> **In Entwicklung · Erfahrung über Stufe 3** · In 1.6.0.0 zählt die Erfahrung über Stufe 3 hinaus weiter. Hat eine Person rund 1.000 Arbeiten in einem Fach erledigt, meist in Gartenpflege, meldet das Spiel „Speichern fehlgeschlagen. Ungültiger Tal-Spielstand (Personal, Schicht oder Lohnzettel).“ Ab der nächsten Ausgabe bleibt die Erfahrung an dieser Grenze stehen. In 1.6.0.0 hilft **Fortbilden** im betroffenen Fach, solange die Person dort noch nicht meisterlich ist: Ist sie vom Kurs zurück, beginnt ihre Erfahrung dort bei null und der Hof lässt sich wieder speichern.
 
 **Auszeichnungen** · Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen zählen für vier Wertungen der [Hofchronik](#hofchronik-ansehen-und-stammkunden).
 

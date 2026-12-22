@@ -25,6 +25,10 @@ if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
 if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und Rasen ansäen (BP-035.05, 035.18, 035.52, 035.53).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
+if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.
+if(args is ["--dauerlauf-kurz"]){LogicAudit.Yearly();return;}  // ↳ Die Kurzform des Dauerlaufs aus dem vollständigen Kernlauf allein.
+if(args is ["--erfahrungsgrenze"]){LogicAudit.Veteran();return;}  // ↳ Erfahrene Kraft an der Erfahrungsgrenze, der Hof bleibt speicherbar.
+if(args is ["--dauerlauf",..var yearRest]){LogicAudit.Seasons(yearRest.Length>0?int.Parse(yearRest[0]):3,yearRest.Length>1?uint.Parse(yearRest[1]):1,yearRest.Length>2?int.Parse(yearRest[2]):1,yearRest.Length>3?int.Parse(yearRest[3]):4);return;}  // ↳ Mehrjähriger Dauerlauf eines wachsenden Hofs mit Speichern und Laden: Jahre, Startwert, Höfe, Zufallsgriffe je Tag.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
@@ -192,6 +196,7 @@ Console.WriteLine("OK vom ersten Radieschen zur nächsten Parzelle");  // ↳ Gi
 OrchardTests.Run();  // ↳ Ruft OrchardTests.Run auf
 ZoneTests.Run();  // ↳ Ruft ZoneTests.Run auf
 MigrationTests.Run();  // ↳ Ruft MigrationTests.Run auf
+ReleaseSaveTests.Run();  // ↳ Lädt echte Spielstände früherer Freigaben und prüft ihre Übernahme.
 FlockTests.Run();  // ↳ Ruft FlockTests.Run auf
 WorkshopTests.Run();  // ↳ Ruft WorkshopTests.Run auf
 FillingTests.Run();  // ↳ Abkühlfläche, Topfrest und Leergut der Einkochküche.
@@ -212,6 +217,8 @@ RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
 CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
 RotationTests.Run();  // ↳ Prüft die Kohlpause nach den Ursachen, weil sie dort als eigener Einfluss erscheint.
 LogicAudit.Check();  // ↳ Prüft
+LogicAudit.Yearly();  // ↳ Spielt einen wachsenden Hof ein Spieljahr lang mit Speichern und Laden.
+LogicAudit.Veteran();  // ↳ Erfahrung einer lange beschäftigten Kraft bleibt an der Grenze der Ladeprüfung.
 FloristryTests.Run();
 VaseTests.Run();
 CutFlowerTests.Run();  // ↳ Rosen und Lilien in Floristik, Hofstand und Vase.
