@@ -1273,3 +1273,4 @@ kreuzungwartet|TalCore/FarmDay.cs|TalTests/BreedingTests.cs|Kreuzungsrangkern|OK
 froststreng|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Froststrengkern|OK FROSTREGEL STRENG ·|SevereFrost
 zahlendeutsch|Core/Measures.cs|TalTests/DecimalTests.cs|Zahlenkern|OK ZAHLEN DEUTSCH ·|GermanNumbers
 zahlenspiel|Tal/Windows.cs|Tal/LegibilityChecks.cs|Zahlenspiel|OK ZAHLEN IM SPIEL ·|LegibilityChecks
+teilernte|TalCore/GroundCare.cs|TalTests/EnterpriseTests.cs|Teilerntekern|OK VERSICHERUNG NACH TEILERNTE ·|PartialCover

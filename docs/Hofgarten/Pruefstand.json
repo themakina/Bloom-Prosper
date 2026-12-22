@@ -1880,12 +1880,20 @@
       "supplement": [
         "Kreuzungsrang-Vlies-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06",
+      "results": "7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29",
+      "supplement": [
+        "Zahlen-Deutsch-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06",
-  "results": "7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29",
+  "code": "ae398d11f36fff6f2707212c7fd1e621c1d64d2565a734d61536b143fb729de0",
+  "results": "be86f6ba505d592dc05bf60e14b2a6ceee37a98d96969070936e991cf095308f",
   "supplement": [
-    "Zahlen-Deutsch-Linux.txt"
+    "Teilernte-Versicherung-Linux.txt"
   ]
 }

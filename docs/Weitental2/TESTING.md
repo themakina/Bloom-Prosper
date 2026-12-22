@@ -1,5 +1,18 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Ernteversicherung nach Teilernte beim Roden
+
+[Spielcode ae398d11f36f](https://github.com/themakina/Bloom-Prosper/commit/ae398d11f36fff6f2707212c7fd1e621c1d64d2565a734d61536b143fb729de0) · [Prüfstand be86f6ba505d](https://github.com/themakina/Bloom-Prosper/commit/be86f6ba505d592dc05bf60e14b2a6ceee37a98d96969070936e991cf095308f) · [Vollständiger Prüflauf unter Linux](Tests31/Teilernte-Versicherung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Teilernte-Versicherung-Linux.txt 'Die Ernteversicherung erstattet nach einer Teilernte die gepflückten Stück auch dann, wenn der Rest gerodet wird, dazu deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Ein Befund der Codeprüfung vom 20.12. ist bestätigt und behoben (BP-072.05).
+
+- **Roden nach einer Teilernte.** `Tal.Tests --enterprise` und der Kurzlauf `Tal.Tests --preisschutz` melden `OK VERSICHERUNG NACH TEILERNTE`. Ein versichertes Radieschenbeet von 32 m² erstattet bei voller Ernte 18,48 €. Wird der Rest nach zwei Stück mit „Kultur entfernen“ gerodet, bucht die Police 3,08 €, nach vier Stück 6,16 €, einmal je Kulturrunde, auch nach dem Laden. Ohne Ernte gibt es nichts. Die Gegenprobe ohne die Korrektur scheitert an „Erstattung beim Roden nach 1 Korb“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1207 OK-Zeilen, eine mehr als der Lauf Zahlen-Deutsch-Linux. Alle übrigen Zeilen sind dieselben.
+
 ## Zahlen mit Komma und Tausenderpunkt auf jedem Rechner
 
 [Spielcode 3646e5e441a2](https://github.com/themakina/Bloom-Prosper/commit/3646e5e441a2cc5145ad554f971e820987169ac1a2d2f32980c6fd44848b5a06) · [Prüfstand 7e1c5cfa67e1](https://github.com/themakina/Bloom-Prosper/commit/7e1c5cfa67e10b33bfec7bfff2636a8d6aa96824377a018290f703389d713c29) · [Vollständiger Prüflauf unter Linux](Tests31/Zahlen-Deutsch-Linux.txt)

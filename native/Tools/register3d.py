@@ -1537,6 +1537,9 @@ EVIDENCE.update(Froststrengkern="Bei −6 °C sind vier Beete gefährdet, Vlies 
 LOG.update(Zahlenkern="Zahlen-Deutsch-Linux", Zahlenspiel="Zahlen-Deutsch-Linux")  # ↳ Kern- und Spielprobe zum deutschen Zahlenformat gehören zum selben Lauf.
 PROBE_TYPES.update(Zahlenkern="Kern", Zahlenspiel="Spiel")  # ↳ Trennt Rechenkern mit simuliertem englischem Rechner und laufendes Spiel.
 EVIDENCE.update(Zahlenkern="Ein englisch eingestellter Rechner schreibt nach dem Start 9,8 h und 1,07 m/s, auch in Hintergrundaufgaben, Summen stehen mit Tausenderpunkt wie 10.777 m und 12.345 Stück geerntet, Gegenprobe ohne Umstellung 9.8 h.", Zahlenspiel="Das laufende Spiel rechnet mit deutschem Zahlenformat, die Hofübersicht zeigt 1.234 verkauft und 10.777 m zu Fuß.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Teilerntekern="Teilernte-Versicherung-Linux")  # ↳ Bindet die Rodungsprobe der Ernteversicherung an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Teilerntekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Teilerntekern="32 m² Radieschen nach drei trockenen Nächten: volle Ernte 18,48 €, Rest nach zwei Stück gerodet 3,08 €, nach vier Stück 6,16 €, Roden ohne Ernte ohne Erstattung, nach Laden keine zweite Zahlung.")  # ↳ Beschreibt die belegte Wirkung.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
