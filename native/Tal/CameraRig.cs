@@ -332,7 +332,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     // Heading points along the view direction. North is -Z in the minimap.
     public static int Bearing(float yaw)=>Mathf.PosMod(Mathf.RoundToInt(-Mathf.RadToDeg(yaw)),360);  // ↳ Bearing liefert Mathf.PosMod(Mathf.RoundToInt(-Mathf…
     public int Heading=>Bearing(angle);  // ↳ Heading liefert Bearing(angle)
-    public int Tilt=>Mathf.RoundToInt(Mathf.RadToDeg(Mathf.Atan2(Eye.Position.Y-Look.Y-followHeight,  // ↳ Tilt liefert Mathf.RoundToInt(Mathf.RadToDeg(Mathf…
+    public int Tilt=>Ego?Mathf.RoundToInt(-Mathf.RadToDeg(EgoPitch)):Mathf.RoundToInt(Mathf.RadToDeg(Mathf.Atan2(Eye.Position.Y-Look.Y-followHeight,  // ↳ In der Ego-Ansicht die eigene Blickneigung nach unten (BP-100.04), sonst der Winkel der Kamera über dem Ziel.
         new Vector2(Eye.Position.X-Look.X,Eye.Position.Z-Look.Z).Length())));  // ↳ Übergibt new Vector2(Eye.Position.X-Look.X,Eye…
     public void Turn(float heading,float tilt){  // ↳ Definiert die Aktion Turn
         if(!float.IsFinite(heading)||!float.IsFinite(tilt))return;  // ↳ Beendet den Aufruf, falls !float.IsFinite(heading)||!float…
@@ -418,16 +418,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
             RangeField("view-travel","Bewegen",Left,225,Span,p.Travel,30,180,n=>p.Travel=n,"%",5);  // ↳ Ruft RangeField auf
             RangeField("view-zoom","Zoomtempo",Left,270,Span,p.ZoomRate,25,200,n=>p.ZoomRate=n,"%",5);  // ↳ Ruft RangeField auf
-            Toggle("flip-x",Left,320,Span,"Drehen umkehren",p.FlipX,x=>p.FlipX=x,"Gilt für Tasten, Rad und Touchpad.");  // ↳ Ruft Toggle auf
-            Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad und Touchpad.");  // ↳ Ruft Toggle auf
+            Toggle("flip-x",Left,320,Span,"Drehen umkehren",p.FlipX,x=>p.FlipX=x,"Gilt für Tasten, Rad, Touchpad und Mausblick.");  // ↳ Ruft Toggle auf
+            Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad, Touchpad und Mausblick.");  // ↳ Ruft Toggle auf
             Toggle("flip-zoom",Left,402,Span,"Zoom umkehren",p.FlipZoom,x=>p.FlipZoom=x,"Ändert auch die Richtung der Spreizgeste.");  // ↳ Ruft Toggle auf
             Toggle("quick-ease",Left,443,Span,"Kürzer nachgleiten",p.FastEase,x=>p.FastEase=x,"Für sofortiges Umschalten im Spielmenü Kamera direkt wählen.");  // ↳ Ruft Toggle auf
             T($"Zoom   {App.Shortcut("in")} / {App.Shortcut("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Ruft T auf
             T("Alt + linke Taste ziehen dreht und neigt.",Left,539,Span,16,Ink);  // ↳ Zeichnet den Text „Alt + linke Taste ziehen dreht und neigt.“
             Button(Left,562,Span,41,"Tastenbelegung öffnen",()=>{settingsCamera=false;App.Mapping=Main.Actions.Length;App.Open("desk");},size:16);  // ↳ Bietet „Tastenbelegung öffnen“ als Aktion an
-            Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.Travel=p.ZoomRate=App.CameraSpeed=100;},size:16);  // ↳ Bietet „Vorgaben“ als Aktion an
+            Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.EgoMouse=true;p.Travel=p.ZoomRate=App.CameraSpeed=100;},size:16);  // ↳ Bietet „Vorgaben“ als Aktion an
             Button(1363,621,190,42,"Zur Ansicht",()=>settingsCamera=false,true,size:16);return;  // ↳ Bietet „Zur Ansicht“ als Aktion an
         }  // ↳ Ende von Bedingung settingsCamera
+        if(View.Ego){EgoCameraPanel();return;}  // ↳ In der Ego-Ansicht gelten Blickneigung und Mausblick statt Abstand (BP-100.04).
         Button(Left,226,104,42,"Bodennah",()=>View.Viewpoint(18,9),size:16);  // ↳ Bietet „Bodennah“ als Aktion an
         Button(1319,226,107,42,"Schräg",()=>View.Viewpoint(40,28),size:16);  // ↳ Bietet „Schräg“ als Aktion an
         Button(1436,226,117,42,"Draufsicht",()=>View.Viewpoint(86,49),size:16);  // ↳ Bietet „Draufsicht“ als Aktion an
@@ -438,7 +439,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Blick   {View.Heading:000}°    ·    Neigung   {View.Tilt}°",Left,506,Span,17,Green);  // ↳ Ruft T auf
         T("Scrollen oder Finger spreizen zum Zoomen.",Left,533,Span,16,Ink);  // ↳ Zeichnet den Text „Scrollen oder Finger spreizen zum Zoomen.“
         T("Umschalt + Scrollen dreht, Alt neigt.",Left,555,Span,16,Ink);  // ↳ Zeichnet den Text „Umschalt + Scrollen dreht, Alt neigt.“
-        ChoiceButton(Left,575,150,38,"Ego-Ansicht",View.ToggleEgo,View.Ego,size:16,control:"Ego-Ansicht",advice:"Aus den Augen der Hofperson gehen und arbeiten. Taste "+App.Shortcut("ego")+".");  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
+        ChoiceButton(Left,575,150,38,"Ego-Ansicht",App.ToggleEgo,View.Ego,size:16,control:"Ego-Ansicht",advice:"Aus den Augen der Hofperson gehen und arbeiten. Taste "+App.Shortcut("ego")+".");  // ↳ Schaltet die Sicht aus den Augen der Hofperson um (BP-100.03).
         Button(Left+158,575,Span-158,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);  // ↳ Bietet „Steuerung & Touchpad“ als Aktion an
         Button(Left,624,161,42,"Nach Norden",()=>View.Yaw=0,size:16);  // ↳ Bietet „Nach Norden“ als Aktion an
         Button(1380,624,173,42,"Zum Hof",App.GoHome,true);  // ↳ Bietet „Zum Hof“ als Aktion an

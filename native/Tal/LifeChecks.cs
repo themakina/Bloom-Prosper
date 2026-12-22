@@ -15,9 +15,9 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         var seen=new HashSet<Person.Mien>();  // ↳ Gesten, die in einem Abschnitt deutlich zu sehen waren
         void Watch(int frames,float dt){for(int i=0;i<frames;i++){World.Display(V,dt,false);seen.Add(me.Gesture);}}  // ↳ Lässt nur die Bilduhr laufen, der Hof bleibt im selben Zustand
         bool Frozen(Person p){  // ↳ Prüft, dass die Pause Körper, Kopf und Hände anhält
-            var body=p.Transform;var head=p.HeadPose;var left=p.HandAt(0);var right=p.HandAt(1);float gaze=p.GazeYaw;  // ↳ Stand vor der Pause
+            var body=p.Transform;var head=p.HeadPose;var left=p.WristAt(0);var right=p.WristAt(1);float gaze=p.GazeYaw;  // ↳ Stand vor der Pause
             World.Display(V,.21f,true);World.Display(V,.21f,true);  // ↳ Zwei Bilder in der Pause
-            return body.IsEqualApprox(p.Transform)&&head.IsEqualApprox(p.HeadPose)&&left.IsEqualApprox(p.HandAt(0))&&right.IsEqualApprox(p.HandAt(1))&&gaze==p.GazeYaw;  // ↳ Nichts hat sich bewegt
+            return body.IsEqualApprox(p.Transform)&&head.IsEqualApprox(p.HeadPose)&&left.IsEqualApprox(p.WristAt(0))&&right.IsEqualApprox(p.WristAt(1))&&gaze==p.GazeYaw;  // ↳ Nichts hat sich bewegt
         }  // ↳ Ende von Frozen
 
         // BP-102.04 · Im ruhigen Stand wechselt das Gewicht nach einigen Sekunden von einem Bein auf das andere.
@@ -56,9 +56,9 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         void Hold(string tool,float progress,int frames){for(int i=0;i<frames;i++)me.Pose(clock+=.05f,0,tool,progress);}  // ↳ Hält eine Haltung, bis der Übergang abgeschlossen ist
         int held=0;  // ↳ Zählt die geprüften Haltungen
         foreach(var (tool,progress,shown) in new[]{("tie",.5f,"handwork"),("vase_set",.4f,"handwork"),("vase_collect",.6f,"handwork"),("dandelion",.3f,"weed"),("dandelion",.8f,"snack"),("drink",.5f,"snack"),("meal",.5f,"snack")}){  // ↳ Tätigkeit, Fortschritt und erwartete Haltung
-            Hold("idle",0,30);var restLeft=me.HandAt(0);var restRight=me.HandAt(1);  // ↳ Anderthalb Sekunden Stand, noch vor der ersten Geste
+            Hold("idle",0,30);var restLeft=me.WristAt(0);var restRight=me.WristAt(1);  // ↳ Anderthalb Sekunden Stand, noch vor der ersten Geste
             Hold(tool,progress,40);held++;  // ↳ Zwei Sekunden in der Haltung
-            float moved=Math.Max(me.HandAt(0).DistanceTo(restLeft),me.HandAt(1).DistanceTo(restRight));  // ↳ Weg der Hände gegenüber dem leeren Stand
+            float moved=Math.Max(me.WristAt(0).DistanceTo(restLeft),me.WristAt(1).DistanceTo(restRight));  // ↳ Weg der Hände gegenüber dem leeren Stand
             Must(me.PoseFinite&&me.Shown==shown&&moved>.12f,$"Haltung {tool} bei {progress:0.0} · {me.Shown}, Hände {moved:0.000} m");  // ↳ Die Hände arbeiten sichtbar
         }  // ↳ Ende der Einzelhaltungen
 
@@ -178,7 +178,7 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
 
 public partial class Person  // ↳ Lesezugriffe nur für die Probe
 {  // ↳ Beginn von Person
-    internal Vector3 HandAt(int i)=>sides[i].Arm.Transform*new Vector3(0,-.317f,0);  // ↳ Handgelenk am Ende des Unterarms wie in der Griffprobe
+    internal Vector3 WristAt(int i)=>sides[i].Arm.Transform*new Vector3(0,-.317f,0);  // ↳ Handgelenk am Ende des Unterarms wie in der Griffprobe, in Figurkoordinaten. Eigener Name neben HandAt der Ego-Ansicht (Weltkoordinaten).
     internal Transform3D HeadPose=>head.Transform;  // ↳ Lage des Kopfs
     internal (float Shoulders,float Head) Slump(){  // ↳ Neigung von Schultern und Kopf erschöpft gegen ausgeruht im selben Augenblick
         float keep=weary;weary=0;var s0=Carriage(Basis.Identity,"idle");var h0=Regard(Basis.Identity,"idle");  // ↳ Ausgeruht

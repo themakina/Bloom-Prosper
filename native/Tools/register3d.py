@@ -1669,6 +1669,16 @@ LOG.update(Freundschaftkern="Freundschaft-Linux", Freundschaftspiel="Freundschaf
 PROBE_TYPES.update(Freundschaftkern="Kern", Freundschaftspiel="Spiel")  # ↳ Trennt Punkte, Buchung und Modellwahl im Kern von der Bedienung im Seitenfenster.
 EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
+# BP-100.04: Mausblick mit Fadenkreuz in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egomaus="Egomaus-Linux")  # ↳ Protokoll des Laufs mit dem Mausblick.
+PROBE_TYPES.update(Egomaus="Spiel")  # ↳ Reine Bedienung im Client, der Kern bleibt unberührt.
+EVIDENCE.update(Egomaus="Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster, Kameramenü mit Schalter im Fensterprofil und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.05: Hände und Werkzeug im Bild der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egohaende="Egomaus-Linux")  # ↳ Gleicher Lauf wie der Mausblick.
+PROBE_TYPES.update(Egohaende="Spiel")  # ↳ Reine Darstellung und Blickführung im Client.
+EVIDENCE.update(Egohaende="Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -648,6 +648,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 direction=Locate(v.FurnitureLocation(table,seatNumber))-person.Position;  // ↳ Ein entfernter Tisch zieht den Blick nicht vom freien Sitz ab.
             else if(a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b)direction=Locate(b)-person.Position;  // ↳ Sonst gilt die Bedingung a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b
             else if(companion!=null)direction=Locate(companion)-Locate(a);  // ↳ Sonst gilt die Bedingung companion!=null
+            else if(Ego&&a==v.Player&&a.Jobs.Count==0)direction=EgoFacing;  // ↳ In der Ego-Ansicht dreht sich die stehende Figur mit dem Blick, Hände bleiben vor dem Auge (BP-100.05).
             person.Prepare(v,a,direction,dt,paused);  // ↳ Ruft person.Prepare auf
             string pose=companion!=null?"greet":a.Action switch {  // ↳ Initialisiert pose mit je nach companion!=null entweder "greet" oder a.Action switch {…
                 "aisle" when a.Jobs[0] is {} visit&&v.By(visit.Id) is {} house=>Math.Abs(a.Work-Valley.AisleDistance(house,visit.Units))>1e-6?"walk":"idle",  // ↳ Der Wegzähler treibt die Schritte an. Am gewählten Punkt ruhen die Füße.

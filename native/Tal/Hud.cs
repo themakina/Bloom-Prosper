@@ -343,7 +343,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){if(App.Panel!="title"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}}  // ↳ Unter Fenstern das Hinweisband, über dem Titelbild weder Band noch Begrüßung.
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
         RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
-        StartPointer();HoverTip();DrawCursor();  // ↳ Ruft StartPointer auf
+        EgoCrosshair();StartPointer();HoverTip();DrawCursor();  // ↳ Fadenkreuz im Mausblick (BP-100.04), dann Zeiger, Hinweis und Tastaturring.
     }  // ↳ Ende von Paint
     // Feste Texte der Folgezeilen, je Person und Aufgabe einmal gebildet statt in jedem Bild.
     static readonly Vector2[] Cross=[Vector2.Up,Vector2.Down,Vector2.Left,Vector2.Right];  // ↳ Initialisiert Cross mit [Vector2.Up,Vector2.Down,Vector2.Left…

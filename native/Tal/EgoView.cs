@@ -25,13 +25,14 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         distanceBeforeEgo=Distance;pitchBeforeEgo=Pitch;fovBeforeEgo=Eye.Fov;  // ↳ Merkt sich Abstand, Neigung und Bildwinkel für die Rückkehr.
         Follow=false;closeBed=0;facadeHeight=0;flight=false;  // ↳ Verfolgung, Beetnähe und Kamerafahrt enden.
         Ego=true;EgoGoal=null;egoWait=0;EgoNote="";EgoPitch=-.12f;  // ↳ Der Blick beginnt leicht gesenkt in der bisherigen Himmelsrichtung.
+        ResetEgoGaze();  // ↳ Kein gemerkter Blick und keine Kopfhaltung aus einer früheren Ego-Ansicht (BP-100.05).
         Eye.Fov=EgoFov;  // ↳ Ein weiter Bildwinkel wie beim eigenen Blick.
     }  // ↳ Ende von EnterEgo
 
     internal void LeaveEgo(){  // ↳ Kehrt zur Hofansicht über der Hofperson zurück.
         if(!Ego)return;  // ↳ Außerhalb der Ego-Ansicht ändert nichts.
         Ego=false;EgoGoal=null;EgoNote="";  // ↳ Zuerst abschalten, damit Focus nicht erneut zurückschaltet.
-        if(valley!=null&&FigureOf(valley,valley.Player) is {} self&&IsInstanceValid(self))self.Visible=true;  // ↳ Die eigene Figur wird wieder gezeichnet.
+        if(valley!=null&&FigureOf(valley,valley.Player) is {} self&&IsInstanceValid(self))self.EgoBody(false);  // ↳ Kopf, Rumpf und Beine werden wieder gezeichnet (BP-100.05).
         if(fovBeforeEgo is float fov)Eye.Fov=fov;  // ↳ Stellt den Bildwinkel der Hofansicht wieder her.
         var here=valley!=null?Locate(valley.Player):Target;  // ↳ Die Hofansicht kreist um den Ort, an dem die Person jetzt steht.
         float yaw=Yaw;  // ↳ Die Himmelsrichtung des Blicks bleibt erhalten.
@@ -43,6 +44,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
     void EgoTurn(float heading,float tilt){  // ↳ Wendet Dreh- und Neigeeingaben auf den eigenen Blick an.
         Yaw=Mathf.Wrap(Yaw-Mathf.DegToRad(heading),-Mathf.Pi,Mathf.Pi);  // ↳ Dieselbe Drehrichtung wie in der Hofansicht.
         if(heading!=0||tilt!=0)egoHold=1.6f;  // ↳ Eigenes Drehen hat Vorrang vor dem Nachführen des Blicks.
+        egoTouch+=Math.Abs(heading)+Math.Abs(tilt);  // ↳ Eigene Blickbewegung zählt für den Blick zur Arbeit (BP-100.05).
         EgoPitch=Math.Clamp(EgoPitch-Mathf.DegToRad(tilt),-EgoLimit,EgoLimit);  // ↳ Steiler neigen senkt den Blick wie in der Hofansicht.
     }  // ↳ Ende von EgoTurn
 
@@ -84,9 +86,10 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         float head=drawn?figure!.HeadHeight:1.55f;  // ↳ Augenhöhe der jeweiligen Figur.
         FollowPath(v,self,feet,dt,instant);  // ↳ Bei Wegen aus dem Menü und bei der Arbeit dreht der Blick mit.
         var forward=new Vector3(-MathF.Sin(Yaw),0,-MathF.Cos(Yaw));  // ↳ Blickrichtung auf dem Boden.
-        var eye=feet+Vector3.Up*(head-.05f)+forward*.14f;  // ↳ Auge knapp vor dem Gesicht, damit kein Kopf im Bild steht.
+        var eye=feet+EgoLean(drawn?figure:null,head-.05f,dt,instant)+forward*.04f;  // ↳ Auge vor dem Kopfansatz, beim Bücken wandert es mit dem Kopf nach vorn, die Hände liegen davor.
+        EgoGaze(self,drawn?figure:null,eye,dt,instant);  // ↳ Bei der Arbeit senkt sich der Blick zu den Händen (BP-100.05).
         var gaze=(forward*MathF.Cos(EgoPitch)+Vector3.Up*MathF.Sin(EgoPitch)).Normalized();  // ↳ Blickrichtung mit Neigung.
-        if(drawn)figure!.Visible=false;  // ↳ Die eigene Figur verdeckt sonst das Bild.
+        if(drawn)figure!.EgoBody(true);  // ↳ Kopf, Rumpf und Beine nur als Schatten, Arme und Geräte bleiben im Bild.
         Target=Look=new(feet.X,Rise(feet.X,feet.Z),feet.Z);  // ↳ Klang, Karte und Rückkehr beziehen sich auf den Standort der Person.
         angle=Yaw;elevation=Pitch;focusVelocity=Vector3.Zero;zoomVelocity=0;  // ↳ Die Hofansicht beginnt nach der Rückkehr ohne Nachgleiten.
         Eye.Position=eye;  // ↳ Setzt die Kamera auf Augenhöhe.
@@ -104,7 +107,8 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         if(self.Jobs.Count==1&&self.Jobs[0] is {Tool:"walk"} walk&&walk.Goal==egoSet)return;  // ↳ Auch der Rest eines eigenen Schritts dreht nicht.
         Vector3 toward;  // ↳ Richtung, in die der Blick zeigen soll.
         if(self.Next is Cell next)toward=new Vector3(next.X-self.At.X,0,next.Z-self.At.Z);  // ↳ Unterwegs in Laufrichtung.
-        else if(v.By(self.Jobs[0].Id) is {} site&&self.Jobs[0].Tool!="walk")toward=Locate(site)-new Vector3(feet.X,0,feet.Z);  // ↳ Bei der Arbeit zum Objekt.
+        else if(self.Jobs[0].Tool!="walk"&&self.Work>0&&FigureOf(v,self) is {} body&&IsInstanceValid(body))toward=new Vector3(MathF.Sin(body.Rotation.Y),0,MathF.Cos(body.Rotation.Y));  // ↳ Bei der Arbeit in die Richtung der Figur, dort sind Hände und Gerät (BP-100.05).
+        else if(v.By(self.Jobs[0].Id) is {} site&&self.Jobs[0].Tool!="walk")toward=Locate(site)-new Vector3(feet.X,0,feet.Z);  // ↳ Vor Arbeitsbeginn zum Objekt.
         else return;  // ↳ Sonst bleibt der Blick, wie er ist.
         if(toward.LengthSquared()<.04f)return;  // ↳ Kein Drehen bei Zielen direkt unter den Füßen.
         float goal=Mathf.Atan2(-toward.X,-toward.Z);  // ↳ Dieselbe Himmelsrichtung wie die Blickrichtung (−sin, −cos).

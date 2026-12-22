@@ -461,6 +461,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(V==null)return;  // ↳ Beendet den Aufruf, falls V==null
         if(V.S.Intelligence!=null&&V.Brain.Queued!=0)V.Brain.ProcessNotices();  // ↳ Ruft V.Brain.ProcessNotices auf, falls V.S.Intelligence!=null&&V.Brain.Queued!…
         Ui.PollTalk();  // ↳ Ruft Ui.PollTalk auf
+        UpdateEgoLook();  // ↳ Fängt den Zeiger im Mausblick der Ego-Ansicht oder gibt ihn frei (BP-100.04).
         if(Testing){TestFrame();return;}  // ↳ Führt den Zweig aus, wenn Testing
         Meter.Frame();  // ↳ Ruft Meter.Frame auf
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);  // ↳ Initialisiert dt mit den kleineren Wert aus (.24f,(float)delta)
@@ -480,7 +481,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
         Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
         if(!orbit&&!padDrag&&!pan){  // ↳ Wertet den Zeiger für die Umrandung nur einmal aus.
-            var pointer=GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera.
+            var pointer=EgoLook?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick dem Fadenkreuz.
             if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
             else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
             if(Tool=="sow"&&!PointSeedsActive&&Drag==null&&Hover is {} meter)Hover=DirectPlot(pointer,meter);  // ↳ Zeigt die Saatvorschau am getroffenen Beet, nie an dessen Nachbarobjekt.
@@ -659,6 +660,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von SwitchPhoto
     public override void _Input(InputEvent e){  // ↳ Definiert die Aktion _Input
         if(leaving||V==null||Testing&&!QaInput)return;  // ↳ Beendet den Aufruf, falls leaving||V==null||Testing&&!QaInput
+        if(EgoLookInput(e))return;  // ↳ Im Mausblick lenkt die Maus den Blick, Klicks wirken am Fadenkreuz (BP-100.04).
         if(siteDrag!=null){SiteDragInput(e);GetViewport().SetInputAsHandled();return;}  // ↳ Ein laufender Griff darf weder eine Schaltfläche noch ein zweites Werkzeug auslösen.
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
