@@ -1194,6 +1194,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Umland", () => Roam(p));  // ↳ Funde aus Talwald und Talbach erreichen das Lager, die Tageskarte verlässt die Kasse (BP-093.01).
         Step("Räucherkammer", () => Smoked(p));  // ↳ Aus frischem Fisch wird Räucherfisch, die Späne verlassen die Kasse (BP-047.13).
         Step("Landkarte", () => Survey(p));  // ↳ Funde aus einem Gebiet der Gegend erreichen das Lager ohne Kosten (BP-012.01).
+        Step("Gedächtnis", () => { var mem = MemoryTests.Remembered(); Previewed(p, mem, "Gedächtnis", MemoryTests.Views(mem)); Reloaded(p, mem, "Gedächtnis", MemoryTests.Decisions(mem)); });  // ↳ Erinnerungen der Menschen im Tal ändern in der Vorschau nichts und gehen nach dem Laden gleich aus (BP-083.05).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.

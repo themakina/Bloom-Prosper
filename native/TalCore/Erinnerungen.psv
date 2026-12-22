@@ -7,7 +7,7 @@
 premium|haushalt|3|20|ja|Premiumgüte bekommen|Bei „{ware}“ hattest du zuletzt beste Premiumgüte.
 guenstig|haushalt|2|10|ja|fairer Preis|Für „{ware}“ hast du mir einen fairen Preis gemacht.
 teuer|haushalt|-2|10|ja|viel mehr als am Markt bezahlt|Für „{ware}“ habe ich neulich sehr viel bezahlt.
-verdorben|haushalt|-6|24|ja|im Vorrat verdorben|Von „{ware}“ ist mir neulich einiges im Vorrat verdorben.
+verdorben|haushalt|-6|24|ja|gleich nach dem Kauf verdorben|Von „{ware}“ ist mir gleich nach dem Kauf einiges verdorben.
 abgesagt|haushalt|-5|16|ja|Übergabe abgesagt|Auf „{ware}“ habe ich neulich vergeblich gewartet.
 aussprache|haushalt|6|14|nein|Aussprache mit dem Hof|Gut, dass wir uns ausgesprochen haben.
 lieferung|betrieb|3|21|ja|wie vereinbart geliefert|Auf deine Lieferungen von „{ware}“ ist Verlass.

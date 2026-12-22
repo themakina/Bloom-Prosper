@@ -111,6 +111,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(staff)OpenStaff();  // ↳ Sonst gilt die Bedingung staff
             else if(season)App.Open("paper");  // ↳ Der Talbote nennt am ersten Tag der Jahreszeit dieselbe Saisonware.
             else if(fresh&&V.Possibilities().Any(e=>e.Key==n.Path&&e.Ready))Launch(n.Path);  // ↳ Sonst gilt die Bedingung fresh&&V.Possibilities().Any(e=>e.Key==n…
+            else if(n.Path=="memory")OpenMemory();  // ↳ Verärgerte Haushalte und gesperrte Betriebe führen zu den Erinnerungen im Tal (BP-083.05).
             else if(n.Site!=0&&V.By(n.Site)!=null)App.Inspect(n.Site,true);  // ↳ Sonst gilt die Bedingung n.Site!=0&&V.By(n.Site)!=null
             else if(n.Path=="events")App.Open("events");  // ↳ Markttag und Wanderhändler führen in den Dorfkalender (BP-088.01).
             else if(Valley.NoticeChain(n.Path) is {} chain)OpenChain(chain:chain);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain

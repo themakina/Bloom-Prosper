@@ -64,8 +64,14 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
     public const string HomeCircle="haushalt",FirmCircle="betrieb",CrewCircle="personal";  // ↳ Kreise mit getrenntem Wissen.
     public const int MemoryCap=12,MemoryDaily=6,MemoryRange=50,MemoryLimit=6;  // ↳ Zwölf Erinnerungen nach der Nacht, sechs neue am Tag, Haltung ±50, Preiswirkung ±6 Prozentpunkte.
     public const int MemoryAngry=-30,MemoryFond=20,FirmGrudge=-20,CrewTie=15,CrewLoad=6;  // ↳ Weniger Einkauf, Nachsicht, kein neuer Vertrag, Wirkung auf Angestellte, Last der Überstunden.
+    public const int MemoryGeneral=6,MemoryWare=3;  // ↳ Je sechs Punkte Haltung und je drei Punkte Erinnerung an eine Ware ein Prozentpunkt im Preis.
     public bool MemoryOn=>VillageLife;  // ↳ Nur Höfe mit Dorfleben erinnern.
     static string HomeKey(int id)=>id.ToString(CultureInfo.InvariantCulture);  // ↳ Haushalt 2 bis 5 als Kennung im Spielstand.
+    bool KnownPerson(string circle,string who)=>circle switch{  // ↳ Kennung passt zum Kreis.
+        HomeCircle=>who is "2" or "3" or "4" or "5",  // ↳ Die vier Haushalte.
+        FirmCircle=>who!=null&&Content.Buyers.ContainsKey(who),  // ↳ Betriebe aus dem Katalog.
+        CrewCircle=>S.Staff?.Crew.Any(w=>w.Key==who&&!w.Left)==true,  // ↳ Nur wer noch auf dem Hof arbeitet.
+        _=>false};  // ↳ Unbekannter Kreis.
     Remembrance? Track(string circle,string who)=>S.Memory?.People.Find(p=>p.Circle==circle&&p.Who==who);  // ↳ Wissen genau einer Person.
 
     // Stärke in Tausendstel Punkten am Tag day: je volle Halbwertszeit die Hälfte, dazwischen eine gerade Linie zur
@@ -92,13 +98,17 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
         <=MemoryAngry=>"verärgert",<=-12=>"enttäuscht",<=-4=>"skeptisch",<=3=>"neutral",<=11=>"zufrieden",<MemoryFond+10=>"dankbar",_=>"begeistert"};  // ↳ Grenzen bei −30, −12, −4, +3, +11 und +29 Punkten.
     public string AttitudeName(int id)=>MoodWord(Attitude(id));  // ↳ Haltung eines Haushalts in Worten.
     public bool Remembers(int id)=>MemoryOn&&id is >=2 and <=5&&Track(HomeCircle,HomeKey(id)) is {Notes.Count:>0};  // ↳ Der Haushalt hat mindestens eine Erinnerung.
+    public bool FirmRemembers(string buyer)=>MemoryOn&&Track(FirmCircle,buyer) is {Notes.Count:>0};  // ↳ Der Betrieb hat mindestens eine Erinnerung.
+    public bool CrewRemembers(string key)=>MemoryOn&&Track(CrewCircle,key) is {Notes.Count:>0};  // ↳ Die Arbeitskraft hat mindestens eine Erinnerung.
+    // Ort eines Vertragsbetriebs für Ansichten, etwa „Mühle“ für Johann. Der Haushalt Jonas arbeitet ebenfalls in der Mühle.
+    public static string FirmPlace(string buyer)=>buyer switch{"cafe"=>"Wiesencafé","mill"=>"Mühle","inn"=>"Gasthaus","market"=>"Wochenmarkt",_=>"Betrieb"};  // ↳ Dieselben Orte wie in der Marktlenkung.
 
-    // Prozentpunkte auf Gebote am Hofstand und den Preis an der Haustür: je acht Punkte Haltung einer, dazu je vier Punkte
+    // Prozentpunkte auf Gebote am Hofstand und den Preis an der Haustür: je sechs Punkte Haltung einer, dazu je drei Punkte
     // aus Erinnerungen an genau diese Ware einer, höchstens vier. Zusammen höchstens sechs in jede Richtung.
     public int MemoryPoints(int id,string k){  // ↳ Wirkung der Erinnerungen eines Haushalts auf den Preis einer Ware.
         if(!MemoryOn||id is <2 or >5||Track(HomeCircle,HomeKey(id)) is not {} t)return 0;  // ↳ Ohne Erinnerung kein Anteil.
         long ware=0;foreach(var n in t.Notes)if(n.Ware==k&&Effective(n,F.Day))ware+=Strength(n,F.Day);  // ↳ Nur Erinnerungen an genau diese Ware.
-        int general=Attitude(id)/8,special=(int)Math.Clamp(Points(ware)/4,-4,4);  // ↳ Zur Null hin gerundet, damit kleine Erinnerungen keinen Preis bewegen.
+        int general=Attitude(id)/MemoryGeneral,special=(int)Math.Clamp(Points(ware)/MemoryWare,-4,4);  // ↳ Zur Null hin gerundet, damit kleine Erinnerungen keinen Preis bewegen.
         return Math.Clamp(general+special,-MemoryLimit,MemoryLimit);  // ↳ Feste Grenze, auch für die Gebotsgrenze nach dem Laden.
     }  // ↳ Ende von MemoryPoints
     internal int MemoryBound=>MemoryOn?MemoryLimit:0;  // ↳ Fester Spielraum der Gebotsgrenze, unabhängig vom Tag, damit Zusagen über Mitternacht gültig bleiben.
@@ -130,7 +140,7 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
     // Wirkung in Worten für die Übersicht.
     public string MemoryEffect(int id){  // ↳ Was die Erinnerungen eines Haushalts heute bewirken.
         if(!Remembers(id))return "";  // ↳ Ohne Erinnerung kein Satz.
-        int attitude=Attitude(id),general=attitude/8;  // ↳ Haltung und allgemeiner Anteil.
+        int attitude=Attitude(id),general=attitude/MemoryGeneral;  // ↳ Haltung und allgemeiner Anteil wie in MemoryPoints.
         var wares=Recollections(id).Where(x=>x.Active&&x.Ware!=null).Select(x=>x.Ware!).Distinct().ToArray();  // ↳ Waren mit wirksamer Erinnerung.
         string? ware=wares.Where(k=>MemoryPoints(id,k)!=general).OrderByDescending(k=>Math.Abs(MemoryPoints(id,k)-general)).ThenBy(k=>k,StringComparer.Ordinal).FirstOrDefault();  // ↳ Ware mit der deutlichsten eigenen Wirkung.
         List<string> parts=[];  // ↳ Teilsätze.
@@ -159,7 +169,7 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
         string why=Strongest(FirmCircle,buyer,-1) is {} n?MemoryText(n):"früheren Lieferungen";  // ↳ Stärkster Ärger als Grund.
         return $"{b.Name} schließt nach „{why}“ vorerst keinen neuen Vertrag. Wieder ab Tag {FirmOpenDay(buyer)}.";  // ↳ Grund und Tag, ab dem die Sperre ohne neuen Ärger endet.
     }  // ↳ Ende von FirmRefusal
-    internal int FirmOpenDay(string buyer){  // ↳ Erster Tag, an dem die Haltung ohne neue Erinnerung über der Sperre liegt.
+    public int FirmOpenDay(string buyer){  // ↳ Erster Tag, an dem die Haltung ohne neue Erinnerung über der Sperre liegt.
         if(Track(FirmCircle,buyer) is not {} t)return F.Day;  // ↳ Ohne Erinnerung sofort.
         for(int day=F.Day+1;day<=F.Day+400;day++){  // ↳ Höchstens gut drei Jahreszeiten voraus.
             long sum=0;foreach(var n in t.Notes)if(Effective(n,day))sum+=Strength(n,day);  // ↳ Dieselbe Rechnung wie am jeweiligen Tag.
@@ -186,7 +196,8 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
     // Neue Erinnerung mit dem heutigen Tag. Gleiche Art und Ware am selben Tag fassen sich bis zum doppelten Gewicht
     // zusammen. Ein wohlgesonnener Haushalt nimmt Ärger nur halb so schwer. Mehr als sechs neue am Tag fallen weg.
     internal void Memorize(string circle,string who,string kind,string? ware=null,int? weight=null){  // ↳ Einziger Weg, auf dem Erinnerungen entstehen.
-        if(!MemoryOn||!MemoryCatalog.Kinds.TryGetValue(kind,out var def)||def.Circle!=circle||def.Ware!=(ware!=null))return;  // ↳ Nur passende Arten auf Höfen mit Dorfleben.
+        if(!MemoryOn||!MemoryCatalog.Kinds.TryGetValue(kind,out var def)||def.Circle!=circle||def.Ware!=(ware!=null)||!KnownPerson(circle,who)||  // ↳ Nur passende Arten bekannter Personen auf Höfen mit Dorfleben.
+            ware!=null&&!Content.Goods.ContainsKey(ware))return;  // ↳ Nur Waren aus dem Katalog.
         int w=weight??def.Weight;  // ↳ Gewicht aus der Tabelle oder ausdrücklich, etwa bei der Aussprache.
         if(Math.Sign(w)!=Math.Sign(def.Weight))return;  // ↳ Eine Art behält ihr Vorzeichen.
         if(circle==HomeCircle&&w<0&&int.TryParse(who,NumberStyles.None,CultureInfo.InvariantCulture,out int id)&&Attitude(id)>=MemoryFond)  // ↳ Nachsicht bei guter Haltung.
@@ -228,7 +239,7 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
                 notes.Add($"Erinnerung · {b.Name} schließt nach „{MemoryText(Strongest(t,next,-1)!)}“ vorerst keinen neuen Liefervertrag.");  // ↳ Laufende Verträge bleiben.
         }  // ↳ Ende der Personen.
         if(book.People.Count==0)S.Memory=null;  // ↳ Ohne Erinnerungen fehlt der Abschnitt wieder.
-        foreach(string text in notes)AddNotice(text,BulletinKind.Warning,0,"memory");  // ↳ Die Hofpost führt zu den Erinnerungen.
+        foreach(string text in notes)AddNotice(text,BulletinKind.Market,0,"memory");  // ↳ Unter „Handel und Fristen“, die Hofpost führt zu den Erinnerungen im Tal.
     }  // ↳ Ende von MemoryNight
     static Recollection? Strongest(Remembrance t,int day,int sign)=>t.Notes.Where(n=>Math.Sign(n.Weight)==sign)  // ↳ Stärkste gute oder schlechte Erinnerung an einem Tag.
         .OrderByDescending(n=>Math.Abs(Strength(n,day))).ThenByDescending(n=>n.Day).ThenBy(n=>n.Kind,StringComparer.Ordinal).FirstOrDefault();  // ↳ Feste Reihenfolge.
@@ -255,12 +266,7 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
         if(!MemoryOn||book.People is not {Count:>0}||book.People.Any(p=>p==null||p.Notes==null||p.Circle==null||p.Who==null))return false;  // ↳ Nur mit Dorfleben und nie leer.
         if(book.People.Select(p=>(p.Circle,p.Who)).Distinct().Count()!=book.People.Count)return false;  // ↳ Je Person ein Eintrag.
         foreach(var p in book.People){  // ↳ Jede Person für sich.
-            bool known=p.Circle switch{  // ↳ Kennung passt zum Kreis.
-                HomeCircle=>p.Who is "2" or "3" or "4" or "5",  // ↳ Die vier Haushalte.
-                FirmCircle=>Content.Buyers.ContainsKey(p.Who),  // ↳ Betriebe aus dem Katalog.
-                CrewCircle=>S.Staff?.Crew.Any(w=>w.Key==p.Who&&!w.Left)==true,  // ↳ Nur wer noch auf dem Hof arbeitet.
-                _=>false};  // ↳ Unbekannter Kreis.
-            if(!known||p.Notes.Count==0)return false;  // ↳ Keine leeren oder fremden Einträge.
+            if(!KnownPerson(p.Circle,p.Who)||p.Notes.Count==0)return false;  // ↳ Keine leeren oder fremden Einträge.
             int previous=0,today=0,older=0;  // ↳ Reihenfolge und Zählung.
             HashSet<(int,string,string?)> seen=[];  // ↳ Je Tag, Art und Ware ein Eintrag.
             foreach(var n in p.Notes){  // ↳ Jede Erinnerung.
@@ -275,4 +281,49 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
         }  // ↳ Ende der Personen.
         return true;  // ↳ Gültig.
     }  // ↳ Ende von ValidMemory
+}  // ↳ Ende von Valley
+
+// Anlässe: Jede Stelle im Spiel ruft genau eine dieser Methoden nach ihrer eigenen Buchung. Geld, Ware und Verträge
+// laufen weiter nur über die bisherigen Buchungswege, das Gedächtnis liest sie nur nach.
+public sealed partial class Valley  // ↳ Anlässe für Erinnerungen.
+{  // ↳ Beginn von Valley
+    public const int StaleDays=1,FairShare=100,DearShare=150,MemoryUpset=-4;  // ↳ Höchstens ein Frischetag beim Kauf, Preisgrenzen in Prozent des Marktwerts, ab „skeptisch“ ist eine Aussprache möglich.
+    void MemorizeHome(int id,string kind,string? ware=null){if(id is >=2 and <=5)Memorize(HomeCircle,HomeKey(id),kind,ware);}  // ↳ Nur die vier Haushalte, Gäste und Betriebe nicht.
+    void MemorizeQuality(string purpose,int buyer,(Lot lot,int n)[] items){  // ↳ Premiumgüte bei Hofstand, Markt und Dorfrunde.
+        if(!MemoryOn||purpose is not ("Hofstand" or "Markt" or "Dorfrunde"))return;  // ↳ Anfragen, Verträge, Verlust und Umlagerung zählen nicht.
+        foreach(var ware in items.GroupBy(x=>x.lot.K).OrderBy(g=>g.Key,StringComparer.Ordinal))  // ↳ Je Ware in fester Reihenfolge.
+            if(ware.Where(x=>x.lot.Q==2).Sum(x=>x.n)*2>=ware.Sum(x=>x.n))MemorizeHome(buyer,"premium",ware.Key);  // ↳ Mindestens die Hälfte der Stücke in Premiumgüte.
+    }  // ↳ Ende von MemorizeQuality
+    internal void MemorizePrice(int buyer,string k,decimal market,decimal paid){  // ↳ Preis am Hofstand im Verhältnis zum Marktwert derselben Ladung vor der Buchung.
+        if(!MemoryOn||market<=0)return;  // ↳ Ohne Marktwert kein Vergleich.
+        if(paid*100<=market*FairShare)MemorizeHome(buyer,"guenstig",k);  // ↳ Höchstens der Marktwert gilt als fairer Preis.
+        else if(paid*100>=market*DearShare)MemorizeHome(buyer,"teuer",k);  // ↳ Ab dem Anderthalbfachen merkt sich der Haushalt den hohen Preis.
+    }  // ↳ Ende von MemorizePrice
+    void MemorizeSpoiled(IEnumerable<Grocery> gone){  // ↳ Ware, die mit höchstens einem Frischetag gekauft wurde und im Vorrat verdirbt.
+        if(!MemoryOn)return;  // ↳ Ohne Dorfleben wie bisher.
+        foreach(var (id,k) in gone.Where(g=>g.Until-g.Bought<=StaleDays).Select(g=>(g.Household,g.K)).Distinct()  // ↳ Je Haushalt und Ware eine Beschwerde.
+            .OrderBy(x=>x.Household).ThenBy(x=>x.K,StringComparer.Ordinal).ToArray())MemorizeHome(id,"verdorben",k);  // ↳ Feste Reihenfolge.
+    }  // ↳ Ende von MemorizeSpoiled
+    void MemorizeCancelledRound(Freight f){  // ↳ Vom Hof abgebrochene Dorfrunde mit noch wartenden Haushalten.
+        if(!MemoryOn||f.Target!=Village||f.Returning)return;  // ↳ Nur offene Übergaben im Dorf.
+        foreach(var (id,k) in f.Lines.Select(l=>(l.Person,FindLot(l.Lot)?.K)).Where(x=>x.K!=null).Distinct()  // ↳ Je Haushalt und Ware einmal.
+            .OrderBy(x=>x.Person).ThenBy(x=>x.K,StringComparer.Ordinal).ToArray())MemorizeHome(id,"abgesagt",k);  // ↳ Feste Reihenfolge.
+    }  // ↳ Ende von MemorizeCancelledRound
+    void MemorizeDelivery(SupplyDeal d,DealPickup pickup){  // ↳ Abholabend eines Liefervertrags.
+        if(!MemoryOn||d.LimitedDays?.Contains(F.Day)==true)return;  // ↳ Eine Buchungsgrenze ist kein Versäumnis des Hofs.
+        Memorize(FirmCircle,d.Buyer,pickup.Units>=d.Units?"lieferung":pickup.Units>0?"teilmenge":"ausfall",d.K);  // ↳ Voll, teilweise oder gar nicht geliefert.
+    }  // ↳ Ende von MemorizeDelivery
+    // Aussprache im Gespräch: Das Gewicht deckt die Hälfte des wirksamen Ärgers, höchstens zwölf Punkte.
+    void MemorizeTalk(int id){  // ↳ Nach angenommener Aussprache.
+        if(!MemoryOn||id is <2 or >5||Track(HomeCircle,HomeKey(id)) is not {} t)return;  // ↳ Ohne Erinnerung nichts zu versöhnen.
+        long net=0;foreach(var n in t.Notes)if(Effective(n,F.Day))net+=Strength(n,F.Day);  // ↳ Wirksame Haltung in Tausendstel Punkten, frühere Aussprachen eingeschlossen.
+        int weight=(int)Math.Min(12,(Points(-net)+1)/2);  // ↳ Hebt die Hälfte der verbliebenen schlechten Haltung auf, aufgerundet und höchstens zwölf Punkte, nie über null hinaus.
+        if(weight>0)Memorize(HomeCircle,HomeKey(id),"aussprache",null,weight);  // ↳ Ohne Ärger bleibt das Gedächtnis gleich.
+    }  // ↳ Ende von MemorizeTalk
+    // Für die Aussprache: Haltung und stärkste wirksame Erinnerung genau dieses Haushalts, nie Daten anderer Personen.
+    internal string MemoryFacts(int id){  // ↳ Ergänzung des Modellkontexts von relations.talk.
+        if(!Remembers(id))return "";  // ↳ Ohne Erinnerung keine Ergänzung.
+        string strongest=Strongest(HomeCircle,HomeKey(id)) is {} n?" · erinnert sich: "+MemoryText(n):"";  // ↳ Nur ab heute wirksame Erinnerungen, so bleibt der Kontext über den Tag gleich.
+        return $" · Haltung {AttitudeName(id)} ({Signed(Attitude(id))}){strongest}";  // ↳ Haltung in Worten und Punkten.
+    }  // ↳ Ende von MemoryFacts
 }  // ↳ Ende von Valley

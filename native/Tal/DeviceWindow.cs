@@ -251,11 +251,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SearchField("memory.search",158,423,385,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Ware, Fehlmenge oder Bonus");  // ↳ Die Suche bleibt im lokalen Fenster.
         Hint("Je Ware und Ausgang siehst du den letzten Termin und wie oft er vorkam. Beträge gelten nur für diesen Termin.",158,503,382,Ink,17,24);  // ↳ Keine Summe über verschiedene Abholungen vortäuschen.
         Hint("Suche etwa „bezahlt ohne Strafe“ oder „Tag 4“. Vergessen löscht alle Erinnerungen des Betriebs. Verträge und Belege bleiben.",158,617,382,Fade,16,22);  // ↳ Auch einen gezielten Ausschluss und ein Datum veranschaulichen.
-        if(all.Count>0)RiskButton(158,742,381,51,forgetPrompt?"Betrieb endgültig vergessen":"Betrieb vergessen",()=>{  // ↳ Vor der Löschung einen zweiten Klick verlangen.
-            if(V!=farm||memoryBuyer!=buyer||!mindOpen||mindTab!=2||!all.SequenceEqual(V.RecallContracts(buyer))){forgetPrompt=false;return;}  // ↳ Änderungen der Abholungen oder der Freigabe erfordern eine neue Wahl.
+        bool remembers=V.FirmRemembers(buyer);  // ↳ Ärger und Dank des Betriebs löscht derselbe Knopf (BP-083.05).
+        if(all.Count>0||remembers)RiskButton(158,742,381,51,forgetPrompt?"Betrieb endgültig vergessen":"Betrieb vergessen",()=>{  // ↳ Vor der Löschung einen zweiten Klick verlangen.
+            if(V!=farm||memoryBuyer!=buyer||!mindOpen||mindTab!=2||!all.SequenceEqual(V.RecallContracts(buyer))||remembers!=V.FirmRemembers(buyer)){forgetPrompt=false;return;}  // ↳ Änderungen der Abholungen, der Erinnerungen oder der Freigabe erfordern eine neue Wahl.
             if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Den ersten Klick niemals als Bestätigung werten.
             if(App.Act(V.ForgetContracts(buyer))){forgetPrompt=false;historyPage=0;contractQuery="";}  // ↳ Nur diese Firma entfernen.
-        },forgetPrompt,advice:"Alle Abholerinnerungen dieses Betriebs vergessen, auch ausgeblendete Treffer.");  // ↳ Die Auswahl ändert keine Zahlungen.
+        },forgetPrompt,advice:remembers?"Alle Abholerinnerungen dieses Betriebs vergessen, auch ausgeblendete Treffer, dazu Ärger und Dank aus früheren Lieferungen. Eine Vertragssperre endet.":  // ↳ Nennt die Erinnerungen mit.
+            "Alle Abholerinnerungen dieses Betriebs vergessen, auch ausgeblendete Treffer.");  // ↳ Die Auswahl ändert keine Zahlungen.
         Box(590,270,846,529,Pine,17);  // ↳ Dieselbe Fläche wie für die Haushaltsgespräche.
         var matches=contractQuery==""?all:V.RecallContracts(buyer,contractQuery);  // ↳ Die Suche ist auf den angezeigten Betrieb begrenzt.
         const int size=4;int pages=Math.Max(1,(matches.Count+size-1)/size);historyPage=Math.Clamp(historyPage,0,pages-1);  // ↳ Auch nach Vergessen auf einer gültigen Seite bleiben.
@@ -290,7 +292,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(bond!=null)T("Vertrauen   ·   "+bond.Mood,158,588,402,19,bond.Confidence>0?Green:bond.Strained?Rust:Ink,false,true);  // ↳ Ruft T auf, falls bond!=null
         Hint(asking?"Der Haushalt überlegt …":amendsText!=""&&amendsActor==relative?amendsText:  // ↳ Ruft Hint auf
             bond is {Promise:true}?"Der Haushalt wartet auf eine verlässliche Lieferung. Die nächste Übergabe zählt doppelt.":  // ↳ Ergänzt die Argumente von Hint
-            bond is {Strained:true}?"Nach Abbrüchen oder Absagen kannst du um eine Aussprache bitten. Der Haushalt entscheidet selbst.":  // ↳ Ergänzt die Argumente von Hint
+            bond is {Strained:true}?"Nach Abbrüchen, Absagen oder Ärger kannst du um eine Aussprache bitten. Der Haushalt entscheidet selbst.":  // ↳ Auch eine verärgerte Erinnerung belastet das Verhältnis (BP-083.05).
             "Suche etwa „Äpfel ohne Zahlung“. Je Ware und Ergebnis bleibt der letzte Beleg auffindbar.",158,624,382,Fade,16,22);  // ↳ Den Unterschied zum kurzen Verlauf erklären.
         if(asking)Button(158,690,381,44,"Nicht länger warten",SettleAmends,advice:"Der Haushalt antwortet sofort nach den festen Regeln.");  // ↳ Bietet „Nicht länger warten“ als Aktion an, falls asking
         else if(bond is {Strained:true} or {Promise:true}){  // ↳ Sonst gilt die Bedingung bond is {Strained:true} or {Promise:true}
@@ -301,10 +303,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     bond.Talked==F.Day?"Heute habt ihr bereits gesprochen. Morgen ist ein neues Gespräch möglich.":null,  // ↳ Verknüpft die Teilausdrücke mit ==
                 advice:"Ein Gespräch je Tag. Es kostet nichts und bucht nichts. Der Ausgang wird in der Erinnerung dieses Haushalts vermerkt.");  // ↳ Übergibt "Ein Gespräch je Tag. Es kostet nichts und…
         }  // ↳ Ende von Bedingung bond is {Strained:true} or…
-        if(m!=null)RiskButton(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{  // ↳ Ruft RiskButton auf, falls m!=null
+        bool remembers=V.Remembers(relative);  // ↳ Erinnerungen an Geschäfte mit dem Hof löscht derselbe Knopf (BP-083.05).
+        if(m!=null||remembers)RiskButton(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{  // ↳ Mit Gesprächen oder Erinnerungen des Haushalts.
             if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Führt den Zweig aus, wenn !forgetPrompt
             if(App.Act(V.ForgetTalks(relative))){forgetPrompt=false;historyPage=0;contractQuery="";}  // ↳ Auch die Suchzeile beim Vergessen leeren.
-        },forgetPrompt,advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");  // ↳ Ende von anonyme Funktion
+        },forgetPrompt,advice:remembers?"Löscht auch die Erfahrungsbilanz, das Wohlwollen und die Erinnerungen dieses Haushalts an Geschäfte mit dem Hof. Buchungen und laufende Wege bleiben bestehen.":  // ↳ Nennt die Erinnerungen mit.
+            "Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");  // ↳ Ende von anonyme Funktion
         Box(590,270,846,529,Pine,17);  // ↳ Ruft Box auf
         T("Vereinbarungen",620,317,303,24,Milk,false,true);  // ↳ Raum für die private Belegsuche lassen.
         SearchField("memory.talks",936,285,468,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Was wurde bezahlt?");  // ↳ Bei neuer Suche zur ersten Seite zurückkehren.

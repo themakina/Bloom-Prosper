@@ -120,6 +120,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Freundschaften.
         // Stand: Stufe, Punkte und Abstand zur nächsten Stufe.
         T($"{Valley.Occupation(id)}   ·   Stufe {view.Level} von 5",Left,278,Span,15,Sub);  // ↳ Haushalt und Stufe.
         T(view.Stage,Left,304,Span,24,Ink,false,true);  // ↳ Name der Stufe.
+        if(V.Remembers(id))T(V.AttitudeName(id),Left,304,Span,15,MemoryTone(V.Attitude(id),true),false,false,true);  // ↳ Haltungswort aus den Erinnerungen rechts in der Stufenzeile (BP-083.05).
         Meter(Left,320,Span,view.Level>=5?1:(view.Points-view.Floor)/(double)Math.Max(1,view.Next-view.Floor),Green);  // ↳ Fortschritt innerhalb der Stufe.
         T(view.Level>=5?$"{view.Points} Punkte   ·   höchste Stufe":$"{view.Points} von {view.Next} Punkten   ·   dann {Valley.FriendNames[view.Level+1]}",Left,344,Span,14,Fade);  // ↳ Punkte und nächste Stufe.
         DrawLine(new(Left,358),new(Left+Span,358),Line,1);  // ↳ Trennt Stand und Begegnung.
