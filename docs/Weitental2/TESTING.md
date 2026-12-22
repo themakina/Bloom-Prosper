@@ -1,5 +1,19 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Einmünden bei anderem Belag
+
+[Spielcode 2e0b78c10108](https://github.com/themakina/Bloom-Prosper/commit/2e0b78c10108f6f4ef316b498a3ed0f4fbc29fa4879ec9daa687fb7945c49981) · [Prüfstand 3a5a29af23d5](https://github.com/themakina/Bloom-Prosper/commit/3a5a29af23d544e7e6a3438cd4fab0d0c7c4cb7d6ad01d31a71d92e32a9c1a8c) · [Vollständiger Prüflauf unter Linux](Tests31/Einmuendung-Belag-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Einmuendung-Belag-Linux.txt 'Einmünden auch bei anderem Belag mit dem vorhandenen Belag im gemeinsamen Feld, Vorschau rahmt die gemeinsamen Wegfelder ein, Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus den Läufen Wegeinmuendung-Linux und Wegfelder-Vorschau-Linux (BP-015.01).
+
+- **Kiesabzweig am Pflasterweg.** `OK WEGEINMÜNDUNG` nennt „Kiesabzweig am Pflasterweg 3,06 € im vorhandenen Pflaster“. Ohne Wahl lehnt die Vorschau ab („mit anderem Belag“). Mit Einmünden nennt sie „im vorhandenen Pflaster“ und den Preis: 2,50 € für die neue Kiesstrecke und 0,56 € für den Rest des gemeinsamen Felds zum Pflastersatz. Auf einer Kopie des Hofs gebaut und geladen behält das gemeinsame Feld Kennung und Pflaster, der Abzweig ist Kies. Kasse und Wert der Wegstücke stimmen. Umgekehrt mündet ein Pflasterweg in einen Kiesweg mit dem gemeinsamen Feld in Kies.
+- **Im Bauen-Fenster.** Die Erklärung an **Einmünden** nennt den Belag des vorhandenen Wegs. `OK WEGEINMÜNDUNG 3D` bleibt unverändert grün.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1211 OK-Zeilen wie der Lauf Wegfelder-Vorschau-Linux. Nur `OK WEGEINMÜNDUNG` ändert sich. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
 ## Gemeinsame Wegfelder beim Einmünden einrahmen
 
 [Spielcode 4ffada957669](https://github.com/themakina/Bloom-Prosper/commit/4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994) · [Prüfstand a10babc8952b](https://github.com/themakina/Bloom-Prosper/commit/a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413) · [Vollständiger Prüflauf unter Linux](Tests31/Wegfelder-Vorschau-Linux.txt)
