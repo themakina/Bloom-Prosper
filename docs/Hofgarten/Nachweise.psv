@@ -254,6 +254,7 @@ bienenstand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENSTAND
 honigernte|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK HONIGERNTE ·|Harvest
 bienentracht|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK TRACHT ·|Forage
 bienenwinter|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENWINTER ·|Winter
+bienenhunger|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENHUNGER ·|Hunger
 volksabgabe|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK VOLKSABGABE ·|Give
 imkereistand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK IMKEREI IM SPIELSTAND ·|Rules
 bienenkarten|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENKARTEN ·|Catalog
@@ -1367,6 +1368,8 @@ steuerbescheid|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BESCH
 steuerjahr|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN JAHRESLAUF ·|Years
 steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTAND ·|Manipulated
 steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
+steuerprognose|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN PROGNOSE ·|Outlook
+steuertageszeile|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TAGESZEILE ·|DayLine
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
@@ -1402,8 +1405,12 @@ weidemangel|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere 
 weidestand|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Art, Euter|Tampered
 weidekanne|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Gießkanne beim Personal|Can
 weidevorrang|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Tränke vor den Beeten|Reserve
+weiderunde|TalCore/MorningRound.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Morgenrunde lässt Tränkenwasser|Round
 weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
 weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks
+heumahd|TalCore/Succession.cs|TalTests/PastureTests.cs|Heumahdkern|OK HEU AUS DER MAHD ·|Mowing
+heumahdschutz|TalCore/Succession.cs|TalTests/PriceGuard.cs|Heumahdkern|OK HEU AUS DER MAHD IM PREISSCHUTZ ·|Mown
+heumahdspiel|Tal/Hud.cs|Tal/PastureChecks.cs|Heumahdspiel|OK HEU AUS DER MAHD IM SPIEL ·|PastureChecks
 testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BEET ·|Run
 grundbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK GRUNDKULTUREN IM BEET ·|Run
 testnachweisobst|TalCore/ContentProof.cs|TalTests/ContentTests.cs|Inhaltsnachweis|OK TESTNACHWEIS OBST ·|Run

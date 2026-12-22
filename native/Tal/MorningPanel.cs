@@ -56,7 +56,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(Left,222,Span,92,Pine,12);  // ↳ Bekannte Zusammenfassung der Morgenrunde.
         T($"{ids.Count} von {p.Goals.Count} Zielen   ·   {mode}",Left+12,242,Span-24,16,Milk);  // ↳ Bereits versorgte oder reservierte Ziele zählen nicht mit.
         T($"Gewählt {Litres(p.Goals.Sum(g=>g.Litres))}   ·   frei {Litres(p.Available)}",Left+12,269,Span-24,16,Ice);  // ↳ Alle Gaben der verfügbaren Menge gegenüberstellen.
-        T($"Vorrat {Litres(p.Supply)}   ·   Rücklage {Litres(p.Keep)}",Left+12,294,Span-24,16,Sub);  // ↳ Wasser in der Kanne zählt zum Hofvorrat.
+        T($"Vorrat {Litres(p.Supply)}   ·   Rücklage {Litres(p.Keep)}"+(p.Trough>0?$"   ·   Tränke {Litres(p.Trough)}":""),Left+12,294,Span-24,16,Sub);  // ↳ Wasser in der Kanne zählt zum Hofvorrat, das Wasser für die Tränken bleibt wie die Rücklage (BP-052.02).
         T("Kleine Gaben zuerst",Left,347,Span,20,Ink);  // ↳ Die Auswahlregel vor der Bestätigung zeigen.
         T($"Einsatz {Litres(water)}   ·   Rest {Litres(p.Supply-water)}",Left,382,Span,17,Green);  // ↳ Der Rest enthält die Rücklage.
         var next=p.Goals.First(g=>!ids.Contains(g.Job.Id));  // ↳ Mindestens eine gewählte Gabe passt nicht in den Vorrat.
@@ -124,7 +124,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         CancelButton(Left,628,110,43,"Zurück",()=>App.Open("jobs"),size:16,control:"Runde verwerfen");  // ↳ Ruft CancelButton auf
         if(careTab!=4&&p.Beds.Any(b=>b.WaterPending)){  // ↳ Eine Teilmenge braucht eine eigene Entscheidung, auch wenn andere Pflegearbeiten möglich sind.
             Button(Left+118,628,229,43,"Teilmenge prüfen",()=>careTab=4,true,valid,size:17,  // ↳ Öffnet nur die Vorschau, auch wenn keine ganze Gabe mehr passt.
-                advice:valid?"Das Wasser reicht nicht für alle Beete. Prüfe Bedarf und Rücklage.":note);  // ↳ Erläutert den zusätzlichen Schritt.
+                advice:!valid?note:p.Trough>0?"Das Wasser reicht nicht für alle Beete, ein Teil bleibt für die Tränke. Fülle zuerst die Tränke im Offenstall.":  // ↳ Die Tränke als Grund nennen (BP-052.02).
+                    "Das Wasser reicht nicht für alle Beete. Prüfe Bedarf und Rücklage.");  // ↳ Erläutert den zusätzlichen Schritt.
             return;  // ↳ An dieser Stelle kann noch kein Auftrag erteilt werden.
         }  // ↳ Ende der Weiterleitung zur Mengenprüfung.
         string start=careTab==4?"Teilmenge starten":"Runde starten";  // ↳ Kennzeichnet eine begrenzte Runde am auslösenden Knopf.
@@ -140,10 +141,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var open=p.Beds.First(b=>b.WaterPending);  // ↳ Das erste aus Wassermangel offene Beet ist direkt erreichbar.
         int given=p.Beds.Count(b=>b.Litres>0),left=p.Beds.Count(b=>b.WaterPending);  // ↳ Ausgelassene und belegte Flächen zählen nicht als offene Gießziele.
         decimal need=p.Beds.Where(b=>b.Litres>0||b.WaterPending).Sum(b=>b.Need);  // ↳ Summiert die einzelnen Mindestgaben der zulässigen Ziele.
-        decimal free=Math.Max(0,p.Supply-p.Settings.Keep);  // ↳ Eine hohe Rücklage lässt höchstens den vorhandenen Vorrat frei.
+        decimal free=Math.Max(0,p.Supply-p.Settings.Keep-p.Trough);  // ↳ Eine hohe Rücklage lässt höchstens den vorhandenen Vorrat frei, das Wasser für die Tränken bleibt im Brunnen.
         T($"Gießen für {given} von {given+left} Beeten",Left,386,Span,20,Ink,false,true);  // ↳ Zählt nur den Gießanteil, die anderen Arbeiten stehen in der gemeinsamen Übersicht.
         T($"Bedarf {Litres(need)}   ·   frei {Litres(free)}",Left,419,Span,17,Ink);  // ↳ Stellt den Bedarf dem Wasser oberhalb der Rücklage gegenüber.
-        T($"Rücklage {Litres(p.Settings.Keep)}   ·   Einsatz {Litres(p.Water)}",Left,448,Span,17,Ink);  // ↳ Trennt die gewünschte Reserve von der geplanten Entnahme.
+        T($"Rücklage {Litres(p.Settings.Keep)}"+(p.Trough>0?$"   ·   Tränke {Litres(p.Trough)}":"")+$"   ·   Einsatz {Litres(p.Water)}",Left,448,Span,17,Ink);  // ↳ Trennt die gewünschte Reserve und das Wasser für die Tränken von der geplanten Entnahme.
         T($"Danach {Litres(p.Supply-p.Water)}   ·   frei {Litres(free-p.Water)}",Left,477,Span,17,Green);  // ↳ Zeigt Gesamtbestand und verfügbaren Rest nach der Runde.
         T($"{left} noch trocken   ·   zuerst Beet #{open.Id}",Left,513,Span,16,Rust);  // ↳ Behält die offenen Ziele auch bei gleichzeitiger anderer Pflege sichtbar.
         Button(Left,544,Span,39,"Offenes Beet zeigen",()=>ShowMorningBed(open.Id),size:16,  // ↳ Die Beetauswahl lässt sich vor der Freigabe verändern.
