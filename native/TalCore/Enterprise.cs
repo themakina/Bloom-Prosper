@@ -257,6 +257,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? InputKey(string item)=>item!=""&&(Content.Crop(item)||F.Items.ContainsKey(item)||Library.Packaging.ContainsKey(item))?item:null;  // ↳ InputKey liefert je nach item!=""&&(Content.Crop… entweder item oder null
     // Units that share the value of a supply: what is on the farm plus what is paid and still on its way.
     int Supply(string key){  // ↳ Definiert Supply mit Rückgabetyp int
+        if(key==Pasture.HayKey)return S.Pasture?.Purchased??0;  // ↳ Gekauftes Heu zählt in Gramm auf dem gemeinsamen Heuboden, die Ballen sind sofort dort (BP-052.02).
         int n=Content.Crop(key)?F.Seeds.GetValueOrDefault(key):F.Items.TryGetValue(key,out int held)?held:  // ↳ Initialisiert n mit je nach Content.Crop(key) entweder F.Seeds.GetValueO… oder F.Items.TryGetVal…
             Library.Packaging.ContainsKey(key)?Packs.Left(key):0;  // ↳ Sucht key in Library.Packaging
         foreach(var (article,units,_) in OnOrder(S))if(article==key)n+=units;  // ↳ Setzt Supply fort
@@ -294,6 +295,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(take>=value)inputs.Remove(key);else inputs[key]=value-take;  // ↳ Entfernt key aus inputs, falls take>=value
         if(take>0)Tally(to().Parts,part,take);  // ↳ Ruft Tally auf, falls take>0
     }  // ↳ Ende von UseInput
+    // Heu vom Heuboden (BP-052.02): Gekauftes Heu ist wie Hühnerfutter Vorrat, bis eine Gruppe es frisst. Jeder Ballen kostet
+    // gleich viel, darum trägt jedes gefressene Gramm gekauften Heus denselben Anteil. Er geht nach Futterbedarf auf die
+    // Kostenstellen der Tiere dieser Gruppe. Heu aus der eigenen Mahd kostet nichts.
+    internal void HayEaten(Herd h,int before){  // ↳ before ist das gekaufte Heu vor der Fütterung dieser Gruppe in Gramm.
+        int need=h.Animals.Sum(a=>a.Profile.Feed),seen=0;decimal given=0;  // ↳ Futterbedarf der Gruppe und Stand der Verteilung.
+        if(need<=0)return;  // ↳ Eine leere Gruppe frisst nichts, der Vorrat behält seinen Wert.
+        var eaten=new CostPool();  // ↳ Buchwert des gefressenen Heus.
+        UseInput(Pasture.HayKey,before,()=>eaten,FodderPart);  // ↳ Anteil nach Gramm, wer den Boden leert, nimmt den ganzen Restwert.
+        foreach(var a in h.Animals){  // ↳ Tiere in Einzugsfolge.
+            seen+=a.Profile.Feed;decimal share=Euro.Round(eaten.Value*seen/need)-given;given+=share;  // ↳ Anteil nach dem Bedarf des Tiers, ohne Rundungsrest.
+            if(share>0)Tally(CostCentre(a.Id,a.Profile.Product).Parts,FodderPart,share);  // ↳ Schafe tragen es zur Wolle, Ziegen zur Milch.
+        }  // ↳ Ende der Tiere.
+    }  // ↳ Ende von HayEaten
     // Freie eigene Saat zum anteiligen Buchwert abschreiben. Reservierte Portionen behalten ihren Wert.
     void DropInput(string key,int before){  // ↳ Definiert die Aktion DropInput
         decimal value=RemoveStockValue(key,before,null);  // ↳ Initialisiert value mit RemoveStockValue(key,before,null)
@@ -368,8 +382,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "Saatgut" or "Hofbedarf" or "Gebinde":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
                 if(InputKey(item) is {} key)KeepInput(account,key,cost);  // ↳ Ruft KeepInput auf, falls InputKey(item) is {} key
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-            case "Verarbeitung":  // ↳ Behandelt den Wert "Verarbeitung"
-                if(job?.Tool=="cook")HoldCost(account,ProcessPart,cost);  // ↳ Ruft HoldCost auf, falls job?.Tool=="cook"
+            case "Verarbeitung":  // ↳ Material eines Verarbeitungsgangs.
+                if(job?.Tool is "cook" or Smokery.Tool or "pas_cheese" or "pas_yogurt")HoldCost(account,ProcessPart,cost);  // ↳ Wie am Herd tragen Späne, Lab und Salz sowie Kultur und Gläser die neue Charge.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "Heu":  // ↳ Heuballen für den Heuboden der Offenställe (BP-052.02).
+                if(job is {Tool:"pas_hay"})KeepInput(account,Pasture.HayKey,cost);  // ↳ Vorrat zum Einkaufswert wie Hühnerfutter, zu Kosten wird er erst beim Fressen.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "Bienenfutter":  // ↳ Zuckerlösung am Bienenstand (BP-052.01).
+                if(job is {Tool:"bee_feed"}){  // ↳ Nur die Gabe an ein Volk, wie das Futter am Teich.
+                    Tally(CostCentre(job.Id,"honig").Parts,FodderPart,cost);  // ↳ Das Futter trägt der nächste Honig dieses Stands.
+                    Tally(CostToday().Stocked,account,cost);  // ↳ Aktiviert im Bestand statt im laufenden Aufwand.
+                }  // ↳ Ende der Gabe.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "Imkereibedarf":  // ↳ Gläser der Honigernte und Dochte der Kerzen (BP-052.01).
+                if(job is {Tool:"bee_harvest" or "bee_candle"})HoldCost(account,job.Tool=="bee_harvest"?PackPart:ProcessPart,cost);  // ↳ Erst die neue Charge trägt sie, wie Gebinde und Verarbeitung am Herd.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Angeln":  // ↳ Behandelt den Wert "Angeln"
                 if(job?.Tool=="fish_catch")HoldCost(account,FeePart,cost);  // ↳ Ruft HoldCost auf, falls job?.Tool=="fish_catch"
@@ -497,6 +523,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int next=F.Next,batches=F.Kitchen.Count,eggs=0,harvests=1;  // ↳ Legt next, batches, eggs, harvests vom Typ int an
         string input="",pack="";  // ↳ Legt input, pack vom Typ string an
         Dictionary<int,int>? stock=null;  // ↳ Initialisiert stock mit null
+        Dictionary<int,int>? yields=null;int hay=0;  // ↳ Vlies und Euter je Weidetier sowie der Heuvorrat vor der Arbeit (BP-052.02).
         var bed=F.Find(j.Id);  // ↳ Merkt das verarbeitete Beet vor dem Erntegang.
         int pickedBefore=bed?.PickedCrop??0;  // ↳ Die letzte Ladung setzt den Zähler zurück. Frühere Körbe sind bereits bewertet.
         var growth=Growth(bed);  // ↳ Kultur und Alter des Beets vor der Arbeit für das Ortsklima merken.
@@ -515,6 +542,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "snack":stock=UnitsByOrigin(j.K,j.Q);break;  // ↳ Behandelt den Wert "snack"
             case Smokery.Tool:stock=UnitsByOrigin(j.K,j.Q);break;  // ↳ Räuchern (BP-047.13): Herkunft der frischen Fische vor dem Gang merken.
+            case "pas_spin":stock=UnitsByOrigin("wolle",j.Q);break;  // ↳ Verspinnen (BP-054.01): Herkunft der Wolle vor dem Gang merken.
+            case "pas_cheese" or "pas_yogurt":stock=UnitsByOrigin("milch",j.Q);break;  // ↳ Käse und Joghurt: Herkunft der Milch vor dem Gang merken.
+            case "pas_shear" or "pas_milk":yields=HerdAt(j.Id)?.Animals.ToDictionary(a=>a.Id,a=>a.Wool+a.Udder);break;  // ↳ Vlies und Euter je Tier vor Schur oder Melken.
+            case "pas_sort":hay=S.Pasture?.Purchased??0;break;  // ↳ Gekauftes Heu vor dem Aussortieren.
         }  // ↳ Ende von Fallunterscheidung für j.Tool
         if(InputKey(input)==null)input="";  // ↳ Setzt input auf "", falls InputKey(input)==null
         int supply=input==""?0:Supply(input),packs=pack==""?0:Supply(pack);  // ↳ Legt supply, packs vom Typ int an
@@ -580,13 +611,36 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if(pot.Parts.Count==0)book.Centres.Remove(batch.Id);  // ↳ Entfernt batch.Id aus book.Centres, falls pot.Parts.Count==0
                 }  // ↳ Ende von Bedingung F.Kitchen.Count>batches
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-            case Smokery.Tool:  // ↳ Räuchern (BP-047.13): Die Kosten der frischen Fische gehen auf die Räucherware über, die Späne bleiben Tagesaufwand wie Lab und Kultur.
-                if(fresh.Length>0)  // ↳ Nur ein gelungener Gang legt eine Räuchercharge an.
-                    foreach(var (origin,n,of) in Withdrawn(stock))  // ↳ Jede Herkunft der verbrauchten Fische.
-                        if(book.Lots.TryGetValue(origin,out var caught)){  // ↳ Fang mit eigenen Kosten, etwa Besatz, Futter oder Tageskarte.
-                            MoveCost(caught,n,of,()=>LotCost(fresh[0]),InputPart);  // ↳ Anteil der geräucherten Fische als Zutat der neuen Charge.
-                            if(caught.Parts.Count==0)book.Lots.Remove(origin);  // ↳ Ein ganz verbrauchter Fang hinterlässt keine leere Kostenstelle.
+            case Smokery.Tool or "pas_spin" or "pas_cheese" or "pas_yogurt":  // ↳ Räuchern (BP-047.13) sowie Garn, Käse und Joghurt (BP-054.01): Die verbrauchte Ware und das Material des Gangs gehen auf die neue Charge wie am Herd.
+                if(fresh.Length>0){  // ↳ Nur ein gelungener Gang legt eine neue Charge an.
+                    foreach(var (origin,n,of) in Withdrawn(stock))  // ↳ Jede Herkunft der verbrauchten Fische, Wolle oder Milch.
+                        if(book.Lots.TryGetValue(origin,out var used)){  // ↳ Ware mit eigenen Kosten, etwa Futter, Heu oder Tageskarte.
+                            MoveCost(used,n,of,()=>LotCost(fresh[0]),InputPart);  // ↳ Anteil der verbrauchten Stücke als Zutat der neuen Charge.
+                            if(used.Parts.Count==0)book.Lots.Remove(origin);  // ↳ Eine ganz verbrauchte Charge hinterlässt keine leere Kostenstelle.
                         }  // ↳ Ende der Herkunft.
+                    SettleHeld(LotCost(fresh[0]));  // ↳ Späne, Lab und Salz oder Kultur und Gläser dieses Gangs, beim Spinnen nichts.
+                }  // ↳ Ende der neuen Charge.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "bee_harvest":  // ↳ Honigernte (BP-052.01): Das Futter des Volks seit der letzten Ernte und die Gläser gehen in den Honig.
+                if(fresh.FirstOrDefault(l=>l.K=="honig") is {} honey){  // ↳ Wachsplatten bleiben ein Nebenerzeugnis ohne Kosten.
+                    if(book.Centres.Remove(j.Id,out var hive))foreach(var (part,amount) in hive.Parts)Tally(LotCost(honey).Parts,part,amount);  // ↳ Die ganze Kostenstelle des Stands, wie beim Abfüllen eines Glases.
+                    SettleHeld(LotCost(honey));  // ↳ Die Gläser dieser Ernte als Gebinde.
+                }  // ↳ Ohne volles Glas bleibt das Futter auf dem Stand.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "bee_candle":  // ↳ Kerzen tragen die Dochte ihres Gangs, das Wachs aus der Honigernte kostet nichts.
+                if(fresh.Length>0)SettleHeld(LotCost(fresh[0]));  // ↳ Wie Lab und Salz am Frischkäse.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "bee_give":  // ↳ Ein abgegebenes Volk nimmt sein Futter mit.
+                if(result.Ok)ScrapCentre(j.Id);  // ↳ Sofort Verlust des Honigs wie beim abgegebenen Fisch, ein neues Volk am selben Tag beginnt ohne fremde Kosten.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "pas_shear" or "pas_milk":  // ↳ Schur und Melken (BP-052.02): Jedes Tier, das Wolle oder Milch gab, gibt seine Kostenstelle an die neue Charge.
+                if(fresh.Length>0&&yields!=null&&HerdAt(j.Id) is {} herd)  // ↳ Nur mit neuer Charge aus Wolle oder Milch.
+                    foreach(var a in herd.Animals)  // ↳ Tiere in Einzugsfolge.
+                        if(yields.GetValueOrDefault(a.Id)>a.Wool+a.Udder&&book.Centres.Remove(a.Id,out var fed))  // ↳ Nur geschorene oder gemolkene Tiere.
+                            foreach(var (part,amount) in fed.Parts)Tally(LotCost(fresh[0]).Parts,part,amount);  // ↳ Das Heu seit der letzten Schur oder dem letzten Melken.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "pas_sort":  // ↳ Verdorbenes Heu verlässt den Vorrat mit seinem Buchwert.
+                if(result.Ok&&hay>0){var spoilt=new CostPool();UseInput(Pasture.HayKey,hay,()=>spoilt,FodderPart);CostToday().Written+=spoilt.Value;}  // ↳ Anteil nach Gramm unter Verderb wie abgelaufene Saat, das übrige Heu behält seinen Wert.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "jar":  // ↳ Behandelt den Wert "jar"
                 if(fresh.Length>0&&book.Centres.Remove(j.Units,out var done))  // ↳ Führt den Zweig aus, wenn fresh.Length>0&&book.Centres.Remove(j…
@@ -664,7 +718,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool Standing(Asset a)=>a.Kind=="technik"?Cold(a.Site)!=null:By(a.Site)!=null;  // ↳ Standing liefert je nach a.Kind=="technik" entweder Cold(a.Site)!… oder By(a.Site)!=null
     // A bed that was fed before sowing keeps its compost until the next harvest.
     bool CentreAlive(int id)=>F.Find(id) is {} bed&&(bed.Crop!=""||bed.Feed)||S.Flocks.Any(f=>f.Id==id)||F.Kitchen.Any(b=>b.Id==id)||  // ↳ CentreAlive liefert F.Find(id) is {} bed&&(bed.Crop!=""||bed…
-        S.Trees.Any(t=>t.Id==id)||By(id)?.Kind=="pond"&&PoolAt(id) is {Total:>0};  // ↳ Ruft S.Trees.Any mit t=>t.Id==id auf
+        S.Trees.Any(t=>t.Id==id)||By(id)?.Kind=="pond"&&PoolAt(id) is {Total:>0}||  // ↳ Bäume und besetzte Teiche.
+        S.Apiary is {} bees&&bees.Hives.Any(h=>h.Id==id&&!h.Empty)||S.Pasture is {} p&&p.Herds.Any(h=>h.Animals.Any(a=>a.Id==id));  // ↳ Ein lebendes Volk am Stand oder ein Weidetier hält seine Kostenstelle, sonst wird sie in der Nacht Verlust.
     Daybook? LogOf(int day)=>day==F.Day?F.Log:F.Reports.Find(r=>r.Day==day)?.Log;  // ↳ LogOf liefert je nach day==F.Day entweder F.Log oder F.Reports.Find(r…
     internal decimal DayResult(int day){  // ↳ Definiert DayResult mit Rückgabetyp decimal
         var log=LogOf(day);  // ↳ Initialisiert log mit LogOf(day)
