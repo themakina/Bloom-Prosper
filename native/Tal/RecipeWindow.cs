@@ -15,7 +15,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(key is "carp" or "tench"){  // ↳ Ende von Bedingung index>=0
             if(S.Sites.Find(b=>b.Kind=="lake") is {} lake){App.Selected=lake.Id;App.Open("fishery");}  // ↳ Führt den Zweig aus, wenn S.Sites.Find(b=>b.Kind=="lake") is {}…
             else OpenJourney("lake");  // ↳ Führt den Alternativzweig aus
-        }else if(Valley.TreeFruitKey(key)){  // ↳ Baumfrüchte führen zur Sorte im Hofatlas, die sich dort als Baum planen lässt (BP-034.04).
+        }else if(Outskirts.IsGood(key))App.Open("umland");  // ↳ Funde aus Talwald und Talbach führen zum Streifzug ins Umland (BP-093.02).
+        else if(Valley.TreeFruitKey(key)){  // ↳ Baumfrüchte führen zur Sorte im Hofatlas, die sich dort als Baum planen lässt (BP-034.04).
             string? preferred=Valley.Library.Recipes.TryGetValue(checkedRecipe,out var recipe)&&Valley.FruitOf(recipe.Cooking!.Preferred).Key==key?recipe.Cooking.Preferred:null;  // ↳ Die Sorte des geöffneten Rezepts zuerst
             OpenCatalog(preferred??(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id));  // ↳ Sonst die erste Sorte der Frucht
         }else if(Flora.Profiles.TryGetValue(key,out var plant))OpenPlant(plant.Ref);  // ↳ Beetkulturen führen ins Pflanzenbuch
@@ -48,7 +49,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Zählschleife
         T(missing>0?$"Am Haus fehlen {missing} × {g.Ingredient}.":"Genug freie Ware am Haus",192,395,620,20,missing>0?Rust:Green,false,true);  // ↳ Ruft T auf
         T($"Frei   {state.Free}     ·     Gebunden am Haus   {state.Bound}     ·     Ausgelagert   {state.Away}",192,433,620,17,Ink);  // ↳ Ruft T auf
-        string source=hasLots?"Passende Charge ansehen":g.Input is "carp" or "tench"?"Am Dorfsee informieren":Valley.TreeFruitKey(g.Input)?"Obstsorte ansehen":"Anbau nachschlagen";  // ↳ Initialisiert source mit je nach hasLots entweder "Passende Charge… oder g.Input is "carp"…
+        string source=hasLots?"Passende Charge ansehen":g.Input is "carp" or "tench"?"Am Dorfsee informieren":Outskirts.IsGood(g.Input)?"Im Umland sammeln":Valley.TreeFruitKey(g.Input)?"Obstsorte ansehen":"Anbau nachschlagen";  // ↳ Initialisiert source mit je nach hasLots entweder "Passende Charge… oder g.Input is "carp"…
         Button(192,463,306,44,source,()=>FromRecipe(()=>ShowIngredient(g.Input,grade)),control:"Zutat prüfen");  // ↳ Bietet „Zutat prüfen“ als Aktion an
         Button(509,463,307,44,"Alle Chargen",()=>FromRecipe(()=>OpenFreight(2)));  // ↳ Bietet „Alle Chargen“ als Aktion an
         Box(190,531,626,2,Line,0);  // ↳ Ruft Box auf

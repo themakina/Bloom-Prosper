@@ -4660,6 +4660,7 @@
             "ware.milch",
             "ware.joghurt",
             "ware.heidelbeere",
+            "ware.heidelbeerkonfituere",
             "ware.basil",
             "ware.pesto",
             "ware.chive",
@@ -4697,6 +4698,7 @@
             "ware.lettuce",
             "ware.carrot",
             "ware.pumpkin",
+            "ware.trockenpilze",
             "ware.chard",
             "ware.beet",
             "ware.kohlrabi",
@@ -4739,6 +4741,7 @@
             "ware.marone",
             "ware.forelle",
             "ware.barsch",
+            "ware.baerlauchpesto",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -4800,6 +4803,7 @@
             "ware.heidelbeere",
             "ware.marone",
             "ware.schlehe",
+            "ware.schlehengelee",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -15712,6 +15716,110 @@
           "key": "aspic"
         },
         {
+          "id": "rezept.baerlauchpesto",
+          "name": "Bärlauchpesto",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.baerlauch"
+          ],
+          "source": "spiel",
+          "description": "3 × Bärlauch + 2 l Wasser. 1 Nacht. 3,20 €.",
+          "category": "rezept",
+          "visual": "JarIcon · baerlauchpesto",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Bärlauchpesto",
+          "playable": true,
+          "key": "baerlauchpesto"
+        },
+        {
+          "id": "rezept.heidelbeerkonfituere",
+          "name": "Heidelbeerkonfitüre",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.heidelbeere"
+          ],
+          "source": "spiel",
+          "description": "2 × Heidelbeeren + 2 l Wasser. 2 Nächte. 2,60 €.",
+          "category": "rezept",
+          "visual": "JarIcon · heidelbeerkonfituere",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Heidelbeerkonfitüre",
+          "playable": true,
+          "key": "heidelbeerkonfituere"
+        },
+        {
+          "id": "rezept.trockenpilze",
+          "name": "Trockenpilze",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.marone"
+          ],
+          "source": "spiel",
+          "description": "2 × Maronenpilze + 2 l Wasser. 3 Nächte. 1,40 €.",
+          "category": "rezept",
+          "visual": "JarIcon · trockenpilze",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Trockenpilze",
+          "playable": true,
+          "key": "trockenpilze"
+        },
+        {
+          "id": "rezept.schlehengelee",
+          "name": "Schlehengelee",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.schlehe"
+          ],
+          "source": "spiel",
+          "description": "2 × Schlehen + 2 l Wasser. 2 Nächte. 2,90 €.",
+          "category": "rezept",
+          "visual": "JarIcon · schlehengelee",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee",
+          "playable": true,
+          "key": "schlehengelee"
+        },
+        {
           "id": "rezept.beetjar",
           "name": "Bete im Glas",
           "section": "Grundrezept",
@@ -23196,10 +23304,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle",
           "playable": true,
           "key": "forelle"
         },
@@ -23220,10 +23329,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch",
           "playable": true,
           "key": "barsch"
         }
@@ -24119,10 +24229,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Bärlauch",
           "playable": true,
           "key": "baerlauch"
         },
@@ -24143,10 +24254,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Heidelbeeren",
           "playable": true,
           "key": "heidelbeere"
         },
@@ -24167,10 +24279,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Maronenpilze",
           "playable": true,
           "key": "marone"
         },
@@ -24191,10 +24304,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Schlehen",
           "playable": true,
           "key": "schlehe"
         },
@@ -24215,10 +24329,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle",
           "playable": true,
           "key": "forelle"
         },
@@ -24239,12 +24354,113 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch",
           "playable": true,
           "key": "barsch"
+        },
+        {
+          "id": "ware.baerlauchpesto",
+          "name": "Bärlauchpesto",
+          "section": "Küchenware",
+          "links": [
+            "rezept.baerlauchpesto"
+          ],
+          "source": "spiel",
+          "description": "18,90 € Grundpreis. Drei Bund Bärlauch mit Öl, Nüssen und Hartkäse püriert. Drei Wochen haltbar.",
+          "category": "ware",
+          "visual": "Waren · baerlauchpesto",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Bärlauchpesto",
+          "playable": true,
+          "key": "baerlauchpesto"
+        },
+        {
+          "id": "ware.heidelbeerkonfituere",
+          "name": "Heidelbeerkonfitüre",
+          "section": "Küchenware",
+          "links": [
+            "rezept.heidelbeerkonfituere"
+          ],
+          "source": "spiel",
+          "description": "17,90 € Grundpreis. Zwei Schalen wilde Heidelbeeren mit Gelierzucker eingekocht. Sechs Wochen haltbar.",
+          "category": "ware",
+          "visual": "Waren · heidelbeerkonfituere",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Heidelbeerkonfitüre",
+          "playable": true,
+          "key": "heidelbeerkonfituere"
+        },
+        {
+          "id": "ware.trockenpilze",
+          "name": "Trockenpilze",
+          "section": "Küchenware",
+          "links": [
+            "rezept.trockenpilze"
+          ],
+          "source": "spiel",
+          "description": "19,90 € Grundpreis. Zwei Körbchen Maronenpilze in Scheiben über dem Herd gedörrt. Drei Monate haltbar.",
+          "category": "ware",
+          "visual": "Waren · trockenpilze",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Trockenpilze",
+          "playable": true,
+          "key": "trockenpilze"
+        },
+        {
+          "id": "ware.schlehengelee",
+          "name": "Schlehengelee",
+          "section": "Küchenware",
+          "links": [
+            "rezept.schlehengelee"
+          ],
+          "source": "spiel",
+          "description": "16,90 € Grundpreis. Zwei Schalen Schlehen nach dem Frost entsaftet und mit Zucker geliert. Sechs Wochen haltbar.",
+          "category": "ware",
+          "visual": "Waren · schlehengelee",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Schlehengelee",
+          "playable": true,
+          "key": "schlehengelee"
         },
         {
           "id": "ware.chard",

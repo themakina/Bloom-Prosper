@@ -1419,3 +1419,6 @@ meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTE
 meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks
 freundschaft|TalCore/Friendship.cs|TalTests/FriendTests.cs|Freundschaftkern|OK FREUNDSCHAFT ·|Run
 freundschaftspiel|Tal/FriendsPanel.cs|Tal/FriendChecks.cs|Freundschaftspiel|OK FREUNDE IM DORF ·|FriendChecks
+wildkueche32|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK WILDKÜCHE ·|Run
+testnachweisumland|TalCore/ContentProof.cs|TalTests/OutskirtsTests.cs|Wildkuechekern|OK TESTNACHWEIS UMLAND ·|Run
+wildkuechespiel|Tal/KitchenWindow.cs||Verweis|umlandspiel31|

@@ -97,21 +97,21 @@ Tinca tinca · Besatz 4,45 €
 <a id="tier.forelle"></a>
 ## Bachforelle
 
-tier.forelle · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+tier.forelle · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Salmo trutta fario · Wildfang im Talbach mit Tageskarte
 
 **Siehe auch** [Bachforelle](ware.md#ware.forelle)
 
-**Belege** [spiel](Quellen.md#spiel) · Outskirts · forelle
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · forelle · native/TalTests/OutskirtsTests.cs · Streifzug Bachforelle
 
 <a id="tier.barsch"></a>
 ## Flussbarsch
 
-tier.barsch · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+tier.barsch · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Perca fluviatilis · Wildfang im Talbach mit Tageskarte
 
 **Siehe auch** [Flussbarsch](ware.md#ware.barsch)
 
-**Belege** [spiel](Quellen.md#spiel) · Outskirts · barsch
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · barsch · native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch

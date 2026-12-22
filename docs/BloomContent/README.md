@@ -27,17 +27,17 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Pilze](pilz.md) | BP-035 | 50–100 | 8 | 0 | 0 | 0 |
 | [Tierrassen](rasse.md) | BP-051 | 150–300 | 4 | 0 | 0 | 0 |
 | [Regionen und Klimaprofile](region.md) | BP-011 | 10–20 | 6 | 0 | 0 | 0 |
-| [Rezepte](rezept.md) | BP-070 | 1.500–3.000 | 41 | 40 | 40 | 0 |
+| [Rezepte](rezept.md) | BP-070 | 1.500–3.000 | 45 | 44 | 44 | 0 |
 | [Saatgut und Pflanzmaterial](saat.md) | BP-032 | offen | 62 | 45 | 45 | 0 |
 | [Krankheiten und Schädlinge](schaden.md) | BP-040 | 200–500 | 5 | 1 | 1 | 0 |
 | [Pflanzensorten](sort.md) | BP-034 | 3.000–10.000 | 161 | 81 | 81 | 0 |
 | [Gartenstile](stil.md) | BP-018 | 20–40 | 5 | 0 | 0 | 0 |
 | [Materialien und Oberflächen](stoff.md) | BP-021 | 300–600 | 20 | 3 | 3 | 0 |
 | [Ton und Animation](szene.md) | BP-104 | offen | 4 | 0 | 0 | 0 |
-| [Nutz- und Haustiere](tier.md) | BP-052 | 20–30 | 10 | 8 | 6 | 0 |
-| [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 109 | 107 | 99 | 0 |
+| [Nutz- und Haustiere](tier.md) | BP-052 | 20–30 | 10 | 8 | 8 | 0 |
+| [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 113 | 111 | 109 | 0 |
 | [Handwerkzeuge und Geräte](werk.md) | BP-023 | 150–300 | 52 | 36 | 35 | 0 |
 | [Wildtiere und Bodenleben](wild.md) | BP-046 | 100–250 | 6 | 0 | 0 | 0 |
-| **Gesamt** | | | 1134 | 651 | 639 | 0 |
+| **Gesamt** | | | 1142 | 659 | 655 | 0 |
 
 Die Tiersortierung trennt Nutzung und Wildvorkommen. Saatgut, Ware und Anbauprofil zählen getrennt. Das Spiel führt die 231 Namen des Pflanzenauftrags weiter. Sammelbezeichnungen sind keine zusätzlichen Arten. Der Hofatlas lädt bei der Suche keine 3D-Modelle.

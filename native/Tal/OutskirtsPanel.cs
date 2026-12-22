@@ -50,9 +50,21 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         DrawLine(new(Left,316),new(Left+Span,316),Line,1);  // ↳ Trennt Zustand und Orte.
         bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
         for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],330+i*148,ref lead);  // ↳ Talwald, dann Talbach.
-        Hint("Funde kommen wie Ernte in Korb und Lager, mit Güte und Frist. Gasthaus, Café und Wochenmarkt kaufen sie.",Left,634,Span,Fade,15,20);  // ↳ Weg der Ware.
-        LinkButton(Left,682,Span,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt.
+        Hint(OutskirtsHint,Left,634,Span,Fade,15,20);  // ↳ Weg der Ware: Lager, Abnehmer und Hofküche.
+        LinkButton(Left,682,169,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, linke Hälfte.
+        var stove=S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Erste eigene Einkochküche oder null.
+        LinkButton(Left+178,682,169,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechte Hälfte.
+            advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.");  // ↳ Nennt das Ziel vor dem Klick.
     }  // ↳ Ende von OutskirtsPanel
+    // Zwei Zeilen unter den Orten: wohin die Funde gehen. Die Probe misst den Umbruch.
+    internal const string OutskirtsHint="Funde lagern mit Güte und Frist. Gasthaus, Café und Markt kaufen sie frisch oder eingekocht.";  // ↳ Nennt Lager, Abnehmer und die Gläser der Hofküche.
+    // Öffnet die Einkochküche auf der Seite Umland mit dem Glas der laufenden Jahreszeit. Ohne Küche beginnt die Bauplanung.
+    void WildKitchen(Site? stove){  // ↳ Aufruf aus dem Fenster „Umland“.
+        if(stove==null){App.StartBuilding("kitchen");App.RefreshSite();return;}  // ↳ Wie „Küche planen“ im Hofatlas.
+        var dish=Outskirts.At(Outskirts.Forest,F.Season).Select(g=>Outskirts.DishOf(g.Key)).OfType<WildDish>().FirstOrDefault();  // ↳ Glas aus der Ware dieser Jahreszeit.
+        checkedRecipe="";showCookingList=showFilling=false;applePage=-1;  // ↳ Die Küche zeigt die Rezeptliste, nicht Prüfung, Kochplan oder Zubehör.
+        wildPage=dish==null?0:Array.IndexOf(Outskirts.Dishes,dish)/2;BackToStove(stove.Id);  // ↳ Seite mit dem Glas der Jahreszeit.
+    }  // ↳ Ende von WildKitchen
     // Ein Ort mit Zeichen, Funden, Dauer, nächster Jahreszeit und Start.
     void RoamPlace(OutskirtsPlace place,float y,ref bool lead){  // ↳ Höhe 148 Punkte.
         var quote=RoamQuote(place.Key);  // ↳ Dieselbe Vorschau wie beim Start.
