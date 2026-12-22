@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
@@ -948,6 +948,27 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > Ein Ort bleibt, wo er ist, und gehört weiter seinem Eigentümer, etwa der Gemeinde oder dem Fischereiverein. Du nimmst nichts mit und verkaufst nichts. Die Rückmeldung des Streifzugs nennt den neuen Ort, die Hofpost meldet ihn mit Eigentum und Zustand, und **Zur Geschichte** führt zum Reiter **Geschichte** im Fenster **Streifzug ins Umland**. Dort wählst du einen entdeckten Ort und liest, was er über das Tal erzählt. Noch unentdeckte Orte nennen nur, wo und wann du suchen musst. **Zur Hofchronik** zeigt die Orte als Einträge **Heimatkunde**. Die gleichnamige Wertung der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringt Ansehen: **Spurensuche** für den ersten Ort, **Heimatforschung** für vier, **Ortskundig** für acht und **Chronik des Tals** für alle elf.
 
+## Wie mache ich meinen Fang haltbar?
+
+> **In Entwicklung auf main** · Die Räucherkammer fehlt in Windows 1.6.0.0 noch.
+>
+> Frischer Fisch hält nur bis zum Ende des Folgetags. In einer eigenen **Räucherkammer** wird daraus Räucherfisch, der zehn Tage hält.
+>
+> 1. Öffne **Mehr → Möglichkeiten**, wähle **Fisch räuchern** und dann **Standort planen**. Du kannst auch in der Hofsuche nach **Räucherkammer** suchen. Setze die Kammer auf eine freie Fläche von zwei mal zwei Metern und bestätige mit **Platzieren**. Sie kostet 145,00 €, ihr Fenster öffnet sich gleich.
+> 2. Hole frischen Fisch ins Haus: Karpfen und Schleien vom [Dorfsee](#angeln-und-fische-züchten) oder aus deinem Teich, Bachforellen und Flussbarsche vom [Talbach](#was-finde-ich-im-wald-und-am-bach). Ohne Fisch führt dich das Fenster mit **Zum Dorfsee** oder **Ins Umland** dorthin.
+> 3. Wähle links die Fischart, rechts die Güte und mit dem Regler bis zu sechs Fische. Das Fenster nennt Späne, Ertrag und Marktwert. **Fische räuchern** schickt deine Figur zur Kammer. Die Buchenspäne kosten 0,45 € je Fisch, bezahlt wird erst an der Kammer. Nach sieben Minuten liegt der Räucherfisch in deinem Korb, was nicht hineinpasst, steht im Haus.
+>
+> Schneller geht es mit einem Rechtsklick auf die Kammer. Für jede Fischart im Haus steht dort eine Zeile wie **Karpfen räuchern**, vorgewählt ist die Güte, von der du die meisten Fische hast.
+>
+> | Räucherware | Aus | Grundpreis | Gefragt | Abnehmer |
+> | --- | --- | ---: | --- | --- |
+> | Räucherkarpfen | Karpfen | 13,40 € | Herbst und Winter | Lotte am Markt |
+> | Räucherschleie | Schleie | 16,40 € | Herbst und Winter | Emil im Gasthaus |
+> | Räucherforelle | Bachforelle | 14,40 € | Frühling und Sommer | Emil im Gasthaus |
+> | Räucherbarsch | Flussbarsch | 10,40 € | Herbst und Winter | Lotte am Markt |
+>
+> Jeder Räucherfisch behält die Güte seines Fischs. Verkaufe ihn am Hofstand, auf der Dorfrunde oder über **M** auf dem Dorfmarkt. In der Dorfschau zeigst du ihn in der Klasse **Stall, Teich und Bienen**. Räuchern bringt Erfahrung im Fach **Küche**, und die Kammer zählt als Anlage im Hofausbau und für den [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren). Solange deine Figur räuchert, nimmt sie keine anderen Aufträge an. Abbauen kannst du die Kammer erst danach.
+
 ## Bienen halten und Honig ernten
 
 > **In Entwicklung auf main** · Die Imkerei fehlt in Windows 1.6.0.0 noch.
@@ -1855,7 +1876,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 | Hofausbau | 4 verschiedene Anlagen | 6 Anlagen |
 | Vielfalt | 8 verschiedene verkaufte Waren | 12 Waren |
 
-**Was zählt als Anlage?** · Jede Bauart zählt einmal: Hofstand, Geräteschuppen, Regenstation, Gewächshaus, Apfelbaum, Hühnerstall, Einkochküche, Fischteich, Gartenterrasse, Bienenstand und Offenstall. Wege, Zäune und Leuchten zählen nicht. Dieselben elf Anlagen zählen in der Hofchronik für die Wertung **Hofausbau**.
+**Was zählt als Anlage?** · Jede Bauart zählt einmal: Hofstand, Geräteschuppen, Regenstation, Gewächshaus, Apfelbaum, Hühnerstall, Einkochküche, Fischteich, Gartenterrasse, Bienenstand, Offenstall und, in Entwicklung auf main, die [Räucherkammer](#wie-mache-ich-meinen-fang-haltbar). Wege, Zäune und Leuchten zählen nicht. Dieselben zwölf Anlagen zählen in der Hofchronik für die Wertung **Hofausbau**.
 
 **Wo sehe ich meinen Stand?** · Öffne die Talgeschichte, wechsle mit **Übersicht** zu allen Kapiteln und wähle unten links **Meisterbrief**. Die Seite zeigt deine Frist, wann der Dorfrat wieder schreibt, deine Punkte von heute und für jede Bedingung, was bis zur nächsten Stufe fehlt. Auch jeder Brief des Dorfrats führt unter **N** mit **Zur Talgeschichte** dorthin.
 

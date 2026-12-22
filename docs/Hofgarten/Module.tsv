@@ -320,6 +320,9 @@ native/Tal/SkillWindow.cs	Client	BP-056 BP-094 BP-090	10	–
 native/Tal/SkyChecks.cs	Clienttest	BP-103 BP-087 BP-105	3	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/SkyPanel.cs	Client	BP-103 BP-087 BP-105	4	–
+native/Tal/SmokeChecks.cs	Clienttest	BP-047 BP-105	4	–
+native/Tal/SmokeModel.cs	Client	BP-047 BP-054 BP-105	2	–
+native/Tal/SmokehouseWindow.cs	Client	BP-047 BP-054 BP-105	10	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103 BP-021	10	–
 native/Tal/SoilChecks.cs	Clienttest	BP-103 BP-032 BP-105	4	–
 native/Tal/SoilPanel.cs	Client	BP-040 BP-105	4	–
@@ -599,6 +602,7 @@ native/TalCore/SiteMarks.cs	Kern	BP-134 BP-138 BP-115 BP-021 BP-018	9	–
 native/TalCore/SiteOutlook.cs	Kern	BP-103 BP-032 BP-030	10	–
 native/TalCore/SituationAdvice.cs	Kern	BP-091 BP-032	7	–
 native/TalCore/Skills.cs	Kern	BP-056 BP-094 BP-025 BP-038 BP-090 BP-070	36	–
+native/TalCore/Smokery.cs	Kern	BP-047 BP-054 BP-063 BP-066 BP-068 BP-071 BP-093 BP-094	17	–
 native/TalCore/SnapshotRules.cs	Kern	BP-111 BP-110 BP-115 BP-043 BP-044 BP-018 BP-134 BP-021 BP-014 BP-034	6	–
 native/TalCore/Soundscape.cs	Kern	BP-104	60	–
 native/TalCore/Statements.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	67	–
@@ -724,7 +728,7 @@ native/TalTests/PlacementTests.cs	Kerntest	BP-014	4	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PollinationTests.cs	Kerntest	BP-038 BP-032 BP-035 BP-005 BP-063	25	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	76	–
+native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	77	–
 native/TalTests/PriceTests.cs	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	49	–
 native/TalTests/Program.cs	Kerntest	BP-121 BP-068 BP-071 BP-115	1	–
 native/TalTests/Proven.cs	Kerntest	BP-123 BP-115 BP-036	2	–
@@ -751,6 +755,7 @@ native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034 BP-115
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	55	–
 native/TalTests/SkillTests.cs	Kerntest	BP-056 BP-094	29	–
+native/TalTests/SmokeryTests.cs	Kerntest	BP-047 BP-063 BP-066 BP-068	17	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	15	–
 native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	22	–
 native/TalTests/StationTests.cs	Kerntest	BP-103 BP-005 BP-087	5	–

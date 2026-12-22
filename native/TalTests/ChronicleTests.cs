@@ -73,11 +73,11 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // The highest tiers stay within what the valley really offers.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         int produce=Valley.Content.Goods.Keys.Count(k=>!Valley.Content.Recipe(k));  // ↳ Initialisiert produce mit Valley.Content.Goods.Keys.Count(k=>!Valley…
-        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==74,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie zehn Funde aus dem Umland (BP-093.01, vier vom Talhang seit BP-093.04).
+        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==78,"Vielfalt und Erzeugnisse");  // ↳ 56 Erzeugnisse aus Garten, Obst, Stall und Teich, dazu Honig, Wachs und Kerzen aus der Imkerei, Milch, Käse, Joghurt, Wolle und Garn der Weidetiere sowie zehn Funde aus dem Umland (BP-093.01, vier vom Talhang seit BP-093.04) und vier Räucherfische aus der Räucherkammer (BP-047.13).
         Check(HonourBook.ByTrack["land"][^1].Need==v.S.Land.Count(p=>p.Owner==0||p.Price>0),"Hofgröße und Flurkarte");  // ↳ Prüft „Hofgröße und Flurkarte“
         Check(HonourBook.ByTrack["stamm"][^1].Need==v.Buyers.Count()&&HonourBook.ByTrack["treue"][^1].Need==v.Buyers.Count(),"Haushalte");  // ↳ Prüft „Haushalte“
-        var plants=Spec.All.Keys.Where(k=>Valley.Plannable(k)&&Chronicle.Facility(k)).ToArray();  // ↳ Planbare Anlagen der Wertung, auch Bienenstand und Offenstall außerhalb des Baumenüs.
-        Check(plants.Length==11&&plants.Contains("hive")&&plants.Contains(Pasture.Kind)&&Spec.All.Keys.Where(Chronicle.Facility).All(Valley.Plannable)&&  // ↳ Jede Anlage der Wertung lässt sich bauen.
+        var plants=Spec.All.Keys.Where(k=>Valley.Plannable(k)&&Chronicle.Facility(k)).ToArray();  // ↳ Planbare Anlagen der Wertung, auch Bienenstand, Offenstall und Räucherkammer außerhalb des Baumenüs.
+        Check(plants.Length==12&&plants.Contains("hive")&&plants.Contains(Pasture.Kind)&&plants.Contains(Smokery.Kind)&&Spec.All.Keys.Where(Chronicle.Facility).All(Valley.Plannable)&&  // ↳ Jede Anlage der Wertung lässt sich bauen.
             Spec.All.Keys.Where(k=>Valley.Plannable(k)&&k is not ("path" or "fence" or "lamp")).All(Chronicle.Facility)&&  // ↳ Umgekehrt zählt jeder planbare Bau außer Weg, Zaun und Laterne, so fehlt ein neuer Bau nicht wieder in der Wertung.
             HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==plants.Length&&HonourBook.ByTrack["ausbau"][^1].Need<=plants.Length,"Anlagen");  // ↳ Grenze der Wertung gleich der Zahl der Anlagen.
         Check(HonourBook.ByTrack["region"][^1].Need==RegionHistory.Finds.Length,"Heimatkunde und Orte der Region");  // ↳ Die höchste Stufe verlangt alle Orte der Geschichte der Region (BP-093.03).

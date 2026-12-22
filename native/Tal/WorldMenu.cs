@@ -222,6 +222,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Pasture.Kind=>FoldLink,  // ↳ Weg ins Fenster der Weidetiere (BP-052.02).
             "pump"=>"Bewässerung planen","coop"=>"Hühner versorgen","kitchen"=>"Einkochen","hut" or "shed"=>"Vorräte ansehen",  // ↳ Für "pump" gilt "Bewässerung planen"
             "hive"=>"Bienen versorgen",  // ↳ Weg ins Fenster der Imkerei.
+            Smokery.Kind=>"Räucherkammer öffnen",  // ↳ Weg ins Fenster der Räucherkammer (BP-047.13).
             "well"=>WellLink,  // ↳ Für "well" gilt WellLink
             _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:V.SandyPlot(b.Id)?SoilLink:null,  // ↳ Leeres Beet zur Saatwahl, sonst zur Kreuzung, ein bepflanztes Beet mit Sand in der Mitte zu den Bodenarten (BP-040.07).
             _=>V.Player.Jobs.Count>0?"Arbeitsplan öffnen":null  // ↳ Für _ gilt je nach V.Player.Jobs.Count>0 entweder "Arbeitsplan… oder null
@@ -278,6 +279,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "pump"=>()=>App.Open("station"),"coop"=>()=>App.Open("flock"),"kitchen"=>()=>App.Open("preserves"),  // ↳ Für "pump" gilt ()=>App.Open("station")
                 "hut" or "shed"=>()=>App.Open("supply"),  // ↳ Für "hut" or "shed" gilt ()=>App.Open("supply")
                 "hive"=>()=>App.Open("flock"),  // ↳ Die Tierhaltung zeigt am Bienenstand die Imkerei.
+                Smokery.Kind=>()=>App.Open("fishery"),  // ↳ Die Fischerei zeigt an der Räucherkammer deren Fenster.
                 "well"=>OpenWellSupply,  // ↳ Für "well" gilt OpenWellSupply
                 _ when cross=>()=>OpenSeedBank(bed:b.Id),  // ↳ Für _ gilt ()=>OpenSeedBank(bed:b.Id)
                 _ when link==SoilLink=>()=>OpenSoil(b.Id),  // ↳ Öffnet die Bodenarten mit diesem Beet als gewählter Fläche.

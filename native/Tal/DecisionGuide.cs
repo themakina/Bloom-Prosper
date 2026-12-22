@@ -24,6 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 (t.Weed?"Unkraut senkt die Güte. ":"")+$"Prognose {V.Game.HarvestUnits(t)} Stück, Güte {Valley.Content.Quality[V.Game.Grade(t)]}.";  // ↳ Vervollständigt den Rückgabewert von ObjectState
         }  // ↳ Ende von Bedingung F.Find(b.Id) is {Crop.Length:>0}…
         if(b.Kind=="pump"&&V.CurrentStation() is {} a)return $"{(a.Auto?"Automatik":"Handbetrieb")} · Eingestellt {a.Radius} m · Vorrat {S.Water.Reserve} l · Filterwechsel {Euro.Show(Valley.ServiceFee)}.";  // ↳ Liefert $"{(a.Auto?"Automatik":"Handbetrieb")} ·…, falls b.Kind=="pump"&&V.CurrentStation() is {}…
+        if(b is {Kind:Smokery.Kind,Owner:0})return SmokeState();  // ↳ Fang im Haus, Späne und Frist an der Räucherkammer (BP-047.13).
         if(b.Kind=="shed")return $"{b.Modules*40} Lagerplätze. Am Hof {(V.Capacity-V.Stock==1?"ist insgesamt 1 Platz":$"sind insgesamt {V.Capacity-V.Stock} Plätze")} frei. Prüfe Restzeit und Strombedarf.";  // ↳ Nennt die Lagerplätze des Schuppens und die freien Plätze am Hof, „1 Platz“ in Einzahl (BP-105.06).
         return b.Spec.Benefit;  // ↳ Liefert b.Spec.Benefit
     }  // ↳ Ende von ObjectState

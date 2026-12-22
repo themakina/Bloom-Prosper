@@ -73,7 +73,7 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("glas","Einkochküche","Gläser","Glas"),  // ↳ Ergänzt das Feld Tracks
         new("saat","Eigenes Saatgut","Portionen","Portion"),  // ↳ Ergänzt das Feld Tracks
         new("tilgung","Kredit getilgt","€",Money:true),  // ↳ Ergänzt das Feld Tracks
-        new("ausbau","Hofausbau","Anlagen","Anlage",Limit:11),  // ↳ Höchstens elf verschiedene Anlagen, Bienenstand und Offenstall eingeschlossen.
+        new("ausbau","Hofausbau","Anlagen","Anlage",Limit:12),  // ↳ Höchstens zwölf verschiedene Anlagen, Bienenstand, Offenstall und Räucherkammer (BP-047.13) eingeschlossen.
         new("schau","Dorfschau","Medaillen","Medaille"),  // ↳ Ergänzt das Feld Tracks
         new("gold","Goldmedaillen","Goldmedaillen","Goldmedaille"),  // ↳ Ergänzt das Feld Tracks
         new("klassen","Klassen mit Gold","Klassen mit Gold","Klasse mit Gold"),  // ↳ Ergänzt das Feld Tracks
@@ -167,8 +167,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     static decimal Daily(string key,Report r)=>key switch{  // ↳ Daily liefert den passenden Fall für key
         "gewinn"=>r.Profit,"ernte"=>r.Log.Harvest.Values.Sum(),"absatz"=>r.Log.Sales.Values.Sum(),_=>r.Money};  // ↳ Für "gewinn" gilt r.Profit
     // Anlagen der Wertung Hofausbau und des Meisterbriefs: alle planbaren Bauten außer Weg, Zaun und Leuchte, seit dem
-    // 22.12.2026 auch Bienenstand (BP-052.01) und Offenstall (BP-052.02), die neben dem Baumenü geplant werden.
-    internal static bool Facility(string kind)=>kind is "stand" or "shed" or "pump" or "glass" or "apple" or "coop" or "kitchen" or "pond" or "terrace" or "hive" or Pasture.Kind;  // ↳ Elf Arten, jede zählt einmal.
+    // 22.12.2026 auch Bienenstand (BP-052.01), Offenstall (BP-052.02) und Räucherkammer (BP-047.13), die neben dem Baumenü geplant werden.
+    internal static bool Facility(string kind)=>kind is "stand" or "shed" or "pump" or "glass" or "apple" or "coop" or "kitchen" or "pond" or "terrace" or "hive" or Pasture.Kind or Smokery.Kind;  // ↳ Zwölf Arten, jede zählt einmal.
     internal static int YearOf(Farm f,int day)=>(day-1)/(4*f.Options.Length)+1;  // ↳ YearOf liefert (day-1)/(4*f.Options.Length)+1
 
     internal static decimal Measure(State s,string track){  // ↳ Definiert Measure mit Rückgabetyp decimal
