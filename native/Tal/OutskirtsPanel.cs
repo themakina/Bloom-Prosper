@@ -51,9 +51,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         bool lead=false;  // ↳ Nur der erste freie Ort bekommt die Hauptschaltfläche.
         for(int i=0;i<Outskirts.Places.Length;i++)RoamPlace(Outskirts.Places[i],330+i*148,ref lead);  // ↳ Talwald, dann Talbach.
         Hint(OutskirtsHint,Left,634,Span,Fade,15,20);  // ↳ Weg der Ware: Lager, Abnehmer und Hofküche.
-        LinkButton(Left,682,169,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, linke Hälfte.
+        // Links mehr Platz, damit der Pfeil vor „Wanderweg zeigen“ Raum hat; „Hofküche planen“ passt rechts mit Pfeil (BP-105.04).
+        LinkButton(Left,682,180,34,"Wanderweg zeigen",ShowTrail,size:15,control:"Wanderweg zeigen",advice:"Führt die Kamera zum Wegweiser am Grundstücksrand. Das Fenster bleibt offen.");  // ↳ Ort in der Welt, links mit Pfeil.
         var stove=S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Erste eigene Einkochküche oder null.
-        LinkButton(Left+178,682,169,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechte Hälfte.
+        LinkButton(Left+188,682,159,34,stove==null?"Hofküche planen":"Zur Hofküche",()=>WildKitchen(stove),size:15,control:"Wildküche",  // ↳ Weg zu den Gläsern aus den Funden (BP-093.02), rechts daneben bis zum Rand.
             advice:stove==null?"Für Gläser aus den Funden brauchst du eine Einkochküche. Startet die Bauplanung.":"Öffnet die Einkochküche auf der Seite Umland mit dem Glas dieser Jahreszeit.");  // ↳ Nennt das Ziel vor dem Klick.
     }  // ↳ Ende von OutskirtsPanel
     // Zwei Zeilen unter den Orten: wohin die Funde gehen. Die Probe misst den Umbruch.
