@@ -255,6 +255,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-stallpflege")){foreach(var frame in CoopGearChecks())yield return frame;yield break;}  // ↳ Prüft Futterautomat, Tanktränke, Einstreu und Brutnest im Hühnerstall einzeln
         if(OS.GetCmdlineUserArgs().Contains("--tal-weide")){foreach(var frame in PastureChecks())yield return frame;yield break;}  // ↳ Prüft Offenstall, Schafe, Ziegen und ihre Erzeugnisse einzeln (BP-052.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-einbauten")){foreach(var frame in FittingChecks())yield return frame;yield break;}  // ↳ Prüft Kistenregal und Traufrinne am Geräteschuppen einzeln (BP-021.32)
+        if(OS.GetCmdlineUserArgs().Contains("--tal-anlaesse")){foreach(var frame in OccasionChecks())yield return frame;yield break;}  // ↳ Kurzlauf der Anlässe unter den Anfragen (BP-065.30)
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.

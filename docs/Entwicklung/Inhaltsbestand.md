@@ -1,6 +1,6 @@
 # Wie viel Inhalt hat das Spiel?
 
-Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 22.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
+Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 22.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18) und den Anlässen der Anfragen (BP-065.30). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
 
 [Kurzfassung](#kurzfassung) · [Bestand je Bereich](#bestand-je-bereich) · [Reihenfolge](#in-welcher-reihenfolge-wird-aufgefüllt) · [Zählweise](#wie-wird-gezählt) · [Zurück zur Dokumentation](../README.md)
 
@@ -8,14 +8,13 @@ Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt,
 
 Das Spiel hat viele Systeme, aber in den meisten davon wenig Abwechslung. Wer ein Jahr gespielt hat, kennt im zweiten Jahr fast alle Sätze, Termine und Anlässe.
 
-- **Anfragen der Dorfbetriebe** · Vier Betriebe mit je einem festen Satz, der oft nicht zur Ware passt. Der Markt fragt mit „Am Markt fehlen noch Blumen für einen Strauß.“ auch nach Räucherfisch, Wollgarn und Eingemachtem. Das Café sucht „Zutaten für den nächsten Kuchen“ auch als Feldsalat oder Kartoffelsalat.
 - **Talbote** · Bis zu vier Zeilen am Tag aus Preis, Hofküche, Ernte und Wetter. Nachrichten aus dem Dorf gibt es nicht.
 - **Dorfkalender** · Vier feste Jahreszeitenfeste am Tag der Dorfschau und zwei wählbare Arten. Im zweiten Jahr kehren alle sechs wieder.
 - **Plaudern** · Ein Satz am Tag aus zehn Themen. Der Satz über die Nachbarn steht je Person fest.
 - **Bewerbungen** · Sechs feste Personen. Danach kommt niemand mehr.
 - **Dorfschau** · Viermal im Jahr dieselben sieben Klassen.
 
-Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sorten und 124 Waren, davon 46 aus der Hofküche.
+Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sorten und 124 Waren, davon 46 aus der Hofküche. Aufgefüllt sind die Anfragen der Dorfbetriebe: Statt eines festen Satzes je Betrieb, der oft nicht zur Ware passte, nennen sie seit BP-065.30 einen von 167 Anlässen nach Ware, Jahreszeit und Spieljahr.
 
 ## Bestand je Bereich
 
@@ -28,7 +27,7 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 | Freundschaften | Vier Haushalte mit je fünf Briefen, drei Geschichten und fünf Lieblingsgeschenken | Alle Briefe stehen bei Stufe 5. Mit täglichem Plaudern und zwei Lieblingsgeschenken je Woche ist das nach rund fünf Wochen je Person erreicht | [Freundschaft.psv](../../native/TalCore/Freundschaft.psv) |
 | Plaudern | Ein Satz am Tag aus zehn Themen: Wetter, Dorfschau, Einkauf, Saisonware, Blick auf den Hof, Nachbarn, Geschichte ab Stufe 3, Geburtstag, Fest und Vorstellung. Ab Stufe 2 kommt ein Tipp dazu | Ab der ersten Woche. Der Satz über die Nachbarn steht je Person fest | [Friendship.cs](../../native/TalCore/Friendship.cs) |
 | Geburtstage | Vier im Jahr | Jedes Jahr am selben Tag | [Freundschaft.psv](../../native/TalCore/Freundschaft.psv) |
-| Anfragen der Dorfbetriebe | Vier Betriebe mit je einem Satz. 116 von 124 Waren können gefragt sein, aber nur Ware, die der Hof gerade hat | Ab der zweiten Anfrage eines Betriebs, also nach vier bis sechs Tagen | [catalog.json](../../native/Core/catalog.json) · [Director.cs](../../native/Core/Director.cs) |
+| Anfragen der Dorfbetriebe | 167 Anlässe für Wiesencafé, Mühle, Gasthof und Markt nach Ware oder Schauklasse, Jahreszeit und Spieljahr. 116 von 124 Waren können gefragt sein, aber nur Ware, die der Hof gerade hat. Je Ware und Jahreszeit stehen im ersten Jahr 3 bis 7 Sätze zur Wahl, im zweiten 5 bis 11, ab dem dritten 8 bis 15 | Der häufigste Satz kommt im ersten Jahr bei knapp der Hälfte der Anfragen nach derselben Ware, ab dem dritten Jahr bei gut einem Viertel. Nach dem dritten Jahr kommen keine neuen Anlässe | [Anfragen.psv](../../native/TalCore/Anfragen.psv) · [Director.cs](../../native/Core/Director.cs) |
 | Lieferverträge | Dieselben vier Betriebe ohne eigene Texte | Mit der ersten Anfrage | [Deals.cs](../../native/TalCore/Deals.cs) |
 | Dorfkalender | Vier Jahreszeitenfeste am Tag der Dorfschau, Markttag und Wanderhändler | Wählbare Arten ab der ersten Jahreszeit, Feste ab dem zweiten Jahr | [VillageEvents.cs](../../native/TalCore/VillageEvents.cs) |
 | Wetterlagen | Trockenheit, Dauerregen, Spätfrost, Hitzewelle, Gewitterguss mit Hagel und Staunässe | Je nach Wetter, die Texte bleiben gleich | [Wirkungsketten](../../ARCHITECTURE.md) |
@@ -43,13 +42,11 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 
 Zuerst kommen die dünnsten Bereiche, die der Hof jede Woche erlebt. Neue Inhalte füllen vorhandene Systeme. Neue Mechaniken entstehen dabei nicht.
 
-1. **Anfragen der Dorfbetriebe** · Anlässe je Betrieb, Warengruppe und Jahreszeit. Weitere Anlässe kommen erst ab dem zweiten oder dritten Jahr.
+1. **Anfragen der Dorfbetriebe** · Erledigt mit BP-065.30: Anlässe je Betrieb, Ware oder Schauklasse und Jahreszeit, ab dem zweiten und dritten Jahr kommen neue dazu.
 2. **Talbote** · Nachrichten aus dem Dorf je Jahreszeit und Jahr.
-3. **Bewerbungen** · Weitere Personen, die über die Jahre ins Tal kommen.
-4. **Dorfschau** · Urteile der Jury je Klasse und Wertung.
-5. **Tierrassen** · Die vier Rassen aus dem Katalog im Stall.
+3. **Dorfschau** · Urteile der Jury je Klasse und Wertung.
 
-Für Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
+Für Bewerbungen und Personal, Tierrassen, Freundschaften, Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
 
 ## Wie wird gezählt?
 

@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Anlässe der Anfragen
+
+[Spielcode 626e49942f96](https://github.com/themakina/Bloom-Prosper/commit/626e49942f96db15092ebee49b2a3631535e2b17627df067bb6df4d1ad9696d2) · [Prüfstand d4a27169dd6e](https://github.com/themakina/Bloom-Prosper/commit/d4a27169dd6e1a31e4c1ccefb649eba081854b57e3cde673d297ac62436388a4) · [Vollständiger Prüflauf unter Linux](Tests31/Anlaesse-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Anlaesse-Linux.txt 'Anlässe der Anfragen (BP-065.30): 167 Sätze für Café, Mühle, Gasthof und Markt nach Ware, Jahreszeit und Spieljahr, gewichtete feste Wahl je Anfrage, Anzeige im Dorfhandel und im Talboten, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-065.30 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Das fünfte Jahr der Talgeschichte](#das-fünfte-jahr-der-talgeschichte). Er hat 1383 OK-Zeilen, zwei mehr als der Lauf davor mit 1381. Neu sind `OK ANLÄSSE DER ANFRAGEN` und `OK ANLÄSSE IM DORFHANDEL`. Die übrigen Proben bleiben grün.
+
+- **Tabelle und Wahl.** `OK ANLÄSSE DER ANFRAGEN` liest 167 Anlässe für Wiesencafé, Mühle, Gasthof und Markt. Jede Zeile kommt für mindestens eine Ware, Jahreszeit und ein Jahr in Frage. Jede gefragte Ware hat in jeder Jahreszeit und in fünf Jahren einen genauen Anlass für Ware oder Schauklasse, zwei allgemeine und ab dem zweiten Jahr einen Anlass des laufenden Jahres. Über drei Umläufe trifft die Wahl jeden Satz genau so oft wie sein Gewicht: genaue Sätze vierfach, allgemeine einfach, Sätze des laufenden Jahres doppelt.
+- **Erste Anfrage.** Dieselbe Probe liest den Anlass der ersten Anfrage der Mühle nach Radieschen. Der Spielstand bleibt bytegleich, kein Zufallszug wird verbraucht, nach dem Laden steht derselbe Satz. Eine Anfrage vom letzten Sommertag behält ihren Sommeranlass nach dem Wechsel in den Herbst. Im zweiten Jahr kommen die Anlässe des Mühlenladens zu denen des ersten Jahres.
+- **Bedienung.** `OK ANLÄSSE IM DORFHANDEL` öffnet die erste Anfrage der Mühle über den Dorfhandel und findet den Anlass unter der Anfrage. Im Talboten nennt der Verweis „Anfrage“ Betrieb und Anlass. Nach dem Laden steht derselbe Satz, alle 167 Anlässe passen in eine Zeile der Karte.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Fundstellen mit Beute in verlassenen Orten
 
 [Spielcode 34393cb0ff22](https://github.com/themakina/Bloom-Prosper/commit/34393cb0ff22ccef5860233836e39ac26a9a2cfe665f8ef0824b0d72744cf05d) · [Prüfstand dcc05153e867](https://github.com/themakina/Bloom-Prosper/commit/dcc05153e867bc8e7d3ea11686ce5c6a8a3d84dc40c3d50847d3dae94028e5f4) · [Vollständiger Prüflauf unter Linux](Tests31/Fundstellen-Vielfalt-Linux.txt)
