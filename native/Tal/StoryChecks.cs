@@ -96,6 +96,15 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         Must(view.Pleas.All(p=>p.Open&&Ui.HasAction("Überspringen "+p.Def.Title))&&Ui.Locked("Voriges Kapitel")&&Ui.Locked("Nächstes Kapitel")&&  // ↳ Drei offene Anliegen, Blättern gesperrt.
             Ui.HasAction("Alle Kapitel")&&Ui.HasAction("Talgeschichte anheften")&&Ui.HasAction("Hofchronik öffnen"),"Kapitel 1 im Fenster");  // ↳ Übersicht, Anheften und Chronik stehen offen.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das offene Kapitel.
+        // Das Kapitel ist höher als die Grundhöhe der Seitenfenster. Bei 1280 × 720 und 113 % Größe lag der Verweis „Alle Kapitel“
+        // über „Handel“ und „Land“ in der Werkzeugleiste. Jetzt rückt das Fenster zusammen und endet über der Leiste (BP-105.04).
+        var storyDesk=Desk;var storyWindow=GetWindow().Size;bool storyBorder=GetWindow().Borderless;var storyIssues=Ui.FaceIssues.ToHashSet();  // ↳ Einstellungen, Fenster und bisherige Befunde für den Rückweg merken.
+        foreach(int frame in UseFormat(new(1280,720)))yield return frame;  // ↳ Das kleinste geprüfte Format.
+        Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true};yield return 0;yield return 0;  // ↳ Größte Bedienelemente wie in der Formatprüfung.
+        Must(Panel=="story"&&Ui.StoryPage==1&&Ui.HasAction("Alle Kapitel"),"Kapitel 1 bei 1280 × 720");Ui.AuditFaces();  // ↳ Dasselbe Kapitel, die Regelprüfung meldet jede Überlagerung.
+        var storyCovered=Ui.FaceIssues.Except(storyIssues).ToArray();  // ↳ Nur neue Befunde dieser Probe zählen.
+        Desk=storyDesk;GetWindow().Borderless=storyBorder;GetWindow().Size=storyWindow;for(int i=0;i<4;i++)yield return 0;  // ↳ Einstellungen, Rahmen und Fenstergröße wie vor der Probe.
+        Must(storyCovered.Length==0,"Kapitel über der Werkzeugleiste · "+string.Join(" / ",storyCovered));  // ↳ Ohne Zusammenrücken überdeckt „Alle Kapitel“ die Leiste.
 
         // Blättern zur Übersicht und zurück ändert nur das Fenster.
         var seen=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Blättern.
@@ -230,7 +239,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         GD.Print($"OK TALGESCHICHTE FENSTER · {StoryCatalogue.Chapters.Count} Kapitel und {StoryCatalogue.Pleas} Anliegen passen in Fenster und Karte, Briefe in höchstens {letters} Zeilen · "+  // ↳ Meldet das Ergebnis.
             "Hofchronik, Hofpost, Vorhabenauswahl und Hofsuche führen hinein · Brief am Morgen nach dem laufenden Hof mit angeheftetem Vorhaben · Überspringen und Aufnehmen ohne Buchung · "+  // ↳ Wege und Handlungen.
             "Zeigen führt zu Verkauf, Ernte, Dorfanfragen und Dorfschau · "+  // ↳ Die geprüften Wege der Anliegen.
-            $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Ablauf und geprüfte Flächen.
+            $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · {regions} Bedienflächen ohne Überlagerung · Kapitel bei 1280 × 720 und 113 % über der Werkzeugleiste · Ansehen ohne Wirkung");  // ↳ Ablauf und geprüfte Flächen.
         GD.Print($"OK MEISTERBRIEF FENSTER · Seite mit drei Fristen und sechs Bedingungen, alle Texte auch an den Schwellen und mit großen Beträgen ungekürzt · "+  // ↳ Eigener Beleg für BP-094.15.
             "Ankündigung am ersten Morgen auf der Hofpostkarte mit den Punkten von heute · Hofpost und Übersicht führen zur Seite · Wahl der Frist ohne Buchung · "+  // ↳ Wege und Handlungen.
             "Zeigen führt zu Kapitel, Dorfschau, Verkauf und fehlender Anlage · Ansehen ohne Wirkung");  // ↳ Wege der Bedingungen.

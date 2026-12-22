@@ -422,7 +422,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     }  // ↳ Ende von Pages
                     Open("");yield return 0;  // ↳ Ruft Open auf.
                 }  // ↳ Ende von Schleife über new[]{"Gießen","Saatgut"…
-                foreach(var menu in new[]{"supply","jobs","inbox","station","find","camera","zones","terrain","waterplan"}){  // ↳ Verarbeitet jedes menu aus new[]{"supply","jobs","inbox","station"…
+                foreach(var menu in new[]{"supply","jobs","inbox","station","find","camera","zones","terrain","waterplan","story","retreat"}){  // ↳ Seitenfenster aus dem Menü, auch die hohe Talgeschichte und der Sitzplatz mit „Entwurf verwerfen“ ganz unten.
                     StartMenu(menu);foreach(int frame in Look())yield return frame;  // ↳ Ruft StartMenu mit menu auf
                     foreach(int frame in Pages())yield return frame;  // ↳ Verarbeitet jedes frame aus Pages()
                     Open("");yield return 0;  // ↳ Ruft Open mit "" auf
