@@ -40,7 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             PixelEdges(FieldBrush.FineDisc(c,App.FineRadius),App.Removing?Coral:Milk,true);  // ↳ Die Spitze entspricht genau der nächsten Änderung, auch am Kartenrand.
     }  // ↳ Ende von FineMarks.
     int lawnShown=-1;List<System.Numerics.Vector2[]> lawnLoops=[],sparedLoops=[];  // ↳ Umrisse der Mähspur, nur bei einer neuen Vorschau neu berechnet.
-    void LawnMarks(){  // ↳ Zeigt die runde Mähspur als glatte Linie statt als Meterquadrate (BP-046.03).
+    void LawnMarks(){  // ↳ Zeigt die runde Wiesenspur als glatte Linie statt als Meterquadrate (BP-046.03, BP-035.05).
         if(lawnShown!=App.LawnRevision){  // ↳ Die Vorschau hat sich geändert.
             lawnShown=App.LawnRevision;var spared=App.Spared.ToHashSet();  // ↳ Meter, die der Blühsaum stehen lässt.
             lawnLoops=FieldBrush.Outline(App.LawnPreview.ToList());  // ↳ Die ganze gemalte Spur auf der eigenen Wiese.
@@ -66,19 +66,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     {  // ↳ Beginn von SketchMarks
         if(App.InkBed){InkMarks();return;}  // ↳ Verwendet die Zentimeterkontur ohne überlagerte Feldgrenzen.
         if(App.FineBed){FineMarks();return;}  // ↳ Das Zehn-Zentimeter-Raster behält seine Pixelränder.
-        if(App.FineLawn){LawnMarks();return;}  // ↳ Die runde Mähspur zeigt ihren glatten Umriss.
+        if(App.FineLawn){LawnMarks();return;}  // ↳ Mähen, Abtragen und Ansaat zeigen denselben glatten Umriss ohne Meterquadrate.
         if(App.RoundBrush&&App.Hover is Cell centre&&!Covered(GetLocalMousePosition()))  // ↳ Zeigt die Meterbreite nur über freier Wiese.
-            BrushRing(centre.X+.5f,centre.Z+.5f,App.BrushRadius+.5f,.22f);  // ↳ Der Meterpinsel und das Mähen behalten ihre bisherige Spitze.
-        if(App.Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn App.Tool=="mowbrush"
-            foreach(var p in App.Spared)Boundary(p.X,p.Z,1,1,Ochre,.18f,1.3f);  // ↳ Steuert die Schleife mit var p in…
-            var grass=App.RoadPreview.ToHashSet();  // ↳ Ermittelt grass für SketchMarks.
-            foreach(var p in grass){  // ↳ Steuert die Schleife mit var p in grass)
-                int edges=(grass.Contains(p.Offset(0,-1))?0:1)|(grass.Contains(p.Offset(1,0))?0:2)|  // ↳ Setzt edges auf (grass.Contains(p.Offset(0,-1))?0:…
-                    (grass.Contains(p.Offset(0,1))?0:4)|(grass.Contains(p.Offset(-1,0))?0:8);  // ↳ Blendet auch die gemeinsamen Süd- und Westkanten aus.
-                Boundary(p.X,p.Z,1,1,App.RoadOK?Mint:Coral,.34f,1.8f,edges:edges);  // ↳ Ruft Boundary auf.
-            }  // ↳ Ende von SketchMarks
-            return;  // ↳ Beendet den Aufruf
-        }  // ↳ Ende von Bedingung App.Tool=="mowbrush"
+            BrushRing(centre.X+.5f,centre.Z+.5f,App.BrushRadius+.5f,.22f);  // ↳ Der Beetpinsel im Meterraster behält seine Spitze.
         if(App.Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn App.Tool=="hoe"
             if(App.BedPreview is not {} beds)return;  // ↳ Beendet den Aufruf, falls App.BedPreview is not {} beds
             if(beds.Painted is {} fields){  // ↳ Prüft die Bedingung (beds.Painted is {} fields)

@@ -37,6 +37,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result InspectSward(IEnumerable<Cell> cells,string mode,out List<Cell> marked)=>TendSward(cells,mode,false,out marked);  // ↳ Vorschau ohne Änderung am Hof.
     public Result TendSward(IEnumerable<Cell> cells,string mode)=>TendSward(cells,mode,true,out _);  // ↳ Führt Abtragen oder Ansaat nach erneuter Prüfung aus.
 
+    // Der runde Wiesenpinsel malt in Zehntelmetern. Narbe und Saat liegen je ganzem Meter, ein Meter zählt, wenn die Spur ihn
+    // mindestens zur Hälfte deckt. Fläche und Preis nennen genau diese Meter (BP-035.05, BP-046.03).
+    public Result InspectSwardStroke(IEnumerable<Cell> pixels,string mode,out List<Cell> marked)=>SwardStroke(pixels,mode,false,out marked);  // ↳ Vorschau ohne Änderung am Hof.
+    public Result TendSwardStroke(IEnumerable<Cell> pixels,string mode)=>SwardStroke(pixels,mode,true,out _);  // ↳ Prüft die Spur vor dem Auftrag erneut.
+    Result SwardStroke(IEnumerable<Cell> pixels,string mode,bool apply,out List<Cell> marked){  // ↳ Rechnet die runde Spur in ganze Meter um.
+        marked=[];  // ↳ Ohne gültige Spur bleibt die Vorschau leer.
+        if(!PixelShares(pixels,out var shares))return No(TooLarge);  // ↳ Dieselbe Grenze wie beim Mähen.
+        var metres=shares.Where(s=>s.Value>=FieldBrush.MinFinePixels).Select(s=>s.Key).OrderBy(c=>c.Z).ThenBy(c=>c.X).ToList();  // ↳ Mehrheitsregel, in fester Reihenfolge unabhängig von der Malrichtung.
+        if(metres.Count==0&&shares.Count>0)return No("Die Spur deckt keinen Meter zur Hälfte. Male breiter oder wähle eine größere Spitze.");  // ↳ Ein schmaler Strich auf einer Meterkante ändert nichts.
+        return TendSward(metres,mode,apply,out marked);  // ↳ Dieselbe Prüfung, Buchung und Meldung wie bisher.
+    }  // ↳ Ende der runden Spur.
+
     // "strip" trägt die Narbe ab, ein Mischungsschlüssel sät auf kahle Stellen und Lücken nach.
     Result TendSward(IEnumerable<Cell> cells,string mode,bool apply,out List<Cell> marked){  // ↳ Vorschau und Ausführung nutzen dieselbe Auswahl.
         marked=[];  // ↳ Beginnt ohne markierte Meter.

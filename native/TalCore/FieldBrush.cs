@@ -42,7 +42,7 @@ public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außen
     public static bool FineInside(Cell pixel)=>Metre(pixel).Inside;  // ↳ Hält den feinen Pinsel auf derselben Karte wie die übrigen Werkzeuge.
     // Der runde Mähpinsel (BP-046.03) trifft Zehntelmeter statt ganzer Wiesenmeter. Sein Durchmesser bleibt
     // bei 1, 3, 5, 7 oder 9 m, die Fläche ergibt sich aus den tatsächlich überstrichenen Pixeln.
-    public const int LawnLimit=FineScale*FineScale*1024;  // ↳ Ein Mähentwurf fasst höchstens 1.024 m² in Zehntelmetern.
+    public const int LawnLimit=FineScale*FineScale*1024;  // ↳ Ein Entwurf des runden Wiesenpinsels fasst höchstens 1.024 m² in Zehntelmetern.
     public static int LawnReach(int radius)=>(2*radius+1)*FineScale/2;  // ↳ Halber Durchmesser in Pixeln: 5 Pixel für Ø 1 m bis 45 Pixel für Ø 9 m.
     public static IEnumerable<Cell> LawnTrail(Cell a,Cell b,int radius)  // ↳ Liefert alle Pixel, deren Mitte höchstens einen Pinselradius von der Strecke a–b entfernt liegt.
     {  // ↳ Beginn der runden Mähspur.

@@ -187,7 +187,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 SwitchButton(623,700,95,43,"Radierer",App.ToggleEraser,App.Eraser,dark:true,size:15,advice:"Alternativ Umschalt beim Ziehen halten.");  // ↳ Zeigt „Radierer“ mit der zugehörigen Bedienaktion.
                 Button(724,700,40,43,"−",()=>App.SetBrush(App.BrushRadius-1),blocked:App.BrushRadius>0?null:"Feinste Spitze erreicht.",dark:true,control:"Pinsel kleiner");  // ↳ Zeigt „−“ mit der zugehörigen Bedienaktion.
                 Button(770,700,40,43,"+",()=>App.SetBrush(App.BrushRadius+1),blocked:App.BrushRadius<FieldBrush.Limit?null:"Größte Spitze erreicht.",dark:true,control:"Pinsel größer");  // ↳ Zeigt „+“ mit der zugehörigen Bedienaktion.
-                T($"Ø {2*App.BrushRadius+1} m · "+(App.FineLawn?Valley.MownArea(App.LawnPixels):$"{App.RoadPreview.Count} m²"),815,710,179,16,Milk,true);  // ↳ Beim Mähen die tatsächlich überstrichene Fläche auf Hundertstel genau, sonst ganze Meter.
+                T($"Ø {2*App.BrushRadius+1} m · "+(App.FineLawn&&App.TurfMode==""?Valley.MownArea(App.LawnPixels):$"{App.RoadPreview.Count} m²"),815,710,179,16,Milk,true);  // ↳ Beim Mähen die tatsächlich überstrichene Fläche auf Hundertstel genau, beim Abtragen und Säen die ganzen Meter, die sich ändern.
                 T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
                 Card(416,563,753,56,Pine,14);  // ↳ Wahl der Arbeit auf der Wiese, BP-035.05.

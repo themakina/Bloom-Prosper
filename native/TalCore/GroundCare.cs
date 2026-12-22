@@ -156,14 +156,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         =>StrokePlan(pixels,margin,true,out _,out _,out _);  // ↳ Prüft die Spur vor dem Auftrag erneut.
     public Result InspectStroke(IEnumerable<Cell> pixels,bool margin,out List<Cell> cut,out List<Cell> spared,out int covered)  // ↳ Vorschau der runden Spur ohne Änderung am Hof.
         =>StrokePlan(pixels,margin,false,out cut,out spared,out covered);  // ↳ covered zählt die gemähten Zehntelmeter, 100 ergeben einen Quadratmeter.
+    internal const string TooLarge="Höchstens 1.024 m² pro Entwurf. Teile die Fläche auf.";  // ↳ Gemeinsame Grenze aller runden Wiesenspuren.
+    // Zählt die Zehntelmeter einer Spur je Wiesenmeter, jedes Pixel einmal, auch wenn sich Striche kreuzen. false bei mehr als 1.024 m².
+    internal static bool PixelShares(IEnumerable<Cell> pixels,out Dictionary<Cell,int> shares){  // ↳ Mähen, Abtragen und Ansaat teilen dieselbe Zählung (BP-046.03, BP-035.05).
+        shares=[];HashSet<Cell> seen=[];  // ↳ Höchstens 100 Pixel je Meter.
+        foreach(var p in pixels){  // ↳ Liest die gesamte Spur.
+            if(!FieldBrush.FineInside(p)||!seen.Add(p))continue;  // ↳ Punkte außerhalb der Karte und doppelte Pixel zählen nicht.
+            if(seen.Count>FieldBrush.LawnLimit)return false;  // ↳ Bricht vor dem Zählen einer übergroßen Spur ab.
+            var metre=FieldBrush.Metre(p);shares[metre]=shares.GetValueOrDefault(metre)+1;  // ↳ Ordnet das Pixel seinem Wiesenmeter zu.
+        }  // ↳ Ende der Spur.
+        return true;  // ↳ Die Spur passt in einen Entwurf.
+    }  // ↳ Ende der Zählung.
     Result StrokePlan(IEnumerable<Cell> pixels,bool margin,bool apply,out List<Cell> cut,out List<Cell> spared,out int covered){  // ↳ Fasst die Pixel je Wiesenmeter zusammen.
         cut=[];spared=[];covered=0;  // ↳ Ohne gültige Spur bleibt die Vorschau leer.
-        Dictionary<Cell,int> shares=[];HashSet<Cell> seen=[];  // ↳ Zählt jedes Pixel einmal, auch wenn sich Striche kreuzen.
-        foreach(var p in pixels){  // ↳ Liest die gesamte Spur.
-            if(!seen.Add(p)||!FieldBrush.FineInside(p))continue;  // ↳ Doppelte Pixel und Punkte außerhalb der Karte zählen nicht.
-            if(seen.Count>FieldBrush.LawnLimit)return No("Höchstens 1.024 m² pro Mähentwurf. Teile die Fläche auf.");  // ↳ Begrenzt Speicher und Prüfaufwand eines Entwurfs.
-            var metre=FieldBrush.Metre(p);shares[metre]=shares.GetValueOrDefault(metre)+1;  // ↳ Höchstens 100 Pixel je Meter.
-        }  // ↳ Ende der Spur.
+        if(!PixelShares(pixels,out var shares))return No(TooLarge);  // ↳ Begrenzt Speicher und Prüfaufwand eines Entwurfs.
         var order=shares.Keys.OrderBy(c=>c.Z).ThenBy(c=>c.X).ToArray();  // ↳ Dieselbe Spur ergibt unabhängig von der Malrichtung dieselben Halte.
         var result=BrushPlan(order,margin,apply,out cut,out spared,shares);  // ↳ Beetsaum, hohes Gras und Erreichbarkeit gelten wie beim Meterpinsel.
         covered=cut.Sum(c=>shares[c]);  // ↳ Nur die tatsächlich gemähten Teile zählen, nicht der Blühsaum.
