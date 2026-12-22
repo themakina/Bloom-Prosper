@@ -140,6 +140,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         Check(paid==Outskirts.Ticket&&fish<=Outskirts.DailyFish,"Tageskarte und Fanggrenze");  // ↳ Drei Fische höchstens.
         v=Reload(v);  // ↳ Spielstand nach zwei Gängen.
         Check(v.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&v.S.Outskirts!.Trips==2,"Tageskarte im Haushaltsbuch");  // ↳ Laufender Aufwand.
+        Check(fish>0&&v.HonourTracks().Single(t=>t.Track.Key=="fisch").Value==fish,$"Bachfische in der Wertung Fischerei · {fish}");  // ↳ Forelle und Barsch zählen wie Karpfen und Schleie.
 
         // Verkauf auf einer Kopie: Bärlauch und Fang gehen über den gewohnten Weg zum Dorfmarkt, die Kasse wächst um den
         // Handelspreis, die Chargen nehmen genau um die verkaufte Menge ab.
@@ -218,7 +219,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         Check(ValleyStore.Decode(ValleyStore.Encode(valid)).Player.Jobs.Count==1,"Gültiger Streifzug lädt");  // ↳ Die Gegenprobe prüft nur die Fehler.
 
         Console.WriteLine($"OK UMLAND · 6 Waren mit Wochennachfrage, Käufern und eigener Frist · Wanderweg am Südrand {rim.X}/{rim.Z} · Talwald {herbs} × Bärlauch mit Speichern unterwegs, ein Gang je Ort und Tag · "+  // ↳ Meldet das Ergebnis.
-            $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
+            $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch und in der Wertung Fischerei · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
             $"volles Lager, Dämmerung, laufende Arbeit und erschöpfter Vorrat gesperrt · {refused} Aufträge während der Streifzüge abgewiesen, Spielstand speicherbar · "+  // ↳ Einzelbesuch wie am Teich.
             $"älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
         Console.WriteLine($"OK WILDKÜCHE · {string.Join(", ",jars)} aus den Funden der vier Jahreszeiten in der eigenen Hofküche angesetzt, abgeholt und am Dorfmarkt verkauft · "+  // ↳ Meldet die Wildküche (BP-093.02).

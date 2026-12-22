@@ -104,7 +104,7 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
     internal static decimal Value(State s,PleaDef d){  // ↳ Liest den aktuellen Wert eines Maßes.
         var f=s.Farm;var c=s.Chronicle;  // ↳ Hof und Chronik.
         return d.Measure switch{  // ↳ Wählt die Messgröße.
-            "geerntet"=>f.Collection.Where(e=>!Fishery.IsFish(e.Key)).Sum(e=>(decimal)e.Value),  // ↳ Alle je geernteten Stück aus Beeten und Bäumen, ohne Fische und Eier.
+            "geerntet"=>f.Collection.Where(e=>!Fishery.IsFish(e.Key)).Sum(e=>(decimal)e.Value),  // ↳ Alle Stück der Hofsammlung aus Beet, Baum, Stall, Bienenstand, Offenstall, Wiese und Umland, ohne Teichfische.
             "verkauft"=>Chronicle.Measure(s,"absatz"),  // ↳ Verkaufte Stück auf allen Wegen.
             "umsatz"=>Chronicle.Measure(s,"umsatz"),  // ↳ Warenumsatz in Euro.
             "anfragen"=>Chronicle.Measure(s,"auftrag"),  // ↳ Erfüllte Dorfanfragen.

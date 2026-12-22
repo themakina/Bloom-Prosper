@@ -24,19 +24,24 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
     public const int Ceiling=999_999,Percent=2,Knack=15,CareJoy=8,CalmJoy=12;  // ↳ Obergrenze je Fach, Tempo je Stufe und die Werte der Kniffe.
     public static readonly SkillField[] Fields=[  // ↳ Die vier Fächer in fester Reihenfolge.
         new("garten","Gärtnern","im Beet und im Garten"),  // ↳ Hacken, Säen, Gießen, Jäten, Düngen, Ernten, Saatgut und Kompost.
-        new("tiere","Tierhaltung","im Stall und am Teich"),  // ↳ Hühner versorgen und pflegen, Eier sammeln, Teich und Fische.
-        new("kueche","Küche","in der Hofküche"),  // ↳ Einkochen und Gläser abholen.
+        new("tiere","Tierhaltung","mit den Tieren"),  // ↳ Hühner, Schafe und Ziegen versorgen und pflegen, Eier, Wolle und Milch, Teich und Fische, Bienen, Honig und Kerzen. Kurz genug für zwei Zeilen der Meldekarte.
+        new("kueche","Küche","in der Hofküche"),  // ↳ Einkochen, Gläser abholen, Frischkäse und Joghurt.
         new("handel","Handel","bei Verkauf und Transport")];  // ↳ Verkaufen, Dorfrunde, Ware laden, liefern und einlagern.
     public static readonly int[] Need=[0,25,90,220,450,900];  // ↳ Erfahrung, ab der die Stufen 0 bis 5 gelten.
     public static readonly string[] Titles=["am Anfang","angelernt","geübt","erfahren","Fachkraft","meisterlich"];  // ↳ Ab Stufe 1 dieselben Wörter wie bei den Qualifikationen des Personals.
-    // Nur echte Arbeit zählt. Gehen, Wasser holen, Pausen, Essen, Bauen und Käufe bringen keine Erfahrung.
+    // Nur echte Arbeit zählt. Gehen, Wasser holen, Pausen, Essen, Bauen und Käufe bringen keine Erfahrung. Tiere und
+    // Völker einsetzen, abgeben und Heu kaufen sind Käufe und Übergaben. Verarbeitung zählt in der Küche, wenn Lebensmittel
+    // entstehen, sonst im Fach des Rohstoffs, wie das Straußbinden im Gärtnern.
     public static SkillField? FieldOf(string tool)=>tool switch{  // ↳ Ordnet einen abgeschlossenen Handgriff genau einem Fach zu.
         "hoe" or "sow" or "water" or "weed" or "feed" or "harvest" or "pick" or "plant" or "roots" or "uproot" or "mow" or "prune" or "nurse"  // ↳ Beetarbeit und Obstbäume.
             or "gather_fallen" or "sort_fallen"  // ↳ Fallobst unter dem Baum auflesen und am Haus sichten gehört zur Obsternte (BP-034.13).
-            or "save_seed" or "cross" or "blend" or "sift" or "tie"=>Fields[0],  // ↳ Saatgut, Kreuzung, Kompost und Strauß binden zählen zum Gärtnern.
+            or "save_seed" or "cross" or "blend" or "sift" or "tie"  // ↳ Saatgut, Kreuzung, Kompost und Strauß binden zählen zum Gärtnern.
+            or "pas_compost"=>Fields[0],  // ↳ Reifen Mist zu Kompost umsetzen zählt wie Kompost ansetzen und sieben.
         "hen_feed" or "hen_water" or "hen_care" or "hen_collect" or "hen_breed"  // ↳ Hühner versorgen, pflegen, Eier sammeln und brüten lassen.
-            or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed" or "fish_probe" or "fish_skim"=>Fields[1],  // ↳ Teich anlegen, angeln, besetzen, pflegen, zufüttern, Wasser messen und Laub abschöpfen.
-        "cook" or "jar"=>Fields[2],  // ↳ Einkochen und fertige Gläser abholen.
+            or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed" or "fish_probe" or "fish_skim"  // ↳ Teich anlegen, angeln, besetzen, pflegen, zufüttern, Wasser messen und Laub abschöpfen.
+            or "pas_water" or "pas_care" or "pas_muck" or "pas_shear" or "pas_milk" or "pas_sort" or "pas_spin"  // ↳ Weidetiere tränken, pflegen, ausmisten, scheren, melken, Heu sichten und die eigene Wolle spinnen (BP-052.02, 054.01).
+            or "bee_check" or "bee_harvest" or "bee_feed" or "bee_candle"=>Fields[1],  // ↳ Bienen durchsehen, Honig ernten, füttern und Kerzen aus dem eigenen Wachs ziehen (BP-052.01).
+        "cook" or "jar" or "pas_cheese" or "pas_yogurt"=>Fields[2],  // ↳ Einkochen, fertige Gläser abholen, Frischkäse und Joghurt aus der eigenen Milch.
         "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport eigener Ware. Verladen und Entladen von Einkäufen zählt wie jeder Kauf nicht.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
         _=>null};  // ↳ Alle übrigen Handgriffe zählen nicht.

@@ -58,8 +58,10 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Check(v.F.Money==322&&h.Bees==Apiary.StartBees&&h.Stores==Apiary.StartStores&&h.Honey==0&&h.Since==v.F.Day&&a.Bought==1,"Volk eingesetzt");  // ↳ 120 € für Ableger mit Futter.
         Check(v.PreviewBees(id,"bee_buy").Problem=="In der Beute lebt bereits ein Volk."&&!v.Dismantle(id).Ok,"Ein Volk je Beute und Bestandsschutz");  // ↳ Kein zweiter Kauf, kein Abriss mit Volk.
         Check(v.PreviewBees(id,"bee_harvest").Problem=="Erst ab 1 kg im Honigraum ernten.","Noch kein Honig");  // ↳ Der Honigraum ist leer.
+        int animals=v.SkillPoints("tiere");  // ↳ Tierhaltung nach dem Kauf: Einsetzen ist ein Kauf und zählt nicht (BP-056.08).
         Work(v,id,"bee_check");  // ↳ Erste Durchsicht.
         Check(h.Checked==v.F.Day&&v.PreviewBees(id,"bee_check").Problem=="Heute schon durchgesehen.","Durchsicht einmal am Tag");  // ↳ Die Durchsicht ist vermerkt.
+        Check(animals==0&&v.SkillPoints("tiere")==1,$"Durchsicht zählt zur Tierhaltung, das Einsetzen nicht · {animals} → {v.SkillPoints("tiere")}");  // ↳ Eigene Arbeit am Bienenstand bringt Erfahrung.
         v.F.Money=4.49m;Check(v.PreviewBees(id,"bee_feed").Problem=="Es fehlen 0,01 €.","Futter ohne Geld");  // ↳ Die Kasse trägt die Gabe nicht.
         v.F.Money=322;v.F.Minutes=1438;  // ↳ Zwei Minuten vor Mitternacht.
         Check(v.PreviewBees(id,"bee_feed").Ok&&v.Beekeeping(id,"bee_feed").Message=="Mit dem Weg zum Bienenstand reicht die Zeit heute nicht mehr."&&v.Player.Jobs.Count==0,"Weg vor Mitternacht");  // ↳ Weg und Arbeit zählen beim Vormerken.

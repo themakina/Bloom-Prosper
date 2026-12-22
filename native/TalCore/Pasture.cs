@@ -310,6 +310,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         bool fill=tool=="pas_water"&&h!=null&&S.Water.Can<Math.Min(h.Missing,S.Water.LitresPerCan)&&S.Water.Well>0;  // ↳ Vorher die Kanne am Brunnen füllen.
         if(fill)amount=(int)Math.Min(h!.Missing,Math.Min(S.Water.LitresPerCan,S.Water.Can+S.Water.Well));  // ↳ Menge nach dem Füllen.
         string problem=HerdProblem(order,h,cost,n,amount,true,fill);  // ↳ Grund gegen die Arbeit oder leer.
+        if(problem==""&&tool=="pas_water"&&StaffCanBlock is {} can)problem=can;  // ↳ Die eine Gießkanne ist beim Personal: dieselbe Sperre wie an der Hühnertränke, sonst wäre der Stand nicht speicherbar.
         if(problem==""&&Player.Jobs.Count!=0)problem="Erst die laufende Arbeit abschließen.";  // ↳ Stall und Landhaus werden allein besucht.
         if(problem==""&&F.Minutes+Length(order)*ClockRate>=1440)problem="Zu wenig Zeit vor Mitternacht.";  // ↳ Die Arbeit endet vor dem Tageswechsel.
         return new(order,cost,n,q,amount,problem);  // ↳ Vorschau für Fenster und Handgriffe.

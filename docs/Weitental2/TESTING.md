@@ -1,5 +1,53 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Spiellogik beim Durchspielen mit Weidetränke, Erfahrung, Hofausbau und Fischerei
+
+[Spielcode 09eab72bce0b](https://github.com/themakina/Bloom-Prosper/commit/09eab72bce0baa6f48d719a83011e874452138845823d2a067d33d84d7f03019) · [Prüfstand 3a4440bc618f](https://github.com/themakina/Bloom-Prosper/commit/3a4440bc618f48620aee6c4ac321a4f9a1a196ffe99ddc596b496e60ab6deadc) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spiellogik-Linux.txt 'Spiellogik beim Durchspielen: Die Weidetränke hält die Gießkanne wie Herd und Komposter, Arbeiten an Offenstall und Bienenstand zählen als Erfahrung, Bienenstand und Offenstall im Hofausbau, Fische aus dem Talbach in der Fischerei, Dauerlauf mit eigenen Griffen für Weidetiere, Umland, Handelssorten, Wiese und Dorf, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf umfasst den Spielkern, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Er hat 1354 OK-Zeilen, eine mehr als die [Sammellandung 12 mit Bodenarten aus dem Weltmenü und Speicherprobe im Dauerlauf](#sammellandung-12-mit-bodenarten-aus-dem-weltmenü-und-speicherprobe-im-dauerlauf) mit 1353. Neu ist `OK Weidetiere · Gießkanne beim Personal`. `OK FERTIGKEITEN`, `OK UMLAND`, `OK Meldungen und Zeitpunkt` der Hofchronik und `OK DAUERLAUF` prüfen und nennen mehr. Windows und die persönliche Abnahme stehen aus.
+
+### Jüngere Systeme im Dauerlauf
+
+Der [Dauerlauf](#speicherprobe-nach-den-zufallsgriffen-und-weltmarkt-im-dauerlauf) spielte Weidetiere, Streifzüge, Handelssorten, den runden Wiesenpinsel und das Dorf bisher nicht selbst. Eigene Griffe in `native/TalTests/LogicYoung.cs` bauen nach dem Bienenstand einen Offenstall, kaufen Schafe, Ziegen und Heu, füllen die Tränke, pflegen, misten, scheren, melken, sortieren verdorbenes Heu aus, bringen Mist zu Kompost, spinnen Wolle und machen Frischkäse und Joghurt. Sie gehen in Talwald und Talbach, kaufen Handelssorten und holen sie selbst ab, mähen, tragen ab und säen Rasen mit dem Pinsel, besuchen Nachbarn mit Gespräch und Geschenk, beliefern Dorfanfragen und wählen je Hof eine Frist für den Meisterbrief. Jeder Griff fragt zuerst die Vorschau. Lehnt der Befehl danach ab, ist das ein Befund P2, ändert eine Ablehnung den Hof, ein Befund P1. Ablehnungen, die nur der Befehl prüft, etwa der Weg spät am Abend, zählen getrennt. Speicherstände entstehen auch mitten im Streifzug und mitten in der Arbeit am Offenstall und auf der Wiese.
+
+### Weidetränke und Gießkanne
+
+**Befund P0 (BP-052.02).** Auf vier von 13 Höfen ließ sich der Hof zwischen Tag 94 und Tag 159 nicht mehr speichern. Die Hofperson hatte die Gießkanne für die Weidetränke gefüllt, danach nahm eine Gießschicht des Personals dieselbe Kanne. Die Ladeprüfung lässt die Kanne nur einer Seite. Jetzt hält der Gang zur Tränke die Kanne wie der Gang an Herd und Komposter, und die Schicht wartet. Hält das Personal die Kanne, nennt das Fenster des Offenstalls den Grund wie an der Hühnertränke, und die Tränke wartet. Ältere Spielstände mit beiden Belegungen laden ohne den Tränkengang. `OK Weidetiere · Gießkanne beim Personal` prüft alle drei Wege und scheitert ohne die Korrektur an „Tränke wartet auf die Kanne“.
+
+### Erfahrung an Offenstall und Bienenstand
+
+**Befund (BP-056.08).** Die Arbeit am Offenstall und am Bienenstand brachte keine Erfahrung, obwohl die Spieltipps jede selbst erledigte Arbeit dazu zählen. Tränken, Pflegen, Ausmisten, Scheren, Melken, Heu aussortieren, Spinnen, Durchsicht, Honigernte, Füttern und Kerzenziehen zählen jetzt zur **Tierhaltung**, Frischkäse und Joghurt zur **Küche** und Kompost vom Misthaufen zum **Gärtnern**. Käufe, Abgaben und Streifzüge zählen nicht. `OK FERTIGKEITEN` zählt 57 Handgriffe, die Proben der Imkerei und der Weidetiere prüfen die Punkte. Die Meldekarte nennt das Fach als „Arbeit mit den Tieren“. Ohne die Korrektur scheitern die Proben an „Zählende Handgriffe“ und „Durchsicht zählt zur Tierhaltung“.
+
+### Bienenstand und Offenstall im Hofausbau
+
+**Befund (BP-094.01, BP-094.15).** Die Wertung **Hofausbau** der Hofchronik und der Teil Anlagen im Meisterbrief kannten neun Bauarten. Bienenstand und Offenstall kamen später ins Spiel und zählten nicht mit. Jetzt zählen elf Bauarten, die Grenze der Wertung steigt auf 11. Die Probe baut beide Anlagen, zählt zwei, prüft Meisterbrief und Laden. Ohne die Korrektur scheitert die Hofchronik an „Anlagen“.
+
+### Fische aus dem Talbach in der Fischerei
+
+**Befund (BP-093.01).** Forellen und Barsche aus dem Talbach zählten nicht für die Wertung **Fischerei**. Jetzt zählen sie wie Karpfen und Schleien aus Teich und Dorfsee, auch für Anliegen der Talgeschichte, die Fische verlangen. Ohne die Korrektur scheitert `OK UMLAND` an „Bachfische in der Wertung Fischerei“.
+
+### Messung mit den neuen Griffen
+
+Mit den Korrekturen blieben 16 Höfe über zusammen 64 Spieljahre mit vier bis zwölf Zufallsgriffen je Tag ohne Befund der Klassen P0 bis P2. Dabei entstanden 4.128 Speicherstände, davon 168 mitten im Streifzug und 272 mitten in der Arbeit am Offenstall, und 2.177 Speicherproben nach den Zufallsgriffen. Die Höfe kauften 9 bis 66 Weidetiere, machten 33 bis 102 Streifzüge und kauften 1 bis 22 Handelssorten. Tiere sterben im Lauf häufig und werden nachgekauft. Die Griffe füllen die Tränke höchstens einmal am Tag und kaufen Heu nur mit Rücklage, eine Probe mit voller täglicher Versorgung über ein Jahr fehlt.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --weidetiere
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --fertigkeiten
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --chronicle
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --umland
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 4 202 4 4
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 5 505 3 6
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 6 909 2 8
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 3 303 4 8
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dauerlauf 3 404 3 12
+```
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 14 mit Wildküche aus den Funden des Umlands
 
 [Spielcode dd027762133a](https://github.com/themakina/Bloom-Prosper/commit/dd027762133a2d29e310608b5c798d82fd2b252fa9282adebb049da09ca6bcb9) · [Prüfstand 7f7f4af7f630](https://github.com/themakina/Bloom-Prosper/commit/7f7f4af7f6301b16603f493317be30f54c80750490b4d24782d4da8da37a7647) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung14-Linux.txt)
