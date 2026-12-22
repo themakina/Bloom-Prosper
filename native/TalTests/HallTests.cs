@@ -338,9 +338,9 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");  // ↳ Prüft den Erfolg von paid.Finish()
         Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");  // ↳ Gibt "OK EINZELFAHRT · Spaten 21,50 €… aus
         CourierWindows();  // ↳ Ergänzt die unveränderte Expressfahrt um eine zeitlich festgelegte Teilmenge.
-        GardenCentre();  // ↳ Ruft GardenCentre auf
         var plans=Valley.Library.Construction.Plans;  // ↳ Alle Gebäudetypen mit Bauphasen aus Bauphasen.json.
-        foreach(var kind in plans.Keys)Make(kind);  // ↳ Baut jeden Gebäudetyp einmal vollständig im Eigenbau.
+        foreach(var kind in plans.Keys)Make(kind);  // ↳ Baut jeden Gebäudetyp einmal vollständig im Eigenbau und meldet die Baustoffe an den Abgleich der Testnachweise.
+        GardenCentre();  // ↳ Läuft nach dem Eigenbau, weil sein Abgleich die Testnachweise der Kübel und der Baustoffe dieser Probe zugleich prüft.
         var claimed=Valley.Library.Cards.Values.Where(e=>e.Evidence.StartsWith("native/TalTests/HallTests.cs · Eigenbau ",StringComparison.Ordinal)).ToArray();  // ↳ Baustoffe mit dem Testnachweis dieser Probe.
         Check(claimed.Length>0&&claimed.All(e=>built.Contains(e.Id)),"Testnachweis ohne Eigenbau");  // ↳ Jeder Beleg verlangt einen Baustoff, den die Probe gekauft und verbaut hat.
         Console.WriteLine($"OK EIGENBAU · {plans.Count} Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme · {built.Count} Baustoffe nach Bauphasen verbaut, {claimed.Length} davon mit Testnachweis aus dieser Probe");  // ↳ Meldet Umfang und belegte Baustoffe.
@@ -404,7 +404,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             Proven.Mark(ContentProof.Centre,"dekor."+key,key);  // ↳ Kübel und Art sind gekauft, geliefert, aufgestellt und eingelagert.
         }  // ↳ Ende von Schleife über pots
         v=Reload(v);Check(v.InStore("sort.discovery")==0&&v.F.Money==money,"Saldo");  // ↳ Setzt v auf Reload(v)
-        int proofs=Proven.Settle(ContentProof.Centre);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Kübeln.
+        int proofs=Proven.Settle(ContentProof.Centre);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Kübeln und den Baustoffen aus Make.
         Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte · {proofs} Katalogkarten mit Testnachweis");  // ↳ Meldet Umfang und belegte Karten.
     }  // ↳ Ende von GardenCentre
     static void Lessons(){  // ↳ Definiert die Aktion Lessons
@@ -2122,5 +2122,6 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.By(id)==plan with{Id=id,BuiltDay=completed}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&  // ↳ Prüft v.By(id)==plan with{Id=id…
             (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);  // ↳ Ergänzt die Argumente von Check
         built.UnionWith(rows.Select(r=>r.Key));  // ↳ Alle Baustoffe dieses Gebäudetyps sind gekauft, geliefert und verbaut.
+        Proven.Mark(ContentProof.Centre,[..rows.Select(r=>r.Key)]);  // ↳ Meldet dieselben Baustoffe an Proven (BP-115.07), Settle im Gartencenter verlangt für jeden Eigenbau-Nachweis diesen Durchlauf.
     }  // ↳ Ende von Make
 }  // ↳ Ende von HallTests
