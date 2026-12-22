@@ -74,7 +74,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Mausblick
         Must(Panel=="info"&&Selected==aimed!.Id&&w.Ego,"Linksklick prüft das Objekt am Fadenkreuz");  // ↳ Objektkarte ohne Kamerasprung.
         UpdateEgoLook();Must(!EgoLook,"Objektkarte gibt den Zeiger frei");  // ↳ Die Karte lässt sich bedienen.
         Open("");UpdateEgoLook();Click(MouseButton.Left,true);  // ↳ Doppelklick im Mausblick.
-        Must(w.Ego&&Panel=="info"&&Selected==aimed.Id,"Doppelklick bleibt in der Ego-Ansicht");  // ↳ Wie ein einfacher Klick, ohne Sprung zum Objekt.
+        Must(w.Ego&&Panel=="info"&&Selected==aimed!.Id,"Doppelklick bleibt in der Ego-Ansicht");  // ↳ Wie ein einfacher Klick, ohne Sprung zum Objekt.
         Open("");UpdateEgoLook();  // ↳ Karte schließen.
         // Kameramenü der Ego-Ansicht: Blickneigung, Mausblick abschalten, Einstellung bleibt im Fensterprofil.
         StartMenu("camera");yield return 0;yield return 0;  // ↳ Öffnet das Kameramenü.

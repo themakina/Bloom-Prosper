@@ -204,7 +204,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         w.Camera(V,h,true);w.Display(V,h,false);w.Camera(V,h,true);  // ↳ Figur und Auge auf dem aktuellen Stand.
         var self=w.FigureOf(V,V.Player)!;  // ↳ Die eigene Figur.
         var head=self.GlobalPosition+Vector3.Up*self.HeadHeight;  // ↳ Kopfhöhe der Figur.
-        Must(w.Eye.GlobalPosition.DistanceTo(head)<.3f&&!self.Visible&&Mathf.IsEqualApprox(w.Eye.Fov,68f),"Auge im Kopf der Hofperson");  // ↳ Auge auf Kopfhöhe, eigene Figur ausgeblendet, weiter Bildwinkel.
+        Must(w.Eye.GlobalPosition.DistanceTo(head)<.3f&&self.Visible&&self.EgoBodyShown&&Mathf.IsEqualApprox(w.Eye.Fov,68f),"Auge im Kopf der Hofperson");  // ↳ Auge auf Kopfhöhe, Kopf und Rumpf nur als Schatten (BP-100.05), weiter Bildwinkel.
         var gaze=-w.Eye.GlobalBasis.Z;  // ↳ Tatsächliche Blickrichtung der Kamera.
         Must(gaze.Dot(new Vector3(-MathF.Sin(.4f),0,-MathF.Cos(.4f)))>.95f,"Blick in die bisherige Himmelsrichtung");  // ↳ Die Himmelsrichtung bleibt beim Wechsel erhalten.
         float yaw=w.Yaw,pitch=w.EgoPitch,distance=w.Distance;  // ↳ Blick vor dem Drehen.
