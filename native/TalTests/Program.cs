@@ -121,6 +121,7 @@ if(args.Contains("--kompostecke")){CompostKitTests.Run();return;}  // ↳ Prüft
 if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).
 if(args.Contains("--steuern")){TaxTests.Run();return;}  // ↳ Kurzlauf der Steuern auf den Hofgewinn (BP-071.10).
 if(args is ["--boerse-balance",var marketWorlds,var marketDays]){MarketBalance.Compare(int.Parse(marketWorlds),int.Parse(marketDays));return;}  // ↳ Misst die Kasse gleicher Welten mit und ohne Börse im Tal (BP-066.11).
+if(args is ["--weltmarkt-balance",var worldWorlds,var worldDays]){WorldBalance.Compare(int.Parse(worldWorlds),int.Parse(worldDays));return;}  // ↳ Misst die Kasse gleicher Welten mit Börse ohne Weltmarkt, mit der Novemberlesung und mit ihrem Spiegelbild (BP-066.12).
 if(args is ["--spielleitung-messung",var leadWorlds,var leadDays]){DirectorBalance.Compare(int.Parse(leadWorlds),int.Parse(leadDays));return;}  // ↳ Vergleicht Termine von Dorfrat und Spielleitung auf gleichen Welten (BP-088.03).
 if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurse, Marktmeldungen, Modellwahl und Schalter der Börse im Tal (BP-066.11).
 if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft nur das Weltmarkt-Modul: Lesung aus Eurostat-Daten, Schalter, Grundstimmung je Warengruppe und Spielstand (BP-066.12).
