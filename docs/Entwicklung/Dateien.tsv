@@ -1971,6 +1971,7 @@ native/TalTests/IntelligenceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntes
 native/TalTests/LinearBuildTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-015 BP-016 BP-134 BP-014	Quelltext	–
 native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Quelltext	–
 native/TalTests/LogicYears.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-111 BP-025 BP-121	Quelltext	–
+native/TalTests/LogicYoung.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-052 BP-093 BP-036 BP-046 BP-058 BP-094	Quelltext	–
 native/TalTests/LogisticsMatrix.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
 native/TalTests/LogisticsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-064 BP-066 BP-115	Quelltext	–
 native/TalTests/LotChecks.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-063	Quelltext	–

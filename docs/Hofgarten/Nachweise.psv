@@ -1390,6 +1390,7 @@ milchwolle|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere �
 weidemist|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Ausmisten|Compost
 weidemangel|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · ohne Versorgung|Neglect
 weidestand|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Art, Euter|Tampered
+weidekanne|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Gießkanne beim Personal|Can
 weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
 weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks
 testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BEET ·|Run

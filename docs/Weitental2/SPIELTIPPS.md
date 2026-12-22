@@ -920,7 +920,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > Jeden Ort kannst du einmal am Tag besuchen. Jede Ware wächst nur in begrenzter Menge, etwa 28 Bund Bärlauch oder 10 Forellen in einer Jahreszeit. Ist der Vorrat erschöpft, wächst ab der nächsten Jahreszeit Neues. Um 21 Uhr ist es im Wald zu dunkel. Brichst du zu spät auf, sperrt das Fenster den Gang. Im Lager muss Platz für den größten möglichen Fund sein.
 >
-> Die Funde sind Hofware wie Obst und Fang. Bärlauch und Heidelbeeren bleiben drei Tage frisch, Maronen und Fische zwei, Schlehen zehn. Verkaufe sie am Hofstand, auf der Dorfrunde oder über **M** auf dem Dorfmarkt. Emil im Gasthaus fragt nach Bärlauch, Maronen und Fisch, Mila im Café nach Heidelbeeren und Lotte am Markt nach allem aus dem Wald. In der Dorfschau zeigst du Bärlauch bei den Kräutern, Heidelbeeren und Schlehen beim Obst, Maronen beim Fruchtgemüse und die Fische bei Stall, Teich und Bienen. Die Hofchronik zählt jeden Fund.
+> Die Funde sind Hofware wie Obst und Fang. Bärlauch und Heidelbeeren bleiben drei Tage frisch, Maronen und Fische zwei, Schlehen zehn. Verkaufe sie am Hofstand, auf der Dorfrunde oder über **M** auf dem Dorfmarkt. Emil im Gasthaus fragt nach Bärlauch, Maronen und Fisch, Mila im Café nach Heidelbeeren und Lotte am Markt nach allem aus dem Wald. In der Dorfschau zeigst du Bärlauch bei den Kräutern, Heidelbeeren und Schlehen beim Obst, Maronen beim Fruchtgemüse und die Fische bei Stall, Teich und Bienen. Die Hofchronik zählt jeden Fund. Forellen und Barsche zählen dort wie Karpfen und Schleien für die Wertung **Fischerei** und für Anliegen der Talgeschichte, die Fische verlangen.
 
 ## Bienen halten und Honig ernten
 
@@ -946,7 +946,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > 1. Wähle **K → Offenstall · 148,00 €**, setze den Stall auf ein freies Stück Wiese und bestätige mit **Platzieren**. Das Fenster des Offenstalls öffnet sich. Später erreichst du es mit einem Klick auf den Stall oder im Rechtsklickmenü mit **Tiere versorgen**.
 > 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
 > 3. Nachts fressen die Tiere zuerst das Gras im Umkreis von sechs Metern um den Stall. Was fehlt, kommt vom **Heuboden**. Kaufe Heu mit **+1** (ein Ballen mit 15 kg für 6,90 €) oder **+4**. Ein Schaf braucht 2 kg Futter am Tag, eine Ziege 2,2 kg. Im Winter wächst kein Gras.
-> 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach.
+> 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach. Die Gießkanne gibt es nur einmal: Gießt gerade jemand aus deinem Team, nennt das Fenster den Grund und die Tränke wartet. Bis die Tränke voll ist, bleibt die Kanne umgekehrt bei dir.
 > 5. **Pflegen** hebt einmal am Tag das Wohlbefinden. Ist die Einstreu verschmutzt, wähle **Ausmisten**.
 >
 > **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
@@ -1828,6 +1828,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 | Hofausbau | 4 verschiedene Anlagen | 6 Anlagen |
 | Vielfalt | 8 verschiedene verkaufte Waren | 12 Waren |
 
+**Was zählt als Anlage?** · Jede Bauart zählt einmal: Hofstand, Geräteschuppen, Regenstation, Gewächshaus, Apfelbaum, Hühnerstall, Einkochküche, Fischteich, Gartenterrasse, Bienenstand und Offenstall. Wege, Zäune und Leuchten zählen nicht. Dieselben elf Anlagen zählen in der Hofchronik für die Wertung **Hofausbau**.
+
 **Wo sehe ich meinen Stand?** · Öffne die Talgeschichte, wechsle mit **Übersicht** zu allen Kapiteln und wähle unten links **Meisterbrief**. Die Seite zeigt deine Frist, wann der Dorfrat wieder schreibt, deine Punkte von heute und für jede Bedingung, was bis zur nächsten Stufe fehlt. Auch jeder Brief des Dorfrats führt unter **N** mit **Zur Talgeschichte** dorthin.
 
 **Wie komme ich weiter?** · Fehlt bei einer Bedingung noch ein Punkt, steht daneben **Zeigen**. Es führt zur passenden Arbeit: Ansehen zur Hofchronik, Nachbarschaft zum laufenden Kapitel mit seinen Anliegen, Dorfschau zu ihrer Seite in der Hofchronik, Jahresergebnis zum Verkauf, Hofausbau zur Planung der günstigsten Anlage, die deinem Hof noch fehlt, und Vielfalt zur Aussaat. Zeigen kauft und bucht nichts.
@@ -1922,7 +1924,7 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 
 > **In Entwicklung · Fertigkeiten der Hofleitung und Freischaltungen**
 >
-> **Wie wächst eine Fertigkeit?** · Was du selbst erledigst, bringt Erfahrung in einem von vier Fächern: **Gärtnern** im Beet und im Garten, **Tierhaltung** im Stall und am Teich, **Küche** in der Hofküche und **Handel** bei Verkauf und Transport. Jeder abgeschlossene Handgriff zählt einen Punkt, ein Einkochgang drei. Auch Aufträge, die du für dich selbst planst, zählen, sobald du sie erledigt hast. Gehen, Wasser holen, Pausen, Essen, Bauen und Einkaufen zählen nicht, auch nicht das Verladen und Entladen deiner Einkäufe aus dem Fachmarkt. Arbeit deiner Angestellten zählt nicht für dich, sie lernen nach ihren eigenen Qualifikationen unter [Personal](#personal-einstellen-und-einplanen).
+> **Wie wächst eine Fertigkeit?** · Was du selbst erledigst, bringt Erfahrung in einem von vier Fächern: **Gärtnern** im Beet und im Garten, auch Kompost vom Misthaufen, **Tierhaltung** im Hühnerstall, am Teich, am Offenstall und am Bienenstand, dazu das Spinnen von Wolle, **Küche** in der Hofküche, auch Frischkäse und Joghurt, und **Handel** bei Verkauf und Transport. Jeder abgeschlossene Handgriff zählt einen Punkt, ein Einkochgang drei. Auch Aufträge, die du für dich selbst planst, zählen, sobald du sie erledigt hast. Gehen, Wasser holen, Pausen, Essen, Bauen und Einkaufen zählen nicht, auch nicht das Verladen und Entladen deiner Einkäufe aus dem Fachmarkt, der Kauf von Tieren, Heu und Bienenvölkern, das Abgeben von Tieren und Streifzüge ins Umland. Arbeit deiner Angestellten zählt nicht für dich, sie lernen nach ihren eigenen Qualifikationen unter [Personal](#personal-einstellen-und-einplanen).
 >
 > **Was bringt eine Stufe?** · Ab 25, 90, 220, 450 und 900 Erfahrung bist du angelernt, geübt, erfahren, Fachkraft und schließlich meisterlich. Jede Stufe macht deine eigene Arbeit in diesem Fach 2 % schneller, auf der höchsten Stufe also 10 %. Eine neue Stufe erscheint als Karte, in den Meldungen und in der [Chronik](#hofchronik-ansehen-und-stammkunden). Unter **J → Hofchronik → Fertigkeiten** siehst du je Fach deine Stufe, die Erfahrung bis zur nächsten Stufe und dein Tempo. Die Hofsuche findet die Seite unter „Fertigkeiten“.
 >

@@ -1784,6 +1784,19 @@ EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwisch
 LOG.update(Bentonitspiel="Sammlung12-Linux")  # ↳ Bindet die erweiterte Spielprobe an den Lauf mit dem Weg aus dem Weltmenü.
 EVIDENCE.update(Bentonitspiel="Fenster Bodenarten, Weg aus dem Weltmenü der bepflanzten Sandfläche mit gewählter Fläche, kein Weg an der Lehmfläche, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Probe belegt.
 
+# Spiellogik beim Durchspielen (22.12.): Weidetränke mit der Gießkanne des Personals (BP-052.02), Erfahrung an Offenstall
+# und Bienenstand (BP-056.08), Bienenstand und Offenstall im Hofausbau (BP-094.01, BP-094.15), Bachfische in der Fischerei
+# (BP-093.01) und eigene Griffe der jüngeren Systeme im Dauerlauf (BP-115.02). Kern- und Spielproben kommen aus einem Lauf.
+LOG.update(Weidekern="Spiellogik-Linux", Weidespiel="Spiellogik-Linux", Imkereikern="Spiellogik-Linux", Imkereispiel="Spiellogik-Linux")  # ↳ Weidetiere und Imkerei mit Gießkanne und Erfahrung.
+LOG.update(Fertigkeitskern="Spiellogik-Linux", Fertigkeitsspiel="Spiellogik-Linux", Chronikkern="Spiellogik-Linux")  # ↳ Fächer der neuen Arbeiten, kürzere Meldekarte, Hofausbau und Fischerei.
+LOG.update(Umlandkern="Spiellogik-Linux", Umlandspiel="Spiellogik-Linux", Dauerlaufkern="Spiellogik-Linux")  # ↳ Bachfische in der Wertung und der Dauerlauf mit den jüngeren Systemen.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, manipulierte Spielstände und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Gießkanne und die Erfahrung.
+EVIDENCE.update(Imkereikern="Bau, Volkskauf am Stand, Durchsicht mit Erfahrung in der Tierhaltung, Ernte mit Glaskosten, geteilte Tracht, Winterhunger und Futter, Abgabe, 20 manipulierte Spielstände, Karten, zwei Bienenjahre, Weltmenü, Kerzen aus eigenem Wachs und Preisschutz im Linux-Kern")  # ↳ Ergänzt die Erfahrung der Durchsicht.
+EVIDENCE.update(Fertigkeitskern="Katalog mit allen Arbeiten an Offenstall und Bienenstand, Wachstum durch eigene Arbeit, Kniffe, Hausrezepte, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden")  # ↳ Ergänzt die Einordnung der jüngeren Arbeiten.
+EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall")  # ↳ Ergänzt die elf Anlagen des Hofausbaus.
+EVIDENCE.update(Umlandkern="Katalog, Wanderweg, Talwald und Talbach mit Speichern unterwegs, Tageskarte im Haushaltsbuch, Bachfische in der Wertung Fischerei, Verkauf am Dorfmarkt, vier Jahreszeiten, Sperren, Altstand, Preisschutz und Gegenproben im Linux-Kern")  # ↳ Ergänzt die Fischerei.
+EVIDENCE.update(Dauerlaufkern="Ein wachsender neuer Hof mit Dorfleben, Talgeschichte, Hofpost, Bienenstand, Weidetieren, Streifzügen, Handelssorten, Wiesenpinsel, Gesprächen, Geschenken, Dorfanfragen und Frist des Meisterbriefs über ein Spieljahr mit Speichern und Laden an jedem Tag, mitten in Arbeiten und nach den Zufallsgriffen, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Ergänzt die jüngeren Systeme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
