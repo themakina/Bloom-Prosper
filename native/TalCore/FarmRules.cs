@@ -6,8 +6,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Betriebsregeln (BP-079.01): Regeln mit Auslöser, Grenze, Tageslimit und Verlauf, die zu jeder vollen Stunde
 // ihren Auslöser prüfen und sich in der Hofpost melden. Zweite Stufe: Regeln für trockene Beete, reife Ernte und
 // den leeren Brunnen können ihre Handlung vorschlagen (Gießen, Ernten, Wasserlieferung) oder sie selbst ausführen,
-// solange die Kosten des Tages das Kostenlimit der Regel nicht übersteigen. Ausgeführt wird immer über dieselben
-// Befehle wie von Hand. Je Handlung und Ort steht höchstens ein Vorschlag offen, deshalb bucht keine zweite Regel
+// solange die Kosten des Tages das Kostenlimit der Regel nicht übersteigen und das Geld für Löhne, Kühlstrom, Police,
+// Rate und Steuern des Abends in der Kasse bleibt (EveningHeld). Ausgeführt wird immer über dieselben Befehle wie von
+// Hand. Je Handlung und Ort steht höchstens ein Vorschlag offen, deshalb bucht keine zweite Regel
 // dasselbe doppelt, und das Tageslimit verhindert Schleifen. Fehlt jemand aus dem Team, kann eine Regel die Vertretung
 // vorschlagen oder buchen, über dieselben Befehle wie das Fenster Personal (CoverFor, CoverNote, StandIn). Wird der
 // Saatvorrat knapp, kann eine Regel die Saat der Kultur auf den meisten Beeten auf die Einkaufsliste des Fachmarkts setzen
@@ -344,12 +345,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Fallunterscheidung für RuleBook.ActionOf(rule.Trigger)
             case "fleece":{  // ↳ Behandelt den Wert "fleece"
                 // Vlies wie in der Wirkungskette, die gefährdetsten Beete zuerst. Selbst legt die Regel so viel, wie das
-                // Kostenlimit des Tages noch bezahlt. Reicht es für kein Beet, wird der ganze Bedarf ein Vorschlag.
+                // Kostenlimit des Tages und die Kasse nach dem Geld des Abends noch bezahlen. Reicht es für kein Beet, wird
+                // der ganze Bedarf ein Vorschlag.
                 int n=Math.Min(FleeceNeed(),RuleBook.MaxFleece);  // ↳ Initialisiert n mit den kleineren Wert aus (FleeceNeed(),RuleBook.MaxFleece)
                 if(n<1)return null;  // ↳ Liefert null, falls n<1
                 if(rule.Mode=="auto"){  // ↳ Führt den Zweig aus, wenn rule.Mode=="auto"
                     decimal today=S.Rules!.Log.Where(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Act=="auto").Sum(e=>e.Spent);  // ↳ Initialisiert today mit die Summe für S.Rules!.Log.Where(e=>e.Day==F.Day&&e.Rule…
-                    int afford=(int)Math.Max(0,(rule.Budget-today)/FrostLedger.Fee);  // ↳ Nur ganze Beete aus dem heute noch freien Betrag bezahlen.
+                    decimal free=Math.Min(rule.Budget-today,F.Money-EveningNeed().Need);  // ↳ Was Kostenlimit und Kasse nach dem Geld des Abends noch hergeben (BP-079.01).
+                    int afford=(int)Math.Max(0,free/FrostLedger.Fee);  // ↳ Nur ganze Beete aus dem heute noch freien Betrag bezahlen, der Rest wird ein Vorschlag.
                     if(afford>=1)n=Math.Min(n,afford);  // ↳ Setzt n auf den kleineren Wert aus (n,afford), falls afford>=1
                 }  // ↳ Ende von Bedingung rule.Mode=="auto"
                 return FleecePlan(rule,minute,n);  // ↳ Liefert FleecePlan(rule,minute,n)
@@ -449,6 +452,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             default:return No("Diese Handlung kennt der Hof nicht.");  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für o.Action
     }  // ↳ Ende von RunOffer
+    // Geld, das der heutige Abend in der Reihenfolge von CloseDate verlangt: offene Löhne, Kühlstrom der Nachtvorschau,
+    // Police, Rate und Steuern, wie Ruhefenster und Kassenprognose sie rechnen (BP-071.10). What nennt die Posten über null.
+    (decimal Need,string What) EveningNeed(){  // ↳ Betrag und Posten des Abends.
+        decimal wages=WagesOn(F.Day),cooling=ForecastNight().Cost,cover=CoverOn(F.Day),rate=RateOn(F.Day),tax=TaxTonight;  // ↳ Dieselben Beträge wie im Ruhefenster.
+        string[] parts=[..new[]{(wages,"Löhne"),(cooling,"Kühlstrom"),(cover,"Police"),(rate,"Rate"),(tax,"Steuern")}.Where(x=>x.Item1>0).Select(x=>x.Item2)];  // ↳ Nur fällige Posten.
+        string what=parts.Length<2?string.Concat(parts):string.Join(", ",parts[..^1])+" und "+parts[^1];  // ↳ Aufzählung wie „Löhne, Rate und Steuern“.
+        return (wages+cooling+cover+rate+tax,what);  // ↳ Summe und Posten.
+    }  // ↳ Ende von EveningNeed
+    // Eine Regel, die selbst handelt, gibt nur aus, was nach dem Geld des Abends übrig ist. Sonst nennt die Meldung Betrag,
+    // Posten und Fehlbetrag, und der Auftrag wird ein Vorschlag, den der Spieler trotzdem bestätigen kann (BP-079.01).
+    // Bis zum 22.12. gab eine Regel bis zum Kostenlimit aus, auch wenn danach Rate oder Steuern des Abends offen blieben.
+    string? EveningHeld(decimal cost){  // ↳ cost sind die Kosten des Auftrags, null heißt frei.
+        if(cost<=0)return null;  // ↳ Gießen, Ernten und die Einkaufsliste kosten nichts.
+        var (need,what)=EveningNeed();decimal left=F.Money-cost;  // ↳ Bedarf des Abends und Kasse nach dem Auftrag.
+        return need<=0||left>=need?null:$"Heute Abend braucht die Kasse {Euro.Show(need)} für {what}. Mit diesem Auftrag fehlten {Euro.Show(need-left)}.";  // ↳ Ohne Bedarf entscheidet der Auftrag selbst über die Kasse.
+    }  // ↳ Ende von EveningHeld
 
     // Saat für die Einkaufsliste: die Kultur auf den meisten Beeten, deren Saat der Fachmarkt als Saatgut führt.
     // Bei gleich vielen Beeten entscheidet der Schlüssel, damit Vorschlag und Probe dasselbe ergeben.
@@ -521,7 +540,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 decimal today=book.Log.Where(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Act=="auto").Sum(e=>e.Spent);  // ↳ Initialisiert today mit die Summe für book.Log.Where(e=>e.Day==F.Day&&e.Rule=…
                 string? why=open?"Der Vorschlag steht schon offen.":null;  // ↳ Initialisiert why mit je nach open entweder "Der Vorschlag… oder null
                 if(rule.Mode=="auto"&&!open){  // ↳ Führt den Zweig aus, wenn rule.Mode=="auto"&&!open
-                    if(today+plan.Cost>rule.Budget)why=$"Das Kostenlimit von {rule.Budget} € für heute reicht nicht.";  // ↳ Setzt why auf $"Das Kostenlimit von {rule.Budget} € für…, falls today+plan.Cost>rule.Budget
+                    // Zuerst das Geld des Abends: Fehlt es, hilft ein höheres Kostenlimit nicht, und die Meldung nennt den wahren Grund.
+                    if(EveningHeld(plan.Cost) is {} held)why=held;  // ↳ Löhne, Kühlstrom, Police, Rate und Steuern des Abends bleiben in der Kasse, der Auftrag wird ein Vorschlag (BP-079.01).
+                    else if(today+plan.Cost>rule.Budget)why=$"Das Kostenlimit von {rule.Budget} € für heute reicht nicht.";  // ↳ Setzt why auf $"Das Kostenlimit von {rule.Budget} € für…, falls today+plan.Cost>rule.Budget
                     else{  // ↳ Führt den Alternativzweig aus
                         var done=RunOffer(plan);  // ↳ Initialisiert done mit RunOffer(plan)
                         if(done.Ok){text+=$" Selbst erledigt: {plan.Text}.";act="auto";deed=plan.Text;spent=plan.Cost;}  // ↳ Führt den Zweig aus, wenn done.Ok
