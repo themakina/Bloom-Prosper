@@ -180,6 +180,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         ValidateBooks(f, s);  // ↳ Ruft ValidateBooks auf
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");  // ↳ Prüft „Hofkasse, Ratenplan oder Gegenbuchung“
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");  // ↳ Prüft „Ernteversicherung, Beitrag oder Erstattung“
+        Require(TaxBook.Valid(s),"Steuern, Vorauszahlung oder Erstattung");  // ↳ Zahlungen gleich Tagesbuch, jeder Bescheid folgt aus seinem Steuerjahr (BP-071.10).
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");  // ↳ Prüft „Haushaltsbuch“
         Require(Valley.ValidSettlement(s),"Wohnviertel, Baugrenze oder Tagesfolge");  // ↳ Prüft die Entwicklung erst nach den zugehörigen Haushaltszahlungen.
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“

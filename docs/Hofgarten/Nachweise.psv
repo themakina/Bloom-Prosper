@@ -1298,3 +1298,9 @@ wiesenstrauss3d35|Tal/NatureInspector.cs|Tal/BloomFormChecks.cs|Schnittblumenspi
 zinnien35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ZINNIEN ·|SummerFlowers
 ansaat35|TalCore/Sward.cs|TalTests/SwardTests.cs|Rasenkern|OK ANSAAT ·|Run
 ansaat3d35|TalCore/Sward.cs|Tal/SwardChecks.cs|Rasenspiel|OK ANSAAT 3D ·|SwardChecks
+steuertarif|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TARIF ·|Tariff
+steuerbescheid|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BESCHEID ·|Notice
+steuerjahr|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN JAHRESLAUF ·|Years
+steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTAND ·|Manipulated
+steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
+steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks

@@ -153,6 +153,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WeatherStation? Station;  // ↳ Eigene Wetterstation mit Rückschau, fehlt bei Höfen ohne Station (BP-103.17).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SoilBook? Soil;  // ↳ Messungen in Saattiefe, fehlt bei Höfen ohne Messung (BP-103.15).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GlassRoom>? Glass;  // ↳ Lüftung, Fensteröffner und Schattierung je Gewächshaus (BP-045.06/07), fehlt bei unberührten Häusern.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TaxBook? Taxes;  // ↳ Steuerbuch der freiwilligen Steuerpflicht, fehlt bei Höfen ohne Steuerregel (BP-071.10).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

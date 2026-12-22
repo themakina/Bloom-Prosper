@@ -108,6 +108,7 @@ if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur
 if(args.Contains("--jahreszeit")){SeasonTests.Run();return;}  // ↳ Prüft nur Hofpost und Talbote zum Jahreszeitenwechsel (BP-103.18).
 if(args.Contains("--kompostecke")){CompostKitTests.Run();return;}  // ↳ Prüft nur Sieb über der Schubkarre und Wurmkiste am Komposter.
 if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).
+if(args.Contains("--steuern")){TaxTests.Run();return;}  // ↳ Kurzlauf der Steuern auf den Hofgewinn (BP-071.10).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
@@ -162,6 +163,7 @@ SeedSoilTests.Run();  // ↳ Prüft die Bodentemperatur in Saattiefe nach der We
 SeasonTests.Run();  // ↳ Prüft den Jahreszeitenwechsel nach den Wetterketten, weil deren Kopfzeilen im Talboten Vorrang haben.
 CompostKitTests.Run();  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste am Komposter (BP-048.05, BP-048.03).
 GlassTests.Run();  // ↳ Prüft Lüftung und Schattierung unter Glas nach der Wetterstation, die im Gewächshaus dieselbe Luft misst.
+TaxTests.Run();  // ↳ Prüft Steuerjahr, Bescheid und Zahlungen nach der übrigen Hofkasse (BP-071.10).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf

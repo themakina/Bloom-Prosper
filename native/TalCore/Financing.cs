@@ -162,9 +162,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             _=>Bank.Loan==null?"Kredit vollständig getilgt.":$"Rate bezahlt · {Euro.Show(plan.Charge-plan.Principal)}."});  // ↳ Für _ gilt je nach Bank.Loan==null entweder "Kredit vollständ… oder $"Rate bezahlt ·…
     }  // ↳ Ende von AcceptFinance
 
+    // Abendabrechnung der Hofkasse: zuerst die Kreditrate, danach das Finanzamt (BP-071.10). Die Abendmeldung kommt
+    // weiter nur von der Bank, Steuern melden sich im Tagesbericht und in der Hofpost.
+    string CloseCredit(){  // ↳ Wird am Abend vor dem Tagesabschluss gerufen.
+        string bank=CloseLoan();  // ↳ Die Rate behält Vorrang, Sanierung und Betriebsaufgabe bleiben unverändert.
+        TaxEvening();  // ↳ Zählt den Vortag, setzt Bescheide fest und zahlt fällige Steuern, soweit die Kasse reicht.
+        return bank;  // ↳ Liefert die Meldung der Bank wie bisher.
+    }  // ↳ Ende von CloseCredit
     // Never force an overdraft. A missed instalment remains a single outstanding
     // obligation. Formal recovery protects the manual garden and stops new interest.
-    string CloseCredit(){  // ↳ Definiert CloseCredit mit Rückgabetyp string
+    string CloseLoan(){  // ↳ Kreditrate, Sanierung und Betriebsaufgabe am Abend.
         if(Bank.Loan is not {} loan||loan.Due>F.Day)return "";  // ↳ Liefert "", falls Bank.Loan is not {} loan||loan.Due>F.Day
         if(loan.Crisis==0){  // ↳ Führt den Zweig aus, wenn loan.Crisis==0
             var rate=FinancePlan(CreditAction.Instalment);  // ↳ Initialisiert rate mit FinancePlan(CreditAction.Instalment)
@@ -182,7 +189,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var next=loan.Principal==principal?null:loan with{Principal=loan.Principal-principal,Carry=loan.Carry-charge};  // ↳ Initialisiert next mit je nach loan.Principal==principal entweder null oder loan with{Princip…
         S.Finance=PayDown(Bank,next,principal,charge,F.Day);  // ↳ Setzt S.Finance auf PayDown(Bank,next,principal,charge,F.Day)
         return next==null?"Sanierung abgeschlossen.":$"Sanierungsrate {Euro.Show(payment)}.";  // ↳ Liefert je nach next==null entweder "Sanierung… oder $"Sanierungsrate…
-    }  // ↳ Ende von CloseCredit
+    }  // ↳ Ende von CloseLoan
     static decimal Paid(Daybook log)=>log.Repaid+log.Expense.GetValueOrDefault("Kreditzinsen");  // ↳ Paid liefert log.Repaid+log.Expense.GetValueOrDefault…
     // Evening on which the farm closes unless a payment arrives first. 0 without the closure rule or recovery.
     public int ClosingDay(){  // ↳ Definiert ClosingDay mit Rückgabetyp int

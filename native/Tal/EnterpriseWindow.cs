@@ -215,6 +215,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Line("Abgang von Anlagen",e.Disposal,true,optional:true);  // ↳ Ruft Line auf
         Line("Sonstige Erträge",e.Other,optional:true);  // ↳ Ruft Line auf
         Line("Kreditzinsen",e.Interest,true,optional:true);  // ↳ Ruft Line auf
+        Line("Steuern vom Einkommen",e.Taxes,true,optional:true);  // ↳ Einkommensteuer und Zuschläge abzüglich Erstattungen, nur mit Steuerregel (BP-071.10).
         Line("Ergebnis",e.Result,strong:true);  // ↳ Ruft Line auf
         EnterpriseArea=e.ResultPerSquareMetre is {} value?  // ↳ Das Ergebnis bezieht sich auf den vollständigen Hof im gewählten Zeitraum.
             $"Ergebnis je m² · {e.FarmSquareMetres} m² Hoffläche · {value.ToString("0.00####",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} €":  // ↳ Zeigt auch Gewinne und Verluste unter einem Cent je Quadratmeter.

@@ -300,6 +300,10 @@
 045 103 021 046 071 025 115|Kern|native/TalCore|GlassVents
 045 103 046 025 115|Kerntest|native/TalTests|GlassTests
 045 103 021|Clienttest|native/Tal|GlassChecks
+071 072 069 122 066|Kern|native/TalCore|Taxes
+071 072 069 122|Kerntest|native/TalTests|TaxTests
+071 072 069|Client|native/Tal|TaxPage
+071 072 069|Clienttest|native/Tal|TaxChecks
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow

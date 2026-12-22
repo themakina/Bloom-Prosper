@@ -1568,6 +1568,11 @@ LOG.update(Egokern="Egoansicht-Linux", Egospiel="Egoansicht-Linux")  # ↳ Beide
 PROBE_TYPES.update(Egokern="Kern", Egospiel="Spiel")  # ↳ Trennt den Gehbefehl im Kern von Kamera und Bedienung im Client.
 EVIDENCE.update(Egokern="Schritte in Blickrichtung über den Gehbefehl, gleiches Ziel, Richtungswechsel, Ablehnung, Laden und laufende Arbeit im Linux-Kern", Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-071.10: Steuern auf den Hofgewinn. Kern und Hofkasse stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Steuerkern="Steuern-Linux", Steuerspiel="Steuern-Linux")  # ↳ Beide Belege gehören zum Lauf der Steuern.
+PROBE_TYPES.update(Steuerkern="Kern", Steuerspiel="Spiel")  # ↳ Trennt Tarif, Bescheid und Buchung von der Bedienprobe.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre im Linux-Kern", Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der beiden Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
