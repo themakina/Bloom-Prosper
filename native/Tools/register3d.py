@@ -1573,6 +1573,11 @@ LOG.update(Egomaus="Egomaus-Linux")  # ↳ Protokoll des Laufs mit dem Mausblick
 PROBE_TYPES.update(Egomaus="Spiel")  # ↳ Reine Bedienung im Client, der Kern bleibt unberührt.
 EVIDENCE.update(Egomaus="Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster, Kameramenü mit Schalter im Fensterprofil und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-100.05: Hände und Werkzeug im Bild der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egohaende="Egomaus-Linux")  # ↳ Gleicher Lauf wie der Mausblick.
+PROBE_TYPES.update(Egohaende="Spiel")  # ↳ Reine Darstellung und Blickführung im Client.
+EVIDENCE.update(Egohaende="Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

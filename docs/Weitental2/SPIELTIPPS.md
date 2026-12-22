@@ -1932,7 +1932,9 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 **Mausblick abschalten** · Unter **Kamera** schaltest du den **Mausblick mit Fadenkreuz** ab. Dann lenkst du den Blick mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen, und Klicks wirken wie in der Hofansicht am Zeiger. Dort stellst du auch die **Blickneigung** ein. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** unter **Steuerung & Touchpad** gelten auch für die Maus.
 
-Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit zum Objekt. Drehst du selbst, hat das Vorrang. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
+Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit dorthin, wo sie arbeitet. Drehst du selbst, hat das Vorrang.
+
+**Hände und Werkzeug** · Schaust du nach unten, siehst du die Hände deiner Bäuerin. Bei der Arbeit senkt sich der Blick zu Händen und Gerät, etwa zur Hacke oder zur Gießkanne, und hebt sich danach wieder. Bewegst du währenddessen selbst die Maus, bleibt dein Blick, wo du ihn hinlenkst. Ihr Schatten fällt wie in der Hofansicht. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
 
 **Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **H**, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
 

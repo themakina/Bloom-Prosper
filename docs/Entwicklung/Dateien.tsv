@@ -724,6 +724,10 @@ native/Tal/EarthChecks.cs	Quelle	Godot-Client	Clienttest	BP-013	Quelltext	–
 native/Tal/EarthChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EarthPanel.cs	Quelle	Godot-Client	Client	BP-013	Quelltext	–
 native/Tal/EarthPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoBody.cs	Quelle	Godot-Client	Client	BP-100 BP-102	Quelltext	–
+native/Tal/EgoBody.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EgoBodyChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-102	Quelltext	–
+native/Tal/EgoBodyChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoLook.cs	Quelle	Godot-Client	Client	BP-100 BP-105 BP-134	Quelltext	–
 native/Tal/EgoLook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoLookChecks.cs	Quelle	Godot-Client	Clienttest	BP-100	Quelltext	–

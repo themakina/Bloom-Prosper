@@ -102,6 +102,7 @@
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 100|Clienttest|native/Tal|EgoLookChecks
+100 102|Clienttest|native/Tal|EgoBodyChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
 094 090 137|Clienttest|native/Tal|StoryChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
@@ -477,3 +478,4 @@
 035 101|Clienttest|native/Tal|SwardChecks
 100 024 134|Client|native/Tal|EgoView
 100 105 134|Client|native/Tal|EgoLook
+100 102|Client|native/Tal|EgoBody
