@@ -72,6 +72,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ParcelMarkers(land);  // ↳ Ruft ParcelMarkers mit land auf
         if(land)return;  // ↳ Beendet den Aufruf, falls land
         if(App.Tool=="terrain")Topography();  // ↳ Ruft Topography auf, falls App.Tool=="terrain"
+        if(App.Tool==Main.HouseTool)HouseMarks();  // ↳ Raster, Zug und Ziel des Hausbaus.
         FarmMarkers();  // ↳ Ruft FarmMarkers auf
         IrrigationMarkers();  // ↳ Ruft IrrigationMarkers auf
         PlacementMarkers();  // ↳ Ruft PlacementMarkers auf
@@ -446,7 +447,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // Der Verweis zum Dorfsee steht an der Stelle des Titels. Der Titel entfällt dann, statt verdeckt unter ihm zu liegen (BP-105.04).
         // Vorher lag die Platte „Zum Dorfsee   ↗“ über dem Titel „Bauplätze“.
         var lake=App.Moving==0?S.Sites.Find(x=>x.Kind=="lake"):null;  // ↳ Nur bei neuen Bauten und wenn das Tal einen Dorfsee hat.
-        Side("Hof   /   Bauplanung",lake!=null?"":App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Kopf mit Ort, Titel oder Verweis und Höhe je nach Bauart.
+        // Bei neuen Bauten stehen statt des Titels „Bauplätze“ die Verweise zum Dorfsee und zum Eigenheim im Kopf (BP-021.25).
+        Side("Hof   /   Bauplanung",App.Moving==0?"":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Kopf mit Ort, Titel oder Verweisen und Höhe je nach Bauart.
         // Der Weg zum Gelände ist ein Verweis rechts im Kopf, wie „Zum Bauen“ zurück. Vorher stand er dort als Platte (BP-105.05).
         string terrain="Gelände   "+App.Shortcut("terrain");float reach=LinkFit(terrain,17);  // ↳ Beschriftung mit Taste und Breite samt Pfeil.
         LinkButton(Left+Span-reach,161,reach,38,terrain,()=>App.Open("terrain"),size:17,control:"Gelände",advice:"Boden anheben, abtragen, einebnen oder glätten. Die Vorschau bleibt unverbindlich.");  // ↳ Rechtsbündig in der Titelzeile, ↗ hinüber zu den Erdarbeiten.
@@ -463,8 +465,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über Spec.Buildable
         // Verweis statt Platte im Fensterkopf. Er führt hinüber zum See und heißt deshalb ohne „Zum“: Mit „Zum“ zeigte der Pfeil
         // zurück wie bei „Zum Brunnen“ am Schlauchwagen, hier zeigt er ↗ wie bei „Hofbuch“ im Talboten (BP-105.05).
-        if(lake!=null)  // ↳ Nur bei neuen Bauten in einem Tal mit Dorfsee.
-            LinkButton(Left,161,LinkFit("Dorfsee",17),38,"Dorfsee",()=>App.Inspect(lake.Id,true),size:17,control:"Dorfsee",advice:"Zeigt den Dorfsee und öffnet seine Karte.");  // ↳ Kamera zum See und Inspektor, Breite nach der Beschriftung samt Pfeil.
+        float homeAt=Left;  // ↳ Der Verweis zum Eigenheim folgt dem Dorfsee oder steht am Anfang.
+        if(lake!=null){  // ↳ Nur bei neuen Bauten in einem Tal mit Dorfsee.
+            float lakeWidth=LinkFit("Dorfsee",17);homeAt+=lakeWidth+8;  // ↳ Breite nach der Beschriftung samt Pfeil.
+            LinkButton(Left,161,lakeWidth,38,"Dorfsee",()=>App.Inspect(lake.Id,true),size:17,control:"Dorfsee",advice:"Zeigt den Dorfsee und öffnet seine Karte.");  // ↳ Kamera zum See und Inspektor.
+        }  // ↳ Ende des Seeverweises.
+        if(App.Moving==0)LinkButton(homeAt,161,LinkFit("Eigenheim",17),38,"Eigenheim",()=>App.Open(Main.HouseTool),size:17,control:"Eigenheim",  // ↳ Hausbau nach eigenem Grundriss (BP-021.25).
+            advice:V.OwnHouse==null?"Haus nach eigenem Grundriss planen: Räume, Türen, Fenster, Böden und Dach.":"Eigenheim umbauen. Nur Neues kostet.");  // ↳ Erklärung je nach Stand.
         if(App.LaneTool){LaneControls();return;}  // ↳ Führt den Zweig aus, wenn App.LaneTool
         bool placed=App.Anchor.HasValue;  // ↳ Initialisiert placed mit App.Anchor.HasValue
         decimal cost=V.BuildCost(b,App.Moving);  // ↳ Initialisiert cost mit V.BuildCost(b,App.Moving)
@@ -1099,7 +1106,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             LinkButton(Left,340,Span,40,"Figur und Spielstände",()=>App.Open("profiles"));  // ↳ Verweis zu Figur und Spielständen.
             LinkButton(Left,384,Span,40,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Verweis zur Kompostecke, die Beschriftung nennt, was dort ansteht.
             LinkButton(Left,428,Span,40,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},control:"Marktlager");  // ↳ Verweis zum Marktlager, bei offenem Einkauf oder Rückgabe mit deren Namen.
-            Button(Left,486,Span,42,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Platte, weil sie die unverbindliche Vorschau am echten Haus startet, mit Abstand zu den Verweisen darüber.
+            Button(Left,486,169,42,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Platte, weil sie die unverbindliche Vorschau am echten Haus startet, mit Abstand zu den Verweisen darüber.
+            LinkButton(Left+177,486,170,42,"Eigenheim",()=>App.Open(Main.HouseTool),size:16,control:"Eigenheim",across:true,advice:"Ein eigenes Haus nach eigenem Grundriss neben dem Landhaus planen.");  // ↳ Verweis in den Hausbau (BP-021.25).
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
             T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.
@@ -1159,7 +1167,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)  // ↳ Bietet „Bodenbilanz“ als Aktion an, falls b.Kind=="bed"&&S.Water.Quality is {}…
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&b.Kind is not ("hut" or…
-            if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Ruft Button auf, falls b.Kind is not ("bed" or "wood" or…
+            if(b.House!=null)Button(Left,602,169,40,"Umbauen",()=>App.Open(Main.HouseTool),size:16,control:"Haus umbauen",advice:"Räume, Türen, Fenster und Beläge ändern. Nur Neues kostet.");  // ↳ Das Eigenheim ändert seinen Grundriss im Hausbau statt zu wandern (BP-021.25).
+            else if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Versetzen oder beim Teich Umbauen, nicht bei Beeten und Bäumen.
                 blocked:V.LineMoveBlock(b)??(b.Kind=="pond"&&V.PoolAt(b.Id)!.Total>0?"Gib vor dem Umbau die Fische ab.":null));  // ↳ Bei einer freien Linie vor dem Wechsel in den Rasterentwurf den passenden Ausweg anzeigen.
             if(tile is {Crop.Length:>0}&&b.Grows){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}&&b.Grows
                 bool armed=App.UprootTarget==b.Id;  // ↳ Initialisiert armed mit App.UprootTarget==b.Id

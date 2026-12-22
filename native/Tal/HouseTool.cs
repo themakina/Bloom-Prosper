@@ -1,0 +1,248 @@
+using Bloom;  // ↳ Beträge in der Hofwährung.
+using Godot;  // ↳ Zeiger, Sichtstrahl und Zeichnen.
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
+
+// Hausbau (BP-021.25 bis 021.27, BP-014.03): Räume aufziehen, Wände ziehen und abreißen, Türen und Fenster setzen,
+// Böden, Wandbeläge, Fassade und Dach wählen. Alles bleibt Entwurf, bis „Bauen“ den Kostenvoranschlag des Kerns bestätigt
+// (Valley.QuoteHome und BuildHome in TalCore/HomeBuilding.cs). Das 3D-Modell entsteht in HouseModel.cs.
+// Wege hinein: Verweis „Eigenheim“ in der Bauplanung und am Landhaus, „Umbauen“ am Eigenheim, Hofsuche und Hilfe F1 „hausbau“.
+// Der Entwurf bleibt bis zum Spielende erhalten, solange sich das gebaute Haus nicht ändert. Er wird nicht gespeichert.
+
+public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
+{  // ↳ Beginn des Hausbaus.
+    internal const string HouseTool="hausbau";  // ↳ Fenster, Werkzeug und Hilfethema heißen gleich.
+    internal static readonly string[] HouseModes=["raum","wand","abriss","tuer","fenster","boden","wandbelag","fassade","dach"];  // ↳ Werkzeuge im Fenster in Leserichtung.
+    const int HouseRim=36;  // ↳ Halbe Seite des Hofrasters, Ecken liegen zwischen −36 und 36 (Cell.Half im Kern).
+    internal HousePlan HouseDraft=HousePlan.Empty;  // ↳ Laufender Entwurf, beim ersten Öffnen das gebaute Haus.
+    string houseBase="";  // ↳ Signatur des gebauten Hauses, auf dem der Entwurf beruht.
+    readonly List<HousePlan> houseUndo=[],houseRedo=[];  // ↳ Schritte zurück und wieder vor, je höchstens 64.
+    internal string HouseMode="raum",HouseFloor=HouseCatalog.Floor,HouseCover="creme",HouseFacade=HouseCatalog.Outer,HouseRoof=HouseCatalog.Roof;  // ↳ Werkzeug und gewählte Beläge.
+    internal bool HouseWhole=true,HouseLow;  // ↳ Ganzer Raum oder ganze Fassade statt Einzelfläche, niedrige Wände in der Vorschau.
+    internal (int X,int Z)? HouseFrom,HouseCorner;  // ↳ Ecke beim Drücken und Ecke unter dem Zeiger.
+    internal Cell? HouseCellFrom,HouseCell;  // ↳ Zelle beim Drücken und Zelle unter dem Zeiger.
+    internal WallSide? HouseAim;  // ↳ Wandseite unter dem Zeiger.
+    HomeQuote? houseQuote;int houseQuoteKey;  // ↳ Letzter Kostenvoranschlag und sein Weltstand.
+    (HousePlan Base,string Mode,(int,int) A,(int,int) B,HousePlan Plan)? houseGhost;  // ↳ Vorschau des gerade gezogenen Raums oder der gezogenen Wand.
+
+    internal HouseView HouseShownView=>HouseMode=="dach"?HouseView.Full:HouseLow?HouseView.Low:HouseView.Open;  // ↳ Beim Dach das ganze Haus, sonst offen oder niedrig.
+    internal bool CanUndoHouse=>houseUndo.Count>0;  // ↳ Ob ein Schritt zurück möglich ist.
+    internal bool CanRedoHouse=>houseRedo.Count>0;  // ↳ Ob ein zurückgenommener Schritt wiederholbar ist.
+    internal bool HouseChanged=>V.OwnHouse?.House is {} built?!built.Same(HouseDraft):HouseDraft.WallKeys.Count>0;  // ↳ Ob der Entwurf vom gebauten Haus abweicht.
+    internal HomeQuote HouseQuote{get{  // ↳ Kostenvoranschlag des Kerns, neu nur bei geändertem Entwurf oder Weltstand.
+        int traffic=0;foreach(var a in V.S.People)traffic=HashCode.Combine(traffic,a.At,a.Next);  // ↳ Bewegte Personen können eine neue Wand kreuzen.
+        foreach(var w in V.Crew)traffic=HashCode.Combine(traffic,w.Body.At,w.Body.Next,w.OnDuty);  // ↳ Ebenso das Personal im Dienst.
+        int key=HashCode.Combine(V.Revision,V.F.Money,V.F.Day,V.Busy,HouseDraft.Signature,traffic);  // ↳ Alles, wovon der Voranschlag abhängt.
+        if(houseQuote==null||key!=houseQuoteKey){houseQuote=V.QuoteHome(HouseDraft);houseQuoteKey=key;}  // ↳ Wegesuche nur bei Bedarf.
+        return houseQuote;  // ↳ Der Kern prüft beim Bauen erneut.
+    }}  // ↳ Ende von HouseQuote
+    internal HousePlan HouseShown{get{  // ↳ Was die Welt gerade zeigt: Entwurf oder Entwurf mit laufendem Zug.
+        if(HouseFrom is not {} a||HouseCorner is not {} b||a==b||HouseMode is not ("raum" or "wand" or "abriss"))return HouseDraft;  // ↳ Ohne Zug der Entwurf selbst.
+        if(houseGhost is {} g&&ReferenceEquals(g.Base,HouseDraft)&&g.Mode==HouseMode&&g.A==a&&g.B==b)return g.Plan;  // ↳ Unveränderter Zug.
+        var plan=HouseMode switch{"raum"=>a.X==b.X||a.Z==b.Z?HouseDraft:HouseDraft.WithRoom(new(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z)),new(Math.Max(a.X,b.X)-1,Math.Max(a.Z,b.Z)-1)),  // ↳ Raum zwischen zwei Ecken.
+            "wand"=>HouseDraft.WithWall(a,b),_=>HouseDraft.WithoutLine(a,b)};  // ↳ Gerade Wand oder Abriss entlang der Linie.
+        houseGhost=(HouseDraft,HouseMode,a,b,plan);return plan;  // ↳ Für die nächsten Bilder merken.
+    }}  // ↳ Ende von HouseShown
+
+    internal void OpenHouse(){  // ↳ Beginnt mit dem gebauten Haus oder behält einen offenen Entwurf.
+        var built=V.OwnHouse?.House;string sign=built?.Signature??"";  // ↳ Gebautes Haus oder keines.
+        if(sign!=houseBase||!HouseChanged){HouseDraft=built??HousePlan.Empty;houseUndo.Clear();houseRedo.Clear();houseBase=sign;}  // ↳ Neuer Entwurf, wenn sich das Haus inzwischen geändert hat.
+        else Tell("Dein Entwurf ist noch da. „Verwerfen“ setzt ihn auf das gebaute Haus zurück.");  // ↳ Hinweis auf den behaltenen Entwurf.
+        HouseFrom=null;HouseCellFrom=null;houseQuote=null;houseGhost=null;  // ↳ Kein alter Zug und kein alter Voranschlag.
+        if(V.OwnHouse is {} home)World.Focus(WorldView.Locate(home),Math.Max(14,Math.Max(home.Width,home.Depth)*1.7f));  // ↳ Kamera zum bestehenden Haus.
+        World.Pitch=Math.Max(World.Pitch,.95f);  // ↳ Steiler Blick von oben in die Räume.
+    }  // ↳ Ende von OpenHouse
+    internal void CloseHouse(){HouseFrom=null;HouseCellFrom=null;HouseAim=null;World.ShowHomeDraft(null,HouseView.Full);}  // ↳ Zeigt wieder das gebaute Haus.
+    internal void SetHouseMode(string mode){HouseMode=mode;HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt das Werkzeug und verwirft einen halben Zug.
+    internal void SetHouseRoof(string id){HouseRoof=id;EditHouse(HouseDraft.WithRoof(id));}  // ↳ Die Deckung gilt sofort für das ganze Dach.
+    void EditHouse(HousePlan next){  // ↳ Übernimmt einen Schritt in den Entwurf mit Rücknahme.
+        if(next.Same(HouseDraft))return;  // ↳ Gleicher Entwurf, kein Schritt.
+        houseUndo.Add(HouseDraft);if(houseUndo.Count>64)houseUndo.RemoveAt(0);houseRedo.Clear();HouseDraft=next;  // ↳ Neuer Schritt löscht die Wiederholung.
+    }  // ↳ Ende von EditHouse
+    internal void UndoHouse(){if(houseUndo.Count==0)return;houseRedo.Add(HouseDraft);HouseDraft=houseUndo[^1];houseUndo.RemoveAt(houseUndo.Count-1);}  // ↳ Strg + Z im Hausbau.
+    internal void RedoHouse(){if(houseRedo.Count==0)return;houseUndo.Add(HouseDraft);HouseDraft=houseRedo[^1];houseRedo.RemoveAt(houseRedo.Count-1);}  // ↳ Strg + Y im Hausbau.
+    internal void ResetHouse(){EditHouse(V.OwnHouse?.House??HousePlan.Empty);}  // ↳ Verwerfen setzt auf das gebaute Haus zurück und lässt sich rückgängig machen.
+    internal bool CancelHouseDrag(){if(HouseFrom==null&&HouseCellFrom==null)return false;HouseFrom=null;HouseCellFrom=null;pressWorld=false;Drag=null;return true;}  // ↳ Esc und Rechtsklick brechen nur den laufenden Zug ab.
+    internal void ConfirmHouse(){  // ↳ Baut den Entwurf über den Kern.
+        var q=HouseQuote;  // ↳ Aktueller Voranschlag.
+        if(!q.Ok){Tell(q.Reason);NoteFailed=true;return;}  // ↳ Nennt den Sperrgrund.
+        if(!Act(V.BuildHome(HouseDraft,q),true))return;  // ↳ Bucht und baut, sonst Meldung des Kerns.
+        HouseDraft=V.OwnHouse?.House??HouseDraft;houseBase=HouseDraft.Signature;houseUndo.Clear();houseRedo.Clear();houseQuote=null;  // ↳ Weiterbauen am neuen Haus.
+    }  // ↳ Ende von ConfirmHouse
+
+    internal void AimHouse(Vector2 pointer){  // ↳ Ecke, Zelle und Wandseite unter dem Zeiger.
+        bool over=Ui.Covered(pointer);var ground=over?null:World.Ground(pointer);  // ↳ Über dem Fenster gibt es kein Ziel.
+        if(ground is {} g){  // ↳ Bodenpunkt gefunden.
+            HouseCorner=(Math.Clamp(Mathf.RoundToInt(g.X),-HouseRim,HouseRim),Math.Clamp(Mathf.RoundToInt(g.Z),-HouseRim,HouseRim));  // ↳ Nächste Rasterecke auf dem Hof.
+            var c=new Cell(Mathf.FloorToInt(g.X),Mathf.FloorToInt(g.Z));HouseCell=c.Inside?c:null;  // ↳ Meter unter dem Zeiger.
+        }else{HouseCorner=null;HouseCell=null;}  // ↳ Himmel oder Fenster.
+        HouseAim=over?null:AimWall(pointer,ground);  // ↳ Getroffene Wandseite.
+    }  // ↳ Ende von AimHouse
+    WallSide? AimWall(Vector2 pointer,Vector3? ground){  // ↳ Wandseite im Sichtstrahl, sonst die nächste Wand am Bodenpunkt.
+        var plan=HouseDraft;if(plan.WallKeys.Count==0)return null;  // ↳ Ohne Wände kein Ziel.
+        var origin=World.Eye.ProjectRayOrigin(pointer);var dir=World.Eye.ProjectRayNormal(pointer);  // ↳ Sichtstrahl.
+        var centre=Architecture.HomeCentre(plan);float floor=World.Rise(centre.X,centre.Z);  // ↳ Grundhöhe wie im Modell.
+        float height=HouseShownView==HouseView.Low?Architecture.HomeLow:Architecture.HomeWall,t=Architecture.HomeThick*.5f;  // ↳ Sichtbare Wandhöhe und halbe Dicke.
+        float closest=float.PositiveInfinity;WallSide? hit=null;  // ↳ Nächster Treffer.
+        foreach(var w in plan.WallKeys){  // ↳ Jedes Wandstück als Quader.
+            var box=w.AlongX?new Aabb(new(w.X,floor,w.Z-t),new(1,height,2*t)):new Aabb(new(w.X-t,floor,w.Z),new(2*t,height,1));  // ↳ Ein Meter Wand.
+            if(!WorldView.HitVolume(box,origin,dir,ref closest))continue;  // ↳ Nur ein näherer Treffer zählt.
+            var p=origin+dir*closest;float off=w.AlongX?p.Z-w.Z:p.X-w.X;  // ↳ Lage quer zur Wand.
+            bool front=Math.Abs(off)>t-.01f?off>0:(w.AlongX?origin.Z>w.Z:origin.X>w.X);  // ↳ Auf der Krone zählt die Seite zur Kamera.
+            hit=new WallSide(w,front);  // ↳ Getroffene Seite.
+        }  // ↳ Ende der Strahlprüfung.
+        if(hit!=null||ground is not {} g)return hit;  // ↳ Treffer oder kein Bodenpunkt.
+        float best=.45f;  // ↳ Höchstens 45 cm neben der Wand.
+        foreach(var w in plan.WallKeys){  // ↳ Nächste Wandlinie am Bodenpunkt.
+            float along=w.AlongX?g.X-w.X:g.Z-w.Z;if(along<0||along>1)continue;  // ↳ Nur neben dem Stück.
+            float off=w.AlongX?g.Z-w.Z:g.X-w.X;if(Math.Abs(off)>=best)continue;  // ↳ Abstand quer zur Wand.
+            best=Math.Abs(off);hit=new WallSide(w,off>0);  // ↳ Seite, auf der der Zeiger liegt.
+        }  // ↳ Ende der Bodensuche.
+        return hit;  // ↳ Wandseite oder nichts.
+    }  // ↳ Ende von AimWall
+
+    internal void HousePress(Vector2 at){AimHouse(at);HouseFrom=HouseCorner;HouseCellFrom=HouseCell;houseGhost=null;}  // ↳ Merkt Anfangsecke und Anfangszelle.
+    internal void HouseRelease(Vector2 at){  // ↳ Führt den Schritt des gewählten Werkzeugs aus.
+        AimHouse(at);var from=HouseFrom;var cellFrom=HouseCellFrom;HouseFrom=null;HouseCellFrom=null;houseGhost=null;  // ↳ Zug beenden.
+        var plan=HouseDraft;  // ↳ Grundlage des Schritts.
+        switch(HouseMode){  // ↳ Je Werkzeug.
+            case "raum":{  // ↳ Raum zwischen zwei Ecken.
+                if(from is not {} a||HouseCorner is not {} b)return;  // ↳ Ohne Bodenpunkt kein Raum.
+                if(a.X==b.X||a.Z==b.Z){Tell("Ziehe den Raum von Ecke zu Ecke über mindestens einen Meter in beide Richtungen.");return;}  // ↳ Kein Raum ohne Fläche.
+                EditHouse(plan.WithRoom(new(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z)),new(Math.Max(a.X,b.X)-1,Math.Max(a.Z,b.Z)-1)));break;}  // ↳ Vier Wände um das Rechteck.
+            case "wand":{  // ↳ Gerade Wand.
+                if(from is not {} a||HouseCorner is not {} b)return;  // ↳ Ohne Bodenpunkt keine Wand.
+                if(a==b){Tell("Ziehe die Wand von Ecke zu Ecke.");return;}  // ↳ Ein Klick allein baut nichts.
+                EditHouse(plan.WithWall(a,b));break;}  // ↳ Wand entlang der längeren Richtung.
+            case "abriss":{  // ↳ Abriss per Klick oder Zug.
+                if(from is {} a&&HouseCorner is {} b&&a!=b)EditHouse(plan.WithoutLine(a,b));  // ↳ Alles entlang der gezogenen Linie.
+                else if(HouseAim is {} hit)EditHouse(plan.Without([hit.Wall]));  // ↳ Das angeklickte Wandstück.
+                else Tell("Klicke auf ein Wandstück oder ziehe entlang einer Wand.");  // ↳ Kein Ziel.
+                break;}  // ↳ Ende des Abrisses.
+            case "tuer" or "fenster":{  // ↳ Öffnung setzen oder entfernen.
+                if(HouseAim is not {} side){Tell("Klicke auf ein Wandstück.");return;}  // ↳ Kein Ziel.
+                var kind=HouseMode=="tuer"?HouseOpening.Door:HouseOpening.Window;  // ↳ Gewählte Öffnung.
+                EditHouse(plan.WithOpening(side.Wall,plan.OpeningAt(side.Wall)==kind?HouseOpening.None:kind));break;}  // ↳ Gleiche Öffnung erneut angeklickt entfernt sie.
+            case "boden":{  // ↳ Boden für einen Raum, eine Fläche oder einen Meter.
+                if(cellFrom is not {} a||HouseCell is not {} b)return;  // ↳ Ohne Bodenpunkt kein Belag.
+                IEnumerable<Cell> cells=a==b&&HouseWhole&&plan.RoomAt(b) is int room and >=0?plan.RoomCells(room):  // ↳ Ein Klick färbt den ganzen Raum.
+                    from x in Enumerable.Range(Math.Min(a.X,b.X),Math.Abs(a.X-b.X)+1) from z in Enumerable.Range(Math.Min(a.Z,b.Z),Math.Abs(a.Z-b.Z)+1) where plan.Inside(new(x,z)) select new Cell(x,z);  // ↳ Sonst die Meter im gezogenen Rechteck.
+                var list=cells.ToArray();  // ↳ Feste Auswahl.
+                if(list.Length==0){Tell("Böden liegen nur in geschlossenen Räumen.");return;}  // ↳ Außen kein Boden.
+                EditHouse(plan.WithFloor(list,HouseFloor));break;}  // ↳ Belag übernehmen.
+            case "wandbelag" or "fassade":{  // ↳ Belag einer Wandseite, eines Raums oder der ganzen Fassade.
+                if(HouseAim is not {} side){Tell("Klicke auf eine Wandseite.");return;}  // ↳ Kein Ziel.
+                bool outer=plan.Outer(side);  // ↳ Außen- oder Innenseite.
+                if(HouseMode=="wandbelag"&&outer){Tell("Das ist eine Außenseite. Wähle Fassade.");return;}  // ↳ Innenbelag nur innen.
+                if(HouseMode=="fassade"&&!outer){Tell("Das ist eine Innenseite. Wähle Wandbelag.");return;}  // ↳ Fassade nur außen.
+                IEnumerable<WallSide> sides=!HouseWhole?[side]:outer?plan.FacadeSides():plan.RoomSides(plan.RoomAt(side.Facing));  // ↳ Einzeln oder für alles Zusammengehörige.
+                EditHouse(plan.WithCovering(sides,HouseMode=="fassade"?HouseFacade:HouseCover));break;}  // ↳ Belag übernehmen.
+            default:Tell("Wähle die Deckung im Fenster. Sie gilt für das ganze Dach.");break;  // ↳ Das Dach braucht keinen Klick.
+        }  // ↳ Ende der Werkzeuge.
+    }  // ↳ Ende von HouseRelease
+}  // ↳ Ende des Hausbaus.
+
+public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
+{  // ↳ Beginn der Hausbauanzeige.
+    static readonly string[] houseCaptions=["Raum","Wand","Abriss","Tür","Fenster","Boden","Wandbelag","Fassade","Dach"];  // ↳ Beschriftungen in der Reihenfolge von Main.HouseModes.
+    static readonly string[] houseAdvice=[  // ↳ Erklärung je Werkzeug, auch als Hinweis im Fenster.
+        "Ziehe von Ecke zu Ecke. Vier Wände umschließen einen neuen Raum.",  // ↳ Raum.
+        "Ziehe eine gerade Wand von Ecke zu Ecke. Umschlossene Flächen werden Räume.",  // ↳ Wand.
+        "Klicke ein Wandstück an oder ziehe entlang einer Wand. Abriss kostet nichts.",  // ↳ Abriss.
+        "Klicke ein Wandstück an. Eine Tür nach draußen wird Haustür.",  // ↳ Tür.
+        "Klicke ein Wandstück an. Erneutes Klicken entfernt das Fenster.",  // ↳ Fenster.
+        "Klicke in einen Raum oder ziehe über mehrere Meter.",  // ↳ Boden.
+        "Klicke eine Innenseite an. Gilt für den Raum oder eine Seite.",  // ↳ Wandbelag.
+        "Klicke eine Außenseite an. Gilt für die Fassade oder ein Stück.",  // ↳ Fassade.
+        "Wähle die Deckung. Sie gilt für das ganze Dach."];  // ↳ Dach.
+    static string Priced(HouseMaterial m)=>m.Price==0?$"{m.Name}   ·   im Wandpreis":$"{m.Name}   ·   {Euro.Show(m.Price)} je m²";  // ↳ Belag mit Preis.
+    static readonly string[] floorNames=HouseCatalog.Floors.Select(Priced).ToArray(),coverNames=HouseCatalog.Coverings.Select(Priced).ToArray(),roofNames=HouseCatalog.Roofs.Select(Priced).ToArray();  // ↳ Auswahllisten mit Preisen.
+    static int Pick(HouseMaterial[] list,string id)=>Math.Max(0,Array.FindIndex(list,m=>m.Id==id));  // ↳ Stelle des gewählten Belags.
+    static List<(string Label,string Amount)> HouseRows(HouseBill bill){  // ↳ Zeilen der Abrechnung, nur mit Inhalt.
+        var rows=new List<(string,string)>();  // ↳ Höchstens sechs Zeilen.
+        if(bill.Walls>0)rows.Add(($"Neue Wände   ·   {bill.Walls} m",Euro.Show(bill.WallCost)));  // ↳ Wandmeter mit Grundputz.
+        if(bill.Removed>0)rows.Add(($"Abriss   ·   {bill.Removed} m","kostenlos"));  // ↳ Abriss bringt nichts zurück.
+        if(bill.Doors+bill.Windows>0)rows.Add(($"Türen {bill.Doors}   ·   Fenster {bill.Windows}",Euro.Show(bill.OpeningCost)));  // ↳ Neue oder getauschte Öffnungen.
+        if(bill.FloorArea>0)rows.Add(($"Böden   ·   {bill.FloorArea} m²",Euro.Show(bill.FloorCost)));  // ↳ Neue Bodenbeläge.
+        if(bill.CoverArea>0)rows.Add(($"Wandbeläge   ·   {Measures.Show(bill.CoverArea,Unit.SquareMetre)}",Euro.Show(bill.CoverCost)));  // ↳ Neue Wandbeläge.
+        if(bill.RoofArea>0)rows.Add(($"Dach   ·   {bill.RoofArea} m²",Euro.Show(bill.RoofCost)));  // ↳ Neue Dachdeckung.
+        return rows;  // ↳ Leere Abrechnung ohne Zeilen.
+    }  // ↳ Ende von HouseRows
+
+    void HousePanel(){  // ↳ Seitenfenster des Hausbaus.
+        var plan=App.HouseDraft;var q=App.HouseQuote;bool built=V.OwnHouse!=null;string mode=App.HouseMode;  // ↳ Entwurf, Voranschlag und Werkzeug.
+        var rows=HouseRows(q.Bill);  // ↳ Abrechnung zuerst, damit das Fenster genau so hoch wird wie sein Inhalt.
+        string status=q.Ok?$"{(plan.RoomCount==1?"1 Raum":$"{plan.RoomCount} Räume")}   ·   {plan.Cells.Count} m² Wohnfläche":q.Reason;  // ↳ Ergebnis oder Sperrgrund.
+        int lines=Math.Max(1,Rows(status,Span,16).Count);  // ↳ Zeilen des Hinweises unter der Abrechnung.
+        int boxTop=492,boxHeight=rows.Count==0?76:rows.Count*25+64,statusTop=boxTop+boxHeight+22,buttons=statusTop+lines*20+10;  // ↳ Lage der Teile von oben nach unten.
+        Side("Hof    /    Eigenheim",built?"Umbau":"Hausbau",buttons+44+24-116);  // ↳ Fenster endet knapp unter den Schaltflächen.
+        string back="Zum Bauen   "+App.Shortcut("build");float reach=LinkFit(back,16);  // ↳ Rückweg zur Bauplanung mit Taste.
+        LinkButton(Left+Span-reach,162,reach,36,back,()=>App.SwitchTool("build"),size:16,control:"Zum Bauen",advice:"Zurück zur Bauplanung. Der Entwurf bleibt bis zum nächsten Öffnen erhalten.");  // ↳ Rechtsbündig in der Titelzeile.
+        for(int i=0;i<Main.HouseModes.Length;i++){  // ↳ Neun Werkzeuge in drei Reihen.
+            string m=Main.HouseModes[i];  // ↳ Kennung des Werkzeugs.
+            ChoiceButton(Left+(i%3)*118,222+(i/3)*40,111,35,houseCaptions[i],()=>App.SetHouseMode(m),selected:m==mode,size:16,control:houseCaptions[i],advice:houseAdvice[i]);  // ↳ Gewähltes Werkzeug hervorgehoben.
+        }  // ↳ Ende der Werkzeuge.
+        switch(mode){  // ↳ Belag oder Erklärung des Werkzeugs.
+            case "boden":Choice("hausboden",Left,352,Span,floorNames,Pick(HouseCatalog.Floors,App.HouseFloor),i=>App.HouseFloor=HouseCatalog.Floors[i].Id,"Bodenbelag wählen. Klicke danach in einen Raum.");break;  // ↳ Böden.
+            case "wandbelag":Choice("hauswand",Left,352,Span,coverNames,Pick(HouseCatalog.Coverings,App.HouseCover),i=>App.HouseCover=HouseCatalog.Coverings[i].Id,"Wandbelag wählen. Klicke danach eine Innenseite an.");break;  // ↳ Innenwände.
+            case "fassade":Choice("hausfassade",Left,352,Span,coverNames,Pick(HouseCatalog.Coverings,App.HouseFacade),i=>App.HouseFacade=HouseCatalog.Coverings[i].Id,"Fassade wählen. Klicke danach eine Außenseite an.");break;  // ↳ Außenwände.
+            case "dach":Choice("hausdach",Left,352,Span,roofNames,Pick(HouseCatalog.Roofs,plan.RoofMaterial),i=>App.SetHouseRoof(HouseCatalog.Roofs[i].Id),"Dachdeckung wählen. Sie gilt sofort für den Entwurf.");break;  // ↳ Dach.
+            default:Hint(houseAdvice[Array.IndexOf(Main.HouseModes,mode)],Left,358,Span,Ink,16,20);break;  // ↳ Erklärung für Wände und Öffnungen.
+        }  // ↳ Ende der Belagwahl.
+        if(mode is "boden" or "wandbelag" or "fassade"){  // ↳ Reichweite des Belags.
+            string whole=mode=="fassade"?"Ganze Fassade":"Ganzer Raum";  // ↳ Beschriftung nach Werkzeug.
+            ChoiceButton(Left,400,171,35,whole,()=>App.HouseWhole=true,selected:App.HouseWhole,size:16,control:whole,advice:mode=="fassade"?"Ein Klick gilt für alle Außenseiten.":"Ein Klick gilt für den ganzen Raum.");  // ↳ Alles Zusammengehörige.
+            ChoiceButton(Left+176,400,171,35,"Einzeln",()=>App.HouseWhole=false,selected:!App.HouseWhole,size:16,control:"Einzeln",advice:mode=="boden"?"Ein Klick gilt für einen Meter, Ziehen für eine Fläche.":"Ein Klick gilt für ein Wandstück.");  // ↳ Nur das angeklickte Stück.
+        }else T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand mit Grundputz","abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",_=>"Preis je m² Grundfläche"},Left,418,Span,16,Fade);  // ↳ Preis des Werkzeugs.
+        Button(Left,446,111,36,"Rückgängig",App.UndoHouse,blocked:App.CanUndoHouse?null:"Noch kein Schritt im Entwurf.",size:16,control:"Rückgängig",advice:"Nimmt den letzten Schritt zurück   ·   Strg + Z");  // ↳ Schritt zurück.
+        Button(Left+118,446,111,36,"Wiederholen",App.RedoHouse,blocked:App.CanRedoHouse?null:"Nichts zum Wiederholen.",size:16,control:"Wiederholen",advice:"Stellt den zurückgenommenen Schritt wieder her   ·   Strg + Y");  // ↳ Schritt wieder vor.
+        Button(Left+236,446,111,36,App.HouseLow?"Wände hoch":"Wände tief",()=>App.HouseLow=!App.HouseLow,blocked:mode=="dach"?"Beim Dach zeigt die Vorschau das ganze Haus.":null,size:16,control:"Wandhöhe",advice:"Senkt die Wände in der Vorschau, damit du in die Räume siehst.");  // ↳ Niedrige Wände zum Planen.
+        Box(Left,boxTop,Span,boxHeight,Pine,13);  // ↳ Abrechnung.
+        if(rows.Count==0)Hint(built?"Ändere das Haus auf der Karte. Nur Neues kostet.":"Ziehe auf der Karte einen Raum auf. Wände folgen dem Meterraster.",Left+17,boxTop+26,313,Milk,16,21);  // ↳ Erster Schritt.
+        else{  // ↳ Posten und Summe.
+            int y=boxTop+26;foreach(var (label,amount) in rows){T(label,Left+17,y,200,16,Milk);T(amount,Left+220,y,110,16,Milk,false,false,true);y+=25;}  // ↳ Ein Posten je Zeile.
+            DrawLine(new(Left+17,y-7),new(Left+330,y-7),Slate,1);T("Gesamt",Left+17,y+13,200,17,Milk);T(Euro.Show(q.Cost),Left+220,y+13,110,17,Milk,false,false,true);  // ↳ Summe unter dem Strich.
+        }  // ↳ Ende der Abrechnung.
+        Hint(status,Left,statusTop,Span,q.Ok?Ink:Coral,16,20);  // ↳ Wohnfläche oder Sperrgrund.
+        Button(Left,buttons,96,44,"Verwerfen",App.ResetHouse,blocked:App.HouseChanged?null:"Der Entwurf entspricht dem gebauten Haus.",size:16,control:"Verwerfen",advice:"Setzt den Entwurf auf das gebaute Haus zurück. Strg + Z holt ihn wieder.");  // ↳ Zurück zum gebauten Stand.
+        Button(Left+105,buttons,242,44,(built?"Umbauen":"Bauen")+"   ·   "+Euro.Show(q.Cost),App.ConfirmHouse,blocked:q.Ok?null:q.Reason,primary:true,size:18,control:"Haus bauen",advice:"Bucht den Betrag in den Hofausbau und baut sofort.");  // ↳ Bauauftrag mit Betrag.
+    }  // ↳ Ende von HousePanel
+
+    void HouseMarks(){  // ↳ Rechteck, Linie und Ziel unter dem Zeiger auf der Karte.
+        var plan=App.HouseDraft;string mode=App.HouseMode;var at=App.HouseCorner;var from=App.HouseFrom;  // ↳ Entwurf, Werkzeug und Ecken.
+        if(mode is "raum" or "wand" or "abriss"&&at is {} c){  // ↳ Werkzeuge mit Ecken.
+            for(int dx=-3;dx<3;dx++)for(int dz=-3;dz<3;dz++)Boundary(c.X+dx,c.Z+dz,1,1,new Color(Milk,.3f),0,1,.03f);  // ↳ Feines Meterraster um den Zeiger.
+            if(from is {} a&&a!=c){  // ↳ Laufender Zug.
+                if(mode=="raum"){  // ↳ Rechteck des neuen Raums.
+                    int w=Math.Abs(c.X-a.X),d=Math.Abs(c.Z-a.Z);bool ok=w>0&&d>0;  // ↳ Maße.
+                    Boundary(Math.Min(a.X,c.X),Math.Min(a.Z,c.Z),Math.Max(w,.05f),Math.Max(d,.05f),ok?Milk:Coral,.1f,2.4f,.04f);  // ↳ Umriss am Boden.
+                    Mark(new(Math.Min(a.X,c.X)+w*.5f,2.9f,Math.Min(a.Z,c.Z)+d*.5f),ok?$"{w} × {d} m":"Breiter ziehen",Pine,Milk,ok?96:136);  // ↳ Maße über dem Raum.
+                }else{  // ↳ Gerade Linie für Wand und Abriss.
+                    bool along=Math.Abs(c.X-a.X)>=Math.Abs(c.Z-a.Z);int len=along?Math.Abs(c.X-a.X):Math.Abs(c.Z-a.Z);  // ↳ Längere Richtung wie im Kern.
+                    var colour=mode=="abriss"?Coral:Milk;  // ↳ Abriss rot.
+                    if(along)Boundary(Math.Min(a.X,c.X),a.Z-.09f,len,.18f,colour,.3f,2,.05f);else Boundary(a.X-.09f,Math.Min(a.Z,c.Z),.18f,len,colour,.3f,2,.05f);  // ↳ Linie am Boden.
+                    Mark(new(along?Math.Min(a.X,c.X)+len*.5f:a.X,2.9f,along?a.Z:Math.Min(a.Z,c.Z)+len*.5f),$"{len} m",Pine,Milk,72);  // ↳ Länge über der Linie.
+                }  // ↳ Ende der Linie.
+            }else Boundary(c.X-.12f,c.Z-.12f,.24f,.24f,Milk,.6f,1.5f,.05f);  // ↳ Ecke unter dem Zeiger.
+        }  // ↳ Ende der Eckwerkzeuge.
+        if(App.HouseAim is {} side&&from==null&&mode is "abriss" or "tuer" or "fenster" or "wandbelag" or "fassade"){  // ↳ Gezielte Wandseite.
+            var w=side.Wall;bool outer=plan.Outer(side);bool fits=mode switch{"wandbelag"=>!outer,"fassade"=>outer,_=>true};  // ↳ Passt die Seite zum Werkzeug?
+            float k=side.Front?.08f:-.3f;var colour=mode=="abriss"||!fits?Coral:Mint;  // ↳ Streifen auf der gezielten Seite.
+            if(w.AlongX)Boundary(w.X,w.Z+k,1,.22f,colour,.3f,2,.05f);else Boundary(w.X+k,w.Z,.22f,1,colour,.3f,2,.05f);  // ↳ Markiert ein Wandstück.
+            var open=plan.OpeningAt(w);  // ↳ Vorhandene Öffnung.
+            string label=mode switch{"tuer"=>open==HouseOpening.Door?"Tür entfernen":$"Tür   ·   {Euro.Show(HouseCatalog.DoorPrice)}","fenster"=>open==HouseOpening.Window?"Fenster entfernen":$"Fenster   ·   {Euro.Show(HouseCatalog.WindowPrice)}",  // ↳ Öffnungen mit Preis.
+                "abriss"=>"Abreißen",_=>outer?"Außenseite":"Innenseite"};  // ↳ Abriss und Beläge.
+            Mark(new(w.AlongX?w.X+.5f:w.X,2.9f,w.AlongX?w.Z:w.Z+.5f),label,fits?Pine:Coral,Milk,label.Length>12?168:110);  // ↳ Beschriftung über dem Stück.
+        }  // ↳ Ende der Wandseite.
+        if(mode=="boden"&&App.HouseCell is {} cell){  // ↳ Fläche des Bodens.
+            if(App.HouseCellFrom is {} start&&start!=cell)Boundary(Math.Min(start.X,cell.X),Math.Min(start.Z,cell.Z),Math.Abs(start.X-cell.X)+1,Math.Abs(start.Z-cell.Z)+1,Mint,.16f,2,.05f);  // ↳ Gezogenes Rechteck.
+            else if(App.HouseWhole&&plan.RoomAt(cell) is int room and >=0){  // ↳ Ganzer Raum unter dem Zeiger.
+                var cells=plan.RoomCells(room);  // ↳ Zellen des Raums.
+                foreach(var r in cells){  // ↳ Nur der äußere Umriss als Linie.
+                    int edges=(plan.RoomAt(r.Offset(0,-1))==room?0:1)|(plan.RoomAt(r.Offset(1,0))==room?0:2)|(plan.RoomAt(r.Offset(0,1))==room?0:4)|(plan.RoomAt(r.Offset(-1,0))==room?0:8);  // ↳ Kanten zu anderen Räumen oder nach draußen.
+                    Boundary(r.X,r.Z,1,1,Mint,.16f,2,.05f,edges);  // ↳ Fläche und Rand.
+                }  // ↳ Ende des Raums.
+                Mark(new((float)cells.Average(r=>r.X)+.5f,1.2f,(float)cells.Average(r=>r.Z)+.5f),plan.Size(room),Pine,Milk,96);  // ↳ Größe des Raums.
+            }else Boundary(cell.X,cell.Z,1,1,plan.Inside(cell)?Mint:Coral,.16f,2,.05f);  // ↳ Einzelner Meter.
+        }  // ↳ Ende des Bodens.
+    }  // ↳ Ende von HouseMarks
+}  // ↳ Ende der Hausbauanzeige.
