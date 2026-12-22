@@ -128,8 +128,8 @@ native/Tal/EgoFarmChecks.cs	Clienttest	BP-100 BP-024 BP-065	4	–
 native/Tal/EgoHallChecks.cs	Clienttest	BP-100 BP-065	2	–
 native/Tal/EgoLook.cs	Client	BP-100 BP-105 BP-134	11	–
 native/Tal/EgoLookChecks.cs	Clienttest	BP-100	5	–
-native/Tal/EgoPad.cs	Client	BP-100 BP-105	5	–
-native/Tal/EgoPadChecks.cs	Clienttest	BP-100 BP-105	8	–
+native/Tal/EgoPad.cs	Client	BP-100 BP-105	8	–
+native/Tal/EgoPadChecks.cs	Clienttest	BP-100 BP-105	9	–
 native/Tal/EgoShow.cs	Client	BP-100 BP-105 BP-134	4	–
 native/Tal/EgoShowChecks.cs	Clienttest	BP-100 BP-105 BP-134	6	–
 native/Tal/EgoSlideChecks.cs	Clienttest	BP-100 BP-024	10	–
@@ -209,14 +209,14 @@ native/Tal/Interaction.cs	Client	BP-133 BP-134 BP-021 BP-018	17	–
 native/Tal/InteractionChecks.cs	Clienttest	BP-105 BP-134	5	–
 native/Tal/Joinery.cs	Client	BP-021 BP-018 BP-101 BP-134	27	–
 native/Tal/Journey.cs	Client	BP-137 BP-136 BP-094	20	–
-native/Tal/KeyWindow.cs	Client	BP-105 BP-006	7	–
+native/Tal/KeyWindow.cs	Client	BP-105 BP-006	10	–
 native/Tal/KitchenPlanChecks.cs	Clienttest	BP-070 BP-034 BP-065 BP-068 BP-071	6	–
 native/Tal/KitchenPlanWindow.cs	Client	BP-070	3	–
 native/Tal/KitchenWindow.cs	Client	BP-070	3	–
 native/Tal/Knowledge.cs	Client	BP-136 BP-138	9	–
 native/Tal/Landscape.cs	Client	BP-101 BP-011 BP-021	53	–
 native/Tal/Lanes.cs	Client	BP-015 BP-101 BP-103	31	–
-native/Tal/Layout.cs	Client	BP-105 BP-132	72	–
+native/Tal/Layout.cs	Client	BP-105 BP-132	74	–
 native/Tal/LeafGeometry.cs	Client	BP-035 BP-032 BP-101	3	–
 native/Tal/LeafPrint.cs	Client	BP-035 BP-032 BP-101	1	–
 native/Tal/LeafSurface.cs	Client	BP-035 BP-032 BP-101	6	–

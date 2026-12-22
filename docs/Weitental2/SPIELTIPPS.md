@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald und Bach in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald und Bach in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -2173,6 +2173,14 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 >
 > Jede Änderung gilt sofort für das gewählte Profil unter **F4** und gehört zu diesem Rechner, nicht zum Spielstand. Eine geänderte Zeile nennt ihre Standardtaste. **Standardtasten** setzt nur die Tasten zurück, Schrift, Kontrast und Fenster bleiben.
 
+### Mit dem Gamepad spielen
+
+> **In Entwicklung auf main** · Mit einem angeschlossenen Gamepad kommst du am Hof ohne Maus aus. In der Hofansicht schiebt der linke Stick die Kamera, je weiter du ihn neigst, desto schneller. Der rechte Stick dreht und neigt die Ansicht, nach unten blickst du steiler auf den Hof. **RT** zoomt heran, **LT** heraus.
+>
+> Sobald du Sticks oder Trigger benutzt, zeigt ein kleiner Kreis in der Bildmitte, wohin **A** und **X** wirken. **A** wirkt dort wie ein Linksklick, **X** öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Mitte. **B** schließt Fenster und Menüs wie **Esc**. **Y** wechselt in die [Ego-Ansicht](#aus-den-augen-deiner-figur) und zurück, **Zurück** bringt dich zum eigenen Hof. Mit **Start** oder dem Steuerkreuz wählst du die Leiste und Fenster, **A** bestätigt. Solange kein Kreis zu sehen ist, wählt auch **A** die Leiste. Bewegst du die Maus, verschwindet der Kreis wieder.
+>
+> Werkzeuge mit eigenem Fenster wie **Beete**, **Saatgut** und **Gießen** sowie das Aufziehen von Flächen bedienst du weiter mit der Maus. Unter **F4 → Alle Tasten → Gamepad** steht die ganze Belegung. Dort stellst du mit **Stick-Tempo** ein, wie schnell der rechte Stick dreht und neigt. **Drehgefühl**, **Bewegen**, **Zoomtempo** und das Umkehren unter **Kamera → Steuerung & Touchpad** gelten auch für das Gamepad.
+
 ### Schaltflächen lesen
 
 Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was eine Schaltfläche tut, bevor du klickst.
@@ -2241,7 +2249,7 @@ Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst
 
 **Werkzeuge** · **Beete**, **Saatgut** und **Gießen** öffnen ihr Fenster und geben den Mauszeiger frei. Du klickst wie gewohnt auf die Wiese oder das Beet vor dir. **Jäten**, **Düngen** und **Ernten** haben kein Fenster, dann zielst du mit dem Fadenkreuz auf das Beet und klickst. So kannst du einen ganzen Hoftag vom Beet bis zum Verkauf aus ihren Augen spielen.
 
-**Mit dem Gamepad** · Der linke Stick lässt deine Bäuerin gehen, der rechte lenkt den Blick. **A** wirkt wie ein Linksklick am Fadenkreuz, **X** öffnet dort die Handgriffe, **B** schließt das Menü wieder. Auch ohne Mausblick zeigt dir das Fadenkreuz, wohin **A** und **X** wirken, sobald du das Gamepad benutzt. Bewegst du die Maus, verschwindet es wieder. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** gelten auch für den Stick.
+**Mit dem Gamepad** · Der linke Stick lässt deine Bäuerin gehen, der rechte lenkt den Blick. **A** wirkt wie ein Linksklick am Fadenkreuz, **X** öffnet dort die Handgriffe, **B** schließt das Menü wieder. Auch ohne Mausblick zeigt dir das Fadenkreuz, wohin **A** und **X** wirken, sobald du das Gamepad benutzt. Bewegst du die Maus, verschwindet es wieder. **Drehgefühl**, **Stick-Tempo** sowie **Drehen umkehren** und **Neigen umkehren** gelten auch für den Stick. **Y** führt zurück in die Hofansicht, die ganze Belegung steht unter [Mit dem Gamepad spielen](#mit-dem-gamepad-spielen).
 
 **Im Fachmarkt** · Mit **Markt** in der Seitenleiste geht deine Bäuerin in die Markthalle zur Wagenstation, und du bleibst in ihrem Kopf. Wagen, Regale, Kasse und Wareneingang wählst du im Fenster wie gewohnt, der Blick springt dabei nicht. Bei **Einpacken** geht sie selbst zum Regal. Auch andere Fenster, die ihr nach einem Auftrag folgen, etwa beim Kompost oder beim Verkauf, lassen dich in ihren Augen. Folgst du Mira oder wählst du die **Nahansicht**, wechselst du in die Hofansicht.
 

@@ -1735,10 +1735,10 @@ LOG.update(Egohof="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
 PROBE_TYPES.update(Egohof="Spiel")  # ↳ Bedienung über Werkzeuge, Fenster und Fadenkreuz im Client.
 EVIDENCE.update(Egohof="Schritte mit W weg und zurück, Beet anlegen, säen und gießen mit freiem Zeiger im Werkzeugfenster, Ruhe bis zur Reife, Ernten am Fadenkreuz und Verkauf auf dem Marktweg, durchgehend in der Ego-Ansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
-# BP-100.08: Gamepad in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
-LOG.update(Egopad="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
-PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks und Knöpfe im Client.
-EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, ohne Mausblick zeigen Stick und A das Fadenkreuz und die Maus nimmt es weg, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+# BP-100.08: Gamepad in Hofansicht und Ego-Ansicht. Seit den Sticks in der Hofansicht stammt der Clientbeleg aus dem eigenen Lauf.
+LOG.update(Egopad="Gamepad-Hofansicht-Linux")  # ↳ Lauf mit Sticks, Triggern und Gamepadseite.
+PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks, Trigger und Knöpfe im Client.
+EVIDENCE.update(Egopad="Hofansicht: linker Stick schiebt wie W und halber Ausschlag halb so weit, rechter Stick dreht und neigt steiler, RT und LT zoomen, Spielstand unverändert, Fadenkreuz nach dem Stick, X öffnet die Handgriffe am Wohnhaus, A wirkt wie ein Linksklick, ohne Fadenkreuz wählt A die Leiste, Y wechselt die Ansicht, Zurück führt zum Hof, Stick-Tempo und Gamepadseite im Fensterprofil. Ego-Ansicht: Totzone, Gehen, Drehen und Neigen samt Neigen umkehren, A und X am Fadenkreuz, B schließt das Menü, Fadenkreuz ohne Mausblick und die Maus nimmt es weg, im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 # BP-100.09: Zeigen aus der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
 LOG.update(Egozeigen="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.

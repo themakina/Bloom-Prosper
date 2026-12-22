@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5758cf16e9f425a3b3e19468766b16e2a19ad73f835e3173da17a2a36dc876cb) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7f913ef45f262cb48b705d7311ee23fe3019a1b1471ae569d06ea2e462330dd1) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5f81b9a58fad238fd73b8437412967a769a0674e34ef461f9ff365df52ba26ec) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/44b2cea84bf0fc6362cabab0b5ef8607865b4a6c5e4aa4167a2845c9266b0f23) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 688 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13828 |
+| Roslyn-Einträge | 4231 | 13837 |
 | Eigene Unterfunktions-IDs | 168 | 770 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1006, neu 9732, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1006, neu 9741, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1305 | 129 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1307 | 129 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2437 | 164 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 224 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Main | 113 / 227 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Gamepad in der Hofansicht](https://github.com/themakina/Bloom-Prosper/blob/44b2cea84bf0fc6362cabab0b5ef8607865b4a6c5e4aa4167a2845c9266b0f23/docs/Weitental2/Tests31/Gamepad-Hofansicht-Linux.txt) · [Spielcode 5f81b9a58fad](https://github.com/themakina/Bloom-Prosper/commit/5f81b9a58fad238fd73b8437412967a769a0674e34ef461f9ff365df52ba26ec). Linker Stick schiebt wie **W** und stufenlos, rechter Stick dreht und neigt steiler, Trigger zoomen, **A** und **X** am Fadenkreuz, **Y** und **Zurück**, Stick-Tempo und Gamepadseite im Fensterprofil, Sticks und Knöpfe als Godot-Eingaben ohne Gerät im Linux-Client ohne Bildausgabe. Windows, echte Gamepads und persönliche Abnahme offen.
 - [Hofpost zählt Marktmeldungen nur zu eigener Ware](https://github.com/themakina/Bloom-Prosper/blob/7f913ef45f262cb48b705d7311ee23fe3019a1b1471ae569d06ea2e462330dd1/docs/Weitental2/Tests31/Hofpost-Markt-Linux.txt) · [Spielcode 5758cf16e9f4](https://github.com/themakina/Bloom-Prosper/commit/5758cf16e9f425a3b3e19468766b16e2a19ad73f835e3173da17a2a36dc876cb). Meldungen von Börse, Nachbarhöfen und Tagesnachfrage zu Waren ohne Saat, Beet, Lager, Obstbaum oder Arbeit der letzten 14 Tage stehen gelesen unter Handel. Auszeichnungen, Dorfleben und Angebote des Fachmarkts zählen weiter als neu. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Bodenarten aus dem Weltmenü eines Sandbeets](https://github.com/themakina/Bloom-Prosper/blob/4802735c261220c18a6c1b87c197f6169a5c1a2927acba76d47d67a798547fd5/docs/Weitental2/Tests31/Sammlung12-Linux.txt) · [Spielcode 2d5f436c7892](https://github.com/themakina/Bloom-Prosper/commit/2d5f436c78922770e595b97218809908eb4e1059c8f377cb375bc5d52e4c303b). Das Weltmenü eines bepflanzten Beets mit Sand in der Mitte führt zu den Bodenarten, die Fläche ist dort gewählt. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Kohlpause schon im Zonenfenster](https://github.com/themakina/Bloom-Prosper/blob/7bcfd89ece4b6bba8c27cfb64f3f41b95809da41fba484a4d718e8fe7a1b58c0/docs/Weitental2/Tests31/Sammlung11-Linux.txt) · [Spielcode 3c729745b286](https://github.com/themakina/Bloom-Prosper/commit/3c729745b28697244ff1ac32919399771be8d2403db76da7188c687575cbd540). Die Mehrfachauswahl warnt vor dem Säen, wenn Kohl auf markierten Beeten in eine laufende Kohlpause fiele. Aussäen nennt die Beete beim Zeigen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
