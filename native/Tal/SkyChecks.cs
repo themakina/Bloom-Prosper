@@ -26,6 +26,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Trefferflächen ohne Überlagerung, Beschriftung ungekürzt.
         Hit("Wetterstation");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
         Must(Panel=="sky","Wetter morgen öffnet die Wetterstation");  // ↳ Das Seitenfenster ist offen.
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="sky","Hilfe zur Wetterstation · "+Ui.GuideTopic);  // ↳ F1 erklärt Standort und Messung statt des Talboten (BP-136.01).
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="sky","Wetterstation nach der Hilfe");  // ↳ Escape schließt nur die Hilfe.
         Fits($"{Valley.Content.Weather["mist"]}   ·   -12 °C",26,span,"Talprognose",true);  // ↳ Längster Wettername mit zweistelligem Frost.
         // Ohne Station: Erklärung, Kauf gesperrt mit dem Grund aus dem Kern, Standortwahl nur bei mehreren Orten.
         var poor=V.StationOffer(V.Home.Id);  // ↳ Mit dem Startgeld reicht es nicht.

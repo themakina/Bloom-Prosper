@@ -57,17 +57,19 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Übersicht der 
         ("Rechter Stick","Drehen und neigen, nach unten steiler","Blick lenken"),  // ↳ PadLook
         ("LT und RT","Heraus- und heranzoomen","Ohne Wirkung"),  // ↳ PadZoom
         ("A","Klick am Fadenkreuz, sonst Leiste wählen","Klick am Fadenkreuz"),  // ↳ EgoPadButton, ohne Fadenkreuz PadKey wie F6
+        ("A halten","Im Werkzeug ziehen, die Sticks führen den Strich",""),  // ↳ PadStroke, SteerFree und PadFollow
         ("X","Handgriffe am Fadenkreuz",""),  // ↳ EgoPadButton
+        ("LB und RB","LB dreht wie R, RB bestätigt wie Enter, etwa „Beete anlegen“",""),  // ↳ PadKey wie R und Enter
         ("Y","Zur Ego-Ansicht","Zurück zur Hofansicht"),  // ↳ PadKey wie die Taste der Ego-Ansicht
         ("Zurück","Zum eigenen Hof","Blick zum Hof"),  // ↳ PadKey wie die Taste „Zum eigenen Hof“
         ("Start, Steuerkreuz","Leiste und Fenster wählen, dann bestätigt A",""),  // ↳ PadKey wie F6 und die Pfeiltasten
-        ("B","Schließt Fenster und Menüs, sonst öffnet es das Spielmenü","")];  // ↳ PadKey wie Esc
+        ("B","Verwirft einen Entwurf, schließt Fenster und Menüs, sonst öffnet es das Spielmenü","")];  // ↳ PadKey wie Esc
     // Gamepadseite: Belegung als Tabelle, darunter das Stick-Tempo des Fensterprofils.
     void PadPage(){  // ↳ Zeichnet die Gamepadseite im Fenster „Bedienung“.
         T("GAMEPAD",312,210,240,15,Green);T("HOFANSICHT",575,210,340,15,Green);T("EGO-ANSICHT",940,210,338,15,Green);  // ↳ Köpfe der drei Spalten.
         for(int i=0;i<PadRows.Length;i++){  // ↳ Eine Zeile je Knopf oder Stick.
-            var (pad,hof,ego)=PadRows[i];float cy=243+i*31;  // ↳ Mittellinie der Zeile.
-            if(i>0)DrawLine(new(312,cy-15.5f),new(1278,cy-15.5f),new Color(Line,.55f),1);  // ↳ Feine Trennlinie zwischen den Zeilen.
+            var (pad,hof,ego)=PadRows[i];float cy=243+i*28;  // ↳ Mittellinie der Zeile, elf Zeilen enden über dem Regler Stick-Tempo.
+            if(i>0)DrawLine(new(312,cy-14),new(1278,cy-14),new Color(Line,.55f),1);  // ↳ Feine Trennlinie mittig zwischen den Zeilen.
             var fg=TextOn(ScreenRect(new Rect2(312,cy,240,0)).GetCenter(),Ink);  // ↳ Lesbare Farbe auf dem Fenstergrund wie bei den übrigen Zeilen.
             Keycap(312+Math.Max(22,strong.GetStringSize(pad,fontSize:Botanical.KeySize).X+12),cy,pad,fg);  // ↳ Knopf linksbündig wie eine Taste, die Breite wie in Keycap.
             T(hof,575,cy,ego==""?703:350,16,Ink);  // ↳ Wirkung in der Hofansicht, ohne Ego-Eintrag über beide Spalten.
@@ -76,7 +78,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Übersicht der 
         var p=App.Desk;  // ↳ Fensterprofil mit dem Stick-Tempo.
         RangeField("pad-rate","Stick-Tempo",312,548,448,p.PadRate,Tal.Desk.PadSlow,Tal.Desk.PadFast,n=>p.PadRate=n,"%",5,hint:"Wie schnell der rechte Stick dreht und neigt.");  // ↳ Eigene Empfindlichkeit des Gamepads.
         Hint("Gilt für den rechten Stick. Drehgefühl, Bewegen, Zoomtempo und das Umkehren unter Kamera → Steuerung & Touchpad gelten auch für das Gamepad.",823,556,455,Fade,16,22);  // ↳ Verweist auf die übrigen Kameraeinstellungen.
-        Hint("Das Fadenkreuz in der Bildmitte erscheint, sobald du Sticks oder Trigger benutzt, und verschwindet, wenn du die Maus bewegst. Kleine Ausschläge bis 22 Prozent bewegen nichts.",312,640,966,Ink,16,22);  // ↳ Zielen und Totzone.
+        Hint("Das Fadenkreuz in der Bildmitte erscheint, sobald du Sticks oder Trigger benutzt, auch neben dem Fenster eines Werkzeugs wie Beete, Saatgut, Gießen oder Bauen. Die Maus nimmt es wieder weg. Kleine Ausschläge bis 22 Prozent bewegen nichts.",312,640,966,Ink,16,22);  // ↳ Zielen neben Werkzeugfenstern und Totzone.
         T("Die Belegung des Gamepads ist fest. Das Stick-Tempo gehört zum Fensterprofil.",312,706,966,16,Fade);  // ↳ Anstelle der Tastenanleitung.
         padReset??=()=>App.Desk.PadRate=100;  // ↳ Nur das Stick-Tempo, alle übrigen Einstellungen bleiben.
         Button(312,730,220,48,"Standardtempo",padReset,blocked:App.Desk.PadRate==100?"Das Stick-Tempo steht schon auf 100 %.":null,control:"Standardtempo",advice:"Setzt das Stick-Tempo dieses Fensterprofils auf 100 % zurück.");  // ↳ Zurücksetzen nur bei einer Abweichung.

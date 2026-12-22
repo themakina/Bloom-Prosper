@@ -39,6 +39,59 @@ In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-047.13 aus [PR 254
 
 Windows und die persönliche Abnahme stehen aus.
 
+## Gamepad in Werkzeugen und Fensterhilfe auf dem Stand nach Sammellandung 19
+
+[Spielcode b02ddcc013e4](https://github.com/themakina/Bloom-Prosper/commit/b02ddcc013e4cd9639cedebca00e13cd825e853823e1357aabd1d1c0b7ec4082) · [Prüfstand 9a32a71e40d2](https://github.com/themakina/Bloom-Prosper/commit/9a32a71e40d2927cd65be5e4f9ed04624024ea982e8dc58709af56e459585fdc) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Pakete8bis11-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Pakete8bis11-Linux.txt 'Bedienung Pakete 8 bis 11 auf main nach Sammellandung 19: F1 in Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung und Betrieb (BP-136.01), Gamepad in Werkzeugen mit Seitenfenster (BP-100.08)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Die Pakete 8 und 9 der Bedienung entstanden auf einem älteren Stand von `main`, ihre Einzelläufe stehen unter [F1 erklärt Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung](#f1-erklärt-wetterstation-regenmesser-bodenarten-und-ortsentwicklung) und [F1 erklärt Mischkultur und Sitzplatzberatung](#f1-erklärt-mischkultur-und-sitzplatzberatung) und im Prüfstand als parallele Nachweise. Dieser Lauf prüft sie zusammen mit den Paketen 10 und 11 auf dem Stand nach Sammellandung 19.
+
+- **Gamepad in Werkzeugen (BP-100.08).** Bisher bedienten A und das Steuerkreuz bei jedem offenen Fenster nur die Schaltflächen, Beete, Saatgut, Gießen und Bauen gingen nur mit der Maus. Jetzt bleibt neben dem Seitenfenster eines Werkzeugs das Fadenkreuz, solange das Fenster die Bildmitte frei lässt, und A klickt dort. Gehalten zieht A wie die Maustaste: Die Kamera nimmt die Sticks weiter an, der Strich folgt je Bild der Bildmitte. LB dreht wie R, RB bestätigt wie Enter, B verwirft den Entwurf. Neben Fenstern ohne Werkzeug wie dem Talboten wählt A weiter die Schaltflächen.
+- **F1 im Betrieb (BP-136.01).** Bisher erklärte F1 im Fenster „Dein Betrieb“ (Taste K) den Arbeitsplan mit Aufträgen und Warteschlange. Jetzt hat die Betriebsübersicht ein eigenes Thema zu „Betriebsbereiche“, „Ansehen“, „Öffnen“ und „Heute im Blick“ und den Eintrag „Betrieb im Überblick“ unter Möglichkeiten am Hof. `OK FENSTERHILFE` (`--fensterhilfe`) und `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) prüfen dreizehn Fenster, der Client auch den Weg über die Taste des Betriebs und F1.
+- **Client.** `OK EGOPAD` (`--tal-check --tal-egopad`) wählt „Beete“ nur mit Start, Steuerkreuz und A, zeigt mit dem Stick das Fadenkreuz neben dem Beetfenster, malt mit gehaltenem A bei bewegter Kamera ein Beet und legt es mit RB an. Der Strich ist so lang wie die Kamerafahrt. B verwirft einen zweiten Entwurf, neben Saatgut, Gießen und Bauen erscheint das Fadenkreuz ebenso, LB dreht den Bauentwurf, neben dem Talboten wählt A die Schaltflächen. Die Gamepadseite der Tastenübersicht hat elf Zeilen.
+- **Gegenproben.** Mit dem alten Kamerastopp beim Ziehen, mit A nur ohne Fenster oder ohne `PadFollow` scheitert der Strich, ohne RB bleibt das Beet ungebaut, ohne LB bleibt der Bauentwurf ungedreht, mit Fadenkreuz neben jedem Seitenfenster scheitert die Probe am Talboten. Mit der alten Zuordnung des Betriebs scheitert die Clientprobe an „F1 im Fenster farm · work“.
+- **Beim Zusammenführen.** Die Wegprobe (`dotnet run --project native/Tools/Wegprobe -c Release`) kennt die sieben neuen Hilfethemen `mixed`, `retreat`, `sky`, `rain`, `bodenart`, `settlement` und `farm` als neu seit 0.2.0.26.
+- **Übrige Prüfzeilen.** Der Lauf hat 1365 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## F1 erklärt Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung
+
+[Spielcode 421a9858963b](https://github.com/themakina/Bloom-Prosper/commit/421a9858963b691aaa639fcc0c14ba50512cfd926d83aef4cb50c3e05edf6667) · [Prüfstand 6bc486fe6117](https://github.com/themakina/Bloom-Prosper/commit/6bc486fe61179844335ff8648bb1d12e347531fc28d454c05c8497193db8cf0a) · [Vollständiger Prüflauf unter Linux](Tests31/Hilfe-Wetter-Boden-Viertel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hilfe-Wetter-Boden-Viertel-Linux.txt 'F1 in Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. F1 und das Hilfeband erklärten in der **Wetterstation** und bei den **Regenmessern** bisher den Talboten, in den **Bodenarten** das Gießen und in der **Ortsentwicklung** die Dorfanfragen. Jedes der vier Fenster hat jetzt ein eigenes Thema in `Wegweiser.psv` mit den Schritten aus dem Fenster und seinen Grenzen. Unter **Möglichkeiten am Hof** öffnen **Wetter am Hof messen**, **Regenschatten messen**, **Boden der Beete vergleichen** und **Zuzug ins Marktviertel** die Fenster. Ohne eigenes Freilandbeet nennt der Eintrag der Bodenarten „Lege zuerst ein Beet im Freiland an.“ und führt wie bei der Mischkultur zur Beetplanung. Das Thema der Bodenarten heißt `bodenart`, weil `soil` im Wasserbuch die Salzbelastung erklärt.
+
+- **Kern.** `OK FENSTERHILFE` (`--fensterhilfe`) prüft Thema und Ziel von Wetterstation, Regenmessern und Ortsentwicklung auf der älteren Ortsanlage und dem neuen Hof, die Bodenarten auf einem Hof ohne Beet mit dem Sperrgrund und nach dem ersten Beet mit genau diesem Beet in der Liste. `OK WEGWEISER` (`--centre`) zählt 87 Anleitungen.
+- **Client.** `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe in alle zwölf Fenster mit eigenem Thema und drückt dort F1, auf dem Neustart führen Mischkultur und Bodenarten zur Beetplanung. Am frisch gegrabenen Beet öffnet der Eintrag die Bodenarten mit diesem Beet. `OK HILFEZIELE` zählt 174 Einstiege und 87 Anleitungen ohne Regelbefund. Die Proben der vier Fenster (`--tal-wetterstation`, `--tal-regenschatten`, `--tal-bentonit` und `--tal-halle`) drücken F1 im Fenster, das sie über ihren gewohnten Einstieg öffnen, und schließen mit Escape nur die Hilfe.
+- **Gegenproben.** Mit der alten Zuordnung in `GuideSheet.ContextTopic` scheitert `--tal-wetterstation` an „Hilfe zur Wetterstation · paper“ und `--tal-bentonit` an „Hilfe zu den Bodenarten · water“. Ohne die Sperre der Bodenarten scheitert die Kernprobe an „Bodenarten ohne Beet“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1362 OK-Zeilen mit demselben Markersatz wie [F1 erklärt Mischkultur und Sitzplatzberatung](#f1-erklärt-mischkultur-und-sitzplatzberatung) ohne dessen Zusatzprobe `--tal-regen`, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## F1 erklärt Mischkultur und Sitzplatzberatung
+
+[Spielcode 9364a26bd579](https://github.com/themakina/Bloom-Prosper/commit/9364a26bd579f82043dbde6e2392f42a54037c2d4d2b96ffb53cb190060a7acf) · [Prüfstand a3930a5a2120](https://github.com/themakina/Bloom-Prosper/commit/a3930a5a2120705e9497b8200d2df791bd1dbdf53d5f084b27df4ca51961d51a) · [Vollständiger Prüflauf unter Linux](Tests31/Hilfe-Mischkultur-Sitzplatz-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hilfe-Mischkultur-Sitzplatz-Linux.txt 'F1 erklärt Mischkultur und Sitzplatzberatung mit eigenem Hilfethema, Mischkultur aus der Hilfe nur mit leerem Beet, gesperrte Lagenwahl mit Grund (BP-136.01)' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. In der **Mischkultur** und in der **Sitzplatzberatung** öffneten F1 und das Hilfeband bisher die allgemeine Hilfe. Beide Fenster haben jetzt ein gleichnamiges Thema in `Wegweiser.psv` mit den Schritten aus dem Fenster und ihren Grenzen. Unter **Möglichkeiten am Hof** öffnet **Beet in Bereiche teilen** die Mischkultur am ersten leeren eigenen Beet. Ohne ein solches Beet nennt der Eintrag den Grund und führt zur Beetplanung. **Sitzplatz vorschlagen lassen** öffnet die Beratung wie **Sitzplatz gestalten** in der Bauplanung. Beim Rundgang durch die Hilfe fiel auf, dass **Vorige Lage** und **Weitere Lage** in der Beratung gesperrt ohne Grund dastanden. Jetzt nennen sie „Du siehst bereits die erste Lage.“ und „Die Beratung zeigt höchstens drei Lagen.“.
+
+- **Kern.** `OK FENSTERHILFE` (`--fensterhilfe`) prüft zusätzlich beide Themen, die Mischkultur auf einem Hof ohne Beet mit „Lege zuerst ein Beet an.“, am frisch gegrabenen Beet mit genau diesem Ziel und nach der Aussaat mit „Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.“ sowie die Sitzplatzberatung auf jedem Hof.
+- **Client.** `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe auch in die Sitzplatzberatung, auf Höfen ohne leeres Beet zur Beetplanung und an einem frisch gegrabenen Beet in die Mischkultur. F1 öffnet dort jeweils das Thema des Fensters. `OK HILFEZIELE` zählt 166 Einstiege und 83 Anleitungen ohne Regelbefund. `OK TERRASSENRÜCKWEG 3D` (`--tal-check --tal-freibau`) und `OK MISCHBEET` (`--tal-bench --tal-regen`) drücken F1 im Fenster, das sie über **Sitzplatz gestalten** und **Mischkultur** öffnen, und schließen mit Escape nur die Hilfe.
+- **Gegenproben.** Ohne die Zuordnung in `GuideSheet.ContextTopic` scheitert die Clientprobe an „F1 im Fenster retreat · basics“. Ohne die Sperre der Mischkultur scheitert die Kernprobe an „Hof ohne Beet“. Ohne Grund an den gesperrten Lagen scheitert sie an „retreat · leerer Grund · Vorige Lage“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1415 OK-Zeilen, davon 53 aus der Zusatzprobe `--tal-regen` mit `OK MISCHBEET`. Die übrigen 1362 tragen denselben Markersatz wie der [gemeinsame Lauf der Pakete 6 und 7](Tests31/Bedienung-Pakete67-Linux.txt), sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 19 mit Testnachweis, Gläsern vom Talbach, Tränken und Fensterhilfe
 
 [Spielcode e2edadfc3981](https://github.com/themakina/Bloom-Prosper/commit/e2edadfc398133813e0a84a85b37046881d0d5aaacc3631e92f937627c807160) · [Prüfstand fcaf53b44576](https://github.com/themakina/Bloom-Prosper/commit/fcaf53b445760a01869d8d2b56dce119af5589a130aab879e5912c1020f8baaa) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung19-Linux.txt)
