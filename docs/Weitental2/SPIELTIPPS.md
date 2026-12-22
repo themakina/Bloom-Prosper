@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -127,6 +127,7 @@ Nach einem Regentag ist jeder offene Boden im Tal satt. Danach trocknet jedes Fe
 
 - **Die Feuchtekarte zeigt es.** Unter **Karte → Ebenen → Vegetation → Standort → Feuchte** ist trockener Boden hell und nasser blau. Wähle ein Feld: Darunter steht, wie feucht es ist, ob es schneller oder langsamer trocknet als die offene Wiese und warum. Im Hof sind Boden und Gras an feuchten Stellen etwas dunkler.
 - **Beete haben ihren eigenen Wasserhaushalt.** Was du gießt und was der Regen bringt, zählt im Beet für sich. Die Karte zeigt dort die Feuchte des Beets.
+- **Sand im Beet lässt sich bessern.** *In Entwicklung nach Windows 1.5.0.0* · Bentonit lässt sandige Beete langsamer austrocknen: [Wie hält ein sandiges Beet länger Wasser?](#wie-hält-ein-sandiges-beet-länger-wasser)
 - **Die Wiese lebt vom Wasser ihres Feldes.** Wo der Boden noch feucht ist, im Schatten, am Ufer oder in einer Senke, wächst das Gras schneller, Moos breitet sich aus, Laub verrottet rascher und Trampelpfade wachsen eher zu. Auf sonnigem, ausgetrocknetem Boden geht das alles langsamer.
 - **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
 
@@ -152,6 +153,8 @@ Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Gru
 Für eine genaue Literzahl öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
 
 Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstand nach der Lieferung und Restkasse. **Abbrechen** ist kostenlos. Erst die Bestellung füllt den Brunnen auf. Bei aktivierter Wasserbilanz erfasst die nächste Entnahme das Wasser wie gewohnt. Eine Änderung der Trockenstufe beeinflusst die Brunnenfüllung ab dem nächsten Morgen.
+
+> **In Entwicklung nach Windows 1.5.0.0** · Mit einem Schlauchwagen am Brunnen füllt deine Figur die Kanne an nahen Beeten direkt am Beet: [Wie spare ich mir den Weg zum Brunnen?](#wie-spare-ich-mir-den-weg-zum-brunnen)
 
 ### Welches Beet passt zu meinem Hof?
 
@@ -283,6 +286,8 @@ Die Figur bleibt am Ziel stehen. Wähle einen anderen Abstand und **Weitergehen*
 ### Wann muss ich trotz Regen gießen?
 
 Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freiland füllt Regen den Boden auf. Unter Glas musst du weiter von Hand oder mit der Bewässerungsstation gießen. Die [Bedarfstabelle](MASTER_CONCEPT.md#bodenfeuchte-und-wasserbedarf) zeigt, wie viel Wasser die einzelnen Kulturen verbrauchen.
+
+> **In Entwicklung nach Windows 1.5.0.0** · Bei Wind bekommt ein Beet im Regenschatten eines Gebäudes nur einen Teil des Regens und braucht trotz Regen Wasser. Wie du das misst, steht unter [Warum bleibt das Beet am Haus trocken?](#warum-bleibt-das-beet-am-haus-trocken).
 
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
@@ -704,6 +709,28 @@ Tomaten, Kürbis, Sonnenblumen, Buschbohnen, Zucchini, Basilikum, Gurken und Was
 Mit **Messen** neben dieser Zeile oder per Rechtsklick aufs freie Beet und **Bodentemperatur messen** geht deine Figur zum Beet und misst in Saattiefe. Das dauert drei Minuten. Danach zeigt der Saatplan den Messwert mit Uhrzeit, darunter das Tagesmittel und die Oberfläche um 14 Uhr. Liegt der Wert unter der Keimgrenze, warnt er: **Unter 10 °C: Die Saat bekäme Kälte.** Am verlässlichsten ist eine Messung am Morgen vor 9 Uhr, denn kurz nach Sonnenaufgang ist der Boden am kältesten. Ein späterer Wert über der Grenze gibt die Aussaat nicht frei.
 
 Säst du trotzdem, bekommt die Saat in der ersten Nacht **Kälte** wie in einer kalten Frühlingsnacht, auch wenn der Nachmittag warm war. Radieschen, Salat, Erbsen und andere kühle Kulturen keimen auch in kaltem Boden, für sie nennt der Saatplan nur Tiefe und Keimgrenze. Im Gewächshaus keimt die Saat geschützt.
+
+## Warum bleibt das Beet am Haus trocken?
+
+> **In Entwicklung nach Windows 1.5.0.0** · Bei Wind fällt Regen schräg. Auf der Seite eines Gebäudes, die dem Wind abgewandt ist, kommt dann nur ein Teil davon an, unter dem Dachüberstand dort fast nichts. Bei Windstille fällt der Regen senkrecht und fehlt nur unter dem Dach. Ein Beet in diesem **Regenschatten** wird an einem Regentag nicht ganz satt, ein Millimeter Regen bringt dort 40 Punkte Bodenfeuchte. Was am Ort ankommt, zeigen der Pflanzenrat für morgen, die Messwerte im Inspektor und die Karte **Regenmesser** im Hofatlas. Unter Glas regnet es weiterhin gar nicht.
+>
+> Wie viel es an deinem Hof wirklich regnet, messen zwei **Regenmesser**. In der [Wetterstation](#wie-warm-wird-es-morgen) unter **Betrieb** (**K**) → **Wetter morgen** führt **Regenmesser** ins Fenster, die Hofsuche findet es ebenfalls. **Zwei Regenmesser · 12,00 €** stellt einen Becher ins Freiland und einen unter die Traufe des Landhauses. Mit **Vorige** und **Nächste** wählst du einen anderen Platz: die freie Wiese, eine Seite eines eigenen Gebäudes mit Dachüberstand wie **Landhaus Süd** oder eines deiner Beete. **Zeigen** führt die Kamera hin. **1 hierher** und **2 hierher** stellen einen leeren Becher um, **Tauschen** tauscht beide. Das kostet nichts.
+>
+> An jedem Regentag sammelt jeder Becher, was an seinem Platz ankommt. Das Fenster nennt dazu die Tagesmenge im offenen Tal und woher der Wind weht. Mit **Ablesen** geht deine Figur hin, nach einer Minute ist der Becher leer und die Menge steht im Fenster. Sammeln beide seit demselben Tag, etwa seit dem Kauf oder weil du beide am selben Tag abgelesen hast, nennt das Fenster nach dem nächsten Regen den Unterschied, etwa **Seit Tag 12 fing Regenmesser 2 35 % der Menge von Regenmesser 1.** Tausche dann die Becher: Folgt der Unterschied dem Platz, liegt es am Ort und nicht am Becher. Ein Becher mit Inhalt lässt sich erst nach dem Ablesen umstellen, über 40 mm läuft er über.
+
+## Wie spare ich mir den Weg zum Brunnen?
+
+> **In Entwicklung nach Windows 1.5.0.0** · Ist die Gießkanne leer, läuft deine Figur zum Brunnen und wieder zurück zum Beet. Ein **Schlauchwagen** am Brunnen spart diesen Gang für nahe Beete. Öffne den Brunnen und wähle **Schlauchwagen**, die Hofsuche findet das Fenster ebenfalls. Schon vor dem Kauf zeigt die Liste deine Beete mit der Länge des Schlauchwegs vom Brunnen bis zum Eingang des Beets, die erreichbaren zuerst. Ein Klick auf ein Beet führt die Kamera hin. **Schlauchwagen · 39,00 €** kauft den Wagen einmalig, er steht danach im Anlagenbuch.
+>
+> Der Schlauch ist 10 m lang und führt wie deine Figur um Häuser, Zäune und Ecken herum. Ein Beet zählt deshalb nach dem Weg und nicht nach der Luftlinie: Ein Beet hinter dem Landhaus kann 8,6 m vom Brunnen entfernt liegen und trotzdem 10,2 m Schlauch brauchen. Fehlt beim Gießen Wasser in der Kanne, füllt deine Figur sie an jedem Beet bis 10 m Schlauchweg direkt am Beet. Wasser, Füllmenge und Fülldauer bleiben gleich, das Wasser kommt weiter aus dem Brunnen. Weiter entfernte Beete gießt sie wie bisher über den Brunnen. Gartenrunde und Morgenrunde rechnen den kürzeren Weg schon in der Vorschau ein. Das Fenster zählt die Füllungen am Beet und den gesparten Weg.
+>
+> Liegt die Tagestemperatur am Landhaus bei höchstens 0 °C, ist der Schlauch eingefroren und deine Figur füllt die Kanne am Brunnen. Mira und Angestellte nutzen den Schlauch noch nicht. Lege Beete, die oft Wasser brauchen, nahe am Brunnen an.
+
+## Wie hält ein sandiges Beet länger Wasser?
+
+> **In Entwicklung nach Windows 1.5.0.0** · Auf Sand verdunstet ein Beet ein Drittel mehr Wasser als auf Lehm oder Humus. Mit **Bentonit**, einem Tonmineral, sind es nur noch 20 Prozent mehr. Das zählt im Beet nur, wenn die Naturregel **Mikroklima** an ist, denn sonst rechnet das Spiel dort keine Verdunstung. Öffne über die Hofsuche das Fenster **Bodenarten**. Es listet deine Beete und Teilflächen im Freiland mit Boden, Sandanteil und heutiger Feuchte, offene Sandflächen zuerst. Ein Klick auf eine Fläche wählt sie und zeigt sie auf dem Hof.
+>
+> Die Mitte einer Fläche bestimmt ihren Boden. Liegt ein Beet halb auf Sand und halb auf Lehm, teile es an der Grenze und wähle den Sandstreifen. **Bentonit · 1 kg · 1,20 €** arbeitet ein halbes Kilo je Quadratmeter in die Sandfelder dieser Fläche ein, also 0,60 € je m². Lehm, Humus und Ton daneben bleiben unverändert. Das Mineral bleibt im Boden, auch wenn du das Beet später umbaust, und jedes Feld bekommt es nur einmal. Inspektor und Feuchtekarte nennen den Boden danach „Sand mit Bentonit“. Hochbeete haben eigene Erde und bekommen kein Bentonit.
 
 ## Obstwiese und Einkochküche
 

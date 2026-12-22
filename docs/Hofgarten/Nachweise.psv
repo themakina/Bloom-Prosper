@@ -351,6 +351,12 @@ wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstation
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
 saattiefe31|TalCore/SeedSoil.cs|TalTests/SeedSoilTests.cs|Saattiefekern|OK SAATTIEFE ·|Run
 saattiefespiel31|Tal/SeedShopping.cs|Tal/SoilChecks.cs|Saattiefespiel|OK SAATTIEFE IM SPIEL ·|SoilChecks
+regenschatten31|TalCore/RainShadow.cs|TalTests/RainShadowTests.cs|Regenschattenkern|OK REGENSCHATTEN ·|Run
+regenschattenspiel31|Tal/RainPanel.cs|Tal/RainChecks.cs|Regenschattenspiel|OK REGENMESSER FENSTER ·|RainChecks
+schlauchwagen31|TalCore/HoseCart.cs|TalTests/HoseTests.cs|Schlauchwagenkern|OK SCHLAUCHWAGEN ·|Run
+schlauchwagenspiel31|Tal/HosePanel.cs|Tal/HoseChecks.cs|Schlauchwagenspiel|OK SCHLAUCHWAGEN IM SPIEL ·|HoseChecks
+bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
+bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
 waldaustrieb31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WALDAUSTRIEB ·|Winters
 winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
