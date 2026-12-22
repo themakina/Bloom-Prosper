@@ -1756,6 +1756,11 @@ LOG.update(Gartenfensterspiel="Gartenfenster-Linux", Lesbarspiel="Gartenfenster-
 PROBE_TYPES.update(Gartenfensterspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Gartenfensterspiel="Gießkanne mit Erklärung je Gießmenge beim Zeigen, Rundung und Teilmengen im Hinweis von Regler und Mengenfeld, nur Morgenrunde oder Gartenroute und Punkte wählen als Platten, Wasserbuch als Verweis. Pflanzenbuch und Blattbild im Beetfenster, Sorten im Hofatlas und Krone & Standort am Obstbaum als Verweise. Gegenproben ohne Änderung scheitern, im Linux-Client ohne Bildausgabe", Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt, was die Proben belegen.
 
+# BP-040.04: Das Zonenfenster warnt vor dem Säen, wenn Kohl auf Beeten der Auswahl in eine laufende Kohlpause fiele.
+# Die Spielprobe der Kohlpause prüft das Zonenfenster mit, die Kernprobe der Zone die gemeinsame Warnung vor und nach dem Auftrag.
+LOG.update(Kohlpausespiel="Kohlpause-Zonenfenster-Linux", Kohlpausezonenkern="Kohlpause-Zonenfenster-Linux")  # ↳ Bindet beide erweiterten Proben an den Lauf mit der Warnung im Zonenfenster.
+EVIDENCE.update(Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Zonenfenster mit Warnung unter der Saatwahl nur für das Beet in der Pause, tiefer gerückter Speichertaste und demselben Hinweis an Aussäen, Radieschen ohne Warnung, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe", Kohlpausezonenkern="Brokkoli über eine gespeicherte Zone auf ein Beet mit und ein Beet ohne Kohlpause gesät. Die Warnung vor dem Auftrag und die Meldung danach nennen nur das Beet mit Pause, Salat und besäte Beete bleiben ohne Warnung, Abzug nur dort, Laden.")  # ↳ Beschreibt, was die Proben belegen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

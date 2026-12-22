@@ -279,7 +279,7 @@ Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort
 
 > **In Entwicklung auf main** · **Geteilte Beete** · Teilst du ein Beet unter **Mischkultur**, behalten beide Bereiche eine laufende Pause. Vereinst du die Bereiche wieder, gilt die Pause eines Bereichs danach im ganzen Beet. Die Meldung nennt die restlichen Tage, etwa **Kohlpause noch 26 Tage**.
 
-> **In Entwicklung auf main** · **Zonen** · Säst du Kohl über eine gespeicherte Zone der **Mehrfachauswahl**, nennt die Meldung danach jedes Beet mit laufender Pause, etwa **Kohlpause auf Beet 12, dort eine Gütestufe weniger**.
+> **In Entwicklung auf main** · **Zonen** · Wählst du in der **Mehrfachauswahl** Kohl für markierte Beete, steht unter der Saat jedes Beet mit laufender Pause, etwa **Kohlpause auf Beet 12, dort eine Gütestufe weniger.** Dieselbe Warnung zeigt **Aussäen** beim Zeigen und die Meldung nach dem Auftrag. Säst du trotzdem, verliert der Kohl nur auf diesen Beeten eine Gütestufe.
 
 **Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
