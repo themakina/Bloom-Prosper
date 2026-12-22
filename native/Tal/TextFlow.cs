@@ -5,6 +5,8 @@ namespace Tal;  // ↳ Ordnet den Umbruch dem Tal zu.
 // „21 °C“, „12,50 €“, „75 %“ oder „3,5 l“ stehen nie getrennt am Zeilenende und am Anfang der nächsten Zeile.
 // Ein Maß mit Malzeichen wie „2 × 2 m“ bleibt ebenso in einer Zeile.
 // Hint, Paragraph und die Zeilenzähler der Fenster nutzen dieselbe Regel, damit gezählte und gezeichnete Zeilen gleich bleiben.
+// Steht in der letzten Zeile nur ein Wort, rückt ein Stück der vorigen Zeile mit hinab (Witwenregel in Widow). So endet ein Absatz
+// nicht mit „Bedarf“ allein in der zweiten Zeile, und die Zahl der Zeilen bleibt gleich.
 public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umbruch.
 {  // ↳ Beginn von Hud
     // Einheiten, Zeichen und Zählwörter, die direkt hinter einer Zahl stehen. Satzzeichen am Ende zählen nicht mit.
@@ -37,15 +39,33 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um den gemeinsamen Umb
     // Die Liste gilt bis zum nächsten Aufruf. So legt das Zeichnen in jedem Bild keine neue Liste an.
     readonly List<string> rows=[];  // ↳ Gemeinsamer Zeilenpuffer der Fließtexte.
     internal List<string> Rows(string text,float width,int size,bool keepEmpty=false){  // ↳ Liefert die Zeilen des Texts.
-        rows.Clear();string line="";  // ↳ Beginnt mit einer leeren Zeile.
+        rows.Clear();string line="",head="",last="",shutHead="",shutLast="";  // ↳ Laufende Zeile, ihr Anfang vor dem letzten Wort, dieses Wort und beides für die zuletzt abgeschlossene Zeile.
         foreach(var word in Words(text,keepEmpty)){  // ↳ Wort für Wort, Einheiten bei ihrer Zahl.
             string next=line==""?word:line+" "+word;  // ↳ Die Zeile mit dem nächsten Wort.
-            if(line!=""&&Body.GetStringSize(next,fontSize:size).X>width){rows.Add(line);line=word;}  // ↳ Zu breit: das Wort beginnt die nächste Zeile.
-            else line=next;  // ↳ Passt noch: das Wort bleibt in der Zeile.
+            if(line!=""&&Body.GetStringSize(next,fontSize:size).X>width){rows.Add(line);shutHead=head;shutLast=last;line=word;head="";last=word;}  // ↳ Zu breit: Die Zeile ist fertig, das Wort beginnt die nächste.
+            else{head=line;last=word;line=next;}  // ↳ Passt noch: Das Wort bleibt in der Zeile. Anfang und Wort werden ohne neue Zeichenkette gemerkt.
         }  // ↳ Ende der Wörter
         rows.Add(line);  // ↳ Die letzte Zeile, auch wenn sie leer ist.
+        if(rows.Count>1&&line.Length>0&&!line.Contains(' '))Widow(width,size,shutHead,shutLast);  // ↳ Nur ein Wort in der letzten Zeile. Ein Maß wie „2 × 2 m“ zählt als mehrere.
         return rows;  // ↳ Zeilen in Lesereihenfolge.
     }  // ↳ Ende von Rows
+    // Witwenregel (BP-105.06): Steht in der letzten Zeile nur ein Wort, rückt ein Stück der vorigen Zeile mit hinab, wenn es mit ihm in die
+    // Breite passt. Steht in der vorigen Zeile der Trenner „   /   “, rückt alles dahinter mit, etwa „Morgen · Sonnig 12 °C“ im Talboten.
+    // Sonst rückt ihr letztes Wort nach, ein Trenner „·“ oder „/“ davor entfällt am Zeilenende. Die vorige Zeile behält mindestens zwei
+    // Wörter, die Zahl der Zeilen bleibt gleich. Neue Zeichenketten entstehen nur in diesem Fall, nicht in jedem Bild jedes Absatzes.
+    void Widow(float width,int size,string head,string last){  // ↳ head ist die vorige Zeile ohne ihr letztes Wort last.
+        string prev=rows[^2],lone=rows[^1];  // ↳ Vorige Zeile und das einzelne Wort.
+        int slash=prev.LastIndexOf("   /   ",StringComparison.Ordinal);  // ↳ Letzter Trenner mit Schrägstrich in der vorigen Zeile.
+        if(slash>0&&prev.AsSpan(0,slash).Contains(' ')&&prev.Length>slash+7){  // ↳ Davor bleiben zwei Wörter, dahinter steht Text.
+            string moved=prev[(slash+7)..]+" "+lone;  // ↳ Alles hinter dem Trenner mit dem einzelnen Wort.
+            if(Body.GetStringSize(moved,fontSize:size).X<=width){rows[^2]=prev[..slash];rows[^1]=moved;return;}  // ↳ Passt es, bricht der Absatz am Trenner.
+        }  // ↳ Ende des Trenners
+        if(last.Length==0||last is "·" or "/")return;  // ↳ Ohne Wort zum Nachrücken bleibt der Umbruch.
+        string rest=head.TrimEnd(' ','·','/');  // ↳ Die vorige Zeile ohne ihr letztes Wort. Ein Trenner am Zeilenende entfällt.
+        if(!rest.Contains(' '))return;  // ↳ Sie behält mindestens zwei Wörter.
+        string pair=last+" "+lone;  // ↳ Die neue letzte Zeile.
+        if(Body.GetStringSize(pair,fontSize:size).X<=width){rows[^2]=rest;rows[^1]=pair;}  // ↳ Passt sie, bleiben es gleich viele Zeilen.
+    }  // ↳ Ende von Widow
     // Eine Zeile, bei Enge zwei (UI_STANDARD): Erst wird die Schrift kleiner. Passt der Text auch in 13 Punkten nicht, bricht er
     // einmal um. Beide Zeilen stehen um y im Abstand step in der Größe small. Die Trennstelle merkt Wrapped je Text (BP-105.06).
     void Twofold(string text,float x,float y,float w,int size,Color c,bool center=false,float step=19,int small=15){  // ↳ Für Hinweise und Meldungen mit Platz für eine zweite Zeile.
