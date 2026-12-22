@@ -205,7 +205,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
     void MarketMorning(){  // ↳ Meldet den Beginn einer Marktmeldung und legt die Auswahl für morgen fest.
         if(S.Tape is not {Paused:false} t)return;  // ↳ Ohne laufende Börse keine Meldung und keine Auswahl.
         foreach(var n in MarketToday.Where(n=>n.Day==F.Day))  // ↳ Nur heute begonnene Meldungen.
-            AddNotice($"Börse · {n.Cause}. Kurs {Content.Goods[n.Item].Name} {Percent(CourseLevel(n.Item))}, letzte Nacht {Percent(CourseMove(n.Item))}.",BulletinKind.Market);  // ↳ Anlass, Kurs und Bewegung.
+            MarketNotice($"Börse · {n.Cause}. Kurs {Content.Goods[n.Item].Name} {Percent(CourseLevel(n.Item))}, letzte Nacht {Percent(CourseMove(n.Item))}.",n.Item);  // ↳ Anlass, Kurs und Bewegung, neu nur zu eigener Ware (BP-137.01).
         ChooseOptions(t);  // ↳ Endgültige Auswahl des Tages mit dem Angebot nach den Lieferungen der Nacht.
     }  // ↳ Ende von MarketMorning
     // Die Kernregel stellt die Auswahl für morgen zusammen und wählt die stärkste Meldung.

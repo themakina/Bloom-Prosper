@@ -425,7 +425,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Zoom   {App.Shortcut("in")} / {App.Shortcut("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Ruft T auf
             T("Alt + linke Taste ziehen dreht und neigt.",Left,539,Span,16,Ink);  // ↳ Zeichnet den Text „Alt + linke Taste ziehen dreht und neigt.“
             Button(Left,562,Span,41,"Tastenbelegung öffnen",()=>{settingsCamera=false;App.Mapping=Main.Actions.Length;App.Open("desk");},size:16);  // ↳ Bietet „Tastenbelegung öffnen“ als Aktion an
-            Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.EgoMouse=true;p.Travel=p.ZoomRate=App.CameraSpeed=100;},size:16);  // ↳ Bietet „Vorgaben“ als Aktion an
+            Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.EgoMouse=true;p.Travel=p.ZoomRate=p.PadRate=App.CameraSpeed=100;},size:16);  // ↳ Setzt auch das Stick-Tempo des Gamepads zurück (BP-100.08).
             Button(1363,621,190,42,"Zur Ansicht",()=>settingsCamera=false,true,size:16);return;  // ↳ Bietet „Zur Ansicht“ als Aktion an
         }  // ↳ Ende von Bedingung settingsCamera
         if(View.Ego){EgoCameraPanel();return;}  // ↳ In der Ego-Ansicht gelten Blickneigung und Mausblick statt Abstand (BP-100.04).

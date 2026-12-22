@@ -1,5 +1,40 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Gamepad in der Hofansicht
+
+[Spielcode 5f81b9a58fad](https://github.com/themakina/Bloom-Prosper/commit/5f81b9a58fad238fd73b8437412967a769a0674e34ef461f9ff365df52ba26ec) · [Prüfstand 44b2cea84bf0](https://github.com/themakina/Bloom-Prosper/commit/44b2cea84bf0fc6362cabab0b5ef8607865b4a6c5e4aa4167a2845c9266b0f23) · [Vollständiger Prüflauf unter Linux](Tests31/Gamepad-Hofansicht-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gamepad-Hofansicht-Linux.txt 'Gamepad in der Hofansicht mit Sticks, Triggern, Fadenkreuz, Stick-Tempo und Gamepadseite in der Tastenübersicht (BP-100.08) unter Linux. Windows, echte Gamepads und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt von BP-100.08: Beim Durchspielen mit dem Gamepad ließ sich der Hof nur aus der Ego-Ansicht bedienen. In der Hofansicht hatten Sticks und Trigger keine Aufgabe, **A** wählte nur die Leiste, und die Tastenübersicht nannte das Gamepad nicht. Jetzt schieben, drehen und zoomen Sticks und Trigger die Hofansicht über dieselben Kamerawege wie Tasten und Maus, **A** und **X** klicken am Fadenkreuz, **Y** wechselt die Ansicht und **Zurück** führt zum Hof.
+
+- **Client.** `OK EGOPAD` (`--tal-check --tal-egopad`) gibt Sticks, Trigger und Knöpfe als Godot-Eingaben ohne echtes Gerät. In der Hofansicht schiebt der linke Stick die Kamera in einer halben Sekunde so weit wie **W** (8,9 m), halber Ausschlag halb so weit (0,50). Der rechte Stick dreht in einer halben Sekunde um 46 Grad wie die Maus nach rechts und blickt nach unten in 0,2 Sekunden 11 Grad steiler. **RT** zoomt in einer halben Sekunde auf 0,44 des Abstands heran, **LT** wieder heraus, der Spielstand bleibt dabei gleich. Nach dem Stick zeigt das Fadenkreuz die Bildmitte, **X** öffnet dort die Handgriffe am Wohnhaus, **B** schließt sie, und **A** öffnet dieselbe Karte wie ein Linksklick. Ein Mausklick nimmt das Fadenkreuz weg, danach wählt **A** wie bisher die Leiste und **Y** wirkt dort nicht. **Y** wechselt in die Ego-Ansicht und zurück, **Zurück** führt wie **H** zum eigenen Hof. Stick-Tempo 200 Prozent dreht doppelt so weit (92 Grad). Die Gamepadseite der Tastenübersicht zeigt neun Zeilen und den Regler, das Stick-Tempo bleibt im Fensterprofil, **Standardtempo** setzt 100 Prozent, Werte außerhalb von 50 bis 200 Prozent und ältere Profile werden begrenzt. Die Proben der Ego-Ansicht mit Totzone, Gehen, Blick sowie **A** und **X** am Fadenkreuz laufen unverändert mit.
+- **Titelbild.** `OK TITELBILD` prüft die Gamepadseite bei jedem Fensterformat auf Schaltflächenregeln und Schriftbild, mit 981 statt 882 Zielen ohne Überlagerung.
+- **Gegenproben.** Gibt `PadMove` in der Hofansicht nur die Tasten weiter, scheitert die Clientprobe an „Linker Stick schiebt die Hofansicht wie W, 0,0 statt 8,9 m“. Klickt **A** auch ohne Fadenkreuz in die Welt, scheitert sie an „Ohne Fadenkreuz wählt A in der Hofansicht die Leiste“. Ohne **Y** in der Menüsteuerung scheitert sie an „Y wechselt in die Ego-Ansicht“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1354 OK-Zeilen wie [Hofpost zählt Marktmeldungen nur zu eigener Ware](#hofpost-zählt-marktmeldungen-nur-zu-eigener-ware) mit 1354. Neu ist keine Zeile, `OK EGOPAD` und `OK TITELBILD` sind erweitert, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows, echte Gamepads und die persönliche Abnahme stehen aus.
+
+## Hofpost zählt Marktmeldungen nur zu eigener Ware
+
+[Spielcode 5758cf16e9f4](https://github.com/themakina/Bloom-Prosper/commit/5758cf16e9f425a3b3e19468766b16e2a19ad73f835e3173da17a2a36dc876cb) · [Prüfstand 7f913ef45f26](https://github.com/themakina/Bloom-Prosper/commit/7f913ef45f262cb48b705d7311ee23fe3019a1b1471ae569d06ea2e462330dd1) · [Vollständiger Prüflauf unter Linux](Tests31/Hofpost-Markt-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofpost-Markt-Linux.txt 'Hofpost zählt Marktmeldungen nur zu eigener Ware als neu (BP-137.01) unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt von BP-137.01: Beim Durchspielen eines neuen Hofs mit `Valley.NewFarm` standen ohne einen Blick in die Hofpost an Tag 5 elf und an Tag 9 schon 32 ungelesene Meldungen. Die meisten kamen von der Börse, den Nachbarhöfen und der Tagesnachfrage am Hofstand zu Waren, die der Hof gar nicht führt. Diese Meldungen erscheinen weiter, als neu zählen sie aber nur noch zu eigener Ware.
+
+- **Kern.** `OK HOFPOST MARKT` (`Tal.Tests --hofpost`) prüft auf Hof 4711 die Regel `Guidance.OwnGood`: Die Startsaat zählt, Kopfsalat und Äpfel ohne Saat, Beet und Baum nicht. Saat im Haus, ein geplantes und ein gesätes Beet, Ware im Lager ab einer Einheit, ein eigener Obstbaum, heute Hergestelltes und ein Verkauf im Tagesbericht vor 14 Tagen zählen, ein leeres Los und eine Ernte vor 15 Tagen nicht. Zwölf Nächte ohne Spielzug ergeben 21 Marktmeldungen zu einzelnen Waren, davon 8 neu zu eigener Ware und 13 gelesen im Verlauf. Dieselbe Nacht mit einem Samen der gemeldeten Ware ergibt dieselbe Meldung ungelesen. Die Tagesnachfrage folgt derselben Regel, nach dem Laden bleibt die Zahl ungelesener Meldungen gleich.
+- **Client.** `OK HOFPOSTGRUPPE` prüft zusätzlich, dass der Filter der Hofpost erklärt, wo die gelesenen Marktmeldungen stehen.
+- **Durchspielen.** Mit derselben Spielprobe wie vor der Änderung stehen an Tag 5 sieben statt elf, an Tag 7 vierzehn statt 22 und an Tag 9 22 statt 32 ungelesene Meldungen. Den Rest bilden Auszeichnungen, Dorfleben, Angebote des Fachmarkts und Marktmeldungen zu eigener Ware. Die Spielprobe gehört nicht zum Prüflauf.
+- **Gegenproben.** Zählt jede Marktmeldung als neu, scheitert die Kernprobe an „Tag 2 · neu · Börse · Das Wiesencafé kauft Ziegenjoghurt in größeren Mengen“. Ohne den Hinweis im Filter scheitert die Clientprobe an „Filter der Hofpost erklärt gelesene Marktmeldungen“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1354 OK-Zeilen, eine mehr als die [Sammellandung 12](#sammellandung-12-mit-bodenarten-aus-dem-weltmenü-und-speicherprobe-im-dauerlauf) mit 1353. Neu ist `OK HOFPOST MARKT`, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Spiellogik beim Durchspielen mit Weidetränke, Erfahrung, Hofausbau und Fischerei
 
 [Spielcode 09eab72bce0b](https://github.com/themakina/Bloom-Prosper/commit/09eab72bce0baa6f48d719a83011e874452138845823d2a067d33d84d7f03019) · [Prüfstand 3a4440bc618f](https://github.com/themakina/Bloom-Prosper/commit/3a4440bc618f48620aee6c4ac321a4f9a1a196ffe99ddc596b496e60ab6deadc) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik-Linux.txt)

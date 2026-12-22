@@ -471,13 +471,13 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);  // ↳ Definiert die lokale Funktion Axis
             if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){  // ↳ Führt den Zweig aus, wenn !Input.IsKeyPressed(Key.Ctrl)&&!Input…
                 var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));  // ↳ Initialisiert axis mit ein neues Objekt vom Typ Vector2
-                axis+=EgoPadWalk();  // ↳ In der Ego-Ansicht geht der linke Stick eines Gamepads mit (BP-100.08).
-                World.Move(axis.Normalized(),dt*Desk.Travel*.01f);  // ↳ Ruft World.Move auf
+                World.Move(PadMove(axis),dt*Desk.Travel*.01f);  // ↳ Der linke Stick eines Gamepads geht in der Ego-Ansicht mit und schiebt in der Hofansicht die Kamera (BP-100.08).
                 if(World.EgoNote!=""){Tell(World.EgoNote);World.EgoNote="";}  // ↳ Nennt einmal den Grund, wenn die Ego-Ansicht keinen Schritt annimmt (BP-100.03).
                 RotateInput(Axis(Shortcut("ccw"),Shortcut("cw"))*dt*92,Axis(Shortcut("rise"),Shortcut("lower"))*dt*57*(World.Ego?-1:1));  // ↳ In der Ego-Ansicht hebt Pfeil oben den Blick wie bei einem eigenen Kopf.
-                EgoPadLook(dt);  // ↳ In der Ego-Ansicht lenkt der rechte Stick den Blick (BP-100.08).
+                PadLook(dt);  // ↳ Der rechte Stick lenkt den Blick in der Ego-Ansicht und dreht und neigt die Hofansicht (BP-100.08).
                 int zoom=Axis(Shortcut("in"),Shortcut("out"));  // ↳ Initialisiert zoom mit Axis(Shortcut("in"),Shortcut("out"))
                 if(zoom!=0)World.Zoom(GetViewport().GetVisibleRect().Size*.5f,MathF.Exp(-dt*zoom*ZoomScale*1.65f));  // ↳ Ruft World.Zoom auf, falls zoom!=0
+                PadZoom(dt);  // ↳ Die Trigger zoomen in der Hofansicht zur Bildmitte (BP-100.08).
             }  // ↳ Ende von Bedingung !Input.IsKeyPressed(Key.Ctrl…
         }  // ↳ Ende von Bedingung !V.Resting&&!Ui.Explaining&&!Ui…
         Simulate(dt);  // ↳ Ruft Simulate mit dt auf
@@ -485,7 +485,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
         Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
         if(!orbit&&!padDrag&&!pan){  // ↳ Wertet den Zeiger für die Umrandung nur einmal aus.
-            var pointer=EgoLook||EgoPadAim?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick und beim Zielen mit dem Gamepad dem Fadenkreuz.
+            var pointer=EgoLook||PadAim?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick und beim Zielen mit dem Gamepad in beiden Ansichten dem Fadenkreuz.
             if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
             else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
             if(Tool=="sow"&&!PointSeedsActive&&Drag==null&&Hover is {} meter)Hover=DirectPlot(pointer,meter);  // ↳ Zeigt die Saatvorschau am getroffenen Beet, nie an dessen Nachbarobjekt.
@@ -667,7 +667,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(EgoLookInput(e))return;  // ↳ Im Mausblick lenkt die Maus den Blick, Klicks wirken am Fadenkreuz (BP-100.04).
         if(siteDrag!=null){SiteDragInput(e);GetViewport().SetInputAsHandled();return;}  // ↳ Ein laufender Griff darf weder eine Schaltfläche noch ein zweites Werkzeug auslösen.
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
-        if(EgoPadButton(e))return;  // ↳ In der Ego-Ansicht wirken A und X des Gamepads am Fadenkreuz (BP-100.08).
+        if(EgoPadButton(e))return;  // ↳ A und X des Gamepads wirken am Fadenkreuz, in der Hofansicht A erst nach Sticks oder Triggern (BP-100.08).
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
             using var command=new InputEventKey{Pressed=true,Keycode=key};  // ↳ Initialisiert command mit ein neues Objekt vom Typ InputEventKey
             if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);  // ↳ Ruft HandleKey mit command auf, falls !Ui.InspectEvent(command)&&!Ui…
