@@ -58,7 +58,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Wetterstation.
         string? alone=skySites.Count>1?null:"Lege Beete, ein Gewächshaus oder Obstbäume an, um weitere Standorte zu wählen.";  // ↳ Sperrgrund ohne zweiten Standort.
         Button(Left,566,86,37,"Vorige",()=>SkyStep(-1),blocked:alone,size:16,control:"Voriger Standort");  // ↳ Wählt den vorigen Standort.
         Button(Left+94,566,94,37,"Nächste",()=>SkyStep(1),blocked:alone,size:16,control:"Nächster Standort");  // ↳ Wählt den nächsten Standort.
-        LinkButton(Left+196,566,151,37,"Zeigen",()=>App.Focus(pick),size:16,control:"Standort zeigen",advice:"Zeigt den gewählten Standort auf dem Hof.");  // ↳ Führt die Kamera zum Standort, das Fenster bleibt offen.
+        Button(Left+196,566,151,37,"Zeigen",()=>App.Focus(pick),size:16,control:"Standort zeigen",advice:"Zeigt den gewählten Standort auf dem Hof.");  // ↳ Führt die Kamera zum Standort, das Fenster bleibt offen. Platte ohne Pfeil wie Vorige und Nächste (BP-105.05).
         var offer=V.StationOffer(pick.Id);  // ↳ Vorschau mit derselben Rechnung wie die Buchung.
         bool buy=S.Station==null;  // ↳ Kauf oder Umstellen.
         Button(Left,626,Span,47,buy?$"Hier aufstellen   ·   {Euro.Show(offer.Cost)}":"Hierher umstellen",()=>App.Act(V.ConfirmStation(offer),true),  // ↳ Bucht nur das gezeigte Angebot.

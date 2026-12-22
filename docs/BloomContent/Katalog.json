@@ -592,6 +592,34 @@
           "key": "hive"
         },
         {
+          "id": "bau.smoke",
+          "name": "Räucherkammer",
+          "section": "Planbar",
+          "links": [
+            "ware.raeucherkarpfen",
+            "ware.raeucherschleie",
+            "ware.raeucherforelle",
+            "ware.raeucherbarsch"
+          ],
+          "source": "spiel",
+          "description": "Fische aus Teich, Dorfsee und Talbach heiß räuchern. Bis zu sechs je Gang, zehn Tage haltbar. Grundpreis 145,00 €",
+          "category": "bau",
+          "visual": "WorldView · smoke",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räucherkammer bauen und räuchern",
+          "playable": true,
+          "key": "smoke"
+        },
+        {
           "id": "bau.kitchen",
           "name": "Einkochküche",
           "section": "Planbar",
@@ -4751,6 +4779,8 @@
             "ware.baerlauchpesto",
             "ware.loewenzahnhonig",
             "ware.forellencreme",
+            "ware.raeucherschleie",
+            "ware.raeucherforelle",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -4819,6 +4849,8 @@
             "ware.schlehengelee",
             "ware.hagebuttenmark",
             "ware.saurerbarsch",
+            "ware.raeucherkarpfen",
+            "ware.raeucherbarsch",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -24884,6 +24916,110 @@
           "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch",
           "playable": true,
           "key": "saurerbarsch"
+        },
+        {
+          "id": "ware.raeucherkarpfen",
+          "name": "Räucherkarpfen",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.carp"
+          ],
+          "source": "spiel",
+          "description": "13,40 € Grundpreis. Karpfen aus Teich oder Dorfsee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherkarpfen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherkarpfen",
+          "playable": true,
+          "key": "raeucherkarpfen"
+        },
+        {
+          "id": "ware.raeucherschleie",
+          "name": "Räucherschleie",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.tench"
+          ],
+          "source": "spiel",
+          "description": "16,40 € Grundpreis. Schleie aus Teich oder Dorfsee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherschleie",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherschleie",
+          "playable": true,
+          "key": "raeucherschleie"
+        },
+        {
+          "id": "ware.raeucherforelle",
+          "name": "Räucherforelle",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.forelle"
+          ],
+          "source": "spiel",
+          "description": "14,40 € Grundpreis. Bachforelle aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherforelle",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherforelle",
+          "playable": true,
+          "key": "raeucherforelle"
+        },
+        {
+          "id": "ware.raeucherbarsch",
+          "name": "Räucherbarsch",
+          "section": "Räucherware",
+          "links": [
+            "bau.smoke",
+            "tier.barsch"
+          ],
+          "source": "spiel",
+          "description": "10,40 € Grundpreis. Flussbarsch aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Smokery · raeucherbarsch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/SmokeryTests.cs · Räuchern Räucherbarsch",
+          "playable": true,
+          "key": "raeucherbarsch"
         },
         {
           "id": "ware.chard",

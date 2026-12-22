@@ -43,7 +43,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
             or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed" or "fish_probe" or "fish_skim"  // ↳ Teich anlegen, angeln, besetzen, pflegen, zufüttern, Wasser messen und Laub abschöpfen.
             or "pas_water" or "pas_care" or "pas_muck" or "pas_shear" or "pas_milk" or "pas_sort" or "pas_spin"  // ↳ Weidetiere tränken, pflegen, ausmisten, scheren, melken, Heu sichten und die eigene Wolle spinnen (BP-052.02, 054.01).
             or "bee_check" or "bee_harvest" or "bee_feed" or "bee_candle"=>Fields[1],  // ↳ Bienen durchsehen, Honig ernten, füttern und Kerzen aus dem eigenen Wachs ziehen (BP-052.01).
-        "cook" or "jar" or "pas_cheese" or "pas_yogurt"=>Fields[2],  // ↳ Einkochen, fertige Gläser abholen, Frischkäse und Joghurt aus der eigenen Milch.
+        "cook" or "jar" or "pas_cheese" or "pas_yogurt" or Smokery.Tool=>Fields[2],  // ↳ Einkochen, fertige Gläser abholen, Frischkäse und Joghurt aus der eigenen Milch, Räucherfisch aus dem eigenen Fang (BP-047.13).
         "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport eigener Ware. Verladen und Entladen von Einkäufen zählt wie jeder Kauf nicht.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
         Outskirts.Tool=>place switch{Outskirts.Brook=>Fields[1],Outskirts.Forest or Outskirts.Hill=>Fields[0],_=>null},  // ↳ Talbach zählt in der Tierhaltung, Talwald und Talhang im Gärtnern, ein Streifzug ohne bekannten Ort gar nicht.

@@ -5,7 +5,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }  // ↳ Definiert die Aufzählung GuideArea
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,  // ↳ Definiert die Aufzählung Destination
     Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff, ShowEnterprise,  // ↳ Ziele der Möglichkeiten und der Hilfe, jeweils ein Fenster oder Werkzeug.
-    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts }  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
+    ShowStory, ShowCalendar, ShowFriends, ShowExchange, ShowRivals, ShowOutskirts,  // ↳ Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland (BP-136.01).
+    ShowMixed, ShowSeats,  // ↳ Mischkultur an einem leeren Beet und Sitzplatzberatung der Gartenterrasse (BP-136.01).
+    ShowSky, ShowRainGauges, ShowSoilTypes, ShowSettlement,  // ↳ Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung (BP-136.01). ShowSoil bleibt die Salzbelastung im Wasserbuch.
+    ShowLandMap }  // ↳ Zuletzt die Landkarte (BP-012.01).
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -71,6 +74,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return Facility(v,Pasture.Kind,"Schafe und Ziegen halten",Destination.Flock,"Offenstall öffnen");  // ↳ Weidetiere (BP-052.02): ohne Offenstall führt der Weg zum Bau, sonst in die Tierhaltung.
         yield return Facility(v,"pond","Teich bewirtschaften",Destination.Fish,"Teich öffnen");  // ↳ Gibt Facility(v,"pond","Teich bewirtschaften"… als nächsten Wert aus
         yield return Facility(v,"hive","Bienen halten",Destination.Flock,"Bienenstand öffnen");  // ↳ Imkerei (BP-052.01): ohne Stand führt der Weg zum Bau, sonst ins Fenster am Bienenstand.
+        yield return Facility(v,Smokery.Kind,"Fisch räuchern",Destination.Fish,"Räucherkammer öffnen");  // ↳ Räucherkammer (BP-047.13): ohne Bau führt der Weg zur Planung, sonst ins Fenster der Räucherkammer.
         yield return Cooling(v);  // ↳ Gibt Cooling(v) als nächsten Wert aus
         yield return Fishing(v);  // ↳ Gibt Fishing(v) als nächsten Wert aus
         yield return new("recycle",business,"Kompost gewinnen","Sammelbox am Haus",  // ↳ Gibt new("recycle",business,"Kompost gewinnen"… als nächsten Wert aus
@@ -188,6 +192,38 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("umland",business,"Streifzug ins Umland","Wanderweg am Grundstücksrand",  // ↳ Eintrag zum Umland (BP-093.01).
             "Je nach Ort und Jahreszeit sammelst oder angelst du. Jeden Ort besuchst du einmal am Tag, die Funde kommen mit Güte und Frist ins Lager.",  // ↳ Was ein Streifzug bringt.
             "","Umland öffnen",Destination.ShowOutskirts);  // ↳ Sperrgründe nennt das Fenster je Ort.
+        // Mischkultur und Sitzplatzberatung haben ebenfalls ein gleichnamiges Hilfethema (BP-136.01).
+        var mixable=v.F.Tiles.Where(t=>t.Crop==""&&!v.Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="sow"))  // ↳ Leere Beete ohne geplante Aussaat wie beim Aussäen.
+            .Select(t=>v.By(t.Id)).FirstOrDefault(b=>b is {Kind:"bed",Owner:0});  // ↳ Nur eigene Freilandbeete bieten im Beetfenster „Mischkultur“ an.
+        bool beds=v.S.Sites.Any(b=>b is {Kind:"bed",Owner:0});  // ↳ Unterscheidet einen Hof ohne Beet von einem mit lauter bepflanzten Beeten.
+        yield return new("mixed",garden,"Beet in Bereiche teilen","Mischkultur auf einem leeren Beet",  // ↳ Eintrag zur Mischkultur (BP-031.04).
+            "Eine gerade Linie teilt das Beet. Jeder Bereich bekommt eigene Saat, eigenes Wasser und eine eigene Ernte, der Rand bleibt gemeinsam.",  // ↳ Was die Teilung bewirkt.
+            mixable!=null?"":beds?"Alle eigenen Beete sind bepflanzt. Teile ein Beet nach der Ernte oder lege ein neues an.":"Lege zuerst ein Beet an.",  // ↳ Ohne leeres Beet nennt der Eintrag den Weg dorthin.
+            mixable!=null?"Mischkultur öffnen":"Beete planen",Destination.ShowMixed,mixable?.Id??0);  // ↳ Ohne leeres Beet führt das Ziel zur Beetplanung.
+        yield return new("retreat",projects,"Sitzplatz vorschlagen lassen","Kostenlose Vorschau mit Weg und Schatten",  // ↳ Eintrag zur Sitzplatzberatung (BP-021.08).
+            "Beschreibe einen Wunsch wie „schattig bis 55 €“. Die Beratung zeigt bis zu drei Lagen mit Weg vom Haus, Schatten und Preis. Erst der Bau kostet Geld.",  // ↳ Vorschau und Bau sind getrennt.
+            "","Sitzplatz gestalten",Destination.ShowSeats);  // ↳ Ohne freie Fläche nennt das Fenster selbst den Grund.
+        // Wetterstation, Regenmesser, Bodenarten und Ortsentwicklung erklärten mit F1 bisher Talbote, Gießen oder Dorfanfragen (BP-136.01).
+        yield return new("sky",garden,"Wetter am Hof messen","Eigene Station neben der Talprognose",  // ↳ Eintrag zur Wetterstation (BP-103.17).
+            $"Der Talbote sagt das Wetter für das ganze Tal an. Eine Station für {Euro.Show(WeatherStation.Price)} misst jeden Abend am gewählten Standort und zeigt, wie stark die Ansage dort abweicht.",  // ↳ Was die eigene Messung bringt, Preis aus dem Kern.
+            "","Wetterstation öffnen",Destination.ShowSky);  // ↳ Die Talprognose steht jedem Hof offen, Kauf und Umstellen nennen ihre Sperrgründe im Fenster.
+        yield return new("rain",garden,"Regenschatten messen","Zwei Becher für Freiland und Traufe",  // ↳ Eintrag zu den Regenmessern (BP-103.14).
+            $"Unter Dachüberständen und hinter Häusern kommt bei Wind nur ein Teil des Regens an. Zwei Regenmesser für {Euro.Show(RainGauges.Price)} zeigen den Unterschied, auch an einem Beet.",  // ↳ Was der Vergleich zeigt, Preis aus dem Kern.
+            "","Regenmesser öffnen",Destination.ShowRainGauges);  // ↳ Kauf, Umstellen und Ablesen nennen ihre Sperrgründe im Fenster.
+        bool ground=v.SoilPlotsExist;  // ↳ Eigene Freilandbeete wie in der Liste der Bodenarten, ohne Hochbeete.
+        yield return new("bodenart",garden,"Boden der Beete vergleichen","Sandflächen mit Bentonit verbessern",  // ↳ Eintrag zu den Bodenarten (BP-040.07). Das Thema „soil“ erklärt die Salzbelastung.
+            $"Sand trocknet schneller als Lehm. Bentonit für {Euro.Show(BentoniteSoil.CellPrice)} je m² wirkt nur auf die Sandfelder der gewählten Fläche und bleibt im Boden.",  // ↳ Wirkung, Preis und Grenze der Gabe.
+            ground?"":"Lege zuerst ein Beet im Freiland an.",ground?"Bodenarten öffnen":"Beete planen",Destination.ShowSoilTypes);  // ↳ Ohne Freilandbeet führt das Ziel wie bei der Mischkultur zur Beetplanung.
+        yield return new("settlement",business,"Zuzug ins Marktviertel","Wohnplätze, Nachfrage und Bewohner",  // ↳ Eintrag zur Ortsentwicklung (BP-058.13).
+            "Drei Tagesabschlüsse in Folge mit mindestens 50 Punkten bringen ein Haus. Kulturen, Obstbäume, Teich, Terrasse und Hofkäufe zählen, die Ausweisung begrenzt den Zuzug.",  // ↳ Wie das Viertel wächst und was es begrenzt.
+            "","Ortsentwicklung öffnen",Destination.ShowSettlement);  // ↳ Das Marktviertel gibt es auf jedem Hof.
+        // Die Betriebsübersicht erklärte mit F1 bisher den Arbeitsplan (BP-136.01).
+        yield return new("farm",business,"Betrieb im Überblick","Bereiche, Tagesstand und Ausbau",  // ↳ Eintrag zur Betriebsübersicht „Dein Betrieb“, Taste K.
+            "Die Übersicht zeigt Ställe, Küchen, Teiche, Bienenstände und Offenställe mit ihrem wichtigsten Hinweis, dazu was heute ansteht und den Saldo des Tages.",  // ↳ Was das Fenster zeigt.
+            "","Betrieb öffnen",Destination.Farm);  // ↳ Dasselbe Ziel wie „Zum Betrieb“ beim Dorfsee, das Fenster steht jedem Hof offen.
+        yield return new("karte",business,"Gegend erkunden","Gebiete hinter dem Hofrand",  // ↳ Eintrag zur Landkarte (BP-012.01), anders benannt als der Treffer „Landkarte“ der Hofsuche.
+            "Rings um den Hof liegt die Gegend im Nebel. Jeder Gang deckt ein Gebiet am Rand des Bekannten auf, mit Landschaft, Flurnamen, Funden und manchmal einem Ort.",  // ↳ Was das Erkunden bringt.
+            "","Landkarte öffnen",Destination.ShowLandMap);  // ↳ Sperrgründe nennt das Fenster je Gebiet.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

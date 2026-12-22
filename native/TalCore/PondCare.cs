@@ -32,7 +32,7 @@ public static class PondCare  // ↳ Bündelt die Kennwerte der Teichpflege an e
     // Empfohlene Gabe in Zehnteln der vollen Ration, aufgerundet auf die Fresslust.
     public static int Advice(double t)=>Math.Clamp((int)Math.Ceiling(Appetite(t)*10-1e-9),1,10);  // ↳ Bei voller Fresslust die ganze Ration.
     public static string Tenths(int value)=>$"{value/10},{Math.Abs(value%10)}";  // ↳ Zeigt Zehntelwerte mit deutschem Komma.
-    public static string Kilos(int units)=>Measures.Show(units/100m,Unit.Kilogram);  // ↳ 100 Laubeinheiten wiegen ein Kilogramm.
+    public static string Kilos(int units)=>Measures.Weight(units*10L);  // ↳ Eine Laubeinheit wiegt zehn Gramm. Ruhig abgerundet wie in den Ställen, etwa 350 g statt 0,35 kg (BP-105.06).
     // Ergebnis einer Gabe: gefressen wird höchstens der Bedarf, der Rest belastet das Wasser stärker. Ufer und Fenster rechnen gleich.
     public static (bool Fed,int Waste,int Load) FeedOutcome(int ration,double appetite,int q){  // ↳ Liefert Sättigung, Reste in Zehntelportionen und Belastung in Punkten.
         int dose=q==0?10:q;  // ↳ Ältere Aufträge ohne Angabe geben die volle Ration.

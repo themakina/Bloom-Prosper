@@ -514,6 +514,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(Library.Recipes.TryGetValue(j.K,out var card))pack=card.Pack;  // ↳ Setzt pack auf card.Pack, falls Library.Recipes.TryGetValue(j.K,out var…
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "snack":stock=UnitsByOrigin(j.K,j.Q);break;  // ↳ Behandelt den Wert "snack"
+            case Smokery.Tool:stock=UnitsByOrigin(j.K,j.Q);break;  // ↳ Räuchern (BP-047.13): Herkunft der frischen Fische vor dem Gang merken.
         }  // ↳ Ende von Fallunterscheidung für j.Tool
         if(InputKey(input)==null)input="";  // ↳ Setzt input auf "", falls InputKey(input)==null
         int supply=input==""?0:Supply(input),packs=pack==""?0:Supply(pack);  // ↳ Legt supply, packs vom Typ int an
@@ -578,6 +579,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     SettleHeld(pot);  // ↳ Ruft SettleHeld mit pot auf
                     if(pot.Parts.Count==0)book.Centres.Remove(batch.Id);  // ↳ Entfernt batch.Id aus book.Centres, falls pot.Parts.Count==0
                 }  // ↳ Ende von Bedingung F.Kitchen.Count>batches
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case Smokery.Tool:  // ↳ Räuchern (BP-047.13): Die Kosten der frischen Fische gehen auf die Räucherware über, die Späne bleiben Tagesaufwand wie Lab und Kultur.
+                if(fresh.Length>0)  // ↳ Nur ein gelungener Gang legt eine Räuchercharge an.
+                    foreach(var (origin,n,of) in Withdrawn(stock))  // ↳ Jede Herkunft der verbrauchten Fische.
+                        if(book.Lots.TryGetValue(origin,out var caught)){  // ↳ Fang mit eigenen Kosten, etwa Besatz, Futter oder Tageskarte.
+                            MoveCost(caught,n,of,()=>LotCost(fresh[0]),InputPart);  // ↳ Anteil der geräucherten Fische als Zutat der neuen Charge.
+                            if(caught.Parts.Count==0)book.Lots.Remove(origin);  // ↳ Ein ganz verbrauchter Fang hinterlässt keine leere Kostenstelle.
+                        }  // ↳ Ende der Herkunft.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "jar":  // ↳ Behandelt den Wert "jar"
                 if(fresh.Length>0&&book.Centres.Remove(j.Units,out var done))  // ↳ Führt den Zweig aus, wenn fresh.Length>0&&book.Centres.Remove(j…

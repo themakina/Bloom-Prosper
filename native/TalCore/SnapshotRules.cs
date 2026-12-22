@@ -151,6 +151,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Hose==null||s.Hose.Valid(s.Farm.Day),"Schlauchwagen");  // ↳ Kauftag und Zähler des Schlauchwagens (BP-042.09).
         Require(s.Bentonite==null||s.Bentonite.Valid(s.Seed,s.Farm.Day),"Bentonit");  // ↳ Nur Sandfelder, bezahlt nach Fläche (BP-040.07).
         Require(s.Outskirts==null||s.Outskirts.Valid(s.Farm),"Streifzüge ins Umland");  // ↳ Orte, Waren, Vorräte und Besuchstage des Umlands (BP-093.01).
+        Require(valley.ValidSurvey(),"Landkarte mit erkundeten Gebieten");  // ↳ Erkundung am Rand des Bekannten, Tage, Besuche, Vorräte und Funde (BP-012.01).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate
@@ -275,7 +276,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             foreach (var key in book.Goods.Keys)  // ↳ Verarbeitet jedes key aus book.Goods.Keys
             {  // ↳ Beginn von Schleife über book.Goods.Keys
                 if (r.Delta.ContainsKey(key)) { priced.Add(key); continue; }  // ↳ Führt den Zweig aus, wenn r.Delta.ContainsKey(key)
-                if (!priced.Contains(key) && (Pasture.IsGood(key) || Outskirts.IsGood(key) || Outskirts.IsDish(key))) continue;  // ↳ Wolle, Garn, Milch, Käse, die Waren aus dem Umland (BP-093.01) und ihre Gläser (BP-093.02) haben erst ab ihrem ersten Tagespreis einen Verlauf.
+                if (!priced.Contains(key) && (Pasture.IsGood(key) || Outskirts.IsGood(key) || Outskirts.IsDish(key) || Smokery.IsGood(key))) continue;  // ↳ Wolle, Garn, Milch, Käse, die Waren aus dem Umland (BP-093.01) und ihre Gläser (BP-093.02) haben erst ab ihrem ersten Tagespreis einen Verlauf.
                 // Products added after the recorded day had no price on that day.
                 Require((r.Day < s.Packs!.Since || !priced.Contains(key)) && Valley.Library.Recipes.ContainsKey(key) ||  // ↳ Prüft „Fehlender Tagespreis“
                         r.Day < s.Fishery!.Since && Fishery.IsProduct(key) || !priced.Contains(key) && Apiary.IsGood(key) ||  // ↳ Fische ab dem Teich, Honig und Wachs ab ihrem ersten Tagespreis im Spielstand.
@@ -409,7 +410,10 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                         v.ValidPastureWork(job),"Weidetiere");  // ↳ Form, Ziel und feste Bedingungen wie bei der Ankunft.
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende der Weidetiere.
-                if(job.Tool==Outskirts.Tool){  // ↳ Streifzug ins Umland (BP-093.01).
+                if(Smokery.Job(job.Tool)){  // ↳ Räuchern an der Räucherkammer (BP-047.13).
+                    Require(i==0&&a.Jobs.Count==1&&v.ValidSmokeWork(job),"Räucherkammer");continue;  // ↳ Nur die Spielfigur, allein und genau in der vorgemerkten Form.
+                }  // ↳ Ende der Räucherkammer.
+                if(job.Tool==Outskirts.Tool){  // ↳ Streifzug ins Umland (BP-093.01) oder in ein Gebiet der Landkarte (BP-012.01).
                     Require(i==0&&a.Jobs.Count==1&&v.ValidForay(job),"Streifzug ins Umland");continue;  // ↳ Nur die Spielfigur, allein und in der vorgemerkten Form.
                 }  // ↳ Ende des Streifzugs.
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){  // ↳ Führt den Zweig aus, wenn job.Tool.StartsWith("fish_"…

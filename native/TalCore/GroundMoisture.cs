@@ -18,7 +18,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
 
     // Roofs, glass and water keep the rain off or hold no soil.
     internal static bool Covered(Site site)=>site.Kind is "house" or "inn" or "hut" or "shed" or "glass"  // ↳ Covered liefert site.Kind is "house" or "inn" or "hut" or…
-        or "kitchen" or "coop" or Pasture.Kind or "market" or "stand" or "terrace" or "pond" or "lake"||site.Kind=="path"&&site.Pavers;  // ↳ Ergänzt die Deklaration von Covered
+        or "kitchen" or "coop" or Pasture.Kind or Smokery.Kind or "market" or "stand" or "terrace" or "pond" or "lake"||site.Kind=="path"&&site.Pavers;  // ↳ Auch unter dem Dach der Räucherkammer (BP-047.13) fällt kein Regen auf den Boden.
 
     // How fast the ground of a field dries compared with the open meadow,
     // NaN where it holds no soil the rain reaches.

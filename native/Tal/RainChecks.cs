@@ -54,6 +54,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um Regenschatten und
         var spots=V.RainSpots();var north=spots.First(s=>s.Key.StartsWith("eave:",StringComparison.Ordinal));  // ↳ Plätze und erste Traufe.
         Must(Panel=="rain"&&Ui.RainPick==north.Key&&Ui.HasAction("Nächster Platz")&&Ui.HasAction("Platz zeigen")&&Ui.HasAction("Zur Wetterstation")&&  // ↳ Fenster mit Platzwahl.
             !Ui.HasAction("Regenmesser 1 ablesen"),"Fenster ohne Regenmesser");  // ↳ Noch nichts abzulesen.
+        Must(Ui.Faces.Any(f=>f.Id=="Platz zeigen"&&f.Role==FaceRole.Secondary),"Zeigen ist eine Platte wie Vorige und Nächste");  // ↳ Nur die Kamera wandert, darum kein Verweis mit Pfeil (BP-105.05).
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="rain","Hilfe zu den Regenmessern · "+Ui.GuideTopic);  // ↳ F1 erklärt Plätze und Ablesen statt des Talboten (BP-136.01).
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="rain"&&Ui.RainPick==north.Key,"Regenmesser nach der Hilfe");  // ↳ Escape schließt nur die Hilfe, die Platzwahl bleibt.
         foreach(var s in spots){Fits(s.Name,17,347,"Platz");Fits(s.Detail,14,347,"Lage");}  // ↳ Jeder Platzname und jede Lage passt.
         Fits($"{RainGauges.Show(200)} im offenen Tal",24,347,"Regen heute",true);  // ↳ Größte Tagesmenge.
         Fits("Wind aus Nordwest   ·   im Mittel 14 m/s",15,347,"Wind");  // ↳ Längste Windangabe.
@@ -119,7 +122,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um Regenschatten und
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK REGENMESSER FENSTER · Dachmaße von {models} Modellen wie im Kern · Wetterstation, Hofatlas und Hofsuche führen hinein · Kauf ohne Geld gesperrt, einmal für {Euro.Show(RainGauges.Price)} gebucht · "+  // ↳ Meldet das Ergebnis.
-            $"Platzwahl, Zeigen, kostenloses Umstellen und Tauschen · Regentag mit gesperrtem Tausch, Ablesen als Arbeitsgang · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Platzwahl, Zeigen als Platte, kostenloses Umstellen und Tauschen · Regentag mit gesperrtem Tausch, Ablesen als Arbeitsgang · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von RainChecks
     // Vergleichssatz wie im Fenster, für die Breitenprobe.
     string RainCompareText()=>V.GaugeComparison() is {} c?$"Seit Tag {c.Since} fing Regenmesser 2 {c.Percent??0} % der Menge von Regenmesser 1.":"Für einen Vergleich beide Regenmesser am selben Tag ablesen.";  // ↳ Längste Form des Satzes.

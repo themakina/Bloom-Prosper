@@ -54,6 +54,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Bentonit.
         Open("soil");yield return 0;yield return 0;  // ↳ Öffnet die Bodenarten.
         var plots=V.SoilPlots();  // ↳ Liste des Kerns.
         Must(Panel=="soil"&&plots[0].Id==sand.Id&&Ui.HasAction($"Boden Fläche {sand.Id}")&&Ui.HasAction($"Boden Fläche {loam.Id}")&&Ui.HasAction("Boden Naturregeln"),"Fenster mit beiden Teilflächen");  // ↳ Sand zuerst.
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="bodenart","Hilfe zu den Bodenarten · "+Ui.GuideTopic);  // ↳ F1 erklärt Sand und Bentonit statt des Gießens (BP-136.01).
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="soil","Bodenarten nach der Hilfe");  // ↳ Escape schließt nur die Hilfe.
         Must(Ui.Locked("Bentonit einarbeiten")&&V.BentoniteOffer(sand.Id).Reason=="Die Naturregel „Mikroklima“ ist aus. Bentonit hätte im Beet keine Wirkung.","Gesperrt ohne Mikroklima");  // ↳ Sperrgrund aus dem Kern.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster ohne Regel.
         foreach(var p in plots){Fits(Hud.SoilDetail(p),13,Hud.SoilDetailWidth,"Bodenzeile");Fits(p.Name,16,Hud.SoilNameWidth,"Fläche");}  // ↳ Jede Zeile passt in ihre Spalte der Listenzeile.

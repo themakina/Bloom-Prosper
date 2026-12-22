@@ -44,7 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");  // ↳ Ruft Refuse auf, falls inside.Count(h=>h.label==part)!=1
         inside.RemoveAll(h=>h.label==FoldLink);  // ↳ Der Weg ins Fenster der Weidetiere ist ein bekannter Verweis der Karte (BP-052.02).
         if(inside.Count!=expected.Count+4+inside.Count(h=>h.label is "Markt besuchen" or "Fachmarkt und Abholung" or "Verkauf vorbereiten" or "Fischerei öffnen"  // ↳ Ruft Refuse auf, falls inside.Count!=expected.Count+4+inside…
-            or "Bewässerung planen" or "Hühner versorgen" or "Bienen versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink or SoilLink))  // ↳ Bekannte Verweise der Karte, seit BP-052.01 auch der Weg ins Fenster der Imkerei, seit BP-040.07 der Weg zu den Bodenarten.
+            or "Bewässerung planen" or "Hühner versorgen" or "Bienen versorgen" or "Räucherkammer öffnen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink or SoilLink))  // ↳ Bekannte Verweise der Karte, seit BP-052.01 auch der Weg ins Fenster der Imkerei, seit BP-040.07 der Weg zu den Bodenarten, seit BP-047.13 der Weg ins Fenster der Räucherkammer.
             Refuse(name,"enthält unbekannte Schaltflächen");  // ↳ Ruft Refuse auf
     }  // ↳ Ende von AuditWorldMenu
     // The inspector button of a handgriff. A tool of the same name, such as "Ernten", keeps its own role.
@@ -472,6 +472,22 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
             if(control)controls++;else labels++;  // ↳ Erhöht controls um eins, falls control
         }  // ↳ Ende von Zählschleife
         Must(labels>0&&controls>0,$"Namensschild am Fachmarkt · {labels} Beschriftungen, {controls} Schaltflächen");  // ↳ Prüft labels>0&&controls>0
+        // In der Karte überdecken sich Ortsschild, Marktschild und Namensschilder nicht. Hofperson und Mira stehen an der Mitte
+        // des eigenen Grundstücks, wo „Mein Hof“ steht. Das Dorf nennt nur das Marktschild (BP-134.04).
+        phase="Schilder in der Karte";  // ↳ Benennt Fehler dieses Abschnitts.
+        int shifts=V.S.Shifts;var helperAt=V.Helper.At;  // ↳ Schicht und Platz von Mira für die Rückgabe.
+        V.Player.At=new(0,0);V.S.Shifts=V.F.Day;V.Helper.At=new(1,0);  // ↳ Beide Figuren neben dem Anker von „Mein Hof“, Mira im Dienst.
+        Overview();World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Dieselbe Karte wie über die Kartentaste.
+        var shown=Ui.WorldPlates.Where(x=>x.Kind!=Hud.PlateKind.Mark).ToList();  // ↳ Namen und Orte des letzten Bildes.
+        for(int i=0;i<shown.Count;i++)for(int j=i+1;j<shown.Count;j++)  // ↳ Jedes Paar einmal.
+            Must(!shown[i].Box.Intersects(shown[j].Box),$"Schilder überdecken sich · {shown[i].Title} / {shown[j].Title}");  // ↳ Nennt beide Schilder.
+        Must(shown.Any(x=>x is {Kind:Hud.PlateKind.Place,Title:"Mein Hof"}),"Mein Hof steht in der Karte");  // ↳ Das Ortsschild weicht aus statt zu fehlen.
+        Must(shown.Any(x=>x.Title==V.S.Name)&&shown.Any(x=>x.Title=="Mira"),"Namen von Hofperson und Mira in der Karte");  // ↳ Beide Namensschilder sind sichtbar.
+        Must(shown.Count(x=>x.Title.StartsWith(V.S.Village))==1,"Das Dorf heißt in der Karte nur am Marktschild");  // ↳ Kein zweites Schild mit dem Dorfnamen.
+        var crown=World.Eye.UnprojectPosition(World.OnGround(Person.Drawn(V,V.Player)+Vector3.Up*2.08f));  // ↳ Kopf der Hofperson im Bild.
+        Must(Ui.Spot("Person 0") is {} ownPlate&&Math.Abs(ownPlate.X-crown.X)<6,"Namensschild der Hofperson bleibt über ihr");  // ↳ Das zuerst gezeichnete Schild weicht nicht.
+        int mapPlates=shown.Count;  // ↳ Für die Abschlusszeile.
+        V.S.Shifts=shifts;V.Helper.At=helperAt;  // ↳ Mira wie vorher.
         V.Player.At=homeAt;  // ↳ Setzt V.Player.At auf homeAt
         World.Focus(WorldView.Locate(V.Player),9);World.Pitch=.62f;World.Yaw=0;World.Camera(V,0,true);  // ↳ Ruft World.Focus auf
         yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
@@ -483,7 +499,7 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         Hit("Person Wohnhaus");yield return 0;  // ↳ Löst „Person Wohnhaus“ im Test aus
         Must(Panel=="info"&&Target?.Owner==neighbour.Id,"Wohnhaus aus der Karte");  // ↳ Prüft „Wohnhaus aus der Karte“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, am Fachmarkt aus vier Blickrichtungen {labels}-mal Beschriftung und {controls}-mal Schaltfläche, Folgen, Ausruhen und Wohnhaus von {neighbour.Name}");  // ↳ Gibt $"OK PERSONEN · Figur per… aus
+        GD.Print($"OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, am Fachmarkt aus vier Blickrichtungen {labels}-mal Beschriftung und {controls}-mal Schaltfläche, in der Karte {mapPlates} Schilder ohne Überdeckung, Folgen, Ausruhen und Wohnhaus von {neighbour.Name}");  // ↳ Gibt $"OK PERSONEN · Figur per… aus
 
         phase="Pause";  // ↳ Setzt phase auf "Pause"
         var terrace=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="terrace");  // ↳ Initialisiert terrace mit V.S.Sites.First(s=>s.Owner==0&&s.Kind=…

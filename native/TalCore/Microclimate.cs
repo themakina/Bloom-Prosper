@@ -121,6 +121,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 "terrace"=>folded||!site.ChairColours.OnDeck(ChairFinish.Parasol)?.96f:Site.CanopyHeight,  // ↳ Nur der offene Schirm am Tisch behält die frühere gemeinsame Höhe.
                 "pump"=>1.63f,"market"=>3.05f,"stand"=>2.26f,"border"=>.85f,  // ↳ Unveränderte Höhen der übrigen Objekte.
                 Pasture.Kind=>2.42f,  // ↳ Pultdach des Offenstalls.
+                Smokery.Kind=>2.42f,  // ↳ First der Räucherkammer aus SmokeModel.cs (BP-047.13).
                 "yard"=>1.04f,"pot"=>.68f,"well"=>.94f,_=>0  // ↳ Für "yard" gilt 1.04f
             };  // ↳ Ende von Schleife über v.S.Sites
             if(site.Kind=="apple"&&v.SincePruning(site.Id) is >=0 and <6 and var after)  // ↳ Multipliziert h mit .78f+after*.036f, falls site.Kind=="apple"&&v.SincePruning(site…
