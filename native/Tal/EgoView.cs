@@ -73,7 +73,8 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
                 var goal=new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z));  // ↳ Feld unter diesem Punkt.
                 if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
                 if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
-                if(valley.Map.Free(goal)&&!EgoDirect(self,goal)){if(refusal=="")refusal="Dieser Platz ist blockiert.";continue;}  // ↳ Ein freies Feld hinter einer Hecke oder einem Zaun gilt ohne Umweg als versperrt.
+                var target=valley.At(goal) is {Solid:true,Entrance:true} house?house.Door:goal;  // ↳ Wie im Gehbefehl führt ein Gebäude mit Eingang zu seiner Tür.
+                if(valley.Map.Free(target)&&!EgoDirect(self,target)){if(refusal=="")refusal="Dieser Platz ist blockiert.";continue;}  // ↳ Ein Feld hinter Hecke oder Zaun und eine Tür um das Haus herum gelten ohne Umweg als versperrt.
                 var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
                 if(result.Ok){EgoGoal=egoSet=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.
                 if(refusal=="")refusal=result.Message;  // ↳ Merkt sich den Grund in Gangrichtung.
@@ -85,7 +86,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
     }  // ↳ Ende von EgoWalk
 
     // Ein Schritt geht nur ohne Umweg: höchstens ein Feld mehr, als die Strecke auf dem Raster braucht (BP-100.06).
-    // Um einen einzelnen Pfahl oder Baum führt das, um eine lange Hecke nicht.
+    // Um einen einzelnen Pfahl oder Baum führt das, um eine lange Hecke oder ein Haus herum zu seiner Tür nicht.
     bool EgoDirect(Agent self,Cell goal){  // ↳ Prüft den Weg des Kerns zum Schrittziel.
         var from=self.Next??self.At;  // ↳ Der begonnene Fußschritt endet zuerst.
         var route=valley?.Map.Find(from,goal);  // ↳ Derselbe Weg, den der Gehbefehl nehmen würde.

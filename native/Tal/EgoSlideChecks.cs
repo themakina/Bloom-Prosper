@@ -65,7 +65,23 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Gehen an Hind
         var first=V.Player.Next??V.Player.At;  // ↳ Erstes Feld des Schritts.
         Must(Across(first)<0&&Along(first)>Along(from)&&w.EgoNote=="","Weg von der Kante geht sie schräg wie bisher");  // ↳ Diagonal, nicht erst entlang der Achse.
         Release();  // ↳ Taste loslassen.
-        GD.Print($"OK EGOGLEITEN · schräg gegen eine gerade Kante gleitet die Hofperson an ihr entlang ({far} Felder ohne Meldung, nie in die Kante), gerade dagegen bleibt sie ohne Umweg um die dünne Kante mit „Dieser Platz ist blockiert.“ stehen, flacher als 20° ebenso, zurück gleitet sie in die Gegenrichtung, weg von der Kante geht sie schräg wie bisher, Loslassen hält an");  // ↳ Ergebniszeile der Probe.
+        // Gegen die Wand eines Hauses, dessen Tür nur um das Haus herum erreichbar ist: kein Zug zur Tür.
+        var walls=new List<(Cell Spot,(int X,int Z) Wall)>();  // ↳ Freie Felder vor einer Hauswand.
+        for(int dx=-30;dx<=30;dx++)for(int dz=-30;dz<=30;dz++){  // ↳ Umkreis um den Ausgangspunkt.
+            var c=new Cell(start.X+dx,start.Z+dz);  // ↳ Möglicher Standplatz vor der Wand.
+            if(!Walkable(c))continue;  // ↳ Nur begehbare Felder.
+            foreach(var n in axes)  // ↳ Wand in Richtung n.
+                if(V.At(Add(c,n)) is {Solid:true,Entrance:true} house&&V.Map.Find(c,house.Door) is {} route&&route.Count>Math.Max(Math.Abs(house.Door.X-c.X),Math.Abs(house.Door.Z-c.Z))+1)walls.Add((c,n));  // ↳ Tür nur mit Umweg.
+        }  // ↳ Ende der Suche
+        Must(walls.Count>0,"Hauswand für die Probe");  // ↳ Der Probehof hat Wohnhaus, Schuppen und Gasthaus.
+        var face=walls.OrderBy(x=>Math.Abs(x.Spot.X-V.Player.At.X)+Math.Abs(x.Spot.Z-V.Player.At.Z)).First();  // ↳ Nächste Hauswand.
+        Must(V.Order("walk",face.Spot).Ok,"Hingehen zur Hauswand");  // ↳ Gewöhnlicher Gehbefehl.
+        for(int i=0;i<3600&&(V.Player.At!=face.Spot||V.Player.Jobs.Count>0);i++){V.Advance(h);w.Display(V,h,false);w.Camera(V,h);}  // ↳ Hingehen.
+        Must(V.Player.At==face.Spot&&V.Player.Jobs.Count==0,"Hofperson steht vor der Hauswand");  // ↳ Ausgangslage.
+        w.Yaw=Mathf.Atan2(-face.Wall.X,-face.Wall.Z);w.EgoPitch=0;w.EgoNote="";Hold(60);  // ↳ Eine Sekunde gerade gegen die Wand.
+        Must(V.Player.At==face.Spot&&V.Player.Jobs.Count==0&&w.EgoNote=="Dieser Platz ist blockiert.","Gegen die Hauswand kein Umweg zur Tür");  // ↳ Die Tür bleibt über Handgriffe erreichbar.
+        Release();  // ↳ Taste loslassen.
+        GD.Print($"OK EGOGLEITEN · schräg gegen eine gerade Kante gleitet die Hofperson an ihr entlang ({far} Felder ohne Meldung, nie in die Kante), gerade dagegen bleibt sie ohne Umweg um die dünne Kante mit „Dieser Platz ist blockiert.“ stehen, flacher als 20° ebenso, zurück gleitet sie in die Gegenrichtung, weg von der Kante geht sie schräg wie bisher, gegen eine Hauswand ohne nahe Tür bleibt sie ebenfalls stehen, Loslassen hält an");  // ↳ Ergebniszeile der Probe.
         yield return 0;
     }  // ↳ Ende von EgoSlideChecks
 }  // ↳ Ende von Main
