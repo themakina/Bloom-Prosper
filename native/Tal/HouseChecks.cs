@@ -36,13 +36,15 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das leere Fenster.
 
         // Kamera steil über dem Bauplatz, das Haus links vom Fenster.
-        World.Focus(new(a.X+6,0,a.Z+1.5f),16);World.Pitch=1.53f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Blick fast senkrecht von oben.
+        Overhead(6);yield return 0;  // ↳ Blick fast senkrecht von oben.
         Vector2 At(float x,float z,float y=0)=>World.Eye.UnprojectPosition(World.OnGround(new(x,0,z))+Vector3.Up*y);  // ↳ Bildpunkt eines Hofpunkts.
         void Drag(Vector2 p,Vector2 q){  // ↳ Drücken und Loslassen wie mit der Maus.
             Must(!Ui.Covered(p)&&!Ui.Covered(q),$"Zeiger verdeckt {p} {q}");  // ↳ Beide Punkte liegen auf der Karte.
             MouseAt(p);MouseAt(q,false);  // ↳ Druck und Loslassen.
         }  // ↳ Ende von Drag
         void Click(Vector2 p)=>Drag(p,p);  // ↳ Klick an einer Stelle.
+        void Overhead(float east){World.Focus(new(a.X+east,0,a.Z+1.5f),16);World.Pitch=1.53f;World.Yaw=0;World.Camera(V,0,true);}  // ↳ Steil von oben, das Haus links vom Fenster.
+        void Aside(){World.Focus(new(a.X+3.5f,0,a.Z+1.5f),15);World.Pitch=.62f;World.Yaw=.7f;World.Camera(V,0,true);ShowPlan();}  // ↳ Schrägblick von Südosten für die Bildprobe.
 
         // 2 · Raum von Ecke zu Ecke. Ein Zug ohne Fläche baut nichts, Esc bricht einen laufenden Zug ab.
         Drag(At(a.X,a.Z),At(a.X+4,a.Z));yield return 0;  // ↳ Nur eine Linie.
@@ -89,9 +91,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         Must(HouseDraft.RoofMaterial=="schiefer"&&HouseShownView==HouseView.Full&&Ui.Locked("Wandhöhe"),"Schieferdach und ganze Ansicht");  // ↳ Dach ohne Klick.
         ShowPlan();Must(World.HomeDraftModel is {} full&&full.GetAabb().End.Y>Architecture.HomeWall+1,"Entwurf mit Dach");  // ↳ Dach über den Wänden.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Fenster beim Dach.
+        Aside();yield return 0;Shot("hausentwurf");Overhead(6);yield return 0;  // ↳ Bildprobe des Entwurfs mit Dach, danach wieder von oben.
         Hit("Raum");yield return 0;Hit("Wandhöhe");yield return 0;  // ↳ Niedrige Wände.
         Must(HouseLow&&HouseShownView==HouseView.Low,"Wände tief");ShowPlan();  // ↳ Ansicht gewechselt.
-        Must(World.HomeDraftModel is {} low&&low.GetAabb().End.Y<Architecture.HomeLow+.2f,"Niedrige Wände");Hit("Wandhöhe");yield return 0;  // ↳ Und zurück.
+        Must(World.HomeDraftModel is {} low&&low.GetAabb().End.Y<Architecture.HomeLow+.2f,"Niedrige Wände");  // ↳ Wände auf Brusthöhe.
+        Aside();yield return 0;Shot("hausoffen");Overhead(6);yield return 0;Hit("Wandhöhe");yield return 0;  // ↳ Bildprobe der tiefen Wände, dann zurück.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Planen ändert den Hof nicht");  // ↳ Nur der Entwurf ist neu.
 
         // 6 · Bauen: Der Betrag des Voranschlags geht in den Hofausbau, das Haus steht in der Welt und lässt sich anklicken.
@@ -110,7 +114,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         Inspect(home,false);yield return 0;yield return 0;  // ↳ Hauskarte.
         Must(Ui.HasAction("Haus umbauen"),"Umbauen am Eigenheim");Hit("Haus umbauen");yield return 0;yield return 0;  // ↳ Zurück in den Hausbau.
         Must(Panel==HouseTool&&HouseDraft.Same(built)&&!CanUndoHouse,"Umbau beginnt beim gebauten Haus");  // ↳ Kein alter Schritt.
-        Hit("Raum");yield return 0;World.Focus(new(a.X+7,0,a.Z+1.5f),16);World.Pitch=1.53f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Platz für den Anbau.
+        Hit("Raum");yield return 0;Overhead(7);yield return 0;  // ↳ Platz für den Anbau.
         Drag(At(a.X+4,a.Z),At(a.X+7,a.Z+3));yield return 0;  // ↳ Küche 3 × 3 m.
         Must(HouseDraft.RoomCount==2&&HouseQuote.Reason.StartsWith("Raum ohne Tür (3 × 3 m)",StringComparison.Ordinal),"Küche ohne Tür · "+HouseQuote.Reason);  // ↳ Jeder Raum braucht eine Tür.
         Hit("Tür");yield return 0;Click(At(a.X+4,a.Z+2.5f,Architecture.HomeWall));yield return 0;  // ↳ Innentür.
@@ -120,6 +124,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         money=V.F.Money;Hit("Haus bauen");yield return 0;yield return 0;  // ↳ Umbauen.
         Must(V.OwnHouse is {House:{RoomCount:2}}&&V.OwnHouse.Id==home&&V.F.Money==money-change.Cost&&Note.StartsWith("Umbau fertig   ·   2 Räume",StringComparison.Ordinal),"Umbau · "+Note);  // ↳ Gleiche Nummer, zwei Räume.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Fenster nach dem Umbau.
+        Open("");World.Display(V,0,false);Aside();yield return 0;Shot("eigenheim");StartMenu(HouseTool);yield return 0;Overhead(7);yield return 0;  // ↳ Bildprobe des gebauten Hauses, dann zurück in den Hausbau.
 
         // 8 · Entwurf über Schließen und Öffnen behalten, Verwerfen mit Rücknahme, Speichern und Laden.
         Hit("Abriss");yield return 0;Click(At(a.X+5.5f,a.Z,Architecture.HomeWall));yield return 0;  // ↳ Ein Stück Nordwand der Küche.
