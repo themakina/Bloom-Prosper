@@ -1022,3 +1022,7 @@ geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|O
 geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
 geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
 geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks
+meisterregeln31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF REGELN ·|MasterRules
+meisterbrief31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF ABLAUF ·|MasterFlow
+meisterschutz31|TalCore/Mastery.cs|TalTests/MasterTests.cs|Meisterkern|OK MEISTERBRIEF SCHUTZ ·|MasterTampering
+meisterspiel31|Tal/MasterPanel.cs|Tal/StoryChecks.cs|Meisterspiel|OK MEISTERBRIEF FENSTER ·|StoryChecks

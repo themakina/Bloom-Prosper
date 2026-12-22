@@ -211,7 +211,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Talgeschichte
         GD.Print($"OK TALGESCHICHTE FENSTER · {StoryCatalogue.Chapters.Count} Kapitel und {StoryCatalogue.Pleas} Anliegen passen in Fenster und Karte, Briefe in höchstens {letters} Zeilen · "+  // ↳ Meldet das Ergebnis.
             "Hofchronik, Hofpost, Vorhabenauswahl und Hofsuche führen hinein · Brief am Morgen nach dem laufenden Hof mit angeheftetem Vorhaben · Überspringen und Aufnehmen ohne Buchung · "+  // ↳ Wege und Handlungen.
             "Zeigen führt zu Verkauf, Ernte, Dorfanfragen und Dorfschau · "+  // ↳ Die geprüften Wege der Anliegen.
-            $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · Meisterbrief mit Ankündigung, Seite und Frist ohne Buchung · "+  // ↳ Ablauf und Meisterbrief.
-            $"{regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Geprüfte Flächen.
+            $"Dank für ein erfülltes Anliegen · Kapitelende nach {length} Tagen mit Brief des zweiten Kapitels · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Ablauf und geprüfte Flächen.
+        GD.Print($"OK MEISTERBRIEF FENSTER · Seite mit drei Fristen und sechs Bedingungen, alle Texte auch an den Schwellen und mit großen Beträgen ungekürzt · "+  // ↳ Eigener Beleg für BP-094.15.
+            "Ankündigung am ersten Morgen auf der Hofpostkarte mit den Punkten von heute · Hofpost und Übersicht führen zur Seite · Wahl der Frist ohne Buchung · Ansehen ohne Wirkung");  // ↳ Wege und Handlungen.
     }  // ↳ Ende von StoryChecks
 }  // ↳ Ende von Main

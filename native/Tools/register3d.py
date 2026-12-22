@@ -808,6 +808,10 @@ EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwec
 LOG.update(Geschichtekern="Talgeschichte-Linux", Geschichtespiel="Talgeschichte-Linux")  # ↳ Katalog, Ablauf, Schutz und Fenster stammen aus demselben Lauf.
 PROBE_TYPES.update(Geschichtekern="Kern", Geschichtespiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen", Geschichtespiel="Fenster, Hofpost, Hofchronik, Vorhaben und Hofsuche mit allen Texten ungekürzt, Zeigen zu Verkauf, Ernte, Dorfanfragen und Dorfschau, Überspringen ohne Buchung und Kapitelende nach einer Jahreszeit")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+# BP-094.15: Meisterbrief des Tals als Ziel nach drei Jahren. Kern und Seite stammen aus demselben Linux-Lauf.
+LOG.update(Meisterkern="Meisterbrief-Linux", Meisterspiel="Meisterbrief-Linux")  # ↳ Regeln, Ablauf, Schutz und Seite stammen aus demselben Lauf.
+PROBE_TYPES.update(Meisterkern="Kern", Meisterspiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung auf der Seite.
+EVIDENCE.update(Meisterkern="Schwellen und Texte, Frist ohne Buchung, drei Jahre je Frist mit Zwischenzeugnis, Prüfung und verdientem Brief, Hofchronik, Speichern und 24 abgewiesene veränderte Spielstände", Meisterspiel="Seite Meisterbrief mit drei Fristen und sechs Bedingungen, Ankündigung auf der Hofpostkarte, Wege aus Hofpost und Übersicht und Wahl ohne Buchung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 # BP-103.04 und BP-034.13: Winterruhe der Obstbäume und Fallobst. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Obstruhekern="Obstwinter-Linux", Obstruhespiel="Obstwinter-Linux", Fallobstkern="Obstwinter-Linux", Fallobstspiel="Obstwinter-Linux")  # ↳ Alle vier Belege gehören zum Lauf Obstwinter.

@@ -933,6 +933,8 @@ native/Tal/MarketMotion.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quell
 native/Tal/MarketMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MarketProfile.cs	Quelle	Godot-Client	Messwerkzeug	BP-117	Quelltext	–
 native/Tal/MarketProfile.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MasterPanel.cs	Quelle	Godot-Client	Client	BP-094 BP-007 BP-090 BP-137	Quelltext	–
+native/Tal/MasterPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MaterialWindow.cs	Quelle	Godot-Client	Client	BP-065 BP-021	Quelltext	–
 native/Tal/MaterialWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MeadowForms.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
@@ -1580,6 +1582,7 @@ native/TalCore/LocalNames.cs	Quelle	Hofsimulation	Kern	BP-058 BP-081 BP-082 BP-0
 native/TalCore/LocalReasoning.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/LotReview.cs	Quelle	Hofsimulation	Kern	BP-063	Quelltext	–
 native/TalCore/MarketHall.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Mastery.cs	Quelle	Hofsimulation	Kern	BP-094 BP-007 BP-090 BP-092	Quelltext	–
 native/TalCore/Microclimate.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Quelltext	–
 native/TalCore/Midnight.cs	Quelle	Hofsimulation	Kern	BP-004 BP-069 BP-065 BP-115 BP-066	Quelltext	–
 native/TalCore/MixedPoints.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
@@ -1726,6 +1729,7 @@ native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-12
 native/TalTests/LogisticsMatrix.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
 native/TalTests/LogisticsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-064 BP-066 BP-115	Quelltext	–
 native/TalTests/LotChecks.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-063	Quelltext	–
+native/TalTests/MasterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-007 BP-090	Quelltext	–
 native/TalTests/MigrationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111	Quelltext	–
 native/TalTests/MorningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024 BP-115	Quelltext	–
 native/TalTests/OrchardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034	Quelltext	–
