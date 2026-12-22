@@ -514,5 +514,8 @@
 088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
 088 058 087|Clienttest|native/Tal|VillageEventChecks
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
+088 066 080 094|Kern|native/TalCore|GameDirector
+088 080|Kerntest|native/TalTests|DirectorTests DirectorBalance
+088 080 087|Clienttest|native/Tal|DirectorChecks
 123 115 036 018 065|Katalog|native/TalCore|ContentProof
 123 115 036|Kerntest|native/TalTests|Proven

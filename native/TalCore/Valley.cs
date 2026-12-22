@@ -161,6 +161,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GlassRoom>? Glass;  // ↳ Lüftung, Fensteröffner und Schattierung je Gewächshaus (BP-045.06/07), fehlt bei unberührten Häusern.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TaxBook? Taxes;  // ↳ Steuerbuch der freiwilligen Steuerpflicht, fehlt bei Höfen ohne Steuerregel (BP-071.10).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketTape? Tape;  // ↳ Börse im Tal mit Kursen und Marktmeldungen, fehlt bei Höfen ohne Börse (BP-066.11).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DirectorBook? Director;  // ↳ Vorschläge, Wahl und Verlauf der Spielleitung, fehlt, solange sie nicht plant (BP-088.03).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

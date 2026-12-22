@@ -729,6 +729,8 @@ native/Tal/DetailReturn.cs	Quelle	Godot-Client	Client	BP-136 BP-138	Quelltext	�
 native/Tal/DetailReturn.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/DeviceWindow.cs	Quelle	Godot-Client	Client	BP-081 BP-132 BP-084 BP-082	Quelltext	–
 native/Tal/DeviceWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/DirectorChecks.cs	Quelle	Godot-Client	Clienttest	BP-088 BP-080 BP-087	Quelltext	–
+native/Tal/DirectorChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EarthChecks.cs	Quelle	Godot-Client	Clienttest	BP-013	Quelltext	–
 native/Tal/EarthChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EarthPanel.cs	Quelle	Godot-Client	Client	BP-013	Quelltext	–
@@ -1644,6 +1646,7 @@ native/TalCore/Footprint.cs	Quelle	Hofsimulation	Kern	BP-014 BP-018 BP-021	Quell
 native/TalCore/FreeTrace.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016 BP-017 BP-140	Quelltext	–
 native/TalCore/Freight.cs	Quelle	Hofsimulation	Kern	BP-064 BP-065 BP-066 BP-094 BP-115 BP-038	Quelltext	–
 native/TalCore/FrostSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	Quelltext	–
+native/TalCore/GameDirector.cs	Quelle	Hofsimulation	Kern	BP-088 BP-066 BP-080 BP-094	Quelltext	–
 native/TalCore/GardenDiary.cs	Quelle	Hofsimulation	Kern	BP-032 BP-038 BP-136	Quelltext	–
 native/TalCore/GardenRun.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042 BP-115	Quelltext	–
 native/TalCore/Gartencenter.json	Quelle	Hofsimulation	Kern	BP-018 BP-065	JSON	–
@@ -1825,6 +1828,8 @@ native/TalTests/CutFlowerTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	B
 native/TalTests/DealTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	Quelltext	–
 native/TalTests/DecimalTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-122 BP-118	Quelltext	–
 native/TalTests/DeviceBenchmarkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/DirectorBalance.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-088 BP-080	Quelltext	–
+native/TalTests/DirectorTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-088 BP-080	Quelltext	–
 native/TalTests/DispatchTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-064	Quelltext	–
 native/TalTests/DownpourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
 native/TalTests/EnterpriseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Quelltext	–
