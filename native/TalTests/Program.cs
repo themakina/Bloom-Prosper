@@ -136,6 +136,7 @@ if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft 
 if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur die Nachbarhöfe am Markt der Börse: Kernregel, eigene Kasse, Lieferungen, Preisgrenze und Schalter (BP-086.02).
 if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Prüft nur die Betriebsbücher der Nachbarhöfe: Bilanz, Kosten, Kredit, Wachstum, Aufgabe, Nachfolge, Reaktion, Ernteausfall und Anteile (BP-086.03).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
+if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft nur den eigenen Tagesablauf der Dorfbewohner (BP-058.18).
 if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prüft nur Dachformen, Regenschatten an Beeten und die zwei Regenmesser (BP-103.14).
 if(args.Contains("--schlauchwagen")){HoseTests.Run();return;}  // ↳ Prüft nur Schlauchweg, Kauf, Füllen am Beet, Planung, Frost und Speicherstand des Schlauchwagens (BP-042.09).
 if(args.Contains("--bentonit")){BentoniteTests.Run();return;}  // ↳ Prüft nur Bentonit auf sandigen Teilflächen: Sperren, Gabe, Verdunstung, Feuchte und Speicherstand (BP-040.07).
@@ -250,6 +251,7 @@ StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
 VillageEventTests.Run();  // ↳ Prüft den Dorfkalender nach den Gästen im Tal, weil Feste und Markttage den Gästetag setzen.
+DayRoutineTests.Run();  // ↳ Prüft den eigenen Tagesablauf der Dorfbewohner nach dem Dorfkalender, weil Termine ihn verändern (BP-058.18).
 DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf

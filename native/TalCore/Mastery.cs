@@ -3,9 +3,10 @@ using Bloom;  // ↳ Nutzt Euro und Ergebnisse des Kerns.
 using static Bloom.Result;  // ↳ Kurze Rückmeldungen mit Yes und No.
 namespace Tal;  // ↳ Ordnet den Meisterbrief dem Tal zu.
 
-// BP-094.15 · Meisterbrief des Tals: das Ziel am Ende der Talgeschichte. Sechs Bedingungen geben je 0 bis 2 Punkte, ab 7
-// von 12 Punkten stellt der Dorfrat den Brief aus. Ein Jahr der Geschichte sind vier Kapitel, nach dem letzten Kapitel vier
-// Jahreszeiten. Am Ende des ersten und zweiten Jahres schreibt der Dorfrat ein Zwischenzeugnis. Die Frist folgt der Regel
+// BP-094.15 · Meisterbrief des Tals: das Ziel nach den ersten drei Jahren der Talgeschichte. Sechs Bedingungen geben je 0
+// bis 2 Punkte, ab 7 von 12 Punkten stellt der Dorfrat den Brief aus. Ein Jahr der Geschichte sind vier Kapitel, nach
+// Kapitel 12 vier Jahreszeiten, auch während das vierte Jahr erzählt wird (BP-094.17). Am Ende des ersten und zweiten
+// Jahres schreibt der Dorfrat ein Zwischenzeugnis. Die Frist folgt der Regel
 // des Hofs, benannt nach den geplanten Spielprofilen (BP-007.03): Gemütlich ohne Frist, Ausgewogen mit Prüfung nach dem
 // dritten Jahr und danach jedes Jahr, Experte mit einer einzigen Prüfung. Die Wahl gilt bis zur ersten Prüfung. Die
 // Belohnung ist Ehre: Brief, Eintrag in der Hofchronik und Titel. Kein Geld, keine Ware, kein zusätzliches Ansehen.
@@ -46,11 +47,11 @@ public static class MasterBook  // ↳ Feste Schwellen, Namen und Prüfregeln de
     // --meisterbrief-messung 6 185): In der ersten Prüfung kommt ein Hof mit Ausbau auf 6 Punkte, mit Dorfschau auf 8 bis
     // 10 und besteht. Ein Hof ohne Ausbau kommt auf 4, mit Dorfschau auf 6, ein nachlässiger auf 2 oder 3 Punkte.
     public const int RankOne=60,RankTwo=110;  // ↳ Ränge Angesehener Betrieb und Musterhof.
-    public const int PleaOne=18,PleaTwo=27;  // ↳ Die Hälfte und drei Viertel der 36 Anliegen.
+    public const int PleaOne=18,PleaTwo=27;  // ↳ Die Hälfte und drei Viertel der 36 Anliegen der ersten drei Jahre, spätere Prüfungen zählen das vierte Jahr mit.
     public const decimal ResultOne=2000m,ResultTwo=4000m;  // ↳ Jahresergebnis der letzten vier Jahreszeiten in Euro.
     public const int BuildOne=4,BuildTwo=6;  // ↳ Verschiedene Anlagen auf dem eigenen Hof.
     public const int KindsOne=8,KindsTwo=12;  // ↳ Verschiedene verkaufte Waren in den letzten vier Jahreszeiten.
-    public static int ExamYear=>StoryCatalogue.Chapters.Count/PerYear;  // ↳ Drei Jahre bei zwölf Kapiteln.
+    public static int ExamYear=>StoryCatalogue.FirstArc/PerYear;  // ↳ Drei Jahre bei zwölf Kapiteln, auch mit dem vierten Jahr der Talgeschichte (BP-094.17).
     public static readonly string[] Keys=["ansehen","anliegen","schau","ergebnis","ausbau","vielfalt"];  // ↳ Bedingungen in fester Folge.
     public static readonly string[] Names=["Ansehen","Nachbarschaft","Dorfschau","Jahresergebnis","Hofausbau","Vielfalt"];  // ↳ Namen im Spiel in derselben Folge.
     public static readonly string[] RuleNames=["Gemütlich","Ausgewogen","Experte"];  // ↳ Namen der drei Stufen in der Folge von MasterRule.
@@ -81,15 +82,16 @@ public static class MasterBook  // ↳ Feste Schwellen, Namen und Prüfregeln de
     }  // ↳ Ende von Rate
     // Punkte je Bedingung in einer Zeile, etwa für die Hofchronik.
     public static string Summary(int[] parts)=>string.Join(", ",parts.Select((p,i)=>$"{Names[i]} {p}"));  // ↳ „Ansehen 1, Nachbarschaft 2, …“
-    // Abgeschlossene Jahre der Talgeschichte: je vier erzählte Kapitel, nach dem letzten Kapitel je vier Jahreszeiten.
+    // Abgeschlossene Jahre der Talgeschichte: je vier erzählte Kapitel, nach Kapitel 12 je vier Jahreszeiten, auch
+    // während das vierte Jahr der Talgeschichte erzählt wird (BP-094.17).
     internal static int Years(StoryBook b,Farm f){  // ↳ Zählt nur, was Kapitel und Kalender belegen.
-        int told=b.Pages.Count,all=StoryCatalogue.Chapters.Count;  // ↳ Erzählte und alle Kapitel.
-        if(told<all)return told/PerYear;  // ↳ Vor dem Ende der Geschichte zählen die Kapitel.
-        int since=StoryCatalogue.SeasonIndex(f)-(b.Pages[^1].Season+1);  // ↳ Jahreszeiten nach der des letzten Kapitels.
+        int told=b.Pages.Count,all=StoryCatalogue.FirstArc;  // ↳ Erzählte Kapitel und die Kapitel der ersten drei Jahre.
+        if(told<all)return told/PerYear;  // ↳ Vor dem Ende der ersten drei Jahre zählen die Kapitel.
+        int since=StoryCatalogue.SeasonIndex(f)-(b.Pages[all-1].Season+1);  // ↳ Jahreszeiten nach der von Kapitel 12, die Kapitel des vierten Jahres ändern nichts.
         return ExamYear+Math.Max(0,since/PerYear);  // ↳ Danach zählt jedes volle Jahr.
     }  // ↳ Ende von Years
-    // Jahreszeit seit Spielbeginn, in der ein Jahr nach dem letzten Kapitel endet.
-    internal static int YearEnd(StoryBook b,int year)=>b.Pages[^1].Season+1+PerYear*(year-ExamYear);  // ↳ Gilt für Jahre nach dem dritten.
+    // Jahreszeit seit Spielbeginn, in der ein Jahr nach Kapitel 12 endet.
+    internal static int YearEnd(StoryBook b,int year)=>b.Pages[StoryCatalogue.FirstArc-1].Season+1+PerYear*(year-ExamYear);  // ↳ Gilt für Jahre nach dem dritten, gezählt ab Kapitel 12.
     static bool Marks(int[]? parts)=>parts is {Length:6}&&parts.All(p=>p is >=0 and <=2);  // ↳ Sechs Bedingungen mit je 0 bis 2 Punkten.
 
     // Jede Regel folgt aus der Art, wie die Einträge entstehen: höchstens ein Brief je Jahr, das Jahr ist belegt, nach dem
@@ -102,7 +104,7 @@ public static class MasterBook  // ↳ Feste Schwellen, Namen und Prüfregeln de
             var t=m.Trials[i];  // ↳ Dieser Brief.
             if(t==null||!Marks(t.Parts)||t.Year<=last||t.Year>years||t.Day<=lastDay||t.Day>f.Day||first<1||t.Day<Math.Max(first,since))return false;  // ↳ Folge, Jahr und Tag.
             if(t.Year<=ExamYear?b.Pages.Count<PerYear*t.Year||t.Day<b.Pages[PerYear*t.Year-1].Closed:  // ↳ Ein Jahr der Geschichte endet mit seinem vierten Kapitel.
-               m.Rule==MasterRule.Experte||t.Day<=b.Pages[^1].Closed)return false;  // ↳ Experte prüft nur einmal, spätere Jahre folgen dem letzten Kapitel.
+               m.Rule==MasterRule.Experte||t.Day<=b.Pages[StoryCatalogue.FirstArc-1].Closed)return false;  // ↳ Experte prüft nur einmal, spätere Jahre folgen Kapitel 12, auch während des vierten Jahres.
             bool counts=m.Rule!=MasterRule.Gemuetlich&&t.Year>=ExamYear;  // ↳ Prüfungen mit fester Frist. Bei Gemütlich kann ein Brief aus der Zeit vor dem Wechsel stammen.
             if(counts&&t.Points>=Pass&&(i!=m.Trials.Count-1||m.Passed!=t.Day))return false;  // ↳ Eine bestandene Prüfung ist der verdiente Brief.
             last=t.Year;lastDay=t.Day;  // ↳ Nächster Brief folgt später.
@@ -171,11 +173,11 @@ public sealed partial class Valley  // ↳ Meisterbrief im Hof.
     public string MasterSchedule(){  // ↳ Folgt der gewählten Frist.
         if(Story is not {} b)return StoryWaiting();  // ↳ Ohne Geschichte derselbe Hinweis wie im Fenster.
         if(Master is {Passed:>0} m)return $"Verdient an Tag {m.Passed} mit {m.Parts!.Sum()} von {MasterBook.Max} Punkten.";  // ↳ Der Brief ist verdient.
-        int last=MasterTrials.LastOrDefault()?.Year??0,exam=MasterBook.ExamYear,chapter=StoryCatalogue.Chapters.Count;  // ↳ Letzter Brief, Prüfjahr und letztes Kapitel.
+        int last=MasterTrials.LastOrDefault()?.Year??0,exam=MasterBook.ExamYear,chapter=StoryCatalogue.FirstArc;  // ↳ Letzter Brief, Prüfjahr und Kapitel 12 als Ende der ersten drei Jahre.
         if(MasterRule==MasterRule.Gemuetlich)return $"Ohne Frist: Der Brief kommt am Morgen, nachdem {MasterBook.Pass} Punkte erreicht sind.";  // ↳ Jederzeit.
         if(MasterRule==MasterRule.Experte)return last>=exam?"Die einzige Prüfung ist vorbei. Dein Hof spielt frei weiter.":$"Die einzige Prüfung folgt, wenn Kapitel {chapter} endet.";  // ↳ Einmal.
         if(last<exam)return $"Die Prüfung folgt, wenn Kapitel {chapter} endet, danach jedes Jahr wieder.";  // ↳ Ausgewogen vor der ersten Prüfung.
-        int end=MasterBook.YearEnd(b,last+1);  // ↳ Jahreszeit, mit der das nächste Jahr nach dem letzten Kapitel endet.
+        int end=MasterBook.YearEnd(b,last+1);  // ↳ Jahreszeit, mit der das nächste Jahr nach Kapitel 12 endet.
         return $"Die nächste Prüfung folgt am ersten Morgen im {Content.Seasons[end%4]} von Jahr {end/4+1}.";  // ↳ Benannt wie der Beginn der Kapitel.
     }  // ↳ Ende von MasterSchedule
     // Kurzer Stand für Karten der Hofpost: der Titel nach dem verdienten Brief, sonst die heutigen Punkte.

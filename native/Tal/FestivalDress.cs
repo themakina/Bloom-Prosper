@@ -4,7 +4,8 @@ namespace Tal;  // ↳ Ordnet den Festschmuck dem Tal zu.
 // BP-088.01 · Festschmuck im Bild. Am Termintag hängen auf dem Dorfplatz Girlanden zwischen den Dorflaternen, Feste
 // stellen ihr Mittelstück auf (Maibaum, Lampionmast, Erntekrone mit Kürbissen, Tanne mit Lichtern), der Markttag kleine
 // Marktstände mit Markisen und der Wanderhändler seinen Planwagen vor den Gasthof. Stellplätze und Laternenpaare liefert
-// der Kern (Valley.EventStage, Valley.EventGarlands). Der Schmuck ist reine Darstellung: keine Treffer, keine Wege.
+// der Kern (Valley.EventStage, Valley.EventGarlands). Der Schmuck ist reine Darstellung: keine Treffer, keine Wege. An
+// Leons Arbeitstagen steht sein Marktstand allein am Dorfplatz (BP-058.18, Valley.DailyStall).
 public static partial class Architecture  // ↳ Ergänzt die Modelle um den Festschmuck.
 {  // ↳ Beginn von Architecture
     // Farben der Wimpel je Termin, Lampions des Sommerfests und das warme Licht der Lichterketten.
@@ -288,6 +289,31 @@ public partial class WorldView  // ↳ Zeigt den Festschmuck des heutigen Termin
         if(lights!=null)festival.AddChild(new MeshInstance3D{Name="Festlichter",Mesh=lights,MaterialOverride=Architecture.FestGlow,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});  // ↳ Lichter ohne Schatten.
         FestivalPieces=garlands.Length+props.Length;FestivalGlows=glows;  // ↳ Zahlen für Proben.
     }  // ↳ Ende von ShowFestival
+    // BP-058.18 · Leons Stand an seinen Arbeitstagen in einem eigenen Knoten neben dem Festschmuck. Feld und Blickrichtung
+    // nennt der Kern (Valley.DailyStall), von einer halben Stunde vor dem Öffnen bis eine halbe Stunde nach dem Schließen.
+    // Wie der Festschmuck reine Darstellung: keine Treffer, keine Wege, kein Spielstand.
+    Node3D? dailyStall;  // ↳ Knoten des Stands oder null.
+    string dailyKey="";  // ↳ Feld und Richtung des gezeigten Stands, leer ohne Stand.
+    WayMap? dailyMap;  // ↳ Wegenetz, auf dem Feld und Höhe beruhen.
+    int dailySlot=-1;  // ↳ Zuletzt geprüfte zehn Spielminuten.
+    internal string DailyStallShown=>dailyKey;  // ↳ Für Proben: Feld und Richtung oder leer.
+    internal Node3D? DailyStallNode=>dailyStall;  // ↳ Für Proben: der Knoten selbst.
+    // Prüft alle zehn Spielminuten und nach jedem Umbau des Wegenetzes, ob der Stand steht, und baut ihn dann neu.
+    void ShowDailyStall(Valley v)  // ↳ Aufruf aus Display direkt nach dem Festschmuck.
+    {  // ↳ Beginn von ShowDailyStall
+        int slot=v.F.Day*144+(int)(v.F.Minutes/10);  // ↳ Zehn-Minuten-Fenster des Spieltags.
+        if(slot==dailySlot&&dailyMap==v.Map)return;  // ↳ Nichts Neues.
+        dailySlot=slot;  // ↳ Merkt das Fenster.
+        var stall=v.DailyStall;  // ↳ Stand jetzt oder null.
+        string key=stall is {} p?$"{p.X}|{p.Z}|{p.Degrees}":"";  // ↳ Kennung aus Feld und Richtung.
+        if(key==dailyKey&&dailyMap==v.Map)return;  // ↳ Gleicher Stand auf gleichem Wegenetz.
+        dailyKey=key;dailyMap=v.Map;  // ↳ Merkt Kennung und Wegenetz.
+        dailyStall?.QueueFree();dailyStall=null;  // ↳ Alter Stand verschwindet.
+        if(stall is not {} at)return;  // ↳ Heute oder jetzt kein Stand.
+        var (dress,_,_)=Architecture.Festival("",[],[("stand",OnGround(new((float)at.X,0,(float)at.Z)),at.Degrees)]);  // ↳ Derselbe Marktstand wie am Markttag.
+        dailyStall=new Node3D{Name="Marktstand"};AddChild(dailyStall);  // ↳ Eigener Knoten für Proben und Geometriebilanz.
+        dailyStall.AddChild(new MeshInstance3D{Name="Stand",Mesh=dress});  // ↳ Holz, Markise und Kisten mit Schatten.
+    }  // ↳ Ende von ShowDailyStall
     // Aufhängepunkt einer Girlande: oben auf dem Kopf der Dorflaterne über ihrem Mast.
     Vector3 LanternTop(Site lamp)=>OnGround(Locate(lamp))+new Basis(Vector3.Up,-Mathf.DegToRad(lamp.Degrees))*new Vector3(Architecture.LampOffset,2.7f,0);  // ↳ Mastachse in Weltlage.
 }  // ↳ Ende von WorldView
