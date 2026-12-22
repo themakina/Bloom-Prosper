@@ -71,6 +71,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int minutes=plan.Kind=="Schicht"&&late>1?plan.Minutes-late:plan.Minutes;  // ↳ Initialisiert minutes mit je nach plan.Kind=="Schicht"&&lat… entweder plan.Minutes-late oder plan.Minutes
         return minutes<30?0:ShiftWage(w.Rate,minutes);  // ↳ Liefert je nach minutes<30 entweder 0 oder ShiftWage(w.Rate…
     }  // ↳ Ende von WageDue
+    // Löhne eines Tages aus Dienstplan und Miras festen Tagen, heute nur, was noch nicht gebucht ist. Prognose und
+    // Ruhefenster lesen denselben Betrag (BP-071.08, BP-071.10).
+    decimal WagesOn(int day)=>Crew.Sum(w=>WageDue(w,day))+MiraDue(day);  // ↳ Wie BeginShift und Miras Tage.
+    // Police eines Abends wie in CoverNight: jedes versicherte Beet im Freien zahlt für jede Nacht, in der es noch wächst.
+    decimal CoverOn(int day)=>F.Tiles.Where(t=>!t.Ready&&Covered(t)&&day<RipeDay(t)).Sum(t=>CoverPremium(t,day));  // ↳ Berücksichtigt den Frühlingswechsel auch bei heute beitragsfreiem Frostschutz.
     // Goods valued as if they went to the market today, one after the other. Every further piece
     // of a product meets a fuller market, so a large store is never valued at the first price.
     decimal MarketWorth(Dictionary<string,int> valued,string k,int q,int n){  // ↳ Definiert MarketWorth mit Rückgabetyp decimal
@@ -203,19 +208,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal held=S.Lots.Select(l=>l.Origin).Distinct().Sum(id=>book.Lots.GetValueOrDefault(id)?.Value??0);  // ↳ Initialisiert held mit die Summe für S.Lots.Select(l=>l.Origin).Distinct()
         var ripe=F.Tiles.Where(t=>t.Bed&&t.Crop!="").Select(t=>(Bed:t,Day:RipeDay(t))).Where(x=>x.Day<=last)  // ↳ Initialisiert ripe mit ein Array aus F.Tiles.Where(t=>t.Bed&&t.Crop!="").Select…
             .Select(x=>(x.Bed,x.Day,Units:Game.HarvestUnits(x.Bed),Grade:Game.Grade(x.Bed))).ToArray();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
-        // The policy charges every insured bed for each night it still grows, as CoverNight does.
-        var insured=F.Tiles.Where(t=>!t.Ready&&Covered(t)).Select(t=>(Bed:t,Until:RipeDay(t))).ToArray();  // ↳ Berücksichtigt den Frühlingswechsel auch bei heute beitragsfreiem Frostschutz.
         var list=new List<ForecastDay>(days);  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<ForecastDay>
         decimal low=F.Money-spend,high=low+worth,missed=0,afterSale=0;  // ↳ Den Einmalpreis vor dem ersten Abend in beiden Varianten genau einmal abziehen.
         for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
             decimal night=cooling[day-today].Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Den Netzanteil genau dieses Tages abziehen.
-            decimal wages=Crew.Sum(w=>WageDue(w,day))+MiraDue(day);  // ↳ Initialisiert wages mit Crew.Sum(w=>WageDue(w,day))+MiraDue(day)
+            decimal wages=WagesOn(day);  // ↳ Löhne dieses Tages, dieselbe Rechnung wie im Ruhefenster.
             var beds=ripe.Where(x=>x.Day==day).ToArray();  // ↳ Initialisiert beds mit ein Array aus ripe.Where(x=>x.Day==day)
             decimal harvest=beds.GroupBy(x=>(x.Bed.Crop,x.Grade)).OrderBy(g=>g.Key.Crop,StringComparer.Ordinal).ThenBy(g=>g.Key.Grade)  // ↳ Initialisiert harvest mit die Summe für beds.GroupBy(x=>(x.Bed.Crop,x.Grade))…
                 .Sum(g=>MarketWorth(valued,g.Key.Crop,g.Key.Grade,g.Sum(x=>x.Units)));  // ↳ Ergänzt die Argumente von beds.GroupBy(x=>(x.Bed.Crop…
             decimal cost=beds.Sum(x=>book.Centres.GetValueOrDefault(x.Bed.Id)?.Value??0);  // ↳ Initialisiert cost mit die Summe für beds
             decimal wear=book.Assets.Sum(a=>a.Worn(day)-a.Worn(day-1));  // ↳ Initialisiert wear mit die Summe für book.Assets
-            decimal cover=insured.Where(x=>day<x.Until).Sum(x=>CoverPremium(x.Bed,day));  // ↳ Initialisiert cover mit die Summe für insured.Where(x=>day<x.Until)
+            decimal cover=CoverOn(day);  // ↳ Police dieses Abends für alle noch wachsenden versicherten Beete.
             if(day==today){  // ↳ Nur der aktuelle Abholabend hat einen überprüfbaren Hausbestand.
                 missed=MissedPickupRisk(low-wages-night);  // ↳ Der Vertrag wird nach der Kühlung und vor Police und Kredit abgerechnet.
                 afterSale=MissedPickupRisk(high+harvest-wages-night,true);  // ↳ Beim Verkauf zum Marktpreis bleibt keine zusätzliche Ernte zur Nachlieferung.

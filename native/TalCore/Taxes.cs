@@ -164,17 +164,20 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
     // Rate, die die Bank am Abend des Tages day vor dem Finanzamt abbucht (CloseCredit): die fällige oder überfällige Rate
     // außerhalb der Sanierung, wie im Schritt „Für die Rate fehlen“. Sanierungsraten richten sich nach der Kasse des Abends.
     public decimal RateOn(int day)=>Bank.Loan is {Crisis:0} loan&&loan.Due<=day?loan.Next.Total:0;  // ↳ Ohne Kredit, vor der Fälligkeit und in der Sanierung null.
-    // Hinweis im Ruhefenster vor der Nacht: Reicht die Kasse nach dem Kühlstrom nicht für Rate und Steuern dieses Abends,
-    // nennt er beide Beträge zusammen, den Fehlbetrag und die Folge in der Reihenfolge des Abends. Die Bank bucht eine Rate
-    // nur ganz, danach zahlt das Finanzamt aus dem Rest. Null, wenn alles gedeckt ist oder nichts fällig wird (BP-071.10).
-    public string? NightBill(decimal cooling){  // ↳ cooling ist der Kühlstrom der Nachtvorschau, er wird vorher gebucht.
-        decimal rate=RateOn(F.Day),tax=TaxTonight,cash=Math.Max(0,F.Money-cooling);  // ↳ Was heute Abend fällig ist und was nach dem Strom bleibt.
+    // Hinweis im Ruhefenster vor der Nacht: Reicht die Kasse nach den übrigen Zahlungen des Abends nicht für Rate und
+    // Steuern, nennt er beide Beträge zusammen, den Fehlbetrag und die Folge in der Reihenfolge des Abends. Vorher bucht der
+    // Abend offene Löhne, Kühlstrom und Police wie die Kassenprognose, die Strafe einer verpassten Vertragsabholung bleibt
+    // dort ein Risiko und zählt hier nicht. Die Bank bucht eine Rate nur ganz, danach zahlt das Finanzamt aus dem Rest.
+    // Null, wenn alles gedeckt ist oder nichts fällig wird (BP-071.10).
+    public string? NightBill(decimal cooling){  // ↳ cooling ist der Kühlstrom der Nachtvorschau.
+        decimal before=WagesOn(F.Day)+cooling+CoverOn(F.Day);  // ↳ Löhne, Kühlstrom und Police gehen am Abend vor (CloseDate).
+        decimal rate=RateOn(F.Day),tax=TaxTonight,cash=Math.Max(0,F.Money-before);  // ↳ Was heute Abend fällig ist und was davor bleibt.
         if(rate+tax<=cash)return null;  // ↳ Gedeckt oder nichts fällig.
         bool rateOpen=rate>cash,taxOpen=tax>(rateOpen?cash:cash-rate);  // ↳ Ohne Rate bleibt dem Finanzamt die ganze Kasse.
         string what=rate>0&&tax>0?$"Heute Abend verlangen Bank und Finanzamt {Euro.Show(rate+tax)}.":  // ↳ Beide am selben Abend.
             rate>0?$"Heute Abend bucht die Bank die Rate von {Euro.Show(rate)} ab.":$"Heute Abend verlangt das Finanzamt {Euro.Show(tax)}.";  // ↳ Nur eine Zahlung.
         string follow=rateOpen&&taxOpen?"bleiben Rate und Steuern offen":rateOpen?"bleibt die Rate offen":"fällt auf die Steuern Säumniszuschlag an";  // ↳ Folge wie in CloseLoan und TaxEvening.
-        return $"{what} {(cooling>0?"Nach dem Kühlstrom fehlen":"Es fehlen")} {Euro.Show(rate+tax-cash)}. Verkaufe vorher Ware, sonst {follow}.";  // ↳ Betrag, Fehlbetrag und Folge.
+        return $"{what} {(before>0?"Nach den übrigen Zahlungen des Abends fehlen":"Es fehlen")} {Euro.Show(rate+tax-cash)}. Verkaufe vorher Ware, sonst {follow}.";  // ↳ Betrag, Fehlbetrag und Folge.
     }  // ↳ Ende von NightBill
     // Für „Heute am Hof“ vor der Nacht, nach der Rate der Bank: zuerst Steuern, für die das Geld an einem der nächsten drei
     // Abende fehlt, mit derselben Vorschau wie Hofkasse und Prognose, danach eine Erklärung, deren Frist in drei Tagen endet.
