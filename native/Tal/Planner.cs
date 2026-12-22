@@ -433,6 +433,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.GardenMove is {} seat){GardenMovePanel(seat.Table,seat.Number);return;}  // ↳ Keine andere Bauart und keine Preisaktion auf diesem Entwurf anbieten.
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
         // Der Verweis zum Dorfsee steht an der Stelle des Titels. Der Titel entfällt dann, statt verdeckt unter ihm zu liegen (BP-105.04).
+        // Vorher lag die Platte „Zum Dorfsee   ↗“ über dem Titel „Bauplätze“.
         var lake=App.Moving==0?S.Sites.Find(x=>x.Kind=="lake"):null;  // ↳ Nur bei neuen Bauten und wenn das Tal einen Dorfsee hat.
         Side("Hof   /   Bauplanung",lake!=null?"":App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Kopf mit Ort, Titel oder Verweis und Höhe je nach Bauart.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
@@ -447,8 +448,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Icon(Label(k),x+21,y+17,28);  // ↳ Ruft Icon auf
             T(k=="path"&&App.Pavers?"Pflasterweg":spec.Name,x+42,y+17,120,16,active?Milk:Ink);  // ↳ Ruft T auf
         }  // ↳ Ende von Schleife über Spec.Buildable
-        if(lake!=null)  // ↳ Verweis statt Platte im Fensterkopf, wie „Zum Brunnen“ am Schlauchwagen.
-            LinkButton(Left,161,LinkFit("Zum Dorfsee",17),38,"Zum Dorfsee",()=>App.Inspect(lake.Id,true),size:17,control:"Dorfsee",advice:"Zeigt den Dorfsee und öffnet seine Karte.");  // ↳ Kamera zum See und Inspektor, Breite nach der Beschriftung samt Pfeil.
+        // Verweis statt Platte im Fensterkopf. Er führt hinüber zum See und heißt deshalb ohne „Zum“: Mit „Zum“ zeigte der Pfeil
+        // zurück wie bei „Zum Brunnen“ am Schlauchwagen, hier zeigt er ↗ wie bei „Hofbuch“ im Talboten (BP-105.05).
+        if(lake!=null)  // ↳ Nur bei neuen Bauten in einem Tal mit Dorfsee.
+            LinkButton(Left,161,LinkFit("Dorfsee",17),38,"Dorfsee",()=>App.Inspect(lake.Id,true),size:17,control:"Dorfsee",advice:"Zeigt den Dorfsee und öffnet seine Karte.");  // ↳ Kamera zum See und Inspektor, Breite nach der Beschriftung samt Pfeil.
         if(App.LaneTool){LaneControls();return;}  // ↳ Führt den Zweig aus, wenn App.LaneTool
         bool placed=App.Anchor.HasValue;  // ↳ Initialisiert placed mit App.Anchor.HasValue
         decimal cost=V.BuildCost(b,App.Moving);  // ↳ Initialisiert cost mit V.BuildCost(b,App.Moving)
