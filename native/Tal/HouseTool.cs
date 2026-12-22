@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Hausbau (BP-021.25 bis 021.27, BP-014.03): Räume aufziehen, Wände ziehen und abreißen, Türen und Fenster setzen,
 // Böden, Wandbeläge, Fassade und Dach wählen. Alles bleibt Entwurf, bis „Bauen“ den Kostenvoranschlag des Kerns bestätigt
 // (Valley.QuoteHome und BuildHome in TalCore/HomeBuilding.cs). Das 3D-Modell entsteht in HouseModel.cs.
-// Wege hinein: Verweis „Eigenheim“ in der Bauplanung und am Landhaus, „Umbauen“ am Eigenheim, Hofsuche und Hilfe F1 „hausbau“.
+// Wege hinein: Verweis „Eigenheim“ am Landhaus, „Umbauen“ am Eigenheim, Möglichkeiten, Hofsuche und Hilfe F1 „hausbau“.
 // Der Entwurf bleibt bis zum Spielende erhalten, solange sich das gebaute Haus nicht ändert. Er wird nicht gespeichert.
 
 public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.

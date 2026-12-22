@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
 {  // ↳ Beginn von Main
-    // Hausbau im Spiel (BP-021.25 bis 021.27, BP-014.03). Geprüft werden der Verweis „Eigenheim“ in der Bauplanung, das
+    // Hausbau im Spiel (BP-021.25 bis 021.27, BP-014.03). Geprüft werden der Verweis „Eigenheim“ am Landhaus auch bei großer Schrift, das
     // Fenster mit neun Werkzeugen, Raum, Tür und Fenster mit der Maus auf der Karte, Strg + Z und „Wiederholen“, Boden,
     // Wandbelag und Fassade für den ganzen Raum, die falsche Wandseite, das Dach, das Entwurfsmodell in drei Ansichten,
     // Esc während eines Zugs, „Bauen“ mit Buchung, das gebaute Haus in der Welt und beim Zielen, „Umbauen“ am Eigenheim
@@ -26,9 +26,10 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         var a=lot!.Value;  // ↳ Nordwestecke des Wohnraums.
         var untouched=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Planen.
 
-        // 1 · Bauplanung → „Eigenheim“. Das Fenster beginnt leer, „Bauen“, „Rückgängig“ und „Verwerfen“ sind gesperrt.
-        StartMenu("build");yield return 0;yield return 0;  // ↳ Bauplanung wie über die Werkzeugleiste.
-        Must(Ui.HasAction("Eigenheim")&&Ui.RoleOf("Eigenheim")!=FaceRole.Primary,"Verweis Eigenheim in der Bauplanung");  // ↳ Flacher Verweis im Kopf.
+        // 1 · Eigenes Landhaus → „Eigenheim“. Das Fenster beginnt leer, „Bauen“, „Rückgängig“ und „Verwerfen“ sind gesperrt.
+        Inspect(V.Home.Id,false);yield return 0;yield return 0;  // ↳ Karte des eigenen Landhauses.
+        Must(Ui.HasAction("Eigenheim")&&Ui.RoleOf("Eigenheim")!=FaceRole.Primary,"Verweis Eigenheim am Landhaus");  // ↳ Flacher Verweis neben „Gestalten“.
+        int text=Desk.Text;Desk.Text=120;yield return 0;Ui.AuditPremium();Desk.Text=text;yield return 0;  // ↳ Auch bei größter Schrift ohne Überlagerung.
         Hit("Eigenheim");yield return 0;yield return 0;  // ↳ Öffnet den Hausbau.
         Must(Panel==HouseTool&&Tool==HouseTool&&HouseDraft.WallKeys.Count==0&&HouseMode=="raum","Hausbau offen");  // ↳ Fenster und Werkzeug.
         Must(Ui.Locked("Haus bauen")&&Ui.TipFor("Haus bauen")=="Ziehe zuerst einen Raum auf."&&Ui.Locked("Rückgängig")&&Ui.Locked("Verwerfen")&&Ui.HasAction("Zum Bauen"),"Leerer Entwurf · "+Ui.TipFor("Haus bauen"));  // ↳ Sperrgründe.
@@ -153,7 +154,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Hilfe und Fenster schließen.
 
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK HAUSBAU IM SPIEL · Verweis in der Bauplanung · Raum, Tür und Fenster mit der Maus, Strg + Z und Wiederholen · Fliesen in Taubenblau, Tapete in Salbei über Farbputz und zurück, Klinker je für das Ganze, falsche Seite ohne Wirkung · ",  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK HAUSBAU IM SPIEL · Verweis am Landhaus auch bei 120 % Schrift · Raum, Tür und Fenster mit der Maus, Strg + Z und Wiederholen · Fliesen in Taubenblau, Tapete in Salbei über Farbputz und zurück, Klinker je für das Ganze, falsche Seite ohne Wirkung · ",  // ↳ Meldet das Ergebnis.
             $"Schieferdach, Entwurf offen, mit Dach und mit tiefen Wänden · gebaut für {Euro.Show(quote.Cost)}, in der Welt getroffen · Küche angebaut für {Euro.Show(change.Cost)} · ",  // ↳ Bau und Umbau.
             $"Entwurf behalten und verworfen, Laden · Hofsuche und F1 · {regions} Bedienflächen ohne Überlagerung");  // ↳ Wege und Flächen.
     }  // ↳ Ende von HouseChecks
