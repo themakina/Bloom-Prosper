@@ -37,7 +37,7 @@ public static class RivalFirmTests  // ↳ Bündelt die Proben der Nachbarhöfe 
         string shares=Shares();  // ↳ Marktanteile, Wochen- und Jahresstände.
         Legacy();  // ↳ Ältere Spielstände und angehaltene Höfe.
         Broken();  // ↳ Beschädigte Betriebsbücher.
-        Console.WriteLine($"OK NACHBARBETRIEBE · Betriebsbuch am ersten Morgen mit Börse, ohne Börse keines · Bilanz an {mornings} Hofmorgen in 2 Welten je 168 Tage: Pacht, Löhne, Lager, Zinsen, Einrichtung, Saatgut, Erlös, Kredit und Tilgung nachgerechnet, Kassen nie negativ, Hofkasse, Wetter und Zufallsfolge wie ohne Nachbarhöfe · "+  // ↳ Bilanz.
+        Console.WriteLine($"OK BETRIEBSBUCH · Betriebsbuch am ersten Morgen mit Börse, ohne Börse keines · Bilanz an {mornings} Hofmorgen in 2 Welten je 168 Tage: Pacht, Löhne, Lager, Zinsen, Einrichtung, Saatgut, Erlös, Kredit und Tilgung nachgerechnet, Kassen nie negativ, Hofkasse, Wetter und Zufallsfolge wie ohne Nachbarhöfe · "+  // ↳ Ergebniszeile. Eigener Name, denn „OK NACHBARBETRIEBE“ trägt schon die Probe der Nachbarbetriebe in Bloom World.
             $"{grown} Felder gepachtet und {shrunk} zurückgegeben, nur montags nach vier Wochen, {lots} Partien über fünf Stück · Kredit {Euro.Show(loan)} bei leerer Kasse, Abverkauf und Tilgung über der Rücklage · Aufgabe ohne Kosten und Nachfolge nach 14 Tagen als Eigentümer {owner} · "+  // ↳ Wachstum, Kredit und Nachfolge.
             $"{reaction} · Ernteausfall {missing} Stück bei Knappheit · {shares} · ältere Spielstände beginnen ihr Betriebsbuch am nächsten Morgen, angehaltene Höfe zahlen nichts · {rejected} beschädigte Betriebsbücher abgelehnt");  // ↳ Reaktion, Anteile und Ladeprüfung.
     }  // ↳ Ende von Run
