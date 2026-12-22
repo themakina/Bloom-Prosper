@@ -340,7 +340,7 @@ native/Tal/StorageHall.cs	Client	BP-021	1	–
 native/Tal/StoreWindow.cs	Client	BP-065 BP-139 BP-058	38	–
 native/Tal/Storefront.cs	Client	BP-065 BP-062 BP-018	15	–
 native/Tal/StoryChecks.cs	Clienttest	BP-094 BP-090 BP-137	2	–
-native/Tal/StoryPanel.cs	Client	BP-094 BP-090 BP-092 BP-137	14	–
+native/Tal/StoryPanel.cs	Client	BP-094 BP-090 BP-092 BP-137	15	–
 native/Tal/StudyWindow.cs	Client	BP-039 BP-038	14	–
 native/Tal/SurfaceHistory.cs	Client	BP-101 BP-021 BP-065	10	–
 native/Tal/SurfaceSet.cs	Client	BP-101 BP-011	9	–
@@ -760,7 +760,7 @@ native/TalTests/SoundTests.cs	Kerntest	BP-104	15	–
 native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	22	–
 native/TalTests/StationTests.cs	Kerntest	BP-103 BP-005 BP-087	5	–
 native/TalTests/StoreTests.cs	Kerntest	BP-110 BP-115	12	–
-native/TalTests/StoryTests.cs	Kerntest	BP-094 BP-090	27	–
+native/TalTests/StoryTests.cs	Kerntest	BP-094 BP-090	32	–
 native/TalTests/SwardTests.cs	Kerntest	BP-035 BP-046	10	–
 native/TalTests/TakeoverTests.cs	Kerntest	BP-072 BP-090	12	–
 native/TalTests/TaxTests.cs	Kerntest	BP-071 BP-072 BP-069 BP-122	17	–
