@@ -64,13 +64,13 @@ Pausenplatz und Besucherstation mit barrierefreiem Vorbereich.
 <a id="innen.regal"></a>
 ## Kistenregal
 
-innen.regal · Lager · Katalogisiert
+innen.regal · Lager · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Traglast und lichte Fachbreite bestimmen nutzbare Lagerplätze.
 
-**Siehe auch** [Belüftete Erntekiste](pack.md#pack.kiste)
+**Siehe auch** [Belüftete Erntekiste](pack.md#pack.kiste) · [Geräteschuppen](bau.md#bau.shed) · [Lärchenholz](stoff.md#stoff.holz) · [Verzinktes Stahlblech](stoff.md#stoff.stahl)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Einbau am Geräteschuppen · native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen
 
 <a id="innen.pc"></a>
 ## Büroarbeitsplatz

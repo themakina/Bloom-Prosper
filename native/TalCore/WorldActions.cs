@@ -191,6 +191,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(S.Bouquet?.Phase==BouquetPhase.Vase&&HoldsVase(b.Id))
                     yield return new("vase_collect",Label("vase_collect"),()=>CollectBouquet(b.Id),()=>"Die frischen Stiele kommen zurück ins Haus.");
             }  // ↳ Ende von Bedingung b.Kind=="terrace"
+            foreach(var handle in FittingHandles(b))yield return handle;  // ↳ Einbauten wie Kistenregal und Traufrinne an passenden eigenen Häusern (BP-021.32).
         }  // ↳ Ende von Bedingung b.Owner==0
         yield return new("walk","Hingehen",()=>Approach(b) is {} goal?Order("walk",goal):No("Kein freier Platz am Objekt."),  // ↳ Gibt new("walk","Hingehen",()=>Approach(b) is… als nächsten Wert aus
             ()=>b.Entrance&&b.Solid?"Zum Eingang gehen.":"Direkt dorthin gehen."){  // ↳ Übergibt ()=>b.Entrance&&b.Solid?"Zum Eingang gehen…

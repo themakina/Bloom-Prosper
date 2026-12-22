@@ -155,6 +155,20 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             var buyer=book.Buyers[customer];buyer.Wants=[..buyer.Wants,e.Key];  // ↳ Initialisiert buyer mit book.Buyers[customer]
         }  // ↳ Ende von Schleife über db.Recipes.Values
         db.Construction=BuildBook.Read(db.Cards);  // ↳ Setzt db.Construction auf BuildBook.Read(db.Cards)
+        foreach(var (id,fit) in db.Construction.Fittings){  // ↳ Einbauten aus dem Baubuch sind spielbar und haben eine eigene Probe (BP-021.32).
+            var card=db.Cards[id];string hosts=string.Join(" oder ",fit.Hosts.Select(kind=>Valley.AtHouse(kind,Spec.All[kind].Name)));  // ↳ Karte und Hausarten mit Artikel, etwa „an der Regenstation“.
+            string proof=Candidate==null?"native/TalTests/FittingTests.cs · ":"";  // ↳ Der Nachweis gilt nur für die eingebetteten Daten, nicht für Entwürfe im Studio.
+            bool site=db.Construction.Plans.Values.Any(r=>r.Steps.Any(s=>s.Parts.ContainsKey(id)));  // ↳ Die Karte ist zugleich Baustoff einer Bauphase, etwa der Faltspeicher der Regenstation.
+            Live(card,(site?"Baustelle · ":"")+"Einbau "+hosts+(card.Component is {} part?" · "+part.Label:""),proof==""?"":proof+card.Name+" ein- und ausbauen");  // ↳ Ersetzt die Baustellenangabe einer Teilkarte durch den Einbau, Baustoffe behalten sie.
+            if(proof!="")foreach(var key in fit.Parts.Keys)  // ↳ Die verwendeten Bauteile sind in derselben Probe gekauft, gebunden und zurückgelegt.
+                if(key!=id&&db.Cards[key] is {Evidence:""} used){used.Evidence=proof+card.Name+" ein- und ausbauen · Bauteil "+used.Name;used.Status=[..used.Status,Stages[7]];}  // ↳ Vorhandene Nachweise bleiben unverändert.
+        }  // ↳ Ende der Einbauten.
+        if(Candidate==null)foreach(var (kind,plan) in db.Construction.Plans)  // ↳ Der Eigenbau jedes Gebäudetyps kauft, liefert und verbaut alle Baustoffe seiner Bauphasen (BP-021.01, HallTests.Make).
+            foreach(var key in plan.Counts.Keys)  // ↳ Baustoffe in der Reihenfolge der Bauphasen. Der erste Gebäudetyp mit dem Baustoff gibt den Beleg.
+                if(db.Cards[key] is {Evidence:"",Playable:true} part){  // ↳ Belege aus den Einbauten und anderen Proben gehen vor.
+                    part.Evidence="native/TalTests/HallTests.cs · Eigenbau "+Spec.All[kind].Name+" · Bauteil "+part.Name;  // ↳ Probedatei, Gebäudetyp und Baustoff wie bei den Einbauten.
+                    part.Status=[..part.Status,Stages[7]];  // ↳ Ergänzt nur die Stufe „Getestet“.
+                }  // ↳ Ende der Baustoffe eines Bauplans.
         if(Candidate==null)ContentProof.Apply(db,book,plants);  // ↳ Testnachweise aus den Einzelproben gelten nur für den eingebetteten Stand, nicht für Entwürfe im Studio.
         db.index=db.Cards.Values.OrderBy(e=>e.Name,StringComparer.Create(CultureInfo.GetCultureInfo("de-DE"),true)).ToArray();  // ↳ Setzt db.index auf ein Array aus db.Cards.Values.OrderBy(e=>e.Name…
         return db;  // ↳ Liefert db

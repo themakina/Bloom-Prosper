@@ -477,6 +477,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 if(shop.Order is {} o)details+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt die noch nicht abgeholte Menge.
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
             if(b.Kind=="market")details+=":ort:"+v.S.Village;  // ↳ Der bestätigte Ortsname gehört auch ohne Regalwechsel zum sichtbaren Schild.
+            var outfit=v.FittedAt(b.Id);  // ↳ Einbauten wie Kistenregal und Traufrinne (BP-021.32).
+            if(outfit.Count>0)details+=":fit:"+string.Join(",",outfit.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>$"{p.Key}={p.Value}"));  // ↳ Ein Ein- oder Ausbau tauscht das Modell aus.
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
             var surface=owner is {} linked?ChairSurface.Outside(linked.Table.ChairColours,linked.Number,linked.Table.Id):ChairSurface.For(b);  // ↳ Erneuert nur die tatsächlich von der Lasur oder dem Muster betroffene Instanz.
             var key=new ModelState(shape,growth,stock,b.Id==sale?.Id?sale.K:"",compost,b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true,  // ↳ Aktualisiert auch Ware und Schilf bei gleichem Standort.
@@ -520,6 +522,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             if(home)Frontage((MeshInstance3D)model,b,v.AddressOf(b));  // ↳ Ruft Frontage auf, falls home
             if(b.Kind=="glass")panes[b.Id]=(model.GetNode<MeshInstance3D>("Schiebetür"),new(model,b,v));  // ↳ Setzt panes[b.Id] auf (model.GetNode<MeshInstance3D>…, falls b.Kind=="glass"
             if(b.Kind=="pump")Architecture.AddIntake(model,v.Connected(b.Id));  // ↳ Ruft Architecture.AddIntake auf, falls b.Kind=="pump"
+            if(outfit.Count>0)Architecture.AddFittings(model,b,outfit);  // ↳ Regale und Rinnen hinter dem Schuppen.
             if(b.Kind=="market"){  // ↳ Führt den Zweig aus, wenn b.Kind=="market"
                 Architecture.Sign(model,"FACHMARKT   ·   "+v.S.Village.ToUpperInvariant(),new(0,2.361f,1.412f),.202f,Colors.White);  // ↳ Ruft Architecture.Sign auf
                 Architecture.ShopFloor(model,v);  // ↳ Ruft Architecture.ShopFloor auf

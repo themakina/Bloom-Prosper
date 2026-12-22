@@ -8404,19 +8404,27 @@
           "name": "Kistenregal",
           "section": "Lager",
           "links": [
-            "pack.kiste"
+            "pack.kiste",
+            "bau.shed",
+            "stoff.holz",
+            "stoff.stahl"
           ],
           "source": "spiel",
           "description": "Traglast und lichte Fachbreite bestimmen nutzbare Lagerplätze.",
           "category": "innen",
-          "visual": "",
+          "visual": "Einbau am Geräteschuppen",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen",
+          "playable": true,
           "key": "regal"
         },
         {
@@ -9117,19 +9125,35 @@
           "name": "Traufrinne",
           "section": "Wasser",
           "links": [
-            "netz.speicher"
+            "netz.speicher",
+            "bau.shed",
+            "netz.pump"
           ],
           "source": "spiel",
           "description": "Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher.",
+          "component": {
+            "label": "Rinnenset",
+            "grams": 2400,
+            "millilitres": 9600,
+            "price": 12.9,
+            "shelf": 16,
+            "refill": 4,
+            "use": "Zinkrinne mit Haltern und Fallrohr für ein Schuppenfeld."
+          },
           "category": "modul",
-          "visual": "",
+          "visual": "Einbau am Geräteschuppen · Rinnenset",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/FittingTests.cs · Traufrinne ein- und ausbauen",
+          "playable": true,
           "key": "trauf"
         },
         {
@@ -9158,10 +9182,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Geräteschuppen · Bauteil Sektionaltor",
           "playable": true,
           "key": "tor"
         },
@@ -9192,10 +9217,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Pultdach",
           "playable": true,
           "key": "dach"
         },
@@ -9225,10 +9251,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Gewächshaus · Bauteil Lüftungsflügel",
           "playable": true,
           "key": "luft"
         },
@@ -9803,17 +9830,18 @@
             "use": "Dichte Innenhülle und Anschlüsse des Regenbehälters."
           },
           "category": "netz",
-          "visual": "Baustelle · Faltspeicher",
+          "visual": "Baustelle · Einbau an der Regenstation · Faltspeicher",
           "dependencies": [],
           "status": [
             "Katalogisiert",
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen",
           "playable": true,
           "key": "speicher"
         },
@@ -9883,10 +9911,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen · Bauteil Zonenventil",
           "playable": true,
           "key": "ventil"
         },
@@ -17323,10 +17352,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Lärchenholz",
           "playable": true,
           "key": "holz"
         },
@@ -17356,10 +17386,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Verzinktes Stahlblech",
           "playable": true,
           "key": "stahl"
         },
@@ -17389,10 +17420,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Granit",
           "playable": true,
           "key": "stein"
         },

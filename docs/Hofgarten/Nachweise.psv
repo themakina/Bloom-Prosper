@@ -1370,3 +1370,6 @@ testnachweisdorf|TalCore/ContentProof.cs|TalTests/VillageTests.cs|Inhaltsnachwei
 testnachweisbrunnen|TalCore/ContentProof.cs|TalTests/GardenRunTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BRUNNEN ·|Run
 testnachweisfrost|TalCore/ContentProof.cs|TalTests/FrostTests.cs|Inhaltsnachweis|OK TESTNACHWEIS FROST ·|Blossoms
 kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D ·|PotChecks
+einbauten|TalCore/Fittings.cs|TalTests/FittingTests.cs|Einbaukern|OK EINBAUTEN ·|Run
+einbauschutz|TalCore/Fittings.cs|TalTests/PriceGuard.cs|Einbaukern|OK PREISSCHUTZ ·|Outfitted
+einbauspiel|Tal/ShedFittings.cs|Tal/FittingChecks.cs|Einbauspiel|OK EINBAUTEN IM SPIEL ·|FittingChecks

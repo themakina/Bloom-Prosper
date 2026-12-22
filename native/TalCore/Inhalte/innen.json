@@ -61,7 +61,10 @@
       "name": "Kistenregal",
       "section": "Lager",
       "links": [
-        "pack.kiste"
+        "pack.kiste",
+        "bau.shed",
+        "stoff.holz",
+        "stoff.stahl"
       ],
       "source": "spiel",
       "description": "Traglast und lichte Fachbreite bestimmen nutzbare Lagerplätze."

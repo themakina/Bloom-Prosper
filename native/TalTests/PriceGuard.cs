@@ -665,6 +665,48 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         }  // ↳ Ende von Schleife.
     }  // ↳ Ende von Salvaged.
 
+    // Einbauten (BP-021.32): Schuppen aufstellen, die Teile aller Einbauten kaufen, einbauen, ausbauen und den Schuppen
+    // zurückverkaufen. Ein- und Ausbau buchen kein Geld, ein Haus mit Einbauten ist nicht verkäuflich und Bauteile sind vom
+    // Umtausch ausgeschlossen. Der ganze Weg muss Geld kosten, auch am Tag mit dem größten Bauteilnachlass.
+    static void Outfitted(Probe p, Valley v, string where)  // ↳ Verfolgt Kauf, Einbau, Ausbau und Rückverkauf.
+    {  // ↳ Beginn von Outfitted.
+        var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
+        decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Schuppen.
+        int id = x.F.Next;  // ↳ Kennung des neuen Schuppens.
+        if (!Spot(c => x.Build("shed", c))) { p.Note("P2 Kein Bauplatz für den Schuppen mit Einbauten", where); return; }  // ↳ Stellt den Schuppen über den regulären Baubefehl auf.
+        int pump = x.Pump?.Id ?? x.F.Next;  // ↳ Vorhandene Regenstation oder die nächste Kennung.
+        if (x.Pump == null && !Spot(c => x.Build("pump", c))) { p.Note("P2 Kein Bauplatz für die Regenstation mit Zisterne", where); return; }  // ↳ Die Zisterne braucht eine Station.
+        int Host(string fit) => Valley.FittingHosts(fit).Contains("pump") ? pump : id;  // ↳ Jeder Einbau an seiner Hausart.
+        var lines = Valley.Library.Construction.Fittings.Values.SelectMany(f => f.Parts).GroupBy(e => e.Key, StringComparer.Ordinal)  // ↳ Teile aller Einbauten, je Art zusammengefasst.
+            .Select(g => new BasketLine(g.Key, g.Sum(e => e.Value))).ToList();  // ↳ Eine Zeile je Bauteil.
+        var basket = x.QuoteBasket(lines);  // ↳ Erfragt die Teile im Fachmarkt.
+        if (basket.Block != "" || !x.Checkout(basket).Ok) { p.Note("P2 Teile für Einbauten nicht kaufbar", $"{where} · {basket.Block}"); return; }  // ↳ Meldet einen gesperrten Einkauf.
+        Fetch(x);  // ↳ Holt die bezahlten Teile ab.
+        decimal paid = x.F.Money;  // ↳ Kasse nach Schuppen und Teilen.
+        foreach (var fit in Valley.FittingIds)  // ↳ Baut jeden Einbau einmal ein.
+        {  // ↳ Beginn von Schleife.
+            var r = x.Fit(Host(fit), fit);  // ↳ Plant den Einbau wie im Weltmenü.
+            if (!r.Ok) { p.Note("P2 Einbau nicht ausführbar", $"{where} · {fit} · {r.Message}"); return; }  // ↳ Meldet einen gesperrten Einbau.
+            Drain(x);  // ↳ Wartet die Montage ab.
+        }  // ↳ Ende von Schleife.
+        if (x.F.Money != paid) p.Note("P0 Einbau bucht Geld", $"{where} · {paid - x.F.Money} €");  // ↳ Der Einbau verbraucht nur Teile.
+        if (x.Buyback(id).Ok || x.Buyback(pump).Ok) p.Note("P0 Haus mit Einbauten verkäuflich", where);  // ↳ Erst ausbauen, dann verkaufen.
+        if (x.QuoteReturn(lines).Block == "") p.Note("P0 Bauteile für Einbauten zurückgebbar", where);  // ↳ Bauteile bleiben auf dem Hof.
+        foreach (var fit in Valley.FittingIds)  // ↳ Baut jeden Einbau wieder aus.
+        {  // ↳ Beginn von Schleife.
+            var r = x.Fit(Host(fit), fit, true);  // ↳ Plant den Ausbau wie im Weltmenü.
+            if (!r.Ok) { p.Note("P2 Ausbau nicht ausführbar", $"{where} · {fit} · {r.Message}"); return; }  // ↳ Meldet einen gesperrten Ausbau.
+            Drain(x);  // ↳ Wartet den Ausbau ab.
+        }  // ↳ Ende von Schleife.
+        if (x.F.Money != paid) p.Note("P0 Ausbau bucht Geld", $"{where} · {x.F.Money - paid} €");  // ↳ Die Teile kommen ohne Erlös zurück ins Hauslager.
+        var offer = x.Buyback(id);  // ↳ Holt das Rückkaufangebot des Dorfes ein.
+        var sold = x.SellParts(offer);  // ↳ Verkauft den leeren Schuppen.
+        p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+        p.Say($"{where} · Einbauten · Häuser und Teile {start - paid} € · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        if (!sold.Ok) p.Note("P2 Rückkauf nach dem Ausbau nicht ausführbar", $"{where} · {sold.Message}");  // ↳ Der leere Schuppen bleibt verkäuflich.
+        else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Einbau und Rückverkauf bringt Gewinn", $"{where} · {gain}");  // ↳ Jeder Weg muss Geld kosten.
+    }  // ↳ Ende von Outfitted.
+
     // ---------------------------------------------------------------------------------------------------------------
     // Vorgang 8 · Tageswechsel während einer Transaktion. Ein Angebot von 23:55 Uhr wird nach Mitternacht abgelehnt oder gilt
     // unverändert, und ein Verkauf, der über Mitternacht läuft, bringt genau den zugesagten Betrag. Der Verkaufsvergleich
@@ -997,6 +1039,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Mitternacht", () => Overnight(p, v, where, Deals(v)));  // ↳ Prüft Angebote über die Tagesgrenze.
             Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
+            if (day > 1) Step(where + " Einbauten", () => Outfitted(p, v, where));  // ↳ Einbauten im Schuppen bei günstigsten Bauteilpreisen (BP-021.32).
         }  // ↳ Ende von Schleife.
         Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.

@@ -236,6 +236,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-stallpflege")){foreach(var frame in CoopGearChecks())yield return frame;yield break;}  // ↳ Prüft Futterautomat, Tanktränke, Einstreu und Brutnest im Hühnerstall einzeln
         if(OS.GetCmdlineUserArgs().Contains("--tal-weide")){foreach(var frame in PastureChecks())yield return frame;yield break;}  // ↳ Prüft Offenstall, Schafe, Ziegen und ihre Erzeugnisse einzeln (BP-052.02).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-einbauten")){foreach(var frame in FittingChecks())yield return frame;yield break;}  // ↳ Prüft Kistenregal und Traufrinne am Geräteschuppen einzeln (BP-021.32)
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.
@@ -389,6 +390,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in BreedingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BreedingChecks()
         foreach(var frame in CoopGearChecks())yield return frame;  // ↳ Bedient die Ausstattung des Hühnerstalls im vollständigen Ablauf
         foreach(var frame in PastureChecks())yield return frame;  // ↳ Bedient den Offenstall mit Schafen und Ziegen im vollständigen Ablauf.
+        foreach(var frame in FittingChecks())yield return frame;  // ↳ Baut Regal und Rinne am Geräteschuppen im vollständigen Ablauf ein und wieder aus
         foreach(var frame in QualityChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus QualityChecks()
         foreach(var frame in PodStageChecks())yield return frame;  // ↳ Verfolgt den Wechsel vom ersten zum zweiten Fruchtansatz im vollständigen Ablauf.
         foreach(var frame in BuildReviewChecks())yield return frame;  // ↳ Spielt den Bauvergleich bis zur letzten Montage in jedem vollständigen Spieldurchlauf.

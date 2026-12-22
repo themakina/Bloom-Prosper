@@ -492,7 +492,7 @@ So kommst du gut durch eine Trockenperiode:
 - **Früh hinsehen.** Die Hofpost meldet sich am vierten, siebten und zwölften Tag. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
 - **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
-- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig. In Entwicklung auf main bringt jede [Traufrinne am Geräteschuppen](#wie-statte-ich-schuppen-und-regenstation-aus) 12 Liter dazu, und eine Regenzisterne vergrößert die Tonne auf 180 Liter.
 - **Robuste Sorten anbauen.** Eigene Linien mit hoher Widerstandskraft vertragen mehr Stresstage. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
@@ -1090,6 +1090,20 @@ Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2
 **Eine Fahrt buchen** · An der **Ausgabe** wählst du bei freier Aushilfe **Mira**. Lege fest, wie viele Stücke sie mitnimmt und ob sie sofort oder ab 9, 13 oder 17 Uhr lädt. Prüfe die Wegzeit. Mit **Zustellen** zahlst du 3,50 € und belegst Mira sofort. Die Fahrt läuft bis zur Übergabe. Den Rest kannst du danach selbst abholen.
 
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
+
+### Wie statte ich Schuppen und Regenstation aus?
+
+> **In Entwicklung auf main** · Kistenregal, Traufrinne und Regenzisterne sind im Windows-Paket 1.5.0.0 noch nicht enthalten.
+
+Ein fertiger Geräteschuppen nimmt je Feld seiner Breite ein **Kistenregal** und eine **Traufrinne** auf. Kaufe die Teile zuerst im Fachmarkt unter **Bauteile**. Für ein Regal brauchst du 2 × Lärchenleisten und 1 × Stahlprofile, für eine Rinne ein **Rinnenset** zu 12,90 €.
+
+1. Klicke den Schuppen mit der rechten Maustaste an und wähle **Kistenregal einbauen** oder **Traufrinne einbauen**. Fehlen Teile im Hauslager, nennt die gesperrte Zeile Menge und Teil.
+2. Deine Figur geht zum Zugang und montiert. Ein Regal braucht rund 3 Spielminuten Arbeit, eine Rinne 2,5. Das Menü zeigt die Dauer samt Weg. Geld kostet der Einbau nicht, die Teile bleiben im Schuppen.
+3. Jedes Regal bringt 10 Lagerplätze. Jede Rinne leitet an Regentagen 12 Liter zusätzlich in die Tonne der Regenstation. Ohne Zisterne fasst die Tonne 60 Liter, und bei geschlossenem **Regenzulauf** sammelt auch die Rinne nichts.
+
+Mit **Kistenregal ausbauen** oder **Traufrinne ausbauen** kommen die Teile zurück ins Hauslager. Für den Ausbau eines Regals müssen im Haus 10 Plätze frei sein. Solange Einbauten im Schuppen sind, lässt er sich weder abbauen noch verkaufen. Versetzen geht, die Einbauten ziehen mit.
+
+An deiner eigenen **Regenstation** findest du im selben Menü **Regenzisterne einbauen**. Sie braucht 2 × Faltspeicher und 1 × Ventilsatz aus den Bauteilen des Fachmarkts und rund 4 Spielminuten Arbeit. Danach fasst die Tonne 180 statt 60 Liter, so läuft das Wasser aus Station und Rinnen erst viel später über. Je Station passt eine Zisterne. Für **Regenzisterne ausbauen** dürfen höchstens 60 Liter in der Tonne sein. Verbrauche sonst zuerst Wasser oder leere die Station. Wurde am selben Tag schon mehr Wasser aus der Tonne genommen, als sie ohne Zisterne fasst, geht der Ausbau erst am nächsten Morgen. Eine Station mit Zisterne lässt sich weder abbauen noch verkaufen.
 
 ### Was kann ich einzeln platzieren?
 

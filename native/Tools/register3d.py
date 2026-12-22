@@ -1645,6 +1645,11 @@ LOG.update(Inhaltsnachweis="Inhaltsnachweis-Linux", Kuebelspiel="Inhaltsnachweis
 PROBE_TYPES.update(Inhaltsnachweis="Kern", Kuebelspiel="Spiel")  # ↳ Trennt die Rückmeldung der Kernproben von der Bedienung im Hofatlas.
 EVIDENCE.update(Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst-, Gartencenter-, Stellplatz-, Teich-, Hühner-, Küchen-, Anfrage-, Hof-, Dorf-, Gieß- und Spätfrostprobe in beiden Richtungen verglichen", Kuebelspiel="Kübelkarte im Hofatlas mit Pflanzenbuch, Gartencenter ohne Kauf, Produktansicht und Aufstellen nach dem Abladen")  # ↳ Nennt den Umfang beider Prüfarten ohne Windows-Lauf oder persönliche Abnahme.
 
+# BP-021.32: Einbauten am Geräteschuppen (Kistenregal, Traufrinne) und an der Regenstation (Regenzisterne). Kern, Preisschutz und Weltmenü stammen aus demselben Linux-Lauf.
+LOG.update(Einbaukern="Einbauten-Linux", Einbauspiel="Einbauten-Linux")  # ↳ Beide Belege gehören zum Lauf der Einbauten.
+PROBE_TYPES.update(Einbaukern="Kern", Einbauspiel="Spiel")  # ↳ Trennt Einbauregeln und Preisschutz im Kern von der Bedienung über das Weltmenü.
+EVIDENCE.update(Einbaukern="Teile aus dem Fachmarkt, Menüzeilen mit Sperrgrund, Dauer, Reservierung, Lagerplätze, Regenwasser bis zur vollen Tonne, Regenzisterne mit größerer Tonne und Ausbausperre bei voller Tonne, Ausbau, Abbausperre, Versetzen, zehn gefälschte Spielstände und Preisschutz im Linux-Kern", Einbauspiel="Rechtsklick auf den Schuppen, gesperrte Zeile mit Erklärung, Einbau und Ausbau per Menüklick, Regal und Rinne im Modell, Regenzisterne an der Regenstation, Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

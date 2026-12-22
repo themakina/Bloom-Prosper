@@ -130,6 +130,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         if(loading)valley.ReleaseCanVisit();  // ↳ Stände bis 1.3.0.0: Küchen-, Kompost- oder Wassergang neben der Kanne der Hilfskraft zurücknehmen, bevor die Kannenregel prüft.
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");  // ↳ Prüft „Schaltzustände“
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");  // ↳ Prüft „Fachmarkt, Ladung oder Einkaufsbeleg“
+        Require(valley.ValidFittings(),"Einbauten, Regalplätze oder Bauteile");  // ↳ Einbauten nur an eigenen passenden Häusern mit gekauften Teilen (BP-021.32).
         Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");  // ↳ Prüft „Personal, Schicht oder Lohnzettel“
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");  // ↳ Prüft „Bloom Intelligence, Rechte oder Verhandlungsverlauf“
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");  // ↳ Prüft „Trockenperiode, Grundwasser oder Kundenvertrauen“

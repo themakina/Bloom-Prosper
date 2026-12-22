@@ -777,6 +777,8 @@ native/Tal/FishingChecks.cs	Quelle	Godot-Client	Clienttest	BP-047	Quelltext	–
 native/Tal/FishingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FishingWindow.cs	Quelle	Godot-Client	Client	BP-047	Quelltext	–
 native/Tal/FishingWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FittingChecks.cs	Quelle	Godot-Client	Clienttest	BP-021 BP-068 BP-134	Quelltext	–
+native/Tal/FittingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FlockWindow.cs	Quelle	Godot-Client	Client	BP-050 BP-051 BP-053	Quelltext	–
 native/Tal/FlockWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FloristryWindow.cs	Quelle	Godot-Client	Client	BP-035 BP-065 BP-063	Quelltext	–
@@ -1137,6 +1139,8 @@ native/Tal/SeedShopping.cs	Quelle	Godot-Client	Client	BP-065 BP-139 BP-031 BP-06
 native/Tal/SeedShopping.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SettlementPanel.cs	Quelle	Godot-Client	Client	BP-058 BP-106 BP-100 BP-081 BP-084	Quelltext	–
 native/Tal/SettlementPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ShedFittings.cs	Quelle	Godot-Client	Client	BP-021 BP-068	Quelltext	–
+native/Tal/ShedFittings.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ShopChecks.cs	Quelle	Godot-Client	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-031 BP-106 BP-066	Quelltext	–
 native/Tal/ShopChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ShoppingGuide.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
@@ -1606,6 +1610,7 @@ native/TalCore/Filling.cs	Quelle	Hofsimulation	Kern	BP-070 BP-073 BP-068 BP-024	
 native/TalCore/Financing.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/FirstSale.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137 BP-032 BP-038 BP-134	Quelltext	–
 native/TalCore/Fishing.cs	Quelle	Hofsimulation	Kern	BP-047	Quelltext	–
+native/TalCore/Fittings.cs	Quelle	Hofsimulation	Kern	BP-021 BP-068 BP-044 BP-065 BP-122	Quelltext	–
 native/TalCore/Fixtures.cs	Quelle	Hofsimulation	Kern	BP-044 BP-134	Quelltext	–
 native/TalCore/Flock.cs	Quelle	Hofsimulation	Kern	BP-050 BP-051 BP-053	Quelltext	–
 native/TalCore/Flora/Belege.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
@@ -1802,6 +1807,7 @@ native/TalTests/FarmSeasons.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-1
 native/TalTests/FillingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-070 BP-073 BP-068 BP-122	Quelltext	–
 native/TalTests/FinanceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-007	Quelltext	–
 native/TalTests/FishingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-047	Quelltext	–
+native/TalTests/FittingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-021 BP-068 BP-044 BP-122	Quelltext	–
 native/TalTests/Fixtures/Aussaat0206.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
 native/TalTests/Fixtures/Ernte0207.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
 native/TalTests/Fixtures/Freigaben/Freigabe13-Kompost.bloomtal	Ressource	Kernproben und Windows-Paket	Kerntest	BP-111 BP-025	Dateikennung	–

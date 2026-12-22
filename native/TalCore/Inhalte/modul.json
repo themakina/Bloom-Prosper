@@ -11,10 +11,21 @@
       "name": "Traufrinne",
       "section": "Wasser",
       "links": [
-        "netz.speicher"
+        "netz.speicher",
+        "bau.shed",
+        "netz.pump"
       ],
       "source": "spiel",
-      "description": "Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher."
+      "description": "Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher.",
+      "component": {
+        "label": "Rinnenset",
+        "grams": 2400,
+        "millilitres": 9600,
+        "price": 12.9,
+        "shelf": 16,
+        "refill": 4,
+        "use": "Zinkrinne mit Haltern und Fallrohr für ein Schuppenfeld."
+      }
     },
     {
       "id": "modul.tor",
