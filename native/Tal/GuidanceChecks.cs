@@ -118,7 +118,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     IEnumerable<int> FullHelp(){  // ↳ Definiert FullHelp mit Rückgabetyp IEnumerable<int>
-        int total=0,disabled=0,windows=0,expected=0;  // ↳ Zählt Einstiege, gesperrte Schaltflächen sowie geöffnete und erwartete Fenster mit eigenem Hilfethema.
+        int total=0,disabled=0,windows=0,expected=0,ego=0;  // ↳ Zählt Einstiege, gesperrte Schaltflächen, geöffnete und erwartete Fenster mit eigenem Hilfethema sowie Sprünge in die Ego-Ansicht.
         HashSet<string> states=[];  // ↳ Initialisiert states mit []
         // Jede Anleitung passt in ihre Felder im Hilfefenster. Vorher lief „Folgen und Alternativen“ beim Personal mit sechs
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
@@ -145,7 +145,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);  // ↳ Prüft Ui.Explaining&&Explanation.All…
                 if(own.Contains(key)&&(key!="mixed"||mixable)&&(key!="bodenart"||ground)){Must(Panel==Window(key)&&Ui.GuideTopic==key,"F1 im Fenster "+key+" · "+Ui.GuideTopic);windows++;}  // ↳ F1 erklärt das geöffnete Fenster statt der allgemeinen Hilfe.
                 else if(key is "mixed" or "bodenart")Must(Tool=="hoe"&&Ui.GuideTopic=="garden","Ohne passendes Beet zur Beetplanung · "+key+" · "+Ui.GuideTopic);  // ↳ Der Sperrgrund nennt den Weg, F1 erklärt dort das Anlegen.
+                if(key=="ego"){Must(World.Ego&&Panel==""&&Ui.GuideTopic=="ego","Ego-Ansicht aus der Hilfe · "+Ui.GuideTopic);ego++;}  // ↳ Der Sprung wechselt in die Ansicht, F1 erklärt sie dort.
                 Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;  // ↳ Ruft Ui.AuditSheet auf
+                if(World.Ego){World.LeaveEgo();yield return 0;}  // ↳ Die übrigen Themen beginnen wieder in der Hofansicht.
                 total++;  // ↳ Erhöht total um eins
             }  // ↳ Ende von Schleife über Explanation.All.Keys
             Open("");yield return 0;  // ↳ Ruft Open mit "" auf
@@ -187,7 +189,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen.
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
+        Must(ego==2,"Ego-Ansicht aus der Hilfe auf beiden Höfen");  // ↳ Neustart und Schaugarten.
         GD.Print("OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, ",  // ↳ Nennt die geprüften Fenster.
-            "Bodenarten, Ortsentwicklung, Betrieb und Landkarte öffnet das Thema des Fensters · ",windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet");  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
+            "Bodenarten, Ortsentwicklung, Betrieb und Landkarte öffnet das Thema des Fensters · ",windows," Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet · ",  // ↳ Neustart, Schaugarten und das frisch gegrabene Beet.
+            "Ego-Ansicht aus der Hilfe mit eigenem Thema");  // ↳ Der Sprung wechselt in die Ansicht, F1 erklärt sie dort.
     }  // ↳ Ende von FullHelp
 }  // ↳ Ende von Main

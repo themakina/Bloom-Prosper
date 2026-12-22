@@ -199,6 +199,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.Compost:App.SwitchTool("feed");break;  // ↳ Behandelt den Wert Destination.Compost
             case Destination.Weed:App.SwitchTool("weed");break;  // ↳ Behandelt den Wert Destination.Weed
             case Destination.Camera:App.Open("camera");break;  // ↳ Behandelt den Wert Destination.Camera
+            case Destination.Ego:App.Open("");if(!View.Ego)App.ToggleEgo();break;  // ↳ Wie Taste Y, mit dem Hinweis zur Bedienung. Aus der Ego-Ansicht heraus schließt der Sprung nur die Hilfe.
             case Destination.Overview:App.Open("help");journey=waterBook=false;break;  // ↳ Behandelt den Wert Destination.Overview
             case Destination.Land:App.Open("land");break;  // ↳ Behandelt den Wert Destination.Land
             case Destination.Ground:App.Open("terrain");break;  // ↳ Behandelt den Wert Destination.Ground

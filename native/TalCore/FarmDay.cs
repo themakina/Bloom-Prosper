@@ -75,6 +75,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!own)return fold;  // ↳ Mit freier Figur geht der Offenstall vor.
             after??="Sobald die Arbeit fertig ist, versorgst du den Offenstall.";  // ↳ Stallarbeit nimmt der Hof erst mit freier Figur an.
         }  // ↳ Ende des Offenstalls.
+        // Bienen vor den Beeten: Reicht der Vorrat im Stock nicht für die Nacht, verliert das Volk ein Fünftel (BP-052.01).
+        if(HiveStep() is {} hive){  // ↳ Vorrat unter der Zehrung der Nacht und heute zu füttern.
+            if(!own)return hive;  // ↳ Mit freier Figur geht der Bienenstand vor.
+            after??="Sobald die Arbeit fertig ist, fütterst du die Bienen.";  // ↳ Die Beute wird allein besucht.
+        }  // ↳ Ende des Bienenstands.
         // Durst: Die Kanne gibt es einmal. Hält sie jemand vom Personal oder ist der Brunnen leer, geht es mit anderer Arbeit weiter.
         StartStep? later=null;  // ↳ Initialisiert later mit null
         var sprinkled=Sprinkled();  // ↳ Initialisiert sprinkled mit Sprinkled()
@@ -147,6 +152,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Vor der Nacht: Eine Rate, für die das Geld fehlt, bucht die Bank nicht von selbst.
         if(Bank.Loan is {Crisis:0} loan&&loan.Due-F.Day<=2&&loan.Next.Total>F.Money&&CreditWarning(true) is {} bill)  // ↳ Liefert eine neue Instanz mit (StartStage.Bank,"bank",$"Für die Rate…, falls Bank.Loan is {Crisis:0} loan&&loan.Due-F…
             return new(StartStage.Bank,"bank",$"Für die Rate fehlen {Euro.Show(loan.Next.Total-F.Money)}",bill+" Öffne die Hofkasse für Ratenplan und Alternativen.");  // ↳ Liefert eine neue Instanz mit (StartStage.Bank,"bank",$"Für die Rate…
+        // Danach das Finanzamt: Steuern, für die das Geld fehlt, und eine Erklärung kurz vor Fristende (BP-071.10).
+        if(TaxStep() is {} tax)return tax;  // ↳ Führt zur Seite Steuern der Hofkasse.
         if(F.Tiles.Any(t=>t.Crop!="")){  // ↳ Führt den Zweig aus, wenn F.Tiles.Any(t=>t.Crop!="")
             var next=F.Tiles.Where(t=>t.Crop!=""&&!t.Ready).MinBy(t=>t.Definition.Days-t.Age);  // ↳ Initialisiert next mit F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)…
             return new(StartStage.Grow,"rest","Für heute ist alles versorgt",  // ↳ Liefert eine neue Instanz mit (StartStage.Grow,"rest","Für heute ist…

@@ -63,6 +63,8 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Tampered();  // ↳ Verfälschte Spielstände werden abgelehnt.
         Can();  // ↳ Weidetränke und die eine Gießkanne beim Personal.
         Reserve();  // ↳ Tränke vor den Beeten in „Heute am Hof“, beim Personal und in der Feuchteregel.
+        Mowing();  // ↳ Heu aus der eigenen Mahd an trockenen Tagen (BP-052.05).
+        Round();  // ↳ Morgenrunde, ihre Ideen und Flächengießen lassen das Tränkenwasser.
         Console.WriteLine("OK WEIDETIERE · Offenstall, Schaf und Ziege, Weide und Heuboden, Tränke, Wohlbefinden, Schur und Garn, Melken und Frischkäse, Misthaufen und Kompost, Hunger und Tod, Spielstand");  // ↳ Ergebniszeile des Kernlaufs.
     }  // ↳ Ende von Run
 
@@ -405,6 +407,82 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Check(bare.TroughNeed==0&&bare.FoldsShort==0&&bare.FoldStep()==null&&empty.TroughNeed==0&&empty.FoldsShort==0&&empty.FoldStep()==null,"Ohne Tiere keine Tränke");  // ↳ Höfe ohne Weidetiere bleiben unverändert.
         Console.WriteLine("OK Weidetiere · Tränke vor den Beeten: Heute am Hof und Stallhinweis nennen den Offenstall, Personal und Feuchteregel lassen das Wasser für die Nacht, Zuteilung geht vor, kein Auftrag hinter dem Stallgang, Heu nach knapper Nacht, Sommerhitze und Regen wie in der Nacht");  // ↳ Teilergebnis.
     }  // ↳ Ende von Reserve
+
+    // BP-052.05 · Heu aus der eigenen Mahd. An einem trockenen Tag kommt das Gras über der Schnitthöhe als Heu auf den
+    // Heuboden und fehlt dem Mulch. Regen, ein voller Boden und ein Hof ohne Offenstall lassen es wie bisher als Mulch liegen.
+    // Standort der Vegetationskarte, Pinsel und Schnitt rechnen dieselbe Menge, die Zahl der Heupartien bleibt begrenzt.
+    static void Mowing(){  // ↳ Mähen mit und ohne Offenstall.
+        var (v,id)=Farm(263);var p=v.S.Pasture!;var bare=Valley.Create(263);  // ↳ Hof mit leerem Heuboden und derselbe Hof ohne Stall.
+        v.F.Weather=bare.F.Weather="sun";  // ↳ Ein trockener Tag auf beiden Höfen.
+        Cell Lawn(params Cell[] used)=>Enumerable.Range(-12,25).SelectMany(dx=>Enumerable.Range(-12,25).Select(dz=>new Cell(v.Home.Door.X+dx,v.Home.Door.Z+dz)))  // ↳ Felder um die Haustür.
+            .First(c=>v.CuttingArea(c).Count()==9&&v.CuttingArea(c).All(q=>v.FloraAt(q)==bare.FloraAt(q)&&v.FloraAt(q).Height==168)&&  // ↳ Neun volle Wiesenmeter, auf beiden Höfen gleich.
+                used.All(u=>Math.Abs(u.X-c.X)>=3||Math.Abs(u.Z-c.Z)>=3));  // ↳ Kein Meter gehört schon zu einem anderen Halt.
+        Dictionary<Cell,Vegetation> Meadow(Valley x,Cell c)=>x.CuttingArea(c).ToDictionary(q=>q,q=>x.FloraAt(q));  // ↳ Die neun Meter vor dem Schnitt.
+        bool Mulched(Valley x,Dictionary<Cell,Vegetation> before,int cut,int hay)=>before.All(e=>x.FloraAt(e.Key) is {Height:23} after&&  // ↳ Jeder Meter ist kurz.
+            after.Litter==Math.Min(255,e.Value.Litter+(hay<=0?e.Value.Height/8:e.Value.Height/8*(cut-hay)/cut)+e.Value.Shrubs/3));  // ↳ Mulch nur aus dem Schnittgut, das nicht Heu wurde.
+        var a=Lawn();int cut=9*(168-23)*Pasture.GrassGrams;  // ↳ 145 Graspunkte über der Schnitthöhe zu je 4 g auf neun Metern.
+        Check(v.MowingHay(a,511)==cut&&v.HayWeather&&v.HayRoom==Pasture.LoftGrams,"Schnittgut eines Halts");  // ↳ 5,2 kg auf einem leeren Heuboden.
+        Check(v.CanTend("mow",a).Message==$"9 m² kürzen. Blüten fallen aus, etwa {Pasture.Weight(cut)} Heu für den Heuboden."&&  // ↳ Der Standort der Vegetationskarte nennt die Menge.
+            bare.CanTend("mow",a).Message=="9 m² kürzen. Blüten fallen aus, Schnittgut wird zu Humus.","Vorschau mit und ohne Offenstall");  // ↳ Ohne Stall der bisherige Satz.
+        var area=v.CuttingArea(a).ToArray();var plan=v.InspectMowing(area,false,out var marked,out _);  // ↳ Dieselben Meter mit dem Wiesenpinsel.
+        Check(plan.Ok&&marked.Count==9&&plan.Message==$"9 m² · 1 Halt · etwa {Pasture.Weight(cut)} Heu"&&bare.InspectMowing(area,false,out _,out _).Message=="9 m² · 1 Halt","Flächenvorschau");  // ↳ Die Vorschau zählt das Heu aller Halte.
+        var before=Meadow(v,a);var plain=Meadow(bare,a);long hayIn=p.HayIn;decimal cash=v.F.Money;  // ↳ Wiese, Zähler und Kasse vor dem Schnitt.
+        Do(v.Order("mow",a));Done(v);Do(bare.Order("mow",a));Done(bare);  // ↳ Auf beiden Höfen geht die Figur hin und mäht.
+        Check(p.Stored==cut&&p.HayIn==hayIn+cut&&p.Hay.Single() is {Origin:"Mahd"} lot&&lot.Day==v.F.Day&&lot.Grams==cut&&v.F.Money==cash,"Heu aus der Mahd auf dem Heuboden");  // ↳ Eine eigene Partie, kostenlos.
+        Check(Mulched(v,before,cut,cut)&&Mulched(bare,plain,cut,0)&&bare.S.Pasture==null,"Gras im Heu fehlt dem Mulch");  // ↳ Ohne Stall bleibt die bisherige Regel.
+        Check(v.ViewFold(id) is {Stored:var shown,Loft:Pasture.LoftGrams}&&shown==cut,"Heuboden im Fenster");  // ↳ Das Fenster zeigt die neue Partie.
+        v=CheckedReload(v,Check);p=v.S.Pasture!;  // ↳ Die Partie aus der Mahd übersteht das Speichern.
+        v.F.Weather="rain";var b=Lawn(a);before=Meadow(v,b);  // ↳ Ein Regentag.
+        Check(v.CanTend("mow",b).Message=="9 m² kürzen. Blüten fallen aus, bei nassem Wetter wird das Schnittgut zu Humus."&&v.HayFromCut(v.MowingHay(b,511))==0,"Vorschau bei Regen");  // ↳ Der Grund steht in der Vorschau.
+        Check(v.CutGrass(b).Message=="9 m² gemäht · bei nassem Wetter bleibt das Schnittgut als Mulch liegen."&&p.Stored==cut&&Mulched(v,before,cut,0),"Regen lässt Mulch");  // ↳ Nasses Gras wird nicht zu Heu.
+        v.F.Weather="mist";v.StoreHay(p.Loft-p.Stored-1000,"Kauf");var c=Lawn(a,b);before=Meadow(v,c);  // ↳ Morgennebel, auf dem Boden ist noch 1 kg frei.
+        Check(v.CanTend("mow",c).Message=="9 m² kürzen. Blüten fallen aus, etwa 1 kg Heu für den Heuboden, der Rest wird zu Humus.","Vorschau bei knappem Platz");  // ↳ Menge und Rest.
+        Check(v.CutGrass(c).Message=="9 m² gemäht · 1 kg Heu auf dem Heuboden, der Rest bleibt als Mulch liegen."&&p.Stored==p.Loft&&p.Hay[^1] is {Origin:"Mahd",Grams:1000}&&  // ↳ Der Boden ist jetzt voll.
+            Mulched(v,before,cut,1000),"Rest als Mulch");  // ↳ Nur das Gras auf dem Heuboden fehlt dem Mulch.
+        var d=Lawn(a,b,c);before=Meadow(v,d);  // ↳ Weitere Wiese bei vollem Boden.
+        Check(v.CanTend("mow",d).Message=="9 m² kürzen. Blüten fallen aus, der Heuboden ist voll, das Schnittgut wird zu Humus."&&  // ↳ Der Grund steht in der Vorschau.
+            v.CutGrass(d).Message=="9 m² gemäht · der Heuboden ist voll, das Schnittgut bleibt als Mulch liegen."&&p.Stored==p.Loft&&Mulched(v,before,cut,0),"Voller Heuboden");  // ↳ Nichts geht verloren, nichts kommt dazu.
+        Check(bare.CutGrass(Lawn(a)).Message=="9 m² gemäht · Schnittgut bleibt als Mulch liegen.","Ohne Offenstall alter Wortlaut");  // ↳ Höfe ohne Stall merken keinen Unterschied.
+        v=CheckedReload(v,Check);  // ↳ Kauf- und Mahdpartien gültig im Spielstand.
+        // Täglich mähen ohne Aussortieren: Kauf und Mahd im Wechsel legen je eine Partie an. Ab der Grenze fassen die beiden
+        // ältesten zusammen, der Spielstand bleibt gültig und kein Gramm geht verloren.
+        var (w,_)=Farm(263);var q=w.S.Pasture!;  // ↳ Neuer Hof mit leerem Heuboden.
+        for(int i=0;i<Pasture.HayLots+44;i++)Check(w.StoreHay(1,i%2==0?"Kauf":"Mahd")==1,"Partie "+i);  // ↳ 300 Partien zu je 1 g.
+        Check(q.Hay.Count==Pasture.HayLots&&q.Stored==Pasture.HayLots+44&&q.HayIn==q.Stored&&q.Hay[0].Grams==45&&q.Hay.Skip(1).All(h=>h.Grams==1)&&q.Hay[^1].Origin=="Mahd","Grenze der Heupartien");  // ↳ Die ältesten 45 g liegen beisammen.
+        CheckedReload(w,Check);  // ↳ Der Stand an der Grenze lässt sich speichern.
+        Console.WriteLine($"OK HEU AUS DER MAHD · {Pasture.Weight(cut)} Heu von 9 m² an einem trockenen Tag, Standort, Pinsel und Auftrag nennen die Menge, das Gras im Heu fehlt dem Mulch, Regen und voller Heuboden lassen Mulch, bei knappem Platz bleibt der Rest liegen, ohne Offenstall alter Wortlaut, höchstens {Pasture.HayLots} Heupartien");  // ↳ Ergebniszeile.
+    }  // ↳ Ende von Mowing
+
+    // Morgenrunde, Pflegeweg der Tagesplanung und Flächengießen lassen das Wasser, das den Tränken für die Nacht fehlt, im
+    // Brunnen wie Gießschichten und Feuchteregeln (BP-052.02, BP-024.02, BP-042.02). Bis zum 22.12. verteilte die Runde den
+    // ganzen Vorrat über der Rücklage, und die Tiere blieben ohne Wasser. Mit voller Tränke bleibt die Runde, wie sie war.
+    static void Round(){  // ↳ Sechs trockene Beete, ein Offenstall mit leerer Tränke und 20 l im Brunnen.
+        var (v,id)=Farm(263);Work(v,id,"pas_buy","schaf");Work(v,id,"pas_buy","ziege");  // ↳ Offenstall mit Schaf und Ziege.
+        v.F.Seeds["radish"]=6;Do(v.Area("hoe",new(0,0),new(4,2)));Done(v);Do(v.Area("sow",new(0,0),new(4,2),"radish"));Done(v);  // ↳ Sechs Vierquadratmeterbeete mit Radieschen.
+        foreach(var b in v.F.Tiles)b.Soil.SetMoisture(0);  // ↳ Alle Beete ganz trocken, je 4,5 l nach Bedarf.
+        var herd=v.HerdAt(id)!;herd.Trough=0;v.S.Water.Can=0;v.S.Water.Well=20;  // ↳ Den Tränken fehlen 9 l.
+        var care=new CareSettings(CareWater.Bedarf,Weed:false);  // ↳ Gießen nach Bedarf ohne Rücklage.
+        var plan=v.PlanMorning(care);var notes=plan.Beds.Where(b=>b.WaterPending).Select(b=>b.Note).ToList();  // ↳ Die Runde über alle Beete und die Gründe der offenen.
+        Check(v.TroughNeed==9&&plan.Trough==9&&plan.Block==""&&plan.Water==9&&plan.Beds.Count(b=>b.Litres>0)==2&&  // ↳ Zwei ganze Gaben, 11 l bleiben.
+            notes.Count(n=>n==Valley.TroughFirst)==2&&notes.Count(n=>n=="Wasser nach Rücklage zu knapp")==2,$"Runde lässt das Tränkenwasser · {plan.Water} l · {string.Join(", ",notes)}");  // ↳ Zwei Beete hält nur die Tränke auf.
+        var full=Reload(v);full.HerdAt(id)!.Trough=Pasture.TroughLitres;var whole=full.PlanMorning(care);  // ↳ Derselbe Hof mit voller Tränke.
+        Check(full.TroughNeed==0&&whole.Trough==0&&whole.Water==18&&whole.Beds.Count(b=>b.Litres>0)==4,$"Volle Tränke, die Runde verteilt wie bisher · {whole.Water} l");  // ↳ Ohne Bedarf der Tiere unverändert.
+        var ideas=v.MorningIdeas(plan,MorningPriority.Near);  // ↳ Einzelbesuche aus derselben Runde.
+        Check(ideas.Count>0&&ideas.All(i=>i.Care?.Water==4.5m&&i.Reason.Contains("gießen",StringComparison.Ordinal)),"Ideen behalten ihre Gabe · "+string.Join(" | ",ideas.Select(i=>i.Reason)));  // ↳ Vorher fiel jede Gießidee weg.
+        var area=Reload(v);var offer=area.PlanWaterArea(new(0,0),new(4,2),100,0);  // ↳ Dieselben Beete mit dem Gießwerkzeug markiert, exakter Bedarf.
+        Check(offer is {Trough:9,Available:11,Block:""}&&offer.Goals.Count==6&&offer.Stops.Count==2,$"Flächengießen lässt das Tränkenwasser · {offer?.Available} l frei, {offer?.Stops.Count} Gaben");  // ↳ Zwei ganze Gaben.
+        Do(area.StartWaterArea(offer!));Done(area);  // ↳ Die Teilmenge gießen.
+        Check(area.S.Water.Can+area.S.Water.Well==11&&area.TroughNeed==9,"Nach dem Flächengießen bleibt das Wasser für die Nacht");  // ↳ 9 l für die Tränke und 2 l Rest.
+        var tight=Reload(v);tight.S.Water.Well=12;  // ↳ 12 l, ohne die Tränke passte eine ganze Gabe.
+        Check(tight.PlanWaterArea(new(0,0),new(4,2),100,0) is {Block:"Wasser bleibt für die Tränke.",Stops.Count:0},"Flächengießen nennt die Tränke als Grund");  // ↳ Statt „Keine ganze Gabe möglich.“
+        Do(v.StartMorning(plan));Done(v);  // ↳ Die Hofperson gießt zwei Beete.
+        Check(v.S.Water.Can+v.S.Water.Well==11&&v.F.Tiles.Count(t=>t.Soil.Moisture>0)==2&&v.TroughNeed==9,$"Runde gegossen · {v.S.Water.Can+v.S.Water.Well} l übrig");  // ↳ Genug Wasser für die Nacht.
+        Work(v,id,"pas_water");  // ↳ Danach füllt sie die Tränke.
+        Check(herd.Trough==11&&v.TroughNeed==0&&v.FoldsShort==0,$"Tränke nach der Runde gefüllt · {herd.Trough} l");  // ↳ Die Tiere kommen durch die Nacht.
+        v=CheckedReload(v,Check);Night(v);  // ↳ Laden und die Nacht.
+        Check(v.HerdAt(id)!.Thirst==0,$"Nacht ohne Durst · {v.HerdAt(id)!.Thirst} l");  // ↳ Kein Tier hat gedurstet.
+        Console.WriteLine("OK Weidetiere · Morgenrunde lässt Tränkenwasser: Runde, ihre Ideen und Flächengießen lassen die 9 l für die Nacht im Brunnen, zwei Beete nennen die Tränke, mit voller Tränke verteilt die Runde wie bisher");  // ↳ Nachweis im Kernlauf.
+    }  // ↳ Ende von Round
     // Inhalt eines Spielstands als Text, ohne Kopf, Länge und Prüfsumme.
     static string Text(byte[] save){  // ↳ Entpackt die Brotli-Daten.
         using var source=new MemoryStream(save,12,save.Length-44);  // ↳ Kopf und Prüfsumme auslassen.
