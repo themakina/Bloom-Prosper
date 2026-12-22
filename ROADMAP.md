@@ -25,7 +25,7 @@ Die Tabelle zeigt den **Entwicklungsstand**. Für das [Windows-Paket](https://gi
 | Saatgut und Fachmarkt · BP-023, BP-035, BP-036, BP-065 | Saatgutnamen im Hofatlas suchen, 68 Handelssorten mit festen Erbanlagen kaufen, säen und in der Saatgutbank wählen, acht zusätzliche Werkzeuge einsetzen und für fünfzehn Arbeiten eine schnellere Werkzeugstufe wählen, Nachschub und Bedarf einzelner Teilflächen prüfen | Weitere Sorten erst mit Kulturprofil und belegter Herkunft, belegte Sortenunterschiede wie Knollengröße abbilden, Baustoffe erst mit eigener Funktion und messbarem Nutzen freischalten. Werkzeugstufen mit dem [Werkzeugverschleiß](TECHNICAL_DEBT.md#werkzeugstufen-und-werkzeugverschleiß) zusammenführen, dann Ersatzwerkzeug für Aushilfen |
 | Pflanzen und Umwelt · BP-032, BP-034, BP-040 bis BP-047, BP-103 | Bodenfeuchte, Bodentemperatur und Regen prüfen, Trockenheit und Staunässe unterscheiden, am Teich Wasser messen, Futter dosieren, Laub abschöpfen und Belüfter oder Eisfreihalter betreiben. Obstbäume, Wald und Gebüsch nach einem milden und einem kalten Winter unterschiedlich austreiben sehen, Fallobst auflesen und am Landhaus sichten. Nach Kohl oder Ölrettich die [Kohlpause](docs/Weitental2/SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet) im Beetfenster sehen und ein Beet ohne Pause wählen. Nahe Beete mit dem [Schlauchwagen](docs/Weitental2/SPIELTIPPS.md#wie-spare-ich-mir-den-weg-zum-brunnen) ohne Gang zum Brunnen gießen. Sandige Beete mit [Bentonit](docs/Weitental2/SPIELTIPPS.md#wie-hält-ein-sandiges-beet-länger-wasser) länger feucht halten | Wasserschichten, Schadbilder und Wetterschutz am gleichen Standort vergleichen. Teichlaub in den Kompost übernehmen, Eis, Laub und Teichgeräte im Bild zeigen. Fallobst an Angestellte übergeben. Gründüngung auf Humus und Stickstoff wirken lassen. Mira und Angestellte den Schlauchwagen nutzen lassen. Die Bodenarten aus Inspektor und Feuchtekarte erreichbar machen |
 | Bloom Intelligence · BP-081 bis BP-084 | Geräteprofil mit sechs Fragen prüfen, Zeit für drei Gartenhilfen wählen, die Sitzplatzlage bei erneuter Prüfung behalten und den Hof offline führen | [Modell im Windows-Paket](docs/Entwicklung/KI-Pruefungen.md) mit CPU, GPU und Hybridbetrieb messen, Empfehlung und tatsächlichen Nutzen vergleichen |
-| Preise und Dorfleben · BP-066.08, BP-066.09, BP-086, BP-088 | Haushaltswochen vom Gebot aus vergleichen. Nachbarhöfe treffen eigene Entscheidungen. Auf neuen Höfen Jahreszeitenfeste, Markttage und den Wanderhändler im [Dorfkalender](docs/Weitental2/SPIELTIPPS.md#was-ist-im-dorf-los) verfolgen, bei angesagtem Regen weicht der Markttag einmal aus. Mit Bloom Dynamics plant eine KI-Spielleitung Markttage und Händler nach der Lage im Tal | Fixkosten und Sparen vertiefen, Preisstrategie vor wirksamer Modellwahl prüfen. Einen eigenen Stand des Hofs auf dem Markttag, Besuche ohne Markt, Naturereignisse und Dorfprojekte mit Beitrag des Hofs ergänzen, die Spielleitung (BP-088.03) wählt den Zeitpunkt |
+| Preise und Dorfleben · BP-066.08, BP-066.09, BP-086, BP-088 | Haushaltswochen vom Gebot aus vergleichen. Nachbarhöfe treffen eigene Entscheidungen. Auf neuen Höfen Jahreszeitenfeste, Markttage und den Wanderhändler im [Dorfkalender](docs/Weitental2/SPIELTIPPS.md#was-ist-im-dorf-los) verfolgen, bei angesagtem Regen weicht der Markttag einmal aus. Mit Bloom Dynamics plant eine KI-Spielleitung Markttage und Händler nach der Lage im Tal. In Entwicklung auf main: sieben [Dorfprojekte](docs/Weitental2/SPIELTIPPS.md#dorfprojekte-unterstützen) mit Gaben aus Hofkasse und Hoflager | Fixkosten und Sparen vertiefen, Preisstrategie vor wirksamer Modellwahl prüfen. Einen eigenen Stand des Hofs auf dem Markttag, Besuche ohne Markt und Naturereignisse ergänzen, die Spielleitung (BP-088.03) wählt den Zeitpunkt. Dorfprojekte zur Wahl stellen und den Angelsteg am Talbach zeigen |
 | Börse im Tal · BP-066.11, BP-066.12 | Auf einem neuen Hof Kurse je Ware mit Talindex, Marktmeldungen und Wochenmarkt verfolgen, die Meldung für morgen vom lokalen Modell wählen lassen, die Börse anhalten oder auf einem älteren Hof einschalten. Mit dem abschaltbaren Weltmarkt-Modul folgen die Kurse gedämpft der Teuerung von Gemüse, Obst, Milch und Fisch in Deutschland | Abruf und Fenster des Weltmarkts unter Windows prüfen, Honig und weitere Warengruppen anbinden |
 | Nachbarhöfe am Markt · BP-086.02 | Mit der Börse drei Nachbarhöfe mit eigener Kasse, Saisonkulturen und Preisgrenze am Regionalmarkt verfolgen, die Preiswirkung ihrer nächsten Partie vor dem eigenen Verkauf prüfen und sie anhalten oder zulassen | Angebote bei Haushalten, weitere Betriebskosten und Marktanteile über mehrere Jahre, danach Konkurrenzbetriebe mit eigenem Zustand (BP-086.03) |
 | Bauen und Freizeit · BP-018, BP-021, BP-047 | Gebäude und Gartenobjekte platzieren, bezahlte Farben für Wandbelag, Fensterrahmen, Sitzfläche, Gestell, Schirmstoff und Mast getrennt wiederverwenden, zwei Stofffarben in drei Mustern verteilen, Tisch, Stühle, Schirm und drei Kübel einzeln stellen, gestalten und einlagern. In Entwicklung auf main: Kistenregal und Traufrinne aus Fachmarkt-Bauteilen am Geräteschuppen sowie eine Regenzisterne an der Regenstation einbauen (BP-021.32) | Weitere Oberflächen, Auflagen für Dekoration und Wechsel zwischen Terrassen. Weitere Einbauten wie Werkbank, Sitzbank und Regale im Gewächshaus. Danach eigene Wände, Räume und Badebecken mit Wasserbilanz |
@@ -42,7 +42,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 
 | Priorität | Was wirkt unfertig? | Registerpunkt | Stand |
 |---|---|---|---|
-| P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md). Als Nächstes [Dorfprojekte mit Beitrag des Hofs](#was-machen-andere-simulationen-spannender) (BP-088.05) |
+| P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08, BP-088.05 | Teilweise. Auf neuen Höfen geben sieben [Dorfprojekte](docs/Weitental2/SPIELTIPPS.md#dorfprojekte-unterstützen) bis in den Frühling des dritten Jahres Ziele für 4.100 € und 132 Stück Hofware und heben danach die Kaufkraft von auswärts um rund ein Viertel ([Messung](GAME_BALANCE.md#was-bringen-die-dorfprojekte), in Entwicklung auf main). Der Ausbauversuch kennt sie noch nicht, Winter und das dritte Jahr ab Sommer bleiben ohne Vorhaben |
 | P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02, BP-136.07 | Grafik offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl). Erledigt in 1.6.0.0: Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran |
 | P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
 | P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | Erledigt in 1.6.0.0: eigenes Startbild |
@@ -337,17 +337,22 @@ Die Zucht von Erbse und Buschbohne verbindet Saatposten, Kreuzung, Auslese, Stam
 
 ## Was machen andere Simulationen spannender?
 
-Der [Vergleich mit 49 Hof-, Aufbau- und Wirtschaftsspielen](docs/Weitental2/SPIELSPASS.md) zeigt: In der Tiefe der Simulation liegt der Hof vorn. Dünner ist er bei gemeinsamen Zielen im Dorf, bei sichtbarer Rückmeldung, bei Profilen je Spielweise, bei Begleitern und beim Sammeln. Die Verbesserungen folgen dieser Reihenfolge:
+Der [Vergleich mit 49 Hof-, Aufbau- und Wirtschaftsspielen](docs/Weitental2/SPIELSPASS.md) zeigt: In der Tiefe der Simulation liegt der Hof vorn. Dünner ist er bei gemeinsamen Zielen im Dorf, bei sichtbarer Rückmeldung, bei Profilen je Spielweise, bei Begleitern und beim Sammeln. Seit dem 22. Dezember 2026 kommt zuerst, was vorhandene Systeme mit Inhalt füllt, neue Systeme folgen danach. Die Projektleitung fand den Inhalt nach dem Spielen dünn und die Funktionen breit.
 
-1. Dorfprojekte mit Beitrag des Hofs (BP-088.05), gegen die fehlenden Ziele ab dem zweiten Jahr (BP-094.08)
-2. Rückblick auf den Tag nach dem Aufstehen (BP-069.02)
-3. Spielprofile Gemütlich, Ausgewogen und Experte (BP-007.03)
-4. Reaktionen der Kundschaft auf den Preis (BP-066.13)
-5. Hofhund und Hofkatze (BP-052.03), mit Modellen aus der Grafik
-6. Sammelbuch in der Hofchronik (BP-090.05), zusammen mit den Fundstücken der Landkarte (BP-012.02)
-7. Mitmachen beim Jahreszeitenfest (BP-088.06)
-8. Fischarten nach Jahreszeit, Tageszeit und Wetter (BP-047.14)
-9. Höfe des Tals im Jahresvergleich (BP-086.04)
+Zuerst Inhalt für vorhandene Systeme:
+
+1. Dorfprojekte mit Beitrag des Hofs (BP-088.05, in Entwicklung auf main), gegen die fehlenden Ziele ab dem zweiten Jahr (BP-094.08). Sieben Vorhaben über drei Jahre, siehe [Spieltipps](docs/Weitental2/SPIELTIPPS.md#dorfprojekte-unterstützen)
+2. Fischarten nach Jahreszeit, Tageszeit und Wetter (BP-047.14)
+3. Mitmachen beim Jahreszeitenfest (BP-088.06), abgestimmt mit den wechselnden Festen (BP-088.07)
+4. Reaktionen der Kundschaft auf den Preis (BP-066.13), mit dem Gedächtnis der Menschen im Tal (BP-083.05)
+5. Sammelbuch in der Hofchronik (BP-090.05), zusammen mit den Fundstücken der Landkarte (BP-012.02)
+6. Rückblick auf den Tag nach dem Aufstehen (BP-069.02)
+
+Danach neue Systeme:
+
+7. Spielprofile Gemütlich, Ausgewogen und Experte (BP-007.03)
+8. Hofhund und Hofkatze (BP-052.03), mit Modellen aus der Grafik
+9. Höfe des Tals im Jahresvergleich (BP-086.04), beim Ausbau der Nachbarhöfe
 
 Jede Stufe wird vorher und nachher mit der [Balance-Messung](GAME_BALANCE.md) verglichen. Ob das Spiel dadurch mehr Spaß macht, zeigt erst die [Spielprobe](docs/Weitental2/SPIELSPASS.md#wie-lässt-sich-der-spaß-beim-spielen-prüfen) als persönliche Abnahme.
 

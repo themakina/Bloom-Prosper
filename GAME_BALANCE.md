@@ -129,6 +129,20 @@ Gemessen wie oben. Vorher heißt Stand `62507583` mit Gästen und ohne Gebühr. 
 
 Die übrigen acht Varianten ändern sich in keinem Wert. Auch Wachstum baut nur je ein Nutzgebäude und zahlt keine Gebühr. Der Ausbauhof baut in jeder Spalte gleich schnell, denn ihn begrenzen Ernte, Fläche und Arbeitszeit, nicht das Geld. Die Gebühr wirkt deshalb vor allem als Ziel für das Geld ab dem zweiten Jahr. Im dritten Jahr setzt er mit zehn Häusern 7.882 € um, der Wachstumshof ohne weitere Häuser 4.532 €, also rund 335 € mehr je Haus. Mit 50 % trägt sich das zehnte Haus damit nach gut zwei Jahren. Nach drei Jahren liegt seine Kasse mit 4.893,54 € knapp unter den 5.310,63 € des Wachstumshofs, dafür setzt er 74 % mehr um. 25 % lässt 6.557,72 € ungenutzt. Mit 100 % trägt sich das zehnte Haus erst nach über vier Jahren, und der Ausbau brächte in drei Jahren weniger als gar kein weiteres Haus. Die kleinen Abweichungen bei Umsatz und Arbeitszeit kommen vom Lohn aus dem Hofausbau. Die Gebühr zählt wie jeder Bau zu den 5 % für die Haushalte und verschiebt Einkäufe um einzelne Tage.
 
+### Was bringen die Dorfprojekte?
+
+In Entwicklung auf main, nicht in 1.6.0.0. Die [Dorfprojekte](docs/Weitental2/SPIELTIPPS.md#dorfprojekte-unterstützen) (BP-088.05) verlangen zusammen 4.100 € und 132 Stück eigene Hofware. Der Dorfrat ruft sie über drei Jahre aus, höchstens eines je Jahreszeit und keines im Winter: frühestens an Tag 15, 43 und 71 im ersten Jahr, an Tag 127, 155 und 183 im zweiten und an Tag 239 im Frühling des dritten. So hat Geld auch in den Jahreszeiten ein Ziel, in denen der Wachstumshof oben keines hat.
+
+Gemessen mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dorfprojekte-wert`. In drei Welten laufen je zwei gleiche neue Höfe bis Tag 336. Der eine gibt jedem Vorhaben am Tag des Aufrufs alles, der andere nichts. Gezählt wird in den 95 Tagen nach der letzten Einweihung der mögliche Lohn von auswärts der vier Haushalte, also was Gäste und Gästetage bei leerem Etat einbringen würden.
+
+| Median aus drei Welten | ohne Gaben | mit allen Gaben |
+|---|---:|---:|
+| Gaben bis zur letzten Einweihung an Tag 241 | – | 4.100 € und 132 Stück |
+| Möglicher Lohn von auswärts von Tag 242 bis 336 | 10.903,86 € | 13.525,71 € |
+| Unterschied | – | 2.602,63 €, 23,9 % |
+
+Die drei Welten liegen zwischen 2.600,49 € und 2.630,54 € auseinander. Der Probenhof verkauft nichts, deshalb bleiben die Etats voll und der tatsächlich gezahlte Lohn von auswärts ist in beiden Höfen 0. Rund 27 € mehr Kaufkraft am Tag bringt nur einem Hof Geld, der die Etats wie der Ausbauhof oben leert. Schöpft er sie ganz ab, sind die 4.100 € nach rund 150 Spieltagen zurück. Ein Hof mit acht Beeten merkt davon wenig. Markthütten bei Regen, der vierte Fisch, häufigere Wanderhändler und mehr Freundschaft je Gespräch zählt die Messung nicht. Der [Ausbauversuch](native/TalTests/BalanceTrials.cs) legt seine Höfe ohne Dorfleben an und kennt die Dorfprojekte noch nicht, siehe [offene Risiken](TECHNICAL_DEBT.md).
+
 ### Was bringt der Ausbau pro Arbeitsstunde?
 
 In zwölf simulierten Höfen bringt der Ausbau in 168 Tagen 49,3 % mehr Ernte und erfordert 86,9 % mehr eigene Arbeitszeit einschließlich der Wege. Nach laufenden Ausgaben und vor Investitionen bleiben beim Wachstum **14,92 € je Arbeitsstunde**, beim Ausbau **8,31 €**. Das ist der Saldo aller zwölf Höfe geteilt durch ihre gesamte Arbeitszeit. Ein einzelner Standort kann davon abweichen.

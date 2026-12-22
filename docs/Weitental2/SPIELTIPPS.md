@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Dorfprojekte in Entwicklung](#dorfprojekte-unterstützen) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
@@ -1996,13 +1996,39 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 >
 > **Was habe ich davon?** An einem Termin kommen Gäste von auswärts ins Tal. Die Haushalte verdienen an diesem Abend mehr, beim Markttag 15 %, beim Wanderhändler 10 % und an den Festen 20 bis 40 %. Zwei bis drei Waren der Jahreszeit sind dann stärker gefragt. Der Kalender nennt sie unter **Gefragt**. Halte sie bereit, wenn du an diesem Tag verkaufen möchtest. Eingemachtes aus diesen Waren ist ebenso gefragt.
 >
-> **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt.
+> **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt. Stehen die [Markthütten](#dorfprojekte-unterstützen) auf dem Dorfplatz, bleibt der Markttag auch bei Regen an seinem Tag, und die Haushalte stehen unter den Hütten.
 >
 > **Wer plant die Termine?** Ohne weitere Einstellung plant der Dorfrat jeden Morgen für vier Tage später. Stellst du unter **Esc → Bloom Intelligence → Bereiche → Bloom Dynamics** auf **Täglich automatisch**, übernimmt ab dem nächsten Morgen die **Spielleitung**. Sie verteilt Markttage und Wanderhändler nach der Lage im Tal: mit Ruhe zu Festen und anderen Terminen, eher dann, wenn an der [Börse](#wie-bewegen-sich-die-preise-im-tal) Waren billig sind, dein Hof viel Vorrat hat oder viel Ware auf dem Markt ist. Ein lokales Modell darf einmal am Tag unter ihren Vorschlägen umwählen. Die Fußzeile des Kalenders nennt, wer plant, ein Termin der Spielleitung nennt unten seinen **Anlass**. Mit **Klassisch** plant am nächsten Morgen wieder der Dorfrat, eingetragene Termine bleiben.
 >
-> **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
+> **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Nach dem Dorfprojekt **Markthütten** verkauft das Dorf am Markttag aus den Hütten, Stände stellt es dann keine mehr auf. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
 >
 > Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Dorfprojekte unterstützen
+
+> **In Entwicklung auf main** · Auf einem neuen Hof ruft der Dorfrat über drei Jahre sieben **Dorfprojekte** aus, höchstens eines je Jahreszeit und keines im Winter. Jedes braucht Geld aus der Hofkasse und Körbe mit eigener Hofware. Ist alles beisammen, baut das Dorf zwei Tage. Danach steht das Vorhaben im Dorf und wirkt dauerhaft.
+
+| Vorhaben | Ort | Aufruf frühestens | Gebraucht | Wirkung |
+| --- | --- | --- | --- | --- |
+| Markthütten | Dorfplatz | Frühling, Jahr 1 | 300 €, je 6 Wurzeln und Knollen und Blattgemüse | Der Markttag findet auch bei Regen auf dem Dorfplatz statt |
+| Blumenschmuck | Dorfplatz | Sommer, Jahr 1 | 200 €, 8 Kräuter und Blüten, 4 Obst und Beeren | Am Markttag verdienen die Haushalte von auswärts 10 Prozentpunkte mehr |
+| Angelsteg | Talbach | Herbst, Jahr 1 | 450 €, je 6 Wurzeln und Knollen und Fruchtgemüse, 4 Gläser Eingemachtes | Die Tageskarte erlaubt einen Fisch mehr am Tag |
+| Händlerplatz | Gasthof | Frühling, Jahr 2 | 500 €, je 8 Blattgemüse und Wurzeln, 4 Gläser | Der Wanderhändler kommt häufiger |
+| Lichterketten | Dorfplatz | Sommer, Jahr 2 | 650 €, je 8 Kräuter und Fruchtgemüse, 6 Obst | An den vier Jahreszeitenfesten verdienen die Haushalte von auswärts 15 Prozentpunkte mehr |
+| Terrasse | Café | Herbst, Jahr 2 | 800 €, 8 Obst, 6 Gläser, 4 Stück aus Stall, Teich und Bienen | Jedes Gespräch bringt 4 Punkte Freundschaft mehr |
+| Gästezimmer | Gasthof | Frühling, Jahr 3 | 1.200 €, 10 Obst, je 8 Gläser und Blattgemüse, 6 Stück aus Stall, Teich und Bienen | Jeden Abend verdienen die Haushalte von auswärts 10 % mehr |
+
+> **Woher weiß ich, was gebraucht wird?** Am Tag des Aufrufs bringt die Hofpost eine Karte **Dorfprojekt** mit dem Wunsch des Haushalts und allem, was fehlt. **Ansehen** auf der Karte, **Zum Vorhaben** im Posteingang, die Zeile im **Talboten**, **Dorfprojekt** oben im [Dorfkalender](#was-ist-im-dorf-los) und die Hofsuche mit **Dorfprojekt** oder dem Namen eines Vorhabens öffnen das Fenster **Dorfprojekt**. Der Reiter **Vorhaben** nennt Ort, Wunsch und Wirkung. **Zeigen** führt die Kamera zum Ort, beim Angelsteg führt **Umland** zum Talbach.
+>
+> **Wie gebe ich etwas?** Unter **Was noch fehlt** steht je Zeile, was das Vorhaben noch braucht und wie viel davon frei im Hoflager liegt. **50 €** gibt einen Teil, **Rest** den fehlenden Betrag aus der Hofkasse. Bei Ware gibt **1 Stück** ein Stück, **Rest** den ganzen Korb. Liegt weniger frei, als fehlt, heißt die Schaltfläche etwa **4 Stück** und gibt alles Freie. Zuerst geht Ware mit der kürzesten Frist, reservierte Ware bleibt liegen. Ist eine Gabe gesperrt, nennt der Hinweis an der Schaltfläche den Grund. Gaben kommen nicht zurück. Das Geld steht im Haushaltsbuch unter **Dorfprojekte**.
+>
+> **Was passiert nach der letzten Gabe?** Das Dorf baut zwei Tage, am letzten Bautag meldet die Hofpost die Einweihung für morgen. Am Morgen der Einweihung steht das Vorhaben im Dorf: Markthütten auf dem Platz, Blumenkübel an den Laternen, Tränke und Pfosten am Gasthof, Lichterketten zwischen den Laternen, Tisch und Bänke vor dem Café oder ein Schild mit Laterne am Gasthof. Den Angelsteg nennt das [Umland](#was-finde-ich-im-wald-und-am-bach) beim Talbach mit **Steg**. Der Haushalt dankt mit 30 Punkten Freundschaft, und abends kommen Gäste von auswärts, sofern kein Termin mehr bringt. Der Reiter **Eingeweiht** zeigt jedes fertige Vorhaben mit Tag, Wirkung und Dank.
+>
+> **Was bringt es dem Hof?** Die Wirkungen heben die Kaufkraft im Dorf oder erleichtern Angeln, Handel und Freundschaft. In der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählen eingeweihte Vorhaben für **Helfende Hand**, **Mit angepackt**, **Baumeister im Tal** und **Seele des Dorfes**. Wer nichts gibt, verliert nichts. Das Vorhaben wartet, und das nächste kommt erst nach seiner Einweihung.
+>
+> Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keine Dorfprojekte. Das Fenster sagt das und empfiehlt einen neuen Hof.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

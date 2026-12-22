@@ -1975,6 +1975,13 @@ EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschri
 LOG.update(Fensterhilfekern="Sammlung21-Linux", Fensterhilfespiel="Sammlung21-Linux")  # ↳ Fensterhilfe mit Landkarte und Ego-Ansicht aus einem Lauf.
 
 
+# BP-088.05: Dorfprojekte mit Beitrag des Hofs. Sieben Vorhaben des Dorfrats über drei Jahre, Gaben aus Hofkasse und Hoflager,
+# Bau, Einweihung und dauerhafte Wirkung über Markttag, Feste, Gäste, Angeln, Wanderhändler und Freundschaft.
+LOG.update(Dorfprojektkern="Dorfprojekte-Linux", Dorfprojektspiel="Dorfprojekte-Linux")  # ↳ Kern, Preisschutz und Fenster der Dorfprojekte aus einem Lauf.
+PROBE_TYPES.update(Dorfprojektkern="Kern", Dorfprojektspiel="Spiel")  # ↳ Trennt Katalog, Buchung, Bau und Wirkungen im Kern von Fenster, Wegen und Bauten im Client.
+EVIDENCE.update(Dorfprojektkern="Katalog mit sieben Vorhaben, Aufruf mit Hofpost und Talbote, Teilgaben aus Hofkasse und Hoflager mit kürzester Frist zuerst, acht Sperren mit Grund, Bau und Einweihung mit Freundschaft und Gästen, Markttag bei Regen unter den Markthütten, Wirkungen aller sieben Vorhaben, Hofchronik, manipulierte Spielstände, Probenhof ohne Dorfleben und Preisschutz mit Vorschauen und Gaben nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Dorfprojektspiel="Fenster vor dem Aufruf, Hofpost-Karte, Posteingang, Talbote, Dorfkalender und Hofsuche, Gaben mit Sperrgrund und Rest, Markthütten am Markttag statt Ständen, Kübel, Tränke, Lichterketten, Terrasse und Gästezimmer im Dorf, Zeilenbreiten aller Vorhaben und Bedienregeln im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

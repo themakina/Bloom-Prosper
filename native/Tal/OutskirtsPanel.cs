@@ -122,7 +122,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         Icon(first?.Key??place.Key,Left+22,y+26,40);  // ↳ Zeichen der Ware oder des Orts.
         T(place.Name,Left+52,y+12,Span-52,18,Ink,false,true);  // ↳ Name des Orts.
         T(ForayRange(quote),Left+52,y+34,Span-52,15,quote.Most==0?Rust:Green);  // ↳ Was es heute geben kann.
-        T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key==Outskirts.Brook?"   ·   Angel":""),Left+52,y+54,Span-52,14,Fade);  // ↳ Dauer und Voraussetzung.
+        T($"{place.Minutes} Min. ab dem Wanderweg"+(place.Key!=Outskirts.Brook?"":V.FishLimit>Outskirts.DailyFish?"   ·   Angel, Steg":"   ·   Angel"),Left+52,y+54,Span-52,14,Fade);  // ↳ Dauer und Voraussetzung, am Talbach mit dem eingeweihten Angelsteg (BP-088.05). Mit Steg 287 von 295 Punkten.
         T(ForayNext(place.Key,F.Season),Left+52,y+72,Span-52,14,Fade);  // ↳ Ausblick auf die nächste Jahreszeit.
         bool primary=quote.Ok&&!lead;lead|=quote.Ok;  // ↳ Erster freier Ort als Hauptschaltfläche.
         Button(Left,y+82,Span,30,ForayButton(place),()=>{if(App.Act(V.Foray(quote),true))App.Open("");},  // ↳ Startet genau das gezeigte Angebot und gibt den Blick frei.

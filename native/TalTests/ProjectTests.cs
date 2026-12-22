@@ -49,6 +49,32 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Until(v,Valley.ProjectCatalog[0].Opens);return v;  // ↳ Morgen des Aufrufs.
     }  // ↳ Ende von Collecting
 
+    // Messung für die Balance (GAME_BALANCE.md), nicht im Kernlauf: Zwei gleiche Höfe mit Dorfplatz und Dorfrat spielen
+    // bis zum Ende des dritten Jahres. Der eine gibt jedem Vorhaben am Tag des Aufrufs alles, was fehlt, der andere gibt
+    // nichts. Verglichen wird der Lohn der Haushalte von auswärts nach der letzten Einweihung, die Kaufkraft, aus der die
+    // Haushalte Hofware bezahlen. Fische, Wanderhändler, Gespräche und der Markttag im Regen zählen hier nicht mit.
+    public static void Value(int worlds=3)  // ↳ Aufruf über --dorfprojekte-wert.
+    {  // ↳ Beginn von Value
+        // Der Probenhof verkauft nichts, die Etats der Haushalte bleiben voll und der gezahlte Lohn von auswärts ist 0. Gemessen wird darum, was Gäste und
+        // Gästetage des Vorabends bei leerem Etat einbringen würden: die Kaufkraft, die ein verkaufender Hof abschöpfen kann.
+        static decimal External(Valley v)=>v.Buyers.Sum(a=>a.LastPay is {} p&&p.Day==v.F.Day-1?Valley.Income(a.Id,p.Day,0,0,p.Guests,p.Boost??Valley.GuestDayBase).External:0);  // ↳ Möglicher Lohn von auswärts der vier Haushalte am Vorabend.
+        var gain=new List<decimal>();int days=0;  // ↳ Unterschied je Welt und Messtage nach der letzten Einweihung.
+        for(uint s=0;s<worlds;s++){  // ↳ Jede Welt einzeln.
+            uint seed=7+s*101;  // ↳ Feste Weltzahlen.
+            Valley a=Valley.NewFarm(seed,"Probe",false),b=Valley.NewFarm(seed,"Probe",false);a.BeginObserving();b.BeginObserving();  // ↳ Zwei gleiche Höfe.
+            decimal gift=0,with=0,without=0;int pieces=0,last=0;  // ↳ Gaben und Lohn.
+            while(a.F.Day<336){  // ↳ Drei Jahre zu je 112 Tagen.
+                if(a.ProjectNow is {Phase:"sammelt"} now){gift+=now.MoneyLeft;pieces+=now.PiecesLeft;GiveAll(a);}  // ↳ Alles am Tag des Aufrufs.
+                Night(a);Night(b);  // ↳ Gleicher Tageswechsel auf beiden Höfen.
+                if(last==0&&a.ProjectsDone.Count==Valley.ProjectCatalog.Count)last=a.F.Day;  // ↳ Tag der letzten Einweihung.
+                else if(last>0){with+=External(a);without+=External(b);}  // ↳ Lohn ab dem Abend danach.
+            }  // ↳ Ende der Tage
+            Check(last>0&&a.F.Day==b.F.Day,$"Messung {seed} · letzte Einweihung an Tag {last}");  // ↳ Alle Vorhaben fertig.
+            gain.Add(with-without);days=a.F.Day-last;  // ↳ Mehr möglicher Lohn von auswärts in den Tagen nach der letzten Einweihung.
+            Console.WriteLine($"WERT DORFPROJEKTE {seed} · Gaben {Euro.Show(gift)} und {pieces} Stück bis Tag {last} · möglicher Lohn von auswärts von Tag {last+1} bis {a.F.Day}: mit {Euro.Show(with)}, ohne {Euro.Show(without)}, Unterschied {Euro.Show(with-without)} ({(without>0?(with-without)/without*100:0):0.0} %)");  // ↳ Ergebnis je Welt.
+        }  // ↳ Ende der Welten
+        Console.WriteLine($"OK DORFPROJEKTE WERT · {worlds} Welten · Median mehr möglicher Lohn von auswärts {Euro.Show(gain.OrderBy(x=>x).ElementAt(gain.Count/2))} in {days} Tagen nach der letzten Einweihung");  // ↳ Zusammenfassung.
+    }  // ↳ Ende von Value
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
         rejected=0;  // ↳ Beginnt die Zählung neu.
@@ -141,7 +167,7 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
             "Einweihung in der Hofpost · "+string.Join(" | ",Notes(v,"Dorfprojekt").Select(n=>n.Text)));  // ↳ Nennt die Meldungen.
         Check(v.ProjectOpened("marktdach")&&v.FriendPoints(spec.Person)==points+Valley.ProjectThanks&&v.GuestDayTonight>=Valley.ProjectGuestDay&&  // ↳ Dank und Gäste zur Einweihung.
             v.S.GuestDay is {Cause:Valley.ProjectCause}&&v.Annals.Honours.Any(h=>h.Id=="dorf_1")&&Notes(v,"Auszeichnung").Any(n=>n.Text.Contains("Helfende Hand",StringComparison.Ordinal))&&  // ↳ Hofchronik mit erster Stufe.
-            v.ProjectHeadline()==("Dorfprojekt · Einweihung Markthütten","Markttag auch bei Regen auf dem Dorfplatz")&&v.ProjectNow is {Spec.Key:"blumen",Phase:"wartet",Opens:29},  // ↳ Talbote und nächstes Vorhaben.
+            v.ProjectHeadline()==("Dorfprojekt · Einweihung Markthütten","Markttag auch bei Regen auf dem Dorfplatz")&&v.ProjectNow is {Spec.Key:"blumen",Phase:"wartet",Opens:43},  // ↳ Talbote und nächstes Vorhaben.
             $"Einweihung · {v.FriendPoints(spec.Person)} · {v.GuestDayTonight} · {string.Join(" ",v.Annals.Honours.Select(h=>h.Id))}");  // ↳ Nennt Freundschaft, Gästetag und Auszeichnungen.
         Check(v.ProjectTalk(spec.Person)=="Hast du es schon gesehen? Die Markthütten auf dem Dorfplatz stehen."&&v.ProjectsDone.Count==1,"Gesprächszeile nach der Einweihung");  // ↳ Eine Woche lang.
         v=Loaded(v);  // ↳ Nach der Einweihung bytegenau.

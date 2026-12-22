@@ -231,7 +231,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "Gehe mit W, A, S und D selbst über den Hof und klicke am Fadenkreuz. Fenster, Handgriffe und Aufträge sind dieselben wie in der Hofansicht.",  // ↳ Was sich ändert und was gleich bleibt.
             "","Zur Ego-Ansicht",Destination.Ego);  // ↳ Die Ansicht steht auf jedem Hof offen und gehört nicht zum Spielstand.
         yield return new("projekt",business,"Dorfprojekte unterstützen","Vorhaben des Dorfrats mit Gaben vom Hof",  // ↳ Eintrag zum Fenster „Dorfprojekt“ (BP-088.05), hinten angefügt, damit die Folge der übrigen Einträge bleibt.
-            "Der Dorfrat ruft nacheinander sieben Vorhaben aus. Mit Geld aus der Hofkasse und Ware aus dem Hoflager baut das Dorf sie, jedes wirkt danach dauerhaft.",  // ↳ Was Gaben bringen.
+            "Der Dorfrat ruft über drei Jahre sieben Vorhaben aus. Mit Geld aus der Hofkasse und Ware aus dem Hoflager baut das Dorf sie, jedes wirkt danach dauerhaft.",  // ↳ Was Gaben bringen.
             v.VillageLife?"":"Dorfprojekte gibt es auf Höfen mit dem neuen Dorfplatz.","Dorfprojekt öffnen",Destination.ShowProject);  // ↳ Ältere Ortsanlagen ohne Dorfplatz haben keine Dorfprojekte.
     }  // ↳ Ende von Entries
 
