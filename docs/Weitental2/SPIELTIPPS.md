@@ -944,6 +944,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > So hält die Ernte von Wald, Hang und Bach über ihre Jahreszeit hinaus: Bärlauch bleibt drei Tage frisch, als Pesto drei Wochen, Löwenzahn zwei Tage, als Honig zwei Monate, eine Forelle zwei Tage, als Creme aus dem Räucherkasten zehn Tage. Der Tagespreis am Markt schwankt wie bei allen Gläsern mit der Nachfrage. In der Dorfschau zählen die zehn Gläser zum **Eingemachten**. Den sauren Barsch setzt du das ganze Jahr an, die Forellencreme nur im Frühling und Sommer, solange Forellen beißen.
 >
+> **Was zählt in der Hofchronik?** · Jeder Streifzug zählt für die Wertung **Streifzüge**, auch ohne Fund, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
+>
 > **Was erzählt das Tal?** · Auf deinen Streifzügen stößt du auf Spuren der Talgeschichte, etwa ein Flurkreuz am Waldrand, eine Hochwassermarke am Uferfels oder die Reste einer alten Mühle. Elf solche Orte gibt es, je vier im Talwald und am Talbach und drei am Talhang, darunter eine Aussichtsbank von 1902 und ein Hügelgrab. Jeder Streifzug entdeckt höchstens einen davon. Manche zeigen sich schon beim ersten oder zweiten Gang, andere erst nach vielen Streifzügen, und einige nur in bestimmten Jahreszeiten, wenn kein Laub und kein hohes Gras die Sicht nimmt oder der Bach wenig Wasser führt. Gezählt werden alle Streifzüge, egal wohin.
 >
 > Ein Ort bleibt, wo er ist, und gehört weiter seinem Eigentümer, etwa der Gemeinde oder dem Fischereiverein. Du nimmst nichts mit und verkaufst nichts. Die Rückmeldung des Streifzugs nennt den neuen Ort, die Hofpost meldet ihn mit Eigentum und Zustand, und **Zur Geschichte** führt zum Reiter **Geschichte** im Fenster **Streifzug ins Umland**. Dort wählst du einen entdeckten Ort und liest, was er über das Tal erzählt. Noch unentdeckte Orte nennen nur, wo und wann du suchen musst. **Zur Hofchronik** zeigt die Orte als Einträge **Heimatkunde**. Die gleichnamige Wertung der [Hofchronik](#hofchronik-ansehen-und-stammkunden) bringt Ansehen: **Spurensuche** für den ersten Ort, **Heimatforschung** für vier, **Ortskundig** für acht und **Chronik des Tals** für alle elf.
@@ -984,6 +986,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Aus den Wachsplatten ziehst du im Fenster des Stands unter **Kerzen ziehen** oder im Rechtsklickmenü Stabkerzen, auch ohne Volk und im Winter, wenn die Beute ruht. Ein Gang ergibt bis zu acht Kerzen, jede braucht 40 g Wachs und einen Docht für 0,25 €. Was übrig bleibt, wartet im Ziehtopf auf den nächsten Gang. Kerzen halten 224 Tage. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig, Wachs und Kerzen zur Klasse **Stall, Teich und Bienen**.
 >
+> **Was zählt in der Hofchronik?** · Jedes geerntete Glas Honig zählt für die Wertung **Imkerei**, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
+>
 > **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“, „Honig“ oder „Kerzen“.
 
 ## Schafe und Ziegen halten
@@ -1002,6 +1006,8 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
 >
 > **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
+>
+> **Was zählt in der Hofchronik?** · Geschorene Wolle zählt für die Wertung **Schäferei**, gemolkene Milch für **Ziegenhaltung**, mehr unter [Hofchronik, Ansehen und Stammkunden](#hofchronik-ansehen-und-stammkunden).
 >
 > **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht. Beim Gießen lassen sie aber so viel Wasser im Brunnen, wie der Tränke für die Nacht fehlt. In der Aufgabenliste steht dann **Wasser bleibt für die Tränke**. Teilst du ihnen ein Beet direkt zu, gießen sie trotzdem.
 
@@ -1830,6 +1836,17 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 | 250 | Legende des Tals | 3 |
 
 **Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
+
+> **In Entwicklung auf main** · **Bienen, Schafe, Ziegen und Streifzüge** · Vier weitere Wertungen stehen am Ende der Liste. **Imkerei** steht auf der zweiten Seite, mit **Wertungen weiter** kommst du zu **Schäferei**, **Ziegenhaltung** und **Streifzüge**. Sie zählen geerntete Gläser Honig, geschorene Portionen Wolle, gemolkene Liter Milch und jeden Gang ins Umland, auch ohne Fund. Damit gibt es 138 Auszeichnungen in 39 Wertungen.
+>
+> | Wertung | +1 Ansehen | +2 Ansehen | +3 Ansehen |
+> | --- | --- | --- | --- |
+> | Imkerei | Erster Honig · 1 Glas | Summender Garten · 100 Gläser | Honigreich · 600 Gläser |
+> | Schäferei | Erste Schur · 1 Portion | Weiche Wolle · 25 Portionen | Schäferei des Tals · 100 Portionen |
+> | Ziegenhaltung | Erste Milch · 1 Liter | Frisch gemolken · 150 Liter | Ziegenhof · 1000 Liter |
+> | Streifzüge | Aufbruch ins Umland · 1 Gang | Wanderer im Tal · 25 Gänge | Kenner des Umlands · 100 Gänge |
+>
+> Ein Volk bringt in einem guten Jahr knapp 90 Gläser, vier Schafe geben knapp 27 Portionen Wolle, eine Ziege bis zu 112 Liter Milch. Gibst du Volk oder Tiere ab oder baust Stand und Stall ab, bleiben Zähler und Stufen. Lädst du einen älteren Spielstand, trägt das Spiel bereits erreichte Stufen ohne Meldung mit dem Tag des Ladens nach.
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 

@@ -1905,6 +1905,13 @@ PROBE_TYPES.update(Raeucherkammerkern="Kern", Raeucherkammerspiel="Spiel")  # �
 EVIDENCE.update(Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten des Fangs auf dem Räucherfisch, Schleie, Forelle und Barsch über das Weltmenü, Verkauf aller vier Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der fünf Karten und Preisschutz im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Raeucherkammerspiel="Modell im Bauplatz, Auslage der vier Räucherfische, Planung über den Hofrat, Sperre ohne Fisch mit Weg zum Dorfsee, Karpfen im Fenster geräuchert, Bachforelle über das Weltmenü, F1, Objekthilfe, Hofübersicht, Hofsuche, Speichern und Laden im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# BP-094.16: Wertungen für Imkerei, Schafhaltung, Ziegenhaltung und Streifzüge. Vier Wertungen am Ende der Hofchronik
+# lesen lebenslange Zähler. Kern und Spielprobe stehen auf dem Lauf der Tierwertungen.
+LOG.update(Tierwertungkern="Tierwertungen-Linux", Tierwertungspiel="Tierwertungen-Linux")  # ↳ Kern und Hofchronik der vier Wertungen stammen aus demselben Lauf.
+PROBE_TYPES.update(Tierwertungkern="Kern", Tierwertungspiel="Spiel")  # ↳ Trennt Zähler, Stufen und Nachtrag im Kern von der Bedienung der Hofchronik.
+EVIDENCE.update(Tierwertungkern="Vier Wertungen am Ende des Katalogs mit je drei Stufen, erste Stufen aus echter Honigernte, Schur, Melkgang und Streifzug mit Tag, Beleg und Hofpost, Zeile der Hofchronik, Abgabe und Abbau ohne Rücknahme, Speichern und Laden, stiller Nachtrag für einen Stand der Fassung davor",  # ↳ Umfang der Kernprobe.
+                Tierwertungspiel="Erster Honig nach der Ernte im Linux-Client, Karte der Hofpost öffnet die Imkerei auf der zweiten Seite der Wertungen, dritte Seite mit Schafhaltung, Ziegenhaltung und Streifzügen, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -1442,3 +1442,5 @@ raeucherkarten|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK
 testnachweisraeucher|TalCore/ContentProof.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK TESTNACHWEIS RÄUCHERKAMMER ·|Run
 raeucherschutz|TalCore/Smokery.cs|TalTests/PriceGuard.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM PREISSCHUTZ ·|Smoked
 raeucherspiel|Tal/SmokehouseWindow.cs|Tal/SmokeChecks.cs|Raeucherkammerspiel|OK RÄUCHERKAMMER IM SPIEL ·|SmokeChecks
+tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK WERTUNGEN FÜR TIERE UND UMLAND ·|Husbandry
+tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks
