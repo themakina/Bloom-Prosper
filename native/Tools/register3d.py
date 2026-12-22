@@ -1631,6 +1631,10 @@ EVIDENCE.update(Zahlenkern="Ein englisch eingestellter Rechner schreibt nach dem
 LOG.update(Dorflebenkern="Sammlung4-Linux", Dorflebenspiel="Sammlung4-Linux")  # ↳ Beide Belege des Dorflebens gehören zum selben Lauf.
 PROBE_TYPES.update(Dorflebenkern="Kern", Dorflebenspiel="Spiel")  # ↳ Trennt Kalender, Nachfrage und Stellplätze im Kern von der Bedienprobe mit Kalender und Festschmuck.
 EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost, Talbote, Gästetag, Haushalte auf eigenen Zellen, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen einmal verlegt mit denselben Waren, Laden bytegenau und abgewiesene Kalender im Linux-Kern", Dorflebenspiel="Dorfkalender mit Hofpost, Posteingang, Talbote und Hofsuche als Zugang, Zeigen am Termin, Stände und Planwagen nach Uhrzeit, Festschmuck mit Mittelstück, verlegter Markttag in Hofpost und Kalender und Texte ohne Kürzung im Linux-Client")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+# BP-088.03: KI-Spielleitung für Markttage und Wanderhändler. Kern und Kalender stammen aus demselben Linux-Lauf, die gesammelte Landung setzt ihren Lauf ein.
+LOG.update(Spielleitungkern="Spielleitung-Linux", Spielleitungspiel="Spielleitung-Linux")  # ↳ Beide Belege der Spielleitung gehören zum selben Lauf.
+PROBE_TYPES.update(Spielleitungkern="Kern", Spielleitungspiel="Spiel")  # ↳ Trennt Planung und Modellwahl im Kern von Fußzeile und Anlass im Kalender.
+EVIDENCE.update(Spielleitungkern="120 Tage mit Bloom Dynamics täglich automatisch, Termine mit Abstand zu Festen, Modellwahl samt Rückfall, Rückgabe an den Dorfrat, Laden und beschädigte Spielstände", Spielleitungspiel="Fußzeile im Dorfkalender, Anlass am Termintag, Rückgabe an den Dorfrat, Breiten aller Texte und Bedienregeln")  # ↳ Was die beiden Proben belegen.
 
 LOG.update(Teilerntekern="Sammlung4-Linux")  # ↳ Bindet die Rodungsprobe der Ernteversicherung an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Teilerntekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.

@@ -1777,6 +1777,8 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 >
 > **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt.
 >
+> **Wer plant die Termine?** Ohne weitere Einstellung plant der Dorfrat jeden Morgen für vier Tage später. Stellst du unter **Esc → Bloom Intelligence → Bereiche → Bloom Dynamics** auf **Täglich automatisch**, übernimmt ab dem nächsten Morgen die **Spielleitung**. Sie verteilt Markttage und Wanderhändler nach der Lage im Tal: mit Ruhe zu Festen und anderen Terminen, eher dann, wenn an der [Börse](#wie-bewegen-sich-die-preise-im-tal) Waren billig sind, dein Hof viel Vorrat hat oder viel Ware auf dem Markt ist. Ein lokales Modell darf einmal am Tag unter ihren Vorschlägen umwählen. Die Fußzeile des Kalenders nennt, wer plant, ein Termin der Spielleitung nennt unten seinen **Anlass**. Mit **Klassisch** plant am nächsten Morgen wieder der Dorfrat, eingetragene Termine bleiben.
+>
 > **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
 >
 > Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
