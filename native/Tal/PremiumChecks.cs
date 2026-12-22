@@ -46,6 +46,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;World.ApplyVisuals(low);yield return 0;  // ↳ Prüft den gespeicherten Schaden mit niedriger Grafikstufe.
             tile=V.F.Find(left.Id)!;record=V.History(tile)!;var before=ValleyStore.Encode(V);  // ↳ Referenz für alle lesenden Ansichten.
             Inspect(left.Id,false);yield return 0;Ui.AuditPremium();  // ↳ Das Blattbild muss neben den anderen Handgriffen Platz finden.
+            Must(Ui.RoleOf("Blattbild")==FaceRole.Flat&&Ui.RoleOf("Pflanzenbuch")==FaceRole.Flat,  // ↳ Beide öffnen ein eigenes Fenster (BP-105.05).
+                $"Blattbild {Ui.RoleOf("Blattbild")} und Pflanzenbuch {Ui.RoleOf("Pflanzenbuch")} im Beetfenster als Verweise");  // ↳ Nennt die Rollen im Fehlerfall.
             foreach(int step in BrushClick("Blattbild"))yield return step;yield return 0;  // ↳ Betätigt die Schaltfläche über die wirklichen Bildschirmkoordinaten.
             Must(Panel=="nature"&&Ui.MeasuredSite==left.Id&&Ui.LeafReading is {Shape:"Welke",Now:Injury.Drought,Old:Injury.Drought},"Trockenheit und alte Spur am richtigen Teilbeet");  // ↳ Der linke Befund darf nicht vom gesunden Nachbarn stammen.
             Must(Ui.LeafInk>.75f,"Helle Blattformen im dunklen Kontrastfenster");  // ↳ Dunkle Konturen auf der dunklen Karte gelten auch bei lesbarem Text als Fehler.
@@ -71,7 +73,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(!Ui.HasAction("Blatt Welke")&&Ui.MeasuredSite==right.Id,"Neue Auswahl startet mit dem Verlauf");  // ↳ Die frühere Auswahl darf nicht wieder erscheinen.
             Hit("Blattbild");yield return 0;Hit("Blatt Löcher");yield return 0;  // ↳ Prüft die Nachbarpflanzen zum Vergleich.
             Must(Ui.LeafReading.Bed==right.Id&&Ui.LeafReading.Now==0&&Ui.LeafReading.Old==0&&before.SequenceEqual(ValleyStore.Encode(V)),"Gesunder Nachbar ohne fremden Befall");  // ↳ Die Anzeige darf weder die falsche Kultur lesen noch den Spielstand ändern.
-            GD.Print("OK BLATTBILD · acht Formen, zwei Kulturen, alte und aktuelle Schäden, 15 und 96 %, Bestand und Nahansicht ohne Buchung bei 120 %");  // ↳ Technischer Nachweis ohne persönliche Sichtabnahme.
+            GD.Print("OK BLATTBILD · acht Formen, zwei Kulturen, alte und aktuelle Schäden, 15 und 96 %, Bestand und Nahansicht ohne Buchung bei 120 % · Blattbild und Pflanzenbuch im Beetfenster als Verweise");  // ↳ Technischer Nachweis ohne persönliche Sichtabnahme.
         }finally{Open("");Desk=desk;World.ApplyVisuals(Graphics);Paused=paused;}  // ↳ Stellt die Anzeigeeinstellungen für die übrigen Proben wieder her.
         yield return 0;  // ↳ Verwirft die letzten Trefferflächen der Blattansicht.
     }  // ↳ Ende der Bedienprobe.

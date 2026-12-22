@@ -288,28 +288,45 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     // Ort eines Termins: der Gasthof oder der Fachmarkt am Dorfplatz. Wege, Kamera und Festschmuck richten sich nach ihm.
     public Site EventSite(ValleyEventDate e)=>e.Spec.Place=="inn"?Residence(2):Centre;  // ↳ Dieselbe Tür wie in den Wegen der Haushalte.
 
-    // Ziel eines Haushalts während eines Termins: der Festplatz neben dem Fachmarkt oder der Gasthof, bei Regen
-    // der Gasthof. Außerhalb der Zeiten null, dann gilt der übliche Tagesablauf.
-    readonly Dictionary<int,(WayMap roads,int day,Stop stop)> festive=[];  // ↳ Gefundener Platz je Haushalt und Tag.
+    // Plätze, die ein Termin dem Haushalt i (0 bis 3) vor dem Ort anbietet, in der Reihenfolge des Vorrangs. Zwei Haushalte
+    // stehen links, zwei rechts der Tür, die Tür selbst bleibt frei. Der Aufbau im Bild hält dieselben Zellen frei.
+    IEnumerable<Cell> FestiveOffers(Site anchor,int i){  // ↳ Vier Zellen in den Achsen des Gebäudes.
+        int side=i<2?-1:1;  // ↳ Zwei Haushalte links, zwei rechts der Tür.
+        foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)})yield return Outside(anchor,side*along,forward);  // ↳ Erst der eigene Platz, dann die Ausweichplätze.
+    }  // ↳ Ende von FestiveOffers
+
+    // Plätze aller vier Haushalte für heute: Haushalt 0 wählt zuerst, jeder nimmt den ersten freien, erreichbaren und noch
+    // nicht vergebenen Platz, ohne Platz bleibt der Gasthof (null). Die Vergabe hängt nur vom Wegenetz ab und nicht davon,
+    // welcher Haushalt zuerst fragt. So gelten nach dem Laden dieselben Plätze wie vor dem Speichern.
+    (WayMap roads,int day,Cell?[] spots)? festive;  // ↳ Vergabe des Tages, bis sich das Wegenetz ändert.
+    Cell?[] FestiveSpots(ValleyEventDate e){  // ↳ Je Haushalt ein Platz oder null.
+        if(festive is {} cache&&cache.roads==Map&&cache.day==F.Day)return cache.spots;  // ↳ Eine Vergabe je Tag und Wegenetz.
+        var spots=new Cell?[4];  // ↳ Plätze der Haushalte 0 bis 3.
+        Site anchor=EventSite(e);  // ↳ Gasthof oder Fachmarkt am Dorfplatz.
+        for(int i=0;i<4;i++){  // ↳ Feste Reihenfolge wie beim gestaffelten Kommen.
+            var home=Residence(i+2).Door;  // ↳ Ausgangspunkt der Wegsuche.
+            foreach(var spot in FestiveOffers(anchor,i)){  // ↳ Angebotene Plätze in Vorrangfolge.
+                if(!spot.Inside||!Map.Free(spot)||spots.Contains(spot)||Map.Find(home,spot) is not {Count:>0})continue;  // ↳ Nur freie, unvergebene und erreichbare Zellen.
+                spots[i]=spot;break;  // ↳ Erster passender Platz.
+            }  // ↳ Ende von Schleife über Plätze
+        }  // ↳ Ende von Schleife über Haushalte
+        festive=(Map,F.Day,spots);  // ↳ Merkt die Vergabe für den Tag.
+        return spots;  // ↳ Vergabe für alle Haushalte.
+    }  // ↳ Ende von FestiveSpots
+
+    // Ziel eines Haushalts während eines Termins: sein Platz vor dem Fachmarkt oder dem Gasthof, ohne freien Platz und
+    // bei Regen der Gasthof. Außerhalb der Zeiten null, dann gilt der übliche Tagesablauf.
     Stop? FestiveOuting(Agent a,int time,Stop inn){  // ↳ Aufruf am Anfang von DailyOuting.
         if(EventToday is not {} e)return null;  // ↳ Kein Termin heute.
         int i=a.Id-2;  // ↳ Haushalt 0 bis 3.
         if(time<e.Spec.Open+i*9||time>=e.Spec.Close-i*6)return null;  // ↳ Die Haushalte kommen und gehen gestaffelt.
         if(F.Weather=="rain")return inn with{Reason=$"{e.Name} im Gasthof"};  // ↳ Bei Regen trifft sich das Dorf drinnen.
-        if(festive.TryGetValue(a.Id,out var cache)&&cache.roads==Map&&cache.day==F.Day)return cache.stop;  // ↳ Ein Platz je Tag, solange die Wege gleich bleiben.
-        var home=Residence(a.Id).Door;  // ↳ Ausgangspunkt der Wegsuche.
-        Site anchor=EventSite(e);  // ↳ Gasthof oder Fachmarkt am Dorfplatz.
-        Stop chosen=inn with{Reason=$"{e.Name} {e.Spec.Where}"};  // ↳ Ersatz, falls kein Platz frei ist.
-        int side=i<2?-1:1;  // ↳ Zwei Haushalte links, zwei rechts der Tür.
-        foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)}){  // ↳ Plätze vor dem Ort, die Tür bleibt frei.
-            var spot=Outside(anchor,side*along,forward);  // ↳ Zelle in den Achsen des Gebäudes.
-            if(!spot.Inside||!Map.Free(spot)||Map.Find(home,spot) is not {Count:>0})continue;  // ↳ Nur freie und erreichbare Zellen.
-            if(festive.Any(f=>f.Key!=a.Id&&f.Value.day==F.Day&&f.Value.roads==Map&&f.Value.stop.At==spot))continue;  // ↳ Jeder Haushalt bekommt einen eigenen Platz.
-            chosen=new(spot,$"{e.Name} {e.Spec.Where}");break;  // ↳ Erster passender Platz.
-        }  // ↳ Ende von Schleife über Plätze
-        festive[a.Id]=(Map,F.Day,chosen);  // ↳ Merkt den Platz für den Tag.
-        return chosen;  // ↳ Ziel während des Termins.
+        return FestiveSpots(e)[i] is {} spot?new(spot,$"{e.Name} {e.Spec.Where}"):inn with{Reason=$"{e.Name} {e.Spec.Where}"};  // ↳ Eigener Platz oder Ersatz am Gasthof.
     }  // ↳ Ende von FestiveOuting
+
+    // Ein Besuchsziel ist gültig, wenn der heutige Termin es dem Haushalt anbietet. Die Ladeprüfung fragt das ab, denn ein
+    // Platz kann auf Rasen statt auf einem Gemeindeweg liegen. Ein später geändertes Wegenetz macht den Gang nicht ungültig.
+    internal bool FestiveGoal(int id,Cell goal)=>id is >=2 and <=5&&EventToday is {} e&&FestiveOffers(EventSite(e),id-2).Contains(goal);  // ↳ Nur die vier Plätze dieses Haushalts am Termintag.
 
     // Zeile des Talboten zu einem Termin heute oder in den nächsten drei Tagen, getrennt in Kopf und Ort mit Zeiten,
     // etwa „Dorfleben · Morgen Markttag“ und „auf dem Dorfplatz, 8 bis 13 Uhr“. Der Talbote zeigt den Kopf als

@@ -1999,12 +1999,34 @@
           "results": "d35a944c2b903b6bfd68dc497b2be1422515d62d4bbad60d746ffbb2b749db9a"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "f73cdc370ed2d03456bd73b2a1a90d1d47177e146a17b2903331f8272d984360",
+      "results": "a14385a0c338d7602fb21d898f9972b40dbe191a84e0ee4b9bfd658ca87e8cc8",
+      "supplement": [
+        "Sammlung9-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f73cdc370ed2d03456bd73b2a1a90d1d47177e146a17b2903331f8272d984360",
-  "results": "a14385a0c338d7602fb21d898f9972b40dbe191a84e0ee4b9bfd658ca87e8cc8",
+  "code": "02659da77a424ab18ea6a92fd31ba8e392c3bfecea147313f546d27964f71cfd",
+  "results": "21b385a473f49cb78b175668e70a50aebdebf6d08581e44232d91795991da517",
   "supplement": [
-    "Sammlung9-Linux.txt"
-  ]
+    "Festplatz-Linux.txt",
+    "Gartenfenster-Linux.txt",
+    "Sammlung10-Linux.txt"
+  ],
+  "parallel": {
+    "Festplatz-Linux.txt": {
+      "platform": "Linux",
+      "code": "d5acfaf88e437be7701b77871fce77a5ab711e542488eda7136da530d3f90556",
+      "results": "e2a8baafbe976ea73efb2e5ba2870c6e61321d0c1f63d401cf478c9192653b61"
+    },
+    "Gartenfenster-Linux.txt": {
+      "platform": "Linux",
+      "code": "26ac5a42e1f029d198dc268400275cbb8664b6650d73ecb934a8c7c5ef560ee0",
+      "results": "f42b7073c1c116ce601ee5544c33a93f3c3c5ca4dc3b7054b524217b473da736"
+    }
+  }
 }

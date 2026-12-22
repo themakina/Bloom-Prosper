@@ -925,13 +925,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string moisture=signs.Dry?"Wasserbedarf":signs.Soggy?"Staunässe":"Feuchte";  // ↳ Ohne Befund nur den Messwert nennen.
             T($"{moisture} {V.Game.Moisture(tile)} % · N {tile.Soil.N}  P {tile.Soil.P}  K {tile.Soil.K}",Left+waterLabel,342,Span-waterLabel,17,Ink);  // ↳ Beim Befund alle drei Nährstoffe erhalten.
             T(tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)],Left,377,tile.Crop==""?Span:220,17,Fade);  // ↳ Bei bepflanzten Beeten bleibt neben Güte oder Unkraut der Einstieg zur Blattansicht frei.
-            if(tile.Crop!="")Button(Left+226,359,121,37,"Blattbild",()=>{  // ↳ Die Feldbeobachtung funktioniert ohne Sprachmodell.
+            // Ruhiges Beetfenster (BP-105.05): Blattbild und Pflanzenbuch öffnen eigene Fenster und stehen deshalb als Verweise ohne Platte.
+            if(tile.Crop!="")LinkButton(Left+226,359,121,37,"Blattbild",()=>{  // ↳ Verweis zur Blattansicht am Standort, funktioniert ohne Sprachmodell.
                 if(V.By(b.Id)!=b||F.Find(b.Id)!=tile||tile.Crop==""){App.Tell("Wähle das bepflanzte Beet erneut.");return;}  // ↳ Verwendet nur die noch gültige Fläche.
                 OpenNature(b);climateTab=1;ShowLeafGuide(tile);  // ↳ Ermittelt auch bei einer freien Kontur den tatsächlichen Messpunkt.
-            },size:16,control:"Blattbild",advice:"Vergleiche Blattform, aktuelle Belastung und ältere Spuren auf diesem Beet.");  // ↳ Eine Sichtprüfung verbraucht keine Vorräte.
+            },size:16,control:"Blattbild",advice:"Vergleiche Blattform, aktuelle Belastung und ältere Spuren auf diesem Beet.");  // ↳ Eine Sichtprüfung verbraucht keine Vorräte, Pfeil ↗ zeigt den Weg hinüber.
             string source=b.Kind=="glass"?"Unter Glas   ·   kein direkter Regen":F.Weather=="rain"?"Durch Regen bewässert":$"Freiland   ·   Bodenreserve {tile.Soil.Moisture} %";  // ↳ Initialisiert source mit je nach b.Kind=="glass" entweder "Unter Glas ·… oder F.Weather=…
             if(tile.Crop!=""){  // ↳ Führt den Zweig aus, wenn tile.Crop!=""
-                Button(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Bietet „Pflanzenbuch“ als Aktion an
+                LinkButton(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Verweis ins Pflanzenbuch der Kultur, ohne Platte.
                 bool pollinated=bredBed&&signs.Cross;  // ↳ Kreuzungsschutz und Hinweis folgen derselben Mutterpflanze.
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){  // ↳ Führt den Zweig aus, wenn tile.Ready&&Valley.SeedCrop(tile.Crop)
                     if(tile.RemainingCrop>0)T(V.BloomState(tile),Left,487,Span,16,Green);  // ↳ Auch nach zwei Nächten ist nur die Resternte möglich.
@@ -970,8 +971,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(t.Fruit>0?$"{t.Fruit} {Valley.FruitOf(b.Cultivar).Plural} erntereif":t.Days<first?$"Jungbaum   ·   {t.Days} von {first} Tagen":"Ausgewachsen",Left,310,Span,21,Green,false,true);  // ↳ Ruft T auf
             T($"Wurzelwasser   {t.Moisture}/4 l    ·    "+(V.Pair(b)?$"Bestäubung +{variety?.Bonus??2}":"Kein Spender"),Left,345,Span,17,Ink);  // ↳ Ruft T auf
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);  // ↳ Ruft T auf
-            Button(Left,509,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);  // ↳ Bietet „Sorten im Hofatlas“ als Aktion an, endet vier Punkte über „Kamera zentrieren“
-            Button(Left+175,509,172,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Bietet „Krone & Standort“ als Aktion an, in derselben Zeile unter der Pflückfrist
+            // Hofatlas und Standort sind eigene Fenster: Verweise ohne Platte, Pflücken und Wurzelgabe bleiben die Handlungen (BP-105.05).
+            LinkButton(Left,509,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);  // ↳ Verweis in den Hofatlas zur Sorte des Baums, endet vier Punkte über „Kamera zentrieren“.
+            LinkButton(Left+175,509,172,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Verweis zu Krone und Standort des Baums, in derselben Zeile unter der Pflückfrist.
             Deed(b,"roots",Left,404,166,45);  // ↳ Ruft Deed auf
             Deed(b,"pick",Left+175,404,172,45,true,control:"Pflücken");  // ↳ Ruft Deed auf
             if(t.Fruit>0||t.BoughMemory!=0){  // ↳ Dieselben sechs Zweige wie am Baum, in der Reihenfolge der Fruchtansätze.
