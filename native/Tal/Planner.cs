@@ -302,13 +302,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(1516,127,38,32,"×",()=>{if(App.Panel=="retreat")CancelSeats();else App.Open("");},size:23);  // ↳ Auch das Schließkreuz erhält bei der Sitzplatzberatung den eigenen Bauplatz.
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);  // ↳ Ruft DrawLine auf
     }  // ↳ Ende von Side
+    internal string ZoneWarning{get;private set;}="";  // ↳ Zuletzt im Zonenfenster gezeigte Warnung zur Kohlpause, leer ohne Warnung (BP-040.04).
     void Zones(){  // ↳ Definiert die Aktion Zones
         var groups=S.Zones;  // ↳ Initialisiert groups mit S.Zones
         int idx=groups.FindIndex(g=>g.Id==App.GroupId);  // ↳ Initialisiert idx mit groups.FindIndex(g=>g.Id==App.GroupId)
         var group=idx<0?null:groups[idx];  // ↳ Initialisiert group mit je nach idx<0 entweder null oder groups[idx]
         bool saved=group!=null&&App.GroupIds.SetEquals(group.Beds)&&App.GroupCrop==group.Crop;  // ↳ Initialisiert saved mit group!=null&&App.GroupIds.SetEquals(group…
         var beds=App.GroupIds.Select(id=>F.Find(id)).OfType<Tile>().ToArray();  // ↳ Initialisiert beds mit ein Array aus App.GroupIds.Select(id=>F.Find(id))…
-        Side("Mehrfachauswahl    /    "+App.Shortcut("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",587);  // ↳ Ruft Side auf
+        // Kohl auf Beeten in laufender Kohlpause: Die Warnung steht schon vor dem Auftrag unter der Saatwahl (BP-040.04).
+        ZoneWarning=Valley.PauseWarning(V.PausedBeds(App.GroupIds,App.GroupCrop));  // ↳ Leer, solange keine Saat dieser Auswahl in eine Kohlpause fiele.
+        string[] warn=ZoneWarning==""?[]:[..Rows(ZoneWarning+".",Span,15)];  // ↳ Gemeinsamer Umbruch, lange Beetlisten laufen in weitere Zeilen. Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
+        int dy=warn.Length==0?0:warn.Length*20+4;  // ↳ Ohne Warnung bleibt das Fenster wie bisher, mit Warnung rücken Speichern und Aufträge je Zeile 20 Punkte tiefer.
+        Side("Mehrfachauswahl    /    "+App.Shortcut("zones"),idx<0?"Neue Zone":$"Zone {idx+1} von {groups.Count}",587+dy);  // ↳ Das Fenster wächst um die Warnung und endet weiter über der Werkzeugleiste.
         Button(Left,222,86,37,"Vorige",()=>App.SelectGroup(groups[(idx<=0?groups.Count:idx)-1]),  // ↳ Bietet „Vorige“ als Aktion an
             blocked:(groups.Count>0)?null:"Ziehe zuerst einen Rahmen um mindestens ein Beet.");  // ↳ Übergibt (groups.Count>0)?null:"Ziehe zuerst einen…
         Button(Left+94,222,94,37,"Nächste",()=>App.SelectGroup(groups[(idx+1)%groups.Count]),  // ↳ Bietet „Nächste“ als Aktion an
@@ -321,31 +326,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+52,339,Span-52,42,Valley.Content.Goods[App.GroupCrop].Name+" × "+V.FreeSeed(App.GroupCrop)+"  ·  "+Planting.For(Valley.Content.Goods[App.GroupCrop],App.Density).PitchCm+" cm"+"   ›",()=>{  // ↳ Ruft Button auf
             var crops=Main.CropsList;App.GroupCrop=crops[(Array.IndexOf(crops,App.GroupCrop)+1)%crops.Length];  // ↳ Initialisiert crops mit Main.CropsList
         });  // ↳ Ende von anonyme Funktion
-        Button(Left,397,Span,45,saved?"Auswahl gespeichert":"Zone speichern",()=>{  // ↳ Ruft Button auf
+        for(int i=0;i<warn.Length;i++)T(warn[i],Left,398+20*i,Span,15,Rust);  // ↳ Zeichnet die Warnung direkt unter der gewählten Saat.
+        Button(Left,397+dy,Span,45,saved?"Auswahl gespeichert":"Zone speichern",()=>{  // ↳ Speichert Auswahl und Saat, unter einer Warnung entsprechend tiefer.
             if(App.Act(V.Group(App.GroupIds,App.GroupId,App.GroupCrop)))App.SelectGroup(group??groups.Last());  // ↳ Ruft App.SelectGroup mit group??groups.Last() auf, falls App.Act(V.Group(App.GroupIds,App.GroupId…
         },  // ↳ Ende von anonyme Funktion
             blocked:(!saved&&beds.Length>0)?null:saved?"Die Auswahl ist bereits gespeichert.":"Markiere Beete für die Zone.",primary:true);  // ↳ Übergibt (!saved&&beds.Length>0)?null:saved?"Die…
         string[] tools=["sow","water","weed","feed","harvest"];  // ↳ Initialisiert tools mit ["sow","water","weed","feed","harvest"]
         for(int i=0;i<tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tools.Length
             string tool=tools[i];  // ↳ Initialisiert tool mit tools[i]
-            Button(Left+178*(i%2),460+i/2*47,168,41,Valley.Label(tool),()=>{  // ↳ Öffnet bei Gießaufträgen zuerst die Verbrauchsvorschau für die gespeicherte Zone.
+            Button(Left+178*(i%2),460+dy+i/2*47,168,41,Valley.Label(tool),()=>{  // ↳ Öffnet bei Gießaufträgen zuerst die Verbrauchsvorschau für die gespeicherte Zone.
                 if(tool=="water")OpenMorning(App.GroupIds,new(CareWater.Auffüllen,Weed:false,Keep:V.MorningSettings.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ Plant nur das Gießen unter Beachtung von Rücklage und Versuchsschutz.
                 else App.Act(V.GroupOrder(App.GroupId,tool,App.Density));  // ↳ Alle anderen Gruppenaufträge behalten ihren bisherigen Bedienweg.
             },  // ↳ Ende der Werkzeugwahl.
-                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.",control:tool=="water"?"Zone gießen":null);  // ↳ Übergibt (saved)?null:"Speichere die Beetgruppe vor…
+                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.",control:tool=="water"?"Zone gießen":null,  // ↳ Aufträge erst nach dem Speichern, Gießen behält seine Kennung.
+                advice:tool=="sow"&&ZoneWarning!=""?ZoneWarning+".":null);  // ↳ „Aussäen“ nennt beim Zeigen dieselben Beete mit Kohlpause.
         }  // ↳ Ende von Zählschleife
-        Button(Left+178,554,168,41,"Anzeigen",()=>{  // ↳ Bietet „Anzeigen“ als Aktion an
+        Button(Left+178,554+dy,168,41,"Anzeigen",()=>{  // ↳ Bietet „Anzeigen“ als Aktion an
             View.Focus(new((float)beds.Average(t=>t.X)+1,0,(float)beds.Average(t=>t.Y)+1),31);View.Pitch=.93f;  // ↳ Ruft View.Focus auf
         },  // ↳ Ende von anonyme Funktion
             blocked:(beds.Length>0)?null:"Die Gruppe enthält keine Beete.");  // ↳ Übergibt (beds.Length>0)?null:"Die Gruppe enthält…
         void Pick(bool dry){  // ↳ Definiert die lokale Funktion Pick
             App.GroupIds=S.Sites.Where(b=>b.Owner==0&&b.Grows&&F.Find(b.Id) is {} t&&(dry?t.Crop!=""&&!t.Ready&&!V.Game.Wet(t):t.Ready)).Select(b=>b.Id).ToHashSet();  // ↳ Setzt App.GroupIds auf S.Sites.Where(b=>b.Owner==0&&b.Grows&&F…
         }  // ↳ Ende von Pick
-        Button(Left,602,168,34,"Alle reifen",()=>Pick(false),size:15);  // ↳ Bietet „Alle reifen“ als Aktion an
-        Button(Left+178,602,168,34,"Alle trockenen",()=>Pick(true),size:15);  // ↳ Bietet „Alle trockenen“ als Aktion an
-        Button(Left,643,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),false,beds.Length>0,size:16,control:"Bereich pflegen",  // ↳ Bietet „Morgenrunde“ als Aktion an
+        Button(Left,602+dy,168,34,"Alle reifen",()=>Pick(false),size:15);  // ↳ Bietet „Alle reifen“ als Aktion an
+        Button(Left+178,602+dy,168,34,"Alle trockenen",()=>Pick(true),size:15);  // ↳ Bietet „Alle trockenen“ als Aktion an
+        Button(Left,643+dy,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),false,beds.Length>0,size:16,control:"Bereich pflegen",  // ↳ Bietet „Morgenrunde“ als Aktion an
             advice:beds.Length>0?"Nur markierte Beete prüfen. Die Zone muss nicht gespeichert sein.":"Markiere zuerst mindestens ein Beet.");  // ↳ Übergibt beds.Length>0?"Nur markierte Beete prüfen.…
-        Button(Left+178,643,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},  // ↳ Bietet „Gruppierung auflösen“ als Aktion an
+        Button(Left+178,643+dy,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},  // ↳ Bietet „Gruppierung auflösen“ als Aktion an
             blocked:(group!=null)?null:"Wähle eine gespeicherte Gruppe.");  // ↳ Übergibt (group!=null)?null:"Wähle eine…
     }  // ↳ Ende von Zones
     internal void SyncSeeds()=>seedPage=Math.Max(0,Array.IndexOf(Main.CropsList,App.Crop))/SeedRows;  // ↳ SyncSeeds liefert seedPage=Math.Max(0,Array.IndexOf(Main…

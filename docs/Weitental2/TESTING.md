@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kohlpause schon im Zonenfenster
+
+[Spielcode 44f174e18a9b](https://github.com/themakina/Bloom-Prosper/commit/44f174e18a9be6ee0a875fded920670e5918ef48f21d9cc41cdeb15060b571bc) · [Prüfstand b76294ea695e](https://github.com/themakina/Bloom-Prosper/commit/b76294ea695edce250816f66e8a6ce769903b5d9523cd91f653e990ce1adef74) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Zonenfenster-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Zonenfenster-Linux.txt 'Kohlpause im Zonenfenster: Die Mehrfachauswahl warnt schon vor dem Säen, wenn Kohl auf markierten Beeten in eine laufende Kohlpause fiele, Aussäen nennt die Beete beim Zeigen, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt von BP-040.04: Das Zonenwerkzeug warnte erst in der Meldung nach dem Säen-Auftrag.
+
+- **Zonenfenster.** `OK KOHLPAUSE IM SPIEL` öffnet nach Romanesco auf Beet 184 die **Mehrfachauswahl** und markiert dieses Beet und das Ausweichbeet 185. Mit **Radieschen** steht keine Warnung im Fenster. Mit **Brokkoli** steht unter der Saatwahl „Kohlpause auf Beet 184, dort eine Gütestufe weniger.“, **Zone speichern** und die Aufträge rücken darunter. Nach dem Speichern nennt **Aussäen** beim Zeigen dieselbe Warnung. **Gruppierung auflösen** entfernt die Probezone wieder. Trefferflächen und Bedienregeln bleiben ohne Befund.
+- **Kern.** `OK KOHLPAUSE IN DER ZONE` prüft `Valley.PausedBeds` vor dem Auftrag: genannt wird nur das Beet mit Pause, Salat und das Beet ohne Pause bleiben ohne Warnung. Nach der Saat sind beide Beete besät und fallen aus der Warnung. Die Meldung nach dem Auftrag nutzt denselben Wortlaut aus `Valley.PauseWarning`.
+- **Gegenproben.** Liefert `PausedBeds` keine Beete, scheitern die Kernprobe an „Warnung vor dem Auftrag“ und die Spielprobe an „Warnung im Zonenfenster“. Steht die Warnung im Fenster, ohne dass die Schaltflächen nach unten rücken, scheitert die Spielprobe an „Speichern bei 397 und 397“.
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1343 OK-Zeilen. Gegenüber Gartenfenster-Linux sind dieselben Prüfzeilen vorhanden. Erweitert sind die beiden Proben zur Kohlpause, die Schaltflächenprobe zählt eine Fensteransicht mit Meldung mehr (die neue Prüfung im Zonenfenster), sonst weichen nur gemessene Zeiten und Werte ab.
+
 ## Streifzug ins Umland mit Talwald und Talbach
 
 [Spielcode 2a19d30fe773](https://github.com/themakina/Bloom-Prosper/commit/2a19d30fe77371d569c621a3e4bd247f040ddc6d62bc3f8d5229dcbc95712550) · [Prüfstand 9dfc1355a035](https://github.com/themakina/Bloom-Prosper/commit/9dfc1355a0350043a4c366b932cc845991fa7de5cbca32282d91f30987432423) · [Vollständiger Prüflauf unter Linux](Tests31/Umland-Linux.txt)
