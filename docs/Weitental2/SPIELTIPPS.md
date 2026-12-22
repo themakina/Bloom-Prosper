@@ -1926,7 +1926,7 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 ### Aus den Augen deiner Figur
 
-> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Läufst du schräg gegen einen Zaun, eine Hecke oder ein Beet, geht sie daran entlang. Gerade dagegen bleibt sie stehen und nimmt keinen Umweg. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
 
 **Klicken am Fadenkreuz** · Ein Rechtsklick öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Bildmitte. Ein Linksklick zeigt seine Karte oder schickt deine Bäuerin zu der Stelle am Boden, auf die du schaust. Solange ein Fenster oder Menü offen ist, siehst du den Mauszeiger wie gewohnt. Halte **Alt**, um ihn auch sonst zu sehen.
 

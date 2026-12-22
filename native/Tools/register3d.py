@@ -1578,6 +1578,11 @@ LOG.update(Egohaende="Egomaus-Linux")  # ↳ Gleicher Lauf wie der Mausblick.
 PROBE_TYPES.update(Egohaende="Spiel")  # ↳ Reine Darstellung und Blickführung im Client.
 EVIDENCE.update(Egohaende="Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-100.06: Gleiten an Kanten beim Gehen in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+LOG.update(Egogleiten="Egogleiten-Linux")  # ↳ Protokoll des Laufs mit dem Gleiten.
+PROBE_TYPES.update(Egogleiten="Spiel")  # ↳ Schrittwahl im Client, der Gehbefehl des Kerns bleibt unverändert.
+EVIDENCE.update(Egogleiten="Gleiten schräg gegen eine dünne Kante in beide Richtungen, Halt gerade und flach dagegen ohne Umweg, schräger Schritt weg von der Kante und Anhalten beim Loslassen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
