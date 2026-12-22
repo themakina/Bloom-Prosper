@@ -6,8 +6,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Kohlpause.
 {  // ↳ Beginn von Main
     // Kohlpause im Spiel (BP-040.04, BP-040.05). Geprüft werden das Beetfenster eines geräumten Romanesco-Beets mit Brokkoli
     // als gewählter Saat, der Hinweis mit Resttagen und Ausweichbeet ungekürzt auf der Seitenkarte, das Vergleichsbeet
-    // ohne Hinweis, die Hinweise für Ölrettich und Phacelia, die Warnung im Zonenfenster vor dem Auftrag, die Aussaat in der Pause, die Ursachen-Seite mit dem Abzug,
-    // das Laden und die Regeln für Bedienelemente. Das Ansehen der Beetfenster ändert den Spielstand nicht.
+    // ohne Hinweis, die Hinweise für Ölrettich und Phacelia, die Warnung im Zonenfenster vor dem Auftrag, die Warnung im
+    // Saatplan vor der Freigabe, die Aussaat in der Pause, die Ursachen-Seite mit dem Abzug, das Laden und die Regeln für
+    // Bedienelemente. Das Ansehen der Beetfenster ändert den Spielstand nicht.
     IEnumerable<int> RotationChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Kohlpause";  // ↳ Benennt Fehlermeldungen dieser Probe.
         var start=Valley.Create(263);start.F.Options.Length=7;start.F.Money=500;  // ↳ Kurze Jahreszeiten und genug Geld für Saat.
@@ -80,6 +81,24 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Kohlpause.
         Must(V.S.Zones.Count==0&&Ui.ZoneWarning=="",$"Zone aufgelöst · {V.S.Zones.Count} · {Ui.ZoneWarning}");  // ↳ Ohne Auswahl keine Warnung.
         Open("");yield return 0;  // ↳ Schließt das Zonenfenster.
 
+        // Saatplan des Beets in der Pause: Brokkoli nennt die Kohlpause vor der Freigabe, Radieschen nicht (BP-040.04).
+        Crop="radish";Must(V.RememberSowing(a.Id,"radish",0).Ok,"Saatplan Radieschen");  // ↳ Gemerkter Saatplan ohne Kohl.
+        SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;yield return 0;  // ↳ Normaler Weg zum gemerkten Beet.
+        var still=Ui.Faces.First(f=>f.Id=="Aussaat freigeben").Bounds;  // ↳ Lage der Freigabe ohne Warnung.
+        Must(Ui.PlanningSeed&&Ui.SeedPauseWarning==""&&!Ui.TipFor("Aussaat freigeben").Contains("Kohlpause",StringComparison.Ordinal),"Saatplan Radieschen ohne Warnung");  // ↳ Radieschen zählen nicht als Kohl.
+        Open("");yield return 0;  // ↳ Schließt den Saatplan.
+        Crop="broccoli";Do(V.Buy("broccoli"));Must(V.RememberSowing(a.Id,"broccoli",0).Ok,"Saatplan Brokkoli");  // ↳ Saat liegt bereit, derselbe Bereich mit Kohl ersetzt den Merkzettel.
+        SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;yield return 0;  // ↳ Öffnet den Saatplan erneut.
+        string sowing=$"Kohlpause noch {Game.PauseDays(V.Game.CabbageYear)}, Brokkoli verliert eine Gütestufe  ·  Beet {free.Id} ohne Pause";  // ↳ Restdauer, Folge und Ausweichbeet.
+        var lower=Ui.Faces.First(f=>f.Id=="Aussaat freigeben").Bounds;  // ↳ Lage der Freigabe unter der Warnung.
+        Must(Ui.PlanningSeed&&Ui.SeedPauseWarning==sowing&&V.SowingPause(V.Diary.Sowing!)==sowing&&!Ui.Locked("Aussaat freigeben")&&  // ↳ Fenster und Kern nennen dieselbe Warnung, die Freigabe bleibt möglich.
+            Ui.TipFor("Aussaat freigeben").StartsWith(sowing+". ",StringComparison.Ordinal)&&lower.Position.Y>still.Position.Y+15,  // ↳ Hinweis an der Freigabe, die Taste rückt darunter.
+            $"Warnung im Saatplan · {Ui.SeedPauseWarning} · Freigabe bei {still.Position.Y:0} und {lower.Position.Y:0} · {Ui.TipFor("Aussaat freigeben")}");  // ↳ Nennt Text, Lage und Hinweis im Fehlerfall.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Die tiefer gerückten Schaltflächen überlagern nichts.
+        Hit("Saatplan verwerfen");yield return 0;yield return 0;  // ↳ Entfernt den Merkzettel über das Fenster.
+        Must(V.Diary.Sowing==null,"Saatplan verworfen");  // ↳ Kein Saatplan bleibt zurück.
+        Open("");SwitchTool("look");yield return 0;  // ↳ Zurück zur neutralen Hofansicht.
+
         // Brokkoli trotz Warnung: Die Ursachen-Seite nennt die Kohlpause mit ihrem Abzug.
         Crop="broccoli";Do(V.Buy("broccoli"));Do(V.Order("sow",roman,"broccoli"));a=Bed(roman);  // ↳ Aussaat in der Pause.
         Must(a.CabbagePause==V.Game.CabbageYear&&V.Game.CabbagePenalty(a)==1,"Aussaat in der Pause");  // ↳ Noch am Erntetag gesät.
@@ -96,6 +115,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Kohlpause.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK KOHLPAUSE IM SPIEL · Beetfenster nach Romanesco nennt für Brokkoli {Game.PauseDays(V.Game.CabbageYear)} und Beet {free.Id} ohne Pause, ungekürzt · "+  // ↳ Meldet das Ergebnis.
             $"Ausweichbeet ohne Hinweis · Ölrettich beginnt die Pause neu, Phacelia lässt sie laufen · Zonenfenster warnt vor dem Auftrag nur für Beet {a.Id}, auch beim Zeigen auf Aussäen · "+  // ↳ Hinweise im Beet- und Zonenfenster.
+            $"Saatplan nennt für Brokkoli die Kohlpause vor der Freigabe, Radieschen ohne Warnung · "+  // ↳ Warnung im Saatplan.
             $"Ursachen-Seite mit Kohlpause und Abzug wie im Kern · "+  // ↳ Hinweise und Ursache.
             $"Ansehen ohne Änderung, Laden mit Pause · {regions} Bedienbereiche geprüft");  // ↳ Spielstand und Bedienregeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof für die nächste Probe.

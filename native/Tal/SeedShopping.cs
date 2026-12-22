@@ -208,11 +208,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(seedOutlet!=OutletPage.Closed){SeedOutletPanel(plan);return;}  // ↳ Die Aktionen des verdeckten Saatplans bleiben unerreichbar.
         var review=V.ReviewSowing();  // ↳ Liest auch während einer Abholung die aktuelle Restmenge.
         var name=Valley.Content.Goods[plan.Crop].Name;  // ↳ Nutzt den Anzeigenamen aus dem gemeinsamen Katalog.
-        Side("Saatplan",$"Bereich {plan.Site}",608);  // ↳ Unterscheidet auch gleich große Teile eines Beets.
+        // Kohl in laufender Kohlpause: Die Warnung steht vor der Freigabe über den Bodenzeilen (BP-040.04).
+        SeedPauseWarning=V.SowingPause(plan);  // ↳ Leer ohne Kohl in der Pause oder nach einer Änderung der Fläche.
+        string[] pause=SeedPauseWarning==""?[]:[..Rows(SeedPauseWarning+".",Span,15)];  // ↳ Eigene Kopie, weil Rows seinen Puffer beim nächsten Aufruf neu füllt.
+        int dy=pause.Length==0?0:pause.Length*20+6;  // ↳ Platz für die Warnung. Ohne sie bleibt das Fenster wie bisher.
+        Side("Saatplan",$"Bereich {plan.Site}",608+dy);  // ↳ Unterscheidet auch gleich große Teile eines Beets und wächst mit der Warnung.
         T(name,Left,235,Span,20,Green,false,true);  // ↳ Hält die Kultur auch nach einer zwischenzeitlichen Belegung sichtbar.
         var pattern=Planting.For(Valley.Content.Goods[plan.Crop],plan.Density);  // ↳ Bewahrt die gemerkte Pflanzdichte auch bei einem gesperrten Ziel.
         string spacing=plan.Density==-2?"Einzelpflanze":$"{pattern.PitchCm} × {pattern.RowCm} cm";  // ↳ Einzelsaat belegt nur einen Platz je Grundmuster.
-        void Pickup()=>Button(Left,507,Span,40,"Transport und Ausgabe",()=>SeedPickup(plan.Crop));  // ↳ Zeigt den vorhandenen Beleg ohne Bestellung oder Fahrt.
+        void Pickup()=>Button(Left,507+dy,Span,40,"Transport und Ausgabe",()=>SeedPickup(plan.Crop));  // ↳ Zeigt den vorhandenen Beleg ohne Bestellung oder Fahrt.
         if(review.Demand is {} d&&V.By(plan.Site) is {} b){  // ↳ Nur eine freie, unveränderte Fläche hat einen belastbaren Bedarf.
             T($"{F.Find(plan.Site)!.SquareMetres:0.##} m²   ·   {spacing}   ·   {d.Required} × Saat",Left,269,Span,17,Ink);  // ↳ Nennt die gerundete Menge der gewählten Teilfläche.
             T($"{d.Free} frei   ·   {d.Ordered} bezahlt, noch offen",Left,306,Span,16,Ink);  // ↳ Bereits entladene Ware zählt nur noch zum freien Vorrat.
@@ -221,12 +225,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(b.Form is {} shape)MarkForm(shape,Mint,.36f,3,b.Raised);  // ↳ Kennzeichnet die konkrete Fläche bei einem geteilten Beet.
             if(d.Target.Length>0)T($"Saatliste {Euro.Show(d.Price)}   ·   Budget {Euro.Show(F.Money)}",Left,400,Span,16,d.Price>F.Money?Rust:Ink);  // ↳ Prüft die aktuellen Preise und den Kassenstand.
             if(V.PendingPurchase!=null)Pickup();  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
-            else if(d.Missing>0&&d.Uncovered<d.Missing)Button(Left,507,Span,40,"Einkaufsliste prüfen",()=>{  // ↳ Öffnet nur für zusätzlich verfügbare Mengen eine Liste.
+            else if(d.Missing>0&&d.Uncovered<d.Missing)Button(Left,507+dy,Span,40,"Einkaufsliste prüfen",()=>{  // ↳ Öffnet nur für zusätzlich verfügbare Mengen eine Liste.
                 if(V.Diary.Sowing==plan&&V.ReviewSowing().Demand is {} now&&now.Uncovered<now.Missing&&V.PendingPurchase==null)SeedBasket(plan.Crop,now);  // ↳ Berücksichtigt Änderungen seit der Anzeige.
                 else App.Tell("Der Bedarf hat sich geändert. Prüfe den Saatplan.");  // ↳ Verhindert einen veralteten Mengenvorschlag.
             },control:"Saatliste prüfen");  // ↳ Noch kein Einkauf.
-            else if(d.Basket>0)Button(Left,507,Span,40,"Wagen an der Kasse prüfen",()=>Launch("checkout"));  // ↳ Bietet den bestehenden Wagen an.
-            else if(review.Preordered>0||d.Uncovered>0)Button(Left,507,Span,40,review.Preordered>0?"Vorbestellungen prüfen":"Lieferplan prüfen",()=>SeedSupply(plan.Crop));  // ↳ Direkt zum offenen Auftrag oder zu den Lieferanten der gemerkten Kultur.
+            else if(d.Basket>0)Button(Left,507+dy,Span,40,"Wagen an der Kasse prüfen",()=>Launch("checkout"));  // ↳ Bietet den bestehenden Wagen an.
+            else if(review.Preordered>0||d.Uncovered>0)Button(Left,507+dy,Span,40,review.Preordered>0?"Vorbestellungen prüfen":"Lieferplan prüfen",()=>SeedSupply(plan.Crop));  // ↳ Direkt zum offenen Auftrag oder zu den Lieferanten der gemerkten Kultur.
         }else{  // ↳ Der Sperrgrund betrifft die Fläche, bereits bezahlte Saat darf weiter abgeholt werden.
             int ordered=V.OrderedSeed(plan.Crop);  // ↳ Prüft die offene Lieferung genau dieser Kultur.
             T($"Gemerkte Pflanzung   ·   {spacing}",Left,269,Span,17,Ink);  // ↳ Zeigt das bisherige Muster ohne fiktiven Flächenbedarf.
@@ -238,16 +242,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(ordered>0)Pickup();  // ↳ Keine fremde Restlieferung als offene Saat anzeigen.
         }  // ↳ Ende der Bedarfsvorschau.
         var soil=review.Block==""?V.SowingSoil(plan):null;  // ↳ Bodenwärme in Saattiefe nur für eine freie, gültige Fläche (BP-103.15).
-        if(soil!=null)SoilLines(plan,soil);  // ↳ Messung, Tagesmittel und Warnung ersetzen den allgemeinen Hinweis.
-        else Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
-        Button(Left,560,Span,42,"Aussaat freigeben",()=>{  // ↳ Trennt die eigentliche Freigabe von der Rückkehr zur Fläche.
+        for(int i=0;i<pause.Length;i++)T(pause[i],Left,434+20*i,Span,15,Rust);  // ↳ Kohlpause in Rostrot über den Bodenzeilen.
+        if(soil!=null)SoilLines(plan,soil,dy);  // ↳ Messung, Tagesmittel und Warnung ersetzen den allgemeinen Hinweis, unter der Kohlpause.
+        else Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434+dy,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
+        string release=soil?.Cold==true?"Der Boden ist zu kalt, die Saat bekäme Kälte. Die Freigabe bleibt möglich.":"Erst die Freigabe beauftragt die Aussaat.";  // ↳ Hinweis zur Bodenwärme wie bisher.
+        Button(Left,560+dy,Span,42,"Aussaat freigeben",()=>{  // ↳ Trennt die eigentliche Freigabe von der Rückkehr zur Fläche.
             if(App.Act(V.FinishSeedDraft(plan,true)))App.Open("");  // ↳ Schließt erst nach erfolgreicher Planung.
         },primary:true,blocked:review.Block==""?null:review.Block,control:"Aussaat freigeben",  // ↳ Dieselbe Sperre gilt für Tastatur und Maus.
-            advice:soil?.Cold==true?"Der Boden ist zu kalt, die Saat bekäme Kälte. Die Freigabe bleibt möglich.":"Erst die Freigabe beauftragt die Aussaat.");  // ↳ Warnt, ohne die Entscheidung abzunehmen.
-        Button(Left,614,168,38,"Zur Saatwahl",()=>BackFromSeedDemand(),size:16);  // ↳ Erhält den bisherigen direkten Rückweg.
-        Button(Left+177,614,170,38,"Absatz prüfen",()=>{seedOutlet=OutletPage.Overview;pickupIndex=0;},  // ↳ Der konkrete Saatplan liefert Kultur, Beet und Dichte.
+            advice:SeedPauseWarning==""?release:SeedPauseWarning+". "+release);  // ↳ Nennt beim Zeigen zuerst die Kohlpause und warnt, ohne die Entscheidung abzunehmen.
+        Button(Left,614+dy,168,38,"Zur Saatwahl",()=>BackFromSeedDemand(),size:16);  // ↳ Erhält den bisherigen direkten Rückweg.
+        Button(Left+177,614+dy,170,38,"Absatz prüfen",()=>{seedOutlet=OutletPage.Overview;pickupIndex=0;},  // ↳ Der konkrete Saatplan liefert Kultur, Beet und Dichte.
             blocked:review.Demand==null?"Wähle zuerst ein freies Beet.":null,size:16,advice:"Erste Ernte, freie Lagerplätze und Abholungen prüfen. Es wird nichts reserviert.");  // ↳ Fehlende Saat sperrt die Vorschau nicht.
-        Button(Left,664,Span,38,"Saatplan verwerfen",()=>{  // ↳ Entfernt nur den Merkzettel.
+        Button(Left,664+dy,Span,38,"Saatplan verwerfen",()=>{  // ↳ Entfernt nur den Merkzettel.
             if(App.Act(V.FinishSeedDraft(plan,false))){planningSeed=false;seedArea=0;}  // ↳ Warenkorb, Vorräte und bezahlte Lieferungen bleiben erhalten.
         },advice:"Deine Einkäufe und Bestellungen bleiben erhalten.");  // ↳ Erläutert die begrenzte Wirkung.
         if(refocusSeed){  // ↳ Legt den Fokus erst nach dem Aufbau der gültigen Bedienflächen fest.
@@ -255,15 +261,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der einmaligen Rückkehrmarkierung.
     }  // ↳ Ende der flächenbezogenen Saatplanung.
     internal SowingSoil? DisplayedSoil {get;private set;}  // ↳ Die Bedienprobe liest die tatsächlich gezeichneten Zeilen.
+    internal string SeedPauseWarning{get;private set;}="";  // ↳ Zuletzt im Saatplan gezeigte Warnung zur Kohlpause, leer ohne Warnung (BP-040.04).
     // BP-103.15: Drei Zeilen zur Bodenwärme in Saattiefe und daneben der Handgriff aus dem Weltmenü. Die Texte stammen aus
     // dem Kern, Verfügbarkeit, Sperrgrund und Dauer aus demselben Eintrag wie beim Rechtsklick aufs Beet.
-    void SoilLines(SeedDraft plan,SowingSoil soil){  // ↳ Zeichnet Messung, Tagesmittel und Warnung.
+    void SoilLines(SeedDraft plan,SowingSoil soil,int dy=0){  // ↳ Zeichnet Messung, Tagesmittel und Warnung, um dy tiefer unter einer Kohlpause.
         if(App.Testing)DisplayedSoil=soil;  // ↳ Hält fest, was gezeichnet wurde.
         bool measure=soil.Verdict is not (SoilVerdict.Sheltered or SoilVerdict.Hardy)&&(SeedDepth.Of(App.Crop) is not {} chosen||chosen.Crop==plan.Crop);  // ↳ Nur für Wärmekeimer im Freiland und in der Tiefe der geplanten Kultur.
-        T(soil.Headline,Left,434,measure?Span-SoilButton-8:Span,16,Ink);  // ↳ Tiefe, Uhrzeit und Messwert oder die Keimgrenze.
-        T(soil.Facts,Left,461,Span,15,Ink);  // ↳ Tagesmittel und Oberfläche am Nachmittag neben dem Messwert.
-        T(soil.Advice,Left,484,Span,15,soil.Cold?Rust:soil.Verdict==SoilVerdict.Warm?Green:Ink);  // ↳ Warnung, Freigabe oder der nächste Schritt.
-        if(measure&&V.By(plan.Site) is {} site)Deed(site,"soil_probe",Left+Span-SoilButton,417,SoilButton,32,false,15,control:"Bodentemperatur messen",label:"Messen");  // ↳ Derselbe Handgriff wie im Weltmenü.
+        T(soil.Headline,Left,434+dy,measure?Span-SoilButton-8:Span,16,Ink);  // ↳ Tiefe, Uhrzeit und Messwert oder die Keimgrenze.
+        T(soil.Facts,Left,461+dy,Span,15,Ink);  // ↳ Tagesmittel und Oberfläche am Nachmittag neben dem Messwert.
+        T(soil.Advice,Left,484+dy,Span,15,soil.Cold?Rust:soil.Verdict==SoilVerdict.Warm?Green:Ink);  // ↳ Warnung, Freigabe oder der nächste Schritt.
+        if(measure&&V.By(plan.Site) is {} site)Deed(site,"soil_probe",Left+Span-SoilButton,417+dy,SoilButton,32,false,15,control:"Bodentemperatur messen",label:"Messen");  // ↳ Derselbe Handgriff wie im Weltmenü.
     }  // ↳ Ende der Bodenzeilen.
     const float SoilButton=96;  // ↳ Breite der Messtaste neben der ersten Bodenzeile.
     void SeedDemandPanel(){  // ↳ Definiert die Aktion SeedDemandPanel
