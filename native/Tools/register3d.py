@@ -434,10 +434,10 @@ LOG.update(Hofblickhandel="Hofblick-Linux", Hofblickverkauf="Hofblick-Linux")  #
 PROBE_TYPES.update(Hofblickhandel="Kern", Hofblickverkauf="Spiel")  # ↳ Die Preisbindung wird im Kern und der Terminhinweis im Handelsfenster geprüft.
 EVIDENCE.update(Hofblickhandel="Preisbindung über Mitternacht bei gleichzeitiger Vertragsabholung derselben Ware", Hofblickverkauf="Markt und Hofstand, Voll- und Teilabholung, erneute Prüfung von Kürzung und Vertragslücke")  # ↳ Die Vorschau bucht keinen Verkauf.
 
-LOG.update(Hofblicksaat="Hofblick-Linux", Hofblicksaatspiel="Hofblick-Linux")  # ↳ Der gesicherte Hofblick-Lauf enthält die Saatreifeprobe.
+LOG.update(Hofblicksaat="Hofblick-Linux", Hofblicksaatspiel="Kreuzungsrang-Vlies-Linux")  # ↳ Die Kernprobe bleibt im Hofblick-Lauf, die Clientprobe gießt seit Kreuzungsrang-Vlies zuerst den Spender.
 PROBE_TYPES.update(Hofblicksaat="Kern", Hofblicksaatspiel="Spiel")  # ↳ Die Zielauswahl im Kern und die Tastatureingaben im Spiel sind getrennte Nachweise.
 EVIDENCE.update(Hofblicksaat="Bestäubte Erbse nach Laden mit einer Restnacht, freier Saatwahl ohne Buchung, vollem Saatlager und vorgemerktem Auftrag")  # ↳ Der Ladevergleich gilt für die reife Mutter und den Auftrag.
-EVIDENCE.update(Hofblicksaatspiel="SeedHintKeys prüft bei 120 % Schrift den Hofhinweis, eine überholte Wahl, die Lagersperre ohne Schlafpfeil und den Weg mit F6, Tab und Eingabe zum Mutterbeet ohne Auftrag")  # ↳ Das Öffnen der Beetansicht löst keine Saatgewinnung aus.
+EVIDENCE.update(Hofblicksaatspiel="SeedHintKeys prüft bei 120 % Schrift, dass der trockene nachwachsende Spender der Saatreife vorgeht, dann den Hofhinweis, eine überholte Wahl, die Lagersperre ohne Schlafpfeil und den Weg mit F6, Tab und Eingabe zum Mutterbeet ohne Auftrag")  # ↳ Das Öffnen der Beetansicht löst keine Saatgewinnung aus.
 
 LOG.update(Hofblickschicht="Hofblick-Linux")  # ↳ Die Prüfung nutzt den gesicherten Hofblick-Lauf.
 PROBE_TYPES.update(Hofblickschicht="Kern")  # ↳ Die Zuteilung läuft über reguläre Befehle im Spielkern.
@@ -1528,6 +1528,12 @@ EVIDENCE.update(Saatrampe="Fünfter Posten nach Teilabholung und Laden, geänder
 LOG.update(Glasbelegungkern="Glasbelegung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Glasbelegungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Glasbelegungkern="Personalpflege sperrt Einbau und Bedienung von Dachfenster und Schattierung am selben Gewächshaus. Gegenrichtung, Abbruch und Laden prüfen die eindeutige Belegung.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Kreuzungsrangkern="Kreuzungsrang-Vlies-Linux")  # ↳ Bindet die Rangfolgeprobe an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Kreuzungsrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kreuzungsrangkern="Verderb, Gießen und Stall gehen dem Warten auf die Kreuzung vor, die Saatreife folgt nach dem Gießen. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Froststrengkern="Kreuzungsrang-Vlies-Linux")  # ↳ Bindet die strenge Frostnacht an den Lauf mit der Korrektur.
+PROBE_TYPES.update(Froststrengkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Froststrengkern="Bei −6 °C sind vier Beete gefährdet, Vlies rettet eines. Vorschlag und Selbstmodus legen 3 € Vlies statt 12 €, nach Laden gleich.")  # ↳ Beschreibt die belegte Wirkung.
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

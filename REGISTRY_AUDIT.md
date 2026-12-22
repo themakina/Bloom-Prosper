@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11966 |
+| Roslyn-Einträge | 4231 | 11968 |
 | Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 954, neu 7867, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 954, neu 7869, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies](https://github.com/themakina/Bloom-Prosper/blob/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3/docs/Weitental2/Tests31/Kreuzungsrang-Vlies-Linux.txt) · [Spielcode b0c90c571fae](https://github.com/themakina/Bloom-Prosper/commit/b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362). „Heute am Hof“ nennt Verderb, Gießen, Stall und Unkraut vor dem Warten auf eine Kreuzung, vor dem ersten Verkauf wartet sie nur hinter trockenen Beeten. Die Frostregel legt Vlies nur über Beete, die es rettet, bei −6 °C für 3 € statt 12 €. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - **Freigabe 1.6.0.0** · [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a/docs/Weitental2/Tests31/Freigabe-1.6-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50696667052). Der Freigabelauf belegt den Stand nach der Sammellandung mit der Versionsnummer 1.6.0.0 mit 1202 Erfolgsmeldungen. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
 
 - [Kohlpause nach Kreuzblütlern](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Romanesco und Brokkoli auf demselben Beet mit Hinweis, Ausweichbeet, Güteabzug und Ursache, Ölrettich und Phacelia zwischen zwei Kohlkulturen, Entfernen, Radieschen, Pausenende, fünf falsche Spielstände und das Beetfenster im Spiel. Windows und persönliche Abnahme offen.

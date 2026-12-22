@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies
+
+[Spielcode b0c90c571fae](https://github.com/themakina/Bloom-Prosper/commit/b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362) · [Prüfstand 82fd07c15a24](https://github.com/themakina/Bloom-Prosper/commit/82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3) · [Vollständiger Prüflauf unter Linux](Tests31/Kreuzungsrang-Vlies-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kreuzungsrang-Vlies-Linux.txt 'Heute am Hof nennt Verderb, Gießen, Stall und Unkraut vor dem Warten auf die Kreuzung, vor dem ersten Verkauf wartet die Kreuzung hinter trockenen Beeten, die Frostregel legt Vlies nur über Beete, die es rettet, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Zwei Befunde der [Codeprüfung vom 20.12.](../../TECHNICAL_DEBT.md#welche-befunde-aus-der-codeprüfung-vom-2012-sind-noch-offen) sind behoben. Jede Kernprobe schlägt ohne ihre Korrektur fehl.
+
+- **Kreuzung wartet hinter dringender Arbeit (BP-136.10, BP-136.08).** `Tal.Tests --breeding` meldet `OK KREUZUNG WARTET`. Ware, die heute Nacht verdirbt, und ein trockenes Beet gehen dem Stehenlassen vor. Die Saatreife folgt nach dem Gießen, ohne dringende Arbeit nennt die Zeile die Kreuzung. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten. Die Clientprobe `--tal-zucht` (`OK SAATREIFE 3D`) gießt dafür den nachwachsenden Spender, bevor sie die Saatreife erwartet.
+- **Frostregel legt Vlies nur, wo es rettet (BP-079.01, BP-042.06).** `Tal.Tests --regeln` meldet `OK FROSTREGEL STRENG`. Bei −6 °C sind vier Beete gefährdet, Vlies rettet eines. Vorschlag und Selbstmodus legen Vlies für 3 € statt für 12 €, nach dem Laden gleich. Die bisherige Frostprobe der Betriebsregeln zählt den Bedarf ebenso.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Freigabelauf für 1.6.0.0
 
 [Spielcode 5f209d7c4417](https://github.com/themakina/Bloom-Prosper/commit/5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df) · [Prüfstand 00c184c3374a](https://github.com/themakina/Bloom-Prosper/commit/00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a) · [Vollständiger Prüflauf unter Linux](Tests31/Freigabe-1.6-Linux.txt) · [Windows-Paket](#veröffentlichte-windows-version)

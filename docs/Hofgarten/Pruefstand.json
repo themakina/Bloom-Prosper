@@ -1864,12 +1864,20 @@
       "supplement": [
         "Sammlung1-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df",
+      "results": "00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a",
+      "supplement": [
+        "Freigabe-1.6-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5f209d7c4417b939d076a8110c1f0787097698f76157f2a031bf46f6ef8535df",
-  "results": "00c184c3374a51289ddf8a90cb21f76fb620b279cf03950978ea395d4575ac7a",
+  "code": "b0c90c571faeea89fd6dc5b2c0a1f6b34cff80ff3297b80e1f94007135e96362",
+  "results": "82fd07c15a24eb1e010c72e8e94242ee16019b7db43d039555d8249a9f9211e3",
   "supplement": [
-    "Freigabe-1.6-Linux.txt"
+    "Kreuzungsrang-Vlies-Linux.txt"
   ]
 }

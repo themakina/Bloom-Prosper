@@ -1269,3 +1269,5 @@ abholnacht3d183|Tal/FarmReviewWindow.cs|Tal/FreightChecks.cs|Abholnachtspiel|OK 
 vasengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Vasengriffspiel|OK VASENGRIFF 3D ·|VasePlaceChecks
 saatrampe183|Tal/SeedShopping.cs|Tal/HallChecks.cs|Saatrampe|OK SAATRAMPE 3D ·|SeedDockChecks
 glasbelegung183|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glasbelegungkern|OK GLASBELEGUNG ·|Occupancy
+kreuzungwartet|TalCore/FarmDay.cs|TalTests/BreedingTests.cs|Kreuzungsrangkern|OK KREUZUNG WARTET ·|CrossUrgency
+froststreng|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Froststrengkern|OK FROSTREGEL STRENG ·|SevereFrost
