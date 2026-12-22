@@ -552,6 +552,28 @@
           "key": "coop"
         },
         {
+          "id": "bau.hive",
+          "name": "Bienenstand",
+          "section": "Planbar",
+          "links": [],
+          "source": "spiel",
+          "description": "Eine Magazinbeute auf einem Bock für ein Bienenvolk. Das Volk kaufst du separat. Grundpreis 58,00 €",
+          "category": "bau",
+          "visual": "WorldView · hive",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "hive"
+        },
+        {
           "id": "bau.kitchen",
           "name": "Einkochküche",
           "section": "Planbar",
@@ -1511,6 +1533,7 @@
             "ware.berry",
             "ware.jam",
             "ware.egg",
+            "ware.honig",
             "ware.basil",
             "ware.chive",
             "ware.lambslettuce",
@@ -1628,6 +1651,9 @@
             "ware.broth",
             "ware.aspic",
             "ware.meadow",
+            "ware.honig",
+            "ware.wachs",
+            "ware.kerze",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -11611,14 +11637,19 @@
           "source": "spiel",
           "description": "Wachs und Docht pro Stück bereitstellen. Rückstände im Materialbestand behalten.",
           "category": "rezept",
-          "visual": "",
+          "visual": "Apiary · bee_candle",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/ApiaryTests.cs · Kerzen ziehen",
+          "playable": true,
           "key": "kerze"
         },
         {
@@ -17935,14 +17966,19 @@
           "source": "spiel",
           "description": "Völker am Blütenangebot ausrichten. Tracht und Vorräte gemeinsam betrachten.",
           "category": "tier",
-          "visual": "",
+          "visual": "Apiary · hive",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/ApiaryTests.cs · Bienenvolk",
+          "playable": true,
           "key": "biene"
         },
         {
@@ -18050,19 +18086,25 @@
           "name": "Blütenhonig",
           "section": "Lebensmittel",
           "links": [
-            "pack.klein"
+            "pack.klein",
+            "tier.biene"
           ],
           "source": "spiel",
           "description": "Ernte als Los mit Trachtgebiet. Abfüllung und Etikett dem Los zuordnen.",
           "category": "ware",
-          "visual": "",
+          "visual": "Apiary · honig",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/ApiaryTests.cs · Blütenhonig",
+          "playable": true,
           "key": "honig"
         },
         {
@@ -18075,14 +18117,19 @@
           "source": "spiel",
           "description": "Separates Nebenprodukt für Kerzen. Keine doppelte Honigbuchung.",
           "category": "ware",
-          "visual": "",
+          "visual": "Apiary · wachs",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/ApiaryTests.cs · Bienenwachs",
+          "playable": true,
           "key": "wachs"
         },
         {
@@ -18095,14 +18142,19 @@
           "source": "spiel",
           "description": "Hofgeschenk aus Wachs. Materialverluste von verkaufsfähiger Ware trennen.",
           "category": "ware",
-          "visual": "",
+          "visual": "Apiary · kerze",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/ApiaryTests.cs · Stabkerze",
+          "playable": true,
           "key": "kerze"
         },
         {
