@@ -613,10 +613,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Button(869,y+17,110,48,"Sicherung",()=>App.PreviewBackup(i),  // ↳ Bietet „Sicherung“ als Aktion an
                     blocked:(App.Copies[i])?null:"Für diesen Spielstand ist noch keine Sicherung vorhanden.",size:16,control:"Sicherung "+i);  // ↳ Übergibt (App.Copies[i])?null:"Für diesen…
                 RiskButton(987,y+17,98,48,"Löschen",()=>App.RequestDeletion(i),blocked:App.DeletionBlock(i),control:"Löschen "+i);  // ↳ Ruft RiskButton auf
-            }else{  // ↳ Ende von Bedingung exists
-                Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);  // ↳ Bietet „Neues Spiel“ als Aktion an
-                Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),  // ↳ Bietet „Hier weiterspielen“ als Aktion an
-                    blocked:V.FarmClosed?"Dieser Hof ist abgeschlossen.":!App.MustChoose?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
+            }else if(i==App.Slot&&!App.MustChoose){  // ↳ Die Datei des laufenden Hofs fehlt, etwa nach dem Löschen in einem zweiten Fenster.
+                Button(776,y+17,309,48,"Hier weiterspielen",()=>App.CopyTo(i),blocked:V.FarmClosed?"Dieser Hof ist abgeschlossen.":null,size:16,control:"Kopie "+i,  // ↳ Legt den laufenden Hof wieder auf seinem Platz an, ein neuer Hof hätte hier keinen Platz.
+                    advice:"Die Datei dieses Platzes fehlt. Speichert deinen laufenden Hof wieder hier.");  // ↳ Erklärt den Weg zurück (BP-006.04).
+            }else{  // ↳ Freier Platz.
+                bool copy=!App.MustChoose;  // ↳ Kopieren geht nur mit einem geöffneten Hof, in der Platzwahl ohne Hof entfällt es (BP-006.04).
+                Button(776,y+17,copy?142:309,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);  // ↳ Bietet „Neues Spiel“ als Aktion an, ohne Kopie über die ganze Breite.
+                if(copy)Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),blocked:V.FarmClosed?"Dieser Hof ist abgeschlossen.":null,size:16,control:"Kopie "+i,  // ↳ Bietet „Hier weiterspielen“ als Aktion an.
+                    advice:$"Speichert deinen Hof als Kopie auf Platz {i} und spielt dort weiter. Platz {App.Slot} bleibt beim letzten Speicherstand.");  // ↳ Sagt, was mit beiden Plätzen geschieht.
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Zählschleife
         if(!App.MustChoose){  // ↳ Die Angaben gelten für den geöffneten Hof, nicht für die anderen Speicherplätze.

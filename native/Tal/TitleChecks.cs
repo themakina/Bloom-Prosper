@@ -131,7 +131,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Titelbild.
 
     // Hauptmenü mit Spielständen und Einstellungen (BP-006.04) auf drei eigenen Testplätzen: Platz 1 ist das aktive
     // Spiel, Platz 3 ein zweiter Hof, Platz 2 frei. „Laden“ sichert Platz 1 und lädt Platz 3, „Neues Spiel“ gründet
-    // nur auf dem freien Platz und bietet bei vollen Plätzen nichts zum Überschreiben an. Die Einstellungen ändern
+    // nur auf dem freien Platz und bietet bei vollen Plätzen nichts zum Überschreiben an. In der Verwaltung erklärt
+    // „Hier weiterspielen“ die Kopie auf den freien Platz, entfällt ohne geöffneten Hof und legt die fehlende Datei des
+    // laufenden Hofs auf seinem Platz wieder an. Die Einstellungen ändern
     // Lautstärke, Musik und Grafikstufe wie die Fenster. Fenster aus dem Hauptmenü führen beim Schließen dorthin zurück,
     // „Weiterspielen“ im Tonfenster führt ins Spiel, im Spiel schließen die Fenster wie bisher.
     IEnumerable<int> MainMenuChecks(){  // ↳ Liefert die Bildschritte der Probe.
@@ -151,6 +153,17 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Titelbild.
             Ui.AuditPremium();Ui.AuditFaces();  // ↳ Trefferflächen im Bild und ohne Überlagerung.
             Hit("Spielstände verwalten");yield return 0;yield return 0;  // ↳ Vorhandenes Fenster der Spielstände.
             Must(Panel=="profiles"&&TitleWaiting,"Verwalten öffnet die Spielstände · "+Panel);  // ↳ Mit Rückweg ins Hauptmenü.
+            // Freier Platz: „Hier weiterspielen“ sagt beim Zeigen, was mit beiden Plätzen geschieht (BP-006.04).
+            Must(Ui.HasAction("Kopie 2")&&Ui.TipFor("Kopie 2")=="Speichert deinen Hof als Kopie auf Platz 2 und spielt dort weiter. Platz 1 bleibt beim letzten Speicherstand.",  // ↳ Kopie mit Erklärung.
+                "Hier weiterspielen erklärt die Kopie · "+Ui.TipFor("Kopie 2"));  // ↳ Nennt den gezeigten Text.
+            loaded=false;yield return 0;  // ↳ Platzwahl ohne geöffneten Hof wie nach einem Ladefehler.
+            Must(!Ui.Shows("Kopie 2")&&Ui.HasAction("Neues Spiel")&&Ui.Faces.First(f=>f.Id=="Neues Spiel").Bounds.Size.X>Ui.Faces.First(f=>f.Id=="Laden 3").Bounds.Size.X*3,"Ohne geöffneten Hof keine Kopie, Neues Spiel über die ganze Breite");  // ↳ Keine gesperrte Schaltfläche ohne Zweck.
+            loaded=true;yield return 0;  // ↳ Der Hof ist wieder geöffnet.
+            // Fehlt die Datei des laufenden Hofs, bietet sein Platz nur „Hier weiterspielen“ und legt ihn dort wieder an.
+            Store.Delete(Store.PreviewSlot(1));RefreshSlots();yield return 0;  // ↳ Wie nach dem Löschen in einem zweiten Fenster.
+            Must(Ui.HasAction("Kopie 1")&&Ui.TipFor("Kopie 1").StartsWith("Die Datei dieses Platzes fehlt.",StringComparison.Ordinal)&&Ui.Faces.Count(f=>f.Id=="Neues Spiel")==1,"Aktiver Platz ohne Datei · "+Ui.TipFor("Kopie 1"));  // ↳ Kein neuer Hof über dem laufenden, nur Platz 2 bietet die Gründung.
+            Hit("Kopie 1");yield return 0;yield return 0;  // ↳ Hof wieder auf Platz 1 anlegen.
+            Must(Slot==1&&Store.Exists(1)&&Store.Load(1).S.Seed==first&&Panel=="profiles","Laufender Hof wieder auf Platz 1 · "+Panel);  // ↳ Derselbe Hof, das Fenster bleibt offen.
             KeyPress(Key.Escape);yield return 0;yield return 0;  // ↳ Fenster mit Esc schließen.
             Must(Panel=="title"&&Ui.TitleView==Hud.TitlePage.Load&&!TitleWaiting,"Esc führt aus den Spielständen ins Hauptmenü · "+Panel);  // ↳ Die Seite bleibt offen.
             Hit("Laden 3");yield return 0;yield return 0;  // ↳ Zweiten Hof laden.
@@ -199,7 +212,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Titelbild.
             Open("graphics");yield return 0;Hit("Zurück zum Spiel");yield return 0;  // ↳ Grafikfenster aus dem Spiel.
             Must(Panel=="","Grafikfenster im Spiel schließt wie bisher · "+Panel);  // ↳ Unverändertes Verhalten im Spiel.
             Must(Ui.FaceIssues.Count==issues,"Bedienregeln · "+string.Join(" | ",Ui.FaceIssues.Skip(issues)));  // ↳ Keine neuen Befunde.
-            GD.Print("OK HAUPTMENÜ · Laden sichert Platz 1 und lädt Platz 3 · Neues Spiel nur auf freiem Platz, volle Plätze ohne Überschreiben · Lautstärke, Musik und Grafikstufe wie in den Fenstern · Ton, Grafik, Bedienung und Spielstände führen ins Hauptmenü zurück · Weiterspielen im Tonfenster ins Spiel");  // ↳ Meldet die bestandene Probe.
+            GD.Print("OK HAUPTMENÜ · Laden sichert Platz 1 und lädt Platz 3 · Neues Spiel nur auf freiem Platz, volle Plätze ohne Überschreiben · Hier weiterspielen erklärt die Kopie, entfällt ohne geöffneten Hof und legt die fehlende Datei des laufenden Hofs wieder an · Lautstärke, Musik und Grafikstufe wie in den Fenstern · Ton, Grafik, Bedienung und Spielstände führen ins Hauptmenü zurück · Weiterspielen im Tonfenster ins Spiel");  // ↳ Meldet die bestandene Probe samt Kopie auf freie Plätze und Wiederanlage des laufenden Hofs.
         }finally{  // ↳ Zustand der übrigen Proben.
             Store=primary;Slot=slot;Sound=sound;mix.All=heard.All;mix.Music=heard.Music;mix.Tunes=heard.Tunes;Audio.ApplyMix();  // ↳ Speicher, Platz und Ton zurück.
             Audio.UpdateSound(V,.3f,true,Sound);  // ↳ Lässt die Sperre nach dem Hörbeispiel ablaufen. Im Prüflauf vergeht Tonzeit nur auf Aufruf, sonst bliebe das erste Hörbeispiel der Tonprobe stumm.

@@ -176,7 +176,9 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         // Die Maske bezieht sich auf die tatsächliche, auch im Wind bewegte Halmposition.
         uniform sampler2D bed_cut : filter_nearest, repeat_disable;
         uniform vec4 cut_rect = vec4(0.);
+        uniform sampler2D open_soil : filter_linear, repeat_disable;
         varying vec2 cut_uv;
+        varying vec2 soil_uv;
         varying float dewdrop;
         varying vec3 shade;
         void vertex() {
@@ -264,11 +266,14 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
                 if(understorey)shade*=vec3(.817,.879,.924);
             }
             cut_uv=((MODEL_MATRIX*vec4(VERTEX,1.)).xz-cut_rect.xy)*cut_rect.zw;
+            soil_uv=(MODEL_MATRIX*vec4(VERTEX,1.)).xz/72.+.5;
         }
         void fragment() {
             // Der Rest einer angeschnittenen Wiese bleibt bis an die Kontur durchgehend bewachsen.
             if(cut_rect.z>0. && all(greaterThanEqual(cut_uv,vec2(0.))) && all(lessThan(cut_uv,vec2(1.)))
                 && textureLod(bed_cut,cut_uv,0.).r>.5)discard;
+            // Offene Erde in Zehntelmetern: die halbe Höhe zwischen den Pixelmitten bildet den runden Rand.
+            if(all(greaterThanEqual(soil_uv,vec2(0.))) && all(lessThan(soil_uv,vec2(1.))) && textureLod(open_soil,soil_uv,0.).r>.5)discard;
             vec3 up=VIEW_MATRIX[1].xyz;
             vec3 face=dot(NORMAL,up)<0.?-NORMAL:NORMAL;
             NORMAL=normalize(face+up*.48);
@@ -500,6 +505,7 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         foreach(var material in finishes)material.Dispose();  // ↳ Verarbeitet jedes material aus finishes
         finishes.Clear();  // ↳ Leert finishes
         cover?.Dispose();  // ↳ Setzt _Notification fort
+        openSoil?.Dispose();  // ↳ Gibt auch die Bodenmaske in Zehntelmetern frei.
         Contacts.Dispose();  // ↳ Gibt Contacts frei
     }  // ↳ Ende von _Notification
 
@@ -512,6 +518,7 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);  // ↳ Ruft WindField.Bind mit material auf, falls code==Meadow||code==Wind||code==Grass
         if(code==Meadow){  // ↳ Führt den Zweig aus, wenn code==Meadow
             material.SetShaderParameter("cover",cover??throw new InvalidOperationException("Geländemaske fehlt"));  // ↳ Ruft material.SetShaderParameter auf
+            material.SetShaderParameter("open_soil",openSoil??throw new InvalidOperationException("Bodenmaske fehlt"));  // ↳ Halme enden am runden Rand offener Erde.
             Haven.Get("Gras","Halme").Bind(material,"sward");  // ↳ Ruft Bind auf
             WindField.BindWater(material);  // ↳ Ruft WindField.BindWater mit material auf
             material.SetShaderParameter("sward_mask",GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg"));  // ↳ Ruft material.SetShaderParameter auf
@@ -851,6 +858,16 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         return changed;  // ↳ Meldet ausschließlich den Wechsel der sichtbaren Blüten.
     }  // ↳ Ende der Aktualisierung.
     ImageTexture? cover;  // ↳ Legt cover vom Typ ImageTexture? an
+    // Offene Erde in Zehntelmetern über die ganze Wiese (BP-046.03): 255 zeigt Erde, 0 Wiese. Linear gefiltert ergibt die
+    // halbe Höhe zwischen den Pixelmitten einen runden Rand für Bodenfarbe und Halmschnitt.
+    const int SoilWidth=Span*FieldBrush.FineScale;  // ↳ 720 Zehntelmeter je Achse.
+    readonly byte[] soilShown=new byte[SoilWidth*SoilWidth],nextSoil=new byte[SoilWidth*SoilWidth];  // ↳ Hochgeladener und neu berechneter Stand.
+    ImageTexture? openSoil;  // ↳ Gemeinsame Bodenmaske für Gelände und Wiesenmaterialien.
+    internal int SoilUploads {get;private set;}  // ↳ Zählt Übertragungen der Bodenmaske für Proben.
+    WayMap? soilMap;int soilCover=-1;  // ↳ Hof und Bewuchsstand der zuletzt berechneten Bodenmaske.
+    internal bool SoilShown(Cell pixel)=>Math.Abs(pixel.X+.5)<Border*FieldBrush.FineScale&&Math.Abs(pixel.Z+.5)<Border*FieldBrush.FineScale&&  // ↳ Nur innerhalb der Wiese.
+        soilShown[(pixel.Z+Border*FieldBrush.FineScale)*SoilWidth+pixel.X+Border*FieldBrush.FineScale]!=0;  // ↳ Zeigt dieser Zehntelmeter im Bild offene Erde?
+    internal byte CoverMark(Cell c,int channel)=>mask[Index(c.X,c.Z)+channel];  // ↳ Wert der Bewuchsmaske eines Meters für Proben.
     Vector4 climate;  // ↳ Legt climate vom Typ Vector4 an
     static int Index(int x,int z)=>((z+Border+1)*MaskWidth+x+Border+1)*4;  // ↳ Index liefert ((z+Border+1)*MaskWidth+x+Border+1)*4
     int density=-1,range=48;  // ↳ Legt density, range vom Typ int an
@@ -1018,7 +1035,24 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
                 nextMask[door]=Math.Max(nextMask[door],(byte)180);  // ↳ Setzt nextMask[door] auf den größeren Wert aus (nextMask[door],(byte)180)
             }  // ↳ Ende von Bedingung site.Entrance&&site.Solid&&site…
         }  // ↳ Ende von Schleife über valley.S.Sites
-        foreach(var soil in valley.OpenSoil())nextMask[Index(soil.X,soil.Z)+2]=byte.MaxValue;  // ↳ Abgetragene Narbe und junge Ansaat zeigen offene Erde wie ein Beet, ohne Halme und Blüten.
+        // Abgetragene Narbe und junge Ansaat zeigen offene Erde auf den Zehntelmeter genau (BP-046.03). Der Meter erhält nur die
+        // Konturkennung: Blüten und Randbüschel bleiben fern, die Halme schneidet die Bodenmaske am runden Rand.
+        foreach(var soil in valley.OpenSoil()){int i=Index(soil.X,soil.Z)+2;nextMask[i]=Math.Max(nextMask[i],ContourOnly);}  // ↳ Ganze kahle oder frisch gesäte Meter, ein Bauwerk im selben Meter behält seinen vollen Abdruck.
+        foreach(var part in valley.SwardPartCells()){int i=Index(part.X,part.Z)+2;nextMask[i]=Math.Max(nextMask[i],ContourOnly);}  // ↳ Angeschnittene Meter ohne Blüten und Randbüschel.
+        if(soilMap!=valley.Map||soilCover!=valley.CoverRevision){  // ↳ Die feine Maske nur nach Laden oder geändertem Bewuchs neu berechnen.
+            soilMap=valley.Map;soilCover=valley.CoverRevision;Array.Clear(nextSoil);  // ↳ Merkt den Stand und beginnt ohne offene Erde.
+            foreach(var soil in valley.OpenSoil()){  // ↳ Ganze kahle oder frisch gesäte Meter.
+                int row=(soil.Z+Border)*FieldBrush.FineScale*SoilWidth+(soil.X+Border)*FieldBrush.FineScale;  // ↳ Erster Zehntelmeter des Meters.
+                for(int z=0;z<FieldBrush.FineScale;z++)nextSoil.AsSpan(row+z*SoilWidth,FieldBrush.FineScale).Fill(byte.MaxValue);  // ↳ Alle hundert Zehntelmeter.
+            }  // ↳ Ende der ganzen Meter.
+            foreach(var pixel in valley.OpenSoilPixels())  // ↳ Offene Zehntelmeter in angeschnittenen Metern.
+                nextSoil[(pixel.Z+Border*FieldBrush.FineScale)*SoilWidth+pixel.X+Border*FieldBrush.FineScale]=byte.MaxValue;  // ↳ Genau dieser Zehntelmeter.
+            if(!soilShown.AsSpan().SequenceEqual(nextSoil)){  // ↳ Nur geänderte Erde überträgt die Maske.
+                nextSoil.CopyTo(soilShown,0);  // ↳ Merkt den gezeigten Stand.
+                using var soilImage=Image.CreateFromData(SoilWidth,SoilWidth,false,Image.Format.R8,soilShown);  // ↳ Ein Kanal genügt.
+                openSoil!.Update(soilImage);SoilUploads++;  // ↳ Gelände und Halme lesen dieselbe Textur.
+            }  // ↳ Ende der Übertragung.
+        }  // ↳ Ende der Bodenmaske.
         bool terrainChanged=garden.Mesh==null||shown!=valley.S.Terrain;  // ↳ Initialisiert terrainChanged mit garden.Mesh==null||shown!=valley.S.Terrain
         if(terrainChanged){  // ↳ Führt den Zweig aus, wenn terrainChanged
             garden.Mesh=Garden(valley).Bake();  // ↳ Setzt garden.Mesh auf Garden(valley).Bake()
@@ -1108,6 +1142,9 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         using var empty=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,mask);  // ↳ Initialisiert empty mit Image.CreateFromData(MaskWidth,MaskWidth…
         cover=ImageTexture.CreateFromImage(empty);  // ↳ Setzt cover auf ImageTexture.CreateFromImage(empty)
         soil.SetShaderParameter("cover",cover);  // ↳ Ruft soil.SetShaderParameter auf
+        Array.Clear(soilShown);soilMap=null;  // ↳ Ein neuer Hof beginnt ohne offene Erde und berechnet die Maske beim ersten Abgleich.
+        using(var bare=Image.CreateFromData(SoilWidth,SoilWidth,false,Image.Format.R8,soilShown))openSoil=ImageTexture.CreateFromImage(bare);  // ↳ Leere Bodenmaske in voller Größe.
+        soil.SetShaderParameter("open_soil",openSoil);  // ↳ Das Gelände tönt dieselben Zehntelmeter als Erde.
         soil.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Ruft soil.SetShaderParameter auf
         var brushWind=Finish(Wind,fibres);  // ↳ Die gewöhnlichen Baum- und Fernmodelle behalten ihr bisheriges Material
         brushWind.SetShaderParameter("foliage",true);brushWind.SetShaderParameter("brush_arms",true);  // ↳ Gemeinsamen Wind mit lokaler Zweigbewegung verbinden

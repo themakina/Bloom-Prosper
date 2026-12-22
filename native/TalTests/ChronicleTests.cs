@@ -78,6 +78,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         Check(HonourBook.ByTrack["stamm"][^1].Need==v.Buyers.Count()&&HonourBook.ByTrack["treue"][^1].Need==v.Buyers.Count(),"Haushalte");  // ↳ Prüft „Haushalte“
         var plants=Spec.All.Keys.Where(k=>Valley.Plannable(k)&&Chronicle.Facility(k)).ToArray();  // ↳ Planbare Anlagen der Wertung, auch Bienenstand und Offenstall außerhalb des Baumenüs.
         Check(plants.Length==11&&plants.Contains("hive")&&plants.Contains(Pasture.Kind)&&Spec.All.Keys.Where(Chronicle.Facility).All(Valley.Plannable)&&  // ↳ Jede Anlage der Wertung lässt sich bauen.
+            Spec.All.Keys.Where(k=>Valley.Plannable(k)&&k is not ("path" or "fence" or "lamp")).All(Chronicle.Facility)&&  // ↳ Umgekehrt zählt jeder planbare Bau außer Weg, Zaun und Laterne, so fehlt ein neuer Bau nicht wieder in der Wertung.
             HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==plants.Length&&HonourBook.ByTrack["ausbau"][^1].Need<=plants.Length,"Anlagen");  // ↳ Grenze der Wertung gleich der Zahl der Anlagen.
         Check(HonourBook.ByTrack["region"][^1].Need==RegionHistory.Finds.Length,"Heimatkunde und Orte der Region");  // ↳ Die höchste Stufe verlangt alle Orte der Geschichte der Region (BP-093.03).
         var ranks=HonourBook.Ranks;  // ↳ Initialisiert ranks mit HonourBook.Ranks
