@@ -1910,14 +1910,65 @@
       "code": "edbba3f1befd87cdb970ac5b19ce9fcab4b44562a465b5f771fbbe9e95d8de48",
       "results": "304999fdb8260c20e6ac45d21f49e45108c10a28d0e257dda3302fe6e0a86c25",
       "supplement": [
+        "Dauerlauf-Ortsklima-Linux.txt",
+        "Konkurrenz-Linux.txt",
+        "Waldaustrieb-Linux.txt",
         "Sammlung6-Linux.txt"
-      ]
+      ],
+      "parallel": {
+        "Dauerlauf-Ortsklima-Linux.txt": {
+          "platform": "Linux",
+          "code": "5fd9bed686c87c2aa5c467d15ab50eda5cc74aa27aa0fe30bbc745e26763ce12",
+          "results": "d1e47bd2955be6ec2d65d294e154b421ee53e4502177d87765aa5f67416255e1"
+        },
+        "Konkurrenz-Linux.txt": {
+          "platform": "Linux",
+          "code": "06fe041c6fa8e9deeb10a11dac3411bd033ef6545e211908c0dd4263d233acaa",
+          "results": "089652746f739fa32e5c6ccfdab845f1002da5e4cae17b20c7d79e822277b33f"
+        },
+        "Waldaustrieb-Linux.txt": {
+          "platform": "Linux",
+          "code": "ca2b3d270e1d0cbb93a1a43217bbbf843f332f6397abdb9ef0c60c67f029eae4",
+          "results": "dd5e6b774f5a32c8121465e029a1eeda41ae723e0461aa749e3cd75b9f28d82d"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c",
-  "results": "83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056",
+  "code": "e50f15e417b3fe4b6c70c1785894a04dc50a75c7bc6038a9ce0f69d3f9b0e461",
+  "results": "49e523b1e3761e1e0861c945e42a23bd02934657c925e723d9acc5c9c4f4980b",
   "supplement": [
+    "Einmuendung-Belag-Linux.txt",
+    "Kuehlprognose-Hoechstdauer-Linux.txt",
+    "Wegeinmuendung-Linux.txt",
+    "Wegfelder-Vorschau-Linux.txt",
     "Sammlung7-Linux.txt"
-  ]
+  ],
+  "parallel": {
+    "Einmuendung-Belag-Linux.txt": {
+      "platform": "Linux",
+      "code": "2e0b78c10108f6f4ef316b498a3ed0f4fbc29fa4879ec9daa687fb7945c49981",
+      "results": "3a5a29af23d544e7e6a3438cd4fab0d0c7c4cb7d6ad01d31a71d92e32a9c1a8c"
+    },
+    "Kuehlprognose-Hoechstdauer-Linux.txt": {
+      "platform": "Linux",
+      "code": "2c199bfc5fbbbd52282d5efb68df62d5a522294a75358db5bcdf8ed0443c3840",
+      "results": "c53c0c721b5a603498affc7adf89869db8dd281ea73fde44f901bce6ea754715"
+    },
+    "Wegeinmuendung-Linux.txt": {
+      "platform": "Linux",
+      "code": "448e31403a397eaf8d08e1c09266ed3da2f3eb8cec22f03f130f9eea53836ac1",
+      "results": "b13640ac571647c179a9b405afe44b4d9d3677d320acdace55d24d950621474f"
+    },
+    "Wegfelder-Vorschau-Linux.txt": {
+      "platform": "Linux",
+      "code": "4ffada957669cc66106eee842e84fa1000147e85628ee6cc425909805293e994",
+      "results": "a10babc8952b5ac234751e546c981ee90f9067b147cb3c51574c2d2b200ed413"
+    },
+    "Sammlung7-Linux.txt": {
+      "platform": "Linux",
+      "code": "9a72f12949500e24e9af5a21b7d713af208b9eed1d8c3c9f4b2cf94718cab40c",
+      "results": "83c972b9f088735ebbfa63e2ab24499a3689cb4b400733ecc71fb6b2d552f056"
+    }
+  }
 }
