@@ -1905,12 +1905,20 @@ PROBE_TYPES.update(Raeucherkammerkern="Kern", Raeucherkammerspiel="Spiel")  # �
 EVIDENCE.update(Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten des Fangs auf dem Räucherfisch, Schleie, Forelle und Barsch über das Weltmenü, Verkauf aller vier Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der fünf Karten und Preisschutz im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Raeucherkammerspiel="Modell im Bauplatz, Auslage der vier Räucherfische, Planung über den Hofrat, Sperre ohne Fisch mit Weg zum Dorfsee, Karpfen im Fenster geräuchert, Bachforelle über das Weltmenü, F1, Objekthilfe, Hofübersicht, Hofsuche, Speichern und Laden im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
-# BP-094.16: Wertungen für Imkerei, Schafhaltung, Ziegenhaltung und Streifzüge. Vier Wertungen am Ende der Hofchronik
+# BP-094.16: Wertungen für Imkerei, Schäferei, Ziegenhaltung und Streifzüge. Vier Wertungen am Ende der Hofchronik
 # lesen lebenslange Zähler. Kern und Spielprobe stehen auf dem Lauf der Tierwertungen.
 LOG.update(Tierwertungkern="Tierwertungen-Linux", Tierwertungspiel="Tierwertungen-Linux")  # ↳ Kern und Hofchronik der vier Wertungen stammen aus demselben Lauf.
 PROBE_TYPES.update(Tierwertungkern="Kern", Tierwertungspiel="Spiel")  # ↳ Trennt Zähler, Stufen und Nachtrag im Kern von der Bedienung der Hofchronik.
 EVIDENCE.update(Tierwertungkern="Vier Wertungen am Ende des Katalogs mit je drei Stufen, erste Stufen aus echter Honigernte, Schur, Melkgang und Streifzug mit Tag, Beleg und Hofpost, Zeile der Hofchronik, Abgabe und Abbau ohne Rücknahme, Speichern und Laden, stiller Nachtrag für einen Stand der Fassung davor",  # ↳ Umfang der Kernprobe.
-                Tierwertungspiel="Erster Honig nach der Ernte im Linux-Client, Karte der Hofpost öffnet die Imkerei auf der zweiten Seite der Wertungen, dritte Seite mit Schafhaltung, Ziegenhaltung und Streifzügen, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
+                Tierwertungspiel="Erster Honig nach der Ernte im Linux-Client, Karte der Hofpost öffnet die Imkerei auf der zweiten Seite der Wertungen, dritte Seite mit Schäferei, Ziegenhaltung und Streifzügen, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
+
+# BP-052.05: Heu aus der eigenen Mahd. Mit Offenstall kommt gemähtes Gras an trockenen Tagen als Heu auf den Heuboden, Regen,
+# Schnee und ein voller Heuboden lassen es als Mulch liegen. Weidekern und Weidespiel ziehen mit auf diesen Lauf, weil StoreHay
+# jetzt die Zahl der Heupartien begrenzt und die Spielprobe am Offenstall vor der Tränke mäht.
+LOG.update(Heumahdkern="Heumahd-Linux", Heumahdspiel="Heumahd-Linux", Weidekern="Heumahd-Linux", Weidespiel="Heumahd-Linux")  # ↳ Mahd, Heuboden und Offenstall aus demselben Lauf.
+PROBE_TYPES.update(Heumahdkern="Kern", Heumahdspiel="Spiel")  # ↳ Trennt Menge, Mulch, Wetter und Preisschutz im Kern von der Bedienung über die Leiste.
+EVIDENCE.update(Heumahdkern="5,2 kg Heu von neun vollen Wiesenmetern an einem trockenen Tag über den regulären Mähauftrag, Standort der Vegetationskarte und Pinselvorschau mit derselben Menge, Gras im Heu fehlt dem Mulch, Regen und voller Heuboden lassen Mulch, bei knappem Platz bleibt der Rest liegen, Morgennebel trocknet, ohne Offenstall alter Wortlaut und alte Mulchregel, höchstens 256 Heupartien mit Zusammenfassen der beiden ältesten, Preisschutz mit drei Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach Laden gleich, Heu nur an trockenen Tagen in der angekündigten Menge ohne Geld und Ware",  # ↳ Umfang der Kernprobe.
+                Heumahdspiel="Mährechteck über Mehr und Rasen mähen mit Hinweis auf das Heu in zwei Zeilen, Rückmeldung mit etwa 5,2 kg Heu, die Figur mäht, der Heuboden wächst um dieselbe Menge, Esc beendet das Werkzeug, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

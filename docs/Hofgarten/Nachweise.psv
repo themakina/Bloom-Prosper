@@ -1398,6 +1398,9 @@ weidekanne|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere �
 weidevorrang|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Tränke vor den Beeten|Reserve
 weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
 weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks
+heumahd|TalCore/Succession.cs|TalTests/PastureTests.cs|Heumahdkern|OK HEU AUS DER MAHD ·|Mowing
+heumahdschutz|TalCore/Succession.cs|TalTests/PriceGuard.cs|Heumahdkern|OK HEU AUS DER MAHD IM PREISSCHUTZ ·|Mown
+heumahdspiel|Tal/Hud.cs|Tal/PastureChecks.cs|Heumahdspiel|OK HEU AUS DER MAHD IM SPIEL ·|PastureChecks
 testnachweisbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BEET ·|Run
 grundbeet|TalCore/ContentProof.cs|TalTests/BotanyTests.cs|Inhaltsnachweis|OK GRUNDKULTUREN IM BEET ·|Run
 testnachweisobst|TalCore/ContentProof.cs|TalTests/ContentTests.cs|Inhaltsnachweis|OK TESTNACHWEIS OBST ·|Run

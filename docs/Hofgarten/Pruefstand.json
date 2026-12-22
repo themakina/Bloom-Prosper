@@ -2289,12 +2289,20 @@
       "supplement": [
         "Raeucherkammer-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9d6126a9e824b12b883500ee89cf3f49e70708a7ac8c967474d3ec6e08665e2e",
+      "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4",
+      "supplement": [
+        "Tierwertungen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9d6126a9e824b12b883500ee89cf3f49e70708a7ac8c967474d3ec6e08665e2e",
-  "results": "82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4",
+  "code": "b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069",
+  "results": "85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94",
   "supplement": [
-    "Tierwertungen-Linux.txt"
+    "Heumahd-Linux.txt"
   ]
 }
