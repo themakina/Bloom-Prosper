@@ -127,7 +127,8 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                     or "pack.klein" or "pack.weit" or "pack.saft" or "rezept.apfelmus" or "rezept.apfelsaft" or "rezept.apfelgelee" or "rezept.apfelkraut"  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
                     or "rezept.pflaumenmus" or "rezept.quittengelee"  // ↳ Auch die neuen Obstgläser durchlaufen den vollständigen Warenweg im Inhaltstest.
                     or "rezept.pflaumenkonfituere" or "rezept.trockenpflaumen" or "rezept.aprikosenmus" or "rezept.aprikosenkonfituere"  // ↳ Zwei Nutzungen der Zwetschgen und die kurze Aprikosenernte.
-                    or "rezept.pfirsichkompott" or "rezept.granatapfelgelee"){  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
+                    or "rezept.pfirsichkompott" or "rezept.granatapfelgelee"  // ↳ Kompott aus Pfirsichen und Gelee aus Granatäpfeln.
+                    or "rezept.zwetschgenroester" or "rezept.quittenbrot"){  // ↳ Spielbare Rezepte, auch die Hausrezepte (BP-070.08), mit Probe bis zum Markt.
                     e.Evidence="native/TalTests/ContentTests.cs · "+(e.Orchard!=null?"Wachstum und Bestäubung "+e.Key:  // ↳ Setzt e.Evidence auf "native/TalTests/ContentTests.cs · "+(e…
                         e.Container!=null?"Kauf, Verbrauch und Rückbau "+e.Key:"Ansatz bis Markt "+e.Name);  // ↳ Verknüpft die Teilausdrücke mit !=
                     e.Status=[..e.Status,Stages[7]];  // ↳ Setzt e.Status auf [..e.Status,Stages[7]]

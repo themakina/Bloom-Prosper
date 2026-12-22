@@ -496,3 +496,7 @@
 100 024 134|Client|native/Tal|EgoView
 101 034 100 120|Client|native/Tal|FoliageFrame
 101 034 120|Clienttest|native/Tal|FoliageFrameChecks
+056 094 025 038 090 070|Kern|native/TalCore|Skills
+056 094 090|Client|native/Tal|SkillWindow
+056 094|Kerntest|native/TalTests|SkillTests
+056 094 090|Clienttest|native/Tal|SkillChecks

@@ -113,6 +113,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ParasolStyle? ParasolTemplate;  // ↳ Ein gemeinsamer Schirmentwurf für diesen Hof, unabhängig von vorhandenen Terrassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Takeover>? Takeovers;  // ↳ Bestätigte Hofübergaben (BP-072.04). Höfe ohne Übergabe speichern das Feld nicht.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SkillBook? Skills;  // ↳ Erfahrung der Hofleitung und Tage ihrer Stufen (BP-056.08). Das Feld entsteht mit der ersten eigenen Arbeit, die zählt.
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool SeedWeather;  // ↳ Ohne Kennzeichen behalten ältere Höfe ihre bisherige Wetterfolge.

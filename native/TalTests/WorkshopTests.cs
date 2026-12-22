@@ -29,7 +29,7 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         var v=Kitchen();int id=v.S.Workshops.Single().Id;  // ↳ Initialisiert v mit Kitchen()
         foreach(var (key,g) in Valley.Content.Goods.Where(x=>Valley.Content.Recipe(x.Key))){  // ↳ Setzt RecipeChecks fort
             for(int q=0;q<3;q++){  // ↳ Wiederholt den Schritt, solange q<3
-                var world=Reload(v);  // ↳ Initialisiert world mit Reload(v)
+                var world=Reload(v);SkillTests.Learn(world,key);  // ↳ Hof aus dem Speicher, bei einem Hausrezept mit dessen Küchenstufe (BP-070.08).
                 var before=ValleyStore.Encode(world);  // ↳ Initialisiert before mit ValleyStore.Encode(world)
                 var empty=world.CheckCooking(id,key,q);  // ↳ Initialisiert empty mit world.CheckCooking(id,key,q)
                 Check(empty.Block!=""&&empty.Free==0&&!world.Prepare(id,key,q).Ok&&before.SequenceEqual(ValleyStore.Encode(world)),"leer "+key);  // ↳ Prüft empty.Block!=""&&empty.Free=…

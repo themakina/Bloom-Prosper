@@ -87,6 +87,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
         // The same holds for tiers that a newer catalogue adds to a farm with a chronicle.
         AdoptCatalogue();  // ↳ Ruft AdoptCatalogue auf
+        AdoptProgress();  // ↳ Schon erreichte Fertigkeitsstufen und Freischaltungen gelten als bekannt und melden sich nicht nachträglich.
         previousAccess=MilestoneState();  // ↳ Setzt previousAccess auf MilestoneState()
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);  // ↳ Setzt observed auf (F.Day,Revision,Signals,S.Sites.Count,S…
         MarkStaffWarnings();  // ↳ Ruft MarkStaffWarnings auf
@@ -143,6 +144,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf, falls tomorrow&&ShowNotice() is {} show
         // Vor der Jahresseite eingetragen, damit am Neujahrsmorgen zuerst die Jahresseite und danach der Frühling erscheint.
         if(newSeason)Note(SeasonNotice(),BulletinKind.Market,"season");  // ↳ Saisonware und Fachmarkt zur neuen Jahreszeit in der Hofpost.
+        foreach(var progress in ProgressNews())Note(progress,BulletinKind.Honour,"skills");  // ↳ Neue Fertigkeitsstufen und Freischaltungen je einmal, ihre Karten folgen auf Rang und Auszeichnungen.
         if(S.Chronicle is {} annals){  // ↳ Führt den Zweig aus, wenn S.Chronicle is {} annals
             foreach(var entry in annals.Judged.Skip(before.Shows))Note(ShowResult(entry),BulletinKind.Honour,"chronicle");  // ↳ Verarbeitet jedes entry aus annals.Judged.Skip(before.Shows)
             if(now.Pages>before.Pages&&annals.Years.Count>0)  // ↳ Ruft Note auf, falls now.Pages>before.Pages&&annals.Years…

@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
@@ -1712,6 +1712,34 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 **Wie viele Schwerpunkte kann ich haben?** · Die Plätze öffnen sich mit dem [Ansehen](#hofchronik-ansehen-und-stammkunden): einer ab **Bekannter Garten**, zwei ab **Angesehener Betrieb** und drei ab **Aushängeschild des Tals**. Welche Klassen du verbindest, entscheidest du. Keine Verbindung ist vorgeschrieben, und dein Hof läuft auch ganz ohne Schwerpunkt. Ist eine Klasse gesperrt, nennt ihr Knopf **Wählen** den Grund.
 
 **Kann ich wechseln?** · Bis zum nächsten Morgen nimmst du eine Wahl mit **Zurücknehmen** zurück. Ein Schwerpunkt gilt mindestens eine Jahreszeit. Mit **Beenden** gibst du seinen Platz danach frei. Beendest du früher, läuft er bis zum Ende dieser ersten Jahreszeit weiter. Schon an seinem letzten Tag kannst du die nächste Klasse wählen, sie beginnt am folgenden Morgen. Jeder Schwerpunkt steht mit Beginn und Ende in der Chronik.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Fertigkeiten und Freischaltungen
+
+> **In Entwicklung · Fertigkeiten der Hofleitung und Freischaltungen**
+>
+> **Wie wächst eine Fertigkeit?** · Was du selbst erledigst, bringt Erfahrung in einem von vier Fächern: **Gärtnern** im Beet und im Garten, **Tierhaltung** im Stall und am Teich, **Küche** in der Hofküche und **Handel** bei Verkauf und Transport. Jeder abgeschlossene Handgriff zählt einen Punkt, ein Einkochgang drei. Auch Aufträge, die du für dich selbst planst, zählen, sobald du sie erledigt hast. Gehen, Wasser holen, Pausen, Essen, Bauen und Einkaufen zählen nicht, auch nicht das Verladen und Entladen deiner Einkäufe aus dem Fachmarkt. Arbeit deiner Angestellten zählt nicht für dich, sie lernen nach ihren eigenen Qualifikationen unter [Personal](#personal-einstellen-und-einplanen).
+>
+> **Was bringt eine Stufe?** · Ab 25, 90, 220, 450 und 900 Erfahrung bist du angelernt, geübt, erfahren, Fachkraft und schließlich meisterlich. Jede Stufe macht deine eigene Arbeit in diesem Fach 2 % schneller, auf der höchsten Stufe also 10 %. Eine neue Stufe erscheint als Karte, in den Meldungen und in der [Chronik](#hofchronik-ansehen-und-stammkunden). Unter **J → Hofchronik → Fertigkeiten** siehst du je Fach deine Stufe, die Erfahrung bis zur nächsten Stufe und dein Tempo. Die Hofsuche findet die Seite unter „Fertigkeiten“.
+>
+> **Was schaltest du frei?** · Elf Freischaltungen öffnen sich über eine Stufe, über deinen [Rang](#hofchronik-ansehen-und-stammkunden) oder über das, was du zuerst erreichst:
+>
+> | Freischaltung | Voraussetzung | Nutzen |
+> | --- | --- | --- |
+> | Erster, zweiter und dritter Schwerpunkt | Rang Bekannter Garten, Angesehener Betrieb und Aushängeschild des Tals | Je ein Platz für einen [Schwerpunkt](#schwerpunkte-des-hofs) |
+> | Auslese aus vier Nachkommen | Gärtnern Stufe 3 oder Rang Geschätzter Hof | Beim Saatgewinnen mit Auslese bleibt der beste von vier Nachkommen |
+> | Auslese aus fünf Nachkommen | Gärtnern Stufe 5 oder Rang Musterhof | Der beste von fünf Nachkommen bleibt |
+> | Ruhige Hand | Tierhaltung Stufe 3 | Pflegst du die Hühner selbst, steigt ihr Wohlbefinden um 12 statt 8 Punkte |
+> | Eingespielte Küche | Küche Stufe 3 | Einkochen geht dir 15 % schneller |
+> | Flinke Übergabe | Handel Stufe 3 | Verkaufen, Dorfrunde, Ware abholen und Einlagern gehen dir 15 % schneller |
+> | Teichkunde | Tierhaltung Stufe 5 | Angeln, Fische einsetzen, Zufüttern und Teich pflegen gehen dir 15 % schneller |
+> | Hausrezept Zwetschgenröster | Küche Stufe 2 | Drei Zwetschgen ergeben in einer Nacht ein Weithalsglas Röster für das Gasthaus |
+> | Hausrezept Quittenbrot | Küche Stufe 4 | Vier Quitten ergeben in drei Nächten ein kleines Glas Quittenbrot für das Café, 60 Tage haltbar |
+>
+> **Wo stehen die Hausrezepte?** · In der Hofküche unter **Obsternte** stehen Zwetschgenröster und Quittenbrot von Anfang an in der Liste. Bis zur nötigen Küchenstufe trägt ihr Knopf **Ab Küche Stufe 2** oder **Ab Küche Stufe 4** statt **Ansetzen**, und der Grund nennt deine bisherige Stufe. Erfahrung in der Küche sammelst du mit jedem Einkochgang und jedem abgeholten Glas. Pflaumenmus und Quittengelee bleiben wie bisher ohne Stufe offen.
+>
+> Klicke eine Freischaltung an. Rechts stehen Nutzen, Voraussetzung und dein Fortschritt. Der Knopf darunter führt zu dem Ort, an dem sie wirkt, etwa zur [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) oder zum [Hühnerstall](#hühner-versorgen). Jede Freischaltung meldet sich einmal mit ihrem Grund. Sie nimmt dir nichts weg: Was dein Hof schon kann, bleibt auch ohne Freischaltung erhalten. Ältere Spielstände behalten die Schwerpunkt-Plätze und die Auslese ihres Rangs und beginnen ohne Erfahrung. Nach einer Hofübergabe arbeitet die neue Leitung mit der Erfahrung des Hofs weiter.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

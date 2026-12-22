@@ -225,6 +225,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-schnittblumen")){foreach(var frame in CutFlowerChecks())yield return frame;yield break;}  // ↳ Prüft Rosen, Lilien und Wiesenblumen in Beet, Wiese, Vase, Auslage und Floristik einzeln (BP-035.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-fertigkeiten")){foreach(var frame in SkillChecks())yield return frame;yield break;}  // ↳ Fertigkeiten und Freischaltungen einzeln prüfen (BP-056.08, BP-094.07).
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-geschichte")){foreach(var frame in StoryChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Talgeschichte (BP-094.14).
@@ -414,6 +415,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()
         foreach(var frame in LifeChecks())yield return frame;  // ↳ Prüft Standbein, Gesten, Blicke, Gespräch und Wegbögen im vollständigen Ablauf
         foreach(var frame in ChronicleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChronicleChecks()
+        foreach(var frame in SkillChecks())yield return frame;  // ↳ Fertigkeiten und Freischaltungen gehören zum vollen Lauf.
         foreach(var frame in ShowChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShowChecks()
         foreach(var frame in StoryChecks())yield return frame;  // ↳ Talgeschichte nach Chronik und Dorfschau.
         foreach(var frame in SeasonChecks())yield return frame;  // ↳ Prüft den Jahreszeitenwechsel und das Startbild im vollständigen Ablauf.

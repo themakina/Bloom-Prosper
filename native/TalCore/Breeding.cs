@@ -557,11 +557,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             $"Auslese für {name} aufgehoben. Jede Saatgewinnung bringt wieder die volle Saat.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von SetSelection
     // Bleibende Auszeichnungen in der Chronik sorgen dafür, dass die Auswahl nicht kleiner wird.
-    public int SelectionPool=>Genome.PoolAt(Standing().Rank);  // ↳ Bestimmt aus dem erreichten Rang, wie viele Nachkommen zur Auslese stehen.
+    public int SelectionPool=>Math.Max(Genome.PoolAt(Standing().Rank),SkillPool);  // ↳ Rang oder Gärtnern-Stufe, der größere Wert gilt (BP-038.10, BP-094.07).
     // Gibt den nächsten Rang mit größerer Auswahl zurück, am höchsten Rang −1.
     public int SelectionRank(){  // ↳ Definiert SelectionRank mit Rückgabetyp int
         int rank=Standing().Rank;  // ↳ Initialisiert rank mit Standing().Rank
-        for(int r=rank+1;r<HonourBook.Ranks.Length;r++)if(Genome.PoolAt(r)>Genome.PoolAt(rank))return r;  // ↳ Wiederholt den Schritt, solange r<HonourBook.Ranks.Length
+        for(int r=rank+1;r<HonourBook.Ranks.Length;r++)if(Genome.PoolAt(r)>SelectionPool)return r;  // ↳ Nur ein Rang, der mehr als die heutige Auswahl bietet, auch wenn das Gärtnern sie schon vergrößert hat.
         return -1;  // ↳ Liefert -1
     }  // ↳ Ende von SelectionRank
     public string SelectionOutlook()=>SelectionRank() is var next&&next>=0?$"Ab dem Rang {HonourBook.Ranks[next].Title} von {Genome.PoolAt(next)}.":"";  // ↳ SelectionOutlook liefert je nach SelectionRank() is var… entweder $"Ab dem Rang… oder ""

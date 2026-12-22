@@ -784,7 +784,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public ContentCard? WorkTool(TaskOrder job)=>WorkTool(job,0);  // ↳ Für die laufende Arbeit zählt der tatsächliche Zustand.
     ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ In einer Vorschau können mehrere Einsätze derselben Art aufeinanderfolgen.
         InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail)?tool:null;  // ↳ Bei Ausfall bleibt nur die Handarbeit ohne Tempobonus.
-    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01);  // ↳ Vorgemerkte Einsätze für die Gartenroute berücksichtigen.
+    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01)*SkillRate(job);  // ↳ Vorgemerkte Einsätze für die Gartenroute und die Fertigkeit der Hofleitung im Fach dieses Handgriffs (BP-056.08).
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed

@@ -28,7 +28,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string NoticeSymbol(Bulletin notice)=>notice.Kind switch{  // ↳ NoticeSymbol liefert den passenden Fall für notice.Kind
         BulletinKind.Market when notice.Path=="season"=>"leaf",  // ↳ Die neue Jahreszeit trägt das Blatt des Hofzeichens (BP-103.18).
         BulletinKind.Warning=>"warn",BulletinKind.Harvest=>"harvest",BulletinKind.Market=>"cash",  // ↳ Für BulletinKind.Warning gilt "warn"
-        BulletinKind.Honour=>notice.Text.StartsWith("Jahr ")?"book":"star",  // ↳ Für BulletinKind.Honour gilt je nach notice.Text.StartsWith… entweder "book" oder "star"
+        BulletinKind.Honour=>notice.Text.StartsWith("Jahr ")?"book":notice.Path!="skills"?"star":notice.Text.StartsWith("Freigeschaltet")?"unlock":"up",  // ↳ Jahresseite, Auszeichnung, Freischaltung oder neue Fertigkeitsstufe.
         BulletinKind.Supply=>notice.Path=="water"?"drop":"supply",  // ↳ Für BulletinKind.Supply gilt je nach notice.Path=="water" entweder "drop" oder "supply"
         BulletinKind.Discovery=>notice.Path switch{  // ↳ Für BulletinKind.Discovery gilt den passenden Fall für notice.Path
             "seeds" or "sow" or "plants"=>"sow","harvest"=>"harvest","water"=>"water",  // ↳ Für "seeds" or "sow" or… gilt "sow"

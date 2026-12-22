@@ -85,7 +85,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(can)Button(x,y+156,198,39,"Ansetzen",()=>{  // ↳ Bietet „Ansetzen“ als Aktion an, falls can
                     if(App.Act(V.Prepare(kitchen.Id,key,quality)))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Prepare(kitchen.Id,key,quality…
                 },false,true,false,17,"Kochen "+key+" "+q);  // ↳ Ende von anonyme Funktion
-                else Button(x,y+156,198,39,quote?.NeedPurchase==true?"Gebinde prüfen":enough?"Grund prüfen":"Zutat prüfen",()=>{  // ↳ Führt den Alternativzweig aus
+                else Button(x,y+156,198,39,!V.RecipeOpen(key)?$"Ab Küche Stufe {SkillBook.RecipeLock(key)!.Level}":quote?.NeedPurchase==true?"Gebinde prüfen":enough?"Grund prüfen":"Zutat prüfen",()=>{  // ↳ Ein Hausrezept nennt seine Küchenstufe (BP-070.08), sonst der bisherige Grund.
                     checkedRecipe=key;checkedGrade=quality;  // ↳ Setzt checkedRecipe auf key
                 },size:17,control:"Sperre "+key+" "+q,advice:check.Block);  // ↳ Ende von anonyme Funktion
             }  // ↳ Ende von Zählschleife

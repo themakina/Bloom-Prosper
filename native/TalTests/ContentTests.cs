@@ -203,7 +203,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(Valley.FruitOf(null).Key=="apple"&&Valley.FruitOf("sort.cox").Key=="apple","Apfel ohne Angabe");  // ↳ Prüft „Apfel ohne Angabe“
         Console.WriteLine($"OK Obstbäume · {string.Join(", ",fruits)} · Kauf, Heute am Hof, eigene Ware mit Sorte, Lagerfrist der Sorte, Laden, Verkauf, Pollen nur je Frucht");  // ↳ Gibt $"OK Obstbäume · {string.Join(",… aus
         foreach(var (key,r) in db.Recipes){  // ↳ Setzt Run fort
-            var sample=Kitchen();  // ↳ Initialisiert sample mit Kitchen()
+            var sample=Kitchen();SkillTests.Learn(sample,key);  // ↳ Hof mit Küche, bei einem Hausrezept mit dessen Küchenstufe (BP-070.08).
             var c=r.Cooking!;string id=c.Preferred;string fruit=Valley.FruitOf(id).Key;  // ↳ Initialisiert c mit r.Cooking!
             sample.F.Bag[fruit][1]=c.Count;  // ↳ Setzt sample.F.Bag[fruit][1] auf c.Count
             sample.S.Lots.Add(new(sample.F.Next++,fruit,1,c.Count,sample.F.Day,sample.F.Day+db.Varieties[id].Orchard!.Keep-1){Cultivar=id});  // ↳ Ergänzt new(sample.F.Next++,fruit,1,c… in sample.S.Lots
@@ -259,14 +259,14 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         foreach(var (key,e) in db.Recipes.Where(x=>Valley.Content.Goods[x.Key].Input!="apple")){  // ↳ Setzt Run fort
             var g=e.Cooking!;var card=db.Varieties[g.Preferred];var fruit=Valley.FruitOf(card.Id);var good=Valley.Content.Goods[key];  // ↳ Initialisiert g mit e.Cooking!
             Check(good.Input==fruit.Key&&good.Ingredient==fruit.Name&&e.Links.Contains("ware."+fruit.Key)&&good.WeeklyDemand,"Zutat "+key);  // ↳ Prüft good.Input==fruit.Key&&good…
-            v=Kitchen();int stove=v.S.Workshops.Single().Id;Plant(v,loc,card.Id);  // ↳ Setzt v auf Kitchen()
+            v=Kitchen();int stove=v.S.Workshops.Single().Id;Plant(v,loc,card.Id);SkillTests.Learn(v,key);  // ↳ Hof mit Küche und Baum, bei einem Hausrezept mit dessen Küchenstufe (BP-070.08).
             for(int i=0;i<160&&v.S.Trees[0].Fruit==0;i++)Next(v);  // ↳ Wiederholt den Schritt, solange i<160&&v.S.Trees[0].Fruit==0
             Check(v.S.Trees[0].Fruit>=g.Count,"Ertrag für "+key);  // ↳ Prüft v.S.Trees[0].Fruit>=g.Count
             Work(v,v.Order("pick",loc));v=Reload(v);  // ↳ Ruft Work auf
             var lot=v.S.Lots.Single();  // ↳ Initialisiert lot mit den eindeutigen Treffer aus v.S.Lots
             Check(lot.K==fruit.Key&&lot.Cultivar==card.Id,"Ernte "+key);  // ↳ Prüft lot.K==fruit.Key&&lot.Cultivar=…
             Ok(v.BuyPacks(e.Pack,1));  // ↳ Ruft Ok mit v.BuyPacks(e.Pack,1) auf
-            var apples=Kitchen();Ok(apples.BuyPacks(e.Pack,1));  // ↳ Initialisiert apples mit Kitchen()
+            var apples=Kitchen();Ok(apples.BuyPacks(e.Pack,1));SkillTests.Learn(apples,key);  // ↳ Vergleichshof mit Äpfeln, bei einem Hausrezept mit dessen Küchenstufe.
             apples.F.Bag["apple"][lot.Q]=g.Count;  // ↳ Setzt apples.F.Bag["apple"][lot.Q] auf g.Count
             apples.S.Lots.Add(new(apples.F.Next++,"apple",lot.Q,g.Count,apples.F.Day,apples.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Ergänzt new(apples.F.Next++,"apple",lot… in apples.S.Lots
             Check(apples.CheckCooking(apples.S.Workshops.Single().Id,key,lot.Q).Block==$"Es fehlen {g.Count} × {fruit.Name} in dieser Güte am Haus.","Fremde Frucht "+key);  // ↳ Prüft apples.CheckCooking(apples.S…
