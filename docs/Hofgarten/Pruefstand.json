@@ -2109,12 +2109,20 @@
       "supplement": [
         "Hingehen-Vorschau-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e",
+      "results": "9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d",
+      "supplement": [
+        "Spielstaende-Kopie-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e",
-  "results": "9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d",
+  "code": "1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e",
+  "results": "42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a",
   "supplement": [
-    "Spielstaende-Kopie-Linux.txt"
+    "Teilmeter-Erde-Linux.txt"
   ]
 }

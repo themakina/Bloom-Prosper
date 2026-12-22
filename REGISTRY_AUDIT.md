@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 688 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13841 |
+| Roslyn-Einträge | 4231 | 13866 |
 | Eigene Unterfunktions-IDs | 168 | 770 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1006, neu 9745, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9770, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1308 | 129 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 2439 | 164 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 2456 | 164 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 227 | 27 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kahle Erde und Saat auf den Zehntelmeter](https://github.com/themakina/Bloom-Prosper/blob/42a6d56fa9081252793814620ab692e43ae6dd72ba7f8444817c7f915b99f31a/docs/Weitental2/Tests31/Teilmeter-Erde-Linux.txt) · [Spielcode 1df9757a9e16](https://github.com/themakina/Bloom-Prosper/commit/1df9757a9e1691d1882196b4230bd3af88d1fe9966f7e68e213083e849f9e90e). Abtragen und Ansaat auf den Zehntelmeter mit Teilmetern im Spielstand, Keimen, Mahd und Rasenrand im Teilmeter im Linux-Kern, Bodenmaske je Zehntelmeter im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Hier weiterspielen erklärt die Kopie](https://github.com/themakina/Bloom-Prosper/blob/9d9eafa19c088c526f8ecc547e045115d85425c54ecd2e9bf3aa5f3fc22a4d4d/docs/Weitental2/Tests31/Spielstaende-Kopie-Linux.txt) · [Spielcode 2c99b961234f](https://github.com/themakina/Bloom-Prosper/commit/2c99b961234f240c220b524013b06624d8e1943701570e0958a9494a903b183e). Erklärung der Kopie beim Zeigen, keine Kopie ohne geöffneten Hof und Wiederanlage der fehlenden Datei des laufenden Hofs im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Hingehen nennt den Grund schon beim Zeigen](https://github.com/themakina/Bloom-Prosper/blob/d7fd2912d76a6eb92afc754c32f8fee934467209583ae1c93d6e9371bd32be63/docs/Weitental2/Tests31/Hingehen-Vorschau-Linux.txt) · [Spielcode a2715e8e1230](https://github.com/themakina/Bloom-Prosper/commit/a2715e8e12300094b6e25320965ba914ca8a2f26eafbea0c3f95d2a82d3f424c). Vorschau gleich der Antwort von `GoMeet` in 49 Fällen ohne Buchung, Sperre mit demselben Grund im Seitenfenster und auf der Personenkarte während des Mähens im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Gamepad in der Hofansicht](https://github.com/themakina/Bloom-Prosper/blob/44b2cea84bf0fc6362cabab0b5ef8607865b4a6c5e4aa4167a2845c9266b0f23/docs/Weitental2/Tests31/Gamepad-Hofansicht-Linux.txt) · [Spielcode 5f81b9a58fad](https://github.com/themakina/Bloom-Prosper/commit/5f81b9a58fad238fd73b8437412967a769a0674e34ef461f9ff365df52ba26ec). Linker Stick schiebt wie **W** und stufenlos, rechter Stick dreht und neigt steiler, Trigger zoomen, **A** und **X** am Fadenkreuz, **Y** und **Zurück**, Stick-Tempo und Gamepadseite im Fensterprofil, Sticks und Knöpfe als Godot-Eingaben ohne Gerät im Linux-Client ohne Bildausgabe. Windows, echte Gamepads und persönliche Abnahme offen.
