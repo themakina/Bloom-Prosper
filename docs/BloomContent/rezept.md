@@ -260,6 +260,36 @@ Ruten sortieren und zu Boden, Wand und Henkel verarbeiten. Arbeitszeit statt Mas
 
 **Belege** [spiel](Quellen.md#spiel)
 
+<a id="rezept.zwetschgenroester"></a>
+## Zwetschgenröster
+
+rezept.zwetschgenroester · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Hausrezept ab Küche Stufe 2: halbierte Zwetschgen mit wenig Zucker in einer Nacht zu Röster einkochen. Das Gasthaus reicht ihn zum Kaiserschmarrn.
+
+count = 3 · nights = 1 · cost = 2.3 · price = 25.9 · keep = 21 · color = 6b2346 · preferred = sort.hauszwetschge
+
+**Datenbezüge** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Emil](firma.md#firma.inn) · [Hauszwetschge](sort.md#sort.hauszwetschge)
+
+**Siehe auch** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Emil](firma.md#firma.inn) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Zwetschgenröster](ware.md#ware.zwetschgenroester)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 6b2346 · native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster
+
+<a id="rezept.quittenbrot"></a>
+## Quittenbrot
+
+rezept.quittenbrot · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Hausrezept ab Küche Stufe 4: Quittenmus drei Nächte eindicken, in Stücke schneiden und im kleinen Glas schichten. Hält besonders lange.
+
+count = 4 · nights = 3 · cost = 3.4 · price = 39.9 · keep = 60 · color = b5651d · preferred = sort.apfelquitte
+
+**Datenbezüge** [Quitte](ware.md#ware.quince) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte)
+
+**Siehe auch** [Quitte](ware.md#ware.quince) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Quittenbrot](ware.md#ware.quittenbrot)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · b5651d · native/TalTests/ContentTests.cs · Ansatz bis Markt Quittenbrot
+
 <a id="rezept.sauce"></a>
 ## Tomatensoße
 

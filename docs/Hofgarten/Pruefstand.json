@@ -1880,12 +1880,20 @@
       "supplement": [
         "Sammlung2-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55",
+      "results": "6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d",
+      "supplement": [
+        "Sammlung3-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6cc5f3160ae45477c638e5a59926efba5d5ba47b16319175ae5e6b610cce9c55",
-  "results": "6fc32dd0fedf97c0bb56144b5c2df7a570195815357c6f471443ad373fffbf6d",
+  "code": "e41242e79856b8c39402fcb02dbac2d7dd8d029182f8cdfaaf52b49d6d7f3a00",
+  "results": "31cd7654babb9ec16d8fd4f44f9ad45bb925d392bf13326fd40e7a6917b526ad",
   "supplement": [
-    "Sammlung3-Linux.txt"
+    "Sammlung4-Linux.txt"
   ]
 }

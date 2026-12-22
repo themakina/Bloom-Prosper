@@ -11695,6 +11695,94 @@
           "key": "korb"
         },
         {
+          "id": "rezept.zwetschgenroester",
+          "name": "Zwetschgenröster",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.hauszwetschge"
+          ],
+          "source": "spiel",
+          "description": "Hausrezept ab Küche Stufe 2: halbierte Zwetschgen mit wenig Zucker in einer Nacht zu Röster einkochen. Das Gasthaus reicht ihn zum Kaiserschmarrn.",
+          "cooking": {
+            "count": 3,
+            "nights": 1,
+            "cost": 2.3,
+            "price": 25.9,
+            "keep": 21,
+            "color": "6b2346",
+            "preferred": "sort.hauszwetschge"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 6b2346",
+          "dependencies": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.hauszwetschge"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Zwetschgenröster",
+          "playable": true,
+          "key": "zwetschgenroester"
+        },
+        {
+          "id": "rezept.quittenbrot",
+          "name": "Quittenbrot",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.quince",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.apfelquitte"
+          ],
+          "source": "spiel",
+          "description": "Hausrezept ab Küche Stufe 4: Quittenmus drei Nächte eindicken, in Stücke schneiden und im kleinen Glas schichten. Hält besonders lange.",
+          "cooking": {
+            "count": 4,
+            "nights": 3,
+            "cost": 3.4,
+            "price": 39.9,
+            "keep": 60,
+            "color": "b5651d",
+            "preferred": "sort.apfelquitte"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · b5651d",
+          "dependencies": [
+            "ware.quince",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.apfelquitte"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Quittenbrot",
+          "playable": true,
+          "key": "quittenbrot"
+        },
+        {
           "id": "rezept.sauce",
           "name": "Tomatensoße",
           "section": "Grundrezept",
@@ -20301,6 +20389,54 @@
           "evidence": "",
           "playable": true,
           "key": "kirschkonfituere"
+        },
+        {
+          "id": "ware.zwetschgenroester",
+          "name": "Zwetschgenröster",
+          "section": "Küchenware",
+          "links": [
+            "rezept.zwetschgenroester"
+          ],
+          "source": "spiel",
+          "description": "25,90 € Grundpreis. 21 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 6b2346",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "zwetschgenroester"
+        },
+        {
+          "id": "ware.quittenbrot",
+          "name": "Quittenbrot",
+          "section": "Küchenware",
+          "links": [
+            "rezept.quittenbrot"
+          ],
+          "source": "spiel",
+          "description": "39,90 € Grundpreis. 60 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · b5651d",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "quittenbrot"
         }
       ]
     },

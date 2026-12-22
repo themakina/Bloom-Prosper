@@ -84,6 +84,9 @@ BP-085	Früher KI-Spielversuch	market	Bloom Market	Aktion mit Modellwahl	market.
 BP-086	Autonome Betriebe	world	Bloom World	Aktion mit Modellwahl	world.season
 BP-087	Der Talbote und Marktberichte	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-088	Ereignisse und prozedurale Aufträge	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.01	Dorfkalender mit Jahreszeitenfesten, Markttag und Wanderhändler	dynamics	Bloom Dynamics	Kein Modellauftrag	–
+BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloom Dynamics	Technische Anbindung	–
+BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
@@ -355,6 +358,7 @@ BP-139.01	Produkt vom Suchtreffer bis ins Regal	interaction	Bedienung	Kein Model
 BP-006.01	Spielbarer Sommergarten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-006.02	Welt mit Zahl oder Text starten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-006.03	Titelbild mit Hauptmenü beim Programmstart	engine	Bloom Engine	Kein Modellauftrag	–
+BP-006.04	Hauptmenü mit neuem Spiel, Laden, Einstellungen und Mitwirkenden	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.06	Gartenterrasse bauen und umsetzen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.07	Schiebetür am Gewächshaus	engine	Bloom Engine	Kein Modellauftrag	–
 BP-101.05	Möbel, Beschläge und Keramik	experience	Bloom Experience	Kein Modellauftrag	–
@@ -372,6 +376,7 @@ BP-105.03	Werkzeugleiste, Navigation und eigene Zeichen	interaction	Bedienung	Ke
 BP-105.04	Regelprüfung der Bedienelemente in drei Bildformaten	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.05	Ruhige Fenster und Menüs	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.06	Lesbare Texte beim Umbruch, Zählen und Zeigen	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.07	Tastenbelegung als Übersicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-131.02	Kosten, Wirkung, Sperre und Ausweg am Auslöser	interaction	Bedienung	Kein Modellauftrag	–
 BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
 BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
@@ -436,7 +441,7 @@ BP-066.06	Lieferverträge mit Machbarkeitsprüfung	market	Bloom Market	Kein Mode
 BP-103.13	Hitzewelle, Hagel, Starkregen und Überflutung	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-068.02	Stromversorgung mit Verbrauch und Ausfall	networks	Bloom Networks	Kein Modellauftrag	–
 BP-091.07	Ursachen für Güte und Ertrag je Beet, später für Gewinn und Aufträge	botany	Bloom Botany	Kein Modellauftrag	–
-BP-094.07	Freischaltungen mit Meldung und Übersicht	relations	Bloom Social	Geplant	–
+BP-094.07	Freischaltungen mit Meldung und Übersicht	relations	Bloom Social	Kein Modellauftrag	–
 BP-115.03	Integritätsregeln aus dem Master-Auftrag in der Logikprüfung	validation	Bloom Validation	Kein Modellauftrag	–
 BP-066.07	Eine Preisrechnung für alle Absatzwege	market	Bloom Market	Kein Modellauftrag	–
 BP-066.08	Preisstrategien der Anbieter mit Preisversuchen	market	Bloom Market	Kein Modellauftrag	–
@@ -735,6 +740,7 @@ BP-070.03	Grobe Fruchtrückstände aus Saft filtern	production	Bloom Production	
 BP-070.04	Flaschen für Wiederbefüllung bürsten	production	Bloom Production	Kein Modellauftrag	–
 BP-070.05	Abfüllverluste mit Trichter begrenzen	production	Bloom Production	Kein Modellauftrag	–
 BP-070.06	Gläser in Etappen entnehmen	production	Bloom Production	Kein Modellauftrag	–
+BP-070.08	Hausrezepte über die Küchenstufe	production	Bloom Production	Kein Modellauftrag	–
 BP-073.01	Geschenkpakete nach Nettogewicht füllen	production	Bloom Production	Geplant	–
 BP-075.01	Reifendruck vor der Tour prüfen	machines	Geräte	Geplant	–
 BP-075.02	Starthilfe aus dem Fuhrpark	machines	Geräte	Geplant	–
@@ -809,6 +815,7 @@ BP-056.04	Hunger, Durst und Müdigkeit bei der Freizeitplanung prüfen	relations
 BP-056.05	Eigene Wünsche für den Tag vormerken	relations	Bloom Social	Geplant	–
 BP-056.06	Ein Lebensziel über mehrere Hofjahre verfolgen	relations	Bloom Social	Geplant	–
 BP-056.07	Einen Lieblingsort im Garten festlegen	relations	Bloom Social	Geplant	–
+BP-056.08	Fertigkeiten der Hofleitung	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.01	Freundschaft aus gemeinsamen Erlebnissen entwickeln	households	Haushalte	Geplant	–
 BP-058.02	Zum privaten Gartenbesuch einladen	households	Haushalte	Geplant	–
 BP-058.03	Reservierte Plätze beim Eintreffen erneut prüfen	households	Haushalte	Geplant	–
