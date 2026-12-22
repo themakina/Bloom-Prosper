@@ -8478,6 +8478,7 @@ neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Clear(Valley,para
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Days(Valley,int)	67	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Refused(Valley,Action < Valley >)	68	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Run()	75	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/RotationTests.cs	Tal.RotationTests.Rework()	183	–	BP-040 BP-035 BP-036 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Check(bool,string)	10	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Work(Valley,Result)	11	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.WaterLimit()	17	–	BP-079 BP-066	Fachvergleich offen

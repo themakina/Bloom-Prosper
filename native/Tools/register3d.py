@@ -1559,6 +1559,11 @@ LOG.update(Wegeinmuendungspiel="Einmuendung-Belag-Linux")  # ↳ Bindet die Clie
 PROBE_TYPES.update(Wegeinmuendungspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Wegeinmuendungspiel="Bauleiste mit Einmünden statt Strecke bauen, Vorschau mit eingerahmtem gemeinsamem Feld und Mehrkosten, Wahl bleibt beim Griff zur Bauleiste, Bau, Laden und Rücknahme.")  # ↳ Beschreibt die belegte Wirkung.
 
+# BP-040.04, BP-040.06: Beim Vereinen geteilter Beete gilt der späteste Räumungstag eines Teils für das ganze Beet, Teilen gibt ihn an beide Teile weiter.
+LOG.update(Kohlpauseumbaukern="Kohlpause-Beetumbau-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit dem Beetumbau.
+PROBE_TYPES.update(Kohlpauseumbaukern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kohlpauseumbaukern="Romanesco auf einer abgeteilten Fläche, Vereinen unter der ursprünglichen Nummer mit Pause im ganzen Beet und Resttagen in der Meldung, Hinweis vor der Kohlsaat, erneutes Teilen mit Pause in beiden Teilen, Laden.")  # ↳ Beschreibt die belegte Wirkung.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

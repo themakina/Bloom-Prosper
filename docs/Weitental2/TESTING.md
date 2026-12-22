@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kohlpause beim Vereinen geteilter Beete
+
+[Spielcode 3926e3bcbc15](https://github.com/themakina/Bloom-Prosper/commit/3926e3bcbc1510989f95bc7940dac4e81c995da9ec4696986ba720d794770a73) · [Prüfstand af8310b0fa22](https://github.com/themakina/Bloom-Prosper/commit/af8310b0fa222732f82459127f48dddf0a16ff91e79ed639994eff0658251ba9) · [Vollständiger Prüflauf unter Linux](Tests31/Kohlpause-Beetumbau-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kohlpause-Beetumbau-Linux.txt 'Kohlpause beim Vereinen geteilter Beete, Einmünden auch bei anderem Belag mit dem vorhandenen Belag im gemeinsamen Feld, Vorschau rahmt die gemeinsamen Wegfelder ein, Abzweig und Kreuzung an gezeichneten Wegen nur mit Einmünden, Kassenprognose ohne Kühlstrom nach der höchsten Kühldauer, Zähltexte in der Einzahl, Kühlstrom nach den Morgenlöhnen, Ernteversicherung nach Teilernte, deutsches Zahlenformat, Kreuzung hinter dringender Arbeit und Frostregel mit wirksamem Vlies, unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Offener Punkt aus BP-040.04, Teil von BP-040.06.
+
+- **Vereinen.** `OK KOHLPAUSE BEIM BEETUMBAU` teilt ein Beet, zieht Romanesco nur auf der abgeteilten Fläche und räumt sie. Zwei Tage später vereint **Alle Bereiche vereinen** beide Teile unter der ursprünglichen Nummer. Das ganze Beet trägt danach den Räumungstag der Romanesco-Fläche, die Meldung endet mit „Kohlpause noch 26 Tage“, und das Beetfenster warnt vor einer Kohlsaat. Vorher behielt das vereinte Beet nur den Räumungstag des Hauptteils und die Pause war verloren.
+- **Teilen.** Nach dem Laden teilt die Probe das Beet quer. Beide Teile tragen dieselbe Pause. Danach lädt sie den Hof noch einmal.
+- **Gegenprobe.** Ohne die Übernahme scheitert die Probe an „Zusammenlegen behält die Kohlpause“, die Meldung lautet nur „Die Bereiche bilden wieder eine gemeinsame Anbaufläche.“
+- **Übrige Prüfzeilen.** Der volle Lauf hat 1212 OK-Zeilen, eine mehr als der Lauf Einmuendung-Belag-Linux. Alle übrigen Zeilen sind bis auf Laufzeiten und die gezählten Methoden in `OK Dezimalumrechnung` dieselben.
+
 ## Einmünden bei anderem Belag
 
 [Spielcode 2e0b78c10108](https://github.com/themakina/Bloom-Prosper/commit/2e0b78c10108f6f4ef316b498a3ed0f4fbc29fa4879ec9daa687fb7945c49981) · [Prüfstand 3a5a29af23d5](https://github.com/themakina/Bloom-Prosper/commit/3a5a29af23d544e7e6a3438cd4fab0d0c7c4cb7d6ad01d31a71d92e32a9c1a8c) · [Vollständiger Prüflauf unter Linux](Tests31/Einmuendung-Belag-Linux.txt)
