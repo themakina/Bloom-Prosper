@@ -1981,6 +1981,12 @@ LOG.update(Steuerkern="Spiellogik8-Linux", Steuerspiel="Spiellogik8-Linux")  # �
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik8-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern, Kostenhinweis, Nachtvorschau und Ruhefenster mit den Steuern des Abends im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik8-Linux.
 
+# Spiellogik beim Durchspielen, Paket 9: Die Hofübergabe nennt Weidetiere, Bienenvölker und die Steuern beim Finanzamt
+# (BP-072.04, BP-071.10, BP-052.01, BP-052.02).
+LOG.update(Hofuebergabekern="Spiellogik9-Linux", Hofuebergabespiel="Spiellogik9-Linux")  # ↳ Tiere und Steuern in der Hofübergabe in Kern und Client aus einem Lauf.
+EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling, Weidetiere, Bienenvölker und Steuern in der Gegenüberstellung")  # ↳ Ergänzt den Nachweis aus Spiellogik9-Linux.
+EVIDENCE.update(Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung, volle Gegenüberstellung mit Steuern und Tieren ohne Kürzung")  # ↳ Ergänzt den Nachweis aus Spiellogik9-Linux.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

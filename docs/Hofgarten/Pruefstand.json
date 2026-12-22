@@ -2397,12 +2397,20 @@
           "results": "cd824d9b2ce61d3998efd8a37c3f9f23da4cdb329214f5ae17c505bca515f025"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "d727bebdeace69e14d13d014894eee082cf55b3256468cbdf9296e06205e1116",
+      "results": "c9b3329be60b22476446a19c66312c588a39143619cd696e83eb5c2947413ede",
+      "supplement": [
+        "Spiellogik8-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d727bebdeace69e14d13d014894eee082cf55b3256468cbdf9296e06205e1116",
-  "results": "c9b3329be60b22476446a19c66312c588a39143619cd696e83eb5c2947413ede",
+  "code": "1506de096bd752b30ee6aad7a6d75b067eee0a33510228826617100ee28d59c3",
+  "results": "ad8ec87dfab89aeab12f73e1828f95172a436fbca3b071e463c7c078cc82e099",
   "supplement": [
-    "Spiellogik8-Linux.txt"
+    "Spiellogik9-Linux.txt"
   ]
 }

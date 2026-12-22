@@ -3554,8 +3554,8 @@ neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverWrap(string,float,int)	30
 neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverWrap(string,float,int).Fits(string)	31	–	BP-072	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverWrap(string,float,int).Wrap(IEnumerable < string >,string)	33	–	BP-072	Fachvergleich offen
 neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverPage()	48	–	BP-072	Fachvergleich offen
-neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverPage().Column(List < string >,float)	67	–	BP-072	Fachvergleich offen
-neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.HandOver(TakeoverPlan)	82	–	BP-072	Fachvergleich offen
+neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.TakeoverPage().Column(List < string >,float)	72	–	BP-072	Fachvergleich offen
+neu	–	–	native/Tal/TakeoverPage.cs	Tal.Hud.HandOver(TakeoverPlan)	87	–	BP-072	Fachvergleich offen
 neu	–	–	native/Tal/TalkWindow.cs	Tal.Hud.PriceSuggestion(BloomTicket,string ?)	12	–	BP-085 BP-065 BP-080 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/TalkWindow.cs	Tal.Hud.TalkPriceView	21	–	BP-085 BP-065 BP-080 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/TalkWindow.cs	Tal.Hud.ProposedDifference	22	–	BP-085 BP-065 BP-080 BP-066	Fachvergleich offen
@@ -5975,12 +5975,13 @@ neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.NameInUse(string).Person(s
 neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.TakeoverBlock(string)	50	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.TakeoverPlan(string,bool)	66	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Holdings()	85	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Holdings().Add(int,string,string)	90	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Duties()	97	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Charge(string)	114	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.ConfirmTakeover(TakeoverPlan ?)	121	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.TakeoverText(Takeover)	136	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.ValidTakeovers(State)	140	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Holdings().Add(int,string,string)	94	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Duties()	102	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.TaxDuty()	124	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.Charge(string)	138	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.ConfirmTakeover(TakeoverPlan ?)	145	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.TakeoverText(Takeover)	160	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalCore/FarmTakeover.cs	Tal.Valley.ValidTakeovers(State)	164	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/TalCore/FenceTrace.cs	Tal.FenceTrace.Piece.Price.get	13	–	BP-015 BP-016	Fachvergleich offen
 neu	–	–	native/TalCore/FenceTrace.cs	Tal.FenceTrace.Piece.Price.set	13	–	BP-015 BP-016	Fachvergleich offen
 neu	–	–	native/TalCore/FenceTrace.cs	Tal.FenceTrace.Piece.Spans	16	–	BP-015 BP-016	Fachvergleich offen
@@ -9112,9 +9113,9 @@ neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Catalog()	268	–	BP-052 
 neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Catalog().Card(string)	270	–	BP-052 BP-046 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Candles()	284	–	BP-052 BP-046 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Candles().Bad(Action,Action,string)	313	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Year()	331	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Handles()	356	–	BP-052 BP-046 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Run()	384	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Year()	332	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Handles()	357	–	BP-052 BP-046 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/ApiaryTests.cs	ApiaryTests.Run()	385	–	BP-052 BP-046 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/AubergineTests.cs	Tal.AubergineTests.Check(bool,string)	12	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
 neu	–	–	native/TalTests/AubergineTests.cs	Tal.AubergineTests.Done(Valley)	13	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
 neu	–	–	native/TalTests/AubergineTests.cs	Tal.AubergineTests.Work(Valley,Result)	17	–	BP-035 BP-036 BP-032 BP-070 BP-103	Fachvergleich offen
@@ -10779,10 +10780,13 @@ neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Drain(Valley)	17	–	
 neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Until(Valley,int)	21	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Rest(Valley)	23	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Run()	31	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Blocks()	38	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Confirm()	71	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Manipulated()	114	–	BP-072 BP-090	Fachvergleich offen
-neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Whole()	130	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Blocks()	40	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Confirm()	73	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Manipulated()	116	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Whole()	132	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Animals()	165	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Taxes()	191	–	BP-072 BP-090	Fachvergleich offen
+neu	–	–	native/TalTests/TakeoverTests.cs	TakeoverTests.Taxes().Duty()	193	–	BP-072 BP-090	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Check(bool,string)	12	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Good(Result)	13	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Refused(Result,string,string)	14	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
