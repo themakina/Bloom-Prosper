@@ -30,6 +30,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Fachmarkt in 
         var signs=w.Centre.FindChildren("*","Label3D",true,false).OfType<Label3D>().ToList();  // ↳ Alle Schilder der Halle.
         var cart=signs.Single(s=>s.Text=="WAGEN");var till=signs.Single(s=>s.Text.StartsWith("KASSE"));  // ↳ Wagen- und Kassenschild.
         float near=w.Eye.GlobalPosition.DistanceTo(cart.GlobalPosition);  // ↳ Abstand vom Auge an der Wagenstation.
+        float fade=cart.VisibilityRangeBegin;  // ↳ Ausblendabstand, gemerkt für die Meldung nach dem Neuladen.
         Must(near<cart.VisibilityRangeBegin&&till.VisibilityRangeBegin==cart.VisibilityRangeBegin&&cart.VisibilityRangeBegin<4,"Wagenschild direkt vor dem Auge ausgeblendet");  // ↳ Ab vier Metern, also in jeder Hofansicht, sichtbar.
         // Hallenseiten und Wareneingang lassen Ort und Blick.
         float yaw=w.Yaw,pitch=w.EgoPitch;  // ↳ Blick an der Wagenstation.
@@ -37,6 +38,16 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Fachmarkt in 
         Must(w.Ego&&Panel=="hall"&&Mathf.IsEqualApprox(w.Yaw,yaw)&&Mathf.IsEqualApprox(w.EgoPitch,pitch),"Kassenseite ohne Kamerasprung");  // ↳ Kein Regalblick von oben.
         Ui.OpenReceiving();yield return 0;w.Camera(V,h);  // ↳ Wareneingang wie über den Lieferplan.
         Must(w.Ego&&Panel=="hall"&&Mathf.IsEqualApprox(w.Yaw,yaw),"Wareneingang ohne Drehung");  // ↳ Keine halbe Drehung.
+        // Einkaufen: Wagen nehmen und am Regal einpacken. Das Fenster folgt der Hofperson, die Ego-Ansicht bleibt dabei.
+        Open("");yield return 0;Ui.VisitMarket();yield return 0;  // ↳ Fenster neu öffnen, die Hofperson steht schon an der Wagenstation.
+        Hit("Wagen Einkaufswagen");yield return 0;  // ↳ Kostenloser Wagen wie im gewöhnlichen Einkauf.
+        Ui.MarketObject(V.Hall.Bay("compost").Shelf,true);yield return 0;  // ↳ Kompostregal wählen, ohne Regalblick von oben.
+        Must(w.Ego&&Panel=="hall"&&V.Cart!=null,"Wagen und Regal ohne Kamerasprung");  // ↳ Wagen genommen, Blick unverändert.
+        Hit("Einpacken");yield return 0;  // ↳ Die Hofperson geht selbst zum Regal und packt ein.
+        Must(w.Ego&&V.Player.Jobs.Count>0,"Einpacken lässt die Ego-Ansicht stehen");  // ↳ Bisher sprang die Kamera hier zur Verfolgung von oben.
+        int fetch=0;  // ↳ Bilder vom Wagen bis zur Ware im Wagen.
+        for(int i=0;i<12000&&V.Player.Jobs.Count>0;i++){Frame();kept&=w.Ego;fetch++;}  // ↳ Weg zum Regal und Griff ins Regal.
+        Must(kept&&V.InCart("compost")>0,"Ware im Wagen, die Ego-Ansicht blieb");  // ↳ Der Einkauf selbst bleibt unverändert.
         Open("");UpdateEgoLook();  // ↳ Fenster schließen.
         Must(EgoLook,"Nach dem Fenster gilt wieder der Mausblick");  // ↳ Der Zeiger wird wieder gefangen.
         // In der Halle mit W einen Schritt weiter.
@@ -46,12 +57,21 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Fachmarkt in 
         for(int i=0;i<40;i++){w.Move(new Vector2(0,-1),h);Frame();}  // ↳ Taste vor halten.
         for(int i=0;i<240&&(i==0||V.Player.Jobs.Count>0);i++){w.Move(Vector2.Zero,h);Frame();}  // ↳ Loslassen und anhalten.
         Must(V.Player.At!=from&&V.Hall.Contains(V.Player.At)&&w.Ego,"Mit W durch den Gang der Halle");  // ↳ Schritte über denselben Gehbefehl.
+        yaw=w.Yaw;w.Track(V.Player);w.Camera(V,h);  // ↳ Wie „Zur laufenden Arbeit“ und jedes Fenster, das der Hofperson folgt.
+        Must(w.Ego&&Mathf.IsEqualApprox(w.Yaw,yaw),"Folgen der eigenen Figur bleibt in der Ego-Ansicht");  // ↳ Kein Wechsel und keine Drehung.
         // Zurück in die Hofansicht: Dort springt der Marktweg wie bisher zur Verfolgung von oben.
         KeyPress(Key.Y);yield return 0;UpdateEgoLook();  // ↳ Taste Y führt zurück.
         Must(!w.Ego&&!EgoLook,"Rückkehr in die Hofansicht");  // ↳ Zeiger frei.
+        // Einer anderen Figur folgen und die Nahansicht bleiben Blicke von außen.
+        w.EnterEgo();w.Track(V.Helper);  // ↳ Wie „Folgen“ bei Mira.
+        Must(!w.Ego&&w.Tracking(V.Helper),"Folgen einer anderen Figur verlässt die Ego-Ansicht");  // ↳ Wie bisher.
+        w.EnterEgo();w.CloseUp(V.Player);  // ↳ Wie „Nahansicht“ in der Personenliste.
+        Must(!w.Ego&&w.InCloseUp,"Nahansicht der eigenen Figur verlässt die Ego-Ansicht");  // ↳ Wie bisher.
+        w.StopCloseUp();  // ↳ Zurück zur Hofansicht.
+        LoadWorld(Valley.Create(263));yield return 0;w=World;  // ↳ Frischer Hof ohne Wagen für den Vergleich, mit neu gebauter Hofansicht.
         Ui.VisitMarket();yield return 0;  // ↳ Derselbe Weg aus der Hofansicht.
         Must(!w.Ego&&Panel=="hall"&&Mathf.IsEqualApprox(w.Distance,10)&&Mathf.IsEqualApprox(w.Pitch,1.03f),"Hofansicht verfolgt den Marktweg wie bisher");  // ↳ Unverändertes Verhalten außerhalb der Ego-Ansicht.
         Open("");  // ↳ Fenster schließen.
-        GD.Print($"OK EGOHALLE · Markt öffnet den Fachmarkt und die Hofperson geht in der Ego-Ansicht zur Wagenstation, Blick in Laufrichtung in {along} von {frames} Bildern, Kasse und Wareneingang ohne Kamerasprung, Wagen- und Kassenschild unter {cart.VisibilityRangeBegin*100:0} cm ausgeblendet (Auge {near*100:0} cm vor dem Wagenschild), Mausblick nach dem Fenster, Schritt mit W durch den Gang, Hofansicht verfolgt den Marktweg wie bisher");  // ↳ Ergebniszeile der Probe.
+        GD.Print($"OK EGOHALLE · Markt öffnet den Fachmarkt und die Hofperson geht in der Ego-Ansicht zur Wagenstation, Blick in Laufrichtung in {along} von {frames} Bildern, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Kompostregal in der Ego-Ansicht ({fetch} Bilder), Wagen- und Kassenschild unter {fade*100:0} cm ausgeblendet (Auge {near*100:0} cm vor dem Wagenschild), Mausblick nach dem Fenster, Schritt mit W durch den Gang, Folgen der eigenen Figur bleibt, Folgen von Mira und Nahansicht verlassen die Ego-Ansicht, Hofansicht verfolgt den Marktweg wie bisher");  // ↳ Ergebniszeile der Probe.
     }  // ↳ Ende von EgoHallChecks
 }  // ↳ Ende von Main
