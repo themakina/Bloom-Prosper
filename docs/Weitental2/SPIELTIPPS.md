@@ -779,6 +779,8 @@ Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös fü
 
 > **In Entwicklung auf main · Fünf neue Gläser aus dem Gemüsegarten** · Unter **Gartenernte** stehen jetzt auch Basilikumpesto, Eingelegter Knoblauch, Selleriesalat, Grünkohl im Glas und Brokkolisuppe. Für ein Glas brauchst du einen Schnitt Basilikum, eine Ernte Grünkohl oder einen Brokkolikopf, bei Knoblauch und Sellerie zwei Knollen derselben Güte. Dazu kommen zwei Liter Wasser und 2,10 € bis 3,40 € am Herd. Nach ein bis zwei Nächten holst du das Glas ab. Eingelegter Knoblauch hält 90 Tage, Brokkolisuppe 14 Tage. Die Gläser kannst du am Markt verkaufen und bei der Dorfschau in der Klasse Eingemachtes zeigen.
 
+> **In Entwicklung auf main · Gläser aus dem Umland** · Unter **Umland** kochst du Bärlauchpesto, Heidelbeerkonfitüre, Trockenpilze und Schlehengelee aus den Funden im Talwald, je Jahreszeit eines. Zutaten, Kosten und Haltbarkeit stehen unter [Was finde ich im Wald und am Bach?](#was-finde-ich-im-wald-und-am-bach)
+
 **Abfüllen mit Glasheber, Trichter und Flaschenbürste**
 
 Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
@@ -921,6 +923,17 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > Jeden Ort kannst du einmal am Tag besuchen. Jede Ware wächst nur in begrenzter Menge, etwa 28 Bund Bärlauch oder 10 Forellen in einer Jahreszeit. Ist der Vorrat erschöpft, wächst ab der nächsten Jahreszeit Neues. Um 21 Uhr ist es im Wald zu dunkel. Brichst du zu spät auf, sperrt das Fenster den Gang. Im Lager muss Platz für den größten möglichen Fund sein.
 >
 > Die Funde sind Hofware wie Obst und Fang. Bärlauch und Heidelbeeren bleiben drei Tage frisch, Maronen und Fische zwei, Schlehen zehn. Verkaufe sie am Hofstand, auf der Dorfrunde oder über **M** auf dem Dorfmarkt. Emil im Gasthaus fragt nach Bärlauch, Maronen und Fisch, Mila im Café nach Heidelbeeren und Lotte am Markt nach allem aus dem Wald. In der Dorfschau zeigst du Bärlauch bei den Kräutern, Heidelbeeren und Schlehen beim Obst, Maronen beim Fruchtgemüse und die Fische bei Stall, Teich und Bienen. Die Hofchronik zählt jeden Fund.
+>
+> **Was koche ich aus den Funden?** · In deiner [Einkochküche](#obstwiese-und-einkochküche) steht unter dem Reiter **Umland** für jede Jahreszeit ein Glas aus dem Talwald. Klicke wiederholt auf **Umland**, um zwischen den beiden Seiten zu blättern. Im Fenster **Streifzug ins Umland** öffnet **Zur Hofküche** gleich die Seite mit dem Glas der laufenden Jahreszeit. Ohne eigene Küche heißt der Knopf **Hofküche planen** und startet die Bauplanung. Fehlt dir die Zutat, führt **Im Umland sammeln** im Rezept zurück zum Streifzug. Jeder Ansatz braucht Funde derselben Güte, zwei Liter Wasser und einen freien Herdplatz, aber kein Gebinde aus dem Fachmarkt.
+>
+> | Glas | Zutat | Am Herd | Nächte | Haltbar | Grundpreis | Abnehmer |
+> | --- | --- | ---: | ---: | ---: | ---: | --- |
+> | Bärlauchpesto | 3 Bund Bärlauch | 3,20 € | 1 | 21 Tage | 18,90 € | Emil im Gasthaus |
+> | Heidelbeerkonfitüre | 2 Schalen Heidelbeeren | 2,60 € | 2 | 42 Tage | 17,90 € | Mila im Café |
+> | Trockenpilze | 2 Maronenpilze | 1,40 € | 3 | 90 Tage | 19,90 € | Johann in der Mühle |
+> | Schlehengelee | 2 Schalen Schlehen | 2,90 € | 2 | 45 Tage | 16,90 € | Lotte am Markt |
+>
+> So hält die Ernte des Waldes über ihre Jahreszeit hinaus: Bärlauch bleibt drei Tage frisch, als Pesto drei Wochen. Der Tagespreis am Markt schwankt wie bei allen Gläsern mit der Nachfrage. In der Dorfschau zählen die vier Gläser zum **Eingemachten**. Fische aus dem Talbach verkaufst du frisch.
 
 ## Bienen halten und Honig ernten
 

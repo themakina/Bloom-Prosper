@@ -10,6 +10,10 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // Wege. Die Funde folgen fest aus Startwert, Tag, Ort und Wetter und verbrauchen keinen Zufallszug des Hofs. Jede Ware
 // hat je Jahreszeit einen begrenzten Vorrat im Umland, jeder Ort lässt sich einmal am Tag besuchen. Der Spielstand
 // erhält seinen Abschnitt erst mit dem ersten Streifzug, ältere Spielstände laden unverändert.
+// BP-093.02 · Wildküche. Jede Jahreszeit hat ein Rezept der Hofküche aus dem Fund des Talwalds: Bärlauchpesto im
+// Frühling, Heidelbeerkonfitüre im Sommer, Trockenpilze im Herbst und Schlehengelee im Winter. Die Gläser laufen über
+// den vorhandenen Herd (Workshop.cs) mit Güte, Nächten, Abholung und Frist wie Fond und Aspik vom Teich. Ihre
+// Nachfrage folgt der Zutat und verbraucht keinen Zufallszug. Ältere Spielstände erhalten leere Plätze für die Gläser.
 
 // Ein Ort im Umland mit Gehzeit vom Wanderweg je Richtung und Zeit vor Ort, beides in Spielminuten.
 public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk,int Work,string Note)  // ↳ Feste Angaben je Ort.
@@ -22,6 +26,11 @@ public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk
 // Karte der Art im Hofatlas (Pflanzenbuch oder Tierkarte).
 public sealed record WildGood(string Key,string Name,string Latin,string Family,string Place,int[] Seasons,decimal Price,  // ↳ Katalogangaben wie bei jeder Hofware.
     int Keep,int Least,int Most,int Stock,string[] Buyers,string Ref,string Note);  // ↳ Frist, Spanne je Gang, Vorrat, Käufer, Artkarte und Hinweis.
+
+// Ein Glas der Hofküche aus einem Fund des Umlands (BP-093.02): Zutat und Menge je Ansatz, Kosten für Öl, Zucker oder
+// Holz, Nächte am Herd, Grundpreis, Frist ab Fertigstellung in Tagen, Abnehmer im Dorf und Farbe des Glasinhalts.
+public sealed record WildDish(string Key,string Name,string Input,int Count,decimal Cost,int Nights,decimal Price,  // ↳ Dieselben Angaben wie bei Fond und Aspik vom Teich.
+    int Keep,string Buyer,string Color,string Note);  // ↳ Frist, Abnehmer, Farbe für das Glaszeichen und Hinweis für Katalog und Lager.
 
 // Vorschau eines Streifzugs: Auftrag, Kosten der Tageskarte, Spanne der möglichen Funde, Warennamen und Sperrgrund.
 public sealed record ForayQuote(TaskOrder Order,decimal Cost,int Least,int Most,string Finds,string Problem)  // ↳ Wie das Angebot am Gewässer.
@@ -70,11 +79,27 @@ public static class Outskirts  // ↳ Katalog des Umlands.
         new("barsch","Flussbarsch","Perca fluviatilis","Bachfische",Brook,[0,1,2,3],6.80m,2,1,3,18,["inn"],"tier.barsch",  // ↳ Ganzjährig, im Winter einer weniger, eigene Tierkarte.
             "Fang aus dem Auensee an der Bachmündung. Im Winter beißt er seltener. Am folgenden Tag zuletzt verkäuflich."),  // ↳ Hinweis für Katalog und Lager.
     ];  // ↳ Ende von Goods
+    // Wildküche (BP-093.02): je Ware des Talwalds ein Glas, in der Reihenfolge der Jahreszeiten. Die Fische vom Bach
+    // brauchen eine Räucherkammer und bleiben Frischware.
+    public static readonly WildDish[] Dishes=[  // ↳ Ein Rezept je Jahreszeit.
+        new("baerlauchpesto","Bärlauchpesto","baerlauch",3,3.20m,1,18.90m,21,"inn","5d8a2e",  // ↳ Frühling: drei Bund, eine Nacht, das Gasthaus nimmt es ab.
+            "Drei Bund Bärlauch mit Öl, Nüssen und Hartkäse püriert. Drei Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("heidelbeerkonfituere","Heidelbeerkonfitüre","heidelbeere",2,2.60m,2,17.90m,42,"cafe","3d3f73",  // ↳ Sommer: zwei Schalen, zwei Nächte, für das Café.
+            "Zwei Schalen wilde Heidelbeeren mit Gelierzucker eingekocht. Sechs Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("trockenpilze","Trockenpilze","marone",2,1.40m,3,19.90m,90,"mill","8a6a3f",  // ↳ Herbst: zwei Körbchen, drei Nächte auf dem Dörrgitter, für den Mühlenladen.
+            "Zwei Körbchen Maronenpilze in Scheiben über dem Herd gedörrt. Drei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("schlehengelee","Schlehengelee","schlehe",2,2.90m,2,16.90m,45,"market","5b2747",  // ↳ Winter: zwei Schalen, zwei Nächte, für den Wochenmarkt.
+            "Zwei Schalen Schlehen nach dem Frost entsaftet und mit Zucker geliert. Sechs Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
+    ];  // ↳ Ende von Dishes
     static readonly Dictionary<string,WildGood> byKey=Goods.ToDictionary(g=>g.Key);  // ↳ Schneller Zugriff für Lager, Frist und Ladeprüfung.
+    static readonly Dictionary<string,WildDish> dishByKey=Dishes.ToDictionary(d=>d.Key);  // ↳ Gläser der Wildküche nach Schlüssel.
     public static bool IsGood(string key)=>byKey.ContainsKey(key);  // ↳ Ware aus dem Umland.
     public static WildGood? Find(string key)=>byKey.GetValueOrDefault(key);  // ↳ Katalogangaben oder null.
+    public static bool IsDish(string key)=>dishByKey.ContainsKey(key);  // ↳ Glas der Wildküche aus einem Fund.
+    public static WildDish? Dish(string key)=>dishByKey.GetValueOrDefault(key);  // ↳ Rezeptangaben oder null.
+    public static WildDish? DishOf(string input)=>Array.Find(Dishes,d=>d.Input==input);  // ↳ Glas aus diesem Fund oder null, etwa für die Fische vom Bach.
     public static OutskirtsPlace? Place(string key)=>Array.Find(Places,p=>p.Key==key);  // ↳ Ort oder null.
-    public static int Keep(string key)=>Find(key)?.Keep??9;  // ↳ Frist der Ware, sonst die bisherige Vorgabe von neun Tagen.
+    public static int Keep(string key)=>Find(key)?.Keep??Dish(key)?.Keep??9;  // ↳ Frist der Ware oder des Glases, sonst die bisherige Vorgabe von neun Tagen.
     // Waren eines Orts in einer Jahreszeit, in der Reihenfolge des Katalogs.
     public static IEnumerable<WildGood> At(string place,int season)=>Goods.Where(g=>g.Place==place&&g.Seasons.Contains(season));  // ↳ Im Wald eine, am Bach eine oder zwei.
     // Gruppe im Weltmarkt (Eurostat, ECOICOP 2): Bachfische unter Fisch, Waldfrüchte unter Obst, Bärlauch und Pilze unter Gemüse.
@@ -87,10 +112,18 @@ public static class Outskirts  // ↳ Katalog des Umlands.
             c.Goods.Add(g.Key,new Good{Name=g.Name,Latin=g.Latin,Family=g.Family,Base=g.Price,Yield=g.Most+1,  // ↳ Eine Charge fasst höchstens einen Gang samt Wetterzuschlag.
                 Season=[..g.Seasons],WeeklyDemand=true,Note=g.Note});  // ↳ Gefragt in den Jahreszeiten, in denen sie wächst oder beißt.
         }  // ↳ Ende von Schleife über Goods
+        foreach(var d in Dishes){  // ↳ Gläser der Wildküche nach den Funden (BP-093.02).
+            var input=Find(d.Input)!;  // ↳ Der Fund, aus dem das Glas entsteht.
+            if(d.Count<1||d.Nights<1||d.Keep<1||d.Price<=d.Count*input.Price+d.Cost||!c.Buyers.ContainsKey(d.Buyer))  // ↳ Wie bei den Gläsern der Beetkulturen: Das Glas ist mehr wert als Zutat und Kosten.
+                throw new InvalidOperationException("Wildküche · ungültiges Rezept "+d.Key);  // ↳ Ein Datenfehler fällt schon beim Start auf.
+            c.Buyers[d.Buyer].Wants=[..c.Buyers[d.Buyer].Wants,d.Key];  // ↳ Gasthaus, Café, Mühlenladen und Wochenmarkt fragen nach dem Glas, sobald eines im Lager steht.
+            c.Goods.Add(d.Key,new Good{Name=d.Name,Input=d.Input,Ingredient=input.Name,Count=d.Count,Cost=d.Cost,  // ↳ Ein Rezept wie Fond und Aspik vom Teich.
+                Base=d.Price,Nights=d.Nights,Yield=1,Note=d.Note});  // ↳ Ein Glas je Ansatz. Die Nachfrage folgt der Zutat ohne Zufallszug.
+        }  // ↳ Ende von Schleife über Dishes
     }  // ↳ Ende von AddGoods
-    // Preis, Korb und Lager für die Waren des Umlands. Neue Höfe und ältere Spielstände erhalten sie leer, wie neue Kulturen.
+    // Preis, Korb und Lager für die Waren und Gläser des Umlands. Neue Höfe und ältere Spielstände erhalten sie leer, wie neue Kulturen.
     internal static void Stock(Farm f){  // ↳ Aufruf aus StartGarden und AdoptCatalog.
-        foreach(var g in Goods){f.Market.TryAdd(g.Key,new());f.Bag.TryAdd(g.Key,new int[3]);f.House.TryAdd(g.Key,new int[3]);}  // ↳ Je Ware ein Tagespreis und drei Güten.
+        foreach(string key in Goods.Select(g=>g.Key).Concat(Dishes.Select(d=>d.Key))){f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);}  // ↳ Je Ware und Glas ein Tagespreis und drei Güten.
     }  // ↳ Ende von Stock
 }  // ↳ Ende von Outskirts
 

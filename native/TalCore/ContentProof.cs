@@ -21,6 +21,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Village="native/TalTests/VillageTests.cs";  // ↳ Wohnhäuser und Gasthaus im Dorf.
     public const string Well="native/TalTests/GardenRunTests.cs";  // ↳ Brunnen als Wasserquelle der Gießrunde.
     public const string Frost="native/TalTests/FrostTests.cs";  // ↳ Blütenfrost auf blühfähigen Obstbäumen.
+    public const string Wild="native/TalTests/OutskirtsTests.cs";  // ↳ Funde aus Talwald und Talbach, Wildfische und die Gläser der Wildküche (BP-093).
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -66,6 +67,11 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
         yield return ("bau.inn",Village,"Treffpunkt am Gasthof");  // ↳ Die vier Stammgäste treffen sich mittags am Gasthof, in 128 Orten.
         yield return ("netz.well",Well,"Gießkanne am Brunnen");  // ↳ Umweg zum Brunnen, Wasserbilanz und kein Wasser über den Vorrat hinaus.
         yield return ("schaden.frost",Frost,"Blütenfrost am Apfelbaum");  // ↳ Frost nur im Blühfenster, kleinerer Fruchtansatz, Glied der Kette und Laden.
+        foreach(var w in Outskirts.Goods)  // ↳ Jeder Fund aus dem Umland (BP-093.01). Die Arten im Pflanzenbuch haben kein Anbauprofil und bleiben Katalog.
+            foreach(var id in w.Ref.StartsWith("tier.",StringComparison.Ordinal)?new[]{"ware."+w.Key,w.Ref}:new[]{"ware."+w.Key})  // ↳ Ware und bei Fischen die Tierkarte.
+                yield return (id,Wild,"Streifzug "+w.Name);  // ↳ Gang zum Wanderweg, Fund oder Fang, Einlagern und Laden.
+        foreach(var d in Outskirts.Dishes)  // ↳ Jedes Glas der Wildküche (BP-093.02).
+            foreach(var id in new[]{"rezept."+d.Key,"ware."+d.Key})yield return (id,Wild,"Wildküche "+d.Name);  // ↳ Ansatz aus dem Fund, Nächte am Herd, Abholung und Verkauf.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

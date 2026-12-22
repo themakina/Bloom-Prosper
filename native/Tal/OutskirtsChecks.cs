@@ -8,6 +8,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
     // Angel, die Breite aller Texte in allen Jahreszeiten, „Wanderweg zeigen“ und der Wegweiser in der Welt, der Start über
     // das Fenster, die ausgeblendete Figur unterwegs, Speichern und Laden unterwegs, die Funde im Lager mit gezeichneten
     // Zeichen, der zweite Gang am selben Tag, Angel und Tageskarte am Bach und die Regeln für Bedienelemente. Ansehen ändert nichts.
+    // Wildküche (BP-093.02): Verweis vom Umland zur Bauplanung und zur Einkochküche, Reiter „Umland“ mit beiden Seiten,
+    // Weg vom Rezept ohne Fund zurück ins Umland, Ansatz des Pestos über das Küchenfenster und Laden mit Glas am Herd.
     IEnumerable<int> OutskirtsChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Umland";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof am Morgen des ersten Tags.
@@ -93,10 +95,47 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Open("umland");yield return 0;yield return 0;  // ↳ Beide Orte für heute erledigt.
         Must(Ui.Locked("Streifzug Talwald")&&Ui.Locked("Streifzug Talbach"),"Beide Orte heute besucht");  // ↳ Keine Hauptschaltfläche mehr frei.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster am Abend.
+
+        // Wildküche: Ohne Küche beginnt über den Verweis die Bauplanung. Der Hinweis über den Verweisen bleibt zweizeilig.
+        var hint=Ui.Rows(Hud.OutskirtsHint,347,15).ToArray();  // ↳ Kopie der Zeilen, der Puffer wird beim nächsten Umbruch neu gefüllt.
+        Must(Ui.HasAction("Wildküche")&&hint.Length<=2,$"Verweis zur Hofküche und Hinweis in zwei Zeilen · {string.Join(" / ",hint)}");  // ↳ Lager, Abnehmer und Hofküche.
+        Hit("Wildküche");yield return 0;yield return 0;  // ↳ Noch keine eigene Küche.
+        Must(Tool=="build"&&Plan=="kitchen","Ohne Küche beginnt die Bauplanung");  // ↳ Wie „Küche planen“ im Hofatlas.
+        SwitchTool("look");Open("");yield return 0;  // ↳ Verlässt die Planung ohne Bau mit dem Werkzeug Ansehen.
+        var site=new Cell(4,1);Must(Act(V.Build("kitchen",site)),"Einkochküche bauen");int stove=V.At(site)!.Id;yield return 0;  // ↳ Dieselbe Stelle wie in der Kernprobe.
+        Open("umland");yield return 0;yield return 0;  // ↳ Das Fenster mit Küche.
+        Hit("Wildküche");yield return 0;yield return 0;  // ↳ Mit Küche öffnet der Verweis die Seite Umland.
+        Must(Panel=="preserves"&&Selected==stove&&Ui.HasAction("Rezept prüfen baerlauchpesto")&&Ui.HasAction("Rezept prüfen heidelbeerkonfituere"),"Frühling öffnet die Seite mit dem Bärlauchpesto");  // ↳ Glas der Jahreszeit.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die erste Seite der Wildküche mit gewähltem Reiter.
+        Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Blättert weiter.
+        Must(Ui.HasAction("Rezept prüfen trockenpilze")&&Ui.HasAction("Rezept prüfen schlehengelee")&&!Ui.HasAction("Rezept prüfen baerlauchpesto"),"Zweite Seite mit Herbst und Winter");  // ↳ Zwei Gläser je Seite.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die zweite Seite.
+        Hit("Fisch");yield return 0;Must(Ui.HasAction("Rezept prüfen broth")&&!Ui.HasAction("Rezept prüfen trockenpilze"),"Reiter Fisch verlässt die Wildküche");  // ↳ Die übrigen Reiter bleiben bedienbar.
+        Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Zurück zur ersten Seite der Wildküche.
+        Must(Ui.HasAction("Rezept prüfen baerlauchpesto"),"Erste Seite nach dem Wechsel");  // ↳ Beginnt wieder vorn.
+
+        // Ein Rezept ohne Fund führt ins Umland: Heidelbeeren gibt es erst im Sommer.
+        Hit("Rezept prüfen heidelbeerkonfituere");yield return 0;yield return 0;  // ↳ Prüfansicht des Sommerglases.
+        Must(V.CheckCooking(stove,"heidelbeerkonfituere",1).Free==0&&Ui.HasAction("Zutat prüfen"),"Ohne Heidelbeeren verweist das Rezept auf das Umland");  // ↳ „Im Umland sammeln“.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Prüfansicht.
+        Hit("Zutat prüfen");yield return 0;yield return 0;  // ↳ Weg zur Zutat.
+        Must(Panel=="umland","Zutat aus dem Umland öffnet den Streifzug");  // ↳ Das Fenster mit beiden Orten.
+
+        // Ansatz über das Küchenfenster: Bärlauchpesto aus dem heutigen Fund, Laden mit dem Glas am Herd.
+        Hit("Wildküche");yield return 0;yield return 0;  // ↳ Zurück in die Küche.
+        int grade=new[]{2,1,0}.First(q=>V.FreeIngredient("baerlauch",q)>=3);int herbs=V.S.Lots.Where(l=>l.K=="baerlauch").Sum(l=>l.N);  // ↳ Güte des heutigen Bärlauchs mit genug Bund.
+        Must(Ui.HasAction($"Kochen baerlauchpesto {grade}")&&!Ui.Locked($"Kochen baerlauchpesto {grade}"),$"Pesto in Güte {grade} ansetzbar");  // ↳ Freie Schaltfläche.
+        Hit($"Kochen baerlauchpesto {grade}");yield return 0;Drain();yield return 0;yield return 0;  // ↳ Ansatz über das Fenster, Weg und Arbeit am Herd.
+        Must(V.Stove(stove)!.Batches.Count==1&&V.Pot(V.Stove(stove)!.Batches[0])!.K=="baerlauchpesto"&&V.S.Lots.Where(l=>l.K=="baerlauch").Sum(l=>l.N)==herbs-3,"Pesto am Herd, drei Bund verbraucht");  // ↳ Zutat einmal gebucht.
+        Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Speichern und Laden mit Glas am Herd.
+        Must(V.Stove(stove)!.Batches.Count==1&&V.Pot(V.Stove(stove)!.Batches[0])!.K=="baerlauchpesto","Pesto am Herd nach dem Laden");  // ↳ Der Ansatz bleibt.
+        Open("preserves");Selected=stove;yield return 0;yield return 0;  // ↳ Küche mit belegtem Platz.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft den Herd mit dem Glas.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK UMLAND IM SPIEL · Hofsuche, Wegweiser und Wanderweg zeigen führen ins Fenster · Talbach ohne Angel gesperrt · Talwald über das Fenster, Figur unterwegs ausgeblendet, "+  // ↳ Meldet das Ergebnis.
-            $"Laden im Wald · {found} Funde mit Frist im Lager, zweiter Gang gesperrt · Talbach {fish} Fische, Tageskarte {Euro.Show(Outskirts.Ticket)} einmal gebucht · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Laden im Wald · {found} Funde mit Frist im Lager, zweiter Gang gesperrt · Talbach {fish} Fische, Tageskarte {Euro.Show(Outskirts.Ticket)} einmal gebucht · "+  // ↳ Streifzug.
+            $"Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit zwei Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von OutskirtsChecks
 }  // ↳ Ende von Main
 
