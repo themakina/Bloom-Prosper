@@ -21,13 +21,16 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Geschenke
     public static readonly string[] TasteNames=["Mag es nicht","Neutral","Mag es","Lieblingsgeschenk"];  // ↳ Anzeigenamen der Vorlieben in der Reihenfolge von GiftTaste
 
     // Vorliebe einer Person für eine Ware: Abneigung vor Lieblingsgeschenk. „Mag es“ gilt für Waren, die der Haushalt an der
-    // Haustür bevorzugt kauft (Favorite), und für Waren derselben Schauklasse wie ein Lieblingsgeschenk. Alles andere ist neutral.
+    // Haustür bevorzugt kauft (Favorite), und für Waren derselben Schauklasse wie ein Lieblingsgeschenk. Eingemachtes aus einer
+    // abgelehnten Ware lehnt die Person dabei ebenso ab, etwa Zwiebelconfit im Café, sonst widerspräche „Mag es“ dem Grund der
+    // Abneigung. Was ihr Haushalt selbst gern kauft, wie Karpfenfond am Marktstand, bleibt beliebt. Alles andere ist neutral.
     public GiftTaste Taste(int id,string k){  // ↳ Wirkung einer Ware als Geschenk
         if(id is <2 or >5||!Content.Goods.ContainsKey(k))return GiftTaste.Neutral;  // ↳ Unbekannte Personen und Waren bleiben neutral
         var card=FriendCards.Card(id);  // ↳ Feste Angaben der Person
         if(card.Dislikes.Contains(k))return GiftTaste.Disliked;  // ↳ Die feste Abneigung der Person
         if(card.Loves.Contains(k))return GiftTaste.Loved;  // ↳ Eines der wenigen Lieblingsgeschenke
         if(Favorite(id,k))return GiftTaste.Liked;  // ↳ Was der Haushalt an der Haustür gern kauft, mag er auch geschenkt
+        if(Content.Recipe(k)&&card.Dislikes.Contains(Content.Goods[k].Input))return GiftTaste.Disliked;  // ↳ Sonst Eingemachtes aus der abgelehnten Ware, mit demselben Grund beim Schenken.
         var kind=ShowBook.ClassOf(k);  // ↳ Schauklasse der Ware
         return kind!=null&&kind.Items.Any(x=>x!=k&&card.Loves.Contains(x))?GiftTaste.Liked:GiftTaste.Neutral;  // ↳ Verwandte Waren eines Lieblingsgeschenks mag die Person ebenfalls
     }  // ↳ Ende von Taste
