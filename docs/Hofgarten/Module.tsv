@@ -8,7 +8,7 @@ native/Core/Decimals.cs	Kern	BP-069 BP-122	3	–
 native/Core/Director.cs	Kern	BP-080 BP-083	14	–
 native/Core/Euro.cs	Kern	BP-069 BP-122	4	–
 native/Core/Geometry.cs	Kern	BP-013	16	–
-native/Core/Measures.cs	Kern	BP-069 BP-122	13	–
+native/Core/Measures.cs	Kern	BP-069 BP-122	14	–
 native/Core/Models.cs	Kern	BP-113	35	–
 native/Core/Planting.cs	Kern	BP-031	19	–
 native/Core/Profiles.cs	Altkern	BP-112	16	–
@@ -260,7 +260,7 @@ native/Tal/OverviewChecks.cs	Clienttest	BP-106 BP-071	2	–
 native/Tal/OverviewWindow.cs	Client	BP-106 BP-071 BP-025 BP-091	12	–
 native/Tal/Panorama.cs	Client	BP-103 BP-101	13	–
 native/Tal/PastureChecks.cs	Clienttest	BP-052 BP-054 BP-048	4	–
-native/Tal/PastureWindow.cs	Client	BP-052 BP-054 BP-048	19	–
+native/Tal/PastureWindow.cs	Client	BP-052 BP-054 BP-048	21	–
 native/Tal/Pavilion.cs	Client	BP-065 BP-062 BP-018	2	–
 native/Tal/Person.cs	Client	BP-102	44	–
 native/Tal/Planner.cs	Client	BP-031 BP-024 BP-030 BP-094 BP-032 BP-038 BP-134 BP-021 BP-025 BP-043 BP-044 BP-014 BP-017 BP-018 BP-046 BP-070 BP-131	68	–

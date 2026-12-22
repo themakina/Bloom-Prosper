@@ -51,9 +51,9 @@ public sealed class Apiary  // ↳ Alle Bienenstände des Hofs mit gemeinsamer T
     public static readonly string[] Tools=["bee_buy","bee_check","bee_harvest","bee_feed","bee_candle","bee_give"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
     static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");  // ↳ Schreibweise wie in Kasse und Messwerten.
     public static string Count(int n)=>n.ToString("#,##0",German);  // ↳ Bienenzahlen mit Tausenderpunkt, etwa 8.000.
-    // Gewicht ruhig lesbar (BP-105.06): unter einem Kilogramm in zehn Gramm, darüber in hundert Gramm. Abgerundet,
-    // damit die Anzeige nie mehr verspricht als vorhanden ist, etwa vor „Ernte ab 1 kg“ oder beim Wintervorrat.
-    public static string Weight(int grams)=>grams==0?"0 kg":Math.Abs(grams)<1000?$"{grams/10*10} g":Measures.Show(grams/100/10m,Unit.Kilogram);  // ↳ Etwa 370 g Zehrung, 2,1 kg Honig und 14 kg Vorrat statt drei Nachkommastellen.
+    // Gewicht ruhig lesbar in der gemeinsamen Schreibweise (BP-105.06). Abgerundet, damit die Anzeige nie mehr
+    // verspricht als vorhanden ist, etwa vor „Ernte ab 1 kg“ oder beim Wintervorrat.
+    public static string Weight(int grams)=>Measures.Weight(grams);  // ↳ Etwa 370 g Zehrung, 2,1 kg Honig und 14 kg Vorrat statt drei Nachkommastellen.
     public static string Strength(int bees)=>bees==0?"leer":bees<Pollinators?"schwach":bees<20000?"mittel":"stark";  // ↳ Kurzes Urteil über die Volksstärke.
     internal static void AddGoods(Catalog c){  // ↳ Trägt Honig, Wachs und Kerzen in den Katalog des Tals ein.
         // Wochennachfrage ohne Zufallszug: Wetter und Würfe bestehender Höfe bleiben gleich.

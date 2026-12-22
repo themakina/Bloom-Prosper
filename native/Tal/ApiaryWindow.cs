@@ -149,7 +149,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
             T("TRACHT HEUTE FÜR ALLE VÖLKER",185,524,400,14,Fade);  // ↳ Überschrift.
             T(forage.Weather==0?(F.Season==3?"Winterruhe":"kein Flugwetter"):Apiary.Weight(forage.Total),590,524,218,17,Ink,right:true);  // ↳ Gesamte Tracht des Tages.
             T($"Tal {Apiary.Weight(forage.Valley)}   ·   Wiese {Apiary.Weight(forage.Meadow)}   ·   Beete {Apiary.Weight(forage.Beds)}   ·   Obstblüte {Apiary.Weight(forage.Blossom)}",185,556,623,16,Ink);  // ↳ Herkunft der Tracht.
-            string pollen=visits>0?$"Bestäubung +{visits} Punkte für blühende Beete":"heute keine Bestäubung";  // ↳ Wirkung der Völker auf die Beete.
+            string pollen=visits>0?$"Bestäubung +{visits} {(visits==1?"Punkt":"Punkte")} für blühende Beete":"heute keine Bestäubung";  // ↳ Wirkung der Völker auf die Beete, „+1 Punkt“ in der Einzahl.
             T(living==1?$"Flugwetter {forage.Weather} %   ·   {pollen}":  // ↳ Ein Volk: Flug und Bestäubung.
                 $"Flugwetter {forage.Weather} %   ·   {living} Völker   ·   {pollen}",185,586,623,16,Fade);  // ↳ Mehrere Völker teilen sich die Tracht.
         }  // ↳ Ende der Tracht.

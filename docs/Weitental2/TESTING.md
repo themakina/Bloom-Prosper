@@ -1,5 +1,23 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Ruhige Gewichte in den Ställen und eine Zonenauswahl ohne gesperrte Platten
+
+[Spielcode cbebe9961cf1](https://github.com/themakina/Bloom-Prosper/commit/cbebe9961cf1213b2b948ddd2a1b0bca094ccf86766dfbd917f464ec97c65ee9) · [Prüfstand 1bde444a6081](https://github.com/themakina/Bloom-Prosper/commit/1bde444a60818bde6049c6cb526093c0f4264e4f2bddad66bd724e7d8fe92364) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik4-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik4-Linux.txt 'Ruhige Gewichte in den Ställen und eine Zonenauswahl ohne gesperrte Platten: gemeinsame Schreibweise Measures.Weight für Bienenstand, Weidetiere und Hühnerstall, Offenstall warnt im Fenster wie in der Hofübersicht und nennt einen leeren Misthaufen, Zonenfenster ohne Auswahl mit einem Absatz statt acht gesperrter Platten (BP-105.05, BP-105.06, BP-052.02, BP-053.01)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Beim Durchspielen zeigten Offenstall und Hühnerstall Gewichte mit bis zu drei Nachkommastellen, der Offenstall warnte im Fenster anders als in der Hofübersicht, und das Zonenfenster stand ohne markierte Beete voller gesperrter Platten (BP-105.05, BP-105.06, BP-052.02, BP-053.01).
+
+- **Eine Schreibweise für Gewichte.** `Measures.Weight` zeigt unter einem Kilogramm zehn Gramm, darüber hundert Gramm, und rundet ab, damit keine Anzeige mehr verspricht als vorhanden ist. `Apiary.Weight` und `Pasture.Weight` rufen sie, der Hühnerstall nutzt sie für Kot und Mist der Einstreu. Aus „Vlies 0,42 kg“ wird „Vlies 420 g“, aus „37,856 kg“ Heu „37,8 kg“. Das Euter steht auf 0,1 l. Futtermengen am Automaten bleiben grammgenau. `OK Weidetiere · Weide vor Heu` prüft 0, 420, 37.850 und 1.234.567 Gramm sowie die 4 kg der Kompostschwelle.
+- **Offenstall warnt gleich.** Der Kopfzustand im Fenster stand bei verschmutzter Einstreu oder zu wenig Wasser für die Nacht in Grün, während die Zeile der Hofübersicht schon warnte. Beide fragen jetzt `FoldAlarm` und zeigen Ocker. Ein leerer Misthaufen heißt „Haufen leer“ statt „0 kg reif von 0 kg“, die Bienen nennen bei einem Punkt „+1 Punkt“. `OK WEIDETIERE SPIEL` prüft den leeren Haufen ohne Warnung, die Warnung bei verschmutzter Einstreu ohne Hunger und Durst und den Haufen nach dem Ausmisten. „+1 Punkt“ hat keine eigene Probe, die Imkereiproben laufen unverändert.
+- **Zonenauswahl ohne Sperrwand.** Ohne markierte Beete und ohne gewählte Zone zeigt das Zonenfenster statt fünf Aufträgen, **Anzeigen**, **Morgenrunde**, **Gruppierung auflösen** und der Blätterknöpfe einen Absatz zum ersten Schritt und darunter **Alle reifen** und **Alle trockenen**. Ohne gespeicherte Zone steht „Keine Zone gespeichert“ an der Stelle von **Vorige** und **Nächste**. Gesperrt bleibt nur **Zone speichern** mit seinem Grund. Sobald ein Beet markiert ist, steht das Fenster wie bisher. `OK RUHIGE FENSTER` prüft die leere Auswahl. Die Aufträge mit markierten Beeten bedienen weiter die Proben zu Kohlpause, Morgenrunde und Spielablauf.
+- **Gegenproben.** Ohne den Leerlauf des Zonenfensters scheitert `OK RUHIGE FENSTER` an „Neue Zone ohne Auswahl nur mit gesperrtem Speichern“ mit neun gesperrten Platten. Mit dem alten Format von `Pasture.Weight` scheitert der Weidetierkern an „Gewicht ruhig und abgerundet“, mit `Measures.Weight` ohne Abrunden auch die Imkereiprobe. Mit der alten Farbregel des Kopfzustands scheitert `OK WEIDETIERE SPIEL` an „Verschmutzte Einstreu warnt in Fenster und Hofübersicht · Hunger 0, Durst 0“, ohne „Haufen leer“ an „Leerer Stall · Haufen leer ohne Warnung · 0 kg reif von 0 kg“.
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik3-Linux mit 1359 OK-Zeilen und ohne Fehler. `OK HILFEZIELE` zählt 150 Einstiege und 75 Anleitungen ohne Regelbefund, dazu 220 statt 240 gesperrte Schaltflächen bei Aufruf, weil das Zonenfenster ohne Auswahl keine gesperrten Aufträge und Blätterknöpfe mehr zeigt.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Gläser aus den Fischen vom Talbach
 
 [Spielcode d9c7d46e119a](https://github.com/themakina/Bloom-Prosper/commit/d9c7d46e119a848aded8e9bf13313d15d2f3f74da818338e288aaf559b4894fa) · [Prüfstand 108afbe2b081](https://github.com/themakina/Bloom-Prosper/commit/108afbe2b081f9a2908f52a1bdfdb163b86d0c8b9004ada242b9bd069691b040) · [Vollständiger Prüflauf unter Linux](Tests31/Talbachkueche-Linux.txt)

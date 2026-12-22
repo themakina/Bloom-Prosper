@@ -87,7 +87,7 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public static bool Durable(string key)=>key is "wolle" or "garn";  // ↳ Wolle und Garn verderben nicht und gewinnen in der Kühlzelle keine Tage.
     public static readonly string[] Tools=["pas_buy","pas_hay","pas_water","pas_care","pas_muck","pas_shear","pas_milk","pas_sort","pas_compost","pas_give","pas_spin","pas_cheese","pas_yogurt"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
     public static string? Uses(string tool)=>tool switch{"pas_spin"=>"wolle","pas_cheese" or "pas_yogurt"=>"milch",_=>null};  // ↳ Zutat einer Verarbeitung, für die Sperre im Handel.
-    public static string Weight(long grams)=>Measures.Show(grams/1000m,Unit.Kilogram);  // ↳ Gramm als Kilogramm mit Komma, gemeinsame Messschreibweise.
+    public static string Weight(long grams)=>Measures.Weight(grams);  // ↳ Ruhig abgerundet wie im Bienenstand, etwa 420 g Vlies und 37,8 kg Heu statt drei Nachkommastellen (BP-105.06).
 
     internal static void AddGoods(Catalog c){  // ↳ Trägt Wolle, Garn, Milch, Frischkäse und Joghurt in den Katalog des Tals ein.
         // Wochennachfrage ohne Zufallszug: Wetter und Würfe bestehender Höfe bleiben gleich. Ohne Vorrat entstehen keine Anfragen.

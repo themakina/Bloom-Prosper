@@ -1876,6 +1876,11 @@ EVIDENCE.update(Katalognachweis="Bienenstand und Bienenvolk nach Bau, Kauf und L
 LOG.update(Wildkuechekern="Talbachkueche-Linux", Umlandkern="Talbachkueche-Linux", Umlandspiel="Talbachkueche-Linux")  # ↳ Funde, Gläser vom Bach und Fenster gehören zum Lauf der Talbachküche.
 EVIDENCE.update(Wildkuechekern="Zehn Gläser aus den Funden von Talwald, Talhang und Talbach, je Jahreszeit eines aus Wald und Hang, Forellencreme im Sommer und saurer Barsch im Herbst mit Angel und Tageskarte, jedes angesetzt, nach Laden abgeholt und am Dorfmarkt verkauft, Zutat, Kosten, Wasser und Frist je Glas, Testnachweis der Umlandkarten in beiden Richtungen")  # ↳ Umfang der Wildküche mit den Gläsern vom Bach.
 
+# BP-105.05, BP-105.06, BP-052.02 und BP-053.01: eine gemeinsame ruhige Gewichtsschreibweise für Bienenstand, Weidetiere und
+# Hühnerstall, gleiche Warnung am Offenstall, das Zonenfenster ohne Auswahl mit einem Absatz statt gesperrter Platten.
+LOG.update(Schalterspiel="Fensteroptik4-Linux", Weidekern="Fensteroptik4-Linux", Weidespiel="Fensteroptik4-Linux", Stallspiel="Fensteroptik4-Linux", Imkereikern="Fensteroptik4-Linux", Imkereispiel="Fensteroptik4-Linux")  # ↳ Bindet Fenster-, Weide-, Stall- und Imkereiproben an den Lauf mit Measures.Weight.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Gießkanne beim Personal mit Altstand, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Erfahrung, Hunger, Gewichte auf 10 g und 100 g abgerundet, manipulierte Spielstände und Preisschutz im Linux-Kern", Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten, Warnung wie in der Hofübersicht, leerer Misthaufen und Abgabe im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt Gewichte, Warnung und Misthaufen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

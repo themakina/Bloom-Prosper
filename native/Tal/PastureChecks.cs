@@ -63,6 +63,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
             }  // ↳ Ende der Arbeiten.
         }  // ↳ Ende von Same
         Audit();Same("Leerer Stall");  // ↳ Fenster mit leerem Stall.
+        Must(Hud.HeapLine(V.ViewFold(id)!)=="Haufen leer"&&!Hud.FoldAlarm(Herd()),$"Leerer Stall · Haufen leer ohne Warnung · {Hud.HeapLine(V.ViewFold(id)!)}");  // ↳ Kein „0 kg reif von 0 kg“, ein leerer Stall ist nicht dringend.
         Must(Ui.RoleOf("Schaf kaufen")==FaceRole.Primary&&Ui.Locked("Weidetiere pflegen"),"Leerer Stall · erst Tiere kaufen");  // ↳ Der Kauf ist die Haupthandlung.
 
         // Ein Schaf und eine Ziege kaufen. Bezahlt wird erst am Stall.
@@ -157,10 +158,11 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         var dirty=Herd();var pasture=V.S.Pasture;int extra=Pasture.DirtyGrams*dirty.Animals.Count+1-dirty.Dung;  // ↳ Mist bis knapp über die Grenze.
         if(extra>0){dirty.Dung+=extra;pasture.DungMade+=extra;}  // ↳ Als angefallener Mist gebucht, die Bilanz bleibt geschlossen.
         int dung=dirty.Dung,heap=pasture.HeapGrams;  // ↳ Mengen vor dem Ausmisten.
-        Inspect(id,false);yield return 0;Audit();Same("Verschmutzte Einstreu");  // ↳ Fenster mit verschmutzter Einstreu.
+        Inspect(id,false);yield return 0;Audit();Same("Verschmutzte Einstreu");Must(Hud.FoldAlarm(Herd()),$"Verschmutzte Einstreu warnt in Fenster und Hofübersicht · Hunger {Herd().Short}, Durst {Herd().Thirst}");  // ↳ Fenster mit verschmutzter Einstreu, Schmutz allein zählt als dringend.
         Must(Ui.RoleOf("Offenstall ausmisten")==FaceRole.Primary,"Ausmisten führt");  // ↳ Schmutz vor Ertrag.
         Hit("Offenstall ausmisten");yield return 0;Drain();yield return 0;  // ↳ Die Figur mistet aus.
         Must(Herd().Dung==0&&V.S.Pasture!.HeapGrams==heap+dung,"Ausgemistet");  // ↳ Kein Gramm geht verloren.
+        Must(Hud.HeapLine(V.ViewFold(id)!).EndsWith($"reif von {Pasture.Weight(heap+dung)}",StringComparison.Ordinal),$"Misthaufen nach dem Ausmisten · {Hud.HeapLine(V.ViewFold(id)!)}");  // ↳ Der Haufen nennt jetzt reifen Anteil und ganze Menge.
 
         // Abgabe mit Rückfrage: der erste Klick fragt nach, ein neuer Besuch verwirft die Frage.
         var goat=Herd().Animals.Single(a=>a.Kind=="ziege");  // ↳ Die Ziege soll gehen.
@@ -176,7 +178,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
         GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
             $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
-            $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
+            $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.
     }  // ↳ Ende von PastureChecks
 }  // ↳ Ende von Main
