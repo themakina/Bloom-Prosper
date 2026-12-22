@@ -145,7 +145,7 @@ public static class TractTests  // ↳ Kurzlauf Tal.Tests --landkarte
         var reach=FarmFixtures.Reload(v);Check(reach.Finish().Ok,"Morgen für die Reichweite");int ring=1;  // ↳ Neuer Tag, früh am Morgen.
         for(int r=2;r<=Countryside.Reach;r++){var t=new Tract(-r,0);if(reach.Explored(t)){ring=r;continue;}Chain(reach,t);if(!reach.PreviewForay(t.Key).Ok)break;ring=r;}  // ↳ Bis die Dämmerung den Gang sperrt, schon erkundete Gebiete zählen als erreicht.
         var edge=new Tract(-(ring+1),0);string block=reach.PreviewForay(edge.Key).Problem;  // ↳ Erster gesperrter Ring.
-        Check(ring>=8&&ring<=14&&block.Contains("Dämmerung"),$"Tagesreichweite {ring} Gebiete · {block}");  // ↳ Etwa elf Gebiete, dann reicht der Tag nicht.
+        Check(ring>=8&&ring<=14&&block.Contains("Dämmerung"),$"Tagesreichweite {ring} Gebiete · {block}");  // ↳ Etwa zehn Gebiete, dann reicht der Tag nicht.
         var reloaded=Reload(reach);Check(reloaded.S.Survey!.Explored.Count==reach.S.Survey!.Explored.Count,"Lange Kette lädt");  // ↳ Gültiges Buch.
 
         // Aussichtspunkt: nächster Aussichtspunkt in der Nähe, erkundet über eine Kette. Die Gebiete ringsum sind überblickt.

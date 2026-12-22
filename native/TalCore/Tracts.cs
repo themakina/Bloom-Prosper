@@ -11,7 +11,7 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // außen offen, ohne dass der Spielstand wächst, solange niemand hingeht. Erkundet wird mit dem vorhandenen Streifzug
 // (Auftrag „foray“), dessen Ort hier ein Gebiet ist, etwa „gebiet:2,-1“. Gehzeit, Ausgang am Hofrand, Vorschau,
 // Sperrgründe, feste Funde, Lager, Frist und Heimweg folgen denselben Regeln wie beim Streifzug ins Umland. Ein Gang je
-// Gebiet und Tag, zurück vor der Dämmerung um 21 Uhr, damit reicht ein Tag etwa elf Gebiete weit. Norden ist −Z wie im
+// Gebiet und Tag, zurück vor der Dämmerung um 21 Uhr, damit reicht ein Tag etwa zehn Gebiete weit. Norden ist −Z wie im
 // ganzen Spiel, Osten +X.
 
 // Ein Gebiet in ganzen 72-m-Schritten. (0,0) ist der Hof, (1,0) liegt östlich, (0,−1) nördlich davon.
@@ -70,7 +70,7 @@ public static class Countryside  // ↳ Katalog und Erzeugung ohne Spielstand.
 {  // ↳ Beginn von Countryside
     public const int Work=30;  // ↳ Spielminuten im Gebiet zum Umsehen und Sammeln.
     public const double Pace=2.4;  // ↳ Meter je Spielminute auf Feldwegen, wie das Gehen auf den Wegen am Hof.
-    public const int Reach=40;  // ↳ Größter Abstand in Gebieten, den ein Spielstand kennen darf. Ein Tag reicht etwa elf Gebiete weit.
+    public const int Reach=40;  // ↳ Größter Abstand in Gebieten, den ein Spielstand kennen darf. Ein Tag reicht etwa zehn Gebiete weit.
     public const int Lookout=3;  // ↳ Ein Aussichtspunkt überblickt drei Gebiete in jede Richtung.
     public const int Chance=42;  // ↳ Anteil der Gebiete mit einem Ort in Prozent.
     public const string Overlook="aussicht";  // ↳ Schlüssel des Aussichtspunkts.
