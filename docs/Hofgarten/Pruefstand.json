@@ -2355,12 +2355,20 @@
           "results": "0c3947facd6a165f96ec2b9ee0d1a67147912f0efcfab6d3868d29f4a7432580"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
+      "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397",
+      "supplement": [
+        "Bedienung-Gamepad-Zurueck-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
-  "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397",
+  "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
+  "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b",
   "supplement": [
-    "Bedienung-Gamepad-Zurueck-Linux.txt"
+    "Bedienung-Lernweg-Stopp-Linux.txt"
   ]
 }

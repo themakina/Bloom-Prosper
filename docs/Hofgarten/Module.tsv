@@ -628,7 +628,7 @@ native/TalCore/VillageEvents.cs	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	54	–
 native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062 BP-066	9	–
 native/TalCore/VillageShow.cs	Kern	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110 BP-115	88	–
 native/TalCore/VillageStage.cs	Kern	BP-088 BP-058 BP-066 BP-087 BP-094	18	–
-native/TalCore/Walkthrough.cs	Kern	BP-136 BP-138 BP-094	54	–
+native/TalCore/Walkthrough.cs	Kern	BP-136 BP-138 BP-094	57	–
 native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	50	–
 native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	23	–
 native/TalCore/WayMap.cs	Kern	BP-022	28	–

@@ -1782,8 +1782,8 @@ PROBE_TYPES.update(Fensterhilfekern="Kern", Fensterhilfespiel="Spiel")  # ↳ Tr
 EVIDENCE.update(Fensterhilfekern="Dreizehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, Lesen ohne Wirkung auf den Hof im Linux-Kern", Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung und Betrieb nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt die belegte Wirkung.
 
 # BP-136.09: Der Lernweg Dein Hof wächst zählt bestellte Beete wie die Zeile und geht mit dem Zeiger zur Aussaat.
-LOG.update(Einstiegkern="Sammlung19-Linux", Einstiegspiel="Sammlung19-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag aus dem Sammellauf 19, die Läufe der Bedienung sind parallel.
-EVIDENCE.update(Einstiegspiel="Erster Verkauf, Hofaufbau mit Lernweg und Hofalltag über markierte Ziele im Linux-Client ohne Bildausgabe")  # ↳ Die drei Clientproben des Einstiegs tragen jetzt diese Art statt der Pinselprobe.
+LOG.update(Einstiegkern="Bedienung-Lernweg-Stopp-Linux", Einstiegspiel="Bedienung-Lernweg-Stopp-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag aus dem Lauf mit dem Abbruch der bestellten Beete.
+EVIDENCE.update(Einstiegspiel="Erster Verkauf, Hofaufbau mit Lernweg samt „Stopp“ während der Beetarbeit und Hofalltag über markierte Ziele im Linux-Client ohne Bildausgabe")  # ↳ Die drei Clientproben des Einstiegs tragen jetzt diese Art statt der Pinselprobe.
 
 # BP-046.03 und BP-035.05: Kahle Erde und Saat auf den Zehntelmeter genau mit Teilmetern im Spielstand und Bodenmaske im Bild.
 LOG.update(Rasenkern="Sammlung17-Linux", Rasenspiel="Sammlung17-Linux")  # ↳ Kern und Bedienprobe der Ansaat stammen aus dem Sammellauf 17 mit den Teilmetern.
