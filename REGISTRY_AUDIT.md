@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 696 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14025 |
-| Eigene Unterfunktions-IDs | 168 | 776 |
+| Roslyn-Einträge | 4231 | 14032 |
+| Eigene Unterfunktions-IDs | 168 | 777 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9933, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9940, nicht zugeordnet 11, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Das vierte Jahr der Talgeschichte](https://github.com/themakina/Bloom-Prosper/blob/ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b/docs/Weitental2/Tests31/Viertesjahr-Linux.txt) · [Spielcode cba5fa646d78](https://github.com/themakina/Bloom-Prosper/commit/cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab). Kapitel 13 bis 16 mit Bienenstand, Offenstall, Räucherkammer, Streifzügen, Honig, Milch und Wolle über die regulären Befehle, Meisterbrief weiter nach Kapitel 12, Übersicht in zwei Abschnitten mit Pfeilen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Heu aus der eigenen Mahd](https://github.com/themakina/Bloom-Prosper/blob/85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94/docs/Weitental2/Tests31/Heumahd-Linux.txt) · [Spielcode b4f7ebe4abf4](https://github.com/themakina/Bloom-Prosper/commit/b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069). Gemähtes Gras an einem trockenen Tag als Heu auf dem Heuboden, Regen und voller Boden lassen Mulch, Preisschutz ohne Geld und Ware, im Spiel das Mährechteck mit Menge. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Wertungen für Tiere und Umland](https://github.com/themakina/Bloom-Prosper/blob/82e9eacc778e0c3e36b8338d6720b9b34bd0647dc6b7b69075190a7f691ac6a4/docs/Weitental2/Tests31/Tierwertungen-Linux.txt) · [Spielcode 9d6126a9e824](https://github.com/themakina/Bloom-Prosper/commit/9d6126a9e824b12b883500ee89cf3f49e70708a7ac8c967474d3ec6e08665e2e). Honig geerntet, Schaf geschoren, Ziege gemolken und ein Streifzug in den Talwald, vier erste Stufen mit Beleg in Hofchronik und Hofpost, Abbau nimmt nichts zurück, ältere Spielstände bekommen erreichte Stufen still nachgetragen. Im Spiel der Weg von der Hofpost zur Imkerei auf der zweiten Seite der Wertungen. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Räucherkammer für den Fang](https://github.com/themakina/Bloom-Prosper/blob/f0b618420e1117ab96c08e050be1ba536d3c2ef47362524d82340a1ddd042b28/docs/Weitental2/Tests31/Raeucherkammer-Linux.txt) · [Spielcode 26be587fe4e3](https://github.com/themakina/Bloom-Prosper/commit/26be587fe4e39101200d2168c36b22c00554b6bf714da281ef5ae767767ec5c2). Kammer gebaut, Karpfen vom Dorfsee geräuchert und verkauft, Schleie, Forelle und Barsch über das Weltmenü, Fristen über zehn Nächte, zehn manipulierte Spielstände abgelehnt, drei Gänge im Preisschutz nach Laden gleich. Im Spiel Planung über den Hofrat, Fenster, Weltmenü, Hofübersicht und Hofsuche. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

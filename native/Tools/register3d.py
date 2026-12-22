@@ -1920,6 +1920,17 @@ PROBE_TYPES.update(Heumahdkern="Kern", Heumahdspiel="Spiel")  # ↳ Trennt Menge
 EVIDENCE.update(Heumahdkern="5,2 kg Heu von neun vollen Wiesenmetern an einem trockenen Tag über den regulären Mähauftrag, Standort der Vegetationskarte und Pinselvorschau mit derselben Menge, Gras im Heu fehlt dem Mulch, Regen und voller Heuboden lassen Mulch, bei knappem Platz bleibt der Rest liegen, Morgennebel trocknet, ohne Offenstall alter Wortlaut und alte Mulchregel, höchstens 256 Heupartien mit Zusammenfassen der beiden ältesten, Preisschutz mit drei Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach Laden gleich, Heu nur an trockenen Tagen in der angekündigten Menge ohne Geld und Ware",  # ↳ Umfang der Kernprobe.
                 Heumahdspiel="Mährechteck über Mehr und Rasen mähen mit Hinweis auf das Heu in zwei Zeilen, Rückmeldung mit etwa 5,2 kg Heu, die Figur mäht, der Heuboden wächst um dieselbe Menge, Esc beendet das Werkzeug, Regeln der Bedienung ohne Befund")  # ↳ Umfang der Spielprobe.
 
+# BP-094.17: Das vierte Jahr der Talgeschichte. Nach Kapitel 12 vier Kapitel mit Anliegen zu Bienenstand, Offenstall, Räucherkammer,
+# Streifzügen, Honig, Milch und Wolle. Katalog, Ablauf, Fenster und Meisterbrief ändern sich mit, darum ziehen Geschichtekern,
+# Geschichtespiel, Meisterkern und Meisterspiel auf denselben Lauf.
+LOG.update(Viertesjahrkern="Viertesjahr-Linux", Viertesjahrspiel="Viertesjahr-Linux", Geschichtekern="Viertesjahr-Linux", Geschichtespiel="Viertesjahr-Linux",  # ↳ Neue Arten und die Arten der Talgeschichte.
+           Meisterkern="Viertesjahr-Linux", Meisterspiel="Viertesjahr-Linux")  # ↳ Der Meisterbrief prüft weiter nach Kapitel 12, aus demselben Lauf.
+PROBE_TYPES.update(Viertesjahrkern="Kern", Viertesjahrspiel="Spiel")  # ↳ Trennt Kapitel, Zähler und Meisterbrief im Kern von der Übersicht im Fenster.
+EVIDENCE.update(Viertesjahrkern="Meldung nach Kapitel 12 mit dem Beginn von Kapitel 13, Bienenstand, Offenstall und Räucherkammer über den regulären Bau, Streifzüge, Honig, Milch und Wolle über die Zähler der Wertungen, "
+                "acht Anliegen im vierten Jahr, Schluss nach Kapitel 16 und Meisterbrief unverändert nach Kapitel 12 im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Viertesjahrspiel="Übersicht in zwei Abschnitten mit Pfeilen und Sperrgrund am Rand, Überschriften und Texte des vierten Jahres ungekürzt, Zeigen beim Streifzug ins Umland im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Geschichtekern="Katalog mit sechzehn Kapiteln und 48 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss nach dem vierten Jahr, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen")  # ↳ Nennt den neuen Umfang des Katalogs.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

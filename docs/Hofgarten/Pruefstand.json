@@ -2297,12 +2297,20 @@
       "supplement": [
         "Tierwertungen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069",
+      "results": "85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94",
+      "supplement": [
+        "Heumahd-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b4f7ebe4abf4f5f0ecf19a104b1e2bb1d4ffa4baf387df3c6fd517952ef01069",
-  "results": "85fb547867ce8d1920ed3524de90da2013290e66c620d0b5a0ce3e5a25289a94",
+  "code": "cba5fa646d780e7d900881672848d2aafb1e4f6405c86d0558ccf9128068d2ab",
+  "results": "ad57040606ed5e82420f5c76fe2ba31189e30adcd27f7755cc0e9ce91930a92b",
   "supplement": [
-    "Heumahd-Linux.txt"
+    "Viertesjahr-Linux.txt"
   ]
 }
