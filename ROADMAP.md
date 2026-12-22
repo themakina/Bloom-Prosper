@@ -202,7 +202,7 @@ Die folgende fachliche Reihenfolge ergänzt die nächste Runde für [teilweise s
 
 | Reihenfolge | Bereich | Nächste Probe |
 |---|---|---|
-| 1 | Freies Bauen und Gestalten | Zwei Stände nebeneinanderstellen, einen Weg an der Wand entlangziehen und die Kreuzung umbauen. Einen Abzweig im freien Bogen ausdrücklich verbinden und den Platz zwischen Weg und Beet anhand der Umrisse prüfen. BP-015.01, BP-021.02 und BP-030.02 |
+| 1 | Freies Bauen und Gestalten | Zwei Stände nebeneinanderstellen, einen Weg an der Wand entlangziehen und die Kreuzung umbauen. Den Platz zwischen Weg und Beet anhand der Umrisse prüfen. Abzweig und Kreuzung im freien Bogen mit „Einmünden“ sind in Entwicklung auf main. BP-015.01, BP-021.02 und BP-030.02 |
 | 2 | Bedienung und Hilfe | Am gewählten Objekt erkennen, welches Material fehlt, wie lange der Umbau dauert und was er kostet. BP-131.01 und BP-134.01 |
 | 3 | Pflanzenwelt | Geschädigte Blätter auch bei niedriger Grafik erkennen und eine passende Pflege wählen. BP-032.07 und BP-032.12 |
 | 4 | Natur | Die Ausbreitung von Wildblumen nach der Mahd und an feuchten Stellen verfolgen. BP-046.04 |

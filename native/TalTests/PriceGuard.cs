@@ -1077,7 +1077,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     // Kurzlauf für die Entwicklung: Befunde einzeln statt Abbruch.
     public static void Report()  // ↳ Startet den Kurzlauf mit ausführlichen Befunden.
     {  // ↳ Beginn von Report.
-        try { Check(true); LinearBuildTests.PathCorner(); }  // ↳ Nur im Einzelaufruf ergänzen, der Gesamtlauf prüft die Wegkosten bereits beim Streckenbau.
+        try { Check(true); LinearBuildTests.PathCorner(); LinearBuildTests.PathMerge(); }  // ↳ Nur im Einzelaufruf ergänzen, der Gesamtlauf prüft die Wegkosten bereits beim Streckenbau.
         catch (InvalidOperationException e) { foreach (var f in e.Message.Split(" | ")) Console.WriteLine("BEFUND " + f); Environment.ExitCode = 1; }  // ↳ Gibt die Befunde einzeln aus und kennzeichnet den Prozess als fehlgeschlagen.
     }  // ↳ Ende von Report.
 }  // ↳ Ende von PriceGuard.

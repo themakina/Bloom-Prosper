@@ -23,7 +23,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(ShapeError!=""){Tell(ShapeError);return;}  // ↳ Führt den Zweig aus, wenn ShapeError!=""
         bool first=Tool=="hoe"&&V.F.Tiles.Count==0&&!V.Player.Jobs.Any(j=>j.Tool=="hoe");  // ↳ Vor dem Auftrag: Noch kein Beet und keines in Arbeit (BP-136.07).
         bool ok=Tool=="mowbrush"?Act(TurfMode==""?V.MowBrush(Draft,LeaveMargin):V.TendSward(Draft,TurfMode)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
-            Act(V.BuildLine(Plan,PrecisePath?[]:Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers,ArcFor(Draft)),true);  // ↳ Ruft Act auf.
+            Act(V.BuildLine(Plan,PrecisePath?[]:Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers,ArcFor(Draft),MergeOffer),true);  // ↳ Baut die Strecke, mit „Einmünden“ samt ganz belegtem gemeinsamem Feld (BP-015.01).
         if(ok){ResetDrawing();Eraser=false;}  // ↳ Leert nur den erfolgreich bestätigten Entwurf und beendet das Radieren.
         if(ok&&first)Ui.FirstBedOrdered();  // ↳ Der Lernweg zeigt das erste Beet aus der Nähe.
     }  // ↳ Ende von ConfirmStroke
@@ -31,6 +31,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal bool LaneTool=>Tool=="build"&&Moving==0&&Plan is "fence" or "path";  // ↳ LaneTool liefert Tool=="build"&&Moving==0&&Plan is "fence"…
     internal bool Radial=>LaneTool&&Plan=="path"&&Trace==TraceMode.Radius;  // ↳ Aktiviert Kreisgeometrie nur für den gewählten Wegmodus.
     internal bool FreeStraight=true;  // ↳ Neue gerade Wege beginnen am tatsächlichen Mauspunkt.
+    internal bool MergeOffer;  // ↳ Die aktuelle Wegstrecke trifft einen gezeichneten Weg und lässt sich nur mit „Einmünden“ bauen (BP-015.01).
     internal bool StraightPath=>LaneTool&&Trace==TraceMode.Straight;  // ↳ Gerade Linien sind für Wege und Zäune verfügbar.
     internal bool PrecisePath=>Radial||LaneTool&&FreeStraight;  // ↳ Das Raster bleibt für jede nicht kreisförmige Strecke wählbar.
     internal void AlignPath(bool freeLine){  // ↳ Wechselt die Ausrichtung ohne Kauf.
@@ -126,7 +127,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ForeignBed=false;FineHover=null;FinePreview=[];earthTrail=null;  // ↳ Bei einem Werkzeugwechsel bleiben keine Restpunkte zurück.
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
-        ArcPreview=null;bendEnds=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Ein neuer Zug übernimmt keine Koordinaten seines Vorgängers.
+        ArcPreview=null;bendEnds=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";MergeOffer=false;  // ↳ Ein neuer Zug übernimmt weder Koordinaten noch das Angebot zum Einmünden seines Vorgängers.
     }  // ↳ Ende von ResetDrawing
     bool CancelDrawing()  // ↳ Definiert CancelDrawing mit Rückgabetyp bool
     {  // ↳ Beginn von CancelDrawing
@@ -258,7 +259,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void PreviewStroke(Cell? cursor)  // ↳ Definiert die Aktion PreviewStroke
     {  // ↳ Beginn von PreviewStroke
         if(Nodes&&ShapeError!=""){  // ↳ Führt den Zweig aus, wenn Nodes&&ShapeError!=""
-            ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint=ShapeError;RoadOK=false;return;  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
+            ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint=ShapeError;RoadOK=false;MergeOffer=false;return;  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
         }  // ↳ Ende von Bedingung Nodes&&ShapeError!=""
         if(InkBed){PreviewInk();return;}  // ↳ Die Vorschau misst genau den später gespeicherten Umriss.
         if(FineBed&&Draft==null&&Drag==null){  // ↳ Vor dem ersten Strich nur die Spitze zeigen, keine gesperrte Scheinfläche.
@@ -268,7 +269,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(RoundBrush&&Drag!=null&&samples.Count>0)cursor=samples[^1];  // ↳ Auch ohne schwebenden Mauszeiger die letzte echte Eingabe zeigen.
         if(!Drawing||cursor is not Cell here){  // ↳ Beim Verlassen auch den Vorschauvergleich zurücksetzen.
             FinePreview=[];  // ↳ Entfernt nur die vorläufige Anzeige.
-            ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
+            ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";MergeOffer=false;  // ↳ Ohne Strecke gibt es auch kein Angebot zum Einmünden, eine fertige Strecke kommt mit ihrem letzten Punkt nicht hierher.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !Drawing||cursor is not Cell…
         int people=0;  // ↳ Initialisiert people mit 0
@@ -278,6 +279,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var key=(cursorKey,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
         if(key==lastStroke)return;  // ↳ Beendet den Aufruf, falls key==lastStroke
         lastStroke=key;  // ↳ Setzt lastStroke auf key
+        MergeOffer=false;  // ↳ Das Angebot zum Einmünden gilt nur für die eben geprüfte Strecke, eine unveränderte Strecke behält es.
         if(interrupted&&!RoundBrush){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Nur zusammenhängende Linien erfordern einen Neustart.
         if(Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn Tool=="mowbrush"
             var check=TurfMode==""?V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared):V.InspectSward(Painted(here),TurfMode,out RoadPreview);  // ↳ Dieselbe Spur prüft Mähen, Abtragen oder Ansaat.
@@ -296,6 +298,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ArcPreview=ArcFor(LanePoints?LaneDraft(here):Points(here));  // ↳ Liest freie Spuren in Zentimetern und ältere Entwürfe im Raster.
         RoadPreview=ArcPreview==null?ProposedLine(here):Plan=="fence"?FenceTrace.For(ArcPreview).Cells.ToList():ArcPreview.Layout().Tiles.Keys.ToList();  // ↳ Zeigt dieselben belegten Abschnitte wie der Auftrag.
         var test=V.CheckLine(Plan,RoadPreview,PlanTurn,Plan=="path"&&Pavers,ArcPreview);  // ↳ Ermittelt test für PreviewStroke.
+        if(!test.Ok&&Plan=="path"&&V.CheckLine(Plan,RoadPreview,PlanTurn,Pavers,ArcPreview,merge:true) is {Ok:true} joint){test=joint;MergeOffer=true;}  // ↳ Trifft die Strecke einen gezeichneten Weg, bietet die Bauleiste „Einmünden“ an und nennt Anschlussstelle, neue Fläche und Mehrkosten.
         RoadOK=test.Ok;  // ↳ Setzt RoadOK auf test.Ok;
         RoadHint=RoadOK&&ArcPreview!=null?$"{ArcPreview.Layout().Length:0.##} m lang · {test.Message}":test.Message;  // ↳ Setzt RoadHint auf RoadOK&&ArcPreview!=null?$"{ArcPre…
     }  // ↳ Ende von PreviewStroke
