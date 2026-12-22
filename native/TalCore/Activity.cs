@@ -964,6 +964,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         CloseBooks(report);  // ↳ Ruft CloseBooks mit report auf
         Ripen(wasteAtHome,season);  // ↳ Ruft Ripen auf
         NewMorning();  // ↳ Ruft NewMorning auf
+        NewcomersMorning();  // ↳ Meldet am ersten Morgen einer Jahreszeit neue und zurückkehrende Bewerbungen (BP-025.18).
         FundHouseholds(report);  // ↳ Ruft FundHouseholds mit report auf
         CloseHall();  // ↳ Ruft CloseHall auf
         RestockRetail();  // ↳ Ruft RestockRetail auf
