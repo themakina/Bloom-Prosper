@@ -481,7 +481,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
         Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
         if(!orbit&&!padDrag&&!pan){  // ↳ Wertet den Zeiger für die Umrandung nur einmal aus.
-            var pointer=EgoLook?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick dem Fadenkreuz.
+            var pointer=EgoLook||EgoPadAim?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick und beim Zielen mit dem Gamepad dem Fadenkreuz.
             if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
             else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
             if(Tool=="sow"&&!PointSeedsActive&&Drag==null&&Hover is {} meter)Hover=DirectPlot(pointer,meter);  // ↳ Zeigt die Saatvorschau am getroffenen Beet, nie an dessen Nachbarobjekt.

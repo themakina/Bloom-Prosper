@@ -66,8 +66,21 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Gamepad in de
         Pad(JoyButton.B,true);Pad(JoyButton.B,false);yield return 0;  // ↳ B wie Esc.
         if(Panel!=""){Pad(JoyButton.B,true);Pad(JoyButton.B,false);yield return 0;}  // ↳ Ein zweites B verlässt die Menüsteuerung, falls A sie geöffnet hat.
         Must(Panel==""&&w.Ego,"B schließt das Weltmenü, die Ego-Ansicht bleibt");  // ↳ Zurück zum Blick.
+        // Ohne Mausblick erscheint das Fadenkreuz, sobald das Gamepad benutzt wird, die Maus nimmt es wieder weg.
+        bool mouseLook=Desk.EgoMouse;Desk.EgoMouse=false;UpdateEgoLook();yield return 0;  // ↳ Kamera → Mausblick mit Fadenkreuz aus.
+        void Mouse(){QaInput=true;_Input(new InputEventMouseMotion{Relative=new(6,0),Position=EgoCentre+new Vector2(40,0)});QaInput=false;}  // ↳ Die Maus ein Stück bewegen.
+        Must(!EgoLook&&EgoPadAim&&Ui.CrosshairShown,"Nach Sticks und Knöpfen zeigt das Fadenkreuz auch ohne Mausblick die Bildmitte");  // ↳ Zuletzt war das Gamepad in der Hand.
+        Mouse();Must(!EgoPadAim&&!Ui.CrosshairShown,"Mausbewegung nimmt das Fadenkreuz weg");  // ↳ Zurück zum sichtbaren Zeiger wie bisher.
+        Stick(JoyAxis.RightX,.6f);Look();Rest();  // ↳ Kurz mit dem rechten Stick blicken.
+        Must(EgoPadAim&&Ui.CrosshairShown,"Der Stick zeigt ohne Mausblick das Fadenkreuz");  // ↳ A und X zielen sichtbar auf die Bildmitte.
+        Mouse();Must(!EgoPadAim&&!Ui.CrosshairShown,"Mausbewegung nimmt das Fadenkreuz wieder weg");  // ↳ Vor dem Knopfdruck ohne Fadenkreuz.
+        var near=new[]{(1,0),(-1,0),(0,1),(0,-1)}.Select(d=>new Cell(V.Player.At.X+d.Item1*2,V.Player.At.Z+d.Item2*2)).First(c=>V.Map.Free(c));  // ↳ Ein freies Feld zwei Schritte entfernt.
+        Aim(w.OnGround(WorldView.Grid(near) with{Y=0}));Pad(JoyButton.A,true);Pad(JoyButton.A,false);yield return 0;  // ↳ A ohne Mausblick drücken und loslassen.
+        Must(EgoPadAim&&Ui.CrosshairShown&&V.Player.Jobs.Count==1&&V.Player.Jobs[0] is {Tool:"walk"} plain&&plain.Goal==near,"Ohne Mausblick zeigt A das Fadenkreuz und klickt dort");  // ↳ Derselbe Klick an der Bildmitte.
+        for(int i=0;i<600&&V.Player.Jobs.Count>0;i++)Frame();  // ↳ Hingehen.
+        Desk.EgoMouse=mouseLook;UpdateEgoLook();yield return 0;  // ↳ Mausblick wieder wie vorher.
         KeyPress(Key.Y);yield return 0;UpdateEgoLook();Rest();  // ↳ Zurück zur Hofansicht, Sticks in Ruhe für die folgenden Proben.
         Must(!w.Ego,"Rückkehr in die Hofansicht");  // ↳ Wie bisher.
-        GD.Print($"OK EGOPAD · Sticks ohne Wirkung in der Hofansicht, Totzone, linker Stick geht {walked.Length():0} Felder in Blickrichtung und hält beim Loslassen, rechter Stick dreht {turned:0} Grad nach rechts und senkt den Blick um {lowered:0} Grad, Neigen umkehren gilt, Spielstand unverändert, A geht zum Boden am Fadenkreuz, X öffnet dort das Weltmenü, B schließt es");  // ↳ Ergebnis der Probe.
+        GD.Print($"OK EGOPAD · Sticks ohne Wirkung in der Hofansicht, Totzone, linker Stick geht {walked.Length():0} Felder in Blickrichtung und hält beim Loslassen, rechter Stick dreht {turned:0} Grad nach rechts und senkt den Blick um {lowered:0} Grad, Neigen umkehren gilt, Spielstand unverändert, A geht zum Boden am Fadenkreuz, X öffnet dort das Weltmenü, B schließt es, ohne Mausblick zeigen Stick und A das Fadenkreuz, die Maus nimmt es weg");  // ↳ Ergebnis der Probe.
     }  // ↳ Ende von EgoPadChecks
 }  // ↳ Ende von Main
