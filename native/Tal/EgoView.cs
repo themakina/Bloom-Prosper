@@ -16,6 +16,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
     Cell? egoSet;  // ↳ Letztes selbst gesetztes Schrittziel, auch das Halteziel beim Loslassen.
     float egoHold;  // ↳ Sekunden, in denen der Blick nach eigenem Drehen nicht nachgeführt wird.
     const float EgoReach=1.8f,EgoFov=68f,EgoLimit=1.25f;  // ↳ Schrittweite vor der Person, Bildwinkel und größte Blickneigung.
+    const float EgoSlide=.34f;  // ↳ Ab etwa 20 Grad schräg zur Kante gleitet die Person an ihr entlang (BP-100.06).
 
     internal void ToggleEgo(){if(Ego)LeaveEgo();else EnterEgo();}  // ↳ Schaltet zwischen Hofansicht und Ego-Ansicht um.
 
@@ -65,17 +66,42 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         egoWait=.15f;  // ↳ Wartezeit bis zum nächsten Schrittbefehl.
         var step=axis.Normalized().Rotated(-Yaw);  // ↳ Dieselbe Umrechnung wie bei der Kamerabewegung: vor heißt in Blickrichtung.
         var at=Locate(self);  // ↳ Aktueller Ort der Person zwischen zwei Feldern.
-        foreach(float reach in new[]{EgoReach,1.05f}){  // ↳ Versucht zuerst den vollen Schritt, an Hindernissen einen kürzeren.
-            var point=at+new Vector3(step.X,0,step.Y)*reach;  // ↳ Punkt vor der Person.
-            var goal=new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z));  // ↳ Feld unter diesem Punkt.
-            if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
-            if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
-            var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
-            if(result.Ok){EgoGoal=egoSet=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.
-            if(result.Message!=egoRefused)EgoNote=egoRefused=result.Message;  // ↳ Ein neuer Grund wird einmal zur Anzeige weitergegeben.
-            if(self.Jobs.Count>0&&self.Jobs.Exists(j=>j.Tool!="walk"))return;  // ↳ Bei laufender Arbeit nützt ein kürzerer Schritt nichts.
-        }  // ↳ Ende von Schleife über die Schrittweiten
+        string refusal="";  // ↳ Grund der ersten Ablehnung, er gilt nur, wenn auch kein Gleiten möglich ist.
+        foreach(var way in EgoWays(step,at)){  // ↳ Zuerst in Gangrichtung, an einer Kante an ihr entlang (BP-100.06).
+            foreach(float reach in new[]{EgoReach,1.05f}){  // ↳ Versucht zuerst den vollen Schritt, an Hindernissen einen kürzeren.
+                var point=at+new Vector3(way.X,0,way.Y)*reach;  // ↳ Punkt vor der Person.
+                var goal=new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z));  // ↳ Feld unter diesem Punkt.
+                if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
+                if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
+                if(valley.Map.Free(goal)&&!EgoDirect(self,goal)){if(refusal=="")refusal="Dieser Platz ist blockiert.";continue;}  // ↳ Ein freies Feld hinter einer Hecke oder einem Zaun gilt ohne Umweg als versperrt.
+                var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
+                if(result.Ok){EgoGoal=egoSet=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.
+                if(refusal=="")refusal=result.Message;  // ↳ Merkt sich den Grund in Gangrichtung.
+                if(self.Jobs.Count>0&&self.Jobs.Exists(j=>j.Tool!="walk"))break;  // ↳ Bei laufender Arbeit nützt weder ein kürzerer Schritt noch Gleiten.
+            }  // ↳ Ende von Schleife über die Schrittweiten
+            if(self.Jobs.Count>0&&self.Jobs.Exists(j=>j.Tool!="walk"))break;  // ↳ Auch keine weitere Richtung.
+        }  // ↳ Ende von Schleife über die Richtungen
+        if(refusal!=egoRefused)EgoNote=egoRefused=refusal;  // ↳ Ein neuer Grund wird einmal zur Anzeige weitergegeben.
     }  // ↳ Ende von EgoWalk
+
+    // Ein Schritt geht nur ohne Umweg: höchstens ein Feld mehr, als die Strecke auf dem Raster braucht (BP-100.06).
+    // Um einen einzelnen Pfahl oder Baum führt das, um eine lange Hecke nicht.
+    bool EgoDirect(Agent self,Cell goal){  // ↳ Prüft den Weg des Kerns zum Schrittziel.
+        var from=self.Next??self.At;  // ↳ Der begonnene Fußschritt endet zuerst.
+        var route=valley?.Map.Find(from,goal);  // ↳ Derselbe Weg, den der Gehbefehl nehmen würde.
+        return route!=null&&route.Count<=Math.Max(Math.Abs(goal.X-from.X),Math.Abs(goal.Z-from.Z))+1;  // ↳ Gerade, schräg oder mit einem Ausweichfeld.
+    }  // ↳ Ende von EgoDirect
+
+    // Gleiten an Kanten (BP-100.06): Ist der Schritt in Gangrichtung blockiert, geht die Person auf dem Wegeraster an der Kante
+    // entlang, zuerst auf der Achse, die mehr in Gangrichtung zeigt. Fast gerade gegen die Kante und durch sie hindurch gleitet sie nicht.
+    IEnumerable<Vector2> EgoWays(Vector2 step,Vector3 at){  // ↳ Richtungen für den Schrittbefehl in der Reihenfolge der Versuche.
+        yield return step;  // ↳ Zuerst gerade in Gangrichtung.
+        if(valley==null)yield break;  // ↳ Ohne Hof gibt es keine Kanten.
+        var here=new Cell(Mathf.FloorToInt(at.X),Mathf.FloorToInt(at.Z));  // ↳ Feld unter der Person.
+        var axes=new[]{(Way:new Vector2(MathF.Sign(step.X),0),Share:MathF.Abs(step.X)),(Way:new Vector2(0,MathF.Sign(step.Y)),Share:MathF.Abs(step.Y))};  // ↳ Die beiden Achsen des Rasters mit ihrem Anteil am Schritt.
+        foreach(var (way,share) in axes.OrderByDescending(a=>a.Share))  // ↳ Die Achse mit dem größeren Anteil zuerst.
+            if(share>=EgoSlide&&valley.Map.Free(new Cell(here.X+(int)way.X,here.Z+(int)way.Y)))yield return way;  // ↳ Nur auf ein freies Nachbarfeld, also an der Kante entlang.
+    }  // ↳ Ende von EgoWays
 
     // Pro Bild: Auge im Kopf der Hofperson, Blick nach Himmelsrichtung und Neigung.
     void EgoCamera(Valley v,float dt,bool instant){  // ↳ Setzt die Kamera in der Ego-Ansicht.
