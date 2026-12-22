@@ -40,6 +40,8 @@ FL-226 · Art · Katalogisiert
 
 Imleria badia · Boletaceae · Marone,Xerocomus badius
 
+**Siehe auch** [Maronen-Röhrlinge](ware.md#ware.marone)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-227"></a>

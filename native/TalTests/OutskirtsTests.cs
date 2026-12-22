@@ -78,6 +78,20 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         v=Reload(v);  // ↳ Spielstand nach zwei Gängen.
         Check(v.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&v.S.Outskirts!.Trips==2,"Tageskarte im Haushaltsbuch");  // ↳ Laufender Aufwand.
 
+        // Verkauf auf einer Kopie: Bärlauch und Fang gehen über den gewohnten Weg zum Dorfmarkt, die Kasse wächst um den
+        // Handelspreis, die Chargen nehmen genau um die verkaufte Menge ab.
+        var market=FarmFixtures.Reload(v);decimal earned=0;int sold=0;  // ↳ Kopie, damit die Gegenproben den Hof nach zwei Gängen sehen.
+        foreach(var key in new[]{"baerlauch","forelle","barsch"}){  // ↳ Kräuter vom Wald, Fische vom Bach.
+            if(market.S.Lots.Find(l=>l.K==key) is not {} lot)continue;  // ↳ Heute nicht gefangen.
+            int units=Lots(market,key);decimal cash=market.F.Money;Trade? deal=null;  // ↳ Bestand und Kasse vorher.
+            for(int n=Math.Min(lot.N,6);n>0&&deal==null;n--)deal=market.Offer(market.Market.Id,key,lot.Q,n);  // ↳ Größte Portion, die ein Haushalt bezahlt.
+            if(deal==null)continue;  // ↳ Heute kein Käufer für diese Ware.
+            var shipped=market.Ship(deal);Check(shipped.Ok,$"Verkauf {key} · {shipped.Message}");Drain(market);  // ↳ Weg zum Markt und zurück.
+            Check(Lots(market,key)==units-deal.Units&&market.F.Money==cash+deal.Price,$"Verkauf {key} · {deal.Units} für {Euro.Show(deal.Price)}");  // ↳ Ware und Geld genau einmal.
+            earned+=deal.Price;sold+=deal.Units;  // ↳ Summe für die Meldung.
+        }  // ↳ Ende von Schleife
+        Check(sold>0&&earned>0,"Ware aus dem Umland am Dorfmarkt verkauft");  // ↳ Mindestens eine Ware findet einen Käufer.
+
         // Sperrgründe auf Kopien: volles Lager, Dämmerung, laufende Arbeit, erschöpfter Vorrat.
         var full=FarmFixtures.Reload(v);full.Finish();  // ↳ Nächster Morgen, beide Orte wieder offen.
         var fresh=full.PreviewForay(Outskirts.Forest);Check(fresh.Ok,"Nächster Morgen · "+fresh.Problem);  // ↳ Wieder möglich.
@@ -130,7 +144,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         Check(ValleyStore.Decode(ValleyStore.Encode(valid)).Player.Jobs.Count==1,"Gültiger Streifzug lädt");  // ↳ Die Gegenprobe prüft nur die Fehler.
 
         Console.WriteLine($"OK UMLAND · 6 Waren mit Wochennachfrage, Käufern und eigener Frist · Wanderweg am Südrand {rim.X}/{rim.Z} · Talwald {herbs} × Bärlauch mit Speichern unterwegs, ein Gang je Ort und Tag · "+  // ↳ Meldet das Ergebnis.
-            $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Jahreszeiten.
+            $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
             $"volles Lager, Dämmerung, laufende Arbeit und erschöpfter Vorrat gesperrt · älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
     }  // ↳ Ende von Run
 }  // ↳ Ende von OutskirtsTests

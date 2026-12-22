@@ -21,6 +21,15 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         var names=Outskirts.At(place,next).Select(g=>g.Name).ToArray();  // ↳ Waren der nächsten Jahreszeit.
         return $"Im {Valley.Content.Seasons[next]}: "+(names.Length==0?"nichts":string.Join(", ",names));  // ↳ Zum Beispiel „Im Herbst: Flussbarsch“.
     }  // ↳ Ende von ForayNext
+    // Vorschauen je Hofstand, Uhrzeit auf die Minute, Kasse und Standort. Der Weg zum Wanderweg wird so nicht in jedem Bild gesucht.
+    (Valley? World,int Revision,int Day,int Minute,decimal Money,Cell At,int Jobs) roamKey;  // ↳ Stand, zu dem die gemerkten Vorschauen gehören.
+    readonly Dictionary<string,ForayQuote> roamQuotes=[];  // ↳ Vorschau je Ort.
+    ForayQuote RoamQuote(string place){  // ↳ Dieselbe Vorschau wie beim Start, höchstens einmal je Spielminute gerechnet.
+        var key=((Valley?)V,V.Revision,F.Day,(int)F.Minutes,F.Money,V.Player.At,V.Player.Jobs.Count);  // ↳ Alles, wovon Sperrgrund und Spanne abhängen.
+        if(roamKey!=key){roamKey=key;roamQuotes.Clear();}  // ↳ Neuer Stand, neue Vorschauen.
+        if(!roamQuotes.TryGetValue(place,out var quote))roamQuotes[place]=quote=V.PreviewForay(place);  // ↳ Rechnet nur bei Bedarf.
+        return quote;  // ↳ Gemerkte oder neue Vorschau.
+    }  // ↳ Ende von RoamQuote
     // Schaltfläche eines Orts mit Tageskarte im Titel, wenn sie anfällt.
     internal static string ForayButton(OutskirtsPlace place)=>$"Losgehen   ·   {place.Short}"+(place.Key==Outskirts.Brook?$"   ·   {Euro.Show(Outskirts.Ticket)}":"");  // ↳ Die Kosten stehen auf der Schaltfläche.
 
@@ -31,7 +40,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
         if(going!=null){  // ↳ Die Hofperson ist unterwegs.
             T(V.Roaming?$"Unterwegs {going.There}":"Unterwegs zum Wanderweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
             T(V.ForayBack is {} back?$"Zurück am Wanderweg gegen {Valley.Clock(Math.Min(back,24*60-1))} Uhr":$"Danach {going.Minutes} Min. {going.There}",Left,298,Span,15,Fade);  // ↳ Rückkehr oder Dauer.
-        }else if(V.Player.Jobs.Count>0&&V.Player.Jobs[0].Tool=="deliver"&&S.Outskirts?.Visited.ContainsValue(F.Day)==true){  // ↳ Heimweg mit den Funden.
+        }else if(V.Player.Jobs.Count>0&&V.Player.Jobs[0] is {Tool:"deliver"} home&&Outskirts.IsGood(home.K)){  // ↳ Heimweg mit Funden im Korb.
             T("Auf dem Heimweg",Left,268,Span,24,Ink,false,true);  // ↳ Zustand.
             T("Die Funde kommen ins Lager",Left,298,Span,15,Fade);  // ↳ Wohin die Ware geht.
         }else{  // ↳ Zu Hause.
@@ -46,7 +55,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Streifzug ins Uml
     }  // ↳ Ende von OutskirtsPanel
     // Ein Ort mit Zeichen, Funden, Dauer, nächster Jahreszeit und Start.
     void RoamPlace(OutskirtsPlace place,float y,ref bool lead){  // ↳ Höhe 148 Punkte.
-        var quote=V.PreviewForay(place.Key);  // ↳ Dieselbe Vorschau wie beim Start.
+        var quote=RoamQuote(place.Key);  // ↳ Dieselbe Vorschau wie beim Start.
         var first=Outskirts.At(place.Key,F.Season).FirstOrDefault();  // ↳ Ware dieser Jahreszeit für das Zeichen.
         Icon(first?.Key??place.Key,Left+22,y+24,44);  // ↳ Zeichen der Ware oder des Orts.
         T(place.Name,Left+54,y+14,Span-54,20,Ink,false,true);  // ↳ Name des Orts.
