@@ -151,6 +151,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(before==V.CurrentStation()&&Station is {Radius:5,Limit:65,Quota:19,Fine:true},"Programm bleibt Entwurf");  // ↳ Prüft „Programm bleibt Entwurf“
         Shot("pumpdesk");Hit("Programm übernehmen");yield return 0;  // ↳ Ruft Shot mit "pumpdesk" auf
         Must(ValleyStore.Decode(ValleyStore.Encode(V)).CurrentStation()==Station,"Anlage gespeichert");  // ↳ Prüft „Anlage gespeichert“
+        Must(Panel=="station"&&Ui.RoleOf("Zum Gerät")==FaceRole.Flat&&Ui.LinkLead("Zum Gerät")=="open",$"Weg von der Regenstation zur Pumpe als Verweis ↗ · {Panel} {Ui.RoleOf("Zum Gerät")} {Ui.LinkLead("Zum Gerät")}");  // ↳ Vorher eine Platte; „Zum“ allein zeigte ← wie ein Rückweg (BP-105.05).
         Hit("Mehr");yield return 0;Hit("Schnell inbox");foreach(var f in Hold(8))yield return f;Shot("notices");  // ↳ Löst „Mehr“ im Test aus
         Must(News.Count>=4,"Ereignisse");Hit("Zum Ort");yield return 0;  // ↳ Prüft „Ereignisse“
         Must(Panel=="info"&&Target?.Kind=="pump","Verweis auf Pumpe");  // ↳ Prüft „Verweis auf Pumpe“

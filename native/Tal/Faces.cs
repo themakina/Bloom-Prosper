@@ -396,7 +396,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(Widest(small)<=w){  // ↳ Führt den Zweig aus, wenn Widest(small)<=w
                     float lower=y+small*.58f;  // ↳ Initialisiert lower mit y+small*.58f
                     WriteSized(strong,split.First,x,y-small*.58f,w,small,c,align,true);  // ↳ Ruft WriteSized auf
-                    if(split.Key.Length==0){WriteSized(strong,split.Second,x,lower,w,small,c,align,true);return;}  // ↳ Führt den Zweig aus, wenn split.Key.Length==0
+                    if(split.Key.Length==0){  // ↳ Zwei Zeilen ohne Kürzel.
+                        WriteSized(strong,split.Second,x,lower,w,small,c,align,true);  // ↳ Zweite Zeile der Beschriftung.
+                        if(App is {Testing:true}){if(SplitLines.Count>256)SplitLines.Clear();SplitLines[id]=small;}  // ↳ Nur in Proben: Kennung und Schriftgrad merken.
+                        return;  // ↳ Beendet den Aufruf
+                    }  // ↳ Ende der zweizeiligen Beschriftung ohne Kürzel.
                     float second=strong.GetStringSize(split.Second,fontSize:small).X,full=second+Tail(small);  // ↳ Legt second, full vom Typ float an
                     float start=align==HorizontalAlignment.Left?x:align==HorizontalAlignment.Right?x+w-full:x+(w-full)*.5f;  // ↳ Initialisiert start mit je nach align==HorizontalAlignmen… entweder x oder align==Horizontal…
                     WriteSized(strong,split.Second,start,lower,second+2,small,c,HorizontalAlignment.Left,true);  // ↳ Ruft WriteSized auf
@@ -420,6 +424,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Color KeyTone(Color c)=>StylePrefs.Contrast?c:new Color(c,c.A*(c.Luminance>.5f?.78f:.9f));  // ↳ KeyTone liefert je nach StylePrefs.Contrast entweder c oder new Color(c,c.A*…
     // Beschriftungen, deren Kürzel in zwei Zeilen abgesetzt stand. Die Formatprobe zählt sie.
     internal readonly HashSet<string> KeyedLines=[];  // ↳ Initialisiert KeyedLines mit []
+    // Beschriftungen in zwei Zeilen ohne Kürzel mit ihrem Schriftgrad. Die Proben vergleichen so gleichartige Schaltflächen (BP-105.06).
+    internal readonly Dictionary<string,int> SplitLines=[];  // ↳ Wird nur bei laufender Probe gefüllt.
 
     // Zwei Zeilen einer Beschriftung, je Text gemerkt: Handlung und Kürzel getrennt sowie
     // eine Teilung am Leerzeichen nahe der Mitte der Handlung, die nie in das Kürzel fällt.

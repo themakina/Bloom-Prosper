@@ -200,7 +200,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",armed:App.EmptyPrompt,size:15,control:"Tonne leeren");  // ↳ Übergibt (drain)?null:V.Busy?"Schließe zuerst die…
         if(due)Button(Left,680,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),  // ↳ Ruft Button auf, falls due
             blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");  // ↳ Übergibt (F.Money>=Valley.ServiceFee)?null:$"Es…
-        else Button(Left,680,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));  // ↳ Führt den Alternativzweig aus
+        else LinkButton(Left,680,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true),across:true);  // ↳ Sonst führt ein Verweis ↗ hinüber zur Pumpe; „Zum“ meint hier keinen Rückweg (BP-105.05).
     }  // ↳ Ende von StationPanel
     int jobPage;  // ↳ Die Seite gilt nur bis zum nächsten Fensterwechsel.
     bool jobOverview;  // ↳ In der Liste jederzeit zur bisherigen Auftragssteuerung.
@@ -227,7 +227,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der sichtbaren Liste.
         Pager(count,jobPage,3,n=>jobPage=n,600);  // ↳ Alle weiteren Aufträge bleiben erreichbar.
         Button(Left,649,166,41,"Arbeitsplan",()=>jobOverview=true,true,size:16);  // ↳ Abbruch und Folgeplanung bleiben im bewährten Ablauf.
-        Button(Left+175,649,172,41,"Meldungen",()=>App.Open("inbox"),size:16);  // ↳ Bei einer Sperre zur gespeicherten Begründung wechseln.
+        LinkButton(Left+175,649,172,41,"Meldungen",()=>App.Open("inbox"),size:16);  // ↳ Bei einer Sperre als Verweis ↗ zur gespeicherten Begründung wechseln.
     }  // ↳ Ende der ausführlichen Arbeitsliste.
     void WorkPlan(){  // ↳ Definiert die Aktion WorkPlan
         if(StylePrefs.DetailedJobs&&!jobOverview){DetailedWork();return;}  // ↳ Die kompakte Bedienung bleibt über Arbeitsplan zugänglich.
@@ -243,7 +243,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 var team=V.Crew.Where(w=>w.OnDuty).Take(3).ToList();  // ↳ Initialisiert team mit eine Liste aus V.Crew.Where(w=>w.OnDuty).Take(3)
                 if(team.Count==0){  // ↳ Führt den Zweig aus, wenn team.Count==0
                     T("Du arbeitest heute allein.",Left,y+22,Span,18,Green);  // ↳ Zeichnet den Text „Du arbeitest heute allein.“
-                    Button(Left,y+51,Span,43,"Hilfe und Lohn prüfen",()=>OpenStaff(),control:"Hilfe und Lohn prüfen");  // ↳ Bietet „Hilfe und Lohn prüfen“ als Aktion an
+                    LinkButton(Left,y+51,Span,43,"Hilfe und Lohn prüfen",()=>OpenStaff(),control:"Hilfe und Lohn prüfen");  // ↳ Weg ins Personalfenster als Verweis ↗ ohne Platte (BP-105.05).
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
                 }  // ↳ Ende von Bedingung team.Count==0
                 T("Personal im Dienst",Left,y+22,Span,18,Green);  // ↳ Zeichnet den Text „Personal im Dienst“
@@ -252,7 +252,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     var first=w.Body.Jobs.FirstOrDefault();  // ↳ Initialisiert first mit den ersten Treffer oder den Standardwert aus w.Body.Jobs
                     T(FirstName(w)+"   ·   "+(first!=null?V.StaffJobTitle(first):"wartet auf Arbeit"),Left,y+48+23*i,Span,16,Ink);  // ↳ Ruft T auf
                 }  // ↳ Ende von Zählschleife
-                Button(Left,y+51+23*team.Count,Span,43,"Aufgaben und Kosten zeigen",()=>OpenStaff(1),control:"Personal Aufgaben zeigen");  // ↳ Bietet „Aufgaben und Kosten zeigen“ als Aktion an
+                LinkButton(Left,y+51+23*team.Count,Span,43,"Aufgaben und Kosten zeigen",()=>OpenStaff(1),control:"Personal Aufgaben zeigen");  // ↳ Weg zu Aufgaben und Kosten des Teams als Verweis ↗ (BP-105.05).
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             }  // ↳ Ende von Bedingung staff&&!V.Shift&&a.Jobs.Count==0
             Box(Left,y,Span,162,Pine,13);  // ↳ Ruft Box auf
@@ -273,16 +273,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über new[]{V.Player,V.Helper}
         if(GardenRun.Suitable(V)){  // ↳ Führt den Zweig aus, wenn GardenRun.Suitable(V)
             Button(Left,590,166,42,"Gartenroute",PlanGarden,true,size:17);  // ↳ Bietet „Gartenroute“ als Aktion an
-            Button(Left+175,590,172,42,"Beete planen",()=>App.Open("zones"),size:17);  // ↳ Bietet „Beete planen“ als Aktion an
+            LinkButton(Left+175,590,172,42,"Beete planen",()=>App.Open("zones"),size:17);  // ↳ Weg ins Zonenfenster als Verweis ↗, die Gartenroute bleibt die einzige Platte der Zeile.
         }else{  // ↳ Ende von Bedingung GardenRun.Suitable(V)
             Button(Left,590,166,42,"Morgenrunde",()=>OpenMorning(),true,size:17,control:"Morgenrunde",  // ↳ Bietet „Morgenrunde“ als Aktion an
                 advice:"Prüfe Gießen, Jäten, Kompost und Ernte für alle Beete. Es wird noch nichts verbraucht.");  // ↳ Übergibt "Prüfe Gießen, Jäten, Kompost und Ernte…
-            Button(Left+175,590,172,42,"Beete gruppieren",()=>App.Open("zones"),size:16,control:"Beete gemeinsam planen");  // ↳ Bietet „Beete gruppieren“ als Aktion an
+            LinkButton(Left+175,590,172,42,"Beete gruppieren",()=>App.Open("zones"),size:16,control:"Beete gemeinsam planen");  // ↳ Weg ins Zonenfenster als Verweis ↗, die Morgenrunde bleibt die einzige Platte der Zeile.
         }  // ↳ Ende von Alternativzweig
         if(StylePrefs.DetailedJobs){  // ↳ Auch die gekürzte Ansicht bietet einen direkten Rückweg.
             Button(Left,642,166,36,"Arbeitsliste",()=>jobOverview=false,size:16);  // ↳ Die zuletzt betrachtete Seite wieder anzeigen.
-            Button(Left+175,642,172,36,"Hofbuch",()=>App.Open("ledger"),size:16);  // ↳ Die Abrechnung bleibt erreichbar.
-        }else Button(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));  // ↳ Ruft Button auf
+            LinkButton(Left+175,642,172,36,"Hofbuch",()=>App.Open("ledger"),size:16);  // ↳ Die Abrechnung bleibt als Verweis ↗ erreichbar.
+        }else LinkButton(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));  // ↳ Weg ins Hofbuch mit dem heutigen Saldo als Verweis ↗ (BP-105.05).
     }  // ↳ Ende von WorkPlan
     static bool Match(string hay,string query)=>query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(t=>hay.Contains(t,StringComparison.OrdinalIgnoreCase));  // ↳ Match liefert query.Split(' ',StringSplitOptions…
     void Supply(){  // ↳ Definiert die Aktion Supply
@@ -311,7 +311,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=70;  // ↳ Ergänzt y um 70
         }  // ↳ Ende von Schleife über entries.Skip(stockPage*4)…
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);  // ↳ Ruft Pager auf
-        Button(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),false,size:17);  // ↳ Bietet „Lieferungen & Herkunft“ als Aktion an
+        LinkButton(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),size:17);  // ↳ Weg zu Lieferungen und Herkunft der Chargen als Verweis ↗ (BP-105.05).
     }  // ↳ Ende von Supply
     // Zeilen dieser Ausgabe und ihr Platz. Eine Meldung, die mehr als zwei Zeilen braucht, schiebt alles darunter nach unten,
     // statt in den nächsten Verweis zu laufen. Das Fenster wächst dann und rückt über der Werkzeugleiste zusammen (BP-105.06).

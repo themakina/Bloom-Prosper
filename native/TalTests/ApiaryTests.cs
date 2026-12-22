@@ -139,7 +139,8 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         int bees=Calm();  // ↳ Nur Honigbienen am Beet.
         Check(points==1+40000/15000&&with==Math.Min(100,without+gain)&&bees==Math.Min(100,alone+points)&&bees>alone,"Bestäubung der Beete");  // ↳ Honigbienen heben die Bestäubung genau um ihren Anteil.
         Check(w.Forage().Beds==0||w.Forage().Beds==Apiary.Nectar("pea",true)*(int)Math.Round(bed.SquareMetres),"Erbsentracht");  // ↳ Ein blühendes Erbsenbeet trägt zur Tracht bei.
-        Console.WriteLine($"OK TRACHT · drei starke Völker teilen {Apiary.Weight(f.Total)} Frühjahrstracht gleich, Bestäubung höchstens 6 Punkte, Erbsenbeet ohne Wildbienen {alone} → {bees}, mit Wildbienen {without} → {with}, kein Flug bei Regen");  // ↳ Nachweis im Kernlauf.
+        Check(Apiary.Weight(0)=="0 kg"&&Apiary.Weight(379)=="370 g"&&Apiary.Weight(999)=="990 g"&&Apiary.Weight(1999)=="1,9 kg"&&Apiary.Weight(14000)=="14 kg","Gewicht ruhig und abgerundet");  // ↳ Nie mehr als vorhanden, ohne drei Nachkommastellen (BP-105.06).
+        Console.WriteLine($"OK TRACHT · drei starke Völker teilen {Apiary.Weight(f.Total)} Frühjahrstracht gleich, Bestäubung höchstens 6 Punkte, Erbsenbeet ohne Wildbienen {alone} → {bees}, mit Wildbienen {without} → {with}, kein Flug bei Regen, Gewichte auf 10 g und 100 g abgerundet");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Forage
 
     // Winter: Ein schwaches Futterpolster reicht nicht, das Volk hungert drei Nächte und geht ein. Mit täglichem
