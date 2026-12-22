@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 
 // BP-093.01 · Streifzug ins Umland, erste Stufe. Am Südrand des Grundstücks beginnt ein Wanderweg ins Umland. Von dort
 // geht die Hofperson in den Talwald am Hang oder an den Talbach, der unterhalb des Hofs in den Auensee mündet. Im Wald
-// sammelt sie je nach Jahreszeit Bärlauch, Heidelbeeren, Maronen-Röhrlinge oder Schlehen. Am Bach angelt sie mit der
+// sammelt sie je nach Jahreszeit Bärlauch, Heidelbeeren, Maronenpilze oder Schlehen. Am Bach angelt sie mit der
 // eigenen Angel und einer Tageskarte Bachforellen (Schonzeit im Herbst und Winter) und Flussbarsche. Was sie heimbringt,
 // ist Hofware wie Obst und Fang: Korb, Hauslager, Frist, Kühlung, Hofstand, Dorfrunde und Markt nutzen die vorhandenen
 // Wege. Die Funde folgen fest aus Startwert, Tag, Ort und Wetter und verbrauchen keinen Zufallszug des Hofs. Jede Ware
@@ -61,7 +61,7 @@ public static class Outskirts  // ↳ Katalog des Umlands.
             "Junge Blätter aus dem Auwald am Hang. Nur im Frühling, drei Tage frisch."),  // ↳ Hinweis für Katalog und Lager.
         new("heidelbeere","Heidelbeeren","Vaccinium myrtillus","Waldfrüchte",Forest,[1],4.60m,3,2,4,16,["cafe","market"],"FL-078",  // ↳ Sommer, Schale zu 4,60 €, Heidelbeere im Pflanzenbuch.
             "Eine Schale wilder Heidelbeeren aus dem Unterholz. Im Sommer, drei Tage frisch. Nach Regen höchstens Güte A."),  // ↳ Hinweis für Katalog und Lager.
-        new("marone","Maronen-Röhrlinge","Imleria badia","Speisepilze",Forest,[2],6.20m,2,1,3,14,["inn","market"],"FL-226",  // ↳ Herbst, Körbchen zu 6,20 €, Maronenröhrling unter den Pilzen.
+        new("marone","Maronenpilze","Imleria badia","Speisepilze",Forest,[2],6.20m,2,1,3,14,["inn","market"],"FL-226",  // ↳ Herbst, Körbchen zu 6,20 €, Maronenröhrling unter den Pilzen. Der kurze Name passt in die Spalten von Börse und Lager.
             "Speisepilze vom Fichtenrand. Im Herbst, bei Regen und Nebel einer mehr. Zwei Tage frisch."),  // ↳ Steinpilz und Pfifferling bleiben geschützt.
         new("schlehe","Schlehen","Prunus spinosa","Waldfrüchte",Forest,[3],3.40m,10,2,4,14,["market"],"FL-175",  // ↳ Winter, Schale zu 3,40 €, Schlehe im Pflanzenbuch.
             "Nach dem Frost von den Hecken gepflückt, herb und zehn Tage haltbar. Im Winter."),  // ↳ Hinweis für Katalog und Lager.

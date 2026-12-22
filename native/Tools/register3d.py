@@ -1702,6 +1702,11 @@ LOG.update(Schlauchwagenkern="Sammlung7-Linux", Schlauchwagenspiel="Sammlung7-Li
 PROBE_TYPES.update(Schlauchwagenkern="Kern", Schlauchwagenspiel="Spiel")  # ↳ Trennt Schlauchweg, Füllung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Schlauchwagenkern="Schlauchweg, Kauf, Reichweite am Hof, Füllung am Beet, Garten- und Morgenrunde, Frost, Laden und Gegenproben im Linux-Kern", Schlauchwagenspiel="Brunnenkarte, Fenster, Liste, Kauf, Füllung am Beet, Hofsuche und Frosttag im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-093.01: Streifzug ins Umland. Kern, Preisschutz und Fenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Umlandkern="Umland-Linux", Umlandspiel="Umland-Linux")  # ↳ Beide Belegarten gehören zum Lauf des Umlands.
+PROBE_TYPES.update(Umlandkern="Kern", Umlandspiel="Spiel")  # ↳ Trennt Funde, Abrechnung, Preisschutz und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Umlandkern="Katalog, Wanderweg, Talwald und Talbach mit Speichern unterwegs, Tageskarte im Haushaltsbuch, Verkauf am Dorfmarkt, vier Jahreszeiten, Sperren, Altstand, Preisschutz und Gegenproben im Linux-Kern", Umlandspiel="Hofsuche, Fenster, Sperre ohne Angel, Textbreiten, Wanderweg zeigen, Wegweiser, Start, Figur unterwegs, Laden im Wald, Lager, Talbach mit Tageskarte im Linux-Client")  # ↳ Beschreibt die belegte Wirkung.
+
 # BP-040.07: Bentonit auf sandigen Teilflächen. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # ↳ Beide Belege gehören zum Lauf des Bentonits.
 PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.

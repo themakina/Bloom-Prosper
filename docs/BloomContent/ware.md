@@ -414,7 +414,7 @@ ware.heidelbeere · Frischware · Katalogisiert · Datenstruktur vollständig ·
 **Belege** [spiel](Quellen.md#spiel) · Waren · heidelbeere
 
 <a id="ware.marone"></a>
-## Maronen-Röhrlinge
+## Maronenpilze
 
 ware.marone · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 

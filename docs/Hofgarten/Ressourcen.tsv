@@ -1026,7 +1026,7 @@ Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.lavender	Lavendel	7	Funktional ge
 Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.leek	Lauch	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lauch
 Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.lettuce	Kopfsalat	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Grundkultur Salat
 Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.lily	Lilie	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer		native/TalTests/BotanyTests.cs · Kulturfolge Lilie
-Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.marone	Maronen-Röhrlinge	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Umland	Markt, Abnehmer		–
+Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.marone	Maronenpilze	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Umland	Markt, Abnehmer		–
 Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.meadow	Wiesenblumen	6	Spielerisch nutzbar	Funktionsbeleg fehlt	Wiese	Markt, Abnehmer		–
 Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.milch	Ziegenmilch	7	Funktional geprüft	Bedienweg offen	Tierhaltung	Markt, Abnehmer		native/TalTests/PastureTests.cs · Ziegenmilch
 Waren und Produkte	109	107	98,2 %	0	0,0 %	ware.mint	Pfefferminze	7	Funktional geprüft	Bedienweg offen	Anbau	Markt, Abnehmer, Verarbeitung		native/TalTests/BotanyTests.cs · Kulturfolge Pfefferminze

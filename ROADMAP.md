@@ -51,6 +51,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
 | P1 | Die Sprechblase der Einführung überdeckte Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Erledigt in 1.6.0.0: die Sprechblase sucht eine Lage neben dem Ziel, die keine Schaltfläche und keine Beschriftung verdeckt |
 | P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
+| P1 | Außerhalb des Hofs gab es nichts zu entdecken. Wald, Bach und Hügel waren nur Kulisse | BP-093 | In Entwicklung auf main, nicht in 1.6.0.0: Streifzug vom Wanderweg in den Talwald und an den Talbach. Hügel, begehbare Orte und historische Funde offen, siehe [Umland](#was-gibt-es-außerhalb-des-hofs-zu-entdecken) |
 | P2 | Auf Rechnern ohne deutsche Spracheinstellung stehen manche Dezimalzahlen mit Punkt, etwa „9.8 h“ neben „1,07 m/s“. Große Zahlen haben keinen Tausenderpunkt, etwa „10777 m zu Fuß“ | BP-105.06 | In Entwicklung auf main, nicht in 1.6.0.0: das Spiel schreibt Zahlen auf jedem Rechner deutsch, Summen in Hofübersicht, Lagerverlauf und Hofchronik mit Tausenderpunkt. Windows mit englischer Spracheinstellung noch ungeprüft |
 | P2 | Einzahl und Mehrzahl passten nicht überall, etwa „1 Beete erntereif“ oder „1 Plätze frei“ | BP-105.06 | Erledigt in 1.6.0.0 für Nachtruhe, Morgenrunde, Lager, Wege, Gruppen, Hofübersicht und Brunnen. In Entwicklung auf main, nicht in 1.6.0.0: Arbeitsplan, Handel, Betriebsfenster und Spielmenü. Texte für das lokale Modell offen |
 | P2 | Nach dem ersten Verkauf stand der Erlös als Kassenstand da | BP-136.07 | Erledigt in 1.6.0.0 |
@@ -301,6 +302,19 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 - Wochenpläne der Haushalte mit Vorrat, Fixkosten, Sparen und saisonalen Anlässen verbinden. Am Fachmarkt Wartezeit, Lieferengpass, Angebotstag, Vorbestellung und Rückgabe gegen Beleg zusammen prüfen. Weitere Packungsgrößen und Reklamationen ergänzen.
 - Tagesnachfrage über mehrere Tage beobachten. Die drei Nachbarbetriebe brauchen Ort, Kapital, Investitionen und Wettbewerb um Käufer. Zuerst einen eigenen Betrieb über mehrere Jahre bilanzieren, dann viele gleichzeitig messen.
 - Vor einer wirksamen Preiswahl pro Anbieter Preisversuche mit derselben Ausgangslage vergleichen. Die Zusage gilt auch nach Ende des Angebots. Abgebrochene, verfallene oder geänderte Vorgänge benötigen eine neue Bestätigung.
+
+## Was gibt es außerhalb des Hofs zu entdecken?
+
+Die erste Stufe von BP-093 ist in Entwicklung auf main spielbar (BP-093.01): Vom Wanderweg am Südrand geht die Hofperson in den Talwald oder an den Talbach und bringt je nach Jahreszeit Bärlauch, Heidelbeeren, Maronenpilze, Schlehen, Bachforellen oder Flussbarsche heim. Die Funde nutzen Korb, Lager, Frist, Hofstand, Dorfrunde und Markt. Jeder Ort lässt sich einmal am Tag besuchen, jede Ware hat einen Vorrat je Jahreszeit, der Bach kostet eine Tageskarte. Die Figur ist während des Streifzugs ausgeblendet, Wald und Bach sind noch keine begehbare Fläche. Die nächsten Stufen in dieser Reihenfolge:
+
+- **Hügel und Aussicht** · Einen dritten Ort am Talhang mit Hagebutten, Holunder und Wildkräutern ergänzen. Vom Aussichtspunkt aus zeigt die Kamera Hof, Dorf und Auensee, das Wetter des nächsten Tags lässt sich am Himmel ablesen.
+- **Geschichte der Region** · Historische Funde und Orte nach BP-093, etwa Grenzsteine, eine alte Mühlenstelle und ein Flurkreuz. Jeder Fund bekommt einen Eintrag in der Hofchronik und kann ein Anliegen der Talgeschichte (BP-094.14) auslösen. Funde sind einmalig und gehören nicht in den Verkauf.
+- **Verarbeitung** · Bärlauchpesto, Heidelbeermarmelade und Schlehengelee in der Hofküche (BP-034), geräucherte Forelle am Teich. Die Rezepte nutzen die vorhandenen Gläser und Fristen.
+- **Begehbares Umland** · Talwald und Talbach als eigene Fläche außerhalb des Hofrasters, damit die Figur sichtbar sammelt und angelt. Dazu ein Wegweiser als Modell statt der Platte. Vorher den Ladebereich nach BP-012 klären, damit Eigentum und Wege beim Verlassen und Laden gleich bleiben.
+- **Arbeit und Planung** · Streifzüge an Angestellte vergeben, in Tagesplanung und Morgenrunde vorsehen und in der Hofpost auf frischen Bärlauch oder das Ende der Schonzeit hinweisen.
+- **Natur** · Trockenheit, Spätfrost und Hochwasser verändern den Vorrat einer Jahreszeit. Weitere Arten wie Walnuss, Pfifferling mit Schutzmenge und Hecht im Auensee.
+
+Windows und persönliche Abnahme der ersten Stufe sind offen.
 
 ## Was hält einen Hof auf lange Sicht spannend?
 
