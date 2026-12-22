@@ -1,5 +1,53 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Lernweg und Fensterhilfe auf dem Stand nach Sammellandung 17
+
+[Spielcode f191f1c73ef4](https://github.com/themakina/Bloom-Prosper/commit/f191f1c73ef4a80a61c425b3eec25e6cf77b22a01c7b5956f0a38dc231d323f7) · [Prüfstand a93fce7d18a1](https://github.com/themakina/Bloom-Prosper/commit/a93fce7d18a16201db0dda6be38bad43aaa9ff6e7413ba6fe1740c8e83c3951a) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Pakete67-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Pakete67-Linux.txt 'Bedienung Pakete 6 und 7 auf main 78a193ef: Lernweg mit bestellten Beeten zur Aussaat (BP-136.09), F1 erklärt Talgeschichte, Dorfkalender, Freunde, Börse, Nachbarhöfe und Umland (BP-136.01)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Die Pakete 6 und 7 der Bedienung entstanden auf einem älteren Stand von `main`, ihre Einzelläufe stehen unter [Lernweg geht mit bestellten Beeten zur Aussaat](#lernweg-geht-mit-bestellten-beeten-zur-aussaat) und [F1 erklärt die Fenster seit 1.6](#f1-erklärt-die-fenster-seit-16). Dieser Lauf prüft beide Pakete auf dem Stand nach [Sammellandung 17](#sammellandung-17-mit-spielständen-kahler-erde-und-spiellogik-beim-durchspielen), die Einzelläufe stehen im Prüfstand als parallele Nachweise. Beim Zusammenführen kam die Fensterprüfung in `FullHelp` zur Längen- und Regelprüfung der Hilfe aus `main`: Auch die sechs neuen Anleitungen passen in ihre Felder, und keine Hilfeansicht hat einen Regelbefund.
+
+Der Lauf hat 1362 OK-Zeilen, zwei mehr als die Sammellandung 17 mit 1360. Neu sind `OK FENSTERHILFE` und `OK FENSTERHILFE 3D`. `OK WEGWEISER` und `OK ANLEITUNGEN 3D` zählen 81 statt 75 Anleitungen, `OK HILFEZIELE` 162 statt 150 Einstiege und 252 statt 240 gesperrte Schaltflächen. `OK HOFAUFBAU` und `OK HOFAUFBAU 3D` prüfen den Lernweg mit bestellten Beeten. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## F1 erklärt die Fenster seit 1.6
+
+[Spielcode 57f317997f39](https://github.com/themakina/Bloom-Prosper/commit/57f317997f3914783d326710aac4253f78f3b81dbc9be53c5cfa7df61685828f) · [Prüfstand 5646e2b4c53c](https://github.com/themakina/Bloom-Prosper/commit/5646e2b4c53ca763b9b993c37b157384eca1ad4831b8cb8d7537a5495d23966f) · [Vollständiger Prüflauf unter Linux](Tests31/Fensterhilfe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensterhilfe-Linux.txt 'F1 erklärt Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe und Umland mit eigenem Hilfethema'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. In **Talgeschichte**, **Dorfkalender**, **Freunde im Dorf**, **Börse im Tal**, **Nachbarhöfe am Markt** und **Streifzug ins Umland** öffneten F1 und das Hilfeband bisher die allgemeine Hilfe mit „Wähle mit „Auswahl“ ein Beet oder Gebäude.“. Jedes dieser Fenster hat jetzt ein gleichnamiges Thema in `Wegweiser.psv` mit Schritten aus dem Fenster, Grenzen und zwei Verweisen. Unter **Möglichkeiten am Hof** öffnet je ein Eintrag das Fenster. Talgeschichte und Dorfkalender nennen dort, was fehlt. Der Titel des Eintrags weicht vom Treffer der Hofsuche ab, damit dort keine zwei gleichnamigen Treffer stehen.
+
+- **Kern.** `OK FENSTERHILFE` (`--fensterhilfe`) prüft je Fenster Thema und eigenes Ziel auf einer älteren Ortsanlage und einem neuen Hof, die Sperren von Talgeschichte und Dorfkalender, die Freigabe der Talgeschichte mit Kapitel 1 und dass Lesen den Hof nicht ändert.
+- **Client.** `OK FENSTERHILFE 3D` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe in jedes der sechs Fenster und prüft, dass F1 dort das Thema des Fensters öffnet, auf zwei Höfen mit zwei Schrift- und Fenstergrößen. `OK HILFEZIELE` zählt jetzt 162 statt 150 Einstiege, `OK ANLEITUNGEN 3D` und `OK WEGWEISER` 81 Themen.
+- **Gegenproben.** Ohne die Zuordnung in `GuideSheet.ContextTopic` scheitert die Clientprobe an „F1 im Fenster story · basics“. Ohne die Sperre der Talgeschichte scheitert die Kernprobe an „Ältere Ortsanlage“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1356 OK-Zeilen, [Lernweg geht mit bestellten Beeten zur Aussaat](#lernweg-geht-mit-bestellten-beeten-zur-aussaat) hatte 1354. Neu sind `OK FENSTERHILFE` und `OK FENSTERHILFE 3D`, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Lernweg geht mit bestellten Beeten zur Aussaat
+
+[Spielcode cca411599fd0](https://github.com/themakina/Bloom-Prosper/commit/cca411599fd05d35190f218cde564faba5ac5a91e005e6ba081603bbe2460147) · [Prüfstand e36f5c8560ea](https://github.com/themakina/Bloom-Prosper/commit/e36f5c8560ea7842b9f39d2832b23a22a59a1454034179fc51dfc5e175ad082a) · [Vollständiger Prüflauf unter Linux](Tests31/Lernweg-Beete-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Lernweg-Beete-Linux.txt 'Lernweg Dein Hof wächst geht mit bestellten Beeten zur Aussaat (BP-136.09)'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Nach dem ersten Verkauf zählte die Zeile **Nächster Schritt** bestellte Beete schon mit und führte den Zeiger noch während der Beetarbeit zu **Saatgut** für das abgeerntete Beet. Das Band des Lernwegs **Dein Hof wächst** verlangte dagegen weiter „Lege mit „Beete“ weitere Beete an, bis es drei sind.“, bis alle drei Beete fertig gegraben waren. Jetzt zählen beide über `Valley.BedsLaid` fertige Beete und offene Beetaufträge, und das Band steht mit dem Zeiger bei der Aussaat. Ziele, Abschluss des Abschnitts und Versorgung zählen weiter nur fertige Beete. Wer bestellte Beete wieder abbricht, sieht im Band schon die Aussaat, weil ein Lernweg nie zurückgeht. Zeile und Zeiger führen dann zurück zu den Beeten.
+
+- **Kern.** `OK HOFAUFBAU` (`--start`) prüft nach jedem Schritt des zweiten Lernwegs, dass das Band keine Beete verlangt, solange die Zeile zur Aussaat führt, und dass der Lernweg mit den bestellten Beeten weitergeht, bevor sie gegraben sind.
+- **Client.** `OK HOFAUFBAU 3D` (`--tal-check --tal-einstieg`) klickt nur markierte Ziele und prüft vor jedem Klick, dass der Pfeil nicht auf **Saatgut** zeigt, solange der Lernweg noch Beete verlangt, und dass das Band während der Beetarbeit schon bei der Aussaat steht.
+- **Gegenproben.** Zählt der Lernweg wie bisher nur fertige Beete, scheitert die Kernprobe an „Lernweg verlangt Beete, während die Zeile zur Aussaat führt“ und die Clientprobe an „Lernweg verlangt Beete, während der Zeiger zur Aussaat führt“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1354 OK-Zeilen wie [Kahle Erde und Saat auf den Zehntelmeter](#kahle-erde-und-saat-auf-den-zehntelmeter) mit 1354. Neu ist keine Zeile, `OK HOFAUFBAU` und `OK HOFAUFBAU 3D` sind erweitert, sonst weichen nur Messzeiten und Zählungen ab.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Spiellogik beim Durchspielen mit Wasser für die Tränken
 
 [Spielcode 5f74c6b62867](https://github.com/themakina/Bloom-Prosper/commit/5f74c6b628679e6383209263f4506898c954754dd98b805ded245f37e8c3372e) · [Prüfstand d63670c38b11](https://github.com/themakina/Bloom-Prosper/commit/d63670c38b110c73d24c8b19f30d895d2c8714cabbdb910009cea4c0aad4b684) · [Vollständiger Prüflauf unter Linux](Tests31/Spiellogik3-Linux.txt)

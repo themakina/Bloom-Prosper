@@ -816,9 +816,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         decimal spent=0;  // ↳ Initialisiert spent mit 0
         bool fetched=false,away=false;  // ↳ Legt fetched, away vom Typ bool an
         var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
+        int ahead=0;  // ↳ Zählt Bilder, in denen der Lernweg schon während der Beetarbeit bei der Aussaat steht (BP-136.09).
         for(int guard=0;guard<400&&!V.Established;guard++){  // ↳ Wiederholt den Schritt, solange guard<400&&!V.Established
             var step=V.NextStep();  // ↳ Initialisiert step mit V.NextStep()
             var aim=Ui.Pointer;  // ↳ Initialisiert aim mit Ui.Pointer
+            // Lernband und Zeiger widersprechen sich nicht: Zeigt der Pfeil auf „Saatgut“, verlangt der Lernweg keine Beete mehr.
+            Must(!(V.Lesson?.Topic=="garden"&&aim is {Kind:Hud.AimKind.Control,Label:"Saatgut"}),"Lernweg verlangt Beete, während der Zeiger zur Aussaat führt");  // ↳ Das Band oben nennt sonst noch „weitere Beete“.
+            if(V.Lesson?.Topic=="sow"&&V.F.Tiles.Count<Valley.StarterBeds)ahead++;  // ↳ Bestellte Beete werden noch gegraben, der Lernweg steht schon bei der Aussaat.
             if(aim.Kind==Hud.AimKind.None||!Ui.PointerBounds.HasArea()){  // ↳ Führt den Zweig aus, wenn aim.Kind==Hud.AimKind.None||!Ui…
                 // Ein Beet außerhalb des Bildes oder unter der Hinweiszeile: Die Zeile bietet an, es zu zeigen.
                 if(Ui.PointerHidden){  // ↳ Führt den Zweig aus, wenn Ui.PointerHidden
@@ -864,6 +868,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             if(name=="Einkauf radish")Must(Panel=="shop"&&V.PendingPurchase==null&&Ui.Pointer.Label=="Fachmarkt bezahlen","Der Preis öffnet nur den Fachmarkt");  // ↳ Prüft „Der Preis öffnet nur den Fachmarkt“, falls name=="Einkauf radish"
         }  // ↳ Ende von Zählschleife
         Must(V.Established&&spent>0&&fetched&&shown>0&&V.HasBought&&V.F.Tiles.Count>=Valley.StarterBeds&&V.F.Stats["sold"]>=Valley.StarterSales&&waits>=5,"Kein laufender Hof über die markierten Ziele");  // ↳ Prüft „Kein laufender Hof über die markierten Ziele“
+        Must(ahead>0,"Lernweg wartet auf fertige Beete");  // ↳ Mit den bestellten Beeten geht der Lernweg wie die Zeile zur Aussaat (BP-136.09).
         foreach(string must in new[]{"Beete","Wiese","Beete anlegen","Saatgut","Beet","Handel","Einkauf radish","Fachmarkt bezahlen","Abholung starten","Ausruhen","Ernten","Zum Markt bringen"})  // ↳ Verarbeitet jedes must aus new[]{"Beete","Wiese","Beete anlegen"…
             Must(path.Contains(must),"Weg ohne "+must+" · "+string.Join(" › ",path));  // ↳ Prüft path.Contains(must)
         for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<12&&V.Lesson!=null
@@ -953,6 +958,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");  // ↳ Prüft „Zeile wieder eingeschaltet“
         GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",  // ↳ Gibt $"OK HOFAUFBAU 3D · {clicks}… aus
             $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",  // ↳ Übergibt $"Kasse {Euro.Show(start)} → {Euro.Show…
-            "zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt "zweiter Lernweg, Karte zum laufenden Hof,…
+            "zweiter Lernweg geht mit den bestellten Beeten wie der Zeiger zur Aussaat, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt die geprüften Bedienwege, zuerst den zweiten Lernweg mit den bestellten Beeten.
     }  // ↳ Ende von GrowthChecks
 }  // ↳ Ende von Main
