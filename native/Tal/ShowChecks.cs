@@ -62,7 +62,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.ChronicleView.Tab==0&&HonourBook.Tracks.Take(18).All(t=>Ui.HasAction("Wertung "+t.Key))&&  // ↳ Prüft „Erste Seite der Wertungen“
             !Ui.HasAction("Wertung schau")&&Ui.HasAction("Wertungen weiter"),"Erste Seite der Wertungen");  // ↳ Ergänzt die Argumente von Must
         int controls=Ui.AuditPremium();  // ↳ Initialisiert controls mit Ui.AuditPremium()
-        // Seit den Wertungen für Tiere und Umland (BP-094.16) füllen 39 Wertungen drei Seiten zu je 18.
+        // Seit den Wertungen für Tiere und Umland (BP-094.16) und für Fundstücke und Sammlungen (BP-012.02) füllen 41 Wertungen drei Seiten zu je 18.
         int pages=(HonourBook.Tracks.Count+17)/18;string[] ordinal=["Erste","Zweite","Dritte","Vierte","Fünfte"];  // ↳ Zahl der Seiten und ihre Namen in den Meldungen der Probe.
         for(int page=1;page<pages;page++){  // ↳ Blättert jede weitere Seite einmal auf.
             Hit("Wertungen weiter");yield return 0;  // ↳ Löst „Wertungen weiter“ im Test aus
