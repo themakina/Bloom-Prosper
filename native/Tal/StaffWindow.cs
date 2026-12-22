@@ -217,7 +217,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool temp=w.Kind==Contract.Aushilfe;  // ↳ Initialisiert temp mit w.Kind==Contract.Aushilfe
         // Who it is and how things stand.
         T(w.Name,546,244,330,27,Ink,false,true);  // ↳ Ruft T auf
-        LinkButton(868,224,107,36,"Zeigen",()=>{App.Open("");View.Focus(WorldView.Locate(w.Body),12.4f);},false,w.OnDuty,size:15,control:"Person zeigen",  // ↳ Ruft LinkButton auf
+        LinkButton(868,224,107,36,"Zeigen",()=>{App.Open("");View.Show(WorldView.Locate(w.Body),12.4f,1.2f);},false,w.OnDuty,size:15,control:"Person zeigen",  // ↳ Zeigt die Person, in der Ego-Ansicht dreht sich der Blick zu ihr (BP-100.09).
             advice:w.OnDuty?"Springt zur Person auf dem Hof.":$"{FirstName(w)} ist gerade nicht auf dem Hof.");  // ↳ Übergibt w.OnDuty?"Springt zur Person auf dem Hof…
         T($"{card.Trade}   ·   {Valley.ContractName(w.Kind)}   ·   {Euro.Show(w.Rate)} je Stunde",546,274,429,16,Fade);  // ↳ Ruft T auf
         Box(530,292,445,62,Leaf,11);  // ↳ Ruft Box auf

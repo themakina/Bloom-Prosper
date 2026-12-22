@@ -115,6 +115,7 @@ if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den 
 if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäste im Tal und den Gästetag (BP-094.13).
 if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nur die Baugebühr für weitere Gewächshäuser und Schuppen (BP-014.06).
 if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
+if(args.Contains("--spielleitung")){DirectorTests.Run();return;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
 if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur die Kohlpause mit Romanesco, Ölrettich und Phacelia (BP-040.04, 040.05).
@@ -123,7 +124,10 @@ if(args.Contains("--kompostecke")){CompostKitTests.Run();return;}  // ↳ Prüft
 if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).
 if(args.Contains("--steuern")){TaxTests.Run();return;}  // ↳ Kurzlauf der Steuern auf den Hofgewinn (BP-071.10).
 if(args is ["--boerse-balance",var marketWorlds,var marketDays]){MarketBalance.Compare(int.Parse(marketWorlds),int.Parse(marketDays));return;}  // ↳ Misst die Kasse gleicher Welten mit und ohne Börse im Tal (BP-066.11).
+if(args is ["--weltmarkt-balance",var worldWorlds,var worldDays]){WorldBalance.Compare(int.Parse(worldWorlds),int.Parse(worldDays));return;}  // ↳ Misst die Kasse gleicher Welten mit Börse ohne Weltmarkt, mit der Novemberlesung und mit ihrem Spiegelbild (BP-066.12).
+if(args is ["--spielleitung-messung",var leadWorlds,var leadDays]){DirectorBalance.Compare(int.Parse(leadWorlds),int.Parse(leadDays));return;}  // ↳ Vergleicht Termine von Dorfrat und Spielleitung auf gleichen Welten (BP-088.03).
 if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurse, Marktmeldungen, Modellwahl und Schalter der Börse im Tal (BP-066.11).
+if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft nur das Weltmarkt-Modul: Lesung aus Eurostat-Daten, Schalter, Grundstimmung je Warengruppe und Spielstand (BP-066.12).
 if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur die Nachbarhöfe am Markt der Börse: Kernregel, eigene Kasse, Lieferungen, Preisgrenze und Schalter (BP-086.02).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
 if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prüft nur Dachformen, Regenschatten an Beeten und die zwei Regenmesser (BP-103.14).
@@ -187,6 +191,7 @@ CompostKitTests.Run();  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste am
 GlassTests.Run();  // ↳ Prüft Lüftung und Schattierung unter Glas nach der Wetterstation, die im Gewächshaus dieselbe Luft misst.
 TaxTests.Run();  // ↳ Prüft Steuerjahr, Bescheid und Zahlungen nach der übrigen Hofkasse (BP-071.10).
 MarketTests.Run();  // ↳ Prüft die Börse im Tal nach den Wetterketten, weil Knappheit aus Trockenheit, Nässe und Frost Marktmeldungen auslöst.
+WorldMarketTests.Run();  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börse, weil es nur deren Nachtschritt um eine Grundstimmung ergänzt.
 RivalTests.Run();  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, deren Lauf sie voraussetzen.
 FriendTests.Run();  // ↳ Prüft Freundschaften, Gespräche und Geschenke im Dorf (BP-058).
 RainShadowTests.Run();  // ↳ Prüft den Regenschatten nach der Bodentemperatur, beide verteilen Wetter des Hofklimas auf Beete.
@@ -233,6 +238,7 @@ StoryTests.Run();  // ↳ Talgeschichte im vollständigen Kernlauf.
 GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
 VillageEventTests.Run();  // ↳ Prüft den Dorfkalender nach den Gästen im Tal, weil Feste und Markttage den Gästetag setzen.
+DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
 FittingTests.Run();  // ↳ Einbauten aus dem Baubuch im Gesamtlauf (BP-021.32).

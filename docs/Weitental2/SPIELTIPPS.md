@@ -12,7 +12,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
-| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 **Windows-Download prüfen** · Lade die ZIP und **SHA256SUMS.txt** von derselben [Freigabeseite](https://github.com/themakina/Bloom-Prosper/releases/latest). Öffne PowerShell im Downloadordner und führe für 1.4.0.0 `Get-FileHash -Algorithm SHA256 .\Bloom-Prosper-1.4.0.0-Windows-x64.zip` aus. Vergleiche alle 64 Stellen mit der Zeile für diese ZIP. Groß- und Kleinschreibung spielen dabei keine Rolle. Weicht der Wert ab, lass das Archiv geschlossen und lade beide Dateien erneut herunter.
 
@@ -274,6 +274,10 @@ Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du k
 Neu im **Saatgut** sind **Romanesco** sowie **Ölrettich** und **Rainfarn-Phacelia** zur Gründüngung. Romanesco, Brokkoli, Grünkohl und Kohlrabi zählen als Kohl. Räumst du Kohl oder Ölrettich ab, braucht das Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Das Spieljahr hat vier Jahreszeiten in der Länge, die du für deinen Hof gewählt hast. Radieschen stehen nur zwei Tage und lösen keine Pause aus.
 
 Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort noch eine Pause, nennt das Beetfenster die restlichen Tage und das nächste freie Beet ohne Pause, etwa **Kohlpause noch 28 Tage · Beet 12 ohne Pause**. Säst du trotzdem, verliert der Kohl auf diesem Beet eine Gütestufe, auch bei einer zweiten Ernte. Unter **Hofbuch → Übersicht → Ursachen** steht beim Beet dann **Kohlpause** mit den Tagen, die gefehlt haben.
+
+> **In Entwicklung auf main** · **Geteilte Beete** · Teilst du ein Beet unter **Mischkultur**, behalten beide Bereiche eine laufende Pause. Vereinst du die Bereiche wieder, gilt die Pause eines Bereichs danach im ganzen Beet. Die Meldung nennt die restlichen Tage, etwa **Kohlpause noch 26 Tage**.
+
+> **In Entwicklung auf main** · **Zonen** · Säst du Kohl über eine gespeicherte Zone der **Mehrfachauswahl**, nennt die Meldung danach jedes Beet mit laufender Pause, etwa **Kohlpause auf Beet 12, dort eine Gütestufe weniger**.
 
 **Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
@@ -1578,6 +1582,8 @@ Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A lau
 
 **Lohnt sich die Ernte heute noch?** Öffne mit **U** den Arbeitsplan oder unter **Personal** die **Aufgaben**. Die Abholung zeigt den freien Vorrat am Haus. Im Hinweis stehen die Stücke auf dem Heimweg sowie eingeteilte und noch offene Ernten. Prüfe, ob sie vor Mitternacht ankommen können. Ein Klick öffnet den Vertrag. Über **Zur Arbeit** oder **Zum Personal** kommst du zur selben Ansicht zurück.
 
+> **In Entwicklung · Hohe Fenster über der Werkzeugleiste** · In 1.6.0.0 reichen der Arbeitsplan mit laufendem Liefervertrag und das Fenster Sitzplatz bei 1280 × 720, Seitenfenster 113 % und Schrift 120 % unter **F4** bis über die Werkzeugleiste. Sie verdecken dann **Handel** und **Land**. Schließe das Fenster mit **Esc** oder wähle unter **F4** ein kleineres Seitenfenster. Ab der nächsten Ausgabe enden beide über der Werkzeugleiste.
+
 **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die [weiteren Termine](#abholtermine-im-liefervertrag). **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
 ### Verhandeln und Preise nachrechnen
@@ -1888,6 +1894,8 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 >
 > **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt.
 >
+> **Wer plant die Termine?** Ohne weitere Einstellung plant der Dorfrat jeden Morgen für vier Tage später. Stellst du unter **Esc → Bloom Intelligence → Bereiche → Bloom Dynamics** auf **Täglich automatisch**, übernimmt ab dem nächsten Morgen die **Spielleitung**. Sie verteilt Markttage und Wanderhändler nach der Lage im Tal: mit Ruhe zu Festen und anderen Terminen, eher dann, wenn an der [Börse](#wie-bewegen-sich-die-preise-im-tal) Waren billig sind, dein Hof viel Vorrat hat oder viel Ware auf dem Markt ist. Ein lokales Modell darf einmal am Tag unter ihren Vorschlägen umwählen. Die Fußzeile des Kalenders nennt, wer plant, ein Termin der Spielleitung nennt unten seinen **Anlass**. Mit **Klassisch** plant am nächsten Morgen wieder der Dorfrat, eingetragene Termine bleiben.
+>
 > **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
 >
 > Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
@@ -2023,6 +2031,10 @@ Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stück
 > Jeden Morgen stellt die Börse bis zu fünf Meldungen für morgen zusammen, darunter immer einen **ruhigen Markttag**, und wählt die stärkste. Steht **Bloom Economy** unter **Esc → Bloom Intelligence → Bereiche** auf **Täglich automatisch** und ist ein [lokales Sprachmodell](#lokales-sprachmodell-einrichten) eingerichtet, darf es einmal am Tag eine andere Meldung aus derselben Auswahl wählen. Das Fenster zeigt dann **Morgen · Lokales Modell** statt **Morgen · Kernregel**. Antwortet das Modell nicht rechtzeitig, bleibt die Wahl der Börse.
 >
 > **Börse anhalten** stellt ab morgen die Nachfrage ohne Börse wieder her. Kurse und Schwung bleiben für später erhalten. Auf einem älteren Hof schaltest du die Börse im selben Fenster mit **Börse einschalten** ein. Die Preise von heute ändern sich in beiden Fällen nicht.
+>
+> **Was bringt der Weltmarkt?** Unten im Fenster **Börse im Tal** führt **Weltmarkt** zwischen **Nachbarhöfe** und **Zum Talboten** zu einem freiwilligen Zusatz. Mit **Weltmarkt einschalten** holt das Spiel über das Internet die öffentliche Teuerung der Verbraucherpreise in Deutschland von Eurostat, dem Statistikamt der EU: für Gemüse, Obst, Milch und Eier sowie Fisch im Vergleich zum Vorjahresmonat. Steigen die Preise einer Gruppe stärker als die aller Waren, neigen ihre Kurse im Tal nachts leicht nach oben, sonst nach unten, um den halben Abstand und höchstens 5 %. Die Grenzen der Börse bleiben. Eingekochtes folgt seiner Zutat, Ziegenkäse und Joghurt gehören zu Milch und Eier. Schnittblumen, Honig, Wachs, Kerzen, Wolle und Garn bleiben unberührt. Jeder neue Monat steht in der Hofpost.
+>
+> Das Spiel fragt höchstens zweimal am Tag und sendet dabei nichts über dich oder deinen Hof. Ohne Internet gelten die zuletzt geholten Zahlen, ohne Zahlen läuft die Börse wie bisher. **Jetzt abrufen** holt die Zahlen von Hand, höchstens einmal je Minute. **Weltmarkt ausschalten** löscht die Zahlen aus dem Spielstand, ab der nächsten Nacht kehren die Kurse wieder zur Mitte zurück. Die Hofsuche findet das Fenster unter „Weltmarkt“, „Inflation“ oder „Teuerung“.
 
 ### Wer verkauft noch am Regionalmarkt?
 
@@ -2211,7 +2223,7 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 ### Aus den Augen deiner Figur
 
-> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Läufst du schräg gegen einen Zaun, eine Hecke oder ein Beet, geht sie daran entlang. Gerade dagegen bleibt sie stehen und nimmt keinen Umweg. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
 
 **Klicken am Fadenkreuz** · Ein Rechtsklick öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Bildmitte. Ein Linksklick zeigt seine Karte oder schickt deine Bäuerin zu der Stelle am Boden, auf die du schaust. Solange ein Fenster oder Menü offen ist, siehst du den Mauszeiger wie gewohnt. Halte **Alt**, um ihn auch sonst zu sehen.
 
@@ -2219,9 +2231,17 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 Wählst du einen Handgriff, geht deine Bäuerin hin und arbeitet, und du bleibst dabei in ihrem Kopf. Unterwegs dreht sich der Blick in die Laufrichtung, bei der Arbeit dorthin, wo sie arbeitet. Drehst du selbst, hat das Vorrang.
 
+**Werkzeuge** · **Beete**, **Saatgut** und **Gießen** öffnen ihr Fenster und geben den Mauszeiger frei. Du klickst wie gewohnt auf die Wiese oder das Beet vor dir. **Jäten**, **Düngen** und **Ernten** haben kein Fenster, dann zielst du mit dem Fadenkreuz auf das Beet und klickst. So kannst du einen ganzen Hoftag vom Beet bis zum Verkauf aus ihren Augen spielen.
+
+**Mit dem Gamepad** · Der linke Stick lässt deine Bäuerin gehen, der rechte lenkt den Blick. **A** wirkt wie ein Linksklick am Fadenkreuz, **X** öffnet dort die Handgriffe, **B** schließt das Menü wieder. Auch ohne Mausblick zeigt dir das Fadenkreuz, wohin **A** und **X** wirken, sobald du das Gamepad benutzt. Bewegst du die Maus, verschwindet es wieder. **Drehgefühl** sowie **Drehen umkehren** und **Neigen umkehren** gelten auch für den Stick.
+
+**Im Fachmarkt** · Mit **Markt** in der Seitenleiste geht deine Bäuerin in die Markthalle zur Wagenstation, und du bleibst in ihrem Kopf. Wagen, Regale, Kasse und Wareneingang wählst du im Fenster wie gewohnt, der Blick springt dabei nicht. Bei **Einpacken** geht sie selbst zum Regal. Auch andere Fenster, die ihr nach einem Auftrag folgen, etwa beim Kompost oder beim Verkauf, lassen dich in ihren Augen. Folgst du Mira oder wählst du die **Nahansicht**, wechselst du in die Hofansicht.
+
 **Hände und Werkzeug** · Schaust du nach unten, siehst du die Hände deiner Bäuerin. Bei der Arbeit senkt sich der Blick zu Händen und Gerät, etwa zur Hacke oder zur Gießkanne, und hebt sich danach wieder. Bewegst du währenddessen selbst die Maus, bleibt dein Blick, wo du ihn hinlenkst. Mit **F4 → Weniger Bewegung** oder **Kamera direkt** im Spielmenü wippt der Blick beim Gehen kaum, bei der Arbeit springt er einmal zu den Händen und bleibt dann ruhig. Ihr Schatten fällt wie in der Hofansicht. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
 
-**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **H**, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
+**Zeigen** · **Zentrieren** im Objektfenster, **Zeigen** unter den Möglichkeiten am Hof oder in der Talgeschichte, **Beet zeigen** der Einstiegshilfe, **H** für den Hof und ein Klick auf die Minikarte drehen deinen Blick zum Ziel, solange es höchstens 40 Meter entfernt ist. Mit **W** gehst du dann direkt darauf zu. Weiter entfernte Ziele, etwa den Fachmarkt vom Hof aus, zeigt die Hofansicht von oben. Steht eine Wand oder Hecke dazwischen, zeigt dir der Blick nur die Richtung.
+
+**Y** bringt dich zurück in die Hofansicht über dem Ort, an dem sie jetzt steht, mit demselben Abstand und derselben Neigung wie vorher. **F** führt direkt hinter sie, **Tab** und die festen Ansichten unter **C** verlassen die Ego-Ansicht ebenfalls, **H** nur, wenn das Wohnhaus weiter als 40 Meter entfernt ist. Die Taste lässt sich unter **F4** ändern. Die Ansicht gehört nicht zum Spielstand.
 
 ## Weitere Spielhilfen
 

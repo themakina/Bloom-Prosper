@@ -221,7 +221,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(Left,y,Span,115,Pine,13);  // ↳ Die zwei Aktionen gehören zu derselben Person.
             T($"{a.Name}   ·   {i+1}/{a.Jobs.Count}   ·   {state}",Left+12,y+19,Span-24,16,Milk);  // ↳ Den Fortschritt unabhängig von anderen Schlangen zeigen.
             T(title,Left+12,y+45,Span-24,16,Ochre);  // ↳ Den gesamten Auftrag im Hinweis wiederholen.
-            Button(Left+10,y+65,157,39,$"{j.Goal.X} / {j.Goal.Z} m",()=>{App.Open("");View.Focus(new(j.Goal.X+.5f,0,j.Goal.Z+.5f),20);},dark:true,size:16,control:"Arbeitsziel "+slot,advice:title+" · Ziel auf dem Hof zeigen");  // ↳ Der Blick zum Wegziel gibt keinen neuen Auftrag.
+            Button(Left+10,y+65,157,39,$"{j.Goal.X} / {j.Goal.Z} m",()=>{App.Open("");View.Show(new(j.Goal.X+.5f,0,j.Goal.Z+.5f),20,.2f);},dark:true,size:16,control:"Arbeitsziel "+slot,advice:title+" · Ziel auf dem Hof zeigen");  // ↳ Der Blick zum Wegziel gibt keinen neuen Auftrag, in der Ego-Ansicht dreht sich nur der Blick (BP-100.09).
             if(key!="")Button(Left+178,y+65,158,39,"Personal",()=>OpenStaff(1,key),dark:true,size:16);  // ↳ Zuständigkeit und Freigabe beim Personal klären.
             else Button(Left+178,y+65,158,39,"Zur Person",()=>{App.Open("");View.CloseUp(a);},dark:true,size:16);  // ↳ Den tatsächlichen Standort prüfen.
         }  // ↳ Ende der sichtbaren Liste.

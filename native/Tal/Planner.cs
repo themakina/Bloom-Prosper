@@ -285,7 +285,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von SideHead
     void Side(string top,string title,int height=541)=>MarkSide(null,top,title,height);  // ↳ Alle bisherigen Seitenfenster behalten ihren vollständigen Titel.
     void MarkSide(Site? site,string top,string title,int height){  // ↳ Nur die Grundansicht eines eigenen Stücks erhält den Zugang zu seinem Kennzeichen.
-        if(height>590&&App.Panel is "garden" or "info" or "station")PositionPanel(height);  // ↳ Hohe Gartenfenster enden auch bei großer Schrift über der Werkzeugleiste.
+        if(height>590)PositionPanel(height);  // ↳ Jedes Seitenfenster über der Grundhöhe rückt bei großer Darstellung zusammen und endet über der Werkzeugleiste, etwa Arbeitsplan mit Liefervertrag, Talgeschichte und Sitzplatz.
         Card(Right,116,388,height,Milk);  // ↳ Ruft Card auf
         T(SideHead(top),Left,149,179,15,Green);  // ↳ Ruft T auf
         if(site is {Owner:0})MarkHeading(site,title);  // ↳ Lässt die Bedienelemente rechts oben frei.
@@ -970,8 +970,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(t.Fruit>0?$"{t.Fruit} {Valley.FruitOf(b.Cultivar).Plural} erntereif":t.Days<first?$"Jungbaum   ·   {t.Days} von {first} Tagen":"Ausgewachsen",Left,310,Span,21,Green,false,true);  // ↳ Ruft T auf
             T($"Wurzelwasser   {t.Moisture}/4 l    ·    "+(V.Pair(b)?$"Bestäubung +{variety?.Bonus??2}":"Kein Spender"),Left,345,Span,17,Ink);  // ↳ Ruft T auf
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);  // ↳ Ruft T auf
-            Button(Left,517,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);  // ↳ Bietet „Sorten im Hofatlas“ als Aktion an
-            Button(Left+175,517,172,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Bietet „Krone & Standort“ als Aktion an
+            Button(Left,509,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);  // ↳ Bietet „Sorten im Hofatlas“ als Aktion an, endet vier Punkte über „Kamera zentrieren“
+            Button(Left+175,509,172,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Bietet „Krone & Standort“ als Aktion an, in derselben Zeile unter der Pflückfrist
             Deed(b,"roots",Left,404,166,45);  // ↳ Ruft Deed auf
             Deed(b,"pick",Left+175,404,172,45,true,control:"Pflücken");  // ↳ Ruft Deed auf
             if(t.Fruit>0||t.BoughMemory!=0){  // ↳ Dieselben sechs Zweige wie am Baum, in der Reihenfolge der Fruchtansätze.

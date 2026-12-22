@@ -107,6 +107,11 @@
 100|Clienttest|native/Tal|CameraChecks
 100|Clienttest|native/Tal|EgoLookChecks
 100 102|Clienttest|native/Tal|EgoBodyChecks
+100 024|Clienttest|native/Tal|EgoSlideChecks
+100 065|Clienttest|native/Tal|EgoHallChecks
+100 024 065|Clienttest|native/Tal|EgoFarmChecks
+100 105|Clienttest|native/Tal|EgoPadChecks
+100 105 134|Clienttest|native/Tal|EgoShowChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
 094 090 137|Clienttest|native/Tal|StoryChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
@@ -383,6 +388,10 @@
 066 080|Kerntest|native/TalTests|MarketTests MarketBalance
 066 080 087|Client|native/Tal|MarketBoard
 066 087|Clienttest|native/Tal|MarketChecks
+066 080|Kern|native/TalCore|WorldMarket
+066|Kerntest|native/TalTests|WorldMarketTests WorldBalance
+066 087|Client|native/Tal|WorldFeed WorldBoard
+066 087|Clienttest|native/Tal|WorldMarketChecks
 086 066 065|Kern|native/TalCore|NeighbourRivals
 086 066|Kerntest|native/TalTests|RivalTests
 086 066 087|Client|native/Tal|RivalBoard
@@ -540,6 +549,9 @@
 088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
 088 058 087|Clienttest|native/Tal|VillageEventChecks
 088 058 066 094|Kerntest|native/TalTests|VillageEventTests
+088 066 080 094|Kern|native/TalCore|GameDirector
+088 080|Kerntest|native/TalTests|DirectorTests DirectorBalance
+088 080 087|Clienttest|native/Tal|DirectorChecks
 123 115 036 018 065|Katalog|native/TalCore|ContentProof
 123 115 036|Kerntest|native/TalTests|Proven
 058 083 066 025|Kern|native/TalCore|Friendship FriendGifts Freundschaft.psv
@@ -548,3 +560,5 @@
 058 083 105|Clienttest|native/Tal|FriendChecks
 100 105 134|Client|native/Tal|EgoLook
 100 102|Client|native/Tal|EgoBody
+100 105|Client|native/Tal|EgoPad
+100 105 134|Client|native/Tal|EgoShow

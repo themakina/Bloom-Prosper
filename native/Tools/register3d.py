@@ -71,7 +71,7 @@ PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')  # ↳ Ruft PROBE_TYPES.
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
 # check run in the full client run of their own Linux log.
-LOG.update(Schalterspiel='Inspektorordnung-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Schalterspiel="Sammlung8-Linux")  # ↳ Ruft LOG.update auf.
 # Calmer windows: trade, graphics, atlas, chain cards and the village square changed in the client.
 # Their client evidence follows the run of that package, the core evidence keeps its own run.
 LOG.update(Kettenspiel='Fensterordnung-Linux',Zuchtspiel='Fensterordnung-Linux')  # ↳ Ruft LOG.update auf.
@@ -1241,9 +1241,9 @@ EVIDENCE.update(Chargenvorrangspiel="Zwei Erbsen für den Abholabend behalten, K
 LOG.update(Abholvorrangpersonalkern="Sammlung6-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Abholvorrangpersonalkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Abholvorrangpersonalkern="Sechs Stück ohne Vorrang, sieben nach Laden vorgezogen und mit einer Strafe tatsächlich übergeben")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Abholarbeitspiel="Einrichtung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Abholarbeitspiel="Sammlung8-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Abholarbeitspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
-EVIDENCE.update(Abholarbeitspiel="Arbeitsliste, Arbeitsplan und Personal mit Rückkehr und eindeutiger Ernte bei 120 Prozent Schrift")  # ↳ Beschreibt die belegte Wirkung.
+EVIDENCE.update(Abholarbeitspiel="Arbeitsliste, Arbeitsplan und Personal mit Rückkehr und eindeutiger Ernte bei 120 Prozent Schrift, mit Liefervertrag bei 1280 × 720 und 113 % Seitenfenster über der Werkzeugleiste")  # ↳ Beschreibt die belegte Wirkung.
 
 LOG.update(Astlastkern="Obstgarten-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Astlastkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
@@ -1338,9 +1338,9 @@ EVIDENCE.update(Pflegewegrecht="Bei 120 Prozent Schrift Wasser und Zeit begrenze
 LOG.update(Obstjahr="Obstgarten-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Obstjahr="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Obstjahr="Fünf Rezepte an 56 Tagen, Stückpreise, Mengenabschlag der Rohware, Gebinde, Kosten, Jahreswechsel und Laden ohne Buchung")  # ↳ Beschreibt die belegte Wirkung.
-LOG.update(Obstglaeser="Obstgarten-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+LOG.update(Obstglaeser="Sammlung8-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Obstglaeser="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
-EVIDENCE.update(Obstglaeser="Alle fünf Karten, Granatapfelernte, Gebindekauf, Abholung, zwei Nächte mit Laden und bezahlter Marktverkauf bei 120 %")  # ↳ Beschreibt die belegte Wirkung.
+EVIDENCE.update(Obstglaeser="Alle fünf Karten, Granatapfelernte, Gebindekauf, Abholung, zwei Nächte mit Laden und bezahlter Marktverkauf bei 120 %, Baumfenster mit reifen Früchten ohne Überlagerung")  # ↳ Beschreibt die belegte Wirkung.
 LOG.update(Produktzeit="Obstgarten-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Produktzeit="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Produktzeit="Verkaufslohn, Eigenverkauf, Verderb älterer Ware, Zeitfenster, fehlender Bericht und Laden")  # ↳ Beschreibt die belegte Wirkung.
@@ -1461,9 +1461,9 @@ LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ B
 PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
 EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 # BP-094.14: Talgeschichte mit Kapiteln, Briefen und Anliegen. Kern und Fenster stammen aus demselben Linux-Lauf.
-LOG.update(Geschichtekern="Sammlung2-Linux", Geschichtespiel="Sammlung2-Linux")  # ↳ Katalog, Ablauf, Schutz und Fenster stammen aus demselben Lauf.
+LOG.update(Geschichtekern="Sammlung8-Linux", Geschichtespiel="Sammlung8-Linux")  # ↳ Katalog, Ablauf, Schutz und Fenster stammen aus demselben Lauf.
 PROBE_TYPES.update(Geschichtekern="Kern", Geschichtespiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung im Fenster.
-EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen", Geschichtespiel="Fenster, Hofpost, Hofchronik, Vorhaben und Hofsuche mit allen Texten ungekürzt, Zeigen zu Verkauf, Ernte, Dorfanfragen und Dorfschau, Überspringen ohne Buchung und Kapitelende nach einer Jahreszeit")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen", Geschichtespiel="Fenster, Hofpost, Hofchronik, Vorhaben und Hofsuche mit allen Texten ungekürzt, Zeigen zu Verkauf, Ernte, Dorfanfragen und Dorfschau, Überspringen ohne Buchung und Kapitelende nach einer Jahreszeit, Kapitel bei 1280 × 720 und 113 % Seitenfenster über der Werkzeugleiste")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 # BP-094.15: Meisterbrief des Tals als Ziel nach drei Jahren. Kern und Seite stammen aus demselben Linux-Lauf.
 LOG.update(Meisterkern="Sammlung6-Linux", Meisterspiel="Sammlung6-Linux")  # ↳ Regeln, Ablauf, Schutz und Seite stammen aus demselben Lauf.
 PROBE_TYPES.update(Meisterkern="Kern", Meisterspiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung auf der Seite.
@@ -1617,13 +1617,17 @@ EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, We
 LOG.update(Boersekern="Sammlung3-Linux", Boersespiel="Sammlung3-Linux")  # ↳ Kurse, Meldungen und Fenster der Börse stammen aus demselben Lauf.
 PROBE_TYPES.update(Boersekern="Kern", Boersespiel="Spiel")  # ↳ Trennt die Kursrechnung im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen", Boersespiel="Talbote, Fenster mit Wochenmarkt und Meldungen, Anhalten, Fortsetzen, Hofsuche und Einschalten auf einem älteren Hof")  # ↳ Beschreibt den Umfang beider Belege.
+# BP-066.12: Weltmarkt-Modul der Börse. Kern und Fenster stammen aus dem Linux-Lauf der Sammellandung 8.
+LOG.update(Weltmarktkern="Sammlung8-Linux", Weltmarktspiel="Sammlung8-Linux")  # ↳ Beide Belege des Weltmarkts gehören zum selben Lauf.
+PROBE_TYPES.update(Weltmarktkern="Kern", Weltmarktspiel="Spiel")  # ↳ Trennt Lesung und Grundstimmung im Kern von Abruf und Fenster im Client.
+EVIDENCE.update(Weltmarktkern="Sieben Formen einer Eurostat-Antwort, zwölf Ablehnungen ohne Absturz, Schalter, Hofpost je Monat, sechs Zwillingspaare über 112 Tage, Ausschalten und beschädigte Spielstände", Weltmarktspiel="Verweis in der Börse, Hofsuche, Einschalten mit Ersatzquelle, Zwischenspeicher ohne Hofdaten, Abruf von Hand, Fehler und neuer Versuch, Breiten aller Texte und Bedienregeln")  # ↳ Was die beiden Proben belegen.
 LOG.update(Konkurrenzkern="Sammlung6-Linux", Konkurrenzspiel="Sammlung6-Linux")  # ↳ Kernregel, Kassen und Fenster der Nachbarhöfe am Markt stammen aus demselben Lauf.
 PROBE_TYPES.update(Konkurrenzkern="Kern", Konkurrenzspiel="Spiel")  # ↳ Trennt die Wirtschaft der Betriebe im Kern von der Bedienung im Fenster.
 EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nachbarhöfe, Saatgut aus eigener Kasse, Lieferungen ins Marktangebot, Ausweichen, Lagern, Schalter, Bloom World und beschädigte Kassen", Konkurrenzspiel="Gründungstag, Verweis aus der Börse, drei Karten mit Kasse, Feld und Preiswirkung, Breite aller Waren, Anhalten, Zulassen, Rückwege, Hofsuche und älterer Hof ohne Börse")  # ↳ Beschreibt den Umfang beider Belege.
 
-LOG.update(Dauerlaufkern="Sammlung6-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
+LOG.update(Dauerlaufkern="Sammlung8-Linux")  # ↳ Bindet Dauerlauf und Freigabestände an ihren Linux-Lauf.
 PROBE_TYPES.update(Dauerlaufkern="Kern")  # ↳ Beide Proben laufen im vollständigen Kernlauf.
-EVIDENCE.update(Dauerlaufkern="Ein wachsender Hof über ein Spieljahr mit Speichern und Laden an jedem Tag, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
+EVIDENCE.update(Dauerlaufkern="Ein wachsender Hof mit Talgeschichte, Hofpost und Bienenstand über ein Spieljahr mit Speichern und Laden an jedem Tag, eine erfahrene Kraft an der Erfahrungsgrenze, das Ortsklima eines Nachbarbeets nach einer Ernte und drei echte Spielstände aus 1.3.0.0 mit Küchen-, Kompost- und Wassergang neben dem Gießauftrag einer Hilfskraft.")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Kreuzungsrangkern="Sammlung4-Linux")  # ↳ Bindet die Rangfolgeprobe an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Kreuzungsrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Kreuzungsrangkern="Verderb, Gießen und Stall gehen dem Warten auf die Kreuzung vor, die Saatreife folgt nach dem Gießen. Vor dem ersten Verkauf wartet die Kreuzung nur hinter trockenen Beeten.")  # ↳ Beschreibt die belegte Wirkung.
@@ -1638,6 +1642,10 @@ EVIDENCE.update(Zahlenkern="Ein englisch eingestellter Rechner schreibt nach dem
 LOG.update(Dorflebenkern="Sammlung4-Linux", Dorflebenspiel="Sammlung4-Linux")  # ↳ Beide Belege des Dorflebens gehören zum selben Lauf.
 PROBE_TYPES.update(Dorflebenkern="Kern", Dorflebenspiel="Spiel")  # ↳ Trennt Kalender, Nachfrage und Stellplätze im Kern von der Bedienprobe mit Kalender und Festschmuck.
 EVIDENCE.update(Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost, Talbote, Gästetag, Haushalte auf eigenen Zellen, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen einmal verlegt mit denselben Waren, Laden bytegenau und abgewiesene Kalender im Linux-Kern", Dorflebenspiel="Dorfkalender mit Hofpost, Posteingang, Talbote und Hofsuche als Zugang, Zeigen am Termin, Stände und Planwagen nach Uhrzeit, Festschmuck mit Mittelstück, verlegter Markttag in Hofpost und Kalender und Texte ohne Kürzung im Linux-Client")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+# BP-088.03: KI-Spielleitung für Markttage und Wanderhändler. Kern und Kalender stammen aus dem Linux-Lauf der Sammellandung 8.
+LOG.update(Spielleitungkern="Sammlung8-Linux", Spielleitungspiel="Sammlung8-Linux")  # ↳ Beide Belege der Spielleitung gehören zum selben Lauf.
+PROBE_TYPES.update(Spielleitungkern="Kern", Spielleitungspiel="Spiel")  # ↳ Trennt Planung und Modellwahl im Kern von Fußzeile und Anlass im Kalender.
+EVIDENCE.update(Spielleitungkern="120 Tage mit Bloom Dynamics täglich automatisch, Termine mit Abstand zu Festen, Modellwahl samt Rückfall, Rückgabe an den Dorfrat, Laden und beschädigte Spielstände", Spielleitungspiel="Fußzeile im Dorfkalender, Anlass am Termintag, Rückgabe an den Dorfrat, Breiten aller Texte und Bedienregeln")  # ↳ Was die beiden Proben belegen.
 
 LOG.update(Teilerntekern="Sammlung4-Linux")  # ↳ Bindet die Rodungsprobe der Ernteversicherung an den Lauf mit der Korrektur.
 PROBE_TYPES.update(Teilerntekern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
@@ -1670,12 +1678,12 @@ LOG.update(Freundschaftkern="Sammlung6-Linux", Freundschaftspiel="Sammlung6-Linu
 PROBE_TYPES.update(Freundschaftkern="Kern", Freundschaftspiel="Spiel")  # ↳ Trennt Punkte, Buchung und Modellwahl im Kern von der Bedienung im Seitenfenster.
 EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
-# BP-100.04: Mausblick mit Fadenkreuz in der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+# BP-100.04: Mausblick mit Fadenkreuz in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 7.
 LOG.update(Egomaus="Sammlung7-Linux")  # ↳ Protokoll des Laufs mit dem Mausblick.
 PROBE_TYPES.update(Egomaus="Spiel")  # ↳ Reine Bedienung im Client, der Kern bleibt unberührt.
 EVIDENCE.update(Egomaus="Gefangener Zeiger, Mausweg, Alt, Klicks am Fadenkreuz, freigebende Fenster, Kameramenü mit Schalter im Fensterprofil und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
-# BP-100.05: Hände und Werkzeug im Bild der Ego-Ansicht. Der Clientbeleg entsteht im Prüflauf der Landung.
+# BP-100.05: Hände und Werkzeug im Bild der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 7.
 LOG.update(Egohaende="Sammlung7-Linux")  # ↳ Gleicher Lauf wie der Mausblick.
 PROBE_TYPES.update(Egohaende="Spiel")  # ↳ Reine Darstellung und Blickführung im Client.
 EVIDENCE.update(Egohaende="Schattenteile und sichtbare Unterarme der eigenen Figur, Drehen mit dem Blick, Hände und Gerät im Sichtfeld bei der Arbeit, gesenkter und zurückkehrender Blick, Vorrang des eigenen Blicks und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
@@ -1711,6 +1719,41 @@ EVIDENCE.update(Umlandkern="Katalog, Wanderweg, Talwald und Talbach mit Speicher
 LOG.update(Bentonitkern="Sammlung7-Linux", Bentonitspiel="Sammlung7-Linux")  # ↳ Beide Belege gehören zum Lauf des Bentonits.
 PROBE_TYPES.update(Bentonitkern="Kern", Bentonitspiel="Spiel")  # ↳ Trennt Bodenrechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Bentonitkern="Teilung an der Bodengrenze, Sperren, Gabe, Verdunstung gegen einen Hof ohne Gabe, Feuchte nach gleicher Wassergabe, Laden und Gegenproben im Linux-Kern", Bentonitspiel="Fenster Bodenarten, Sperren, Gabe, Verweis zu den Naturregeln und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-100.06: Gleiten an Kanten beim Gehen in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
+LOG.update(Egogleiten="Sammlung8-Linux")  # ↳ Protokoll des Laufs mit dem Gleiten.
+PROBE_TYPES.update(Egogleiten="Spiel")  # ↳ Schrittwahl im Client, der Gehbefehl des Kerns bleibt unverändert.
+EVIDENCE.update(Egogleiten="Gleiten schräg gegen eine dünne Kante in beide Richtungen, Halt gerade und flach dagegen ohne Umweg, schräger Schritt weg von der Kante, Halt vor einer Hauswand ohne nahe Tür und Anhalten beim Loslassen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.07: Fachmarkt und Fensteraufträge in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
+LOG.update(Egohalle="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egohalle="Spiel")  # ↳ Kameraführung im Client, Einkauf und Kasse bleiben unverändert.
+EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur bleibt, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.03: Hoftag aus der Ego-Ansicht als Verhaltensprobe. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
+LOG.update(Egohof="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egohof="Spiel")  # ↳ Bedienung über Werkzeuge, Fenster und Fadenkreuz im Client.
+EVIDENCE.update(Egohof="Schritte mit W weg und zurück, Beet anlegen, säen und gießen mit freiem Zeiger im Werkzeugfenster, Ruhe bis zur Reife, Ernten am Fadenkreuz und Verkauf auf dem Marktweg, durchgehend in der Ego-Ansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.08: Gamepad in der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
+LOG.update(Egopad="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egopad="Spiel")  # ↳ Eingabe über Sticks und Knöpfe im Client.
+EVIDENCE.update(Egopad="Sticks ohne Wirkung in der Hofansicht, Totzone, Gehen mit dem linken Stick, Drehen und Neigen mit dem rechten Stick samt Neigen umkehren, A als Klick und X als Weltmenü am Fadenkreuz, B schließt das Menü, ohne Mausblick zeigen Stick und A das Fadenkreuz und die Maus nimmt es weg, unveränderter Spielstand beim Blicken im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-100.09: Zeigen aus der Ego-Ansicht. Der Clientbeleg stammt aus dem Lauf der Sammellandung 8.
+LOG.update(Egozeigen="Sammlung8-Linux")  # ↳ Gleicher Lauf wie das Gleiten.
+PROBE_TYPES.update(Egozeigen="Spiel")  # ↳ Bedienwege über Objektfenster, Taste und Minikarte im Client.
+EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
+# BP-040.04, BP-040.06: Beim Vereinen geteilter Beete gilt der späteste Räumungstag eines Teils für das ganze Beet, Teilen gibt ihn an beide Teile weiter.
+LOG.update(Kohlpauseumbaukern="Sammlung8-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit dem Beetumbau.
+PROBE_TYPES.update(Kohlpauseumbaukern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kohlpauseumbaukern="Romanesco auf einer abgeteilten Fläche, Vereinen unter der ursprünglichen Nummer mit Pause im ganzen Beet und Resttagen in der Meldung, Hinweis vor der Kohlsaat, erneutes Teilen mit Pause in beiden Teilen, Laden.")  # ↳ Beschreibt die belegte Wirkung.
+
+# BP-040.04: Das Zonenwerkzeug nennt nach dem Säen-Auftrag die Beete, auf denen Kohl in eine laufende Kohlpause fällt.
+LOG.update(Kohlpausezonenkern="Sammlung8-Linux")  # ↳ Bindet die Kernprobe an den Lauf mit der Zonenwarnung.
+PROBE_TYPES.update(Kohlpausezonenkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kohlpausezonenkern="Brokkoli über eine gespeicherte Zone auf ein Beet mit und ein Beet ohne Kohlpause gesät, Meldung nennt nur das Beet mit Pause, Abzug nur dort, Laden.")  # ↳ Beschreibt die belegte Wirkung.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

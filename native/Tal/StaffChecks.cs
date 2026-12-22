@@ -49,7 +49,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Abholungen zur Arbeit");yield return 0;Hit("Zum Personal");yield return 0;  // ↳ Auch das Untermenü muss die Fristen erhalten.
         Must(Ui.HasAction("Abendvorrang")&&ordered.SequenceEqual(ValleyStore.Encode(V)),"Rückkehr ohne Doppelauftrag");  // ↳ Die Regel wird nicht von selbst aktiviert.
         Open("");Drain();Must(V.DealStock("radish",0)==7,"Sieben Stück am Haus");Desk.Text=text;Desk.DetailedJobs=list;  // ↳ Erst die echte Heimkehr der eigenen Ernte schließt die Lücke bis zur Teilmenge.
-        GD.Print("OK ABHOLARBEIT 3D · Arbeitsliste, Arbeitsplan, Personal und Fristen · sieben Stück nach Heimkehr, keine doppelte Zuteilung, Rückweg bei 120 %");  // ↳ Eigener Nachweis der vier Aufrufe.
+        // Mit Liefervertrag ist der Arbeitsplan höher als die übrigen Seitenfenster. Bei 1280 × 720 und 113 % Größe lag der Verweis
+        // „Abholungen“ über „Handel“ und „Land“ in der Werkzeugleiste. Liste und Plan müssen dort frei bleiben (BP-066.10).
+        var desk=Desk;var window=GetWindow().Size;bool border=GetWindow().Borderless;var issues=Ui.FaceIssues.ToHashSet();  // ↳ Einstellungen, Fenster und bisherige Befunde für den Rückweg merken.
+        foreach(int frame in UseFormat(new(1280,720)))yield return frame;  // ↳ Das kleinste geprüfte Format zeigt die wenigsten Bildpunkte unter dem Fenster.
+        foreach(bool rows in new[]{true,false}){  // ↳ Arbeitsliste und Arbeitsplan haben je eine eigene Höhe.
+            Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,DetailedJobs=rows};  // ↳ Größte Bedienelemente wie in der Formatprüfung.
+            StartMenu("jobs");yield return 0;yield return 0;Ui.AuditFaces();Open("");yield return 0;  // ↳ Die Regelprüfung meldet jede Überlagerung mit der Leiste.
+        }  // ↳ Ende der beiden Ansichten.
+        var covered=Ui.FaceIssues.Except(issues).ToArray();  // ↳ Nur neue Befunde dieser Probe zählen.
+        Desk=desk;GetWindow().Borderless=border;GetWindow().Size=window;for(int i=0;i<4;i++)yield return 0;  // ↳ Einstellungen, Rahmen und Fenstergröße wie vor der Probe.
+        Must(covered.Length==0,"Arbeitsplan mit Liefervertrag über der Werkzeugleiste · "+string.Join(" / ",covered));  // ↳ Ohne Zusammenrücken überdeckt der Verweis die Leiste.
+        GD.Print("OK ABHOLARBEIT 3D · Arbeitsliste, Arbeitsplan, Personal und Fristen · sieben Stück nach Heimkehr, keine doppelte Zuteilung, Rückweg bei 120 % · Arbeitsliste und Arbeitsplan mit Liefervertrag bei 1280 × 720 und 113 % über der Werkzeugleiste");  // ↳ Eigener Nachweis der vier Aufrufe.
     }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> StaffChecks(){  // ↳ Definiert StaffChecks mit Rückgabetyp IEnumerable<int>
         phase="Personal";  // ↳ Setzt phase auf "Personal"

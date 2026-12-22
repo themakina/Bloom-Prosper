@@ -47,6 +47,11 @@ camera|Tal/CameraRig.cs|Tal/CameraChecks.cs|Spiel|OK Orbit|CameraChecks
 egoansicht31|Tal/EgoView.cs|Tal/CameraChecks.cs|Egospiel|OK EGOANSICHT ·|EgoChecks
 egomaus31|Tal/EgoLook.cs|Tal/EgoLookChecks.cs|Egomaus|OK EGOMAUS ·|EgoLookChecks
 egohaende31|Tal/EgoBody.cs|Tal/EgoBodyChecks.cs|Egohaende|OK EGOHÄNDE ·|EgoBodyChecks
+egogleiten31|Tal/EgoView.cs|Tal/EgoSlideChecks.cs|Egogleiten|OK EGOGLEITEN ·|EgoSlideChecks
+egohalle31|Tal/CentrePanel.cs|Tal/EgoHallChecks.cs|Egohalle|OK EGOHALLE ·|EgoHallChecks
+egohof31|Tal/EgoView.cs|Tal/EgoFarmChecks.cs|Egohof|OK EGOHOF ·|EgoFarmChecks
+egopad31|Tal/EgoPad.cs|Tal/EgoPadChecks.cs|Egopad|OK EGOPAD ·|EgoPadChecks
+egozeigen31|Tal/EgoShow.cs|Tal/EgoShowChecks.cs|Egozeigen|OK EGOZEIGEN ·|EgoShowChecks
 landscape|Tal/VillageArchitecture.cs|Tal/CameraChecks.cs|Spiel|OK Landhaus ·|CameraChecks
 motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·|WorkChecks
 weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·|Run
@@ -586,6 +591,8 @@ warumfragen|TalCore/FarmQuestions.cs|TalTests/QuestionTests.cs|Warumkern|OK WARU
 warumfragenspiel|Tal/QuestionsWindow.cs|Tal/QuestionChecks.cs|Warumspiel|OK WARUM IM HOFBUCH ·|QuestionChecks
 boerse|TalCore/MarketCourse.cs|TalTests/MarketTests.cs|Boersekern|OK BÖRSE ·|Run
 boersespiel|Tal/MarketBoard.cs|Tal/MarketChecks.cs|Boersespiel|OK BÖRSE FENSTER ·|MarketChecks
+weltmarkt|TalCore/WorldMarket.cs|TalTests/WorldMarketTests.cs|Weltmarktkern|OK WELTMARKT ·|Run
+weltmarktspiel|Tal/WorldBoard.cs|Tal/WorldMarketChecks.cs|Weltmarktspiel|OK WELTMARKT FENSTER ·|WorldMarketChecks
 konkurrenz|TalCore/NeighbourRivals.cs|TalTests/RivalTests.cs|Konkurrenzkern|OK NACHBARHÖFE AM MARKT ·|Run
 konkurrenzspiel|Tal/RivalBoard.cs|Tal/RivalChecks.cs|Konkurrenzspiel|OK NACHBARHÖFE FENSTER ·|RivalChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
@@ -1173,10 +1180,14 @@ stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stal
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
 kohlpause|Core/CropRotation.cs|TalTests/RotationTests.cs|Kohlpausekern|OK KOHLPAUSE ·|Run
 kohlpausespiel|TalCore/BedCauses.cs|Tal/RotationChecks.cs|Kohlpausespiel|OK KOHLPAUSE IM SPIEL ·|RotationChecks
+kohlpauseumbau|TalCore/BedSections.cs|TalTests/RotationTests.cs|Kohlpauseumbaukern|OK KOHLPAUSE BEIM BEETUMBAU ·|Rework
+kohlpausezone|TalCore/Zone.cs|TalTests/RotationTests.cs|Kohlpausezonenkern|OK KOHLPAUSE IN DER ZONE ·|ZoneSow
 gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TAL ·|Run
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
 dorfleben31|TalCore/VillageEvents.cs|TalTests/VillageEventTests.cs|Dorflebenkern|OK DORFLEBEN ·|Run
 dorffest31|Tal/VillageCalendar.cs|Tal/VillageEventChecks.cs|Dorflebenspiel|OK DORFFEST ·|VillageEventChecks
+spielleitung|TalCore/GameDirector.cs|TalTests/DirectorTests.cs|Spielleitungkern|OK SPIELLEITUNG ·|Run
+spielleitungspiel|Tal/VillageCalendar.cs|Tal/DirectorChecks.cs|Spielleitungspiel|OK SPIELLEITUNG IM KALENDER ·|DirectorChecks
 baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
 baugebuehrspiel31|Tal/Planner.cs|Tal/BuildFeeChecks.cs|Baugebuehrspiel|OK BAUGEBÜHR IM SPIEL ·|BuildFeeChecks
 jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAHRESZEIT ·|Run

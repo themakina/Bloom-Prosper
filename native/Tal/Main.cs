@@ -287,6 +287,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void Tell(string value){NoteFailed=false;NoteSerial++;Note=value.Replace("Münzen","€");NoteTime=4.3f;}  // ↳ Definiert die Aktion Tell
     internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);NoteFailed=!r.Ok;Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}  // ↳ Definiert Act mit Rückgabetyp bool
     internal void Focus(Site b){  // ↳ Definiert die Aktion Focus
+        if(World.EgoFace(b)){Selected=b.Id;return;}  // ↳ In der Ego-Ansicht dreht sich der Blick zum Objekt in Sichtweite, ausgewählt wird es wie nach dem Sprung (BP-100.09).
         if(b.Kind is "pond" or "lake"){  // ↳ Führt den Zweig aus, wenn b.Kind is "pond" or "lake"
             World.Focus(WorldView.Locate(b),Math.Max(10,b.Width*1.65f));World.Pitch=.87f;  // ↳ Ruft World.Focus auf
             World.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;  // ↳ Setzt World.Yaw auf -Mathf.DegToRad(b.Degrees)+.35f
@@ -295,7 +296,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         else {World.Focus(WorldView.Locate(b),17);World.Pitch=Math.Min(World.Pitch,.84f);}  // ↳ Führt den Alternativzweig aus
         Selected=b.Id;  // ↳ Setzt Selected auf b.Id
     }  // ↳ Ende von Focus
-    internal void GoHome(){World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}  // ↳ Definiert die Aktion GoHome
+    internal void GoHome(){if(World.EgoFace(V.Home))return;World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}  // ↳ Zeigt den Hof, in der Ego-Ansicht dreht sich nur der Blick zum Wohnhaus in Sichtweite (BP-100.09).
     internal void Overview(){World.Focus(Vector3.Zero,98);World.Pitch=1.42f;World.Yaw=0;}  // ↳ Definiert die Aktion Overview
     internal void SpeedMode(int n){if(Panel is "retreat" or "route" or "morning")return;Paused=n==0;if(n>0)Speed=n;}  // ↳ Definiert die Aktion SpeedMode
     internal void EndDay(){  // ↳ Definiert die Aktion EndDay
@@ -462,6 +463,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(V.S.Intelligence!=null&&V.Brain.Queued!=0)V.Brain.ProcessNotices();  // ↳ Ruft V.Brain.ProcessNotices auf, falls V.S.Intelligence!=null&&V.Brain.Queued!…
         Ui.PollTalk();  // ↳ Ruft Ui.PollTalk auf
         UpdateEgoLook();  // ↳ Fängt den Zeiger im Mausblick der Ego-Ansicht oder gibt ihn frei (BP-100.04).
+        WorldTick();  // ↳ Weltmarkt-Modul (BP-066.12): beendeten Abruf übernehmen, neuere Zahlen an den Hof geben, fälligen Abruf starten.
         if(Testing){TestFrame();return;}  // ↳ Führt den Zweig aus, wenn Testing
         Meter.Frame();  // ↳ Ruft Meter.Frame auf
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);  // ↳ Initialisiert dt mit den kleineren Wert aus (.24f,(float)delta)
@@ -469,9 +471,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);  // ↳ Definiert die lokale Funktion Axis
             if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){  // ↳ Führt den Zweig aus, wenn !Input.IsKeyPressed(Key.Ctrl)&&!Input…
                 var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));  // ↳ Initialisiert axis mit ein neues Objekt vom Typ Vector2
+                axis+=EgoPadWalk();  // ↳ In der Ego-Ansicht geht der linke Stick eines Gamepads mit (BP-100.08).
                 World.Move(axis.Normalized(),dt*Desk.Travel*.01f);  // ↳ Ruft World.Move auf
                 if(World.EgoNote!=""){Tell(World.EgoNote);World.EgoNote="";}  // ↳ Nennt einmal den Grund, wenn die Ego-Ansicht keinen Schritt annimmt (BP-100.03).
                 RotateInput(Axis(Shortcut("ccw"),Shortcut("cw"))*dt*92,Axis(Shortcut("rise"),Shortcut("lower"))*dt*57*(World.Ego?-1:1));  // ↳ In der Ego-Ansicht hebt Pfeil oben den Blick wie bei einem eigenen Kopf.
+                EgoPadLook(dt);  // ↳ In der Ego-Ansicht lenkt der rechte Stick den Blick (BP-100.08).
                 int zoom=Axis(Shortcut("in"),Shortcut("out"));  // ↳ Initialisiert zoom mit Axis(Shortcut("in"),Shortcut("out"))
                 if(zoom!=0)World.Zoom(GetViewport().GetVisibleRect().Size*.5f,MathF.Exp(-dt*zoom*ZoomScale*1.65f));  // ↳ Ruft World.Zoom auf, falls zoom!=0
             }  // ↳ Ende von Bedingung !Input.IsKeyPressed(Key.Ctrl…
@@ -481,7 +485,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
         Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
         if(!orbit&&!padDrag&&!pan){  // ↳ Wertet den Zeiger für die Umrandung nur einmal aus.
-            var pointer=EgoLook?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick dem Fadenkreuz.
+            var pointer=EgoLook||EgoPadAim?EgoCentre:GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera, im Mausblick und beim Zielen mit dem Gamepad dem Fadenkreuz.
             if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
             else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
             if(Tool=="sow"&&!PointSeedsActive&&Drag==null&&Hover is {} meter)Hover=DirectPlot(pointer,meter);  // ↳ Zeigt die Saatvorschau am getroffenen Beet, nie an dessen Nachbarobjekt.
@@ -663,6 +667,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(EgoLookInput(e))return;  // ↳ Im Mausblick lenkt die Maus den Blick, Klicks wirken am Fadenkreuz (BP-100.04).
         if(siteDrag!=null){SiteDragInput(e);GetViewport().SetInputAsHandled();return;}  // ↳ Ein laufender Griff darf weder eine Schaltfläche noch ein zweites Werkzeug auslösen.
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
+        if(EgoPadButton(e))return;  // ↳ In der Ego-Ansicht wirken A und X des Gamepads am Fadenkreuz (BP-100.08).
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
             using var command=new InputEventKey{Pressed=true,Keycode=key};  // ↳ Initialisiert command mit ein neues Objekt vom Typ InputEventKey
             if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);  // ↳ Ruft HandleKey mit command auf, falls !Ui.InspectEvent(command)&&!Ui…

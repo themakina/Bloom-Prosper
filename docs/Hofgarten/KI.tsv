@@ -86,6 +86,7 @@ BP-087	Der Talbote und Marktberichte	analytics	Bloom Analytics	Kein Modellauftra
 BP-088	Ereignisse und prozedurale Aufträge	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-088.01	Dorfkalender mit Jahreszeitenfesten, Markttag und Wanderhändler	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-088.02	Termine für eine Spielleitung vorschlagen und eintragen	dynamics	Bloom Dynamics	Technische Anbindung	–
+BP-088.03	KI-Spielleitung plant Markttage und Wanderhändler	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.events
 BP-088.04	Markttag bei angesagtem Regen verlegen	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
@@ -450,6 +451,7 @@ BP-081.05	Lokales CPU-Modell im Windows-Paket einrichten	intelligence	Bloom Inte
 BP-066.09	Haushalte planen Bedarf, Vorräte und Budget	households	Haushalte	Kein Modellauftrag	–
 BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Modellauftrag	–
 BP-066.11	Börse im Tal mit Kursen, Talindex und Marktmeldungen	economy	Bloom Economy	Aktion mit Modellwahl	economy.course
+BP-066.12	Weltmarkt-Modul mit echten Verbraucherpreisen für die Börse	economy	Bloom Economy	Kein Modellauftrag	–
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
 BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
@@ -885,3 +887,7 @@ BP-070.07	Gläser aus Basilikum, Knoblauch, Sellerie, Grünkohl und Brokkoli	pro
 BP-065.29	28 weitere Kübelpflanzen aus belegten Namen	market	Bloom Market	Kein Modellauftrag	–
 BP-100.04	Mausblick mit Fadenkreuz in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
 BP-100.05	Hände und Werkzeug im Bild der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
+BP-100.06	Gleiten an Kanten beim Gehen in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
+BP-100.07	Fachmarkt und Fensteraufträge in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
+BP-100.08	Gamepad in der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
+BP-100.09	Zeigen aus der Ego-Ansicht	interaction	Bedienung	Kein Modellauftrag	–
