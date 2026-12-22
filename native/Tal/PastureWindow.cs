@@ -75,19 +75,24 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
     }  // ↳ Ende von OpenPasture
 
     // Kurzer Zustand für Hofübersicht und Fenster, das Dringendste zuerst.
-    string FoldHint(Herd h,FoldView view){  // ↳ Ein Satz je Stall.
+    internal string FoldHint(Herd h,FoldView view){  // ↳ Ein Satz je Stall. Die Weidetierprobe liest ihn bei Sommerhitze und Regen.
         if(h.Animals.Count==0)return h.Dung>0?"Leer   ·   Einstreu ausmisten":"Leer   ·   Platz für vier Tiere";  // ↳ Leerer Stall.
         if(h.Short>0)return "Zu wenig Futter in der letzten Nacht";  // ↳ Hunger zuerst.
-        if(h.Thirst>0||h.Trough<h.Animals.Sum(a=>a.Profile.Water))return "Tränke nachfüllen";  // ↳ Durst oder zu wenig Wasser für die nächste Nacht.
+        if(h.Thirst>0||V.Lacking(h)>0)return "Tränke nachfüllen";  // ↳ Durst oder zu wenig Wasser für die nächste Nacht, mit Sommerhitze und Regen wie im Stallhinweis (BP-052.02).
         if(view.HayDays is >=0 and <3&&F.Season>=2)return view.HayDays==1?"Heu für 1 Tag":$"Heu für {view.HayDays} Tage";  // ↳ Wintervorrat.
         if(h.Dirty)return "Einstreu verschmutzt";  // ↳ Ausmisten.
         return $"Wohlbefinden {h.Joy} %   ·   Weide {Pasture.Weight(view.Grass)}";  // ↳ Gewöhnlicher Stand.
     }  // ↳ Ende von FoldHint
+    // Dringender Stand eines Stalls: Hunger, Durst, Schmutz oder zu wenig Wasser für die Nacht. Hofübersicht und Fenster warnen gleich (BP-105.05).
+    // Wasser fehlt wie im Stallhinweis und in „Heute am Hof“ nach V.Lacking, also mit Sommerhitze und Regen der Nacht (BP-052.02).
+    internal bool FoldAlarm(Herd h)=>h.Animals.Count>0&&(h.Short>0||h.Thirst>0||h.Dirty||V.Lacking(h)>0);  // ↳ Vorher nannte das Fenster „Einstreu verschmutzt“ in Grün, und an heißen Sommertagen warnte nur der Stallhinweis.
+    // Stand des Misthaufens in einer Zeile. Ohne Mist steht „Haufen leer“ statt „0 kg reif von 0 kg“ (BP-105.06).
+    internal static string HeapLine(FoldView view)=>view.Heap==0?"Haufen leer":$"{Pasture.Weight(view.Ripe)} reif von {Pasture.Weight(view.Heap)}";  // ↳ Reifer Anteil und ganzer Haufen, beide ruhig abgerundet.
 
     // Zeile eines Offenstalls in der Hofübersicht, gleich aufgebaut wie Stall, Küche und Teich.
     void FoldRow(Site b,int y){  // ↳ Aufruf aus FarmWindow.
         if(V.HerdAt(b.Id) is not {} h||V.ViewFold(b.Id) is not {} view)return;  // ↳ Nur eigene Offenställe.
-        bool warning=h.Animals.Count>0&&(h.Short>0||h.Thirst>0||h.Dirty||h.Trough<h.Animals.Sum(a=>a.Profile.Water));  // ↳ Hunger, Durst oder Schmutz sind dringend.
+        bool warning=FoldAlarm(h);  // ↳ Hunger, Durst, Schmutz oder zu wenig Wasser sind dringend.
         Box(208,y,751,76,warning?new("fce8d3"):new("edf0e7"),13);  // ↳ Hintergrund der Zeile.
         Icon(Pasture.Kind,248,y+38,53);  // ↳ Gezeichneter Offenstall.
         int sheep=h.Animals.Count(a=>a.Kind=="schaf"),goats=h.Animals.Count-sheep;  // ↳ Tiere nach Art.
@@ -123,9 +128,9 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         if(foldProducts){FoldProducts(free);return;}  // ↳ Zeichnet statt der Tiere die Verarbeitung.
         HerdQuote sheep=Ask("pas_buy","schaf"),goat=Ask("pas_buy","ziege"),one=Ask("pas_hay",units:1),four=Ask("pas_hay",units:Pasture.MaxBales),  // ↳ Vorschau aller Arbeiten aus dem Kern.
             water=Ask("pas_water"),care=Ask("pas_care"),muck=Ask("pas_muck"),shear=Ask("pas_shear"),milk=Ask("pas_milk"),compost=Ask("pas_compost"),sort=Ask("pas_sort");  // ↳ Menge, Güte und Hinderungsgrund je Arbeit.
-        int thirst=h.Animals.Sum(a=>a.Profile.Water);  // ↳ Wasserbedarf der nächsten Nacht in Litern.
+        int thirst=V.NightDrink(h);  // ↳ Höchster Wasserbedarf der Nacht in Litern, mit Sommerhitze, wie ihn auch „Heute am Hof“ und das Personal rechnen. Der Tränkenbalken nennt ihn.
         // Genau eine Haupthandlung im Fenster: erst Tiere, dann Wasser, Futter und Einstreu, danach Schur und Melken.
-        string lead=h.Animals.Count==0?"Schaf kaufen":water.Ok&&h.Trough<thirst?"Weidetränke füllen":h.Short>0&&one.Ok?"Heuballen kaufen":  // ↳ Versorgung vor Ertrag.
+        string lead=h.Animals.Count==0?"Schaf kaufen":water.Ok&&V.Lacking(h)>0?"Weidetränke füllen":h.Short>0&&one.Ok?"Heuballen kaufen":  // ↳ Versorgung vor Ertrag.
             h.Dirty&&muck.Ok?"Offenstall ausmisten":shear.Ok?"Schafe scheren":milk.Ok?"Ziegen melken":"";  // ↳ Name der Bedienfläche, die hervorgehoben wird.
 
         // Linke Seite: Tiere mit Gesundheit und Ertrag, darunter Weide und Einstreu.
@@ -146,7 +151,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
             T(a.Title,236,y+16,190,18,Ink);  // ↳ Rufname.
             T($"seit Tag {a.Since}",236,y+37,190,14,Fade);  // ↳ Einzug.
             T(a.Health>=80?$"Gesund   ·   {a.Health} %":$"Geschwächt   ·   {a.Health} %",430,y+24,150,16,a.Health<50?Rust:a.Health<80?Ochre:Green);  // ↳ Gesundheit.
-            T(a.Kind=="schaf"?$"Vlies {Pasture.Weight(a.Wool)}":$"Euter {Measures.Show(a.Udder/1000m,Unit.Litre)}",585,y+24,96,16,Ink);  // ↳ Ertrag bis zur nächsten Schur oder zum Melken.
+            T(a.Kind=="schaf"?$"Vlies {Pasture.Weight(a.Wool)}":$"Euter {Measures.Show(a.Udder/100/10m,Unit.Litre)}",585,y+24,96,16,Ink);  // ↳ Ertrag bis zur nächsten Schur oder zum Melken, die Milch auf 0,1 l abgerundet.
             bool armed=foldGive==a.Id;  // ↳ Zweiter Klick bestätigt die Abgabe.
             RiskButton(690,y+5,122,38,armed?"Ja, abgeben":"Abgeben",()=>{  // ↳ Zweistufige Abgabe wie der Abbau.
                 if(!armed){foldGive=a.Id;App.Tell($"{a.Title} zieht ohne Erlös auf einen Nachbarhof. Klicke noch einmal zum Bestätigen.");return;}  // ↳ Erst nachfragen.
@@ -162,11 +167,12 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         Bar(486,"Weide",$"{Pasture.Weight(view.Grass)} Gras auf {view.Cells} m²"+(F.Season==3?"   ·   im Winter kein Weidegang":""),view.Grass/(float)full,Green,F.Season!=3&&n>0&&view.Grass<h.Need);  // ↳ Futter auf der eigenen Wiese.
         int dirty=Pasture.DirtyGrams*Math.Max(1,n);  // ↳ Ab hier gilt die Einstreu als verschmutzt.
         Bar(530,"Einstreu",$"{Pasture.Weight(h.Dung)} Mist"+(h.Dirty?"   ·   verschmutzt":""),h.Dung/(float)dirty,new Color("8a6442"),h.Dirty);  // ↳ Mist im Stall.
-        Bar(574,"Tränke",$"{h.Trough} von {Pasture.TroughLitres} l   ·   Bedarf {h.Animals.Sum(a=>a.Profile.Water)} l je Nacht",h.Trough/(float)Pasture.TroughLitres,new Color("5f8f9a"),n>0&&h.Trough<h.Animals.Sum(a=>a.Profile.Water));  // ↳ Wasser für die Nacht.
+        // Bedarf und Warnung wie in Stallhinweis und „Heute am Hof“: Höchstbedarf der kommenden Nacht, Regen des Tages füllt nach (BP-052.02).
+        Bar(574,"Tränke",$"{h.Trough} von {Pasture.TroughLitres} l   ·   Bedarf {thirst} l heute Nacht",h.Trough/(float)Pasture.TroughLitres,new Color("5f8f9a"),n>0&&V.Lacking(h)>0);  // ↳ Vorher nannte der Balken den Bedarf ohne Sommerhitze und warnte auch an Regentagen.
         string tip=!free?"Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.":  // ↳ Ein Hinweis nach Dringlichkeit.
             n==0?$"Ein Schaf kostet {Euro.Show(Pasture.Profile("schaf").Price)}, eine Ziege {Euro.Show(Pasture.Profile("ziege").Price)}. Du zahlst erst am Stall.":  // ↳ Leerer Stall.
             h.Short>0?"Die Tiere hatten zu wenig Futter. Kaufe Heu, wenn die Weide nicht mehr reicht.":  // ↳ Hunger.
-            n>0&&h.Trough<h.Animals.Sum(a=>a.Profile.Water)?"Die Tränke reicht nicht für die Nacht. Fülle sie mit der Kanne, Regen hilft nach.":  // ↳ Durst.
+            n>0&&V.Lacking(h)>0?"Die Tränke reicht nicht für die Nacht. Fülle sie mit der Kanne, Regen hilft nach.":  // ↳ Durst nach derselben Rechnung wie Balken und Stallhinweis.
             F.Season>=2&&view.HayDays is >=0 and <7?"Im Winter wächst kein Gras. Lege rechtzeitig Heu auf den Heuboden.":  // ↳ Wintervorrat.
             h.Dirty?"Verschmutzte Einstreu drückt das Wohlbefinden. Miste aus, der Mist reift auf dem Haufen zu Kompost.":  // ↳ Schmutz.
             h.Joy<45?"Pflege hebt das Wohlbefinden und damit die Güte von Wolle und Milch.":  // ↳ Wohlbefinden.
@@ -181,7 +187,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         // Rechte Karte: die Arbeiten am Stall.
         Box(851,188,581,578,Pine,18);  // ↳ Dunkle Karte wie im Hühnerstall.
         T("Am Stall",876,222,302,26,Milk,false,true);  // ↳ Überschrift.
-        T(!free?"Figur unterwegs":n==0?"Stall leer":FoldHint(h,view).Split("   ·   ")[0],1186,222,221,18,h.Short>0||h.Thirst>0?Ochre:Mint,right:true);  // ↳ Kurzer Zustand.
+        T(!free?"Figur unterwegs":n==0?"Stall leer":FoldHint(h,view).Split("   ·   ")[0],1186,222,221,18,FoldAlarm(h)?Ochre:Mint,right:true);  // ↳ Kurzer Zustand, dringend in Ocker wie die Zeile der Hofübersicht.
         Icon("heu",900,281,46);  // ↳ Heuboden.
         T("Heuboden",937,269,205,19,Milk);  // ↳ Bezeichnung.
         T($"{Pasture.Weight(view.Usable)} von {Pasture.Weight(view.Loft)}"+(view.HayDays>=0?$"   ·   {view.HayDays} {(view.HayDays==1?"Tag":"Tage")}":""),937,294,205,16,view.Waste>0?Ochre:Sub);  // ↳ Vorrat und Reichweite.
@@ -208,7 +214,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         Button(1150,556,257,45,milk.Units>0?$"Melken   ·   {milk.Units} l":"Melken",()=>Work(stall.Id,"pas_milk"),blocked:Block(milk),primary:lead=="Ziegen melken",dark:true,size:17,control:"Ziegen melken");  // ↳ Ganze Liter.
         DrawLine(new(876,619),new(1407,619),Slate,2);  // ↳ Trennlinie.
         T("Misthaufen",876,646,160,19,Milk);  // ↳ Bezeichnung.
-        T($"{Pasture.Weight(view.Ripe)} reif von {Pasture.Weight(view.Heap)}",876,671,260,16,Sub);  // ↳ Reifer Mist für Kompost.
+        T(HeapLine(view),876,671,260,16,Sub);  // ↳ Reifer Mist für Kompost, ohne Mist „Haufen leer“.
         Button(1150,636,124,45,compost.Units>0?$"Kompost +{compost.Units}":"Kompost",()=>Work(stall.Id,"pas_compost"),blocked:Block(compost),dark:true,size:16,control:"Mist zu Kompost");  // ↳ Reifen Mist für die Beete umsetzen.
         Button(1283,636,124,45,"Heu sortieren",()=>Work(stall.Id,"pas_sort"),blocked:Block(sort),dark:true,size:16,control:"Verdorbenes Heu aussortieren");  // ↳ Verdorbenes Heu auf den Misthaufen.
         LinkButton(876,712,250,44,"Stall ansehen",()=>VisitFold(stall),false,true,true,16,"Offenstall ansehen");  // ↳ Kamera zum Stall.

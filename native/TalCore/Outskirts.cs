@@ -19,6 +19,8 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // Holunderblüten, im Herbst Holunderbeeren und im Winter Hagebutten. Daraus kocht die Hofküche Löwenzahnhonig,
 // Holunderblütensirup, Holundergelee und Hagebuttenmark, also auch am Hang ein Glas je Jahreszeit. Die neuen Waren und
 // Gläser stehen hinter den bisherigen im Katalog, damit die festen Funde von Talwald und Talbach je Tag gleich bleiben.
+// BP-093.02 · Fische vom Talbach. Aus einer Bachforelle wird Forellencreme, aus zwei Flussbarschen saurer Barsch. Beide
+// Gläser stehen hinter denen vom Hang, laufen über denselben Herd und halten den Fang über seine zwei frischen Tage hinaus.
 
 // Ein Ort im Umland mit Gehzeit vom Wanderweg je Richtung und Zeit vor Ort, beides in Spielminuten.
 public sealed record OutskirtsPlace(string Key,string Name,string Short,int Walk,int Work,string Note)  // ↳ Feste Angaben je Ort.
@@ -60,7 +62,7 @@ public sealed class OutskirtsBook  // ↳ Zähler der Streifzüge und der Vorrä
         RegionHistory.Valid(this,f);  // ↳ Entdeckte Orte der Geschichte passen zu Streifzügen und Besuchstagen.
 }  // ↳ Ende von OutskirtsBook
 
-// Feste Daten: drei Orte, zehn Waren und acht Gläser der Hofküche.
+// Feste Daten: drei Orte, zehn Waren und zehn Gläser der Hofküche.
 public static class Outskirts  // ↳ Katalog des Umlands.
 {  // ↳ Beginn von Outskirts
     public const string Tool="foray";  // ↳ Kürzel des Auftrags im Spielstand.
@@ -97,8 +99,8 @@ public static class Outskirts  // ↳ Katalog des Umlands.
             "Nach dem Frost von den Wildrosen gepflückt, weich und süßlich. Im Winter, zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
     ];  // ↳ Ende von Goods
     // Wildküche (BP-093.02): je Ware des Talwalds ein Glas, in der Reihenfolge der Jahreszeiten, danach die Gläser vom
-    // Talhang (BP-093.04), zuletzt der Löwenzahnhonig. Die Fische vom Bach bleiben Frischware.
-    public static readonly WildDish[] Dishes=[  // ↳ Ein Rezept je Jahreszeit im Wald und am Hang.
+    // Talhang (BP-093.04) und je Fischart eines vom Talbach. Jedes Glas steht hinter den älteren, die Funde nutzen deren Reihenfolge.
+    public static readonly WildDish[] Dishes=[  // ↳ Ein Rezept je Jahreszeit im Wald und am Hang, eines je Fischart vom Bach.
         new("baerlauchpesto","Bärlauchpesto","baerlauch",3,3.20m,1,18.90m,21,"inn","5d8a2e",  // ↳ Frühling: drei Bund, eine Nacht, das Gasthaus nimmt es ab.
             "Drei Bund Bärlauch mit Öl, Nüssen und Hartkäse püriert. Drei Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
         new("heidelbeerkonfituere","Heidelbeerkonfitüre","heidelbeere",2,2.60m,2,17.90m,42,"cafe","3d3f73",  // ↳ Sommer: zwei Schalen, zwei Nächte, für das Café.
@@ -115,6 +117,10 @@ public static class Outskirts  // ↳ Katalog des Umlands.
             "Drei Schalen Hagebutten weich gekocht und durchs Sieb gestrichen. Zwei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
         new("loewenzahnhonig","Löwenzahnhonig","loewenzahn",3,2.40m,2,15.90m,60,"inn","e0a526",  // ↳ Frühling am Hang: drei Bund, zwei Nächte, für das Gasthaus. Hinten angefügt wie die Waren des Hangs.
             "Drei Bund Löwenzahn, die Blüten mit Zucker und Zitrone zu Sirup eingekocht. Zwei Monate haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("forellencreme","Forellencreme","forelle",1,1.30m,1,15.90m,10,"inn","e6c3a1",  // ↳ Frühling und Sommer am Bach: eine Forelle, eine Nacht im Räucherkasten, für das Gasthaus.
+            "Eine Bachforelle über Buchenspänen geräuchert und mit Frischkäse zu Creme gerührt. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("saurerbarsch","Saurer Barsch","barsch",2,1.20m,2,17.90m,21,"market","d9c27e",  // ↳ Ganzjährig am Bach: zwei Barsche, zwei Nächte im Sud, für den Wochenmarkt.
+            "Zwei Flussbarsche gebraten und mit Zwiebeln in Essigsud eingelegt. Drei Wochen haltbar."),  // ↳ Hinweis für Katalog und Lager.
     ];  // ↳ Ende von Dishes
     static readonly Dictionary<string,WildGood> byKey=Goods.ToDictionary(g=>g.Key);  // ↳ Schneller Zugriff für Lager, Frist und Ladeprüfung.
     static readonly Dictionary<string,WildDish> dishByKey=Dishes.ToDictionary(d=>d.Key);  // ↳ Gläser der Wildküche nach Schlüssel.
@@ -122,7 +128,7 @@ public static class Outskirts  // ↳ Katalog des Umlands.
     public static WildGood? Find(string key)=>byKey.GetValueOrDefault(key);  // ↳ Katalogangaben oder null.
     public static bool IsDish(string key)=>dishByKey.ContainsKey(key);  // ↳ Glas der Wildküche aus einem Fund.
     public static WildDish? Dish(string key)=>dishByKey.GetValueOrDefault(key);  // ↳ Rezeptangaben oder null.
-    public static WildDish? DishOf(string input)=>Array.Find(Dishes,d=>d.Input==input);  // ↳ Glas aus diesem Fund oder null, etwa für die Fische vom Bach.
+    public static WildDish? DishOf(string input)=>Array.Find(Dishes,d=>d.Input==input);  // ↳ Glas aus diesem Fund oder null für eine Ware ohne Glas.
     public static OutskirtsPlace? Place(string key)=>Array.Find(Places,p=>p.Key==key);  // ↳ Ort oder null.
     public static int Keep(string key)=>Find(key)?.Keep??Dish(key)?.Keep??9;  // ↳ Frist der Ware oder des Glases, sonst die bisherige Vorgabe von neun Tagen.
     // Waren eines Orts in einer Jahreszeit, in der Reihenfolge des Katalogs.

@@ -13,7 +13,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
     // Geschichte der Region (BP-093.03): Reiter „Geschichte“ vor und nach den ersten Orten, Breite aller Texte, Wahl eines
     // Orts, Hofpost mit „Zur Geschichte“, Hofsuche und der Weg in die Hofchronik mit dem Filter Heimatkunde.
     // Talhang (BP-093.04): dritter Ort im Fenster, Gang nach Wald und Bach mit Löwenzahn und der Aussichtsbank, alle
-    // drei Orte danach gesperrt, die Wildküche mit vier Seiten.
+    // drei Orte danach gesperrt, die Wildküche mit fünf Seiten.
     IEnumerable<int> OutskirtsChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Umland";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof am Morgen des ersten Tags.
@@ -158,8 +158,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Must(Ui.HasAction("Rezept prüfen holunderbluetensirup")&&Ui.HasAction("Rezept prüfen holundergelee"),"Dritte Seite mit Holunder");  // ↳ Sirup und Gelee.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die dritte Seite.
         Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Vierte Seite mit Mark und Honig vom Hang.
-        Must(Ui.HasAction("Rezept prüfen hagebuttenmark")&&Ui.HasAction("Rezept prüfen loewenzahnhonig")&&!Ui.HasAction("Rezept prüfen holundergelee"),"Vierte Seite mit Hagebuttenmark und Löwenzahnhonig");  // ↳ Letzte Seite.
-        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die vierte Seite mit einem Platz.
+        Must(Ui.HasAction("Rezept prüfen hagebuttenmark")&&Ui.HasAction("Rezept prüfen loewenzahnhonig")&&!Ui.HasAction("Rezept prüfen holundergelee"),"Vierte Seite mit Hagebuttenmark und Löwenzahnhonig");  // ↳ Beide Gläser vom Hang.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die vierte Seite.
+        Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Fünfte Seite mit den Gläsern vom Talbach.
+        Must(Ui.HasAction("Rezept prüfen forellencreme")&&Ui.HasAction("Rezept prüfen saurerbarsch")&&!Ui.HasAction("Rezept prüfen hagebuttenmark"),"Fünfte Seite mit Forellencreme und saurem Barsch");  // ↳ Letzte Seite.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die fünfte Seite.
         Hit("Fisch");yield return 0;Must(Ui.HasAction("Rezept prüfen broth")&&!Ui.HasAction("Rezept prüfen trockenpilze"),"Reiter Fisch verlässt die Wildküche");  // ↳ Die übrigen Reiter bleiben bedienbar.
         Hit("Umlandrezepte");yield return 0;yield return 0;  // ↳ Zurück zur ersten Seite der Wildküche.
         Must(Ui.HasAction("Rezept prüfen baerlauchpesto"),"Erste Seite nach dem Wechsel");  // ↳ Beginnt wieder vorn.
@@ -186,7 +189,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         GD.Print($"OK UMLAND IM SPIEL · Hofsuche, Wegweiser und Wanderweg zeigen führen ins Fenster · Talbach ohne Angel gesperrt · Talwald über das Fenster, Figur unterwegs ausgeblendet, "+  // ↳ Meldet das Ergebnis.
             $"Laden im Wald · {found} Funde mit Frist im Lager, zweiter Gang gesperrt · Talbach {fish} Fische, Tageskarte {Euro.Show(Outskirts.Ticket)} einmal gebucht · "+  // ↳ Streifzug.
             $"Talhang mit {leaves} Löwenzahn, danach alle drei Orte gesperrt · Geschichte der Region: Reiter vor und nach drei Orten, Wahl, Hofchronik mit Heimatkunde, Hofpost und Hofsuche · "+  // ↳ BP-093.03 und BP-093.04.
-            $"Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit vier Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+            $"Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit fünf Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von OutskirtsChecks
 }  // ↳ Ende von Main
 

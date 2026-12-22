@@ -169,6 +169,7 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         decimal cash=v.F.Money;  // ↳ Kasse vor dem Verkauf.
         Yes(v.SellBouquet(v.S.Bouquet!,offer));v=Wait(v);  // ↳ Die Figur bringt den Strauß zum Stand.
         Check(v.F.Money==cash+offer.Price&&v.S.Bouquet==null&&v.S.Lots.Where(l=>l.K==Valley.Wildflower).Sum(l=>l.N)==6,"Wiesenstrauß verkauft · "+Euro.Show(offer.Price));  // ↳ Genau eine Zahlung, sechs Stiele bleiben.
+        Proven.Mark(ContentProof.Flowers,"ware.meadow","ware.bund");  // ↳ Wiesenblumen geschnitten, Strauß gebunden und verkauft, jeder Schritt geladen (BP-115.07).
         var cut=area.ToDictionary(p=>p,p=>v.FloraAt(p).Flowers);  // ↳ Blüten nach den drei Schnitten.
         for(int night=0;night<6;night++){Yes(v.Finish());v=Read(v);}  // ↳ Sechs Nächte im Frühling.
         Check(area.All(p=>v.FloraAt(p).Flowers>cut[p]),"Die Wiese blüht nach");  // ↳ Jedes geschnittene Feld treibt neue Blüten.
@@ -182,5 +183,6 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         SummerFlowers();  // ↳ Zinnien und Schmuckkörbchen aus eigener Aussaat.
         Lilies();  // ↳ Vom Haus zur Vase.
         Meadow();  // ↳ Von der Wiese zum Hofstand.
+        Console.WriteLine($"OK TESTNACHWEIS WIESE · {Proven.Settle(ContentProof.Flowers)} Katalogkarten mit Schnitt, Strauß, Verkauf am Hofstand und Laden");  // ↳ Nur hier, nicht im Kurzlauf --preisschutz, der die Wiesenprobe allein startet (BP-115.07).
     }  // ↳ Ende des Kurzlaufs.
 }  // ↳ Ende von CutFlowerTests

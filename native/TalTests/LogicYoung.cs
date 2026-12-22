@@ -21,7 +21,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um die jüng
         public int Late;  // ↳ Ablehnungen, die nur der Befehl prüft, etwa der Weg spät am Abend.
         public int MidForay, MidHerd;  // ↳ Speicherstände mitten im Streifzug und mitten in einer Arbeit am Offenstall.
         public string Line(Valley v) =>  // ↳ Kurzer Bericht für Jahres- und Ergebniszeilen.
-            $"Weidetiere {v.S.Pasture?.Animals ?? 0} ({Bought} gekauft, {Herding} Arbeiten, {Wool} Wolle, {Milk} l Milch, {Made} verarbeitet) · " +  // ↳ Weidetiere.
+            $"Weidetiere {v.S.Pasture?.Animals ?? 0} ({Bought} gekauft, {v.S.Pasture?.Lost ?? 0} gestorben, {Herding} Arbeiten, {Wool} Wolle, {Milk} l Milch, {Made} verarbeitet) · " +  // ↳ Weidetiere mit den Verlusten aus Hunger und Durst.
             $"{Forays} Streifzüge mit {Finds} Funden · {Sorts} Handelssorten gekauft · {Strokes} Wiesenspuren · {Chats} Gespräche, {Gifts} Geschenke · {Requests} Dorfanfragen";  // ↳ Übrige Systeme.
     }  // ↳ Ende von Youth
 
@@ -122,6 +122,16 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um die jüng
         if (ok || run.V.F.Day != run.Day) h.Young.Herding++;  // ↳ Zählt die angenommene Arbeit.
         return ok;  // ↳ Weiter, solange der Tag läuft.
     }  // ↳ Ende von Herd
+
+    // Am Morgen zuerst die Tränken, wie „Heute am Hof“ es verlangt (BP-052.02): bis zu zwei Tränkengänge je Offenstall,
+    // dem für die Nacht Wasser fehlt, bevor Beete gegossen werden und Gießschichten beginnen. Bis zum 22.12. füllte der
+    // Lauf die Tränke erst am Nachmittag, oft aus einem leeren Brunnen, und die Tiere verdursteten.
+    static void Troughs(Trial run, Holding h)  // ↳ Läuft vor dem Markt im ersten Abschnitt des Tages.
+    {  // ↳ Beginn von Troughs
+        foreach (var fold in Mine(run.V, Pasture.Kind).ToArray())  // ↳ Jeder eigene Offenstall.
+            for (int i = 0; i < 2 && run.V.F.Day == run.Day && run.V.HerdAt(fold.Id) is { } herd && run.V.Lacking(herd) > 0; i++)  // ↳ Höchstens zwei Gänge, solange Wasser für die Nacht fehlt.
+                if (!Herd(run, h, fold.Id, "pas_water")) break;  // ↳ Gesperrt, etwa weil die Kanne beim Personal ist.
+    }  // ↳ Ende von Troughs
 
     // Weidetiere: ein Offenstall ab gefestigter Kasse, bis zu drei Tiere, Heu, Wasser, Pflege, Mist, Schur, Melken,
     // verdorbenes Heu, Kompost und ab und zu die Abgabe eines Tiers. Wolle und Milch werden im Landhaus verarbeitet.

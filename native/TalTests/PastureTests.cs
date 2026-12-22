@@ -62,6 +62,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Neglect();  // ↳ Hunger, Durst und Tod ohne Versorgung.
         Tampered();  // ↳ Verfälschte Spielstände werden abgelehnt.
         Can();  // ↳ Weidetränke und die eine Gießkanne beim Personal.
+        Reserve();  // ↳ Tränke vor den Beeten in „Heute am Hof“, beim Personal und in der Feuchteregel.
         Console.WriteLine("OK WEIDETIERE · Offenstall, Schaf und Ziege, Weide und Heuboden, Tränke, Wohlbefinden, Schur und Garn, Melken und Frischkäse, Misthaufen und Kompost, Hunger und Tod, Spielstand");  // ↳ Ergebniszeile des Kernlaufs.
     }  // ↳ Ende von Run
 
@@ -134,7 +135,8 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         int day0=v.F.Day;int stored=p.Stored;  // ↳ Mahdheu über die Schnittstelle des Gräser-Pakets.
         Check(v.StoreHay(3000,"Mahd")==Math.Min(3000,p.Loft-stored)&&p.Hay[^1].Origin=="Mahd"&&p.Hay[^1].Day==day0,"Heu aus der Mahd");  // ↳ Eigene Partie mit Herkunft und Tag.
         v=CheckedReload(v,Check);  // ↳ Auch mit der Mahdpartie gültig.
-        Console.WriteLine($"OK Weidetiere · Weide vor Heu, {need} g Tagesbedarf, Heuboden 120 kg, Mahdheu, Weidemist, 21 Nächte gesund, Heu verfüttert {v.S.Pasture!.HayFed} g");  // ↳ Teilergebnis.
+        Check(Pasture.Weight(0)=="0 kg"&&Pasture.Weight(420)=="420 g"&&Pasture.Weight(37_850)=="37,8 kg"&&Pasture.Weight(1_234_567)=="1.234,5 kg"&&Pasture.Weight(Pasture.CompostGrams)=="4 kg","Gewicht ruhig und abgerundet");  // ↳ Dieselbe Schreibweise wie im Bienenstand, nie mehr als vorhanden (BP-105.06).
+        Console.WriteLine($"OK Weidetiere · Weide vor Heu, {need} g Tagesbedarf, Heuboden 120 kg, Mahdheu, Weidemist, 21 Nächte gesund, Heu verfüttert {v.S.Pasture!.HayFed} g, Gewichte auf 10 g und 100 g abgerundet");  // ↳ Teilergebnis.
     }  // ↳ Ende von Grazing
 
     // BP-052.04 · Heu hält 42 Tage. Danach zählt es nicht mehr zum Vorrat und geht beim Aussortieren auf den Misthaufen.
@@ -346,6 +348,63 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         loaded.FlushNotes();CheckedReload(loaded,Check);  // ↳ Danach lädt der Hof bytegleich.
         Console.WriteLine("OK Weidetiere · Gießkanne beim Personal: Weidetränke wartet, Personal wartet auf den Tränkengang, Altstand lädt ohne Tränkengang");  // ↳ Teilergebnis.
     }  // ↳ Ende von Can
+    // BP-052.02 im Zusammenspiel mit Gießen und Personal. Schaf und Ziege trinken in der Nacht bis zu 9 l, sechs trockene
+    // Beete brauchen je 4,5 l, im Brunnen stehen 20 l. „Heute am Hof“ nennt den Offenstall vor den Beeten. Die Aushilfe
+    // gießt zwei Beete und lässt 11 l, die Feuchteregel hält sich an dieselbe Grenze, eine Zuteilung geht trotzdem vor.
+    // Danach füllt die Hofperson die Tränke, nach einer knappen Nacht kauft sie Heu.
+    static void Reserve(){  // ↳ Brunnenwasser zuerst für die Tiere.
+        var (v,id)=Farm(263);Work(v,id,"pas_buy","schaf");Work(v,id,"pas_buy","ziege");  // ↳ Offenstall mit Schaf und Ziege.
+        v.F.Seeds["radish"]=6;Do(v.Area("hoe",new(0,0),new(4,2)));Done(v);Do(v.Area("sow",new(0,0),new(4,2),"radish"));Done(v);  // ↳ Sechs Vierquadratmeterbeete mit Radieschen.
+        v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein laufender Hof, „Heute am Hof“ nennt den Alltag.
+        var beds=v.F.Tiles.OrderBy(t=>t.Id).ToArray();foreach(var b in beds)b.Soil.SetMoisture(0);  // ↳ Alle sechs Beete ganz trocken.
+        var herd=v.HerdAt(id)!;herd.Trough=0;v.S.Water.Can=0;v.S.Water.Well=20;  // ↳ Leere Tränke, leere Kanne, 20 l im Brunnen.
+        Check(beds.Length==6&&beds.All(b=>v.S.Water.Required(b,null,0)==4.5m)&&herd.Drink==9&&v.TroughNeed==9&&v.FoldsShort==1,  // ↳ Je Beet 4,5 l nach Bedarf, die Tiere trinken 9 l.
+            $"Ausgang · {beds.Length} Beete, der Tränke fehlen {v.TroughNeed} l");  // ↳ Nennt den Ausgang.
+        var step=v.NextStep();  // ↳ „Heute am Hof“ auf dem laufenden Hof.
+        Check(step is {Stage:StartStage.Coop,Tool:"coop",Title:"Im Offenstall fehlt Wasser"}&&step.Site==id&&  // ↳ Der Offenstall steht vor den trockenen Beeten.
+            step.Detail.StartsWith("Die Tiere trinken heute Nacht bis zu 9 l, in der Tränke stehen 0 l.",StringComparison.Ordinal),$"Offenstall vor den Beeten · {step.Stage} · {step.Title}");  // ↳ Bedarf und Stand.
+        // Die Aushilfe gießt, solange danach das Wasser für die Nacht im Brunnen bleibt.
+        Do(v.Engage("tomke",Contract.Aushilfe));Do(v.BookShift("tomke",v.F.Day,300,240));var tomke=v.Employee("tomke")!;  // ↳ Schicht ab jetzt.
+        int Watered()=>beds.Count(b=>b.Soil.Moisture>0);  // ↳ Beete mit einer Gabe.
+        for(int i=0;i<240&&!(Watered()==2&&tomke.Body.Jobs.Count==0&&v.CanHolder==null);i++)v.Advance(1/Valley.ClockRate);  // ↳ Minute für Minute bis nach der zweiten Gabe.
+        v.Advance(30/Valley.ClockRate);  // ↳ Eine halbe Spielstunde später gießt Tomke nicht weiter.
+        var held=v.OpenStaffTasks().Where(t=>t.Tool=="water").ToList();  // ↳ Die übrigen Gießaufgaben.
+        Check(tomke.OnDuty&&Watered()==2&&v.S.Water.Can+v.S.Water.Well==11&&held.Count==4&&held.All(t=>t.Kept==Valley.TroughFirst),  // ↳ 9 l für die Tränke und 2 l Rest.
+            $"Zwei Gaben, das Tränkenwasser bleibt · {Watered()} Beete, {v.S.Water.Can+v.S.Water.Well} l, {string.Join(", ",held.Select(t=>t.Kept))}");  // ↳ Stand der Aufgaben.
+        var ask=v.AskFarm("staff","tomke");var why=ask.Parts.FirstOrDefault(p=>p.Label=="Zurückgehalten: "+Valley.TroughFirst);  // ↳ Warum steht Tomke still?
+        Check(why is {Amount:4}&&why.Site==id&&ask.Fix.StartsWith("Den Tränken im Offenstall fehlen 9 l für die Nacht.",StringComparison.Ordinal),  // ↳ Grund, Zahl, Ort und Rat.
+            "Personalfrage nennt die Tränke · "+string.Join(" | ",ask.Parts.Select(p=>p.Label))+" · "+ask.Fix);  // ↳ Nennt die Antwort.
+        Check(v.RuleWaterBlock(80,4.5m,0)==Valley.TroughFirst&&v.RuleWaterBlock(80,2,0)==null,"Feuchteregel lässt das Tränkenwasser");  // ↳ 4,5 l ließen 6,5 l, 2 l lassen genau 9 l.
+        var hand=Reload(v);int dry=held[0].Site;Do(hand.AssignStaff("tomke","water",dry));  // ↳ Eine ausdrückliche Zuteilung an einer Kopie.
+        for(int i=0;i<240&&(hand.Employee("tomke")!.Body.Jobs.Count>0||hand.CanHolder!=null);i++)hand.Advance(1/Valley.ClockRate);  // ↳ Bis Tomke fertig ist.
+        Check(hand.F.Find(dry)!.Soil.Moisture>0&&hand.S.Water.Can+hand.S.Water.Well==6.5m,"Zuteilung gießt trotzdem");  // ↳ Die Zuteilung geht der Tränke vor.
+        // Die Hofperson füllt die Tränke mit dem gelassenen Wasser. Danach fehlt den Beeten das Wasser, nicht mehr den Tieren.
+        // Der Gang zum Offenstall ist ein Einzelbesuch: Kein Gießauftrag, auch keiner einer Regel, hängt sich dahinter.
+        Do(v.Herding(id,"pas_water"));var late=v.Order("water",v.By(held[1].Site)!.At);  // ↳ Tränkengang vorgemerkt, dann ein Beet anklicken.
+        Check(!late.Ok&&late.Message=="Erst den aktuellen Besuch abschließen."&&v.Player.Jobs.All(j=>j.Tool is "fill" or "pas_water"),"Kein Gießauftrag hinter dem Tränkengang · "+late.Message);  // ↳ Sonst wäre der Stand nicht speicherbar.
+        ValleyStore.Encode(v);Done(v);  // ↳ Der Stand bleibt speicherbar, dann gießt die Hofperson die Tränke.
+        Check(herd.Trough==11&&v.TroughNeed==0&&v.FoldsShort==0&&v.S.Water.Can+v.S.Water.Well==0&&v.NextStep().Stage!=StartStage.Coop&&  // ↳ Die Tränke reicht für die Nacht.
+            v.OpenStaffTasks().Where(t=>t.Tool=="water").All(t=>t.Kept=="Wasserrücklage"),$"Tränke gefüllt · {herd.Trough} l, {v.NextStep().Title}");  // ↳ Ohne Wasser hält wieder die Rücklage.
+        herd.Short=500;  // ↳ Letzte Nacht fehlte Futter, der Heuboden ist leer.
+        Check(v.FoldsShort==1&&v.NextStep() is {Stage:StartStage.Coop,Title:"Im Offenstall fehlt Heu"} hay&&hay.Site==id&&hay.Detail.StartsWith("Letzte Nacht hat das Futter nicht gereicht.",StringComparison.Ordinal),  // ↳ Heu nach einer knappen Nacht.
+            "Heu fehlt · "+v.NextStep().Title);  // ↳ Nennt den Hinweis.
+        Work(v,id,"pas_hay",units:1);  // ↳ Ein Ballen mit 15 kg reicht für beide Tiere.
+        Check(v.FoldsShort==0&&v.NextStep().Stage!=StartStage.Coop,"Nach dem Heukauf versorgt");  // ↳ Der Hinweis entfällt sofort.
+        v=CheckedReload(v,Check);Night(v);herd=v.HerdAt(id)!;  // ↳ Laden und die Nacht.
+        Check(herd.Animals.Count==2&&herd.Thirst==0&&herd.Short==0,$"Nacht ohne Durst und Hunger · {herd.Thirst} l, {herd.Short} g");  // ↳ Beide Tiere versorgt.
+        // Wetter des Tages wie im Nachtlauf: An sonnigen Sommertagen trinkt jedes Tier einen Liter mehr, Regen füllt die Tränke nachts um 8 l.
+        var (hot,fold)=Farm(263);Work(hot,fold,"pas_buy","schaf");Work(hot,fold,"pas_buy","ziege");var warm=hot.HerdAt(fold)!;warm.Trough=9;  // ↳ 9 l reichen an gewöhnlichen Tagen.
+        hot.F.Calendar=hot.F.Options.Length;hot.F.Weather="sun";  // ↳ Erster Sommertag mit Sonne.
+        Check(hot.F.Season==1&&hot.NightDrink(warm)==11&&hot.TroughNeed==2&&hot.FoldsShort==1&&hot.FoldStep() is {Title:"Im Offenstall fehlt Wasser"} heat&&  // ↳ Zwei Liter mehr für Schaf und Ziege.
+            heat.Detail.StartsWith("Die Tiere trinken heute Nacht bis zu 11 l, in der Tränke stehen 9 l. Durst",StringComparison.Ordinal),$"Sommerhitze · {hot.NightDrink(warm)} l, es fehlen {hot.TroughNeed} l");  // ↳ Nennt Bedarf und Stand.
+        warm.Trough=0;hot.F.Weather="rain";  // ↳ Leere Tränke an einem Regentag.
+        Check(hot.NightDrink(warm)==9&&hot.TroughNeed==1&&hot.FoldStep() is {} wet&&wet.Detail.Contains("in der Tränke stehen 0 l. Der Regen bringt 8 l dazu.",StringComparison.Ordinal),$"Regen · es fehlen {hot.TroughNeed} l");  // ↳ Der Regen deckt 8 von 9 l.
+        warm.Trough=1;Check(hot.TroughNeed==0&&hot.FoldsShort==0&&hot.FoldStep()==null,"Regen füllt den Rest");  // ↳ Mit einem Liter reicht der Regen.
+        Night(hot);Check(warm.Thirst==0&&warm.Trough<=Pasture.TroughLitres,$"Regennacht ohne Durst · {warm.Thirst} l");  // ↳ Der Nachtlauf rechnet wie der Hinweis.
+        var (bare,_)=Farm(263);var empty=Valley.Create(263);  // ↳ Leerer Offenstall und Hof ohne Offenstall.
+        Check(bare.TroughNeed==0&&bare.FoldsShort==0&&bare.FoldStep()==null&&empty.TroughNeed==0&&empty.FoldsShort==0&&empty.FoldStep()==null,"Ohne Tiere keine Tränke");  // ↳ Höfe ohne Weidetiere bleiben unverändert.
+        Console.WriteLine("OK Weidetiere · Tränke vor den Beeten: Heute am Hof und Stallhinweis nennen den Offenstall, Personal und Feuchteregel lassen das Wasser für die Nacht, Zuteilung geht vor, kein Auftrag hinter dem Stallgang, Heu nach knapper Nacht, Sommerhitze und Regen wie in der Nacht");  // ↳ Teilergebnis.
+    }  // ↳ Ende von Reserve
     // Inhalt eines Spielstands als Text, ohne Kopf, Länge und Prüfsumme.
     static string Text(byte[] save){  // ↳ Entpackt die Brotli-Daten.
         using var source=new MemoryStream(save,12,save.Length-44);  // ↳ Kopf und Prüfsumme auslassen.

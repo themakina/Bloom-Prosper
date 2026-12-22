@@ -583,10 +583,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ApiaryTests.cs · Bienenstand mit Volk",
           "playable": true,
           "key": "hive"
         },
@@ -4749,6 +4750,7 @@
             "ware.loewenzahn",
             "ware.baerlauchpesto",
             "ware.loewenzahnhonig",
+            "ware.forellencreme",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -4816,6 +4818,7 @@
             "ware.hagebutte",
             "ware.schlehengelee",
             "ware.hagebuttenmark",
+            "ware.saurerbarsch",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -15936,6 +15939,58 @@
           "key": "loewenzahnhonig"
         },
         {
+          "id": "rezept.forellencreme",
+          "name": "Forellencreme",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.forelle"
+          ],
+          "source": "spiel",
+          "description": "1 × Bachforelle + 2 l Wasser. 1 Nacht. 1,30 €.",
+          "category": "rezept",
+          "visual": "JarIcon · forellencreme",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Forellencreme",
+          "playable": true,
+          "key": "forellencreme"
+        },
+        {
+          "id": "rezept.saurerbarsch",
+          "name": "Saurer Barsch",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.barsch"
+          ],
+          "source": "spiel",
+          "description": "2 × Flussbarsch + 2 l Wasser. 2 Nächte. 1,20 €.",
+          "category": "rezept",
+          "visual": "JarIcon · saurerbarsch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch",
+          "playable": true,
+          "key": "saurerbarsch"
+        },
+        {
           "id": "rezept.beetjar",
           "name": "Bete im Glas",
           "section": "Grundrezept",
@@ -23682,10 +23737,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese",
           "playable": true,
           "key": "bund"
         },
@@ -24121,10 +24177,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/CutFlowerTests.cs · Wiesenstrauß von der eigenen Wiese",
           "playable": true,
           "key": "meadow"
         },
@@ -24777,6 +24834,56 @@
           "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Löwenzahnhonig",
           "playable": true,
           "key": "loewenzahnhonig"
+        },
+        {
+          "id": "ware.forellencreme",
+          "name": "Forellencreme",
+          "section": "Küchenware",
+          "links": [
+            "rezept.forellencreme"
+          ],
+          "source": "spiel",
+          "description": "15,90 € Grundpreis. Eine Bachforelle über Buchenspänen geräuchert und mit Frischkäse zu Creme gerührt. Zehn Tage haltbar.",
+          "category": "ware",
+          "visual": "Waren · forellencreme",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Forellencreme",
+          "playable": true,
+          "key": "forellencreme"
+        },
+        {
+          "id": "ware.saurerbarsch",
+          "name": "Saurer Barsch",
+          "section": "Küchenware",
+          "links": [
+            "rezept.saurerbarsch"
+          ],
+          "source": "spiel",
+          "description": "17,90 € Grundpreis. Zwei Flussbarsche gebraten und mit Zwiebeln in Essigsud eingelegt. Drei Wochen haltbar.",
+          "category": "ware",
+          "visual": "Waren · saurerbarsch",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/OutskirtsTests.cs · Wildküche Saurer Barsch",
+          "playable": true,
+          "key": "saurerbarsch"
         },
         {
           "id": "ware.chard",
@@ -26663,10 +26770,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FishingTests.cs · Angel kaufen und am Dorfsee angeln",
           "playable": true,
           "key": "angel"
         },

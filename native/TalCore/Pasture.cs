@@ -42,6 +42,7 @@ public sealed class Herd  // ↳ Die Tiere eines Offenstalls mit Tränke, Einstr
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Thirst;  // ↳ Fehlendes Wasser der letzten Nacht in Litern.
     [JsonIgnore] public int Need=>Animals.Sum(a=>a.Profile.Feed);  // ↳ Tagesbedarf an Futter in Gramm.
     [JsonIgnore] public int Missing=>Pasture.TroughLitres-Trough;  // ↳ Freier Platz in der Tränke in Litern.
+    [JsonIgnore] public int Drink{get{int n=0;foreach(var a in Animals)n+=a.Profile.Water;return n;}}  // ↳ Wasserbedarf der nächsten Nacht ohne Weidegras in Litern. Eine Schleife, weil die Statuszeile ihn in jedem Bild liest.
     [JsonIgnore] public bool Dirty=>Animals.Count>0&&Dung>Pasture.DirtyGrams*Animals.Count;  // ↳ Verschmutzte Einstreu drückt das Wohlbefinden.
     [JsonIgnore] public int Grade=>Joy>=75?2:Joy>=45?1:0;  // ↳ Güte von Wolle und Milch nach dem Wohlbefinden.
 }  // ↳ Ende von Herd
@@ -87,7 +88,7 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public static bool Durable(string key)=>key is "wolle" or "garn";  // ↳ Wolle und Garn verderben nicht und gewinnen in der Kühlzelle keine Tage.
     public static readonly string[] Tools=["pas_buy","pas_hay","pas_water","pas_care","pas_muck","pas_shear","pas_milk","pas_sort","pas_compost","pas_give","pas_spin","pas_cheese","pas_yogurt"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
     public static string? Uses(string tool)=>tool switch{"pas_spin"=>"wolle","pas_cheese" or "pas_yogurt"=>"milch",_=>null};  // ↳ Zutat einer Verarbeitung, für die Sperre im Handel.
-    public static string Weight(long grams)=>Measures.Show(grams/1000m,Unit.Kilogram);  // ↳ Gramm als Kilogramm mit Komma, gemeinsame Messschreibweise.
+    public static string Weight(long grams)=>Measures.Weight(grams);  // ↳ Ruhig abgerundet wie im Bienenstand, etwa 420 g Vlies und 37,8 kg Heu statt drei Nachkommastellen (BP-105.06).
 
     internal static void AddGoods(Catalog c){  // ↳ Trägt Wolle, Garn, Milch, Frischkäse und Joghurt in den Katalog des Tals ein.
         // Wochennachfrage ohne Zufallszug: Wetter und Würfe bestehender Höfe bleiben gleich. Ohne Vorrat entstehen keine Anfragen.
@@ -148,6 +149,54 @@ public sealed record FoldView(Herd Herd,int Grass,int Cells,int Usable,int Waste
 public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
 {  // ↳ Beginn von Valley
     public Herd? HerdAt(int id)=>S.Pasture?.Herds.Find(h=>h.Id==id);  // ↳ Die Tiergruppe eines Offenstalls.
+    // Liter, die den Tränken der Offenställe für die nächste Nacht fehlen. Die Tränke füllt nur die Hofperson aus Kanne und
+    // Brunnen. Damit Gießschichten des Personals und Feuchteregeln den Brunnen nicht vorher leeren, gießen sie Beete
+    // nur so weit, dass dieses Wasser zusätzlich zur Rücklage des Pflegeplans bleibt (BP-052.02). Eigenes Gießen der
+    // Hofperson bleibt frei, der Brunnen füllt sich jede Nacht neu.
+    public int TroughNeed=>S.Pasture?.Herds.Sum(Lacking)??0;  // ↳ Leere Ställe brauchen kein Wasser, ohne Offenstall null.
+    // Wasser, das ein Stall heute Nacht höchstens trinkt: ohne Weidegras und wie im Nachtlauf an sonnigen Sommertagen
+    // einen Liter mehr je Tier. Wetter und Jahreszeit des laufenden Tages gelten für die kommende Nacht.
+    public int NightDrink(Herd h)=>h.Drink+(F.Season==1&&F.Weather=="sun"?h.Animals.Count:0);  // ↳ Höchstbedarf der Nacht in Litern.
+    int NightRain=>F.Weather=="rain"?Pasture.RainLitres:0;  // ↳ Regen am laufenden Tag füllt jede Tränke nachts vor dem Trinken.
+    public int Lacking(Herd h)=>Math.Max(0,NightDrink(h)-Math.Min(Pasture.TroughLitres,h.Trough+NightRain));  // ↳ Liter, die der Tränke für die Nacht fehlen. Ein leerer Stall braucht nichts.
+    public const string TroughFirst="Wasser bleibt für die Tränke";  // ↳ Grund in Aufgabenliste, Hofübersicht und Gießroute, wenn nur die Tränke das Gießen anhält.
+    // Grund gegen eine Gabe des Personals oder einer Regel aus Kanne und Brunnen, sonst null: zuerst die gemerkte
+    // Rücklage, dann das Wasser, das den besetzten Tränken noch fehlt.
+    internal string? WaterHeld(decimal litres,decimal keep,string reserve){  // ↳ reserve nennt die Rücklage im Wortlaut der aufrufenden Stelle.
+        decimal left=S.Water.Can+S.Water.Well-litres;  // ↳ Was nach der Gabe in Kanne und Brunnen bleibt.
+        return left<keep?reserve:left<keep+TroughNeed?TroughFirst:null;  // ↳ Die eigene Rücklage zuerst, dann die Tränke.
+    }  // ↳ Ende von WaterHeld
+    // Was einem besetzten Offenstall für die nächste Nacht fehlt: Wasser in der Tränke, und Heu, wenn den Tieren schon
+    // letzte Nacht Futter fehlte und das fütterbare Heu nicht für den Tagesbedarf aller Tiere reicht. Schleifen statt LINQ,
+    // denn Statuszeile und Hinweisband lesen die Zahl in jedem Bild.
+    (bool Water,bool Hay) FoldShort(Pasture p,Herd h){  // ↳ Gemeinsame Regel für „Heute am Hof“ und den Stallhinweis (BP-052.02).
+        if(h.Animals.Count==0)return (false,false);  // ↳ Ein leerer Stall braucht nichts.
+        if(h.Short<=0)return (Lacking(h)>0,false);  // ↳ Letzte Nacht reichte das Futter.
+        int need=0,usable=0;  // ↳ Tagesbedarf aller Tiere und fütterbares Heu in Gramm.
+        foreach(var x in p.Herds)foreach(var a in x.Animals)need+=a.Profile.Feed;  // ↳ Der Heuboden ist allen Ställen gemeinsam.
+        foreach(var lot in p.Hay)if(!Pasture.Spoiled(lot,F.Day))usable+=lot.Grams;  // ↳ Verdorbenes Heu zählt nicht.
+        return (Lacking(h)>0,usable<need);  // ↳ Nach einem Heukauf entfällt der Hinweis.
+    }  // ↳ Ende von FoldShort
+    public int FoldsShort{get{  // ↳ Offenställe, denen für die Nacht Wasser oder Heu fehlt. Zählt im Stallhinweis neben den Hühnerställen.
+        int n=0;  // ↳ Zähler.
+        if(S.Pasture is {} p)foreach(var h in p.Herds)if(FoldShort(p,h) is (true,_) or (_,true))n++;  // ↳ Wasser oder Heu fehlt.
+        return n;  // ↳ Ohne Offenstall null.
+    }}  // ↳ Ende von FoldsShort
+    // Hinweis für „Heute am Hof“: der erste Offenstall, dem für die Nacht Wasser oder Heu fehlt und an dem sich jetzt etwas
+    // auffüllen lässt. Vorgemerkte Stallarbeit und eine Kanne beim Personal halten ihn zurück, wie beim Hühnerstall.
+    internal StartStep? FoldStep(){  // ↳ „Heute am Hof“ prüft ihn vor dem Gießen der Beete, denn Durst kostet die Tiere Gesundheit.
+        if(S.Pasture is not {} p)return null;  // ↳ Höfe ohne Offenstall.
+        foreach(var h in p.Herds){  // ↳ Ställe in Bauordnung.
+            var (thirst,hunger)=FoldShort(p,h);  // ↳ Was dem Stall fehlt.
+            if(!thirst&&!hunger||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==h.Id&&j.Tool.StartsWith("pas_",StringComparison.Ordinal)))continue;  // ↳ Versorgt oder schon vorgemerkt.
+            bool water=thirst&&CanHolder==null&&S.Water.Can+S.Water.Well>=1,hay=hunger&&F.Money>=Pasture.BalePrice&&p.Stored+Pasture.BaleGrams<=p.Loft;  // ↳ Nur, was sich jetzt auffüllen lässt.
+            if(!water&&!hay)continue;  // ↳ Hier lässt sich gerade nichts tun.
+            return new(StartStage.Coop,"coop",water&&hay?"Im Offenstall fehlen Wasser und Heu":water?"Im Offenstall fehlt Wasser":"Im Offenstall fehlt Heu",  // ↳ Der Weg öffnet das Fenster des Offenstalls wie beim Hühnerstall.
+                (water?$"Die Tiere trinken heute Nacht bis zu {NightDrink(h)} l, in der Tränke stehen {h.Trough} l. "+(NightRain>0?$"Der Regen bringt {NightRain} l dazu. ":""):"Letzte Nacht hat das Futter nicht gereicht. ")+  // ↳ Bedarf, Stand und Regen der Nacht.
+                "Durst und Hunger kosten Schafe und Ziegen Gesundheit. Öffne den Offenstall und fülle auf, was fehlt.",h.Id);  // ↳ Folge und Weg.
+        }  // ↳ Ende der Ställe.
+        return null;  // ↳ Alle Offenställe sind für die Nacht versorgt.
+    }  // ↳ Ende von FoldStep
     // Baupläne, die der Spieler aufstellen kann. Der Offenstall steht nicht in Spec.Buildable, damit Bauraster, Bauvorrat
     // und Prüfungen der übrigen Pläne unverändert bleiben. Er wird über Hofrat, Katalog und Fenster geplant.
     // Die gemeinsame Freigabe Valley.Plannable für Prüfung, Bau und Katalog steht in Apiary.cs und schließt den Offenstall ein.

@@ -81,13 +81,13 @@ Einzelmessung am Wurzelraum als preiswerte Alternative zu einem Messnetz.
 <a id="werk.angel"></a>
 ## Angel
 
-werk.angel · Fischfang · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+werk.angel · Fischfang · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Fang an der zugänglichen Uferstelle. Am Dorfsee gelten Tageskontingent und Erlaubnis.
 
 **Siehe auch** [Dorfsee](bau.md#bau.lake) · [Karpfen](tier.md#tier.carp) · [Schleie](tier.md#tier.tench)
 
-**Belege** [spiel](Quellen.md#spiel) · Fishery · rod
+**Belege** [spiel](Quellen.md#spiel) · Fishery · rod · native/TalTests/FishingTests.cs · Angel kaufen und am Dorfsee angeln
 
 <a id="werk.spaten"></a>
 ## Grabespaten
