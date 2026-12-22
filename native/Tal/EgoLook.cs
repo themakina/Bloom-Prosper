@@ -57,13 +57,16 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um Fadenkreuz und Kame
 {  // ↳ Beginn von Hud
     // Fadenkreuz in der Bildmitte: ein heller Ring mit dunkler Kante und einem Punkt, auf hellem und dunklem Grund lesbar.
     void EgoCrosshair(){  // ↳ Zeichnet das Fadenkreuz.
-        if(!App.EgoLook||!Visible)return;  // ↳ Nur im Mausblick und bei sichtbarer Oberfläche.
+        if(!CrosshairShown)return;  // ↳ Nur im Mausblick oder beim Zielen mit dem Gamepad und bei sichtbarer Oberfläche.
         DrawSetTransform(Vector2.Zero,0,Vector2.One);  // ↳ Bildschirmpunkte ohne Versatz eines Fensters.
         var centre=ScreenSize*.5f;float scale=Math.Clamp(ScreenSize.Y/900,.8f,2.4f);  // ↳ Mitte und Größe nach Bildhöhe.
         DrawArc(centre,7.5f*scale,0,Mathf.Tau,32,new Color(0,0,0,.55f),3.4f*scale,true);  // ↳ Dunkle Kante unter dem Ring.
         DrawArc(centre,7.5f*scale,0,Mathf.Tau,32,new Color(Milk,.92f),1.6f*scale,true);  // ↳ Heller Ring.
         DrawCircle(centre,1.9f*scale,new Color(0,0,0,.55f));DrawCircle(centre,1.2f*scale,Milk);  // ↳ Punkt genau in der Mitte.
     }  // ↳ Ende von EgoCrosshair
+
+    // Fadenkreuz im Bild: im Mausblick und ohne ihn, wenn zuletzt das Gamepad benutzt wurde (BP-100.08).
+    internal bool CrosshairShown=>(App.EgoLook||App.EgoPadAim)&&Visible;  // ↳ Dieselbe Bedingung für Zeichnen und Probe.
 
     // Für Proben: Steht ein Feld dieser Kennung im aktuellen Bild?
     internal bool ShowsField(string id)=>live.Contains(id);  // ↳ Gleiche Liste, die Eingaben nur an sichtbare Felder weitergibt.

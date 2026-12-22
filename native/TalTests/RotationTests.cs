@@ -176,5 +176,49 @@ public static class RotationTests  // ↳ Bündelt die Proben der Kohlpause.
             $"Güte {Valley.Content.Quality[with]} statt {Valley.Content.Quality[without]}, Ursache Kohlpause · "+  // ↳ BP-040.04, Abzug und Ursachen-Seite.
             $"Ölrettich verschiebt den Beginn um {catchDay-kohl} Tage, Phacelia lässt die Pause laufen, Entfernen räumt wie Ernte · "+  // ↳ BP-040.05.
             $"Pausenende nach einem Spieljahr, fünfmal Laden, {spoiled} falsche Speicherstände abgelehnt");  // ↳ Speicherstand und Gegenproben.
+        Rework();  // ↳ Danach Teilen und Zusammenlegen eines Beets mit Kohlpause (BP-040.06).
+        ZoneSow();  // ↳ Danach die Saat über eine Zone mit einem Beet in der Kohlpause.
     }  // ↳ Ende von Run
+    // BP-040.04, 040.06 · Teilen und Zusammenlegen. Romanesco wächst nur auf einer abgeteilten Fläche. Nach dem
+    // Zusammenlegen steht diese Fläche im ganzen Beet, darum gilt ihre Pause für das ganze Beet. Teilen gibt sie an beide Teile weiter.
+    static void Rework()  // ↳ Prüft die Kohlpause beim Umbau eines Beets.
+    {  // ↳ Beginn von Rework
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=3000;v.SetDryRule(0);var g=v.Game;  // ↳ Kurze Jahreszeiten, genug Geld, keine Trockenperioden.
+        var plot=Dig(v,1)[0];int main=Bed(v,plot).Id;var before=v.F.Tiles.Select(t=>t.Id).ToHashSet();  // ↳ Ein Beet, das gleich geteilt wird.
+        Check(v.SplitBed(main,false,1).Ok,"Beet geteilt");  // ↳ Zwei Teilflächen, die zweite mit neuer Kennung.
+        var part=v.By(v.F.Tiles.Single(t=>!before.Contains(t.Id)).Id)!.At;  // ↳ Stelle der abgeteilten Fläche.
+        Sow(v,part,"romanesco");Clear(v,part);int cleared=v.F.Day;  // ↳ Romanesco nur auf der abgeteilten Fläche, bis zur Räumung.
+        Check(Bed(v,part).CruciferDay==cleared&&v.F.Find(main)!.CruciferDay==0,"Pause nur auf der Teilfläche");  // ↳ Auf dem Hauptteil stand kein Kohl.
+        Days(v,2);  // ↳ Zwei Tage bis zum Umbau.
+        var joined=v.JoinBed(main);var whole=v.F.Find(main)!;int left=g.PauseLeft(whole);  // ↳ Zusammenlegen unter der ursprünglichen Nummer.
+        Check(joined.Ok&&v.F.Find(Bed(v,part).Id)==whole&&whole.CruciferDay==cleared&&left==g.CabbageYear-2&&  // ↳ Der späteste Räumungstag gilt für das ganze Beet.
+            joined.Message.EndsWith($"Kohlpause noch {Game.PauseDays(left)}.",StringComparison.Ordinal),"Zusammenlegen behält die Kohlpause · "+joined.Message);  // ↳ Die Meldung nennt die Resttage.
+        string advice=g.Advice(whole,"broccoli",0);  // ↳ Hinweis vor einer Kohlsaat auf dem ganzen Beet.
+        Check(advice.StartsWith($"Kohlpause noch {Game.PauseDays(left)}",StringComparison.Ordinal),"Hinweis nach dem Zusammenlegen · "+advice);  // ↳ Dieselbe Warnung wie auf jedem Beet mit Pause.
+        v=Reload(v);g=v.Game;var halves=v.F.Tiles.Select(t=>t.Id).ToHashSet();  // ↳ Speicherstand nach dem Zusammenlegen.
+        Check(v.SplitBed(main,true,1).Ok&&v.F.Tiles.Count==halves.Count+1&&v.F.Tiles.Where(t=>t.Id==main||!halves.Contains(t.Id)).All(t=>t.CruciferDay==cleared&&g.PauseLeft(t)==left),  // ↳ Beide neuen Teile tragen die Pause.
+            "Teilen gibt die Pause an beide Teile weiter");  // ↳ Quer zur ersten Teilung.
+        v=Reload(v);  // ↳ Speicherstand nach dem zweiten Teilen.
+        Console.WriteLine($"OK KOHLPAUSE BEIM BEETUMBAU · Romanesco auf einer abgeteilten Fläche, nach dem Zusammenlegen gilt die Pause im ganzen Beet, Meldung „Kohlpause noch {Game.PauseDays(left)}“ · "+  // ↳ Meldet das Ergebnis.
+            "erneutes Teilen gibt sie an beide Teile weiter · Laden");  // ↳ Speicherstände nach beiden Schritten.
+    }  // ↳ Ende von Rework
+    // BP-040.04 · Zonenwerkzeug. Brokkoli über eine Zone auf ein Beet mit Kohlpause und ein Beet ohne Pause säen. Die Meldung
+    // nennt nur das Beet mit Pause. Gesät wird wie über das Beetfenster, der Abzug trifft nur dieses Beet.
+    static void ZoneSow()  // ↳ Prüft die Warnung beim Säen über eine Zone.
+    {  // ↳ Beginn von ZoneSow
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=3000;v.SetDryRule(0);var g=v.Game;  // ↳ Kurze Jahreszeiten, genug Geld, keine Trockenperioden.
+        var beds=Dig(v,2);Cell hit=beds[0],calm=beds[1];  // ↳ Ein Beet bekommt eine Kohlpause, das andere nicht.
+        Sow(v,hit,"romanesco");Clear(v,hit);int a=Bed(v,hit).Id,b=Bed(v,calm).Id;  // ↳ Romanesco räumt das erste Beet.
+        Check(g.PauseLeft(Bed(v,hit))==g.CabbageYear&&g.PauseLeft(Bed(v,calm))==0,"Pause nur auf dem ersten Beet");  // ↳ Ausgangslage der Zone.
+        Check(v.Group([a,b],0,"broccoli").Ok,"Zone mit Brokkoli");int zone=v.S.Zones[^1].Id;  // ↳ Beide Beete in einer gespeicherten Zone.
+        for(int i=0;i<8;i++)Work(v,v.Buy("broccoli"));  // ↳ Genug Saat für beide Beete.
+        var order=v.GroupOrder(zone,"sow");  // ↳ Säen über das Zonenwerkzeug.
+        Check(order.Ok&&order.Message.EndsWith($"Kohlpause auf Beet {a}, dort eine Gütestufe weniger",StringComparison.Ordinal)&&!order.Message.Contains($"Beet {b}",StringComparison.Ordinal),  // ↳ Nur das Beet mit Pause wird genannt.
+            "Warnung beim Säen über die Zone · "+order.Message);  // ↳ Zeigt die tatsächliche Meldung.
+        Work(v,order);  // ↳ Beide Saaten ausführen.
+        Check(Bed(v,hit) is {Crop:"broccoli",CabbagePause:>0}&&Bed(v,calm) is {Crop:"broccoli",CabbagePause:0},"Abzug nur auf dem Beet mit Pause");  // ↳ Dieselbe Folge wie über das Beetfenster.
+        v=Reload(v);  // ↳ Speicherstand nach der Saat.
+        Console.WriteLine($"OK KOHLPAUSE IN DER ZONE · Brokkoli über eine Zone auf zwei Beete gesät, Meldung nennt „Kohlpause auf Beet {a}, dort eine Gütestufe weniger“, "+  // ↳ Meldet das Ergebnis.
+            "Abzug nur auf diesem Beet · Laden");  // ↳ Speicherstand nach der Saat.
+    }  // ↳ Ende von ZoneSow
 }  // ↳ Ende von RotationTests

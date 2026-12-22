@@ -183,9 +183,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Frame(r,Hot(r)?Milk:Edge,10,2);  // ↳ Ruft Frame auf
         MarketBadge=ScreenRect(target);  // ↳ Das Symbol bleibt Teil der einzigen Kartenfläche.
         hits.Add((r,()=>{  // ↳ Ein Klick hat genau ein Ziel, auch mit skalierter Oberfläche.
-            if(MarketBadge.HasPoint(hitPoint)){View.ShelfView(hall.Entrance);return;}  // ↳ Nur die Kamera zum wirklichen Eingang bewegen.
+            if(MarketBadge.HasPoint(hitPoint)){View.ShowShelf(hall.Entrance);return;}  // ↳ Nur die Kamera zum wirklichen Eingang bewegen, in der Ego-Ansicht in Sichtweite nur den Blick (BP-100.09).
             var pos=atlas.HasPoint(hitPoint)?centre+(hitPoint-atlas.GetCenter())*(span/atlas.Size.X):centre;  // ↳ Restliche Karte an der angeklickten Stelle zentrieren.
-            View.Focus(new(pos.X,0,pos.Y),Math.Min(View.Distance,28));  // ↳ Ruft View.Focus auf
+            View.Show(new(pos.X,0,pos.Y),Math.Min(View.Distance,28),.2f);  // ↳ Springt zum Ort, in der Ego-Ansicht dreht sich der Blick zu einem Ort in Sichtweite (BP-100.09).
         },"Minikarte"));  // ↳ Ende von anonyme Funktion
         hints.Add((atlas,"Minikarte",true,"Klick zum Ort. Mausrad zoomt. Der Einkaufswagen zeigt den Fachmarkt."));  // ↳ Ergänzt (atlas,"Minikarte",true,"Klick… in hints
         hints.Add((MarketBadge,"Fachmarkt auf Karte",true,"Fachmarkt zeigen · Keine Fahrt und kein Kauf."));  // ↳ Die Markthalle bleibt von der Ortsansicht unterscheidbar.

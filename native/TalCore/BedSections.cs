@@ -173,6 +173,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var site=main with{At=outer.Style==PlotStyle.Rectangle?outer.Points[0]:outer.Anchor,Form=outer.Style==PlotStyle.Rectangle?null:outer};  // ↳ Initialisiert site mit eine Kopie von main mit angepassten Werten
         S.Sites[S.Sites.IndexOf(main)]=site;  // ↳ Setzt S.Sites[S.Sites.IndexOf(main)] auf site
         t.SquareMetres=outer.Area;t.Soil=soil;t.Pos=new(site.At.X,site.At.Z);  // ↳ Setzt t.SquareMetres auf outer.Area
+        t.CruciferDay=group.Max(b=>F.Find(b.Id)!.CruciferDay);  // ↳ Die Kohlpause bleibt im Boden: Der späteste Räumungstag eines Teils gilt für das ganze Beet (BP-040.04, 040.06).
         foreach(var b in group.Where(b=>b.Id!=main.Id)){  // ↳ Verarbeitet jedes b aus group.Where(b=>b.Id!=main.Id)
             if(S.Water.Quality is {} q&&q.Root.Remove(b.Id,out var salt))q.Root[main.Id]=q.Root.GetValueOrDefault(main.Id)+salt;  // ↳ Überträgt vorhandenes Salz auf das wieder vereinte Beet.
             foreach(var zone in S.Zones.Where(z=>z.Beds.Remove(b.Id))){  // ↳ Verarbeitet jedes zone aus S.Zones.Where(z=>z.Beds.Remove(b.Id))
@@ -182,6 +183,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             RemoveNature(b.Id);F.Tiles.RemoveAll(x=>x.Id==b.Id);S.Sites.Remove(b);  // ↳ Entfernt nur die abgelösten Teilflächen und ihre Standortdaten.
         }  // ↳ Ende von Schleife über group.Where(b=>b.Id!=main.Id…
         climate=null;Rebuild();  // ↳ Setzt climate auf null
-        return Yes("Die Bereiche bilden wieder eine gemeinsame Anbaufläche.");  // ↳ Meldet den Erfolg „Die Bereiche bilden wieder eine gemeinsame Anbaufläche.“
+        return Yes("Die Bereiche bilden wieder eine gemeinsame Anbaufläche."+(Game.PauseLeft(t) is >0 and var left?$" Kohlpause noch {Game.PauseDays(left)}.":""));  // ↳ Meldet den Erfolg, bei laufender Kohlpause mit ihren Resttagen.
     }  // ↳ Ende von JoinBed
 }  // ↳ Ende von Valley

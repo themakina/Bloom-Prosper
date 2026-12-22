@@ -310,6 +310,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Brain.Publish(new(kind,note.Actor,note.Site,F.Day,note.Id));  // ↳ Ruft Brain.Publish auf
     }  // ↳ Ende von RecordOutcome
     void NewDayInMind(){  // ↳ Definiert die Aktion NewDayInMind
+        DirectorMorning();  // ↳ Die Spielleitung trägt ihre Wahl von gestern ein, bevor der Dorfrat plant (BP-088.03).
         VillageMorning();  // ↳ Dorfkalender und Gästetag laufen auch ohne Bloom Intelligence (BP-088).
         OpenRivals();  // ↳ Mit der Börse kommen die drei Nachbarhöfe beim ersten Morgen an den Markt (BP-086.02).
         if(S.Intelligence==null){MarketMorning();return;}  // ↳ Ohne Bloom Intelligence und ohne Nachbarhöfe läuft am Morgen nur die Börse im Tal (BP-066.11).

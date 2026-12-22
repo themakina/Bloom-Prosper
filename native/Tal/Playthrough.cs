@@ -178,6 +178,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-austrieb")){foreach(var frame in LeafoutChecks())yield return frame;yield break;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln (BP-103.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-fallobst")){foreach(var frame in WindfallChecks())yield return frame;yield break;}  // ↳ Fallobst auflesen und sichten einzeln (BP-034.13).
         if(OS.GetCmdlineUserArgs().Contains("--tal-egohaende")){foreach(var frame in EgoBodyChecks())yield return frame;yield break;}  // ↳ Prüft nur Hände und Werkzeug im Bild der Ego-Ansicht (BP-100.05).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egogleiten")){foreach(var frame in EgoSlideChecks())yield return frame;yield break;}  // ↳ Prüft nur das Gleiten an Kanten in der Ego-Ansicht (BP-100.06).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egohalle")){foreach(var frame in EgoHallChecks())yield return frame;yield break;}  // ↳ Prüft nur den Fachmarkt aus der Ego-Ansicht (BP-100.07).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egohof")){foreach(var frame in EgoFarmChecks())yield return frame;yield break;}  // ↳ Prüft nur den Hoftag aus der Ego-Ansicht (BP-100.03, BP-100.04).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egopad")){foreach(var frame in EgoPadChecks())yield return frame;yield break;}  // ↳ Prüft nur das Gamepad in der Ego-Ansicht (BP-100.08).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-egozeigen")){foreach(var frame in EgoShowChecks())yield return frame;yield break;}  // ↳ Prüft nur das Zeigen in der Ego-Ansicht (BP-100.09).
         if(OS.GetCmdlineUserArgs().Contains("--tal-egomaus")){foreach(var frame in EgoLookChecks())yield return frame;yield break;}  // ↳ Prüft nur den Mausblick der Ego-Ansicht (BP-100.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-ego")){foreach(var frame in EgoChecks())yield return frame;yield break;}  // ↳ Prüft nur die Ego-Ansicht (BP-100.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
@@ -186,6 +191,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-gewaechshaus")){foreach(var frame in GlassChecks())yield return frame;yield break;}  // ↳ Prüft nur Lüftung und Schattierung im Gewächshaus.
         if(OS.GetCmdlineUserArgs().Contains("--tal-laubrahmen")){foreach(var frame in FoliageFrameChecks())yield return frame;yield break;}  // ↳ Prüft nur den Laubrahmen an den oberen Bildecken.
         if(OS.GetCmdlineUserArgs().Contains("--tal-boerse")){foreach(var frame in MarketChecks())yield return frame;yield break;}  // ↳ Prüft nur die Börse im Tal (BP-066.11).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-weltmarkt")){foreach(var frame in WorldMarketChecks())yield return frame;yield break;}  // ↳ Prüft nur das Weltmarkt-Modul im Fenster der Börse (BP-066.12).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-spielleitung")){foreach(var frame in DirectorChecks())yield return frame;yield break;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-konkurrenz")){foreach(var frame in RivalChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Nachbarhöfe am Markt (BP-086.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-freunde")){foreach(var frame in FriendChecks())yield return frame;yield break;}  // ↳ Prüft nur die Freundschaften im Dorf (BP-058.01).
         if(OS.GetCmdlineUserArgs().Contains("--tal-regenschatten")){foreach(var frame in RainChecks())yield return frame;yield break;}  // ↳ Prüft nur Dachmaße, Regenmesser und Regen am Ort im Hofatlas (BP-103.14).
@@ -422,6 +429,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in SoilChecks())yield return frame;  // ↳ Prüft die Bodentemperatur in Saattiefe nach der Wetterstation.
         foreach(var frame in GlassChecks())yield return frame;  // ↳ Prüft Lüftung und Schattierung im Gewächshaus nach der Wetterstation.
         foreach(var frame in MarketChecks())yield return frame;  // ↳ Prüft die Börse im Tal nach dem Talboten der Wetterstation.
+        foreach(var frame in WorldMarketChecks())yield return frame;  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börse, in deren Fenster es liegt.
+        foreach(var frame in DirectorChecks())yield return frame;  // ↳ Prüft die KI-Spielleitung im Dorfkalender nach der Börse (BP-088.03).
         foreach(var frame in RivalChecks())yield return frame;  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, aus der ihr Verweis führt.
         foreach(var frame in FriendChecks())yield return frame;  // ↳ Prüft Plaudern, Geschenke und Briefe aus dem Dorf (BP-058.01, 058.15 bis 058.17).
         foreach(var frame in RainChecks())yield return frame;  // ↳ Prüft Dachmaße, Regenmesser und Regen am Ort nach der Bodentemperatur (BP-103.14).
@@ -451,6 +460,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in EgoChecks())yield return frame;  // ↳ Ego-Ansicht der Hofperson (BP-100.03).
         foreach(int frame in EgoLookChecks())yield return frame;  // ↳ Mausblick mit Fadenkreuz in der Ego-Ansicht (BP-100.04).
         foreach(int frame in EgoBodyChecks())yield return frame;  // ↳ Hände und Werkzeug im Bild der Ego-Ansicht (BP-100.05).
+        foreach(int frame in EgoSlideChecks())yield return frame;  // ↳ Gleiten an Kanten in der Ego-Ansicht (BP-100.06).
+        foreach(int frame in EgoHallChecks())yield return frame;  // ↳ Fachmarkt aus der Ego-Ansicht (BP-100.07).
+        foreach(int frame in EgoFarmChecks())yield return frame;  // ↳ Hoftag vom Beet bis zum Verkauf aus der Ego-Ansicht (BP-100.03, BP-100.04).
+        foreach(int frame in EgoPadChecks())yield return frame;  // ↳ Gamepad in der Ego-Ansicht (BP-100.08).
+        foreach(int frame in EgoShowChecks())yield return frame;  // ↳ Zeigen in der Ego-Ansicht (BP-100.09).
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
         foreach(int frame in GraphicsChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GraphicsChecks()

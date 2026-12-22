@@ -79,6 +79,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     (Vector3 point,float distance,float pitch,float yaw)? beforeWork;  // ↳ Legt beforeWork vom Typ (Vector3 point,float distance,float pitch… an
     internal bool InCloseUp=>beforeWork!=null&&Follow;  // ↳ InCloseUp liefert beforeWork!=null&&Follow
     internal void CloseUp(Agent a){  // ↳ Definiert die Aktion CloseUp
+        if(Ego)LeaveEgo();  // ↳ Die Nahansicht ist ein Blick von außen, auch auf die eigene Figur, und beendet die Ego-Ansicht (BP-100.07).
         var previous=beforeWork??(Target,Distance,Pitch,Yaw);  // ↳ Initialisiert previous mit beforeWork oder ersatzweise (Target,Distance…
         Track(a);beforeWork=previous;  // ↳ Ruft Track mit a auf
         // A single deliberate cut-in. Keep the chosen side through subsequent turns.
