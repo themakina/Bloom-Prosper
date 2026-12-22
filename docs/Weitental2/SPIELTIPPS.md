@@ -903,7 +903,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 > - **Talwald am Hang** · 12 Minuten Weg je Richtung und 30 Minuten Sammeln, ohne Kosten. **Losgehen · Talwald** startet den Streifzug.
 > - **Talbach am Auensee** · 8 Minuten Weg je Richtung und 40 Minuten Angeln. Du brauchst eine eigene Angel, die du wie beim [Angeln am Dorfsee](#angeln-und-fische-züchten) kaufst. **Losgehen · Talbach · 4,50 €** startet den Gang, die Tageskarte bezahlst du erst am Wasser. Sie erlaubt drei Fische am Tag.
 >
-> Deine Figur geht zum Wanderweg und verschwindet im Umland. Das Fenster nennt, wann sie zurück ist. Danach trägt sie die Funde ins Lager. Was es gibt, hängt von der Jahreszeit ab:
+> Deine Figur geht zum Wanderweg und verschwindet im Umland. Das Fenster nennt, wann sie zurück ist. Danach trägt sie die Funde ins Lager. Bis dahin nimmt sie keine anderen Aufträge an, wie beim Angeln am Dorfsee. Das Spiel meldet dann „Erst den aktuellen Besuch abschließen.“ Was es gibt, hängt von der Jahreszeit ab:
 >
 > | Jahreszeit | Talwald | Talbach |
 > | --- | --- | --- |

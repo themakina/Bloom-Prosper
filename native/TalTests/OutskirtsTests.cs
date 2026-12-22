@@ -4,8 +4,8 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 // BP-093.01 · Streifzug ins Umland. Geprüft werden der Katalog der sechs Waren mit Käufern, Frist und Jahreszeiten, der
 // Wanderweg am Südrand, ein Gang in den Talwald mit Speichern mitten im Streifzug und festen Funden, der zweite Gang am
 // selben Tag, der Talbach mit Angel und Tageskarte über das Haushaltsbuch, die Waren aller vier Jahreszeiten samt
-// Schonzeit der Forelle, Vorrat je Jahreszeit, volles Lager, Dämmerung, laufende Arbeit, ältere Spielstände ohne Umland
-// und falsche Speicherteile. Alle Höfe entstehen aus Seed 263.
+// Schonzeit der Forelle, Vorrat je Jahreszeit, volles Lager, Dämmerung, laufende Arbeit, abgewiesene Aufträge während des
+// Streifzugs, ältere Spielstände ohne Umland und falsche Speicherteile. Alle Höfe entstehen aus Seed 263.
 public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
 {  // ↳ Beginn von OutskirtsTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Umland · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -19,16 +19,36 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         for(int i=0;i<200&&v.F.Season!=season;i++)Check(v.Finish().Ok,"Tagesabschluss");  // ↳ Schlafen bis zum nächsten Morgen.
         Check(v.F.Season==season,$"Jahreszeit {season} erreicht");  // ↳ Die Probe braucht die Jahreszeit.
     }  // ↳ Ende von Season
+    static int refused;  // ↳ Abgewiesene Aufträge während der Streifzüge dieser Probe.
+    // Während des Streifzugs nimmt die Hofperson keinen weiteren Auftrag an, wie beim Angeln am Teich. Jeder Versuch läuft
+    // auf einer eigenen Kopie: Gehen, Ego-Schritt, Hacken, Brunnen, Gießfläche und jeder Handgriff des Weltmenüs an je
+    // einem Ort jeder Art. Danach ist der Streifzug weiter der einzige Auftrag und der Stand bleibt speicherbar.
+    static void Alone(Valley v,string when){  // ↳ when nennt den Abschnitt des Gangs in der Fehlermeldung.
+        var bytes=ValleyStore.Encode(v);var door=v.Home.Door;  // ↳ Ein gemeinsamer Ausgangsstand für alle Kopien.
+        var tries=new List<(string Name,Func<Valley,Result> Act)>{  // ↳ Befehle des Spiels wie bei Klick, Ego-Ansicht und Flächenwerkzeug.
+            ("Gehen zur Haustür",c=>c.Order("walk",door)),("Ego-Schritt",c=>c.EgoStep(door.Offset(0,-2))),("Hacken",c=>c.Order("hoe",door.Offset(3,-5))),  // ↳ Laufweg und Beetarbeit.
+            ("Wasser holen",c=>c.Order("fill",c.Well.Door)),("Gießfläche",c=>c.Area("water",door.Offset(0,-4),door.Offset(1,-4)))};  // ↳ Brunnen und Flächenauftrag.
+        foreach(var site in v.S.Sites.GroupBy(x=>x.Kind).Select(g=>g.First()))  // ↳ Je Art ein Ort genügt, die Handgriffe hängen an der Art.
+            foreach(var a in v.ActionsAt(site.Id))tries.Add(($"Handgriff {site.Kind}/{a.Key}",c=>c.Perform(site.Id,a.Key)));  // ↳ Alles, was das Weltmenü anbietet.
+        foreach(var (name,act) in tries){  // ↳ Jeder Versuch für sich.
+            var c=ValleyStore.Decode(bytes);var r=act(c);  // ↳ Frische Kopie, dann der Befehl.
+            Check(!r.Ok&&c.Player.Jobs.Count==1&&c.Player.Jobs[0].Tool==Outskirts.Tool,$"{when} · {name} angenommen · {r.Message}");  // ↳ Abgewiesen, der Streifzug bleibt allein.
+            try{ValleyStore.Decode(ValleyStore.Encode(c));}catch(InvalidDataException e){Check(false,$"{when} · {name} · {e.Message}");}  // ↳ Der Stand bleibt speicherbar.
+            refused++;  // ↳ Ein abgewiesener Versuch mehr.
+        }  // ↳ Ende der Versuche
+    }  // ↳ Ende von Alone
     // Ein ganzer Gang: Vorschau, Start, Ankunft, Abrechnung, Heimweg. Prüft feste Funde, Geld, Chargen und Zähler.
-    static (Valley V,int Units,decimal Paid) Go(Valley v,string place){  // ↳ Liefert den geladenen Hof, die gefundene Menge und die gezahlte Tageskarte.
+    static (Valley V,int Units,decimal Paid) Go(Valley v,string place,bool alone=false){  // ↳ Liefert den geladenen Hof, die gefundene Menge und die gezahlte Tageskarte. alone prüft abgewiesene Aufträge.
         var quote=v.PreviewForay(place);Check(quote.Ok,$"{place} · {quote.Problem}");  // ↳ Der Gang ist möglich.
         var expected=v.ForayFinds(place);decimal money=v.F.Money;int trips=v.S.Outskirts?.Trips??0;  // ↳ Feste Funde vor dem Start.
         var before=expected.ToDictionary(f=>f.Good.Key,f=>Lots(v,f.Good.Key));  // ↳ Chargen vorher.
         int sum=expected.Sum(f=>f.N);  // ↳ Erwartete Menge.
         Check(sum>=quote.Least&&sum<=quote.Most,$"{place} · Fund {sum} in der Spanne {quote.Least} bis {quote.Most}");  // ↳ Die Vorschau verrät den Wurf nicht und liegt richtig.
         var started=v.Foray(quote);Check(started.Ok,started.Message);  // ↳ Start zum gezeigten Angebot.
+        if(alone){v.Advance(1/Valley.ClockRate);Alone(v,"Auf dem Weg zum Wanderweg");}  // ↳ Schon auf dem Hinweg kein zweiter Auftrag.
         for(int i=0;!v.Roaming;i++){Check(i<40000,"Wanderweg nicht erreicht");v.Advance(.05/Valley.ClockRate);}  // ↳ Weg bis zum Wanderweg.
         v.Advance(5/Valley.ClockRate);Check(v.Roaming&&v.Player.Work>0,"Unterwegs im Umland");  // ↳ Fünf Spielminuten draußen.
+        if(alone)Alone(v,"Unterwegs "+Outskirts.Place(place)!.There);  // ↳ Auch draußen bleibt der Streifzug der einzige Auftrag.
         v=Reload(v);Check(v.Roaming,"Nach dem Laden weiter unterwegs");  // ↳ Speichern mitten im Streifzug.
         Drain(v);  // ↳ Rückkehr und Heimweg.
         foreach(var (g,n,q) in expected)  // ↳ Jede erwartete Ware.
@@ -40,6 +60,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
+        refused=0;  // ↳ Zähler für die Ergebniszeile.
         // Katalog: sechs Waren mit Wochennachfrage, Käufern, Frist und Jahreszeiten. Keine braucht Beet oder Saat.
         foreach(var g in Outskirts.Goods){  // ↳ Jede Ware des Umlands.
             var good=Valley.Content.Goods[g.Key];  // ↳ Katalogeintrag.
@@ -62,7 +83,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         Check(v.PreviewForay(Outskirts.Forest)==forest&&v.S.Outskirts==null,"Vorschau ohne Wirkung");  // ↳ Gleiches Angebot, nichts gebucht.
 
         // Talwald: Gang mit Speichern mitten im Streifzug, danach ist der Wald für heute besucht.
-        (v,int herbs,_)=Go(v,Outskirts.Forest);  // ↳ Bärlauch im Frühling.
+        (v,int herbs,_)=Go(v,Outskirts.Forest,alone:true);  // ↳ Bärlauch im Frühling, dabei abgewiesene Aufträge auf dem Weg und im Wald.
         v=Reload(v);  // ↳ Spielstand mit Umland.
         Check(v.S.Outskirts is {Trips:1} book&&book.Taken["baerlauch"]==herbs&&book.Found["baerlauch"]==herbs&&v.F.Collection["baerlauch"]==herbs&&  // ↳ Zähler und Hofchronik.
             v.F.Log.Harvest["baerlauch"]==herbs,"Zähler nach dem Talwald");  // ↳ Tagesbericht.
@@ -73,7 +94,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         var brook=v.PreviewForay(Outskirts.Brook);  // ↳ Angebot am Bach.
         Check(brook.Ok&&brook.Cost==Outskirts.Ticket&&brook.Finds=="Bachforelle, Flussbarsch"&&brook.Most<=Outskirts.DailyFish,$"Talbach im Frühling · {brook.Problem}");  // ↳ Beide Arten.
         decimal ticket=v.F.Log.Expense.GetValueOrDefault(Outskirts.Account);  // ↳ Konto vorher.
-        (v,int fish,decimal paid)=Go(v,Outskirts.Brook);  // ↳ Fang mit Tageskarte.
+        (v,int fish,decimal paid)=Go(v,Outskirts.Brook,alone:true);  // ↳ Fang mit Tageskarte, auch am Bach kein zweiter Auftrag.
         Check(paid==Outskirts.Ticket&&fish<=Outskirts.DailyFish,"Tageskarte und Fanggrenze");  // ↳ Drei Fische höchstens.
         v=Reload(v);  // ↳ Spielstand nach zwei Gängen.
         Check(v.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&v.S.Outskirts!.Trips==2,"Tageskarte im Haushaltsbuch");  // ↳ Laufender Aufwand.
@@ -145,6 +166,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
 
         Console.WriteLine($"OK UMLAND · 6 Waren mit Wochennachfrage, Käufern und eigener Frist · Wanderweg am Südrand {rim.X}/{rim.Z} · Talwald {herbs} × Bärlauch mit Speichern unterwegs, ein Gang je Ort und Tag · "+  // ↳ Meldet das Ergebnis.
             $"Talbach {fish} Fische mit Angel und Tageskarte {Euro.Show(Outskirts.Ticket)} im Haushaltsbuch · {sold} Stück für {Euro.Show(earned)} am Dorfmarkt · {string.Join(", ",names)} in vier Jahreszeiten, Forelle nur Frühling und Sommer · "+  // ↳ Verkauf und Jahreszeiten.
-            $"volles Lager, Dämmerung, laufende Arbeit und erschöpfter Vorrat gesperrt · älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
+            $"volles Lager, Dämmerung, laufende Arbeit und erschöpfter Vorrat gesperrt · {refused} Aufträge während der Streifzüge abgewiesen, Spielstand speicherbar · "+  // ↳ Einzelbesuch wie am Teich.
+            $"älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
     }  // ↳ Ende von Run
 }  // ↳ Ende von OutskirtsTests
