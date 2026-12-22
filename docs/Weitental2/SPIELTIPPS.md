@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Wer ist wann wo im Dorf in Entwicklung](#wer-ist-wann-wo-im-dorf) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -1952,7 +1952,7 @@ Bis zur ersten Prüfung kannst du die Frist beliebig wechseln. Das kostet nichts
 >
 > **Wie treffe ich jemanden?** · Plaudern und Schenken gehen nur, wenn ihr euch begegnet. Draußen darfst du höchstens drei Meter entfernt stehen. Ist die Person zu Hause, gehst du an ihre Haustür, solange dort Licht brennt. **Hingehen** schickt deine Figur dorthin, wo die Person bei deiner Ankunft sein wird. Ist sie bis dahin schon schlafen gegangen oder hat deine Figur noch eine andere Arbeit vor, bleibt **Hingehen** gesperrt und nennt dir beim Zeigen den Grund. Bist du angekommen, öffnet sich das Fenster wieder bei der Person.
 >
-> **Plaudern** · Mit jeder Person kannst du einmal am Tag plaudern. Jedes Gespräch bringt 12 Punkte. Auf einem [Jahreszeitenfest](#was-ist-im-dorf-los) zählt es doppelt, solange die Person mitfeiert. Die Person erzählt vom Wetter, von der nächsten Dorfschau, von deinen Beeten, von ihren Einkäufen bei dir oder von dem, worauf sie sich in dieser Jahreszeit freut. Das ist oft ein guter Hinweis auf ein Lieblingsgeschenk. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) wählt bei **Bloom Social** mit **Entscheidung** und **Auftrag nach Zustimmung** das Modell eine der passenden Zeilen. **Nicht warten** nimmt sofort die übliche Zeile. Die Punkte bleiben dieselben.
+> **Plaudern** · Mit jeder Person kannst du einmal am Tag plaudern. Jedes Gespräch bringt 12 Punkte. Auf einem [Jahreszeitenfest](#was-ist-im-dorf-los) zählt es doppelt, solange die Person mitfeiert. Die Person erzählt vom Wetter, von der nächsten Dorfschau, von deinen Beeten, von ihren Einkäufen bei dir, auf einem neuen Hof von [ihrem heutigen Tag](#wer-ist-wann-wo-im-dorf) oder von dem, worauf sie sich in dieser Jahreszeit freut. Das ist oft ein guter Hinweis auf ein Lieblingsgeschenk. Mit einem [lokalen Sprachmodell](#lokales-sprachmodell-einrichten) wählt bei **Bloom Social** mit **Entscheidung** und **Auftrag nach Zustimmung** das Modell eine der passenden Zeilen. **Nicht warten** nimmt sofort die übliche Zeile. Die Punkte bleiben dieselben.
 >
 > **Schenken** · Unten im Fenster wählst du mit **‹** und **›** ein eigenes Erzeugnis aus dem Hoflager und dann **Schenken**. Jede Person hat fünf Lieblingsgeschenke. Ein Lieblingsgeschenk bringt 45 Punkte und je Güte 5 mehr. Verwandte Ware bringt 20 Punkte und je Güte 5 mehr, alles andere 10. Was die Person nicht mag, kostet 20 Punkte, ebenso Eingemachtes daraus, es sei denn, ihr Haushalt kauft es an der Haustür gern. Am Geburtstag zählt ein gutes Geschenk dreifach. Je Person geht ein Geschenk am Tag und zwei in sieben Tagen. Das Geburtstagsgeschenk zählt dabei nicht mit. Das Stück zählt in deiner Abrechnung als Eigenverbrauch, deine Kasse bleibt gleich.
 >
@@ -2005,6 +2005,35 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 > **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
 >
 > Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Wer ist wann wo im Dorf?
+
+> **In Entwicklung auf main** · Auf einem neuen Hof mit Dorfplatz hat jede der vier Personen aus dem Dorf ihren eigenen Tag. Wo sie gerade ist und wohin sie danach geht, siehst du an drei Stellen:
+>
+> - Klicke mit **Auswahl** ihr Wohnhaus an. Unten steht unter **Heute** ihr Tagesablauf mit Uhrzeit und Ort, etwa „Heute · 6:12 Marktstand, 12:52 Gasthof, 16:52 Spaziergang“.
+> - In [Freunde im Dorf](#mit-dem-dorf-freundschaft-schließen) steht unter der Begegnung, was die Person **jetzt** macht und wohin sie **dann** geht.
+> - Klickst du die Person selbst an, nennt die Personenkarte nach ihrer Tätigkeit den nächsten Weg.
+>
+> **Was machen die vier an einem Arbeitstag?**
+>
+> | Person | Ihr Tag |
+> | --- | --- |
+> | Leon | Baut früh am Dorfplatz seinen Marktstand auf und steht dort bis etwa halb eins. Danach isst er im Gasthof. |
+> | Hanna | Kauft gegen halb acht an Leons Stand ein, kocht im Gasthof und empfängt mittags und abends Gäste vor der Tür. |
+> | Jonas | Mahlt in der Mühle und bringt am Vormittag mit einem Korb Mehl zum Gasthof, ins Café und an Leons Stand. |
+> | Ida | Kauft vor dem Öffnen an Leons Stand ein und führt ihr Café bis etwa fünf. Bei trockenem Wetter bedient sie vormittags und nachmittags vor der Tür. |
+>
+> **Haben sie auch frei?** · Jede Person hat zwei Ruhetage in der Woche. Dann geht sie zum Markt, zu Ida auf einen Kaffee, spazieren und mittags in den Gasthof. Im Wohnhaus steht dann **Heute Ruhetag**.
+>
+> **Was ändert das Wetter?** · Bei Regen steht Leon nur bis etwa halb elf am Stand, im Winter und bei Schnee von halb acht bis halb zwölf. Ida bedient dann drinnen, Hanna empfängt abends in der Gaststube. Im Winter steht das Mühlrad still. Jonas bringt trotzdem Mehl und schnitzt danach Löffel.
+>
+> **Was gilt an einem Termin?** · Termine aus dem [Dorfkalender](#was-ist-im-dorf-los) gehen vor. Am Markttag bleibt Leons eigener Stand weg, und das Café öffnet erst nach dem Markt. Kommt der Wanderhändler, packt Leon vorher ein, Ida schließt das Café und Jonas bringt sein Mehl vorher. Hast du unter [Tagesplanung](#den-tag-planen) einen Tagesplan für das Dorf übernommen, richtet sich der Tag danach. Das Wohnhaus nennt ihn hinter **Heute**.
+>
+> **Woran merke ich das sonst?** · Wer draußen neben jemandem steht, grüßt ihn, Hanna etwa Leon an seinem Stand. Beim [Plaudern](#mit-dem-dorf-freundschaft-schließen) erzählt die Person manchmal von ihrem heutigen Tag. Der Stand verkauft dir nichts. Mehl und Einkäufe sind nur zu sehen, deine Kasse und dein Lager bleiben unberührt.
+>
+> Die Zeiten verschieben sich von Tag zu Tag um ein paar Minuten. Am Morgen nach dem Schlafen gehen alle um sieben von zu Hause los. Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz behalten den bisherigen gemeinsamen Ablauf.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
