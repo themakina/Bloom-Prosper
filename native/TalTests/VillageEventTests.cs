@@ -32,10 +32,12 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         var (planned,market,guests)=Season();  // ↳ Eine Jahreszeit auf einem neuen Hof.
         int pieces=Stage();  // ↳ Aufbau im Bild auf drei Dorfplänen.
         int moved=Shelter();  // ↳ Markttag weicht dem Regen aus.
+        int walking=Walking();  // ↳ Speichern und Laden, während Haushalte zu ihren Plätzen gehen.
         Console.WriteLine($"OK DORFLEBEN · vier Jahreszeitenfeste am Schautag, Markttag und Wanderhändler mit Gästetag {market} %, Frühlingsfest {guests} %, " +  // ↳ Ergebniszeile für den Prüfstand.
             $"Hofpost am Vortag und am Tag, Talbote, Wege zum Fest mit eigenem Platz je Haushalt, Nachfrage für die Börse, Dorfrat plant {planned} Termine in 4 Wochen, " +  // ↳ Nennt die Planung ohne Spielleitung.
             $"Aufbau mit {pieces} Teilen auf 3 Dorfplänen ohne Wirkung auf den Spielstand, " +  // ↳ Girlanden, Mittelstück, Stände und Planwagen.
             $"Markttag bei Regen einmal um {moved} Tage verlegt mit denselben Waren, Hofpost, Talbote und Händler am Gasthof, " +  // ↳ BP-088.04.
+            $"Speichern auf dem Weg zum Platz vor dem Gasthof ({walking} von 4 Haushalten unterwegs), nach dem Laden dieselben Plätze, " +  // ↳ Gang zum Festplatz, Laden und Weiterspielen.
             $"Probenhof ohne Dorfleben, Laden bytegenau und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
     }  // ↳ Ende von Run
 
@@ -158,6 +160,30 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         Damage(v);  // ↳ Manipulationen am Spielstand.
         return (council.Count,115,guests);  // ↳ Zahlen für die Ergebniszeile.
     }  // ↳ Ende von Season
+
+    // Gang zum Platz am Termin (BP-088.01): Der Hof lässt sich speichern, während Haushalte zu ihren Plätzen abseits der
+    // Gemeindewege gehen. Der geladene Hof vergibt dieselben Plätze, beide Höfe gehen eine Stunde lang gleich weiter.
+    static int Walking()  // ↳ Liefert die Zahl der Haushalte, die beim Speichern zu einem Platz auf dem Rasen unterwegs waren.
+    {  // ↳ Beginn von Walking
+        var v=Valley.NewFarm(1234,"Probe",false);Yes(v.LeadEvents(true));Yes(v.ScheduleEvent("haendler",3));  // ↳ Auf dieser Weltzahl liegen Plätze vor dem Gasthof auf Rasen.
+        Until(v,3);v.F.Weather="cloud";  // ↳ Morgen von Tag 3, trocken, damit niemand in den Gasthof geht.
+        bool Lawn(Cell c)=>!v.S.Sites.Any(s=>s.Owner==1&&s.Kind=="path"&&s.At==c);  // ↳ Zelle ohne Gemeindeweg.
+        int walking=0;  // ↳ Haushalte unterwegs zu einem Platz auf dem Rasen.
+        for(int minute=541;minute<=700&&walking==0;minute++){  // ↳ Minute für Minute ab Beginn des Händlers.
+            v.Advance((minute-v.F.Minutes)/Valley.ClockRate);  // ↳ Zeitsprung in Spielminuten.
+            walking=v.Buyers.Count(a=>a.Jobs is [{Tool:"visit"} j]&&Lawn(j.Goal));  // ↳ Zählt die Gänge zu Plätzen auf dem Rasen.
+        }  // ↳ Ende der Suche
+        Check(walking>0,"kein Gang zu einem Platz auf dem Rasen");  // ↳ Die Probe braucht den Fall, an dem das Speichern früher scheiterte.
+        Valley copy;  // ↳ Geladene Kopie desselben Augenblicks.
+        try{copy=ValleyStore.Decode(ValleyStore.Encode(v));}  // ↳ Speichern prüft auch die Ziele der Haushalte.
+        catch(InvalidDataException e){throw new InvalidOperationException("Dorfleben · Gang zum Platz nicht speicherbar · "+(e.InnerException??e).Message);}  // ↳ Früher „Besuchsziel“.
+        for(int step=0;step<60;step++){v.Advance(1/Valley.ClockRate);copy.Advance(1/Valley.ClockRate);}  // ↳ Beide Höfe eine Spielstunde weiter, Minute für Minute.
+        string Places(Valley w)=>string.Join(" | ",w.Buyers.Select(a=>$"{a.Id} {a.At.X},{a.At.Z}"));  // ↳ Standorte für die Meldung.
+        Check(ValleyStore.Encode(v).AsSpan().SequenceEqual(ValleyStore.Encode(copy)),$"nach dem Laden andere Plätze · {Places(v)} gegen {Places(copy)}");  // ↳ Gleiche Plätze, gleicher Spielstand.
+        var there=v.Buyers.Where(v.AtEvent).ToArray();  // ↳ Haushalte am Planwagen.
+        Check(there.Length>=3&&there.Select(a=>a.At).Distinct().Count()==there.Length,"eigener Platz je Haushalt · "+Places(v));  // ↳ Jeder steht auf seiner eigenen Zelle.
+        return walking;  // ↳ Zahl für die Ergebniszeile.
+    }  // ↳ Ende von Walking
 
     // Spielt bis zur Spielminute minute und zählt die Haushalte, deren Aufenthalt den Grund reason nennt.
     static int Gathered(Valley v,int minute,string reason){  // ↳ Nur am selben Tag.

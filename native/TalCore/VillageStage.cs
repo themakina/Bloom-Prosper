@@ -61,18 +61,15 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
     static bool Lantern(Site s)=>s.Kind is "lantern" or "lamp";  // ↳ Laternen mit Mast.
     static bool Building(Site s)=>s.Solid&&(s.W>1||s.D>1)&&!Tree(s);  // ↳ Gebäude mit Wänden.
 
-    // Zellen, die der Aufbau frei lässt: jede Tür eines Baus samt Nachbarn und alle Plätze, die FestiveOuting den
-    // Haushalten am Ort anbietet, auch wenn ein Haushalt heute einen anderen wählt.
+    // Zellen, die der Aufbau frei lässt: jede Tür eines Baus samt Nachbarn und alle Plätze, die ein Termin den
+    // Haushalten am Ort anbietet (FestiveOffers), auch wenn ein Haushalt heute einen anderen bekommt.
     HashSet<Cell> StageBlocked(Site anchor){  // ↳ Gesperrte Zellen für Stände und Wagen.
         var blocked=new HashSet<Cell>();  // ↳ Gesammelte Zellen.
         foreach(var s in S.Sites.Where(s=>s.Solid&&(s.W>1||s.D>1))){  // ↳ Gebäude mit Tür.
             var d=s.Door;blocked.Add(d);  // ↳ Die Tür selbst.
             blocked.Add(d.Offset(1,0));blocked.Add(d.Offset(-1,0));blocked.Add(d.Offset(0,1));blocked.Add(d.Offset(0,-1));  // ↳ Zugang von allen Seiten.
         }  // ↳ Ende von Schleife über Gebäude
-        for(int i=0;i<4;i++){  // ↳ Die vier Haushalte wie in FestiveOuting.
-            int side=i<2?-1:1;  // ↳ Zwei links, zwei rechts der Tür.
-            foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)})blocked.Add(Outside(anchor,side*along,forward));  // ↳ Jeder angebotene Platz.
-        }  // ↳ Ende von Schleife über Haushalte
+        for(int i=0;i<4;i++)blocked.UnionWith(FestiveOffers(anchor,i));  // ↳ Jeder Platz, den ein Termin den vier Haushalten anbietet.
         return blocked;  // ↳ Freizuhaltende Zellen.
     }  // ↳ Ende von StageBlocked
 
@@ -123,7 +120,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
     IReadOnlyList<EventProp> Wagon(Site anchor,Dictionary<Cell,Site> sites,HashSet<Cell> blocked){  // ↳ Höchstens ein Wagen.
         bool Lawn(Cell c)=>c.Inside&&!blocked.Contains(c)&&!sites.ContainsKey(c)&&Map.Free(c);  // ↳ Freier Rasen.
         var spots=new HashSet<Cell>();  // ↳ Plätze der Haushalte am Gasthof.
-        for(int i=0;i<4;i++)foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)})spots.Add(Outside(anchor,(i<2?-1:1)*along,forward));  // ↳ Wie in StageBlocked.
+        for(int i=0;i<4;i++)spots.UnionWith(FestiveOffers(anchor,i));  // ↳ Dieselben Plätze wie in StageBlocked.
         double Door(double x,double z)=>Square(x-anchor.Door.X-.5)+Square(z-anchor.Door.Z-.5);  // ↳ Quadrat des Abstands zur Tür.
         EventProp? best=null;(int,double,double)? rank=null;  // ↳ Bester Platz bisher und seine Rangfolge.
         for(int forward=0;forward<=5;forward++)for(int along=-8;along<=8;along++){  // ↳ Fenster vor dem Gasthof.

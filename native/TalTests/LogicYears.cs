@@ -404,10 +404,27 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
             run.Note("P2 Sackgasse ohne Saat, Ware und Geld", $"Kasse {v.F.Money} €, billigste Saat {cheapest} €");  // ↳ Ruft run.Note auf
     }  // ↳ Ende von PlayDay
 
-    // Der Dauerlauf über mehrere Spieljahre. extras: Zufallsgriffe je Tag.
-    static (List<string> Notes, string Summary, List<string> Years, Holding Farm, Trial Run) Years(int years, uint seed, int extras = 4)  // ↳ Liefert Befunde, Zusammenfassung, Jahreszeilen, Zähler und den letzten Hof.
+    // Wie ein Hof im Dauerlauf beginnt. Village wie „Neuer Hof“ im Spiel (Valley.NewFarm): Ortsanlage 2 mit Dorfkalender,
+    // Festen, Markttag, Wanderhändler und der Börse der Nachbarhöfe. Guided ebenso, dazu entscheiden die KI-Module
+    // Wirtschaft, Welt und Dorfleben selbst. Older auf dem älteren Dorfplan ohne Dorfleben (Valley.Create), wie ältere
+    // Spielstände und das Zufallsspiel der Logikprüfung.
+    enum Origin { Village, Guided, Older }  // ↳ Neuer Hof, neuer Hof mit KI, älterer Dorfplan.
+    static string Describe(Origin origin) => origin switch  // ↳ Bezeichnung für Jahres- und Ergebniszeilen.
+    {  // ↳ Beginn von Describe
+        Origin.Village => "neuer Hof mit Dorfleben",  // ↳ Wie im Spiel.
+        Origin.Guided => "neuer Hof mit Dorfleben, KI entscheidet selbst",  // ↳ Wirtschaft, Welt und Dorfleben eigenständig.
+        _ => "älterer Dorfplan ohne Dorfleben",  // ↳ Wie Höfe aus älteren Versionen.
+    };  // ↳ Ende von Describe
+
+    // Der Dauerlauf über mehrere Spieljahre. extras: Zufallsgriffe je Tag, origin: Anlage des Hofs.
+    static (List<string> Notes, string Summary, List<string> Years, Holding Farm, Trial Run) Years(int years, uint seed, int extras = 4, Origin origin = Origin.Village)  // ↳ Liefert Befunde, Zusammenfassung, Jahreszeilen, Zähler und den letzten Hof.
     {  // ↳ Beginn von Years
         var run = new Trial(seed, 0) { Day = 1 };  // ↳ Initialisiert run mit ein neues Objekt vom Typ Trial
+        if (origin != Origin.Older) run.V = Valley.NewFarm(seed);  // ↳ Neuer Hof wie im Spiel mit Dorfleben und Börse, sonst bleibt der ältere Dorfplan.
+        if (origin == Origin.Guided)  // ↳ Die KI-Module entscheiden selbst und dürfen anordnen.
+            foreach (string module in new[] { "economy", "world", "dynamics" })  // ↳ Wirtschaft, Welt und Dorfleben.
+                if (run.V.ConfigureMind(module, new(Assistance.Autonomous)) is { Ok: false } refused)  // ↳ Dieselbe Einstellung wie im KI-Fenster.
+                    throw new InvalidOperationException($"Dauerlauf · KI-Modul {module} nicht einstellbar: {refused.Message}");  // ↳ Ohne KI wäre der Lauf kein Beleg.
         run.Opening = run.V.F.Money;  // ↳ Echtes Startgeld.
         var h = new Holding();  // ↳ Initialisiert h mit ein neues Objekt vom Typ Holding
         lastGood = null;  // ↳ Jeder Hof beginnt ohne Sicherung.
@@ -444,7 +461,9 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
         for (int g = 0; g < farms; g++)  // ↳ Wiederholt den Schritt, solange g < farms
         {  // ↳ Beginn von Zählschleife
             uint seed = first + (uint)g * 7919;  // ↳ Dieselbe Folge von Startwerten wie im Zufallsspiel.
-            var (notes, summary, lines, _, _) = Years(years, seed, extras);  // ↳ Spielt einen Hof über alle Jahre.
+            var origin = (Origin)(g % 3);  // ↳ Reihum neuer Hof, neuer Hof mit KI und älterer Dorfplan, ein einzelner Hof beginnt wie im Spiel.
+            var (notes, summary, lines, _, _) = Years(years, seed, extras, origin);  // ↳ Spielt einen Hof über alle Jahre.
+            Console.WriteLine($"HOF {seed} · {Describe(origin)}");  // ↳ Nennt vor den Jahreszeilen, wie der Hof begann.
             foreach (var line in lines) Console.WriteLine("JAHR " + line);  // ↳ Verarbeitet jedes line aus lines
             foreach (var n in notes) Console.WriteLine("BEFUND " + n);  // ↳ Verarbeitet jedes n aus notes
             Console.WriteLine(summary);  // ↳ Gibt summary aus
@@ -456,7 +475,7 @@ static partial class LogicAudit  // ↳ Erweitert die Logikprüfung um den mehrj
     // Kurzform im vollständigen Kernlauf: ein Hof über ein ganzes Spieljahr mit festem Startwert.
     internal static void Yearly()  // ↳ Bricht bei Befunden P0 bis P2 ab und meldet sonst die Kennzahlen.
     {  // ↳ Beginn von Yearly
-        var (notes, summary, _, h, run) = Years(1, 1, 4);  // ↳ Startwert 1 stellt schon im ersten Jahr eine Aushilfe ein; vier Zufallsgriffe je Tag wie im Langlauf.
+        var (notes, summary, _, h, run) = Years(1, 1, 4);  // ↳ Neuer Hof wie im Spiel; Startwert 1 stellt schon im ersten Jahr eine Aushilfe ein; vier Zufallsgriffe je Tag wie im Langlauf.
         var serious = notes.Where(n => !n.StartsWith("P3")).ToList();  // ↳ P3 wird nur gezählt.
         if (serious.Count > 0) throw new InvalidOperationException("Dauerlauf · " + string.Join(" | ", serious) + " · " + summary);  // ↳ Nennt jeden Befund mit dem Stand des Hofs.
         Console.WriteLine($"OK DAUERLAUF · ein wachsender Hof über ein Spieljahr mit {run.Days} Tagesabschlüssen · {h.Harvests} Ernten · {h.Sold} Stück verkauft · {h.Cooked} Ansätze in der Küche · " +  // ↳ Meldet den Umfang des Jahres.

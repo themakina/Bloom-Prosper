@@ -346,7 +346,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 foreach (var j in a.Jobs){  // ↳ Verarbeitet jedes j aus a.Jobs
                     Require(j.Density==0,"Besucherauftrag");  // ↳ Prüft „Besucherauftrag“
                     Require(j.Tool == "meet" || j == new TaskOrder("visit", j.Goal) &&  // ↳ Prüft „Besuchsziel“
-                        (v.GuestGoal(i, j.Goal) || v.S.Sites.Any(x => x.Owner == i && x.Door == j.Goal ||  // ↳ Ergänzt die Argumente von Require
+                        (v.GuestGoal(i, j.Goal) || v.FestiveGoal(i, j.Goal) || v.S.Sites.Any(x => x.Owner == i && x.Door == j.Goal ||  // ↳ Gast im Fachmarkt, Platz am Termin, eigene Tür oder Gemeindeweg.
                             x.Owner == 1 && x.Kind == "path" && x.At == j.Goal)), "Besuchsziel");}  // ↳ Verknüpft die Teilausdrücke mit &&
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung i >= 2
