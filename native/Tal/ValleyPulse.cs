@@ -135,8 +135,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(farms.Any(f=>f.Book!=null||f.Answer!=null||f.Plan is {OwnPrice:true})||farms.Count>0&&V.Policy("world").PricePlans)  // ↳ Auch Festlieferungen haben einen tatsächlichen Erlös.
             LinkButton(370,453,221,42,"Preisversuche",()=>{showFarmPrices=!showFarmPrices;regionalFarm=-1;regionalKey=default;},dark:true);  // ↳ Bei jedem Einstieg die bisherige Übersicht anbieten.
         else showFarmPrices=false;  // ↳ Bei einem Hof ohne Preispläne keine leere Ansicht.
-        if(farms.Count==0||V.Policy("world").Mode!=Assistance.Autonomous&&farms.All(f=>f.Plan==null&&f.Deliveries==0))  // ↳ Ruft Hint auf, falls farms.Count==0||V.Policy("world").Mode!…
-            Hint("Unter Bereiche → Bloom World den Modus Täglich automatisch wählen. Dann wählen drei Nachbarbetriebe ihre Kulturen selbst und liefern an den Regionalmarkt.",181,518,395,Sub,17,24);  // ↳ Ruft Hint auf
+        if(farms.Count==0||V.Policy("world").Mode!=Assistance.Autonomous&&!V.RivalsOn&&farms.All(f=>f.Plan==null&&f.Deliveries==0))  // ↳ Erklärung statt leerer Karten, solange kein Betrieb wirtschaftet. Mit der Börse wirtschaften sie auch ohne Bloom World (BP-086.02).
+            Hint(V.RivalsOn?"Morgen früh säen drei Nachbarhöfe ihre ersten Kulturen und bieten die Ernte am Regionalmarkt an. Mehr im Talboten unter Börse im Tal → Nachbarhöfe.":  // ↳ Gründungstag mit Börse.
+                "Unter Bereiche → Bloom World den Modus Täglich automatisch wählen. Dann wählen drei Nachbarbetriebe ihre Kulturen selbst und liefern an den Regionalmarkt.",181,518,395,Sub,17,24);  // ↳ Ohne Börse bleibt Bloom World der Weg.
         else for(int i=0;i<farms.Count;i++){  // ↳ Führt den Alternativzweig aus
             var farm=farms[i];  // ↳ Initialisiert farm mit farms[i]
             int y=516+i*96;  // ↳ Initialisiert y mit 516+i*96
