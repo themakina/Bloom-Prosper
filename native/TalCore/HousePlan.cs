@@ -44,23 +44,60 @@ public readonly record struct WallSide(WallKey Wall,bool Front)  // ↳ Jede Wan
 
 public enum HouseOpening{None,Door,Window}  // ↳ Eine Öffnung füllt ein ganzes Wandstück von einem Meter.
 
-/// <summary>Ein Belag aus dem Hausbaukatalog mit Preis je Quadratmeter.</summary>
-public sealed record HouseMaterial(string Id,string Name,decimal Price);  // ↳ Böden und Wandbeläge je m², Dächer je m² Grundfläche.
+/// <summary>Ein Farbton innerhalb einer Belagart, als Grundton ohne Licht und Schatten.</summary>
+public sealed record HouseShade(string Id,string Name,int Rgb);  // ↳ Kennung, Anzeigename und Farbwert 0xRRGGBB.
+
+/// <summary>Eine Belagart wie Tapete oder Holzdielen mit einem Preis je Quadratmeter für alle ihre Farbtöne.</summary>
+public sealed record HouseRange(string Id,string Name,decimal Price,HouseShade[] Shades);  // ↳ Der Farbton ändert den Preis nicht.
+
+/// <summary>Ein Belag aus dem Hausbaukatalog: Art und Farbton mit Preis je Quadratmeter.</summary>
+public sealed record HouseMaterial(string Id,string Name,decimal Price,string Range,string Shade,int Rgb);  // ↳ Böden und Wandbeläge je m², Dächer je m² Grundfläche.
 
 /// <summary>Preise und Grenzen des Hausbaus. Abriss kostet nichts und bringt nichts zurück.</summary>
 public static class HouseCatalog  // ↳ Ein Katalog für Vorschau, Abrechnung, Proben und Darstellung.
 {  // ↳ Beginn von HouseCatalog
-    public static readonly HouseMaterial[] Floors=[new("dielen","Holzdielen",5m),new("fliesen","Fliesen",7m),new("estrich","Estrich",3m),new("teppich","Teppich",4m)];  // ↳ Bodenbeläge je m².
-    public static readonly HouseMaterial[] Coverings=[new("kalk","Kalkputz weiß",0m),new("putz","Kratzputz sand",0m),new("ocker","Putz ocker",1.5m),  // ↳ Die beiden Grundputze sind im Wandpreis enthalten.
-        new("creme","Tapete creme",2m),new("salbei","Tapete salbei",2m),new("paneel","Holzpaneel",3.5m),  // ↳ Tapeten und Holz für innen.
-        new("kacheln","Wandfliesen",4m),new("klinker","Klinker",4.5m),new("schalung","Holzschalung",3m)];  // ↳ Fliesen für Küche und Bad, Klinker und Schalung vor allem außen.
-    public static readonly HouseMaterial[] Roofs=[new("ziegel","Tondachziegel",6m),new("schiefer","Schiefer",8m)];  // ↳ Dachdeckung je m² Grundfläche.
-    public const string Floor="dielen",Inner="kalk",Outer="putz",Roof="ziegel";  // ↳ Vorgaben für neue Räume, Innenseiten, Fassade und Dach.
+    // Zwölf Wohnfarben für Farbputz, Tapete und Linoleum. Weitere Arten haben eigene, zum Stoff passende Töne.
+    static readonly HouseShade[] Palette=[new("weiss","Weiß",0xf1ede4),new("creme","Creme",0xf2e5c4),new("sand","Sand",0xe6d6b4),new("ocker","Ocker",0xd6a45e),  // ↳ Helle und warme Töne.
+        new("terrakotta","Terrakotta",0xc98466),new("altrosa","Altrosa",0xdcaea4),new("salbei","Salbei",0xaab79c),new("moos","Moosgrün",0x8c9a6a),  // ↳ Erdige Töne und Grün.
+        new("taubenblau","Taubenblau",0x9db0c0),new("rauchblau","Rauchblau",0x6f8296),new("steingrau","Steingrau",0xaba69d),new("anthrazit","Anthrazit",0x5a5856)];  // ↳ Blau und Grau.
+    static HouseShade[] From(params string[] ids)=>ids.Select(id=>Array.Find(Palette,s=>s.Id==id)!).ToArray();  // ↳ Auswahl aus den Wohnfarben in fester Reihenfolge.
+
+    public static readonly HouseRange[] FloorRanges=[  // ↳ Fünf Bodenarten mit 29 Farbtönen.
+        new("dielen","Holzdielen",5m,[new("eiche","Eiche",0xb48a62),new("hell","Eiche hell",0xd0ae84),new("kiefer","Kiefer",0xd8ad74),new("kirsche","Kirsche",0xa2603f),  // ↳ Holz in Naturtönen.
+            new("nuss","Nussbaum",0x6f4b33),new("weiss","Weiß geölt",0xe6dccb),new("grau","Grau gebeizt",0x9c968c)]),  // ↳ Dunkles, geöltes und gebeiztes Holz.
+        new("fliesen","Fliesen",7m,[new("sandstein","Sandstein",0xd9d2c4),new("weiss","Weiß",0xece9e2),new("terrakotta","Terrakotta",0xc98466),  // ↳ Steinzeug in hellen und warmen Tönen.
+            new("salbei","Salbei",0xaab79c),new("taubenblau","Taubenblau",0x9db0c0),new("schiefer","Schiefergrau",0x777b80)]),  // ↳ Farbige und dunkle Fliesen.
+        new("linoleum","Linoleum",4.5m,From("creme","ocker","terrakotta","salbei","taubenblau","anthrazit")),  // ↳ Glatter Boden in sechs Wohnfarben.
+        new("teppich","Teppich",4m,[new("weinrot","Weinrot",0x7a3a40),new("moos","Moosgrün",0x7b8a5c),new("taubenblau","Taubenblau",0x7f93a6),new("beige","Beige",0xcbb89a),  // ↳ Satte und helle Teppiche.
+            new("grau","Grau",0x9a9792),new("senf","Senf",0xc4a04a),new("altrosa","Altrosa",0xc79a92)]),  // ↳ Weitere Teppichfarben.
+        new("estrich","Estrich",3m,[new("grau","Grau",0xb8b3a9),new("sand","Sand",0xcdbfa3),new("anthrazit","Anthrazit",0x6a6865)])];  // ↳ Günstiger Boden für Werkraum und Keller.
+    public static readonly HouseRange[] CoveringRanges=[  // ↳ Acht Wandarten mit 49 Farbtönen für innen und außen.
+        new("grundputz","Grundputz",0m,[new("kalkweiss","Kalkweiß",0xefeae0),new("sand","Sand",0xe3d7bf)]),  // ↳ Die beiden Grundputze sind im Wandpreis enthalten.
+        new("farbputz","Farbputz",1.5m,Palette),  // ↳ Putz in allen zwölf Wohnfarben.
+        new("tapete","Tapete",2m,Palette),  // ↳ Tapete in allen zwölf Wohnfarben.
+        new("paneel","Holzpaneel",3.5m,[new("natur","Natur",0xa77b52),new("honig","Honig",0xc39a62),new("nuss","Nussbaum",0x6f4b33),new("weiss","Weiß",0xece6da),  // ↳ Holz natur und lackiert.
+            new("salbei","Salbei",0xaab79c),new("taubenblau","Taubenblau",0x9db0c0),new("grau","Grau",0xa19c94)]),  // ↳ Farbig lackierte Paneele.
+        new("kacheln","Wandfliesen",4m,[new("weiss","Weiß",0xe4e2dc),new("creme","Creme",0xefe3c6),new("salbei","Salbei",0xaab79c),  // ↳ Fliesen für Küche und Bad.
+            new("taubenblau","Taubenblau",0x9db0c0),new("ocker","Ocker",0xd6a45e),new("anthrazit","Anthrazit",0x6a6865)]),  // ↳ Farbige und dunkle Wandfliesen.
+        new("klinker","Klinker",4.5m,[new("rot","Rot",0xf4e4d6),new("braun","Braun",0xc8a48c),new("dunkel","Dunkelbraun",0x8e7466)]),  // ↳ Klinker vor allem außen.
+        new("schalung","Holzschalung",3m,[new("natur","Natur",0xf2e6d8),new("schwedenrot","Schwedenrot",0xd0675a),new("taubenblau","Taubenblau",0xa9bccc),  // ↳ Holz außen, natur und gestrichen.
+            new("grau","Grau",0xc9c6c0),new("anthrazit","Anthrazit",0x77736e)]),  // ↳ Helle und dunkle Schalung.
+        new("schiefer","Schieferbehang",7m,[new("blaugrau","Blaugrau",0x5c6670),new("grau","Grau",0x6a6a6a)])];  // ↳ Wetterseite in dunklem Schiefer wie auf dem Dach.
+    public static readonly HouseRange[] RoofRanges=[  // ↳ Drei Dacharten mit sieben Farbtönen.
+        new("ziegel","Tondachziegel",6m,[new("naturrot","Naturrot",0xa9553a),new("braun","Braun",0x7a4a35),new("dunkel","Dunkelbraun",0x4a4746)]),  // ↳ Ziegel in drei Brennfarben.
+        new("schiefer","Schiefer",8m,[new("grau","Grau",0x54585c),new("blaugrau","Blaugrau",0x4f5866)]),  // ↳ Naturschiefer.
+        new("schindel","Holzschindeln",7m,[new("laerche","Lärche",0x8c6a46),new("vergraut","Vergraut",0x6e6a64)])];  // ↳ Holzschindeln frisch und vergraut.
+    static HouseMaterial[] Flat(HouseRange[] ranges)=>ranges.SelectMany(r=>r.Shades.Select(s=>new HouseMaterial(r.Id+"."+s.Id,r.Name+" "+s.Name,r.Price,r.Id,s.Id,s.Rgb))).ToArray();  // ↳ Jede Kombination aus Art und Farbton ist ein Belag mit eigener Kennung.
+    public static readonly HouseMaterial[] Floors=Flat(FloorRanges),Coverings=Flat(CoveringRanges),Roofs=Flat(RoofRanges);  // ↳ Flache Listen für Abrechnung, Spielstand und Darstellung.
+    public const string Floor="dielen.eiche",Inner="grundputz.kalkweiss",Outer="grundputz.sand",Roof="ziegel.naturrot";  // ↳ Vorgaben für neue Räume, Innenseiten, Fassade und Dach.
     public const decimal WallPrice=12m,DoorPrice=28m,WindowPrice=22m;  // ↳ Je Meter Wand mit Grundputz auf beiden Seiten, je Tür und je Fenster.
     public const decimal SideArea=2.6m,DoorArea=1.8m,WindowArea=1m;  // ↳ Fläche einer Wandseite von einem Meter bei 2,60 m Höhe und die Öffnungen darin.
     public const int MaxWalls=640,MaxCells=400,MaxSpan=24;  // ↳ Höchstens 24 × 24 m und 400 m² Wohnfläche.
     public static HouseMaterial? Find(HouseMaterial[] list,string? id)=>Array.Find(list,m=>m.Id==id);  // ↳ Unbekannte Kennungen ergeben null.
     public static string Name(HouseMaterial[] list,string id)=>Find(list,id)?.Name??id;  // ↳ Anzeigename eines Belags.
+    public static int RangeIndex(HouseRange[] ranges,string id)=>Math.Max(0,Array.FindIndex(ranges,r=>id.StartsWith(r.Id+".",StringComparison.Ordinal)));  // ↳ Art eines Belags für die Auswahl, Unbekanntes zeigt die erste Art.
+    public static int ShadeIndex(HouseRange range,string id)=>Math.Max(0,Array.FindIndex(range.Shades,s=>range.Id+"."+s.Id==id));  // ↳ Farbton innerhalb der gewählten Art.
+    public static string Switch(HouseRange range,string id)=>range.Id+"."+(Array.Find(range.Shades,s=>id.EndsWith("."+s.Id,StringComparison.Ordinal))??range.Shades[0]).Id;  // ↳ Beim Wechsel der Art bleibt ein gleichnamiger Farbton erhalten, sonst gilt der erste.
 }  // ↳ Ende von HouseCatalog
 
 /// <summary>Kosten eines Entwurfs gegenüber dem gebauten Stand. Nur Geändertes kostet (BP-021.27).</summary>

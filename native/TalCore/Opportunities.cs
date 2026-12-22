@@ -171,7 +171,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "","Landhaus ansehen",Destination.Inspect,v.Home.Id);  // ↳ Öffnet das eigene Haus.
         yield return new("hausbau",projects,"Eigenheim bauen","Haus nach eigenem Grundriss",  // ↳ Eintrag zum Hausbau (BP-021.25), anders benannt als der Treffer „Hausbau“ der Hofsuche.
             v.OwnHouse is {House:{} home}?$"Dein Eigenheim hat {(home.RoomCount==1?"1 Raum":$"{home.RoomCount} Räume")} auf {home.Cells.Count} m². Beim Umbau kostet nur Neues.":  // ↳ Stand des gebauten Hauses.
-                $"Wände kosten {Euro.Show(HouseCatalog.WallPrice)} je Meter mit Grundputz, Türen {Euro.Show(HouseCatalog.DoorPrice)}, Fenster {Euro.Show(HouseCatalog.WindowPrice)}. Böden, Beläge und Dach kosten je m².",  // ↳ Preise vor dem ersten Bau.
+                $"Wände kosten {Euro.Show(HouseCatalog.WallPrice)} je Meter mit Grundputz, Türen {Euro.Show(HouseCatalog.DoorPrice)}, Fenster {Euro.Show(HouseCatalog.WindowPrice)}. Dazu {HouseCatalog.Floors.Length} Böden, {HouseCatalog.Coverings.Length} Wandbeläge und {HouseCatalog.Roofs.Length} Dächer je m².",  // ↳ Preise und Auswahl vor dem ersten Bau.
             "",v.OwnHouse==null?"Hausbau öffnen":"Eigenheim umbauen",Destination.ShowHouseBuild);  // ↳ Planen ist immer möglich, Sperrgründe nennt der Voranschlag.
         var terrace=v.S.Sites.FirstOrDefault(b=>b.Kind=="terrace"&&b.Owner==0);  // ↳ Bietet auch vor dem ersten Bau einen echten Einstieg.
         yield return new("stuhl",projects,"Stühle und Schirm gestalten","Gartenterrasse",  // ↳ Ein gemeinsamer Einstieg führt zu den Teilen der eigenen Terrasse.

@@ -79,30 +79,45 @@ public static class HouseTests  // ↳ Bündelt die Proben des Hausbaus.
         Check(apart.RoomCount==2&&apart.Problem=="Alle Räume müssen aneinandergrenzen. Baue ein zusammenhängendes Haus.","Getrennte Räume · "+apart.Problem);  // ↳ Ein Eigenheim ist ein Gebäude.
 
         // Beläge je Wandseite: Die Küche bekommt Tapete, der Wohnraum auf der anderen Seite derselben Wand und die Fassade bleiben.
-        var kitchen=house.WithCovering(house.RoomSides(1),"salbei");var plain=new WallKey(4,0,false);  // ↳ Alle Innenseiten der Küche.
-        Check(kitchen.SideAt(new(plain,true))=="salbei"&&kitchen.SideAt(new(plain,false))==HouseCatalog.Inner&&  // ↳ Küchenseite und Wohnraumseite der Trennwand.
-            kitchen.SideAt(new(new(7,1,false),true))==HouseCatalog.Outer&&kitchen.SideAt(new(new(7,1,false),false))=="salbei","Küche getrennt von Wohnraum und Fassade");  // ↳ Außen bleibt Putz.
+        var kitchen=house.WithCovering(house.RoomSides(1),"tapete.salbei");var plain=new WallKey(4,0,false);  // ↳ Alle Innenseiten der Küche.
+        Check(kitchen.SideAt(new(plain,true))=="tapete.salbei"&&kitchen.SideAt(new(plain,false))==HouseCatalog.Inner&&  // ↳ Küchenseite und Wohnraumseite der Trennwand.
+            kitchen.SideAt(new(new(7,1,false),true))==HouseCatalog.Outer&&kitchen.SideAt(new(new(7,1,false),false))=="tapete.salbei","Küche getrennt von Wohnraum und Fassade");  // ↳ Außen bleibt Putz.
         var kb=kitchen.Bill(house);  // ↳ 11 volle Seiten, eine mit Tür, eine mit Fenster.
         Check(kb.CoverArea==28.4m&&kb.CoverCost==56.8m&&kb.Total==56.8m&&kb.Walls+kb.Doors+kb.Windows+kb.FloorArea+kb.RoofArea==0,$"Küchenwände · {kb}");  // ↳ Fläche ohne Öffnungen.
-        var again=kitchen.WithCovering(kitchen.RoomSides(1),"salbei");  // ↳ Dieselbe Auswahl noch einmal.
+        var again=kitchen.WithCovering(kitchen.RoomSides(1),"tapete.salbei");  // ↳ Dieselbe Auswahl noch einmal.
         Check(again.Same(kitchen)&&again.Bill(kitchen).Total==0&&!again.Bill(kitchen).Changes,"Gleiche Auswahl kostet nichts");  // ↳ Keine doppelte Abrechnung.
         Check(house.Sides==null&&house.SideAt(new(plain,true))==HouseCatalog.Inner,"Entwurf vor dem Anstrich unverändert");  // ↳ Rücknahme kann zum alten Entwurf zurück.
-        var facade=house.WithCovering(house.FacadeSides(),"klinker");var fb=facade.Bill(house);  // ↳ Ganze Fassade in Klinker.
+        var bluer=kitchen.WithCovering(kitchen.RoomSides(1),"tapete.taubenblau");  // ↳ Gleiche Art, anderer Farbton.
+        Check(bluer.Bill(kitchen).CoverCost==56.8m&&bluer.Bill(house).CoverCost==56.8m&&bluer.SideAt(new(plain,true))=="tapete.taubenblau","Neuer Farbton wie neuer Belag");  // ↳ Jeder Farbton ist ein eigener Belag.
+
+        // Katalog: jede Art mit einem Preis für alle Farbtöne, eindeutige Kennungen und Namen, Vorgaben aus dem Katalog.
+        HouseRange Wall(string id)=>Array.Find(HouseCatalog.CoveringRanges,r=>r.Id==id)!;  // ↳ Wandart nach Kennung.
+        int ranges=HouseCatalog.FloorRanges.Length+HouseCatalog.CoveringRanges.Length+HouseCatalog.RoofRanges.Length;  // ↳ Zahl der Arten.
+        Check(HouseCatalog.Floors.Length==29&&HouseCatalog.Coverings.Length==49&&HouseCatalog.Roofs.Length==7&&ranges==16,  // ↳ Große Auswahl in Art und Farbton.
+            $"Katalog · {HouseCatalog.Floors.Length} Böden, {HouseCatalog.Coverings.Length} Wandbeläge, {HouseCatalog.Roofs.Length} Dächer in {ranges} Arten");  // ↳ Nennt die tatsächlichen Zahlen.
+        foreach(var list in new[]{HouseCatalog.Floors,HouseCatalog.Coverings,HouseCatalog.Roofs})  // ↳ Je Liste.
+            Check(list.Select(m=>m.Id).Distinct().Count()==list.Length&&list.Select(m=>m.Name).Distinct().Count()==list.Length&&list.All(m=>m.Rgb is >0 and <=0xffffff&&m.Id==m.Range+"."+m.Shade),"Eindeutige Beläge");  // ↳ Kennung, Name und Farbwert je Belag.
+        Check(HouseCatalog.Find(HouseCatalog.Floors,HouseCatalog.Floor)!=null&&HouseCatalog.Find(HouseCatalog.Coverings,HouseCatalog.Inner)!.Price==0&&  // ↳ Vorgaben stehen im Katalog.
+            HouseCatalog.Find(HouseCatalog.Coverings,HouseCatalog.Outer)!.Price==0&&HouseCatalog.Find(HouseCatalog.Roofs,HouseCatalog.Roof)!=null,"Vorgaben im Katalog");  // ↳ Grundputz im Wandpreis.
+        var paper=HouseCatalog.CoveringRanges[HouseCatalog.RangeIndex(HouseCatalog.CoveringRanges,"tapete.salbei")];  // ↳ Art zur Kennung.
+        Check(paper.Id=="tapete"&&paper.Shades[HouseCatalog.ShadeIndex(paper,"tapete.salbei")].Name=="Salbei"&&HouseCatalog.Switch(Wall("farbputz"),"tapete.salbei")=="farbputz.salbei"&&  // ↳ Salbei bleibt Salbei.
+            HouseCatalog.Switch(Wall("klinker"),HouseCatalog.Outer)=="klinker.rot","Wechsel der Art behält den Farbton");  // ↳ Sand gibt es als Klinker nicht, es gilt der erste Ton.
+        var facade=house.WithCovering(house.FacadeSides(),"klinker.rot");var fb=facade.Bill(house);  // ↳ Ganze Fassade in Klinker.
         Check(fb.CoverArea==49.2m&&fb.CoverCost==221.4m&&facade.SideAt(new(plain,true))==HouseCatalog.Inner,$"Klinkerfassade · {fb}");  // ↳ 20 Außenseiten abzüglich Tür und Fenster.
-        var tiled=house.WithFloor(house.RoomCells(1),"fliesen");var tb=tiled.Bill(house);  // ↳ Fliesen in der Küche.
-        Check(tb.FloorArea==9&&tb.FloorCost==63m&&tb.Total==63m&&tiled.FloorAt(new(5,1))=="fliesen"&&tiled.FloorAt(new(1,1))==HouseCatalog.Floor,$"Küchenboden · {tb}");  // ↳ Nur die Küche.
-        Check(tiled.WithFloor([new Cell(20,20)],"fliesen").Same(tiled)&&tiled.WithFloor(house.RoomCells(1),HouseCatalog.Floor).Same(house),"Böden nur in Räumen, Vorgabe ohne Eintrag");  // ↳ Zurück zu Dielen ist wieder das alte Haus.
+        var tiled=house.WithFloor(house.RoomCells(1),"fliesen.sandstein");var tb=tiled.Bill(house);  // ↳ Fliesen in der Küche.
+        Check(tb.FloorArea==9&&tb.FloorCost==63m&&tb.Total==63m&&tiled.FloorAt(new(5,1))=="fliesen.sandstein"&&tiled.FloorAt(new(1,1))==HouseCatalog.Floor,$"Küchenboden · {tb}");  // ↳ Nur die Küche.
+        Check(tiled.WithFloor([new Cell(20,20)],"fliesen.sandstein").Same(tiled)&&tiled.WithFloor(house.RoomCells(1),HouseCatalog.Floor).Same(house),"Böden nur in Räumen, Vorgabe ohne Eintrag");  // ↳ Zurück zu Dielen ist wieder das alte Haus.
         Check(ReferenceEquals(house.WithOpening(new(20,20,true),HouseOpening.Door),house)&&ReferenceEquals(house.WithFloor(house.Cells,"gold"),house),"Ungültige Eingaben ändern nichts");  // ↳ Kein neuer Rücknahmeschritt.
         var swapped=house.WithOpening(new(5,0,true),HouseOpening.Door);var sb=swapped.Bill(house);  // ↳ Fenster gegen Tür tauschen.
         Check(sb.Doors==1&&sb.Windows==0&&sb.Total==HouseCatalog.DoorPrice&&swapped.FrontDoor==house.FrontDoor,$"Fenster gegen Tür · {sb}");  // ↳ Die südliche Tür bleibt Haustür.
         Check(house.WithOpening(new(1,3,true),HouseOpening.None).Problem=="Setze eine Haustür in eine Außenwand.","Ohne Haustür");  // ↳ Nur noch die Innentür.
-        var slate=house.WithRoof("schiefer");var rb=slate.Bill(house);  // ↳ Neue Deckung für das ganze Dach.
-        Check(rb.RoofArea==21&&rb.RoofCost==168m&&rb.Total==168m&&slate.Roof=="schiefer"&&house.WithRoof(HouseCatalog.Roof).Same(house),$"Schieferdach · {rb}");  // ↳ Die Vorgabe wird nicht gespeichert.
+        var slate=house.WithRoof("schiefer.grau");var rb=slate.Bill(house);  // ↳ Neue Deckung für das ganze Dach.
+        Check(rb.RoofArea==21&&rb.RoofCost==168m&&rb.Total==168m&&slate.Roof=="schiefer.grau"&&house.WithRoof(HouseCatalog.Roof).Same(house),$"Schieferdach · {rb}");  // ↳ Die Vorgabe wird nicht gespeichert.
 
         // Speicherform: nur die Eingaben, Räume und Kosten folgen beim Laden daraus.
-        var fancy=kitchen.WithFloor(kitchen.RoomCells(1),"fliesen").WithRoof("schiefer");  // ↳ Mit Tapete, Fliesen und Schiefer.
+        var fancy=kitchen.WithFloor(kitchen.RoomCells(1),"fliesen.sandstein").WithRoof("schiefer.grau");  // ↳ Mit Tapete, Fliesen und Schiefer.
         string json=JsonSerializer.Serialize(fancy,Data.Json);var back=JsonSerializer.Deserialize<HousePlan>(json,Data.Json)!;  // ↳ Schreibweise des Spielstands.
-        Check(back.Same(fancy)&&back.Problem==""&&back.RoomCount==2&&back.FloorAt(new(5,1))=="fliesen"&&back.SideAt(new(plain,true))=="salbei"&&  // ↳ Gleiches Haus nach dem Lesen.
+        Check(back.Same(fancy)&&back.Problem==""&&back.RoomCount==2&&back.FloorAt(new(5,1))=="fliesen.sandstein"&&back.SideAt(new(plain,true))=="tapete.salbei"&&  // ↳ Gleiches Haus nach dem Lesen.
             json.StartsWith("{\"walls\":[",StringComparison.Ordinal)&&!json.Contains("problem",StringComparison.Ordinal)&&!json.Contains("cells",StringComparison.Ordinal),"Speicherform · "+json);  // ↳ Ohne abgeleitete Werte.
         string[] walls=house.Walls;  // ↳ Gültige Wandliste als Grundlage der Gegenproben.
         var spoiled=new (string Name,HousePlan Plan)[]{  // ↳ Je ein Fehler in sonst gültigen Angaben.
@@ -115,7 +130,8 @@ public static class HouseTests  // ↳ Bündelt die Proben des Hausbaus.
         Check(new HousePlan(walls,house.Doors,house.Windows).Same(house)&&new HousePlan(walls,house.Doors,house.Windows).Problem=="","Gültiges Gegenstück");  // ↳ Die Gegenproben prüfen nur die Fehler.
         return $"Räume aus geschlossenen Umrissen, gemeinsame Wand einmal, Raum ohne Tür benannt, Trennwand ohne Kosten abgerissen, Winkelraum mit 18 m², offener Umriss, freistehende Wand, " +  // ↳ Grundrisse.
             $"25 m und 420 m² sowie getrennte Räume abgelehnt · Neubau {Euro.Show(bill.Total)}, Anbau {Euro.Show(wb.Total)}, Küchenwände {Euro.Show(kb.Total)} nur auf der Küchenseite, " +  // ↳ Kosten.
-            $"Klinkerfassade {Euro.Show(fb.Total)}, Küchenfliesen {Euro.Show(tb.Total)}, Schieferdach {Euro.Show(rb.Total)}, gleiche Auswahl 0 € · {spoiled.Length} ungültige Grundrisse abgelehnt";  // ↳ Gegenproben.
+            $"Klinkerfassade {Euro.Show(fb.Total)}, Küchenfliesen {Euro.Show(tb.Total)}, Schieferdach {Euro.Show(rb.Total)}, gleiche Auswahl 0 € · " +  // ↳ Beläge.
+            $"Katalog mit {HouseCatalog.Floors.Length} Böden, {HouseCatalog.Coverings.Length} Wandbelägen und {HouseCatalog.Roofs.Length} Dachdeckungen in {ranges} Arten, Farbton bleibt beim Wechsel der Art · {spoiled.Length} ungültige Grundrisse abgelehnt";  // ↳ Katalog und Gegenproben.
     }  // ↳ Ende von Plans
 
     static string Farm()  // ↳ Bau, Umbau und Abbau auf dem Hof.
@@ -140,7 +156,7 @@ public static class HouseTests  // ↳ Bündelt die Proben des Hausbaus.
             !m.Edge(a.Offset(5,-1),a.Offset(5,0))&&!m.Edge(a.Offset(3,2),a.Offset(4,1)),"Wände, Türen und Fenster im Wegnetz");  // ↳ Das Fenster ist kein Durchgang.
         var road=m.Find(v.Home.Door,a.Offset(5,1));  // ↳ Weg vom Landhaus in die Küche.
         Check(road!=null&&road.Contains(a.Offset(1,2))&&road.Contains(a.Offset(3,1))&&road.Contains(a.Offset(4,1)),"Weg durch Haustür und Innentür");  // ↳ Nur durch die Türen.
-        var walk=v.Order("walk",a.Offset(5,1));var kitchen=plan.WithCovering(plan.RoomSides(1),"salbei");  // ↳ Die Figur geht in die Küche.
+        var walk=v.Order("walk",a.Offset(5,1));var kitchen=plan.WithCovering(plan.RoomSides(1),"tapete.salbei");  // ↳ Die Figur geht in die Küche.
         Check(v.QuoteHome(kitchen).Reason=="Schließe zuerst die laufenden Arbeiten ab.","Umbau während eines Auftrags");  // ↳ Wie bei jedem Bauauftrag.
         Work(v,walk);Check(v.Player.At==a.Offset(5,1),$"Gang in die Küche · {v.Player.At}");  // ↳ Ankunft im gewählten Raum, nicht vor der Tür.
 

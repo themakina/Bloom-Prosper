@@ -16,7 +16,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
     internal HousePlan HouseDraft=HousePlan.Empty;  // ↳ Laufender Entwurf, beim ersten Öffnen das gebaute Haus.
     string houseBase="";  // ↳ Signatur des gebauten Hauses, auf dem der Entwurf beruht.
     readonly List<HousePlan> houseUndo=[],houseRedo=[];  // ↳ Schritte zurück und wieder vor, je höchstens 64.
-    internal string HouseMode="raum",HouseFloor=HouseCatalog.Floor,HouseCover="creme",HouseFacade=HouseCatalog.Outer,HouseRoof=HouseCatalog.Roof;  // ↳ Werkzeug und gewählte Beläge.
+    internal string HouseMode="raum",HouseFloor=HouseCatalog.Floor,HouseCover="tapete.creme",HouseFacade=HouseCatalog.Outer,HouseRoof=HouseCatalog.Roof;  // ↳ Werkzeug und gewählte Beläge.
     internal bool HouseWhole=true,HouseLow;  // ↳ Ganzer Raum oder ganze Fassade statt Einzelfläche, niedrige Wände in der Vorschau.
     internal (int X,int Z)? HouseFrom,HouseCorner;  // ↳ Ecke beim Drücken und Ecke unter dem Zeiger.
     internal Cell? HouseCellFrom,HouseCell;  // ↳ Zelle beim Drücken und Zelle unter dem Zeiger.
@@ -53,7 +53,7 @@ public partial class Main  // ↳ Zustand und Eingaben des Hausbaus.
     }  // ↳ Ende von OpenHouse
     internal void ForgetHouse(){  // ↳ Ein geladener oder neuer Hof beginnt ohne Entwurf, Zug und Voranschlag des vorigen Hofs.
         HouseDraft=HousePlan.Empty;houseBase="";houseUndo.Clear();houseRedo.Clear();houseQuote=null;houseGhost=null;  // ↳ Entwurf und Rücknahme leeren.
-        HouseMode="raum";HouseFloor=HouseCatalog.Floor;HouseCover="creme";HouseFacade=HouseCatalog.Outer;HouseRoof=HouseCatalog.Roof;HouseWhole=true;HouseLow=false;  // ↳ Werkzeug und Beläge wie beim ersten Öffnen.
+        HouseMode="raum";HouseFloor=HouseCatalog.Floor;HouseCover="tapete.creme";HouseFacade=HouseCatalog.Outer;HouseRoof=HouseCatalog.Roof;HouseWhole=true;HouseLow=false;  // ↳ Werkzeug und Beläge wie beim ersten Öffnen.
         HouseFrom=HouseCorner=null;HouseCellFrom=HouseCell=null;HouseAim=null;  // ↳ Kein Ziel aus dem vorigen Hof.
     }  // ↳ Ende von ForgetHouse
     internal void CloseHouse(){HouseFrom=null;HouseCellFrom=null;HouseAim=null;World.ShowHomeDraft(null,HouseView.Full);}  // ↳ Zeigt wieder das gebaute Haus.
@@ -159,9 +159,31 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         "Klicke eine Innenseite an. Gilt für den Raum oder eine Seite.",  // ↳ Wandbelag.
         "Klicke eine Außenseite an. Gilt für die Fassade oder ein Stück.",  // ↳ Fassade.
         "Wähle die Deckung. Sie gilt für das ganze Dach."];  // ↳ Dach.
-    static string Priced(HouseMaterial m)=>m.Price==0?$"{m.Name}   ·   im Wandpreis":$"{m.Name}   ·   {Euro.Show(m.Price)} je m²";  // ↳ Belag mit Preis.
-    static readonly string[] floorNames=HouseCatalog.Floors.Select(Priced).ToArray(),coverNames=HouseCatalog.Coverings.Select(Priced).ToArray(),roofNames=HouseCatalog.Roofs.Select(Priced).ToArray();  // ↳ Auswahllisten mit Preisen.
-    static int Pick(HouseMaterial[] list,string id)=>Math.Max(0,Array.FindIndex(list,m=>m.Id==id));  // ↳ Stelle des gewählten Belags.
+    static string Priced(HouseRange r,string unit)=>r.Price==0?"im Wandpreis":$"{Euro.Show(r.Price)} je {unit}";  // ↳ Preis einer Belagart, gleich für alle Farbtöne.
+    static readonly string[] floorKinds=HouseCatalog.FloorRanges.Select(r=>r.Name).ToArray(),coverKinds=HouseCatalog.CoveringRanges.Select(r=>r.Name).ToArray(),roofKinds=HouseCatalog.RoofRanges.Select(r=>r.Name).ToArray();  // ↳ Namen der Arten für die linke Liste.
+    static readonly Dictionary<int,ImageTexture> chips=[];  // ↳ Ein Farbfeld je Farbton, einmal erzeugt.
+    static ImageTexture Chip(int rgb){  // ↳ Kleines Farbfeld mit dunklem Rand für die Farbtonliste.
+        if(chips.TryGetValue(rgb,out var done))return done;  // ↳ Schon vorhanden.
+        var pic=Image.CreateEmpty(18,18,false,Image.Format.Rgb8);pic.Fill(new Color("3d3a34"));  // ↳ Dunkler Rand.
+        pic.FillRect(new(2,2,14,14),new Color(((uint)rgb<<8)|0xffu));  // ↳ Grundton ohne Licht und Schatten.
+        return chips[rgb]=ImageTexture.CreateFromImage(pic);  // ↳ Für alle Listen wiederverwendet.
+    }  // ↳ Ende von Chip
+    void ShadeChoice(string id,float x,float y,float w,HouseShade[] shades,int current,Action<int> set,string tip){  // ↳ Auswahlliste der Farbtöne mit Farbfeld vor dem Namen.
+        var c=Field(id,new(x,y,w,37),tip,()=>{  // ↳ Wie Choice, aber mit Farbfeldern.
+            var control=new OptionButton{FitToLongestItem=false,ClipText=true};  // ↳ Feste Breite, lange Namen werden gekürzt.
+            control.ItemSelected+=v=>Change(id,(int)v);return control;  // ↳ Meldet die Wahl wie jede Auswahlliste.
+        });  // ↳ Ende der Erzeugung.
+        changes[id]=set;  // ↳ Wirkung der Wahl für diesen Zeichenlauf.
+        if(c.ItemCount!=shades.Length||shades.Where((s,i)=>s.Name!=c.GetItemText(i)||c.GetItemMetadata(i).AsInt32()!=s.Rgb).Any()){  // ↳ Andere Art mit anderen Tönen.
+            c.Clear();for(int i=0;i<shades.Length;i++){c.AddIconItem(Chip(shades[i].Rgb),shades[i].Name);c.SetItemMetadata(i,shades[i].Rgb);}  // ↳ Farbfeld, Name und Farbwert je Eintrag.
+        }  // ↳ Ende des Neuaufbaus.
+        if(c.Selected!=current)c.Select(current);  // ↳ Zeigt den gewählten Farbton.
+    }  // ↳ Ende von ShadeChoice
+    void Materials(string id,string[] kinds,HouseRange[] ranges,string chosen,Action<string> set,string what){  // ↳ Art links, Farbton rechts, beide 171 breit.
+        int k=HouseCatalog.RangeIndex(ranges,chosen);var range=ranges[k];int shade=HouseCatalog.ShadeIndex(range,chosen);  // ↳ Gewählte Art und gewählter Farbton.
+        Choice(id,Left,352,171,kinds,k,i=>set(HouseCatalog.Switch(ranges[i],chosen)),$"{what} wählen. Ein gleichnamiger Farbton bleibt beim Wechsel erhalten.");  // ↳ Wechsel der Art behält den Farbton, wenn es ihn dort gibt.
+        ShadeChoice(id+"ton",Left+176,352,171,range.Shades,shade,i=>set(range.Id+"."+range.Shades[i].Id),$"Farbton für {range.Name} wählen. Alle Farbtöne einer Art kosten gleich viel.");  // ↳ Farbton innerhalb der Art.
+    }  // ↳ Ende von Materials
     static List<(string Label,string Amount)> HouseRows(HouseBill bill){  // ↳ Zeilen der Abrechnung, nur mit Inhalt.
         var rows=new List<(string,string)>();  // ↳ Höchstens sechs Zeilen.
         if(bill.Walls>0)rows.Add(($"Neue Wände   ·   {bill.Walls} m",Euro.Show(bill.WallCost)));  // ↳ Wandmeter mit Grundputz.
@@ -187,17 +209,20 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
             ChoiceButton(Left+(i%3)*118,222+(i/3)*40,111,35,houseCaptions[i],()=>App.SetHouseMode(m),selected:m==mode,size:16,control:houseCaptions[i],advice:houseAdvice[i]);  // ↳ Gewähltes Werkzeug hervorgehoben.
         }  // ↳ Ende der Werkzeuge.
         switch(mode){  // ↳ Belag oder Erklärung des Werkzeugs.
-            case "boden":Choice("hausboden",Left,352,Span,floorNames,Pick(HouseCatalog.Floors,App.HouseFloor),i=>App.HouseFloor=HouseCatalog.Floors[i].Id,"Bodenbelag wählen. Klicke danach in einen Raum.");break;  // ↳ Böden.
-            case "wandbelag":Choice("hauswand",Left,352,Span,coverNames,Pick(HouseCatalog.Coverings,App.HouseCover),i=>App.HouseCover=HouseCatalog.Coverings[i].Id,"Wandbelag wählen. Klicke danach eine Innenseite an.");break;  // ↳ Innenwände.
-            case "fassade":Choice("hausfassade",Left,352,Span,coverNames,Pick(HouseCatalog.Coverings,App.HouseFacade),i=>App.HouseFacade=HouseCatalog.Coverings[i].Id,"Fassade wählen. Klicke danach eine Außenseite an.");break;  // ↳ Außenwände.
-            case "dach":Choice("hausdach",Left,352,Span,roofNames,Pick(HouseCatalog.Roofs,plan.RoofMaterial),i=>App.SetHouseRoof(HouseCatalog.Roofs[i].Id),"Dachdeckung wählen. Sie gilt sofort für den Entwurf.");break;  // ↳ Dach.
+            case "boden":Materials("hausboden",floorKinds,HouseCatalog.FloorRanges,App.HouseFloor,id=>App.HouseFloor=id,"Bodenbelag");break;  // ↳ Böden, danach in einen Raum klicken.
+            case "wandbelag":Materials("hauswand",coverKinds,HouseCatalog.CoveringRanges,App.HouseCover,id=>App.HouseCover=id,"Wandbelag");break;  // ↳ Innenwände, danach eine Innenseite anklicken.
+            case "fassade":Materials("hausfassade",coverKinds,HouseCatalog.CoveringRanges,App.HouseFacade,id=>App.HouseFacade=id,"Fassade");break;  // ↳ Außenwände, danach eine Außenseite anklicken.
+            case "dach":Materials("hausdach",roofKinds,HouseCatalog.RoofRanges,plan.RoofMaterial,App.SetHouseRoof,"Dachdeckung");break;  // ↳ Dach, gilt sofort für den Entwurf.
             default:Hint(houseAdvice[Array.IndexOf(Main.HouseModes,mode)],Left,358,Span,Ink,16,20);break;  // ↳ Erklärung für Wände und Öffnungen.
         }  // ↳ Ende der Belagwahl.
-        if(mode is "boden" or "wandbelag" or "fassade"){  // ↳ Reichweite des Belags.
+        if(mode is "boden" or "wandbelag" or "fassade"){  // ↳ Reichweite und Preis des Belags.
             string whole=mode=="fassade"?"Ganze Fassade":"Ganzer Raum";  // ↳ Beschriftung nach Werkzeug.
-            ChoiceButton(Left,400,171,35,whole,()=>App.HouseWhole=true,selected:App.HouseWhole,size:16,control:whole,advice:mode=="fassade"?"Ein Klick gilt für alle Außenseiten.":"Ein Klick gilt für den ganzen Raum.");  // ↳ Alles Zusammengehörige.
-            ChoiceButton(Left+176,400,171,35,"Einzeln",()=>App.HouseWhole=false,selected:!App.HouseWhole,size:16,control:"Einzeln",advice:mode=="boden"?"Ein Klick gilt für einen Meter, Ziehen für eine Fläche.":"Ein Klick gilt für ein Wandstück.");  // ↳ Nur das angeklickte Stück.
-        }else T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand mit Grundputz","abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",_=>"Preis je m² Grundfläche"},Left,418,Span,16,Fade);  // ↳ Preis des Werkzeugs.
+            ChoiceButton(Left,400,130,35,whole,()=>App.HouseWhole=true,selected:App.HouseWhole,size:16,control:whole,advice:mode=="fassade"?"Ein Klick gilt für alle Außenseiten.":"Ein Klick gilt für den ganzen Raum.");  // ↳ Alles Zusammengehörige.
+            ChoiceButton(Left+135,400,90,35,"Einzeln",()=>App.HouseWhole=false,selected:!App.HouseWhole,size:16,control:"Einzeln",advice:mode=="boden"?"Ein Klick gilt für einen Meter, Ziehen für eine Fläche.":"Ein Klick gilt für ein Wandstück.");  // ↳ Nur das angeklickte Stück.
+            var ranges=mode=="boden"?HouseCatalog.FloorRanges:HouseCatalog.CoveringRanges;string chosen=mode switch{"boden"=>App.HouseFloor,"wandbelag"=>App.HouseCover,_=>App.HouseFacade};  // ↳ Gewählter Belag des Werkzeugs.
+            T(Priced(ranges[HouseCatalog.RangeIndex(ranges,chosen)],"m²"),Left+230,418,117,16,Fade,false,false,true);  // ↳ Preis rechtsbündig neben der Reichweite.
+        }else T(mode switch{"raum" or "wand"=>$"{Euro.Show(HouseCatalog.WallPrice)} je Meter Wand mit Grundputz","abriss"=>"Abriss bringt kein Geld zurück.","tuer"=>$"{Euro.Show(HouseCatalog.DoorPrice)} je Tür","fenster"=>$"{Euro.Show(HouseCatalog.WindowPrice)} je Fenster",  // ↳ Preis des Werkzeugs.
+            _=>Priced(HouseCatalog.RoofRanges[HouseCatalog.RangeIndex(HouseCatalog.RoofRanges,plan.RoofMaterial)],"m² Grundfläche")},Left,418,Span,16,Fade);  // ↳ Beim Dach der Preis der gewählten Deckung.
         Button(Left,446,111,36,"Rückgängig",App.UndoHouse,blocked:App.CanUndoHouse?null:"Noch kein Schritt im Entwurf.",size:16,control:"Rückgängig",advice:"Nimmt den letzten Schritt zurück   ·   Strg + Z");  // ↳ Schritt zurück.
         Button(Left+118,446,111,36,"Wiederholen",App.RedoHouse,blocked:App.CanRedoHouse?null:"Nichts zum Wiederholen.",size:16,control:"Wiederholen",advice:"Stellt den zurückgenommenen Schritt wieder her   ·   Strg + Y");  // ↳ Schritt wieder vor.
         Button(Left+236,446,111,36,App.HouseLow?"Wände hoch":"Wände tief",()=>App.HouseLow=!App.HouseLow,blocked:mode=="dach"?"Beim Dach zeigt die Vorschau das ganze Haus.":null,size:16,control:"Wandhöhe",advice:"Senkt die Wände in der Vorschau, damit du in die Räume siehst.");  // ↳ Niedrige Wände zum Planen.

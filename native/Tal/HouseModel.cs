@@ -35,16 +35,21 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
         return model;  // ↳ Die Weltansicht setzt die Lage.
     }  // ↳ Ende von OwnHome
 
-    // Beläge aus dem Katalog des Kerns. Grundtöne bleiben hell, die Oberflächen liefern die Struktur.
-    static (Coat Coat,Color Colour) Covering(string id)=>id switch{  // ↳ Wandbelag je Kennung.
-        "kalk"=>(Coat.Lime,new("efeae0")),"ocker"=>(Coat.Lime,new("d6a45e")),"creme"=>(Coat.Lime,new("f2e5c4")),"salbei"=>(Coat.Lime,new("aab79c")),  // ↳ Putze und Anstriche.
-        "paneel"=>(Coat.Timber,new("a77b52")),"kacheln"=>(Coat.Flagstone,new("e4e2dc")),"klinker"=>(Coat.Brick,new("f4e4d6")),"schalung"=>(Coat.Siding,new("8b6b52")),  // ↳ Holz, Fliesen, Klinker und Schalung.
-        _=>(Coat.Lime,new("e3d7bf"))  // ↳ Kratzputz sand als Grundputz der Fassade.
-    };  // ↳ Ende von Covering
-    static (Coat Coat,Color Colour) Flooring(string id)=>id switch{  // ↳ Bodenbelag je Kennung.
-        "fliesen"=>(Coat.Flagstone,new("d9d2c4")),"estrich"=>(Coat.Mineral,new("b8b3a9")),"teppich"=>(Coat.Canvas,new("8e5b4b")),  // ↳ Fliesen, Estrich und Teppich.
-        _=>(Coat.Timber,new("b48a62"))  // ↳ Holzdielen als Vorgabe.
-    };  // ↳ Ende von Flooring
+    // Beläge aus dem Katalog des Kerns: Die Art bestimmt die Oberfläche, der Farbton den Grundton.
+    // Grundtöne bleiben hell, die Oberflächen liefern die Struktur.
+    static Color Shade(int rgb)=>new(((uint)rgb<<8)|0xffu);  // ↳ Farbwert 0xRRGGBB als deckende Godot-Farbe.
+    static (Coat Coat,Color Colour) Covering(string id){  // ↳ Wandbelag je Kennung.
+        var m=HouseCatalog.Find(HouseCatalog.Coverings,id)??HouseCatalog.Find(HouseCatalog.Coverings,HouseCatalog.Outer)!;  // ↳ Unbekanntes zeigt den Grundputz.
+        return (m.Range switch{"paneel"=>Coat.Timber,"kacheln"=>Coat.Flagstone,"klinker"=>Coat.Brick,"schalung"=>Coat.Siding,"schiefer"=>Coat.Slate,_=>Coat.Lime},Shade(m.Rgb));  // ↳ Holz, Fliesen, Klinker, Schalung und Schiefer, sonst Putz und Tapete.
+    }  // ↳ Ende von Covering
+    static (Coat Coat,Color Colour) Flooring(string id){  // ↳ Bodenbelag je Kennung.
+        var m=HouseCatalog.Find(HouseCatalog.Floors,id)??HouseCatalog.Find(HouseCatalog.Floors,HouseCatalog.Floor)!;  // ↳ Unbekanntes zeigt die Vorgabe.
+        return (m.Range switch{"fliesen"=>Coat.Flagstone,"estrich"=>Coat.Mineral,"teppich"=>Coat.Canvas,"linoleum"=>Coat.Lime,_=>Coat.Timber},Shade(m.Rgb));  // ↳ Fliesen, Estrich, Teppich und Linoleum, sonst Holzdielen.
+    }  // ↳ Ende von Flooring
+    static (Coat Coat,Color Colour) Roofing(string id){  // ↳ Dachdeckung je Kennung.
+        var m=HouseCatalog.Find(HouseCatalog.Roofs,id)??HouseCatalog.Find(HouseCatalog.Roofs,HouseCatalog.Roof)!;  // ↳ Unbekanntes zeigt die Vorgabe.
+        return (m.Range=="ziegel"?Coat.Tile:Coat.Slate,Shade(m.Rgb));  // ↳ Schiefer und Holzschindeln teilen die Form kleiner Platten, der Farbton macht das Holz.
+    }  // ↳ Ende von Roofing
     static Vector2 Grain(Coat coat,float along,float up)=>coat switch{  // ↳ Laufende Meter statt Stückanfang, damit Fugen über Wandstücke weiterlaufen.
         Coat.Brick=>new(along*.4f,-up*.4f),Coat.Siding=>new(along*.637f,-up*.637f),Coat.Flagstone=>new(along*.313f,-up*.313f),  // ↳ Gleiche Maßstäbe wie an den übrigen Gebäuden.
         Coat.Timber=>new(up*.54f,along*.95f),_=>new(along*.59f,-up*.59f)  // ↳ Holz mit stehender Faser, Putz und Stein gleichmäßig.
@@ -181,7 +186,7 @@ public static partial class Architecture  // ↳ Ergänzt den Modellkatalog um d
             var h=new float[nx+1,nz+1];for(int i=0;i<=nx;i++)for(int j=0;j<=nz;j++)h[i,j]=Crest(Signed(ox+i*step,oz+j*step));  // ↳ Höhe an jedem Rasterpunkt.
             var roofed=new bool[nx,nz];var mid=new float[nx,nz];  // ↳ Gedeckte Felder und Abstand ihrer Mitte.
             for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){mid[i,j]=Signed(ox+(i+.5f)*step,oz+(j+.5f)*step);roofed[i,j]=mid[i,j]>-HomeEave+.01f;}  // ↳ Alles innerhalb des Überstands.
-            bool slate=homePlan.RoofMaterial=="schiefer";var shell=slate?Coat.Slate:Coat.Tile;var colour=slate?new Color("54585c"):new Color("a9553a");  // ↳ Deckung nach Wahl.
+            var (shell,colour)=Roofing(homePlan.RoofMaterial);  // ↳ Deckung und Farbton nach Wahl.
             Vector3 P(int i,int j,float lift=0)=>HomeLocal(ox+i*step,oz+j*step)+Y*(h[i,j]+lift);  // ↳ Rasterpunkt in Modellkoordinaten.
             void Cover(Vector3 a,Vector3 b,Vector3 c){  // ↳ Ein Dreieck der Deckung mit Ziegelreihen entlang der Traufe.
                 var n=(b-a).Cross(c-a);if(n.Y<0)n=-n;n=n.Normalized();  // ↳ Normale nach oben.

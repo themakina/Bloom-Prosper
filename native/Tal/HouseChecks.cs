@@ -71,24 +71,31 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         Hit("Wiederholen");yield return 0;Must(HouseDraft.OpeningAt(pane)==HouseOpening.None,"Wiederholen");  // ↳ Schritt wieder vor.
         KeyPress(Key.Z,true);yield return 0;Must(HouseDraft.OpeningAt(pane)==HouseOpening.Window,"Fenster zurück");  // ↳ Mit Fenster weiter.
 
-        // 4 · Beläge: Fliesen im ganzen Raum, Salbei innen, Klinker außen. Die falsche Seite ändert nichts.
-        Hit("Boden");yield return 0;Choose("hausboden",Array.FindIndex(HouseCatalog.Floors,m=>m.Id=="fliesen"));yield return 0;  // ↳ Fliesen gewählt.
+        // 4 · Beläge in Art und Farbton: taubenblaue Fliesen im ganzen Raum, Tapete in Salbei innen, Klinker außen.
+        // Ein gleichnamiger Farbton bleibt beim Wechsel der Art erhalten. Die falsche Seite ändert nichts.
+        int Kind(HouseRange[] list,string id)=>Array.FindIndex(list,r=>r.Id==id);  // ↳ Stelle einer Art in der linken Liste.
+        int Tone(HouseRange[] list,string id){var r=list[HouseCatalog.RangeIndex(list,id)];return Array.FindIndex(r.Shades,s=>r.Id+"."+s.Id==id);}  // ↳ Stelle eines Farbtons in der rechten Liste.
+        Hit("Boden");yield return 0;Choose("hausboden",Kind(HouseCatalog.FloorRanges,"fliesen"));yield return 0;  // ↳ Fliesen gewählt.
+        Must(HouseFloor=="fliesen.sandstein","Fliesen im ersten Farbton · "+HouseFloor);  // ↳ Eiche gibt es als Fliese nicht.
+        Choose("hausbodenton",Tone(HouseCatalog.FloorRanges,"fliesen.taubenblau"));yield return 0;  // ↳ Farbton Taubenblau.
         Click(At(a.X+2.5f,a.Z+1.5f));yield return 0;  // ↳ Klick in den Raum.
-        Must(HouseDraft.Cells.All(c=>HouseDraft.FloorAt(c)=="fliesen"),"Fliesen im ganzen Raum");  // ↳ Ganzer Raum.
-        Hit("Wandbelag");yield return 0;Choose("hauswand",Array.FindIndex(HouseCatalog.Coverings,m=>m.Id=="salbei"));yield return 0;  // ↳ Salbei gewählt.
+        Must(HouseDraft.Cells.All(c=>HouseDraft.FloorAt(c)=="fliesen.taubenblau"),"Taubenblaue Fliesen im ganzen Raum");  // ↳ Ganzer Raum.
+        Hit("Wandbelag");yield return 0;Choose("hauswandton",Tone(HouseCatalog.CoveringRanges,"tapete.salbei"));yield return 0;  // ↳ Tapete in Salbei.
+        Choose("hauswand",Kind(HouseCatalog.CoveringRanges,"farbputz"));yield return 0;Must(HouseCover=="farbputz.salbei","Salbei bleibt beim Wechsel zu Farbputz · "+HouseCover);  // ↳ Gleichnamiger Farbton.
+        Choose("hauswand",Kind(HouseCatalog.CoveringRanges,"tapete"));yield return 0;Must(HouseCover=="tapete.salbei","Zurück zur Tapete in Salbei · "+HouseCover);  // ↳ Und zurück.
         var inner=At(a.X+2.5f,a.Z+2.8f);var outer=At(a.X+2.5f,a.Z+3.4f);  // ↳ Boden innen und außen neben der Südwand, außen so weit weg, dass der Strahl nicht über die Wandkrone geht.
         string before=HouseDraft.Signature;Click(outer);yield return 0;  // ↳ Wandbelag außen.
         Must(HouseDraft.Signature==before&&Note=="Das ist eine Außenseite. Wähle Fassade.","Wandbelag nicht außen · "+Note);  // ↳ Hinweis statt Belag.
         Click(inner);yield return 0;  // ↳ Innenseite.
-        Must(HouseDraft.RoomSides(0).All(s=>HouseDraft.SideAt(s)=="salbei"),"Salbei an allen Innenseiten");  // ↳ Ganzer Raum.
-        Hit("Fassade");yield return 0;Choose("hausfassade",Array.FindIndex(HouseCatalog.Coverings,m=>m.Id=="klinker"));yield return 0;  // ↳ Klinker gewählt.
+        Must(HouseDraft.RoomSides(0).All(s=>HouseDraft.SideAt(s)=="tapete.salbei"),"Salbei an allen Innenseiten");  // ↳ Ganzer Raum.
+        Hit("Fassade");yield return 0;Choose("hausfassade",Kind(HouseCatalog.CoveringRanges,"klinker"));yield return 0;  // ↳ Klinker gewählt.
         Click(outer);yield return 0;  // ↳ Außenseite.
-        Must(HouseDraft.FacadeSides().All(s=>HouseDraft.SideAt(s)=="klinker"),"Klinker an der ganzen Fassade");  // ↳ Alle Außenseiten.
+        Must(HouseFacade=="klinker.rot"&&HouseDraft.FacadeSides().All(s=>HouseDraft.SideAt(s)=="klinker.rot"),"Klinker an der ganzen Fassade");  // ↳ Alle Außenseiten.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Fenster mit Belagwahl.
 
         // 5 · Dach und Ansichten: Schiefer gilt sofort, das Dach zeigt das ganze Haus, „Wände tief“ senkt die Wände.
-        Hit("Dach");yield return 0;Choose("hausdach",Array.FindIndex(HouseCatalog.Roofs,m=>m.Id=="schiefer"));yield return 0;  // ↳ Schiefer gewählt.
-        Must(HouseDraft.RoofMaterial=="schiefer"&&HouseShownView==HouseView.Full&&Ui.Locked("Wandhöhe"),"Schieferdach und ganze Ansicht");  // ↳ Dach ohne Klick.
+        Hit("Dach");yield return 0;Choose("hausdach",Kind(HouseCatalog.RoofRanges,"schiefer"));yield return 0;  // ↳ Schiefer gewählt.
+        Must(HouseDraft.RoofMaterial=="schiefer.grau"&&HouseShownView==HouseView.Full&&Ui.Locked("Wandhöhe"),"Schieferdach und ganze Ansicht");  // ↳ Dach ohne Klick.
         ShowPlan();Must(World.HomeDraftModel is {} full&&full.GetAabb().End.Y>Architecture.HomeWall+1,"Entwurf mit Dach");  // ↳ Dach über den Wänden.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Fenster beim Dach.
         Aside();yield return 0;Shot("hausentwurf");Overhead(6);yield return 0;  // ↳ Bildprobe des Entwurfs mit Dach, danach wieder von oben.
@@ -146,7 +153,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Hausbau.
         KeyPress(Key.Escape);yield return 0;Open("");yield return 0;  // ↳ Hilfe und Fenster schließen.
 
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK HAUSBAU IM SPIEL · Verweis in der Bauplanung · Raum, Tür und Fenster mit der Maus, Strg + Z und Wiederholen · Fliesen, Salbei und Klinker je für das Ganze, falsche Seite ohne Wirkung · ",  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK HAUSBAU IM SPIEL · Verweis in der Bauplanung · Raum, Tür und Fenster mit der Maus, Strg + Z und Wiederholen · Fliesen in Taubenblau, Tapete in Salbei über Farbputz und zurück, Klinker je für das Ganze, falsche Seite ohne Wirkung · ",  // ↳ Meldet das Ergebnis.
             $"Schieferdach, Entwurf offen, mit Dach und mit tiefen Wänden · gebaut für {Euro.Show(quote.Cost)}, in der Welt getroffen · Küche angebaut für {Euro.Show(change.Cost)} · ",  // ↳ Bau und Umbau.
             $"Entwurf behalten und verworfen, Laden · Hofsuche und F1 · {regions} Bedienflächen ohne Überlagerung");  // ↳ Wege und Flächen.
     }  // ↳ Ende von HouseChecks
