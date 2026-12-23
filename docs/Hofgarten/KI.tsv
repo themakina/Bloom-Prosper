@@ -461,7 +461,7 @@ BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein M
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
-BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Geplant	–
+BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Indirekter Bezug	–
 BP-071.09	Kennzahlen und Kassenprognose in drei Szenarien	finance	Bloom Finance	Kein Modellauftrag	–
 BP-071.10	Steuern auf den Hofgewinn als freiwillige Regel	finance	Bloom Finance	Kein Modellauftrag	–
 BP-062.05	Gebündelte Wege und Fahrten	logistics	Bloom Logistics	Geplant	–
