@@ -400,6 +400,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "Angeln":  // ↳ Behandelt den Wert "Angeln"
                 if(job?.Tool=="fish_catch")HoldCost(account,FeePart,cost);  // ↳ Ruft HoldCost auf, falls job?.Tool=="fish_catch"
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case Outskirts.Account:  // ↳ Tageskarte am Talbach (BP-093.01).
+                if(job?.Tool==Outskirts.Tool)HoldCost(account,FeePart,cost);  // ↳ Wie die Tageskarte am Dorfsee trägt sie der Fang dieses Gangs, ohne Fang bleibt sie Aufwand des Tages.
+                break;  // ↳ Andere Zahlungen auf dieses Konto gibt es nicht.
             case "Teichbesatz" or "Teichfutter":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
                 if(job!=null&&By(job.Id)?.Kind=="pond"){  // ↳ Führt den Zweig aus, wenn job!=null&&By(job.Id)?.Kind=="pond"
                     Tally(CostCentre(job.Id,job.K).Parts,account=="Teichbesatz"?StockPart:FodderPart,cost);  // ↳ Ruft Tally auf
@@ -591,6 +594,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if(heldCost.Count>0)SettleHeld(LotCost(fresh[0]));  // ↳ Ruft SettleHeld mit LotCost(fresh[0]) auf, falls heldCost.Count>0
                 }  // ↳ Ende von Bedingung fresh.Length>0
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case Outskirts.Tool:  // ↳ Streifzug (BP-093.01): Bis zum 23.12. blieb die Tageskarte des Talbachs Aufwand des Tages, die Fische gingen ohne Kosten ins Lager.
+                if(heldCost.Count>0&&fresh.Length>0){var fee=new CostPool();SettleHeld(fee);SpreadCost(fee,fresh);}  // ↳ Die Karte verteilt sich nach Stück auf Forelle und Barsch des Gangs. Wald und Hang kosten nichts.
+                break;  // ↳ Ohne Fang gibt ReleaseHeld die Karte als Aufwand des Tages frei.
             case "fish_give":  // ↳ Behandelt den Wert "fish_give"
                 if(result.Ok)ScrapCentre(j.Id);  // ↳ Ruft ScrapCentre mit j.Id auf, falls result.Ok
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife

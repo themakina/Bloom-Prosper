@@ -110,7 +110,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         int tree=v.S.Trees.Single().Id;  // ↳ Merkt sich die Identität des Baums über das Laden hinaus.
         Accept(v.Order("prune",v.By(tree)!.At));Drain(v);v=Reload(v);  // ↳ Schneidet die Krone am echten Arbeitsort und lädt den Hof erneut.
         Check(v.SincePruning(tree)==0&&!v.Order("prune",v.By(tree)!.At).Ok,"Schnittpause trotz Baumsäge");  // ↳ Die Säge verkürzt nur die Arbeit und lässt die Erholung unberührt.
-        Check(!v.Checkout(v.QuoteBasket([new("werk.brause",1)])).Ok&&!v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])).Ok,"Doppelkauf");  // ↳ Prüft beide Kaufsperren nach der Nachlieferung.
+        Check(!v.Checkout(v.QuoteBasket([new("werk.brause",1)])).Ok&&!v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])).Ok&&  // ↳ Prüft beide Kaufsperren nach der Nachlieferung.
+              v.QuoteBasket([new("werk.brause",1)]).Block==$"{Valley.RangeGoods["werk.brause"].Name} · schon im Einsatz.","Doppelkauf");  // ↳ Grund ohne Verb, der auch zu Werkzeugnamen in der Mehrzahl wie Saatgutsiebe passt.
         Check(v.ToolWear("werk.brause")==1&&v.ToolWear("werk.baumsaege")==1,"Nur je eine erfolgreiche Arbeit");  // ↳ Die Wartefrist und der Kauf verschleißen die Säge nicht.
         Console.WriteLine("OK GARTENGERÄTE · 24,25 € · Gießbrause +16 % bei einem Liter, Baumsäge +24 %, Schnittpause, Laden und Doppelkauf");  // ↳ Belegt die geprüften Wirkungen im Kernprotokoll.
     }  // ↳ Ende der Werkzeugprobe.
@@ -1524,7 +1525,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.Returnables().Count==0&&!v.Returning&&v.RefundFor("pea",1)==0&&v.OpenReturn("pea")==0&&!v.ReturnNews().Any()&&  // ↳ Prüft „ohne Beleg keine Rückgabe“
               v.QuoteReturn([new("pea",1)]).Block==$"{Name("pea")} · kein Beleg aus den letzten 3 Tagen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.QuoteReturn([]).Block=="Wähle Ware und Menge für die Rückgabe."&&v.QuoteReturn([new("pea",0)]).Block=="Wähle Ware und Menge für die Rückgabe."&&  // ↳ Verknüpft die Teilausdrücke mit ==
-              v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} ist vom Umtausch ausgeschlossen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} · vom Umtausch ausgeschlossen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
               !v.StartReturn(v.QuoteReturn([new("pea",1)])).Ok&&!v.StartReturn(null!).Ok&&v.S.Retail==null,"ohne Beleg keine Rückgabe");  // ↳ Ergänzt die Argumente von Check
         int seeds=v.F.Seeds["pea"],compost=v.F.Items["compost"];  // ↳ Legt seeds, compost vom Typ int an
         decimal money=v.F.Money,peaPrice=v.ShelfPrice("pea",10),compostPrice=v.ShelfPrice("compost",4),toolPrice=v.ShelfPrice(tool,1);  // ↳ Legt money, peaPrice, compostPrice, toolPrice vom Typ decimal an
@@ -1596,7 +1597,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Invalid(v,x=>x.F.Log.Income[Valley.ReturnAccount]+=.01m);  // ↳ Ruft Invalid auf
         Invalid(v,x=>x.S.Retail!.Shelves["pea"].Sold=6);  // ↳ Ruft Invalid auf
         // Sieben verbliebene Packungen behalten ihre Frist. Die Werkzeuge bleiben auf dem Hof.
-        Check(v.Returnables().Single()==new ReturnRow("pea",7,7,day+3,v.ListPrice("pea",7))&&v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} ist vom Umtausch ausgeschlossen.","Rest bleibt rückgabefähig");  // ↳ Prüft „Rest bleibt rückgabefähig“
+        Check(v.Returnables().Single()==new ReturnRow("pea",7,7,day+3,v.ListPrice("pea",7))&&v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} · vom Umtausch ausgeschlossen.","Rest bleibt rückgabefähig");  // ↳ Prüft „Rest bleibt rückgabefähig“
         // Eigene Saat und für die Aussaat reservierte Portionen bleiben. Nur freie Handelssaat geht zurück.
         int free=v.FreeOf("pea",0);  // ↳ Initialisiert free mit v.FreeOf("pea",0)
         v.F.Seeds["pea"]-=free-2;  // ↳ Zieht free-2 von v.F.Seeds["pea"] ab
