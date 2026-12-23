@@ -294,8 +294,21 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
     }}  // ↳ Ende von DailyStall
 
     // Gesprächszeile über den heutigen Tag, nur mit Dorfplatz. Sie ersetzt dort die Zeile über das Treffen am Gasthof. An
-    // Termintagen nennt sie zuerst den Termin, so haben auch Markttag und Wanderhändler eine eigene Zeile.
+    // Termintagen und an jedem zweiten Tag nennt die Person ihren Plan. An den übrigen Tagen sagt sie einen eigenen Satz über
+    // ihre Arbeit, ihren Wintertag oder ihren Ruhetag aus Freundschaft.psv (BP-058.15), solange ihr Tag wie gewohnt läuft.
+    // Die Sätze zur Arbeit kommen der Reihe nach, einer je zweiten Tag, die zum Ruhetag Woche für Woche. Von den zwei Ruhetagen
+    // einer Woche hat genau einer einen eigenen Satz. Bis zum 23.12. sagte jede Person an jedem Arbeitstag denselben Satz.
     string? DayTalk(int id){  // ↳ Höchstens 160 Zeichen, sonst entfällt sie in ChatLines.
+        if(EventToday!=null||(F.Day+id)%2==0)return PlanTalk(id);  // ↳ Termin oder Plantag: Uhrzeit und Weg wie bisher.
+        var plan=TodayPlan(id);bool off=OffDuty(id);  // ↳ Heutiger Plan und Ruhetag.
+        bool usual=id switch{_ when off=>plan.Any(s=>s.What=="Mittag am Gasthof"),  // ↳ Am Ruhetag geht die Person mittags in den Gasthof,
+            2=>plan.Any(s=>s.What=="Mittagstisch am Gasthof"),3=>plan.Any(s=>s.What=="Bringt Mehl zum Gasthof"),  // ↳ Hanna bedient mittags, Jonas bringt Mehl,
+            4=>plan.Any(s=>s.What=="Im Café"),_=>plan.Any(s=>s.What=="Am Marktstand")};  // ↳ Ida arbeitet im Café, Leon steht am Stand.
+        if(!usual)return PlanTalk(id);  // ↳ Ein ungewohnter Tag behält den Plan, etwa Leon ohne Feld für den Stand oder alle mit Kurze Wege.
+        return Voice(id,off?"neighbour|rest":F.Season==3?"neighbour|winter":"neighbour|work",turn:off?(F.Day+id)/7:(F.Day+id)/2);  // ↳ Eigener Satz, die Reihe rückt je Woche oder je zweiten Tag eins weiter.
+    }  // ↳ Ende von DayTalk
+    // Der Plan des Tages in einem Satz: Termin, Arbeitszeit, Mehlrunde, Café oder Ruhetag mit den Namen im Spielstand.
+    internal string? PlanTalk(int id){  // ↳ Für DayTalk und die Probe des Tagesablaufs.
         var plan=TodayPlan(id);bool off=OffDuty(id);  // ↳ Heutiger Plan und Ruhetag.
         string? To(string what)=>plan.FirstOrDefault(s=>s.What==what) is {What.Length:>0} s?Hm(s.To):null;  // ↳ Ende eines Abschnitts.
         bool Has(string what)=>plan.Any(s=>s.What==what);  // ↳ Kommt der Abschnitt vor?
@@ -327,5 +340,5 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
                 :To("Am Marktstand") is {} close?$"Bis {close} Uhr stehe ich heute am Stand. Danach esse ich bei {Who(2)} im Gasthof."  // ↳ Leon bei der Arbeit.
                 :"Heute stehe ich ohne Stand am Markt.",  // ↳ Ohne passendes Feld am Dorfplatz.
         };  // ↳ Ende der Auswahl
-    }  // ↳ Ende von DayTalk
+    }  // ↳ Ende von PlanTalk
 }  // ↳ Ende von Valley

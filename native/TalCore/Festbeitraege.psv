@@ -1,0 +1,14 @@
+# Mitmachen beim Jahreszeitenfest (BP-088.06). Felder durch | getrennt, Kommentare mit #. Je Jahreszeitenfest genau eine Aufgabe.
+# Fest: Schlüssel des Jahreszeitenfests im Dorfkalender (fruehlingsfest, sommerfest, erntedankfest, lichtermarkt).
+# Art: gabe (Stück aus dem Hoflager als Beitrag zum Fest) oder waage (ein einziges Stück wird gewogen und bleibt beim Fest).
+# Ware: eine Klasse der Dorfschau (wurzel blatt frucht kraut obst tier glas) oder Warenschlüssel mit Leerzeichen getrennt.
+#   Bei waage genau ein Warenschlüssel.
+# Stück: 1 bis 6. Minuten: Arbeit am Festplatz in Spielminuten, 10 bis 60.
+# Freundschaft: Punkte für den ausrufenden Haushalt, dazu fünf je Gütestufe des schwächsten Stücks. Die übrigen drei
+#   Haushalte erhalten die Hälfte der Grundpunkte. Haushalt: 2 Gasthof, 3 Mühle, 4 Café, 5 Wochenmarkt.
+# Name: höchstens 24 Zeichen. Aufruf und Dank: ein Satz ohne · und |, {wer} setzt den heutigen Namen des Haushalts ein.
+# fest|schluessel|Name|Art|Ware|Stück|Minuten|Freundschaft|Haushalt|Aufruf|Dank
+fruehlingsfest|kranz|Kranz für den Maibaum|gabe|kraut|3|30|20|4|{wer} bindet Kränze für den Maibaum und bittet um Kräuter und Blüten vom Hof.|Dein Kranz hängt jetzt am Maibaum.
+sommerfest|obstschale|Obst für die Festtafel|gabe|obst|4|20|20|2|{wer} deckt eine lange Tafel und sucht frisches Obst für die Schalen.|Dein Obst liegt in den Schalen auf der Tafel.
+erntedankfest|kuerbis|Kürbiswiegen|waage|pumpkin|1|20|20|3|{wer} lädt zum Kürbiswiegen ein, der schwerste Kürbis liegt unter der Erntekrone.|Dein Kürbis liegt bei den anderen unter der Erntekrone.
+lichtermarkt|ruebenlichter|Rübenlichter schnitzen|gabe|beet kohlrabi celery parsnip|3|40|20|5|{wer} schnitzt mit den Kindern Rübenlichter und braucht Rüben und Knollen vom Hof.|Deine Rübenlichter leuchten am Lichtermarkt.

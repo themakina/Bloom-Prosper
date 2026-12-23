@@ -41,6 +41,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(item!=null)Ui.Announce(item);  // ↳ Ruft Ui.Announce mit item auf, falls item!=null
         var staff=V.NewStaffWarnings();  // ↳ Initialisiert staff mit V.NewStaffWarnings()
         foreach(var note in staff)Ui.Present(note);  // ↳ Verarbeitet jedes note aus staff
+        if(V.CarterNews is {} cart)Ui.Present(cart);  // ↳ Die Rückkehr des Fuhrmanns kommt einmal als Karte (BP-012.07), Present übergeht schon gezeigte Meldungen.
         if(item!=null)Chime(item.Kind);else if(staff.Count>0)Chime(BulletinKind.Warning);  // ↳ Ruft Chime mit item.Kind auf, falls item!=null
     }  // ↳ Ende von ObserveHof
     internal (Site Table,int Number,string Previous)? GardenMove {get;private set;}  // ↳ Die Vorschau hält genau eine Tischzuordnung, ohne freien Platz oder Geld zu buchen.
@@ -423,6 +424,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(n.Path=="friends")LinkButton(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14,across:true);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
             else if(n.Path==RegionHistory.Path)LinkButton(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14,across:true);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03), ↗ hinüber wie die übrigen Wege.
             else if(Valley.NoticeChain(n.Path) is {} chain)LinkButton(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14,across:true);  // ↳ Meldungen einer Wirkungskette führen zu ihrer Kette.
+            else if(n.Path==Valley.CarterPath)LinkButton(Left+114,y+68,151,27,"Zur Landkarte",()=>{Read();OpenCart(n);},size:14,across:true);  // ↳ Die Rückkehr des Fuhrmanns führt zur Landkarte (BP-012.07).
             else if(n.Path!="")LinkButton(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14,across:true);  // ↳ Übrige Meldungen mit Weg führen zur Möglichkeit.
             LinkButton(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);  // ↳ Verweis zum ganzen Text der Meldung.
             y+=109;  // ↳ Ergänzt y um 109

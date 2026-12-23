@@ -1259,9 +1259,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(b.Kind=="inn"&&V.InnMenu().FirstOrDefault() is {} soup){  // ↳ Nur am Gasthaus öffnet die Küche ihre dauerhaft erweiterte Speisekarte.
             FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Behält den bisherigen Kamerasprung.
             Button(Left+177,552,170,40,"Speisekarte",()=>OpenInnMenu(soup.Line),size:16,control:"Speisekarte",advice:soup.Dish);  // ↳ Das jüngste Gericht erscheint zuerst, weitere bleiben erreichbar.
-        }else if(b.House!=null&&b.Owner==0){  // ↳ Am Eigenheim führt der zweite Platz zum Einrichten (BP-021.36).
-            FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Kamera wie bei den anderen geteilten Zeilen links.
-            Button(Left+177,552,170,40,"Einrichten",App.OpenFurnish,size:16,control:"Haus einrichten",advice:"Möbel, Küche, Bad, Leuchten, Pflanzen und Wandschmuck aufstellen.");  // ↳ Öffnet den Hausbau im Reiter „Einrichten“.
+        }else if(b.House!=null&&b.Owner==0){  // ↳ Am Eigenheim führen die Plätze daneben zum Einrichten (BP-021.36) und zum Wohnen (BP-021.41).
+            FaceButton(FaceRole.Flat,new(Left,552,109,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Kamera wie bei den anderen geteilten Zeilen links, drei Plätze wie bei Düngen und Pflegen.
+            Button(Left+115,552,113,40,"Einrichten",App.OpenFurnish,size:16,control:"Haus einrichten",advice:"Möbel, Küche, Bad, Leuchten, Pflanzen und Wandschmuck aufstellen.");  // ↳ Öffnet den Hausbau im Reiter „Einrichten“.
+            Button(Left+234,552,113,40,"Wohnen",App.OpenLiving,size:16,control:"Im Haus wohnen",advice:V.S.MovedIn?"Du wohnst hier. Räume, Bett und Handgriffe im Haus.":"Einziehen, Räume mit Nutzung und Wirkung, Kochen, Lesen, Duschen und Baden.");  // ↳ Öffnet den Hausbau im Reiter „Wohnen“.
         }else FaceButton(FaceRole.Flat,new(Left,552,Span,40),"Kamera zentrieren",()=>App.Focus(b),false,true,18,null,null);  // ↳ Ohne Eintrag ändert sich das Hausfenster nicht.
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)  // ↳ Bietet „Bodenbilanz“ als Aktion an, falls b.Kind=="bed"&&S.Water.Quality is {}…
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an

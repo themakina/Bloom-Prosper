@@ -14,6 +14,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
         Hit("Übersicht Ursachen");yield return 0;yield return 0;  // ↳ Löst „Übersicht Ursachen“ im Test aus
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab&&V.CropCauses().Count==0,"Leere Ursachenseite");  // ↳ Prüft „Leere Ursachenseite“
+        // F1 und Kurzhilfe erklären die Ursachen. Bis zum 23.12. kam dort der Zeitvergleich (BP-136.01).
+        Must(Ui.ContextKey=="ursachen"&&Ui.ContextTip==Explanation.All["ursachen"].Here.Split(". ")[0],"Kurzhilfe der Ursachen · "+Ui.ContextTip);  // ↳ Der erste Schritt unter „Beete“.
+        KeyPress(Key.F1);yield return 0;  // ↳ Hilfe zur offenen Seite.
+        Must(Ui.Explaining&&Ui.GuideTopic=="ursachen","F1 auf den Ursachen · "+Ui.GuideTopic);  // ↳ Das Thema der Ursachen.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.ReviewTab==Hud.CausesTab&&Ui.HasAction("Ursachen Betrieb"),"Esc lässt die Ursachen offen");  // ↳ Zurück unter „Beete“.
         int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
 
         // Zwei Beete aus dem Startsaatgut, das zweite dicht gesät.
@@ -65,7 +71,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Übersicht Erwartete Ernten");yield return 0;  // ↳ Löst „Übersicht Erwartete Ernten“ im Test aus
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,"Übersicht führt zu den Ursachen");  // ↳ Prüft „Übersicht führt zu den Ursachen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK URSACHEN IM HOFBUCH · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK URSACHEN IM HOFBUCH · leere… aus
+        GD.Print($"OK URSACHEN IM HOFBUCH · F1 und Kurzhilfe erklären die Ursachen · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK URSACHEN IM HOFBUCH · leere… aus
         foreach(var frame in QuestionChecks())yield return frame;  // ↳ Die Warum-Fragen zum Betrieb (BP-091.08) stehen auf derselben Seite und laufen mit.
     }  // ↳ Ende von CausesChecks
 }  // ↳ Ende von Main

@@ -256,7 +256,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             int missing=MissingCare,due=DueToday;  // ↳ Legt missing, due vom Typ int an
             string tip=App.Tool switch{  // ↳ Initialisiert tip mit den passenden Fall für App.Tool
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",  // ↳ Für "terrain" gilt "Fläche ziehen · Vorschau prüfen · Auftrag…
-                Main.HouseTool=>App.HouseFurnish?"Stück wählen und klicken   ·   R dreht   ·   Entf lagert ein   ·   Esc legt ab":"Ziehen oder klicken   ·   Strg + Z zurück   ·   Enter baut   ·   Esc schließt",  // ↳ Bedienung des Hausbaus in einer Zeile, beim Einrichten mit Drehen und Entfernen.
+                Main.HouseTool=>App.HouseLiving?"Raum anklicken   ·   Esc hebt die Wahl auf":App.HouseFurnish?"Stück wählen und klicken   ·   R dreht   ·   Entf lagert ein   ·   Esc legt ab":"Ziehen oder klicken   ·   Strg + Z zurück   ·   Enter baut   ·   Esc schließt",  // ↳ Bedienung des Hausbaus in einer Zeile, beim Einrichten mit Drehen und Entfernen.
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",  // ↳ Für "zones" gilt "Beete anklicken oder Auswahl ziehen.…
                 "hoe"=>"Malen mit linker Taste   ·   Umschalt entfernt   ·   Enter bestätigt",  // ↳ Erklärt Malen, Korrigieren und Bestätigen.
                 "sow"=>Held(ref sowTip,App.Crop,static c=>Valley.Content.Goods[c].Name+"   ·   Freie Beete anklicken oder Auswahl ziehen"),  // ↳ Für "sow" gilt Held(ref sowTip,App.Crop,static c=>Valley…
@@ -328,6 +328,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "events":VillageCalendar();break;  // ↳ Dorfkalender mit Festen, Markttagen und Besuchen (BP-088.01).
             case "projekt":ProjectWindow();break;  // ↳ Dorfprojekt mit Aufruf, Gaben und eingeweihten Vorhaben (BP-088.05).
+            case FestTasks.Tool:FestWindow();break;  // ↳ Beim Fest mitmachen mit Aufgabe und Festbuch (BP-088.06).
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
             case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
             case "boerse":MarketBoard();break;  // ↳ Börse im Tal mit Kursen und Marktmeldungen (BP-066.11).

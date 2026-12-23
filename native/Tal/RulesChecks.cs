@@ -16,6 +16,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
         Hit("Übersicht Regeln");yield return 0;yield return 0;  // ↳ Löst „Übersicht Regeln“ im Test aus
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.RulesTab&&V.FarmRules.Count==0&&V.S.Rules==null,"Leere Regelseite ohne Eintrag im Spielstand");  // ↳ Prüft „Leere Regelseite ohne Eintrag im Spielstand“
+        // F1 und Kurzhilfe erklären die Betriebsregeln. Bis zum 23.12. kam dort der Zeitvergleich (BP-136.01).
+        Must(Ui.ContextKey=="regeln"&&Ui.ContextTip==Explanation.All["regeln"].Here.Split(". ")[0],"Kurzhilfe der Betriebsregeln · "+Ui.ContextTip);  // ↳ Der erste Schritt unter „Neue Regel“.
+        KeyPress(Key.F1);yield return 0;  // ↳ Hilfe zur offenen Seite.
+        Must(Ui.Explaining&&Ui.GuideTopic=="regeln","F1 auf den Betriebsregeln · "+Ui.GuideTopic);  // ↳ Das Thema der Regeln.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.ReviewTab==Hud.RulesTab&&Ui.HasAction("Regel anlegen"),"Esc lässt die Betriebsregeln offen");  // ↳ Zurück unter „Neue Regel“.
         int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
 
         // Saatvorrat unter 10 Samen. Der Start hat sechs.
@@ -111,6 +117,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         decimal cash=V.F.Money,cost=V.RuleOffers[0].Cost;  // ↳ Legt cash, cost vom Typ decimal an
         Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
         Must(Ui.HasAction("Vorschlag delivery 0 ausführen")&&Ui.HasAction("Vorschlag delivery 0 verwerfen"),"Vorschläge vorn");  // ↳ Prüft „Vorschläge vorn“
+        Must(Ui.ContextKey=="regeln"&&Ui.ContextTip=="Bestätige einen Vorschlag mit „Ausführen“ oder verwirf ihn mit „×“","Kurzhilfe unter Vorschläge · "+Ui.ContextTip);  // ↳ Mit offenem Vorschlag der Schritt dort (BP-136.01).
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Hit("Vorschlag delivery 0 ausführen");yield return 0;yield return 0;  // ↳ Löst „Vorschlag delivery 0 ausführen“ im Test aus
         Must(V.RuleOffers.Count==0&&V.RuleLog[^1].Act=="yes"&&V.S.Water.Well>20&&V.F.Money==cash-cost,"Lieferung bestätigt und bezahlt");  // ↳ Prüft „Lieferung bestätigt und bezahlt“
@@ -375,6 +382,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=0;i<31&&V.RuleLog.Count==0;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleLog.Count==0
         Must(V.RuleLog.Count>0&&V.RuleLog[^1] is {Act:"auto"} self&&self.Spent==FrostLedger.Fee&&V.F.Money==selfStart-FrostLedger.Fee&&V.Fleeced(coldest),  // ↳ Prüft V.RuleLog.Count>0&&V.RuleLog[^1]…
             "Selbst Vlies über das gefährdetste Beet bis zum Kostenlimit");  // ↳ Übergibt "Selbst Vlies über das gefährdetste Beet…
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · Vlies bei Frost vorgeschlagen und gelegt, selbst bis zum Kostenlimit · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSREGELN IM HOFBUCH ·… aus
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · F1 und Kurzhilfe erklären Regeln und Vorschläge · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · Vlies bei Frost vorgeschlagen und gelegt, selbst bis zum Kostenlimit · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSREGELN IM HOFBUCH ·… aus
     }  // ↳ Ende von RulesChecks
 }  // ↳ Ende von Main

@@ -73,7 +73,7 @@
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
-091 087 043 044 068 021 134 014 018 086|Client|native/Tal|Operations
+091 087 043 044 068 021 134 014 018 086 012|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish FruitForms
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion BodyLanguage
 102 035 030|Client|native/Tal|WorkView
@@ -154,6 +154,10 @@
 021 014 065 122|Kerntest|native/TalTests|FurnishTests
 021 014 018 101 136 140|Client|native/Tal|FurnishTool FurnitureModel FurnitureForms FurnitureFittings
 021 014 136 140|Clienttest|native/Tal|FurnishChecks
+021 004 056 070 071 122|Kern|native/TalCore|HomeLife
+021 004 056 070|Kerntest|native/TalTests|LivingTests
+021 004 056 136 140|Client|native/Tal|LivingTool
+021 004 056 136 140|Clienttest|native/Tal|LivingChecks
 114 123 068 044 018 021|Katalog|native/TalCore|BloomContent
 114 123|Katalog|native/TalCore|Inhalte/*.json Ausschluss.regex
 115 037|Kern|native/TalCore|ResourceRegister
@@ -316,7 +320,7 @@
 136 137 094 038|Client|native/Tal|StartGuide
 136 102|Client|native/Tal|BedStep
 136 137 094 006 103|Clienttest|native/Tal|StartChecks
-136 137 032 038 134|Kern|native/TalCore|FirstSale
+136 137 032 038 134 012|Kern|native/TalCore|FirstSale
 136 137 043 044|Kern|native/TalCore|FarmDay
 136 137|Kern|native/TalCore|FarmGrowth
 136 137|Kerntest|native/TalTests|StartTests
@@ -375,10 +379,10 @@
 012 093|Kern|native/TalCore|Relics
 012 093|Kerntest|native/TalTests|RelicTests
 012 093 105|Clienttest|native/Tal|RelicMapChecks
-012 058 064 065 066 093|Kern|native/TalCore|Townships TownTrade TownWishes
-012 064 066|Kerntest|native/TalTests|TownTests
-012 058 105 138|Client|native/Tal|TownView
-012 105|Clienttest|native/Tal|TownMapChecks
+012 058 061 064 065 066 071 083 093 137|Kern|native/TalCore|Townships TownTrade TownWishes TownMemory TownCarter Fuhrmann.psv
+012 061 064 066 071 083|Kerntest|native/TalTests|TownTests TownMemoryTests TownCarterTests
+012 058 083 105 138|Client|native/Tal|TownView
+012 083 105 137|Clienttest|native/Tal|TownMapChecks TownMemoryChecks TownCarterChecks
 012 010 034 047 052 071 093|Kern|native/TalCore|Outfields OutfieldWork
 012 010 052 071|Kerntest|native/TalTests|OutfieldTests
 012 093 105 138|Client|native/Tal|OutfieldView
@@ -442,14 +446,17 @@
 086 066 065|Kern|native/TalCore|RivalFirms
 086 066 065 083|Kern|native/TalCore|RivalHomes
 086 087 090 094|Kern|native/TalCore|RivalYears
+086 137|Kern|native/TalCore|NeighbourNotes Nachbarmeldungen.psv
 086 066|Kerntest|native/TalTests|RivalTests
 086 066|Kerntest|native/TalTests|RivalFirmTests
 086 066 083|Kerntest|native/TalTests|RivalHomeTests
 086 087|Kerntest|native/TalTests|YearRaceTests
+086 137|Kerntest|native/TalTests|NeighbourNoteTests
 086 066 087|Client|native/Tal|RivalBoard
 086 087|Client|native/Tal|YearPaper
 086 087|Clienttest|native/Tal|RivalChecks
 086 087|Clienttest|native/Tal|YearPaperChecks
+086 137|Clienttest|native/Tal|NeighbourNoteChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
@@ -490,7 +497,7 @@
 105 106 130 134|Client|native/Tal|Botanical FarmHud LineArt Atlas
 105 106 130 134 032|Client|native/Tal|Navigation
 139 138|Client|native/Tal|ModelPreview ProductSheet
-137 105|Client|native/Tal|BulletinCard
+137 105 012|Client|native/Tal|BulletinCard
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
 103 046 106|Clienttest|native/Tal|AirCargoChecks
 103 106|Clienttest|native/Tal|GroundMoistureChecks
@@ -630,7 +637,7 @@
 047 063 066 068|Kerntest|native/TalTests|SmokeryTests
 047 054 105|Client|native/Tal|SmokehouseWindow SmokeModel
 047 105|Clienttest|native/Tal|SmokeChecks
-083 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
+083 012 066 025 058|Kern|native/TalCore|PeopleMemory Erinnerungen.psv
 083 066 025|Kerntest|native/TalTests|MemoryTests
 083 090 105 058 025|Client|native/Tal|MemoryBoard
 083 105|Clienttest|native/Tal|MemoryChecks
@@ -641,6 +648,10 @@
 088 058 066 094 115|Kerntest|native/TalTests|ProjectTests
 088 058 087 105|Client|native/Tal|ProjectWindow ProjectDress
 088 058 087 105|Clienttest|native/Tal|ProjectChecks
+088 058 071 087 090|Kern|native/TalCore|FestivalTasks Festbeitraege.psv
+088 058 090 115|Kerntest|native/TalTests|FestivalTaskTests
+088 058 090 105 136|Client|native/Tal|FestWindow
+088 058 105 136|Clienttest|native/Tal|FestChecks
 137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
 137|Kerntest|native/TalTests|WarningTests
 137 105|Clienttest|native/Tal|WarningChecks

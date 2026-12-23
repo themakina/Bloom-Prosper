@@ -208,9 +208,69 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
             "Ortsentwicklung, Betrieb, Landkarte und Hausbau je mit Hilfethema und eigenem Ziel, dazu die Ego-Ansicht · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
             "Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
     }  // ↳ Ende von WindowHelp
+    // Versicherung und Hofübergabe der Hofkasse haben eigene Hilfethemen. Bisher erklärten F1 und Kurzhilfe dort die Hofkasse mit dem Kredit (BP-136.01).
+    public static void CashHelp(){  // ↳ Auch einzeln mit --kassenhilfe.
+        var cover=Explanation.All["cover"];var hand=Explanation.All["takeover"];  // ↳ Die Themen der beiden Seiten.
+        Check(cover.Path=="Öffne im Hofbuch die Hofkasse und wähle „Versicherung“."&&  // ↳ Weg wie in der Spielprobe.
+            cover.Here.StartsWith("Unter „Police“ wählst du „Grunddeckung“ oder „Mit Spätfrost“",StringComparison.Ordinal)&&  // ↳ Erster Schritt auf der Seite mit ihren beiden Knöpfen.
+            cover.First=="chain"&&cover.Second=="bank","Weg und Schritte der Versicherungshilfe · "+cover.Path);  // ↳ Querverweise zur Wirkungskette und zur Hofkasse.
+        Check(cover.Risk.Contains($"{CropCover.Share*100:0} %",StringComparison.Ordinal)&&cover.Risk.Contains("Hagel bleibt ausgeschlossen",StringComparison.Ordinal),  // ↳ Ändert sich der Anteil der Police, fällt der alte Text auf.
+            "Folgen mit dem Anteil der Police · "+cover.Risk);  // ↳ Nennt den Text im Fehlerfall.
+        Check(hand.Path=="Öffne im Hofbuch die Hofkasse und wähle unter „Kassenstand“ die „Hofübergabe“."&&  // ↳ Weg wie in der Spielprobe.
+            hand.Here.StartsWith("Trage den Namen der Person ein, die übernimmt",StringComparison.Ordinal)&&  // ↳ Erster Schritt auf der Seite.
+            hand.First=="bank"&&hand.Second=="chronicle","Weg und Schritte der Übergabehilfe · "+hand.Path);  // ↳ Querverweise zur Hofkasse und zur Hofchronik.
+        Check(hand.Risk.Contains("einmal am Tag",StringComparison.Ordinal)&&hand.Risk.Contains("laufende Arbeit",StringComparison.Ordinal),"Folgen mit den Sperren der Übergabe · "+hand.Risk);  // ↳ Dieselben Grenzen wie in TakeoverBlock.
+        string[] insure=["Versicherung","Ernteversicherung","Police","Schadensbeleg","Grunddeckung"],succession=["Hofübergabe","Nachfolge","Hofleitung","Generationswechsel"];  // ↳ Wörter, unter denen die Hilfe die Seiten findet.
+        Check(insure.All(w=>cover.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal))&&  // ↳ Die Hilfesuche führt zur Versicherung …
+            succession.All(w=>hand.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal)),"Suchwörter der Kassenhilfe");  // ↳ … und zur Hofübergabe.
+        var insured=Valley.Create(263);Check(insured.SetDryRule(3).Ok&&insured.TakeCover().Ok&&insured.Insured,"Police abgeschlossen");  // ↳ Hof mit laufender Police.
+        foreach(var v in new[]{Valley.Create(263),Valley.NewFarm(263),insured}){  // ↳ Älterer Hof, neuer Hof und Hof mit Police.
+            byte[] before=ValleyStore.Encode(v);  // ↳ Stand vor dem Lesen.
+            var all=v.Possibilities().ToList();  // ↳ Einträge nach heutigem Stand des Hofs.
+            Check(all.Single(o=>o.Key=="cover") is {Go:Destination.ShowCover,Ready:true,Area:GuideArea.Betrieb,Title:"Ernte gegen Wetter versichern",Link:"Versicherung öffnen"}&&  // ↳ Offen, auch mit laufender Police.
+                all.Single(o=>o.Key=="takeover") is {Go:Destination.ShowTakeover,Ready:true,Area:GuideArea.Betrieb,Title:"Hof an eine andere Person übergeben",Link:"Hofübergabe öffnen"},  // ↳ Die Übergabe steht jedem Hof offen.
+                "Einträge unter Möglichkeiten am Hof");  // ↳ Nennt den Schritt.
+            Check(ValleyStore.Encode(v).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
+        }  // ↳ Ende der Höfe
+        Console.WriteLine($"OK KASSENHILFE · Versicherung und Hofübergabe mit eigenem Thema, Weg in die Hofkasse und erstem Schritt auf der Seite · "+  // ↳ Nennt die geprüften Themen.
+            $"Folgen mit {CropCover.Share*100:0} % Erstattung ohne Hagel und einer Übergabe am Tag nach abgeschlossener Arbeit · Suchwörter und Einträge unter Möglichkeiten auf drei Höfen · Lesen ändert den Hof nicht");  // ↳ Folgen, Suche und Einträge.
+    }  // ↳ Ende von CashHelp
+    // Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch haben eigene Hilfethemen. Bis zum 23.12. erklärten F1 und Kurzhilfe dort den Zeitvergleich (BP-136.01).
+    public static void LedgerHelp(){  // ↳ Auch einzeln mit --hofbuchhilfe.
+        var lage=Explanation.All["uebersicht"];var rule=Explanation.All["regeln"];var cause=Explanation.All["ursachen"];  // ↳ Die Themen der drei Seiten.
+        Check(lage.Path=="Öffne im Hofbuch „Übersicht“."&&lage.Here.StartsWith("Prüfe zuerst die Zeilen mit „wichtig“ oder „dringend“",StringComparison.Ordinal)&&  // ↳ Weg über die Seitenleiste, dann der erste Schritt.
+            lage.First=="regeln"&&lage.Second=="ursachen","Weg und Schritte der Übersichtshilfe · "+lage.Path);  // ↳ Querverweise zu den beiden Seiten hinter der Übersicht.
+        Check(rule.Path=="Öffne im Hofbuch „Übersicht“ und wähle „Regeln“."&&rule.Here.StartsWith("Unter „Neue Regel“ wählst du Auslöser und Grenze",StringComparison.Ordinal)&&  // ↳ Weg wie in der Spielprobe.
+            rule.First=="post"&&rule.Second=="uebersicht","Weg und Schritte der Regelhilfe · "+rule.Path);  // ↳ Querverweise zur Hofpost und zur Übersicht.
+        Check(cause.Path=="Öffne im Hofbuch „Übersicht“ und wähle „Ursachen“."&&cause.Here.StartsWith("Wähle unter „Beete“ links ein Beet",StringComparison.Ordinal)&&  // ↳ Weg wie in der Spielprobe.
+            cause.First=="nature"&&cause.Second=="chain","Weg und Schritte der Ursachenhilfe · "+cause.Path);  // ↳ Querverweise zum Pflanzenverlauf und zur Wirkungskette.
+        var plain=Valley.Create(263);var rows=plain.Overview();  // ↳ Die Zeilen eines älteren Hofs.
+        Check(rows.Count==9&&rows[0].Title=="Zahlungsfähigkeit"&&rows[^1].Title=="Wetterrisiko"&&lage.Here.Contains("neun Zeilen von „Zahlungsfähigkeit“ bis „Wetterrisiko“",StringComparison.Ordinal),  // ↳ Ändert sich die Übersicht, fällt der alte Text auf.
+            "Neun Zeilen von der Zahlungsfähigkeit bis zum Wetterrisiko · "+lage.Here);  // ↳ Nennt den Text im Fehlerfall.
+        Check(rule.Risk.Contains($"höchstens {RuleBook.MaxRules} Regeln",StringComparison.Ordinal)&&rule.Risk.Contains("„Kasse“ und „Vertrag“ melden nur",StringComparison.Ordinal)&&  // ↳ Dieselben Grenzen wie in RuleBook.
+            RuleBook.ActionOf("cash")==null&&RuleBook.ActionOf("deal")==null,"Folgen mit den Grenzen der Regeln · "+rule.Risk);  // ↳ Kasse und Vertrag haben keine Handlung.
+        Check(Valley.FarmQuestionKeys.Length==8&&cause.Here.Contains("acht Warum-Fragen",StringComparison.Ordinal),"Acht Warum-Fragen · "+cause.Here);  // ↳ Dieselbe Zahl wie unter „Betrieb“.
+        string[] look=["Betriebsübersicht","Lage","Zahlungsfähigkeit","Wetterrisiko","Absatz"],act=["Betriebsregeln","Automatik","Auslöser","Kostenlimit","Vorschlag"],why=["Ursache","Güte","Ertrag","Warum","Wetterfolgen"];  // ↳ Wörter, unter denen die Hilfe die Seiten findet.
+        Check(look.All(w=>lage.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal))&&act.All(w=>rule.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal))&&  // ↳ Die Hilfesuche führt zur Übersicht und zu den Regeln …
+            why.All(w=>cause.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal)),"Suchwörter der Hofbuchhilfe");  // ↳ … und zu den Ursachen.
+        var ruled=Valley.Create(263);Check(ruled.AddRule("dry",40,1,"ask").Ok&&ruled.FarmRules.Count==1,"Regel angelegt");  // ↳ Hof mit einer Betriebsregel.
+        foreach(var v in new[]{plain,Valley.NewFarm(263),ruled}){  // ↳ Älterer Hof, neuer Hof und Hof mit Regel.
+            byte[] before=ValleyStore.Encode(v);  // ↳ Stand vor dem Lesen.
+            var all=v.Possibilities().ToList();  // ↳ Einträge nach heutigem Stand des Hofs.
+            Check(all.Single(o=>o.Key=="uebersicht") is {Go:Destination.ShowFarmOverview,Ready:true,Area:GuideArea.Betrieb,Title:"Lage des Hofs auf einen Blick",Link:"Übersicht öffnen"}&&  // ↳ Die Übersicht steht jedem Hof offen.
+                all.Single(o=>o.Key=="regeln") is {Go:Destination.ShowRules,Ready:true,Area:GuideArea.Betrieb,Title:"Betrieb mit Regeln entlasten",Link:"Regeln öffnen"}&&  // ↳ Auch mit angelegter Regel.
+                all.Single(o=>o.Key=="ursachen") is {Go:Destination.ShowCauses,Ready:true,Area:GuideArea.Betrieb,Title:"Gründe für Güte und Ertrag",Link:"Ursachen öffnen"},  // ↳ Auch ohne Beet, dann mit den Warum-Fragen.
+                "Einträge unter Möglichkeiten am Hof");  // ↳ Nennt den Schritt.
+            Check(ValleyStore.Encode(v).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
+        }  // ↳ Ende der Höfe
+        Console.WriteLine($"OK HOFBUCHHILFE · Betriebsübersicht, Betriebsregeln und Ursachen mit eigenem Thema, Weg über die Übersicht und erstem Schritt auf der Seite · "+  // ↳ Nennt die geprüften Themen.
+            $"neun Zeilen von der Zahlungsfähigkeit bis zum Wetterrisiko, höchstens {RuleBook.MaxRules} Regeln, Kasse und Vertrag nur mit Meldung, {Valley.FarmQuestionKeys.Length} Warum-Fragen · Suchwörter und Einträge unter Möglichkeiten auf drei Höfen · Lesen ändert den Hof nicht");  // ↳ Zahlen, Suche und Einträge.
+    }  // ↳ Ende von LedgerHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
         MarketPost();  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01), auch in der Qualitätsprobe.
         WindowHelp();  // ↳ Hilfethemen der Fenster seit 1.6 (BP-136.01), auch in der Qualitätsprobe.
+        CashHelp();  // ↳ Versicherung und Hofübergabe der Hofkasse (BP-136.01), auch in der Qualitätsprobe.
+        LedgerHelp();  // ↳ Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01), auch in der Qualitätsprobe.
         FarmGoal();  // ↳ Prüft die Vorhaben in der Qualitätsprobe und im vollständigen Kernlauf.
         RowHints();  // ↳ Prüft Änderungen neben einer gemerkten Reihe getrennt von der Mengenmatrix.
         SeedHints();  // ↳ Prüft die Saatempfehlungen vor der bestehenden Entdeckungsprobe.

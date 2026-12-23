@@ -210,6 +210,7 @@ wurzel30|Tal/LeafSurface.cs|Tal/ArtChecks.cs|Morgenspiel|OK WURZELPUNKTE ·|Crop
 hofwechsel30|Tal/Landscape.cs|Tal/GardenChecks.cs|Morgenspiel|OK HOFWECHSEL ·|RainMorningChecks
 freiland30|Tal/WorldView.cs|Tal/GardenChecks.cs|Morgenspiel|OK FREILAND ·|RainMorningChecks
 folge30|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK FOLGEWEG ·|RainMorningChecks
+heutegrund31|Tal/TodayPanel.cs|Tal/MorningChecks.cs|Heutegrundspiel|OK HEUTE SPERRGRÜNDE ·|TodayLockChecks
 auslauf30|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK UMFÜLLEN ·|TransferChecks
 abholen30|Tal/CentrePanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK ABHOLUNG ·|SwitchAtDock
 mobil30|Tal/Main.cs|Tal/ArtChecks.cs|Mobilspiel|OK DETAILANSICHT ·|DetailChecks
@@ -382,6 +383,12 @@ dorfwunschspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Dorfwunschspiel|OK DORFW�
 aussenflaeche31|TalCore/OutfieldWork.cs|TalTests/OutfieldTests.cs|Aussenflaechekern|OK AUSSENFLÄCHEN ·|Run
 aussenflaecheschutz|TalCore/OutfieldWork.cs|TalTests/PriceGuard.cs|Aussenflaechekern|OK AUSSENFLÄCHEN IM PREISSCHUTZ ·|OwnLand
 aussenflaechespiel31|Tal/OutfieldView.cs|Tal/OutfieldMapChecks.cs|Aussenflaechespiel|OK AUSSENFLÄCHEN IM SPIEL ·|OutfieldMapChecks
+dorfgedaechtnis31|TalCore/TownMemory.cs|TalTests/TownMemoryTests.cs|Dorfgedaechtniskern|OK DORFGEDÄCHTNIS ·|Run
+dorfgedaechtnisschutz|TalCore/TownMemory.cs|TalTests/PriceGuard.cs|Dorfgedaechtniskern|OK DORFGEDÄCHTNIS IM PREISSCHUTZ ·|Recalled
+dorfgedaechtnisspiel31|Tal/TownView.cs|Tal/TownMemoryChecks.cs|Dorfgedaechtnisspiel|OK DORFGEDÄCHTNIS IM SPIEL ·|TownMemoryChecks
+fuhrmann31|TalCore/TownCarter.cs|TalTests/TownCarterTests.cs|Fuhrmannkern|OK FUHRMANN ·|Run
+fuhrmannschutz|TalCore/TownCarter.cs|TalTests/PriceGuard.cs|Fuhrmannkern|OK FUHRMANN IM PREISSCHUTZ ·|Carter
+fuhrmannspiel31|Tal/TownView.cs|Tal/TownCarterChecks.cs|Fuhrmannspiel|OK FUHRMANN IM SPIEL ·|TownCarterChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -637,6 +644,8 @@ nachbarbetriebe|TalCore/RivalFirms.cs|TalTests/RivalFirmTests.cs|Betriebskern|OK
 hoftor|TalCore/RivalHomes.cs|TalTests/RivalHomeTests.cs|Hoftorkern|OK HOFTOR ·|Run
 jahresvergleich|TalCore/RivalYears.cs|TalTests/YearRaceTests.cs|Jahresvergleichkern|OK JAHRESVERGLEICH ·|Run
 jahresvergleichspiel|Tal/YearPaper.cs|Tal/YearPaperChecks.cs|Jahresvergleichspiel|OK JAHRESVERGLEICH SEITE ·|YearPaperChecks
+nachbarmeldungen|TalCore/NeighbourNotes.cs|TalTests/NeighbourNoteTests.cs|Nachbarmeldungenkern|OK NACHBARMELDUNGEN ·|Run
+nachbarmeldungenspiel|Tal/Operations.cs|Tal/NeighbourNoteChecks.cs|Nachbarmeldungenspiel|OK NACHBARMELDUNGEN 3D ·|NeighbourNoteChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
@@ -1485,6 +1494,9 @@ einrichtenspiel31|Tal/FurnishTool.cs|Tal/FurnishChecks.cs|Einrichtungsspiel|OK E
 eigenheimlager31|TalCore/HousePlan.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK MÖBELLAGER IM EIGENHEIM ·|Storage
 dachformen31|TalCore/HouseRoof.cs|TalTests/RoofTests.cs|Hausbaukern|OK DACHFORMEN ·|Run
 dachformenspiel31|Tal/HouseTool.cs|Tal/RoofChecks.cs|Hausbauspiel|OK DACHFORMEN IM SPIEL ·|RoofChecks
+wohnen31|TalCore/HomeLife.cs|TalTests/LivingTests.cs|Wohnkern|OK WOHNEN ·|Run
+wohnenschutz|TalCore/HomeLife.cs|TalTests/PriceGuard.cs|Wohnkern|OK WOHNEN IM PREISSCHUTZ ·|Check
+wohnenspiel31|Tal/LivingTool.cs|Tal/LivingChecks.cs|Wohnspiel|OK WOHNEN IM SPIEL ·|LivingChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
@@ -1509,6 +1521,8 @@ talhang34|TalCore/Outskirts.cs||Verweis|umland31|
 talhangspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|
 fensterhilfe|TalCore/Opportunities.cs|TalTests/GuideTests.cs|Fensterhilfekern|OK FENSTERHILFE ·|WindowHelp
 fensterhilfe3d|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensterhilfespiel|OK FENSTERHILFE 3D ·|FullHelp
+kassenhilfe|TalCore/Wegweiser.psv|TalTests/GuideTests.cs|Kassenhilfekern|OK KASSENHILFE ·|CashHelp
+hofbuchhilfe|TalCore/Wegweiser.psv|TalTests/GuideTests.cs|Hofbuchhilfekern|OK HOFBUCHHILFE ·|LedgerHelp
 raeuchergang|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERGANG ·|Start
 raeucherwaren|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERWAREN ·|Kinds
 raeucherstand|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM SPIELSTAND ·|Rules
@@ -1541,6 +1555,9 @@ echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN 
 dorfprojekte|TalCore/VillageProjects.cs|TalTests/ProjectTests.cs|Dorfprojektkern|OK DORFPROJEKTE ·|Run
 dorfprojektschutz|TalCore/VillageProjects.cs|TalTests/PriceGuard.cs|Dorfprojektkern|OK DORFPROJEKTE IM PREISSCHUTZ ·|Donated
 dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK DORFPROJEKTE IM BILD ·|ProjectChecks
+mitmachen|TalCore/FestivalTasks.cs|TalTests/FestivalTaskTests.cs|Mitmachenkern|OK MITMACHEN BEIM FEST ·|Run
+mitmachenschutz|TalCore/FestivalTasks.cs|TalTests/PriceGuard.cs|Mitmachenkern|OK MITMACHEN IM PREISSCHUTZ ·|Feasted
+mitmachenspiel|Tal/FestWindow.cs|Tal/FestChecks.cs|Mitmachenspiel|OK MITMACHEN IM FENSTER ·|FestChecks
 fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
 fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks
 dorfkalender|TalCore/CalendarTexts.cs|TalTests/CalendarTests.cs|Dorfkalenderkern|OK DORFKALENDER ·|Run

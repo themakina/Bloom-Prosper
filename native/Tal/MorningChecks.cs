@@ -69,7 +69,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in DrySelectionChecks())yield return frame;  // ↳ Prüft die knappe Teilmenge auch über den Weg aus der Beetgruppe.
         foreach(var frame in CarePointChecks())yield return frame;  // ↳ Prüft die freie Auswahl ohne gespeicherte Zone.
         foreach(var frame in CareComparisonChecks())yield return frame;  // ↳ Vergleicht denselben Pflegebedarf auf drei echten Bedienwegen.
+        foreach(var frame in TodayLockChecks())yield return frame;  // ↳ Prüft die Sperrgründe der Liste „Heute“ in einem eigenen Hof.
     }  // ↳ Ende von MorningChecks
+
+    // Die Liste „Heute“ nennt an Empfehlung und Start den Grund jeder Sperre samt Rückweg (BP-024.05, BP-136.01).
+    IEnumerable<int> TodayLockChecks(){  // ↳ Spielt die Sperrgründe der Liste „Heute“ über die echten Bedienwege durch.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein eigener Hof mit dem Standardprofil der Morgenrunde.
+        Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete für Heute");Drain();  // ↳ Drei getrennte Beete ergeben mehrere Schritte.
+        Must(V.Area("sow",new(0,0),new(4,0),"radish").Ok,"Drei Aussaaten für Heute");Drain();yield return 0;  // ↳ Alle drei brauchen am Morgen Wasser.
+        const string advice="Lokale Empfehlung für Schritt 1";  // ↳ Kennung der Empfehlung in der Liste „Heute“.
+        Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Öffnet die ganze Runde mit gemerktem Profil.
+        Must(Ui.HasAction(advice)&&Ui.HasAction("Heute starten"),"Empfehlung für die ganze Runde frei");  // ↳ Ausgangslage ohne Sperre.
+        Hit("Zur Runde");yield return 0;Hit("Runde Beete");yield return 0;Hit("Pflege wechseln");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Lässt das gezeigte Beet in dieser Runde aus.
+        Must(Ui.BlockReason(advice)==Hud.AdviceSkipped&&Ui.HasAction("Heute starten"),"Ausgelassenes Beet nennt den Grund · "+Ui.BlockReason(advice));  // ↳ Die übrigen Schritte bleiben startbar.
+        Hit("Zur Runde");yield return 0;Hit("Runde Beete");yield return 0;Hit("Pflege wechseln");yield return 0;  // ↳ Bezieht das Beet über den genannten Weg wieder ein.
+        Hit("Runde Profil");yield return 0;  // ↳ Öffnet die Pflegeauswahl der Runde.
+        var keep=Ui.Widget<LineEdit>("care.keep.number");keep.Text="1,5";keep.EmitSignal(LineEdit.SignalName.TextChanged,"1,5");yield return 0;  // ↳ Ändert die Rücklage, ohne das Profil zu merken.
+        Hit("Runde Heute");yield return 0;  // ↳ Zurück zur Liste mit der geänderten Pflege.
+        Must(Ui.BlockReason(advice)==Hud.AdviceOwnCare,"Geänderte Pflege nennt den Grund · "+Ui.BlockReason(advice));  // ↳ Ohne gemerktes Profil bleibt die Empfehlung gesperrt.
+        Hit("Zur Runde");yield return 0;Hit("Runde Profil");yield return 0;Hit("Profil merken");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Merkt die Pflege über den genannten Weg.
+        Must(Ui.HasAction(advice)&&V.MorningSettings.Keep==1.5m,"Gemerktes Profil gibt die Empfehlung frei");  // ↳ Der Rückweg aus dem Hinweis wirkt.
+        var ids=V.F.Tiles.Select(t=>t.Id).OrderBy(id=>id).ToArray();  // ↳ Die drei Beete in fester Reihenfolge.
+        Open("zones");yield return 0;GroupIds=[ids[0],ids[1]];yield return 0;yield return 0;  // ↳ Markiert zwei Beete wie mit dem Rahmen.
+        Hit("Bereich pflegen");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Öffnet die Runde für diese eigene Auswahl.
+        Must(Ui.BlockReason(advice)==Hud.AdviceOwnArea,"Eigene Auswahl nennt den Grund · "+Ui.BlockReason(advice));  // ↳ Zwei Schritte, aber nicht alle Beete.
+        Open("zones");yield return 0;GroupIds=[ids[0]];yield return 0;yield return 0;  // ↳ Markiert nur ein Beet.
+        Hit("Bereich pflegen");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Die Liste hat dann einen einzigen Schritt.
+        Must(Ui.BlockReason(advice)==Hud.AdviceFewSteps&&Ui.HasAction("Heute starten"),"Ein Schritt nennt den Grund · "+Ui.BlockReason(advice));  // ↳ Der eine Schritt bleibt startbar.
+        Open("");yield return 0;foreach(var bed in V.F.Tiles)bed.Soil.SetMoisture(100);  // ↳ Alle Beete sind versorgt, heute ist nichts zu tun.
+        Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Öffnet die Liste ohne ausführbaren Schritt.
+        Must(Ui.BlockReason("Heute starten")==Hud.NoStepToday&&Ui.BlockReason(advice)==Hud.AdviceFewSteps,"Leere Liste nennt den Grund · "+Ui.BlockReason("Heute starten"));  // ↳ Start und Empfehlung bleiben gesperrt.
+        Must(!V.Busy&&V.Player.Jobs.Count==0,"Sperrgründe ohne Auftrag");  // ↳ Keine dieser Prüfungen beginnt Arbeit.
+        GD.Print("OK HEUTE SPERRGRÜNDE · Empfehlung mit Grund bei ausgelassenem Beet, geänderter Pflege, eigener Auswahl und einem Schritt, Rückwege über Beete und Profil, leere Liste sperrt den Start mit Grund");  // ↳ Eigener sichtbarer Nachweis der Sperrgründe.
+    }  // ↳ Ende der Sperrgrundprobe.
 
     IEnumerable<int> NextShiftChecks(){  // ↳ Setzt den unveränderten Vergleich vor dessen Ladeprobe in einem eigenen Zweig fort.
         phase="Teamvorschau im laufenden Dienst";  // ↳ Prüft die Planung getrennt von der Gestenzählung nach Dienstende.
