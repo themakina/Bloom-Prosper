@@ -35,7 +35,7 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 | Umland | Talwald, Talbach und Talhang mit zehn Wildwaren, zehn Gerichten und elf Orten aus der Geschichte der Region | Funde jedes Jahr gleich nach Jahreszeit. Alle Orte sind nach zwölf Gängen je Ort gefunden | [Outskirts.cs](../../native/TalCore/Outskirts.cs) · [RegionHistory.cs](../../native/TalCore/RegionHistory.cs) |
 | Anbau und Waren | 162 spielbare Pflanzenarten, 81 Sorten, 124 Waren, davon 46 aus der Hofküche | Kein Ablauf, Auswahl nach Jahreszeit | [Masterkataloge](../BloomContent/README.md) |
 | Tiere | Acht spielbare Arten: Haushuhn, Hausziege, Hausschaf, Honigbiene und vier Fischarten. Keine der vier Rassen im Katalog ist spielbar | Kein Ablauf | [Ressourcenregister](../Hofgarten/Ressourcen.tsv) |
-| Bauen und Wohnen | 17 spielbare Gebäudetypen, 128 Dekorationen und eines von acht Möbeln | Kein Ablauf | [Masterkataloge](../BloomContent/README.md) |
+| Bauen und Wohnen | 17 spielbare Gebäudetypen, 128 Dekorationen und eines von acht Möbeln der Masterkataloge. Im Eigenheim 85 Beläge in 16 Arten und 143 Möbel in zehn Gruppen mit 1052 Farb-, Holz- und Stoffvarianten | Kein Ablauf | [Masterkataloge](../BloomContent/README.md) · [HousePlan.cs](../../native/TalCore/HousePlan.cs) · [Einrichtung.psv](../../native/TalCore/Einrichtung.psv) |
 
 ## In welcher Reihenfolge wird aufgefüllt?
 
@@ -45,7 +45,7 @@ Zuerst kommen die dünnsten Bereiche, die der Hof jede Woche erlebt. Neue Inhalt
 2. **Talbote** · Nachrichten aus dem Dorf je Jahreszeit und Jahr.
 3. **Dorfschau** · Urteile der Jury je Klasse und Wertung.
 
-Für Tierrassen, Freundschaften, Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
+Für Tierrassen, Freundschaften, Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
 
 ## Wie wird gezählt?
 

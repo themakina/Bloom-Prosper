@@ -1444,6 +1444,7 @@ hausbauspiel31|Tal/HouseTool.cs|Tal/HouseChecks.cs|Hausbauspiel|OK HAUSBAU IM SP
 einrichten31|TalCore/Furniture.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK EINRICHTEN ·|Run
 einrichtungschutz|TalCore/HousePlan.cs|TalTests/PriceGuard.cs|Einrichtungskern|OK EINRICHTUNG IM PREISSCHUTZ ·|Check
 einrichtenspiel31|Tal/FurnishTool.cs|Tal/FurnishChecks.cs|Einrichtungsspiel|OK EINRICHTEN IM SPIEL ·|FurnishChecks
+eigenheimlager31|TalCore/HousePlan.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK MÖBELLAGER IM EIGENHEIM ·|Storage
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
