@@ -1,5 +1,59 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Nachrichten aus dem Umland im zweiten bis fünften Jahr
+
+[Spielcode e2c57c2b0de6](https://github.com/themakina/Bloom-Prosper/commit/e2c57c2b0de6dc039572657473d207c412fd28e85ded818b2f37f3fc5913b49d) · [Prüfstand 45090d71ab67](https://github.com/themakina/Bloom-Prosper/commit/45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0) · [Vollständiger Prüflauf unter Linux](Tests31/Umlandnachrichten-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Umlandnachrichten-Linux.txt 'Nachrichten zu Talbach, Talwald und Talhang im zweiten bis fünften Jahr (BP-087.01): 360 Nachrichten, an jedem Ort neue Sätze in jedem Jahr bis zum fünften, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-087.01 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Anlässe, Nachrichten und Echos im vierten und fünften Jahr](#anlässe-nachrichten-und-echos-im-vierten-und-fünften-jahr). Er hat 1391 OK-Zeilen, so viele wie der Lauf davor mit 1391. Neue Prüfzeilen gibt es nicht, `OK DORFNACHRICHTEN` prüft jetzt jeden Ort in jedem Jahr. Die übrigen Proben bleiben grün.
+
+- **Umland in späteren Jahren.** Talbach, Talwald und Talhang hatten je acht Nachrichten, alle aus dem ersten Jahr. 96 neue Sätze erzählen ab dem zweiten Jahr von Ausflüglern, im dritten von Gästen von auswärts, im vierten von Schulklassen und dem Lehrpfad am Bach, im fünften von Erinnerungen der Älteren, je zwei je Ort und Jahreszeit.
+- **Nachrichten.** `OK DORFNACHRICHTEN` liest 360 Nachrichten, davon 304 ohne Wetterlage, und verlangt für jeden der acht Orte in jedem Jahr bis zum fünften und jeder Jahreszeit eigene Sätze. Je Jahreszeit stehen im zweiten Jahr 50 bis 52 zur Wahl, im dritten 68 bis 70, im vierten 87 bis 89 und ab dem fünften 106 bis 108. Auf der Tabelle davor schlägt die Probe mit „keine eigene Nachricht für Talbach im Jahr 2, Jahreszeit 0“ fehl.
+- **Talbote.** `OK DORFNACHRICHTEN IM TALBOTEN` findet alle 360 Nachrichten in zwei Zeilen der Spalte.
+- **Sperre.** Kein neuer Satz nennt Dorfleute, Feste, Markttag, Wanderhändler, Dorfschau, Dorfprojekte oder Zahlen. Fische, Funde und Bauten am Wasser kommen in den neuen Sätzen nicht vor.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Anlässe, Nachrichten und Echos im vierten und fünften Jahr
+
+[Spielcode 794e3c66bc0a](https://github.com/themakina/Bloom-Prosper/commit/794e3c66bc0af51bbb6722892d4dfcedc42275b59ab62542d37aca9813925004) · [Prüfstand d8853da2ba40](https://github.com/themakina/Bloom-Prosper/commit/d8853da2ba4038ff8431b0c9c20fb239cd0e988e5870da20cdc7f1d0ca50db0b) · [Vollständiger Prüflauf unter Linux](Tests31/Spaetjahre-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spaetjahre-Linux.txt 'Anlässe, Nachrichten und Echos im vierten und fünften Jahr (BP-065.30, BP-087.01, BP-087.03): 368 Anlässe, 264 Nachrichten und 247 Echos, neue Sätze bis ins fünfte Jahr, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-065.30, BP-087.01 und BP-087.03 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Mehr Anlässe der Anfragen im ersten Jahr](#mehr-anlässe-der-anfragen-im-ersten-jahr). Er hat 1391 OK-Zeilen, so viele wie der Lauf davor mit 1391. Neue Prüfzeilen gibt es nicht, `OK ANLÄSSE DER ANFRAGEN`, `OK DORFNACHRICHTEN` und `OK ECHO DER LIEFERUNGEN` nennen jetzt das letzte Jahr mit neuen Sätzen. Die übrigen Proben bleiben grün.
+
+- **Viertes und fünftes Jahr.** Bisher kamen nach dem dritten Jahr keine neuen Sätze, obwohl die Talgeschichte bis ins fünfte Jahr läuft. `OccasionTable` und `NewsBook` nehmen jetzt Sätze bis zum fünften Jahr an. 61 neue Anlässe, 50 Nachrichten aus dem Dorf und 26 Echos erzählen im vierten Jahr von Backkurs und Vorlesestunde im Wiesencafé, dem Lehrpfad zur Mühle, Kochabenden im Gasthof und Abokisten am Markt, im fünften von alten Rezepten, Mahlsteinen, Bildern und Sorten.
+- **Anlässe.** `OK ANLÄSSE DER ANFRAGEN` liest 368 Anlässe, jeder Betrieb hat im vierten und fünften Jahr je drei allgemeine. Je Ware und Jahreszeit stehen im vierten Jahr 18 bis 26 Sätze zur Wahl, ab dem fünften 21 bis 30, und für jede Anfrage dieser Jahre ist ein Anlass des laufenden Jahres dabei.
+- **Nachrichten.** `OK DORFNACHRICHTEN` liest 264 Nachrichten, im vierten und fünften Jahr je 25 neue ohne Wetter. Je Jahreszeit stehen im vierten Jahr 69 bis 71 zur Wahl, ab dem fünften 82 bis 84, mindestens zwölf davon aus dem laufenden Jahr. Wie die übrigen folgen sie dem Tagesablauf im Dorf, im Winter steht etwa das Mühlrad still.
+- **Echos.** `OK ECHO DER LIEFERUNGEN` liest 247 Echos, je Betrieb zwei allgemeine im vierten und im fünften Jahr. Kein Echo wiederholt einen Anlass.
+- **Karte und Talbote.** `OK ANLÄSSE IM DORFHANDEL` findet alle 368 Anlässe in einer Zeile der Karte, `OK DORFNACHRICHTEN IM TALBOTEN` alle 264 Nachrichten und `OK ECHO DER LIEFERUNGEN IM TALBOTEN` alle 247 Echos in zwei Zeilen der Spalte.
+- **Sperre.** Kein neuer Satz nennt Dorfleute, die Betreiber der Dorfbetriebe, Feste, Markttag, Wanderhändler, Dorfschau, Dorfprojekte oder Zahlen. Bauten der Dorfprojekte wie Markthütten, Angelsteg oder Gästezimmer setzen die Sätze nicht voraus.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Mehr Anlässe der Anfragen im ersten Jahr
+
+[Spielcode c41c9476d2cd](https://github.com/themakina/Bloom-Prosper/commit/c41c9476d2cda660e4a51881e8bbf27ddbb95f6360618d5286e8baa8fafd5ff2) · [Prüfstand e6a701083575](https://github.com/themakina/Bloom-Prosper/commit/e6a701083575de318621c85aaf9580713410ddfd136073bb560706cd1907827e) · [Vollständiger Prüflauf unter Linux](Tests31/Anlassvielfalt-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Anlassvielfalt-Linux.txt 'Mehr Anlässe der Anfragen im ersten Jahr (BP-065.30): 307 Sätze, je Ware und Jahreszeit mindestens zehn, der häufigste bei höchstens 29 %, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft die Erweiterung von BP-065.30 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Echo der Lieferungen im Talboten](#echo-der-lieferungen-im-talboten). Er hat 1391 OK-Zeilen, so viele wie der Lauf davor mit 1391. Neue Prüfzeilen gibt es nicht, `OK ANLÄSSE DER ANFRAGEN` und `OK ECHO DER LIEFERUNGEN` prüfen strenger. Die übrigen Proben bleiben grün.
+
+- **Mehr Sätze.** `OK ANLÄSSE DER ANFRAGEN` liest 307 statt 167 Anlässe. Im ersten Jahr hat jeder Betrieb in jeder Jahreszeit mindestens acht allgemeine Sätze, jede gefragte Ware mindestens zwei für sie oder ihre Warengruppe. Je Ware, Jahreszeit und Jahr stehen jetzt mindestens zehn Sätze zur Wahl, bisher im ersten Jahr drei bis sieben. Der häufigste trägt höchstens 29 % des Gewichts, bisher bis zu 67 %. Die Probe verlangt mindestens acht Sätze und höchstens ein Drittel.
+- **Warenlisten.** Wo Zeilen für jede Ware einer Warengruppe die Zeile der Gruppe verdrängt hätten, steht statt der Gruppe die Liste ihrer Waren, etwa bei Kräutern und Blattgemüse für das Wiesencafé. Jede Zeile bleibt erreichbar.
+- **Sperre.** Kein Anlass nennt Dorfleute, die Betreiber von Wiesencafé, Mühle, Gasthof und Markt, Termine des Dorfkalenders, Dorfschau, Dorfprojekte oder Zahlen. Die Probe nutzt dieselbe Sperrliste wie die Nachrichten im Talboten.
+- **Echo.** `OK ECHO DER LIEFERUNGEN` verlangt zusätzlich, dass kein Echo einen Anlass wörtlich wiederholt. Zwei Echos von Mühle und Gasthof sind dafür neu formuliert.
+- **Bedienung.** `OK ANLÄSSE IM DORFHANDEL` findet unter der ersten Anfrage der Mühle den neuen Anlass „Die Mühle braucht Nachschub für die Küche.“, alle 307 Anlässe passen in eine Zeile der Karte.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Gamepad mit Pinselbreite und Wiederholen
 
 [Spielcode 4823c55bc167](https://github.com/themakina/Bloom-Prosper/commit/4823c55bc1677e32c6810324371a51be4bad435ba972e1c5c0d2f2737d3295d4) · [Prüfstand 1dbd4d937ba9](https://github.com/themakina/Bloom-Prosper/commit/1dbd4d937ba90f1043b1eff55e3e180927204573ccc4ddb12c42da44993c4f13) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Gamepad-Pinsel-Linux.txt)
