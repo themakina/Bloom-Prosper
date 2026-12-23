@@ -2616,6 +2616,30 @@ EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfpla
                 "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
                 "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern")  # ↳ Die Hofpost am Vorabend nennt die Festaufgabe.
 
+# BP-012.06: Nachbarorte erinnern sich an den Hof. Ein vierter Kreis „dorf“ im gemeinsamen Gedächtnis mit acht Anlässen aus
+# den Handelsgängen, der Preis im Ort höchstens 6 % anders, Stimmung und Satz in Auswahl und Dorfansicht. Das Paket ändert
+# Preis und Abrechnung der Handelsgänge, Katalog und Kreise des Gedächtnisses, Auswahl und Dorfansicht samt Zeiger der Läden.
+# Darum stehen Dörfer, Wünsche und das Gedächtnis der Menschen im Tal auf demselben Lauf wie der Fuhrmann (BP-012.07).
+LOG.update(Dorfgedaechtniskern="Dorfgedaechtnis-Fuhrmann-Linux", Dorfgedaechtnisspiel="Dorfgedaechtnis-Fuhrmann-Linux",  # ↳ Ein Lauf für das Gedächtnis der Orte,
+           Nachbardorfkern="Dorfgedaechtnis-Fuhrmann-Linux", Nachbardorfspiel="Dorfgedaechtnis-Fuhrmann-Linux",  # ↳ für Handel und Dorfansicht,
+           Dorfwunschkern="Dorfgedaechtnis-Fuhrmann-Linux", Dorfwunschspiel="Dorfgedaechtnis-Fuhrmann-Linux",  # ↳ den Wunsch der Woche
+           Gedaechtniskern="Dorfgedaechtnis-Fuhrmann-Linux", Gedaechtnisspiel="Dorfgedaechtnis-Fuhrmann-Linux")  # ↳ und das Gedächtnis mit vier Kreisen.
+PROBE_TYPES.update(Dorfgedaechtniskern="Kern", Dorfgedaechtnisspiel="Spiel")  # ↳ Trennt Anlässe, Wirkung, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Dorfgedaechtniskern="Acht Arten im Kreis dorf, Höfe ohne Dorfleben unverändert, drei Gänge in dasselbe Dorf mit erstem Besuch, Premiumware, Ware kurz vor dem Verderb, Stammgast, drei Waren, Markttag und vier Wochen Pause, Wirkung erst ab dem nächsten Morgen mit genau den Prozentpunkten im Stückpreis, Geld wie angekündigt, Stimme des Orts, Wunsch der Woche hebt die Haltung, Speicherbedarf und fünf falsche Speicherteile abgelehnt, im Preisschutz fünf Vorschauen ohne Wirkung, derselbe Gang nach Laden gleich und höchstens 6 % Abstand im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
+                Dorfgedaechtnisspiel="Texte aller Orte aus 30 Gegenden mit jeder Stimmung, jedem Satz und jeder Ware, Laden ohne Warengruppe, ohne Dorfleben nach dem Gang nichts, Gang über „Losgehen“ mit genauem Erlös, am selben Tag nur der Hinweis, am nächsten Morgen Stimmung in der Auswahl und neben dem Namen, Satz und Erinnerungen im Streifen, Preis in der Liste wie im Kern und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Bedienprobe.
+                Gedaechtniskern="26 Arten in vier Kreisen mit Verfall in Tausendstel Punkten, Höfe ohne Dorfleben unverändert, Gegenproben beim Laden, sechs neue Erinnerungen je Person und Tag, Wirkung ab dem nächsten Morgen auf Gebot, Aufschlüsselung und Haustür, frischer gegen alten Vorfall, echte Anlässe an Hofstand, Vorrat, Absage, Lieferverträgen und Angestellten, Lieferbeschwerde in relations.talk und market.counter bis zur nächsten Übergabe, Aussprache, getrenntes Löschen und zehn Spieljahre Speicherbedarf je Person")  # ↳ Seit BP-012.06 mit dem Kreis der Orte.
+
+# BP-012.07: Der Fuhrmann bringt Ware in die Orte. Bis zu 48 Stück gegen Fuhrlohn, einmal am Werktag, Abrechnung über
+# dieselbe SettleTown wie der Gang, Rückkehr als Karte der Hofpost mit einem Satz aus Fuhrmann.psv. Das Paket ändert
+# Abrechnung und Sperren der Handelsgänge, Dorfansicht, Karte und Liste der Hofpost und die Hilfe zur Landkarte. Dörfer,
+# Wünsche und Gedächtnis der Orte stehen mit BP-012.06 schon auf diesem Lauf, dazu kommen die Liste der Hofpost und die Fensterhilfe.
+LOG.update(Fuhrmannkern="Dorfgedaechtnis-Fuhrmann-Linux", Fuhrmannspiel="Dorfgedaechtnis-Fuhrmann-Linux",  # ↳ Ein Lauf mit dem Gedächtnis der Orte für den Fuhrmann,
+           Hofpostgruppe="Dorfgedaechtnis-Fuhrmann-Linux",  # ↳ die Liste der Hofpost
+           Fensterhilfekern="Dorfgedaechtnis-Fuhrmann-Linux", Fensterhilfespiel="Dorfgedaechtnis-Fuhrmann-Linux")  # ↳ und die Hilfe zur Landkarte.
+PROBE_TYPES.update(Fuhrmannkern="Kern", Fuhrmannspiel="Spiel")  # ↳ Trennt Regeln, Abrechnung, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Fuhrmannkern="46 Sätze in elf Anlässen, Fuhrmann oder Fuhrfrau je Startwert fest, volle Fuhre mit 48 Stück in die Kleinstadt mit Fuhrlohn nach Stunden und Stück vorab als laufende Kosten, Preise und Dauer wie zu Fuß, zugleich ein Gang in ein anderes Dorf, Rückkehr zur angekündigten Minute mit genau dem Erlös der Vorschau, Meldung mit Satz zum Anlass nur am Fahrtag als Karte, danach kein Gang mehr in diesen Ort, Erinnerung des Orts am nächsten Morgen, Sperren für Dämmerung, Rückkehr nach Mitternacht, Kasse, Sonntag und zweite Fahrt, Tagesende vor der Rückkehr, neun falsche Speicherteile abgelehnt, im Preisschutz eine Vorschau ohne Wirkung und dieselbe Fuhre nach dem Laden gleich im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
+                Fuhrmannspiel="Texte aller Orte aus 30 Gegenden mit Fuhrmann und Fuhrfrau, jedem Satz, spätester Rückkehr und größten Beträgen in Schaltflächen, Hinweisen, Zeigern, Meldungen und Karte der Hofpost, Wechsel zur Fuhre und zurück zu Fuß mit bleibender Auswahl, voller Wagen über die Mengenzahl, Fuhre schicken mit genau dem gezeigten Fuhrlohn, danach Gang dorthin gesperrt, Fuhre am Zeiger der Karte, Rückkehr mit genauem Erlös, Karte der Hofpost mit Satz nach früheren Karten, Ansehen und Verweis der Hofpost öffnen den Ort, Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Bedienprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

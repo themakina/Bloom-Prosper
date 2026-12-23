@@ -306,6 +306,9 @@ public static class Townships  // ↳ Katalog und Erzeugung.
         }  // ↳ Ende der Würfe
         return fronts[Pick(fronts.Length,seed,t,9430)]+tails[Pick(tails.Length,seed,t,9431)]+" am "+Countryside.NameAt(seed,t);  // ↳ Mit Flurname, falls alles vergeben ist.
     }  // ↳ Ende von NameFor
+    // Fuhrmann oder Fuhrfrau des Tals, fest je Startwert (BP-012.07). Person 60 auf dem Gebiet des Hofs nutzt die Salze 9530
+    // bis 9532, die sonst niemand verwendet, denn auf dem Hof liegt kein Ort.
+    public static Townsfolk Carter(uint seed)=>Person(seed,new Tract(0,0),60,"Fuhrmann","Fuhrfrau","Mit Pferd und Wagen fahre ich jeden Werktag über die Landstraße.",null);  // ↳ Name, Beruf und Satz.
     // Ein Mensch: Vorname nach Wurf, Familienname nach Wurf, Beruf in der passenden Form.
     static Townsfolk Person(uint seed,Tract t,int i,string man,string woman,string line,string? shop){  // ↳ Je Person eigenes Salz.
         bool female=Roll(seed,t,9350+3*i)<.5f;  // ↳ Frau oder Mann.

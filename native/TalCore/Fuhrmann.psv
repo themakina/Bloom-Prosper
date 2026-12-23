@@ -1,0 +1,62 @@
+# Sätze des Fuhrmanns nach der Rückkehr aus einem Nachbarort (BP-012.07). Felder durch | getrennt, Kommentare mit #.
+# Anlass|Satz
+# Anlass in der Reihenfolge des Vorrangs, der erste zutreffende spricht:
+#   wunsch    Die Fuhre hat den Wunsch der Woche erfüllt.
+#   markttag  Im Ort war Markttag.
+#   premium   Mindestens die Hälfte der Stück war Premiumware.
+#   beliebt   Der Ort ist dem Hof dankbar oder begeistert (Haltung ab 12 im Gedächtnis des Orts).
+#   kuehl     Der Ort ist skeptisch oder schlechter auf den Hof zu sprechen (Haltung bis −4).
+#   stadt     Die Fuhre ging in die Kleinstadt.
+#   voll      Auf dem Wagen lagen mindestens 40 Stück.
+#   regen, schnee, nebel  Wetter des Tages auf der Landstraße.
+#   gut       Alles andere.
+# Platzhalter: {ort} überall, {person} nur beim Wunsch (Vorname der Person mit dem Wunsch), „{ware}“ nur bei markttag,
+# premium und gut, immer in diesen Anführungszeichen, damit jeder Warenname passt. Die Ansicht setzt den Satz in „…“ und
+# macht aus den inneren Zeichen ‚…‘. Jeder Satz höchstens 100 Zeichen ohne Trenner „·“, je Anlass mindestens vier Sätze.
+# Neue Sätze dürfen hinten an ihren Anlass, die Wahl hängt nur von Startwert, Tag, Ort und der Zahl der Sätze ab.
+wunsch|{person} hat schon am Tor gewartet und gleich nachgezählt, ob alles dabei ist.
+wunsch|Der Wunsch von {person} war erfüllt, bevor ich die Plane ganz offen hatte.
+wunsch|{person} lässt ausrichten, dass man in {ort} nicht vergisst, wer an die Bitte gedacht hat.
+wunsch|In {ort} hat {person} gleich den Nachbarn erzählt, woher die Ware kommt.
+wunsch|{person} wollte mir einen Kaffee ausgeben, aber der Wagen musste weiter.
+markttag|Am Markt in {ort} war Gedränge, nach „{ware}“ haben sie als Erstes gefragt.
+markttag|Markttag in {ort}: Ich habe den Wagen kaum zwischen die Stände bekommen.
+markttag|Auf dem Markt in {ort} wollten sie „{ware}“ haben, bevor ich abgeladen hatte.
+markttag|In {ort} war Markt, da zahlen die Leute gern etwas mehr und plaudern dabei.
+premium|„{ware}“ in Premiumgüte haben sie in {ort} zweimal angesehen und dann gern bezahlt.
+premium|Für „{ware}“ in Premiumgüte hat man in {ort} nicht lange verhandelt.
+premium|In {ort} wollte jemand wissen, wie du „{ware}“ so schön hinbekommst.
+premium|Mit „{ware}“ ganz oben auf dem Wagen verkauft sich in {ort} alles von allein.
+beliebt|In {ort} fragt man schon nach deinem Hof, wenn der Wagen um die Ecke biegt.
+beliebt|Man kennt dich in {ort}. Ich musste dreimal erzählen, wie es auf dem Hof steht.
+beliebt|In {ort} hat man mir Grüße für den ganzen Hof mitgegeben.
+beliebt|Die Leute in {ort} sagen, auf deine Ware ist Verlass.
+kuehl|In {ort} war man zurückhaltend. Die letzten Lieferungen haben sie nicht vergessen.
+kuehl|Man hat in {ort} genau hingesehen, bevor man gekauft hat.
+kuehl|In {ort} hieß es, frische Ware wäre ihnen lieber als viel Ware.
+kuehl|Die Leute in {ort} waren freundlich, aber vorsichtig. Vertrauen braucht Zeit.
+stadt|In {ort} nimmt jeder Laden etwas, aber gehandelt wird dort mit spitzem Bleistift.
+stadt|Die Stadt ist laut, aber in {ort} bekommt man für gute Ware gutes Geld.
+stadt|Bis {ort} ist es weit. Auf dem Rückweg hat das Pferd den Weg allein gefunden.
+stadt|In {ort} haben sie gefragt, ob der Hof auch jede Woche liefern kann.
+voll|Der Wagen war voll bis unter die Plane, in {ort} hat man gestaunt.
+voll|So viel hatte ich lange nicht geladen. In {ort} ist trotzdem alles untergekommen.
+voll|Mit voller Ladung geht es bergauf nur im Schritt, aber in {ort} hat es sich gelohnt.
+voll|Das Pferd hat heute ordentlich gezogen, nach {ort} und zurück mit vollem Wagen.
+regen|Auf der Landstraße nach {ort} stand das Wasser, aber die Plane hat gehalten.
+regen|Bei dem Regen waren in {ort} nur wenige Leute draußen, willkommen war ich trotzdem.
+regen|Der Weg nach {ort} war schlammig, die Räder haben ordentlich gearbeitet.
+regen|Ich bin nass bis auf die Haut, aber die Ware kam trocken in {ort} an.
+schnee|Für den Schnee nach {ort} habe ich die Ketten aufgezogen, die Ware blieb schön kühl.
+schnee|Bis {ort} lag Schnee auf der Straße. Das Pferd mag das nicht, die Leute schon.
+schnee|In {ort} hat man gestaunt, dass bei diesem Wetter überhaupt jemand kommt.
+schnee|Der Schnee hat unter den Rädern geknirscht, den ganzen Weg bis nach {ort}.
+nebel|Im Nebel habe ich {ort} erst an den Glocken gefunden.
+nebel|Bis {ort} sah man kaum zwanzig Schritte weit, ich bin langsam gefahren.
+nebel|Der Nebel hing lange über der Straße nach {ort}, die Laterne brannte bis zum Ort.
+nebel|In {ort} kam der Wagen aus dem Nebel, die Kinder haben sich zuerst erschreckt.
+gut|{ort} lässt grüßen. Für „{ware}“ gab es kein langes Handeln.
+gut|Alles abgeliefert in {ort}. Die Straße war frei, und das Pferd ist zufrieden.
+gut|In {ort} gab es Kaffee am Wagen und für „{ware}“ viel Lob.
+gut|Ein ruhiger Tag auf der Landstraße. In {ort} war man mit der Ware zufrieden.
+gut|In {ort} wollte man wissen, wann der Wagen wiederkommt.
