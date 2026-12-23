@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 755 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15636 |
+| Roslyn-Einträge | 4231 | 15656 |
 | Eigene Unterfunktions-IDs | 168 | 807 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1019, neu 11547, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1021, neu 11567, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1455 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1463 | 136 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2742 | 183 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 266 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,9 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Zoomhinweis in der Ego-Ansicht und Kamerakurs von vorn](https://github.com/themakina/Bloom-Prosper/blob/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17/docs/Weitental2/Tests31/Sammlung31-Linux.txt) · [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534). Mausrad mit und ohne Mausblick, Zoomtasten und RT nennen in der Ego-Ansicht einmal je Besuch die Hofansicht, der Kamerakurs verlangt nach Wiederholen und Von vorn üben den Zoom erneut und kommt aus der Ego-Ansicht weiter, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
+- [Schiefer mit Flechten wie im Zielbild](https://github.com/themakina/Bloom-Prosper/blob/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17/docs/Weitental2/Tests31/Sammlung31-Linux.txt) · [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534). Plattengröße, Schieferfarbe und Oberkante am Modell des Hühnerstalls, Regeln für Flechten und Moos im Shader und ihre Nachrechnung auf allen Schieferflächen, im Linux-Client ohne Bildausgabe. Das Bild selbst prüft die Probe nicht, der Vergleich mit dem Zielbild stammt aus der Startansicht mit Softwaredarstellung. Die Grafikprobe des Sammellaufs zeigt Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel auch mit dem neuen Schiefer grün. Die Sichtprüfung auf einer Grafikkarte unter Windows steht aus.
+- [Zustandszeichen auf schmalen Schaltflächen](https://github.com/themakina/Bloom-Prosper/blob/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17/docs/Weitental2/Tests31/Sammlung31-Linux.txt) · [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534). Kein Zustandszeichen einer Schaltfläche berührt in den geprüften Fenstern eine Zeile oder eine fremde Fläche. Würde es in der Ecke die Beschriftung berühren, sitzt es auf der Oberkante oder vor der Beschriftung. Das Steuerkreuz der Landkarte ist am Rand matt ohne Schloss. Zeichen außerhalb der Fenster und die Punkte für Aufmerksamkeit, neu, Erfolg und Fehler prüft die Regel nicht. Windows und persönliche Abnahme stehen aus.
 - [Ring am gezeigten Ziel in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f/docs/Weitental2/Tests31/Sammlung30-Linux.txt) · [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7). Ein Ring markiert das gezeigte Ziel vier Sekunden lang über dem Bild, am Brunnen und am Wohnhaus, in der Hofansicht keiner, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Folgen der eigenen Figur in der Ego-Ansicht](https://github.com/themakina/Bloom-Prosper/blob/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f/docs/Weitental2/Tests31/Sammlung30-Linux.txt) · [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7). Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte verlassen die Ego-Ansicht wie F, im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Laufender Hof nach dem Abbau eines Beets](https://github.com/themakina/Bloom-Prosper/blob/128875780a32b93b229bcbe77098d1c4bb44c3d2092104873946ebdde513bc0f/docs/Weitental2/Tests31/Sammlung30-Linux.txt) · [Spielcode a32952a78247](https://github.com/themakina/Bloom-Prosper/commit/a32952a78247904e277f0485110f397319e25762c9f97f6c550216439de3bcf7). Baut der laufende Hof ein Beet ab, vereint Teilflächen oder kauft neu ein, bleibt er laufend, auch nach dem Laden, im Linux-Kern und im Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.

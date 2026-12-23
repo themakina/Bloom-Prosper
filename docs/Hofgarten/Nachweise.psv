@@ -449,6 +449,7 @@ abendsonne31|Tal/Daylight.cs|Tal/ArtChecks.cs|Lichtspiel|OK ABENDSONNE ·|Evenin
 pfuetzenhimmel31|Tal/TerrainSkin.cs|Tal/ArtChecks.cs|Lichtspiel|OK PFÜTZENHIMMEL ·|PuddleSkyChecks
 laubgruen31|Tal/LensPass.cs|Tal/ArtChecks.cs|Laubgruen|OK LAUBGRÜN ·|LeafGreenChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
+schieferflechten31|Tal/BuildingSurfaces.cs|Tal/ArtChecks.cs|Schieferflechten|OK SCHIEFERFLECHTEN ·|SlateLichenChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
 klangsynth31|TalCore/Klang/Foley.cs|TalTests/SoundTests.cs|Klangkern|OK Klangerzeugung ·|Clips
 hoermodell31|TalCore/Soundscape.cs|TalTests/SoundTests.cs|Klangkern|OK Hörmodell ·|Hearing

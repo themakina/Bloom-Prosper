@@ -149,7 +149,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
         bool warn=hand!=null?App.FurnishTarget!=null&&App.FurnishTry.Reason!="":pick!=null&&pick.Kind.Access!=FurnitureAccess.None&&!plan.Reachable(pick);  // ↳ Rot bei Grund oder fehlendem Zugang.
         int adviceLines=Math.Max(1,Rows(advice,Span,16).Count);  // ↳ Zeilen des Hinweises.
         int cardTop=600,adviceTop=hand!=null?690:640;  // ↳ Kopf der Karte und Lage des Hinweises, mit Stück in der Hand unter Farbe und Drehen.
-        int cardEnd=hand!=null?adviceTop+adviceLines*20:pick!=null?adviceTop+adviceLines*20+86:adviceTop+adviceLines*20;  // ↳ Unterkante der Karte.
+        int cardEnd=hand!=null?adviceTop+adviceLines*20:pick!=null?adviceTop+adviceLines*20+90:adviceTop+adviceLines*20;  // ↳ Unterkante der Karte, mit gewähltem Stück unter beiden Reihen der Handgriffe.
         string summary=FurnishSummary(q.Bill);int summaryLines=Math.Max(1,Rows(summary,Span,16).Count);  // ↳ Übersicht der Änderungen.
         bool blocked=!q.Ok&&q.Bill.Changes;int statusTop=cardEnd+18+summaryLines*20+4,statusLines=blocked?Math.Max(1,Rows(q.Reason,Span,16).Count):0;  // ↳ Sperrgrund nur, wenn sich etwas ändert.
         int buttons=statusTop+statusLines*20+(blocked?10:0);  // ↳ Lage der Schaltflächen.
@@ -195,17 +195,20 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
             var kind=pick.Kind;bool standing=V.OwnHouse?.House?.Item(pick.Id) is {} done&&done.Piece==pick.Piece;  // ↳ Schon gebaut oder nur im Entwurf.
             Gist(pick.Label,Left,cardTop+16,236,18,Ink);T(kind.Size,Left+240,cardTop+16,107,16,Fade,false,false,true);  // ↳ Name und Maß.
             int row=adviceTop+adviceLines*20;  // ↳ Erste Reihe der Handgriffe.
+            // Die zweite Reihe steht 10 Punkte unter der ersten. So trägt ein gesperrtes „Hingehen“, dessen Beschriftung die Ecke
+            // füllt, sein Schloss als Marke auf der Oberkante, ohne „Verkaufen“ darüber zu berühren (Regel „Zeichen verdeckt“, BP-105.02).
+            int second=row+47;  // ↳ Zweite Reihe der Handgriffe.
             Button(Left,row,70,37,"Drehen",App.TurnFurnish,blocked:kind.Hangs?"Wand- und Fensterstücke drehen sich mit ihrer Wand.":null,size:15,control:"Drehen",advice:"Dreht das Stück am Platz   ·   R");  // ↳ Vierteldrehung gegen den Uhrzeigersinn.
             Button(Left+75,row,88,37,"Umsetzen",App.MoveFurnish,size:15,control:"Umsetzen",advice:"Das Stück folgt dem Zeiger bis zum nächsten Klick. Umstellen ist kostenlos.");  // ↳ Neuer Platz.
             Button(Left+168,row,86,37,"Einlagern",App.StowFurnish,size:15,control:"Einlagern",advice:"Legt das Stück und alles auf seiner Ablage kostenlos ins Möbellager   ·   Entf");  // ↳ Möbellager (BP-021.37).
             Button(Left+259,row,88,37,"Verkaufen",App.SellFurnish,size:15,control:"Verkaufen",advice:$"Der Möbelhandel zahlt {Euro.Show(FurnitureCatalog.Resale(kind))}, den halben Katalogpreis. Was auf der Ablage steht, kommt ins Möbellager.");  // ↳ Rückkauf beim Bestätigen.
             if(App.FurnishNaming is {} name){  // ↳ Offene Namenseingabe.
-                SearchField("einrichten.name",Left,row+43,255,name,s=>App.FurnishNaming=s,kind.Name,App.NameFurnish);  // ↳ Leeres Feld gibt den Katalognamen zurück, die Eingabetaste übernimmt wie „Benennen“.
-                Button(Left+260,row+43,87,39,"Benennen",App.NameFurnish,size:16,control:"Benennen",advice:"Übernimmt den Namen in den Entwurf.");  // ↳ Name übernehmen.
+                SearchField("einrichten.name",Left,second,255,name,s=>App.FurnishNaming=s,kind.Name,App.NameFurnish);  // ↳ Leeres Feld gibt den Katalognamen zurück, die Eingabetaste übernimmt wie „Benennen“.
+                Button(Left+260,second,87,39,"Benennen",App.NameFurnish,size:16,control:"Benennen",advice:"Übernimmt den Namen in den Entwurf.");  // ↳ Name übernehmen.
             }else{  // ↳ Farbe, Name und Hingehen.
-                ShadeChoice("einrichten.umfaerben",Left,row+43,171,kind.Shades,Math.Max(0,Array.FindIndex(kind.Shades,s=>s.Id==pick.Shade)),i=>App.RecolourFurnish(kind.Shades[i].Id),"Andere Farbe wählen. Umfärben kostet den Katalogpreis.");  // ↳ Neue Variante.
-                Button(Left+176,row+43,84,37,"Name",()=>App.FurnishNaming=pick.Name??"",size:16,control:"Name",advice:"Eigener Name, etwa „Werkbank am Fenster“.");  // ↳ Öffnet das Namensfeld.
-                Button(Left+265,row+43,82,37,"Hingehen",App.VisitFurnish,blocked:!standing?"Erst nach dem Einrichten.":kind.Access==FurnitureAccess.None?"Wird nicht von einem Platz aus benutzt.":!plan.Reachable(pick)?"Nicht erreichbar.":null,size:16,control:"Hingehen",advice:"Die Hofperson geht zur Bedienseite.");  // ↳ Gehauftrag zum richtigen Stück.
+                ShadeChoice("einrichten.umfaerben",Left,second,171,kind.Shades,Math.Max(0,Array.FindIndex(kind.Shades,s=>s.Id==pick.Shade)),i=>App.RecolourFurnish(kind.Shades[i].Id),"Andere Farbe wählen. Umfärben kostet den Katalogpreis.");  // ↳ Neue Variante.
+                Button(Left+176,second,84,37,"Name",()=>App.FurnishNaming=pick.Name??"",size:16,control:"Name",advice:"Eigener Name, etwa „Werkbank am Fenster“.");  // ↳ Öffnet das Namensfeld.
+                Button(Left+265,second,82,37,"Hingehen",App.VisitFurnish,blocked:!standing?"Erst nach dem Einrichten.":kind.Access==FurnitureAccess.None?"Wird nicht von einem Platz aus benutzt.":!plan.Reachable(pick)?"Nicht erreichbar.":null,size:16,control:"Hingehen",advice:"Die Hofperson geht zur Bedienseite.");  // ↳ Gehauftrag zum richtigen Stück.
             }  // ↳ Ende der zweiten Reihe.
         }else T("Katalog",Left,cardTop+16,Span,18,Ink);  // ↳ Ohne Hand und Wahl ein Kopf über dem Hinweis.
         Hint(advice,Left,adviceTop,Span,warn?Coral:hand!=null?Ink:Fade,16,20);  // ↳ Ziel, Grund oder Erklärung.

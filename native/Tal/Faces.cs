@@ -29,8 +29,9 @@ internal enum FaceMode:ushort  // ↳ Ergänzt die Deklaration von FaceMode
 }  // ↳ Ende von FaceMode
 
 // Ein gezeichnetes Bedienelement dieses Bildes: Lage, Rolle, Zustand, Schrift-
-// und Flächenfarbe. Fokus, Prüfungen und Rückmeldung lesen daraus.
-internal readonly record struct FaceInfo(Rect2 Bounds,string Id,FaceRole Role,FaceMode Mode,int Radius,int Hit,Color Ink,Color Ground,Color Line);  // ↳ Definiert den Datensatz FaceInfo
+// und Flächenfarbe. Fokus, Prüfungen und Rückmeldung lesen daraus. Badge ist die
+// Lage seines Zustandszeichens in der Ecke oder auf der Oberkante, sonst leer.
+internal readonly record struct FaceInfo(Rect2 Bounds,string Id,FaceRole Role,FaceMode Mode,int Radius,int Hit,Color Ink,Color Ground,Color Line,Rect2 Badge=default);  // ↳ Badge setzt CornerSign in Bildschirmpunkten (BP-105.02).
 
 // Was eine Aktion bewirkt und was ihr fehlt. Alle Angaben stammen aus dem Spielstand.
 internal readonly record struct ActionBrief(string? For=null,string? Cost=null,string? Effect=null,string? Needs=null,string? Block=null,string? Way=null)  // ↳ Definiert den Datensatz ActionBrief
@@ -236,7 +237,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(enabled)mode|=pose&(FaceMode.Success|FaceMode.Error|FaceMode.Fresh|FaceMode.Attention);  // ↳ Aktualisiert mode über |= mit pose&(FaceMode.Success|FaceMod…, falls enabled
         if(over)mode|=FaceMode.Hover;  // ↳ Aktualisiert mode über |= mit FaceMode.Hover, falls over
         if(down)mode|=FaceMode.Down;  // ↳ Aktualisiert mode über |= mit FaceMode.Down, falls down
-        float heat=amt<=0?0:MathF.Round(5*amt/Botanical.HoverTime)*.2f;  // ↳ Initialisiert heat mit je nach amt<=0 entweder 0 oder MathF.Round…
+        float heat=HoverHeat(amt);  // ↳ Erwärmung in fünf Stufen, dieselbe Stufe trägt die Marke auf der Oberkante.
         float px=r.Position.X,py=r.Position.Y,w=r.Size.X,h=r.Size.Y;  // ↳ Legt px, py, w, h vom Typ float an
         int rad=radius>=0?Botanical.Corner(radius,w,h):role==FaceRole.Tool?Botanical.Panel:Botanical.Control;  // ↳ Initialisiert rad mit je nach radius>=0 entweder Botanical.Corner… oder role==FaceRole…
         rad=Math.Min(rad,(int)(Math.Min(w,h)/3));  // ↳ Setzt rad auf den kleineren Wert aus (rad,(int)(Math.Min(w,h)/3))
@@ -311,7 +312,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? symbol=SymbolOf(title);  // ↳ Initialisiert symbol mit SymbolOf(title)
         if(symbol!=null&&role==FaceRole.Secondary)role=title is "×" or "–"?FaceRole.Symbol:FaceRole.Stepper;  // ↳ Setzt role auf je nach title is "×" or "–" entweder FaceRole.Symbol oder FaceRole.Stepper, falls symbol!=null&&role==FaceRole.Secondary
         var fg=Face(role,rect,id,handler,selected,enabled,advice);  // ↳ Initialisiert fg mit Face(role,rect,id,handler,selected,enabled…
-        var mode=faces[^1].Mode;  // ↳ Initialisiert mode mit faces[^1].Mode
+        int self=faces.Count-1;var mode=faces[self].Mode;  // ↳ Eigene Fläche, eben von Face gemerkt, und ihr Zustand.
         float w=rect.Size.X,h=rect.Size.Y,x=rect.Position.X,y=rect.GetCenter().Y+((mode&FaceMode.Down)!=0?.5f:0);  // ↳ Legt w, h, x, y vom Typ float an
         if(symbol!=null){Sign(symbol,x+w/2,y,Math.Min(22,Math.Min(w,h)-11),fg);return;}  // ↳ Führt den Zweig aus, wenn symbol!=null
         // Ein Zeichen vor dem Text trägt die Bedeutung zusätzlich zur Farbe.
@@ -335,12 +336,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Box(x+w*.5f-9,rect.Position.Y+h-5,18,2,StylePrefs.Contrast?White:Botanical.Brass,1);  // ↳ Ruft Box auf
             }  // ↳ Ende von Bedingung selected&&h>=24
         }  // ↳ Ende von Bedingung role==FaceRole.Switch
+        string? corner=null;  // ↳ Zeichen für Ecke oder Oberkante, gesetzt, wenn es nicht vor die Beschriftung passt.
         if(lead!=null){  // ↳ Führt den Zweig aus, wenn lead!=null
             // Das Zeichen steht nur dann vor dem Text, wenn die Beschriftung daneben in ihrem Schriftgrad
-            // Platz hat. Sonst rückt es in die Ecke und die Beschriftung behält Größe und Mitte.
-            // Ein Verweis braucht nur Platz für Pfeil und Beschriftung.
+            // Platz hat. Sonst rückt es in die Ecke oder auf die Oberkante, siehe CornerSign, und die
+            // Beschriftung behält Größe und Mitte. Ein Verweis braucht nur Platz für Pfeil und Beschriftung.
             bool room=lead==linkSign?strong.GetStringSize(title,fontSize:step).X+21<=w-4:w>84&&strong.GetStringSize(title,fontSize:step).X<=w-left-right-27;  // ↳ Initialisiert room mit je nach lead==linkSign entweder strong.GetStringS… oder w>84&&strong…
             if(!room&&lead==linkSign)arrowless.Add(id);  // ↳ Der Verweis verliert seinen Pfeil, die Regelprüfung nennt ihn.
+            // Sind Ecke und Oberkante belegt, etwa in einem engen Raster bei großer Schrift, steht das Zeichen doch vor der
+            // Beschriftung, die dafür kleiner wird. So berührt es sie nie.
+            if(!room&&lead!=linkSign&&h>=26&&SignAhead(title,rect,self,left,right,y,step,align))room=true;  // ↳ Vorschau vor dem Zeichnen.
             if(room){  // ↳ Führt den Zweig aus, wenn room
                 // Der Pfeil eines Verweises steht direkt vor der Beschriftung, beide zusammen mittig.
                 if(lead==linkSign){  // ↳ Führt den Zweig aus, wenn lead==linkSign
@@ -351,18 +356,65 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(lead=="busy"&&!StylePrefs.Still)Spin("busy",x+left+9,y,17,fg,clock*5.2f);  // ↳ Ruft Spin auf, falls lead=="busy"&&!StylePrefs.Still
                 else Sign(lead,x+left+9,y,17,fg);  // ↳ Führt den Alternativzweig aus
                 left+=21;  // ↳ Ergänzt left um 21
-            }else if(h>=26&&lead!=linkSign)Sign(lead,x+w-9,rect.Position.Y+9,11,fg);  // ↳ Ende von Bedingung room
+            }else if(h>=26&&lead!=linkSign)corner=lead;  // ↳ Ohne Platz daneben folgt das Zeichen erst nach der Beschriftung.
         }  // ↳ Ende von Bedingung lead!=null
+        int ink=inked.Count;  // ↳ Erste Zeile der eigenen Beschriftung in inked.
         Label(title,x+left,y,w-left-right,h,step,fg,id,align);  // ↳ Ruft Label auf
+        if(corner!=null)CornerSign(corner,rect,self,ink,role,mode,fg);  // ↳ Erst jetzt steht fest, wie weit die Beschriftung reicht.
     }  // ↳ Ende von FaceButton
+    // Zustandszeichen einer Schaltfläche, neben deren Beschriftung kein Platz ist (BP-105.02). Es steht rechts oben in der Ecke,
+    // solange es die Beschriftung nicht berührt. Reicht die Beschriftung bis dorthin, sitzt es als kleine Marke auf der Oberkante,
+    // 22 Punkte vor der rechten Kante. Die Ecke bleibt so frei für die Punkte von Erfolg, Fehler, Neu und Achtung. Läge auch die
+    // Marke auf einer Zeile oder Fläche dieses Bildes, bleibt das Zeichen in der Ecke, und die Regel „Zeichen verdeckt“ nennt die Stelle.
+    void CornerSign(string lead,Rect2 rect,int self,int ink,FaceRole role,FaceMode mode,Color fg){  // ↳ Wählt die Lage, zeichnet und merkt sie in faces.
+        Rect2 corner=CornerBox(rect),edge=EdgeBox(rect),plate=faces[self].Bounds;  // ↳ Beide Lagen und die Platte im Bild.
+        int from=side?paneInk:0,first=side?paneFace:0;  // ↳ Im Seitenfenster zählen nur seine Zeilen und Flächen, die Hofansicht liegt darunter.
+        bool lift=SignTouches(SignBody(ScreenRect(corner),plate),ink,inked.Count,faces.Count,self)&&  // ↳ Die Ecke berührt die eigene Beschriftung …
+            !SignTouches(SignBody(ScreenRect(edge),plate),from,inked.Count,first,self);  // ↳ … und auf der Oberkante ist frei.
+        var box=lift?edge:corner;  // ↳ Gewählte Lage.
+        faces[self]=faces[self] with{Badge=ScreenRect(box)};  // ↳ Für die Regelprüfung und die Proben.
+        if(lift){  // ↳ Die Marke trägt Fläche und Rahmen der Platte, damit sie zu ihr gehört.
+            var (fill,line,weight,_,_)=Skin(role,mode,HoverHeat(warm.GetValueOrDefault(plate)));  // ↳ Dieselbe Hülle wie die Platte in diesem Bild.
+            Box(edge.Position.X,edge.Position.Y,16,16,fill.A>=.55f?new Color(fill,1):faces[self].Ground,5);  // ↳ Deckend, damit die Oberkante nicht durchscheint.
+            Ring(edge,line.A>0?new Color(line,Math.Max(line.A,.6f)):new Color(fg,.5f),5,Math.Max(1,weight));  // ↳ Rahmen wie die Platte, mindestens zu 60 % deckend.
+        }  // ↳ Ende der Marke.
+        Sign(lead,box.GetCenter().X,box.GetCenter().Y,11,fg);  // ↳ Schloss, Warnung, Haken oder Verarbeitung in 11 Punkten wie bisher in der Ecke.
+    }  // ↳ Ende von CornerSign
+    static Rect2 CornerBox(Rect2 r)=>new(r.End.X-14.5f,r.Position.Y+3.5f,11,11);  // ↳ Zeichen in der Ecke um (rechts − 9, oben + 9) wie bisher.
+    static Rect2 EdgeBox(Rect2 r)=>new(r.End.X-30,r.Position.Y-8,16,16);  // ↳ Marke auf der Oberkante, ihre Mitte 22 Punkte vor der rechten Kante.
+    // Prüffläche eines Zeichens im Bild. In der Ecke zählt sein ganzes Feld, so bleibt zur Beschriftung mindestens der Rand, den die
+    // Strichzeichnungen darin frei lassen. Auf der Kante zählt die Marke mit einem Punkt Abstand, sie deckt ab, was unter ihr liegt.
+    static Rect2 SignBody(Rect2 badge,Rect2 plate)=>badge.Position.Y<plate.Position.Y?badge.Grow(1):badge;  // ↳ Nur die Marke beginnt über der Platte.
+    // Ob die Prüffläche body den Schriftkörper einer Zeile von from bis vor to oder eine Fläche ab first berührt. Die eigene
+    // Fläche self und Flächen, die sie ganz umfassen, etwa eine Zeile mit Schaltflächen darin, zählen nicht.
+    bool SignTouches(Rect2 body,int from,int to,int first,int self){  // ↳ Für CornerSign, SignAhead, die Regel „Zeichen verdeckt“ und die Probe am Musterbogen.
+        for(int i=from;i<to;i++)if(body.Intersects(InkCore(inked[i])))return true;  // ↳ Schriftkörper einer Zeile.
+        for(int i=first;i<faces.Count;i++)  // ↳ Flächen dieses Bildes.
+            if(i!=self&&!faces[i].Bounds.Grow(1).Encloses(faces[self].Bounds)&&body.Intersects(faces[i].Bounds))return true;  // ↳ Fremde Fläche, kein Rahmen um die eigene.
+        return false;  // ↳ Frei.
+    }  // ↳ Ende von SignTouches
+    // Vorschau vor dem Zeichnen: Findet das Zeichen nach der Beschriftung weder auf der Oberkante noch in der Ecke Platz, steht es
+    // vor ihr, sofern sie daneben noch in eine Zeile passt. Die Oberkante prüft gegen Zeilen und Flächen, die schon im Bild stehen,
+    // die Ecke gegen die Beschriftung, eingepasst wie in Label. Braucht sie zwei Zeilen oder wird gekürzt, gilt die Ecke als belegt.
+    bool SignAhead(string title,Rect2 rect,int self,float left,float right,float y,int step,HorizontalAlignment align){  // ↳ Für FaceButton.
+        var plate=faces[self].Bounds;  // ↳ Eigene Platte im Bild.
+        if(!SignTouches(SignBody(ScreenRect(EdgeBox(rect)),plate),side?paneInk:0,inked.Count,side?paneFace:0,self))return false;  // ↳ Die Oberkante ist frei.
+        float box=rect.Size.X-left-right;string text=title;  // ↳ Breite für die Beschriftung, text wird eingepasst.
+        float width=FitLabel(ref text,box,step,out int size);  // ↳ Breite und Grad der einzeiligen Beschriftung.
+        if(width<=box){  // ↳ Eine Zeile wie in Label.
+            float start=rect.Position.X+left+(align==HorizontalAlignment.Left?0:align==HorizontalAlignment.Right?box-width:(box-width)*.5f);  // ↳ Linker Rand wie in Inked.
+            if(!SignBody(ScreenRect(CornerBox(rect)),plate).Intersects(InkCore(ScreenRect(new Rect2(start,y-size*.5f,width,size*1.1f)))))return false;  // ↳ Die Ecke ist frei.
+        }  // ↳ Ende der einzeiligen Beschriftung.
+        text=title;return FitLabel(ref text,box-21,step,out _)<=box-21;  // ↳ Vor der Beschriftung nur, wenn sie daneben in eine Zeile passt.
+    }  // ↳ Ende von SignAhead
+    // Erwärmung der Platte unter dem Zeiger in fünf Stufen aus der Verweildauer amt.
+    static float HoverHeat(float amt)=>amt<=0?0:MathF.Round(5*amt/Botanical.HoverTime)*.2f;  // ↳ Für Face und CornerSign.
 
-    // Beschriftung einer Schaltfläche in festen Schriftgraden. Reicht der Platz
-    // nicht, werden erst die Trenner enger, dann der Grad kleiner, dann zwei
-    // Zeilen genutzt. Gekürzt wird nur als letzter Ausweg und dann gemeldet.
-    void Label(string text,float x,float y,float w,float h,int step,Color c,string id,HorizontalAlignment align=HorizontalAlignment.Center){  // ↳ Definiert die Aktion Label
-        int size=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));  // ↳ Initialisiert size mit den kleineren Wert aus (step+3,(int)Math.Round(step*StylePrefs…
+    // Einzeilige Beschriftung einpassen wie bisher am Anfang von Label: erst engere Trenner, dann kleiner bis 14 Punkte. Liefert
+    // die Breite, text und size in der gesetzten Form. Label und die Vorschau SignAhead rechnen so gleich (BP-105.02).
+    float FitLabel(ref string text,float w,int step,out int size){  // ↳ Für Label und SignAhead.
+        size=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));  // ↳ Grad in der gewählten Textgröße, höchstens drei Punkte über der Stufe.
         float width=strong.GetStringSize(text,fontSize:size).X;  // ↳ Initialisiert width mit strong.GetStringSize(text,fontSize:size).X
-        string raw=text;  // ↳ Initialisiert raw mit text
         if(width>w&&text.Contains("  ")){  // ↳ Führt den Zweig aus, wenn width>w&&text.Contains(" ")
             if(!tight.TryGetValue(text,out var close)){  // ↳ Führt den Zweig aus, wenn !tight.TryGetValue(text,out var close)
                 if(tight.Count>256)tight.Clear();  // ↳ Leert tight, falls tight.Count>256
@@ -372,6 +424,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung width>w&&text.Contains(" ")
         int floor=Math.Min(size,14);  // ↳ Initialisiert floor mit den kleineren Wert aus (size,14)
         while(size>floor&&width>w){size--;width=strong.GetStringSize(text,fontSize:size).X;}  // ↳ Wiederholt den Block, solange size>floor&&width>w
+        return width;  // ↳ Breite im eingepassten Grad.
+    }  // ↳ Ende von FitLabel
+    // Beschriftung einer Schaltfläche in festen Schriftgraden. Reicht der Platz
+    // nicht, werden erst die Trenner enger, dann der Grad kleiner, dann zwei
+    // Zeilen genutzt. Gekürzt wird nur als letzter Ausweg und dann gemeldet.
+    void Label(string text,float x,float y,float w,float h,int step,Color c,string id,HorizontalAlignment align=HorizontalAlignment.Center){  // ↳ Definiert die Aktion Label
+        string raw=text;  // ↳ Initialisiert raw mit text
+        float width=FitLabel(ref text,w,step,out int size);  // ↳ Engere Trenner, dann kleiner bis 14 Punkte.
         if(width>w&&h>=38&&text.Length>7){  // ↳ Führt den Zweig aus, wenn width>w&&h>=38&&text.Length>7
             var split=SplitLabel(raw,text);  // ↳ Initialisiert split mit SplitLabel(raw,text)
             int top=Math.Min(size,Math.Max(13,(int)((h-8)*.42f)));  // ↳ Initialisiert top mit den kleineren Wert aus (size,Math.Max(13,(int)((h-8)*.42f)))

@@ -208,8 +208,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var gaze=-w.Eye.GlobalBasis.Z;  // ↳ Tatsächliche Blickrichtung der Kamera.
         Must(gaze.Dot(new Vector3(-MathF.Sin(.4f),0,-MathF.Cos(.4f)))>.95f,"Blick in die bisherige Himmelsrichtung");  // ↳ Die Himmelsrichtung bleibt beim Wechsel erhalten.
         float yaw=w.Yaw,pitch=w.EgoPitch,distance=w.Distance;  // ↳ Blick vor dem Drehen.
-        w.Turn(30,0);w.Turn(0,10);w.Zoom(GetViewport().GetVisibleRect().Size*.5f,.5f);  // ↳ Drehen, Neigen und ein Zoomversuch.
+        var centre=GetViewport().GetVisibleRect().Size*.5f;  // ↳ Bildmitte unter dem Fadenkreuz.
+        void Wheel(){var wheel=new InputEventMouseButton{Position=centre,ButtonIndex=MouseButton.WheelUp,Factor=1,Pressed=true};QaInput=true;try{_Input(wheel);}finally{QaInput=false;wheel.Dispose();}}  // ↳ Ein echter Radimpuls über denselben Eingabeweg wie die Maus.
+        w.Turn(30,0);w.Turn(0,10);Wheel();  // ↳ Drehen, Neigen und ein Zoomversuch mit dem Mausrad.
         Must(Mathf.IsEqualApprox(Mathf.Wrap(yaw-w.Yaw,-Mathf.Pi,Mathf.Pi),Mathf.DegToRad(30))&&Mathf.IsEqualApprox(pitch-w.EgoPitch,Mathf.DegToRad(10))&&w.Distance==distance,"Blick drehen und neigen, Zoom nur in der Hofansicht");  // ↳ Drehen und Neigen wirken auf den eigenen Blick.
+        // Bisher blieb der Zoomversuch stumm. Jetzt nennt die Meldungszeile einmal je Besuch den Weg zur Hofansicht (BP-100.03).
+        Must(w.EgoNote==WorldView.ZoomNote&&w.EgoNote.Contains(Hud.KeyName(Shortcut("ego"))),$"Mausrad nennt den Weg zur Hofansicht, Meldung „{w.EgoNote}“");  // ↳ Hinweis mit der belegten Taste.
+        w.EgoNote="";w.Zoom(centre,.5f);Wheel();  // ↳ Weitere Versuche im selben Besuch, mit den Zoomtasten und dem Rad.
+        Must(w.Distance==distance&&w.EgoNote=="","Der Zoomhinweis kommt je Besuch nur einmal");  // ↳ Gehaltene Tasten und weiteres Scrollen wiederholen ihn nicht.
         Must(ValleyStore.Encode(V).SequenceEqual(saved),"Umschalten und Blicken ändern keinen Spielstand");  // ↳ Die Ansicht gehört nicht zum Spielstand.
         // Eine freie Richtung wählen und mit der Taste für vorwärts gehen.
         var at=V.Player.At;  // ↳ Ausgangsfeld der Hofperson.
@@ -243,6 +249,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         StartMenu("camera");yield return 0;yield return 0;  // ↳ Öffnet das Kameramenü.
         Hit("Ego-Ansicht");yield return 0;yield return 0;  // ↳ Schaltfläche im Kameramenü.
         Must(w.Ego,"Kameramenü schaltet in die Ego-Ansicht");  // ↳ Dieselbe Umschaltung wie die Taste.
+        // Ein neuer Besuch nennt den Hinweis wieder, auch für die Trigger eines Gamepads (BP-100.08).
+        void Trigger(float value){Input.ParseInputEvent(new InputEventJoypadMotion{Device=0,Axis=JoyAxis.TriggerRight,AxisValue=value});Input.FlushBufferedEvents();}  // ↳ Echte Triggerstellung an Godot.
+        float eyeDistance=w.Distance;w.EgoNote="";Trigger(1);PadZoom(h);Trigger(0);  // ↳ RT voll gedrückt, derselbe Aufruf wie je Bild.
+        Must(w.Distance==eyeDistance&&w.EgoNote==WorldView.ZoomNote,"RT nennt im neuen Besuch den Weg zur Hofansicht");  // ↳ Kein Zoom, aber der Hinweis.
+        w.EgoNote="";  // ↳ Die folgende Probe liest ihre eigene Meldung.
         Open("");yield return 0;  // ↳ Menü schließen.
         // Arbeit wird durch Gehen nie ersetzt.
         var spot=new Cell(at.X+free.Item1*3,at.Z+free.Item2*3);  // ↳ Freies Feld für ein neues Beet.
@@ -251,6 +262,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=0;i<12;i++){w.Move(axis,h);w.Camera(V,h);}  // ↳ Taste vor bei laufender Arbeit.
         Must(V.Player.Jobs.SequenceEqual(work)&&w.EgoNote=="Erst den laufenden Auftrag abschließen.","Arbeit bleibt bei Ego-Schritten");  // ↳ Gehen ersetzt nie Arbeit und nennt den Grund.
         w.LeaveEgo();  // ↳ Zurück zur Hofansicht.
-        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Gehen und Anhalten über den Gehbefehl, Blick folgt dem Weg aus dem Menü, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
+        // Ohne Mausblick geht das Rad den gewohnten Weg über die Kamera, auch dort kommt der Hinweis (BP-100.03).
+        bool look=Desk.EgoMouse;Desk.EgoMouse=false;w.EnterEgo();yield return 0;  // ↳ Neuer Besuch mit freiem Zeiger.
+        distance=w.Distance;w.EgoNote="";Wheel();  // ↳ Radimpuls über Kameraeingabe und Zoom.
+        Must(!EgoLook&&w.Distance==distance&&w.EgoNote==WorldView.ZoomNote,"Mausrad ohne Mausblick nennt den Weg zur Hofansicht");  // ↳ Derselbe Hinweis wie im Mausblick.
+        w.LeaveEgo();Desk.EgoMouse=look;yield return 0;  // ↳ Zurück zur Hofansicht, Einstellung wie vorher.
+        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Mausrad mit und ohne Mausblick, Zoomtasten und RT nennen einmal je Besuch die Hofansicht, Gehen und Anhalten über den Gehbefehl, Blick folgt dem Weg aus dem Menü, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
     }  // ↳ Ende von EgoChecks
 }  // ↳ Ende von Main

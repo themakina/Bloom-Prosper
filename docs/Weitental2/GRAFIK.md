@@ -65,7 +65,7 @@ Der [Katalog](../../native/Tal/Haven/Katalog.psv) enthält die Originalquelle, C
 | Stein und Kies | Moosiger Fels, Schotter, Ufersteine und Teichgrund. | Kleine Steine sind teilweise modelliert und eingefärbt. |
 | Straßen, Wege und Plätze | Asphalt an der Anlieferung, Kopfsteinpflaster im Dorf, Kies und Platten auf dem Hof. In Entwicklung sind [unregelmäßige Hofplatten](SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) mit Moos, Restnässe und Spiegelungen. | Kein dauerhaft ausgefahrener Straßenbelag. Bildabnahme auf Zielhardware offen. |
 | Holz und Beete | Holzmaserung mit rough_wood bis 2K, verwitterte Bretter, Schalung, Pfosten und offene Innenkanten zwischen Beeten. | Abnutzung einzelner Zaunfelder. |
-| Gebäude | Klinker, Putz, rotes Holz, Stein, gewölbte Ziegel, Schiefer und Metall. Bautag und Feuchte prägen Alterung und Bewuchs. | Keine getrennte Geschichte für jedes Bauteil. |
+| Gebäude | Klinker, Putz, rotes Holz, Stein, gewölbte Ziegel, Schiefer und Metall. Bautag und Feuchte prägen Alterung und Bewuchs. In Entwicklung auf main tragen Hühnerstall und Landhaus große blaugraue Schieferplatten mit Laubflechten in Gruppen, Gelbflechten als Sprenkel und Moos in Büscheln. | Keine getrennte Geschichte für jedes Bauteil. |
 | Gewächshaus | Metallprofile, bewegliche Tür und Dachflügel. Die eigene Glasberechnung kombiniert Tau, Regen, Innenansicht und Spiegelung. | Brechung und Umgebungsspiegelung bleiben Näherungen. |
 | Markt und Innenräume | Beton, Regale, Verpackungsmotive, Spaten, Kisten, Fässer und Kanne. Schutz durch das Hallendach. | Wohnhäuser haben begrenzte Raumtiefe. |
 | Möbel und Dekoration | Beschläge, Holz, Markisenstoff, Pflanzkübel und Rankpflanzen. | Weitere Keramik- und Polstervarianten. |

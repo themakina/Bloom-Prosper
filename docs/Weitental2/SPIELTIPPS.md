@@ -70,6 +70,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Sperlinge** · Zoome bei Tageslicht und trockenem Wetter an den First des Hofs heran. Die Haussperlinge sitzen dort aufrecht mit hellgrauer Brust wie im Zielbild und legen sich erst beim Auffliegen waagerecht.
 
+> **In Entwicklung auf main · Schieferdach** · In der Startansicht des Schaugartens steht der Hühnerstall mitten im Bild. Zoome an sein Dach heran: Auf großen blaugrauen Schieferplatten wachsen salbeigrüne und goldgelbe Flechten in kleinen Gruppen, dazwischen gelbe Sprenkel und dunkles Moos. Das Landhaus trägt denselben Schiefer.
+
 Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
 
 **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
@@ -984,7 +986,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 
 > **In Entwicklung auf main** · Die Landkarte fehlt in Windows 1.6.0.0 noch.
 >
-> Rings um deinen Hof liegt die Gegend in Gebieten von 72 × 72 Metern, jedes so groß wie dein Hof. Öffne die **Landkarte** über **Karte → Landkarte**, über die Hofsuche oder unten im Fenster **Streifzug ins Umland**. Norden ist oben. Mit dem Mausrad oder mit **+** und **−** zoomst du von 5 × 5 bis 81 × 81 Gebieten, die Pfeile verschieben die Karte, **Hof** holt sie zurück. Von Anfang an kennst du deinen Hof, das Dorf mit Fachmarkt und Wohnviertel und die drei Orte am Wanderweg nördlich des Hofs. Alles andere liegt im Nebel.
+> Rings um deinen Hof liegt die Gegend in Gebieten von 72 × 72 Metern, jedes so groß wie dein Hof. Öffne die **Landkarte** über **Karte → Landkarte**, über die Hofsuche oder unten im Fenster **Streifzug ins Umland**. Norden ist oben. Mit dem Mausrad oder mit **+** und **−** zoomst du von 5 × 5 bis 81 × 81 Gebieten, die Pfeile verschieben die Karte, **Hof** holt sie zurück. Am Rand der Reichweite oder mit dem Hof in der Mitte sind Pfeile und **Hof** blass, der Hinweis am Zeiger nennt den Grund. Von Anfang an kennst du deinen Hof, das Dorf mit Fachmarkt und Wohnviertel und die drei Orte am Wanderweg nördlich des Hofs. Alles andere liegt im Nebel.
 >
 > **Ein Gebiet erkunden** · Gebiete neben Bekanntem, auch über Eck, zeigen schon ihre Landschaft und bleiben schraffiert, bis du dort warst. Wähle eines auf der Karte. Rechts stehen Landschaft, Funde, Richtung und Weg, etwa „Im Westen · 15 Min. hin, 30 Min. dort, 15 Min. zurück“. **Erkunden** schickt deine Figur am nächsten freien Hofrand los. Beim ersten Besuch erfährst du den Flurnamen, etwa „Hirschbühl“, und ob dort ein Ort liegt, zum Beispiel eine Quelle, eine Alte Linde, ein Biberdamm oder ein Weiler mit eigenem Namen. Danach öffnen sich die Gebiete daneben. So wächst die Karte mit jedem Gang weiter in den Nebel, bis 40 Gebiete in jede Richtung. Ein **Aussichtspunkt** auf einer Kuppe oder einem Heckenhang zeigt dir die Landschaft drei Gebiete weit.
 >
@@ -2550,6 +2552,8 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 | Schloss | Gerade nicht möglich. Ein Klick nennt den Grund, **F8** springt von Sperre zu Sperre |
 | Punkt oder Stern an der Ecke | Hier steht etwas an, oder die Schaltfläche ist neu freigeschaltet |
 
+> **In Entwicklung auf main · Schloss auf schmalen Schaltflächen** · In 1.6.0.0 steht das Schloss einer schmalen Schaltfläche immer in ihrer rechten oberen Ecke und kann dort das Ende einer langen Beschriftung berühren. Ab der nächsten Ausgabe sitzt es dann als kleine Marke auf der Oberkante der Schaltfläche. Ist dort kein Platz, steht es vor der Beschriftung. Warndreieck und Haken folgen derselben Regel.
+
 - Der Tastaturfokus ist ein heller Ring außen um die Schaltfläche. Er bleibt auch an einer Auswahl sichtbar.
 - Meldet das Spiel nach einem Klick ein Ergebnis, zeigt die Schaltfläche kurz einen Haken oder ein Kreuz an der Ecke. Die Meldung am unteren Rand nennt den Grund.
 - Beim **Gießen** steht neben **Gießen bestätigen**, wie viele Liter das Beet braucht und wie viele du hast. Reicht das Wasser nicht, siehst du die Fehlmenge, ob eine Teilgabe möglich ist und wie der Brunnen wieder voll wird. In einer Trockenperiode steht dort auch die [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet).
@@ -2593,7 +2597,7 @@ Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera
 
 ### Aus den Augen deiner Figur
 
-> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Läufst du schräg gegen einen Zaun, eine Hecke oder ein Beet, geht sie daran entlang. Gerade dagegen bleibt sie stehen und nimmt keinen Umweg. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn.
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Läufst du schräg gegen einen Zaun, eine Hecke oder ein Beet, geht sie daran entlang. Gerade dagegen bleibt sie stehen und nimmt keinen Umweg. Die Maus lenkt den Blick, ein kleiner Kreis in der Bildmitte zeigt, wohin du schaust. **Q** und **E** drehen ihn ebenfalls, **↑** hebt ihn und **↓** senkt ihn. Zoomen geht nur in der Hofansicht. Drehst du am Mausrad, erinnert dich die Meldungszeile einmal daran, dass **Y** zurückführt.
 
 **Klicken am Fadenkreuz** · Ein Rechtsklick öffnet die [Handgriffe](#handgriffe-am-objekt) für das Objekt in der Bildmitte. Ein Linksklick zeigt seine Karte oder schickt deine Bäuerin zu der Stelle am Boden, auf die du schaust. Solange ein Fenster oder Menü offen ist, siehst du den Mauszeiger wie gewohnt. Halte **Alt**, um ihn auch sonst zu sehen.
 
