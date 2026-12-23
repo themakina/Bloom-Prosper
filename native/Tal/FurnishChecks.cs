@@ -166,6 +166,10 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Click(At(a.X+.5f,a.Z+.5f));yield return 0;KeyPress(Key.Delete);yield return 0;  // ↳ Erste Werkbank wählen und entfernen.
         Must(HouseDraft.Item(2)==null&&FurnishPick==0&&HouseQuote.Ok&&HouseQuote.Cost==0&&HouseQuote.Bill.Dropped==1,"Entf entfernt · "+HouseQuote.Reason);  // ↳ Entfernen bringt nichts zurück.
         KeyPress(Key.Z,true);yield return 0;Must(HouseDraft.Item(2)!=null&&!HouseChanged,"Strg + Z holt sie zurück");  // ↳ Wieder da.
+        Click(At(a.X+.5f,a.Z+.5f));yield return 0;Hit("Name");yield return 0;Type("einrichten.name","Werkbank am Fenster");yield return 0;  // ↳ Zweiter Name, diesmal mit der Eingabetaste.
+        Ui.Widget<LineEdit>("einrichten.name").EmitSignal(LineEdit.SignalName.TextSubmitted,"Werkbank am Fenster");yield return 0;  // ↳ Eingabetaste im Namensfeld.
+        Must(HouseDraft.Item(2)?.Name=="Werkbank am Fenster"&&FurnishNaming==null&&!Ui.Editing&&HouseQuote.Ok&&HouseQuote.Cost==0,"Eingabetaste übernimmt den Namen · "+HouseDraft.Item(2)?.Name);  // ↳ Wie „Benennen“, kostenlos.
+        KeyPress(Key.Z,true);yield return 0;Must(HouseDraft.Item(2)?.Name==null&&!HouseChanged,"Strg + Z nimmt den Namen zurück");  // ↳ Wieder der Katalogname.
         Type("einrichten.suche","Landschaftsbild");yield return 0;Ui.DismissEdit();Hit("Stück Landschaftsbild");yield return 0;  // ↳ Wandschmuck.
         Must(FurnishHigh&&HouseShownView==HouseView.Open,"Hohe Wände für Wandstücke");  // ↳ Wandstücke brauchen die ganze Wand.
         Aim(a.X+.2f,a.Z+1.5f);  // ↳ Innen an der Westwand.
@@ -182,6 +186,6 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK EINRICHTEN IM SPIEL · {forms} · Einrichten am Eigenheim auch bei 120 % Schrift, Reiter Bauen und Einrichten · Katalog mit Seiten, Preisfolge, Raum- und Zweckfilter · ",  // ↳ Formen und Katalog.
             $"Spüle in der Küche gesucht, ohne Wand abgelehnt, in Salbei für {Euro.Show(sink.Price)} aufgestellt und nach dem Laden gleich · zwei Werkbänke, die zur Wand gedrehte nicht erreichbar, benannt, gedreht und mit Hingehen erreicht · Dach über der Figur abgehoben · ",  // ↳ Prüffälle.
-            $"Umsetzen, Umfärben, Entf und Strg + Z · Bild mit Umschalt, Rechtsklick und Esc · Hofsuche und F1 · {regions} Bedienflächen ohne Überlagerung");  // ↳ Wege und Flächen.
+            $"Umsetzen, Umfärben, Entf, Name mit der Eingabetaste und Strg + Z · Bild mit Umschalt, Rechtsklick und Esc · Hofsuche und F1 · {regions} Bedienflächen ohne Überlagerung");  // ↳ Wege und Flächen.
     }  // ↳ Ende von FurnishChecks
 }  // ↳ Ende von Main

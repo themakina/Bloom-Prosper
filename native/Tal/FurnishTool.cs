@@ -168,7 +168,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
             Button(Left+118,row,111,37,"Umsetzen",App.MoveFurnish,size:16,control:"Umsetzen",advice:"Das Stück folgt dem Zeiger bis zum nächsten Klick. Umstellen ist kostenlos.");  // ↳ Neuer Platz.
             Button(Left+236,row,111,37,"Entfernen",App.RemoveFurnish,size:16,control:"Entfernen",advice:"Nimmt das Stück und alles auf seiner Ablage aus dem Entwurf   ·   Entf");  // ↳ Entfernen bringt nichts zurück.
             if(App.FurnishNaming is {} name){  // ↳ Offene Namenseingabe.
-                SearchField("einrichten.name",Left,row+43,255,name,s=>App.FurnishNaming=s,kind.Name);  // ↳ Leeres Feld gibt den Katalognamen zurück.
+                SearchField("einrichten.name",Left,row+43,255,name,s=>App.FurnishNaming=s,kind.Name,App.NameFurnish);  // ↳ Leeres Feld gibt den Katalognamen zurück, die Eingabetaste übernimmt wie „Benennen“.
                 Button(Left+260,row+43,87,39,"Benennen",App.NameFurnish,size:16,control:"Benennen",advice:"Übernimmt den Namen in den Entwurf.");  // ↳ Name übernehmen.
             }else{  // ↳ Farbe, Name und Hingehen.
                 ShadeChoice("einrichten.umfaerben",Left,row+43,171,kind.Shades,Math.Max(0,Array.FindIndex(kind.Shades,s=>s.Id==pick.Shade)),i=>App.RecolourFurnish(kind.Shades[i].Id),"Andere Farbe wählen. Umfärben kostet den Katalogpreis.");  // ↳ Neue Variante.

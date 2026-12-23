@@ -10,6 +10,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly Dictionary<string,Action<int>> changes=[];  // ↳ Initialisiert changes mit []
     readonly Dictionary<string,Action<string>> edits=[];  // ↳ Initialisiert edits mit []
     readonly HashSet<string> live=[];  // ↳ Initialisiert live mit []
+    readonly Dictionary<string,Action> submits=[];  // ↳ Was die Eingabetaste in einem Suchfeld übernimmt, nur wo das Fenster es anbietet.
     bool setting;  // ↳ Legt setting vom Typ bool an
     Theme fieldTheme=null!;  // ↳ Initialisiert fieldTheme mit null!
     internal T Widget<T>(string id) where T:Control=>(T)fields[id];  // ↳ Widget liefert (T)fields[id]
@@ -283,14 +284,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         });  // ↳ Ende von anonyme Funktion
         c.Text=label;c.SetPressedNoSignal(value);changes[id]=i=>set(i!=0);  // ↳ Setzt c.Text auf label
     }  // ↳ Ende von Toggle
-    void SearchField(string id,float x,float y,float width,string query,Action<string> set,string hint){  // ↳ Definiert die Aktion SearchField
+    void SearchField(string id,float x,float y,float width,string query,Action<string> set,string hint,Action? submit=null){  // ↳ Eingabefeld, auf Wunsch übernimmt die Eingabetaste den Inhalt.
         var s=Field(id,new(x,y,width,39),hint,()=>{  // ↳ Initialisiert s mit Field(id,new(x,y,width,39),hint,()=>{ var…
             var control=new LineEdit{ClearButtonEnabled=true,MaxLength=64};  // ↳ Initialisiert control mit ein neues Objekt vom Typ LineEdit
             control.TextChanged+=txt=>{if(live.Contains(id)){edits[id](txt);QueueRedraw();}};  // ↳ Ergänzt control.TextChanged um txt=>{if(live.Contains(id)…
+            control.TextSubmitted+=_=>{if(live.Contains(id)&&submits.TryGetValue(id,out var go)){DismissEdit();go();QueueRedraw();}};  // ↳ Eingabetaste beendet die Eingabe und übernimmt wie die Schaltfläche daneben.
             return control;  // ↳ Liefert control
         });  // ↳ Ende von anonyme Funktion
         if(s.Text!=query)s.Text=query;  // ↳ Setzt s.Text auf query, falls s.Text!=query
         s.PlaceholderText=hint;edits[id]=set;  // ↳ Setzt s.PlaceholderText auf hint
+        if(submit!=null)submits[id]=submit;else submits.Remove(id);  // ↳ Suchfelder ohne Übernahme lassen die Eingabetaste wie bisher wirkungslos.
     }  // ↳ Ende von SearchField
 
     // Sliders and buttons use integral ticks. The text editor retains incomplete
