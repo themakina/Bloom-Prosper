@@ -13,7 +13,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
     ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
     ShowProject,  // ↳ Danach das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
-    ShowCover, ShowTakeover,  // ↳ Danach Versicherung und Hofübergabe der Hofkasse (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
+    ShowCover, ShowTakeover,  // ↳ Danach Versicherung und Hofübergabe der Hofkasse (BP-136.01), die zuerst in die Sammlung kamen.
+    ShowFest,  // ↳ Danach das Fenster „Beim Fest mitmachen“ (BP-088.06), das mit der Sammellandung 35 kam.
     ShowFarmOverview, ShowRules, ShowCauses,  // ↳ Danach Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01). „Overview“ bleibt die Hilfeübersicht.
     ShowLedger }  // ↳ Zuletzt das Tagesbuch, die Startseite des Hofbuchs (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
@@ -267,6 +268,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("projekt",business,"Dorfprojekte unterstützen","Vorhaben des Dorfrats mit Gaben vom Hof",  // ↳ Eintrag zum Fenster „Dorfprojekt“ (BP-088.05), hinten angefügt, damit die Folge der übrigen Einträge bleibt.
             "Der Dorfrat ruft über drei Jahre sieben Vorhaben aus. Mit Geld aus der Hofkasse und Ware aus dem Hoflager baut das Dorf sie, jedes wirkt danach dauerhaft.",  // ↳ Was Gaben bringen.
             v.VillageLife?"":"Dorfprojekte gibt es auf Höfen mit dem neuen Dorfplatz.","Dorfprojekt öffnen",Destination.ShowProject);  // ↳ Ältere Ortsanlagen ohne Dorfplatz haben keine Dorfprojekte.
+        yield return new(FestTasks.Tool,business,"Beim Fest mitmachen","Aufgabe am Jahreszeitenfest mit Ware vom Hof",  // ↳ Eintrag zum Fenster „Beim Fest mitmachen“ (BP-088.06), hinten angefügt wie das Dorfprojekt.
+            "An jedem Jahreszeitenfest ruft ein Haushalt eine kleine Aufgabe aus, etwa das Kürbiswiegen im Herbst. Mitmachen kostet Zeit und Ware aus dem Hoflager und bringt Freundschaft, aber kein Geld.",  // ↳ Was das Mitmachen kostet und bringt.
+            v.VillageLife?"":"Jahreszeitenfeste gibt es auf Höfen mit dem neuen Dorfplatz.","Fest öffnen",Destination.ShowFest);  // ↳ Das Fenster steht auch ohne Fest offen und zeigt dann das nächste.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

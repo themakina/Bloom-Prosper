@@ -1,5 +1,6 @@
 # Erinnerungen der Menschen im Tal an Geschäfte mit dem Hof (BP-083.05). Felder durch | getrennt, Kommentare mit #.
-# Kreise: haushalt (Kundschaft 2 bis 5), betrieb (Vertragspartner aus dem Katalog), personal (Angestellte). Jeder Kreis
+# Kreise: haushalt (Kundschaft 2 bis 5), betrieb (Vertragspartner aus dem Katalog), personal (Angestellte), dorf
+# (erkundete Nachbardörfer und die Kleinstadt der Landkarte, Kennung ist das Gebiet „x,z“, BP-012.06). Jeder Kreis
 # hat sein eigenes Wissen. Gespräche, Geschenke und Bitten der Freundschaft (BP-058) zählen hier nicht, damit dieselbe
 # Tat nicht zweimal wirkt. Eine Erinnerung wirkt ab dem nächsten Morgen und verliert je Halbwertszeit die Hälfte.
 # Die Namen der Personen stehen im Spielstand und können sich ändern. Sätze sprechen deshalb in der ersten Person.
@@ -22,3 +23,12 @@ erhoehung|personal|6|42|nein|mehr Lohn bekommen|Über die Lohnerhöhung freue ic
 urlaub_ja|personal|4|21|nein|Wunschtag frei bekommen|Danke, dass ich an meinem Wunschtag frei hatte.
 urlaub_nein|personal|-5|21|nein|Wunschtag nicht frei bekommen|Meinen freien Tag hätte ich wirklich gebraucht.
 fortbildung|personal|4|28|nein|Fortbildung bekommen|Die Fortbildung hat mir viel gebracht.
+# Nachbarorte (BP-012.06): Ein Ort erinnert sich als Ganzes an die Handelsgänge. Die Sätze sprechen die Leute in den Läden.
+erstbesuch|dorf|2|21|nein|zum ersten Mal Ware gebracht|Schön, dass jemand vom Hof den Weg zu uns gefunden hat.
+wunschwoche|dorf|6|28|nein|Wunsch der Woche erfüllt|Dass du uns den Wunsch der Woche erfüllt hast, spricht sich herum.
+markttag|dorf|2|21|nein|zum Markttag gekommen|Am Markttag rechnen wir inzwischen mit deinem Korb.
+stammgast|dorf|3|28|nein|in einer Woche wiedergekommen|Man kennt dich hier inzwischen. Komm bald wieder.
+vielfalt|dorf|2|14|nein|drei Waren auf einmal gebracht|Gleich drei Sorten auf einmal, das freut alle Läden.
+spitzenware|dorf|3|20|ja|beste Güte gebracht|Bei „{ware}“ hattest du zuletzt beste Ware dabei.
+knapp|dorf|-4|20|ja|kurz vor dem Verderb verkauft|Bei „{ware}“ blieb uns nach dem Kauf kaum ein frischer Tag.
+lange_fort|dorf|-2|14|nein|vier Wochen nicht gekommen|Wir dachten schon, du hättest uns vergessen.

@@ -113,7 +113,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
         Button(Left+269,223,36,30,"‹",()=>storyPage=(V,n-1),blocked:n>1?null:"Das ist das erste Kapitel.",control:"Voriges Kapitel");  // ↳ Blättert zurück.
         Button(Left+311,223,36,30,"›",()=>storyPage=(V,n+1),blocked:storyNext==""?null:storyNext,control:"Nächstes Kapitel");  // ↳ Blättert zu einem begonnenen Kapitel vor.
         T($"Brief von {c.Sender}   ·   {c.Role}",Left,266,Span,15,Sub);  // ↳ Absender und Rolle im Dorf.
-        Paragraph(c.Letter,Left,290,Span,Ink,StoryLetterRows,14,18);  // ↳ Der Brief in höchstens sieben Zeilen.
+        Paragraph(c.Letter,Left,290,Span,Ink,StoryLetterRows,14,18,grow:true);  // ↳ Der Brief in höchstens sieben Zeilen. Der Platz bis zur Linie bleibt frei, bei großer Schrift darf er wachsen.
         DrawLine(new(Left,412),new(Left+Span,412),Line,1);  // ↳ Trennt Brief und Anliegen.
         T("ANLIEGEN",Left,430,90,14,Green);  // ↳ Überschrift der Anliegen.
         T(storyStatus,Left+90,430,Span-90,14,Sub,false,false,true);  // ↳ Stand und Frist rechtsbündig.

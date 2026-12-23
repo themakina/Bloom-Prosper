@@ -67,8 +67,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             LinkButton(Left,676,Span,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Talboten.
             return;  // ↳ Mehr gibt es auf diesem Hof nicht.
         }  // ↳ Ende von Bedingung !V.VillageLife
-        T("Heute",Left,238,Span-140,15,Sub);  // ↳ Überschrift des heutigen Tages, rechts daneben der Weg zum Dorfprojekt.
-        float project=LinkFit("Dorfprojekt",14);  // ↳ Breite des Verweises mit Pfeil.
+        float project=LinkFit("Dorfprojekt",14),join=LinkFit("Mitmachen",14);  // ↳ Breite der Verweise mit Pfeil.
+        T("Heute",Left,238,Span-project-join-16,15,Sub);  // ↳ Überschrift des heutigen Tages, rechts daneben die Wege zum Mitmachen und zum Dorfprojekt.
+        LinkButton(Left+Span-project-8-join,219,join,28,"Mitmachen",()=>OpenFest(),size:14,control:"Zum Mitmachen",  // ↳ Weg zur Aufgabe des Jahreszeitenfests (BP-088.06), links neben dem Dorfprojekt.
+            advice:V.FestToday is var (_,todayTask)?$"Heute beim {calendarToday?.Name}: {todayTask.Name}":V.FestNext is var (nextFeast,nextTask)?$"{nextFeast.Name} {EventWhen(nextFeast.Start)}: {nextTask.Name}":"Aufgaben an den Jahreszeitenfesten",across:true);  // ↳ Aufgabe vor dem Klick, ↗ hinüber.
         LinkButton(Left+Span-project,219,project,28,"Dorfprojekt",()=>OpenProject(),size:14,control:"Zum Dorfprojekt",  // ↳ Weg zu den Vorhaben des Dorfrats (BP-088.05), rechts über „Zeigen“.
             advice:V.ProjectNow is {} p?$"{p.Spec.Name}: {(p.Phase=="sammelt"?"Gaben vom Hof gesucht":p.Phase=="baut"?$"Einweihung an Tag {p.Ready}":$"Aufruf an Tag {p.Opens}")}":"Alle Vorhaben des Dorfrats sind eingeweiht.",across:true);  // ↳ Stand des Vorhabens vor dem Klick, ↗ hinüber.
         if(calendarToday is {} e){  // ↳ Heute ist ein Termin.

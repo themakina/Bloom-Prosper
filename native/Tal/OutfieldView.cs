@@ -27,10 +27,11 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Außenflächen.
     }  // ↳ Ende von OpenNearestOutfield
 
     // Fähnchen einer Fläche auf der Karte, in der Legende und rechts beim Gebiet: dunkel zum Kauf, auf goldenem Grund im
-    // eigenen Besitz.
-    void PlotSign(Vector2 c,float size,bool owned){  // ↳ Mitte und Kantenlänge.
+    // eigenen Besitz. Auf dem Fensterpapier von Legende, Auswahl und Flächenansicht (onPaper) steht das Fähnchen zum Kauf in der
+    // Farbe der Schrift daneben, hell auf dem dunklen Fenster. Vorher stand es dort tintendunkel vor „Land zu kaufen“ (BP-012.05).
+    void PlotSign(Vector2 c,float size,bool owned,bool onPaper=false){  // ↳ Mitte und Kantenlänge, onPaper außerhalb der Kartenfläche.
         if(owned){DrawCircle(c,size*.6f,Ink);DrawCircle(c,size*.6f-Math.Max(1.5f,size*.08f),Ochre);}  // ↳ Goldene Scheibe mit dunklem Rand.
-        Sign("land",c.X,c.Y,owned?size*.8f:size,owned?Pine:Ink);  // ↳ Feld mit Fähnchen, auf der Scheibe etwas kleiner.
+        Sign("land",c.X,c.Y,owned?size*.8f:size,owned?Pine:onPaper?PaperSign(c,plotSigns):Ink);  // ↳ Feld mit Fähnchen, auf der Scheibe etwas kleiner, zum Kauf auf dem Fenster hell.
     }  // ↳ Ende von PlotSign
     // Zeile am Zeiger über einem erkundeten Gebiet mit Fläche, sonst null.
     internal string? PlotHover(TractView v)=>v.Level!=TractLevel.Known||V.OutfieldIn(v.Tract) is not {} h?null:  // ↳ Erst nach dem Erkunden.
@@ -108,7 +109,7 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Außenflächen.
     // Rechts beim gewählten Gebiet: Fähnchen, Nutzung mit Größe und Preis oder Besitz, darunter Nutzung oder Stand von heute.
     void PlotBrief(Outfield h){  // ↳ An der Stelle des entdeckten Orts.
         bool mine=V.PlotAt(h.At)!=null;var today=PlotToday(V,h);  // ↳ Besitz und heutiger Stand.
-        PlotSign(new(LandX+9,600),18,mine);T(PlotLine(V,h),LandX+24,600,LandW-24,17,Ink,false,true);  // ↳ Fähnchen und Zeile.
+        PlotSign(new(LandX+9,600),18,mine,onPaper:true);T(PlotLine(V,h),LandX+24,600,LandW-24,17,Ink,false,true);  // ↳ Fähnchen und Zeile auf dem Fenster.
         Paragraph(mine?$"{today.Head}. {today.Line}":h.Use.Note,LandX,622,LandW,Fade,2,14,18);  // ↳ Stand der eigenen Fläche oder was die Nutzung bedeutet.
         hints.Add((new(LandX,590,LandW,20),"Außenfläche",true,$"{h.Lay.Name}: {h.Lay.Note}"));  // ↳ Lage am Zeiger.
     }  // ↳ Ende von PlotBrief
@@ -118,7 +119,7 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Außenflächen.
         var t=plotAt;  // ↳ Gemerkte Fläche.
         if(!V.Explored(t)||V.OutfieldIn(t) is not {} h){landPlot=false;LandControls(LandSpans[landZoom]);LandLegend();LandChoice(V.TractInfo(landPick));return;}  // ↳ Ohne erkundetes Angebot die gewöhnliche Seite.
         var plot=V.PlotAt(t);string name=V.OutfieldName(h);  // ↳ Besitz und Name.
-        PlotSign(new(LandX+13,236),24,plot!=null);T(name,LandX+36,234,LandW-36,24,Ink,false,true);  // ↳ Fähnchen und Name.
+        PlotSign(new(LandX+13,236),24,plot!=null,onPaper:true);T(name,LandX+36,234,LandW-36,24,Ink,false,true);  // ↳ Fähnchen und Name auf dem Fenster.
         T(PlotSub(V,h),LandX,260,LandW,15,Green);Paragraph(h.Use.Note,LandX,286,LandW,Ink,2,14,18);  // ↳ Stand, Größe, Lage und Nutzung.
         Paragraph($"{h.Lay.Name}: {h.Lay.Note}",LandX,330,LandW,Fade,2,14,18);  // ↳ Was die Lage bedeutet.
         DrawLine(new(LandX,366),new(LandX+LandW,366),Line,1);  // ↳ Trennt Fläche und Ertrag.

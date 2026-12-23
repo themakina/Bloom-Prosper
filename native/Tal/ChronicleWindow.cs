@@ -328,7 +328,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(546,y,894,62,Leaf,12);  // ↳ Ruft Box auf
             T($"Tag {line.Day}",568,y+21,96,17,Ink,false,true);  // ↳ Ruft T auf
             T($"Jahr {line.Year}",568,y+44,96,14,Fade);  // ↳ Ruft T auf
-            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau" or "Meisterbrief"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow","Fertigkeit"=>"up",RegionHistory.Kind=>"leaf",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);  // ↳ Zeichen je Art des Eintrags, eine neue Fertigkeitsstufe zeigt nach oben, ein Ort der Heimatkunde trägt das Blatt (BP-093.03).
+            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau" or "Meisterbrief"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow","Fertigkeit"=>"up",RegionHistory.Kind=>"leaf","Fest"=>"people",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);  // ↳ Zeichen je Art des Eintrags, eine neue Fertigkeitsstufe zeigt nach oben, ein Ort der Heimatkunde trägt das Blatt (BP-093.03), eine Teilnahme am Fest die Menschen (BP-088.06).
             T(line.Title,718,y+21,470,17,Ink,false,true);  // ↳ Ruft T auf
             T(line.Text,718,y+44,702,14,Fade);  // ↳ Ruft T auf
             T(line.Points>0?$"{line.Kind}   ·   +{line.Points} Ansehen":line.Kind,1196,y+21,224,14,Green,false,false,true);  // ↳ Ruft T auf

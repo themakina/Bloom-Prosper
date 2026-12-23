@@ -60,6 +60,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "cook" or "jar"=>!ValidKitchen(j),  // ↳ Für "cook" or "jar" gilt !ValidKitchen(j)
             string t when Pasture.Job(t)=>true,  // ↳ Arbeiten bei den Weidetieren gelten nur am geplanten Tag.
             Smokery.Tool=>true,  // ↳ Ein Räuchergang gilt nur am geplanten Tag, über Nacht verdirbt der frische Fisch (BP-047.13).
+            FestTasks.Tool=>true,  // ↳ Das Mitmachen gilt nur am Festtag (BP-088.06).
             "dandelion" or "wildleaves" or "wildmeal" or "wildflowers"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
             "soil_probe"=>!ValidGardenWork(j),  // ↳ Ein inzwischen bepflanztes Beet braucht keine Messung mehr.
             "rain_gauge"=>!ValidGardenWork(j),  // ↳ Ein umgestellter Regenmesser wird am alten Platz nicht mehr abgelesen.

@@ -121,7 +121,7 @@ public static class RivalTests  // ↳ Bündelt die Proben der Nachbarhöfe am M
         v.F.Market[plan.Crop].Supply=60;  // ↳ Der Hof hat den Markt heute überfüllt.
         Check(v.Finish().Ok,"Liefermorgen");  // ↳ Die Gärtnerei bietet an.
         Check(farm.Answer is {} answer&&answer.Crop==plan.Crop&&(answer.Left==answer.Units&&!answer.Sold||answer.Clearance),"Partie zurückgehalten oder als letzter Versuch abverkauft");  // ↳ Preisgrenze schützt vor billigem Verkauf.
-        Check(v.Notices.Any(n=>n.Day==v.F.Day&&n.Text.StartsWith(Valley.EstateName(1),StringComparison.Ordinal)),"Hofpost nennt die Gärtnerei");  // ↳ Sichtbar für den Spieler.
+        Check(v.Notices.Any(n=>n.Day==v.F.Day&&n.Text.Contains(Valley.EstateName(1),StringComparison.Ordinal)&&n.Text.Contains(" × "+Valley.Content.Goods[plan.Crop].Name,StringComparison.Ordinal)),"Hofpost nennt die Gärtnerei");  // ↳ Sichtbar für den Spieler, der Satz kann auch mit dem Gebot beginnen (BP-086.05).
         if(farm.Answer is {Left:>0}){var stock=v.RivalArrivals().Single(a=>a.Farm==1);Check(stock.Stored&&stock.Day==v.F.Day+1&&v.RivalField(farm).StartsWith("Lager",StringComparison.Ordinal),"Gelagerte Partie für morgen angekündigt");}  // ↳ Lager im Fenster.
         Reload(v);  // ↳ Speichern und Laden mit Lagerpartie.
     }  // ↳ Ende von Hold

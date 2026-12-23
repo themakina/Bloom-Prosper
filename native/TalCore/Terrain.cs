@@ -97,6 +97,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "earth"=>j.Units,"fish_catch"=>CastTime(j),"sow"=>Duration(j.Tool)*(1+.25*j.Density),  // ↳ Für "earth" gilt j.Units
         "cook" when j.Units>0=>KitchenLength(j),  // ↳ Spülen des Trichters oder Bürsten der Flaschen kostet Zeit.
         Outskirts.Tool=>ForayLength(j),  // ↳ Hin, vor Ort und zurück zum Wanderweg, fest je Ort (BP-093.01), bei einem Gebiet der Landkarte nach Entfernung vom Ausgang (BP-012.01).
+        FestTasks.Tool=>FestLength(j),  // ↳ Minuten der Festaufgabe aus Festbeitraege.psv (BP-088.06).
         _=>Duration(j.Tool)  // ↳ Für _ gilt Duration(j.Tool)
     };  // ↳ Ende von Length
     public EarthDraft Survey(EarthPlan plan)  // ↳ Definiert Survey mit Rückgabetyp EarthDraft

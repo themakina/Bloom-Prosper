@@ -122,7 +122,7 @@ public sealed record HouseBill(int Walls,int Removed,int Doors,int Windows,int F
 }  // ↳ Ende von HouseBill
 
 /// <summary>Grundriss eines Eigenheims. Unveränderlich: jede Bearbeitung liefert einen neuen Entwurf, das trägt Rücknahme und Wiederholung.</summary>
-public sealed class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorschau und 3D-Modell.
+public sealed partial class HousePlan  // ↳ Gemeinsame Quelle für Kern, Proben, Vorschau und 3D-Modell, Wohnen in HomeLife.cs.
 {  // ↳ Beginn von HousePlan
     [JsonInclude] public string[] Walls {get;private init;}  // ↳ Wandstücke in kanonischer Reihenfolge.
     [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string[]? Doors {get;private init;}  // ↳ Wandstücke mit Tür.

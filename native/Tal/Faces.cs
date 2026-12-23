@@ -103,7 +103,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
         faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();overlayInk=int.MaxValue;paneInk=0;paneFloor=-1;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
-        townSigns.Clear();  // ↳ Markisen der Nachbardörfer auf dem Fensterpapier beginnen neu.
+        SettleRows();  // ↳ Reihen des letzten Bildes geben die Grade dieses Bildes vor.
+        townSigns.Clear();plotSigns.Clear();  // ↳ Markisen der Nachbardörfer und Fähnchen der Außenflächen auf dem Fensterpapier beginnen neu.
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
         if(last.Count>0)last.Clear();  // ↳ Leert last, falls last.Count>0
@@ -111,6 +112,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var id in now)last.Add(id);  // ↳ Verarbeitet jedes id aus now
         now.Clear();  // ↳ Leert now
     }  // ↳ Ende von Carry
+    // Schaltflächen einer Reihe stehen in einem Grad (BP-105.02). Jede Platte, deren Beschriftung in eine Zeile passt, meldet
+    // ihren eingepassten Grad mit ihrer Fläche im Bild. Zu Beginn des nächsten Bildes fasst SettleRows Platten mit gleicher
+    // Ober- und Unterkante, zwischen denen höchstens 24 Punkte frei sind, zu einer Reihe. Label zeichnet dann jede Beschriftung
+    // höchstens im kleinsten Grad ihrer Reihe. Wie Carry wirkt das ein Bild später: Ein ruhendes Fenster steht ab dem zweiten
+    // Bild einheitlich, während eines Zugs am Fenster gilt der eigene Grad.
+    readonly List<(Rect2 Rect,int Grade)> rowNow=[];  // ↳ Eigene Grade der Platten in diesem Bild.
+    readonly Dictionary<Rect2,int> rowMost=[];  // ↳ Obergrenze je Platte aus dem letzten Bild.
+    readonly List<(string Id,Rect2 Rect,int Grade,int Own)> plateInk=[];  // ↳ Nur in Proben: gezeichneter und eigener Grad jeder einzeiligen Platte.
+    internal IReadOnlyList<(string Id,Rect2 Rect,int Grade,int Own)> PlateInk=>plateInk;  // ↳ Für die Probe der Reihen, gilt für das letzte Bild.
+    static readonly Comparison<(Rect2 Rect,int Grade)> RowOrder=(a,b)=>a.Rect.Position.Y!=b.Rect.Position.Y?a.Rect.Position.Y.CompareTo(b.Rect.Position.Y):  // ↳ Erst nach Oberkante,
+        a.Rect.Size.Y!=b.Rect.Size.Y?a.Rect.Size.Y.CompareTo(b.Rect.Size.Y):a.Rect.Position.X.CompareTo(b.Rect.Position.X);  // ↳ dann nach Höhe und von links nach rechts.
+    // Für SettleRows und Probe: b steht in derselben Reihe direkt rechts neben a.
+    internal static bool SameRow(Rect2 a,Rect2 b)=>Math.Abs(a.Position.Y-b.Position.Y)<.5f&&Math.Abs(a.Size.Y-b.Size.Y)<.5f&&b.Position.X-a.End.X is>=-.5f and<=24f;  // ↳ Gleiche Kanten, Lücke bis 24 Punkte.
+    void SettleRows(){  // ↳ Fasst die Platten des letzten Bildes zu Reihen.
+        rowMost.Clear();  // ↳ Ohne Reihe gilt keine Obergrenze.
+        if(rowNow.Count>1)rowNow.Sort(RowOrder);  // ↳ Nachbarn einer Reihe stehen danach hintereinander.
+        for(int start=0,i=1;i<=rowNow.Count;i++){  // ↳ Läuft über die sortierten Platten, das Ende schließt die letzte Reihe.
+            if(i<rowNow.Count&&SameRow(rowNow[i-1].Rect,rowNow[i].Rect))continue;  // ↳ Die Reihe geht weiter.
+            if(i-start>1){  // ↳ Eine Reihe aus mindestens zwei Platten.
+                int least=int.MaxValue;for(int k=start;k<i;k++)least=Math.Min(least,rowNow[k].Grade);  // ↳ Kleinster eigener Grad der Reihe.
+                for(int k=start;k<i;k++)rowMost[rowNow[k].Rect]=least;  // ↳ Gilt im nächsten Bild für jede Platte der Reihe.
+            }  // ↳ Ende der Reihe
+            start=i;  // ↳ Die nächste Reihe beginnt hier.
+        }  // ↳ Ende der Schleife
+        rowNow.Clear();plateInk.Clear();  // ↳ Das neue Bild meldet neu.
+    }  // ↳ Ende von SettleRows
+    int RowMost(Rect2 bounds)=>rowMost.TryGetValue(bounds,out int most)?most:int.MaxValue;  // ↳ Obergrenze der Platte, ohne Reihe keine.
     // Aufmerksamkeit: Die genannte Schaltfläche wird ruhig hervorgehoben, solange der Aufruf je Bild erfolgt.
     internal void Attend(string label)=>attendNow.Add(label);  // ↳ Attend liefert attendNow.Add(label)
     // Neu freigeschaltet: bleibt markiert, solange der Aufruf je Bild erfolgt.
@@ -314,6 +342,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(symbol!=null&&role==FaceRole.Secondary)role=title is "×" or "–"?FaceRole.Symbol:FaceRole.Stepper;  // ↳ Setzt role auf je nach title is "×" or "–" entweder FaceRole.Symbol oder FaceRole.Stepper, falls symbol!=null&&role==FaceRole.Secondary
         var fg=Face(role,rect,id,handler,selected,enabled,advice);  // ↳ Initialisiert fg mit Face(role,rect,id,handler,selected,enabled…
         int self=faces.Count-1;var mode=faces[self].Mode;  // ↳ Eigene Fläche, eben von Face gemerkt, und ihr Zustand.
+        bool plate=role is FaceRole.Secondary or FaceRole.Primary or FaceRole.Confirm or FaceRole.Cancel or FaceRole.Critical;  // ↳ Nur Platten bilden Reihen, keine Reiter, Werkzeuge oder Verweise.
+        int most=plate?RowMost(faces[self].Bounds):int.MaxValue;  // ↳ Grad der Reihe aus dem letzten Bild.
         float w=rect.Size.X,h=rect.Size.Y,x=rect.Position.X,y=rect.GetCenter().Y+((mode&FaceMode.Down)!=0?.5f:0);  // ↳ Legt w, h, x, y vom Typ float an
         if(symbol!=null){Sign(symbol,x+w/2,y,Math.Min(22,Math.Min(w,h)-11),fg);return;}  // ↳ Führt den Zweig aus, wenn symbol!=null
         // Ein Zeichen vor dem Text trägt die Bedeutung zusätzlich zur Farbe.
@@ -346,7 +376,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(!room&&lead==linkSign)arrowless.Add(id);  // ↳ Der Verweis verliert seinen Pfeil, die Regelprüfung nennt ihn.
             // Sind Ecke und Oberkante belegt, etwa in einem engen Raster bei großer Schrift, steht das Zeichen doch vor der
             // Beschriftung, die dafür kleiner wird. So berührt es sie nie.
-            if(!room&&lead!=linkSign&&h>=26&&SignAhead(title,rect,self,left,right,y,step,align))room=true;  // ↳ Vorschau vor dem Zeichnen.
+            if(!room&&lead!=linkSign&&h>=26&&SignAhead(title,rect,self,left,right,y,step,align,most))room=true;  // ↳ Vorschau vor dem Zeichnen.
             if(room){  // ↳ Führt den Zweig aus, wenn room
                 // Der Pfeil eines Verweises steht direkt vor der Beschriftung, beide zusammen mittig.
                 if(lead==linkSign){  // ↳ Führt den Zweig aus, wenn lead==linkSign
@@ -360,7 +390,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else if(h>=26&&lead!=linkSign)corner=lead;  // ↳ Ohne Platz daneben folgt das Zeichen erst nach der Beschriftung.
         }  // ↳ Ende von Bedingung lead!=null
         int ink=inked.Count;  // ↳ Erste Zeile der eigenen Beschriftung in inked.
-        Label(title,x+left,y,w-left-right,h,step,fg,id,align);  // ↳ Ruft Label auf
+        Label(title,x+left,y,w-left-right,h,step,fg,id,align,most,plate?faces[self].Bounds:default);  // ↳ Beschriftung im Grad der Reihe, Platten melden ihre Fläche.
         if(corner!=null)CornerSign(corner,rect,self,ink,role,mode,fg);  // ↳ Erst jetzt steht fest, wie weit die Beschriftung reicht.
     }  // ↳ Ende von FaceButton
     // Zustandszeichen einer Schaltfläche, neben deren Beschriftung kein Platz ist (BP-105.02). Es steht rechts oben in der Ecke,
@@ -397,23 +427,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Vorschau vor dem Zeichnen: Findet das Zeichen nach der Beschriftung weder auf der Oberkante noch in der Ecke Platz, steht es
     // vor ihr, sofern sie daneben noch in eine Zeile passt. Die Oberkante prüft gegen Zeilen und Flächen, die schon im Bild stehen,
     // die Ecke gegen die Beschriftung, eingepasst wie in Label. Braucht sie zwei Zeilen oder wird gekürzt, gilt die Ecke als belegt.
-    bool SignAhead(string title,Rect2 rect,int self,float left,float right,float y,int step,HorizontalAlignment align){  // ↳ Für FaceButton.
+    bool SignAhead(string title,Rect2 rect,int self,float left,float right,float y,int step,HorizontalAlignment align,int most){  // ↳ Für FaceButton, most wie in Label.
         var plate=faces[self].Bounds;  // ↳ Eigene Platte im Bild.
         if(!SignTouches(SignBody(ScreenRect(EdgeBox(rect)),plate),side?paneInk:0,inked.Count,side?paneFace:0,self))return false;  // ↳ Die Oberkante ist frei.
         float box=rect.Size.X-left-right;string text=title;  // ↳ Breite für die Beschriftung, text wird eingepasst.
-        float width=FitLabel(ref text,box,step,out int size);  // ↳ Breite und Grad der einzeiligen Beschriftung.
+        float width=FitLabel(ref text,box,step,out int size,most,out _);  // ↳ Breite und Grad der einzeiligen Beschriftung im Grad der Reihe.
         if(width<=box){  // ↳ Eine Zeile wie in Label.
             float start=rect.Position.X+left+(align==HorizontalAlignment.Left?0:align==HorizontalAlignment.Right?box-width:(box-width)*.5f);  // ↳ Linker Rand wie in Inked.
             if(!SignBody(ScreenRect(CornerBox(rect)),plate).Intersects(InkCore(ScreenRect(new Rect2(start,y-size*.5f,width,size*1.1f)))))return false;  // ↳ Die Ecke ist frei.
         }  // ↳ Ende der einzeiligen Beschriftung.
-        text=title;return FitLabel(ref text,box-21,step,out _)<=box-21;  // ↳ Vor der Beschriftung nur, wenn sie daneben in eine Zeile passt.
+        text=title;return FitLabel(ref text,box-21,step,out _,most,out _)<=box-21;  // ↳ Vor der Beschriftung nur, wenn sie daneben in eine Zeile passt.
     }  // ↳ Ende von SignAhead
     // Erwärmung der Platte unter dem Zeiger in fünf Stufen aus der Verweildauer amt.
     static float HoverHeat(float amt)=>amt<=0?0:MathF.Round(5*amt/Botanical.HoverTime)*.2f;  // ↳ Für Face und CornerSign.
 
     // Einzeilige Beschriftung einpassen wie bisher am Anfang von Label: erst engere Trenner, dann kleiner bis 14 Punkte. Liefert
     // die Breite, text und size in der gesetzten Form. Label und die Vorschau SignAhead rechnen so gleich (BP-105.02).
-    float FitLabel(ref string text,float w,int step,out int size){  // ↳ Für Label und SignAhead.
+    // Mit most zeichnet Label höchstens in diesem Grad, own nennt den Grad, den die Beschriftung für sich hätte, 0 ohne eine Zeile.
+    float FitLabel(ref string text,float w,int step,out int size)=>FitLabel(ref text,w,step,out size,int.MaxValue,out _);  // ↳ Ohne Reihe.
+    float FitLabel(ref string text,float w,int step,out int size,int most,out int own){  // ↳ Für Label und SignAhead.
         size=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));  // ↳ Grad in der gewählten Textgröße, höchstens drei Punkte über der Stufe.
         float width=strong.GetStringSize(text,fontSize:size).X;  // ↳ Initialisiert width mit strong.GetStringSize(text,fontSize:size).X
         if(width>w&&text.Contains("  ")){  // ↳ Führt den Zweig aus, wenn width>w&&text.Contains(" ")
@@ -425,14 +457,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung width>w&&text.Contains(" ")
         int floor=Math.Min(size,14);  // ↳ Initialisiert floor mit den kleineren Wert aus (size,14)
         while(size>floor&&width>w){size--;width=strong.GetStringSize(text,fontSize:size).X;}  // ↳ Wiederholt den Block, solange size>floor&&width>w
+        own=width<=w?size:0;  // ↳ Eigener Grad in einer Zeile, 0 wenn sie so nicht passt.
+        if(own>most){size=most;width=strong.GetStringSize(text,fontSize:size).X;}  // ↳ Höchstens im kleinsten Grad der Reihe.
         return width;  // ↳ Breite im eingepassten Grad.
     }  // ↳ Ende von FitLabel
     // Beschriftung einer Schaltfläche in festen Schriftgraden. Reicht der Platz
     // nicht, werden erst die Trenner enger, dann der Grad kleiner, dann zwei
     // Zeilen genutzt. Gekürzt wird nur als letzter Ausweg und dann gemeldet.
-    void Label(string text,float x,float y,float w,float h,int step,Color c,string id,HorizontalAlignment align=HorizontalAlignment.Center){  // ↳ Definiert die Aktion Label
+    void Label(string text,float x,float y,float w,float h,int step,Color c,string id,HorizontalAlignment align=HorizontalAlignment.Center,int most=int.MaxValue,Rect2 row=default){  // ↳ Definiert die Aktion Label
         string raw=text;  // ↳ Initialisiert raw mit text
-        float width=FitLabel(ref text,w,step,out int size);  // ↳ Engere Trenner, dann kleiner bis 14 Punkte.
+        float width=FitLabel(ref text,w,step,out int size,most,out int own);  // ↳ Engere Trenner, dann kleiner bis 14 Punkte, höchstens im Grad der Reihe.
+        if(own>0&&row.Size.X>0){rowNow.Add((row,own));if(App is {Testing:true})plateInk.Add((id,row,size,own));}  // ↳ Die Platte meldet ihren eigenen Grad, Proben sehen den gezeichneten.
         if(width>w&&h>=38&&text.Length>7){  // ↳ Führt den Zweig aus, wenn width>w&&h>=38&&text.Length>7
             var split=SplitLabel(raw,text);  // ↳ Initialisiert split mit SplitLabel(raw,text)
             int top=Math.Min(size,Math.Max(13,(int)((h-8)*.42f)));  // ↳ Initialisiert top mit den kleineren Wert aus (size,Math.Max(13,(int)((h-8)*.42f)))
@@ -520,8 +555,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");  // ↳ Initialisiert PenMarks mit System.Buffers.SearchValues.Create…
     static string PenKey(char c)=>c switch{'→'=>"arrow",'←'=>"arrowleft",'↑'=>"up",'↓'=>"down",'↗'=>"open",'✓'=>"check",'★'=>"star",'●'=>"dot",_=>"shift"};  // ↳ PenKey liefert den passenden Fall für c
-    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Schreibt eine Zeile von T in der gewählten Textgröße.
-        int want=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));  // ↳ Größe in der gewählten Textgröße.
+    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align,bool exact=false){  // ↳ Schreibt eine Zeile von T in der gewählten Textgröße.
+        int want=exact?size:Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));  // ↳ Größe in der gewählten Textgröße. Mit exact kommt sie schon so aus Flow, alle Zeilen eines Absatzes gleich.
         bool cut=WriteSized(font,text,x,y,w,want,TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);  // ↳ Verkleinert bis 13 Punkte und kürzt erst danach mit „…“.
         if(cut)cutInk.Add((inked.Count-1,text));  // ↳ WriteSized hat die Zeile eben als letzte in inked gemerkt. Die Regel „Zeile gekürzt“ nennt sie mit vollem Text (BP-105.05).
         else if(written==13&&want>=16&&StylePrefs.Text==100)tinyInk.Add((inked.Count-1,text));  // ↳ Bei Textgröße 100 ab 16 Punkten gewünscht und bis auf 13 verkleinert: Die Regel „Kleinstschrift“ nennt die Zeile (BP-105.06).
@@ -570,19 +605,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         inked.Add(ScreenRect(new Rect2(left,y-size*.5f,width,size*1.1f)));  // ↳ Höhe von Ober- bis Unterlänge um die Mittellinie y.
         written=size;  // ↳ Für die Regel „Kleinstschrift“ in Write.
     }  // ↳ Ende von Inked
-    void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Definiert die Aktion WriteMarked
-        float Measure(int s){  // ↳ Definiert die lokale Funktion Measure
-            float total=0;int from=0;  // ↳ Initialisiert total mit 0
-            for(int i=0;i<=text.Length;i++){  // ↳ Wiederholt den Schritt, solange i<=text.Length
-                if(i<text.Length&&!PenMarks.Contains(text[i]))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls i<text.Length&&!PenMarks.Contains(text[i…
-                if(i>from)total+=font.GetStringSize(text[from..i],fontSize:s).X;  // ↳ Ergänzt total um font.GetStringSize(text[from.…, falls i>from
-                if(i<text.Length)total+=s*.94f;  // ↳ Ergänzt total um s*.94f, falls i<text.Length
-                from=i+1;  // ↳ Setzt from auf i+1
-            }  // ↳ Ende von Zählschleife
-            return total;  // ↳ Liefert total
-        }  // ↳ Ende von Measure
-        float width=Measure(size);  // ↳ Initialisiert width mit Measure(size)
-        while(size>13&&width>w){size--;width=Measure(size);}  // ↳ Wiederholt den Block, solange size>13&&width>w
+    // Breite einer Zeile, wie WriteSized sie zeichnet. Ein Federzeichen nimmt 0,94 der Schriftgröße ein. Flow prüft damit, ob ein
+    // Absatz in einem Grad passt, so verkleinert das Zeichnen danach keine seiner Zeilen mehr für sich (BP-105.06).
+    float DrawnWidth(Font font,string text,int size){  // ↳ Für WriteMarked und Flow.
+        if(text.AsSpan().IndexOfAny(PenMarks)<0)return font.GetStringSize(text,fontSize:size).X;  // ↳ Ohne Federzeichen misst die Schrift allein.
+        float total=0;int from=0;  // ↳ Summe der Teilstücke und Anfang des laufenden Stücks.
+        for(int i=0;i<=text.Length;i++){  // ↳ Läuft bis hinter das letzte Zeichen, so zählt auch das Schlussstück.
+            if(i<text.Length&&!PenMarks.Contains(text[i]))continue;  // ↳ Gewöhnliche Zeichen gehören zum laufenden Stück.
+            if(i>from)total+=font.GetStringSize(text[from..i],fontSize:size).X;  // ↳ Das Stück vor dem Federzeichen in der Schrift.
+            if(i<text.Length)total+=size*.94f;  // ↳ Das Federzeichen selbst.
+            from=i+1;  // ↳ Das nächste Stück beginnt dahinter.
+        }  // ↳ Ende der Zeichen
+        return total;  // ↳ Breite der ganzen Zeile.
+    }  // ↳ Ende von DrawnWidth
+    void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Zeichnet eine Zeile mit Federzeichen.
+        float width=DrawnWidth(font,text,size);  // ↳ Breite in der gewünschten Größe.
+        while(size>13&&width>w){size--;width=DrawnWidth(font,text,size);}  // ↳ Verkleinert bis 13 Punkte, solange die Zeile zu breit ist.
         float px=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Initialisiert px mit den größeren Wert aus (x,align==HorizontalAlignment.Center?x+…
         Inked(x,y,w,size,Math.Min(width,w),align);  // ↳ Merkt die beschriftete Fläche wie bei Texten ohne Federzeichen.
         int start=0;  // ↳ Initialisiert start mit 0

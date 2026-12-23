@@ -145,7 +145,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         // Am Vortag des Schautags nennt die Dorfschau das Fest, eine eigene Meldung gibt es nicht.
         Until(v,13);  // ↳ Morgen von Tag 13.
         var show=Notes(v,"Dorfschau · Morgen ist Frühjahrsschau · ").Single();  // ↳ Ankündigung der Dorfschau.
-        Check(show.Text.Contains(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."+v.FeastProgramme(14))&&Notes(v,"Dorfleben · ").All(n=>n.Day!=13)&&  // ↳ Fest mit Schmuck und Programmpunkt (BP-088.08), spätere Sätze dürfen folgen.
+        Check(show.Text.EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."+v.FeastProgramme(14)+" Zum Mitmachen: Kranz für den Maibaum.")&&Notes(v,"Dorfleben · ").All(n=>n.Day!=13)&&  // ↳ Fest mit Schmuck und Programmpunkt (BP-088.08), dahinter die Festaufgabe (BP-088.06).
             v.Buyers.All(a=>a.LastPay is {Day:12,Boost:null}),"Fest in der Ankündigung · "+show.Text);  // ↳ Tag 12 ohne Gästetag.
         Night(v);  // ↳ Morgen von Tag 14, Schautag.
         Check(v.GuestDayTonight==125&&v.S.GuestDay is {Cause:"Frühlingsfest"}&&Notes(v,"Dorfschau · Heute ist Frühjahrsschau · ").Single().Text.Contains("Dazu ist Frühlingsfest")&&  // ↳ Prüft „Fest“
@@ -226,10 +226,11 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             gross.FeastOf(14)==new FeastPlan(14,"gross",60,"")&&still.FeastOf(14)==new FeastPlan(14,"still",0,"duerre")&&dank.FeastOf(14)==new FeastPlan(14,"dank",30,"duerre"),  // ↳ Drei Formen.
             $"Formen am Vorabend · {still.S.Dry?.Days} · {gross.FeastOf(14)} · {still.FeastOf(14)} · {dank.FeastOf(14)}");  // ↳ Nennt den Stand.
         string Eve(Valley w)=>Notes(w,"Dorfschau · Morgen ist Frühjahrsschau · ").Single().Text;  // ↳ Ankündigung der Dorfschau.
-        Check(Eve(gross).Contains(" Dazu ist großes Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Festtafel, Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert."+gross.FeastProgramme(14))&&  // ↳ Groß mit Grund, danach der Programmpunkt (BP-088.08).
-            Eve(still).Contains(" Dazu ist stilles Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Wegen der Dürre feiert das Dorf im kleinen Kreis."+still.FeastProgramme(14))&&  // ↳ Still mit Grund und Programmpunkt.
-            Eve(dank).Contains(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt."+dank.FeastProgramme(14))&&  // ↳ Wie gewohnt mit Dank und Programmpunkt.
-            Eve(plain).Contains(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."+plain.FeastProgramme(14))&&plain.FeastProgramme(14).Length>0,  // ↳ Ohne Form folgt der Programmpunkt direkt dem Schmuck.
+        const string Task=" Zum Mitmachen: Kranz für den Maibaum.";  // ↳ Satz der Festaufgabe hinter jeder Form (BP-088.06).
+        Check(Eve(gross).EndsWith(" Dazu ist großes Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Festtafel, Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert."+gross.FeastProgramme(14)+Task)&&  // ↳ Groß mit Grund, danach Programmpunkt (BP-088.08) und Festaufgabe.
+            Eve(still).EndsWith(" Dazu ist stilles Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Wegen der Dürre feiert das Dorf im kleinen Kreis."+still.FeastProgramme(14)+Task)&&  // ↳ Still mit Grund, Programmpunkt und Festaufgabe.
+            Eve(dank).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen. Dein Hof hat das Tal trotz der Dürre mit 30 Stück versorgt."+dank.FeastProgramme(14)+Task)&&  // ↳ Wie gewohnt mit Dank, Programmpunkt und Festaufgabe.
+            Eve(plain).EndsWith(" Dazu ist Frühlingsfest auf dem Dorfplatz ab 14 Uhr: Maibaum mit Bändern und Kränzen."+plain.FeastProgramme(14)+Task)&&plain.FeastProgramme(14).Length>0,  // ↳ Ohne Form folgen Programmpunkt und Festaufgabe direkt dem Schmuck.
             "Hofpost am Vorabend · "+Eve(gross)+" | "+Eve(still)+" | "+Eve(dank));  // ↳ Nennt die Ankündigungen.
         Check(gross.FeastLine(14)=="Morgen großes Frühlingsfest. Dein Hof hat das Tal in diesem Frühling mit 60 Stück beliefert."&&  // ↳ Kalender groß.
             still.FeastLine(14)=="Morgen stilles Frühlingsfest. Wegen der Dürre feiert das Dorf im kleinen Kreis."&&  // ↳ Kalender still.
