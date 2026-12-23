@@ -3075,12 +3075,20 @@
           "results": "7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46",
+      "results": "589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898",
+      "supplement": [
+        "Bedienung-Kassenhilfe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46",
-  "results": "589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898",
+  "code": "d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993",
+  "results": "46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e",
   "supplement": [
-    "Bedienung-Kassenhilfe-Linux.txt"
+    "Bedienung-Hofbuchhilfe-Linux.txt"
   ]
 }

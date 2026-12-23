@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 780 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 16177 |
+| Roslyn-Einträge | 4231 | 16178 |
 | Eigene Unterfunktions-IDs | 168 | 826 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12088, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12089, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Hilfe zu Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch](https://github.com/themakina/Bloom-Prosper/blob/46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e/docs/Weitental2/Tests31/Bedienung-Hofbuchhilfe-Linux.txt) · [Spielcode d6ca7c053431](https://github.com/themakina/Bloom-Prosper/commit/d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993). F1 und Kurzhilfe erklären im Hofbuch Übersicht, Betriebsregeln und Ursachen, die Hofsuche findet die drei Seiten, je mit Eintrag unter Möglichkeiten am Hof, in Kern und Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Hilfe zu Versicherung und Hofübergabe in der Hofkasse](https://github.com/themakina/Bloom-Prosper/blob/589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898/docs/Weitental2/Tests31/Bedienung-Kassenhilfe-Linux.txt) · [Spielcode 276533ba3fcf](https://github.com/themakina/Bloom-Prosper/commit/276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46). F1 und Kurzhilfe erklären auf den Seiten Versicherung und Hofübergabe Police und Übergabe, je mit Eintrag unter Möglichkeiten am Hof, in Kern und Linux-Client ohne Bildausgabe. Windows und persönliche Abnahme offen.
 - [Warnungen mit wechselnder Einleitung](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 52 Einleitungen für fünf Warnungen, Kopf und Handlungsanweisung wörtlich gleich, feste Folge je Hof ohne Wiederholung innerhalb von zehn beziehungsweise zwölf Tagen, alle in zwei Zeilen von Karte und Posteingang, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Mitbewerber und Sonderpreise der Dorfschau](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 27 Leute aus dem Dorf und 40 Sonderpreise ohne doppelten Namen, 33600 Felder über 200 Höfe, Stücke im ersten Jahr im Schnitt 69,6 Punkte mit 9 % Gold und ab dem fünften 79,8 Punkte mit 31 % Gold, Platz und Vergabe in Hofpost und Unterseite gleich, Rückmeldung beim Einreichen wie bisher, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
