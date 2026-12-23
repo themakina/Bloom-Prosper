@@ -1,6 +1,6 @@
 # Wie viel Inhalt hat das Spiel?
 
-Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 22.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18), den Anlässen der Anfragen (BP-065.30) und den Urteilen der Jury (BP-094.20). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
+Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 23.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18), den Anlässen der Anfragen (BP-065.30), den Urteilen der Jury (BP-094.20) und den Nachrichten aus dem Dorf (BP-087.01). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
 
 [Kurzfassung](#kurzfassung) · [Bestand je Bereich](#bestand-je-bereich) · [Reihenfolge](#in-welcher-reihenfolge-wird-aufgefüllt) · [Zählweise](#wie-wird-gezählt) · [Zurück zur Dokumentation](../README.md)
 
@@ -8,13 +8,12 @@ Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt,
 
 Das Spiel hat viele Systeme, aber in den meisten davon wenig Abwechslung. Wer ein Jahr gespielt hat, kennt im zweiten Jahr fast alle Sätze, Termine und Anlässe.
 
-- **Talbote** · Bis zu vier Zeilen am Tag aus Preis, Hofküche, Ernte und Wetter. Nachrichten aus dem Dorf gibt es nicht.
 - **Dorfkalender** · Vier feste Jahreszeitenfeste am Tag der Dorfschau und zwei wählbare Arten. Im zweiten Jahr kehren alle sechs wieder.
 - **Plaudern** · Ein Satz am Tag aus zehn Themen. Der Satz über die Nachbarn steht je Person fest.
 - **Bewerbungen** · Sechs feste Personen. Danach kommt niemand mehr.
 - **Dorfschau** · Viermal im Jahr dieselben sieben Klassen ohne Mitbewerber.
 
-Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sorten und 124 Waren, davon 46 aus der Hofküche. Aufgefüllt sind die Anfragen der Dorfbetriebe: Statt eines festen Satzes je Betrieb, der oft nicht zur Ware passte, nennen sie seit BP-065.30 einen von 167 Anlässen nach Ware, Jahreszeit und Spieljahr. Die Jury der Dorfschau sagt seit BP-094.20 zu jedem Stück in zwei von 262 Sätzen, was sie sieht und wo Punkte fehlten.
+Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sorten und 124 Waren, davon 46 aus der Hofküche. Aufgefüllt sind die Anfragen der Dorfbetriebe: Statt eines festen Satzes je Betrieb, der oft nicht zur Ware passte, nennen sie seit BP-065.30 einen von 167 Anlässen nach Ware, Jahreszeit und Spieljahr. Die Jury der Dorfschau sagt seit BP-094.20 zu jedem Stück in zwei von 262 Sätzen, was sie sieht und wo Punkte fehlten. Im Talboten steht seit BP-087.01 in einer freien Zeile eine von 158 Nachrichten aus Dorf und Umland nach Jahreszeit, Spieljahr und Wetter.
 
 ## Bestand je Bereich
 
@@ -31,7 +30,7 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 | Lieferverträge | Dieselben vier Betriebe ohne eigene Texte | Mit der ersten Anfrage | [Deals.cs](../../native/TalCore/Deals.cs) |
 | Dorfkalender | Vier Jahreszeitenfeste am Tag der Dorfschau, Markttag und Wanderhändler | Wählbare Arten ab der ersten Jahreszeit, Feste ab dem zweiten Jahr | [VillageEvents.cs](../../native/TalCore/VillageEvents.cs) |
 | Wetterlagen | Trockenheit, Dauerregen, Spätfrost, Hitzewelle, Gewitterguss mit Hagel und Staunässe | Je nach Wetter, die Texte bleiben gleich | [Wirkungsketten](../../ARCHITECTURE.md) |
-| Talbote | Bis zu vier Zeilen am Tag: Preis- oder Börsenzeile, Hofküche, Ernte und Wetter, dazu Wetterlage, Jahreszeit und Dorfleben | Ab dem zweiten Tag, alle Zeilen sind Vorlagen mit Zahlen | [Edition.cs](../../native/TalCore/Edition.cs) · [Director.cs](../../native/Core/Director.cs) |
+| Talbote | Bis zu vier Zeilen am Tag: Preis- oder Börsenzeile, Hofküche, Ernte und Wetter, dazu Wetterlage, Jahreszeit und Dorfleben. In einer freien Zeile eine von 158 Nachrichten aus Dorf und Umland. Je Jahreszeit stehen im ersten Jahr 31 bis 33 zur Wahl, im zweiten 44 bis 46 und ab dem dritten 56 bis 58. 20 weitere passen zu Regen, Nebel oder Schnee. Im Probelauf stand eine Nachricht an 32 von 80 Morgen | Die Meldungen ab dem zweiten Tag, sie sind Vorlagen mit Zahlen. Eine Nachricht ohne Wetter kommt frühestens in der nächsten Jahreszeit wieder, 29 davon gelten in jeder Jahreszeit. Die zum Wetter können sich in einer Jahreszeit wiederholen. Ab dem vierten Jahr kommt keine neue dazu | [Dorfnachrichten.psv](../../native/TalCore/Dorfnachrichten.psv) · [Edition.cs](../../native/TalCore/Edition.cs) · [Director.cs](../../native/Core/Director.cs) |
 | Bewerbungen | Sechs Personen mit Lebenslauf | Die Liste ändert sich nie | [Personal.psv](../../native/TalCore/Personal.psv) |
 | Umland | Talwald, Talbach und Talhang mit zehn Wildwaren, zehn Gerichten und elf Orten aus der Geschichte der Region | Funde jedes Jahr gleich nach Jahreszeit. Alle Orte sind nach zwölf Gängen je Ort gefunden | [Outskirts.cs](../../native/TalCore/Outskirts.cs) · [RegionHistory.cs](../../native/TalCore/RegionHistory.cs) |
 | Anbau und Waren | 162 spielbare Pflanzenarten, 81 Sorten, 124 Waren, davon 46 aus der Hofküche | Kein Ablauf, Auswahl nach Jahreszeit | [Masterkataloge](../BloomContent/README.md) |
@@ -44,7 +43,7 @@ Zuerst kommen die dünnsten Bereiche, die der Hof jede Woche erlebt. Neue Inhalt
 
 1. **Anfragen der Dorfbetriebe** · Erledigt mit BP-065.30: Anlässe je Betrieb, Ware oder Schauklasse und Jahreszeit, ab dem zweiten und dritten Jahr kommen neue dazu.
 2. **Dorfschau** · Erledigt mit BP-094.20: Befund und Urteil der Jury je Ware, Schauklasse und Wertung. Vorgezogen, weil Dorfprojekte (BP-088.05), Nachbarhöfe (BP-086.04) und Feste (BP-088.07) eigene Zeilen für den Talboten vorbereiten.
-3. **Talbote** · Nachrichten aus dem Dorf je Jahreszeit und Jahr, abgestimmt mit den Zeilen von Dorfprojekten, Nachbarhöfen und Festen.
+3. **Talbote** · Erledigt mit BP-087.01: Nachrichten aus Dorf und Umland je Jahreszeit, Jahr und Wetter in einer freien Zeile. Dorfprojekte, Nachbarhöfe und Feste kommen darin nicht vor, sie bringen eigene Zeilen.
 
 Für Bewerbungen und Personal, Tierrassen, Freundschaften, Dorfkalender, Talgeschichte nach dem Hofverlauf, Dorfbewohner und Plaudern, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
 

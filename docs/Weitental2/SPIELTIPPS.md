@@ -1979,6 +1979,8 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 >
 > **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
 >
+> **Was erzählt man sich im Dorf?** Im **Talboten** steht an vielen Morgen unter Wetter und Termin eine Nachricht aus dem Dorf oder dem Umland, etwa „Talbach · Morgennebel liegt über dem Wasser, bis die Sonne durchkommt.“ Vorn steht der Ort: Dorfplatz, Gasthof, Wiesencafé, Mühle, Wochenmarkt, Talbach, Talwald oder Talhang. Die Nachrichten passen zur Jahreszeit, bei Regen, Nebel oder Schnee oft auch zum Wetter des Tages. Im zweiten und dritten Jahr erzählt das Dorf auch von Neuem, etwa vom Mühlenladen. Innerhalb einer Jahreszeit kommt keine Nachricht zweimal, nur die zum Wetter können wiederkehren. Eine Nachricht steht nur, wenn im Talboten eine Zeile frei ist. Sie verdrängt keine Meldung zu Preis, Hofküche, Ernte oder Wetter und ändert nichts am Spiel.
+>
 > Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
@@ -2089,7 +2091,7 @@ Mit **Absatz für alle drei Höfe** lässt du jeden Betrieb diese Regel ab seine
 
 **Wer hat zuletzt entschieden?** · Unter **Talgeschehen → Zuletzt entschieden** stehen die letzten Entscheidungen mit Tag, Uhrzeit und Quelle: eine Regel des Spiels, das lokale Modell oder deine eigene Wahl. Die letzten 24 Einträge bleiben mit dem Hof gespeichert und stehen nach dem Laden wieder da.
 
-**J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
+**J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. In Entwicklung auf main steht auf einem neuen Hof in einer freien Zeile eine [Nachricht aus dem Dorf](#was-ist-im-dorf-los). Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
 
 Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
 

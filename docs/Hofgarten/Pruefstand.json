@@ -2337,12 +2337,20 @@
       "supplement": [
         "Jury-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
+      "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464",
+      "supplement": [
+        "Cafeanlaesse-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "98482ed256796fb696c54f876fdd6eed2dc9a46e77fe7fc6204c933c37a352e5",
-  "results": "ae18f1912f5b021df89061d5dd27e375462071107f0e7436587b978af23ff464",
+  "code": "c93e320d3bc8a1c04e10ab6f57e2caf652bc0af6d35242085ce6e0af9d65972f",
+  "results": "5c8472fb889ff6a7ad2a130c8a423e073a82330f6b554939c8085b3f45d69458",
   "supplement": [
-    "Cafeanlaesse-Linux.txt"
+    "Dorfnachrichten-Linux.txt"
   ]
 }
