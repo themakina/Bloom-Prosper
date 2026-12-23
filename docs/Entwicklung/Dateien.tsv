@@ -493,6 +493,7 @@ docs/Weitental2/Tests31/Mischkulturen-Garten-Linux.txt	Referenz	Prüfprotokoll u
 docs/Weitental2/Tests31/Mischkulturen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mischpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mitbewerber-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mitbringsel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mitmachen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mitmachen-Sammlung33-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellantwort-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1817,11 +1818,13 @@ native/Tal/TownCarterChecks.cs	Quelle	Godot-Client	Clienttest	BP-012 BP-083 BP-1
 native/Tal/TownCarterChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TownDetail.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
 native/Tal/TownDetail.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TownGoodsChecks.cs	Quelle	Godot-Client	Clienttest	BP-012 BP-065 BP-083 BP-105 BP-137	Quelltext	–
+native/Tal/TownGoodsChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TownMapChecks.cs	Quelle	Godot-Client	Clienttest	BP-012 BP-083 BP-105 BP-137	Quelltext	–
 native/Tal/TownMapChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TownMemoryChecks.cs	Quelle	Godot-Client	Clienttest	BP-012 BP-083 BP-105 BP-137	Quelltext	–
 native/Tal/TownMemoryChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/TownView.cs	Quelle	Godot-Client	Client	BP-012 BP-058 BP-083 BP-105 BP-138	Quelltext	–
+native/Tal/TownView.cs	Quelle	Godot-Client	Client	BP-012 BP-058 BP-065 BP-083 BP-105 BP-138	Quelltext	–
 native/Tal/TownView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TradeSeedChecks.cs	Quelle	Godot-Client	Clienttest	BP-036 BP-038 BP-065	Quelltext	–
 native/Tal/TradeSeedChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -1962,7 +1965,7 @@ native/TalCore/DrySpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066
 native/TalCore/Edition.cs	Quelle	Hofsimulation	Kern	BP-087 BP-091 BP-086	Quelltext	–
 native/TalCore/Ehrungen.psv	Quelle	Hofsimulation	Kern	BP-090 BP-094	UTF-8	–
 native/TalCore/Einrichtung.psv	Quelle	Hofsimulation	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	UTF-8	–
-native/TalCore/Enterprise.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	Quelltext	–
+native/TalCore/Enterprise.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044 BP-012	Quelltext	–
 native/TalCore/Erinnerungen.psv	Quelle	Hofsimulation	Kern	BP-083 BP-012 BP-066 BP-025 BP-058	UTF-8	–
 native/TalCore/FarmDay.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137 BP-043 BP-044	Quelltext	–
 native/TalCore/FarmFocus.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094	Quelltext	–
@@ -2074,6 +2077,7 @@ native/TalCore/Mastery.cs	Quelle	Hofsimulation	Kern	BP-094 BP-007 BP-090 BP-092	
 native/TalCore/Microclimate.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	Quelltext	–
 native/TalCore/Midnight.cs	Quelle	Hofsimulation	Kern	BP-004 BP-069 BP-065 BP-115 BP-066	Quelltext	–
 native/TalCore/Mitbewerber.psv	Quelle	Hofsimulation	Kern	BP-094 BP-038 BP-058 BP-090	UTF-8	–
+native/TalCore/Mitbringsel.psv	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-061 BP-065 BP-066 BP-068 BP-070 BP-071 BP-083 BP-137	UTF-8	–
 native/TalCore/MixedPoints.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/MixedSowing.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/ModelAdvice.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
@@ -2109,7 +2113,7 @@ native/TalCore/PointSowing.cs	Quelle	Hofsimulation	Kern	BP-031 BP-038	Quelltext	
 native/TalCore/PondCare.cs	Quelle	Hofsimulation	Kern	BP-047 BP-044 BP-048 BP-068 BP-103	Quelltext	–
 native/TalCore/Preorders.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/PriceRoutes.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
-native/TalCore/Provision.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Provision.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-012	Quelltext	–
 native/TalCore/Quarter.cs	Quelle	Hofsimulation	Kern	BP-058 BP-011 BP-022 BP-110	Quelltext	–
 native/TalCore/QuarterWalks.cs	Quelle	Hofsimulation	Kern	BP-058 BP-022 BP-065 BP-103	Quelltext	–
 native/TalCore/RainGauges.cs	Quelle	Hofsimulation	Kern	BP-103 BP-043 BP-105	Quelltext	–
@@ -2163,6 +2167,7 @@ native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
 native/TalCore/ToolTiers.cs	Quelle	Hofsimulation	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	Quelltext	–
 native/TalCore/TownCarter.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-061 BP-064 BP-065 BP-066 BP-071 BP-083 BP-093 BP-137	Quelltext	–
+native/TalCore/TownGoods.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-061 BP-065 BP-066 BP-068 BP-070 BP-071 BP-083 BP-137	Quelltext	–
 native/TalCore/TownMemory.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-061 BP-064 BP-065 BP-066 BP-071 BP-083 BP-093 BP-137	Quelltext	–
 native/TalCore/TownTrade.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-061 BP-064 BP-065 BP-066 BP-071 BP-083 BP-093 BP-137	Quelltext	–
 native/TalCore/TownWishes.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-061 BP-064 BP-065 BP-066 BP-071 BP-083 BP-093 BP-137	Quelltext	–
@@ -2361,6 +2366,7 @@ native/TalTests/TerrainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/Test-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
 native/TalTests/ToolTierTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-023 BP-065 BP-025	Quelltext	–
 native/TalTests/TownCarterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-061 BP-064 BP-066 BP-071 BP-083	Quelltext	–
+native/TalTests/TownGoodsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-061 BP-065 BP-066 BP-068 BP-071 BP-083	Quelltext	–
 native/TalTests/TownMemoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-061 BP-064 BP-066 BP-071 BP-083	Quelltext	–
 native/TalTests/TownTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-061 BP-064 BP-066 BP-071 BP-083	Quelltext	–
 native/TalTests/TractTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-012 BP-063 BP-068 BP-093	Quelltext	–

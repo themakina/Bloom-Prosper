@@ -215,7 +215,8 @@
 042 043 044 068|Kern|native/TalCore|Irrigation
 015 016 134 014|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Provision Returns ShopFloor SupplyChain
+065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Returns ShopFloor SupplyChain
+065 062 012|Kern|native/TalCore|Provision
 065 062 066|Kern|native/TalCore|ShoppingRoute
 065 062 066 115|Kern|native/TalCore|TillQueue
 065 062 066|Kern|native/TalCore|VillageShoppers
@@ -380,9 +381,12 @@
 012 093|Kerntest|native/TalTests|RelicTests
 012 093 105|Clienttest|native/Tal|RelicMapChecks
 012 058 061 064 065 066 071 083 093 137|Kern|native/TalCore|Townships TownTrade TownWishes TownMemory TownCarter Fuhrmann.psv
+012 058 061 065 066 068 070 071 083 137|Kern|native/TalCore|TownGoods Mitbringsel.psv
 012 061 064 066 071 083|Kerntest|native/TalTests|TownTests TownMemoryTests TownCarterTests
-012 058 083 105 138|Client|native/Tal|TownView
+012 061 065 066 068 071 083|Kerntest|native/TalTests|TownGoodsTests
+012 058 065 083 105 138|Client|native/Tal|TownView
 012 083 105 137|Clienttest|native/Tal|TownMapChecks TownMemoryChecks TownCarterChecks
+012 065 083 105 137|Clienttest|native/Tal|TownGoodsChecks
 012 010 034 047 052 071 093|Kern|native/TalCore|Outfields OutfieldWork
 012 010 052 071|Kerntest|native/TalTests|OutfieldTests
 012 093 105 138|Client|native/Tal|OutfieldView
@@ -522,7 +526,7 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032 094|Client|native/Tal|SeedBankWindow
-071 069 122 072 068 044|Kern|native/TalCore|Enterprise
+071 069 122 072 068 044 012|Kern|native/TalCore|Enterprise
 071 069 122 072 068 044 043|Kern|native/TalCore|CashForecast
 071 069 122 072 038 068 044|Kern|native/TalCore|Statements
 071 069 122 025 066 068 044 021 115|Kerntest|native/TalTests|EnterpriseTests

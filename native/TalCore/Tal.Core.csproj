@@ -12,6 +12,7 @@
   <ItemGroup><EmbeddedResource Include="Erinnerungen.psv" LogicalName="Erinnerungen.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Nachbarmeldungen.psv" LogicalName="Nachbarmeldungen.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Fuhrmann.psv" LogicalName="Fuhrmann.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Mitbringsel.psv" LogicalName="Mitbringsel.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Jury.psv" LogicalName="Jury.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Dorfnachrichten.psv" LogicalName="Dorfnachrichten.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Lieferechos.psv" LogicalName="Lieferechos.psv" /></ItemGroup>

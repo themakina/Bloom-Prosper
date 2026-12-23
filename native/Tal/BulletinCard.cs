@@ -49,7 +49,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von SeasonNote
     // Zeilen, die der Text einer Meldung zur Jahreszeit auf der Karte braucht. Dieselbe Umbruchregel wie Paragraph
     // mit Schriftgröße 15 auf 368 Pixeln. Die Clientprobe misst damit alle vier Jahreszeiten gegen die vier Zeilen der Karte.
-    internal int SeasonLines(Bulletin n)=>Rows(SeasonNote(n).Body,368,15).Count;  // ↳ Zählt umbrochene Zeilen ohne zu zeichnen, mit demselben Umbruch wie Paragraph.
+    internal int SeasonLines(Bulletin n)=>Rows(n.Path==Valley.CarterPath?CartBody(SeasonNote(n).Body):SeasonNote(n).Body,368,15).Count;  // ↳ Zählt umbrochene Zeilen ohne zu zeichnen, mit demselben Umbruch wie Paragraph, nach einer Fuhre wie gezeichnet.
+    // BP-012.08 · Text der Karte nach einer Fuhre: Passt er nicht in vier Zeilen, entfällt der Satz in Anführungszeichen am Ende
+    // samt seiner Einleitung, etwa „Greta lässt ausrichten:“, und die Karte endet mit dem Satz davor. In der Hofpost steht alles.
+    internal string CartBody(string body){  // ↳ Für Karte und Probe.
+        if(Rows(body,368,15).Count<=4||!body.EndsWith('“'))return body;  // ↳ Passt oder endet nicht mit einem Satz in Anführungszeichen.
+        int quote=body.LastIndexOf(" „",StringComparison.Ordinal);int stop=quote<0?-1:body.LastIndexOf(". ",quote,StringComparison.Ordinal);  // ↳ Beginn des Zitats und Ende des Satzes davor.
+        return stop<0?body:body[..(stop+1)];  // ↳ Bis zum Punkt vor dem Zitat.
+    }  // ↳ Ende von CartBody
     Bulletin? LatestNotice(Bulletin card){  // ↳ Eine Wiederholung aktualisiert die offene Karte ohne Neustart der Anzeigedauer.
         if(!V.BulletinEnabled(card.Kind))return null;  // ↳ Stumm geschaltete Gruppen bleiben im Verlauf.
         if(App.News.Contains(card))return card;  // ↳ Unveränderte Einträge direkt verwenden.
@@ -102,7 +109,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var turn=split?SeasonNote(n):default;  // ↳ Titel und Text der Jahreszeit oder der Fuhre stehen vor und hinter „ · “.
         T((fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():season?"JAHRESZEIT":"NACHRICHT")+(n.Count>1?" × "+n.Count:""),64,21,317,14,tone);  // ↳ Jahreszeit mit eigenem Kopf, gleichlautende Hinweise als einmalige Karte mit Anzahl.
         T(honour?entry.Title:staff?"Personal":n.Path=="projekt"?"Dorfprojekt":split?turn.Title:unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Titel der Auszeichnung, des Personals, eines Dorfprojekts (BP-088.05), der Jahreszeit oder Fuhre, sonst der Möglichkeit oder Gruppe.
-        string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:split?turn.Body:n.Text;  // ↳ Text nach derselben Reihenfolge.
+        string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:cart?CartBody(turn.Body):split?turn.Body:n.Text;  // ↳ Text nach derselben Reihenfolge, nach einer Fuhre in vier Zeilen gekürzt (BP-012.08).
         if(split)Paragraph(reason,21,78,368,Milk,4,15,19);  // ↳ Saisonware und Fachmarkt oder Erlös und Satz des Fuhrmanns bekommen vier Zeilen, eine Zusatzzeile entfällt.
         else{  // ↳ Alle übrigen Karten behalten ihre zwei Zeilen und die Zusatzzeile.
             Paragraph(reason,21,80,CardWidth,Milk,CardRows,CardSize,19);  // ↳ Zwei Zeilen, dieselben Maße misst CardLines

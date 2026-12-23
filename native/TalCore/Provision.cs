@@ -391,18 +391,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal refund=back?TakeBack(S.Retail!):0;  // ↳ Initialisiert refund mit je nach back entweder TakeBack(S… oder 0
         if(!back)foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){  // ↳ Führt den Zweig aus, wenn !back
             var id=line.Key;  // ↳ Initialisiert id mit line.Key
-            switch(RangeGoods[id].Kind){  // ↳ Wählt den Fall für RangeGoods[id].Kind
-                case SupplyKind.Küche:  // ↳ Behandelt den Wert SupplyKind.Küche
-                    Packs.Bought[id]=Packs.Bought.GetValueOrDefault(id)+count;  // ↳ Setzt Packs.Bought[id] auf Packs.Bought.GetValueOrDefault(id)+count
-                    // Apportion cents by cumulative quantity. The last part takes the exact remainder.
-                    Packs.Paid+=Euro.Round(line.Price*(before+count)/line.Units)-Euro.Round(line.Price*before/line.Units);  // ↳ Ergänzt Packs.Paid um Euro.Round(line.Price*(before…
-                    break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-                case SupplyKind.Saatgut when IsTradeVariety(id):ReceiveVariety(id,count);break;  // ↳ Sortensaat landet als eigene Linie in der Saatgutbank und im Saatlager der Kultur.
-                case SupplyKind.Saatgut:F.Seeds[id]+=count;break;  // ↳ Behandelt den Wert SupplyKind.Saatgut
-                case SupplyKind.Großpackungen:F.Seeds[SeedOf(id)]+=count*6;break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
-                case SupplyKind.Werkzeuge:case SupplyKind.Bauteile:case SupplyKind.Obstbäume:case >=SupplyKind.Kräuter:break;  // ↳ Behandelt den Wert SupplyKind.Werkzeuge
-                default:F.Items[id]+=count;break;  // ↳ Behandelt alle übrigen Werte
-            }  // ↳ Ende von Fallunterscheidung für RangeGoods[id].Kind
+            // Apportion cents by cumulative quantity. The last part takes the exact remainder.
+            StoreSupply(id,count,Euro.Round(line.Price*(before+count)/line.Units)-Euro.Round(line.Price*before/line.Units));  // ↳ Gemeinsamer Eingang ins Lager wie für die Mitbringsel der Orte (BP-012.08), Gläser tragen ihren Preisanteil.
             if(o.FromShop)S.Retail!.Shelves[id].Received+=count;  // ↳ Ergänzt S.Retail!.Shelves[id].Received um count, falls o.FromShop
             PutDownParts(o,id,count);  // ↳ Ruft PutDownParts auf
         }  // ↳ Ende von Handover
@@ -416,6 +406,21 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes(back?$"{job.Units} Stück zurückgegeben · +{Euro.Show(refund)} · {o.Total()-o.Delivered} warten im Hauslager.":  // ↳ Ruft Yes auf
             $"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von Handover
+    // Eingang gekaufter Stück ins Lager des Hofs, für den Fachmarkt und die Mitbringsel aus den Orten (BP-012.08) gleich.
+    // paid ist der Preisanteil genau dieser Stück. Ihn tragen nur Gläser und Flaschen im Gebinderegal mit.
+    void StoreSupply(string id,int count,decimal paid){  // ↳ Ein Eingang für jede Art des Sortiments.
+        switch(RangeGoods[id].Kind){  // ↳ Wählt den Fall für RangeGoods[id].Kind
+            case SupplyKind.Küche:  // ↳ Behandelt den Wert SupplyKind.Küche
+                Packs.Bought[id]=Packs.Bought.GetValueOrDefault(id)+count;  // ↳ Setzt Packs.Bought[id] auf Packs.Bought.GetValueOrDefault(id)+count
+                Packs.Paid+=paid;  // ↳ Preisanteil dieser Gläser für den Wert des Gebinderegals.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case SupplyKind.Saatgut when IsTradeVariety(id):ReceiveVariety(id,count);break;  // ↳ Sortensaat landet als eigene Linie in der Saatgutbank und im Saatlager der Kultur.
+            case SupplyKind.Saatgut:F.Seeds[id]+=count;break;  // ↳ Behandelt den Wert SupplyKind.Saatgut
+            case SupplyKind.Großpackungen:F.Seeds[SeedOf(id)]+=count*6;break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
+            case SupplyKind.Werkzeuge:case SupplyKind.Bauteile:case SupplyKind.Obstbäume:case >=SupplyKind.Kräuter:break;  // ↳ Behandelt den Wert SupplyKind.Werkzeuge
+            default:F.Items[id]+=count;break;  // ↳ Behandelt alle übrigen Werte
+        }  // ↳ Ende von Fallunterscheidung für RangeGoods[id].Kind
+    }  // ↳ Ende von StoreSupply
     bool ValidCollection(Agent a,CollectOrder o){  // ↳ Definiert ValidCollection mit Rückgabetyp bool
         if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||  // ↳ Liefert false, falls o.Capacity is not (HandLimit or…
             a==Helper&&Shift&&S.Trips==0||a.Dispatch!=null||Trip?.Actor==a.Id||a==Player&&S.Payload!=null)return false;  // ↳ Verknüpft die Teilausdrücke mit &&

@@ -1,7 +1,7 @@
 using Bloom;  // ↳ Nutzt Ergebnisse, Euro und das Speicherformat des Kerns.
 namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
-// BP-012.06 · Nachbarorte erinnern sich an den Hof. Geprüft werden die acht Arten des Kreises „dorf“ in Erinnerungen.psv,
+// BP-012.06 · Nachbarorte erinnern sich an den Hof. Geprüft werden die neun Arten des Kreises „dorf“ in Erinnerungen.psv,
 // Höfe ohne Dorfleben ohne jede Erinnerung, dann auf einem neuen Hof mit Dorfleben drei Handelsgänge in dasselbe Dorf: der
 // erste mit Premiumeiern und Salat kurz vor dem Verderb, am nächsten Tag ein zweiter mit drei Waren, nach vier Wochen Pause
 // ein dritter am Markttag. Jede Erinnerung entsteht erst mit der Rückkehr und wirkt erst ab dem nächsten Morgen, der Preis
@@ -54,10 +54,10 @@ public static class TownMemoryTests  // ↳ Kurzlauf Tal.Tests --dorfgedaechtnis
     }  // ↳ Ende von Priced
 
     public static void Run(){  // ↳ Führt die Probe aus.
-        // Katalog: acht Arten im vierten Kreis, zwei ärgerliche, zwei mit Ware.
+        // Katalog: neun Arten im vierten Kreis, zwei ärgerliche, zwei mit Ware. Den Einkauf im Ort (BP-012.08) prüft TownGoodsTests.
         var kinds=MemoryCatalog.Kinds.Values.Where(k=>k.Circle==Valley.TownCircle).ToArray();  // ↳ Arten der Nachbarorte.
-        Check(MemoryCatalog.Circles.Contains(Valley.TownCircle)&&kinds.Length==8&&kinds.Count(k=>k.Weight<0)==2&&kinds.Count(k=>k.Ware)==2&&  // ↳ Zahl, Vorzeichen und Ware.
-            kinds.Select(k=>k.Key).Order(StringComparer.Ordinal).SequenceEqual(["erstbesuch","knapp","lange_fort","markttag","spitzenware","stammgast","vielfalt","wunschwoche"]),"Acht Arten im Kreis dorf");  // ↳ Genau diese.
+        Check(MemoryCatalog.Circles.Contains(Valley.TownCircle)&&kinds.Length==9&&kinds.Count(k=>k.Weight<0)==2&&kinds.Count(k=>k.Ware)==2&&  // ↳ Zahl, Vorzeichen und Ware, seit BP-012.08 mit dem Einkauf im Ort.
+            kinds.Select(k=>k.Key).Order(StringComparer.Ordinal).SequenceEqual(["einkauf","erstbesuch","knapp","lange_fort","markttag","spitzenware","stammgast","vielfalt","wunschwoche"]),"Neun Arten im Kreis dorf");  // ↳ Genau diese.
 
         var town=Near();  // ↳ Ein Dorf in der Nähe, das Eier, Gemüse und Obst kauft.
 
@@ -131,7 +131,7 @@ public static class TownMemoryTests  // ↳ Kurzlauf Tal.Tests --dorfgedaechtnis
         Check(granted.Wished==wish.Units&&w.WishGranted(wtown,wish)&&Kinds(w,wtown).Contains("wunschwoche")&&Kinds(w,wtown).Contains("erstbesuch"),$"Wunsch im Gedächtnis · {string.Join(", ",Kinds(w,wtown))}");  // ↳ Erfüllter Wunsch.
         w=Night(w);int aw=w.TownAttitude(wtown);Check(aw>=6&&w.TownPoints(wtown,wk)>=1,$"Wunsch hebt die Haltung · {aw}");  // ↳ Mindestens sechs Punkte, ein Prozent.
 
-        Console.WriteLine($"OK DORFGEDÄCHTNIS · 8 Arten im Kreis dorf, Höfe ohne Dorfleben unverändert · {town.Name} ({town.Title}): erster Gang am Tag {day1} mit {eggsA} Premiumeiern und {saladA} Salaten kurz vor dem Verderb für {Euro.Show(first.Total)}, "+  // ↳ Meldet die Probe.
+        Console.WriteLine($"OK DORFGEDÄCHTNIS · 9 Arten im Kreis dorf, Höfe ohne Dorfleben unverändert · {town.Name} ({town.Title}): erster Gang am Tag {day1} mit {eggsA} Premiumeiern und {saladA} Salaten kurz vor dem Verderb für {Euro.Show(first.Total)}, "+  // ↳ Meldet die Probe.
             $"am nächsten Morgen Haltung {a1}, Eier {Signed(eggs1)} %, Salat {Signed(lettuce1)} % · zweiter Gang mit drei Waren für {Euro.Show(second.Total)} genau wie angekündigt, danach Haltung {a2}, Eier {Signed(eggs2)} %, Äpfel {Signed(apples2)} % · "+  // ↳ Wirkung im Preis.
             $"„{voice.Saying.Replace('„','‚').Replace('“','‘')}“ sagt {voice.Person.Job} {voice.Person.Name.Split(' ')[0]} · nach {gap} Tagen Haltung {a3}, dritter Gang am Markttag für {Euro.Show(third.Total)} · Wunsch in {wtown.Name} hebt die Haltung auf {aw} · "+  // ↳ Verfall, Pause und Wunsch, innere Anführungszeichen einfach wie in der Dorfansicht.
             $"{entries} Erinnerungen in {bytes} Bytes · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen.

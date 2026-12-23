@@ -90,7 +90,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
         bool Row(TownWare w)=>Ui.Shows($"Dorf mehr {w.K} {w.Q}");  // ↳ Zeile mit Plus auf der gezeigten Seite.
         Must(Ui.landTown&&Ui.townAt==spot&&rest.Length>0&&first.All(Row)&&!rest.Any(Row)&&!Ui.HasAction("Landkarte näher")&&  // ↳ Waren statt Steuerung, erste Seite.
             Ui.Locked("Ins Dorf losgehen")&&Ui.TipFor("Ins Dorf losgehen")=="Wähle mindestens eine Ware.",$"Dorfansicht · {wares.Count} Waren · {Ui.TipFor("Ins Dorf losgehen")}");  // ↳ Ohne Auswahl gesperrt.
-        for(int i=0;i<town.Shops.Length;i++)Must(Ui.TipFor("Laden "+town.Shops[i].Name)==Hud.TownShopTip(town.Shops[i],town.People[i]),"Laden am Zeiger · "+town.Shops[i].Name);  // ↳ Wer ihn führt und was er sucht.
+        for(int i=0;i<town.Shops.Length;i++)Must(Ui.TipFor("Laden "+town.Shops[i].Name)==Ui.ShopTip(town,i),"Laden am Zeiger · "+town.Shops[i].Name);  // ↳ Wer ihn führt, was er sucht und was er zum Mitbringen hat (BP-012.08).
         foreach(var p in town.People.Skip(town.Shops.Length))Must(Ui.TipFor("Person "+p.Name).Contains(p.Line,StringComparison.Ordinal),"Person am Zeiger · "+p.Name);  // ↳ Was die Leute sagen.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Ansicht ohne Auswahl.
         Must(Ui.HasAction("Dorf Waren weiter")&&Ui.Locked("Dorf Waren zurück"),"Blättern bei mehr als fünf Waren");Hit("Dorf Waren weiter");yield return 0;yield return 0;  // ↳ Zweite Seite.

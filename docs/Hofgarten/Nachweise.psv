@@ -389,6 +389,9 @@ dorfgedaechtnisspiel31|Tal/TownView.cs|Tal/TownMemoryChecks.cs|Dorfgedaechtnissp
 fuhrmann31|TalCore/TownCarter.cs|TalTests/TownCarterTests.cs|Fuhrmannkern|OK FUHRMANN ·|Run
 fuhrmannschutz|TalCore/TownCarter.cs|TalTests/PriceGuard.cs|Fuhrmannkern|OK FUHRMANN IM PREISSCHUTZ ·|Carter
 fuhrmannspiel31|Tal/TownView.cs|Tal/TownCarterChecks.cs|Fuhrmannspiel|OK FUHRMANN IM SPIEL ·|TownCarterChecks
+mitbringsel31|TalCore/TownGoods.cs|TalTests/TownGoodsTests.cs|Mitbringselkern|OK MITBRINGSEL ·|Run
+mitbringselschutz|TalCore/TownGoods.cs|TalTests/PriceGuard.cs|Mitbringselkern|OK MITBRINGSEL IM PREISSCHUTZ ·|Fetched
+mitbringselspiel31|Tal/TownView.cs|Tal/TownGoodsChecks.cs|Mitbringselspiel|OK MITBRINGSEL IM SPIEL ·|TownGoodsChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters

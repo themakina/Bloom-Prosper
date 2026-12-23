@@ -490,19 +490,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Tally(CostToday().Stocked,"Kühlstrom",cost);  // ↳ Ruft Tally auf
     }  // ↳ Ende von ChillCost
     // The paid receipt of the garden centre decides what becomes a supply and what an asset.
-    void KeepPurchase(IEnumerable<ReceiptLine> lines){  // ↳ Definiert die Aktion KeepPurchase
+    // Mitbringsel aus den Orten (BP-012.08) laufen mit ihrem eigenen Konto über dieselbe Zuordnung.
+    void KeepPurchase(IEnumerable<ReceiptLine> lines,string account="Fachmarkt"){  // ↳ Ohne Konto wie bisher der Fachmarkt, sonst etwa „Dorfläden“.
         foreach(var line in lines){  // ↳ Verarbeitet jedes line aus lines
             var article=RangeGoods[line.Key];  // ↳ Initialisiert article mit RangeGoods[line.Key]
             switch(article.Kind){  // ↳ Wählt den Fall für article.Kind
-                case SupplyKind.Saatgut or SupplyKind.Küche:KeepInput("Fachmarkt",SeedOf(line.Key),line.Price);break;  // ↳ Sortensaat erhöht den Buchwert der Saat ihrer Kultur, Gläser bleiben unter ihrer Kennung.
-                case SupplyKind.Großpackungen:KeepInput("Fachmarkt",SeedOf(line.Key),line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
+                case SupplyKind.Saatgut or SupplyKind.Küche:KeepInput(account,SeedOf(line.Key),line.Price);break;  // ↳ Sortensaat erhöht den Buchwert der Saat ihrer Kultur, Gläser bleiben unter ihrer Kennung.
+                case SupplyKind.Großpackungen:KeepInput(account,SeedOf(line.Key),line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
                 case SupplyKind.Garten or SupplyKind.Tierbedarf:  // ↳ Ergänzt die Deklaration von Fallunterscheidung für article.Kind
-                    if(F.Items.ContainsKey(line.Key))KeepInput("Fachmarkt",line.Key,line.Price);  // ↳ Ruft KeepInput auf, falls F.Items.ContainsKey(line.Key)
+                    if(F.Items.ContainsKey(line.Key))KeepInput(account,line.Key,line.Price);  // ↳ Ruft KeepInput auf, falls F.Items.ContainsKey(line.Key)
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-                case SupplyKind.Werkzeuge:Capitalise("Fachmarkt","geraet",article.Name,line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Werkzeuge
-                case SupplyKind.Bauteile:Capitalise("Fachmarkt","material","",line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Bauteile
-                case SupplyKind.Obstbäume:Capitalise("Fachmarkt","baum",AssetClass("baum"),line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Obstbäume
-                default:Capitalise("Fachmarkt","pflanze","",line.Price);break;  // ↳ Behandelt alle übrigen Werte
+                case SupplyKind.Werkzeuge:Capitalise(account,"geraet",article.Name,line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Werkzeuge
+                case SupplyKind.Bauteile:Capitalise(account,"material","",line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Bauteile
+                case SupplyKind.Obstbäume:Capitalise(account,"baum",AssetClass("baum"),line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Obstbäume
+                default:Capitalise(account,"pflanze","",line.Price);break;  // ↳ Behandelt alle übrigen Werte
             }  // ↳ Ende von Fallunterscheidung für article.Kind
         }  // ↳ Ende von Schleife über lines
     }  // ↳ Ende von KeepPurchase

@@ -3155,44 +3155,52 @@
           "results": "c0728332825a54934f3ffecbada455d8d96e5b2431e0780d781ec934858bac19"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "d74d347bd1e95dceee3d728b9b296f1f97b740e0f0b6858555942410add5e114",
+      "results": "33a5a311588032000f707793d3db38c71dbd138978cebe8b18ca70f43c252102",
+      "supplement": [
+        "Bedienung-Hofbuchhilfe-Linux.txt",
+        "Dorfgedaechtnis-Fuhrmann-Linux.txt",
+        "Fensteroptik18-Linux.txt",
+        "Plaudersaetze-Linux.txt",
+        "Tagessaetze-Linux.txt",
+        "Sammlung36-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Hofbuchhilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993",
+          "results": "46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e"
+        },
+        "Dorfgedaechtnis-Fuhrmann-Linux.txt": {
+          "platform": "Linux",
+          "code": "036b1bb87c550d8fa5b31d0b517d3bcf1360137fac2978f097685fdb1d4fbefa",
+          "results": "07b2cc5c1c04caff4501e26d99615fbb0bf428eeda1089f354740a97e76dabb3"
+        },
+        "Fensteroptik18-Linux.txt": {
+          "platform": "Linux",
+          "code": "cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749",
+          "results": "c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c"
+        },
+        "Plaudersaetze-Linux.txt": {
+          "platform": "Linux",
+          "code": "8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a",
+          "results": "1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966"
+        },
+        "Tagessaetze-Linux.txt": {
+          "platform": "Linux",
+          "code": "9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe",
+          "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "d74d347bd1e95dceee3d728b9b296f1f97b740e0f0b6858555942410add5e114",
-  "results": "33a5a311588032000f707793d3db38c71dbd138978cebe8b18ca70f43c252102",
+  "code": "2a0d737b415db02b675eecc13cc07aacd3942cf3b36194f6c42bd65eed304ce8",
+  "results": "e58dc8bd6c77202f2edb875fd2d2c9325d7d149407e8cc383a14e5761095f127",
   "supplement": [
-    "Bedienung-Hofbuchhilfe-Linux.txt",
-    "Dorfgedaechtnis-Fuhrmann-Linux.txt",
-    "Fensteroptik18-Linux.txt",
-    "Plaudersaetze-Linux.txt",
-    "Tagessaetze-Linux.txt",
-    "Sammlung36-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Hofbuchhilfe-Linux.txt": {
-      "platform": "Linux",
-      "code": "d6ca7c053431d49b190b1c67e85a64f8ad51c1684e82754411cbb89675590993",
-      "results": "46e4afc467b6a479db702428ee45769343cbef53f4931d7730adc65b8a08101e"
-    },
-    "Dorfgedaechtnis-Fuhrmann-Linux.txt": {
-      "platform": "Linux",
-      "code": "036b1bb87c550d8fa5b31d0b517d3bcf1360137fac2978f097685fdb1d4fbefa",
-      "results": "07b2cc5c1c04caff4501e26d99615fbb0bf428eeda1089f354740a97e76dabb3"
-    },
-    "Fensteroptik18-Linux.txt": {
-      "platform": "Linux",
-      "code": "cbe92345ac4eeb9a26a91d38cdb4e964fd6a51351dc541dfa5bb7166075a9749",
-      "results": "c99a66007d2ad90833d89ead34186b66d0394ef93866a6a070db0a3253f2f42c"
-    },
-    "Plaudersaetze-Linux.txt": {
-      "platform": "Linux",
-      "code": "8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a",
-      "results": "1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966"
-    },
-    "Tagessaetze-Linux.txt": {
-      "platform": "Linux",
-      "code": "9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe",
-      "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5"
-    }
-  }
+    "Mitbringsel-Linux.txt"
+  ]
 }
