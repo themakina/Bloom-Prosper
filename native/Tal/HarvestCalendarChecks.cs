@@ -41,7 +41,10 @@ public partial class Main  // ↳ Erweitert den Spieldurchlauf um die Erntetermi
         Must(Ui.HasAction("Erntebeet "+tiles[0].Id),"Reife Beete zuerst");  // ↳ Prüft „Reife Beete zuerst“.
         Hit("Erntetag "+(day+1));yield return 0;  // ↳ Wählt „Erntetag “ und lässt die Ansicht aktualisieren.
         regions+=Ui.AuditPremium();  // ↳ Prüft die volle Liste einschließlich Seitenwechsel.
+        // Am Rand der Liste nennt der matte Knopf, warum es nicht weitergeht (BP-136.01).
+        Must(Ui.BlockReason("Erntebeete zurück")==Hud.FirstHarvestBeds&&Ui.HasAction("Weitere Erntebeete"),"Erste Seite nennt den Grund · "+Ui.BlockReason("Erntebeete zurück"));  // ↳ Zurück matt mit Hinweis, Weitere frei.
         Hit("Weitere Erntebeete");yield return 0;  // ↳ Wählt „Weitere Erntebeete“ und lässt die Ansicht aktualisieren.
+        Must(Ui.BlockReason("Weitere Erntebeete")==Hud.LastHarvestBeds&&Ui.HasAction("Erntebeete zurück"),"Letzte Seite nennt den Grund · "+Ui.BlockReason("Weitere Erntebeete"));  // ↳ Zehn Beete passen auf zwei Seiten.
         int target=days[1].Beds.Last().Crop.Bed;  // ↳ Wählt das letzte Beet der zweiten Seite.
         Must(Ui.HasAction("Erntebeet "+target),"Letztes Beet der zweiten Seite erreichbar");  // ↳ Prüft „Letztes Beet der zweiten Seite erreichbar“.
         Must(Ui.CalendarSpace.Contains($"{days[1].Units-1} zusätzlich nötig"),"Platzbedarf morgen nach der heutigen Ernte");  // ↳ Vergleicht die Anzeige mit dem tatsächlich verbleibenden Platz.

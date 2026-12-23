@@ -219,6 +219,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // Vor der Buchung: welche Beete, was sich für sie ändert, Preis und Restkasse. Gleiche Beete stehen
     // in einer Zeile. Ändern sich Beete oder Kasse, gilt das Angebot nicht mehr.
+    // Haben sich Beete oder Kasse seit dem Angebot geändert, nennen Zeile und Bestätigen denselben Grund. Bisher blieben
+    // „Für … legen“ und „Für … spannen“ dann ohne Hinweis matt (BP-136.01).
+    internal const string StaleOffer="Beete oder Kasse geändert. Wähle erneut.";  // ↳ Für Drainage, Hagelnetz und Vlies, die Proben vergleichen damit.
     void DrainReview(DrainageOffer order)  // ↳ Definiert die Aktion DrainReview
     {  // ↳ Beginn von DrainReview
         bool current=V.DrainOffer(order.Beds) is {Ok:true} now&&now==order;  // ↳ Initialisiert current mit V.DrainOffer(order.Beds) is {Ok:true}…
@@ -241,13 +244,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung rows.Count>4
         Paragraph("Die Drainage wird einmal bezahlt und bleibt, solange das Beet besteht. Gebucht wird sie unter „Drainage“ im Hofbuch.",1062,590,353,Sub,3,15,20);  // ↳ Ruft Paragraph auf
         if(current)T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",1062,668,353,17,Mint);  // ↳ Ruft T auf, falls current
-        else T("Beete oder Kasse geändert. Wähle erneut.",1062,668,353,16,Warning);  // ↳ Führt den Alternativzweig aus
+        else T(StaleOffer,1062,668,353,16,Warning);  // ↳ Sonst nennt die Zeile denselben Grund wie das gesperrte Bestätigen.
         // Bestätigen ist hier die einzige Haupthandlung des Fensters.
         CancelButton(1062,689,353,44,"Abbrechen",()=>drainReview=null,size:17,control:"Drainage abbrechen");  // ↳ Ruft CancelButton auf
         ConfirmButton(1062,741,353,44,"Für "+Euro.Show(order.Cost)+" legen",()=>{  // ↳ Ruft ConfirmButton auf
             drainReview=null;  // ↳ Setzt drainReview auf null
             if(App.Act(V.ConfirmDrainage(order),true))chainBeds=1;  // ↳ Setzt chainBeds auf 1, falls App.Act(V.ConfirmDrainage(order),true)
-        },false,current,size:17,control:"Drainage bestätigen");  // ↳ Ende von anonyme Funktion
+        },current?null:StaleOffer,size:17,control:"Drainage bestätigen");  // ↳ Ein veraltetes Angebot bleibt mit demselben Grund gesperrt wie die Zeile darüber.
     }  // ↳ Ende von DrainReview
 
     // Eingreifen bei Trockenheit: Wasser liefern lassen und die Stärke der Folgen wählen.
@@ -394,12 +397,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung rows.Count>4
         Paragraph("Das Netz wird einmal bezahlt und bleibt, solange das Beet besteht. Gebucht wird es unter „Hagelnetz“ im Hofbuch.",1062,590,353,Sub,3,15,20);  // ↳ Ruft Paragraph auf
         if(current)T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",1062,668,353,17,Mint);  // ↳ Ruft T auf, falls current
-        else T("Beete oder Kasse geändert. Wähle erneut.",1062,668,353,16,Warning);  // ↳ Führt den Alternativzweig aus
+        else T(StaleOffer,1062,668,353,16,Warning);  // ↳ Sonst nennt die Zeile denselben Grund wie das gesperrte Bestätigen.
         CancelButton(1062,689,353,44,"Abbrechen",()=>netReview=null,size:17,control:"Hagelnetz abbrechen");  // ↳ Ruft CancelButton auf
         ConfirmButton(1062,741,353,44,"Für "+Euro.Show(order.Cost)+" spannen",()=>{  // ↳ Ruft ConfirmButton auf
             netReview=null;  // ↳ Setzt netReview auf null
             if(App.Act(V.ConfirmHailNet(order),true))netBeds=1;  // ↳ Setzt netBeds auf 1, falls App.Act(V.ConfirmHailNet(order),true)
-        },false,current,size:17,control:"Hagelnetz bestätigen");  // ↳ Ende von anonyme Funktion
+        },current?null:StaleOffer,size:17,control:"Hagelnetz bestätigen");  // ↳ Ein veraltetes Angebot bleibt mit demselben Grund gesperrt wie die Zeile darüber.
     }  // ↳ Ende von NetReview
 
     // Vor der Buchung: welche Beete, wie kalt ihre Nacht heute ohne und mit Vlies wird, Preis und Restkasse.
@@ -427,12 +430,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung rows.Count>4
         Paragraph($"Vlies hält die Nacht am Beet um {FrostLedger.Cover} Grad wärmer. Bezahlt wird einmal je Frühling, gebucht unter „Vlies“ im Hofbuch.",1062,590,353,Sub,3,15,20);  // ↳ Ruft Paragraph auf
         if(current)T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",1062,668,353,17,Mint);  // ↳ Ruft T auf, falls current
-        else T("Beete oder Kasse geändert. Wähle erneut.",1062,668,353,16,Warning);  // ↳ Führt den Alternativzweig aus
+        else T(StaleOffer,1062,668,353,16,Warning);  // ↳ Sonst nennt die Zeile denselben Grund wie das gesperrte Bestätigen.
         CancelButton(1062,689,353,44,"Abbrechen",()=>fleeceReview=null,size:17,control:"Vlies abbrechen");  // ↳ Ruft CancelButton auf
         ConfirmButton(1062,741,353,44,"Für "+Euro.Show(order.Cost)+" legen",()=>{  // ↳ Ruft ConfirmButton auf
             fleeceReview=null;  // ↳ Setzt fleeceReview auf null
             if(App.Act(V.ConfirmFleece(order),true))chainBeds=1;  // ↳ Setzt chainBeds auf 1, falls App.Act(V.ConfirmFleece(order),true)
-        },false,current,size:17,control:"Vlies bestätigen");  // ↳ Ende von anonyme Funktion
+        },current?null:StaleOffer,size:17,control:"Vlies bestätigen");  // ↳ Ein veraltetes Angebot bleibt mit demselben Grund gesperrt wie die Zeile darüber.
     }  // ↳ Ende von FleeceReview
 
     // Eingreifen bei Spätfrost: Vlies legen und die Stärke der Folgen wählen.
