@@ -3075,38 +3075,84 @@
           "results": "7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e",
+      "results": "edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef",
+      "supplement": [
+        "Bedienung-Egoverschieben-Linux.txt",
+        "Bedienung-Empfehlung-Linux.txt",
+        "Bedienung-Sperrgrund-Linux.txt",
+        "Dorfprojekte-Geschichten-Linux.txt",
+        "Sammlung34-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Egoverschieben-Linux.txt": {
+          "platform": "Linux",
+          "code": "c1d9b1d6aa30b052a11a086294489ebd3b224cc58e19a2cc2dd0e5791ae5114c",
+          "results": "f698f205ab0739adb3f25cd3c3a2cbf18373c481596656bcbd70fbe9c8d8b7be"
+        },
+        "Bedienung-Empfehlung-Linux.txt": {
+          "platform": "Linux",
+          "code": "e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40",
+          "results": "bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224"
+        },
+        "Bedienung-Sperrgrund-Linux.txt": {
+          "platform": "Linux",
+          "code": "af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e",
+          "results": "53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb"
+        },
+        "Dorfprojekte-Geschichten-Linux.txt": {
+          "platform": "Linux",
+          "code": "132f28c29a456dbefb518ffde8cf25ee9e3a1bcd619d00dc79da0c18ab68753f",
+          "results": "cf09518399e5d44fb8af44a66cf92f0538c909e343e0eeeef154ca2189af72c9"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e",
-  "results": "edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef",
+  "code": "b84fc66286dd04860a2eb3e0044f9a281beab57ecf81a6276012a84c9c22ed74",
+  "results": "898f770be50200cec9005c62de7e909833a2831a44fef497385010ae7d03e93c",
   "supplement": [
-    "Bedienung-Egoverschieben-Linux.txt",
-    "Bedienung-Empfehlung-Linux.txt",
-    "Bedienung-Sperrgrund-Linux.txt",
-    "Dorfprojekte-Geschichten-Linux.txt",
-    "Sammlung34-Linux.txt"
+    "Bedienung-Kassenhilfe-Linux.txt",
+    "Fensteroptik17-Linux.txt",
+    "Mitmachen-Linux.txt",
+    "Mitmachen-Sammlung33-Linux.txt",
+    "Nachbarmeldungen-Linux.txt",
+    "Wohnen-Linux.txt",
+    "Sammlung35-Linux.txt"
   ],
   "parallel": {
-    "Bedienung-Egoverschieben-Linux.txt": {
+    "Bedienung-Kassenhilfe-Linux.txt": {
       "platform": "Linux",
-      "code": "c1d9b1d6aa30b052a11a086294489ebd3b224cc58e19a2cc2dd0e5791ae5114c",
-      "results": "f698f205ab0739adb3f25cd3c3a2cbf18373c481596656bcbd70fbe9c8d8b7be"
+      "code": "276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46",
+      "results": "589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898"
     },
-    "Bedienung-Empfehlung-Linux.txt": {
+    "Fensteroptik17-Linux.txt": {
       "platform": "Linux",
-      "code": "e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40",
-      "results": "bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224"
+      "code": "b37bcd2fb8c961dd20a1c025ad4f9fc16ebb60750a7a92959a87bcecb1c47966",
+      "results": "73d7b320ff1654126c3c3c58f10f393ba478aa07a2375009320467b44d69c2d9"
     },
-    "Bedienung-Sperrgrund-Linux.txt": {
+    "Mitmachen-Linux.txt": {
       "platform": "Linux",
-      "code": "af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e",
-      "results": "53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb"
+      "code": "3d80c2593a709f0587172508c0acf75f08322bbaccd8555ff726ca9bf758b733",
+      "results": "2021ea60dd29d240edc9c4e929b9f3b10fd3b14d7f4bed5bd944680ab4683a73"
     },
-    "Dorfprojekte-Geschichten-Linux.txt": {
+    "Mitmachen-Sammlung33-Linux.txt": {
       "platform": "Linux",
-      "code": "132f28c29a456dbefb518ffde8cf25ee9e3a1bcd619d00dc79da0c18ab68753f",
-      "results": "cf09518399e5d44fb8af44a66cf92f0538c909e343e0eeeef154ca2189af72c9"
+      "code": "83ebcd10ec0c99932d2f2440bb3cc07b60847fd7447a709c7d9d18cafb9d4f69",
+      "results": "bd470d66575d1d70d39f048e468902538d478438f01c1605443937af3d83a147"
+    },
+    "Nachbarmeldungen-Linux.txt": {
+      "platform": "Linux",
+      "code": "4df490aa15a7775c7082e60f790a3eafe5b44facc1c4987e72e53d35b97a3a16",
+      "results": "e4d07c3f7e5de92a2fe2f39d71ea7423e4c49534be13c2739c85b27ad6747c2d"
+    },
+    "Wohnen-Linux.txt": {
+      "platform": "Linux",
+      "code": "3c1031b20ba22bbdf83441ca681a65f8b12d5fadc7ba4311c7bc612c2f37e90d",
+      "results": "c0728332825a54934f3ffecbada455d8d96e5b2431e0780d781ec934858bac19"
     }
   }
 }
