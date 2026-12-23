@@ -2779,12 +2779,20 @@
           "results": "c0b0f8ebc92a298d7ee9184f9170e509035c8ed77f98da5a06985ef90fe3c54c"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "f1e3998026c53b50ebff6e5c4fa0c9f048f28241ed0bb41d0b8e7c07a2c6dd2d",
+      "results": "1682a75df0d9e9f1db96a961244326b582b36593472ff7c128d10c6179724b1e",
+      "supplement": [
+        "Schieferflechten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f1e3998026c53b50ebff6e5c4fa0c9f048f28241ed0bb41d0b8e7c07a2c6dd2d",
-  "results": "1682a75df0d9e9f1db96a961244326b582b36593472ff7c128d10c6179724b1e",
+  "code": "0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a",
+  "results": "1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862",
   "supplement": [
-    "Schieferflechten-Linux.txt"
+    "Schieferflechten-S28-Linux.txt"
   ]
 }
