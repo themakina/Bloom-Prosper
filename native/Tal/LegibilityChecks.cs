@@ -234,6 +234,33 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         GD.Print($"OK ABSÄTZE IN EINEM GRAD · Hinweis im Regenmesser bei 120 % in {large.Count} Zeilen zu {grade} Punkten wie bei 100 % in {hundred.Length} Zeilen · "+  // ↳ Eigene Zeile für das Register.
             $"Brief der Talgeschichte in {roomy.Count} statt {letterRows} Zeilen zu {roomySize} statt {tightSize} Punkten, die letzte der sieben Zeilen bleibt frei, ein Absatz in zwei von drei Zeilen bleibt zweizeilig · "+  // ↳ Messwerte.
             $"Hinweis der ausgeschalteten Börse in {course.Length} Zeilen zu {course[0]} Punkten · Ware und Menge im Bedarf von {needs.Length} Orten zusammen");  // ↳ Bedarf der Dorfansicht.
+
+        // 8 · Schaltflächen einer Reihe in einem Grad (BP-105.02): Platten nebeneinander tragen ihre Beschriftung in derselben Größe,
+        // auch wenn eine von ihnen enger ist oder um einen kleineren Grad bittet. Vorher stand in der Regenstation „Programm aktiv“ in
+        // 18 neben „Zurücksetzen“ in 15 Punkten und in der Bauleiste „Eigenbau 51,50 €“ in 14 neben „Auftrag 68,00 €“ in 16 Punkten.
+        string[] sides=["paper","boerse","rivals","events","friends","umland","inbox","jobs","supply","station","find","camera","zones","terrain","waterplan","sky","rain","hose","soil","settlement","morning","seeds","land","build"];  // ↳ Seitenfenster mit Platten.
+        var plateRows=new List<string>();int plates=0,mixed=0,station=0,zones=0;string example="";ruled=Ui.FaceIssues.Count;  // ↳ Reihen, Platten darin, Reihen mit zwei eigenen Graden, Grade von Regenstation und Zonen, ein Beispiel und Befunde davor.
+        foreach(int text in (int[])[100,120]){  // ↳ Grundgröße und größte Textgröße.
+            Desk.Text=text;  // ↳ Textgröße dieses Durchgangs.
+            foreach(string side in sides){  // ↳ Jedes Seitenfenster.
+                StartMenu(side);yield return 0;yield return 0;yield return 0;  // ↳ Das erste Bild meldet die eigenen Grade, ab dem zweiten steht die Reihe einheitlich.
+                foreach(var row in PlateRows(Ui.PlateInk)){  // ↳ Reihen im letzten Bild.
+                    string line=$"{side} bei {text} %: "+string.Join(" / ",row.Select(p=>$"{p.Id} {p.Grade}"));  // ↳ Für Fehlermeldung und Beispiel.
+                    Must(row.All(p=>p.Grade==row[0].Grade),"Reihe in einem Grad · "+line);  // ↳ Alle Beschriftungen der Reihe gleich groß.
+                    plates+=row.Length;plateRows.Add(line);  // ↳ Zählt Reihe und Platten.
+                    if(row.Any(p=>p.Own!=row[0].Own)){mixed++;if(example=="")example=line+" statt "+string.Join(" / ",row.Select(p=>p.Own));}  // ↳ Ohne Reihe stünden hier zwei Grade.
+                    if(text==100&&row.Any(p=>p.Id=="Programm übernehmen"))station=row[0].Grade;  // ↳ Übernehmen und Zurücksetzen der Regenstation.
+                    if(text==100&&row.Any(p=>p.Id=="Gruppierung auflösen"))zones=row[0].Grade;  // ↳ Morgenrunde und Gruppe auflösen im Zonenfenster.
+                }  // ↳ Ende der Reihen
+                if(side=="build")SwitchTool("look");else Open("");yield return 0;  // ↳ Fenster zu, damit StartMenu das nächste öffnet, Bauen endet mit der Auswahl.
+            }  // ↳ Ende der Seitenfenster
+        }  // ↳ Ende der Textgrößen
+        Desk.Text=textSize;yield return 0;  // ↳ Textgröße wie vorher.
+        Must(plateRows.Count>=8&&mixed>=2,"Reihen in den Seitenfenstern · "+plateRows.Count+" Reihen, "+mixed+" mit zwei eigenen Graden");  // ↳ Die Probe sieht echte Reihen, auch solche mit zwei eigenen Graden.
+        Must(station>=16&&zones>=16,"Regenstation und Zonen bei 100 % in 16 Punkten · "+station+" und "+zones+" Punkte");  // ↳ Vorher bremste ein enges „Zurücksetzen“ und „Gruppierung auflösen“ die Reihe auf 15 und 14.
+        Must(Ui.FaceIssues.Count==ruled,"Keine neuen Befunde in den Reihen · "+string.Join(" · ",Ui.FaceIssues.Skip(ruled)));  // ↳ Die Regelprüfung bleibt still.
+        GD.Print($"OK SCHALTFLÄCHEN EINER REIHE IN EINEM GRAD · {plateRows.Count} Reihen mit {plates} Platten in {sides.Length} Seitenfenstern bei 100 und 120 %, "+  // ↳ Eigene Zeile für das Register.
+            $"davon {mixed} mit zwei eigenen Graden in einem · {example} · Regenstation und Zonen bei 100 % in {station} und {zones} Punkten");  // ↳ Ein Beispiel mit beiden Fassungen und die nachjustierten Reihen.
     }  // ↳ Ende von LegibilityChecks
 }  // ↳ Ende von Main
 
@@ -243,6 +270,17 @@ public partial class Main  // ↳ Namensliste für die Titelprobe.
     static IEnumerable<string> TitleNames()=>Valley.Library.Varieties.Values.Select(c=>c.Name).Concat(Valley.Content.Goods.Values.Select(g=>g.Name))  // ↳ Obstsorten und Waren.
         .Concat(Spec.All.Values.Select(s=>s.Name)).Concat(Spec.All.Values.Select(s=>s.Name+"   99 / 99")).Concat(Valley.Pots.Keys.Select(k=>Valley.Atlas.Names[k].Name))  // ↳ Bauwerke, Eigenbau mit Fortschritt und Kübelpflanzen.
         .Append("Pflasterweg").Distinct();  // ↳ Jeder Name einmal.
+    // Für die Probe der Reihen: Platten des letzten Bildes, gefasst wie in SettleRows, nur Reihen aus mindestens zwei Platten.
+    static List<(string Id,int Grade,int Own)[]> PlateRows(IReadOnlyList<(string Id,Rect2 Rect,int Grade,int Own)> ink){  // ↳ Liefert je Reihe Kennung, gezeichneten und eigenen Grad.
+        var sorted=ink.OrderBy(p=>p.Rect.Position.Y).ThenBy(p=>p.Rect.Size.Y).ThenBy(p=>p.Rect.Position.X).ToList();  // ↳ Reihenfolge wie RowOrder.
+        var rows=new List<(string Id,int Grade,int Own)[]>();  // ↳ Gefundene Reihen.
+        for(int start=0,i=1;i<=sorted.Count;i++){  // ↳ Das Ende schließt die letzte Reihe.
+            if(i<sorted.Count&&Hud.SameRow(sorted[i-1].Rect,sorted[i].Rect))continue;  // ↳ Die Reihe geht weiter.
+            if(i-start>1)rows.Add([..sorted.Skip(start).Take(i-start).Select(p=>(p.Id,p.Grade,p.Own))]);  // ↳ Mindestens zwei Platten.
+            start=i;  // ↳ Nächste Reihe.
+        }  // ↳ Ende der Schleife
+        return rows;  // ↳ Für die Probe.
+    }  // ↳ Ende von PlateRows
 }  // ↳ Ende von Main
 public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeiger.
 {  // ↳ Beginn von Hud

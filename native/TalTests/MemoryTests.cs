@@ -32,7 +32,7 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
         string crew=Crew();  // ↳ Angestellte und Überstunden.
         string projects=Projects();  // ↳ Gaben und Einweihung eines Dorfprojekts.
         string size=TenYears();  // ↳ Speicherbedarf über zehn Spieljahre.
-        Console.WriteLine($"OK GEDÄCHTNIS · 20 Arten in drei Kreisen, Höfe ohne Dorfleben unverändert, 11 Gegenproben beim Laden · {limits} · {decay} · {sales} · {firms} · {crew} · {projects} · {size}");  // ↳ Ergebnis in einer Zeile.
+        Console.WriteLine($"OK GEDÄCHTNIS · 28 Arten in vier Kreisen, Höfe ohne Dorfleben unverändert, 11 Gegenproben beim Laden · {limits} · {decay} · {sales} · {firms} · {crew} · {projects} · {size}");  // ↳ Ergebnis in einer Zeile.
     }  // ↳ Ende von Run
 
     // Für den Preisschutz: ein neuer Hof mit Dorfleben, Hofstand, Ware und wirksamen Erinnerungen in allen drei Kreisen.
@@ -64,13 +64,13 @@ public static class MemoryTests  // ↳ Bündelt die Proben des Gedächtnisses.
             ("Prämie",x=>x.PayBonus("tomke")),("Vergessen",x=>x.ForgetPeople(Valley.HomeCircle,"4"))];  // ↳ Neue Erinnerung und Löschung.
     }  // ↳ Ende von Decisions
 
-    // Tabelle: zwanzig Arten, jeder Satz passt mit dem längsten Warennamen in eine Gesprächszeile. Verfall in ganzen
+    // Tabelle: achtundzwanzig Arten, jeder Satz passt mit dem längsten Warennamen in eine Gesprächszeile. Verfall in ganzen
     // Tausendstel Punkten, je Halbwertszeit die Hälfte, dazwischen gleichmäßig, nie zurück über null.
     static void Catalog()  // ↳ Stammdaten ohne Spielhandlung.
     {  // ↳ Beginn von Catalog
         var kinds=MemoryCatalog.Kinds;  // ↳ Alle Arten nach Schlüssel.
-        Check(kinds.Count==20&&kinds.Values.Count(k=>k.Circle==Valley.HomeCircle)==8&&kinds.Values.Count(k=>k.Circle==Valley.FirmCircle)==5&&  // ↳ Acht Haushalts-, fünf Betriebs- und sieben Personalarten.
-            kinds.Values.Count(k=>k.Circle==Valley.CrewCircle)==7,"Zwanzig Arten in drei Kreisen");  // ↳ Drei getrennte Kreise.
+        Check(kinds.Count==28&&kinds.Values.Count(k=>k.Circle==Valley.HomeCircle)==8&&kinds.Values.Count(k=>k.Circle==Valley.FirmCircle)==5&&  // ↳ Acht Haushalts-, fünf Betriebs-, sieben Personal- und acht Ortsarten.
+            kinds.Values.Count(k=>k.Circle==Valley.CrewCircle)==7&&kinds.Values.Count(k=>k.Circle==Valley.TownCircle)==8,"Achtundzwanzig Arten in vier Kreisen");  // ↳ Vier getrennte Kreise, die Nachbarorte seit BP-012.06.
         int longest=Valley.Content.Goods.Values.Max(g=>g.Name.Length);  // ↳ Längster Warenname im Katalog.
         Check(kinds.Values.All(k=>k.Saying.Replace("{ware}","",StringComparison.Ordinal).Length+(k.Ware?longest:0)<=Valley.FriendLineLength),"Sätze passen in eine Gesprächszeile");  // ↳ Auch mit langem Namen.
         var premium=new Recollection(10,"premium",3);  // ↳ Drei Punkte, Halbwertszeit zwanzig Tage.

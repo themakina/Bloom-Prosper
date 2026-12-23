@@ -383,6 +383,12 @@ dorfwunschspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Dorfwunschspiel|OK DORFW�
 aussenflaeche31|TalCore/OutfieldWork.cs|TalTests/OutfieldTests.cs|Aussenflaechekern|OK AUSSENFLÄCHEN ·|Run
 aussenflaecheschutz|TalCore/OutfieldWork.cs|TalTests/PriceGuard.cs|Aussenflaechekern|OK AUSSENFLÄCHEN IM PREISSCHUTZ ·|OwnLand
 aussenflaechespiel31|Tal/OutfieldView.cs|Tal/OutfieldMapChecks.cs|Aussenflaechespiel|OK AUSSENFLÄCHEN IM SPIEL ·|OutfieldMapChecks
+dorfgedaechtnis31|TalCore/TownMemory.cs|TalTests/TownMemoryTests.cs|Dorfgedaechtniskern|OK DORFGEDÄCHTNIS ·|Run
+dorfgedaechtnisschutz|TalCore/TownMemory.cs|TalTests/PriceGuard.cs|Dorfgedaechtniskern|OK DORFGEDÄCHTNIS IM PREISSCHUTZ ·|Recalled
+dorfgedaechtnisspiel31|Tal/TownView.cs|Tal/TownMemoryChecks.cs|Dorfgedaechtnisspiel|OK DORFGEDÄCHTNIS IM SPIEL ·|TownMemoryChecks
+fuhrmann31|TalCore/TownCarter.cs|TalTests/TownCarterTests.cs|Fuhrmannkern|OK FUHRMANN ·|Run
+fuhrmannschutz|TalCore/TownCarter.cs|TalTests/PriceGuard.cs|Fuhrmannkern|OK FUHRMANN IM PREISSCHUTZ ·|Carter
+fuhrmannspiel31|Tal/TownView.cs|Tal/TownCarterChecks.cs|Fuhrmannspiel|OK FUHRMANN IM SPIEL ·|TownCarterChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -1257,6 +1263,7 @@ hauptmenue31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Hauptmenuespiel|OK HAUPTMENÜ
 tasten31|Tal/KeyWindow.cs|Tal/TitleChecks.cs|Tastenspiel|OK TASTENBELEGUNG ·|KeyChecks
 lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
 absatzgrad|Tal/Hud.cs|Tal/LegibilityChecks.cs|Absatzspiel|OK ABSÄTZE IN EINEM GRAD ·|LegibilityChecks
+reihengrad|Tal/Faces.cs|Tal/LegibilityChecks.cs|Reihenspiel|OK SCHALTFLÄCHEN EINER REIHE IN EINEM GRAD ·|LegibilityChecks
 sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
 erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks
 mobellager|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Moebellagerkern|OK MÖBELLAGER ·|FurnitureStorage
@@ -1514,6 +1521,7 @@ talhangspiel|Tal/OutskirtsPanel.cs||Verweis|umlandspiel31|
 fensterhilfe|TalCore/Opportunities.cs|TalTests/GuideTests.cs|Fensterhilfekern|OK FENSTERHILFE ·|WindowHelp
 fensterhilfe3d|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Fensterhilfespiel|OK FENSTERHILFE 3D ·|FullHelp
 kassenhilfe|TalCore/Wegweiser.psv|TalTests/GuideTests.cs|Kassenhilfekern|OK KASSENHILFE ·|CashHelp
+hofbuchhilfe|TalCore/Wegweiser.psv|TalTests/GuideTests.cs|Hofbuchhilfekern|OK HOFBUCHHILFE ·|LedgerHelp
 raeuchergang|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERGANG ·|Start
 raeucherwaren|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERWAREN ·|Kinds
 raeucherstand|TalCore/Smokery.cs|TalTests/SmokeryTests.cs|Raeucherkammerkern|OK RÄUCHERKAMMER IM SPIELSTAND ·|Rules
