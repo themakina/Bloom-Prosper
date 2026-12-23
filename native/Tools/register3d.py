@@ -2013,7 +2013,7 @@ EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abe
 
 # BP-058.19: Geschichten der Dorfbewohner in 15 Kapiteln je Person, mit Fassungen nach den Entscheidungen des Hofs und Bitten.
 # Freundschaft und Freunde im Dorf prüfen die Kapitelzeile beim Plaudern und den Umschalter mit, darum stehen sie auf demselben Lauf.
-LOG.update(Dorfgeschichtenkern="Dorfgeschichten-Sammlung22-Linux", Dorfgeschichtenspiel="Dorfgeschichten-Sammlung22-Linux", Freundschaftkern="Dorfgeschichten-Sammlung22-Linux", Freundschaftspiel="Dorfgeschichten-Sammlung22-Linux")  # ↳ Geschichten, Gespräch und Fenster aus einem Lauf.
+LOG.update(Dorfgeschichtenkern="Sammlung24-Linux", Dorfgeschichtenspiel="Sammlung24-Linux", Freundschaftkern="Sammlung24-Linux", Freundschaftspiel="Sammlung24-Linux")  # ↳ Geschichten, Gespräch und Fenster aus einem Lauf.
 PROBE_TYPES.update(Dorfgeschichtenkern="Kern", Dorfgeschichtenspiel="Spiel")  # ↳ Trennt Tabelle, Bedingungen und Speicherstand im Kern von der Seite Geschichte im Client.
 EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 137 Fassungen und 44 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, 16 Bedingungen aus dem Spielstand, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 60 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe.
                 Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe.
@@ -2057,17 +2057,17 @@ EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichb
                 Anlassspiel="Anlass der ersten Anfrage der Mühle unter der Anfrage im Dorfhandel und mit Betrieb am Verweis im Talboten, nach dem Laden gleich, "
                 "alle Anlässe in einer Zeile der Karte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 # BP-025.18: Neue Bewerbungen über die Jahre, Kern und Fenster Personal aus einem Lauf.
-LOG.update(Bewerbungskern="Bewerbungen-Linux", Bewerbungsspiel="Bewerbungen-Linux")  # ↳ Beide Proben stehen im Lauf Bewerbungen-Linux.
+LOG.update(Bewerbungskern="Sammlung24-Linux", Bewerbungsspiel="Sammlung24-Linux")  # ↳ Beide Proben stehen im Sammellauf 24.
 PROBE_TYPES.update(Bewerbungskern="Kern", Bewerbungsspiel="Spiel")  # ↳ Trennt die Regeln der Ankunft von der Bedienung im Fenster.
 EVIDENCE.update(Bewerbungskern="Ankunft, Saison, Rückkehr und Wegzug in zehn Jahreszeiten, Hofpost je Ankunft einmal, Anlass im Urlaubswunsch, Laden und älterer Spielstand", Bewerbungsspiel="Fenster Personal in drei Jahreszeiten mit allen Seiten in normaler und großer Schrift, 26 Lebensläufe mit Aufenthalt und eine Einstellung")  # ↳ Beschreibt die belegten Fälle.
 
 # Pfützen spiegeln den Himmel: Wiesenwasser blau mit der Sonne im Rücken, Gold nur zur tiefen Sonne (BP-103.03).
-LOG.update(Lichtspiel="Pfuetzenhimmel-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe des eigenen Laufs.
+LOG.update(Lichtspiel="Sammlung24-Linux")  # ↳ Goldlicht, Dachhaut, Abendsonne und Pfützenhimmel aus der Grafikprobe, die der Sammellauf 24 als Zusatzlauf anhängt.
 EVIDENCE.update(Lichtspiel="Goldton im Tages- und Jahreslauf, Abendsonne mit Abenddunst und geöffneter Belichtung im Gegenlicht, Pfützenhimmel nach Sonnenrichtung und Spiegelungsstufe sowie Dachhaut im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Grafikprobe.
 
 
 # BP-105.06: Titel im Seitenfenster höchstens bis 20 Punkte verkleinert, längere in zwei Zeilen.
-LOG.update(Lesbarspiel="Fensteroptik10-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit den Titeln im Inspektor.
+LOG.update(Lesbarspiel="Sammlung24-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit den Titeln im Inspektor.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die langen Titel im Inspektor.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
