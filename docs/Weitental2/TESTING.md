@@ -1,5 +1,45 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Eigene Stimme und vierter Geschichtenbogen auf dem Stand der Sammellandung 30
+
+[Spielcode f18f1e31bd9d](https://github.com/themakina/Bloom-Prosper/commit/f18f1e31bd9d6e72ee1e66a8a8c3ec773d701749c376438fac15a5bc40a565c9) · [Prüfstand 4afb939928e9](https://github.com/themakina/Bloom-Prosper/commit/4afb939928e9ae18fcf3b7949310d338e8573a7af7e59935fcd74b16f45a3de5) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfbewohner-S30-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dorfbewohner-S30-Linux.txt "Eigene Stimme beim Plaudern (BP-058.15) und vierter Bogen der Geschichten (BP-058.19) auf dem Stand der Sammellandung 30 unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft die eigene Stimme beim Plaudern und den vierten Bogen der Geschichten aus [PR 315](https://github.com/themakina/Bloom-Prosper/pull/315) nach dem Einmischen der [Sammellandung 30 mit Rindern und Kuhmilch, Hilfe zu den Steuern, laufendem Hof, Folgen und Zielring in der Ego-Ansicht](#sammellandung-30-mit-rindern-und-kuhmilch-hilfe-zu-den-steuern-laufendem-hof-folgen-und-zielring-in-der-ego-ansicht). Beide Pakete entstanden auf dem Stand der [Sammellandung 29 mit Möbeln im Eigenheim, Erinnerungen am Hoftor, Gamepad, Nachrichten bis ins fünfte Jahr und Geschichten nach der Haltung](#sammellandung-29-mit-möbeln-im-eigenheim-erinnerungen-am-hoftor-gamepad-nachrichten-bis-ins-fünfte-jahr-und-geschichten-nach-der-haltung), ihre eigenen Läufe stehen in den Abschnitten darunter.
+
+Git mischte den Spielcode ohne Konflikt. In [Friendship.cs](../../native/TalCore/Friendship.cs) steht der Markttipp ohne Verb aus der Sammellandung 30 neben der eigenen Stimme, [FriendTests.cs](../../native/TalTests/FriendTests.cs) prüft beides in `OK FREUNDSCHAFT`. BP-058.15 in [Funktionen.psv](../Hofgarten/Funktionen.psv) nennt die eigene Stimme und den Markttipp, der [Inhaltsbestand](../Entwicklung/Inhaltsbestand.md) die eigenen Sätze und die Zahlen der Sammellandung 30.
+
+Kern-, Client- und Hilfelauf haben 1455 OK-Zeilen ohne Fehler, so viele wie die [Sammellandung 30 mit Rindern und Kuhmilch, Hilfe zu den Steuern, laufendem Hof, Folgen und Zielring in der Ego-Ansicht](#sammellandung-30-mit-rindern-und-kuhmilch-hilfe-zu-den-steuern-laufendem-hof-folgen-und-zielring-in-der-ego-ansicht). Neue Texte stehen in `OK FREUNDSCHAFT` mit der eigenen Stimme neben dem Markttipp, in `OK FREUNDE IM DORF` mit den 168 eigenen Sätzen im Fenster und in `OK DORFGESCHICHTEN` mit 20 Kapiteln je Person. `OK DORFGESCHICHTEN IM FENSTER` misst 208 statt 161 Kapiteltexte und 513 statt 388 Titel, Bitten und Ankündigungen. Sonst weichen nur Messzeiten und die Zahl der Methoden ab, 25077 statt 25057 in `OK Dezimalumrechnung`.
+
+### Vierter Bogen der Geschichten
+
+[Spielcode e8769fd3ec22](https://github.com/themakina/Bloom-Prosper/commit/e8769fd3ec22ca1a290afc989df6f5abb98c0280163ab570e68efd7932016eb3) · [Prüfstand eaba720b1334](https://github.com/themakina/Bloom-Prosper/commit/eaba720b1334b824ecc8c1c5e15504f3e0436371d0e4549e8ebfed9603e0167e) · [Vollständiger Prüflauf unter Linux](Tests31/Vierter-Bogen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Vierter-Bogen-Linux.txt "Vierter Bogen der Geschichten (BP-058.19) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.19 direkt nach dem Lauf [Eigene Stimme beim Plaudern](#eigene-stimme-beim-plaudern) auf demselben Stand von main. Er hat 1453 OK-Zeilen ohne Fehler, so viele wie der [Lauf zur eigenen Stimme](Tests31/Stimme-Plaudern-Linux.txt). Neu sind nur der vierte Bogen in `OK DORFGESCHICHTEN` und die Fenstermessung der 208 Kapiteltexte in `OK DORFGESCHICHTEN IM FENSTER`, die übrigen Zeilen unterscheiden sich nur in gemessenen Zeiten.
+
+- **Kern.** Die [Kernprobe der Geschichten](../../native/TalTests/TaleTests.cs) (`--dorfgeschichten`) zählt 20 Kapitel je Person, 208 Fassungen, 64 Bitten und 32 Fassungen nach der Haltung, die alle direkt vor der Grundfassung stehen. Ein Kapitel 21 weist die Tabelle ab. Auf einem Hof ohne Entscheidungen erzählen alle vier Personen ihre 20 Kapitel, eine Woche nach Kapitel 15 kündigt die Seite Kapitel 16 an. Schenkt eine Kopie des Hofs Hanna vor Kapitel 18 Lauch, erzählt sie die Fassung mit Emils Suppe, der Hof ohne Geschenk die Grundfassung.
+- **Spiel.** `OK DORFGESCHICHTEN IM FENSTER` misst alle 208 Kapiteltexte mit den Namen aus dem Spielstand in höchstens drei Zeilen, dazu Titel, Bitten mit ihrem längsten Stand und Ankündigungen bis Kapitel 20 in einer Zeile.
+
+### Eigene Stimme beim Plaudern
+
+[Spielcode da07e4c0cac0](https://github.com/themakina/Bloom-Prosper/commit/da07e4c0cac007e2a48db3308ed62b670dcc1064ac6d1b5f370d7dfab2850602) · [Prüfstand 56aff0b9b2f8](https://github.com/themakina/Bloom-Prosper/commit/56aff0b9b2f8e8dbec95cbab472db9aeb9bea465f9fcb6b324a5f324eb7a8e52) · [Vollständiger Prüflauf unter Linux](Tests31/Stimme-Plaudern-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Stimme-Plaudern-Linux.txt "Eigene Stimme beim Plaudern (BP-058.15) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.15 auf dem Stand der [Sammellandung 29 mit Möbeln im Eigenheim, Erinnerungen am Hoftor, Gamepad, Nachrichten bis ins fünfte Jahr und Geschichten nach der Haltung](#sammellandung-29-mit-möbeln-im-eigenheim-erinnerungen-am-hoftor-gamepad-nachrichten-bis-ins-fünfte-jahr-und-geschichten-nach-der-haltung). Er hat 1453 OK-Zeilen ohne Fehler, so viele wie der [Sammellauf](Tests31/Sammlung29-Linux.txt). Neu sind nur die eigene Stimme in `OK FREUNDSCHAFT` und die Fenstermessung der 168 Sätze in `OK FREUNDE IM DORF`, `OK Dezimalumrechnung` zählt 20 Methoden mehr, die übrigen Zeilen unterscheiden sich nur in gemessenen Zeiten.
+
+- **Kern.** Die [Kernprobe der Freundschaft](../../native/TalTests/FriendTests.cs) (`--freundschaft`) zählt 168 eigene Sätze in 18 Anlässen aus [Freundschaft.psv](../../native/TalCore/Freundschaft.psv), je Person und Anlass mindestens zwei, keinen davon bei zwei Personen. An drei Regentagen sagen alle vier Personen verschiedene eigene Sätze, die Mühle jeden ihrer drei Regensätze einmal. Die Ansage für morgen folgt dem eigenen Satz. Zwei Tage vor der Dorfschau nennen alle Namen und Tage, die Jahreszeit endet mit der Ware, die Einkaufstage tragen ihre Zahl. Ein Beet in Kultur steht in der Einzahl, zwei in der Mehrzahl, ein reifes Beet wieder in der Einzahl. Am Fest nennt jede Zeile das Fest mit „zum“, am Geburtstag beginnt sie mit „Heute habe ich Geburtstag.“. Punkte, Modellwahl und Speicherstand der übrigen Abschnitte von `OK FREUNDSCHAFT` bleiben gleich. `OK DORFGESCHICHTEN`, `OK TAGESABLAUF`, `OK GEDÄCHTNIS` und `OK DORFLEBEN` bleiben im selben Lauf grün.
+- **Spiel.** `OK FREUNDE IM DORF` misst alle 168 Sätze mit den längsten Angaben und den Namen im Spielstand, beim Wetter mit der breitesten Ansage für morgen, samt Punkten in höchstens drei Zeilen des Fensters **Freunde im Dorf**.
+
 ## Außenflächen kaufen und nutzen
 
 [Spielcode 9332a4be084e](https://github.com/themakina/Bloom-Prosper/commit/9332a4be084eafe551818d0db6fa4837cc79fa71a4d6ec8ab9d86b0c8cedf102) · [Prüfstand 457c2b747001](https://github.com/themakina/Bloom-Prosper/commit/457c2b747001f896cc74248fcca46140bde729e44a0ae4c1517aa12ab2ae85c7) · [Vollständiger Prüflauf unter Linux](Tests31/Aussenflaechen-Linux.txt)

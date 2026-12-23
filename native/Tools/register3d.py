@@ -2389,6 +2389,26 @@ PROBE_TYPES.update(Aussenflaechekern="Kern", Aussenflaechespiel="Spiel")  # ↳ 
 EVIDENCE.update(Aussenflaechekern="Sechs Nutzungen, zwölf Lagen und 14 Verkäufer, Flächen fest je Startwert in fünf Gegenden nur in freien Gebieten, Kauf erst nach dem Erkunden als Grundstück ohne Hoffläche, jede weitere ein Viertel teurer bis acht, Weg mit kürzerem Gang, Heu im späten Frühling auf den Heuboden und an den Nachbarhof, Obst je Baum, Weiher mit Angel, Abfischen und Winter, Pacht am ersten Herbstmorgen, Aufträge unterwegs abgewiesen, falsche Speicherteile abgelehnt, im Preisschutz sieben Vorschauen ohne Wirkung, Kauf, Gänge und Pachtmorgen nach Laden gleich im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
                 Aussenflaechespiel="Texte aller Flächen aus 30 Gegenden in Ansicht und Zeiger, Fähnchen erst nach dem Gang mit Lage am Zeiger und „Zur Fläche“, Kauf, Weg und Laden, Hingehen mit Schild am Ausgang und Speichern unterwegs, Heu für genau den angekündigten Erlös, danach bis morgen gesperrt, verpachtete Fläche ohne Gang mit nächster Pacht, Hofsuche und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Bedienprobe.
 
+# Eigene Stimme beim Plaudern (BP-058.15). Geburtstag, Fest, Wetter, Jahreszeit, Hof, Einkauf und Dorfschau mit eigenen
+# Sätzen je Person. Kern und Fenster der Freundschaft stehen auf dem Lauf nach dem Einmischen der Sammellandung 30, der
+# auch den Markttipp ohne Verb prüft. Das Paket selbst lief als Stimme-Plaudern-Linux.
+LOG.update(Freundschaftkern="Dorfbewohner-S30-Linux", Freundschaftspiel="Dorfbewohner-S30-Linux")  # ↳ Eigene Stimme, Markttipp und das Fenster der Freundschaft aus einem Lauf auf dem Stand der Sammellandung 30.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 168 Sätzen in 18 Anlässen, je Person und Anlass mindestens zwei im Wechsel von Tag zu Tag und kein Satz bei zwei Personen, "
+                "ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Umfang der Kernprobe samt Markttipp aus der Sammellandung 30.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 168 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# Vierter Bogen der Geschichten (BP-058.19). Kapitel 16 bis 20 je Person im Wochenabstand nach dem dritten Bogen.
+# Kern und Fenster der Geschichten stehen auf dem Lauf nach dem Einmischen der Sammellandung 30, das Paket selbst lief
+# als Vierter-Bogen-Linux.
+LOG.update(Dorfgeschichtenkern="Dorfbewohner-S30-Linux", Dorfgeschichtenspiel="Dorfbewohner-S30-Linux")  # ↳ Tabelle, vierter Bogen und Seite Geschichte aus demselben Lauf wie die Freundschaft.
+EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 208 Fassungen und 64 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, der vierte Bogen eine Woche nach Kapitel 15, "
+                "Tomaten und Verkauf ändern die Kapitel 3 und 5, Lauch das Kapitel 18, 16 Bedingungen aus dem Spielstand, 32 Fassungen nach der Haltung nur vor der Grundfassung, zufrieden, skeptisch und neutral erzählen das erste Kapitel verschieden ab dem Morgen danach, "
+                "ohne Dorfleben die Grundfassung, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 80 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe mit dem vierten Bogen.
+                Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle 208 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
+                "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
