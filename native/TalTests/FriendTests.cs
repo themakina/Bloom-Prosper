@@ -79,8 +79,12 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         string name=v.S.People[2].Name;var (head,detail)=v.EventHeadline();  // ↳ Name und Termin des Tages.
         Check(v.BirthdayToday(2)&&v.EventToday?.Key=="markttag"&&v.VillageHeadline()==(head,$"{detail} · {name} hat Geburtstag","events")&&  // ↳ Termin heute mit Geburtstag.
             v.Edition().Contains(v.VillageLine()),"Talbote am Markttag mit Geburtstag · "+v.VillageLine());  // ↳ Im Talboten des Kerns.
+        Check(v.F.Minutes<v.EventToday!.Spec.Open&&v.Buyers.All(a=>v.MarketTalk(a.Id)==null),"Vor Marktbeginn kein Gruß");  // ↳ Noch niemand am Markt.
         At(v,600);var buyer=v.Buyers.FirstOrDefault(v.AtEvent);  // ↳ Vormittags am Markt.
         Check(buyer!=null,"Haushalt am Markttag");Meet(v,buyer!.Id);int before=v.FriendPoints(buyer.Id);  // ↳ Begegnung am Marktstand.
+        var lines=v.ChatLines(buyer.Id);  // ↳ Heute erlaubte Zeilen am Markt.
+        Check(v.MarketTalk(buyer.Id)=="market"&&lines.Any(l=>l.Id=="market"&&l.Text==v.Voice(buyer.Id,"market|today"))&&  // ↳ Eigener Gruß zum Markttag (BP-058.15).
+            v.NativeChat(buyer.Id,lines)?.Id==(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello")?.Id??"market"),"Gruß am Markttag");  // ↳ Nur Geburtstag und Vorstellung gehen vor.
         Check(!v.FeastTalk(buyer.Id)&&v.Chat(buyer.Id).Ok&&v.FriendPoints(buyer.Id)-before==Valley.FriendTalk,"Markttag zählt einfach");  // ↳ Nur Feste zählen doppelt.
         int market=v.FriendPoints(buyer.Id)-before;  // ↳ Punkte am Markttag.
         // Frühlingsfest am Schautag: vor Festbeginn einfach, auf dem Festplatz doppelt, mit eigener Zeile zum Fest.
@@ -100,6 +104,30 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             later.VillageHeadline()==("Dorfleben · In 2 Tagen Markttag",$"Heute hat {name} Geburtstag","events"),"Talbote mit späterem Termin · "+later.VillageLine());  // ↳ Geburtstag statt Ort und Zeit.
         return (feast,market);  // ↳ Zahlen für die Ergebniszeile.
     }  // ↳ Ende von Festival
+    // Gruß beim Wanderhändler (BP-058.15 mit BP-088.01): Wer am Gasthof ist, grüßt mit einem eigenen Satz wie am Fest, und die
+    // Kernregel nimmt ihn vor allen Themen. Das Gespräch zählt einfach. Der Händler bleibt zwei Tage, am zweiten klingt der Gruß anders.
+    static int Trader()  // ↳ Zahl der verschiedenen Grüße an beiden Tagen.
+    {  // ↳ Beginn von Trader
+        var v=Valley.NewFarm(7,"Probe",false);v.BeginObserving();int day=v.F.Day+Valley.EventLead;  // ↳ Dieselbe Welt wie beim Markttag, frühester Tag.
+        Check(v.VillageLife&&v.LeadEvents(true).Ok&&v.ScheduleEvent("haendler",day).Ok,$"Wanderhändler an Tag {day}");  // ↳ Ohne Dorfrat gilt nur dieser Termin.
+        for(int i=2;i<=5;i++)Prime(v,i,Valley.FriendSteps[1]);  // ↳ Alle kennen die Hoffigur, die Vorstellung entfällt.
+        Sleep(v,day-v.F.Day);  // ↳ Morgen des ersten Händlertags.
+        Check(v.EventToday?.Key=="haendler"&&v.F.Minutes<v.EventToday.Spec.Open&&v.Buyers.All(a=>v.MarketTalk(a.Id)==null),"Vor der Ankunft kein Gruß");  // ↳ Noch niemand am Gasthof.
+        v.Advance((600-v.F.Minutes)/Valley.ClockRate);int id=v.Buyers.FirstOrDefault(a=>v.AtEvent(a)&&!v.BirthdayToday(a.Id))?.Id??0;  // ↳ Vormittags am Gasthof.
+        HashSet<string> said=[];  // ↳ Grüße beider Tage.
+        for(int n=1;n<=2;n++){  // ↳ Erster und zweiter Händlertag.
+            Check(id>=2&&v.EventToday?.Key=="haendler"&&v.AtEvent(v.S.People[id])&&v.MarketTalk(id)=="trader",$"Händlertag {n} · Person am Gasthof");  // ↳ Dieselbe Person an beiden Tagen.
+            Meet(v,id);var lines=v.ChatLines(id);string greet=v.Voice(id,"trader|today");int before=v.FriendPoints(id);  // ↳ Begegnung und Gruß von heute.
+            Check(FriendCards.Card(id).Voice["trader|today"].Select(v.TaleText).Contains(greet)&&lines.Any(l=>l.Id=="trader"&&l.Text==greet)&&  // ↳ Eigener Satz der Person.
+                v.NativeChat(id,lines)?.Id=="trader",$"Händlertag {n} · Gruß vor allen Themen");  // ↳ Die Kernregel grüßt zuerst.
+            Check(v.Chat(id) is {Ok:true} chat&&chat.Message.StartsWith($"{v.S.People[id].Name}: „{greet}“   ·   +{Valley.FriendTalk} Freundschaft",StringComparison.Ordinal)&&  // ↳ Meldung mit dem Gruß.
+                !chat.Message.Contains("am Fest",StringComparison.Ordinal)&&v.FriendPoints(id)-before==Valley.FriendTalk,$"Händlertag {n} · Gespräch zählt einfach");  // ↳ Nur Feste zählen doppelt.
+            said.Add(greet);  // ↳ Merkt den Gruß.
+            if(n==1){Sleep(v);v.Advance((600-v.F.Minutes)/Valley.ClockRate);}  // ↳ Vormittag des zweiten Tags.
+        }  // ↳ Ende der Händlertage
+        Check(said.Count==2,"Am zweiten Händlertag ein anderer Gruß");  // ↳ Die Reihe rückt Tag für Tag weiter.
+        return said.Count;  // ↳ Zwei verschiedene Grüße.
+    }  // ↳ Ende von Trader
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
@@ -418,13 +446,13 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         beds[0].Age=beds[0].Definition.Days;string ripe=Said(2,"farm");  // ↳ Eines davon reif.
         Check(Own(2,"farm|growing1").Contains(one)&&two==talk.Voice(2,"farm|growing",2)&&two.Contains('2')&&Own(2,"farm|ripe1").Contains(ripe),  // ↳ Einzahl und Mehrzahl.
             $"Ein Beet in der Einzahl · {one} · {two} · {ripe}");  // ↳ Nennt die Sätze.
-        var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
+        var (festTalk,marketTalk)=Festival();int traderTalk=Trader();  // ↳ Feste und Geburtstag im Talboten, Gruß beim Wanderhändler.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
             $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt, Vorschau gleich der Antwort in {previews} Fällen, beim Mähen „{held}“ · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked} auch für Eingemachtes daraus, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"eigene Stimme beim Plaudern mit {voices} Sätzen in {FriendCards.Voices.Length} Anlässen, je Person und Anlass mindestens zwei im Wechsel von Tag zu Tag, ein Beet in der Einzahl · "+  // ↳ Eigene Sätze je Person.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
-            $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste und Talbote.
+            $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk} mit eigenem Gruß, beim Wanderhändler {traderTalk} Grüße an zwei Tagen, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste, Grüße und Talbote.
             "Erinnerung eines Haushalts ab dem Morgen danach als eigene Zeile mit gleichen Punkten, ohne Dorfleben keine · "+  // ↳ Erinnerung im Gespräch.
             $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt · Markttipp ohne Verb für Möhre und Heidelbeeren");  // ↳ Geschäft, Speicherstand und der Wortlaut des Markttipps.
     }  // ↳ Ende von Run

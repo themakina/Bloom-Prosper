@@ -59,11 +59,13 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
 {  // ↳ Beginn von FriendCards
     public static readonly string[] Tips=["wunsch","wetter","haustuer","markt"];  // ↳ Erlaubte Arten des Tipps ab Stufe 2
     // Anlässe der eigenen Stimme beim Plaudern (BP-058.15): Kennung der Gesprächszeile, Fall und die Platzhalter, die jeder Satz nennt.
-    // Die drei Anlässe zum eigenen Tag (BP-058.18) stehen am Ende, so beginnt die Reihe der übrigen Anlässe wie bisher.
+    // Die drei Anlässe zum eigenen Tag (BP-058.18) und die Grüße am Markttag und beim Wanderhändler stehen am Ende, so beginnt
+    // die Reihe der übrigen Anlässe wie bisher.
     public static readonly (string Key,string[] Holes)[] Voices=[("birthday|today",[]),("feast|today",["{fest}"]),("weather|sun",[]),("weather|cloud",[]),("weather|mist",[]),("weather|rain",[]),("weather|snow",[]),  // ↳ Geburtstag, Fest und Wetter von heute
         ("season|any",["{zeit}","{ware}"]),("farm|ripe1",[]),("farm|ripe",["{n}"]),("farm|growing1",[]),("farm|growing",["{n}"]),  // ↳ Jahreszeit mit Ware und der Blick auf den Hof
         ("patron|today",[]),("patron|yesterday",[]),("patron|days",["{n}"]),("show|today",["{schau}"]),("show|tomorrow",["{schau}"]),("show|soon",["{schau}","{n}"]),  // ↳ Einkauf und Dorfschau
-        ("neighbour|work",[]),("neighbour|winter",[]),("neighbour|rest",[])];  // ↳ Der eigene Tag: Arbeit, Arbeit im Winter und Ruhetag
+        ("neighbour|work",[]),("neighbour|winter",[]),("neighbour|rest",[]),  // ↳ Der eigene Tag: Arbeit, Arbeit im Winter und Ruhetag
+        ("market|today",[]),("trader|today",[])];  // ↳ Gruß am Markttag und beim Wanderhändler
     public static int VoiceIndex(string key)=>Array.FindIndex(Voices,v=>v.Key==key);  // ↳ Stelle des Anlasses in der Liste, −1 für einen unbekannten
     // Ansage für morgen hinter dem Wettersatz. Sie ist für alle Personen gleich, nur der Satz zum heutigen Wetter ist eigen.
     public static readonly IReadOnlyDictionary<string,string> Tomorrow=new Dictionary<string,string>{["rain"]="Morgen soll es regnen.",["snow"]="Morgen soll es schneien.",  // ↳ Regen oder Schnee
@@ -272,7 +274,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     }  // ↳ Ende von MeetWalkBlock
 
     // Gesprächszeilen aus dem tatsächlichen Spielstand. Das lokale Modell darf nur unter diesen Zeilen wählen. Geburtstag, Fest,
-    // Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt jede Person mit eigenen Sätzen aus Freundschaft.psv (BP-058.15).
+    // Gruß am Markttag und beim Wanderhändler, Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt jede Person mit
+    // eigenen Sätzen aus Freundschaft.psv (BP-058.15).
     public IReadOnlyList<ChatLine> ChatLines(int id){  // ↳ Alle heute erlaubten Zeilen einer Person
         if(id is <2 or >5||id>=S.People.Count)return [];  // ↳ Nur die vier Dorfhaushalte
         var card=FriendCards.Card(id);var f=FriendOf(id);  // ↳ Angaben und Stand der Freundschaft
@@ -281,6 +284,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(BirthdayToday(id))Add("birthday",Voice(id,"birthday|today"));  // ↳ Am Geburtstag zuerst, in eigenen Worten
         if(f is not {Contact:>0})Add("hello","Schön, dich kennenzulernen. "+card.Hello);  // ↳ Vorstellung beim ersten Gespräch
         if(FeastTalk(id))Add("feast",Voice(id,"feast|today",fest:EventToday!.Name));  // ↳ Auf dem Fest in eigenen Worten, alle vier Festnamen stehen mit „zum“
+        if(MarketTalk(id) is {} greet)Add(greet,Voice(id,greet+"|today"));  // ↳ Am Markttag oder beim Wanderhändler ein eigener Gruß, solange die Person dort ist
         Add("weather",WeatherTalk(id));  // ↳ Wetter heute in eigenen Worten und die Ansage für morgen
         Add("show",ShowTalk(id));  // ↳ Dorfschau in den nächsten Tagen
         if(PatronOf(id) is {} patron)Add("patron",PatronTalk(id,patron));  // ↳ Einkäufe beim Hof aus dem Kundenbuch
@@ -292,10 +296,11 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         Add("story",TaleLine(id));  // ↳ Das fällige Kapitel der Geschichte ab Nachbarschaft, sonst nichts (BP-058.19)
         return lines;  // ↳ Liefert die erlaubten Zeilen
     }  // ↳ Ende von ChatLines
-    // Kernregel: Geburtstag, Vorstellung, Fest und ein fälliges Kapitel gehen vor, sonst wechselt das Thema von Tag zu Tag fest.
+    // Kernregel: Geburtstag, Vorstellung, Fest, Gruß am Markttag oder beim Wanderhändler und ein fälliges Kapitel gehen vor,
+    // sonst wechselt das Thema von Tag zu Tag fest. Ein fälliges Kapitel erzählt Chat auch hinter einem Gruß.
     public ChatLine? NativeChat(int id,IReadOnlyList<ChatLine> lines){  // ↳ Zeile der Kernregel
         if(lines.Count==0)return null;  // ↳ Ohne Zeilen kein Gespräch
-        if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello" or "feast" or "story") is {} first)return first;  // ↳ Besondere Anlässe zuerst, in dieser Folge, das Kapitel nach dem Fest
+        if(lines.FirstOrDefault(l=>l.Id is "birthday" or "hello" or "feast" or "market" or "trader" or "story") is {} first)return first;  // ↳ Besondere Anlässe zuerst, in dieser Folge, das Kapitel nach Fest oder Gruß
         return lines[(int)(Mix(S.Seed,unchecked(F.Day*31+id))%(uint)lines.Count)];  // ↳ Festes Tagesthema je Person und Spielstand
     }  // ↳ Ende von NativeChat
     // Eigener Satz der Person zu einem Anlass (BP-058.15). Die Sätze eines Anlasses kommen Tag für Tag der Reihe nach, wo die
@@ -359,6 +364,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     // Plaudern: einmal am Tag bei echter Begegnung. Die Punkte hängen nicht von der Zeile ab, auch nicht bei einer Modellwahl.
     // Am Jahreszeitenfest zählt ein Gespräch doppelt, solange die Person beim Fest ist (BP-058.15 mit BP-088.01).
     public bool FeastTalk(int id)=>id is >=2 and <=5&&id<S.People.Count&&EventToday is {Spec.Fixed:true}&&AtEvent(S.People[id]);  // ↳ Nur feste Feste und nur dort, wo das Dorf feiert
+    // Am Markttag und beim Wanderhändler grüßt die Person mit einem eigenen Satz wie am Fest, solange sie dort ist. Das Gespräch
+    // zählt dabei einfach. Liefert die Kennung der Zeile, „market“ oder „trader“, sonst null.
+    internal string? MarketTalk(int id)=>id is >=2 and <=5&&id<S.People.Count&&EventToday is {Spec.Fixed:false} e&&AtEvent(S.People[id])  // ↳ Nur wählbare Termine und nur dort, wo das Dorf hingeht
+        ?e.Spec.Kind=="visit"?"trader":"market":null;  // ↳ Besuch des Händlers oder Markttag
     public int ChatGain(int id)=>(FeastTalk(id)?2*FriendTalk:FriendTalk)+ProjectEffect("plaudern");  // ↳ Punkte des nächsten Gesprächs, mit der Café-Terrasse (BP-088.05) vier mehr.
     public string ChatBlock(int id){  // ↳ Grund gegen ein Gespräch, leer wenn möglich
         string meet=MeetBlock(id);  // ↳ Zuerst die Begegnung

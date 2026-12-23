@@ -41,10 +41,19 @@ brief|5|5|Auf dich kann man bauen. Ich bin froh, dass wir Freunde sind.
 # Tagesplans, wenn kein Termin ansteht und ihr Tag wie gewohnt läuft. Die Sätze zur Arbeit kommen der Reihe nach, einer je
 # zweiten Tag, die zum Ruhetag Woche für Woche. Sie nennen weder Wetter noch Uhrzeit noch Ware vom Hof und passen zu jedem
 # Tag dieser Art.
+# market today und trader today grüßen am Markttag und beim Wanderhändler, solange die Person dort ist, wie feast today
+# auf dem Fest. Die Sätze zum Markttag nennen weder Wetter noch Ort, denn bei Regen trifft sich das Dorf im Gasthof. Der
+# Wanderhändler steht immer am Gasthof und bleibt zwei Tage, an jedem klingt der Gruß anders. Kein Gruß verspricht Ware.
 stimme|2|birthday|today|Heute habe ich Geburtstag. {emil} hat mir einen Kuchen gebacken, stell dir vor!
 stimme|2|birthday|today|Heute habe ich Geburtstag. Großmutter hat an diesem Tag die ganze Stube eingeladen.
 stimme|2|feast|today|Schön, dass du zum {fest} gekommen bist! Ich habe für das ganze Dorf gekocht.
 stimme|2|feast|today|Zum {fest} gehört eine volle Tafel. Setz dich, es ist genug für alle da.
+stimme|2|market|today|Markttag! Ich koste mich durch alle Körbe. {emil} sagt, das sei Arbeit für die Küche.
+stimme|2|market|today|Am Markttag vergleiche ich die Preise. Die Nachbarhöfe wissen das und lächeln nervös.
+stimme|2|market|today|Am Markttag kaufe ich bei den Nachbarhöfen ein, nur um zu sehen, was sie anders machen als du.
+stimme|2|trader|today|Der Händler isst jedes Mal bei mir. Er sagt, in der Stadt gibt es keine Suppe wie meine.
+stimme|2|trader|today|Wenn der Planwagen kommt, ist mein Gasthof voll. {emil} kommt mit dem Spülen kaum nach.
+stimme|2|trader|today|Der Händler erzählt beim Essen von der Stadt. Der Stammtisch tut, als höre er nicht zu.
 stimme|2|weather|sun|So viel Sonne! Da riecht der ganze Dorfplatz nach meiner Küche.
 stimme|2|weather|sun|Bei Sonne kommen die Gäste später, aber sie bleiben länger.
 stimme|2|weather|sun|Bei Sonne hängte Großmutter die Tischdecken in den Hof. Ich auch.
@@ -124,6 +133,12 @@ stimme|3|birthday|today|Heute habe ich Geburtstag. {johann} schenkt mir wie jede
 stimme|3|birthday|today|Heute habe ich Geburtstag. Großvater sagte, an diesem Tag läuft das Rad nur für mich.
 stimme|3|feast|today|Schön, dass du zum {fest} gekommen bist! {johann} hält bestimmt wieder eine Rede.
 stimme|3|feast|today|Zum {fest} steht die Mühle still. Heute feiern wir zusammen.
+stimme|3|market|today|Markttag. Ich schaue, ob jemand Mehl von einer anderen Mühle anbietet. Bisher keiner, zum Glück.
+stimme|3|market|today|Am Markttag kaufe ich nichts, ich höre nur zu. Da erfährt man mehr als bei {hanna} am Tresen.
+stimme|3|market|today|{johann} will am Markttag nur schauen. Er kommt trotzdem jedes Mal mit vollen Taschen heim.
+stimme|3|trader|today|Der Händler will Säcke von meinem Mehl. Ich sage ihm, gutes Mehl braucht seine Zeit.
+stimme|3|trader|today|Der Händler hat Neuigkeiten aus der Stadt. {johann} glaubt nur die Hälfte, ich die andere.
+stimme|3|trader|today|In der Stadt mahlen sie zu fein, sagt der Händler. Das höre ich gern, jedes Mal wieder.
 stimme|3|weather|sun|Sonne und trockene Luft. Da staubt das Mehl besonders fein.
 stimme|3|weather|sun|Bei Sonne läuft der Bach träge. Das Rad dreht sich dann gemächlich.
 stimme|3|weather|sun|Ich war vor der Sonne auf. Der Himmel hat sie mir im Morgengrauen verraten.
@@ -203,6 +218,12 @@ stimme|4|birthday|today|Heute habe ich Geburtstag. Ausnahmsweise backe ich nur f
 stimme|4|birthday|today|Heute habe ich Geburtstag. Meine Gäste singen schon den ganzen Morgen.
 stimme|4|feast|today|Schön, dass du zum {fest} gekommen bist! Probier ein Stück von meinem Festkuchen.
 stimme|4|feast|today|Zum {fest} backe ich immer zu viel. Nimm dir ruhig zwei Stücke.
+stimme|4|market|today|Markttag! Ich suche Zutaten für einen neuen Kuchen. Dein Hof bleibt aber mein erster Weg.
+stimme|4|market|today|Am Markttag probiere ich überall ein Stück. Danach weiß ich, was meinem Café noch fehlt.
+stimme|4|market|today|Am Markttag kaufe ich Schleifenband für die Kuchenschachteln. Das gibt es sonst nirgends.
+stimme|4|trader|today|Der Händler bringt mir Gewürze aus der Stadt. Danach riecht das Café eine Woche nach Zimt.
+stimme|4|trader|today|Der Händler kauft für die Stadt ein. Ich frage ihn immer, was man dort gerade backt.
+stimme|4|trader|today|Ich packe dem Händler Kuchen für die Reise ein. Er isst ihn immer schon vor der Abfahrt.
 stimme|4|weather|sun|Bei Sonne schmilzt mir die Butter schneller, als ich backen kann.
 stimme|4|weather|sun|Die Sonne scheint bis auf die Kuchentheke. So mag ich mein Café am liebsten.
 stimme|4|weather|sun|Bei Sonne wollen alle Kaffee mit Sirup. Dann ist meine Flasche schnell leer.
@@ -282,6 +303,12 @@ stimme|5|birthday|today|Heute habe ich Geburtstag. Am Stand gibt es für jeden e
 stimme|5|birthday|today|Heute habe ich Geburtstag. {lotte} hat mir einen Strauß gebunden.
 stimme|5|feast|today|Schön, dass du zum {fest} gekommen bist! Heute zähle ich nur gute Gespräche.
 stimme|5|feast|today|Zum {fest} kommt das ganze Tal. So viele Gesichter sieht nicht einmal mein Stand.
+stimme|5|market|today|Markttag. Ich schaue, was die Nachbarhöfe anbieten. Von den Besten lerne ich gern.
+stimme|5|market|today|Am Markttag bin ich Kunde. Ungewohnt, aber so sehe ich meinen Stand mal von der anderen Seite.
+stimme|5|market|today|Zwanzig Jahre Markt, und am Markttag bin ich immer noch neugierig. {lotte} sagt, das hält jung.
+stimme|5|trader|today|Der Händler und ich feilschen nur zum Spaß. Am Ende zahlt jeder, was er vorher gesagt hat.
+stimme|5|trader|today|Der Händler kennt die Preise in der Stadt. Ich frage, er erzählt, und wir tun beide wichtig.
+stimme|5|trader|today|Der Händler erzählt von den großen Märkten der Stadt. Mein kleiner ist mir lieber.
 stimme|5|weather|sun|Bei Sonne kommen die Kunden früh. Bis Mittag ist der Stand oft leer gekauft.
 stimme|5|weather|sun|Bei Sonne welken die Blumen bei {lotte} schneller, als sie binden kann.
 stimme|5|weather|sun|Bei Sonne lachen die Kunden mehr. Das Wetter erkenne ich an ihren Gesichtern.
