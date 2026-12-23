@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Sperlinge sitzen aufrecht
+
+[Spielcode 7e35e9c47252](https://github.com/themakina/Bloom-Prosper/commit/7e35e9c47252056b0712ec5c0d3b72152df368555a9b46ec4f5acbe92a9b4f24) · [Prüfstand 36a57a1de065](https://github.com/themakina/Bloom-Prosper/commit/36a57a1de065dc0e99f6304986bb6e8b0ca83d0541557f0ea805265dc86c696b) · [Vollständiger Prüflauf unter Linux](Tests31/Sperlingshaltung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sperlingshaltung-Linux.txt 'Sperlinge sitzen aufrecht mit heller Brust: Haltung im Sitzen um 25 Grad, Rumpf hellgrau, Probe OK SPERLINGSHALTUNG am Ende der Grafikprüfung jeder Klickfolge. Linux ohne Bildausgabe. Persönliche Windows-Prüfung offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) sitzen zwei Haussperlinge aufrecht mit heller Brust auf dem First. Im Spiel lagen sie auch im Sitzen waagerecht wie im Flug, Brust und Bauch waren sandbraun (BP-103.05).
+
+- **Aufrecht im Sitzen.** Rumpf, Kopf, Schwanz und Flügel kippen im Shader des Gefieders in [RidgeBirds.cs](../../native/Tal/RidgeBirds.cs) um 25 Grad um die Körpermitte über den Füßen. Die Beine bleiben auf dem First, Sitzplatz und Flugbahn ändern sich nicht. Beim Auffliegen legt sich der Sperling mit dem Flügelschlag wieder waagerecht.
+- **Hellgraue Brust.** Brust und Bauch sind hellgrau statt sandbraun. Rücken, Flügel, Schwanz und Kopfzeichnung bleiben unverändert.
+- **Probe.** `OK SPERLINGSHALTUNG` am Ende der Grafikprüfung jeder Linux- und Windows-Klickfolge prüft die Haltung im Shader und rechnet sie an jedem Punkt des Modells nach. Der Scheitel steigt von 11,0 auf 12,6 cm über den Füßen, der Kopf bleibt 2,1 cm vor den Füßen, der tiefste Punkt von Rumpf und Schwanz liegt 0,4 cm über dem First. Im Flug bleibt jeder Punkt an seinem Ort.
+- **Grenze der Neigung.** Bei 30 Grad taucht der Schwanz 0,25 cm in die Firstkappe ein, darum bleibt es bei 25 Grad.
+- **Bildvergleich.** In einer Nahaufnahme des Firsts im Schaugarten um 7:38 Uhr unter Linux mit Softwaredarstellung sitzen beide Sperlinge aufrecht mit heller Brust wie im Zielbild. Aus der Startansicht bleiben sie lebensgroß und damit kleiner als im Zielbild. Die Bilder liegen nicht im Repository.
+- **Gegenprobe.** Ohne die Haltung im Shader scheitert die Probe an „Sperling sitzt aufrecht“. Sie lief ohne Bildausgabe auf dem Spielcode des Pakets.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf melden 1.408 OK-Zeilen ohne Fehler. Die Grafikprobe mit `--tal-grafik` lief zusätzlich ohne Protokoll auf demselben Spielcode, darunter `OK SPERLINGE` mit Firstkontakt, Flug und Regenpause.
+
+Windows, Grafikkarte und die persönliche Abnahme stehen aus. Die Kopfzeichnung des Männchens ist noch grob.
+
 ## Wiesenblumen in Horsten und Flecken
 
 [Spielcode 34483c1cbe13](https://github.com/themakina/Bloom-Prosper/commit/34483c1cbe13eb6700bb48db698b15a092498d2ce8e7b8fa5ad0a6629618fd91) · [Prüfstand c0b0f8ebc92a](https://github.com/themakina/Bloom-Prosper/commit/c0b0f8ebc92a298d7ee9184f9170e509035c8ed77f98da5a06985ef90fe3c54c) · [Vollständiger Prüflauf unter Linux](Tests31/Wiesenhorste-Linux.txt)

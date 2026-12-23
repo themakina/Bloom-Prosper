@@ -68,6 +68,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Pfützen** · Nach einem Regenschauer spiegeln die Pfützen in der Wiese mit der Sonne im Rücken den blauen Himmel. Dreh die Ansicht am Abend mit **Q** und **E** zur tiefen Sonne, dann glänzen sie golden. Bei **Grafik → Spiegelungen → Aus** bleibt das Wasser matt.
 
+> **In Entwicklung auf main · Sperlinge** · Zoome bei Tageslicht und trockenem Wetter an den First des Hofs heran. Die Haussperlinge sitzen dort aufrecht mit hellgrauer Brust wie im Zielbild und legen sich erst beim Auffliegen waagerecht.
+
 Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
 
 **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.

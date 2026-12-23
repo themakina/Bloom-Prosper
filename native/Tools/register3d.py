@@ -262,6 +262,10 @@ EVIDENCE.update(Rueckgabekern='Erstattung und Bestand im Linux-Kernlauf',Rueckga
 LOG.update(Luftspiel='WieseOhnePollendreiecke-Linux')  # ↳ Verknüpft die Windprobe und die zusätzliche Grafikprobe mit demselben Spielstand.
 PROBE_TYPES.update(Luftspiel='Spiel')  # ↳ Die Proben prüfen den Godot-Client auf Linux.
 EVIDENCE.update(Luftspiel='Umgebungsdetails im Linux-Client ohne Bildausgabe')  # ↳ Trennt die automatisierte Prüfung der Szene von einer Sichtprüfung.
+# Sperlinge sitzen aufrecht (BP-103.05): Haltungsprobe aus jeder Klickfolge im eigenen Lauf.
+LOG.update(Sperlingshaltung="Sperlingshaltung-Linux")  # ↳ Die Haltungsprobe steht auf diesem Lauf.
+PROBE_TYPES.update(Sperlingshaltung="Spiel")  # ↳ Sie läuft im Client am Ende der Grafikprüfung jeder Klickfolge.
+EVIDENCE.update(Sperlingshaltung="Haltung der Sperlinge im Shader und ihre Nachrechnung an jedem Punkt des Modells, kein Punkt unter dem First, waagerecht im Flug, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Haltungsprobe.
 
 LOG.update(Pinselspiel='GartenpinselOval-Linux')  # ↳ Bindet die Pinselproben an den geprüften Spielcode.
 PROBE_TYPES.update(Pinselspiel='Spiel')  # ↳ Kennzeichnet die Proben über die Eingabe des Clients.
