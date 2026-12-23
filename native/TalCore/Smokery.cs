@@ -111,7 +111,7 @@ public sealed partial class Valley  // ↳ Räucherkammer als Teil des Tals.
         string problem=SmokeProblem(j,cost,true);  // ↳ Jetzt auch mit Kasse und Vorrat.
         if(problem!="")return No(problem);  // ↳ Ohne Buchung abbrechen.
         var product=Smokery.Of(j.K)!;  // ↳ Räucherware dieses Fischs.
-        Pay("Verarbeitung",cost,product.Key,j.Units);  // ↳ Späne über den gemeinsamen Buchungsweg, wie Lab und Kultur bei den Weidetieren.
+        Pay("Verarbeitung",cost,product.Key,j.Units);  // ↳ Späne über den gemeinsamen Buchungsweg, der Räucherfisch trägt sie mit seinem Fang wie Käse sein Lab.
         Withdraw(j.K,j.Q,j.Units);  // ↳ Die frischen Fische verlassen Korb, Haus und ihre Chargen.
         FoldLot(product.Key,j.Q,j.Units,j.Id,false);Revision++;  // ↳ Eine neue Charge mit der Räucherkammer als Herkunft, keine Ernte.
         return Yes($"{j.Units} × {Content.Goods[product.Key].Name}   ·   Güte {Content.Quality[j.Q]}   ·   bis Tag {F.Day+ShelfLife(product.Key)-1}   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Güte, Frist und Kosten.

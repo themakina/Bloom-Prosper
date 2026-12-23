@@ -142,6 +142,8 @@ BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
 BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
 BP-012.01	Landkarte mit Nebel rings um den Hof	space	Bloom Space	Kein Modellauftrag	–
 BP-012.02	Fundstellen mit Beute in verlassenen Orten	space	Bloom Space	Kein Modellauftrag	–
+BP-012.03	Nachbardörfer und Kleinstadt als Absatzmarkt	space	Bloom Space	Kein Modellauftrag	–
+BP-012.04	Wunsch der Woche in Nachbardörfern und Kleinstadt	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–
@@ -396,7 +398,7 @@ BP-091.06	Fünf Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftr
 BP-103.09	Dauerregen mit Nässe-Stufen und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.16	Fäulnis durch Staunässe mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-103.12	Spätfrost mit Frostnächten und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
-BP-032.17	Erfrorene Triebe und Apfelblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-032.17	Erfrorene Triebe und Obstblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-042.06	Vlies gegen Spätfrost	resources	Bloom Resources	Kein Modellauftrag	–
 BP-032.15	Pflanzenmechanik je Art	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
@@ -464,6 +466,7 @@ BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein M
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
 BP-087.01	Nachrichten aus dem Dorf im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-087.02	Nachrichten zur Wetterlage im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-087.03	Echo der Lieferungen im Talboten	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Indirekter Bezug	–
 BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Indirekter Bezug	–

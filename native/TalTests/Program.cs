@@ -78,6 +78,7 @@ if(args is ["--geschichte"]){StoryTests.Run();return;}  // ↳ Kurzlauf der Talg
 if(args is ["--anlaesse"]){OccasionTests.Run();return;}  // ↳ Kurzlauf der Anlässe unter den Anfragen (BP-065.30)
 if(args is ["--jury"]){JuryTests.Run();return;}  // ↳ Kurzlauf der Urteile der Jury bei der Dorfschau (BP-094.20)
 if(args is ["--dorfnachrichten"]){NewsTests.Run();return;}  // ↳ Kurzlauf der Nachrichten aus dem Dorf im Talboten und zur Wetterlage (BP-087.01, BP-087.02)
+if(args is ["--lieferechos"]){EchoTests.Run();return;}  // ↳ Kurzlauf der Echos der Lieferungen im Talboten (BP-087.03)
 if(args is ["--geschichte-messung",var storyWorlds,var storyDays]){StoryTests.Measure(int.Parse(storyWorlds),int.Parse(storyDays));return;}  // ↳ Misst je Anliegen, wie schnell ein gewöhnlich gespielter Hof es erfüllt.
 if(args is ["--meisterbrief"]){StoryTests.MasterRun();return;}  // ↳ Kurzlauf des Meisterbriefs mit Regeln, drei Jahren nach Frist und Schutz (BP-094.15).
 if(args is ["--meisterbrief-messung",var masterWorlds,var masterDays]){StoryTests.MeasureMaster(int.Parse(masterWorlds),int.Parse(masterDays));return;}  // ↳ Misst den Meisterbrief auf durchgehend gespielten Höfen (BP-094.15).
@@ -148,6 +149,8 @@ if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prü
 if(args.Contains("--schlauchwagen")){HoseTests.Run();return;}  // ↳ Prüft nur Schlauchweg, Kauf, Füllen am Beet, Planung, Frost und Speicherstand des Schlauchwagens (BP-042.09).
 if(args.Contains("--bentonit")){BentoniteTests.Run();return;}  // ↳ Prüft nur Bentonit auf sandigen Teilflächen: Sperren, Gabe, Verdunstung, Feuchte und Speicherstand (BP-040.07).
 if(args.Contains("--landkarte")){TractTests.Run();RelicTests.Run();return;}  // ↳ Prüft nur die Landkarte mit Nebel: Gebiete, Erkunden per Streifzug, Reichweite, Aussichtspunkt und Speicherstand (BP-012.01), dazu Fundstellen mit Beute (BP-012.02).
+if(args.Contains("--doerfer")){TownTests.Run();TownTests.Wishes();return;}  // ↳ Prüft nur Nachbardörfer und Kleinstadt: Erzeugung je Startwert, Handelsgang mit gebundener Ware, Buchung, Nachwirkung, Speicherstand und den Wunsch der Woche (BP-012.03).
+if(args.Contains("--wuensche")){TownTests.Wishes();return;}  // ↳ Prüft nur den Wunsch der Woche: Erzeugung, Aufschlag nur mit voller Menge, einmal je Woche und Speicherstand (BP-012.04).
 if(args.Contains("--umland")){OutskirtsTests.Run();RegionTests.Run();return;}  // ↳ Prüft nur den Streifzug ins Umland: Katalog, Wanderweg, Talwald, Talbach, Jahreszeiten, Sperren und Speicherstand (BP-093.01).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
@@ -223,6 +226,8 @@ BentoniteTests.Run();  // ↳ Prüft Bentonit im Sand nach dem Schlauchwagen, be
 OutskirtsTests.Run();  // ↳ Prüft den Streifzug ins Umland nach den Arbeiten am Hof (BP-093.01).
 TractTests.Run();  // ↳ Prüft die Landkarte mit Nebel und das Erkunden der Gebiete nach dem Umland (BP-012.01).
 RelicTests.Run();  // ↳ Prüft Fundstellen, Fundstücke, Sammlungen und Ausrüstung der Landkarte (BP-012.02).
+TownTests.Run();  // ↳ Prüft Nachbardörfer, Kleinstadt und den Handelsgang dorthin (BP-012.03).
+TownTests.Wishes();  // ↳ Prüft den Wunsch der Woche in Dörfern und Stadt (BP-012.04).
 RegionTests.Run();  // ↳ Prüft die Geschichte der Region mit acht Orten, Hofchronik und Auszeichnungen (BP-093.03).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
@@ -268,6 +273,7 @@ BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser 
 VillageEventTests.Run();  // ↳ Prüft den Dorfkalender nach den Gästen im Tal, weil Feste und Markttage den Gästetag setzen.
 DayRoutineTests.Run();  // ↳ Prüft den eigenen Tagesablauf der Dorfbewohner nach dem Dorfkalender, weil Termine ihn verändern (BP-058.18).
 NewsTests.Run();  // ↳ Nachrichten aus dem Dorf nach dem Dorfkalender, weil Termine ihnen die Zeile im Talboten nehmen (BP-087.01, Wetterlagen BP-087.02).
+EchoTests.Run();  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf, deren Stelle sie am Morgen nach einer Lieferung einnehmen (BP-087.03).
 DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 BreedTests.Run();  // ↳ Tierrassen im Hühnerstall und im Offenstall nach den Weidetieren (BP-051.03).

@@ -371,6 +371,12 @@ landkartespiel31|Tal/LandMap.cs|Tal/LandMapChecks.cs|Landkartespiel|OK LANDKARTE
 fundstellen31|TalCore/Relics.cs|TalTests/RelicTests.cs|Fundstellenkern|OK FUNDSTELLEN ·|Run
 fundstellenschutz|TalCore/Relics.cs||Verweis|landkarteschutz|
 fundstellenspiel31|Tal/LandMap.cs|Tal/RelicMapChecks.cs|Fundstellenspiel|OK FUNDSTELLEN IM SPIEL ·|RelicMapChecks
+nachbardorf31|TalCore/TownTrade.cs|TalTests/TownTests.cs|Nachbardorfkern|OK NACHBARDÖRFER ·|Run
+nachbardorfschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Nachbardorfkern|OK NACHBARDÖRFER IM PREISSCHUTZ ·|Towns
+nachbardorfspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Nachbardorfspiel|OK NACHBARDÖRFER IM SPIEL ·|TownMapChecks
+dorfwunsch31|TalCore/TownWishes.cs|TalTests/TownTests.cs|Dorfwunschkern|OK DORFWÜNSCHE ·|Wishes
+dorfwunschschutz|TalCore/TownTrade.cs|TalTests/PriceGuard.cs|Dorfwunschkern|OK DORFWÜNSCHE IM PREISSCHUTZ ·|Wishes
+dorfwunschspiel31|Tal/TownView.cs|Tal/TownMapChecks.cs|Dorfwunschspiel|OK DORFWÜNSCHE IM SPIEL ·|TownWishChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -550,6 +556,8 @@ lagerkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK K
 kuechenkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KÜCHE ·|Kitchen
 rodenkosten|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENSTELLE NACH RODEN ·|Uproot
 stallkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG STALL ·|Eggs
+honigkosten|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG BIENENSTAND ·|Honey
+offenstallkosten|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG OFFENSTALL ·|Herd
 kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KREISLAUF ·|Cycle
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
 betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
@@ -602,6 +610,8 @@ lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜB
 
 erntekalender31|TalCore/FarmOverview.cs|Tal/HarvestCalendarChecks.cs|Erntekalender|OK ERNTEPLAN ·|HarvestCalendarChecks
 betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEBSREGELN ·|Run
+regelabend|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK REGELABEND ·|Evening
+regelabholung|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK REGELABHOLUNG ·|Pickup
 betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
 ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·|Run
 ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks
@@ -634,7 +644,8 @@ radicchiobeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDEC
 landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof ·|Run
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
-obstfrost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Obstkern|OK SPÄTFROST BLÜTEN ·|Blossoms
+obstfrost31|TalCore/FrostSpell.cs||Verweis|frostbluete31|
+obstschnitt31|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Obstkern|OK OBSTSCHNITT ·|Run
 ressourcen31|TalCore/ResourceRegister.cs|TalTests/ContentTests.cs|Ressourcenkern|OK RESSOURCENREGISTER ·|Register
 baumobst31|TalCore/Packaging.cs|TalTests/ContentTests.cs|Baumobstkern|OK Baumobst in der Hofküche ·|Run
 tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNGE ·|DayLength
@@ -1084,6 +1095,8 @@ hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergab
 hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
 hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
+hofuebergabetiere|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE TIERE ·|Animals
+hofuebergabesteuern|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE STEUERN ·|Taxes
 hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
 giessbereich|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Giessbereichkern|OK FLÄCHENGABE ·|DrawnWater
 giessbereich3d|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Giessbereichspiel|OK FLÄCHENGABE 3D ·|DrySelectionChecks
@@ -1382,6 +1395,10 @@ steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTA
 steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
 steuerprognose|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN PROGNOSE ·|Outlook
 steuertageszeile|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TAGESZEILE ·|DayLine
+steuerbudget|TalCore/Counsel.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BUDGET ·|Budget
+steuerabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABEND ·|Evening
+steuerabendfolge|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABENDFOLGE ·|Ahead
+steuerabholabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABHOLABEND ·|Pickup
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
@@ -1498,3 +1515,5 @@ rassenschutz|TalCore/Flock.cs|TalTests/PriceGuard.cs|Rassenkern|OK HÜHNERRASSEN
 rassenspiel|Tal/BreedPage.cs|Tal/BreedChecks.cs|Rassenspiel|OK RASSEN IM SPIEL ·|BreedChecks
 wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DORFNACHRICHTEN ZUR WETTERLAGE ·|Run
 wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
+echokern|TalCore/DeliveryEchoes.cs|TalTests/EchoTests.cs|Echokern|OK ECHO DER LIEFERUNGEN ·|Run
+echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN IM TALBOTEN ·|EchoChecks

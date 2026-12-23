@@ -8,6 +8,9 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 // Speichern und Laden mit offenen Anfragen. Dazu kommen die
 // Wirkung einer Meldung auf zwei Kopien desselben Abends, die Modellwahl samt Rückfall, Anhalten und Fortsetzen mit der
 // früheren Nachfrage des Kerns, das Einschalten auf einem bestehenden Hof und beschädigte Spielstände.
+// Seit dem 23.12. prüft sie auch das Zusammenspiel mit Game.SupplyFactor: Der Kurs wirkt nur über die Nachfrage, Liefermenge
+// und Knappheit des Tals genau einmal über den Mengenfaktor. Anlässe nennen jede Ware ohne Verb oder Zahlwort, das sich nach
+// ihrem Namen richten müsste.
 public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
 {  // ↳ Beginn von MarketTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Börse · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -32,6 +35,11 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
     static Dictionary<string,double> Demand(Valley v)=>v.F.Market.ToDictionary(x=>x.Key,x=>x.Value.Interest);  // ↳ Nachfrage jeder Ware.
     static bool Same(Dictionary<string,double> a,Dictionary<string,double> b)=>a.Count==b.Count&&a.All(x=>b.TryGetValue(x.Key,out var y)&&y==x.Value);  // ↳ Genau gleiche Nachfrage.
     static string Percent(int permille)=>Valley.Percent(permille);  // ↳ Dieselbe Schreibweise wie im Spiel.
+    // Anlässe mit Ware: Namen stehen teils in der Einzahl (Möhre), teils in der Mehrzahl (Heidelbeeren). Ein Verb direkt nach
+    // dem Namen oder ein Zahlwort davor passt nie zu allen. Bis zum 23.12. hieß es etwa „erste Möhre sind gefragt“.
+    internal static bool Neutral(string text,string name)=>  // ↳ Für Börse und Spielleitung.
+        !new[]{" wird"," ist"," sind"," steht"," liegt"}.Any(verb=>text.Contains(name+verb,StringComparison.Ordinal))&&  // ↳ Kein Verb, das sich nach der Ware richtet.
+        !new[]{"erste ","Viel ","Viele "}.Any(word=>text.Contains(word+name,StringComparison.Ordinal));  // ↳ Kein Zahlwort vor der Ware.
     static readonly System.Globalization.CultureInfo German=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsches Komma in der Ergebniszeile.
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
@@ -45,6 +53,7 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         Toggle();  // ↳ Anhalten, Fortsetzen und Einschalten.
         Broken();  // ↳ Beschädigte Spielstände.
         Console.WriteLine($"OK BÖRSE · {Seeds.Length} Höfe je 120 Tage · Kurse in ganzen Promille höchstens 18 % vom Mittel, nachts höchstens 6 % · Nachfrage aus Kurs und Wochenmarkt im Band 0,82 bis 1,18 und tagsüber fest · "+  // ↳ Band, Raster und Wochenmarkt.
+            $"Preis aus Kurs, Liefermenge und Knappheit, an {course.Supplied} Warentagen mit Angebot und {course.Scarce} mit Knappheit · Anlässe passen zu Waren in Einzahl und Mehrzahl · "+  // ↳ Zusammenspiel mit Game.SupplyFactor und Wortlaut (BP-066.11).
             $"mittlere Tagesbewegung {course.Mean.ToString("0.0",German)} % · {course.Started} Marktmeldungen in {course.Kinds} Arten, an {course.Quiet} % der Tage ohne laufende Meldung · "+  // ↳ Dynamik.
             $"Talindex {Valley.IndexText(course.Low)} bis {Valley.IndexText(course.High)} · {effect} · Wetter, Zufallsfolge und Wochenmarkt wie ohne Börse · "+  // ↳ Wirkung und Unabhängigkeit.
             $"Modell wählt einmal am Tag aus der Auswahl, Rückfall bei Zeitlimit, Dienstfehler und ungültiger Antwort · Anhalten mit der früheren Nachfrage, Fortsetzen ab morgen früh · "+  // ↳ Modell und Schalter.
@@ -85,13 +94,14 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
     }  // ↳ Ende von Founding
 
     // Vier Höfe über 120 Tage ohne Spielzug, mit Speichern und Laden alle zwanzig Tage.
-    static (double Mean,int Started,int Kinds,int Quiet,int Low,int High) Course()  // ↳ Band, Raster, Dynamik, Hofpost und Talbote.
+    static (double Mean,int Started,int Kinds,int Quiet,int Low,int High,int Supplied,int Scarce) Course()  // ↳ Band, Raster, Dynamik, Hofpost, Talbote und Preis aus Kurs und Angebot.
     {  // ↳ Beginn von Course
-        int days=0,moves=0,sum=0,started=0,quiet=0,low=1000,high=1000;  // ↳ Zähler über alle Höfe.
+        int days=0,moves=0,sum=0,started=0,quiet=0,low=1000,high=1000,supplied=0,scarce=0;  // ↳ Zähler über alle Höfe, dazu Warentage mit Angebot und mit Knappheit.
         var kinds=new HashSet<string>();  // ↳ Begonnene Arten von Meldungen.
         foreach(var seed in Seeds){  // ↳ Jede Welt einzeln.
             var v=Valley.NewFarm(seed);  // ↳ Neuer Hof mit Börse.
             var traded=Traded(v);  // ↳ Waren mit eigenem Kurs.
+            Check(v.F.Options.Market,$"Hof {seed} · Markt mit Liefermenge und Knappheit");  // ↳ Sonst gälte der Grundpreis ohne Mengenfaktor.
             var still=traded.ToDictionary(k=>k,_=>0);  // ↳ Nächte ohne Bewegung je Ware.
             int news=0;  // ↳ Begonnene Meldungen dieses Hofs.
             for(int day=1;day<=120;day++){  // ↳ Hundertzwanzig Nächte.
@@ -107,6 +117,10 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
                     Check(Math.Abs(level)<=MarketTape.Band&&q.Interest is >=.82 and <=1.18&&Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,level,v.CalendarDemand(k,v.F.Day))==q.Interest,$"Hof {seed} · {k} · Nachfrage aus Kurs und Wochenmarkt im Band");  // ↳ Anfragen finden ihren Eröffnungskurs.
                     Check(Math.Abs(move)<=MarketTape.Step&&move==v.CourseMove(k),$"Hof {seed} · {k} · Bewegung begrenzt und als Schwung gespeichert");  // ↳ Höchstens 6 % je Nacht.
                     moves++;sum+=Math.Abs(move);if(move==0)still[k]++;  // ↳ Für Mittelwert und Stillstand.
+                    var good=Valley.Content.Goods[k];int gap=Math.Clamp(v.Scarcity(k),0,100);  // ↳ Knappheit des Tals wie im Preisweg des Kerns.
+                    decimal basis=good.Base*(Decimals.From(q.Interest)*(good.Season.Contains(v.F.Season)?1.12m:1))*(Math.Max(.55m,1-q.Supply*.032m)*(100+gap)/100);  // ↳ Kurs nur in der Nachfrage, Liefermenge und Knappheit genau einmal im Mengenfaktor (Game.SupplyFactor).
+                    Check(v.Game.Price(k,1)==Math.Max(.01m,Euro.Round(basis)),$"Hof {seed} · Tag {v.F.Day} · {k} · Preis aus Kurs, Liefermenge und Knappheit");  // ↳ Kein zweiter Aufschlag über den Kurs, keine Meldung im Mengenfaktor.
+                    if(q.Supply>0)supplied++;if(gap>0)scarce++;  // ↳ Zählt Warentage, an denen Angebot oder Knappheit mitwirken.
                 }  // ↳ Ende der Waren
                 foreach(var (k,g) in Valley.Content.Goods)  // ↳ Eingekochtes und Gläser.
                     if(Valley.Content.Recipe(k)&&v.F.Market.TryGetValue(k,out var jar)&&v.F.Market.TryGetValue(g.Input,out var input))  // ↳ Mit Zutat im Markt.
@@ -120,6 +134,8 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
                 string line=v.MarketLine();  // ↳ Börsenzeile im Talboten.
                 Check(line.StartsWith("Börse · Talindex ",StringComparison.Ordinal)&&v.Edition().Contains(line),$"Hof {seed} · Talbote mit Börsenzeile");  // ↳ Ersetzt die Preiszeile.
                 Check(v.MarketCandidates(v.F.Day+1).Select(c=>c.News).SequenceEqual(v.Tape!.Options)&&v.Tape.Options.All(n=>n.Day==v.F.Day+1),$"Hof {seed} · Auswahl folgt allein aus dem Stand des Morgens");  // ↳ Fest bis Mitternacht.
+                foreach(var n in v.Tape.Options.Where(n=>n.Kind!=MarketNews.Calm))  // ↳ Jeder Anlass der Auswahl, nicht nur der gewählte.
+                    Check(Neutral(n.Cause,Valley.Content.Goods[n.Item].Name),$"Hof {seed} · Tag {v.F.Day} · Anlass passt nicht zu jeder Ware · {n.Cause}");  // ↳ Bis zum 23.12. etwa „Saisonauftakt: erste Möhre sind gefragt“.
                 if(day%20==0)v=Reload(v);  // ↳ Speichern und Laden prüft auch offene Anfragen und Verträge.
             }  // ↳ Ende der Nächte
             Check(news>=15,$"Hof {seed} · nur {news} Marktmeldungen in 120 Tagen");  // ↳ Das Tal bleibt lebendig.
@@ -129,7 +145,8 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         Check(kinds.Count>=5,$"nur {kinds.Count} Arten von Marktmeldungen");  // ↳ Verschiedene Anlässe.
         Check(mean is >=1 and <=4,$"mittlere Tagesbewegung {mean:0.00} % außerhalb von 1 bis 4 %");  // ↳ Bewegt, aber nicht wild.
         Check(high-low>=10,"Talindex bewegt sich kaum");  // ↳ Der Index lebt.
-        return (mean,started,kinds.Count,quiet*100/days,low,high);  // ↳ Für die Ergebniszeile.
+        Check(supplied>0&&scarce>0,$"Preisprobe ohne Liefermenge ({supplied}) oder Knappheit ({scarce})");  // ↳ Beide Wege des Mengenfaktors kamen vor.
+        return (mean,started,kinds.Count,quiet*100/days,low,high,supplied,scarce);  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Course
 
     // Zwei Kopien desselben Abends: eine mit der Meldung der Kernregel, eine mit dem ruhigen Markttag. In den Folgenächten
@@ -171,8 +188,11 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         string k=Traded(v).First(x=>v.Tape!.Running.All(n=>n.Item!=x));  // ↳ Ware ohne laufende Meldung.
         var copy=Reload(v);copy.F.Market[k].Supply=20;  // ↳ Zwanzig verkaufte Stück im Tal.
         var top=copy.MarketCandidates(copy.F.Day+1)[0].News;  // ↳ Stärkste Meldung für morgen.
-        Check(top.Id=="angebot."+k&&top.Push<0&&top.Cause.Contains(Valley.Content.Goods[k].Name),$"Viel {k} auf dem Markt ergibt ein Überangebot");  // ↳ Mehr Ware, fallender Kurs.
+        Check(top.Id=="angebot."+k&&top.Push<0&&top.Cause==$"Überangebot bei {Valley.Content.Goods[k].Name}, Händler halten sich zurück",$"Zwanzig Stück {k} im Tal ergeben ein Überangebot");  // ↳ Mehr Ware, fallender Kurs, Wortlaut für jede Ware.
         Check(v.MarketCandidates(v.F.Day+1).All(c=>c.News.Id!="angebot."+k||c.News.Cause.StartsWith("Gute Ernte",StringComparison.Ordinal)),"Ohne Verkäufe kein Überangebot aus Verkäufen");  // ↳ Gegenprobe.
+        // Saisonauftakt: Am ersten Tag einer Jahreszeit zieht die wertvollste neue Ware an. Der Anlass nennt sie ohne Zahlwort.
+        var opening=Enumerable.Range(v.F.Day+1,4*Math.Max(1,v.F.Options.Length)).SelectMany(day=>v.MarketCandidates(day)).Select(c=>c.News).FirstOrDefault(n=>n.Kind=="saison"&&n.Push>0);  // ↳ Erste Auswahl mit Saisonauftakt in den nächsten vier Jahreszeiten.
+        Check(opening!=null&&opening.Cause==$"Saisonauftakt: {Valley.Content.Goods[opening.Item].Name} wieder gefragt",$"Saisonauftakt · {opening?.Cause}");  // ↳ Bis zum 23.12. „erste Möhre sind gefragt“.
     }  // ↳ Ende von Glut
 
     // Die Kernregel steht am Morgen fest. Ein freigegebenes Modell darf einmal am Tag eine andere Meldung derselben Auswahl

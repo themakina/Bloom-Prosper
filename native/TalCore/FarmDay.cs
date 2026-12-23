@@ -149,9 +149,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Die Nachtruhe beginnt erst, wenn auch Mira zurück ist.
         if(Helper.Jobs.Count>0)return new(StartStage.Work,"",$"{Helper.Name} arbeitet noch",AfterWork);  // ↳ Liefert eine neue Instanz mit (StartStage.Work,"",$"{Helper.Name}…, falls Helper.Jobs.Count>0
         if(later!=null)return later;  // ↳ Liefert later, falls later!=null
-        // Vor der Nacht: Eine Rate, für die das Geld fehlt, bucht die Bank nicht von selbst.
-        if(Bank.Loan is {Crisis:0} loan&&loan.Due-F.Day<=2&&loan.Next.Total>F.Money&&CreditWarning(true) is {} bill)  // ↳ Liefert eine neue Instanz mit (StartStage.Bank,"bank",$"Für die Rate…, falls Bank.Loan is {Crisis:0} loan&&loan.Due-F…
-            return new(StartStage.Bank,"bank",$"Für die Rate fehlen {Euro.Show(loan.Next.Total-F.Money)}",bill+" Öffne die Hofkasse für Ratenplan und Alternativen.");  // ↳ Liefert eine neue Instanz mit (StartStage.Bank,"bank",$"Für die Rate…
+        // Vor der Nacht: Eine Rate, für die das Geld fehlt, bucht die Bank nicht von selbst. Vorher gehen Löhne, Kühlstrom
+        // und Police des Abends ab, vor einer späteren Rate auch die Steuern von heute, wie im Ruhefenster (RateGap).
+        if(Bank.Loan is {Crisis:0} loan&&loan.Due-F.Day<=2&&RateGap(loan).Gap is >0m and var shortRate&&CreditWarning(true) is {} bill)  // ↳ Höchstens zwei Tage vor der Rate und nur mit Fehlbetrag.
+            return new(StartStage.Bank,"bank",$"Für die Rate fehlen {Euro.Show(shortRate)}",bill+" Öffne die Hofkasse für Ratenplan und Alternativen.");  // ↳ Derselbe Fehlbetrag wie in der Kreditwarnung.
         // Danach das Finanzamt: Steuern, für die das Geld fehlt, und eine Erklärung kurz vor Fristende (BP-071.10).
         if(TaxStep() is {} tax)return tax;  // ↳ Führt zur Seite Steuern der Hofkasse.
         if(F.Tiles.Any(t=>t.Crop!="")){  // ↳ Führt den Zweig aus, wenn F.Tiles.Any(t=>t.Crop!="")

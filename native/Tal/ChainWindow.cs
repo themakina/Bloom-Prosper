@@ -34,15 +34,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     ];  // ↳ Ergänzt das Feld wetRuleBriefs
     static readonly string[] frostRuleNotes=[  // ↳ Initialisiert frostRuleNotes mit [ "Der Verlauf wird gezählt, hat aber…
         "Der Verlauf wird gezählt, hat aber keine Folgen für Hof und Markt.",  // ↳ Ergänzt das Feld frostRuleNotes
-        "Milde Folgen für junge Kulturen, Apfelblüten und Preise. Kein Haushalt verliert Vertrauen.",  // ↳ Ergänzt das Feld frostRuleNotes
+        "Milde Folgen für junge Kulturen, Obstblüten und Preise. Kein Haushalt verliert Vertrauen.",  // ↳ Blütenfrost trifft alle Obstbäume, bis zum 23.12. hieß es „Apfelblüten“ (BP-032.17).
         "Deutliche Folgen. Erfrorene Triebe kosten früher Stück, leer ausgehen kostet etwas Vertrauen.",  // ↳ Ergänzt das Feld frostRuleNotes
-        "Harte Folgen. Schon eine Frostnacht kostet Stück, Apfelblüten mehr Früchte."  // ↳ Ergänzt das Feld frostRuleNotes
+        "Harte Folgen. Schon eine Frostnacht kostet Stück, Obstblüten mehr Früchte."  // ↳ Gilt für die Blüten jeder Obstart, bis zum 23.12. „Apfelblüten“.
     ];  // ↳ Ergänzt das Feld frostRuleNotes
     static readonly string[] frostRuleBriefs=[  // ↳ Initialisiert frostRuleBriefs mit [ "Verlauf wird gezählt, bleibt aber ohne…
         "Verlauf wird gezählt, bleibt aber ohne Folgen.",  // ↳ Ergänzt das Feld frostRuleBriefs
         "Milde Folgen. Kein Haushalt verliert Vertrauen.",  // ↳ Ergänzt das Feld frostRuleBriefs
         "Deutliche Folgen. Leer ausgehen kostet Vertrauen.",  // ↳ Ergänzt das Feld frostRuleBriefs
-        "Harte Folgen für Ernte, Äpfel und Vertrauen."  // ↳ Ergänzt das Feld frostRuleBriefs
+        "Harte Folgen für Ernte, Obst und Vertrauen."  // ↳ Blütenfrost trifft jede Obstart, bis zum 23.12. „Äpfel“.
     ];  // ↳ Ergänzt das Feld frostRuleBriefs
     // Die gezeigte Kette (drought, wet oder frost) und ihr gewähltes Glied.
     string chainName="drought",chainKey="weather";  // ↳ Legt chainName, chainKey vom Typ string an

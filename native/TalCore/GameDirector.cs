@@ -135,10 +135,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Spielleitung.
         foreach(var ware in EventWares(spec,start)){  // ↳ Gefragte Waren des Termins.
             string name=Content.Goods[ware].Name;  // ↳ Name im Spiel.
             int own=Math.Min(DirectorStock(ware,start),12);  // ↳ Ware, die dann auf dem Hof liegt, höchstens zwölf Punkte.
-            if(own>=3)reasons.Add((own,$"{name} liegt dann auf dem Hof"));  // ↳ Der Hof kann die Nachfrage bedienen.
+            if(own>=3)reasons.Add((own,$"Bis dahin {name} auf dem Hof"));  // ↳ Der Hof kann die Nachfrage bedienen. Bis zum 23.12. „… liegt dann auf dem Hof“, falsch bei Heidelbeeren.
             int level=CourseLevel(ware);  // ↳ Kurs oder Nachfrage ohne Börse.
-            if(level<=-40)reasons.Add((Math.Min((-level-30)/10,12),MarketOn?$"{name} steht an der Börse bei {Percent(level)}":$"Nachfrage nach {name} bei {Percent(level)}"));  // ↳ Ein Termin stützt eine schwache Ware.
-            if(F.Market.TryGetValue(ware,out var quote)&&quote.Supply>=6)reasons.Add((4,$"Viel {name} am Markt"));  // ↳ Der Termin nimmt Angebot auf.
+            if(level<=-40)reasons.Add((Math.Min((-level-30)/10,12),MarketOn?$"{name} an der Börse bei {Percent(level)}":$"Nachfrage nach {name} bei {Percent(level)}"));  // ↳ Ein Termin stützt eine schwache Ware. Ohne „steht“, das sich nach der Ware richten müsste.
+            if(F.Market.TryGetValue(ware,out var quote)&&quote.Supply>=6)reasons.Add((4,$"Überangebot bei {name}"));  // ↳ Der Termin nimmt Angebot auf. Wie die Börse ohne „Viel“, das nicht zu jeder Ware passt.
         }  // ↳ Ende der Waren
         score+=Math.Min(reasons.Sum(r=>r.Points),DirectorBook.Occasion);  // ↳ Anlässe aus Markt und Hof, gedeckelt.
         score+=(int)(DirectorDraw(unchecked(start*31+Array.IndexOf(EventCatalog,spec)))%5);  // ↳ Kleine Streuung von null bis vier Punkten.

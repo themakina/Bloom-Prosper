@@ -32,7 +32,7 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
     static Lot Smoked(Valley v,string key)=>v.S.Lots.Single(l=>l.K==key);  // ↳ Die einzige Charge einer Räucherware.
 
     // Vom Fang zum Räucherfisch: Bau, Absagen, Vorschau ohne Wirkung, Sperren während des Gangs, Abbruch ohne Buchung,
-    // derselbe Gang nach dem Laden, Späne erst an der Kammer, Kosten des Fangs auf dem Räucherfisch und der Verkauf.
+    // derselbe Gang nach dem Laden, Späne erst an der Kammer, Kosten von Fang und Spänen auf dem Räucherfisch und der Verkauf.
     static void Start(){  // ↳ Erste Räucherkammer auf einem neuen Hof.
         var v=Valley.Create(61);v.F.Money=500;  // ↳ Genug Geld für Kammer, Angel und Späne.
         Check(!Spec.Buildable.Contains(Smokery.Kind)&&Valley.Plannable(Smokery.Kind)&&v.S.Sites.All(b=>b.Kind!=Smokery.Kind),"Planbar neben dem Baumenü");  // ↳ Wie Bienenstand und Offenstall.
@@ -64,13 +64,14 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
         Check(ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(other)),"Gang nach dem Laden gleich");  // ↳ Bytegleicher Hof.
         var lot=Smoked(v,"raeucherkarpfen");  // ↳ Der neue Räucherfisch.
         Check(v.F.Money==cash-quote.Cost&&v.AvailableStock("carp",q)==0&&lot is {Q:var lq,N:var ln}&&lq==q&&ln==n&&lot.Until==v.F.Day+Smokery.Keep-1&&lot.Source==id,"Räucherfisch derselben Güte");  // ↳ Späne bezahlt, Fang verbraucht, zehn Tage Frist, Herkunft Kammer.
-        Check(v.CostOf(lot)==caught&&v.Balance().Goods==goods,$"Kosten des Fangs liegen auf dem Räucherfisch · {v.CostOf(lot)} statt {caught}");  // ↳ Die Späne sind Betriebsaufwand, der Fang wandert mit.
+        Check(v.CostOf(lot)==caught+quote.Cost&&v.Balance().Goods==goods+quote.Cost&&v.Earnings(1).Running.All(x=>x.Name!="Verarbeitung"),  // ↳ Fang und Späne wandern wie am Herd in die Charge (Paket 10, vorher blieben die Späne laufender Aufwand).
+            $"Fang und Späne liegen auf dem Räucherfisch · {v.CostOf(lot)} statt {caught+quote.Cost}");  // ↳ Nennt den gefundenen Wert.
         Check(v.SkillPoints("kueche")==kitchen+1,"Räuchern zählt zur Küche");  // ↳ Eigene Verarbeitung bringt Küchenerfahrung.
         Proven.Mark(ContentProof.Smoke,"bau."+Smokery.Kind);  // ↳ Kammer gebaut, erster Gang nach dem Laden gleich (BP-115.07).
         decimal money=v.F.Money;var sold=Sell(v,lot);  // ↳ Verkauf am Dorfmarkt.
         Check(sold!=null&&v.F.Money>money&&Reload(v).F.Money==v.F.Money,"Verkauf am Markt");  // ↳ Der Räucherfisch bringt Geld und bleibt speicherbar.
         Proven.Mark(ContentProof.Smoke,"ware.raeucherkarpfen");  // ↳ Gefangen, geräuchert, verkauft und geladen.
-        Console.WriteLine($"OK RÄUCHERGANG · Kammer 145 € neben dem Baumenü, {n} Karpfen vom Dorfsee, Späne {Euro.Show(quote.Cost)} erst an der Kammer, Abbruch ohne Buchung, nach dem Laden gleich, Fangkosten auf dem Räucherfisch, Küchenerfahrung, Verkauf am Markt");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine($"OK RÄUCHERGANG · Kammer 145 € neben dem Baumenü, {n} Karpfen vom Dorfsee, Späne {Euro.Show(quote.Cost)} erst an der Kammer, Abbruch ohne Buchung, nach dem Laden gleich, Fang und Späne auf dem Räucherfisch, Küchenerfahrung, Verkauf am Markt");  // ↳ Nachweis im Kernlauf.
         Kinds(v,id);  // ↳ Weiter mit den übrigen Fischarten auf demselben Hof.
     }  // ↳ Ende von Start
 

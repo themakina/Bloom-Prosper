@@ -190,7 +190,7 @@ Nach vier Tagen ohne Niederschlag liegt der Wert unter 5. Eine Trockenstufe und 
 
 ### Spätfrost
 
-Auslöser ist eine klare Frühlingsnacht unter null, wenn die Saat schon im Boden ist. Die zwölf Glieder sind klare Frostnacht, gefährdete Beete, Aufwand für Frostschutz, erfrorene Triebe, Erntequalität, Erntemenge, erfrorene Apfelblüten, Marktangebot, Marktpreise, Kundenzufriedenheit, Rentabilität und Geschäftsbeziehungen. [So spielt sich die Kette](SPIELTIPPS.md#was-tun-bei-frost-im-frühling). Am Hof fällt die Nachttemperatur unter klarem Himmel 9 Grad unter die Tagestemperatur, unter Wolken 5, bei Regen, Nebel oder Schnee 3. Wer die Tageswerte liest, kann die Nacht also vorhersehen.
+Auslöser ist eine klare Frühlingsnacht unter null, wenn die Saat schon im Boden ist. Die zwölf Glieder sind klare Frostnacht, gefährdete Beete, Aufwand für Frostschutz, erfrorene Triebe, Erntequalität, Erntemenge, erfrorene Obstblüten, Marktangebot, Marktpreise, Kundenzufriedenheit, Rentabilität und Geschäftsbeziehungen. [So spielt sich die Kette](SPIELTIPPS.md#was-tun-bei-frost-im-frühling). Am Hof fällt die Nachttemperatur unter klarem Himmel 9 Grad unter die Tagestemperatur, unter Wolken 5, bei Regen, Nebel oder Schnee 3. Wer die Tageswerte liest, kann die Nacht also vorhersehen.
 
 Unter 0 °C gilt eine Frostnacht, ab −2 °C Spätfrost, ab −5 °C strenger Spätfrost. Die Nachttemperatur hängt vom Standort des Freilandbeets ab. Senken, Schatten und nasser Boden machen es bis zu 2 Grad kälter, geschützte Lagen 1 Grad wärmer. Wärmeliebende Kulturen wie Tomaten erfrieren ab −1 °C, übliche wie Möhren ab −2 °C, abgehärtete wie Salat erst ab −5 °C.
 
