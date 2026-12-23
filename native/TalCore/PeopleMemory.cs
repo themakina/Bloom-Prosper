@@ -5,8 +5,8 @@ using Bloom;  // ↳ Ergebnisse, Katalog und Speichereinstellungen des Kerns.
 using static Bloom.Result;  // ↳ Kurzformen Yes und No für Rückmeldungen.
 namespace Tal;  // ↳ Ordnet die Typen dem Tal zu.
 
-// BP-083.05 · Gedächtnis der Menschen im Tal. Die vier Haushalte, die Vertragsbetriebe aus dem Katalog und die
-// Angestellten merken sich Geschäfte mit dem Hof: Premiumgüte, faire und sehr hohe Preise, im Vorrat verdorbene Ware,
+// BP-083.05 · Gedächtnis der Menschen im Tal. Die vier Haushalte, die Vertragsbetriebe aus dem Katalog, die
+// Angestellten und die erkundeten Nachbarorte der Landkarte (BP-012.06, TownMemory.cs) merken sich Geschäfte mit dem Hof: Premiumgüte, faire und sehr hohe Preise, im Vorrat verdorbene Ware,
 // abgesagte Übergaben, Lieferungen und Verträge, ausgebliebenen Lohn, Überstunden, Prämien, Urlaub und Fortbildung.
 // Jede Art aus Erinnerungen.psv hat ein Gewicht und eine Halbwertszeit. Die Haltung einer Person ist die Summe der
 // heutigen Stärken ihrer Erinnerungen von vor heute. Sie bleibt über einen ganzen Spieltag gleich, so ändern sich
@@ -20,7 +20,7 @@ public sealed record Recollection(int Day,string Kind,int Weight)  // ↳ Tag, A
 }  // ↳ Ende von Recollection
 public sealed class Remembrance  // ↳ Was genau eine Person sich über den Hof merkt.
 {  // ↳ Beginn von Remembrance
-    public string Circle="",Who="";  // ↳ Kreis (haushalt, betrieb, personal) und Kennung (Haushalt 2 bis 5, Katalogschlüssel des Betriebs, Schlüssel der Arbeitskraft).
+    public string Circle="",Who="";  // ↳ Kreis (haushalt, betrieb, personal, dorf) und Kennung (Haushalt 2 bis 5, Katalogschlüssel des Betriebs, Schlüssel der Arbeitskraft, Gebiet des Nachbarorts).
     public List<Recollection> Notes=[];  // ↳ Nach Tag aufsteigend, je Tag, Art und Ware höchstens ein Eintrag.
 }  // ↳ Ende von Remembrance
 public sealed class MemoryBook  // ↳ Spielstandteil der Erinnerungen, fehlt bis zur ersten Erinnerung.
@@ -32,7 +32,7 @@ public sealed record MemoryLine(int Day,string Kind,string? Ware,int Weight,int 
 
 public static class MemoryCatalog  // ↳ Liest und prüft Erinnerungen.psv einmal beim ersten Zugriff.
 {  // ↳ Beginn von MemoryCatalog
-    public static readonly string[] Circles=[Valley.HomeCircle,Valley.FirmCircle,Valley.CrewCircle];  // ↳ Die drei getrennten Kreise.
+    public static readonly string[] Circles=[Valley.HomeCircle,Valley.FirmCircle,Valley.CrewCircle,Valley.TownCircle];  // ↳ Die vier getrennten Kreise, Nachbarorte seit BP-012.06.
     public static readonly IReadOnlyDictionary<string,MemoryKind> Kinds=Read();  // ↳ Alle Arten nach Schlüssel.
     static IReadOnlyDictionary<string,MemoryKind> Read(){  // ↳ Liest die eingebettete Tabelle.
         using var stream=typeof(MemoryCatalog).Assembly.GetManifestResourceStream("Erinnerungen.psv")!;  // ↳ Die Tabelle ist als Ressource im Kern eingebettet.
@@ -43,7 +43,7 @@ public static class MemoryCatalog  // ↳ Liest und prüft Erinnerungen.psv einm
             if(line.Length==0||line[0]=='#')continue;  // ↳ Überspringt Leerzeilen und Erläuterungen.
             var a=line.Split('|');  // ↳ Zerlegt die Zeile in ihre Felder.
             if(a.Length!=7||a.Any(string.IsNullOrWhiteSpace))throw Bad("unvollständige Zeile",line);  // ↳ Genau sieben gefüllte Felder.
-            if(!Circles.Contains(a[1]))throw Bad("unbekannter Kreis",line);  // ↳ Nur Haushalt, Betrieb oder Personal.
+            if(!Circles.Contains(a[1]))throw Bad("unbekannter Kreis",line);  // ↳ Nur Haushalt, Betrieb, Personal oder Nachbarort.
             if(!int.TryParse(a[2],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out int weight)||weight==0||Math.Abs(weight)>20)  // ↳ Gewicht von ±1 bis ±20 Punkten.
                 throw Bad("Gewicht",line);  // ↳ Null oder zu große Gewichte brechen den Start ab.
             if(!int.TryParse(a[3],NumberStyles.None,CultureInfo.InvariantCulture,out int half)||half is <1 or >120)throw Bad("Halbwertszeit",line);  // ↳ Ein Tag bis vier Jahreszeiten.
@@ -61,7 +61,7 @@ public static class MemoryCatalog  // ↳ Liest und prüft Erinnerungen.psv einm
 
 public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
 {  // ↳ Beginn von Valley
-    public const string HomeCircle="haushalt",FirmCircle="betrieb",CrewCircle="personal";  // ↳ Kreise mit getrenntem Wissen.
+    public const string HomeCircle="haushalt",FirmCircle="betrieb",CrewCircle="personal",TownCircle="dorf";  // ↳ Kreise mit getrenntem Wissen, dorf für die Nachbarorte der Landkarte.
     public const int MemoryCap=12,MemoryDaily=6,MemoryRange=50,MemoryLimit=6;  // ↳ Zwölf Erinnerungen nach der Nacht, sechs neue am Tag, Haltung ±50, Preiswirkung ±6 Prozentpunkte.
     public const int MemoryAngry=-30,MemoryFond=20,FirmGrudge=-20,CrewTie=15,CrewLoad=6;  // ↳ Weniger Einkauf, Nachsicht, kein neuer Vertrag, Wirkung auf Angestellte, Last der Überstunden.
     public const int MemoryGeneral=6,MemoryWare=3;  // ↳ Je sechs Punkte Haltung und je drei Punkte Erinnerung an eine Ware ein Prozentpunkt im Preis.
@@ -71,6 +71,7 @@ public sealed partial class Valley  // ↳ Gedächtnis der Menschen im Tal.
         HomeCircle=>who is "2" or "3" or "4" or "5",  // ↳ Die vier Haushalte.
         FirmCircle=>who!=null&&Content.Buyers.ContainsKey(who),  // ↳ Betriebe aus dem Katalog.
         CrewCircle=>S.Staff?.Crew.Any(w=>w.Key==who&&!w.Left)==true,  // ↳ Nur wer noch auf dem Hof arbeitet.
+        TownCircle=>who!=null&&Tract.Parse(who) is {} t&&t.Id==who&&TownIn(t) is {} town&&TownKnown(town),  // ↳ Nur erkundete Nachbarorte in genau dieser Schreibweise. Erkundet bleibt ein Gebiet für immer.
         _=>false};  // ↳ Unbekannter Kreis.
     Remembrance? Track(string circle,string who)=>S.Memory?.People.Find(p=>p.Circle==circle&&p.Who==who);  // ↳ Wissen genau einer Person.
 

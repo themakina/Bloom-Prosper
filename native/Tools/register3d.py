@@ -2616,6 +2616,70 @@ EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfpla
                 "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
                 "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern")  # ↳ Die Hofpost am Vorabend nennt die Festaufgabe.
 
+# BP-012.06: Nachbarorte erinnern sich an den Hof. Ein vierter Kreis „dorf“ im gemeinsamen Gedächtnis mit acht Anlässen aus
+# den Handelsgängen, der Preis im Ort höchstens 6 % anders, Stimmung und Satz in Auswahl und Dorfansicht. Das Paket ändert
+# Preis und Abrechnung der Handelsgänge, Katalog und Kreise des Gedächtnisses, Auswahl und Dorfansicht samt Zeiger der Läden.
+# Darum stehen Dörfer, Wünsche und das Gedächtnis der Menschen im Tal auf demselben Lauf wie der Fuhrmann (BP-012.07).
+LOG.update(Dorfgedaechtniskern="Sammlung36-Linux", Dorfgedaechtnisspiel="Sammlung36-Linux",  # ↳ Ein Lauf für das Gedächtnis der Orte,
+           Nachbardorfkern="Sammlung36-Linux", Nachbardorfspiel="Sammlung36-Linux",  # ↳ für Handel und Dorfansicht,
+           Dorfwunschkern="Sammlung36-Linux", Dorfwunschspiel="Sammlung36-Linux",  # ↳ den Wunsch der Woche
+           Gedaechtniskern="Sammlung36-Linux", Gedaechtnisspiel="Sammlung36-Linux")  # ↳ und das Gedächtnis mit vier Kreisen.
+PROBE_TYPES.update(Dorfgedaechtniskern="Kern", Dorfgedaechtnisspiel="Spiel")  # ↳ Trennt Anlässe, Wirkung, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Dorfgedaechtniskern="Acht Arten im Kreis dorf, Höfe ohne Dorfleben unverändert, drei Gänge in dasselbe Dorf mit erstem Besuch, Premiumware, Ware kurz vor dem Verderb, Stammgast, drei Waren, Markttag und vier Wochen Pause, Wirkung erst ab dem nächsten Morgen mit genau den Prozentpunkten im Stückpreis, Geld wie angekündigt, Stimme des Orts, Wunsch der Woche hebt die Haltung, Speicherbedarf und fünf falsche Speicherteile abgelehnt, im Preisschutz fünf Vorschauen ohne Wirkung, derselbe Gang nach Laden gleich und höchstens 6 % Abstand im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
+                Dorfgedaechtnisspiel="Texte aller Orte aus 30 Gegenden mit jeder Stimmung, jedem Satz und jeder Ware, Laden ohne Warengruppe, ohne Dorfleben nach dem Gang nichts, Gang über „Losgehen“ mit genauem Erlös, am selben Tag nur der Hinweis, am nächsten Morgen Stimmung in der Auswahl und neben dem Namen, Satz und Erinnerungen im Streifen, Preis in der Liste wie im Kern und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Bedienprobe.
+                Gedaechtniskern="26 Arten in vier Kreisen mit Verfall in Tausendstel Punkten, Höfe ohne Dorfleben unverändert, Gegenproben beim Laden, sechs neue Erinnerungen je Person und Tag, Wirkung ab dem nächsten Morgen auf Gebot, Aufschlüsselung und Haustür, frischer gegen alten Vorfall, echte Anlässe an Hofstand, Vorrat, Absage, Lieferverträgen und Angestellten, Lieferbeschwerde in relations.talk und market.counter bis zur nächsten Übergabe, Aussprache, getrenntes Löschen und zehn Spieljahre Speicherbedarf je Person")  # ↳ Seit BP-012.06 mit dem Kreis der Orte.
+
+# BP-012.07: Der Fuhrmann bringt Ware in die Orte. Bis zu 48 Stück gegen Fuhrlohn, einmal am Werktag, Abrechnung über
+# dieselbe SettleTown wie der Gang, Rückkehr als Karte der Hofpost mit einem Satz aus Fuhrmann.psv. Das Paket ändert
+# Abrechnung und Sperren der Handelsgänge, Dorfansicht, Karte und Liste der Hofpost und die Hilfe zur Landkarte. Dörfer,
+# Wünsche und Gedächtnis der Orte stehen mit BP-012.06 schon auf diesem Lauf, dazu kommen die Liste der Hofpost und die Fensterhilfe.
+LOG.update(Fuhrmannkern="Sammlung36-Linux", Fuhrmannspiel="Sammlung36-Linux",  # ↳ Ein Lauf mit dem Gedächtnis der Orte für den Fuhrmann,
+           Hofpostgruppe="Sammlung36-Linux",  # ↳ die Liste der Hofpost
+           Fensterhilfekern="Sammlung36-Linux", Fensterhilfespiel="Sammlung36-Linux")  # ↳ und die Hilfe zur Landkarte.
+PROBE_TYPES.update(Fuhrmannkern="Kern", Fuhrmannspiel="Spiel")  # ↳ Trennt Regeln, Abrechnung, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Fuhrmannkern="46 Sätze in elf Anlässen, Fuhrmann oder Fuhrfrau je Startwert fest, volle Fuhre mit 48 Stück in die Kleinstadt mit Fuhrlohn nach Stunden und Stück vorab als laufende Kosten, Preise und Dauer wie zu Fuß, zugleich ein Gang in ein anderes Dorf, Rückkehr zur angekündigten Minute mit genau dem Erlös der Vorschau, Meldung mit Satz zum Anlass nur am Fahrtag als Karte, danach kein Gang mehr in diesen Ort, Erinnerung des Orts am nächsten Morgen, Sperren für Dämmerung, Rückkehr nach Mitternacht, Kasse, Sonntag und zweite Fahrt, Tagesende vor der Rückkehr, neun falsche Speicherteile abgelehnt, im Preisschutz eine Vorschau ohne Wirkung und dieselbe Fuhre nach dem Laden gleich im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
+                Fuhrmannspiel="Texte aller Orte aus 30 Gegenden mit Fuhrmann und Fuhrfrau, jedem Satz, spätester Rückkehr und größten Beträgen in Schaltflächen, Hinweisen, Zeigern, Meldungen und Karte der Hofpost, Wechsel zur Fuhre und zurück zu Fuß mit bleibender Auswahl, voller Wagen über die Mengenzahl, Fuhre schicken mit genau dem gezeigten Fuhrlohn, danach Gang dorthin gesperrt, Fuhre am Zeiger der Karte, Rückkehr mit genauem Erlös, Karte der Hofpost mit Satz nach früheren Karten, Ansehen und Verweis der Hofpost öffnen den Ort, Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Bedienprobe.
+
+# Tagessätze im Wechsel mit dem Tagesplan (BP-058.18 mit BP-058.15). 44 eigene Sätze zu Arbeit, Winter und Ruhetag.
+# Kern und Fenster von Tagesablauf und Freundschaft stehen auf dem Sammellauf 36, das Paket lief als Tagessaetze-Linux.
+LOG.update(Tagesablaufkern="Sammlung36-Linux", Tagesablaufspiel="Sammlung36-Linux", Freundschaftkern="Sammlung36-Linux", Freundschaftspiel="Sammlung36-Linux")  # ↳ Tagesplan, eigene Sätze und Fenster aus einem Lauf.
+EVIDENCE.update(Tagesablaufkern="Vier Dörfer mit eigenem Plan je Person, Leon am Stand mit Hanna als Kundin, Mehlrunde mit Korb, Café mit Bedienung vor der Tür, Auskunft der Figuren gleich dem angezeigten Plan, Regen, Schnee, Winter, Ruhetag, "
+                "Markttag und Wanderhändler mit eigener Zeile, Vorrang der Dorfplanung, ältere Dörfer ohne Plan, Speichern alle zehn Minuten und gleiche Pläne nach dem Laden, "
+                "sechs Wochen Plan und eigene Sätze im Wechsel mit allen Sätzen zu Arbeit und Ruhetag, gleich nach dem Laden, mit Kurze Wege der Plan, zwei Winterwochen ohne Satz aus dem übrigen Jahr",  # ↳ Kernprobe mit den Tagessätzen.
+                Tagesablaufspiel="Leons Stand im Bild und nach Ladenschluss abgebaut, Jonas mit Korb, Zeile Jetzt in Freunde im Dorf, Tagesablauf in drei Hausansichten, nächster Weg auf der Personenkarte, Ruhetag ohne Stand, "
+                "Flächen ohne Überlagerung und Ansehen ohne Änderung am Spielstand",  # ↳ Clientprobe unverändert auf dem neuen Lauf.
+                Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 212 Sätzen in 21 Anlässen samt dem eigenen Tag, je Person und Anlass mindestens zwei im Wechsel und kein Satz bei zwei Personen, "
+                "ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, "
+                "Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Kernprobe mit den neuen Sätzen.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 212 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Fenstermessung mit den Sätzen zum eigenen Tag.
+
+# Mehr eigene Sätze beim Plaudern (BP-058.15). 104 neue Sätze für Wetter, Jahreszeit, Hof und Einkauf, zusammen 316.
+# Kern und Fenster der Freundschaft stehen wie der Tagesablauf auf dem Sammellauf 36, das Paket lief als Plaudersaetze-Linux.
+LOG.update(Freundschaftkern="Sammlung36-Linux", Freundschaftspiel="Sammlung36-Linux")  # ↳ Zählung und Fenstermessung der Sätze aus einem Lauf.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, eigene Stimme mit 316 Sätzen in 21 Anlässen samt dem eigenen Tag, je Person und Anlass mindestens zwei im Wechsel und kein Satz bei zwei Personen, "
+                "alle Regensätze der Mühle an ebenso vielen Regentagen, ein Beet in der Einzahl, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, "
+                "Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern",  # ↳ Kernprobe mit den neuen Sätzen.
+                Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen samt Sperre mit dem Grund des Kerns während des Mähens, Plaudern, Geschenk, Modellwahl, kurze Platzhalter auf Stufe Fremd "
+                "und alle 316 eigenen Sätze samt Punkten in drei Zeilen im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Fenstermessung mit allen Sätzen.
+
+# BP-105.02: Platten nebeneinander stehen in einem Grad, Regenstation und Zonenfenster bei 100 % in 16 Punkten.
+LOG.update(Reihenspiel="Sammlung36-Linux")  # ↳ Reihenprobe aus dem Sammellauf 36, Paket 18 lief als Fensteroptik18-Linux.
+PROBE_TYPES.update(Reihenspiel="Spiel")  # ↳ Prüft Reihen im laufenden Spiel.
+EVIDENCE.update(Reihenspiel="In 24 Seitenfenstern stehen bei 100 und 120 % Textgröße alle einzeiligen Platten einer Reihe im kleinsten eigenen Grad der Reihe, auch in Reihen, deren Platten für sich zwei Grade hätten, Regenstation und Zonenfenster stehen bei 100 % in 16 Punkten, die Regelprüfung meldet dabei nichts Neues im Linux-Client ohne Bildausgabe")  # ↳ Reihen in der Lesbarkeitsprobe.
+
+# Bedienung, Paket 30: Übersicht, Betriebsregeln und Ursachen im Hofbuch haben eigene Hilfethemen. F1 und Kurzhilfe
+# erklären dort die Seite statt des Zeitvergleichs, die Hofsuche findet alle drei (BP-136.01). Die neue Kernprobe und
+# die erweiterten Clientproben stehen darum auf dem Sammellauf 36, das Paket selbst lief als Bedienung-Hofbuchhilfe-Linux.
+LOG.update(Hofbuchhilfekern="Sammlung36-Linux", Lagespiel="Sammlung36-Linux", Absatzblick="Sammlung36-Linux", Regelspiel="Sammlung36-Linux", Ursachspiel="Sammlung36-Linux", Warumspiel="Sammlung36-Linux")  # ↳ Kernprobe der Themen und die Clientproben mit F1 und Kurzhilfe aus einem Lauf.
+PROBE_TYPES.update(Hofbuchhilfekern="Kern")  # ↳ Themen, Folgen und Einträge prüft der Kern.
+EVIDENCE.update(Hofbuchhilfekern="Übersicht, Betriebsregeln und Ursachen mit eigenem Thema, Weg über die Übersicht und erstem Schritt auf der Seite, neun Zeilen der Übersicht, höchstens zwölf Regeln, Kasse und Vertrag nur mit Meldung und acht Warum-Fragen wie im Kern, Suchwörter und Einträge unter Möglichkeiten auf drei Höfen ohne Änderung am Spielstand im Linux-Kern",  # ↳ Nennt den Umfang der neuen Probe.
+                Lagespiel="Hofbuch → Übersicht mit Kurzhilfe, F1 und Esc auf der Seite und im leeren Absatz, Hofsuche öffnet Übersicht, Regeln und Ursachen, neun Zeilen mit ihren Zielen, Sprünge zu Beet, Person, Lieferplan und Liefervertrag, Lesen ohne Wirkung im Linux-Client ohne Bildausgabe",  # ↳ Die Übersichtsprobe prüft jetzt auch Hilfe und Hofsuche.
+                Absatzblick="Erwartete Ernte je Güte und Preis mit Kurzhilfe zum Vergleich, Rückkehr und leere Liste im Hofbuch",  # ↳ Der Absatz mit Ernte nennt in der Kurzhilfe den Vergleich.
+                Regelspiel="Kurzhilfe, F1 und Esc auf der leeren Regelseite und Kurzhilfe unter Vorschläge, Anlegen, Meldung, Vorschläge, Kostenlimit und Laden im Linux-Client ohne Bildausgabe",  # ↳ Die Regelprobe prüft jetzt auch die Hilfe.
+                Ursachspiel="Kurzhilfe, F1 und Esc auf der leeren Ursachenseite, Beete wie im Kern, Pflanzenverlauf und Rückweg im Linux-Client ohne Bildausgabe",  # ↳ Die Ursachenprobe prüft jetzt auch die Hilfe.
+                Warumspiel="Reiter Betrieb mit eigener Kurzhilfe, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen")  # ↳ Die Warum-Fragen nennen in der Kurzhilfe den Schritt dort.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

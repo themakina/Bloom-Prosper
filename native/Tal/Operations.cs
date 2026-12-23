@@ -41,6 +41,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(item!=null)Ui.Announce(item);  // ↳ Ruft Ui.Announce mit item auf, falls item!=null
         var staff=V.NewStaffWarnings();  // ↳ Initialisiert staff mit V.NewStaffWarnings()
         foreach(var note in staff)Ui.Present(note);  // ↳ Verarbeitet jedes note aus staff
+        if(V.CarterNews is {} cart)Ui.Present(cart);  // ↳ Die Rückkehr des Fuhrmanns kommt einmal als Karte (BP-012.07), Present übergeht schon gezeigte Meldungen.
         if(item!=null)Chime(item.Kind);else if(staff.Count>0)Chime(BulletinKind.Warning);  // ↳ Ruft Chime mit item.Kind auf, falls item!=null
     }  // ↳ Ende von ObserveHof
     internal (Site Table,int Number,string Previous)? GardenMove {get;private set;}  // ↳ Die Vorschau hält genau eine Tischzuordnung, ohne freien Platz oder Geld zu buchen.
@@ -186,10 +187,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(why,Left+12,596,Span-24,16,Sub);  // ↳ Verwendet die Entscheidung des Kerns ohne zweite Stromregel.
         }else Paragraph(estimate.Message,Left+12,549,Span-24,Ochre,3,16,23);  // ↳ Erläutert einen ungültigen Entwurf anstelle erfundener Werte.
         bool changed=V.CurrentStation()!=plan;  // ↳ Initialisiert changed mit V.CurrentStation()!=plan
-        ConfirmButton(Left,624,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),  // ↳ Ruft ConfirmButton auf
-            blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,control:"Programm übernehmen");  // ↳ Übergibt (estimate.Ok&&changed…
-        Button(Left+232,624,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Bietet „Zurücksetzen“ als Aktion an
-            blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);  // ↳ Übergibt (changed)?null:"Das Programm wurde noch…
+        ConfirmButton(Left,624,204,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),  // ↳ Hauptschaltfläche, 20 Punkte schmaler für ein breiteres „Zurücksetzen“ daneben.
+            blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,size:16,control:"Programm übernehmen");  // ↳ Gesperrt, solange nichts geändert ist, in 16 Punkten wie „Zurücksetzen“ (BP-105.02).
+        Button(Left+212,624,135,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Nimmt den Entwurf zurück, breit genug für 16 Punkte mit dem Schloss in der Ecke.
+            blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:16);  // ↳ Ohne Änderung gesperrt, Grad wie die Hauptschaltfläche.
         if(App.StationPower){  // ↳ Die Wartungsleiste wird auf der Stromseite für den sicheren Abstecher frei.
             LinkButton(Left,680,Span,42,"Zur Kühltechnik",()=>PumpCooling(plan),size:17,across:true);  // ↳ Führt zum Einbau oder zur Freigabe der Reserve mit Rückweg, ↗ hinüber (BP-105.05).
             return;  // ↳ Zeigt keine übereinanderliegenden Wartungsaktionen.
@@ -423,6 +424,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(n.Path=="friends")LinkButton(Left+114,y+68,151,27,"Zur Freundschaft",()=>{Read();OpenFriend(V.By(n.Site)?.Owner??0);},size:14,across:true);  // ↳ Briefe und Geburtstage aus dem Dorf führen zur Person.
             else if(n.Path==RegionHistory.Path)LinkButton(Left+114,y+68,151,27,"Zur Geschichte",()=>{Read();OpenOutskirts(true);},size:14,across:true);  // ↳ Entdeckte Orte führen zum Reiter „Geschichte“ im Umland (BP-093.03), ↗ hinüber wie die übrigen Wege.
             else if(Valley.NoticeChain(n.Path) is {} chain)LinkButton(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14,across:true);  // ↳ Meldungen einer Wirkungskette führen zu ihrer Kette.
+            else if(n.Path==Valley.CarterPath)LinkButton(Left+114,y+68,151,27,"Zur Landkarte",()=>{Read();OpenCart(n);},size:14,across:true);  // ↳ Die Rückkehr des Fuhrmanns führt zur Landkarte (BP-012.07).
             else if(n.Path!="")LinkButton(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14,across:true);  // ↳ Übrige Meldungen mit Weg führen zur Möglichkeit.
             LinkButton(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);  // ↳ Verweis zum ganzen Text der Meldung.
             y+=109;  // ↳ Ergänzt y um 109

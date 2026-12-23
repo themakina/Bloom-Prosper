@@ -1,4 +1,4 @@
-# Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17, Geschichten BP-058.19). Felder durch | getrennt, Kommentare mit #.
+# Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17, Tagessätze BP-058.18, Geschichten BP-058.19). Felder durch | getrennt, Kommentare mit #.
 # Die Namen der Personen stehen im Spielstand und können sich ändern. Texte sprechen deshalb in der ersten Person ohne eigenen Namen.
 # person|Haushalt|Vorstellung im ersten Gespräch|Geburtstag Jahreszeit 0 bis 3|Geburtstag als Vierzehntel der Jahreszeit 1 bis 12|Abneigung (Warenschlüssel, Leerzeichen getrennt)|Grund der Abneigung|Saatgut als Gegengeschenk der Stufe 3|Tipp ab Stufe 2 (wunsch, wetter, haustuer, markt)|Lieblingsgeschenke (Warenschlüssel, Leerzeichen getrennt, drei bis sechs eigene Erzeugnisse)
 person|2|Ich führe den Gasthof am Dorfplatz.|0|5|lavender sunflower|Lavendel und Sonnenblumen passen nicht in meine Gaststube.|tomato|wunsch|tomato egg carp pumpkin sauce
@@ -36,6 +36,11 @@ brief|5|5|Auf dich kann man bauen. Ich bin froh, dass wir Freunde sind.
 # für die Dorfschau {schau} heute, morgen und in {n} Tagen. Jeder Satz nennt die Platzhalter seines Falls, dazu nach Belieben
 # die Namen wie bei den Kapiteln. Waren heißen mal in der Einzahl, mal in der Mehrzahl. Je Person und Fall stehen mindestens
 # zwei Sätze, sie wechseln Tag für Tag.
+# neighbour work, winter und rest erzählen vom eigenen Tag der Person (BP-058.18): von ihrer Arbeit, von ihrer Arbeit im
+# Winter und von ihrem Ruhetag. Auf Höfen mit Dorfleben sagt die Person an jedem zweiten Tag einen dieser Sätze statt ihres
+# Tagesplans, wenn kein Termin ansteht und ihr Tag wie gewohnt läuft. Die Sätze zur Arbeit kommen der Reihe nach, einer je
+# zweiten Tag, die zum Ruhetag Woche für Woche. Sie nennen weder Wetter noch Uhrzeit noch Ware vom Hof und passen zu jedem
+# Tag dieser Art.
 stimme|2|birthday|today|Heute habe ich Geburtstag. {emil} hat mir einen Kuchen gebacken, stell dir vor!
 stimme|2|birthday|today|Heute habe ich Geburtstag. Großmutter hat an diesem Tag die ganze Stube eingeladen.
 stimme|2|feast|today|Schön, dass du zum {fest} gekommen bist! Ich habe für das ganze Dorf gekocht.
@@ -43,41 +48,78 @@ stimme|2|feast|today|Zum {fest} gehört eine volle Tafel. Setz dich, es ist genu
 stimme|2|weather|sun|So viel Sonne! Da riecht der ganze Dorfplatz nach meiner Küche.
 stimme|2|weather|sun|Bei Sonne kommen die Gäste später, aber sie bleiben länger.
 stimme|2|weather|sun|Bei Sonne hängte Großmutter die Tischdecken in den Hof. Ich auch.
+stimme|2|weather|sun|Bei Sonne putze ich die Fenster der Stube, bis man den Brunnen sieht.
+stimme|2|weather|sun|Bei Sonne lacht sogar der Stammtisch früher als sonst.
 stimme|2|weather|cloud|Grauer Himmel, aber trocken. Genau das richtige Wetter für einen Eintopf.
 stimme|2|weather|cloud|Bei Wolken sitzen die Gäste lieber drinnen. Dann ist die Stube schön voll.
 stimme|2|weather|cloud|Kein Regen, keine Sonne. An solchen Tagen kocht {emil} am liebsten Suppe.
+stimme|2|weather|cloud|Bewölkt und still. Da hört man in der Küche jeden Löffel klappern.
+stimme|2|weather|cloud|Ein grauer Tag. {emil} meint, bei Wolken gelingt der Teig besser.
 stimme|2|weather|mist|Bei Nebel finden die Gäste den Gasthof an der Laterne. Ich zünde sie früh an.
 stimme|2|weather|mist|Bei Nebel schmeckt Suppe doppelt so gut, sagte Großmutter immer.
 stimme|2|weather|mist|So ein Nebel schluckt jedes Geräusch. Selbst der Stammtisch redet leiser.
+stimme|2|weather|mist|Nebel bis an die Fenster. Heute zünde ich in der Stube jede Kerze an.
+stimme|2|weather|mist|Bei Nebel verirren sich Wanderer zu mir. Für sie steht Suppe bereit.
 stimme|2|weather|rain|Bei Regen kommen die Gäste früh. Dann koche ich einen großen Topf Suppe.
 stimme|2|weather|rain|Regen trommelt auf das Dach. Am Ofen ist jeder Platz besetzt.
 stimme|2|weather|rain|Wer bei diesem Regen kommt, bekommt bei mir Tee aufs Haus.
+stimme|2|weather|rain|Regen! {emil} stellt Eimer unter die alte Dachrinne und schimpft leise.
+stimme|2|weather|rain|Bei Regen trocknen die Mäntel am Ofen. Die Stube riecht nach Wolle.
 stimme|2|weather|snow|Schnee! Die Kinder bauen schon einen Schneemann vor dem Gasthof.
 stimme|2|weather|snow|Bei Schnee will jeder Gast Großmutters Eintopf. Die Küche bleibt warm.
 stimme|2|weather|snow|Klopf dir den Schnee von den Stiefeln, bevor du in die Stube kommst.
+stimme|2|weather|snow|Schnee vor der Tür. Ich streue Asche auf die Stufen, damit niemand ausrutscht.
+stimme|2|weather|snow|Bei Schnee brennt der Ofen ab dem Morgen. {emil} schleppt das Holz.
 stimme|2|season|any|Im {zeit} koche ich am liebsten mit {ware}.
 stimme|2|season|any|Im {zeit} fragen meine Gäste immer nach einem Gericht mit {ware}.
 stimme|2|season|any|Im {zeit} steht bei mir ganz oben auf der Tafel: {ware}.
+stimme|2|season|any|Im {zeit} bestellt der Stammtisch jede Woche dasselbe Gericht, natürlich mit {ware}.
+stimme|2|season|any|Im {zeit} schreibt {emil} auf jeden Einkaufszettel zuerst {ware}.
 stimme|2|farm|ripe1|Bei dir ist ein Beet erntereif. Wenn du erntest, denk an meine Küche.
 stimme|2|farm|ripe1|Ein Beet bei dir ist reif. Großmutter hätte schon den Korb geholt.
+stimme|2|farm|ripe1|Ein reifes Beet bei dir. {emil} sagt, er riecht es bis in die Küche.
+stimme|2|farm|ripe1|Bei dir wartet ein Beet auf die Ernte. Frisch geerntet schmeckt alles doppelt.
 stimme|2|farm|ripe|Bei dir sind {n} Beete erntereif. Da läuft {emil} das Wasser im Mund zusammen.
 stimme|2|farm|ripe|{n} reife Beete auf einmal! Da schreibe ich gleich die Karte für morgen neu.
+stimme|2|farm|ripe|{n} Beete sind bei dir erntereif. Ich mache in der Speisekammer schon Platz.
+stimme|2|farm|ripe|Bei dir warten {n} Beete auf die Ernte. Der Stammtisch hat sie schon gezählt.
 stimme|2|farm|growing1|Auf deinem Hof wächst ein Beet heran. Ich bin gespannt, was daraus wird.
 stimme|2|farm|growing1|Ein einzelnes Beet in Kultur. So hat Großmutters Küchengarten auch angefangen.
+stimme|2|farm|growing1|Ein Beet wächst bei dir. Großmutter hätte jeden Tag nachgeschaut, ich auch.
+stimme|2|farm|growing1|Auf deinem Hof wächst ein einzelnes Beet. Daraus wird bestimmt ein gutes Gericht.
 stimme|2|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. Dann kann ich bald neu planen.
 stimme|2|farm|growing|{n} Beete in Kultur bei dir. Meine Gäste fragen jetzt schon nach frischem Gemüse.
+stimme|2|farm|growing|{n} Beete wachsen bei dir. Da wächst die Speisekarte von morgen, hätte Großmutter gesagt.
+stimme|2|farm|growing|Bei dir stehen {n} Beete in Kultur. {emil} denkt sich schon Rezepte dafür aus.
 stimme|2|patron|today|Danke für den Einkauf heute. {emil} hat die Ware schon in die Küche getragen.
 stimme|2|patron|today|Deine Ware von heute ist schon im Topf. Die Gäste werden es schmecken.
+stimme|2|patron|today|Deine Ware von heute ist schon gewaschen. {emil} summt beim Schneiden.
+stimme|2|patron|today|Danke für heute. Deine Ware hat in der Speisekammer den besten Platz bekommen.
 stimme|2|patron|yesterday|Danke für gestern. Am Abend war alles aufgegessen.
 stimme|2|patron|yesterday|Deine Ware von gestern hat der Stammtisch gelobt. Ich habe gesagt, woher sie kommt.
+stimme|2|patron|yesterday|Danke für gestern. {emil} hat aus dem Rest noch eine Suppe gezaubert.
+stimme|2|patron|yesterday|Deine Ware von gestern war Gesprächsthema am Stammtisch. Nur Gutes, keine Sorge.
 stimme|2|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Großmutter hätte dich gemocht.
 stimme|2|patron|days|{n} Einkaufstage bei dir. In meinem Küchenbuch stehst du ganz vorne.
+stimme|2|patron|days|An {n} Tagen habe ich schon bei dir gekauft. Der Stammtisch fragt längst nicht mehr, woher die Ware kommt.
+stimme|2|patron|days|Schon {n} Einkaufstage bei dir. {emil} erkennt deine Kisten inzwischen am Klang.
 stimme|2|show|today|Heute ist {schau}. Ich habe Suppe für die Helfer gekocht. Hast du etwas eingereicht?
 stimme|2|show|today|Heute ist {schau}. Der Gasthof bleibt offen, bis die Jury fertig ist.
 stimme|2|show|tomorrow|Morgen ist {schau}. Ich backe heute Abend Brot für die Helfer.
 stimme|2|show|tomorrow|Morgen ist {schau}. Am Stammtisch wird schon gewettet, wer gewinnt.
 stimme|2|show|soon|In {n} Tagen ist {schau}. Ich plane schon das Essen für danach.
 stimme|2|show|soon|Noch {n} Tage bis zur {schau}. Hast du schon etwas Schönes im Beet?
+stimme|2|neighbour|work|Heute gibt es Linsensuppe. {emil} schneidet die Zwiebeln und behauptet, er weint nie.
+stimme|2|neighbour|work|Auf der Tafel stehen heute Knödel mit Pilzrahm. Großmutters Rezept, nur mit weniger Butter.
+stimme|2|neighbour|work|Der Stammtisch will heute Braten. Ich sage: Erst die Suppe, dann reden wir weiter.
+stimme|2|neighbour|work|Heute backe ich das Brot für die ganze Woche. Die Stube riecht danach bis in den Abend.
+stimme|2|neighbour|work|{emil} probiert heute eine neue Soße. Ich koste, er hofft, und der Stammtisch wartet.
+stimme|2|neighbour|winter|Im Winter heize ich den Kachelofen vor dem Einkauf an. Die ersten Gäste wärmen sich die Hände.
+stimme|2|neighbour|winter|Heute gibt es Grünkohl. Im Winter fragt der Stammtisch nach nichts anderem.
+stimme|2|neighbour|winter|Im Winter brät {emil} Äpfel für den Abend. Der Duft zieht bis auf den Dorfplatz.
+stimme|2|neighbour|rest|Heute kocht {emil} allein. Ich habe ihm versprochen, nicht in die Töpfe zu schauen.
+stimme|2|neighbour|rest|Mein freier Tag. Ich lese in Großmutters Rezeptbuch, nur zum Vergnügen, ohne Einkaufszettel.
+stimme|2|neighbour|rest|Ruhetag. Mittags sitze ich als Gast in meiner eigenen Stube, und {emil} bedient mich sehr förmlich.
 stimme|3|birthday|today|Heute habe ich Geburtstag. {johann} schenkt mir wie jedes Jahr einen neuen Mehlsack.
 stimme|3|birthday|today|Heute habe ich Geburtstag. Großvater sagte, an diesem Tag läuft das Rad nur für mich.
 stimme|3|feast|today|Schön, dass du zum {fest} gekommen bist! {johann} hält bestimmt wieder eine Rede.
@@ -85,41 +127,78 @@ stimme|3|feast|today|Zum {fest} steht die Mühle still. Heute feiern wir zusamme
 stimme|3|weather|sun|Sonne und trockene Luft. Da staubt das Mehl besonders fein.
 stimme|3|weather|sun|Bei Sonne läuft der Bach träge. Das Rad dreht sich dann gemächlich.
 stimme|3|weather|sun|Ich war vor der Sonne auf. Der Himmel hat sie mir im Morgengrauen verraten.
+stimme|3|weather|sun|Sonne auf dem Wehr. Das Wasser glitzert so, dass ich die Fische zählen kann.
+stimme|3|weather|sun|Bei Sonne hängt {johann} die Mehlsäcke zum Trocknen auf wie Fahnen.
 stimme|3|weather|cloud|Hohe Wolken, also bleibt es trocken. Das hat mir Großvater beigebracht.
 stimme|3|weather|cloud|Grau, aber trocken. {johann} schimpft, ich nenne das Mahlwetter.
 stimme|3|weather|cloud|Wolken ohne Regen. Die Luft riecht trocken, das kenne ich vom Bach.
+stimme|3|weather|cloud|Wolken über dem Tal. Der Bach wirkt dunkler, aber er läuft wie immer.
+stimme|3|weather|cloud|Ein grauer Tag, und das Rad dreht gleichmäßig. Mehr will ein Müller nicht.
 stimme|3|weather|mist|Im Nebel höre ich das Mühlrad, bevor ich es sehe. So mag ich den Morgen.
 stimme|3|weather|mist|Nebel am Bach. Vor Mittag hebt er sich nicht, das sagt mir das Wasser.
 stimme|3|weather|mist|Bei Nebel wird das Mehl klamm. Dann mahle ich lieber etwas später.
+stimme|3|weather|mist|Nebel liegt im Mühlgraben. {johann} findet den Weg nur, weil das Rad klappert.
+stimme|3|weather|mist|Bei Nebel sitzt ein Reiher am Wehr. Er wartet, ich mahle.
 stimme|3|weather|rain|Regen füllt den Bach. Das Mühlrad läuft heute schneller.
 stimme|3|weather|rain|Bei Regen bleiben die Körbe drinnen, aber der Bach freut sich.
 stimme|3|weather|rain|Regen auf dem Mühldach klingt wie Korn im Trichter. Ich mag das.
+stimme|3|weather|rain|Bei Regen steigt der Bach. Ich schaue zweimal am Tag nach dem Wehr.
+stimme|3|weather|rain|Regen. {johann} sagt, der Bach mahlt heute für uns beide, und legt die Füße hoch.
 stimme|3|weather|snow|Bleibt der Schnee, steht das Rad bald still. Dann schnitze ich Löffel.
 stimme|3|weather|snow|Der Schnee liegt auf dem Mühlrad wie Mehl, nur kälter.
 stimme|3|weather|snow|Bei Schnee mahle ich erst mittags, wenn das Wasser offen ist.
+stimme|3|weather|snow|Schnee am Bach. Ich schlage das Eis vom Rad, bevor es sich festbeißt.
+stimme|3|weather|snow|Bei Schnee sehe ich, wer schon an der Mühle war. Meist nur der Fuchs.
 stimme|3|season|any|Im {zeit} freue ich mich nach dem Mahlen immer auf {ware}.
 stimme|3|season|any|Im {zeit} packt {johann} am liebsten Körbe mit {ware}.
 stimme|3|season|any|Im {zeit} wünschen sich die Gäste der Mühle vor allem {ware}.
+stimme|3|season|any|Im {zeit} tauscht {johann} Mehl am liebsten gegen {ware}.
+stimme|3|season|any|Im {zeit} steht bei uns in der Mühle auf dem Tisch vor allem {ware}.
 stimme|3|farm|ripe1|Bei dir ist ein Beet erntereif. Ernte es, bevor das Wetter umschlägt.
 stimme|3|farm|ripe1|Ein Beet bei dir ist reif. Großvater sagte immer: Reifes wartet nicht.
+stimme|3|farm|ripe1|Ein Beet bei dir ist reif. {johann} hat einen leeren Korb, nur so als Hinweis.
+stimme|3|farm|ripe1|Ein reifes Beet bei dir. Am Bach reift nichts so pünktlich wie bei dir.
 stimme|3|farm|ripe|Bei dir sind {n} Beete erntereif. {johann} fragt schon, ob er Körbe bringen soll.
 stimme|3|farm|ripe|{n} Beete reif! Großvater hätte gesagt: Jetzt nicht reden, jetzt ernten.
+stimme|3|farm|ripe|{n} Beete reif bei dir. Da braucht es mehr Körbe, als {johann} flechten kann.
+stimme|3|farm|ripe|Bei dir sind {n} Beete erntereif. Fang früh an, solange es kühl ist.
 stimme|3|farm|growing1|Auf deinem Hof steht ein Beet in Kultur. Klein anfangen ist gut, sagte Großvater.
 stimme|3|farm|growing1|Ein Beet in Kultur. Gieß es lieber am Morgen, dann verdunstet weniger.
+stimme|3|farm|growing1|Ein Beet in Kultur bei dir. Vom Mühlsteg aus sehe ich, wie es grüner wird.
+stimme|3|farm|growing1|Auf deinem Hof wächst ein Beet. Großvater hätte gesagt: Erst eins, dann viele.
 stimme|3|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. Das gibt bald viele Körbe.
 stimme|3|farm|growing|{n} Beete in Kultur. Da hast du mehr zu tun als ich mit dem Mühlrad.
+stimme|3|farm|growing|{n} Beete in Kultur bei dir. Wie ein voller Trichter, es kommt alles nach und nach.
+stimme|3|farm|growing|Bei dir wachsen {n} Beete. {johann} fragt, ob du überhaupt noch zum Schlafen kommst.
 stimme|3|patron|today|Danke für den Einkauf heute. {johann} packt die Körbe schon damit.
 stimme|3|patron|today|Deine Ware von heute liegt schon in den Körben für die Gäste. Danke dir.
+stimme|3|patron|today|Danke für heute. Deine Ware kommt in den Korb ganz oben, damit nichts drückt.
+stimme|3|patron|today|Deine Ware von heute hat {johann} schon probiert. Er sagt, für die Gäste reicht es noch.
 stimme|3|patron|yesterday|Danke für gestern. Die Gäste der Mühle haben nach deinem Hof gefragt.
 stimme|3|patron|yesterday|Deine Ware von gestern war schnell weg. {johann} hat zweimal nachgezählt.
+stimme|3|patron|yesterday|Danke für gestern. {johann} hat beim Auspacken gepfiffen, das tut er selten.
+stimme|3|patron|yesterday|Deine Ware von gestern war heute früh noch frisch. So etwas bekomme ich sonst nirgends.
 stimme|3|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Verlässlich wie das Mühlrad.
 stimme|3|patron|days|{n} Einkaufstage bei dir. {johann} hat jeden davon in sein Buch geschrieben.
+stimme|3|patron|days|An {n} Tagen habe ich schon bei dir gekauft. Großvater hätte dir die Hand gegeben.
+stimme|3|patron|days|{n} Tage Einkauf bei dir. Die Gäste der Mühle fragen inzwischen nach deinem Namen.
 stimme|3|show|today|Heute ist {schau}. Nach dem Mahlen will ich nichts davon verpassen.
 stimme|3|show|today|Heute ist {schau}. {johann} hat die gute Jacke an. Hast du etwas eingereicht?
 stimme|3|show|tomorrow|Morgen ist {schau}. Ich habe extra Mehl für das Brot danach gemahlen.
 stimme|3|show|tomorrow|Morgen ist {schau}. {johann} wettet, dass die Jury streng ist.
 stimme|3|show|soon|In {n} Tagen ist {schau}. Ich drücke dir die Daumen, ob du mitmachst oder nicht.
 stimme|3|show|soon|Noch {n} Tage bis zur {schau}. {johann} zählt sie jeden Morgen laut mit.
+stimme|3|neighbour|work|Heute mahle ich Dinkel für {ida}s Kuchen. Der Stein brummt dabei ganz tief.
+stimme|3|neighbour|work|{johann} prüft heute die Sackwaage. Er sagt, sie lügt. Ich sage, er hat zu viel gegessen.
+stimme|3|neighbour|work|Heute geht Roggen durch den Stein. Daraus backt {hanna} das dunkle Brot für den Stammtisch.
+stimme|3|neighbour|work|Heute schärfe ich die Rillen im Mahlstein. Das macht Lärm, aber danach mahlt er feiner.
+stimme|3|neighbour|work|Am Wehr hat sich Treibholz gesammelt. Das hole ich heute heraus, sonst läuft das Rad unrund.
+stimme|3|neighbour|winter|Im Winter schnitze ich Löffel aus Birnenholz. {hanna} hat schon zwölf und will noch mehr.
+stimme|3|neighbour|winter|Solange das Rad stillsteht, zählt {johann} die Mehlsäcke im Lager. Zweimal, weil er sich verzählt.
+stimme|3|neighbour|winter|Im Winter öle ich jedes Zahnrad. Großvater sagte: Wer im Winter pflegt, mahlt im Frühling.
+stimme|3|neighbour|rest|Die Mühle ruht, also flicke ich heute Säcke. Ganz still sitzen kann ich nicht.
+stimme|3|neighbour|rest|Heute habe ich frei. {johann} passt auf die Mühle auf, und ich passe auf {johann} auf.
+stimme|3|neighbour|rest|An freien Tagen gehe ich am Bach entlang und schaue, wo das Wasser neue Wege sucht.
 stimme|4|birthday|today|Heute habe ich Geburtstag. Ausnahmsweise backe ich nur für mich.
 stimme|4|birthday|today|Heute habe ich Geburtstag. Meine Gäste singen schon den ganzen Morgen.
 stimme|4|feast|today|Schön, dass du zum {fest} gekommen bist! Probier ein Stück von meinem Festkuchen.
@@ -127,41 +206,78 @@ stimme|4|feast|today|Zum {fest} backe ich immer zu viel. Nimm dir ruhig zwei St�
 stimme|4|weather|sun|Bei Sonne schmilzt mir die Butter schneller, als ich backen kann.
 stimme|4|weather|sun|Die Sonne scheint bis auf die Kuchentheke. So mag ich mein Café am liebsten.
 stimme|4|weather|sun|Bei Sonne wollen alle Kaffee mit Sirup. Dann ist meine Flasche schnell leer.
+stimme|4|weather|sun|Bei Sonne glänzen die Torten auf der Theke wie im Schaufenster.
+stimme|4|weather|sun|Sonnenschein! Da trinken die Gäste in kleinen Schlucken und bleiben.
 stimme|4|weather|cloud|Grauer Himmel. Da hilft nur ein Stück Kuchen, sage ich meinen Gästen.
 stimme|4|weather|cloud|Bei Wolken stelle ich Kerzen auf die Tische. Das macht es gemütlich.
 stimme|4|weather|cloud|Kein Regen, nur grau. {leon} kommt an solchen Tagen gern auf einen Kaffee.
+stimme|4|weather|cloud|Bewölkt. Ein guter Tag für Marmorkuchen, hell und dunkel wie der Himmel.
+stimme|4|weather|cloud|Bei Wolken lesen die Gäste länger Zeitung. Ich schenke dann einfach nach.
 stimme|4|weather|mist|Bei Nebel riecht man das Café schon von Weitem. Das ist meine beste Werbung.
 stimme|4|weather|mist|Bei Nebel wollen alle heißen Kakao. Dann koche ich drei Kannen auf einmal.
 stimme|4|weather|mist|Der Nebel beschlägt die Fenster. Ich male dann Herzen ins Glas.
+stimme|4|weather|mist|Im Nebel klingt die Türglocke lauter. Jeder Gast kommt wie aus dem Nichts.
+stimme|4|weather|mist|Bei Nebel backe ich Hefeschnecken. Der warme Teig vertreibt das Grau.
 stimme|4|weather|rain|Bei Regen ist mein Café voll. Alle wollen Kakao.
 stimme|4|weather|rain|Bei Regen bleibt die Terrasse leer, und drinnen wird es eng.
 stimme|4|weather|rain|Bei Regen backe ich Apfelkuchen. Der duftet dann durch das ganze Dorf.
+stimme|4|weather|rain|Regen am Fenster. Ich lege Tücher an die Tür, sonst tropft der ganze Boden.
+stimme|4|weather|rain|Bei Regen kommen {hanna}s Stammgäste zu mir. Wegen des Kuchens, sagen sie.
 stimme|4|weather|snow|Schnee! Jetzt backe ich Zimtschnecken, bis das ganze Café nach Winter duftet.
 stimme|4|weather|snow|Bei Schnee bleiben die Gäste lange sitzen. Niemand will hinaus in die Kälte.
 stimme|4|weather|snow|Der Schnee liegt auf dem Fensterbrett wie Puderzucker auf dem Kuchen.
+stimme|4|weather|snow|Schnee! Die Kinder drücken die Nasen an mein Fenster und zählen die Törtchen.
+stimme|4|weather|snow|Bei Schnee steht warme Milch auf dem Ofen. Wer friert, bekommt eine Tasse.
 stimme|4|season|any|Im {zeit} backe ich am liebsten mit {ware}.
 stimme|4|season|any|Im {zeit} fragen meine Gäste nach Kuchen mit {ware}.
 stimme|4|season|any|Im {zeit} duftet mein Café am schönsten nach {ware}.
+stimme|4|season|any|Im {zeit} wünschen sich die Kinder in meinem Café Törtchen mit {ware}.
+stimme|4|season|any|Im {zeit} probiere ich jede Woche ein neues Rezept mit {ware}.
 stimme|4|farm|ripe1|Bei dir ist ein Beet erntereif. Vielleicht wird daraus mein nächster Kuchen.
 stimme|4|farm|ripe1|Ein Beet bei dir ist reif. Ich fette schon mal die Kuchenform ein.
+stimme|4|farm|ripe1|Ein Beet bei dir ist reif. Ich rate einfach mal: Wird es süß oder sauer?
+stimme|4|farm|ripe1|Bei dir ist ein Beet erntereif. Meine Kuchenteller warten schon.
 stimme|4|farm|ripe|Bei dir sind {n} Beete erntereif. Das sieht man bis zu meinem Café.
 stimme|4|farm|ripe|{n} Beete reif auf einmal. Wie sonntags im Café, alles kommt zugleich.
+stimme|4|farm|ripe|{n} Beete sind bei dir reif. Dann backe ich wohl bald die doppelte Menge.
+stimme|4|farm|ripe|Bei dir warten {n} Beete auf die Ernte. Das wird ein Fest für meine Theke.
 stimme|4|farm|growing1|Auf deinem Hof wächst ein Beet. Ich schaue jeden Tag, wie weit es ist.
 stimme|4|farm|growing1|Ein Beet in Kultur. Wie mein erster Kuchen: klein, aber mit Liebe gemacht.
+stimme|4|farm|growing1|Ein Beet wächst bei dir. Ich drücke ihm die Daumen wie einem Teig im Ofen.
+stimme|4|farm|growing1|Auf deinem Hof steht ein Beet in Kultur. Klein, aber so hat mein Café auch angefangen.
 stimme|4|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. So bunt hätte ich es gern auf meinen Tischen.
 stimme|4|farm|growing|{n} Beete in Kultur bei dir. Sind auch Beeren dabei? Für den Sonntag?
+stimme|4|farm|growing|{n} Beete in Kultur. Ich stelle mir schon vor, was daraus auf meine Teller kommt.
+stimme|4|farm|growing|Bei dir wachsen {n} Beete. Wenn sie blühen, gehen meine Gäste extra zum Schauen hin.
 stimme|4|patron|today|Danke für den Einkauf heute. Ich backe gleich etwas Schönes daraus.
 stimme|4|patron|today|Deine Ware von heute liegt schon auf der Kuchentheke. Danke dir.
+stimme|4|patron|today|Danke für heute. Ich habe schon eine Idee, welcher Kuchen daraus wird.
+stimme|4|patron|today|Deine Ware von heute duftet in der ganzen Backstube. Danke!
 stimme|4|patron|yesterday|Danke für gestern. Meine Gäste haben jeden Krümel aufgegessen.
 stimme|4|patron|yesterday|Deine Ware von gestern war ein Gedicht. Ich habe nach Gefühl gebacken, wie immer.
+stimme|4|patron|yesterday|Danke für gestern. Der Kuchen daraus war schon zum Mittag ausverkauft.
+stimme|4|patron|yesterday|Eine Kundin hat wegen deiner Ware von gestern nach dem Rezept gefragt. Ich verrate es nicht.
 stimme|4|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Mein Café schmeckt nach deinem Hof.
 stimme|4|patron|days|{n} Einkaufstage bei dir. Ich habe nicht mitgezählt, aber mein Kassenbuch schon.
+stimme|4|patron|days|Schon an {n} Tagen kaufe ich bei dir. Meine Kuchen wissen, woher sie kommen.
+stimme|4|patron|days|{n} Tage Einkauf bei dir, und noch kein schlechter dabei. Das sage ich nicht oft.
 stimme|4|show|today|Heute ist {schau}. Ich habe Kuchen für die Jury gebacken. Bestechung ist das nicht!
 stimme|4|show|today|Heute ist {schau}. Ich schaue in jeder Pause vorbei. Hast du etwas eingereicht?
 stimme|4|show|tomorrow|Morgen ist {schau}. Ich backe heute Nacht noch für alle Zuschauer.
 stimme|4|show|tomorrow|Morgen ist {schau}. {leon} leiht mir wieder Stühle für die Gäste.
 stimme|4|show|soon|In {n} Tagen ist {schau}. Ich überlege schon, welchen Kuchen ich mitbringe.
 stimme|4|show|soon|Noch {n} Tage bis zur {schau}. Zeigst du etwas Süßes? Beeren vielleicht?
+stimme|4|neighbour|work|Heute gibt es Streuselkuchen. Die Streusel nasche ich immer zuerst, das weiß jeder.
+stimme|4|neighbour|work|Heute probiere ich einen Kuchen mit Honig statt Zucker. Gelingt er, kommt er auf die Karte.
+stimme|4|neighbour|work|Heute backe ich Hefezopf. Der Teig braucht Ruhe, ich nicht, also putze ich die Theke.
+stimme|4|neighbour|work|{hanna} hat zwei Bleche Kuchen für ihren Stammtisch bestellt. Die backe ich heute zuerst.
+stimme|4|neighbour|work|Heute mahle ich den Kaffee von Hand. {jonas} sagt, ich mache ihm Konkurrenz.
+stimme|4|neighbour|winter|Im Winter backe ich jeden Tag Lebkuchen. Die Gäste nehmen ihn für zu Hause mit.
+stimme|4|neighbour|winter|Im Winter rücken drinnen alle zusammen. Dafür koche ich heute einen großen Topf Punsch.
+stimme|4|neighbour|winter|Heute backe ich Stollen für das ganze Dorf. Im Winter riecht mein Café nach Zitronat.
+stimme|4|neighbour|rest|Mein Café hat Ruhetag, und ich backe trotzdem. Nur für mich, das zählt also nicht.
+stimme|4|neighbour|rest|Heute sitze ich selbst einmal bei {hanna} am Tisch und lasse mich bedienen.
+stimme|4|neighbour|rest|Ruhetag. Ich schreibe neue Rezepte auf und streiche alte, die mir nicht mehr schmecken.
 stimme|5|birthday|today|Heute habe ich Geburtstag. Am Stand gibt es für jeden ein Lächeln dazu.
 stimme|5|birthday|today|Heute habe ich Geburtstag. {lotte} hat mir einen Strauß gebunden.
 stimme|5|feast|today|Schön, dass du zum {fest} gekommen bist! Heute zähle ich nur gute Gespräche.
@@ -169,41 +285,78 @@ stimme|5|feast|today|Zum {fest} kommt das ganze Tal. So viele Gesichter sieht ni
 stimme|5|weather|sun|Bei Sonne kommen die Kunden früh. Bis Mittag ist der Stand oft leer gekauft.
 stimme|5|weather|sun|Bei Sonne welken die Blumen bei {lotte} schneller, als sie binden kann.
 stimme|5|weather|sun|Bei Sonne lachen die Kunden mehr. Das Wetter erkenne ich an ihren Gesichtern.
+stimme|5|weather|sun|Sonne auf dem Stand. Ich drehe die Kisten, damit nichts zu warm wird.
+stimme|5|weather|sun|Bei Sonne bleiben die Leute zum Plaudern. Gekauft wird nur langsamer.
 stimme|5|weather|cloud|Grauer Himmel. Die Kunden kaufen schnell und gehen schnell. Das kenne ich.
 stimme|5|weather|cloud|Wolken, aber trocken. Ich lasse die Plane eingerollt und hoffe das Beste.
 stimme|5|weather|cloud|Bei Wolken greifen die Leute zu Gläsern. Eingemachtes tröstet, sage ich.
+stimme|5|weather|cloud|Kein Tropfen, nur grau. Die Gläser glänzen auch ohne Sonne.
+stimme|5|weather|cloud|Wolken am Morgen. Ich schaue nach Westen, ob die Plane hoch muss.
 stimme|5|weather|mist|Im Nebel sehe ich die Kunden erst, wenn sie vor dem Stand stehen.
 stimme|5|weather|mist|Nebel am Markt. Da rufe ich lauter, damit man mich findet.
 stimme|5|weather|mist|Bei Nebel verkaufe ich weniger, aber ich höre mehr Geschichten.
+stimme|5|weather|mist|Nebel am Platz. Mit einer Lampe auf dem Stand finden mich die Leute.
+stimme|5|weather|mist|Bei Nebel tropft die Plane, obwohl es nicht regnet. Typisch Markt.
 stimme|5|weather|rain|Regen. Ich spanne die Plane und zähle die Tropfen statt der Münzen.
 stimme|5|weather|rain|Bei Regen rückt {lotte} mit ihren Blumen unter meine Plane.
 stimme|5|weather|rain|Regen trommelt auf die Plane. Wer jetzt kauft, kauft mit Absicht.
+stimme|5|weather|rain|Bei Regen kaufen alle Kartoffeln. Für Salat ist keiner in Stimmung.
+stimme|5|weather|rain|Regen. Unter der Plane bleibt die Ware trocken, nur meine Mütze nicht.
 stimme|5|weather|snow|Schnee am Markt. Die Gläser halten das aus, nur meine Finger frieren.
 stimme|5|weather|snow|Bei Schnee baue ich später auf. Die Kunden schlafen dann auch länger.
 stimme|5|weather|snow|Schnee auf der Plane. Ich klopfe sie jede Stunde ab, sonst biegt sich die Stange.
+stimme|5|weather|snow|Schnee! Ich fege den Stand frei, bevor die ersten Kunden kommen.
+stimme|5|weather|snow|Bei Schnee steht heißer Tee neben der Kasse. Sonst frieren die Finger.
 stimme|5|season|any|Im {zeit} verkaufe ich am liebsten {ware}.
 stimme|5|season|any|Im {zeit} fragen die Leute am Stand immer nach {ware}.
 stimme|5|season|any|Im {zeit} stelle ich ganz nach vorne: {ware}.
+stimme|5|season|any|Im {zeit} fragt meine älteste Kundin jeden Morgen nach {ware}.
+stimme|5|season|any|Im {zeit} reicht meine größte Kiste kaum für {ware}.
 stimme|5|farm|ripe1|Bei dir ist ein Beet erntereif. Bring es zum Markt, solange es frisch ist.
 stimme|5|farm|ripe1|Ein reifes Beet bei dir. Am Markt würde ich es ganz nach vorne legen.
+stimme|5|farm|ripe1|Ein Beet bei dir ist reif. Frisch geerntet verkauft es sich am besten.
+stimme|5|farm|ripe1|Bei dir wartet ein reifes Beet. Wer pünktlich erntet, hat am Markt die Nase vorn.
 stimme|5|farm|ripe|Bei dir sind {n} Beete erntereif. Da brauchst du einen größeren Stand als ich.
 stimme|5|farm|ripe|{n} Beete reif! Wer so viel erntet, sollte die Preise am Markt kennen.
+stimme|5|farm|ripe|{n} Beete reif! An deiner Stelle würde ich heute früh aufstehen.
+stimme|5|farm|ripe|Bei dir sind {n} Beete erntereif. So eine Ernte sieht man am Markt nicht jeden Tag.
 stimme|5|farm|growing1|Auf deinem Hof steht ein Beet in Kultur. Jeder große Stand hat mit einer Kiste angefangen.
 stimme|5|farm|growing1|Ein Beet in Kultur. Sag mir Bescheid, wenn es reif ist, ich höre mich um.
+stimme|5|farm|growing1|Auf deinem Hof wächst ein Beet. Ich merke mir, was du anbaust, das fragen die Kunden.
+stimme|5|farm|growing1|Ein einzelnes Beet bei dir. Gut gepflegt bringt das mehr als drei vergessene.
 stimme|5|farm|growing|Auf deinem Hof stehen {n} Beete in Kultur. Bald fragt am Markt bestimmt jemand nach dir.
 stimme|5|farm|growing|{n} Beete in Kultur. So viel Ware aus einer Hand sieht man am Markt selten.
+stimme|5|farm|growing|{n} Beete in Kultur. Das ist mehr, als ich in zwanzig Jahren an einem Tag verkauft habe.
+stimme|5|farm|growing|Bei dir wachsen {n} Beete. Am Stand halte ich schon eine Ecke für deine Ware frei.
 stimme|5|patron|today|Danke für den Einkauf heute. Deine Ware steht schon ganz vorne am Stand.
 stimme|5|patron|today|Deine Ware von heute geht weg wie warme Semmeln. Danke dir.
+stimme|5|patron|today|Danke für heute. Deine Ware steht jetzt gleich neben {lotte}s Blumen.
+stimme|5|patron|today|Deine Ware von heute hat die erste Kundin schon gelobt. Danke dir.
 stimme|5|patron|yesterday|Danke für gestern. Bis Mittag war alles verkauft.
 stimme|5|patron|yesterday|Deine Ware von gestern hat mir Kunden gebracht, die ich noch nie gesehen hatte.
+stimme|5|patron|yesterday|Danke für gestern. Zwei Kunden haben sich um die letzte Kiste gestritten.
+stimme|5|patron|yesterday|Deine Ware von gestern hat sich herumgesprochen. Heute kamen Leute nur deswegen.
 stimme|5|patron|days|Ich kaufe gern bei dir ein, schon an {n} Tagen. Auf dich ist Verlass.
 stimme|5|patron|days|{n} Einkaufstage bei dir. Das merken sich auch meine Kunden.
+stimme|5|patron|days|An {n} Tagen schon kaufe ich bei dir. So verlässliche Höfe hatte ich in zwanzig Jahren wenige.
+stimme|5|patron|days|Schon {n} Einkaufstage bei dir. Meine Kunden fragen inzwischen gezielt nach deinem Hof.
 stimme|5|show|today|Heute ist {schau}. Ich stehe in der ersten Reihe, wie jedes Jahr.
 stimme|5|show|today|Heute ist {schau}. Mitmachen zählt mehr als gewinnen. Hast du etwas eingereicht?
 stimme|5|show|tomorrow|Morgen ist {schau}. Ich gehe heute früh schlafen, damit ich vorne stehe.
 stimme|5|show|tomorrow|Morgen ist {schau}. Am Markt reden alle nur noch von der Jury.
 stimme|5|show|soon|In {n} Tagen ist {schau}. Am Markt fragen die Leute schon, wer mitmacht.
 stimme|5|show|soon|Noch {n} Tage bis zur {schau}. Meinen Platz in der ersten Reihe habe ich schon im Blick.
+stimme|5|neighbour|work|Heute habe ich neue Körbe aus Weide am Stand. Der erste geht an {lotte}, für ihre Blumen.
+stimme|5|neighbour|work|Heute stelle ich die Kisten neu auf. Wer nach links schaut, kauft mehr, sagt meine Erfahrung.
+stimme|5|neighbour|work|{lotte} bindet heute Kränze neben meinem Stand. Die Kunden bleiben dann zweimal stehen.
+stimme|5|neighbour|work|Die Waage hat eine Macke, also rechne ich heute im Kopf. Bisher hat sich keiner beschwert.
+stimme|5|neighbour|work|Meine älteste Kundin kommt heute. Sie kauft wenig und erzählt viel, so mag ich das.
+stimme|5|neighbour|winter|Im Winter stelle ich einen Kohlenkorb neben den Stand. Die Kunden bleiben dann länger.
+stimme|5|neighbour|winter|Im Winter baue ich später auf und früher ab. Dafür gibt es bei mir heißen Apfelsaft.
+stimme|5|neighbour|winter|Im Winter verkaufe ich Nüsse und Gläser. {lotte} bindet Zweige statt Blumen.
+stimme|5|neighbour|rest|Ruhetag. Heute flicke ich die Plane über meinem Stand. Das Loch sitzt genau über den Äpfeln.
+stimme|5|neighbour|rest|Heute bleibt der Stand zu. Ich schreibe auf, was in zwanzig Jahren am besten lief.
+stimme|5|neighbour|rest|An freien Tagen schlafe ich bis nach Sonnenaufgang. Das ist mein ganzer Luxus.
 # kapitel|Haushalt|Kapitel 1 bis 20|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
 # Jede Person erzählt vier aufeinander aufbauende Geschichten in 20 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
 # Guter Nachbarschaft und so weiter, 9 bis 20 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor

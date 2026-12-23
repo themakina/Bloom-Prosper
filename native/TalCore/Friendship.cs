@@ -59,9 +59,11 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
 {  // ↳ Beginn von FriendCards
     public static readonly string[] Tips=["wunsch","wetter","haustuer","markt"];  // ↳ Erlaubte Arten des Tipps ab Stufe 2
     // Anlässe der eigenen Stimme beim Plaudern (BP-058.15): Kennung der Gesprächszeile, Fall und die Platzhalter, die jeder Satz nennt.
+    // Die drei Anlässe zum eigenen Tag (BP-058.18) stehen am Ende, so beginnt die Reihe der übrigen Anlässe wie bisher.
     public static readonly (string Key,string[] Holes)[] Voices=[("birthday|today",[]),("feast|today",["{fest}"]),("weather|sun",[]),("weather|cloud",[]),("weather|mist",[]),("weather|rain",[]),("weather|snow",[]),  // ↳ Geburtstag, Fest und Wetter von heute
         ("season|any",["{zeit}","{ware}"]),("farm|ripe1",[]),("farm|ripe",["{n}"]),("farm|growing1",[]),("farm|growing",["{n}"]),  // ↳ Jahreszeit mit Ware und der Blick auf den Hof
-        ("patron|today",[]),("patron|yesterday",[]),("patron|days",["{n}"]),("show|today",["{schau}"]),("show|tomorrow",["{schau}"]),("show|soon",["{schau}","{n}"])];  // ↳ Einkauf und Dorfschau
+        ("patron|today",[]),("patron|yesterday",[]),("patron|days",["{n}"]),("show|today",["{schau}"]),("show|tomorrow",["{schau}"]),("show|soon",["{schau}","{n}"]),  // ↳ Einkauf und Dorfschau
+        ("neighbour|work",[]),("neighbour|winter",[]),("neighbour|rest",[])];  // ↳ Der eigene Tag: Arbeit, Arbeit im Winter und Ruhetag
     public static int VoiceIndex(string key)=>Array.FindIndex(Voices,v=>v.Key==key);  // ↳ Stelle des Anlasses in der Liste, −1 für einen unbekannten
     // Ansage für morgen hinter dem Wettersatz. Sie ist für alle Personen gleich, nur der Satz zum heutigen Wetter ist eigen.
     public static readonly IReadOnlyDictionary<string,string> Tomorrow=new Dictionary<string,string>{["rain"]="Morgen soll es regnen.",["snow"]="Morgen soll es schneien.",  // ↳ Regen oder Schnee
@@ -298,10 +300,12 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     }  // ↳ Ende von NativeChat
     // Eigener Satz der Person zu einem Anlass (BP-058.15). Die Sätze eines Anlasses kommen Tag für Tag der Reihe nach, wo die
     // Reihe beginnt, legt der Spielstand je Person und Anlass fest. So klingt jede Person anders und dasselbe Wetter morgen neu.
-    internal string Voice(int id,string key,int n=0,string show="",string ware="",string fest=""){  // ↳ Satz mit den Angaben von heute
+    // Wer nur an jedem zweiten Tag einen Satz sagt, wie beim eigenen Tag, zählt die Reihe mit turn statt mit dem Tag.
+    internal string Voice(int id,string key,int n=0,string show="",string ware="",string fest="",int turn=-1){  // ↳ Satz mit den Angaben von heute
         var said=FriendCards.Card(id).Voice[key];  // ↳ Sätze der Person zu diesem Anlass
         int start=(int)(Mix(S.Seed,unchecked(id*97+FriendCards.VoiceIndex(key)))%(uint)said.Count);  // ↳ Anfang der Reihe je Spielstand, Person und Anlass
-        return TaleText(FriendCards.Fill(said[(start+F.Day)%said.Count],n,show,Content.Seasons[F.Season],ware,fest));  // ↳ Satz von heute mit Zahl, Schau, Jahreszeit, Ware, Fest und Namen
+        int step=turn<0?F.Day:turn;  // ↳ Ohne turn rückt die Reihe jeden Tag weiter, sonst bei jedem neuen turn
+        return TaleText(FriendCards.Fill(said[(start+step)%said.Count],n,show,Content.Seasons[F.Season],ware,fest));  // ↳ Satz von heute mit Zahl, Schau, Jahreszeit, Ware, Fest und Namen
     }  // ↳ Ende von Voice
     string WeatherTalk(int id){  // ↳ Wetter heute in eigenen Worten und Ansage für morgen
         string today=Voice(id,"weather|"+(F.Weather is "rain" or "snow" or "mist" or "cloud"?F.Weather:"sun"));  // ↳ Satz zum heutigen Wetter, Unbekanntes zählt wie bisher als Sonne

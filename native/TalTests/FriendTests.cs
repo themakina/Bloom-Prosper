@@ -375,6 +375,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         // Eigene Stimme beim Plaudern (BP-058.15): Geburtstag, Fest, Wetter, Jahreszeit, Blick auf den Hof, Einkauf und Dorfschau sagt
         // jede Person mit eigenen Sätzen aus Freundschaft.psv. Kein Satz gehört zwei Personen, je Anlass stehen mindestens zwei, und sie
         // wechseln Tag für Tag der Reihe nach. Bis zum 23.12. sagten alle vier dieselben Sätze, und ein Beet hieß „1 Beete in Kultur“.
+        // Die Sätze zum eigenen Tag (neighbour) zählen hier mit, ihren Wechsel mit dem Tagesplan prüft DayRoutineTests.
         int voices=0;  // ↳ Zahl der eigenen Sätze aller Personen.
         foreach(var c in FriendCards.All.Values){  // ↳ Je Person.
             Check(FriendCards.Voices.All(v=>c.Voice[v.Key].Count>=2),$"Mindestens zwei eigene Sätze je Anlass bei {c.Id}");  // ↳ Abwechslung in jedem Fall.
@@ -387,15 +388,15 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         var talk=Valley.Create(263);  // ↳ Hof ohne Dorfleben, die eigene Stimme gilt auf jedem Hof.
         string Said(int id,string key)=>talk.ChatLines(id).SingleOrDefault(l=>l.Id==key)?.Text??"";  // ↳ Die heutige Zeile eines Themas.
         HashSet<string> Own(int id,string key)=>FriendCards.Card(id).Voice[key].Select(talk.TaleText).ToHashSet();  // ↳ Eigene Sätze mit den Namen im Spielstand.
-        List<string> heard=[];  // ↳ Regensätze der Mühle an drei Tagen.
-        for(int day=0;day<3;day++){  // ↳ Drei Regentage ohne Wechsel.
+        List<string> heard=[];int rains=Own(3,"weather|rain").Count;  // ↳ Regensätze der Mühle, ein Tag je Satz.
+        for(int day=0;day<rains;day++){  // ↳ So viele Regentage ohne Wechsel, wie die Mühle Regensätze hat.
             if(day>0)Sleep(talk);  // ↳ Nächster Tag.
             talk.F.Weather=talk.F.Forecast="rain";  // ↳ Heute und morgen Regen.
             var rain=Enumerable.Range(2,4).Select(id=>Said(id,"weather")).ToArray();  // ↳ Wetterzeile aller vier Personen.
             Check(rain.Distinct().Count()==4&&Enumerable.Range(2,4).All(id=>Own(id,"weather|rain").Contains(rain[id-2])),$"Regen in eigenen Worten an Tag {talk.F.Day}");  // ↳ Vier verschiedene eigene Sätze.
             heard.Add(rain[1]);  // ↳ Satz der Mühle.
         }  // ↳ Ende der Regentage
-        Check(heard.Count==3&&heard.ToHashSet().SetEquals(Own(3,"weather|rain")),"Sätze wechseln Tag für Tag der Reihe nach");  // ↳ In drei Tagen jeder der drei Regensätze einmal.
+        Check(heard.Count==rains&&heard.ToHashSet().SetEquals(Own(3,"weather|rain")),"Sätze wechseln Tag für Tag der Reihe nach");  // ↳ Jeder Regensatz genau einmal.
         talk.F.Forecast="sun";  // ↳ Morgen Sonne.
         Check(Said(3,"weather")==heard[^1]+" "+FriendCards.Tomorrow["sun"],"Ansage für morgen hinter dem eigenen Satz");  // ↳ Die Ansage ist für alle gleich.
         for(int i=0;i<60&&talk.NextShow-talk.F.Day!=2;i++)Sleep(talk);  // ↳ Zwei Tage vor der nächsten Dorfschau.
