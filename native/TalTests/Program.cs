@@ -143,6 +143,7 @@ if(args.Contains("--weltmarkt")){WorldMarketTests.Run();return;}  // ↳ Prüft 
 if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur die Nachbarhöfe am Markt der Börse: Kernregel, eigene Kasse, Lieferungen, Preisgrenze und Schalter (BP-086.02).
 if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Prüft nur die Betriebsbücher der Nachbarhöfe: Bilanz, Kosten, Kredit, Wachstum, Aufgabe, Nachfolge, Reaktion, Ernteausfall und Anteile (BP-086.03).
 if(args.Contains("--hoftor")){RivalHomeTests.Run();return;}  // ↳ Prüft nur das Hoftor der Nachbarhöfe: Zug und Bindung samt Erinnerungen, Buchungen, Kundenwechsel, Mahlzeiten, Hofbuch und Ladeprüfung (BP-086.03, BP-083.05).
+if(args.Contains("--jahresvergleich")){YearRaceTests.Run();return;}  // ↳ Prüft nur den Jahresvergleich der Höfe im Talboten: Jahresstände, Rangfolge, Anteile, Medaillen, Zeile, Meldung und Ladeprüfung (BP-086.04).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
 if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft nur den eigenen Tagesablauf der Dorfbewohner (BP-058.18).
 if(args.Contains("--dorfgeschichten")){TaleTests.Run();return;}  // ↳ Prüft nur die Geschichten der Dorfbewohner mit Kapiteln und Bitten (BP-058.19).
@@ -221,6 +222,7 @@ WorldMarketTests.Run();  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börs
 RivalTests.Run();  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börse, deren Lauf sie voraussetzen.
 RivalFirmTests.Run();  // ↳ Prüft die Betriebsbücher der Nachbarhöfe direkt nach ihrer Kernregel am Markt (BP-086.03).
 RivalHomeTests.Run();  // ↳ Prüft das Hoftor der Nachbarhöfe direkt nach ihren Betriebsbüchern (BP-086.03).
+YearRaceTests.Run();  // ↳ Prüft den Jahresvergleich der Höfe nach Betriebsbuch und Hoftor (BP-086.04).
 FriendTests.Run();  // ↳ Prüft Freundschaften, Gespräche und Geschenke im Dorf (BP-058).
 TaleTests.Run();  // ↳ Prüft die Geschichten der Dorfbewohner, die beim Plaudern erzählt werden (BP-058.19).
 MemoryTests.Run();  // ↳ Prüft das Gedächtnis der Menschen im Tal mit Gewicht und Verfall (BP-083.05).

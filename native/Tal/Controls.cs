@@ -44,6 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         seedArea=0;  // ↳ Ein Menüwechsel löst nur die Auswahl der Oberfläche, der gemerkte Saatplan bleibt im Gartenbuch.
         atlasDraft=false;  // ↳ Verhindert die Übernahme eines früheren Einkaufsentwurfs nach Fenster- oder Hofwechseln.
         marketWorld=false;  // ↳ Die Börse öffnet nach einem Fensterwechsel wieder mit ihren Kursen, nicht mit dem Weltmarkt.
+        paperRace=false;paperYear=0;ShownRace=null;ShownRaceNote="";  // ↳ Der Talbote öffnet nach einem Fensterwechsel wieder mit der Tagesausgabe, nicht mit dem Jahresvergleich (BP-086.04).
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.
         flowers=null;
         cookingList.Clear();showCookingList=false;showFilling=false;restPage=0;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche und bei den Rezepten.

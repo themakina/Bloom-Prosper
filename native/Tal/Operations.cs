@@ -323,13 +323,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // statt in den nächsten Verweis zu laufen. Das Fenster wächst dann und rückt über der Werkzeugleiste zusammen (BP-105.06).
     readonly List<(string Line,int Rows)> paperLines=[];  // ↳ Wird in jedem Bild neu gefüllt, ohne neue Liste.
     void Paper(){  // ↳ Zeichnet den Talboten mit Ausgabe, Hofrat und Wegen.
+        if(paperRace){YearPaper();return;}  // ↳ Seite „Höfe im Jahresvergleich“ im selben Fenster (BP-086.04).
+        ShownRace=null;ShownRaceNote="";  // ↳ Die Tagesausgabe zeigt keinen Vergleich.
         string market=V.MarketLine();  // ↳ Börsenzeile, leer ohne laufende Börse (BP-066.11).
         var village=V.VillageHeadline();  // ↳ Termin im Dorf als Kopf und Ort (BP-088.01), dazu ein bekannter Geburtstag (BP-058.17), leer ohne beides.
         bool birthday=village.Panel=="friends",project=village.Panel=="projekt";  // ↳ Ohne Termin führt die Zeile zur Person mit Geburtstag, ohne beides zum Dorfprojekt (BP-088.05).
         string villageLine=village.Head!=""?$"{village.Head} {village.Detail}":"";  // ↳ Die Zeile zum Dorfleben, wie die Ausgabe sie nennt.
+        var race=V.YearHeadline();string raceLine=V.YearLine();  // ↳ Jahresvergleich in der ersten Woche eines neuen Jahres (BP-086.04), leer an allen anderen Tagen.
         paperLines.Clear();int end=231;  // ↳ Zeilen und Ende der Ausgabe.
         foreach(var line in V.Edition()){  // ↳ Misst jede Meldung vor dem Zeichnen.
-            bool link=market!=""&&line==market||villageLine!=""&&line==villageLine;  // ↳ Verweis mit einer Zeile darunter.
+            bool link=market!=""&&line==market||villageLine!=""&&line==villageLine||raceLine!=""&&line==raceLine;  // ↳ Verweis mit einer Zeile darunter.
             int rows=link?2:Math.Max(2,Rows(line,Span,16,true).Count);  // ↳ Mindestens zwei Zeilen wie bisher, lange Meldungen mehr.
             paperLines.Add((line,rows));end+=rows*20+9;  // ↳ Zwanzig Punkte je Zeile und neun Punkte bis zur nächsten Meldung.
         }  // ↳ Ende der Messung
@@ -345,6 +348,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 LinkButton(Left,y-13,LinkFit(V.MarketIndexLine,16),27,V.MarketIndexLine,()=>App.Open("boerse"),size:16,control:"Börse im Tal",advice:"Kurse, Talindex und Marktmeldungen");  // ↳ Talindex mit Änderung zum Vortag, links wie die übrigen Zeilen.
                 T(V.MarketLead,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Anlass in einer Zeile, zu lange Texte werden gekürzt.
             }  // ↳ Ende der Börsenzeile
+            if(raceLine!=""&&line==raceLine){  // ↳ Der Kopf führt zur Seite des Jahresvergleichs, deine Plätze stehen darunter.
+                LinkButton(Left,y-13,LinkFit(race.Head,16),27,race.Head,()=>ShowRace(0),size:16,control:"Talbote Jahresvergleich",advice:"Umsatz, Ergebnis und Marktanteil der vier Höfe");  // ↳ Wie die Börsenzeile links bündig.
+                T(race.Detail,Left,y+21,Span,15,Ink);y+=49;continue;  // ↳ Zwei Zeilen wie die übrigen Verweise.
+            }  // ↳ Ende der Zeile zum Jahresvergleich
             if(villageLine!=""&&line==villageLine){  // ↳ Die Zeile zum Dorfleben führt als Verweis zum Dorfkalender, Ort und Zeit stehen darunter.
                 LinkButton(Left,y-13,LinkFit(village.Head,16),27,village.Head,birthday?()=>OpenFriend(V.BirthdayChild()?.Id??0):project?()=>OpenProject():()=>App.Open("events"),size:16,  // ↳ Kopf der Zeile, links wie die übrigen Zeilen.
                     control:birthday?"Talbote Geburtstag":project?"Talbote Dorfprojekt":"Dorfkalender",  // ↳ Ziel des Verweises für Proben und Gamepad.

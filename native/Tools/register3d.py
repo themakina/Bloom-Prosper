@@ -2450,6 +2450,14 @@ EVIDENCE.update(Fischartenkern="Katalog der fünf Arten mit Schonzeit, Preis, K�
                 "Verteilung genau nach Gewicht, sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, "
                 "fremde und ältere Belege ohne Echo, ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern")  # ↳ Echos samt neuen Fischen und Kuhmilch.
 
+# BP-086.04: Höfe des Tals im Jahresvergleich. Jahresstände, Vergleich, Zeile im Talboten und Seite stammen aus einem Lauf.
+# Die Kernproben der Dorfnachrichten zählen seither die freie Kopfzeile des Jahresvergleichs mit, darum ziehen sie mit.
+LOG.update(Jahresvergleichkern="Jahresvergleich-S30-Linux", Jahresvergleichspiel="Jahresvergleich-S30-Linux", Dorfnachrichtenkern="Jahresvergleich-S30-Linux", Wetterlagekern="Jahresvergleich-S30-Linux")  # ↳ Jahresvergleich und Dorfnachrichten mit seiner Kopfzeile aus einem Lauf.
+PROBE_TYPES.update(Jahresvergleichkern="Kern", Jahresvergleichspiel="Spiel")  # ↳ Trennt Jahresstände und Vergleich im Kern von der Seite im Talboten.
+EVIDENCE.update(Jahresvergleichkern="Gespielter Hof über vier Jahre mit Börse und drei Nachbarhöfen, jeder Jahresstand deines Hofs unabhängig aus den Tagesberichten nachgerechnet, Rangfolge, Anteile, Medaillen und Ansehen, erste Woche mit Zeile im Talboten und einer Meldung, Honig im Umsatz und Bauteile nur im Ergebnis, angehaltene Nachbarhöfe, Börse mitten im Jahr und nach Lieferungen unter Bloom World, ältere Spielstände mit 14 und 28 Tagen je Jahreszeit, Hof ohne Börse und 17 beschädigte Jahresstände im Linux-Kern",
+                Jahresvergleichspiel="Hofsuche ohne vollständiges Jahr mit Erklärung, Zeile im Talboten mit Verweis zur Seite, gezeichnete Werte gleich dem Kern, Breite aller Zeilen mit längsten Namen und größten Beträgen, Reiter zwischen zwei Jahren, Rückwege, Fensterwechsel, Hofsuche nach der ersten Woche, Bedienregeln und Ansehen ohne Wirkung im Linux-Client")  # ↳ Was die beiden Proben belegen.
+EVIDENCE.update(Dorfnachrichtenkern=EVIDENCE["Dorfnachrichtenkern"].removesuffix(" im Linux-Kern")+", Jahresvergleich nur in einer freien Kopfzeile unter Wetterlage und Jahreszeit im Linux-Kern")  # ↳ Ergänzt den Umfang um den Platz des Jahresvergleichs.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
