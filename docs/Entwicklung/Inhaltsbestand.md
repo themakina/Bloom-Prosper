@@ -1,6 +1,6 @@
 # Wie viel Inhalt hat das Spiel?
 
-Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 23.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18), den Anlässen der Anfragen (BP-065.30), den neuen Bewerbungen über die Jahre (BP-025.18), dem Tagesablauf im Dorf (BP-058.18), den Geschichten der Dorfbewohner (BP-058.19), den Urteilen der Jury (BP-094.20) und den Nachrichten aus dem Dorf (BP-087.01). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
+Diese Übersicht zählt, was man beim Spielen in jedem Bereich zu sehen bekommt, und nennt den Zeitpunkt, ab dem sich der Inhalt wiederholt. Die [Masterkataloge](../BloomContent/README.md) zählen Begriffe und Datensätze. Diese Seite zählt Sätze, Termine, Anlässe und Ziele im Spielverlauf. Grundlage ist der Quellstand vom 23.12.2026 mit der Talgeschichte bis Kapitel 20 (BP-094.18), den Anlässen der Anfragen (BP-065.30), den neuen Bewerbungen über die Jahre (BP-025.18), dem Tagesablauf im Dorf (BP-058.18), den Geschichten der Dorfbewohner (BP-058.19), den Urteilen der Jury (BP-094.20), den Nachrichten aus dem Dorf (BP-087.01), der Kapitelfolge nach dem Hof (BP-094.19) und den Tierrassen (BP-051.03). Dieser Stand ist in Entwicklung auf main und nicht in 1.6.0.0. Wer einen Bereich auffüllt, trägt die neuen Zahlen im selben Commit hier ein.
 
 [Kurzfassung](#kurzfassung) · [Bestand je Bereich](#bestand-je-bereich) · [Reihenfolge](#in-welcher-reihenfolge-wird-aufgefüllt) · [Zählweise](#wie-wird-gezählt) · [Zurück zur Dokumentation](../README.md)
 
@@ -18,7 +18,7 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 
 | Bereich | Bestand | Wiederholt sich ab | Quelle |
 |---|---|---|---|
-| Talgeschichte | 20 Kapitel mit 60 Anliegen in drei Abschnitten, ein Kapitel je Jahreszeit | Nach dem fünften Jahr kommt kein neues Kapitel | [Talgeschichte.psv](../../native/TalCore/Talgeschichte.psv) |
+| Talgeschichte | 20 Kapitel mit 60 Anliegen in drei Abschnitten, ein Kapitel je Jahreszeit. Seit BP-094.19 rücken die Kapitel 2 bis 11 in festen Fenstern vor, wenn der Hof ihr Thema schon begonnen hat. Neun davon haben dann eine eigene Fassung des Briefs. Die Briefe der Kapitel 2 bis 12 nennen ein großes, stilles oder dankbares Jahreszeitenfest oder sonst die beste Medaille der letzten Dorfschau | Nach dem fünften Jahr kommt kein neues Kapitel | [Talgeschichte.psv](../../native/TalCore/Talgeschichte.psv) · [Kapitelfolge.psv](../../native/TalCore/Kapitelfolge.psv) |
 | Meisterbrief | Ein Ziel mit sechs Bedingungen nach dem dritten Jahr, Zwischenzeugnisse nach dem ersten und zweiten Jahr | Danach je nach Frist jedes Jahr dieselbe Prüfung | [Mastery.cs](../../native/TalCore/Mastery.cs) |
 | Ehrungen der Hofchronik | 138 Stufen in 39 Reihen, sieben Ränge | Jede Stufe kommt einmal, die letzten erst nach Jahren, etwa nach 2000 Ernten | [Ehrungen.psv](../../native/TalCore/Ehrungen.psv) |
 | Dorfschau | Vier Schauen im Jahr mit denselben sieben Klassen und vier Wertungen. Zu jeder Einreichung ein Befund und ein Urteil der Jury aus 262 Sätzen: 207 Befunde, davon 111 zu einzelnen Waren, und 55 Urteile. Je Ware und Wertung stehen 6 bis 8 Befunde und 3 bis 9 Urteile zur Wahl | Die Klassen ab der zweiten Schau. Bei derselben Ware und Wertung kommt der häufigste Befund bei höchstens 31 % der Einreichungen, das häufigste Urteil bei höchstens 33 % | [VillageShow.cs](../../native/TalCore/VillageShow.cs) · [Jury.psv](../../native/TalCore/Jury.psv) |
@@ -33,7 +33,7 @@ Reich ausgestattet sind Anbau und Waren mit 162 spielbaren Pflanzenarten, 81 Sor
 | Bewerbungen | 26 Personen mit Lebenslauf und 84 Anlässen für Urlaubswünsche. Sechs sind von Anfang an da, 20 kommen bis zum Winter des fünften Jahres. Sechs davon sind nur zu bestimmten Jahreszeiten im Tal, drei ziehen wieder weg | Nach dem fünften Jahr kommt niemand mehr dazu | [Personal.psv](../../native/TalCore/Personal.psv) |
 | Umland | Talwald, Talbach und Talhang mit zehn Wildwaren, zehn Gerichten und elf Orten aus der Geschichte der Region | Funde jedes Jahr gleich nach Jahreszeit. Alle Orte sind nach zwölf Gängen je Ort gefunden | [Outskirts.cs](../../native/TalCore/Outskirts.cs) · [RegionHistory.cs](../../native/TalCore/RegionHistory.cs) |
 | Anbau und Waren | 162 spielbare Pflanzenarten, 81 Sorten, 124 Waren, davon 46 aus der Hofküche | Kein Ablauf, Auswahl nach Jahreszeit | [Masterkataloge](../BloomContent/README.md) |
-| Tiere | Acht spielbare Arten: Haushuhn, Hausziege, Hausschaf, Honigbiene und vier Fischarten. Keine der vier Rassen im Katalog ist spielbar | Kein Ablauf | [Ressourcenregister](../Hofgarten/Ressourcen.tsv) |
+| Tiere | Acht spielbare Arten: Haushuhn, Hausziege, Hausschaf, Honigbiene und vier Fischarten. Seit BP-051.03 sind neun der zehn Rassen im Katalog spielbar: vier Hühnerrassen neben dem Haushuhn, drei Schafrassen und zwei Ziegenrassen. Das Rote Höhenvieh bleibt ohne Rinder auf dem Hof nur im Katalog | Kein Ablauf | [Ressourcenregister](../Hofgarten/Ressourcen.tsv) · [Tierrassen](../BloomContent/rasse.md) |
 | Bauen und Wohnen | 17 spielbare Gebäudetypen, 128 Dekorationen und eines von acht Möbeln | Kein Ablauf | [Masterkataloge](../BloomContent/README.md) |
 
 ## In welcher Reihenfolge wird aufgefüllt?
@@ -44,7 +44,7 @@ Zuerst kommen die dünnsten Bereiche, die der Hof jede Woche erlebt. Neue Inhalt
 2. **Dorfschau** · Erledigt mit BP-094.20: Befund und Urteil der Jury je Ware, Schauklasse und Wertung. Vorgezogen, weil Dorfprojekte (BP-088.05), Nachbarhöfe (BP-086.04) und Feste (BP-088.07) eigene Zeilen für den Talboten vorbereiten.
 3. **Talbote** · Erledigt mit BP-087.01: Nachrichten aus Dorf und Umland je Jahreszeit, Jahr und Wetter in einer freien Zeile. Dorfprojekte, Nachbarhöfe und Feste kommen darin nicht vor, sie bringen eigene Zeilen.
 
-Für Tierrassen, Dorfkalender, Talgeschichte nach dem Hofverlauf, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
+Für Dorfkalender, Nachbarhöfe, Dorfprojekte, Hausbau und Möbel sowie Umland und Karte laufen eigene Pakete. Ihre Zahlen tragen diese Pakete hier nach.
 
 ## Wie wird gezählt?
 
