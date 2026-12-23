@@ -3017,62 +3017,96 @@
           "results": "eaba720b1334b824ecc8c1c5e15504f3e0436371d0e4549e8ebfed9603e0167e"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518",
+      "results": "f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6",
+      "supplement": [
+        "Dachformen-Linux.txt",
+        "Dorfkalender-Linux.txt",
+        "Fensteroptik15-Linux.txt",
+        "Fensteroptik16-Linux.txt",
+        "Mitbewerber-Linux.txt",
+        "Spiellogik19-Linux.txt",
+        "Spiellogik20-Linux.txt",
+        "Warnungen-Linux.txt",
+        "Sammlung33-Linux.txt"
+      ],
+      "parallel": {
+        "Dachformen-Linux.txt": {
+          "platform": "Linux",
+          "code": "d4a81a32123cecbd0d4a0e1eb44a4e4f99cc04c6a7463e9b8b4443530fa8eb7e",
+          "results": "4c809ad2db447263d7030d4bf637cacf50d1c0208f6444f79160cd7342cd993a"
+        },
+        "Dorfkalender-Linux.txt": {
+          "platform": "Linux",
+          "code": "27761d21db5ab4d6adcfb2fae3be8ae5b6d1d3088d42cc3d74e2c755ec9d12f1",
+          "results": "77124640b6df8bb6610f40527a8336732c82faae7e0fdd6e9cf2287ce10a6ac6"
+        },
+        "Fensteroptik15-Linux.txt": {
+          "platform": "Linux",
+          "code": "199216fbe0ade79e3cae5c51a54d773ff33fa9bd95dbbb42f561d7a08c437922",
+          "results": "1a564cad6580fd2a57a41757e3b6cf2f9e92039a3f365e45819186d99ff37028"
+        },
+        "Fensteroptik16-Linux.txt": {
+          "platform": "Linux",
+          "code": "bf2aca3cfa9244b82014f2f6225d8b2640bc3688fcefa29b967264adadd14ebc",
+          "results": "d61e0ab049b9b5866316c65554975c9da52d67437aca7b7ed71715e3f3e6db3e"
+        },
+        "Mitbewerber-Linux.txt": {
+          "platform": "Linux",
+          "code": "725265951ba468b63e8b22dfb01f5e3f625df1f53df0ab1f39a001bb59fc17eb",
+          "results": "9fa719be19cd495719c27e166ce7d4e7c7a13a0bcdcd82ec105f6fcd1d1f20f0"
+        },
+        "Spiellogik19-Linux.txt": {
+          "platform": "Linux",
+          "code": "028d8bd6cc8bc4820f18d0da15022f3fb77fe0cc150d5946eecbfb9b1f90a479",
+          "results": "2bf73c6b53a7168876a8a7c6db882a60c22fee5062ded5a5c85bfd77745d5073"
+        },
+        "Spiellogik20-Linux.txt": {
+          "platform": "Linux",
+          "code": "bf9c17c48b2d2e9af642c710d7f8b493625fb2f6b94c239eaa9fa369e5292816",
+          "results": "1dd3971bac9f372a31c1a25734dd162df0038f50380efa89f4ee14642cbd8f77"
+        },
+        "Warnungen-Linux.txt": {
+          "platform": "Linux",
+          "code": "4175398553a949f3e4f16d94b985e83e06102960b8ad59c55a5534b44ee9b8d6",
+          "results": "7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518",
-  "results": "f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6",
+  "code": "64dece1a0a2fd99b374498c0e92a65e2a36c1dde98a454c1181ab9ff7afae99e",
+  "results": "edea27b7ee93626668505333a7279f138df9226e143b1e42ada72443b9db3cef",
   "supplement": [
-    "Dachformen-Linux.txt",
-    "Dorfkalender-Linux.txt",
-    "Fensteroptik15-Linux.txt",
-    "Fensteroptik16-Linux.txt",
-    "Mitbewerber-Linux.txt",
-    "Spiellogik19-Linux.txt",
-    "Spiellogik20-Linux.txt",
-    "Warnungen-Linux.txt",
-    "Sammlung33-Linux.txt"
+    "Bedienung-Egoverschieben-Linux.txt",
+    "Bedienung-Empfehlung-Linux.txt",
+    "Bedienung-Sperrgrund-Linux.txt",
+    "Dorfprojekte-Geschichten-Linux.txt",
+    "Sammlung34-Linux.txt"
   ],
   "parallel": {
-    "Dachformen-Linux.txt": {
+    "Bedienung-Egoverschieben-Linux.txt": {
       "platform": "Linux",
-      "code": "d4a81a32123cecbd0d4a0e1eb44a4e4f99cc04c6a7463e9b8b4443530fa8eb7e",
-      "results": "4c809ad2db447263d7030d4bf637cacf50d1c0208f6444f79160cd7342cd993a"
+      "code": "c1d9b1d6aa30b052a11a086294489ebd3b224cc58e19a2cc2dd0e5791ae5114c",
+      "results": "f698f205ab0739adb3f25cd3c3a2cbf18373c481596656bcbd70fbe9c8d8b7be"
     },
-    "Dorfkalender-Linux.txt": {
+    "Bedienung-Empfehlung-Linux.txt": {
       "platform": "Linux",
-      "code": "27761d21db5ab4d6adcfb2fae3be8ae5b6d1d3088d42cc3d74e2c755ec9d12f1",
-      "results": "77124640b6df8bb6610f40527a8336732c82faae7e0fdd6e9cf2287ce10a6ac6"
+      "code": "e46a37d09b6c861442be253141dc2b7a50054d3cdb3e274fbfb8fa89bab84b40",
+      "results": "bfbb69e604509ec9f8ff3ded014406baf04243dab663586ec2074d43ae1c5224"
     },
-    "Fensteroptik15-Linux.txt": {
+    "Bedienung-Sperrgrund-Linux.txt": {
       "platform": "Linux",
-      "code": "199216fbe0ade79e3cae5c51a54d773ff33fa9bd95dbbb42f561d7a08c437922",
-      "results": "1a564cad6580fd2a57a41757e3b6cf2f9e92039a3f365e45819186d99ff37028"
+      "code": "af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e",
+      "results": "53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb"
     },
-    "Fensteroptik16-Linux.txt": {
+    "Dorfprojekte-Geschichten-Linux.txt": {
       "platform": "Linux",
-      "code": "bf2aca3cfa9244b82014f2f6225d8b2640bc3688fcefa29b967264adadd14ebc",
-      "results": "d61e0ab049b9b5866316c65554975c9da52d67437aca7b7ed71715e3f3e6db3e"
-    },
-    "Mitbewerber-Linux.txt": {
-      "platform": "Linux",
-      "code": "725265951ba468b63e8b22dfb01f5e3f625df1f53df0ab1f39a001bb59fc17eb",
-      "results": "9fa719be19cd495719c27e166ce7d4e7c7a13a0bcdcd82ec105f6fcd1d1f20f0"
-    },
-    "Spiellogik19-Linux.txt": {
-      "platform": "Linux",
-      "code": "028d8bd6cc8bc4820f18d0da15022f3fb77fe0cc150d5946eecbfb9b1f90a479",
-      "results": "2bf73c6b53a7168876a8a7c6db882a60c22fee5062ded5a5c85bfd77745d5073"
-    },
-    "Spiellogik20-Linux.txt": {
-      "platform": "Linux",
-      "code": "bf9c17c48b2d2e9af642c710d7f8b493625fb2f6b94c239eaa9fa369e5292816",
-      "results": "1dd3971bac9f372a31c1a25734dd162df0038f50380efa89f4ee14642cbd8f77"
-    },
-    "Warnungen-Linux.txt": {
-      "platform": "Linux",
-      "code": "4175398553a949f3e4f16d94b985e83e06102960b8ad59c55a5534b44ee9b8d6",
-      "results": "7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f"
+      "code": "132f28c29a456dbefb518ffde8cf25ee9e3a1bcd619d00dc79da0c18ab68753f",
+      "results": "cf09518399e5d44fb8af44a66cf92f0538c909e343e0eeeef154ca2189af72c9"
     }
   }
 }

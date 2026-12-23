@@ -2529,24 +2529,25 @@ EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortrege
                 "Schneetag mit Karte, Meldung ansehen und Posteingang, zweiter Schneetag mit anderer Einleitung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
 # Bedienung, Paket 26: Die Regelprüfung meldet gesperrte Schaltflächen ohne Grund am Zeiger (BP-105.04, BP-136.01).
-# Die Regel- und Formatproben prüfen das in jedem Bild, die Belegart steht darum auf diesem Lauf.
-LOG.update(Schalterspiel="Bedienung-Sperrgrund-Linux")  # ↳ Regel-, Format- und Musterproben aus dem Lauf mit der neuen Regel.
+# Die Regel- und Formatproben prüfen das in jedem Bild, die Belegart steht darum auf dem Sammellauf 34.
+LOG.update(Schalterspiel="Sammlung34-Linux")  # ↳ Regel-, Format- und Musterproben aus dem Sammellauf 34, das Paket selbst lief als Bedienung-Sperrgrund-Linux.
 
 # Bedienung, Paket 27: „Wunsch prüfen“ und „Lokale Empfehlung für Schritt 1“ zeigen während der lokalen Anfrage
 # Verarbeitung, die Empfehlung, der Start in „Heute“ und die veraltete Wasserlieferung nennen ihren Sperrgrund
-# (BP-021.08, BP-024.05, BP-042.04, BP-136.01). Die Belegarten der geänderten Proben stehen darum auf diesem Lauf.
-LOG.update(Kettenspiel="Bedienung-Empfehlung-Linux", Farbspiel="Bedienung-Empfehlung-Linux", Gartenfristspiel="Bedienung-Empfehlung-Linux", Heutegrundspiel="Bedienung-Empfehlung-Linux")  # ↳ Ketten-, Sitzplatz-, Gartenfrist- und Morgenprobe aus dem Lauf mit den neuen Gründen.
+# (BP-021.08, BP-024.05, BP-042.04, BP-136.01). Die Belegarten der geänderten Proben stehen darum auf dem
+# Sammellauf 34, das Paket selbst lief als Bedienung-Empfehlung-Linux.
+LOG.update(Kettenspiel="Sammlung34-Linux", Farbspiel="Sammlung34-Linux", Gartenfristspiel="Sammlung34-Linux", Heutegrundspiel="Sammlung34-Linux")  # ↳ Ketten-, Sitzplatz-, Gartenfrist- und Morgenprobe aus dem Lauf mit den neuen Gründen.
 PROBE_TYPES.update(Heutegrundspiel="Spiel")  # ↳ Die Sperrgründe der Liste „Heute“ prüft der Client.
 EVIDENCE.update(Farbspiel="Bezahlte Farben an Wand und Stuhl sowie erneute Sitzplatzprüfung mit sichtbarer Verarbeitung", Gartenfristspiel="Zweizeiliger Fristvermerk im aktuellen Hof, wartende Empfehlung der Morgenrunde mit Verarbeitung, erfolgreicher Kurztest und simuliertes Dienstzeitlimit mit F1", Heutegrundspiel="Sperrgründe der Empfehlung bei ausgelassenem Beet, geänderter Pflege, eigener Auswahl und einem Schritt samt Rückweg über Beete und Profil, leere Liste sperrt den Start mit Grund, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der geänderten Proben.
 
 # Bedienung, Paket 28: Rechts ziehen mit freiem Zeiger nennt in der Ego-Ansicht nach einem echten Zug einmal je Besuch
-# den Weg zur Hofansicht (BP-100.03). Die Belegart der geänderten Egoprobe steht darum auf diesem Lauf.
-LOG.update(Egospiel="Bedienung-Egoverschieben-Linux")  # ↳ Egoprobe samt Zoom- und Verschiebehinweis aus einem Lauf.
+# den Weg zur Hofansicht (BP-100.03). Die Belegart der geänderten Egoprobe steht darum auf dem Sammellauf 34.
+LOG.update(Egospiel="Sammlung34-Linux")  # ↳ Egoprobe samt Zoom- und Verschiebehinweis aus einem Lauf.
 EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Rechts ziehen ohne Verschieben mit einem Hinweis je Besuch erst nach einem echten Zug, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der geänderten Probe.
 
 # Geschichten erzählen von Dorfprojekten (BP-058.19 mit BP-088.05). Sieben Fassungen zu sechs eingeweihten Vorhaben.
-# Kern und Fenster der Geschichten stehen auf dem Lauf dieses Pakets, die Dorfprojekte selbst weiter auf dem Sammellauf 32.
-LOG.update(Dorfgeschichtenkern="Dorfprojekte-Geschichten-Linux", Dorfgeschichtenspiel="Dorfprojekte-Geschichten-Linux")  # ↳ Tabelle, Dorfprojekte und Seite Geschichte aus einem Lauf.
+# Kern und Fenster der Geschichten stehen auf dem Sammellauf 34, die Dorfprojekte selbst weiter auf dem Sammellauf 32.
+LOG.update(Dorfgeschichtenkern="Sammlung34-Linux", Dorfgeschichtenspiel="Sammlung34-Linux")  # ↳ Tabelle, Dorfprojekte und Seite Geschichte aus einem Lauf.
 EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 215 Fassungen und 66 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, der vierte Bogen eine Woche nach Kapitel 15, "
                 "Tomaten und Verkauf ändern die Kapitel 3 und 5, Lauch das Kapitel 18, 16 Bedingungen aus dem Spielstand, 32 Fassungen nach der Haltung nur vor der Grundfassung, zufrieden, skeptisch und neutral erzählen das erste Kapitel verschieden ab dem Morgen danach, "
                 "7 Fassungen zu 6 Dorfprojekten hinter den Rückbezügen und mit der Bitte der Grundfassung, Leons Kapitel 6 vor der Einweihung der Markthütten in der Grundfassung und danach von den Hütten ohne Buchung, "
