@@ -2782,83 +2782,87 @@
     },
     {
       "platform": "Linux",
-      "code": "98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6",
-      "results": "0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5",
+      "code": "0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117",
+      "results": "7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8",
       "supplement": [
-        "Dorfprojekte-Linux.txt",
-        "Dorfprojekte-Sammlung25-Linux.txt",
-        "Dorfprojekte-Sammlung27-Linux.txt"
+        "Anlassvielfalt-Linux.txt",
+        "Bedienung-Gamepad-Pinsel-Linux.txt",
+        "Einrichten-S27-Linux.txt",
+        "Haltung-Geschichten-Linux.txt",
+        "Hoftor-Erinnerung-Linux.txt",
+        "Spaetjahre-Linux.txt",
+        "Umlandnachrichten-Linux.txt",
+        "Sammlung29-Linux.txt"
       ],
       "parallel": {
-        "Dorfprojekte-Linux.txt": {
+        "Anlassvielfalt-Linux.txt": {
           "platform": "Linux",
-          "code": "7a7784d3fb9691377acee4a23849bf769f612bb575b94c8fed6e78225c5b95a9",
-          "results": "79c536551efb24b2e1ff90c3da022b0cab94d516ff8d701b57fa51fd4bbce5b4"
+          "code": "c41c9476d2cda660e4a51881e8bbf27ddbb95f6360618d5286e8baa8fafd5ff2",
+          "results": "e6a701083575de318621c85aaf9580713410ddfd136073bb560706cd1907827e"
         },
-        "Dorfprojekte-Sammlung25-Linux.txt": {
+        "Bedienung-Gamepad-Pinsel-Linux.txt": {
           "platform": "Linux",
-          "code": "807e6989951f1637cc456091a5f151d6aa59191504e35fd95bf2563e3421c7ad",
-          "results": "0f0504a855a02782d48cbb0ef5dc831839377994efc74ac97da1e9c1fdf6bf94"
+          "code": "4823c55bc1677e32c6810324371a51be4bad435ba972e1c5c0d2f2737d3295d4",
+          "results": "1dbd4d937ba90f1043b1eff55e3e180927204573ccc4ddb12c42da44993c4f13"
+        },
+        "Einrichten-S27-Linux.txt": {
+          "platform": "Linux",
+          "code": "efed67b000a58dd539931e88854eb76dbaae42dea01fe3b34b6a32cfa21866dc",
+          "results": "812d68810f2d21f04b654f0c7da02f0f30791b86db98de1c62815c6970c6f56c"
+        },
+        "Haltung-Geschichten-Linux.txt": {
+          "platform": "Linux",
+          "code": "06455fb53916b608d1eca96d6327b96b72b26c05538254a339c0d5a1f6881c19",
+          "results": "1f14a4e5273f7c6fdc01b16323ce311834fbde10e589470a0356d13931f19146"
+        },
+        "Hoftor-Erinnerung-Linux.txt": {
+          "platform": "Linux",
+          "code": "bf97f4160dc46dd3e592984b5465648681e5c97d24c47fd292d774da2ae21d9d",
+          "results": "32e7c96cf5f1b47bffc4aeaf10200d2216219f11dc7354eb6d4dd82687c3b943"
+        },
+        "Spaetjahre-Linux.txt": {
+          "platform": "Linux",
+          "code": "794e3c66bc0af51bbb6722892d4dfcedc42275b59ab62542d37aca9813925004",
+          "results": "d8853da2ba4038ff8431b0c9c20fb239cd0e988e5870da20cdc7f1d0ca50db0b"
+        },
+        "Umlandnachrichten-Linux.txt": {
+          "platform": "Linux",
+          "code": "e2c57c2b0de6dc039572657473d207c412fd28e85ded818b2f37f3fc5913b49d",
+          "results": "45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0"
         }
       }
-    },
-    {
-      "platform": "Linux",
-      "code": "8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210",
-      "results": "4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e",
-      "supplement": [
-        "Fischarten-Linux.txt"
-      ]
     }
   ],
   "platform": "Linux",
-  "code": "0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117",
-  "results": "7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8",
+  "code": "6441ed127d34af4461b8a1d8462568ff330d299e4e727be02ff464bb0a54a54d",
+  "results": "e7d4a93375d13d270d583808afd178e3161e769d8597f36caebe5618e36f6c57",
   "supplement": [
-    "Anlassvielfalt-Linux.txt",
-    "Bedienung-Gamepad-Pinsel-Linux.txt",
-    "Einrichten-S27-Linux.txt",
-    "Haltung-Geschichten-Linux.txt",
-    "Hoftor-Erinnerung-Linux.txt",
-    "Spaetjahre-Linux.txt",
-    "Umlandnachrichten-Linux.txt",
-    "Sammlung29-Linux.txt"
+    "Dorfprojekte-Linux.txt",
+    "Dorfprojekte-Sammlung25-Linux.txt",
+    "Dorfprojekte-Sammlung27-Linux.txt",
+    "Fischarten-Linux.txt",
+    "Fischarten-Sammlung29-Linux.txt"
   ],
   "parallel": {
-    "Anlassvielfalt-Linux.txt": {
+    "Dorfprojekte-Linux.txt": {
       "platform": "Linux",
-      "code": "c41c9476d2cda660e4a51881e8bbf27ddbb95f6360618d5286e8baa8fafd5ff2",
-      "results": "e6a701083575de318621c85aaf9580713410ddfd136073bb560706cd1907827e"
+      "code": "7a7784d3fb9691377acee4a23849bf769f612bb575b94c8fed6e78225c5b95a9",
+      "results": "79c536551efb24b2e1ff90c3da022b0cab94d516ff8d701b57fa51fd4bbce5b4"
     },
-    "Bedienung-Gamepad-Pinsel-Linux.txt": {
+    "Dorfprojekte-Sammlung25-Linux.txt": {
       "platform": "Linux",
-      "code": "4823c55bc1677e32c6810324371a51be4bad435ba972e1c5c0d2f2737d3295d4",
-      "results": "1dbd4d937ba90f1043b1eff55e3e180927204573ccc4ddb12c42da44993c4f13"
+      "code": "807e6989951f1637cc456091a5f151d6aa59191504e35fd95bf2563e3421c7ad",
+      "results": "0f0504a855a02782d48cbb0ef5dc831839377994efc74ac97da1e9c1fdf6bf94"
     },
-    "Einrichten-S27-Linux.txt": {
+    "Dorfprojekte-Sammlung27-Linux.txt": {
       "platform": "Linux",
-      "code": "efed67b000a58dd539931e88854eb76dbaae42dea01fe3b34b6a32cfa21866dc",
-      "results": "812d68810f2d21f04b654f0c7da02f0f30791b86db98de1c62815c6970c6f56c"
+      "code": "98572e6ee3162cce6bd1e8b8e347e2717f73e4240a4914bbae777e91b3daf7a6",
+      "results": "0af5b7845eb4904a85d17e95afc5287946a69965342438a40c311e256a5e4cf5"
     },
-    "Haltung-Geschichten-Linux.txt": {
+    "Fischarten-Linux.txt": {
       "platform": "Linux",
-      "code": "06455fb53916b608d1eca96d6327b96b72b26c05538254a339c0d5a1f6881c19",
-      "results": "1f14a4e5273f7c6fdc01b16323ce311834fbde10e589470a0356d13931f19146"
-    },
-    "Hoftor-Erinnerung-Linux.txt": {
-      "platform": "Linux",
-      "code": "bf97f4160dc46dd3e592984b5465648681e5c97d24c47fd292d774da2ae21d9d",
-      "results": "32e7c96cf5f1b47bffc4aeaf10200d2216219f11dc7354eb6d4dd82687c3b943"
-    },
-    "Spaetjahre-Linux.txt": {
-      "platform": "Linux",
-      "code": "794e3c66bc0af51bbb6722892d4dfcedc42275b59ab62542d37aca9813925004",
-      "results": "d8853da2ba4038ff8431b0c9c20fb239cd0e988e5870da20cdc7f1d0ca50db0b"
-    },
-    "Umlandnachrichten-Linux.txt": {
-      "platform": "Linux",
-      "code": "e2c57c2b0de6dc039572657473d207c412fd28e85ded818b2f37f3fc5913b49d",
-      "results": "45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0"
+      "code": "8db02d9a72b2a6eb24a7198ca9ca58139aeff4651f8c3e52472613a27c8fa210",
+      "results": "4f3418ec9c77fcbe31a547f9f0934e3cc8cae12a4eb12bc80ed05baf23d5a22e"
     }
   }
 }
