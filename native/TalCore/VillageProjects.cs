@@ -305,7 +305,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
         var props=new List<EventProp>();  // ↳ Gefundene Plätze.
         var sites=new Dictionary<Cell,Site>();  // ↳ Belegte Zellen mit ihrem Bau.
         foreach(var s in S.Sites)foreach(var c in s.Cells())sites.TryAdd(c,s);  // ↳ Erster Bau je Zelle.
-        var lamps=LanternPairs();  // ↳ Laternenpaare für Girlanden und Lichterketten.
+        var lamps=SquareGarlands();  // ↳ Laternenpaare für Girlanden und Lichterketten, an jedem Tag dieselben.
         if(ProjectOpened("marktdach")){  // ↳ Markthütten am Dorfplatz.
             var blocked=StageBlocked(Centre);  // ↳ Türen und Plätze der Haushalte.
             foreach(var m in Mast(sites,blocked,lamps))  // ↳ Mittelstück der Feste, an allen Festen derselbe Platz.
@@ -332,7 +332,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Dorfprojekte.
         return props;  // ↳ Plätze für das Bild.
     }  // ↳ Ende von ProjectProps
     // Lichterketten der Dorfprojekte zwischen denselben Laternen wie die Girlanden, leer vor der Einweihung.
-    public IReadOnlyList<(Site From,Site To)> ProjectLights()=>VillageLife&&ProjectOpened("lichterkette")?LanternPairs():[];  // ↳ Dauerhaft, nicht nur an Festen.
+    public IReadOnlyList<(Site From,Site To)> ProjectLights()=>VillageLife&&ProjectOpened("lichterkette")?SquareGarlands():[];  // ↳ Dauerhaft, nicht nur an Festen.
     // Einheitsschritt von der Front eines Baus weg, in Zellen: die Zelle vor der Tür minus die Tür.
     static (int X,int Z) FrontStep(Site b){var c=Outside(b,0,1);return (c.X-b.Door.X,c.Z-b.Door.Z);}  // ↳ Gleiche Drehung wie Outside.
     // Zellen, deren Mitte höchstens r Meter von einem Punkt entfernt liegt.

@@ -5,8 +5,10 @@ namespace Tal;  // ↳ Ordnet den Aufbau der Termine dem Tal zu.
 // parkt seinen Planwagen am Gasthof. Der Kern wählt die Stellplätze, damit Wege, Türen und die Plätze der Haushalte
 // frei bleiben und eine Probe das ohne Bild prüfen kann. Der Aufbau ist reine Darstellung: Er sperrt keine Wege,
 // belegt keine Zellen und ändert keinen Spielstand. Gleiche Höfe zeigen denselben Aufbau, ohne Zufall.
+// BP-088.07 · Ein großes Fest stellt neben das Mittelstück eine Festtafel mit Bänken, ein stilles Fest hängt keine
+// Girlanden auf.
 
-// Ein Teil des Aufbaus: Art ("mast", "stand" oder "wagen"), Mitte in Weltmetern und Blickrichtung in Grad wie bei
+// Ein Teil des Aufbaus: Art ("mast", "tafel", "stand" oder "wagen"), Mitte in Weltmetern und Blickrichtung in Grad wie bei
 // Bauten (0 = +Z, 90 = −X, 180 = −Z, 270 = +X). Der Stand blickt zum Weg, der Wagen mit der offenen Seite zur Kundschaft.
 public readonly record struct EventProp(string Kind,double X,double Z,int Degrees);  // ↳ Unveränderlicher Stellplatz.
 
@@ -14,30 +16,35 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
 {  // ↳ Beginn von Valley
     // Abstände in Metern: Bäume, Laternen und Girlanden halten Krone, Mast und Markisen frei.
     internal const double StageTree=3,StageLantern=2,StageGarland=1.2,StageHouse=1.7,StallTree=1.5,StallGarland=1;  // ↳ Feste Mindestabstände, auch für die Kernprobe.
+    internal const double TableTree=2,TableLantern=1.5,TableMast=2.5;  // ↳ Abstände der Festtafel zu Kronen, Masten und Mittelstück (BP-088.07).
 
     // Girlanden eines Termins auf dem Dorfplatz: Paare benachbarter Dorflaternen, der Reihe nach entlang der Front des
-    // Fachmarkts. Termine am Gasthof und Höfe ohne Dorfleben haben keine.
+    // Fachmarkts. Termine am Gasthof, stille Feste und Höfe ohne Dorfleben haben keine.
     public IReadOnlyList<(Site From,Site To)> EventGarlands(ValleyEventDate e)=>  // ↳ Laternenpaare von links nach rechts.
-        !VillageLife||e.Spec.Place!="square"?[]:LanternPairs();  // ↳ Nur der Dorfplatz wird geschmückt.
-    // Paare benachbarter Dorflaternen entlang der Front des Fachmarkts, höchstens 14 Meter auseinander. Girlanden der
-    // Feste und die Lichterketten der Dorfprojekte (BP-088.05) hängen zwischen denselben Laternen.
-    IReadOnlyList<(Site From,Site To)> LanternPairs(){  // ↳ Laternenpaare von links nach rechts.
+        !VillageLife||e.Spec.Place!="square"||e.Spec.Form=="still"?[]:SquareGarlands();  // ↳ Nur der Dorfplatz wird geschmückt, ein stilles Fest ohne Girlanden (BP-088.07).
+    // Laternenpaare am Dorfplatz unabhängig vom Termin. Das Mittelstück hält von ihnen in jeder Form Abstand, so steht es
+    // auch beim stillen Fest am gewohnten Platz. Die Lichterketten der Dorfprojekte (BP-088.05) hängen an denselben Paaren.
+    IReadOnlyList<(Site From,Site To)> SquareGarlands(){  // ↳ Paare benachbarter Dorflaternen.
         var lamps=S.Sites.Where(s=>s.Owner==1&&s.Kind=="lantern").OrderBy(s=>Frame(Centre,s.At).Along).ThenBy(s=>s.Id).ToArray();  // ↳ Dorflaternen nach ihrer Lage an der Front.
         var pairs=new List<(Site,Site)>();  // ↳ Gefundene Paare.
         for(int i=1;i<lamps.Length;i++)  // ↳ Je zwei benachbarte Laternen.
             if(Math.Sqrt(Square(lamps[i].X-lamps[i-1].X)+Square(lamps[i].Z-lamps[i-1].Z))<=14)pairs.Add((lamps[i-1],lamps[i]));  // ↳ Höchstens 14 Meter Spannweite.
         return pairs;  // ↳ Paare für das Bild.
-    }  // ↳ Ende von LanternPairs
+    }  // ↳ Ende von SquareGarlands
 
-    // Stellplätze eines Termins. Feste bekommen ein Mittelstück in einem Pflanzbeet des Platzes, der Markttag bis zu
-    // drei Stände auf Rasen neben einem Weg, der Wanderhändler einen Wagen auf drei Rasenzellen vor dem Gasthof.
+    // Stellplätze eines Termins. Feste bekommen ein Mittelstück in einem Pflanzbeet des Platzes, große Feste dazu eine
+    // Festtafel, der Markttag bis zu drei Stände auf Rasen neben einem Weg, der Wanderhändler einen Wagen auf drei
+    // Rasenzellen vor dem Gasthof.
     public IReadOnlyList<EventProp> EventStage(ValleyEventDate e){  // ↳ Leer ohne Dorfleben oder ohne passenden Platz.
         if(!VillageLife)return [];  // ↳ Alte Höfe ohne Dorfplatz.
         var anchor=EventSite(e);  // ↳ Fachmarkt oder Gasthof.
         var sites=new Dictionary<Cell,Site>();  // ↳ Belegte Zellen mit ihrem Bau.
         foreach(var s in S.Sites)foreach(var c in s.Cells())sites.TryAdd(c,s);  // ↳ Erster Bau je Zelle.
         var blocked=StageBlocked(anchor);  // ↳ Türen und Plätze der Haushalte.
-        if(e.Spec.Fixed)return Mast(sites,blocked,EventGarlands(e));  // ↳ Mittelstück eines Festes.
+        if(e.Spec.Fixed){  // ↳ Jahreszeitenfest.
+            var mast=Mast(sites,blocked,SquareGarlands());  // ↳ Mittelstück eines Festes, in jeder Form am selben Platz.
+            return e.Spec.Form=="gross"?[..mast,..Table(sites,blocked,mast)]:mast;  // ↳ Ein großes Fest deckt dazu die Festtafel (BP-088.07).
+        }  // ↳ Ende von Bedingung e.Spec.Fixed
         return e.Key switch{  // ↳ Wählbare Termine nach Art.
             "markttag"=>ProjectOpened("marktdach")?[]:Stalls(anchor,sites,blocked,EventGarlands(e)),  // ↳ Marktstände, nach dem Dorfprojekt verkaufen die Markthütten an ihrer Stelle (BP-088.05).
             "haendler"=>Wagon(anchor,sites,blocked),  // ↳ Planwagen.
@@ -98,6 +105,26 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
         }  // ↳ Ende von Schleife über Beet und Rasen
         return [];  // ↳ Kein Platz frei.
     }  // ↳ Ende von Mast
+
+    // BP-088.07 · Festtafel eines großen Fests: sechs freie Rasenzellen, drei entlang der Front des Fachmarkts und zwei in
+    // die Tiefe, ohne Weg, Tür oder Platz eines Haushalts, fern von Baumkronen und Laternen und mindestens TableMast Meter
+    // vom Mittelstück, unter allen solchen Plätzen der nächste daran. Die Tafel liegt längs zur Front, die Bänke stehen
+    // auf beiden Seiten. Ohne freien Platz entfällt sie.
+    IReadOnlyList<EventProp> Table(Dictionary<Cell,Site> sites,HashSet<Cell> blocked,IReadOnlyList<EventProp> mast){  // ↳ Höchstens eine Tafel.
+        bool Lawn(Cell c)=>c.Inside&&!blocked.Contains(c)&&!sites.ContainsKey(c)&&Map.Free(c);  // ↳ Freier Rasen.
+        EventProp? best=null;double score=double.MaxValue;  // ↳ Bester Platz bisher.
+        for(int forward=-3;forward<=5;forward++)for(int along=-10;along<=8;along++){  // ↳ Fenster um den Platz.
+            var cells=new Cell[6];  // ↳ Drei Zellen längs, zwei in die Tiefe.
+            for(int i=0;i<6;i++)cells[i]=Outside(Centre,along+i%3,forward+i/3);  // ↳ Zellen in den Achsen des Fachmarkts.
+            if(!cells.All(Lawn))continue;  // ↳ Nur freier Rasen.
+            double x=cells.Average(c=>c.X+.5),z=cells.Average(c=>c.Z+.5);  // ↳ Mitte der sechs Zellen.
+            if(Nearest(x,z,Tree)<TableTree||Nearest(x,z,Lantern)<TableLantern)continue;  // ↳ Abstand zu Kronen und Masten.
+            double far=mast.Count>0?Math.Sqrt(Square(x-mast[0].X)+Square(z-mast[0].Z)):TableMast;  // ↳ Abstand zum Mittelstück.
+            if(far<TableMast)continue;  // ↳ Platz um das Mittelstück frei.
+            if(far<score){score=far;best=new("tafel",x,z,Centre.Dir*90);}  // ↳ Erster Platz bei Gleichstand bleibt, längs zur Front.
+        }  // ↳ Ende von Schleife über das Fenster
+        return best is {} table?[table]:[];  // ↳ Eine Tafel oder keine.
+    }  // ↳ Ende von Table
 
     // Marktstände: bis zu drei Rasenzellen am Dorfplatz mit einem Weg als Nachbarn, dem der Stand zugewandt ist,
     // nächstgelegene zuerst. Bäume, Girlanden, Türen und die Plätze der Haushalte bleiben frei.

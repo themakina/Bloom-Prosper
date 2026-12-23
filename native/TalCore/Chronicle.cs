@@ -100,6 +100,9 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("wolle","Schäferei","Portionen Wolle","Portion Wolle"),  // ↳ Geschorene Portionen Schurwolle der Schafe (BP-052.02). Der kurze Name hält „100 / 100 Portionen Wolle“ in der Zielzeile.
         new("milch","Ziegenhaltung","Liter Milch","Liter Milch"),  // ↳ Gemolkene Liter Ziegenmilch (BP-052.02).
         new("streifzug","Streifzüge","Streifzüge","Streifzug"),  // ↳ Streifzüge in Talwald, Talbach und Talhang (BP-093.01), auch ohne Fund.
+        // Fundstücke aus verlassenen Orten der Landkarte (BP-012.02). Ein Fundstück bleibt im Besitz, die Zahlen wachsen nur.
+        new("fund","Fundstücke","Fundstücke","Fundstück"),  // ↳ Zählt gefundene Stücke samt Ausrüstung.
+        new("sammlung","Sammlungen","Sammlungen","Sammlung"),  // ↳ Vollständige Sammlungen ohne die Ausrüstung, sie bleiben vollständig.
         new("dorf","Dorfprojekte","Dorfprojekte","Dorfprojekt")  // ↳ Eingeweihte Dorfprojekte mit Beitrag des Hofs (BP-088.05), höchstens sieben.
     ];  // ↳ Ergänzt das Feld Tracks
     // Size of the catalogue in the versions whose saves did not record it yet.
@@ -220,6 +223,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "wolle"=>s.Pasture?.Wool??0,  // ↳ Insgesamt geschorene Portionen Wolle, ohne Offenstall 0.
             "milch"=>s.Pasture?.Milk??0,  // ↳ Insgesamt gemolkene Liter Ziegenmilch, ohne Offenstall 0.
             "streifzug"=>s.Outskirts?.Trips??0,  // ↳ Zahl der Streifzüge ins Umland, vor dem ersten 0.
+            "fund"=>s.Survey?.Relics?.Count??0,  // ↳ Gefundene Fundstücke, vor dem ersten Fund 0 (BP-012.02).
+            "sammlung"=>s.Survey?.Relics is {} owned?Relics.Sets.Count(set=>!set.Gear&&Relics.In(set).All(i=>owned.ContainsKey(i.Key))):0,  // ↳ Vollständige Sammlungen.
             "dorf"=>Valley.ProjectsOpened(s),  // ↳ Eingeweihte Dorfprojekte, ohne Dorfleben 0 (BP-088.05).
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)  // ↳ Für _ gilt throw new InvalidDataException("Unbekannte…
         };  // ↳ Ende von Measure

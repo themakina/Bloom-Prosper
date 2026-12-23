@@ -21,7 +21,7 @@ Lies zuerst den [Projektstand](../PROJECT_STATUS.md) und die [Projektregeln](../
 | Code und Datenmodell | [Zuständigkeiten](../ARCHITECTURE.md) · [Fachmodelle](Weitental2/ARCHITECTURE.md) · [Godot-Projekt](../native/Tal/project.godot) |
 | Bedienung und Darstellung | [Oberfläche](Weitental2/UI_STANDARD.md) · [Gestaltung](Entwicklung/Gestaltung.md) · [Grafik und Messung](Weitental2/GRAFIK.md) |
 | Bauen und Alltag | [Haus, Garten und Hofleben](Entwicklung/Hofleben.md) · [Sortimentsnutzen](Entwicklung/Sortiment.md) |
-| Inhalte und Werkzeuge | [Kataloge und Bloom Studio](Entwicklung/Kataloge.md) · [Quellen](BloomContent/Quellen.md) |
+| Inhalte und Werkzeuge | [Kataloge und Bloom Studio](Entwicklung/Kataloge.md) · [Inhaltsbestand je Bereich](Entwicklung/Inhaltsbestand.md) · [Quellen](BloomContent/Quellen.md) |
 | Spielwelt und lokale KI | [Architektur](Entwicklung/Spielwelt.md) · [Prüfungen](Entwicklung/KI-Pruefungen.md) · [Zuordnung je Funktion](Hofgarten/KI.tsv) |
 | Spielstände | [Format und Kompatibilität](Entwicklung/Spielstaende.md) · [Sicherheit](../SECURITY.md) |
 | Bauen und prüfen | [Windows](../BUILD_WINDOWS.md) · [Prüfablauf](../TESTING.md) · [Ergebnisse](Weitental2/TESTING.md) |

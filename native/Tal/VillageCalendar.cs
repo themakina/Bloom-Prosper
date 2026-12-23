@@ -5,6 +5,8 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // BP-088.01 · Seitenfenster „Dorfkalender“: der heutige Termin im Dorf, die nächsten zwei Wochen und das nächste
 // Jahreszeitenfest. Das Fenster rechnet nichts selbst. Termine, Herkunft, Gästetag und gefragte Waren stammen aus
 // VillageEvents.cs. Einstiege: die Hofpost zu Markttag und Wanderhändler, die Zeile „Dorfleben“ im Talboten und die Hofsuche.
+// BP-088.07 · Ohne Termin zeigt das Fenster den Ausblick auf das nächste Jahreszeitenfest (Valley.FeastLine), am Fest
+// selbst nennen Herkunft und letzte Zeile die Form und ihren Anlass (VillageFeasts.cs).
 public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
 {  // ↳ Beginn von Hud
     static readonly string[] dayShort=["Mo","Di","Mi","Do","Fr","Sa","So"];  // ↳ Kurznamen der Wochentage wie im Personalfenster.
@@ -14,11 +16,19 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
     IReadOnlyList<ValleyEventDate> calendarAhead=[];  // ↳ Kommende Termine in fester Folge, höchstens vier.
     int calendarGuests;  // ↳ Haushalte, die gerade beim heutigen Termin sind.
     internal IReadOnlyList<ValleyEventDate> CalendarRows=>calendarAhead;  // ↳ Für die Proben: die gezeigten kommenden Termine.
+    string calendarOutlook="";  // ↳ Ausblick auf das nächste Jahreszeitenfest oder leer (BP-088.07).
+    internal string CalendarOutlook=>calendarOutlook;  // ↳ Für die Proben: der gezeigte Ausblick.
+    internal int CalendarOutlookLines=>Rows(calendarOutlook,Span,15).Count;  // ↳ Für die Proben: Zeilen des Ausblicks in der Breite des Fensters.
+    // Hinweis ohne Termin und Platz darunter bis zur Trennlinie: Der Ausblick beginnt mit etwas Luft unter dem Hinweis.
+    const string CalendarUse="Feste, Markttage und Besuche bringen Gäste von auswärts ins Dorf. Die Haushalte verdienen dann mehr und fragen bestimmte Waren stärker nach.";  // ↳ Nutzen der Termine.
+    int OutlookTop=>304+Rows(CalendarUse,Span,15,true).Count*20+12;  // ↳ Erste Zeile des Ausblicks.
+    internal int CalendarOutlookRoom=>Math.Max(1,(436-OutlookTop)/20+1);  // ↳ Zeilen bis zur Trennlinie, auch für die Proben.
 
     // Herkunft eines Termins in Worten.
-    string EventOrigin(ValleyEventDate e)=>e.By switch{"fest"=>"Jahreszeitenfest zur "+V.ShowName(e.Start),"leitung"=>"Geplant von der Spielleitung",_=>"Geplant vom Dorfrat"};  // ↳ Fest, Spielleitung oder Dorfrat.
+    internal string EventOrigin(ValleyEventDate e)=>e.By switch{"fest"=>V.FeastOrigin(e),"leitung"=>"Geplant von der Spielleitung",_=>"Geplant vom Dorfrat"};  // ↳ Fest mit seiner Form (BP-088.07), Spielleitung oder Dorfrat.
     // BP-088.03 · Ein Termin der KI-Spielleitung nennt in der letzten Zeile ihren Anlass aus dem Verlauf statt des Schmucks.
-    internal string EventNote(ValleyEventDate e)=>e.By=="leitung"&&V.DirectorPlanned(e.Key,e.Start) is {} plan?"Anlass: "+plan.Reason:e.Spec.Look;  // ↳ Ohne Eintrag, etwa nach einer älteren Planung, bleibt der Schmuck.
+    // BP-088.07 · Ein großes, stilles oder dankendes Fest nennt dort den Anlass seiner Form.
+    internal string EventNote(ValleyEventDate e)=>e.By=="leitung"&&V.DirectorPlanned(e.Key,e.Start) is {} plan?"Anlass: "+plan.Reason:V.FeastNote(e)??e.Spec.Look;  // ↳ Ohne Eintrag, etwa nach einer älteren Planung, bleibt der Schmuck.
     // BP-088.03 · Fußzeile: wer plant und, bei der Spielleitung, was sie morgen früh einträgt.
     internal string CalendarPlanner(){  // ↳ Eine Zeile über den Rückwegen.
         if(!V.EventsLed)return $"Es plant der Dorfrat, jeden Morgen für {Valley.EventPlanAhead} Tage später.";  // ↳ Wie bisher.
@@ -49,6 +59,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             if(ahead.Count<4&&V.NextFestival(F.Day+1) is {} fest&&ahead.All(e=>e.Start!=fest.Start))ahead.Add(fest);  // ↳ Das nächste Fest auch über zwei Wochen hinaus.
             calendarAhead=ahead.Take(4).ToArray();  // ↳ Höchstens vier Zeilen.
             calendarGuests=V.Buyers.Count(V.AtEvent);  // ↳ Dieselbe Auskunft wie im Inspektor.
+            calendarOutlook=V.NextFestival(F.Day+1) is {} next?V.FeastLine(next.Start):"";  // ↳ Ausblick auf das nächste Fest (BP-088.07).
         }  // ↳ Ende von Bedingung calendarKey!=key
         Side($"Dorfleben   /   {EventDay(F.Day)}","Dorfkalender",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
         if(!V.VillageLife){  // ↳ Ältere Ortsanlage ohne Dorfplatz.
@@ -77,7 +88,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
             T(EventNote(e),Left,432,Span,14,Fade);  // ↳ Schmuck und Stände, die man im Dorf sieht, oder der Anlass der Spielleitung.
         }else{  // ↳ Heute ist kein Termin.
             T("Heute ist kein Termin im Dorf.",Left,270,Span,19,Ink,false,true);  // ↳ Klare Auskunft.
-            Hint("Feste, Markttage und Besuche bringen Gäste von auswärts ins Dorf. Die Haushalte verdienen dann mehr und fragen bestimmte Waren stärker nach.",Left,304,Span,Fade,15,20);  // ↳ Erklärt den Nutzen.
+            Hint(CalendarUse,Left,304,Span,Fade,15,20);  // ↳ Erklärt den Nutzen.
+            if(calendarOutlook!="")Paragraph(calendarOutlook,Left,OutlookTop,Span,Ink,CalendarOutlookRoom,15,20);  // ↳ Ausblick auf das nächste Fest über der Trennlinie (BP-088.07).
         }  // ↳ Ende von Alternativzweig
         DrawLine(new(Left,450),new(Left+Span,450),Line,1);  // ↳ Trennt heute und die kommenden Termine.
         T("Nächste Termine",Left,470,Span,15,Sub);  // ↳ Überschrift der Liste.

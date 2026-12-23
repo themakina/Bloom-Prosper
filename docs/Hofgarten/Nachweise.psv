@@ -368,6 +368,9 @@ umlandspiel31|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Umlandspiel|OK UMLAND
 landkarte31|TalCore/Tracts.cs|TalTests/TractTests.cs|Landkartekern|OK LANDKARTE ·|Run
 landkarteschutz|TalCore/Tracts.cs|TalTests/PriceGuard.cs|Landkartekern|OK LANDKARTE IM PREISSCHUTZ ·|Survey
 landkartespiel31|Tal/LandMap.cs|Tal/LandMapChecks.cs|Landkartespiel|OK LANDKARTE IM SPIEL ·|LandMapChecks
+fundstellen31|TalCore/Relics.cs|TalTests/RelicTests.cs|Fundstellenkern|OK FUNDSTELLEN ·|Run
+fundstellenschutz|TalCore/Relics.cs||Verweis|landkarteschutz|
+fundstellenspiel31|Tal/LandMap.cs|Tal/RelicMapChecks.cs|Fundstellenspiel|OK FUNDSTELLEN IM SPIEL ·|RelicMapChecks
 bentonit31|TalCore/Bentonite.cs|TalTests/BentoniteTests.cs|Bentonitkern|OK BENTONIT ·|Run
 bentonitspiel31|Tal/SoilPanel.cs|Tal/BentoniteChecks.cs|Bentonitspiel|OK BENTONIT IM SPIEL ·|BentoniteChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
@@ -1206,6 +1209,8 @@ gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TA
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
 dorfleben31|TalCore/VillageEvents.cs|TalTests/VillageEventTests.cs|Dorflebenkern|OK DORFLEBEN ·|Run
 dorffest31|Tal/VillageCalendar.cs|Tal/VillageEventChecks.cs|Dorflebenspiel|OK DORFFEST ·|VillageEventChecks
+festformen|TalCore/VillageFeasts.cs||Verweis|dorfleben31|
+festformspiel|Tal/FestivalDress.cs||Verweis|dorffest31|
 spielleitung|TalCore/GameDirector.cs|TalTests/DirectorTests.cs|Spielleitungkern|OK SPIELLEITUNG ·|Run
 spielleitungspiel|Tal/VillageCalendar.cs|Tal/DirectorChecks.cs|Spielleitungspiel|OK SPIELLEITUNG IM KALENDER ·|DirectorChecks
 baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
@@ -1461,6 +1466,10 @@ tierwertung|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Tierwertungkern|OK W
 tierwertungspiel|Tal/ChronicleWindow.cs|Tal/ApiaryChecks.cs|Tierwertungspiel|OK WERTUNGEN DER TIERE IM SPIEL ·|ApiaryChecks
 viertesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Viertesjahrkern|OK TALGESCHICHTE VIERTES JAHR ·|FourthYear
 viertesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Viertesjahrspiel|OK VIERTES JAHR IM FENSTER ·|StoryChecks
+fuenftesjahr|TalCore/Storybook.cs|TalTests/StoryTests.cs|Fuenftesjahrkern|OK TALGESCHICHTE FÜNFTES JAHR ·|FifthYear
+fuenftesjahrspiel|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Fuenftesjahrspiel|OK FÜNFTES JAHR IM FENSTER ·|StoryChecks
+anlaesse|TalCore/RequestOccasions.cs|TalTests/OccasionTests.cs|Anlasskern|OK ANLÄSSE DER ANFRAGEN ·|Run
+anlaessespiel|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Anlassspiel|OK ANLÄSSE IM DORFHANDEL ·|OccasionChecks
 dorfprojekte|TalCore/VillageProjects.cs|TalTests/ProjectTests.cs|Dorfprojektkern|OK DORFPROJEKTE ·|Run
 dorfprojektschutz|TalCore/VillageProjects.cs|TalTests/PriceGuard.cs|Dorfprojektkern|OK DORFPROJEKTE IM PREISSCHUTZ ·|Donated
 dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK DORFPROJEKTE IM BILD ·|ProjectChecks

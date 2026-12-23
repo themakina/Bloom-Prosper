@@ -91,6 +91,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK ANFRAGEFRIST 3D · Hausabholung und Marktanfrage am selben Tag · neue Deckung erneut geprüft · Versand, Laden und einmalige Abrechnung");  // ↳ Meldet beide Entscheidungen nach dem letzten Abgleich.
         foreach(var frame in ShopMarketReturn(saved))yield return frame;  // ↳ Nutzt eine getrennte Kopie der echten Anfrage vor dem Verkauf.
     }  // ↳ Ende der Anfrageprobe.
+    // BP-065.30 · Anlässe der Anfragen: Der Dorfhandel zeigt unter der Anfrage einen Anlass, der zu Betrieb, Ware,
+    // Jahreszeit und Jahr passt. Der Talbote nennt Betrieb und Anlass, wenn der Zeiger auf dem Verweis „Anfrage“ ruht.
+    public IEnumerable<int> OccasionChecks(){  // ↳ Probe der Anlässe im Dorfhandel und im Talboten
+        phase="Anlässe";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Fester Hof ohne Vertrag
+        for(int i=0;i<30&&V.F.World.Open==null;i++){  // ↳ Höchstens dreißig Tage bis zur ersten Anfrage
+            if(V.Stock==0){V.F.Bag["radish"][1]++;V.S.Lots.Add(new(V.F.Next++,"radish",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("radish")-1));}  // ↳ Ein frisches Radieschen in Bestand und Warenbuch
+            Must(V.Finish().Ok,"Tag bis zur Anfrage");  // ↳ Nacht mit Nachfrage aus dem Dorf
+        }  // ↳ Ende der Tage
+        var o=V.F.World.Open;  // ↳ Offene Anfrage der Mühle
+        Must(o is {Buyer:"mill",K:"radish"},"Anfrage der Mühle nach Radieschen");  // ↳ Nur die Mühle fragt Radieschen an
+        string occasion=V.RequestOccasion(o!);  // ↳ Anlass aus dem Kern
+        Must(RequestBook.All.Any(r=>r.Buyer=="mill"&&r.Text==occasion),"Anlass aus der Tabelle · "+occasion);  // ↳ Nicht der alte feste Satz
+        var saved=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Anzeigen
+        Open("village");yield return 0;Hit("Kaufanfragen");yield return 0;  // ↳ Regulärer Weg zur Anfrage
+        Must(Ui.RequestWarning==""&&Ui.RequestLine==occasion,"Anlass im Dorfhandel · "+Ui.RequestLine);  // ↳ Ohne Warnung steht der Anlass unter der Anfrage
+        Open("paper");yield return 0;yield return 0;  // ↳ Der Talbote mit dem Verweis auf die Anfrage
+        string tip=Ui.TipFor("Dorfhandel");  // ↳ Hinweis des Verweises „Anfrage“
+        Must(tip==$"{Valley.Content.Buyers["mill"].Name}: {occasion}","Anlass im Talboten · "+tip);  // ↳ Betrieb und Anlass
+        Must(saved.SequenceEqual(ValleyStore.Encode(V)),"Anzeige verändert den Spielstand");  // ↳ Lesen bucht nichts und zieht nichts
+        LoadWorld(ValleyStore.Decode(saved));yield return 0;Open("village");yield return 0;Hit("Kaufanfragen");yield return 0;  // ↳ Nach dem Laden
+        Must(Ui.RequestLine==occasion,"Anlass nach dem Laden · "+Ui.RequestLine);  // ↳ Derselbe Satz
+        var wide=RequestBook.All.Where(r=>Ui.Rows(r.Text,484,17).Count>1).Select(r=>r.Text).ToList();  // ↳ Sätze, die nicht in die Zeile passen
+        Must(wide.Count==0,"Anlass bricht um · "+string.Join(" | ",wide));  // ↳ Jeder Anlass passt in eine Zeile der Karte
+        GD.Print($"OK ANLÄSSE IM DORFHANDEL · „{occasion}“ unter der Anfrage und im Talboten, nach dem Laden gleich, alle {RequestBook.All.Count} Anlässe in einer Zeile");  // ↳ Marker für das Register
+    }  // ↳ Ende der Probe der Anlässe
     IEnumerable<int> SaleDeadlineChecks(){  // ↳ Vergleicht zwei Verkaufsmengen bei aufeinanderfolgenden Vertragsabenden.
         phase="Verkaufsfrist";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt auf einem eigenen Hof ohne fremde Aufträge.
         V.F.Money=500;Must(V.Build("stand",new(0,5)).Ok,"Hofstand für den zweiten Verkaufsweg");  // ↳ Beide Angebote entnehmen dieselben freien Chargen.
@@ -1396,6 +1421,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in DealQuantityChecks())yield return frame;  // ↳ Kontrolliert die freie Menge und die Abrechnung nach dem Laden.
         foreach(int frame in DealFirstChecks())yield return frame;  // ↳ Prüft anschließend den Vorlauf und die Haltbarkeit am ersten Abholabend.
         foreach(int frame in RequestDeadlineChecks())yield return frame;  // ↳ Eine echte Kaufanfrage vor der Hausabholung prüfen.
+        foreach(int frame in OccasionChecks())yield return frame;  // ↳ Anlass der Anfrage im Dorfhandel und im Talboten (BP-065.30).
         foreach(int frame in SaleDeadlineChecks())yield return frame;  // ↳ Prüft die Folgefrist am echten Marktangebot.
         foreach(int frame in StandDeadlineChecks())yield return frame;  // ↳ Prüft den Hofstand und die bestehende Fehlmenge bei Teilabholung.
         foreach(int frame in LiveOfferChecks())yield return frame;  // ↳ Prüft Änderungen bis zum letzten Klick.

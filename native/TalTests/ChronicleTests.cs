@@ -62,8 +62,8 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
 
     static void Catalogue(){  // ↳ Definiert die Aktion Catalogue
         var all=HonourBook.All;  // ↳ Initialisiert all mit HonourBook.All
-        Check(all.Count==142&&HonourBook.Tracks.Count==40&&HonourBook.Total==471&&all.Sum(h=>h.Points)==471&&  // ↳ Prüft „Umfang“ mit Nachbarschaft, Heimatkunde (BP-093.03, vier Stufen seit BP-093.04) und den vier Wertungen für Tiere und Umland (BP-094.16).
-            all.Select(h=>h.Id).Distinct().Count()==142&&all.Select(h=>h.Title).Distinct().Count()==142,"Umfang");  // ↳ Dazu die vier Stufen der Dorfprojekte (BP-088.05).  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(all.Count==149&&HonourBook.Tracks.Count==42&&HonourBook.Total==485&&all.Sum(h=>h.Points)==485&&  // ↳ Prüft „Umfang“ mit Nachbarschaft, Heimatkunde (BP-093.03, vier Stufen seit BP-093.04) den vier Wertungen für Tiere und Umland (BP-094.16), Fundstücken und Sammlungen (BP-012.02).
+            all.Select(h=>h.Id).Distinct().Count()==149&&all.Select(h=>h.Title).Distinct().Count()==149,"Umfang");  // ↳ Dazu die vier Stufen der Dorfprojekte (BP-088.05).
         foreach(var (key,tiers) in HonourBook.ByTrack){  // ↳ Setzt Catalogue fort
             Check(tiers.Length is >=2 and <=5,"Stufenzahl "+key);  // ↳ Prüft tiers.Length is >=2 and <=5
             for(int i=0;i<tiers.Length;i++)  // ↳ Wiederholt den Schritt, solange i<tiers.Length
@@ -81,6 +81,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
             Spec.All.Keys.Where(k=>Valley.Plannable(k)&&k is not ("path" or "fence" or "lamp")).All(Chronicle.Facility)&&  // ↳ Umgekehrt zählt jeder planbare Bau außer Weg, Zaun und Laterne, so fehlt ein neuer Bau nicht wieder in der Wertung.
             HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==plants.Length&&HonourBook.ByTrack["ausbau"][^1].Need<=plants.Length,"Anlagen");  // ↳ Grenze der Wertung gleich der Zahl der Anlagen.
         Check(HonourBook.ByTrack["region"][^1].Need==RegionHistory.Finds.Length,"Heimatkunde und Orte der Region");  // ↳ Die höchste Stufe verlangt alle Orte der Geschichte der Region (BP-093.03).
+        Check(HonourBook.ByTrack["fund"][^1].Need==Relics.Items.Length&&HonourBook.ByTrack["sammlung"][^1].Need==Relics.Collections,"Fundstücke und Sammlungen");  // ↳ Die höchsten Stufen verlangen alle Fundstücke und alle fünf Sammlungen (BP-012.02).
         var ranks=HonourBook.Ranks;  // ↳ Initialisiert ranks mit HonourBook.Ranks
         Check(ranks.Length==7&&ranks[0].Points==0&&ranks[^1].Points<HonourBook.Total&&ranks.Zip(ranks.Skip(1)).All(p=>p.First.Points<p.Second.Points),"Ränge");  // ↳ Prüft „Ränge“
         for(int points=0;points<=HonourBook.Total;points++){  // ↳ Wiederholt den Schritt, solange points<=HonourBook.Total
@@ -91,12 +92,12 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // A new farm starts empty and the look into the book writes nothing.
         byte[] fresh=ValleyStore.Encode(v);  // ↳ Initialisiert fresh mit ValleyStore.Encode(v)
         var fame=v.Standing();  // ↳ Initialisiert fame mit v.Standing()
-        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:142}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
+        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:149}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&  // ↳ Prüft „Leere Chronik“
             v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&  // ↳ Ruft v.HonourTracks().All auf
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");  // ↳ Ruft v.RunningYear auf
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");  // ↳ Initialisiert way mit den eindeutigen Treffer aus v.Possibilities()
-        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 142 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
-        Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne und Orte der Region geprüft");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
+        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 149 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
+        Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne, Orte der Region und Fundstücke geprüft");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
     }  // ↳ Ende von Catalogue
 
     // From the bare field to the first entries, with the notices a player would see.
@@ -593,10 +594,10 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
     // bekommt Stufen, die seine Zähler schon belegen, beim Laden still nachgetragen. Abgabe und Abbau nehmen nichts zurück.
     static void Husbandry(){  // ↳ Neue Wertungen am Ende des Katalogs.
         string[] keys=["honig","wolle","milch","streifzug"];  // ↳ Feste Folge wie in HonourBook.Tracks.
-        int old=HonourBook.All.TakeWhile(h=>!keys.Contains(h.Track.Key)).Count();  // ↳ Umfang des Katalogs vor diesen Wertungen.
-        var tracks=HonourBook.Tracks.SkipWhile(t=>t.Key!=keys[0]).Take(4).ToArray();  // ↳ Die vier Wertungen, seit BP-088.05 folgen die Dorfprojekte dahinter.
+        int old=HonourBook.All.TakeWhile(h=>h.Track.Key!=keys[0]).Count();  // ↳ Umfang des Katalogs vor diesen Wertungen.
+        var tracks=HonourBook.Tracks.SkipWhile(t=>t.Key!=keys[0]).Take(4).ToArray();  // ↳ Die vier Wertungen, seit den Fundstellen (BP-012.02) und den Dorfprojekten (BP-088.05) nicht mehr die letzten.
         Check(old==126&&tracks.Select(t=>t.Key).SequenceEqual(keys)&&tracks.All(t=>t.Lasting)&&  // ↳ Am Ende angefügt und ohne Grenze, so bleiben Seiten und Auswahl älterer Wertungen gleich.
-            HonourBook.All.Skip(old).Take(12).All(h=>keys.Contains(h.Track.Key))&&HonourBook.All.Where(h=>keys.Contains(h.Track.Key)).Count()==12&&HonourBook.All.Take(old).All(h=>!keys.Contains(h.Track.Key))&&  // ↳ Ältere Zeilen behalten ihre Stelle im Katalog.
+            HonourBook.All.Skip(old).Take(12).All(h=>keys.Contains(h.Track.Key))&&HonourBook.All.Where((h,i)=>i<old||i>=old+12).All(h=>!keys.Contains(h.Track.Key))&&  // ↳ Ältere Zeilen behalten ihre Stelle, spätere Wertungen folgen dahinter.
             keys.All(k=>HonourBook.ByTrack[k].Select(h=>h.Points).SequenceEqual([1,2,3])),"Vier Wertungen am Ende des Katalogs");  // ↳ Je drei Stufen mit 1, 2 und 3 Punkten.
         Check(HonourBook.ByTrack["honig"].Select(h=>(int)h.Need).SequenceEqual([1,100,600])&&HonourBook.ByTrack["wolle"].Select(h=>(int)h.Need).SequenceEqual([1,25,100])&&  // ↳ Gläser und Portionen.
             HonourBook.ByTrack["milch"].Select(h=>(int)h.Need).SequenceEqual([1,150,1000])&&HonourBook.ByTrack["streifzug"].Select(h=>(int)h.Need).SequenceEqual([1,25,100]),"Schwellen");  // ↳ Liter und Streifzüge.
@@ -645,7 +646,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         older.BeginObserving();  // ↳ Nachtrag vor dem ersten Vergleich der Hofpost.
         Check(keys.All(k=>Entered(older,k+"_1"))&&older.Annals.Known==HonourBook.All.Count&&older.Annals.Honours.Count==entries&&  // ↳ Alle vier ersten Stufen.
             older.Annals.Honours.Where(h=>keys.Contains(HonourBook.ById[h.Id].Track.Key)).All(h=>h.Day==older.F.Day)&&older.Observe()==null&&Honoured(older).Length==notes,"Stiller Nachtrag beim Laden");  // ↳ Mit dem Tag des Ladens und ohne Meldung.
-        Console.WriteLine($"OK WERTUNGEN FÜR TIERE UND UMLAND · Imkerei, Schäferei, Ziegenhaltung und Streifzüge mit je drei Stufen am Ende des Katalogs · erste Stufen aus {jars} Gläsern Honig, {wool} Portionen Wolle, {milk} Litern Milch und einem Streifzug mit Tag, Beleg und Hofpost · Abbau nimmt nichts zurück · Stand der Fassung davor bekommt vier Stufen still beim Laden");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine($"OK WERTUNGEN FÜR TIERE UND UMLAND · Imkerei, Schäferei, Ziegenhaltung und Streifzüge mit je drei Stufen hinter den älteren Wertungen · erste Stufen aus {jars} Gläsern Honig, {wool} Portionen Wolle, {milk} Litern Milch und einem Streifzug mit Tag, Beleg und Hofpost · Abbau nimmt nichts zurück · Stand der Fassung davor bekommt vier Stufen still beim Laden");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Husbandry
 
     public static void Run(){  // ↳ Definiert die Aktion Run

@@ -367,7 +367,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else{  // ↳ Mit Anfrage zwei Verweise und darunter die Anfrage.
             LinkButton(Left,ways,170,40,"Hofbuch",()=>App.Open("ledger"));  // ↳ Hofbuch in der linken Hälfte.
             LinkButton(Left+177,ways,170,40,"Handel",()=>App.Open("shop"));  // ↳ Handel in der rechten Hälfte.
-            NoticeLink(Left,ways+42,Span,37,$"Anfrage   ·   {Euro.Show(ask.Reward)}",()=>App.Open("village"),true,control:"Dorfhandel");  // ↳ Offene Anfrage mit Betrag, markiert bis zur Lieferung.
+            NoticeLink(Left,ways+42,Span,37,$"Anfrage   ·   {Euro.Show(ask.Reward)}",()=>App.Open("village"),true,control:"Dorfhandel",  // ↳ Offene Anfrage mit Betrag, markiert bis zur Lieferung.
+                advice:$"{Valley.Content.Buyers[ask.Buyer].Name}: {V.RequestOccasion(ask)}");  // ↳ Beim Zeigen nennt der Verweis Betrieb und Anlass der Anfrage (BP-065.30).
         }  // ↳ Ende der Verweise
         // Die Schaltfläche nennt die Lage, die auch die erste Zeile des Talboten nennt.
         // Beim Spätfrost zählt auch die erwartete Nacht, die der Talbote schon am Morgen ankündigt.

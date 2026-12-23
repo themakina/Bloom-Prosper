@@ -195,7 +195,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
 
     // Länge der Arbeit am Wanderweg in Sekunden bei einfacher Geschwindigkeit, fest je Ort.
     internal static double ForayLength(TaskOrder j)=>Outskirts.Place(j.K) is {} p?p.Minutes/ClockRate:  // ↳ Hin, vor Ort und zurück.
-        Tract.FromKey(j.K) is {} t?Countryside.Minutes(t,j.Goal)/ClockRate:1;  // ↳ Gebiet der Landkarte: Gehzeit ab dem Ausgang am Hofrand (BP-012.01).
+        Tract.FromKey(j.K) is {} t?Countryside.Minutes(t,j.Goal,j.Units==1)/ClockRate:1;  // ↳ Gebiet der Landkarte: Gehzeit ab dem Ausgang am Hofrand (BP-012.01), Menge 1 mit Wanderstiefeln (BP-012.02).
 
     // Fische je Tag auf der Tageskarte: drei, mit dem eingeweihten Steg am Talbach (BP-088.05) einer mehr.
     public int FishLimit=>Outskirts.DailyFish+ProjectEffect("fisch");  // ↳ Ohne Dorfleben immer drei.
@@ -263,7 +263,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
         return Yes($"{Label(Outskirts.Tool)}   ·   {Outskirts.Place(live.Order.K)?.Name??ForayName(live.Order.K)}"+(live.Cost>0?"   ·   Tageskarte erst am Wasser.":""));  // ↳ Bestätigt Ort oder Gebiet und Zahlweise.
     }  // ↳ Ende von Foray
     // Ladeprüfung eines laufenden Streifzugs: genau die Form des Auftrags und ein Randfeld als Ziel.
-    internal bool ValidForay(TaskOrder j)=>(Outskirts.Place(j.K)!=null&&Rim(j.Goal)||ValidTractOrder(j))&&j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K);  // ↳ Ort des Umlands oder erreichbares Gebiet. Geld, Vorrat und Besuch prüft erst die Ankunft.
+    internal bool ValidForay(TaskOrder j)=>(Outskirts.Place(j.K)!=null&&Rim(j.Goal)||ValidTractOrder(j))&&j==new TaskOrder(Outskirts.Tool,j.Goal,0,j.K,Units:Tract.FromKey(j.K)!=null?Stride:0);  // ↳ Ort des Umlands oder erreichbares Gebiet, die Menge nur mit Wanderstiefeln (BP-012.02). Geld, Vorrat und Besuch prüft erst die Ankunft.
 
     // Rückkehr zum Wanderweg: Tageskarte bezahlen, Funde einlagern, Zähler fortschreiben.
     Result FinishForay(TaskOrder j){  // ↳ Aufruf aus Complete.

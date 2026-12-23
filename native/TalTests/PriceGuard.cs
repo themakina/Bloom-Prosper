@@ -1123,7 +1123,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von Smoked.
     // Landkarte (BP-012.01): Ware erreicht den Hof aus einem Gebiet der Gegend, Geld verlässt ihn dabei nicht. Vorschau,
     // Funde, Ausgang und Ansicht ändern nichts, derselbe Gang führt auf zwei geladenen Kopien zum selben Hof, die Kasse
-    // bleibt gleich und die Ware wächst genau um die festen Funde des Gebiets.
+    // bleibt gleich und die Ware wächst genau um die festen Funde des Gebiets. Ein Gang zu einer Fundstelle (BP-012.02)
+    // bringt Fundstücke, aber weder Geld noch Ware.
     static void Survey(Probe p)  // ↳ Vergleichshof mit einem Nachbargebiet, in dem im Frühling etwas wächst.
     {  // ↳ Beginn von Survey.
         int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
@@ -1149,8 +1150,26 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (y.PreviewForay(t.Key).Ok || y.Foray(quote).Ok) p.Note("P0 Landkarte erlaubt einen zweiten Gang am selben Tag", t.Id);  // ↳ Ein Gang je Gebiet und Tag.
             if (Consistent(y) is { Length: > 0 } broken) p.Note("P0 Ware aus einem Gebiet ohne eindeutige Charge", $"{t.Id} · {broken}");  // ↳ Chargen und Lager stimmen.
         }  // ↳ Ende des Gangs.
+        // Fundstelle (BP-012.02): Beute bringt weder Geld noch Ware. Nächster verlassener Ort, dessen erstes Behältnis ein Stück enthält.
+        var z = Load(Save(v));  // ↳ Frische Kopie des Vergleichshofs.
+        var spot = Enumerable.Range(0, 625).Select(i => new Tract(i % 25 - 12, i / 25 - 12)).Where(a => z.RelicSiteIn(a) is { } s && z.RelicIn(a, 0, s, _ => false) != null)  // ↳ Fundstellen mit Stück.
+            .OrderBy(a => a.Ring).ThenBy(a => a.X).ThenBy(a => a.Z).First();  // ↳ Die nächste zuerst.
+        if (!z.Reachable(spot)) { TractTests.Chain(z, spot); z = Load(Save(z)); }  // ↳ Weg dorthin erkundet, Buch gültig.
+        Previewed(p, z, "Fundstelle", [("Behältnisse", x => x.RelicBoxes(spot).Select(b => $"{b.Box} {b.Searched} {b.Relic?.Key}").ToArray()), ("Gang", x => x.PreviewForay(spot.Key))]);  // ↳ Ansehen ändert nichts.
+        Reloaded(p, z, "Fundstelle", [("Fundstelle durchsuchen", x => x.Foray(x.PreviewForay(spot.Key)))]);  // ↳ Derselbe Gang auf geladenen Kopien.
+        decimal before = z.F.Money; int stock = Units(z); int wild = z.TractFinds(spot).Sum(f => f.N); var trip = z.PreviewForay(spot.Key);  // ↳ Kasse, Ware und Angebot vorher.
+        p.Bought++;  // ↳ Zählt den geprüften Weg.
+        if (!trip.Ok || !z.Foray(trip).Ok) p.Note("P0 Fundstelle lehnt einen gültigen Gang ab", $"{spot.Id} · {trip.Problem}");  // ↳ Der Gang ist hier zulässig.
+        else  // ↳ Gang bis zum Ende.
+        {  // ↳ Beginn des Gangs.
+            Drain(z);  // ↳ Gang und Heimweg abschließen.
+            if (z.F.Money != before) p.Note("P0 Fundstelle bucht Geld", $"{spot.Id} · {before} € ≠ {z.F.Money} €");  // ↳ Beute ist kein Geld.
+            if (Units(z) != stock + wild) p.Note("P0 Fundstelle bringt Ware", $"{spot.Id} · {stock} + {wild} ≠ {Units(z)}");  // ↳ Beute ist keine Ware.
+            if (z.RelicCount == 0) p.Note("P0 Fundstelle ohne Fundstück", spot.Id);  // ↳ Das erste Behältnis enthält ein Stück.
+            if (Consistent(z) is { Length: > 0 } broken) p.Note("P0 Ware nach einer Fundstelle ohne eindeutige Charge", $"{spot.Id} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende des Gangs.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
-            Console.WriteLine($"OK LANDKARTE IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, ein Gang ins Gebiet {t.Id} nach Laden gleich, ohne Kosten, {found} Stück Ware nur aus festen Funden, kein zweiter Gang am selben Tag");  // ↳ Nachweis im Kernlauf.
+            Console.WriteLine($"OK LANDKARTE IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, ein Gang ins Gebiet {t.Id} nach Laden gleich, ohne Kosten, {found} Stück Ware nur aus festen Funden, kein zweiter Gang am selben Tag · Fundstelle {spot.Id} mit {z.RelicCount} Fundstücken ohne Geld und ohne Ware");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Survey.
     // Heu aus der eigenen Mahd (BP-052.05): Heu erreicht den Heuboden ohne Geld. Mähvorschau und Heumenge ändern nichts,
     // derselbe Schnitt führt auf zwei geladenen Kopien zum selben Hof, und genau die angekündigte Menge kommt auf den Boden,

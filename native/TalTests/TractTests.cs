@@ -31,7 +31,7 @@ public static class TractTests  // ↳ Kurzlauf Tal.Tests --landkarte
         }  // ↳ Ende der Versuche
     }  // ↳ Ende von Alone
     // Ein ganzer Gang in ein Gebiet: Vorschau, Start, Ausgang, Speichern unterwegs, Abrechnung, Heimweg.
-    static (Valley V,int Units,string Message) Go(Valley v,Tract t,bool alone=false){  // ↳ Liefert den Hof danach, die Menge und die Rückmeldung.
+    internal static (Valley V,int Units,string Message) Go(Valley v,Tract t,bool alone=false){  // ↳ Liefert den Hof danach, die Menge und die Rückmeldung.
         var quote=v.PreviewForay(t.Key);Check(quote.Ok&&quote.Cost==0,$"{t.Id} · {quote.Problem}");  // ↳ Der Gang ist möglich und kostet nichts.
         var expected=v.TractFinds(t);int trips=v.S.Survey?.Trips??0;decimal money=v.F.Money;  // ↳ Feste Funde, Zähler und Kasse vorher.
         var before=expected.ToDictionary(f=>f.Good.Key,f=>Lots(v,f.Good.Key));int sum=expected.Sum(f=>f.N);  // ↳ Chargen vorher und erwartete Menge.
@@ -40,7 +40,7 @@ public static class TractTests  // ↳ Kurzlauf Tal.Tests --landkarte
         var started=v.Foray(quote);Check(started.Ok,started.Message);  // ↳ Start zum gezeigten Angebot.
         if(alone){v.Advance(1/Valley.ClockRate);Alone(v,"Auf dem Weg zum Hofrand");}  // ↳ Schon auf dem Hinweg kein zweiter Auftrag.
         for(int i=0;!v.Roaming;i++){Check(i<40000,"Hofrand nicht erreicht");v.Advance(.05/Valley.ClockRate);}  // ↳ Weg bis zum Ausgang.
-        Check(v.ForayBack is int back&&back>=v.F.Minutes+Countryside.Minutes(t,gate)-1,$"Rückkehrzeit nach {Countryside.Minutes(t,gate)} Minuten");  // ↳ Die Länge des Gangs folgt der Entfernung.
+        Check(v.ForayBack is int back&&back>=v.F.Minutes+v.TractMinutes(t,gate)-1,$"Rückkehrzeit nach {v.TractMinutes(t,gate)} Minuten");  // ↳ Die Länge des Gangs folgt der Entfernung, mit Wanderstiefeln kürzer (BP-012.02).
         v.Advance(5/Valley.ClockRate);Check(v.Roaming&&v.Player.Work>0,"Unterwegs im Gebiet");  // ↳ Fünf Spielminuten draußen.
         if(alone)Alone(v,"Unterwegs im Gebiet");  // ↳ Auch draußen bleibt der Gang allein.
         v=Reload(v);Check(v.Roaming,"Nach dem Laden weiter unterwegs");  // ↳ Speichern mitten im Gang.
@@ -53,7 +53,7 @@ public static class TractTests  // ↳ Kurzlauf Tal.Tests --landkarte
         return (v,sum,said);  // ↳ Hof nach dem Gang.
     }  // ↳ Ende von Go
     // Gültiges Buch der Landkarte ohne Gang: eine Kette erkundeter Gebiete vom Bekannten bis vor das Ziel, alle heute.
-    static void Chain(Valley v,Tract goal){  // ↳ Für Reichweite und Aussichtspunkt, ohne Funde.
+    internal static void Chain(Valley v,Tract goal){  // ↳ Für Reichweite und Aussichtspunkt, ohne Funde.
         var book=v.S.Survey??=new(){Since=v.F.Day,Term=v.F.Calendar/Math.Max(1,v.F.Options.Length)};  // ↳ Buch wie nach dem ersten Gang.
         var from=new Dictionary<Tract,Tract>();var queue=new Queue<Tract>();  // ↳ Breitensuche vom Bekannten.
         for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++){var t=new Tract(x,z);if(v.Explored(t)){queue.Enqueue(t);from[t]=t;}}  // ↳ Hof, Dorf, Orte und Erkundetes.
@@ -145,7 +145,7 @@ public static class TractTests  // ↳ Kurzlauf Tal.Tests --landkarte
         var reach=FarmFixtures.Reload(v);Check(reach.Finish().Ok,"Morgen für die Reichweite");int ring=1;  // ↳ Neuer Tag, früh am Morgen.
         for(int r=2;r<=Countryside.Reach;r++){var t=new Tract(-r,0);if(reach.Explored(t)){ring=r;continue;}Chain(reach,t);if(!reach.PreviewForay(t.Key).Ok)break;ring=r;}  // ↳ Bis die Dämmerung den Gang sperrt, schon erkundete Gebiete zählen als erreicht.
         var edge=new Tract(-(ring+1),0);string block=reach.PreviewForay(edge.Key).Problem;  // ↳ Erster gesperrter Ring.
-        Check(ring>=8&&ring<=14&&block.Contains("Dämmerung"),$"Tagesreichweite {ring} Gebiete · {block}");  // ↳ Etwa zehn Gebiete, dann reicht der Tag nicht.
+        Check(ring>=8&&ring<=14&&(block.Contains("Dämmerung")||reach.HasRelic(Relics.Lantern)&&block.Contains("Sturmlaterne")),$"Tagesreichweite {ring} Gebiete · {block}");  // ↳ Etwa zehn Gebiete, dann reicht der Tag nicht, auch wenn ein früherer Gang die Sturmlaterne fand (BP-012.02).
         var reloaded=Reload(reach);Check(reloaded.S.Survey!.Explored.Count==reach.S.Survey!.Explored.Count,"Lange Kette lädt");  // ↳ Gültiges Buch.
 
         // Aussichtspunkt: nächster Aussichtspunkt in der Nähe, erkundet über eine Kette. Die Gebiete ringsum sind überblickt.
