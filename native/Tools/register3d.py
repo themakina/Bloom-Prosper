@@ -262,8 +262,8 @@ EVIDENCE.update(Rueckgabekern='Erstattung und Bestand im Linux-Kernlauf',Rueckga
 LOG.update(Luftspiel='WieseOhnePollendreiecke-Linux')  # ↳ Verknüpft die Windprobe und die zusätzliche Grafikprobe mit demselben Spielstand.
 PROBE_TYPES.update(Luftspiel='Spiel')  # ↳ Die Proben prüfen den Godot-Client auf Linux.
 EVIDENCE.update(Luftspiel='Umgebungsdetails im Linux-Client ohne Bildausgabe')  # ↳ Trennt die automatisierte Prüfung der Szene von einer Sichtprüfung.
-# Sperlinge sitzen aufrecht (BP-103.05): Haltungsprobe aus jeder Klickfolge im eigenen Lauf.
-LOG.update(Sperlingshaltung="Sperlingshaltung-Linux")  # ↳ Die Haltungsprobe steht auf diesem Lauf.
+# Sperlinge sitzen aufrecht (BP-103.05): Haltungsprobe aus jeder Klickfolge im Sammellauf 28.
+LOG.update(Sperlingshaltung="Sammlung28-Linux")  # ↳ Die Haltungsprobe steht auf diesem Lauf.
 PROBE_TYPES.update(Sperlingshaltung="Spiel")  # ↳ Sie läuft im Client am Ende der Grafikprüfung jeder Klickfolge.
 EVIDENCE.update(Sperlingshaltung="Haltung der Sperlinge im Shader und ihre Nachrechnung an jedem Punkt des Modells, kein Punkt unter dem First, waagerecht im Flug, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Haltungsprobe.
 
@@ -388,8 +388,8 @@ EVIDENCE.update(Freizeichnenkern="Freie Konturen, Flächen und Baukosten",Freize
 LOG.update(Wiesenbluetenspiel="Wiesenblueten-Linux", Wiesenbluetenkern="Wiesenblueten-Linux")  # ↳ Verknüpft Wiese, Saat, Pinsel und Boden mit dem gemeinsamen Linux-Lauf.
 PROBE_TYPES.update(Wiesenbluetenspiel="Spiel", Wiesenbluetenkern="Kern")  # ↳ Trennt die Fachregeln für Saat, Beetvergleich und Wildsalat von den Proben im Spiel.
 EVIDENCE.update(Wiesenbluetenkern="Wildsalat, Punktsaat mit anteiliger Ernte und Beetvergleich", Wiesenbluetenspiel="Wiesenblüten, Löwenzahn, Pinselfüllung, Saatpunkte, Dichte und Bodenkarten")  # ↳ Benennt die Probe im Spiel ohne persönliche Bildabnahme.
-# Wiesenblumen in Horsten und Flecken (BP-101.02): Gartenproben, Mahd, Löwenzahn und Saatproben aus dem eigenen Lauf.
-LOG.update(Blueten="Wiesenhorste-Linux", Wiesenbluetenspiel="Wiesenhorste-Linux")  # ↳ Die geänderten Blütenformen und Flecken stehen auf diesem Lauf.
+# Wiesenblumen in Horsten und Flecken (BP-101.02): Gartenproben, Mahd, Löwenzahn und Saatproben aus der Gartenprobe des Sammellaufs 28.
+LOG.update(Blueten="Sammlung28-Linux", Wiesenbluetenspiel="Sammlung28-Linux")  # ↳ Die geänderten Blütenformen und Flecken stehen auf diesem Lauf.
 EVIDENCE.update(Blueten="Horste und Flecken gleicher Art, vier Dichten, Wegbau und Mahd im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Gartenprobe.
 
 LOG.update(Hofblickabstand="Hofblick-Linux")  # ↳ Belegt den Pflanzabstand in geteilten Beeten mit dem gesicherten Hofblick-Lauf.
@@ -2278,24 +2278,24 @@ EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Ke
 EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 
-# Laub behält im Morgenlicht sein Grün (BP-103.06): Probe der Farbabstimmung aus der Grafikprobe im eigenen Lauf.
-LOG.update(Laubgruen="Laubgruen-Linux")  # ↳ Die Laubprobe steht auf diesem Lauf.
+# Laub behält im Morgenlicht sein Grün (BP-103.06): Probe der Farbabstimmung aus der Grafikprüfung im Sammellauf 28.
+LOG.update(Laubgruen="Sammlung28-Linux")  # ↳ Die Laubprobe steht auf diesem Lauf.
 PROBE_TYPES.update(Laubgruen="Spiel")  # ↳ Sie läuft im Client zu Beginn der Grafikprobe.
 EVIDENCE.update(Laubgruen="Blauanteil sonnigen Grüns nach der Farbabstimmung, Lage im Shader, Gelb, Grau, Heu, Nacht und Wolken im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Laubprobe.
 
 # BP-105.06: Zeilen ab 16 Punkten schrumpfen in Fenstern nicht auf 13, Regel „Kleinstschrift“.
-LOG.update(Lesbarspiel="Fensteroptik11-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit den Hinweisen im Kamerafenster.
+LOG.update(Lesbarspiel="Sammlung28-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit den Hinweisen im Kamerafenster.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, Zeilen in Fenstern ohne Kleinstschrift, im Linux-Client ohne Bildausgabe")  # ↳ Nennt die Zeilen in Fenstern ohne Kleinstschrift.
 
 # BP-105.05 und BP-105.06: Landkarte mit Hilfestreifen, Mischkultur als Seitenfenster, Einheiten in Versalzeilen.
-LOG.update(Lesbarspiel="Fensteroptik12-Linux", Landkartespiel="Fensteroptik12-Linux", Mischspiel="Fensteroptik12-Linux")  # ↳ Bindet die drei Spielproben an den Lauf von Paket 12.
+LOG.update(Lesbarspiel="Sammlung28-Linux", Landkartespiel="Sammlung28-Linux", Mischspiel="Sammlung28-Linux")  # ↳ Bindet die drei Spielproben an den Sammellauf 28 mit Paket 12, die Mischkultur aus seiner Gartenprobe.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, lange Titel im Inspektor in zwei Zeilen, Zeilen in Fenstern ohne Kleinstschrift, Einheiten in Versalzeilen, im Linux-Client ohne Bildausgabe",  # ↳ Versalzeilen in der Lesbarkeitsprobe.
                 Landkartespiel="Kartenmenü, Hofsuche und Umland ins Fenster, Vorschlag am Nebelrand, Zoom über sechs Stufen und Mausrad, Verschieben und Hof, Wege zu Hof, Talwald und Dorf, Nebel gesperrt, Start im Fenster, Schild am Ausgang, Figur unterwegs, Laden unterwegs, Funde zurück, Texte je Jahreszeit, Hilfestreifen unter der Karte und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Hilfestreifen unter der Landkarte.
                 Mischspiel="Kreis in zwei Halbkreise teilen, Flächen, ein Außenrand, Radieschen und Schnittlauch, laden, getrennt räumen und vereinen, Mischkultur als Seitenfenster mit Kopfleiste und Vorschau genau auf dem Beet in Grundgröße, vergrößert und links angedockt im Linux-Client ohne Bildausgabe")  # ↳ Mischkultur als Seitenfenster.
 
 # BP-105.05: Seitenfenster melden Umrisse auf dem Boden an, Regel „Weltmarke im Fenster“, zuerst die Teilfläche im Saatplan. Hinweisband neben links angedocktem Fenster.
 PROBE_TYPES.update(Saatflaechenspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
-LOG.update(Saatflaechenspiel="Fensteroptik13-Linux")  # ↳ Bindet die Probe an den Lauf von Paket 13.
+LOG.update(Saatflaechenspiel="Sammlung28-Linux")  # ↳ Bindet die Probe an den Sammellauf 28 mit Paket 13.
 EVIDENCE.update(Saatflaechenspiel="Teilfläche im Saatplan eines geteilten Beets in Grundgröße, vergrößert und links angedockt genau auf dem Beet, Regel „Weltmarke im Fenster“ ohne Befund, links angedockt Hinweisband und Navigation ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt den Nachweis.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map

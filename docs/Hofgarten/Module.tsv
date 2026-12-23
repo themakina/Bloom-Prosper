@@ -186,7 +186,7 @@ native/Tal/GlassChecks.cs	Clienttest	BP-045 BP-103 BP-021	5	–
 native/Tal/GroundContact.cs	Client	BP-021 BP-101 BP-103	10	–
 native/Tal/GroundMoistureChecks.cs	Clienttest	BP-103 BP-106	6	–
 native/Tal/GuidanceChecks.cs	Clienttest	BP-136 BP-137	18	–
-native/Tal/GuideSheet.cs	Client	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	25	–
+native/Tal/GuideSheet.cs	Client	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	26	–
 native/Tal/HallChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	35	–
 native/Tal/HandContact.cs	Client	BP-102	11	–
 native/Tal/Handles.cs	Client	BP-140 BP-017 BP-030	21	–
@@ -367,7 +367,7 @@ native/Tal/TalkWindow.cs	Client	BP-085 BP-065 BP-080 BP-066	20	–
 native/Tal/TaxChecks.cs	Clienttest	BP-071 BP-072 BP-069	3	–
 native/Tal/TaxPage.cs	Client	BP-071 BP-072 BP-069	15	–
 native/Tal/TerrainSkin.cs	Client	BP-101 BP-011	2	–
-native/Tal/TextFlow.cs	Client	BP-105 BP-087 BP-106	15	–
+native/Tal/TextFlow.cs	Client	BP-105 BP-087 BP-106	16	–
 native/Tal/Thicket.cs	Client	BP-101 BP-011	4	–
 native/Tal/TitleChecks.cs	Clienttest	BP-006 BP-105	4	–
 native/Tal/TitlePages.cs	Client	BP-006 BP-001 BP-105 BP-136	9	–
