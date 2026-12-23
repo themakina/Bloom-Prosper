@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5e7521db46c7efbdd1d10bdfb66bcfc7df7cd84a3b462d35640aa8276839e1a0) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d649f124f8912468b7026d76099b66544a75fed17483179145fb64d0498311e8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 755 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 15606 |
+| Roslyn-Einträge | 4231 | 15611 |
 | Eigene Unterfunktions-IDs | 168 | 807 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1018, neu 11517, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1018, neu 11522, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Klares Glas wie im Zielbild](https://github.com/themakina/Bloom-Prosper/blob/d649f124f8912468b7026d76099b66544a75fed17483179145fb64d0498311e8/docs/Weitental2/Tests31/Klarglas-Linux.txt) · [Spielcode 5e7521db46c7](https://github.com/themakina/Bloom-Prosper/commit/5e7521db46c7efbdd1d10bdfb66bcfc7df7cd84a3b462d35640aa8276839e1a0). Perlenregel und Deckkraft im Shader von Klarglas und Fensterglas, Nachrechnung der Perlengröße mit der echten Kamera auf jedem Glasdreieck des Gewächshauses in Start- und Nahansicht, im Linux-Client ohne Bildausgabe. Das Bild selbst prüft die Probe nicht, der Vergleich mit dem Zielbild stammt aus der Startansicht mit Softwaredarstellung. Die Sichtprüfung auf einer Grafikkarte unter Windows steht aus.
 - [Geschichten nach der Haltung](https://github.com/themakina/Bloom-Prosper/blob/7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8/docs/Weitental2/Tests31/Sammlung29-Linux.txt) · [Spielcode 0234539c33b8](https://github.com/themakina/Bloom-Prosper/commit/0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117). 24 Fassungen für zufriedene und skeptische Haushalte nur vor der Grundfassung, Haltung ab dem Morgen danach, drei Ausgänge aus demselben Hof, ohne Dorfleben Grundfassung, alle 161 Kapiteltexte in drei Zeilen. Nur Linux, Windows und persönliche Abnahme offen.
 - [Nachrichten aus dem Umland im zweiten bis fünften Jahr](https://github.com/themakina/Bloom-Prosper/blob/7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8/docs/Weitental2/Tests31/Sammlung29-Linux.txt) · [Spielcode 0234539c33b8](https://github.com/themakina/Bloom-Prosper/commit/0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117). 96 Nachrichten für Talbach, Talwald und Talhang im zweiten bis fünften Jahr, zusammen 360 Nachrichten, jeder Ort mit eigenen in jedem Jahr und jeder Jahreszeit, jede Zeile erreichbar, alle passen in den Talboten. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Anlässe, Nachrichten und Echos im vierten und fünften Jahr](https://github.com/themakina/Bloom-Prosper/blob/7b0f4bcb86f76225695f5fc2322bc66d68e70a4052f2e402e182db6b824d15b8/docs/Weitental2/Tests31/Sammlung29-Linux.txt) · [Spielcode 0234539c33b8](https://github.com/themakina/Bloom-Prosper/commit/0234539c33b84a600b12339c799a7694ee1201bcd300cdb9cb95f2034f814117). 61 Anlässe, 50 Nachrichten und 26 Echos für das vierte und fünfte Jahr, zusammen 368 Anlässe, 264 Nachrichten und 247 Echos, jede Zeile erreichbar, in jedem Jahr Sätze des laufenden Jahres, alle Sätze passen in Karte und Talboten. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.

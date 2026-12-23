@@ -68,6 +68,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Pfützen** · Nach einem Regenschauer spiegeln die Pfützen in der Wiese mit der Sonne im Rücken den blauen Himmel. Dreh die Ansicht am Abend mit **Q** und **E** zur tiefen Sonne, dann glänzen sie golden. Bei **Grafik → Spiegelungen → Aus** bleibt das Wasser matt.
 
+> **In Entwicklung auf main · Klares Glas** · In der Startansicht siehst du durch das Glasdach des Gewächshauses auf die Tomaten. Zoome nach dem Regen nah an das Dach heran, dann hängen feine Regenperlen auf den Scheiben.
+
 > **In Entwicklung auf main · Sperlinge** · Zoome bei Tageslicht und trockenem Wetter an den First des Hofs heran. Die Haussperlinge sitzen dort aufrecht mit hellgrauer Brust wie im Zielbild und legen sich erst beim Auffliegen waagerecht.
 
 Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
