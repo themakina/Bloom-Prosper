@@ -110,6 +110,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Außenfläch
     }  // ↳ Ende von OutfieldWalk
     // Arbeit vor Ort: je Nutzung fest, das Abfischen im Herbst dauert länger.
     static int OutfieldLabour(Outfield h,int season)=>h.Use.Key=="teich"&&season==2?Outfields.NetWork:h.Use.Work;  // ↳ Spielminuten vor Ort.
+    // Gehzeit einer Richtung und Arbeit vor Ort für die Anzeige, null ohne Fläche oder ohne freien Ausgang.
+    public (int Walk,int Work)? OutfieldLeg(Tract t)=>OutfieldIn(t) is {} h&&Gate(t) is {} gate?(OutfieldWalk(h,gate),OutfieldLabour(h,F.Season)):null;  // ↳ Für Flächenansicht und Probe, dieselbe Rechnung wie der Auftrag.
     // Dauer eines Gangs zur Fläche ab seinem Ausgang in Spielminuten, 0 bei jedem anderen Auftrag. Für ValidForay.
     int OutfieldMinutes(TaskOrder j)=>Outfields.FromKey(j.K) is {} t&&OutfieldIn(t) is {} h?2*OutfieldWalk(h,j.Goal)+OutfieldLabour(h,F.Season):0;  // ↳ Hin, dort und zurück.
 

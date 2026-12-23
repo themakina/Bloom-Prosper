@@ -349,7 +349,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Landkarte.
         string name=Countryside.NameAt(S.Seed,t);var sight=Countryside.SightAt(S.Seed,t);  // ↳ Flurname und Ort.
         string head=first?$"Neues Gebiet   ·   {name}, {Countryside.FormAt(S.Seed,t).Name}"+(sight==null?"":$"   ·   {Countryside.SightName(S.Seed,t,sight)} entdeckt")+  // ↳ Beim ersten Gang mit Landschaft und Ort.
             (site==null?"":$"   ·   {Relics.SiteName(S.Seed,t,site)} entdeckt")+  // ↳ Oder mit dem verlassenen Ort.
-            (TownIn(t) is {} town?$"   ·   {(town.Town?"Kleinstadt":town.Kind.Name)} {town.Name} entdeckt":""):name;  // ↳ Oder mit einem Nachbardorf oder der Kleinstadt (BP-012.03).
+            (TownIn(t) is {} town?$"   ·   {(town.Town?"Kleinstadt":town.Kind.Name)} {town.Name} entdeckt":"")+  // ↳ Oder mit einem Nachbardorf oder der Kleinstadt (BP-012.03).
+            (OutfieldIn(t) is {} plot?$"   ·   {plot.Use.Name} zu verkaufen":""):name;  // ↳ Oder mit Land zum Kauf, das die Karte ab jetzt zeigt (BP-012.05).
         string view=first&&sight?.Key==Countryside.Overlook?"   ·   Die Karte zeigt die Gebiete ringsum.":"";  // ↳ Der Aussichtspunkt deckt den Nebel weiter auf.
         Revision++;  // ↳ Karte, Fenster und Hofchronik zeichnen neu.
         return Yes(head+(loot==""?"":"   ·   "+loot)+$"   ·   {what}"+(left>0?$"   ·   {left} mangels Platz zurückgelassen":"")+view);  // ↳ Rückmeldung für Tagebuch und Meldung, Fundstücke vorn, damit die einzeilige Meldung sie zeigt.

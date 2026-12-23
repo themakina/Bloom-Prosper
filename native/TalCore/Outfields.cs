@@ -17,6 +17,7 @@ public sealed record OutfieldUse(string Key,string Name,char Genus,string[] Form
     public bool Leased=>Rent>0;  // ↳ Schafweide und Acker sind verpachtet.
     public string The=>Genus switch{'f'=>"die",'m'=>"den",_=>"das"};  // ↳ Artikel im Akkusativ, etwa „für den Acker“.
     public string To=>Genus=='f'?"zur":"zum";  // ↳ Mit Artikel im Dativ, etwa „zum Waldstück“.
+    public string Your=>Genus=='f'?"Deine":"Dein";  // ↳ Besitz im Nominativ, etwa „Dein Acker“ oder „Deine Heuwiese“.
 }  // ↳ Ende von OutfieldUse
 // Lage einer Fläche: Name, passende Landschaften und Nutzungen (leer für alle), Zuschlag auf Ertrag, Gehzeit und Preis in
 // Prozent und Text. Ein Minus macht die Fläche ärmer, langsamer erreichbar oder billiger.
@@ -56,9 +57,9 @@ public static class Outfields  // ↳ Katalog ohne Spielstand.
         new("teich","Fischweiher",'m',["weiher"],60,.30m,0,400,1200,  // ↳ Nur am Weiher.
             "Ein Weiher mit Karpfen und Schleien. Im Frühling und Sommer mit der Angel, im Herbst wird abgefischt, im Winter friert er zu."),  // ↳ Text in der Flächenansicht.
         new("weide","Schafweide",'f',["hecken","fels"],0,.06m,65,1500,4000,  // ↳ Magere Hänge und Kuppen.
-            "Magere Hänge, die ein Wanderschäfer beweidet. Er zahlt am ersten Abend von Frühling, Sommer und Herbst die Pacht."),  // ↳ Text in der Flächenansicht.
+            "Magere Hänge, auf denen eine Schäferei aus der Gegend ihre Herde weiden lässt. Die Pacht kommt am ersten Morgen von Frühling, Sommer und Herbst."),  // ↳ Text in der Flächenansicht.
         new("acker","Acker",'m',["feld"],0,.09m,200,1500,3600,  // ↳ Felder.
-            "Ein Acker, den ein Bauer aus der Gegend bestellt. Am ersten Abend des Herbsts, nach der Ernte, zahlt er die Pacht."),  // ↳ Text in der Flächenansicht.
+            "Ein Acker, den ein Hof aus der Gegend bestellt. Die Pacht kommt einmal im Jahr, am ersten Morgen des Herbsts nach der Ernte."),  // ↳ Text in der Flächenansicht.
     ];  // ↳ Ende von Uses
     public static readonly OutfieldLay[] Lays=[  // ↳ Neue Lagen nur hinten anfügen.
         new("sued","Südhang",["wiese","hecken","laubwald","fels","feld"],[],20,0,15,"Viel Sonne und früh trocken. Gras und Obst wachsen hier kräftiger."),  // ↳ Mehr Ertrag, teurer.

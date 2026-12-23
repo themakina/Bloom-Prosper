@@ -28,7 +28,7 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
         OpenLandMap(all.FirstOrDefault(t=>V.LevelOf(t.At)==TractLevel.Seen)?.At??CityRumour);  // ↳ Aus der Ferne gesehen oder die Stadt im Nebel.
     }  // ↳ Ende von OpenNearestTown
     // Wechselt rechts zur Dorfansicht. Die Auswahl bleibt, solange es derselbe Ort ist.
-    internal void ShowTown(Tract at){if(townAt!=at){townPick.Clear();townPage=0;townAt=at;}landTown=true;landFinds=false;}  // ↳ Neuer Ort, neue Auswahl.
+    internal void ShowTown(Tract at){if(townAt!=at){townPick.Clear();townPage=0;townAt=at;}landTown=true;landFinds=landPlot=false;}  // ↳ Neuer Ort, neue Auswahl, ohne Fundstücke und Flächenansicht.
     // Gewählte Stück einer Ware.
     internal int Picked(string k,int q)=>townPick.FirstOrDefault(p=>p.K==k&&p.Q==q).N;  // ↳ Null, wenn nicht gewählt.
     // Auswahl mit geänderter Menge einer Ware, an ihrer bisherigen Stelle oder hinten. Null nimmt die Ware heraus.
