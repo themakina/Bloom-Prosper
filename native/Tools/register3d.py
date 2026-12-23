@@ -2066,9 +2066,9 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
                 Fundstellenspiel="Texte von Orten samt jeder Fassung ihrer Geschichte, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche mit Blättern über alle Seiten und Orten je Sammlung, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
-# TalCore/Anfragen.psv. Kern und Fenster laufen auf dem Sammellauf 29 mit neuen Anlässen bis ins fünfte Jahr, nach der
+# TalCore/Anfragen.psv. Kern und Fenster laufen auf dem Sammellauf 30 mit Anlässen bis ins fünfte Jahr und der Kuhmilch, nach der
 # Erweiterung für das erste Jahr mit der strengeren Probe für Auswahl, Anteil und gesperrte Namen.
-LOG.update(Anlasskern="Sammlung29-Linux", Anlassspiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem Lauf mit den Anlässen des vierten und fünften Jahres.
+LOG.update(Anlasskern="Sammlung30-Linux", Anlassspiel="Sammlung30-Linux")  # ↳ Beide Arten aus dem Sammellauf 30 mit den Anlässen bis ins fünfte Jahr und der Kuhmilch.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="376 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, der häufigste bei höchstens 29 %, ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, Kuhmilch mit vier Anlässen im Café und vier im Gasthof, keine Namen, Termine und Zahlen, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2182,9 +2182,9 @@ EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anle
 
 # BP-087.03: Echo der Lieferungen im Talboten. 251 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
 # Jahreszeit und Spieljahr des Liefertags, am Morgen nach einer gelieferten Anfrage oder Abholung an Stelle der Nachricht
-# aus dem Dorf. Kein Echo wiederholt einen Anlass. Kern und Talbote laufen auf dem Lauf mit den Echos des vierten und
-# fünften Jahres.
-LOG.update(Echokern="Sammlung29-Linux", Echospiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem Lauf, der neue Echos bis ins fünfte Jahr bringt.
+# aus dem Dorf. Kein Echo wiederholt einen Anlass. Kern und Talbote laufen auf dem Sammellauf 30 mit den Echos des
+# vierten und fünften Jahres und der Kuhmilch.
+LOG.update(Echokern="Sammlung30-Linux", Echospiel="Sammlung30-Linux")  # ↳ Beide Arten aus dem Sammellauf 30 mit den Echos bis ins fünfte Jahr und der Kuhmilch.
 PROBE_TYPES.update(Echokern="Kern", Echospiel="Spiel")  # ↳ Trennt Tabelle, Wahl und Belege im Kern von der Zeile im Talboten.
 EVIDENCE.update(Echokern="251 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, auch für die Kuhmilch in Café und Gasthof, jede Zeile erreichbar, kein Satz wie ein Anlass, Verteilung genau nach Gewicht, "
                 "sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, fremde und ältere Belege ohne Echo, "
@@ -2312,17 +2312,16 @@ EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 161 Fas
 
 # Spiellogik beim Durchspielen, Paket 17: Markttipp, Schwerpunkt, Arbeitsvorrang, Glas und Nachbarbetrieb in passender Zahl und
 # passendem Fall (BP-058.15, BP-094.05, BP-024.07, BP-034.04, BP-086.02).
-LOG.update(Chronikkern="Spiellogik17-Linux", Freundschaftkern="Spiellogik17-Linux", Konkurrenzkern="Spiellogik17-Linux", Personalkern="Spiellogik17-Linux", Baumobstkern="Spiellogik17-Linux")  # ↳ Freundschaft, Hofchronik, Personal, Baumobst in der Hofküche und Nachbarhöfe am Markt aus einem Lauf.
+LOG.update(Chronikkern="Sammlung30-Linux", Freundschaftkern="Sammlung30-Linux", Konkurrenzkern="Sammlung30-Linux", Personalkern="Sammlung30-Linux", Baumobstkern="Sammlung30-Linux")  # ↳ Freundschaft, Hofchronik, Personal, Baumobst in der Hofküche und Nachbarhöfe am Markt aus einem Lauf.
 EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung, Stufen, die alles versprechen, verlangen alles, Streuobst ohne einzelne Obstart, Schwerpunkt ohne Lauf mit „Für Wurzeln und Knollen läuft kein Schwerpunkt.“")  # ↳ Ergänzt den Nachweis aus Spiellogik17-Linux.
 EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Erinnerung eines Haushalts als eigene Zeile ab dem Morgen danach mit gleichen Punkten und ohne Dorfleben keine, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik17-Linux.
 EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nachbarhöfe, Saatgut aus eigener Kasse, Lieferungen ins Marktangebot, Ausweichen, Lagern, Schalter, Bloom World und beschädigte Kassen, leere Kasse mit „Gärtnerei Sonnenhang · kein Geld für das Saatgut.“")  # ↳ Ergänzt den Nachweis aus Spiellogik17-Linux.
-EVIDENCE.update(Personalkern="Personal im vollständigen Linux-Kernlauf, gleiche Stufe eines Bereichs mit „Der Bereich Tiere hat bereits die Stufe Normal.“")  # ↳ Nennt den Nachweis aus Spiellogik17-Linux vollständig.
-EVIDENCE.update(Baumobstkern="Baumobst in der Hofküche im Linux-Kern mit „Ein Glas … wird abgeholt.“ für jedes Rezept aus eigener Baumfrucht")  # ↳ Nennt den Nachweis aus Spiellogik17-Linux vollständig.
+EVIDENCE.update(Personalkern="Personal im vollständigen Linux-Kernlauf, gleiche Stufe eines Bereichs mit „Der Bereich Tiere hat bereits die Stufe Normal.“")  # ↳ Nennt den Nachweis aus Paket 17 vollständig.
+EVIDENCE.update(Baumobstkern="Baumobst in der Hofküche im Linux-Kern mit „Ein Glas … wird abgeholt.“ für jedes Rezept aus eigener Baumfrucht")  # ↳ Nennt den Nachweis aus Paket 17 vollständig.
 
 # Spiellogik beim Durchspielen, Paket 18: eigenes Hilfethema für die Seite Steuern der Hofkasse mit Weg, Folgen nach dem
-# Steuerbuch und Eintrag unter „Möglichkeiten am Hof“ (BP-071.10, BP-136.01). Der Lauf prüft main nach Sammellandung 27
-# mit Paket 17, deshalb stehen auch dessen Arten auf ihm.
-LOG.update(Steuerkern="Spiellogik18-Linux", Steuerspiel="Spiellogik18-Linux", Hilfezielspiel="Spiellogik18-Linux", Chronikkern="Spiellogik18-Linux", Freundschaftkern="Spiellogik18-Linux", Konkurrenzkern="Spiellogik18-Linux", Personalkern="Spiellogik18-Linux", Baumobstkern="Spiellogik18-Linux")  # ↳ Steuern, Hilfeziele und die Arten aus Paket 17 aus einem Lauf auf main mit Paket 17.
+# Steuerbuch und Eintrag unter „Möglichkeiten am Hof“ (BP-071.10, BP-136.01). Beide Pakete stehen auf dem Sammellauf 30.
+LOG.update(Steuerkern="Sammlung30-Linux", Steuerspiel="Sammlung30-Linux", Hilfezielspiel="Sammlung30-Linux", Chronikkern="Sammlung30-Linux", Freundschaftkern="Sammlung30-Linux", Konkurrenzkern="Sammlung30-Linux", Personalkern="Sammlung30-Linux", Baumobstkern="Sammlung30-Linux")  # ↳ Steuern, Hilfeziele und die Arten aus Paket 17 aus einem Lauf auf main mit Paket 17.
 EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre, Steuern in der Kassenprognose, Steuern in Heute am Hof, Steuern des Abends vor einem Kauf, Rate vor den Steuern in Heute am Hof und im Ruhefenster, Löhne, Kühlstrom und Police des Abends vor Rate und Steuern in Heute am Hof und in der Kreditwarnung, Vertragsstrafe vor der Rate, offene Löhne im Kostenhinweis, Hofrat und Nachtvorschau, Hilfethema mit Weg in die Hofkasse, Folgen nach dem Steuerbuch und Eintrag unter Möglichkeiten am Hof im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik18-Linux.
 EVIDENCE.update(Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung, Prognose mit Steuern, Heute am Hof führt zu den Steuern, Kostenhinweis, Nachtvorschau und Ruhefenster mit den Steuern des Abends, Kassenkopf und Kassenstand mit Lohn, Kostenhinweis zuerst vor dem Lohn, F1 und Kurzhilfe auf der Seite Steuern, im Kassenstand die Hofkasse im Linux-Client ohne Bildausgabe")  # ↳ Ergänzt den Nachweis aus Spiellogik18-Linux.
 EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, in achtzehn offenen Fenstern und Werkzeugen samt Wasserbuch nennt die Kurzhilfe den Schritt dort statt des Wegs, unter Möglichkeiten am Hof, in der Objekthilfe eines leeren Beets und am Schlauchwagen den Weg, im Linux-Client ohne Bildausgabe")  # ↳ Berichtigt den Nachweis aus Spiellogik18-Linux.
@@ -2331,11 +2330,11 @@ EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Que
 # Merinolandschaf, Rhönschaf, Graue Gehörnte Heidschnucke, Thüringer Waldziege, Bunte Deutsche Edelziege und Rotes Höhenvieh im
 # Offenstall, Seite „Rassen“ in beiden Ställen mit Reitern für Schafe, Ziegen und Rinder und der Weg aus dem Hofatlas. Paket 3 bringt
 # das Hausrind mit Weidetränke und Kuhmilch. Hühnerstall, Brutnest, Offenstall, Fertigkeiten, Anfragen und Ressourcenregister ändern
-# sich mit, darum ziehen ihre Nachweise auf denselben Lauf.
-LOG.update(Rassenkern="Tierrassen5-Linux", Rassenspiel="Tierrassen5-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
-LOG.update(Stallkern="Tierrassen5-Linux", Stallspiel="Tierrassen5-Linux", Weidekern="Tierrassen5-Linux", Weidespiel="Tierrassen5-Linux")  # ↳ Ställe mit Rassen und Rindern im selben Lauf.
-LOG.update(Ressourcenkern="Tierrassen5-Linux", Ressourcenliste="Tierrassen5-Linux", Ressourcenwege="Tierrassen5-Linux")  # ↳ Das Register zählt alle zehn Rassen als vollständig integriert.
-LOG.update(Fertigkeitskern="Tierrassen5-Linux")  # ↳ Weidetränke im Katalog der Tierhaltung. Die Anlässe der Kuhmilch belegt die Art Anlasskern im Block der Anlässe.
+# sich mit, darum ziehen ihre Nachweise auf den Sammellauf 30.
+LOG.update(Rassenkern="Sammlung30-Linux", Rassenspiel="Sammlung30-Linux")  # ↳ Kern, Preisschutz und Bedienung der Rassen aus einem Lauf.
+LOG.update(Stallkern="Sammlung30-Linux", Stallspiel="Sammlung30-Linux", Weidekern="Sammlung30-Linux", Weidespiel="Sammlung30-Linux")  # ↳ Ställe mit Rassen und Rindern im selben Lauf.
+LOG.update(Ressourcenkern="Sammlung30-Linux", Ressourcenliste="Sammlung30-Linux", Ressourcenwege="Sammlung30-Linux")  # ↳ Das Register zählt alle zehn Rassen als vollständig integriert.
+LOG.update(Fertigkeitskern="Sammlung30-Linux")  # ↳ Weidetränke im Katalog der Tierhaltung. Die Anlässe der Kuhmilch belegt die Art Anlasskern im Block der Anlässe.
 PROBE_TYPES.update(Rassenkern="Kern", Rassenspiel="Spiel")  # ↳ Trennt Profile, Kauf, Nachzucht und Gegenproben im Kern von der Seite „Rassen“ im Stall.
 EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Futter nach Gewicht, Legetakt, Ruhe, Härte und Nässe, reinrassige Küken auch aus dem Brutnest, "
                 "Wolle der Schafrassen mit Schur, Wintermilch von Waldziege und Edelziege, Tränke für vier Tiere, Weidetränke mit Ventil am Brunnen, "
@@ -2347,19 +2346,19 @@ EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Fu
 
 # Bedienung, Paket 22: Der laufende Hof bleibt laufend, wenn ein Beet wegfällt, Teilflächen vereint werden, neu eingekauft
 # wird oder Ware zurückgeht (BP-136.09). Kern- und Clientprobe des Einstiegs prüfen den Abbau, die Belegarten stehen darum
-# auf diesem Lauf.
-LOG.update(Einstiegkern="Bedienung-Hof-Laeuft-Linux", Einstiegspiel="Bedienung-Hof-Laeuft-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag samt Abbau eines Beets aus einem Lauf.
+# auf dem Sammellauf 30.
+LOG.update(Einstiegkern="Sammlung30-Linux", Einstiegspiel="Sammlung30-Linux")  # ↳ Einstieg, Hofaufbau und Hofalltag samt Abbau eines Beets aus einem Lauf.
 EVIDENCE.update(Einstiegkern="Einstieg, Hofaufbau und Hofalltag im Linux-Kern, dazu der laufende Hof nach Abbau eines Beets, Vereinen von Teilflächen und neuem Einkauf samt Laden und abgelehnten Tagen", Einstiegspiel="Erster Verkauf, Hofaufbau mit Lernweg samt „Stopp“ während der Beetarbeit, Abbau eines Beets auf dem laufenden Hof und Hofalltag über markierte Ziele im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Proben.
 
 # Bedienung, Paket 23: Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der Personenkarte der eigenen
 # Figur verlassen die Ego-Ansicht wie die Taste F (BP-100.07). Die Hallenprobe prüft das, die Belegart steht darum auf
-# diesem Lauf.
-LOG.update(Egohalle="Bedienung-Ego-Folgen-Linux")  # ↳ Hallenprobe samt Folgen der eigenen Figur aus einem Lauf.
+# dem Sammellauf 30.
+LOG.update(Egohalle="Sammlung30-Linux")  # ↳ Hallenprobe samt Folgen der eigenen Figur aus einem Lauf.
 EVIDENCE.update(Egohalle="Weg zur Wagenstation mit Blick in Laufrichtung, Kasse und Wareneingang ohne Kamerasprung, Wagen und Einpacken am Regal in der Ego-Ansicht, ausgeblendete Schilder vor dem Auge, Folgen der eigenen Figur nach einem Auftrag bleibt, Verfolgen im Arbeitsplan, Treffer in der Hofsuche und Folgen auf der eigenen Personenkarte verlassen die Ansicht wie F, Folgen von Mira und Nahansicht verlassen die Ansicht, unveränderter Marktweg der Hofansicht im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 # Bedienung, Paket 24: Ring am gezeigten Ziel in der Ego-Ansicht, auch hinter Wänden und Hecken (BP-100.09). Die Zeigeprobe
-# prüft Ring, Dauer und Hofansicht, die Belegart steht darum auf diesem Lauf.
-LOG.update(Egozeigen="Bedienung-Ego-Ziel-Linux")  # ↳ Zeigeprobe samt Ring aus einem Lauf.
+# prüft Ring, Dauer und Hofansicht, die Belegart steht darum auf dem Sammellauf 30.
+LOG.update(Egozeigen="Sammlung30-Linux")  # ↳ Zeigeprobe samt Ring aus einem Lauf.
 EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen Brunnen und wählt ihn aus, ein Ring markiert ihn in der Bildmitte und verschwindet nach vier Sekunden, der Blick bleibt ohne Auftrag stehen, die Taste vor führt danach näher heran, die Taste für den Hof dreht zum Wohnhaus und setzt den Ring dort, der ferne Fachmarkt auf der Minikarte und ein ferner Ort springen in die Hofansicht ohne Ring, die Hofansicht zentriert wie bisher, im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
