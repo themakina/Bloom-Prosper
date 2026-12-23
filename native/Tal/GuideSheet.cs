@@ -196,9 +196,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return HereStep(key);  // ↳ Erster Schritt, im offenen Fenster des Themas ohne den Weg dorthin (BP-136.01).
     }  // ↳ Ende von ShortContext
     // Bisher stand etwa in der offenen Hofchronik „Öffne das Hofbuch und wähle „Hofchronik““. In „Möglichkeiten am Hof“ und ohne Fenster bleibt der Weg (BP-136.01).
+    // Saatgut und Gießen nennen im gewählten Werkzeug ebenso den Schritt dort. Objekthilfe und Weltmenü eines Beets sowie der Schlauchwagen führen
+    // zum selben Thema, das Werkzeug ist dort aber noch nicht gewählt. Dort bleibt der Weg.
     string HereStep(string key){  // ↳ Erster Satz der Anleitung für Kurzhilfe und Hinweisband.
         var e=Explanation.All[key];  // ↳ Anleitung des Themas.
-        bool open=App.Panel switch{""=>false,"help"=>waterBook,_=>true};  // ↳ Ein Fenster ist offen. Im Hilfefenster zählt nur das Wasserbuch, „Möglichkeiten am Hof“ nennen weiter den Weg.
+        bool open=App.Panel switch{""=>false,"help"=>waterBook,"info" or "context" or "hose"=>false,_=>true};  // ↳ Ein Fenster ist offen. Im Hilfefenster zählt nur das Wasserbuch, „Möglichkeiten am Hof“ nennen weiter den Weg. Objekthilfe, Weltmenü und Schlauchwagen sind nicht das Werkzeug ihres Themas.
         bool here=e.Path!=""&&open&&ContextTopic()==key;  // ↳ Das Fenster des Themas ist offen, im Wasserbuch etwa die Seite „Boden“.
         return (here?e.Here:e.Steps).Split(". ")[0];  // ↳ Im Fenster der Schritt dort, sonst der Weg.
     }  // ↳ Ende von HereStep

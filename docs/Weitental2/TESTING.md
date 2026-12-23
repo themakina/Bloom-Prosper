@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Saatgut und Gießen im gewählten Werkzeug
+
+[Spielcode b0771c3d1515](https://github.com/themakina/Bloom-Prosper/commit/b0771c3d1515720624e3873931f0b719153c1bae749be8acc2c34dde81fe67c7) · [Prüfstand 96fed476226e](https://github.com/themakina/Bloom-Prosper/commit/96fed476226ebdbca46383989b51cae343e3bfdc6ab922be75084e41ff6996c4) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Saat-Giessen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Saat-Giessen-Linux.txt 'Bedienung Paket 20: Saatgut und Gießen nennen im gewählten Werkzeug den Schritt dort statt des Wegs, Objekthilfe, Weltmenü und Schlauchwagen weiter den Weg (BP-136.01); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 20 der Bedienung setzt auf [Kurzhilfe in sechs weiteren Fenstern](#kurzhilfe-in-sechs-weiteren-fenstern) auf.
+
+- **Saatgut und Gießen (BP-136.01).** Bisher stand im gewählten Saatwerkzeug weiter „Wähle „Saatgut“, die Art und den Abstand“, im Gießwerkzeug „Wähle „Gießen“ und den Bedarf oder eine Menge in Litern“. Jetzt steht der Weg in [Wegweiser.psv](../../native/TalCore/Wegweiser.psv) als eigener Satz in eckigen Klammern. Im gewählten Werkzeug nennen Hinweisband und Kurzhilfe „Lege Art und Abstand fest“ und „Lege den Bedarf oder eine Menge in Litern fest“.
+- **Objekthilfe und Schlauchwagen.** Objekthilfe und Weltmenü eines leeren Beets führen zur Aussaat, der Schlauchwagen zum Gießen. Das Werkzeug ist dort noch nicht gewählt, darum nennen sie weiter den Weg, „Wähle „Saatgut““ und „Wähle „Gießen““.
+- **Kern.** `OK WEGWEISER` (`--centre`) prüft siebzehn Themen mit Weg, darunter Saatgut und Gießen.
+- **Client.** `OK HILFEZIELE` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe in alle siebzehn Fenster und Werkzeuge. Weil der Sprung zur Aussaat ohne leeres Beet zur Beetplanung führt, prüft die Probe das Saatwerkzeug an einem frisch gegrabenen Beet. Dort prüft sie auch Objekthilfe und Schlauchwagen mit Weg.
+- **Gegenprobe.** Zählt die Objekthilfe als Werkzeug, scheitert die Probe an „Objekthilfe am leeren Beet nennt den Weg zur Aussaat · Lege Art und Abstand fest“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1407 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Erinnerung im Plaudern
 
 [Spielcode 8b1c8278231e](https://github.com/themakina/Bloom-Prosper/commit/8b1c8278231e154030610aac15a32bf4e0c5cfaa9428caaf4a817a2e8626b720) · [Prüfstand 34b273ac1e05](https://github.com/themakina/Bloom-Prosper/commit/34b273ac1e05780c9ccd44677532c3be9c023c0c9ca747a784bd71e8ea17eee1) · [Vollständiger Prüflauf unter Linux](Tests31/Erinnerung-Plaudern-Linux.txt)
