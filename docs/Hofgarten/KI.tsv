@@ -859,6 +859,7 @@ BP-058.15	Mit Dorfbewohnern plaudern	relations	Bloom Social	Aktion mit Modellwah
 BP-058.16	Dorfbewohner beschenken	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.17	Briefe und Dank bei neuer Freundschaftsstufe	relations	Bloom Social	Kein Modellauftrag	–
 BP-058.18	Eigener Tagesablauf je Person	dynamics	Bloom Dynamics	Indirekter Bezug	–
+BP-058.19	Geschichten der Dorfbewohner	relations	Bloom Social	Indirekter Bezug	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–

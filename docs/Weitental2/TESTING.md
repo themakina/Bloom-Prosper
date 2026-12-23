@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Geschichten der Dorfbewohner
+
+[Spielcode d123e9fdecc0](https://github.com/themakina/Bloom-Prosper/commit/d123e9fdecc08356c6331d23fe9460757092a9627c724cfcd2f2aa6a0a8a95fd) · [Prüfstand 720ccd227983](https://github.com/themakina/Bloom-Prosper/commit/720ccd227983b1ccfe003df0beb313bd733662b40daf4369d5c1ec2c90a407ad) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfgeschichten-Sammlung22-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dorfgeschichten-Sammlung22-Linux.txt 'Geschichten der Dorfbewohner (BP-058.19) mit 15 Kapiteln je Person, 137 Fassungen nach den Entscheidungen des Hofs und 44 Bitten, Seite Geschichte in Freunde im Dorf, auf dem Landestand der Sammellandung 22 unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.19 auf dem Landestand der [Sammellandung 22 mit Tagesablauf im Dorf, viertem Jahr der Talgeschichte, Wildnisklang und Abendsonne](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne). Er hat 1392 OK-Zeilen, zwei mehr als der Sammellauf ohne seine Grafikprobe mit 1390. Neu sind `OK DORFGESCHICHTEN` und `OK DORFGESCHICHTEN IM FENSTER`. In **Freunde im Dorf** zählt die Probe der Freundschaft 317 statt 312 Bedienflächen ohne Überlagerung und die Probe des Tagesablaufs 208 statt 207 Flächen, weil der Umschalter **Geschichte** neben der Stufe dazukommt. Die Formatprobe der Schaltflächen prüft 39518 statt 39509 Ziele. `OK DAUERLAUF` bleibt mit 84 Ernten und 237 verkauften Stück gleich, die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+### Drei Geschichten in 15 Kapiteln je Person
+
+Neu in BP-058.19: Hanna, Jonas, Ida und Leon erzählen beim Plaudern ab Nachbarschaft je drei aufeinander aufbauende Geschichten in 15 Kapiteln. Welche der 137 Fassungen eine Person erzählt, entscheidet der Spielstand des Hofs in diesem Augenblick, 44 Fassungen enden mit einer Bitte.
+
+- **Kern.** Die [Kernprobe](../../native/TalTests/TaleTests.cs) (`--dorfgeschichten`) prüft die Tabelle mit 15 Kapiteln je Person, 137 Fassungen und 44 Bitten, alle Texte auch mit langen Namen, und weist acht falsche Zeilen ab, etwa ein Kapitel 16, eine unbekannte Bedingung oder einen fremden Platzhalter. Die zwölf früheren Geschichten der Stufen 3 bis 5 stehen wörtlich in den neuen Kapiteln. Auf einem frischen Hof erzählt Hanna erst ab Nachbarschaft, die Kernregel nimmt Kapitel 1 vor den Tagesthemen, und Kasse, Lager, Saat, Kundenbuch, Markt, Vertrauen und Müdigkeit bleiben gleich. Kapitel 2 folgt nach drei Tagen mit der Bitte „Tomaten schenken“, Kapitel 3 erst ab Guter Nachbarschaft. Mit geschenkten Tomaten erzählt derselbe Hof Kapitel 3 anders, und Kapitel 5 unterscheidet zwanzig verkaufte Stück, eine abgesagte Lieferung und keinen Verkauf. Alle 16 Bedingungen lesen nur den Spielstand. Wählt das lokale Modell die Wetterzeile, zählt das Kapitel trotzdem und die Rückmeldung nennt Kapitel und Titel. Ein Spielstand ohne erzähltes Kapitel bekommt keine neuen Felder, nach dem Laden gilt derselbe Abstand, sechs falsche Speicherteile weist die Ladeprüfung ab. Ein Hof ohne besondere Entscheidungen hört alle 60 Kapitel, nach der höchsten Stufe die Kapitel 11 bis 15 im Wochenabstand. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --dorfgeschichten`.
+- **Spiel.** Die [Clientprobe](../../native/Tal/TaleChecks.cs) misst alle 137 Kapiteltexte auf höchstens drei Zeilen und alle Titel, Bitten mit ihrem längsten Stand und Ankündigungen auf eine Zeile. In **Freunde im Dorf** zeigt **Geschichte** vor der Nachbarschaft die Erklärung und „Kapitel 1 folgt ab Nachbarschaft.“, mit fälligem Kapitel trägt der Umschalter eine Marke. **Plaudern** öffnet die Seite mit Kapitel 1, drei Nächte später steht Kapitel 2 mit „Bitte: Tomaten schenken · offen“ und nach dem Geschenk „erfüllt“. **‹** und **›** blättern, ohne den Hof zu ändern, der Wechsel der Person behält die Seite, **Zurück** zeigt wieder Geburtstag und Vorlieben. Die Flächen überlagern sich nicht. Kurzlauf: `--tal-check --tal-dorfgeschichten`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Ob sich die Geschichten über Wochen gut lesen, bleibt persönlich zu prüfen.
+
 ## Sammellandung 23 mit Fundstellen, fünftem Jahr der Talgeschichte, Anlässen der Anfragen und Festformen
 
 [Spielcode ef89aecf4d7c](https://github.com/themakina/Bloom-Prosper/commit/ef89aecf4d7c160d29e7348c8471a4efdac4520c47ab7dba58afd671bda6ad55) · [Prüfstand 0425e9f7ae45](https://github.com/themakina/Bloom-Prosper/commit/0425e9f7ae456c86e02750438675aebf37c0e5dbd242be2064cf121f5be86104) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung23-Linux.txt)
