@@ -7,6 +7,7 @@ public partial class Main  // ↳ Freie Eingabe und Entwurf teilen sich die norm
     internal bool InkBed=>Tool=="hoe"&&Layout==PlotStyle.InkBed;  // ↳ Die Raster sind eigene Werkzeuge.
     internal string InkMode="Malen";  // ↳ Eine Spur malen oder eine freie Fläche umfahren.
     internal int InkWidth=100;  // ↳ Durchmesser in Zentimetern, auch für den Radierer.
+    internal static readonly int[] InkWidths=[10,20,30,60,100,200,300];  // ↳ Vorgaben im Beetfenster vom feinen Saum bis zur großen Pflanzfläche, auch Stufen des Steuerkreuzes.
     internal Cell? InkCursor;  // ↳ Letzter Zeigertreffer in Weltzentimetern.
     internal IReadOnlyList<Cell> InkPreview {get;private set;}=[];  // ↳ Der Rand bleibt auch vor dem dritten Stützpunkt sichtbar.
     readonly List<Cell> inkSamples=[];  // ↳ Nur die tatsächlichen Zeigerereignisse gehören zum Strich.
@@ -20,6 +21,8 @@ public partial class Main  // ↳ Freie Eingabe und Entwurf teilen sich die norm
         if(!InkBed||pressWorld)return;  // ↳ Die Breite gilt für den gesamten folgenden Zug.
         InkWidth=Math.Clamp(width,10,300);NoteTime=0;UpdateDraft();  // ↳ Regler, Eingabe und Mausrad verwenden dieselben Grenzen.
     }
+    // Nächste Vorgabe über oder unter der aktuellen Breite, auch von einem Zwischenwert aus. An den Enden bleibt die Breite.
+    int InkPreset(int delta)=>delta>0?InkWidths.FirstOrDefault(cm=>cm>InkWidth,InkWidths[^1]):InkWidths.LastOrDefault(cm=>cm<InkWidth,InkWidths[0]);  // ↳ Hoch zur nächstgrößeren, runter zur nächstkleineren Vorgabe.
     void ClearInk(){
         inkSamples.Clear();InkPreview=[];inkIssue="";lastStroke=null;  // ↳ Die bereits bestätigten Punkte liegen getrennt im Entwurf.
     }

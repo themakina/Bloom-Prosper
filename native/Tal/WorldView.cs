@@ -626,6 +626,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             foreach(var (light,publicLamp,id) in streetLights) light.Visible=lit&&(publicLamp||v.S.Lights&&v.Connected(id));  // ↳ Setzt Display fort
             lastLit=lit;lastSwitch=v.S.Lights;lightsDirty=false;  // ↳ Setzt lastLit auf lit
         }  // ↳ Ende von Bedingung lit!=lastLit || lastSwitch!=v.S…
+        HomeCutaway(v);  // ↳ Dach des Eigenheims abheben, solange die Hofperson drinnen steht (BP-021.28).
         var pouring=Pouring(v);  // ↳ Initialisiert pouring mit Pouring(v)
         Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People

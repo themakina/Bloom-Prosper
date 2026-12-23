@@ -91,7 +91,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         return model;  // ↳ Liefert model
     }  // ↳ Ende von Model
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta, Slate, Siding, HallFloor, Asphalt, Run }  // ↳ Definiert die Aufzählung Coat
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta, Slate, Siding, HallFloor, Asphalt, Run, Furnish, Cushion, Lacquer, Hide, Chrome }  // ↳ Materialarten der Modelle, die letzten fünf nur für Möbel im Haus ohne Wetter
     sealed class Batch  // ↳ Definiert die Klasse Batch
     {  // ↳ Beginn von Batch
         public readonly List<Vector3> position=[],normal=[];  // ↳ Legt position, normal vom Typ List<Vector3> an
@@ -162,7 +162,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             float w=a.DistanceTo(b),h=a.DistanceTo(d);  // ↳ Legt w, h vom Typ float an
             var u=new Vector2(w*.59f,0);  // ↳ Initialisiert u mit ein neues Objekt vom Typ Vector2
             var v=new Vector2(0,h*.59f);  // ↳ Initialisiert v mit ein neues Objekt vom Typ Vector2
-            if((coat is Coat.Timber or Coat.Joinery)&&h>w){u=new(0,w*.95f);v=new(h*.54f,0);}  // ↳ Führt den Zweig aus, wenn (coat is Coat.Timber or Coat.Joinery…
+            if((coat is Coat.Timber or Coat.Joinery or Coat.Furnish)&&h>w){u=new(0,w*.95f);v=new(h*.54f,0);}  // ↳ Hohe Bretter aus Bauholz, Leisten und Möbelholz bekommen die Maserung längs
             var p=new Vector2((s.position.Count%571)*.027f,(s.position.Count%349)*.043f);  // ↳ Initialisiert p mit ein neues Objekt vom Typ Vector2
             if(coat is Coat.Tile or Coat.Slate){p*=.34f;u*=.169f;v*=.211f;}  // ↳ Führt den Zweig aus, wenn coat is Coat.Tile or Coat.Slate
             if(coat==Coat.Flagstone){u*=.53f;v*=.53f;}  // ↳ Führt den Zweig aus, wenn coat==Coat.Flagstone

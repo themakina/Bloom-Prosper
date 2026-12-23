@@ -2,11 +2,12 @@ using Bloom;  // ↳ Nutzt Ergebnisse, Geldbeträge und Freigaben des Kerns.
 namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 // BP-086.03 · Hoftor der Nachbarhöfe. Die Probe prüft den Verkauf eines Nachbarhofs an die Haushalte: Zug und Bindung
-// jedes Haushalts unabhängig nachgerechnet (Preis gegen den Marktpreis, Lieblingsware, Abwesenheit, Vertrauen und
-// Treueaufschlag), die Reihenfolge der Käufe, die Buchung in Geldbörse, Haushaltsbuch, Vorrat, Tagesbedarf und Kasse des
+// jedes Haushalts unabhängig nachgerechnet (Preis gegen den Marktpreis, Lieblingsware, Abwesenheit, Vertrauen,
+// Treueaufschlag und Erinnerungen an deinen Hof), die Reihenfolge der Käufe, die Buchung in Geldbörse, Haushaltsbuch, Vorrat, Tagesbedarf und Kasse des
 // Hofs auf den Cent, eine unberührte Hofkasse mit Lager und Kundenbuch, einen treuen Haushalt, der bleibt, den
 // Kundenwechsel mit Grund in der Hofpost und keine zweite Meldung in derselben Woche, Mahlzeiten mit Ware vom Hoftor, das
 // Hofbuch „Kundschaft“ und das Haushaltsbuch, angehaltene und aufgegebene Höfe, Speichern und Laden und beschädigte Bücher.
+// Auf einem zweiten Hof bringt eine schlechte Erinnerung eine Kundin zum Bachwiesenhof, eine gute hält eine andere (BP-083.05).
 public static class RivalHomeTests  // ↳ Bündelt die Proben des Hoftors.
 {  // ↳ Beginn von RivalHomeTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Hoftor · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -32,12 +33,20 @@ public static class RivalHomeTests  // ↳ Bündelt die Proben des Hoftors.
         decimal market=v.Game.Price(k,1),price=Math.Clamp(Euro.Round(market*factor),.01m,500m);  // ↳ Preis am Hoftor.
         int discount=(int)Math.Round((market-price)*100/market,MidpointRounding.AwayFromZero);  // ↳ Vorteil in ganzen Prozent.
         int favour=v.Favorite(id,k)?6:0;var patron=v.PatronOf(id);int away=patron==null?0:v.F.Day-patron.Last;  // ↳ Lieblingsware und letzter Einkauf bei dir.
-        int neglect=patron==null||away>=3?10:0,trust=v.TrustBonus(id);  // ↳ Abwesenheit und Vertrauen.
+        int neglect=patron==null||away>=3?10:0,trust=v.TrustBonus(id),memory=v.MemoryPoints(id,k);  // ↳ Abwesenheit, Vertrauen und Erinnerungen, deren Punkte die Probe des Gedächtnisses prüft.
         var parts=new List<(int Part,string Text)>{(neglect,patron==null?"noch nie bei dir eingekauft":$"seit {away} Tagen kein Einkauf bei dir"),  // ↳ Abwesenheit zuerst.
-            (discount,$"{discount} % unter dem Marktpreis"),(favour,$"{Valley.Content.Goods[k].Name} ist Lieblingsware"),(-trust,$"Vertrauen zu deinem Hof {Valley.TrustName(trust)}")};  // ↳ Dann Preis, Lieblingsware und Vertrauen.
+            (discount,$"{discount} % unter dem Marktpreis"),(favour,$"{Valley.Content.Goods[k].Name} ist Lieblingsware"),(-memory,Grudge(v,id)),(-trust,$"Vertrauen zu deinem Hof {Valley.TrustName(trust)}")};  // ↳ Dann Preis, Lieblingsware, schlechte Erinnerung und Vertrauen.
         string reason="";int best=0;foreach(var (part,text) in parts)if(part>best){best=part;reason=text;}  // ↳ Der erste größte Anteil.
-        return new(id,discount+favour+neglect,5+trust+v.Loyalty(id),reason);  // ↳ Grundtreue 5 plus Vertrauen und Treueaufschlag.
+        return new(id,discount+favour+neglect,5+trust+v.Loyalty(id)+memory,reason);  // ↳ Grundtreue 5 plus Vertrauen, Treueaufschlag und Erinnerungen.
     }  // ↳ Ende von Weigh
+    // Stärkste wirksame schlechte Erinnerung eines Haushalts nach der Regel des Gedächtnisses, als Grund am Hoftor.
+    static string Grudge(Valley v,int id){  // ↳ Unabhängig von GateGrudge gerechnet.
+        var notes=v.S.Memory?.People.Find(p=>p.Circle==Valley.HomeCircle&&p.Who==id.ToString(System.Globalization.CultureInfo.InvariantCulture))?.Notes??[];  // ↳ Wissen dieses Haushalts.
+        var n=notes.Where(x=>x.Weight<0&&x.Day<v.F.Day).OrderByDescending(x=>Math.Abs(Valley.Strength(x,v.F.Day))).ThenByDescending(x=>x.Day).ThenBy(x=>x.Kind,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkste, bei Gleichstand die neuere.
+        return n==null?"schlechte Erinnerung an deinen Hof":Recalled(n.Ware,MemoryCatalog.Kinds[n.Kind].Line);  // ↳ Satz wie in der Hofpost des Gedächtnisses.
+    }  // ↳ Ende von Grudge
+    static string Signed(int points)=>points.ToString("+0;−0;0",System.Globalization.CultureInfo.InvariantCulture);  // ↳ Punkte mit Vorzeichen wie im Spiel.
+    static string Recalled(string? ware,string line)=>$"erinnert sich an „{(ware==null?line:$"{Valley.Content.Goods[ware].Name}   ·   {line}")}“";  // ↳ Mit Ware vorn, sonst nur die Zeile.
     // Erwartete Käufe eines Hoftors: stärkster Zug zuerst, je Haushalt höchstens zwei Stück, Bedarf, Platz und Geld.
     static List<(int Id,int N,decimal Paid,string Reason)> Plan(Valley v,string k,decimal factor,int units){  // ↳ Vor dem Verkauf gerechnet.
         decimal price=Math.Clamp(Euro.Round(v.Game.Price(k,1)*factor),.01m,500m);int left=units/2;  // ↳ Preis und Hälfte der Ernte.
@@ -49,6 +58,55 @@ public static class RivalHomeTests  // ↳ Bündelt die Proben des Hoftors.
         }  // ↳ Ende der Haushalte
         return plan;  // ↳ Für den Vergleich.
     }  // ↳ Ende von Plan
+
+    // Zweiter Hof, nur Bachwiesenhof mit Kopfsalat, 2 % unter dem Marktpreis: Hanna war gestern Kundin, bekam vorgestern
+    // verdorbenen Salat und eine abgesagte Übergabe und hatte gestern eine Aussprache mit dem Hof. Die Aussprache ist ihre
+    // stärkste Erinnerung, als Grund am Hoftor zählt aber die stärkste schlechte. Ida fehlt seit vier Tagen, vertraut dem
+    // Hof ein wenig und erinnert sich an eine Aussprache, Premiumgüte und einen fairen Preis. Jonas ist treu. Leon kauft nie
+    // bei dir, gestern wurde ihm eine Übergabe abgesagt: Diese kleine schlechte Erinnerung verdrängt nicht seinen größeren
+    // Grund. Ohne Erinnerungen bliebe Hanna und Idas Zug wäre größer als ihre Bindung. Die Erinnerungen stehen mit den
+    // Vortagen im Spielstand, wie nach Tagen mit diesen Ereignissen, und wirken damit heute.
+    static (int Bad,int Good,int Longest) Memories(){  // ↳ Punkte beider Kundinnen und längster möglicher Grund.
+        var v=Valley.NewFarm(263);Check(v.SetRivals(false).Ok,"Erinnerungen · Nachbarhöfe angehalten");  // ↳ Wie der erste Hof.
+        for(int night=0;night<7;night++)Night(v,"Erinnerungen · Woche ohne Nachbarhöfe");  // ↳ Kundenbuch mit Tagen davor.
+        Check(v.SetRivals(true).Ok&&v.SetDryRule(1).Ok,"Erinnerungen · Nachbarhöfe und Trockenregel");Night(v,"Erinnerungen · erster Morgen");  // ↳ Betriebsbücher ab heute.
+        var brook=v.Neighbours[2];int today=v.F.Day;const int hanna=2,jonas=3,ida=4,leon=5;  // ↳ Bachwiesenhof und die vier Haushalte.
+        Check(v.MemoryOn&&v.S.Memory==null&&brook.Firm is {Gate:null},"Erinnerungen · Dorfleben ohne Erinnerung und ohne Hoftor");  // ↳ Ausgangslage.
+        Customer(v,hanna,today-1);Customer(v,jonas,today,5);v.S.Dry!.Trust[jonas-2]=9;Customer(v,ida,today-4);v.S.Dry!.Trust[ida-2]=1;  // ↳ Kundenbuch und Vertrauen.
+        string home(int id)=>id.ToString(System.Globalization.CultureInfo.InvariantCulture);  // ↳ Kennung im Gedächtnis.
+        v.S.Memory=new(){People=[  // ↳ Erinnerungen der beiden Vortage, nach Haushalt geordnet.
+            new(){Circle=Valley.HomeCircle,Who=home(hanna),Notes=[new(today-2,"verdorben",-12){Ware=Lettuce},new(today-2,"abgesagt",-10){Ware=Lettuce},new(today-1,"aussprache",12)]},  // ↳ Zwei schlechte zum Salat und eine stärkere gute.
+            new(){Circle=Valley.HomeCircle,Who=home(ida),Notes=[new(today-1,"aussprache",12),new(today-1,"premium",6){Ware=Lettuce},new(today-1,"guenstig",4){Ware=Lettuce}]},  // ↳ Drei gute.
+            new(){Circle=Valley.HomeCircle,Who=home(leon),Notes=[new(today-1,"abgesagt",-5){Ware=Lettuce}]}]};  // ↳ Eine kleine schlechte.
+        v=Reload(v);brook=v.Neighbours[2];  // ↳ Die Ladeprüfung nimmt die Erinnerungen an.
+        var quiet=ValleyStore.Encode(v);var pull=v.Buyers.ToDictionary(a=>a.Id,a=>v.GatePullOf(brook,a.Id,Lettuce));  // ↳ Stand vor dem Ansehen und Zug je Haushalt.
+        foreach(var a in v.Buyers){var p=pull[a.Id];var x=Weigh(v,a.Id,Lettuce,.98m);  // ↳ Kern und unabhängige Rechnung.
+            Check(p.Pull==x.Pull&&p.Bond==x.Bond&&p.Memory==v.MemoryPoints(a.Id,Lettuce)&&p.Buys==(x.Pull>x.Bond)&&(!p.Buys||p.Reason==x.Reason),$"Erinnerungen · {a.Name} · Zug {p.Pull} gegen Bindung {p.Bond} statt {x.Pull} gegen {x.Bond} · {p.Reason}");}  // ↳ Gleiche Rechnung.
+        Check(ValleyStore.Encode(v).SequenceEqual(quiet),"Erinnerungen · Ansehen ändert nichts");  // ↳ Reine Abfrage.
+        var h=pull[hanna];var i=pull[ida];string grudge=Recalled(Lettuce,"gleich nach dem Kauf verdorben");  // ↳ Beide Kundinnen und der erwartete Grund.
+        var marks=v.S.Memory!.People[0].Notes;  // ↳ Hannas Erinnerungen.
+        Check(Math.Abs(Valley.Strength(marks[2],today))>Math.Abs(Valley.Strength(marks[0],today))&&Math.Abs(Valley.Strength(marks[0],today))>Math.Abs(Valley.Strength(marks[1],today)),"Erinnerungen · Aussprache stärker als verdorbener Salat, dieser stärker als die Absage");  // ↳ Die Probe unterscheidet stärkste und stärkste schlechte Erinnerung.
+        Check(h.Memory<0&&h.Buys&&h.Pull<=h.Bond-h.Memory&&h.Reason==grudge,$"Erinnerungen · Hanna wechselt nur wegen ihrer Erinnerung · {h}");  // ↳ Ohne Erinnerung bliebe sie.
+        Check(i.Memory>0&&!i.Buys&&i.Pull>i.Bond-i.Memory,$"Erinnerungen · Ida bleibt nur wegen ihrer Erinnerung · {i}");  // ↳ Ohne Erinnerung käme sie.
+        Check(!pull[jonas].Buys&&pull[jonas].Memory==0&&pull[leon] is {Buys:true,Memory:<0,Neglect:>0}&&pull[leon].Neglect>-pull[leon].Memory&&pull[leon].Reason=="noch nie bei dir eingekauft",$"Erinnerungen · Jonas bleibt treu, Leon kommt mit seinem größten Grund · {pull[leon]}");  // ↳ Übrige Rollen.
+
+        // Verkauf am Hoftor: Leon mit dem stärksten Zug zuerst, dann Hanna mit Kundenwechsel in der Hofpost.
+        var plan=Plan(v,Lettuce,.98m,8);int notes=v.Notices.Count;  // ↳ Erwartete Käufe.
+        int sold=v.RivalGate(brook,Lettuce,8);var gate=brook.Firm!.Gate??[];  // ↳ Der Kern verkauft.
+        Check(sold==plan.Sum(p=>p.N)&&gate.Count==plan.Count&&gate.Zip(plan).All(x=>x.First.Household==x.Second.Id&&x.First.Units==x.Second.N&&x.First.Paid==x.Second.Paid&&x.First.Reason==x.Second.Reason)&&  // ↳ Wie erwartet.
+            gate.Any(g=>g.Household==hanna&&g.Switch&&g.Reason==grudge)&&!gate.Any(g=>g.Household is ida or jonas),$"Erinnerungen · Hoftor {string.Join(", ",gate)}");  // ↳ Hanna wechselt, Ida und Jonas bleiben.
+        string text=$"{v.S.People[hanna].Name} kauft {Valley.Content.Goods[Lettuce].Name} jetzt bei {Valley.EstateName(brook.Id)}: {grudge}.";  // ↳ Meldung mit Erinnerung.
+        Check(v.Notices.Count==notes+1&&v.Notices.Count(b=>b.Text==text&&b.Day==today&&b.Path=="buyers")==1,"Erinnerungen · Hofpost nennt die Erinnerung · "+text);  // ↳ Genau eine Meldung.
+        Reload(v);  // ↳ Beleg mit Erinnerung gespeichert und geladen.
+
+        // Jeder mögliche Grund aus einer schlechten Erinnerung passt in den Beleg, auch mit der längsten Ware.
+        int longest=0;  // ↳ Längster Grund.
+        foreach(var kind in MemoryCatalog.Kinds.Values.Where(x=>x.Circle==Valley.HomeCircle&&x.Weight<0)){  // ↳ Schlechte Erinnerungen der Haushalte.
+            string?[] wares=kind.Ware?[..Valley.Content.Goods.Keys]:[null];  // ↳ Jede Ware des Katalogs, ohne Ware nur die Zeile.
+            foreach(var ware in wares)longest=Math.Max(longest,Recalled(ware,kind.Line).Length);}  // ↳ Längsten Satz merken.
+        Check(longest<=80,$"Erinnerungen · Grund mit {longest} Zeichen länger als der Beleg");  // ↳ Grenze aus RivalFirm.GateValid.
+        return (h.Memory,i.Memory,longest);  // ↳ Für die Ergebniszeile.
+    }  // ↳ Ende von Memories
 
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
@@ -150,9 +208,11 @@ public static class RivalHomeTests  // ↳ Bündelt die Proben des Hoftors.
         }  // ↳ Ende des Vorrats
         Check(rejected==(v.Ledger.Food.Any(f=>f.From>0)?13:9),$"Nur {rejected} beschädigte Spielstände abgelehnt");  // ↳ Alle Beschädigungen erkannt.
         Reload(v);  // ↳ Gültiger Endstand.
+        var (bad,good,longest)=Memories();  // ↳ Erinnerungen in der Bindung auf einem zweiten Hof.
         Console.WriteLine($"OK HOFTOR · Zug und Bindung von vier Haushalten nachgerechnet: Hof Lindenau verlangt {Euro.Show(carrot)} je Möhre, 8 % unter dem Marktpreis, Lieblingsware, Abwesenheit, Vertrauen und Treueaufschlag · "+  // ↳ Ergebniszeile.
             $"Hof Lindenau verkauft {sold} von 12 Stück an {gate.Count} Haushalte, der Bachwiesenhof {brookSold} von 8: Geldbörse, Haushaltsbuch, Vorrat, Tagesbedarf und Kasse des Hofs auf den Cent, Hofkasse, Lager und Kundenbuch unberührt · "+  // ↳ Buchungen.
             $"treuer Haushalt bleibt, {changes} Kundenwechsel mit Grund in der Hofpost, keine zweite Meldung in derselben Woche · Mahlzeiten mit Ware vom Hoftor · Hofbuch „Kundschaft“ und Haushaltsbuch nennen die Nachbarhöfe · "+  // ↳ Folgen.
+            $"Erinnerungen in der Bindung: mit {Signed(bad)} Punkten wechselt eine Kundin zum Bachwiesenhof und die Hofpost nennt ihre stärkste schlechte Erinnerung, mit {Signed(good)} bleibt eine andere, Gründe höchstens {longest} von 80 Zeichen · "+  // ↳ BP-083.05 am Hoftor.
             $"ein Stück, angehaltene und aufgegebene Höfe ohne Hoftor · {rejected} beschädigte Spielstände abgelehnt · gespeichert und geladen");  // ↳ Grenzen und Ladeprüfung.
     }  // ↳ Ende von Run
 }  // ↳ Ende von RivalHomeTests

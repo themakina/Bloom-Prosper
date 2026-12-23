@@ -1,5 +1,5 @@
 Bloom & Prosper 1.6.0.0 · 23.12.2026 · Linux x64 · .NET SDK 11.0.101
-Spielcode 232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972
+Spielcode efed67b000a58dd539931e88854eb76dbaae42dea01fe3b34b6a32cfa21866dc
 python3 -B native/Tools/abhaengigkeiten.py
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll
@@ -7,7 +7,7 @@ dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll "$W/spiel.txt"
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Fensteroptik Paket 14: Zustandszeichen schmaler Schaltflächen auf der Oberkante oder vor der Beschriftung statt auf dem Wortende, Regel Zeichen verdeckt, Steuerkreuz der Landkarte am Rand matt; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe
+Einrichten des Eigenheims (BP-021.28, 021.36, 021.37): Möbelkatalog mit 143 Stücken in zehn Gruppen und 1052 Varianten, Suche, Filter und Preisfolge, Aufstellen mit Bedienseite, Drehen, Umsetzen, Umfärben, Benennen und Hingehen, Möbellager mit kostenlosem Einlagern und Wiederaufstellen, Rückkauf zum halben Katalogpreis, gebucht über den Voranschlag des Hausbaus mit eigenem Preisschutz, dazu die Hilfeprobe ohne den Speicher je Bild im Fenstervergleich, auf dem Stand nach Sammellandung 27, unter Linux, Windows offen.
 OK Abhängigkeiten · 20 Einträge · 31 Festlegungen · Zielframework net11.0 in 161 Pfadangaben · 2 NuGet-Sperrdateien mit Godot.NET.Sdk 4.8.0 und Prüfsummen
     3 Warning(s)
     0 Error(s)
@@ -18,7 +18,7 @@ OK HOFRAT · Budget, Kapazität, Nachtverlust, sechs Ladungen, Priorität, Ziele
 OK GIESSZEIT · Teilgabe, abtrocknende Oberfläche, Restbedarf, Altstand und Zukunftsprüfung
 OK CENTILITER · 0,25 + 5,75 l, halber Feuchtepunkt, Bedarfsgrenze, Abbruch, Doppelklick und Laden
 OK Feindosierung · 1,7 + 2,8 l, 45 × 0,1 l, Teilfüllung, Sparrunde, Mischziele, Zahlenformate und Speicherschutz
-OK Dezimalumrechnung · wie bis .NET 10 auf 15 Stellen, 0,955 bleibt 0,955 und ergibt 0,96 €, keine direkte Umrechnung in Kern und Spielregeln (24764 Methoden)
+OK Dezimalumrechnung · wie bis .NET 10 auf 15 Stellen, 0,955 bleibt 0,955 und ergibt 0,96 €, keine direkte Umrechnung in Kern und Spielregeln (25031 Methoden)
 OK ZAHLEN DEUTSCH · englischer Rechner schreibt nach dem Start 9,8 h und 1,07 m/s, auch in Hintergrundaufgaben · Summen mit Tausenderpunkt, 10.777 m und „12.345 Stück geerntet“
 OK Raten · 25074 Tilgungspläne gegen unabhängige Centrechnung · drei Laufzeiten × drei Zinssätze
 OK Hofkasse · Regelbindung, Grenzen, veralteter Antrag, Zins statt Kreditumsatz, Stundung, Verlängerung und manipulierte Buchungen
@@ -194,7 +194,7 @@ OK GARTENCENTER · 342 Artikel, 124 Topfpflanzen aufgestellt und eingelagert, Sa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme · 8 Baustoffe nach Bauphasen verbaut, 4 davon mit Testnachweis aus dieser Probe
 OK Gartenroute · vier Beete · 62.04 m / 48.05 min → 29.66 m / 26.45 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 238.5 → 181.3 min · Vorschau und Vorschlag 1.02 ms
+OK Routenvergleich · 60 Beete · 238.5 → 181.3 min · Vorschau und Vorschlag 1.17 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK TESTNACHWEIS BRUNNEN · 1 Katalogkarte mit Umweg, Wasserbilanz, Wassermangel und Laden
 OK PFLEGEBILANZ · Schicht, zwei Abbrüche und Restpflege · gleiche Arbeitszeit und Mengen wie ohne Unterbrechung
@@ -269,7 +269,7 @@ OK BEFALLSWEGE · Sporen und Blattläuse, Nachbar gesund oder behandelt, zwei Qu
 OK TOTHOLZ · Obstbaum und Laubbaum je 18, im Regen 2 und 4 Streu, nach zehn Nächten je 9 Humus, Laden und Bilanz
 OK BODENSCHICHTEN · 10 l und 0 l, Ober- und Unterboden, zwei Nächte, Wurzeln, Verdunstung, Sand und Ton, Laden und fehlerhafter Übergang
 OK WEGFILM · Mulde 6,4 mm, Kuppe 3,6 mm, Kies 3,4 mm, Eis über Nacht 2,1 mm, Tauwetter, Trockenheit, Laden ohne Wassergutschrift
-OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese 24 bis 85 % um das Tal-Mittel 49 % · Schatten 85 % gegen Sonne 37 % · Ufer 79 % · Senke 58 % statt 40 %, Kuppe 66 % statt 72 % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen 62 %, nach 12 Tagen alles höchstens 10 % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um 10, in der trockenen Sonne um 6 · Laden ohne neue Felder · ganzes Tal in 20 ms
+OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese 24 bis 85 % um das Tal-Mittel 49 % · Schatten 85 % gegen Sonne 37 % · Ufer 79 % · Senke 58 % statt 40 %, Kuppe 66 % statt 72 % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen 62 %, nach 12 Tagen alles höchstens 10 % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um 10, in der trockenen Sonne um 6 · Laden ohne neue Felder · ganzes Tal in 40 ms
 OK MINDESTERTRAG · Ausfall nur nach Freigabe und weiterer Dürre, Widerruf, Erholung, zweiter Liefervertrag, Ernteversicherung, Laden und Wiedersaat
 OK EINZELPFLANZEN · 3/4 nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft
 OK PFLANZENKLIMA · Tomate gleiche Saat · Normal 2 Stück / 37,30 € · vier trockene Tage 1 Stück / 11,23 € · Preisprognose, reale Erntemenge und Regeneration geprüft
@@ -289,9 +289,9 @@ OK PFLEGEVERKEHR · 15 gemeinsame Felder, eigene Auswahl, ein Beet und eine Lief
 OK FOLGEWEGE · 15 gemeinsame Felder vor Zustellung, Team vor Antritt, keine doppelte Anrechnung
 OK PFLEGEPLAN · 3 Wege · 15,7 m · 9,60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 1 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 9 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 151 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 19 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 218 ms · 8 Einträge je Vorauswahl
 OK MODELLREFERENZEN · vorgegebene Wahl und Gegenwahl für sechs fällige Beeren und drei trockene Beete, Stil frei, Zeitlimit getrennt
 OK MESSMEDIAN · 2, 3 und 6 Antwortzeiten, gerade Reihen mit beiden mittleren Werten, halbe Spielminute
 OK KLEINSTES MODELL · E2B, Prüfuhr mit sechs verspäteten Antworten, Vorteil von drei Sekunden und Formatfehler getrennt
@@ -751,6 +751,8 @@ OK PAUSENKERN · Pause am Sitzplatz mit Wetter, Abbruch, Neustart und abgelehnte
 OK EGOSCHRITT · Schritt ersetzt nur den Laufweg, gleiches Ziel ohne Revision, Ablehnung behält den Weg, Arbeit bleibt, Ziel nach Laden
 OK EINBAUTEN · Kistenregal +10 Lagerplätze je Feld, Traufrinne +12 l je Regentag, Regenzisterne +120 l in der Tonne der Regenstation · Teile aus dem Fachmarkt, Menü, Dauer, Reservierung, Laden, Obergrenze, Ausbau bei vollem Lager und voller Tonne, Abbausperre, Versetzen, 10 Fälschungen
 OK HAUSBAU · Räume aus geschlossenen Umrissen, gemeinsame Wand einmal, Raum ohne Tür benannt, Trennwand ohne Kosten abgerissen, Winkelraum mit 18 m², offener Umriss, freistehende Wand, 25 m und 420 m² sowie getrennte Räume abgelehnt · Neubau 585,00 €, Anbau 178,00 €, Küchenwände 56,80 € nur auf der Küchenseite, Klinkerfassade 221,40 €, Küchenfliesen 63,00 €, Schieferdach 168,00 €, gleiche Auswahl 0 € · Katalog mit 29 Böden, 49 Wandbelägen und 7 Dachdeckungen in 16 Arten, Farbton bleibt beim Wechsel der Art · 9 ungültige Grundrisse abgelehnt · Bau für 585,00 € im Hofausbau und Anlagenbuch, veralteter Voranschlag ohne Buchung, Wände und Fenster sperren Kanten, Türen nur gerade, Gang durch Haus- und Innentür in die Küche, Umbau der Küchenwände 56,80 €, gleicher Entwurf ohne Buchung, Laden, 6 ungültige Spielstände abgelehnt, Trennwand ohne Kosten abgerissen, Zugänge in beide Richtungen frei, Abbau ohne Erlös
+OK EINRICHTEN · Katalog mit 143 Stücken in 10 Gruppen, 1052 Varianten und 132 Formen, Preise 2,00 € bis 150,00 €, Suche „Spüle“ in der Küche mit 3 Treffern auch ohne Umlaut, Filter Bad 22 und Licht 11, Sortierung nach Preis · Spüle und Holzherd an ihren Wänden, Türplätze, Wände und Überschneidungen, Stuhl ohne Wegsperre, Lampe mit dem Tisch verschoben, gedreht und beim Verkauf ins Lager, Bilder, Vorhang und Decke · zur Wand gedrehte Werkbank unerreichbar und nach dem Drehen erreichbar, von zwei gleichen nur eine umbenannt und gedreht · Einrichtung 260,00 €, Umfärben und Neukauf 88,00 €, Umstellen 0 € · Möbellager: Tisch mit Lampe eingelagert und einzeln wieder aufgestellt 0 €, Lampe aus dem Lager für 4,00 € verkauft, Rückkauf aller 143 Stücke höchstens zum halben Preis · 16 ungültige Einträge abgelehnt, Abriss unter der Spüle gemeldet und mit eingelagerter Spüle möglich · Suche „Spüle“ in der Küche, Variante Salbei für 27,00 €, veralteter Voranschlag ohne Buchung, Möbel als eigene Anlage am Haus, nach dem Laden dieselbe Variante, zehn weitere Stücke für 233,00 €, Möbel sperren Zellen, Teppich, Stuhl und Leuchte nicht, Hingehen zur Werkbank mit der Bedienseite an der Wand abgelehnt, nach dem Drehen ohne Kosten zur richtigen Werkbank, niemand zugestellt oder eingeschlossen, 2 ungültige Spielstände abgelehnt, Abbau mit Rückkauf aller Möbel für 130,00 € und Abgang beider Anlagen
+OK MÖBELLAGER IM EIGENHEIM · Zweisitzer für 44,00 € gekauft, kostenlos eingelagert, nach dem Laden in der Küche aufgestellt und für 22,00 € verkauft, Teilabgang 44,00 € am Kauftag, kein zweiter Rückkauf, volle Kasse gesperrt, Abbau mit eingelagerter Spüle für 13,50 €
 OK Saisonmusik · 16 Stücke im Wechsel je Stimmung, 1772 Melodienoten, Tonart, Takte und Akkordtöne geprüft, 55 von 55 Noten im Klang wiedergefunden, Aussteuerung -22,9 dB
 OK Klangerzeugung · 51 Klänge, 14 nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen, Windpfeifen als Ton, Brunnen ohne Brummen, dumpfer Kompost und helle Ratsche, dunkles Wipfelrauschen, Bach, Specht, tiefer Hirsch und Rabe, hoher Eisvogel und Zaunkönig, fallender Bussard
 OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Windpfeifen in Düsen, Nacht, Schnee, Abstand zum Wasser, Hahn, Stimmen und Brunnen ohne Eingriff in den Hof
@@ -796,6 +798,7 @@ OK WIESENSTRAUSS · drei Schnitte zu drei Stielen in Güte A an derselben Stelle
 OK TESTNACHWEIS WIESE · 2 Katalogkarten mit Schnitt, Strauß, Verkauf am Hofstand und Laden
 OK ANSAAT · 9 m² Grasnarbe abgetragen, kahl nach 6 Nächten · Spielrasen für 2,70 € nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat · aufgelaufen nach einer Nacht, geschlossen nach 10 Nächten und mähbar · Spielrasen hält Tritt besser als Wiese · Schattenrasen im Halbschatten 8 gegen 7 je Nacht · dunkle Stelle ohne Saat · runder Pinsel Ø 3 m: 7,09 m² in 11 Metern auf den Zehntelmeter genau abgetragen, davon 8 angeschnitten, Löwenzahn nur mit Wiese in der Metermitte, Spielrasen nur auf der kahlen Erde für 1,69 €, nach 11 Nächten geschlossen und neben Wiese Teil der Wiese, Mahd kürzt junge Saat im Teilmeter, Abtragen am Rand lässt den Rest Spielrasen · fehlerhafte Teilmeter abgewiesen · jeder Schritt geladen
 OK EIGENHEIM IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit zwei Räumen, Haustür, Innentür und Fenster · Voranschlag dreimal ohne Wirkung, Bau auf zwei geladenen Kopien gleich, Voranschlag vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, derselbe Entwurf kein zweites Mal, Abbau ohne Erlös
+OK EINRICHTUNG IM PREISSCHUTZ · 3 Höfe, einer am letzten Angebotstag für Bauteile, mit elf Stücken für 260,00 € in zwei Räumen · Voranschlag für Haus und Einrichtung dreimal ohne Wirkung, auf zwei geladenen Kopien gleich, vom Vorabend und nach geänderter Kasse abgelehnt ohne Buchung, gebucht genau der Voranschlag, dieselbe Einrichtung kein zweites Mal, Umstellen und Drehen kostenlos, Umfärben zum Katalogpreis, Einlagern und Aufstellen aus dem Lager kostenlos, Verkauf dreimal ohne Wirkung im Voranschlag, auf zwei geladenen Kopien gleich, vom Vorabend abgelehnt, genau zum halben Katalogpreis und kein zweites Mal, verkauftes Stück kostet beim Wiederaufstellen den vollen Preis, Abbau mit Rückkauf der übrigen Möbel ohne Gewinn
 OK IMKEREI IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, 5 Arbeiten nach Laden gleich, Volk, Futter, Gläser und Dochte genau einmal bezahlt, Ware nur aus der Ernte, Kerzen nur aus eigenem Wachs, kein Rückkauf des Stands
 OK HÜHNERRASSEN IM PREISSCHUTZ · 10 Tierkäufe nach Laden gleich und genau zum Preis der Rasse gebucht, je ein Tier der gewählten Rasse, 4 fremde Schlüssel abgelehnt
 OK WEIDETIERE IM PREISSCHUTZ · 20 Vorschauen ohne Wirkung, 19 Arbeiten nach Laden gleich, Tiere, Heu, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls
@@ -806,7 +809,7 @@ OK LANDKARTE IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, ein Gang ins Gebiet -1
 OK HEU AUS DER MAHD IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, Mähen und Wiesenpinsel nach Laden gleich, Heu nur an einem trockenen Tag in der angekündigten Menge, ohne Geld und Ware
 OK NACHBARDÖRFER IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, ein Gang nach Felsfurt nach Laden gleich, 3 Äpfel und 3 Möhren bis zur Rückkehr gebunden, dann genau 96,93 € statt 75,97 € am Talmarkt, mehr Stück nie teurer je Stück, Talmarkt unberührt, kein zweiter Gang am selben Tag
 OK DORFWÜNSCHE IM PREISSCHUTZ · 3 Vorschauen ohne Wirkung, ein Gang nach Eichenrode nach Laden gleich, 5 Stück ohne Aufschlag, 6 Stück für genau 163,27 €, 8 Stück mit Aufschlag nur auf 6, nach der Rückkehr erfüllt, kein zweiter Aufschlag in derselben Woche
-OK PREISSCHUTZ · Szenario I Preismanipulation auf 3 Höfen, einer am letzten Angebotstag für Bauteile, und an einem eigenen Teich mit Geräten, Futtergabe und Nachtstrom · 555 Vorschauen ohne Wirkung und ohne wechselndes Angebot · 130 Entscheidungen auf zwei geladenen Kopien gleich · 252 Verhandlungsstände innerhalb der Zahlungsbereitschaft und nach Laden gleich · 24 geteilte Verkäufe innerhalb der Rundungsgrenze (Hofstand je Zusatzfahrt 1 Cent, sonst 0 Cent) · 1710 Preisstaffeln ohne Rabattkante · 12 Rückgaben ohne Vermehrung · 150 Kauf- und Rückkaufwege ohne Gewinn · 54 Angebote über Mitternacht abgelehnt oder unverändert · 6 Reservierungen ohne zweites Angebot, Marktwechsel einmal gebucht · Gegenproben lösen jeden Befund aus · 0 Hinweise P3
+OK PREISSCHUTZ · Szenario I Preismanipulation auf 3 Höfen, einer am letzten Angebotstag für Bauteile, und an einem eigenen Teich mit Geräten, Futtergabe und Nachtstrom · 573 Vorschauen ohne Wirkung und ohne wechselndes Angebot · 136 Entscheidungen auf zwei geladenen Kopien gleich · 252 Verhandlungsstände innerhalb der Zahlungsbereitschaft und nach Laden gleich · 24 geteilte Verkäufe innerhalb der Rundungsgrenze (Hofstand je Zusatzfahrt 1 Cent, sonst 0 Cent) · 1710 Preisstaffeln ohne Rabattkante · 12 Rückgaben ohne Vermehrung · 153 Kauf- und Rückkaufwege ohne Gewinn · 66 Angebote über Mitternacht abgelehnt oder unverändert · 6 Reservierungen ohne zweites Angebot, Marktwechsel einmal gebucht · Gegenproben lösen jeden Befund aus · 0 Hinweise P3
     2 Warning(s)
     0 Error(s)
 Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
@@ -962,7 +965,6 @@ OK SAATMARKT 3D · sechs geplant, zwei offen, keine offen bei Rodung, zwei nach 
 OK ABHOLPLAN 3D · drei Termine, Voll- und Teilabholung, zwei passende Erbsen, unveränderter Hof · 242 Bedienflächen bei 120 % Schrift
 OK ABHOLABENDE 3D · sechs Erbsen, vier zur Abholung, zwei offen · beide Termine nach Laden, Rückweg, Rodung und Abbruch · 172 Bedienflächen bei 120 % Schrift
 OK SAATABSATZ 3D · Erbsen, drei Quellen, Rückweg per Taste und Schaltfläche, Hof unverändert · 203 Bedienflächen
-OK TEILFLÄCHE IM SAATPLAN · Umriss genau auf dem Beet in Grundgröße, vergrößert und links angedockt, ohne Weltmarke im Fenster
 OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen
 OK SAATSPERRE · Bedarf mit und ohne Ziel, Weltklick und Ziehen ohne Auftrag, Rückweg per Taste und Schaltfläche, nur nach Freigabe säen
 OK FACHMARKT 3D · Dorfplatz → Suche → Merken → gespeicherte Liste → Kasse → Paket am Schalter → Heimweg → Neuladen → Hauslager
@@ -1135,11 +1137,12 @@ OK REGENMESSER FENSTER · Dachmaße von 17 Modellen wie im Kern · Wetterstation
 OK SCHLAUCHWAGEN IM SPIEL · Brunnen und Hofsuche führen ins Fenster · ohne Wagen 2 von 5 Beeten in Reichweite, Blättern und Zeigen · Kauf ohne Geld gesperrt, einmal für 39,00 € gebucht · Füllung am nahen Beet, fernes Beet über den Brunnen, Morgen- und Gartenrunde mit Schlauch · Dauerfrost am Tag 44 · 265 Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung
 OK BENTONIT IM SPIEL · Hofsuche führt zu den Bodenarten · Weltmenü der bepflanzten Sandfläche führt zu den Bodenarten, die Lehmfläche nicht · Beet über Sand und Lehm geteilt, Gabe ohne Mikroklima gesperrt, Lehm gesperrt, Sand mit 1 kg für 1,20 € behandelt · 164 Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung
 OK UMLAND IM SPIEL · Hofsuche, Wegweiser und Wanderweg zeigen führen ins Fenster · Talbach ohne Angel gesperrt · Talwald über das Fenster, Figur unterwegs ausgeblendet, Laden im Wald · 5 Funde mit Frist im Lager, zweiter Gang gesperrt · Talbach 2 Fische, Tageskarte 4,50 € einmal gebucht · Talhang mit 5 Löwenzahn, danach alle drei Orte gesperrt · Geschichte der Region: Reiter vor und nach drei Orten, Wahl, Hofchronik mit Heimatkunde, Hofpost und Hofsuche · Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit fünf Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · 458 Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung
-OK LANDKARTE IM SPIEL · Texte passen in jeder Jahreszeit · Kartenmenü, Hofsuche und Umland führen ins Fenster · Vorschlag -1,0 am Nebelrand · Zoom über sechs Stufen und Mausrad, Verschieben und Hof · Hof, Talwald und Dorf mit eigenen Wegen, Nebel gesperrt · Start über das Fenster, Schild am Ausgang, Figur unterwegs ausgeblendet, Laden unterwegs · zurück mit 2 Stück aus Hirschbühl (Heckenhang) · 347 Bedienflächen ohne Überlagerung
-OK FUNDSTELLEN IM SPIEL · Texte von 16 Orten und 70 Stücken passen · Verlassene Sommervilla bei -2,-1 erst nach dem Gang sichtbar · Gang über das Fenster mit 2 Stücken vorn in der Meldung, ein Behältnis bleibt zu, ohne Geld und Ware · Übersicht über Kopf und Hofsuche auf 2 Seiten mit Erklärung je Stück · Rest am nächsten Tag über „Hingehen und durchsuchen“, 3 Stücke nach dem Laden · 95 Bedienflächen ohne Überlagerung
-OK NACHBARDÖRFER IM SPIEL · Texte von 2164 Orten aus 30 Gegenden mit 11995 Kärtchen passen · Kleinstadt Marktheim als Gerücht im Nebel · Steinkirchen erst Dächer in der Ferne, nach dem Gang entdeckt · Dorfansicht mit Läden und Leuten am Zeiger, 8 Waren auf 2 Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl · Gang über „Losgehen“ mit Speichern unterwegs für genau 90,63 € statt 69,53 € am Talmarkt, danach bis morgen gesperrt · Hofsuche führt hin · 213 Bedienflächen ohne Überlagerung
-OK DORFWÜNSCHE IM SPIEL · Texte von 62114 Wünschen aus 30 Gegenden über ein Jahr passen · Ludwig in Eichenrode wünscht 6 Stück Gemüse: Hinweis auf der Karte, Person und Anlass am Zeiger, 5 Stück ohne Aufschlag, 6 Stück für 163,27 € · Gang über „Losgehen“ für genau diesen Erlös, Dank im Tagebuch, danach erfüllt · 45 Bedienflächen ohne Überlagerung
-OK HAUSBAU IM SPIEL · Verweis am Landhaus auch bei 120 % Schrift · Raum, Tür und Fenster mit der Maus, Strg + Z und Wiederholen · Fliesen in Taubenblau, Tapete in Salbei über Farbputz und zurück, Klinker je für das Ganze, falsche Seite ohne Wirkung · Schieferdach, Entwurf offen, mit Dach und mit tiefen Wänden · gebaut für 616,40 €, in der Welt getroffen · Küche angebaut für 253,00 € · Entwurf behalten und verworfen, Laden · Hofsuche und F1 · 258 Bedienflächen ohne Überlagerung
+OK LANDKARTE IM SPIEL · Texte passen in jeder Jahreszeit · Kartenmenü, Hofsuche und Umland führen ins Fenster · Vorschlag -1,0 am Nebelrand · Zoom über sechs Stufen und Mausrad, Verschieben und Hof · Hof, Talwald und Dorf mit eigenen Wegen, Nebel gesperrt · Start über das Fenster, Schild am Ausgang, Figur unterwegs ausgeblendet, Laden unterwegs · zurück mit 2 Stück aus Hirschbühl (Heckenhang) · 290 Bedienflächen ohne Überlagerung
+OK FUNDSTELLEN IM SPIEL · Texte von 16 Orten und 70 Stücken passen · Verlassene Sommervilla bei -2,-1 erst nach dem Gang sichtbar · Gang über das Fenster mit 2 Stücken vorn in der Meldung, ein Behältnis bleibt zu, ohne Geld und Ware · Übersicht über Kopf und Hofsuche auf 2 Seiten mit Erklärung je Stück · Rest am nächsten Tag über „Hingehen und durchsuchen“, 3 Stücke nach dem Laden · 84 Bedienflächen ohne Überlagerung
+OK NACHBARDÖRFER IM SPIEL · Texte von 2164 Orten aus 30 Gegenden mit 11995 Kärtchen passen · Kleinstadt Marktheim als Gerücht im Nebel · Steinkirchen erst Dächer in der Ferne, nach dem Gang entdeckt · Dorfansicht mit Läden und Leuten am Zeiger, 8 Waren auf 2 Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl · Gang über „Losgehen“ mit Speichern unterwegs für genau 90,63 € statt 69,53 € am Talmarkt, danach bis morgen gesperrt · Hofsuche führt hin · 184 Bedienflächen ohne Überlagerung
+OK DORFWÜNSCHE IM SPIEL · Texte von 62114 Wünschen aus 30 Gegenden über ein Jahr passen · Ludwig in Eichenrode wünscht 6 Stück Gemüse: Hinweis auf der Karte, Person und Anlass am Zeiger, 5 Stück ohne Aufschlag, 6 Stück für 163,27 € · Gang über „Losgehen“ für genau diesen Erlös, Dank im Tagebuch, danach erfüllt · 32 Bedienflächen ohne Überlagerung
+OK HAUSBAU IM SPIEL · Verweis am Landhaus auch bei 120 % Schrift · Raum, Tür und Fenster mit der Maus, Strg + Z und Wiederholen · Fliesen in Taubenblau, Tapete in Salbei über Farbputz und zurück, Klinker je für das Ganze, falsche Seite ohne Wirkung · Schieferdach, Entwurf offen, mit Dach und mit tiefen Wänden · gebaut für 616,40 €, in der Welt getroffen · Küche angebaut für 253,00 € · Entwurf behalten und verworfen, Laden · Hofsuche und F1 · 268 Bedienflächen ohne Überlagerung
+OK EINRICHTEN IM SPIEL · 143 Stücke mit 282 Teilnetzen in ihrer Standfläche · 1052 Varianten mit 6 Materialien · Einrichten am Eigenheim auch bei 120 % Schrift, Reiter Bauen und Einrichten · Katalog mit Seiten, Preisfolge, Raum- und Zweckfilter · Spüle in der Küche gesucht, ohne Wand abgelehnt, in Salbei für 27,00 € aufgestellt und nach dem Laden gleich · zwei Werkbänke, die zur Wand gedrehte nicht erreichbar, benannt, gedreht und mit Hingehen erreicht · Dach über der Figur abgehoben · Umsetzen, Umfärben, Einlagern mit Entf, Name mit der Eingabetaste und Strg + Z · Bild mit Umschalt, Rechtsklick und Esc · Hofsuche und F1 · Möbellager: Hobelplatz eingelagert, in der Gruppenliste gefunden, in der Küche aufgestellt und für 19,00 € verkauft, Hofsuche „Möbellager“ · 517 Bedienflächen ohne Überlagerung
 OK ANLEITUNGEN 3D · 92 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
 OK WISSEN 3D · 2273 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
@@ -1205,7 +1208,7 @@ OK STARTBILD · eigenes Bild 640 × 360 in Originalgröße auf der Grundfarbe de
 OK HAUPTMENÜ · Laden sichert Platz 1 und lädt Platz 3 · Neues Spiel nur auf freiem Platz, volle Plätze ohne Überschreiben · Hier weiterspielen erklärt die Kopie, entfällt ohne geöffneten Hof und legt die fehlende Datei des laufenden Hofs wieder an · Lautstärke, Musik und Grafikstufe wie in den Fenstern · Ton, Grafik, Bedienung und Spielstände führen ins Hauptmenü zurück · Weiterspielen im Tonfenster ins Spiel
 OK TASTENBELEGUNG · 29 Tasten in zwei Spalten · aus Hauptmenü und Bedienung · belegte Taste nennt „Kamera vor“, R und Ziffern mit Grund · Esc und zweiter Klick brechen ab · Standardtasten lassen Fenster und Schrift unverändert · Anleitung, Möglichkeiten, Spielhilfe und Meldung der Ego-Ansicht nennen die belegten Tasten
 OK TITELBILD · vor dem Hof beim Start, Zeit steht · eine Haupthandlung und 6 Wege · Enter und Esc spielen weiter, F6, Tab und Enter folgen dem Fokus · vier Seiten neben der Spalte, Esc und × schließen sie zuerst · 14 Urheber von Poly Haven belegt · Spielhilfe erreichbar · neuer Hof mit „Spiel beginnen“ und Begrüßung danach · nicht über Platzwahl und Nachtruhe · 3 Formate × 3 Skalierungen mit 981 Zielen ohne Überlagerung, 7 im Grundbild
-OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, 4 Zeilen und Kurzangaben · Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe · 6 Einträge mit eigener Erklärung, 47 Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“ · Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“ · Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt · lange Meldungen in zwei Zeilen zu 15 Punkten am Trenner, Uhrzeit und Betrag bei ihrer Zahl, Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten · Titel im Inspektor in höchstens zwei Zeilen zu 20 Punkten, 22 von 309 Namen zweizeilig, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende, Quittenbaum im Inspektor in zwei Zeilen zu 20 Punkten · Hinweise im Kamerafenster in drei Zeilen zu 16 Punkten, Regel Kleinstschrift ohne Befund
+OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, 4 Zeilen und Kurzangaben · Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe · 6 Einträge mit eigener Erklärung, 47 Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“ · Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“ · Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt · lange Meldungen in zwei Zeilen zu 15 Punkten am Trenner, Uhrzeit und Betrag bei ihrer Zahl, Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten · Titel im Inspektor in höchstens zwei Zeilen zu 20 Punkten, 22 von 309 Namen zweizeilig, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende, Quittenbaum im Inspektor in zwei Zeilen zu 20 Punkten
 OK ZAHLEN IM SPIEL · deutsches Zahlenformat unabhängig vom Rechner, 9,8 h · Hofübersicht mit 1.234 verkauft und 10.777 m zu Fuß
 OK KOSTENRECHNUNG FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 5 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz 62,00 € aus 32,00 € Kasse und 30,00 € Saatgut · 104 Bedienflächen ohne Überlagerung · unveränderter Hof
 OK SAMMELLOHN 3D · zwei Ernten, ein Schichtlohn, Laden und Zeitraumwechsel · Bestand heute · 11,74 € Kosten, davon 0,74 € Arbeitslohn
@@ -1363,7 +1366,7 @@ OK AUSFALLWAHL · Bestand, getrennte Freigabe, Abbruch, Widerruf nach Laden und 
 OK BEFALLSKARTE · Ursprung nach Laden, Pilz und Blattläuse, Pflege nur am gewählten Beet
 OK KRONENBÖE · Gleiche Radieschen um 14 Uhr in 0,10 m, ohne Hecke 4,55 m/s, mit Hecke 3,33 m/s, Bodenvergleich, Strömungsfeld und Laden
 OK HOFANSICHT · (64, 64) · Fläche (1600, 1600) · 549 Ziele · Beet und Pflanzenverlauf ohne Modell, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
-OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5,5 : 1 · Kontur 3,1 : 1 · Zahlenfeldpfeile 6,3 : 1 · Fokus mit Auswahl · Doppelklick · Zeichen frei in 18 Ecken, auf 36 Punkte hohen Platten 3 auf der Oberkante und 15 in der Ecke · 56 Bytes je Bild
+OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5,5 : 1 · Kontur 3,1 : 1 · Zahlenfeldpfeile 6,3 : 1 · Fokus mit Auswahl · Doppelklick · 56 Bytes je Bild
 OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 5368 Bytes je Bild
 OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen
 OK SAATREICHWEITE 3D · Teilflächen, manuelle Wahl, Großpackung unter Vorbestellungen und Lieferplan
@@ -1371,7 +1374,7 @@ OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gieße
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf · Abholung im Hinweis „Handel“
 OK RUHIGE MENÜS · Spielmenü 8 Zeilen in zwei Gruppen, eine Haupthandlung, zwei Umschalter · Hof durchsuchen, Regenstation und Lichtautomatik nur an ihrem Ort · Hofbuch 10 Seiten in drei Gruppen ohne Platte · Hinweisband als ein Streifen · Rückweg als Verweis in der Kopfzeile
 OK RUHIGE FENSTER · Handel mit 3 Platten, 9 Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise, fünf Baupläne gleich in zwei Zeilen · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Fachmarkt mit Zum Regal ↗ und Handel & Vorräte ← · Dorfmarkt mit 2 Platten, 4× Folgen und Zentrieren ohne Platte, Zum Dorfsee ↗, Wasserbuch und Wasserlieferung als Verweise · Landhaus mit drei Verweisen und Gestalten als Platte · Arbeitsplan mit 3 Wegen als Verweisen ↗, Lager mit Lieferungen & Herkunft ↗, neue Zone ohne Auswahl mit einem Absatz statt acht gesperrter Platten · Bild und Leistung 0 Rücksetzer bei 0 geänderten Werten · Hofatlas 7 Einträge als Zeilen · Wirkungskette 12 Glieder als Karten · Gießkanne mit 2 Platten, vier Gießmengen mit Erklärung beim Zeigen, Wasserbuch als Verweis
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 40046 Ziele · 57 Ansichten · Meldung in 1027 Fensteransichten frei, 497 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 40922 Ziele · 57 Ansichten · Meldung in 1027 Fensteransichten frei, 497 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK HOFPLATTEN · 4 Muster × 256 Anschlüsse, 236 bis 337 Dreiecke pro Meter, eine Oberfläche, getrenntes Dorfpflaster
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
@@ -1442,7 +1445,6 @@ OK ASTLAST 3D · Sechs feste Fruchtansätze, 79 und 72 mm an zwei tragenden Zwei
 OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
 OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
 OK BLATTPROBE · 44 Kulturen · 176 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
-OK LAUBGRÜN · Morgenrasen eines neuen Hofs Blau zu Grün 0,12 → 0,29, Schaugarten 0,49 unverändert, Gelb, Grau, Heu und Nacht unverändert, Wolken schwächer
 OK REITERFOKUS · F6, Tab, Enter, Pfeil, Leertaste und Esc
 OK HIMMELSKARTEN · BPTC, drei HDR-Karten, gemeinsames Licht und Spiegelungen
 OK BODENKARTEN · 2K Farbe und Normalen, 4K Höhenprofil, zurück zu 1K
@@ -1450,7 +1452,6 @@ OK BODENDETAIL · 5 Karten gemeinsam in 4K · Profilwechsel ohne Restbindung
 OK TIEFENPUFFER · aktive Bildgröße, Glättung und Rückkehr zur nativen Auflösung
 OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
 OK ERBSENGARTEN 3D · Hofbuch und Spielstände, Abbruch, Sorte und Wasser auf freien Plätzen, A/B bis Ernte und Teilkosten, Laden, voller Speicher und unveränderter Ursprung
-OK SPERLINGSHALTUNG · im Sitzen um 25° aufgerichtet, Scheitel 11,0 → 12,6 cm über den Füßen, Kopf 2,1 cm vor den Füßen, tiefster Punkt 0,4 cm über dem First, im Flug waagerecht
 OK GRAFIK · 6 Profile · 31 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
 OK LAUBRAHMEN · 802 Blätter und 4 Äpfel an zwei Zweigen · Bildmitte frei bei 4:3, 16:9 und 21:9 · Draufsicht, Beet, Übersicht und Aus ohne Zweige · Winter, Frühling, Herbst · Spielstand unverändert
 OK TONREGLER · Gesamt, Musik, Umgebung, Arbeit und Hinweise, Hörbeispiel je Gruppe, Musik- und Tonschalter, Standardwerte, Auswahl gespeichert und begrenzt, Hofsuche, Hof unverändert
@@ -1464,126 +1465,3 @@ OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speiche
 Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
 OK HILFEZIELE · 184 Einstiege · 270 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · 92 Anleitungen passen in ihre Felder · ohne Regelbefund · F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe · in 17 offenen Fenstern und Werkzeugen nennt die Kurzhilfe den Schritt dort statt des Wegs, „Möglichkeiten am Hof“, Objekthilfe und Schlauchwagen den Weg
 OK FENSTERHILFE 3D · F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau öffnet das Thema des Fensters · 30 Aufrufe aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen und an einem frischen Beet · Ego-Ansicht aus der Hilfe mit eigenem Thema
-BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-bench --tal-regen
-Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
-OK RATZUGANG · manuelle Pflege ohne Modell, verspätete Antwort, Abbruch, fehlender Dienst, Zugang und Entzug ohne Auftrag
-OK RATDIENST · simulierte Fehlwahl, Dienstfehler, manuelle Pflege und neu bestätigter Zugang ohne Buchung
-OK RATAUSFALL · Folgeprüfung, ein Abbruch, Wiederzugang, manuell einmal gegossen, Doppelauftrag gesperrt · 25 Bedienflächen ohne Überlagerung
-OK LÖWENZAHN · Vegetationskarte, Hungerwirkung, Doppelsperre, Mahd, vier Dichten und Laden
-OK PUSTEBLUME · Ausbreitung Mittel, sichtbarer Samenstand nach Laden, Standort und Mahd
-Wiederholung · OK WILDKÜCHE · satt pflücken, laden, zur Küche wechseln, gesondert bestätigen und einmal essen
-OK BEETMESSPUNKT · L-Beet nach Laden, Standort und Pflege ohne Pflanzenrat
-OK BEETFLÄCHE · 16 m², vier Saatportionen, 64 individuelle Pflanzen nach Gießen, Wachstum und Laden
-OK MISCHBEET · Kreis in zwei Halbkreise teilen, Flächen, ein Außenrand, Radieschen und Schnittlauch, laden, getrennt räumen und vereinen
-OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen
-OK PINSELWAHL · zwei getrennte Striche, Abwahl, Rücknahme, drei Beete und 3,82 m² runde Mähspur auf der Wiese
-OK BEETART · Auswahl, Bauphase, Laden, Anlegen und Umbau in beide Richtungen
-OK GIESSSTRAHL · 0,25 / 5,75 l · 40 / 119 Tropfen · Radius 0,15 / 0,57 m · beide abgebrochen
-OK GIESSBRAUSE · 17 Bohrungen am bewegten Brausekopf, Emaille, Stahl und Messing
-OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten
-OK REGENRINNE · zwei Ausläufe in 24 Drehungen, Pause, Nachlauf und Versiegen
-OK DACHFLÜGEL · Lüftung aus dem Spielstand, zu und ganz offen, zwölf Scherenstellungen
-OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz
-OK GLASBLICK · Beetbreite 144,6 px, freie Strahlen zum Boden 61/81 und zum Laub 72/81 durch den Baukörper
-OK PFLASTERRELIEF · versetzte Steinreihen, sechs bündige Randpunkte und Kies am Wegrand
-OK WIESENSAUM · 228 Gruppen aus Mohn, Margeriten, Salbei, Kerbel und Lavendel, 6 Grasformen, 835 verwurzelte Büschel, stabil beim Gießen
-OK BLÜTENSAUM · Stufe 0 · 0/0 Wurzeln im Kamerabereich · Mohn 0 · Margeriten 0 · Salbei 0 · Kerbel 0 · Lavendel 0
-OK BLÜTENSAUM · Stufe 1 · 16/228 Wurzeln im Kamerabereich · Mohn 32 · Margeriten 23 · Salbei 68 · Kerbel 79 · Lavendel 26
-OK BLÜTENSAUM · Stufe 2 · 31/384 Wurzeln im Kamerabereich · Mohn 57 · Margeriten 39 · Salbei 113 · Kerbel 126 · Lavendel 49
-OK BLÜTENSAUM · Stufe 3 · 43/542 Wurzeln im Kamerabereich · Mohn 79 · Margeriten 56 · Salbei 163 · Kerbel 175 · Lavendel 69
-OK BLÜTENHORSTE · Üppig · 438 von 542 Gruppen mit gleicher Art im Umkreis von 2,2 m (81 %) · Dreiecke je Horst Mohn 462, Margeriten 1230, Salbei 975, Kerbel 1146, Lavendel 970
-OK WIESENMAHD · Einzelauftrag ohne Blühsaum, vier Dichten, andere Blüten unverändert, Auftrag und Schnitt geladen, Nachwuchs am selben Ort
-OK BLÜTENWECHSEL · fünf Arten in drei Entfernungsstufen, vier Dichten, Wegbau und Rückkehr zum unveränderten Schaugarten
-OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen
-OK NAHSICHT · Tomate unter Glas, drei Freilandkulturen, freie Sicht und wiederhergestellte Tür
-OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag
-OK REIFE · Kopfsalat, Tomaten und Kürbis erntereif im Sichtfeld der Startkamera
-Wiederholung · OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
-OK BEETSTAND · 7 geladene Kulturen, 5 Treffer am hinteren Rand, 5 Übergänge zur Wiese, maximal 18,3 mm Höhenänderung je cm Weg
-OK FRUCHTLAST · Ansatz und tatsächliche Ertragsminderung am Tomatenbeet
-OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
-OK MENGENVORSCHAU · 700 ml im Fragetext, Doppeldeutigkeit gesperrt, manuell auf 1,2 l geändert
-OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis
-OK TRITTSPUREN · 14 Bodenkontakte auf dem Weg zum Gewächshaus, unverändert in Pause
-OK RÜCKWEG · Spritzhöhe, trockene Türschwelle und nasse Erde auch nach Laden ohne sichtbaren Strahl
-OK ARBEITSSPUREN · Abbruch, Bodenkontakt, Laden und Kleiderwechsel am Morgen
-OK GIESSFLECK · unter Glas nach Laden, mit der Hofzeit abgetrocknet, Vorrat und Feuchte erhalten
-OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden
-OK PFLANZENRAT · Standort, Prüfmodell, Menge, Abbruch, Bestätigung und Nässe
-OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung
-OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen
-Wiederholung · OK HOFPLATTEN · 4 Muster × 256 Anschlüsse, 236 bis 337 Dreiecke pro Meter, eine Oberfläche, getrenntes Dorfpflaster
-Wiederholung · OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
-Wiederholung · OK PH-MODELLE · 9 Modelle, 17 Teile, Maßstab, drei Karten pro Modell, 363 Farne
-Wiederholung · OK HÜTTENTÜR · Gießkanne 20 cm und Holzeimer 55 cm hoch rechts der Tür, Weidenkorb 22 cm hoch links, am Boden, in der Grundfläche, frei von Stufe, Blumenkästen, Blumentopf und Kletterpflanze, nur an der eigenen Hütte
-Wiederholung · OK ALPHAABDECKUNG · Gras- und Farnmaske decken in Mip-Stufe 6 wie in voller Größe · Gras 6,8 % → 7,7 %, ohne Ausgleich 0,0 % · Farn 15,5 % → 16,0 %, ohne Ausgleich 11,6 %
-Wiederholung · OK MATERIALKATALOG · 30 Textursätze, neun Modelle, drei Himmelskarten und kontextabhängige Auswahl
-Wiederholung · OK BEETRAND · Hochbeet mit offenen Innenkanten, Versatz, Drehung und niedriger Einfassung unter Glas
-Wiederholung · OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten
-Wiederholung · OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps
-Wiederholung · OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu
-Wiederholung · OK OBERFLÄCHEN · 30 Sätze · 128 eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit
-Wiederholung · OK BOTANIK · 20 Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe
-Wiederholung · OK BEETDECKUNG · radish · 64 Wurzeln · nah 20176/40000 · fern 19623/40000
-Wiederholung · OK BEETDECKUNG · carrot · 64 Wurzeln · nah 5977/40000 · fern 3642/40000
-Wiederholung · OK BEETDECKUNG · lettuce · 64 Wurzeln · nah 38120/40000 · fern 37958/40000
-Wiederholung · OK BEETDECKUNG · tomato · 16 Wurzeln · nah 23003/40000 · fern 21623/40000
-Wiederholung · OK BEETDECKUNG · berry · 36 Wurzeln · nah 13788/40000 · fern 12571/40000
-Wiederholung · OK BEETDECKUNG · pumpkin · 16 Wurzeln · nah 25418/40000 · fern 23976/40000
-Wiederholung · OK BEETDECKUNG · lavender · 36 Wurzeln · nah 8081/40000 · fern 6449/40000
-Wiederholung · OK BEETDECKUNG · sunflower · 24 Wurzeln · nah 16548/40000 · fern 16387/40000
-Wiederholung · OK BEETDECKUNG · chard · 36 Wurzeln · nah 17114/40000 · fern 16277/40000
-Wiederholung · OK BEETDECKUNG · beet · 48 Wurzeln · nah 13800/40000 · fern 13151/40000
-Wiederholung · OK BEETDECKUNG · spinach · 64 Wurzeln · nah 18703/40000 · fern 17954/40000
-Wiederholung · OK BEETDECKUNG · kale · 24 Wurzeln · nah 23384/40000 · fern 23171/40000
-Wiederholung · OK BEETDECKUNG · kohlrabi · 48 Wurzeln · nah 15802/40000 · fern 14869/40000
-Wiederholung · OK BEETDECKUNG · pea · 32 Wurzeln · nah 7729/40000 · fern 7457/40000
-Wiederholung · OK BEETDECKUNG · bean · 36 Wurzeln · nah 22613/40000 · fern 22173/40000
-Wiederholung · OK BEETDECKUNG · zucchini · 16 Wurzeln · nah 24294/40000 · fern 23455/40000
-Wiederholung · OK BEETDECKUNG · basil · 48 Wurzeln · nah 9692/40000 · fern 9522/40000
-Wiederholung · OK BEETDECKUNG · chive · 48 Wurzeln · nah 4104/40000 · fern 3352/40000
-Wiederholung · OK BEETDECKUNG · cucumber · 24 Wurzeln · nah 26871/40000 · fern 26014/40000
-Wiederholung · OK BEETDECKUNG · onion · 64 Wurzeln · nah 7106/40000 · fern 5860/40000
-Wiederholung · OK BEETDECKUNG · garlic · 48 Wurzeln · nah 6558/40000 · fern 5405/40000
-Wiederholung · OK BEETDECKUNG · lambslettuce · 80 Wurzeln · nah 11453/40000 · fern 10985/40000
-Wiederholung · OK BEETDECKUNG · parsley · 48 Wurzeln · nah 7054/40000 · fern 6940/40000
-Wiederholung · OK BEETDECKUNG · fennel · 36 Wurzeln · nah 17272/40000 · fern 16214/40000
-Wiederholung · OK BEETDECKUNG · broccoli · 24 Wurzeln · nah 21151/40000 · fern 20921/40000
-Wiederholung · OK BEETDECKUNG · watermelon · 16 Wurzeln · nah 14118/40000 · fern 13563/40000
-Wiederholung · OK BEETDECKUNG · broadbean · 36 Wurzeln · nah 32522/40000 · fern 32121/40000
-Wiederholung · OK BEETDECKUNG · potato · 36 Wurzeln · nah 10852/40000 · fern 10660/40000
-Wiederholung · OK BEETDECKUNG · celery · 36 Wurzeln · nah 12800/40000 · fern 12135/40000
-Wiederholung · OK BEETDECKUNG · mint · 36 Wurzeln · nah 9037/40000 · fern 8867/40000
-Wiederholung · OK BEETDECKUNG · paprika · 36 Wurzeln · nah 11756/40000 · fern 11535/40000
-Wiederholung · OK BEETDECKUNG · chili · 48 Wurzeln · nah 12939/40000 · fern 12724/40000
-Wiederholung · OK BEETDECKUNG · aubergine · 36 Wurzeln · nah 13550/40000 · fern 13313/40000
-Wiederholung · OK BEETDECKUNG · leek · 48 Wurzeln · nah 7127/40000 · fern 5897/40000
-Wiederholung · OK BEETDECKUNG · parsnip · 48 Wurzeln · nah 26720/40000 · fern 25914/40000
-Wiederholung · OK BEETDECKUNG · scorzonera · 48 Wurzeln · nah 26898/40000 · fern 26091/40000
-Wiederholung · OK BEETDECKUNG · radicchio · 64 Wurzeln · nah 19442/40000 · fern 18663/40000
-Wiederholung · OK BEETDECKUNG · romanesco · 24 Wurzeln · nah 19279/40000 · fern 19043/40000
-Wiederholung · OK BEETDECKUNG · oilradish · 64 Wurzeln · nah 31927/40000 · fern 31264/40000
-Wiederholung · OK BEETDECKUNG · phacelia · 64 Wurzeln · nah 21191/40000 · fern 20886/40000
-Wiederholung · OK BEETDECKUNG · rose · 24 Wurzeln · nah 3675/40000 · fern 3364/40000
-Wiederholung · OK BEETDECKUNG · lily · 64 Wurzeln · nah 3057/40000 · fern 2670/40000
-Wiederholung · OK BEETDECKUNG · zinnia · 48 Wurzeln · nah 2200/40000 · fern 2010/40000
-Wiederholung · OK BEETDECKUNG · cosmos · 36 Wurzeln · nah 674/40000 · fern 526/40000
-Wiederholung · OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht
-Wiederholung · OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen
-Wiederholung · OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren
-Wiederholung · OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten
-Wiederholung · OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
-Wiederholung · OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
-Wiederholung · OK BEETVARIANTEN · 176 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
-Wiederholung · OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
-OK HOFWECHSEL · altes Bodenmaterial freigegeben, neue Bodenmaske aktiv
-OK ABENDPLATZ · vier Vorschauobjekte unter gemeinsamer Preisgrenze mit freiem Zugang
-OK BAUALTER · Bestand, Neubau, Tageswechsel, Versetzen und Prüfung des Bautages
-OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden
-OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof
-OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen
-OK UMFÜLLEN · Tragen, Auslauf, beide Griffe, Rücklauf, Pegel, Abbruch, Aufbereitung und Laden · Versatz 2,0 mm
-OK ABHOLUNG · Schicht an der Rampe, Ware verschwindet beim Verladen, Spielstand und Hoflager
-OK LIEFERMORGEN · Ernte und Dorfanfrage, Wegvergleich, Verkauf, vom Hof zur nächsten Pflege und Ausblenden
-Wiederholung · OK BAUVERGLEICH · sechs Baustellen, Vorrang auf Seite zwei, gemeinsame Rücklage, Entwurf verworfen
-OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet
