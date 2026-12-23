@@ -2051,6 +2051,12 @@ EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichb
                 Anlassspiel="Anlass der ersten Anfrage der Mühle unter der Anfrage im Dorfhandel und mit Betrieb am Verweis im Talboten, nach dem Laden gleich, "
                 "alle Anlässe in einer Zeile der Karte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# BP-105.05 und BP-105.06: Landkarte mit Hilfestreifen, Mischkultur als Seitenfenster, Einheiten in Versalzeilen.
+LOG.update(Lesbarspiel="Fensteroptik12-Linux", Landkartespiel="Fensteroptik12-Linux", Mischspiel="Fensteroptik12-Linux")  # ↳ Bindet die drei Spielproben an den Lauf von Paket 12.
+EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, Einheiten in Versalzeilen, im Linux-Client ohne Bildausgabe",  # ↳ Versalzeilen in der Lesbarkeitsprobe.
+                Landkartespiel="Kartenmenü, Hofsuche und Umland ins Fenster, Vorschlag am Nebelrand, Zoom über sechs Stufen und Mausrad, Verschieben und Hof, Wege zu Hof, Talwald und Dorf, Nebel gesperrt, Start im Fenster, Schild am Ausgang, Figur unterwegs, Laden unterwegs, Funde zurück, Texte je Jahreszeit, Hilfestreifen unter der Karte und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe",  # ↳ Hilfestreifen unter der Landkarte.
+                Mischspiel="Kreis in zwei Halbkreise teilen, Flächen, ein Außenrand, Radieschen und Schnittlauch, laden, getrennt räumen und vereinen, Mischkultur als Seitenfenster mit Kopfleiste und Vorschau genau auf dem Beet in Grundgröße, vergrößert und links angedockt im Linux-Client ohne Bildausgabe")  # ↳ Mischkultur als Seitenfenster.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

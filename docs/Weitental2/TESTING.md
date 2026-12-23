@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Landkarte, Mischkultur und Versalzeilen
+
+[Spielcode ea61a4e0fb4e](https://github.com/themakina/Bloom-Prosper/commit/ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309) · [Prüfstand ed8faba9af61](https://github.com/themakina/Bloom-Prosper/commit/ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik12-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik12-Linux.txt 'Fensteroptik Paket 12: Landkarte mit Hilfestreifen, Mischkultur als Seitenfenster, Einheiten in Versalzeilen' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Über dem Kopf der Landkarte lag das Hinweisband, weil `GuideRibbon` große Fenster aus einer eigenen Liste ohne die Landkarte las. Die Mischkultur sah aus wie ein Seitenfenster, stand aber nicht in `IsSide`: Kopf- und Werkzeugleiste, Menü und Fensterleiste fehlten, das Fenster blieb rechts in Grundgröße, und die Vorschau der Teilung lag im vergrößerten oder links angedockten Fenster neben dem Beet und über dem Fenster. Versalzeilen schrieben Einheiten groß, etwa „BEET 294 / 4 M²“ und „1 GEBIET = 72 × 72 M“ (BP-105.05, BP-105.06).
+
+- **Große Fenster aus der Liste der Seitenfenster.** `GuideRibbon` in [GuideSheet.cs](../../native/Tal/GuideSheet.cs) zählt jedes offene Fenster außer den Seitenfenstern (`IsSide` in [Layout.cs](../../native/Tal/Layout.cs)) und dem Weltmenü als großes Fenster, wie die Regeln in `LintFaces`. Unter der Landkarte steht jetzt der Streifen mit Hilfe, Wissen und Hofrat.
+- **Mischkultur als Seitenfenster.** `IsSide` nennt die Mischkultur, `PanelTitle` ihren Titel im eingeklappten Fenster. `DrawSplitPreview` in [SketchPanel.cs](../../native/Tal/SketchPanel.cs) zeichnet die Vorschau mit den Weltmarken in [Hud.cs](../../native/Tal/Hud.cs), also unter dem Fenster. `SplitPieces` teilt das Beet für die Vorschau und für die Flächen im Fenster.
+- **Versalzeilen.** `Caps` in [TextFlow.cs](../../native/Tal/TextFlow.cs) schreibt die Ortszeile großer Fenster (`Modal` in [Windows.cs](../../native/Tal/Windows.cs)) und die Kopfzeile der Seitenfenster (`SideHead` in [Planner.cs](../../native/Tal/Planner.cs)) groß. Einheitenzeichen hinter einer Zahl, wie `UnitWord` sie kennt, bleiben unverändert, „Uhr“, „Stück“, „Min“ und „Std“ werden groß.
+- **Proben.** `OK LESBARKEIT` prüft `Caps` an einer Kopfzeile mit m², °C, kg, l, Uhr und Malzeichen. `OK LANDKARTE IM SPIEL` verlangt, dass die Hilfe unterhalb der Fensterkarte beginnt. `OK MISCHBEET` in der Gartenprobe (`--tal-bench --tal-regen`) öffnet die Mischkultur in Grundgröße rechts, auf 113 % vergrößert und links angedockt: Sie ist ein Seitenfenster mit Kopfleiste, und beide Teile der Vorschau decken im Bild genau den Rand des Hochbeets. Dafür hält `DrawnForms` in [Bearings.cs](../../native/Tal/Bearings.cs) während der Probe die Lage jedes Umrisses im Bild fest.
+- **Gegenproben.** Vier Gegenproben scheitern. Ohne die Mischkultur in `IsSide` scheitert die Probe der Mischkultur in Grundgröße an den Leisten („Mischkultur als Seitenfenster · 100 % rechts · Leisten False“). Zeichnet `MixedBedPanel` die Vorschau wieder selbst, liegt sie bei 113 % neben dem Beet („113 % rechts · Leisten True · Vorschau (-107.86, 515.39), (1612.81, 1029.08) · Beet (85.63, 469.44), (1427.27, 910.69)“). Mit der früheren Liste großer Fenster in `GuideRibbon` scheitert `--tal-check --tal-landkarte` an „Hilfestreifen unter der Landkarte“. Ohne die Ausnahme für Einheiten scheitert `--tal-check --tal-lesbar` an „BEET 294 / 4 M² · BIS -3 °C, 12 KG UND 5 L“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1449 OK-Zeilen: dieselben 1396 wie Sammlung23-Linux im Kern-, Spiel- und Hilfezielteil, dazu 53 aus der Gartenprobe mit `OK MISCHBEET`. Anders sind nur Zählwerte: `OK SCHALTFLÄCHEN FORMAT` prüft 39554 statt 39518 Ziele, `OK LANDKARTE IM SPIEL` 347 statt 290 und `OK FUNDSTELLEN IM SPIEL` 95 statt 84 Bedienflächen, weil der Hilfestreifen unter der Landkarte hinzukommt. Dazu schwanken die Zeitwerte in `OK BODENFEUCHTE`, `OK KI-SKALA` und `OK Routenvergleich`.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 23 mit Fundstellen, fünftem Jahr der Talgeschichte, Anlässen der Anfragen und Festformen
 
 [Spielcode ef89aecf4d7c](https://github.com/themakina/Bloom-Prosper/commit/ef89aecf4d7c160d29e7348c8471a4efdac4520c47ab7dba58afd671bda6ad55) · [Prüfstand 0425e9f7ae45](https://github.com/themakina/Bloom-Prosper/commit/0425e9f7ae456c86e02750438675aebf37c0e5dbd242be2064cf121f5be86104) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung23-Linux.txt)

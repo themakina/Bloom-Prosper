@@ -191,6 +191,8 @@ Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für dei
 
 Klicke ein leeres Freilandbeet an und öffne **Mischkultur**. Wähle **Links / rechts** oder **Oben / unten**. Bei mehr als zwei Metern in dieser Richtung kannst du die Position der Trennlinie ändern. Prüfe die grünen und goldenen Flächen und klicke **Bereich teilen**. Beide Teile brauchen eine zusammenhängende Fläche von mindestens 0,5 m² und eigene Meterzellen.
 
+> **In Entwicklung auf main** · **Fenster Mischkultur** · Die Mischkultur ist ein Seitenfenster wie das Beetfenster. Kopf- und Werkzeugleiste bleiben sichtbar, das Fenster folgt Lage und Größe der Seitenfenster aus [F4](#bedienung-und-kamera) und lässt sich mit **–** einklappen. Die grünen und goldenen Flächen liegen auch im vergrößerten oder links angedockten Fenster auf dem Beet.
+
 Wähle unter **Saatgut** zuerst Radieschen und klicke den ersten Teil an. Wähle Schnittlauch für den zweiten. Die Umrandung bleibt gemeinsam. Aussaat, Wasser, Wachstum, Pflege und Ernte gelten nur für den gewählten Teil. Eine weitere Kultur passt hinein, wenn du eine noch freie Teilfläche erneut teilst. Für **Alle Bereiche vereinen** müssen alle Teile frei sein. Feuchte und Nährstoffe werden nach Fläche gemittelt.
 
 **Wie viel brauche ich?** Bei normalem Abstand gelten für Radieschen auf trockenem Boden ohne Schäden diese Beispielwerte.
