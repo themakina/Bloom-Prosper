@@ -384,6 +384,9 @@ EVIDENCE.update(Freizeichnenkern="Freie Konturen, Flächen und Baukosten",Freize
 LOG.update(Wiesenbluetenspiel="Wiesenblueten-Linux", Wiesenbluetenkern="Wiesenblueten-Linux")  # ↳ Verknüpft Wiese, Saat, Pinsel und Boden mit dem gemeinsamen Linux-Lauf.
 PROBE_TYPES.update(Wiesenbluetenspiel="Spiel", Wiesenbluetenkern="Kern")  # ↳ Trennt die Fachregeln für Saat, Beetvergleich und Wildsalat von den Proben im Spiel.
 EVIDENCE.update(Wiesenbluetenkern="Wildsalat, Punktsaat mit anteiliger Ernte und Beetvergleich", Wiesenbluetenspiel="Wiesenblüten, Löwenzahn, Pinselfüllung, Saatpunkte, Dichte und Bodenkarten")  # ↳ Benennt die Probe im Spiel ohne persönliche Bildabnahme.
+# Wiesenblumen in Horsten und Flecken (BP-101.02): Gartenproben, Mahd, Löwenzahn und Saatproben aus dem eigenen Lauf.
+LOG.update(Blueten="Wiesenhorste-Linux", Wiesenbluetenspiel="Wiesenhorste-Linux")  # ↳ Die geänderten Blütenformen und Flecken stehen auf diesem Lauf.
+EVIDENCE.update(Blueten="Horste und Flecken gleicher Art, vier Dichten, Wegbau und Mahd im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Gartenprobe.
 
 LOG.update(Hofblickabstand="Hofblick-Linux")  # ↳ Belegt den Pflanzabstand in geteilten Beeten mit dem gesicherten Hofblick-Lauf.
 PROBE_TYPES.update(Hofblickabstand="Kern")  # ↳ Die Probe vergleicht die Arbeitsaufträge vor und nach dem Laden.

@@ -453,6 +453,8 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 
 Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
 
+> **In Entwicklung auf main · Wiesenblumen** · Mohn, Margeriten, Salbei, Kerbel und Lavendel wachsen als volle Horste. Gleiche Arten stehen in Flecken beisammen, Lavendel als halbrunder Busch. Wie viele Horste du siehst, stellst du unter **Menü → Grafik und Leistung → Wiesendichte** ein: Üppig zeigt die meisten, Licht keine. Gemähte Felder blühen nach dem Nachwachsen am selben Ort mit derselben Art.
+
 ### Löwenzahn finden und pflücken
 
 Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
