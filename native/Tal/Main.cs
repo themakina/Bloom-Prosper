@@ -753,7 +753,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Ui.PickingCare&&k.CtrlPressed&&k.Keycode==Key.Z){Ui.UndoCarePoint();return;}  // ↳ Nur den letzten markierten Pflegebereich entfernen.
         if(PointSeedsActive&&k.CtrlPressed&&k.Keycode==Key.Z){UndoPointSeed();return;}  // ↳ Entfernt nur den letzten Punkt der offenen Aussaat.
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
-        if(Tool==HouseTool&&HouseFurnish&&k.Keycode==Key.Delete){if(FurnishHand==null)RemoveFurnish();return;}  // ↳ Entf nimmt das gewählte Stück aus dem Entwurf, nicht während eines Umsetzens.
+        if(Tool==HouseTool&&HouseFurnish&&k.Keycode==Key.Delete){if(FurnishHand==null)StowFurnish();return;}  // ↳ Entf lagert das gewählte Stück kostenlos ein, nicht während eines Umsetzens (BP-021.37).
         if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
         if(Tool==HouseTool&&(k.CtrlPressed&&k.Keycode is Key.Z or Key.Y||k.Keycode==Key.Enter)){  // ↳ Hausbau: Strg + Z, Strg + Y und Enter wirken auf den Entwurf.
             if(!pressWorld){if(k.Keycode==Key.Enter)ConfirmHouse();else if(k.Keycode==Key.Z)UndoHouse();else RedoHouse();}  // ↳ Nicht mitten im Zug.

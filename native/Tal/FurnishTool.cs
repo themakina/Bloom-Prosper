@@ -7,7 +7,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // oder „Umbauen“ den Kostenvoranschlag des Kerns bestätigt (Valley.BuildHome). Das 3D-Modell entsteht in FurnitureModel.cs.
 // Wege hinein: Reiter im Hausbau, „Einrichten“ am Eigenheim, Hofsuche „Einrichten“ und Hilfe F1 „hausbau“.
 // Bedienung: Stück in der Liste wählen, Farbe wählen, auf der Karte klicken. R dreht, Umschalt hält ein neues Stück für weitere,
-// Entf entfernt das gewählte Stück, Esc und Rechtsklick legen ab oder heben die Wahl auf.
+// Entf lagert das gewählte Stück ein, Esc und Rechtsklick legen ab oder heben die Wahl auf. Möbellager (BP-021.37): letzter
+// Eintrag der Gruppenliste, ein Klick nimmt ein eingelagertes Stück in die Hand, „Verkaufen“ gibt es zum halben Katalogpreis zurück.
 
 public partial class Main  // ↳ Zustand und Eingaben des Einrichtens.
 {  // ↳ Beginn des Einrichtens.
@@ -21,12 +22,18 @@ public partial class Main  // ↳ Zustand und Eingaben des Einrichtens.
     (string Key,FurniturePiece[] List)? furnishList;  // ↳ Letzte Trefferliste und ihre Filter.
     (string Key,HousePlan Plan,string Reason)? furnishTry;  // ↳ Letzte Probe des gehaltenen Stücks.
 
-    internal FurniturePiece[] FurnishList{get{  // ↳ Treffer nach Suche, Filtern und Sortierung.
-        string key=$"{FurnishQuery}|{FurnishGroup}|{FurnishRoom}|{FurnishUse}|{FurnishOrder}";  // ↳ Alles, wovon die Liste abhängt.
+    internal static int FurnishStore=>FurnitureCatalog.Groups.Length+1;  // ↳ Letzter Eintrag der Gruppenliste zeigt das Möbellager (BP-021.37).
+    internal bool FurnishStoring=>FurnishGroup==FurnishStore;  // ↳ Die Liste zeigt eingelagerte Stücke statt des Katalogs.
+    internal FurniturePiece[] FurnishList{get{  // ↳ Treffer nach Suche, Filtern und Sortierung, im Möbellager über alle Gruppen.
+        int group=FurnishStoring?0:FurnishGroup;string key=$"{FurnishQuery}|{group}|{FurnishRoom}|{FurnishUse}|{FurnishOrder}";  // ↳ Alles, wovon die Liste abhängt.
         if(furnishList is {} last&&last.Key==key)return last.List;  // ↳ Gleiche Filter, gleiche Liste.
-        var hits=FurnitureCatalog.Search(FurnishQuery,FurnishGroup,FurnishRoom,FurnishUse,FurnishOrder);furnishList=(key,hits);return hits;  // ↳ Neu nur bei geänderten Filtern.
+        var hits=FurnitureCatalog.Search(FurnishQuery,group,FurnishRoom,FurnishUse,FurnishOrder);furnishList=(key,hits);return hits;  // ↳ Neu nur bei geänderten Filtern.
     }}  // ↳ Ende von FurnishList
-    internal HouseItem? FurnishHand=>FurnishMoving>0?HouseDraft.Item(FurnishMoving):FurnishHeld is {} code?new HouseItem(0,code,0,0,FurnishFacing):null;  // ↳ Was gerade am Zeiger hängt.
+    internal HouseItem[] FurnishStock{get{  // ↳ Eingelagerte Stücke nach denselben Suchwörtern, Filtern und derselben Sortierung wie der Katalog.
+        var rank=FurnishList.Select((p,i)=>(p.Id,i)).ToDictionary(x=>x.Id,x=>x.i);  // ↳ Stelle jedes passenden Stücks in der Trefferliste.
+        return HouseDraft.Storage.Where(i=>rank.ContainsKey(i.Kind.Id)).OrderBy(i=>rank[i.Kind.Id]).ThenBy(i=>i.Id).ToArray();  // ↳ Gleiche Stücke nach Kennung.
+    }}  // ↳ Ende von FurnishStock
+    internal HouseItem? FurnishHand=>FurnishMoving>0?HouseDraft.Owned(FurnishMoving):FurnishHeld is {} code?new HouseItem(0,code,0,0,FurnishFacing):null;  // ↳ Was gerade am Zeiger hängt, auch ein Stück aus dem Lager.
     internal bool FurnishHigh=>FurnishHand?.Kind.Mount is FurnitureMount.Wall or FurnitureMount.Window or FurnitureMount.Ceiling;  // ↳ Hängendes braucht hohe Wände in der Vorschau.
     internal HouseItem? FurnishTarget{get{  // ↳ Lage des Stücks am Zeiger, null ohne Ziel.
         if(FurnishHand is not {} hand)return null;  // ↳ Nichts in der Hand.
@@ -46,9 +53,11 @@ public partial class Main  // ↳ Zustand und Eingaben des Einrichtens.
     HousePlan FurnishShown=>FurnishTarget!=null&&FurnishTry is {Reason:""} fit?fit.Plan:HouseDraft;  // ↳ Die Welt zeigt das Stück am Ziel, solange es dort passt.
 
     internal void OpenFurnish(){Open(HouseTool);SetFurnish(true);}  // ↳ Hausbau direkt im Reiter „Einrichten“.
+    internal void OpenFurnishStore(){OpenFurnish();FurnishGroup=FurnishStore;FurnishPage=0;}  // ↳ Reiter „Einrichten“ mit der Liste des Möbellagers (BP-021.37).
     internal void SetFurnish(bool on){HouseFurnish=on;DropFurnish();HouseFrom=null;HouseCellFrom=null;}  // ↳ Wechselt den Reiter und legt Gehaltenes ab.
     internal void DropFurnish(){FurnishHeld=null;FurnishMoving=0;FurnishPick=0;FurnishNaming=null;furnishTry=null;}  // ↳ Hand leeren und Wahl aufheben.
     internal void FilterFurnish(Action change){change();FurnishPage=0;}  // ↳ Jeder neue Filter beginnt auf der ersten Seite.
+    internal void TakeStored(HouseItem item){FurnishMoving=item.Id;FurnishFacing=item.Facing;FurnishHeld=null;FurnishPick=0;FurnishNaming=null;}  // ↳ Stück aus dem Möbellager folgt dem Zeiger wie beim Umsetzen.
     internal void TakePiece(FurniturePiece p){  // ↳ Nimmt ein Stück aus der Liste, eine schon gewählte Farbe desselben Stücks bleibt.
         string shade=FurnishHeld is {} held&&held.StartsWith(p.Id+".",StringComparison.Ordinal)?held[(p.Id.Length+1)..]:p.Shades[0].Id;  // ↳ Gleiches Stück, gleiche Farbe.
         FurnishHeld=p.Id+"."+shade;FurnishMoving=0;FurnishPick=0;FurnishNaming=null;  // ↳ Neues Stück in der Hand, keine Wahl daneben.
@@ -60,7 +69,16 @@ public partial class Main  // ↳ Zustand und Eingaben des Einrichtens.
         if(FurnishPick>0)FurnishStep(HouseDraft.Turned(FurnishPick,out string why),why);  // ↳ Aufgestelltes Stück dreht sich am Platz.
     }  // ↳ Ende von TurnFurnish
     internal void MoveFurnish(){if(HouseDraft.Item(FurnishPick) is {} item){FurnishMoving=item.Id;FurnishFacing=item.Facing;FurnishHeld=null;FurnishNaming=null;}}  // ↳ Umsetzen: Das Stück folgt dem Zeiger bis zum nächsten Klick.
-    internal void RemoveFurnish(){if(FurnishPick>0){EditHouse(HouseDraft.WithoutItem(FurnishPick));FurnishPick=0;FurnishNaming=null;}}  // ↳ Entfernt das Stück samt allem auf seiner Ablage.
+    internal void StowFurnish(){  // ↳ Einlagern: Das gewählte Stück kommt samt Ablagestücken kostenlos ins Möbellager (BP-021.37).
+        if(FurnishPick==0)return;  // ↳ Nichts gewählt.
+        var next=HouseDraft.Stowed(FurnishPick,out string why);if(why!=""){Tell(why);NoteFailed=true;return;}  // ↳ Grund des Kerns im Statusbereich.
+        EditHouse(next);FurnishPick=0;FurnishNaming=null;Tell("Im Möbellager. Die Gruppe „Möbellager“ zeigt es wieder.");  // ↳ Nennt den Rückweg.
+    }  // ↳ Ende von StowFurnish
+    internal void SellFurnish(){  // ↳ Verkaufen: Das gewählte oder aus dem Lager gehaltene Stück verlässt den Entwurf, der Rückkauf folgt beim Bestätigen.
+        int id=FurnishPick>0?FurnishPick:FurnishMoving;if(HouseDraft.Owned(id) is not {} item)return;  // ↳ Stück im Haus oder im Lager.
+        EditHouse(HouseDraft.WithoutItem(id));FurnishPick=0;FurnishMoving=0;FurnishNaming=null;  // ↳ Ablagestücke kommen ins Lager, Strg + Z holt alles zurück.
+        Tell($"{item.Label} verkauft für {Euro.Show(FurnitureCatalog.Resale(item.Kind))}. Gebucht wird beim Bestätigen.");  // ↳ Nennt den Rückkauf vor der Buchung.
+    }  // ↳ Ende von SellFurnish
     internal void RecolourFurnish(string shade){if(FurnishPick>0)FurnishStep(HouseDraft.Recoloured(FurnishPick,shade,out string why),why);}  // ↳ Andere Farbe für ein aufgestelltes Stück.
     internal void NameFurnish(){  // ↳ Übernimmt den eingegebenen Namen, ein leeres Feld gibt den Katalognamen zurück.
         if(FurnishPick==0||FurnishNaming is not {} name)return;  // ↳ Keine offene Eingabe.
@@ -107,24 +125,27 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
     static string PieceFacts(FurniturePiece p)=>$"{p.Size}   ·   {FurnitureCatalog.Name(FurnitureCatalog.Uses,p.Use)}"+(p.Needs.Length>0?"   ·   "+string.Join(", ",p.Needs.Select(n=>FurnitureCatalog.Name(FurnitureCatalog.Connections,n))):"");  // ↳ Maß, Zweck und Anschlüsse in einer Zeile.
     static string Count(int n)=>n==1?"1 Stück":$"{n} Stücke";  // ↳ Einzahl und Mehrzahl.
     internal static string FurnishSummary(HouseBill b){  // ↳ Änderungen der Einrichtung in einem Satz.
-        var parts=new List<string>();  // ↳ Höchstens vier Teile.
+        var parts=new List<string>();  // ↳ Höchstens fünf Teile.
         if(b.Pieces>0)parts.Add($"{Count(b.Pieces)} neu für {Euro.Show(b.PieceCost)}");  // ↳ Neue und umgefärbte Stücke kosten den Katalogpreis.
         if(b.Moved>0)parts.Add($"{b.Moved} umgestellt");  // ↳ Umstellen kostet nichts.
-        if(b.Dropped>0)parts.Add($"{b.Dropped} entfernt");  // ↳ Entfernen bringt nichts zurück.
+        if(b.Stowed>0)parts.Add($"{b.Stowed} eingelagert");  // ↳ Einlagern kostet nichts (BP-021.37).
+        if(b.Sold>0)parts.Add($"{b.Sold} verkauft für +{Euro.Show(b.Refund)}");  // ↳ Rückkauf zum halben Katalogpreis.
         if(b.Shell)parts.Add($"Umbau {Euro.Show(b.Total-b.PieceCost)}");  // ↳ Offene Änderungen am Haus selbst.
-        return parts.Count==0?"Neue Stücke kosten den Katalogpreis. Umstellen und Drehen sind kostenlos.":string.Join("   ·   ",parts);  // ↳ Erster Hinweis oder Übersicht.
+        return parts.Count==0?"Neue Stücke kosten den Katalogpreis. Umstellen und Einlagern sind kostenlos, Verkaufen bringt die Hälfte.":string.Join("   ·   ",parts);  // ↳ Erster Hinweis oder Übersicht.
     }  // ↳ Ende von FurnishSummary
     internal string FurnishAdvice{get{  // ↳ Hinweis unter dem gehaltenen Stück, auch für Proben.
         if(App.FurnishTarget is not {} t)return App.FurnishHand?.Kind.Hangs==true?"Zeige auf die Innenseite einer Wand.":"Zeige in einen Raum.";  // ↳ Noch kein Ziel.
         var (plan,why)=App.FurnishTry;if(why!="")return why;  // ↳ Grund aus dem Kern.
         if(!plan.Reachable(t))return t.Label+": Passt, ist dort aber nicht erreichbar. Drehe das Stück oder lass den Platz davor frei.";  // ↳ Zur Wand gedreht oder zugestellt.
-        return "Passt. Klicke zum "+(App.FurnishMoving>0?"Umsetzen.":"Aufstellen.")+(t.Kind.Needs.Length>0?"   "+FurnitureCatalog.NeedText(t.Kind)+".":"");  // ↳ Bestätigung mit Anschluss.
+        return "Passt. Klicke zum "+(App.HouseDraft.Item(App.FurnishMoving)!=null?"Umsetzen.":"Aufstellen.")+(t.Kind.Needs.Length>0?"   "+FurnitureCatalog.NeedText(t.Kind)+".":"");  // ↳ Bestätigung mit Anschluss, ein Stück aus dem Lager wird aufgestellt.
     }}  // ↳ Ende von FurnishAdvice
 
     void FurnishPanel(HomeQuote q,bool built){  // ↳ Reiter „Einrichten“: Katalog, Hand oder Wahl, Übersicht und Buchung.
         var plan=App.HouseDraft;var list=App.FurnishList;var hand=App.FurnishHand;var pick=hand==null?plan.Item(App.FurnishPick):null;  // ↳ Entwurf, Treffer, gehaltenes und gewähltes Stück.
-        int pages=Math.Max(1,(list.Length+FurnishRows-1)/FurnishRows);App.FurnishPage=Math.Clamp(App.FurnishPage,0,pages-1);  // ↳ Seite im gültigen Bereich.
-        string advice=hand!=null?FurnishAdvice:pick!=null?(pick.Kind.Access==FurnitureAccess.None||plan.Reachable(pick)?PieceFacts(pick.Kind):"Nicht erreichbar. Drehe das Stück oder stelle den Platz davor frei."):"Wähle ein Stück aus der Liste und klicke auf der Karte. Ein Klick auf ein aufgestelltes Stück wählt es.";  // ↳ Zeile unter dem Kopf der Karte.
+        bool storing=App.FurnishStoring;var stock=storing?App.FurnishStock:[];int rows=storing?stock.Length:list.Length;  // ↳ Möbellager oder Katalog in derselben Liste (BP-021.37).
+        int pages=Math.Max(1,(rows+FurnishRows-1)/FurnishRows);App.FurnishPage=Math.Clamp(App.FurnishPage,0,pages-1);  // ↳ Seite im gültigen Bereich.
+        string advice=hand!=null?FurnishAdvice:pick!=null?(pick.Kind.Access==FurnitureAccess.None||plan.Reachable(pick)?PieceFacts(pick.Kind):"Nicht erreichbar. Drehe das Stück oder stelle den Platz davor frei."):  // ↳ Hinweis zur Hand oder zum gewählten Stück.
+            storing?"Klicke ein eingelagertes Stück an und dann in einen Raum. Aufstellen aus dem Lager ist kostenlos.":"Wähle ein Stück aus der Liste und klicke auf der Karte. Ein Klick auf ein aufgestelltes Stück wählt es.";  // ↳ Zeile unter dem Kopf der Karte.
         bool warn=hand!=null?App.FurnishTarget!=null&&App.FurnishTry.Reason!="":pick!=null&&pick.Kind.Access!=FurnitureAccess.None&&!plan.Reachable(pick);  // ↳ Rot bei Grund oder fehlendem Zugang.
         int adviceLines=Math.Max(1,Rows(advice,Span,16).Count);  // ↳ Zeilen des Hinweises.
         int cardTop=600,adviceTop=hand!=null?690:640;  // ↳ Kopf der Karte und Lage des Hinweises, mit Stück in der Hand unter Farbe und Drehen.
@@ -135,18 +156,27 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
         HouseHead(built,buttons+44+24-116);  // ↳ Fenster endet knapp unter den Schaltflächen.
 
         SearchField("einrichten.suche",Left,268,171,App.FurnishQuery,s=>App.FilterFurnish(()=>App.FurnishQuery=s),"Suchen, etwa Spüle");  // ↳ Name, Gruppe, Zweck, Raum oder Farbe.
-        Choice("einrichten.gruppe",Left+176,269,171,furnishGroups,App.FurnishGroup,i=>App.FilterFurnish(()=>App.FurnishGroup=i),"Gruppe des Katalogs wählen.");  // ↳ Zehn Gruppen.
+        Choice("einrichten.gruppe",Left+176,269,171,[..furnishGroups,$"Möbellager ({plan.Storage.Count})"],App.FurnishGroup,i=>App.FilterFurnish(()=>App.FurnishGroup=i),"Gruppe des Katalogs wählen. Zuletzt das Möbellager mit eingelagerten Stücken.");  // ↳ Zehn Gruppen und das Möbellager.
         Choice("einrichten.raum",Left,314,171,furnishRooms,App.FurnishRoom,i=>App.FilterFurnish(()=>App.FurnishRoom=i),"Nur Stücke für diesen Raum zeigen.");  // ↳ Raumfilter.
         Choice("einrichten.zweck",Left+176,314,171,furnishUses,App.FurnishUse,i=>App.FilterFurnish(()=>App.FurnishUse=i),"Nur Stücke für diesen Zweck zeigen.");  // ↳ Zweckfilter.
         int y=359;  // ↳ Erste Zeile der Liste.
-        foreach(var p in list.Skip(App.FurnishPage*FurnishRows).Take(FurnishRows)){  // ↳ Stücke der aktuellen Seite.
+        foreach(var item in stock.Skip(App.FurnishPage*FurnishRows).Take(FurnishRows)){  // ↳ Eingelagerte Stücke der aktuellen Seite.
+            var stored=item;bool chosen=App.FurnishMoving==item.Id;decimal resale=FurnitureCatalog.Resale(item.Kind);  // ↳ Gehaltenes Stück hervorgehoben, Rückkauf aus dem Katalog.
+            string shade=Array.Find(item.Kind.Shades,x=>x.Id==item.Shade)?.Name??item.Shade;  // ↳ Name der Variante.
+            var ink=RowCard(new(Left,y,Span,44),$"Lager {item.Label} {item.Id}",()=>App.TakeStored(stored),chosen,tip:$"{item.Label}   ·   {shade}   ·   im Möbellager   ·   Rückkauf {Euro.Show(resale)}");  // ↳ Klick nimmt das Stück in die Hand.
+            Gist(item.Label,Left+12,y+14,240,17,ink);T("Im Lager",Left+252,y+14,83,15,chosen?ink:Fade,false,false,true);  // ↳ Name links, Lagerort rechts.
+            Gist($"{shade}   ·   {item.Kind.Size}   ·   Rückkauf {Euro.Show(resale)}",Left+12,y+33,323,15,chosen?ink:Fade);  // ↳ Variante, Maß und Rückkauf.
+            y+=48;  // ↳ Nächste Zeile.
+        }  // ↳ Ende des Lagers.
+        if(storing&&stock.Length==0)Hint(plan.Storage.Count==0?"Das Möbellager ist leer. „Einlagern“ oder Entf legt ein gewähltes Stück hierher.":"Kein eingelagertes Stück passt. Lösche ein Suchwort oder wähle „Alle“ in einem Filter.",Left,385,Span,Fade,16,20);  // ↳ Leeres Lager oder leere Treffer.
+        foreach(var p in storing?[]:list.Skip(App.FurnishPage*FurnishRows).Take(FurnishRows)){  // ↳ Stücke der aktuellen Seite.
             var piece=p;bool chosen=hand?.Kind.Id==p.Id;  // ↳ Gehaltenes Stück hervorgehoben.
             var ink=RowCard(new(Left,y,Span,44),"Stück "+p.Name,()=>App.TakePiece(piece),chosen,tip:$"{p.Name}   ·   {Euro.Show(p.Price)}   ·   {PieceFacts(p)}");  // ↳ Klick nimmt das Stück in die Hand.
             Gist(p.Name,Left+12,y+14,240,17,ink);T(Euro.Show(p.Price),Left+252,y+14,83,17,ink,false,false,true);  // ↳ Name links, Preis rechts.
             Gist(PieceFacts(p),Left+12,y+33,323,15,chosen?ink:Fade);  // ↳ Maß, Zweck und Anschlüsse.
             y+=48;  // ↳ Nächste Zeile.
         }  // ↳ Ende der Liste.
-        if(list.Length==0)Hint("Kein Stück passt. Lösche ein Suchwort oder wähle „Alle“ in einem Filter.",Left,385,Span,Fade,16,20);  // ↳ Leere Trefferliste.
+        if(!storing&&list.Length==0)Hint("Kein Stück passt. Lösche ein Suchwort oder wähle „Alle“ in einem Filter.",Left,385,Span,Fade,16,20);  // ↳ Leere Trefferliste.
         PageButton(Left,553,40,37,"‹",()=>App.FurnishPage--,blocked:App.FurnishPage>0?null:"Du bist am Anfang der Liste.",size:19,control:"Möbel zurück");  // ↳ Vorige Seite.
         T($"{App.FurnishPage+1} / {pages}",Left+44,571,76,16,Ink,true);  // ↳ Seite von Seiten.
         PageButton(Left+124,553,40,37,"›",()=>App.FurnishPage++,blocked:App.FurnishPage+1<pages?null:"Es gibt keine weiteren Stücke.",size:19,control:"Möbel weiter");  // ↳ Nächste Seite.
@@ -154,19 +184,21 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
 
         DrawLine(new(Left,cardTop-4),new(Left+Span,cardTop-4),Line,1.5f);  // ↳ Trennt Liste und Karte.
         if(hand!=null){  // ↳ Stück am Zeiger.
-            var kind=hand.Kind;bool moving=App.FurnishMoving>0;  // ↳ Neu oder umgesetzt.
-            Gist(moving?hand.Label:kind.Name,Left,cardTop+16,236,18,Ink);T(moving?"Umsetzen":Euro.Show(kind.Price),Left+240,cardTop+16,107,17,Ink,false,false,true);  // ↳ Name und Preis oder Tätigkeit.
-            if(moving)Gist(PieceFacts(kind),Left,cardTop+51,171,15,Fade);  // ↳ Die Farbe ändert sich beim Umsetzen nicht.
+            var kind=hand.Kind;bool moving=App.FurnishMoving>0,stored=moving&&plan.Stock(hand.Id)!=null;  // ↳ Neu, umgesetzt oder aus dem Möbellager.
+            Gist(moving?hand.Label:kind.Name,Left,cardTop+16,236,18,Ink);T(stored?"Aus dem Lager":moving?"Umsetzen":Euro.Show(kind.Price),Left+240,cardTop+16,107,17,Ink,false,false,true);  // ↳ Name und Preis oder Tätigkeit.
+            if(stored)Button(Left,cardTop+32,171,37,$"Verkaufen   ·   +{Euro.Show(FurnitureCatalog.Resale(kind))}",App.SellFurnish,size:15,control:"Verkaufen",advice:"Der Möbelhandel nimmt das Stück zum halben Katalogpreis zurück. Gebucht wird beim Bestätigen.");  // ↳ Verkauf aus dem Lager (BP-021.37).
+            else if(moving)Gist(PieceFacts(kind),Left,cardTop+51,171,15,Fade);  // ↳ Die Farbe ändert sich beim Umsetzen nicht.
             else ShadeChoice("einrichten.farbe",Left,cardTop+32,171,kind.Shades,Math.Max(0,Array.FindIndex(kind.Shades,s=>s.Id==hand.Shade)),i=>App.ShadeHeld(kind.Shades[i].Id),"Farbe oder Material wählen. Alle Varianten kosten gleich viel.");  // ↳ Varianten des Stücks.
             Button(Left+176,cardTop+32,84,37,"Drehen",App.TurnFurnish,size:16,control:"Drehen",advice:"Dreht das Stück um eine Vierteldrehung   ·   R");  // ↳ Wie die Taste R.
-            Button(Left+265,cardTop+32,82,37,"Ablegen",()=>App.CancelFurnish(),size:16,control:"Ablegen",advice:moving?"Das Stück bleibt an seinem Platz   ·   Esc":"Legt das Stück zurück in den Katalog   ·   Esc");  // ↳ Wie Esc.
+            Button(Left+265,cardTop+32,82,37,"Ablegen",()=>App.CancelFurnish(),size:16,control:"Ablegen",advice:stored?"Das Stück bleibt im Möbellager   ·   Esc":moving?"Das Stück bleibt an seinem Platz   ·   Esc":"Legt das Stück zurück in den Katalog   ·   Esc");  // ↳ Wie Esc.
         }else if(pick!=null){  // ↳ Gewähltes aufgestelltes Stück.
             var kind=pick.Kind;bool standing=V.OwnHouse?.House?.Item(pick.Id) is {} done&&done.Piece==pick.Piece;  // ↳ Schon gebaut oder nur im Entwurf.
             Gist(pick.Label,Left,cardTop+16,236,18,Ink);T(kind.Size,Left+240,cardTop+16,107,16,Fade,false,false,true);  // ↳ Name und Maß.
             int row=adviceTop+adviceLines*20;  // ↳ Erste Reihe der Handgriffe.
-            Button(Left,row,111,37,"Drehen",App.TurnFurnish,blocked:kind.Hangs?"Wand- und Fensterstücke drehen sich mit ihrer Wand.":null,size:16,control:"Drehen",advice:"Dreht das Stück am Platz   ·   R");  // ↳ Vierteldrehung gegen den Uhrzeigersinn.
-            Button(Left+118,row,111,37,"Umsetzen",App.MoveFurnish,size:16,control:"Umsetzen",advice:"Das Stück folgt dem Zeiger bis zum nächsten Klick. Umstellen ist kostenlos.");  // ↳ Neuer Platz.
-            Button(Left+236,row,111,37,"Entfernen",App.RemoveFurnish,size:16,control:"Entfernen",advice:"Nimmt das Stück und alles auf seiner Ablage aus dem Entwurf   ·   Entf");  // ↳ Entfernen bringt nichts zurück.
+            Button(Left,row,70,37,"Drehen",App.TurnFurnish,blocked:kind.Hangs?"Wand- und Fensterstücke drehen sich mit ihrer Wand.":null,size:15,control:"Drehen",advice:"Dreht das Stück am Platz   ·   R");  // ↳ Vierteldrehung gegen den Uhrzeigersinn.
+            Button(Left+75,row,88,37,"Umsetzen",App.MoveFurnish,size:15,control:"Umsetzen",advice:"Das Stück folgt dem Zeiger bis zum nächsten Klick. Umstellen ist kostenlos.");  // ↳ Neuer Platz.
+            Button(Left+168,row,86,37,"Einlagern",App.StowFurnish,size:15,control:"Einlagern",advice:"Legt das Stück und alles auf seiner Ablage kostenlos ins Möbellager   ·   Entf");  // ↳ Möbellager (BP-021.37).
+            Button(Left+259,row,88,37,"Verkaufen",App.SellFurnish,size:15,control:"Verkaufen",advice:$"Der Möbelhandel zahlt {Euro.Show(FurnitureCatalog.Resale(kind))}, den halben Katalogpreis. Was auf der Ablage steht, kommt ins Möbellager.");  // ↳ Rückkauf beim Bestätigen.
             if(App.FurnishNaming is {} name){  // ↳ Offene Namenseingabe.
                 SearchField("einrichten.name",Left,row+43,255,name,s=>App.FurnishNaming=s,kind.Name,App.NameFurnish);  // ↳ Leeres Feld gibt den Katalognamen zurück, die Eingabetaste übernimmt wie „Benennen“.
                 Button(Left+260,row+43,87,39,"Benennen",App.NameFurnish,size:16,control:"Benennen",advice:"Übernimmt den Namen in den Entwurf.");  // ↳ Name übernehmen.
@@ -178,12 +210,12 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
         }else T("Katalog",Left,cardTop+16,Span,18,Ink);  // ↳ Ohne Hand und Wahl ein Kopf über dem Hinweis.
         Hint(advice,Left,adviceTop,Span,warn?Coral:hand!=null?Ink:Fade,16,20);  // ↳ Ziel, Grund oder Erklärung.
 
-        Hint(summary,Left,cardEnd+18,Span,Ink,16,20);  // ↳ Neue, umgestellte und entfernte Stücke.
+        Hint(summary,Left,cardEnd+18,Span,Ink,16,20);  // ↳ Neue, umgestellte, eingelagerte und verkaufte Stücke.
         if(blocked)Hint(q.Reason,Left,statusTop,Span,Coral,16,20);  // ↳ Sperrgrund des Kerns.
         Button(Left,buttons,96,44,"Verwerfen",App.ResetHouse,blocked:App.HouseChanged?null:"Der Entwurf entspricht dem gebauten Haus.",size:16,control:"Verwerfen",advice:"Setzt den Entwurf auf das gebaute Haus zurück. Strg + Z holt ihn wieder.");  // ↳ Zurück zum gebauten Stand.
-        Button(Left+105,buttons,242,44,HouseConfirm(q,built),App.ConfirmHouse,blocked:q.Ok?null:q.Reason,primary:true,size:18,control:"Haus bauen",advice:"Bucht den Betrag in den Hofausbau. Möbel stehen sofort.");  // ↳ Gemeinsamer Auftrag mit dem Reiter „Bauen“.
+        Button(Left+105,buttons,242,44,HouseConfirm(q,built),App.ConfirmHouse,blocked:q.Ok?null:q.Reason,primary:true,size:18,control:"Haus bauen",advice:"Bucht den Betrag in den Hofausbau. Möbel stehen sofort, verkaufte bringen den halben Katalogpreis.");  // ↳ Gemeinsamer Auftrag mit dem Reiter „Bauen“.
     }  // ↳ Ende von FurnishPanel
-    static string HouseConfirm(HomeQuote q,bool built)=>(!built?"Bauen":q.Bill.Shell?"Umbauen":"Einrichten")+"   ·   "+Euro.Show(q.Cost);  // ↳ Beschriftung nach Art der Änderung.
+    static string HouseConfirm(HomeQuote q,bool built)=>(!built?"Bauen":q.Bill.Shell?"Umbauen":"Einrichten")+"   ·   "+(q.Bill.Net<0?"+"+Euro.Show(-q.Bill.Net):Euro.Show(q.Bill.Net));  // ↳ Beschriftung nach Art der Änderung mit dem Saldo aus Kauf und Rückkauf.
 
     void FurnishMarks(){  // ↳ Standfläche, Bedienseite, Türplätze und nicht erreichbare Stücke auf der Karte.
         var plan=App.HouseDraft;  // ↳ Entwurf.

@@ -150,7 +150,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Must(World.HomeRoofLifted&&World.HomeModel?.GetNodeOrNull<MeshInstance3D>("Einrichtung") is {Mesh:not null},"Dach über der Figur abgehoben");  // ↳ Blick in die Räume.
         World.Focus(new(a.X+3.5f,0,a.Z+1.5f),11);World.Pitch=1.15f;World.Yaw=-.35f;World.Camera(V,0,true);yield return 0;Shot("eingerichtet");  // ↳ Bildprobe der Einrichtung von Süden.
 
-        // 8 · Umsetzen, Umfärben und Entf jeweils mit Strg + Z, ein Bild an der Wand mit Umschalt, Rechtsklick und Esc.
+        // 8 · Umsetzen, Umfärben und Einlagern mit Entf jeweils mit Strg + Z, ein Bild an der Wand mit Umschalt, Rechtsklick und Esc.
         Inspect(home,false);yield return 0;Hit("Haus einrichten");yield return 0;Overhead();yield return 0;  // ↳ Zurück in den Reiter.
         Click(At(a.X+.5f,a.Z+.5f));yield return 0;Must(FurnishPick==2,"Erste Werkbank gewählt · "+FurnishPick);  // ↳ Wahl auf der Karte.
         Hit("Umsetzen");yield return 0;Must(FurnishMoving==2&&FurnishHand?.Id==2,"Werkbank am Zeiger");  // ↳ Folgt dem Zeiger.
@@ -163,8 +163,9 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Choose("einrichten.umfaerben",Tone(sink,"taubenblau"));yield return 0;  // ↳ Neue Farbe.
         Must(HouseDraft.Item(1)?.Piece=="spuele.taubenblau"&&HouseQuote.Ok&&HouseQuote.Cost==sink.Price&&HouseQuote.Bill.Pieces==1,"Umfärben kostet den Katalogpreis · "+HouseQuote.Cost);  // ↳ Neue Variante.
         KeyPress(Key.Z,true);yield return 0;Must(HouseDraft.Item(1)?.Piece=="spuele.salbei","Strg + Z färbt zurück");  // ↳ Wieder Salbei.
-        Click(At(a.X+.5f,a.Z+.5f));yield return 0;KeyPress(Key.Delete);yield return 0;  // ↳ Erste Werkbank wählen und entfernen.
-        Must(HouseDraft.Item(2)==null&&FurnishPick==0&&HouseQuote.Ok&&HouseQuote.Cost==0&&HouseQuote.Bill.Dropped==1,"Entf entfernt · "+HouseQuote.Reason);  // ↳ Entfernen bringt nichts zurück.
+        Click(At(a.X+.5f,a.Z+.5f));yield return 0;KeyPress(Key.Delete);yield return 0;  // ↳ Erste Werkbank wählen und mit Entf einlagern.
+        Must(HouseDraft.Item(2)==null&&HouseDraft.Stock(2)!=null&&FurnishPick==0&&HouseQuote.Ok&&HouseQuote.Cost==0&&HouseQuote.Refund==0&&HouseQuote.Bill.Stowed==1&&  // ↳ Kostenlos im Möbellager.
+            Note=="Im Möbellager. Die Gruppe „Möbellager“ zeigt es wieder.","Entf lagert ein · "+HouseQuote.Reason+" · "+Note);  // ↳ Nennt den Rückweg.
         KeyPress(Key.Z,true);yield return 0;Must(HouseDraft.Item(2)!=null&&!HouseChanged,"Strg + Z holt sie zurück");  // ↳ Wieder da.
         Click(At(a.X+.5f,a.Z+.5f));yield return 0;Hit("Name");yield return 0;Type("einrichten.name","Werkbank am Fenster");yield return 0;  // ↳ Zweiter Name, diesmal mit der Eingabetaste.
         Ui.Widget<LineEdit>("einrichten.name").EmitSignal(LineEdit.SignalName.TextSubmitted,"Werkbank am Fenster");yield return 0;  // ↳ Eingabetaste im Namensfeld.
@@ -183,9 +184,42 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Einrichten.
         Hit("Reiter Bauen");yield return 0;Must(HouseChanged&&Ui.HasAction("Raum"),"Bauen mit offener Einrichtung");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Zeile „Einrichtung“ im Voranschlag.
         KeyPress(Key.Escape);yield return 0;Must(Panel==""&&Tool!=HouseTool,"Esc schließt danach das Fenster");  // ↳ Nichts mehr offen.
 
+        // 9 · Prüffall BP-021.37: Hobelplatz einlagern, im Möbellager wiederfinden, in der Küche aufstellen und verkaufen.
+        Inspect(home,false);yield return 0;Hit("Haus einrichten");yield return 0;Overhead();yield return 0;  // ↳ Zurück in den Reiter.
+        Must(HouseChanged&&Note=="Dein Entwurf ist noch da. „Verwerfen“ setzt ihn auf das gebaute Haus zurück.","Entwurf mit dem Bild behalten · "+Note);  // ↳ Das Bild von vorhin ist noch Entwurf.
+        Hit("Verwerfen");yield return 0;Must(!HouseChanged&&HouseDraft.Item(3)?.Name=="Hobelplatz","Verwerfen setzt auf das gebaute Haus zurück");  // ↳ Danach gilt das gebaute Haus.
+        Type("einrichten.suche","");yield return 0;Ui.DismissEdit();  // ↳ Suchwort „Landschaftsbild“ löschen, das Lager filtert wie der Katalog.
+        Click(At(a.X+3.5f,a.Z+.5f));yield return 0;Must(FurnishPick==3,"Hobelplatz gewählt · "+FurnishPick);  // ↳ Wahl auf der Karte.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();Shot("einrichtenwahl");  // ↳ Karte mit vier Handgriffen in der ersten Reihe, Bildprobe.
+        money=V.F.Money;Hit("Einlagern");yield return 0;  // ↳ Knopf statt Entf.
+        Must(HouseDraft.Stock(3)?.Name=="Hobelplatz"&&HouseDraft.Item(3)==null&&FurnishPick==0&&HouseQuote.Ok&&HouseQuote.Cost==0&&HouseQuote.Bill.Stowed==1,"Hobelplatz eingelagert · "+HouseQuote.Reason);  // ↳ Name bleibt.
+        Hit("Haus bauen");yield return 0;yield return 0;  // ↳ Bestätigt das Einlagern.
+        Must(Note=="Eingerichtet   ·   2 Stücke im Haus"&&V.F.Money==money&&V.OwnHouse?.House?.Stock(3)!=null&&V.Map.Free(a.Offset(3,0)),"Eingelagert ohne Buchung · "+Note);  // ↳ Zellen frei, Kasse gleich.
+        Choose("einrichten.gruppe",FurnishStore);yield return 0;  // ↳ Letzter Eintrag der Gruppenliste.
+        Must(FurnishStoring&&FurnishStock.Length==1&&Ui.HasAction("Lager Hobelplatz 3"),"Möbellager in der Liste · "+FurnishStock.Length);  // ↳ Eingelagertes Stück mit eigenem Namen.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Liste des Möbellagers.
+        Hit("Lager Hobelplatz 3");yield return 0;Must(FurnishMoving==3&&FurnishHand?.Id==3&&Ui.HasAction("Verkaufen"),"Hobelplatz aus dem Lager in der Hand");  // ↳ Verkaufen steht in der Karte.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();Shot("moebellager");  // ↳ Karte mit Stück aus dem Lager, Bildprobe.
+        Aim(a.X+4.5f,a.Z+.5f);  // ↳ Küche unter dem Fenster.
+        Must(FurnishTarget?.At==a.Offset(4,0)&&FurnishTry.Reason==""&&Ui.FurnishAdvice=="Passt. Klicke zum Aufstellen.","Aufstellen in der Küche · "+Ui.FurnishAdvice);  // ↳ Aus dem Lager wird aufgestellt.
+        Click(At(a.X+4.5f,a.Z+.5f));yield return 0;  // ↳ Aufstellen.
+        Must(HouseDraft.Item(3) is {Name:"Hobelplatz"} kitchen&&kitchen.At==a.Offset(4,0)&&HouseDraft.Storage.Count==0&&FurnishStock.Length==0&&FurnishPick==3&&  // ↳ Wieder im Haus, das Lager ist leer.
+            HouseQuote.Ok&&HouseQuote.Cost==0&&HouseQuote.Bill.Moved==1,"Hobelplatz in der Küche · "+HouseQuote.Reason);  // ↳ Kostenlos.
+        Hit("Haus bauen");yield return 0;yield return 0;Must(Note=="Eingerichtet   ·   3 Stücke im Haus"&&V.F.Money==money,"Aufgestellt ohne Buchung · "+Note);  // ↳ Keine Buchung.
+        decimal resale=FurnitureCatalog.Resale(bench);Hit("Verkaufen");yield return 0;  // ↳ Verkauf des gewählten Stücks.
+        Must(HouseDraft.Owned(3)==null&&HouseQuote.Ok&&HouseQuote.Refund==resale&&HouseQuote.Bill.Sold==1&&HouseQuote.Bill.Net==-resale&&  // ↳ Halber Katalogpreis.
+            Note==$"Hobelplatz verkauft für {Euro.Show(resale)}. Gebucht wird beim Bestätigen.","Verkauf im Entwurf · "+Note);  // ↳ Noch nicht gebucht.
+        Must(V.F.Money==money,"Verkauf bucht erst beim Bestätigen");Hit("Haus bauen");yield return 0;yield return 0;  // ↳ Bestätigt den Verkauf.
+        Must(V.F.Money==money+resale&&Note==$"Eingerichtet   ·   2 Stücke im Haus   ·   +{Euro.Show(resale)} Rückkauf"&&V.OwnHouse?.House?.Owned(3)==null,"Hobelplatz verkauft · "+Note);  // ↳ Einmal gutgeschrieben.
+        Open("find");yield return 0;Type("global","Möbellager");yield return 0;  // ↳ Hofsuche nach dem Lager.
+        Hit("Treffer Möbellager im Eigenheim");yield return 0;yield return 0;Ui.DismissEdit();  // ↳ Wählt den Treffer.
+        Must(Panel==HouseTool&&HouseFurnish&&FurnishStoring&&FurnishStock.Length==0,"Hofsuche führt zum Möbellager");  // ↳ Leeres Lager mit Hinweis.
+        KeyPress(Key.Escape);yield return 0;Must(Panel=="","Esc schließt das Möbellager");  // ↳ Nichts mehr offen.
+
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK EINRICHTEN IM SPIEL · {forms} · Einrichten am Eigenheim auch bei 120 % Schrift, Reiter Bauen und Einrichten · Katalog mit Seiten, Preisfolge, Raum- und Zweckfilter · ",  // ↳ Formen und Katalog.
             $"Spüle in der Küche gesucht, ohne Wand abgelehnt, in Salbei für {Euro.Show(sink.Price)} aufgestellt und nach dem Laden gleich · zwei Werkbänke, die zur Wand gedrehte nicht erreichbar, benannt, gedreht und mit Hingehen erreicht · Dach über der Figur abgehoben · ",  // ↳ Prüffälle.
-            $"Umsetzen, Umfärben, Entf, Name mit der Eingabetaste und Strg + Z · Bild mit Umschalt, Rechtsklick und Esc · Hofsuche und F1 · {regions} Bedienflächen ohne Überlagerung");  // ↳ Wege und Flächen.
+            $"Umsetzen, Umfärben, Einlagern mit Entf, Name mit der Eingabetaste und Strg + Z · Bild mit Umschalt, Rechtsklick und Esc · Hofsuche und F1 · ",  // ↳ Wege.
+            $"Möbellager: Hobelplatz eingelagert, in der Gruppenliste gefunden, in der Küche aufgestellt und für {Euro.Show(FurnitureCatalog.Resale(bench))} verkauft, Hofsuche „Möbellager“ · {regions} Bedienflächen ohne Überlagerung");  // ↳ BP-021.37 und Flächen.
     }  // ↳ Ende von FurnishChecks
 }  // ↳ Ende von Main

@@ -196,7 +196,8 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Hausbaus.
         if(bill.FloorArea>0)rows.Add(($"Böden   ·   {bill.FloorArea} m²",Euro.Show(bill.FloorCost)));  // ↳ Neue Bodenbeläge.
         if(bill.CoverArea>0)rows.Add(($"Wandbeläge   ·   {Measures.Show(bill.CoverArea,Unit.SquareMetre)}",Euro.Show(bill.CoverCost)));  // ↳ Neue Wandbeläge.
         if(bill.RoofArea>0)rows.Add(($"Dach   ·   {bill.RoofArea} m²",Euro.Show(bill.RoofCost)));  // ↳ Neue Dachdeckung.
-        if(bill.Pieces+bill.Moved+bill.Dropped>0)rows.Add(($"Einrichtung   ·   {Count(bill.Pieces+bill.Moved+bill.Dropped)}",bill.Pieces>0?Euro.Show(bill.PieceCost):"kostenlos"));  // ↳ Möbel in einer Zeile, Einzelheiten im Reiter „Einrichten“.
+        if(bill.Pieces+bill.Moved+bill.Stowed>0)rows.Add(($"Einrichtung   ·   {Count(bill.Pieces+bill.Moved+bill.Stowed)}",bill.Pieces>0?Euro.Show(bill.PieceCost):"kostenlos"));  // ↳ Möbel in einer Zeile, Einzelheiten im Reiter „Einrichten“.
+        if(bill.Sold>0)rows.Add(($"Verkaufte Möbel   ·   {Count(bill.Sold)}","+"+Euro.Show(bill.Refund)));  // ↳ Rückkauf zum halben Katalogpreis (BP-021.37).
         return rows;  // ↳ Leere Abrechnung ohne Zeilen.
     }  // ↳ Ende von HouseRows
 
