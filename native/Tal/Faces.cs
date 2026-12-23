@@ -102,6 +102,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
         faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();overlayInk=int.MaxValue;paneInk=0;paneFloor=-1;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
+        townSigns.Clear();  // ↳ Markisen der Nachbardörfer auf dem Fensterpapier beginnen neu.
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
         if(last.Count>0)last.Clear();  // ↳ Leert last, falls last.Count>0
