@@ -1,5 +1,26 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Gamepad mit Pinselbreite und Wiederholen
+
+[Spielcode 4823c55bc167](https://github.com/themakina/Bloom-Prosper/commit/4823c55bc1677e32c6810324371a51be4bad435ba972e1c5c0d2f2737d3295d4) · [Prüfstand 1dbd4d937ba9](https://github.com/themakina/Bloom-Prosper/commit/1dbd4d937ba90f1043b1eff55e3e180927204573ccc4ddb12c42da44993c4f13) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Gamepad-Pinsel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Gamepad-Pinsel-Linux.txt 'Bedienung Paket 21: Gamepad mit Pinselbreite am Steuerkreuz, Wiederholen mit dem rechten Stick und Rücknahme mit X auch im Mähpinsel (BP-100.08); Windows, echte Gamepads und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 21 der Bedienung setzt auf [Gamepad nimmt im Werkzeug zurück](#gamepad-nimmt-im-werkzeug-zurück) auf.
+
+- **Breite am Steuerkreuz (BP-100.08).** Bisher stellte mit dem Gamepad nur das Fenster die Breite ein, über Start, Steuerkreuz und A. Jetzt ändern ↑ und ↓ in Werkzeugen mit rundem Pinsel die Breite der nächsten Spitze wie Strg und Mausrad. Frei gemalte Beete springen von Vorgabe zu Vorgabe (10, 20, 30, 60, 100, 200 und 300 cm), das Feinraster wählt 10, 30 oder 50 cm, Meterpinsel und Mähpinsel ganze Meter je Seite. Mit Kontur, ohne Pinsel und mit gewählter Leiste wählt das Steuerkreuz wie bisher die Leiste.
+- **Wiederholen mit dem rechten Stick.** Der gedrückte rechte Stick wirkt im Werkzeug wie Strg + Y. Er stellt einen mit X zurückgenommenen Strich wieder her und nach B den verworfenen Entwurf. Die Meldung nach B nennt das.
+- **Mähpinsel.** Der Mähpinsel hat kein Seitenfenster. Dort wirkte X bisher wie ein Rechtsklick am Fadenkreuz und verwarf den ganzen Entwurf. Jetzt nimmt X nur den letzten Strich zurück.
+- **Hinweise.** Beetfenster, untere Leiste und Mähpinsel nennen mit dem Gamepad vor dem ersten Strich A, Stick und ↑ ↓, danach RB, X und den rechten Stick. Die untere Leiste nennt mit dem Gamepad weder Enter noch Strg + Z. Die Gamepadseite unter F4 → Alle Tasten → Gamepad hat zwölf Zeilen.
+- **Client.** `OK EGOPAD` (`--tal-check --tal-egopad`) prüft die Breite im frei gemalten Beet, auch von 45 cm aus, im Feinraster und im Meterpinsel, Wiederholen nach X und nach B, die Hinweise, das Steuerkreuz neben dem Saatgut und den Mähpinsel mit Breite, X und rechtem Stick.
+- **Gegenproben.** Ohne `PadWidthButton` scheitert die Probe an „Steuerkreuz ändert die Breite der Spitze, 100 auf 100 cm“, ohne den rechten Stick in `PadKey` an „Rechter Stick stellt den dritten Strich wieder her“, mit der alten Weiche für X an „X nimmt im Mähpinsel nur den zweiten Strich zurück, 0 von 2 Schritten“.
+- **Sichtprüfung.** Unter Linux mit Software-Darstellung stehen die zwölf Zeilen der Gamepadseite ohne Überlappung, der Hinweis im Beetfenster passt in zwei Zeilen und der im Mähpinsel in eine.
+- **Übrige Prüfzeilen.** Der Lauf hat 1407 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows, echte Gamepads und die persönliche Abnahme stehen aus.
+
 ## Eigenes Haus einrichten mit Möbellager und Rückkauf
 
 [Spielcode 9e59f8ee8a04](https://github.com/themakina/Bloom-Prosper/commit/9e59f8ee8a04526a73d8289b8eb790e7aa69d3354ce18c4ac3f4dfdfd612f431) · [Prüfstand b3e93af78a2c](https://github.com/themakina/Bloom-Prosper/commit/b3e93af78a2c9286d0a0ab48693546baf70a39d87ecfb21e5986deee62786a9a) · [Vollständiger Prüflauf unter Linux](Tests31/Einrichten-S26-Linux.txt)

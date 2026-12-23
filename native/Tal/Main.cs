@@ -683,8 +683,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(siteDrag!=null){SiteDragInput(e);GetViewport().SetInputAsHandled();return;}  // ↳ Ein laufender Griff darf weder eine Schaltfläche noch ein zweites Werkzeug auslösen.
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(EgoPadButton(e))return;  // ↳ A und X des Gamepads wirken am Fadenkreuz, in der Hofansicht A erst nach Sticks oder Triggern (BP-100.08).
+        if(PadWidthButton(e))return;  // ↳ Steuerkreuz hoch und runter ändern im Pinselwerkzeug die Breite, statt die Leiste zu wählen (BP-100.08).
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
-            using var command=new InputEventKey{Pressed=true,Keycode=key,CtrlPressed=pad.ButtonIndex==JoyButton.X};  // ↳ Tastendruck wie auf der Tastatur. Nur X kommt mit Strg, als Strg + Z im Werkzeug.
+            using var command=new InputEventKey{Pressed=true,Keycode=key,CtrlPressed=pad.ButtonIndex is JoyButton.X or JoyButton.RightStick};  // ↳ Tastendruck wie auf der Tastatur. X und der rechte Stick kommen mit Strg, als Strg + Z und Strg + Y im Werkzeug.
             if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);  // ↳ Ruft HandleKey mit command auf, falls !Ui.InspectEvent(command)&&!Ui…
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport().SetInputAsHandled auf
         }  // ↳ Ende von Bedingung !Photo&&e is InputEventJoypadBut…
@@ -692,7 +693,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(RoundBrush&&e is InputEventMouseButton {CtrlPressed:true,ButtonIndex:MouseButton.WheelUp or MouseButton.WheelDown} wheel&&!Ui.Covered(wheel.Position)){  // ↳ Prüft die Bedingung (RoundBrush&&e is InputEventMouseButton…
             if(wheel.Pressed&&!pressWorld){  // ↳ Strg und Rad ändern ausschließlich die nächste Spitze.
                 int delta=wheel.ButtonIndex==MouseButton.WheelUp?1:-1;  // ↳ Dieselbe Richtung für beide Raster.
-                if(InkBed)SetInkWidth(InkWidth+delta);else if(FineBed)SetFineRadius(FineRadius+delta);else SetBrush(BrushRadius+delta);  // ↳ Die Mähbreite bleibt unabhängig vom Feinraster.
+                StepBrush(delta);  // ↳ Frei gemalte Beete in Zentimetern, die übrigen Pinsel in ihren Stufen.
             }  // ↳ Ende der Breitenwahl.
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport auf.
         }  // ↳ Ende von SwitchPhoto

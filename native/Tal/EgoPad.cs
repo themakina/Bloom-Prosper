@@ -7,6 +7,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Stick, der rechte lenkt den Blick. A und X wirken ohne offenes Fenster am Fadenkreuz in der Bildmitte, das erscheint,
 // sobald das Gamepad benutzt wird. Neben dem Seitenfenster eines Werkzeugs klickt A dort ebenfalls, gehalten zieht es wie
 // die Maustaste, während die Sticks die Kamera weiterbewegen. LB dreht wie R, RB bestätigt wie Enter (Navigation.PadKey).
+// In Werkzeugen mit Strichen nimmt X wie Strg + Z zurück, der gedrückte rechte Stick stellt wie Strg + Y wieder her.
+// Bei rundem Pinsel ändert das Steuerkreuz hoch und runter die Breite der nächsten Spitze wie Strg und Mausrad.
 // Y wechselt die Ansicht, Zurück führt zum Hof, beides über dieselben Befehle wie die Tasten.
 public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamepads
 {  // ↳ Beginn von Main
@@ -26,6 +28,14 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
     // Maus Klicks in die Welt an, solange ihr Fenster die Bildmitte frei lässt. Jedes andere Fenster und das Weltmenü
     // bedienen die Knöpfe wie bisher. Open setzt das Werkzeug bei allen übrigen Fenstern auf „look“ zurück.
     internal bool PadWorld=>Panel==""||Tool!="look"&&Hud.IsSide(Panel)&&!Ui.Covered(EgoCentre);  // ↳ Ohne Fenster wie bisher, sonst nur ein Werkzeug, dessen Fenster die Bildmitte nicht verdeckt.
+
+    // Zurücknehmen und Wiederholen mit X und dem gedrückten rechten Stick: neben dem Seitenfenster eines Werkzeugs und im
+    // Pinsel ohne Seitenfenster wie dem Mähpinsel. Ohne Werkzeug öffnet X am Fadenkreuz weiter die Handgriffe.
+    internal bool PadSteps=>(Panel!=""||Brush)&&PadWorld;  // ↳ Dieselbe Bedingung für X und den rechten Stick in PadKey (BP-100.08).
+
+    // Breite mit dem Steuerkreuz: Im Werkzeug mit rundem Pinsel, beim frei gemalten Beet nur, wenn das Fenster eine Breite
+    // zeigt. Die Kontur hat keine. Sonst wählt das Steuerkreuz wie bisher die Leiste.
+    internal bool PadBrushWidth=>RoundBrush&&PadWorld&&(!InkBed||InkMode=="Malen"||Eraser);  // ↳ Mähpinsel und Beete mit Pinsel in 1 m, 10 cm und frei (BP-100.08).
 
     // Stelle, auf die Umrandung, Vorschau und Fensterprüfung zielen: im Mausblick und beim Zielen mit dem Gamepad die
     // Bildmitte, sonst der Mauszeiger.
@@ -102,7 +112,7 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
     bool EgoPadButton(InputEvent e){  // ↳ Wird vor der Menüsteuerung der Knöpfe gefragt.
         if(e is InputEventMouseMotion{Relative:var moved}&&moved!=Vector2.Zero||e is InputEventMouseButton mouse&&mouse!=padClick)padAim=false;  // ↳ Wer die Maus bewegt oder klickt, zielt wieder mit dem Zeiger.
         if(e is not InputEventJoypadButton pad||pad.ButtonIndex is not (JoyButton.A or JoyButton.X))return false;  // ↳ Nur A und X.
-        if(pad.Pressed&&(World==null||Ui.HasCursor||Ui.Editing||V.Resting||Photo||(pad.ButtonIndex==JoyButton.X?Panel!="":!PadWorld)))return false;  // ↳ Mit Fenster oder Menü bedienen die Knöpfe wie bisher die Menüs, A klickt auch neben dem Seitenfenster eines Werkzeugs.
+        if(pad.Pressed&&(World==null||Ui.HasCursor||Ui.Editing||V.Resting||Photo||(pad.ButtonIndex==JoyButton.X?Panel!=""||Brush:!PadWorld)))return false;  // ↳ Mit Fenster oder Menü bedienen die Knöpfe wie bisher die Menüs, A klickt auch neben dem Seitenfenster eines Werkzeugs. X bleibt im Pinsel ohne Seitenfenster bei PadKey und nimmt dort zurück.
         if(pad.Pressed&&pad.ButtonIndex==JoyButton.A&&!World.Ego&&!padAim)return false;  // ↳ In der Hofansicht ohne Fadenkreuz wählt A die Leiste.
         if(!pad.Pressed&&!padHeld.Remove(pad.ButtonIndex))return false;  // ↳ Loslassen nur nach einem weitergegebenen Drücken.
         if(pad.Pressed&&!padHeld.Add(pad.ButtonIndex))return true;  // ↳ Ein wiederholtes Drücken ohne Loslassen zählt nicht doppelt.
@@ -113,4 +123,11 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
         padClick=null;  // ↳ Weitere Mausklicks gelten wieder als Maus.
         GetViewport().SetInputAsHandled();return true;  // ↳ Die Menüsteuerung sieht diesen Knopf nicht.
     }  // ↳ Ende von EgoPadButton
+    // Steuerkreuz hoch und runter im Werkzeug mit rundem Pinsel: breitere und schmalere Spitze für den nächsten Strich, über
+    // denselben Weg wie Strg und Mausrad. Frei gemalte Beete springen von Vorgabe zu Vorgabe des Fensters.
+    bool PadWidthButton(InputEvent e){  // ↳ Wird vor der Menüsteuerung der Knöpfe gefragt.
+        if(e is not InputEventJoypadButton{ButtonIndex:JoyButton.DpadUp or JoyButton.DpadDown} pad||Photo||Ui.HasCursor||Ui.Editing||!PadBrushWidth)return false;  // ↳ Mit gewählter Leiste oder ohne Pinsel bleibt das Steuerkreuz bei der Menüsteuerung.
+        if(pad.Pressed&&!pressWorld)StepBrush(pad.ButtonIndex==JoyButton.DpadUp?1:-1,true);  // ↳ Hoch breiter, runter schmaler. Ein laufender Strich behält seine Breite.
+        GetViewport().SetInputAsHandled();return true;  // ↳ Auch Loslassen und ein Druck während des Strichs wählen nicht die Leiste.
+    }  // ↳ Ende von PadWidthButton
 }  // ↳ Ende von Main

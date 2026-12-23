@@ -191,7 +191,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 Button(724,700,40,43,"−",()=>App.SetBrush(App.BrushRadius-1),blocked:App.BrushRadius>0?null:"Feinste Spitze erreicht.",dark:true,control:"Pinsel kleiner");  // ↳ Zeigt „−“ mit der zugehörigen Bedienaktion.
                 Button(770,700,40,43,"+",()=>App.SetBrush(App.BrushRadius+1),blocked:App.BrushRadius<FieldBrush.Limit?null:"Größte Spitze erreicht.",dark:true,control:"Pinsel größer");  // ↳ Zeigt „+“ mit der zugehörigen Bedienaktion.
                 T($"Ø {2*App.BrushRadius+1} m · "+(App.FineLawn?Valley.MownArea(App.LawnPixels):$"{App.RoadPreview.Count} m²"),815,710,179,16,Milk,true);  // ↳ Mähen, Abtragen und Säen nennen die tatsächlich überstrichene Fläche auf Hundertstel genau, andere Pinsel ganze Meter.
-                T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+                T(App.Eraser?"Ziehen entfernt":App.PadAim?"X zurück":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl, mit dem Gamepad X statt Strg + Z (BP-100.08).
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
                 Card(416,563,753,56,Pine,14);  // ↳ Wahl der Arbeit auf der Wiese, BP-035.05.
                 ChoiceButton(426,572,104,38,"Mähen",()=>App.SetTurf(""),App.TurfMode=="",dark:true,size:16,control:"Wiese mähen",advice:"Gras kürzen. Es wächst über Nacht nach.");  // ↳ Bisheriger Mähpinsel.
@@ -200,7 +200,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 ChoiceButton(798,572,150,38,"Schattenrasen",()=>App.SetTurf("schatten"),App.TurfMode=="schatten",dark:true,size:16,control:"Schattenrasen säen",advice:"0,45 € je m². Wächst langsamer, schließt im Halbschatten mehr Lücken.");  // ↳ Mischung für Flächen unter Kronen.
                 T(App.TurfMode switch{""=>"Wächst nach","strip"=>"Bleibt kahl",_=>"Nur Lücken"},958,584,201,15,Sub,true);  // ↳ Nennt die Folge der gewählten Arbeit.
                 if(App.TurfMode=="")SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
-                string guide=App.Draft==null?"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung.
+                string guide=App.Draft==null?App.PadAim?"A halten und mit dem Stick malen, ↑ ↓ ändern die Breite.":"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung, mit dem Gamepad A und Steuerkreuz statt Maus (BP-100.08).
                 if(App.Draft!=null&&App.RoadOK){  // ↳ Prüft die Bedingung (App.Draft!=null&&App.RoadOK)
                     int left=V.NestCount(App.Spared),hit=V.NestCount(App.RoadPreview);  // ↳ Unterscheidet betroffene und durch den Blühsaum erhaltene Nistplätze.
                     if(App.Spared.Count>0)guide+=$" · {App.Spared.Count} m² Saum";  // ↳ Prüft die Bedingung (App.Spared.Count>0)guide+=$" ·…

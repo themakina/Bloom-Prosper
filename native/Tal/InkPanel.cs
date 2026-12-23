@@ -37,7 +37,7 @@ public partial class Hud  // ↳ Verbindet die freie Form mit dem vorhandenen Ga
                 ChoiceButton(Left+50*index,352,47,32,cm.ToString(),()=>App.SetInkWidth(cm),App.InkWidth==cm,  // ↳ Markiert nur einen tatsächlich eingestellten Wert.
                     size:15,control:$"Pinsel {cm} cm",advice:$"Nächster Strich mit {cm} cm Breite.");  // ↳ Die Kennung enthält die vollständige Einheit für die Tastaturhilfe.
             }  // ↳ Ende der Breitenauswahl.
-            Width(0,10);Width(1,20);Width(2,30);Width(3,60);Width(4,100);Width(5,200);Width(6,300);  // ↳ Vom feinen Saum bis zur großen Pflanzfläche.
+            for(int i=0;i<Main.InkWidths.Length;i++)Width(i,Main.InkWidths[i]);  // ↳ Vom feinen Saum bis zur großen Pflanzfläche, dieselben Stufen wie mit dem Steuerkreuz.
         }  // ↳ Ende der Einstellungen für die runde Spitze.
         else T("Rand ziehen und zum Füllen loslassen",Left,347,Span,16,Green);  // ↳ Die Kontur hat keine Pinselbreite.
         void Tool(int offset,int width,string label,string help){  // ↳ Kennzeichnet jeweils nur das aktive Zeichenwerkzeug.
@@ -58,20 +58,23 @@ public partial class Hud  // ↳ Verbindet die freie Form mit dem vorhandenen Ga
         return plan.Hint==""?$"{area} m² · {state} · 0 €":$"{area} m² · {state}";  // ↳ Verwendet die Konturfläche statt der berührten Meterfelder.
     }  // ↳ Ende von InkSummary.
 
-    string InkDetail(){  // ↳ Benennt auf der unteren Leiste die aktive Zeichenart und den nächsten Schritt.
+    internal string InkDetail(){  // ↳ Benennt auf der unteren Leiste die aktive Zeichenart und den nächsten Schritt, die Gamepadprobe liest denselben Text.
         string mode=App.Eraser?"Radierer":App.InkMode;  // ↳ Kennzeichnet den Radierer getrennt von der zugrunde liegenden Form.
         if(App.Eraser||mode=="Malen")mode+=$" · {App.InkWidth} cm";  // ↳ Nur die runde Spitze hat eine einstellbare Breite.
-        if(App.Draft!=null&&App.BedPreview is {Hint.Length:0,Ready.Count:>0})return mode+" · Enter legt an · Strg + Z nimmt zurück";  // ↳ Bietet die Bestätigung nur für einen vollständigen Entwurf an.
+        if(App.Draft!=null&&App.BedPreview is {Hint.Length:0,Ready.Count:>0}&&!App.PadAim)return mode+" · Enter legt an · Strg + Z nimmt zurück";  // ↳ Bietet die Bestätigung nur für einen vollständigen Entwurf an. Mit dem Gamepad nennt die Zeile darunter RB und X, hier steht die Fläche (BP-100.08).
         return mode+" · "+InkSummary();  // ↳ Hält während des Ziehens die aktuelle Fläche im Blick.
     }  // ↳ Ende von InkDetail.
 
-    string InkHint(){  // ↳ Erklärt nur die aktuell mögliche Handlung.
+    internal string InkHint(){  // ↳ Erklärt nur die aktuell mögliche Handlung, die Gamepadprobe liest denselben Text.
         if(App.BedPreview is {Hint.Length:>0} plan&&(App.Draft!=null||App.Drag!=null))return plan.Hint;  // ↳ Nennt bei einer Sperre zuerst die konkrete Ursache.
         if(App.Eraser)return "Ziehe über die Markierung. Mit Malen zeichnest du weiter.";  // ↳ Zeigt den Rückweg aus dem Radierer.
-        if(App.PadAim)return App.InkMode=="Kontur"?"A halten und den Rand mit dem Stick ziehen. RB legt an, X nimmt zurück.":"Mit A und Stick malen, verbundene Enden füllen. RB legt an, X nimmt zurück.";  // ↳ Mit dem Gamepad zeichnet der gehaltene Knopf A über die bewegte Kamera, RB bestätigt, X nimmt den letzten Strich zurück (BP-100.08).
+        if(App.PadAim)return PadPaintHint(App.InkMode=="Kontur"?"A halten und den Rand mit dem Stick ziehen, Loslassen schließt das Beet.":"Mit A und Stick malen, ↑ ↓ ändern die Breite, verbundene Enden füllen.");  // ↳ Mit dem Gamepad vor dem ersten Strich Zeichnen und Breite, danach Anlegen, Zurücknehmen und Wiederholen (BP-100.08).
         return App.InkMode switch{  // ↳ Die Außenform und die Pinselspur erfordern verschiedene Mausgesten.
             "Kontur"=>"Zeichne den Rand. Beim Loslassen schließt sich das Beet.",  // ↳ Erklärt die automatisch geschlossene Kante.
             _=>"Verbinde die Enden zum Füllen. Strg + Mausrad ändert die Breite."  // ↳ Erklärt den freien Standard und die Mindestfläche.
         };  // ↳ Ende der Modushilfe.
     }  // ↳ Ende von InkHint.
+    // Hinweis der Beetwerkzeuge mit Pinsel für das Gamepad: Vor dem ersten Strich und während des Zeichnens steht start
+    // da, danach nennen RB, X und der rechte Stick das Anlegen, Zurücknehmen und Wiederholen. Beides passt in zwei Zeilen.
+    string PadPaintHint(string start)=>App.Draft!=null&&App.Drag==null?"RB legt an. X nimmt zurück, der rechte Stick stellt wieder her.":start;  // ↳ Erklärt nur die gerade mögliche Handlung.
 }  // ↳ Ende der freien Beetbedienung.
