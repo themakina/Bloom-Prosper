@@ -133,7 +133,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
     }  // ↳ Ende von CoopBreedPage
 
     // Beschriftung des Reiters einer Weidetierart. Eine Art ohne eigenen Eintrag trägt den Namen ihrer Hofform.
-    internal static string Kinds(AnimalProfile kind)=>kind.Key switch{"schaf"=>"Schafe","ziege"=>"Ziegen",_=>kind.Name};  // ↳ Mehrzahl der Art für die Reiter
+    internal static string Kinds(AnimalProfile kind)=>kind.Key switch{"schaf"=>"Schafe","ziege"=>"Ziegen","rind"=>"Rinder",_=>kind.Name};  // ↳ Mehrzahl der Art für die Reiter, seit BP-051.03 mit den Rindern
 
     // Seite „Rassen“ im Offenstall: je Reiter eine Art mit ihrer Hofform und den Rassen aus rasse.json, Kauf der gewählten Zeile.
     // Der Reiter folgt der Auswahl, ein Klick auf eine andere Art wählt deren Hofform.
@@ -144,14 +144,16 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
         var pick=Array.Find(offers,p=>Key(p)==foldBreed)??offers[0];  // ↳ Eine unbekannte Auswahl fällt auf die erste Zeile zurück
         var plain=Pasture.Profile(pick.Key);  // ↳ Hofform derselben Art als Maßstab
         var shown=Array.FindAll(offers,p=>p.Key==pick.Key);  // ↳ Nur die Art der Auswahl, damit Wolle und Milch nicht in einer Spalte stehen
-        string Yield(AnimalProfile p)=>p.Product=="milch"?$"{Measures.Show(p.Daily/(decimal)Pasture.MilkUnit,Unit.Litre)} Milch":$"{p.Daily} g Wolle";  // ↳ Erzeugnis am Tag
-        float tab=831-Pasture.Profiles.Length*100;  // ↳ Reiter zu 94 Pixeln mit 6 Pixeln Abstand enden bei 825
+        string Yield(AnimalProfile p)=>Pasture.Dairy(p.Key)?$"{Measures.Show(p.Daily/(decimal)Pasture.MilkUnit,Unit.Litre)} Milch":$"{p.Daily} g Wolle";  // ↳ Erzeugnis am Tag, Ziegen und Kühe geben Milch
+        // Reiter zu 84 Pixeln mit 6 Pixeln Abstand enden bei 825. Bei drei Arten beginnen sie bei 561, links davon bleibt Platz
+        // für Überschrift und Bezugsgröße. Mit 94 Pixeln lag „Je Tier und Tag“ auf „Rassen im Vergleich“ (BP-051.03).
+        float tab=831-Pasture.Profiles.Length*90;  // ↳ Linke Kante des ersten Reiters
         BreedHead("Je Tier und Tag","ERTRAG",tab-12);  // ↳ Spalten für Weidetiere, die Bezugsgröße steht links der Reiter
         foreach(var kind in Pasture.Profiles){  // ↳ Ein Reiter je Weidetierart
             string label=Kinds(kind);bool on=kind.Key==pick.Key;  // ↳ Beschriftung und Zustand des Reiters
-            TabButton(tab,196,94,38,label,()=>{if(!on)foldBreed=kind.Key;},on,size:16,control:"Rassen "+label,  // ↳ Wählt die Hofform der Art, eine Rasse derselben Art bleibt gewählt
+            TabButton(tab,196,84,38,label,()=>{if(!on)foldBreed=kind.Key;},on,size:16,control:"Rassen "+label,  // ↳ Wählt die Hofform der Art, eine Rasse derselben Art bleibt gewählt
                 advice:$"{kind.Name} und die Rassen dieser Art im Vergleich.");  // ↳ Erklärung am Zeiger
-            tab+=100;  // ↳ Nächster Reiter rechts daneben
+            tab+=90;  // ↳ Nächster Reiter rechts daneben
         }  // ↳ Ende der Reiter
         for(int i=0;i<shown.Length;i++){  // ↳ Eine Zeile je Rasse der gewählten Art, höchstens BreedRows
             var p=shown[i];int held=herd.Animals.Count(a=>a.Kind==p.Key&&a.Breed==p.Breed);  // ↳ Tiere genau dieser Zeile
@@ -159,16 +161,22 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
         }  // ↳ Ende von Zählschleife
         BreedMix(herd.Animals.Count,herd.Temper,"MANGELTAG");  // ↳ Wesen dieser Tiergruppe über alle Arten
         Box(168,700,657,66,new("e4eee6"),11);  // ↳ Hinweisfeld wie auf der ersten Seite, endet mit dem Steckbrief bei 766
-        Hint(pick.Product=="milch"?"Jede Ziegenrasse gibt Milch. Futter, Wasser, Milchmenge, Wintermilch und Wesen unterscheiden sich.":  // ↳ Was eine Ziegenrasse ändert
-            "Jede Schafrasse gibt Wolle. Futter, Wasser, Mist, Wollmenge und Wesen unterscheiden sich.",185,721,620,Ink,17,23);  // ↳ Was eine Schafrasse ändert
+        Hint(pick.Key switch{  // ↳ Was eine Rasse dieser Art ändert
+            "rind"=>herd.Valve?"Rinder geben Milch und belegen je zwei Plätze. Futter, Wasser, Milchmenge, Wintermilch und Wesen unterscheiden sich.":  // ↳ Was eine Rinderrasse ändert (BP-051.03)
+                "Rinder geben Milch und belegen je zwei Plätze. Baue zuerst auf der Seite Tiere eine Weidetränke.",  // ↳ Ohne Weidetränke zuerst der Weg zum Bau
+            "ziege"=>"Jede Ziegenrasse gibt Milch. Futter, Wasser, Milchmenge, Wintermilch und Wesen unterscheiden sich.",  // ↳ Was eine Ziegenrasse ändert
+            _=>"Jede Schafrasse gibt Wolle. Futter, Wasser, Mist, Wollmenge und Wesen unterscheiden sich."},185,721,620,Ink,17,23);  // ↳ Was eine Schafrasse ändert
 
         var play=new List<string>{  // ↳ Wirkung der gewählten Rasse im Offenstall
             $"Frisst {Pasture.Weight(pick.Feed)} Gras oder Heu am Tag"+(pick==plain?"":$"   ·   {plain.Name} {Pasture.Weight(plain.Feed)}"),  // ↳ Futter je Tag
             $"Trinkt {pick.Water} l und gibt {Pasture.Weight(pick.Dung)} Mist am Tag",  // ↳ Wasser und Mist
-            pick.Product=="milch"?$"Gibt bis {Yield(pick)} am Tag, im Winter {pick.Winter} %"+(pick==plain?"":$"   ·   {plain.Name} {plain.Winter} %"):$"Bildet {Yield(pick)} am Tag für die Schur"};  // ↳ Erzeugnis und Wintermilch
+            Pasture.Dairy(pick.Key)?$"Gibt bis {Yield(pick)} am Tag, im Winter {pick.Winter} %"+(pick==plain?"":$"   ·   {plain.Name} {plain.Winter} %"):$"Bildet {Yield(pick)} am Tag für die Schur"};  // ↳ Erzeugnis und Wintermilch
+        if(pick.Room>1)play.Add($"Belegt zwei Plätze und trinkt an heißen Tagen bis {pick.Water+Pasture.Heat(pick)} l");  // ↳ Platz und Höchstbedarf eines Rinds, der die Weidetränke verlangt
         play.AddRange(TemperLines(pick.Calm,pick.Hardy,pick.Wet,"Ein Mangeltag"));  // ↳ Wesen der Rasse
-        BreedSheet(pick.Name,pick.Breed is {} breed?Valley.Library.Breeds[breed].Spec:null,  // ↳ Steckbrief rechts, Rassen stehen sicher im Katalog
-            pick.Product=="milch"?"Hausziegen sind die Milchziegen ohne Rassestandard. An ihnen messen sich die Ziegenrassen.":"Hausschafe sind die Mutterschafe ohne Rassestandard. An ihnen messen sich die Schafrassen.",[..play]);  // ↳ Hofform ohne Profil
+        BreedSheet(pick.Name,pick.Breed is {} breed?Valley.Library.Breeds[breed].Spec:null,pick.Key switch{  // ↳ Steckbrief rechts, Rassen stehen sicher im Katalog
+            "rind"=>"Hausrinder sind die Milchkühe ohne Rassestandard. An ihnen messen sich die Rinderrassen.",  // ↳ Hofform der Rinder ohne Profil
+            "ziege"=>"Hausziegen sind die Milchziegen ohne Rassestandard. An ihnen messen sich die Ziegenrassen.",  // ↳ Hofform der Ziegen ohne Profil
+            _=>"Hausschafe sind die Mutterschafe ohne Rassestandard. An ihnen messen sich die Schafrassen."},[..play]);  // ↳ Hofform der Schafe ohne Profil
         var quote=V.PreviewHerding(stall.Id,"pas_buy",Key(pick));  // ↳ Dieselbe Vorschau wie beim Kauf
         Button(876,692,531,49,$"{pick.Female} kaufen   ·   {Euro.Show(pick.Price)}",()=>{if(App.Act(V.Herding(stall.Id,"pas_buy",Key(pick)))){foldGive=0;App.Open("");}},  // ↳ Vormerken und das Fenster schließen, damit die Figur losgeht
             blocked:quote.Ok?null:quote.Problem,primary:herd.Animals.Count==0,dark:true,size:17,control:"Tier dieser Rasse kaufen",advice:$"Kauft ein Tier der Rasse {pick.Name}.");  // ↳ Grund aus dem Kern

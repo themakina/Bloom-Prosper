@@ -305,6 +305,10 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         // Stufen 3 bis 5: Saatgut im Umschlag, Erholung beim Plaudern, Saatgut je Jahreszeit. Je Stufe genau ein Brief.
         var x=Valley.Create(11);  // ↳ Hof für die oberen Stufen.
         var market=FriendCards.Card(5);  // ↳ Karte des Wochenmarkts.
+        // Der Tipp vom Wochenmarkt nennt die gefragteste Ware ohne Verb. Bis zum 23.12. hieß er „Am Markt ist Heidelbeeren gerade am gefragtesten.“
+        string MarketTip(string key){var probe=Valley.Create(11);Check(probe.F.Market.TryGetValue(key,out var quote),"Kurs für "+key);quote!.Interest=99;return probe.TipTalk(5)??"";}  // ↳ Diese Ware ist am Markt mit Abstand am gefragtesten.
+        string[] tips=[MarketTip("carrot"),MarketTip("heidelbeere")];  // ↳ Möhre heißt in der Einzahl, Heidelbeeren in der Mehrzahl.
+        Check(market.Tip=="markt"&&tips.SequenceEqual(["Tipp: Am Markt gerade am gefragtesten: Möhre.","Tipp: Am Markt gerade am gefragtesten: Heidelbeeren."]),"Markttipp ohne Verb · "+string.Join(" | ",tips));  // ↳ Beide Sätze stimmen, gleich welche Zahl die Ware hat.
         Prime(x,5,Valley.FriendSteps[3]-10);Meet(x,5);  // ↳ Kurz vor Freundschaft.
         int seeds=Seeds(x),letters=x.Notices.Count(n=>n.Path=="friends");decimal money=x.F.Money;  // ↳ Saatgut, Briefe und Kasse davor.
         int sown=x.F.Seeds[market.Seed];  // ↳ Vorrat des Gegengeschenks.
@@ -421,6 +425,6 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
             $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste und Talbote.
             "Erinnerung eines Haushalts ab dem Morgen danach als eigene Zeile mit gleichen Punkten, ohne Dorfleben keine · "+  // ↳ Erinnerung im Gespräch.
-            $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt");  // ↳ Geschäft und Speicherstand.
+            $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt · Markttipp ohne Verb für Möhre und Heidelbeeren");  // ↳ Geschäft, Speicherstand und der Wortlaut des Markttipps.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FriendTests

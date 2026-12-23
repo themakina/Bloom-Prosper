@@ -235,7 +235,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der Warteprüfung.
     public Result SetAreaRank(string area,int rank){  // ↳ Definiert SetAreaRank mit Rückgabetyp Result
         if(!WorkAreas.Contains(area)||rank is <1 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");  // ↳ Ruft No auf, falls !WorkAreas.Contains(area)||rank is <1 or…
-        if(AreaRank(area)==rank)return No($"{AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");  // ↳ Ruft No auf, falls AreaRank(area)==rank
+        if(AreaRank(area)==rank)return No($"Der Bereich {AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");  // ↳ Lehnt die gleiche Stufe ab. „Der Bereich“ trägt das Verb, so passt der Satz auch zu „Tiere“ und „Jäten und Kompost“.
         var book=S.Staff??=new(){Rules=StaffRules};  // ↳ Initialisiert book mit S.Staff??=new(){Rules=StaffRules}
         var ranks=book.Ranks??=[];  // ↳ Initialisiert ranks mit book.Ranks??=[]
         if(rank==NormalRank)ranks.Remove(area);else ranks[area]=rank;  // ↳ Entfernt area aus ranks, falls rank==NormalRank

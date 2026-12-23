@@ -65,7 +65,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Player.Jobs.Count>0)return No("Schließe zuerst deine Arbeit ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst deine Arbeit ab.“, falls Player.Jobs.Count>0
         if(Stock>=Capacity)return No("Im Lager muss ein Platz frei sein.");  // ↳ Meldet die Ablehnung „Im Lager muss ein Platz frei sein.“, falls Stock>=Capacity
         Player.Jobs.Add(new("jar",site.Door,id,batch.K,batch.Q,batchId));  // ↳ Ergänzt new("jar",site.Door,id,batch.K… in Player.Jobs
-        return Yes($"{Valley.Content.Goods[batch.K].Name} wird abgeholt.");  // ↳ Ruft Yes auf
+        return Yes($"Ein Glas {Valley.Content.Goods[batch.K].Name} wird abgeholt.");  // ↳ Ein Ansatz ergibt ein Glas, das Glas trägt das Verb, so passt der Satz auch zu „Trockenpflaumen“.
     }  // ↳ Ende von FetchJar
 
     internal bool ValidKitchen(TaskOrder j)  // ↳ Definiert ValidKitchen mit Rückgabetyp bool

@@ -24,7 +24,7 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["shed"]=new("Geräteschuppen",4,3,85,"Erweitert dein Lager um 40 Plätze."),  // ↳ Setzt ["shed"] auf eine neue Instanz mit ("Geräteschuppen",4,3,85,"Erweitert dein…
         ["pump"]=new("Regenstation",2,2,110,"Bis 6 m bewässern, mit Solarspeicher bis 9 m."),  // ↳ Setzt ["pump"] auf eine neue Instanz mit ("Regenstation",2,2,110,"Regentonne,…
         ["lake"]=new("Dorfsee",5,6,0,"Am Steg darfst du mit einer Angel bis zu zwei Fische pro Tag entnehmen."),  // ↳ Setzt ["lake"] auf eine neue Instanz mit ("Dorfsee",5,6,0,"Am Steg darfst du mit…
-        [Pasture.Kind]=new("Offenstall",5,4,148,"Raufe, Tränke und Misthaufen für bis zu vier Schafe oder Ziegen. Tiere und Heu kaufst du am Stall."),  // ↳ Weidetiere (BP-052.02): geplant über Hofrat, Katalog und Hofübersicht, nicht im Baumenü.
+        [Pasture.Kind]=new("Offenstall",5,4,148,"Raufe, Tränke und Misthaufen für vier Schafe oder Ziegen, ein Rind belegt zwei Plätze. Tiere und Heu kaufst du am Stall."),  // ↳ Weidetiere (BP-052.02, Rinder BP-051.03): geplant über Hofrat, Katalog und Hofübersicht, nicht im Baumenü.
         ["pond"]=new("Fischteich",5,4,82.50m,"Freie Ausrichtung. Leerer Folienteich mit Erstfüllung vom Teichbauer. Besatz separat."),  // ↳ Setzt ["pond"] auf eine neue Instanz mit ("Fischteich",5,4,82.50m,"Freie…
         ["coop"]=new("Hühnerstall",6,5,96,"Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat."),  // ↳ Setzt ["coop"] auf eine neue Instanz mit ("Hühnerstall",6,5,96,"Ein Stall mit…
         ["hive"]=new("Bienenstand",1,1,58,"Eine Magazinbeute auf einem Bock für ein Bienenvolk. Das Volk kaufst du separat."),  // ↳ Imkerei (BP-052.01): ein Volk je Stand, Honig und Wachs aus dem Honigraum.
@@ -491,6 +491,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Topfreste vor dem Abbau erneut prüfen und bestätigen.");  // ↳ Auch nach einer vollständigen Entnahme gilt eine frühere Warnung nicht mehr.
         var b=By(id)!;  // ↳ Initialisiert b mit By(id)!
         decimal resale=b.Kind==HouseKind?HomeResale(b):0;  // ↳ Möbel des Eigenheims gehen zum halben Katalogpreis an den Möbelhandel (BP-021.37).
+        if(F.Find(id)!=null)KeepEstablished();  // ↳ Fällt ein Beet weg, bleibt ein laufender Hof laufend (BP-136.09).
         foreach(var group in S.Zones)group.Beds.Remove(id);  // ↳ Verarbeitet jedes group aus S.Zones
         S.Zones.RemoveAll(group=>group.Beds.Count==0);  // ↳ Ruft S.Zones.RemoveAll auf
         S.Trees.RemoveAll(t=>t.Id==id);  // ↳ Ruft S.Trees.RemoveAll mit t=>t.Id==id auf

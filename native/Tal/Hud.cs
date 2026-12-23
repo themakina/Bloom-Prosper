@@ -95,7 +95,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(key is "rose" or "lily" or "zinnia" or "cosmos" or Valley.Wildflower){BloomIcon(key,x,y,size);return;}  // ↳ Schnittblumen mit eigener Blüte, siehe BloomForms.cs
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
-        if(Pasture.IsGood(key)||key is Pasture.Kind or "schaf" or "ziege" or "heu"){FoldIcon(key,x,y,size);return;}  // ↳ Weidetiere, Heu, Offenstall und ihre Erzeugnisse haben eigene Zeichen.
+        if(Pasture.IsGood(key)||key is Pasture.Kind or "schaf" or "ziege" or "rind" or "heu"){FoldIcon(key,x,y,size);return;}  // ↳ Weidetiere, Heu, Offenstall und ihre Erzeugnisse haben eigene Zeichen, seit BP-051.03 auch Rind und Kuhmilch.
         if(Valley.TreeFruitKey(key)){FruitIcon(key,x,y,size);return;}  // ↳ Baumfrüchte mit eigenem Umriss, siehe FruitForms.cs
         if(!art.TryGetValue(key,out var t))art[key]=t=GD.Load<Texture2D>($"res://Art/{key}.webp");  // ↳ Setzt art[key] auf t=GD.Load<Texture2D>($"res://Art/{key}…, falls !art.TryGetValue(key,out var t)
         var dims=t.GetSize();var rect=dims*(size/Math.Max(dims.X,dims.Y));  // ↳ Initialisiert dims mit t.GetSize()
@@ -351,7 +351,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){if(App.Panel!="title"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}}  // ↳ Unter Fenstern das Hinweisband, über dem Titelbild weder Band noch Begrüßung.
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
         RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
-        BeginOverlay();EgoCrosshair();StartPointer();HoverTip();DrawCursor();  // ↳ Ab hier die Zeigerschicht: Fadenkreuz im Mausblick (BP-100.04), Zeiger, Hinweis und Tastaturring.
+        BeginOverlay();EgoTargetMark();EgoCrosshair();StartPointer();HoverTip();DrawCursor();  // ↳ Ab hier die Zeigerschicht: Ring am gezeigten Ziel (BP-100.09), Fadenkreuz im Mausblick (BP-100.04), Zeiger, Hinweis und Tastaturring.
     }  // ↳ Ende von Paint
     // Feste Texte der Folgezeilen, je Person und Aufgabe einmal gebildet statt in jedem Bild.
     static readonly Vector2[] Cross=[Vector2.Up,Vector2.Down,Vector2.Left,Vector2.Right];  // ↳ Initialisiert Cross mit [Vector2.Up,Vector2.Down,Vector2.Left…

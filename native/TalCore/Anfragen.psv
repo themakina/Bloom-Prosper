@@ -52,6 +52,12 @@ cafe|quittenbrot|*|1|Zum Kaffee reicht das Café Quittenbrot als Konfekt.
 cafe|egg milch|*|1|Das Wiesencafé backt für das Wochenende einen Hefezopf.
 cafe|egg honig milch joghurt|*|2|Das Café bietet jetzt sonntags Frühstück für Gruppen an.
 cafe|egg honig milch joghurt|*|3|Das Café backt für den Kindergarten im Nachbardorf.
+# Kuhmilch der Rinder (BP-051.03): Milchkaffee, Kakao im Herbst und Winter, Erdbeermilch im Frühling und Sommer, ab dem
+#   zweiten Jahr Cappuccino. Mit zwei eigenen Sätzen je Jahreszeit hat auch sie im ersten Jahr zehn zur Wahl.
+cafe|kuhmilch|*|1|Für den Milchkaffee braucht das Café frische Milch.
+cafe|kuhmilch|2 3|1|An kalten Tagen kocht das Café heißen Kakao.
+cafe|kuhmilch|0 1|1|Zur Erdbeerzeit mixt das Café frische Erdbeermilch.
+cafe|kuhmilch|*|2|Das Café schäumt jetzt Milch für Cappuccino auf.
 cafe|egg|*|1|Zum Frühstück im Café gehört ein frisches Ei.
 cafe|egg|0|2|Das Café färbt Eier für den Ostertisch.
 cafe|honig|*|1|Zum Tee reicht das Café einen Löffel Honig.
@@ -223,6 +229,12 @@ inn|carp tench|*|1|Freitags gibt es im Gasthof Fisch aus dem Teich.
 inn|forelle barsch|*|1|Der Gasthof brät Fisch aus dem Talbach.
 inn|raeucherschleie raeucherforelle|*|1|Zur Brotzeit reicht der Gasthof Räucherfisch.
 inn|kaese|*|1|Der Gasthof backt Flammkuchen mit Ziegenkäse.
+# Kuhmilch der Rinder (BP-051.03): Nachtisch, Kartoffelbrei im Herbst und Winter, Pfannkuchen im Frühling und Sommer, ab
+#   dem zweiten Jahr für den Saal. Zwei eigene Sätze je Jahreszeit wie im Café.
+inn|kuhmilch|*|1|Der Gasthof kocht Milchreis als Nachtisch.
+inn|kuhmilch|2 3|1|Für den Kartoffelbrei zum Braten fehlt frische Milch.
+inn|kuhmilch|0 1|1|Für Pfannkuchen mit Gartenkräutern fehlt frische Milch.
+inn|kuhmilch|*|2|Für den Saal rührt die Küche eine Vanillecreme an.
 inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|2|Im neuen Saal steht ein Buffet für eine Feier bereit.
 inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|3|Gäste aus der Stadt fragen nach Spezialitäten vom Hof.
 inn|baerlauch loewenzahn|*|1|Die Küche würzt das Tagesgericht mit frischen Kräutern.

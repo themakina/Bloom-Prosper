@@ -28,7 +28,7 @@ public static class RivalTests  // ↳ Bündelt die Proben der Nachbarhöfe am M
         Hold();  // ↳ Zurückhalten bei überfülltem Markt.
         Toggle();  // ↳ Anhalten, Zulassen und Bloom World.
         Broken();  // ↳ Beschädigte Kassen.
-        Console.WriteLine($"OK NACHBARHÖFE AM MARKT · Valley.Create unverändert ohne Betriebe · neuer Hof: {planted} von 3 Betrieben säen am ersten Morgen nach der Kernregel, Saatgut aus eigener Kasse, Hofkasse, Wetter und Zufallsfolge unberührt · "+  // ↳ Gründung.
+        Console.WriteLine($"OK NACHBARHÖFE AM MARKT · Valley.Create unverändert ohne Betriebe · neuer Hof: {planted} von 3 Betrieben säen am ersten Morgen nach der Kernregel, Saatgut aus eigener Kasse, ohne Geld kein Saatgut mit „Gärtnerei Sonnenhang · kein Geld für das Saatgut.“, Hofkasse, Wetter und Zufallsfolge unberührt · "+  // ↳ Gründung samt dem Grund bei leerer Kasse.
             $"{Seeds.Length} Welten je 120 Tage: {deliveries} Lieferungen mit {units} Stück erhöhen das Marktangebot, {stored} Partien zurückgehalten, nur Saisonkulturen des eigenen Sortiments, {idle} Betriebstage ohne lohnende Kultur, Kassen nie negativ · "+  // ↳ Saison und Markt.
             $"{dodge} · Premiumgärtnerei lagert bei überfülltem Markt · Anhalten und Zulassen ab morgen früh, ältere Spielstände mit Börse beginnen angehalten, unter Bloom World plant der Tagesentscheid · {rejected} beschädigte Spielstände abgelehnt");  // ↳ Schalter und Ladeprüfung.
     }  // ↳ Ende von Run
@@ -56,6 +56,13 @@ public static class RivalTests  // ↳ Bündelt die Proben der Nachbarhöfe am M
         var arrivals=v.RivalArrivals();  // ↳ Angekündigte Partien.
         Check(arrivals.Count==planted&&arrivals.SequenceEqual(arrivals.OrderBy(a=>a.Day).ThenBy(a=>a.Farm))&&arrivals.All(a=>a.Day>v.F.Day&&a.After<=a.Now&&a.Change<=0&&!a.Stored),"Ankündigungen mit Preiswirkung");  // ↳ Früheste zuerst, Preis sinkt oder bleibt.
         Check(arrivals.All(a=>a.After==v.Game.Price(a.Crop,1,a.Units)&&a.Now==v.Game.Price(a.Crop)),"Preiswirkung über den Preisweg des Markts");  // ↳ Kein zweiter Preisweg.
+        // Ohne Geld in der eigenen Kasse sät ein Betrieb nicht. Der Grund steht ohne Fall hinter dem Namen, bis zum 23.12. hieß er
+        // „Gärtnerei Sonnenhang fehlt das Geld für das Saatgut.“
+        var broke=Reload(v);var poor=broke.Neighbours.Single(f=>Valley.EstateName(f.Id)=="Gärtnerei Sonnenhang");  // ↳ Der Betrieb, dessen Name einen Artikel verlangt hätte.
+        poor.Plan=null;poor.Rest=0;poor.Spent=Valley.RivalStart(poor.Id)+poor.Earned;  // ↳ Leere Kasse ohne Plan, eingelegt ohne Buchung.
+        var choice=broke.SeasonChoices(poor).FirstOrDefault();  // ↳ Eine Kultur der Jahreszeit aus dem eigenen Sortiment.
+        Result? refused=choice==null?null:broke.PlanNeighbour(poor,choice.Key);  // ↳ Versuch einer Aussaat ohne Geld, ohne Kultur der Jahreszeit leer.
+        Check(refused is {Ok:false,Message:"Gärtnerei Sonnenhang · kein Geld für das Saatgut."}&&poor.Plan==null&&Valley.RivalCash(poor)==0,"Ohne Geld kein Saatgut · "+refused?.Message);  // ↳ Grund, keine Aussaat und unveränderte Kasse.
         Reload(v);  // ↳ Speichern und Laden mit Betrieben.
         return planted;  // ↳ Für die Ergebniszeile.
     }  // ↳ Ende von Founding
