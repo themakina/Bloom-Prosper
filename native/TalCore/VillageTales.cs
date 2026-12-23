@@ -2,9 +2,9 @@ using System.Globalization;  // ↳ Liest Zahlen der Tabelle unabhängig von der
 using Bloom;  // ↳ Nutzt Ergebnisse und Daten des Kerns
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// BP-058.19 · Geschichten der Dorfbewohner. Jede der vier Personen erzählt drei aufeinander aufbauende Geschichten in 15
-// Kapiteln: Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab Guter Nachbarschaft und so weiter, 9 bis 15 ab Herzensfreundschaft,
-// eines nach dem anderen mit mindestens drei Tagen Abstand, im dritten Bogen ab Kapitel 11 eine Woche. Erzählt wird beim
+// BP-058.19 · Geschichten der Dorfbewohner. Jede der vier Personen erzählt vier aufeinander aufbauende Geschichten in 20
+// Kapiteln: Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab Guter Nachbarschaft und so weiter, 9 bis 20 ab Herzensfreundschaft,
+// eines nach dem anderen mit mindestens drei Tagen Abstand, ab Kapitel 11 im dritten und vierten Bogen eine Woche. Erzählt wird beim
 // Plaudern: Ist ein Kapitel fällig, steht es als Zeile „story“ unter den heutigen Gesprächszeilen, und die Kernregel nimmt es
 // nach Geburtstag, Vorstellung und Fest. Fällt eine andere Zeile, etwa weil das lokale Modell wählt, zählt das Kapitel
 // trotzdem, die Rückmeldung nennt es dann mit Titel. Welche Fassung die Person
@@ -29,9 +29,9 @@ public sealed record FriendTale(int Told,IReadOnlyList<TaleChapter> Chapters,boo
 // Liest und prüft die Kapitelzeilen der Freundschaftstabelle. FriendCards ruft beides beim Laden auf.
 public static class FriendTales  // ↳ Katalog der Geschichten
 {  // ↳ Beginn von FriendTales
-    public const int Chapters=15,Gap=3,Late=11,LateGap=7,TitleLength=32,AskLength=56,NameLength=22;  // ↳ Kapitel je Person, Abstand in Tagen, erstes Kapitel und Abstand des dritten Bogens, längster Titel, längste Bitte, längster Name wie Valley.Clean
-    public static int Stage(int number)=>Math.Min(5,(number+1)/2);  // ↳ Freundschaftsstufe, ab der ein Kapitel erzählt wird: 1 und 2 ab Stufe 1, 9 bis 15 ab Stufe 5
-    public static int GapBefore(int number)=>number>=Late?LateGap:Gap;  // ↳ Tage seit dem vorigen Kapitel: drei, im dritten Bogen nach der höchsten Stufe eine Woche
+    public const int Chapters=20,Gap=3,Late=11,LateGap=7,TitleLength=32,AskLength=56,NameLength=22;  // ↳ Kapitel je Person in vier Bögen (seit 23.12., vorher 15), Abstand in Tagen, erstes Kapitel und Abstand ab dem dritten Bogen, längster Titel, längste Bitte, längster Name wie Valley.Clean
+    public static int Stage(int number)=>Math.Min(5,(number+1)/2);  // ↳ Freundschaftsstufe, ab der ein Kapitel erzählt wird: 1 und 2 ab Stufe 1, 9 bis 20 ab Stufe 5
+    public static int GapBefore(int number)=>number>=Late?LateGap:Gap;  // ↳ Tage seit dem vorigen Kapitel: drei, im dritten und vierten Bogen nach der höchsten Stufe eine Woche
     // Platzhalter für Namen. Die vier Haushalte heißen wie im Spielstand, Küche, Mühle und Blumen wie die Dorfanfragen.
     public static readonly IReadOnlyDictionary<string,string> Holes=new Dictionary<string,string>{  // ↳ Platzhalter und Quelle des Namens
         ["{hanna}"]="hanna",["{jonas}"]="jonas",["{ida}"]="ida",["{leon}"]="leon",  // ↳ Haushalte im Dorf, umbenennbar
@@ -52,7 +52,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
     // Prüft eine Zeile kapitel|Haushalt|Kapitel|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte. Den Haushalt prüft der Aufrufer.
     public static TaleRow Row(string[] a,string line){  // ↳ Liest eine Fassung
         if(a.Length!=9)throw Bad("Kapitelzeile unvollständig",line);  // ↳ Neun Felder
-        int number=int.TryParse(a[2],NumberStyles.None,CultureInfo.InvariantCulture,out int n)&&n is >=1 and <=Chapters?n:throw Bad("Kapitelnummer",line);  // ↳ Kapitel 1 bis 15
+        int number=int.TryParse(a[2],NumberStyles.None,CultureInfo.InvariantCulture,out int n)&&n is >=1 and <=Chapters?n:throw Bad("Kapitelnummer",line);  // ↳ Kapitel 1 bis 20
         if(!Key(a[3]))throw Bad("Kennung der Fassung",line);  // ↳ Kurze Kennung aus Kleinbuchstaben
         string[] when=Conditions(a[4]),wish=Conditions(a[7]);  // ↳ Bedingungen der Fassung und der Bitte
         if(a[4]!="–"&&(when.Length is 0 or >3||when.Distinct().Count()!=when.Length||!when.All(w=>Known(w,number))))throw Bad("Bedingung",line);  // ↳ Höchstens drei bekannte Bedingungen
@@ -88,7 +88,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
             foreach(var w in c.SelectMany(r=>r.When).Where(w=>Back(w)>0))  // ↳ Rückbezüge dieses Kapitels
                 if(!book[Back(w)-1].Any(r=>r.Variant==w[(w.IndexOf(':')+1)..]))throw new InvalidDataException($"Freundschaft · Rückbezug {w} bei {id}");  // ↳ Die frühere Fassung muss es geben
         }  // ↳ Ende der Kapitel
-        return book;  // ↳ Kapitel 1 bis 15
+        return book;  // ↳ Kapitel 1 bis 20
     }  // ↳ Ende von Book
     // Gehört eine Fassung zu diesem Kapitel des Haushalts? Für die Ladeprüfung des Spielstands.
     public static bool Exists(int id,int number,string variant)=>FriendCards.Card(id).Tales[number-1].Any(r=>r.Variant==variant);  // ↳ Bekannte Fassung

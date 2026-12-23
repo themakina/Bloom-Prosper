@@ -204,10 +204,12 @@ stimme|5|show|tomorrow|Morgen ist {schau}. Ich gehe heute früh schlafen, damit 
 stimme|5|show|tomorrow|Morgen ist {schau}. Am Markt reden alle nur noch von der Jury.
 stimme|5|show|soon|In {n} Tagen ist {schau}. Am Markt fragen die Leute schon, wer mitmacht.
 stimme|5|show|soon|Noch {n} Tage bis zur {schau}. Meinen Platz in der ersten Reihe habe ich schon im Blick.
-# kapitel|Haushalt|Kapitel 1 bis 15|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
-# Jede Person erzählt drei aufeinander aufbauende Geschichten in 15 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
-# Guter Nachbarschaft und so weiter, 9 bis 15 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor
-# den Kapiteln 11 bis 15 eine Woche. So geht die Geschichte nach der höchsten Stufe noch fünf Wochen weiter.
+# kapitel|Haushalt|Kapitel 1 bis 20|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
+# Jede Person erzählt vier aufeinander aufbauende Geschichten in 20 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
+# Guter Nachbarschaft und so weiter, 9 bis 20 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor
+# den Kapiteln 11 bis 20 eine Woche. So geht die Geschichte nach der höchsten Stufe noch zehn Wochen weiter. Der vierte
+# Bogen (Kapitel 16 bis 20) greift auf, was im dritten offen blieb: Emils Gericht, neue Mahlsteine, eine Kaffeetafel und
+# Urgroßvaters Salzwagen.
 # Je Kapitel gilt die erste Fassung, deren Bedingungen heute alle zutreffen. Die letzte Fassung hat keine Bedingung (–).
 # Eine Fassung kann mit einer Bitte enden. Die Freundschaftsseite zeigt sie, bis das nächste Kapitel kommt, spätere
 # Fassungen fragen dieselbe Bedingung ab. Bedingungen, durch Leerzeichen getrennt: kunde und stamm (der Haushalt kauft
@@ -343,6 +345,18 @@ kapitel|2|14|grund|–|Ein Lehrling|{emil} will den Gasthof eines Tages weiterf�
 kapitel|2|15|sosse|geschenkt:sauce|Am Stammtisch|{emil} kocht Großmutters Soße jetzt allein, nach deinem Glas. Am Stammtisch hängt ein Schild mit deinem Namen. Der Platz bleibt für dich frei.|–|–
 kapitel|2|15|stamm|stamm|Am Stammtisch|Am Stammtisch hat jeder seinen Platz, und du hast deinen. Großmutter hätte gesagt: Wer jede Woche liefert, gehört zur Familie.|–|–
 kapitel|2|15|grund|–|Am Stammtisch|Am Stammtisch hängt jetzt ein Schild mit deinem Namen. So hat es Großmutter für ihre liebsten Gäste gemacht. Der Platz bleibt für dich frei.|–|–
+kapitel|2|16|sosse|k15:sosse|Ein Abend ohne mich|Seit {emil} Großmutters Soße allein kocht, will er mehr: einen Abend ganz allein in der Küche. Ich soll nicht einmal hineinschauen.|–|–
+kapitel|2|16|grund|–|Ein Abend ohne mich|{emil} will einen Abend allein kochen, ganz ohne mich. Ich soll nicht einmal in die Küche schauen. Das fällt mir schwerer als jedes Fest.|–|–
+kapitel|2|17|zufrieden|zufrieden|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Lauch soll es sein, und nur von deinem Hof. Bei dir weiß man, was man bekommt, sagt er.|geschenkt:leek|Lauch schenken
+kapitel|2|17|skeptisch|skeptisch|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Er will Lauch von deinem Hof, obwohl es zuletzt Ärger gab. Da ist er mutiger als ich.|geschenkt:leek|Lauch schenken
+kapitel|2|17|grund|–|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Lauch soll es sein, frisch vom Hof am Talrand. Mich fragt er nicht, also frage ich dich.|geschenkt:leek|Lauch schenken
+kapitel|2|18|lauch|geschenkt:leek|Der Probeabend|Mit deinem Lauch hat {emil} eine Suppe gekocht, die ich nicht kannte. Am Stammtisch haben alle nachgeschöpft. Ich auch, heimlich.|–|–
+kapitel|2|18|grund|–|Der Probeabend|{emil} hat mit Lauch vom Händler gekocht. Die Suppe war gut, aber er war nicht zufrieden. Ein Gericht braucht einen Hof, den man kennt, sagt er.|–|–
+kapitel|2|19|suppe|k18:lauch|Die Tafel vor dem Gasthof|{emil}s Suppe soll auf die Tafel vor dem Gasthof, jeden Tag. Das geht nur, sagt er, wenn dein Hof weiter so liefert wie bisher.|kauf:80|80 Stück an {hanna} verkaufen
+kapitel|2|19|grund|–|Die Tafel vor dem Gasthof|{emil} will ein eigenes Gericht auf die Tafel vor dem Gasthof schreiben, jeden Tag. Dafür braucht er Ware, auf die er sich verlassen kann.|kauf:80|80 Stück an {hanna} verkaufen
+kapitel|2|20|tafel|kauf:80|Emils Tafel|Auf der Tafel vor dem Gasthof steht jetzt {emil}s Suppe, darunter dein Hof. Den Gasthof gebe ich noch nicht ab. Aber ich weiß jetzt, an wen.|–|–
+kapitel|2|20|suppe|k18:lauch|Emils Tafel|{emil} kocht seine Suppe jetzt jede Woche. Die Alten nennen sie schon Talrandsuppe, nach deinem Hof. Großmutter hätte gelacht und nachgeschöpft.|–|–
+kapitel|2|20|grund|–|Emils Tafel|{emil} kocht jetzt jede Woche einen Abend allein. Dann sitze ich am Stammtisch neben deinem Platz und lasse mich bedienen. Das ist neu.|–|–
 kapitel|3|11|marke|ort:hochwassermarke|Die Marke von 1909|Du hast die Hochwassermarke am Bach gefunden. 1909 stand das Wasser bis dorthin, und die Mühle meines Urgroßvaters stand drei Wochen still.|–|–
 kapitel|3|11|grund|–|Die Marke von 1909|Am Bach gibt es eine Marke von 1909. So hoch stand das Wasser, als die Mühle meines Urgroßvaters drei Wochen still stand. Kennst du sie?|ort:hochwassermarke|Die Hochwassermarke finden
 kapitel|3|12|kunde|kunde|Drei Wochen ohne Mehl|Drei Wochen ohne Mahlen, das hieß damals Hunger. Heute hätte ich keine Sorge: Du würdest bringen, was wir brauchen. Das tust du ja schon.|–|–
@@ -356,6 +370,18 @@ kapitel|3|14|grund|–|Die Furt|Großvater ging über eine Furt mit Trittsteinen
 kapitel|3|15|furt|ort:furt|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. Ich erzähle von Großvaters Furt, und alle schauen zu dir. Du hast sie wiedergefunden.|–|–
 kapitel|3|15|apfel|geschenkt:apfelkraut|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. Dazu gibt es Apfelkraut, wie du es mir geschenkt hast. Die erste Scheibe ist für dich.|–|–
 kapitel|3|15|grund|–|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. {johann} hält eine Rede, ich schneide. Die erste Scheibe ist für dich, das war immer klar.|–|–
+kapitel|3|16|vorrat|k13:vorrat|Ein Riss im Stein|Im unteren Mahlstein ist ein Riss. Gut, dass der Keller voll ist mit deinem Gemüse, sagt {johann}. Neue Steine kosten trotzdem ein ganzes Jahr.|–|–
+kapitel|3|16|grund|–|Ein Riss im Stein|Im unteren Mahlstein ist ein Riss. {johann} hat die ganze Nacht gerechnet. Neue Steine kosten so viel, wie die Mühle in einem guten Jahr verdient.|–|–
+kapitel|3|17|furt|k14:furt|Der alte Steinbruch|Großvaters Furt hast du schon gefunden. Er sagte auch, die ersten Mahlsteine kamen vom Hang hinter den alten Weinbergmauern. Stehen die noch?|ort:weinbergmauern|Die alten Weinbergmauern finden
+kapitel|3|17|grund|–|Der alte Steinbruch|Großvater sagte, die ersten Mahlsteine kamen vom Hang hinter den alten Weinbergmauern. Wenn die Mauern noch stehen, ist der Bruch nicht weit.|ort:weinbergmauern|Die alten Weinbergmauern finden
+kapitel|3|18|mauern|ort:weinbergmauern|Stein vom Hang|Du hast die alten Weinbergmauern gefunden! Dahinter liegt der Bruch, aus dem Großvaters Steine kamen. Ich nehme mir ein Stück davon mit.|–|–
+kapitel|3|18|grund|–|Stein vom Hang|Den alten Steinbruch hat noch keiner gefunden. {johann} sagt, das ist auch besser so. Mahlsteine bricht heute niemand mehr von Hand.|–|–
+kapitel|3|19|zufrieden|zufrieden|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gutes Jahr. Mit deiner Ware in den Körben wird es eins, sagt {johann}. So zuversichtlich war er nie.|kauf:100|100 Stück an {jonas} verkaufen
+kapitel|3|19|skeptisch|skeptisch|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gutes Jahr. {johann} packt die Körbe wieder mit Ware aus der Stadt. Er traut gerade keinem Hof.|kauf:100|100 Stück an {jonas} verkaufen
+kapitel|3|19|grund|–|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gutes Jahr. Die Körbe für die Gäste laufen am besten mit deiner Ware. {johann} zählt jeden einzelnen.|kauf:100|100 Stück an {jonas} verkaufen
+kapitel|3|20|jahr|kauf:100|Der alte Stein|Die neuen Steine mahlen, bezahlt auch mit deinem Gemüse in unseren Körben. Den alten Stein hat {johann} vor die Mühle gelegt, als Tisch für dich.|–|–
+kapitel|3|20|mauern|k18:mauern|Der alte Stein|Die neuen Steine mahlen. Daneben liegt ein Stück vom Hang, den du gefunden hast. Altes und Neues an einem Fleck, wie Großvater es mochte.|–|–
+kapitel|3|20|grund|–|Der alte Stein|Die neuen Steine mahlen. {johann} hat den alten vor die Mühle gelegt, als Tisch. Neben Großvaters Namen hat er deinen Hof eingeritzt.|–|–
 kapitel|4|11|zwei|k9:stamm|Winter im Café|Im Winter kommen in beide Cafés weniger Gäste. Ich backe trotzdem jeden Tag, sonst wird es still. Apfelkuchen hilft immer, mit guten Äpfeln.|geschenkt:apple|Äpfel schenken
 kapitel|4|11|grund|–|Winter im Café|Im Winter kommen weniger Gäste. Ich backe trotzdem jeden Tag, sonst wird das Café still. Apfelkuchen hilft immer, wenn die Äpfel gut sind.|geschenkt:apple|Äpfel schenken
 kapitel|4|12|apfel|geschenkt:apple|Apfelkuchen|Der Apfelkuchen mit deinen Äpfeln war vor Mittag weg. Die Gäste fragen, woher die Äpfel kommen. Ich sage nur: vom besten Hof im Tal.|geschenkt:lavender|Lavendel schenken
@@ -369,6 +395,18 @@ kapitel|4|14|grund|–|Kaffee draußen|An meinem Ruhetag sitze ich draußen und 
 kapitel|4|15|apfel|k12:apfel|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: Apfelkuchen nach Gefühl, mit Äpfeln von deinem Hof. Verrat es niemandem.|–|–
 kapitel|4|15|torte|k10:torte|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: die Sommertorte, die deinen Namen trägt. Verrat es niemandem.|–|–
 kapitel|4|15|grund|–|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme, aber darauf steht nur ein Satz: Backen nach Gefühl. Mehr braucht es nicht.|–|–
+kapitel|4|16|terrasse|k14:terrasse|Ein Tag ohne Café|Seit ich auf deiner Terrasse saß, will ich mehr: das Café einmal schließen und mit dem ganzen Dorf draußen Kaffee trinken, mitten im Grünen.|–|–
+kapitel|4|16|zufrieden|zufrieden|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit allen draußen Kaffee trinken. Am liebsten bei dir, von deinem Hof kommt ja meine beste Ware.|–|–
+kapitel|4|16|skeptisch|skeptisch|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit allen draußen sitzen, auch mit dir. Zuletzt lief es zwischen uns nicht gut. Kuchen hilft da meistens.|–|–
+kapitel|4|16|grund|–|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit dem ganzen Dorf draußen Kaffee trinken. Mitten im Grünen, nicht auf meiner Treppe.|–|–
+kapitel|4|17|apfel|k12:apfel|Kirschkuchen|Dein Apfelkuchen ist der beste im Tal. Zur Kaffeetafel gehört aber Kirschkuchen, sagt {leon}. Leider hat er recht. Wachsen bei dir Kirschen?|geschenkt:cherry|Kirschen schenken
+kapitel|4|17|grund|–|Kirschkuchen|Zur Kaffeetafel gehört Kirschkuchen, sagt {leon}. Leider hat er recht, und das ärgert mich. Wachsen bei dir Kirschen?|geschenkt:cherry|Kirschen schenken
+kapitel|4|18|kirsche|geschenkt:cherry|Wo die Tafel steht|Den Kirschkuchen mit deinen Kirschen habe ich zur Probe gebacken. Er war gleich weg. Die Tafel soll zwischen deinen Beeten stehen, bis in den Abend.|anlage:lamp|Eine Laterne aufstellen
+kapitel|4|18|grund|–|Wo die Tafel steht|Der Kuchen mit Kirschen aus der Stadt ist mir misslungen. Egal, sagt {leon}. Die Tafel soll zwischen deinen Beeten stehen, bis in den Abend.|anlage:lamp|Eine Laterne aufstellen
+kapitel|4|19|laterne|anlage:lamp|Die lange Tafel|Unter deiner Laterne sitzen wir bis in die Nacht. {leon} bringt Tische, {jonas} Bänke. Nur das Wetter kann ich nicht backen.|–|–
+kapitel|4|19|grund|–|Die lange Tafel|{leon} bringt Tische, {jonas} Bänke und {hanna} Kaffee. Nur das Wetter kann ich nicht nach Gefühl backen.|–|–
+kapitel|4|20|kirsche|k18:kirsche|Kaffee im Grünen|Die lange Tafel stand zwischen deinen Beeten, und dein Kirschkuchen war als Erstes weg. Das ganze Dorf war da. Nächstes Jahr wieder, sagen alle.|–|–
+kapitel|4|20|grund|–|Kaffee im Grünen|Die lange Tafel stand zwischen deinen Beeten. Das ganze Dorf hat gegessen und gelacht. Das Café war zu, und es hat keinem gefehlt, nicht einmal mir.|–|–
 kapitel|5|11|weg|ort:hohlweg|Der Hohlweg|Du kennst den Hohlweg im Wald? Mein Urgroßvater fuhr dort Salz ins Tal. Seine Räder haben den Weg so tief gegraben, wie er heute ist.|–|–
 kapitel|5|11|grund|–|Der Hohlweg|Mein Urgroßvater fuhr Salz durch einen Hohlweg im Wald ins Tal. Den Weg gibt es noch, tief eingeschnitten. Hast du ihn schon gesehen?|ort:hohlweg|Den Hohlweg finden
 kapitel|5|12|glaeser|glaeser|Salz für das Tal|Ohne Salz kein Einmachen, sagte Urgroßvater, und ohne Einmachen kein Winter. Deine Gläser hätten ihm gefallen. Bei mir stehen sie ganz vorn.|–|–
@@ -382,3 +420,14 @@ kapitel|5|14|grund|–|Ein Glas an der Kasse|Mutter stellte immer ein Glas Quitt
 kapitel|5|15|gelee|geschenkt:quittengelee|Zwanzig Jahre und ein Tag|Dein Quittengelee steht an der Kasse, und die Kinder kommen extra zu mir. Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür. Danke dir.|–|–
 kapitel|5|15|hilfe|anliegen|Zwanzig Jahre und ein Tag|Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür: für die Leute, die wiederkommen, und für alles, was du im Dorf getan hast.|–|–
 kapitel|5|15|grund|–|Zwanzig Jahre und ein Tag|Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür: für die Leute, die wiederkommen. Danke, dass du eine davon bist.|–|–
+kapitel|5|16|kauf|k13:kauf|Ein Schrank auf Rädern|Urgroßvaters Salzwagen glänzt wieder, auch dank deiner Ware. {lotte} sagt, ein Wagen, der nur glänzt, ist ein Schrank mit Rädern. Er soll fahren.|–|–
+kapitel|5|16|grund|–|Ein Schrank auf Rädern|Ich habe gesagt, Urgroßvaters Salzwagen fährt nie mehr. {lotte} meint, ein Wagen, der nicht fährt, ist nur ein Schrank mit Rädern. Sie hat recht.|–|–
+kapitel|5|17|grund|–|Neue Räder|Die Räder des Salzwagens sind morsch. {jonas} kennt einen Stellmacher, der nimmt keine Münzen, nur guten Honig. Hast du welchen?|geschenkt:honig|Blütenhonig schenken
+kapitel|5|18|honig|geschenkt:honig|Der Stellmacher|Für deinen Honig hat der Stellmacher zwei Räder aus Eiche gebaut. So einen Honig hat er seit Jahren nicht gegessen, sagt er. Ich auch nicht.|–|–
+kapitel|5|18|grund|–|Der Stellmacher|Der Stellmacher baut die Räder trotzdem, für Münzen und einen Sack Mehl von {jonas}. Es dauert eben länger. Gut Ding will Weile haben.|–|–
+kapitel|5|19|zufrieden|zufrieden|Ein Stand auf Rädern|Mit dem Wagen will ich über die Dörfer fahren, voll mit Ware von deinem Hof. Bei deiner Ware muss ich nicht einmal rufen, die verkauft sich allein.|kauf:80|80 Stück an {leon} verkaufen
+kapitel|5|19|skeptisch|skeptisch|Ein Stand auf Rädern|Mit dem Wagen will ich über die Dörfer fahren. Ob deine Ware mitfährt, weiß ich noch nicht, zuletzt war ich enttäuscht. Zeig mir, dass es anders geht.|kauf:80|80 Stück an {leon} verkaufen
+kapitel|5|19|grund|–|Ein Stand auf Rädern|Mit dem Wagen will ich über die Dörfer fahren, vorn Gläser, hinten Äpfel für die Kinder. Füllst du ihn mir mit Ware von deinem Hof?|kauf:80|80 Stück an {leon} verkaufen
+kapitel|5|20|voll|kauf:80|Der Wagen rollt|Urgroßvaters Wagen fährt jetzt über die Dörfer, voll mit deiner Ware. Die Kinder dürfen vorn sitzen. Eins fragte, ob der Wagen dir gehört. Ein bisschen schon.|–|–
+kapitel|5|20|honig|k18:honig|Der Wagen rollt|Urgroßvaters Wagen rollt wieder, auf Rädern aus Eiche, bezahlt mit deinem Honig. Die Kinder winken vom Kutschbock. Urgroßvater hätte gelacht.|–|–
+kapitel|5|20|grund|–|Der Wagen rollt|Urgroßvaters Wagen rollt wieder durchs Tal. Vorn sitzen die Kinder, hinten stehen Gläser. Zwanzig Jahre am Markt, und jetzt habe ich Räder.|–|–
