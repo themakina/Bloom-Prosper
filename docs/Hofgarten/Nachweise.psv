@@ -1405,6 +1405,7 @@ steuerbudget|TalCore/Counsel.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BUDGE
 steuerabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABEND ·|Evening
 steuerabendfolge|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABENDFOLGE ·|Ahead
 steuerabholabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABHOLABEND ·|Pickup
+steuerwegweiser|TalCore/Wegweiser.psv|TalTests/TaxTests.cs|Steuerkern|OK STEUERN WEGWEISER ·|Guide
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks

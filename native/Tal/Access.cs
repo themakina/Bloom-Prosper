@@ -209,6 +209,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Ortsentwicklung","Wohnplätze und Nachfrage im Marktviertel","Stadt Dorf Bevölkerung Wachstum Bewohner Zuzug Attraktivität Haus Baugebiet",1,OpenSettlement));  // ↳ Derselbe Einstieg wie über die Karte.
             index.Add(new("Dorfhandel","Anfragen und Preisverlauf","Lieferung Auftrag Kunde Marktpreis Geschichte",1,()=>App.Open("village")));  // ↳ Ergänzt new("Dorfhandel","Anfragen und… in index
             index.Add(new("Schafe und Ziegen","Weidetiere im Offenstall   ·   Heu, Wolle und Milch","Weidetiere Schaf Ziege Weide Tiere Tierhaltung Heu Heuboden Stroh Mist Dünger Schur Wolle Garn spinnen Melken Milch Käse Frischkäse Joghurt Tränke Offenstall",1,OpenPasture));  // ↳ Der Titel beginnt mit dem gesuchten Tier und führt zum ersten eigenen Offenstall oder zum Bau (BP-052.02).
+            index.Add(new("Rinder","Hausrind und Höhenvieh im Offenstall   ·   Weidetränke und Kuhmilch","Rind Rinder Kuh Kühe Milchkuh Hausrind Höhenvieh Kuhmilch Weidetränke Schwimmerventil Melken Offenstall",1,OpenPasture));  // ↳ Eigener Treffer für die Rinder, derselbe Weg zum Offenstall mit Weidetränke und Kauf (BP-051.03).
             index.Add(new("Freunde im Dorf","Freundschaft, Plaudern und Geschenke","Freundschaft Freunde Nachbarn Nachbarschaft Geschenk Geburtstag Plaudern Gespräch Beziehung Dorfbewohner",1,()=>App.Open("friends")));  // ↳ Führt zur Freundschaftsseite (BP-058.01).
             index.Add(new("Pflanzenbuch","Arten, Kulturen und eigene Notizen","Enzyklopädie Lexikon Botanik Herbarium Flora",1,()=>OpenPlant(Flora.Profiles[App.Crop].Ref)));  // ↳ Ergänzt new("Pflanzenbuch","Arten,… in index
             index.Add(new("Hofatlas","Inhalte und Gebinde","Kataloge Leergut Sorten Obstbau Maschinen Rezepte Zubehör Flaschen Gläser",1,()=>OpenCatalog("sort.discovery")));  // ↳ Ergänzt new("Hofatlas","Inhalte und… in index
@@ -257,7 +258,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Schleife über S.Sites
             foreach(var a in S.People){  // ↳ Verarbeitet jedes a aus S.People
                 if(a==V.Helper&&!V.Shift)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls a==V.Helper&&!V.Shift
-                index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.Track(a);}));  // ↳ Ergänzt new(a.Name,a==V.Player?"Hofleitu… in index
+                index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.FollowPerson(a);}));  // ↳ Nimmt die Person in die Hofsuche auf. Ihr Treffer folgt ihr, der eigenen Figur auch aus der Ego-Ansicht (BP-100.07).
             }  // ↳ Ende von Schleife über S.People
             foreach(var w in V.Crew){  // ↳ Verarbeitet jedes w aus V.Crew
                 string who=w.Key;  // ↳ Initialisiert who mit w.Key

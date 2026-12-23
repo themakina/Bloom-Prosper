@@ -204,14 +204,17 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Price(unit.Peak)&&unit.Peak<=10&&unit.Capacity is >0 and <=10&&unit.Capacity==decimal.Round(unit.Capacity,2);  // ↳ Wie beim Tagesertrag sind bis zu zehn kWh in Hundertsteln zulässig.
     // Prüft ein Rassenprofil beim Laden und bei der Gegenprobe mit veränderten Werten (BP-051.03). Die Kurztexte bleiben einzeln
     // abnehmbar, darum hat jeder eine Mindestlänge. Werte, die eine Art nicht nutzt, sind null.
-    internal static bool ValidBreed(string species,BreedSpec breed){  // ↳ species ist huhn, schaf oder ziege.
+    internal static bool ValidBreed(string species,BreedSpec breed){  // ↳ species ist huhn, schaf, ziege oder rind.
         bool texts=new[]{breed.Origin,breed.Lineage,breed.Temper,breed.Climate,breed.Range}.All(t=>t.Trim()==t&&t.Length is >=12 and <=90)&&  // ↳ Fünf getrennte Kurztexte des Porträts.
             Regex.IsMatch(breed.Short,"^[A-ZÄÖÜ][a-zäöüß]{3,15}$");  // ↳ Ein Wort als Kurzname im Stall, etwa „Waldziege“.
         bool hen=species=="huhn"&&Price(breed.Male)&&breed.Ration is >=100 and <=750&&breed.Ration%25==0&&breed.Lay is >=1 and <=6&&  // ↳ Henne mit Hahnpreis, Ration im 25-g-Raster und Legetakt.
             breed.Rest is >=1 and <=4&&breed.Water==0&&breed.Dung==0&&breed.Daily==0&&breed.Winter==0;  // ↳ Wasser folgt beim Huhn den Portionen, Mist und Wintermilch gibt es nicht.
         bool grazer=species is "schaf" or "ziege"&&breed.Male==0&&breed.Ration is >=500 and <=6000&&breed.Water is >=1 and <=12&&  // ↳ Weidetier mit Futter und Wasser je Tag.
             breed.Dung is >=100 and <=5000&&breed.Daily is >=10 and <=4000&&breed.Lay==0&&breed.Rest==0&&breed.Winter is >=1 and <=100;  // ↳ Mist, Tagesmenge und Winteranteil in Prozent.
-        return texts&&(hen||grazer)&&Price(breed.Price)&&breed.Calm is >=0 and <=10&&breed.Hardy is >=0 and <=10&&breed.Wet is >=0 and <=10;  // ↳ Preis bis 200 € und Wesenswerte bis zehn Punkte.
+        bool cattle=species=="rind"&&breed.Male==0&&breed.Ration is >=6000 and <=16000&&breed.Water is >=20 and <=48&&  // ↳ Rind an der Weidetränke: zwei Kühe mit Hitzezuschlag passen in 120 l (BP-051.03).
+            breed.Dung is >=4000 and <=20000&&breed.Daily is >=1000 and <=20000&&breed.Lay==0&&breed.Rest==0&&breed.Winter is >=1 and <=100;  // ↳ Mist, Milch je Tag und Winteranteil in Prozent.
+        bool price=cattle?Euro.Valid(breed.Price)&&breed.Price is >0 and <=2000:Price(breed.Price);  // ↳ Eine Kuh darf bis 2000 € kosten, alle übrigen Tiere bis 200 €.
+        return texts&&(hen||grazer||cattle)&&price&&breed.Calm is >=0 and <=10&&breed.Hardy is >=0 and <=10&&breed.Wet is >=0 and <=10;  // ↳ Preis im Rahmen und Wesenswerte bis zehn Punkte.
     }  // ↳ Ende von ValidBreed
     void Configure(ContentGroup g,ContentCard e){  // ↳ Definiert die Aktion Configure
         bool Hue(string s)=>Regex.IsMatch(s,"^[a-f0-9]{6}$");  // ↳ Definiert die lokale Funktion Hue
@@ -241,12 +244,12 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             Live(e,"PlantBook · "+crop,Candidate==null?"native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat "+e.Name:"");  // ↳ Spielbar mit dem Bild der Grundkultur. Nur eingebettete Daten tragen den Testbeleg.
         }  // ↳ Ende der Handelssorte.
         if(e.Breed is {} breed){  // ↳ Tierrasse mit eigenem Profil (BP-051.03).
-            // Eine Rasse verweist auf genau eine Tierart mit Spielprofil: das Huhn im Hühnerstall, Schaf oder Ziege im Offenstall.
+            // Eine Rasse verweist auf genau eine Tierart mit Spielprofil: das Huhn im Hühnerstall, Schaf, Ziege oder Rind im Offenstall.
             string[] kinds=e.Links.Where(l=>l.StartsWith("tier.",StringComparison.Ordinal)).ToArray();  // ↳ Verweise auf Tierkarten.
             string species=kinds.Length==1?kinds[0][5..]:"";  // ↳ Art der Rasse aus ihrem einzigen Tierverweis.
             Check(g.Id=="rasse"&&ValidBreed(species,breed)&&!Pasture.Breed(e.Key)&&  // ↳ Profil im Rahmen, Schlüssel nie gleich einer Tierart.
                 Breeds.TryAdd(e.Key,new(e.Id,e.Key,e.Name,species,breed)),e.Id);  // ↳ Jede Rasse erscheint genau einmal.
-            e.Dependencies=[kinds[0],"bau."+(species=="huhn"?"coop":Pasture.Kind)];  // ↳ Hühner leben im Hühnerstall, Schafe und Ziegen im Offenstall.
+            e.Dependencies=[kinds[0],"bau."+(species=="huhn"?"coop":Pasture.Kind),..species=="rind"?new[]{"netz.trog"}:[]];  // ↳ Hühner leben im Hühnerstall, Schafe und Ziegen im Offenstall, Rinder dort an der Weidetränke.
             Live(e,(species=="huhn"?"Flock · ":"Pasture · ")+e.Key);  // ↳ Spielbar im Stall. Den Testbeleg vergibt ContentProof nach der Rassenprobe.
         }  // ↳ Ende der Tierrasse.
         if(e.Recycling is {} bin){  // ↳ Führt den Zweig aus, wenn e.Recycling is {} bin
@@ -318,7 +321,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             }  // ↳ Ende der Imkereiwaren.
             string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:k==Valley.Wildflower?["ware.bund"]:Outskirts.Find(k) is {} wild?[wild.Ref]:["tier."+k];  // ↳ Waren aus dem Umland verweisen auf ihre Art im Pflanzenbuch oder auf ihre Tierkarte (BP-093.01).
             if(Pasture.IsGood(k)){  // ↳ Wolle, Garn, Milch und Käse haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
-                Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Pasture · "+k,"native/TalTests/PastureTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
+                Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Pasture · "+k,k==Pasture.CowMilk?"":"native/TalTests/PastureTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte. Den Beleg der Kuhmilch vergibt ContentProof nach der Rassenprobe.
                 continue;  // ↳ Weiter mit der nächsten Ware.
             }  // ↳ Ende der Waren der Weidetiere.
             if(Smokery.Find(k) is {} smoked){  // ↳ Räucherfisch aus der Räucherkammer (BP-047.13) verweist auf den Bau und den frischen Fisch.
@@ -368,6 +371,12 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var (group,id,what) in new[]{("tier","tier.schaf","Hausschaf"),("tier","tier.ziege","Hausziege"),("mittel","mittel.heu","Heuboden"),  // ↳ Weidetiere, Heu und die Verarbeitung im Landhaus (BP-052.02, 052.04, 054.01).
             ("rezept","rezept.garn","Wolle spinnen"),("rezept","rezept.kaese","Frischkäse herstellen"),("rezept","rezept.joghurt","Joghurt ansetzen")})  // ↳ Spinnen, Käsen und Joghurt sind Arbeiten im Landhaus, keine Rezepte der Einkochküche.
             Live(Groups[group].Entries.Single(e=>e.Id==id),"Pasture · "+id,"native/TalTests/PastureTests.cs · "+what);  // ↳ Die Karten zeigen jetzt die Spielfunktion samt Probe.
+        var cattle=Groups["tier"].Entries.Single(e=>e.Id=="tier.rind");  // ↳ Das Hausrind lebt im Offenstall an der Weidetränke (BP-051.03).
+        cattle.Dependencies=["bau."+Pasture.Kind,"netz.trog"];  // ↳ Ohne Stall und Weidetränke kein Rind.
+        Live(cattle,"Pasture · tier.rind");  // ↳ Spielbar im Offenstall. Den Testbeleg vergibt ContentProof nach der Rassenprobe.
+        var trough=Groups["netz"].Entries.Single(e=>e.Id=="netz.trog");  // ↳ Die vorhandene Karte Weidetränke.
+        trough.Dependencies=["bau."+Pasture.Kind];  // ↳ Die Weidetränke steht immer an einem Offenstall.
+        Live(trough,"Pasture · pas_trough");  // ↳ Bau am Offenstall mit Schwimmerventil am Brunnen, belegt durch dieselbe Probe.
     }  // ↳ Ende von Project
     // Kartenkennung eines Bautyps: Wasser und Wege stehen im Netz, Gestaltung bei der Dekoration, alles Übrige bei den Bauten.
     public static string SpecCard(string kind)=>(kind switch{"pump" or "well" or "path" or "lantern"=>"netz",  // ↳ Pumpe, Brunnen, Weg und Straßenleuchte.

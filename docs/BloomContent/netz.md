@@ -90,13 +90,15 @@ Durchfluss über die Zeit integrieren und Verbrauch einer Zone zuordnen.
 <a id="netz.trog"></a>
 ## Weidetränke
 
-netz.trog · Tierhaltung · Katalogisiert
+netz.trog · Tierhaltung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Verfügbares Wasser und Nachfüllrate begrenzen die Versorgung.
 
-**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Offenstall](bau.md#bau.weidestall) · [Geflügeltränke](geraet.md#geraet.traenke)
+**Datenbezüge** [Offenstall](bau.md#bau.weidestall)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Offenstall](bau.md#bau.weidestall) · [Geflügeltränke](geraet.md#geraet.traenke) · [Hausrind](tier.md#tier.rind)
+
+**Belege** [spiel](Quellen.md#spiel) · Pasture · pas_trough · native/TalTests/BreedTests.cs · Hausrind an der Weidetränke
 
 <a id="netz.pv"></a>
 ## Solarmodul

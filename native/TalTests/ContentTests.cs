@@ -77,7 +77,8 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung")&&  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
             Ware(Valley.Wildflower).Origins.SequenceEqual(["Wiese"])&&Ware(Valley.Wildflower).Sinks.SequenceEqual(["Markt","Abnehmer"]),"Herkunft und Absatz");  // ↳ Die Wiesenblumen kommen von der eigenen Wiese und gehen an den Wochenmarkt.
         var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();  // ↳ Initialisiert only mit ein Array aus register.Where(e=>e.Group=="ware"&&e…
-        Check(only.Contains("Weidenkorb")&&!only.Contains("Stabkerze")&&!only.Contains("Ziegenmilch")&&register.Single(e=>e.Id=="tier.rind").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Der Korb ist nur katalogisiert, die Stabkerze seit der Imkerei (BP-052.01) und die Ziegenmilch seit den Weidetieren (BP-052.02) spielbar, das Rind noch nicht. Wie in main zählt die Lücke, nicht die ganze Liste, weil spielfreie Karten auch „Funktionsbeleg fehlt“ tragen.
+        Check(only.Contains("Weidenkorb")&&!only.Contains("Stabkerze")&&!only.Contains("Ziegenmilch")&&!only.Contains("Kuhmilch")&&register.Single(e=>e.Id=="ware.korb").Gaps.Contains("ohne Spielfunktion")&&  // ↳ Der Korb ist nur katalogisiert, die Stabkerze seit der Imkerei (BP-052.01), die Ziegenmilch seit den Weidetieren (BP-052.02) spielbar.
+            !register.Single(e=>e.Id=="tier.rind").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Das Rind und seine Kuhmilch sind seit BP-051.03 spielbar. Wie in main zählt die Lücke, nicht die ganze Liste, weil spielfreie Karten auch „Funktionsbeleg fehlt“ tragen.
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
         string[] references=["FL-010","FL-160","FL-343","FL-143","FL-153","FL-194"];  // ↳ Habanero steht für Capsicum chinense, der Sammelname Chili bleibt bei seiner bisherigen Kennung.
@@ -136,7 +137,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         BatteryCard(db);  // ↳ Die Karte gehört zum normalen Inhaltslauf und zur vollständigen Kernprobe.
         Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");  // ↳ Prüft „Register“
         Check(db.Search("MALUS domestica","flora",true).Any(e=>e.Id=="FL-004")&&  // ↳ Prüft „Filter“
-            db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Ruft Any auf
+            db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Weidenkorb",playable:true).Any()&&db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Der Filter trennt den katalogisierten Korb vom spielbaren Höhenvieh (BP-051.03).
         var seedCards=db.Search("","sort").Where(c=>c.Orchard==null).ToArray();  // ↳ Trennt Saatgutnamen von Bäumen mit Anbauprofil.
         Check(seedCards.Length>=148&&seedCards.All(c=>c.Playable==(c.Seed!=null)&&c.Links.Count(Valley.Atlas.Names.ContainsKey)==1),"Sorten mit genau einem Pflanzeneintrag");  // ↳ Nur Karten mit belegten Sortenmerkmalen werden spielbar.
         BaseSeeds(seedCards);  // ↳ Prüft die Saatartikel der Grundkulturen.
@@ -283,7 +284,9 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Work(v,v.Prepare(stove,key,lot.Q));v=Reload(v);  // ↳ Ruft Work auf
             Check(v.F.Money==start-g.Cost&&v.S.Lots.Where(l=>l.K==fruit.Key).Sum(l=>l.N)==lot.N-g.Count&&v.Packs.Origins.Single().Value==card.Id,"Ansatz "+key);  // ↳ Prüft v.F.Money==start-g.Cost&&v.S…
             for(int i=0;i<g.Nights;i++)Ok(v.Finish());  // ↳ Wiederholt den Schritt, solange i<g.Nights
-            Work(v,v.FetchJar(stove,v.F.Kitchen.Single().Id));v=Reload(v);  // ↳ Ruft Work auf
+            var fetch=v.FetchJar(stove,v.F.Kitchen.Single().Id);  // ↳ Das fertige Glas abholen.
+            Check(fetch.Message==$"Ein Glas {good.Name} wird abgeholt.","Abholung · "+fetch.Message);  // ↳ Das Glas trägt das Verb, auch bei Trockenpflaumen (bis zum 23.12. „Trockenpflaumen wird abgeholt.“).
+            Work(v,fetch);v=Reload(v);  // ↳ Abholen bis zum Lager, dann laden.
             var jar=v.S.Lots.Single(l=>l.K==key);  // ↳ Initialisiert jar mit den eindeutigen Treffer aus v.S.Lots
             Check(jar.Cultivar==card.Id&&jar.Q==quote.OutputGrade&&jar.Until==v.F.Day+g.Keep-1,"Glas "+key);  // ↳ Prüft jar.Cultivar==card.Id&&jar.Q=…
             sale=v.Offer(v.Market.Id,key,jar.Q,1)!;decimal cash=v.F.Money;  // ↳ Setzt sale auf v.Offer(v.Market.Id,key,jar.Q,1)!
@@ -293,7 +296,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Proven.Mark(ContentProof.Orchard,e.Id,"ware."+key,e.Pack);  // ↳ Rezept, Glas und Gebinde sind von der eigenen Ernte bis zum Verkauf durchgespielt.
         }  // ↳ Ende von Run
         FruitYear();  // ↳ Stellt den echten Verkäufen das unbeeinflusste Marktjahr gegenüber.
-        Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Gibt $"OK Baumobst in der Hofküche ·… aus
+        Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, „Ein Glas … wird abgeholt.“, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Nennt jedes Rezept aus eigener Baumfrucht samt Abholung und Verkauf.
         int proofs=Proven.Settle(ContentProof.Orchard);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Karten.
         Console.WriteLine($"OK TESTNACHWEIS OBST · {proofs} Katalogkarten aus Handstart, Bestäubung, Obstbäumen und Hofküche, jede einzeln durchgespielt");  // ↳ Meldet die Zahl der belegten Karten.
     }  // ↳ Ende von Run

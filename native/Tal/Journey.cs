@@ -237,6 +237,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.Farm:App.Open("farm");break;  // ↳ Behandelt den Wert Destination.Farm
             case Destination.Staff:OpenStaff();break;  // ↳ Behandelt den Wert Destination.Staff
             case Destination.Finance:OpenFinance();break;  // ↳ Behandelt den Wert Destination.Finance
+            case Destination.ShowTaxes:OpenReview(3);OpenTaxes();break;  // ↳ Seite Steuern der Hofkasse wie aus der Hofsuche, eine offene Erklärung zuerst (BP-071.10).
             case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
             case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
                 if(App.Tool=="build"&&App.Plan==choice.Plan)break;  // ↳ Derselbe Bauentwurf behält Drehung, Breite und Lage, der Sprung schließt nur die Hilfe (BP-136.03).

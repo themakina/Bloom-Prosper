@@ -176,7 +176,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Shared between the list preview and the final till. Glass sizes compete for
     // the same rack even when they are in different aisles or partly in the cart.
     (int Units,ShoppingBarrier Reason,string Message) ReceivingSpace(SupplyItem item,int jars){  // ↳ Definiert ReceivingSpace mit Rückgabetyp (int Units,ShoppingBarrier Reason,string…
-        if(item.Kind==SupplyKind.Werkzeuge&&InStore(item.Key)>0)  // ↳ Liefert (0,ShoppingBarrier.Owned,$"{item.Name} ist…, falls item.Kind==SupplyKind.Werkzeuge&&InStore…
+        if(item.Kind==SupplyKind.Werkzeuge&&InStore(item.Key)>0)  // ↳ Ein Werkzeug, das der Hof schon im Einsatz hat, kommt kein zweites Mal in den Korb, der Grund lautet „… · schon im Einsatz.“
             return (0,ShoppingBarrier.Owned,$"{item.Name} · schon im Einsatz.");  // ↳ Wie die übrigen Gründe am Regal ohne Verb, das zu Grabespaten wie zu Saatgutsiebe passen müsste. Bis zum 23.12. „… ist schon im Einsatz“.
         if(item.Kind!=SupplyKind.Küche)return (int.MaxValue,ShoppingBarrier.None,"");  // ↳ Liefert (int.MaxValue,ShoppingBarrier.None,""), falls item.Kind!=SupplyKind.Küche
         if(S.Workshops.Count==0)return (0,ShoppingBarrier.Kitchen,"Für die Gläser brauchst du eine Einkochküche.");  // ↳ Liefert (0,ShoppingBarrier.Kitchen,"Für die Gläser…, falls S.Workshops.Count==0
@@ -243,7 +243,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             stock.Sold+=l.Units;stock.Income+=l.Price;  // ↳ Ergänzt stock.Sold um l.Units
         }  // ↳ Ende von Schleife über q.Lines
         shop.Order=Manifest(q);shop.Order.Day=F.Day;  // ↳ Setzt shop.Order auf Manifest(q)
-        shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);  // ↳ Setzt shop.LastSlip auf eine neue Instanz mit (F.Day,[..q.Lines],q.Yard)
+        KeepEstablished();shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);  // ↳ Der neue Zettel ersetzt einen zurückgegebenen Einkauf, ein laufender Hof bleibt laufend (BP-136.09).
         KeepReceipt(shop,q.Lines);  // ↳ Ruft KeepReceipt auf
         // A project has its own bill of materials. A personal list counts outstanding packs,
         // even when a walk picked them in a different order or only one cartload fitted.

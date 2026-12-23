@@ -34,7 +34,8 @@
       "section": "Weide",
       "links": [
         "mittel.heu",
-        "bau.weidestall"
+        "bau.weidestall",
+        "netz.trog"
       ],
       "source": "rind",
       "description": "Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herdengröße."
