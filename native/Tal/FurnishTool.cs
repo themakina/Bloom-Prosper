@@ -123,6 +123,11 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
     static readonly string[] furnishUses=["Jeder Zweck",..FurnitureCatalog.Uses.Select(u=>u.Name)];  // ↳ Zweckfilter.
     const int FurnishRows=4;  // ↳ Stücke je Seite der Liste.
     static string PieceFacts(FurniturePiece p)=>$"{p.Size}   ·   {FurnitureCatalog.Name(FurnitureCatalog.Uses,p.Use)}"+(p.Needs.Length>0?"   ·   "+string.Join(", ",p.Needs.Select(n=>FurnitureCatalog.Name(FurnitureCatalog.Connections,n))):"");  // ↳ Maß, Zweck und Anschlüsse in einer Zeile.
+    // Stand des gewählten Stücks rechts im Kopf seiner Karte: „Im Haus“, „Geändert“, wenn Platz, Richtung, Farbe oder Name im Entwurf
+    // vom gebauten Haus abweichen, „Aus dem Lager“ aus dem gebauten Möbellager, sonst „Neu“. Vorher stand dort das Maß, das die Zeile
+    // darunter schon nennt (BP-021.28).
+    internal static string PieceState(HousePlan? built,HouseItem item)=>built?.Item(item.Id) is {} done?(done==item?"Im Haus":"Geändert"):(built?.Stock(item.Id)!=null?"Aus dem Lager":"Neu");  // ↳ Gebautes Haus gegen Entwurf.
+    internal string PieceState(HouseItem item)=>PieceState(V.OwnHouse?.House,item);  // ↳ Für FurnishPanel und die Einrichtungsprobe.
     static string Count(int n)=>n==1?"1 Stück":$"{n} Stücke";  // ↳ Einzahl und Mehrzahl.
     internal static string FurnishSummary(HouseBill b){  // ↳ Änderungen der Einrichtung in einem Satz.
         var parts=new List<string>();  // ↳ Höchstens fünf Teile.
@@ -193,7 +198,7 @@ public partial class Hud  // ↳ Fenster und Kartenhilfen des Einrichtens.
             Button(Left+265,cardTop+32,82,37,"Ablegen",()=>App.CancelFurnish(),size:16,control:"Ablegen",advice:stored?"Das Stück bleibt im Möbellager   ·   Esc":moving?"Das Stück bleibt an seinem Platz   ·   Esc":"Legt das Stück zurück in den Katalog   ·   Esc");  // ↳ Wie Esc.
         }else if(pick!=null){  // ↳ Gewähltes aufgestelltes Stück.
             var kind=pick.Kind;bool standing=V.OwnHouse?.House?.Item(pick.Id) is {} done&&done.Piece==pick.Piece;  // ↳ Schon gebaut oder nur im Entwurf.
-            Gist(pick.Label,Left,cardTop+16,236,18,Ink);T(kind.Size,Left+240,cardTop+16,107,16,Fade,false,false,true);  // ↳ Name und Maß.
+            Gist(pick.Label,Left,cardTop+16,236,18,Ink);T(PieceState(pick),Left+240,cardTop+16,107,16,Fade,false,false,true);  // ↳ Name und Stand des Stücks. Das Maß nennt die Zeile darunter, solange das Stück erreichbar ist.
             int row=adviceTop+adviceLines*20;  // ↳ Erste Reihe der Handgriffe.
             // Die zweite Reihe steht 10 Punkte unter der ersten. So trägt ein gesperrtes „Hingehen“, dessen Beschriftung die Ecke
             // füllt, sein Schloss als Marke auf der Oberkante, ohne „Verkaufen“ darüber zu berühren (Regel „Zeichen verdeckt“, BP-105.02).

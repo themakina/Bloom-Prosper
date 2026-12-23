@@ -137,6 +137,9 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         V.F.Weather=weather;Herd().Trough=trough;  // ↳ Zurück zum gefüllten Stand.
         Must(heat==(Herd().Animals.Count,true,"Tränke nachfüllen",cared+1)&&rain.Item1==0&&!rain.Item2&&rain.Item3!="Tränke nachfüllen"&&rain.Item4==cared&&
             V.F.Calendar==calendar&&V.F.Weather==weather&&Herd().Trough==trough,$"Sommerhitze und Regen in Fenster, Hofübersicht und Stallhinweis · {heat} · {rain}");  // ↳ Vorher warnte das Fenster bei Regen und schwieg bei Sommerhitze.
+        // Zeile „Pflege und Einstreu“ (BP-105.05): Zwei Zeilen Wirkung beginnen 23 Punkte unter dem Titel, eine Zeile bleibt, wo sie war.
+        var (twoRows,oneRow)=(Ui.CareRows("Wohlbefinden +8   ·   Mist 14,7 kg"),Ui.CareRows("Heute gepflegt"));  // ↳ Lange und kurze Wirkung, dieselbe Rechnung wie im Fenster.
+        Must(twoRows is {Two:true}&&twoRows.Effect-twoRows.Title>=23&&oneRow==(431f,458f,false),$"Pflegezeile mit Abstand zum Titel · {twoRows} · {oneRow}");  // ↳ Vorher 17,5 Punkte.
         Inspect(id,false);yield return 0;Hit("Weidetiere pflegen");yield return 0;Drain();yield return 0;  // ↳ Klauen, Fell und Euter pflegen.
         Must(Herd().Cared,"Tiere gepflegt");  // ↳ Die Pflege gilt bis zur Nacht.
         var dawn=V.Finish();Must(dawn.Ok,dawn.Message);yield return 0;  // ↳ Eine Nacht mit den normalen Regeln.
@@ -228,7 +231,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
         GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle, Garn und Kuhmilch · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
             $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, leere Tränke im Stallhinweis, Wasser bei Sommerhitze und Regen in Fenster und Hofübersicht wie im Stallhinweis, Morgenrunde und Flächengießen lassen das Tränkenwasser, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
-            $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
+            $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Schmutz warnt wie in der Hofübersicht, Misthaufen erst leer · Abgabe mit Rückfrage · Pflegezeile auch in zwei Zeilen mit Abstand zum Titel · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.
     }  // ↳ Ende von PastureChecks
 }  // ↳ Ende von Main
