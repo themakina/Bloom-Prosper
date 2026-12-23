@@ -512,6 +512,8 @@ neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.LensChecks().Pose(float,float)	1
 neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.LensChecks().Send(InputEvent)	27	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.LensChecks().Travel(int)	33	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.EgoChecks()	193	–	BP-100	Fachvergleich offen
+neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.EgoChecks().Wheel()	212	–	BP-100	Fachvergleich offen
+neu	–	–	native/Tal/CameraChecks.cs	Tal.Main.EgoChecks().Trigger(float)	253	–	BP-100	Fachvergleich offen
 geändert	native/Tal/CameraRig.cs	Tal.WorldView.Focus(Vector3,float)	native/Tal/CameraRig.cs	Tal.WorldView.Focus(Vector3,float)	15	–	BP-100 BP-018 BP-021	Fachvergleich offen
 geändert	native/Tal/CameraRig.cs	Tal.WorldView.FrameBed(Site)	native/Tal/CameraRig.cs	Tal.WorldView.FrameBed(Site)	28	–	BP-100 BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/Tal/CameraRig.cs	Tal.WorldView.UpdateBedFocus(Site)	41	–	BP-100 BP-018 BP-021	Fachvergleich offen
@@ -1080,10 +1082,10 @@ neu	–	–	native/Tal/EgoLook.cs	Tal.Main.ToggleEgo()	17	–	BP-100 BP-105 BP-1
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoLookWanted	25	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.UpdateEgoLook()	30	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLook.cs	Tal.Main.EgoLookInput(InputEvent)	41	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCrosshair()	59	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.CrosshairShown	69	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.ShowsField(string)	72	–	BP-100 BP-105 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCameraPanel()	75	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCrosshair()	60	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.CrosshairShown	70	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.ShowsField(string)	73	–	BP-100 BP-105 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoLook.cs	Tal.Hud.EgoCameraPanel()	76	–	BP-100 BP-105 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoLookChecks.cs	Tal.Main.EgoLookChecks()	10	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/EgoLookChecks.cs	Tal.Main.EgoLookChecks().Look(Vector2)	19	–	BP-100	Fachvergleich offen
 neu	–	–	native/Tal/EgoLookChecks.cs	Tal.Main.EgoLookChecks().Hold(Key,bool)	20	–	BP-100	Fachvergleich offen
@@ -1099,8 +1101,8 @@ neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadTrigger(JoyAxis)	55	–	BP-100 BP-1
 neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadDevices()	62	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadMove(Vector2)	70	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadLook(float)	79	–	BP-100 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadZoom(float)	89	–	BP-100 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/EgoPad.cs	Tal.Main.EgoPadButton(InputEvent)	102	–	BP-100 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/EgoPad.cs	Tal.Main.PadZoom(float)	90	–	BP-100 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/EgoPad.cs	Tal.Main.EgoPadButton(InputEvent)	103	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks()	11	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Stick(JoyAxis,float)	18	–	BP-100 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/EgoPadChecks.cs	Tal.Main.EgoPadChecks().Rest()	19	–	BP-100 BP-105	Fachvergleich offen
@@ -1137,12 +1139,14 @@ neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoGoal.set	12	–	BP-100 BP-024
 neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.ToggleEgo()	21	–	BP-100 BP-024 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EnterEgo()	23	–	BP-100 BP-024 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.LeaveEgo()	33	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoTurn(float,float)	45	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWalk(Vector2,float)	53	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoDirect(Agent,Cell)	90	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWays(Vector2,Vector3)	98	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoCamera(Valley,float,bool)	108	–	BP-100 BP-024 BP-134	Fachvergleich offen
-neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.FollowPath(Valley,Agent,Vector3,float,bool)	131	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.ZoomNote	46	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.ZoomRefused()	48	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoTurn(float,float)	55	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWalk(Vector2,float)	63	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoDirect(Agent,Cell)	100	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoWays(Vector2,Vector3)	108	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.EgoCamera(Valley,float,bool)	118	–	BP-100 BP-024 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/EgoView.cs	Tal.WorldView.FollowPath(Valley,Agent,Vector3,float,bool)	141	–	BP-100 BP-024 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.ShopMarketReturn(byte [  ])	10	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.ShopMarketReturn(byte [  ]).Apples()	14	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.ShopMarketReturn(byte [  ]).Back(int,byte [  ])	22	–	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Fachvergleich offen
@@ -1833,34 +1837,36 @@ neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Hud.ContextKey	6	–	BP-136 BP-137	
 neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Hud.ContextTip	7	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Hud.JourneyAt(string)	8	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Hud.WaterBookOpen	9	–	BP-136 BP-137	Fachvergleich offen
-geändert	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditLive(HashSet < string >)	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditLive(HashSet < string >)	107	–	BP-136 BP-137	Fachvergleich offen
-geändert	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	137	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.ViewState()	125	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Window(string)	146	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Write(string,string)	218	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Ready(Action)	241	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Zones()	242	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().SeedPlan()	248	–	BP-136 BP-137	Fachvergleich offen
+geändert	native/Tal/GuidanceChecks.cs	Tal.Main.GuidanceChecks()	native/Tal/GuidanceChecks.cs	Tal.Main.GuidanceChecks()	38	–	BP-136 BP-137	Fachvergleich offen
+geändert	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditLive(HashSet < string >)	native/Tal/GuidanceChecks.cs	Tal.Hud.AuditLive(HashSet < string >)	126	–	BP-136 BP-137	Fachvergleich offen
+geändert	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp()	156	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.ViewState()	144	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Window(string)	165	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Write(string,string)	237	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Ready(Action)	260	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().Zones()	261	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/GuidanceChecks.cs	Tal.Main.FullHelp().SeedPlan()	267	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.GuideTerrace	14	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.ContextTopic()	native/Tal/GuideSheet.cs	Tal.Hud.ContextTopic()	18	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.ResetGuide()	native/Tal/GuideSheet.cs	Tal.Hud.ResetGuide()	51	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.Explain(string,int,string)	native/Tal/GuideSheet.cs	Tal.Hud.Explain(string,int,string)	56	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.GoToTopic(string)	native/Tal/GuideSheet.cs	Tal.Hud.GoToTopic(string)	86	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideInput(InputEvent)	native/Tal/GuideSheet.cs	Tal.Hud.GuideInput(InputEvent)	93	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.Advice()	native/Tal/GuideSheet.cs	Tal.Hud.Advice()	157	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.ShortContext(string)	native/Tal/GuideSheet.cs	Tal.Hud.ShortContext(string)	180	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	208	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.Dressing(string)	179	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.HereStep(string)	201	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon().Strip(float,float,string,Action,string,int)	217	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	290	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.SideRibbon(GuidanceOptions)	236	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	391	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	446	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	474	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	482	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.ToolHelp(string)	314	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.HelpRows(string)	390	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.LessonTick()	native/Tal/GuideSheet.cs	Tal.Hud.LessonTick()	136	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.Advice()	native/Tal/GuideSheet.cs	Tal.Hud.Advice()	162	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.ShortContext(string)	native/Tal/GuideSheet.cs	Tal.Hud.ShortContext(string)	185	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon()	213	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.Dressing(string)	184	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.HereStep(string)	206	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	native/Tal/GuideSheet.cs	Tal.Hud.GuideSheet()	295	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.GuideRibbon().Strip(float,float,string,Action,string,int)	222	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideArticle(Opportunity,GuidanceOptions)	396	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.SideRibbon(GuidanceOptions)	241	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	451	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	479	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	487	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.ToolHelp(string)	319	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/GuideSheet.cs	Tal.Hud.HelpRows(string)	395	–	BP-136 BP-094 BP-081 BP-084 BP-068 BP-043 BP-044 BP-021 BP-014 BP-018	Fachvergleich offen
 geändert	native/Tal/HallChecks.cs	Tal.Main.PressObject(Cell,float)	native/Tal/HallChecks.cs	Tal.Main.PressObject(Cell,float)	37	–	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/HallChecks.cs	Tal.Hud.TownBoardFits()	8	–	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/HallChecks.cs	Tal.Hud.DisableNameProbe()	11	–	BP-065 BP-062 BP-136 BP-058 BP-081 BP-111	Fachvergleich offen

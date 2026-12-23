@@ -2298,6 +2298,11 @@ PROBE_TYPES.update(Saatflaechenspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene 
 LOG.update(Saatflaechenspiel="Sammlung28-Linux")  # ↳ Bindet die Probe an den Sammellauf 28 mit Paket 13.
 EVIDENCE.update(Saatflaechenspiel="Teilfläche im Saatplan eines geteilten Beets in Grundgröße, vergrößert und links angedockt genau auf dem Beet, Regel „Weltmarke im Fenster“ ohne Befund, links angedockt Hinweisband und Navigation ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt den Nachweis.
 
+# Bedienung, Paket 25: Mausrad, Zoomtasten und Trigger nennen in der Ego-Ansicht einmal je Besuch den Weg zur Hofansicht
+# (BP-100.03). Die Egoprobe prüft das, die Belegart steht darum auf diesem Lauf.
+LOG.update(Egospiel="Bedienung-Ego-Zoom-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
+EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
