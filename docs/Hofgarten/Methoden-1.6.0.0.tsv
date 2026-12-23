@@ -9536,11 +9536,11 @@ neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Reload(Valley)	16	–	BP-087	
 neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Done(Valley)	17	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Run()	21	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Catalogue()	34	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Weights()	69	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Morning(Valley,string,string,int,int,int,string)	85	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Contracts()	101	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Ignored(Valley,int)	132	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Request()	153	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Weights()	70	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Morning(Valley,string,string,int,int,int,string)	86	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Contracts()	102	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Ignored(Valley,int)	133	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Request()	154	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Check(bool,string)	8	–	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Do(Result)	11	–	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Wait(Valley)	12	–	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Fachvergleich offen
@@ -10144,10 +10144,10 @@ neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Check(bool,string)	8	
 neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Ok(Result)	11	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Reload(Valley)	12	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Run()	14	–	BP-065 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Catalogue()	25	–	BP-065 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Weights()	53	–	BP-065 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Harvest()	76	–	BP-065 BP-067	Fachvergleich offen
-neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Calendar()	94	–	BP-065 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Catalogue()	29	–	BP-065 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Weights()	66	–	BP-065 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Harvest()	92	–	BP-065 BP-067	Fachvergleich offen
+neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Calendar()	110	–	BP-065 BP-067	Fachvergleich offen
 geändert	native/TalTests/OrchardTests.cs	OrchardTests.Run()	native/TalTests/OrchardTests.cs	OrchardTests.Run()	78	–	BP-034	Fachvergleich offen
 neu	–	–	native/TalTests/OrchardTests.cs	OrchardTests.RootWater(Valley)	11	–	BP-034	Fachvergleich offen
 neu	–	–	native/TalTests/OrchardTests.cs	OrchardTests.FineTree()	31	–	BP-034	Fachvergleich offen

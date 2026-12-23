@@ -2361,12 +2361,20 @@
       "supplement": [
         "Wetterlage-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "0b2b5d59cfeab251258864dfe5f186082ec4b3c82d3de7b09a6f5f747ddec1e0",
+      "results": "d36b9b52e9cecc45644b01a55bdc4aec8462dfb99dbd5673b576324b07507518",
+      "supplement": [
+        "Lieferecho-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "0b2b5d59cfeab251258864dfe5f186082ec4b3c82d3de7b09a6f5f747ddec1e0",
-  "results": "d36b9b52e9cecc45644b01a55bdc4aec8462dfb99dbd5673b576324b07507518",
+  "code": "c41c9476d2cda660e4a51881e8bbf27ddbb95f6360618d5286e8baa8fafd5ff2",
+  "results": "e6a701083575de318621c85aaf9580713410ddfd136073bb560706cd1907827e",
   "supplement": [
-    "Lieferecho-Linux.txt"
+    "Anlassvielfalt-Linux.txt"
   ]
 }
