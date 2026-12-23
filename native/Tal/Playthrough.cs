@@ -205,6 +205,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-landkarte")){foreach(var frame in LandMapChecks())yield return frame;foreach(var frame in RelicMapChecks())yield return frame;yield break;}  // ↳ Prüft nur die Landkarte mit Nebel und Erkunden (BP-012.01) und die Fundstellen (BP-012.02).
         if(OS.GetCmdlineUserArgs().Contains("--tal-doerfer")){foreach(var frame in TownMapChecks())yield return frame;foreach(var frame in TownWishChecks())yield return frame;yield break;}  // ↳ Prüft nur Nachbardörfer, Kleinstadt, Handelsgang und Wunsch der Woche (BP-012.03, BP-012.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wuensche")){foreach(var frame in TownWishChecks())yield return frame;yield break;}  // ↳ Prüft nur den Wunsch der Woche in Karte und Dorfansicht (BP-012.04).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-aussenflaechen")){foreach(var frame in OutfieldMapChecks())yield return frame;yield break;}  // ↳ Prüft nur Kauf, Weg, Gang und Pacht der Außenflächen auf der Landkarte (BP-012.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -459,6 +460,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in RelicMapChecks())yield return frame;  // ↳ Prüft die Fundstellen auf der Landkarte (BP-012.02).
         foreach(var frame in TownMapChecks())yield return frame;  // ↳ Prüft Nachbardörfer, Kleinstadt und Handelsgang auf der Landkarte (BP-012.03).
         foreach(var frame in TownWishChecks())yield return frame;  // ↳ Prüft den Wunsch der Woche in Karte und Dorfansicht (BP-012.04).
+        foreach(var frame in OutfieldMapChecks())yield return frame;  // ↳ Prüft Kauf, Weg, Gang und Pacht der Außenflächen auf der Landkarte (BP-012.05).
         foreach(var frame in HouseChecks())yield return frame;  // ↳ Prüft den Hausbau nach der Landkarte (BP-021.25 bis 021.27).
         foreach(var frame in FurnishChecks())yield return frame;  // ↳ Prüft danach das Einrichten des Eigenheims (BP-021.28, BP-021.36).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()

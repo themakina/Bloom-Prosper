@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Außenflächen kaufen und nutzen
+
+[Spielcode 9332a4be084e](https://github.com/themakina/Bloom-Prosper/commit/9332a4be084eafe551818d0db6fa4837cc79fa71a4d6ec8ab9d86b0c8cedf102) · [Prüfstand 457c2b747001](https://github.com/themakina/Bloom-Prosper/commit/457c2b747001f896cc74248fcca46140bde729e44a0ae4c1517aa12ab2ae85c7) · [Vollständiger Prüflauf unter Linux](Tests31/Aussenflaechen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Aussenflaechen-Linux.txt 'Außenflächen kaufen (BP-012.05): Heuwiese, Streuobstwiese, Waldstück und Fischweiher zum Selbstbewirtschaften, Acker und Schafweide in Pacht, fest je Startwert in erkundeten Gebieten, Kauf mit steigendem Preis bis acht Flächen, Weg herrichten, Gang mit Ertrag nach Jahreszeit, auf dem Stand nach Sammellandung 28, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-012.05 aus [PR 310](https://github.com/themakina/Bloom-Prosper/pull/310) auf dem Stand nach der [Sammellandung 28 mit Wiesenblumen, Laubgrün, Sperlingen und Fensteroptik 11 bis 13](#sammellandung-28-mit-wiesenblumen-laubgrün-sperlingen-und-fensteroptik-11-bis-13). Er hat 1452 OK-Zeilen, 3 mehr als der Kern-, Client- und Hilfelauf der Sammellandung 28 mit 1449. Neu sind `OK AUSSENFLÄCHEN`, `OK AUSSENFLÄCHEN IM PREISSCHUTZ` und `OK AUSSENFLÄCHEN IM SPIEL`. Die übrigen Proben bleiben grün, sonst weichen nur Messzeiten und Zählungen ab.
+
+Neu in BP-012.05: Ab dem zweiten Ring um den Hof steht in gut jedem dritten Gebiet ohne Ort, Fundstelle und Nachbarort Land zum Verkauf. Heuwiese, Streuobstwiese, Waldstück und Fischweiher bewirtschaftet die Hofperson selbst, Schafweide und Acker sind verpachtet und bringen Pacht ohne Gang. Nutzung, Lage, Größe, Verkäufer, Pächter und Grundpreis folgen fest aus Startwert und Gebiet, der Spielstand hält nur gekaufte Flächen fest. **Zur Fläche** zeigt Lage, Ertrag und Preis, **Kaufen** bucht die Fläche als Grundstück, das nicht zur Hoffläche zählt, **Hingehen** holt den Ertrag der Jahreszeit und **Weg herrichten** kürzt den Gang. Bis zu acht Flächen je Hof, jede weitere ein Viertel teurer.
+
+- **Flächen und Preise.** `OK AUSSENFLÄCHEN` prüft 6 Nutzungen, 12 Lagen und 14 Verkäufer. In fünf Gegenden liegen 4530 Flächen nur in freien Gebieten, 97 davon bis sechs Gebiete weit. Gekauft wird erst nach dem Erkunden, die erste Fläche für 253,00 €, die zweite ein Viertel teurer, mehr als acht gehen nicht.
+- **Weg, Ertrag und Pacht.** Der Weg für 30,00 € kürzt den Gang von 186 auf 154 Minuten. Im späten Frühling bringt die Heuwiese 264 kg Heu, ohne Heuboden für 47,52 € an den Nachbarhof, mit Offenstall 120 kg auf den Heuboden. Die Streuobstwiese gibt 14 Früchte von 4 Bäumen, der Acker 43,32 € Pacht am ersten Herbstmorgen, der Weiher 2 Fische mit der Angel und 17 beim Abfischen, im Winter ist er zu. 36 Aufträge unterwegs werden abgewiesen, 12 falsche Speicherteile abgelehnt.
+- **Preisschutz.** `OK AUSSENFLÄCHEN IM PREISSCHUTZ` prüft sieben Vorschauen ohne Wirkung, Kauf, Gänge und Pachtmorgen auf geladenen Kopien, drei Käufe und einen Weg für genau den angezeigten Preis, keinen davon zweimal, 264 kg Heu ohne Heuboden für genau 47,52 € und nie als Ware, Obst ohne Geld, 32,66 € Pacht einmal am ersten Herbstmorgen und keinen zweiten Gang am selben Tag.
+- **Bedienung.** `OK AUSSENFLÄCHEN IM SPIEL` misst die Texte von 27236 Flächen aus 30 Gegenden in Ansicht und Zeiger. Die Heuwiese an der Langenweide zeigt sich erst nach einem echten Gang mit Fähnchen, Lage am Zeiger und **Zur Fläche**. Sie kostet 253,00 €, der Weg für 30,00 € kürzt den Gang von 186 auf 154 Minuten. Der Gang über **Hingehen** mit Schild am Ausgang und Speichern unterwegs bringt 264 kg Heu für genau 47,52 €. Der Acker ist an Bauer Alois Gschwendtner verpachtet, kostet 204,13 € und braucht keinen Gang. Die Hofsuche führt hin, 157 Bedienflächen bleiben ohne Überlagerung.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 31 mit Zustandszeichen auf schmalen Schaltflächen, Schiefer mit Flechten und Zoomhinweis in der Ego-Ansicht
 
 [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534) · [Prüfstand 869c99a59ffb](https://github.com/themakina/Bloom-Prosper/commit/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung31-Linux.txt)

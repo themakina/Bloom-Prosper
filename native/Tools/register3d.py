@@ -2375,6 +2375,20 @@ LOG.update(Schalterspiel="Sammlung31-Linux", Landkartespiel="Sammlung31-Linux") 
 LOG.update(Egospiel="Sammlung31-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
 EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# BP-012.05: Außenflächen weit draußen kaufen und nutzen. Heuwiese, Streuobstwiese, Waldstück und Fischweiher zum
+# Selbstbewirtschaften, Schafweide und Acker in Pacht, fest je Startwert in erkundeten Gebieten, Kauf über den gemeinsamen
+# Buchungsweg, Weg herrichten, Gang mit Ertrag nach Jahreszeit und Pacht am ersten Morgen. Das Paket ändert Zeichen, Zeiger,
+# Legende und Auswahl der Landkarte, die Meldung nach dem Erkunden, Seitenleiste und Schild am Hofrand, die Hofsuche und die
+# Hilfe zu Landkarte und Grundstücken. Darum stehen Landkarte, Fundstellen, Dörfer, Umland und Fensterhilfe auf demselben Lauf.
+LOG.update(Aussenflaechekern="Aussenflaechen-Linux", Aussenflaechespiel="Aussenflaechen-Linux",  # ↳ Ein Lauf für die Außenflächen,
+           Landkartekern="Aussenflaechen-Linux", Landkartespiel="Aussenflaechen-Linux", Fundstellenspiel="Aussenflaechen-Linux",  # ↳ für Landkarte und Fundstellen,
+           Nachbardorfspiel="Aussenflaechen-Linux", Dorfwunschspiel="Aussenflaechen-Linux",  # ↳ die Dörfer auf derselben Karte,
+           Umlandkern="Aussenflaechen-Linux", Umlandspiel="Aussenflaechen-Linux",  # ↳ das Umland mit Seitenleiste und Schild am Hofrand
+           Fensterhilfekern="Aussenflaechen-Linux", Fensterhilfespiel="Aussenflaechen-Linux")  # ↳ und die Hilfe.
+PROBE_TYPES.update(Aussenflaechekern="Kern", Aussenflaechespiel="Spiel")  # ↳ Trennt Erzeugung, Kauf, Ertrag, Pacht, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Aussenflaechekern="Sechs Nutzungen, zwölf Lagen und 14 Verkäufer, Flächen fest je Startwert in fünf Gegenden nur in freien Gebieten, Kauf erst nach dem Erkunden als Grundstück ohne Hoffläche, jede weitere ein Viertel teurer bis acht, Weg mit kürzerem Gang, Heu im späten Frühling auf den Heuboden und an den Nachbarhof, Obst je Baum, Weiher mit Angel, Abfischen und Winter, Pacht am ersten Herbstmorgen, Aufträge unterwegs abgewiesen, falsche Speicherteile abgelehnt, im Preisschutz sieben Vorschauen ohne Wirkung, Kauf, Gänge und Pachtmorgen nach Laden gleich im Linux-Kern",  # ↳ Kernprobe und Preisschutz.
+                Aussenflaechespiel="Texte aller Flächen aus 30 Gegenden in Ansicht und Zeiger, Fähnchen erst nach dem Gang mit Lage am Zeiger und „Zur Fläche“, Kauf, Weg und Laden, Hingehen mit Schild am Ausgang und Speichern unterwegs, Heu für genau den angekündigten Erlös, danach bis morgen gesperrt, verpachtete Fläche ohne Gang mit nächster Pacht, Hofsuche und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Bedienprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

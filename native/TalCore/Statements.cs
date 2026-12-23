@@ -154,7 +154,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray();  // ↳ Ergänzt die Argumente von values.Where(p=>p.Value!=0)…
         int parcels=S.Land.Count(p=>p.Owner==0);  // ↳ Mehrere Käufe eines Tages können in einer einzigen Anlagenzeile stehen.
         bool earlierLand=false;  // ↳ Die kostenlose Startparzelle braucht keinen Kaufbeleg.
-        foreach(var asset in Books.Assets)if(asset.Kind=="land"){  // ↳ Nur Grundstücke verändern die Hoffläche, nicht das Anlegen oder Teilen von Beeten.
+        foreach(var asset in Books.Assets)if(asset.Kind=="land"&&asset.Name!=Outfields.Asset){  // ↳ Nur Grundstücke am Hof verändern die Hoffläche, nicht Beete und nicht die Außenflächen weit draußen (BP-012.05).
             if(asset.Day>=first)stableArea=false;else earlierLand=true;  // ↳ Auch bei einer übernommenen Eröffnungsbilanz ist die frühere Nutzungsdauer unbekannt.
         }  // ↳ Ende der Prüfung der Grundstückszugänge.
         int? area=stableArea&&parcels>0&&earlierLand==(parcels>1)?parcels*ParcelArea:null;  // ↳ Erweiterte Höfe brauchen einen früheren Grundstücksnachweis.

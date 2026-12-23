@@ -221,6 +221,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(var parcel in s.Land.Where(p=>p.Owner==0&&p.Key!=default))  // ↳ Verarbeitet jedes parcel aus s.Land.Where(p=>p.Owner==0&&p.Key!=default…
                 if(first.Find(p=>p.Key==parcel.Key) is {Owner:-1} offer)AddAsset(book,f.Day,year,"land","Grundstück",offer.Price,0);  // ↳ Ruft AddAsset auf, falls first.Find(p=>p.Key==parcel.Key) is…
         }  // ↳ Ende von Bedingung s.Land.Any(p=>p.Owner==0&&p.Key!…
+        if(s.Outfields is {} owned)foreach(var (key,plot) in owned.Plots.OrderBy(p=>p.Value.Order)){  // ↳ Außenflächen mit ihrem gezahlten Preis (BP-012.05).
+            AddAsset(book,f.Day,year,"land",Outfields.Asset,plot.Price,0);  // ↳ Grundstück, das nicht zur Hoffläche zählt.
+            if(plot.Path>0&&Tract.Parse(key) is {} at)AddAsset(book,f.Day,year,"wege","",Outfields.PathPrice(at),0);  // ↳ Der hergerichtete Weg wie die Wege am Hof.
+        }  // ↳ Ende der Außenflächen
         book.Opening+=book.Assets.Sum(a=>a.Worth(book.Closed))-(f.Log.Gain-f.Log.Cost);  // ↳ Ergänzt book.Opening um book.Assets.Sum(a=>a.Worth…
         return book;  // ↳ Liefert book
     }  // ↳ Ende von AdoptBooks
@@ -446,6 +450,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     item is "aerator" or "deicer" or "trog"?paySite:0);  // ↳ Teichgeräte gehören zum Teich, die Weidetränke zu ihrem Offenstall, beide gehen beim Abbau mit ab.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Grundstücke":Capitalise(account,"land","Grundstück",cost);break;  // ↳ Behandelt den Wert "Grundstücke"
+            case Outfields.Account:  // ↳ Außenflächen weit draußen (BP-012.05): die Fläche als Grundstück ohne Abschreibung, der Weg wie die Wege am Hof.
+                if(item=="weg")Capitalise(account,"wege","",cost);else Capitalise(account,"land",Outfields.Asset,cost);  // ↳ Name „Außenfläche“ hält sie aus der Hoffläche heraus.
+                break;  // ↳ Andere Zahlungen auf dieses Konto gibt es nicht.
             case "Baumschule":  // ↳ Behandelt den Wert "Baumschule"
                 Capitalise(account,"baum",paySite!=0?FruitName(Library.Varieties.ContainsKey(item)?item:null):AssetClass("baum"),cost,paySite);  // ↳ Ruft Capitalise auf
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
