@@ -186,6 +186,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowLandMap:OpenLandMap();break;  // ↳ Landkarte mit dem vorgeschlagenen Gebiet am Nebelrand wie aus dem Kartenmenü (BP-012.01).
             case Destination.ShowHouseBuild:App.Open(Main.HouseTool);break;  // ↳ Hausbau wie über „Eigenheim“ am Landhaus, ein offener Entwurf bleibt (BP-021.25).
             case Destination.ShowProject:OpenProject();break;  // ↳ Fenster „Dorfprojekt“ wie aus Hofpost, Talbote und Dorfkalender (BP-088.05).
+            case Destination.ShowFest:OpenFest();break;  // ↳ Fenster „Beim Fest mitmachen“ wie aus dem Dorfkalender (BP-088.06).
             case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
             case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
             case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers
@@ -243,6 +244,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.Staff:OpenStaff();break;  // ↳ Behandelt den Wert Destination.Staff
             case Destination.Finance:OpenFinance();break;  // ↳ Behandelt den Wert Destination.Finance
             case Destination.ShowTaxes:OpenReview(3);OpenTaxes();break;  // ↳ Seite Steuern der Hofkasse wie aus der Hofsuche, eine offene Erklärung zuerst (BP-071.10).
+            case Destination.ShowCover:OpenCover();break;  // ↳ Seite Versicherung der Hofkasse wie aus der Hofsuche, zuerst die Police (BP-136.01).
+            case Destination.ShowTakeover:OpenReview(3);OpenTakeover();break;  // ↳ Hofübergabe mit leerer Eingabe wie über ihren Knopf im Kassenstand (BP-136.01).
             case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
             case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
                 if(App.Tool=="build"&&App.Plan==choice.Plan)break;  // ↳ Derselbe Bauentwurf behält Drehung, Breite und Lage, der Sprung schließt nur die Hilfe (BP-136.03).

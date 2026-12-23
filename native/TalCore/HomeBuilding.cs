@@ -61,6 +61,7 @@ public sealed partial class Valley  // ↳ Hausbau im Kern.
         if(old!=null&&plan.WallKeys.Count==0)return Closed("Zum Abreißen das Haus anklicken und Abbauen wählen.");  // ↳ Der Abriss des ganzen Hauses läuft über das Hausfenster.
         if(plan.Problem!="")return Closed(plan.Problem);  // ↳ Offene Umrisse und Räume ohne Tür bleiben Entwurf.
         if(Busy)return Closed("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Wie bei jedem Bauauftrag.
+        if(DwellingBlock(plan) is {} dwelling)return Closed(dwelling);  // ↳ Wer im Eigenheim wohnt, behält ein erreichbares Bett (BP-021.41).
         var site=new Site(old?.Id??F.Next,HouseKind,plan.Anchor,0,0){House=plan};  // ↳ Das künftige Haus mit bisheriger oder neuer Nummer.
         var check=SurveyHouse(site);if(!check.Ok)return Closed(check.Message);  // ↳ Lage, Land, Gelände und Zugang.
         if(F.Money<bill.Net)return Closed($"Es fehlen {Euro.Show(bill.Net-F.Money)}.");  // ↳ Nennt den fehlenden Betrag, der Rückkauf verkaufter Möbel zählt mit.
@@ -93,6 +94,7 @@ public sealed partial class Valley  // ↳ Hausbau im Kern.
     // Die Anlagenkarten von Haus und Einrichtung gehen beim nächsten Tagesabschluss ab, weil das Haus nicht mehr steht.
     public static decimal HomeResale(Site? home)=>home?.House?.AllItems.Sum(i=>FurnitureCatalog.Resale(i.Kind))??0;  // ↳ Rückkauf beim Abbau, 0 ohne Möbel.
     string? HomeBlock(Site home){  // ↳ Sperrgrund für den Abbau des Eigenheims oder null.
+        if(DwellingBlock(null) is {} dwelling)return dwelling;  // ↳ Erst ins Landhaus ziehen, dann abbauen (BP-021.41).
         decimal resale=HomeResale(home);  // ↳ Was der Abbau für die Möbel bringt.
         return resale>0&&(!Euro.Valid(F.Money+resale)||!Euro.Valid(F.Log.Gain+resale))?"Die Kasse ist voll.":null;  // ↳ Wie beim Bauteilverkauf.
     }  // ↳ Ende von HomeBlock

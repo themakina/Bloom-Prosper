@@ -103,7 +103,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
         faces.Clear();clipped.Clear();arrowless.Clear();linkLeads.Clear();briefs.Clear();inked.Clear();cutInk.Clear();tinyInk.Clear();overlayInk=int.MaxValue;paneInk=0;paneFloor=-1;ToastShown=false;  // ↳ Leert Flächen, gekürzte Texte und Zeilen, Zeilen in Kleinstschrift, Verweise ohne Pfeil, Pfeile der Verweise, Kurzangaben und beschriftete Flächen, Zeigerschicht und Seitenfenster beginnen neu.
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
-        townSigns.Clear();  // ↳ Markisen der Nachbardörfer auf dem Fensterpapier beginnen neu.
+        townSigns.Clear();plotSigns.Clear();  // ↳ Markisen der Nachbardörfer und Fähnchen der Außenflächen auf dem Fensterpapier beginnen neu.
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
         if(last.Count>0)last.Clear();  // ↳ Leert last, falls last.Count>0
@@ -520,8 +520,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");  // ↳ Initialisiert PenMarks mit System.Buffers.SearchValues.Create…
     static string PenKey(char c)=>c switch{'→'=>"arrow",'←'=>"arrowleft",'↑'=>"up",'↓'=>"down",'↗'=>"open",'✓'=>"check",'★'=>"star",'●'=>"dot",_=>"shift"};  // ↳ PenKey liefert den passenden Fall für c
-    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Schreibt eine Zeile von T in der gewählten Textgröße.
-        int want=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));  // ↳ Größe in der gewählten Textgröße.
+    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align,bool exact=false){  // ↳ Schreibt eine Zeile von T in der gewählten Textgröße.
+        int want=exact?size:Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));  // ↳ Größe in der gewählten Textgröße. Mit exact kommt sie schon so aus Flow, alle Zeilen eines Absatzes gleich.
         bool cut=WriteSized(font,text,x,y,w,want,TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);  // ↳ Verkleinert bis 13 Punkte und kürzt erst danach mit „…“.
         if(cut)cutInk.Add((inked.Count-1,text));  // ↳ WriteSized hat die Zeile eben als letzte in inked gemerkt. Die Regel „Zeile gekürzt“ nennt sie mit vollem Text (BP-105.05).
         else if(written==13&&want>=16&&StylePrefs.Text==100)tinyInk.Add((inked.Count-1,text));  // ↳ Bei Textgröße 100 ab 16 Punkten gewünscht und bis auf 13 verkleinert: Die Regel „Kleinstschrift“ nennt die Zeile (BP-105.06).
@@ -570,19 +570,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         inked.Add(ScreenRect(new Rect2(left,y-size*.5f,width,size*1.1f)));  // ↳ Höhe von Ober- bis Unterlänge um die Mittellinie y.
         written=size;  // ↳ Für die Regel „Kleinstschrift“ in Write.
     }  // ↳ Ende von Inked
-    void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Definiert die Aktion WriteMarked
-        float Measure(int s){  // ↳ Definiert die lokale Funktion Measure
-            float total=0;int from=0;  // ↳ Initialisiert total mit 0
-            for(int i=0;i<=text.Length;i++){  // ↳ Wiederholt den Schritt, solange i<=text.Length
-                if(i<text.Length&&!PenMarks.Contains(text[i]))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls i<text.Length&&!PenMarks.Contains(text[i…
-                if(i>from)total+=font.GetStringSize(text[from..i],fontSize:s).X;  // ↳ Ergänzt total um font.GetStringSize(text[from.…, falls i>from
-                if(i<text.Length)total+=s*.94f;  // ↳ Ergänzt total um s*.94f, falls i<text.Length
-                from=i+1;  // ↳ Setzt from auf i+1
-            }  // ↳ Ende von Zählschleife
-            return total;  // ↳ Liefert total
-        }  // ↳ Ende von Measure
-        float width=Measure(size);  // ↳ Initialisiert width mit Measure(size)
-        while(size>13&&width>w){size--;width=Measure(size);}  // ↳ Wiederholt den Block, solange size>13&&width>w
+    // Breite einer Zeile, wie WriteSized sie zeichnet. Ein Federzeichen nimmt 0,94 der Schriftgröße ein. Flow prüft damit, ob ein
+    // Absatz in einem Grad passt, so verkleinert das Zeichnen danach keine seiner Zeilen mehr für sich (BP-105.06).
+    float DrawnWidth(Font font,string text,int size){  // ↳ Für WriteMarked und Flow.
+        if(text.AsSpan().IndexOfAny(PenMarks)<0)return font.GetStringSize(text,fontSize:size).X;  // ↳ Ohne Federzeichen misst die Schrift allein.
+        float total=0;int from=0;  // ↳ Summe der Teilstücke und Anfang des laufenden Stücks.
+        for(int i=0;i<=text.Length;i++){  // ↳ Läuft bis hinter das letzte Zeichen, so zählt auch das Schlussstück.
+            if(i<text.Length&&!PenMarks.Contains(text[i]))continue;  // ↳ Gewöhnliche Zeichen gehören zum laufenden Stück.
+            if(i>from)total+=font.GetStringSize(text[from..i],fontSize:size).X;  // ↳ Das Stück vor dem Federzeichen in der Schrift.
+            if(i<text.Length)total+=size*.94f;  // ↳ Das Federzeichen selbst.
+            from=i+1;  // ↳ Das nächste Stück beginnt dahinter.
+        }  // ↳ Ende der Zeichen
+        return total;  // ↳ Breite der ganzen Zeile.
+    }  // ↳ Ende von DrawnWidth
+    void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Zeichnet eine Zeile mit Federzeichen.
+        float width=DrawnWidth(font,text,size);  // ↳ Breite in der gewünschten Größe.
+        while(size>13&&width>w){size--;width=DrawnWidth(font,text,size);}  // ↳ Verkleinert bis 13 Punkte, solange die Zeile zu breit ist.
         float px=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Initialisiert px mit den größeren Wert aus (x,align==HorizontalAlignment.Center?x+…
         Inked(x,y,w,size,Math.Min(width,w),align);  // ↳ Merkt die beschriftete Fläche wie bei Texten ohne Federzeichen.
         int start=0;  // ↳ Initialisiert start mit 0

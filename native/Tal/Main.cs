@@ -745,7 +745,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Panel=="profiles"&&Ui.CloseStatement())return;  // ↳ Zuerst zur Platzwahl zurückkehren.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
-            if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()))return;  // ↳ Esc bricht im Hausbau zuerst den laufenden Zug ab, legt beim Einrichten das Stück ab oder hebt die Wahl auf, dann schließt es das Fenster.
+            if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()||CancelLiving()))return;  // ↳ Esc bricht im Hausbau zuerst den laufenden Zug ab, legt beim Einrichten das Stück ab oder hebt die Wahl von Stück oder Raum auf, dann schließt es das Fenster.
             if(MustChoose||CancelDrawing())return;  // ↳ Alle weiteren Entwürfe behalten die bisherige Rücknahme.
             if(Panel!=""||Tool!="look")Open("");else Open("options");  // ↳ Ruft Open mit "" auf, falls Panel!=""||Tool!="look"
             return;  // ↳ Beendet den Aufruf
@@ -757,7 +757,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Tool==HouseTool&&HouseFurnish&&k.Keycode==Key.Delete){if(FurnishHand==null)StowFurnish();return;}  // ↳ Entf lagert das gewählte Stück kostenlos ein, nicht während eines Umsetzens (BP-021.37).
         if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
         if(Tool==HouseTool&&(k.CtrlPressed&&k.Keycode is Key.Z or Key.Y||k.Keycode==Key.Enter)){  // ↳ Hausbau: Strg + Z, Strg + Y und Enter wirken auf den Entwurf.
-            if(!pressWorld){if(k.Keycode==Key.Enter)ConfirmHouse();else if(k.Keycode==Key.Z)UndoHouse();else RedoHouse();}  // ↳ Nicht mitten im Zug.
+            if(!pressWorld&&!HouseLiving){if(k.Keycode==Key.Enter)ConfirmHouse();else if(k.Keycode==Key.Z)UndoHouse();else RedoHouse();}  // ↳ Nicht mitten im Zug und nicht im Reiter „Wohnen“, der den Entwurf nicht zeigt.
             return;  // ↳ Keine andere Rücknahme.
         }  // ↳ Ende des Hausbaus.
         if((Nodes||Brush)&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}  // ↳ Führt den Zweig aus, wenn (Nodes||Brush)&&k.CtrlPressed&&k.Keycode…
@@ -838,7 +838,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
             else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
                 if(GardenMove!=null){BackToPiece();return;}  // ↳ Rechtsklick verwirft nur den noch offenen Standort.
-                if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()))return;  // ↳ Im Hausbau bricht der Rechtsklick zuerst den laufenden Zug ab oder legt das Stück ab.
+                if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()||CancelLiving()))return;  // ↳ Im Hausbau bricht der Rechtsklick zuerst den laufenden Zug ab, legt das Stück ab oder hebt die Raumwahl auf.
                 if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
                 if(Panel=="retreat"){Ui.CancelSeats();return;}  // ↳ Rechtsklick verwirft den Vorschlag ohne Gespräch oder Weltauftrag.
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.

@@ -2555,6 +2555,67 @@ EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 215 Fas
                 Dorfgeschichtenspiel="Alle 522 Titel, Bitten und Ankündigungen in einer Zeile, alle 215 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
                 "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
 
+# BP-021.41, BP-021.29 und BP-021.38: Wohnen im Eigenheim als Stufe 4 des Hausbaus. Umzug ins Eigenheim, Schlaf am Bett,
+# Kochen, Trinken und Pausen an den Möbeln, Raumnutzung aus der erreichbaren Einrichtung und Raumwirkung auf die Erholung.
+LOG.update(Wohnkern="Sammlung35-Linux", Wohnspiel="Sammlung35-Linux")  # ↳ Kern- und Spielprobe des Wohnens aus einem Lauf.
+PROBE_TYPES.update(Wohnkern="Kern", Wohnspiel="Spiel")  # ↳ Trennt Regeln, Buchung, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Wohnkern="Raumnutzung aus der erreichbaren Einrichtung in vier Räumen mit Wanne vor Dusche, fehlender Kühlschrank, Arbeitsfläche, Herd, Spüle, Stuhl, Bücherregal, Dusche und Wanne je mit Grund und Anschluss, Trinken am Waschbecken und Lesen ohne Spüle, zur Wand gedrehter Sessel nicht erreichbar, Raumnamen mit Nummer für gleiche und leere Räume, Raumwirkung in sechs Stufen von trist mit −12 % bis prächtig mit +18 % aus Größe, Licht, Belägen und Wohnschmuck samt Tipps, Umzug erst mit Bett, Schlaf am Bett mit +8 % statt vor dem Landhaus, Laden im Schlaf, Morgen am Bett, Kochen für 3,00 € über Verpflegung mit Essen am Tisch, Trinken an der Spüle ohne Brunnenwasser, Lesen, Duschen, Baden und Wäsche, Weltmenü am Eigenheim, Umbau ohne Bett und Abbau gesperrt, vier verdorbene Spielstände abgelehnt und Preisschutz auf drei Höfen ohne Gewinn im Linux-Kern",
+                Wohnspiel="Hofsuche „Wohnen“ ohne Haus, Rohbau mit Grund je Handgriff und gesperrtem Umzug, Reiter „Wohnen“ am Eigenheim auch bei 120 % Schrift, Räume mit Wirkung auf zwei Seiten, Wahl in Liste und Karte, Esc, Hier wohnen mit Doppelbett +8 %, Ruhefenster mit Weg zum Bett und Leitungswasser bei leerem Brunnen, Kochen am Herd, Essen auf dem Stuhl und Lesen im Ohrensessel mit Sitzhöhe vor und nach dem Laden, Dusche ohne sichtbare Figur, Wäsche, F1 und Auszug zurück zu Landhaus und Brunnen im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt beide Nachweise.
+
+# BP-086.05: Meldungen der Nachbarhöfe mit wechselndem Wortlaut. 64 Sätze aus TalCore/Nachbarmeldungen.psv in acht Arten,
+# Partie k eines Betriebs nimmt die Stelle k seiner Folge je Art. Die Proben der Preiswirkung, der Nachbarhöfe am Markt und
+# des Betriebsbuchs erkennen eine Meldung seither an Betrieb und Partie, darum stehen sie mit auf dem Sammellauf 35.
+# Die Ankündigung in den Weltentscheidungen gehört zum Verbund unter Windows und bleibt dort.
+LOG.update(Nachbarmeldungenkern="Sammlung35-Linux", Nachbarmeldungenspiel="Sammlung35-Linux",  # ↳ Neue Arten aus einem Lauf.
+           Nachbarwirkung="Sammlung35-Linux", Konkurrenzkern="Sammlung35-Linux", Betriebskern="Sammlung35-Linux")  # ↳ Proben mit geänderter Erkennung der Meldungen.
+PROBE_TYPES.update(Nachbarmeldungenkern="Kern", Nachbarmeldungenspiel="Spiel")  # ↳ Trennt Tabelle, Folge und Angaben im Kern von der Liste unter Meldungen im Fenster.
+EVIDENCE.update(Nachbarmeldungenkern="64 Sätze in acht Arten mit dem bisherigen Satz an erster Stelle, 15 fehlerhafte Tabellen abgewiesen, fünf Höfe mit Börse über zwei Jahre "
+                "und Bloom World mit beweglichen und festen Preisen, 897 Meldungen mit Betrieb, Menge, Ware, Ort, Preisgrenze und Stückpreisen wie gebucht, jede genau ein Satz "
+                "der Folge ihres Betriebs, keine Wiederholung vor dem Ende der Folge, häufigster Satz im ersten Jahr 17-mal statt 120-mal, gleich nach dem Laden, "
+                "ohne Zufallszug, Buchung und Spielstandsfeld im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Nachbarmeldungenspiel="Alle 64 Sätze mit breitestem Betrieb und breitester Ware unter Meldungen in höchstens so vielen Zeilen wie der bisherige Satz ihrer Art, "
+                "längste Meldung ungekürzt im Fenster „Meldung“, zwei Lieferungen eines Nachbarhofs mit verschiedenen Sätzen im Filter Handel, gleich nach dem Laden, "
+                "Bedienregeln im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
+# BP-105.06 und BP-012.05: Bei großer Schrift stehen alle Zeilen eines Absatzes in einem Grad, Ware und Menge im Bedarf der
+# Dorfansicht bleiben zusammen. Das Fähnchen „Land zu kaufen“ steht auf dem Fensterpapier hell.
+LOG.update(Absatzspiel="Sammlung35-Linux", Aussenflaechespiel="Sammlung35-Linux")  # ↳ Absatz- und Außenflächenprobe aus dem Sammellauf 35, Paket 17 lief als Fensteroptik17-Linux.
+PROBE_TYPES.update(Absatzspiel="Spiel")  # ↳ Prüft Absätze im laufenden Spiel.
+EVIDENCE.update(Absatzspiel="Bei 120 % Textgröße stehen Hinweis im Regenmesser und Hinweis der ausgeschalteten Börse in einem Grad und in so vielen Zeilen wie bei 100 %, bei 100 % bricht ein Absatz um wie Rows, der Brief der Talgeschichte wird größer und lässt die letzte seiner sieben Zeilen frei, ein Absatz in zwei von drei Zeilen bleibt zweizeilig, Ware und Menge im Bedarf der Dorfansicht bleiben zusammen im Linux-Client ohne Bildausgabe",  # ↳ Absätze in der Lesbarkeitsprobe.
+                Aussenflaechespiel="Texte aller Flächen aus 30 Gegenden in Ansicht und Zeiger, Fähnchen erst nach dem Gang mit Lage am Zeiger und „Zur Fläche“, Kauf, Weg und Laden, Hingehen mit Schild am Ausgang und Speichern unterwegs, Heu für genau den angekündigten Erlös, danach bis morgen gesperrt, verpachtete Fläche ohne Gang mit nächster Pacht, Hofsuche und Bedienflächen ohne Überlagerung, Fähnchen zum Kauf in Legende, Auswahl und Kopf der Flächenansicht hell auf dem Fenster im Linux-Client ohne Bildausgabe")  # ↳ Fähnchen in der Außenflächenprobe.
+
+# Bedienung, Paket 29: Versicherung und Hofübergabe der Hofkasse haben eigene Hilfethemen. F1 und Kurzhilfe erklären
+# dort Police und Übergabe statt des Kredits (BP-136.01). Die neue Kernprobe und die erweiterten Clientproben stehen
+# darum auf dem Sammellauf 35, das Paket selbst lief als Bedienung-Kassenhilfe-Linux.
+LOG.update(Kassenhilfekern="Sammlung35-Linux", Hofuebergabespiel="Sammlung35-Linux", Frostversicherungswahl="Sammlung35-Linux")  # ↳ Kernprobe der Themen und beide Clientproben mit F1 aus einem Lauf.
+PROBE_TYPES.update(Kassenhilfekern="Kern")  # ↳ Themen, Folgen und Einträge prüft der Kern.
+EVIDENCE.update(Kassenhilfekern="Versicherung und Hofübergabe mit eigenem Thema, Weg in die Hofkasse und erstem Schritt auf der Seite, Folgen mit dem Anteil der Police ohne Hagel und den Grenzen der Übergabe, Suchwörter und Einträge unter Möglichkeiten auf drei Höfen ohne Änderung am Spielstand im Linux-Kern",  # ↳ Nennt den Umfang der neuen Probe.
+                Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Kurzhilfe, F1 und Esc auf der Seite, Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung, volle Gegenüberstellung mit Steuern und Tieren ohne Kürzung",  # ↳ Die Übergabeprobe prüft jetzt auch die Hilfe der Seite.
+                Frostversicherungswahl="Hofkasse mit Kurzhilfe, F1 und Esc auf der Seite Versicherung, Wahl bei großer Schrift, Kündigung vor dem ersten Beitrag und Grunddeckung")  # ↳ Die Versicherungsprobe prüft jetzt auch die Hilfe der Seite.
+
+# BP-088.06: Mitmachen beim Jahreszeitenfest. Je Fest eine Aufgabe aus TalCore/Festbeitraege.psv, Gang zum Festplatz mit
+# Ware aus dem Hoflager, Freundschaft ohne Geld, Festbuch in der Hofchronik und eigenes Fenster. Dorfleben, Hilfe und
+# Fensterhilfe nennen die Aufgabe oder das Fenster mit, darum stehen ihre Arten auf demselben Lauf. Nach der Sammellandung 33
+# folgt die Aufgabe in der Hofpost dem Programmpunkt des Dorfkalenders (BP-088.08), der Sammellauf 35 prüft beides.
+LOG.update(Mitmachenkern="Sammlung35-Linux", Mitmachenspiel="Sammlung35-Linux",  # ↳ Aufgabe und Fenster aus dem Sammellauf 35,
+           Dorflebenkern="Sammlung35-Linux", Dorflebenspiel="Sammlung35-Linux",  # ↳ Hofpost am Vorabend mit Programmpunkt und Aufgabe, Verweis im Dorfkalender,
+           Fensterhilfespiel="Sammlung35-Linux", Hilfezielspiel="Sammlung35-Linux")  # ↳ F1 im Fenster und das neue Hilfethema aus demselben Lauf. Fensteroptikspiel liest dieselbe Zeile „OK HILFEZIELE“ und bleibt darum auf seinem älteren Lauf.
+PROBE_TYPES.update(Mitmachenkern="Kern", Mitmachenspiel="Spiel")  # ↳ Trennt Tabelle, Sperren, Buchung und Festbuch im Kern vom Fenster und den Einstiegen im Client.
+EVIDENCE.update(Mitmachenkern="Tabelle mit vier Aufgaben, Probenhof ohne Dorfplatz, Hofpost am Vorabend, Sperren vor Beginn, ohne Ware, am Rand mit Weg und nach dem Ende, "
+                "Wahl der besten Güte, Speichern und Laden mitten im Gang, Ware wie ein Geschenk ohne Geld, Freundschaft für alle vier Haushalte, Hofchronik, "
+                "kein zweites Mitmachen auch nach dem Laden, Fest ohne Teilnahme ohne Spur, Kürbiswiegen mit Gewicht und Platz, acht abgewiesene Festbücher "
+                "und der Preisschutz mit Vorschau, Gang nach Laden, Buchung erst am Festplatz und drei ungültigen Gängen im Linux-Kern",  # ↳ Umfang von Kernprobe und Preisschutz.
+                Mitmachenspiel="Zeilen aller vier Aufgaben mit der längsten Gabe, Hofpost am Vorabend, Fenster mit Sperrgrund vor dem Fest, leeres Festbuch, Zeigen, F1 und "
+                "Weg zur Freundschaft, Sperre bis 14 Uhr und ohne Ware, Wahl des Kerns vor dem Klick, Gang zum Festplatz mit Ware und Freundschaft ohne Geld, Mitgemacht, "
+                "Festbuch, Dorfkalender, Hofsuche und Hofrat als Einstiege im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Dorfprojekt, Beim Fest mitmachen, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, "
+                "Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und "
+                "Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste, Sprung aus der Hilfe in die Ego-Ansicht mit eigenem Thema auf beiden Höfen im Linux-Client ohne Bildausgabe",  # ↳ Mit Dorfprojekt und Mitmachen.
+                Dorflebenkern="Katalog, Feste am Schautag, Planung der Spielleitung mit Ablehnungsgründen, Nachfrage am Termintag, Hofpost mit der Festaufgabe am Vorabend, Talbote, Gästetag, "
+                "Haushalte auf eigenen Zellen, Speichern und Laden auf dem Weg zum Platz, Dorfrat über vier Wochen, Aufbau auf drei Dorfplänen, Markttag bei Regen "
+                "einmal verlegt mit denselben Waren, großes Fest nach 60 verkauften Stück mit Festtafel und dritter Ware, stilles nach Dürre ohne Girlanden, "
+                "Dank bei 30 Stück wie gewohnt, Laden bytegenau und abgewiesene Kalender und Festformen im Linux-Kern")  # ↳ Die Hofpost am Vorabend nennt die Festaufgabe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -12,7 +12,9 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     Ego,  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
     ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
     ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
-    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
+    ShowProject,  // ↳ Danach das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
+    ShowCover, ShowTakeover,  // ↳ Danach Versicherung und Hofübergabe der Hofkasse (BP-136.01), die zuerst in die Sammlung kamen.
+    ShowFest }  // ↳ Zuletzt das Fenster „Beim Fest mitmachen“ (BP-088.06). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -93,6 +95,13 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("tax",business,"Steuern auf den Hofgewinn","Freiwillige Regel in der Hofkasse",  // ↳ Anders benannt als der Treffer „Steuern“ der Hofsuche.
             "Mit Steuerpflicht zählt jeder Tag zum Steuerjahr. Nach dem Jahresende gibst du die Erklärung ab, der Bescheid nennt Steuer, Nachzahlung oder Erstattung.",  // ↳ Was die Regel verlangt und bringt.
             "","Steuern öffnen",Destination.ShowTaxes);  // ↳ Ohne Regel zeigt die Seite den Schalter, sie steht jedem Hof offen.
+        // Versicherung und Hofübergabe der Hofkasse haben eigene Themen. Bisher erklärten F1 und Kurzhilfe dort die Hofkasse mit dem Kredit (BP-136.01).
+        yield return new("cover",business,"Ernte gegen Wetter versichern","Ernteversicherung in der Hofkasse",  // ↳ Anders benannt als der Treffer „Versicherungspolice“ der Hofsuche.
+            $"Die Police ersetzt {CropCover.Share*100:0} % des Wertverlusts, den Trockenheit, Staunässe und auf Wunsch Spätfrost an neu gesäten Freilandbeeten anrichten. Der Beitrag geht jede Nacht von der Kasse ab.",  // ↳ Deckung und Beitrag, der Anteil aus CropCover.
+            "","Versicherung öffnen",Destination.ShowCover);  // ↳ Ohne Police zeigt die Seite die Wahl der Deckung, sie steht jedem Hof offen.
+        yield return new("takeover",business,"Hof an eine andere Person übergeben","Hofübergabe in der Hofkasse",  // ↳ Anders benannt als der Treffer „Hofübergabe“ der Hofsuche.
+            "Eine neue Hofleitung übernimmt Flächen, Tiere, Personal, Kasse und Verträge. Die Gegenüberstellung ändert nichts, erst die Bestätigung übergibt.",  // ↳ Was übergeht und dass die Vorschau nichts bucht.
+            "","Hofübergabe öffnen",Destination.ShowTakeover);  // ↳ Die Seite steht jedem Hof offen, Sperrgründe nennt ihre Vorschau.
         yield return Morning(v,empty,hasSeed);  // ↳ Gibt Morning(v,empty,hasSeed) als nächsten Wert aus
         yield return new("nature",garden,"Vegetation und Standort","Auch auf unbestelltem Land",  // ↳ Gibt new("nature",garden,"Vegetation und… als nächsten Wert aus
             "Vergleiche Licht, Wärme und Wind vor der Aussaat. Beobachte Belastung und Erholung deiner Kulturen und entscheide über die Pflege.",  // ↳ Übergibt "Vergleiche Licht, Wärme und Wind vor der…
@@ -244,6 +253,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("projekt",business,"Dorfprojekte unterstützen","Vorhaben des Dorfrats mit Gaben vom Hof",  // ↳ Eintrag zum Fenster „Dorfprojekt“ (BP-088.05), hinten angefügt, damit die Folge der übrigen Einträge bleibt.
             "Der Dorfrat ruft über drei Jahre sieben Vorhaben aus. Mit Geld aus der Hofkasse und Ware aus dem Hoflager baut das Dorf sie, jedes wirkt danach dauerhaft.",  // ↳ Was Gaben bringen.
             v.VillageLife?"":"Dorfprojekte gibt es auf Höfen mit dem neuen Dorfplatz.","Dorfprojekt öffnen",Destination.ShowProject);  // ↳ Ältere Ortsanlagen ohne Dorfplatz haben keine Dorfprojekte.
+        yield return new(FestTasks.Tool,business,"Beim Fest mitmachen","Aufgabe am Jahreszeitenfest mit Ware vom Hof",  // ↳ Eintrag zum Fenster „Beim Fest mitmachen“ (BP-088.06), hinten angefügt wie das Dorfprojekt.
+            "An jedem Jahreszeitenfest ruft ein Haushalt eine kleine Aufgabe aus, etwa das Kürbiswiegen im Herbst. Mitmachen kostet Zeit und Ware aus dem Hoflager und bringt Freundschaft, aber kein Geld.",  // ↳ Was das Mitmachen kostet und bringt.
+            v.VillageLife?"":"Jahreszeitenfeste gibt es auf Höfen mit dem neuen Dorfplatz.","Fest öffnen",Destination.ShowFest);  // ↳ Das Fenster steht auch ohne Fest offen und zeigt dann das nächste.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.

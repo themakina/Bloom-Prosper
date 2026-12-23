@@ -154,6 +154,10 @@
 021 014 065 122|Kerntest|native/TalTests|FurnishTests
 021 014 018 101 136 140|Client|native/Tal|FurnishTool FurnitureModel FurnitureForms FurnitureFittings
 021 014 136 140|Clienttest|native/Tal|FurnishChecks
+021 004 056 070 071 122|Kern|native/TalCore|HomeLife
+021 004 056 070|Kerntest|native/TalTests|LivingTests
+021 004 056 136 140|Client|native/Tal|LivingTool
+021 004 056 136 140|Clienttest|native/Tal|LivingChecks
 114 123 068 044 018 021|Katalog|native/TalCore|BloomContent
 114 123|Katalog|native/TalCore|Inhalte/*.json Ausschluss.regex
 115 037|Kern|native/TalCore|ResourceRegister
@@ -442,14 +446,17 @@
 086 066 065|Kern|native/TalCore|RivalFirms
 086 066 065 083|Kern|native/TalCore|RivalHomes
 086 087 090 094|Kern|native/TalCore|RivalYears
+086 137|Kern|native/TalCore|NeighbourNotes Nachbarmeldungen.psv
 086 066|Kerntest|native/TalTests|RivalTests
 086 066|Kerntest|native/TalTests|RivalFirmTests
 086 066 083|Kerntest|native/TalTests|RivalHomeTests
 086 087|Kerntest|native/TalTests|YearRaceTests
+086 137|Kerntest|native/TalTests|NeighbourNoteTests
 086 066 087|Client|native/Tal|RivalBoard
 086 087|Client|native/Tal|YearPaper
 086 087|Clienttest|native/Tal|RivalChecks
 086 087|Clienttest|native/Tal|YearPaperChecks
+086 137|Clienttest|native/Tal|NeighbourNoteChecks
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
@@ -641,6 +648,10 @@
 088 058 066 094 115|Kerntest|native/TalTests|ProjectTests
 088 058 087 105|Client|native/Tal|ProjectWindow ProjectDress
 088 058 087 105|Clienttest|native/Tal|ProjectChecks
+088 058 071 087 090|Kern|native/TalCore|FestivalTasks Festbeitraege.psv
+088 058 090 115|Kerntest|native/TalTests|FestivalTaskTests
+088 058 090 105 136|Client|native/Tal|FestWindow
+088 058 105 136|Clienttest|native/Tal|FestChecks
 137 065 103|Kern|native/TalCore|WarningTexts Warnungen.psv
 137|Kerntest|native/TalTests|WarningTests
 137 105|Clienttest|native/Tal|WarningChecks

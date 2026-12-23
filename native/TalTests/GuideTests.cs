@@ -208,9 +208,37 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
             "Ortsentwicklung, Betrieb, Landkarte und Hausbau je mit Hilfethema und eigenem Ziel, dazu die Ego-Ansicht · Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet · "+  // ↳ Voraussetzungen der Einträge.
             "Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
     }  // ↳ Ende von WindowHelp
+    // Versicherung und Hofübergabe der Hofkasse haben eigene Hilfethemen. Bisher erklärten F1 und Kurzhilfe dort die Hofkasse mit dem Kredit (BP-136.01).
+    public static void CashHelp(){  // ↳ Auch einzeln mit --kassenhilfe.
+        var cover=Explanation.All["cover"];var hand=Explanation.All["takeover"];  // ↳ Die Themen der beiden Seiten.
+        Check(cover.Path=="Öffne im Hofbuch die Hofkasse und wähle „Versicherung“."&&  // ↳ Weg wie in der Spielprobe.
+            cover.Here.StartsWith("Unter „Police“ wählst du „Grunddeckung“ oder „Mit Spätfrost“",StringComparison.Ordinal)&&  // ↳ Erster Schritt auf der Seite mit ihren beiden Knöpfen.
+            cover.First=="chain"&&cover.Second=="bank","Weg und Schritte der Versicherungshilfe · "+cover.Path);  // ↳ Querverweise zur Wirkungskette und zur Hofkasse.
+        Check(cover.Risk.Contains($"{CropCover.Share*100:0} %",StringComparison.Ordinal)&&cover.Risk.Contains("Hagel bleibt ausgeschlossen",StringComparison.Ordinal),  // ↳ Ändert sich der Anteil der Police, fällt der alte Text auf.
+            "Folgen mit dem Anteil der Police · "+cover.Risk);  // ↳ Nennt den Text im Fehlerfall.
+        Check(hand.Path=="Öffne im Hofbuch die Hofkasse und wähle unter „Kassenstand“ die „Hofübergabe“."&&  // ↳ Weg wie in der Spielprobe.
+            hand.Here.StartsWith("Trage den Namen der Person ein, die übernimmt",StringComparison.Ordinal)&&  // ↳ Erster Schritt auf der Seite.
+            hand.First=="bank"&&hand.Second=="chronicle","Weg und Schritte der Übergabehilfe · "+hand.Path);  // ↳ Querverweise zur Hofkasse und zur Hofchronik.
+        Check(hand.Risk.Contains("einmal am Tag",StringComparison.Ordinal)&&hand.Risk.Contains("laufende Arbeit",StringComparison.Ordinal),"Folgen mit den Sperren der Übergabe · "+hand.Risk);  // ↳ Dieselben Grenzen wie in TakeoverBlock.
+        string[] insure=["Versicherung","Ernteversicherung","Police","Schadensbeleg","Grunddeckung"],succession=["Hofübergabe","Nachfolge","Hofleitung","Generationswechsel"];  // ↳ Wörter, unter denen die Hilfe die Seiten findet.
+        Check(insure.All(w=>cover.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal))&&  // ↳ Die Hilfesuche führt zur Versicherung …
+            succession.All(w=>hand.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal)),"Suchwörter der Kassenhilfe");  // ↳ … und zur Hofübergabe.
+        var insured=Valley.Create(263);Check(insured.SetDryRule(3).Ok&&insured.TakeCover().Ok&&insured.Insured,"Police abgeschlossen");  // ↳ Hof mit laufender Police.
+        foreach(var v in new[]{Valley.Create(263),Valley.NewFarm(263),insured}){  // ↳ Älterer Hof, neuer Hof und Hof mit Police.
+            byte[] before=ValleyStore.Encode(v);  // ↳ Stand vor dem Lesen.
+            var all=v.Possibilities().ToList();  // ↳ Einträge nach heutigem Stand des Hofs.
+            Check(all.Single(o=>o.Key=="cover") is {Go:Destination.ShowCover,Ready:true,Area:GuideArea.Betrieb,Title:"Ernte gegen Wetter versichern",Link:"Versicherung öffnen"}&&  // ↳ Offen, auch mit laufender Police.
+                all.Single(o=>o.Key=="takeover") is {Go:Destination.ShowTakeover,Ready:true,Area:GuideArea.Betrieb,Title:"Hof an eine andere Person übergeben",Link:"Hofübergabe öffnen"},  // ↳ Die Übergabe steht jedem Hof offen.
+                "Einträge unter Möglichkeiten am Hof");  // ↳ Nennt den Schritt.
+            Check(ValleyStore.Encode(v).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
+        }  // ↳ Ende der Höfe
+        Console.WriteLine($"OK KASSENHILFE · Versicherung und Hofübergabe mit eigenem Thema, Weg in die Hofkasse und erstem Schritt auf der Seite · "+  // ↳ Nennt die geprüften Themen.
+            $"Folgen mit {CropCover.Share*100:0} % Erstattung ohne Hagel und einer Übergabe am Tag nach abgeschlossener Arbeit · Suchwörter und Einträge unter Möglichkeiten auf drei Höfen · Lesen ändert den Hof nicht");  // ↳ Folgen, Suche und Einträge.
+    }  // ↳ Ende von CashHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
         MarketPost();  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01), auch in der Qualitätsprobe.
         WindowHelp();  // ↳ Hilfethemen der Fenster seit 1.6 (BP-136.01), auch in der Qualitätsprobe.
+        CashHelp();  // ↳ Versicherung und Hofübergabe der Hofkasse (BP-136.01), auch in der Qualitätsprobe.
         FarmGoal();  // ↳ Prüft die Vorhaben in der Qualitätsprobe und im vollständigen Kernlauf.
         RowHints();  // ↳ Prüft Änderungen neben einer gemerkten Reihe getrennt von der Mengenmatrix.
         SeedHints();  // ↳ Prüft die Saatempfehlungen vor der bestehenden Entdeckungsprobe.

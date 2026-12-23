@@ -150,7 +150,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 yield return new("fill","Kanne füllen",()=>Order("fill",b.At),  // ↳ Gibt new("fill","Kanne füllen",()=>Order("fill"… als nächsten Wert aus
                     ()=>$"+{Measures.Show(Math.Min(S.Water.Well,S.Water.LitresPerCan-S.Water.Can),Unit.Litre)} in der Kanne"){  // ↳ Übergibt ()=>$"+{Measures.Show(Math.Min(S.Water…
                     Guard=()=>S.Water.Can>=S.Water.LitresPerCan?"Die Kanne ist voll.":S.Water.Well<=0?"Der Brunnen füllt sich über Nacht.":null,Lead=true};  // ↳ Setzt Guard auf ()=>S.Water.Can>=S.Water.LitresPerCan?"Die…
-                yield return new("drink","Trinken",()=>Refresh("drink"),  // ↳ Gibt new("drink","Trinken",()=>Refresh("drink")… als nächsten Wert aus
+                yield return new("drink","Trinken",()=>Refresh("drink",false),  // ↳ Am Brunnen immer Brunnenwasser, auch wer im Eigenheim wohnt.
                     ()=>$"Durst {Percent(S.Body.Thirst)} → {Percent(Math.Max(0,S.Body.Thirst-60))} %"){  // ↳ Übergibt ()=>$"Durst {Percent(S.Body.Thirst)} →…
                     Needs="1 l",Drawn=()=>1,Lead=true};  // ↳ Setzt Needs auf "1 l"
             }else if(b.Kind=="pump"){  // ↳ Ende von Bedingung b.Kind=="well"
@@ -181,9 +181,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(S.Windfall is {Count:>0})yield return new(SortWork,Label(SortWork),()=>Order(SortWork,b.At),()=>CanTend(SortWork,b.At).Message){Lead=true};  // ↳ Nur mit gefüllter Fallobstkiste.
                 yield return new("snack",Label("snack"),()=>Refresh("snack"),  // ↳ Gibt new("snack",Label("snack"),()=>Refresh… als nächsten Wert aus
                     ()=>$"1 × {Content.Goods[Snack()!.K].Name} · Hunger {Percent(S.Body.Hunger)} → {Percent(Math.Max(0,S.Body.Hunger-40))} %");  // ↳ Übergibt ()=>$"1 × {Content.Goods[Snack()!.K].Name}…
-                yield return new("meal",Label("meal"),()=>Refresh("meal"),  // ↳ Gibt new("meal",Label("meal"),()=>Refresh… als nächsten Wert aus
+                yield return new("meal",Label("meal"),()=>Refresh("meal",false),  // ↳ Am Landhaus die bezahlte Mahlzeit, auch wer im Eigenheim wohnt.
                     ()=>$"Hunger {Percent(S.Body.Hunger)} → {Percent(Math.Max(0,S.Body.Hunger-65))} %"){  // ↳ Übergibt ()=>$"Hunger {Percent(S.Body.Hunger)} →…
                     Needs=Euro.Show(MealPrice),Money=MealPrice};  // ↳ Setzt Needs auf Euro.Show(MealPrice)
+            }else if(b.Kind==HouseKind&&b.House is {} plan){  // ↳ Alltag im Eigenheim (BP-021.41): Kochen, Trinken und Pausen an den eigenen Möbeln.
+                foreach(var handle in HomeHandles(plan))yield return handle;  // ↳ Dieselben Wege wie im Reiter „Wohnen“.
             }else if(b.Kind=="chair"&&FurnitureOwner(b.Id) is {} owner){  // ↳ Die Aktion am Gartenstuhl folgt genau diesem Sitz, auch bei anderer Vorliebe.
                 yield return new("sit","Hier sitzen",()=>PauseHere(owner.Table,owner.Number),RestEffect){Lead=true};  // ↳ Weg und Zeit aus dem tatsächlichen Auftrag vorhersagen.
             }else if(b.Kind=="terrace"){  // ↳ Ende von Bedingung b.Kind=="hut"
