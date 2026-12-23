@@ -266,7 +266,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         bool look=Desk.EgoMouse;Desk.EgoMouse=false;w.EnterEgo();yield return 0;  // ↳ Neuer Besuch mit freiem Zeiger.
         distance=w.Distance;w.EgoNote="";Wheel();  // ↳ Radimpuls über Kameraeingabe und Zoom.
         Must(!EgoLook&&w.Distance==distance&&w.EgoNote==WorldView.ZoomNote,"Mausrad ohne Mausblick nennt den Weg zur Hofansicht");  // ↳ Derselbe Hinweis wie im Mausblick.
+        // Rechts ziehen verschiebt nur die Hofansicht. Bisher blieb der Zug mit freiem Zeiger in der Ego-Ansicht stumm (BP-100.03).
+        void Pointer(InputEvent input){QaInput=true;try{_Input(input);}finally{QaInput=false;input.Dispose();}}  // ↳ Echte Mausereignisse über denselben Eingabeweg wie im Spiel.
+        void RightKey(bool down,Vector2 at)=>Pointer(new InputEventMouseButton{Position=at,GlobalPosition=at,ButtonIndex=MouseButton.Right,Pressed=down});  // ↳ Rechte Maustaste drücken oder loslassen.
+        void Pull(Vector2 from,Vector2 to)=>Pointer(new InputEventMouseMotion{Position=to,GlobalPosition=to,Relative=to-from,ButtonMask=MouseButtonMask.Right});  // ↳ Zeigerweg mit gedrückter rechter Taste.
+        w.Yaw=Mathf.Atan2(-free.Item1,-free.Item2);w.EgoPitch=0;w.Turn(0,-69);w.Camera(V,h,true);var held=w.Target;w.EgoNote="";  // ↳ Eigener Blick steil über die freie Linie zum Himmel, er hat Vorrang vor dem Blick zur laufenden Arbeit.
+        var grip=Enumerable.Range(0,64).Select(i=>centre*new Vector2((i%8+.5f)/4,(i/8+.5f)/8)).FirstOrDefault(at=>!Ui.Covered(at)&&TargetCell(at,"look",out var site)==null&&site==null,-Vector2.One);  // ↳ Erster Punkt der oberen Bildhälfte mit freiem Himmel, dort öffnet der Rechtsklick kein Weltmenü.
+        Must(grip.X>=0,"Freier Himmel für den Rechtsklick");  // ↳ Ohne freien Punkt wäre die folgende Probe ein Klick auf ein Objekt.
+        RightKey(true,grip);Pull(grip,grip+new Vector2(4,0));  // ↳ Rechtsklick mit kurzem Zucken.
+        Must(pan&&w.EgoNote==""&&w.Target==held,$"Rechtsklick mit kurzem Zucken bleibt still, Zug {pan}, verdeckt {Ui.Covered(grip)}, Meldung „{w.EgoNote}“, Fenster „{Panel}“ bei {grip}");  // ↳ Unter der Schwelle kein Hinweis.
+        Pull(grip+new Vector2(4,0),grip+new Vector2(84,30));  // ↳ Ein echter Zug nach rechts unten.
+        Must(w.EgoNote==WorldView.PanNote&&w.EgoNote.Contains(Hud.KeyName(Shortcut("ego")))&&w.Target==held&&w.Ego,$"Rechts ziehen nennt den Weg zur Hofansicht, Meldung „{w.EgoNote}“");  // ↳ Kein Verschieben, aber der Hinweis mit der belegten Taste.
+        w.EgoNote="";Pull(grip+new Vector2(84,30),grip+new Vector2(164,30));RightKey(false,grip+new Vector2(164,30));  // ↳ Weiterziehen und loslassen.
+        Must(!pan&&w.EgoNote==""&&w.Target==held,"Der Hinweis zum Verschieben kommt je Besuch nur einmal");  // ↳ Weiteres Ziehen wiederholt ihn nicht.
+        w.LeaveEgo();w.EnterEgo();w.Yaw=Mathf.Atan2(-free.Item1,-free.Item2);w.EgoPitch=0;w.Turn(0,-69);w.Camera(V,h,true);held=w.Target;  // ↳ Neuer Besuch, wieder mit eigenem Blick zum Himmel.
+        RightKey(true,grip);Pull(grip,grip+new Vector2(0,40));RightKey(false,grip+new Vector2(0,40));  // ↳ Ein Zug nach unten.
+        Must(w.EgoNote==WorldView.PanNote&&w.Target==held,"Rechts ziehen nennt im neuen Besuch den Weg zur Hofansicht");  // ↳ Der Hinweis gilt je Besuch.
         w.LeaveEgo();Desk.EgoMouse=look;yield return 0;  // ↳ Zurück zur Hofansicht, Einstellung wie vorher.
-        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Mausrad mit und ohne Mausblick, Zoomtasten und RT nennen einmal je Besuch die Hofansicht, Gehen und Anhalten über den Gehbefehl, Blick folgt dem Weg aus dem Menü, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
+        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Mausrad mit und ohne Mausblick, Zoomtasten und RT nennen einmal je Besuch die Hofansicht, Rechts ziehen ohne Mausblick nennt sie nach einem echten Zug einmal je Besuch, Gehen und Anhalten über den Gehbefehl, Blick folgt dem Weg aus dem Menü, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
     }  // ↳ Ende von EgoChecks
 }  // ↳ Ende von Main

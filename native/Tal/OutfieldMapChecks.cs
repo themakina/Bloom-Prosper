@@ -77,6 +77,11 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Außenfläche
         Ui.OpenLandMap(hay);yield return 0;yield return 0;  // ↳ Das erkundete Gebiet.
         Must(Ui.PlotHover(V.TractInfo(hay)) is {} sale&&sale.EndsWith("Heuwiese zu verkaufen",StringComparison.Ordinal)&&Ui.TipFor("Außenfläche")==$"{meadow.Lay.Name}: {meadow.Lay.Note}","Fähnchen am Zeiger und Lage beim Gebiet");  // ↳ Hinweise.
         Must(Ui.HasAction("Zur Fläche")&&!Ui.Locked("Zur Fläche")&&Ui.RoleOf("Zur Fläche")!=FaceRole.Primary&&Ui.Locked("Gebiet erkunden"),"Zur Fläche neben dem gesperrten Gang ins Gebiet");  // ↳ Heute schon dort gewesen.
+        // Fähnchen zum Kauf auf dem Fensterpapier (BP-012.05): „Land zu kaufen“ in der Legende und das Angebot beim Gebiet stehen hell
+        // auf dem dunklen Fenster. Vorher standen sie tintendunkel und waren dort kaum zu sehen.
+        static float Lowest((Color Tone,Color? Ground)[] marks)=>marks.Length==0?0:marks.Min(m=>m.Ground is {} g?Hud.Contrast(m.Tone,g):0);  // ↳ Schwächster Kontrast zum Papier darunter.
+        var flags=Ui.PlotSigns.ToArray();float flagLow=Lowest(flags);  // ↳ Fähnchen auf dem Fensterpapier im letzten Bild.
+        Must(flags.Length==2&&flagLow>=3,$"Fähnchen in Legende und Auswahl · {flags.Length} Zeichen ab {flagLow:0.0} : 1");  // ↳ Legende und Gebiet, hell auf dunklem Fenster.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Auswahl mit Angebot.
 
         // 4 · Flächenansicht: Kauf zum gezeigten Preis, danach Gang und Weg, der Weg zum gezeigten Preis und danach gesperrt.
@@ -84,6 +89,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Außenfläche
         var buy=V.PreviewBuyOutfield(hay);decimal cash=V.F.Money;  // ↳ Angebot und Kasse.
         Must(Ui.landPlot&&Ui.plotAt==hay&&!Ui.HasAction("Landkarte näher")&&buy.Ok&&Ui.HasAction("Außenfläche kaufen")&&!Ui.Locked("Außenfläche kaufen")&&Ui.RoleOf("Außenfläche kaufen")==FaceRole.Primary&&  // ↳ Ansicht statt Steuerung, Kaufen als Hauptschaltfläche.
             !Ui.HasAction("Außenfläche hingehen")&&Hud.PlotRecord(V,meadow).Head==$"Verkauft von {meadow.Seller.Name}",$"Flächenansicht vor dem Kauf · {buy.Problem}");  // ↳ Verkäufer statt Besitz.
+        var crest=Ui.PlotSigns.ToArray();float crestLow=Lowest(crest);  // ↳ Fähnchen im Kopf der Flächenansicht.
+        Must(crest.Length==1&&crestLow>=3,$"Fähnchen im Kopf der Flächenansicht · {crest.Length} Zeichen ab {crestLow:0.0} : 1");  // ↳ Neben dem Namen der Fläche, hell auf dunklem Fenster.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Ansicht vor dem Kauf.
         Hit("Außenfläche kaufen");yield return 0;yield return 0;  // ↳ Kauft die Fläche.
         Must(V.PlotAt(hay)!=null&&V.F.Money==cash-buy.Price&&Note.Contains(name+" gekauft",StringComparison.Ordinal),$"Kauf zum gezeigten Preis · {Note}");  // ↳ Genau der Preis.
@@ -138,6 +145,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Außenfläche
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK AUSSENFLÄCHEN IM SPIEL · Texte von {plots} Flächen aus 30 Gegenden passen · {name} erst nach dem Gang mit Fähnchen, Lage am Zeiger und „Zur Fläche“ · "+  // ↳ Meldet das Ergebnis.
             $"Kauf für {Euro.Show(buy.Price)}, Weg für {Euro.Show(path.Price)} kürzt den Gang von {slow} auf {quote.Minutes} Minuten · Gang über „Hingehen“ mit Schild am Ausgang und Speichern unterwegs, {kg} kg Heu für genau {Euro.Show(kg*Outfields.HayRate)} an den Nachbarhof · "+  // ↳ Kauf, Weg und Gang.
-            $"{tenancy.Use.Name} verpachtet an {tenancy.Tenant} für {Euro.Show(lease.Price)} ohne Gang · Hofsuche führt hin · {regions} Bedienflächen ohne Überlagerung");  // ↳ Pacht und Flächen.
+            $"{tenancy.Use.Name} verpachtet an {tenancy.Tenant} für {Euro.Show(lease.Price)} ohne Gang · Hofsuche führt hin · {regions} Bedienflächen ohne Überlagerung · "+  // ↳ Pacht und Flächen.
+            $"Fähnchen zum Kauf hell auf dem Fenster in Legende, Auswahl und Kopf ab {Math.Min(flagLow,crestLow):0.0} : 1");  // ↳ Fähnchen auf dem Fensterpapier.
     }  // ↳ Ende von OutfieldMapChecks
 }  // ↳ Ende von Main

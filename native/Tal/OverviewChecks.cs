@@ -46,11 +46,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var lines=V.Overview();  // ↳ Initialisiert lines mit V.Overview()
         Hit("Übersicht Absatz");yield return 0;  // ↳ Ohne Ernten und Saatplan gibt es keinen scheinbaren Verkauf.
         Must(Ui.DisplayedOutletReview==null&&!Ui.HasAction("Absatz zum Plan"),"Leere Absatzliste ohne Preis");  // ↳ Keine erfundenen Erntemengen.
+        Must(Ui.ContextKey=="uebersicht"&&Ui.ContextTip=="Säe ein Beet aus oder merke eine freie Fläche im Saatplan","Kurzhilfe im leeren Absatz · "+Ui.ContextTip);  // ↳ Ohne Ernte der Weg zur ersten statt der Zeilen der Übersicht (BP-136.01).
         Hit("Absatz zur Übersicht");yield return 0;  // ↳ Der leere Hof bleibt erreichbar.
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab&&lines.Count==9&&lines.All(l=>Ui.HasAction("Übersicht "+l.Title)),"Eine Zeile je Bereich");  // ↳ Prüft „Eine Zeile je Bereich“
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(ValleyStore.Encode(V).SequenceEqual(quiet),"Lesen änderte den Hof");  // ↳ Prüft „Lesen änderte den Hof“
+        // F1 und Kurzhilfe erklären die Betriebsübersicht. Bis zum 23.12. kam dort der Zeitvergleich (BP-136.01).
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Die Seite mit den neun Zeilen.
+        Must(Ui.ContextKey=="uebersicht"&&Ui.ContextTip==Explanation.All["uebersicht"].Here.Split(". ")[0],"Kurzhilfe der Betriebsübersicht · "+Ui.ContextTip);  // ↳ Der Schritt auf der Seite statt des Wegs dorthin.
+        KeyPress(Key.F1);yield return 0;  // ↳ Hilfe zur offenen Seite.
+        Must(Ui.Explaining&&Ui.GuideTopic=="uebersicht","F1 auf der Betriebsübersicht · "+Ui.GuideTopic);  // ↳ Das Thema der Übersicht.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.ReviewTab==Hud.OverviewTab&&Ui.HasAction("Übersicht Absatz"),"Esc lässt die Betriebsübersicht offen");  // ↳ Zurück auf der Übersicht.
+        // Die Hofsuche öffnet die drei Seiten unter ihrem Namen direkt, wie Zeitvergleich und Hofchronik (BP-136.01).
+        foreach(var (page,tab,topic) in new[]{("Betriebsübersicht",Hud.OverviewTab,"uebersicht"),("Betriebsregeln",Hud.RulesTab,"regeln"),("Ursachen",Hud.CausesTab,"ursachen")}){  // ↳ Name, Seite und Thema.
+            Open("find");yield return 0;  // ↳ Hofsuche öffnen.
+            var search=Ui.Widget<LineEdit>("global");  // ↳ Dasselbe Suchfeld wie im Spiel.
+            search.GrabFocus();search.Text=page;search.EmitSignal(LineEdit.SignalName.TextChanged,page);yield return 0;  // ↳ Den Namen der Seite eintippen.
+            Must(Ui.HasAction("Treffer "+page),"Hofsuche findet "+page);  // ↳ Der Treffer steht auf der ersten Seite.
+            Hit("Treffer "+page);yield return 0;yield return 0;  // ↳ Den Treffer wählen.
+            Must(Panel=="ledger"&&Ui.ReviewTab==tab&&Ui.ContextKey==topic,"Hofsuche öffnet "+page+" · "+Ui.ContextKey);  // ↳ Seite und Thema stimmen.
+            Open("");yield return 0;  // ↳ Zurück in die Hofansicht.
+        }  // ↳ Ende der drei Seiten
 
         int reached=0;  // ↳ Initialisiert reached mit 0
         foreach(var line in lines){  // ↳ Verarbeitet jedes line aus lines
@@ -91,6 +109,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int planText=Desk.Text;Desk.Text=120;var untouched=ValleyStore.Encode(V);  // ↳ Große Schrift und Vergleich mit exakt demselben Spielstand.
         Hit("Übersicht Absatz");yield return 0;yield return 0;  // ↳ Öffnet die Auswertung zweier bepflanzter Beete.
         var offer=Ui.DisplayedOutletReview??throw new InvalidOperationException("Absatz fehlt");  // ↳ Die erste sichtbare Zeile trägt eine echte Kultur.
+        Must(Ui.ContextTip=="Wähle links eine Kultur und vergleiche Preis und Kaufanfrage mit der frühesten Reife","Kurzhilfe im Absatz · "+Ui.ContextTip);  // ↳ Mit Ernte der Vergleich auf dieser Seite (BP-136.01).
         var date=V.HarvestCalendar().Single(d=>d.Day==offer.Day);  // ↳ Vergleiche mit dem tatsächlichen Ernteplan.
         Must(offer is {Plan:null,Crop:"radish"}&&offer.Market.Unit==V.Game.Price(offer.Crop,offer.Grade)&&  // ↳ Heutiges erstes Stück statt Preisversprechen.
             offer.Units==date.Beds.Where(t=>t.ForStorage&&t.Crop.Grade==offer.Grade).Sum(t=>t.Crop.Units),"Preis und Menge derselben Güte");  // ↳ Beide Radieschenbeete sind Teil des Plans.
@@ -148,7 +167,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Kaufanfragen");yield return 0;yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · gleiche Fehlmenge in Woche 2 im Hofbuch und Dorfhandel · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · F1 und Kurzhilfe erklären Übersicht und Absatz · Hofsuche öffnet Übersicht, Regeln und Ursachen · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · gleiche Fehlmenge in Woche 2 im Hofbuch und Dorfhandel · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
         foreach(int frame in SupplyFocusChecks())yield return frame;  // ↳ Die zusätzliche Marktprüfung arbeitet auf einem eigenen Hof.
         foreach(int frame in HarvestCalendarChecks())yield return frame;  // ↳ Prüft nach den bisherigen Sprüngen den Mehrtagesplan bis zur ersten Ernte.
     }  // ↳ Ende von OverviewChecks

@@ -10,7 +10,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // trotzdem, die Rückmeldung nennt es dann mit Titel. Welche Fassung die Person
 // erzählt, entscheidet der Hof in diesem Augenblick: Kundenbuch, abgesagte Lieferungen, Bitten der Talgeschichte, Geschenke,
 // Ernte, Anlagen, Gläser, Dorfschau, eigenes Saatgut, entdeckte Orte und auf Höfen mit Dorfleben die Haltung des Haushalts
-// aus seinen Erinnerungen an Geschäfte mit dem Hof (BP-083.05). Manche Fassungen enden mit einer Bitte, etwa
+// aus seinen Erinnerungen an Geschäfte mit dem Hof (BP-083.05) und die eingeweihten Dorfprojekte, die der Hof mit Geld und
+// Ware fertig gemacht hat (BP-088.05). Manche Fassungen enden mit einer Bitte, etwa
 // Tomaten zu schenken. Spätere Kapitel fragen dieselbe Bedingung ab und erzählen je nach Ausgang anders weiter. Der
 // Spielstand merkt sich nur die erzählte Fassung je Kapitel und den Tag des letzten Kapitels. Geschichten buchen nichts:
 // keine Punkte über das Gespräch hinaus, kein Geld und keine Ware.
@@ -36,7 +37,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
     public static readonly IReadOnlyDictionary<string,string> Holes=new Dictionary<string,string>{  // ↳ Platzhalter und Quelle des Namens
         ["{hanna}"]="hanna",["{jonas}"]="jonas",["{ida}"]="ida",["{leon}"]="leon",  // ↳ Haushalte im Dorf, umbenennbar
         ["{emil}"]="inn",["{johann}"]="mill",["{lotte}"]="market"};  // ↳ Abnehmer der Dorfanfragen aus dem Katalog
-    // Bedingungen ohne Angabe. Die übrigen tragen ihre Angabe nach einem Doppelpunkt: ernte, geschenkt, kauf, anlage, ort, kN.
+    // Bedingungen ohne Angabe. Die übrigen tragen ihre Angabe nach einem Doppelpunkt: ernte, geschenkt, kauf, anlage, ort, projekt, kN.
     static readonly string[] plain=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","medaille","schau","saat","zufrieden","skeptisch"];  // ↳ Einfache Bedingungen, die letzten beiden lesen die Haltung des Haushalts
     static bool Key(string s)=>s is {Length:>0 and <=16}&&s.All(c=>char.IsAsciiLetterLower(c)||char.IsAsciiDigit(c)||c=='_');  // ↳ Kennungen wie bei den Anliegen
     static InvalidDataException Bad(string what,string line)=>new("Freundschaft · "+what+" "+line);  // ↳ Eine fehlerhafte Tabelle bricht den Start ab
@@ -56,7 +57,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
         if(!Key(a[3]))throw Bad("Kennung der Fassung",line);  // ↳ Kurze Kennung aus Kleinbuchstaben
         string[] when=Conditions(a[4]),wish=Conditions(a[7]);  // ↳ Bedingungen der Fassung und der Bitte
         if(a[4]!="–"&&(when.Length is 0 or >3||when.Distinct().Count()!=when.Length||!when.All(w=>Known(w,number))))throw Bad("Bedingung",line);  // ↳ Höchstens drei bekannte Bedingungen
-        if(a[7]!="–"&&(wish.Length!=1||Back(wish[0])>0||!Known(wish[0],number)))throw Bad("Bedingung der Bitte",line);  // ↳ Genau eine Bedingung ohne Rückbezug
+        if(a[7]!="–"&&(wish.Length!=1||Back(wish[0])>0||wish[0].StartsWith("projekt:",StringComparison.Ordinal)||!Known(wish[0],number)))throw Bad("Bedingung der Bitte",line);  // ↳ Genau eine Bedingung ohne Rückbezug und ohne Dorfprojekt, denn ein Vorhaben wartet auf das vorige und lässt sich nicht jederzeit erfüllen
         if((a[7]=="–")!=(a[8]=="–")||a[8]!="–"&&!Text(a[8],6,AskLength))throw Bad("Bitte",line);  // ↳ Bitte mit Bedingung und kurzem Text oder gar nicht
         if(!Text(a[5],4,TitleLength)||!Text(a[6],8,Valley.FriendLineLength))throw Bad("Titel oder Text",line);  // ↳ Auch mit langen Namen eine Gesprächszeile
         return new(int.Parse(a[1],CultureInfo.InvariantCulture),number,a[3],when,a[5],a[6],wish,a[8]=="–"?"":a[8]);  // ↳ Geprüfte Fassung
@@ -73,6 +74,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
             "kauf"=>int.TryParse(arg,NumberStyles.None,CultureInfo.InvariantCulture,out int units)&&units is >=1 and <=1000,  // ↳ Stückzahl des Haushalts
             "anlage"=>Valley.Plannable(arg),  // ↳ Anlage, die der Hof bauen kann
             "ort"=>RegionHistory.Find(arg)!=null,  // ↳ Ort aus der Geschichte der Region
+            "projekt"=>Valley.ProjectSpec(arg)!=null,  // ↳ Vorhaben aus Dorfprojekte.psv, ein falscher Schlüssel hält den Start an
             _=>head.Length>=2&&head[0]=='k'&&int.TryParse(head[1..],NumberStyles.None,CultureInfo.InvariantCulture,out int k)&&k>=1&&k<number&&Key(arg)};  // ↳ Rückbezug auf ein früheres Kapitel
     }  // ↳ Ende von Known
     static int Back(string w)=>w.Length>2&&w[0]=='k'&&w.IndexOf(':') is var c&&c>1&&int.TryParse(w[1..c],NumberStyles.None,CultureInfo.InvariantCulture,out int k)?k:0;  // ↳ Kapitel eines Rückbezugs oder 0
@@ -124,6 +126,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Geschichten d
             "kauf"=>(PatronOf(id)?.Units??0)>=int.Parse(arg,CultureInfo.InvariantCulture),  // ↳ So viele Stück hat der Haushalt bei dir gekauft
             "anlage"=>S.Sites.Any(b=>b.Owner==0&&b.Kind==arg),  // ↳ Die Anlage steht auf dem eigenen Hof
             "ort"=>RegionFound().Any(r=>r.Find.Key==arg),  // ↳ Der Ort ist entdeckt
+            "projekt"=>ProjectOpened(arg),  // ↳ Das Dorfprojekt ist eingeweiht, das gibt es nur mit Dorfleben und nur nach Geld und Ware vom Hof
             _=>f?.Tales is {} told&&int.Parse(head[1..],CultureInfo.InvariantCulture)-1 is var i&&i<told.Count&&told[i]==arg};  // ↳ Frühere Fassung eines Kapitels
     }  // ↳ Ende von TaleHolds
     // Die Fassung, die die Person heute als nächstes Kapitel erzählen würde, oder null: ohne nötige Freundschaftsstufe, nach

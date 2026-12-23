@@ -43,6 +43,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.FlushNotes();var before=ValleyStore.Encode(V);  // ↳ Spielstand vor den Fragen.
         Hit("Ursachen Betrieb");yield return 0;  // ↳ Reiter Betrieb.
         Must(Ui.QuestionView.Mode==1&&Ui.QuestionView.Key=="result"&&Ui.QuestionView.Span==7,"Betrieb beginnt beim Ergebnis der letzten sieben Tage");  // ↳ Erste Frage und Zeitraum.
+        Must(Ui.ContextKey=="ursachen"&&Ui.ContextTip=="Wähle links eine Frage und rechts eine ihrer Ursachen, darunter steht der Rat dazu","Kurzhilfe der Warum-Fragen · "+Ui.ContextTip);  // ↳ Unter „Betrieb“ der Schritt dort statt der Beete (BP-136.01).
         int regions=Ui.AuditPremium(),shown=0;  // ↳ Bedienflächen und geprüfte Antworten.
         var titles=V.FarmQuestions(7).Select(q=>(q.Key,q.Title)).ToList();  // ↳ Alle Fragen der Liste.
         Must(titles.Select(t=>t.Key).SequenceEqual(Valley.FarmQuestionKeys),"Acht Fragen in fester Reihenfolge");  // ↳ Jede Frage genau einmal.
@@ -135,7 +136,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Frage Ort");yield return 0;  // ↳ Zeigt das Haus.
         Must(Panel=="info"&&Selected==house&&V.By(house)?.Kind is "house" or "inn","Haus des Haushalts in der Hofansicht");  // ↳ Angaben zum Wohnhaus.
         Open("");yield return 0;  // ↳ Schließt die Angaben.
-        GD.Print($"OK WARUM IM HOFBUCH · Reiter Betrieb unter Ursachen · {shown} Fragen wie im Kern · Ergebnis über 28 Tage mit Sprung ins Ergebnis und Rückweg · zweite Ware und Zeile mit Sprung in den Handel und Rückweg · Haushalt der Kundschaft mit Sprung ins Haushaltsbuch und Rückweg · Vorräte und Kühltechnik mit Rückweg · Tomke ohne Zuständigkeit mit Sprung zur Person · gemerkte Frage · Spielstand unverändert · Beet, Gießkanne und Haus · {regions} Bedienflächen geprüft");  // ↳ Ergebnis der Probe.
+        GD.Print($"OK WARUM IM HOFBUCH · Reiter Betrieb unter Ursachen mit eigener Kurzhilfe · {shown} Fragen wie im Kern · Ergebnis über 28 Tage mit Sprung ins Ergebnis und Rückweg · zweite Ware und Zeile mit Sprung in den Handel und Rückweg · Haushalt der Kundschaft mit Sprung ins Haushaltsbuch und Rückweg · Vorräte und Kühltechnik mit Rückweg · Tomke ohne Zuständigkeit mit Sprung zur Person · gemerkte Frage · Spielstand unverändert · Beet, Gießkanne und Haus · {regions} Bedienflächen geprüft");  // ↳ Ergebnis der Probe.
     }  // ↳ Ende von QuestionChecks
     // Vergleichbarer Text einer Antwort mit allen Zahlen.
     static string Said(FarmQuestion? q)=>q==null?"":$"{q.Key}|{q.Title}|{q.Ask}|{q.Answer}|{q.Value}|{q.Fix}|{q.StartLabel}|{q.Start}|{q.TotalLabel}|{q.Total}|{q.Subject}|{q.Target}|"+  // ↳ Kopf der Antwort.

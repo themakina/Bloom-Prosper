@@ -84,15 +84,16 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     // Landkarte. Früher stand sie dort tannendunkel und war vor „Nachbardorf“, „Kleinstadt“ und dem Markttag kaum zu sehen.
     void TownSign(Vector2 c,float size,bool city,float alpha,bool wish=false,bool onPaper=false){  // ↳ Mitte und Kantenlänge, onPaper außerhalb der Kartenfläche.
         if(city)DrawArc(c,size*.62f,0,Mathf.Tau,32,new Color(Ochre,alpha),Math.Max(1.5f,size*.08f));  // ↳ Ring um die Stadt.
-        Sign("shop",c.X,c.Y,size,onPaper?PaperSign(c):new Color(alpha<1?Milk:Ink,alpha<1?Math.Max(alpha,.55f):1));  // ↳ Markise, auf der Karte dunkel auf dem Gebiet, aus der Ferne blass in Milchweiß.
+        Sign("shop",c.X,c.Y,size,onPaper?PaperSign(c,townSigns):new Color(alpha<1?Milk:Ink,alpha<1?Math.Max(alpha,.55f):1));  // ↳ Markise, auf der Karte dunkel auf dem Gebiet, aus der Ferne blass in Milchweiß.
         if(wish){var at=c+new Vector2(size*.5f,-size*.5f);float r=Math.Max(3,size*.14f);DrawCircle(at,r+1.5f,Ink);DrawCircle(at,r,Ochre);}  // ↳ Goldener Punkt oben rechts für einen offenen Wunsch der Woche (BP-012.04).
     }  // ↳ Ende von TownSign
-    readonly List<(Color Tone,Color? Ground)> townSigns=[];  // ↳ Markisen auf dem Fensterpapier dieses Bildes, nur in den Proben gefüllt, geleert in BeginFaces.
+    readonly List<(Color Tone,Color? Ground)> townSigns=[],plotSigns=[];  // ↳ Markisen und Fähnchen auf dem Fensterpapier dieses Bildes, nur in den Proben gefüllt, geleert in BeginFaces.
     internal IReadOnlyList<(Color Tone,Color? Ground)> TownSigns=>townSigns;  // ↳ Für die Probe der Nachbardörfer: Farbe und Papier darunter.
+    internal IReadOnlyList<(Color Tone,Color? Ground)> PlotSigns=>plotSigns;  // ↳ Für die Probe der Außenflächen: Fähnchen zum Kauf auf dem Fensterpapier.
     // Farbe der Markise auf dem Fensterpapier: dieselbe wie die Schrift an ihrer Stelle, im Kontrastmodus weiß.
-    Color PaperSign(Vector2 c){  // ↳ Für TownSign.
+    Color PaperSign(Vector2 c,List<(Color Tone,Color? Ground)> marks){  // ↳ Für TownSign und PlotSign, marks nimmt Farbe und Papier für die Probe auf.
         var at=ScreenRect(new Rect2(c,Vector2.Zero)).Position;var tone=TextOn(at,Ink);  // ↳ Mitte im Bild und Farbe der Schrift dort.
-        if(App is {Testing:true})townSigns.Add((tone,PaperAt(at)));  // ↳ Merkt Farbe und Papier für die Probe.
+        if(App is {Testing:true})marks.Add((tone,PaperAt(at)));  // ↳ Merkt Farbe und Papier für die Probe.
         return tone;  // ↳ Hell auf dunklem, dunkel auf hellem Papier.
     }  // ↳ Ende von PaperSign
     // Zeile am Zeiger über einem Gebiet mit Ort, sonst null.
@@ -355,5 +356,5 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     internal static string TownShopTip(TownShop s,Townsfolk p)=>$"{p.Name}, {p.Job}: „{p.Line}“   ·   "+(s.Wants.Length>0?$"fragt nach {Joined(s.Wants.Select(Townships.GroupName))}":"kauft nichts vom Hof");  // ↳ Für Zeiger und Probe, ein Laden ohne Warengruppe ohne leeres „fragt nach“.
     // Was der Ort heute noch nimmt, je Gruppe, besonders gefragte zuerst. Die Probe misst die Zeile mit dem größten Bedarf.
     internal static string TownDemand(Township town,Func<string,int> room)=>"Nimmt heute noch:   "+string.Join("   ·   ",town.Groups.OrderByDescending(g=>town.Factor(g,false))  // ↳ Gruppe und Stück.
-        .Select(g=>room(g) is var n&&n>0?$"{Townships.GroupName(g)} {n}":$"{Townships.GroupName(g)} satt"));  // ↳ Satt, wenn heute nichts mehr geht.
+        .Select(g=>room(g) is var n&&n>0?$"{Townships.GroupName(g)}\u00A0{n}":$"{Townships.GroupName(g)}\u00A0satt"));  // ↳ Satt, wenn heute nichts mehr geht. Geschützte Leerzeichen halten Ware und Menge beim Umbruch zusammen (BP-105.06).
 }  // ↳ Ende von Hud

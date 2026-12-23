@@ -129,14 +129,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(773,645,629,52,limits?"Leistung prüfen":"Verbindung prüfen",()=>{if(Current()){CloseSetupPage();devicePerformance=limits;}},primary:true);  // ↳ Das Bearbeiten ohne Profilwechsel fortsetzen.
         Button(773,722,629,52,"Geräteentwurf verwerfen",()=>{if(Current())EditDevice(saved);},dark:true);  // ↳ Nur den angezeigten Entwurf zurücknehmen.
     }  // ↳ Ende der Entscheidung über ungesicherte Felder.
+    // Ohne das Windows-Paket für x64 nennen beide Startknöpfe denselben Grund wie die Statuszeile. Bisher blieben sie dort
+    // ohne Hinweis matt (BP-136.01).
+    internal const string SetupUnsupported="Die Einrichtung erfordert das Windows-Paket für x64. Deinen eigenen Dienst kannst du unter „Verbindung“ eintragen.";  // ↳ Statuszeile und Sperrgrund.
+    internal static bool SetupSupported=>ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Nur ein unterstütztes Windows-Paket darf einen Dienst starten, auch die Probe fragt das.
     void SetupPage(){  // ↳ Startet ausschließlich eine lokale CPU-Installation nach Wahl des Spielers.
         if(setupChoice<0)setupChoice=Math.Max(0,Array.IndexOf(setupNames,setup.Endpoint?.Name??(Device.Enabled?Device.Name:"")));  // ↳ Bei der ersten Einrichtung das kleinste Modell vorauswählen.
         var saved=Device;int choice=setupChoice;  // ↳ Profil und Paketauswahl an die tatsächlich angezeigte Entscheidung binden.
         var next=saved with{Enabled=true,Name=setupNames[choice],Profile=InferenceProfile.Cpu};  // ↳ Die bestätigte Einrichtung startet grundsätzlich ein CPU-Profil.
         bool Active()=>setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Auch während einer späteren Bearbeitung den Abbruch zugänglich halten.
         bool pending=setupConfirm==next,active=Active();  // ↳ Der Download benötigt die Zustimmung für genau dieses Paket.
-        if(!active&&draftDevice!=saved&&(App.Testing||ModelSetup.Supported&&!OS.HasFeature("editor"))){SetupDraft(saved,draftDevice);return;}  // ↳ Weder offline noch mit Download still den alten Port verwenden.
-        bool supported=ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Nur ein unterstütztes Windows-Paket darf einen Dienst starten.
+        if(!active&&draftDevice!=saved&&(App.Testing||SetupSupported)){SetupDraft(saved,draftDevice);return;}  // ↳ Weder offline noch mit Download still den alten Port verwenden.
+        bool supported=SetupSupported;  // ↳ Nur ein unterstütztes Windows-Paket darf einen Dienst starten.
         bool Current()=>DeviceHelp&&setupPage&&!Active()&&Device==saved&&draftDevice==saved&&setupChoice==choice;  // ↳ Bei einem schnellen Wechsel keine veraltete Schaltfläche anwenden.
         void Start(bool download){  // ↳ Die endgültige Entscheidung unmittelbar vor dem Start prüfen.
             if(!supported||App.Testing||!Current()||(download?setupConfirm!=next:setupConfirm!=null))return;  // ↳ Kein Teststart und keine unbestätigte oder überholte Auswahl.
@@ -161,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint("Fehlende Dateien kommen von GitHub und Hugging Face. Das Spiel prüft die Dateien und startet den Dienst auf diesem Rechner. Vorhandene Pakete kannst du offline starten.",773,407,616,Sub,18,25);  // ↳ Keine Hofdaten an den Downloadanbieter übermitteln.
         string status=setup.Status;  // ↳ Der Dienst liefert ausschließlich festgelegte Rückmeldungen.
         if(pending)status=$"{setupTitles[setupChoice]}   ·   {setupSizes[setupChoice]} plus Dienst";  // ↳ Direkt vor dem Download dieselbe Wahl wiederholen.
-        else if(!supported)status="Die Einrichtung erfordert das Windows-Paket für x64. Deinen eigenen Dienst kannst du unter „Verbindung“ eintragen.";  // ↳ Andere Laufzeitumgebungen behalten den manuellen Zugang.
+        else if(!supported)status=SetupUnsupported;  // ↳ Andere Laufzeitumgebungen behalten den manuellen Zugang.
         Hint(status,773,544,614,Milk,18,24);  // ↳ Zeigt Fehler auch bei abgebrochener oder fehlender Verbindung.
         if(active&&setupNote!="")Hint(setupNote,773,635,614,Mint,17,23);  // ↳ Bei einem Startfehler bleibt der gesamte Raum für die konkrete Abhilfe frei.
         if(active){  // ↳ Ein laufender Start kann abgebrochen werden.
@@ -170,8 +174,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(773,722,393,52,"Herunterladen und starten",()=>Start(true),primary:true,advice:"Für fehlende Dateien ist Internet nötig. "+memory);  // ↳ Auch die letzte Bestätigung nennt Internetbedarf und das gewählte Profil.
             Button(1182,722,220,52,"Zurück",()=>setupConfirm=null,dark:true,control:"Download verwerfen");  // ↳ Ohne Verbindung oder Dateiänderung zurückkehren.
         }else{  // ↳ Offline-Start kann keine fehlenden Pakete nachladen.
-            Button(773,722,340,52,"Einrichten und starten",()=>{if(Current()){setupConfirm=next;setupNote="";}},primary:true,enabled:supported||App.Testing);  // ↳ Nur zur zweiten Entscheidung wechseln.
-            Button(1128,722,274,52,"Offline starten",()=>Start(false),dark:true,enabled:supported);  // ↳ Vorhandene Dateien prüfen, Netzwerkabrufe gesperrt lassen.
+            Button(773,722,340,52,"Einrichten und starten",()=>{if(Current()){setupConfirm=next;setupNote="";}},blocked:supported||App.Testing?null:SetupUnsupported,primary:true);  // ↳ Nur zur zweiten Entscheidung wechseln, ohne Windows-Paket mit Grund gesperrt.
+            Button(1128,722,274,52,"Offline starten",()=>Start(false),blocked:supported?null:SetupUnsupported,dark:true);  // ↳ Vorhandene Dateien prüfen, Netzwerkabrufe gesperrt lassen, ohne Windows-Paket mit Grund gesperrt.
         }  // ↳ Ende der Startauswahl.
     }  // ↳ Ende der Einrichtungsseite.
     void DevicePerformance(ModelEndpoint e){  // ↳ Zeigt Lastgrenzen, Gartenfrist und freiwillige Messung auf derselben Seite.

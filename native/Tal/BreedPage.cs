@@ -81,7 +81,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
         void Fact(string label,string text)  // ↳ Ein Absatz mit Bezeichnung links und Text rechts
         {  // ↳ Beginn von Fact
             T(label,876,y,110,13,Mint);  // ↳ Bezeichnung in der Farbe der Kartenköpfe
-            foreach(var row in Rows(text,417,16)){T(row,990,y,417,16,Milk);y+=21;}  // ↳ Text mit Umbruch, höchstens 90 Zeichen je Angabe
+            var (lines,shown)=Flow(text,417,16);foreach(var line in lines){T(line,990,y,417,shown,Milk,exact:true);y+=21;}  // ↳ Text mit Umbruch in einem Grad, höchstens 90 Zeichen je Angabe
             y+=8;  // ↳ Abstand zum nächsten Absatz
         }  // ↳ Ende von Fact
         if(spec is {} s){Fact("HERKUNFT",s.Origin);Fact("ABSTAMMUNG",s.Lineage);Fact("WESEN",s.Temper);Fact("KLIMA",s.Climate);Fact("LEISTUNG",s.Range);}  // ↳ Fünf Angaben aus dem Katalog

@@ -1,0 +1,89 @@
+# Wechselnde Wortlaute der Meldungen der Nachbarhöfe in der Hofpost (BP-086.05).
+# Zeile: Art|Satz. Art ist eine der Satzarten aus NeighbourNoteBook.Kinds. Platzhalter in geschweiften Klammern setzt
+# der Kern ein, jeder Platzhalter der Art steht genau einmal im Satz, andere gibt es nicht:
+#   angebot    Vorabend einer Partie mit eigener Preisgrenze. {hof} Name des Betriebs, {partie} Menge und Ware wie
+#              „4 × Möhre“, {ort} „am Hoftor und am Regionalmarkt“ oder „am Regionalmarkt“.
+#   zusage     Vorabend einer festen Lieferung ohne Preisgrenze (Bloom World ohne Preispläne). {hof}, {partie}.
+#   lager      Die frische Partie findet kein ausreichendes Gebot und bleibt im Lager. {hof}, {partie}, {gebot}
+#              Preisgrenze des Betriebs je Stück.
+#   lagertag   Dieselbe Partie findet auch an einem weiteren Morgen kein ausreichendes Gebot. {hof}, {partie}, {gebot}.
+#   lieferung  Der Regionalmarkt nimmt die Partie ab, der Stückpreis ändert sich. {hof}, {partie}, {güte} Name der
+#              Güte, {vorher} und {nachher} Stückpreis vor und nach der Lieferung.
+#   gleich     Der Regionalmarkt nimmt die Partie ab, der Stückpreis bleibt gleich. {hof}, {partie}, {güte}, {preis}.
+#   hoftor     Zusatz, wenn vorher mehrere Stück am Hoftor an Haushalte gingen. {stück} wie „2 Stück“.
+#   hoftor1    Zusatz, wenn vorher genau ein Stück am Hoftor an einen Haushalt ging.
+# Ein Satz endet mit Punkt, eine Zeile hat höchstens zwei Sätze, ohne Zahl, Preis, Trenner „·“, Frage oder Ausruf.
+# Zahlen und Preise kommen nur aus den Platzhaltern. Hinter {partie} folgt ein Leerzeichen oder der Punkt, so findet die
+# Probe der Hofpost die Ware einer Meldung (BP-137.01). Ein Name eines Betriebs steht ohne Artikel, denn die Namen sind
+# Hof, Gärtnerei und Bachwiesenhof. Darum greifen die Sätze den Betrieb nicht mit „er“ oder „sie“ auf, sondern mit „der
+# Betrieb“. angebot und zusage nennen morgen, angebot verspricht keinen Verkauf, denn der Betrieb hat eine Preisgrenze.
+# lagertag sagt mit weiter, noch, erneut, wieder oder auch heute, dass die Partie schon lag, gleich sagt unverändert,
+# hoftor und hoftor1 nennen das Hoftor. Die Sätze zu lieferung nennen beide Preise ohne Richtung, die Zahlen zeigen sie.
+# Damit alter und neuer Preis nie vertauscht erscheinen, steht jedes Paar in einer der Wendungen „von {vorher} auf
+# {nachher}“, „{nachher} statt {vorher}“, „jetzt {nachher}, vorher {vorher}“ oder „{vorher}, jetzt {nachher}“. Die erste
+# Zeile jeder Art ist der bisherige Wortlaut, nur lagertag ist neu. Mit den längsten Angaben braucht kein Satz unter
+# Meldungen mehr Zeilen als der bisherige Satz derselben Art (Clientprobe --tal-nachbarmeldungen).
+angebot|Morgen bietet {hof} {partie} {ort} an.
+angebot|{hof} bietet morgen {partie} {ort} an.
+angebot|Morgen früh bietet {hof} {partie} {ort} an.
+angebot|{hof} will morgen {partie} {ort} verkaufen.
+angebot|Morgen will {hof} {partie} {ort} verkaufen.
+angebot|{hof} hat morgen {partie} {ort} im Angebot.
+angebot|{hof} bringt morgen {partie} {ort} zum Verkauf.
+angebot|Für morgen kündigt {hof} {partie} {ort} an.
+angebot|{hof} stellt morgen {partie} {ort} zum Verkauf.
+angebot|Angebot für morgen: {hof} mit {partie} {ort}.
+angebot|Ab morgen bietet {hof} {partie} {ort} an.
+angebot|{hof} erntet morgen und bietet {partie} {ort} an.
+zusage|Morgen liefert {hof} {partie} an den Regionalmarkt.
+zusage|{hof} liefert morgen {partie} an den Regionalmarkt.
+zusage|Morgen früh schickt {hof} {partie} an den Regionalmarkt.
+zusage|{hof} bringt morgen {partie} zum Regionalmarkt.
+zusage|Für morgen hat {hof} dem Regionalmarkt {partie} zugesagt.
+zusage|{hof} beliefert morgen den Regionalmarkt mit {partie}.
+lager|{hof} lagert {partie}. Marktgebot unter {gebot} je Stück.
+lager|{hof} hält {partie} zurück. Der Markt bietet unter {gebot} je Stück.
+lager|{hof} behält {partie} im Lager, das Gebot liegt unter {gebot} je Stück.
+lager|{hof} verkauft {partie} heute nicht. Gebot unter {gebot} je Stück.
+lager|Unter {gebot} je Stück gibt {hof} {partie} nicht ab.
+lager|{hof} wartet mit {partie} auf mindestens {gebot} je Stück.
+lager|Kein Verkauf bei {hof}: {partie} brächte weniger als {gebot} je Stück.
+lager|{hof} nimmt {partie} wieder mit, verlangt sind {gebot} je Stück.
+lager|Zu wenig geboten: {hof} lagert {partie} und verlangt {gebot} je Stück.
+lager|{hof} legt {partie} ins Lager. Der Betrieb will {gebot} je Stück.
+lagertag|{hof} lagert {partie} weiter. Marktgebot noch unter {gebot} je Stück.
+lagertag|{hof} hält {partie} noch einen Tag zurück, verlangt sind {gebot} je Stück.
+lagertag|Auch heute verkauft {hof} {partie} nicht. Gebot unter {gebot} je Stück.
+lagertag|{hof} wartet weiter mit {partie} auf mindestens {gebot} je Stück.
+lagertag|Erneut zu wenig geboten: {hof} behält {partie} und will {gebot} je Stück.
+lagertag|{hof} bietet {partie} wieder an und findet kein Gebot ab {gebot} je Stück.
+lieferung|{hof} liefert {partie} an den Regionalmarkt. Stückpreis für Güte {güte} von {vorher} auf {nachher}.
+lieferung|{hof} verkauft {partie} am Regionalmarkt. Güte {güte} jetzt {nachher} statt {vorher}.
+lieferung|{hof} bringt {partie} zum Regionalmarkt. Güte {güte} von {vorher} auf {nachher} je Stück.
+lieferung|Neu am Regionalmarkt: {partie} von {hof}. Güte {güte} kostet {nachher} statt {vorher}.
+lieferung|{hof} gibt {partie} an den Regionalmarkt ab. Güte {güte} jetzt {nachher}, vorher {vorher}.
+lieferung|Lieferung von {hof}: {partie} am Regionalmarkt. Güte {güte} {nachher} statt {vorher}.
+lieferung|{hof} beliefert den Regionalmarkt mit {partie}. Güte {güte} {nachher} statt {vorher}.
+lieferung|{hof} setzt {partie} am Regionalmarkt ab. Güte {güte} geht von {vorher} auf {nachher}.
+lieferung|Am Regionalmarkt verkauft {hof} {partie}. Güte {güte} kostet jetzt {nachher} statt {vorher}.
+lieferung|{hof} liefert heute {partie} an den Regionalmarkt. Güte {güte} {vorher}, jetzt {nachher}.
+lieferung|Der Regionalmarkt nimmt {partie} von {hof} ab. Güte {güte} {nachher} statt {vorher}.
+lieferung|{hof} verkauft {partie} an den Regionalmarkt. Stückpreis Güte {güte} {nachher} statt {vorher}.
+gleich|{hof} liefert {partie} an den Regionalmarkt. Stückpreis für Güte {güte} unverändert {preis}.
+gleich|{hof} verkauft {partie} am Regionalmarkt. Güte {güte} bleibt unverändert bei {preis}.
+gleich|{hof} bringt {partie} zum Regionalmarkt. Güte {güte} unverändert {preis} je Stück.
+gleich|Neu am Regionalmarkt: {partie} von {hof}. Güte {güte} kostet unverändert {preis}.
+gleich|{hof} beliefert den Regionalmarkt mit {partie}. Güte {güte} unverändert {preis}.
+gleich|Am Regionalmarkt verkauft {hof} {partie}. Für Güte {güte} gilt unverändert {preis} je Stück.
+hoftor|{stück} gingen vorher am Hoftor an Haushalte im Dorf.
+hoftor|Vorher verkaufte der Betrieb {stück} am Hoftor.
+hoftor|Am Hoftor gingen vorher {stück} an Haushalte im Dorf.
+hoftor|Zuvor kauften Haushalte aus dem Dorf {stück} am Hoftor.
+hoftor|Zuvor holten Leute aus dem Dorf {stück} am Hoftor ab.
+hoftor|Vor dem Markt verkaufte der Betrieb {stück} am Hoftor ins Dorf.
+hoftor1|Ein Stück ging vorher am Hoftor an einen Haushalt.
+hoftor1|Vorher verkaufte der Betrieb ein Stück am Hoftor.
+hoftor1|Am Hoftor ging vorher ein Stück an einen Haushalt im Dorf.
+hoftor1|Zuvor kaufte ein Haushalt aus dem Dorf ein Stück am Hoftor.
+hoftor1|Zuvor holte jemand aus dem Dorf ein Stück am Hoftor ab.
+hoftor1|Vor dem Markt verkaufte der Betrieb ein Stück am Hoftor ins Dorf.

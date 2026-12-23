@@ -8,6 +8,7 @@ public sealed record SaplingSpot(Cell At,FinePoint Pivot);  // ↳ Der Zugang ka
 public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=0,int Units=0,int Buyer=0){  // ↳ Definiert den Datensatz TaskOrder
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Chair {get;init;}  // ↳ Nur eine einmalige Sitzwahl gehört in den Auftrag. Ältere Pausen folgen dem gespeicherten Pausenplatz.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? GardenSeat {get;init;}  // ↳ Nur bei einer Pause auf der Wiese die Kennung des tatsächlich gewählten Stuhls festhalten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Piece {get;init;}  // ↳ Stück im Eigenheim, an dem Schlaf, Mahlzeit, Trinken oder Pause stattfinden (BP-021.41), sonst 0.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SaplingSpot? TreeSpot {get;init;}  // ↳ Nur freie Pflanzaufträge benötigen einen eigenen Stammort.
     internal Site SaplingSite(int id)=>new(id,"apple",TreeSpot?.At??Goal.Offset(0,-1),0,0){Cultivar=K==""?null:K,Pivot=TreeSpot?.Pivot};  // ↳ Bei alten Aufträgen liegt der Stamm genau ein Feld nördlich des Zugangs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedOutline? Form {get;init;}  // ↳ Definiert die Eigenschaft Form vom Typ BedOutline?
@@ -176,6 +177,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,"fish_probe"=>1.8,"fish_skim"=>3.4,  // ↳ Für "fish_filter" gilt 4.5. Messen und Abschöpfen kosten Arbeitszeit (BP-047.06, 047.11).
         "pas_buy"=>2.4,"pas_give"=>2,"pas_hay"=>2.6,"pas_water"=>1.8,"pas_trough"=>4,"pas_care"=>2.2,"pas_muck"=>3.6,"pas_shear"=>4.4,"pas_milk"=>3.2,"pas_sort"=>1.6,"pas_compost"=>2.4,"pas_spin"=>5,"pas_cheese"=>4,"pas_yogurt"=>3,  // ↳ Arbeiten bei den Weidetieren (BP-052.02, 054.01, 048.02), Scheren, Spinnen und der Bau der Weidetränke (BP-051.03) dauern am längsten.
+        "dine" or "read" or "shower" or "bathe" or "laundry"=>HomeLife.Minutes(tool)/ClockRate,  // ↳ Pausen im Eigenheim in Spielminuten (BP-021.41).
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
     };  // ↳ Ende von Duration
     public static string Label(string tool)=>tool switch{
@@ -196,9 +198,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
         Outskirts.Tool=>"Streifzug ins Umland",  // ↳ Gang vom Wanderweg in Talwald, an den Talbach oder auf den Talhang (BP-093.01, BP-093.04), auch in ein Gebiet der Landkarte (BP-012.01).
         Smokery.Tool=>"Fische räuchern",  // ↳ Gang an die Räucherkammer (BP-047.13).
+        FestTasks.Tool=>"Beim Fest mitmachen",  // ↳ Gang zum Festplatz am Jahreszeitenfest (BP-088.06).
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
+        "dine"=>"Am Tisch essen","read"=>"Lesen","shower"=>"Duschen","bathe"=>"Baden","laundry"=>"Wäsche waschen",  // ↳ Pausen an den Möbeln des Eigenheims.
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
         "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben","fish_probe"=>"Wasser messen","fish_skim"=>"Laub abschöpfen",  // ↳ Für "hen_breed" gilt "Brut beginnen"
@@ -251,7 +255,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||Pasture.Job(j.Tool)||j.Tool==Outskirts.Tool||Smokery.Job(j.Tool)); // ↳ Einzelbesuche wie Küche, Hühnerstall, Offenstall, Teich, Bienenstand, Räucherkammer und Streifzug ins Umland lassen keine weiteren Aufträge zu, sonst wäre der Spielstand ungültig. Den Offenstall nahm die Liste bis zum 22.12. nicht auf (BP-052.02).
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "dine" or "read" or "shower" or "bathe" or "laundry" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool)||Pasture.Job(j.Tool)||j.Tool==Outskirts.Tool||Smokery.Job(j.Tool)||FestTasks.Job(j.Tool)); // ↳ Einzelbesuche wie Küche, Hühnerstall, Offenstall, Teich, Bienenstand, Räucherkammer, Streifzug ins Umland und das Mitmachen beim Fest (BP-088.06) lassen keine weiteren Aufträge zu, sonst wäre der Spielstand ungültig. Den Offenstall nahm die Liste bis zum 22.12. nicht auf (BP-052.02). Pausen im Eigenheim gehören dazu (BP-021.41).
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -647,6 +651,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Shipping(j.Tool))return FreightStep(actor,j);  // ↳ Liefert FreightStep(actor,j), falls Shipping(j.Tool)
         if(j.Tool is "meal" or "drink" or "snack")return CompleteBreak(j);  // ↳ Liefert CompleteBreak(j), falls j.Tool is "meal" or "drink" or "snack"
         if(j.Tool=="sit")return FinishPause(j);  // ↳ Liefert FinishPause(j), falls j.Tool=="sit"
+        if(HomeLife.Break(j.Tool))return FinishHomeBreak(j);  // ↳ Essen am Tisch, Lesen, Duschen, Baden und Wäsche im Eigenheim.
         if(j.Tool=="earth")return FinishEarth(j);  // ↳ Liefert FinishEarth(j), falls j.Tool=="earth"
         if(Pasture.Job(j.Tool))return DoPasture(actor,j);  // ↳ Arbeiten am Offenstall und die Verarbeitung im Landhaus (BP-052.02, 054.01).
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
@@ -655,6 +660,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
         if(Apiary.Job(j.Tool))return DoBees(actor,j);  // ↳ Arbeiten am Bienenstand (BP-052.01).
         if(Smokery.Job(j.Tool))return DoSmoke(actor,j);  // ↳ Räuchern an der Räucherkammer (BP-047.13).
+        if(FestTasks.Job(j.Tool))return DoFest(actor,j);  // ↳ Aufgabe am Festplatz eines Jahreszeitenfests (BP-088.06).
         if(j.Tool=="plant")return Plant(j);  // ↳ Liefert Plant(j), falls j.Tool=="plant"
         if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
         if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"
@@ -770,6 +776,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Span<double> atStop=stackalloc double[S.People.Count];  // ↳ Merkt je Person nur für diesen Aufruf die Zeit am erreichten Ziel.
         while(seconds>1e-8){  // ↳ Wiederholt den Block, solange seconds>1e-8
             bool asleep=Sleeping;  // ↳ Initialisiert asleep mit Sleeping
+            double recovery=asleep?SleepRate(Player.Jobs[0]):1;  // ↳ Bett, Komfort und Raumwirkung im Eigenheim, sonst 1 (BP-021.38).
             double remaining=Resting?Remaining:double.PositiveInfinity;  // ↳ Initialisiert remaining mit je nach Resting entweder Remaining oder double.PositiveIn…
             double dt=Math.Min(Math.Min(asleep?.25:AwakeStep,seconds),Math.Min(1440-F.Minutes,remaining)/ClockRate);  // ↳ Initialisiert dt mit den kleineren Wert aus (Math.Min(asleep?.25:AwakeStep,seconds)…
             if(S.Staff is {Crew.Count:>0})dt=Math.Min(dt,(Math.Floor(F.Minutes+1e-8)+1-F.Minutes)/ClockRate);  // ↳ Jede Schichtgrenze liegt auf einer vollen Minute und trennt nur die Teilschritte.
@@ -787,7 +794,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             RulesBetween(clock,F.Minutes);  // ↳ Ruft RulesBetween auf
             CarterReturn();  // ↳ Der Fuhrmann kommt zurück, sobald die Uhr seine Rückkehr erreicht (BP-012.07).
             HallTick(atStop);  // ↳ Das Regal und die Kasse zählen nur die Zeit seit der Ankunft.
-            S.Body=S.Body.After(dt*ClockRate,asleep);  // ↳ Setzt S.Body auf S.Body.After(dt*ClockRate,asleep)
+            S.Body=S.Body.After(dt*ClockRate,asleep,recovery);  // ↳ Hunger, Durst und Müdigkeit, im Schlaf mit der Erholung des Schlafplatzes.
             if(F.Minutes>=1440-1e-8){  // ↳ Führt den Zweig aus, wenn F.Minutes>=1440-1e-8
                 var result=CloseDate(true);  // ↳ Initialisiert result mit CloseDate(true)
                 Say(result.Message,true);  // ↳ Ruft Say auf

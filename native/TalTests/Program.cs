@@ -27,6 +27,8 @@ if(args is ["--rasen"]){SwardTests.Run();return;}  // ↳ Grasnarbe abtragen und
 if(args is ["--maehspur"]){HabitatTests.StrokeTests();return;}  // ↳ Runder Mähpinsel mit Fläche aus Zehntelmetern (BP-046.03).
 if(args is ["--hofpost"]){GuideTests.MarketPost();return;}  // ↳ Marktmeldungen nur zu eigener Ware als neu (BP-137.01).
 if(args is ["--fensterhilfe"]){GuideTests.WindowHelp();return;}  // ↳ Hilfethemen der Fenster seit 1.6, von der Talgeschichte bis zur Betriebsübersicht (BP-136.01).
+if(args is ["--kassenhilfe"]){GuideTests.CashHelp();return;}  // ↳ Hilfethemen für Versicherung und Hofübergabe der Hofkasse (BP-136.01).
+if(args is ["--hofbuchhilfe"]){GuideTests.LedgerHelp();return;}  // ↳ Hilfethemen für Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01).
 if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();CutFlowerTests.Meadow();SwardTests.Run();EnterpriseTests.BatteryAssets();EnterpriseTests.PartialCover();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers sowie die Versicherungserstattung beim Roden nach Teilernte prüfen, dazu den Schnitt der Wiesenblumen als Zugang von Ware.
 if(args is ["--freigabestaende"]){ReleaseSaveTests.Run();return;}  // ↳ Nur die Spielstände früherer Freigaben laden und weiterspielen.
@@ -129,6 +131,7 @@ if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäst
 if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nur die Baugebühr für weitere Gewächshäuser und Schuppen (BP-014.06).
 if(args.Contains("--dorfprojekte-wert")){ProjectTests.Value();return;}  // ↳ Misst für die Balance den Lohn von auswärts mit und ohne Dorfprojekte (BP-088.05), nicht im Kernlauf.
 if(args.Contains("--dorfprojekte")){ProjectTests.Run();return;}  // ↳ Prüft nur die Dorfprojekte mit Gaben, Bau, Einweihung und Wirkungen (BP-088.05).
+if(args.Contains("--mitmachen")){FestivalTaskTests.Run();return;}  // ↳ Prüft nur das Mitmachen beim Jahreszeitenfest mit Aufgabe, Ware, Freundschaft und Festbuch (BP-088.06).
 if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
 if(args.Contains("--spielleitung")){DirectorTests.Run();return;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
@@ -147,6 +150,7 @@ if(args.Contains("--konkurrenz")){RivalTests.Run();return;}  // ↳ Prüft nur d
 if(args.Contains("--nachbarbetriebe")){RivalFirmTests.Run();return;}  // ↳ Prüft nur die Betriebsbücher der Nachbarhöfe: Bilanz, Kosten, Kredit, Wachstum, Aufgabe, Nachfolge, Reaktion, Ernteausfall und Anteile (BP-086.03).
 if(args.Contains("--hoftor")){RivalHomeTests.Run();return;}  // ↳ Prüft nur das Hoftor der Nachbarhöfe: Zug und Bindung samt Erinnerungen, Buchungen, Kundenwechsel, Mahlzeiten, Hofbuch und Ladeprüfung (BP-086.03, BP-083.05).
 if(args.Contains("--jahresvergleich")){YearRaceTests.Run();return;}  // ↳ Prüft nur den Jahresvergleich der Höfe im Talboten: Jahresstände, Rangfolge, Anteile, Medaillen, Zeile, Meldung und Ladeprüfung (BP-086.04).
+if(args.Contains("--nachbarmeldungen")){NeighbourNoteTests.Run();return;}  // ↳ Prüft nur die wechselnden Wortlaute der Meldungen der Nachbarhöfe: Tabelle, Gegenproben, Angaben gegen die Buchung, Folge je Betrieb und Laden (BP-086.05).
 if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
 if(args.Contains("--tagesablauf")){DayRoutineTests.Run();return;}  // ↳ Prüft nur den eigenen Tagesablauf der Dorfbewohner (BP-058.18).
 if(args.Contains("--dorfgeschichten")){TaleTests.Run();return;}  // ↳ Prüft nur die Geschichten der Dorfbewohner mit Kapiteln und Bitten (BP-058.19).
@@ -169,6 +173,7 @@ if(args.Contains("--einbauten")){FittingTests.Run();return;}  // ↳ Kurzlauf f�
 if(args.Contains("--hausbau")){HouseTests.Run();RoofTests.Run();return;}  // ↳ Kurzlauf für das Eigenheim nach eigenem Grundriss (BP-021.25 bis 021.27) samt Dachformen (BP-021.33).
 if(args.Contains("--dachformen")){RoofTests.Run();return;}  // ↳ Kurzlauf nur für Dachformen, Neigung und Giebel (BP-021.33).
 if(args.Contains("--einrichten")){FurnishTests.Run();return;}  // ↳ Kurzlauf für Möbelkatalog und Einrichtung des Eigenheims (BP-021.36, 021.28).
+if(args.Contains("--wohnen")){LivingTests.Run();return;}  // ↳ Kurzlauf für Wohnort, Raumnutzung und Raumwirkung im Eigenheim (BP-021.41, 021.29, 021.38).
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
 if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
@@ -231,6 +236,7 @@ RivalTests.Run();  // ↳ Prüft die Nachbarhöfe am Markt direkt nach der Börs
 RivalFirmTests.Run();  // ↳ Prüft die Betriebsbücher der Nachbarhöfe direkt nach ihrer Kernregel am Markt (BP-086.03).
 RivalHomeTests.Run();  // ↳ Prüft das Hoftor der Nachbarhöfe direkt nach ihren Betriebsbüchern (BP-086.03).
 YearRaceTests.Run();  // ↳ Prüft den Jahresvergleich der Höfe nach Betriebsbuch und Hoftor (BP-086.04).
+NeighbourNoteTests.Run();  // ↳ Prüft die wechselnden Wortlaute der Meldungen der Nachbarhöfe nach dem Jahresvergleich (BP-086.05).
 FriendTests.Run();  // ↳ Prüft Freundschaften, Gespräche und Geschenke im Dorf (BP-058).
 TaleTests.Run();  // ↳ Prüft die Geschichten der Dorfbewohner, die beim Plaudern erzählt werden (BP-058.19).
 MemoryTests.Run();  // ↳ Prüft das Gedächtnis der Menschen im Tal mit Gewicht und Verfall (BP-083.05).
@@ -295,6 +301,7 @@ DayRoutineTests.Run();  // ↳ Prüft den eigenen Tagesablauf der Dorfbewohner n
 NewsTests.Run();  // ↳ Nachrichten aus dem Dorf nach dem Dorfkalender, weil Termine ihnen die Zeile im Talboten nehmen (BP-087.01, Wetterlagen BP-087.02).
 EchoTests.Run();  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf, deren Stelle sie am Morgen nach einer Lieferung einnehmen (BP-087.03).
 ProjectTests.Run();  // ↳ Prüft die Dorfprojekte nach dem Dorfkalender, weil ihre Wirkungen Markttag, Feste und Gäste anheben (BP-088.05).
+FestivalTaskTests.Run();  // ↳ Prüft das Mitmachen beim Jahreszeitenfest nach den Dorfprojekten, beide gehören zum Dorfleben (BP-088.06).
 DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 BreedTests.Run();  // ↳ Tierrassen im Hühnerstall und im Offenstall nach den Weidetieren (BP-051.03).
@@ -303,6 +310,7 @@ FittingTests.Run();  // ↳ Einbauten aus dem Baubuch im Gesamtlauf (BP-021.32).
 HouseTests.Run();  // ↳ Eigenheim nach eigenem Grundriss im Gesamtlauf (BP-021.25 bis 021.27).
 RoofTests.Run();  // ↳ Dachformen, Neigung und Giebel des Eigenheims im Gesamtlauf (BP-021.33).
 FurnishTests.Run();  // ↳ Möbelkatalog und Einrichtung des Eigenheims im Gesamtlauf (BP-021.36, 021.28).
+LivingTests.Run();  // ↳ Wohnen im Eigenheim im Gesamtlauf (BP-021.41, 021.29, 021.38).
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
