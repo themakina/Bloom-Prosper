@@ -72,14 +72,14 @@ cafe|egg|0|2|Die Eier vom Hof werden heute bunt bemalt.
 cafe|honig|*|1|Der Honig vom Hof steht heute zum Tee auf dem Tisch.
 cafe|honig|*|1|Mit dem Honig vom Hof backt die Küche Honigkuchen.
 cafe|honig|*|1|Ein Stammgast hat schon ein Glas Honig vom Hof bestellt.
-cafe|milch|*|1|Die Milch vom Hof schäumt heute im Kaffee der Gäste.
-cafe|milch|*|1|Aus der Milch vom Hof kocht die Küche einen Pudding.
-cafe|milch|*|1|Zum Frühstück gibt es heute Kakao mit Milch vom Hof.
+cafe|milch kuhmilch|*|1|Die Milch vom Hof schäumt heute im Kaffee der Gäste.
+cafe|milch kuhmilch|*|1|Aus der Milch vom Hof kocht die Küche einen Pudding.
+cafe|milch kuhmilch|*|1|Zum Frühstück gibt es heute Kakao mit Milch vom Hof.
 cafe|joghurt|*|1|Der Joghurt vom Hof kommt heute mit Früchten ins Glas.
 cafe|joghurt|*|1|Zum Frühstück gibt es heute Joghurt vom Hof mit Honig.
 cafe|joghurt|*|1|Die Gäste löffeln heute den Joghurt vom Hof.
-cafe|egg honig milch joghurt|*|2|Zum Frühstück für Gruppen kommt die Lieferung gerade recht.
-cafe|egg honig milch joghurt|*|3|Aus der Lieferung backt das Café für einen Kindergarten.
+cafe|egg honig milch kuhmilch joghurt|*|2|Zum Frühstück für Gruppen kommt die Lieferung gerade recht.
+cafe|egg honig milch kuhmilch joghurt|*|3|Aus der Lieferung backt das Café für einen Kindergarten.
 cafe|holunderbluete mint|*|1|Die Kräuter vom Hof kommen heute frisch in die Limonade.
 cafe|holunderbluete mint|*|1|Aus den Blüten und Kräutern vom Hof wird ein Tee.
 cafe|holunderbluete mint|*|2|Ausflügler fragen nach der Limonade mit Ware vom Hof.
@@ -95,7 +95,7 @@ cafe|blatt|*|2|Am Wochenende ist der Salatteller mit Ware vom Hof gefragt.
 cafe|*|*|4|Im Backkurs verarbeiten Kinder heute die Ware vom Hof.
 cafe|*|*|4|Zur Vorlesestunde gibt es Kuchen mit Ware vom Hof.
 cafe|berry heidelbeere|*|4|Im Backkurs werden Törtchen mit Beeren vom Hof gebacken.
-cafe|egg honig milch joghurt|*|4|Für den Backkurs der Kinder kommt die Lieferung gerade recht.
+cafe|egg honig milch kuhmilch joghurt|*|4|Für den Backkurs der Kinder kommt die Lieferung gerade recht.
 cafe|*|*|5|Nach altem Rezept backt das Café heute mit Ware vom Hof.
 cafe|*|*|5|Ältere Gäste loben den Kuchen nach altem Rezept mit Hofware.
 cafe|berry heidelbeere|*|5|Die Beeren vom Hof kommen in einen Kuchen nach altem Rezept.
@@ -194,6 +194,12 @@ inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Gäste bestell
 inn|kaese|*|1|Der Käse vom Hof kommt heute zur Brotzeit auf den Tisch.
 inn|kaese|*|1|Die Küche backt heute Flammkuchen mit dem Käse vom Hof.
 inn|kaese|*|1|Gäste loben den Käse vom Hof zum Wein.
+# Kuhmilch der Rinder (BP-051.03): Milchreis und Soße das ganze Jahr, Kartoffelbrei im Herbst und Winter, Pfannkuchen im
+#   Frühling und Sommer, wie die Anlässe in Anfragen.psv. Im Café zählt die Kuhmilch zu den Sätzen über Milch vom Hof.
+inn|kuhmilch|*|1|Aus der Milch vom Hof kocht die Küche heute Milchreis.
+inn|kuhmilch|*|1|Die Küche rührt heute mit der Milch vom Hof eine Soße an.
+inn|kuhmilch|2 3|1|Zum Braten gibt es heute Kartoffelbrei mit Milch vom Hof.
+inn|kuhmilch|0 1|1|Die Küche backt heute Pfannkuchen mit der Milch vom Hof.
 inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|2|Das Buffet im Saal hat heute Spezialitäten vom Hof.
 inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|3|Gäste aus der Stadt loben die Spezialitäten vom Hof.
 inn|kraut|*|1|Die Kräuter vom Hof würzen heute das Tagesgericht.

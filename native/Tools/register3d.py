@@ -2180,17 +2180,17 @@ LOG.update(Erstesbeetspiel="Sammlung26-Linux")  # ↳ Lernwegprobe samt Schritt 
 EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran, ohne Lernweg bleibt sie stehen, "
                 "nach dem Umgraben steht die Figur außerhalb der Erde hinter dem Beet, im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
-# BP-087.03: Echo der Lieferungen im Talboten. 247 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
+# BP-087.03: Echo der Lieferungen im Talboten. 251 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
 # Jahreszeit und Spieljahr des Liefertags, am Morgen nach einer gelieferten Anfrage oder Abholung an Stelle der Nachricht
 # aus dem Dorf. Kein Echo wiederholt einen Anlass. Kern und Talbote laufen auf dem Lauf mit den Echos des vierten und
 # fünften Jahres.
 LOG.update(Echokern="Sammlung29-Linux", Echospiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem Lauf, der neue Echos bis ins fünfte Jahr bringt.
 PROBE_TYPES.update(Echokern="Kern", Echospiel="Spiel")  # ↳ Trennt Tabelle, Wahl und Belege im Kern von der Zeile im Talboten.
-EVIDENCE.update(Echokern="247 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, jede Zeile erreichbar, kein Satz wie ein Anlass, Verteilung genau nach Gewicht, "
+EVIDENCE.update(Echokern="251 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, auch für die Kuhmilch in Café und Gasthof, jede Zeile erreichbar, kein Satz wie ein Anlass, Verteilung genau nach Gewicht, "
                 "sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, fremde und ältere Belege ohne Echo, "
                 "ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Echospiel="Echo nach einer Einzelabholung der Mühle im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
-                "alle 247 Sätze mit Ort in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+                "alle 251 Sätze mit Ort in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # Erinnerung im Plaudern (BP-058.15 mit BP-083.05). Die stärkste wirksame Erinnerung eines Haushalts ist eine eigene
 # Gesprächszeile. Kern und Fenster der Freundschaft stehen auf dem Lauf dieses Pakets.
