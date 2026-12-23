@@ -451,6 +451,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in LandMapChecks())yield return frame;  // ↳ Prüft die Landkarte nach dem Umland, aus dem ihr Verweis führt (BP-012.01).
         foreach(var frame in RelicMapChecks())yield return frame;  // ↳ Prüft die Fundstellen auf der Landkarte (BP-012.02).
         foreach(var frame in HouseChecks())yield return frame;  // ↳ Prüft den Hausbau nach der Landkarte (BP-021.25 bis 021.27).
+        foreach(var frame in FurnishChecks())yield return frame;  // ↳ Prüft danach das Einrichten des Eigenheims (BP-021.28, BP-021.36).
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()

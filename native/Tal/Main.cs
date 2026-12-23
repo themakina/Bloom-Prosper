@@ -744,7 +744,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Panel=="profiles"&&Ui.CloseStatement())return;  // ↳ Zuerst zur Platzwahl zurückkehren.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
-            if(Tool==HouseTool&&CancelHouseDrag())return;  // ↳ Esc bricht im Hausbau zuerst den laufenden Zug ab, dann schließt es das Fenster.
+            if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()))return;  // ↳ Esc bricht im Hausbau zuerst den laufenden Zug ab, legt beim Einrichten das Stück ab oder hebt die Wahl auf, dann schließt es das Fenster.
             if(MustChoose||CancelDrawing())return;  // ↳ Alle weiteren Entwürfe behalten die bisherige Rücknahme.
             if(Panel!=""||Tool!="look")Open("");else Open("options");  // ↳ Ruft Open mit "" auf, falls Panel!=""||Tool!="look"
             return;  // ↳ Beendet den Aufruf
@@ -753,6 +753,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Ui.PickingCare&&k.CtrlPressed&&k.Keycode==Key.Z){Ui.UndoCarePoint();return;}  // ↳ Nur den letzten markierten Pflegebereich entfernen.
         if(PointSeedsActive&&k.CtrlPressed&&k.Keycode==Key.Z){UndoPointSeed();return;}  // ↳ Entfernt nur den letzten Punkt der offenen Aussaat.
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
+        if(Tool==HouseTool&&HouseFurnish&&k.Keycode==Key.Delete){if(FurnishHand==null)RemoveFurnish();return;}  // ↳ Entf nimmt das gewählte Stück aus dem Entwurf, nicht während eines Umsetzens.
         if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
         if(Tool==HouseTool&&(k.CtrlPressed&&k.Keycode is Key.Z or Key.Y||k.Keycode==Key.Enter)){  // ↳ Hausbau: Strg + Z, Strg + Y und Enter wirken auf den Entwurf.
             if(!pressWorld){if(k.Keycode==Key.Enter)ConfirmHouse();else if(k.Keycode==Key.Z)UndoHouse();else RedoHouse();}  // ↳ Nicht mitten im Zug.
@@ -780,7 +781,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             case Key.F1:Ui.Explain();break;  // ↳ Behandelt den Wert Key.F1
             case Key.Space:Paused=!Paused;break;  // ↳ Behandelt den Wert Key.Space
             case Key.R:  // ↳ Behandelt den Wert Key.R
-                if(Radial)FlipBend();  // ↳ Prüft die Bedingung (Radial)FlipBend();
+                if(Tool==HouseTool&&HouseFurnish)TurnFurnish();  // ↳ Beim Einrichten dreht R das Stück am Zeiger oder das gewählte Stück.
+                else if(Radial)FlipBend();  // ↳ Prüft die Bedingung (Radial)FlipBend();
                 else if(StraightPath&&PrecisePath)TurnLane();  // ↳ Dreht eine frei gesetzte Gerade um die Mitte des Entwurfs.
                 else if(InkBed&&ActivePhase() is {} ink)ShiftPlan(ink.Anchor,1);  // ↳ Die Vorlage dreht sich samt Aussparungen.
                 else if(SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);  // ↳ Prüft die Bedingung (SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);
@@ -799,7 +801,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.PlanningSeed){pressWorld=false;Drag=null;return;}  // ↳ Auch ein vor dem Öffnen begonnener Weltgriff darf nicht zur Saat werden.
             if(Tool==HouseTool){  // ↳ Hausbau: Loslassen führt den Schritt aus, über einem Fenster verfällt der Zug.
                 bool held=pressWorld;pressWorld=false;Drag=null;  // ↳ Nur ein Druck auf der Karte zählt.
-                if(held&&!Ui.Covered(m.Position))HouseRelease(m.Position);else CancelHouseDrag();  // ↳ Schritt oder Abbruch.
+                if(held&&!Ui.Covered(m.Position))HouseRelease(m.Position,m.ShiftPressed);else CancelHouseDrag();  // ↳ Schritt oder Abbruch, Umschalt behält beim Einrichten das Stück in der Hand.
                 return;  // ↳ Keine weitere Werkzeugaktion.
             }  // ↳ Ende des Hausbaus.
             if(Ui.PickingCare&&pressWorld){  // ↳ Der Entwurf bleibt von den Direktwerkzeugen getrennt.
@@ -835,7 +837,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
             else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
                 if(GardenMove!=null){BackToPiece();return;}  // ↳ Rechtsklick verwirft nur den noch offenen Standort.
-                if(Tool==HouseTool&&CancelHouseDrag())return;  // ↳ Im Hausbau bricht der Rechtsklick zuerst den laufenden Zug ab.
+                if(Tool==HouseTool&&(CancelHouseDrag()||CancelFurnish()))return;  // ↳ Im Hausbau bricht der Rechtsklick zuerst den laufenden Zug ab oder legt das Stück ab.
                 if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
                 if(Panel=="retreat"){Ui.CancelSeats();return;}  // ↳ Rechtsklick verwirft den Vorschlag ohne Gespräch oder Weltauftrag.
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
