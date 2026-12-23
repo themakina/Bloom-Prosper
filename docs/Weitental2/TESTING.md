@@ -1,5 +1,26 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Wiesenblumen in Horsten und Flecken
+
+[Spielcode 34483c1cbe13](https://github.com/themakina/Bloom-Prosper/commit/34483c1cbe13eb6700bb48db698b15a092498d2ce8e7b8fa5ad0a6629618fd91) · [Prüfstand c0b0f8ebc92a](https://github.com/themakina/Bloom-Prosper/commit/c0b0f8ebc92a298d7ee9184f9170e509035c8ed77f98da5a06985ef90fe3c54c) · [Vollständiger Prüflauf unter Linux](Tests31/Wiesenhorste-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Wiesenhorste-Linux.txt 'Wiesenblumen in Horsten und Flecken: Mohn, Margeriten, Salbei, Kerbel und Lavendel, vier Dichten, Mahd und Wegbau. Linux ohne Bildausgabe. Persönliche Windows-Prüfung offen.' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) stehen Mohn, Margeriten und Lavendel in dichten Horsten am Rand der Wiese. Im Spiel standen die fünf Wiesenblumen bisher als kleine, lockere Gruppen, deren Art je Meter zufällig wechselte, und das Gras überragte viele Blüten.
+
+- **Flecken gleicher Art.** Jede Art hat ein eigenes, langsam wechselndes Feld, am Ort gewinnt die stärkste. So entstehen Flecken von rund neun Metern, an den Rändern mischen sich die Arten. `OK BLÜTENHORSTE` zählt auf Üppig im Schaugarten 438 von 542 Horsten mit einer gleichen Art im Umkreis von 2,2 m (81 %).
+- **Dichtere Kerne.** Im Kern eines Blütenflecks blüht auf Üppig etwa jeder dritte freie Wiesenmeter, dazwischen nur vereinzelte Horste. Im Schaugarten stehen auf Üppig 542 statt 342 Horste (Mohn 79, Margeriten 56, Salbei 163, Kerbel 175, Lavendel 69), auf Natürlich 228 statt 183. Höhere Dichten ergänzen weiterhin nur Horste, `OK BLÜTENSAUM` prüft das auf allen vier Stufen.
+- **Volle Horste über dem Gras.** Lavendel wächst als halbrunder Busch mit silbrigem Blattpolster und 17 Ähren in Lavendelblau. Mohn trägt 11 statt 5 Blüten in Scharlachrot, Margeriten 15 statt 9, Salbei 13 statt 9 Ähren, Kerbel sechs statt vier Dolden. Die Stiele reichen 32 bis 72 cm hoch, die Horste sind etwas größer. Die Wurzel sitzt weiter innen im Meter, damit kein Horst in Wand oder Beet ragt.
+- **Bildlast.** Ein Horst hat in der Nahansicht Mohn 462, Margeriten 1230, Salbei 975, Kerbel 1146 und Lavendel 970 Dreiecke. Die Messung auf einer Grafikkarte je Profil steht aus.
+- **Unverändert.** Blüten stehen nur auf freien Wiesenmetern, unabhängig von Wegen und Beeten. Ein Wegbau und die Mahd entfernen sie je Meter, nach dem Nachwachsen kehren sie mit derselben Art an denselben Ort zurück (`OK WIESENMAHD`, `OK BLÜTENWECHSEL`). Die kleinen Wiesenblüten im Gras sind unverändert.
+- **Gegenprobe.** Mit einer zufälligen Art je Meter in denselben dichten Flecken stehen nur 265 von 542 Horsten neben ihrer Art (49 %), die Probe scheitert an „Wiesenblumen ohne Flecken gleicher Art“. Sie lief auf dem Spielcode dieses Laufs.
+- **Bildvergleich.** Unter Linux mit OpenGL-Softwaredarstellung auf Ultra+ zeigen die Nahansichten eines neuen Hofs Lavendelbüsche, Mohn- und Margeritenhorste über dem Gras. Aus der Startkamera wirkt die Wiese weiter wie Rasen mit einzelnen Blüten: Gras, Farbe und Abstand bestimmen das Bild dort stärker.
+- **Übrige Prüfzeilen.** Kern-, Client-, Hilfe- und Gartenlauf melden 1444 OK-Zeilen ohne Fehler.
+
+Windows, Grafikkarte und die persönliche Abnahme stehen aus.
+
 ## Laub behält im Morgenlicht sein Grün
 
 [Spielcode 9a46ddbe9853](https://github.com/themakina/Bloom-Prosper/commit/9a46ddbe9853187819a68a5dbce95a691ede149b74998382b28c53b65a0f6259) · [Prüfstand cf86e26c66ff](https://github.com/themakina/Bloom-Prosper/commit/cf86e26c66ff7ac21f2620bbf58beb475c943c6fff2d289325eb029e7df47109) · [Vollständiger Prüflauf unter Linux](Tests31/Laubgruen-Linux.txt)
