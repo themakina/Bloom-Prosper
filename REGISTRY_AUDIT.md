@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d5f3ec9c4873b8755afbabc789839e71b3b452eeb100430219fe08595a1e7ab7) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c15683075ebe9180c0bad8af9a11914aec10eb066fd20e0e61f481fd791a64ce) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 691 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 13991 |
+| Roslyn-Einträge | 4231 | 13993 |
 | Eigene Unterfunktions-IDs | 168 | 773 |
 | Themen mit eigener Untergliederung | 59 | 94 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9897, nicht zugeordnet 9, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1007, neu 9899, nicht zugeordnet 9, verschoben und geändert 11, Überarbeitet 131. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Zeilen in Fenstern ohne Kleinstschrift](https://github.com/themakina/Bloom-Prosper/blob/576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a/docs/Weitental2/Tests31/Fensteroptik11-Linux.txt) · [Spielcode f91caac229f6](https://github.com/themakina/Bloom-Prosper/commit/f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2). Zeilen ab 16 Punkten schrumpfen in Fenstern bei Textgröße 100 nicht mehr auf 13 Punkte, die Regel „Kleinstschrift“ meldet jede solche Zeile. 47 Zeilen zu 14 oder 15 Punkten geben weiter bis 13 nach. Windows und persönliche Abnahme stehen aus.
 - [Lange Titel im Inspektor in zwei Zeilen](https://github.com/themakina/Bloom-Prosper/blob/c15683075ebe9180c0bad8af9a11914aec10eb066fd20e0e61f481fd791a64ce/docs/Weitental2/Tests31/Fensteroptik10-Linux.txt) · [Spielcode d5f3ec9c4873](https://github.com/themakina/Bloom-Prosper/commit/d5f3ec9c4873b8755afbabc789839e71b3b452eeb100430219fe08595a1e7ab7). Titel im Inspektor und in Seitenfenstern werden höchstens bis 20 Punkte verkleinert, längere Namen stehen in zwei Zeilen. Von 301 möglichen Namen im Inspektor brauchen 21 zwei Zeilen, keiner mehr. Windows und persönliche Abnahme stehen aus.
 - [Kopfleiste und Meldungen in gleichbleibender Größe](https://github.com/themakina/Bloom-Prosper/blob/dc8c4e2fb827a86b65a03dbd9e042f2798858ededc0a754ff380c58b77ee5d0f/docs/Weitental2/Tests31/Fensteroptik9-Linux.txt) · [Spielcode 8f4c3666df75](https://github.com/themakina/Bloom-Prosper/commit/8f4c3666df75acfd7dd838ef8d5a33f0fe2702a89caaff98f300bb083b655182). Kasse, Vorrat, Gießkanne und Brunnen stehen in der Kopfleiste in 22 Punkten, lange Meldungen höchstens bis zur Größe ihrer zweiten Zeile verkleinert und sonst in zwei ausgewogenen Zeilen. Ein voller Spiellauf fand vorher 100 verkleinerte Texte, danach 32, keinen davon in der Kopfleiste. Windows und persönliche Abnahme stehen aus.
 - [Absätze ohne einzelnes Wort am Ende](https://github.com/themakina/Bloom-Prosper/blob/b759aecc5b5751b5942646cec2fb99eef88b5324ac23698ece4bc18e346bc83a/docs/Weitental2/Tests31/Fensteroptik8-Linux.txt) · [Spielcode 1f3c0c16fdee](https://github.com/themakina/Bloom-Prosper/commit/1f3c0c16fdeed99531fb16e3d921b2015abb3bf1c7a95f3602e2aae811cd753d). Steht in der letzten Zeile eines Absatzes nur ein Wort, rückt der gemeinsame Umbruch ein Stück der vorigen Zeile nach, bei gleicher Zahl der Zeilen. Ein voller Spiellauf fand vorher 265 solcher Absätze, danach nur „Eigenständig wirtschaftende Nachbarbetriebe.“ in den Optionen, wo die vorige Zeile sonst ein einzelnes Wort behielte. Windows und persönliche Abnahme stehen aus.

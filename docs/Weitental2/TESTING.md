@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Zeilen in Fenstern ohne Kleinstschrift
+
+[Spielcode f91caac229f6](https://github.com/themakina/Bloom-Prosper/commit/f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2) · [Prüfstand 576ab2461aef](https://github.com/themakina/Bloom-Prosper/commit/576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik11-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik11-Linux.txt 'Zeilen in Fenstern ohne Kleinstschrift: Kamerafenster in drei Zeilen, Offenstall, Beet und Pflanzenverlauf bei Enge in zwei Zeilen zu 15 Punkten, Regel „Kleinstschrift“'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. `T` verkleinert eine Zeile bei Enge bis auf 13 Punkte. Im Kamerafenster standen Zoom und Fokus in einer Zeile und schrumpften mit Tasten wie Pageup und Pagedown von 16 auf 13 Punkte. Ebenso schrumpften die Wirkung von Pflege und Ausmisten am Offenstall, lange Ertrags- und Saatzeilen im Beet und die Werte der Pflanzenakte im Pflanzenverlauf (BP-105.06).
+
+- **Eigene Zeilen und zwei Zeilen.** `CameraPanel` in [CameraRig.cs](../../native/Tal/CameraRig.cs) nennt Zoom, Fokus und Drehen in drei Zeilen zu 16 Punkten. `PastureWindow` in [PastureWindow.cs](../../native/Tal/PastureWindow.cs), `Info` in [Planner.cs](../../native/Tal/Planner.cs) und `HealthPage` in [NatureRules.cs](../../native/Tal/NatureRules.cs) setzen diese Zeilen mit `Twofold`: eine Zeile, solange sie in 15 Punkten passt, sonst zwei Zeilen zu 15 Punkten. Über der Ertragszeile im Beet steht der Verweis ins Pflanzenbuch, ihre zweite Zeile rückt mit `lift` 0 darunter.
+- **Regel „Kleinstschrift“.** `Write` in [Faces.cs](../../native/Tal/Faces.cs) merkt bei Textgröße 100 jede Zeile, die in 16 Punkten oder größer stehen soll und erst in 13 passt. `LintFaces` in [FaceChecks.cs](../../native/Tal/FaceChecks.cs) meldet sie im Fenster und in seiner Meldung als „Kleinstschrift“. Zeilen bis 15 Punkte wie die Kopfzeilen der Seitenfenster und Zeilen bei größerer Textgröße zählen nicht.
+- **Erhebung.** Die Erhebung aus Paket 10 fand bei Textgröße 100 Zeilen, die von 16 oder 17 Punkten auf 13 schrumpften, im Kamerafenster, am Offenstall, im Beet und im Pflanzenverlauf. Ein voller Clientlauf auf main mit den Paketen 9 bis 11 findet keine solche Zeile mehr. 47 Zeilen zu 14 oder 15 Punkten geben weiter bis 13 nach, vor allem Kopfzeilen der Seitenfenster wie „WETTER / TALPROGNOSE“ und Zeilen in Saatgutbank, Personal und Hofbuch. Die Regel nennt sie nicht.
+- **Proben.** `OK LESBARKEIT` öffnet im Kamerafenster „Steuerung & Touchpad“ und misst die gezeichneten Hinweiszeilen: drei Zeilen zu 16 Punkten. Die Regel „Kleinstschrift“ läuft wie alle Fensterregeln in `--tal-lesbar` und im vollen Clientlauf in jedem Fenster, das eine Probe öffnet.
+- **Gegenproben.** Drei Gegenproben scheitern. Mit dem früheren Einzeiler im Kamerafenster scheitert `--tal-check --tal-lesbar` an der gemessenen Zeilengröße („Hinweise im Kamerafenster · 13 / 16 Punkte“), ohne diese Messung an der Regel („Kleinstschrift · camera · Zoom Pageup / Pagedown · Fokus per Doppelklick“). Mit der früheren einzeiligen Wirkung am Offenstall scheitert die Offenstallprobe im vollen Clientlauf („Kleinstschrift · flock · Wohlbefinden +8 · Mist 1,3 kg“).
+- **Übrige Prüfzeilen.** Der Lauf endet wie Fensteroptik10-Linux mit 1365 OK-Zeilen und ohne Fehler. `OK LESBARKEIT` prüft zusätzlich die Hinweise im Kamerafenster in drei Zeilen zu 16 Punkten. `OK HILFEZIELE` und der Leerlauf im Hofalltag mit höchstens 7320 Bytes je Bild bleiben gleich, anders sind nur die Zeitwerte in `OK BODENFEUCHTE`, `OK KI-SKALA` und `OK Routenvergleich`.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Lange Titel im Inspektor in zwei Zeilen
 
 [Spielcode d5f3ec9c4873](https://github.com/themakina/Bloom-Prosper/commit/d5f3ec9c4873b8755afbabc789839e71b3b452eeb100430219fe08595a1e7ab7) · [Prüfstand c15683075ebe](https://github.com/themakina/Bloom-Prosper/commit/c15683075ebe9180c0bad8af9a11914aec10eb066fd20e0e61f481fd791a64ce) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik10-Linux.txt)
