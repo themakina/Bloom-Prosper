@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Pflegezeile am Offenstall, Rassennamen und Stand der Möbel
+
+[Spielcode bf2aca3cfa92](https://github.com/themakina/Bloom-Prosper/commit/bf2aca3cfa9244b82014f2f6225d8b2640bc3688fcefa29b967264adadd14ebc) · [Prüfstand d61e0ab049b9](https://github.com/themakina/Bloom-Prosper/commit/d61e0ab049b9b5866316c65554975c9da52d67437aca7b7ed71715e3f3e6db3e) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik16-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik16-Linux.txt 'Fensteroptik Paket 16: Pflegezeile am Offenstall mit Abstand zum Titel, Schur und Melken bündig, Weidetierrassen ohne doppelten Namen, Stand des gewählten Möbelstücks im Kopf der Karte; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Am Offenstall stand die zweizeilige Wirkung von „Pflege und Einstreu“ nur 17,5 Punkte unter dem Titel, „Schur und Melken“ begann sechs Punkte weiter rechts als die Zeilen darüber. Auf der Seite „Rassen“ stand unter Merinolandschaf und Rhönschaf der Rassename ein zweites Mal. Beim Einrichten nannte der Kopf der Karte das Maß, das die Zeile darunter schon zeigte.
+
+- **Pflegezeile.** `CareRows` in [PastureWindow.cs](../../native/Tal/PastureWindow.cs) misst die Wirkung mit `Fold` wie `Twofold` beim Zeichnen. Braucht sie zwei Zeilen, rückt der Titel acht Punkte höher, und die erste Zeile steht 23 Punkte darunter. Eine Zeile bleibt, wo sie war. „Schur und Melken“ steht bündig mit Heuboden, Tränke und Pflege.
+- **Rassennamen.** `GrazerLine` in [BreedPage.cs](../../native/Tal/BreedPage.cs) setzt unter ein Weidetier, das wie seine Rasse heißt, den Rufnamen der Hofform, etwa „Mutterschaf · 115,00 €“ unter Merinolandschaf.
+- **Stand der Möbel.** `PieceState` in [FurnishTool.cs](../../native/Tal/FurnishTool.cs) vergleicht das gewählte Stück mit dem gebauten Haus: „Im Haus“, „Geändert“ bei anderem Platz, Richtung, Farbe oder Namen, „Aus dem Lager“ aus dem gebauten Möbellager, sonst „Neu“.
+- **Proben.** `OK WEIDETIERE SPIEL` misst beide Lagen der Pflegezeile. `OK RASSEN IM SPIEL` prüft alle Weidetierzeilen auf einen doppelten Namen. `OK EINRICHTEN IM SPIEL` prüft den Stand nach Aufstellen, Kauf, Umbenennen, Strg + Z und Aufstellen aus dem Möbellager.
+- **Gegenproben.** Vier Gegenproben auf dem Spielcode des Pakets scheitern wie erwartet. Mit der alten Lage der Pflegezeile, die Wirkung 17,5 Punkte unter dem Titel, meldet `--tal-weide` „Pflegezeile mit Abstand zum Titel“. Mit dem Rufnamen der Rasse in der Unterzeile meldet `--tal-rassen` Merinolandschaf und Rhönschaf. Mit dem Maß im Kopf der Karte meldet `--tal-einrichten` „Neue Spüle im Kopf der Karte · 1 × 1 m“, ohne den Fall des Möbellagers „Hobelplatz aus dem Lager im Kopf der Karte · Neu“.
+- **Übrige Prüfzeilen.** Gegen den [Sammellauf 31](Tests31/Sammlung31-Linux.txt) ändern sich im Text nur `OK WEIDETIERE SPIEL`, `OK RASSEN IM SPIEL` und `OK EINRICHTEN IM SPIEL` um die neuen Prüfungen. `OK BODENFEUCHTE`, `OK BEETSTAND`, `OK KI-SKALA` und `OK Routenvergleich` weichen nur in Zahlen ab, wie schon zwischen früheren Läufen. Die 17 Schlüssel der Grafikprobe fehlen, weil dieser Lauf sie nicht anhängt. `OK PFLANZENRAT` stammt deshalb aus der Gartenprobe statt aus der Wetterprobe.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 31 mit Zustandszeichen auf schmalen Schaltflächen, Schiefer mit Flechten und Zoomhinweis in der Ego-Ansicht
 
 [Spielcode 455a185f4381](https://github.com/themakina/Bloom-Prosper/commit/455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534) · [Prüfstand 869c99a59ffb](https://github.com/themakina/Bloom-Prosper/commit/869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung31-Linux.txt)
