@@ -88,7 +88,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             var coat=brick?Coat.Brick:small?Coat.Siding:Coat.Lime;  // ↳ Initialisiert coat mit je nach brick entweder Coat.Brick oder small?Coat…
             if(small){  // ↳ Führt den Zweig aus, wenn small
                 wall=BoardTone(HouseFinish.Pigment(k,WoodTone.Original));  // ↳ Das bestehende Rot erscheint auch im Farbfeld des Hauses.
-                clay=new("615f55");  // ↳ Setzt clay auf eine neue Instanz mit ("615f55")
+                clay=new("5b6169");  // ↳ Kühles Schiefergrau wie am Hühnerstall, vorher bräunlich.
                 accent=new("e8dfc9");  // ↳ Setzt accent auf eine neue Instanz mit ("e8dfc9")
             }  // ↳ Ende von Bedingung small
             if(brick)wall=new(new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3","e2e0db"}[k]);  // ↳ Setzt wall auf eine neue Instanz mit (new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3"…, falls brick
