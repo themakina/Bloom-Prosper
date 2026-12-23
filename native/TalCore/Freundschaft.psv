@@ -384,12 +384,13 @@ stimme|5|neighbour|winter|Im Winter verkaufe ich Nüsse und Gläser. {lotte} bin
 stimme|5|neighbour|rest|Ruhetag. Heute flicke ich die Plane über meinem Stand. Das Loch sitzt genau über den Äpfeln.
 stimme|5|neighbour|rest|Heute bleibt der Stand zu. Ich schreibe auf, was in zwanzig Jahren am besten lief.
 stimme|5|neighbour|rest|An freien Tagen schlafe ich bis nach Sonnenaufgang. Das ist mein ganzer Luxus.
-# kapitel|Haushalt|Kapitel 1 bis 20|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
-# Jede Person erzählt vier aufeinander aufbauende Geschichten in 20 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
-# Guter Nachbarschaft und so weiter, 9 bis 20 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor
-# den Kapiteln 11 bis 20 eine Woche. So geht die Geschichte nach der höchsten Stufe noch zehn Wochen weiter. Der vierte
+# kapitel|Haushalt|Kapitel 1 bis 25|Fassung|Bedingung|Titel|Text|Bedingung der Bitte|Bitte
+# Jede Person erzählt fünf aufeinander aufbauende Geschichten in 25 Kapiteln, Kapitel 1 und 2 ab Nachbarschaft, 3 und 4 ab
+# Guter Nachbarschaft und so weiter, 9 bis 25 ab Herzensfreundschaft. Zwischen zwei Kapiteln liegen mindestens drei Tage, vor
+# den Kapiteln 11 bis 25 eine Woche. So geht die Geschichte nach der höchsten Stufe noch fünfzehn Wochen weiter. Der vierte
 # Bogen (Kapitel 16 bis 20) greift auf, was im dritten offen blieb: Emils Gericht, neue Mahlsteine, eine Kaffeetafel und
-# Urgroßvaters Salzwagen.
+# Urgroßvaters Salzwagen. Im fünften (Kapitel 21 bis 25) übergibt Hanna den Gasthof an Emil, Großvaters Backhaus an der
+# Mühle brennt wieder, Ida bringt Blumen zum Flurkreuz am Waldrand, und Leon fährt mit dem Wagen bis in die Kreisstadt.
 # Je Kapitel gilt die erste Fassung, deren Bedingungen heute alle zutreffen. Die letzte Fassung hat keine Bedingung (–).
 # Eine Fassung kann mit einer Bitte enden. Die Freundschaftsseite zeigt sie, bis das nächste Kapitel kommt, spätere
 # Fassungen fragen dieselbe Bedingung ab. Bedingungen, durch Leerzeichen getrennt: kunde und stamm (der Haushalt kauft
@@ -404,7 +405,7 @@ stimme|5|neighbour|rest|An freien Tagen schlafe ich bis nach Sonnenaufgang. Das 
 # Fassungen nach der Haltung stehen direkt vor der letzten Fassung. So gelten alle übrigen Fassungen wie bisher, und die
 # Haltung ersetzt nur die Grundfassung. Sie tragen dieselbe Bitte wie die letzte Fassung. Fassungen zu einem Dorfprojekt
 # stehen hinter den Fassungen, auf die spätere Kapitel zurückgreifen, und vor denen nach der Haltung. Auch sie tragen die
-# Bitte der letzten Fassung. Die Gästezimmer kommen frühestens im dritten Jahr und haben darum keine eigene Fassung.
+# Bitte der letzten Fassung. Von den Gästezimmern, frühestens im dritten Jahr, erzählt nur Hannas letztes Kapitel.
 # Platzhalter: {hanna} {jonas} {ida} {leon} für die Namen im Spielstand, {emil} {johann} {lotte} für Küche, Mühle und Blumen.
 kapitel|2|1|kunde|kunde|Großmutters Gasthof|Den Gasthof hat schon meine Großmutter geführt. Seit deine Ware in meiner Küche liegt, schmecken ihre Rezepte wie früher.|–|–
 kapitel|2|1|grund|–|Großmutters Gasthof|Den Gasthof hat schon meine Großmutter geführt. Ihre Rezepte koche ich bis heute.|–|–
@@ -544,6 +545,20 @@ kapitel|2|19|grund|–|Die Tafel vor dem Gasthof|{emil} will ein eigenes Gericht
 kapitel|2|20|tafel|kauf:80|Emils Tafel|Auf der Tafel vor dem Gasthof steht jetzt {emil}s Suppe, darunter dein Hof. Den Gasthof gebe ich noch nicht ab. Aber ich weiß jetzt, an wen.|–|–
 kapitel|2|20|suppe|k18:lauch|Emils Tafel|{emil} kocht seine Suppe jetzt jede Woche. Die Alten nennen sie schon Talrandsuppe, nach deinem Hof. Großmutter hätte gelacht und nachgeschöpft.|–|–
 kapitel|2|20|grund|–|Emils Tafel|{emil} kocht jetzt jede Woche einen Abend allein. Dann sitze ich am Stammtisch neben deinem Platz und lasse mich bedienen. Das ist neu.|–|–
+kapitel|2|21|tafel|k20:tafel|Großmutters Schlüssel|Seit {emil}s Suppe auf der Tafel steht, fragen die Gäste nach ihm. Gut so. Heute habe ich ihm Großmutters Schlüsselbund gezeigt, nur gezeigt.|–|–
+kapitel|2|21|suppe|k20:suppe|Großmutters Schlüssel|Die Talrandsuppe kocht {emil} besser als ich. Heute habe ich ihm Großmutters Schlüsselbund gezeigt. Er nickte nur. Das gefiel mir.|–|–
+kapitel|2|21|grund|–|Großmutters Schlüssel|Großmutters Schlüsselbund hängt seit dreißig Jahren an meinem Gürtel. Heute habe ich ihn {emil} gezeigt. Er nickte nur. Das gefiel mir.|–|–
+kapitel|2|22|zufrieden|zufrieden|Frühstück für Fuhrleute|{emil} will morgens Frühstück für Fuhrleute und Händler anbieten. Die Eier sollen von deinem Hof kommen. Da weiß man, was man hat, sagt er.|geschenkt:egg|Eier schenken
+kapitel|2|22|skeptisch|skeptisch|Frühstück für Fuhrleute|{emil} will Frühstück anbieten, mit Eiern von deinem Hof. Ich hätte nach dem letzten Ärger gezögert. Er fragt nur, ob deine Hühner gut legen.|geschenkt:egg|Eier schenken
+kapitel|2|22|grund|–|Frühstück für Fuhrleute|{emil} will morgens Frühstück anbieten, für Fuhrleute und den Händler. Dafür braucht er frische Eier, nicht die aus der Kiste vom Händler.|geschenkt:egg|Eier schenken
+kapitel|2|23|eier|geschenkt:egg|Der erste Morgen|Am ersten Morgen gab es Rührei aus deinen Eiern, und der Händler nahm zweimal nach. {emil} strahlt. Ich tue so, als hätte ich es geahnt.|–|–
+kapitel|2|23|grund|–|Der erste Morgen|Am ersten Morgen gab es Eier vom Händler. Die Gäste waren satt, aber {emil} war nicht zufrieden. Darin ist er wie Großmutter.|–|–
+kapitel|2|24|eier|k23:eier|Großmutters Bank|{emil} brät Rührei aus deinen Eiern, ich stehe nur im Weg. Nach der Übergabe saß Großmutter abends auf einer Bank am Hang. Steht die noch?|ort:aussichtsbank|Die Aussichtsbank finden
+kapitel|2|24|grund|–|Großmutters Bank|Als Großmutter den Gasthof abgab, saß sie jeden Abend auf einer Bank am Hang, mit Blick über das ganze Tal. Steht die Bank noch?|ort:aussichtsbank|Die Aussichtsbank finden
+kapitel|2|25|bank|ort:aussichtsbank|Die Übergabe|{emil} hat jetzt den Schlüsselbund. Abends sitze ich auf Großmutters Bank, die du gefunden hast, und sehe unten die Lichter vom Gasthof.|–|–
+kapitel|2|25|eier|k23:eier|Die Übergabe|Den Gasthof führt jetzt {emil}, morgens mit Rührei aus deinen Eiern. Ich komme als Gast und setze mich an den Stammtisch, neben deinen Platz.|–|–
+kapitel|2|25|zimmer|projekt:gaestezimmer|Die Übergabe|Die Gästezimmer sind bezogen, und {emil} führt jetzt das ganze Haus. Er hat den Schlüsselbund. Den Schlüssel zum Weinkeller behalte ich noch.|–|–
+kapitel|2|25|grund|–|Die Übergabe|Heute bekam {emil} Großmutters Schlüsselbund. Die Rezepte bleiben in der Küche, ich bleibe am Stammtisch. Von dort sehe ich deinen Hof.|–|–
 kapitel|3|11|marke|ort:hochwassermarke|Die Marke von 1909|Du hast die Hochwassermarke am Bach gefunden. 1909 stand das Wasser bis dorthin, und die Mühle meines Urgroßvaters stand drei Wochen still.|–|–
 kapitel|3|11|grund|–|Die Marke von 1909|Am Bach gibt es eine Marke von 1909. So hoch stand das Wasser, als die Mühle meines Urgroßvaters drei Wochen still stand. Kennst du sie?|ort:hochwassermarke|Die Hochwassermarke finden
 kapitel|3|12|kunde|kunde|Drei Wochen ohne Mehl|Drei Wochen ohne Mahlen, das hieß damals Hunger. Heute hätte ich keine Sorge: Du würdest bringen, was wir brauchen. Das tust du ja schon.|–|–
@@ -570,6 +585,18 @@ kapitel|3|19|grund|–|Ein gutes Jahr|Für neue Steine braucht die Mühle ein gu
 kapitel|3|20|jahr|kauf:100|Der alte Stein|Die neuen Steine mahlen, bezahlt auch mit deinem Gemüse in unseren Körben. Den alten Stein hat {johann} vor die Mühle gelegt, als Tisch für dich.|–|–
 kapitel|3|20|mauern|k18:mauern|Der alte Stein|Die neuen Steine mahlen. Daneben liegt ein Stück vom Hang, den du gefunden hast. Altes und Neues an einem Fleck, wie Großvater es mochte.|–|–
 kapitel|3|20|grund|–|Der alte Stein|Die neuen Steine mahlen. {johann} hat den alten vor die Mühle gelegt, als Tisch. Neben Großvaters Namen hat er deinen Hof eingeritzt.|–|–
+kapitel|3|21|jahr|k20:jahr|Das kalte Backhaus|Die neuen Steine mahlen so fein, dass {johann} Großes vorhat: Großvaters Backhaus hinter der Mühle soll wieder Brot aus eigenem Mehl backen.|–|–
+kapitel|3|21|mauern|k20:mauern|Das kalte Backhaus|Seit der Stein vom Hang vor der Mühle liegt, sucht {johann} überall nach Großvaters Spuren. Jetzt will er sein altes Backhaus wieder anheizen.|–|–
+kapitel|3|21|grund|–|Das kalte Backhaus|Hinter der Mühle steht Großvaters Backhaus. Seit Jahren ist der Ofen kalt. {johann} will ihn wieder anheizen, für Brot aus eigenem Mehl.|–|–
+kapitel|3|22|grund|–|Holz vom Köhlerplatz|Großvater holte das Holz für den Ofen bei den Buchen am alten Köhlerplatz. Nur das brennt gleichmäßig, sagte er. Weißt du, wo der Platz liegt?|ort:koehlerplatz|Den Köhlerplatz finden
+kapitel|3|23|buchen|ort:koehlerplatz|Der erste Brand|Mit Buchenholz vom Köhlerplatz brennt der Ofen gleichmäßig, wie Großvater sagte. Das erste Brot war trotzdem schwarz. Das zweite war gut.|–|–
+kapitel|3|23|grund|–|Der erste Brand|{johann} heizt mit Holz vom Händler. Das erste Brot war schwarz, das zweite innen roh. Großvater hätte gelacht und einfach weitergeheizt.|–|–
+kapitel|3|24|zufrieden|zufrieden|Großvaters Zwiebelbrot|Für Großvaters Zwiebelbrot will {johann} nur Zwiebeln von deinem Hof. Bei dir stimmt einfach alles, sagt er. Das sagt er sonst über niemanden.|geschenkt:onion|Zwiebeln schenken
+kapitel|3|24|skeptisch|skeptisch|Großvaters Zwiebelbrot|Nach dem letzten Ärger will {johann} die Zwiebeln für Großvaters Brot lieber aus der Stadt holen. Ich glaube, du kannst ihn umstimmen.|geschenkt:onion|Zwiebeln schenken
+kapitel|3|24|grund|–|Großvaters Zwiebelbrot|Sonntags backte Großvater Zwiebelbrot. Die Zwiebeln zog er am Rand deines Hofs, gleich neben den gelben Rüben. Hast du welche für uns?|geschenkt:onion|Zwiebeln schenken
+kapitel|3|25|zwiebel|geschenkt:onion|Brot für das Tal|Das Zwiebelbrot mit deinen Zwiebeln schmeckt endlich wie bei Großvater. {johann} hatte Tränen in den Augen. Er sagt, das war der Rauch.|–|–
+kapitel|3|25|buchen|k23:buchen|Brot für das Tal|Einmal in der Woche brennt das Backhaus mit Buchenholz vom Köhlerplatz. Das ganze Dorf riecht es und kommt. Ein Laib liegt immer für dich bereit.|–|–
+kapitel|3|25|grund|–|Brot für das Tal|Das Backhaus brennt wieder, einmal in der Woche. Das Brot ist noch nicht wie bei Großvater, aber das Dorf steht trotzdem Schlange. Ein Laib ist für dich.|–|–
 kapitel|4|11|zwei|k9:stamm|Winter im Café|Im Winter kommen in beide Cafés weniger Gäste. Ich backe trotzdem jeden Tag, sonst wird es still. Apfelkuchen hilft immer, mit guten Äpfeln.|geschenkt:apple|Äpfel schenken
 kapitel|4|11|grund|–|Winter im Café|Im Winter kommen weniger Gäste. Ich backe trotzdem jeden Tag, sonst wird das Café still. Apfelkuchen hilft immer, wenn die Äpfel gut sind.|geschenkt:apple|Äpfel schenken
 kapitel|4|12|apfel|geschenkt:apple|Apfelkuchen|Der Apfelkuchen mit deinen Äpfeln war vor Mittag weg. Die Gäste fragen, woher die Äpfel kommen. Ich sage nur: vom besten Hof im Tal.|geschenkt:lavender|Lavendel schenken
@@ -596,6 +623,18 @@ kapitel|4|19|laterne|anlage:lamp|Die lange Tafel|Unter deiner Laterne sitzen wir
 kapitel|4|19|grund|–|Die lange Tafel|{leon} bringt Tische, {jonas} Bänke und {hanna} Kaffee. Nur das Wetter kann ich nicht nach Gefühl backen.|–|–
 kapitel|4|20|kirsche|k18:kirsche|Kaffee im Grünen|Die lange Tafel stand zwischen deinen Beeten, und dein Kirschkuchen war als Erstes weg. Das ganze Dorf war da. Nächstes Jahr wieder, sagen alle.|–|–
 kapitel|4|20|grund|–|Kaffee im Grünen|Die lange Tafel stand zwischen deinen Beeten. Das ganze Dorf hat gegessen und gelacht. Das Café war zu, und es hat keinem gefehlt, nicht einmal mir.|–|–
+kapitel|4|21|zufrieden|zufrieden|Blumen im Wald|Jede Woche trage ich Blumen in den Wald, zu einem Kreuz am Waldrand. Dir erzähle ich, warum. Aber erst, wenn du es selbst gefunden hast.|ort:flurkreuz|Das Flurkreuz finden
+kapitel|4|21|skeptisch|skeptisch|Blumen im Wald|Zuletzt lief es zwischen uns nicht rund. Trotzdem will ich dir etwas zeigen: ein Kreuz am Waldrand, zu dem ich Blumen bringe. Findest du es?|ort:flurkreuz|Das Flurkreuz finden
+kapitel|4|21|grund|–|Blumen im Wald|Jede Woche trage ich Blumen in den Wald, zu einem alten Kreuz am Waldrand. Warum, erzähle ich dir, wenn du es selbst gefunden hast.|ort:flurkreuz|Das Flurkreuz finden
+kapitel|4|22|kreuz|ort:flurkreuz|Das Kreuz von 1911|Du hast das Kreuz gefunden. Es steht seit 1911 dort, aus Dank für eine gute Ernte. Seitdem bringt meine Familie Blumen hin. Hast du Rosen für mich?|geschenkt:rose|Rosen schenken
+kapitel|4|22|grund|–|Das Kreuz von 1911|Am Waldrand steht ein Kreuz von 1911, aus Dank für eine gute Ernte. Meine Mutter brachte Blumen hin, wie ihre Mutter. Hast du Rosen für mich?|geschenkt:rose|Rosen schenken
+kapitel|4|23|rosen|geschenkt:rose|Rosen am Kreuz|Am Kreuz stehen jetzt deine Rosen. Ein Wanderer hat gefragt, wer sie bringt. Ich habe gesagt: das Tal. Das stimmt ja auch.|–|–
+kapitel|4|23|grund|–|Rosen am Kreuz|Die Blumen vom Markt halten im Wald keine drei Tage. Ich bringe trotzdem jede Woche neue. Ein Kreuz ohne Blumen sieht aus wie vergessen.|–|–
+kapitel|4|24|rosen|k23:rosen|Kuchen wie 1911|Seit deine Rosen am Kreuz stehen, gehen auch andere hin. 1911 teilte das Dorf dort Kuchen. Das will ich wieder, mit Birnenkuchen. Hast du Birnen?|geschenkt:pear|Birnen schenken
+kapitel|4|24|grund|–|Kuchen wie 1911|Nach der Ernte von 1911 teilte das Dorf am Kreuz Kuchen. Das möchte ich wieder machen, mit Birnenkuchen. Wachsen bei dir Birnen?|geschenkt:pear|Birnen schenken
+kapitel|4|25|birnen|geschenkt:pear|Dank am Waldrand|Am Kreuz haben wir Birnenkuchen aus deinen Birnen geteilt, wie 1911. Danach standen alle still. Meine Mutter hätte geweint. Ich habe es getan.|–|–
+kapitel|4|25|rosen|k23:rosen|Dank am Waldrand|Vor dem Kreuz stehen deine Rosen, und das halbe Dorf war dabei. Ab jetzt bringen wir die Blumen abwechselnd. Nur der Kuchen bleibt meine Sache.|–|–
+kapitel|4|25|grund|–|Dank am Waldrand|Am Kreuz haben wir Kuchen geteilt, wie das Dorf 1911. Ab jetzt bringt jede Woche jemand anderes Blumen. Ich muss das nicht mehr allein tragen.|–|–
 kapitel|5|11|weg|ort:hohlweg|Der Hohlweg|Du kennst den Hohlweg im Wald? Mein Urgroßvater fuhr dort Salz ins Tal. Seine Räder haben den Weg so tief gegraben, wie er heute ist.|–|–
 kapitel|5|11|grund|–|Der Hohlweg|Mein Urgroßvater fuhr Salz durch einen Hohlweg im Wald ins Tal. Den Weg gibt es noch, tief eingeschnitten. Hast du ihn schon gesehen?|ort:hohlweg|Den Hohlweg finden
 kapitel|5|12|glaeser|glaeser|Salz für das Tal|Ohne Salz kein Einmachen, sagte Urgroßvater, und ohne Einmachen kein Winter. Deine Gläser hätten ihm gefallen. Bei mir stehen sie ganz vorn.|–|–
@@ -621,3 +660,15 @@ kapitel|5|19|grund|–|Ein Stand auf Rädern|Mit dem Wagen will ich über die D�
 kapitel|5|20|voll|kauf:80|Der Wagen rollt|Urgroßvaters Wagen fährt jetzt über die Dörfer, voll mit deiner Ware. Die Kinder dürfen vorn sitzen. Eins fragte, ob der Wagen dir gehört. Ein bisschen schon.|–|–
 kapitel|5|20|honig|k18:honig|Der Wagen rollt|Urgroßvaters Wagen rollt wieder, auf Rädern aus Eiche, bezahlt mit deinem Honig. Die Kinder winken vom Kutschbock. Urgroßvater hätte gelacht.|–|–
 kapitel|5|20|grund|–|Der Wagen rollt|Urgroßvaters Wagen rollt wieder durchs Tal. Vorn sitzen die Kinder, hinten stehen Gläser. Zwanzig Jahre am Markt, und jetzt habe ich Räder.|–|–
+kapitel|5|21|voll|k20:voll|Bis in die Kreisstadt|Mit deiner Ware war ich zum ersten Mal in der Kreisstadt. Dort fragt keiner nach dem Wetter, alle fragen nach dem Hof. Ich habe von dir erzählt.|–|–
+kapitel|5|21|honig|k20:honig|Bis in die Kreisstadt|Auf den Rädern, die dein Honig bezahlt hat, fuhr ich bis in die Kreisstadt. Dort fragt man nur nach dem Preis. Verkauft habe ich trotzdem alles.|–|–
+kapitel|5|21|grund|–|Bis in die Kreisstadt|Mit dem Wagen war ich zum ersten Mal in der Kreisstadt. Dort fragt keiner nach dem Wetter, nur nach dem Preis. Verkauft habe ich trotzdem alles.|–|–
+kapitel|5|22|grund|–|Schmuck aus Bronze|Im Museum der Kreisstadt liegt Bronzeschmuck aus einem Grab bei uns am Hang. {lotte} will das Grab unbedingt sehen. Weißt du, wo es liegt?|ort:huegelgrab|Das Hügelgrab finden
+kapitel|5|23|grab|ort:huegelgrab|Unter den Eichen|Unter den Eichen am Kamm stand {lotte} lange still. Dann legte sie einen Strauß auf den Hügel, wie für einen Nachbarn. Wir sind eben ein Dorf.|–|–
+kapitel|5|23|grund|–|Unter den Eichen|Das Grab hat noch keiner gefunden. {lotte} hat den Schmuck im Museum abgezeichnet und das Blatt an ihren Stand gehängt. Die Kunden fragen danach.|–|–
+kapitel|5|24|zufrieden|zufrieden|Ein Stand in der Stadt|In der Kreisstadt bietet man mir einen festen Stand an. Wenn ich zusage, dann nur mit Ware von deinem Hof. Mit der hatte ich noch nie Sorgen.|kauf:150|150 Stück an {leon} verkaufen
+kapitel|5|24|skeptisch|skeptisch|Ein Stand in der Stadt|In der Kreisstadt bietet man mir einen festen Stand an. Ob deine Ware mitfährt, überlege ich noch. Nach dem letzten Mal rechne ich lieber zweimal.|kauf:150|150 Stück an {leon} verkaufen
+kapitel|5|24|grund|–|Ein Stand in der Stadt|In der Kreisstadt bietet man mir einen festen Stand an. Dafür bräuchte ich jede Woche einen vollen Wagen. Hast du so viel Ware für mich?|kauf:150|150 Stück an {leon} verkaufen
+kapitel|5|25|stand|kauf:150|Wo ich hingehöre|Deine Ware fährt jede Woche in die Kreisstadt, {lotte} sitzt vorn. Ich bleibe am Markt, wo man mich nach dem Wetter fragt. Da gehöre ich hin.|–|–
+kapitel|5|25|grab|k23:grab|Wo ich hingehöre|{lotte} fährt jetzt mit dem Wagen in die Kreisstadt und erzählt dort vom Grab am Kamm. Ich bleibe am Markt. Zwanzig Jahre lassen einen nicht los.|–|–
+kapitel|5|25|grund|–|Wo ich hingehöre|Den Stand in der Kreisstadt habe ich abgelehnt. Wer zwanzig Jahre am Markt steht, gehört hierher. Der Wagen fährt trotzdem, mit {lotte} vorn.|–|–
