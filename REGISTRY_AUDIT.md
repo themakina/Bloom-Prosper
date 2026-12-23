@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b6c020cfbaa5bc88d2903f7400118efb1965d48ef4760b673cb24896a3991dc3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c63bfe2cf2622e9188fd031fb1e3d77c339d84c3f6bb8fffc3d38c954f10b5d5) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 780 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 16176 |
+| Roslyn-Einträge | 4231 | 16202 |
 | Eigene Unterfunktions-IDs | 168 | 826 |
 | Themen mit eigener Untergliederung | 59 | 96 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12087, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1022, neu 12113, nicht zugeordnet 14, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1511 | 139 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1534 | 139 | 123 / 257 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2851 | 189 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 269 | 29 | 45 / 142 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Zähltexte bei einem Stück](https://github.com/themakina/Bloom-Prosper/blob/c63bfe2cf2622e9188fd031fb1e3d77c339d84c3f6bb8fffc3d38c954f10b5d5/docs/Weitental2/Tests31/Spiellogik21-Linux.txt) · [Spielcode b6c020cfbaa5](https://github.com/themakina/Bloom-Prosper/commit/b6c020cfbaa5bc88d2903f7400118efb1965d48ef4760b673cb24896a3991dc3). Die Betriebsprobe des Kerns spielt ein Beet, eine Ladung, eine Honigernte mit einem Glas und einer Wachsplatte, eine Kerze, einen Fisch, eine Linie mit Hofsorte, eine Saatportion an der Dorfschau und einen Apfel nach Blütenfrost und liest jede Meldung. Die Lesbarkeitsprobe des Clients liest die Sätze von Kompostecke, Hühnerstall, Offenstall, Teich, Zuchtbuch, Hofrat, Morgenrunde, Saatbedarf, Wegweiser zur Aussaat, Katalog und Routenplanung bei einem und bei mehreren Stücken, die Abfüllprobe „Im Gebinderegal fehlt 1 Platz für saubere Flaschen.“. Die Stallproben verlangen „Es fehlt 1 Portion Hühnerfutter.“ beim Füttern von Hand und am Futterautomaten, die Betriebsübersicht „1 von 1 fehlt heute.“ und die Küchenprobe „Es fehlt 1 × … in dieser Güte am Haus.“ für jedes Rezept aus eigener Baumfrucht. 54 Gegenproben setzen je eine Stelle auf die alte Mehrzahl zurück, 26 im Spielkern und 28 im Client, jede lässt ihre Probe scheitern. Die Wegprobe gleicht den Kompostvorrat unter Möglichkeiten am Hof gespeicherter Höfe mit der früheren Mehrzahl „1 Portionen.“ ab. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Warnungen mit wechselnder Einleitung](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 52 Einleitungen für fünf Warnungen, Kopf und Handlungsanweisung wörtlich gleich, feste Folge je Hof ohne Wiederholung innerhalb von zehn beziehungsweise zwölf Tagen, alle in zwei Zeilen von Karte und Posteingang, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Mitbewerber und Sonderpreise der Dorfschau](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 27 Leute aus dem Dorf und 40 Sonderpreise ohne doppelten Namen, 33600 Felder über 200 Höfe, Stücke im ersten Jahr im Schnitt 69,6 Punkte mit 9 % Gold und ab dem fünften 79,8 Punkte mit 31 % Gold, Platz und Vergabe in Hofpost und Unterseite gleich, Rückmeldung beim Einreichen wie bisher, ohne Zufallszug, Buchung und Spielstandsfeld. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
 - [Anlass und Festprogramm im Dorfkalender](https://github.com/themakina/Bloom-Prosper/blob/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6/docs/Weitental2/Tests31/Sammlung33-Linux.txt) · [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518). 88 Sätze: 48 Anlässe für Markttag und Wanderhändler und 40 Programmpunkte für vier Feste, jede Art in jeder ihrer Jahreszeiten und jedem Jahr bis zum fünften mit eigenen Sätzen, keine Wiederholung in Jahreszeiten von 7 und 14 Tagen, Programmpunkte am Vorabend und am Schautag verschieden, ohne Zufallszug und Buchung, alle Sätze auch in der längsten Meldung. Nur unter Linux geprüft, Windows und persönliche Abnahme offen.
