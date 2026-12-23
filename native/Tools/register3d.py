@@ -2094,11 +2094,11 @@ EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Que
 # Hilfe ins offene Ziel und Tastenübersicht mit belegten Tasten in der Hilfe aus einem Lauf. Die Einzelläufe sind parallel.
 LOG.update(Egopad="Sammlung25-Linux", Einstiegkern="Sammlung25-Linux", Einstiegspiel="Sammlung25-Linux", Hilfezielspiel="Sammlung25-Linux", Tastenspiel="Sammlung25-Linux")  # ↳ Fünf Arten der Pakete 13 bis 16 auf dem Lauf nach Sammlung 21.
 
-# Bedienung, Pakete 17 und 18: Im offenen Fenster nennen Hinweisband und Kurzhilfe den Schritt dort statt des Wegs
-# dorthin (BP-136.01). Die Hilfeprobe prüft das in fünfzehn Fenstern samt Wasserbuch, die Hilfeziele stehen darum auf
-# diesem Lauf.
-LOG.update(Hilfezielspiel="Sammlung25-Linux")  # ↳ Hilfeziele samt Kurzhilfe im offenen Fenster aus einem Lauf.
-EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, in fünfzehn offenen Fenstern samt Wasserbuch nennt die Kurzhilfe den Schritt dort statt des Wegs, unter Möglichkeiten am Hof den Weg, im Linux-Client ohne Bildausgabe")  # ↳ Text im Register.
+# Bedienung, Pakete 17, 18 und 20: Im offenen Fenster und im gewählten Werkzeug nennen Hinweisband und Kurzhilfe den
+# Schritt dort statt des Wegs dorthin (BP-136.01). Die Hilfeprobe prüft das in fünfzehn Fenstern samt Wasserbuch und in
+# Saatgut und Gießen, die Hilfeziele stehen darum auf diesem Lauf.
+LOG.update(Hilfezielspiel="Bedienung-Saat-Giessen-Linux")  # ↳ Hilfeziele samt Kurzhilfe im offenen Fenster und Werkzeug aus einem Lauf.
+EVIDENCE.update(Hilfezielspiel="Alle Einstiege der Hilfe mit Sperrgrund, F1, Querverweis, Voriges Thema und Esc in 42 Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof, der Sprung in Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt dort nur die Hilfe, in siebzehn offenen Fenstern und Werkzeugen samt Wasserbuch nennt die Kurzhilfe den Schritt dort statt des Wegs, unter Möglichkeiten am Hof, in der Objekthilfe eines leeren Beets und am Schlauchwagen den Weg, im Linux-Client ohne Bildausgabe")  # ↳ Text im Register.
 
 # BP-021.25 bis 021.27 mit 014.03, 017.07, 100.02 und 140.01: Eigenheim nach eigenem Grundriss neben dem Landhaus. Räume, Wände,
 # Türen und Fenster, Beläge aus dem Katalog nach Art und Farbton, Kostenvoranschlag und Bau in einem Zug. Der Hausbau ist das
