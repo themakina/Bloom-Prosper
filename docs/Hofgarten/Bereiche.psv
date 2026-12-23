@@ -146,6 +146,9 @@
 021 014 017 071|Kerntest|native/TalTests|HouseTests
 021 014 017 018 100 136 140|Client|native/Tal|HouseTool HouseModel
 021 014 017 100 136 140|Clienttest|native/Tal|HouseChecks
+021 017 103 122|Kern|native/TalCore|HouseRoof
+021 017 103 122|Kerntest|native/TalTests|RoofTests
+021 017 100 101 140|Clienttest|native/Tal|RoofChecks
 021 014 018 065 122|Kern|native/TalCore|Furniture Einrichtung.psv
 021 014 065 122|Kerntest|native/TalTests|FurnishTests
 021 014 018 101 136 140|Client|native/Tal|FurnishTool FurnitureModel FurnitureForms FurnitureFittings

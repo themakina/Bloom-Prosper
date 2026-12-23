@@ -1431,21 +1431,26 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 >
 > **Türen und Fenster** · Wähle **Tür** oder **Fenster** und klicke ein Wandstück an. Über dem Stück stehen Öffnung und Preis. Jedes Haus braucht eine Haustür in einer Außenwand, jeder weitere Raum eine Tür. Ein zweiter Klick auf dieselbe Öffnung entfernt sie wieder. Fenster sind kein Durchgang.
 >
-> **Böden, Wände und Dach gestalten** · Unter **Boden**, **Wandbelag**, **Fassade** und **Dach** wählst du links die Art und rechts den Farbton. Zur Wahl stehen 29 Böden, 49 Wandbeläge und 7 Dachdeckungen:
+> **Böden, Wände und Dach gestalten** · Unter **Boden**, **Wandbelag**, **Fassade** und **Dach** wählst du links die Art und rechts den Farbton. Zur Wahl stehen 29 Böden, 49 Wandbeläge, 7 Dachdeckungen und 6 Deckungen für das Flachdach:
 >
 > | Was | Arten mit Preis je m² |
 > | --- | --- |
 > | Boden | Estrich 3 €, Teppich 4 €, Linoleum 4,50 €, Holzdielen 5 €, Fliesen 7 € |
 > | Wandbelag und Fassade | Grundputz im Wandpreis, Farbputz 1,50 €, Tapete 2 €, Holzschalung 3 €, Holzpaneel 3,50 €, Wandfliesen 4 €, Klinker 4,50 €, Schieferbehang 7 € |
-> | Dach je m² Grundfläche | Tondachziegel 6 €, Holzschindeln 7 €, Schiefer 8 € |
+> | Dach je m² Grundfläche beim Walmdach mit 32° | Tondachziegel 6 €, Holzschindeln 7 €, Schiefer 8 € |
+> | Flachdach je m² Grundfläche | Dachbahn 4 €, Kiesschüttung 5 €, Gründach 9 € |
 >
 > Wechselst du die Art, bleibt ein gleichnamiger Farbton erhalten. Salbei als Tapete wird also Salbei als Farbputz. **Ganzer Raum** und **Ganze Fassade** belegen mit einem Klick alles Zusammengehörige, **Einzeln** nur die angeklickte Wandseite oder die Meter, über die du ziehst. Wandbeläge gelten innen, die Fassade außen. **Wände tief** senkt die Wände in der Vorschau, damit du Böden und Innenseiten siehst.
+>
+> **Dachform wählen** · Unter **Dach** wählst du oben links die Dachform und daneben die Neigung. Zur Wahl stehen Walmdach, Satteldach, Krüppelwalmdach, Mansarddach, Mansardwalmdach, Bogendach, Pultdach und Flachdach. Jede steile Form hat drei Neigungen, das Satteldach etwa 25°, 32° und 45°, bei den Mansarddächern gilt die Neigung dem oberen Dachteil. Bei Satteldach, Krüppelwalmdach, Mansarddach und Bogendach wählst du darunter den First: **First automatisch** stellt die Giebel an die Schmalseiten, **First Ost–West** und **First Nord–Süd** richten ihn fest aus. Beim Pultdach wählst du stattdessen, zu welcher **hohen Seite** es ansteigt. Die Giebelwände wachsen bis unter das Dach und tragen den Belag ihrer Fassade. Das Flachdach liegt eben hinter einer Attika und hat eigene Deckungen.
+>
+> In der Zeile darunter steht rechts der Preis der Deckung je m² Grundfläche. Er hängt von Form und Neigung ab, ein steiles Satteldach mit Tondachziegeln kostet 6,90 € je m², ein flaches 5,40 €. Neue Giebel stehen im Voranschlag in einer eigenen Zeile und kosten 4,60 € je m² und den Belag ihrer Fassade. Wechselst du Form, Neigung oder First, wird das ganze Dach neu gedeckt. Schon gebaute Giebel kosten dabei nicht noch einmal, und **Strg + Z** nimmt auch jede Änderung am Dach zurück.
 >
 > **Was kostet das Haus?** · Ein Meter Wand kostet 12 € mit Grundputz auf beiden Seiten, eine Tür 28 €, ein Fenster 22 €. Dazu kommen Böden, Wandbeläge und Dach je m². Ein Wohnraum mit 4 × 3 m und eine Küche mit 3 × 3 m, zwei Türen und einem Fenster kosten mit Eichendielen und Ziegeldach 585 €. Rechts im Fenster steht der Kostenvoranschlag. **Bauen** prüft Land, Gelände, Wege und Kasse noch einmal, bucht den Betrag unter **Hofausbau** und baut sofort. Fehlt etwas, nennt die Schaltfläche den Grund, etwa „Raum ohne Tür (3 × 3 m). Setze eine Tür in eine seiner Wände.“
 >
 > **Umbauen** · Klicke dein Eigenheim an und wähle **Umbauen**. Beim Umbau kosten nur neue Wände, Öffnungen und Beläge. Dieselbe Auswahl noch einmal kostet nichts. Abriss bringt kein Geld zurück. **Verwerfen** setzt den Entwurf auf das gebaute Haus zurück. Den offenen Entwurf speichert das Spiel nicht, das gebaute Haus bleibt im Spielstand. Das ganze Haus entfernst du am Eigenheim mit **Abbauen** und **Bestätigen**, ebenfalls ohne Erlös.
 >
-> Möbel stellst du im Reiter **Einrichten** auf, siehe [Wie richte ich mein Haus ein?](#wie-richte-ich-mein-haus-ein). Weitere Dachformen, Obergeschosse und Keller folgen in den nächsten Stufen, siehe [Wie baue ich mein eigenes Haus?](../../ROADMAP.md#wie-baue-ich-mein-eigenes-haus) in der Roadmap.
+> Möbel stellst du im Reiter **Einrichten** auf, siehe [Wie richte ich mein Haus ein?](#wie-richte-ich-mein-haus-ein). Obergeschosse, Keller und Aufbauten wie Schornstein und Dachfenster folgen in den nächsten Stufen, siehe [Wie baue ich mein eigenes Haus?](../../ROADMAP.md#wie-baue-ich-mein-eigenes-haus) in der Roadmap.
 
 ## Wie richte ich mein Haus ein?
 
