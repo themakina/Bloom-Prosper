@@ -34,7 +34,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
 
     // Stellplätze eines Termins. Feste bekommen ein Mittelstück in einem Pflanzbeet des Platzes, große Feste dazu eine
     // Festtafel, der Markttag bis zu drei Stände auf Rasen neben einem Weg, der Wanderhändler einen Wagen auf drei
-    // Rasenzellen vor dem Gasthof.
+    // Rasenzellen vor dem Gasthof. Stehen die Markthütten des Dorfprojekts (BP-088.05), verkaufen sie am Markttag an
+    // Stelle der Stände, und die Festtafel hält Abstand von ihnen.
     public IReadOnlyList<EventProp> EventStage(ValleyEventDate e){  // ↳ Leer ohne Dorfleben oder ohne passenden Platz.
         if(!VillageLife)return [];  // ↳ Alte Höfe ohne Dorfplatz.
         var anchor=EventSite(e);  // ↳ Fachmarkt oder Gasthof.
@@ -43,7 +44,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um den Aufbau der Te
         var blocked=StageBlocked(anchor);  // ↳ Türen und Plätze der Haushalte.
         if(e.Spec.Fixed){  // ↳ Jahreszeitenfest.
             var mast=Mast(sites,blocked,SquareGarlands());  // ↳ Mittelstück eines Festes, in jeder Form am selben Platz.
-            return e.Spec.Form=="gross"?[..mast,..Table(sites,blocked,mast)]:mast;  // ↳ Ein großes Fest deckt dazu die Festtafel (BP-088.07).
+            if(e.Spec.Form!="gross")return mast;  // ↳ Nur ein großes Fest deckt dazu die Festtafel (BP-088.07).
+            foreach(var hut in ProjectProps().Where(p=>p.Kind=="huette"))  // ↳ Stehen die Markthütten des Dorfprojekts (BP-088.05), …
+                foreach(var c in CellsNear(hut.X,hut.Z,1.5))blocked.Add(c);  // ↳ … bleiben ihre Zellen und die Nachbarn frei, die Tafel rückt weiter oder entfällt.
+            return [..mast,..Table(sites,blocked,mast)];  // ↳ Mittelstück und Festtafel.
         }  // ↳ Ende von Bedingung e.Spec.Fixed
         return e.Key switch{  // ↳ Wählbare Termine nach Art.
             "markttag"=>ProjectOpened("marktdach")?[]:Stalls(anchor,sites,blocked,EventGarlands(e)),  // ↳ Marktstände, nach dem Dorfprojekt verkaufen die Markthütten an ihrer Stelle (BP-088.05).

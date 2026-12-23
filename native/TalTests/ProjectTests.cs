@@ -82,12 +82,12 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         Plain();  // ↳ Probenhof ohne Dorfleben.
         var (v,first)=First();  // ↳ Erstes Vorhaben mit Teilgaben, Sperren, Bau und Einweihung.
         int sheltered=Sheltered(v);  // ↳ Markttag bleibt bei Regen auf dem Platz.
-        int leon=LeonHut(v);  // ↳ Leon verkauft danach aus einer Markthütte.
+        var (leon,tables,feasts)=Huts(v);  // ↳ Leon verkauft danach aus einer Markthütte, die Festtafel hält Abstand.
         int day=All(v);  // ↳ Die übrigen sechs Vorhaben mit ihren Wirkungen.
         Damage(v);  // ↳ Gegenproben am fertigen Dorf.
         Console.WriteLine($"OK DORFPROJEKTE · {Valley.ProjectCatalog.Count} Vorhaben des Dorfrats von Tag {Valley.ProjectCatalog[0].Opens} bis Tag {day} mit zusammen " +  // ↳ Ergebniszeile für den Prüfstand.
             $"{Euro.Show(Valley.ProjectCatalog.Sum(p=>p.Money))} und {Valley.ProjectCatalog.Sum(p=>p.Pieces)} Stück Hofware · {first} · " +  // ↳ Umfang des Katalogs und erstes Vorhaben.
-            $"Markttag bei Regen mit {sheltered} Haushalten unter den Markthütten, drei Markthütten mit Abstand und Leon an Arbeitstagen in einer davon in {leon} Dörfern · Blumenschmuck 125 % am Markttag, Angelsteg 4 Fische, Händlerplatz 50 % Neigung, " +  // ↳ Wirkungen der ersten vier Vorhaben.
+            $"Markttag bei Regen mit {sheltered} Haushalten unter den Markthütten, drei Markthütten mit Abstand und Leon an Arbeitstagen in einer davon in {leon} Dörfern, Festtafel neben den Hütten in {tables} von {feasts} großen Festen · Blumenschmuck 125 % am Markttag, Angelsteg 4 Fische, Händlerplatz 50 % Neigung, " +  // ↳ Wirkungen der ersten vier Vorhaben.
             $"Lichterketten an Festen bis 150 %, Terrasse am Café +4 je Gespräch, Gästezimmer +10 % jeden Abend · Hofchronik mit vier Stufen · " +  // ↳ Wirkungen der letzten drei Vorhaben und Wertung.
             $"Probenhof ohne Dorfleben, Laden bytegenau und {rejected} Gegenproben");  // ↳ Nennt die Zahl der abgewiesenen Manipulationen.
     }  // ↳ Ende von Run
@@ -191,13 +191,15 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
         return square;  // ↳ Zahl für die Ergebniszeile.
     }  // ↳ Ende von Sheltered
 
-    // Markthütten im Alltag. Drei Hütten stehen mit mindestens einer freien Zelle dazwischen, ihre Dächer sind breiter als
-    // eine Zelle. Leons Stand (BP-058.18): Mit den Hütten verkauft er an Arbeitstagen aus der ersten Hütte, die er erreicht. Das
-    // Bild stellt dann keinen eigenen Stand auf, die Hütte zeigt Ware. Geprüft im Probendorf und in fünf Dörfern mit gedrehtem
-    // Dorfplatz. In Dorf 70 stünde Leon ohne die Hütten neben ihnen.
-    static int LeonHut(Valley v)  // ↳ Liefert die Zahl der geprüften Dörfer.
-    {  // ↳ Beginn von LeonHut
-        int villages=0;  // ↳ Dörfer mit Leon in einer Hütte.
+    // Markthütten im Alltag und an Festen. Drei Hütten stehen mit mindestens einer freien Zelle dazwischen, ihre Dächer sind
+    // breiter als eine Zelle. Leons Stand (BP-058.18): Mit den Hütten verkauft er an Arbeitstagen aus der ersten Hütte, die er
+    // erreicht, das Bild stellt dann keinen eigenen Stand auf, die Hütte zeigt Ware. Festtafel (BP-088.07): Jedes
+    // Jahreszeitenfest als großes Fest deckt seine Tafel höchstens so nah, dass keine Hütte und keine Zelle daneben unter Tafel
+    // und Bänken liegt. Geprüft im Probendorf und in fünf Dörfern mit gedrehtem Dorfplatz. In Dorf 70 stünde Leon ohne die
+    // Hütten neben ihnen, in Dorf 1 und 70 fiele die Tafel ohne den Abstand in eine Hütte, in Dorf 74 direkt daneben.
+    static (int Villages,int Tables,int Feasts) Huts(Valley v)  // ↳ Liefert Dörfer, gedeckte Tafeln und geprüfte Feste.
+    {  // ↳ Beginn von Huts
+        int villages=0,tables=0,feasts=0;  // ↳ Dörfer mit Leon in einer Hütte, Tafeln und Feste.
         foreach(var (w,name) in new[]{(v,"Probendorf")}.Concat(new uint[]{1,3,7,70,74}.Select(seed=>(HutVillage(seed),$"Dorf {seed}")))){  // ↳ Jedes Dorf mit Markthütten.
             for(int d=0;d<14&&(w.StallHours()==null||w.EventToday!=null);d++)Night(w);  // ↳ Nächster Arbeitstag mit Stand und ohne Termin.
             var hours=w.StallHours();Check(hours!=null,"Arbeitstag mit Stand nach den Markthütten · "+name);  // ↳ Sonst fehlt der Ausgangspunkt.
@@ -207,10 +209,20 @@ public static class ProjectTests  // ↳ Bündelt die Proben zu den Dorfprojekte
                 $"Drei Markthütten mit Abstand · {name} · {string.Join(" | ",huts)}");  // ↳ Nennt Dorf und Hütten.
             Check(stall is {Kind:"huette"} at&&huts.Any(p=>Math.Floor(p.X)==Math.Floor(at.X)&&Math.Floor(p.Z)==Math.Floor(at.Z)),  // ↳ Derselbe Platz wie eine Hütte.
                 $"Leon verkauft aus einer Markthütte · {name} · {stall?.Kind} · {huts.Length} Hütten");  // ↳ Nennt Dorf, Art und Zahl.
+            foreach(var spec in Valley.EventCatalog.Where(s=>s.Fixed&&s.Place=="square")){  // ↳ Jedes Jahreszeitenfest auf dem Dorfplatz.
+                var stage=w.EventStage(new ValleyEventDate(Valley.FeastShape(spec,"gross"),w.F.Day,"dorf",[])).ToList();feasts++;  // ↳ Aufbau als großes Fest.
+                int laid=stage.FindIndex(p=>p.Kind=="tafel");if(laid<0)continue;var table=stage[laid];  // ↳ Ohne freien Platz entfällt die Tafel.
+                bool along=table.Degrees%180==0;  // ↳ Tafel längs zu X oder zu Z, wie in der Festprobe.
+                bool Under(Cell c)=>Math.Abs(c.X+.5-table.X)<(along?1.5:1)&&Math.Abs(c.Z+.5-table.Z)<(along?1:1.5);  // ↳ Zelle unter Tafel und Bänken.
+                Check(huts.All(h=>!Enumerable.Range(-1,3).Any(dx=>Enumerable.Range(-1,3).Any(dz=>Under(new Cell((int)Math.Floor(h.X)+dx,(int)Math.Floor(h.Z)+dz))))),  // ↳ Hütte und Nachbarzellen frei.
+                    $"Festtafel neben den Markthütten · {name} · {spec.Key} · {table} · {string.Join(" | ",huts)}");  // ↳ Nennt Fest, Tafel und Hütten.
+                tables++;  // ↳ Eine Tafel mehr.
+            }  // ↳ Ende der Feste
             villages++;  // ↳ Ein Dorf mehr.
         }  // ↳ Ende der Dörfer
-        return villages;  // ↳ Für die Ergebniszeile.
-    }  // ↳ Ende von LeonHut
+        Check(tables>0,$"Festtafel bei Markthütten · {feasts} Feste ohne Tafel");  // ↳ Mindestens eine Tafel findet Platz.
+        return (villages,tables,feasts);  // ↳ Für die Ergebniszeile.
+    }  // ↳ Ende von Huts
     // Dorf mit eingeweihten Markthütten: alle Gaben am Tag des ersten Aufrufs, dann zwei Bautage.
     static Valley HutVillage(uint seed){var w=Collecting(seed);GiveAll(w);Until(w,w.F.Day+Valley.ProjectBuildDays);Check(w.ProjectOpened("marktdach"),$"Markthütten im Dorf {seed}");return w;}  // ↳ Ohne Dorfrat, damit kein Termin stört.
 
