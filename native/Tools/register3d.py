@@ -2528,6 +2528,10 @@ EVIDENCE.update(Warnungenkern="52 Einleitungen für fünf Warnungen mit Wortrege
                 Warnungenspiel="Alle 52 Einleitungen mit Kopf und Handlungsanweisung in zwei Zeilen der Karte und des Posteingangs, Gegenprobe mit dem dreizeiligen Satz zu den Lieferwagen, "
                 "Schneetag mit Karte, Meldung ansehen und Posteingang, zweiter Schneetag mit anderer Einleitung im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
+# Bedienung, Paket 26: Die Regelprüfung meldet gesperrte Schaltflächen ohne Grund am Zeiger (BP-105.04, BP-136.01).
+# Die Regel- und Formatproben prüfen das in jedem Bild, die Belegart steht darum auf diesem Lauf.
+LOG.update(Schalterspiel="Bedienung-Sperrgrund-Linux")  # ↳ Regel-, Format- und Musterproben aus dem Lauf mit der neuen Regel.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

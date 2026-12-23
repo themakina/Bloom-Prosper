@@ -118,7 +118,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.FleeceReviewing&&V.F.Money==money&&V.FleecePaid==0&&!V.Fleeced(one.Sites[0]),"Abbruch ohne Buchung");  // ↳ Prüft „Abbruch ohne Buchung“
         Hit("Vlies legen");yield return 0;  // ↳ Löst „Vlies legen“ im Test aus
         V.F.Money-=1;yield return 0;  // ↳ Zieht 1 von V.F.Money ab
-        Must(Ui.FleeceReviewing&&!Ui.HasAction("Vlies bestätigen"),"Veraltetes Angebot lässt sich nicht buchen");  // ↳ Prüft „Veraltetes Angebot lässt sich nicht buchen“
+        Must(Ui.FleeceReviewing&&!Ui.HasAction("Vlies bestätigen")&&Ui.BlockReason("Vlies bestätigen")==Hud.StaleOffer,  // ↳ Gesperrt und mit demselben Grund wie die Zeile darüber (BP-136.01).
+            "Veraltetes Angebot lässt sich nicht buchen · "+Ui.BlockReason("Vlies bestätigen"));  // ↳ Nennt bei Abweichung den tatsächlichen Sperrgrund.
         V.F.Money+=1;yield return 0;  // ↳ Ergänzt V.F.Money um 1
         Hit("Vlies bestätigen");yield return 0;  // ↳ Löst „Vlies bestätigen“ im Test aus
         int covered=one.Sites[0];  // ↳ Initialisiert covered mit one.Sites[0]
@@ -155,6 +156,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.NetReviewing&&V.HailNetPaid==0&&!V.HailNetted(net.Sites[0]),$"Abbruch ohne Hagelnetz · Prüfung {Ui.NetReviewing}, bezahlt {V.HailNetPaid}");  // ↳ Prüft !Ui.NetReviewing&&V.HailNetPaid=…
         decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
         Hit("Hagelnetz spannen");yield return 0;  // ↳ Löst „Hagelnetz spannen“ im Test aus
+        // Wie bei Drainage und Vlies gilt das geprüfte Netz nur bei unveränderter Kasse. Bisher prüfte das hier niemand.
+        V.F.Money-=1;yield return 0;  // ↳ Ein Euro weniger macht das Angebot ungültig.
+        Must(Ui.NetReviewing&&!Ui.HasAction("Hagelnetz bestätigen")&&Ui.HasAction("Hagelnetz abbrechen")&&Ui.BlockReason("Hagelnetz bestätigen")==Hud.StaleOffer,  // ↳ Gesperrt mit Grund (BP-136.01).
+            "Veraltetes Hagelnetz lässt sich nicht buchen · "+Ui.BlockReason("Hagelnetz bestätigen"));  // ↳ Nennt bei Abweichung den tatsächlichen Sperrgrund.
+        V.F.Money+=1;yield return 0;  // ↳ Mit der alten Kasse gilt das Angebot wieder.
         Hit("Hagelnetz bestätigen");yield return 0;  // ↳ Löst „Hagelnetz bestätigen“ im Test aus
         Must(V.F.Money==cash-net.Cost&&V.F.Log.Expense["Hagelnetz"]==net.Cost&&V.HailNetted(net.Sites[0])&&V.HailNetPaid==net.Cost&&  // ↳ Prüft „Hagelnetze gespannt“
             V.HailNetOffer(1).Room==net.Room-netted&&V.HailBare==0,"Hagelnetze gespannt");  // ↳ Verknüpft die Teilausdrücke mit ==

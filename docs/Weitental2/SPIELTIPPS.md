@@ -2658,6 +2658,7 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 > **In Entwicklung auf main · Schloss auf schmalen Schaltflächen** · In 1.6.0.0 steht das Schloss einer schmalen Schaltfläche immer in ihrer rechten oberen Ecke und kann dort das Ende einer langen Beschriftung berühren. Ab der nächsten Ausgabe sitzt es dann als kleine Marke auf der Oberkante der Schaltfläche. Ist dort kein Platz, steht es vor der Beschriftung. Warndreieck und Haken folgen derselben Regel.
 
 - Der Tastaturfokus ist ein heller Ring außen um die Schaltfläche. Er bleibt auch an einer Auswahl sichtbar.
+- Matt ohne Schloss bleibt Blättern am Anfang oder Ende einer Liste. Im Ernteplan und an den Pfeilen der Morgenrunde steht am Zeiger, warum es nicht weitergeht. *In Entwicklung auf main*
 - Meldet das Spiel nach einem Klick ein Ergebnis, zeigt die Schaltfläche kurz einen Haken oder ein Kreuz an der Ecke. Die Meldung am unteren Rand nennt den Grund.
 - Beim **Gießen** steht neben **Gießen bestätigen**, wie viele Liter das Beet braucht und wie viele du hast. Reicht das Wasser nicht, siehst du die Fehlmenge, ob eine Teilgabe möglich ist und wie der Brunnen wieder voll wird. In einer Trockenperiode steht dort auch die [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet).
 - Im **Fachmarkt** steht neben **Direkt bestellen**, was der Einkauf kostet und was danach in der Kasse bleibt. Fehlt Geld oder ist eine Ware knapp, nennt die Zeile **Ausweg** den nächsten Schritt.

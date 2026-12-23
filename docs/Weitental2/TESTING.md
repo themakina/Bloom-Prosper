@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Jede gesperrte Schaltfläche nennt ihren Grund
+
+[Spielcode af8912e840c6](https://github.com/themakina/Bloom-Prosper/commit/af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e) · [Prüfstand 53b757c4e949](https://github.com/themakina/Bloom-Prosper/commit/53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Sperrgrund-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Sperrgrund-Linux.txt 'Bedienung Paket 26: Regel „Gesperrt ohne Grund“ in jedem Prüfbild (BP-105.04), Gründe an Modell-Einrichtung, veralteten Angeboten für Drainage, Hagelnetz und Vlies, Ernteplan, Morgenrunde und Beetrat (BP-136.01); Windows und persönliche Abnahme offen' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 26 der Bedienung setzt auf [Sammellandung 31 mit Zustandszeichen auf schmalen Schaltflächen, Schiefer mit Flechten und Zoomhinweis in der Ego-Ansicht](#sammellandung-31-mit-zustandszeichen-auf-schmalen-schaltflächen-schiefer-mit-flechten-und-zoomhinweis-in-der-ego-ansicht) auf.
+
+- **Regel „Gesperrt ohne Grund“ (BP-105.04).** Bisher prüfte nur die Hilfeprobe, ob eine gesperrte Schaltfläche ihren Grund nennt. In Fenstern blieben matte Schaltflächen ohne Hinweis unbemerkt, **F8** und **Eingabe** erklärten dort nichts. Jetzt meldet `LintFaces` in jedem Prüfbild eine gesperrte Schaltfläche ohne Text am Zeiger als „Gesperrt ohne Grund · Ansicht · Kennung“. Blättern, Reiter und Symbole am Anschlag dürfen ohne Grund matt sein. `OK SCHALTFLÄCHEN REGELN` nennt die Regel mit „jede Sperre mit Grund“.
+- **Gründe ergänzt (BP-136.01).** Eine Messung über Clientprobe, Hilfeprobe, Rückwegprobe und Regenmorgen fand acht Schaltflächen ohne Grund. Ohne Windows-Paket nennen **Einrichten und starten** und **Offline starten** im Modellfenster denselben Satz wie die Statuszeile. Bei einem veralteten Angebot nennt das Bestätigen von Drainage, Hagelnetz und Vlies „Beete oder Kasse geändert. Wähle erneut.“ wie die Zeile darüber. Im Ernteplan sind **Zurück** und **Weitere** Blättertasten und nennen auf der ersten und letzten Seite eines Tages, warum es nicht weitergeht. Ebenso **Früher** und **Später** bei mehr als sieben Erntetagen, diesen Zustand erreicht keine Probe. In der Morgenrunde nennen **↑** und **↓** am ersten und letzten Schritt „Das ist schon der erste Schritt.“ und „Das ist schon der letzte Schritt.“ Am Beet nennt **Lokalen Rat fragen**, was fehlt: eine erkannte Frage, die passende Pflanze oder eine eindeutige Menge, mit denselben Worten wie **Gießen bestätigen**.
+- **Bleibt.** Welche Schaltflächen gesperrt sind, ändert sich nicht. Gebucht wird wie bisher erst nach dem Bestätigen eines gültigen Angebots. Blättern und Pfeile behalten Lage und Aussehen, die übrigen gesperrten Schaltflächen zeigen jetzt das Schloss.
+- **Client.** `OK SCHALTFLÄCHEN REGELN` am Ende von `--tal-check` verlangt null Befunde aus allen besuchten Ansichten. `OK DAUERREGEN 3D` und `OK SPÄTFROST 3D` vergleichen den Sperrgrund veralteter Angebote, die Frostprobe macht dafür jetzt auch ein Hagelnetz ungültig. `OK ERNTEPLAN` prüft die Gründe auf erster und letzter Seite, `OK MODELLSETUP` den Offline-Start ohne Windows-Paket. In der Regenmorgenprobe prüfen `OK MENGENVORSCHAU` den Grund am lokalen Rat und `OK HEUTE` die Pfeile am Rand der Runde.
+- **Gegenproben.** Mit den alten Pfeilen der Morgenrunde scheitert die Clientprobe an „Gesperrt ohne Grund · morning · Vorziehen 0“ und „Gesperrt ohne Grund · morning · Später 2“. Ohne Grund am Bestätigen der Drainage scheitert die Regenprobe an „Veraltetes Angebot lässt sich nicht buchen“, ohne Grund am Hagelnetz die Frostprobe an „Veraltetes Hagelnetz lässt sich nicht buchen“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1510 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 33 mit Dorfkalender, Mitbewerbern der Dorfschau, wechselnden Warnungen, Sanierung, Dachformen und Fensteroptik 15 und 16
 
 [Spielcode 127e50acf136](https://github.com/themakina/Bloom-Prosper/commit/127e50acf136c9ce343a0db49a408759a644e45346891396a54e7f0d54032518) · [Prüfstand f00dfe9280fc](https://github.com/themakina/Bloom-Prosper/commit/f00dfe9280fc227ca47a95ff146148be72ca830b530b848a9f58ed5a173afae6) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung33-Linux.txt)

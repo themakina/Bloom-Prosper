@@ -4,6 +4,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     readonly List<MorningStep> stepsToday=[];  // ↳ Initialisiert stepsToday mit []
+    internal const string FirstStep="Das ist schon der erste Schritt.";  // ↳ Hinweis an „↑“ beim ersten Schritt der Runde, die Probe vergleicht damit.
+    internal const string LastStep="Das ist schon der letzte Schritt.";  // ↳ Hinweis an „↓“ beim letzten Schritt der Runde.
     MorningPriority focusToday;  // ↳ Legt focusToday vom Typ MorningPriority an
     (Valley? world,int day,string[]? keys) preferred;  // ↳ Legt preferred vom Typ (Valley? world,int day,string[]? keys) an
     // Keep only the user's choices for this day. Never keep a quote or start a follow-up automatically.
@@ -106,8 +108,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung Body.GetStringSize(why…
             T(why,Left+9,y+37,253,15,Green);  // ↳ Ruft T auf
             T($"{Meters(step.Metres)}   ·   ca. {Math.Ceiling(step.Minutes)} Min.",Left+9,y+57,253,15,Fade);  // ↳ Ruft T auf
-            Button(Left+266,y+14,35,43,"↑",()=>MoveIdea(n,n-1,true),enabled:n>0,control:"Vorziehen "+i);  // ↳ Bietet „↑“ als Aktion an
-            Button(Left+305,y+14,35,43,"↓",()=>MoveIdea(n,n+1,true),enabled:n+1<stepsToday.Count,control:"Später "+i);  // ↳ Bietet „↓“ als Aktion an
+            // Die Pfeile sind Mengentasten. Am Anfang und am Ende der Runde bleiben sie matt und nennen am Zeiger den Grund (BP-136.01).
+            PageButton(Left+266,y+14,35,43,"↑",()=>MoveIdea(n,n-1,true),blocked:n>0?null:FirstStep,control:"Vorziehen "+i);  // ↳ Zieht den Schritt eine Stelle vor.
+            PageButton(Left+305,y+14,35,43,"↓",()=>MoveIdea(n,n+1,true),blocked:n+1<stepsToday.Count?null:LastStep,control:"Später "+i);  // ↳ Schiebt den Schritt eine Stelle nach hinten.
         }  // ↳ Ende von Zählschleife
         bool whole=careArea==null&&excludedBeds.Count==0&&p.Settings==V.MorningSettings;  // ↳ Initialisiert whole mit careArea==null&&excludedBeds.Count==0&&p…
         Button(Left,551,Span,37,"Lokale Empfehlung für Schritt 1",()=>{  // ↳ Bietet „Lokale Empfehlung für Schritt 1“ als Aktion an
