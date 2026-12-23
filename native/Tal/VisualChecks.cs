@@ -80,6 +80,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     {  // ↳ Beginn von GraphicsChecks
         SolarChecks();  // ↳ Ruft SolarChecks auf
         SurfaceChecks();CropVariantChecks();SpecimenChecks();  // ↳ Ruft SurfaceChecks auf
+        LeafGreenChecks();  // ↳ Sonniges Laub behält in der Farbabstimmung seinen Blauanteil (BP-103.06).
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         byte[] before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
         Hit("Menü");yield return 0;  // ↳ Löst „Menü“ im Test aus
@@ -251,6 +252,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var step in PuddleSkyChecks())yield return step;  // ↳ Wiesenpfützen spiegeln Gold nur zur tiefen Sonne (BP-103.03).
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
         foreach(var step in PeaGardenChecks())yield return step;  // ↳ Die beiden isolierten Speicherproben auch in der regulären Linux- und Windows-Klickfolge ausführen.
+        SparrowPostureChecks();  // ↳ Sperlinge sitzen aufrecht wie im Zielbild, in jeder Linux- und Windows-Klickfolge (BP-103.05).
         GD.Print($"OK GRAFIK · {VisualSettings.Names.Length} Profile · {VisualSettings.Choices.Length} Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");  // ↳ Gibt $"OK GRAFIK · {VisualSettings… aus
     }  // ↳ Ende von GraphicsChecks
 }  // ↳ Ende von Main

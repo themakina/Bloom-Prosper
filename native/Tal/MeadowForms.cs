@@ -46,18 +46,28 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
     }  // ↳ Ende von EdgesChanged
     void ScatterFlowers(int x,int z){  // ↳ Bestimmt je Wiesenmeter eine dauerhafte Wurzelposition unabhängig von angrenzenden Bauten.
         if(density<1||!flowersHere[Index(x,z)]||nextMask[Index(x,z)+2]!=0)return;  // ↳ Auf angeschnittenen Wiesenmetern keine zusätzlichen Blüten setzen.
-        float share=density switch{1=>.036f,2=>.056f,_=>.078f};  // ↳ Höhere Dichten ergänzen Gruppen ohne bestehende Wurzeln zu verschieben.
+        float share=density switch{1=>.045f,2=>.075f,_=>.11f};  // ↳ Höhere Dichten ergänzen Gruppen, ohne bestehende Wurzeln zu verschieben (BP-101.02).
         uint seed=borderSeed+467;  // ↳ Verwendet eine eigene Folge für Blüten statt der Nachbarschaft des Grasrands.
         float pick=Hash(x,z,seed);  // ↳ Gibt jeder Position eine feste Rangfolge für alle Darstellungsstufen.
-        if(pick>=share*1.8f)return;  // ↳ Berechnet das Umgebungsrauschen nur an möglichen Wuchsstellen.
-        float patch=Noise(x*.214f,z*.214f,seed+7);  // ↳ Wechselt zwischen lockeren Flecken und nahezu blütenfreien Wiesen.
-        if(pick>=share*(.2f+1.6f*Ramp(.25f,.75f,patch)))return;  // ↳ Lässt auch innerhalb günstiger Flecken unregelmäßige Abstände.
-        int species=(int)(Hash(x,z,seed+13)*wildflowers.Length);  // ↳ Mischt alle fünf Wiesenformen nach ihrem dauerhaften Standort.
-        float px=x+.21f+.58f*Hash(x,z,seed+19),pz=z+.21f+.58f*Hash(x,z,seed+23);  // ↳ Löst die Wurzeln von der Gittermitte und hält sie in derselben Mähzelle.
-        float size=.64f+.39f*Hash(x,z,seed+29),rise=size*(.81f+.45f*Hash(x,z,seed+31));  // ↳ Variiert Wuchs und Höhe von Gruppe zu Gruppe.
+        if(pick>=share*3.28f)return;  // ↳ Berechnet das Umgebungsrauschen nur an möglichen Wuchsstellen. 3,28 ist der Anteil im Kern eines Blütenflecks.
+        float patch=Noise(x*.16f,z*.16f,seed+7);  // ↳ Wechselt auf rund sechs Meter Abstand zwischen dichten Blütenflecken und fast blütenfreier Wiese.
+        if(pick>=share*(.08f+3.2f*Ramp(.42f,.86f,patch)))return;  // ↳ Im Kern eines Flecks blüht auf Üppig etwa jeder dritte Meter, dazwischen nur vereinzelte Gruppen.
+        int species=Drift(x,z,seed);  // ↳ Gleiche Arten wachsen in zusammenhängenden Flecken und mischen sich nur an deren Rändern.
+        float px=x+.29f+.42f*Hash(x,z,seed+19),pz=z+.29f+.42f*Hash(x,z,seed+23);  // ↳ Hält die Wurzel so weit innen, dass auch ein breiter Horst nicht in Wand oder Beet ragt.
+        float size=.86f+.36f*Hash(x,z,seed+29),rise=size*(.9f+.3f*Hash(x,z,seed+31));  // ↳ Variiert Wuchs und Höhe, ohne dass ein Horst unter das Gras sinkt.
         var spin=new Basis(Up,Hash(x,z,seed+37)*Tau).Scaled(new(size,rise,size));  // ↳ Vermeidet gleich ausgerichtete Blütenstände.
         wildflowers[species].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));  // ↳ Folgt beim Versetzen des Bodens der tatsächlichen Geländehöhe.
     }  // ↳ Ende der Wiesenverteilung.
+    // Jede Art hat ein eigenes, langsam wechselndes Feld. Am Ort gewinnt die stärkste Art, so entstehen Flecken aus Mohn,
+    // Margeriten, Salbei, Kerbel oder Lavendel statt bunter Einzelpunkte. Der kleine Zufallsanteil mischt die Ränder.
+    int Drift(int x,int z,uint seed){  // ↳ Liefert die Art eines Wiesenmeters, unabhängig von Dichte, Mahd und Nachbarbauten.
+        int species=0;float best=-1;  // ↳ Beginnt mit der ersten Art und einem Wert unter jedem möglichen Feld.
+        for(int i=0;i<wildflowers.Length;i++){  // ↳ Vergleicht alle fünf Arten am selben Ort.
+            float strength=Noise(x*.11f,z*.11f,seed+53+(uint)i*97)+.2f*Hash(x,z,seed+13+(uint)i);  // ↳ Flecken von rund neun Metern, an den Rändern durchmischt.
+            if(strength>best){best=strength;species=i;}  // ↳ Merkt die bisher stärkste Art.
+        }  // ↳ Ende des Artvergleichs.
+        return species;  // ↳ Dieselbe Zelle trägt nach Mahd, Laden und Dichtewechsel wieder dieselbe Art.
+    }  // ↳ Ende von Drift.
     void GrowEdges(){  // ↳ Definiert die Aktion GrowEdges
         if(fringeMesh==null)return;  // ↳ Beendet den Aufruf, falls fringeMesh==null
         List<Transform3D> tufts=[];  // ↳ Initialisiert tufts mit []
@@ -169,8 +179,8 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         // umbel. Keep the primary rays and the outer silhouette in the LODs.
         void Umbel(Vector3 foot,float a,int index){  // ↳ Definiert die lokale Funktion Umbel
             var lean=Radial(a)*Next(.047f,.144f);  // ↳ Initialisiert lean mit Radial(a)*Next(.047f,.144f)
-            var elbow=foot+Up*Next(.22f,.39f)+lean*.39f;  // ↳ Initialisiert elbow mit foot+Up*Next(.22f,.39f)+lean*.39f
-            var crown=elbow+Up*Next(.079f,.202f)+lean;  // ↳ Initialisiert crown mit elbow+Up*Next(.079f,.202f)+lean
+            var elbow=foot+Up*Next(.3f,.48f)+lean*.39f;  // ↳ Wiesenkerbel steht höher als das Gras: der Knick liegt bei 30 bis 48 cm.
+            var crown=elbow+Up*Next(.1f,.22f)+lean;  // ↳ Die Dolde sitzt 10 bis 22 cm über dem Knick.
             var green=new Color("547338");  // ↳ Initialisiert green mit ein neues Objekt vom Typ Color
             Stem(foot,elbow,.0056f,green,0,true,index==0);  // ↳ Ruft Stem auf
             Stem(elbow,crown,.0041f,green,0,true,index==0);  // ↳ Ruft Stem auf
@@ -219,32 +229,34 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Umbel
         if(flowers&&margin&&form==Lavender){  // ↳ Führt den Zweig aus, wenn flowers&&margin&&form==Lavender
-            // Silvery opposite leaves below compact spikes. A tapered core
-            // carries the colour through both LODs as the small lips drop out.
+            // Lavendel wächst als halbrunder Busch: ein Polster aus silbrigen Blättern am Fuß, darüber ein Fächer
+            // aus 17 Ähren, die nach außen kürzer werden und sich neigen. Ein spitzer Kern trägt die Farbe in beide
+            // Entfernungsstufen, die kleinen Lippen entfallen dort.
             var grey=new Color("7c987e");  // ↳ Initialisiert grey mit ein neues Objekt vom Typ Color
-            for(int i=0;i<7;i++){  // ↳ Wiederholt den Schritt, solange i<7
+            for(int i=0;i<24;i++){  // ↳ Legt 24 Blätter als dichtes Polster um den Fuß des Buschs.
+                var d=Radial(i*turn+Next(-.3f,.3f));  // ↳ Verteilt die Blätter gleichmäßig, aber nicht starr im Kreis.
+                Blade(d*Next(0,.12f)-Up*.009f,d*Next(.07f,.15f),Next(.09f,.19f),.012f,grey,i%3==0,i%6==0,0);  // ↳ Kurze, nach außen geneigte Blätter. Jedes dritte bleibt in der Ferne, jedes sechste im Umriss.
+            }  // ↳ Ende des Blattpolsters.
+            for(int i=0;i<17;i++){  // ↳ Wiederholt den Schritt für 17 Ähren eines ausgewachsenen Buschs.
                 float a=i*turn+Next(-.22f,.22f);  // ↳ Initialisiert a mit i*turn+Next(-.22f,.22f)
                 var ray=Radial(a);  // ↳ Initialisiert ray mit Radial(a)
-                float spread=Sqrt(i/7f);  // ↳ Initialisiert spread mit Sqrt(i/7f)
-                var root=ray*(spread*.082f)-Up*.009f;  // ↳ Initialisiert root mit ray*(spread*.082f)-Up*.009f
-                var tip=root+Up*(Next(.522f,.603f)-.166f*spread)+ray*(.132f*spread);  // ↳ Initialisiert tip mit root+Up*(Next(.522f,.603f)-.166f*spread)…
-                var baseBud=root.Lerp(tip,.69f);  // ↳ Initialisiert baseBud mit root.Lerp(tip,.69f)
+                float spread=Sqrt((i+.5f)/17);  // ↳ Innere Ähren stehen in der Mitte, äußere am Rand des Buschs.
+                var root=ray*(spread*.1f)-Up*.009f;  // ↳ Die Ähren wurzeln auf einer Scheibe von zehn Zentimetern Halbmesser.
+                var tip=root+Up*(Next(.52f,.61f)-.17f*spread)+ray*(.2f*spread);  // ↳ Äußere Ähren sind kürzer und neigen sich, so entsteht die halbrunde Krone.
+                var baseBud=root.Lerp(tip,.7f);  // ↳ Die oberen drei Zehntel bilden die Blütenähre.
                 bool outline=i%2==0;  // ↳ Initialisiert outline mit i%2==0
-                Stem(root,baseBud,.0048f,grey,0,true,outline);  // ↳ Ruft Stem auf
-                for(int pair=0;pair<3;pair++){  // ↳ Wiederholt den Schritt, solange pair<3
-                    var node=root.Lerp(baseBud,.09f+pair*.203f);  // ↳ Initialisiert node mit root.Lerp(baseBud,.09f+pair*.203f)
-                    var d=Radial(a+pair*PI*.5f);  // ↳ Initialisiert d mit Radial(a+pair*PI*.5f)
-                    for(int sign=-1;sign<=1;sign+=2)  // ↳ Wiederholt den Schritt, solange sign<=1
-                        Blade(node,d*(sign*Next(.059f,.114f)),Next(.061f,.13f),  // ↳ Ruft Blade auf
-                            .011f,grey,pair==1,outline&&pair==1,0);  // ↳ Übergibt .011f
-                }  // ↳ Ende von Zählschleife
-                int start=m.Add(baseBud,Up,new("51365e"));  // ↳ Initialisiert start mit m.Add(baseBud,Up,new("51365e"))
+                Stem(root,baseBud,.0042f,grey,0,true,outline);  // ↳ Zeichnet den kahlen Stiel bis zur Ähre.
+                var node=root.Lerp(baseBud,.18f);  // ↳ Ein Blattpaar sitzt tief am Stiel, darüber bleibt er kahl.
+                var across=Radial(a+PI*.5f);  // ↳ Die Blätter stehen quer zur Neigung der Ähre.
+                for(int sign=-1;sign<=1;sign+=2)  // ↳ Wiederholt den Schritt für beide Blätter des Paars.
+                    Blade(node,across*(sign*Next(.05f,.09f)),Next(.05f,.1f),.01f,grey,false,false,0);  // ↳ Schmale Blätter nur in der Nahansicht.
+                int start=m.Add(baseBud,Up,new("45376e"));  // ↳ Dunkler, blauvioletter Fuß der Ähre.
                 var middle=baseBud.Lerp(tip,.44f);  // ↳ Initialisiert middle mit baseBud.Lerp(tip,.44f)
                 for(int k=0;k<4;k++){  // ↳ Wiederholt den Schritt, solange k<4
                     var n=Radial(a+k*PI*.5f);  // ↳ Initialisiert n mit Radial(a+k*PI*.5f)
-                    m.Add(middle+n*.023f,(n+Up*.44f).Normalized(),new("8258c0"));  // ↳ Ergänzt middle+n*.023f in m
+                    m.Add(middle+n*.023f,(n+Up*.44f).Normalized(),new("735ec2"));  // ↳ Die Mitte der Ähre in Lavendelblau statt Rosaviolett.
                 }  // ↳ Ende von Zählschleife
-                int peak=m.Add(tip,Up,new("b180e1"));  // ↳ Initialisiert peak mit m.Add(tip,Up,new("b180e1"))
+                int peak=m.Add(tip,Up,new("a08ee6"));  // ↳ Hellere, bläuliche Spitze der Ähre.
                 for(int k=0;k<4;k++){  // ↳ Wiederholt den Schritt, solange k<4
                     int u=start+1+k,v=start+1+(k+1)%4;  // ↳ Legt u, v vom Typ int an
                     m.Face(start,u,v);m.Face(peak,v,u);  // ↳ Ruft m.Face auf
@@ -257,23 +269,23 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                         var d=Radial(a+k*Tau/3+tier*1.04f);  // ↳ Initialisiert d mit Radial(a+k*Tau/3+tier*1.04f)
                         var side=d.Cross(Up)*.011f;  // ↳ Initialisiert side mit d.Cross(Up)*.011f
                         var lip=at+Up*.014f+d*(.029f-tier*.0026f);  // ↳ Initialisiert lip mit at+Up*.014f+d*(.029f-tier*.0026f)
-                        int b=m.Add(at,d,new("553e80"));  // ↳ Initialisiert b mit m.Add(at,d,new("553e80"))
-                        var purple=Tint(new("895bca"),Next(.86f,1.08f),1);  // ↳ Initialisiert purple mit Tint(new("895bca"),Next(.86f,1.08f),1)
-                        m.Add(lip-side,Up,purple);m.Add(lip+Up*.018f,d,new("bb84f1"));  // ↳ Ergänzt lip-side in m
+                        int b=m.Add(at,d,new("4a3d82"));  // ↳ Dunkler Kelch unter jeder Lippe.
+                        var purple=Tint(new("7a5fc9"),Next(.86f,1.08f),1);  // ↳ Lippen in Lavendelblau, im warmen Licht nicht mehr rosa.
+                        m.Add(lip-side,Up,purple);m.Add(lip+Up*.018f,d,new("a993f2"));  // ↳ Hellere Lippenspitze für den Glanz der Ähre.
                         m.Add(lip+side,Up,purple);  // ↳ Ergänzt lip+side in m
                         m.Quad(b,b+1,b+2,b+3);  // ↳ Ruft m.Quad auf
                     }  // ↳ Ende von Zählschleife
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Zählschleife
         }else if(flowers&&margin&&form==3){  // ↳ Ende von Bedingung flowers&&margin&&form==Lavender
-            for(int i=0;i<4;i++)Umbel(Radial(turn*i)*Next(.037f,.188f)-Up*.008f,Next(0,Tau),i);  // ↳ Wiederholt den Schritt, solange i<4
+            for(int i=0;i<6;i++)Umbel(Radial(turn*i)*Next(.03f,.22f)-Up*.008f,Next(0,Tau),i);  // ↳ Sechs Dolden bilden einen lockeren Horst.
         }else if(flowers&&margin&&form==2){  // ↳ Ende von Bedingung flowers&&margin&&form==3
             // Slender whorls on arching meadow sage. Build each flower lip
             // around its calyx and preserve the individual spikes at distance.
-            for(int i=0;i<9;i++){  // ↳ Wiederholt den Schritt, solange i<9
+            for(int i=0;i<13;i++){  // ↳ 13 Blütenstände bilden einen dichten Salbeihorst.
                 var direction=Radial(i*turn+Next(-.28f,.28f));  // ↳ Initialisiert direction mit Radial(i*turn+Next(-.28f,.28f))
-                var foot=direction*Next(.012f,.114f)-Up*.008f;  // ↳ Initialisiert foot mit direction*Next(.012f,.114f)-Up*.008f
-                var tip=foot+Up*Next(.339f,.704f)+direction*Next(.056f,.163f);  // ↳ Initialisiert tip mit foot+Up*Next(.339f,.704f)+direction*Next(…
+                var foot=direction*Next(.02f,.15f)-Up*.008f;  // ↳ Die Triebe wurzeln auf einer Scheibe von 15 cm Halbmesser.
+                var tip=foot+Up*Next(.42f,.72f)+direction*Next(.056f,.163f);  // ↳ Die Ähren reichen 42 bis 72 cm hoch und überragen das Gras.
                 Stem(foot,tip,.0043f,leaf,0,true,i%2==0);  // ↳ Ruft Stem auf
                 for(int j=0;j<5;j++)  // ↳ Wiederholt den Schritt, solange j<5
                     Blade(foot.Lerp(tip,.058f*j),Radial(j*turn+i)*Next(.064f,.123f),Next(.051f,.146f),Next(.009f,.019f),new("687541"),false,false,0);  // ↳ Ruft Blade auf
@@ -296,12 +308,12 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Zählschleife
         }else if(flowers){  // ↳ Ende von Bedingung flowers&&margin&&form==2
-            int heads=margin?form==0?5:9:3+form%3;  // ↳ Initialisiert heads mit je nach margin entweder form==0?5:9 oder 3+form%3
+            int heads=margin?form==0?11:15:3+form%3;  // ↳ Mohn mit 11 und Margeriten mit 15 Blüten je Horst, kleine Wiesenblüten unverändert mit drei bis fünf.
             for(int i=0;i<heads;i++){  // ↳ Wiederholt den Schritt, solange i<heads
                 float a=i*turn+Next(-.51f,.51f);  // ↳ Initialisiert a mit i*turn+Next(-.51f,.51f)
                 int type=margin?form==0?3:0:(form+(i==2?1:0))%3;  // ↳ Initialisiert type mit je nach margin entweder form==0?3:0 oder (form+(i==2?1:0)…
                 var foot=Radial(a)*Next(.06f,.261f)-Up*.009f;  // ↳ Initialisiert foot mit Radial(a)*Next(.06f,.261f)-Up*.009f
-                var stalk=foot+Up*(margin?Next(.193f,.604f):Next(.169f,.313f))+Radial(a)*.073f;  // ↳ Initialisiert stalk mit foot+Up*(margin?Next(.193f,.604f):Next(…
+                var stalk=foot+Up*(margin?Next(.32f,.66f):Next(.169f,.313f))+Radial(a)*.073f;  // ↳ Mohn und Margeriten tragen ihre Blüten 32 bis 66 cm hoch über das Gras.
                 bool outline=margin||i<2;  // ↳ Initialisiert outline mit margin||i<2
                 Stem(foot,stalk,.0032f,leaf,0,true,outline);  // ↳ Ruft Stem auf
                 for(int j=0;j<3;j++)  // ↳ Wiederholt den Schritt, solange j<3
@@ -309,7 +321,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                 var n=(Up+Radial(a)*Next(.1f,.68f)).Normalized();  // ↳ Initialisiert n mit (Up+Radial(a)*Next(.1f,.68f)).Normalized()
                 var u=n.Cross(Vector3.Back).Normalized();  // ↳ Initialisiert u mit n.Cross(Vector3.Back).Normalized()
                 var v=n.Cross(u);  // ↳ Initialisiert v mit n.Cross(u)
-                var petal=new Color(type==3?i%2==0?"e1371a":"ed4d26":type==0?"fff9ec":type==1?"ffca36":"8892e4");  // ↳ Initialisiert petal mit ein neues Objekt vom Typ Color
+                var petal=new Color(type==3?i%2==0?"d42816":"e0341b":type==0?"fff9ec":type==1?"ffca36":"8892e4");  // ↳ Mohn in tieferem Scharlachrot, damit er im warmen Licht nicht orange wirkt. Die übrigen Farben bleiben.
                 var pollen=new Color(type==3?"4b252a":type==2?"514e80":"d88422");  // ↳ Initialisiert pollen mit ein neues Objekt vom Typ Color
                 int count=type==3?5:type==0?13:type==1?5:9;  // ↳ Initialisiert count mit je nach type==3 entweder 5 oder type==0?13:type=…
                 float r=Next(.029f,.058f)*(type==3?1.36f:type==1?.77f:1);  // ↳ Initialisiert r mit Next(.029f,.058f)*(type==3?1.36f:type==1?…

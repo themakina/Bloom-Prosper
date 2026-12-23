@@ -192,7 +192,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);  // ↳ Bietet „Zurücksetzen“ als Aktion an
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);  // ↳ Zeichnet den Text „„Tor ausrichten“ setzt den Zugang an die alte Stelle.“
     }  // ↳ Ende von StoreOptions
+    internal List<(Vector2[] Points,Color Tint)>? DrawnForms;  // ↳ Nur während einer Probe: wo jeder Umriss aus MarkForm im Bild liegt und in welcher Farbe.
+    // Umrisse, die ein Seitenfenster auf dem Boden zeigen will (BP-105.05). Das Fenster meldet sie mit PanelForm an, der Weltdurchgang
+    // in Hud.cs zeichnet sie im nächsten Bild unter dem Fenster. So liegen sie auch im vergrößerten oder links angedockten Fenster
+    // auf dem Beet. Zeichnet ein Fenster selbst, meldet die Regel „Weltmarke im Fenster“ in FaceChecks.cs den Umriss.
+    readonly List<(BedOutline Form,Color Tint,bool Raised)> panelForms=[];  // ↳ Anmeldungen aus dem letzten Bild des Fensters.
+    string formPanel="";  // ↳ Fenster, das die Umrisse angemeldet hat.
+    int strayMarks;  // ↳ Umrisse, die das Seitenfenster in diesem Bild selbst gezeichnet hat. StartPanel setzt den Zähler zurück.
+    void PanelForm(BedOutline form,Color tint,bool raised){formPanel=App.Panel;panelForms.Add((form,tint,raised));}  // ↳ Nur anmelden. Unter dem Fenstertransform würde der Umriss verrutschen und über dem Fenster liegen.
+    void DrawPanelForms(){  // ↳ Aufruf aus dem Weltdurchgang, vor dem Fenster.
+        if(InPanel&&!folded&&App.Panel==formPanel)foreach(var (form,tint,raised) in panelForms)MarkForm(form,tint,.36f,3,raised);  // ↳ Nur solange das anmeldende Fenster offen ist, mit demselben Strich wie früher im Fenster.
+        panelForms.Clear();  // ↳ Das Fenster meldet in jedem Bild neu an. Ohne Anmeldung bleibt der Boden frei.
+    }  // ↳ Ende von DrawPanelForms
     void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised,float? drawHeight=null){  // ↳ Den feinen Bodenstrich direkt unter der Maus zeichnen.
+        if(side)strayMarks++;  // ↳ Ein Seitenfenster zeichnet gerade selbst auf den Boden: Die Regel „Weltmarke im Fenster“ meldet es.
         if(form.Rim.Count<3)return;  // ↳ Ein noch offener Strich hat keine füllbare Beetfläche.
         var points=new Vector2[form.Rim.Count+1];  // ↳ Initialisiert points mit new Vector2[form.Rim.Count+1]
         for(int i=0;i<form.Rim.Count;i++){  // ↳ Wiederholt den Schritt, solange i<form.Rim.Count
@@ -208,6 +221,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 DrawColoredPolygon(polygon,new Color(tint,opacity*StylePrefs.Overlay*.01f));  // ↳ Nutzt auch für Einbuchtungen genau den geprüften Außenrand.
         }  // ↳ Ende der Flächenfüllung.
         DrawPolyline(points,tint,stroke,true);  // ↳ Ruft DrawPolyline auf
+        DrawnForms?.Add((Array.ConvertAll(points,p=>DrawOrigin+p*DrawScale),tint));  // ↳ Hält Lage im Bild und Farbe fest, auch unter dem Versatz eines Fensters, aber nur, solange eine Probe zusieht.
     }  // ↳ Ende von MarkForm
     void Outline(Site b,Color c,float opacity,float stroke=2){  // ↳ Definiert die Aktion Outline
         if(b.Form is {} shapeForm){MarkForm(shapeForm,c,opacity,stroke,b.Raised);return;}  // ↳ Führt den Zweig aus, wenn b.Form is {} shapeForm

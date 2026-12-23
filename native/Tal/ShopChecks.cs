@@ -295,6 +295,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.Escape);yield return 0;  // ↳ Geht wie „Zur Saatwahl“ nur um eine Stufe zurück.
         Must(Panel=="seeds"&&Crop=="pea"&&Density==1&&Selected==right&&World.Target==camera&&Ui.HasAction("Saatplan öffnen")&&!Ui.HasAction("Aussaat freigeben"),"Saatplan · Rückweg zur Saatwahl");  // ↳ Weder das Ziel noch der persönliche Abstand dürfen verloren gehen.
         Hit("Saatplan öffnen");yield return 0;  // ↳ Kehrt zum unveränderten Bereich zurück und prüft die Menge erneut.
+        // Die Teilfläche liegt in Grundgröße, vergrößert und links angedockt genau auf ihrem Beet. Das Fenster zeichnet sie nicht selbst,
+        // die Regel „Weltmarke im Fenster“ bleibt ohne Befund (BP-105.05).
+        var rules=Ui.FaceIssues.ToHashSet();int deskSize=Desk.Size,deskDock=Desk.Dock;  // ↳ Befunde vor der Probe und die Lage des Fensters.
+        try{  // ↳ Stellt die Lage des Fensters auch nach einem Fehlschlag wieder her.
+            foreach(var (size,dock) in new[]{(100,1),(113,1),(100,-1)}){  // ↳ Grundgröße rechts, vergrößert rechts, links angedockt.
+                Desk.Size=size;Desk.Dock=dock;Ui.DrawnForms=[];yield return 0;yield return 0;  // ↳ Ein Bild meldet an, das nächste zeichnet.
+                var forms=Ui.DrawnForms.Where(f=>f.Tint==Hud.Mint).ToArray();Ui.AuditFaces();  // ↳ Grüne Umrisse im Bild, im offenen Saatplan nur die angemeldete Teilfläche, und Regeln der Ansicht.
+                Rect2 area=Box(V.By(right)!.Form!.Rim.Select(v=>World.Eye.UnprojectPosition(World.OnGround(new(v.X,.13f,v.Y))))),drawn=forms.Length>0?Box(forms[^1].Points):default;  // ↳ Rand der Teilfläche in Umrisshöhe und zuletzt gezeichneter Umriss.
+                var found=Ui.FaceIssues.Where(i=>!rules.Contains(i)||i.StartsWith("Weltmarke im Fenster",StringComparison.Ordinal)).ToArray();  // ↳ Neue Befunde und jede Weltmarke im Fenster, auch aus Bildern vor der Probe: Die Regel meldet in jedem Bild.
+                Must(Ui.PlanningSeed&&area.Position.DistanceTo(drawn.Position)<2&&area.End.DistanceTo(drawn.End)<2&&found.Length==0,  // ↳ Saatplan offen, Umriss deckt die Teilfläche, keine Regel meldet.
+                    $"Teilfläche im Saatplan · {size} % {(dock<0?"links":"rechts")} · Umriss {drawn} · Fläche {area} · "+string.Join(" / ",found));  // ↳ Nennt Lage und Befunde.
+            }  // ↳ Ende der drei Lagen.
+        }finally{Desk.Size=deskSize;Desk.Dock=deskDock;Ui.DrawnForms=null;}  // ↳ Weitere Proben beginnen in der gewohnten Lage.
+        yield return 0;GD.Print("OK TEILFLÄCHE IM SAATPLAN · Umriss genau auf dem Beet in Grundgröße, vergrößert und links angedockt, ohne Weltmarke im Fenster");  // ↳ Nachweis für den Umriss aus dem Weltdurchgang.
         Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Gibt einmal den Auftrag für die ausgesuchte Teilfläche.
         Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.F.Money==balance&&V.Diary.Sowing==null,"Bereich und Kassenstand");  // ↳ Lässt die Nachbarfläche frei.
         GD.Print("OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen");  // ↳ Meldet die vollständige Bedienfolge.
