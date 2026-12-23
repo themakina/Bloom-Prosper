@@ -32,7 +32,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
 
     internal void LeaveEgo(){  // ↳ Kehrt zur Hofansicht über der Hofperson zurück.
         if(!Ego)return;  // ↳ Außerhalb der Ego-Ansicht ändert nichts.
-        Ego=false;EgoGoal=null;EgoNote="";  // ↳ Zuerst abschalten, damit Focus nicht erneut zurückschaltet.
+        Ego=false;EgoGoal=null;EgoNote="";egoZoomTold=false;  // ↳ Zuerst abschalten, damit Focus nicht erneut zurückschaltet. Der nächste Besuch nennt den Zoomhinweis wieder.
         if(valley!=null&&FigureOf(valley,valley.Player) is {} self&&IsInstanceValid(self))self.EgoBody(false);  // ↳ Kopf, Rumpf und Beine werden wieder gezeichnet (BP-100.05).
         if(fovBeforeEgo is float fov)Eye.Fov=fov;  // ↳ Stellt den Bildwinkel der Hofansicht wieder her.
         var here=valley!=null?Locate(valley.Player):Target;  // ↳ Die Hofansicht kreist um den Ort, an dem die Person jetzt steht.
@@ -40,6 +40,16 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         Focus(here,distanceBeforeEgo??22);Pitch=pitchBeforeEgo??.85f;Yaw=yaw;  // ↳ Abstand und Neigung wie vor dem Wechsel.
         distanceBeforeEgo=pitchBeforeEgo=fovBeforeEgo=null;  // ↳ Die gemerkte Hofansicht gilt nur einmal.
     }  // ↳ Ende von LeaveEgo
+
+    // Mausrad, Zoomtasten, Spreizgeste und Trigger ändern in der Ego-Ansicht nichts. Bisher blieb der Versuch stumm, auch im Lernweg
+    // „Blick über den Hof“, der dort auf einen Zoom wartet. Jetzt nennt die Meldungszeile einmal je Besuch den Weg zur Hofansicht (BP-100.03).
+    internal static string ZoomNote=>Explanation.Keyed("Ego-Ansicht · Zoomen geht nur in der Hofansicht, {ego} führt zurück.");  // ↳ Hinweis mit der unter F4 belegten Taste.
+    bool egoZoomTold;  // ↳ In dieser Ego-Ansicht kam der Hinweis zum Zoom schon.
+    internal bool ZoomRefused(){  // ↳ Liefert true, wenn die Ego-Ansicht einen Zoom ablehnt.
+        if(!Ego)return false;  // ↳ In der Hofansicht zoomt die Kamera wie bisher.
+        if(!egoZoomTold)EgoNote=ZoomNote;  // ↳ Beim ersten Versuch geht der Hinweis an die Meldungszeile.
+        egoZoomTold=true;return true;  // ↳ Gehaltene Zoomtasten und weiteres Scrollen wiederholen ihn nicht.
+    }  // ↳ Ende von ZoomRefused
 
     // Blick mit Maus, Touchpad oder Tasten: Drehen ändert die Himmelsrichtung, Neigen hebt oder senkt den Blick.
     void EgoTurn(float heading,float tilt){  // ↳ Wendet Dreh- und Neigeeingaben auf den eigenen Blick an.

@@ -47,7 +47,8 @@ public partial class Main  // ↳ Ergänzt die Steuerung um den Mausblick
             GetViewport().SetInputAsHandled();return true;  // ↳ Kein Ziehen, Verschieben und keine Vorschau am alten Zeigerort.
         }  // ↳ Ende von Bedingung Mausweg
         if(e is not InputEventMouseButton m)return false;  // ↳ Tasten der Tastatur laufen wie gewohnt weiter.
-        if(m.ButtonIndex is not (MouseButton.Left or MouseButton.Right)){GetViewport().SetInputAsHandled();return true;}  // ↳ Rad und mittlere Taste haben im Mausblick keine Aufgabe.
+        if(m.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown&&m.Pressed)World.ZoomRefused();  // ↳ Das Rad zoomt hier nicht, die Meldungszeile nennt einmal den Weg zur Hofansicht (BP-100.03).
+        if(m.ButtonIndex is not (MouseButton.Left or MouseButton.Right)){GetViewport().SetInputAsHandled();return true;}  // ↳ Rad und mittlere Taste haben im Mausblick sonst keine Aufgabe.
         m.Position=m.GlobalPosition=EgoCentre;m.DoubleClick=false;  // ↳ Klick genau am Fadenkreuz, ein Doppelklick springt nicht aus der Ego-Ansicht.
         return false;  // ↳ Die gewohnte Behandlung wählt, prüft oder öffnet das Weltmenü an dieser Stelle.
     }  // ↳ Ende von EgoLookInput

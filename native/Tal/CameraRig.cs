@@ -110,7 +110,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
     public void Zoom(Vector2 cursor,float factor)  // ↳ Definiert die Aktion Zoom
     {  // ↳ Beginn von Zoom
-        if(Ego)return;  // ↳ Die Ego-Ansicht bleibt auf Augenhöhe, Zoom gilt nur in der Hofansicht.
+        if(ZoomRefused())return;  // ↳ Die Ego-Ansicht bleibt auf Augenhöhe, Zoom gilt nur in der Hofansicht. Beim ersten Versuch nennt sie den Weg dorthin (BP-100.03).
         if(!float.IsFinite(factor)||factor<=0)return;  // ↳ Beendet den Aufruf, falls !float.IsFinite(factor)||factor<=0
         if(closeBed==0)facadeHeight=0;  // ↳ Setzt facadeHeight auf 0, falls closeBed==0
         float next=Math.Clamp(Distance*factor,NearOrbit,FarOrbit);  // ↳ Initialisiert next mit den begrenzten Wert aus (Distance*factor,NearOrbit,FarOrbit)

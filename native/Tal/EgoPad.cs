@@ -85,10 +85,11 @@ public partial class Main  // ↳ Ergänzt die Eingabe um die Sticks eines Gamep
         else RotateInput(look.X*rate*HofTurn,look.Y*rate*HofTilt);  // ↳ Dieselbe Richtung wie die Maus, höchstens so schnell wie die Tasten.
     }  // ↳ Ende von PadLook
 
-    // Trigger: rechts heran, links heraus, zur Bildmitte wie Bild auf und Bild ab. In der Ego-Ansicht ohne Wirkung.
+    // Trigger: rechts heran, links heraus, zur Bildmitte wie Bild auf und Bild ab. In der Ego-Ansicht zoomen sie nicht, wie beim
+    // Mausrad nennt die Meldungszeile dann einmal den Weg zur Hofansicht (BP-100.03).
     internal void PadZoom(float dt){  // ↳ Wird je Bild mit der Bildzeit aufgerufen.
         float zoom=PadTrigger(JoyAxis.TriggerRight)-PadTrigger(JoyAxis.TriggerLeft);  // ↳ Beide gedrückt heben sich auf.
-        if(zoom==0||World==null||World.Ego)return;  // ↳ Zoom gibt es nur in der Hofansicht.
+        if(zoom==0||World==null||World.ZoomRefused())return;  // ↳ Zoom gibt es nur in der Hofansicht, in der Ego-Ansicht kommt einmal der Hinweis.
         padAim=true;  // ↳ Das Fadenkreuz zeigt, wohin gezoomt wird.
         World.Zoom(EgoCentre,MathF.Exp(-dt*zoom*ZoomScale*1.65f));  // ↳ Derselbe Zoom wie mit Bild auf und Bild ab, Zoomtempo und Zoom umkehren gelten.
     }  // ↳ Ende von PadZoom
