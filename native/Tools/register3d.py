@@ -2370,6 +2370,11 @@ EVIDENCE.update(Egozeigen="Zentrieren im Objektfenster dreht den Blick zum nahen
 # „Zeichen verdeckt“ in jedem Fenster. Das Steuerkreuz der Landkarte blättert wie die Zoomtasten und ist am Rand nur matt.
 LOG.update(Schalterspiel="Fensteroptik14-Linux", Landkartespiel="Fensteroptik14-Linux")  # ↳ Musterbogen, Regeln und Landkarte aus dem Lauf von Paket 14.
 
+# Bedienung, Paket 25: Mausrad, Zoomtasten und Trigger nennen in der Ego-Ansicht einmal je Besuch den Weg zur Hofansicht
+# (BP-100.03). Die Egoprobe prüft das, die Belegart steht darum auf diesem Lauf.
+LOG.update(Egospiel="Bedienung-Ego-Zoom-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
+EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

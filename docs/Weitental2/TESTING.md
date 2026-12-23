@@ -1,5 +1,24 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Zoomhinweis in der Ego-Ansicht und Kamerakurs von vorn
+
+[Spielcode d940614345bf](https://github.com/themakina/Bloom-Prosper/commit/d940614345bf62c17faeeea64a66ce0d705a6220d64b3a5c9e34f443c622c40c) · [Prüfstand 1f5bcb3a8997](https://github.com/themakina/Bloom-Prosper/commit/1f5bcb3a8997996cf2ed640c63724a2aa6b42b4fc5a055333bb94bfd8b64a938) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Ego-Zoom-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Ego-Zoom-Linux.txt 'Bedienung Paket 25: Zoomversuch in der Ego-Ansicht nennt den Weg zur Hofansicht (BP-100.03), Kamerakurs nach „Von vorn üben“ und aus der Ego-Ansicht (BP-136.04); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 25 der Bedienung setzt auf [Gleiten, Fachmarkt, Gamepad und Zeigen in der Ego-Ansicht](#gleiten-fachmarkt-gamepad-und-zeigen-in-der-ego-ansicht) auf.
+
+- **Zoomhinweis (BP-100.03).** Bisher blieb ein Zoomversuch in der Ego-Ansicht stumm. Im Mausblick verschluckte die Ansicht das Mausrad ganz. Jetzt nennen Mausrad, Zoomtasten, Spreizgeste und die Trigger eines Gamepads einmal je Besuch „Ego-Ansicht · Zoomen geht nur in der Hofansicht, Y führt zurück.“ Statt **Y** steht dort die unter **F4** belegte Taste. Gehaltene Zoomtasten und weiteres Scrollen wiederholen den Hinweis nicht.
+- **Kamerakurs (BP-136.04).** Im Lernweg **Blick über den Hof** wartete der erste Schritt in der Ego-Ansicht auf einen Zoom, der dort nie kommt. Er heißt jetzt „Ändere in der Hofansicht den Abstand mit Mausrad oder Zoomtasten.“ Nach **Von vorn üben** blieb der Ausgangsabstand vom ersten Versuch stehen, der Zoomschritt schloss sich sofort. Jetzt misst jeder Schritt ab seinem Beginn.
+- **Bleibt.** In der Hofansicht zoomen alle Wege wie bisher. Die Ego-Ansicht bleibt auf Augenhöhe. Der Hinweis ändert den Spielstand nicht.
+- **Client.** `OK EGOANSICHT` (`--tal-check --tal-ego`) schickt in der Ego-Ansicht einen echten Radimpuls im Mausblick und ohne Mausblick, versucht es mit den Zoomtasten erneut und drückt in einem neuen Besuch RT. `OK EINSTIEG 3D` (`--tal-check --tal-ux`) wiederholt den Kamerakurs über die Hilfe, übt ihn mit **Von vorn üben** neu und spielt den Zoomschritt aus der Ego-Ansicht durch.
+- **Gegenproben.** Ohne den Hinweis im Mausblick scheitert die Probe an „Mausrad nennt den Weg zur Hofansicht“, ohne ihn im Kamerazoom an „Mausrad ohne Mausblick nennt den Weg zur Hofansicht“, ohne ihn an den Triggern oder ohne Neubeginn je Besuch an „RT nennt im neuen Besuch den Weg zur Hofansicht“, mit Hinweis bei jedem Versuch an „Der Zoomhinweis kommt je Besuch nur einmal“. Ohne die Messung je Schritt scheitert die Kursprobe an „Von vorn üben verlangt den Zoom erneut“, mit dem alten Lernschritt an „Zoomschritt nennt die Hofansicht“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1449 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Schiefer mit Flechten wie im Zielbild
 
 [Spielcode 0e3b713e2123](https://github.com/themakina/Bloom-Prosper/commit/0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a) · [Prüfstand 1fb146a0911b](https://github.com/themakina/Bloom-Prosper/commit/1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862) · [Vollständiger Prüflauf unter Linux](Tests31/Schieferflechten-S28-Linux.txt) · [Erster Lauf auf Sammellandung 27](Tests31/Schieferflechten-Linux.txt)
