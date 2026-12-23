@@ -14,6 +14,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Nacht, Dauerregen, Hitzewelle oder Trockenperiode kommt an etwa zwei von drei Tagen eine Nachricht zur Lage, auch
 // wenn die Regel der Wirkungskette aus ist, denn das Wetter ist dasselbe. Die Nachricht steht an Stelle der
 // Erntezeile, damit sie auch auf Höfen mit täglicher Ernte erscheint.
+// BP-087.03 · Am Morgen nach einer Lieferung an Gasthof, Mühle, Wiesencafé oder Wochenmarkt steht an dieser Stelle das
+// Echo der Lieferung aus DeliveryEchoes.cs. Es hat Vorrang vor Wetter, Wetterlage und den übrigen Nachrichten.
 
 // Eine Nachricht aus Dorfnachrichten.psv. Weather ist * für jedes Wetter, rain, mist, snow oder eine Wetterlage.
 public sealed record VillageNewsRow(string Place,int[] Seasons,int From,string Weather,string Text)  // ↳ Ort, Jahreszeiten, erstes Jahr, Wetter und Satz
@@ -134,14 +136,15 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Nachrichten a
     public string NewsSituation=>DownpourToday?"downpour":DownpourAhead?"storm":FrostTonight.Stage>0?"frost":  // ↳ Gewitter und Frost betreffen den Tag oder die Nacht
         WetStage>=2?"wet":HeatStage>=2?"heat":DryStage>=2?"dry":"";  // ↳ Lange Lagen erst ab ihrer zweiten Stufe
 
-    // Heutige Nachricht aus dem Dorf als Zeile des Talboten, leer auf Höfen ohne Dorfplatz.
+    // Heutige Nachricht aus dem Dorf als Zeile des Talboten, leer auf Höfen ohne Dorfplatz. Nach einer Lieferung am
+    // Vortag ist es das Echo der Lieferung (BP-087.03).
     public string VillageNews(){  // ↳ Liest nur, bucht nichts
         if(!VillageLife)return "";  // ↳ Ältere Anlagen ohne Dorfleben bekommen keine Nachrichten
         int length=Math.Max(1,F.Options.Length);  // ↳ Tage je Jahreszeit
         string situation=NewsSituation;  // ↳ Lage aus dem Wetter im Tal, unabhängig von den Regeln der Wirkungsketten
         if(newsMemo is {} memo&&memo.Seed==S.Seed&&memo.Calendar==F.Calendar&&memo.Length==length&&memo.Weather==F.Weather&&memo.Situation==situation)return memo.Line;  // ↳ Schon gewählt
-        string line=NewsOf(S.Seed,F.Year,F.Season,F.Date,F.Weather,situation)?.Line??"";  // ↳ Jahr, Jahreszeit und Tag aus dem Kalender
-        newsMemo=(S.Seed,F.Calendar,length,F.Weather,situation,line);  // ↳ Merkt die Wahl bis zum nächsten Tag, Wetter- oder Lagewechsel
+        string line=DeliveryEcho() is {Length:>0} echo?echo:NewsOf(S.Seed,F.Year,F.Season,F.Date,F.Weather,situation)?.Line??"";  // ↳ Zuerst das Echo der gestrigen Lieferung, sonst Jahr, Jahreszeit und Tag aus dem Kalender
+        newsMemo=(S.Seed,F.Calendar,length,F.Weather,situation,line);  // ↳ Merkt die Wahl bis zum nächsten Tag, Wetter- oder Lagewechsel, die Belege des Vortags ändern sich nicht mehr
         return line;  // ↳ Zeile mit Ort und Satz
     }  // ↳ Ende von VillageNews
 

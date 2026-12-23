@@ -81,7 +81,24 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
             Spec.All.Keys.Where(k=>Valley.Plannable(k)&&k is not ("path" or "fence" or "lamp")).All(Chronicle.Facility)&&  // ↳ Umgekehrt zählt jeder planbare Bau außer Weg, Zaun und Laterne, so fehlt ein neuer Bau nicht wieder in der Wertung.
             HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==plants.Length&&HonourBook.ByTrack["ausbau"][^1].Need<=plants.Length,"Anlagen");  // ↳ Grenze der Wertung gleich der Zahl der Anlagen.
         Check(HonourBook.ByTrack["region"][^1].Need==RegionHistory.Finds.Length,"Heimatkunde und Orte der Region");  // ↳ Die höchste Stufe verlangt alle Orte der Geschichte der Region (BP-093.03).
-        Check(HonourBook.ByTrack["fund"][^1].Need==Relics.Items.Length&&HonourBook.ByTrack["sammlung"][^1].Need==Relics.Collections,"Fundstücke und Sammlungen");  // ↳ Die höchsten Stufen verlangen alle Fundstücke und alle fünf Sammlungen (BP-012.02).
+        Check(HonourBook.ByTrack["fund"][^1].Need==Relics.Items.Length&&HonourBook.ByTrack["sammlung"][^1].Need==Relics.Collections,"Fundstücke und Sammlungen");  // ↳ Die höchsten Stufen verlangen alle Fundstücke und alle elf Sammlungen (BP-012.02).
+        // Eine Stufe, die alles verspricht, verlangt auch alles. Bis zum 23.12. versprachen „Alles, was das Tal hergibt“ alle Erzeugnisse
+        // bei 22 von 78 und „Vollständiger Betrieb“ alle Anlagen bei 8 von 12, weil Katalog und Bauplan seitdem gewachsen sind.
+        var whole=new Dictionary<string,int>{["vielfalt"]=produce,["land"]=v.S.Land.Count(p=>p.Owner==0||p.Price>0),["stamm"]=v.Buyers.Count(),["treue"]=v.Buyers.Count(),  // ↳ Ganze Menge je Wertung, soweit es eine gibt.
+            ["ausbau"]=plants.Length,["region"]=RegionHistory.Finds.Length,["klassen"]=ShowBook.Classes.Count,["anliegen"]=StoryCatalogue.Pleas,  // ↳ Anlagen, Orte, Schauklassen und Anliegen der Talgeschichte.
+            ["fund"]=Relics.Items.Length,["sammlung"]=Relics.Collections};  // ↳ Alle Fundstücke und alle Sammlungen aus verlassenen Orten (BP-012.02).
+        string[] allWords=["Alle","alle","allen","Alles","alles","ganze","ganzen","jede","jeder","jedem","jeden"];  // ↳ Wörter, mit denen eine Stufe die ganze Menge verspricht.
+        // In der Wertung Sammlungen zählt jede vollständige Sammlung einmal. „Eine ganze Sammlung, etwa alle Ansichtskarten“ und „Fünf Sammlungen
+        // vollständig“ beschreiben die einzelne Sammlung. Dort verspricht nur eine Stufe, deren Text mit „Alle“ beginnt, die ganze Wertung.
+        bool Promises(HonourDef h)=>h.Track.Key=="sammlung"?h.Text.StartsWith("Alle "):$"{h.Title} {h.Text}".Split([' ',',','.'],StringSplitOptions.RemoveEmptyEntries).Any(w=>allWords.Contains(w)||w.StartsWith("Vollständig",StringComparison.OrdinalIgnoreCase));  // ↳ Auch „Vollständiger“ zählt, bei den Sammlungen nur „Alle elf Sammlungen“.
+        var promises=all.Where(Promises).ToArray();  // ↳ Heute sieben Stufen, etwa „Alle vier Haushalte“, „In allen sieben Schauklassen“ und „Alle 70 Fundstücke“.
+        Check(promises.Length>=6&&promises.All(h=>whole.TryGetValue(h.Track.Key,out int most)&&h.Need==most),  // ↳ Jede dieser Stufen verlangt genau die ganze Menge ihrer Wertung.
+            "Alles heißt alles · "+string.Join(", ",promises.Where(h=>!whole.TryGetValue(h.Track.Key,out int most)||h.Need!=most).Select(h=>h.Id)));  // ↳ Nennt die Stufe, die mehr verspricht, als sie verlangt.
+        // Streuobst zählt die Früchte aller Obstbäume (BP-034.03). Einheit, Titel und Texte nennen darum keine einzelne Obstart. Bis zum 23.12.
+        // hießen die Stufen „Erster Apfel“, „100 Äpfel gepflückt“ und „Apfelreich“, obwohl auch jede Kirsche zählte.
+        string[] fruitWords=[..Valley.TreeFruits.SelectMany(t=>new[]{t.Name,t.Plural})];  // ↳ Namen aller Baumfrüchte in Einzahl und Mehrzahl.
+        Check(HonourBook.Tracks.Single(t=>t.Key=="obst") is {Unit:"Früchte",One:"Frucht"}&&  // ↳ Fortschritt etwa „Streuobst · 37 / 100 Früchte“.
+            HonourBook.ByTrack["obst"].All(h=>!fruitWords.Any(w=>$"{h.Title} {h.Text}".Contains(w))),"Streuobst für alle Obstarten");  // ↳ Keine Stufe nennt Apfel, Kirsche oder eine andere einzelne Frucht.
         var ranks=HonourBook.Ranks;  // ↳ Initialisiert ranks mit HonourBook.Ranks
         Check(ranks.Length==7&&ranks[0].Points==0&&ranks[^1].Points<HonourBook.Total&&ranks.Zip(ranks.Skip(1)).All(p=>p.First.Points<p.Second.Points),"Ränge");  // ↳ Prüft „Ränge“
         for(int points=0;points<=HonourBook.Total;points++){  // ↳ Wiederholt den Schritt, solange points<=HonourBook.Total
@@ -97,7 +114,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");  // ↳ Ruft v.RunningYear auf
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");  // ↳ Initialisiert way mit den eindeutigen Treffer aus v.Possibilities()
         Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 145 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");  // ↳ Prüft „Wegweiser“
-        Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne, Orte der Region und Fundstücke geprüft");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
+        Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte, Baupläne, Orte der Region und Fundstücke geprüft · {promises.Length} Stufen, die alles versprechen, verlangen alles · Streuobst nennt keine einzelne Obstart");  // ↳ Gibt $"OK Auszeichnungskatalog · {all… aus
     }  // ↳ Ende von Catalogue
 
     // From the bare field to the first entries, with the notices a player would see.

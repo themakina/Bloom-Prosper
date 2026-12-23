@@ -355,12 +355,26 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
             Check(rejected,"Gegenprobe "+what);refused++;  // ↳ Die Prüfung erkennt den Fehler.
         }  // ↳ Ende der Gegenproben
         Check(FarmFixtures.Reload(Valley.Create(9)).S.Friends==null,"Hof ohne Freundschaft lädt ohne Speicherteil");  // ↳ Ältere Höfe bleiben unverändert.
+        // Erinnerung im Gespräch (BP-058.15 mit BP-083.05): Die stärkste wirksame Erinnerung eines Haushalts an Geschäfte mit
+        // dem Hof steht ab dem Morgen danach unter seinen Zeilen. Sie bringt dieselben Punkte, Höfe ohne Dorfleben haben sie nicht.
+        var r=Valley.NewFarm(263);  // ↳ Neuer Hof mit Dorfleben.
+        r.Memorize(Valley.HomeCircle,"2","abgesagt","tomato");  // ↳ Die Gastwirtschaft hat vergeblich auf Tomaten gewartet.
+        Check(r.ChatLines(2).All(l=>l.Id!="memory"),"Erinnerung im Gespräch erst ab dem Morgen danach");  // ↳ Am selben Tag wirkt sie noch nicht.
+        Sleep(r);r=Reload(r);Meet(r,2);  // ↳ Nächster Morgen, nach dem Laden bei der Person.
+        string remark=$"Auf „{Valley.Content.Goods["tomato"].Name}“ habe ich neulich vergeblich gewartet.";  // ↳ Satz aus Erinnerungen.psv mit dem Namen der Ware.
+        Check(r.MemoryRemark(2)==remark&&r.ChatLines(2).Count(l=>l.Id=="memory"&&l.Text==remark)==1&&r.ChatLines(3).All(l=>l.Id!="memory"),"Erinnerung als Gesprächszeile");  // ↳ Nur bei diesem Haushalt.
+        string calm=Business(r);  // ↳ Geschäftswerte vor dem Gespräch.
+        Check(r.Chat(2,"memory") is {Ok:true} recalled&&recalled.Message.Contains($"„{remark}“",StringComparison.Ordinal)&&  // ↳ Die Person sagt den Satz selbst.
+            r.FriendPoints(2)==Valley.FriendTalk&&r.Friendship(2).Line==remark&&Business(r)==calm,"Gespräch über die Erinnerung");  // ↳ Gleiche Punkte, Geschäft unverändert.
+        var old=Valley.Create(263);old.Memorize(Valley.HomeCircle,"2","abgesagt","tomato");Sleep(old);  // ↳ Hof ohne Dorfleben mit demselben Anlass.
+        Check(old.ChatLines(2).All(l=>l.Id!="memory"),"Ohne Dorfleben keine Erinnerung im Gespräch");  // ↳ Ältere Höfe plaudern wie bisher.
         var (festTalk,marketTalk)=Festival();  // ↳ Feste und Geburtstag im Talboten.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
             $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt, Vorschau gleich der Antwort in {previews} Fällen, beim Mähen „{held}“ · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked} auch für Eingemachtes daraus, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
             $"Plaudern am Jahreszeitenfest +{festTalk}, am Markttag +{marketTalk}, bekannter Geburtstag im Talboten, fremder erst bei der Person · "+  // ↳ Feste und Talbote.
+            "Erinnerung eines Haushalts ab dem Morgen danach als eigene Zeile mit gleichen Punkten, ohne Dorfleben keine · "+  // ↳ Erinnerung im Gespräch.
             $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt");  // ↳ Geschäft und Speicherstand.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FriendTests

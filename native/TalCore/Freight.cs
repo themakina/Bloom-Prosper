@@ -87,7 +87,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int Uncommitted(Lot l){  // ↳ Definiert Uncommitted mit Rückgabetyp int
         if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;  // ↳ Liefert 0, falls l.HeldSince>0||Carried(l.Id…
         int inUse=confirmedFreight?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;  // ↳ Eine beschädigte öffentliche Liste gibt reservierte Stücke nicht vorzeitig frei.
-        return l.N-inUse-BoundStems(l.Id)-PromisedUnits(Player,l.Id)-PromisedUnits(Helper,l.Id);  // ↳ Verkauf und gleichzeitige Rückfahrt je Person genau einmal abziehen.
+        return l.N-inUse-BoundStems(l.Id)-PromisedUnits(Player,l.Id)-PromisedUnits(Helper,l.Id)-TownUnits(l.Id);  // ↳ Verkauf und gleichzeitige Rückfahrt je Person genau einmal abziehen, dazu die Ware auf dem Weg ins Nachbardorf (BP-012.03).
     }  // ↳ Ende von Uncommitted
     public Lot? FindLot(int id)=>S.Lots.Find(l=>l.Id==id);  // ↳ FindLot liefert S.Lots.Find(l=>l.Id==id)
     decimal PriceAtDoor(Lot lot,int buyer,int extra,int n){  // ↳ Definiert PriceAtDoor mit Rückgabetyp decimal
