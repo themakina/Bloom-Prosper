@@ -1296,6 +1296,8 @@ native/Tal/NatureRules.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
 native/Tal/NatureRules.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Navigation.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134 BP-032	Quelltext	–
 native/Tal/Navigation.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/NeighbourNoteChecks.cs	Quelle	Godot-Client	–	–	Quelltext	–
+native/Tal/NeighbourNoteChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/NewsChecks.cs	Quelle	Godot-Client	Clienttest	BP-087	Quelltext	–
 native/Tal/NewsChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ObjectCard.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134 BP-138 BP-021 BP-018	Quelltext	–
@@ -2043,8 +2045,10 @@ native/TalCore/MixedSowing.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/ModelAdvice.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/MorningIdeas.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-080 BP-066	Quelltext	–
 native/TalCore/MorningRound.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042 BP-115	Quelltext	–
+native/TalCore/Nachbarmeldungen.psv	Quelle	Hofsimulation	–	–	UTF-8	–
 native/TalCore/NeighbourBid.cs	Quelle	Hofsimulation	Kern	BP-085 BP-065	Quelltext	–
 native/TalCore/NeighbourFarms.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065 BP-066	Quelltext	–
+native/TalCore/NeighbourNotes.cs	Quelle	Hofsimulation	–	–	Quelltext	–
 native/TalCore/NeighbourRivals.cs	Quelle	Hofsimulation	Kern	BP-086 BP-066 BP-065	Quelltext	–
 native/TalCore/Neighbourhood.cs	Quelle	Hofsimulation	Kern	BP-058 BP-080	Quelltext	–
 native/TalCore/Newcomers.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
@@ -2256,6 +2260,7 @@ native/TalTests/MasterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-0
 native/TalTests/MemoryTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-083 BP-066 BP-025	Quelltext	–
 native/TalTests/MigrationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111	Quelltext	–
 native/TalTests/MorningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024 BP-115 BP-042	Quelltext	–
+native/TalTests/NeighbourNoteTests.cs	Quelle	Kernproben und Windows-Paket	–	–	Quelltext	–
 native/TalTests/NewsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-087 BP-086	Quelltext	–
 native/TalTests/OccasionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-067	Quelltext	–
 native/TalTests/OrchardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034	Quelltext	–
