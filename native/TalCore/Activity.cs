@@ -435,6 +435,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";  // ↳ Setzt letdown auf $" {b.Name} merkt sich die Absage.", falls chosen&&job.Request==0&&S.Chronicle?…
             if(staff&&Shift)S.Trips--;  // ↳ Verringert S.Trips um eins, falls staff&&Shift
         }  // ↳ Ende von Schleife über a.Jobs.Where(j=>j.Tool=…
+        if(!staff)DropTownRun();  // ↳ Ein abgebrochener Handelsgang gibt die mitgenommene Ware frei, verkauft wird nichts (BP-012.03).
         a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;  // ↳ Setzt a.Work auf 0
         // Whoever stops on the way to the till gives up the place in the line at once.
         if(!staff&&!PlayerQueues)LeaveLine(0);  // ↳ Ruft LeaveLine mit 0 auf, falls !staff&&!PlayerQueues

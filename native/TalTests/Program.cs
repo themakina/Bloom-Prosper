@@ -139,6 +139,7 @@ if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prü
 if(args.Contains("--schlauchwagen")){HoseTests.Run();return;}  // ↳ Prüft nur Schlauchweg, Kauf, Füllen am Beet, Planung, Frost und Speicherstand des Schlauchwagens (BP-042.09).
 if(args.Contains("--bentonit")){BentoniteTests.Run();return;}  // ↳ Prüft nur Bentonit auf sandigen Teilflächen: Sperren, Gabe, Verdunstung, Feuchte und Speicherstand (BP-040.07).
 if(args.Contains("--landkarte")){TractTests.Run();RelicTests.Run();return;}  // ↳ Prüft nur die Landkarte mit Nebel: Gebiete, Erkunden per Streifzug, Reichweite, Aussichtspunkt und Speicherstand (BP-012.01), dazu Fundstellen mit Beute (BP-012.02).
+if(args.Contains("--doerfer")){TownTests.Run();return;}  // ↳ Prüft nur Nachbardörfer und Kleinstadt: Erzeugung je Startwert, Handelsgang mit gebundener Ware, Buchung, Nachwirkung und Speicherstand (BP-012.03).
 if(args.Contains("--umland")){OutskirtsTests.Run();RegionTests.Run();return;}  // ↳ Prüft nur den Streifzug ins Umland: Katalog, Wanderweg, Talwald, Talbach, Jahreszeiten, Sperren und Speicherstand (BP-093.01).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
@@ -207,6 +208,7 @@ BentoniteTests.Run();  // ↳ Prüft Bentonit im Sand nach dem Schlauchwagen, be
 OutskirtsTests.Run();  // ↳ Prüft den Streifzug ins Umland nach den Arbeiten am Hof (BP-093.01).
 TractTests.Run();  // ↳ Prüft die Landkarte mit Nebel und das Erkunden der Gebiete nach dem Umland (BP-012.01).
 RelicTests.Run();  // ↳ Prüft Fundstellen, Fundstücke, Sammlungen und Ausrüstung der Landkarte (BP-012.02).
+TownTests.Run();  // ↳ Prüft Nachbardörfer, Kleinstadt und den Handelsgang dorthin (BP-012.03).
 RegionTests.Run();  // ↳ Prüft die Geschichte der Region mit acht Orten, Hofchronik und Auszeichnungen (BP-093.03).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf

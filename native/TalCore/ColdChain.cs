@@ -267,7 +267,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         else{  // ↳ Führt den Alternativzweig aus
             ledger.Sales+=units;ledger.Turnover+=total;  // ↳ Ergänzt ledger.Sales um units
             annals.Handover(F.Day,total);  // ↳ Ruft annals.Handover auf
-            if(purpose!="Anfrage")annals.Serve(buyer,F.Day,units,items.Where(i=>i.lot.Q==2).Sum(i=>i.n),total);  // ↳ Ruft annals.Serve auf, falls purpose!="Anfrage"
+            if(purpose is not ("Anfrage" or "Nachbardorf" or "Kleinstadt"))annals.Serve(buyer,F.Day,units,items.Where(i=>i.lot.Q==2).Sum(i=>i.n),total);  // ↳ Nur Haushalte im Tal zählen als Kundschaft, Anfragen und Nachbarorte nicht (BP-012.03).
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Receipt
     void SaleReceipt(Agent seller,TaskOrder job,decimal price){  // ↳ Definiert die Aktion SaleReceipt
@@ -332,6 +332,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                e.Goods.Length is <1 or >24||e.Goods.Sum(x=>x.N)>24||e.Inputs.Length>144||  // ↳ Ergänzt die Bedingung e.Day>previous||e.Day<1||e.Place<0||e…
                !e.Goods.Concat(e.Inputs).All(x=>ValidIngredient(f,x)&&x.Day<=e.Day)||!Euro.Valid(e.Value))return false;  // ↳ Ergänzt die Bedingung e.Day>previous||e.Day<1||e.Place<0||e…
             if(e.Purpose is "Verlust" or "Umlagerung"?e.Value!=0||e.Buyer!=0:  // ↳ Liefert false, falls e.Purpose is "Verlust" or "Umlagerung"?e…
+                e.Purpose is "Nachbardorf" or "Kleinstadt"?s.Towns==null||e.Buyer!=0||e.Staff!=0||e.Value<=0:  // ↳ Verkauf in einem Nachbarort nur mit Buch der Handelsgänge, ohne Haushalt und ohne Personal (BP-012.03).
                 e.Purpose is not ("Dorfrunde" or "Hofstand" or "Markt" or "Anfrage")||e.Buyer is <2 or >5||e.Value<=0)return false;  // ↳ Verknüpft die Teilausdrücke mit ||
             previous=e.Day;  // ↳ Setzt previous auf e.Day
         }  // ↳ Ende von Schleife über p.Receipts

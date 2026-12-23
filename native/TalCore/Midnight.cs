@@ -32,6 +32,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 seller.Jobs.Clear();seller.Road.Clear();seller.Dispatch=null;seller.Work=0;  // ↳ Leert seller.Jobs
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Schleife über S.People.Take(2)
+        PruneTownRun(expired);  // ↳ Verdorbene Stücke fallen aus dem Korb des Handelsgangs, ein Rest ohne Auftrag entfällt (BP-012.03).
         if(S.Payload is {} carried&&carried.RemoveAll(expired.Contains)>0){  // ↳ Führt den Zweig aus, wenn S.Payload is {} carried&&carried…
             if(carried.Count==0)S.Payload=null;  // ↳ Setzt S.Payload auf null, falls carried.Count==0
             if(Player.Jobs.FirstOrDefault()?.Tool=="deliver"){  // ↳ Führt den Zweig aus, wenn Player.Jobs.FirstOrDefault()?.Tool=…
