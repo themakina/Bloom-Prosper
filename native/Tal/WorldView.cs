@@ -72,7 +72,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     readonly Godot.Environment env=new(){  // ↳ Initialisiert env mit eine neue Instanz mit ()
         BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new("adcfe7"),  // ↳ Setzt BackgroundMode auf Godot.Environment.BGMode.Color
         AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=new("c1ddfc"), AmbientLightEnergy=.54f,  // ↳ Setzt AmbientLightSource auf Godot.Environment.AmbientSource.Color
-        FogEnabled=true,FogDensity=.0027f,FogLightColor=new("b6d1de")};  // ↳ Setzt FogEnabled auf true
+        FogEnabled=true,FogMode=Godot.Environment.FogModeEnum.Depth,  // ↳ Nebel nach Entfernung, die Art vor der Dichte, weil Godot beim Wechsel die Dichte zurücksetzt.
+        FogDepthBegin=0,FogDepthEnd=530,FogDepthCurve=.487f,FogDensity=1-Mathf.Exp(-1.43f),FogLightColor=new("b6d1de")};  // ↳ Bis zum ersten Tageslicht wie der frühere Nebel mit 0,0027 je Meter bis zur Sichtweite.
     public readonly Camera3D Eye=new(){Near=.1f,Far=530,Fov=44f};  // ↳ Initialisiert Eye mit eine neue Instanz mit ()
     public Vector3 Target,Look;  // ↳ Legt Target, Look vom Typ Vector3 an
     public float Yaw,Pitch,Distance;  // ↳ Legt Yaw, Pitch, Distance vom Typ float an
