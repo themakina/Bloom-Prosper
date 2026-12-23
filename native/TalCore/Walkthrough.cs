@@ -15,9 +15,14 @@ public sealed record Explanation(string Tags,string Lines,string Effects,string 
         return text;  // ↳ Text mit Tasten.
     }  // ↳ Ende von Fill
     public static string Keyed(string text)=>Fill(text,id=>Keys?.Invoke(id)??Standard[id]);  // ↳ Belegte Taste, ohne Spieloberfläche die Standardtaste.
-    public string Steps=>Keyed(Lines);  // ↳ Schritte mit den belegten Tasten.
+    public string Steps=>Keyed(Plain(Lines));  // ↳ Schritte mit den belegten Tasten, ein Weg ins Fenster ohne Klammern.
+    // Ein erster Satz in eckigen Klammern ist der Weg ins Fenster des Themas, etwa „[Öffne das Hofbuch und wähle „Hofchronik“.]“.
+    // Ist das Fenster offen, nennen Hinweisband und Kurzhilfe den Schritt danach statt des Wegs dorthin (BP-136.01).
+    public string Path=>Lines.StartsWith('[')?Keyed(Lines[1..Lines.IndexOf(']')]):"";  // ↳ Weg ins Fenster ohne Klammern, ohne Weg leer.
+    public string Here=>Keyed(Lines.StartsWith('[')?Lines[(Lines.IndexOf(']')+1)..].TrimStart():Lines);  // ↳ Schritte im offenen Fenster, ohne Weg alle Schritte.
+    static string Plain(string text)=>text.StartsWith('[')?text[1..].Remove(text.IndexOf(']')-1,1):text;  // ↳ Entfernt die beiden Klammern, der Satz bleibt stehen.
     public string Risk=>Keyed(Effects);  // ↳ Folgen mit den belegten Tasten.
-    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Fill(Lines,id=>Standard[id])+" "+Fill(Effects,id=>Standard[id]));  // ↳ Die Suche findet die Standardtasten.
+    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Fill(Plain(Lines),id=>Standard[id])+" "+Fill(Effects,id=>Standard[id]));  // ↳ Die Suche findet die Standardtasten und den Weg ohne Klammern.
     public static readonly IReadOnlyDictionary<string,Explanation> All=Read();  // ↳ Initialisiert All mit Read()
     static Dictionary<string,Explanation> Read(){  // ↳ Definiert Read mit Rückgabetyp Dictionary<string,Explanation>
         using var stream=typeof(Explanation).Assembly.GetManifestResourceStream("Wegweiser.psv")!;  // ↳ Initialisiert stream mit typeof(Explanation).Assembly…
@@ -31,6 +36,9 @@ public sealed record Explanation(string Tags,string Lines,string Effects,string 
                 throw new InvalidDataException("Wegweiser · unvollständiges oder doppeltes Thema "+a[0]);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
             if(Fill(a[2]+" "+a[3],id=>Standard[id]).Contains('{'))  // ↳ Ein unbekannter Platzhalter stünde im Spiel als Klammer da.
                 throw new InvalidDataException("Wegweiser · unbekannte Taste bei "+a[0]);  // ↳ Lehnt den Text ab.
+            int open=a[2].Count(c=>c=='['),shut=a[2].Count(c=>c==']'),end=a[2].IndexOf(']');  // ↳ Klammern um den Weg ins Fenster (BP-136.01).
+            if(a[3].IndexOfAny(['[',']'])>=0||open!=shut||open>1||open==1&&(!a[2].StartsWith('[')||a[2][end-1]!='.'||a[2][(end+1)..].Trim()==""))  // ↳ Höchstens ein Weg, als ganzer erster Satz und mit Schritten danach.
+                throw new InvalidDataException("Wegweiser · Weg ins Fenster nur als erster Satz in Klammern bei "+a[0]);  // ↳ Lehnt den Text ab.
         }  // ↳ Ende von while-Schleife
         foreach(var (key,value) in entries)  // ↳ Setzt Read fort
             if(!entries.ContainsKey(value.First)||!entries.ContainsKey(value.Second))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls !entries.ContainsKey(value.First…

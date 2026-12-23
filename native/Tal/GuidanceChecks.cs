@@ -3,6 +3,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    internal string ContextKey=>ContextTopic();  // ↳ Thema des offenen Fensters für die Hilfeprobe.
+    internal string ContextTip=>ShortContext(ContextTopic());  // ↳ Kurzhilfe, wie sie unter dem Fenster steht (BP-136.01).
+    internal void JourneyAt(string key)=>OpenJourney(key);  // ↳ „Möglichkeiten am Hof“ mit gewähltem Eintrag.
     internal void AuditSheet(){  // ↳ Definiert die Aktion AuditSheet
         if(!Explaining||articles.Count!=Explanation.All.Count)throw new InvalidOperationException("Anleitung fehlt");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Explaining||articles.Count!=Explanation…
         var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))  // ↳ Initialisiert bounds mit eine Liste aus hits.Select(b=>(b.rect,b.label)).Concat…
@@ -132,6 +135,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende von ViewState
     IEnumerable<int> FullHelp(){  // ↳ Definiert FullHelp mit Rückgabetyp IEnumerable<int>
         int total=0,disabled=0,windows=0,expected=0,ego=0;  // ↳ Zählt Einstiege, gesperrte Schaltflächen, geöffnete und erwartete Fenster mit eigenem Hilfethema sowie Sprünge in die Ego-Ansicht.
+        HashSet<string> here=[];  // ↳ Themen, deren Kurzhilfe im offenen Fenster geprüft ist (BP-136.01).
         HashSet<string> states=[];  // ↳ Initialisiert states mit []
         // Jede Anleitung passt in ihre Felder im Hilfefenster. Vorher lief „Folgen und Alternativen“ beim Personal mit sechs
         // Zeilen in die Zeile mit dem Hofrat (BP-105.04).
@@ -153,6 +157,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Folgen prüfen“ im Test aus
                 Hit("Entscheidung öffnen");yield return 0;  // ↳ Löst „Entscheidung öffnen“ im Test aus
                 Must(!Ui.Explaining&&V.F.Money==money&&V.F.Day==day,"Kosten oder Tageswechsel "+key);  // ↳ Prüft !Ui.Explaining&&V.F.Money=…
+                if(Explanation.All[key].Path!=""&&Ui.ContextKey==key&&Panel is not ("" or "help")){  // ↳ Nach dem Sprung ist das Fenster des Themas offen (BP-136.01).
+                    Must(Ui.ContextTip==Explanation.All[key].Here.Split(". ")[0],"Hinweis nennt im offenen Fenster den Weg dorthin · "+key+" · "+Ui.ContextTip);here.Add(key);}  // ↳ Kurzhilfe und Band nennen den Schritt dort.
                 disabled+=Ui.AuditLive(states);  // ↳ Ergänzt disabled um Ui.AuditLive(states)
                 KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
                 Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);  // ↳ Prüft Ui.Explaining&&Explanation.All…
@@ -250,6 +256,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(!Ui.Explaining&&Panel==screen&&changed.Length==0&&hof.SequenceEqual(ValleyStore.Encode(V)),$"Sprung ins offene Ziel verändert {screen} · "+string.Join(" | ",changed));  // ↳ Nur die Hilfe schließt sich.
             same++;  // ↳ Zählt das Ziel.
         }  // ↳ Ende der Ziele
+        // In „Möglichkeiten am Hof“ ist die Hofchronik noch nicht offen, dort bleibt der Weg ins Hofbuch (BP-136.01).
+        Ui.JourneyAt("chronicle");yield return 0;  // ↳ Eintrag der Hofchronik gewählt.
+        Must(Panel=="help"&&Ui.ContextKey=="chronicle"&&Ui.ContextTip==Explanation.All["chronicle"].Path.TrimEnd('.'),"Möglichkeiten am Hof nennen den Weg zur Hofchronik · "+Ui.ContextTip);  // ↳ Weg statt Inhalt.
+        var marked=Explanation.All.Where(e=>e.Value.Path!="").Select(e=>e.Key).ToHashSet();  // ↳ Themen mit Weg ins eigene Fenster.
+        Must(marked.Count>0&&here.SetEquals(marked),"Kurzhilfe im offenen Fenster · ungeprüft "+string.Join(", ",marked.Except(here)));  // ↳ Jedes dieser Fenster war nach dem Sprung offen.
         Open("");yield return 0;  // ↳ Ohne Fenster weiter.
         foreach(string issue in states)GD.Print("PRÜFEN ",issue);  // ↳ Verarbeitet jedes issue aus states
         Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");  // ↳ Prüft „Unvollständige Hilfeziele“
@@ -258,7 +269,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(string issue in Ui.FaceIssues)GD.Print("PRÜFEN ",issue);  // ↳ Nennt jeden Befund vor dem Abbruch.
         Must(Ui.FaceIssues.Count==0,"Regelbefunde in der Hilfe");  // ↳ Alle Hilfeansichten ohne Befund.
         GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen · ",Explanation.All.Count," Anleitungen passen in ihre Felder · ohne Regelbefund · ",  // ↳ Einstiege und Regeln wie bisher.
-            "F1, Querverweis, Voriges Thema und Esc in ",kept," Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen.
+            "F1, Querverweis, Voriges Thema und Esc in ",kept," Fenstern ohne Änderung an Auswahl, Seite, Filter, Kamera und Hof · der Sprung ins offene Pflanzenbuch, in Hofatlas, Grundstücke, Beetwerkzeug, Bauplanung, Zonen und Saatplan schließt nur die Hilfe · in ",here.Count," offenen Fenstern nennt die Kurzhilfe den Schritt dort statt des Wegs, „Möglichkeiten am Hof“ den Weg");  // ↳ Gibt „OK HILFEZIELE · “ aus, mit der Zahl der gemessenen Anleitungen und der Fenster mit Kurzhilfe ohne Weg.
         Must(windows==expected,"Fenster mit eigenem Hilfethema");  // ↳ Jedes Fenster auf beiden Höfen, die Mischkultur wo ein leeres Beet liegt.
         Must(kept==screens.Length&&same==7,"Rückweg aus der Hilfe in allen Fenstern");  // ↳ Alle Fenster und alle sieben Ziele geprüft (BP-136.03).
         Must(ego==2,"Ego-Ansicht aus der Hilfe auf beiden Höfen");  // ↳ Neustart und Schaugarten.

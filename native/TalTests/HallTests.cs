@@ -290,7 +290,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(Explanation.All["ego"].Steps.StartsWith("O geht in Blickrichtung, S zurück",StringComparison.Ordinal)&&  // ↳ Die belegte Taste steht im Text.
             reference.Possibilities().Single(e=>e.Key=="ego").Detail.StartsWith("Gehe mit O, A, S und D ",StringComparison.Ordinal),"Belegte Taste in Anleitung und Möglichkeiten");  // ↳ Auch der Eintrag unter Möglichkeiten.
         Explanation.Keys=null;  // ↳ Wieder ohne Spieloberfläche.
-        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt · Tasten nach Belegung");  // ↳ Meldet Themen, Kurse und die Tasten aus der Belegung (BP-105.07).
+        // Ein Weg in Klammern steht in den Schritten ohne Klammern. Im offenen Fenster nennt der Hinweis den Schritt danach (BP-136.01).
+        var chronicle=Explanation.All["chronicle"];  // ↳ Thema mit Weg ins Hofbuch.
+        Check(Explanation.All.Values.All(e=>e.Steps.IndexOfAny(['[',']'])<0&&(e.Path==""||e.Steps==e.Path+" "+e.Here))&&  // ↳ Weg und Schritte ergeben die ganze Anleitung.
+            chronicle.Path=="Öffne das Hofbuch und wähle „Hofchronik“."&&chronicle.Here.StartsWith("„Auszeichnungen“",StringComparison.Ordinal)&&  // ↳ Hofchronik mit Weg und Inhalt.
+            Explanation.All.Values.Count(e=>e.Path!="")==9,"Weg ins Fenster in den Anleitungen");  // ↳ Neun Themen nennen zuerst nur den Weg in ihr Fenster.
+        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt · Tasten nach Belegung · Wege ins Fenster getrennt");  // ↳ Meldet Themen, Kurse, die Tasten aus der Belegung (BP-105.07) und die Wege ins Fenster (BP-136.01).
         HashSet<int> rotations=[];  // ↳ Initialisiert rotations mit []
         for(uint seed=1;seed<=200&&rotations.Count<4;seed++){  // ↳ Wiederholt den Schritt, solange seed<=200&&rotations.Count<4
             var v=Valley.Create(seed);var h=v.Hall;  // ↳ Initialisiert v mit Valley.Create(seed)
