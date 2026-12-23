@@ -2034,6 +2034,15 @@ EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Ke
 EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 
+# Spiellogik beim Durchspielen, Paket 17: Markttipp, Schwerpunkt, Arbeitsvorrang, Glas und Nachbarbetrieb in passender Zahl und
+# passendem Fall (BP-058.15, BP-094.05, BP-024.07, BP-034.04, BP-086.02).
+LOG.update(Chronikkern="Spiellogik17-Linux", Freundschaftkern="Spiellogik17-Linux", Konkurrenzkern="Spiellogik17-Linux", Personalkern="Spiellogik17-Linux", Baumobstkern="Spiellogik17-Linux")  # ↳ Freundschaft, Hofchronik, Personal, Baumobst in der Hofküche und Nachbarhöfe am Markt aus einem Lauf.
+EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Kernlauf, Hofausbau mit Bienenstand und Offenstall, jeder planbare Bau in der Wertung, Stufen, die alles versprechen, verlangen alles, Streuobst ohne einzelne Obstart, Schwerpunkt ohne Lauf mit „Für Wurzeln und Knollen läuft kein Schwerpunkt.“")  # ↳ Ergänzt den Nachweis aus Spiellogik17-Linux.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, fremder Geburtstag erst bei der Person, Eingemachtes aus einer Abneigung, Briefe je Stufe, Nachlassen und Laden, Tipp vom Wochenmarkt ohne Verb für Möhre und Heidelbeeren im Linux-Kern")  # ↳ Ergänzt den Nachweis aus Spiellogik17-Linux.
+EVIDENCE.update(Konkurrenzkern="Drei Welten über 120 Tage mit Zwilling ohne Nachbarhöfe, Saatgut aus eigener Kasse, Lieferungen ins Marktangebot, Ausweichen, Lagern, Schalter, Bloom World und beschädigte Kassen, leere Kasse mit „Gärtnerei Sonnenhang · kein Geld für das Saatgut.“")  # ↳ Ergänzt den Nachweis aus Spiellogik17-Linux.
+EVIDENCE.update(Personalkern="Personal im vollständigen Linux-Kernlauf, gleiche Stufe eines Bereichs mit „Der Bereich Tiere hat bereits die Stufe Normal.“")  # ↳ Nennt den Nachweis aus Spiellogik17-Linux vollständig.
+EVIDENCE.update(Baumobstkern="Baumobst in der Hofküche im Linux-Kern mit „Ein Glas … wird abgeholt.“ für jedes Rezept aus eigener Baumfrucht")  # ↳ Nennt den Nachweis aus Spiellogik17-Linux vollständig.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
