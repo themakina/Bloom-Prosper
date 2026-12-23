@@ -84,8 +84,10 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Räucherkammer.
         Context(house,size*.5f);yield return 0;Hit("Räucherkammer öffnen");yield return 0;  // ↳ Verweis der Karte ins Fenster.
         Must(Panel=="fishery"&&Target==house,"Verweis ins Fenster der Räucherkammer");Audit();  // ↳ Das Fenster mit dem Lager.
 
-        // Hofübersicht und Hofsuche führen zum selben Fenster.
-        Open("farm");yield return 0;Audit();  // ↳ Die Zeile der Kammer.
+        // Hofübersicht und Hofsuche führen zum selben Fenster. Der Verweis „Betrieb“ im Fensterkopf führt zur Hofübersicht (BP-105.05).
+        Must(Ui.RoleOf("Betrieb")==FaceRole.Flat&&!Ui.Named("Betriebsübersicht"),"Verweis „Betrieb“ im Fensterkopf");  // ↳ Benannt wie die Navigation, nicht wie die Übersicht im Hofbuch.
+        Hit("Betrieb");yield return 0;Audit();  // ↳ Der Verweis öffnet die Hofübersicht mit der Zeile der Kammer.
+        Must(Panel=="farm","Verweis führt zur Hofübersicht");  // ↳ Dasselbe Fenster wie über die Navigation.
         Must(Ui.HasAction("Ansehen "+house.Id)&&Ui.HasAction("Betreten "+house.Id),"Zeile in der Hofübersicht");  // ↳ Beide Wege der Zeile.
         Hit("Betreten "+house.Id);yield return 0;  // ↳ Öffnen über die Zeile.
         Must(Panel=="fishery"&&Target==house,"Öffnen aus der Hofübersicht");  // ↳ Dasselbe Fenster.
@@ -101,6 +103,6 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Räucherkammer.
 
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK RÄUCHERKAMMER IM SPIEL · Modell im Bauplatz und Auslage für {Smokery.Goods.Length} Räucherfische · Planung über den Hofrat für {Euro.Show(Spec.All[Smokery.Kind].Price)} · ohne Fisch gesperrt mit Weg zum Dorfsee · Karpfen im Fenster geräuchert, Späne erst an der Kammer · Bachforelle über das Weltmenü · F1, Objekthilfe, Hofübersicht und Hofsuche · Speichern und Laden · {views} Ansichten ohne Befund");  // ↳ Beleg der Probe.
+        GD.Print($"OK RÄUCHERKAMMER IM SPIEL · Modell im Bauplatz und Auslage für {Smokery.Goods.Length} Räucherfische · Planung über den Hofrat für {Euro.Show(Spec.All[Smokery.Kind].Price)} · ohne Fisch gesperrt mit Weg zum Dorfsee · Karpfen im Fenster geräuchert, Späne erst an der Kammer · Bachforelle über das Weltmenü · F1, Objekthilfe, Verweis „Betrieb“ zur Hofübersicht und Hofsuche · Speichern und Laden · {views} Ansichten ohne Befund");  // ↳ Beleg der Probe.
     }  // ↳ Ende von SmokeChecks
 }  // ↳ Ende von Main

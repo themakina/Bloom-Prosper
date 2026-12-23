@@ -2680,6 +2680,16 @@ EVIDENCE.update(Hofbuchhilfekern="Übersicht, Betriebsregeln und Ursachen mit ei
                 Ursachspiel="Kurzhilfe, F1 und Esc auf der leeren Ursachenseite, Beete wie im Kern, Pflanzenverlauf und Rückweg im Linux-Client ohne Bildausgabe",  # ↳ Die Ursachenprobe prüft jetzt auch die Hilfe.
                 Warumspiel="Reiter Betrieb mit eigener Kurzhilfe, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen")  # ↳ Die Warum-Fragen nennen in der Kurzhilfe den Schritt dort.
 
+# Bedienung, Paket 31: Das Tagesbuch, die Startseite des Hofbuchs, hat ein eigenes Hilfethema statt des Zeitvergleichs.
+# Fischteich, Dorfsee und Räucherkammer nennen den Verweis zur Hofübersicht „Betrieb“ (BP-136.01, BP-105.05, BP-047.13).
+# Die geänderten Proben stehen darum auf diesem Lauf, die Dorfseeprobe erstmals mit eigenem Nachweis.
+LOG.update(Hofbuchhilfekern="Bedienung-Tagesbuchhilfe-Linux", Lagespiel="Bedienung-Tagesbuchhilfe-Linux", Raeucherkammerspiel="Bedienung-Tagesbuchhilfe-Linux", Dorfseespiel="Bedienung-Tagesbuchhilfe-Linux")  # ↳ Kernprobe der Themen, Tagesbuch, Räucherkammer und Dorfsee aus einem Lauf.
+PROBE_TYPES.update(Dorfseespiel="Spiel")  # ↳ Die Dorfseeprobe läuft im Client.
+EVIDENCE.update(Hofbuchhilfekern="Tagesbuch, Übersicht, Betriebsregeln und Ursachen mit eigenem Thema, Weg ins Hofbuch oder über die Übersicht und erstem Schritt auf der Seite, Kredit im Tagesbuch wie im Zeitvergleich, neun Zeilen der Übersicht, höchstens zwölf Regeln, Kasse und Vertrag nur mit Meldung und acht Warum-Fragen wie im Kern, Suchwörter und Einträge unter Möglichkeiten auf drei Höfen ohne Änderung am Spielstand im Linux-Kern",  # ↳ Die Kernprobe prüft jetzt auch das Tagesbuch.
+                Lagespiel="Hofbuch → Tagesbuch mit Kurzhilfe, F1 und Esc, Zeitvergleich mit seinem Thema, Übersicht mit Kurzhilfe, F1 und Esc auf der Seite und im leeren Absatz, Hofsuche öffnet Übersicht, Regeln und Ursachen, neun Zeilen mit ihren Zielen, Sprünge zu Beet, Person, Lieferplan und Liefervertrag, Lesen ohne Wirkung im Linux-Client ohne Bildausgabe",  # ↳ Die Übersichtsprobe beginnt im Tagesbuch.
+                Raeucherkammerspiel="Modell im Bauplatz, Auslage der neun Räucherfische, Planung über den Hofrat, Sperre ohne Fisch mit Weg zum Dorfsee, Karpfen im Fenster geräuchert, Bachforelle über das Weltmenü, F1, Objekthilfe, Verweis „Betrieb“ zur Hofübersicht, Hofsuche, Speichern und Laden im Linux-Client ohne Bildausgabe",  # ↳ Die Hofübersicht öffnet jetzt der Verweis im Fensterkopf.
+                Dorfseespiel="Verweis „Betrieb“ im Fensterkopf, Angelkauf, Auswahl, Menge, Schulteransicht, Speicherprobe, Heimweg, Dorfmarkt und Gemeindeflächen im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Dorfseeprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

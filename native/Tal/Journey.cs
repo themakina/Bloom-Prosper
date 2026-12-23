@@ -249,6 +249,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.ShowFarmOverview:OpenOverview();break;  // ↳ Betriebsübersicht wie über die Seitenleiste des Hofbuchs, ohne Absatz (BP-136.01).
             case Destination.ShowRules:OpenRules();break;  // ↳ Betriebsregeln wie über „Regeln“ in der Übersicht, offene Vorschläge zuerst (BP-136.01).
             case Destination.ShowCauses:OpenCauses();break;  // ↳ Ursachen wie über „Ursachen“ in der Übersicht, zuerst die Beete (BP-136.01).
+            case Destination.ShowLedger:OpenReview(0);break;  // ↳ Tagesbuch wie beim Öffnen des Hofbuchs, mit allen Seiten links (BP-136.01).
             case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
             case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
                 if(App.Tool=="build"&&App.Plan==choice.Plan)break;  // ↳ Derselbe Bauentwurf behält Drehung, Breite und Lage, der Sprung schließt nur die Hilfe (BP-136.03).

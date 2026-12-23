@@ -127,6 +127,8 @@ Bis **6 m** braucht die Station keinen Strom. Steht ein Beet weiter weg, kannst 
 
 ## Was hat sich gelohnt?
 
+**J** öffnet das Hofbuch auf dem **Tagesbuch**. Rechts stehen Einnahmen, Ausgaben, Ergebnis und Kasse von heute und den Tagen davor, darunter die letzten Ereignisse. Ein Kredit erhöht die Kasse, im Ergebnis zählen nur seine Zinsen. Links wählst du eine Seite des Hofbuchs. In Entwicklung auf main erklärt **F1** dort das Tagesbuch, unter **Hilfe → Möglichkeiten am Hof** führt **Die letzten Tage im Hofbuch** mit **Hofbuch öffnen** dorthin.
+
 **J → Zeitvergleich** stellt 7, 14, 28 oder 56 abgeschlossene Tage der Vorperiode gegenüber. Der heutige Tag bleibt bis Mitternacht im Tagesbuch. Investitionen verändern die Kasse sofort. Die Anzeige ist eine Geldflussrechnung. Eigenarbeit, Restwerte und Abschreibungen sind nicht eingepreist. Vergleiche zum Beispiel eine Woche mit täglichen Lieferungen mit einer Woche, in der du Ware kühlst und mehrere Haushalte auf einmal belieferst. Achte dabei auch auf Stromkosten und Verderb.
 
 [Zurück zum ersten Verkauf](../../WEITENTAL.md#die-erste-ernte-verkaufen) · [Zurück zur Themenübersicht](SPIELTIPPS.md)
