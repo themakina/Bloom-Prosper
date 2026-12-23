@@ -471,7 +471,7 @@ native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	71	–
 native/TalCore/Edition.cs	Kern	BP-087 BP-091	3	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
 native/TalCore/Einrichtung.psv	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	0	–
-native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	77	–
+native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	78	–
 native/TalCore/Erinnerungen.psv	Kern	BP-083 BP-066 BP-025 BP-058	0	–
 native/TalCore/FarmDay.cs	Kern	BP-136 BP-137 BP-043 BP-044	9	–
 native/TalCore/FarmFocus.cs	Kern	BP-090 BP-094	22	–
@@ -787,7 +787,7 @@ native/TalTests/PlacementTests.cs	Kerntest	BP-014	4	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PollinationTests.cs	Kerntest	BP-038 BP-032 BP-035 BP-005 BP-063	25	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	83	–
+native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	84	–
 native/TalTests/PriceTests.cs	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	49	–
 native/TalTests/Program.cs	Kerntest	BP-121 BP-068 BP-071 BP-115	1	–
 native/TalTests/Proven.cs	Kerntest	BP-123 BP-115 BP-036	2	–

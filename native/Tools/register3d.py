@@ -2066,9 +2066,9 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
                 Fundstellenspiel="Texte von Orten samt jeder Fassung ihrer Geschichte, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche mit Blättern über alle Seiten und Orten je Sammlung, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
-# TalCore/Anfragen.psv. Kern und Fenster laufen auf dem Lauf, der neue Anlässe bis ins fünfte Jahr bringt, nach der
+# TalCore/Anfragen.psv. Kern und Fenster laufen auf dem Sammellauf 29 mit neuen Anlässen bis ins fünfte Jahr, nach der
 # Erweiterung für das erste Jahr mit der strengeren Probe für Auswahl, Anteil und gesperrte Namen.
-LOG.update(Anlasskern="Spaetjahre-Linux", Anlassspiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem Lauf mit den Anlässen des vierten und fünften Jahres.
+LOG.update(Anlasskern="Sammlung29-Linux", Anlassspiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem Lauf mit den Anlässen des vierten und fünften Jahres.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="368 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, der häufigste bei höchstens 29 %, ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, keine Namen, Termine und Zahlen, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2118,8 +2118,8 @@ EVIDENCE.update(Hausbaukern="Räume aus geschlossenen Umrissen mit gemeinsamer W
                 Fensterhilfekern="Fünfzehn Hilfethemen mit eigenem Ziel, Talgeschichte ab Kapitel 1, Dorfkalender nur mit Dorfplatz, Mischkultur nur mit leerem Beet, Bodenarten nur mit Freilandbeet, dazu die Ego-Ansicht mit eigenem Thema auf beiden Höfen, Lesen ohne Wirkung auf den Hof im Linux-Kern",  # ↳ Der Hausbau ist das fünfzehnte Thema mit Fenster, die Ego-Ansicht behält ihr eigenes ohne Fenster.
                 Fensterhilfespiel="F1 in Talgeschichte, Dorfkalender, Freunde im Dorf, Börse, Nachbarhöfe, Umland, Mischkultur, Sitzplatzberatung, Wetterstation, Regenmesser, Bodenarten, Ortsentwicklung, Betrieb, Landkarte und Hausbau nach dem Sprung aus der Hilfe auf zwei Höfen mit zwei Schrift- und Fenstergrößen, an einem frischen Beet und im Betrieb über seine Taste, Sprung aus der Hilfe in die Ego-Ansicht mit eigenem Thema auf beiden Höfen im Linux-Client ohne Bildausgabe")  # ↳ Fünfzehn Fenster mit eigenem Thema, dazu die Ego-Ansicht.
 # BP-086.03 mit 083.05: Die Erinnerungen eines Haushalts an deinen Hof stärken oder lockern seine Bindung gegen das Hoftor
-# der Nachbarhöfe, Beleg und Hofpost nennen die stärkste schlechte Erinnerung als Grund. Eigener Lauf nach Sammellandung 25.
-LOG.update(Hoftorkern="Hoftor-Erinnerung-Linux")  # ↳ Das Hoftor mit Erinnerungen in der Bindung hat einen eigenen Lauf.
+# der Nachbarhöfe, Beleg und Hofpost nennen die stärkste schlechte Erinnerung als Grund. Belegt im Sammellauf 29.
+LOG.update(Hoftorkern="Sammlung29-Linux")  # ↳ Das Hoftor mit Erinnerungen in der Bindung steht auf dem Sammellauf 29.
 EVIDENCE.update(Hoftorkern="Vier Haushalte mit unabhängig nachgerechnetem Zug und Bindung, Verkauf zweier Höfe am selben Morgen mit Geldbörse, Haushaltsbuch, Vorrat, Tagesbedarf und Kasse des Hofs auf den Cent, unberührte Hofkasse mit Lager und Kundenbuch, treuer Haushalt, Kundenwechsel mit Grund in der Hofpost und keine zweite Meldung in derselben Woche, Mahlzeiten mit Ware vom Hoftor, Hofbuch Kundschaft und Haushaltsbuch, Grenzen, Speichern und Laden und 13 beschädigte Spielstände, dazu auf einem Hof mit Dorfleben Erinnerungen in der Bindung: Wechsel nur wegen schlechter Erinnerung mit der stärksten schlechten Erinnerung als Grund, Bleiben nur wegen guter Erinnerung, kleiner Ärger ohne Vorrang vor dem größeren Grund und alle Gründe höchstens 80 Zeichen")  # ↳ Umfang der Probe des Hoftors mit Erinnerungen.
 
 
@@ -2136,7 +2136,7 @@ EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindesten
 # und Wetter, fest je Hof und Tag, in einer freien Zeile oder seit BP-087.02 an Stelle der Erntezeile. Kern und Talbote
 # laufen auf dem jüngsten Lauf, der Dorfnachrichten.psv oder VillageNews.cs ändert, zuletzt mit dem Umland im zweiten bis
 # fünften Jahr.
-LOG.update(Dorfnachrichtenkern="Umlandnachrichten-Linux", Dorfnachrichtenspiel="Umlandnachrichten-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+LOG.update(Dorfnachrichtenkern="Sammlung29-Linux", Dorfnachrichtenspiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
 EVIDENCE.update(Dorfnachrichtenkern="360 Sätze an acht Orten, an jedem Ort neue bis ins fünfte Jahr, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
                 "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2146,7 +2146,7 @@ EVIDENCE.update(Dorfnachrichtenkern="360 Sätze an acht Orten, an jedem Ort neue
 # BP-087.02: Nachrichten zur Wetterlage im Talboten. 56 Sätze zu Gewitterguss, angesagtem Gewitter, Frost in der Nacht,
 # Dauerregen, Hitzewelle und Trockenperiode, an etwa zwei von drei Tagen einer Lage, an Stelle der Erntezeile, wenn keine
 # Zeile frei ist. Kern und Talbote laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, zuletzt mit dem fünften Jahr.
-LOG.update(Wetterlagekern="Spaetjahre-Linux", Wetterlagespiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+LOG.update(Wetterlagekern="Sammlung29-Linux", Wetterlagespiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Wetterlagekern="Kern", Wetterlagespiel="Spiel")  # ↳ Trennt Auswahl und Platz im Kern von der Zeile im Talboten.
 EVIDENCE.update(Wetterlagekern="56 Sätze zu sechs Wetterlagen, je Lage und möglicher Jahreszeit mindestens fünf, an 67 % der Lagetage ein Satz zur Lage, "
                 "nie zwei Tage nacheinander derselbe, an 80 Morgen mit Preis, Hofküche, Ernte und Wetter weicht nur die Erntezeile, echte Ernte mit Erntezeile in der Einzahl, "
@@ -2198,7 +2198,7 @@ EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anle
 # Jahreszeit und Spieljahr des Liefertags, am Morgen nach einer gelieferten Anfrage oder Abholung an Stelle der Nachricht
 # aus dem Dorf. Kein Echo wiederholt einen Anlass. Kern und Talbote laufen auf dem Lauf mit den Echos des vierten und
 # fünften Jahres.
-LOG.update(Echokern="Spaetjahre-Linux", Echospiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem Lauf, der neue Echos bis ins fünfte Jahr bringt.
+LOG.update(Echokern="Sammlung29-Linux", Echospiel="Sammlung29-Linux")  # ↳ Beide Arten aus dem Lauf, der neue Echos bis ins fünfte Jahr bringt.
 PROBE_TYPES.update(Echokern="Kern", Echospiel="Spiel")  # ↳ Trennt Tabelle, Wahl und Belege im Kern von der Zeile im Talboten.
 EVIDENCE.update(Echokern="247 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, jede Zeile erreichbar, kein Satz wie ein Anlass, Verteilung genau nach Gewicht, "
                 "sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, fremde und ältere Belege ohne Echo, "
@@ -2307,7 +2307,7 @@ EVIDENCE.update(Saatflaechenspiel="Teilfläche im Saatplan eines geteilten Beets
 
 # BP-021.28, BP-021.36 und BP-021.37: Einrichten des Eigenheims als Stufe 2 des Hausbaus. Möbelkatalog mit Suche, Filtern und Farbvarianten,
 # Aufstellen mit Bedienseite, Drehen, Umsetzen, Umfärben, Benennen, Hingehen, Möbellager und Rückkauf. Gebucht wird über den Voranschlag des Hausbaus.
-LOG.update(Einrichtungskern="Einrichten-S27-Linux", Einrichtungsspiel="Einrichten-S27-Linux")  # ↳ Kern- und Spielprobe aus dem Lauf auf dem Stand nach Sammellandung 27.
+LOG.update(Einrichtungskern="Sammlung29-Linux", Einrichtungsspiel="Sammlung29-Linux")  # ↳ Kern- und Spielprobe aus dem Sammellauf 29.
 PROBE_TYPES.update(Einrichtungskern="Kern", Einrichtungsspiel="Spiel")  # ↳ Trennt Katalog, Regeln, Kosten, Wegnetz und Spielstand von der Bedienprobe.
 EVIDENCE.update(Einrichtungskern="Katalog mit 143 Stücken in zehn Gruppen und 1052 Varianten, Suche auch ohne Umlaut, Filter und Preisfolge, Regeln für Wand, Wasser, Abzug, Türplätze, Ablage, Wand-, Fenster- und Deckenstücke, zur Wand gedrehte Werkbank nicht erreichbar und nach dem Drehen erreichbar, von zwei gleichen nur eine umbenannt, Kauf und Umfärben zum Katalogpreis, Möbel als eigene Anlage am Haus, Umstellen und Einlagern kostenlos, Möbellager im Spielstand, Aufstellen in einem anderen Raum, Rückkauf zum halben Preis mit anteiligem Anlagenabgang und volle Kasse gesperrt, Abbau mit Rückkauf aller Möbel, Möbelzellen im Wegnetz, Hingehen zur richtigen Werkbank, ungültige Einträge und Spielstände abgelehnt, Preisschutz auf drei Höfen im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Einrichtungsspiel="Reiter Einrichten am Eigenheim auch bei 120 % Schrift, Katalog mit Seiten, Preisfolge, Raum- und Zweckfilter, Spüle gesucht, ohne Wand abgelehnt, in Salbei aufgestellt, gebucht und nach dem Laden gleich, zwei Werkbänke mit Drehen, Namen und Hingehen, Dach über der Figur abgehoben, Umsetzen, Umfärben, Einlagern mit Entf, Name mit der Eingabetaste und Strg + Z, Wandbild mit Umschalt, Rechtsklick und Esc, Hobelplatz eingelagert, in der Lagerliste gefunden, in der Küche aufgestellt und verkauft, Hofsuche nach Einrichten und Möbellager, F1 und 143 Modelle in ihrer Standfläche im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
@@ -2315,12 +2315,12 @@ EVIDENCE.update(Einrichtungskern="Katalog mit 143 Stücken in zehn Gruppen und 1
 # Bedienung, Paket 21: Gamepad mit Pinselbreite am Steuerkreuz, Wiederholen mit dem rechten Stick und Rücknahme mit X
 # auch im Mähpinsel (BP-100.08). Die Gamepadprobe prüft das im Beetwerkzeug, im Feinraster, im Meterpinsel und im
 # Mähpinsel, die Belegart steht darum auf diesem Lauf.
-LOG.update(Egopad="Bedienung-Gamepad-Pinsel-Linux")  # ↳ Gamepadprobe samt Breite, Wiederholen und Mähpinsel aus einem Lauf.
+LOG.update(Egopad="Sammlung29-Linux")  # ↳ Gamepadprobe samt Breite, Wiederholen und Mähpinsel aus einem Lauf.
 EVIDENCE.update(Egopad="Hofansicht: linker Stick schiebt wie W und halber Ausschlag halb so weit, rechter Stick dreht und neigt steiler, RT und LT zoomen, Spielstand unverändert, Fadenkreuz nach dem Stick, X öffnet die Handgriffe am Wohnhaus, A wirkt wie ein Linksklick, ohne Fadenkreuz wählt A die Leiste, Y wechselt die Ansicht, Zurück führt zum Hof, Stick-Tempo im Fensterprofil und Gamepadseite mit zwölf Zeilen. Ego-Ansicht: Totzone, Gehen, Drehen und Neigen samt Neigen umkehren, A und X am Fadenkreuz, B schließt das Menü, Fadenkreuz ohne Mausblick und die Maus nimmt es weg. Werkzeuge: Start und Steuerkreuz bis „Beete“, Fadenkreuz neben dem Fenster, Steuerkreuz hoch und runter wählen die Breite der Spitze von Vorgabe zu Vorgabe, auch von einem Zwischenwert, im Feinraster und im Meterpinsel, gehaltenes A malt mit bewegter Kamera ein Beet, RB legt es an, X nimmt einen weiteren Strich zurück, der gedrückte rechte Stick stellt ihn wieder her, Beetfenster und untere Leiste nennen die Knöpfe ohne Regelbefund, B verwirft einen neuen Entwurf und der rechte Stick holt ihn zurück, Fadenkreuz auch neben Saatgut, Gießen und Bauen, neben dem Saatgut wählt das Steuerkreuz die Leiste, LB dreht den Bauentwurf. Mähpinsel: Steuerkreuz bis zur größten Spitze, X nimmt nur den letzten Strich zurück, der rechte Stick stellt ihn wieder her, B verwirft den Entwurf. Neben dem Talboten wählt A die Schaltflächen, im Linux-Client ohne Gamepad und Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 # Geschichten nach der Haltung (BP-058.19 mit BP-083.05). Je Person drei Kapitel mit Fassungen für zufriedene und
-# skeptische Haushalte. Kern und Fenster der Geschichten stehen auf dem Lauf dieses Pakets.
-LOG.update(Dorfgeschichtenkern="Haltung-Geschichten-Linux", Dorfgeschichtenspiel="Haltung-Geschichten-Linux")  # ↳ Tabelle, Haltung und Seite Geschichte aus einem Lauf.
+# skeptische Haushalte. Kern und Fenster der Geschichten stehen auf dem Sammellauf 29.
+LOG.update(Dorfgeschichtenkern="Sammlung29-Linux", Dorfgeschichtenspiel="Sammlung29-Linux")  # ↳ Tabelle, Haltung und Seite Geschichte aus einem Lauf.
 EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 161 Fassungen und 46 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, 16 Bedingungen aus dem Spielstand, 24 Fassungen nach der Haltung nur vor der Grundfassung, zufrieden, skeptisch und neutral erzählen das erste Kapitel verschieden ab dem Morgen danach, ohne Dorfleben die Grundfassung, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 60 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe mit Haltung.
                 Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle 161 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
 
