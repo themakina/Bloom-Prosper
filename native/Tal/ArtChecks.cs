@@ -148,6 +148,60 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK ABENDSONNE · {count} Zeiten, vier Jahreszeiten, Goldton und Dunst der tiefen Sonne bis zum Untergang, Winter, Wolken und Schnee neutral · Schaugarten {Clockface(dusk)} Uhr: Belichtung zur Sonne {toward.Exposure.ToString("0.00",de)}, übliche Sicht {usual.Exposure.ToString("0.00",de)}, abgewandt {away.Exposure.ToString("0.00",de)} · Regen neutral · Morgen {Clockface(dawn)} Uhr ohne Abenddunst");  // ↳ Fasst die Probe zusammen.
     }  // ↳ Ende der Abendprobe.
 
+    // Stehendes Wasser in der Wiese spiegelt das Gold der tiefen Sonne nur, wenn der
+    // gespiegelte Blick zur Sonne zeigt. Die Probe rechnet mit der echten Kamera und
+    // Sonne und liest dieselben Ausdrücke im Geländeshader (BP-103.03).
+    IEnumerable<int> PuddleSkyChecks()  // ↳ Läuft in der Grafikprobe nach der Abendsonne.
+    {  // ↳ Beginn der Pfützenprobe.
+        string ground=Landscape.Grass;  // ↳ Quelltext des Geländeshaders mit dem Wasserfilm.
+        Must(ground.Contains("float sunward=pow(clamp(dot(ray,normalize(bp_light.xyz+vec3(0.,.0001,0.))),0.,1.),3.);")  // ↳ Goldanteil aus dem Winkel zwischen gespiegeltem Blick und Sonne.
+            &&ground.Contains("sky=mix(sky,vec3(.79,.742,.61),.62*low_sun*sunward);")&&!ground.Contains(".62*low_sun);"),"Gold im Wasser nur zur Sonne");  // ↳ Kein Gold mehr ohne Blickrichtung.
+        Must(ground.Contains("film*(.18+.56*glint)*(1.-step(.5,bp_reflections))")&&ground.Contains("if(film>.023&&bp_reflections>.5){")  // ↳ Matter Ton nur bei „Aus“, Himmel ab „Himmel“ in jeder Entfernung.
+            &&ground.Contains("mix(.18+.56*glint,.78+.2*glint,mirror)"),"Himmelston nach Spiegelungsstufe");  // ↳ Ferne Pfützen spiegeln so stark wie vorher der matte Ton.
+        LoadWorld(Example());World.MorningView(V);  // ↳ Schaugarten in der Startansicht.
+        var start=(V.F.Minutes,V.F.Weather);  // ↳ Uhrzeit und Wetter für die Rückgabe merken.
+        (float Old,float New) Gold(float minute){  // ↳ Anteil des blassen Golds vor und nach der Änderung in der Bildmitte.
+            var sun=SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,minute/60f).Direction.Normalized();  // ↳ Richtung zur Sonne wie bp_light.
+            var ahead=-World.Eye.GlobalBasis.Z;  // ↳ Blickrichtung der Kamera.
+            var ray=new Vector3(ahead.X,-ahead.Y,ahead.Z);  // ↳ An der waagrechten Wasserfläche gespiegelt.
+            float low=1-Mathf.SmoothStep(.252f,.828f,sun.Y);  // ↳ Wie low_sun im Shader bei klarem Himmel.
+            float toward=MathF.Pow(Math.Clamp(ray.Dot(sun),0,1),3);  // ↳ Wie sunward im Shader.
+            return (.62f*low,.62f*low*toward);  // ↳ Mischanteil des Golds im gespiegelten Himmel.
+        }  // ↳ Ende der Rechnung.
+        IEnumerable<int> Show(float minute,float? yaw){  // ↳ Stellt Uhrzeit und Blickrichtung ein.
+            V.F.Minutes=minute;V.F.Weather="sun";  // ↳ Klarer Himmel wie in der Startansicht.
+            World.MorningView(V);  // ↳ Übliche Schrägsicht zum Gewächshaus.
+            if(yaw is float turn){World.Yaw=turn;World.Camera(V,0,true);}  // ↳ Dreht die Kamera um das gleiche Ziel.
+            for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Kamera und Licht stellen sich in vier Bildern ein.
+        }  // ↳ Ende der Einstellung.
+        float morning=(float)start.Minutes;  // ↳ Uhrzeit der Startansicht in Minuten.
+        foreach(var step in Show(morning,null))yield return step;  // ↳ Startansicht mit der Morgensonne im Rücken.
+        var dawn=Gold(morning);  // ↳ Goldanteil der Startansicht.
+        float sweep=0;  // ↳ Höchster Goldanteil der Startansicht am ganzen Vormittag.
+        for(int minute=0;minute<723;minute+=3)  // ↳ Die Kamera bleibt, nur die Sonne wandert.
+            if(SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,minute/60f).Height>0)sweep=Math.Max(sweep,Gold(minute).New);  // ↳ Nachts folgt das Licht dem Mond und der Himmel im Wasser ist dunkel.
+        float dusk=-1;  // ↳ Erste Minute nach Mittag mit tiefer Sonne.
+        for(int minute=723;minute<1440&&dusk<0;minute++)  // ↳ Läuft vom Mittag zum Abend.
+            if(SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,minute/60f).Height<.12f)dusk=minute;  // ↳ Sonne unter etwa sieben Grad.
+        Must(dusk>1000,$"Tiefe Abendsonne im Schaugarten {dusk}");  // ↳ Sommerabend nach 16:40 Uhr.
+        var west=SolarCycle.At(V.F.Season,V.F.Date,V.F.Options.Length,dusk/60).Direction;  // ↳ Richtung zur Abendsonne.
+        float facing=Mathf.Atan2(-west.X,-west.Z);  // ↳ Kamerawinkel genau zur Sonne.
+        foreach(var step in Show(dusk,facing))yield return step;  // ↳ Blick zur Abendsonne.
+        var toward=Gold(dusk);  // ↳ Wasser spiegelt den Himmel neben der Sonne.
+        foreach(var step in Show(dusk,facing+Mathf.Pi))yield return step;  // ↳ Blick von der Sonne weg.
+        var away=Gold(dusk);  // ↳ Wasser spiegelt den abgewandten Himmel.
+        foreach(var step in Show(dusk,null))yield return step;  // ↳ Übliche Schrägsicht am Abend.
+        var usual=Gold(dusk);  // ↳ Sonne links vorn wie im Zielbild.
+        Must(dawn.Old>.3f&&dawn.New<.01f&&sweep<.02f,$"Morgenpfützen spiegeln Blau {dawn} {sweep}");  // ↳ Vorher mischte die Startansicht ein Drittel Gold in den Himmel.
+        Must(toward.New>.3f&&away.New<.001f&&usual.New<toward.New&&usual.New>away.New,$"Abendpfützen golden zur Sonne {toward} {usual} {away}");  // ↳ Gold nur im Gegenlicht.
+        (V.F.Minutes,V.F.Weather)=start;  // ↳ Uhrzeit und Wetter wie vor der Probe.
+        World.MorningView(V);  // ↳ Kamera wieder in der Startansicht.
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Deutsche Zahlen im Protokoll.
+        string Share(float x)=>x.ToString("0.00",de);  // ↳ Anteil mit zwei Nachkommastellen.
+        string Clockface(float m)=>$"{(int)m/60}:{(int)m%60:00}";  // ↳ Uhrzeit für das Protokoll.
+        GD.Print($"OK PFÜTZENHIMMEL · Wiesenwasser spiegelt Gold nur zur tiefen Sonne · Startansicht {Clockface(morning)} Uhr: Goldanteil {Share(dawn.Old)} vorher, {Share(dawn.New)} jetzt, ganzer Vormittag höchstens {Share(sweep)} · Abend {Clockface(dusk)} Uhr: zur Sonne {Share(toward.New)}, übliche Sicht {Share(usual.New)}, abgewandt {Share(away.New)} · matter Wasserton nur bei „Spiegelungen: Aus“");  // ↳ Belegzeile der Pfützenprobe.
+    }  // ↳ Ende der Pfützenprobe.
+
     // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
     // Red still holds the plain chain of each photographed mask, alpha the
     // compensated chain that the meadow and fern shaders test.

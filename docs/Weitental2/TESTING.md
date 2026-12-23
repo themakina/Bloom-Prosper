@@ -1,5 +1,25 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Pfützen spiegeln den Himmel
+
+[Spielcode 7b35cebca087](https://github.com/themakina/Bloom-Prosper/commit/7b35cebca0871a6e47759b6c53bc89e79272ccb68021ac06498a87437b92b190) · [Prüfstand 96817c7701d0](https://github.com/themakina/Bloom-Prosper/commit/96817c7701d0baef28369c3d3a862e88e5a7fbeaea8735bb6792ba77e36c1f29) · [Vollständiger Prüflauf unter Linux](Tests31/Pfuetzenhimmel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Pfuetzenhimmel-Linux.txt 'BP-103.03 · Pfützen spiegeln den Himmel: Wasser in der Wiese zeigt mit der Sonne im Rücken Himmelsblau statt Grau, Gold nur zur tiefen Sonne, Himmelston ab der Spiegelungsstufe „Himmel“ in jeder Entfernung. Grafikprobe als Zusatzlauf.' --tal-grafik
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. In der Startansicht am Morgen wirkten die Pfützen in der Wiese grauweiß wie Schnee, im [Zielbild](../vision/Bloom-Prosper-Premium-UI-Target.png) spiegeln sie klares Himmelsblau. Der Wasserfilm des Geländes mischte bei tiefer Sonne in jeder Blickrichtung ein Drittel blasses Gold in den gespiegelten Himmel, und den matten Wasserton färbte das warme Sonnenlicht grau (BP-103.03).
+
+- **Gold nur zur Sonne.** Der Goldanteil im Spiegelbild folgt dem Winkel zwischen gespiegeltem Blick und Sonne. In Sonnenrichtung bleibt er wie bisher, im Rücken der Sonne fällt er auf null. Wolken und hohe Sonne nehmen ihn wie bisher zurück.
+- **Himmelston nach Spiegelungsstufe.** Ab „Himmel“ leuchtet der gespiegelte Himmel selbst und gilt in jeder Entfernung, der Dunst der Ferne dämpft ihn wie vorher den matten Ton. Gartenformen bleiben nah und ab „Himmel & Ufer“. Nur bei „Aus“ bleibt der matte Wasserton. Wegpfützen in `Lanes.cs` sind unverändert.
+- **Probe.** `OK PFÜTZENHIMMEL` liest die Ausdrücke im Geländeshader und rechnet den Goldanteil aus Kamera und Sonnenstand des Schaugartens nach. In der Startansicht um 7:38 Uhr fällt er von 0,33 auf 0,00, über den ganzen Vormittag bleibt er höchstens bei 0,02. Um 19:08 Uhr liegt er zur Sonne bei 0,44, in der üblichen Sicht bei 0,19 und abgewandt bei 0,00. Nachts folgt das Licht dem Mond, darum zählt die Probe nur Zeiten mit der Sonne über dem Horizont.
+- **Bildvergleich.** Unter Linux mit OpenGL-Softwaredarstellung auf Ultra+ bei 1.672 × 941 Pixeln steigt die Sättigung der Pfützen zwischen Gewächshaus und Schuppen um 7:38 Uhr von 0,10 auf 0,23, das Verhältnis von Blau zu Rot von 1,08 auf 1,29. Im Zielbild liegen die Pfützen bei 0,20 und 1,27. Der ganze Ausschnitt bleibt bei einer Helligkeit von 0,41 und einer Sättigung von 0,47. Um 18 Uhr steigt die Sättigung von 0,07 auf 0,16. Im Profil Mittel ändert sich das Bild kaum. Die Bilder liegen nicht im Repository.
+- **Verworfen.** Wolken im Spiegelbild und ein hellerer Himmelston machten die Pfützen wieder grauweiß, weil die Tonwertkurve helle Farben entsättigt.
+- **Gegenproben.** Mit dem Gold in jeder Blickrichtung scheitert die Probe an „Gold im Wasser nur zur Sonne“. Mit dem matten Ton auf jeder Stufe scheitert sie an „Himmelston nach Spiegelungsstufe“. Mit einer zur Morgensonne gedrehten Startansicht scheitert sie an „Morgenpfützen spiegeln Blau“. Jede Gegenprobe lief einzeln ohne Bildausgabe auf dem Spielcode dieses Laufs.
+- **Übrige Prüfzeilen.** Kern-, Client- und Hilfelauf melden 1390 OK-Zeilen ohne Fehler, wie die [Sammellandung 22](#sammellandung-22-mit-tagesablauf-im-dorf-viertem-jahr-der-talgeschichte-wildnisklang-und-abendsonne). Die Grafikprobe meldet 20 eigene Prüfzeilen, eine mehr als dort, darunter `OK GOLDLICHT`, `OK ABENDSONNE` und `OK PFÜTZENHIMMEL`.
+
+Windows, Forward+, Wegpfützen bei Regen und die persönliche Abnahme stehen aus.
+
 ## Neue Bewerbungen über die Jahre
 
 [Spielcode 170c1f2aabbb](https://github.com/themakina/Bloom-Prosper/commit/170c1f2aabbb0f53960d2ffc39a9832af21711335f74d67549b306aa8960b960) · [Prüfstand c5e1edd64304](https://github.com/themakina/Bloom-Prosper/commit/c5e1edd643041e61d267d9435e1213c20119b1b664ee131bdba99db2abbc8a3a) · [Vollständiger Prüflauf unter Linux](Tests31/Bewerbungen-Linux.txt)
