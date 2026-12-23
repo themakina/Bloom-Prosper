@@ -46,6 +46,7 @@ static class EchoTests  // ↳ Kernprobe der Echos der Lieferungen
             string? why=NewsTests.Forbidden(r.Text)??owners.Where(n=>r.Text.Contains(n,StringComparison.Ordinal)).Select(n=>"nennt „"+n+"“").FirstOrDefault();  // ↳ Dieselbe Sperre wie für die Nachrichten, dazu die Namen der Betriebe
             Check(why==null,why+": "+r.Text);  // ↳ Keine Namen, Feste, Bauten, gesperrten Wörter oder Zahlen
             Check(!r.Text.StartsWith(EchoBook.Place(r.Buyer),StringComparison.Ordinal),"Ort doppelt: "+r.Text);  // ↳ Der Ort steht nur im Kopf
+            Check(RequestBook.All.All(o=>o.Text!=r.Text),"Echo wiederholt einen Anlass: "+r.Text);  // ↳ Am Morgen danach steht nicht derselbe Satz wie unter der Anfrage
         }  // ↳ Ende der Zeilen
         HashSet<RequestOccasion> reached=[];  // ↳ Zeilen, die mindestens einmal in Frage kommen
         int fewest=int.MaxValue;  // ↳ Kleinste Auswahl

@@ -8,14 +8,19 @@
 # Gewicht: Zeilen mit Ware oder Klasse zählen vierfach, Zeilen mit * einfach. Anlässe des laufenden Jahres zählen
 #   doppelt, ab dem vierten Jahr die des dritten. So kommt meist ein genauer Anlass und die Geschichte des Jahres.
 # Jede Zeile muss für mindestens eine Ware, Jahreszeit und ein Jahr erreichbar sein, das prüft Tal.Tests --anlaesse.
-# Anlass: ein Satz von 16 bis 58 Zeichen ohne Namen der Dorfleute, er steht in einer Zeile unter der Anfrage.
+# Schon im ersten Jahr stehen je Ware und Jahreszeit mindestens acht Sätze zur Wahl, und kein Satz kommt bei mehr als
+#   einem Drittel der Anfragen. Dafür hat jeder Betrieb acht allgemeine Sätze im ersten Jahr und die meisten Waren zwei
+#   oder mehr eigene. Haben alle Waren einer Klasse eigene Zeilen, steht statt der Klasse die Liste ihrer Waren, sonst
+#   wäre die Klassenzeile nie erreichbar. Eine neue Ware braucht deshalb mindestens eine eigene Zeile.
+# Anlass: ein Satz von 16 bis 58 Zeichen ohne Namen der Dorfleute und Betriebe, Termine, Schauen, Dorfprojekte und
+#   Zahlen, er steht in einer Zeile unter der Anfrage.
 
 # Wiesencafé: im ersten Jahr Kuchen und Frühstück, im zweiten Ausflügler am Wochenende, im dritten Feiern für das ganze Dorf.
 # Die Terrasse am Café ist ein Dorfprojekt (BP-088.05), die Anlässe setzen sie deshalb nicht voraus.
 cafe|*|*|1|Das Wiesencafé braucht Nachschub für die Wochenkarte.
 cafe|*|*|1|Im Wiesencafé geht der Vorrat schneller aus als gedacht.
 cafe|*|*|1|Das Wiesencafé stellt die Karte für die neue Woche um.
-cafe|*|*|2|Seit dem Umbau hat das Wiesencafé mehr Plätze für Gäste.
+cafe|*|*|2|Ausflügler aus der Stadt entdecken das Wiesencafé.
 cafe|*|3|2|Im Winter ist die warme Stube des Cafés gut besucht.
 cafe|*|0 1 2|2|Am Wochenende ist im Wiesencafé jeder Tisch besetzt.
 cafe|*|*|3|Das Wiesencafé richtet eine Hochzeit im Dorf aus.
@@ -52,14 +57,43 @@ cafe|honig|*|1|Zum Tee reicht das Café einen Löffel Honig.
 cafe|honig|*|2|Das Café backt Honigkuchen nach einem alten Rezept.
 cafe|milch joghurt|*|1|Das Café rührt eine Joghurtcreme für die Torten an.
 cafe|milch joghurt|0 1 2|2|Das Café hat jetzt kalte Milchgetränke auf der Karte.
-cafe|kraut|*|1|Das Café garniert seine Teller mit frischen Kräutern.
-cafe|kraut|0 1 2|2|Zur Brotzeit gibt es im Café jetzt Kräuterquark.
-cafe|kraut|*|3|Das Café gibt einen Kurs für Kräuterlimonade.
+cafe|basil chive parsley mint|*|1|Das Café garniert seine Teller mit frischen Kräutern.
+cafe|basil chive parsley|0 1 2|2|Zur Brotzeit gibt es im Café jetzt Kräuterquark.
+cafe|holunderbluete basil mint|*|3|Das Café gibt einen Kurs für Kräuterlimonade.
 cafe|mint|*|1|Im Café gibt es frischen Pfefferminztee.
 cafe|holunderbluete|*|1|Das Café backt Holunderblüten im Teig aus.
-cafe|blatt|*|1|Das Café bietet mittags einen bunten Salatteller an.
-cafe|blatt|0 1 2|2|Im Café ist der Salatteller am Wochenende ausverkauft.
-cafe|blatt|*|3|Für das Gartenfest braucht das Café Salat für viele.
+cafe|lambslettuce radicchio|*|1|Das Café bietet mittags einen bunten Salatteller an.
+cafe|lambslettuce radicchio|0 1 2|2|Im Café ist der Salatteller am Wochenende ausverkauft.
+cafe|lambslettuce radicchio|*|3|Für das Gartenfest braucht das Café Salat für viele.
+cafe|*|*|1|Im Wiesencafé fragen Gäste nach Ware aus dem Tal.
+cafe|*|*|1|Das Wiesencafé plant die Karte für das Wochenende.
+cafe|*|*|1|Zum Nachmittagskaffee ist das Wiesencafé gut besucht.
+cafe|*|*|1|Das Wiesencafé probiert ein neues Rezept aus.
+cafe|*|*|1|Das Wiesencafé kauft lieber im Dorf als in der Stadt.
+cafe|berry|*|1|Das Café belegt Waffeln mit frischen Erdbeeren.
+cafe|heidelbeere|*|1|Das Café backt einen Heidelbeerkuchen mit Streuseln.
+cafe|holunderbeere|*|1|Das Café kocht Holundersuppe mit Grießklößchen.
+cafe|hagebutte|*|1|Das Café kocht einen Hagebuttentee für kalte Tage.
+cafe|watermelon|1|1|Zum Sommerfrühstück gibt es im Café frische Melone.
+cafe|holunderbluetensirup mintsyrup|*|1|Im Café gibt es zum Kuchen eine Schorle mit Sirup.
+cafe|pesto|*|1|Das Café backt Brötchen mit Basilikumpesto.
+cafe|potsalad|*|1|Das Café bietet mittags Kartoffelsalat mit Ei an.
+cafe|pesto potsalad|*|1|Für ein Picknick packt das Café herzhafte Körbe.
+cafe|quittenbrot|*|1|Das Café legt Quittenbrot auf die Kuchenteller.
+cafe|egg|*|1|Das Café backt einen Rührkuchen mit vielen Eiern.
+cafe|honig|*|1|Das Café backt Honigplätzchen für die Kaffeetafel.
+cafe|honig joghurt|*|1|Zum Frühstück gibt es im Café Joghurt mit Honig.
+cafe|milch|*|1|Das Café schäumt frische Milch für den Kaffee auf.
+cafe|joghurt|0 1|1|Das Café rührt Joghurteis für warme Tage an.
+cafe|holunderbluete|*|1|Das Café setzt Holunderblüten für Sirup an.
+cafe|basil|*|1|Das Café legt Basilikum auf die Tomatenbrote.
+cafe|chive|*|1|Zum Rührei gibt es im Café frischen Schnittlauch.
+cafe|parsley|*|1|Das Café streut Petersilie über die Kartoffelsuppe.
+cafe|chive parsley|*|1|Das Café bestreicht Brote mit Kräuterbutter.
+cafe|mint|*|1|Das Café rührt frische Minze in die Limonade.
+cafe|lambslettuce|*|1|Das Café serviert Feldsalat mit gerösteten Kernen.
+cafe|radicchio|*|1|Das Café mischt bitteren Radicchio unter den Salat.
+cafe|lambslettuce radicchio|2 3|1|Zum Mittag gibt es im Café einen Wintersalat.
 
 # Mühle: im ersten Jahr Körbe für Gäste und Mittagstisch, im zweiten der Mühlenladen, im dritten Backtag und Führungen.
 mill|*|*|1|Für den Frühstückskorb der Mühle fehlt noch etwas.
@@ -71,27 +105,56 @@ mill|*|0 1 2|2|Am Mühlenladen halten jetzt Radfahrer zur Rast.
 mill|*|*|3|Zum Backtag in der Mühle kommen Gäste aus dem Tal.
 mill|*|*|3|Die Mühle zeigt Schulklassen, wie Mehl entsteht.
 mill|*|*|3|Die Mühle backt jetzt Brot für das ganze Dorf.
-mill|wurzel|*|1|Die Mühle packt Gemüsekörbe für ihre Gäste.
-mill|wurzel|2 3|1|Die Mühle legt Wintervorrat im Keller an.
-mill|wurzel|*|2|Im Mühlenladen gibt es Kisten mit Wochengemüse.
-mill|wurzel|*|3|Beim Backtag gibt es Ofengemüse für alle Gäste.
+mill|radish carrot beet kohlrabi onion potato|*|1|Die Mühle packt Gemüsekörbe für ihre Gäste.
+mill|carrot beet onion potato|2 3|1|Die Mühle legt Wintervorrat im Keller an.
+mill|radish carrot beet kohlrabi onion potato|*|2|Im Mühlenladen gibt es Kisten mit Wochengemüse.
+mill|carrot beet kohlrabi onion potato|*|3|Beim Backtag gibt es Ofengemüse für alle Gäste.
 mill|radish|0 1|1|Zur Brotzeit der Müller gehören frische Radieschen.
 mill|potato onion|*|1|In der Mühle gibt es mittags Bratkartoffeln.
 mill|carrot beet kohlrabi|*|1|Die Mühle kocht einen großen Topf Gemüsesuppe.
-mill|blatt|*|1|Die Mühle braucht frisches Grün für den Mittagstisch.
+mill|lettuce chard broccoli|*|1|Die Mühle braucht frisches Grün für den Mittagstisch.
 mill|lettuce|*|1|Zum Mittagstisch der Mühle gehört eine Schüssel Salat.
-mill|blatt|*|2|Der Mühlenladen bietet jetzt Blattgemüse an.
-mill|blatt|*|3|Schulklassen essen nach der Mühlenführung zu Mittag.
-mill|frucht|*|1|Die Mühle füllt die Körbe für die Wanderer auf.
+mill|lettuce chard broccoli|*|2|Der Mühlenladen bietet jetzt Blattgemüse an.
+mill|lettuce chard broccoli|*|3|Schulklassen essen nach der Mühlenführung zu Mittag.
+mill|pumpkin bean broadbean paprika|*|1|Die Mühle füllt die Körbe für die Wanderer auf.
 mill|pumpkin|*|1|Die Mühle backt Kürbisbrot im alten Steinofen.
 mill|bean broadbean|*|1|In der Mühle kocht ein Bohneneintopf für die Müller.
-mill|frucht|*|2|Im Mühlenladen fragen Gäste nach Gemüse vom Hof.
-mill|frucht|*|3|Zur Mühlenführung gibt es eine Brotzeit mit Gemüse.
-mill|glas|*|1|Die Mühle legt ihren Gästen ein Glas in den Korb.
+mill|pumpkin bean broadbean paprika|*|2|Im Mühlenladen fragen Gäste nach Gemüse vom Hof.
+mill|pumpkin bean broadbean paprika|*|3|Zur Mühlenführung gibt es eine Brotzeit mit Gemüse.
+mill|trockenpilze holundergelee apfelkraut trockenpflaumen birnenkompott|*|1|Die Mühle legt ihren Gästen ein Glas in den Korb.
 mill|trockenpilze trockenpflaumen|1 2|1|Die Mühle legt Trockenvorräte für den Winter an.
 mill|apfelkraut holundergelee birnenkompott|*|1|Zum Mühlenfrühstück gehört etwas Süßes aus dem Glas.
-mill|glas|*|2|Im Mühlenladen steht jetzt ein Regal mit Eingemachtem.
-mill|glas|*|3|Die Mühle packt Präsentkörbe für ihre Stammkunden.
+mill|holundergelee apfelkraut birnenkompott|*|2|Im Mühlenladen steht jetzt ein Regal mit Eingemachtem.
+mill|trockenpilze holundergelee apfelkraut trockenpflaumen birnenkompott|*|3|Die Mühle packt Präsentkörbe für ihre Stammkunden.
+mill|*|*|1|In der Mühle kehren heute viele Gäste ein.
+mill|*|*|1|Die Mühle stellt Körbe für ihre Stammgäste zusammen.
+mill|*|*|1|Die Müller kaufen am liebsten direkt vom Hof.
+mill|*|*|1|In der Mühle wird heute für viele Gäste gekocht.
+mill|*|*|1|Die Mühle braucht Nachschub für die Küche.
+mill|*|*|1|Die Müller freuen sich über Ware aus der Nachbarschaft.
+mill|radish|*|1|Die Müller essen Radieschen gern mit Butterbrot.
+mill|radish kohlrabi|*|1|Zur Mittagspause gibt es in der Mühle Rohkost.
+mill|carrot|*|1|Die Mühle backt einen saftigen Möhrenkuchen.
+mill|carrot potato onion|*|1|Die Mühle kocht einen Eintopf für die Müller.
+mill|beet|*|1|Die Mühle reicht Rote Bete zum Bauernbrot.
+mill|beet potato|2 3|1|Die Mühle kocht einen kräftigen Wintereintopf.
+mill|onion|*|1|Die Mühle backt einen Zwiebelkuchen im Steinofen.
+mill|potato|*|1|Zum Mittag gibt es in der Mühle Pellkartoffeln mit Quark.
+mill|lettuce|*|1|Die Müller essen mittags gern einen grünen Salat.
+mill|chard|*|1|Die Mühle kocht Mangold mit Kartoffeln und Ei.
+mill|broccoli|*|1|In der Mühle gibt es heute Brokkoli mit Bröseln.
+mill|chard broccoli|*|1|Die Mühle backt einen Gemüseauflauf im alten Ofen.
+mill|pumpkin|*|1|Die Mühle kocht eine Kürbissuppe für die Gäste.
+mill|bean broadbean|*|1|In der Mühle gibt es mittags Bohnen mit Kartoffeln.
+mill|paprika|*|1|Die Mühle füllt Paprika mit Reis und Käse.
+mill|paprika|*|1|Die Mühle reicht Paprikastreifen zur Brotzeit.
+mill|trockenpilze|*|1|Die Mühle kocht eine Pilzsoße zu den Knödeln.
+mill|trockenpflaumen|*|1|Die Mühle backt Früchtebrot mit Trockenpflaumen.
+mill|trockenpilze trockenpflaumen|*|1|Für Wanderer packt die Mühle Dörrobst und Pilze ein.
+mill|apfelkraut|*|1|Zum Bauernbrot reicht die Mühle Apfelkraut.
+mill|holundergelee birnenkompott|*|1|Zum Grießbrei gibt es in der Mühle etwas Süßes.
+mill|birnenkompott|*|1|Die Mühle reicht Birnenkompott zum Pfannkuchen.
+mill|holundergelee|*|1|Die Mühle bestreicht Hefezopf mit Holundergelee.
 
 # Gasthof: im ersten Jahr Tagesgericht und Stammtisch, im zweiten der neue Saal, im dritten Gäste von auswärts.
 inn|*|*|1|Die Küche im Gasthof plant ein Abendessen.
@@ -103,7 +166,7 @@ inn|*|*|2|Der Kegelverein trifft sich jetzt im Gasthof.
 inn|*|0 1 2|3|Wanderer aus der Stadt kehren im Gasthof ein.
 inn|*|*|3|Eine Reisegruppe hat im Gasthof ein Mittagessen bestellt.
 inn|*|3|3|Gäste aus der Stadt wärmen sich im Gasthof auf.
-inn|frucht|*|1|Der Gasthof kocht heute ein Gemüsegericht vom Hof.
+inn|tomato pumpkin marone pea zucchini cucumber chili aubergine|*|1|Der Gasthof kocht heute ein Gemüsegericht vom Hof.
 inn|tomato|*|1|Für die Tomatensuppe am Mittag fehlen noch Tomaten.
 inn|pumpkin|*|1|Im Gasthof gibt es diese Woche Kürbissuppe.
 inn|marone|*|1|Der Gasthof serviert Pilze in Rahm mit Knödeln.
@@ -111,8 +174,8 @@ inn|zucchini aubergine|0 1 2|1|Der Gasthof grillt am Abend Gemüse für die Gäs
 inn|cucumber|0 1 2|1|Zum Grillabend im Gasthof gehört ein Gurkensalat.
 inn|pea|*|1|Der Gasthof kocht einen großen Topf Erbsensuppe.
 inn|chili|*|1|Die Küche schärft ihr Gulasch mit frischem Chili nach.
-inn|frucht|*|2|Für eine Feier im Saal plant die Küche ein Gemüsemenü.
-inn|frucht|*|3|Gäste von auswärts fragen nach Gemüse aus dem Tal.
+inn|tomato pumpkin marone pea zucchini cucumber chili aubergine|*|2|Für eine Feier im Saal plant die Küche ein Gemüsemenü.
+inn|tomato pumpkin marone pea zucchini cucumber chili aubergine|*|3|Gäste von auswärts fragen nach Gemüse aus dem Tal.
 inn|sauce baerlauchpesto loewenzahnhonig forellencreme beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|1|Die Küche des Gasthofs füllt ihren Vorratsschrank auf.
 inn|sauce|*|1|Für die Nudeln am Mittag braucht die Küche Soße.
 inn|apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|1|Zum Kaiserschmarrn gehört im Gasthof ein Kompott.
@@ -128,20 +191,65 @@ inn|raeucherschleie raeucherforelle|*|1|Zur Brotzeit reicht der Gasthof Räucher
 inn|kaese|*|1|Der Gasthof backt Flammkuchen mit Ziegenkäse.
 inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|2|Im neuen Saal steht ein Buffet für eine Feier bereit.
 inn|carp tench kaese forelle barsch raeucherschleie raeucherforelle|*|3|Gäste aus der Stadt fragen nach Spezialitäten vom Hof.
-inn|kraut|*|1|Die Küche würzt das Tagesgericht mit frischen Kräutern.
-inn|kraut|0|1|Der Gasthof kocht eine Suppe aus Frühlingskräutern.
-inn|kraut|*|2|Die Küche probiert ein neues Menü mit Wildkräutern.
-inn|blatt|*|1|Zum Braten gibt es im Gasthof frisches Gemüse.
+inn|baerlauch loewenzahn|*|1|Die Küche würzt das Tagesgericht mit frischen Kräutern.
+inn|baerlauch loewenzahn|0|1|Der Gasthof kocht eine Suppe aus Frühlingskräutern.
+inn|baerlauch loewenzahn|*|2|Die Küche probiert ein neues Menü mit Wildkräutern.
+inn|spinach kale leek romanesco oilradish|*|1|Zum Braten gibt es im Gasthof frisches Gemüse.
 inn|kale|2 3|1|Im Gasthof gibt es Grünkohl mit Bratkartoffeln.
 inn|leek|*|1|Die Küche im Gasthof kocht einen Topf Lauchsuppe.
 inn|spinach|*|1|Der Gasthof serviert Spinatknödel mit brauner Butter.
-inn|blatt|*|2|Der Stammtisch hat sich ein Gemüsemenü gewünscht.
-inn|blatt|*|3|Für die Gäste der Wanderwoche plant die Küche vor.
-inn|wurzel|*|1|Die Küche schmort Wurzelgemüse zum Sonntagsbraten.
+inn|spinach kale leek romanesco oilradish|*|2|Der Stammtisch hat sich ein Gemüsemenü gewünscht.
+inn|spinach kale leek romanesco oilradish|*|3|Für die Gäste der Wanderwoche plant die Küche vor.
+inn|garlic fennel celery parsnip scorzonera|*|1|Die Küche schmort Wurzelgemüse zum Sonntagsbraten.
 inn|garlic|*|1|Die Küche braucht Knoblauch für die Hausmannskost.
-inn|wurzel|2 3|1|In der kalten Zeit kocht der Gasthof kräftige Eintöpfe.
-inn|wurzel|*|2|Der neue Herd im Gasthof will ausprobiert werden.
-inn|wurzel|*|3|Ein Reiseführer lobt die Küche des Gasthofs.
+inn|garlic fennel celery parsnip scorzonera|2 3|1|In der kalten Zeit kocht der Gasthof kräftige Eintöpfe.
+inn|garlic fennel celery parsnip scorzonera|*|2|Der neue Herd im Gasthof will ausprobiert werden.
+inn|garlic fennel celery parsnip scorzonera|*|3|Ein Reiseführer lobt die Küche des Gasthofs.
+inn|*|*|1|Im Gasthof kocht man am liebsten mit Ware aus dem Tal.
+inn|*|*|1|Der Gasthof erwartet heute Abend viele Gäste.
+inn|*|*|1|Die Küche im Gasthof stellt ein Mittagsmenü zusammen.
+inn|*|*|1|Am Stammtisch lobt man die Küche des Gasthofs.
+inn|*|*|1|Der Gasthof füllt seine Speisekammer auf.
+inn|tomato|*|1|Der Gasthof reicht Tomatensalat mit Zwiebeln.
+inn|tomato zucchini aubergine|1|1|Die Küche schmort Sommergemüse zum Mittagessen.
+inn|pumpkin|*|1|Der Gasthof backt Kürbis mit Kräutern im Ofen.
+inn|pumpkin marone|2|1|Die Küche plant ein Herbstmenü mit Kürbis und Pilzen.
+inn|marone|*|1|Der Gasthof bereitet eine Pfanne mit Waldpilzen zu.
+inn|pea|*|1|Zum Fisch reicht der Gasthof junge Erbsen.
+inn|pea spinach|0|1|Im Frühling kocht der Gasthof frisches Grüngemüse.
+inn|zucchini|*|1|Der Gasthof füllt Zucchini mit Käse und Kräutern.
+inn|aubergine|*|1|Die Küche backt Auberginen mit Tomatensoße.
+inn|cucumber|*|1|Die Küche schmort Gurken mit Dill zum Fisch.
+inn|cucumber tomato|1|1|Zum Abendbrot reicht der Gasthof einen Bauernsalat.
+inn|chili|*|1|Die Küche würzt eine scharfe Bohnensuppe mit Chili.
+inn|chili garlic|*|1|Die Küche rührt eine scharfe Knoblauchsoße an.
+inn|garlic|*|1|Der Gasthof backt Knoblauchbrot zum Wein.
+inn|spinach|*|1|Der Gasthof reicht Rahmspinat zu Spiegeleiern.
+inn|spinach kale leek|2 3|1|Die Küche kocht ein Wintergemüse für den Stammtisch.
+inn|kale|*|1|Der Gasthof kocht Grünkohl nach altem Rezept.
+inn|leek|*|1|Die Küche backt eine Lauchtorte für den Abend.
+inn|romanesco|*|1|Der Gasthof serviert Romanesco als feine Beilage.
+inn|oilradish|*|1|Die Küche probiert junge Blätter vom Ölrettich.
+inn|romanesco oilradish|*|1|Die Küche kocht heute ein Gemüse, das kaum einer kennt.
+inn|fennel|*|1|Die Küche schmort Fenchel zum gebratenen Fisch.
+inn|celery|*|1|Der Gasthof kocht eine Selleriesuppe mit Sahne.
+inn|parsnip scorzonera|*|1|Die Küche reicht ein Püree aus Wurzelgemüse.
+inn|scorzonera|*|1|Der Gasthof serviert Schwarzwurzeln in heller Soße.
+inn|parsnip|*|1|Die Küche backt Pastinaken mit Honig im Ofen.
+inn|celery fennel|*|1|Für die Suppe setzt die Küche eine kräftige Brühe an.
+inn|baerlauch|*|1|Der Gasthof rührt Bärlauchbutter für das Brot an.
+inn|loewenzahn|*|1|Die Küche mischt jungen Löwenzahn in den Salat.
+inn|carp|*|1|Der Gasthof backt Karpfen nach Art des Hauses.
+inn|tench|*|1|Die Küche dünstet Schleie in Kräutersud.
+inn|forelle|*|1|Der Gasthof brät Forelle in Butter mit Mandeln.
+inn|barsch|*|1|Die Küche serviert Barschfilet mit Kartoffeln.
+inn|kaese|*|1|Der Gasthof reicht Ziegenkäse mit Honig als Vorspeise.
+inn|raeucherschleie raeucherforelle|*|1|Der Gasthof richtet eine Fischplatte für den Abend an.
+inn|apfelmus pflaumenmus aprikosenmus zwetschgenroester|*|1|Zu den Pfannkuchen reicht der Gasthof Fruchtmus.
+inn|baerlauchpesto loewenzahnhonig|*|1|Zum Brot reicht der Gasthof etwas Wildes aus dem Glas.
+inn|beetjar kalejar beanjar onionjar garlicjar celerysalad paprikaspice|*|1|Für die Brotzeitplatte braucht die Küche Vorräte.
+inn|forellencreme|*|1|Zum Wein reicht der Gasthof Brot mit Fischcreme.
+inn|sauce|*|1|Der Gasthof kocht Nudeln mit Tomatensoße für Kinder.
 
 # Wochenmarkt: im ersten Jahr der Stand am Samstag, im zweiten ein zweiter Stand, im dritten Kundschaft aus den Nachbardörfern.
 market|*|*|1|Am Marktstand fehlt noch Ware für den Samstag.
@@ -162,14 +270,14 @@ market|sunflower|1 2|1|Sonnenblumen sind am Marktstand diese Woche gefragt.
 market|baerlauch loewenzahn holunderbluete|*|1|Am Markt gibt es einen Tisch mit Wildkräutern.
 market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|2|Am neuen Blumenstand des Markts fehlt noch Ware.
 market|lavender sunflower meadow rose lily zinnia cosmos phacelia|*|3|Ein Blumenladen in der Stadt bestellt über den Markt.
-market|glas|*|1|Im Regal mit Eingemachtem am Markt ist Platz frei.
+market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|1|Im Regal mit Eingemachtem am Markt ist Platz frei.
 market|broth aspic saurerbarsch|*|1|Am Markt fragen Kunden nach Fisch im Glas.
 market|peasoup brocsoup|2 3|1|An kalten Tagen gibt es am Markt Suppe im Glas.
 market|zucjar cucjar auberjar chiliflakes|*|1|Am Markt fragen Kunden nach Eingelegtem zur Brotzeit.
 market|schlehengelee hagebuttenmark pfirsichkompott|*|1|Der Markt sucht Süßes aus dem Glas für Frühstückskörbe.
 market|apfelsaft|*|1|Am Marktstand fragen Kinder nach Apfelsaft.
-market|glas|*|2|Am Markt gibt es jetzt einen eigenen Tisch für Vorräte.
-market|glas|*|3|Der Markt packt Geschenkkörbe mit Gläsern aus dem Tal.
+market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|2|Am Markt gibt es jetzt einen eigenen Tisch für Vorräte.
+market|broth aspic schlehengelee hagebuttenmark saurerbarsch peasoup zucjar cucjar brocsoup chiliflakes auberjar apfelsaft pfirsichkompott|*|3|Der Markt packt Geschenkkörbe mit Gläsern aus dem Tal.
 market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|1|Am Marktstand fragen Kunden nach Waren vom Hof.
 market|honig wachs kerze|*|1|Am Markt gibt es einen Tisch mit Bienenwaren.
 market|kerze|2 3|1|In der dunklen Jahreszeit sind Kerzen am Markt gefragt.
@@ -180,8 +288,45 @@ market|kaese joghurt|*|1|Am Kühlstand des Markts fehlen Milchprodukte vom Hof.
 market|raeucherkarpfen raeucherbarsch|*|1|Am Markt fragen Kunden nach Räucherfisch zum Abendbrot.
 market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|2|Am zweiten Marktstand gibt es jetzt Hofwaren aus dem Tal.
 market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|3|Händler aus der Stadt kaufen jetzt am Markt ein.
-market|obst|*|1|Am Markt gibt es eine Kiste mit Wildfrüchten.
-market|obst|*|2|Bäcker aus dem Tal kaufen am Markt Wildfrüchte.
-market|obst|*|3|Ein Laden in der Stadt bestellt Obst über den Markt.
+market|heidelbeere schlehe holunderbeere hagebutte|*|1|Am Markt gibt es eine Kiste mit Wildfrüchten.
+market|heidelbeere schlehe holunderbeere hagebutte|*|2|Bäcker aus dem Tal kaufen am Markt Wildfrüchte.
+market|heidelbeere schlehe holunderbeere hagebutte|*|3|Ein Laden in der Stadt bestellt Obst über den Markt.
 market|marone|*|1|Am Markt sind Pilze aus dem Talwald gefragt.
 market|marone|*|2|Am Markt tauschen Pilzsammler ihre besten Funde.
+market|*|*|1|Am Wochenmarkt sucht man Ware aus der Gegend.
+market|*|*|1|Am Markt drängen sich heute die Kunden.
+market|*|*|1|Der Marktstand will seiner Kundschaft Neues zeigen.
+market|*|*|1|Am Markt ist die Kiste vom Hof schnell leer.
+market|*|*|1|Am Markt erkundigen sich Stammkunden nach dem Hof.
+market|apfelsaft|*|1|Am Markt trinken Wanderer gern einen Apfelsaft.
+market|broth|*|1|Am Markt fragen Köche nach Fond für ihre Suppen.
+market|broth|2 3|1|In der kalten Zeit kochen Kunden gern mit Fond.
+market|aspic saurerbarsch|*|1|Am Markt sucht man etwas Saures zum Abendbrot.
+market|aspic|*|1|Zum Sonntagsessen suchen Kunden Schleie in Aspik.
+market|saurerbarsch|*|1|Am Markt fragen Fischfreunde nach saurem Barsch.
+market|peasoup|*|1|Am Markt nimmt man Erbsensuppe gern für die Arbeit mit.
+market|brocsoup|*|1|Am Markt fragen Eltern nach Brokkolisuppe im Glas.
+market|pfirsichkompott|*|1|Zum Grießbrei holen Kunden gern Pfirsichkompott.
+market|hagebuttenmark|*|1|Am Markt fragt man nach Hagebuttenmark für Plätzchen.
+market|schlehengelee|*|1|Am Markt fragen Kunden nach Schlehengelee zum Käse.
+market|schlehengelee hagebuttenmark|*|1|Am Markt sucht man Herbes aus Wildfrüchten im Glas.
+market|cucjar|*|1|Gewürzgurken gehören am Markt zu jeder Brotzeit.
+market|zucjar auberjar|*|1|Am Markt sucht man Beilagen für das Grillen.
+market|chiliflakes|*|1|Am Markt fragen Köche nach etwas Scharfem.
+market|marone|*|1|Am Markt fragt man nach Pilzen für eine Soße.
+market|marone heidelbeere schlehe holunderbeere hagebutte|*|1|Am Markt gibt es einen Korb mit Funden aus der Natur.
+market|heidelbeere|*|1|Am Markt sind Heidelbeeren für Pfannkuchen gefragt.
+market|schlehe|*|1|Nach dem ersten Frost sind Schlehen am Markt gefragt.
+market|holunderbeere|*|1|Am Markt sucht man Holunderbeeren für Saft.
+market|hagebutte|*|1|Am Markt fragt man nach Hagebutten für Tee.
+market|baerlauch|*|1|Am Markt duftet es heute nach frischem Bärlauch.
+market|loewenzahn|*|1|Am Markt fragt man nach Löwenzahn für den Salat.
+market|holunderbluete|*|1|Am Markt sucht man Holunderblüten für Sirup.
+market|meadow phacelia zinnia cosmos|*|1|Am Markt binden Kinder kleine Sträuße für die Oma.
+market|honig|*|1|Am Markt fragen Kunden nach Honig für den Tee.
+market|wachs|*|1|Am Markt sucht man Bienenwachs für Holz und Leder.
+market|wolle garn|2 3|1|Vor dem Winter sind warme Socken am Markt gefragt.
+market|garn|*|1|Am Markt sucht man Garn zum Stopfen und Sticken.
+market|kaese|*|1|Am Markt fragt man nach Käse für die Brotzeit.
+market|joghurt|*|1|Am Markt sind kleine Gläser Joghurt gefragt.
+market|raeucherkarpfen raeucherbarsch|*|1|Am Markt duftet es nach geräuchertem Fisch.

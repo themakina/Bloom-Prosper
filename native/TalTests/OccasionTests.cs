@@ -12,19 +12,29 @@ static class OccasionTests  // ↳ Probe der Anlässe unter den Anfragen
     static Valley Reload(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Speichert, lädt und vergleicht die Bytes
 
     internal static void Run(){  // ↳ Alle Teile der Probe nacheinander
-        var (rows,texts)=Catalogue();  // ↳ Tabelle und Abdeckung
+        var (rows,texts,share)=Catalogue();  // ↳ Tabelle, kleinste Auswahl und größter Anteil eines Satzes
         Weights();  // ↳ Gewichte und Wahl
         string harvest=Harvest();  // ↳ Anlass der ersten echten Anfrage
         Calendar();  // ↳ Ausgabetag und Spieljahr
         Console.WriteLine($"OK ANLÄSSE DER ANFRAGEN · {rows} Anlässe für {Valley.Content.Buyers.Count} Betriebe, je Ware und Jahreszeit mindestens {texts} Sätze, "+  // ↳ Marker für das Register
+            $"der häufigste bei höchstens {share} %, ohne Namen und Termine, "+  // ↳ Abwechslung schon im ersten Jahr (BP-065.30)
             $"erste Ernte: „{harvest}“, gleich nach dem Laden, ohne Zufallszug und Buchung, Jahreszeit und Jahr vom Ausgabetag");  // ↳ Nennt den gezeigten Satz
     }  // ↳ Ende von Run
 
     // Jede Zeile ist erreichbar, jede gefragte Ware hat in jeder Jahreszeit und jedem Jahr genaue und allgemeine Anlässe,
     // Anlässe späterer Jahre bleiben bis dahin verborgen und ab dem zweiten Jahr erzählt jede Anfrage auch das neue Jahr.
-    static (int Rows,int Texts) Catalogue(){  // ↳ Liefert Zahl der Zeilen und die kleinste Auswahl
+    // Schon im ersten Jahr stehen je Ware und Jahreszeit mindestens acht Sätze zur Wahl, und kein Satz kommt bei mehr als
+    // einem Drittel der Anfragen. Eine neue Ware mit einer eigenen Zeile erreicht genau ein Drittel und besteht noch.
+    // Wie die Sätze im Talboten nennen Anlässe keine Dorfleute, Termine, Schauen, Dorfprojekte oder Zahlen.
+    static (int Rows,int Texts,int Share) Catalogue(){  // ↳ Liefert Zahl der Zeilen, kleinste Auswahl und größten Anteil in Prozent
         var all=RequestBook.All;  // ↳ Geprüfte Tabelle
-        Check(all.Count>=160,$"zu wenige Anlässe: {all.Count}");  // ↳ Untergrenze des Bestands aus diesem Paket
+        Check(all.Count>=300,$"zu wenige Anlässe: {all.Count}");  // ↳ Untergrenze des Bestands nach der Erweiterung für das erste Jahr
+        List<string> owners=[..Valley.Content.Buyers.Values.Select(b=>b.Name)];  // ↳ Namen an den Betrieben, etwa im Dorfhandel
+        foreach(var r in all){  // ↳ Jeder Satz einzeln
+            string? why=NewsTests.Forbidden(r.Text)??owners.Where(n=>r.Text.Contains(n,StringComparison.Ordinal)).Select(n=>"nennt „"+n+"“").FirstOrDefault();  // ↳ Dieselbe Sperre wie im Talboten, dazu die Namen der Betriebe
+            Check(why==null,$"{r.Buyer} {why}: {r.Text}");  // ↳ Grund und Satz in der Meldung
+        }  // ↳ Ende der Sätze
+        double worst=0;  // ↳ Größter Anteil eines einzelnen Satzes an seiner Auswahl
         HashSet<RequestOccasion> reached=[];  // ↳ Zeilen, die mindestens einmal in Frage kommen
         int fewest=int.MaxValue;  // ↳ Kleinste Zahl verschiedener Sätze je Ware, Jahreszeit und Jahr
         foreach(var (id,buyer) in Valley.Content.Buyers){  // ↳ Jeder Betrieb
@@ -40,13 +50,16 @@ static class OccasionTests  // ↳ Probe der Anlässe unter den Anfragen
                 Check(list.All(c=>c.Row.From<=year&&c.Row.Seasons.Contains(season)&&c.Row.Fit(k)>=0),"unpassender Anlass: "+at);  // ↳ Nur freigeschaltete und passende Zeilen
                 Check(list.Select(c=>c.Row.Text).Distinct().Count()==list.Count,"Satz doppelt in der Auswahl: "+at);  // ↳ Jeder Satz einmal
                 if(year>1)Check(list.Any(c=>c.Row.From==Math.Min(year,RequestBook.LastYear)),"ohne Anlass des laufenden Jahres: "+at);  // ↳ Die Geschichte des Jahres ist immer dabei
+                double share=(double)list.Max(c=>c.Weight)/list.Sum(c=>c.Weight);  // ↳ Anteil des häufigsten Satzes nach Gewicht
+                Check(share<=1.0/3+1e-9,$"ein Satz kommt zu oft ({share:P0}): "+at);  // ↳ Höchstens jede dritte Anfrage mit demselben Satz
+                worst=Math.Max(worst,share);  // ↳ Größter Anteil über alle Lagen
                 fewest=Math.Min(fewest,list.Count);  // ↳ Kleinste Auswahl
             }  // ↳ Ende von Ware, Jahreszeit und Jahr
         }  // ↳ Ende der Betriebe
         var lost=all.Where(r=>!reached.Contains(r)).Select(r=>r.Buyer+": "+r.Text).ToList();  // ↳ Zeilen, die nie gezeigt würden
         Check(lost.Count==0,"nie erreichbar: "+string.Join(" | ",lost));  // ↳ Tote Zeilen fallen auf
-        Check(fewest>=3,$"zu wenig Abwechslung: {fewest}");  // ↳ Mindestens drei Sätze in jeder Lage
-        return (all.Count,fewest);  // ↳ Zahlen für den Marker
+        Check(fewest>=8,$"zu wenig Abwechslung: {fewest}");  // ↳ Mindestens acht Sätze in jeder Lage, auch im ersten Jahr
+        return (all.Count,fewest,(int)Math.Ceiling(worst*100-1e-9));  // ↳ Zahlen für den Marker, Anteil aufgerundet
     }  // ↳ Ende von Catalogue
 
     // Die Wahl folgt genau den Gewichten: Jede Stelle von 0 bis zur Summe trifft eine Zeile, jede Zeile so oft wie ihr Gewicht.
@@ -67,8 +80,11 @@ static class OccasionTests  // ↳ Probe der Anlässe unter den Anfragen
         Check(RequestBook.Pick("schmiede","radish",0,1,7)==null,"Anlass für fremden Betrieb");  // ↳ Ein fremder Betrieb liefert keinen Satz
         Check(RequestBook.Candidates("mill","lavender",0,1).All(c=>c.Row.Fit("lavender")==0),"genauer Anlass für fremde Ware");  // ↳ Nicht gefragte Ware bekommt nur allgemeine Sätze
         var radish=RequestBook.Candidates("mill","radish",0,1);  // ↳ Radieschen im Frühling des ersten Jahres
-        Check(radish.Single(c=>c.Row.Fit("radish")==2).Row.Text=="Zur Brotzeit der Müller gehören frische Radieschen."&&  // ↳ Der genaue Satz zur Ware
-              radish.All(c=>c.Row.Fit("radish")!=1),"Ware verdrängt die Klasse");  // ↳ Mit eigenem Satz entfallen die Sätze der Klasse
+        Check(radish.Any(c=>c.Row.Text=="Zur Brotzeit der Müller gehören frische Radieschen.")&&radish.Count(c=>c.Row.Fit("radish")==2)>=3,"genaue Sätze für Radieschen");  // ↳ Mehrere eigene Sätze zur Ware
+        var melon=RequestBook.Candidates("cafe","watermelon",1,1);  // ↳ Wassermelone im Sommer: eigene Sätze
+        var autumn=RequestBook.Candidates("cafe","watermelon",2,1);  // ↳ Wassermelone im Herbst: nur Sätze der Klasse Obst
+        Check(melon.Any(c=>c.Row.Fit("watermelon")==2)&&melon.All(c=>c.Row.Fit("watermelon")!=1)&&  // ↳ Mit eigenem Satz entfallen die Sätze der Klasse
+              autumn.Any(c=>c.Row.Fit("watermelon")==1)&&autumn.All(c=>c.Row.Fit("watermelon")!=2),"Ware verdrängt die Klasse");  // ↳ Ohne eigenen Satz gilt die Klasse
     }  // ↳ Ende von Weights
 
     // Die erste echte Anfrage der Mühle nach Radieschen bekommt einen passenden Anlass. Das Lesen ändert nichts am Spielstand,
