@@ -106,6 +106,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
         if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
         side=true;hitStart=hits.Count;deadStart=dead.Count;paneInk=inked.Count;paneFace=faces.Count;panePaper=paper.Count;  // ↳ Ab hier zählen Treffer, Sperrflächen, Beschriftungen, Flächen und Kästen zum Seitenfenster.
+        strayMarks=0;  // ↳ Ab hier zählen auch Umrisse, die das Fenster selbst auf den Boden zeichnet.
         PositionPanel(590);  // ↳ Die Standardhöhe hält den bisherigen Rand zur Werkzeugleiste frei.
         if(folded){  // ↳ Führt den Zweig aus, wenn folded
             Card(Right,116,388,67,Pine);  // ↳ Ruft Card auf

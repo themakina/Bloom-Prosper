@@ -73,6 +73,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // unten eine leere Fläche, wie früher beim Sitzplatz ohne Vorschlag. Die Höhe folgt dann dem Inhalt (BP-105.05).
         if(InPanel&&!folded&&paneFloor>=0&&panelRect.End.Y-paneFloor>FloorGap*panelScale)  // ↳ Gemessen in diesem Bild.
             faceIssues.Add($"Leerer Fensterboden · {view} · {(panelRect.End.Y-paneFloor)/panelScale:0} Punkte");  // ↳ Nennt Ansicht und Höhe der leeren Fläche.
+        // Regel „Weltmarke im Fenster“: Ein Seitenfenster zeichnet keine Umrisse auf den Boden. Unter dem Fenstertransform verrutschen sie
+        // im vergrößerten oder links angedockten Fenster und liegen über der Fensterkarte. Das Fenster meldet sie mit PanelForm an (BP-105.05).
+        if(InPanel&&!folded&&strayMarks>0)faceIssues.Add($"Weltmarke im Fenster · {view} · {strayMarks}");  // ↳ Nennt Ansicht und Zahl der Umrisse.
         // Im offenen Fenster ragt keine Beschriftung in eine Schaltfläche und keine Zeile in eine andere. Beides entsteht, wenn ein
         // Absatz mehr Zeilen braucht als vorgesehen. Hofansicht, Weltmenü und Zeigerschicht bleiben außen vor: Namen über Figuren
         // und Hinweise am Zeiger liegen dort bewusst über anderen Flächen. Im Seitenfenster zählen nur Zeilen und Flächen ab seinem

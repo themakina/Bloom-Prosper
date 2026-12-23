@@ -409,15 +409,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Die Mischkultur ist ein Seitenfenster: Kopf- und Werkzeugleiste bleiben, Lage und Größe folgen den Einstellungen, und die
         // Vorschau der Teilung deckt auch im vergrößerten oder links angedockten Fenster genau das Beet. Bisher fehlten die Leisten,
         // das Fenster stand fest rechts in Grundgröße.
-        int deskSize=Desk.Size,deskDock=Desk.Dock;  // ↳ Bedienvorgaben vor der Probe.
+        int deskSize=Desk.Size,deskDock=Desk.Dock;var seenIssues=Ui.FaceIssues.ToHashSet();  // ↳ Bedienvorgaben und Befunde der Regeln vor der Probe.
         try{  // ↳ Stellt die Vorgaben auch nach einem Fehlschlag wieder her.
             foreach(var (size,dock) in new[]{(100,1),(113,1),(100,-1)}){  // ↳ Grundgröße rechts, vergrößert rechts, links angedockt.
                 Desk.Size=size;Desk.Dock=dock;Ui.DrawnForms=[];yield return 0;yield return 0;  // ↳ Zwei Bilder in der neuen Lage.
-                var forms=Ui.DrawnForms.ToArray();  // ↳ Umrisse beider Bilder, zuletzt die beiden Teile aus dem Fenster.
+                var forms=Ui.DrawnForms.ToArray();  // ↳ Umrisse beider Bilder, zuletzt die beiden Teile der Vorschau aus dem Weltdurchgang.
                 Rect2 bed=Box(circle.Form!.Rim.Select(v=>World.Eye.UnprojectPosition(World.OnGround(new(v.X,Architecture.FieldLift+.13f,v.Y))))),  // ↳ Rand des Hochbeets im Bild, in der Höhe der Vorschau.
-                    drawn=forms.Length>=2?Box(forms[^2].Concat(forms[^1])):default;  // ↳ Beide Teile zusammen, so wie sie im Bild liegen.
-                Must(Ui.InPanel&&Ui.HasAction("Ausruhen")&&bed.Position.DistanceTo(drawn.Position)<2&&bed.End.DistanceTo(drawn.End)<2,  // ↳ Seitenfenster mit Leisten, Vorschau genau auf dem Beet.
-                    $"Mischkultur als Seitenfenster · {size} % {(dock<0?"links":"rechts")} · Leisten {Ui.HasAction("Ausruhen")} · Vorschau {drawn} · Beet {bed}");  // ↳ Nennt Lage, Leisten und beide Rechtecke.
+                    drawn=forms.Length>=2?Box(forms[^2].Points.Concat(forms[^1].Points)):default;  // ↳ Beide Teile zusammen, so wie sie im Bild liegen.
+                Ui.AuditFaces();var fresh=Ui.FaceIssues.Where(i=>!seenIssues.Contains(i)||i.StartsWith("Weltmarke im Fenster",StringComparison.Ordinal)).ToArray();  // ↳ Neue Befunde und jede Weltmarke im Fenster, links angedockt auch Band und Navigation ohne Überlagerung.
+                Must(Ui.InPanel&&Ui.HasAction("Ausruhen")&&bed.Position.DistanceTo(drawn.Position)<2&&bed.End.DistanceTo(drawn.End)<2&&fresh.Length==0,  // ↳ Seitenfenster mit Leisten, Vorschau genau auf dem Beet, keine neue Regelmeldung.
+                    $"Mischkultur als Seitenfenster · {size} % {(dock<0?"links":"rechts")} · Leisten {Ui.HasAction("Ausruhen")} · Vorschau {drawn} · Beet {bed} · "+string.Join(" / ",fresh));  // ↳ Nennt Lage, Leisten, beide Rechtecke und Befunde.
             }  // ↳ Ende der drei Lagen.
         }finally{Desk.Size=deskSize;Desk.Dock=deskDock;Ui.DrawnForms=null;}  // ↳ Keine bleibende Änderung der Bedienvorgaben.
         Hit("Bereich teilen");yield return 0;  // ↳ Teilt das runde Beet in zwei Halbkreise.

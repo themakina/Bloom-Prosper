@@ -219,7 +219,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.NoteTime<=0&&V.Lesson is {} step)Strip(227,635,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),"Lernschritt",15);  // ↳ Ruft Strip auf, falls App.NoteTime<=0&&V.Lesson is {} step
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.Panel is "graphics" or…
-        if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;  // ↳ Beendet den Aufruf, falls App.NoteTime>0&&View…
+        // Neben einem links angedockten Seitenfenster rückt die Navigation hinter das Fenster (FarmHud). Das Band über dem Hof rückt
+        // dann mit und beginnt hinter ihr. Bisher lag es über der Navigation, etwa über „Hof“ (BP-105.05).
+        float dx=Math.Max(0,navArea.End.X+10-577);  // ↳ Verschiebung im Bild, 0 bei Fenster rechts, ohne Fenster oder mit schmaler Navigation.
+        if(dx>0){BeginBlock(new(dx,0));SideRibbon(h);EndBlock();}else SideRibbon(h);  // ↳ Treffer und Flächen des Bands liegen danach an der verschobenen Stelle.
+    }  // ↳ Ende von GuideRibbon
+    void SideRibbon(GuidanceOptions h){  // ↳ Band über dem Hof und neben Seitenfenstern, in den Koordinaten des Bands.
+        if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(ScreenRect(new Rect2(576,116,553,51))))return;  // ↳ Ohne Band, wenn das Seitenfenster die Stelle des Bands im Bild deckt.
         if(App.Panel=="context")return;  // ↳ Beendet den Aufruf, falls App.Panel=="context"
         // Morgengruß und Erfolgskarte stehen an derselben Stelle wie das Band.
         if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy||Celebrating)return;  // ↳ Beendet den Aufruf, falls App.WakeTime>0&&App.Panel==""&&App.Tool=…
@@ -262,7 +268,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(h.Pinned!="")Prefs(h with{Pinned=""});  // ↳ Sonst gilt die Bedingung h.Pinned!=""
             else Explain(key,3);  // ↳ Führt den Alternativzweig aus
         },false,true,true,19,"Hinweis bearbeiten");  // ↳ Ende von anonyme Funktion
-    }  // ↳ Ende von GuideRibbon
+    }  // ↳ Ende von SideRibbon
     bool AllowAdvice(string key){  // ↳ Definiert AllowAdvice mit Rückgabetyp bool
         var shelf=V.HelpState.Library;  // ↳ Initialisiert shelf mit V.HelpState.Library
         return shelf==null||!shelf.Understood.Contains(key)&&!shelf.Silent.Contains(key switch{  // ↳ Liefert shelf==null||!shelf.Understood.Contains…

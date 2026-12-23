@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly Vector3[] corners=new Vector3[4];  // ↳ Initialisiert corners mit new Vector3[4]
     readonly Vector2[] screenCorners=new Vector2[4];  // ↳ Initialisiert screenCorners mit new Vector2[4]
     void Boundary(float x,float z,float w,float d,Color c,float opacity=.14f,float stroke=2,float height=.13f,int edges=15){  // ↳ Definiert die Aktion Boundary
+        if(side)strayMarks++;  // ↳ Rechteck auf dem Boden aus einem Seitenfenster: Die Regel „Weltmarke im Fenster“ meldet es.
         var cam=View.Eye;  // ↳ Initialisiert cam mit View.Eye
         var source=corners;var p=screenCorners;  // ↳ Initialisiert source mit corners
         source[0]=new(x,height,z);source[1]=new(x+w,height,z);source[2]=new(x+w,height,z+d);source[3]=new(x,height,z+d);  // ↳ Setzt source[0] auf eine neue Instanz mit (x,height,z)
