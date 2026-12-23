@@ -29,11 +29,15 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfpr
     // Ort und Haushalt in einer Zeile, etwa „Dorfplatz   ·   Wunsch von Leon“.
     string ProjectWhere(VillageProjectState p)=>$"{p.Spec.Spot}   ·   Wunsch von {V.ProjectText(p.Spec,"{wer}")}";  // ↳ Name des Haushalts von heute.
 
+    // Abstand der Zeilen mit Gaben. Zwischen den Schaltflächen zweier Zeilen bleiben 12 Punkte, so passt das Zustandszeichen
+    // einer schmalen Gabe wie „1 Stück“ als Marke auf ihre Oberkante, ohne die Zeile darüber zu berühren (BP-105.02).
+    const int ProjectRowStep=44;  // ↳ Für ProjectWindow und ProjectNowPage.
+
     void ProjectWindow(){  // ↳ Zeichnet das Seitenfenster.
         var now=V.ProjectNow;var done=V.ProjectsDone;  // ↳ Laufendes Vorhaben und eingeweihte.
-        int rows=now==null||projectDone?0:Math.Max(0,now.Spec.Baskets.Count-3);  // ↳ Mehr als drei Körbe verlängern das Fenster je Zeile.
-        Side($"Dorfleben   /   {EventDay(F.Day)}","Dorfprojekt",610+rows*40);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
-        int foot=676+rows*40;  // ↳ Höhe der Verweise unten.
+        int rows=now==null||projectDone?0:Math.Max(0,now.Spec.Baskets.Count-3);  // ↳ Mehr als drei Körbe verlängern das Fenster je Zeile um ProjectRowStep.
+        Side($"Dorfleben   /   {EventDay(F.Day)}","Dorfprojekt",610+rows*ProjectRowStep);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
+        int foot=676+rows*ProjectRowStep;  // ↳ Höhe der Verweise unten.
         if(!V.VillageLife){  // ↳ Ältere Ortsanlage ohne Dorfplatz.
             Hint(V.ProjectBlock()+" Beginne dafür einen neuen Hof.",Left,244,Span,Ink,17,23);  // ↳ Erklärt die Grenze mit dem Satz des Kerns.
             LinkButton(Left,foot,Span,34,"Zum Dorfkalender",()=>App.Open("events"),size:15,control:"Zum Dorfkalender");  // ↳ Rückweg zum Dorfkalender.
@@ -77,7 +81,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um das Fenster „Dorfpr
             amount=>V.ProjectMoneyBlock(amount),amount=>App.Act(V.GiveProjectMoney(amount),true),  // ↳ Prüfung und Buchung des Kerns.
             amount=>amount==money?$"Gibt die fehlenden {Euro.Show(money)} aus der Hofkasse.":$"Gibt {Euro.Show(amount)} aus der Hofkasse. Teilgaben zählen.");  // ↳ Was der Klick bucht.
         foreach(var b in spec.Baskets){  // ↳ Je Schauklasse eine Zeile.
-            y+=40;int left=now.Left(b.Class),free=projectFree.GetValueOrDefault(b.Class),rest=Math.Min(left,free);  // ↳ Zeile, Rest und freie Ware.
+            y+=ProjectRowStep;int left=now.Left(b.Class),free=projectFree.GetValueOrDefault(b.Class),rest=Math.Min(left,free);  // ↳ Zeile, Rest und freie Ware.
             string name=ShowBook.Class(b.Class)!.Name;  // ↳ Name der Schauklasse.
             ProjectRow(y,name,now.Phase switch{"sammelt" when left>0=>$"noch {left} von {b.Count}   ·   {free} frei","wartet"=>$"{b.Count} Stück   ·   {free} frei",_=>$"{b.Count} Stück beisammen"},  // ↳ Rest und freier Bestand im Hoflager.
                 now,left>1?("1 Stück",1m):null,left>0?(rest>0&&rest<left?$"{rest} Stück":"Rest",(decimal)(rest>0?rest:left)):null,  // ↳ Ein Stück oder was fehlt, bei knapper Ware so viel wie frei ist.
