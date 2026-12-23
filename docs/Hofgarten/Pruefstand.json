@@ -3075,20 +3075,28 @@
           "results": "7e45311f24d5215458ef675d0965ab50670632cb372ffc54462ed8830751543f"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "83ebcd10ec0c99932d2f2440bb3cc07b60847fd7447a709c7d9d18cafb9d4f69",
+      "results": "bd470d66575d1d70d39f048e468902538d478438f01c1605443937af3d83a147",
+      "supplement": [
+        "Mitmachen-Linux.txt",
+        "Mitmachen-Sammlung33-Linux.txt"
+      ],
+      "parallel": {
+        "Mitmachen-Linux.txt": {
+          "platform": "Linux",
+          "code": "3d80c2593a709f0587172508c0acf75f08322bbaccd8555ff726ca9bf758b733",
+          "results": "2021ea60dd29d240edc9c4e929b9f3b10fd3b14d7f4bed5bd944680ab4683a73"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "83ebcd10ec0c99932d2f2440bb3cc07b60847fd7447a709c7d9d18cafb9d4f69",
-  "results": "bd470d66575d1d70d39f048e468902538d478438f01c1605443937af3d83a147",
+  "code": "f965edda51526e1397985e885e9345c0e17ba7a05e8b78500dcafb9ec0352ca9",
+  "results": "c8e1e3fbee6ec6e1fca62b76a4e9441cef4ec44815184c77dd5f4aaf5b92dbe1",
   "supplement": [
-    "Mitmachen-Linux.txt",
-    "Mitmachen-Sammlung33-Linux.txt"
-  ],
-  "parallel": {
-    "Mitmachen-Linux.txt": {
-      "platform": "Linux",
-      "code": "3d80c2593a709f0587172508c0acf75f08322bbaccd8555ff726ca9bf758b733",
-      "results": "2021ea60dd29d240edc9c4e929b9f3b10fd3b14d7f4bed5bd944680ab4683a73"
-    }
-  }
+    "Kundenstimmen-Linux.txt"
+  ]
 }
