@@ -1521,3 +1521,7 @@ wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DO
 wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
 echokern|TalCore/DeliveryEchoes.cs|TalTests/EchoTests.cs|Echokern|OK ECHO DER LIEFERUNGEN ·|Run
 echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN IM TALBOTEN ·|EchoChecks
+dorfkalender|TalCore/CalendarTexts.cs|TalTests/CalendarTests.cs|Dorfkalenderkern|OK DORFKALENDER ·|Run
+dorfkalenderspiel|Tal/Journey.cs||Verweis|dorffest31|
+schaumitbewerber|TalCore/ShowEntrants.cs|TalTests/EntrantTests.cs|Mitbewerberkern|OK MITBEWERBER ·|Run
+schaumitbewerberspiel|Tal/ChronicleWindow.cs|Tal/EntrantChecks.cs|Mitbewerberspiel|OK MITBEWERBER 3D ·|EntrantChecks
