@@ -112,6 +112,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining,"Hilfe nach der Nachtvorschau geschlossen");  // ↳ Zurück zum Hof.
         V.F.Money=100;foreach(var f in Page())yield return f;Hit("Kassenstand");yield return 0;  // ↳ Kassenstand mit Lohn und Steuern.
         Must(Ui.CashEstimate==$"Fehlbetrag geschätzt   {Euro.Show(214.64m-100+wage+V.ForecastNight().Cost)}","Kassenkopf mit Lohn · "+Ui.CashEstimate);  // ↳ Der Lohn geht vor den Steuern ab.
+        string[] night=["Löhne","Kühlung","Versicherung","Fällige Rate","Steuern","Fehlbetrag"];  // ↳ Lohn zuerst, wie am Abend, Restzeile zuletzt.
+        Must(Ui.NightRows.Select(r=>r.Name).SequenceEqual(night)&&Ui.NightRows[0].Value==wage&&Ui.NightRows[4].Value==214.64m,"Kassenstand nennt den Lohn zuerst · "+string.Join(", ",Ui.NightRows));  // ↳ Name und Betrag der Zeile.
         Fits("Kassenstand mit Lohn und Steuern");  // ↳ Fünf Zeilen ohne Überlagerung.
         Open("");yield return 0;  // ↳ Zurück zum Hof.
         // Vor der Nacht nennt das Ruhefenster die Steuern des Abends, wenn die Kasse nicht reicht, und führt zur Seite Steuern.

@@ -12,6 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     CreditPlan? contract;  // ↳ Legt contract vom Typ CreditPlan? an
     SalvageOffer? chosenOffer;  // ↳ Legt chosenOffer vom Typ SalvageOffer? an
     internal string CashEstimate {get;private set;}="";  // ↳ Die Spielprobe liest die tatsächlich angezeigte Schätzung.
+    internal readonly List<(string Name,decimal Value)> NightRows=[];  // ↳ Posten der Schätzung „Heute Nacht“ im letzten Bild, die Spielprobe liest sie. Behält ihre Größe von Bild zu Bild.
     decimal cooling;  // ↳ Legt cooling vom Typ decimal an
     readonly string[] riskNames=["Aus","Sanft","Normal","Streng"];  // ↳ Initialisiert riskNames mit ["Aus","Sanft","Normal","Streng"]
 
@@ -81,6 +82,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(546,257,450,335,Pine,18);  // ↳ Fasst die bereits gebuchten Finanzwerte zusammen.
         Box(1016,257,450,335,Pine,18);  // ↳ Trennt die Schätzung vom tatsächlichen Stand.
         void Row(int x,int y,string name,decimal value){  // ↳ Richtet die Geldbeträge beider Spalten rechtsbündig aus.
+            if(x==1041)NightRows.Add((name,value));  // ↳ Merkt die Posten der rechten Spalte in ihrer Reihenfolge.
             T(name,x,y,185,17,Sub);  // ↳ Benennt den Posten.
             T(Euro.Show(value),x+188,y,212,18,Milk,false,false,true);  // ↳ Zeigt auch große Kassenwerte mit Centbetrag.
         }  // ↳ Ende von Row
@@ -90,6 +92,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(571,475,"Getilgt",bank.Repaid);  // ↳ Zeigt die bisherigen Tilgungen.
         Row(571,544,"Freier Fonds",bank.Funds);  // ↳ Nennt die verfügbaren Mittel des Fonds.
         T("HEUTE NACHT   ·   SCHÄTZUNG",1041,302,400,17,Ochre);  // ↳ Kennzeichnet die Beträge als Vorausschau.
+        NightRows.Clear();  // ↳ Jedes Bild zählt die Posten neu.
         decimal wages=V.EveningCosts(cooling).Wages;  // ↳ Offene Löhne von heute wie im Kopf, die Signatur bleibt.
         bool taxed=V.Taxes!=null,paid=wages>0;int rows=3+(taxed?1:0)+(paid?1:0);  // ↳ Steuerbuch und offene Löhne bringen je eine Zeile.
         int step=rows switch{3=>55,4=>46,_=>39},top=rows switch{3=>365,4=>354,_=>346};  // ↳ Drei und vier Zeilen wie bisher, fünf rücken enger bis vor die Restkasse.
