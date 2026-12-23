@@ -3109,12 +3109,20 @@
           "results": "cf09518399e5d44fb8af44a66cf92f0538c909e343e0eeeef154ca2189af72c9"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe",
+      "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5",
+      "supplement": [
+        "Tagessaetze-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9fac669ab9c516aeac72c3223e3c5334b9ddec09241027cddd6734bc14952afe",
-  "results": "234817ddd838dd953461a5bac05b87c12747fde3fc121273c7fe2b501c9d6ad5",
+  "code": "8cad2b76cfcbdf90b764f98841727c415cfa12101d8c1942ff2c4156b467de8a",
+  "results": "1162b56b3760d76b53ce174755bdd6b937cd83dfff70d9483d0de10f27a76966",
   "supplement": [
-    "Tagessaetze-Linux.txt"
+    "Plaudersaetze-Linux.txt"
   ]
 }
