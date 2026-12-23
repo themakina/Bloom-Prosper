@@ -97,7 +97,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Zoom(new Vector2(700,400),.84f);Ui.LessonTick();yield return 0;  // ↳ Ruft World.Zoom auf
         Must(V.HelpState.Steps["orientation"]==1,"Kameraabstand");  // ↳ Prüft „Kameraabstand“
         World.Yaw+=.15f;Ui.LessonTick();yield return 0;Must(V.Lesson==null,"Drehung");  // ↳ Ergänzt World.Yaw um .15f
-        GD.Print("OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung");  // ↳ Gibt "OK EINSTIEG 3D · freiwilliger… aus
+        // „Wiederholen“ und „Von vorn üben“ messen den Abstand neu. Bisher schloss nach „Von vorn üben“ der Abstand vom ersten
+        // Versuch den Zoomschritt sofort ab (BP-136.04).
+        var mid=new Vector2(700,400);  // ↳ Zoomanker wie oben.
+        Hit("Hilfe");yield return 0;Hit("Lernwege");yield return 0;  // ↳ Wieder die Liste der Lernwege.
+        for(int i=0;i<4&&!Ui.HasAction("Lernweg orientation");i++){Hit("Kurse weiter");yield return 0;}  // ↳ Blättern bis zum Kamerakurs.
+        Hit("Lernweg orientation");yield return 0;Ui.LessonTick();yield return 0;Ui.LessonTick();  // ↳ „Wiederholen“ des abgeschlossenen Kurses.
+        Must(V.HelpState.Steps["orientation"]==0,"Wiederholen verlangt den Zoom erneut");  // ↳ Kein Schritt ohne eigenen Zoom.
+        World.Zoom(mid,.84f);Ui.LessonTick();yield return 0;Must(V.HelpState.Steps["orientation"]==1,"Zoom nach dem Wiederholen");  // ↳ Der eigene Zoom zählt.
+        Hit("Hilfe");yield return 0;Hit("Lernwege");yield return 0;Hit("Von vorn üben");yield return 0;KeyPress(Key.Escape);yield return 0;  // ↳ „Von vorn üben“ mitten im Kurs, dann die Hilfe schließen.
+        Ui.LessonTick();yield return 0;Ui.LessonTick();  // ↳ Zwei Prüfungen wie in zwei Bildern.
+        Must(V.HelpState.Steps["orientation"]==0,"Von vorn üben verlangt den Zoom erneut");  // ↳ Bisher sprang der Kurs sofort zum Drehschritt.
+        // Aus der Ego-Ansicht: Der Zoomschritt nennt die Hofansicht, ein Zoomversuch dort nennt den Weg zurück (BP-100.03).
+        World.EnterEgo();World.EgoNote="";Ui.LessonTick();yield return 0;  // ↳ Die Hofperson schaut aus eigenen Augen.
+        Must(V.Lesson?.Task.Contains("in der Hofansicht")==true,"Zoomschritt nennt die Hofansicht");  // ↳ Der Lernschritt sagt, wo sich der Abstand ändert.
+        World.Zoom(mid,.84f);Ui.LessonTick();yield return 0;  // ↳ Zoomversuch in der Ego-Ansicht.
+        Must(V.HelpState.Steps["orientation"]==0&&World.EgoNote==WorldView.ZoomNote,"In der Ego-Ansicht kein Zoomschritt, aber der Weg zur Hofansicht");  // ↳ Hinweis statt Stillstand.
+        World.LeaveEgo();World.EgoNote="";Ui.LessonTick();yield return 0;World.Zoom(mid,.84f);Ui.LessonTick();yield return 0;  // ↳ Zurück zur Hofansicht, dort wirkt der Zoom.
+        Must(V.HelpState.Steps["orientation"]==1,"In der Hofansicht schließt der Zoom den Schritt ab");  // ↳ Weiter mit dem Drehschritt.
+        V.StudyCourse("");Ui.LessonTick();  // ↳ Lernweg beenden, die weiteren Proben laufen ohne Kurs.
+        GD.Print("OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung, Wiederholen und Von vorn üben verlangen den Zoom erneut, aus der Ego-Ansicht führt der Zoomschritt zur Hofansicht");  // ↳ Belegzeile der Kursprobe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von GuidanceChecks
 }  // ↳ Ende von Main
