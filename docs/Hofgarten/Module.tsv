@@ -335,7 +335,7 @@ native/Tal/SoundChecks.cs	Clienttest	BP-104	8	–
 native/Tal/SoundWindow.cs	Client	BP-104	3	–
 native/Tal/SpecimenPage.cs	Client	BP-106	3	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
-native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	5	–
+native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	6	–
 native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	39	–
 native/Tal/StandBids.cs	Client	BP-065 BP-067 BP-066 BP-038 BP-115 BP-134	32	–
 native/Tal/StartChecks.cs	Clienttest	BP-136 BP-137 BP-094 BP-006 BP-103	33	–
@@ -557,6 +557,7 @@ native/TalCore/NeighbourBid.cs	Kern	BP-085 BP-065	36	–
 native/TalCore/NeighbourFarms.cs	Kern	BP-080 BP-086 BP-065 BP-066	44	–
 native/TalCore/NeighbourRivals.cs	Kern	BP-086 BP-066 BP-065	18	–
 native/TalCore/Neighbourhood.cs	Kern	BP-058 BP-080	23	–
+native/TalCore/Newcomers.cs	Kern	BP-025 BP-024 BP-057 BP-064	13	–
 native/TalCore/Nursery.cs	Kern	BP-018 BP-065	13	–
 native/TalCore/Opportunities.cs	Kern	BP-137	21	–
 native/TalCore/Orchard.cs	Kern	BP-034	29	–
@@ -648,7 +649,7 @@ native/TalCore/WildBees.cs	Kern	BP-046	15	–
 native/TalCore/WildGrove.cs	Kern	BP-032 BP-034 BP-046	4	–
 native/TalCore/Wildflowers.cs	Kern	BP-035 BP-046	7	–
 native/TalCore/Windfall.cs	Kern	BP-034 BP-023 BP-063 BP-070 BP-115	13	–
-native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	67	–
+native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	77	–
 native/TalCore/Workshop.cs	Kern	BP-070 BP-115 BP-131	17	–
 native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021 BP-014	38	–
 native/TalCore/WorldMarket.cs	Kern	BP-066 BP-080	20	–
@@ -799,7 +800,7 @@ native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
 native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
 native/TalTests/WindfallTests.cs	Kerntest	BP-034 BP-023 BP-063 BP-070 BP-115	14	–
 native/TalTests/WinterVegTests.cs	Kerntest	BP-035 BP-036 BP-032 BP-070 BP-103	16	–
-native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039 BP-030 BP-021	88	–
+native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039 BP-030 BP-021	94	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070 BP-065 BP-068 BP-071 BP-072 BP-115	15	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	18	–
 native/TalTests/WorldBalance.cs	Kerntest	BP-066	6	–

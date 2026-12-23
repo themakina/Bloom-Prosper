@@ -440,11 +440,13 @@ Transportstrecke.
 Personal und Aufgaben
 ---------------------
 
-Mit X vergleichst du sechs Bewerbungen. Bis zu drei Personen können auf
-Abruf oder mit festem Vertrag arbeiten. Plane unter „Team“ die Schicht,
-wähle die Zuständigkeiten und prüfe den Lohn. Unter „Aufgaben“ kannst du
-einzelne Arbeiten zuteilen. „Vorrang“ legt fest, was zuerst ansteht. Die
-Verkaufshilfe buchst du separat.
+Mit X vergleichst du die Bewerbungen. Zu Beginn sind es sechs, in den
+ersten fünf Jahren kommen 20 weitere Leute ins Tal, manche nur für eine
+Jahreszeit. Die Hofpost meldet jede neue Bewerbung. Bis zu drei Personen
+können auf Abruf oder mit festem Vertrag arbeiten. Plane unter „Team“ die
+Schicht, wähle die Zuständigkeiten und prüfe den Lohn. Unter „Aufgaben“
+kannst du einzelne Arbeiten zuteilen. „Vorrang“ legt fest, was zuerst
+ansteht. Die Verkaufshilfe buchst du separat.
 
 Beispiel mit zwei reifen Beeten und einem freien Lagerplatz. Füllt die erste
 Ernte den letzten Platz, bringt die Aushilfe die Ladung zum Haus. Die zweite

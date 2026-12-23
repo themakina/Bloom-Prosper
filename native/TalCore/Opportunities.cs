@@ -300,7 +300,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
     static Opportunity Employees(Valley v){  // ↳ Definiert Employees mit Rückgabetyp Opportunity
         int n=v.Crew.Count();  // ↳ Initialisiert n mit v.Crew.Count()
         return new("crew",business,"Personal einstellen","Angestellte für Pflege und Ernte",  // ↳ Liefert eine neue Instanz mit ("crew",business,"Personal einstellen"…
-            n==0?$"{Applicant.All.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":  // ↳ Übergibt n==0?$"{Applicant.All.Count} Bewerbungen…
+            n==0?$"{v.Applicants.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":  // ↳ Ohne Beschäftigte zählt jede Person, die gerade im Tal ist (BP-025.18).
             $"{n} von {Valley.CrewLimit} Stellen besetzt. Heute {Euro.Show(v.WagesToday)} Lohn gebucht. {v.OpenStaffTasks().Count(t=>t.Holder=="")} Hofarbeiten sind offen.",  // ↳ Vervollständigt den Rückgabewert von Employees
             "","Personal öffnen",Destination.Staff);  // ↳ Übergibt ""
     }  // ↳ Ende von Employees

@@ -62,6 +62,49 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(covered.Length==0,"Arbeitsplan mit Liefervertrag über der Werkzeugleiste · "+string.Join(" / ",covered));  // ↳ Ohne Zusammenrücken überdeckt der Verweis die Leiste.
         GD.Print("OK ABHOLARBEIT 3D · Arbeitsliste, Arbeitsplan, Personal und Fristen · sieben Stück nach Heimkehr, keine doppelte Zuteilung, Rückweg bei 120 % · Arbeitsliste und Arbeitsplan mit Liefervertrag bei 1280 × 720 und 113 % über der Werkzeugleiste");  // ↳ Eigener Nachweis der vier Aufrufe.
     }  // ↳ Ende der Bedienprobe.
+    // BP-025.18 · Neue Bewerbungen über die Jahre im Fenster Personal. Drei Jahreszeiten mit echtem Tageswechsel: Herbst im
+    // ersten Jahr mit Jakob, Sommer im dritten Jahr mit Saisonkräften, Winter im fünften Jahr mit allen Ganzjährigen. Jede
+    // Bewerbung wird in normaler und großer Schrift geöffnet, so sieht die Regelprüfung Lebenslauf und Aufenthalt jeder Person.
+    IEnumerable<int> NewcomerChecks(){  // ↳ Bedienweg über Liste, Seiten und Einstellen.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;V.F.Money=500;  // ↳ Neuer Hof mit Geld für eine Aushilfe.
+        var issues=Ui.FaceIssues.ToHashSet();int text=Desk.Text,controls=0,pages=0;var shown=new HashSet<string>();var counts=new List<int>();  // ↳ Bisherige Befunde, Schrift und Zähler.
+        var long3=Applicant.All.Where(a=>Ui.Rows(a.Story,440,16).Count>3).Select(a=>a.Key).ToArray();  // ↳ Paragraph zeigt höchstens drei Zeilen und hängt sonst „…“ an.
+        Must(long3.Length==0,"Lebenslauf in höchstens drei Zeilen · "+string.Join(" ",long3));  // ↳ Kein Lebenslauf endet abgeschnitten.
+        foreach(int season in new[]{2,9,19}){  // ↳ Herbst Jahr 1, Sommer Jahr 3, Winter Jahr 5.
+            V.F.Calendar=season*V.F.Options.Length-1;V.F.Day=V.F.Calendar+1;  // ↳ Letzter Abend der Jahreszeit davor.
+            Must(Act(V.Finish()),"Tageswechsel in "+Valley.StorySeason(season));yield return 0;  // ↳ Der echte Tageswechsel meldet die Ankunft.
+            var list=V.Applicants.ToArray();counts.Add(list.Length);  // ↳ Neueste Ankunft zuerst.
+            var newest=list[0];  // ↳ Steht oben auf der ersten Seite.
+            Must(newest.Key==(season switch{2=>"jakob",9=>"svenja",_=>"bente"})&&V.Notices.Any(n=>n.Day==V.F.Day&&n.Path=="crew"&&n.Text.Contains(newest.Name+(season==9?" ist wieder im Tal ":", "))),  // ↳ Hofpost und Liste nennen dieselbe Person.
+                "Neueste Bewerbung in "+Valley.StorySeason(season)+" · "+string.Join(" ",list.Select(a=>a.Key)));  // ↳ Nennt die Liste bei Abweichung.
+            foreach(int size in new[]{text,120}){  // ↳ Normale und große Schrift.
+                Desk.Text=size;Ui.OpenStaff(2);yield return 0;  // ↳ Bewerbungen auf der ersten Seite.
+                for(int page=0;page*6<list.Length;page++){  // ↳ Jede Seite der Liste.
+                    if(page>0){Hit("Personal weiter");yield return 0;}  // ↳ Über den regulären Seitenknopf.
+                    Must(list.Select((a,i)=>(a,i)).All(x=>Ui.HasAction("Bewerbung "+x.a.Key)==(x.i/6==page)),$"Seite {page+1} in {Valley.StorySeason(season)}");  // ↳ Genau die Personen dieser Seite.
+                    foreach(var a in list.Skip(page*6).Take(6)){  // ↳ Jede Bewerbung der Seite öffnen.
+                        Hit("Bewerbung "+a.Key);yield return 0;  // ↳ Wählt die Person.
+                        Must(Ui.StaffView.Applicant==a.Key,"Bewerbung "+a.Key);controls+=Ui.AuditPremium();shown.Add(a.Key);  // ↳ Detail mit Lebenslauf und Aufenthalt.
+                    }  // ↳ Ende der Seite.
+                    pages++;  // ↳ Zählt die geprüften Seiten.
+                }  // ↳ Ende der Seiten.
+                for(int back=1;back*6<list.Length;back++){Hit("Personal zurück");yield return 0;}  // ↳ Zurück zur ersten Seite, das Fenster merkt sich die Seite.
+                Open("");yield return 0;  // ↳ Schließt das Fenster.
+            }  // ↳ Ende der Schriftgrößen.
+            Desk.Text=text;  // ↳ Zurück zur Schrift vor der Probe.
+            if(season==9){  // ↳ Clara bleibt nur diesen Sommer im Tal.
+                Ui.OpenStaff(2);yield return 0;Hit("Bewerbung clara");yield return 0;  // ↳ Über die Liste.
+                Hit("Einstellen "+Valley.ContractName(Contract.Aushilfe));yield return 0;  // ↳ Regulärer Knopf zum Einstellen.
+                Must(V.Employee("clara")!=null&&V.StayText(Applicant.Find("clara")!).StartsWith("Arbeitet seit Tag "),"Clara eingestellt");Open("");yield return 0;  // ↳ Eingestellt ohne Vorkasse.
+            }  // ↳ Ende des Sommers.
+        }  // ↳ Ende der Jahreszeiten.
+        Must(V.Employee("clara")!=null&&V.Applicants.Any(a=>a.Key=="clara")&&V.HireBlock("svenja")=="Svenja Petersen hat das Tal verlassen.","Clara bleibt eingestellt, Svenja ist fort");  // ↳ Beschäftigte bleiben, andere ziehen weiter.
+        Must(shown.SetEquals(Applicant.All.Select(a=>a.Key)),"Alle Bewerbungen geöffnet · fehlt "+string.Join(" ",Applicant.All.Select(a=>a.Key).Except(shown)));  // ↳ Alle 26 Personen in mindestens einer Jahreszeit.
+        var found=Ui.FaceIssues.Except(issues).ToArray();  // ↳ Neue Befunde dieser Probe.
+        Must(found.Length==0,"Regelbefunde bei den Bewerbungen · "+string.Join(" / ",found));  // ↳ Keine gekürzte Zeile, kein Text über Text.
+        GD.Print("OK NEUE BEWERBUNGEN 3D · Herbst Jahr 1, Sommer Jahr 3 und Winter Jahr 5 mit ",string.Join(", ",counts)," Bewerbungen · neueste zuerst, Hofpost nennt dieselbe Person · alle ",shown.Count,  // ↳ Eigener Nachweis.
+            " Lebensläufe in höchstens drei Zeilen und mit Aufenthalt · ",pages," Seiten in normaler und großer Schrift · Clara Vogt eingestellt, bleibt nach dem Sommer · ",controls," Bedienflächen ohne Überlagerung");  // ↳ Zahlen aus dem Lauf.
+    }  // ↳ Ende von NewcomerChecks
     IEnumerable<int> StaffChecks(){  // ↳ Definiert StaffChecks mit Rückgabetyp IEnumerable<int>
         phase="Personal";  // ↳ Setzt phase auf "Personal"
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"personal"));  // ↳ Initialisiert primary mit Store
@@ -77,7 +120,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
         // Every way into the window. A farm without staff starts at the applications.
         Hit("Mehr");yield return 0;Hit("Personal");yield return 0;  // ↳ Löst „Mehr“ im Test aus
-        Must(Panel=="staff"&&Frozen&&Ui.StaffView is {Tab:2,Applicant:"tomke"}&&Applicant.All.All(a=>Ui.HasAction("Bewerbung "+a.Key)),"Mehr › Personal zeigt sechs Bewerbungen");  // ↳ Prüft „Mehr › Personal zeigt sechs Bewerbungen“
+        Must(Panel=="staff"&&Frozen&&Ui.StaffView is {Tab:2,Applicant:"tomke"}&&V.Applicants.Count==6&&V.Applicants.All(a=>Ui.HasAction("Bewerbung "+a.Key)),"Mehr › Personal zeigt sechs Bewerbungen");  // ↳ Zu Spielbeginn die sechs Personen im Tal (BP-025.18).
         int controls=Ui.AuditPremium();Shot("personal-bewerbungen");  // ↳ Initialisiert controls mit Ui.AuditPremium()
         Hit("Bewerbung selma");yield return 0;  // ↳ Löst „Bewerbung selma“ im Test aus
         Must(Ui.StaffView.Applicant=="selma","Bewerbung mit Tierpflege");Ui.AuditPremium();Shot("personal-tierpflege");  // ↳ Prüft „Bewerbung mit Tierpflege“
@@ -595,6 +638,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         foreach(int frame in PickupWorkChecks())yield return frame;  // ↳ Der Abholplan bleibt auch ohne KI im Arbeitsplan erreichbar.
         foreach(int frame in CareDayChecks())yield return frame;  // ↳ Personal aus der mehrtägigen Pflegeansicht einrichten.
+        foreach(int frame in NewcomerChecks())yield return frame;  // ↳ Neue Bewerbungen über die Jahre (BP-025.18).
         Store=primary;Slot=slot;  // ↳ Setzt Store auf primary
     }  // ↳ Ende von StaffChecks
 }  // ↳ Ende von Main

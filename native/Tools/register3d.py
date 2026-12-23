@@ -2056,6 +2056,11 @@ EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichb
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Anlassspiel="Anlass der ersten Anfrage der Mühle unter der Anfrage im Dorfhandel und mit Betrieb am Verweis im Talboten, nach dem Laden gleich, "
                 "alle Anlässe in einer Zeile der Karte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+# BP-025.18: Neue Bewerbungen über die Jahre, Kern und Fenster Personal aus einem Lauf.
+LOG.update(Bewerbungskern="Bewerbungen-Linux", Bewerbungsspiel="Bewerbungen-Linux")  # ↳ Beide Proben stehen im Lauf Bewerbungen-Linux.
+PROBE_TYPES.update(Bewerbungskern="Kern", Bewerbungsspiel="Spiel")  # ↳ Trennt die Regeln der Ankunft von der Bedienung im Fenster.
+EVIDENCE.update(Bewerbungskern="Ankunft, Saison, Rückkehr und Wegzug in zehn Jahreszeiten, Hofpost je Ankunft einmal, Anlass im Urlaubswunsch, Laden und älterer Spielstand", Bewerbungsspiel="Fenster Personal in drei Jahreszeiten mit allen Seiten in normaler und großer Schrift, 26 Lebensläufe mit Aufenthalt und eine Einstellung")  # ↳ Beschreibt die belegten Fälle.
+
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

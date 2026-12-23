@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Neue Bewerbungen über die Jahre
+
+[Spielcode 170c1f2aabbb](https://github.com/themakina/Bloom-Prosper/commit/170c1f2aabbb0f53960d2ffc39a9832af21711335f74d67549b306aa8960b960) · [Prüfstand c5e1edd64304](https://github.com/themakina/Bloom-Prosper/commit/c5e1edd643041e61d267d9435e1213c20119b1b664ee131bdba99db2abbc8a3a) · [Vollständiger Prüflauf unter Linux](Tests31/Bewerbungen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bewerbungen-Linux.txt 'Neue Bewerbungen über die Jahre (BP-025.18): 20 weitere Personen mit Lebenslauf, Stärken, Vertragswunsch und Anlässen für Urlaubswünsche kommen bis zum fünften Jahr ins Tal, Saisonkräfte kehren wieder, Reisende ziehen weiter, Hofpost und Fenster Personal nennen den Aufenthalt, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-025.18 aus [PR 275](https://github.com/themakina/Bloom-Prosper/pull/275) auf dem Stand der [Sammellandung 21 mit Heu aus der Mahd, Bienenfutter, Steuern und F1 in der Ego-Ansicht](#sammellandung-21-mit-heu-aus-der-mahd-bienenfutter-steuern-und-f1-in-der-ego-ansicht). Er hat 1386 OK-Zeilen, 2 mehr als die Sammellandung 21 mit 1384. Neu sind `OK PERSONAL NEUE BEWERBUNGEN` und `OK NEUE BEWERBUNGEN 3D`. `OK PERSONAL Erste Schicht` vergleicht die Liste zu Spielbeginn jetzt mit den ersten sechs Zeilen der Bewerbungstabelle, `OK PERSONAL FENSTER` findet weiter sechs Bewerbungen. Die übrigen Proben bleiben grün.
+
+- **Ankunft und Wegzug.** `OK PERSONAL NEUE BEWERBUNGEN` spielt zehn Jahreszeiten mit echten Tageswechseln. Zu Spielbeginn liegen dieselben sechs Bewerbungen vor wie bisher. Am ersten Morgen einer Jahreszeit meldet die Hofpost jede neue und jede zurückkehrende Person genau einmal, in zehn Jahreszeiten 13 Meldungen. Die Liste zeigt die neueste Ankunft zuerst. Eine Saisonkraft fehlt außerhalb ihrer Jahreszeiten und nimmt dann kein Angebot an, ein Erntehelfer auf Wanderschaft zieht nach dem Herbst weiter. Wer eingestellt ist, bleibt über seine Jahreszeit hinaus auf dem Hof und in der Liste. Nach der Kündigung gilt wieder sein Aufenthalt.
+- **Anlass und Spielstand.** Der Urlaubswunsch einer Teilzeitkraft nennt genau einen Anlass aus ihrem Leben. Nach dem Laden stehen dieselben 15 Bewerbungen, keine Meldung kommt doppelt. Ein Hof, der zehn Jahreszeiten ohne Meldungen zum Hof gespielt wurde, zeigt nach dem Laden die 14 Personen, die gerade im Tal sind, und meldet frühere Ankünfte nicht nach. Der Aufenthalt folgt allein aus Jahreszeit und Jahr, der Spielstand braucht kein neues Feld.
+- **Bedienung.** `OK NEUE BEWERBUNGEN 3D` geht im Fenster Personal mit echten Tageswechseln in den Herbst von Jahr 1, den Sommer von Jahr 3 und den Winter von Jahr 5 mit 7, 15 und 22 Bewerbungen. Die neueste steht oben und ist dieselbe Person wie in der Hofpost. Jede Seite und jede Bewerbung öffnet in normaler und großer Schrift, alle 26 Lebensläufe passen in höchstens drei Zeilen und nennen den Aufenthalt, die Regelprüfung meldet nichts. Clara Vogt wird über den Knopf als Aushilfe eingestellt und bleibt nach dem Sommer, Svenja Petersen hat das Tal dann verlassen.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Geschichten der Dorfbewohner
 
 [Spielcode d123e9fdecc0](https://github.com/themakina/Bloom-Prosper/commit/d123e9fdecc08356c6331d23fe9460757092a9627c724cfcd2f2aa6a0a8a95fd) · [Prüfstand 720ccd227983](https://github.com/themakina/Bloom-Prosper/commit/720ccd227983b1ccfe003df0beb313bd733662b40daf4369d5c1ec2c90a407ad) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfgeschichten-Sammlung22-Linux.txt)

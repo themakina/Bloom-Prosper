@@ -508,6 +508,8 @@ personalmira31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK P
 personalmiraspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL MIRA ·|StaffChecks
 personalvertretung31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vertretung ·|StandIn
 personalvertretungspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VERTRETUNG ·|StaffChecks
+bewerbungen|TalCore/Newcomers.cs|TalTests/WorkforceTests.cs|Bewerbungskern|OK PERSONAL NEUE BEWERBUNGEN ·|Newcomers
+bewerbungen3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Bewerbungsspiel|OK NEUE BEWERBUNGEN 3D ·|NewcomerChecks
 arbeitsstufe31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vorrang ·|Ranks
 arbeitsstufespiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VORRANG ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
