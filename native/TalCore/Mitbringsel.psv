@@ -1,0 +1,54 @@
+# Was Läden der Nachbarorte dem Hof verkaufen (BP-012.08). Felder durch | getrennt, Kommentare mit #.
+# Laden|Ware|Vorrat|Preis|Satz
+#   Laden   Schlüssel eines Ladens aus Townships.Shops. Ein Laden zeigt in einem Ort höchstens drei seiner Zeilen,
+#           fest aus Startwert und Lage. Neue Zeilen eines Ladens nur hinten anfügen, die Wahl folgt ihrer Reihenfolge.
+#   Ware    Artikel des Fachmarkts mit einfachem Bestand am Hof: Saat einer Beetkultur (keine Handelssorte), Glas oder
+#           Flasche der Einkochküche, Kompost oder Futterweizen. Je Laden jede Ware einmal.
+#   Vorrat  Stück, die der Laden an einem Tag abgibt, 1 bis 48.
+#   Preis   Prozent des Fachmarktpreises ohne Angebot für dieselbe Menge, 75 bis 100.
+#   Satz    Was die Person im Laden dazu sagt, 12 bis 100 Zeichen, ohne Trenner und Platzhalter.
+muehle|wheat|24|85|Futterweizen vom eigenen Boden, gereinigt und für Hühner gerade recht.
+muehle|oilradish|8|90|Ölrettich für die Gründüngung, aus der Saat schlagen wir sonst selbst Öl.
+saegewerk|compost|8|80|Rindenkompost aus dem Holzhof, zwei Winter lang abgelagert.
+kraemer|pack.klein|24|90|Sturzgläser mit Deckel stehen bei mir immer im Regal.
+kraemer|pack.weit|12|90|Weithalsgläser für Gurken und Bohnen, sicher verpackt.
+kraemer|radish|4|95|Radieschensaat in Tüten, wie sie schon die Großmutter kaufte.
+kraemer|carrot|4|95|Möhrensaat aus dem Nachbartal, sie keimt zuverlässig.
+kraemer|pea|4|95|Erbsen zum Legen, die Kinder naschen sie später gern roh.
+kraemer|bean|4|95|Buschbohnen in der Tüte, für jedes Beet eine Handvoll.
+kraemer|spinach|4|95|Spinatsaat für Frühjahr und Herbst, gerade frisch eingetroffen.
+kraemer|onion|4|95|Steckzwiebeln aus dem Sack, abgezählt in kleinen Tüten.
+kraemer|phacelia|4|95|Phacelia für brache Beete, die Bienen danken es dir.
+kloster|basil|6|85|Basilikum aus dem Klostergarten, die Schwestern ziehen ihn selbst.
+kloster|chive|6|85|Schnittlauchsaat aus unserem Kräuterbeet hinter der Kapelle.
+kloster|parsley|6|85|Petersilie keimt langsam, aber unsere hält ein ganzes Jahr.
+kloster|mint|6|85|Minze für Tee und Salben, im Kreuzgang geerntet.
+kloster|lavender|6|85|Lavendelsaat vom Klosterhang, sie duftet schon in der Tüte.
+kloster|garlic|6|85|Knoblauchzehen zum Stecken, die Schwestern schwören auf ihre Kraft.
+apotheke|lavender|4|90|Lavendel beruhigt. Von der Saat gebe ich gern etwas ab.
+apotheke|mint|4|90|Pfefferminze für Tee, die Saat stammt aus dem Kurgarten.
+apotheke|chive|4|90|Schnittlauch ist gesund, ich habe Saat vom letzten Sommer.
+apotheke|fennel|4|90|Fenchelsaat für Tee gegen Bauchweh, frisch abgefüllt.
+markt|carrot|8|90|Möhrensaat vom Saatstand, die Bauern hier schwören darauf.
+markt|lettuce|8|90|Kopfsalat zum Säen, Satz für Satz den ganzen Sommer lang.
+markt|potato|8|90|Saatkartoffeln aus dem Bergland, gesund und vorgekeimt.
+markt|zucchini|8|90|Zucchinisaat, eine Pflanze reicht für eine ganze Familie.
+markt|cucumber|8|90|Gurkensaat für Freiland und Glashaus, vom Gärtner nebenan.
+markt|tomato|8|90|Tomatensaat von alten Sorten, am Stand selbst abgefüllt.
+markt|leek|8|90|Lauchsaat für den Winter, der steht im Beet bis in den März.
+markt|kohlrabi|8|90|Kohlrabi wächst schnell, nach acht Wochen liegt er auf dem Tisch.
+markt|compost|8|90|Kompost vom Gemeindehof, am Markttag säckeweise.
+blumenladen|zinnia|6|90|Zinnien blühen bis zum Frost, und die Saat ist frisch.
+blumenladen|cosmos|6|90|Schmuckkörbchen für den Bauerngarten, eine Tüte reicht weit.
+blumenladen|sunflower|6|90|Sonnenblumenkerne zum Säen, die großen gelben.
+blumenladen|rose|4|90|Rosen für den Bauerngarten, robust und voller Duft.
+blumenladen|lily|4|90|Lilienzwiebeln zum Setzen, im Sommer blühen sie weiß und groß.
+weinstube|pack.saft|24|85|Leere Flaschen vom Winzer, gespült und mit neuem Korken.
+weinstube|compost|6|85|Tresterkompost aus der Kelter, gut für jedes Beet.
+brauerei|pack.saft|24|85|Bügelflaschen aus dem Sudhaus, so viele du tragen kannst.
+brauerei|wheat|12|90|Weizen vom Malzboden, für Bier zu klein, für Hühner gut.
+markthalle|wheat|24|95|Futterweizen in Säcken, zum Preis der Großhändler.
+markthalle|compost|12|95|Kompost auf Paletten, wir beliefern auch die Gärtnereien.
+markthalle|pack.klein|24|95|Sturzgläser im Karton, wie die Küchen der Stadt sie nehmen.
+markthalle|pack.weit|24|95|Weithalsgläser im Dutzend, vom Glashändler am Bahnhof.
+markthalle|pack.saft|24|95|Saftflaschen aus der Abfüllerei, gereinigt und verpackt.

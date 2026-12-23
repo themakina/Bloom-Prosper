@@ -23,7 +23,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Gedächtnis d
         // 1 · Texte jedes Orts aus dreißig Gegenden.
         string[] moods=[..new[]{-50,-30,-12,-4,0,4,12,30,50}.Select(Valley.MoodWord).Distinct()];  // ↳ Alle Worte der Haltung.
         string widest=moods.MaxBy(w=>Ui.SkyWidth(w,15))!;  // ↳ Breitestes Wort für die Erklärung.
-        var kinds=MemoryCatalog.Kinds.Values.Where(k=>k.Circle==Valley.TownCircle).ToArray();  // ↳ Die acht Arten der Orte.
+        var kinds=MemoryCatalog.Kinds.Values.Where(k=>k.Circle==Valley.TownCircle).ToArray();  // ↳ Die neun Arten der Orte, seit BP-012.08 mit dem Einkauf.
         foreach(var w in moods)Fits(w,15,Hud.MoodRoom,"Stimmung in der Auswahl");  // ↳ Wort rechts in der Markttagszeile.
         int towns=0;  // ↳ Geprüfte Orte.
         for(uint seed=1;seed<=30;seed++)foreach(var t in Townships.All(seed).Values){  // ↳ Jeder Ort bis zur Reichweite.

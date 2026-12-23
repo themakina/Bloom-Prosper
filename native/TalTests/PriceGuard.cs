@@ -1484,6 +1484,51 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Console.WriteLine($"OK FUHRMANN IM PREISSCHUTZ · 1 Vorschau ohne Wirkung, eine Fuhre nach {town.Name} nach Laden gleich, auch bei der Rückkehr, Fuhrlohn {Euro.Show(quote.Fee)} genau einmal bei der Abfahrt, " +  // ↳ Meldet den Vorgang.
                 $"{apples} Äpfel und {carrots} Möhren bis {Valley.Clock(back)} Uhr gebunden, dann genau {Euro.Show(quote.Total)} wie zu Fuß, mehr Stück nie teurer je Stück, Talmarkt unberührt, keine zweite Lieferung am selben Tag");  // ↳ Grenzen.
     }  // ↳ Ende von Carter.
+    // Mitbringsel (BP-012.08): Ware aus den Läden der Orte erreicht das Lager nur gegen den Preis des Aufbruchtags und über
+    // denselben Eingang wie ein Fachmarkteinkauf, nie teurer als dort. Ansehen ändert nichts, derselbe Gang führt auf zwei
+    // geladenen Kopien zum selben Hof, bezahlt wird genau einmal bei der Rückkehr, der Bestandswert wächst um genau den Preis,
+    // im Fachmarkt gibt es dafür ohne dessen Beleg kein Geld zurück, und der Fuhrmann nimmt für die Rückfracht Lohn je Stück.
+    static void Fetched(Probe p)  // ↳ Vergleichshof mit erkundetem Weg ins nächste Dorf mit Mitbringseln ohne Gläser.
+    {  // ↳ Beginn von Fetched.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof an einem Montag.
+        var town = Townships.All(v.S.Seed).Values.Where(t => !t.Town && t.At.Ring <= 6 && t.Shops.Any(s => TownGoods.At(v.S.Seed, t, s).Any(g => Valley.RangeGoods[g.Key].Kind != SupplyKind.Küche)))  // ↳ Dörfer mit Saat, Kompost oder Futter.
+            .OrderBy(t => t.At.Ring).ThenBy(t => t.At.X).ThenBy(t => t.At.Z).First();  // ↳ Das nächste zuerst.
+        v.S.Barrow = true; TownTests.Explore(v, town.At); v = Load(Save(v));  // ↳ Mit Schubkarre für den ganzen Vorrat, Weg und Dorf erkundet, gültiger Spielstand.
+        var row = v.TownGoodsOf(town).First(r => Valley.RangeGoods[r.Good.Key].Kind != SupplyKind.Küche); string key = row.Good.Key; int n = row.Stock;  // ↳ Der ganze Vorrat eines Ladens.
+        TownBuy[] buys = [new(row.Good.Shop, key, n)];  // ↳ Dieselbe Auswahl für alle Kopien.
+        Previewed(p, v, "Mitbringsel", [("Gang zum Einkaufen", x => x.PreviewTown(town.At, [], buys)), ("Fuhre mit Rückfracht", x => x.PreviewCarter(town.At, [], buys)), ("Liste im Ort", x => x.TownGoodsOf(town)), ("Sperrgrund", x => x.TownBuyIssue(town.At, buys))]);  // ↳ Vier Ansichten.
+        Reloaded(p, v, "Mitbringsel", [("Gang zum Einkaufen", x => x.GoToTown(x.PreviewTown(town.At, [], buys)))]);  // ↳ Derselbe Gang auf geladenen Kopien.
+        var y = Load(Save(v)); decimal cash = y.F.Money, supplies = y.Balance().Supplies; int stock = y.InStore(key), units = Units(y);  // ↳ Kasse, Vorrat, Bestand und Chargen vorher.
+        var quote = y.PreviewTown(town.At, [], buys); p.Bought++;  // ↳ Zählt den geprüften Weg.
+        for (int k = 1; k <= n; k++) { decimal price = y.TownBuyPrice(town, row.Good, k); if (price <= 0 || price > y.ListPrice(key, k)) p.Note("P0 Mitbringsel teurer als im Fachmarkt", $"{town.Name} · {k} × {key} für {price} € gegen {y.ListPrice(key, k)} €"); }  // ↳ Jede Menge.
+        if (!quote.Ok || !y.GoToTown(quote).Ok) p.Note("P0 Ort lehnt einen gültigen Einkauf ab", $"{town.Name} · {quote.Problem}");  // ↳ Der Gang ist hier zulässig.
+        else  // ↳ Gang bis zur Rückkehr.
+        {  // ↳ Beginn des Gangs.
+            var save = Save(y); Valley a = Load(save), b = Load(save); bool early = false;  // ↳ Zwei Kopien unterwegs.
+            foreach (var x in new[] { y, a, b })  // ↳ Alle drei Höfe bis zur Rückkehr.
+                for (int i = 0; i < 400000 && (x.Busy || x.Player.Next != null); i++) { if (x.TownRun != null && x.F.Money != cash) early = true; x.Advance((x.Roaming ? 1 : .05) / Valley.ClockRate); }  // ↳ Unterwegs in ganzen Spielminuten.
+            if (early) p.Note("P0 Mitbringsel werden vor der Rückkehr bezahlt", town.Name);  // ↳ Geld erst am Ende.
+            string sa = State(a), sb = State(b);  // ↳ Beide Kopien nach der Rückkehr.
+            if (sa != sb) p.Note("P0 Neuladen ändert den Einkauf im Ort", $"{town.Name} · {LogicAudit.Diff(sa, sb)}");  // ↳ Gleicher Hof.
+            if (y.F.Money != cash - quote.Spend) p.Note("P0 Mitbringsel kosten anders als angekündigt", $"{town.Name} · {cash} − {quote.Spend} ≠ {y.F.Money}");  // ↳ Genau das Angebot.
+            if (y.InStore(key) != stock + n || Units(y) != units) p.Note("P0 Mitbringsel vermehren oder verlieren Ware", $"{town.Name} · {stock} + {n} ≠ {y.InStore(key)}");  // ↳ Genau die gekauften Stück, keine Charge.
+            if (y.Balance().Supplies != supplies + quote.Spend) p.Note("P0 Mitbringsel ändern den Bestandswert anders als der Preis", $"{town.Name} · {supplies} + {quote.Spend} ≠ {y.Balance().Supplies}");  // ↳ Wert wie nach einem Fachmarkteinkauf.
+            if (y.RefundFor(key, 1) > 0 && y.OpenReturn(key) > 0) p.Note("P0 Mitbringsel lassen sich im Fachmarkt zurückgeben", town.Name);  // ↳ Dort fehlt der Beleg.
+            if (y.PreviewTown(town.At, [], buys).Ok || y.PreviewCarter(town.At, [], buys).Ok) p.Note("P0 Ort verkauft am selben Tag ein zweites Mal", town.Name);  // ↳ Ein Gang je Ort und Tag.
+        }  // ↳ Ende des Gangs.
+        var z = Load(Save(v)); decimal start = z.F.Money; var cart = z.PreviewCarter(town.At, [], buys);  // ↳ Dieselbe Rückfracht mit dem Fuhrmann.
+        if (!cart.Ok || cart.Fee != Valley.CarterFee(cart.Minutes, n) || !z.SendCarter(cart).Ok) p.Note("P0 Fuhrmann rechnet die Rückfracht falsch", $"{town.Name} · {cart.Problem} · {cart.Fee} €");  // ↳ Lohn je Stück der Rückfracht.
+        else  // ↳ Fuhre bis zur Rückkehr.
+        {  // ↳ Beginn der Fuhre.
+            if (z.F.Money != start - cart.Fee) p.Note("P0 Rückfracht wird bei der Abfahrt bezahlt", town.Name);  // ↳ Nur der Lohn vorab.
+            for (int i = 0; i < 1440 && z.CarterRun != null; i++) z.Advance(1 / Valley.ClockRate);  // ↳ In ganzen Spielminuten.
+            if (z.F.Money != start - cart.Fee - cart.Spend || z.InStore(key) != stock + n) p.Note("P0 Rückfracht kostet anders als angekündigt", $"{town.Name} · {start} − {cart.Fee} − {cart.Spend} ≠ {z.F.Money}");  // ↳ Genau das Angebot.
+        }  // ↳ Ende der Fuhre.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine($"OK MITBRINGSEL IM PREISSCHUTZ · 4 Vorschauen ohne Wirkung, ein Gang nach {town.Name} nach Laden gleich, {n} × {Valley.TownGoodName(key)} für genau {Euro.Show(quote.Spend)} statt {Euro.Show(y.ListPrice(key, n))} im Fachmarkt, " +  // ↳ Meldet den Vorgang.
+                $"bezahlt erst bei der Rückkehr, Bestandswert um genau den Preis höher, keine Rückgabe ohne Fachmarktbeleg, kein zweiter Einkauf am selben Tag, Rückfracht mit Lohn je Stück {Euro.Show(cart.Fee)}");  // ↳ Grenzen.
+    }  // ↳ Ende von Fetched.
     // Dorfgedächtnis (BP-012.06): Ein Ort, der sich an den Hof erinnert, zahlt dort höchstens 6 % mehr oder weniger als ohne
     // Erinnerung. Haltung, Stimme, Erinnerungen, Waren und Angebot ändern beim Ansehen nichts, derselbe Gang führt auf zwei
     // geladenen Kopien zum selben Hof, mehr Stück bringen je Stück nie mehr Geld, die Rückkehr zahlt genau das Angebot mit
@@ -1705,6 +1750,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Step("Dorfwünsche", () => Wishes(p));  // ↳ Der Aufschlag des Wunschs der Woche gilt nur für die volle Menge, einmal je Woche und Ort (BP-012.04).
         Step("Dorfgedächtnis", () => Recalled(p));  // ↳ Die Erinnerung eines Orts verschiebt seinen Preis höchstens um 6 %, das Geld kommt genau wie angekündigt (BP-012.06).
         Step("Fuhrmann", () => Carter(p));  // ↳ Fuhrlohn einmal bei der Abfahrt, Ware bis zur Rückkehr gebunden, Erlös genau wie zu Fuß zur angekündigten Zeit (BP-012.07).
+        Step("Mitbringsel", () => Fetched(p));  // ↳ Ware aus den Läden der Orte nur gegen den Preis des Aufbruchtags, genau einmal bei der Rückkehr, nie teurer als im Fachmarkt (BP-012.08).
         Step("Außenflächen", () => OwnLand(p));  // ↳ Geld nur für Kauf, Weg, Heu und Pacht in angezeigter Höhe, Obst ohne Geld ins Lager (BP-012.05).
         Step("Dorfprojekte", () => Donated(p));  // ↳ Geld und Hofware verlassen den Hof als Gabe an den Dorfrat, nichts kommt zurück (BP-088.05).
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.

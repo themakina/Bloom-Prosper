@@ -32,3 +32,4 @@ vielfalt|dorf|2|14|nein|drei Waren auf einmal gebracht|Gleich drei Sorten auf ei
 spitzenware|dorf|3|20|ja|beste Güte gebracht|Bei „{ware}“ hattest du zuletzt beste Ware dabei.
 knapp|dorf|-4|20|ja|kurz vor dem Verderb verkauft|Bei „{ware}“ blieb uns nach dem Kauf kaum ein frischer Tag.
 lange_fort|dorf|-2|14|nein|vier Wochen nicht gekommen|Wir dachten schon, du hättest uns vergessen.
+einkauf|dorf|2|14|nein|im Ort eingekauft|Dass du bei uns auch einkaufst, freut die Läden.

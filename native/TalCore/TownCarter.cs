@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;  // ↳ Rückfracht nur im Spielstand, wenn es eine gibt (BP-012.08).
 using Bloom;  // ↳ Ergebnisse und Euro des Spielkerns.
 using static Bloom.Result;  // ↳ Kurzform für Yes und No.
 namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
@@ -10,7 +11,9 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // gebunden. Kommt er zurück, rechnet SettleTown mit den Preisen des Abfahrtstags ab, genau wie nach einem Gang zu Fuß,
 // mit Wunsch der Woche und Gedächtnis des Orts. Die Fuhre zählt als Lieferung des Tages in diesen Ort, die Hofperson
 // kann am selben Tag selbst in einen anderen Ort gehen. Nach der Rückkehr erzählt der Fuhrmann in der Hofpost einen Satz
-// aus Fuhrmann.psv, der zur Fahrt passt.
+// aus Fuhrmann.psv, der zur Fahrt passt. Seit BP-012.08 (TownGoods.cs) bringt er als Rückfracht Mitbringsel aus den Läden
+// mit, bis zu zwei Schubkarren voll. Dafür nimmt er denselben Stücklohn, bezahlt wird der Einkauf bei der Rückkehr. Er
+// fährt dann auch ohne Ware nur zum Einkaufen.
 
 // Die Fuhre des Tages: Ziel, Abfahrt und Rückkehr, Fuhrlohn und die mitgegebenen Stücke. Fehlt, solange niemand fährt.
 public sealed class TownCart  // ↳ Hält die Ware bis zur Rückkehr fest.
@@ -18,7 +21,8 @@ public sealed class TownCart  // ↳ Hält die Ware bis zur Rückkehr fest.
     public string At="";  // ↳ Gebiet des Orts, „x,z“.
     public int Day,Leave,Back;  // ↳ Tag der Fahrt, Abfahrt und Rückkehr in Spielminuten.
     public decimal Fee;  // ↳ Bei der Abfahrt bezahlter Fuhrlohn.
-    public List<TownLine> Lines=[];  // ↳ Mitgegebene Stücke je Ware und Güte.
+    public List<TownLine> Lines=[];  // ↳ Mitgegebene Stücke je Ware und Güte, leer bei einer Fahrt nur zum Einkaufen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<TownPurchase>? Buys;  // ↳ Rückfracht mit dem Preis des Abfahrtstags (BP-012.08), fehlt ohne Einkauf.
 }  // ↳ Ende von TownCart
 // Angebot einer Fuhre: Ort, Posten, Erlös dort und am Talmarkt, Fuhrlohn, Dauer, Rückkehr und erster Sperrgrund.
 public sealed record TownCartQuote(string At,string Town,TownOffer[] Lines,decimal Total,decimal Home,decimal Fee,int Minutes,int Back,string Problem)  // ↳ Wie das Angebot eines Gangs.
@@ -27,8 +31,11 @@ public sealed record TownCartQuote(string At,string Town,TownOffer[] Lines,decim
     public int Units=>Lines.Sum(l=>l.N);  // ↳ Stück auf dem Wagen.
     public int Wished=>Lines.Sum(l=>l.Wish);  // ↳ Stück, die den Wunsch der Woche erfüllen, sonst 0.
     public decimal Net=>Total-Fee;  // ↳ Was nach dem Fuhrlohn bleibt.
-    // Gleiches Angebot, auch in den Posten. Die Rückkehr folgt der Uhr und zählt nicht, die Dämmerung prüft die Abfahrt.
-    public bool Same(TownCartQuote o)=>At==o.At&&Town==o.Town&&Total==o.Total&&Home==o.Home&&Fee==o.Fee&&Minutes==o.Minutes&&Problem==o.Problem&&Lines.SequenceEqual(o.Lines);  // ↳ Vergleicht auch die Posten.
+    public TownBuyLine[] Buys{get;init;}=[];  // ↳ Rückfracht mit Preis im Ort und im Fachmarkt (BP-012.08), leer ohne Einkauf.
+    public decimal Spend=>Buys.Sum(b=>b.Price);  // ↳ Was die Rückfracht bei der Rückkehr kostet.
+    public int Fetch=>Buys.Sum(b=>b.N);  // ↳ Stück der Rückfracht.
+    // Gleiches Angebot, auch in den Posten und der Rückfracht. Die Rückkehr folgt der Uhr und zählt nicht, die Dämmerung prüft die Abfahrt.
+    public bool Same(TownCartQuote o)=>At==o.At&&Town==o.Town&&Total==o.Total&&Home==o.Home&&Fee==o.Fee&&Minutes==o.Minutes&&Problem==o.Problem&&Lines.SequenceEqual(o.Lines)&&Buys.SequenceEqual(o.Buys);  // ↳ Vergleicht auch die Posten.
 }  // ↳ Ende von TownCartQuote
 
 // Sätze des Fuhrmanns je Anlass aus Fuhrmann.psv.
@@ -88,14 +95,15 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
     // Fährt oder fuhr der Fuhrmann heute in diesen Ort? Dann ist dort heute keine Lieferung mehr möglich.
     public bool CarterWent(Township town)=>CarterToday&&S.Towns!.CartTo==town.Id;  // ↳ Unterwegs und nach der Rückkehr.
 
-    // Vorschau einer Fuhre in den Ort eines Gebiets mit der gewählten Ware. Sie ändert nichts am Hof.
-    public TownCartQuote PreviewCarter(Tract t,IReadOnlyList<TownPick> pick){  // ↳ Gemeinsame Rechnung für Fenster, Abfahrt und Proben.
-        var town=TownIn(t);var gate=Gate(t);  // ↳ Ort und Ausgang am Hofrand in seiner Richtung.
+    // Vorschau einer Fuhre in den Ort eines Gebiets mit der gewählten Ware und der Rückfracht. Sie ändert nichts am Hof.
+    public TownCartQuote PreviewCarter(Tract t,IReadOnlyList<TownPick> pick,IReadOnlyList<TownBuy>? buys=null){  // ↳ Gemeinsame Rechnung für Fenster, Abfahrt und Proben.
+        buys??=[];var town=TownIn(t);var gate=Gate(t);  // ↳ Ohne Rückfracht wie bisher, Ort und Ausgang am Hofrand in seiner Richtung.
         int minutes=town!=null&&gate is {} at?Townships.Minutes(town,at):0;  // ↳ Hin, dort und zurück wie zu Fuß.
         int leave=(int)Math.Floor(F.Minutes+1e-8),back=leave+minutes;  // ↳ Abfahrt in der laufenden Minute, Rückkehr danach.
         if(town==null)return new(t.Id,"",[],0,0,0,0,0,"Hier liegt kein Dorf.");  // ↳ Kein Ort in diesem Gebiet.
         var lines=TownLines(town,pick,out string issue);int units=lines.Sum(l=>l.N);  // ↳ Dieselben Posten wie beim Gang.
-        decimal fee=CarterFee(minutes,units);  // ↳ Fuhrlohn für genau diese Ladung.
+        var got=BuyLines(town,buys,out string missing);int fetch=got.Sum(b=>b.N);decimal spend=got.Sum(b=>b.Price);  // ↳ Rückfracht wie beim Gang.
+        decimal fee=CarterFee(minutes,units+fetch);  // ↳ Fuhrlohn für genau diese Ladung, die Rückfracht zählt je Stück mit.
         string problem=  // ↳ Erster zutreffender Sperrgrund.
             FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Ohne Hof kein Handel.
             !TownKnown(town)?"Erkunde zuerst das Gebiet, in dem der Ort liegt.":  // ↳ Er fährt nur, wohin der Hof den Weg kennt.
@@ -104,19 +112,20 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
             CarterToday?$"{CarterSubject} ist heute schon gefahren. Morgen wieder.":  // ↳ Einmal am Tag.
             TownRun?.At==town.Id?$"Du bist schon mit Ware auf dem Weg nach {town.Name}.":  // ↳ Nicht zweimal in denselben Ort.
             TownToday(town)?$"Heute warst du schon in {town.Name}. Morgen wieder.":  // ↳ Eine Lieferung je Ort und Tag.
-            pick.Count==0?"Wähle mindestens eine Ware.":  // ↳ Leerer Wagen.
+            pick.Count==0&&buys.Count==0?"Wähle mindestens eine Ware.":  // ↳ Leerer Wagen, weder hin noch zurück.
             PickIssue(pick,issue,units,cart:true) is {Length:>0} bad?bad:  // ↳ Zu viele Waren, Fehler einer Zeile oder voller Wagen.
+            BuyIssue(buys,got,missing,true) is {Length:>0} heavy?heavy:  // ↳ Rückfracht: Zeile, Gebinderegal, Gewicht oder Rauminhalt (BP-012.08).
             gate==null?"Kein freier Weg zum Hofrand in dieser Richtung.":  // ↳ Der Rand ist in Richtung des Orts verbaut.
             back>Outskirts.Dusk?$"{CarterSubject} wäre erst {(back<24*60?$"um {Clock(back)} Uhr":"nach Mitternacht")} zurück, nach der Dämmerung um 21 Uhr.":  // ↳ Zurück vor der Dämmerung, kurz genug für eine Zeile der Dorfansicht, ohne Uhrzeit über 24 Uhr.
-            F.Money<fee?$"Für den Fuhrlohn fehlen {Euro.Show(fee-F.Money)}.":"";  // ↳ Der Lohn wird bei der Abfahrt bezahlt.
-        return new(t.Id,town.Name,[..lines],lines.Sum(l=>l.Value),lines.Sum(l=>l.Home),fee,minutes,back,problem);  // ↳ Angebot mit Summen.
+            F.Money<fee+spend?(spend>0?$"Für Fuhrlohn und Mitbringsel fehlen {Euro.Show(fee+spend-F.Money)}.":$"Für den Fuhrlohn fehlen {Euro.Show(fee-F.Money)}."):"";  // ↳ Der Lohn wird bei der Abfahrt bezahlt, die Rückfracht bei der Rückkehr.
+        return new(t.Id,town.Name,[..lines],lines.Sum(l=>l.Value),lines.Sum(l=>l.Home),fee,minutes,back,problem){Buys=[..got]};  // ↳ Angebot mit Summen und Rückfracht.
     }  // ↳ Ende von PreviewCarter
     // Name des Orts zu einem Gebiet im Spielstand, sonst das Gebiet selbst.
     string TownName(string at)=>Tract.Parse(at) is {} t&&TownIn(t) is {} town?town.Name:at;  // ↳ Für Meldungen.
     // Schickt den Fuhrmann genau zum gezeigten Angebot los: Fuhrlohn bezahlen, Stücke binden, Rückkehr merken.
     public Result SendCarter(TownCartQuote plan){  // ↳ Wie GoToTown, nur ohne Weg der Hofperson.
         if(Tract.Parse(plan.At) is not {} t||t.Id!=plan.At)return No("Wähle ein Dorf.");  // ↳ Kein Handelsziel.
-        var live=PreviewCarter(t,[..plan.Lines.Select(l=>new TownPick(l.K,l.Q,l.N))]);  // ↳ Angebot zum jetzigen Stand.
+        var live=PreviewCarter(t,[..plan.Lines.Select(l=>new TownPick(l.K,l.Q,l.N))],[..plan.Buys.Select(b=>new TownBuy(b.Shop,b.K,b.N))]);  // ↳ Angebot zum jetzigen Stand, mit derselben Rückfracht.
         if(!live.Ok)return No(live.Problem);  // ↳ Inzwischen gesperrt.
         if(!live.Same(plan))return No("Das Angebot hat sich geändert. Prüfe Waren und Preise erneut.");  // ↳ Nur das gezeigte Angebot gilt.
         var lines=new List<TownLine>();  // ↳ Gebundene Stücke je Ware.
@@ -127,8 +136,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
         }  // ↳ Ende der Posten
         Pay(CarterAccount,live.Fee);  // ↳ Fuhrlohn vorab, die Vorschau hat die Kasse geprüft.
         var book=S.Towns??=new(){Since=F.Day};  // ↳ Die erste Lieferung legt das Buch an.
-        book.Cart=new(){At=t.Id,Day=F.Day,Leave=live.Back-live.Minutes,Back=live.Back,Fee=live.Fee,Lines=lines};book.CartDay=F.Day;book.CartTo=t.Id;Revision++;  // ↳ Die Fuhre bindet ab jetzt, der Ort bleibt für heute belegt.
-        return Yes($"{Carter.Job} {First(Carter)} fährt nach {live.Town}   ·   {live.Units} Stück für {Euro.Show(live.Total)}   ·   zurück gegen {Clock(live.Back)} Uhr");  // ↳ Bestätigt Ziel, Menge, Erlös und Rückkehr.
+        book.Cart=new(){At=t.Id,Day=F.Day,Leave=live.Back-live.Minutes,Back=live.Back,Fee=live.Fee,Lines=lines,Buys=Agreed(live.Buys)};book.CartDay=F.Day;book.CartTo=t.Id;Revision++;  // ↳ Die Fuhre bindet ab jetzt, der Ort bleibt für heute belegt, die Rückfracht hat den Preis von heute.
+        string load=live.Units>0?$"   ·   {live.Units} Stück für {Euro.Show(live.Total)}":"";string fetch=live.Fetch>0?$"   ·   bringt {live.Fetch} Stück für {Euro.Show(live.Spend)} mit":"";  // ↳ Hinfahrt und Rückfracht in Worten.
+        return Yes($"{Carter.Job} {First(Carter)} fährt nach {live.Town}{load}{fetch}   ·   zurück gegen {Clock(live.Back)} Uhr");  // ↳ Bestätigt Ziel, Menge, Erlös, Rückfracht und Rückkehr.
     }  // ↳ Ende von SendCarter
     static string First(Townsfolk p)=>p.Name.Split(' ')[0];  // ↳ Vorname für Meldungen.
 
@@ -143,6 +153,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
     Result SettleCarter(){  // ↳ Die Fuhre endet hier in jedem Fall, die Ware ist danach frei oder verkauft.
         var book=S.Towns!;var cart=book.Cart!;book.Cart=null;Revision++;  // ↳ Kein zweites Abrechnen derselben Fuhre.
         if(Tract.Parse(cart.At) is not {} t||TownIn(t) is not {} town)return No("Hier liegt kein Dorf.");  // ↳ Kommt bei gültigem Stand nicht vor.
+        if(cart.Buys!=null)return SettleFreight(book,town,cart);  // ↳ Mit Rückfracht eigene Meldung (BP-012.08), ohne alles wie bisher.
         var done=SettleTown(book,town,cart.Lines,cart.Day,true,out var sale);  // ↳ Gemeinsame Abrechnung mit dem Gang zu Fuß.
         string who=$"{Carter.Job} {First(Carter)}";  // ↳ Etwa „Fuhrmann Otto“.
         if(!done.Ok||sale==null){  // ↳ Nichts verkauft, die Ware liegt wieder frei im Haus.
@@ -156,6 +167,33 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
         AddNotice($"{who} ist zurück · {sale.Units} Stück in {town.Name} verkauft für {Euro.Show(sale.Total,true)}. „{saying}“",BulletinKind.Market,0,CarterPath);  // ↳ Hofpost mit Titel, Menge, Erlös und Satz, die Waren einzeln stehen im Tagebuch.
         return Yes("");  // ↳ Verkauft.
     }  // ↳ Ende von SettleCarter
+    // Rückkehr einer Fuhre mit Rückfracht (BP-012.08): erst der Verkauf, falls Ware mitfuhr, sein Erlös kann die
+    // Mitbringsel bezahlen. Dann der Einkauf über denselben Weg wie beim Gang. Tagebuch und Hofpost nennen beides.
+    Result SettleFreight(TownBook book,Township town,TownCart cart){  // ↳ Aufruf aus SettleCarter.
+        string who=$"{Carter.Job} {First(Carter)}";TownSale? sale=null;var parts=new List<string>();  // ↳ Name, Verkauf und Teilsätze.
+        if(cart.Lines.Count>0){  // ↳ Hinfahrt mit Ware.
+            var sold=SettleTown(book,town,cart.Lines,cart.Day,true,out sale);  // ↳ Gemeinsame Abrechnung mit dem Gang zu Fuß.
+            parts.Add(sale!=null?$"{sale.What}   ·   {Euro.Show(sale.Total,true)}{Thanks(sale)}":sold.Ok?"Die Ware ist unterwegs verdorben, nichts verkauft.":$"{sold.Message} Die Ware liegt wieder frei im Haus.");  // ↳ Verkauf oder Grund.
+        }  // ↳ Ende des Verkaufs
+        var bought=SettleBuys(book,town,cart.Buys,cart.Day,out var got);  // ↳ Gemeinsamer Einkauf mit dem Gang (TownGoods.cs).
+        parts.Add(got!=null?$"mitgebracht: {got.What}   ·   −{Euro.Show(got.Total)}{(bought.Message!=""?"   ·   "+bought.Message:"")}":bought.Message);  // ↳ Rückfracht, liegen gebliebener Posten oder Grund.
+        Say($"{who} ist aus {town.Name} zurück   ·   {string.Join("   ·   ",parts)}",true);  // ↳ Zeile wie nach dem Gang, mit Eintrag im Tagebuch.
+        string left=bought.Message!=""?" "+bought.Message:"";  // ↳ Was im Laden blieb und warum.
+        if(sale!=null){  // ↳ Verkauft, mit oder ohne Rückfracht.
+            string saying=CarterSaying(town,sale,cart.Day,cart.Lines).Replace('„','‚').Replace('“','‘');  // ↳ Innere Anführungszeichen einfach.
+            string with=got!=null?$", {got.Units} Stück mitgebracht für {Euro.Show(got.Total)}":"";  // ↳ Rückfracht in Kürze, die Waren stehen im Tagebuch.
+            AddNotice($"{who} ist zurück · {sale.Units} Stück in {town.Name} verkauft für {Euro.Show(sale.Total,true)}{with}.{(got==null?left:"")} „{saying}“",BulletinKind.Market,0,CarterPath);  // ↳ Hofpost wie nach einer Fuhre ohne Rückfracht.
+            return Yes("");  // ↳ Verkauft.
+        }  // ↳ Ende mit Verkauf
+        string why=cart.Lines.Count>0?" "+parts[0]:"";  // ↳ Grund, warum die Ware nicht verkauft wurde.
+        if(got!=null){  // ↳ Nur die Rückfracht kam an.
+            string greeting=TownGreeting(town,got.Kept);  // ↳ Gruß aus dem Laden des größten Postens.
+            AddNotice($"{who} ist zurück · aus {town.Name} mitgebracht für {Euro.Show(got.Total)}: {got.What}.{why}{left}{(greeting!=""?" "+greeting:"")}",why!=""?BulletinKind.Warning:BulletinKind.Market,0,CarterPath);  // ↳ Hofpost mit Rückfracht und Gruß.
+            return Yes("");  // ↳ Eingekauft.
+        }  // ↳ Ende nur mit Rückfracht
+        AddNotice($"{who} ist zurück · {town.Name}:{why}{left}",BulletinKind.Warning,0,CarterPath);  // ↳ Weder verkauft noch eingekauft.
+        return No(string.Join(" ",parts));  // ↳ Kein Erlös und keine Rückfracht.
+    }  // ↳ Ende von SettleFreight
     // Anlass der Rückkehr nach dem Vorrang in CarterCatalog.Occasions.
     public string CarterOccasion(Township town,TownSale sale,int day){  // ↳ Für Satz und Probe.
         int attitude=MemoryOn?TownAttitude(town):0;  // ↳ Haltung des Orts, ohne Dorfleben neutral.
@@ -183,9 +221,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
         if(c.At!=b.CartTo)return false;  // ↳ Die laufende Fuhre geht in den Ort der letzten Fahrt.
         if(c.Day!=f.Day||b.CartDay!=f.Day||Weekday(f.Day)==CarterSunday)return false;  // ↳ Nur die Fuhre von heute an einem Werktag.
         if(Tract.Parse(c.At) is not {} at||at.Id!=c.At||TownIn(at) is not {} town||!TownKnown(town))return false;  // ↳ Erkundeter Ort in genau dieser Schreibweise.
-        if(b.Visits.GetValueOrDefault(c.At)?.Last==f.Day||TownRun?.At==c.At)return false;  // ↳ Keine zweite Lieferung in diesen Ort.
+        if(b.Visits.GetValueOrDefault(c.At)?.Last==f.Day||b.Hauls?.GetValueOrDefault(c.At)?.Last==f.Day||TownRun?.At==c.At)return false;  // ↳ Keine zweite Lieferung in diesen Ort, auch kein Einkauf dort (BP-012.08).
         if(c.Leave<0||c.Leave>f.Minutes+1e-6||c.Back<=c.Leave||c.Back>Outskirts.Dusk)return false;  // ↳ Abgefahren, mit Dauer, zurück vor der Dämmerung.
-        if(c.Lines.Count is <1 or >Townships.Wares||c.Lines.DistinctBy(l=>(l.K,l.Q)).Count()!=c.Lines.Count)return false;  // ↳ Eine bis drei Waren, jede einmal.
+        if(c.Lines.Count>Townships.Wares||c.Lines.Count==0&&c.Buys==null||c.Lines.DistinctBy(l=>(l.K,l.Q)).Count()!=c.Lines.Count||!ValidBuys(town,c.Buys,true))return false;  // ↳ Bis zu drei Waren, jede einmal, ohne Ware nur mit Rückfracht (BP-012.08).
         int units=0;  // ↳ Stück auf dem Wagen.
         foreach(var line in c.Lines){  // ↳ Jede mitgegebene Ware.
             if(line.Lots is not {Count:>=1}||line.Q is <0 or >2||Townships.Group(line.K) is not {} g||town.Factor(g,false)==0)return false;  // ↳ Ware, Güte und Abnehmer.
@@ -193,7 +231,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Fuhrmann.
                 if(FindLot(part.Key) is not {} l||l.K!=line.K||l.Q!=line.Q||l.Store!=0||part.Count()>l.N||Uncommitted(l)<0)return false;  // ↳ Charge im Haus und nicht doppelt gebunden.
             units+=line.Lots.Count;  // ↳ Zählt mit.
         }  // ↳ Ende der Posten
-        return units<=CarterLimit&&c.Fee==CarterFee(c.Back-c.Leave,units);  // ↳ Höchstens ein voller Wagen, Fuhrlohn genau nach der Rechnung.
+        return units<=CarterLimit&&c.Fee==CarterFee(c.Back-c.Leave,units+(c.Buys?.Sum(x=>x.N)??0));  // ↳ Höchstens ein voller Wagen, Fuhrlohn genau nach der Rechnung, die Rückfracht zählt je Stück mit.
     }  // ↳ Ende von ValidCarter
     // Wie oft der Fuhrmann schon mit Verkauf zurückkam, für Ansicht und Probe.
     public int CarterTrips=>S.Towns?.Carts??0;  // ↳ 0 ohne Buch.
