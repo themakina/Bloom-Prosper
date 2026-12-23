@@ -1516,3 +1516,5 @@ echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN 
 dorfprojekte|TalCore/VillageProjects.cs|TalTests/ProjectTests.cs|Dorfprojektkern|OK DORFPROJEKTE ·|Run
 dorfprojektschutz|TalCore/VillageProjects.cs|TalTests/PriceGuard.cs|Dorfprojektkern|OK DORFPROJEKTE IM PREISSCHUTZ ·|Donated
 dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK DORFPROJEKTE IM BILD ·|ProjectChecks
+fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
+fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks

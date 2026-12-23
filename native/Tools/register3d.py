@@ -2278,6 +2278,26 @@ EVIDENCE.update(Chronikkern="Hofchronik und Dorfschau im vollständigen Linux-Ke
 EVIDENCE.update(Kettenkern="Vollständiger Linux-Kernlauf mit allen Wirkungsketten, Blütenfrost mit Zahl und Fruchtwort jeder Obstart und Rat nach Sorte")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 EVIDENCE.update(Obstkern="Obstbäume im Linux-Kern, Schnitt am Kirschbaum mit Meldung nach der Frucht und Gründen für jeden Obstbaum")  # ↳ Nennt den Nachweis aus Spiellogik16-Linux vollständig.
 
+# BP-047.14: Fischarten nach Jahreszeit, Tageszeit und Wetter. Fünf neue Arten an Talbach und Auensee mit Beißzeit, Räucherware,
+# Anlässen und der Wertung Fischarten. Umland, Räucherkammer, Heimatkunde, Anlässe, Freundschaft, Dorfschau und Hofchronik
+# zählen oder zeigen die neuen Arten mit, darum stehen ihre Arten auf demselben Lauf.
+LOG.update(Fischartenkern="Fischarten-Linux", Fischartenspiel="Fischarten-Linux", Umlandkern="Fischarten-Linux", Umlandspiel="Fischarten-Linux",  # ↳ Neue Arten und das Umland,
+           Raeucherkammerkern="Fischarten-Linux", Raeucherkammerspiel="Fischarten-Linux", Regionkern="Fischarten-Linux", Anlasskern="Fischarten-Linux",  # ↳ Räucherkammer, Heimatkunde und Anlässe,
+           Chronikkern="Fischarten-Linux", Freundschaftkern="Fischarten-Linux")  # ↳ Hofchronik mit Dorfschau und Freundschaft aus demselben Lauf.
+PROBE_TYPES.update(Fischartenkern="Kern", Fischartenspiel="Spiel")  # ↳ Trennt Katalog, Beißregeln, Auftrag und Fang im Kern vom Fenster im Client.
+EVIDENCE.update(Fischartenkern="Katalog der fünf Arten mit Schonzeit, Preis, Käufer, Tierkarte, Räucherware, Dorfschau und Weltmarkt, 75 Beißregeln für drei Tageszeiten und fünf Wetterlagen, "
+                "Tageszeit im Auftrag auch nach dem Laden, drei falsche Aufträge abgelehnt, Arten mit Beißzeit vor Forelle und Barsch an jedem Tag, jede Art über echte Gänge und Tageswechsel gefangen, "
+                "Wels selten, Wertung Fischarten und Abneigung der Marktfrau im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Fischartenspiel="Zeilenbreiten des Talbachs für jede Jahreszeit, Tageszeit und jedes Wetter, Sommermorgen mit Saibling und Ausblick auf den Wels, Beißzeiten im Hinweis, "
+                "Abendfang über das Fenster mit dem Wels im Lager, Räucherkammer mit neun Arten, Hecht ohne Fang gesperrt mit Weg ins Umland, Räucherwels und Laden im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten des Fangs auf dem Räucherfisch, "
+                "Schleie, Forelle, Barsch, Saibling, Äsche, Hecht, Zander und Wels über das Weltmenü, Verkauf aller neun Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, "
+                "Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der zehn Karten und Preisschutz im Linux-Kern",  # ↳ Neun Räucherwaren seit BP-047.14.
+                Raeucherkammerspiel="Modell im Bauplatz, Auslage der neun Räucherfische, Planung über den Hofrat, Sperre ohne Fisch mit Weg zum Dorfsee, Karpfen im Fenster geräuchert, "
+                "Bachforelle über das Weltmenü, F1, Objekthilfe, Hofübersicht, Hofsuche, Speichern und Laden im Linux-Client ohne Bildausgabe",  # ↳ Auslage aller neun Räucherfische.
+                Anlasskern="175 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
+                "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern")  # ↳ Acht Anlässe für die neuen Fische.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

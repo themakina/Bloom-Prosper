@@ -203,7 +203,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "land"=>s.Land.Count(p=>p.Owner==0),  // ↳ Für "land" gilt s.Land.Count(p=>p.Owner==0)
             "eier"=>f.Stats["eggs"],  // ↳ Für "eier" gilt f.Stats["eggs"]
             "obst"=>Valley.TreeFruits.Sum(t=>f.Collection.GetValueOrDefault(t.Key)),  // ↳ Für "obst" gilt die Summe für Valley.TreeFruits
-            "fisch"=>f.Collection.Where(e=>Fishery.IsFish(e.Key)||Outskirts.Find(e.Key)?.Place==Outskirts.Brook).Sum(e=>e.Value),  // ↳ Fang aus Teich und Dorfsee, seit dem 22.12.2026 auch Forelle und Barsch aus dem Talbach.
+            "fisch"=>f.Collection.Where(e=>Fishery.IsFish(e.Key)||Outskirts.Find(e.Key)?.Place==Outskirts.Brook).Sum(e=>e.Value),  // ↳ Fang aus Teich und Dorfsee, seit dem 22.12.2026 auch alle Fische von Talbach und Auensee.
             "glas"=>s.Chronicle?.Jars??0,  // ↳ Für "glas" gilt s.Chronicle?.Jars oder ersatzweise 0
             "saat"=>s.Diary?.OwnSeeds.Values.Sum()??0,  // ↳ Für "saat" gilt s.Diary?.OwnSeeds… oder ersatzweise 0
             "tilgung"=>s.Finance?.Repaid??0,  // ↳ Für "tilgung" gilt s.Finance?.Repaid oder ersatzweise 0
