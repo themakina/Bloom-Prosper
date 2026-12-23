@@ -10330,31 +10330,31 @@ neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Toward(Site,int)	153	–	B
 neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >)	157	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >).Lawn(Cell)	158	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/VillageStage.cs	Tal.Valley.Wagon(Site,Dictionary < Cell , Site >,HashSet < Cell >).Door(double,double)	161	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.TaleRow.ctor(int,int,string,IReadOnlyList < string >,string,string,IReadOnlyList < string >,string)	19	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.TaleChapter.ctor(int,string,string,string)	23	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTale.ctor(int,IReadOnlyList < TaleChapter >,bool,string,bool,string)	27	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Stage(int)	33	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.GapBefore(int)	34	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Key(string)	41	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Bad(string,string)	42	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Worst(string)	44	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Text(string,int,int)	47	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Conditions(string)	51	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Row(string [  ],string)	53	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Known(string,int)	65	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Known(string,int).Goods()	69	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Back(string)	78	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Book(int,IEnumerable < TaleRow >)	81	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Exists(int,int,string)	94	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleText(string)	100	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TalePleas(int)	103	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleHolds(int,Friend ?,string)	106	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleDue(int)	131	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleLine(int)	137	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleReady(int)	138	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleTold(Friend,TaleRow,bool)	141	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleWish(int,Friend ?,TaleRow,outbool)	146	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
-neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.FriendTale(int)	153	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.TaleRow.ctor(int,int,string,IReadOnlyList < string >,string,string,IReadOnlyList < string >,string)	20	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.TaleChapter.ctor(int,string,string,string)	24	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTale.ctor(int,IReadOnlyList < TaleChapter >,bool,string,bool,string)	28	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Stage(int)	34	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.GapBefore(int)	35	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Key(string)	42	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Bad(string,string)	43	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Worst(string)	45	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Text(string,int,int)	48	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Conditions(string)	52	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Row(string [  ],string)	54	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Known(string,int)	66	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Known(string,int).Goods()	70	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Back(string)	80	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Book(int,IEnumerable < TaleRow >)	83	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.FriendTales.Exists(int,int,string)	96	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleText(string)	102	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TalePleas(int)	105	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleHolds(int,Friend ?,string)	108	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleDue(int)	134	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleLine(int)	140	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleReady(int)	141	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleTold(Friend,TaleRow,bool)	144	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.TaleWish(int,Friend ?,TaleRow,outbool)	149	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
+neu	–	–	native/TalCore/VillageTales.cs	Tal.Valley.FriendTale(int)	156	–	BP-058 BP-094 BP-080 BP-093	Fachvergleich offen
 geändert	native/TalCore/Walkthrough.cs	Tal.Explanation.ctor(string,string,string,string,string)	native/TalCore/Walkthrough.cs	Tal.Explanation.ctor(string,string,string,string,string)	4	–	BP-136 BP-138 BP-094	Fachvergleich offen
 geändert	native/TalCore/Walkthrough.cs	Tal.Explanation.Read()	native/TalCore/Walkthrough.cs	Tal.Explanation.Read()	27	–	BP-136 BP-138 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Walkthrough.cs	Tal.Explanation.KeyIds	10	–	BP-136 BP-138 BP-094	Fachvergleich offen
@@ -12740,9 +12740,11 @@ neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.LotOf(Valley,string)	29	�
 neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Give(Valley,int,string)	30	–	BP-058 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Business(Valley)	32	–	BP-058 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run()	43	–	BP-058 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().H(string)	94	–	BP-058 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().Placed(IReadOnlyList < TaleRow >)	109	–	BP-058 BP-094	Fachvergleich offen
-neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().M(Valley,string)	116	–	BP-058 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().H(string)	95	–	BP-058 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().Placed(IReadOnlyList < TaleRow >)	110	–	BP-058 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().M(Valley,string)	117	–	BP-058 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().Built(TaleRow)	131	–	BP-058 BP-094	Fachvergleich offen
+neu	–	–	native/TalTests/TaleTests.cs	Tal.TaleTests.Run().Behind(IReadOnlyList < TaleRow >)	134	–	BP-058 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Check(bool,string)	12	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Good(Result)	13	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen
 neu	–	–	native/TalTests/TaxTests.cs	Tal.TaxTests.Refused(Result,string,string)	14	–	BP-071 BP-072 BP-069 BP-122	Fachvergleich offen

@@ -1,5 +1,20 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Geschichten erzählen von Dorfprojekten
+
+[Spielcode 132f28c29a45](https://github.com/themakina/Bloom-Prosper/commit/132f28c29a456dbefb518ffde8cf25ee9e3a1bcd619d00dc79da0c18ab68753f) · [Prüfstand cf09518399e5](https://github.com/themakina/Bloom-Prosper/commit/cf09518399e5d44fb8af44a66cf92f0538c909e343e0eeeef154ca2189af72c9) · [Vollständiger Prüflauf unter Linux](Tests31/Dorfprojekte-Geschichten-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dorfprojekte-Geschichten-Linux.txt "Geschichten erzählen von eingeweihten Dorfprojekten (BP-058.19) unter Linux, Windows offen."
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-058.19 mit den Dorfprojekten aus BP-088.05 auf dem Stand der [Sammellandung 32 mit Außenflächen, Dorfprojekten, Fischarten, Jahresvergleich, eigener Stimme und klarem Glas](#sammellandung-32-mit-außenflächen-dorfprojekten-fischarten-jahresvergleich-eigener-stimme-und-klarem-glas). Er meldet 1466 OK-Zeilen wie der Hauptlauf der Sammellandung 32 ohne Grafik- und Gartenprobe. Neue Texte stehen nur in `OK DORFGESCHICHTEN` mit sieben Fassungen zu sechs Dorfprojekten und zehn statt acht abgewiesenen falschen Zeilen und in `OK DORFGESCHICHTEN IM FENSTER` mit 215 statt 208 Kapiteltexten und 522 statt 513 Titeln, Bitten und Ankündigungen.
+
+- **Kern.** Die [Kernprobe der Geschichten](../../native/TalTests/TaleTests.cs) (`--dorfgeschichten`) zählt 215 Fassungen und 66 Bitten, darunter 7 Fassungen zu 6 Dorfprojekten mit der Bedingung `projekt:`. Jede steht hinter den Fassungen, auf die spätere Kapitel zurückgreifen, und trägt die Bitte der Grundfassung. Ein unbekanntes Vorhaben und eine Bitte, die ein Dorfprojekt verlangt, weist die Tabelle ab. Auf einem Hof mit Dorfplatz erzählt Leon Kapitel 6 vor der Einweihung der Markthütten in der Grundfassung. Nach allen Gaben über die gewöhnlichen Befehle und zwei Bautagen erzählt er vom Markt bei Regen unter den Hütten, Kasse und Lager bleiben dabei gleich.
+- **Spiel.** `OK DORFGESCHICHTEN IM FENSTER` misst alle 215 Kapiteltexte mit den Namen aus dem Spielstand in höchstens drei Zeilen, dazu 522 Titel, Bitten mit ihrem längsten Stand und Ankündigungen in einer Zeile.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Verschieben in der Ego-Ansicht nennt den Weg zur Hofansicht
 
 [Spielcode c1d9b1d6aa30](https://github.com/themakina/Bloom-Prosper/commit/c1d9b1d6aa30b052a11a086294489ebd3b224cc58e19a2cc2dd0e5791ae5114c) · [Prüfstand f698f205ab07](https://github.com/themakina/Bloom-Prosper/commit/f698f205ab0739adb3f25cd3c3a2cbf18373c481596656bcbd70fbe9c8d8b7be) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Egoverschieben-Linux.txt)

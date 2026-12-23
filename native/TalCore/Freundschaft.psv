@@ -218,10 +218,13 @@ stimme|5|show|soon|Noch {n} Tage bis zur {schau}. Meinen Platz in der ersten Rei
 # medaille und schau (Medaille oder Teilnahme an der Dorfschau), saat (eigenes Saatgut), ernte:Waren (eine davon in der
 # Hofsammlung), geschenkt:Waren (eine davon dieser Person geschenkt), kauf:Zahl (so viele Stück hat der Haushalt bei dir
 # gekauft), anlage:Art (eigene Anlage), ort:Schlüssel (Ort der Region entdeckt), kN:Fassung (Kapitel N in dieser Fassung),
+# projekt:Schlüssel (Dorfprojekt aus Dorfprojekte.psv eingeweiht, nur auf Höfen mit Dorfleben und nie als Bitte, BP-088.05),
 # zufrieden und skeptisch (Haltung des Haushalts zum Hof aus seinen Erinnerungen an Geschäfte, BP-083.05: das Fenster zeigt
 # zufrieden, dankbar oder begeistert beziehungsweise skeptisch, enttäuscht oder verärgert, nur auf Höfen mit Dorfleben).
 # Fassungen nach der Haltung stehen direkt vor der letzten Fassung. So gelten alle übrigen Fassungen wie bisher, und die
-# Haltung ersetzt nur die Grundfassung. Sie tragen dieselbe Bitte wie die letzte Fassung.
+# Haltung ersetzt nur die Grundfassung. Sie tragen dieselbe Bitte wie die letzte Fassung. Fassungen zu einem Dorfprojekt
+# stehen hinter den Fassungen, auf die spätere Kapitel zurückgreifen, und vor denen nach der Haltung. Auch sie tragen die
+# Bitte der letzten Fassung. Die Gästezimmer kommen frühestens im dritten Jahr und haben darum keine eigene Fassung.
 # Platzhalter: {hanna} {jonas} {ida} {leon} für die Namen im Spielstand, {emil} {johann} {lotte} für Küche, Mühle und Blumen.
 kapitel|2|1|kunde|kunde|Großmutters Gasthof|Den Gasthof hat schon meine Großmutter geführt. Seit deine Ware in meiner Küche liegt, schmecken ihre Rezepte wie früher.|–|–
 kapitel|2|1|grund|–|Großmutters Gasthof|Den Gasthof hat schon meine Großmutter geführt. Ihre Rezepte koche ich bis heute.|–|–
@@ -243,6 +246,7 @@ kapitel|2|6|skeptisch|skeptisch|Sterne über dem Gasthof|Wenn der letzte Gast ge
 kapitel|2|6|grund|–|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, sitze ich gern noch draußen und schaue in die Sterne.|–|–
 kapitel|2|7|grund|–|Der Traum vom Fest|Irgendwann koche ich ein Fest für das ganze Tal. Du wärst mein erster Gast. Für die Suppe bräuchte ich aber Kürbisse, viele Kürbisse.|ernte:pumpkin|Kürbisse ernten
 kapitel|2|8|kuerbis|ernte:pumpkin|Fisch für die Festtafel|Kürbisse von deinem Hof, die Suppe ist gesichert! Früher kam der Fisch fürs Gasthaus vom See. So einen hätte ich gern wieder.|ernte:carp,tench,forelle,barsch|Fische fangen
+kapitel|2|8|steg|projekt:steg|Fisch für die Festtafel|Ohne Kürbisse wird die Suppe klein. Fisch aber gibt es: Vom Steg am Talbach beißen die Barsche, sagt {jonas}. Fängst du mir welche?|ernte:carp,tench,forelle,barsch|Fische fangen
 kapitel|2|8|grund|–|Fisch für die Festtafel|Ohne Kürbisse wird die Suppe klein. Aber ein Fest braucht vor allem Fisch, wie früher, als am See noch für das Gasthaus gefischt wurde.|ernte:carp,tench,forelle,barsch|Fische fangen
 kapitel|2|9|fisch|ernte:carp,tench,forelle,barsch|Die Einladungen|Die Einladungen sind geschrieben, und dein Fisch kommt auf jeden Tisch. {jonas} bringt Mehl, und das ganze Dorf hilft mit.|–|–
 kapitel|2|9|grund|–|Die Einladungen|Die Einladungen sind geschrieben. Fisch gibt es eben keinen, dafür bringt {jonas} Mehl für frisches Brot. Das ganze Dorf hilft mit.|–|–
@@ -299,6 +303,7 @@ kapitel|4|8|eier|geschenkt:egg|Die Eierschecke|Die Eierschecke mit deinen Eiern 
 kapitel|4|8|grund|–|Die Eierschecke|Die Eierschecke muss warten, bis ich gute Eier habe. Dafür plane ich eine Sommertorte mit Minze. Die braucht nur Sirup.|geschenkt:mintsyrup|Minzsirup schenken
 kapitel|4|9|stamm|k6:stamm|Ein zweites Café|Das zweite Café öffnet im Frühling. Über der Theke hängt schon ein Bild von deinem Hof. Ohne dich hätte ich mich nie getraut.|–|–
 kapitel|4|9|hilfe|anliegen|Ein zweites Café|Für ein zweites Café fehlt nur noch der Mut. Du hast mir so oft geholfen, dass ich ihn langsam finde. Dein Hof kommt an die Wand.|–|–
+kapitel|4|9|kuebel|projekt:blumen|Ein zweites Café|Seit die Blumenkübel auf dem Platz stehen, kommen Gäste von auswärts. Für die wäre ein zweites Café genau richtig. Dein Hof käme an die Wand.|–|–
 kapitel|4|9|liegen|liegen|Ein zweites Café|Ein zweites Café? Vielleicht später. Für meine Bitte im Dorf hattest du keine Zeit, und allein traue ich mich noch nicht.|–|–
 kapitel|4|9|grund|–|Ein zweites Café|Wenn ich einmal ein zweites Café eröffne, hängt ein Bild von deinem Hof an der Wand.|–|–
 kapitel|4|10|torte|geschenkt:mintsyrup|Die Sommertorte|Die Sommertorte mit deinem Minzsirup ist fertig. Ich habe sie nach deinem Hof benannt. Ein Rezept schreibe ich trotzdem nicht auf.|–|–
@@ -320,6 +325,7 @@ kapitel|5|5|absage|absage|Ein Platz am Stand|Neulich fehlte deine Lieferung, und
 kapitel|5|5|liegen|liegen|Ein Platz am Stand|Für meine Bitte im Dorf hattest du keine Zeit. Schon gut, am Markt kennt jeder volle Tage. Die Ecke am Stand bleibt trotzdem frei.|–|–
 kapitel|5|5|grund|–|Ein Platz am Stand|Am Markt zählt Verlässlichkeit. Wer jede Woche kommt, bekommt den besten Platz. Für dich würde ich eine Ecke freiräumen.|kauf:20|20 Stück an {leon} verkaufen
 kapitel|5|6|ware|kauf:20|Markt bei Regen|Bei Regen kommen nur die Treuen an den Markt. Seit deine Ware bei mir liegt, bleiben sie trotzdem stehen und plaudern.|–|–
+kapitel|5|6|huetten|projekt:marktdach|Markt bei Regen|Früher war der Markt bei Regen halb leer. Jetzt stehen alle unter den Schindeln der Hütten, die du mitgebaut hast, und keiner geht früher heim.|–|–
 kapitel|5|6|grund|–|Markt bei Regen|Bei Regen kommen nur die Treuen an den Markt. Mit denen redet man am längsten. Die meisten fragen inzwischen nach dir.|–|–
 kapitel|5|7|schau|schau|Die Dorfschau|Bei der Dorfschau stehe ich immer in der ersten Reihe. Dein Stück habe ich gleich erkannt. Mitmachen zählt mehr als gewinnen.|medaille|Eine Medaille gewinnen
 kapitel|5|7|grund|–|Die Dorfschau|Bei der Dorfschau stehe ich immer in der ersten Reihe. Mitmachen zählt mehr als gewinnen, sage ich jedes Jahr. Du auch?|schau|Bei der Dorfschau einreichen
@@ -351,6 +357,7 @@ kapitel|2|17|zufrieden|zufrieden|Emils Zutaten|{emil} sucht Zutaten für seinen 
 kapitel|2|17|skeptisch|skeptisch|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Er will Lauch von deinem Hof, obwohl es zuletzt Ärger gab. Da ist er mutiger als ich.|geschenkt:leek|Lauch schenken
 kapitel|2|17|grund|–|Emils Zutaten|{emil} sucht Zutaten für seinen Abend. Lauch soll es sein, frisch vom Hof am Talrand. Mich fragt er nicht, also frage ich dich.|geschenkt:leek|Lauch schenken
 kapitel|2|18|lauch|geschenkt:leek|Der Probeabend|Mit deinem Lauch hat {emil} eine Suppe gekocht, die ich nicht kannte. Am Stammtisch haben alle nachgeschöpft. Ich auch, heimlich.|–|–
+kapitel|2|18|haendler|projekt:haendlerplatz|Der Probeabend|Seit der Händler an unserer Tränke hält, kauft {emil} bei ihm Lauch. Die Suppe war gut, aber ein Gericht braucht einen Hof, den man kennt.|–|–
 kapitel|2|18|grund|–|Der Probeabend|{emil} hat mit Lauch vom Händler gekocht. Die Suppe war gut, aber er war nicht zufrieden. Ein Gericht braucht einen Hof, den man kennt, sagt er.|–|–
 kapitel|2|19|suppe|k18:lauch|Die Tafel vor dem Gasthof|{emil}s Suppe soll auf die Tafel vor dem Gasthof, jeden Tag. Das geht nur, sagt er, wenn dein Hof weiter so liefert wie bisher.|kauf:80|80 Stück an {hanna} verkaufen
 kapitel|2|19|grund|–|Die Tafel vor dem Gasthof|{emil} will ein eigenes Gericht auf die Tafel vor dem Gasthof schreiben, jeden Tag. Dafür braucht er Ware, auf die er sich verlassen kann.|kauf:80|80 Stück an {hanna} verkaufen
@@ -366,6 +373,7 @@ kapitel|3|13|zufrieden|zufrieden|Der Vorrat|{johann} legt jeden Herbst Mehl für
 kapitel|3|13|skeptisch|skeptisch|Der Vorrat|{johann} legt jetzt Mehl und Gemüse für schlechte Zeiten zurück. Auf andere will er sich nicht mehr verlassen, auch nicht auf deinen Hof.|–|–
 kapitel|3|13|grund|–|Der Vorrat|{johann} legt jetzt jeden Herbst Mehl für schlechte Zeiten zurück. Sicher ist sicher, sagt er. Großvater hat das auch so gemacht.|–|–
 kapitel|3|14|furt|ort:furt|Die Furt|Du kennst die Furt mit den Trittsteinen? Großvater trug dort zwei Säcke auf einmal hinüber. Ich habe es mit einem versucht und bin nass geworden.|–|–
+kapitel|3|14|steg|projekt:steg|Die Furt|Vom Steg aus sieht man bei klarem Wasser Steine im Bach. Großvater ging dort über eine Furt zum Markt. Ob das noch seine Trittsteine sind?|ort:furt|Die Furt finden
 kapitel|3|14|grund|–|Die Furt|Großvater ging über eine Furt mit Trittsteinen zum Markt. {johann} meint, der Bach hat sie längst fortgespült. Ich glaube, sie liegen noch da.|ort:furt|Die Furt finden
 kapitel|3|15|furt|ort:furt|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. Ich erzähle von Großvaters Furt, und alle schauen zu dir. Du hast sie wiedergefunden.|–|–
 kapitel|3|15|apfel|geschenkt:apfelkraut|Das Erntebrot|Zum Erntebrot kommt das ganze Dorf an die Mühle. Dazu gibt es Apfelkraut, wie du es mir geschenkt hast. Die erste Scheibe ist für dich.|–|–
@@ -396,6 +404,7 @@ kapitel|4|15|apfel|k12:apfel|Ein Rezept für dich|Ich schreibe nie Rezepte auf. 
 kapitel|4|15|torte|k10:torte|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: die Sommertorte, die deinen Namen trägt. Verrat es niemandem.|–|–
 kapitel|4|15|grund|–|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme, aber darauf steht nur ein Satz: Backen nach Gefühl. Mehr braucht es nicht.|–|–
 kapitel|4|16|terrasse|k14:terrasse|Ein Tag ohne Café|Seit ich auf deiner Terrasse saß, will ich mehr: das Café einmal schließen und mit dem ganzen Dorf draußen Kaffee trinken, mitten im Grünen.|–|–
+kapitel|4|16|cafeterrasse|projekt:terrasse|Ein Tag ohne Café|Seit die Terrasse am Café steht, kommt das halbe Dorf zu mir. Einmal will ich trotzdem schließen und mit allen mitten im Grünen Kaffee trinken.|–|–
 kapitel|4|16|zufrieden|zufrieden|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit allen draußen Kaffee trinken. Am liebsten bei dir, von deinem Hof kommt ja meine beste Ware.|–|–
 kapitel|4|16|skeptisch|skeptisch|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit allen draußen sitzen, auch mit dir. Zuletzt lief es zwischen uns nicht gut. Kuchen hilft da meistens.|–|–
 kapitel|4|16|grund|–|Ein Tag ohne Café|Einmal möchte ich das Café schließen und mit dem ganzen Dorf draußen Kaffee trinken. Mitten im Grünen, nicht auf meiner Treppe.|–|–
@@ -418,6 +427,7 @@ kapitel|5|13|grund|–|Urgroßvaters Wagen|Urgroßvaters Salzwagen steht noch in
 kapitel|5|14|mus|k4:mus|Ein Glas an der Kasse|Dein Pflaumenmus schmeckte wie Mutters. Sie stellte auch immer Quittengelee an die Kasse, für Kinder mit Löffel. Hast du ein Glas für mich?|geschenkt:quittengelee|Quittengelee schenken
 kapitel|5|14|grund|–|Ein Glas an der Kasse|Mutter stellte immer ein Glas Quittengelee an die Kasse, für Kinder mit Löffel. Das will ich wieder machen. Hast du ein Glas für mich?|geschenkt:quittengelee|Quittengelee schenken
 kapitel|5|15|gelee|geschenkt:quittengelee|Zwanzig Jahre und ein Tag|Dein Quittengelee steht an der Kasse, und die Kinder kommen extra zu mir. Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür. Danke dir.|–|–
+kapitel|5|15|lichter|projekt:lichterkette|Zwanzig Jahre und ein Tag|Unter den Lichterketten, die du mitgebaut hast, haben wir zwanzig Jahre Markt gefeiert. Jetzt weiß ich, wofür: für die Leute, die wiederkommen.|–|–
 kapitel|5|15|hilfe|anliegen|Zwanzig Jahre und ein Tag|Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür: für die Leute, die wiederkommen, und für alles, was du im Dorf getan hast.|–|–
 kapitel|5|15|grund|–|Zwanzig Jahre und ein Tag|Zwanzig Jahre am Markt, und erst jetzt weiß ich, wofür: für die Leute, die wiederkommen. Danke, dass du eine davon bist.|–|–
 kapitel|5|16|kauf|k13:kauf|Ein Schrank auf Rädern|Urgroßvaters Salzwagen glänzt wieder, auch dank deiner Ware. {lotte} sagt, ein Wagen, der nur glänzt, ist ein Schrank mit Rädern. Er soll fahren.|–|–
