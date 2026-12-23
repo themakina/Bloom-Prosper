@@ -2377,12 +2377,20 @@
       "supplement": [
         "Anlassvielfalt-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "794e3c66bc0af51bbb6722892d4dfcedc42275b59ab62542d37aca9813925004",
+      "results": "d8853da2ba4038ff8431b0c9c20fb239cd0e988e5870da20cdc7f1d0ca50db0b",
+      "supplement": [
+        "Spaetjahre-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "794e3c66bc0af51bbb6722892d4dfcedc42275b59ab62542d37aca9813925004",
-  "results": "d8853da2ba4038ff8431b0c9c20fb239cd0e988e5870da20cdc7f1d0ca50db0b",
+  "code": "e2c57c2b0de6dc039572657473d207c412fd28e85ded818b2f37f3fc5913b49d",
+  "results": "45090d71ab674f8618c17f9f83ab2ad55fba2445d37d797a5c8771d05de579e0",
   "supplement": [
-    "Spaetjahre-Linux.txt"
+    "Umlandnachrichten-Linux.txt"
   ]
 }

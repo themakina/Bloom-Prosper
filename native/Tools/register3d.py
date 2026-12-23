@@ -1965,15 +1965,16 @@ EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindesten
                 Juryspiel="Einreichen in allen sieben Klassen über die Schauseite mit dem Absatz des Kerns unter der Wertung, Blättern ohne Buchung, nach dem Laden gleich, "
                 "alle möglichen Absätze in drei Zeilen im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
-# BP-087.01: Nachrichten aus dem Dorf im Talboten. 208 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
+# BP-087.01: Nachrichten aus dem Dorf im Talboten. 304 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
 # und Wetter, fest je Hof und Tag, in einer freien Zeile oder seit BP-087.02 an Stelle der Erntezeile. Kern und Talbote
-# laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, zuletzt mit den Nachrichten des vierten und fünften Jahres.
-LOG.update(Dorfnachrichtenkern="Spaetjahre-Linux", Dorfnachrichtenspiel="Spaetjahre-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+# laufen auf dem jüngsten Lauf, der Dorfnachrichten.psv oder VillageNews.cs ändert, zuletzt mit dem Umland im zweiten bis
+# fünften Jahr.
+LOG.update(Dorfnachrichtenkern="Umlandnachrichten-Linux", Dorfnachrichtenspiel="Umlandnachrichten-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
-EVIDENCE.update(Dorfnachrichtenkern="264 Sätze an acht Orten, neue bis ins fünfte Jahr, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
+EVIDENCE.update(Dorfnachrichtenkern="360 Sätze an acht Orten, an jedem Ort neue bis ins fünfte Jahr, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
                 "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Dorfnachrichtenspiel="Nachricht des Kerns im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
-                "alle 264 Sätze in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+                "alle 360 Sätze in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # BP-087.02: Nachrichten zur Wetterlage im Talboten. 56 Sätze zu Gewitterguss, angesagtem Gewitter, Frost in der Nacht,
 # Dauerregen, Hitzewelle und Trockenperiode, an etwa zwei von drei Tagen einer Lage, an Stelle der Erntezeile, wenn keine
