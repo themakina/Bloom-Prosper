@@ -336,7 +336,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Until(v,()=>!v.Employee("enno")!.OnDuty,"Schichtende mit Ladung");  // ↳ Ruft Until auf
         worker=v.Employee("enno")!;  // ↳ Setzt worker auf v.Employee("enno")!
         Check(worker.Load==null&&v.WheelHolder==null&&v.LoadLimit==Valley.BarrowLimit&&Free(v,"radish")==carried+1&&  // ↳ Prüft „Vorzeitiges Schichtende“
-            v.F.Tiles.Count(t=>t.Ready)==10-carried-1&&v.F.Money==money&&v.Payroll.Count==1&&Told(v,"Enno Brandt hat die Schicht beendet"),  // ↳ Verknüpft die Teilausdrücke mit ==
+            v.F.Tiles.Count(t=>t.Ready)==10-carried-1&&v.F.Money==money&&v.Payroll.Count==1&&Told(v,v.ShiftText("schichtende",worker))&&v.ShiftText("schichtende",worker).Contains("Enno Brandt"),  // ↳ Schichtende mit dem Satz des Tages und dem Namen (BP-137.03)
             "Vorzeitiges Schichtende");  // ↳ Übergibt "Vorzeitiges Schichtende"
         Console.WriteLine("OK PERSONAL Ernte · Erntekiste 8 Stück mit 2 Wegen, Schubkarre 10 Stück mit 1 Weg, Ware erst am Haus verkäuflich, Schichtende mit Ladung, Neuladen gleich");  // ↳ Gibt "OK PERSONAL Ernte · Erntekiste… aus
     }  // ↳ Ende von HarvestRun
@@ -1721,7 +1721,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
                     actual.F.Tiles.All(t=>Labour(actual,t.Id)==Labour(expected,t.Id)),  // ↳ Die zugeordneten Lohnanteile müssen je Beet auf den Cent stimmen.
                     "Gießkosten je Beet bei unterschiedlicher Bildrate");  // ↳ Ein Ausgleich auf einem anderen Beet reicht nicht.
                 well|=a.Body.Jobs.FirstOrDefault()?.Tool=="fill";  // ↳ Der Weg zum Brunnen ist Teil des Auftrags.
-                if(i==2)Check(actual.Notices.Any(n=>n.Minutes==start&&n.Text.Contains("beginnt die Schicht")),"Dienstbeginn mit richtiger Minute in der Hofpost");  // ↳ Die erste Meldung gehört zur vereinbarten Schichtminute.
+                if(i==2)Check(actual.Notices.Any(n=>n.Minutes==start&&n.Path=="crew"&&n.Text.EndsWith($"Lohn {Euro.Show(wage)} gebucht.",StringComparison.Ordinal)),"Dienstbeginn mit richtiger Minute in der Hofpost");  // ↳ Die erste Meldung gehört zur vereinbarten Schichtminute, ihr Satz wechselt (BP-137.03).
                 if(!loaded&&a.Busy>0&&a.Body.Jobs.Count>0){actual=Reload(actual);loaded=true;}  // ↳ Unterbricht die Tätigkeit nach dem ersten Abschluss.
             }  // ↳ Ende der Zeitvergleiche.
             Check(loaded&&well&&actual.StaffTotals.Tasks==3&&actual.F.Tiles.All(t=>actual.Game.Wet(t)&&Labour(actual,t.Id)>0)&&actual.Employee("enno") is {OnDuty:false,Busy:>0}&&  // ↳ Schicht, Brunnenweg, alle drei Bewässerungen und Ende müssen erfolgt sein.

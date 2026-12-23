@@ -18,7 +18,7 @@ public partial class Main  // ↳ Ergänzt die Bedienprobe
 
         // Jede Warnung mit jeder Einleitung passt in die zwei Zeilen von Karte und Liste.
         int texts=0;  // ↳ Gemessene Warnungen
-        foreach(var f in WarningBook.Frames)foreach(var r in WarningBook.Leads(f.Kind)){  // ↳ Alle Einleitungen aller Warnungen
+        foreach(var f in WarningBook.Warnings)foreach(var r in WarningBook.Leads(f.Kind)){  // ↳ Alle Einleitungen aller Warnungen, die Hinweise misst HintChecks
             string text=WarningBook.Compose(f.Kind,r.Text);  // ↳ Ganzer Text wie in der Hofpost
             Must(Ui.CardLines(text)<=Hud.CardRows&&Ui.PostLines(text)<=Hud.PostRows,$"Warnung zu lang · Karte {Ui.CardLines(text)}, Hofpost {Ui.PostLines(text)} Zeilen · {text}");texts++;  // ↳ Keine Auslassung „…“
         }  // ↳ Ende der Einleitungen
