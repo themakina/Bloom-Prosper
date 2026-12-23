@@ -93,11 +93,12 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public static AnimalProfile Profile(string key)=>Array.Find(Profiles,p=>p.Key==key)??throw new InvalidDataException("Unbekanntes Weidetier.");  // ↳ Nur bekannte Arten.
     public static bool Breed(string key)=>Array.Exists(Profiles,p=>p.Key==key);  // ↳ Prüft einen Artschlüssel ohne Ausnahme.
     static AnimalProfile[]? offers;  // ↳ Wird beim ersten Zugriff aus dem Katalog gebildet.
-    // Kaufbare Weidetiere: Hausschaf und Hausziege, danach die Schaf- und Ziegenrassen aus rasse.json in Katalogfolge (BP-051.03).
-    // Eine Rasse übernimmt das Erzeugnis ihrer Art und trägt eigene Preise, Mengen, Wintermilch und Wesenswerte.
-    public static AnimalProfile[] Offers=>offers??=[..Profiles,..Valley.Library.Breeds.Values.Where(b=>Breed(b.Species)).Select(b=>  // ↳ Nur Rassen mit Verweis auf tier.schaf oder tier.ziege.
-        new AnimalProfile(b.Species,b.Name,b.Spec.Short,b.Spec.Price,b.Spec.Ration,b.Spec.Water,b.Spec.Dung,Profile(b.Species).Product,b.Spec.Daily,b.Card,  // ↳ Art, Namen, Preis und Mengen der Rasse.
-            b.Spec.Winter,b.Spec.Calm,b.Spec.Hardy,b.Spec.Wet,b.Key))];  // ↳ Wintermilch, Wesen und Rassenschlüssel.
+    // Kaufbare Weidetiere je Art: erst die Hofform, dann ihre Rassen aus rasse.json in Katalogfolge, also Hausschaf mit den
+    // Schafrassen vor Hausziege mit den Ziegenrassen (BP-051.03). Eine Rasse übernimmt das Erzeugnis ihrer Art und trägt
+    // eigene Preise, Mengen, Wintermilch und Wesenswerte.
+    public static AnimalProfile[] Offers=>offers??=[..Profiles.SelectMany(kind=>Valley.Library.Breeds.Values.Where(b=>b.Species==kind.Key).Select(b=>  // ↳ Nur Rassen mit Verweis auf die Karte dieser Art.
+        new AnimalProfile(b.Species,b.Name,b.Spec.Short,b.Spec.Price,b.Spec.Ration,b.Spec.Water,b.Spec.Dung,kind.Product,b.Spec.Daily,b.Card,  // ↳ Art, Namen, Preis und Mengen der Rasse.
+            b.Spec.Winter,b.Spec.Calm,b.Spec.Hardy,b.Spec.Wet,b.Key)).Prepend(kind))];  // ↳ Wintermilch, Wesen und Rassenschlüssel, die Hofform steht vorn.
     // Profil eines Tiers im Stall: ohne Rasse das der Art, sonst das der Rasse derselben Art.
     public static AnimalProfile Profile(string kind,string? breed){  // ↳ Wirft bei unbekannten Schlüsseln wie Profile(kind).
         if(breed==null)return Profile(kind);  // ↳ Hausschaf und Hausziege wie bisher.
@@ -106,7 +107,7 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     }  // ↳ Ende von Profile
     // Kaufschlüssel am Offenstall: „schaf“ und „ziege“ für die Art, sonst der Schlüssel einer Rasse wie „wald“.
     public static AnimalProfile? Offer(string key){  // ↳ Liefert null für unbekannte Schlüssel.
-        foreach(var p in Offers)if(p.Breed==null?p.Key==key:p.Breed==key)return p;  // ↳ Arten stehen vorn, Rassenschlüssel unterscheiden sich von Artschlüsseln.
+        foreach(var p in Offers)if(p.Breed==null?p.Key==key:p.Breed==key)return p;  // ↳ Rassenschlüssel unterscheiden sich von Artschlüsseln, die Folge der Liste spielt keine Rolle.
         return null;  // ↳ Weder Art noch Rasse.
     }  // ↳ Ende von Offer
     public static readonly string[] Names=["Flocke","Wolke","Lotte","Bella","Hanni","Resi","Paula","Mona","Frieda","Liesel","Nelli","Wilma"];  // ↳ Rufnamen nach Tiernummer.

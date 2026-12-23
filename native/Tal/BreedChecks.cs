@@ -6,7 +6,8 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
 {  // ↳ Beginn von Main
     // BP-051.03 · Bedient die Seite „Rassen“ im Hühnerstall und im Offenstall mit echten Klicks: Reiter wählen, eine Rasse
     // in der Vergleichsliste auswählen, Henne, Hahn und Waldziege über den Steckbrief kaufen, Sperrgrund aus dem Kern lesen,
-    // Auswahl beim nächsten Besuch, Rassen im Spielstand und Bedienregeln auf allen Seiten. Einzeln mit --tal-rassen.
+    // Reiter Schafe und Ziegen im Offenstall, Auswahl beim nächsten Besuch, Rassen im Spielstand und Bedienregeln auf allen
+    // Seiten. Einzeln mit --tal-rassen.
     IEnumerable<int> BreedChecks(){  // ↳ Definiert BreedChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Probe außerhalb des Testhofs ab
         phase="Tierrassen";  // ↳ Benennt den Abschnitt in Fehlermeldungen
@@ -14,7 +15,10 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
         int controls=0;  // ↳ Zählt die geprüften Bedienflächen
         void Audit(){controls+=Ui.AuditPremium();Ui.AuditFaces();}  // ↳ Regeln der Bedienelemente auf der sichtbaren Seite
         var hens=Flock.Hens;var grazers=Pasture.Offers;  // ↳ Alle Zeilen der beiden Vergleichslisten aus dem Kern
-        Must(hens.Length==3&&grazers.Length==3,$"Rassen im Katalog · {hens.Length} Hühner, {grazers.Length} Weidetiere");  // ↳ Haushuhn mit zwei Rassen, Hausschaf und Hausziege mit der Waldziege
+        Must(hens.Length==5&&grazers.Length==7,$"Rassen im Katalog · {hens.Length} Hühner, {grazers.Length} Weidetiere");  // ↳ Haushuhn mit vier Rassen, Hausschaf mit drei und Hausziege mit zwei Rassen
+        var kinds=Pasture.Profiles.Select(k=>(Label:Hud.Kinds(k),Rows:grazers.Where(p=>p.Key==k.Key).ToArray())).ToArray();  // ↳ Reiter des Offenstalls mit Beschriftung wie im Fenster und ihren Zeilen
+        Must(hens.Length<=Hud.BreedRows&&kinds.All(k=>k.Rows.Length<=Hud.BreedRows),  // ↳ Mehr Zeilen liefen in den Kasten zum Stall, dann braucht die Seite ein Blättern
+            $"Vergleichsliste mit höchstens {Hud.BreedRows} Zeilen · {hens.Length} Hühner, "+string.Join(", ",kinds.Select(k=>$"{k.Rows.Length} {k.Label}")));  // ↳ Nennt die Zahlen im Fehlerfall
 
         // Hühnerstall: frischer Hof, ein Stall, Weizen für die Nacht.
         Open("");LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Frischer Testhof mit Startkasse
@@ -68,14 +72,21 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
             Inspect(stall,false);yield return 0;  // ↳ Klick auf den Stall öffnet die Tierhaltung
             Must(Panel=="flock"&&!Ui.FoldBreedsShown&&!Ui.FoldProductsShown&&Ui.HasAction("Seite Rassen"),"Offenstall öffnet auf der Seite Tiere");  // ↳ Jeder Besuch beginnt bei den Tieren
             Audit();Hit("Seite Rassen");yield return 0;Audit();  // ↳ Zur Seite „Rassen“
-            Must(Ui.FoldBreedsShown&&grazers.All(p=>Ui.HasAction("Rasse "+p.Name)),"Seite Rassen mit allen Weidetieren");  // ↳ Eine wählbare Zeile je Art und Rasse
+            var kind=Pasture.Offer(Ui.BreedPicked(false))?.Key??"schaf";  // ↳ Art der Auswahl, ohne Auswahl das Hausschaf
+            Must(Ui.FoldBreedsShown&&kinds.All(k=>Ui.HasAction("Rassen "+k.Label))&&grazers.All(p=>Ui.HasAction("Rasse "+p.Name)==(p.Key==kind)),  // ↳ Zeilen nur für die Art der Auswahl
+                "Seite Rassen mit Reitern und den Zeilen einer Art");  // ↳ Beschreibt die Erwartung
         }  // ↳ Ende von Grazers
         foreach(var frame in Grazers())yield return frame;  // ↳ Erster Besuch
         Must(Ui.BreedPicked(false)==""&&Ui.TipFor("Tier dieser Rasse kaufen")=="Kauft ein Tier der Rasse Hausschaf."&&Ui.RoleOf("Tier dieser Rasse kaufen")==FaceRole.Primary,  // ↳ Leerer Stall: Kauf ist die Haupthandlung
             "Hausschaf vorgewählt, Kauf führt");  // ↳ Beschreibt die Erwartung
-        foreach(var p in grazers){Hit("Rasse "+p.Name);yield return 0;deepest=Math.Max(deepest,Ui.BreedSheetBottom);}  // ↳ Jeden Steckbrief einmal zeigen
+        foreach(var (label,rows) in kinds){  // ↳ Jeder Reiter mit seinen Zeilen
+            Hit("Rassen "+label);yield return 0;Audit();  // ↳ Wechselt die Art wie ein Spieler
+            Must((Pasture.Offer(Ui.BreedPicked(false))??grazers[0])==rows[0]&&rows.All(p=>Ui.HasAction("Rasse "+p.Name))&&grazers.Except(rows).All(p=>!Ui.HasAction("Rasse "+p.Name)),  // ↳ Hofform gewählt, ohne Auswahl gilt das Hausschaf, nur Zeilen dieser Art
+                $"Reiter {label} wählt {rows[0].Name} · Auswahl {Ui.BreedPicked(false)}");  // ↳ Nennt die Auswahl im Fehlerfall
+            foreach(var p in rows){Hit("Rasse "+p.Name);yield return 0;deepest=Math.Max(deepest,Ui.BreedSheetBottom);}  // ↳ Jeden Steckbrief einmal zeigen
+        }  // ↳ Ende der Reiter
         Must(deepest<=684,$"Steckbriefe enden über den Kaufknöpfen · {deepest:0}");  // ↳ Auch die Weidetiere
-        Hit("Rasse Thüringer Waldziege");yield return 0;Audit();  // ↳ Wählt die Waldziege
+        Hit("Rassen Ziegen");yield return 0;Hit("Rasse Thüringer Waldziege");yield return 0;Audit();  // ↳ Wählt die Waldziege auf dem Reiter Ziegen
         Must(Ui.BreedPicked(false)=="wald"&&Ui.TipFor("Tier dieser Rasse kaufen")=="Kauft ein Tier der Rasse Thüringer Waldziege.","Waldziege gewählt");  // ↳ Steckbrief und Kauf folgen der Auswahl
         cash=V.F.Money;Hit("Tier dieser Rasse kaufen");Drain();yield return 0;  // ↳ Die Figur geht zum Stall und kauft
         Must(V.F.Money==cash-150m&&Fold().Animals.Count(a=>a.Kind=="ziege"&&a.Breed=="wald")==1,$"Waldziege für 150,00 € · Kasse {V.F.Money}");  // ↳ Preis aus rasse.json
@@ -96,7 +107,8 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
         var foldIssues=Ui.FaceIssues.Except(known).Where(i=>i.Contains(" · flock · ")).ToList();  // ↳ Neue Befunde in beiden Ställen
         Must(foldIssues.Count==0,"Bedienregeln auf den Rassenseiten · "+string.Join(" / ",foldIssues));  // ↳ Gekürzte Beschriftung, Haupthandlungen, Trefferflächen und Kontraste
 
-        GD.Print("OK RASSEN IM SPIEL · Seite Rassen im Hühnerstall mit ",hens.Length," Hühnern und im Offenstall mit ",grazers.Length," Weidetieren · ",  // ↳ Gibt das Ergebnis aus
+        GD.Print("OK RASSEN IM SPIEL · Seite Rassen im Hühnerstall mit ",hens.Length," Hühnern und im Offenstall mit ",grazers.Length," Weidetieren auf den Reitern ",  // ↳ Gibt das Ergebnis aus
+            string.Join(" und ",kinds.Select(k=>$"{k.Label} ({k.Rows.Length})"))," · ",  // ↳ Ergänzt die Reiter mit ihren Zeilen
             "Vorwerkhenne 32,00 €, Vorwerkhahn 26,00 € und Sundheimer Henne 36,00 € über den Steckbrief gekauft, zweiter Hahn mit Grund aus dem Kern gesperrt, ",  // ↳ Ergänzt den Hühnerstall
             "Mischung ohne Ruhe und Härte mit Nässe 4 · Waldziege 150,00 € · Auswahl bleibt beim nächsten Besuch, Rassen nach dem Laden erhalten · ",  // ↳ Ergänzt den Offenstall
             "Hofatlas öffnet die Waldziege auf der Seite Rassen ohne Buchung · ",  // ↳ Ergänzt den Weg aus der Karte

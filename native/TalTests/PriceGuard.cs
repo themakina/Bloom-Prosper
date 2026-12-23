@@ -609,7 +609,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         int wool = v.S.Lots.Single(l => l.K == "wolle").Q, milk = v.S.Lots.Single(l => l.K == "milch").Q;  // ↳ Güte der Zutaten im Lager.
         int goat = v.HerdAt(id)!.Animals.Single(a => a.Kind == "ziege").Id;  // ↳ Die Ziege für die Abgabe.
         (string Name, string Tool, string Key, int Grade, int Units, int Site)[] works = [  // ↳ Alle Arbeiten mit Ziel und Angaben.
-            ("Schaf kaufen", "pas_buy", "schaf", 0, 0, id), ("Ziege kaufen", "pas_buy", "ziege", 0, 0, id), ("Waldziege kaufen", "pas_buy", "wald", 0, 0, id),  // ↳ Tierkäufe, auch die Rasse aus rasse.json (BP-051.03).
+            .. Pasture.Offers.Select(o => (o.Female + " kaufen", "pas_buy", o.Breed ?? o.Key, 0, 0, id)),  // ↳ Tierkäufe jeder Art und jeder Rasse aus rasse.json (BP-051.03), die Kopie hat noch zwei Plätze frei.
             ("Heuballen", "pas_hay", "", 0, 1, id),  // ↳ Heukauf.
             ("Heuvorrat", "pas_hay", "", 0, Pasture.MaxBales, id), ("Tränke", "pas_water", "", 0, 0, id), ("Pflege", "pas_care", "", 0, 0, id),  // ↳ Versorgung.
             ("Ausmisten", "pas_muck", "", 0, 0, id), ("Schur", "pas_shear", "", 0, 0, id), ("Melken", "pas_milk", "", 0, 0, id),  // ↳ Einstreu und Ertrag.
