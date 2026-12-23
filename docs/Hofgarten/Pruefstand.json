@@ -2511,80 +2511,88 @@
           "results": "96817c7701d0baef28369c3d3a862e88e5a7fbeaea8735bb6792ba77e36c1f29"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07",
+      "results": "364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac",
+      "supplement": [
+        "Bedienung-Gamepad-Zurueck-Linux.txt",
+        "Bedienung-Hilfe-Ruecksprung-Linux.txt",
+        "Bedienung-Kurzhilfe-Fenster-Linux.txt",
+        "Bedienung-Kurzhilfe-Rest-Linux.txt",
+        "Bedienung-Lernweg-Stopp-Linux.txt",
+        "Bedienung-Pakete13bis16-S21-Linux.txt",
+        "Bedienung-Tasten-Hilfe-Linux.txt",
+        "Gedaechtnis-Linux.txt",
+        "Hausbau-S22-Linux.txt",
+        "Hoftor-Linux.txt",
+        "Nachbarbetriebe-Linux.txt",
+        "Sammlung25-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Gamepad-Zurueck-Linux.txt": {
+          "platform": "Linux",
+          "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
+          "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397"
+        },
+        "Bedienung-Hilfe-Ruecksprung-Linux.txt": {
+          "platform": "Linux",
+          "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
+          "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65"
+        },
+        "Bedienung-Kurzhilfe-Fenster-Linux.txt": {
+          "platform": "Linux",
+          "code": "a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182",
+          "results": "8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589"
+        },
+        "Bedienung-Kurzhilfe-Rest-Linux.txt": {
+          "platform": "Linux",
+          "code": "f970c7df4d269a17a586de8b8904d5f9389e8612f000ffeca4b1569895a7f697",
+          "results": "e123c125f19309cb58349b3f8d32f61efccbe8f5c46440009142f5d72b26dfe7"
+        },
+        "Bedienung-Lernweg-Stopp-Linux.txt": {
+          "platform": "Linux",
+          "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
+          "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b"
+        },
+        "Bedienung-Pakete13bis16-S21-Linux.txt": {
+          "platform": "Linux",
+          "code": "07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751",
+          "results": "fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178"
+        },
+        "Bedienung-Tasten-Hilfe-Linux.txt": {
+          "platform": "Linux",
+          "code": "c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a",
+          "results": "474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30"
+        },
+        "Gedaechtnis-Linux.txt": {
+          "platform": "Linux",
+          "code": "9fbf82fd9c668fc5e1351e03c8fbac1d5f0ae613d5c6b674b9a44a621db7444d",
+          "results": "33025599ac1c4237ea0184a9b69a8f1de1d681f9068c9a377fb46d31268cb590"
+        },
+        "Hausbau-S22-Linux.txt": {
+          "platform": "Linux",
+          "code": "0f6527ba8fbd3653dd37cc4f361c217e747ebb5c939475a6624e23bae63e7eb0",
+          "results": "9ac290302a9a3948b71e04548851884ce1942907a7914622417ae25849e00bc3"
+        },
+        "Hoftor-Linux.txt": {
+          "platform": "Linux",
+          "code": "963ee75c37cb44ffe92662492087ebf321a7e66b7f0b2155108e8117478128fc",
+          "results": "00f29fba0f144c8e7181ab5d89628c038b7d15e5c88f0c0e4bdc4093f8cfbfc6"
+        },
+        "Nachbarbetriebe-Linux.txt": {
+          "platform": "Linux",
+          "code": "4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50",
+          "results": "cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "b9ebca15fb4783e42c3a1d4b02b0da107cb42a74cd107a920a3dfab5dfb3bc07",
-  "results": "364db268c6f1adcc35635aae0a1382d140d947b58a98ed143270aea3dc0132ac",
+  "code": "887409ae1c3078862be7ea92d978e58bc29019365f531dbac5ada64e579c84d0",
+  "results": "f59e98e5aff7e3d274cf0123d3358f4d7bc06dcd8730cb905b772f45d8174970",
   "supplement": [
-    "Bedienung-Gamepad-Zurueck-Linux.txt",
-    "Bedienung-Hilfe-Ruecksprung-Linux.txt",
-    "Bedienung-Kurzhilfe-Fenster-Linux.txt",
-    "Bedienung-Kurzhilfe-Rest-Linux.txt",
-    "Bedienung-Lernweg-Stopp-Linux.txt",
-    "Bedienung-Pakete13bis16-S21-Linux.txt",
-    "Bedienung-Tasten-Hilfe-Linux.txt",
-    "Gedaechtnis-Linux.txt",
-    "Hausbau-S22-Linux.txt",
-    "Hoftor-Linux.txt",
-    "Nachbarbetriebe-Linux.txt",
-    "Sammlung25-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Gamepad-Zurueck-Linux.txt": {
-      "platform": "Linux",
-      "code": "25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7",
-      "results": "9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397"
-    },
-    "Bedienung-Hilfe-Ruecksprung-Linux.txt": {
-      "platform": "Linux",
-      "code": "9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803",
-      "results": "24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65"
-    },
-    "Bedienung-Kurzhilfe-Fenster-Linux.txt": {
-      "platform": "Linux",
-      "code": "a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182",
-      "results": "8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589"
-    },
-    "Bedienung-Kurzhilfe-Rest-Linux.txt": {
-      "platform": "Linux",
-      "code": "f970c7df4d269a17a586de8b8904d5f9389e8612f000ffeca4b1569895a7f697",
-      "results": "e123c125f19309cb58349b3f8d32f61efccbe8f5c46440009142f5d72b26dfe7"
-    },
-    "Bedienung-Lernweg-Stopp-Linux.txt": {
-      "platform": "Linux",
-      "code": "fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b",
-      "results": "59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b"
-    },
-    "Bedienung-Pakete13bis16-S21-Linux.txt": {
-      "platform": "Linux",
-      "code": "07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751",
-      "results": "fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178"
-    },
-    "Bedienung-Tasten-Hilfe-Linux.txt": {
-      "platform": "Linux",
-      "code": "c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a",
-      "results": "474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30"
-    },
-    "Gedaechtnis-Linux.txt": {
-      "platform": "Linux",
-      "code": "9fbf82fd9c668fc5e1351e03c8fbac1d5f0ae613d5c6b674b9a44a621db7444d",
-      "results": "33025599ac1c4237ea0184a9b69a8f1de1d681f9068c9a377fb46d31268cb590"
-    },
-    "Hausbau-S22-Linux.txt": {
-      "platform": "Linux",
-      "code": "0f6527ba8fbd3653dd37cc4f361c217e747ebb5c939475a6624e23bae63e7eb0",
-      "results": "9ac290302a9a3948b71e04548851884ce1942907a7914622417ae25849e00bc3"
-    },
-    "Hoftor-Linux.txt": {
-      "platform": "Linux",
-      "code": "963ee75c37cb44ffe92662492087ebf321a7e66b7f0b2155108e8117478128fc",
-      "results": "00f29fba0f144c8e7181ab5d89628c038b7d15e5c88f0c0e4bdc4093f8cfbfc6"
-    },
-    "Nachbarbetriebe-Linux.txt": {
-      "platform": "Linux",
-      "code": "4ed5111d51b1bae4bc6a997005609ea91fbe72381e7b8bc6c91d42dfb62a8c50",
-      "results": "cde3de5a5db9ed6900f480eae7e236597abb7157e12e57dbf475a4e2cc563fd4"
-    }
-  }
+    "Einrichten-Linux.txt"
+  ]
 }

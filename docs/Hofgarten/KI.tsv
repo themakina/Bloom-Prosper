@@ -810,7 +810,7 @@ BP-018.19	Freie Beckenformen und Abdeckung planen	objects	Bloom Objects	Geplant	
 BP-021.25	Geschlossene Räume und gemeinsame Wände erkennen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.26	Wände mit Türen und Fenstern umbauen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.27	Boden, Tapete und Außenflächen getrennt gestalten	engine	Bloom Engine	Kein Modellauftrag	–
-BP-021.28	Möbel mit nutzbarer Vorderseite platzieren	engine	Bloom Engine	Geplant	–
+BP-021.28	Möbel mit nutzbarer Vorderseite platzieren	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.29	Raumnutzung aus erreichbarer Einrichtung ableiten	engine	Bloom Engine	Geplant	–
 BP-021.30	Anbauten mit schrägen Wänden und Innenhof gestalten	engine	Bloom Engine	Geplant	–
 BP-021.31	Weitere Geschosse mit Treppe und Gaube erproben	engine	Bloom Engine	Geplant	–
@@ -818,8 +818,8 @@ BP-021.32	Geräteschuppen und Regenstation mit Einbauten ausstatten	engine	Bloom
 BP-021.33	Dachformen und Dachneigung wählen	engine	Bloom Engine	Geplant	–
 BP-021.34	Wandhöhe, Sockel und Stufen am Eigenheim	engine	Bloom Engine	Geplant	–
 BP-021.35	Keller unter dem Eigenheim	engine	Bloom Engine	Geplant	–
-BP-021.36	Einrichtung aus einem großen Katalog wählen	engine	Bloom Engine	Geplant	–
-BP-021.37	Einrichtung einlagern, umstellen und verkaufen	engine	Bloom Engine	Geplant	–
+BP-021.36	Einrichtung aus einem großen Katalog wählen	engine	Bloom Engine	Kein Modellauftrag	–
+BP-021.37	Einrichtung einlagern, umstellen und verkaufen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.38	Raumwirkung aus Größe, Licht und Einrichtung	engine	Bloom Engine	Geplant	–
 BP-021.39	Licht im Haus planen	engine	Bloom Engine	Geplant	–
 BP-021.40	Räume und ganzes Haus verschieben, drehen und kopieren	engine	Bloom Engine	Geplant	–
