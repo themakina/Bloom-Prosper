@@ -23,7 +23,7 @@ static class EchoTests  // ↳ Kernprobe der Echos der Lieferungen
         Weights();  // ↳ Wahl nach Gewicht
         var deal=Contracts();  // ↳ Abholungen aus Lieferverträgen
         var request=Request();  // ↳ Eine gelieferte Anfrage
-        Console.WriteLine($"OK ECHO DER LIEFERUNGEN · {rows} Echos für {Valley.Content.Buyers.Count} Betriebe, je Ware, Jahreszeit und Jahr mindestens {fewest} Sätze, jede Zeile erreichbar, "+  // ↳ Marker der Kernprobe
+        Console.WriteLine($"OK ECHO DER LIEFERUNGEN · {rows} Echos für {Valley.Content.Buyers.Count} Betriebe, neue bis ins {OccasionTable.LastYear}. Jahr, je Ware, Jahreszeit und Jahr mindestens {fewest} Sätze, jede Zeile erreichbar, "+  // ↳ Marker der Kernprobe, mit dem letzten Jahr neuer Echos
             $"nach {deal.Rounds} Abholungen an {deal.Shown} Morgen im Talboten ohne verdrängte Meldung, erste: „{deal.First}“, Jahreszeit vom Liefertag, "+  // ↳ Belege aus den Abholungen
             $"nach der Anfrage {request}, andere Belege ohne Echo, gleich nach dem Laden, ohne Zufallszug und Buchung");  // ↳ Ende des Markers
     }  // ↳ Ende von Run
@@ -50,7 +50,7 @@ static class EchoTests  // ↳ Kernprobe der Echos der Lieferungen
         }  // ↳ Ende der Zeilen
         HashSet<RequestOccasion> reached=[];  // ↳ Zeilen, die mindestens einmal in Frage kommen
         int fewest=int.MaxValue;  // ↳ Kleinste Auswahl
-        foreach(var (id,buyer) in Valley.Content.Buyers)foreach(var k in buyer.Wants)for(int season=0;season<4;season++)for(int year=1;year<=OccasionTable.LastYear+2;year++){  // ↳ Betrieb, Ware, Jahreszeit und fünf Jahre
+        foreach(var (id,buyer) in Valley.Content.Buyers)foreach(var k in buyer.Wants)for(int season=0;season<4;season++)for(int year=1;year<=OccasionTable.LastYear+2;year++){  // ↳ Betrieb, Ware, Jahreszeit, alle Jahre mit eigenen Echos und zwei danach
             var list=EchoBook.Candidates(id,k,season,year);  // ↳ Auswahl für diese Lieferung
             foreach(var (row,_) in list)reached.Add(row);  // ↳ Merkt erreichbare Zeilen
             string at=$"{id} · {k} · Jahreszeit {season} · Jahr {year}";  // ↳ Ort eines Fehlers

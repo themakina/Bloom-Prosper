@@ -56,7 +56,7 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
         var (told,share)=Situations();  // ↳ Auswahl und Anteil der Wetterlagen
         string harvest=Harvest();  // ↳ Erntezeile nach einer echten Ernte
         var paper=Paper(harvest);  // ↳ Platz im Talboten auf einem neuen Hof
-        Console.WriteLine($"OK DORFNACHRICHTEN · {rows} Nachrichten an {NewsBook.Places.Length} Orten, je Jahreszeit und Jahr mindestens {fewest} ohne Wetter und keine Wiederholung "+  // ↳ Marker der Kernprobe
+        Console.WriteLine($"OK DORFNACHRICHTEN · {rows} Nachrichten an {NewsBook.Places.Length} Orten, neue bis ins {NewsBook.LastYear}. Jahr, je Jahreszeit und Jahr mindestens {fewest} ohne Wetter und keine Wiederholung "+  // ↳ Marker der Kernprobe, mit dem letzten Jahr neuer Nachrichten
             $"in einer Jahreszeit, jede Zeile erreichbar, an {paper.Shown} von {paper.Days} Tagen im Talboten ohne verdrängte Meldung, erste: „{paper.First}“, "+  // ↳ Mit Belegen aus dem Lauf
             "gleich nach dem Laden, ohne Zufallszug und Buchung");  // ↳ Ende des Markers
         Console.WriteLine($"OK DORFNACHRICHTEN ZUR WETTERLAGE · {told} Nachrichten zu {NewsBook.Situations.Length} Wetterlagen, an {share} % der Tage einer Lage, "+  // ↳ Marker der Wetterlagen (BP-087.02)
@@ -76,7 +76,7 @@ static class NewsTests  // ↳ Kernprobe der Nachrichten aus dem Dorf
             Check(r.Line==r.Place+" · "+r.Text&&!r.Text.StartsWith(r.Place,StringComparison.Ordinal),"Ort doppelt: "+r.Text);  // ↳ Der Ort steht nur im Kopf
         }  // ↳ Ende der Zeilen
         int fewest=int.MaxValue;  // ↳ Kleinste Auswahl ohne Wetter
-        for(int year=1;year<=NewsBook.LastYear+2;year++)for(int season=0;season<4;season++){  // ↳ Fünf Jahre, alle Jahreszeiten
+        for(int year=1;year<=NewsBook.LastYear+2;year++)for(int season=0;season<4;season++){  // ↳ Alle Jahre mit eigenen Nachrichten und zwei danach, alle Jahreszeiten
             var general=NewsBook.General(season,year);  // ↳ Nachrichten ohne Wetter
             fewest=Math.Min(fewest,general.Count);  // ↳ Merkt die kleinste Auswahl
             Check(general.Count>=NewsBook.Fewest&&general.All(r=>r.From<=year&&r.Seasons.Contains(season)),$"Auswahl Jahr {year} Jahreszeit {season}");  // ↳ Genug und nur passende Zeilen

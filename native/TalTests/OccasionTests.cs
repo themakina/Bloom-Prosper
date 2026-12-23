@@ -16,7 +16,7 @@ static class OccasionTests  // ↳ Probe der Anlässe unter den Anfragen
         Weights();  // ↳ Gewichte und Wahl
         string harvest=Harvest();  // ↳ Anlass der ersten echten Anfrage
         Calendar();  // ↳ Ausgabetag und Spieljahr
-        Console.WriteLine($"OK ANLÄSSE DER ANFRAGEN · {rows} Anlässe für {Valley.Content.Buyers.Count} Betriebe, je Ware und Jahreszeit mindestens {texts} Sätze, "+  // ↳ Marker für das Register
+        Console.WriteLine($"OK ANLÄSSE DER ANFRAGEN · {rows} Anlässe für {Valley.Content.Buyers.Count} Betriebe, neue bis ins {RequestBook.LastYear}. Jahr, je Ware und Jahreszeit mindestens {texts} Sätze, "+  // ↳ Marker für das Register, mit dem letzten Jahr neuer Anlässe
             $"der häufigste bei höchstens {share} %, ohne Namen und Termine, "+  // ↳ Abwechslung schon im ersten Jahr (BP-065.30)
             $"erste Ernte: „{harvest}“, gleich nach dem Laden, ohne Zufallszug und Buchung, Jahreszeit und Jahr vom Ausgabetag");  // ↳ Nennt den gezeigten Satz
     }  // ↳ Ende von Run
@@ -41,7 +41,7 @@ static class OccasionTests  // ↳ Probe der Anlässe unter den Anfragen
             for(int year=1;year<=RequestBook.LastYear;year++){  // ↳ Jedes Jahr mit eigenen Anlässen
                 Check(all.Count(r=>r.Buyer==id&&r.From==year&&r.Fit("")==0)>=2,$"{id} hat im Jahr {year} keine zwei allgemeinen Anlässe");  // ↳ Abwechslung auch für Waren ohne eigenen Satz
             }  // ↳ Ende der Jahre
-            foreach(var k in buyer.Wants)for(int season=0;season<4;season++)for(int year=1;year<=RequestBook.LastYear+2;year++){  // ↳ Ware, Jahreszeit und fünf Jahre
+            foreach(var k in buyer.Wants)for(int season=0;season<4;season++)for(int year=1;year<=RequestBook.LastYear+2;year++){  // ↳ Ware, Jahreszeit, alle Jahre mit eigenen Anlässen und zwei danach
                 var list=RequestBook.Candidates(id,k,season,year);  // ↳ Auswahl für diese Lage
                 foreach(var (row,_) in list)reached.Add(row);  // ↳ Merkt erreichbare Zeilen
                 string at=$"{id} · {k} · Jahreszeit {season} · Jahr {year}";  // ↳ Ort eines Fehlers
