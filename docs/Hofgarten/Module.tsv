@@ -122,6 +122,7 @@ native/Tal/DeviceWindow.cs	Client	BP-081 BP-132 BP-084 BP-082	34	–
 native/Tal/DirectorChecks.cs	Clienttest	BP-088 BP-080 BP-087	3	–
 native/Tal/EarthChecks.cs	Clienttest	BP-013	1	–
 native/Tal/EarthPanel.cs	Client	BP-013	10	–
+native/Tal/EchoChecks.cs	Clienttest	BP-087	1	–
 native/Tal/EgoBody.cs	Client	BP-100 BP-102	12	–
 native/Tal/EgoBodyChecks.cs	Clienttest	BP-100 BP-102	7	–
 native/Tal/EgoFarmChecks.cs	Clienttest	BP-100 BP-024 BP-065	4	–
@@ -401,7 +402,7 @@ native/Tal/project.godot	Konfiguration	BP-118	0	–
 native/TalCore/Activity.cs	Kern	BP-024 BP-032 BP-065 BP-030 BP-066 BP-115 BP-031 BP-043 BP-044 BP-068 BP-038 BP-021	169	–
 native/TalCore/AirCargo.cs	Kern	BP-103 BP-046 BP-106	29	–
 native/TalCore/Airflow.cs	Kern	BP-032 BP-103 BP-106 BP-018 BP-046	29	–
-native/TalCore/Anfragen.psv	Kern	BP-065 BP-067 BP-094	0	–
+native/TalCore/Anfragen.psv	Kern	BP-065 BP-067 BP-087 BP-094	0	–
 native/TalCore/Apiary.cs	Kern	BP-052 BP-046 BP-054 BP-034 BP-067	44	–
 native/TalCore/Assembly.cs	Kern	BP-021 BP-017 BP-018	26	–
 native/TalCore/Ausschluss.regex	Katalog	BP-114 BP-123	0	–
@@ -436,6 +437,7 @@ native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045
 native/TalCore/CropCover.cs	Kern	BP-072 BP-007	34	–
 native/TalCore/Deals.cs	Kern	BP-066 BP-071 BP-106 BP-115	147	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	20	–
+native/TalCore/DeliveryEchoes.cs	Kern	BP-087 BP-065 BP-066 BP-068	7	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
 native/TalCore/DeviceBenchmark.cs	Kern	BP-081 BP-084	17	–
 native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
@@ -537,6 +539,7 @@ native/TalCore/KitchenPlan.cs	Kern	BP-070 BP-065 BP-068 BP-071	23	–
 native/TalCore/Klang/Foley.cs	Kern	BP-104	20	–
 native/TalCore/Klang/Songbook.cs	Kern	BP-104	71	–
 native/TalCore/Klang/Synth.cs	Kern	BP-104	31	–
+native/TalCore/Lieferechos.psv	Kern	BP-087 BP-065 BP-066 BP-068	0	–
 native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016 BP-134 BP-014	24	–
 native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	19	–
 native/TalCore/LocalNames.cs	Kern	BP-058 BP-081 BP-082 BP-084	5	–
@@ -587,7 +590,7 @@ native/TalCore/Recycling.cs	Kern	BP-041 BP-048 BP-066	34	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RegionHistory.cs	Kern	BP-093 BP-090 BP-094 BP-137	12	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
-native/TalCore/RequestOccasions.cs	Kern	BP-065 BP-067 BP-094	7	–
+native/TalCore/RequestOccasions.cs	Kern	BP-065 BP-067 BP-087 BP-094	12	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088 BP-066	13	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	15	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
@@ -680,6 +683,7 @@ native/TalTests/DirectorBalance.cs	Kerntest	BP-088 BP-080	5	–
 native/TalTests/DirectorTests.cs	Kerntest	BP-088 BP-080	18	–
 native/TalTests/DispatchTests.cs	Kerntest	BP-064	13	–
 native/TalTests/DownpourTests.cs	Kerntest	BP-103 BP-032 BP-091	10	–
+native/TalTests/EchoTests.cs	Kerntest	BP-087	11	–
 native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	61	–
 native/TalTests/ExpansionTests.cs	Kerntest	BP-010	6	–
 native/TalTests/FarmFixtures.cs	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	4	–
@@ -727,7 +731,7 @@ native/TalTests/MarketTests.cs	Kerntest	BP-066 BP-080	19	–
 native/TalTests/MasterTests.cs	Kerntest	BP-094 BP-007 BP-090	13	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024 BP-115 BP-042	14	–
-native/TalTests/NewsTests.cs	Kerntest	BP-087	13	–
+native/TalTests/NewsTests.cs	Kerntest	BP-087	14	–
 native/TalTests/OccasionTests.cs	Kerntest	BP-065 BP-067	8	–
 native/TalTests/OrchardTests.cs	Kerntest	BP-034	7	–
 native/TalTests/OutskirtsTests.cs	Kerntest	BP-093 BP-047 BP-063 BP-066 BP-068	10	–

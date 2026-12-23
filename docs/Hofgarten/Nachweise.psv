@@ -1459,3 +1459,5 @@ dorfnachrichten|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Dorfnachrichtenkern
 dorfnachrichtenspiel|Tal/Operations.cs|Tal/NewsChecks.cs|Dorfnachrichtenspiel|OK DORFNACHRICHTEN IM TALBOTEN ·|NewsChecks
 wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DORFNACHRICHTEN ZUR WETTERLAGE ·|Run
 wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
+echokern|TalCore/DeliveryEchoes.cs|TalTests/EchoTests.cs|Echokern|OK ECHO DER LIEFERUNGEN ·|Run
+echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN IM TALBOTEN ·|EchoChecks

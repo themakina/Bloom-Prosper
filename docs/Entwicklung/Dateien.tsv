@@ -402,6 +402,7 @@ docs/Weitental2/Tests31/Landpreis-Linux.txt	Referenz	Prüfprotokoll und Messdate
 docs/Weitental2/Tests31/Langzeitprobe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lernweg-Beete-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lieferanten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Lieferecho-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lieferkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Liefertermine-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Liefervertrag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -801,6 +802,8 @@ native/Tal/EarthChecks.cs	Quelle	Godot-Client	Clienttest	BP-013	Quelltext	–
 native/Tal/EarthChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EarthPanel.cs	Quelle	Godot-Client	Client	BP-013	Quelltext	–
 native/Tal/EarthPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EchoChecks.cs	Quelle	Godot-Client	Clienttest	BP-087	Quelltext	–
+native/Tal/EchoChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoBody.cs	Quelle	Godot-Client	Client	BP-100 BP-102	Quelltext	–
 native/Tal/EgoBody.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EgoBodyChecks.cs	Quelle	Godot-Client	Clienttest	BP-100 BP-102	Quelltext	–
@@ -1700,7 +1703,7 @@ native/Tal/project.godot	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
 native/TalCore/Activity.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-065 BP-030 BP-066 BP-115 BP-031 BP-043 BP-044 BP-068 BP-038 BP-021	Quelltext	–
 native/TalCore/AirCargo.cs	Quelle	Hofsimulation	Kern	BP-103 BP-046 BP-106	Quelltext	–
 native/TalCore/Airflow.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106 BP-018 BP-046	Quelltext	–
-native/TalCore/Anfragen.psv	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-094	UTF-8	–
+native/TalCore/Anfragen.psv	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-087 BP-094	UTF-8	–
 native/TalCore/Apiary.cs	Quelle	Hofsimulation	Kern	BP-052 BP-046 BP-054 BP-034 BP-067	Quelltext	–
 native/TalCore/Assembly.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017 BP-018	Quelltext	–
 native/TalCore/Ausschluss.regex	Quelle	Hofsimulation	Katalog	BP-114 BP-123	UTF-8	–
@@ -1736,6 +1739,7 @@ native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064
 native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071 BP-106 BP-115	Quelltext	–
 native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
+native/TalCore/DeliveryEchoes.cs	Quelle	Hofsimulation	Kern	BP-087 BP-065 BP-066 BP-068	Quelltext	–
 native/TalCore/DemandPulse.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065	Quelltext	–
 native/TalCore/DeviceBenchmark.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/DiscoverySearch.cs	Quelle	Hofsimulation	Kern	BP-138	Quelltext	–
@@ -1837,6 +1841,7 @@ native/TalCore/KitchenPlan.cs	Quelle	Hofsimulation	Kern	BP-070 BP-065 BP-068 BP-
 native/TalCore/Klang/Foley.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Songbook.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Klang/Synth.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/Lieferechos.psv	Quelle	Hofsimulation	Kern	BP-087 BP-065 BP-066 BP-068	UTF-8	–
 native/TalCore/LinearBuild.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016 BP-134 BP-014	Quelltext	–
 native/TalCore/LivingWorld.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
 native/TalCore/LocalNames.cs	Quelle	Hofsimulation	Kern	BP-058 BP-081 BP-082 BP-084	Quelltext	–
@@ -1887,7 +1892,7 @@ native/TalCore/Recycling.cs	Quelle	Hofsimulation	Kern	BP-041 BP-048 BP-066	Quell
 native/TalCore/Regalplan.psv	Quelle	Hofsimulation	Kern	BP-065 BP-062	UTF-8	–
 native/TalCore/RegionHistory.cs	Quelle	Hofsimulation	Kern	BP-093 BP-090 BP-094 BP-137	Quelltext	–
 native/TalCore/RepeatedRoutes.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–
-native/TalCore/RequestOccasions.cs	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-094	Quelltext	–
+native/TalCore/RequestOccasions.cs	Quelle	Hofsimulation	Kern	BP-065 BP-067 BP-087 BP-094	Quelltext	–
 native/TalCore/Requests.cs	Quelle	Hofsimulation	Kern	BP-067 BP-088 BP-066	Quelltext	–
 native/TalCore/ResourceRegister.cs	Quelle	Hofsimulation	Kern	BP-115 BP-037	Quelltext	–
 native/TalCore/Rest.cs	Quelle	Hofsimulation	Kern	BP-004 BP-056	Quelltext	–
@@ -1981,6 +1986,7 @@ native/TalTests/DirectorBalance.cs	Quelle	Kernproben und Windows-Paket	Kerntest	
 native/TalTests/DirectorTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-088 BP-080	Quelltext	–
 native/TalTests/DispatchTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-064	Quelltext	–
 native/TalTests/DownpourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
+native/TalTests/EchoTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-087	Quelltext	–
 native/TalTests/EnterpriseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Quelltext	–
 native/TalTests/ExpansionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-010	Quelltext	–
 native/TalTests/FarmFixtures.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	Quelltext	–

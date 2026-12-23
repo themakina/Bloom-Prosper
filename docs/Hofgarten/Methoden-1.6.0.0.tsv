@@ -985,6 +985,7 @@ geändert	native/Tal/EarthPanel.cs	Tal.Main.UpdateEarth(EarthPlan ?)	native/Tal/
 geändert	native/Tal/EarthPanel.cs	Tal.Main.SetGrade(string,int)	native/Tal/EarthPanel.cs	Tal.Main.SetGrade(string,int)	28	–	BP-013	Fachvergleich offen
 geändert	native/Tal/EarthPanel.cs	Tal.Hud.Topography()	native/Tal/EarthPanel.cs	Tal.Hud.Topography()	53	–	BP-013	Fachvergleich offen
 geändert	native/Tal/EarthPanel.cs	Tal.Hud.EarthPanel()	native/Tal/EarthPanel.cs	Tal.Hud.EarthPanel()	89	–	BP-013	Fachvergleich offen
+neu	–	–	native/Tal/EchoChecks.cs	Tal.Main.EchoChecks()	10	–	BP-087	Fachvergleich offen
 neu	–	–	native/Tal/EgoBody.cs	Tal.Person.EgoBodyShown.get	10	–	BP-100 BP-102	Fachvergleich offen
 neu	–	–	native/Tal/EgoBody.cs	Tal.Person.EgoBodyShown.set	10	–	BP-100 BP-102	Fachvergleich offen
 neu	–	–	native/Tal/EgoBody.cs	Tal.Person.HandAt(int)	11	–	BP-100 BP-102	Fachvergleich offen
@@ -2721,7 +2722,7 @@ neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-1
 geändert	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	native/Tal/Playthrough.cs	Tal.Main.Shot(string)	32	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	44	–	BP-003 BP-117 BP-018	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	89	–	BP-003 BP-117 BP-018	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	506	–	BP-003 BP-117 BP-018	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	508	–	BP-003 BP-117 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.HeaderEdge	8	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Hud.SeedSightTrace(int,float,float,float,float)	9	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
 neu	–	–	native/Tal/PointSeedChecks.cs	Tal.Main.PointSeedChecks(byte [  ])	13	–	BP-031 BP-032 BP-065 BP-111	Fachvergleich offen
@@ -5450,6 +5451,13 @@ neu	–	–	native/TalCore/DecisionMemory.cs	Tal.BloomHub.Record(BloomTicket,Opt
 neu	–	–	native/TalCore/DecisionMemory.cs	Tal.BloomHub.Dawn()	117	–	BP-083 BP-085 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/DecisionMemory.cs	Tal.BloomHub.NextDaily()	127	–	BP-083 BP-085 BP-058	Fachvergleich offen
 neu	–	–	native/TalCore/DecisionMemory.cs	Tal.BloomHub.Revise(BloomTicket,MindAnswer)	141	–	BP-083 BP-085 BP-058	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.EchoBook.All	13	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.EchoBook.Candidates(string,string,int,int)	15	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.EchoBook.Pick(string,string,int,int,uint)	17	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.EchoBook.Place(string)	19	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.EchoBook.BuyerOf(int)	21	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.Valley.EchoDelivery()	31	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
+neu	–	–	native/TalCore/DeliveryEchoes.cs	Tal.Valley.DeliveryEcho()	42	–	BP-087 BP-065 BP-066 BP-068	Fachvergleich offen
 neu	–	–	native/TalCore/DemandPulse.cs	Tal.DemandFocus.ctor(int,string,string,bool)	8	–	BP-080 BP-086 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/DemandPulse.cs	Tal.DemandFocus.Valid(int)	11	–	BP-080 BP-086 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/DemandPulse.cs	Tal.DemandOption.ctor(string,int,string,decimal)	14	–	BP-080 BP-086 BP-065	Fachvergleich offen
@@ -7700,13 +7708,18 @@ neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.RegionDue(string,int)	86	
 neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.Discover(OutskirtsBook,string)	89	–	BP-093 BP-090 BP-094 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/RegionHistory.cs	Tal.Valley.RegionLines(Func < int , int >)	97	–	BP-093 BP-090 BP-094 BP-137	Fachvergleich offen
 geändert	native/TalCore/RepeatedRoutes.cs	Tal.Valley.SendPlan(int,Manifest)	native/TalCore/RepeatedRoutes.cs	Tal.Valley.SendPlan(int,Manifest)	57	–	BP-024 BP-042	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestOccasion.ctor(string,string [  ],string [  ],int [  ],int,string)	14	–	BP-065 BP-067 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestOccasion.Fit(string)	17	–	BP-065 BP-067 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.Candidates(string,string,int,int)	28	–	BP-065 BP-067 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.Pick(string,string,int,int,uint)	37	–	BP-065 BP-067 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.Read()	49	–	BP-065 BP-067 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.Read().Bad(string,string)	54	–	BP-065 BP-067 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/RequestOccasions.cs	Tal.Valley.RequestOccasion(Offer)	85	–	BP-065 BP-067 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestOccasion.ctor(string,string [  ],string [  ],int [  ],int,string)	16	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestOccasion.Fit(string)	19	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.OccasionTable.ctor(string,int,int,bool)	27	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.OccasionTable.All	31	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.OccasionTable.Candidates(string,string,int,int)	35	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.OccasionTable.Pick(string,string,int,int,uint)	45	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.OccasionTable.Read(string,int,int,bool)	57	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.OccasionTable.Read(string,int,int,bool).Bad(string,string)	63	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.All	95	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.Candidates(string,string,int,int)	97	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.RequestBook.Pick(string,string,int,int,uint)	99	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
+neu	–	–	native/TalCore/RequestOccasions.cs	Tal.Valley.RequestOccasion(Offer)	106	–	BP-065 BP-067 BP-087 BP-094	Fachvergleich offen
 geändert	native/TalCore/Requests.cs	Tal.Valley.RequestQuote(bool)	native/TalCore/Requests.cs	Tal.Valley.RequestQuote(bool)	36	–	BP-067 BP-088 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/Requests.cs	Tal.Valley.RequestTerms.ctor(int,string,string,int,int,int,bool,decimal,decimal ?)	27	–	BP-067 BP-088 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/Requests.cs	Tal.Valley.CurrentTerms()	29	–	BP-067 BP-088 BP-066	Fachvergleich offen
@@ -8554,22 +8567,22 @@ neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventLine()	343	–	BP-08
 neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.EventNotice()	347	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.AtEvent(Agent)	361	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/VillageEvents.cs	Tal.Valley.FestivalSentence(int)	363	–	BP-088 BP-058 BP-066 BP-087 BP-094	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.VillageNewsRow.ctor(string,int [  ],int,string,string)	19	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.VillageNewsRow.Line	21	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.Possible(string,int)	34	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.SituationName(string)	36	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.General(int,int)	41	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.ForWeather(int,string)	43	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.Read()	45	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.Read().Bad(string,string)	50	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsRoll(uint,int,int,int)	88	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.Shuffle(List < VillageNewsRow >,List < int >,uint)	91	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsBag(uint,int,int)	104	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsOf(uint,int,int,int,string,string)	113	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsSituation	134	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.VillageNews()	138	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.HarvestLine(string)	150	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.LocalNews(int)	155	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.VillageNewsRow.ctor(string,int [  ],int,string,string)	21	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.VillageNewsRow.Line	23	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.Possible(string,int)	36	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.SituationName(string)	38	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.General(int,int)	43	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.ForWeather(int,string)	45	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.Read()	47	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.NewsBook.Read().Bad(string,string)	52	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsRoll(uint,int,int,int)	90	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.Shuffle(List < VillageNewsRow >,List < int >,uint)	93	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsBag(uint,int,int)	106	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsOf(uint,int,int,int,string,string)	115	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.NewsSituation	136	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.VillageNews()	141	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.HarvestLine(string)	153	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/VillageNews.cs	Tal.Valley.LocalNews(int)	158	–	BP-087 BP-058 BP-065 BP-093 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.Affords(Agent,decimal)	15	–	BP-065 BP-062 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.VillageGoods(SupplyKind)	16	–	BP-065 BP-062 BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/VillageShoppers.cs	Tal.Valley.VillageVisit(int)	19	–	BP-065 BP-062 BP-066	Fachvergleich offen
@@ -9517,6 +9530,17 @@ neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Net()	140	–	BP-
 neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Net().Bed(int)	154	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Sink()	192	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/DownpourTests.cs	Tal.DownpourTests.Sink().Flat(Func < bool >,outbool)	211	–	BP-103 BP-032 BP-091	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Check(bool,string)	12	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Yes(Result)	15	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Reload(Valley)	16	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Done(Valley)	17	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Run()	21	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Catalogue()	34	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Weights()	69	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Morning(Valley,string,string,int,int,int,string)	85	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Contracts()	101	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Ignored(Valley,int)	132	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/EchoTests.cs	EchoTests.Request()	153	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Check(bool,string)	8	–	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Do(Result)	11	–	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Wait(Valley)	12	–	BP-071 BP-069 BP-122 BP-025 BP-066 BP-068 BP-044 BP-021 BP-115	Fachvergleich offen
@@ -10108,13 +10132,14 @@ neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Reload(Valley)	19	–	BP-087	
 neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Done(Valley)	22	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Trim(List < string >,int)	27	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Taken(Valley)	33	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Possible(string,int)	38	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Run()	40	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Catalogue()	57	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Bags()	98	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Situations()	129	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Harvest()	160	–	BP-087	Fachvergleich offen
-neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Paper(string)	190	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Forbidden(string)	40	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Possible(string,int)	51	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Run()	53	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Catalogue()	70	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Bags()	106	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Situations()	137	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Harvest()	168	–	BP-087	Fachvergleich offen
+neu	–	–	native/TalTests/NewsTests.cs	NewsTests.Paper(string)	198	–	BP-087	Fachvergleich offen
 neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Check(bool,string)	8	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Ok(Result)	11	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/OccasionTests.cs	OccasionTests.Reload(Valley)	12	–	BP-065 BP-067	Fachvergleich offen

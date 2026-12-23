@@ -165,6 +165,9 @@
 087 058 065 093 103|Kern|native/TalCore|VillageNews Dorfnachrichten.psv
 087|Kerntest|native/TalTests|NewsTests
 087|Clienttest|native/Tal|NewsChecks
+087 065 066 068|Kern|native/TalCore|DeliveryEchoes Lieferechos.psv
+087|Kerntest|native/TalTests|EchoTests
+087|Clienttest|native/Tal|EchoChecks
 071 005 068 066|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
 047 044 048 068 103|Kern|native/TalCore|PondCare
@@ -209,7 +212,7 @@
 030 046|Kern|native/TalCore|FieldBrush
 041 048 066|Kern|native/TalCore|Recycling
 067 088 066|Kern|native/TalCore|Requests
-065 067 094|Kern|native/TalCore|RequestOccasions Anfragen.psv
+065 067 087 094|Kern|native/TalCore|RequestOccasions Anfragen.psv
 004 056|Kern|native/TalCore|Rest
 031 065 066 106 136 091|Kern|native/TalCore|SeedDemand
 111 110 115 043 044 018 134 021 014 034|Kern|native/TalCore|SnapshotRules

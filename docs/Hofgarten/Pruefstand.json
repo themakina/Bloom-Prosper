@@ -2353,12 +2353,20 @@
       "supplement": [
         "Dorfnachrichten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
+      "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000",
+      "supplement": [
+        "Wetterlage-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "2eeeffbc2f4f974c6bf51abef0ad2c0606f079e73b5a9654ab8a46e50d0e3704",
-  "results": "910a3a70c4161c3528d975a78bbb6e0f0a925816de8cdd5b8888307cc2c8d000",
+  "code": "0b2b5d59cfeab251258864dfe5f186082ec4b3c82d3de7b09a6f5f747ddec1e0",
+  "results": "d36b9b52e9cecc45644b01a55bdc4aec8462dfb99dbd5673b576324b07507518",
   "supplement": [
-    "Wetterlage-Linux.txt"
+    "Lieferecho-Linux.txt"
   ]
 }
