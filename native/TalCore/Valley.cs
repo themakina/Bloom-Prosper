@@ -107,6 +107,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GuestDay? GuestDay;  // ↳ Gästetag für den heutigen Abend, fehlt ohne Entscheidung einer Spielleitung (BP-094.13).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public VillageEventBook? Events;  // ↳ Geplante Termine im Dorfkalender, fehlt ohne Termin und ohne Spielleitung (BP-088).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public VillageProjectBook? Projects;  // ↳ Beiträge des Hofs zu den Dorfprojekten, fehlt bis zur ersten Gabe (BP-088.05).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SettlementBook? Settlement;  // ↳ Bewahrt Baugrenze und belegte Einzüge ohne zusätzliche Handelshaushalte.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;  // ↳ Legt Inspections vom Typ InspectionBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;  // ↳ Legt Guide vom Typ Guidance? an

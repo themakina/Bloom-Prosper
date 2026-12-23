@@ -9,6 +9,8 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 // BP-093.02 · Wildküche: Aus dem Fund jeder Jahreszeit entsteht in der eigenen Hofküche ein Glas. Geprüft werden Katalog,
 // Ansatz mit Kosten und Zutat, Nächte am Herd, Abholung mit Frist, Verkauf mit Gegenkonto, Laden zwischen allen Schritten
 // und ältere Spielstände, die nach einem Tag mit den neuen Gläsern speicherbar bleiben.
+// BP-047.14 · Fischarten nach Jahreszeit, Tageszeit und Wetter: Katalog, Beißregeln, Tageszeit im Auftrag, Vorrang vor
+// Forelle und Barsch, ein echter Fang jeder neuen Art, Wertung Fischarten und falsche Aufträge, siehe Fishes.
 public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
 {  // ↳ Beginn von OutskirtsTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Umland · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
@@ -23,6 +25,12 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         Check(v.F.Season==season,$"Jahreszeit {season} erreicht");  // ↳ Die Probe braucht die Jahreszeit.
     }  // ↳ Ende von Season
     static int refused;  // ↳ Abgewiesene Aufträge während der Streifzüge dieser Probe.
+    // Namen der Arten im Angebot am Talbach. Jede muss in dieser Jahreszeit dort leben und zur Tageszeit des Auftrags beißen (BP-047.14).
+    static string[] Kinds(ForayQuote quote,int season){  // ↳ quote ist das Angebot am Bach.
+        var names=quote.Finds.Split(", ",StringSplitOptions.RemoveEmptyEntries);  // ↳ Namen in der Folge des Katalogs.
+        Check(names.All(n=>Outskirts.At(Outskirts.Brook,season).Any(g=>g.Name==n)),"Arten am Talbach · "+quote.Finds);  // ↳ Nur Arten dieser Jahreszeit.
+        return names;  // ↳ Für die Prüfung der einzelnen Arten.
+    }  // ↳ Ende von Kinds
     // Während des Streifzugs nimmt die Hofperson keinen weiteren Auftrag an, wie beim Angeln am Teich. Jeder Versuch läuft
     // auf einer eigenen Kopie: Gehen, Ego-Schritt, Hacken, Brunnen, Gießfläche und jeder Handgriff des Weltmenüs an je
     // einem Ort jeder Art. Danach ist der Streifzug weiter der einzige Auftrag und der Stand bleibt speicherbar.
@@ -91,6 +99,83 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         return (v,dish.Name,extra);  // ↳ Hof, Glas und zusätzlicher Fund.
     }  // ↳ Ende von Cook
 
+    // BP-047.14 · Fünf neue Fischarten an Talbach und Auensee. Geprüft werden der Katalog mit Schonzeit, Preis, Käufer,
+    // Tierkarte, Räucherware, Dorfschau und Weltmarkt, die Beißregeln für drei Tageszeiten und fünf Wetterlagen, die
+    // Tageszeit am Wasser im Auftrag samt Speichern unterwegs, der Vorrang der Arten mit Beißzeit an jedem Tag eines Jahres,
+    // je ein echter Fang jeder neuen Art über echte Tageswechsel, die Wertung Fischarten, die Abneigung des Marktstands und
+    // falsche Aufträge im Spielstand. Einzeln mit `Tal.Tests --fischarten`.
+    internal static void Fishes(){  // ↳ Auch Teil von Run, damit die Tierkarten der neuen Arten ihren Testnachweis erhalten.
+        string[] fresh=["saibling","aesche","hecht","zander","wels"];  // ↳ Die neuen Arten in der Folge des Katalogs.
+        foreach(var key in fresh){  // ↳ Katalog je Art.
+            var g=Outskirts.Find(key)!;var good=Valley.Content.Goods[key];  // ↳ Angaben des Umlands und Katalogeintrag.
+            Check(g.Place==Outskirts.Brook&&g.Bite!=""&&g.Least==0&&g.Most==1&&g.Stock>=1&&g.Seasons.Length is >=1 and <=3&&good.Base==g.Price&&  // ↳ Höchstens einer je Gang, mindestens eine Jahreszeit Schonzeit.
+                good.Season.SequenceEqual(g.Seasons)&&g.Buyers.All(b=>Valley.Content.Buyers[b].Wants.Contains(key))&&Valley.Library.Cards.TryGetValue(g.Ref,out var card)&&card.Playable&&  // ↳ Käufer und spielbare Tierkarte.
+                Smokery.Of(key) is {} smoked&&Valley.Content.Goods.ContainsKey(smoked.Key)&&ShowBook.ClassOf(key)?.Key=="tier"&&Outskirts.WorldGroup(key)=="fisch",$"Katalog {g.Name}");  // ↳ Räucherware, Dorfschau und Weltmarkt.
+        }  // ↳ Ende der Arten.
+        Check(Outskirts.Goods.Count(g=>g.Place==Outskirts.Brook)==7&&Fishery.Species.Length==2&&Outskirts.Goods.Where(g=>g.Place!=Outskirts.Brook).All(g=>g.Bite==""&&g.Odds==1),"Neun Fischarten, Wald und Hang ohne Beißzeit");  // ↳ Zwei im Teich, sieben am Bach.
+        // Beißregeln: dieselbe Tabelle wie im Hinweis jeder Ware, für jede Tageszeit und jedes Wetter.
+        int rules=0;  // ↳ Geprüfte Fälle.
+        foreach(var key in fresh)foreach(int time in new[]{0,1,2})foreach(var sky in new[]{"sun","cloud","rain","mist","snow"}){  // ↳ 5 Arten × 3 Tageszeiten × 5 Wetterlagen.
+            bool want=key switch{"saibling"=>time==1,"aesche"=>sky is "sun" or "cloud","hecht"=>time==0,"zander"=>time!=0||sky is "rain" or "mist",_=>time==2&&sky is "sun" or "cloud"};  // ↳ Erwartung aus der Beschreibung.
+            Check(Outskirts.Bites(Outskirts.Find(key)!,time,sky)==want,$"Beißzeit {key} · {Outskirts.TimeName(time)} · {sky}");rules++;  // ↳ Regel und Beschreibung stimmen überein.
+        }  // ↳ Ende der Regeln.
+        Check(Outskirts.WaterTime(8*60+59)==1&&Outskirts.WaterTime(9*60)==0&&Outskirts.WaterTime(17*60+59)==0&&Outskirts.WaterTime(18*60)==2&&  // ↳ Grenzen um 9 und 18 Uhr.
+            Outskirts.Goods.Where(g=>g.Bite=="").All(g=>Enumerable.Range(0,3).All(t=>Outskirts.Bites(g,t,"rain"))),"Grenzen der Tageszeit, Forelle und Barsch immer");  // ↳ Ältere Waren beißen wie bisher.
+
+        // Tageszeit im Auftrag: morgens um 7 Uhr, mittags und kurz vor 18 Uhr. Der Auftrag trägt sie in Q, auch nach dem Laden.
+        var v=Valley.Create(263);v.F.Money=600;Check(v.BuyRod().Ok,"Angel");  // ↳ Frühling, Tagesbeginn um 7 Uhr.
+        var morning=v.PreviewForay(Outskirts.Brook);  // ↳ Ankunft am Wasser vor 9 Uhr.
+        Check(morning.Ok&&morning.Order.Q==1&&v.ForayTime(Outskirts.Brook)==1&&Kinds(morning,0).Contains("Bachsaibling"),$"Morgens am Talbach · {morning.Finds} · {morning.Problem}");  // ↳ Der Saibling beißt morgens.
+        var noon=FarmFixtures.Reload(v);noon.F.Minutes=12*60;var midday=noon.PreviewForay(Outskirts.Brook);  // ↳ Mittags.
+        Check(midday.Ok&&midday.Order.Q==0&&!Kinds(midday,0).Contains("Bachsaibling"),$"Mittags am Talbach · {midday.Finds}");  // ↳ Kein Saibling am Tag.
+        var eve=FarmFixtures.Reload(v);eve.F.Minutes=17*60+55;var evening=eve.PreviewForay(Outskirts.Brook);  // ↳ Ankunft nach 18 Uhr.
+        Check(evening.Ok&&evening.Order.Q==2&&eve.ForayFinds(Outskirts.Brook).SequenceEqual(eve.ForayFinds(Outskirts.Brook,2)),$"Abends am Talbach · {evening.Finds} · {evening.Problem}");  // ↳ Vorschau und Auftrag rechnen gleich.
+        var cast=eve.Foray(evening);Check(cast.Ok&&cast.Message.Contains("Abendfang"),"Abendfang · "+cast.Message);  // ↳ Die Meldung nennt die Tageszeit.
+        for(int i=0;!eve.Roaming;i++){Check(i<40000,"Wanderweg nicht erreicht");eve.Advance(.05/Valley.ClockRate);}  // ↳ Weg zum Wanderweg.
+        eve=Reload(eve);Check(eve.Roaming&&eve.Player.Jobs[0].Q==2,"Tageszeit nach dem Laden");  // ↳ Q reist mit dem Spielstand.
+        int bad=0;var rim=v.Trailhead()!.Value;  // ↳ Falsche Aufträge im Spielstand.
+        foreach(var (name,order) in new (string,TaskOrder)[]{("Tageszeit 3 am Talbach",new(Outskirts.Tool,rim,0,Outskirts.Brook,Q:3)),("Tageszeit im Talwald",new(Outskirts.Tool,rim,0,Outskirts.Forest,Q:1)),  // ↳ Außerhalb von 0 bis 2 und an einem Ort ohne Beißzeit.
+            ("negative Tageszeit",new(Outskirts.Tool,rim,0,Outskirts.Brook,Q:-1))}){  // ↳ Unter null.
+            var copy=FarmFixtures.Reload(v);copy.Player.Jobs.Add(order);bool refusedLoad=false;  // ↳ Frische Kopie mit falschem Auftrag.
+            try{ValleyStore.Decode(ValleyStore.Encode(copy));}catch(InvalidDataException){refusedLoad=true;}  // ↳ Speichern oder Laden muss ablehnen.
+            Check(refusedLoad,"Gegenprobe "+name);bad++;  // ↳ Die Prüfung erkennt den Fehler.
+        }  // ↳ Ende der falschen Aufträge.
+        var kept=FarmFixtures.Reload(v);kept.Player.Jobs.Add(new(Outskirts.Tool,rim,0,Outskirts.Brook,Q:2));  // ↳ Gültiger Abendauftrag zum Vergleich.
+        Check(ValleyStore.Decode(ValleyStore.Encode(kept)).Player.Jobs.Single().Q==2,"Gültiger Abendauftrag lädt");  // ↳ Die Gegenproben prüfen nur die Fehler.
+
+        // Ein Jahr am Bach: An jedem Tag zeigt jede Tageszeit erst die Arten mit Beißzeit und nie mehr als die Tageskarte.
+        // Fehlt noch eine neue Art und beißt sie heute zu einer Tageszeit, geht die Hofperson dann angeln.
+        var y=Valley.Create(263);y.F.Money=3000;Check(y.BuyRod().Ok,"Angel für das Jahr");  // ↳ Genug Geld für alle Tageskarten.
+        var caught=new HashSet<string>();int trips=0,days=0,ordered=0,dryEvenings=0,welsDays=0;  // ↳ Zähler für die Ergebniszeile.
+        for(;days<300&&caught.Count<fresh.Length;days++){  // ↳ Höchstens gut zwei Spieljahre.
+            for(int t=0;t<3;t++){  // ↳ Alle drei Tageszeiten.
+                var list=y.ForayFinds(Outskirts.Brook,t);  // ↳ Feste Funde zu dieser Tageszeit.
+                Check(list.Sum(f=>f.N)<=y.FishLimit&&list.SkipWhile(f=>f.Good.Bite!="").All(f=>f.Good.Bite==""),$"Vorrang am Tag {y.F.Day} · {Outskirts.TimeName(t)}");ordered++;  // ↳ Erst die Arten mit Beißzeit, dann Forelle und Barsch.
+            }  // ↳ Ende der Tageszeiten.
+            if(y.F.Season==1&&y.F.Weather is "sun" or "cloud"){dryEvenings++;if(y.ForayFinds(Outskirts.Brook,2).Any(f=>f.Good.Key=="wels"))welsDays++;}  // ↳ Wie selten der Wels beißt.
+            int pick=Array.FindIndex(new[]{1,0,2},t=>y.ForayFinds(Outskirts.Brook,t).Any(f=>fresh.Contains(f.Good.Key)&&!caught.Contains(f.Good.Key)));  // ↳ Erste Tageszeit mit einer fehlenden Art.
+            if(pick>=0){  // ↳ Heute lohnt sich der Gang.
+                int time=new[]{1,0,2}[pick];y.F.Minutes=time switch{1=>y.F.Minutes,0=>12*60,_=>17*60+55};  // ↳ Morgens gleich nach dem Aufstehen, mittags oder kurz vor 18 Uhr.
+                Check(y.ForayTime(Outskirts.Brook)==time,$"Tageszeit des Gangs am Tag {y.F.Day}");  // ↳ Die Uhrzeit trifft die gewünschte Tageszeit.
+                var expected=y.ForayFinds(Outskirts.Brook);  // ↳ Feste Funde des Gangs.
+                (y,_,_)=Go(y,Outskirts.Brook);trips++;  // ↳ Echter Gang mit Speichern unterwegs, Einlagern und Testnachweis.
+                foreach(var (g,_,_) in expected)if(fresh.Contains(g.Key))caught.Add(g.Key);  // ↳ Gefangene neue Arten, Forelle und Barsch zählen hier nicht.
+            }  // ↳ Ende des Gangs.
+            Check(y.Finish().Ok,"Tagesabschluss im Jahr am Bach");  // ↳ Echter Tageswechsel.
+        }  // ↳ Ende des Jahres.
+        Check(fresh.All(caught.Contains),$"Jede neue Art gefangen · fehlt {string.Join(", ",fresh.Where(k=>!caught.Contains(k)))} nach {days} Tagen und {trips} Gängen bis Tag {y.F.Day}");  // ↳ Kein Fisch bleibt nur Katalog.
+        Check(welsDays>0&&welsDays<dryEvenings,$"Der Wels bleibt selten · {welsDays} von {dryEvenings} trockenen Sommerabenden");  // ↳ Er beißt, aber nicht an jedem passenden Abend.
+        y=Reload(y);int kinds=Chronicle.FishKinds(y.F);  // ↳ Gefangene Arten in der Hofchronik.
+        Check(kinds==Fishery.Species.Count(x=>y.F.Collection.GetValueOrDefault(x.Key)>0)+Outskirts.Goods.Count(g=>g.Place==Outskirts.Brook&&y.F.Collection.GetValueOrDefault(g.Key)>0)&&kinds>=fresh.Length&&  // ↳ Mindestens die fünf neuen Arten.
+            y.HonourTracks().Single(t=>t.Track.Key=="fischarten").Value==kinds&&  // ↳ Die Wertung zählt dieselben Arten.
+            HonourBook.ByTrack["fischarten"].All(d=>y.S.Chronicle!.Honours.Any(h=>h.Id==d.Id)==(kinds>=d.Need)),$"Wertung Fischarten · {kinds}");  // ↳ Genau die erreichten Stufen.
+        Check(fresh.All(k=>y.Taste(5,k)==GiftTaste.Disliked),"Der Marktstand lehnt alle Fische als Geschenk ab");  // ↳ Wie Forelle und Barsch.
+        Console.WriteLine($"OK FISCHARTEN · Bachsaibling, Äsche, Hecht, Zander und Wels an Talbach und Auensee mit Schonzeit, Preis, Käufer, Tierkarte, Räucherware, Dorfschau und Weltmarkt · "+  // ↳ Katalog.
+            $"{rules} Beißregeln für drei Tageszeiten und fünf Wetterlagen · Tageszeit morgens, mittags und abends im Auftrag, nach dem Laden gleich, {bad} falsche Aufträge abgelehnt · "+  // ↳ Regeln und Spielstand.
+            $"Arten mit Beißzeit vor Forelle und Barsch in {ordered} Fällen · jede neue Art in {trips} Gängen über {days} Tage gefangen, Wels an {welsDays} von {dryEvenings} trockenen Sommerabenden · "+  // ↳ Echte Fänge.
+            $"Wertung Fischarten mit {kinds} Arten · Marktstand lehnt sie als Geschenk ab");  // ↳ Hofchronik und Freundschaft.
+    }  // ↳ Ende von Fishes
+
     public static void Run()  // ↳ Führt alle Proben aus und meldet das Ergebnis.
     {  // ↳ Beginn von Run
         refused=0;  // ↳ Zähler für die Ergebniszeile.
@@ -136,7 +221,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         // Talbach: Angel kaufen, Tageskarte am Wasser bezahlen, höchstens drei Fische.
         Check(v.BuyRod().Ok,"Angel");  // ↳ Dieselbe Angel wie am Teich.
         var brook=v.PreviewForay(Outskirts.Brook);  // ↳ Angebot am Bach.
-        Check(brook.Ok&&brook.Cost==Outskirts.Ticket&&brook.Finds=="Bachforelle, Flussbarsch"&&brook.Most<=Outskirts.DailyFish,$"Talbach im Frühling · {brook.Problem}");  // ↳ Beide Arten.
+        Check(brook.Ok&&brook.Cost==Outskirts.Ticket&&Kinds(brook,0) is var spring&&spring.Contains("Bachforelle")&&spring.Contains("Flussbarsch")&&brook.Most<=Outskirts.DailyFish,$"Talbach im Frühling · {brook.Problem} · {brook.Finds}");  // ↳ Beide Arten, morgens dazu der Bachsaibling (BP-047.14).
         decimal ticket=v.F.Log.Expense.GetValueOrDefault(Outskirts.Account);  // ↳ Konto vorher.
         var stream=Outskirts.Goods.Where(g=>g.Place==Outskirts.Brook).Select(g=>g.Key).ToHashSet();int lotsBefore=v.S.Lots.Select(l=>l.Id).DefaultIfEmpty(0).Max();  // ↳ Fischarten des Bachs und letzte Charge vor dem Gang.
         (v,int fish,decimal paid)=Go(v,Outskirts.Brook,alone:true);  // ↳ Fang mit Tageskarte, auch am Bach kein zweiter Auftrag.
@@ -195,7 +280,8 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
             Season(full,s);  // ↳ Echte Tageswechsel.
             var wild=Outskirts.At(Outskirts.Forest,s).Single();  // ↳ Ware der Jahreszeit.
             Check(full.WildLeft(wild)==wild.Stock&&full.PreviewForay(Outskirts.Forest).Finds==wild.Name,$"Talwald in Jahreszeit {s}");  // ↳ Neuer Vorrat, neue Ware.
-            Check(full.PreviewForay(Outskirts.Brook).Finds==(s==1?"Bachforelle, Flussbarsch":"Flussbarsch"),$"Talbach in Jahreszeit {s}");  // ↳ Schonzeit der Forelle.
+            var kinds=Kinds(full.PreviewForay(Outskirts.Brook),s);  // ↳ Arten am Bach zu dieser Tageszeit.
+            Check(kinds.Contains("Flussbarsch")&&kinds.Contains("Bachforelle")==(s==1),$"Talbach in Jahreszeit {s} · {string.Join(", ",kinds)}");  // ↳ Schonzeit der Forelle, der Barsch immer.
             if(s==3){  // ↳ Im Winter beißt der Barsch an manchen Tagen gar nicht.
                 var cold=FarmFixtures.Reload(full);  // ↳ Kopie für die Suche nach einem Tag ohne Fang.
                 for(int d=0;d<13&&cold.ForayFinds(Outskirts.Brook).Count>0;d++)Check(cold.Finish().Ok,"Wintertag");  // ↳ Feste Würfe aus Startwert und Tag.
@@ -252,6 +338,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
             $"älterer Spielstand lädt · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
         Console.WriteLine($"OK WILDKÜCHE · {string.Join(", ",jars)} aus den Funden der vier Jahreszeiten in der eigenen Hofküche angesetzt, abgeholt und am Dorfmarkt verkauft · "+  // ↳ Meldet die Wildküche (BP-093.02).
             "Zutat, Kosten, Wasser und Frist je Glas, Laden zwischen allen Schritten · älterer Spielstand bleibt mit den Tagespreisen der Gläser speicherbar");  // ↳ Buchung und Speicherstand.
+        Fishes();  // ↳ Neue Fischarten (BP-047.14), auch für die Testnachweise ihrer Tierkarten.
         Console.WriteLine($"OK TESTNACHWEIS UMLAND · {Proven.Settle(ContentProof.Wild)} Katalogkarten mit Fund, Fang, Küche und Verkauf");  // ↳ Vergleicht Nachweis und Durchlauf (BP-115.07).
     }  // ↳ Ende von Run
 }  // ↳ Ende von OutskirtsTests

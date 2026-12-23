@@ -28,6 +28,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Present
     static string NoticeSymbol(Bulletin notice)=>notice.Kind switch{  // ↳ NoticeSymbol liefert den passenden Fall für notice.Kind
         BulletinKind.Market when notice.Path=="season"=>"leaf",  // ↳ Die neue Jahreszeit trägt das Blatt des Hofzeichens (BP-103.18).
+        BulletinKind.Market when notice.Path=="projekt"=>"build",  // ↳ Aufruf, Bau und Einweihung eines Dorfprojekts tragen das Bauzeichen (BP-088.05).
         BulletinKind.Warning=>"warn",BulletinKind.Harvest=>"harvest",BulletinKind.Market=>"cash",  // ↳ Für BulletinKind.Warning gilt "warn"
         BulletinKind.Honour=>notice.Text.StartsWith("Jahr ")?"book":notice.Path!="skills"?"star":notice.Text.StartsWith("Freigeschaltet")?"unlock":"up",  // ↳ Jahresseite, Auszeichnung, Freischaltung oder neue Fertigkeitsstufe.
         BulletinKind.Supply=>notice.Path=="water"?"drop":"supply",  // ↳ Für BulletinKind.Supply gilt je nach notice.Path=="water" entweder "drop" oder "supply"
@@ -96,7 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Sign(NoticeSymbol(n),34,39,37,tone);  // ↳ Ruft Sign auf
         var turn=season?SeasonNote(n):default;  // ↳ Titel und Text der Jahreszeit stehen vor und hinter „ · “.
         T((fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():season?"JAHRESZEIT":"NACHRICHT")+(n.Count>1?" × "+n.Count:""),64,21,317,14,tone);  // ↳ Jahreszeit mit eigenem Kopf, gleichlautende Hinweise als einmalige Karte mit Anzahl.
-        T(honour?entry.Title:staff?"Personal":season?turn.Title:unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Ruft T auf
+        T(honour?entry.Title:staff?"Personal":n.Path=="projekt"?"Dorfprojekt":season?turn.Title:unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Titel der Karte, Dorfprojekte mit eigenem Titel statt „Handel und Fristen“ (BP-088.05).
         string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:season?turn.Body:n.Text;  // ↳ Initialisiert reason mit je nach fresh&&unlocked!=null entweder unlocked.Reason oder honour?page…
         if(season)Paragraph(reason,21,78,368,Milk,4,15,19);  // ↳ Saisonware und Fachmarkt bekommen vier Zeilen, eine Zusatzzeile entfällt.
         else{  // ↳ Alle übrigen Karten behalten ihre zwei Zeilen und die Zusatzzeile.
@@ -114,6 +115,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(n.Path=="memory")OpenMemory();  // ↳ Verärgerte Haushalte und gesperrte Betriebe führen zu den Erinnerungen im Tal (BP-083.05).
             else if(n.Site!=0&&V.By(n.Site)!=null)App.Inspect(n.Site,true);  // ↳ Sonst gilt die Bedingung n.Site!=0&&V.By(n.Site)!=null
             else if(n.Path=="events")App.Open("events");  // ↳ Markttag und Wanderhändler führen in den Dorfkalender (BP-088.01).
+            else if(n.Path=="projekt")OpenProject();  // ↳ Aufruf, Bau und Einweihung führen ins Fenster „Dorfprojekt“ (BP-088.05).
             else if(Valley.NoticeChain(n.Path) is {} chain)OpenChain(chain:chain);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain
             else OpenJourney(n.Path);  // ↳ Führt den Alternativzweig aus
         },true,size:17,control:"Meldung ansehen",advice:reason+" "+why);  // ↳ Ende von anonyme Funktion

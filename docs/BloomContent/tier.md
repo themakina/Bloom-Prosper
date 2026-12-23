@@ -117,3 +117,58 @@ Perca fluviatilis · Wildfang im Talbach mit Tageskarte
 **Siehe auch** [Flussbarsch](ware.md#ware.barsch) · [Räucherbarsch](ware.md#ware.raeucherbarsch)
 
 **Belege** [spiel](Quellen.md#spiel) · Outskirts · barsch · native/TalTests/OutskirtsTests.cs · Streifzug Flussbarsch
+
+<a id="tier.saibling"></a>
+## Bachsaibling
+
+tier.saibling · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Salvelinus fontinalis · Wildfang im Talbach mit Tageskarte
+
+**Siehe auch** [Bachsaibling](ware.md#ware.saibling) · [Räuchersaibling](ware.md#ware.raeuchersaibling)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · saibling · native/TalTests/OutskirtsTests.cs · Streifzug Bachsaibling
+
+<a id="tier.aesche"></a>
+## Äsche
+
+tier.aesche · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Thymallus thymallus · Wildfang im Talbach mit Tageskarte
+
+**Siehe auch** [Äsche](ware.md#ware.aesche) · [Räucheräsche](ware.md#ware.raeucheraesche)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · aesche · native/TalTests/OutskirtsTests.cs · Streifzug Äsche
+
+<a id="tier.hecht"></a>
+## Hecht
+
+tier.hecht · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Esox lucius · Wildfang im Auensee mit Tageskarte
+
+**Siehe auch** [Hecht](ware.md#ware.hecht) · [Räucherhecht](ware.md#ware.raeucherhecht)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · hecht · native/TalTests/OutskirtsTests.cs · Streifzug Hecht
+
+<a id="tier.zander"></a>
+## Zander
+
+tier.zander · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Sander lucioperca · Wildfang im Auensee mit Tageskarte
+
+**Siehe auch** [Zander](ware.md#ware.zander) · [Räucherzander](ware.md#ware.raeucherzander)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · zander · native/TalTests/OutskirtsTests.cs · Streifzug Zander
+
+<a id="tier.wels"></a>
+## Wels
+
+tier.wels · Wildfisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Silurus glanis · Wildfang im Auensee mit Tageskarte
+
+**Siehe auch** [Wels](ware.md#ware.wels) · [Räucherwels](ware.md#ware.raeucherwels)
+
+**Belege** [spiel](Quellen.md#spiel) · Outskirts · wels · native/TalTests/OutskirtsTests.cs · Streifzug Wels

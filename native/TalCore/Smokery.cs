@@ -22,7 +22,7 @@ public static class Smokery  // ↳ Feste Angaben der Räucherkammer.
     public const int MaxFish=6;  // ↳ Die Hängestangen tragen höchstens sechs Fische je Gang.
     public const int Keep=10;  // ↳ Räucherfisch bleibt zehn Tage verkäuflich, in der Kühlzelle länger.
     public const decimal Chips=.45m;  // ↳ Buchenspäne, Salz und Wacholder je Fisch.
-    // Räucherwaren in der Reihenfolge der Fische: erst Teich und Dorfsee, dann der Talbach. Neue Waren nur hinten anfügen.
+    // Räucherwaren in der Reihenfolge der Fische: erst Teich und Dorfsee, dann Talbach und Auensee. Neue Waren nur hinten anfügen.
     public static readonly SmokedFish[] Goods=[  // ↳ Je Fischart eine Räucherware.
         new("raeucherkarpfen","Räucherkarpfen","Cyprinus carpio fumatus","carp",13.40m,"market",[2,3],  // ↳ Karpfen für den Wochenmarkt, gefragt in Herbst und Winter.
             "Karpfen aus Teich oder Dorfsee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
@@ -32,6 +32,18 @@ public static class Smokery  // ↳ Feste Angaben der Räucherkammer.
             "Bachforelle aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
         new("raeucherbarsch","Räucherbarsch","Perca fluviatilis fumata","barsch",10.40m,"market",[2,3],  // ↳ Flussbarsch für den Wochenmarkt, gefragt in Herbst und Winter.
             "Flussbarsch aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        // BP-047.14 · Je neue Fischart aus Talbach und Auensee eine Räucherware, gefragt in den Jahreszeiten ihres Fangs und
+        // danach, solange die zehn Tage reichen. Hinten angefügt wie die Fische selbst.
+        new("raeuchersaibling","Räuchersaibling","Salvelinus fontinalis fumatus","saibling",12.90m,"inn",[0,1,2],  // ↳ Bachsaibling für das Gasthaus, gefragt von Frühling bis Herbst.
+            "Bachsaibling aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("raeucheraesche","Räucheräsche","Thymallus thymallus fumatus","aesche",14.80m,"inn",[1,2],  // ↳ Äsche für das Gasthaus, gefragt in Sommer und Herbst.
+            "Äsche aus dem Talbach, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("raeucherhecht","Räucherhecht","Esox lucius fumatus","hecht",15.60m,"market",[2,3],  // ↳ Hecht für den Wochenmarkt, gefragt in Herbst und Winter.
+            "Hecht aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("raeucherzander","Räucherzander","Sander lucioperca fumatus","zander",18.90m,"inn",[1,2],  // ↳ Zander für das Gasthaus, gefragt in Sommer und Herbst.
+            "Zander aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
+        new("raeucherwels","Räucherwels","Silurus glanis fumatus","wels",24.40m,"market",[1,2],  // ↳ Wels für den Wochenmarkt, gefragt im Sommer und, solange er hält, im Herbst.
+            "Wels aus dem Auensee, heiß über Buchenspänen geräuchert. Zehn Tage haltbar."),  // ↳ Hinweis für Katalog und Lager.
     ];  // ↳ Ende von Goods
     static readonly Dictionary<string,SmokedFish> byKey=Goods.ToDictionary(g=>g.Key);  // ↳ Schneller Zugriff für Lager, Frist und Ladeprüfung.
     public static bool IsGood(string key)=>byKey.ContainsKey(key);  // ↳ Räucherware aus der Räucherkammer.
@@ -69,7 +81,7 @@ public sealed partial class Valley  // ↳ Räucherkammer als Teil des Tals.
 
     // Grund gegen einen Gang oder leer. Kasse und Vorrat im Haus prüft erst die Kasse (checkout), denn beides kann sich bis zur Ankunft ändern.
     string SmokeProblem(TaskOrder j,decimal cost,bool checkout){  // ↳ Gemeinsame Prüfung für Vorschau, Auftrag, Spielstand und Ankunft.
-        if(Smokery.Of(j.K) is null)return "Räuchern lassen sich Karpfen, Schleie, Bachforelle und Flussbarsch.";  // ↳ Nur Fische mit Räucherware.
+        if(Smokery.Of(j.K) is null)return "Räuchern lassen sich nur frische Fische aus Teich, Dorfsee, Talbach und Auensee.";  // ↳ Nur Fische mit Räucherware, seit BP-047.14 neun Arten.
         if(j.Units is <1 or >Smokery.MaxFish||j.Q is <0 or >2)return $"Räuchere einen bis {Smokery.MaxFish} Fische einer Güte.";  // ↳ Kleine Mengen einer Güte.
         int lacking=checkout?j.Units-FreeIngredient(j.K,j.Q):0;  // ↳ Fehlende freie, noch verkäufliche Fische im Haus.
         if(lacking>0)return lacking==1?"Im Haus fehlt ein frischer Fisch dieser Art und Güte.":$"Im Haus fehlen {lacking} frische Fische dieser Art und Güte.";  // ↳ Nennt die fehlende Menge in Einzahl oder Mehrzahl.

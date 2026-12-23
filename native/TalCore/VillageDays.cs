@@ -45,6 +45,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
 
     // Leons Stand: dieselbe Wahl wie beim ersten Stand am Markttag, ein Rasenfeld am Dorfplatz mit einem Gemeindeweg davor.
     // Leon steht auf diesem Weg, die Kundschaft auf freien Gemeindewegen daneben. Ohne passendes Feld bleibt es beim Markt.
+    // Stehen die Markthütten des Dorfprojekts (BP-088.05), verkauft er aus der ersten erreichbaren Hütte statt von einem Stand.
     (Cell Stall,int Degrees,Cell Front,Cell[] Buyers)? StallSpot(){  // ↳ Null ohne Stand.
         FreshDays();  // ↳ Gemerkte Wahl nur für den aktuellen Stand.
         if(stallSought)return stallSpot;  // ↳ Schon gesucht.
@@ -53,7 +54,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
         foreach(var s in S.Sites)foreach(var c in s.Cells())sites.TryAdd(c,s);  // ↳ Erster Bau je Zelle.
         var home=Residence(5).Door;  // ↳ Leons Haustür.
         var taken=new HashSet<Cell>{Outside(Centre,-1,1),Outside(Centre,-1,2),Outside(Centre,1,1),Outside(Centre,1,2)};  // ↳ Die Plätze vor dem Fachmarkt bleiben frei für „Am Markt“.
-        foreach(var prop in Stalls(Centre,sites,StageBlocked(Centre),[])){  // ↳ Die Stände des Markttags in ihrer Reihenfolge.
+        var places=ProjectOpened("marktdach")?ProjectProps().Where(p=>p.Kind=="huette"):Stalls(Centre,sites,StageBlocked(Centre),[]);  // ↳ Hütten oder die Stände des Markttags, je in ihrer Reihenfolge.
+        foreach(var prop in places){  // ↳ Erster Platz, den Leon erreicht.
             var stall=new Cell((int)Math.Floor(prop.X),(int)Math.Floor(prop.Z));  // ↳ Feld des Stands.
             var front=prop.Degrees switch{0=>stall.Offset(0,1),90=>stall.Offset(-1,0),180=>stall.Offset(0,-1),_=>stall.Offset(1,0)};  // ↳ Der Weg, dem der Stand zugewandt ist.
             if(!Lane(front)||taken.Contains(front)||Map.Find(home,front) is not {Count:>0})continue;  // ↳ Leon muss den Platz erreichen.
@@ -283,11 +285,12 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
     }  // ↳ Ende von NowLine
 
     // Leons Stand im Bild: eine halbe Stunde vor dem Öffnen bis eine halbe Stunde nach dem Schließen. Nur Darstellung wie der
-    // Festschmuck, ohne Wegsperre und ohne Spielstand. Null ohne Stand.
+    // Festschmuck, ohne Wegsperre und ohne Spielstand. Null ohne Stand. Mit den Markthütten heißt der Platz „huette“, das Bild
+    // stellt dann keinen Stand auf, sondern legt Ware in Leons Hütte (BP-088.05).
     public EventProp? DailyStall{get{  // ↳ Für WorldView und Proben.
         if(StallHours() is not {} h||StallSpot() is not {} s)return null;  // ↳ Heute kein Stand.
         double now=F.Minutes;  // ↳ Uhrzeit.
-        return now>=h.From-30&&now<h.To+30?new EventProp("stand",s.Stall.X+.5,s.Stall.Z+.5,s.Degrees):null;  // ↳ Mitte des Felds, Blick zum Weg.
+        return now>=h.From-30&&now<h.To+30?new EventProp(ProjectOpened("marktdach")?"huette":"stand",s.Stall.X+.5,s.Stall.Z+.5,s.Degrees):null;  // ↳ Mitte des Felds, Blick zum Weg, mit Hütten deren Feld.
     }}  // ↳ Ende von DailyStall
 
     // Gesprächszeile über den heutigen Tag, nur mit Dorfplatz. Sie ersetzt dort die Zeile über das Treffen am Gasthof. An
@@ -299,7 +302,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Tagespläne d
         string flour="zu "+Who(2)+(Has("Bringt Mehl ins Café")?(Has("Bringt Mehl zum Marktstand")?", ":" und ")+Who(4):"")+(Has("Bringt Mehl zum Marktstand")?$" und an {Who(5)}s Stand":"");  // ↳ „zu Hanna, Ida und an Leons Stand“.
         if(EventToday is {} e){  // ↳ Termintag: alle vier gehen hin, gestaffelt wie in FestiveOuting.
             string head=e.Spec.Key=="haendler"?$"Heute ist der {e.Name} da.":$"Heute ist {e.Name}.";  // ↳ „Heute ist Markttag.“
-            bool inn=e.Spec.Place=="inn"||F.Weather=="rain";  // ↳ Am Gasthof oder bei Regen drinnen bei Hanna.
+            bool inn=e.Spec.Place=="inn"||F.Weather=="rain"&&!Sheltered(e.Spec);  // ↳ Am Gasthof oder bei Regen drinnen bei Hanna, außer der Markttag bleibt unter den Markthütten (BP-088.05).
             return head+" "+id switch{  // ↳ Eigener Satz je Person.
                 2=>e.Spec.Place=="inn"?"Er steht vor meinem Gasthof, da habe ich den ganzen Tag Gäste."  // ↳ Hanna, der Händler kommt zu ihr.
                     :inn?"Bei dem Regen kommen alle zu mir in den Gasthof.":off?"An meinem Ruhetag gehe ich auch hin."  // ↳ Hanna bei Regen oder frei.

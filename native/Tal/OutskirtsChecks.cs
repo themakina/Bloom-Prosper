@@ -14,6 +14,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
     // Orts, Hofpost mit „Zur Geschichte“, Hofsuche und der Weg in die Hofchronik mit dem Filter Heimatkunde.
     // Talhang (BP-093.04): dritter Ort im Fenster, Gang nach Wald und Bach mit Löwenzahn und der Aussichtsbank, alle
     // drei Orte danach gesperrt, die Wildküche mit fünf Seiten.
+    // Fischarten (BP-047.14): Breite der Zeilen des Talbachs für jede Jahreszeit, Tageszeit und jedes Wetter, danach
+    // FishChecks mit Morgen und Abend an einem Sommertag, dem Wels im Lager und der Räucherkammer mit neun Arten.
     IEnumerable<int> OutskirtsChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Umland";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof am Morgen des ersten Tags.
@@ -51,12 +53,16 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
             Fits(place.Name,18,295,"Name",true);Fits($"{place.Minutes} Min. ab dem Wanderweg   ·   Angel",14,295,"Dauer");Fits(Hud.ForayButton(place),15,327,"Schaltfläche");  // ↳ Kopf und Start in der kompakten Karte.
             for(int season=0;season<4;season++){  // ↳ Jede Jahreszeit.
                 var goods=Outskirts.At(place.Key,season).ToArray();  // ↳ Waren der Jahreszeit.
-                int most=Math.Min(goods.Sum(g=>g.Most+1),place.Key==Outskirts.Brook?Outskirts.DailyFish:99);  // ↳ Größte Spanne mit Pilzwetter.
-                Fits(Hud.ForayRange(new(default!,0,0,most,string.Join(", ",goods.Select(g=>g.Name)),"")),15,295,"Spanne");  // ↳ Längste Zeile der Funde.
+                if(place.Key!=Outskirts.Brook){int most=goods.Sum(g=>g.Most+1);Fits(Hud.ForayRange(new(default!,0,0,most,string.Join(", ",goods.Select(g=>g.Name)),"")),15,295,"Spanne");}  // ↳ Längste Zeile der Funde mit Pilzwetter.
+                else foreach(var sky in new[]{"sun","cloud","rain","mist","snow"})for(int now=0;now<3;now++){  // ↳ Am Talbach jede Tageszeit und jedes Wetter (BP-047.14).
+                    Fits(Hud.BrookRange(goods.Where(g=>Outskirts.Bites(g,now,sky)).ToArray(),true),15,295,"Fische am Talbach");  // ↳ Kurze Namen zur Ankunft.
+                    var later=(now==1?new[]{0,2}:now==0?new[]{2}:[]).Select(t=>(t,goods.Where(g=>Outskirts.Bites(g,t,sky)&&!Outskirts.Bites(g,now,sky)).ToArray())).Where(e=>e.Item2.Length>0).ToArray();  // ↳ Dieselbe Regel wie ForayLater.
+                    Fits(Hud.BrookLater(later),14,295,"Später am Talbach");  // ↳ Zum Beispiel „Abends auch Zander, Wels“.
+                }  // ↳ Ende von Wetter und Tageszeit.
                 Fits(Hud.ForayNext(place.Key,season),14,295,"Ausblick");  // ↳ Nächste Jahreszeit.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über Places
-        Fits("In dieser Jahreszeit nichts mehr",15,295,"Erschöpft");Fits(Hud.ForayCount(9999),15,347,"Zähler");Fits("Zurück am Wanderweg gegen 20:59 Uhr",15,347,"Rückkehr");  // ↳ Weitere Zeilen.
+        Fits("In dieser Jahreszeit nichts mehr",15,295,"Erschöpft");Fits("Zu dieser Tageszeit beißt nichts",15,295,"Keine Beißzeit");Fits(Hud.ForayCount(9999),15,347,"Zähler");Fits("Zurück am Wanderweg gegen 20:59 Uhr",15,347,"Rückkehr");  // ↳ Weitere Zeilen.
         Fits(Hud.RegionTab(RegionHistory.Finds.Length),15,153,"Reiter Geschichte");  // ↳ Zähler im Reiter.
         foreach(var r in RegionHistory.Finds){  // ↳ Jeder Ort der Geschichte der Region (BP-093.03).
             Fits(r.Name,15,239,"Name",true);Fits(RegionHistory.Hint(r),14,307,"Hinweis");Fits(r.Owner,14,323,"Eigentum");Fits(r.Name,17,323,"Kasten",true);  // ↳ Zeile und Kasten im 347 Punkte breiten Fenster.
@@ -108,7 +114,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
         Must(!Ui.Locked("Streifzug Talbach")&&Ui.HasAction("Streifzug Talbach")&&Ui.RoleOf("Streifzug Talbach")==FaceRole.Primary,"Talbach mit Angel offen");  // ↳ Jetzt der erste freie Ort.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit Angel.
         Hit("Streifzug Talbach");yield return 0;Drain();yield return 0;yield return 0;  // ↳ Angeln mit Tageskarte.
-        Must(V.F.Money==cash-Outskirts.Ticket&&V.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&V.S.Lots.Where(l=>l.K is "forelle" or "barsch").Sum(l=>l.N)==fish&&fish<=Outskirts.DailyFish,  // ↳ Tageskarte und Fang.
+        Must(V.F.Money==cash-Outskirts.Ticket&&V.F.Log.Expense[Outskirts.Account]==ticket+Outskirts.Ticket&&V.S.Lots.Where(l=>Outskirts.Find(l.K)?.Place==Outskirts.Brook).Sum(l=>l.N)==fish&&fish<=Outskirts.DailyFish,  // ↳ Tageskarte und Fang.
             $"Talbach · {fish} Fische · {Note}");  // ↳ Meldung im Fehlerfall.
         Open("umland");yield return 0;yield return 0;  // ↳ Wald und Bach für heute erledigt.
         Must(Ui.Locked("Streifzug Talwald")&&Ui.Locked("Streifzug Talbach")&&!Ui.Locked("Streifzug Talhang")&&Ui.RoleOf("Streifzug Talhang")==FaceRole.Primary,"Wald und Bach besucht, der Hang ist frei");  // ↳ Der Hang wird Hauptschaltfläche.
@@ -190,7 +196,61 @@ public partial class Main  // ↳ Ergänzt die Clientproben um den Streifzug ins
             $"Laden im Wald · {found} Funde mit Frist im Lager, zweiter Gang gesperrt · Talbach {fish} Fische, Tageskarte {Euro.Show(Outskirts.Ticket)} einmal gebucht · "+  // ↳ Streifzug.
             $"Talhang mit {leaves} Löwenzahn, danach alle drei Orte gesperrt · Geschichte der Region: Reiter vor und nach drei Orten, Wahl, Hofchronik mit Heimatkunde, Hofpost und Hofsuche · "+  // ↳ BP-093.03 und BP-093.04.
             $"Wildküche über das Fenster: Bauplanung ohne Küche, Reiter Umland mit fünf Seiten, Rezept ohne Fund führt ins Umland, Bärlauchpesto angesetzt und mit Glas am Herd geladen · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
+        foreach(var frame in FishChecks())yield return frame;  // ↳ Fischarten am Talbach mit eigener Meldung (BP-047.14).
     }  // ↳ Ende von OutskirtsChecks
+
+    // Fischarten (BP-047.14). Ein Sommertag, an dem abends der Wels beißt: Morgens nennt die Zeile des Talbachs den
+    // Saibling und „Abends auch … Wels“, die Schaltfläche die Beißzeiten. Kurz vor 18 Uhr startet der Abendfang über das
+    // Fenster, der Wels kommt ins Lager. Die Räucherkammer zeigt alle neun Arten in einer Liste, sperrt den Hecht mit
+    // Beißzeit und Weg ins Umland und räuchert den Wels. Laden behält Fang und Räucherfisch.
+    IEnumerable<int> FishChecks(){  // ↳ Aufruf am Ende von OutskirtsChecks.
+        phase="Fischarten";int issues=Ui.FaceIssues.Count,views=0;  // ↳ Benennt Fehlermeldungen und merkt die Befunde davor.
+        void Audit(){Ui.AuditPremium();Ui.AuditFaces();views++;}  // ↳ Bedienregeln der sichtbaren Ansicht.
+        var v=Valley.Create(263);v.F.Money=900;Must(v.BuyRod().Ok,"Angel für die Fischprobe");  // ↳ Neuer Hof mit Angel.
+        int house=0;  // ↳ Räucherkammer an der ersten freien Stelle wie in SmokeChecks.
+        foreach(var c in from x in Enumerable.Range(-9,19) from z in Enumerable.Range(1,12) orderby Math.Abs(x)+z,x,z select new Cell(x,z))  // ↳ Feste Suchordnung.
+            if(v.Build(Smokery.Kind,c).Ok){house=v.At(c)!.Id;break;}  // ↳ Der erste Platz, den der Bau annimmt.
+        Must(house>0,"Räucherkammer für die Fischprobe");  // ↳ Ohne Kammer kein zweiter Teil.
+        for(int i=0;i<200&&!(v.F.Season==1&&v.ForayFinds(Outskirts.Brook,2).Any(f=>f.Good.Key=="wels")&&v.ForayKinds(Outskirts.Brook,1).Any(g=>g.Key=="saibling"));i++)  // ↳ Bis zum ersten Sommertag mit Wels am Abend.
+            Must(v.Finish().Ok,"Tagesabschluss bis zum Sommerabend");  // ↳ Echte Tageswechsel.
+        Must(v.F.Season==1,"Sommertag mit Wels gefunden");LoadWorld(v);Open("");yield return 0;  // ↳ Der Hof im Spiel am Morgen.
+        var brook=Outskirts.Place(Outskirts.Brook)!;  // ↳ Der Talbach am Auensee.
+
+        // Morgens: Saibling bei der Ankunft, der Wels erst abends, die Beißzeiten im Hinweis der Schaltfläche.
+        Open("umland");yield return 0;yield return 0;Audit();  // ↳ Das Fenster am Morgen.
+        var (now,morning)=Ui.BrookLines;  // ↳ Die gezeichneten Zeilen: Fische jetzt und Ausblick unter der Dauer.
+        Must(V.ForayTime(Outskirts.Brook)==1&&V.ForayKinds(Outskirts.Brook).Any(g=>g.Key=="saibling")&&now.Split(", ").Contains("Saibling")&&  // ↳ Der Saibling steht im Fenster.
+            morning.StartsWith("Abends auch",StringComparison.Ordinal)&&morning.Contains("Wels",StringComparison.Ordinal),$"Talbach am Morgen · {now} · {morning}");  // ↳ Ausblick auf den Abend, nennt die Zeilen im Fehlerfall.
+        Must(Ui.TipFor("Streifzug Talbach")==Hud.BrookAdvice(brook,1)&&Ui.TipFor("Streifzug Talbach").EndsWith("Wels selten, an trockenen Abenden ab 18 Uhr.",StringComparison.Ordinal),"Beißzeiten im Hinweis · "+Ui.TipFor("Streifzug Talbach"));  // ↳ Hinweis der Schaltfläche.
+
+        // Abends: kurz vor 18 Uhr losgehen, der Abendfang bringt den Wels.
+        Open("");V.F.Minutes=17*60+55;yield return 0;  // ↳ Kurz vor 18 Uhr, die Ankunft am Wasser liegt danach.
+        Open("umland");yield return 0;yield return 0;Audit();  // ↳ Das Fenster am Abend.
+        var expected=V.ForayFinds(Outskirts.Brook);  // ↳ Feste Funde des Abendfangs.
+        Must(V.ForayTime(Outskirts.Brook)==2&&expected.Any(f=>f.Good.Key=="wels")&&V.ForayLater(Outskirts.Brook).Count==0&&!Ui.Locked("Streifzug Talbach")&&  // ↳ Danach beißt nichts Neues mehr.
+            Ui.BrookLines.Kinds.Split(", ").Contains("Wels")&&Ui.BrookLines.Outlook.StartsWith("Im Herbst",StringComparison.Ordinal),  // ↳ Das Fenster nennt den Wels und blickt auf den Herbst.
+            $"Abend am Talbach · {Ui.BrookLines.Kinds} · {Ui.BrookLines.Outlook} · "+string.Join(", ",expected.Select(f=>f.Good.Name)));  // ↳ Nennt Zeilen und Fang im Fehlerfall.
+        Hit("Streifzug Talbach");yield return 0;yield return 0;  // ↳ Start über das Fenster.
+        Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0].Q==2&&Note.Contains("Abendfang",StringComparison.Ordinal),"Abendfang gestartet · "+Note);  // ↳ Tageszeit im Auftrag und in der Meldung.
+        Drain();yield return 0;yield return 0;  // ↳ Gang, Heimweg und Einlagern.
+        Must(expected.All(f=>V.S.Lots.Where(l=>l.K==f.Good.Key).Sum(l=>l.N)==f.N),"Abendfang im Lager · "+string.Join(", ",expected.Select(f=>$"{f.N} {f.Good.Name}")));  // ↳ Genau die Vorschau.
+        Open("supply");yield return 0;yield return 0;Audit();  // ↳ Das Lager mit dem Wels.
+
+        // Räucherkammer: neun Arten untereinander, der Hecht ohne Fang gesperrt, der Wels geräuchert.
+        Open("fishery");Selected=house;yield return 0;yield return 0;Audit();  // ↳ Das Fenster der Kammer.
+        Must(Panel=="fishery"&&Smokery.Goods.All(g=>Ui.HasAction("Fisch "+g.Fish)),"Neun Fischarten in der Räucherkammer");  // ↳ Jede Art wählbar.
+        Hit("Fisch hecht");yield return 0;yield return 0;Audit();  // ↳ Hecht ohne Fang.
+        Must(Ui.Locked("Fische räuchern")&&Ui.HasAction("Ins Umland"),"Hecht ohne Fang gesperrt mit Weg ins Umland");  // ↳ Sperre und Weg.
+        Hit("Fisch wels");yield return 0;yield return 0;Audit();  // ↳ Wels mit Fang.
+        int wels=V.S.Lots.Where(l=>l.K=="wels").Sum(l=>l.N);decimal cash=V.F.Money;  // ↳ Fang und Kasse davor.
+        Must(!Ui.Locked("Fische räuchern"),"Wels räucherbar · "+Ui.TipFor("Fische räuchern"));Hit("Fische räuchern");yield return 0;Drain();yield return 0;  // ↳ Gang vormerken und räuchern.
+        Must(V.S.Lots.Where(l=>l.K=="raeucherwels").Sum(l=>l.N)==wels&&V.S.Lots.All(l=>l.K!="wels")&&V.F.Money==cash-Smokery.Chips*wels,"Räucherwels");  // ↳ Späne genau einmal.
+        var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));Open("");yield return 0;  // ↳ Speichern und Laden.
+        Must(ValleyStore.Encode(V).SequenceEqual(saved)&&V.S.Lots.Any(l=>l.K=="raeucherwels"),"Räucherwels nach dem Laden");  // ↳ Der Stand bleibt.
+        Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues.Skip(issues)));  // ↳ Keine neuen Befunde.
+        GD.Print($"OK FISCHARTEN IM SPIEL · Sommertag {V.F.Day}: morgens Saibling am Talbach und „{morning}“, Beißzeiten im Hinweis · Abendfang kurz vor 18 Uhr über das Fenster mit "+  // ↳ Morgen und Abend.
+            $"{string.Join(", ",expected.Select(f=>$"{f.N} {f.Good.Name}"))} · Räucherkammer mit {Smokery.Goods.Length} Arten, Hecht ohne Fang gesperrt mit Weg ins Umland, {wels} Räucherwels · Laden gleich · {views} Ansichten ohne Befund");  // ↳ Räucherkammer und Laden.
+    }  // ↳ Ende von FishChecks
 }  // ↳ Ende von Main
 
 public partial class WorldView  // ↳ Ergänzt die Welt um einen Blick für die Probe.

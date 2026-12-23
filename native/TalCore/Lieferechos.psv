@@ -187,10 +187,12 @@ inn|glas|*|1|Mit den Gläsern vom Hof ist die Speisekammer wieder voll.
 inn|glas|*|1|Die Küche öffnet heute ein Glas vom Hof für die Beilage.
 inn|glas|*|2|Die Gläser vom Hof stehen auf dem Buffet im Saal.
 inn|glas|*|3|Gäste aus der Stadt fragen nach dem Eingemachten vom Hof.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Der Fisch vom Hof steht heute auf der Tageskarte.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Den Fisch vom Hof gibt es heute Abend für den Stammtisch.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Zum Fisch vom Hof gibt es heute Kartoffeln und Salat.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle|*|1|Gäste bestellen den Fisch vom Hof schon vor.
+# Fisch vom Hof: Karpfen und Schleie aus dem Teich, Bachforelle und Flussbarsch und seit BP-047.14 Saibling, Äsche,
+#   Hecht, Zander und Wels samt Räucherware teilen sich die Sätze. So hat jede Art im ersten Jahr acht zur Wahl.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|1|Der Fisch vom Hof steht heute auf der Tageskarte.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|1|Den Fisch vom Hof gibt es heute Abend für den Stammtisch.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|1|Zum Fisch vom Hof gibt es heute Kartoffeln und Salat.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander|*|1|Gäste bestellen den Fisch vom Hof schon vor.
 inn|kaese|*|1|Der Käse vom Hof kommt heute zur Brotzeit auf den Tisch.
 inn|kaese|*|1|Die Küche backt heute Flammkuchen mit dem Käse vom Hof.
 inn|kaese|*|1|Gäste loben den Käse vom Hof zum Wein.
@@ -200,8 +202,8 @@ inn|kuhmilch|*|1|Aus der Milch vom Hof kocht die Küche heute Milchreis.
 inn|kuhmilch|*|1|Die Küche rührt heute mit der Milch vom Hof eine Soße an.
 inn|kuhmilch|2 3|1|Zum Braten gibt es heute Kartoffelbrei mit Milch vom Hof.
 inn|kuhmilch|0 1|1|Die Küche backt heute Pfannkuchen mit der Milch vom Hof.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|2|Das Buffet im Saal hat heute Spezialitäten vom Hof.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|3|Gäste aus der Stadt loben die Spezialitäten vom Hof.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander kaese|*|2|Das Buffet im Saal hat heute Spezialitäten vom Hof.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander kaese|*|3|Gäste aus der Stadt loben die Spezialitäten vom Hof.
 inn|kraut|*|1|Die Kräuter vom Hof würzen heute das Tagesgericht.
 inn|kraut|*|1|Mit den Kräutern vom Hof duftet heute die ganze Küche.
 inn|kraut|*|1|Die Küche streut frische Kräuter vom Hof über die Suppe.
@@ -218,7 +220,7 @@ inn|wurzel|*|2|Auf dem neuen Herd kommt Gemüse vom Hof in die Pfanne.
 inn|wurzel|*|3|Ein Reiseführer lobt die Küche, auch wegen der Ware vom Hof.
 inn|*|*|4|Der Lehrling in der Küche kocht heute mit Ware vom Hof.
 inn|*|*|4|Am Kochabend lernen die Gäste die Ware vom Hof kennen.
-inn|carp tench forelle barsch raeucherschleie raeucherforelle kaese|*|4|Der Lehrling bereitet heute die Spezialitäten vom Hof zu.
+inn|carp tench forelle barsch raeucherschleie raeucherforelle saibling aesche hecht zander wels raeuchersaibling raeucheraesche raeucherzander kaese|*|4|Der Lehrling bereitet heute die Spezialitäten vom Hof zu.
 inn|*|*|5|Nach altem Rezept des Tals kocht die Küche mit Hofware.
 inn|*|*|5|Zum Gericht von früher kommt heute Ware vom Hof auf den Tisch.
 inn|glas|*|5|Die Gläser vom Hof stehen zu den Gerichten von früher bereit.
@@ -261,10 +263,11 @@ market|wolle garn|*|2|Die Strickrunde vom Markt kauft die Wolle vom Hof.
 market|kaese joghurt|*|1|Die Ziegenware vom Hof ist heute am Stand gefragt.
 market|kaese joghurt|*|1|Kunden probieren heute die Ziegenware vom Hof.
 market|kaese joghurt|*|1|Die Ware aus dem Ziegenstall des Hofs ist bald vergriffen.
-market|raeucherkarpfen raeucherbarsch|*|1|Der Räucherfisch vom Hof duftet heute über den Markt.
-market|raeucherkarpfen raeucherbarsch|*|1|Der Räucherfisch vom Hof ist am Stand rasch verkauft.
-market|raeucherkarpfen raeucherbarsch|*|1|Kunden fragen, wie der Hof seinen Fisch räuchert.
-market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch|*|3|Händler aus der Stadt kaufen heute Hofware am Stand.
+# Räucherfisch vom Karpfen, Barsch und seit BP-047.14 vom Hecht und Wels teilt sich die Sätze am Stand.
+market|raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|1|Der Räucherfisch vom Hof duftet heute über den Markt.
+market|raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|1|Der Räucherfisch vom Hof ist am Stand rasch verkauft.
+market|raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|1|Kunden fragen, wie der Hof seinen Fisch räuchert.
+market|honig wachs kerze wolle garn kaese joghurt raeucherkarpfen raeucherbarsch raeucherhecht raeucherwels|*|3|Händler aus der Stadt kaufen heute Hofware am Stand.
 market|obst|*|1|Das Obst vom Hof liegt heute in Kisten am Stand.
 market|obst|*|1|Kunden suchen sich das schönste Obst vom Hof aus.
 market|obst|*|1|Das Obst vom Hof ist am Stand als Erstes ausverkauft.

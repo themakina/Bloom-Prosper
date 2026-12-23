@@ -119,7 +119,8 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
             string[] loves=p[9].Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Lieblingsgeschenke als Warenschlüssel
             if(loves.Length is <3 or >6||loves.Distinct().Count()!=loves.Length||!loves.All(k=>Valley.Content.Goods.ContainsKey(k)&&Valley.Produce(k))||loves.Intersect(dislikes).Any())  // ↳ Wenige eigene Erzeugnisse, keine doppelt, keine zugleich abgelehnt
                 throw new InvalidDataException("Freundschaft · Lieblingsgeschenke ungültig "+id);  // ↳ Eine fehlerhafte Tabelle bricht den Start ab
-            if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >4||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
+            // Bis zu zwölf Abneigungen, damit eine Abneigung gegen Fisch alle neun Fischarten des Tals nennen kann (BP-047.14).
+            if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >12||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
                !Valley.Content.Crop(p[7])||!Tips.Contains(p[8]))throw new InvalidDataException("Freundschaft · Person unvollständig "+id);  // ↳ Gegengeschenk ist eine Kultur, der Tipp eine bekannte Art
             var mail=Enumerable.Range(1,5).Select(n=>letters.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Brief {n} fehlt bei {id}")).ToArray();  // ↳ Für jede Stufe ein Brief
             var voice=Voices.ToDictionary(v=>v.Key,v=>(IReadOnlyList<string>)(voices.TryGetValue((id,v.Key),out var said)?said:  // ↳ Zu jedem Anlass mindestens ein eigener Satz
@@ -188,10 +189,12 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     // Zeile zum Dorfleben im Talboten (BP-058.17 mit BP-088.01): der nächste Termin aus dem Dorfkalender und ein bekannter
     // Geburtstag. Ohne Termin steht der Geburtstag allein und führt zu den Freunden im Dorf. Mit Termin bleibt der Verweis
     // beim Dorfkalender, der Geburtstag folgt Ort und Zeit eines Termins heute oder ersetzt sie bei einem späteren Termin.
+    // Ohne beides berichtet die Zeile an Aufruf, Bau und Einweihung von einem Dorfprojekt und führt zu dessen Fenster.
     public (string Head,string Detail,string Panel) VillageHeadline(){  // ↳ Kopf, zweite Zeile und Ziel des Verweises
         var (head,detail)=EventHeadline();  // ↳ Termin heute oder in den nächsten drei Tagen, sonst leer
         string? name=BirthdayChild() is {} a&&FriendLevel(a.Id)>=1?a.Name:null;  // ↳ Nur ein bekannter Geburtstag wie in der Hofpost
-        if(head=="")return name==null?("","",""):($"Dorfleben · Heute hat {name} Geburtstag","Ein Geschenk zählt heute dreifach","friends");  // ↳ Geburtstag allein
+        if(head==""&&name==null)return ProjectHeadline() is {Head.Length:>0} project?(project.Head,project.Detail,"projekt"):("","","");  // ↳ Ohne Termin und Geburtstag ein Dorfprojekt an seinen Tagen (BP-088.05), sonst nichts.
+        if(head=="")return ($"Dorfleben · Heute hat {name} Geburtstag","Ein Geschenk zählt heute dreifach","friends");  // ↳ Geburtstag allein
         if(name==null)return (head,detail,"events");  // ↳ Termin allein
         return (head,EventToday!=null?$"{detail} · {name} hat Geburtstag":$"Heute hat {name} Geburtstag","events");  // ↳ Termin heute mit Geburtstag dahinter, späterer Termin mit Geburtstag statt Ort
     }  // ↳ Ende von VillageHeadline
@@ -283,6 +286,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         Add("season",SeasonTalk(id));  // ↳ Lieblingsware der Jahreszeit
         Add("farm",FarmTalk(id));  // ↳ Was die Person vom Hof sieht
         Add("neighbour",NeighbourTalk(id));  // ↳ Mit Dorfleben der heutige Tag der Person (BP-058.18), sonst der Treffpunkt der Nachbarn am Gasthof
+        Add("project",ProjectTalk(id));  // ↳ Dorfprojekt dieses Haushalts: was fehlt, der Bau und eine Woche lang das Ergebnis (BP-088.05)
         Add("story",TaleLine(id));  // ↳ Das fällige Kapitel der Geschichte ab Nachbarschaft, sonst nichts (BP-058.19)
         return lines;  // ↳ Liefert die erlaubten Zeilen
     }  // ↳ Ende von ChatLines
@@ -351,7 +355,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     // Plaudern: einmal am Tag bei echter Begegnung. Die Punkte hängen nicht von der Zeile ab, auch nicht bei einer Modellwahl.
     // Am Jahreszeitenfest zählt ein Gespräch doppelt, solange die Person beim Fest ist (BP-058.15 mit BP-088.01).
     public bool FeastTalk(int id)=>id is >=2 and <=5&&id<S.People.Count&&EventToday is {Spec.Fixed:true}&&AtEvent(S.People[id]);  // ↳ Nur feste Feste und nur dort, wo das Dorf feiert
-    public int ChatGain(int id)=>FeastTalk(id)?2*FriendTalk:FriendTalk;  // ↳ Punkte des nächsten Gesprächs mit dieser Person
+    public int ChatGain(int id)=>(FeastTalk(id)?2*FriendTalk:FriendTalk)+ProjectEffect("plaudern");  // ↳ Punkte des nächsten Gesprächs, mit der Café-Terrasse (BP-088.05) vier mehr.
     public string ChatBlock(int id){  // ↳ Grund gegen ein Gespräch, leer wenn möglich
         string meet=MeetBlock(id);  // ↳ Zuerst die Begegnung
         if(meet!="")return meet;  // ↳ Ohne Begegnung kein Gespräch
@@ -379,7 +383,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         extra+=Rewards(f,before)+SeasonGift(f);  // ↳ Briefe neuer Stufen und Saatgut zur Jahreszeit
         Revision++;  // ↳ Neuer Hofstand für Angebote und Anzeige
         string head=told?$"{Who(id)} erzählt Kapitel {tale!.Number} von {FriendTales.Chapters}: {tale.Title}":$"{Who(id)}: „{said.Text}“";  // ↳ Ein Kapitel steht mit Titel in der Meldung, sein Text auf der Seite „Geschichte“
-        return Yes($"{head}   ·   +{gain} Freundschaft"+(gain>FriendTalk?" am Fest":"")+extra);  // ↳ Meldet Zeile oder Kapitel und Punkte, am Fest mit Anlass
+        return Yes($"{head}   ·   +{gain} Freundschaft"+(FeastTalk(id)?" am Fest":"")+extra);  // ↳ Meldet Zeile oder Kapitel und Punkte, „am Fest“ nur am Fest, nicht für den Gesprächsbonus des Dorfprojekts (BP-088.05)
     }  // ↳ Ende von Chat
     // Schreibt das Nachlassen fest, rechnet die neuen Punkte und hebt die Stufe. Liefert nichts, die Stufe steht im Eintrag.
     void Gain(Friend f,int delta){  // ↳ Gemeinsamer Punkteweg für Gespräch und Geschenk

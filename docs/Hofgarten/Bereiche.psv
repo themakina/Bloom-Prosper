@@ -625,3 +625,7 @@
 051 050 052 053 054|Client|native/Tal|BreedPage
 051 050 052 053|Clienttest|native/Tal|BreedChecks
 051 050 052 053 054 114|Kerntest|native/TalTests|BreedTests
+088 058 066 071 090 093 094|Kern|native/TalCore|VillageProjects Dorfprojekte.psv
+088 058 066 094 115|Kerntest|native/TalTests|ProjectTests
+088 058 087 105|Client|native/Tal|ProjectWindow ProjectDress
+088 058 087 105|Clienttest|native/Tal|ProjectChecks

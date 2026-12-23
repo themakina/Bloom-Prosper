@@ -24,7 +24,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Räucherkammer.
         var bounds=model.GetAabb();model.Free();  // ↳ Hülle vor dem Freigeben lesen.
         Must(bounds.Position.X>=-1f&&bounds.End.X<=1f&&bounds.Position.Z>=-1f&&bounds.End.Z<=1f&&Math.Abs(bounds.Position.Y)<.01f&&  // ↳ Innerhalb des gebuchten Platzes und auf dem Boden.
             bounds.Size.Y is >2.4f and <2.9f,"Modell der Räucherkammer · "+bounds);  // ↳ Haus mit Dach und Abzug.
-        foreach(var g in Smokery.Goods){  // ↳ Alle vier Räucherfische auf dem Hofstand.
+        foreach(var g in Smokery.Goods){  // ↳ Alle neun Räucherfische auf dem Hofstand.
             var booth=Architecture.Model("stand",6,g.Key);  // ↳ Ein Hofstand mit sechs Stück in der Auslage.
             var shelf=booth.GetNodeOrNull<MultiMeshInstance3D>("Auslage")?.Multimesh;  // ↳ Die Auslage aus Display.
             var piece=shelf?.Mesh.GetAabb().Size??Vector3.Zero;booth.Free();  // ↳ Größe eines Fischs, dann den Stand freigeben.
@@ -101,6 +101,6 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Räucherkammer.
 
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK RÄUCHERKAMMER IM SPIEL · Modell im Bauplatz und Auslage für vier Räucherfische · Planung über den Hofrat für {Euro.Show(Spec.All[Smokery.Kind].Price)} · ohne Fisch gesperrt mit Weg zum Dorfsee · Karpfen im Fenster geräuchert, Späne erst an der Kammer · Bachforelle über das Weltmenü · F1, Objekthilfe, Hofübersicht und Hofsuche · Speichern und Laden · {views} Ansichten ohne Befund");  // ↳ Beleg der Probe.
+        GD.Print($"OK RÄUCHERKAMMER IM SPIEL · Modell im Bauplatz und Auslage für {Smokery.Goods.Length} Räucherfische · Planung über den Hofrat für {Euro.Show(Spec.All[Smokery.Kind].Price)} · ohne Fisch gesperrt mit Weg zum Dorfsee · Karpfen im Fenster geräuchert, Späne erst an der Kammer · Bachforelle über das Weltmenü · F1, Objekthilfe, Hofübersicht und Hofsuche · Speichern und Laden · {views} Ansichten ohne Befund");  // ↳ Beleg der Probe.
     }  // ↳ Ende von SmokeChecks
 }  // ↳ Ende von Main

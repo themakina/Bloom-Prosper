@@ -124,6 +124,8 @@ if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig au
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäste im Tal und den Gästetag (BP-094.13).
 if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nur die Baugebühr für weitere Gewächshäuser und Schuppen (BP-014.06).
+if(args.Contains("--dorfprojekte-wert")){ProjectTests.Value();return;}  // ↳ Misst für die Balance den Lohn von auswärts mit und ohne Dorfprojekte (BP-088.05), nicht im Kernlauf.
+if(args.Contains("--dorfprojekte")){ProjectTests.Run();return;}  // ↳ Prüft nur die Dorfprojekte mit Gaben, Bau, Einweihung und Wirkungen (BP-088.05).
 if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
 if(args.Contains("--spielleitung")){DirectorTests.Run();return;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
@@ -152,6 +154,7 @@ if(args.Contains("--landkarte")){TractTests.Run();RelicTests.Run();return;}  // 
 if(args.Contains("--doerfer")){TownTests.Run();TownTests.Wishes();return;}  // ↳ Prüft nur Nachbardörfer und Kleinstadt: Erzeugung je Startwert, Handelsgang mit gebundener Ware, Buchung, Nachwirkung, Speicherstand und den Wunsch der Woche (BP-012.03).
 if(args.Contains("--wuensche")){TownTests.Wishes();return;}  // ↳ Prüft nur den Wunsch der Woche: Erzeugung, Aufschlag nur mit voller Menge, einmal je Woche und Speicherstand (BP-012.04).
 if(args.Contains("--aussenflaechen")){OutfieldTests.Run();return;}  // ↳ Prüft nur die Außenflächen: Katalog, Erzeugung je Startwert, Kauf nach dem Erkunden, Weg, Heu, Obst, Wald, Weiher, Pacht und Speicherstand (BP-012.05).
+if(args.Contains("--fischarten")){OutskirtsTests.Fishes();return;}  // ↳ Prüft nur die neuen Fischarten an Talbach und Auensee (BP-047.14).
 if(args.Contains("--umland")){OutskirtsTests.Run();RegionTests.Run();return;}  // ↳ Prüft nur den Streifzug ins Umland: Katalog, Wanderweg, Talwald, Talbach, Jahreszeiten, Sperren und Speicherstand (BP-093.01).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
@@ -276,6 +279,7 @@ VillageEventTests.Run();  // ↳ Prüft den Dorfkalender nach den Gästen im Tal
 DayRoutineTests.Run();  // ↳ Prüft den eigenen Tagesablauf der Dorfbewohner nach dem Dorfkalender, weil Termine ihn verändern (BP-058.18).
 NewsTests.Run();  // ↳ Nachrichten aus dem Dorf nach dem Dorfkalender, weil Termine ihnen die Zeile im Talboten nehmen (BP-087.01, Wetterlagen BP-087.02).
 EchoTests.Run();  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf, deren Stelle sie am Morgen nach einer Lieferung einnehmen (BP-087.03).
+ProjectTests.Run();  // ↳ Prüft die Dorfprojekte nach dem Dorfkalender, weil ihre Wirkungen Markttag, Feste und Gäste anheben (BP-088.05).
 DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 BreedTests.Run();  // ↳ Tierrassen im Hühnerstall und im Offenstall nach den Weidetieren (BP-051.03).

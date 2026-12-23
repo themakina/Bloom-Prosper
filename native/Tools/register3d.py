@@ -2040,6 +2040,13 @@ PROBE_TYPES.update(Dorfgeschichtenkern="Kern", Dorfgeschichtenspiel="Spiel")  # 
 EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 15 Kapiteln in 137 Fassungen und 44 Bitten, Kapitel ab ihrer Stufe mit drei Tagen und ab Kapitel 11 mit einer Woche Abstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, 16 Bedingungen aus dem Spielstand, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 60 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe.
                 Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe.
 
+# BP-088.05: Dorfprojekte mit Beitrag des Hofs. Sieben Vorhaben des Dorfrats über drei Jahre, Gaben aus Hofkasse und Hoflager,
+# Bau, Einweihung und dauerhafte Wirkung über Markttag, Feste, Gäste, Angeln, Wanderhändler und Freundschaft.
+LOG.update(Dorfprojektkern="Fischarten-Sammlung30-Linux", Dorfprojektspiel="Fischarten-Sammlung30-Linux")  # ↳ Kern, Preisschutz und Fenster der Dorfprojekte aus dem Lauf nach der Sammellandung 30.
+PROBE_TYPES.update(Dorfprojektkern="Kern", Dorfprojektspiel="Spiel")  # ↳ Trennt Katalog, Buchung, Bau und Wirkungen im Kern von Fenster, Wegen und Bauten im Client.
+EVIDENCE.update(Dorfprojektkern="Katalog mit sieben Vorhaben, Aufruf mit Hofpost und Talbote, Teilgaben aus Hofkasse und Hoflager mit kürzester Frist zuerst, acht Sperren mit Grund, Bau und Einweihung mit Freundschaft und Gästen, Markttag bei Regen unter den Markthütten, drei Markthütten mit Abstand, Leon an Arbeitstagen in einer davon und die Festtafel großer Feste neben den Hütten in sechs Dörfern, Wirkungen aller sieben Vorhaben, Hofchronik, manipulierte Spielstände, Probenhof ohne Dorfleben und Preisschutz mit Vorschauen und Gaben nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Dorfprojektspiel="Fenster vor dem Aufruf, Hofpost-Karte, Posteingang, Talbote, Dorfkalender und Hofsuche, Gaben mit Sperrgrund und Rest, Leon in einer Markthütte ohne eigenen Stand, Markthütten am Markttag statt Ständen, Kübel, Tränke, Lichterketten, Terrasse und Gästezimmer im Dorf, Zeilenbreiten aller Vorhaben und Bedienregeln im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 # BP-105.06: Kopfleiste in 22 Punkten, lange Meldungen höchstens bis zur Größe der zweiten Zeile verkleinert und ausgewogen geteilt.
 LOG.update(Lesbarspiel="Sammlung23-Linux")  # ↳ Bindet die Lesbarkeitsprobe an den Lauf mit Kopfleiste und Meldungen.
 EVIDENCE.update(Lesbarspiel="Zahl und Einheit in Wörtern, Zeilen der Spielschrift und Kurzangaben, Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe, eigene Erklärungen unter Mehr und in der Kartenansicht für alle Einträge, Kompass in Worten mit Drehung, Zähltexte in der Einzahl mit „1 Beet“ und „Mira · 1 Weg“ im Handel, Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest, Packungsangabe in Gramm und Millilitern, Bodenreserve auch unter Glas und bei Regen mit Wert, letzte Zeile eines Absatzes ohne einzelnes Wort, Kopfleiste und lange Meldungen in gleichbleibender Größe, im Linux-Client ohne Bildausgabe")  # ↳ Nennt Kopfleiste und Meldungen in gleichbleibender Größe.
@@ -2413,6 +2420,35 @@ EVIDENCE.update(Dorfgeschichtenkern="Vier Personen mit je 20 Kapiteln in 208 Fas
                 "ohne Dorfleben die Grundfassung, Kapitel auch bei einer anderen Zeile des Modells, nichts gebucht, falsche Zeilen und Speicherteile abgewiesen, 80 Kapitel auf einem Hof ohne Entscheidungen",  # ↳ Kernprobe mit dem vierten Bogen.
                 Dorfgeschichtenspiel="Alle Titel, Bitten und Ankündigungen in einer Zeile, alle 208 Kapiteltexte in drei Zeilen, Umschalter Geschichte mit Marke bei fälligem Kapitel, Plaudern öffnet die Seite, "
                 "Bitte Tomaten schenken offen und nach dem Geschenk erfüllt, Blättern ohne Änderung am Hof, Wechsel der Person bei offener Seite, Flächen ohne Überlagerung")  # ↳ Clientprobe mit den neuen Texten.
+
+# BP-047.14: Fischarten nach Jahreszeit, Tageszeit und Wetter. Fünf neue Arten an Talbach und Auensee mit Beißzeit, Räucherware,
+# Anlässen und der Wertung Fischarten. Umland, Räucherkammer, Heimatkunde, Anlässe, Freundschaft, Dorfschau und Hofchronik
+# zählen oder zeigen die neuen Arten mit, darum stehen ihre Arten auf demselben Lauf. Seit der Sammellandung 29 teilen
+# die neuen Fische die Echos der Lieferungen über Fisch und Räucherfisch vom Hof, auch das Echo steht auf diesem Lauf.
+# Seit der Sammellandung 30 zählen Anlässe und Echos dazu die Kuhmilch, die Texte nennen beides.
+LOG.update(Fischartenkern="Fischarten-Sammlung30-Linux", Fischartenspiel="Fischarten-Sammlung30-Linux", Umlandkern="Fischarten-Sammlung30-Linux", Umlandspiel="Fischarten-Sammlung30-Linux",  # ↳ Neue Arten und das Umland,
+           Raeucherkammerkern="Fischarten-Sammlung30-Linux", Raeucherkammerspiel="Fischarten-Sammlung30-Linux", Regionkern="Fischarten-Sammlung30-Linux", Anlasskern="Fischarten-Sammlung30-Linux",  # ↳ Räucherkammer, Heimatkunde und Anlässe,
+           Chronikkern="Fischarten-Sammlung30-Linux", Freundschaftkern="Fischarten-Sammlung30-Linux", Echokern="Fischarten-Sammlung30-Linux")  # ↳ Hofchronik mit Dorfschau, Freundschaft und Echos aus demselben Lauf.
+PROBE_TYPES.update(Fischartenkern="Kern", Fischartenspiel="Spiel")  # ↳ Trennt Katalog, Beißregeln, Auftrag und Fang im Kern vom Fenster im Client.
+EVIDENCE.update(Fischartenkern="Katalog der fünf Arten mit Schonzeit, Preis, Käufer, Tierkarte, Räucherware, Dorfschau und Weltmarkt, 75 Beißregeln für drei Tageszeiten und fünf Wetterlagen, "
+                "Tageszeit im Auftrag auch nach dem Laden, drei falsche Aufträge abgelehnt, Arten mit Beißzeit vor Forelle und Barsch an jedem Tag, jede Art über echte Gänge und Tageswechsel gefangen, "
+                "Wels selten, Wertung Fischarten und Abneigung der Marktfrau im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Fischartenspiel="Zeilenbreiten des Talbachs für jede Jahreszeit, Tageszeit und jedes Wetter, Sommermorgen mit Saibling und Ausblick auf den Wels, Beißzeiten im Hinweis, "
+                "Abendfang über das Fenster mit dem Wels im Lager, Räucherkammer mit neun Arten, Hecht ohne Fang gesperrt mit Weg ins Umland, Räucherwels und Laden im Linux-Client ohne Bildausgabe",  # ↳ Umfang der Spielprobe.
+                Raeucherkammerkern="Bau neben dem Baumenü, sechs Sperren in Vorschau und Auftrag, Karpfen vom Dorfsee mit Späne erst an der Kammer, Kosten des Fangs auf dem Räucherfisch, "
+                "Schleie, Forelle, Barsch, Saibling, Äsche, Hecht, Zander und Wels über das Weltmenü, Verkauf aller neun Waren, Fristen über zehn Nächte, zehn manipulierte Spielstände, "
+                "Abbau erst nach dem Gang, Zeit und Geld bis zum Cent, Hofrat, Hofausbau, Wegweiser, Altstand, Testnachweis der zehn Karten und Preisschutz im Linux-Kern",  # ↳ Neun Räucherwaren seit BP-047.14.
+                Raeucherkammerspiel="Modell im Bauplatz, Auslage der neun Räucherfische, Planung über den Hofrat, Sperre ohne Fisch mit Weg zum Dorfsee, Karpfen im Fenster geräuchert, "
+                "Bachforelle über das Weltmenü, F1, Objekthilfe, Hofübersicht, Hofsuche, Speichern und Laden im Linux-Client ohne Bildausgabe",  # ↳ Auslage aller neun Räucherfische.
+                Anlasskern="384 Anlässe für vier Betriebe, neue bis ins fünfte Jahr, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr mindestens zehn Sätze, "
+                "auch für die fünf neuen Fische und ihre Räucherwaren mit je zwei eigenen Anlässen je Jahreszeit im ersten Jahr, der häufigste bei höchstens 29 %, "
+                "ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, Kuhmilch mit vier Anlässen im Café und vier im Gasthof, keine Namen, Termine und Zahlen, "
+                "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst "
+                "und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Anlässe samt neuen Fischen und Kuhmilch.
+                Echokern="251 Sätze für vier Betriebe, neue bis ins fünfte Jahr, je gefragter Ware, Jahreszeit und Jahr mindestens acht, auch für die Kuhmilch in Café und Gasthof "
+                "und für die fünf neuen Fische und ihre Räucherwaren über die Sätze zu Fisch und Räucherfisch vom Hof, jede Zeile erreichbar, kein Satz wie ein Anlass, "
+                "Verteilung genau nach Gewicht, sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, "
+                "fremde und ältere Belege ohne Echo, ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern")  # ↳ Echos samt neuen Fischen und Kuhmilch.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

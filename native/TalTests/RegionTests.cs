@@ -14,6 +14,9 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
         for(int i=0;v.Busy||v.Player.Next!=null;i++){Check(i<80000,"Gang endet nicht · "+v.Message);v.Advance(.05/Valley.ClockRate);}  // ↳ Jede Spielminute in zwanzig Schritten.
     }  // ↳ Ende von Drain
     static int Honours(Valley v)=>v.Annals.Honours.Count(h=>h.Id.StartsWith("region_",StringComparison.Ordinal));  // ↳ Eingetragene Stufen der Heimatkunde.
+    // Ansehen ohne andere Wertungen: Gänge an den Bach bringen seit BP-047.14 je nach Jahreszeit neue Fischarten und damit
+    // Stufen der Vielfalt. Die Probe vergleicht nur, was die Heimatkunde beiträgt.
+    static int Points(Valley v)=>v.Standing().Points-v.Annals.Honours.Where(h=>!h.Id.StartsWith("region_",StringComparison.Ordinal)).Sum(h=>HonourBook.ById[h.Id].Points);  // ↳ Gesamtes Ansehen abzüglich fremder Stufen.
     static int Lines(Valley v)=>v.ChronicleLines(RegionHistory.Kind).Count(l=>l.Kind==RegionHistory.Kind);  // ↳ Zeilen der Orte, ohne die Auszeichnungen mit demselben Wort.
     // Spielt die Tage bis zur gewünschten Jahreszeit über echte Tageswechsel.
     static void Season(Valley v,int season){  // ↳ Höchstens ein Spieljahr.
@@ -79,17 +82,17 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
         }  // ↳ Ende der Frühlingstage
         Check(got.SequenceEqual(spring),"Folge im Frühling · "+string.Join(",",got.Select(k=>k==""?"–":k)));  // ↳ Feste Folge.
         Check(second==6&&v.RegionFound().Count==6&&Honours(v)==2,"Heimatforschung mit dem vierten Ort");  // ↳ Mühlenstelle als vierter Ort.
-        int points=v.Standing().Points;  // ↳ Ansehen nach zwei Stufen.
+        int points=Points(v);  // ↳ Ansehen der Heimatkunde nach zwei Stufen.
 
         // Keine doppelte Belohnung: Laden, ein weiterer Tag und erneute Gänge entdecken nichts zweimal.
         var again=FarmFixtures.Reload(v);Check(again.Finish().Ok,"Nächster Morgen");  // ↳ Kopie am siebten Tag.
         (again,string none)=Trip(again,Outskirts.Brook);  // ↳ Furt erst im Sommer, sonst ist am Bach alles entdeckt.
-        Check(none==""&&again.RegionFound().Count==6&&Honours(again)==2&&again.Standing().Points==points&&Lines(again)==6,"Keine doppelte Belohnung");  // ↳ Buch, Chronik und Ansehen bleiben.
+        Check(none==""&&again.RegionFound().Count==6&&Honours(again)==2&&Points(again)==points&&Lines(again)==6,"Keine doppelte Belohnung");  // ↳ Buch, Chronik und Ansehen bleiben.
 
         // Sommer: die Furt am Talbach. Herbst: der Hohlweg im Talwald. Damit sind die acht Orte von Wald und Bach entdeckt.
         Season(v,1);(v,string furt)=Trip(v,Outskirts.Brook);  // ↳ Niedriges Wasser im Sommer.
         Season(v,2);(v,string hohlweg)=Trip(v,Outskirts.Forest);  // ↳ Farn liegt im Herbst.
-        Check(furt=="furt"&&hohlweg=="hohlweg"&&v.RegionFound().Count==8&&Honours(v)==3&&v.Standing().Points==points+4&&Chronicle.Measure(v.S,"region")==8,"Acht Orte von Wald und Bach");  // ↳ Ortskundig.
+        Check(furt=="furt"&&hohlweg=="hohlweg"&&v.RegionFound().Count==8&&Honours(v)==3&&Points(v)==points+4&&Chronicle.Measure(v.S,"region")==8,"Acht Orte von Wald und Bach");  // ↳ Ortskundig.
         Check(v.ChronicleLines("Flurkreuz").Any(l=>l.Kind==RegionHistory.Kind)&&v.ChronicleLines("Kirchengemeinde").Count>=1&&v.Annals.Honours.Single(h=>h.Id=="region_3").Proof==8,"Suche in der Hofchronik");  // ↳ Name und Eigentümer sind auffindbar.
         (v,string brookDone)=Trip(v,Outskirts.Brook);Check(brookDone==""&&v.RegionFound().Count==8,"Am Bach nichts Neues");  // ↳ Weitere Gänge bleiben Streifzüge.
 
@@ -97,7 +100,7 @@ public static class RegionTests  // ↳ Teil des Kurzlaufs Tal.Tests --umland
         (v,string bench)=Trip(v,Outskirts.Hill);Check(v.Finish().Ok,"Tagesabschluss am Hang");(v,string walls)=Trip(v,Outskirts.Hill);  // ↳ Zwei Tage am Hang.
         Check(v.Finish().Ok,"Tagesabschluss vor dem Winter");(v,string autumn)=Trip(v,Outskirts.Hill);  // ↳ Das Hügelgrab ist im Herbst nicht zu sehen.
         Season(v,3);(v,string barrow)=Trip(v,Outskirts.Hill);  // ↳ Ohne hohes Gras im Winter.
-        Check(bench=="aussichtsbank"&&walls=="weinbergmauern"&&autumn==""&&barrow=="huegelgrab"&&v.RegionFound().Count==11&&Honours(v)==4&&v.Standing().Points==points+8&&  // ↳ Vierte Stufe mit dem elften Ort.
+        Check(bench=="aussichtsbank"&&walls=="weinbergmauern"&&autumn==""&&barrow=="huegelgrab"&&v.RegionFound().Count==11&&Honours(v)==4&&Points(v)==points+8&&  // ↳ Vierte Stufe mit dem elften Ort.
             Chronicle.Measure(v.S,"region")==11&&v.Annals.Honours.Single(h=>h.Id=="region_4").Proof==11,"Alle elf Orte");  // ↳ Chronik des Tals.
         (v,string last)=Trip(v,Outskirts.Forest);Check(last==""&&v.RegionFound().Count==11,"Nach elf Orten nichts Neues");  // ↳ Weitere Gänge bleiben Streifzüge, der Hang ist heute schon besucht.
 

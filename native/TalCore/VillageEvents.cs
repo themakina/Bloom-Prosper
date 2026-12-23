@@ -199,8 +199,16 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
 
     // Wirkung eines Termins in Worten, für Spielleitung, Kalender und Proben.
     public string EventEffect(VillageEventSpec spec,IReadOnlyList<string> wares)=>  // ↳ Zeiten, Gästetag und gefragte Waren.
-        $"Haushalte {spec.Where} {HoursText(spec.Open,spec.Close)} · Lohn von auswärts {spec.Guests} %"+  // ↳ Ort, Zeit und Gästetag.
+        $"Haushalte {spec.Where} {HoursText(spec.Open,spec.Close)} · Lohn von auswärts {EventGuests(spec)} %"+  // ↳ Ort, Zeit und Gästetag samt Dorfprojekten.
         (wares.Count>0?$" · Nachfrage {PushText(spec.Push)} für {WareList(wares)}":"");  // ↳ Gefragte Waren, falls vorhanden.
+    // Gästetag eines Termins in Prozent mit den eingeweihten Dorfprojekten (BP-088.05): Blumenschmuck hebt den Markttag,
+    // Lichterketten heben die Jahreszeitenfeste, höchstens bis zur festen Grenze eines Gästetags.
+    public int EventGuests(VillageEventSpec spec)=>Math.Min(GuestDayMost,spec.Guests+  // ↳ Grundwert des Katalogs.
+        (spec.Fixed?ProjectEffect("feste"):spec.Key=="markttag"?ProjectEffect("markttag"):0));  // ↳ Zuschlag nur für die passende Art.
+    // Markthütten (BP-088.05) schützen den Markttag: Er weicht dem Regen nicht mehr aus, und die Haushalte bleiben auf dem Platz.
+    public bool Sheltered(VillageEventSpec spec)=>spec.Key=="markttag"&&ProjectEffect("regenfest")>0;  // ↳ Nur der Markttag und nur mit eingeweihten Hütten.
+    // Tägliche Neigung des Dorfrats in Prozent, mit dem Händlerplatz (BP-088.05) für den Wanderhändler höher. Der Abstand bleibt.
+    internal int EventChance(VillageEventSpec spec)=>Math.Min(95,spec.Chance+(spec.Key=="haendler"?ProjectEffect("haendler"):0));  // ↳ Höchstens 95 %, damit andere Arten Raum behalten.
     static string ClockText(int minutes)=>minutes%60==0?$"{minutes/60} Uhr":$"{minutes/60}:{minutes%60:00} Uhr";  // ↳ 480 ergibt „8 Uhr“.
     static string HoursText(int open,int close)=>$"von {ClockText(open)[..^4]} bis {ClockText(close)}";  // ↳ 480 und 780 ergeben „von 8 bis 13 Uhr“.
     public static string PushText(int permille)=>$"+{permille/10}"+(permille%10!=0?$",{permille%10}":"")+" %";  // ↳ 45 Promille ergeben „+4,5 %“.
@@ -248,7 +256,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     public ValleyEventOption? VillageChoice(int start){  // ↳ Liest nur, ändert nichts.
         foreach(var option in EventCandidates(start)){  // ↳ Vorschläge in Katalogreihenfolge.
             var spec=EventSpec(option.Key)!;  // ↳ Art des Vorschlags.
-            if(EventDraw(unchecked(start*16+Array.IndexOf(EventCatalog,spec)))%100<(uint)spec.Chance)return option;  // ↳ Wurf je Tag und Art.
+            if(EventDraw(unchecked(start*16+Array.IndexOf(EventCatalog,spec)))%100<(uint)EventChance(spec))return option;  // ↳ Wurf je Tag und Art gegen die Neigung samt Händlerplatz.
         }  // ↳ Ende von Schleife über EventCandidates
         return null;  // ↳ Heute plant der Dorfrat nichts.
     }  // ↳ Ende von VillageChoice
@@ -285,7 +293,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     // endgültig. Findet sich kein Tag, bleibt der Termin, und die Haushalte gehen bei Regen wie bisher in den Gasthof.
     internal void ShelterEvents(){  // ↳ Aufruf aus EventDawn, für Proben auch direkt.
         if(!VillageLife||F.Forecast is not ("rain" or "snow")||S.Events is not {} book)return;  // ↳ Nur bei angesagtem Niederschlag.
-        int i=book.Planned.FindIndex(p=>p.Start==F.Day+1&&p.From==0&&EventSpec(p.Key) is {Outdoor:true});  // ↳ Morgen beginnender, noch nicht verschobener Termin im Freien.
+        int i=book.Planned.FindIndex(p=>p.Start==F.Day+1&&p.From==0&&EventSpec(p.Key) is {Outdoor:true} spec&&!Sheltered(spec));  // ↳ Morgen beginnender, noch nicht verschobener Termin im Freien ohne Markthütten.
         if(i<0)return;  // ↳ Nichts auszuweichen.
         var plan=book.Planned[i];var spec=EventSpec(plan.Key)!;  // ↳ Termin und Art.
         book.Planned.RemoveAt(i);  // ↳ Der Termin selbst blockiert seine neuen Tage nicht.
@@ -306,7 +314,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         }  // ↳ Ende von Bedingung S.Events is {} book
         FeastMorning();  // ↳ Am Vorabend des Schautags legt das Dorf die Form des Fests fest (BP-088.07).
         if(!EventsLed&&VillageChoice(F.Day+EventPlanAhead) is {} choice)PlanEvent(EventSpec(choice.Key)!,choice.Start,"dorf");  // ↳ Der Dorfrat plant vier Tage voraus.
-        if(EventToday is {} today&&GuestDayTonight<today.Spec.Guests)SetGuestDay(today.Spec.Guests,today.Name);  // ↳ Gäste von auswärts am Ereignistag, eine höhere Entscheidung bleibt.
+        if(EventToday is {} today&&GuestDayTonight<EventGuests(today.Spec))SetGuestDay(EventGuests(today.Spec),today.Name);  // ↳ Gäste von auswärts am Ereignistag samt Dorfprojekten, eine höhere Entscheidung bleibt.
+        ProjectMorning();  // ↳ Einweihung eines Dorfprojekts mit Dank und Gästen (BP-088.05).
     }  // ↳ Ende von VillageMorning
 
     // Ort eines Termins: der Gasthof oder der Fachmarkt am Dorfplatz. Wege, Kamera und Festschmuck richten sich nach ihm.
@@ -344,7 +353,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         if(EventToday is not {} e)return null;  // ↳ Kein Termin heute.
         int i=a.Id-2;  // ↳ Haushalt 0 bis 3.
         if(time<e.Spec.Open+i*9||time>=e.Spec.Close-i*6)return null;  // ↳ Die Haushalte kommen und gehen gestaffelt.
-        if(F.Weather=="rain")return inn with{Reason=$"{e.Name} im Gasthof"};  // ↳ Bei Regen trifft sich das Dorf drinnen.
+        if(F.Weather=="rain"&&!Sheltered(e.Spec))return inn with{Reason=$"{e.Name} im Gasthof"};  // ↳ Bei Regen trifft sich das Dorf drinnen, unter den Markthütten bleibt es draußen.
         return FestiveSpots(e)[i] is {} spot?new(spot,$"{e.Name} {e.Spec.Where}"):inn with{Reason=$"{e.Name} {e.Spec.Where}"};  // ↳ Eigener Platz oder Ersatz am Gasthof.
     }  // ↳ Ende von FestiveOuting
 
