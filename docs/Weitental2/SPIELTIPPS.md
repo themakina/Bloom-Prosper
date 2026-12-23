@@ -66,6 +66,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 > **In Entwicklung auf main · Abendsonne** · Lass einen klaren Sommertag bis etwa 18 Uhr laufen. Die Sonne steht dann in der Startansicht links vorn, über trockenem Gras liegt goldener Dunst, und durch das Laub fallen Lichtbahnen. Drehst du die Ansicht mit **Q** und **E** zur Sonne, wird das Bild heller, damit die Schattenseiten lesbar bleiben. Mit der Sonne im Rücken bleibt es so hell wie zuvor. Bei Regen, Schnee und im Winter bleibt das Abendlicht neutral.
 
+> **In Entwicklung auf main · Pfützen** · Nach einem Regenschauer spiegeln die Pfützen in der Wiese mit der Sonne im Rücken den blauen Himmel. Dreh die Ansicht am Abend mit **Q** und **E** zur tiefen Sonne, dann glänzen sie golden. Bei **Grafik → Spiegelungen → Aus** bleibt das Wasser matt.
+
 Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
 
 **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
