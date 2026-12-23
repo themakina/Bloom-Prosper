@@ -258,6 +258,7 @@ docs/Weitental2/Tests31/Bauvergleich-Linux.txt	Referenz	Prüfprotokoll und Messd
 docs/Weitental2/Tests31/Bedienfeinschliff-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Ego-Hilfe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Ego-Hilfe-S20-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bedienung-Figur-Beet-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Pakete67-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienung-Pakete8bis11-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Beetformen-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -709,7 +710,7 @@ native/Tal/Bearings.cs	Quelle	Godot-Client	Client	BP-014 BP-017 BP-021 BP-018	Qu
 native/Tal/Bearings.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BedService.cs	Quelle	Godot-Client	Client	BP-032 BP-081 BP-084 BP-134	Quelltext	–
 native/Tal/BedService.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/BedStep.cs	Quelle	Godot-Client	–	–	Quelltext	–
+native/Tal/BedStep.cs	Quelle	Godot-Client	Client	BP-136 BP-102	Quelltext	–
 native/Tal/BedStep.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BentoniteChecks.cs	Quelle	Godot-Client	Clienttest	BP-040 BP-105	Quelltext	–
 native/Tal/BentoniteChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–

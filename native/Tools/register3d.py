@@ -2051,6 +2051,12 @@ EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichb
                 Anlassspiel="Anlass der ersten Anfrage der Mühle unter der Anfrage im Dorfhandel und mit Betrieb am Verweis im Talboten, nach dem Laden gleich, "
                 "alle Anlässe in einer Zeile der Karte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# Bedienung, Paket 19: Nach dem Umgraben tritt eine Figur ohne Auftrag hinter ein kleines Beet (BP-136.07). Die Lernwegprobe
+# misst das am ersten Beet, ihre Art steht darum auf diesem Lauf.
+LOG.update(Erstesbeetspiel="Bedienung-Figur-Beet-Linux")  # ↳ Lernwegprobe samt Schritt der Figur.
+EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran, ohne Lernweg bleibt sie stehen, "
+                "nach dem Umgraben steht die Figur außerhalb der Erde hinter dem Beet, im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -67,6 +67,7 @@ native/Tal/Atlas.cs	Client	BP-105 BP-106 BP-130 BP-134	13	–
 native/Tal/Barrow.cs	Client	BP-061	12	–
 native/Tal/Bearings.cs	Client	BP-014 BP-017 BP-021 BP-018	24	–
 native/Tal/BedService.cs	Client	BP-032 BP-081 BP-084 BP-134	4	–
+native/Tal/BedStep.cs	Client	BP-136 BP-102	7	–
 native/Tal/BentoniteChecks.cs	Clienttest	BP-040 BP-105	2	–
 native/Tal/BinModel.cs	Client	BP-041 BP-048	5	–
 native/Tal/BirdView.cs	Client	BP-050 BP-051 BP-053	26	–

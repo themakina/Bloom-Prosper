@@ -286,6 +286,13 @@ neu	–	–	native/Tal/BedService.cs	Tal.BedService.Ready(ModelEndpoint,Cancella
 neu	–	–	native/Tal/BedService.cs	Tal.BedService.Lists(ReadOnlyMemory < byte >,string)	26	–	BP-032 BP-081 BP-084 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/BedService.cs	Tal.BedService.CheckReplies()	41	–	BP-032 BP-081 BP-084 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/BedService.cs	Tal.BedService.CheckReplies().Match(string)	42	–	BP-032 BP-081 BP-084 BP-134	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.BedLook.get	17	–	BP-136 BP-102	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.BedLook.set	17	–	BP-136 BP-102	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.BedHeading.get	18	–	BP-136 BP-102	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.BedHeading.set	18	–	BP-136 BP-102	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.BesideSmallBed(Valley,Agent,Vector3,Vector3,float,bool)	21	–	BP-136 BP-102	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.Soil(BedOutline,outVector3,outfloat)	44	–	BP-136 BP-102	Fachvergleich offen
+neu	–	–	native/Tal/BedStep.cs	Tal.Person.RimSpot(Valley,Site,Vector3,float,Vector3)	50	–	BP-136 BP-102	Fachvergleich offen
 neu	–	–	native/Tal/BentoniteChecks.cs	Tal.Main.BentoniteChecks()	11	–	BP-040 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/BentoniteChecks.cs	Tal.Main.BentoniteChecks().Fits(string,int,float,string,bool)	36	–	BP-040 BP-105	Fachvergleich offen
 geändert	native/Tal/BinModel.cs	Tal.Architecture.AddComposter(Node3D,CompostBin)	native/Tal/BinModel.cs	Tal.Architecture.AddComposter(Node3D,CompostBin)	6	–	BP-041 BP-048	Fachvergleich offen
@@ -3453,23 +3460,23 @@ neu	–	–	native/Tal/StartChecks.cs	Tal.Main.MeadowFocusChecks().CheckBubble()
 neu	–	–	native/Tal/StartChecks.cs	Tal.Main.WorldSeedChecks()	115	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/StartChecks.cs	Tal.Main.SeedWeatherChecks()	145	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/StartChecks.cs	Tal.Main.StartChecks()	182	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Wide(Vector3)	377	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.BrushGuideChecks()	383	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.BrushGuideChecks().Blocked(int)	391	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.GoalChecks()	449	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.FreeGoalChecks()	491	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.PeaGoalChecks()	507	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.PeaGoalChecks().Work(Bloom . Result)	509	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.PeaGoalChecks().ReturnToGoal()	510	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks()	545	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks().Calm()	551	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks().Line(StartStep,bool)	553	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks().Reach(string)	689	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Obey(StartStep)	757	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Obey(StartStep).Sale()	758	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Obey(StartStep).Care()	763	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.StoreGuideChecks(byte [  ])	791	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
-neu	–	–	native/Tal/StartChecks.cs	Tal.Main.GrowthChecks()	807	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Wide(Vector3)	388	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.BrushGuideChecks()	394	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.BrushGuideChecks().Blocked(int)	402	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.GoalChecks()	460	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.FreeGoalChecks()	502	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.PeaGoalChecks()	518	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.PeaGoalChecks().Work(Bloom . Result)	520	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.PeaGoalChecks().ReturnToGoal()	521	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks()	556	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks().Calm()	562	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks().Line(StartStep,bool)	564	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.RoutineChecks().Reach(string)	700	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Obey(StartStep)	768	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Obey(StartStep).Sale()	769	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.Obey(StartStep).Care()	774	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.StoreGuideChecks(byte [  ])	802	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
+neu	–	–	native/Tal/StartChecks.cs	Tal.Main.GrowthChecks()	818	–	BP-136 BP-137 BP-094 BP-006 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/StartGuide.cs	Tal.Hud.Aim.ctor(AimKind,string,string,int,Cell,bool,bool)	13	–	BP-136 BP-137 BP-094 BP-038	Fachvergleich offen
 neu	–	–	native/Tal/StartGuide.cs	Tal.Hud.Pointer	28	–	BP-136 BP-137 BP-094 BP-038	Fachvergleich offen
 neu	–	–	native/Tal/StartGuide.cs	Tal.Hud.ControlBubble.get	29	–	BP-136 BP-137 BP-094 BP-038	Fachvergleich offen
