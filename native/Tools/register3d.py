@@ -2298,6 +2298,10 @@ PROBE_TYPES.update(Saatflaechenspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene 
 LOG.update(Saatflaechenspiel="Sammlung28-Linux")  # ↳ Bindet die Probe an den Sammellauf 28 mit Paket 13.
 EVIDENCE.update(Saatflaechenspiel="Teilfläche im Saatplan eines geteilten Beets in Grundgröße, vergrößert und links angedockt genau auf dem Beet, Regel „Weltmarke im Fenster“ ohne Befund, links angedockt Hinweisband und Navigation ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Beschreibt den Nachweis.
 
+# BP-105.02 und BP-012.01: Zustandszeichen schmaler Schaltflächen rücken auf die Oberkante oder vor die Beschriftung, Regel
+# „Zeichen verdeckt“ in jedem Fenster. Das Steuerkreuz der Landkarte blättert wie die Zoomtasten und ist am Rand nur matt.
+LOG.update(Schalterspiel="Fensteroptik14-Linux", Landkartespiel="Fensteroptik14-Linux")  # ↳ Musterbogen, Regeln und Landkarte aus dem Lauf von Paket 14.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
