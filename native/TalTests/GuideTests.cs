@@ -238,6 +238,12 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
     // Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch haben eigene Hilfethemen. Bis zum 23.12. erklärten F1 und Kurzhilfe dort den Zeitvergleich (BP-136.01).
     public static void LedgerHelp(){  // ↳ Auch einzeln mit --hofbuchhilfe.
         var lage=Explanation.All["uebersicht"];var rule=Explanation.All["regeln"];var cause=Explanation.All["ursachen"];  // ↳ Die Themen der drei Seiten.
+        var book=Explanation.All["hofbuch"];  // ↳ Das Thema des Tagesbuchs, der Startseite des Hofbuchs.
+        Check(book.Path=="Öffne das Hofbuch."&&book.Here.StartsWith("Wähle links eine Seite, „Übersicht“ zeigt die Lage des Hofs",StringComparison.Ordinal)&&
+            book.First=="history"&&book.Second=="uebersicht","Weg und Schritte der Tagesbuchhilfe · "+book.Path);  // ↳ Weg ins Hofbuch, erster Schritt dort, Querverweise auf Zeitvergleich und Übersicht.
+        Check(book.Risk.Contains("im Ergebnis zählen nur seine Zinsen",StringComparison.Ordinal)&&
+            Explanation.All["history"].Risk.Contains("Kredite erhöhen die Kasse, aber nicht den Gewinn",StringComparison.Ordinal),"Kredit im Tagesbuch wie im Zeitvergleich · "+book.Risk);  // ↳ Beide Themen sagen dasselbe über den Kredit.
+        Check(new[]{"Hofbuch","Tagesbuch","Einnahmen","Ereignisse"}.All(w=>book.Index.Contains(DiscoverySearch.Normalize(w),StringComparison.Ordinal)),"Suchwörter des Tagesbuchs");  // ↳ Die Hilfesuche findet das Tagesbuch unter seinen Namen.
         Check(lage.Path=="Öffne im Hofbuch „Übersicht“."&&lage.Here.StartsWith("Prüfe zuerst die Zeilen mit „wichtig“ oder „dringend“",StringComparison.Ordinal)&&  // ↳ Weg über die Seitenleiste, dann der erste Schritt.
             lage.First=="regeln"&&lage.Second=="ursachen","Weg und Schritte der Übersichtshilfe · "+lage.Path);  // ↳ Querverweise zu den beiden Seiten hinter der Übersicht.
         Check(rule.Path=="Öffne im Hofbuch „Übersicht“ und wähle „Regeln“."&&rule.Here.StartsWith("Unter „Neue Regel“ wählst du Auslöser und Grenze",StringComparison.Ordinal)&&  // ↳ Weg wie in der Spielprobe.
@@ -261,9 +267,11 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
                 all.Single(o=>o.Key=="regeln") is {Go:Destination.ShowRules,Ready:true,Area:GuideArea.Betrieb,Title:"Betrieb mit Regeln entlasten",Link:"Regeln öffnen"}&&  // ↳ Auch mit angelegter Regel.
                 all.Single(o=>o.Key=="ursachen") is {Go:Destination.ShowCauses,Ready:true,Area:GuideArea.Betrieb,Title:"Gründe für Güte und Ertrag",Link:"Ursachen öffnen"},  // ↳ Auch ohne Beet, dann mit den Warum-Fragen.
                 "Einträge unter Möglichkeiten am Hof");  // ↳ Nennt den Schritt.
+            Check(all.Single(o=>o.Key=="hofbuch") is {Go:Destination.ShowLedger,Ready:true,Area:GuideArea.Betrieb,Title:"Die letzten Tage im Hofbuch",Link:"Hofbuch öffnen"},
+                "Eintrag des Tagesbuchs unter Möglichkeiten am Hof");  // ↳ Auf jedem Hof offen, mit Sprung auf die Startseite des Hofbuchs.
             Check(ValleyStore.Encode(v).SequenceEqual(before),"Lesen ändert den Hof nicht");  // ↳ Die Hilfe bucht nichts.
         }  // ↳ Ende der Höfe
-        Console.WriteLine($"OK HOFBUCHHILFE · Betriebsübersicht, Betriebsregeln und Ursachen mit eigenem Thema, Weg über die Übersicht und erstem Schritt auf der Seite · "+  // ↳ Nennt die geprüften Themen.
+        Console.WriteLine($"OK HOFBUCHHILFE · Tagesbuch, Betriebsübersicht, Betriebsregeln und Ursachen mit eigenem Thema, Weg ins Hofbuch oder über die Übersicht und erstem Schritt auf der Seite · Kredit im Tagesbuch wie im Zeitvergleich, "+  // ↳ Nennt die geprüften Themen.
             $"neun Zeilen von der Zahlungsfähigkeit bis zum Wetterrisiko, höchstens {RuleBook.MaxRules} Regeln, Kasse und Vertrag nur mit Meldung, {Valley.FarmQuestionKeys.Length} Warum-Fragen · Suchwörter und Einträge unter Möglichkeiten auf drei Höfen · Lesen ändert den Hof nicht");  // ↳ Zahlen, Suche und Einträge.
     }  // ↳ Ende von LedgerHelp
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.

@@ -40,6 +40,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
         Hit("Übersicht Tagesbuch");yield return 0;yield return 0;  // ↳ Löst „Übersicht Tagesbuch“ im Test aus
         Must(Panel=="ledger"&&Ui.ReviewTab==0,"Zurück zum Tagesbuch");  // ↳ Prüft „Zurück zum Tagesbuch“
+        // F1 und Kurzhilfe erklären das Tagesbuch mit der Liste der Seiten, bis zum 23.12. kam dort der Zeitvergleich (BP-136.01).
+        Must(Ui.ContextKey=="hofbuch"&&Ui.ContextTip==Explanation.All["hofbuch"].Here.Split(". ")[0],"Kurzhilfe im Tagesbuch · "+Ui.ContextTip);  // ↳ Die Kurzhilfe nennt den ersten Schritt im Tagesbuch statt des Wegs ins Hofbuch.
+        KeyPress(Key.F1);yield return 0;  // ↳ Öffnet die Hilfe zum offenen Tagesbuch.
+        Must(Ui.Explaining&&Ui.GuideTopic=="hofbuch","F1 im Tagesbuch · "+Ui.GuideTopic);  // ↳ F1 erklärt das Tagesbuch statt des Zeitvergleichs.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Esc schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.ReviewTab==0&&Ui.RoleOf("Zeitvergleich")==FaceRole.Navigation,"Esc lässt das Tagesbuch offen");  // ↳ Die Seitenleiste bleibt sichtbar.
+        Hit("Zeitvergleich");yield return 0;yield return 0;  // ↳ Wechselt auf den Zeitvergleich.
+        Must(Ui.ReviewTab==1&&Ui.ContextKey=="history","Zeitvergleich behält sein Thema · "+Ui.ContextKey);  // ↳ Nur das Tagesbuch bekam ein neues Thema.
+        Hit("Tagesbuch");yield return 0;yield return 0;  // ↳ Der Verweis im Fensterkopf führt zurück.
+        Must(Panel=="ledger"&&Ui.ReviewTab==0&&Ui.ContextKey=="hofbuch","Zurück ins Tagesbuch mit seinem Thema");  // ↳ Danach misst die Probe die Seite wie bisher.
         // Die Hofbuchseite mit der neuen Schaltfläche in der unteren Reihe hält dieselben Regeln ein.
         int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
         Hit("Betriebsübersicht");yield return 0;yield return 0;  // ↳ Löst „Betriebsübersicht“ im Test aus
@@ -167,7 +177,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Kaufanfragen");yield return 0;yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · F1 und Kurzhilfe erklären Übersicht und Absatz · Hofsuche öffnet Übersicht, Regeln und Ursachen · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · gleiche Fehlmenge in Woche 2 im Hofbuch und Dorfhandel · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · F1 und Kurzhilfe erklären Tagesbuch, Übersicht und Absatz, der Zeitvergleich behält sein Thema · Hofsuche öffnet Übersicht, Regeln und Ursachen · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · gleiche Fehlmenge in Woche 2 im Hofbuch und Dorfhandel · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
         foreach(int frame in SupplyFocusChecks())yield return frame;  // ↳ Die zusätzliche Marktprüfung arbeitet auf einem eigenen Hof.
         foreach(int frame in HarvestCalendarChecks())yield return frame;  // ↳ Prüft nach den bisherigen Sprüngen den Mehrtagesplan bis zur ersten Ernte.
     }  // ↳ Ende von OverviewChecks

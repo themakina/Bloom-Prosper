@@ -33,6 +33,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Betrieb   K");yield return 0;  // ↳ Löst „Betrieb  K“ im Test aus
         Hit("Fischen am See");yield return 0;yield return 0;Shot("see-karte");  // ↳ Löst „Fischen am See“ im Test aus
         Must(Frozen&&Panel=="fishery"&&V.F.Money==32&&!Ui.Named("Uferauftrag"),"Kauf freiwillig");  // ↳ Prüft „Kauf freiwillig“
+        Must(Ui.RoleOf("Betrieb")==FaceRole.Flat&&!Ui.Named("Betriebsübersicht"),"Verweis „Betrieb“ am Dorfsee");  // ↳ Der Fensterkopf nennt die Hofübersicht wie die Navigation (BP-105.05).
         Hit("Angel kaufen");yield return 0;  // ↳ Löst „Angel kaufen“ im Test aus
         Hit("Art tench");yield return 0;  // ↳ Löst „Art tench“ im Test aus
         Ui.Widget<SpinBox>("fishing.number").Value=2;yield return 0;  // ↳ Setzt Ui.Widget<SpinBox>("fishing… auf 2
@@ -63,7 +64,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;yield return 0;Shot("see-auslage");  // ↳ Gibt 0 als nächsten Wert aus
         Drain();  // ↳ Ruft Drain auf
         Must(V.F.Money>32&&V.Stock==0,"Fangerlös");  // ↳ Prüft „Fangerlös“
-        GD.Print("OK DORFSEE · Betriebsübersicht, Angelkauf, Auswahl, Menge, Schulteransicht, Speicherprobe, Heimweg, Dorfmarkt und Gemeindeflächen");  // ↳ Gibt "OK DORFSEE · Betriebsübersicht,… aus
+        GD.Print("OK DORFSEE · Betrieb mit Verweis im Fensterkopf, Angelkauf, Auswahl, Menge, Schulteransicht, Speicherprobe, Heimweg, Dorfmarkt und Gemeindeflächen");  // ↳ Gibt "OK DORFSEE · Betriebsübersicht,… aus
         LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         V.F.Money=500;  // ↳ Setzt V.F.Money auf 500
         World.Focus(new(1,0,4),28);World.Pitch=1.22f;World.Yaw=0;  // ↳ Ruft World.Focus auf

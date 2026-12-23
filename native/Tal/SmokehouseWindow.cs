@@ -96,7 +96,7 @@ public partial class Hud  // ↳ Teil der Oberfläche.
         Modal(157,84,1286,716,$"{V.Owner(site.Owner)}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}",  // ↳ Ortszeile mit Tag und Kasse.
             (houses.Count>1?$"Räucherkammer {number}":"Räucherkammer")+$"   ·   {site.Width} × {site.Depth} m");  // ↳ Titel mit Größe.
         LinkButton(901,116,211,44,"Kammer ansehen",()=>{App.Open("");App.Focus(site);},control:"Kammer ansehen");  // ↳ Kamera zur Kammer.
-        LinkButton(1122,116,225,44,"Betriebsübersicht",()=>App.Open("farm"));  // ↳ Zurück zur Hofübersicht.
+        LinkButton(1122,116,225,44,"Betrieb",()=>App.Open("farm"));  // ↳ Zurück zur Hofübersicht, benannt wie „Betrieb“ in der Navigation. Bis zum 23.12. stand hier „Betriebsübersicht“ wie für die Seite im Hofbuch.
         int fresh=Smokery.Goods.Sum(g=>FreshFish(g.Fish));  // ↳ Räucherbarer Fang im Haus.
         T("Fang im Haus",197,220,300,25,Ink,false,true);  // ↳ Überschrift der Liste.
         T(fresh==0?"kein frischer Fisch":Many(fresh,"frischer Fisch","frische Fische"),501,221,338,18,Green,false,true,true);  // ↳ Summe rechts.

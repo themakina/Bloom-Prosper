@@ -52,7 +52,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Modal(157,84,1286,716,$"{V.Owner(site.Owner)}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}",  // ↳ Ruft Modal auf
             lake?"Am Dorfsee":$"Fischteich   ·   {site.Width} × {site.Depth} m");  // ↳ Übergibt lake?"Am Dorfsee":$"Fischteich · {site…
         LinkButton(901,116,191,44,"Ufer ansehen",()=>{App.Open("");App.Focus(site);},control:"Ufer ansehen");  // ↳ Ruft LinkButton auf
-        LinkButton(1106,116,225,44,"Betriebsübersicht",()=>App.Open("farm"));  // ↳ Ruft LinkButton auf
+        LinkButton(1106,116,225,44,"Betrieb",()=>App.Open("farm"));  // ↳ Verweis zur Hofübersicht, benannt wie „Betrieb“ in der Navigation und in der Einkochküche. Bis zum 23.12. stand hier „Betriebsübersicht“ wie für die Seite im Hofbuch.
         T("Bestand",197,220,220,25,Ink,false,true);  // ↳ Zeichnet den Text „Bestand“
         T($"{pool.Total} von {capacity} Plätzen",501,221,338,18,Green,false,true,true);  // ↳ Ruft T auf
         int y=256;  // ↳ Initialisiert y mit 256

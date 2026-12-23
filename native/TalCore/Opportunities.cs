@@ -14,7 +14,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
     ShowProject,  // ↳ Danach das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
     ShowCover, ShowTakeover,  // ↳ Danach Versicherung und Hofübergabe der Hofkasse (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
-    ShowFarmOverview, ShowRules, ShowCauses }  // ↳ Zuletzt Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01). „Overview“ bleibt die Hilfeübersicht.
+    ShowFarmOverview, ShowRules, ShowCauses,  // ↳ Danach Betriebsübersicht, Betriebsregeln und Ursachen im Hofbuch (BP-136.01). „Overview“ bleibt die Hilfeübersicht.
+    ShowLedger }  // ↳ Zuletzt das Tagesbuch, die Startseite des Hofbuchs (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -132,7 +133,10 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return Receipt(v);  // ↳ Gibt Receipt(v) als nächsten Wert aus
         yield return new("post",business,"Hofpost","Entdeckungen und Warnungen",$"{v.Notices.Count(n=>!n.Read)} ungelesene Hinweise.","","Zur Hofpost",Destination.Mail);  // ↳ Gibt new("post",business,"Hofpost"… als nächsten Wert aus
         yield return new("saving",business,"Spielstände","Fortsetzen und sichern","Prüfe den aktiven Platz vor einem Wechsel.","","Spielstände öffnen",Destination.Save);  // ↳ Gibt new("saving",business,"Spielstände"… als nächsten Wert aus
-        // Betriebsübersicht, Betriebsregeln und Ursachen haben eigene Themen. Bis zum 23.12. erklärten F1 und Kurzhilfe dort den Zeitvergleich (BP-136.01).
+        // Tagesbuch, Betriebsübersicht, Betriebsregeln und Ursachen haben eigene Themen. Bis zum 23.12. erklärten F1 und Kurzhilfe dort den Zeitvergleich (BP-136.01).
+        yield return new("hofbuch",business,"Die letzten Tage im Hofbuch","Tagesbuch mit allen Seiten",  // ↳ Die Startseite des Hofbuchs mit der Liste seiner Seiten.
+            "Links stehen die Seiten des Hofbuchs, rechts Einnahmen, Ausgaben, Ergebnis und Kasse von heute und den Tagen davor, darunter die letzten Ereignisse. Das Tagesbuch liest nur.",  // ↳ Nennt, was die Seite zeigt, ohne Buchung.
+            "","Hofbuch öffnen",Destination.ShowLedger);  // ↳ Das Hofbuch steht jedem Hof offen.
         yield return new("uebersicht",business,"Lage des Hofs auf einen Blick","Betriebsübersicht im Hofbuch",  // ↳ Anders benannt als der Treffer „Betriebsübersicht“ der Hofsuche.
             "Neun Bereiche von der Zahlungsfähigkeit bis zum Wetterrisiko mit Stufe, Ursache und Weg dorthin. Die Übersicht liest nur und ändert nichts am Hof.",  // ↳ Was die Seite zeigt und dass sie nichts bucht.
             "","Übersicht öffnen",Destination.ShowFarmOverview);  // ↳ Die Seite steht jedem Hof offen.
