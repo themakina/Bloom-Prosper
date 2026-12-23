@@ -49,6 +49,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Pickup();  // ↳ Vertragsstrafe vor der Rate, Löhne und Strafe im Kostenhinweis vor einem Kauf.
         Guide();  // ↳ Hilfethema der Steuerseite und Eintrag unter „Möglichkeiten am Hof“ (BP-071.10).
         Recovery();  // ↳ Sanierungsabend mit Lohn, Steuern und Betriebsregel wie Bank und Finanzamt (BP-072.06).
+        RecoveryForecast();  // ↳ Siebentageprognose in der Sanierung wie die gespielten Abende (BP-071.08, BP-072.06).
     }  // ↳ Ende von Run
 
     // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
@@ -613,4 +614,73 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
             $"letzter Abend nach {Euro.Show(wage)} Lohn mit 8,00 € übrig: Ratenplan ohne Rate mit 0,01 € Fehlbetrag, „Heute am Hof“, Ruhefenster, Kostenhinweis, Hofrat und Nachtvorschau mit demselben Cent, der Abend beendet den Hof, ein Cent mehr verschiebt das Ende auf Tag 50, "+  // ↳ Fortsetzung.
             $"eine Wasserlieferung wartet um den Cent · 10,00 € Steuern mit 28,00 € Bedarf, 30,00 € nach der letzten Sanierungsrate mit {Euro.Show(need)}, je ein Cent darunter bleiben sie offen");  // ↳ Fortsetzung.
     }  // ↳ Ende von Recovery
+
+    // Siebentageprognose in der Sanierung (BP-071.08, BP-072.06, BP-071.10). Sie zahlt Steuern Forderung für Forderung über
+    // dem geschützten Betrag wie TaxEvening und nennt mit der Regel Betriebsaufgabe den Abend, an dem der Hof endet. Jeder
+    // Fall wird danach Abend für Abend gespielt und mit dem Verlauf ohne Verkauf verglichen. Bis zum 23.12. zog die Prognose
+    // dort alle Steuern ab, auch unter 8,00 €, und rechnete über das Ende des Hofs hinaus.
+    static void RecoveryForecast(){  // ↳ Vier Steuerfälle und zwei Fälle der Betriebsaufgabe.
+        static void Played(Valley v,MoneyForecast f,string what){  // ↳ Spielt die Abende einer Kopie und vergleicht Kasse, offene Steuern und Ende.
+            var copy=Reload(v);  // ↳ Der geprüfte Hof bleibt unverändert.
+            foreach(var d in f.Days){  // ↳ Jeder Abend der Prognose.
+                Dusk(copy);decimal open=copy.Taxes?.Open.Sum(x=>x.Amount)??0;  // ↳ Der gespielte Abend und was danach beim Finanzamt offen ist.
+                Check(copy.F.Money==d.Low&&(copy.FarmClosed||open==d.TaxOpen)&&copy.FarmClosed==(f.Closing==d.Day),  // ↳ Kasse, Steuern und Ende wie vorhergesagt.
+                    $"{what} · Tag {d.Day} gespielt {copy.F.Money} offen {open} Ende {copy.Bank.Closed}, vorhergesagt {d.Low} offen {d.TaxOpen} Ende {f.Closing}");  // ↳ Nennt die Abweichung.
+                if(copy.FarmClosed)return;  // ↳ Danach steht die Zeit still.
+            }  // ↳ Ende der Abende
+        }  // ↳ Ende von Played
+        var t=Valley.Create(263);t.F.Money=5_000;Good(t.SetTaxRule(true));t.F.Stats["revenue"]=90;t.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Steuerbuch und laufender Hof wie in Recovery.
+        Good(t.SetMoneyRules(new(CreditRisk.Normal,true,true)));Good(t.AcceptFinance(t.FinancePlan(CreditAction.Borrow,25,2)));t.F.Money=1;  // ↳ Sanierung ohne Betriebsaufgabe.
+        Until(t,20);var calm=ValleyStore.Encode(t);  // ↳ Tag 20 mit 25,25 € Restschuld als Ausgang.
+        Valley Taxed(decimal cash,params (int Ago,decimal Amount)[] claims){  // ↳ Kopie mit Forderungen, die vor Ago Tagen fällig wurden.
+            var v=ValleyStore.Decode(calm);foreach(var c in claims)v.S.Taxes!.Open.Add(new(v.F.Year,TaxClaim.Settlement,c.Amount,v.F.Day-c.Ago));v.F.Money=cash;return v;  // ↳ Wie RuleTests.Tonight.
+        }  // ↳ Ende von Taxed
+        // 10 € Steuern mit 15 €: Die Bank nimmt 3,50 €, für das Finanzamt bleibt zu wenig über 8,00 €.
+        var open=Taxed(15,(0,10m));var f=open.Forecast();  // ↳ Die ganze Woche bleiben die Steuern offen.
+        Check(f.Days[0] is {Tax:0,TaxOpen:10,Low:11.50m}&&f.Taxes==0&&f.TaxBacklog?.Day==20&&f.Days.All(d=>d.TaxOpen==10)&&  // ↳ Ohne Abzug unter den Schutzbetrag.
+            open.ExplainForecast(f).Contains("Ohne Verkäufe bleiben am Abend von Tag 20 Steuern von 10,00 € offen. In der Sanierung nimmt die Bank zuerst die Hälfte über 8,00 €, und 8,00 € bleiben auch vor dem Finanzamt geschützt. Auf offene Steuern erhebt das Finanzamt Säumniszuschlag."),  // ↳ Der Satz dazu.
+            "Prognose mit offenen Steuern · "+string.Join(" / ",f.Days.Select(d=>$"{d.Tax}+{d.TaxOpen}:{d.Low}")));  // ↳ Zeigt den Verlauf.
+        Played(open,f,"Steuern offen");  // ↳ Der Abend lässt sie ebenso offen.
+        // 3 € von gestern und 10 € von heute mit 24 €: Die ältere Forderung passt, die zweite nicht mehr.
+        var part=Taxed(24,(1,3m),(0,10m));f=part.Forecast();  // ↳ Forderung für Forderung wie TaxEvening.
+        Check(f.Days[0] is {Tax:3,TaxOpen:10,Low:13}&&f.Taxes==3,"Prognose mit einer bezahlten Forderung · "+string.Join(" / ",f.Days.Select(d=>$"{d.Tax}+{d.TaxOpen}:{d.Low}")));  // ↳ 16 € nach der Rate, 3 € passen, 10 € nicht.
+        Played(part,f,"Eine von zwei Forderungen");  // ↳ Wie gespielt.
+        // 30 € Steuern bei 25,25 € Restschuld: Genau mit dem Bedarf tilgt die Rate den Rest, ein Cent darunter zahlt erst der nächste Abend.
+        var whole=Taxed(58.49m,(0,30m));f=whole.Forecast();  // ↳ Danach zahlt die ganze Kasse.
+        Check(f.Days[0] is {Tax:30,TaxOpen:0,Low:3.24m}&&f.TaxBacklog==null,"Prognose mit dem Bedarf · "+string.Join(" / ",f.Days.Select(d=>$"{d.Tax}+{d.TaxOpen}:{d.Low}")));  // ↳ Bank und Finanzamt am selben Abend.
+        Played(whole,f,"Genau der Bedarf");  // ↳ Wie gespielt.
+        var later=Taxed(58.48m,(0,30m));f=later.Forecast();  // ↳ Ein Cent darunter bleibt ein Cent Schuld.
+        Check(f.Days[0] is {Tax:0,TaxOpen:30,Low:33.24m}&&f.Days[1] is {Instalment:.01m,Tax:30,TaxOpen:0,Low:3.23m},"Prognose mit der letzten Rate am nächsten Abend · "+string.Join(" / ",f.Days.Select(d=>$"{d.Instalment}/{d.Tax}+{d.TaxOpen}:{d.Low}")));  // ↳ Nach dem letzten Cent zahlt das Finanzamt.
+        Played(later,f,"Ein Cent unter dem Bedarf");  // ↳ Wie gespielt.
+        // Betriebsaufgabe: Mit 1 € fließt keine Rate, der Hof endet an Tag 43. Mit 30 € fließt jeden Abend eine.
+        var v=Valley.Create(263);v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Laufender Hof wie in Recovery.
+        Good(v.SetMoneyRules(new(CreditRisk.Normal,true,true,true)));Good(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,25,2)));v.F.Money=1;  // ↳ Mit Betriebsaufgabe.
+        Until(v,37);f=v.Forecast();var buy=v.AfterExpense(.5m);  // ↳ Die letzten sieben Abende.
+        Check(v.ClosingDay()==43&&f is {Closing:43,ClosingAfterSale:43,Last:43}&&buy is {Closing:43}&&  // ↳ Ohne und mit Verkauf, ohne Lager dasselbe Ende.
+            v.ExplainForecast(f).Contains("Ohne Verkäufe endet der Hof am Abend von Tag 43, weil dann eine ganze Woche keine Sanierungsrate geflossen ist."),  // ↳ Wie Ratenplan und Hofkasse.
+            "Prognose mit dem Ende des Hofs · "+string.Join(" · ",v.ExplainForecast(f)));  // ↳ Zeigt die Sätze.
+        Played(v,f,"Ende des Hofs");  // ↳ Der Abend beendet den Hof.
+        Check(v.Overview().Single(x=>x.Key=="cash") is {Level:3,Cause:"Ohne Verkäufe endet der Hof am Abend von Tag 43, weil eine ganze Woche keine Sanierungsrate fließt."}&&  // ↳ Betriebsübersicht.
+            v.Possibilities().Single(x=>x.Key=="enterprise").Detail.Contains("Ohne Verkauf endet der Hof am Abend von Tag 43. ",StringComparison.Ordinal),  // ↳ Eintrag unter „Möglichkeiten am Hof“.
+            "Übersicht und Möglichkeiten mit dem Ende des Hofs · "+v.Overview().Single(x=>x.Key=="cash").Cause);  // ↳ Zeigt die Zeile.
+        // Mit Ware im Lager rechnet der Verlauf mit Verkauf eine eigene Rate. Sechs Äpfel retten den Hof, ein Apfel nicht.
+        Valley Apples(int n,decimal cash){var a=Reload(v);a.F.Money=cash;a.S.Lots.Add(new(a.F.Next++,"apple",1,n,a.F.Day,a.F.Day+Valley.ShelfLife("apple")-1));return a;}  // ↳ Wie ContentTests, nur für die Rechnung.
+        var six=Apples(6,1);f=six.Forecast();  // ↳ Mit Verkauf fließt am ersten Abend eine Rate.
+        Check(f is {Closing:43,ClosingAfterSale:0}&&f.Stock>0&&f.Days[0].High<f.Cash+f.Stock&&  // ↳ Die Bank nimmt die Hälfte über 8,00 €.
+            six.ExplainForecast(f).Contains("Ohne Verkäufe endet der Hof am Abend von Tag 43, weil dann eine ganze Woche keine Sanierungsrate geflossen ist. Verkaufst du Lager und Ernte zum heutigen Marktpreis, fließt eine Rate und der Hof bleibt.")&&  // ↳ Rettung durch Verkauf.
+            six.ExplainForecast(f).Any(x=>x.StartsWith("Im Lager liegen 6 Stück.",StringComparison.Ordinal)),  // ↳ Mehrzahl beim Lager.
+            $"Verkauf rettet den Hof · Lager {f.Stock} · "+string.Join(" · ",six.ExplainForecast(f)));  // ↳ Zeigt die Sätze.
+        var single=Apples(1,0);f=single.Forecast();  // ↳ Ein Apfel bringt die leere Kasse nicht über 8,00 €.
+        Check(f is {Closing:43,ClosingAfterSale:43}&&f.Stock>0&&f.Cash+f.Stock<=Financing.ProtectedCash&&  // ↳ Auch mit Verkauf keine Rate.
+            single.ExplainForecast(f).Contains("Ohne Verkäufe endet der Hof am Abend von Tag 43, weil dann eine ganze Woche keine Sanierungsrate geflossen ist. Auch mit dem Verkauf von Lager und Ernte endet er am Abend von Tag 43.")&&  // ↳ Ebenso verloren.
+            single.ExplainForecast(f).Any(x=>x.StartsWith("Im Lager liegt 1 Stück.",StringComparison.Ordinal)),  // ↳ Einzahl beim Lager (BP-105.06).
+            $"Verkauf reicht nicht · Lager {f.Stock} · "+string.Join(" · ",single.ExplainForecast(f)));  // ↳ Zeigt die Sätze.
+        v.F.Money=30;f=v.Forecast();  // ↳ Mit Geld fließt jeden Abend eine Rate.
+        Check(f is {Closing:0,ClosingAfterSale:0}&&!v.ExplainForecast(f).Any(x=>x.Contains("endet der Hof",StringComparison.Ordinal))&&  // ↳ Jede Rate schiebt das Ende.
+            !v.Overview().Single(x=>x.Key=="cash").Cause.Contains("endet",StringComparison.Ordinal)&&!v.Possibilities().Single(x=>x.Key=="enterprise").Detail.Contains("endet",StringComparison.Ordinal),"Prognose ohne Ende mit Raten");  // ↳ Auch Übersicht und Möglichkeiten.
+        Played(v,f,"Raten jeden Abend");  // ↳ Wie gespielt.
+        Console.WriteLine("OK STEUERN PROGNOSE SANIERUNG · Siebentageprognose in der Sanierung wie die gespielten Abende: 10,00 € Steuern bleiben bei 15,00 € offen, von 3,00 € und 10,00 € bei 24,00 € nur die ältere bezahlt, "+  // ↳ Eigene Zeile für den Nachweis.
+            "30,00 € mit 58,49 € am selben Abend und mit einem Cent weniger nach der letzten Rate am nächsten · mit Betriebsaufgabe endet der Hof an Tag 43 ohne Rate wie vorhergesagt, "+  // ↳ Fortsetzung.
+            "sechs Äpfel im Lager („Im Lager liegen 6 Stück.“) retten ihn mit Verkauf, ein Apfel bei leerer Kasse („Im Lager liegt 1 Stück.“) nicht, mit 30,00 € fließt jeden Abend eine");  // ↳ Fortsetzung.
+    }  // ↳ Ende von RecoveryForecast
 }  // ↳ Ende von TaxTests

@@ -156,9 +156,16 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
     // Steuern am Abend eines Tages ab heute, ohne Buchung wie in TaxEvening: heute alle fälligen Forderungen, später die an
     // diesem Abend fälligen und am ersten Abend einer Jahreszeit die Vorauszahlung, solange die Steuerpflicht läuft.
     // Ein Bescheid oder Säumniszuschlag, der erst an einem dieser Abende entsteht, zählt erst ab dem folgenden Morgen.
-    public decimal TaxDueOn(int day)=>S.Taxes is not {} b||FarmClosed||day<F.Day?0:  // ↳ Ohne Steuerbuch, nach Betriebsaufgabe und für vergangene Tage nichts.
-        b.Open.Where(d=>day==F.Day?d.Due<=day:d.Due==day).Sum(d=>d.Amount)+  // ↳ Rückstände zählen nur heute, damit kein Betrag zweimal erscheint.
-        ((F.Calendar+day-F.Day)%F.Options.Length==0&&Liable(b,day)?b.Prepay:0);  // ↳ Erster Tag einer Jahreszeit nach dem Kalender, wie F.Date==1 am Abend selbst.
+    public decimal TaxDueOn(int day)=>TaxClaimsOn(day).Sum(c=>c.Amount);  // ↳ Summe der Forderungen dieses Abends.
+    // Dieselben Forderungen einzeln in der Folge, in der TaxEvening zahlt: zuerst die älteste Fälligkeit, bei gleichem Tag
+    // nach Art. Die Kassenprognose zahlt sie in der Sanierung damit wie der Abend, bis eine nicht mehr über den geschützten
+    // Betrag passt (BP-071.08, BP-072.06). Bis zum 23.12. kannte die Prognose nur die Summe.
+    internal IEnumerable<(int Due,TaxClaim Kind,decimal Amount)> TaxClaimsOn(int day){  // ↳ Bucht nichts, liest nur das Steuerbuch.
+        if(S.Taxes is not {} b||FarmClosed||day<F.Day)yield break;  // ↳ Ohne Steuerbuch, nach Betriebsaufgabe und für vergangene Tage nichts.
+        var claims=b.Open.Where(d=>day==F.Day?d.Due<=day:d.Due==day).Select(d=>(d.Due,d.Kind,d.Amount)).ToList();  // ↳ Rückstände zählen nur heute, damit kein Betrag zweimal erscheint.
+        if((F.Calendar+day-F.Day)%F.Options.Length==0&&Liable(b,day)&&b.Prepay>0)claims.Add((day,TaxClaim.Prepayment,b.Prepay));  // ↳ Erster Tag einer Jahreszeit nach dem Kalender, wie F.Date==1 am Abend selbst.
+        foreach(var c in claims.OrderBy(c=>c.Due).ThenBy(c=>c.Kind))yield return c;  // ↳ Folge wie in TaxEvening.
+    }  // ↳ Ende von TaxClaimsOn
     // Erster Abend der nächsten Jahreszeit, heute am ersten Tag einer Jahreszeit.
     public int NextPrepayDay=>F.Date==1?F.Day:F.Day+F.Options.Length-F.Date+1;  // ↳ Tag der nächsten Vorauszahlung.
     // Rate, die die Bank am Abend des Tages day vor dem Finanzamt abbucht (CloseCredit): die fällige oder überfällige Rate

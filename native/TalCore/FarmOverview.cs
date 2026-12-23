@@ -83,7 +83,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var lines=new List<OverviewLine>();  // ↳ Initialisiert lines mit ein neues Objekt vom Typ List<OverviewLine>
 
         var forecast=Forecast();  // ↳ Initialisiert forecast mit Forecast()
-        if(forecast.Short is {} low)  // ↳ Ergänzt new("cash","Zahlungsfähigkeit"… in lines, falls forecast.Short is {} low
+        if(forecast.Closing>0)  // ↳ In der Sanierung mit Betriebsaufgabe zuerst das Ende des Hofs (BP-072.06). Bis zum 23.12. hieß es hier „bleibt im Plus“.
+            lines.Add(new("cash","Zahlungsfähigkeit",Euro.Show(F.Money),3,  // ↳ Dringend wie ein Engpass.
+                $"Ohne Verkäufe endet der Hof am Abend von Tag {forecast.Closing}, weil eine ganze Woche keine Sanierungsrate fließt.","finance"));  // ↳ Derselbe Grund wie im Hofrat, der Sprung führt zur Hofkasse.
+        else if(forecast.Short is {} low)  // ↳ Sonst der erste Abend mit Kasse im Minus.
             lines.Add(new("cash","Zahlungsfähigkeit",Euro.Show(F.Money),3,  // ↳ Ergänzt new("cash","Zahlungsfähigkeit"… in lines
                 forecast.MissedPickup>0?$"Bei Lieferausfall heute bis {Euro.Show(forecast.MissedPickup)} Strafe. Ohne Vertragserlös fehlen an Tag {low.Day} dann {Euro.Show(-low.Low)}.":  // ↳ Eine drohende Vertragsstrafe bleibt als bedingte Zahlung erkennbar.
                 $"Die Kassenprognose sieht die Kasse an Tag {low.Day} mit {Euro.Show(low.Low)} im Minus.","finance"));  // ↳ Übergibt $"Die Kassenprognose sieht die Kasse an…

@@ -141,6 +141,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     decimal costAmount;  // ↳ Den besprochenen Preis nur im offenen Wegweiser halten.
     MoneyForecast? beforePurchase;  // ↳ Aktueller Plan ohne diese Ausgabe.
     internal MoneyForecast? AfterPurchase{get;private set;}  // ↳ Vorschau abzüglich des Einmalpreises, ohne Auftrag oder Reservierung.
+    internal string ExpenseWhy{get;private set;}="";  // ↳ Satz unter „Kasse und Verpflichtungen“ im zuletzt gezeichneten Vergleich, für die Sanierungsprobe.
     void ShowExpense(decimal price,string subject){  // ↳ Nur beim bewussten Aufruf rechnen.
         costReturn=guideTab;costName=subject;costAmount=price;  // ↳ Die Herkunft für die Rückkehr merken.
         beforePurchase=V.Forecast();AfterPurchase=V.AfterExpense(price);  // ↳ Beide Wochen kommen aus derselben Hofbuchrechnung.
@@ -161,8 +162,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Abendübersicht.
         Box(901,205,515,494,Pine,18);  // ↳ Grund und nächste Handlung separat lesbar halten.
         string why=after==null?(costAmount>F.Money?$"Heute fehlen {Euro.Show(costAmount-F.Money)}.":"Der Tagesrahmen reicht heute nicht.")  // ↳ Eine sofortige Sperre hat Vorrang.
-            :after.Short is {} at?$"Am Abend von Tag {at.Day} fehlen {Euro.Show(-at.Low)} ohne weitere Einnahmen.":$"Am Abend von Tag {after.Last} bleiben {Euro.Show(after.Low)} ohne weitere Einnahmen.";  // ↳ Den ersten Engpass benennen.
-        T("KASSE UND VERPFLICHTUNGEN",927,245,460,16,Mint);  // ↳ Verpflichtungen bei unverändertem Betrieb erklären.
+            :after.Closing>0?$"Ohne weitere Einnahmen endet der Hof am Abend von Tag {after.Closing}, weil eine ganze Woche keine Sanierungsrate fließt.":  // ↳ Das Ende vor jedem Engpass (BP-072.06). Bis zum 23.12. nannte der Vergleich nur die Kasse.
+            after.Short is {} at?$"Am Abend von Tag {at.Day} fehlen {Euro.Show(-at.Low)} ohne weitere Einnahmen.":$"Am Abend von Tag {after.Last} bleiben {Euro.Show(after.Low)} ohne weitere Einnahmen.";  // ↳ Den ersten Engpass benennen.
+        ExpenseWhy=why;T("KASSE UND VERPFLICHTUNGEN",927,245,460,16,Mint);  // ↳ Merkt den Satz für die Spielprobe und erklärt die Verpflichtungen bei unverändertem Betrieb.
         Paragraph(why,927,289,457,Milk,3,18,24);  // ↳ Ursache und Betrag nennen.
         if(after!=null){  // ↳ Nur für durchführbare Zahlungen konkrete Kosten nennen.
             Paragraph($"Sieben Tage · Löhne {Euro.Show(after.Wages)}, Kredit {Euro.Show(after.Instalments+after.Interest)}, Kühlstrom {Euro.Show(after.Cooling)}, Versicherung {Euro.Show(after.Cover)}{(after.Taxes>0?$", Steuern {Euro.Show(after.Taxes)}":"")}. Heutiges Strafrisiko {Euro.Show(after.MissedPickup)}.",927,387,457,Milk,5,16,21);  // ↳ Die Einzelposten sind in den Kassenständen bereits enthalten, Steuern nur bei einer Zahlung an das Finanzamt (BP-071.10).
