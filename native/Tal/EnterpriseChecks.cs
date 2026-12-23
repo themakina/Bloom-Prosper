@@ -1005,6 +1005,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Treffer Versicherungspolice"),"Hofsuche findet die Police unter Ernteversicherung");  // ↳ Prüft „Hofsuche findet die Police unter Ernteversicherung“
         Hit("Treffer Versicherungspolice");yield return 0;  // ↳ Löst „Treffer Versicherungspolice“ im Test aus
         Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");  // ↳ Prüft „Hofsuche führt zur Ernteversicherung“
+        // F1 und Kurzhilfe erklären auf der Seite Versicherung die Police. Bisher kam dort die Hofkasse mit dem Kredit (BP-136.01).
+        Must(Ui.ContextKey=="cover"&&Ui.ContextTip==Explanation.All["cover"].Here.Split(". ")[0],"Kurzhilfe der Versicherung · "+Ui.ContextTip);  // ↳ Der Schritt auf der Seite statt des Wegs dorthin.
+        KeyPress(Key.F1);yield return 0;  // ↳ Hilfe zur offenen Seite.
+        Must(Ui.Explaining&&Ui.GuideTopic=="cover","F1 auf der Versicherung · "+Ui.GuideTopic);  // ↳ Das Thema der Police.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Hilfe.
+        Must(Panel=="ledger"&&!Ui.Explaining&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen"),"Esc lässt die Versicherung offen");  // ↳ Zurück auf der Police.
         int policyText=Desk.Text;Desk.Text=120;yield return 0;  // ↳ Zwei Tarife müssen auch bei großer Schrift erreichbar bleiben.
         Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Vor dem Kauf ist der Hof unverändert.
         decimal policyCash=V.F.Money;Hit("Mit Spätfrost");yield return 0;  // ↳ Auswahl vor der eigentlichen Zusage.
@@ -1022,7 +1028,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Police abschließen");yield return 0;  // ↳ Löst „Police abschließen“ im Test aus
         Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");  // ↳ Prüft „Police über die Hofkasse abgeschlossen“
         Must(V.Cover is {Frost:false},"Tarifwechsel ohne stillen Frostschutz");  // ↳ Das vorige Wahlmerkmal ist nach dem neuen Abschluss gelöscht.
-        GD.Print("OK FROSTPOLICE 3D · zwei Deckungen bei 120 %, Abschluss, Kündigung vor der ersten Nacht und Grunddeckung ohne Anzahlung");  // ↳ Erfasst den vollständigen Bedienweg.
+        GD.Print("OK FROSTPOLICE 3D · F1 und Kurzhilfe erklären die Versicherung · zwei Deckungen bei 120 %, Abschluss, Kündigung vor der ersten Nacht und Grunddeckung ohne Anzahlung");  // ↳ Erfasst den vollständigen Bedienweg.
         Open("");yield return 0;  // ↳ Kehrt zum Hof zurück.
         Must(Act(V.SetDryRule(3)),"Trockenperioden stark");  // ↳ Prüft „Trockenperioden stark“
         for(int i=0;i<10&&V.DryStage==0;i++){Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();}  // ↳ Wiederholt den Schritt, solange i<10&&V.DryStage==0
