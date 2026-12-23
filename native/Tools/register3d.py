@@ -2059,8 +2059,9 @@ EVIDENCE.update(Fundstellenkern="Sechzehn Arten verlassener Orte mit je drei Fas
                 Fundstellenspiel="Texte von Orten samt jeder Fassung ihrer Geschichte, Sammlungen und Ausrüstung, Ort erst nach dem Gang, Gang über das Fenster mit Fundstücken vorn in der Meldung, Behältnisse am Zeiger, Übersicht über Kopf und Hofsuche mit Blättern über alle Seiten und Orten je Sammlung, Rest am nächsten Tag, Laden und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 # BP-065.30: Anlässe der Anfragen. Jede Anfrage aus dem Dorf nennt einen Anlass nach Betrieb, Ware, Jahreszeit und Spieljahr aus
-# TalCore/Anfragen.psv. Kern und Fenster sind neue Arten auf dem Sammellauf 23.
-LOG.update(Anlasskern="Sammlung26-Linux", Anlassspiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem Lauf mit den Sätzen des Cafés ohne fertige Terrasse.
+# TalCore/Anfragen.psv. Kern und Fenster laufen seit BP-087.03 auf dessen Lauf, weil Tabellenform und Wahl dort für die
+# Echos der Lieferungen in OccasionTable gewandert sind.
+LOG.update(Anlasskern="Lieferecho-Linux", Anlassspiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem Lauf mit der gemeinsamen Satztabelle.
 PROBE_TYPES.update(Anlasskern="Kern", Anlassspiel="Spiel")  # ↳ Trennt Tabelle und Wahl im Kern von der Anzeige im Fenster.
 EVIDENCE.update(Anlasskern="167 Anlässe für vier Betriebe, jede Zeile erreichbar, je Ware, Jahreszeit und Jahr ein genauer, zwei allgemeine und ein Anlass des laufenden Jahres, "
                 "Verteilung genau nach Gewicht, erste Ernte ohne Zufallszug und Buchung, gleich nach dem Laden, Sommeranlass nach dem Wechsel in den Herbst und neue Anlässe im zweiten Jahr im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2121,8 +2122,8 @@ EVIDENCE.update(Jurykern="262 Sätze, je Ware und erreichbarer Wertung mindesten
 
 # BP-087.01: Nachrichten aus dem Dorf im Talboten. 158 Sätze aus TalCore/Dorfnachrichten.psv nach Ort, Jahreszeit, Spieljahr
 # und Wetter, fest je Hof und Tag, in einer freien Zeile oder seit BP-087.02 an Stelle der Erntezeile. Kern und Talbote
-# laufen seit BP-087.02 auf dessen Lauf, weil VillageNews.cs und die Tabelle dort weiterwachsen.
-LOG.update(Dorfnachrichtenkern="Sammlung26-Linux", Dorfnachrichtenspiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
+# laufen auf dem jüngsten Lauf, der VillageNews.cs ändert, seit BP-087.03 auf dem Lauf der Echos.
+LOG.update(Dorfnachrichtenkern="Lieferecho-Linux", Dorfnachrichtenspiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Dorfnachrichtenkern="Kern", Dorfnachrichtenspiel="Spiel")  # ↳ Trennt Tabelle und Folge im Kern von der Zeile im Talboten.
 EVIDENCE.update(Dorfnachrichtenkern="214 Sätze an acht Orten, je Jahreszeit und Jahr mindestens 31 ohne Wetter, jede Zeile erreichbar, keine Wiederholung in einer Jahreszeit, "
                 "Wetternachrichten an etwa jedem zweiten Tag mit Regen, Nebel oder Schnee, 80 Morgen im Talboten ohne verdrängte Meldung, ohne Zufallszug und Buchung und gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
@@ -2131,8 +2132,8 @@ EVIDENCE.update(Dorfnachrichtenkern="214 Sätze an acht Orten, je Jahreszeit und
 
 # BP-087.02: Nachrichten zur Wetterlage im Talboten. 56 Sätze zu Gewitterguss, angesagtem Gewitter, Frost in der Nacht,
 # Dauerregen, Hitzewelle und Trockenperiode, an etwa zwei von drei Tagen einer Lage, an Stelle der Erntezeile, wenn keine
-# Zeile frei ist. Kern und Talbote sind neue Arten auf dem eigenen Lauf.
-LOG.update(Wetterlagekern="Sammlung26-Linux", Wetterlagespiel="Sammlung26-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+# Zeile frei ist. Kern und Talbote laufen seit BP-087.03 auf dessen Lauf, weil VillageNews.cs dort das Echo vorzieht.
+LOG.update(Wetterlagekern="Lieferecho-Linux", Wetterlagespiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem jüngsten Lauf der Dorfnachrichten.
 PROBE_TYPES.update(Wetterlagekern="Kern", Wetterlagespiel="Spiel")  # ↳ Trennt Auswahl und Platz im Kern von der Zeile im Talboten.
 EVIDENCE.update(Wetterlagekern="56 Sätze zu sechs Wetterlagen, je Lage und möglicher Jahreszeit mindestens fünf, an 67 % der Lagetage ein Satz zur Lage, "
                 "nie zwei Tage nacheinander derselbe, an 80 Morgen mit Preis, Hofküche, Ernte und Wetter weicht nur die Erntezeile, echte Ernte mit Erntezeile in der Einzahl, "
@@ -2179,6 +2180,17 @@ EVIDENCE.update(Rassenkern="Profile aus rasse.json, Kauf zum Preis der Rasse, Fu
 LOG.update(Erstesbeetspiel="Sammlung26-Linux")  # ↳ Lernwegprobe samt Schritt der Figur.
 EVIDENCE.update(Erstesbeetspiel="Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran, ohne Lernweg bleibt sie stehen, "
                 "nach dem Umgraben steht die Figur außerhalb der Erde hinter dem Beet, im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
+
+# BP-087.03: Echo der Lieferungen im Talboten. 221 Sätze aus TalCore/Lieferechos.psv nach Betrieb, Ware oder Klasse,
+# Jahreszeit und Spieljahr des Liefertags, am Morgen nach einer gelieferten Anfrage oder Abholung an Stelle der Nachricht
+# aus dem Dorf. Kern und Talbote sind neue Arten auf dem eigenen Lauf.
+LOG.update(Echokern="Lieferecho-Linux", Echospiel="Lieferecho-Linux")  # ↳ Beide Arten aus dem Lauf des Pakets.
+PROBE_TYPES.update(Echokern="Kern", Echospiel="Spiel")  # ↳ Trennt Tabelle, Wahl und Belege im Kern von der Zeile im Talboten.
+EVIDENCE.update(Echokern="221 Sätze für vier Betriebe, je gefragter Ware, Jahreszeit und Jahr mindestens acht, jede Zeile erreichbar, Verteilung genau nach Gewicht, "
+                "sechs Einzelabholungen der Mühle mit Echo am Morgen danach und Jahreszeit vom Liefertag, eine gelieferte Anfrage, fremde und ältere Belege ohne Echo, "
+                "ohne Zufallszug und Buchung, gleich nach dem Laden im Linux-Kern",  # ↳ Umfang der Kernprobe.
+                Echospiel="Echo nach einer Einzelabholung der Mühle im Talboten in zwei Zeilen ohne Überlagerung, Anzeige ohne Buchung, nach dem Laden gleich, "
+                "alle 221 Sätze mit Ort in zwei Zeilen der Spalte im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

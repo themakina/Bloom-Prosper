@@ -1494,3 +1494,5 @@ rassenschutz|TalCore/Flock.cs|TalTests/PriceGuard.cs|Rassenkern|OK HÜHNERRASSEN
 rassenspiel|Tal/BreedPage.cs|Tal/BreedChecks.cs|Rassenspiel|OK RASSEN IM SPIEL ·|BreedChecks
 wetterlagekern|TalCore/VillageNews.cs|TalTests/NewsTests.cs|Wetterlagekern|OK DORFNACHRICHTEN ZUR WETTERLAGE ·|Run
 wetterlagespiel|Tal/Operations.cs|Tal/NewsChecks.cs|Wetterlagespiel|OK DORFNACHRICHTEN ZUR WETTERLAGE IM TALBOTEN ·|WeatherNewsChecks
+echokern|TalCore/DeliveryEchoes.cs|TalTests/EchoTests.cs|Echokern|OK ECHO DER LIEFERUNGEN ·|Run
+echospiel|Tal/Operations.cs|Tal/EchoChecks.cs|Echospiel|OK ECHO DER LIEFERUNGEN IM TALBOTEN ·|EchoChecks

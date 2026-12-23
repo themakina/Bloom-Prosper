@@ -1,5 +1,21 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Echo der Lieferungen im Talboten
+
+[Spielcode 0b2b5d59cfea](https://github.com/themakina/Bloom-Prosper/commit/0b2b5d59cfeab251258864dfe5f186082ec4b3c82d3de7b09a6f5f747ddec1e0) · [Prüfstand d36b9b52e9ce](https://github.com/themakina/Bloom-Prosper/commit/d36b9b52e9cecc45644b01a55bdc4aec8462dfb99dbd5673b576324b07507518) · [Vollständiger Prüflauf unter Linux](Tests31/Lieferecho-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Lieferecho-Linux.txt 'Echo der Lieferungen im Talboten (BP-087.03): 221 Sätze für Wiesencafé, Mühle, Gasthof und Wochenmarkt, Echo am Morgen nach Abholung oder Anfrage, unter Linux, Windows offen.'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Lauf prüft BP-087.03 aus [PR 254](https://github.com/themakina/Bloom-Prosper/pull/254) auf dem Stand nach dem Lauf [Nachrichten zur Wetterlage im Talboten](#nachrichten-zur-wetterlage-im-talboten). Er hat 1391 OK-Zeilen, zwei mehr als der Lauf davor mit 1389. Neu sind `OK ECHO DER LIEFERUNGEN` und `OK ECHO DER LIEFERUNGEN IM TALBOTEN`. Die übrigen Proben bleiben grün.
+
+- **Sätze und Auswahl.** `OK ECHO DER LIEFERUNGEN` liest 221 Sätze für die vier Dorfbetriebe: 75 für das Wiesencafé, 58 für den Gasthof, 48 für den Wochenmarkt und 40 für die Mühle. Für jede Ware, die ein Betrieb wünscht, gibt es in jeder Jahreszeit und in jedem der ersten fünf Jahre mindestens acht passende Sätze, ab dem zweiten Jahr auch Sätze des laufenden Jahres, und jeder Satz ist erreichbar. Sätze zur Ware verdrängen die zu ihrer Warengruppe. Kein Satz nennt Dorfleute, Termine des Dorfkalenders, Dorfschau, Dorfprojekte, Zahlen oder Preise.
+- **Talbote.** Die Probe liefert auf einem neuen Hof sechsmal Radieschen aus einem Liefervertrag an die Mühle und einmal Ware auf eine Anfrage. Am Morgen danach steht das Echo genau dann an der Stelle der Nachricht aus dem Dorf, wenn diese Platz hätte. Wie bei der Nachricht weicht höchstens die Erntezeile, Preis, Hofküche und Wetter bleiben. Das Echo stand an 2 von 6 Morgen. Die Jahreszeit zählt vom Liefertag, auch nach einer Lieferung am letzten Tag des Frühlings. Verkäufe an Markt, Hofstand und in der Dorfrunde, Verluste und Belege ohne Ware bekommen kein Echo, ein Hof ohne Dorfplatz ebenso. Lesen verbraucht keinen Zufallszug und ändert den Spielstand nicht, nach dem Laden steht dasselbe Echo.
+- **Bedienung.** `OK ECHO DER LIEFERUNGEN IM TALBOTEN` öffnet den Talboten am Morgen nach der ersten Abholung der Mühle. „Mühle · Die Radieschen vom Hof sind bei den Gästen schnell vergriffen.“ steht in zwei Zeilen ohne Überlagerung, die Anzeige bucht nichts, nach dem Laden steht dasselbe Echo, und jeder der 221 Sätze passt mit Ort in zwei Zeilen der Spalte.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Sammellandung 26 mit Urteilen der Jury, Nachrichten aus dem Dorf, Kapitelfolge der Talgeschichte und Tierrassen
 
 [Spielcode a80a081b96e3](https://github.com/themakina/Bloom-Prosper/commit/a80a081b96e38a423348cf717d64ed203b2674f0d649fe36129acf985367e443) · [Prüfstand a84152c66d81](https://github.com/themakina/Bloom-Prosper/commit/a84152c66d816ca5b45ed49d461be20bade22b2fc391a72864685a8a39408c35) · [Vollständiger Prüflauf unter Linux](Tests31/Sammlung26-Linux.txt)
