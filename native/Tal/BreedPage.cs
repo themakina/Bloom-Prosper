@@ -132,6 +132,10 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
             control:"Hahn dieser Rasse kaufen",advice:$"Kauft einen Hahn der Rasse {pick.Name}. Ein Stall hält einen Hahn.");  // ↳ Kennung und Erklärung
     }  // ↳ Ende von CoopBreedPage
 
+    // Unterzeile einer Weidetierzeile auf der Seite „Rassen“: Rufname des Tiers und Preis. Heißt das Tier wie seine Rasse, etwa
+    // „Merinolandschaf“, steht der Rufname der Hofform, sonst stünde der Name der Zeile darunter ein zweites Mal (BP-051.03).
+    internal static string GrazerLine(AnimalProfile p)=>$"{(p.Female==p.Name?Pasture.Profile(p.Key).Female:p.Female)}   ·   {Euro.Show(p.Price)}";  // ↳ Für FoldBreedPage und die Rassenprobe.
+
     // Beschriftung des Reiters einer Weidetierart. Eine Art ohne eigenen Eintrag trägt den Namen ihrer Hofform.
     internal static string Kinds(AnimalProfile kind)=>kind.Key switch{"schaf"=>"Schafe","ziege"=>"Ziegen","rind"=>"Rinder",_=>kind.Name};  // ↳ Mehrzahl der Art für die Reiter, seit BP-051.03 mit den Rindern
 
@@ -157,7 +161,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Rassenseiten
         }  // ↳ Ende der Reiter
         for(int i=0;i<shown.Length;i++){  // ↳ Eine Zeile je Rasse der gewählten Art, höchstens BreedRows
             var p=shown[i];int held=herd.Animals.Count(a=>a.Kind==p.Key&&a.Breed==p.Breed);  // ↳ Tiere genau dieser Zeile
-            BreedRow(i,p.Key,p.Name,$"{p.Female}   ·   {Euro.Show(p.Price)}",Pasture.Weight(p.Feed),Yield(p),held,p==pick,()=>foldBreed=Key(p));  // ↳ Vergleichswerte aus dem Profil
+            BreedRow(i,p.Key,p.Name,GrazerLine(p),Pasture.Weight(p.Feed),Yield(p),held,p==pick,()=>foldBreed=Key(p));  // ↳ Vergleichswerte aus dem Profil, darunter Rufname und Preis
         }  // ↳ Ende von Zählschleife
         BreedMix(herd.Animals.Count,herd.Temper,"MANGELTAG");  // ↳ Wesen dieser Tiergruppe über alle Arten
         Box(168,700,657,66,new("e4eee6"),11);  // ↳ Hinweisfeld wie auf der ersten Seite, endet mit dem Steckbrief bei 766

@@ -86,6 +86,11 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
             foreach(var p in rows){Hit("Rasse "+p.Name);yield return 0;deepest=Math.Max(deepest,Ui.BreedSheetBottom);}  // ↳ Jeden Steckbrief einmal zeigen
         }  // ↳ Ende der Reiter
         Must(deepest<=684,$"Steckbriefe enden über den Kaufknöpfen · {deepest:0}");  // ↳ Auch die Weidetiere
+        // Unterzeilen der Weidetiere (BP-051.03): Rufname und Preis, nie der Name der Zeile ein zweites Mal. Merinolandschaf und
+        // Rhönschaf heißen als Tier wie ihre Rasse, darunter steht der Rufname der Hofform.
+        var twice=grazers.Where(p=>Hud.GrazerLine(p).StartsWith(p.Name+" ",StringComparison.Ordinal)).Select(p=>p.Name).ToArray();  // ↳ Zeilen mit doppeltem Namen.
+        Must(twice.Length==0&&grazers.Where(p=>p.Female==p.Name).All(p=>Hud.GrazerLine(p).StartsWith(Pasture.Profile(p.Key).Female+"   ·   ",StringComparison.Ordinal)),  // ↳ Hofform statt Rassename.
+            "Unterzeile ohne doppelten Rassenamen · "+string.Join(", ",twice));  // ↳ Nennt die Zeilen im Fehlerfall
         Hit("Rassen Ziegen");yield return 0;Hit("Rasse Thüringer Waldziege");yield return 0;Audit();  // ↳ Wählt die Waldziege auf dem Reiter Ziegen
         Must(Ui.BreedPicked(false)=="wald"&&Ui.TipFor("Tier dieser Rasse kaufen")=="Kauft ein Tier der Rasse Thüringer Waldziege.","Waldziege gewählt");  // ↳ Steckbrief und Kauf folgen der Auswahl
         cash=V.F.Money;Hit("Tier dieser Rasse kaufen");Drain();yield return 0;  // ↳ Die Figur geht zum Stall und kauft
@@ -159,7 +164,7 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Rassenseiten
             string.Join(" und ",kinds.Select(k=>$"{k.Label} ({k.Rows.Length})"))," · ",  // ↳ Ergänzt die Reiter mit ihren Zeilen
             "Vorwerkhenne 32,00 €, Vorwerkhahn 26,00 € und Sundheimer Henne 36,00 € über den Steckbrief gekauft, zweiter Hahn mit Grund aus dem Kern gesperrt, ",  // ↳ Ergänzt den Hühnerstall
             "Mischung ohne Ruhe und Härte mit Nässe 4 · Waldziege 150,00 € · Auswahl bleibt beim nächsten Besuch, Rassen nach dem Laden erhalten · ",  // ↳ Ergänzt den Offenstall
-            "Hofatlas öffnet die Waldziege auf der Seite Rassen ohne Buchung · ",  // ↳ Ergänzt den Weg aus der Karte
+            "Hofatlas öffnet die Waldziege auf der Seite Rassen ohne Buchung · Unterzeilen ohne doppelten Rassenamen · ",  // ↳ Ergänzt den Weg aus der Karte
             "Rind ohne Weidetränke mit Grund aus dem Kern gesperrt, Weidetränke 68,00 € über die Seite Tiere, Rotes Höhenvieh 720,00 € auf zwei Plätzen, zweites Rind ohne Platz gesperrt, ",  // ↳ Ergänzt die Rinder
             "Kuh und Ziege in einem Gang gemolken mit 4 l Kuhmilch, Verarbeitung, Hofübersicht, Hofsuche, Modell mit Kuh und Weidetränke, Laden · ",  // ↳ Ergänzt Melken und Wege
             $"Modell {empty}, {trough}, {one} und {two} Dreiecke · ",  // ↳ Ergänzt die Netze

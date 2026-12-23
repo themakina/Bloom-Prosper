@@ -430,7 +430,7 @@ neu	–	–	native/Tal/BreedChecks.cs	Tal.Main.BreedChecks().Herd()	28	–	BP-05
 neu	–	–	native/Tal/BreedChecks.cs	Tal.Main.BreedChecks().Breeds()	29	–	BP-051 BP-050 BP-052 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/BreedChecks.cs	Tal.Main.BreedChecks().Fold()	70	–	BP-051 BP-050 BP-052 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/BreedChecks.cs	Tal.Main.BreedChecks().Grazers()	71	–	BP-051 BP-050 BP-052 BP-053	Fachvergleich offen
-neu	–	–	native/Tal/BreedChecks.cs	Tal.Main.BreedChecks().Faces(int)	146	–	BP-051 BP-050 BP-052 BP-053	Fachvergleich offen
+neu	–	–	native/Tal/BreedChecks.cs	Tal.Main.BreedChecks().Faces(int)	151	–	BP-051 BP-050 BP-052 BP-053	Fachvergleich offen
 neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.CoopBreedsShown	15	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
 neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedsShown	16	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
 neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.BreedPicked(bool)	17	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
@@ -448,10 +448,11 @@ neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.TemperLines(int,int,int,string)	97	�
 neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.CoopBreedPage(Site,Flock)	105	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
 neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.CoopBreedPage(Site,Flock).Buy(string)	124	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
 neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.CoopBreedPage(Site,Flock).Block(string)	128	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
-neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.Kinds(AnimalProfile)	136	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
-neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedPage(Site,Herd)	140	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
-neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedPage(Site,Herd).Key(AnimalProfile)	143	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
-neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedPage(Site,Herd).Yield(AnimalProfile)	147	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
+neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.GrazerLine(AnimalProfile)	137	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
+neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.Kinds(AnimalProfile)	140	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
+neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedPage(Site,Herd)	144	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
+neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedPage(Site,Herd).Key(AnimalProfile)	147	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
+neu	–	–	native/Tal/BreedPage.cs	Tal.Hud.FoldBreedPage(Site,Herd).Yield(AnimalProfile)	151	–	BP-051 BP-050 BP-052 BP-053 BP-054	Fachvergleich offen
 neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.TasteAtStand(byte [  ])	7	–	BP-038 BP-032 BP-136 BP-134 BP-024	Fachvergleich offen
 neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.GrowTestDay(Action < Result >)	28	–	BP-038 BP-032 BP-136 BP-134 BP-024	Fachvergleich offen
 neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.BreedingChecks()	41	–	BP-038 BP-032 BP-136 BP-134 BP-024	Fachvergleich offen
@@ -1858,14 +1859,16 @@ neu	–	–	native/Tal/FurnishTool.cs	Tal.Main.CancelFurnish()	89	–	BP-021 BP-
 neu	–	–	native/Tal/FurnishTool.cs	Tal.Main.FurnishRelease(Vector2,bool)	98	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/FurnishTool.cs	Tal.Main.FurnishAt()	111	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.PieceFacts(FurniturePiece)	125	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.Count(int)	126	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishSummary(HouseBill)	127	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishAdvice.get	136	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishPanel(HomeQuote,bool)	143	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.HouseConfirm(HomeQuote,bool)	221	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishMarks()	223	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishTop(HouseItem)	242	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
-neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishOutline(HouseItem,Color,float)	243	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.PieceState(HousePlan ?,HouseItem)	129	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.PieceState(HouseItem)	130	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.Count(int)	131	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishSummary(HouseBill)	132	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishAdvice.get	141	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishPanel(HomeQuote,bool)	148	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.HouseConfirm(HomeQuote,bool)	226	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishMarks()	228	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishTop(HouseItem)	247	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
+neu	–	–	native/Tal/FurnishTool.cs	Tal.Hud.FurnishOutline(HouseItem,Color,float)	248	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/FurnitureFittings.cs	Tal.Architecture.Builder.Counter(float,float)	14	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/FurnitureFittings.cs	Tal.Architecture.Builder.Sink(float,int)	17	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
 neu	–	–	native/Tal/FurnitureFittings.cs	Tal.Architecture.Builder.Cooker()	31	–	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	Fachvergleich offen
@@ -3075,21 +3078,22 @@ neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldIcon(string,float,float,floa
 neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldIcon(string,float,float,float).Dot(float,float,float,string)	21	–	BP-052 BP-054 BP-048	Fachvergleich offen
 neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.VisitFold(Site)	75	–	BP-052 BP-054 BP-048	Fachvergleich offen
 neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.OpenPasture()	83	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldHint(Herd,FoldView)	90	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldAlarm(Herd)	101	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.HeapLine(FoldView)	103	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldRow(Site,int)	106	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site)	120	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Work(int,string,string,int,int)	127	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Ask(string,string,int)	128	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Block(HerdQuote)	129	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Metric(int,string,string)	130	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Bar(int,string,string,float,Color,bool)	180	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool)	255	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Best(string,int)	257	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Work(string,int,int)	258	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Ask(string,int,int)	280	–	BP-052 BP-054 BP-048	Fachvergleich offen
-neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Block(HerdQuote,int,string)	281	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.CareRows(string)	92	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldHint(Herd,FoldView)	95	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldAlarm(Herd)	106	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.HeapLine(FoldView)	108	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldRow(Site,int)	111	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site)	125	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Work(int,string,string,int,int)	132	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Ask(string,string,int)	133	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Block(HerdQuote)	134	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Metric(int,string,string)	135	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.PastureWindow(Site).Bar(int,string,string,float,Color,bool)	185	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool)	261	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Best(string,int)	263	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Work(string,int,int)	264	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Ask(string,int,int)	286	–	BP-052 BP-054 BP-048	Fachvergleich offen
+neu	–	–	native/Tal/PastureWindow.cs	Tal.Hud.FoldProducts(bool).Block(HerdQuote,int,string)	287	–	BP-052 BP-054 BP-048	Fachvergleich offen
 geändert	native/Tal/Pavilion.cs	Tal.Architecture.Builder.Deliveries(ConstructionQuote,float,float)	native/Tal/Pavilion.cs	Tal.Architecture.Builder.Deliveries(ConstructionQuote,float,float)	42	–	BP-065 BP-062 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/Person.cs	Tal.Person.HairStyle(Skin,int,bool,string,string)	246	–	BP-102	Fachvergleich offen
 geändert	native/Tal/Person.cs	Tal.Person.Build(bool,int)	native/Tal/Person.cs	Tal.Person.Build(bool,int)	360	–	BP-102	Fachvergleich offen
