@@ -22,8 +22,8 @@ public sealed partial record Site  // ↳ Definiert den Datensatz Site
     public int Degrees=>Dir*90+Skew;  // ↳ Degrees liefert Dir*90+Skew
     public int Rows=>ExtraRows+1;  // ↳ Rows liefert ExtraRows+1
     public int Modules=>Bays*Rows;  // ↳ Modules liefert Bays*Rows
-    public int Width=>Form?.Width??Spec.Width*Bays-Basin;  // ↳ Width liefert Form?.Width oder ersatzweise Spec.Width*Bays-Basi…
-    public int Depth=>Form?.Depth??(Basin==0?Spec.Depth*Rows:4);  // ↳ Depth liefert Form?.Depth oder ersatzweise (Basin==0?Spec…
+    public int Width=>House?.Width??Form?.Width??Spec.Width*Bays-Basin;  // ↳ Beim Eigenheim die Breite der Wohnfläche, sonst Beetkontur oder Bauplan.
+    public int Depth=>House?.Depth??Form?.Depth??(Basin==0?Spec.Depth*Rows:4);  // ↳ Beim Eigenheim die Tiefe der Wohnfläche, sonst Beetkontur oder Bauplan.
     public bool Angled=>Skew!=0||Pivot.HasValue;  // ↳ Ermittelt Angled für die aktuelle Auswahl.
     public static bool Rotatable(string kind)=>kind is "shed" or "glass" or "stand" or "kitchen" or "coop" or "pump" or "pond" or "terrace"||ChairFinish.Linked(kind);  // ↳ Den frei stehenden Mast samt Stoffbahnen in einzelnen Gradschritten ausrichten.
     public static bool FitsStyle(string kind,int skew,int extraRows)=>  // ↳ FitsStyle liefert (skew==0||skew is >0 and <90&&Rotatable…

@@ -232,6 +232,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             int missing=MissingCare,due=DueToday;  // ↳ Legt missing, due vom Typ int an
             string tip=App.Tool switch{  // ↳ Initialisiert tip mit den passenden Fall für App.Tool
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",  // ↳ Für "terrain" gilt "Fläche ziehen · Vorschau prüfen · Auftrag…
+                Main.HouseTool=>"Ziehen oder klicken   ·   Strg + Z zurück   ·   Enter baut   ·   Esc schließt",  // ↳ Bedienung des Hausbaus in einer Zeile.
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",  // ↳ Für "zones" gilt "Beete anklicken oder Auswahl ziehen.…
                 "hoe"=>"Malen mit linker Taste   ·   Umschalt entfernt   ·   Enter bestätigt",  // ↳ Erklärt Malen, Korrigieren und Bestätigen.
                 "sow"=>Held(ref sowTip,App.Crop,static c=>Valley.Content.Goods[c].Name+"   ·   Freie Beete anklicken oder Auswahl ziehen"),  // ↳ Für "sow" gilt Held(ref sowTip,App.Crop,static c=>Valley…
@@ -320,6 +321,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "mixed":MixedBedPanel();break;  // ↳ Behandelt den Wert "mixed"
             case "build":BuildPanel();break;  // ↳ Behandelt den Wert "build"
             case "terrain":EarthPanel();break;  // ↳ Behandelt den Wert "terrain"
+            case Main.HouseTool:HousePanel();break;  // ↳ Hausbau mit Werkzeugen, Belägen und Abrechnung (BP-021.25).
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":case "karte":  // ↳ Große Fenster, auch die Landkarte (BP-012.01).

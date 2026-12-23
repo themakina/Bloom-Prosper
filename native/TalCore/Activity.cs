@@ -295,7 +295,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 var windfall=CanTend(tool,at);if(!windfall.Ok)return windfall;  // ↳ Dieselbe Prüfung wie bei der Ankunft.
                 job=new(tool,obj!.Door,obj.Id);break;  // ↳ Ziel ist der Zugang zum Baum oder zur Haustür.
             case "walk":  // ↳ Behandelt den Wert "walk"
-                var goal=obj is {Solid:true,Entrance:true}?obj.Door:at;  // ↳ Initialisiert goal mit je nach obj is {Solid:true… entweder obj.Door oder at
+                var goal=obj is {Solid:true,Entrance:true,House:null}?obj.Door:at;  // ↳ Zu Gebäuden geht die Figur bis zur Tür, im Eigenheim bis in den gewählten Raum.
                 if(!Map.Free(goal))return No("Dieser Platz ist blockiert.");  // ↳ Meldet die Ablehnung „Dieser Platz ist blockiert.“, falls !Map.Free(goal)
                 job=new(tool,goal);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,goal)
             case "hoe":  // ↳ Behandelt den Wert "hoe"

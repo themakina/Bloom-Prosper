@@ -9,7 +9,7 @@ Die Spieltipps gelten für [Windows 1.6.0.0](https://github.com/themakina/Bloom-
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Wald, Bach und Hang in Entwicklung](#was-finde-ich-im-wald-und-am-bach) · [Landkarte in Entwicklung](#was-liegt-hinter-dem-hofrand) · [Freunde im Dorf in Entwicklung](#mit-dem-dorf-freundschaft-schließen) · [Wer ist wann wo im Dorf in Entwicklung](#wer-ist-wann-wo-im-dorf) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Gamepad in Entwicklung](#mit-dem-gamepad-spielen) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Regen am Haus](#warum-bleibt-das-beet-am-haus-trocken) · [Schlauchwagen](#wie-spare-ich-mir-den-weg-zum-brunnen) · [Sandiger Boden](#wie-hält-ein-sandiges-beet-länger-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Fisch räuchern in Entwicklung](#wie-mache-ich-meinen-fang-haltbar) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) · [Bienen in Entwicklung](#bienen-halten-und-honig-ernten) |
-| Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
+| Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Eigenes Haus in Entwicklung](#wie-baue-ich-ein-eigenes-haus) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Erinnerungen im Tal in Entwicklung](#was-merken-sich-haushalte-betriebe-und-angestellte) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Meisterbrief](#meisterbrief-was-zählt-nach-drei-jahren) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) · [Fertigkeiten](#fertigkeiten-und-freischaltungen) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal und Weltmarkt](#wie-bewegen-sich-die-preise-im-tal) · [Nachbarhöfe am Markt](#wer-verkauft-noch-am-regionalmarkt) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
@@ -1360,6 +1360,32 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 **Am Schuppen** Öffne auf der Karte deines Schuppens **F1 → Kosten und Folgen → Ausbau und Wartung vergleichen**. Du siehst den Platzbedarf für die nächste Kühlzelle und kannst die Preise für Dach, Speicher und fälligen Service prüfen. Die Technik enthält Arbeit und Material. Unter **Ausbau und Wartung** oder **Solarstrom und Speicher** öffnest du den passenden Reiter desselben Schuppens. Erst dort bezahlst du bei Auftrag.
 
 **Am Beet** Wähle **F1 → Kosten und Folgen → Wasserbedarf prüfen**. Vergleiche die Bodenfeuchte mit dem Bedarf deiner Kultur. Ist die Kanne für das Personal reserviert, kannst du die Zuteilung prüfen. Bei 96 % Feuchte hängt Staunässe auch vom Boden und der Regenphase ab. Zeigt das Beet Staunässe an, prüfe in der Drainageliste, welche Beete zuerst an der Reihe sind.
+
+## Wie baue ich ein eigenes Haus?
+
+> **In Entwicklung auf main** · Das Eigenheim fehlt in Windows 1.6.0.0 noch.
+>
+> Neben deinem Landhaus kannst du ein eigenes Haus nach deinem Grundriss bauen. Klicke dein Landhaus an und wähle **Eigenheim**. Den **Hausbau** öffnen auch die Hofsuche nach „Hausbau“ und **Mehr → Möglichkeiten → Eigenheim bauen**. Bis du **Bauen** wählst, bleibt alles ein Entwurf und kostet nichts.
+>
+> **Räume aufziehen** · Wähle **Raum** und ziehe auf dem Hof von einer Ecke zur gegenüberliegenden. Über dem Umriss steht die Größe, etwa „4 × 3 m“. Ein zweiter Raum an derselben Kante teilt sich die Wand mit dem ersten. Mit **Wand** ziehst du gerade Trennwände, mit **Abriss** entfernst du ein Wandstück oder alles entlang einer gezogenen Linie. **Esc** oder ein Rechtsklick bricht den Zug ab, **Strg + Z** nimmt den letzten Schritt zurück, und **Wiederholen** stellt ihn wieder her. Ein Haus darf höchstens 24 × 24 m groß sein und 400 m² Wohnfläche haben.
+>
+> **Türen und Fenster** · Wähle **Tür** oder **Fenster** und klicke ein Wandstück an. Über dem Stück stehen Öffnung und Preis. Jedes Haus braucht eine Haustür in einer Außenwand, jeder weitere Raum eine Tür. Ein zweiter Klick auf dieselbe Öffnung entfernt sie wieder. Fenster sind kein Durchgang.
+>
+> **Böden, Wände und Dach gestalten** · Unter **Boden**, **Wandbelag**, **Fassade** und **Dach** wählst du links die Art und rechts den Farbton. Zur Wahl stehen 29 Böden, 49 Wandbeläge und 7 Dachdeckungen:
+>
+> | Was | Arten mit Preis je m² |
+> | --- | --- |
+> | Boden | Estrich 3 €, Teppich 4 €, Linoleum 4,50 €, Holzdielen 5 €, Fliesen 7 € |
+> | Wandbelag und Fassade | Grundputz im Wandpreis, Farbputz 1,50 €, Tapete 2 €, Holzschalung 3 €, Holzpaneel 3,50 €, Wandfliesen 4 €, Klinker 4,50 €, Schieferbehang 7 € |
+> | Dach je m² Grundfläche | Tondachziegel 6 €, Holzschindeln 7 €, Schiefer 8 € |
+>
+> Wechselst du die Art, bleibt ein gleichnamiger Farbton erhalten. Salbei als Tapete wird also Salbei als Farbputz. **Ganzer Raum** und **Ganze Fassade** belegen mit einem Klick alles Zusammengehörige, **Einzeln** nur die angeklickte Wandseite oder die Meter, über die du ziehst. Wandbeläge gelten innen, die Fassade außen. **Wände tief** senkt die Wände in der Vorschau, damit du Böden und Innenseiten siehst.
+>
+> **Was kostet das Haus?** · Ein Meter Wand kostet 12 € mit Grundputz auf beiden Seiten, eine Tür 28 €, ein Fenster 22 €. Dazu kommen Böden, Wandbeläge und Dach je m². Ein Wohnraum mit 4 × 3 m und eine Küche mit 3 × 3 m, zwei Türen und einem Fenster kosten mit Eichendielen und Ziegeldach 585 €. Rechts im Fenster steht der Kostenvoranschlag. **Bauen** prüft Land, Gelände, Wege und Kasse noch einmal, bucht den Betrag unter **Hofausbau** und baut sofort. Fehlt etwas, nennt die Schaltfläche den Grund, etwa „Raum ohne Tür (3 × 3 m). Setze eine Tür in eine seiner Wände.“
+>
+> **Umbauen** · Klicke dein Eigenheim an und wähle **Umbauen**. Beim Umbau kosten nur neue Wände, Öffnungen und Beläge. Dieselbe Auswahl noch einmal kostet nichts. Abriss bringt kein Geld zurück. **Verwerfen** setzt den Entwurf auf das gebaute Haus zurück. Den offenen Entwurf speichert das Spiel nicht, das gebaute Haus bleibt im Spielstand. Das ganze Haus entfernst du am Eigenheim mit **Abbauen** und **Bestätigen**, ebenfalls ohne Erlös.
+>
+> Möbel, weitere Dachformen, Obergeschosse und Keller folgen in den nächsten Stufen, siehe [Wie baue ich mein eigenes Haus?](../../ROADMAP.md#wie-baue-ich-mein-eigenes-haus) in der Roadmap.
 
 ## Gelände verändern
 

@@ -151,6 +151,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ParcelMarkers(land);  // ↳ Grenzen sofort, Ortsschilder gesammelt.
         if(land){PlaceMarks();return;}  // ↳ Beim Landkauf stehen nur Grenzen und Ortsschilder in der Welt.
         if(App.Tool=="terrain")Topography();  // ↳ Ruft Topography auf, falls App.Tool=="terrain"
+        if(App.Tool==Main.HouseTool)HouseMarks();  // ↳ Raster, Zug und Ziel des Hausbaus.
         FarmMarkers();  // ↳ Ruft FarmMarkers auf
         IrrigationMarkers();  // ↳ Ruft IrrigationMarkers auf
         PlacementMarkers();  // ↳ Ruft PlacementMarkers auf
@@ -1193,7 +1194,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             LinkButton(Left,340,Span,40,"Figur und Spielstände",()=>App.Open("profiles"));  // ↳ Verweis zu Figur und Spielständen.
             LinkButton(Left,384,Span,40,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Verweis zur Kompostecke, die Beschriftung nennt, was dort ansteht.
             LinkButton(Left,428,Span,40,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},control:"Marktlager");  // ↳ Verweis zum Marktlager, bei offenem Einkauf oder Rückgabe mit deren Namen.
-            Button(Left,486,Span,42,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Platte, weil sie die unverbindliche Vorschau am echten Haus startet, mit Abstand zu den Verweisen darüber.
+            Button(Left,486,169,42,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Platte, weil sie die unverbindliche Vorschau am echten Haus startet, mit Abstand zu den Verweisen darüber.
+            // Der Hausbau beginnt am eigenen Landhaus. Im Kopf der Bauplanung fand ein dritter Verweis neben „Dorfsee“ und „Gelände“ schon
+            // bei normaler Schrift keinen Platz, der volle Clientlauf meldete die Überlagerung mit „Gelände“ (BP-021.25, BP-105.04).
+            LinkButton(Left+177,486,170,42,"Eigenheim",()=>App.Open(Main.HouseTool),size:16,control:"Eigenheim",  // ↳ ↗ hinüber in den Hausbau.
+                advice:V.OwnHouse==null?"Ein eigenes Haus nach eigenem Grundriss neben dem Landhaus planen.":"Eigenheim umbauen. Nur Neues kostet.");  // ↳ Erklärung je nach Stand.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
             T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.
@@ -1256,7 +1261,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)  // ↳ Bietet „Bodenbilanz“ als Aktion an, falls b.Kind=="bed"&&S.Water.Quality is {}…
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&b.Kind is not ("hut" or…
-            if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Ruft Button auf, falls b.Kind is not ("bed" or "wood" or…
+            if(b.House!=null)Button(Left,602,169,40,"Umbauen",()=>App.Open(Main.HouseTool),size:16,control:"Haus umbauen",advice:"Räume, Türen, Fenster und Beläge ändern. Nur Neues kostet.");  // ↳ Das Eigenheim ändert seinen Grundriss im Hausbau statt zu wandern (BP-021.25).
+            else if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Versetzen oder beim Teich Umbauen, nicht bei Beeten und Bäumen.
                 blocked:V.LineMoveBlock(b)??(b.Kind=="pond"&&V.PoolAt(b.Id)!.Total>0?"Gib vor dem Umbau die Fische ab.":null));  // ↳ Bei einer freien Linie vor dem Wechsel in den Rasterentwurf den passenden Ausweg anzeigen.
             if(tile is {Crop.Length:>0}&&b.Grows){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}&&b.Grows
                 bool armed=App.UprootTarget==b.Id;  // ↳ Initialisiert armed mit App.UprootTarget==b.Id
