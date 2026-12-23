@@ -240,13 +240,16 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             float sheet=grain(floor(pane*vec2(.96,.57)));
             vec2 bow=curvature*(.019+.023*slope)+vec2(.005,-.004)*(sheet-.5);
             NORMAL=normalize(NORMAL+TANGENT*bow.x+BINORMAL*bow.y);
+            // Perlen, die auf dem Bildschirm kleiner als etwa anderthalb Bildpunkte wären, flimmern sonst als weißes Punkteraster
+            // über dem ganzen Glasdach. Die Glasprobe in ArtChecks rechnet dieselbe Größe mit der echten Kamera nach.
+            float blur=length(fwidth(pane*vec2(14.,10.)));  // ↳ Tropfenzellen je Bildpunkt, wächst mit Abstand, Schräglage und kleinerer Auflösung.
             float drop=0.;
             if(rain>.01){
                 vec2 cell=pane*vec2(14.,10.);
                 float id=grain(floor(cell));
                 vec2 bead=fract(cell)-vec2(.23+.54*id,.56-.25*fract(id*7.));
                 float h=dot(bead*vec2(.89,1.19),bead);
-                float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.32,id);
+                float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.55,id)*(1.-smoothstep(.05,.15,blur));  // ↳ Knapp jede zweite Zelle trägt eine Perle, ab etwa fünf Bildpunkten Durchmesser ganz, unter anderthalb gar nicht mehr.
                 // The smaller beads cling after a shower. Only flowing water leaves a track.
                 vec2 lane=pane*vec2(6.7,1.41);
                 float seed=grain(vec2(floor(lane.x),7.));
@@ -330,7 +333,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             float arch=sin(21.*pane.x+2.6*sin(pane.y*2.9)+point.z*2.1);
             float flash=smoothstep(.142,1.017,dot(ray,vec3(.16,.83,.47)));
             float facet=pow(clamp(.47+.25*arch+.28*sheet,0.,1.),5.);
-            glass*=mix(vec3(.72,.79,.69),vec3(1.11,1.162,1.358),sky)*(.824+.31*sheet);
+            glass*=mix(vec3(.72,.79,.69),vec3(1.1),sky)*(.824+.31*sheet);  // ↳ Gespiegelter Himmel heller, aber ohne zusätzliches Blau, damit das Glas nicht bläulich milchig wirkt.
             // Cylinder-rolled sheets have a clear centre. The pinched
                     // perimeter catches the bright reflected sky at grazing angles.
                     float crown=1.-smoothstep(.03,.297,min(border.x,border.y));
@@ -352,9 +355,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             radiance+=(wall*(.139+.123*opening)+glass*(.15+.372*f)+.069*drop)*bp_light.w*(1.-.56*stain);
             #else
             vec3 caustic=vec3(1.,.855,.566)*sunward;
-            radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.52*drop+.24*rim_light);
+            radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.2*drop+.24*rim_light);  // ↳ Perlen leuchten kaum noch von selbst, ihr Funkeln entsteht an der gekippten Normalen im Sonnenglanz.
             radiance+=glass*(fleeting*.167+sheen*.62);
-            radiance+=caustic*residue*fleeting*(.35*facet+.62*drop+rim_light*.91+.51*caulk);
+            radiance+=caustic*residue*fleeting*(.35*facet+.25*drop+rim_light*.91+.51*caulk);  // ↳ Nasses Dach glänzt in Walzbändern und am Rand, die Perlen nur schwach.
             radiance+=caustic*fleeting*face_sun*residue*(.087+.54*rim_light+.27*drop);
             radiance+=caustic*.16*face_sun*smoothstep(.71,.96,marks)*residue;
             #endif
@@ -455,7 +458,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von Bedingung coatings.TryGetValue(type,out…
         if(type is Coat.Glass or Coat.Pane){  // ↳ Führt den Zweig aus, wenn type is Coat.Glass or Coat.Pane
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):  // ↳ Initialisiert shader mit je nach type==Coat.Pane entweder (glazing??=new… oder new Shader{Code…
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.027+.28*glimmer+.029*sheet)+.37*sheen+.157*caulk,.034,.89);")};  // ↳ Ergänzt den Wert für shader
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.012+.35*f+.3*drop+.1*condensation+.14*stain+.05*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.012+.28*glimmer+.029*sheet)+.18*sheen+.157*caulk,.034,.89);")};  // ↳ Klarglas wie im Zielbild: Grundtrübung, Perlen, Beschlag, Dichtrand, Dachschimmer und Walzglanz decken halb so stark, Sonnenglanz und streifender Blick bleiben.
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};  // ↳ Initialisiert pane mit ein neues Objekt vom Typ ShaderMaterial
             SurfaceHistory.Bind(pane);  // ↳ Ruft SurfaceHistory.Bind mit pane auf
             GardenReflection.Bind(pane);  // ↳ Ruft GardenReflection.Bind mit pane auf
