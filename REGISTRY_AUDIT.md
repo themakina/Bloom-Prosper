@@ -1,17 +1,17 @@
 # Registerprüfung · 1.6.0.0 · 2026-12-21
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.6.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 706 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.6.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 14352 |
+| Roslyn-Einträge | 4231 | 14355 |
 | Eigene Unterfunktions-IDs | 168 | 781 |
 | Themen mit eigener Untergliederung | 59 | 95 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1009, neu 10261, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 1009, neu 10264, nicht zugeordnet 12, verschoben und geändert 11, Überarbeitet 132. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1376 | 132 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 1377 | 132 | 123 / 253 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 2539 | 168 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 229 | 27 | 45 / 130 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -40,7 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
-- [Hühnerrassen und Thüringer Waldziege](https://github.com/themakina/Bloom-Prosper/blob/0e707370985e1ccefef3d822dc766790c0643ec8926d3c0b8cfbef50f4c587f2/docs/Weitental2/Tests31/Tierrassen-Linux.txt) · [Spielcode ed2456143ff6](https://github.com/themakina/Bloom-Prosper/commit/ed2456143ff60cefedc1ea66b028bee90283dd74f553044681396a84111530b1). Vorwerkhuhn, Sundheimer und Thüringer Waldziege mit Kauf, Futter, Legetakt, Wesen, Wintermilch, reinrassigen Küken, Speichern und Laden, Preisschutz und der Seite „Rassen“ in beiden Ställen. Die Werte stammen aus Rassebeschreibungen und sind nicht mit langen Spielständen gemessen, im Bild sehen die Rassen aus wie ihre Art. Windows und persönliche Abnahme stehen aus.
+- [Hühner-, Schaf- und Ziegenrassen](https://github.com/themakina/Bloom-Prosper/blob/b88be6e98ae3c6a4537992a87daba459252b3ee2557ba4bbd29e1788934883ff/docs/Weitental2/Tests31/Tierrassen2-Linux.txt) · [Spielcode c16040bc0cf1](https://github.com/themakina/Bloom-Prosper/commit/c16040bc0cf12f05b3212f916f04cddcfee160f478cca17aaf7fd0f31cbe9ea3). Neun Rassen mit Kauf, Futter, Wasser, Legetakt, Wolle, Schur, Milch, Wintermilch, Wesen, reinrassigen Küken, Speichern und Laden, Preisschutz und der Seite „Rassen“ in beiden Ställen mit Reitern für Schafe und Ziegen. Die Werte stammen aus Rassebeschreibungen und sind nicht mit langen Spielständen gemessen, im Bild sehen die Rassen aus wie ihre Art. Windows und persönliche Abnahme stehen aus.
 - [Abendsonne im Gegenlicht](https://github.com/themakina/Bloom-Prosper/blob/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304/docs/Weitental2/Tests31/Sammlung22-Linux.txt) · [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73). Goldton, Abenddunst und Belichtung der tiefen Sonne über 9.600 Zeiten und im Schaugarten in drei Blickrichtungen, Regenabend und Morgen ohne Abenddunst. Das Bild selbst prüft die Probe nicht, die Sichtprüfung unter Windows und mit Forward+ steht aus.
 - [Wald, Bach und Tierstimmen am Hofrand und Musik im Wechsel](https://github.com/themakina/Bloom-Prosper/blob/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304/docs/Weitental2/Tests31/Sammlung22-Linux.txt) · [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73). Wipfelrauschen nach Wind, Abstand und Jahreszeit, Talbach nach Jahreszeit und Regen, Frösche am Auensee und zehn Tiere der Wildnis zu ihrer Zeit im Linux-Kern, 16 Stücke im Wechsel mit Ausblenden zum Abend und die Wildnis der gezeichneten Landschaft im Linux-Client ohne Bildausgabe. Niemand hat die neuen Klänge und Stücke angehört. Windows und persönliche Hörprobe offen.
 - [Eigener Tagesablauf je Person im Dorf](https://github.com/themakina/Bloom-Prosper/blob/67381d56091a97f3d99a5b68f94429237e308fd0f1cfe16756e40a63160e5304/docs/Weitental2/Tests31/Sammlung22-Linux.txt) · [Spielcode 62c82f379d8f](https://github.com/themakina/Bloom-Prosper/commit/62c82f379d8f0c039263635ffc1b3da3cfa5e01d6e5666ed5cd9eb7931b51d73). Vier Dörfer mit eigenem Plan je Person, Auskunft der Figuren gleich dem Plan, Regen, Schnee, Winter, Ruhetag, Markttag, Wanderhändler und Dorfplan, Speichern alle zehn Minuten im Linux-Kern. Im Spiel Leons Stand und Abbau, Jonas mit Korb, Zeilen in Freunde im Dorf, Personenkarte und Hausansicht. Windows und persönliche Abnahme offen.
