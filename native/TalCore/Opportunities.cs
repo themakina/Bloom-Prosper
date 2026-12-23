@@ -12,7 +12,8 @@ public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Job
     Ego,  // ↳ Wechsel in die Ego-Ansicht (BP-100.03), steht hinten, damit die Nummern der älteren Ziele bleiben.
     ShowHouseBuild,  // ↳ Danach der Hausbau für das Eigenheim (BP-021.25), aus demselben Grund hinter der Ego-Ansicht.
     ShowTaxes,  // ↳ Danach die Seite Steuern der Hofkasse (BP-071.10), hinter dem Hausbau, damit dessen Nummer bleibt.
-    ShowProject }  // ↳ Zuletzt das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
+    ShowProject,  // ↳ Danach das Fenster „Dorfprojekt“ (BP-088.05), hinter der zuerst gelandeten Seite Steuern.
+    ShowCover, ShowTakeover }  // ↳ Zuletzt Versicherung und Hofübergabe der Hofkasse (BP-136.01). Hinten angefügt, so bleiben die Nummern der älteren Ziele.
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,  // ↳ Definiert den Datensatz Opportunity
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)  // ↳ Übernimmt Block vom Typ string
 {  // ↳ Beginn von Opportunity
@@ -93,6 +94,13 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return new("tax",business,"Steuern auf den Hofgewinn","Freiwillige Regel in der Hofkasse",  // ↳ Anders benannt als der Treffer „Steuern“ der Hofsuche.
             "Mit Steuerpflicht zählt jeder Tag zum Steuerjahr. Nach dem Jahresende gibst du die Erklärung ab, der Bescheid nennt Steuer, Nachzahlung oder Erstattung.",  // ↳ Was die Regel verlangt und bringt.
             "","Steuern öffnen",Destination.ShowTaxes);  // ↳ Ohne Regel zeigt die Seite den Schalter, sie steht jedem Hof offen.
+        // Versicherung und Hofübergabe der Hofkasse haben eigene Themen. Bisher erklärten F1 und Kurzhilfe dort die Hofkasse mit dem Kredit (BP-136.01).
+        yield return new("cover",business,"Ernte gegen Wetter versichern","Ernteversicherung in der Hofkasse",  // ↳ Anders benannt als der Treffer „Versicherungspolice“ der Hofsuche.
+            $"Die Police ersetzt {CropCover.Share*100:0} % des Wertverlusts, den Trockenheit, Staunässe und auf Wunsch Spätfrost an neu gesäten Freilandbeeten anrichten. Der Beitrag geht jede Nacht von der Kasse ab.",  // ↳ Deckung und Beitrag, der Anteil aus CropCover.
+            "","Versicherung öffnen",Destination.ShowCover);  // ↳ Ohne Police zeigt die Seite die Wahl der Deckung, sie steht jedem Hof offen.
+        yield return new("takeover",business,"Hof an eine andere Person übergeben","Hofübergabe in der Hofkasse",  // ↳ Anders benannt als der Treffer „Hofübergabe“ der Hofsuche.
+            "Eine neue Hofleitung übernimmt Flächen, Tiere, Personal, Kasse und Verträge. Die Gegenüberstellung ändert nichts, erst die Bestätigung übergibt.",  // ↳ Was übergeht und dass die Vorschau nichts bucht.
+            "","Hofübergabe öffnen",Destination.ShowTakeover);  // ↳ Die Seite steht jedem Hof offen, Sperrgründe nennt ihre Vorschau.
         yield return Morning(v,empty,hasSeed);  // ↳ Gibt Morning(v,empty,hasSeed) als nächsten Wert aus
         yield return new("nature",garden,"Vegetation und Standort","Auch auf unbestelltem Land",  // ↳ Gibt new("nature",garden,"Vegetation und… als nächsten Wert aus
             "Vergleiche Licht, Wärme und Wind vor der Aussaat. Beobachte Belastung und Erholung deiner Kulturen und entscheide über die Pflege.",  // ↳ Übergibt "Vergleiche Licht, Wärme und Wind vor der…

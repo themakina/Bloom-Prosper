@@ -1,5 +1,26 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Hilfe zu Versicherung und Hofübergabe in der Hofkasse
+
+[Spielcode 276533ba3fcf](https://github.com/themakina/Bloom-Prosper/commit/276533ba3fcf7832efcad99e69b60ad0bf25080c9e6a2dd6a30ca10aa66d6a46) · [Prüfstand 589e8e712d4d](https://github.com/themakina/Bloom-Prosper/commit/589e8e712d4de69d34db61a0934a1a6d0ea7bc2dd0dff5e9fa94be4093758898) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Kassenhilfe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Kassenhilfe-Linux.txt 'Bedienung Paket 29: F1 und Kurzhilfe erklären auf den Seiten Versicherung und Hofübergabe der Hofkasse Police und Übergabe statt des Kredits, je mit Eintrag unter Möglichkeiten am Hof (BP-136.01); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 29 der Bedienung schließt die Lücke, die [Spiellogik beim Durchspielen mit einem Hilfethema für die Steuern](#spiellogik-beim-durchspielen-mit-einem-hilfethema-für-die-steuern) offen ließ. Auf den Seiten **Versicherung** und **Hofübergabe** erklärten F1, Kurzhilfe und Hinweisband bisher die Hofkasse mit Finanzplan, Rate und Kredit, und unter „Möglichkeiten am Hof“ fehlte ein Eintrag.
+
+- **Thema „Ernte gegen Wetter versichern“ (BP-136.01, BP-072.05).** Es beginnt mit dem Weg „Öffne im Hofbuch die Hofkasse und wähle „Versicherung“.“ und erklärt dann „Police“ mit „Grunddeckung“ und „Mit Spätfrost“ sowie „Schadensbelege“. Die Folgen nennen wie die Seite 70 % Erstattung für neu gesäte Freilandbeete, Frost nur mit „Mit Spätfrost“, den Ausschluss von Hagel und den Beitrag nach Erntewert, Boden und Drainage. Querverweise führen zur Wirkungskette und zur Hofkasse.
+- **Thema „Hof an eine andere Person übergeben“ (BP-136.01, BP-072.04).** Es beginnt mit dem Weg „Öffne im Hofbuch die Hofkasse und wähle unter „Kassenstand“ die „Hofübergabe“.“, dann folgen Name, „Bäuerin“ oder „Bauer“, Gegenüberstellung und „Übergabe bestätigen“ oder „Nicht übergeben“. Die Folgen nennen, was beim Hof bleibt, die Zeile der Hofchronik und die Grenzen von einer Übergabe am Tag nach abgeschlossener Arbeit. Querverweise führen zur Hofkasse und zur Hofchronik.
+- **F1, Kurzhilfe und Einträge.** Auf beiden Seiten öffnet F1 das neue Thema, die Kurzhilfe nennt den ersten Schritt dort statt des Wegs. Finanzplan, Regeln, Verkauf und Kassenstand behalten das Thema der Hofkasse. Unter **Möglichkeiten am Hof** führen **Versicherung öffnen** und **Hofübergabe öffnen** auf dieselben Seiten wie die Hofsuche, auf jedem Hof.
+- **Bleibt.** Police, Beiträge, Erstattungen, Übergabe, Sperren, Buchungen und Spielstände bleiben unverändert. Unter „Ernteversicherung“, „Versicherung“, „Nachfolge“ und „Hofübergabe“ stehen die Treffer „Versicherungspolice“ und „Hofübergabe“ der Hofsuche weiter vor den neuen Einträgen.
+- **Kern.** `OK KASSENHILFE` (`Tal.Tests --kassenhilfe`) verlangt Weg, ersten Schritt und Querverweise beider Themen, den Anteil der Police aus `CropCover.Share`, den Ausschluss von Hagel, die Grenzen der Übergabe und die Suchwörter. Auf einem älteren Hof, einem neuen Hof und einem Hof mit Police stehen beide Einträge offen unter Betrieb, das Lesen ändert den Spielstand nicht. Die Markthalle (`--centre`) zählt 20 Themen mit Weg ins Fenster.
+- **Client.** `OK HOFUEBERGABE SPIEL` (`--tal-check --tal-uebergabe`) liest auf der Seite die Kurzhilfe, drückt F1 und Esc, die leere Seite bleibt offen. `OK FROSTPOLICE 3D` (`--tal-check --tal-betrieb`) tut dasselbe nach dem Sprung aus der Hofsuche auf der Seite Versicherung. `OK HILFEZIELE` (`--tal-check --tal-hilfeziele`) springt aus beiden Themen auf ihre Seite und verlangt dort den ersten Schritt, es zählt 192 statt 188 Einstiege. Die Wegprobe kennt beide Themen.
+- **Gegenproben.** Mit Dateikopien scheitert jede an ihrer Stelle: 60 statt 70 % in den Folgen an „Folgen mit dem Anteil der Police“, der Weg der Versicherung ohne Klammern an „Weg und Schritte der Versicherungshilfe“ und in der Markthalle an „Weg ins Fenster in den Anleitungen“, der Eintrag der Hofübergabe mit dem Ziel Hofkasse an „Einträge unter Möglichkeiten am Hof“ und in der Hilfezielprobe an „Kurzhilfe im offenen Fenster · ungeprüft takeover“. Ohne die Zuordnung in `ContextTopic` nennt die Kurzhilfe auf beiden Seiten wieder „Vergleiche im Finanzplan Guthaben, nächste Rate und Rückzahlung“, die Proben scheitern an „Kurzhilfe der Hofübergabe“ und „Kurzhilfe der Versicherung“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1478 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Absätze in einem Grad und Fähnchen auf dem Fenster
 
 [Spielcode b37bcd2fb8c9](https://github.com/themakina/Bloom-Prosper/commit/b37bcd2fb8c961dd20a1c025ad4f9fc16ebb60750a7a92959a87bcecb1c47966) · [Prüfstand 73d7b320ff16](https://github.com/themakina/Bloom-Prosper/commit/73d7b320ff1654126c3c3c58f10f393ba478aa07a2375009320467b44d69c2d9) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik17-Linux.txt)
