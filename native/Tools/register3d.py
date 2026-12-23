@@ -2375,6 +2375,10 @@ LOG.update(Schalterspiel="Sammlung31-Linux", Landkartespiel="Sammlung31-Linux") 
 LOG.update(Egospiel="Sammlung31-Linux")  # ↳ Egoprobe samt Zoomhinweis aus einem Lauf.
 EVIDENCE.update(Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Mausrad mit und ohne Mausblick, Zoomtasten und RT ohne Zoom mit einem Hinweis zur Hofansicht je Besuch, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
+# Bedienung, Paket 26: Die Regelprüfung meldet gesperrte Schaltflächen ohne Grund am Zeiger (BP-105.04, BP-136.01).
+# Die Regel- und Formatproben prüfen das in jedem Bild, die Belegart steht darum auf diesem Lauf.
+LOG.update(Schalterspiel="Bedienung-Sperrgrund-Linux")  # ↳ Regel-, Format- und Musterproben aus dem Lauf mit der neuen Regel.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

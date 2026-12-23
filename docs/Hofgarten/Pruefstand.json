@@ -2889,44 +2889,52 @@
           "results": "388a330b967ccdc485b944e4bb120c86a88dce6136ababbde185f34c25a2489e"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534",
+      "results": "869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17",
+      "supplement": [
+        "Bedienung-Ego-Zoom-Linux.txt",
+        "Fensteroptik14-Linux.txt",
+        "Fensteroptik14-S29-Linux.txt",
+        "Schieferflechten-Linux.txt",
+        "Schieferflechten-S28-Linux.txt",
+        "Sammlung31-Linux.txt"
+      ],
+      "parallel": {
+        "Bedienung-Ego-Zoom-Linux.txt": {
+          "platform": "Linux",
+          "code": "d940614345bf62c17faeeea64a66ce0d705a6220d64b3a5c9e34f443c622c40c",
+          "results": "1f5bcb3a8997996cf2ed640c63724a2aa6b42b4fc5a055333bb94bfd8b64a938"
+        },
+        "Fensteroptik14-Linux.txt": {
+          "platform": "Linux",
+          "code": "232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972",
+          "results": "4b07f52d46c7b7679166641499d625d00cdcadfab28a51cc0b3670eecaaf308f"
+        },
+        "Fensteroptik14-S29-Linux.txt": {
+          "platform": "Linux",
+          "code": "2769b8df49ee96fb30f1f368ccb7cc84d5174528e40717ab0efb2bf07083f528",
+          "results": "20f71818ed14c2b92ed0aab89278e3684dfbe9520552eb41485d363a22f766bf"
+        },
+        "Schieferflechten-Linux.txt": {
+          "platform": "Linux",
+          "code": "f1e3998026c53b50ebff6e5c4fa0c9f048f28241ed0bb41d0b8e7c07a2c6dd2d",
+          "results": "1682a75df0d9e9f1db96a961244326b582b36593472ff7c128d10c6179724b1e"
+        },
+        "Schieferflechten-S28-Linux.txt": {
+          "platform": "Linux",
+          "code": "0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a",
+          "results": "1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "455a185f43813c0bd203609fcef71c6a3a7c1b3768a3e5d86d3a3d606daac534",
-  "results": "869c99a59ffb46cdf982b9790eb789f809332737b2036dc050cff153d19b3c17",
+  "code": "af8912e840c685c14b6b0f0f8b61b6523f72105d88a068dda5ff342fafee244e",
+  "results": "53b757c4e94951bf8ad6d91531cc92a4db3909d92bdd8bbaf17c8b2a328570eb",
   "supplement": [
-    "Bedienung-Ego-Zoom-Linux.txt",
-    "Fensteroptik14-Linux.txt",
-    "Fensteroptik14-S29-Linux.txt",
-    "Schieferflechten-Linux.txt",
-    "Schieferflechten-S28-Linux.txt",
-    "Sammlung31-Linux.txt"
-  ],
-  "parallel": {
-    "Bedienung-Ego-Zoom-Linux.txt": {
-      "platform": "Linux",
-      "code": "d940614345bf62c17faeeea64a66ce0d705a6220d64b3a5c9e34f443c622c40c",
-      "results": "1f5bcb3a8997996cf2ed640c63724a2aa6b42b4fc5a055333bb94bfd8b64a938"
-    },
-    "Fensteroptik14-Linux.txt": {
-      "platform": "Linux",
-      "code": "232b752905b0b5832bba739582811dca78b98dece48d86684ec9c373c1d95972",
-      "results": "4b07f52d46c7b7679166641499d625d00cdcadfab28a51cc0b3670eecaaf308f"
-    },
-    "Fensteroptik14-S29-Linux.txt": {
-      "platform": "Linux",
-      "code": "2769b8df49ee96fb30f1f368ccb7cc84d5174528e40717ab0efb2bf07083f528",
-      "results": "20f71818ed14c2b92ed0aab89278e3684dfbe9520552eb41485d363a22f766bf"
-    },
-    "Schieferflechten-Linux.txt": {
-      "platform": "Linux",
-      "code": "f1e3998026c53b50ebff6e5c4fa0c9f048f28241ed0bb41d0b8e7c07a2c6dd2d",
-      "results": "1682a75df0d9e9f1db96a961244326b582b36593472ff7c128d10c6179724b1e"
-    },
-    "Schieferflechten-S28-Linux.txt": {
-      "platform": "Linux",
-      "code": "0e3b713e2123f607c499c13e8d7aee5aa0ecee6b7c0d6006b2971b3febc17e6a",
-      "results": "1fb146a0911bee790407f90db13f6702af315588e7e011c82de19af94b819862"
-    }
-  }
+    "Bedienung-Sperrgrund-Linux.txt"
+  ]
 }

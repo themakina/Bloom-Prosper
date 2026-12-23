@@ -122,7 +122,7 @@ native/Tal/DayRoutineChecks.cs	Clienttest	BP-058 BP-088 BP-134	4	–
 native/Tal/Daylight.cs	Client	BP-103	14	–
 native/Tal/DecisionGuide.cs	Client	BP-136 BP-138 BP-043 BP-018 BP-021	23	–
 native/Tal/DetailReturn.cs	Client	BP-136 BP-138	4	–
-native/Tal/DeviceWindow.cs	Client	BP-081 BP-132 BP-084 BP-082	34	–
+native/Tal/DeviceWindow.cs	Client	BP-081 BP-132 BP-084 BP-082	35	–
 native/Tal/DirectorChecks.cs	Clienttest	BP-088 BP-080 BP-087	3	–
 native/Tal/EarthChecks.cs	Clienttest	BP-013	1	–
 native/Tal/EarthPanel.cs	Client	BP-013	10	–
@@ -142,7 +142,7 @@ native/Tal/EgoView.cs	Client	BP-100 BP-024 BP-134	15	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	36	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	33	–
 native/Tal/Facade.cs	Client	BP-021	9	–
-native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	35	–
+native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	36	–
 native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	101	–
 native/Tal/FarmAmbience.cs	Client	BP-104	30	–
 native/Tal/FarmAudio.cs	Client	BP-104	18	–
