@@ -118,7 +118,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else OpenJourney(n.Path);  // ↳ Führt den Alternativzweig aus
         },true,size:17,control:"Meldung ansehen",advice:reason+" "+why);  // ↳ Ende von anonyme Funktion
         Button(250,row,141,36,"Später",()=>announcement=null,size:17,control:"Meldung später",  // ↳ Bietet „Später“ als Aktion an
-            advice:"Bleibt ungelesen in Mehr › Nachrichten.   "+App.Shortcut("inbox"));  // ↳ Übergibt "Bleibt ungelesen in Mehr › Nachrichten. "…
+            advice:"Bleibt ungelesen in Mehr › Nachrichten.   "+Bound("inbox"));  // ↳ Rat mit der belegten Taste der Meldungen (BP-105.07).
         EndBlock();  // ↳ Ruft EndBlock auf
     }  // ↳ Ende von BulletinCard
 }  // ↳ Ende von Hud

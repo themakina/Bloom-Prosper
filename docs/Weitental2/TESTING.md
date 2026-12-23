@@ -1,5 +1,128 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Kurzhilfe in sechs weiteren Fenstern
+
+[Spielcode f970c7df4d26](https://github.com/themakina/Bloom-Prosper/commit/f970c7df4d269a17a586de8b8904d5f9389e8612f000ffeca4b1569895a7f697) · [Prüfstand e123c125f193](https://github.com/themakina/Bloom-Prosper/commit/e123c125f19309cb58349b3f8d32f61efccbe8f5c46440009142f5d72b26dfe7) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Kurzhilfe-Rest-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Kurzhilfe-Rest-Linux.txt 'Kurzhilfe: Auch in Grundstücken, Kasse, Belegen, Wasserbuch, Wirkungskette und Saatgutbank nennen Hinweisband und Kurzhilfe den ersten Schritt dort statt des Wegs dorthin, Haushalte und Bedienoptionen den Schritt mit Ort (BP-136.01); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 18 der Bedienung setzt auf [Kurzhilfe im offenen Fenster ohne Weg dorthin](#kurzhilfe-im-offenen-fenster-ohne-weg-dorthin) auf.
+
+- **Sechs weitere Fenster (BP-136.01).** Bisher stand etwa in den offenen Grundstücken „Öffne „Land“ und wähle eine angrenzende Fläche“, ebenso in Kasse, Belegen, Wirkungskette, Saatgutbank und auf der Seite „Boden“ im Wasserbuch. Jetzt steht der Weg in [Wegweiser.psv](../../native/TalCore/Wegweiser.psv) als eigener Satz in eckigen Klammern, im offenen Fenster nennt die Kurzhilfe den Schritt dort, etwa „Wähle eine angrenzende Fläche“. `HereStep` in [GuideSheet.cs](../../native/Tal/GuideSheet.cs) zählt das Wasserbuch als offenes Fenster, **Möglichkeiten am Hof** nennen weiter den Weg.
+- **Haushalte und Bedienoptionen.** Sie sind auch aus der Hauskarte und dem Spielmenü erreichbar und nennen darum den Schritt mit Ort: „Prüfe unter „Haushalte“ die passende Ware“ und „Passe in den Bedienoptionen Darstellung, Fenster und Tasten an“.
+- **Kern.** `OK WEGWEISER` (`--centre`) prüft fünfzehn Themen mit Weg und den Weg zur Seite „Boden“.
+- **Client.** `OK HILFEZIELE` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe in alle fünfzehn Fenster und prüft dort die Kurzhilfe.
+- **Gegenprobe.** Zählt das Wasserbuch nicht als offenes Fenster, scheitert die Probe an „Hinweis nennt im offenen Fenster den Weg dorthin · soil · Öffne „Boden““.
+- **Übrige Prüfzeilen.** Der Lauf hat 1384 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Kurzhilfe im offenen Fenster ohne Weg dorthin
+
+[Spielcode a29587d82ae0](https://github.com/themakina/Bloom-Prosper/commit/a29587d82ae0c07cd1fbff97b38d63abb7e5f9b4118cf780b24f5a74f6fe5182) · [Prüfstand 8f0a64d0fc31](https://github.com/themakina/Bloom-Prosper/commit/8f0a64d0fc31b24a0282eb8d46df38a21412e9791a093857666dfdfae6525589) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Kurzhilfe-Fenster-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Kurzhilfe-Fenster-Linux.txt 'Kurzhilfe: Im offenen Fenster nennen Hinweisband und Kurzhilfe den ersten Schritt dort statt des Wegs dorthin, unter Möglichkeiten am Hof bleibt der Weg (BP-136.01); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Paket 17 der Bedienung setzt auf [Bedienung Pakete 13 bis 16 auf dem Stand nach Sammlung 21](#bedienung-pakete-13-bis-16-auf-dem-stand-nach-sammlung-21) auf.
+
+- **Kurzhilfe im offenen Fenster (BP-136.01).** Bisher stand in der offenen Hofchronik unter dem Fenster und im Hinweisband „Öffne das Hofbuch und wähle „Hofchronik““, ebenso der Weg in Hofchronik, Betrieb, Beete, Vegetation, Grafik, Nachtvorschau, Spielstände, Gelände und Morgenrunde, sobald das Fenster offen war. Jetzt steht dieser Weg in [Wegweiser.psv](../../native/TalCore/Wegweiser.psv) als erster Satz in eckigen Klammern. `HereStep` in [GuideSheet.cs](../../native/Tal/GuideSheet.cs) nennt im offenen Fenster den Schritt danach. Unter **Möglichkeiten am Hof** und ohne Fenster bleibt der Weg. Die Warenausgabe nennt „Prüfe in der Warenausgabe Ladegewicht und Volumen“, weil auch der Handel zu ihr führt.
+- **Kern.** `OK WEGWEISER` (`--centre`) prüft, dass Weg und Schritte die ganze Anleitung ergeben, keine Klammer im Text steht und neun Themen einen Weg haben.
+- **Client.** `OK HILFEZIELE` (`--tal-check --tal-hilfeziele`) springt aus der Hilfe in jedes Fenster eines Themas mit Weg und prüft die Kurzhilfe, auf zwei Höfen. Unter **Möglichkeiten am Hof** nennt die Kurzhilfe zur Hofchronik den Weg ins Hofbuch.
+- **Gegenproben.** Mit dem ganzen ersten Satz scheitert die Probe an „Hinweis nennt im offenen Fenster den Weg dorthin · garden · Öffne Beete“. Ohne die Ausnahme für **Möglichkeiten am Hof** scheitert sie an „Möglichkeiten am Hof nennen den Weg zur Hofchronik“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1384 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Bedienung Pakete 13 bis 16 auf dem Stand nach Sammlung 21
+
+[Spielcode 07dc45177449](https://github.com/themakina/Bloom-Prosper/commit/07dc4517744985750adc290f9bf1e6d48a06b2ed91d0e7e3d3b019aa03af8751) · [Prüfstand fdd130f8cd86](https://github.com/themakina/Bloom-Prosper/commit/fdd130f8cd867fee07b00bd470b9c583989c9bd3ebeb972e0908556d6e0a1178) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Pakete13bis16-S21-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Pakete13bis16-S21-Linux.txt 'Bedienung Pakete 13 bis 16 auf main nach Sammlung 21: Gamepad X im Werkzeug, Lernweg nach Stopp, Sprung aus der Hilfe ins offene Ziel, Hilfe und Hinweise mit den belegten Tasten (BP-100.08, BP-136.09, BP-136.03, BP-105.07); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Die Pakete 13 bis 16 der Bedienung liefen zuerst einzeln nacheinander auf Paket 12: [Gamepad nimmt im Werkzeug zurück](#gamepad-nimmt-im-werkzeug-zurück), [Lernweg nach „Stopp“ zurück zu den Beeten](#lernweg-nach-stopp-zurück-zu-den-beeten), [Sprung aus der Hilfe ins offene Fenster](#sprung-aus-der-hilfe-ins-offene-fenster), [Hilfe nennt die belegten Tasten](#hilfe-nennt-die-belegten-tasten). Die Einzelläufe stehen im Prüfstand parallel. Dieser Lauf prüft alle vier gemeinsam auf dem Stand nach [Sammellandung 21 mit Heu aus der Mahd, Bienenfutter, Steuern und F1 in der Ego-Ansicht](#sammellandung-21-mit-heu-aus-der-mahd-bienenfutter-steuern-und-f1-in-der-ego-ansicht).
+
+- **Zusammenführung.** Einziger Konflikt im Spielcode: Das Fenster **Grundstücke** endet in main nach seinem Inhalt (BP-105.05), Paket 16 nennt in seinem Kopf die belegte Taste (BP-105.07). Beides bleibt.
+- **Belege.** Die Arten `Egopad`, `Einstiegkern`, `Einstiegspiel`, `Hilfezielspiel` und `Tastenspiel` stehen auf diesem Lauf.
+- **Übrige Prüfzeilen.** Der Lauf hat 1384 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Hilfe nennt die belegten Tasten
+
+[Spielcode c8b99b099caf](https://github.com/themakina/Bloom-Prosper/commit/c8b99b099caf1a07a442e72ae1165dc757fb988e76f920c3cbeb2ec82b0f097a) · [Prüfstand 474f43d200e8](https://github.com/themakina/Bloom-Prosper/commit/474f43d200e806e7029d6220c7a6f9ef90eb738d487e0fa1892640202f227a30) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Tasten-Hilfe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Tasten-Hilfe-Linux.txt 'Tasten: Anleitungen, Möglichkeiten, Spielhilfe, Meldung der Ego-Ansicht und Tastenhinweise nennen die unter F4 belegten Tasten mit den Zeichen der Übersicht (BP-105.07); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0.
+
+- **Belegte Tasten in der Hilfe (BP-105.07).** Bisher nannten die Anleitung der Ego-Ansicht, der Eintrag unter **Möglichkeiten am Hof**, die **Spielhilfe** und die Meldung beim Wechsel ohne Mausblick immer W, A, S, D, Q, E, ↑, ↓, Y, F, Tab, H und X, auch wenn Gehen, Ego-Ansicht oder Personal unter F4 auf anderen Tasten lagen. Jetzt stehen in [Wegweiser.psv](../../native/TalCore/Wegweiser.psv) Platzhalter wie `{up}`, `Explanation.Keyed` setzt die belegte Taste ein. Pfeile, Bildtasten, Pos1, Ende und Nummernblock heißen in allen Hinweisen wie in der Übersicht, etwa „Zoom Bild↑ / Bild↓“ im Kamerafenster und im Kostenhinweis der Kamera, wo vorher „Pageup“ stand. Das Kamerafenster der Ego-Ansicht nennt die belegten Tasten zum Gehen.
+- **Kern.** `OK WEGWEISER` (`--centre`) prüft, dass kein Platzhalter stehen bleibt, ohne Spieloberfläche die Standardtasten gelten und eine gemeldete Taste in Anleitung und Möglichkeiten erscheint.
+- **Client.** `OK TASTENBELEGUNG` (`--tal-check --tal-titel`) vergleicht die Standardtasten des Wegweisers mit der Tastenübersicht, legt im Spiel „Kamera vor“ auf O und die Ego-Ansicht auf P und prüft Anleitung, Möglichkeiten, Spielhilfe und die Meldung beim Wechsel. Die Probe wechselt mit P in die Ego-Ansicht und zurück. Mit dem alten Bedienprofil stehen wieder W, A, S und D da.
+- **Gegenprobe.** Ohne `Explanation.Keys` im Client scheitert die Probe an „Hilfe nennt die belegten Tasten“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1377 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Sprung aus der Hilfe ins offene Fenster
+
+[Spielcode 9e2c935f0afc](https://github.com/themakina/Bloom-Prosper/commit/9e2c935f0afc37b49d210fa7c4a079937c0981c6ef68cac55e964c7edb5f8803) · [Prüfstand 24a6cea4b233](https://github.com/themakina/Bloom-Prosper/commit/24a6cea4b233f295e1d72e6c371aac3582dd689121355f2198a04819fe501f65) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Hilfe-Ruecksprung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Hilfe-Ruecksprung-Linux.txt 'Hilfe: Der Sprung aus einer Anleitung ins schon offene Fenster oder Werkzeug schließt nur die Hilfe, F1, Querverweis, Voriges Thema und Esc lassen 42 Fenster unverändert (BP-136.03); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0.
+
+- **Sprung ins offene Ziel (BP-136.03).** Bisher öffnete der Knopf einer Anleitung sein Ziel immer neu, auch wenn es schon offen war. Das Pflanzenbuch sprang zur Erbse, der Hofatlas zum ersten Gerät, die Grundstücke drehten die Kamera nach Norden, das Beetwerkzeug verlor die Malart, die Bauplanung die Drehung, das Zonenfenster die gewählte Zone und der Saatplan die Beetzahl. Jetzt fragt `Launch` in [Journey.cs](../../native/Tal/Journey.cs) zuerst, ob Fenster oder Werkzeug schon offen sind, und schließt dann nur die Hilfe.
+- **Client.** `OK HILFEZIELE` (`--tal-check --tal-hilfeziele`) vergleicht alle einfachen Felder von `Main`, `Hud` und `WorldView` vor und nach der Hilfe. In 42 Fenstern mit gedrehter und gezoomter Kamera, im Hofatlas und in der Suche zusätzlich mit Suchbegriff und Gruppe, öffnet die Probe F1, liest einen Querverweis, geht mit **Voriges Thema** zurück und schließt mit Esc. Fenster, Felder und Spielstand bleiben gleich. Danach springt sie aus der Hilfe in sieben schon offene Ziele: Pflanzenbuch, Hofatlas, Grundstücke, Beetwerkzeug mit Kontur, Schuppenentwurf mit Drehung, Zonen mit der zweiten Zone und Saatplan für zwei Beete.
+- **Gegenprobe.** Ohne die Abfragen in `Launch` meldet die Probe alle sieben Rücksprünge: Pflanzenbuch FL-001 → FL-047, Hofatlas `dienst.liefer` → `motor.a24`, Grundstücke Kameradrehung 0,37 → 0, Beetwerkzeug Kontur → Malen, Bauplanung Drehung 1 → 0, Zonen zweite → erste Zone, Saatplan 2 → 1 Beet.
+- **Übrige Prüfzeilen.** Der Lauf hat 1377 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Lernweg nach „Stopp“ zurück zu den Beeten
+
+[Spielcode fb66c768ec1e](https://github.com/themakina/Bloom-Prosper/commit/fb66c768ec1e316ff8154211b3fc7c5ff5fabd57ff7afc7b7be74efe3b05828b) · [Prüfstand 59f157137853](https://github.com/themakina/Bloom-Prosper/commit/59f157137853f16e5d5d859daf88ae6bc3bf78b47c511c765cff34bed2b3aa2b) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Lernweg-Stopp-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Lernweg-Stopp-Linux.txt 'Lernweg: Nach „Stopp“ für bestellte Beete geht „Dein Hof wächst“ zurück zum Beetschritt, übersprungene Schritte bleiben übersprungen (BP-136.09); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0.
+
+- **Lernweg nach „Stopp“ (BP-136.09).** Bisher ging ein Lernweg nie zurück. Wer die bestellten Beete mit „Stopp“ abbrach, sah im Band weiter „Säe auf jedem freien Beet aus und gieße die Saat.“, während Zeile und Zeiger schon wieder zu **Beete** führten. Jetzt prüft `Valley.CheckLesson` vor dem Weitergehen die erledigten Beetschritte. Gilt ihr Zustand nicht mehr, steht der Lernweg wieder bei „Lege mit „Beete“ weitere Beete an, bis es drei sind.“. Dasselbe gilt für das erste Beet in **Dein erster Verkauf** und **Vom Beet zur Ernte**. Ein übersprungener Schritt kommt nicht zurück, ein abgeschlossener Lernweg bleibt abgeschlossen, gebucht wird nichts.
+- **Kern.** `OK HOFAUFBAU` (`--start`) bestellt nach dem ersten Verkauf die fehlenden Beete, bricht sie mit „Stopp“ ab und prüft Lernweg, Zeile und Kasse, nach Speichern und Laden ebenso. Neu bestellte Beete führen wieder zur Aussaat. Ein übersprungener Beetschritt bleibt übersprungen.
+- **Client.** `OK HOFAUFBAU 3D` (`--tal-check --tal-einstieg`) klickt einmal während der Beetarbeit auf „Stopp“. Danach nennt das Band den Beetschritt, der Zeiger führt nicht zu **Saatgut**, und die Probe legt die Beete erneut über die markierten Ziele an.
+- **Gegenproben.** Ohne `Recall` am Beetschritt scheitert die Kernprobe an „Abgebrochene Beete führen den Lernweg zurück“ und die Clientprobe an „Nach „Stopp“ nennt der Lernweg wieder die Beete“. Holt der Lernweg auch übersprungene Schritte zurück, lehnt die Prüfung des Lernstands den Spielstand ab.
+- **Übrige Prüfzeilen.** Der Lauf hat 1377 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Gamepad nimmt im Werkzeug zurück
+
+[Spielcode 25ad69a416ab](https://github.com/themakina/Bloom-Prosper/commit/25ad69a416abb562de38e1eed14e48894195b02abb036b11e0cb56c359a459c7) · [Prüfstand 9bfca349fd61](https://github.com/themakina/Bloom-Prosper/commit/9bfca349fd61f04b1cfb8a7a5a56739f3de39e0ab38570bb576bb43fe1e2f397) · [Vollständiger Prüflauf unter Linux](Tests31/Bedienung-Gamepad-Zurueck-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Bedienung-Gamepad-Zurueck-Linux.txt 'Gamepad: X nimmt im Werkzeug wie Strg + Z den letzten Strich zurück, Hinweis im Beetwerkzeug nennt X (BP-100.08); Windows und persönliche Abnahme offen'
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0.
+
+- **X im Werkzeug (BP-100.08).** Bisher blieb X neben dem Fenster eines Werkzeugs ohne Wirkung, ein falscher Strich ließ sich mit dem Gamepad nur über die Schaltfläche „Rückgängig“ im Fenster oder mit B für den ganzen Entwurf zurücknehmen. Jetzt wirkt X wie Strg + Z. Es nimmt den letzten Strich oder Punkt zurück, ohne weiteren Schritt verwirft es den Entwurf, bei Wegen und Zäunen ohne Entwurf nimmt es die letzte unveränderte Strecke zurück. Ohne Fenster öffnet X weiter die Handgriffe, neben Fenstern ohne Werkzeug bleibt es ohne Wirkung. Der Hinweis im Beetwerkzeug nennt X, die Gamepadseite der Tastenübersicht ebenso.
+- **Client.** `OK EGOPAD` (`--tal-check --tal-egopad`) malt einen dritten Strich, X nimmt ihn zurück, Fläche und Rücknahmeschritte stehen wieder wie nach dem zweiten Strich. Das Beetfenster mit dem längeren Hinweis bleibt ohne Befund der Bedienregeln.
+- **Gegenproben.** Ohne die neue Zeile in `PadKey` bleibt die Fläche stehen. Ohne Strg wählt X über die Taste Z die Zonen, das Beetfenster schließt sich. Mit einem überlangen Hinweis meldet die Probe „Text in Fläche“ an „Beete anlegen“ und „Lösen“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1377 OK-Zeilen. Die übrigen Proben bleiben grün.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Erinnerungen der Menschen im Tal
 
 [Spielcode 9fbf82fd9c66](https://github.com/themakina/Bloom-Prosper/commit/9fbf82fd9c668fc5e1351e03c8fbac1d5f0ae613d5c6b674b9a44a621db7444d) · [Prüfstand 33025599ac1c](https://github.com/themakina/Bloom-Prosper/commit/33025599ac1c4237ea0184a9b69a8f1de1d681f9068c9a377fb46d31268cb590) · [Vollständiger Prüflauf unter Linux](Tests31/Gedaechtnis-Linux.txt)

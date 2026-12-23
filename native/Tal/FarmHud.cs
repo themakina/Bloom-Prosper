@@ -60,7 +60,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             tip:StylePrefs.CompactNav?"Navigation mit Beschriftungen einblenden.":"Nur die Symbole der Navigation anzeigen.");  // ↳ Übergibt StylePrefs.CompactNav?"Navigation mit…
         Sign("leaf",63,60,50,Mint);  // ↳ Ruft Sign auf
         var key=App.Shortcut("farm");  // ↳ Initialisiert key mit App.Shortcut("farm")
-        if(key!=farmKey||farmId==""){farmKey=key;farmId="Betrieb   "+key;}  // ↳ Führt den Zweig aus, wenn key!=farmKey||farmId==""
+        if(key!=farmKey||farmId==""){farmKey=key;farmId="Betrieb   "+KeyName(key);}  // ↳ Neue Beschriftung nur bei geänderter Taste, mit dem Zeichen der Tastenübersicht (BP-105.07).
         openFarm??=()=>App.Open("farm");  // ↳ Setzt openFarm nur dann auf ()=>App.Open("farm"), wenn der Wert fehlt
         Face(FaceRole.Flat,new(101,28,234,64),farmId,openFarm);  // ↳ Ruft Face auf
         int owned=0;  // ↳ Initialisiert owned mit 0
@@ -133,9 +133,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             x+=104;  // ↳ Ergänzt x um 104
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Dock
-    static string KeyName(Key key)=>key switch{  // ↳ KeyName liefert den passenden Fall für key
+    internal string Bound(string id)=>KeyName(App.Shortcut(id));  // ↳ Name der belegten Taste für Hinweise, wie in der Tastenübersicht (BP-105.07).
+    internal static string KeyName(Key key)=>key switch{  // ↳ Zeichen der Taste. Die Anleitungen nutzen es über Explanation.Keys (BP-105.07).
         Key.Pageup=>"Bild↑",Key.Pagedown=>"Bild↓",Key.Up=>"↑",Key.Down=>"↓",Key.Left=>"←",Key.Right=>"→",  // ↳ Für Key.Pageup gilt "Bild↑"
-        Key.KpAdd=>"Num +",Key.KpSubtract=>"Num −",_=>key.ToString()  // ↳ Für Key.KpAdd gilt "Num +"
+        Key.Home=>"Pos1",Key.End=>"Ende",Key.KpAdd=>"Num +",Key.KpSubtract=>"Num −",_=>key.ToString()  // ↳ Pos1, Ende und Nummernblock mit deutschem Namen, Buchstaben und F4 wie bisher (BP-105.07).
     };  // ↳ Ende von KeyName
     void HelpCorner(){  // ↳ Definiert die Aktion HelpCorner
         Card(22,DockTop+3,169,DockHeight-6,Pine,Botanical.Sheet);  // ↳ Ruft Card auf
@@ -153,20 +154,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von HelpCorner
     // Hinweise mit laufenden Werten entstehen erst, wenn sie gezeigt werden.
     string? HudTip(string id){  // ↳ Definiert HudTip mit Rückgabetyp string?
-        if(id==farmId)return "Hof verwalten, Fläche erweitern und Personal einteilen.   "+App.Shortcut("farm");  // ↳ Liefert "Hof verwalten, Fläche erweitern und…, falls id==farmId
+        if(id==farmId)return "Hof verwalten, Fläche erweitern und Personal einteilen.   "+Bound("farm");  // ↳ Hinweis zur Schaltfläche „Betrieb“ mit der belegten Taste (BP-105.07).
         if(StylePrefs.CompactNav)switch(id){  // ↳ Führt den Zweig aus, wenn StylePrefs.CompactNav
-            case "Hof  H":return "Hof   "+App.Shortcut("home")+"   ·   Kamera zum Hof zurückholen.";  // ↳ Behandelt den Wert "Hof H"
+            case "Hof  H":return "Hof   "+Bound("home")+"   ·   Kamera zum Hof zurückholen.";  // ↳ Hinweis der schmalen Navigation mit der belegten Taste (BP-105.07).
             case "Karte":return "Karte   ·   Übersicht, Kartenebenen und Kameraführung.";  // ↳ Behandelt den Wert "Karte"
-            case "Markthalle":return "Markt   Umschalt + "+App.Shortcut("shop")+"   ·   Zu Fuß zum Fachmarkt. Korb und Wagen kosten vor Ort nichts.";  // ↳ Behandelt den Wert "Markthalle"
-            case "Schnell supply":return "Lager   "+App.Shortcut("supply")+"   ·   Freie und reservierte Ware samt Haltbarkeit.";  // ↳ Behandelt den Wert "Schnell supply"
-            case "Schnell jobs":return "Arbeit   "+App.Shortcut("jobs")+"   ·   Arbeiten verfolgen und Gartenroute planen.";  // ↳ Behandelt den Wert "Schnell jobs"
+            case "Markthalle":return "Markt   Umschalt + "+Bound("shop")+"   ·   Zu Fuß zum Fachmarkt. Korb und Wagen kosten vor Ort nichts.";  // ↳ Hinweis zum Markt mit der belegten Taste (BP-105.07).
+            case "Schnell supply":return "Lager   "+Bound("supply")+"   ·   Freie und reservierte Ware samt Haltbarkeit.";  // ↳ Hinweis zum Lager mit der belegten Taste (BP-105.07).
+            case "Schnell jobs":return "Arbeit   "+Bound("jobs")+"   ·   Arbeiten verfolgen und Gartenroute planen.";  // ↳ Hinweis zum Arbeitsplan mit der belegten Taste (BP-105.07).
             case "Mehr":return "Mehr   ·   Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.";  // ↳ Behandelt den Wert "Mehr"
         }  // ↳ Ende von Fallunterscheidung für id
         return id switch{  // ↳ Liefert den passenden Fall für id
-            "Wetter"=>$"{Valley.Content.Weather[F.Weather]}   ·   Wiese {S.Water.OpenGround} % Feuchte. Regenstation und Bewässerung prüfen.   {App.Shortcut("station")}",  // ↳ Für "Wetter" gilt $"{Valley.Content.Weather[F.Weather]} ·…
+            "Wetter"=>$"{Valley.Content.Weather[F.Weather]}   ·   Wiese {S.Water.OpenGround} % Feuchte. Regenstation und Bewässerung prüfen.   {Bound("station")}",  // ↳ Wetter, Wiesenfeuchte und die belegte Taste der Regenstation (BP-105.07).
             "Auswahl"=>"Hofobjekte anklicken und prüfen. Rechtsklick öffnet die Aktionen am Objekt.",  // ↳ Für "Auswahl" gilt "Hofobjekte anklicken und prüfen.…
             "Jäten"=>"Verunkrautete Beete markieren. Unkraut bremst das Wachstum.",  // ↳ Für "Jäten" gilt "Verunkrautete Beete markieren. Unkraut…
-            "Land"=>"Grundstücke ansehen und den Hof erweitern.   "+App.Shortcut("land"),  // ↳ Für "Land" gilt "Grundstücke ansehen und den Hof erweitern…
+            "Land"=>"Grundstücke ansehen und den Hof erweitern.   "+Bound("land"),  // ↳ Hinweis zu den Grundstücken mit der belegten Taste (BP-105.07).
             _=>null  // ↳ Für _ gilt null
         };  // ↳ Ende von HudTip
     }  // ↳ Ende von HudTip

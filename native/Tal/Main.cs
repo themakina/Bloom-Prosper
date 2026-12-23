@@ -127,6 +127,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     static Main()=>Measures.UseGerman();  // ↳ Ein englisch eingestelltes Windows zeigt sonst „9.8 h“ neben „1,07 m/s“.
     public override void _Ready(){  // ↳ Definiert die Aktion _Ready
         var args=OS.GetCmdlineUserArgs();  // ↳ Initialisiert args mit OS.GetCmdlineUserArgs()
+        Explanation.Keys=id=>Hud.KeyName(Shortcut(id));  // ↳ Anleitungen und Möglichkeiten nennen die unter F4 belegten Tasten (BP-105.07).
         profiling=args.Contains("--tal-bench");  // ↳ Setzt profiling auf args.Contains("--tal-bench")
         Testing=profiling||Filming||args.Contains("--tal-check")||args.Contains("--tal-view");  // ↳ Setzt Testing auf profiling||Filming||args.Contains…
         QaDir=Testing?System.Environment.GetEnvironmentVariable("BLOOM_TAL_QA")??"":"";  // ↳ Setzt QaDir auf je nach Testing entweder System.Environmen… oder ""
@@ -675,7 +676,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(EgoPadButton(e))return;  // ↳ A und X des Gamepads wirken am Fadenkreuz, in der Hofansicht A erst nach Sticks oder Triggern (BP-100.08).
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
-            using var command=new InputEventKey{Pressed=true,Keycode=key};  // ↳ Initialisiert command mit ein neues Objekt vom Typ InputEventKey
+            using var command=new InputEventKey{Pressed=true,Keycode=key,CtrlPressed=pad.ButtonIndex==JoyButton.X};  // ↳ Tastendruck wie auf der Tastatur. Nur X kommt mit Strg, als Strg + Z im Werkzeug.
             if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);  // ↳ Ruft HandleKey mit command auf, falls !Ui.InspectEvent(command)&&!Ui…
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport().SetInputAsHandled auf
         }  // ↳ Ende von Bedingung !Photo&&e is InputEventJoypadBut…

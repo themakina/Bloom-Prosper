@@ -550,7 +550,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         const int rows=4;var zones=V.S.Zones;  // ↳ Vier ausreichend hohe Reihen mit je sieben Wahlmöglichkeiten.
         zoneRankPage=Math.Clamp(zoneRankPage,0,Math.Max(0,(zones.Count-1)/rows));  // ↳ Nach einem Abbau auf der letzten gültigen Seite bleiben.
         T("BEETGRUPPE",546,210,150,14,Fade);T("STUFE FÜR ALLE FREIEN ARBEITEN DER ZONE",706,210,720,14,Fade);  // ↳ Vorrang einer Aufgabe verändert keine bereits vergebene Arbeit.
-        if(zones.Count==0)Hint($"Öffne mit {App.Shortcut("zones")} die Zonenauswahl. Markiere deine Beete und wähle Zone speichern.",546,260,850,Ink,18,24);  // ↳ Ohne Gruppen den Weg zur ersten Auswahl nennen.
+        if(zones.Count==0)Hint($"Öffne mit {Bound("zones")} die Zonenauswahl. Markiere deine Beete und wähle Zone speichern.",546,260,850,Ink,18,24);  // ↳ Ohne Gruppen den Weg zur ersten Auswahl nennen, mit der belegten Taste (BP-105.07).
         for(int i=0;i<rows&&zoneRankPage*rows+i<zones.Count;i++){  // ↳ Nur die gewählte Seite zeichnen.
             int n=zoneRankPage*rows+i+1,y=228+62*i;var zone=zones[n-1];  // ↳ Die Nummer bleibt mit dem Zonenfenster identisch.
             Box(530,y,915,54,i%2==0?StaffRow:StaffRowAlt,11);T($"Zone {n}",546,y+17,150,16,Ink);  // ↳ Den sichtbaren Namen von der gespeicherten Kennung trennen.
