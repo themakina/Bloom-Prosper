@@ -8,7 +8,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
     // aus dreißig Gegenden samt Geschichten, Läden, Leuten und Bedarf, die Stadt als Gerücht im Nebel, ein Dorf, das sich aus
     // der Ferne nur als Dächer zeigt, ein echter Gang dorthin mit der Meldung des entdeckten Orts, die Auswahl rechts mit
     // „Ins Dorf“, die Dorfansicht mit Läden und Leuten am Zeiger, Plus, Minus und Mengenzahl samt Sperrgründen aus dem Kern,
-    // Blättern bei mehr als sechs Waren, ein echter Handelsgang über „Losgehen“ mit Speichern unterwegs, genau dem gezeigten
+    // Blättern bei mehr als fünf Waren, ein echter Handelsgang über „Losgehen“ mit Speichern unterwegs, genau dem gezeigten
     // Erlös, Sperre bis zum nächsten Tag, die Hofsuche als Einstieg und die Regeln für Bedienelemente in jeder Ansicht. Hof 263.
     IEnumerable<int> TownMapChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Nachbardörfer";  // ↳ Benennt Fehlermeldungen dieser Probe.
@@ -57,15 +57,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
         // 3 · Das nächste Dorf, das Eier und Gemüse kauft. Der Weg davor gilt als heute erkundet, das Dorf selbst noch nicht.
         var town=Townships.All(263).Values.Where(t=>!t.Town&&t.Groups.Contains("eier")&&t.Groups.Contains("gemuese")).OrderBy(t=>t.At.Ring).ThenBy(t=>t.At.X).ThenBy(t=>t.At.Z).First();  // ↳ Wie in der Kernprobe.
         var spot=town.At;  // ↳ Gebiet des Dorfs.
-        if(!V.Reachable(spot)){  // ↳ Weg durch den Nebel wie in der Probe der Fundstellen.
-            var book=V.S.Survey??=new(){Since=V.F.Day,Term=V.F.Calendar/Math.Max(1,V.F.Options.Length)};  // ↳ Buch wie nach dem ersten Gang.
-            var from=new Dictionary<Tract,Tract>();var queue=new Queue<Tract>();  // ↳ Breitensuche vom Bekannten.
-            for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++){var t=new Tract(x,z);if(V.Explored(t)){queue.Enqueue(t);from[t]=t;}}  // ↳ Hof, Dorf, Orte und Erkundetes.
-            while(queue.Count>0&&!from.ContainsKey(spot)){var c=queue.Dequeue();for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){var n=new Tract(c.X+dx,c.Z+dz);  // ↳ Nachbarn.
-                if(!from.ContainsKey(n)&&V.LevelOf(n) is not(TractLevel.Farm or TractLevel.Village or TractLevel.Outskirts)){from[n]=c;queue.Enqueue(n);}}}  // ↳ Nur Gebiete der Landkarte.
-            for(var t=from[spot];!V.Explored(t);t=from[t]){book.Explored[t.Id]=V.F.Day;book.Visited[t.Id]=V.F.Day;book.Trips++;}  // ↳ Heute erkundet.
-            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Gültiger Spielstand.
-        }  // ↳ Ende des Wegs
+        if(!V.Reachable(spot)){ChartPath(spot,false);LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;}  // ↳ Weg durch den Nebel wie in der Probe der Fundstellen, dann gültiger Spielstand.
         Ui.OpenLandMap(spot);yield return 0;yield return 0;  // ↳ Das Gebiet vor dem Gang.
         Must(V.LevelOf(spot)==TractLevel.Seen&&Ui.TownHover(V.TractInfo(spot)) is {} roofs&&roofs.Contains("mit Dächern",StringComparison.Ordinal)&&  // ↳ Nur Dächer in der Ferne.
             !Ui.HasAction("Ins Dorf")&&Ui.HasAction("Gebiet erkunden")&&!Ui.Locked("Gebiet erkunden"),$"{town.Name} vor dem Gang nur aus der Ferne");  // ↳ Erst erkunden.
@@ -88,14 +80,15 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
         // 5 · Dorfansicht: Läden und Leute am Zeiger, Waren aus dem Haus, „Losgehen“ ohne Auswahl gesperrt, zweite Seite.
         Hit("Ins Dorf");yield return 0;yield return 0;  // ↳ Rechte Seite wechselt.
         var wares=V.TownWares(town).ToList();var first=wares.Take(Hud.TownRows).ToArray();var rest=wares.Skip(Hud.TownRows).ToArray();  // ↳ Waren aus dem Haus, die das Dorf kauft, nach Seiten.
+        var second=rest.Take(Hud.TownRows).ToArray();int pages=(wares.Count+Hud.TownRows-1)/Hud.TownRows;  // ↳ Zweite Seite und Zahl der Seiten.
         bool Row(TownWare w)=>Ui.Shows($"Dorf mehr {w.K} {w.Q}");  // ↳ Zeile mit Plus auf der gezeigten Seite.
         Must(Ui.landTown&&Ui.townAt==spot&&rest.Length>0&&first.All(Row)&&!rest.Any(Row)&&!Ui.HasAction("Landkarte näher")&&  // ↳ Waren statt Steuerung, erste Seite.
             Ui.Locked("Ins Dorf losgehen")&&Ui.TipFor("Ins Dorf losgehen")=="Wähle mindestens eine Ware.",$"Dorfansicht · {wares.Count} Waren · {Ui.TipFor("Ins Dorf losgehen")}");  // ↳ Ohne Auswahl gesperrt.
         for(int i=0;i<town.Shops.Length;i++)Must(Ui.TipFor("Laden "+town.Shops[i].Name)==Hud.TownShopTip(town.Shops[i],town.People[i]),"Laden am Zeiger · "+town.Shops[i].Name);  // ↳ Wer ihn führt und was er sucht.
         foreach(var p in town.People.Skip(town.Shops.Length))Must(Ui.TipFor("Person "+p.Name).Contains(p.Line,StringComparison.Ordinal),"Person am Zeiger · "+p.Name);  // ↳ Was die Leute sagen.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Ansicht ohne Auswahl.
-        Must(Ui.HasAction("Dorf Waren weiter")&&Ui.Locked("Dorf Waren zurück"),"Blättern bei mehr als sechs Waren");Hit("Dorf Waren weiter");yield return 0;yield return 0;  // ↳ Zweite Seite.
-        Must(Ui.townPage==1&&rest.All(Row)&&!first.Any(Row),"Zweite Seite mit den übrigen Waren");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Nur die übrigen.
+        Must(Ui.HasAction("Dorf Waren weiter")&&Ui.Locked("Dorf Waren zurück"),"Blättern bei mehr als fünf Waren");Hit("Dorf Waren weiter");yield return 0;yield return 0;  // ↳ Zweite Seite.
+        Must(Ui.townPage==1&&second.All(Row)&&!first.Any(Row),"Zweite Seite mit den nächsten Waren");regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Nur die nächsten.
         IEnumerable<int> PageOf(string k,int q){int want=wares.FindIndex(w=>w.K==k&&w.Q==q)/Hud.TownRows;  // ↳ Blättert über die Schaltflächen zur Seite einer Ware.
             while(Ui.townPage<want){Hit("Dorf Waren weiter");yield return 0;yield return 0;}while(Ui.townPage>want){Hit("Dorf Waren zurück");yield return 0;yield return 0;}}  // ↳ Vor oder zurück.
 
@@ -134,7 +127,83 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Nachbardörfe
 
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK NACHBARDÖRFER IM SPIEL · Texte von {towns} Orten aus 30 Gegenden mit {chips} Kärtchen passen · Kleinstadt {city.Name} als Gerücht im Nebel · {town.Name} erst Dächer in der Ferne, "+  // ↳ Meldet das Ergebnis.
-            $"nach dem Gang entdeckt · Dorfansicht mit Läden und Leuten am Zeiger, {wares.Count} Waren auf zwei Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl · "+  // ↳ Auswahl.
+            $"nach dem Gang entdeckt · Dorfansicht mit Läden und Leuten am Zeiger, {wares.Count} Waren auf {pages} Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl · "+  // ↳ Auswahl.
             $"Gang über „Losgehen“ mit Speichern unterwegs für genau {Euro.Show(quote.Total)} statt {Euro.Show(quote.Home)} am Talmarkt, danach bis morgen gesperrt · Hofsuche führt hin · {regions} Bedienflächen ohne Überlagerung");  // ↳ Handel und Flächen.
     }  // ↳ Ende von TownMapChecks
+    // Erkundet heute den kürzesten Weg durch die Landkarte bis vor ein Gebiet, auf Wunsch auch das Gebiet selbst. Das Buch
+    // sieht danach aus wie nach echten Gängen, gespeichert wird erst beim nächsten Laden.
+    void ChartPath(Tract spot,bool itself){  // ↳ Breitensuche vom Bekannten.
+        var book=V.S.Survey??=new(){Since=V.F.Day,Term=V.F.Calendar/Math.Max(1,V.F.Options.Length)};  // ↳ Buch wie nach dem ersten Gang.
+        var from=new Dictionary<Tract,Tract>();var queue=new Queue<Tract>();  // ↳ Herkunft je Gebiet und Warteschlange.
+        for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++){var t=new Tract(x,z);if(V.Explored(t)){queue.Enqueue(t);from[t]=t;}}  // ↳ Hof, Dorf, Orte und Erkundetes.
+        while(queue.Count>0&&!from.ContainsKey(spot)){var c=queue.Dequeue();for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){var n=new Tract(c.X+dx,c.Z+dz);  // ↳ Nachbarn.
+            if(!from.ContainsKey(n)&&V.LevelOf(n) is not(TractLevel.Farm or TractLevel.Village or TractLevel.Outskirts)){from[n]=c;queue.Enqueue(n);}}}  // ↳ Nur Gebiete der Landkarte.
+        for(var t=itself?spot:from[spot];!V.Explored(t);t=from[t]){book.Explored[t.Id]=V.F.Day;book.Visited[t.Id]=V.F.Day;book.Trips++;}  // ↳ Heute erkundet.
+    }  // ↳ Ende von ChartPath
+
+    // Wunsch der Woche (BP-012.04). Geprüft werden die Breite aller Wunschtexte für jeden Ort aus dreißig Gegenden über ein
+    // Jahr, der Hinweis am Zeiger über dem Dorf und der Wunsch bei der Auswahl, der Streifen in der Dorfansicht mit Person und
+    // Anlass am Zeiger, eine Auswahl ein Stück unter und genau auf der gewünschten Menge, ein echter Gang über „Losgehen“ mit
+    // genau dem gezeigten Erlös samt Aufschlag, der Dank im Tagebuch, danach der erfüllte Wunsch ohne Hinweis auf der Karte und
+    // die Regeln für Bedienelemente in jeder Ansicht. Hof 263 am Montag der ersten Woche, in der ein nahes Dorf Eier, Gemüse
+    // oder Obst wünscht.
+    IEnumerable<int> TownWishChecks(){  // ↳ Liefert die Bildschritte der Probe.
+        phase="Dorfwünsche";  // ↳ Benennt Fehlermeldungen dieser Probe.
+        var wide=new List<string>();int texts=0;  // ↳ Zu breite Texte und Zahl der geprüften Wünsche.
+        void Fits(string text,int size,float width,string where,bool serif=false){if(Ui.SkyWidth(text,size,serif)>width)wide.Add($"{where} · {text} · {Ui.SkyWidth(text,size,serif):0} von {width:0} px");}  // ↳ Misst einen Text.
+        for(uint seed=1;seed<=30;seed++)foreach(var t in Townships.All(seed).Values){  // ↳ Jeder Ort bis zur Reichweite.
+            var none=Ui.WishText(t,null,false,false);Fits(none.Head,15,602,"Ohne Wunsch",true);Fits(none.Line,14,602,"Ohne Wunsch");  // ↳ Woche ohne Wunsch.
+            for(int week=0;week<52;week++){  // ↳ Ein Jahr.
+                if(TownWishes.For(seed,t,week) is not {} w)continue;texts++;  // ↳ Nur Wochen mit Wunsch.
+                foreach(var (done,fulfils) in new[]{(false,false),(false,true),(true,false)}){  // ↳ Offen, von der Auswahl erfüllt und schon erfüllt.
+                    var (head,line,said,_)=Ui.WishText(t,w,done,fulfils);Fits(head,15,602,"Wunsch",true);Fits(line,14,602,"Wunsch, zweite Zeile");  // ↳ Beide Zeilen des Streifens.
+                    if(Ui.Rows(said,490,15).Count>4)wide.Add($"Wunsch am Zeiger · mehr als 4 Zeilen · {said}");  // ↳ Text am Zeiger.
+                }  // ↳ Ende der Zustände
+                Fits($"Wunsch der Woche: {Hud.WishWhat(w)} bis Sonntag, je Stück 25 % mehr",14,602,"Wunsch beim Gebiet");  // ↳ Zeile in der Auswahl.
+            }  // ↳ Ende der Wochen
+        }  // ↳ Ende der Orte
+        Must(wide.Count==0,"Text passt nicht\n"+string.Join("\n",wide.Take(20)));  // ↳ Höchstens zwanzig Befunde auf einmal.
+
+        // Ein nahes Dorf mit Wunsch nach Eiern, Gemüse oder Obst in den nächsten acht Wochen, der Hof am Montag dieser Woche.
+        var near=Townships.All(263).Values.Where(t=>!t.Town&&t.At.Ring<=6).OrderBy(t=>t.At.Ring).ThenBy(t=>t.At.X).ThenBy(t=>t.At.Z).ToArray();  // ↳ Feste Reihenfolge.
+        var (town,wish)=Enumerable.Range(0,8).SelectMany(w=>near.Select(t=>(Town:t,Wish:TownWishes.For(263,t,w)))).First(x=>x.Wish is {Group:"eier" or "gemuese" or "obst"});  // ↳ Erster passender Wunsch.
+        string k=wish!.Group switch{"eier"=>"egg","obst"=>"apple",_=>"carrot"},first=wish.Person.Name.Split(' ')[0];var spot=town.At;  // ↳ Ware, Vorname und Gebiet.
+        var farm=Valley.Create(263);for(int i=0;i<60&&farm.F.Day<wish.First;i++)farm.Advance(1440/Valley.ClockRate);farm.S.Barrow=true;  // ↳ Bis zum Montag der Woche, mit Schubkarre.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Hof am Morgen.
+        Must(V.F.Day==wish.First,$"Montag der Woche erreicht · Tag {V.F.Day} statt {wish.First}");int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Bedienregeln vor dieser Probe.
+        ChartPath(spot,true);V.F.House[k][1]+=wish.Units+2;for(int i=0;i<wish.Units+2;i++)V.S.Lots.Add(new(V.F.Next++,k,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(k)-1));  // ↳ Dorf erkundet, Ware im Haus.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Gültiger Spielstand.
+
+        // Karte: Hinweis am Zeiger und Wunsch in der Auswahl des Gebiets.
+        Ui.OpenLandMap(spot);yield return 0;yield return 0;  // ↳ Das Dorf in der Mitte.
+        Must(V.TownKnown(town)&&V.OpenWish(town,V.F.Day)==wish&&Ui.TownHover(V.TractInfo(spot)) is {} hover&&hover.EndsWith("Wunsch der Woche",StringComparison.Ordinal)&&Ui.HasAction("Ins Dorf"),$"Wunsch auf der Karte bei {town.Name}");  // ↳ Hinweis über dem Gebiet.
+        int regions=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Auswahl mit Wunsch.
+
+        // Dorfansicht: Streifen mit Person und Anlass am Zeiger, ein Stück zu wenig ohne Aufschlag, die volle Menge mit.
+        Hit("Ins Dorf");yield return 0;yield return 0;  // ↳ Rechte Seite wechselt.
+        Must(Ui.landTown&&Ui.TipFor("Wunsch der Woche") is {} tip&&tip.StartsWith($"{wish.Person.Name}, {wish.Person.Job}: „{wish.Reason}“",StringComparison.Ordinal)&&tip.Contains(Hud.WishWhat(wish),StringComparison.Ordinal),  // ↳ Person, Anlass und Menge.
+            "Wunsch am Zeiger · "+Ui.TipFor("Wunsch der Woche"));  // ↳ Text im Fehlerfall.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Ansicht mit offenem Wunsch.
+        int page=V.TownWares(town).ToList().FindIndex(w=>w.K==k&&w.Q==1)/Hud.TownRows;for(int i=0;i<page;i++){Hit("Dorf Waren weiter");yield return 0;yield return 0;}  // ↳ Seite der Ware.
+        for(int i=0;i<wish.Units-1;i++){Hit($"Dorf mehr {k} 1");yield return 0;}yield return 0;  // ↳ Ein Stück unter dem Wunsch.
+        var below=V.PreviewTown(spot,[..Ui.townPick]);  // ↳ Angebot ohne Aufschlag.
+        Must(Ui.Picked(k,1)==wish.Units-1&&below.Ok&&below.Wished==0&&!Ui.TownWishText(town,below.Wished>0).Head.Contains("erfüllt",StringComparison.Ordinal),$"Ein Stück zu wenig · {below.Wished} · {below.Problem}");  // ↳ Noch kein Aufschlag.
+        Hit($"Dorf mehr {k} 1");yield return 0;yield return 0;var quote=V.PreviewTown(spot,[..Ui.townPick]);  // ↳ Genau die gewünschte Menge.
+        Must(Ui.Picked(k,1)==wish.Units&&quote.Ok&&quote.Wished==wish.Units&&quote.Total>below.Total*wish.Units/(wish.Units-1)&&Ui.TownWishText(town,true).Head.Contains("deine Auswahl erfüllt ihn",StringComparison.Ordinal),  // ↳ Aufschlag auf alle Stück.
+            $"Volle Menge mit Aufschlag · {quote.Wished} · {below.Total} gegen {quote.Total} · {quote.Problem}");  // ↳ Zahlen im Fehlerfall.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft die Ansicht mit erfüllter Auswahl.
+
+        // Gang über „Losgehen“: genau der gezeigte Erlös, Dank im Tagebuch, danach erfüllt und ohne Hinweis auf der Karte.
+        decimal money=V.F.Money;Hit("Ins Dorf losgehen");yield return 0;yield return 0;  // ↳ Startet den Gang.
+        Must(Panel==""&&V.TownRun!=null&&V.OpenWish(town,V.F.Day)==wish,"Aufbruch, Wunsch noch offen");Drain();yield return 0;yield return 0;  // ↳ Rückkehr und Heimweg.
+        string thanks=V.S.Journal.FirstOrDefault(e=>e.StartsWith($"Tag {V.F.Day}  ·  {town.Name}",StringComparison.Ordinal))??"";  // ↳ Meldung der Rückkehr.
+        Must(V.F.Money==money+quote.Total&&V.WishGranted(town,wish)&&V.OpenWish(town,V.F.Day)==null&&thanks.EndsWith($"Wunsch von {first} erfüllt",StringComparison.Ordinal),$"Wunsch erfüllt · {money}+{quote.Total} gegen {V.F.Money} · {thanks}");  // ↳ Geld und Dank.
+        Ui.OpenTown(spot);yield return 0;yield return 0;  // ↳ Dorfansicht danach.
+        Must(Ui.TownWishText(town,false) is {Granted:true} after&&after.Head.StartsWith("Wunsch der Woche erfüllt",StringComparison.Ordinal)&&Ui.TownHover(V.TractInfo(spot)) is {} plain&&!plain.Contains("Wunsch",StringComparison.Ordinal),"Danach erfüllt");  // ↳ Kein Hinweis mehr.
+        regions+=Ui.AuditPremium();Ui.AuditFaces();Open("");yield return 0;  // ↳ Prüft die Ansicht mit erfülltem Wunsch.
+
+        Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
+        GD.Print($"OK DORFWÜNSCHE IM SPIEL · Texte von {texts} Wünschen aus 30 Gegenden über ein Jahr passen · {first} in {town.Name} wünscht {Hud.WishWhat(wish)}: Hinweis auf der Karte, Person und Anlass am Zeiger, "+  // ↳ Meldet das Ergebnis.
+            $"{wish.Units-1} Stück ohne Aufschlag, {wish.Units} Stück für {Euro.Show(quote.Total)} · Gang über „Losgehen“ für genau diesen Erlös, Dank im Tagebuch, danach erfüllt · {regions} Bedienflächen ohne Überlagerung");  // ↳ Handel und Flächen.
+    }  // ↳ Ende von TownWishChecks
 }  // ↳ Ende von Main

@@ -125,7 +125,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Landkarte.
         if(signs)for(int k=0;k<grid.Length;k++){  // ↳ Zeichen je Gebiet.
             var (v,tint)=grid[k];var c=Corner(k)+new Vector2(cell,cell)*.5f;  // ↳ Mitte des Gebiets.
             float lift=names?-10:0;  // ↳ Mit Namen rückt das Zeichen nach oben.
-            if(v.Level is TractLevel.Known or TractLevel.Seen&&V.TownIn(v.Tract) is {} near)TownSign(new(c.X,c.Y+lift),cell*.5f,near.Town,v.Level==TractLevel.Known?1:.55f);  // ↳ Nachbardorf oder Stadt, aus der Ferne blass (BP-012.03).
+            if(v.Level is TractLevel.Known or TractLevel.Seen&&V.TownIn(v.Tract) is {} near)TownSign(new(c.X,c.Y+lift),cell*.5f,near.Town,v.Level==TractLevel.Known?1:.55f,  // ↳ Nachbardorf oder Stadt, aus der Ferne blass (BP-012.03).
+                v.Level==TractLevel.Known&&V.OpenWish(near,F.Day)!=null);  // ↳ Goldener Punkt bei offenem Wunsch der Woche (BP-012.04).
             else if(v.Level==TractLevel.Fog&&rumour==v.Tract)TownSign(new(c.X,c.Y+lift),cell*.5f,true,.55f);  // ↳ Die Stadt aus den Erzählungen im Dorf.
             switch(v.Level){  // ↳ Hof, Dorf, Ort des Umlands oder entdeckter Ort.
                 case TractLevel.Farm:Sign("home",c.X,c.Y+lift,cell*.5f,Ink);break;  // ↳ Haus.

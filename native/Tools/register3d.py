@@ -1999,6 +1999,17 @@ PROBE_TYPES.update(Nachbardorfkern="Kern", Nachbardorfspiel="Spiel")  # ↳ Tren
 EVIDENCE.update(Nachbardorfkern="Zwölf Dorfarten mit je drei Geschichten, 22 Läden und zehn Warengruppen, Dörfer und genau eine Kleinstadt fest je Startwert in fünf Gegenden mit Abständen und Reichweite, Gang mit Speichern unterwegs, gebundener Ware und Erlös erst nach der Rückkehr ohne Talmarkt, Beleg, Tagebuch und Erfahrung, Nachwirkung über vier Tage, ein Gang je Ort und Tag, Abbruch gibt frei, Kleinstadt mit langem Weg, Aufträge unterwegs abgewiesen, elf manipulierte Spielstände, Preisschutz mit Vorschau ohne Wirkung und genauem Erlös im Linux-Kern",  # ↳ Umfang der Kernprobe.
                 Nachbardorfspiel="Texte aller Orte aus 30 Gegenden, Kleinstadt als Gerücht im Nebel, Dorf erst als Dächer und nach dem Gang entdeckt, Dorfansicht mit Läden und Leuten am Zeiger, Waren auf zwei Seiten, Plus mit Traglast aus dem Kern, Minus und Mengenzahl, Losgehen mit Speichern unterwegs und genauem Erlös, danach bis morgen gesperrt, Hofsuche und Bedienflächen ohne Überlagerung im Linux-Client ohne Bildausgabe")  # ↳ Umfang der Spielprobe.
 
+# BP-012.04: Wunsch der Woche in Nachbardörfern und Kleinstadt. Der Aufschlag läuft über dieselbe Preisfolge wie der
+# Handelsgang, die Dorfansicht blättert in Seiten zu fünf, die Landkarte zeigt den goldenen Punkt, und die Hilfe zur Landkarte
+# nennt den Wunsch. Darum stehen alle Belege, die das Paket der Nachbardörfer auf seinen Lauf gesetzt hat, mit auf diesem Lauf.
+LOG.update(Dorfwunschkern="Dorfwuensche-Linux", Dorfwunschspiel="Dorfwuensche-Linux", Nachbardorfkern="Dorfwuensche-Linux",  # ↳ Ein Lauf für Wünsche und Dörfer,
+           Nachbardorfspiel="Dorfwuensche-Linux", Landkartekern="Dorfwuensche-Linux", Landkartespiel="Dorfwuensche-Linux",  # ↳ für die Landkarte,
+           Fundstellenspiel="Dorfwuensche-Linux", Umlandkern="Dorfwuensche-Linux", Umlandspiel="Dorfwuensche-Linux",  # ↳ die Fundstellen und das Umland,
+           Fensterhilfekern="Dorfwuensche-Linux", Fensterhilfespiel="Dorfwuensche-Linux", Fertigkeitskern="Dorfwuensche-Linux")  # ↳ die Hilfe und die Erfahrung im Handel.
+PROBE_TYPES.update(Dorfwunschkern="Kern", Dorfwunschspiel="Spiel")  # ↳ Trennt Erzeugung, Aufschlag, Spielstand und Preisschutz von der Bedienprobe.
+EVIDENCE.update(Dorfwunschkern="Vier Anlässe je Warengruppe, Wünsche fest je Startwert, Ort und Woche über ein Jahr in drei Gegenden mit Anteil, Menge, Person und Anlass, ein Stück zu wenig ohne Aufschlag, die volle Menge mit einem Viertel mehr, mehr Stück nur mit der gewünschten Menge im Aufschlag, Speichern unterwegs, Geld wie angekündigt, Woche im Buch, Dank im Tagebuch, kein zweiter Aufschlag in derselben Woche, falsche Wochen im Spielstand abgelehnt, im Preisschutz Vorschauen ohne Wirkung und derselbe Gang nach Laden gleich",  # ↳ Kernprobe und Preisschutz.
+                Dorfwunschspiel="Wunschtexte aller Orte aus 30 Gegenden über ein Jahr, Hinweis auf der Karte, Person und Anlass am Zeiger, Auswahl ein Stück unter und genau auf der gewünschten Menge, Gang über Losgehen mit genauem Erlös samt Aufschlag, Dank im Tagebuch, danach erfüllt ohne Hinweis und Bedienflächen ohne Überlagerung")  # ↳ Bedienprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

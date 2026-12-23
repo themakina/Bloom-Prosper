@@ -7,14 +7,16 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // Gerücht schon im Nebel. Rechts beim gewählten Dorf stehen Art, Größe, Markttag, wonach es fragt und der Weg. „Ins Dorf“
 // zeigt statt Steuerung, Legende und Gebiet die Dorfansicht: Geschichte, Läden mit ihren Leuten, die Waren aus dem Haus mit
 // dem Preis dort und am Talmarkt, bis zu drei Waren mit Minus und Plus und „Losgehen“. Zahlen, Sperrgründe und Start
-// stammen aus TownTrade.cs im Spielkern, das Fenster rechnet nichts selbst.
+// stammen aus TownTrade.cs im Spielkern, das Fenster rechnet nichts selbst. BP-012.04 ergänzt den Wunsch der Woche: ein
+// Streifen über der Warenliste nennt Menge, Person und Anlass, die Auswahl zeigt, ob sie ihn erfüllt, und auf der Karte trägt
+// ein Dorf mit offenem Wunsch einen goldenen Punkt.
 public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
 {  // ↳ Beginn von Hud
     internal bool landTown;  // ↳ Rechts die Dorfansicht statt Steuerung, Legende und Gebiet.
     internal Tract townAt;  // ↳ Ort der gemerkten Auswahl. Ein anderer Ort beginnt mit leerer Auswahl.
     internal readonly List<TownPick> townPick=[];  // ↳ Gewählte Waren in der Reihenfolge der Wahl.
     internal int townPage;  // ↳ Seite der Warenliste.
-    internal const int TownRows=6;  // ↳ Waren je Seite.
+    internal const int TownRows=5;  // ↳ Waren je Seite, darüber steht der Wunsch der Woche.
 
     // Öffnet die Landkarte gleich mit der Dorfansicht eines Orts. Schild am Hofrand und Probe nutzen diesen Weg.
     internal void OpenTown(Tract at){OpenLandMap(at);ShowTown(at);}  // ↳ Karte mit dem Ort in der Mitte.
@@ -45,13 +47,14 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     Tract? CityRumour=>Townships.CityAt(S.Seed) is {} c&&V.TownIn(c) is {} city&&!V.TownKnown(city)?c:null;  // ↳ Für Karte, Zeiger und Auswahl.
 
     // Zeichen eines Orts auf der Karte und in der Legende: Ladenmarkise, die Stadt mit goldenem Ring, blass aus der Ferne.
-    void TownSign(Vector2 c,float size,bool city,float alpha){  // ↳ Mitte und Kantenlänge.
+    void TownSign(Vector2 c,float size,bool city,float alpha,bool wish=false){  // ↳ Mitte und Kantenlänge.
         if(city)DrawArc(c,size*.62f,0,Mathf.Tau,32,new Color(Ochre,alpha),Math.Max(1.5f,size*.08f));  // ↳ Ring um die Stadt.
         Sign("shop",c.X,c.Y,size,new Color(alpha<1?Milk:Ink,alpha<1?Math.Max(alpha,.55f):1));  // ↳ Markise, blass in Milchweiß.
+        if(wish){var at=c+new Vector2(size*.5f,-size*.5f);float r=Math.Max(3,size*.14f);DrawCircle(at,r+1.5f,Ink);DrawCircle(at,r,Ochre);}  // ↳ Goldener Punkt oben rechts für einen offenen Wunsch der Woche (BP-012.04).
     }  // ↳ Ende von TownSign
     // Zeile am Zeiger über einem Gebiet mit Ort, sonst null.
     internal string? TownHover(TractView v)=>V.TownIn(v.Tract) is not {} town?null:v.Level switch{  // ↳ Je Wissensstand.
-        TractLevel.Known=>$"{town.Name}   ·   {town.Title}   ·   Markttag {town.MarketName}",  // ↳ Name, Art und Markttag.
+        TractLevel.Known=>$"{town.Name}   ·   {town.Title}   ·   Markttag {town.MarketName}"+(V.OpenWish(town,F.Day)!=null?"   ·   Wunsch der Woche":""),  // ↳ Name, Art, Markttag und offener Wunsch.
         TractLevel.Seen=>town.Town?$"Unerkundet   ·   die Kleinstadt {town.Name}":$"Unerkundet   ·   aus der Ferne {v.Form!.Name} mit Dächern",  // ↳ Die Stadt kennt man vom Hörensagen.
         TractLevel.Fog when town.Town=>$"Im Nebel   ·   {LandRing(v.Tract)}   ·   dort soll die Kleinstadt {town.Name} liegen",  // ↳ Gerücht.
         _=>null};  // ↳ Im Nebel verrät die Karte kein Dorf.
@@ -65,7 +68,8 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
         var wares=V.TownWares(town);  // ↳ Passende Ware im Haus.
         T(V.TownToday(town)?$"Heute warst du schon in {town.Name}. Morgen wieder.":wares.Count==0?$"Im Haus liegt nichts, wonach {town.Name} fragt.":  // ↳ Was heute geht.
             $"{Many(wares.Count,"Ware","Waren")} aus deinem Haus {(wares.Count==1?"passt":"passen")}, bis zu {Townships.Wares} je Gang",LandX,670,LandW,15,wares.Count>0&&!V.TownToday(town)?Green:Fade);  // ↳ Zahl der Waren.
-        T(TownVisits(town),LandX,692,LandW,14,Fade);  // ↳ Bisherige Gänge.
+        if(V.OpenWish(town,F.Day) is {} wish)T($"Wunsch der Woche: {WishWhat(wish)} bis Sonntag, je Stück 25 % mehr",LandX,692,LandW,14,Green);  // ↳ Offener Wunsch statt der bisherigen Gänge (BP-012.04).
+        else T(TownVisits(town),LandX,692,LandW,14,Fade);  // ↳ Bisherige Gänge.
         T(gate==null?"Kein freier Weg zum Hofrand in dieser Richtung.":$"Im {LandBearing(t)}   ·   {walk} Min. hin über die Landstraße, {(town.Town?Townships.TownStay:Townships.Stay)} Min. dort, {walk} Min. zurück",LandX,714,LandW,14,Fade);  // ↳ Dauer des Gangs.
         Button(LandX,736,LandW,38,town.Town?"In die Stadt":"Ins Dorf",()=>ShowTown(t),size:17,primary:true,control:"Ins Dorf",  // ↳ Wechselt zur Dorfansicht.
             advice:$"Läden und Leute in {town.Name} ansehen und bis zu {Townships.Wares} Waren aus dem Haus zum Verkauf mitnehmen.");  // ↳ Was die Ansicht bietet.
@@ -80,6 +84,24 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
     }  // ↳ Ende von TownAsks
     // Aufzählung mit „und“ vor dem letzten Glied.
     static string Joined(IEnumerable<string> items){var a=items.ToArray();return a.Length<=1?string.Concat(a):string.Join(", ",a[..^1])+" und "+a[^1];}  // ↳ Etwa „Gemüse, Eier und Honig“.
+    // Menge und Gruppe eines Wunschs, etwa „8 Stück Eier“.
+    internal static string WishWhat(TownWish w)=>$"{w.Units} Stück {Townships.GroupName(w.Group)}";  // ↳ Für Streifen, Auswahl und Probe.
+    // Wunsch der Woche für den Streifen der Dorfansicht: Kopfzeile, zweite Zeile, Text am Zeiger und ob er schon erfüllt ist.
+    internal (string Head,string Line,string Tip,bool Granted) TownWishText(Township town,bool fulfils)=>  // ↳ Stand aus dem Kern.
+        V.TownWishOn(town,F.Day) is {} w?WishText(town,w,V.WishGranted(town,w),fulfils):WishText(town,null,false,false);  // ↳ Wunsch dieser Woche oder keiner.
+    // Texte eines Wunschs, auch für die Probe ohne Spielstand. Die zweite Zeile nennt Vorname, Beruf und Anlass und lässt erst
+    // den Beruf, dann den Vornamen weg, wenn sie zu breit wird.
+    internal (string Head,string Line,string Tip,bool Granted) WishText(Township town,TownWish? w,bool done,bool fulfils){  // ↳ Reine Textregel.
+        if(w==null)return ($"Diese Woche hat in {town.Name} niemand einen besonderen Wunsch.","Ab Montag fragt vielleicht wieder jemand nach etwas Bestimmtem.",  // ↳ Ohne Wunsch.
+            "Jede Woche wünscht sich in manchen Orten jemand eine bestimmte Menge einer Ware. Bringst du sie bis Sonntag in einem Gang, gibt es für diese Stück ein Viertel mehr.",false);  // ↳ Regel am Zeiger.
+        string first=w.Person.Name.Split(' ')[0];  // ↳ Vorname.
+        string head=done?$"Wunsch der Woche erfüllt   ·   {WishWhat(w)} für {first}":  // ↳ Schon gebracht.
+            fulfils?$"Wunsch der Woche   ·   deine Auswahl erfüllt ihn, {w.Units} Stück mit 25 % mehr":$"Wunsch der Woche   ·   {WishWhat(w)} bis Sonntag   ·   25 % mehr";  // ↳ Offen.
+        string line=done?$"{first} dankt dir. Ab Montag fragt vielleicht wieder jemand.":$"{first}, {w.Person.Job}: „{w.Reason}“";  // ↳ Dank oder Anlass.
+        if(SkyWidth(line,14)>LandW)line=$"{first}: „{w.Reason}“";if(SkyWidth(line,14)>LandW)line=$"„{w.Reason}“";  // ↳ Kürzer, wenn die Zeile nicht passt.
+        string tip=$"{w.Person.Name}, {w.Person.Job}: „{w.Reason}“   ·   Bring bis Sonntag in einem Gang {WishWhat(w)}, dann zahlt {first} je Stück ein Viertel mehr.";  // ↳ Ganze Regel.
+        return (head,line,tip,done);  // ↳ Für Streifen und Probe.
+    }  // ↳ Ende von WishText
     // Bisherige Gänge in diesen Ort.
     string TownVisits(Township town)=>S.Towns?.Visits.GetValueOrDefault(town.Id) is {} v?  // ↳ Aus dem Buch der Handelsgänge.
         $"{Many(v.Trips,"Gang","Gänge")} dorthin, zuletzt am Tag {v.Last}, zusammen {Euro.Show(v.Revenue)}":"Noch nichts dorthin verkauft.";  // ↳ Noch kein Besuch.
@@ -99,16 +121,20 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
         DrawLine(new(LandX,392),new(LandX+LandW,392),Line,1);  // ↳ Trennt Ort und Handel.
         var wares=V.TownWares(town);  // ↳ Passende Ware im Haus.
         foreach(var p in townPick.ToArray())if(wares.FirstOrDefault(w=>w.K==p.K&&w.Q==p.Q) is not {} w)SetPick(p.K,p.Q,0);else if(p.N>w.Free)SetPick(p.K,p.Q,w.Free);  // ↳ Verkaufte oder gebundene Ware fällt heraus.
+        var quote=V.PreviewTown(t,[..townPick]);  // ↳ Angebot aus dem Kern für Wunschstreifen, Summe und „Losgehen“. Klicks wirken erst nach dem Bild.
+        var (head,line,tip,granted)=TownWishText(town,quote.Wished>0);  // ↳ Wunsch der Woche in zwei Zeilen.
+        T(head,LandX,405,LandW,15,granted||quote.Wished>0?Green:Ink,false,true);T(line,LandX,424,LandW,14,Fade);  // ↳ Menge und Aufschlag, darunter Person und Anlass.
+        hints.Add((new Rect2(LandX,395,LandW,38),"Wunsch der Woche",true,tip));  // ↳ Ganzer Text am Zeiger.
         int pages=Math.Max(1,(wares.Count+TownRows-1)/TownRows);townPage=Math.Clamp(townPage,0,pages-1);  // ↳ Seiten der Liste.
-        T("Heute gefragt",LandX,408,260,17,Ink,false,true);  // ↳ Kopf der Liste.
+        T("Heute gefragt",LandX,450,260,17,Ink,false,true);  // ↳ Kopf der Liste.
         if(pages>1){  // ↳ Blättern nur bei mehr Waren als Zeilen.
-            T($"{townPage+1} / {pages}",LandX+LandW-128,408,40,14,Fade,true);  // ↳ Seite.
-            Button(LandX+LandW-80,396,36,28,"‹",()=>townPage--,blocked:townPage>0?null:"Das ist schon der Anfang der Liste.",control:"Dorf Waren zurück");  // ↳ Vorige Seite.
-            Button(LandX+LandW-36,396,36,28,"›",()=>townPage++,blocked:townPage+1<pages?null:"Weitere Waren gibt es nicht.",control:"Dorf Waren weiter");  // ↳ Nächste Seite.
+            T($"{townPage+1} / {pages}",LandX+LandW-128,450,40,14,Fade,true);  // ↳ Seite.
+            Button(LandX+LandW-80,438,36,28,"‹",()=>townPage--,blocked:townPage>0?null:"Das ist schon der Anfang der Liste.",control:"Dorf Waren zurück");  // ↳ Vorige Seite.
+            Button(LandX+LandW-36,438,36,28,"›",()=>townPage++,blocked:townPage+1<pages?null:"Weitere Waren gibt es nicht.",control:"Dorf Waren weiter");  // ↳ Nächste Seite.
         }  // ↳ Ende des Blätterns
-        Paragraph(TownDemand(town,g=>V.TownRoom(town,g,F.Day)),LandX,430,LandW,Fade,2,14,16);  // ↳ Bedarf je Gruppe heute, bei der Stadt in zwei Zeilen.
-        if(wares.Count==0)Hint($"Im Haus liegt nichts, wonach {town.Name} fragt. Ernte, Vorräte und Funde erscheinen hier, sobald sie im Lager sind.",LandX,478,LandW,Fade,15,20);  // ↳ Ehrlich statt leer.
-        float y=474;  // ↳ Mitte der ersten Zeile.
+        Paragraph(TownDemand(town,g=>V.TownRoom(town,g,F.Day)),LandX,472,LandW,Fade,2,14,16);  // ↳ Bedarf je Gruppe heute, bei der Stadt in zwei Zeilen.
+        if(wares.Count==0)Hint($"Im Haus liegt nichts, wonach {town.Name} fragt. Ernte, Vorräte und Funde erscheinen hier, sobald sie im Lager sind.",LandX,520,LandW,Fade,15,20);  // ↳ Ehrlich statt leer.
+        float y=516;  // ↳ Mitte der ersten Zeile.
         foreach(var w in wares.Skip(townPage*TownRows).Take(TownRows)){  // ↳ Waren dieser Seite.
             int n=Picked(w.K,w.Q);string id=$"{w.K} {w.Q}";  // ↳ Gewählte Stück und Kennung für die Bedienung.
             Icon(w.K,LandX+16,y,28);T(w.Name,LandX+38,y-8,220,15,Ink);T($"Güte {Valley.Content.Quality[w.Q]}   ·   {w.Free} frei",LandX+38,y+10,220,13,Fade);  // ↳ Ware, Güte und freie Stück.
@@ -120,7 +146,6 @@ public partial class Hud  // ↳ Ergänzt die Landkarte um die Nachbarorte.
             Button(LandX+LandW-40,y-17,40,34,"+",()=>SetPick(w.K,w.Q,n+1),blocked:more,control:"Dorf mehr "+id);  // ↳ Ein Stück mehr.
             y+=36;  // ↳ Nächste Zeile.
         }  // ↳ Ende der Waren
-        var quote=V.PreviewTown(t,[..townPick]);  // ↳ Angebot aus dem Kern.
         int units=quote.Units;var gate=V.Gate(t);int walk=gate is {} g?Townships.Walk(t,g):0;  // ↳ Stück und Weg.
         T(townPick.Count==0?"Noch nichts gewählt":$"{units} Stück   ·   {Euro.Show(quote.Total)} in {town.Name} statt {Euro.Show(quote.Home)} am Talmarkt",LandX,690,LandW,16,Ink,false,true);  // ↳ Summe.
         bool told=townPick.Count>0&&!quote.Ok||V.TownToday(town);  // ↳ Ein Sperrgrund, der zur Auswahl oder zum Tag gehört.

@@ -105,7 +105,8 @@ public static class TownTests  // ↳ Kurzlauf Tal.Tests --doerfer
         Check(quote.Ok&&quote.Units==eggs+carrots&&quote.Total>0&&quote.Lines.All(l=>l.Value>0&&l.Home>0)&&quote.Order.K==target.Key&&quote.Order.Goal==v.Gate(target.At)&&  // ↳ Gültig und am Ausgang.
             quote.Minutes==Townships.Minutes(target,quote.Order.Goal)&&quote.Order.Units==quote.Minutes&&v.PreviewTown(target.At,[new("egg",1,eggs),new("carrot",1,carrots)]).Same(quote),$"Angebot · {quote.Problem}");  // ↳ Dauer im Auftrag, Vorschau stabil.
         var first=v.TownWares(target).First(w=>w.K=="egg");decimal top=quote.Lines[0].Value;  // ↳ Preis des ersten Eis und Erlös der Eier.
-        Check(top<=first.Price*eggs&&top>=first.Price*eggs*.6m,$"Preis fällt mit der Menge · {first.Price} × {eggs} gegen {top}");  // ↳ Höchstens 35 % Abschlag am Ende.
+        decimal lift=quote.Lines[0].Wish>0?TownWishes.Bonus:1;  // ↳ Erfüllen die Eier zufällig den Wunsch der Woche, zahlt das Dorf ein Viertel mehr (BP-012.04).
+        Check(top<=first.Price*eggs*lift+.01m*eggs&&top>=first.Price*eggs*.6m,$"Preis fällt mit der Menge · {first.Price} × {eggs} gegen {top}");  // ↳ Höchstens 35 % Abschlag am Ende, Centrundung je Stück.
         decimal money=v.F.Money;int supplyEgg=v.F.Market["egg"].Supply,supplyCarrot=v.F.Market["carrot"].Supply,receipts=v.Ledger.Receipts.Count;decimal turnover=v.Ledger.Turnover;  // ↳ Stand vorher.
         var started=v.GoToTown(quote);Check(started.Ok&&v.S.Towns is {Trip:{} run}&&run.At==target.Id&&run.Lines.Sum(l=>l.Lots.Count)==eggs+carrots,$"Aufbruch · {started.Message}");  // ↳ Ware gebunden.
         Check(v.FreeForSale("egg",1)==30-eggs&&v.FreeForSale("carrot",1)==30-carrots&&Units(v,"egg")==30,"Ware bleibt bis zur Rückkehr im Lager, aber gebunden");  // ↳ Niemand sonst verkauft sie.
@@ -171,4 +172,78 @@ public static class TownTests  // ↳ Kurzlauf Tal.Tests --doerfer
             $"Gang nach {target.Name} ({target.Title}, {target.At.Id}) mit {eggs} Eiern und {carrots} Möhren für {Euro.Show(quote.Total)} statt {Euro.Show(quote.Home)} am Talmarkt, {quote.Minutes} Minuten, Ware unterwegs gebunden, Speichern unterwegs, Beleg und Buch, Talmarkt unberührt · "+  // ↳ Handel.
             $"Nachwirkung {left} Eier am nächsten Tag, nach vier Tagen 0 · Abbruch gibt frei · Stadt {town.Name} {town.At.Ring} Gebiete {hint!.Value.Way}, {trip.Minutes} Minuten · {refused} Aufträge unterwegs abgewiesen · {spoiled} falsche Speicherteile abgelehnt");  // ↳ Grenzen und Speicherstand.
     }  // ↳ Ende von Run
+
+    // BP-012.04 · Wunsch der Woche. Geprüft werden die Anlässe, die feste Erzeugung über ein Jahr in drei Gegenden mit dem
+    // Anteil der Wochen mit Wunsch, Menge, Person und Anlass, dann ein Gang, der den Wunsch erfüllt: Eine Stück zu wenig bringt
+    // keinen Aufschlag, die volle Menge ein Viertel mehr auf genau diese Stück, das Geld kommt wie angekündigt, das Buch merkt
+    // die Woche, ein zweiter Gang in derselben Woche bringt nichts mehr, und falsche Wochen im Spielstand werden abgelehnt.
+    public static void Wishes(){  // ↳ Teil des Kurzlaufs Tal.Tests --doerfer und eigener Kurzlauf --wuensche.
+        var groups=Townships.Groups.Select(g=>g.Key).ToHashSet();  // ↳ Zehn Warengruppen.
+        Check(TownWishes.Reasons.Keys.ToHashSet().SetEquals(groups)&&TownWishes.Reasons.Values.All(r=>r.Length==4&&r.Distinct().Count()==4&&r.All(x=>x.Length>=20&&x.EndsWith('.'))),"Vier Anlässe je Gruppe");  // ↳ Vollständiger Katalog.
+        Check(TownWishes.Week(1)==0&&TownWishes.Week(7)==0&&TownWishes.Week(8)==1&&new TownWish(2,"eier",4,new("A B","C","D",null),"E.") is {First:15,Due:21},"Woche von Montag bis Sonntag");  // ↳ Tag 1 ist ein Montag.
+
+        // Erzeugung: fest je Startwert, Ort und Woche, gut die Hälfte der Dorfwochen und die meisten Stadtwochen mit Wunsch.
+        int weeks=0,wishes=0,cityWeeks=0,cityWishes=0,atShop=0;var seen=new HashSet<string>();var said=new HashSet<string>();  // ↳ Zählung über ein Jahr.
+        foreach(uint seed in new uint[]{263,11,4711}){  // ↳ Drei Gegenden.
+            foreach(var t in Townships.All(seed).Values){  // ↳ Jeder Ort.
+                for(int week=0;week<52;week++){  // ↳ Ein Jahr.
+                    var a=TownWishes.For(seed,t,week);if(t.Town)cityWeeks++;else weeks++;  // ↳ Wunsch oder null.
+                    Check(a==TownWishes.For(seed,t,week),$"{t.Name} Woche {week} fest");if(a==null)continue;  // ↳ Gleicher Wurf bei gleicher Woche.
+                    if(t.Town)cityWishes++;else wishes++;seen.Add(a.Group);said.Add(a.Reason);  // ↳ Zählung.
+                    Check(a.Week==week&&t.Groups.Contains(a.Group)&&a.Units>=(t.Town?8:4)&&a.Units<=(t.Town?14:8)&&a.Units<=t.Appetite(a.Group,false)&&  // ↳ Gruppe und Menge.
+                        t.People.Contains(a.Person)&&TownWishes.Reasons[a.Group].Contains(a.Reason),$"{t.Name} Woche {week} · {a.Units} {a.Group} {a.Person.Name}");  // ↳ Person und Anlass aus dem Ort.
+                    bool buyer=t.People.Any(p=>p.Shop!=null&&Townships.Shop(p.Shop).Wants.Contains(a.Group));  // ↳ Führt jemand einen Laden für diese Gruppe?
+                    Check(!buyer||a.Person.Shop is {} shop&&Townships.Shop(shop).Wants.Contains(a.Group),$"{t.Name} Wunsch beim passenden Laden");if(buyer)atShop++;  // ↳ Dann wünscht sich diese Person etwas.
+                }  // ↳ Ende der Wochen
+            }  // ↳ Ende der Orte
+        }  // ↳ Ende der Gegenden
+        double share=(double)wishes/weeks,cityShare=(double)cityWishes/cityWeeks;  // ↳ Anteile.
+        Check(share is >.45 and <.65&&cityShare is >.65 and <.95,$"Anteil der Wochen mit Wunsch · Dorf {share:P0}, Stadt {cityShare:P0}");  // ↳ Nicht jede Woche, in der Stadt fast immer.
+        Check(seen.SetEquals(groups)&&said.Count>=36,$"Vielfalt · {seen.Count} Gruppen, {said.Count} Anlässe");  // ↳ Jede Gruppe und fast jeder Anlass kommt vor.
+
+        // Ein Dorf in der Nähe, das sich in dieser oder einer der nächsten Wochen Eier oder Gemüse wünscht.
+        var v=Valley.Create(263);v.S.Barrow=true;  // ↳ Bis zu 24 Stück je Gang.
+        var near=Townships.All(263).Values.Where(t=>!t.Town&&t.At.Ring<=6).OrderBy(t=>t.At.Ring).ThenBy(t=>t.At.X).ThenBy(t=>t.At.Z).ToArray();  // ↳ Feste Reihenfolge.
+        (Township Town,TownWish Wish)? found=null;  // ↳ Ort und Wunsch.
+        for(int week=TownWishes.Week(v.F.Day);found==null&&week<TownWishes.Week(v.F.Day)+8;week++)  // ↳ Höchstens acht Wochen voraus.
+            foreach(var t in near)if(TownWishes.For(263,t,week) is {Group:"eier" or "gemuese"} a){found=(t,a);break;}  // ↳ Erster passender Wunsch.
+        Check(found!=null,"Wunsch nach Eiern oder Gemüse in acht Wochen");var (town,wish)=found!.Value;  // ↳ Probe braucht einen Wunsch.
+        for(int i=0;v.F.Day<wish.First;i++){Check(i<60&&v.Finish().Ok,"Tagesabschluss bis zur Woche des Wunschs");}  // ↳ Bis zum Montag der Woche.
+        string k=wish.Group=="eier"?"egg":"carrot",name=wish.Person.Name.Split(' ')[0];  // ↳ Ware und Vorname.
+        Explore(v,town.At);Stock(v,k,30);v=Reload(v);  // ↳ Weg erkundet, Ware im Haus.
+        Check(v.OpenWish(town,v.F.Day)==wish&&v.TownWishOn(town,v.F.Day)==wish&&!v.WishGranted(town,wish)&&v.WishesGranted==0,"Wunsch offen");  // ↳ Noch nicht erfüllt.
+        var shortQ=v.PreviewTown(town.At,[new(k,1,wish.Units-1)]);var fullQ=v.PreviewTown(town.At,[new(k,1,wish.Units)]);  // ↳ Ein Stück zu wenig und genau genug.
+        int extra=Math.Min(wish.Units+2,v.TownRoom(town,wish.Group,v.F.Day));var moreQ=v.PreviewTown(town.At,[new(k,1,extra)]);  // ↳ Mehr als gewünscht.
+        Check(shortQ.Ok&&shortQ.Wished==0&&fullQ.Ok&&fullQ.Wished==wish.Units&&fullQ.Lines[0].Wish==wish.Units&&moreQ.Ok&&moreQ.Wished==wish.Units,  // ↳ Nur die volle Menge, nie mehr Stück mit Aufschlag.
+            $"Wunsch nur mit voller Menge · {shortQ.Wished} / {fullQ.Wished} / {moreQ.Wished} · {shortQ.Problem}{fullQ.Problem}{moreQ.Problem}");  // ↳ Zahlen im Fehlerfall.
+        var plain=FarmFixtures.Reload(v);plain.S.Towns=new(){Since=plain.F.Day};plain.S.Towns.Visits[town.Id]=new(){First=plain.F.Day,Last=plain.F.Day-1,Granted=[wish.Week]};  // ↳ Vergleichskopie, in der der Wunsch schon erfüllt ist. Sie wird nie gespeichert.
+        var plainQ=plain.PreviewTown(town.At,[new(k,1,wish.Units)]);  // ↳ Dieselbe Menge ohne Aufschlag.
+        Check(plainQ.Ok&&plainQ.Wished==0&&Math.Abs(fullQ.Total-plainQ.Total*TownWishes.Bonus)<=.01m*wish.Units&&fullQ.Total>plainQ.Total,$"Ein Viertel mehr · {fullQ.Total} gegen {plainQ.Total}");  // ↳ Aufschlag je Stück vor der Centrundung.
+        Check(v.PreviewTown(town.At,[new(k,1,wish.Units)]).Same(fullQ)&&v.OpenWish(town,v.F.Day)==wish,"Vorschau ändert nichts");  // ↳ Ansehen erfüllt nichts.
+        decimal cash=v.F.Money;var go=v.GoToTown(fullQ);Check(go.Ok&&v.S.Towns?.Visits.ContainsKey(town.Id)!=true,$"Aufbruch · {go.Message}");  // ↳ Erst die Rückkehr zählt.
+        v.Advance(5/Valley.ClockRate);v=Reload(v);Check(v.TownRun!=null&&v.OpenWish(town,v.F.Day)==wish,"Unterwegs gespeichert, Wunsch noch offen");  // ↳ Speichern im Gang.
+        Drain(v);v=Reload(v);  // ↳ Rückkehr.
+        string today=string.Join(" | ",v.S.Journal.TakeWhile(e=>e.StartsWith($"Tag {v.F.Day}  ·  ",StringComparison.Ordinal)));  // ↳ Tagebuch von heute.
+        Check(v.F.Money==cash+fullQ.Total&&v.WishGranted(town,wish)&&v.OpenWish(town,v.F.Day)==null&&v.WishesGranted==1&&v.S.Towns!.Visits[town.Id].Granted.SequenceEqual([wish.Week])&&  // ↳ Geld und Buch.
+            today.Contains($"Wunsch von {name} erfüllt"),$"Wunsch erfüllt · {cash}+{fullQ.Total} gegen {v.F.Money} · {today}");  // ↳ Dank im Tagebuch.
+        int sameWeek=0;  // ↳ Zählt Proben in derselben Woche.
+        for(int i=0;i<3&&TownWishes.Week(v.F.Day+1)==wish.Week;i++){  // ↳ Weitere Tage derselben Woche.
+            Check(v.Finish().Ok,"Tagesabschluss");v=Reload(v);var again=v.PreviewTown(town.At,[new(k,1,Math.Min(wish.Units,v.TownRoom(town,wish.Group,v.F.Day)))]);  // ↳ Wieder dieselbe Menge, soweit der Ort sie nimmt.
+            Check(again.Wished==0&&v.OpenWish(town,v.F.Day)==null,$"Ein Wunsch je Woche · Tag {v.F.Day}");sameWeek++;  // ↳ Kein zweiter Aufschlag.
+        }  // ↳ Ende derselben Woche
+
+        // Falsche Wochen im Spielstand: außerhalb der Besuche, doppelt, mehr als Gänge oder ohne Liste.
+        int spoiled=0;var later=TownWishes.Week(v.F.Day)+3;  // ↳ Eine Woche ohne Besuch.
+        foreach(var (label,spoil) in new (string,Action<Valley>)[]{  // ↳ Je ein falscher Wert.
+            ("Woche ohne Besuch",x=>x.S.Towns!.Visits[town.Id].Granted.Add(later)),("Woche doppelt",x=>x.S.Towns!.Visits[town.Id].Granted.Add(wish.Week)),  // ↳ Zeitraum und Doppelung.
+            ("Woche vor dem ersten Besuch",x=>x.S.Towns!.Visits[town.Id].Granted[0]=-1),("Liste fehlt",x=>x.S.Towns!.Visits[town.Id].Granted=null!)}){  // ↳ Grenzen.
+            var copy=FarmFixtures.Reload(v);spoil(copy);  // ↳ Eine verdorbene Kopie.
+            bool refusedLoad=false;try{ValleyStore.Decode(ValleyStore.Encode(copy));}catch(InvalidDataException){refusedLoad=true;}  // ↳ Speichern oder Laden muss ablehnen.
+            Check(refusedLoad,"Gegenprobe "+label);spoiled++;  // ↳ Die Prüfung erkennt den Fehler.
+        }  // ↳ Ende der Gegenproben
+        Console.WriteLine($"OK DORFWÜNSCHE · 10 Warengruppen mit je 4 Anlässen, ein Jahr in 3 Gegenden: {share:P0} der Dorfwochen und {cityShare:P0} der Stadtwochen mit Wunsch, {said.Count} Anlässe, {atShop} beim passenden Laden · "+  // ↳ Meldet die Probe.
+            $"{name} in {town.Name} wünscht {TownWishLabel(wish)} bis Tag {wish.Due}: {wish.Units-1} Stück ohne Aufschlag, {wish.Units} Stück für {Euro.Show(fullQ.Total)} statt {Euro.Show(plainQ.Total)}, mehr Stück nur mit {wish.Units} im Wunsch · "+  // ↳ Erfüllung.
+            $"Speichern unterwegs, Geld wie angekündigt, Woche im Buch, Dank im Tagebuch, {sameWeek} weitere Tage ohne zweiten Aufschlag · {spoiled} falsche Wochen abgelehnt");  // ↳ Grenzen.
+    }  // ↳ Ende von Wishes
+    static string TownWishLabel(TownWish w)=>$"{w.Units} Stück {Townships.GroupName(w.Group)}";  // ↳ Etwa „8 Stück Eier“.
 }  // ↳ Ende von TownTests

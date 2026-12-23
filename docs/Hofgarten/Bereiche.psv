@@ -350,7 +350,7 @@
 012 093|Kern|native/TalCore|Relics
 012 093|Kerntest|native/TalTests|RelicTests
 012 093 105|Clienttest|native/Tal|RelicMapChecks
-012 058 064 065 066 093|Kern|native/TalCore|Townships TownTrade
+012 058 064 065 066 093|Kern|native/TalCore|Townships TownTrade TownWishes
 012 064 066|Kerntest|native/TalTests|TownTests
 012 058 105 138|Client|native/Tal|TownView
 012 105|Clienttest|native/Tal|TownMapChecks

@@ -8,7 +8,9 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // bis zur Rückkehr im Lager und ist für jeden anderen Verkauf gebunden. Gebucht wird über denselben Verkaufsweg wie am
 // Talmarkt, nur füllt die Ware das Angebot im Tal nicht. Der Preis folgt der Nachfrage im Tal ohne dessen Angebot, mal dem
 // Faktor des Orts, und fällt mit jedem Stück, das der Ort an einem Tag schon bekommen hat, um bis zu 35 Prozent. Ein Gang
-// je Ort und Tag, zurück vor der Dämmerung wie bei jedem Gang ins Gelände.
+// je Ort und Tag, zurück vor der Dämmerung wie bei jedem Gang ins Gelände. Den Wunsch der Woche (BP-012.04, TownWishes.cs)
+// rechnet dieselbe Preisfolge mit: Bringt ein Gang die gewünschte Menge der Gruppe, zahlen die Leute für genau diese Stück
+// ein Viertel mehr, und das Buch merkt sich die Woche als erfüllt.
 
 // Spielstand der Handelsgänge. Fehlt bis zum ersten Aufbruch in einen Ort.
 public sealed class TownBook  // ↳ Besuche, Erlöse und der laufende Gang.
@@ -24,6 +26,7 @@ public sealed class TownVisit  // ↳ Je Ort ein Eintrag.
     public int First,Last,Trips;  // ↳ Erster und letzter Tag mit Verkauf und Zahl der Gänge.
     public decimal Revenue;  // ↳ Erlös in diesem Ort.
     public Dictionary<string,int> Sold=[];  // ↳ Stück je Warengruppe, die am Tag Last noch nachwirken. Sie klingen je Tag um die Hälfte des Bedarfs ab.
+    public List<int> Granted=[];  // ↳ Wochen, in denen der Hof den Wunsch dieses Orts erfüllt hat, ab 0 für Tag 1 bis 7. Fehlt in älteren Ständen und ist dann leer.
 }  // ↳ Ende von TownVisit
 // Ein laufender Gang: Ziel, Tag des Aufbruchs und die mitgenommenen Stücke.
 public sealed class TownTrip  // ↳ Hält die Ware bis zur Rückkehr fest.
@@ -38,8 +41,9 @@ public sealed record TownLine(string K,int Q,List<int> Lots);  // ↳ Wie die La
 // Eine Ware aus dem Haus, die ein Ort kauft, für das Fenster: Ware, Güte, Name, Gruppe, freie Stück und was das nächste
 // Stück dort und am Talmarkt bringt.
 public sealed record TownWare(string K,int Q,string Name,string Group,int Free,decimal Price,decimal Home);  // ↳ Zeile im Dorffenster.
-// Ein Posten eines Gangs: Ware, Güte, Menge, Erlös im Ort und was dieselbe Menge heute am Talmarkt brächte.
-public sealed record TownOffer(string K,int Q,int N,decimal Value,decimal Home);  // ↳ Für Vorschau und Vergleich.
+// Ein Posten eines Gangs: Ware, Güte, Menge, Erlös im Ort, was dieselbe Menge heute am Talmarkt brächte, und wie viele
+// Stück davon den Wunsch der Woche erfüllen und deshalb ein Viertel mehr bringen.
+public sealed record TownOffer(string K,int Q,int N,decimal Value,decimal Home,int Wish);  // ↳ Für Vorschau und Vergleich.
 // Auswahl im Fenster: Ware, Güte und Menge.
 public readonly record struct TownPick(string K,int Q,int N);  // ↳ Eingabe der Vorschau.
 // Angebot eines Gangs mit Auftrag, Ort, Posten, Summen, Dauer in Spielminuten und erstem Sperrgrund.
@@ -47,6 +51,7 @@ public sealed record TownQuote(TaskOrder Order,string Town,TownOffer[] Lines,dec
 {  // ↳ Beginn von TownQuote
     public bool Ok=>Problem=="";  // ↳ Ohne Sperrgrund kann es losgehen.
     public int Units=>Lines.Sum(l=>l.N);  // ↳ Stück im Korb.
+    public int Wished=>Lines.Sum(l=>l.Wish);  // ↳ Stück, die den Wunsch der Woche erfüllen, sonst 0.
     // Gleiches Angebot, auch in den Posten. Nur das gezeigte Angebot darf starten.
     public bool Same(TownQuote o)=>Order==o.Order&&Town==o.Town&&Total==o.Total&&Home==o.Home&&Minutes==o.Minutes&&Problem==o.Problem&&Lines.SequenceEqual(o.Lines);  // ↳ Vergleicht auch die Posten.
 }  // ↳ Ende von TownQuote
@@ -77,17 +82,33 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         if(!F.Options.Market||!F.Market.TryGetValue(k,out var m))return g.Base;  // ↳ Ohne Markt gilt der Grundpreis.
         return g.Base*Decimals.From(m.Interest)*(g.Season.Contains(F.Season)?1.12m:1);  // ↳ Dieselben Faktoren wie am Talmarkt vor dem Angebot.
     }  // ↳ Ende von FarBasis
-    // Preis eines Stücks, wenn an diesem Tag schon sold Stück der Gruppe dort sind: bei vollem Bedarf 35 % weniger.
-    decimal TownUnit(Township town,string k,int q,int sold,int cap,bool market){  // ↳ Ein Stück nach dem anderen.
+    // Preis eines Stücks, wenn an diesem Tag schon sold Stück der Gruppe dort sind: bei vollem Bedarf 35 % weniger. Ein
+    // gewünschtes Stück bringt ein Viertel mehr, aufgeschlagen vor Güte und Centrundung.
+    decimal TownUnit(Township town,string k,int q,int sold,int cap,bool market,bool wished=false){  // ↳ Ein Stück nach dem anderen.
         decimal fall=1-.35m*Math.Min(1m,(decimal)sold/Math.Max(1,cap));  // ↳ Je satter der Ort, desto weniger zahlt er.
-        return Game.GradedPrice(FarBasis(k)*town.Factor(Townships.Group(k)!,market)*fall,q);  // ↳ Güte und Centrundung wie am Talmarkt.
+        decimal bonus=wished?TownWishes.Bonus:1;  // ↳ Aufschlag nur für Stück des Wunschs.
+        return Game.GradedPrice(FarBasis(k)*town.Factor(Townships.Group(k)!,market)*fall*bonus,q);  // ↳ Güte und Centrundung wie am Talmarkt.
     }  // ↳ Ende von TownUnit
-    // Erlös von n Stück, wenn vorher schon sold Stück derselben Gruppe dort sind.
-    decimal TownValue(Township town,string k,int q,int n,int sold,int day){  // ↳ Summe der Stückpreise.
+    // Erlös von n Stück, wenn vorher schon sold Stück derselben Gruppe dort sind. Die ersten wished Stück erfüllen den Wunsch.
+    decimal TownValue(Township town,string k,int q,int n,int sold,int day,int wished=0){  // ↳ Summe der Stückpreise.
         bool market=TownMarket(town,day);int cap=town.Appetite(Townships.Group(k)!,market);  // ↳ Markttag und Bedarf des Tages.
-        decimal sum=0;for(int i=0;i<n;i++)sum+=TownUnit(town,k,q,sold+i,cap,market);  // ↳ Jedes Stück mit seinem Rang.
+        decimal sum=0;for(int i=0;i<n;i++)sum+=TownUnit(town,k,q,sold+i,cap,market,i<wished);  // ↳ Jedes Stück mit seinem Rang, die ersten mit Aufschlag.
         return sum;  // ↳ Erlös der Menge.
     }  // ↳ Ende von TownValue
+    // Erlös je Posten eines Gangs an einem Tag, für Vorschau und Abrechnung gleich. Mehrere Waren einer Gruppe teilen sich
+    // den Bedarf in der gewählten Reihenfolge. Bringt der Gang mindestens die gewünschte Menge der Wunschgruppe, tragen die
+    // ersten Stück dieser Gruppe den Aufschlag. Wish ist dann die gewünschte Menge, sonst 0.
+    (decimal[] Values,int[] Wished,TownWish? Wish) TownPrices(Township town,IReadOnlyList<(string K,int Q,int N)> lines,int day){  // ↳ Gemeinsame Preisfolge.
+        var wish=OpenWish(town,day);  // ↳ Offener Wunsch der Woche oder null.
+        if(wish!=null&&lines.Where(l=>Townships.Group(l.K)==wish.Group).Sum(l=>l.N)<wish.Units)wish=null;  // ↳ Nur die volle Menge in einem Gang erfüllt ihn.
+        var used=new Dictionary<string,int>();var values=new decimal[lines.Count];var wished=new int[lines.Count];  // ↳ Stück je Gruppe, Erlös und Wunschstück je Posten.
+        for(int i=0;i<lines.Count;i++){  // ↳ Posten in der gewählten Reihenfolge.
+            var (k,q,n)=lines[i];string g=Townships.Group(k)!;int done=used.GetValueOrDefault(g);  // ↳ Gruppe und was davon in diesem Gang schon vorne liegt.
+            wished[i]=wish!=null&&g==wish.Group?Math.Clamp(wish.Units-done,0,n):0;  // ↳ Die ersten Stück der Wunschgruppe bis zur gewünschten Menge.
+            values[i]=TownValue(town,k,q,n,TownSold(town,g,day)+done,day,wished[i]);used[g]=done+n;  // ↳ Erlös und Gruppe fortschreiben.
+        }  // ↳ Ende der Posten
+        return (values,wished,wish);  // ↳ Für Vorschau und Abrechnung.
+    }  // ↳ Ende von TownPrices
     // Waren aus dem Haus, die der Ort kauft, mit freien Stück und Preis des nächsten Stücks dort und am Talmarkt.
     public IReadOnlyList<TownWare> TownWares(Township town){  // ↳ Für das Dorffenster.
         var list=new List<TownWare>();  // ↳ Zeilen in fester Reihenfolge.
@@ -103,9 +124,10 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
     string LoadWhere=>LoadLimit==BarrowLimit?"in die Schubkarre":LoadLimit==BasketLimit?"in den Korb":"in deine Hände";  // ↳ Für den Sperrgrund.
 
     // Posten einer Auswahl mit Erlös im Ort und am Talmarkt. Mehrere Waren einer Gruppe teilen sich den Bedarf des Tages,
-    // eine fehlerhafte Zeile fällt heraus und liefert den ersten Fehler.
+    // eine fehlerhafte Zeile fällt heraus und liefert den ersten Fehler. Erst stehen alle gültigen Zeilen fest, dann rechnet
+    // TownPrices die Erlöse, denn ob der Wunsch der Woche erfüllt ist, hängt von allen Zeilen der Gruppe ab.
     List<TownOffer> TownLines(Township town,IReadOnlyList<TownPick> pick,out string issue){  // ↳ Gemeinsam für Vorschau und Auswahl.
-        var lines=new List<TownOffer>();var used=new Dictionary<string,int>();issue="";  // ↳ Posten, Stück je Gruppe und erster Fehler einer Zeile.
+        var lines=new List<TownPick>();var used=new Dictionary<string,int>();issue="";  // ↳ Gültige Zeilen, Stück je Gruppe und erster Fehler einer Zeile.
         foreach(var p in pick){  // ↳ Jede gewählte Ware.
             string name=Content.Goods.TryGetValue(p.K,out var good)?good.Name:p.K;string? grp=Townships.Group(p.K);  // ↳ Name und Gruppe.
             string grade=p.Q is >=0 and <=2?Content.Quality[p.Q]:"";int free=good==null||grade==""?0:FreeForSale(p.K,p.Q);  // ↳ Güte und freie Stück.
@@ -118,9 +140,10 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             int room=Math.Max(0,town.Appetite(grp!,TownMarket(town,F.Day))-before);  // ↳ Was er noch nimmt.
             if(p.N>room){if(issue=="")issue=room==0?$"Nach {Townships.GroupName(grp!)} fragt in {town.Name} heute niemand mehr.":$"Nach {Townships.GroupName(grp!)} fragt {town.Name} heute nur noch {room} Stück.";continue;}  // ↳ Bedarf des Tages.
             used[grp!]=used.GetValueOrDefault(grp!)+p.N;  // ↳ Mehrere Waren einer Gruppe teilen sich den Bedarf.
-            lines.Add(new(p.K,p.Q,p.N,TownValue(town,p.K,p.Q,p.N,before,F.Day),F.Market.ContainsKey(p.K)?Game.Value(p.K,p.Q,p.N):0));  // ↳ Erlös dort und Vergleich mit dem Talmarkt.
+            lines.Add(p);  // ↳ Gültige Zeile.
         }  // ↳ Ende der Auswahl
-        return lines;  // ↳ Nur gültige Posten.
+        var (values,wished,_)=TownPrices(town,[..lines.Select(p=>(p.K,p.Q,p.N))],F.Day);  // ↳ Erlöse mit Wunsch der Woche.
+        return [..lines.Select((p,i)=>new TownOffer(p.K,p.Q,p.N,values[i],F.Market.ContainsKey(p.K)?Game.Value(p.K,p.Q,p.N):0,wished[i]))];  // ↳ Erlös dort und Vergleich mit dem Talmarkt.
     }  // ↳ Ende von TownLines
     // Sperrgrund, der an der Auswahl selbst liegt: zu viele Waren, eine fehlerhafte Zeile oder mehr Stück, als die Hofperson trägt.
     string PickIssue(IReadOnlyList<TownPick> pick,string issue,int units)=>  // ↳ Reihenfolge wie in der Vorschau.
@@ -199,12 +222,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             if(whole)lines.Add((line,line.Lots.Count));  // ↳ Kommt zum Verkauf.
         }  // ↳ Ende der Posten
         if(lines.Count==0)return Yes($"{town.Name}   ·   Die Ware ist unterwegs verdorben, nichts verkauft.");  // ↳ Nur nach einer Nacht unterwegs möglich.
-        var used=new Dictionary<string,int>();var values=new List<decimal>();decimal total=0;int units=0;  // ↳ Stück je Gruppe, Erlös je Posten und Summen.
-        foreach(var (line,n) in lines){  // ↳ Dieselbe Rechnung wie in der Vorschau.
-            string g=Townships.Group(line.K)!;int before=TownSold(town,g,run.Day)+used.GetValueOrDefault(g);  // ↳ Was der Ort am Aufbruchtag schon hatte.
-            decimal v=TownValue(town,line.K,line.Q,n,before,run.Day);used[g]=used.GetValueOrDefault(g)+n;  // ↳ Erlös und Gruppe fortschreiben.
-            values.Add(v);total+=v;units+=n;  // ↳ Summen.
-        }  // ↳ Ende der Rechnung
+        var (values,_,wish)=TownPrices(town,[..lines.Select(x=>(x.Line.K,x.Line.Q,x.N))],run.Day);  // ↳ Dieselbe Rechnung wie in der Vorschau, mit den Preisen und dem Wunsch des Aufbruchtags.
+        decimal total=values.Sum();int units=lines.Sum(x=>x.N);var used=new Dictionary<string,int>();  // ↳ Summen und Stück je Gruppe.
+        foreach(var (line,n) in lines){string g=Townships.Group(line.K)!;used[g]=used.GetValueOrDefault(g)+n;}  // ↳ Für die Nachwirkung.
         if(!Game.CanCreditSale(total,units))return No("Der Erlös lässt sich heute nicht mehr buchen.");  // ↳ Wie bei jedem Verkauf vor der ersten Buchung.
         for(int i=0;i<lines.Count;i++){var (line,n)=lines[i];var r=Game.BookSale(line.K,line.Q,n,values[i],regional:false);if(!r.Ok)return r;}  // ↳ Gemeinsamer Buchungsweg, ohne den Talmarkt zu füllen.
         var items=lines.SelectMany(x=>x.Line.Lots.GroupBy(id=>id).Select(g=>(FindLot(g.Key)!,g.Count()))).ToArray();  // ↳ Je Charge die Stückzahl.
@@ -214,8 +234,10 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
         foreach(string g in town.Groups){int n=TownSold(town,g,run.Day)+used.GetValueOrDefault(g);if(n>0)sold[g]=n;}  // ↳ Alter Rest und neuer Verkauf.
         if(!book.Visits.TryGetValue(town.Id,out var visit))book.Visits[town.Id]=visit=new(){First=run.Day};  // ↳ Erster Verkauf in diesem Ort.
         visit.Sold=sold;visit.Last=run.Day;visit.Trips++;visit.Revenue+=total;book.Trips++;book.Revenue+=total;Revision++;  // ↳ Buch fortschreiben.
+        if(wish!=null)visit.Granted.Add(wish.Week);  // ↳ Wunsch der Woche erfüllt, in dieser Woche bringt er nichts mehr.
         string what=string.Join(", ",lines.Select(x=>$"{x.N} × {Content.Goods[x.Line.K].Name}"));  // ↳ Was verkauft wurde.
-        return Yes($"{town.Name}   ·   {what}   ·   {Euro.Show(total,true)}");  // ↳ Rückmeldung für Tagebuch und Meldung.
+        string thanks=wish!=null?$"   ·   Wunsch von {wish.Person.Name.Split(' ')[0]} erfüllt":"";  // ↳ Dank mit Vornamen.
+        return Yes($"{town.Name}   ·   {what}   ·   {Euro.Show(total,true)}{thanks}");  // ↳ Rückmeldung für Tagebuch und Meldung.
     }  // ↳ Ende von FinishTown
     // Ladeprüfung eines laufenden Handelsgangs: Form des Auftrags, Ort und passendes Buch.
     bool ValidTownOrder(TaskOrder j)=>Townships.FromKey(j.K) is {} t&&TownIn(t)!=null&&S.Towns?.Trip?.At==t.Id&&Rim(j.Goal);  // ↳ Form prüft ValidForay.
@@ -233,6 +255,8 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Nachbarorte.
             if(Tract.Parse(id) is not {} t||t.Id!=id||TownIn(t) is not {} town||!TownKnown(town))return false;  // ↳ Nur erkundete Orte.
             if(v.First<b.Since||v.Last<v.First||v.Last>f.Day||v.Trips<1||v.Trips>v.Last-v.First+1||v.Revenue<=0||!Euro.Valid(v.Revenue))return false;  // ↳ Ein Gang je Tag.
             if(v.Sold.Any(s=>!town.Groups.Contains(s.Key)||s.Value<1||s.Value>town.Appetite(s.Key,true)))return false;  // ↳ Nachwirkung höchstens ein Tagesbedarf.
+            if(v.Granted is null||v.Granted.Count>v.Trips||v.Granted.Distinct().Count()!=v.Granted.Count||  // ↳ Je Woche höchstens ein erfüllter Wunsch, nie mehr als Gänge.
+                v.Granted.Any(w=>w<TownWishes.Week(v.First)||w>TownWishes.Week(v.Last)||TownWishes.For(S.Seed,town,w)==null))return false;  // ↳ Nur Wochen mit Besuch und einem Wunsch.
             trips+=v.Trips;revenue+=v.Revenue;  // ↳ Summen.
         }  // ↳ Ende der Orte
         if(trips!=b.Trips||revenue!=b.Revenue)return false;  // ↳ Summen stimmen.

@@ -1935,6 +1935,7 @@ native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
 native/TalCore/ToolTiers.cs	Quelle	Hofsimulation	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	Quelltext	–
 native/TalCore/TownTrade.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	Quelltext	–
+native/TalCore/TownWishes.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	Quelltext	–
 native/TalCore/Townships.cs	Quelle	Hofsimulation	Kern	BP-012 BP-058 BP-064 BP-065 BP-066 BP-093	Quelltext	–
 native/TalCore/Tracts.cs	Quelle	Hofsimulation	Kern	BP-012 BP-011 BP-063 BP-068 BP-093	Quelltext	–
 native/TalCore/TradeVarieties.cs	Quelle	Hofsimulation	Kern	BP-036 BP-065 BP-038 BP-032 BP-034	Quelltext	–
