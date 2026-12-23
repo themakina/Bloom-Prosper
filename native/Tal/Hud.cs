@@ -280,7 +280,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         }  // ↳ Ende von Bedingung Explaining
         if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(App.Panel is "" or "context"||InPanel){  // ↳ Führt den Zweig aus, wenn App.Panel is "" or "context"||InPanel
-            Marks();StartMarks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();  // ↳ Ruft Marks auf
+            Marks();StartMarks();DrawSeatAccess();DrawSplitPreview();DrawPanelForms();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();  // ↳ Weltmarken samt Sitzplatzzugang, Vorschau der Mischkultur, Umrissen aus Seitenfenstern, Gartenrunde und Weg zum Fachmarkt, dann Kopfleiste und Legende, alles unter den Fenstern.
             float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
             BeginBlock(new((ScreenSize.X-1600*z)*.5f,ScreenSize.Y-900*z),z);  // ↳ Ruft BeginBlock auf
             Status();PhaseTray();  // ↳ Ruft Status auf

@@ -354,6 +354,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK GIESSSTRAHL · 0,25 / 5,75 l · {few.drops} / {many.drops} Tropfen · Radius {few.radius:0.00} / {many.radius:0.00} m · beide abgebrochen");  // ↳ Gibt $"OK GIESSSTRAHL · 0,25 / 5,75 l… aus
     }  // ↳ Ende von MeasuredFlowChecks
 
+    // Kleinstes Rechteck um Bildpunkte, etwa um den Rand eines Beets so, wie die Kamera ihn zeigt.
+    static Rect2 Box(IEnumerable<Vector2> points){  // ↳ Umgibt jeden der Punkte.
+        Rect2? box=null;foreach(var p in points)box=box?.Expand(p)??new(p,Vector2.Zero);  // ↳ Beginnt am ersten Punkt und wächst mit jedem weiteren.
+        return box??default;  // ↳ Ohne Punkte ein leeres Rechteck.
+    }  // ↳ Ende von Box
     IEnumerable<int> FormChecks()  // ↳ Definiert FormChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von FormChecks
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…
@@ -409,6 +414,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mischkultur");yield return 0;  // ↳ Öffnet die Mischkultur über den Knopf im Beetfenster.
         KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="mixed","Hilfe zur Mischkultur · "+Ui.GuideTopic);  // ↳ F1 erklärt das Teilen statt der allgemeinen Hilfe (BP-136.01).
         KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="mixed","Mischkultur nach der Hilfe");  // ↳ Escape schließt nur die Hilfe, die Teilung bleibt offen.
+        // Die Mischkultur ist ein Seitenfenster: Kopf- und Werkzeugleiste bleiben, Lage und Größe folgen den Einstellungen, und die
+        // Vorschau der Teilung deckt auch im vergrößerten oder links angedockten Fenster genau das Beet. Bisher fehlten die Leisten,
+        // das Fenster stand fest rechts in Grundgröße.
+        int deskSize=Desk.Size,deskDock=Desk.Dock;var seenIssues=Ui.FaceIssues.ToHashSet();  // ↳ Bedienvorgaben und Befunde der Regeln vor der Probe.
+        try{  // ↳ Stellt die Vorgaben auch nach einem Fehlschlag wieder her.
+            foreach(var (size,dock) in new[]{(100,1),(113,1),(100,-1)}){  // ↳ Grundgröße rechts, vergrößert rechts, links angedockt.
+                Desk.Size=size;Desk.Dock=dock;Ui.DrawnForms=[];yield return 0;yield return 0;  // ↳ Zwei Bilder in der neuen Lage.
+                var forms=Ui.DrawnForms.ToArray();  // ↳ Umrisse beider Bilder, zuletzt die beiden Teile der Vorschau aus dem Weltdurchgang.
+                Rect2 bed=Box(circle.Form!.Rim.Select(v=>World.Eye.UnprojectPosition(World.OnGround(new(v.X,Architecture.FieldLift+.13f,v.Y))))),  // ↳ Rand des Hochbeets im Bild, in der Höhe der Vorschau.
+                    drawn=forms.Length>=2?Box(forms[^2].Points.Concat(forms[^1].Points)):default;  // ↳ Beide Teile zusammen, so wie sie im Bild liegen.
+                Ui.AuditFaces();var fresh=Ui.FaceIssues.Where(i=>!seenIssues.Contains(i)||i.StartsWith("Weltmarke im Fenster",StringComparison.Ordinal)).ToArray();  // ↳ Neue Befunde und jede Weltmarke im Fenster, links angedockt auch Band und Navigation ohne Überlagerung.
+                Must(Ui.InPanel&&Ui.HasAction("Ausruhen")&&bed.Position.DistanceTo(drawn.Position)<2&&bed.End.DistanceTo(drawn.End)<2&&fresh.Length==0,  // ↳ Seitenfenster mit Leisten, Vorschau genau auf dem Beet, keine neue Regelmeldung.
+                    $"Mischkultur als Seitenfenster · {size} % {(dock<0?"links":"rechts")} · Leisten {Ui.HasAction("Ausruhen")} · Vorschau {drawn} · Beet {bed} · "+string.Join(" / ",fresh));  // ↳ Nennt Lage, Leisten, beide Rechtecke und Befunde.
+            }  // ↳ Ende der drei Lagen.
+        }finally{Desk.Size=deskSize;Desk.Dock=deskDock;Ui.DrawnForms=null;}  // ↳ Keine bleibende Änderung der Bedienvorgaben.
         Hit("Bereich teilen");yield return 0;  // ↳ Teilt das runde Beet in zwei Halbkreise.
         var one=V.At(new(0,1))!;var two=V.At(new(3,1))!;  // ↳ Initialisiert one mit V.At(new(0,1))!
         Must(one.Id!=two.Id&&one.BedNumber==two.BedNumber&&Math.Abs(one.Area+two.Area-4*Math.PI)<1e-5,"Flächen der Halbkreise");  // ↳ Prüft „Flächen der Halbkreise“

@@ -1,5 +1,43 @@
 # 1.6.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Umrisse aus Seitenfenstern und Hinweisband neben der Navigation
+
+[Spielcode db1ede4c2c7c](https://github.com/themakina/Bloom-Prosper/commit/db1ede4c2c7ca69c8af0e24d80b93f07cf4457bd4fc617fcce3b257b48110cc2) · [Prüfstand d5545e57c4ba](https://github.com/themakina/Bloom-Prosper/commit/d5545e57c4ba08abc66fbbbd633a8886f3f8cf7f1f795010b3a43ff8a4400fd7) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik13-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik13-Linux.txt 'Fensteroptik Paket 13: Seitenfenster melden Umrisse auf dem Boden an, Regel Weltmarke im Fenster, Hinweisband neben links angedocktem Seitenfenster hinter der Navigation; voller Kern- und Clientlauf mit Hilfezielen und Gartenprobe' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Der Saatplan eines geteilten Beets zeichnete den Umriss seiner Teilfläche selbst, also unter dem Versatz und der Vergrößerung des Seitenfensters. Im vergrößerten oder links angedockten Saatplan lag der Umriss an falscher Stelle und über dem Fenster. Paket 12 hatte denselben Fehler an der Vorschau der Mischkultur behoben. Neben einem links angedockten Seitenfenster lag außerdem das Hinweisband über der Navigation, etwa über „Hof“ (BP-105.05).
+
+- **Anmelden statt zeichnen.** `PanelForm` in [Bearings.cs](../../native/Tal/Bearings.cs) nimmt einen Umriss mit Farbe und Bauart an. `DrawPanelForms` zeichnet die Anmeldungen im Weltdurchgang von [Hud.cs](../../native/Tal/Hud.cs) unter dem Fenster, solange das anmeldende Fenster offen und nicht eingeklappt ist. Das Fenster meldet in jedem Bild neu an. `SeedDraftPanel` in [SeedShopping.cs](../../native/Tal/SeedShopping.cs) meldet die Teilfläche an.
+- **Regel „Weltmarke im Fenster“.** `MarkForm` und `Boundary` zählen Umrisse, die zwischen `StartPanel` und `FinishPanel` entstehen. `LintFaces` in [FaceChecks.cs](../../native/Tal/FaceChecks.cs) meldet sie im offenen Seitenfenster. In Proben läuft `LintFaces` in jedem Bild, so fällt jedes Seitenfenster auf, das in einer Clientprobe selbst auf den Boden zeichnet.
+- **Hinweisband neben der Navigation.** Neben einem links angedockten Seitenfenster rückt `FarmHud` die Navigation hinter das Fenster. `GuideRibbon` in [GuideSheet.cs](../../native/Tal/GuideSheet.cs) verschiebt das Hinweisband dann so, dass es zehn Punkte hinter der Navigation beginnt, und zeichnet es mit `SideRibbon` in einem eigenen Block. Seine Schaltflächen liegen danach an der verschobenen Stelle. Rechts angedockt, frei verschoben und ohne Fenster bleibt das Band, wo es war.
+- **Proben.** `OK TEILFLÄCHE IM SAATPLAN` öffnet den Saatplan der rechten Teilfläche eines geteilten Erbsenbeets in Grundgröße rechts, auf 113 % vergrößert und links angedockt. Der zuletzt gezeichnete grüne Umriss deckt im Bild genau den Rand der Teilfläche, und die Regeln melden nichts Neues. `OK MISCHBEET` prüft in denselben drei Lagen zusätzlich die Regeln der Ansicht. Beide Proben werten jede „Weltmarke im Fenster“ als Fehler, auch aus Bildern vor der Probe.
+- **Gegenproben.** Vier Gegenproben scheitern. Zeichnet der Saatplan die Teilfläche wieder selbst, scheitert `--tal-check --tal-kauf` schon in Grundgröße an „Weltmarke im Fenster · seeds · 1“. Zeichnet die Mischkultur ihre Vorschau wieder aus dem Fenster, scheitert `OK MISCHBEET` in Grundgröße an „Weltmarke im Fenster · mixed · 2“. Ohne `DrawPanelForms` im Weltdurchgang fehlt der grüne Umriss ganz („Umriss (0, 0), (0, 0)“). Ohne die Verschiebung des Hinweisbands scheitern Saatplan und Mischkultur links angedockt an „Überlagerung · seeds · Hof  H (449, 130), (208, 46) / Kontexthilfe (577, 118), (553, 45)“, die Mischkultur ebenso mit „mixed“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1450 OK-Zeilen: dieselben 1449 wie Fensteroptik12-Linux, dazu `OK TEILFLÄCHE IM SAATPLAN`. Anders sind nur die Zeitwerte in `OK BODENFEUCHTE`, `OK KI-SKALA` und `OK Routenvergleich`. `OK SCHALTFLÄCHEN REGELN` meldet wie bisher 56 Ansichten ohne Befund, also auch keine „Weltmarke im Fenster“.
+
+Windows und die persönliche Abnahme stehen aus.
+
+## Landkarte, Mischkultur und Versalzeilen
+
+[Spielcode ea61a4e0fb4e](https://github.com/themakina/Bloom-Prosper/commit/ea61a4e0fb4ea411ff3e3311021a84b17a656e80c5698a4531d71aa95f6ec309) · [Prüfstand ed8faba9af61](https://github.com/themakina/Bloom-Prosper/commit/ed8faba9af61646be8c4cbc61d68f7c7b5c34315b667826f1c410f3d109bacd0) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik12-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Fensteroptik12-Linux.txt 'Fensteroptik Paket 12: Landkarte mit Hilfestreifen, Mischkultur als Seitenfenster, Einheiten in Versalzeilen' --tal-regen
+```
+
+In Entwicklung auf main, nicht in 1.6.0.0. Über dem Kopf der Landkarte lag das Hinweisband, weil `GuideRibbon` große Fenster aus einer eigenen Liste ohne die Landkarte las. Die Mischkultur sah aus wie ein Seitenfenster, stand aber nicht in `IsSide`: Kopf- und Werkzeugleiste, Menü und Fensterleiste fehlten, das Fenster blieb rechts in Grundgröße, und die Vorschau der Teilung lag im vergrößerten oder links angedockten Fenster neben dem Beet und über dem Fenster. Versalzeilen schrieben Einheiten groß, etwa „BEET 294 / 4 M²“ und „1 GEBIET = 72 × 72 M“ (BP-105.05, BP-105.06).
+
+- **Große Fenster aus der Liste der Seitenfenster.** `GuideRibbon` in [GuideSheet.cs](../../native/Tal/GuideSheet.cs) zählt jedes offene Fenster außer den Seitenfenstern (`IsSide` in [Layout.cs](../../native/Tal/Layout.cs)) und dem Weltmenü als großes Fenster, wie die Regeln in `LintFaces`. Unter der Landkarte steht jetzt der Streifen mit Hilfe, Wissen und Hofrat.
+- **Mischkultur als Seitenfenster.** `IsSide` nennt die Mischkultur, `PanelTitle` ihren Titel im eingeklappten Fenster. `DrawSplitPreview` in [SketchPanel.cs](../../native/Tal/SketchPanel.cs) zeichnet die Vorschau mit den Weltmarken in [Hud.cs](../../native/Tal/Hud.cs), also unter dem Fenster. `SplitPieces` teilt das Beet für die Vorschau und für die Flächen im Fenster.
+- **Versalzeilen.** `Caps` in [TextFlow.cs](../../native/Tal/TextFlow.cs) schreibt die Ortszeile großer Fenster (`Modal` in [Windows.cs](../../native/Tal/Windows.cs)) und die Kopfzeile der Seitenfenster (`SideHead` in [Planner.cs](../../native/Tal/Planner.cs)) groß. Einheitenzeichen hinter einer Zahl, wie `UnitWord` sie kennt, bleiben unverändert, „Uhr“, „Stück“, „Min“ und „Std“ werden groß.
+- **Proben.** `OK LESBARKEIT` prüft `Caps` an einer Kopfzeile mit m², °C, kg, l, Uhr und Malzeichen. `OK LANDKARTE IM SPIEL` verlangt, dass die Hilfe unterhalb der Fensterkarte beginnt. `OK MISCHBEET` in der Gartenprobe (`--tal-bench --tal-regen`) öffnet die Mischkultur in Grundgröße rechts, auf 113 % vergrößert und links angedockt: Sie ist ein Seitenfenster mit Kopfleiste, und beide Teile der Vorschau decken im Bild genau den Rand des Hochbeets. Dafür hält `DrawnForms` in [Bearings.cs](../../native/Tal/Bearings.cs) während der Probe die Lage jedes Umrisses im Bild fest.
+- **Gegenproben.** Vier Gegenproben scheitern. Ohne die Mischkultur in `IsSide` scheitert die Probe der Mischkultur in Grundgröße an den Leisten („Mischkultur als Seitenfenster · 100 % rechts · Leisten False“). Zeichnet `MixedBedPanel` die Vorschau wieder selbst, liegt sie bei 113 % neben dem Beet („113 % rechts · Leisten True · Vorschau (-107.86, 515.39), (1612.81, 1029.08) · Beet (85.63, 469.44), (1427.27, 910.69)“). Mit der früheren Liste großer Fenster in `GuideRibbon` scheitert `--tal-check --tal-landkarte` an „Hilfestreifen unter der Landkarte“. Ohne die Ausnahme für Einheiten scheitert `--tal-check --tal-lesbar` an „BEET 294 / 4 M² · BIS -3 °C, 12 KG UND 5 L“.
+- **Übrige Prüfzeilen.** Der Lauf hat 1449 OK-Zeilen: dieselben 1396 wie Sammlung23-Linux im Kern-, Spiel- und Hilfezielteil, dazu 53 aus der Gartenprobe mit `OK MISCHBEET`. Anders sind nur Zählwerte: `OK SCHALTFLÄCHEN FORMAT` prüft 39554 statt 39518 Ziele, `OK LANDKARTE IM SPIEL` 347 statt 290 und `OK FUNDSTELLEN IM SPIEL` 95 statt 84 Bedienflächen, weil der Hilfestreifen unter der Landkarte hinzukommt. Dazu schwanken die Zeitwerte in `OK BODENFEUCHTE`, `OK KI-SKALA` und `OK Routenvergleich`.
+
+Windows und die persönliche Abnahme stehen aus.
+
 ## Zeilen in Fenstern ohne Kleinstschrift
 
 [Spielcode f91caac229f6](https://github.com/themakina/Bloom-Prosper/commit/f91caac229f62979d6e7c8db1ab94d2fd20331e856407a1116049127f78cace2) · [Prüfstand 576ab2461aef](https://github.com/themakina/Bloom-Prosper/commit/576ab2461aefc324e24726baacc44ccb461475a561238a1fc8816037ad1fec2a) · [Vollständiger Prüflauf unter Linux](Tests31/Fensteroptik11-Linux.txt)

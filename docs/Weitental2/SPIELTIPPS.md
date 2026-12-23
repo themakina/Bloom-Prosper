@@ -195,6 +195,8 @@ Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für dei
 
 Klicke ein leeres Freilandbeet an und öffne **Mischkultur**. Wähle **Links / rechts** oder **Oben / unten**. Bei mehr als zwei Metern in dieser Richtung kannst du die Position der Trennlinie ändern. Prüfe die grünen und goldenen Flächen und klicke **Bereich teilen**. Beide Teile brauchen eine zusammenhängende Fläche von mindestens 0,5 m² und eigene Meterzellen.
 
+> **In Entwicklung auf main** · **Fenster Mischkultur** · Die Mischkultur ist ein Seitenfenster wie das Beetfenster. Kopf- und Werkzeugleiste bleiben sichtbar, das Fenster folgt Lage und Größe der Seitenfenster aus [F4](#bedienung-und-kamera) und lässt sich mit **–** einklappen. Die grünen und goldenen Flächen liegen auch im vergrößerten oder links angedockten Fenster auf dem Beet.
+
 Wähle unter **Saatgut** zuerst Radieschen und klicke den ersten Teil an. Wähle Schnittlauch für den zweiten. Die Umrandung bleibt gemeinsam. Aussaat, Wasser, Wachstum, Pflege und Ernte gelten nur für den gewählten Teil. Eine weitere Kultur passt hinein, wenn du eine noch freie Teilfläche erneut teilst. Für **Alle Bereiche vereinen** müssen alle Teile frei sein. Feuchte und Nährstoffe werden nach Fläche gemittelt.
 
 **Wie viel brauche ich?** Bei normalem Abstand gelten für Radieschen auf trockenem Boden ohne Schäden diese Beispielwerte.
@@ -2479,6 +2481,8 @@ Arbeit, die Mira oder Angestellte im Dienst schon übernehmen, lässt sie aus, e
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
 > **In Entwicklung auf main · Lange Zeilen ganz lesen** · Passt eine Zeile nicht in ihr Fenster, steht sie in zwei Zeilen oder endet am letzten ganzen Satz. Halte den Zeiger darauf, dann zeigt die Kurzinfo den vollen Text. Lange Warenlisten nennen die ersten Namen und zählen den Rest, etwa „und 7 weitere“.
+
+> **In Entwicklung auf main · Links angedockte Fenster** · In 1.6.0.0 liegt das Hinweisband neben einem links angedockten Seitenfenster über **Hof** in der Navigation. Der Saatplan eines geteilten Beets zeigt die gewählte Teilfläche im vergrößerten oder links angedockten Fenster an falscher Stelle. Ab der nächsten Ausgabe beginnt das Hinweisband hinter der Navigation, und die Teilfläche liegt in jeder Fensterlage auf dem Beet.
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **X** öffnet das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 

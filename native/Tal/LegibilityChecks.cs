@@ -24,6 +24,10 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         // Maße mit Malzeichen bleiben ganz. Folgt dem Malzeichen keine Zahl, hängt es nur an seiner Zahl.
         var measure=Hud.Words("Jedes Beet misst 2 × 2 m. Heute 3 × zum Brunnen");  // ↳ Hinweis aus „Beete anlegen“ und eine Zählung der Gießroute.
         Must(measure.Contains("2 × 2 m.")&&measure.Contains("3 ×")&&measure.Contains("zum"),"Maß mit Malzeichen in einem Wort · "+string.Join(" | ",measure));  // ↳ Zahl, Malzeichen, Zahl und Einheit bleiben zusammen.
+        // Versalzeilen: Großbuchstaben bis auf Einheitenzeichen hinter einer Zahl. Vorher stand im Kopf der Mischkultur „BEET 294 / 4 M²“.
+        string caps=Hud.Caps("Beet 294   /   4 m²   ·   bis -3 °C, 12 kg und 5 l   ·   ab 12 Uhr   ·   2 × 2 m");  // ↳ Kopfzeile der Mischkultur und weitere Angaben dieser Form.
+        Must(caps=="BEET 294   /   4 m²   ·   BIS -3 °C, 12 kg UND 5 l   ·   AB 12 UHR   ·   2 × 2 m"&&Hud.Caps("Auengrund / Tag 617 / 35.467,45 €")=="AUENGRUND / TAG 617 / 35.467,45 €",  // ↳ Einheiten bleiben, „Uhr“ wird groß.
+            "Einheiten in Versalzeilen · "+caps);  // ↳ Nennt die erzeugte Zeile.
 
         // 2 · Zeilen mit der Spielschrift: Passt die Zahl gerade noch, die Einheit aber nicht, rückt die Zahl mit in die nächste Zeile.
         (string Lead,string Tail)[] breaks=[("Am Abend messen wir im Tal 21","°C und morgen etwas mehr"),("Die Fahrt kostet heute 12,50","€ für Hin- und Rückweg"),  // ↳ Temperatur und Geld.
