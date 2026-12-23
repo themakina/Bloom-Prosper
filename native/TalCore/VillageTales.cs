@@ -9,7 +9,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // nach Geburtstag, Vorstellung und Fest. Fällt eine andere Zeile, etwa weil das lokale Modell wählt, zählt das Kapitel
 // trotzdem, die Rückmeldung nennt es dann mit Titel. Welche Fassung die Person
 // erzählt, entscheidet der Hof in diesem Augenblick: Kundenbuch, abgesagte Lieferungen, Bitten der Talgeschichte, Geschenke,
-// Ernte, Anlagen, Gläser, Dorfschau, eigenes Saatgut und entdeckte Orte. Manche Fassungen enden mit einer Bitte, etwa
+// Ernte, Anlagen, Gläser, Dorfschau, eigenes Saatgut, entdeckte Orte und auf Höfen mit Dorfleben die Haltung des Haushalts
+// aus seinen Erinnerungen an Geschäfte mit dem Hof (BP-083.05). Manche Fassungen enden mit einer Bitte, etwa
 // Tomaten zu schenken. Spätere Kapitel fragen dieselbe Bedingung ab und erzählen je nach Ausgang anders weiter. Der
 // Spielstand merkt sich nur die erzählte Fassung je Kapitel und den Tag des letzten Kapitels. Geschichten buchen nichts:
 // keine Punkte über das Gespräch hinaus, kein Geld und keine Ware.
@@ -36,7 +37,7 @@ public static class FriendTales  // ↳ Katalog der Geschichten
         ["{hanna}"]="hanna",["{jonas}"]="jonas",["{ida}"]="ida",["{leon}"]="leon",  // ↳ Haushalte im Dorf, umbenennbar
         ["{emil}"]="inn",["{johann}"]="mill",["{lotte}"]="market"};  // ↳ Abnehmer der Dorfanfragen aus dem Katalog
     // Bedingungen ohne Angabe. Die übrigen tragen ihre Angabe nach einem Doppelpunkt: ernte, geschenkt, kauf, anlage, ort, kN.
-    static readonly string[] plain=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","medaille","schau","saat"];  // ↳ Einfache Bedingungen
+    static readonly string[] plain=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","medaille","schau","saat","zufrieden","skeptisch"];  // ↳ Einfache Bedingungen, die letzten beiden lesen die Haltung des Haushalts
     static bool Key(string s)=>s is {Length:>0 and <=16}&&s.All(c=>char.IsAsciiLetterLower(c)||char.IsAsciiDigit(c)||c=='_');  // ↳ Kennungen wie bei den Anliegen
     static InvalidDataException Bad(string what,string line)=>new("Freundschaft · "+what+" "+line);  // ↳ Eine fehlerhafte Tabelle bricht den Start ab
     // Länge eines Textes, nachdem jeder Platzhalter einen Namen der größten erlaubten Länge bekommen hat.
@@ -116,6 +117,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Geschichten d
             "medaille"=>Chronicle.Measure(S,"schau")>0,  // ↳ Eine Medaille der Dorfschau
             "schau"=>S.Chronicle?.Judged.Count>0,  // ↳ Ein Stück bei einer Dorfschau eingereicht
             "saat"=>Chronicle.Measure(S,"saat")>0,  // ↳ Eigenes Saatgut gewonnen
+            "zufrieden"=>MoodWord(Attitude(id)) is "zufrieden" or "dankbar" or "begeistert",  // ↳ Haltung heute mindestens zufrieden, wie das Wort im Fenster. Ohne Dorfleben immer neutral
+            "skeptisch"=>MoodWord(Attitude(id)) is "skeptisch" or "enttäuscht" or "verärgert",  // ↳ Haltung heute höchstens skeptisch, ab hier ist auch eine Aussprache möglich
             "ernte"=>arg.Split(',').Any(k=>F.Collection.GetValueOrDefault(k)>0),  // ↳ Eine der Waren in der Hofsammlung
             "geschenkt"=>f!=null&&arg.Split(',').Any(f.Learned.Contains),  // ↳ Eine der Waren dieser Person geschenkt
             "kauf"=>(PatronOf(id)?.Units??0)>=int.Parse(arg,CultureInfo.InvariantCulture),  // ↳ So viele Stück hat der Haushalt bei dir gekauft

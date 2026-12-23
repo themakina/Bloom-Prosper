@@ -6,8 +6,9 @@ namespace Tal;  // ↳ Ordnet den Hofverkauf der Nachbarhöfe dem Tal zu.
 // Betriebsbuch bis zur Hälfte seiner frischen Ernte am Hoftor, bevor der Rest an den Regionalmarkt geht. Ein Haushalt
 // kauft dort höchstens zwei Stück, wenn sein Zug zum Nachbarn größer ist als seine Bindung an deinen Hof (GatePullOf).
 // Der Zug ist der Preisvorteil gegen den heutigen Marktpreis in Prozent, dazu 6 für eine Lieblingsware und 10, wenn er
-// seit drei Tagen oder noch nie bei dir eingekauft hat. Die Bindung ist 5 plus Vertrauen aus den Wirkungsketten und
-// Treueaufschlag aus dem Kundenbuch. Der Kauf läuft durch dieselben Bücher wie ein Kauf bei dir: Geldbörse und
+// seit drei Tagen oder noch nie bei dir eingekauft hat. Die Bindung ist 5 plus Vertrauen aus den Wirkungsketten,
+// Treueaufschlag aus dem Kundenbuch und die Erinnerungen des Haushalts an deinen Hof (BP-083.05, MemoryPoints, −6 bis +6,
+// derselbe Anteil wie an der Haustür). Der Kauf läuft durch dieselben Bücher wie ein Kauf bei dir: Geldbörse und
 // Haushaltsbuch (Spend), Vorrat (Logistics.Food) und Tagesbedarf (Logistics.Bought). Das Geld kommt in die Kasse des
 // Nachbarhofs. Hofkasse, Lager und Kundenbuch deines Hofs bleiben unberührt. War der Haushalt in den letzten sieben
 // Tagen dein Kunde und hat er in dieser Zeit noch nicht beim Nachbarn gekauft, meldet die Hofpost den Kundenwechsel mit
@@ -20,10 +21,10 @@ public sealed record GateSale(int Day,int Household,string K,int Units,decimal P
 }  // ↳ Ende von GateSale
 
 // Zug eines Haushalts zum Hoftor und seine Bindung an deinen Hof für eine Ware, mit dem stärksten Grund.
-public sealed record GatePull(int Household,string K,decimal Price,int Discount,int Favour,int Neglect,int Trust,int Loyalty,string Reason)  // ↳ Nur für Kern, Fenster und Proben, nie gespeichert.
+public sealed record GatePull(int Household,string K,decimal Price,int Discount,int Favour,int Neglect,int Trust,int Loyalty,int Memory,string Reason)  // ↳ Nur für Kern, Fenster und Proben, nie gespeichert. Memory sind die Prozentpunkte aus den Erinnerungen.
 {  // ↳ Beginn von GatePull
     public int Pull=>Discount+Favour+Neglect;  // ↳ Preisvorteil, Lieblingsware und Abwesenheit zusammen.
-    public int Bond=>RivalFirm.Bond+Trust+Loyalty;  // ↳ Grundtreue, Vertrauen und Treueaufschlag zusammen.
+    public int Bond=>RivalFirm.Bond+Trust+Loyalty+Memory;  // ↳ Grundtreue, Vertrauen, Treueaufschlag und Erinnerungen zusammen, schlechte Erinnerungen lockern die Bindung.
     public bool Buys=>Pull>Bond;  // ↳ Erst ein größerer Zug als die Bindung lockt den Haushalt ans Hoftor.
 }  // ↳ Ende von GatePull
 
@@ -41,15 +42,19 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Hofverkauf d
         int favour=Favorite(id,k)?RivalFirm.Favour:0;  // ↳ Lieblingsware wie an der Haustür.
         var patron=PatronOf(id);int away=patron==null?0:F.Day-patron.Last;  // ↳ Letzter Einkauf bei dir laut Kundenbuch.
         int neglect=patron==null||away>=RivalFirm.Absent?RivalFirm.Neglect:0;  // ↳ Ohne Einkauf bei dir seit drei Tagen oder überhaupt.
-        int trust=TrustBonus(id),loyalty=Loyalty(id);  // ↳ Bindung aus Wirkungsketten und Kundenbuch.
+        int trust=TrustBonus(id),loyalty=Loyalty(id),memory=MemoryPoints(id,k);  // ↳ Bindung aus Wirkungsketten, Kundenbuch und Erinnerungen an deinen Hof, ohne Dorfleben ist memory null.
         string reason=new (int Part,string Text)[]{  // ↳ Reihenfolge entscheidet bei gleichen Anteilen.
             (neglect,patron==null?"noch nie bei dir eingekauft":$"seit {away} Tagen kein Einkauf bei dir"),  // ↳ Abwesenheit zuerst.
             (discount,$"{discount} % unter dem Marktpreis"),  // ↳ Dann der Preisvorteil.
             (favour,$"{Content.Goods[k].Name} ist Lieblingsware"),  // ↳ Dann die Lieblingsware.
+            (-memory,memory<0?GateGrudge(id):""),  // ↳ Dann eine schlechte Erinnerung an deinen Hof, der Satz nur bei schlechter Erinnerung.
             (-trust,$"Vertrauen zu deinem Hof {TrustName(trust)}")}  // ↳ Zuletzt ein verstimmter Haushalt.
             .Where(x=>x.Part>0).OrderByDescending(x=>x.Part).Select(x=>x.Text).FirstOrDefault()??"";  // ↳ Ohne positiven Anteil kein Grund.
-        return new(id,k,price,discount,favour,neglect,trust,loyalty,reason);  // ↳ Nie gespeichert.
+        return new(id,k,price,discount,favour,neglect,trust,loyalty,memory,reason);  // ↳ Nie gespeichert.
     }  // ↳ Ende von GatePullOf
+    // Grund aus den Erinnerungen: die stärkste wirksame schlechte Erinnerung des Haushalts mit ihrer Zeile wie in der
+    // Hofpost des Gedächtnisses, etwa „erinnert sich an „Kopfsalat · Übergabe abgesagt““. Nur gefragt, wenn sie den Zug stärkt.
+    string GateGrudge(int id)=>Strongest(HomeCircle,HomeKey(id),-1) is {} n?$"erinnert sich an „{MemoryText(n)}“":"schlechte Erinnerung an deinen Hof";  // ↳ Höchstens 80 Zeichen im Beleg, die längste Ware mit der längsten Zeile passt.
     // Hat der Haushalt in den letzten sieben Tagen schon an einem Hoftor gekauft?
     bool GateRecent(int id)=>Neighbours.Any(f=>f.Firm?.Gate?.Any(g=>g.Household==id&&g.Day>F.Day-RivalFirm.Recent)==true);  // ↳ Höchstens eine Wechselmeldung je Haushalt und Woche.
 

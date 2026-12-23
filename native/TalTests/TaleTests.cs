@@ -5,7 +5,8 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 // BP-058.19 · Geschichten der Dorfbewohner. Die Tabelle hat je Person 15 Kapitel mit einer letzten Fassung ohne Bedingung,
 // die zwölf früheren Geschichten bleiben als Fassungen erhalten. Kapitel kommen nur ab ihrer Stufe, eines nach dem anderen und
 // mit drei Tagen Abstand, ab Kapitel 11 mit einer Woche, die Kernregel nimmt sie nach Geburtstag, Vorstellung und Fest. Die
-// Fassung folgt den Entscheidungen des Hofs, Bitten zeigen ihren Stand und verändern das nächste Kapitel. Erzählen bucht nichts
+// Fassung folgt den Entscheidungen des Hofs und auf Höfen mit Dorfleben der Haltung des Haushalts, Bitten zeigen ihren Stand
+// und verändern das nächste Kapitel. Erzählen bucht nichts
 // außer dem Gespräch selbst, der Speicherstand hält Fassungen und Tag, die Ladeprüfung weist falsche Einträge ab. Wählt das
 // lokale Modell eine andere Zeile, zählt das Kapitel trotzdem.
 public static class TaleTests  // ↳ Bündelt die Proben der Geschichten.
@@ -44,7 +45,7 @@ public static class TaleTests  // ↳ Bündelt die Proben der Geschichten.
         // Tabelle: 15 Kapitel je Person, jede letzte Fassung ohne Bedingung, alle Texte passen auch mit langen Namen.
         var rows=FriendCards.All.Values.SelectMany(c=>c.Tales.SelectMany(t=>t)).ToArray();  // ↳ Alle Fassungen.
         Check(FriendCards.All.Values.All(c=>c.Tales.Count==FriendTales.Chapters&&c.Tales.All(t=>t.Count>=1&&t[^1].When.Count==0&&t.SkipLast(1).All(r=>r.When.Count>0))),"15 Kapitel mit letzter Fassung");  // ↳ Je Kapitel genau eine Fassung ohne Bedingung, als letzte.
-        Check(rows.Length==137&&rows.Count(r=>r.Ask!="")==44&&rows.All(r=>FriendTales.Worst(r.Text)<=Valley.FriendLineLength),$"Fassungen und Bitten · {rows.Length} und {rows.Count(r=>r.Ask!="")}");  // ↳ Umfang der Tabelle.
+        Check(rows.Length==161&&rows.Count(r=>r.Ask!="")==46&&rows.All(r=>FriendTales.Worst(r.Text)<=Valley.FriendLineLength),$"Fassungen und Bitten · {rows.Length} und {rows.Count(r=>r.Ask!="")}");  // ↳ Umfang der Tabelle.
         Check(Former.All(t=>rows.Any(r=>r.Text.StartsWith(t,StringComparison.Ordinal))),"Frühere Geschichten erhalten · "+string.Join(" | ",Former.Where(t=>!rows.Any(r=>r.Text.StartsWith(t,StringComparison.Ordinal)))));  // ↳ Nichts geht verloren.
         Check(FriendTales.Stage(1)==1&&FriendTales.Stage(2)==1&&FriendTales.Stage(3)==2&&FriendTales.Stage(10)==5&&FriendTales.Stage(15)==5&&  // ↳ Zwei Kapitel je Stufe, danach Stufe 5.
             FriendTales.GapBefore(10)==FriendTales.Gap&&FriendTales.GapBefore(11)==FriendTales.LateGap,"Kapitel je Stufe und Abstand");  // ↳ Wochenabstand im dritten Bogen.
@@ -91,7 +92,7 @@ public static class TaleTests  // ↳ Bündelt die Proben der Geschichten.
         // Bedingungen einzeln: jede liest nur den Spielstand.
         var t=Valley.Create(4711);Level(t,4,1);var ida=Of(t,4);  // ↳ Hof mit Freundschaft zum Café.
         bool H(string w)=>t.TaleHolds(4,ida,w);  // ↳ Kurzform.
-        string[] none=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","medaille","schau","saat","ernte:berry","geschenkt:berry","kauf:1","anlage:hive","ort:muehlenstelle","k1:grund"];  // ↳ Alles falsch auf einem neuen Hof.
+        string[] none=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","medaille","schau","saat","zufrieden","skeptisch","ernte:berry","geschenkt:berry","kauf:1","anlage:hive","ort:muehlenstelle","k1:grund"];  // ↳ Alles falsch auf einem neuen Hof.
         Check(none.All(w=>!H(w)),"Neuer Hof erfüllt nichts · "+string.Join(" ",none.Where(H)));  // ↳ Keine Bedingung gilt.
         t.Annals.Patrons[4]=new Patron(1,t.F.Day,20,30,0,0,0,60m,1);t.F.Collection["berry"]=2;t.Annals.Jars=1;t.Diary.OwnSeeds["pea"]=1;  // ↳ Stammkunde mit Absage, Beeren, Glas, Saat.
         t.Annals.Shows=[new ShowEntry(t.F.Day,"obst","berry",1,1,1)];(t.S.Outskirts??=new()).Lore=new(){["muehlenstelle"]=t.F.Day};  // ↳ Dorfschau und Mühlenstelle.
@@ -101,6 +102,27 @@ public static class TaleTests  // ↳ Bündelt die Proben der Geschichten.
         string own=t.S.Sites.First(b=>b.Owner==0).Kind;  // ↳ Eine Anlage, die jeder Hof hat.
         string[] all=["kunde","stamm","absage","anliegen","liegen","liebling","abneigung","glaeser","schau","saat","ernte:berry","geschenkt:berry","kauf:30","anlage:"+own,"ort:muehlenstelle","k1:grund"];  // ↳ Jetzt alles wahr.
         Check(all.All(H)&&!H("kauf:31")&&!H("geschenkt:apple")&&!H("k1:liebling")&&!H("anlage:hive"),"Bedingungen lesen den Spielstand · "+string.Join(" ",all.Where(w=>!H(w))));  // ↳ Und Grenzen.
+
+        // Haltung (BP-083.05): Auf einem Hof mit Dorfleben erzählt ein zufriedener oder skeptischer Haushalt manche Kapitel anders,
+        // ab dem Morgen nach dem Anlass. Diese Fassungen stehen nur vor der Grundfassung und tragen deren Bitte. Ohne Dorfleben
+        // bleibt die Haltung neutral, und es gilt die Grundfassung wie bisher.
+        bool Placed(IReadOnlyList<TaleRow> c){var m=c.Where(r=>r.When.Any(w=>w is "zufrieden" or "skeptisch")).ToArray();  // ↳ Fassungen nach der Haltung in einem Kapitel.
+            return c.Skip(c.Count-1-m.Length).Take(m.Length).SequenceEqual(m)&&m.All(r=>r.Ask==c[^1].Ask&&r.Wish.SequenceEqual(c[^1].Wish));}  // ↳ Direkt vor der letzten Fassung, mit derselben Bitte.
+        int moods=rows.Count(r=>r.When.Any(w=>w is "zufrieden" or "skeptisch"));  // ↳ Fassungen nach der Haltung.
+        Check(moods==24&&FriendCards.All.Values.All(c=>c.Tales.All(Placed)),$"Haltung nur vor der Grundfassung · {moods}");  // ↳ Alle übrigen Fassungen gelten wie bisher.
+        var calm=Valley.NewFarm(58020);Level(calm,5,1);var pleased=Copy(calm);var cross=Copy(calm);  // ↳ Derselbe neue Hof dreimal, Nachbarschaft mit dem Markt.
+        pleased.Memorize(Valley.HomeCircle,"5","premium","tomato");pleased.Memorize(Valley.HomeCircle,"5","premium","carrot");  // ↳ Zweimal beste Güte.
+        cross.Memorize(Valley.HomeCircle,"5","abgesagt","tomato");  // ↳ Eine abgesagte Übergabe.
+        bool M(Valley x,string w)=>x.TaleHolds(5,Of(x,5),w);  // ↳ Bedingung beim Markt.
+        Check(!M(pleased,"zufrieden")&&!M(cross,"skeptisch"),"Haltung erst ab dem Morgen danach");  // ↳ Am selben Tag neutral.
+        foreach(var x in new[]{calm,pleased,cross})Sleep(x);  // ↳ Über Nacht.
+        Check(pleased.AttitudeName(5)=="zufrieden"&&M(pleased,"zufrieden")&&!M(pleased,"skeptisch")&&cross.AttitudeName(5)=="skeptisch"&&M(cross,"skeptisch")&&  // ↳ Wie das Wort im Fenster,
+            !M(cross,"zufrieden")&&calm.AttitudeName(5)=="neutral"&&!M(calm,"zufrieden")&&!M(calm,"skeptisch"),"Haltung als Bedingung");  // ↳ neutral ohne Erinnerung.
+        foreach(var x in new[]{calm,pleased,cross}){string was=Business(x);Check(Tell(x,5).Ok&&Business(x)==was,"Kapitel nach der Haltung bucht nichts");}  // ↳ Erstes Kapitel beim Markt.
+        Check(Of(calm,5).Tales is ["grund"]&&Of(pleased,5).Tales is ["zufrieden"]&&Of(cross,5).Tales is ["skeptisch"]&&pleased.Friendship(5).Line!=cross.Friendship(5).Line,  // ↳ Drei Ausgänge
+            "Erstes Kapitel folgt der Haltung");  // ↳ aus demselben Hof.
+        var old=Valley.Create(58020);Level(old,5,1);old.Memorize(Valley.HomeCircle,"5","abgesagt","tomato");Sleep(old);  // ↳ Älterer Hof ohne Dorfleben.
+        Check(!M(old,"skeptisch")&&old.TaleDue(5)?.Variant=="grund","Ohne Dorfleben keine Haltung");  // ↳ Grundfassung wie bisher.
 
         // Speicherstand: neue Felder fehlen, bis ein Kapitel erzählt ist. Falsche Einträge weist die Ladeprüfung ab.
         var fresh=Valley.Create(5);Level(fresh,3,2);  // ↳ Gute Nachbarschaft mit der Mühle, noch ohne Gespräch.
@@ -134,7 +156,8 @@ public static class TaleTests  // ↳ Bündelt die Proben der Geschichten.
             w.TaleDue(id)==null&&tale.Chapters.Select(c=>c.Number).SequenceEqual(Enumerable.Range(1,FriendTales.Chapters))&&tale.Chapters.All(c=>c.Text.Length>=8&&!c.Text.Contains('{'))),"Alle Kapitel erzählt");  // ↳ In ihrer Folge, mit eingesetzten Namen.
         int plain=Enumerable.Range(2,4).Sum(id=>Of(w,id).Tales!.Count(v=>v=="grund"));  // ↳ Kapitel in der letzten Fassung, ohne eigene Entscheidungen.
         Console.WriteLine($"OK DORFGESCHICHTEN · 4 Personen mit je {FriendTales.Chapters} Kapiteln, {rows.Length} Fassungen, {rows.Count(r=>r.Ask!="")} Bitten, "+  // ↳ Ergebnis.
-            $"Kapitel ab ihrer Stufe mit {FriendTales.Gap} Tagen Abstand, nach der höchsten Stufe noch {FriendTales.Chapters-10} im Wochenabstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, {all.Length} Bedingungen aus dem Spielstand, "+  // ↳ Entscheidungen.
+            $"Kapitel ab ihrer Stufe mit {FriendTales.Gap} Tagen Abstand, nach der höchsten Stufe noch {FriendTales.Chapters-10} im Wochenabstand, Tomaten und Verkauf ändern die Kapitel 3 und 5, {all.Length} Bedingungen aus dem Spielstand, "+  // ↳ Entscheidungen des Hofs.
+            $"{moods} Fassungen nach der Haltung des Haushalts ab dem Morgen danach, zufrieden, skeptisch und neutral erzählen verschieden, ohne Dorfleben die Grundfassung, "+  // ↳ Haltung.
             $"Erzählen bucht nichts und gilt auch bei einer anderen Zeile des Modells, {rejected} falsche Zeilen und {refused} falsche Speicherteile abgewiesen, {chapters} Kapitel erzählt, davon {plain} in der Grundfassung");  // ↳ Prüfungen.
     }  // ↳ Ende von Run
 }  // ↳ Ende von TaleTests

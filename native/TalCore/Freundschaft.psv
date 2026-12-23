@@ -37,12 +37,18 @@ brief|5|5|Auf dich kann man bauen. Ich bin froh, dass wir Freunde sind.
 # in der Talgeschichte erfüllt oder liegen gelassen), liebling und abneigung (so etwas geschenkt), glaeser (eingekocht),
 # medaille und schau (Medaille oder Teilnahme an der Dorfschau), saat (eigenes Saatgut), ernte:Waren (eine davon in der
 # Hofsammlung), geschenkt:Waren (eine davon dieser Person geschenkt), kauf:Zahl (so viele Stück hat der Haushalt bei dir
-# gekauft), anlage:Art (eigene Anlage), ort:Schlüssel (Ort der Region entdeckt), kN:Fassung (Kapitel N in dieser Fassung).
+# gekauft), anlage:Art (eigene Anlage), ort:Schlüssel (Ort der Region entdeckt), kN:Fassung (Kapitel N in dieser Fassung),
+# zufrieden und skeptisch (Haltung des Haushalts zum Hof aus seinen Erinnerungen an Geschäfte, BP-083.05: das Fenster zeigt
+# zufrieden, dankbar oder begeistert beziehungsweise skeptisch, enttäuscht oder verärgert, nur auf Höfen mit Dorfleben).
+# Fassungen nach der Haltung stehen direkt vor der letzten Fassung. So gelten alle übrigen Fassungen wie bisher, und die
+# Haltung ersetzt nur die Grundfassung. Sie tragen dieselbe Bitte wie die letzte Fassung.
 # Platzhalter: {hanna} {jonas} {ida} {leon} für die Namen im Spielstand, {emil} {johann} {lotte} für Küche, Mühle und Blumen.
 kapitel|2|1|kunde|kunde|Großmutters Gasthof|Den Gasthof hat schon meine Großmutter geführt. Seit deine Ware in meiner Küche liegt, schmecken ihre Rezepte wie früher.|–|–
 kapitel|2|1|grund|–|Großmutters Gasthof|Den Gasthof hat schon meine Großmutter geführt. Ihre Rezepte koche ich bis heute.|–|–
 kapitel|2|2|grund|–|Großmutters Soße|Großmutter hat ihre Soße nur aus Tomaten vom Hof gekocht. Die vom Händler schmecken nach nichts. Hast du welche für mich?|geschenkt:tomato|Tomaten schenken
 kapitel|2|3|sosse|geschenkt:tomato|Die Soße|Großmutters Soße steht wieder auf der Karte, mit deinen Tomaten. {emil} sagt, die Gäste tunken das Brot bis zum letzten Tropfen.|–|–
+kapitel|2|3|zufrieden|zufrieden|Die Soße|{emil} kocht Großmutters Soße noch mit Tomaten aus der Stadt. Alles andere hole ich lieber bei dir, da stimmen Ware und Preis.|–|–
+kapitel|2|3|skeptisch|skeptisch|Die Soße|{emil} kocht Großmutters Soße mit Tomaten aus der Stadt. Ich hätte gern deine genommen, aber zuletzt hat mich dein Hof enttäuscht.|–|–
 kapitel|2|3|grund|–|Die Soße|{emil} kocht Großmutters Soße mit Tomaten aus der Stadt. Die Gäste sind höflich, aber die Teller kommen halb voll zurück.|–|–
 kapitel|2|4|liebling|liebling|Die leere Seite|In Großmutters Rezeptbuch ist eine Seite leer, darüber steht nur: vom eigenen Hof. Dein Geschenk hat mich auf eine Idee gebracht.|kauf:20|20 Stück an {hanna} verkaufen
 kapitel|2|4|grund|–|Die leere Seite|In Großmutters Rezeptbuch ist eine Seite leer, darüber steht nur: vom eigenen Hof. Was dorthin gehört, weiß ich noch nicht.|kauf:20|20 Stück an {hanna} verkaufen
@@ -52,6 +58,8 @@ kapitel|2|5|grund|–|Das neue Gericht|{emil} probiert jeden Abend ein Gericht f
 kapitel|2|6|gericht|k5:gericht|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, schaue ich draußen in die Sterne. Seit dem neuen Gericht kommen Gäste sogar aus der Stadt.|–|–
 kapitel|2|6|hilfe|anliegen|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, schaue ich draußen in die Sterne. Oft denke ich dabei daran, wie du mir geholfen hast.|–|–
 kapitel|2|6|liegen|liegen|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, schaue ich in die Sterne. Meine Bitte im Dorf war wohl zu viel auf einmal. Das verstehe ich.|–|–
+kapitel|2|6|zufrieden|zufrieden|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, schaue ich in die Sterne und rechne. Seit ich bei dir kaufe, geht die Rechnung auf. Großmutter wäre froh.|–|–
+kapitel|2|6|skeptisch|skeptisch|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, schaue ich in die Sterne und grüble. Mit deinem Hof lief es zuletzt nicht gut. Wir sollten uns aussprechen.|–|–
 kapitel|2|6|grund|–|Sterne über dem Gasthof|Wenn der letzte Gast gegangen ist, sitze ich gern noch draußen und schaue in die Sterne.|–|–
 kapitel|2|7|grund|–|Der Traum vom Fest|Irgendwann koche ich ein Fest für das ganze Tal. Du wärst mein erster Gast. Für die Suppe bräuchte ich aber Kürbisse, viele Kürbisse.|ernte:pumpkin|Kürbisse ernten
 kapitel|2|8|kuerbis|ernte:pumpkin|Fisch für die Festtafel|Kürbisse von deinem Hof, die Suppe ist gesichert! Früher kam der Fisch fürs Gasthaus vom See. So einen hätte ich gern wieder.|ernte:carp,tench,forelle,barsch|Fische fangen
@@ -63,6 +71,8 @@ kapitel|2|10|gericht|k5:gericht|Ein Fest für das Tal|Zum Fest für das Tal koch
 kapitel|2|10|grund|–|Ein Fest für das Tal|Das Fest für das Tal wird kleiner als erträumt, aber es wird. Und du bist mein erster Gast, das stand von Anfang an fest.|–|–
 kapitel|3|1|kunde|kunde|Zwei an der Mühle|Die Mühle führen wir zu zweit. Mein Bruder {johann} packt die Körbe für die Gäste, und seit du lieferst, sind sie immer voll.|–|–
 kapitel|3|1|grund|–|Zwei an der Mühle|Die Mühle führen wir zu zweit. Mein Bruder {johann} schreibt die Bestellungen und packt die Körbe für die Gäste, ich mahle.|–|–
+kapitel|3|2|zufrieden|zufrieden|Körbe für die Gäste|Die Gäste der Mühle nehmen gern einen Korb Gemüse mit. {johann} sucht einen Hof dafür. Ich habe ihm gesagt: Bei dir stimmt die Ware.|kauf:10|10 Stück an {jonas} verkaufen
+kapitel|3|2|skeptisch|skeptisch|Körbe für die Gäste|Die Gäste der Mühle nehmen gern einen Korb Gemüse mit. {johann} sucht einen Hof dafür, deinen will er nicht. Zeig ihm, dass er sich irrt.|kauf:10|10 Stück an {jonas} verkaufen
 kapitel|3|2|grund|–|Körbe für die Gäste|Die Gäste der Mühle nehmen gern einen Korb Gemüse mit. {johann} sucht einen Hof, der verlässlich liefert. Wärst du das?|kauf:10|10 Stück an {jonas} verkaufen
 kapitel|3|3|koerbe|kauf:10|Die Körbe der Mühle|{johann} ist zufrieden: Deine Ware liegt in den Körben, und die Gäste kommen wieder. Er rechnet schon mit einem zweiten Stand.|–|–
 kapitel|3|3|absage|absage|Die Körbe der Mühle|{johann} ist verärgert, weil eine Lieferung von dir ausfiel. Er sagt, auf neue Höfe sei kein Verlass. Ich habe dich verteidigt.|–|–
@@ -84,12 +94,16 @@ kapitel|3|9|saat|saat|Saat vom eigenen Hof|Du ziehst jetzt eigenes Saatgut, so w
 kapitel|3|9|grund|–|Saat vom eigenen Hof|Großvater sagte immer: Wer seine Saat selbst zieht, den kennt das Tal. Vielleicht versuchst du es eines Tages.|–|–
 kapitel|3|10|saat|k9:saat|Ein Löffel für dich|Wenn das Rad im Winter stillsteht, schnitze ich Löffel. In deinen habe ich eine gelbe Rübe geschnitzt, für Großvaters Saat.|–|–
 kapitel|3|10|liebling|liebling|Ein Löffel für dich|Wenn das Rad im Winter stillsteht, schnitze ich Löffel. Deiner trägt ein Blatt im Griff, weil du immer weißt, was mich freut.|–|–
+kapitel|3|10|zufrieden|zufrieden|Ein Löffel für dich|Wenn das Rad im Winter stillsteht, schnitze ich Löffel. In deinen kommt ein Korb, weil {johann} so gern bei dir einkauft.|–|–
+kapitel|3|10|skeptisch|skeptisch|Ein Löffel für dich|Wenn das Rad im Winter stillsteht, schnitze ich Löffel. Deiner ist fertig, aber {johann} brummt, sobald dein Hof erwähnt wird. Gib ihm Zeit.|–|–
 kapitel|3|10|grund|–|Ein Löffel für dich|Wenn das Rad im Winter stillsteht, schnitze ich Löffel. Einer ist schon für dich.|–|–
 kapitel|4|1|abneigung|abneigung|Kuchen nach Gefühl|Meine Kuchen backe ich nach Gefühl. Zwiebeln und Knoblauch gehören zum Glück nicht hinein. Das weißt du ja inzwischen.|–|–
 kapitel|4|1|liebling|liebling|Kuchen nach Gefühl|Meine Kuchen backe ich nach Gefühl. Seit deinem Geschenk probiere ich einen neuen. Einen Namen hat er noch nicht.|–|–
 kapitel|4|1|grund|–|Kuchen nach Gefühl|Meine Kuchen backe ich nach Gefühl. Ein Rezept habe ich nie aufgeschrieben.|–|–
 kapitel|4|2|grund|–|Beeren für den Sonntag|Sonntags gibt es bei mir Beerenkuchen. Die Beeren aus der Stadt sind sauer und teuer. Wachsen bei dir vielleicht welche?|geschenkt:berry|Beeren schenken
 kapitel|4|3|beeren|geschenkt:berry|Der Sonntagskuchen|Dein Beerenkuchen war am Sonntag nach einer Stunde weg. Die Gäste wollten wissen, von welchem Hof die Beeren sind.|–|–
+kapitel|4|3|zufrieden|zufrieden|Der Sonntagskuchen|Am Sonntag gab es wieder Apfelkuchen statt Beeren. Mit Ware von deinem Hof gelingt mir aber jeder Kuchen. Die Gäste haben nichts vermisst.|–|–
+kapitel|4|3|skeptisch|skeptisch|Der Sonntagskuchen|Am Sonntag gab es wieder Apfelkuchen statt Beeren. Bei dir habe ich zuletzt schlecht eingekauft, da backe ich lieber, was ich kenne.|–|–
 kapitel|4|3|grund|–|Der Sonntagskuchen|Am Sonntag gab es wieder Apfelkuchen statt Beeren. Die Gäste sind nett und sagen nichts, aber sie schauen sehnsüchtig.|–|–
 kapitel|4|4|blumen|ernte:lavender,sunflower|Die ersten Blumen|Im Frühling stelle ich die ersten Blumen auf die Tische. Dieses Jahr sollen sie von deinem Hof sein. Die Gäste fragen schon.|–|–
 kapitel|4|4|grund|–|Die ersten Blumen|Im Frühling stelle ich die ersten Blumen auf die Tische. Dann beginnt für mich das Jahr.|ernte:lavender,sunflower|Lavendel oder Sonnenblumen ernten
@@ -108,8 +122,12 @@ kapitel|4|9|hilfe|anliegen|Ein zweites Café|Für ein zweites Café fehlt nur no
 kapitel|4|9|liegen|liegen|Ein zweites Café|Ein zweites Café? Vielleicht später. Für meine Bitte im Dorf hattest du keine Zeit, und allein traue ich mich noch nicht.|–|–
 kapitel|4|9|grund|–|Ein zweites Café|Wenn ich einmal ein zweites Café eröffne, hängt ein Bild von deinem Hof an der Wand.|–|–
 kapitel|4|10|torte|geschenkt:mintsyrup|Die Sommertorte|Die Sommertorte mit deinem Minzsirup ist fertig. Ich habe sie nach deinem Hof benannt. Ein Rezept schreibe ich trotzdem nicht auf.|–|–
+kapitel|4|10|zufrieden|zufrieden|Die Sommertorte|Meine Sommertorte bekommt noch einen Namen. Vielleicht nenne ich sie nach dir, auf deine Ware ist ja immer Verlass. Ein Rezept schreibe ich nicht auf.|–|–
+kapitel|4|10|skeptisch|skeptisch|Die Sommertorte|Meine Sommertorte bekommt noch einen Namen. Nach deinem Hof nenne ich sie lieber noch nicht, zuletzt war ich enttäuscht. Vielleicht später.|–|–
 kapitel|4|10|grund|–|Die Sommertorte|Meine Sommertorte bekommt noch einen Namen. Vielleicht nenne ich sie nach dir. Ein Rezept schreibe ich trotzdem nicht auf.|–|–
 kapitel|5|1|abneigung|abneigung|Zwanzig Jahre am Markt|Ich stehe seit zwanzig Jahren am Markt. Fisch kaufe ich trotzdem nur am Fischstand, nichts für ungut.|–|–
+kapitel|5|1|zufrieden|zufrieden|Zwanzig Jahre am Markt|Ich stehe seit zwanzig Jahren am Markt. Gute Höfe erkenne ich am ersten Einkauf. Deiner gehört dazu.|–|–
+kapitel|5|1|skeptisch|skeptisch|Zwanzig Jahre am Markt|Ich stehe seit zwanzig Jahren am Markt. Ich merke mir jeden Hof, der mich enttäuscht. Deiner steht gerade ganz oben.|–|–
 kapitel|5|1|grund|–|Zwanzig Jahre am Markt|Ich stehe seit zwanzig Jahren am Markt. Das Wetter erkenne ich an den Kunden.|–|–
 kapitel|5|2|blumen|ernte:lavender,sunflower|Die Blumen nebenan|Neben mir bindet {lotte} Sträuße. Seit bei dir Blumen wachsen, fragt sie jeden Morgen, ob du heute etwas bringst.|–|–
 kapitel|5|2|grund|–|Die Blumen nebenan|Neben mir bindet {lotte} Sträuße. Fehlen ihr Blumen, sieht gleich der ganze Markt traurig aus.|ernte:lavender,sunflower|Lavendel oder Sonnenblumen ernten
@@ -129,10 +147,14 @@ kapitel|5|8|medaille|medaille|Erste Reihe|Deine Medaille habe ich am Stand allen
 kapitel|5|8|schau|schau|Erste Reihe|Du warst bei der Dorfschau dabei! Ich habe am lautesten geklatscht. Beim nächsten Mal gibt es eine Medaille, da bin ich sicher.|medaille|Eine Medaille gewinnen
 kapitel|5|8|grund|–|Erste Reihe|Die Dorfschau war wieder ohne deinen Hof. Schade, ich hatte mich schon aufs Klatschen gefreut. Vielleicht beim nächsten Mal.|schau|Bei der Dorfschau einreichen
 kapitel|5|9|medaille|medaille|Die Medaille|Wenn am Markt jemand von deiner Medaille erzählt, sage ich nur: Ich weiß, ich war von Anfang an dabei.|–|–
+kapitel|5|9|zufrieden|zufrieden|Die Medaille|Medaillen sind schön, aber am Markt zählt etwas anderes: dass die Ware hält, was sie verspricht. Deine tut das, jedes Mal.|–|–
+kapitel|5|9|skeptisch|skeptisch|Die Medaille|Medaillen sind schön, aber am Markt zählt etwas anderes: dass man sich verlassen kann. Daran müssen wir beide noch arbeiten.|–|–
 kapitel|5|9|grund|–|Die Medaille|Medaillen sind schön, aber am Markt zählt etwas anderes: dass man wiederkommt. Und das tust du.|–|–
 kapitel|5|10|hilfe|anliegen|Gute Gespräche|Wenn der Markt leer ist, zähle ich nicht das Geld, sondern die guten Gespräche. Und alles, was du für uns im Dorf getan hast.|–|–
 kapitel|5|10|grund|–|Gute Gespräche|Wenn der Markt leer ist, zähle ich nicht das Geld, sondern die guten Gespräche.|–|–
 kapitel|2|11|gericht|k10:gericht|Großmutters Brief|Hinter der Seite mit deinem Gericht steckte ein Brief von Großmutter. Ein Hof am Talrand brachte ihr Gemüse, schreibt sie. Es war deiner.|–|–
+kapitel|2|11|zufrieden|zufrieden|Großmutters Brief|Im Rezeptbuch steckte ein Brief von Großmutter. Der Hof am Talrand brachte ihr nur beste Ware, schreibt sie. Es war deiner, und das merkt man.|–|–
+kapitel|2|11|skeptisch|skeptisch|Großmutters Brief|Im Rezeptbuch steckte ein Brief von Großmutter. Auf den Hof am Talrand war immer Verlass, schreibt sie. Es war deiner. Daran halte ich mich fest.|–|–
 kapitel|2|11|grund|–|Großmutters Brief|Im Rezeptbuch steckte ein Brief von Großmutter. Ein Hof am Talrand brachte ihr jede Woche Gemüse, schreibt sie. Es war deiner.|–|–
 kapitel|2|12|stamm|stamm|Der Kartoffelsalat|Großmutter schreibt von Kartoffeln vom Hof am Talrand, jede Woche frisch. Du belieferst mich heute genauso. Für ihren Salat brauche ich welche.|geschenkt:potato|Kartoffeln schenken
 kapitel|2|12|grund|–|Der Kartoffelsalat|In Großmutters Brief steht ihr Kartoffelsalat, nur mit Kartoffeln vom Hof am Talrand. Ohne deine schmeckt er nicht. Bringst du mir welche?|geschenkt:potato|Kartoffeln schenken
@@ -148,6 +170,8 @@ kapitel|3|11|grund|–|Die Marke von 1909|Am Bach gibt es eine Marke von 1909. S
 kapitel|3|12|kunde|kunde|Drei Wochen ohne Mehl|Drei Wochen ohne Mahlen, das hieß damals Hunger. Heute hätte ich keine Sorge: Du würdest bringen, was wir brauchen. Das tust du ja schon.|–|–
 kapitel|3|12|grund|–|Drei Wochen ohne Mehl|Drei Wochen ohne Mahlen, das hieß damals Hunger. Die Höfe im Tal haben die Mühle durchgefüttert. Würdest du das heute auch tun?|kauf:30|30 Stück an {jonas} verkaufen
 kapitel|3|13|vorrat|kauf:30|Der Vorrat|Dein Gemüse füllt unseren Keller. {johann} sagt, so voll war er seit Großvaters Zeiten nicht. Mehl legt er trotzdem zurück, sicher ist sicher.|–|–
+kapitel|3|13|zufrieden|zufrieden|Der Vorrat|{johann} legt jeden Herbst Mehl für schlechte Zeiten zurück. Gemüse nicht, sagt er, auf deinen Hof ist ja Verlass. Großvater hätte genickt.|–|–
+kapitel|3|13|skeptisch|skeptisch|Der Vorrat|{johann} legt jetzt Mehl und Gemüse für schlechte Zeiten zurück. Auf andere will er sich nicht mehr verlassen, auch nicht auf deinen Hof.|–|–
 kapitel|3|13|grund|–|Der Vorrat|{johann} legt jetzt jeden Herbst Mehl für schlechte Zeiten zurück. Sicher ist sicher, sagt er. Großvater hat das auch so gemacht.|–|–
 kapitel|3|14|furt|ort:furt|Die Furt|Du kennst die Furt mit den Trittsteinen? Großvater trug dort zwei Säcke auf einmal hinüber. Ich habe es mit einem versucht und bin nass geworden.|–|–
 kapitel|3|14|grund|–|Die Furt|Großvater ging über eine Furt mit Trittsteinen zum Markt. {johann} meint, der Bach hat sie längst fortgespült. Ich glaube, sie liegen noch da.|ort:furt|Die Furt finden
@@ -161,6 +185,8 @@ kapitel|4|12|grund|–|Apfelkuchen|Der Apfelkuchen ist mit Äpfeln aus der Stadt
 kapitel|4|13|lavendel|geschenkt:lavender|Lavendel|Auf jedem Tisch steht ein Sträußchen von deinem Lavendel. Die Gäste bleiben länger. Sag mal, sitzt du auf deinem Hof eigentlich nie draußen?|anlage:terrace|Eine Terrasse bauen
 kapitel|4|13|grund|–|Lavendel|{lotte} hat mir Lavendel vom Markt gebracht. Er duftet, aber nicht wie Blumen von einem Hof, den man kennt. Sitzt du eigentlich nie draußen?|anlage:terrace|Eine Terrasse bauen
 kapitel|4|14|terrasse|anlage:terrace|Kaffee draußen|Du hast eine Terrasse! An meinem Ruhetag bringe ich Kuchen mit, und wir schauen über deine Beete. So sieht für mich ein guter Sonntag aus.|–|–
+kapitel|4|14|zufrieden|zufrieden|Kaffee draußen|An meinem Ruhetag sitze ich draußen und schaue zu deinem Hof hinüber. Von dort kommt meine liebste Ware. Nur eine Terrasse fehlt dir noch.|–|–
+kapitel|4|14|skeptisch|skeptisch|Kaffee draußen|An meinem Ruhetag sitze ich draußen und schaue zu deinem Hof hinüber. Zuletzt hat er mich geärgert. Bei einem Kaffee reden wir darüber, ja?|–|–
 kapitel|4|14|grund|–|Kaffee draußen|An meinem Ruhetag sitze ich draußen und schaue zu deinem Hof hinüber. Eines Tages trinken wir Kaffee auf deiner Terrasse, da bin ich sicher.|–|–
 kapitel|4|15|apfel|k12:apfel|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: Apfelkuchen nach Gefühl, mit Äpfeln von deinem Hof. Verrat es niemandem.|–|–
 kapitel|4|15|torte|k10:torte|Ein Rezept für dich|Ich schreibe nie Rezepte auf. Für dich mache ich eine Ausnahme: die Sommertorte, die deinen Namen trägt. Verrat es niemandem.|–|–
@@ -170,6 +196,8 @@ kapitel|5|11|grund|–|Der Hohlweg|Mein Urgroßvater fuhr Salz durch einen Hohlw
 kapitel|5|12|glaeser|glaeser|Salz für das Tal|Ohne Salz kein Einmachen, sagte Urgroßvater, und ohne Einmachen kein Winter. Deine Gläser hätten ihm gefallen. Bei mir stehen sie ganz vorn.|–|–
 kapitel|5|12|grund|–|Salz für das Tal|Ohne Salz kein Einmachen, sagte Urgroßvater, und ohne Einmachen kein Winter. Er hat das Tal satt gemacht. Ich verkaufe, was andere ziehen.|kauf:40|40 Stück an {leon} verkaufen
 kapitel|5|13|kauf|kauf:40|Urgroßvaters Wagen|Mit deiner Ware läuft der Stand so gut, dass ich Urgroßvaters Salzwagen herrichten lasse. Fahren wird er nie mehr, aber glänzen soll er.|–|–
+kapitel|5|13|zufrieden|zufrieden|Urgroßvaters Wagen|Urgroßvaters Salzwagen steht noch in der Scheune. Er brachte nur gutes Salz ins Tal, so wie du gute Ware. Ich richte ihn her, für die Kinder.|–|–
+kapitel|5|13|skeptisch|skeptisch|Urgroßvaters Wagen|Urgroßvaters Salzwagen steht noch in der Scheune. Auf ihn war immer Verlass, sagt man. Von deinem Hof kann ich das zuletzt nicht sagen.|–|–
 kapitel|5|13|grund|–|Urgroßvaters Wagen|Urgroßvaters Salzwagen steht noch in der Scheune. Die Räder sind morsch, das Holz ist gut. Eines Tages richte ich ihn her, für die Kinder.|–|–
 kapitel|5|14|mus|k4:mus|Ein Glas an der Kasse|Dein Pflaumenmus schmeckte wie Mutters. Sie stellte auch immer Quittengelee an die Kasse, für Kinder mit Löffel. Hast du ein Glas für mich?|geschenkt:quittengelee|Quittengelee schenken
 kapitel|5|14|grund|–|Ein Glas an der Kasse|Mutter stellte immer ein Glas Quittengelee an die Kasse, für Kinder mit Löffel. Das will ich wieder machen. Hast du ein Glas für mich?|geschenkt:quittengelee|Quittengelee schenken

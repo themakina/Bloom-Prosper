@@ -7,8 +7,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Frist. Jahreszeit und Jahr gelten am Ausgabetag, deshalb bleibt der Anlass gleich, solange die Anfrage offen ist. Ein
 // genauer Anlass für Ware oder Klasse kommt meist, die allgemeinen Anlässe des Betriebs sorgen für Abwechslung. Ab dem
 // zweiten Jahr kommen neue Anlässe dazu: Café, Mühle, Gasthof und Markt erzählen von Ausflüglern, Mühlenladen, Saal und
-// zweitem Stand, im dritten Jahr von Hochzeiten, Backtagen, Wanderern und Kunden aus den Nachbardörfern. Bauten, die das
-// Dorf erst als Dorfprojekt errichtet, wie die Terrasse am Café, setzen die Sätze nicht voraus.
+// zweitem Stand, im dritten Jahr von Hochzeiten, Backtagen, Wanderern und Kunden aus den Nachbardörfern, im vierten von
+// Backkurs, Lehrpfad, Kochabend und Abokisten, im fünften von alten Rezepten, Mahlsteinen und Sorten, so weit wie die
+// Talgeschichte. Bauten, die das Dorf erst als Dorfprojekt errichtet, wie die Terrasse am Café, setzen die Sätze nicht voraus.
 // Dieselbe Tabellenform und Wahl nutzen die Echos der Lieferungen im Talboten (BP-087.03, Lieferechos.psv).
 
 // Ein Anlass aus Anfragen.psv oder ein Echo aus Lieferechos.psv. Goods nennt Warenschlüssel, Classes Klassen der
@@ -26,7 +27,7 @@ public sealed record RequestOccasion(string Buyer,string[] Goods,string[] Classe
 // verbietet Ziffern und Eurobeträge.
 public sealed class OccasionTable(string file,int shortest,int longest,bool strict=false)  // ↳ Datei, Satzlänge und strenge Satzregel
 {  // ↳ Beginn von OccasionTable
-    public const int LastYear=3,Precise=4,Current=2;  // ↳ Letztes Jahr mit neuen Sätzen, Gewicht genauer Zeilen und des laufenden Jahres
+    public const int LastYear=5,Precise=4,Current=2;  // ↳ Letztes Jahr mit neuen Sätzen wie in der Talgeschichte, Gewicht genauer Zeilen und des laufenden Jahres
     readonly Lazy<IReadOnlyList<RequestOccasion>> rows=new(()=>Read(file,shortest,longest,strict));  // ↳ Einmal lesen, auch bei gleichzeitigem Zugriff
     public IReadOnlyList<RequestOccasion> All=>rows.Value;  // ↳ Geprüfte Zeilen in der Reihenfolge der Tabelle
 
@@ -35,7 +36,7 @@ public sealed class OccasionTable(string file,int shortest,int longest,bool stri
     public IReadOnlyList<(RequestOccasion Row,int Weight)> Candidates(string buyer,string k,int season,int year){  // ↳ Auswahl ohne Zufall
         var open=All.Where(r=>r.Buyer==buyer&&r.From<=year&&r.Seasons.Contains(season)&&r.Fit(k)>=0).ToList();  // ↳ Betrieb, Jahr, Jahreszeit und Ware passen
         int best=open.Count==0?0:open.Max(r=>r.Fit(k));  // ↳ Genaueste Stufe: Ware vor Klasse
-        int story=Math.Clamp(year,1,LastYear);  // ↳ Jahr, dessen Sätze doppelt zählen, ab dem vierten das dritte
+        int story=Math.Clamp(year,1,LastYear);  // ↳ Jahr, dessen Sätze doppelt zählen, ab dem sechsten das fünfte
         return open.Where(r=>r.Fit(k)==0||r.Fit(k)==best)  // ↳ Genaue Zeilen der besten Stufe und alle allgemeinen
             .Select(r=>(r,(r.Fit(k)>0?Precise:1)*(r.From==story?Current:1))).ToList();  // ↳ Genaue Zeilen vierfach, das laufende Jahr doppelt
     }  // ↳ Ende von Candidates
@@ -74,7 +75,7 @@ public sealed class OccasionTable(string file,int shortest,int longest,bool stri
             if(!goods.All(buyer.Wants.Contains))throw Bad("Ware wird von diesem Betrieb nicht gefragt",line);  // ↳ Genannte Waren muss der Betrieb auch anfragen
             int[] seasons=a[2]=="*"?[0,1,2,3]:a[2].Split(' ',StringSplitOptions.RemoveEmptyEntries).Select(s=>s switch{"0"=>0,"1"=>1,"2"=>2,"3"=>3,_=>throw Bad("Jahreszeit",line)}).ToArray();  // ↳ Jahreszeiten 0 bis 3 oder alle
             if(seasons.Length==0||seasons.Distinct().Count()!=seasons.Length)throw Bad("Jahreszeiten leer oder doppelt",line);  // ↳ Jede Jahreszeit höchstens einmal
-            int from=a[3] switch{"1"=>1,"2"=>2,"3"=>3,_=>throw Bad("ab Jahr 1 bis "+LastYear,line)};  // ↳ Erstes Jahr des Satzes
+            int from=a[3] switch{"1"=>1,"2"=>2,"3"=>3,"4"=>4,"5"=>5,_=>throw Bad("ab Jahr 1 bis "+LastYear,line)};  // ↳ Erstes Jahr des Satzes, das vierte und fünfte wie in der Talgeschichte
             string text=a[4];  // ↳ Satz unter der Anfrage oder hinter dem Ort im Talboten
             if(text.Length<shortest||text.Length>longest||!char.IsUpper(text[0])||text[^1] is not ('.' or '!')||text.Contains("  ")||text.Contains('·')||text.Any(char.IsControl))  // ↳ Ein ganzer Satz in einer Zeile
                 throw Bad("Satz zu lang, zu kurz oder unvollständig",line);  // ↳ Ein fehlerhafter Satz bricht den Start ab

@@ -133,7 +133,7 @@ native/Tal/EgoFarmChecks.cs	Clienttest	BP-100 BP-024 BP-065	4	–
 native/Tal/EgoHallChecks.cs	Clienttest	BP-100 BP-065	2	–
 native/Tal/EgoLook.cs	Client	BP-100 BP-105 BP-134	11	–
 native/Tal/EgoLookChecks.cs	Clienttest	BP-100	5	–
-native/Tal/EgoPad.cs	Client	BP-100 BP-105	12	–
+native/Tal/EgoPad.cs	Client	BP-100 BP-105	15	–
 native/Tal/EgoPadChecks.cs	Clienttest	BP-100 BP-105	9	–
 native/Tal/EgoShow.cs	Client	BP-100 BP-105 BP-134	4	–
 native/Tal/EgoShowChecks.cs	Clienttest	BP-100 BP-105 BP-134	6	–
@@ -169,7 +169,7 @@ native/Tal/FoliageFrameChecks.cs	Clienttest	BP-101 BP-034 BP-120	3	–
 native/Tal/ForecastPage.cs	Client	BP-071 BP-069	16	–
 native/Tal/FreeBeds.cs	Client	BP-030 BP-031 BP-101 BP-035	30	–
 native/Tal/FreeBuildChecks.cs	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135 BP-021 BP-101 BP-068	38	–
-native/Tal/FreeDrawing.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	11	–
+native/Tal/FreeDrawing.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	12	–
 native/Tal/FreeLanes.cs	Client	BP-015 BP-016 BP-017 BP-140	20	–
 native/Tal/FreightChecks.cs	Clienttest	BP-064 BP-068 BP-065 BP-136 BP-133 BP-134 BP-066 BP-038 BP-115 BP-044 BP-043 BP-071 BP-014	39	–
 native/Tal/FreightWindow.cs	Client	BP-064 BP-133 BP-134 BP-136 BP-065 BP-070 BP-094 BP-066 BP-038 BP-043 BP-044	28	–
@@ -179,6 +179,11 @@ native/Tal/FrostChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	4	–
 native/Tal/FruitFinish.cs	Client	BP-034	4	–
 native/Tal/FruitFormChecks.cs	Clienttest	BP-034 BP-070	2	–
 native/Tal/FruitForms.cs	Client	BP-034	7	–
+native/Tal/FurnishChecks.cs	Clienttest	BP-021 BP-014 BP-136 BP-140	10	–
+native/Tal/FurnishTool.cs	Client	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	37	–
+native/Tal/FurnitureFittings.cs	Client	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	75	–
+native/Tal/FurnitureForms.cs	Client	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	44	–
+native/Tal/FurnitureModel.cs	Client	BP-021 BP-014 BP-018 BP-101 BP-136 BP-140	24	–
 native/Tal/GardenChecks.cs	Clienttest	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042 BP-081 BP-084 BP-082	54	–
 native/Tal/GardenPanelRoute.cs	Client	BP-024 BP-042	12	–
 native/Tal/GeometryBudget.cs	Clienttest	BP-101 BP-103 BP-120	3	–
@@ -205,11 +210,11 @@ native/Tal/HosePanel.cs	Client	BP-042 BP-105	8	–
 native/Tal/HouseChecks.cs	Clienttest	BP-021 BP-014 BP-017 BP-100 BP-136 BP-140	10	–
 native/Tal/HouseFinish.cs	Client	BP-018 BP-021 BP-101	23	–
 native/Tal/HouseFinishChecks.cs	Clienttest	BP-018 BP-021 BP-101	8	–
-native/Tal/HouseModel.cs	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	34	–
-native/Tal/HouseTool.cs	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	28	–
+native/Tal/HouseModel.cs	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	37	–
+native/Tal/HouseTool.cs	Client	BP-021 BP-014 BP-017 BP-018 BP-100 BP-136 BP-140	29	–
 native/Tal/Hud.cs	Client	BP-105 BP-132	26	–
 native/Tal/Infiltration.cs	Client	BP-032 BP-042 BP-101	19	–
-native/Tal/InkPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	7	–
+native/Tal/InkPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	8	–
 native/Tal/InkStroke.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	10	–
 native/Tal/InspectionWindow.cs	Client	BP-063	8	–
 native/Tal/IntelligenceWindow.cs	Client	BP-081 BP-132 BP-084 BP-082	21	–
@@ -326,7 +331,7 @@ native/Tal/ShedFittings.cs	Client	BP-021 BP-068	6	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-031 BP-106 BP-066	38	–
 native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
 native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094 BP-038 BP-064 BP-066	10	–
-native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	64	–
+native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046 BP-014 BP-018 BP-021	65	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017 BP-030 BP-101	37	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	25	–
 native/Tal/SkillChecks.cs	Clienttest	BP-056 BP-094 BP-090	1	–
@@ -465,7 +470,8 @@ native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	39	–
 native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	71	–
 native/TalCore/Edition.cs	Kern	BP-087 BP-091	3	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
-native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	77	–
+native/TalCore/Einrichtung.psv	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	0	–
+native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072 BP-068 BP-044	78	–
 native/TalCore/Erinnerungen.psv	Kern	BP-083 BP-066 BP-025 BP-058	0	–
 native/TalCore/FarmDay.cs	Kern	BP-136 BP-137 BP-043 BP-044	9	–
 native/TalCore/FarmFocus.cs	Kern	BP-090 BP-094	22	–
@@ -499,6 +505,7 @@ native/TalCore/Freundschaft.psv	Kern	BP-058 BP-083 BP-066 BP-025	0	–
 native/TalCore/FriendGifts.cs	Kern	BP-058 BP-083 BP-066 BP-025	13	–
 native/TalCore/Friendship.cs	Kern	BP-058 BP-083 BP-066 BP-025	61	–
 native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	61	–
+native/TalCore/Furniture.cs	Kern	BP-021 BP-014 BP-018 BP-065 BP-122	35	–
 native/TalCore/GameDirector.cs	Kern	BP-088 BP-066 BP-080 BP-094	30	–
 native/TalCore/GardenDiary.cs	Kern	BP-032 BP-038 BP-136	30	–
 native/TalCore/GardenRun.cs	Kern	BP-024 BP-042 BP-115	73	–
@@ -511,10 +518,10 @@ native/TalCore/Guidance.cs	Kern	BP-137	23	–
 native/TalCore/Habitat.cs	Kern	BP-032	29	–
 native/TalCore/Hauling.cs	Kern	BP-060 BP-061	26	–
 native/TalCore/HeatSpell.cs	Kern	BP-103 BP-032 BP-091 BP-068 BP-044	18	–
-native/TalCore/HomeBuilding.cs	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	12	–
+native/TalCore/HomeBuilding.cs	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	17	–
 native/TalCore/HoseCart.cs	Kern	BP-042 BP-022 BP-023 BP-024	25	–
 native/TalCore/HouseFinish.cs	Kern	BP-018 BP-021	45	–
-native/TalCore/HousePlan.cs	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	92	–
+native/TalCore/HousePlan.cs	Kern	BP-021 BP-014 BP-017 BP-018 BP-071 BP-122	128	–
 native/TalCore/HouseholdBook.cs	Kern	BP-066 BP-094	41	–
 native/TalCore/Households.cs	Kern	BP-066 BP-094	20	–
 native/TalCore/Individuals.cs	Kern	BP-032	15	–
@@ -619,7 +626,7 @@ native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	15	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
 native/TalCore/Returns.cs	Kern	BP-065 BP-062	26	–
 native/TalCore/RivalFirms.cs	Kern	BP-086 BP-066 BP-065	36	–
-native/TalCore/RivalHomes.cs	Kern	BP-086 BP-066 BP-065	16	–
+native/TalCore/RivalHomes.cs	Kern	BP-086 BP-066 BP-065 BP-083	17	–
 native/TalCore/RootSpace.cs	Kern	BP-031	11	–
 native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	32	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
@@ -737,6 +744,7 @@ native/TalTests/FloristryTests.cs	Kerntest	BP-035 BP-065 BP-063 BP-115	14	–
 native/TalTests/Forward-Plus.cmd	Paketprüfung	BP-118	0	–
 native/TalTests/FriendTests.cs	Kerntest	BP-058 BP-083 BP-066	20	–
 native/TalTests/FrostTests.cs	Kerntest	BP-103 BP-032 BP-042 BP-066 BP-091	18	–
+native/TalTests/FurnishTests.cs	Kerntest	BP-021 BP-014 BP-065 BP-122	13	–
 native/TalTests/GardenAdviceTests.cs	Kerntest	BP-032 BP-021 BP-024 BP-080 BP-030	19	–
 native/TalTests/GardenLoopback.cs	Kerntest	BP-081 BP-032 BP-021 BP-024	2	–
 native/TalTests/GardenRunTests.cs	Kerntest	BP-024	6	–
@@ -779,7 +787,7 @@ native/TalTests/PlacementTests.cs	Kerntest	BP-014	4	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PollinationTests.cs	Kerntest	BP-038 BP-032 BP-035 BP-005 BP-063	25	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	83	–
+native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	84	–
 native/TalTests/PriceTests.cs	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	49	–
 native/TalTests/Program.cs	Kerntest	BP-121 BP-068 BP-071 BP-115	1	–
 native/TalTests/Proven.cs	Kerntest	BP-123 BP-115 BP-036	2	–
@@ -794,7 +802,7 @@ native/TalTests/ReleaseSaveTests.cs	Kerntest	BP-111 BP-025	4	–
 native/TalTests/RelicTests.cs	Kerntest	BP-012 BP-093	10	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	8	–
 native/TalTests/RivalFirmTests.cs	Kerntest	BP-086 BP-066	22	–
-native/TalTests/RivalHomeTests.cs	Kerntest	BP-086 BP-066	10	–
+native/TalTests/RivalHomeTests.cs	Kerntest	BP-086 BP-066 BP-083	15	–
 native/TalTests/RivalTests.cs	Kerntest	BP-086 BP-066	11	–
 native/TalTests/RotationTests.cs	Kerntest	BP-040 BP-035 BP-036 BP-091	14	–
 native/TalTests/RouteTrials.cs	Kerntest	BP-060 BP-061	11	–
@@ -818,7 +826,7 @@ native/TalTests/StoryOrderTests.cs	Kerntest	BP-094 BP-090	8	–
 native/TalTests/StoryTests.cs	Kerntest	BP-094 BP-090	32	–
 native/TalTests/SwardTests.cs	Kerntest	BP-035 BP-046	10	–
 native/TalTests/TakeoverTests.cs	Kerntest	BP-072 BP-090	15	–
-native/TalTests/TaleTests.cs	Kerntest	BP-058 BP-094	13	–
+native/TalTests/TaleTests.cs	Kerntest	BP-058 BP-094	15	–
 native/TalTests/TaxTests.cs	Kerntest	BP-071 BP-072 BP-069 BP-122	28	–
 native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
