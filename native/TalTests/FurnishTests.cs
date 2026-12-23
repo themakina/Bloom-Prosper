@@ -202,6 +202,9 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
         Check(placed.Ok&&placed.Message==$"Eingerichtet   ·   1 Stück im Haus   ·   −{Euro.Show(sink.Price)}"&&v.F.Money==money-sink.Price&&  // ↳ Kasse genau um den Preis kleiner.
             v.F.Log.Expense.GetValueOrDefault("Hofausbau")==spent+sink.Price&&v.OwnHouse!.Id==id,"Spüle aufgestellt · "+placed.Message);  // ↳ Im Hofausbau gebucht, gleiches Haus.
         Check(!v.Map.Free(a.Offset(6,0))&&v.QuoteHome(draft).Reason=="Der Entwurf entspricht dem gebauten Haus.","Spüle im Wegnetz und kein zweites Mal");  // ↳ Keine doppelte Buchung.
+        var cards=v.Books.Assets.Where(x=>x.Site==id).ToArray();decimal shell=house.Bill(null).Total;  // ↳ Anlagenkarten des Hauses nach dem Kauf.
+        Check(cards.Where(x=>x.Kind=="bau").Sum(x=>x.Cost)==shell&&cards.Single(x=>x.Kind=="ausstattung") is {Name:Valley.FurnitureAsset} chair&&chair.Cost==sink.Price&&chair.Life==Valley.AssetYears("ausstattung")*4*v.F.Options.Length,  // ↳ Hülle und Möbel getrennt.
+            $"Anlagenbuch · Haus {cards.Where(x=>x.Kind=="bau").Sum(x=>x.Cost)} statt {shell}, Einrichtung {cards.Where(x=>x.Kind=="ausstattung").Sum(x=>x.Cost)}");  // ↳ Die Spüle zählt als Hofausstattung des Hauses.
         v=Reload(v);  // ↳ Speichert und lädt den Hof.
         Check(v.OwnHouse!.House!.Item(1) is {Piece:"spuele.salbei"} again&&again.At==a.Offset(6,0)&&!v.Map.Free(a.Offset(6,0)),"Spüle nach dem Laden");  // ↳ Dieselbe Variante an derselben Stelle.
 
@@ -247,8 +250,9 @@ public static class FurnishTests  // ↳ Bündelt die Proben des Einrichtens.
         // Abbau: Die Einrichtung geht mit dem Haus, ohne Erlös.
         money=v.F.Money;var gone=v.Dismantle(v.OwnHouse.Id);  // ↳ Abbau über das Hausfenster.
         Check(gone.Ok&&v.OwnHouse==null&&v.F.Money==money&&v.Map.Free(a.Offset(0,0)),"Abbau · "+gone.Message);  // ↳ Kein Erlös, Zellen wieder frei.
-        return $"Suche „Spüle“ in der Küche, Variante Salbei für {Euro.Show(sink.Price)}, veralteter Voranschlag ohne Buchung, nach dem Laden dieselbe Variante, " +  // ↳ BP-021.36.
+        Check(v.Finish().Ok&&!v.Books.Assets.Any(x=>x.Site==id),"Haus und Einrichtung nach dem Abbau aus dem Anlagenbuch");  // ↳ Beide Karten gehen am Abend als Abgang.
+        return $"Suche „Spüle“ in der Küche, Variante Salbei für {Euro.Show(sink.Price)}, veralteter Voranschlag ohne Buchung, Möbel als eigene Anlage am Haus, nach dem Laden dieselbe Variante, " +  // ↳ BP-021.36.
             $"zehn weitere Stücke für {Euro.Show(SetPrice-sink.Price)}, Möbel sperren Zellen, Teppich, Stuhl und Leuchte nicht, Hingehen zur Werkbank mit der Bedienseite an der Wand abgelehnt, " +  // ↳ Einrichtung und Wegnetz.
-            $"nach dem Drehen ohne Kosten zur richtigen Werkbank, niemand zugestellt oder eingeschlossen, {rejected} ungültige Spielstände abgelehnt, Abbau ohne Erlös";  // ↳ BP-021.28.
+            $"nach dem Drehen ohne Kosten zur richtigen Werkbank, niemand zugestellt oder eingeschlossen, {rejected} ungültige Spielstände abgelehnt, Abbau ohne Erlös mit Abgang beider Anlagen";  // ↳ BP-021.28.
     }  // ↳ Ende von Farm
 }  // ↳ Ende von FurnishTests

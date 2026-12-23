@@ -27,6 +27,7 @@ public sealed partial record Site  // ↳ Ergänzt Bauobjekte um den Grundriss d
 public sealed partial class Valley  // ↳ Hausbau im Kern.
 {  // ↳ Beginn von Valley
     public const string HouseKind="home";  // ↳ Bauart des Eigenheims.
+    public const string FurnitureItem="einrichtung",FurnitureAsset="Einrichtung";  // ↳ Buchungsposten und Anlagenname der Möbel im Eigenheim (BP-021.36).
     public Site? OwnHouse=>S.Sites.Find(x=>x.Kind==HouseKind&&x.Owner==0);  // ↳ Das gebaute Eigenheim oder null.
 
     // Prüft Lage und Zugang wie bei jedem Bau, aber mit den Wänden als gesperrten Kanten statt gesperrter Zellen.
@@ -69,7 +70,8 @@ public sealed partial class Valley  // ↳ Hausbau im Kern.
         if(quote!=fresh)return No("Der Kostenvoranschlag ist nicht mehr aktuell. Prüfe den Entwurf erneut.");  // ↳ Ein alter Voranschlag bucht nie einen anderen Betrag (Schutz vor Preismanipulation).
         var old=OwnHouse;var plan=draft.Tidied();  // ↳ Bisheriges Haus und bereinigter Entwurf.
         var obj=new Site(fresh.Site,HouseKind,plan.Anchor,0,0){House=plan};  // ↳ Neues Bauobjekt mit gleicher Nummer beim Umbau.
-        Pay(ConstructionAccount,fresh.Cost,HouseKind,site:obj.Id);  // ↳ Bucht in den Hofausbau und ins Anlagenbuch des Hauses.
+        Pay(ConstructionAccount,fresh.Cost-fresh.Bill.PieceCost,HouseKind,site:obj.Id);  // ↳ Wände, Öffnungen und Beläge in den Hofausbau und ins Anlagenbuch des Hauses.
+        Pay(ConstructionAccount,fresh.Bill.PieceCost,FurnitureItem,site:obj.Id);  // ↳ Möbel ebenfalls in den Hofausbau, im Anlagenbuch als eigene Einrichtung des Hauses.
         if(old!=null)S.Sites.Remove(old);else F.Next++;  // ↳ Ein Umbau ersetzt das Haus, ein Neubau erhält eine neue Nummer.
         Install(obj,old);  // ↳ Behält den Bautag des ersten Baus und baut das Wegnetz neu.
         string cost=fresh.Cost>0?$"   ·   −{Euro.Show(fresh.Cost)}":"";  // ↳ Reiner Abriss kostet nichts.

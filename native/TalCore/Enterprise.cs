@@ -393,6 +393,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(item is "path" or "fence" or "lamp")Capitalise(account,"wege","",cost);  // ↳ Ruft Capitalise auf, falls item is "path" or "fence" or "lamp"
                 else if(item=="battery")Capitalise(account,"technik",BatteryAssetName,cost,paySite);  // ↳ Den gezahlten Preis am Einbauort über die Nutzungsdauer der Kühltechnik abschreiben.
                 else if(item is "cold" or "solar")Capitalise(account,"technik",item=="cold"?"Kühlzelle":"Solardach",cost,paySite);  // ↳ Sonst gilt die Bedingung item is "cold" or "solar"
+                else if(item==FurnitureItem&&paySite!=0)Capitalise(account,"ausstattung",FurnitureAsset,cost,paySite);  // ↳ Möbel des Eigenheims als Hofausstattung am Haus, mit dem Haus abgehend (BP-021.36).
                 else if(paySite!=0&&Spec.All.TryGetValue(item,out var spec))Capitalise(account,"bau",spec.Name,cost,paySite);  // ↳ Sonst gilt die Bedingung paySite!=0&&Spec.All.TryGetValue(item,out…
                 else Capitalise(account,"ausstattung","",cost);  // ↳ Führt den Alternativzweig aus
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
