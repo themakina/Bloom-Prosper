@@ -579,6 +579,8 @@ haushalt31|TalCore/HouseholdBook.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK H
 haushaltfenster31|Tal/BudgetBook.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK HAUSHALTSBUCH FENSTER ·|EnterpriseChecks
 aufgabe31|TalCore/Financing.cs|TalTests/FinanceTests.cs|Betriebkern|OK BETRIEBSAUFGABE ·|Closure
 aufgabefenster31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK BETRIEBSAUFGABE IM SPIEL ·|EnterpriseChecks
+sanierungsabend|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK SANIERUNGSABEND IM SPIEL ·|EnterpriseChecks
+sanierungsprognose|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK SANIERUNGSPROGNOSE IM SPIEL ·|EnterpriseChecks
 wartung31|TalCore/Upkeep.cs|TalTests/UpkeepTests.cs|Betriebkern|OK VERSCHLEISS ·|Run
 wartungfenster31|Tal/ColdWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK WARTUNG IM SPIEL ·|EnterpriseChecks
 vertrag31|TalCore/Deals.cs|TalTests/DealTests.cs|Betriebkern|OK LIEFERVERTRAG ·|Run
@@ -1411,6 +1413,8 @@ steuerabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABEND ·
 steuerabendfolge|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABENDFOLGE ·|Ahead
 steuerabholabend|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN ABHOLABEND ·|Pickup
 steuerwegweiser|TalCore/Wegweiser.psv|TalTests/TaxTests.cs|Steuerkern|OK STEUERN WEGWEISER ·|Guide
+steuersanierung|TalCore/Financing.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SANIERUNG ·|Recovery
+steuerprognosesanierung|TalCore/CashForecast.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN PROGNOSE SANIERUNG ·|RecoveryForecast
 steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks
 laubrahmen31|Tal/FoliageFrame.cs|Tal/FoliageFrameChecks.cs|Rahmenspiel|OK LAUBRAHMEN ·|FoliageFrameChecks
 schollen|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Schollenspiel|OK SCHOLLEN ·|ClodChecks
@@ -1476,6 +1480,8 @@ einrichten31|TalCore/Furniture.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK E
 einrichtungschutz|TalCore/HousePlan.cs|TalTests/PriceGuard.cs|Einrichtungskern|OK EINRICHTUNG IM PREISSCHUTZ ·|Check
 einrichtenspiel31|Tal/FurnishTool.cs|Tal/FurnishChecks.cs|Einrichtungsspiel|OK EINRICHTEN IM SPIEL ·|FurnishChecks
 eigenheimlager31|TalCore/HousePlan.cs|TalTests/FurnishTests.cs|Einrichtungskern|OK MÖBELLAGER IM EIGENHEIM ·|Storage
+dachformen31|TalCore/HouseRoof.cs|TalTests/RoofTests.cs|Hausbaukern|OK DACHFORMEN ·|Run
+dachformenspiel31|Tal/HouseTool.cs|Tal/RoofChecks.cs|Hausbauspiel|OK DACHFORMEN IM SPIEL ·|RoofChecks
 kuehllohn|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Kuehllohnkern|OK KÜHLUNG NACH LOHN ·|CoolingAfterWages
 zaehlbetrieb|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Zaehlbetriebkern|OK ZÄHLTEXTE IM BETRIEB ·|CountTexts
 ortsklimaernte|TalCore/Microclimate.cs|TalTests/LogicYears.cs|Dauerlaufkern|OK ORTSKLIMA NACH ERNTE ·|Shade
@@ -1534,3 +1540,9 @@ dorfprojektschutz|TalCore/VillageProjects.cs|TalTests/PriceGuard.cs|Dorfprojektk
 dorfprojektspiel|Tal/ProjectWindow.cs|Tal/ProjectChecks.cs|Dorfprojektspiel|OK DORFPROJEKTE IM BILD ·|ProjectChecks
 fischarten|TalCore/Outskirts.cs|TalTests/OutskirtsTests.cs|Fischartenkern|OK FISCHARTEN ·|Fishes
 fischartenspiel|Tal/OutskirtsPanel.cs|Tal/OutskirtsChecks.cs|Fischartenspiel|OK FISCHARTEN IM SPIEL ·|FishChecks
+dorfkalender|TalCore/CalendarTexts.cs|TalTests/CalendarTests.cs|Dorfkalenderkern|OK DORFKALENDER ·|Run
+dorfkalenderspiel|Tal/Journey.cs||Verweis|dorffest31|
+schaumitbewerber|TalCore/ShowEntrants.cs|TalTests/EntrantTests.cs|Mitbewerberkern|OK MITBEWERBER ·|Run
+schaumitbewerberspiel|Tal/ChronicleWindow.cs|Tal/EntrantChecks.cs|Mitbewerberspiel|OK MITBEWERBER 3D ·|EntrantChecks
+warnungen|TalCore/WarningTexts.cs|TalTests/WarningTests.cs|Warnungenkern|OK WARNUNGEN ·|Run
+warnungenspiel|Tal/BulletinCard.cs|Tal/WarningChecks.cs|Warnungenspiel|OK WARNUNGEN 3D ·|WarningChecks

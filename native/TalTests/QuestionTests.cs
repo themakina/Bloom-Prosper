@@ -63,7 +63,7 @@ static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
                 Check(q.Subjects.Order(StringComparer.Ordinal).SequenceEqual(held.Keys.Order(StringComparer.Ordinal)),$"{at}: Auswahl {string.Join(",",q.Subjects)} statt {string.Join(",",held.Keys)}");  // ↳ Genau die Waren im Lager.
                 if(held.Count==0){Check(q.Total==0&&q.Parts.Count==0,$"{at}: Preis ohne Ware");break;}  // ↳ Ohne Ware keine Rechnung.
                 var parts=q.Subject.Split('/');string good=parts[0];int grade=int.Parse(parts[1]);  // ↳ Ware und Güte der Auswahl.
-                Check(q.Total==v.Game.Price(good,grade)&&q.Answer.Contains($"Im Lager liegen {held[q.Subject]} Stück"),$"{at}: {q.Total} statt {v.Game.Price(good,grade)}");  // ↳ Endet beim Marktpreis eines Stücks.
+                Check(q.Total==v.Game.Price(good,grade)&&q.Answer.Contains($"Im Lager {(held[q.Subject]==1?"liegt":"liegen")} {held[q.Subject]} Stück"),$"{at}: {q.Total} statt {v.Game.Price(good,grade)} · {q.Answer}");  // ↳ Endet beim Marktpreis eines Stücks, das Verb folgt der Zahl.
                 var worth=q.Subjects.Select(s=>{var x=s.Split('/');return v.Game.Price(x[0],int.Parse(x[1]))*held[s];}).ToList();  // ↳ Wert jeder Ware im Lager.
                 Check(worth.Zip(worth.Skip(1)).All(p=>p.First>=p.Second),$"{at}: Waren nicht nach Wert geordnet");  // ↳ Die wertvollste Ware zuerst.
                 break;  // ↳ Ende des Marktpreises
@@ -330,6 +330,10 @@ static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
         foreach(uint seed in new uint[]{263,264,265})Start(seed);  // ↳ Drei frische Höfe.
         string team=Team(),cold=Cold(),deal=Deal(),customers=Customers();  // ↳ Personal, Kühlung, Vertrag und Kundschaft.
         int days=Month();  // ↳ Ein Monat Betrieb.
+        // Ein einzelnes Stück steht in der Einzahl (BP-105.06). Bis zum 23.12. hieß es „Im Lager liegen 1 Stück dieser Güte.“
+        var lone=Valley.Create(263);lone.F.Bag.Remove("radish");lone.F.House["radish"]=new int[Valley.Content.Quality.Length];lone.F.House["radish"][1]=1;  // ↳ Genau ein Radieschen der mittleren Güte.
+        var one=lone.AskFarm("price","radish/1");  // ↳ Die Frage zum Warenwert dieses Stücks.
+        Check(one.Subject=="radish/1"&&one.Answer.EndsWith("Im Lager liegt 1 Stück dieser Güte.",StringComparison.Ordinal),"Ein Stück in der Einzahl · "+one.Answer);  // ↳ Satz wörtlich.
         Check(staffReasons.Contains("Nicht zuständig")&&staffReasons.Contains("Zurückgehalten"),$"Gründe beim Personal: {string.Join(", ",staffReasons)}");  // ↳ Beide Hindernisse erprobt.
         Check(coldStates.Contains("Kasse reicht nicht")&&coldStates.Contains("Limit überschritten")&&coldStates.Contains("kühlt"),$"Kühlzellen: {string.Join(", ",coldStates)}");  // ↳ Kühlung und Stillstand erprobt.
         Check(folds.Contains("store")&&folds.Contains("water"),$"Sammelzeilen: {string.Join(", ",folds)}");  // ↳ Lange Listen mit Detail.

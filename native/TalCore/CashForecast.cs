@@ -11,6 +11,9 @@ public sealed record ForecastDay(int Day,decimal Wages,decimal Instalment,decima
     int Beds,int Units,decimal Harvest,decimal HarvestCost,int Expiring,decimal Depreciation,decimal Low,decimal High)  // ↳ Übernimmt Beds vom Typ int
 {  // ↳ Beginn von ForecastDay
     public decimal Tax {get;init;}  // ↳ Vorauszahlung, Nachzahlung und Zuschläge dieses Abends wie TaxTonight (BP-071.10).
+    // In der Sanierung zahlt der Abend Steuern nur über dem geschützten Betrag. Tax sind dort die ohne Verkauf bezahlten
+    // Forderungen, TaxOpen was danach offen bleibt (BP-072.06). Bis zum 23.12. zog die Prognose dort alle Steuern ab.
+    public decimal TaxOpen {get;init;}  // ↳ Ohne Sanierung immer null.
     public decimal Fixed=>Wages+Instalment+Interest+Cooling+Cover+Tax;  // ↳ Alle festen Zahlungen des Tages, die Steuern eingeschlossen.
 }  // ↳ Ende von ForecastDay
 public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal Stock,decimal StockCost,bool Recovery,  // ↳ Definiert den Datensatz MoneyForecast
@@ -19,6 +22,12 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
     public decimal MissedPickup {get;init;}  // ↳ Heutiges Ausfallrisiko ohne weitere Verkäufe, getrennt von den festen Zahlungen.
     public decimal MissedAfterSale {get;init;}  // ↳ Beim Verkauf aller Vorräte kann die vor der Abholung verfügbare Kasse höher sein.
     public int CoolingShortDay {get;init;}  // ↳ Erster Tag mit einem wegen fehlender Mittel nicht mehr erreichbaren Kühlbonus.
+    // Abend, an dem der Hof mit der Regel Betriebsaufgabe in der Sanierung endet, ohne Verkauf und mit dem Verkauf von
+    // Lager und Ernte, sonst null. Danach bleibt die Kasse des Verlaufs stehen (BP-072.06). Bis zum 23.12. nannte die
+    // Prognose das Ende nicht und rechnete Löhne und Ernte weiter.
+    public int Closing {get;init;}  // ↳ Ohne Verkauf.
+    public int ClosingAfterSale {get;init;}  // ↳ Mit Verkauf von Lager und Ernte.
+    public ForecastDay? TaxBacklog=>Days.FirstOrDefault(d=>d.TaxOpen>0);  // ↳ Erster Abend, nach dem ohne Verkauf Steuern offen bleiben.
     public int Last=>Days[^1].Day;  // ↳ Last liefert Days[^1].Day
     public decimal Wages=>Days.Sum(d=>d.Wages);  // ↳ Wages liefert die Summe für Days
     public decimal Instalments=>Days.Sum(d=>d.Instalment);  // ↳ Instalments liefert die Summe für Days
@@ -93,6 +102,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         carry-=charge;debt-=principal;  // ↳ Zieht charge von carry ab
         return (principal,charge);  // ↳ Liefert (principal,charge)
     }  // ↳ Ende von Recover
+    // Steuern eines Abends wie TaxEvening: erst was von früheren Abenden offen blieb, dann die Forderungen des Abends in
+    // ihrer Folge, bis eine nicht mehr passt. Solange nach der Rate Schuld bleibt, schützt die Sanierung 8,00 €, nach der
+    // letzten Rate zahlt die ganze Kasse. Was nicht passt, bleibt in open für den nächsten Abend.
+    static decimal Settle(ref decimal cash,List<decimal> open,IEnumerable<decimal> claims,bool crisis){  // ↳ Liefert die bezahlten Steuern.
+        open.AddRange(claims);decimal keep=crisis?Financing.ProtectedCash:0,paid=0;int n=0;  // ↳ Ältere offene Beträge stehen vorn.
+        while(n<open.Count&&cash-open[n]>=keep){cash-=open[n];paid+=open[n];n++;}  // ↳ Keine Überziehung und kein Griff in den Schutzbetrag.
+        open.RemoveRange(0,n);return paid;  // ↳ Der Rest bleibt offen.
+    }  // ↳ Ende von Settle
 
     public readonly record struct ColdWait(int Until,int Ready,int Nights,decimal RoomCost,int Heat,int Stopped,string Reason);  // ↳ Heute bekannte Kühlung für eine einzelne Charge ohne vorgemerkte Heimfahrt.
     ColdWait ColdLife(Lot lot,Dictionary<int,NightQuote>[] cooling,int target){  // ↳ Nur vollständig gewonnene Kühltage verlängern die Haltbarkeit.
@@ -210,6 +227,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .Select(x=>(x.Bed,x.Day,Units:Game.HarvestUnits(x.Bed),Grade:Game.Grade(x.Bed))).ToArray();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
         var list=new List<ForecastDay>(days);  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<ForecastDay>
         decimal low=F.Money-spend,high=low+worth,missed=0,afterSale=0;  // ↳ Den Einmalpreis vor dem ersten Abend in beiden Varianten genau einmal abziehen.
+        // Betriebsaufgabe wie CloseLoan und GiveUp: Jede Sanierungsrate schiebt das Ende auf eine Woche nach ihr, frühestens
+        // vier Wochen nach Beginn der Sanierung. Ohne Rate endet der Hof an diesem Abend, danach steht die Zeit still.
+        int end=ClosingDay(),lowEnd=end,highEnd=end,lowClosed=0,highClosed=0;  // ↳ Ohne Regel oder Sanierung null.
+        List<decimal> lowTaxes=[],highTaxes=[];  // ↳ In der Sanierung offen gebliebene Steuern je Verlauf.
+        int Ends(int until,(decimal Principal,decimal Interest) paid,decimal left,int day,ref int closed){  // ↳ Nächster letzter Abend eines Verlaufs.
+            if(until==0)return 0;  // ↳ Nach der letzten Rate endet nichts mehr.
+            if(paid.Principal+paid.Interest>0)return left>0?Math.Max(loan!.Crisis+Financing.Recovery,day+Financing.Silence):0;  // ↳ Eine Rate verschiebt das Ende, die letzte beendet die Sanierung.
+            if(day>=until)closed=day;  // ↳ Ohne Rate endet der Hof heute Abend.
+            return until;  // ↳ Sonst bleibt der Tag.
+        }  // ↳ Ende von Ends
         for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
             decimal night=cooling[day-today].Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Den Netzanteil genau dieses Tages abziehen.
             decimal wages=WagesOn(day);  // ↳ Löhne dieses Tages, dieselbe Rechnung wie im Ruhefenster.
@@ -224,14 +251,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 afterSale=MissedPickupRisk(high+harvest-wages-night,true);  // ↳ Beim Verkauf zum Marktpreis bleibt keine zusätzliche Ernte zur Nachlieferung.
                 low-=missed;high-=afterSale;  // ↳ Setzt das Ausfallrisiko einmalig an, ohne einen festen Ausgabeposten zu erfinden.
             }  // ↳ Ende der heutigen Risikoschätzung
-            low-=wages+night+cover;high+=harvest-wages-night-cover;  // ↳ Zieht wages+night+cover von low ab
-            var due=recovery?Recover(low,ref lowCarry,ref lowDebt):  // ↳ Initialisiert due mit je nach recovery entweder Recover(low,ref… oder (Principal:dues…
+            bool lowOn=lowClosed==0,highOn=highClosed==0,gone=!lowOn&&!highOn;  // ↳ Nach dem Ende des Hofs bucht ein Verlauf nichts mehr.
+            if(lowOn)low-=wages+night+cover;if(highOn)high+=harvest-wages-night-cover;  // ↳ Löhne, Kühlstrom und Police, mit Verkauf dazu die Ernte.
+            (decimal Principal,decimal Interest) none=(0,0);  // ↳ Ein beendeter Hof zahlt keine Rate.
+            var due=!lowOn?none:recovery?Recover(low,ref lowCarry,ref lowDebt):  // ↳ In der Sanierung die Hälfte über 8,00 €, sonst die Raten des Plans.
                 (Principal:dues.Where(d=>d.Day==day).Sum(d=>d.Principal),Interest:dues.Where(d=>d.Day==day).Sum(d=>d.Interest));  // ↳ Ergänzt den Wert für due
-            var top=recovery?Recover(high,ref highCarry,ref highDebt):due;  // ↳ Initialisiert top mit je nach recovery entweder Recover(high,ref… oder due
+            var top=!highOn?none:recovery?Recover(high,ref highCarry,ref highDebt):due;  // ↳ Mit Verkauf eine eigene Sanierungsrate.
             low-=due.Principal+due.Interest;high-=top.Principal+top.Interest;  // ↳ Zieht due.Principal+due.Interest von low ab
-            decimal tax=TaxDueOn(day);  // ↳ Das Finanzamt kommt nach der Rate wie in CloseCredit, mit demselben Betrag wie in der Hofkasse (BP-071.10).
-            low-=tax;high-=tax;  // ↳ Beide Verläufe zahlen dieselben Steuern, ein Verkauf ändert sie nicht.
-            list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,0,wear,low,high){Tax=tax});  // ↳ Der Tag führt die Steuern als feste Zahlung.
+            if(end>0&&lowOn)lowEnd=Ends(lowEnd,due,lowDebt+lowCarry,day,ref lowClosed);  // ↳ Ohne Verkauf.
+            if(end>0&&highOn)highEnd=Ends(highEnd,top,highDebt+highCarry,day,ref highClosed);  // ↳ Mit Verkauf.
+            decimal tax=TaxDueOn(day),owed=0;  // ↳ Das Finanzamt kommt nach der Rate wie in CloseCredit, mit demselben Betrag wie in der Hofkasse (BP-071.10).
+            if(recovery){  // ↳ In der Sanierung Forderung für Forderung wie TaxEvening, am Abend des Endes nichts mehr.
+                var claims=TaxClaimsOn(day).Select(c=>c.Amount).ToArray();  // ↳ Die Forderungen des Abends in der Folge der Zahlung.
+                tax=lowOn&&lowClosed==0?Settle(ref low,lowTaxes,claims,lowDebt+lowCarry>0):0;  // ↳ Ohne Verkauf bezahlt.
+                if(highOn&&highClosed==0)Settle(ref high,highTaxes,claims,highDebt+highCarry>0);  // ↳ Mit Verkauf eigener Rest.
+                owed=lowClosed==0?lowTaxes.Sum():0;  // ↳ Nach dem Ende des Hofs zählt nichts mehr.
+            }else{low-=tax;high-=tax;}  // ↳ Beide Verläufe zahlen dieselben Steuern, ein Verkauf ändert sie nicht.
+            list.Add(new(day,gone?0:wages,due.Principal,due.Interest,gone?0:night,gone?0:cover,gone?0:beds.Length,gone?0:beds.Sum(x=>x.Units),gone?0:harvest,gone?0:cost,0,wear,low,high){Tax=tax,TaxOpen=owed});  // ↳ Der Tag führt die bezahlten Steuern als feste Zahlung.
         }  // ↳ Ende von Zählschleife
         int coolingShort=CoolingRisk(cooling,list,F.Money-spend,F.Log.Cost+spend);  // ↳ Unterdeckung sichtbar lassen und den stillstehenden Schuppen bei der Haltbarkeit beachten.
         int[] expiring=new int[days];  // ↳ Initialisiert expiring mit new int[days]
@@ -243,7 +279,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(until<=last)expiring[Math.Max(until,today)-today]+=inside;  // ↳ Einmalig nach der letzten möglichen Kühlung ausbuchen.
         }  // ↳ Ende von Schleife über S.Lots
         for(int i=0;i<days;i++)if(expiring[i]>0)list[i]=list[i] with{Expiring=expiring[i]};  // ↳ Verluste auch dann zeigen, wenn das Netz nach Verbrauch der Reserve zu teuer ist.
-        return new(today,F.Money-spend,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale,CoolingShortDay=interrupted?today:coolingShort};  // ↳ Den ersten gefährdeten Kühltag mit dem verfügbaren Betrag ausgeben.
+        return new(today,F.Money-spend,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale,CoolingShortDay=interrupted?today:coolingShort,  // ↳ Den ersten gefährdeten Kühltag mit dem verfügbaren Betrag ausgeben.
+            Closing=lowClosed,ClosingAfterSale=highClosed};  // ↳ Ende des Hofs je Verlauf.
     }  // ↳ Ende von Forecast
 
     static string Pieces(int n)=>$"{n} Stück";  // ↳ Pieces liefert $"{n} Stück"
@@ -260,7 +297,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         List<string> text=[];  // ↳ Initialisiert text mit []
         string until=$"Tag {f.Last}",span=f.Days.Count==1?"des Tages":$"der {f.Days.Count} Tage";  // ↳ Legt until, span vom Typ string an
         if(f.MissedAfterSale>0)text.Add($"Heutige Vertragsstrafe bei jetzigem Vorrat {Euro.Show(f.MissedPickup)}, bei komplettem Abverkauf {Euro.Show(f.MissedAfterSale)}. Ohne mögliche Vertragserlöse, auch aus Teilmengen.");  // ↳ Zeigt die Annahme auch bei einer sonst vollen Erklärungsspalte zuerst.
-        if(f.Recovery)text.Add($"Der Hof ist in der Sanierung. Die Bank nimmt jeden Abend die Hälfte der Kasse über {Euro.Show(Financing.ProtectedCash)}, bis der Kredit getilgt ist.");  // ↳ Ergänzt $"Der Hof ist in der Sanierung.… in text, falls f.Recovery
+        if(f.Recovery)text.Add($"Der Hof ist in der Sanierung. Die Bank nimmt jeden Abend die Hälfte der Kasse über {Euro.Show(Financing.ProtectedCash)}, bis der Kredit getilgt ist.");  // ↳ Die Regel der Bank.
+        if(f.Closing>0)text.Add($"Ohne Verkäufe endet der Hof am Abend von Tag {f.Closing}, weil dann eine ganze Woche keine Sanierungsrate geflossen ist."+  // ↳ Wie Ratenplan und Hofkasse (BP-072.06).
+            (f.Stock+f.Harvest<=0?"":f.ClosingAfterSale==0?" Verkaufst du Lager und Ernte zum heutigen Marktpreis, fließt eine Rate und der Hof bleibt.":  // ↳ Mit Verkauf gerettet.
+            $" Auch mit dem Verkauf von Lager und Ernte endet er am Abend von Tag {f.ClosingAfterSale}."));  // ↳ Oder auch dann verloren.
+        if(f.TaxBacklog is {} owed)text.Add($"Ohne Verkäufe bleiben am Abend von Tag {owed.Day} Steuern von {Euro.Show(owed.TaxOpen)} offen. In der Sanierung nimmt die Bank zuerst die Hälfte über {Euro.Show(Financing.ProtectedCash)}, "+  // ↳ Warum das Finanzamt leer ausgeht.
+            $"und {Euro.Show(Financing.ProtectedCash)} bleiben auch vor dem Finanzamt geschützt. Auf offene Steuern erhebt das Finanzamt Säumniszuschlag.");  // ↳ Folge wie in der Hofkasse.
         if(f.Fixed==0)text.Add($"Bis {until} stehen keine festen Zahlungen an.");  // ↳ Ergänzt $"Bis {until} stehen keine… in text, falls f.Fixed==0
         else{  // ↳ Führt den Alternativzweig aus
             List<string> parts=[];  // ↳ Initialisiert parts mit []
@@ -276,7 +318,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         else  // ↳ Ohne zusätzlichen Kühlausfall gilt der allgemeine Hinweis auf fällige Zahlungen.
             text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann "+ShortFollows(f)+".":  // ↳ Nennt nur Folgen der Zahlungen, die in der Woche anstehen können.
             $"Ohne Verkäufe bleiben am Abend von {until} {Euro.Show(f.Low)} in der Kasse.");  // ↳ Ergänzt die Argumente von text.Add
-        if(f.StockUnits>0)text.Add($"Im Lager liegen {Pieces(f.StockUnits)}. Zum heutigen Marktpreis sind das {Euro.Show(f.Stock)} bei {Euro.Show(f.StockCost)} Herstellkosten.");  // ↳ Ergänzt $"Im Lager liegen {Pieces(f… in text, falls f.StockUnits>0
+        if(f.StockUnits>0)text.Add($"Im Lager {(f.StockUnits==1?"liegt":"liegen")} {Pieces(f.StockUnits)}. Zum heutigen Marktpreis sind das {Euro.Show(f.Stock)} bei {Euro.Show(f.StockCost)} Herstellkosten.");  // ↳ Das Verb folgt der Zahl (BP-105.06). Bis zum 23.12. hieß es „Im Lager liegen 1 Stück.“
         text.Add(f.Units>0?$"Bis {until} {(f.Beds==1?"kann":"können")} frühestens {BedCount(f.Beds)} reif werden: {Pieces(f.Units)}, zum heutigen Marktpreis {Euro.Show(f.Harvest)} bei bisher {Euro.Show(f.HarvestCost)} Herstellkosten.":  // ↳ Ergänzt f.Units>0?$"Bis {until} {(f.Beds… in text
             $"Bis {until} wird kein Beet reif.");  // ↳ Ergänzt die Argumente von text.Add
         if(f.Stock+f.Harvest>0)text.Add($"Verkaufst du Lager und Ernte zum heutigen Marktpreis, stehen am Abend von {until} {Euro.Show(f.High)} in der Kasse. Das Ergebnis {span} läge dann bei {Euro.Show(f.Result,true)}"+  // ↳ Ergänzt $"Verkaufst du Lager und Ernte… in text, falls f.Stock+f.Harvest>0

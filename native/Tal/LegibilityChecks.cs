@@ -73,6 +73,17 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         Must(portionRows is ["Saatportion · Pflanzabstand bestimmt","den Bedarf"]&&weatherRows is ["Wetter · Sonnig 12\u00A0°C","Morgen · Sonnig 12\u00A0°C"]&&  // ↳ Früher „Bedarf“ und „12 °C“ allein.
             friendRows is ["Leon: „Mittags treffe ich Ida oft am Gasthof.“","+12 Freundschaft"]&&shortRows is ["Kompost","hilft"],  // ↳ Der Trenner „·“ entfällt am Zeilenende.
             "Letzte Zeile mit mehr als einem Wort · "+string.Join(" / ",portionRows)+" · "+string.Join(" / ",weatherRows)+" · "+string.Join(" / ",friendRows)+" · "+string.Join(" / ",shortRows));  // ↳ Nennt die Zeilen im Fehlerfall.
+        // Trenner am Zeilenrand (BP-105.06): Bricht ein Fließtext an einem „·“ oder an einem Schrägstrich zwischen mehreren
+        // Leerzeichen um, entfällt der Trenner. Früher endete der Bedarf in der Dorfansicht mit „Fisch 8 ·“, bei etwas
+        // schmalerer Breite begann die zweite Zeile mit „·“. Die Breiten liegen genau hinter und genau vor dem Trenner.
+        const string demand="Nimmt heute noch:   Gemüse 12   ·   Obst 12   ·   Eier 8";  // ↳ Bedarf wie in der Dorfansicht.
+        var endRows=Ui.Rows(demand,Ui.TextWidth("Nimmt heute noch: Gemüse 12 · Obst 12 ·",14)+1,14).ToArray();  // ↳ Der Trenner passt noch in die erste Zeile.
+        var startRows=Ui.Rows(demand,Ui.TextWidth("Nimmt heute noch: Gemüse 12 · Obst 12",14)+1,14).ToArray();  // ↳ Der Trenner passt nicht mehr.
+        var spacedRows=Ui.Rows("Morgen   ·   Sonnig 12\u00A0°C   ·   Wind aus West",Ui.TextWidth("Morgen   ·   Sonnig 12\u00A0°C   ·",16)+1,16,true).ToArray();  // ↳ Mit mehreren Leerzeichen wie im Talboten.
+        var slashRows=Ui.Rows("Wetter   /   Regen",Ui.TextWidth("Wetter   /",16)+1,16,true).ToArray();  // ↳ Schrägstrich als Trenner.
+        Must(endRows is ["Nimmt heute noch: Gemüse 12 · Obst 12","Eier 8"]&&startRows is ["Nimmt heute noch: Gemüse 12 · Obst 12","Eier 8"]&&  // ↳ An beiden Seiten der Trennstelle.
+            spacedRows is ["Morgen   ·   Sonnig 12\u00A0°C","Wind aus West"]&&slashRows is ["Wetter","Regen"],  // ↳ Auch mit mehreren Leerzeichen.
+            "Trenner am Zeilenrand · "+string.Join(" / ",endRows)+" · "+string.Join(" / ",startRows)+" · "+string.Join(" / ",spacedRows)+" · "+string.Join(" / ",slashRows));  // ↳ Nennt die Zeilen im Fehlerfall.
         int widows=0;  // ↳ Artikelkarten, deren Verwendung noch mit einem einzelnen Wort endet.
         foreach(var item in Valley.RangeGoods.Values){var r=Ui.Rows(item.Use,346,17,true);if(r.Count>1&&!r[^1].Contains(' ')&&r[^2].Count(c=>c==' ')>=2)widows++;}  // ↳ Alle Artikel des Fachmarkts.
         Must(widows==0,$"Fachmarkt ohne einzelnes Wort in der letzten Zeile · {widows} Artikel");  // ↳ Wo ein Wort nachrücken kann, ist es nachgerückt.
@@ -176,7 +187,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
         GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · Maß „2 × 2 m“ ohne Umbruch in Wort, Zeile und Kurzangabe · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
             $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltexte „1 Beet“ und „Mira · 1 Weg“ · "+  // ↳ Zweiter Teil der Zusammenfassung.
             "Kurzfassung am Satzende und vor dem Trenner, Namensliste mit gezähltem Rest statt „…“ · Saatbeutel „35 g · 105 ml je Packung“ statt „0,04 kg“ · "+  // ↳ Hilfen gegen gekürzte Zeilen (BP-105.06) und genaue Packungsangabe (BP-065.17).
-            "Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt · "+  // ↳ Wasserquelle im Beetfenster und Witwenregel im Umbruch (BP-105.06).
+            "Bodenreserve auch unter Glas und bei Regen mit Wert · letzte Zeile ohne einzelnes Wort: „den Bedarf“ im Fachmarkt, Wetter im Talboten am Schrägstrich getrennt · "+
+            "Trenner „·“ und „/“ nie am Rand einer umbrochenen Zeile · "+  // ↳ Wasserquelle im Beetfenster und Witwenregel im Umbruch (BP-105.06).
             "lange Meldungen in zwei Zeilen zu 15 Punkten am Trenner, Uhrzeit und Betrag bei ihrer Zahl, Kasse, Vorrat, Gießkanne und Brunnen in 22 Punkten · "+  // ↳ Meldungen und Kopfleiste in gleichbleibender Größe (BP-105.06).
             $"Titel im Inspektor in höchstens zwei Zeilen zu 20 Punkten, {titleFolds} von {titleNames} Namen zweizeilig, Bruch „0 / 3“ ungeteilt, Bindestrich am Zeilenende, Quittenbaum im Inspektor in zwei Zeilen zu {titleInk[0]} Punkten · "+  // ↳ Lange Titel im Seitenfenster (BP-105.06).
             $"Hinweise im Kamerafenster in drei Zeilen zu {cameraInk[0]} Punkten, Regel Kleinstschrift ohne Befund");  // ↳ Zeilen in Fenstern ohne Kleinstschrift (BP-105.06).

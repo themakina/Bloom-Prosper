@@ -1,0 +1,37 @@
+# Mitbewerber der Dorfschau (BP-094.21). Leute aus dem Dorf, die zu jeder Schau in ihren Klassen ein Stück anmelden.
+# Name|Herkunft|Klassen|Stärke|ab Jahr|eigene Sorte|Waren
+# Name: Vor- und Nachname, beide nur einmal in der Tabelle. Kein Vor- oder Nachname darf schon im Spiel vorkommen, etwa bei
+# Haushalten, Betrieben, Personal, Nachbarn, Tieren, Fundstücken oder in den Nachbardörfern.
+# Herkunft: kurze Ortsangabe im Dorf, ohne Ziffern. Klassen: Schlüssel aus ShowBook, eine oder zwei, mit Leerzeichen getrennt.
+# Stärke: 1 bis 3, mehr Stärke bringt öfter Güte Premium und frischere Ware. ab Jahr: 1 bis 5, ab dann meldet die Person an.
+# eigene Sorte: j, wenn die Person eigene Sorten zieht. Ihr Stück zählt dann als benannte Sorte, aber nur bei Waren, die auch beim Hof
+# eine Sorte tragen können: Erbse, Buschbohne und Kürbis aus eigener Zucht, Baumobst und was daraus eingekocht wird.
+# Waren: Warenschlüssel aus den Klassen der Person, je Klasse mindestens zwei. Zur Schau nimmt sie bevorzugt Saisonware.
+# Neue Personen nur unten anhängen: Die Reihenfolge bestimmt die Ziehung je Schau.
+Hedwig Lenz|vom Mühlweg|wurzel|3|1|n|carrot beet potato celery parsnip radish
+Eckhard Ahlers|aus dem Oberdorf|wurzel blatt|2|1|n|potato onion garlic kohlrabi leek kale lettuce
+Irmgard Sievers|von der Bachgasse|blatt kraut|2|1|n|lettuce spinach chard lambslettuce parsley chive basil
+Rolf Rademacher|aus dem Unterdorf|frucht|2|1|n|pumpkin zucchini bean pea broadbean
+Margot Wienholt|vom Kirchplatz|kraut|3|1|n|rose lily zinnia cosmos sunflower lavender
+Bernd Kröger|vom Talhang|obst|2|1|n|apple pear plum cherry schlehe
+Gisela Pohl|aus der Schulstraße|glas|3|1|n|jam apfelmus pflaumenmus beetjar cucjar quittengelee
+Yusuf Demir|vom Lindenweg|frucht blatt|2|1|n|tomato paprika cucumber aubergine chili spinach broccoli
+Anneliese Grote|aus dem Oberdorf|tier|2|1|n|egg honig wachs kerze
+Detlef Hinrichs|vom Mühlweg|wurzel frucht|1|1|n|radish kohlrabi fennel bean pea
+Marlene Dreyer|von der Bachgasse|obst glas|1|1|n|berry apple heidelbeere jam heidelbeerkonfituere apfelsaft
+Werner Böhm|vom Talhang|tier|1|1|n|egg milch kaese joghurt wolle
+Lisbeth Engel|aus dem Unterdorf|kraut blatt|1|1|n|mint basil chive meadow spinach lambslettuce lettuce
+Erna Kortmann|vom Kirchplatz|glas|2|1|n|sauce potsalad celerysalad onionjar kalejar apfelkraut
+Dimitri Popescu|aus der Gartenstraße|frucht|3|1|n|tomato paprika chili pumpkin aubergine
+Hilde Wittmann|aus dem Oberdorf|obst|1|1|n|apple berry quince hagebutte plum
+Heiner Wulf|vom Talhang|tier|2|1|n|carp tench forelle barsch honig
+Hartwig Steffens|vom Lindenweg|wurzel|3|2|n|potato carrot beet celery garlic
+Emre Yilmaz|aus der Schulstraße|tier blatt|2|2|n|egg honig kaese lettuce chard radicchio
+Gesine Lammers|von der Bachgasse|kraut|2|2|n|lavender rose sunflower zinnia lily
+August Rehberg|vom Talhang|obst|3|3|j|apple pear quince plum apricot
+Frauke Niemann|aus dem Unterdorf|glas|3|3|n|pesto mintsyrup holunderbluetensirup apfelgelee pflaumenkonfituere cucjar
+Marek Nowak|aus dem Oberdorf|frucht blatt|2|3|j|tomato bean pea kale chard broccoli
+Ilka Brinkmann|vom Kirchplatz|tier|3|4|n|egg honig kaese milch garn
+Ole Thiel|vom Mühlweg|wurzel blatt|3|4|n|onion garlic scorzonera parsnip leek kale
+Henriette Busch|aus der Gartenstraße|kraut obst|3|5|j|lavender rose lily apple pear berry
+Gustav Scholz|von der Bachgasse|frucht glas|3|5|j|pumpkin tomato bean pflaumenmus apfelmus quittenbrot

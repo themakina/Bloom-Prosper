@@ -390,6 +390,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             V.DryAftermath||V.WetAftermath||V.FrostAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",  // ↳ Verknüpft die Teilausdrücke mit ||
             ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");  // ↳ Übergibt ()=>OpenChain()
     }  // ↳ Ende von Paper
+    // Text einer Zeile unter Meldungen: zwei Zeilen zu 15 Punkt in der Breite der Seitenleiste ohne Rand (BP-137.02).
+    internal const int PostWidth=Span-20,PostSize=15,PostRows=2;  // ↳ Breite, Schriftgröße und Zeilen des Meldungstexts wie beim Zeichnen
+    internal int PostLines(string text)=>Rows(text,PostWidth,PostSize).Count;  // ↳ Zeilen mit demselben Umbruch wie Paragraph, mehr als PostRows endet mit „…“
     void Inbox(){  // ↳ Definiert die Aktion Inbox
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);  // ↳ Ruft Side auf
         Choice("notice",Left,226,Span,["Alle Meldungen","Ungelesen","Neu entdeckt","Ernte","Versorgung","Handel","Rückfragen und Fehler","Hof","Auszeichnungen"],notices,n=>{notices=n;newsPage=0;},"Gleichartige Ereignisse eines Tages werden zusammengefasst. Börse, Nachbarhöfe und Tagesnachfrage zu Waren, die dein Hof gerade nicht führt, stehen gelesen unter Handel.");  // ↳ Filter der Hofpost mit Erklärung, warum fremde Marktmeldungen nicht als neu zählen (BP-137.01).
@@ -408,7 +411,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Tag {n.Day}   {n.Minutes/60:00}:{n.Minutes%60:00}   ·   "+(n.Read?"Gelesen":n.Warning?"Prüfen":"Neu")+(n.Count>1?" × "+n.Count:""),Left+36,y+17,187,14,tint);  // ↳ Ruft T auf
             void Read()=>App.UpdateGuidance(()=>V.Acknowledge(n));  // ↳ Definiert die lokale Funktion Read
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);  // ↳ Bietet „Gelesen“ als Aktion an, falls !n.Read
-            Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);  // ↳ Ruft Paragraph auf
+            Paragraph(n.Text,Left+10,y+40,PostWidth,Milk,PostRows,PostSize,17);  // ↳ Text der Meldung in zwei Zeilen, dieselben Maße misst PostLines
             if(n.Site!=0&&V.By(n.Site)!=null)LinkButton(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14,across:true);  // ↳ Verweis zum Ort der Meldung, ↗ hinüber (BP-105.05).
             // Zeilenaktionen bleiben leise: Wege in andere Fenster sind Verweise ↗, nur „Gelesen“ bleibt eine Platte (BP-105.05).
             // Ungelesenes zeigen Rahmen und Farbton der Zeile.

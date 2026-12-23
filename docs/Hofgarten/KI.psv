@@ -91,6 +91,7 @@
 088.05|dynamics|Kein Modellauftrag|–
 088.06|dynamics|Geplant|–
 088.07|dynamics|Kein Modellauftrag|–
+088.08|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
 090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
@@ -364,6 +365,7 @@
 136.09|knowledge|Kein Modellauftrag|–
 136.10|knowledge|Kein Modellauftrag|–
 137.01|knowledge|Kein Modellauftrag|–
+137.02|knowledge|Kein Modellauftrag|–
 138.01|interaction|Kein Modellauftrag|–
 138.02|interaction|Kein Modellauftrag|–
 139.01|interaction|Kein Modellauftrag|–
@@ -827,7 +829,7 @@
 021.30|engine|Geplant|–
 021.31|engine|Geplant|–
 021.32|engine|Kein Modellauftrag|–
-021.33|engine|Geplant|–
+021.33|engine|Kein Modellauftrag|–
 021.34|engine|Geplant|–
 021.35|engine|Geplant|–
 021.36|engine|Kein Modellauftrag|–
@@ -838,6 +840,14 @@
 021.41|engine|Geplant|–
 021.42|engine|Geplant|–
 021.43|engine|Geplant|–
+021.44|engine|Geplant|–
+021.45|engine|Geplant|–
+021.46|engine|Geplant|–
+021.47|engine|Geplant|–
+021.48|engine|Geplant|–
+021.49|engine|Geplant|–
+021.50|engine|Geplant|–
+021.51|engine|Geplant|–
 018.20|objects|Geplant|–
 071.11|finance|Geplant|–
 044.17|networks|Geplant|–
@@ -923,6 +933,7 @@
 094.18|relations|Kein Modellauftrag|–
 094.19|relations|Kein Modellauftrag|–
 094.20|relations|Kein Modellauftrag|–
+094.21|relations|Kein Modellauftrag|–
 014.06|objects|Kein Modellauftrag|–
 100.03|interaction|Kein Modellauftrag|–
 115.07|content|Kein Modellauftrag|–
