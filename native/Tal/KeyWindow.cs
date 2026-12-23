@@ -58,18 +58,19 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Übersicht der 
         ("LT und RT","Heraus- und heranzoomen","Ohne Wirkung"),  // ↳ PadZoom
         ("A","Klick am Fadenkreuz, sonst Leiste wählen","Klick am Fadenkreuz"),  // ↳ EgoPadButton, ohne Fadenkreuz PadKey wie F6
         ("A halten","Im Werkzeug ziehen, die Sticks führen den Strich",""),  // ↳ PadStroke, SteerFree und PadFollow
-        ("X","Handgriffe am Fadenkreuz, im Werkzeug zurücknehmen",""),  // ↳ EgoPadButton, neben einem Werkzeug PadKey wie Strg + Z
+        ("X","Handgriffe am Fadenkreuz, im Werkzeug zurücknehmen",""),  // ↳ EgoPadButton, im Werkzeug und im Mähpinsel PadKey wie Strg + Z
+        ("Rechten Stick drücken","Im Werkzeug wiederholen wie Strg + Y",""),  // ↳ PadKey wie Strg + Y, gleiche Bedingung wie X
         ("LB und RB","LB dreht wie R, RB bestätigt wie Enter, etwa „Beete anlegen“",""),  // ↳ PadKey wie R und Enter
         ("Y","Zur Ego-Ansicht","Zurück zur Hofansicht"),  // ↳ PadKey wie die Taste der Ego-Ansicht
         ("Zurück","Zum eigenen Hof","Blick zum Hof"),  // ↳ PadKey wie die Taste „Zum eigenen Hof“
-        ("Start, Steuerkreuz","Leiste und Fenster wählen, dann bestätigt A",""),  // ↳ PadKey wie F6 und die Pfeiltasten
+        ("Start, Steuerkreuz","Leiste und Fenster wählen, dann bestätigt A. Im Pinsel ändern ↑ ↓ die Breite",""),  // ↳ PadKey wie F6 und die Pfeiltasten, im Pinsel PadWidthButton wie Strg und Mausrad
         ("B","Verwirft einen Entwurf, schließt Fenster und Menüs, sonst öffnet es das Spielmenü","")];  // ↳ PadKey wie Esc
     // Gamepadseite: Belegung als Tabelle, darunter das Stick-Tempo des Fensterprofils.
     void PadPage(){  // ↳ Zeichnet die Gamepadseite im Fenster „Bedienung“.
         T("GAMEPAD",312,210,240,15,Green);T("HOFANSICHT",575,210,340,15,Green);T("EGO-ANSICHT",940,210,338,15,Green);  // ↳ Köpfe der drei Spalten.
         for(int i=0;i<PadRows.Length;i++){  // ↳ Eine Zeile je Knopf oder Stick.
-            var (pad,hof,ego)=PadRows[i];float cy=243+i*28;  // ↳ Mittellinie der Zeile, elf Zeilen enden über dem Regler Stick-Tempo.
-            if(i>0)DrawLine(new(312,cy-14),new(1278,cy-14),new Color(Line,.55f),1);  // ↳ Feine Trennlinie mittig zwischen den Zeilen.
+            var (pad,hof,ego)=PadRows[i];float cy=243+i*25;  // ↳ Mittellinie der Zeile, zwölf Zeilen enden über dem Regler Stick-Tempo.
+            if(i>0)DrawLine(new(312,cy-12.5f),new(1278,cy-12.5f),new Color(Line,.55f),1);  // ↳ Feine Trennlinie mittig zwischen den Zeilen.
             var fg=TextOn(ScreenRect(new Rect2(312,cy,240,0)).GetCenter(),Ink);  // ↳ Lesbare Farbe auf dem Fenstergrund wie bei den übrigen Zeilen.
             Keycap(312+Math.Max(22,strong.GetStringSize(pad,fontSize:Botanical.KeySize).X+12),cy,pad,fg);  // ↳ Knopf linksbündig wie eine Taste, die Breite wie in Keycap.
             T(hof,575,cy,ego==""?703:350,16,Ink);  // ↳ Wirkung in der Hofansicht, ohne Ego-Eintrag über beide Spalten.

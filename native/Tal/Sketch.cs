@@ -106,6 +106,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         BrushRadius=Math.Clamp(value,0,FieldBrush.Limit);  // ↳ Setzt BrushRadius auf Math.Clamp(value,0,FieldBrush.Limi…
         NoteTime=0;UpdateDraft();  // ↳ Setzt NoteTime auf 0;UpdateDraft();
     }  // ↳ Ende von SetBrush
+    // Eine Stufe breiter oder schmaler für die nächste Spitze, gemeinsam für Strg und Mausrad sowie das Steuerkreuz des
+    // Gamepads. Mit presets springt ein frei gemaltes Beet zur nächsten Vorgabe statt um einen Zentimeter.
+    internal void StepBrush(int delta,bool presets=false){  // ↳ Wählt die Breite des aktiven Pinsels.
+        if(InkBed)SetInkWidth(presets?InkPreset(delta):InkWidth+delta);  // ↳ Frei gemalte Beete: das Rad in Zentimetern, das Gamepad von Vorgabe zu Vorgabe.
+        else if(FineBed)SetFineRadius(FineRadius+delta);  // ↳ Feinraster mit 10, 30 oder 50 cm.
+        else SetBrush(BrushRadius+delta);  // ↳ Mähpinsel und Meterbeete in ganzen Metern je Seite, unabhängig vom Feinraster.
+    }  // ↳ Ende von StepBrush
     internal void ToggleEraser(){  // ↳ Definiert die Aktion ToggleEraser.
         Eraser=!Eraser;NoteTime=0;UpdateDraft();  // ↳ Setzt Eraser auf !Eraser;NoteTime=0;UpdateDraft();
     }  // ↳ Ende von ToggleEraser
@@ -150,7 +157,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Anchor!=null){Anchor=null;World.Preview(null,false);return true;}  // ↳ Führt den Zweig aus, wenn Anchor!=null
         if(Selection!=null){Selection=null;UpdateEarth(null);return true;}  // ↳ Führt den Zweig aus, wenn Selection!=null
         if(!Drawing||Chord==null&&Drag==null&&Draft==null)return false;  // ↳ Liefert false, falls !Drawing||Chord==null&&Drag==null&&Draft…
-        if(Draft!=null){var keep=Draft;var ends=bendEnds;ResetDrawing();redo=keep;bendEnds=ends;Tell(PadAim?"Entwurf zurückgenommen.":"Entwurf zurückgenommen. Strg + Y stellt ihn wieder her.");return true;}  // ↳ Merkt den Entwurf für Strg + Y, mit dem Gamepad ohne den Hinweis auf eine Taste, die es dort nicht gibt (BP-100.08).
+        if(Draft!=null){var keep=Draft;var ends=bendEnds;ResetDrawing();redo=keep;bendEnds=ends;Tell(PadAim?"Entwurf zurückgenommen. Der rechte Stick stellt ihn wieder her.":"Entwurf zurückgenommen. Strg + Y stellt ihn wieder her.");return true;}  // ↳ Merkt den Entwurf für Strg + Y, mit dem Gamepad stellt ihn der gedrückte rechte Stick wieder her (BP-100.08).
         ResetDrawing();Tell("Entwurf verworfen.");return true;  // ↳ Ruft ResetDrawing auf
     }  // ↳ Ende von CancelDrawing
     internal void UndoDrawing()  // ↳ Definiert die Aktion UndoDrawing
