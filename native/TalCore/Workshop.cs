@@ -121,6 +121,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         w.Ready.Remove(j.Units);  // ↳ Entfernt j.Units aus w.Ready
         Packs.Origins.Remove(j.Units,out var cultivar);  // ↳ Entfernt j.Units aus Packs.Origins
         List<Ingredient>? used=null;S.Flow?.Inputs.Remove(j.Units,out used);  // ↳ Initialisiert used mit null
+        Collect(j.K,j.Q);  // ↳ Das abgeholte Glas kommt mit dem heutigen Tag ins Sammelbuch (BP-090.05).
         S.Lots.Add(new(F.Next++,j.K,j.Q,1,made,made+ShelfLife(j.K)-1){Cultivar=cultivar,Inputs=used,Source=j.Id});  // ↳ Ergänzt new(F.Next++,j.K,j.Q,1,made,made… in S.Lots
         return collect;  // ↳ Liefert collect
     }  // ↳ Ende von DoKitchen

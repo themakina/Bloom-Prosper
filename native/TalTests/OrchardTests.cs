@@ -99,6 +99,7 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
         Check(first.Fruit==4&&first.Stage==3,"Sommerertrag einzeln");  // ↳ Prüft „Sommerertrag einzeln“
         Ok(v.Order("harvest",tree));v.Advance(.5);v=ValleyStore.Decode(ValleyStore.Encode(v));Work(v);  // ↳ Ruft Ok auf
         Check(v.Stock==4&&v.F.Amount("apple")==4&&!v.Order("pick",tree).Ok,"Einmalige Ernte");  // ↳ Prüft „Einmalige Ernte“
+        Check(AlbumTests.Recorded(v,"apple",1,true),"Äpfel im Sammelbuch");  // ↳ Die erste Baumernte zählt mit Tag und Güte A (BP-090.05).
         var sale=v.Offer(v.Market.Id,"apple",1,4)!;Ok(v.Ship(sale));Work(v);  // ↳ Initialisiert sale mit v.Offer(v.Market.Id,"apple",1,4)!
         Check(v.Stock==0&&v.F.Money==8+sale.Price&&v.F.Money>=24,"Apfelhandel");  // ↳ Prüft „Apfelhandel“
         Ok(v.Build("apple",pair));Work(v);  // ↳ Ruft Ok mit v.Build("apple",pair) auf

@@ -65,6 +65,7 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
         Check(ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(other)),"Gang nach dem Laden gleich");  // ↳ Bytegleicher Hof.
         var lot=Smoked(v,"raeucherkarpfen");  // ↳ Der neue Räucherfisch.
         Check(v.F.Money==cash-quote.Cost&&v.AvailableStock("carp",q)==0&&lot is {Q:var lq,N:var ln}&&lq==q&&ln==n&&lot.Until==v.F.Day+Smokery.Keep-1&&lot.Source==id,"Räucherfisch derselben Güte");  // ↳ Späne bezahlt, Fang verbraucht, zehn Tage Frist, Herkunft Kammer.
+        Check(AlbumTests.Recorded(v,"raeucherkarpfen",lot.Q,true)&&AlbumTests.Recorded(v,"carp",lot.Q),"Räucherkarpfen im Sammelbuch");  // ↳ Räucherfisch mit Tag und Güte, der Fang davor ebenso (BP-090.05).
         Check(v.CostOf(lot)==caught+quote.Cost&&v.Balance().Goods==goods+quote.Cost&&v.Earnings(1).Running.All(x=>x.Name!="Verarbeitung"),  // ↳ Fang und Späne wandern wie am Herd in die Charge (Paket 10, vorher blieben die Späne laufender Aufwand).
             $"Fang und Späne liegen auf dem Räucherfisch · {v.CostOf(lot)} statt {caught+quote.Cost}");  // ↳ Nennt den gefundenen Wert.
         Check(v.SkillPoints("kueche")==kitchen+1,"Räuchern zählt zur Küche");  // ↳ Eigene Verarbeitung bringt Küchenerfahrung.
@@ -89,6 +90,7 @@ static class SmokeryTests  // ↳ Alle Kernproben der Räucherkammer.
             decimal cash=v.F.Money;Do(v.Perform(id,Smokery.Tool+"."+fish));Done(v);v=Reload(v);  // ↳ Wie ein Klick im Weltmenü, danach geladen.
             var lot=Smoked(v,key);  // ↳ Die neue Charge.
             Check(lot.Q==grade&&lot.N==units&&lot.Until==v.F.Day+Smokery.Keep-1&&lot.Source==id&&v.F.Money==cash-Smokery.Chips*units,$"Räuchergang {fish}");  // ↳ Güte, Menge, Frist und Späne.
+            Check(AlbumTests.Recorded(v,key,grade,true),$"{key} im Sammelbuch");  // ↳ Jede Räucherware zählt beim ersten Gang mit Tag und Güte (BP-090.05).
         }  // ↳ Ende der Fischarten.
         Check(v.SmokeChoice("barsch")==(0,1)&&v.SmokeChoice("tench")==(1,2),"Rest bleibt frisch");  // ↳ Ein Barsch und die Schleien der mittleren Güte warten.
         foreach(var key in new[]{"raeucherschleie","raeucherforelle","raeucherbarsch"}){  // ↳ Jede Räucherware am Markt.

@@ -118,6 +118,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Observe
     void RecordHarvest(string key,int q,int units)=>RecordHarvest(key,q,units,true);  // ↳ RecordHarvest liefert RecordHarvest(key,q,units,true)
     void RecordHarvest(string key,int q,int units,bool first){  // ↳ Definiert die Aktion RecordHarvest
+        if(units>0)Collect(key,q);  // ↳ Ernte, Pflücken und Fallobst kommen mit Tag und Güte ins Sammelbuch, vor dem Tagebuch als früherem Beleg (BP-090.05).
         var prior=Diary.Picks.GetValueOrDefault(key)??new(0,0,0,0);  // ↳ Initialisiert prior mit Diary.Picks… oder ersatzweise new(0,0,0,0)
         Diary.Picks[key]=new(F.Day,prior.Units+units,prior.Rounds+(first?1:0),Math.Max(q,prior.Best));  // ↳ Setzt Diary.Picks[key] auf eine neue Instanz mit (F.Day,prior.Units+units,prior.Rounds+…
     }  // ↳ Ende von RecordHarvest

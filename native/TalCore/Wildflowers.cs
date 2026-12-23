@@ -56,6 +56,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Blumenschnit
         int bag=Math.Min(n,F.Free(true));F.Bag[Wildflower][q]+=bag;F.House[Wildflower][q]+=n-bag;  // ↳ Wie Eier und Obst: erst der Korb, dann das Haus.
         F.Collection[Wildflower]=F.Collection.GetValueOrDefault(Wildflower)+n;  // ↳ Zählt für die Hofchronik.
         F.Log.Harvest[Wildflower]=F.Log.Harvest.GetValueOrDefault(Wildflower)+n;F.Log.Grades[q]+=n;  // ↳ Tagesbericht und Güteverteilung.
+        Collect(Wildflower,q);  // ↳ Wiesenblumen kommen ins Sammelbuch (BP-090.05).
         S.Lots.Add(new(F.Next++,Wildflower,q,n,F.Day,F.Day+ShelfLife(Wildflower)-1));  // ↳ Eine Charge mit der Frist ab heute.
         GroundRevision++;CoverRevision++;  // ↳ Die Wiese zeigt die geschnittenen Blüten sofort.
         return Yes($"Drei Stiele Wiesenblumen in Güte {Content.Quality[q]} geschnitten. Die Floristik bindet daraus einen Wiesenstrauß.");  // ↳ Weist auf den nächsten Schritt hin.

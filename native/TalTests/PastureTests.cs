@@ -179,6 +179,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Work(v,id,"pas_milk");  // ↳ Melken und Milch ins Haus bringen.
         var lot=v.S.Lots.Single(l=>l.K=="milch");  // ↳ Eine Charge aus dem Stall.
         Check(litres>=1&&goat.Udder==udder-litres*Pasture.MilkUnit&&lot.N==litres&&lot.Source==id&&lot.Until==v.F.Day+2&&v.F.Collection["milch"]==collected+litres&&p.Milk==litres,"Melken");  // ↳ Ganze Liter, Rest bleibt im Euter, drei Tage haltbar.
+        Check(AlbumTests.Recorded(v,"milch",lot.Q,collected==0),"Milch im Sammelbuch");  // ↳ Die erste Milch zählt mit Tag und Güte (BP-090.05).
         Check(v.F.Log.Harvest["milch"]==litres&&Problem(v,id,"pas_milk")=="Keine Ziege hat einen vollen Liter im Euter.","Zweites Melken ohne Milch");  // ↳ Ein zweiter Klick erzeugt keine Milch.
         Check(v.S.Payload==null&&v.Stock==litres,"Milch im Haus");  // ↳ Der Korb wurde am Haus geleert.
         Check(v.SkillPoints("tiere")>=2,$"Pflegen und Melken zählen zur Tierhaltung · {v.SkillPoints("tiere")}");  // ↳ Eigene Stallarbeit bringt Erfahrung wie bei den Hühnern.
@@ -191,6 +192,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Check(v.FreeForSale("milch",q)==0&&v.IngredientHeld("milch",q),"Milch für den Käse gesperrt");  // ↳ Kein Verkauf der vorgemerkten Zutat.
         Done(v);  // ↳ Im Landhaus käsen.
         Check(v.AvailableStock("milch",q)==milkBefore-2&&v.AvailableStock("kaese",q)==1&&v.F.Money==cash-Pasture.CheeseCost&&p.Cheese==1&&p.Curdled==2,"Frischkäse aus zwei Litern");  // ↳ Lab und Salz kosten 0,40 EUR.
+        Check(AlbumTests.Recorded(v,"kaese",q,true),"Frischkäse im Sammelbuch");  // ↳ Erster Käse in der Güte der Milch (BP-090.05).
         Check(v.SkillPoints("kueche")==kitchen+1&&v.SkillPoints("tiere")==animals,"Frischkäse zählt zur Küche");  // ↳ Lebensmittel aus der eigenen Milch entstehen in der Küche.
         decimal cheese=Sell(v,"kaese");  // ↳ Frischkäse innerhalb seiner acht Tage verkaufen.
         Check(cheese>0&&v.AvailableStock("kaese",q)==0,"Käse verkauft");  // ↳ Der Wochenmarkt nimmt den Käse.
@@ -205,6 +207,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         var jar=v.S.Lots.Single(l=>l.K=="joghurt");  // ↳ Eine Charge Joghurt.
         Check(v.AvailableStock("milch",yq)==milkLeft-1&&jar.N==Pasture.JarsPerLitre&&jar.Q==yq&&jar.Until==v.F.Day+4&&v.F.Money==cash-Pasture.YogurtCost*Pasture.JarsPerLitre&&p.Cultured==1&&p.Yogurt==2,"Zwei Gläser aus einem Liter");  // ↳ Fünf Tage haltbar, 0,60 EUR für Kultur und Gläser.
         Check(Valley.ExtraLimit(jar)==5,"Joghurt gewinnt in der Kühlzelle Tage");  // ↳ Wie Milch und Käse, anders als Wolle und Garn.
+        Check(AlbumTests.Recorded(v,"joghurt",yq,true),"Joghurt im Sammelbuch");  // ↳ Erster Joghurt in der Güte der Milch (BP-090.05).
         decimal yogurt=Sell(v,"joghurt");  // ↳ Joghurt am Wochenmarkt verkaufen.
         Check(yogurt>0&&v.AvailableStock("joghurt",yq)==0,"Joghurt verkauft");  // ↳ Erlös über den gemeinsamen Handelsweg.
         // Wolle wächst 60 g am Tag. Ab 1 kg wird ein ganzes Vlies geschoren, im Winter nicht.
@@ -215,8 +218,10 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Work(v,id,"pas_shear");  // ↳ Scheren und Wolle ins Haus bringen.
         Check(sheep.Wool==0&&p.Wool==portions&&v.AvailableStock("wolle",grade)==portions&&v.F.Collection["wolle"]==portions&&Problem(v,id,"pas_shear")=="Kein Schaf trägt schon ein volles Vlies.","Schur");  // ↳ Zweiter Klick ohne Wolle.
         Check(v.S.Lots.Single(l=>l.K=="wolle").Source==id&&Valley.ExtraLimit(v.S.Lots.Single(l=>l.K=="wolle"))==0,"Wolle ohne Kühltage");  // ↳ Wolle verdirbt nicht.
+        Check(AlbumTests.Recorded(v,"wolle",grade,true),"Wolle im Sammelbuch");  // ↳ Erste Schur mit Tag und Güte (BP-090.05).
         Work(v,v.Home.Id,"pas_spin","",grade,1);  // ↳ Eine Portion Wolle verspinnen.
         Check(v.AvailableStock("wolle",grade)==portions-1&&v.AvailableStock("garn",grade)==Pasture.YarnPerWool&&p.Yarn==4&&p.Spun==1,"Vier Stränge Garn");  // ↳ Garn in derselben Güte.
+        Check(AlbumTests.Recorded(v,"garn",grade,true),"Garn im Sammelbuch");  // ↳ Erstes Garn in der Güte der Wolle (BP-090.05).
         decimal sold=Sell(v,"garn");  // ↳ Garn über den gemeinsamen Handelsweg verkaufen.
         Check(sold>0&&v.AvailableStock("garn",grade)==0,"Verkauf am Markt");  // ↳ Erlös gebucht, kein Garn mehr frei.
         // Im Winter wird nicht geschoren, und volle Euter senken das Wohlbefinden.

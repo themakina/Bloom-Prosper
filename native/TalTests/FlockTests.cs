@@ -106,6 +106,7 @@ public static class FlockTests  // ↳ Definiert die Klasse FlockTests
             !flock.CanBreed && !v.Poultry(id, "breed").Ok && v.Stock == 0, "Bilanz und unbefruchtetes Ei");  // ↳ Ergänzt die Argumente von Check
         Work(v, id, "collect");  // ↳ Ruft Work auf
         Check(v.F.Amount("egg") == 1 && v.F.Stats["eggs"] == 1 && v.S.Lots.Single().Day == v.F.Day, "Sammlung");  // ↳ Prüft „Sammlung“
+        Check(AlbumTests.Recorded(v, "egg", v.S.Lots.Single().Q, true), "Ei im Sammelbuch");  // ↳ Das erste eingesammelte Ei zählt mit Tag und Güte (BP-090.05).
         var offer = v.Offer(v.Market.Id, "egg", 1, 1)!;  // ↳ Initialisiert offer mit v.Offer(v.Market.Id, "egg", 1, 1)!
         Ok(v.Ship(offer));  // ↳ Ruft Ok mit v.Ship(offer) auf
         v.Advance(.1);  // ↳ Rückt die Simulation um .1 vor

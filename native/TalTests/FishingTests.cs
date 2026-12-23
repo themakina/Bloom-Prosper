@@ -45,10 +45,12 @@ static class FishingTests  // ↳ Definiert die Klasse FishingTests
         for(int i=0;i<100&&v.InHand==0;i++){v.Advance(.2);other.Advance(.2);}  // ↳ Wiederholt den Schritt, solange i<100&&v.InHand==0
         Check(v.InHand==1&&v.AvailableStock("carp",1)==0&&p.Carp.Adults==adult-1&&p.Taken==1&&  // ↳ Prüft „nur am Ufer gebucht“
             v.F.Money==12.35m&&v.Player.Jobs.Single().Tool=="deliver","nur am Ufer gebucht");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(AlbumTests.Recorded(v,"carp",v.S.Lots.Single(l=>l.K=="carp").Q,true),"Karpfen im Sammelbuch");  // ↳ Der erste Fang zählt schon am Ufer mit Tag und Güte (BP-090.05).
         v.Cancel();v=Reload(v);Done(v);Done(other);  // ↳ Ruft v.Cancel auf
         Check(ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(other)),"Gleicher Heimweg");  // ↳ Prüft „Gleicher Heimweg“
         Work(v,site.Id,"catch","tench");  // ↳ Ruft Work auf
         Check(v.F.Money==11.70m&&v.Stock==2&&!v.PreviewFishing(site.Id,"fish_catch","carp").Ok,"Tageskarte und zweiter Köder");  // ↳ Prüft „Tageskarte und zweiter Köder“
+        Check(AlbumTests.Recorded(v,"tench",v.S.Lots.Single(l=>l.K=="tench").Q,true),"Schleie im Sammelbuch");  // ↳ Die erste Schleie zählt mit Tag und Güte (BP-090.05).
         decimal revenue=0;  // ↳ Initialisiert revenue mit 0
         foreach(var lot in v.S.Lots.ToArray()){  // ↳ Verarbeitet jedes lot aus v.S.Lots.ToArray()
             var offer=v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!;  // ↳ Initialisiert offer mit v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!

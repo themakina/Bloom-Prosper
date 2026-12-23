@@ -86,6 +86,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Check(v.InHand==jars&&lot.N==jars&&lot.Q==1&&lot.Source==id&&lot.Until==v.F.Day+Valley.ShelfLife("honig")-1&&  // ↳ Charge mit Herkunft und Haltbarkeit.
             v.F.Money==cash-jars*Jar&&h.Honey==Apiary.SuperLimit-jars*Apiary.JarGrams&&v.Player.Jobs.Single().Tool=="deliver","Ernte am Stand");  // ↳ Gläser bezahlt, Honigraum geleert, Heimweg geplant.
         Check(a.Jars==jars&&v.F.Collection["honig"]==jars&&a.Wax==jars*Apiary.JarGrams*Apiary.WaxPerKilo/1000&&a.Plates==0,"Entdeckelungswachs");  // ↳ Das Wachs dieser Ernte wartet auf die nächste Platte.
+        Check(AlbumTests.Recorded(v,"honig",1,true)&&!AlbumTests.Recorded(v,"wachs",0),"Honig im Sammelbuch");  // ↳ Erster Honig in Güte A, Wachs erst mit der ersten Platte (BP-090.05).
         var copy=Reload(v);Done(v);Done(copy);  // ↳ Heimweg auf beiden Höfen.
         Check(ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(copy))&&v.InHand==0&&v.S.Payload==null,"Heimweg nach dem Laden gleich");  // ↳ Eingelagert, bytegleich.
         int wax=a.Wax;Work(v,id,"bee_check");  // ↳ Durchsicht vor der zweiten Ernte.
@@ -96,6 +97,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Check(a.Jars==total&&v.F.Collection["honig"]==total&&a.Plates==plates&&v.F.Amount("wachs")==plates&&  // ↳ Platten aus dem Wachsrest.
             a.Wax==Math.Min(Apiary.WaxLimit,wax-plates*Apiary.PlateGrams+ripe.Units*Apiary.JarGrams*Apiary.WaxPerKilo/1000),"Wachsplatten");  // ↳ Rest und neues Wachs stimmen.
         Check(v.S.Lots.Where(l=>Apiary.IsGood(l.K)).All(l=>l.Source==id)&&v.S.Lots.Count(l=>l.K=="honig"&&l.Q==2)==1,"Herkunft je Charge");  // ↳ Jede Charge kennt ihren Stand.
+        Check(AlbumTests.Recorded(v,"honig",2)&&(plates==0||AlbumTests.Recorded(v,"wachs",v.S.Lots.Where(l=>l.K=="wachs").Max(l=>l.Q),true)),"Honig und Wachs im Sammelbuch");  // ↳ Premium nach der Durchsicht, erste Platte mit Tag (BP-090.05).
         decimal earned=0;int sold=0;  // ↳ Erlös am Dorfmarkt.
         foreach(var l in v.S.Lots.Where(l=>Apiary.IsGood(l.K)).ToArray()){  // ↳ Honig und Wachs anbieten.
             var wallets=v.S.People.Sum(p=>p.Wallet);decimal before=v.F.Money;  // ↳ Gegenkonten aller Haushalte.
@@ -298,6 +300,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Check(lot.N==first.Units&&lot.Q==1&&lot.Source==id&&lot.Until==v.F.Day+Valley.ShelfLife("kerze")-1&&v.F.Money==cash-first.Cost&&  // ↳ Charge mit Herkunft und Haltbarkeit, Dochte bezahlt.
             a.Drip==4*Apiary.PlateGrams-8*Apiary.CandleGrams&&a.Candles==8&&v.F.Amount("wachs")==plates-4&&v.S.Lots.Single(l=>l.K=="wachs").N==plates-4&&  // ↳ 80 g Restwachs, die Platten verlassen Lager und Charge.
             v.F.Collection["kerze"]==8&&!v.F.Log.Harvest.ContainsKey("kerze")&&v.Player.Jobs.Single().Tool=="deliver","Erster Gang");  // ↳ Kerzen sind keine Ernte, der Heimweg ist geplant.
+        Check(AlbumTests.Recorded(v,"kerze",1,true),"Kerzen im Sammelbuch");  // ↳ Die ersten Kerzen zählen mit Tag und Güte (BP-090.05).
         var copy=Reload(v);Done(v);Done(copy);  // ↳ Heimweg auf beiden Höfen.
         Check(ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(copy))&&v.InHand==0&&v.S.Payload==null,"Heimweg nach dem Laden gleich");  // ↳ Eingelagert, bytegleich.
         var winter=Reload(v);winter.F.Calendar+=(7-winter.F.Season)%4*winter.F.Options.Length;  // ↳ Derselbe Hof im Winter, nur für die Vorschau.

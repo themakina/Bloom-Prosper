@@ -173,6 +173,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StoryBook? Story;  // ↳ Offenes Kapitel und abgeschlossene Seiten.
     // Festbuch: je Teilnahme an einem Jahreszeitenfest ein Eintrag (BP-088.06). Fehlt ohne Teilnahme, ältere Stände behalten ihre Felder.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<FestJoin>? Joined;  // ↳ Tag, Aufgabe, Güte, Ware und Gewicht je Fest.
+    // Sammelbuch: je Erzeugnis der Tag des ersten Mals und die beste Güte (BP-090.05). Fehlt bis zum ersten Erzeugnis, ältere Stände behalten ihre Felder.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,AlbumEntry>? Album;  // ↳ Erzeugnis zu Eintrag in der Folge des Eintragens.
 
     public static readonly IReadOnlyDictionary<string,string> RecordNames=new Dictionary<string,string>{  // ↳ Initialisiert RecordNames mit ein neues Objekt vom Typ Dictionary<string,string>
         ["gewinn"]="Bestes Tagesergebnis",["ernte"]="Größte Tagesernte",["absatz"]="Stärkster Verkaufstag",  // ↳ Setzt ["gewinn"] auf "Bestes Tagesergebnis"
@@ -354,6 +356,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
         if(!FocusBook.Valid(c,f))return false;  // ↳ Liefert false, falls !FocusBook.Valid(c,f)
         if(!StoryCatalogue.Valid(s,c))return false;  // ↳ Kapitel, Jahreszeiten und Anliegen der Talgeschichte passen zu den Zählern des Hofs.
         if(!FestTasks.Valid(s,c))return false;  // ↳ Je Jahreszeitenfest höchstens eine Teilnahme mit passender Ware (BP-088.06).
+        if(!AlbumBook.Valid(s,c))return false;  // ↳ Je Erzeugnis höchstens ein Eintrag mit Tag und Güte im Rahmen (BP-090.05).
         int span=4*f.Options.Length,last=0;  // ↳ Legt span, last vom Typ int an
         foreach(var y in c.Years){  // ↳ Verarbeitet jedes y aus c.Years
             if(y==null||y.Year<=last||y.Year>=f.Year||y.Harvest<0||y.Sold<0||y.Prime<0||y.Income<0||y.Cost<0||  // ↳ Liefert false, falls y==null||y.Year<=last||y.Year>=f.Year||y…
@@ -528,6 +531,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende der einmaligen Erinnerung.
         }  // ↳ Ende des Frühlingsgrußes.
         StoryNight();  // ↳ Talgeschichte: Anliegen eintragen, Kapitel schließen und das nächste öffnen.
+        AlbumNight(book,report.Day);  // ↳ Sammelbuch: Nachtrag aus Erntebuch und Lager, dann die Meldung zu allem, was heute neu dazukam (BP-090.05).
         Chronicle.Award(S);  // ↳ Ruft Chronicle.Award mit S auf
     }  // ↳ Ende von ChronicleNight
 }  // ↳ Ende von Valley

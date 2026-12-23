@@ -588,6 +588,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
             F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+n;  // ↳ Tagesbuch der Ernte.
             F.Log.Grades[q]+=n;  // ↳ Güteverteilung des Tages.
         }  // ↳ Ende der Rohware.
+        Collect(k,q);  // ↳ Wolle, Milch, Garn, Käse, Joghurt und Räucherfisch kommen ins Sammelbuch (BP-090.05).
         S.Lots.Add(new(F.Next++,k,q,n,F.Day,F.Day+ShelfLife(k)-1){Source=source});  // ↳ Die Charge kennt ihren Stall.
     }  // ↳ Ende von FoldLot
 

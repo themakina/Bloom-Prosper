@@ -216,6 +216,7 @@ public static class OutskirtsTests  // ↳ Kurzlauf Tal.Tests --umland
         v=Reload(v);  // ↳ Spielstand mit Umland.
         Check(v.S.Outskirts is {Trips:1} book&&book.Taken["baerlauch"]==herbs&&book.Found["baerlauch"]==herbs&&v.F.Collection["baerlauch"]==herbs&&  // ↳ Zähler und Hofchronik.
             v.F.Log.Harvest["baerlauch"]==herbs,"Zähler nach dem Talwald");  // ↳ Tagesbericht.
+        Check(AlbumTests.Recorded(v,"baerlauch",v.S.Lots.Where(l=>l.K=="baerlauch").Max(l=>l.Q),true),"Bärlauch im Sammelbuch");  // ↳ Der erste Fund zählt mit Tag und bester Güte (BP-090.05).
         Check(v.PreviewForay(Outskirts.Forest).Problem.StartsWith("Heute warst du schon",StringComparison.Ordinal),"Ein Gang je Ort und Tag");  // ↳ Morgen wieder.
 
         // Talbach: Angel kaufen, Tageskarte am Wasser bezahlen, höchstens drei Fische.

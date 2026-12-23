@@ -132,6 +132,7 @@ if(args.Contains("--dorfprojekte-wert")){ProjectTests.Value();return;}  // ↳ M
 if(args.Contains("--dorfprojekte")){ProjectTests.Run();return;}  // ↳ Prüft nur die Dorfprojekte mit Gaben, Bau, Einweihung und Wirkungen (BP-088.05).
 if(args.Contains("--mitmachen")){FestivalTaskTests.Run();return;}  // ↳ Prüft nur das Mitmachen beim Jahreszeitenfest mit Aufgabe, Ware, Freundschaft und Festbuch (BP-088.06).
 if(args.Contains("--kundenstimmen")){CustomerVoiceTests.Run();return;}  // ↳ Prüft nur die Stimmen der Kundschaft zum Preis am Hofstand, an der Haustür und im Wochenblick (BP-066.13).
+if(args.Contains("--sammelbuch")){AlbumTests.Run();return;}  // ↳ Prüft nur das Sammelbuch der Hofchronik mit Tabelle, erster Ernte, älteren Ständen und Schutz (BP-090.05).
 if(args.Contains("--dorfleben")){VillageEventTests.Run();return;}  // ↳ Prüft nur Dorfkalender, Feste, Markttag, Wanderhändler und die Schnittstelle der Spielleitung (BP-088).
 if(args.Contains("--spielleitung")){DirectorTests.Run();return;}  // ↳ Prüft nur die KI-Spielleitung im Dorfkalender (BP-088.03).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
@@ -297,6 +298,7 @@ EchoTests.Run();  // ↳ Echos der Lieferungen nach den Nachrichten aus dem Dorf
 ProjectTests.Run();  // ↳ Prüft die Dorfprojekte nach dem Dorfkalender, weil ihre Wirkungen Markttag, Feste und Gäste anheben (BP-088.05).
 FestivalTaskTests.Run();  // ↳ Prüft das Mitmachen beim Jahreszeitenfest nach den Dorfprojekten, beide gehören zum Dorfleben (BP-088.06).
 CustomerVoiceTests.Run();  // ↳ Prüft die Stimmen der Kundschaft zum Preis nach dem Fest, sie hören auf das Gedächtnis der Haushalte (BP-066.13).
+AlbumTests.Run();  // ↳ Prüft das Sammelbuch nach der Chronik und den Erzeugungsstellen, es liest nur deren Belege (BP-090.05).
 DirectorTests.Run();  // ↳ Prüft die Spielleitung nach dem Dorfkalender, weil sie dessen Termine plant (BP-088.03).
 PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 BreedTests.Run();  // ↳ Tierrassen im Hühnerstall und im Offenstall nach den Weidetieren (BP-051.03).

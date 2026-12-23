@@ -78,6 +78,7 @@ public static class WindfallTests  // ↳ Kernprobe zu Valley.Drop, WindfallNigh
         var lot=v.S.Lots.Single(l=>l.K=="apple");int keep=Valley.Library.Varieties["sort.discovery"].Orchard!.Keep;  // ↳ Neue Charge und Lagerfrist der Discovery.
         Check(lot.Q==0&&lot.N==3&&lot.Cultivar=="sort.discovery"&&lot.Source==early&&lot.Day==v.F.Day&&lot.Until==v.F.Day+keep-1&&  // ↳ Güte B, Sorte, Herkunftsbaum und Frist wie gepflückt.
             v.F.Stock("apple",0)==3&&v.WindfallBoxes.Count==0&&v.S.Windfall==null,"Drei gesunde im Lager · "+lot);  // ↳ Die Kiste ist leer.
+        Check(AlbumTests.Recorded(v,"apple",0,true),"Fallobst im Sammelbuch");  // ↳ Gesichtetes Fallobst zählt wie eine Ernte in Güte B (BP-090.05).
         Check(v.F.Log.Events.Contains("2 faule Früchte aus dem Fallobst aussortiert."),"Verlust im Tagesabschluss");  // ↳ Aussortierte Früchte stehen in der Tagesmeldung.
         Check(v.FreshPercent(lot)==100&&Valley.ExtraLimit(lot)==keep,"Frist des Fallobsts");  // ↳ Keine Sonderfrist, Kühlung wie bei der Sorte.
         // Nur die drei gesunden Äpfel gelangen in den Saft. Für eine Flasche fehlt einer.

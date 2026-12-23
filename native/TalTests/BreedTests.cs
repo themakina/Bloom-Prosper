@@ -281,6 +281,7 @@ static class BreedTests  // ↳ Rassen aus rasse.json im Spiel.
         Graze(m,mid,"pas_milk");  // ↳ Melken wie im Fenster.
         Check(m.S.Lots.Where(l=>l.K=="milch").Sum(l=>l.N)==goat&&m.S.Lots.Where(l=>l.K==Pasture.CowMilk).Sum(l=>l.N)==milking.Amount&&m.S.Pasture!.Milk==goat&&m.S.Pasture.Cow==milking.Amount&&  // ↳ Zwei Chargen, zwei Zähler.
             m.F.Collection[Pasture.CowMilk]==milking.Amount&&mixed.Animals[1].Udder==(5-milking.Amount)*Pasture.MilkUnit&&Valley.ShelfLife(Pasture.CowMilk)==3,"Melken von Ziege und Kuh");  // ↳ Gesammelt wie jede Ernte, drei Tage haltbar.
+        Check(AlbumTests.Recorded(m,Pasture.CowMilk,m.S.Lots.Where(l=>l.K==Pasture.CowMilk).Max(l=>l.Q),true),"Kuhmilch im Sammelbuch");  // ↳ Die erste Kuhmilch zählt mit Tag und Güte (BP-090.05).
         Check(Json(Reload(m))==Json(m),"Gemischter Stall nach dem Laden");  // ↳ Beide Milchsorten im Spielstand.
         // Heu als Kostenstelle (BP-052.02): Ein Melkgang mit Ziege und Kuh gibt jede Kostenstelle an die Milch ihrer Art.
         var (k,kid,_)=Fold();Graze(k,kid,"pas_trough");Graze(k,kid,"pas_buy","ziege");Graze(k,kid,"pas_buy","rind");Graze(k,kid,"pas_hay",units:2);  // ↳ Ziege und Kuh mit gekauftem Heu.

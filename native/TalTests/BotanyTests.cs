@@ -124,6 +124,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
             Work(v,v.Order("harvest",pos));  // ↳ Ruft Work auf
             var lot=v.S.Lots.Single();  // ↳ Initialisiert lot mit den eindeutigen Treffer aus v.S.Lots
             Check(lot.N==predicted&&lot.Until==v.F.Day+p.Keep-1&&v.Stock==lot.N&&lot.K==p.Key,"Charge");  // ↳ Prüft „Charge“
+            Check(AlbumTests.Recorded(v,p.Key,lot.Q,i==0),"Sammelbuch "+p.Key);  // ↳ Die erste Ernte zählt mit Tag und Güte, spätere heben höchstens die Güte (BP-090.05).
             if(p.Key=="bean")Check(v.Snack()==null,"Bohnen nicht roh");  // ↳ Prüft „Bohnen nicht roh“, falls p.Key=="bean"
             var offer=v.Offer(v.Market.Id,p.Key,lot.Q,lot.N)!;  // ↳ Initialisiert offer mit v.Offer(v.Market.Id,p.Key,lot.Q,lot.N)!
             var buyer=v.S.People[offer.Buyer];var before=buyer.Wallet;  // ↳ Initialisiert buyer mit v.S.People[offer.Buyer]
@@ -152,6 +153,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
             Work(v,v.Order("harvest",pos));  // ↳ Ernte über den normalen Auftrag.
             var lot=v.S.Lots.Single();  // ↳ Die Ernte liegt als eine Charge vor.
             Check(lot.K==p.Key&&lot.N==predicted&&lot.Until==v.F.Day+Valley.ShelfLife(p.Key)-1&&v.Stock==lot.N,"Charge "+p.Key);  // ↳ Menge und Haltbarkeit der Ware.
+            Check(AlbumTests.Recorded(v,p.Key,lot.Q,i==0),"Sammelbuch "+p.Key);  // ↳ Jede Grundkultur zählt mit ihrer ersten Ernte (BP-090.05).
             var offer=v.Offer(v.Market.Id,p.Key,lot.Q,lot.N)!;  // ↳ Angebot am Dorfmarkt.
             var buyer=v.S.People[offer.Buyer];var before=buyer.Wallet;  // ↳ Gegenkonto der Kundschaft.
             Work(v,v.Ship(offer));units+=lot.N;sales+=offer.Price;  // ↳ Verkauf und Summen.
@@ -174,6 +176,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         v=Reload(v);Work(v,v.FetchJar(k,v.F.Kitchen.Single().Id));  // ↳ Setzt v auf Reload(v)
         var product=v.S.Lots.Single();  // ↳ Initialisiert product mit den eindeutigen Treffer aus v.S.Lots
         Check(product.K==jar.Key&&product.Q==lot.Q&&product.Until+1-v.F.Day==jar.Keep&&product.N==1,"Produkt");  // ↳ Prüft „Produkt“
+        Check(AlbumTests.Recorded(v,jar.Key,product.Q,true)&&AlbumTests.Recorded(v,p.Key,lot.Q),"Sammelbuch "+jar.Key);  // ↳ Das Glas zählt am Tag der Abholung, die Zutat seit ihrer Ernte (BP-090.05).
         var deal=v.Offer(v.Market.Id,jar.Key,product.Q,1)!;  // ↳ Initialisiert deal mit v.Offer(v.Market.Id,jar.Key,product.Q,1)!
         Work(v,v.Ship(deal));Check(Reload(v).F.Money==money-jar.Cost+deal.Price,"Verkauf");  // ↳ Ruft Work auf
     }  // ↳ Ende von Kitchen

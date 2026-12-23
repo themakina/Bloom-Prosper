@@ -156,6 +156,7 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         v=Wait(v);  // ↳ Schnitt bei Ankunft, danach geladen.
         var lot=v.S.Lots.Single(l=>l.K==Valley.Wildflower);  // ↳ Genau eine Charge.
         Check(lot.Q==grade&&lot.N==Valley.WildflowerStems&&lot.Until==lot.Day+3&&v.F.Stock(Valley.Wildflower,grade)==3,"Drei Stiele mit vier Tagen Frist");  // ↳ Charge und Bestand stimmen überein.
+        Check(AlbumTests.Recorded(v,Valley.Wildflower,grade,true),"Wiesenblumen im Sammelbuch");  // ↳ Der erste Schnitt zählt mit Tag und Güte (BP-090.05).
         Check(first.All(p=>v.FloraAt(p).Flowers==before[p]/3&&v.FloraAt(p).Height>=40),"Ein Drittel der Blüten bleibt, das Gras steht");  // ↳ Kein Mähen.
         Check(area.Except(first).All(p=>v.FloraAt(p).Flowers==before[p]),"Nachbarn unverändert");  // ↳ Nur die geschnittenen Felder.
         for(int i=0;i<2;i++){Yes(v.Order("wildflowers",spot));v=Wait(v);}  // ↳ Zweiter und dritter Schnitt an derselben Stelle.

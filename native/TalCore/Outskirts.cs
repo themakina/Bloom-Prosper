@@ -388,6 +388,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um den Streifzug in
             F.Collection[k]=F.Collection.GetValueOrDefault(k)+n;  // ↳ Zählt für die Hofchronik.
             F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+n;F.Log.Grades[q]+=n;  // ↳ Tagesbericht und Güteverteilung.
             int most=Math.Max(1,Content.Goods[k].Yield);  // ↳ Eine Charge fasst höchstens eine Ernte der Ware, beim Baumobst sechs Stück.
+            Collect(k,q);  // ↳ Funde aus Wald, Hang, Bach und See kommen ins Sammelbuch (BP-090.05).
             for(int rest=n;rest>0;rest-=most)S.Lots.Add(new(F.Next++,k,q,Math.Min(most,rest),F.Day,F.Day+ShelfLife(k)-1));  // ↳ Teilchargen mit der Frist ab heute, Funde im Gebiet bleiben eine Charge.
             count(k,n);  // ↳ Vorrat und Summe im passenden Buch.
             parts.Add($"{n} × {name} in Güte {Content.Quality[q]}");  // ↳ Menge, Ware und Güte.

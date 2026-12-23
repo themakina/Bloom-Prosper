@@ -290,6 +290,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 F.Collection[j.K]=F.Collection.GetValueOrDefault(j.K)+n;  // ↳ Setzt F.Collection[j.K] auf F.Collection.GetValueOrDefault(j.K)+n
                 F.Log.Harvest[j.K]=F.Log.Harvest.GetValueOrDefault(j.K)+n;  // ↳ Setzt F.Log.Harvest[j.K] auf F.Log.Harvest.GetValueOrDefault(j.K)+n
                 F.Log.Grades[q]+=n;  // ↳ Ergänzt F.Log.Grades[q] um n
+                Collect(j.K,q);  // ↳ Karpfen und Schleie aus Teich und Dorfsee kommen ins Sammelbuch (BP-090.05).
                 S.Lots.Add(new(F.Next++,j.K,q,n,F.Day,F.Day+ShelfLife(j.K)-1){Source=j.Id});  // ↳ Ergänzt new(F.Next++,j.K,q,n,F.Day,F.Day… in S.Lots
                 return Yes($"{n} × {name} im Korb   ·   bis Tag {F.Day+1}   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
             default:return No("Unbekannte Teicharbeit.");  // ↳ Behandelt alle übrigen Werte

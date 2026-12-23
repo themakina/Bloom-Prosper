@@ -372,6 +372,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
             F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+n;  // ↳ Tagesbuch der Ernte.
             F.Log.Grades[q]+=n;  // ↳ Güteverteilung des Tages.
         }  // ↳ Ende der Ernte.
+        Collect(k,q);  // ↳ Honig, Wachs und Kerzen kommen ins Sammelbuch (BP-090.05).
         S.Lots.Add(new(F.Next++,k,q,n,F.Day,F.Day+ShelfLife(k)-1){Source=source});  // ↳ Die Charge kennt ihren Bienenstand.
     }  // ↳ Ende von HiveLot
 

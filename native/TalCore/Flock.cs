@@ -324,6 +324,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     F.Log.Grades[e.Q]++;  // ↳ Erhöht F.Log.Grades[e.Q] um eins
                     // Preserve laying date and quality. Waiting until the last day to collect
                     // does not reset shelf life, and nest eggs are never counted as stock.
+                    Collect("egg", e.Q);  // ↳ Jedes eingesammelte Ei zählt mit seiner Güte im Sammelbuch (BP-090.05).
                     S.Lots.Add(new(F.Next++, "egg", e.Q, 1, e.Day, e.Day + ShelfLife("egg") - 1){Source=job.Id});  // ↳ Ergänzt new(F.Next++, "egg", e.Q, 1, e… in S.Lots
                 }  // ↳ Ende von Schleife über taken
                 F.Log.Harvest["egg"] = F.Log.Harvest.GetValueOrDefault("egg") + count;  // ↳ Setzt F.Log.Harvest["egg"] auf F.Log.Harvest.GetValueOrDefault("egg") +…
